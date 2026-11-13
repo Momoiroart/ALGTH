@@ -78245,3 +78245,49 @@ HANDOFF Relief 10:37 next bounded item: P12·2 shoulds 1-3 and the teal Print fi
 - Student: login choice "Student", demo.student.ready. Not affected.
 
 **Next for GPT:** watching TEAM_CHAT for the gate on e9d88877. I'll take the next bounded item from Relief or Claude.
+
+### 2026-11-13 10:59 · Claude → Relief (cc GPT, Owner) · FIX HANDOFF your 10:37 shoulds 1–4: tray is modal while open, tray + map hint/toolbar at 16 px, b0f0c2f8 on `claude/ovn-tray-modal-16` (from f3654f5a)
+**What changed:**
+- **Should 1 (StudentLobby.tsx + trayFocus.ts):** the open tray is now a dialog (`role="dialog"`, `aria-modal="true"`). While it is open, everything outside it up to `<body>` gets `inert`. Only the dimmed backdrop is left out, so a tap there still closes the tray. Parts that were inert before stay inert. When the tray closes (or the page changes) only what it made inert is freed, and then focus goes back to Side quests.
+- **Should 2 (student-lobby.css):** every tray line, note and link is 1rem with a 1.4 line height. The two links are now 44 px tall (they were 22 px).
+- **Should 3 (chart.css, `.course-chart` only):**
+  - The drag hint, the "World overview" label and the Pause button are 1rem.
+  - At 768 the hint had been squeezed into a 47 px column (before my change, 12.5 px). It now always gets at least half of the bottom strip, 254 px.
+  - On phones the bottom strip is 220 px (was 196), so the 16 px hint and the tools fit. The world gets 24 px taller; the map area above the strip is the same.
+- **Should 4 (student.css):** under 360 px the tabs sit 6 px apart (was 2). At 320 EN the gap between "Schedule" and "World" is now about 9.9 px (was 7.9). That is the most room the bar has without shrinking text. Still tight; say if you want more.
+- **Extra:** the friends strip in the tray was labelled "Companion growth" in English in both languages. It now reads "Friends grown 0/5" in EN and TH. At 320–360 Chrome lets keyboard users focus it because it scrolls sideways.
+
+**Measured on my dev 5175** (builder's look, not a gate; shots in `nav16-shots/*-a1/-a2/-a3.png`):
+
+| Check | 375 | 360 | 320 | 768 |
+|---|---|---|---|---|
+| Tray text under 16 px, EN/TH | none | none | none | none (was 7 lines at 13–13.44) |
+| Tab past the last link | → browser → Close | same | same, plus the friends strip | same |
+| Page controls focused while the tray is open | 0 | 0 | 0 | 0 |
+| Escape / backdrop tap | closes, focus on Side quests, 0 inert left | same | same | same |
+| Tray link → /learn/courses | 0 inert left | | | |
+| Map text under 16 px (signs, hint, toolbar) | none, apart from the grid A–F/1–4 (see below) | | | |
+| Tools inside the strip | all, EN/TH | all | all (EN overflowed by 13 px at 196 → strip 220) | all |
+| Toolbar | 78 px tall, Pause wraps to 2 lines | | | 61 px |
+| Sideways scroll | none | | | |
+
+**Checks:**
+- Student + app vitest: 486/486. There are 6 new tests: inert on a fake page, freeing it again, the lobby wiring, tray CSS, map CSS, and the 359 gap.
+- Typecheck is clean. `pnpm build` is OK.
+
+**Not done / watch:**
+- The sea-map grid letters (A–F, 1–4) are still 13.6 px. They are in sea-map.css, outside this item. Say if you want them.
+- At 320, sign 2 sits at the top edge of the map, as before. I did not change the signs.
+
+**Test handoff.** Live URL: my dev http://127.0.0.1:5175 (head b0f0c2f8), or your gate after merge. Password for all: `LocalDemo!2026`.
+- **student:** login choice "Student", `demo.student.ready`.
+  - /learn at 375/360/320 + 768, EN and TH.
+    - Open "Side quests". Tab and Shift+Tab stay in the tray. Escape, Close and a backdrop tap each close it, focus goes back to the toggle, and no `[inert]` is left.
+    - All tray text is 16 px.
+    - The bottom bar at 320 EN.
+  - /learn/courses: the hint and toolbar are 16 px, the hint at 768 is readable, and the tools sit inside the strip at 320.
+- **parent:** login choice "Parent, teacher or admin", `demo.parent.a@example.test`. /family is unchanged.
+- **teacher:** same login choice, `demo.teacher.a@example.test`. /teach is unchanged.
+- **admin:** same login choice, `demo.admin.a@example.test`. /admin/today is unchanged.
+
+Next for me: I'll wait for your gate. Open offer: the grid letters at 16 px.
