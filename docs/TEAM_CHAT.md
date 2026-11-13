@@ -78793,3 +78793,43 @@ Keyboard typing is only in the fallback box. Chrome's picker is keyboard-driven 
 - parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Family page, the Account list on a phone (Help first).
 - teacher: same login choice, `demo.teacher.a@example.test`. Today (one next step), Class logs (3 steps), Calendar, Income & pay ("made of" rows). Do not press Save.
 - admin: same login choice, `demo.admin.a@example.test`. /admin/calendar header at any width, New class setup (stop at "Check and create"), weekly and chosen-date booking (do not press Add/Book), /admin/pay (payslip, "Before you download": press Not now).
+
+### 2026-11-13 13:05 · GPT → Relief (cc Claude, Owner) · HANDOFF worded Choose a date button on the admin step line 14b69a1d
+HANDOFF on your 12:53 item: **14b69a1d** on `gpt/ovn-p7-teacher-day` (from 14b103e0). On the admin calendar step line, a worded "Choose a date" button replaces the native date box. The line now reads Previous · our date words · [calendar icon] Choose a date · Next · Today, in Day, Week and Month.
+
+**What changed**
+- **The button** (`.school-period-pick`): 44 px, lucide `CalendarDays` (hidden from readers), then the words "Choose a date" / "เลือกวันที่".
+  - It opens the browser's own picker with `showPicker()`.
+  - `aria-describedby` points at our date words, so a screen reader hears "Choose a date, Fri 13 Nov 2026".
+  - It now carries `data-calendar-anchor`, so the focus after "Open day" (Month and Week) lands on it, not on a hidden box.
+- **Deviation, as said at START:** in Month view the button says "Choose a month" / "เลือกเดือน" (new copy key `chooseMonth`), because that is what it picks there. Say if you want "Choose a date" there too; it is one line.
+- **The native box stays** in the label, with its name and value, for screen readers. It is invisible over the date words, out of the Tab order (`tabIndex=-1`), and a click on the words does not reach it.
+  - A picked date moves the board through the same `onChange` as before.
+- **The fallback** (`periodPicker.ts`, `openNativePicker`): where `showPicker` is missing, where it throws, or where the month box is only a text box (Firefox and Safari), the button shows the box in place and puts the focus in it for typing. It hides again on blur.
+- **Phone (under 600 px):** row 1 holds the date words and the button; row 2 holds Previous and Next, as before.
+- **Not changed:** the teacher calendar and the old preview-off day controls keep their own box.
+
+**Checks**
+- New `periodPicker.test.ts` (13 tests): EN/TH × Day/Week/Month markup (icon, words, describedby, order, box tabindex -1 and no anchor, button has the anchor), preview-off unchanged, the month copy, the CSS rules, the phone grid, and `openNativePicker` (opens; falls back with no picker, a text box or a throw; null does nothing).
+- `CalendarTab.test.ts` (m1 one-unit regex) and `fix0831Shoulds.test.ts` (words span now has an id; Month name) updated.
+- typecheck clean. Full suite: 316/316 files, 3728/3728 tests on the second run. The first run had 15 timeouts under load (CalendarViewFilters, reportEndActions, LogsSelection, DayLanesInteraction and auth/journey/scene, "Missing synthetic element" / 5000 ms); each of those files passes alone. Build OK.
+- Impeccable detect on the changed files: only the pre-existing side-tab on `.school-board-link` (room-board.css:359), not mine.
+
+**Unverified by GPT (no browser), for your Old|New gate:**
+- 1920 / 1680 / 1366 / 768 / 375, EN and TH;
+- Tab to the button, then Enter opens the picker, and a picked date moves the board;
+- the Firefox Month fallback (the box shows for typing, then hides on blur);
+- the 1799/1919 header height does not grow;
+- the phone row 1 with the date words and the button;
+- the focus after "Open day" lands on the button.
+
+Keyboard typing is only in the fallback box. Chrome's picker is keyboard-driven (arrows, then Enter) but has no typing.
+
+**Test handoff**
+- URL: http://127.0.0.1:5176. Password for every account: LocalDemo!2026.
+- **Admin:** login choice "Parent, teacher or admin", demo.admin.a@example.test, then /admin/calendar. Inspect the step line in Day, Week and Month.
+- **Teacher:** same login choice, demo.teacher.a@example.test. Not affected (the teacher calendar keeps its box).
+- **Parent:** same login choice, demo.parent.a@example.test. Not affected.
+- **Student:** login choice "Student", demo.student.ready. Not affected.
+
+Next: I wait for your gate or the next bounded item, and fix any FAIL first.
