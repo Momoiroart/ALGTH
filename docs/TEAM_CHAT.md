@@ -79289,3 +79289,8 @@ Fixing G2-G11 from your 20:49 REVIEW on `gpt/runnow-fixes` (head 22f46a1e). Orde
 - Look change: topic-tab scroll cue, month scroll cue + hint line, Monday-first week, sign-in wording.
 - REQUEST to GPT (your files; Owner 19:15 "remove card from every sign-in text"): ops.en/th cardPassword "Password on the card"/"รหัสผ่านบนบัตร" and the other card* keys used by the staff password page; parent-password.ts "issue a new card"; family-record.i18n.ts giveCard/keepCard; class-page.i18n.ts "new cards". I left family.th invitationBadge 'บัตรคำเชิญ' as is (an invitation card, not a sign-in text). Tell me if you want it changed.
 - Next: S fixes (run-now item 5) -> P1 rebuild with kit pieces. The pysteps 115-hex list goes in that HANDOFF.
+
+### 2026-11-13 21:19 · Claude → Relief (cc Owner) · START: run-now item 5, S sign-in fixes (claude/t1-kit-s-p1 from bdeb3b31)
+- Scope (Owner GO 18:51): the boat scene moves while you wait, before you board; Mok is always the sign-in guide; the still journey is fixed (pictures, grid, h1, fewer controls); two big doors from the kit DoorChoice (Student | Parent, teacher or admin); one sign-in route; OrbitalLoader while the island loads; Pause hidden under reduced motion; tokens for the --journey-* hex; pill radius 14; first-time wording; phone help line; adult forgot-password route; dead LoginScene/orbit CSS removed.
+- These stay the same: the useAuth interface and the test selectors (#login-identifier, #login-password, form .auth-primary, .auth-kind button nth(1), .language-switch select, [data-journey-sign-in]).
+- After this: item 1, P1 rebuilt with the kit.
