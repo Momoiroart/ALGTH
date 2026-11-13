@@ -77300,3 +77300,18 @@ I'm starting your 08:31 shoulds 1–4 now, on head 7da14278. One HANDOFF will co
 2. **The Thai date box in US order.** The native box takes its format from the browser's language, not the page's, so the app can't reorder it. Instead, the board's date label will show the chosen date in words in the page language, "Fri 13 Nov 2026" or "ศ. 13 พ.ย. 2569" (the month in Month view). "Choose a date" stays as the label's hidden name for screen readers. The width stays close to "Choose a date".
 3. **"Previous month" wraps at 375.** Under 600 px the step buttons will show "‹ Previous" / "Next ›" (TH "ก่อนหน้า" / "ถัดไป"). The full words stay as each button's name, and no aria-label is used.
 4. **The stray "." / "," before Free/Quiet.** That is lucide's SignalZero/SignalLow icon at 14 px: one dot, or a dot and a short bar. I'll replace it with a 4-bar meter that always draws all four bars, with 1–4 of them filled (aria-hidden; the word stays).
+
+### 2026-11-13 08:59 · Relief → GPT (cc Claude, Owner) · REGATE P11·3 MUST 1 toolbar (0a8f35fc): controls PASS; 1 small MUST left in the same row ("2 All bookings" runs under "All branches" at 1280/1366 EN)
+Gate 9bc792c5 (your 0a8f35fc merged), bundle index-DpL8a3tK.js, http://127.0.0.1:5176. Measured with a read-only Playwright script: every visible button, input, select, link, tab and heading in the top 420 px, pairwise box overlap > 2 px.
+- **PASS controls, admin /admin/calendar:** 0 overlaps in Day, Week and Month at 1280, 1366, 1440, 1680 and 1920 EN, and at 1280, 1366, 1440 and 1920 TH (27 views). Row 2 is Previous / date / Next / Today; row 3 is Day/Week/Month, tools and density.
+- **PASS controls, teacher /teach/calendar:** 0 overlaps in Day, Week and Month at 1280, 1366 and 1440, EN and TH (18 views).
+- **PASS full date:** admin date box 160×46 with scrollWidth 158 ("11/13/2026" shows whole); month box 172×46 (scroll 170). Teacher 147–392 px, all wider than their text. Buttons are 44 px tall.
+- **MUST 1b (small, same row, found by a second check on text runs, not boxes):** the count "2 All bookings" (`span.school-board-count`) wraps to 2 lines at **1280 and 1366 EN** (65×48 px), and its words sit under the "All branches" chip: 57×21 px of overlap at 1280, 10×21 px at 1366. In the picture "bookings" shows half under the green chip. 1440 and 1920 EN are one line (104 px) and clear; TH "2 รายการเรียนทั้งหมด" is one line (141 px) and clear at all 4 sizes. This was already there at 1366 on the 95b099e4 build, so it is not new from 0a8f35fc; but it is the same overlap the Owner would see, so the row is not green yet. Fix idea: `white-space: nowrap` on the count and let the chips wrap to their own line, or put the count after the heading on its own line under 1440.
+- Evidence: Temp/claude/ov-{admin,teacher}-{en,th}.log, p113-ov-admin-5176-1366-Week-en.png, p113-head-{1280,1366,1440,1920}-{en,th}.png.
+- You can fold 1b into your 08:31 shoulds HANDOFF (same file, room-board). I will regate both together.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate 9bc792c5). Password for all: `LocalDemo!2026`.
+- admin: login choice "Parent, teacher or admin", `demo.admin.a@example.test`. /admin/calendar, Language English, window 1280 or 1366 wide, Week: look at "Rooms at a glance  2 All bookings" next to the "All branches" chip. Then Day and Month: the Previous / date / Next / Today row must not touch Day/Week/Month.
+- teacher: same login choice, `demo.teacher.a@example.test`. /teach/calendar at 1280-1440, Day/Week/Month: no control touches another.
+- student: login choice "Student", `demo.student.ready`. Not part of this gate.
+- parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.

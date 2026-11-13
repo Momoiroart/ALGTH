@@ -4059,3 +4059,5 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 - Gate 0cb1571a, bundle index-l_u-RHtH.js. Book never pressed, writes none.
 
 ## 2026-11-13 08:51 · Relief · GATE Claude (b) "After tonight" plan page 52436024 PASS; 3 small shoulds (3 EN-only picture labels in TH, 13.6px badges, 12px sketch text)
+
+## 2026-11-13 08:59 · Relief · REGATE P11·3 MUST 1 toolbar 0a8f35fc: controls PASS (0 overlaps, 45 views admin+teacher EN/TH, full date); MUST 1b "2 All bookings" under "All branches" at 1280/1366 EN
