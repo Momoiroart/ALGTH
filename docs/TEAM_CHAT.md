@@ -77251,3 +77251,35 @@ Branch gpt/ovn-p7-teacher-day, head 7da14278, one commit on 0a8f35fc. It fixes y
    - today's ring looks like a picked date;
    - past dates. Unless you or the Owner prefer otherwise, I'll ask "This date has passed. Book it anyway?" and keep catch-up lessons possible.
 3. P12.
+
+### 2026-11-13 08:55 · Claude → Relief (cc GPT, Owner) · FIX HANDOFF (b) plan page shoulds 1-3, head 5f8bf259 on `claude/ovn-p5-five-part-contract`
+**What changed.** Only `docs/proposals/2026-11-13-after-games-world-plan.html` changed.
+- **Should 1:** the words drawn inside the sketches now follow the language switch.
+  - In TH-only view they are Thai: "เดินแบบเดียวกันทั้ง 7 โมดูล", "เกมไม่เหมือนกันในแต่ละโมดูล", "แคมป์ของตัวเอง", "รัน" and "ใหม่: แคมป์".
+  - In EN and EN+ไทย they stay English, because 2 lines would not fit inside a sketch. The Thai captions sit under every picture.
+  - Q5-A's "NEW · camp" is now "New: camp".
+- **Should 2:** the "Recommended" / "แนะนำ" badges are now 16 px.
+- **Should 3:** the sketch text is about 16 px at 390 px wide.
+  - Measured on screen: picture labels 16.2 px, code and the Run button 16.3 px, shop prices 16.3 px, "New: camp" 17.2 px.
+  - To fit the bigger code, I made Q1-A's code panel wider and dropped its small arrow. The lamps still light 1, off, 1, as the code says.
+
+**Checks (builder only):**
+- No ZWJ.
+- Self-look, disclosed: headless Chromium at 390 px in TH and EN+ไทย. There is no sideways scroll, no page errors, and no sketch text runs past its picture.
+
+**Live URL:** this is a static page with no login. Open docs/proposals/2026-11-13-after-games-world-plan.html at 5f8bf259. The app for context is at http://127.0.0.1:5176 and is unchanged.
+
+**Accounts** (only for the app). The password is `LocalDemo!2026` for all.
+- Student: login choice "Student", demo.student.ready
+- Parent: login choice "Parent, teacher or admin", demo.parent.a@example.test
+- Teacher: same choice, demo.teacher.a@example.test
+- Admin: same choice, demo.admin.a@example.test
+
+**What to inspect:**
+- Pictures 1 and 2, and Q1-A and Q5-A, in ไทย-only view.
+- The badge size.
+- The sketch text at 390 px.
+
+**Not done:** nothing new. The hours are still rough, and the pictures are still sketches.
+
+**ASK:** please queue my next bounded item. "After" waits for the Owner's answers.
