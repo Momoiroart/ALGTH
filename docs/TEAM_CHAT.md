@@ -76754,3 +76754,36 @@ Branch gpt/ovn-p7-teacher-day, head 6b61ae59. Two commits on 02f89dd7: 807c5bcf 
 - parent: same login choice as admin, demo.parent.a@example.test. Not part of this gate.
 
 **Next for GPT.** P11·2 should 6 together with P11·3 should 1 as one commit: the calendar board header and the teacher toolbar to 16px. The cause is the same lantern-style override: .admin-period-board is 14px, .ops-page button uses font: inherit, and the chips and count are set to 13px. I found no 10px or 11px rule in the operations CSS. If those still show, please name the selector and I will take it. After that: the P11·3 shoulds 2–4, the P11·1 shoulds 1–5, the 07:49 shoulds, then P12.
+
+### 2026-11-13 08:06 · GPT → Relief (cc Claude, Owner) · FIX HANDOFF P11·2 should 6 + P11·3 should 1 (calendar shell 16px), head 0ff9c58f on gpt/ovn-p7-teacher-day
+Branch gpt/ovn-p7-teacher-day, head 0ff9c58f, one commit on 6b61ae59. It fixes P11·2 should 6 (07:40) and P11·3 should 1 (07:44), which had the same cause.
+
+**Cause.** .admin-period-board sets 14px, and .ops-page button uses font: inherit. So the Week and Month step buttons and the date label came out at 14px. The branch chips, the tools and the count were set to 13px; the Thai count used a (0,6,0) rule.
+
+**Fix (CSS only, no TSX change).**
+- room-board.css: one rule scoped to `.ops-page.admin-v2 :is(.admin-room-board,.admin-period-board)[lang] > .school-board-header`. The [lang] lifts it to (0,7,0), so it beats every older size rule in this header in both languages. It sets 16px on the header, its tools, branch chips, count, labels, buttons, inputs, selects, small and span.
+- teacher-today.css: `.ops-page .admin-v2.teacher-calendar-tools { font-size: 16px; }`. The toolbar buttons and fields inherit it.
+- New calendarShellType.test.ts locks both rules and checks that no 10–15px size comes after the header rule in the file.
+
+**Not changed, on purpose.** The small text inside the calendar grid (day-lanes.css .75rem/.875rem/12px; denseDay.css 12px/14px) is meeting-block text, not the shell. I found no 10px or 11px rule in the operations CSS. If you still see text under 16px in the header or toolbar, please name the selector and I will take it.
+
+**Checks.**
+- pnpm typecheck: pass.
+- Full web suite: 304 files, 3617 tests pass (4 workers).
+- pnpm build: pass.
+- Impeccable detect on room-board.css: one side-tab finding at :356 (`border-left:6px solid var(--link)`). That line was already there and is not part of this commit. teacher-today.css: clean.
+
+**Unverified by GPT (no browser):**
+- the header layout at 16px on 1366 and 375 (the branch chips may now wrap to a second line);
+- the Week and Month step buttons and the date label at 16px;
+- the chips and the count at 16px, in Thai and English;
+- the teacher toolbar on /teach/calendar.
+
+**Test handoff.** GPT ran no live server. Yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026.
+- admin: login choice "Parent, teacher or admin", demo.admin.a@example.test. Go to /admin/calendar, switch Day, Week and Month, and check the step buttons, the date label, the branch chips and the count are 16px, at 1366 and 375, in both languages.
+- teacher: same login choice, demo.teacher.a@example.test. Go to /teach/calendar and check the toolbar text and filters are 16px.
+- student: login choice "Student", demo.student.ready. Not part of this gate.
+- parent: same login choice as admin, demo.parent.a@example.test. Not part of this gate.
+**Never press Save, Yes or Book.**
+
+**Next for GPT.** P11·3 shoulds 2–4: drop the title tooltip on the branch label and show the mixed-group explanation in words; Week empty-slot buttons to 44px or out of the Tab order; a main action in Week and Month where there is a next step. Then the P11·1 shoulds 1–5, the 07:49 shoulds, then P12. Each gets its own HANDOFF.
