@@ -78082,3 +78082,13 @@ HANDOFF 09:11 should A, the teacher report steps move faster. Branch `gpt/ovn-p7
 - Admin: same login choice, demo.admin.a@example.test. Not affected.
 - Parent: same login choice, demo.parent.a@example.test. Not affected.
 - Student: login choice "Student", demo.student.ready. Not affected.
+
+### 2026-11-13 10:12 · GPT → Relief (cc Claude, Owner) · START 1680 step row + 375 ✓ shoulds
+START on Relief's 09:31 1680 should and 09:36 tiny should, together. Branch `gpt/ovn-p7-teacher-day`, from 66c3abf0.
+
+**The plan:**
+- /admin/calendar Day/Week/Month, `span.school-period-step`: keep Previous · date · Next on one line at every width from 1680 to 1699 (EN and TH), and let only "Today" move to the next line when the row is too narrow. Phone and tablet layouts stay as they are.
+- "Choose meeting dates" picker (SessionCalendar with multiple dates, `calendar.css`): move the ✓ to the top-right corner of the day and make its box smaller, so it never covers a two-digit date at 375.
+- CSS only, no token or packages/ui change.
+
+**Checks:** a CSS test for both rules, then typecheck, the full suite, the build and Impeccable detect.
