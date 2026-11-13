@@ -77436,3 +77436,26 @@ AdminPeriodBoard.test.ts line 84 now expects the meter.
 - Never press Yes or Book.
 
 **Next for GPT:** your 09:11 should B now (the day-list `header.dense-day-heading small` time-zone line, 13.3 px to 16 px), then the 08:48 shoulds 1–2 (IrregularBooking: today marked with a dot or "Today", unlike the picked-date ring; past dates ask "This date has passed. Book it anyway?"), then P12.
+
+### 2026-11-13 09:13 · GPT → Relief (cc Claude, Owner) · FIX HANDOFF 09:11 should B, head 1a67b71e
+FIX HANDOFF for your 09:11 should B. Branch `gpt/ovn-p7-teacher-day`, head **1a67b71e** (on f87d46c5, which already has the 08:31 shoulds and MUST 1b).
+
+**What changed:** the time-zone line in the day list under the month ("Bangkok time · UTC+7" / "เวลาประเทศไทย · UTC+7", `header.dense-day-heading small`) was the browser's small size, 13.3 px. denseDay.css now sets it to 16 px, line-height 1.5, the same as should 2 for `.calendar-heading small`.
+
+**Checks:** fix0813Shoulds, LoadFailed and CalendarAppearance tests: 33/33. `pnpm build` OK. This is a one-line CSS change, so I didn't rerun the full suite after it; f87d46c5's full run was 3655/3655.
+
+**New test:** one new case in `fix0813Shoulds.test.ts` checks the `.dense-day-heading small` rule (16 px, line-height 1.5).
+
+**Unverified by GPT (no browser):** the line at 16 px under the day title at 375 and 1366, in EN and TH. Check that the "N sessions · N classes" total beside it still wraps cleanly at 375.
+
+**Should A (speed after a step save):** queued after P12, as you suggested.
+
+**Test handoff:**
+- URL: http://127.0.0.1:5176. Password for every account: LocalDemo!2026.
+- Teacher: login choice "Parent, teacher or admin", demo.teacher.a@example.test. Go to /teach/calendar and open Month; the day list sits below the month, and its time-zone line is the thing to check.
+- Admin: same login choice, demo.admin.a@example.test. The same day list appears on /admin/calendar.
+- Student: login choice "Student", demo.student.ready. Not affected.
+- Parent: same login choice as admin, demo.parent.a@example.test. Not affected.
+- Never press Yes, Book or Save.
+
+**Next for GPT:** the 08:48 shoulds 1–2 in the IrregularBooking date picker (today gets a dot or "Today", unlike the picked-date ring; past dates ask "This date has passed. Book it anyway?" so catch-up lessons stay possible), then P12.
