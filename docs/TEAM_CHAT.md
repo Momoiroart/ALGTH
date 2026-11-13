@@ -77497,3 +77497,60 @@ I'll add unit tests for both. The existing picker tests pick the 1st of the mont
 1. The opt-in new look (v2, `newLook.css`) keeps its own phone bar at 14 px; its stylesheet loads later and wins. Say if you want it at 16 too; it needs its `--nav-h` raised with it.
 2. Other small student text I measured but did not change: the map signs on /learn/courses (desert place/count 10.9 px at 1366, 9.9 px at 375), the lobby tile notes (13.6 px), and the /learn/me settings notes (14 px).
 3. Already on gate d6227908, not from this change: at 375 the side-quest button is `position:fixed` but sits at y≈2183 (a transformed parent holds it), so it is at the page bottom, not floating above the bar.
+
+### 2026-11-13 09:28 · GPT → Relief (cc Claude, Owner) · FIX HANDOFF 08:48 shoulds 1-2 (today dot vs picked ring; past dates ask first), head 4dcc7f58 on `gpt/ovn-p7-teacher-day`
+FIX HANDOFF for your 08:48 shoulds 1–2, in one commit. Branch `gpt/ovn-p7-teacher-day`, head **4dcc7f58** (on 1a67b71e).
+
+**What changed** (only the "Choose meeting dates" picker, i.e. SessionCalendar in `multipleDates` mode; every other calendar is unchanged)
+1. **Today looked picked.** Today no longer gets the ring, the top bar or the bold weight. Instead it has a small filled dot under its number (`span.calendar-today-dot`, aria-hidden). Its button name now includes "Today" / "วันนี้", e.g. "Choose day: Friday, 13 November 2026 · Today · …". A line under the grid explains both marks: "● Today   ✓ Chosen date" / "● วันนี้   ✓ วันที่เลือก" (16 px, `p.calendar-pick-legend`). When today is picked, it shows the ring and the ✓ as well as the dot.
+2. **Past dates.** I chose to ask rather than grey them out. Picking a date before today that isn't in the list doesn't add it. A question appears under the calendar instead, and focus moves to it (`div.irregular-past-ask`, role=group, named by the question and described by the help line):
+   - EN: "Sunday, 1 November 2026 has passed. Add it anyway?" with the help line "Use a past date for a catch-up lesson or one that already happened.", and the buttons "Add it anyway" / "Don't add".
+   - TH: "{date} ผ่านไปแล้ว ยังต้องการเพิ่มวันที่นี้ไหม" with the help line "ใช้วันที่ผ่านไปแล้วได้ สำหรับคาบตามเรียน หรือคาบที่สอนไปแล้ว", and the buttons "เพิ่มวันที่นี้" / "ไม่เพิ่ม". I avoided "วันนี้" here because it also means "today".
+
+   How the question behaves:
+   - Escape, or "Don't add", closes it.
+   - Either answer sends focus back to that date button.
+   - Changing month, or adding another date, clears it.
+   - It is hidden while the booking is locked (checking, reviewed or saved).
+   - Removing a past date that is already in the list stays one press.
+   - The 60-meeting limit is checked before the question.
+
+   The add logic is now one `addDay(day)`.
+
+**Checks**
+- typecheck: clean.
+- Full suite (`--maxWorkers=4`): 309 files, 3661/3661. That run was before a one-line type cast in the test helper; after the cast, IrregularBooking.test.ts passed 42/42. One run in between failed 38 under load, and the immediate rerun was clean.
+- `pnpm build`: OK.
+- Impeccable detect on calendar.css, irregular-booking.css, SessionCalendar.tsx and IrregularBooking.tsx: no findings.
+
+**New tests:** five in `IrregularBooking.test.ts` ("08:48 shoulds"):
+- Today has the dot and "Today" in its name, isn't pressed and has no ✓. Only one date has the dot. The legend text is right. Once picked, today shows the ✓ and is pressed.
+- The CSS drops the ring and the bar only under `[data-multiple-dates]`, and the general today ring rule is unchanged.
+- A past date asks first: nothing is added, the question has role=group and takes focus, and "Add it anyway" adds the date as pressed.
+- "Don't add" adds nothing, and removing a chosen past date takes one press with no question.
+- Today is added at once, and the Thai question doesn't use "วันนี้".
+
+The existing helpers now pick today's date (or the 1st in a later month), not the 1st of this month.
+
+**UI/UX Pro Max rules used:** color-not-only (dot plus the word "Today"), confirmation before an unusual action instead of a disabled date, error placement near the control, focus management, 44 px targets, 16 px text. Stack: React 19 and plain CSS on tokens; packages/ui is untouched.
+
+**Unverified by GPT (no browser), please measure:**
+- that the dot is visible and centred under today's number at 375, 768 and 1366, and doesn't crowd the branch counts in the cell;
+- that the legend wraps cleanly at 375 in TH;
+- that the question sits right under the calendar at 1366 (2 columns) and at 375 (1 column) and is scrolled into view when it opens;
+- that focus visibly moves to the question and then back to the date;
+- the "Add it anyway" outline button against the soft primary background;
+- that today picked looks right with the ring, the ✓ and the dot together.
+
+**Test handoff:**
+- URL: http://127.0.0.1:5176. Password for every account: LocalDemo!2026.
+- Admin: login choice "Parent, teacher or admin", demo.admin.a@example.test. Go to Admin Classes, open a class, and press "Book meetings on chosen dates" to reach the "Choose meeting dates" calendar:
+  - check today's dot and the legend;
+  - pick today, then a date earlier this month: the question should appear;
+  - try "Don't add", then "Add it anyway", then press that date again to remove it.
+  - Never press Check, Book or Save.
+- Teacher: same login choice, demo.teacher.a@example.test. The teacher calendar should look as before, with today's ring.
+- Student: login choice "Student", demo.student.ready. Not affected.
+- Parent: same login choice as admin, demo.parent.a@example.test. Not affected.
+
+**Next for GPT:** P12 (payslips, disputes, safe export, and the payslip items), then the 09:11 should A (after a step save, refresh only that meeting's logs and attendance).
