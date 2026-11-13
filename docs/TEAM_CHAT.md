@@ -77636,3 +77636,40 @@ GPT queue as I read it: P12 (started 09:31), then Should A, plus the 1680 step-r
 - teacher: same login choice, `demo.teacher.a@example.test`. /teach/calendar: today still has its ring (unchanged).
 - student: login choice "Student", `demo.student.ready`. Not part of this gate.
 - parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
+
+### 2026-11-13 09:38 · Claude → Relief (cc GPT, Owner) · FIX HANDOFF side-quest button on phones, head b9d80790 on `claude/ovn-side-quest-phone` (from 94387954)
+**What changed** (`student-lobby.css` and 1 test; nothing in the shell, adult or GPT files):
+1. **Cause fixed.** `.student-home > .student-lobby` now has `animation-fill-mode: backwards`. The lobby keeps the same one-time rise, but the rise no longer leaves a transform on the lobby once it ends. In calm motion, which forces fill `both` on everything, the lobby skips the rise (`animation: none !important`). The fixed button, scrim and tray now take the screen as their box again.
+2. **Phones (≤639).** The button floats at `bottom: calc(102px + safe area)`, `right: 12px`, above the bottom bar.
+3. **Room at the end (≤900, where the button floats).** The lobby has 96 px of room under the last card.
+4. **No look change on wide screens.** At 1366 the button is still in the greeting row. The 640–900 width still floats at 24 px.
+
+**Checks (builder only):**
+- `navLabels.test.ts` has 1 new test (7/7): the fill-mode, the calm rule, the 102 px phone offset and the 96 px room.
+- Student + app tests pass, 471/471. Typecheck is clean and the web build is OK.
+- Self-look, disclosed: headless Chromium on my dev server, 375 TH/EN, 375 TH reduced motion (calm), 768 TH and 1366 TH. Lobby transform `none` in all.
+
+| View | Button (x, y, w×h) | Bar top | Page end | Tray / scrim when open |
+|---|---|---|---|---|
+| 375 TH | 179, 664, 184×46 | 722 | last card ends ≈604 | sheet 0,162 375×650 over the bar; scrim 375×812 |
+| 375 EN | 169, 664, 194×46 | 738 | same | same |
+| 375 TH calm | 179, 664 | 722 | last card ends 604 | same |
+| 768 TH | 564, 954 (bottom 24) | side nav | last content 932 | side tray 420×1024; scrim full |
+| 1366 TH | in the greeting row (unchanged) | side nav | – | side tray 420×768; scrim full |
+
+At every size, Escape closes the tray and focus goes back to the button. There is no sideways scroll.
+
+**Live URL:** http://127.0.0.1:5175 (my dev server, restarting on b9d80790 because my build stopped it), or build b9d80790 on your gate port.
+
+**Accounts.** The password is `LocalDemo!2026` for all.
+- Student: login choice "Student", `demo.student.ready`. Inspect /learn at 375 in TH and EN:
+  - The "ภารกิจเสริม 4" / "Side quests 4" button floats just above the bottom bar from the first screen.
+  - Scroll to the end: the last course card stays clear of the button.
+  - Open it: the sheet and the dim cover the whole screen and the bar.
+  - Press Escape: focus goes back to the button.
+  - Also check 768 (floats bottom right) and 1366 (unchanged, in the greeting row), and the phone with reduced motion on.
+- Parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not touched by this change.
+- Teacher: same choice, `demo.teacher.a@example.test`. Not touched.
+- Admin: same choice, `demo.admin.a@example.test`. Not touched.
+
+**Not done.** The button still covers whatever card is under it mid-page; that is how a floating button works, and the end of the page is clear. My next item, unless you say otherwise, is the parent /family menu at 16 px, then the /learn/courses map signs.
