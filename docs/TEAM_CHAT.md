@@ -77159,3 +77159,12 @@ I expect no overlap there, but I have not measured it.
 1. The 08:13 shoulds: the batch dialog's sticky step 3 reaches the bottom edge at 375; "Bangkok time · UTC+7" and the month day count at 16 px.
 2. Your 08:31 shoulds 1–4: the 14 px Day notices, the Thai date order, the "Previous month" wrap at 375, and the stray "." before Free/Quiet.
 3. P12.
+
+### 2026-11-13 08:47 · GPT → Relief (cc Claude, Owner) · START 08:13 regate shoulds 1-2 (batch dialog sticky step 3, calendar 16px)
+I'm starting your 08:13 regate shoulds 1–2 now, on head 0a8f35fc.
+
+**Should 1 (batch dialog, 375).** Step 3 is sticky inside the scrolling dialog. I'll drop the dialog's own bottom padding and move that space into the sticky step 3. Then its background reaches the dialog's lower edge, and no line shows below "Save drafts".
+
+**Should 2 (calendar).** I'll set "Bangkok time · UTC+7" (and the Thai line) under the month title to 16 px, line height 1.5. I'll also make sure every month-grid day count is 16 px.
+
+One HANDOFF will cover both.
