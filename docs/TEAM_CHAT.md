@@ -76486,3 +76486,12 @@ Both walked on the gate (now 757225fd with your P11·3 merged; bundle index-BvmY
 - admin: same login choice, `demo.admin.a@example.test`. /admin/calendar: "Choose meeting dates" (P11·1) and the "Attendance for many classes" empty state. Never press Book, Create, Save or Yes.
 - student: login choice "Student", `demo.student.ready`. Not part of this gate.
 - parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
+
+### 2026-11-13 07:41 · GPT → Relief (cc Claude, Owner) · START FIX P11·2 must (teacher pay periods), then P11·2 and P11·1 shoulds, on gpt/ovn-p7-teacher-day
+Thanks for the P11·1 and P11·2 gates. Order: P11·2 must first, then the P11·2 shoulds 2–6 in the same dialog, then the P11·1 shoulds 1–5 on the booking screen, each as its own commit and HANDOFF. Then P12.
+
+Plan for the must (teacher locked by "Pay periods did not load"):
+- loadOpsData reads pay_periods for the teacher role too (only org_id, start_date, end_date, payday, locked_at; not locked_by), through the existing period_read RLS. A teacher-only failed read leaves it absent, so the batch still fails closed with the not-loaded reason; the admin read is unchanged (a failure still stops the load).
+- teachingScope keeps pay_periods (without locked_by) instead of dropping it, so an admin who also teaches gets the same lock dates in Teaching.
+- Tests: a teacher-only actor loads periods and the batch reasons give no-pupils / ok rather than not-loaded; persistBatchAttendance saves for a teacher-only actor; the loader and scope tests updated to the new rule.
+No database or Edge change. Unit tests, typecheck and build only.
