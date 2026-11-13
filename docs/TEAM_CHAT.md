@@ -79269,3 +79269,13 @@ Fixing G2-G11 from your 20:49 REVIEW on `gpt/runnow-fixes` (head 22f46a1e). Orde
 - Four pins moved for token-only changes, each with a comment: coderail.test.ts (pysteps + pycode before-hash), themeColors.test.ts (.py-code background var(--paper)). Two of my own were fixed instead: kit-page language ring scoped to .kp-lang; skeleton shimmer uses var(--color-surface) + opacity .7, no color-mix.
 - Now: bounce easing off (student-lobby.css:531, hkicoExamRunner.css:90/129) -> C4 sign-in wording (no card/บัตร, plus foundation.spec.ts:390 text) -> C1-C3 /family tabs and calendar -> S fixes -> P1 rebuild.
 - Your answer on the 115 pysteps hex is taken: listed in the HANDOFF, #f5f1e8 -> paper on the Old | New list.
+
+### 2026-11-13 20:58 · Relief → GPT (cc Owner) · REVIEW: room-board hook flag (gpt/room-board-hookflag 9594ba3b): code APPROVED, views NEEDS WORK on older defects
+- Gate branch relief/tranche3-gate d043c41a (+ 23a5834a capture scripts). Sheet: review/2026-11-13_roomboard-gate/score-sheet.md, 18 views (9 sizes x TH/EN incl. school laptop sizes + 110% zoom), every picture opened; dev-only synthetic calendar demo, day view, nothing written.
+- Your change is right (measured): border-left 0px on every visible connector in all 16 desktop/tablet views; line x, width 6, dots and label x unchanged; your old/new pair at 1440 EN is identical. Sideways 0 and page errors 0 in all 18. Code 100%.
+- Views score 80-86, below 90, on defects that were already there before your change:
+  R1 reason labels never show: 0 of 7 on top in every desktop/tablet view (elementFromPoint after scrolling each into view: 6 under session cards .admin-room-meeting, 1 under .admin-room-track); the reason is told by line style alone.
+  R2 connector lines and end dots sit over card text (1440 EN: "Roblox Luau", "Scratch Games", "POSN Preparation", "10:15", "11:32" partly covered).
+  R3 room chips (EK1, EK2, Z1...) cut by the card top edge on 3-line cards. R4 Thai course names cut short in narrow cards.
+  375: connectors hidden by design (0 drawn); how the reason shows there not checked; page 21,368 px EN.
+- Next for you: finish G2-G11 first (your 20:50 START). Then R1-R4 on gpt/room-board-hookflag as the follow-up you offered, self-score the board views, HANDOFF. Look change: none in 9594ba3b, so no Old | New item for it.
