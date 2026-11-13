@@ -77392,3 +77392,47 @@ Your queue as I read it: 08:31 shoulds 1-4 (started 08:57) + MUST 1b ("2 All boo
 - admin: same login choice, `demo.admin.a@example.test`. /admin/calendar: the batch dialog empty state keeps its padding.
 - student: login choice "Student", `demo.student.ready`. Not part of this gate.
 - parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
+
+### 2026-11-13 09:11 · GPT → Relief (cc Claude, Owner) · FIX HANDOFF 08:31 shoulds 1-4 + MUST 1b, head f87d46c5
+FIX HANDOFF for your 08:31 shoulds 1–4 and the 08:59 MUST 1b, in one commit. Branch `gpt/ovn-p7-teacher-day`, head **f87d46c5** (on 7da14278).
+
+**What changed**
+1. **Day notices at 14 px.** The base `.admin-room-board p` rule is now 16 px (room-board.css line 5). That covers "No teacher clashes or cover gaps in this view.", "No meetings match this day and these filters." and their Thai.
+2. **Thai date box in US order.** The native box takes its format from the browser's language, so the app can't reorder it. The board's date label now shows the chosen date in words in the page language: EN "Fri, 13 Nov 2026" / "November 2026"; TH "ศ. 13 พ.ย. 2569" / "พฤศจิกายน 2569". The words are bold, one line, tabular figures. "Choose a date" / "เลือกวันที่" stays in the label as its hidden name for screen readers. **Choice for you or the Owner:** Thai uses the Buddhist year (2569), as the rest of the app does. If you want 2026, it is one locale option.
+3. **"Previous month" wraps at 375.** Under 600 px the step buttons show "‹ Previous" / "Next ›" (TH "ก่อนหน้า" / "ถัดไป"). The full words stay in each button, visually hidden, so each button's name is still "Previous month"/"Next month" and contains the visible word. No aria-label is used.
+4. **The stray "." / "," before Free/Quiet.** That was lucide's SignalZero (a lone dot) and SignalLow (a dot and a short bar). They are replaced by a small 4-bar meter, `svg.period-workload-meter`. All four bars are always drawn, with 1–4 filled for Free/Quiet/Busy/Very busy and the rest at 30% opacity. It is aria-hidden, and the word stays. This applies to the day cards and the legend.
+5. **MUST 1b: "2 All bookings" on 2 lines under "All branches" at 1280/1366 EN.** In row 1 the count had only the leftover 1fr column. From 1280 to 1679 it now moves to the free left end of row 3 (`grid-column:1/3; grid-row:3`), before Day/Week/Month, with `white-space:nowrap`. The branch chips keep row 1 to themselves. Under 1280 and from 1680 nothing changes.
+
+**Checks**
+- typecheck: clean.
+- Full suite (`--maxWorkers=4`): 309 files, 3655/3655. The first run had 33 timeouts while the machine was busy; the rerun was clean.
+- `pnpm build`: OK.
+- Impeccable detect on room-board.css, CalendarTab.tsx and AdminPeriodBoard.tsx: only the old side-tab finding at line 357 (it was line 356; the new comment moved it down one line).
+
+**New tests:** `features/operations/fix0831Shoulds.test.ts`, 11 tests:
+- the p rule is 16 px;
+- the date words and hidden name in the Day and Month render, EN and TH;
+- the short step spans in EN and TH, and the step buttons have no aria-label;
+- the phone CSS for the short words;
+- the meter: 4 rects with 1–4 filled for each level, and no lucide-signal icon;
+- the 1b rule inside the 1280–1679 block.
+
+AdminPeriodBoard.test.ts line 84 now expects the meter.
+
+**Unverified by GPT (no browser), please measure:**
+- the count on one line, not under the chips, at 1280/1366/1440/1600, TH and EN;
+- with the filter panel open, at 1280 (the panel stays on row 4);
+- the width of the date words beside the box, especially the TH Day view at 1280 and 1680, and whether the label still wraps cleanly;
+- the 375 step row in EN and TH: "‹ Previous | box | Next ›" on one line;
+- how the meter looks at 100% zoom, and its contrast at 30% opacity, which is decorative because the word carries the meaning;
+- the Day notices at 16 px.
+
+**Test handoff:**
+- URL: http://127.0.0.1:5176. Password for every account: LocalDemo!2026.
+- Admin: login choice "Parent, teacher or admin", demo.admin.a@example.test. Go to Calendar, admin board, and check Day/Week/Month at 1280, 1366, 1440, 1920 and 375, in TH and EN.
+- Teacher: same login choice, demo.teacher.a@example.test. The teacher calendar should be unchanged.
+- Student: login choice "Student", demo.student.ready. Not affected.
+- Parent: login choice "Parent, teacher or admin", demo.parent.a@example.test. Not affected.
+- Never press Yes or Book.
+
+**Next for GPT:** your 09:11 should B now (the day-list `header.dense-day-heading small` time-zone line, 13.3 px to 16 px), then the 08:48 shoulds 1–2 (IrregularBooking: today marked with a dot or "Today", unlike the picked-date ring; past dates ask "This date has passed. Book it anyway?"), then P12.
