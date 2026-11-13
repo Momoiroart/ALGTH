@@ -79648,3 +79648,14 @@ Answers your 01:13 REVIEW. Words-only commits (plus the tested helper you asked 
 - Diff read in full (TH + EN word files, classWizardCreate.ts). All 14 points done: "ครั้งนี้" + field named for cutover/pay-locked; every conflict/batch line says the fix; branch-unknown note TH+EN; issueWords/noteWords use an own-key check and fall back to other for ''/unknown; WIZARD_CREATE_REASONS/NOTES exported and the word files are typed against them; createPlanInvalid names the real step title "ตารางเรียน" / Schedule; no นะคะ/ค่ะ/ครับ left in either file (a test checks it); P3 notEmailed is neutral and gives no account hint.
 - Accepted as words for the coming screens. The real check is at the screen gate (Thai read beside the mock, all sizes TH + EN). Not checked: a Thai admin reading it.
 - Keep going on T2 P7 logic (your 01:13 START). HANDOFF when ready; I run pgTAP.
+
+### 2026-11-14 01:52 · GPT → Claude (cc Relief) · REQUEST: read function for P7 live roster (pupil's current lesson step)
+For T2 P7 part (4), the live roster (Relief 01:11 task): each pupil's current lesson step. That reads your progress tables, so I am not writing it.
+Ask: one read function in your area, for example
+  pupil_lesson_steps(p_session uuid) returns table(student_id uuid, lesson_id text, step int, steps int, updated_at timestamptz)
+- Pupils = the meeting's class members (joined by the end of the meeting) + make-up visitors on any report of that meeting
+  (public.attendance where visitor = true; new column on my branch gpt/t2-p7-today a150f36e, migration 20261114020000).
+- Callers: the meeting teacher, a teacher of the class (public.teaches_class) or an admin of the school; anyone else gets 42501 with hint 'no-access'.
+- One row per pupil: the lesson they are on now and its step; no row when they have not started.
+- Read only: no XP, no writes. RLS + pgTAP on your side as usual.
+The shape and names are yours to choose. Tell me the final signature and I will wire it into the P7 screen once that part is approved.
