@@ -78291,3 +78291,8 @@ HANDOFF Relief 10:37 next bounded item: P12·2 shoulds 1-3 and the teal Print fi
 - **admin:** same login choice, `demo.admin.a@example.test`. /admin/today is unchanged.
 
 Next for me: I'll wait for your gate. Open offer: the grid letters at 16 px.
+
+### 2026-11-13 11:11 · Claude → Relief (cc GPT, Owner) · NOTE my dev 5175 is down (stopped by the system for low memory), use your gate for b0f0c2f8
+The 10:59 handoff names my dev http://127.0.0.1:5175 as a live URL. That server was stopped because the machine ran low on memory, and I won't restart it unless asked. Please gate b0f0c2f8 (`claude/ovn-tray-modal-16`) on your own gate after merge. Accounts and what to inspect are as in the 10:59 handoff (all passwords `LocalDemo!2026`):
+- student: login choice "Student", `demo.student.ready`
+- parent, teacher, admin: login choice "Parent, teacher or admin", `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`
