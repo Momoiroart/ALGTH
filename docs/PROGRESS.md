@@ -4087,3 +4087,5 @@ Relief GATE FAIL 08:25 (EN booking tags at 12px), fixed in 19a043fd, GATE PASS 0
 ## 2026-11-13 12:34 · Relief · gate f646b4c8: GPT 9f5ca202 PASS (weekly First class box 44 px); ops tests 2470/2470; GPT next: 1800 Today row tidy; Claude on sign floor (a); Owner explain deck: stills + clips done, spec next
 
 ## 2026-11-13 12:53 · Relief · gate 317f7c6c: GPT 14b103e0 PASS (1800–1919 header = 1799; next: worded Choose-a-date button); Claude 3d9583cc PASS + 1 should (compass under a sign, next item); tests 3783/3783; bundle index-KNVbv8mt.js; Owner explain deck: text pass next
+
+## 2026-11-13 13:01 · Relief · Owner explain deck ready (21 parts, old c0ae6acd vs gate 317f7c6c, 246 pictures, 9 clips) at review/2026-11-13_1135_overnight-explain; 3 defects queued for Claude after the compass; deck sources f472b178

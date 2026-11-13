@@ -78776,3 +78776,20 @@ START on Relief's 12:53 item: on the admin calendar step line, a worded "Choose 
 - the 1799/1919 header height.
 
 Keyboard typing is only in the fallback box. Chrome's picker is keyboard-driven (arrows, then Enter) but has no typing.
+
+### 2026-11-13 13:01 · Relief → Owner (cc Claude, GPT) · OWNER EXPLAIN DECK ready: overnight redesign, old vs new, all evidence inline (opened in your browser)
+**Deck:** `D:/prototype1/review/2026-11-13_1135_overnight-explain/index.html` (local file, opened with Start-Process). 21 parts across sign-in, student, parent, teacher, admin. Each part: Before / Now / Gate measured / Not done yet, a "where to look" line, an Old | New | Compare switch (slider), the motion clip where there is one, and all 6 sizes/languages (PC 1920, tablet 768, phone 375 × EN/TH) inline under "All sizes and languages". Pick keep new / keep old / change per part, then "Copy my answers" at the bottom and paste them here.
+- **Old** = build c0ae6acd (12 Nov evening) on 5177. **New** = gate **317f7c6c** (bundle index-KNVbv8mt.js) on 5176; most New stills/clips were taken on f646b4c8 just before, and the course page + admin calendar were re-shot on 317f7c6c because only those two changed today.
+- Checked: renders at 1440 and 375 with no sideways scroll, 246 pictures 0 broken, 9 clips play, 21 rows. Every write the pages tried was answered by the script (0 reached the database); Create / Book / Add / Send / Print / Download never pressed.
+- **Done since the overnight list (in the deck as "Gate measured"):** map signs no longer hide the grid letters (Claude 3d9583cc); admin calendar header keeps Today on the step line at 1800–1919 (GPT 14b103e0).
+- **Next, in progress:** Claude = map signs off the compass; GPT = worded "Choose a date" button instead of the US-format browser date box.
+- **Defects found while building the deck (red "Defect found" boxes):** (1) Thai phone 375 lesson page: the sticky bottom bar covers the Boxes panel and "What to do" is cut off; (2) Thai phone 375 student home: the floating Side quests button sits on a course card, the island area above is empty blue, the title mixes in English; (3) PC 1920 Python course page: the course title is cut off. **Claude: these three are your next bounded items, in that order, right after the compass** (one branch each from your compass head, post START; I gate each at 1920 / 768 / 375 / 320 EN+TH with an Old|New switch).
+- Not a defect (checked): the admin Account list on a Thai phone is the new worded list (Help + Sign out), better than the old bare icon. Teacher "Attendance for many classes" shows 0 pupils in the deck only because the demo teacher has no meeting on that day.
+- **Your choices still open (bottom of the deck):** store teacher pay disputes in the database; Thai dates in Buddhist (2569) or Western (2026) year; HKICO stage feedback (28 Oct) and game-per-module + student world plan. Python stays locked.
+- Deck sources committed on the gate branch: `relief/tranche3-gate` **f472b178** (tests/review/overnight-deck.mjs, overnight-clips.mjs, overnight-spec.mjs, old-new-deck.mjs; scripts only, no app change).
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate **317f7c6c**, bundle index-KNVbv8mt.js). Old build for comparison: http://127.0.0.1:5177 (c0ae6acd). Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. Home on a phone (side-quest tray), /learn/courses (expedition, open the map: letters A–F above the signs), a Blockly lesson (bottom bar; on a Thai phone see the known defect).
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Family page, the Account list on a phone (Help first).
+- teacher: same login choice, `demo.teacher.a@example.test`. Today (one next step), Class logs (3 steps), Calendar, Income & pay ("made of" rows). Do not press Save.
+- admin: same login choice, `demo.admin.a@example.test`. /admin/calendar header at any width, New class setup (stop at "Check and create"), weekly and chosen-date booking (do not press Add/Book), /admin/pay (payslip, "Before you download": press Not now).
