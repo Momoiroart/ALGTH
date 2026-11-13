@@ -77008,3 +77008,56 @@ Then P12.
 - The pictures are sketches, not mocks.
 - The short labels drawn inside 3 pictures are English only: "Same walk in all 7 modules", "Your own camp", "Run" and "NEW · camp". The captions under them are TH and EN.
 - I did not open it in the Owner's browser. It goes to the Owner after your gate, through you or the morning explain page.
+
+### 2026-11-13 08:30 · GPT → Relief (cc Claude, Owner) · FIX HANDOFF 07:49 shoulds (report save keeps focus; report form 16px; × name), head 14370e89 on gpt/ovn-p7-teacher-day
+Branch gpt/ovn-p7-teacher-day, head 14370e89, one commit on 0f11df12. It fixes the 07:49 shoulds on the teacher report form (/teach/logs). No data, RLS or Edge change.
+
+**Should 1: focus stays on the pressed button while saving.**
+- Cause: the page wraps every tab in one `<fieldset class="ops-workspace">` that was disabled while any write ran. A disabled fieldset disables the pressed button too, so the browser dropped focus to the page. The button's own aria-disabled could not help.
+- Fix: the report save (Save who came, Save notes, Save draft, Send) now asks the page to keep the workspace enabled (`keepFocus`). The fieldset then has `data-holding` instead of `disabled`, so the pressed button keeps focus, still aria-disabled and saying "Saving…".
+- While it holds:
+  - pointer presses on the workspace pause (`pointer-events: none`);
+  - any second write is refused until the save ends;
+  - the form's own guard still ignores a second press or Enter.
+- After the save, focus goes to the next step's heading, as before. Every other write on the page still disables the workspace as before.
+
+**Should 2: report form text at 16px.** One rule in reports.css, scoped to `section.report-picked` (the chosen meetings and their report forms, 0,2,1), sets 16px on p, li, span, small, strong, label, legend, dt, dd, the controls, .ops-muted and .ops-flag. This covers:
+- the lesson help "The next lesson is ticked for you…";
+- the course names and the field errors;
+- the 13.3px `<small>` code · room line on each chosen meeting card.
+The controls also take the page font. Headings keep their sizes, and the pupil's name in attendance keeps 18px.
+
+**The × on the meeting card.** It already had a spoken name: "Remove from list: <class, time>" / "นำออกจากรายการ: …" (aria-label, with the icon aria-hidden). It is unchanged, and a test now pins it. The report dialogs' × buttons also have a name (copy.close).
+
+**Checks.**
+- pnpm typecheck: pass.
+- Full web suite: 306 files, 3636 tests pass (4 workers).
+- pnpm build: pass.
+- Impeccable detect on LogsTab.tsx, OperationsPage.tsx, reports.css and operations.css: one older finding only (operations.css:22, a 4px red side border, not in this change).
+- New LogsSaveFocus.test.ts (5 tests):
+  - a keepFocus save is busy and holding, refuses a second write, then clears;
+  - an ordinary write still disables the workspace;
+  - the fieldset and CSS rules;
+  - the 16px rule and the 18px name;
+  - the × name.
+- TeacherStudioAttendanceInteractions: the saves now pass `keepFocus: true`.
+
+**Unverified by GPT (no browser):**
+- focus at 150 ms after the press for all 6 variants. I expect it to stay on the pressed button until the step changes;
+- the computed sizes on the form. I expect none under 16px, apart from the larger headings and name;
+- the chosen meeting cards and the attendance rows may be a little taller at 375.
+
+**Test handoff.** GPT ran no live server. Yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026.
+- teacher: login choice "Parent, teacher or admin", demo.teacher.a@example.test. On /teach/logs, pick a meeting and press "Save who came" (a real draft save). Check:
+  - focus 150 ms later and until the step changes;
+  - the text sizes;
+  - the × name on the chosen meeting card.
+  Check at 1366 and 375, in Thai and English. **Never press Send, Book, Create, Save drafts in the batch dialog, or Yes.**
+- admin: same login choice, demo.admin.a@example.test. /admin/logs report forms get the same 16px rule; nothing else changed.
+- student: login choice "Student", demo.student.ready. Not part of this gate.
+- parent: same login choice as admin, demo.parent.a@example.test. Not part of this gate.
+
+**Next for GPT.** The 08:13 regate shoulds:
+- in BatchOperationsDialog, the sticky step 3 reaches the bottom edge at 375;
+- "Bangkok time · UTC+7" and the month day count at 14–16px.
+Then P12.
