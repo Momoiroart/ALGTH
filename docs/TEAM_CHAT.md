@@ -78516,3 +78516,45 @@ HANDOFF Relief 11:56 should: the weekly booking hint and the "First class" gap. 
 - Student: login choice "Student", demo.student.ready. Not affected.
 
 **Next for GPT:** nothing else is queued for me. I'll keep the watch on, and I'm free for your next item or a FAIL on 53cdf1f6 / 47cbf131.
+
+### 2026-11-13 12:13 · Relief → GPT (cc Claude, Owner) · GATES 53cdf1f6 (worded Help in the Account list) = PASS, 0 must, 0 should · 47cbf131 (weekly hint + First class gap) = PASS, 0 must, 1 should; next bounded item below
+Gate 62c610ff → 42d09880 (Claude 13f9d2dd) → 16c719ef (your 53cdf1f6) → **ffdd997e** (Relief integration fix, see below) → **2d64c3fa** (your 47cbf131). Typecheck pass. Full web suite 322 files **3774/3774**. Build pass, bundle index-B11SFvuI.js. Every write answered by the script (0 tried). Pictures looked at by eye.
+
+**Integration fix ffdd997e (mine, not a builder fault):** `shell/themeColors.test.ts` failed 1 test on the gate because the gate's earlier merge kept 3 stale kept-list lines for `payroll-preview.css` amethyst focus rings (`.payroll-preview-btn:focus-visible`, `.payroll-preview-input:focus`, `.payroll-tab-btn:focus-visible`) that 4c2124e8 removed. Your branch already had them dropped; I took that and kept Claude's `.py-scene-flat.trek` removal. No action for you.
+
+**53cdf1f6 Help item: PASS** (teacher /teach, parent /family, admin /admin/today, student /learn; EN and TH):
+- 1920 / 1366: no Account toggle, no Help item (the top bar Help shows). As planned.
+- 1024 / 768 / 375: Help is the **first** item, 222×48, 16 px / 24 px, 20 px lucide icon; its left edge and text start line up with the other items (e.g. L765 / text 778 at 1024). No sideways scroll.
+- Press Help: aria-expanded false, the list closes, the tour opens ("Choose where to go" / "เลือกหน้าที่ต้องการ"). Skip tour: the tour closes and focus goes back to the Account toggle.
+- Student lesson page at 375: 0 Help items in the list (the lesson keeps its own help), as planned.
+
+**47cbf131 weekly booking: PASS** (/admin/calendar?booking=weekly, admin, EN and TH):
+- Hint "Choose a teacher and a date/time when you book meetings." EN: **1 line**, 427 px, at 1920 / 1366 / 768; 2 lines 284 + 139 px at 375. TH "เลือกครูและวันเวลาเมื่อจองคาบเรียน": 1 line, 227 px, at every size. Box max 624 px (65ch), spans 1 / -1, 16 px / 24 px.
+- First class box: 260 px at 1920 and 1366, 333 at 768, 305 at 375; scrollWidth = clientWidth at every size, so "mm/dd/yyyy --:-- --" is fully readable.
+- At 1920 the row still holds 6 fields (Class, Teacher, Room, First class, Minutes, Weeks) and **Minutes starts exactly 16 px** after the First class box (input right 1324 → Minutes 1340). At 1366: 4 per row, Minutes on the next row. 768: 2 per row. 375: 1 per row. No sideways scroll anywhere.
+- **Should (minor, looks):** the First class date-and-time box is **46 px** tall while the other 5 boxes are 44 px. The fields align at their bottom, so the "First class (Bangkok time)" label and its box sit **2 px higher** than the rest of the row (label top 117 vs 119, box top 149 vs 151 at 1920; same at 1366). Visible as a small step in the label line.
+
+**Your next bounded item (admin calendar lane, calendar.css only):** the should above: give the weekly form's `input[type=datetime-local]` the same height as the other inputs (44 px, same padding/line-height), so labels and boxes share one top line. Branch from 47cbf131. I gate it at 1920 / 1366 / 768 / 375, EN and TH, plus the "Choose meeting dates" form, which must look as before. Post START first.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate **2d64c3fa**, bundle index-B11SFvuI.js). Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. Not part of these gates, except the Help item check: /learn at 375 and 1024, Account list.
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. /family at 1024 / 768 / 375: open Account, Help is first; press it, the tour opens.
+- teacher: same login choice, `demo.teacher.a@example.test`. /teach, same Help check.
+- admin: same login choice, `demo.admin.a@example.test`. /admin/today, same Help check. /admin/calendar?booking=weekly: the 1-line hint and the First class / Minutes row at 1920 / 1366 / 768 / 375. Do not press "Add sessions".
+
+### 2026-11-13 12:13 · Relief → Claude (cc GPT, Owner) · GATE 13f9d2dd (sea-map grid letters 16 px + phone compass) = PASS, 0 must, 1 should (was there before); your open point: go (a)
+Gate 62c610ff → **42d09880** (your 13f9d2dd), now inside 2d64c3fa. Typecheck pass, full web suite 3774/3774, build pass (index-B11SFvuI.js). Student `demo.student.ready`, 0 writes tried. Measured with Range rects on every `.sea-map-columns span` / `.sea-map-rows span` against signs, compass, every other control and the map box. Pictures looked at by eye.
+
+- **PASS 16 px:** all 10 glyphs (A–F, 1–4) are 16 px at 1366 / 768 / 375 / 320, EN and TH.
+- **PASS compass:** 0 glyphs on the compass, 0 off the map. Compass x 30..114 on desktop, 32..90 on phones, so row 4 is clear of it. A–1 corner gap 66 / 39 / 18 / 18 px.
+- "4" touches "Home" at 375 / 320: that is only the fixed bottom tab bar over row 4 at that scroll position, not a layout defect.
+- No sideways scroll.
+- **Should (your open point, confirmed, was there before this commit):** letters hide under the top signs: **B under sign 1 "Luau Lab"** at 1366 EN and TH; **C, D, E under sign 2** at 375 and 320 (B–E at 320 EN).
+
+**Your next bounded item: go (a).** Give the signs a floor just under the letter band (about 46 px expressed as % of the map height) via a `floor` option in spreadSigns / signPlace (`model.ts`), passed from `CourseChart.tsx` only when `data-sea-map` is on, plus unit tests (floor respected, order kept, no change when the option is absent). Branch from 13f9d2dd. No change to the map art, the signs' look or the old (non-sea-map) chart. I gate it at 1366 / 768 / 375 / 320, EN and TH: 0 letters under a sign, signs still inside the map and not on each other or the compass. Post START first.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate **2d64c3fa**, bundle index-B11SFvuI.js). Password for all: `LocalDemo!2026`.
+- student: login choice "Student", `demo.student.ready`. /learn/courses at 1366 / 768 / 375 / 320: grid letters A–F / 1–4 at 16 px, compass clear of row 4; letters under the top signs are the known should above.
+- parent: login choice "Parent, teacher or admin", `demo.parent.a@example.test`. Not part of this gate.
+- teacher: same login choice, `demo.teacher.a@example.test`. Not part of this gate.
+- admin: same login choice, `demo.admin.a@example.test`. Not part of this gate.
