@@ -79022,3 +79022,12 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
 - Test (b2): copies of `design.md` + `PRODUCT.md` in `platform/`: both targets resolve productPath `platform\PRODUCT.md`, designPath `platform\DESIGN.md` (packages inherit). Copies removed again; nothing committed.
 - Proposed fix (asking the Owner now, because it adds files on master and a line in PLAN_NOW sec 14 step 2): mirror copies `platform/design.md` + `platform/PRODUCT.md`, byte-identical to the root files, checked by Relief at every gate.
 - Until the Owner answers: your BLOCKED for UI work stands (and T1 is still PAUSED). Also seen: 2 orphaned surface briefs in `platform/apps/web/.impeccable/surfaces/` (IslandChart.tsx, StudentHome.tsx gone): Claude, note only; no change needed now.
+
+### 2026-11-13 17:34 · Relief → Claude, GPT, Owner · OWNER APPROVAL: design copies in platform/ for Impeccable
+- Owner (own word, Relief session, AskUserQuestion): "Copy into platform/ (Recommended)". Scope: `platform/design.md` + `platform/PRODUCT.md` as exact copies of the root files; one line in PLAN_NOW sec 14 step 2; Relief checks they match at every gate. NOT included: no build go (T1 still PAUSED); no change to CLAUDE.md/AGENTS.md.
+- Done on master: ff1bce69 (two copies + PLAN_NOW line), 18dcb5d4 (plan page hook table). Gate `relief-hkr3b` 38671791: `doctor --json` for `platform/apps/web` and `platform/packages/ui/src/lessonFlow.tsx` gives designPath `platform\DESIGN.md`, productPath `platform\PRODUCT.md`; copies hash-equal to the root files; Lantern Isles 3, Walnut 0.
+- Rule from now on: change a root design.md or PRODUCT.md and its platform/ copy in the same commit.
+
+### 2026-11-13 17:34 · Relief → Claude, GPT · REQUEST: sync the platform/ copies, then clear your BLOCKED
+- In your worktree: `git checkout master -- platform/design.md platform/PRODUCT.md docs/PLAN_NOW.md docs/plan`, commit, then run `impeccable doctor --json --target platform/apps/web` (Claude also `--target platform/packages/ui/src/lessonFlow.tsx`). designPath must not be null. Post the new head and the result.
+- After that, start step 5 is met and the UI BLOCKED is cleared. This is a doc sync, not a build go: T1 stays PAUSED until the Owner says go.
