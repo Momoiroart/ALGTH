@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bangkokToday, clearWizardDraft, defaultWizardDraft, meetingClashes, payPreview, readWizardDraft, saveWizardDraft, stepProblems, wizardBookingRows, wizardMeetings, type WizardSchedule } from './classWizardModel';
+import { bangkokToday, clearWizardDraft, defaultWizardDraft, meetingClashes, payPreview, readWizardDraft, saveWizardDraft, stepProblems, suggestedClassName, wizardBookingRows, wizardMeetings, type WizardSchedule } from './classWizardModel';
 import type { OperationalCourse } from '../operationalCourses';
 
 const base: WizardSchedule = { mode: 'weekly', startDate: '2026-11-16', weekdays: [1], count: 4, time: '10:00', minutes: 90, perDay: 1, gapMinutes: 15, slots: [], skipDates: [] };
@@ -85,7 +85,7 @@ describe('starting values', () => {
 });
 
 describe('what stops Next', () => {
-  const ready = { ...defaultWizardDraft('2026-11-13', ['North']), courseId: 'course-1', teacherId: 'teacher-1' };
+  const ready = { ...defaultWizardDraft('2026-11-13', ['North']), courseId: 'course-1', teacherId: 'teacher-1', name: 'Class A' };
   const ok = { allowedTeachers: null, clashCount: 0 };
   it('asks for a course and a campus before the schedule', () => {
     expect(stepProblems({ ...ready, courseId: '', campus: ' ' }, 0, ok)).toEqual(['pickCourse', 'pickCampus']);
@@ -189,6 +189,28 @@ describe('pay preview', () => {
     expect(payPreview(course, [rate('r1', '2026-01-01', 500, { confirmed_at: null })], weekly(90))).toEqual({ state: 'noRate', count: 2, total: null, lines: [], rateFrom: '' });
     expect(payPreview(course, [rate('r1', '2026-11-20', 500)], weekly(90)).state).toBe('noRate');
     expect(payPreview(course, [rate('r1', '2026-01-01', 500)], []).state).toBe('noMeetings');
+  });
+});
+
+describe('class name and code', () => {
+  const ready = { ...defaultWizardDraft('2026-11-13', ['North']), courseId: 'course-1', teacherId: 'teacher-1', name: 'Scratch Mon 10:00' };
+  const ok = { allowedTeachers: null, clashCount: 0 };
+  it('starts on our platform with no name or code, and suggests a name from course, weekday and time', () => {
+    expect(defaultWizardDraft('2026-11-13', [])).toMatchObject({ name: '', code: '', platform: 'ours' });
+    expect(suggestedClassName('Scratch Explorer', { ...ready.schedule }, ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])).toBe('Scratch Explorer · Mon 10:00');
+    expect(suggestedClassName('Scratch Explorer', { ...ready.schedule, mode: 'oneDay', startDate: '2026-11-21' }, ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'])).toBe('Scratch Explorer · 2026-11-21');
+  });
+  it('needs a usable name; the code may be empty but not too long', () => {
+    expect(stepProblems({ ...ready, name: '  ' }, 0, ok)).toEqual(['nameMissing']);
+    expect(stepProblems({ ...ready, name: 'x'.repeat(101) }, 0, ok)).toEqual(['nameMissing']);
+    expect(stepProblems({ ...ready, code: 'y'.repeat(41) }, 0, ok)).toEqual(['codeTooLong']);
+    expect(stepProblems({ ...ready, code: '' }, 0, ok)).toEqual([]);
+  });
+  it('keeps name, code and platform in a saved draft', () => {
+    const map = new Map<string, string>(), store = { getItem: (k: string) => map.get(k) ?? null, setItem: (k: string, v: string) => { map.set(k, v); }, removeItem: (k: string) => { map.delete(k); } };
+    const draft = { ...ready, code: 'sc-mon', platform: 'algonova' as const };
+    saveWizardDraft(store, 'a', draft, 0);
+    expect(readWizardDraft(store, 'a', 0)).toEqual(draft);
   });
 });
 

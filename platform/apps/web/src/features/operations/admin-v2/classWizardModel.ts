@@ -92,7 +92,16 @@ export const MAX_PER_DAY = 4, MAX_GAP = 240;
 /** The four steps on the rail: Course & campus, Schedule, Teacher, Pay & confirm. */
 export const WIZARD_STEPS = ['course', 'schedule', 'teacher', 'confirm'] as const;
 export type WizardStep = 0 | 1 | 2 | 3;
-export interface WizardDraft { step: WizardStep; courseId: string; campus: string; teacherId: string; roomId: string; schedule: WizardSchedule }
+export type LearningPlatform = 'ours' | 'algonova';
+export interface WizardDraft { step: WizardStep; courseId: string; campus: string; name: string; code: string; platform: LearningPlatform; teacherId: string; roomId: string; schedule: WizardSchedule }
+export const MAX_NAME = 100, MAX_CODE = 40;
+const validName = (name: string) => !!name.trim() && name.trim().length <= MAX_NAME && !/[\u0000-\u001f\u007f-\u009f]/.test(name);
+
+/** A name the admin can keep or change: course · weekday time (weekly) or course · date. weekdayNames is i18n, Sunday first. */
+export function suggestedClassName(courseName: string, s: WizardSchedule, weekdayNames: readonly string[]): string {
+  const when = s.mode === 'weekly' && s.weekdays.length ? `${s.weekdays.map(d => weekdayNames[d]).join('/')} ${s.time}` : s.startDate;
+  return `${courseName.trim()} · ${when}`.slice(0, MAX_NAME);
+}
 
 /** The school runs on Bangkok time (UTC+7, no daylight saving). */
 export const bangkokToday = (now: Date) => new Date(now.getTime() + 7 * 3_600_000).toISOString().slice(0, 10);
@@ -100,7 +109,7 @@ export const bangkokToday = (now: Date) => new Date(now.getTime() + 7 * 3_600_00
 export const DEFAULT_MEETINGS = 4;
 
 /** Problem codes are i18n keys under `classWizard.problem.*`. */
-export type WizardProblem = 'pickCourse' | 'pickCampus' | 'noMeetings' | 'pickTeacher' | 'teacherNotOnCourse' | 'teacherClash';
+export type WizardProblem = 'pickCourse' | 'pickCampus' | 'nameMissing' | 'codeTooLong' | 'noMeetings' | 'pickTeacher' | 'teacherNotOnCourse' | 'teacherClash';
 /** allowedTeachers: null = any teacher (course not restricted). clashCount: from meetingClashes. */
 export interface StepContext { allowedTeachers: string[] | null; clashCount: number }
 
@@ -110,6 +119,8 @@ export function stepProblems(draft: WizardDraft, step: WizardStep, ctx: StepCont
   if (step === 0 || step === 3) {
     if (!draft.courseId) out.push('pickCourse');
     if (!draft.campus.trim()) out.push('pickCampus');
+    if (!validName(draft.name)) out.push('nameMissing');
+    if (draft.code.trim().length > MAX_CODE) out.push('codeTooLong');
   }
   if ((step === 1 || step === 3) && !wizardMeetings(draft.schedule).length) out.push('noMeetings');
   if (step === 2 || step === 3) {
@@ -179,11 +190,12 @@ const isDay = (v: unknown) => Number.isInteger(v) && (v as number) >= 0 && (v as
 /** Rebuilds a draft from unknown JSON with only known fields, or null when anything is off. */
 function cleanDraft(raw: unknown): WizardDraft | null {
   const d = raw as Partial<WizardDraft> | null, s = d?.schedule as Partial<WizardSchedule> | undefined;
-  if (!d || ![0, 1, 2, 3].includes(d.step as number) || ![d.courseId, d.campus, d.teacherId, d.roomId].every(isStr) || !s
+  if (!d || ![0, 1, 2, 3].includes(d.step as number) || ![d.courseId, d.campus, d.name, d.code, d.teacherId, d.roomId].every(isStr)
+    || !['ours', 'algonova'].includes(d.platform as string) || !s
     || !MODES.includes(s.mode as WizardMode) || !isStr(s.startDate) || !isStr(s.time) || ![s.count, s.minutes, s.perDay, s.gapMinutes].every(isNum)
     || !Array.isArray(s.weekdays) || !s.weekdays.every(isDay) || !Array.isArray(s.skipDates) || !s.skipDates.every(isStr)
     || !Array.isArray(s.slots) || !s.slots.every(slot => slot && isDay(slot.weekday) && isStr(slot.time) && isNum(slot.minutes))) return null;
-  return { step: d.step as WizardStep, courseId: d.courseId!, campus: d.campus!, teacherId: d.teacherId!, roomId: d.roomId!,
+  return { step: d.step as WizardStep, courseId: d.courseId!, campus: d.campus!, name: d.name!, code: d.code!, platform: d.platform!, teacherId: d.teacherId!, roomId: d.roomId!,
     schedule: { mode: s.mode!, startDate: s.startDate, weekdays: [...s.weekdays], count: s.count!, time: s.time, minutes: s.minutes!, perDay: s.perDay!,
       gapMinutes: s.gapMinutes!, slots: s.slots.map(slot => ({ weekday: slot.weekday, time: slot.time, minutes: slot.minutes })), skipDates: [...s.skipDates] } };
 }
@@ -213,7 +225,7 @@ export function defaultWizardDraft(today: string, activeBranches: string[]): Wiz
   const counts = new Map<string, number>();
   for (const branch of activeBranches.map(b => b.trim()).filter(Boolean)) counts.set(branch, (counts.get(branch) ?? 0) + 1);
   const campus = [...counts].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))[0]?.[0] ?? '';
-  return { step: 0, courseId: '', campus, teacherId: '', roomId: '',
+  return { step: 0, courseId: '', campus, name: '', code: '', platform: 'ours', teacherId: '', roomId: '',
     schedule: { mode: 'weekly', startDate: start, weekdays: [1], count: DEFAULT_MEETINGS, time: '10:00', minutes: 90, perDay: 1, gapMinutes: 15, slots: [], skipDates: [] } };
 }
 const toMinutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
