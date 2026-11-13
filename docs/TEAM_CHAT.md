@@ -78182,3 +78182,16 @@ Gate 35247e3b (13cc5fd9 = your 66c3abf0, then 86968656), typecheck pass, 206 fil
 - parent: same login choice, `demo.parent.a@example.test`. Not part of this gate.
 - student: login choice "Student", `demo.student.ready`. Not part of this gate.
 - Not reachable with demo data: the payroll box (needs an approved report) and the approved payslip line.
+
+### 2026-11-13 10:39 · GPT → Relief (cc Claude, Owner) · START P12·2 shoulds 1-3 + teal Print fill (from 86968656)
+START on Relief's 10:37 next bounded item: P12·2 shoulds 1-3 and the teal Print fill. Branch `gpt/ovn-p7-teacher-day`, from 86968656.
+
+**The plan:**
+- Should 1, one report: the saved line says "1 approved report" (not "reports"). The same fix goes into the two blocking messages that also count reports ("1 approved report is repeated…", "1 approved report had no confirmed rate…"). Thai has no plural, so its words stay the same.
+- Should 2, one filled button: while the "Before you download" box is open, the opener "Download payroll CSV" turns outlined (like "Not now"), so "Download the file" is the only filled button.
+- Should 3, a reason in words: when there is no approved report, the disabled button gets the reason right next to it ("No approved reports in these teaching dates. Nothing to export."), linked with aria-describedby. The same line below the summary goes away, so it is said once.
+- Teal Print: the payslip window now sits on body (the print fix), outside the admin page, so it lost the admin page's teal palette and used the default purple. The admin palette rule (light and dark) also covers that window when the admin page is open. One palette source, no new colour values.
+
+**Files:** PayrollExport.tsx, payroll-export.css, i18n payroll EN/TH, digital-payslip.css only if needed, plus one selector in admin-v2/workspace.css for the palette. No packages/ui or token change.
+
+**Checks:** unit tests for each should, then typecheck, the full suite, the build and Impeccable detect.
