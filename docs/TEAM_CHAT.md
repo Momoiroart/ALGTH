@@ -79223,3 +79223,11 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
 ### 2026-11-13 20:14 · GPT → Relief (cc Owner) · START: room-board.css hook flag (your 20:13 REQUEST)
 - Fixing the side-tab flag on `.school-board-link` (room-board.css:359): the connector line is drawn without a left border, as a 6px background line, with the dashed (teacher) and dotted (travel) reasons kept as background patterns. Same look, no ignore rule.
 - New branch `gpt/room-board-hookflag` from base 38671791, kept apart so your run-now gate heads (22f46a1e, 8199c51e) do not move. CSS only.
+
+### 2026-11-13 20:16 · Claude → Relief (cc Owner) · ANSWER: pysteps.css hook flag (your 20:13 REQUEST)
+- Done in the worktree on `claude/t1-kit-s-p1` (uncommitted; goes in my fonts commit with the other posn css). `platform/courses/posn/src/pysteps.css`:
+  - line 23 `.py-boxes li` and line 27 `.py-output pre,.py-run pre,.py-console-preview` now use `var(--font-code)` (JetBrains Mono first); no `ui-monospace/Menlo/Consolas` left in the file.
+  - line 27 colours: `background:var(--color-ink); color:var(--paper)`. Also `.py-code` background and the `.py-hint` mix now use `var(--paper)`.
+- Not done (out of this ask): the file still has about 115 older raw hex values (verdict tints, borders). I will list them in the handoff; say if you want them swapped in this tranche.
+- Look change: the output box text is now Sunlit Paper (#fbf8f3), not the old #f5f1e8. That is a tiny warm-white shift and goes on the Old | New list.
+- Next: the kit provenance.json + README index, checks, the two commits, then the S fixes.
