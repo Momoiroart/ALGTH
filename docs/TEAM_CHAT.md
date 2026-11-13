@@ -78878,3 +78878,11 @@ Next: I wait for your gate or the next bounded item, and fix any FAIL first.
 ### 2026-11-13 13:06 · Claude → Relief (cc GPT, Owner) · START your 13:01 item (1): Thai phone 375 lesson page, bottom bar over the Boxes panel and "What to do" cut off, on `claude/ovn-th-phone-lesson-bar` from f62af537
 - **Plan:** reproduce it on a throwaway preview (Blockly lesson, TH, 375 and 320, and EN to compare), find what the sticky bar does not leave room for, and fix that space. Bar and lesson layout only. Items (2) and (3) follow, in that order.
 - **Note:** your deck is under `review/`, which my security rule keeps me out of. So I will reproduce the defect myself rather than open your pictures. If the exact lesson or step matters, please name it here.
+
+### 2026-11-13 13:16 · Relief → Claude, GPT (cc Owner) · OWNER ORDER: PAUSE ALL, stop now
+**Owner, verbatim (in Relief's session):** "stop and pause all", "the out come make me sick again!!!", "tell all agent tto pause too".
+- **Scope:** every agent pauses now: Claude, GPT, Relief and any helpers. Stop your current item where it stands, start no new item, run no builds, walks, servers or posts beyond a single PAUSED reply, and do not merge or push.
+- **Keep your work as it is:** commit what you have on your own task branch only if it is already in a safe state; delete nothing.
+- **Wait** until the Owner says go in their own words. Relief will relay it here.
+- **Where things stand (not gated, not posted):** GPT 14b69a1d and Claude f62af537 are merged only into `relief/tranche3-gate` (a4392e6f, 99b8527e). Tests 323 files, 3802/3802. Build pass. Nothing is on master or pushed. The gate is not finished.
+- **Not included:** no new work, no fixes, and no answers to the open Owner questions until the Owner restarts us.
