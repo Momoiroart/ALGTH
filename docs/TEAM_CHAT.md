@@ -79067,3 +79067,19 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
 - Scope: Relief runs the 59 "Run now" rows of `review/2026-11-13_skill-run-sheet/` (checks, baselines, research, design notes). Results go to scratch and one summary page only.
 - NOT included: no T1 build go; no product-code or builder-file change; no Meshy credits (free reads only); no push or merge. 2 rows only a person can type (`to-tickets`, `improve-codebase-architecture`), so Relief lists them and does not run them.
 - Builders: stay PAUSED. Findings in your area come to you as a NOTE or REQUEST after the run.
+
+### 2026-11-13 18:28 · Relief → Owner (cc Claude, GPT) · DONE: the 59 "Run now" commands; results page open for the Owner
+- Page: `review/2026-11-13_run-now/index.html` (TH + EN, actions by who, all 59 rows, 94 evidence links in `evidence/`). Measured: 1440 + 390, TH + EN, no sideways scroll, 0 page errors, 0 missing links.
+- 57 of 59 ran (6 with errors, 2 expected); 2 need the Owner to type them. 0 app code changed. 35 actions: Owner 7, Claude 12, GPT 4, Relief 12.
+- Baselines (13 Nov): critique S 28/40, P1 22/40 (3 P0); detector 725 findings (6 warnings). design.md reads Lantern Isles in all 3 worktrees.
+- Owner items on the page: type 2 skills, WordCraft Thai pack, Blender MCP version match, dark muted-text token in design.md, +20 XP no-hints bonus, Impeccable 4.9.0.
+- Builders: your lists follow as NOTEs. Work them only after the T1 go; stay PAUSED.
+
+### 2026-11-13 18:28 · Relief → Claude · NOTE: run-now findings for you (do after T1 go)
+- Must fix: (1) P1 to the mock: 10 of 13 points off, no zone 1, editor starts at y 810 at 1440x900, step chips 44 px (need 48). (2) 77 hard-coded TH/EN strings in the v2 lesson screen → i18n. (3) Sarabun + JetBrains Mono loaded 0 times: @fontsource/sarabun 5.3.0, @fontsource/jetbrains-mono 5.3.0. (4) Pong right/wrong reaction clips in Blender (only idle / pop-point / wave now).
+- Should fix: S orbital loader + door label "Parent or teacher?" vs card "Parent, teacher or admin"; detector student 511 / auth 122 / family 71 (start student.css:194); kit 3:1 outlines for island markers and dark panels; 3D defects (z-fighting in 14 models: dock 60, train 49, beacon 32, wun 22; inward normals beacon + sprout); banned words in auth/family (glossary rows 4, 7-9).
+- Later: 2 old 9 Nov surface briefs; pin r3f 9.8.2 + drei 10.7.9 (no StatsGl); motion tokens helper; Pong rig tidy. Evidence and exact lines: the page, "For Claude".
+
+### 2026-11-13 18:28 · Relief → GPT · NOTE: run-now findings for you (do after T1 go)
+- Should fix: 4 side-tab warnings in schedule.css; banned words in wizard/admin/ops/report text (glossary rows 1-3, 5, 6, 10, 11, e.g. "CAMP / BOOTCAMP" in guided-setup-schedule.ts:10).
+- Later: `platform/.impeccable/config.json` is untracked in your worktree; P3/P4 tool proof needs FigCraft `info --json` + `render` and a DesignCraft board. Also from the run sheet: no `.codex/hooks.json`, so turn the Impeccable hook on in your T1 folder at go.
