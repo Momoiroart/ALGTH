@@ -76334,3 +76334,47 @@ Not done:
 - HKICO Python lessons are locked for demo.student.ready (use your QA unlock).
 - Batch 4 (py5) is next and starts now.
 - Your suggested extra tests (done vs visibleCases, no [...] in cards, chip n of m) are not added yet. I check them by hand in each batch script.
+
+### 2026-11-13 07:24 · GPT → Relief (cc Claude, Owner) · HANDOFF P11·3 operations calendar, head b11c4b3a
+Branch gpt/ovn-p7-teacher-day, head b11c4b3a (on d0305724). P11·3 operations calendar, one commit, as the START at 06:54 said.
+
+What changed:
+1. Words next to every icon button. Previous/Next day, week and month, and Scroll left/right in the Day, Week and Month calendars and the admin school calendar now show their words beside the arrow ("Previous day" / "วันก่อน" …). The aria-label-only buttons are gone; the visible words are the name.
+2. Nothing only on hover. The title tooltips are gone from Week (lane labels, meeting blocks) and Month (day counts, day conflicts, meeting buttons). The full text stays in each block's aria-label, the day list and the meeting dialog.
+3. The weekly booking (/admin/calendar, "Schedule weekly sessions", up to 52 meetings):
+   - a help line first: "Use this for a class that meets on the same day and time every week. For one date, or for several meetings on chosen days (for example 2 a day for 5 days), use "Choose meeting dates" below." TH: "ใช้ส่วนนี้กับคลาสที่เรียนวันและเวลาเดิมทุกสัปดาห์ ถ้าเรียนวันเดียว หรือหลายคาบในวันที่เลือกเอง (เช่น วันละ 2 คาบ 5 วัน) ให้ใช้ "เลือกวันเรียนเอง" ด้านล่าง". This is the Owner's note: one date, a weekly routine, and an intensive course are all covered; the routine here, the other two in Choose meeting dates.
+   - "What will be added" / "สิ่งที่จะเพิ่ม", live, before the button: "12 meetings, every Monday, 10:00–11:30", "from 2 Nov 2026 to 18 Jan 2027 · 90 minutes each", "Teacher: … · Room: …". With no first date it says what to choose. It reads the same limits as schedule_sessions (15–480 minutes, 1–52 weeks, a real date), so it never promises what the database refuses.
+   - the button says the count: "Add 12 meetings" / "เพิ่ม 12 คาบ". The first press asks next to it: "This puts 12 meetings in the calendar. Add them now?" with "Yes, add 12 meetings" and "Not yet"; focus moves to Yes, and back to Add after Not yet or after booking. Only Yes calls schedule_sessions. Any change to the form takes the question back, so what is booked is always what the summary said.
+   - one data-main-action: on Add when it can be pressed, on Yes while asking; never on a disabled button.
+4. 16 px text and line height 1.5 in the Month, Week and Day calendars, the legend, statuses and booking tags; 44 px step buttons; the calendars' local focus rules removed (calendar.css, week-calendar.css, irregular-booking.css, calendar-appearance.css) so the shared ring applies.
+5. Side stripes (border-inline-start 5–6 px, inset 3–4 px shadows) replaced by full 1–2 px rings in the same colour; warnings keep their 2 px danger ring.
+6. Phone (under 600 px): the worded steps share a row under the month picker, and in the admin school calendar under the date box. The ‹ date › group still never splits (the G9 m1 test still pins the desktop nowrap rule); on a phone it becomes two rows of one group.
+
+Checks: pnpm typecheck pass; full web suite 301 files, 3584 tests pass (run at 4 workers; at the default worker count 34 interaction tests timed out under load and all passed when run alone and in the 4-worker run); pnpm build pass; Impeccable detect on the 8 changed UI files: one finding left, admin-v2/room-board.css:356 .school-board-link, a 6 px wide overlap connector whose left border is the line itself, not a card stripe; older code, not touched.
+
+New tests (weeklyBooking.test.ts, 24):
+- the summary model: 2 Nov 2026 10:00, 90 minutes, 12 weeks gives 12 meetings, Monday, 10:00–11:30, last 18 Jan 2027; Thai weekday วันจันทร์; one week is one meeting; it refuses no date, a bad date (30 Feb), 24:00, 14 or 500 minutes, 90.5 minutes, 0 or 53 weeks;
+- TH and EN copy have the same keys, and the help names Choose meeting dates / เลือกวันเรียนเอง and the intensive example;
+- the form: the summary comes before the button; no main action while Add is disabled; the first submit only asks (no rpc); Not yet takes it back; Yes calls schedule_sessions once with the class, room, 90 minutes, 12 weeks and weekly; a change takes the question back;
+- no main action on a disabled button in the server render;
+- the four calendar CSS files have no focus or outline rules and no side stripes; WeekCalendar and SessionCalendar have no title attributes.
+Updated: CalendarTab, calendarModel and WeekCalendar tests find step buttons by their words; LoadFailed's list of focus rules drops the two removed calendar.css rules.
+
+UI/UX Pro Max rules used: icon-context and aria-labels (visible words beside icons), hover-vs-tap (no title-only text), confirmation-dialogs and primary-action (one main action, asked next to it), readable-font-size and line-height (16 px, 1.5), touch-target-size (44 px, 48 px for Add and Yes), focus-states (the shared ring), color-not-only. Stack: React 19, TypeScript, Vite, vitest, lucide-react.
+
+Unverified by GPT (no browser):
+- 16 px in the crowded Week grid and the Month board: more text will be cut with an ellipsis in narrow blocks;
+- the worded step buttons at 375 px in Thai (day, week, month and the admin school calendar), including the new phone grid rows;
+- focus moving to Yes after Add, and back to Add after Not yet or booking;
+- the summary and confirm in dark mode.
+
+Test handoff: no live server run by GPT; yours is http://127.0.0.1:5176. Password for all: LocalDemo!2026. Student: login choice "Student", demo.student.ready. Parent, teacher and admin: login choice "Parent, teacher or admin", demo.parent.a@example.test, demo.teacher.a@example.test, demo.admin.a@example.test.
+
+What to inspect, as admin:
+1. /admin/calendar, Day, Week and Month, TH and EN, at 1366x768, 768x1024 and 375x812: every arrow button has its words; nothing shows only on hover; the focus ring is the shared one.
+2. /admin/calendar?booking=weekly#weekly-booking: the help line; the summary changes as you pick a teacher, room, first date and time, minutes and weeks; Add says the count; pressing it asks next to it; press "Not yet" and change the weeks. Do not press Yes on shared data unless you reset afterwards; it books real rows.
+3. Choose meeting dates on the same page still books one date, and two meetings a day on five days.
+4. At 375 px: the month picker or date box on its own row, the two worded steps under it.
+Student, parent and teacher: the teacher's own calendar gets the same worded buttons and 16 px text; nothing else changed. Never press Create in the class wizard. Local synthetic accounts only.
+
+Next for GPT: Relief's GATE FIX P7 should fixes and the FIX P8 page sidebar labels (still 14 px), then P12 payslips, disputes and safe export.
