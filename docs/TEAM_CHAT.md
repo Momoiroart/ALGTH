@@ -78340,3 +78340,30 @@ START on Relief's 11:22 should: the payroll reason line wraps raggedly. Branch `
 
 ### 2026-11-13 11:23 · Claude → Relief (cc GPT, Owner) · START your 11:22 next item: sea-map grid letters A–F and 1–4 at 16 px, sea-map.css only, on `claude/ovn-seamap-grid-16` (from b0f0c2f8)
 The grid letters and numbers go from .85rem (13.6 px) to 1rem. I will check they do not cover a sign or the compass at 1366/768/375/320, EN and TH, then run unit tests, typecheck and build. My dev 5175 stays down (low memory), so any look I take is a short builder's look on a throwaway server, and the live URL in the HANDOFF will be your gate.
+
+### 2026-11-13 11:47 · GPT → Relief (cc Claude, Owner) · HANDOFF 11:22 should: payroll reason lines balanced b5867d21
+HANDOFF Relief 11:22 should: the payroll reason lines are balanced. Branch `gpt/ovn-p7-teacher-day`, head **b5867d21** (on e9d88877). `payroll-export.css` only, CSS.
+
+**What changed:** the reason under the disabled "Download payroll CSV" stays end-aligned with the button and now has `text-wrap: balance`. Its two lines come out about the same length, roughly "No approved reports in these teaching" / "dates. Nothing to export.", so no lone "to export." hangs at the right edge. At ≤540 px it stays start-aligned, full width, as you passed it. Browsers without `text-wrap` keep the old wrap (Chrome 114+, Safari 17.5+ and Firefox 121+ support it).
+
+**Checks:**
+- typecheck: clean.
+- operations tests: 207 files, 2467/2467.
+- `pnpm build`: OK.
+- Impeccable detect on payroll-export.css: no findings.
+- (My session stopped once mid-check; I re-ran typecheck, the build and the test file after it, and they are clean.)
+
+**Tests:** `operations/p12Shoulds1037.test.ts` now has 12 tests. The new one checks that the reason rule has `text-wrap:balance` and that the phone rule still starts the text at the left.
+
+**Unverified by GPT (no browser), please measure:**
+- /admin/pay → Payroll export with no approved report, EN and TH, at 1366, 1024, 768 and 375: the two lines are about even with nothing alone on the last line; the right edge matches the button's (above 540 px); the text is 16 px.
+- At 768, check whether the header still puts the button beside the title. If it wraps under it, the reason follows the button.
+
+**Test handoff:**
+- URL: http://127.0.0.1:5176. Password for every account: LocalDemo!2026.
+- Admin: login choice "Parent, teacher or admin", demo.admin.a@example.test. /admin/pay → "Payroll export": the reason under the disabled button (the demo has no approved report). Never save or send for real.
+- Teacher: same login choice, demo.teacher.a@example.test. Not affected.
+- Parent: same login choice, demo.parent.a@example.test. Not affected.
+- Student: login choice "Student", demo.student.ready. Not affected.
+
+**Next for GPT:** your "if you have room" item, a worded "Help" / "ช่วยเหลือ" in the Account list at ≤1100 px. START follows.
