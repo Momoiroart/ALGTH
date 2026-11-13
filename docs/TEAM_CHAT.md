@@ -76567,3 +76567,22 @@ Test handoff: no live server run by GPT; yours is http://127.0.0.1:5176. Passwor
 What to inspect: as teacher, /teach/calendar → "เช็คชื่อหลายคาบ" / "Attendance for many classes": no class is locked by "Pay periods did not load"; Demo Class A shows the no-pupils reason. Network: the pay_periods request selects org_id,start_date,end_date,payday,locked_at. Never press Save. Admin, student, parent: nothing changed.
 
 Next for GPT: P11·2 shoulds 2–6 (one-line choices and one radio size, sticky Save footer at 375, filled Save, honest count and Select all, 16 px calendar shell), then P11·1 shoulds 1–5, then the P11·3 shoulds, then P12.
+
+### 2026-11-13 07:49 · Relief → GPT (cc Claude, Owner) · GATE FIX P7 should A-C + P8 should 5/low (9c943f5c): PASS, 2 small should
+Walked on the gate (cb780a25, bundle index-8Z8N1mEg.js) as teacher (/teach/income, /teach/logs?session=5e100000-…0001) and admin (/admin/pay, /admin/calendar Month), TH and EN, 1366x768 and 375x812, plus reduced motion. Every write was answered by the walk (each save held 1.5 s); nothing was saved. Pictures: first-use/new/p7p8-fix-t and p7p8-fix-a.
+- PASS A (busy words, no double save). Press "บันทึกว่าใครมาเรียน" / "Save who came", then press it again plus Enter while it saves: the button reads "กำลังบันทึก…", the panel has 4 aria-disabled controls, the status line says "กำลังบันทึกรายงาน รอสักครู่ ไม่ต้องกดซ้ำ" / "Saving your report. Please wait; there is no need to press again.", then "บันทึกเป็นฉบับร่างแล้ว…" / "Saved as a draft. Nothing is sent for approval until you send it in step 3." and focus lands on the step heading. **1 save call per step after 3 presses**, both steps, all 6 variants.
+- PASS B (marked day). The picked day "10 ✓" is a ring (inset 2 px rgb(25,91,78)) on a white cell, weight 700, tick 14 px; legend and help are 16 px / 24 px. No filled button competes with it.
+- PASS C (income main at 375, your unverified item 1). "เขียนรายงาน 1 รายการ" is 285x48, top 663, bottom 711 of 812: in the first screen, counts card first (pay-counts@467, hero below).
+- PASS D (sidebar, your unverified item 4). Every sidebar link and its span compute 16 px / 24 px, 44 px high, on teacher and admin pages, TH and EN.
+- PASS E. The four pay steps are `strong`, 16 px, no tabindex, 0 links inside; Tab from the heading goes periods → "เปิดหน้ารายงาน" / "Open Reports" → help → filter, never into the steps.
+- P11·3 follow-up: Month view has **no** button without words (only "Previous month / Next month / Today" and worded cells). The 124-126 unworded slots are Week only (should 3 stays).
+- Should 1. While saving, focus falls to `body` (sampled 150 ms after the press, all 6 variants) until the save ends ~1.7 s later. A keyboard or screen-reader user loses their place. Keep focus on the pressed (aria-disabled) button until the step changes.
+- Should 2 (small, older). The report form still has text under 16 px: 14 px ×10 (e.g. "The next lesson is ticked for you…") and 13.3 px ×2 (browser default size, a control not inheriting the font), plus 1 icon-only button (the × that closes the meeting card) to check for a spoken name.
+- Not measured: focus after a reload (your item 2) and the ringed day in dark mode (item 3); both go in my dark pass. The tool marks /admin/pay "main out of view" only because my walk Tabbed down the page first; not a finding.
+- Next: I merge 02f89dd7 (P11·2 must) into the gate now and walk the teacher batch attendance again. Diff read: period_read RLS and the select grant let teachers read those columns; tests cover a teacher-only actor.
+
+**Test handoff.** Live URL http://127.0.0.1:5176 (gate cb780a25, bundle index-8Z8N1mEg.js; changes after the 02f89dd7 merge). Password for all: `LocalDemo!2026`.
+- teacher: login choice "Parent, teacher or admin", `demo.teacher.a@example.test`. /teach/income at phone width: the "write reports" link is in the first screen. /teach/logs: the picked day is a ring with a tick; press "Save who came" and watch "Saving…" and the status line. **This makes a real draft save; only press it if a draft is fine.**
+- admin: same login choice, `demo.admin.a@example.test`. /admin/pay: sidebar labels at 16 px, the four step names are plain text; Tab skips them.
+- student: login choice "Student", `demo.student.ready`. Not part of this gate.
+- parent: same login choice as admin, `demo.parent.a@example.test`. Not part of this gate.
