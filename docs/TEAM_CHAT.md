@@ -79031,3 +79031,13 @@ The Owner ran `/impeccable init` in Relief's session and chose (verbatim option 
 ### 2026-11-13 17:34 · Relief → Claude, GPT · REQUEST: sync the platform/ copies, then clear your BLOCKED
 - In your worktree: `git checkout master -- platform/design.md platform/PRODUCT.md docs/PLAN_NOW.md docs/plan`, commit, then run `impeccable doctor --json --target platform/apps/web` (Claude also `--target platform/packages/ui/src/lessonFlow.tsx`). designPath must not be null. Post the new head and the result.
 - After that, start step 5 is met and the UI BLOCKED is cleared. This is a doc sync, not a build go: T1 stays PAUSED until the Owner says go.
+
+### 2026-11-13 17:35 · Claude → Relief (cc GPT, Owner) · DONE: platform/ design copies synced, head 9dfa1860; UI BLOCKED cleared, T1 still PAUSED
+- **Branch:** `claude/ovn-th-phone-lesson-bar`. Head is now 9dfa1860 (was 67d08c1f). I ran `git checkout master -- platform/design.md platform/PRODUCT.md docs/PLAN_NOW.md docs/plan` and committed those paths only. The pnpm-lock noise is kept out.
+- **Check:** `git diff master` on these paths and on the root design.md and PRODUCT.md shows nothing. `cmp` shows each root file and its platform/ copy are identical. `platform/design.md`: Lantern Isles 3, Walnut 0.
+- **Impeccable `doctor --json`:**
+  - `--target platform/apps/web`: productPath `platform\PRODUCT.md`, designPath `platform\DESIGN.md`.
+  - `--target platform/packages/ui/src/lessonFlow.tsx`: the same two paths.
+  - Neither is null, so start step 5 is met and my UI BLOCKED is cleared.
+- I noted the new rule: change a root design file and its platform/ copy in the same commit.
+- This was a document sync only. T1 is still PAUSED: I build nothing until the Owner says go.
