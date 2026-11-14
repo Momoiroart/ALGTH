@@ -2,11 +2,13 @@
  * Set up a new class (T1 P4 + P4·B), new look. One connected rail: Course & campus → Schedule → Teacher → Pay & confirm.
  * The rules live in classWizardModel / classWizardChoices / classWizardDefaults / classWizardCreate; this file draws them.
  * Course, campus, mode, teacher and room are big cards or chips, never drop-downs (PLAN_NOW P4). All words: i18n/class-wizard.
+ * Layout (P4 fix 10): one page title, then one card whose header IS the rail ("Step N of 4" sits in it), so the step's own
+ * fields start right under the rail, as in t1-wizard.png and w11-wizard.png.
  */
 import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, CircleCheck, Plus, RotateCcw, UserPlus, X } from 'lucide-react';
-import { OrbitalLoader, Skeleton } from '@algorithmics/ui';
+import { createMotion, OrbitalLoader, Skeleton, type GsapLike } from '@algorithmics/ui';
 import { useAuth } from '../../auth/AuthProvider';
 import { classWizardEn } from '../../../i18n/class-wizard.en';
 import { classWizardTh } from '../../../i18n/class-wizard.th';
@@ -24,24 +26,37 @@ type Touch = 'campus' | 'count' | 'teacher' | 'name';
 type FailWords = 'createPlanInvalid' | 'createUncertain' | 'createFailed';
 type CreateState = { kind: 'idle' } | { kind: 'busy' } | { kind: 'issues'; issues: CreateIssue[] } | { kind: 'failed'; words: FailWords }
   | { kind: 'done'; classId: string; name: string; count: number; warnings: CreateIssue[] };
+/** The model's problems, plus one the screen adds: a first day that has already passed (P4 fix 7). */
+type Issue = WizardProblem | 'pastDate';
 
 export const WIZARD_MODES: readonly WizardMode[] = ['weekly', 'oneDay', 'intensive', 'flexible'];
 const MODE_TONE: Record<WizardMode, string> = { weekly: 'fits', oneDay: 'saved', intensive: 'look', flexible: 'tag' };
 const LENGTHS = [45, 60, 90, 120, 150, 180];
 const GAPS = [0, 10, 15, 30, 45, 60];
+const WEEKDAYS_MON_FRI = [1, 2, 3, 4, 5];
 /** Monday first, like the mock (weekday numbers stay 0 = Sunday). */
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 /** Which field a problem sits next to, and which step fixes it. */
-const PROBLEM_FIELD: Record<WizardProblem, string> = { pickCourse: 'course', pickCampus: 'campus', nameMissing: 'name', codeTooLong: 'code',
-  noMeetings: 'schedule', pickTeacher: 'teacher', teacherNotOnCourse: 'teacher', teacherClash: 'clash', timetableNotChecked: 'clash' };
-const PROBLEM_STEP: Record<WizardProblem, WizardStep> = { pickCourse: 0, pickCampus: 0, nameMissing: 0, codeTooLong: 0, noMeetings: 1,
-  pickTeacher: 2, teacherNotOnCourse: 2, teacherClash: 2, timetableNotChecked: 2 };
+const PROBLEM_FIELD: Record<Issue, string> = { pickCourse: 'course', pickCampus: 'campus', nameMissing: 'name', codeTooLong: 'code',
+  noMeetings: 'schedule', pickTeacher: 'teacher', teacherNotOnCourse: 'teacher', teacherClash: 'clash', timetableNotChecked: 'clash', pastDate: 'start' };
+const PROBLEM_STEP: Record<Issue, WizardStep> = { pickCourse: 0, pickCampus: 0, nameMissing: 0, codeTooLong: 0, noMeetings: 1,
+  pickTeacher: 2, teacherNotOnCourse: 2, teacherClash: 2, timetableNotChecked: 2, pastDate: 1 };
+const COUNT_MAX: Record<WizardMode, number> = { weekly: MAX_WIZARD_MEETINGS, oneDay: 1, intensive: 30, flexible: 26 };
 const newIds = () => ({ request: crypto.randomUUID(), classId: crypto.randomUUID() });
 const store = (): Storage | null => { try { return window.localStorage; } catch { return null; } };
 const ICON = { size: 18, strokeWidth: 1.75, 'aria-hidden': true } as const;
+const ids = (...list: (string | false | undefined)[]) => list.filter(Boolean).join(' ') || undefined;
 
 function Field({ id, label, help, error, children }: { id: string; label: string; help?: ReactNode; error?: ReactNode; children: ReactNode }) {
   return <div className="cw-field"><label htmlFor={id}>{label}</label>{children}{help ? <small id={`${id}-help`}>{help}</small> : null}{error}</div>;
+}
+
+/** The kit's 420 ms elastic stepper on the circle that just became "now" (design.md motion). Calm devices: no movement. */
+function stepInDot(dot: Element | null | undefined) {
+  if (!dot || typeof window === 'undefined' || typeof window.matchMedia !== 'function') return () => {};
+  let live = true;
+  void import('gsap').then(m => { if (live) createMotion((m.gsap ?? m.default) as unknown as GsapLike).stepIn(dot); }).catch(() => {});
+  return () => { live = false; };
 }
 
 export interface ClassWizardProps {
@@ -53,15 +68,19 @@ export interface ClassWizardProps {
   onOpenClass: (id: string, hash?: string) => void;
   /** Reloads the page data after a class was made. */
   onCreated: () => void;
+  /** The way back to the class list, drawn beside the page title. */
+  back?: ReactNode;
+  /** False while the wizard view is hidden: no reads, and the title takes focus each time it opens. */
+  active?: boolean;
 }
 
-export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated }: ClassWizardProps) {
+export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, back, active = true }: ClassWizardProps) {
   const t = locale === 'th' ? classWizardTh : classWizardEn;
   const auth = useAuth();
   const queryClient = useQueryClient();
   const uid = useId();
   const actor = auth.session?.user.id ?? '';
-  const [today] = useState(() => bangkokToday(new Date()));
+  const [today, setToday] = useState(() => bangkokToday(new Date()));
   const [start] = useState(() => {
     const s = store(), saved = s && actor ? readWizardDraft(s, actor, Date.now()) : null;
     return { saved: !!saved, draft: saved ?? defaultWizardDraft(today, campusChoices(data.classes).activeBranches) };
@@ -73,28 +92,47 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated }:
   const [otherCampus, setOtherCampus] = useState(false);
   const [dayOff, setDayOff] = useState('');
   const [create, setCreate] = useState<CreateState>({ kind: 'idle' });
-  const ids = useRef(newIds());
-  const headRef = useRef<HTMLHeadingElement>(null), doneRef = useRef<HTMLHeadingElement>(null), bodyRef = useRef<HTMLDivElement>(null);
-  const firstStep = useRef(true);
-  const wiz = useClassWizardData(data, draft);
+  const newRequest = useRef(newIds());
+  const titleRef = useRef<HTMLHeadingElement>(null), headRef = useRef<HTMLHeadingElement>(null), doneRef = useRef<HTMLHeadingElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null), railRef = useRef<HTMLOListElement>(null);
+  const firstStep = useRef(true), wasActive = useRef(false);
+  const wiz = useClassWizardData(data, draft, active);
   const step = draft.step, s = draft.schedule;
   const busy = create.kind === 'busy', done = create.kind === 'done';
   const locked = create.kind === 'failed' && create.words === 'createUncertain';
   const from = useMemo(() => wiz.defaults(today, wiz.course), [wiz, today]);
-  const problems = wiz.problems(step);
+  const pastStart = validDay(s.startDate) && s.startDate < today;
+  const issuesFor = (n: WizardStep): Issue[] => [...wiz.problems(n), ...(pastStart && (n === 1 || n === 3) ? ['pastDate' as const] : [])];
+  const problems = issuesFor(step);
+  const words = (p: Issue) => p === 'pastDate' ? t.pastDate : t.problem[p];
   const baht = bahtFormatter(locale);
   const dayFmt = useMemo(() => new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB',
     { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }), [locale]);
+  const longDayFmt = useMemo(() => new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB',
+    { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Bangkok' }), [locale]);
+  // Thai 'conjunction' glues "และ" to the next item ("10:00และ11:45"); 'unit' keeps the spaces ("10:00 และ 11:45").
+  const listFmt = useMemo(() => new Intl.ListFormat(locale === 'th' ? 'th' : 'en', { style: 'long', type: locale === 'th' ? 'unit' : 'conjunction' }), [locale]);
   const dayLabel = (day: string) => validDay(day) ? dayFmt.format(new Date(`${day}T05:00:00Z`)) : day;
+  const longDay = (day: string) => longDayFmt.format(new Date(`${day}T05:00:00Z`));
+  const dayNames = (days: readonly number[]) => listFmt.format(WEEK_ORDER.filter(d => days.includes(d)).map(d => t.weekdayLong[d]));
 
   // Keep the unfinished setup per person (7 days), once the admin has started; never after Create.
   useEffect(() => {
     if (done || !actor || (!draft.courseId && step === 0 && !touched.size)) return;
     const st = store(); if (st) saveWizardDraft(st, actor, draft, Date.now());
   }, [draft, actor, done, step, touched.size]);
-  // Each new step: its heading takes focus, so a screen reader hears where it is.
-  useEffect(() => { if (firstStep.current) { firstStep.current = false; return; } headRef.current?.focus(); }, [step]);
-  useEffect(() => { if (done) doneRef.current?.focus(); }, [done]);
+  // Each time the wizard opens: today is read again (it may be a new day), and the page title takes focus (P4 fix 8).
+  useEffect(() => {
+    if (active && !wasActive.current) { setToday(bangkokToday(new Date())); titleRef.current?.focus?.(); }
+    wasActive.current = active;
+  }, [active]);
+  // Each new step: its heading takes focus, so a screen reader hears where it is; the new circle springs in.
+  useEffect(() => {
+    const stop = stepInDot(railRef.current?.querySelector?.('li[data-state="now"] .cw-dot'));
+    if (firstStep.current) firstStep.current = false; else headRef.current?.focus?.();
+    return stop;
+  }, [step]);
+  useEffect(() => { if (done) doneRef.current?.focus?.(); }, [done]);
   // The teacher default: the first teacher free at every meeting, until the admin picks one.
   useEffect(() => {
     if (!draft.courseId || touched.has('teacher') || !wiz.timetableReady || locked) return;
@@ -119,16 +157,21 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated }:
     const count = !touched.has('count') && s.mode === 'weekly' ? usualCount(id) : s.count;
     setDraft(d => named({ ...d, courseId: id, schedule: { ...d.schedule, count } }));
   };
-  // The weekly days the admin had before trying another mode: Intensive fills Mon-Fri, and that must not stick to a weekly class.
-  const weeklyDays = useRef<number[] | null>(null);
+  // What each mode had before the admin tried another one, so trying a mode never leaves its days behind:
+  // the weekly days, the intensive days (Mon-Fri at first), and the days off (One day has none; they come back after).
+  const weeklyDays = useRef<number[] | null>(null), intensiveDays = useRef<number[] | null>(null), offDays = useRef<string[] | null>(null);
   const pickMode = (mode: WizardMode) => {
+    if (mode === s.mode) return;
     const free = !touched.has('count'), patch: Partial<WizardSchedule> = { mode };
-    if (s.mode === 'weekly' && mode !== 'weekly') weeklyDays.current = s.weekdays;
+    if (s.mode === 'weekly') weeklyDays.current = s.weekdays;
+    if (s.mode === 'intensive') intensiveDays.current = s.weekdays;
+    if (mode === 'oneDay' && s.skipDates.length) { offDays.current = s.skipDates; patch.skipDates = []; }
+    if (s.mode === 'oneDay' && !s.skipDates.length && offDays.current) { patch.skipDates = offDays.current; offDays.current = null; }
     if (mode === 'weekly') {
       if (free) patch.count = usualCount(draft.courseId);
-      if (s.mode !== 'weekly') patch.weekdays = weeklyDays.current ?? (s.mode === 'oneDay' ? s.weekdays : [s.weekdays[0] ?? 1]);
+      patch.weekdays = weeklyDays.current ?? (s.mode === 'oneDay' ? s.weekdays : [s.weekdays[0] ?? 1]);
     }
-    if (mode === 'intensive') { if (s.weekdays.length < 2) patch.weekdays = [1, 2, 3, 4, 5]; if (free) patch.count = 5; }
+    if (mode === 'intensive') { patch.weekdays = intensiveDays.current ?? WEEKDAYS_MON_FRI; if (free) patch.count = 5; }
     if (mode === 'flexible') { if (!s.slots.length) patch.slots = [{ weekday: s.weekdays[0] ?? 1, time: s.time, minutes: s.minutes }]; if (free) patch.count = 4; }
     sched(patch);
   };
@@ -136,7 +179,8 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated }:
   const goStep = (n: WizardStep) => { setCreate(c => c.kind === 'issues' || c.kind === 'failed' ? { kind: 'idle' } : c); update({ step: n }); };
   const reset = () => {
     const st = store(); if (st && actor) clearWizardDraft(st, actor);
-    ids.current = newIds();
+    newRequest.current = newIds();
+    weeklyDays.current = null; intensiveDays.current = null; offDays.current = null;
     setDraft(defaultWizardDraft(today, wiz.activeBranches)); setTouched(new Set()); setTried([false, false, false, false]);
     setOtherCampus(false); setDayOff(''); setCreate({ kind: 'idle' }); setRestored(false);
   };
@@ -147,23 +191,23 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated }:
   const next = () => { if (problems.length) showProblems(); else goStep((step + 1) as WizardStep); };
 
   const runCreate = async () => {
-    if (wiz.problems(3).length) { showProblems(); return; }
-    const args = wizardCreateArgs(draft, wiz.course, ids.current);
+    if (issuesFor(3).length) { showProblems(); return; }
+    const args = wizardCreateArgs(draft, wiz.course, newRequest.current);
     if (!args) { setCreate({ kind: 'failed', words: 'createFailed' }); return; }
     setCreate({ kind: 'busy' });
     const result = await createWizardClass(rpc as unknown as CreateRpc, args);
     if (result.state === 'created') {
       const st = store(); if (st && actor) clearWizardDraft(st, actor);
-      ids.current = newIds();
+      newRequest.current = newIds();
       setCreate({ kind: 'done', classId: result.classId, name: args.p_name, count: result.count, warnings: result.warnings });
       invalidateCalendarQueries(queryClient);
       void queryClient.invalidateQueries({ queryKey: ['class-meetings'] });
       onCreated();
       return;
     }
-    if (result.state === 'issues') { ids.current = newIds(); setCreate({ kind: 'issues', issues: result.issues }); return; }
+    if (result.state === 'issues') { newRequest.current = newIds(); setCreate({ kind: 'issues', issues: result.issues }); return; }
     // Uncertain: keep the same ids, so pressing Create again can never make a second class.
-    if (!result.uncertain) ids.current = newIds();
+    if (!result.uncertain) newRequest.current = newIds();
     setCreate({ kind: 'failed', words: failureWordsKey(result) });
   };
 
@@ -171,10 +215,10 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated }:
   const fieldProblems = (field: string) => tried[step] ? problems.filter(p => PROBLEM_FIELD[p] === field) : [];
   const invalid = (field: string) => fieldProblems(field).length > 0 || undefined;
   const errId = (field: string) => `${uid}-${field}-err`;
-  const describe = (field: string, ...help: string[]) => [...help, invalid(field) ? errId(field) : ''].filter(Boolean).join(' ') || undefined;
+  const describe = (field: string, ...help: string[]) => ids(...help, invalid(field) && errId(field));
   const problemLine = (field: string) => {
     const list = fieldProblems(field);
-    return list.length ? <p id={errId(field)} className="cw-problem"><AlertTriangle {...ICON} />{list.map(p => t.problem[p]).join(' ')}</p> : null;
+    return list.length ? <p id={errId(field)} className="cw-problem"><AlertTriangle {...ICON} /><span>{list.map(p => <span key={p} className="cw-problem-part">{words(p)}</span>)}</span></p> : null;
   };
 
   const knownCampus = wiz.campuses.includes(draft.campus);
@@ -182,13 +226,19 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated }:
   const meetings = wiz.meetings;
   const teacherName = wiz.teachers.find(x => x.id === draft.teacherId)?.name ?? '';
   const roomName = wiz.rooms.find(x => x.id === draft.roomId)?.name ?? '';
-  const firstDayTimes = meetings.filter(m => m.day === meetings[0]?.day).map(m => m.time).join(', ');
-  const scheduleWords = meetings.length
-    ? [t.modes[s.mode].title, t.planCount(meetings.length), t.planRange(dayLabel(meetings[0].day), dayLabel(meetings[meetings.length - 1].day)),
-      s.mode === 'flexible' ? s.slots.map(x => `${t.weekdayShort[x.weekday]} ${x.time}`).join(', ') : `${s.mode === 'intensive' ? firstDayTimes : s.time} · ${t.minutes(s.minutes)}`].join(' · ')
-    : t.problem.noMeetings;
+  const firstDayTimes = listFmt.format(meetings.filter(m => m.day === meetings[0]?.day).map(m => m.time));
   const teacherFrom: keyof typeof t.from.teacher = !draft.courseId ? 'pickCourse' : wiz.timetableFailed ? 'notChecked'
     : !wiz.timetableReady ? 'checking' : defaultTeacher(wiz.teachers) ? 'free' : 'noneFree';
+  // Which schedule box made "no meetings" (P4 fix 9): the days, the count, or else the date.
+  const noMeetingsCause = !invalid('schedule') ? null
+    : (s.mode === 'weekly' || s.mode === 'intensive') && !s.weekdays.length ? 'days' : s.mode !== 'oneDay' && s.count < 1 ? 'count' : 'start';
+  // Each clash as its own line, with the meeting number (P4 fix 6).
+  const clashLines = wiz.clash.clashes.flatMap(c => {
+    const n = meetings.findIndex(m => m.day === c.day && m.time === c.time) + 1;
+    const said = [c.teacher ? t.clash.teacher(dayLabel(c.day), c.time) : null, c.room ? t.clash.room(dayLabel(c.day), c.time) : null]
+      .filter((x): x is string => !!x);
+    return said.map(w => n ? t.createIssue.meetingLine(n, w) : w);
+  });
 
   const radioCard = (name: string, checked: boolean, onPick: () => void, field: string, body: ReactNode, className = 'cw-card', key?: string) =>
     <label key={key} className={className}>
@@ -238,9 +288,10 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated }:
         <input id={`${uid}-name`} value={draft.name} maxLength={MAX_NAME} autoComplete="off" aria-invalid={invalid('name')}
           aria-describedby={describe('name', `${uid}-name-help`)} onChange={e => { touch('name'); const name = e.target.value; setDraft(d => ({ ...d, name })); }} />
       </Field>
+      {/* The code is kept in small letters; the box shows it the way it is saved. */}
       <Field id={`${uid}-code`} label={t.code} help={t.codeHelp} error={problemLine('code')}>
-        <input id={`${uid}-code`} value={draft.code} maxLength={MAX_CODE + 10} autoComplete="off" spellCheck={false} className="cw-mono" aria-invalid={invalid('code')}
-          aria-describedby={describe('code', `${uid}-code-help`)} onChange={e => update({ code: e.target.value })} />
+        <input id={`${uid}-code`} value={draft.code} maxLength={MAX_CODE + 10} autoComplete="off" spellCheck={false} autoCapitalize="none" aria-invalid={invalid('code')}
+          aria-describedby={describe('code', `${uid}-code-help`)} onChange={e => update({ code: e.target.value.toLowerCase() })} />
       </Field>
     </div>
 
@@ -260,37 +311,42 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated }:
   // ---- Step 2: Schedule (P4·B: four modes)
   const lengthSelect = (id: string, value: number, onPick: (n: number) => void) =>
     <select id={id} value={value} onChange={e => onPick(Number(e.target.value))}>
-      {[...new Set([...LENGTHS, value])].sort((a, b) => a - b).map(n => <option key={n} value={n}>{t.minutes(n)}{n === 90 ? ` · ${t.usual}` : ''}</option>)}
+      {[...new Set([...LENGTHS, value])].sort((a, b) => a - b).map(n => <option key={n} value={n}>{n === 90 ? t.lengthUsual(t.minutes(n)) : t.minutes(n)}</option>)}
     </select>;
-  const startField = (label: string) => <Field id={`${uid}-start`} label={label}>
-    <input id={`${uid}-start`} type="date" value={s.startDate} onChange={e => sched({ startDate: e.target.value })} />
+  // The date box follows the browser's own order, so the date is also said in words in the app's language (P4 fix 15).
+  const startField = (label: string) => <Field id={`${uid}-start`} label={label} help={validDay(s.startDate) ? t.dateWords(longDay(s.startDate)) : undefined}
+    error={problemLine('start')}>
+    <input id={`${uid}-start`} type="date" min={today} value={s.startDate} onChange={e => sched({ startDate: e.target.value })}
+      aria-invalid={invalid('start') || (noMeetingsCause === 'start') || undefined}
+      aria-describedby={ids(validDay(s.startDate) && `${uid}-start-help`, invalid('start') && errId('start'), noMeetingsCause === 'start' && errId('schedule'))} />
   </Field>;
   const timeFields = <>
     <Field id={`${uid}-time`} label={t.time}><input id={`${uid}-time`} type="time" step={300} value={s.time} onChange={e => sched({ time: e.target.value })} /></Field>
     <Field id={`${uid}-length`} label={t.length}>{lengthSelect(`${uid}-length`, s.minutes, minutes => sched({ minutes }))}</Field>
   </>;
-  const countField = (label: string, max: number) => <Field id={`${uid}-count`} label={label}
-    help={!touched.has('count') && s.mode === 'weekly' && draft.courseId
-      ? (from.from.count === 'pastClasses' ? t.from.count.pastClasses(from.pastRounds) : t.from.count.standard(s.count)) : undefined}>
-    <input id={`${uid}-count`} type="number" inputMode="numeric" min={1} max={max} value={s.count || ''}
-      aria-describedby={!touched.has('count') && s.mode === 'weekly' && draft.courseId ? `${uid}-count-help` : undefined}
-      onChange={e => { touch('count'); sched({ count: Math.max(0, Math.floor(Number(e.target.value) || 0)) }); }} />
+  const countFrom = !touched.has('count') && s.mode === 'weekly' && !!draft.courseId;
+  const countField = (label: string) => <Field id={`${uid}-count`} label={label}
+    help={countFrom ? (from.from.count === 'pastClasses' ? t.from.count.pastClasses(from.pastRounds) : t.from.count.standard(s.count)) : undefined}>
+    <input id={`${uid}-count`} type="number" inputMode="numeric" min={1} max={COUNT_MAX[s.mode]} value={s.count || ''}
+      aria-invalid={noMeetingsCause === 'count' || undefined} aria-describedby={ids(countFrom && `${uid}-count-help`, noMeetingsCause === 'count' && errId('schedule'))}
+      onChange={e => { touch('count'); sched({ count: Math.min(COUNT_MAX[s.mode], Math.max(0, Math.floor(Number(e.target.value) || 0))) }); }} />
   </Field>;
   const weekdayPills = <fieldset className="cw-group cw-group-tight">
     <legend>{t.weekdays}</legend>
     <div className="cw-chips">{WEEK_ORDER.map(d => <label key={d} className="cw-chip cw-day">
       <input type="checkbox" aria-label={t.weekdayLong[d]} checked={s.weekdays.includes(d)}
+        aria-invalid={noMeetingsCause === 'days' || undefined} aria-describedby={noMeetingsCause === 'days' ? errId('schedule') : undefined}
         onChange={e => sched({ weekdays: e.target.checked ? [...s.weekdays, d].sort((a, b) => a - b) : s.weekdays.filter(x => x !== d) })} />
       <span aria-hidden="true">{t.weekdayShort[d]}</span>
     </label>)}</div>
   </fieldset>;
   const modeFields = s.mode === 'oneDay' ? <div className="cw-row">{startField(t.date)}{timeFields}</div>
     : s.mode === 'weekly' ? <>
-      <div className="cw-row">{startField(t.startDate)}{countField(t.weeklyCount, MAX_WIZARD_MEETINGS)}</div>
+      <div className="cw-row">{startField(t.startDate)}{countField(t.weeklyCount)}</div>
       {weekdayPills}
       <div className="cw-row">{timeFields}</div>
     </> : s.mode === 'intensive' ? <>
-      <div className="cw-row">{startField(t.startDate)}{countField(t.intensiveCount, 30)}</div>
+      <div className="cw-row">{startField(t.startDate)}{countField(t.intensiveCount)}</div>
       {weekdayPills}
       <div className="cw-row">{timeFields}
         <Field id={`${uid}-per-day`} label={t.perDay}><select id={`${uid}-per-day`} value={s.perDay} onChange={e => sched({ perDay: Number(e.target.value) })}>
@@ -298,9 +354,9 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated }:
         {s.perDay > 1 ? <Field id={`${uid}-gap`} label={t.gap}><select id={`${uid}-gap`} value={s.gapMinutes} onChange={e => sched({ gapMinutes: Number(e.target.value) })}>
           {[...new Set([...GAPS, s.gapMinutes])].sort((a, b) => a - b).map(n => <option key={n} value={n}>{t.minutes(n)}</option>)}</select></Field> : null}
       </div>
-      {firstDayTimes ? <p className="cw-help">{t.perDayTimes(firstDayTimes)}</p> : null}
+      {meetings.length ? <p className="cw-help">{t.perDayTimes(firstDayTimes)}</p> : null}
     </> : <>
-      <div className="cw-row">{startField(t.startDate)}{countField(t.flexibleWeeks, 26)}</div>
+      <div className="cw-row">{startField(t.startDate)}{countField(t.flexibleWeeks)}</div>
       <fieldset className="cw-group cw-group-tight">
         <legend>{t.slots}</legend>
         <p className="cw-help">{t.slotsHelp}</p>
@@ -316,14 +372,17 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated }:
           <Plus {...ICON} />{t.addSlot}</button>
       </fieldset>
     </>;
-  const daysOff = s.mode === 'oneDay' ? null : <fieldset className="cw-group cw-group-tight">
+  // One day has no days off, unless an older setup still holds some: then they show, so they can be removed (P4 fix 1).
+  const dayOffReady = validDay(dayOff) && !s.skipDates.includes(dayOff);
+  const daysOff = s.mode === 'oneDay' && !s.skipDates.length ? null : <fieldset className="cw-group cw-group-tight">
     <legend>{t.daysOff}</legend>
     <div className="cw-inline">
       {/* The group title already shows; the field's own label stays for screen readers only, so the eye reads it once. */}
       <div className="cw-field"><label htmlFor={`${uid}-off`} className="cw-sr">{t.dayOffDate}</label>
-        <input id={`${uid}-off`} type="date" value={dayOff} onChange={e => setDayOff(e.target.value)} /></div>
-      <button type="button" className="cw-btn cw-btn-outline" disabled={!validDay(dayOff) || s.skipDates.includes(dayOff)}
-        onClick={() => { sched({ skipDates: [...s.skipDates, dayOff].sort() }); setDayOff(''); }}><Plus {...ICON} />{t.addDayOff}</button>
+        <input id={`${uid}-off`} type="date" value={dayOff} onChange={e => setDayOff(e.target.value)} aria-describedby={`${uid}-off-help`} />
+        <small id={`${uid}-off-help`}>{validDay(dayOff) ? t.dateWords(longDay(dayOff)) : t.dayOffHint}</small></div>
+      {s.mode === 'oneDay' ? null : <button type="button" className="cw-btn cw-btn-outline cw-add-off" disabled={!dayOffReady}
+        onClick={() => { sched({ skipDates: [...s.skipDates, dayOff].sort() }); setDayOff(''); }}><Plus {...ICON} />{t.addDayOff}</button>}
     </div>
     {s.skipDates.length ? <ul className="cw-chips cw-offs">{s.skipDates.map(d => <li key={d} className="cw-tag">{dayLabel(d)}
       <button type="button" className="cw-icon-btn cw-icon-small" aria-label={t.removeDayOff(dayLabel(d))} onClick={() => sched({ skipDates: s.skipDates.filter(x => x !== d) })}><X {...ICON} /></button>
@@ -335,7 +394,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated }:
       <p className="cw-plan-count" aria-live="polite"><strong>{t.planCount(meetings.length)}</strong>
         <span>{t.planRange(dayLabel(meetings[0].day), dayLabel(meetings[meetings.length - 1].day))}</span></p>
       <ul className="cw-plan-list">{meetings.slice(0, 6).map((m, i) => <li key={`${m.day}-${m.time}-${i}`}>
-        <span>{dayLabel(m.day)}</span><span className="cw-mono">{m.time}</span><span>{t.minutes(m.minutes)}</span></li>)}</ul>
+        <span>{dayLabel(m.day)}</span><span className="cw-num">{m.time}</span><span>{t.minutes(m.minutes)}</span></li>)}</ul>
       {meetings.length > 6 ? <p className="cw-help">{t.planMore(meetings.length - 6)}</p> : null}
     </> : <p id={errId('schedule')} className={tried[1] ? 'cw-problem' : 'cw-help'} aria-live="polite">
       {tried[1] ? <AlertTriangle {...ICON} /> : null}{t.problem.noMeetings}</p>}
@@ -357,15 +416,16 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated }:
   </>;
 
   // ---- Step 3: Teacher and room, with the clash check next to them
-  const clashPanel = <aside className="cw-side" aria-labelledby={`${uid}-clash`} data-state={wiz.clash.state}>
+  const clashState = meetings.length ? wiz.clash.state : 'none';
+  const clashPanel = <aside className="cw-side" aria-labelledby={`${uid}-clash`} data-state={clashState}>
     <h4 id={`${uid}-clash`}>{t.steps[2].sub}</h4>
-    {wiz.clash.state === 'checking' ? <OrbitalLoader label={t.clash.checking} size={36} />
-      : wiz.clash.state === 'unavailable' ? <div className="cw-alert" role="alert"><AlertTriangle {...ICON} /><p>{t.clash.unavailable}</p>
+    {clashState === 'none' ? <p className="cw-help">{t.problem.noMeetings}</p>
+      : clashState === 'checking' ? <OrbitalLoader label={t.clash.checking} size={36} />
+      : clashState === 'unavailable' ? <div className="cw-alert" role="alert"><AlertTriangle {...ICON} /><p>{t.clash.unavailable}</p>
         <button type="button" className="cw-btn cw-btn-outline" onClick={wiz.retryTimetable}><RotateCcw {...ICON} />{t.clash.retry}</button></div>
-      : wiz.clash.state === 'clash' ? <div className="cw-clash" role="status">
-        <ul>{wiz.clash.clashes.slice(0, 5).map((c, i) => <li key={`${c.day}-${c.time}-${i}`}><AlertTriangle {...ICON} /><span>
-          {[c.teacher ? t.clash.teacher(dayLabel(c.day), c.time) : '', c.room ? t.clash.room(dayLabel(c.day), c.time) : ''].filter(Boolean).join(' ')}</span></li>)}</ul>
-        {wiz.clash.clashes.length > 5 ? <p className="cw-help">{t.planMore(wiz.clash.clashes.length - 5)}</p> : null}
+      : clashState === 'clash' ? <div className="cw-clash" role="status">
+        <ul>{clashLines.slice(0, 5).map((line, i) => <li key={i}><AlertTriangle {...ICON} /><span>{line}</span></li>)}</ul>
+        {clashLines.length > 5 ? <p className="cw-help">{t.planMore(clashLines.length - 5)}</p> : null}
         <p className="cw-strong">{t.clash.fix}</p>
       </div>
       : <p className="cw-ok" role="status"><CircleCheck {...ICON} />{t.clash.clear}</p>}
@@ -397,14 +457,25 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated }:
     {clashPanel}
   </div>;
 
-  // ---- Step 4: Pay & confirm
+  // ---- Step 4: Pay & confirm. The schedule row says everything that will be made: mode, count, dates, days, times, days off (P4 fix 5).
+  const scheduleLines: ReactNode[] = meetings.length ? [
+    t.modes[s.mode].title,
+    t.planCount(meetings.length),
+    t.planRange(dayLabel(meetings[0].day), dayLabel(meetings[meetings.length - 1].day)),
+    ...(s.mode === 'weekly' || s.mode === 'intensive' ? [t.onDays(dayNames(s.weekdays))] : []),
+    ...(s.mode === 'flexible'
+      ? s.slots.map((x, i) => <span key={`slot-${i}`} className="cw-summary-slot"><span>{t.onDays(t.weekdayLong[x.weekday])}</span><span>{t.timeLine(x.time, x.minutes)}</span></span>)
+      : [t.timeLine(s.mode === 'intensive' ? firstDayTimes : s.time, s.minutes)]),
+    ...(s.mode === 'oneDay' && !s.skipDates.length ? [] : [s.skipDates.length ? t.daysOffList(listFmt.format(s.skipDates.map(dayLabel))) : t.noDaysOff]),
+  ] : [t.problem.noMeetings];
+  const scheduleWords = <ul className="cw-summary-lines">{scheduleLines.map((line, i) => <li key={i}>{line}</li>)}</ul>;
   const pay = wiz.pay;
   const rows: [string, ReactNode, WizardStep][] = [
     [t.summaryRows.course, wiz.course?.name ?? t.none, 0], [t.summaryRows.campus, draft.campus || t.none, 0], [t.summaryRows.name, draft.name || t.none, 0],
-    [t.summaryRows.code, draft.code.trim() || t.none, 0], [t.summaryRows.platform, draft.platform === 'ours' ? t.platformOurs : t.platformAlgonova, 0],
+    [t.summaryRows.code, draft.code.trim().toLowerCase() || t.none, 0], [t.summaryRows.platform, draft.platform === 'ours' ? t.platformOurs : t.platformAlgonova, 0],
     [t.summaryRows.schedule, scheduleWords, 1], [t.summaryRows.teacher, teacherName || t.none, 2], [t.summaryRows.room, roomName || t.noRoom, 2],
   ];
-  const confirmProblems = tried[3] ? problems : [];
+  const confirmProblems = tried[3] ? problems.filter(p => p !== 'teacherClash') : [];
   const confirmStep = <div className="cw-split">
     <div className="cw-main">
       <h4 className="cw-sub">{t.summary}</h4>
@@ -418,88 +489,100 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated }:
       <section className="cw-side cw-pay" aria-labelledby={`${uid}-pay`}>
         <h4 id={`${uid}-pay`}>{t.pay.title}</h4>
         {pay.state === 'ready' && pay.total !== null ? <>
-          <ul className="cw-pay-lines">{pay.lines.map((l, i) => <li key={i}><span>{t.pay.each(baht.format(l.each), l.minutes)}</span><span className="cw-num">× {t.pay.count(l.count)}</span></li>)}</ul>
+          <ul className="cw-pay-lines">{pay.lines.map((l, i) => <li key={i}><span>{t.pay.each(baht.format(l.each), l.minutes)}</span><span className="cw-num">{t.pay.count(l.count)}</span></li>)}</ul>
           <p className="cw-pay-total"><span>{t.pay.total}</span><strong className="cw-num">{baht.format(pay.total)}</strong></p>
           <p className="cw-help">{t.pay.rateFrom(dayLabel(pay.rateFrom))}</p>
           <p className="cw-help">{t.pay.bonusNote}</p>
         </> : <p className="cw-help">{t.pay[pay.state === 'ready' ? 'noRate' : pay.state]}</p>}
       </section>
-      <section className="cw-side" aria-labelledby={`${uid}-check`} data-state={wiz.clash.state}>
+      <section className="cw-side" aria-labelledby={`${uid}-check`} data-state={clashState}>
         <h4 id={`${uid}-check`}>{t.steps[2].title}</h4>
-        {wiz.clash.state === 'clear' ? <p className="cw-ok"><CircleCheck {...ICON} />{t.clash.clear}</p>
-          : wiz.clash.state === 'checking' ? <OrbitalLoader label={t.clash.checking} size={32} />
-          : wiz.clash.state === 'unavailable' ? <><p className="cw-problem"><AlertTriangle {...ICON} />{t.clash.unavailable}</p>
+        {clashState === 'none' ? <p className="cw-help">{t.problem.noMeetings}</p>
+          : clashState === 'clear' ? <p className="cw-ok"><CircleCheck {...ICON} />{t.clash.clear}</p>
+          : clashState === 'checking' ? <OrbitalLoader label={t.clash.checking} size={32} />
+          : clashState === 'unavailable' ? <><p className="cw-problem"><AlertTriangle {...ICON} />{t.clash.unavailable}</p>
             <button type="button" className="cw-btn cw-btn-outline" onClick={wiz.retryTimetable}><RotateCcw {...ICON} />{t.clash.retry}</button></>
-          : <p className="cw-problem"><AlertTriangle {...ICON} />{t.problem.teacherClash}</p>}
+          : <>
+            <ul className="cw-clash-list">{clashLines.map((line, i) => <li key={i} className="cw-problem"><AlertTriangle {...ICON} /><span>{line}</span></li>)}</ul>
+            <button type="button" className="cw-btn cw-btn-outline" disabled={locked || busy} onClick={() => goStep(2)}><ArrowLeft {...ICON} />{t.clash.changeTeacher}</button>
+          </>}
       </section>
     </div>
     {confirmProblems.length ? <div className="cw-alert cw-wide" role="alert"><AlertTriangle {...ICON} /><ul>{confirmProblems.map(p => <li key={p}>
-      <span>{t.problem[p]}</span> <button type="button" className="cw-link" onClick={() => goStep(PROBLEM_STEP[p])}>{t.change}<span className="cw-sr"> {t.steps[PROBLEM_STEP[p]].title}</span></button>
+      <span>{words(p)}</span> <button type="button" className="cw-link" onClick={() => goStep(PROBLEM_STEP[p])}>{t.change}<span className="cw-sr"> {t.steps[PROBLEM_STEP[p]].title}</span></button>
     </li>)}</ul></div> : null}
     {create.kind === 'issues' ? <div className="cw-alert cw-wide" role="alert"><AlertTriangle {...ICON} /><div>
       <p><strong>{t.createIssue.title}</strong> {t.createIssue.fixThen}</p>
-      <ul>{create.issues.map((x, i) => <li key={i}>{x.row ? <strong>{t.createIssue.meeting(x.row)}: </strong> : null}{issueWords(t.createIssue.reasons, x.reason)}</li>)}</ul>
+      <ul>{create.issues.map((x, i) => <li key={i}>{x.row ? t.createIssue.meetingLine(x.row, issueWords(t.createIssue.reasons, x.reason)) : issueWords(t.createIssue.reasons, x.reason)}</li>)}</ul>
     </div></div> : null}
     {create.kind === 'failed' ? <div className="cw-alert cw-wide" role="alert"><AlertTriangle {...ICON} /><p>{t[create.words]}</p></div> : null}
   </div>;
 
-  const status = busy ? t.creating : problems.length ? (tried[step] ? t.stepFix(problems.length) : '') : step === 3 ? t.createReady : t.stepReady;
+  const replied = create.kind === 'issues' || create.kind === 'failed';
+  const status = busy ? t.creating : problems.length ? (tried[step] ? t.stepFix(problems.length) : '')
+    : step === 3 ? (replied ? '' : t.createReady) : t.stepReady;
 
   return <div className="cw" data-step={step} data-done={done || undefined}>
     <header className="cw-head">
-      <p className="cw-kicker">{done ? t.done.title : t.stepOf(step + 1)}</p>
-      <h2 id={headingId}>{t.title}</h2>
+      {back}
+      <h2 id={headingId} ref={titleRef} tabIndex={-1}>{t.title}</h2>
     </header>
     {restored && !done ? <div className="cw-note" role="status"><RotateCcw {...ICON} /><p>{t.restored}</p>
       <button type="button" className="cw-btn cw-btn-quiet" onClick={reset}>{t.startOver}</button></div> : null}
-    <nav className="cw-rail-wrap" aria-label={t.stepsLabel}>
-      <ol className="cw-rail">{t.steps.map((x, i) => {
-        const state = done || i < step ? 'done' : i === step ? 'now' : 'next';
-        const inner = <>
-          <span className="cw-dot" aria-hidden="true">{state === 'done' ? <Check size={18} strokeWidth={2.5} /> : i + 1}</span>
-          <span className="cw-rail-text"><strong>{x.title}</strong><small>{x.sub}</small></span>
-          {state === 'next' ? null : <span className="cw-sr"> ({t.stepState[state]})</span>}
-        </>;
-        return <li key={i} data-state={state} aria-current={state === 'now' ? 'step' : undefined}>
-          {state === 'done' && !done && !locked && !busy
-            ? <button type="button" className="cw-rail-item" onClick={() => goStep(i as WizardStep)}>{inner}</button>
-            : <span className="cw-rail-item">{inner}</span>}
-        </li>;
-      })}</ol>
-      {done ? null : <p className="cw-rail-now" aria-hidden="true">{t.steps[step].title}<small>{t.steps[step].sub}</small></p>}
-    </nav>
+    <div className="cw-shell">
+      <nav className="cw-rail-wrap" aria-label={t.stepsLabel}>
+        {done ? null : <h3 ref={headRef} tabIndex={-1} className="cw-rail-head">
+          <span className="cw-sr">{t.stepTitle(step + 1, t.steps[step].title)}</span>
+          <span className="cw-kicker" aria-hidden="true">{t.stepOf(step + 1)}</span>
+          <span className="cw-rail-now" aria-hidden="true">{t.steps[step].title}</span>
+        </h3>}
+        <ol className="cw-rail" ref={railRef}>{t.steps.map((x, i) => {
+          const state = done || i < step ? 'done' : i === step ? 'now' : 'next';
+          const inner = <>
+            <span className="cw-dot" aria-hidden="true">{state === 'done' ? <Check size={18} strokeWidth={2.5} /> : i + 1}</span>
+            <span className="cw-rail-text"><strong>{x.title}</strong><small>{x.sub}</small></span>
+            {state === 'next' ? null : <span className="cw-sr"> ({t.stepState[state]})</span>}
+          </>;
+          return <li key={i} data-state={state} aria-current={state === 'now' ? 'step' : undefined}>
+            {state === 'done' && !done && !locked && !busy
+              ? <button type="button" className="cw-rail-item" onClick={() => goStep(i as WizardStep)}>{inner}</button>
+              : <span className="cw-rail-item">{inner}</span>}
+          </li>;
+        })}</ol>
+      </nav>
 
-    {create.kind === 'done' ? <div className="cw-done">
-      <span className="cw-done-badge" aria-hidden="true"><CircleCheck size={40} strokeWidth={1.75} /></span>
-      <h3 ref={doneRef} tabIndex={-1}>{t.done.title}</h3>
-      <p className="cw-done-line">{t.done.line(create.name, create.count)}</p>
-      {create.warnings.length ? <div className="cw-notes"><h4>{t.createIssue.notesTitle}</h4><ul>{create.warnings.map((w, i) => <li key={i}>
-        {w.row ? <strong>{t.createIssue.meeting(w.row)}: </strong> : null}{noteWords(t.createIssue.notes, w.reason)}</li>)}</ul></div> : null}
-      <button type="button" className="cw-btn cw-btn-primary cw-btn-big" onClick={() => onOpenClass(create.classId, '#accounts')}><UserPlus size={22} strokeWidth={1.75} aria-hidden="true" />{t.done.addPupils}</button>
-      <div className="cw-done-more">
-        <button type="button" className="cw-btn cw-btn-outline" onClick={() => onOpenClass(create.classId)}>{t.done.openClass}<ArrowRight {...ICON} /></button>
-        <button type="button" className="cw-btn cw-btn-quiet" onClick={reset}><Plus {...ICON} />{t.done.another}</button>
-      </div>
-    </div> : <>
-      <div className="cw-body" ref={bodyRef}>
-        <div className="cw-step-head">
-          <h3 ref={headRef} tabIndex={-1}>{t.steps[step].title}</h3>
-          <p>{t.steps[step].sub}</p>
+      {create.kind === 'done' ? <div className="cw-done">
+        <div className="cw-done-head">
+          <span className="cw-done-badge" aria-hidden="true"><CircleCheck size={32} strokeWidth={1.75} /></span>
+          <div>
+            <h3 ref={doneRef} tabIndex={-1}>{t.done.title}</h3>
+            <p className="cw-done-line">{t.done.line(create.name, create.count)}</p>
+          </div>
         </div>
-        {step === 0 ? courseStep : step === 1 ? scheduleStep : step === 2 ? teacherStep : confirmStep}
-      </div>
-      <footer className="cw-foot">
-        <p className="cw-status" aria-live="polite" data-tone={problems.length && tried[step] ? 'fix' : 'ok'}>
-          {status && !busy ? (problems.length ? <AlertTriangle {...ICON} /> : <CircleCheck {...ICON} />) : null}{status}</p>
-        <div className="cw-actions">
-          {step > 0 ? <button type="button" className="cw-btn cw-btn-outline" disabled={locked || busy} onClick={() => goStep((step - 1) as WizardStep)}>
-            <ArrowLeft {...ICON} />{t.back}</button> : null}
-          {step < 3
-            ? <button type="button" className="cw-btn cw-btn-primary" onClick={next}>{t.next(t.steps[step + 1].title)}<ArrowRight {...ICON} /></button>
-            : <button type="button" className="cw-btn cw-btn-primary" onClick={() => void runCreate()} disabled={busy} aria-busy={busy || undefined}>
-              {busy ? t.creating : t.create}<Check {...ICON} /></button>}
+        <div className="cw-done-acts">
+          <button type="button" className="cw-btn cw-btn-primary cw-btn-big" onClick={() => onOpenClass(create.classId, '#accounts')}><UserPlus size={22} strokeWidth={1.75} aria-hidden="true" />{t.done.addPupils}</button>
+          <button type="button" className="cw-btn cw-btn-outline" onClick={() => onOpenClass(create.classId)}>{t.done.openClass}<ArrowRight {...ICON} /></button>
+          <button type="button" className="cw-btn cw-btn-quiet" onClick={reset}><Plus {...ICON} />{t.done.another}</button>
         </div>
-      </footer>
-    </>}
+        {create.warnings.length ? <div className="cw-notes"><h4>{t.createIssue.notesTitle}</h4><ul>{create.warnings.map((w, i) => <li key={i}>
+          {w.row ? t.createIssue.meetingLine(w.row, noteWords(t.createIssue.notes, w.reason)) : noteWords(t.createIssue.notes, w.reason)}</li>)}</ul></div> : null}
+      </div> : <>
+        <div className="cw-body" ref={bodyRef}>
+          {step === 0 ? courseStep : step === 1 ? scheduleStep : step === 2 ? teacherStep : confirmStep}
+        </div>
+        <footer className="cw-foot">
+          <p className="cw-status" aria-live="polite" data-tone={problems.length && tried[step] ? 'fix' : 'ok'}>
+            {status && !busy ? (problems.length ? <AlertTriangle {...ICON} /> : <CircleCheck {...ICON} />) : null}{status}</p>
+          <div className="cw-actions">
+            {step > 0 ? <button type="button" className="cw-btn cw-btn-outline" disabled={locked || busy} onClick={() => goStep((step - 1) as WizardStep)}>
+              <ArrowLeft {...ICON} />{t.back}</button> : null}
+            {step < 3
+              ? <button type="button" className="cw-btn cw-btn-primary" onClick={next}>{t.next(t.steps[step + 1].title)}<ArrowRight {...ICON} /></button>
+              : <button type="button" className="cw-btn cw-btn-primary" onClick={() => void runCreate()} disabled={busy} aria-busy={busy || undefined}>
+                {busy ? t.creating : t.create}<Check {...ICON} /></button>}
+          </div>
+        </footer>
+      </>}
+    </div>
   </div>;
 }

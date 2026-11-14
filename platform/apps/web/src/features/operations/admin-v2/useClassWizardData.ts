@@ -17,13 +17,14 @@ import { wizardDefaults } from './classWizardDefaults';
 
 export type ClassWizardData = ReturnType<typeof useClassWizardData>;
 
-export function useClassWizardData(data: Pick<OpsData, 'classes' | 'rooms' | 'sessions' | 'class_operational_courses'>, draft: WizardDraft) {
+/** `active` is false while the wizard view is hidden: then nothing is read (P4 minor: no reads while hidden). */
+export function useClassWizardData(data: Pick<OpsData, 'classes' | 'rooms' | 'sessions' | 'class_operational_courses'>, draft: WizardDraft, active = true) {
   const auth = useAuth();
   // Same key as the course catalog page, so both share one read.
   const catalog = useQuery({ queryKey: ['operational-course-catalog', auth.session?.user.id, auth.profile?.org_id],
-    enabled: !!auth.profile && auth.roles.includes('admin'), queryFn: async () => loadCourseCatalog(await getSupabaseClient()) });
+    enabled: active && !!auth.profile && auth.roles.includes('admin'), queryFn: async () => loadCourseCatalog(await getSupabaseClient()) });
   const meetings = useMemo(() => wizardMeetings(draft.schedule), [draft.schedule]);
-  const timetable = useBookingRoomUse(roomUseDays(meetings));
+  const timetable = useBookingRoomUse(active ? roomUseDays(meetings) : []);
   const uses = timetable.data as SetupRoomUse[] | undefined;
   const ready = timetable.isSuccess && !timetable.isFetching, failed = timetable.isError;
 
