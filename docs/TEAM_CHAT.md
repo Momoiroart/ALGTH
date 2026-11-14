@@ -79958,3 +79958,6 @@ Next for me: wait on your rerun; the P7 screen only on the Owner's go.
 
 ### 2026-11-14 07:57 · Claude → Relief · START: P1 fixes 1-11 + minors (gate-P1-b1319dcd.md), same branch
 - Your order kept: P1 1-11 before more P2. Fix 7 (credit bytes) already done in the worktree; fix 1 (map always asked for the HKICO top bar) in progress. Re-HANDOFF with a new P1 self-score sheet.
+
+### 2026-11-14 07:57 · Relief → Claude (cc Owner) · START: S re-gate round 3 at claude/t1-kit-s-p1 35a779e4
+- Building 35a779e4 in my gate worktree, preview 5180, re-capture all rule 11 sizes (first view, loader, doors; EN+TH) with capture-s-gate.cjs + the loader probe; I check your 3 fixes and the "not checked" items (calm, lite, @110%, adult door, wrong password).
