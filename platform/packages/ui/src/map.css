@@ -1,0 +1,113 @@
+/* Map kit (MAP): the frame, the signs on posts, the trail dots, "you are here", the Set off bar and the place cards.
+   Tokens only. State is said by shape and words as well as colour: done = solid edge + tick, now = thick ring,
+   ahead = dashed edge, locked = dashed, muted + lock. Calm and reduced-motion branches at the end. */
+
+.kit-map { --kit-map-gutter: 16px; display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--color-border); border-radius: var(--radius-stage); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--e1); overflow: hidden; }
+/* Fit: the frame ends at the bottom of the screen (the app sets --kit-map-top to what sits above it) and the stage takes
+   what the head, bar, tools and cards leave. Never so short that the stage is a strip. */
+.kit-map[data-size=fit] { height: calc(100dvh - var(--kit-map-top, 0px) - var(--kit-map-gutter)); min-height: 560px; }
+.kit-map[data-size=fit] > .kit-map-stage { flex: 1 1 auto; min-height: 300px; }
+.kit-map[data-size=flow] > .kit-map-stage { flex: none; height: clamp(320px, 46vw, 560px); }
+
+.kit-map-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; padding: 14px 20px 12px; }
+.kit-map-heading { display: grid; gap: 2px; min-width: 0; }
+.kit-map-title { margin: 0; font-family: var(--font-display); font-size: var(--type-h2); font-weight: 800; line-height: 1.35; }
+.kit-map-hint { margin: 0; color: var(--color-muted); font-family: var(--font-body); font-size: var(--type-body); font-weight: 600; line-height: 1.6; }
+.kit-map-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-left: auto; font-family: var(--font-body); font-size: var(--type-body); line-height: 1.5; }
+
+/* The stage: the app's picture fills it (.kit-map-fill), the trail, the marker and the signs stand on it. */
+.kit-map-stage { position: relative; min-height: 0; border-block: 1px solid var(--color-border); background: var(--island-desert-soft); overflow: hidden; isolation: isolate; }
+.kit-map-fill { position: absolute; inset: 0; width: 100%; height: 100%; }
+.kit-map-fill > canvas, .kit-map-fill > img { display: block; width: 100%; height: 100%; object-fit: cover; }
+
+/* A sign on a post. (left, top) is the tip of its tail; --kit-map-align (0-100%) is where along the sign the tail sits,
+   so a sign at the map's edge can lean inwards and stay whole. */
+.kit-map-stop { --kit-map-align: 50%; --kit-map-edge: var(--island-desert-ink); position: absolute; z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; width: max-content; max-width: min(260px, 44%); min-height: 48px; margin: 0; padding: 7px 12px 7px 7px; border: 2px solid var(--kit-map-edge); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--e2); font-family: var(--font-body); text-align: left; cursor: pointer; transform: translate(calc(-1 * var(--kit-map-align)), calc(-100% - 10px)); transition: transform var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out); touch-action: manipulation; }
+.kit-map-stop::after { content: ""; position: absolute; left: clamp(14px, var(--kit-map-align), calc(100% - 14px)); bottom: -8px; width: 12px; height: 12px; border-right: inherit; border-bottom: inherit; background: inherit; transform: translateX(-50%) rotate(45deg); }
+.kit-map-stop:hover { box-shadow: var(--e3); transform: translate(calc(-1 * var(--kit-map-align)), calc(-100% - 13px)); }
+.kit-map-stop:active { transform: translate(calc(-1 * var(--kit-map-align)), calc(-100% - 10px)) scale(.98); }
+.kit-map-stop:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.kit-map-stop-mark { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--island-desert-soft); color: var(--island-desert-ink); box-shadow: inset 0 0 0 2px var(--kit-map-edge); font-size: var(--type-body); font-weight: 800; line-height: 1; }
+.kit-map-stop-mark > svg { width: 18px; height: 18px; }
+.kit-map-stop-text { display: grid; min-width: 0; }
+.kit-map-stop-place { font-size: var(--type-body); font-weight: 800; line-height: 1.5; overflow-wrap: anywhere; }
+.kit-map-stop-detail { color: var(--color-muted); font-size: var(--type-body); font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+.kit-map-stop[data-state=done] .kit-map-stop-mark { background: var(--color-fits); color: var(--color-on-primary); box-shadow: none; }
+.kit-map-stop[data-state=now] { --kit-map-edge: var(--color-primary); z-index: 3; box-shadow: 0 0 0 3px var(--color-primary), var(--e2); }
+.kit-map-stop[data-state=now] .kit-map-stop-mark { background: var(--color-primary); color: var(--color-on-primary); box-shadow: none; }
+.kit-map-stop[data-state=ahead] { border-style: dashed; }
+.kit-map-stop[data-state=locked] { --kit-map-edge: var(--color-input-border); border-style: dashed; background: var(--color-tab-track); color: var(--color-muted); }
+.kit-map-stop[data-state=locked] .kit-map-stop-mark { background: var(--color-surface); color: var(--color-muted); }
+/* Circled: it lifts, grows a little and sits on top, with the primary ring the Set off bar repeats. */
+.kit-map-stop[aria-pressed=true] { z-index: 4; box-shadow: 0 0 0 3px var(--color-surface), 0 0 0 6px var(--color-primary), var(--e3); transform: translate(calc(-1 * var(--kit-map-align)), calc(-100% - 14px)) scale(1.04); }
+/* Compact (a phone, a crowded map): the circle and the place only, until the sign is circled or current. */
+.kit-map-stop[data-compact] { max-width: min(180px, 46%); padding: 5px 10px 5px 5px; gap: 6px; }
+.kit-map-stop[data-compact]:not([aria-pressed=true]):not([data-state=now]) .kit-map-stop-detail { display: none; }
+
+/* You are here: a pill with the guide's face, on a short post. Not a target (the stop's sign is). */
+.kit-map-here { position: absolute; z-index: 1; transform: translate(-50%, calc(-100% - 6px)); pointer-events: none; }
+.kit-map-here::after { content: ""; position: absolute; left: 50%; top: 100%; width: 3px; height: 8px; border-radius: 2px; background: var(--color-primary); transform: translateX(-50%); }
+.kit-map-here-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 3px; border-radius: var(--radius-chip); background: var(--color-primary); color: var(--color-on-primary); box-shadow: var(--e2); font-family: var(--font-body); font-size: var(--type-body); font-weight: 800; line-height: 1.5; white-space: nowrap; animation: kit-map-bob 2.6s ease-in-out infinite; }
+.kit-map-here-pic { display: grid; place-items: center; width: 40px; height: 40px; border: 2px solid var(--color-on-primary); border-radius: 50%; background: var(--island-desert-soft); overflow: hidden; }
+.kit-map-here-pic > * { width: 100%; height: 100%; object-fit: cover; }
+@keyframes kit-map-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
+
+/* The trail: big dots where the learner has walked, small, lighter ones ahead. */
+.kit-map-trail { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.kit-map-dot { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--island-desert-ink); opacity: .45; transform: translate(-50%, -50%); }
+.kit-map-dot[data-walked] { width: 11px; height: 11px; opacity: 1; box-shadow: 0 0 0 2px var(--color-surface); }
+
+/* The Set off bar: the circled place, then the one button that goes there. */
+.kit-map-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 12px 16px 0; padding: 10px 12px; border: 2px solid var(--island-desert-ink); border-radius: var(--radius-card); background: var(--color-tag); box-shadow: var(--e1); }
+.kit-map-bar-pic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-control); background: var(--island-desert-soft); overflow: hidden; }
+.kit-map-bar-pic > * { width: 100%; height: 100%; object-fit: cover; }
+.kit-map-bar-text { display: grid; min-width: 0; margin: 0; font-family: var(--font-body); }
+.kit-map-bar-place { font-size: var(--type-body); font-weight: 800; line-height: 1.5; }
+.kit-map-bar-detail { color: var(--color-muted); font-size: var(--type-body); font-weight: 600; line-height: 1.5; }
+.kit-map-bar-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; }
+.kit-map-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; min-height: 48px; padding: 0 22px; border: 0; border-radius: var(--radius-chip); background: var(--color-primary); color: var(--color-on-primary); box-shadow: var(--e2); font-family: var(--font-body); font-size: var(--type-body); font-weight: 800; line-height: 1.5; cursor: pointer; touch-action: manipulation; transition: background-color var(--duration-quick) var(--ease-out), transform var(--duration-press) var(--ease-out); }
+.kit-map-go:hover { background: color-mix(in oklab, var(--color-primary) 86%, var(--color-ink)); }
+.kit-map-go:active { transform: scale(.97); }
+.kit-map-go:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.kit-map-go-icon { display: inline-grid; place-items: center; }
+.kit-map-go-icon > svg { width: 20px; height: 20px; }
+
+.kit-map-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 8px 20px 4px; color: var(--color-muted); font-family: var(--font-body); font-size: var(--type-body); font-weight: 600; line-height: 1.5; }
+
+/* The place cards: one row that fits on a computer, a row you swipe on a phone. */
+.kit-map-cards { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 8px 16px 16px; list-style: none; }
+.kit-map-card-item { display: flex; min-width: 0; }
+.kit-map-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; width: 100%; min-height: 72px; margin: 0; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-tag); color: var(--color-ink); font-family: var(--font-body); text-align: left; cursor: pointer; touch-action: manipulation; transition: border-color var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out), transform var(--duration-press) var(--ease-out); }
+.kit-map-card:hover { border-color: var(--island-desert-ink); box-shadow: var(--e2); }
+.kit-map-card:active { transform: scale(.98); }
+.kit-map-card:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.kit-map-card-pic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-control); background: var(--island-desert-soft); overflow: hidden; }
+.kit-map-card-pic > * { width: 100%; height: 100%; object-fit: cover; }
+.kit-map-card-text { display: grid; min-width: 0; }
+.kit-map-card-title { font-size: var(--type-body); font-weight: 800; line-height: 1.5; overflow-wrap: anywhere; }
+.kit-map-card-count { color: var(--color-muted); font-size: var(--type-body); font-weight: 600; line-height: 1.5; }
+.kit-map-card[data-state=now] { border: 2px solid var(--color-primary); box-shadow: 0 0 0 2px var(--color-primary); }
+.kit-map-card[data-state=locked] { border-style: dashed; background: var(--color-tab-track); color: var(--color-muted); }
+.kit-map-card[aria-pressed=true] { border-color: var(--color-primary); background: var(--color-primary-soft); }
+
+@media (max-width: 720px) {
+  .kit-map-head { padding: 12px 16px 10px; }
+  .kit-map-tools { padding: 8px 16px 4px; }
+  .kit-map-bar { grid-template-columns: auto minmax(0, 1fr); margin: 10px 12px 0; }
+  .kit-map-bar-actions { grid-column: 1 / -1; justify-content: stretch; }
+  .kit-map-bar-actions > * { flex: 1 1 auto; }
+  .kit-map-cards { grid-auto-columns: min(78%, 260px); padding: 8px 12px 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 12px; }
+  .kit-map-card-item { scroll-snap-align: start; }
+}
+
+@media (forced-colors: active) {
+  .kit-map-stop, .kit-map-card, .kit-map-bar, .kit-map-here-pill { border: 2px solid CanvasText; }
+  .kit-map-dot { background: CanvasText; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-map-here-pill { animation: none; }
+  .kit-map-stop, .kit-map-go, .kit-map-card { transition: none; }
+}
+:root[data-motion=calm] .kit-map-here-pill { animation: none; }
+:root[data-motion=calm] .kit-map-stop, :root[data-motion=calm] .kit-map-go, :root[data-motion=calm] .kit-map-card { transition: none; }
