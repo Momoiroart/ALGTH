@@ -263,7 +263,7 @@ export const blockCopy: Record<Locale, Partial<PyCopy>> = {
   },
   th: {
     fixTask: 'บล็อกชุดนี้มีบั๊ก กดรันดูก่อนว่าผิดตรงไหน แล้วแก้บล็อกให้ถูก',
-    writeTask: 'ต่อบล็อกเป็นโปรแกรม กดรัน แล้วกดตรวจ',
+    writeTask: 'ต่อบล็อกเป็นโปรแกรม ลองรัน แล้วส่งตรวจ',
     editorHelp: 'ลากบล็อกจากแถบบล็อกมาต่อกัน ลากบล็อกไปที่ถังขยะเพื่อลบ กด Ctrl+Enter (หรือ Cmd+Enter) เพื่อรัน',
     runWait: 'กดรัน แล้วบล็อกจะทำงานทีละบล็อกที่นี่',
     loading: 'กำลังเตรียมบล็อก…', loadingTask: 'กำลังเปิดพื้นที่ต่อบล็อก…',
@@ -306,7 +306,8 @@ const ribbonCopy: Record<Locale, Record<SpriteMiss | 'flies' | 'pass' | 'run' | 
     notyet: 'Not yet. The sprite does not end the way the test wants yet.',
     flies: 'Not yet. Some fireflies are still dark.',
     pass: 'Check passed. Every hidden test matches.',
-    run: 'Your screen matches the example. Press Check to try the hidden tests.',
+    // {b}: the Check button's words on this screen, filled by CodeTask (Relief 14 Nov P1 #1).
+    run: "Your screen matches the example. Press '{b}' to try the hidden tests.",
     right: 'Your sprite ends just where every test wants.',
   },
   th: {
@@ -316,7 +317,7 @@ const ribbonCopy: Record<Locale, Record<SpriteMiss | 'flies' | 'pass' | 'run' | 
     notyet: 'ยังไม่ผ่าน ตัวละครยังจบไม่ตรงกับที่แบบทดสอบต้องการ',
     flies: 'ยังไม่ผ่าน ยังมีหิ่งห้อยที่ไม่สว่าง',
     pass: 'ตรวจผ่าน แบบทดสอบที่ซ่อนอยู่ตรงทุกข้อ',
-    run: 'หน้าจอตรงกับตัวอย่างแล้ว กด ตรวจ เพื่อลองกับแบบทดสอบที่ซ่อนอยู่',
+    run: "หน้าจอตรงกับตัวอย่างแล้ว กด '{b}' เพื่อลองกับแบบทดสอบที่ซ่อนอยู่",
     right: 'ตัวละครไปจบตรงที่แบบทดสอบทุกข้อต้องการ',
   },
 };

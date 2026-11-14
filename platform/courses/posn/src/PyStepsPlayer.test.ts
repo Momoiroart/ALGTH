@@ -11,7 +11,7 @@ import { choiceAnswer, differingLines, outcomeCard, plainCard, shortCards } from
 import { reworkCopy } from './lessonReworkCopy.ts';
 import { thaiPieces } from './components/Prose.tsx';
 import { StepBar } from './components/StepBar.tsx';
-import { TaskCard } from './components/TaskCard.tsx';
+import { Line, TaskCard } from './components/TaskCard.tsx';
 import type { PlayerCopy } from './components/shared.ts';
 import { traceCopy } from './copy.ts';
 import { pyCopy } from './pysteps/copy.ts';
@@ -899,6 +899,17 @@ describe('B1: the task card in the step player', () => {
     expect(html).toContain('done text');
     expect(html).toContain('aria-expanded="false"');
     expect(html).toContain(t.cardSteps);
+  });
+  it('a step names the button by the words it shows on this screen (Relief 14 Nov P1 #1), in both languages', () => {
+    for (const locale of ['en', 'th'] as const) {
+      const c = pyCopy[locale];
+      const rename = { [c.check]: c.flow.checkCode2, [c.runCode]: c.flow.runCode, [c.forward]: c.flow.nextLine };
+      const html = renderToStaticMarkup(createElement(Line, { text: task('cards').steps[1]![locale], rename }));
+      expect(html).toContain(`<span class="py-key">${c.flow.checkCode2}</span>`);
+      expect(html).not.toContain('[');
+      // Without a rename the chip keeps the lesson's own word.
+      expect(renderToStaticMarkup(createElement(Line, { text: task('cards').steps[1]![locale] }))).toContain(`<span class="py-key">${c.check}</span>`);
+    }
   });
   it('Look here rings the answer cards while it has the pointer or the focus, and holds the ring after a press', async () => {
     vi.stubGlobal('requestAnimationFrame', (go: () => void) => { go(); return 0; });

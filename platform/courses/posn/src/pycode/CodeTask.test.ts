@@ -767,7 +767,16 @@ describe('the evidence after Run (D2)', () => {
     expect(ev(['12', '14'], '12\n', null, th).sentence).toBe('บรรทัดที่ 2 ควรขึ้น 14 แต่โปรแกรมไม่ได้แสดงอะไรในบรรทัดนั้น');
     expect(ev(['20', '15'], '128\n15\n', null, th).sentence).toBe('บรรทัดที่ 1 ควรขึ้น 20 แต่โปรแกรมแสดง 128');
     expect(ev(['20', '15'], '', { crash: true, line: 3 }, th).sentence).toBe('โปรแกรมหยุดที่บรรทัด 3 ของโค้ด ก่อนจะแสดงบรรทัดที่ 1 บนจอ');
-    expect(ev(['5'], '5', null, th).sentence).toBe(th.ev.match);
+    expect(ev(['5'], '5', null, th).sentence).toBe(fill(th.ev.match, { b: th.check }));
+  });
+  it('names the Check button as it reads on the screen, and says the tests passed once the step is done (Relief 14 Nov P1 #1)', () => {
+    expect(evidence(['5'], '5', null, t, { button: 'Check my code' }).sentence).toBe("Your screen matches the example. Press 'Check my code' to try the hidden tests.");
+    expect(evidence(['5'], '5', null, th, { button: 'ตรวจโค้ด' }).sentence).toBe("จอขึ้นตรงกับตัวอย่างแล้ว กด 'ตรวจโค้ด' เพื่อลองกับชุดที่ซ่อนไว้");
+    expect(evidence(['5'], '5', null, t, { done: true }).sentence).toBe(t.ev.matchDone);
+    expect(evidence(['5'], '5', null, th, { done: true }).sentence).not.toMatch(/[A-Za-z]/);
+    for (const copy of [t, th]) expect(copy.flow.checkDone).not.toMatch(copy === th ? /[A-Za-z]/ : /Press/);
+    // A mismatch still says what differs, done or not.
+    expect(evidence(['5'], '6', null, t, { done: true }).first).toBe(1);
   });
   it('a Run shows both columns; the first different line says so in words and points at the sentence', async () => {
     await mount();
@@ -785,7 +794,7 @@ describe('the evidence after Run (D2)', () => {
     expect(dom.all().find(each => each.attributes.id === 'py-demo-fix-sum-ev-line')!.textContent).toBe('Line 1 should be 5, but your program printed 23.');
     runReply = () => ({ kind: 'ok', out: '5\n', error: null, line: null, timedOut: false, truncated: false });
     await press(button(t.runCode));
-    expect(text()).toContain(t.ev.match);
+    expect(text()).toContain(fill(t.ev.match, { b: t.check }));
     expect(dom.all().some(each => each.attributes['data-diff'])).toBe(false);
   });
   it('only the sentence is a live region, not the columns; any edit clears an ok or timeout Run and its panel (D2 review)', async () => {

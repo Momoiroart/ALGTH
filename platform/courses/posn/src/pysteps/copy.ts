@@ -66,7 +66,9 @@ export const pyCopy = {
     // D2: the evidence after Run (pycode/evidence.ts) and the free hints of a code step (hint 2: a plan with ___ blanks).
     ev: {
       title: 'Compare with the example', want: 'What should show', got: 'What your program shows', empty: '(an empty line)',
-      match: "Your screen matches the example. Press 'Check' to try the hidden tests.",
+      // {b} = the Check button's own words on this screen (Relief 14 Nov P1 #1: name the button the child can see).
+      match: "Your screen matches the example. Press '{b}' to try the hidden tests.",
+      matchDone: 'Your screen matches the example, and your code passed the hidden tests.',
       matchCrash: 'Your screen matches the example, but then your program stopped with an error.',
       wrong: 'Line {n} should be {want}, but your program printed {got}.',
       missing: 'Line {n} should be {want}, but your program printed nothing there.',
@@ -126,6 +128,8 @@ export const pyCopy = {
       doFallback: 'Do the task on this page.', doneFallback: 'Your answer is right.', learnFallback: 'How a program runs, one step at a time.', learner: 'Learner',
       haveChoice: 'A program to read and answer cards.', haveRunner: 'A program to run line by line, and answer cards.', haveType: 'A program to read and a box to type in.', haveCode: 'A program you can change, and tests that check it.',
       checkChoice: 'Pick your answer. Then press Check my answer.', checkType: 'Type your answer. Then press Check my answer.', checkCode: 'Press Run my code. Then press Check my code.',
+      checkDone: 'Done: your code passed every test. You can go to the next step.',
+      stepsDone: 'You have done all these steps.',
       checkAnswer: 'Check my answer', runCode: 'Run my code', checkCode2: 'Check my code', changeAnswer: 'Change my answer', nextLine: 'Run the next line',
       nextStep: 'Go to the next step', finish: 'Finish the lesson', backStep: 'Go back one step', saveAgain: 'Save my answer again',
       runLines: 'Run every line first. Then you can check.', program: 'The program', answer: 'Your answer', side: 'Pong and the result', dock: 'Step actions',
@@ -172,7 +176,7 @@ export const pyCopy = {
     rescueTitle: 'ตัวช่วย', rescueTicks: 'ถูกแล้ว {x} ข้อ ยังต้องดูใหม่ {y} ข้อ', rescueLine: 'บรรทัดที่ {n} ยังไม่ตรง', rescueLines: 'จอขึ้น {k} บรรทัด', rescueLinesOne: 'จอขึ้น 1 บรรทัด',
     stepHint: 'คำใบ้', barTitle: 'ตรวจคำตอบ', introAgain: 'ดูการ์ดแนะนำอีกครั้ง', introCard: 'ดูการ์ดแนะนำอีกครั้ง', introOpen: 'เปิดดู', introNext: 'ถัดไป', introDone: 'เข้าใจแล้ว', introPanel: '{n} จาก {total}',
     introNothing: 'จอไม่ขึ้นอะไร', remind: 'พิมพ์สิ่งที่ขึ้นบนจอ ไม่ใช่ลอกโค้ด', picked: 'เลือกแล้ว', differs: 'บรรทัดที่ต่างกัน', order: 'ลำดับการคำนวณ', orderLine: 'บรรทัดที่ {n}',
-    fixTask: 'โปรแกรมนี้มีบั๊ก กดรันดูก่อนว่าผิดตรงไหน แล้วแก้ให้ถูก', writeTask: 'เขียนโปรแกรมลงในช่องเขียนโค้ด กดรัน แล้วกดตรวจคำตอบ',
+    fixTask: 'โปรแกรมนี้มีบั๊ก กดรันดูก่อนว่าผิดตรงไหน แล้วแก้ให้ถูก', writeTask: 'เขียนโปรแกรมลงในช่องเขียนโค้ด ลองรัน แล้วส่งตรวจ',
     editorHelp: 'เขียน Python ตรงนี้ กด Ctrl+Enter (หรือ Cmd+Enter) เพื่อรัน', exampleInput: 'เมื่อกดรัน เราป้อนสิ่งนี้ให้โปรแกรม', noInput: 'เมื่อกดรัน ไม่มีสิ่งที่ป้อน',
     runCode: 'รัน', runWait: 'กดรัน แล้วโปรแกรมจะทำงานทีละบรรทัดที่นี่', running: 'กำลังรัน…', loading: 'กำลังโหลด Python… (ครั้งแรกเท่านั้น)', loadingTask: 'กำลังเปิดช่องเขียนโค้ด…', screen: 'สิ่งที่ขึ้นบนจอ',
     wrongFirst: 'นี่คือสิ่งที่โปรแกรมที่มีบั๊กแสดงตอนนี้', errorAt: 'Python หยุดเพราะเกิดข้อผิดพลาดที่บรรทัด {n}', errorPlain: 'Python หยุดเพราะเกิดข้อผิดพลาด',
@@ -187,7 +191,8 @@ export const pyCopy = {
     caseLinesOne: 'จอควรขึ้น 1 บรรทัด', play: 'เล่น', pause: 'หยุดชั่วคราว', pyDetail: 'ข้อความแจ้งข้อผิดพลาดจาก Python', traceCut: 'โปรแกรมนี้ทำงานหลายขั้นเกินกว่าจะเก็บไว้ได้ครบ การเล่นซ้ำจึงหยุดก่อนจบ',
     ev: {
       title: 'เทียบกับตัวอย่าง', want: 'สิ่งที่ควรขึ้นบนจอ', got: 'สิ่งที่โปรแกรมแสดงบนจอ', empty: '(บรรทัดว่าง)',
-      match: "จอขึ้นตรงกับตัวอย่างแล้ว กด 'ตรวจคำตอบ' เพื่อลองกับชุดที่ซ่อนไว้",
+      match: "จอขึ้นตรงกับตัวอย่างแล้ว กด '{b}' เพื่อลองกับชุดที่ซ่อนไว้",
+      matchDone: 'จอขึ้นตรงกับตัวอย่างแล้ว และโค้ดผ่านชุดที่ซ่อนไว้ครบแล้ว',
       matchCrash: 'จอขึ้นตรงกับตัวอย่างแล้ว แต่หลังจากนั้นโปรแกรมหยุดเพราะเกิดข้อผิดพลาด',
       wrong: 'บรรทัดที่ {n} ควรขึ้น {want} แต่โปรแกรมแสดง {got}',
       missing: 'บรรทัดที่ {n} ควรขึ้น {want} แต่โปรแกรมไม่ได้แสดงอะไรในบรรทัดนั้น',
@@ -235,6 +240,8 @@ export const pyCopy = {
       doFallback: 'ทำโจทย์ในหน้านี้', doneFallback: 'ตอบถูก', learnFallback: 'โปรแกรมทำงานทีละขั้นอย่างไร', learner: 'นักเรียน',
       haveChoice: 'โปรแกรมให้อ่าน กับการ์ดคำตอบ', haveRunner: 'โปรแกรมให้รันทีละบรรทัด กับการ์ดคำตอบ', haveType: 'โปรแกรมให้อ่าน กับช่องพิมพ์คำตอบ', haveCode: 'โปรแกรมที่แก้ได้ กับชุดทดสอบ',
       checkChoice: 'เลือกคำตอบ แล้วกดตรวจคำตอบ', checkType: 'พิมพ์คำตอบ แล้วกดตรวจคำตอบ', checkCode: 'กดรันโค้ด แล้วกดตรวจโค้ด',
+      checkDone: 'เสร็จแล้ว โค้ดผ่านทุกชุดทดสอบ ไปข้อถัดไปได้เลย',
+      stepsDone: 'ทำครบทุกขั้นตอนแล้ว',
       checkAnswer: 'ตรวจคำตอบ', runCode: 'รันโค้ด', checkCode2: 'ตรวจโค้ด', changeAnswer: 'แก้คำตอบ', nextLine: 'รันบรรทัดถัดไป',
       nextStep: 'ไปข้อต่อไป', finish: 'จบบทเรียน', backStep: 'ย้อนไปข้อก่อนหน้า', saveAgain: 'บันทึกคำตอบอีกครั้ง',
       runLines: 'รันให้ครบทุกบรรทัดก่อน แล้วค่อยตรวจ', program: 'โปรแกรม', answer: 'คำตอบของเรา', side: 'ป๋องกับผลตรวจ', dock: 'ปุ่มของข้อนี้',

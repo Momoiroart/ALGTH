@@ -14,8 +14,10 @@ import type { Locale } from '../types.ts';
 
 /** A step's text in parts: [Run] is a button's name (shown as a chip), the rest is prose. */
 export const taskParts = (text: string): string[] => text.split(/(\[[^\]]+\])/).filter(Boolean);
-const Line = ({ text }: { text: string }) => <>{taskParts(keepMai(text)).map((part, i) => (/^\[.+\]$/.test(part)
-  ? <span key={i} className="py-key">{part.slice(1, -1)}</span> : <Prose key={i} text={part}/>))}</>;
+/** `rename` swaps a button name for the words the button really shows on this screen (Relief 14 Nov P1 #1: the lesson
+    says [Check] but the flow's button reads "Check my code"). */
+export const Line = ({ text, rename }: { text: string; rename?: Record<string, string> }) => <>{taskParts(keepMai(text)).map((part, i) => (/^\[.+\]$/.test(part)
+  ? <span key={i} className="py-key">{rename?.[part.slice(1, -1)] ?? part.slice(1, -1)}</span> : <Prose key={i} text={part}/>))}</>;
 
 /** How long a press keeps the ring (a tap's pointerleave comes at once, so the ring would only flash; Relief 18:46 S-6). */
 export const LOOK_HOLD_MS = 2000;

@@ -22,6 +22,11 @@
 .lf-brief-steps summary:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
 .lf-brief-steps ol { margin: 4px 0 0; padding-inline-start: 24px; font-size: var(--type-body); line-height: var(--leading-body); }
 .lf-brief-steps li + li { margin-top: 4px; }
+/* A button's name in a step reads as the button itself (Relief 14 Nov P1 #1), the same chip the task card uses. */
+.lf-brief-steps .py-key { display: inline-block; margin: 0 2px; padding: 0 8px; border: 1.5px solid var(--color-border); border-radius: 8px; background: var(--color-surface); color: var(--color-ink); font-weight: 700; white-space: nowrap; }
+/* A passed code step: its steps are done, and the line under them says so (no Check button is left to press). */
+.lf-brief-done { display: flex; align-items: flex-start; gap: 8px; margin: 8px 0 0; padding-inline-start: 24px; color: var(--color-ink); font-size: var(--type-body); font-weight: 700; line-height: var(--leading-body); }
+.lf-brief-done svg { flex: none; margin-top: 0.2em; color: var(--color-primary); }
 
 /* Trace zone: the zone's body scrolls, so the program sits at its full height inside it. */
 .py-player[data-flow][data-flow][data-flow] .lf-program { position: static; grid-column: auto; grid-row: auto; max-height: none; margin: 0; padding: 0; border: 0; border-radius: var(--radius-card); background: none; box-shadow: none; overflow: visible; }

@@ -54,12 +54,18 @@ describe('the Scratch look palette and words (Stage FIX, Relief 27 Oct 20:41)', 
     expect(Object.keys(CATEGORY_TH)).toHaveLength(6);
     expect(toolboxFor('blockly', 'th')).toBe(toolboxes.blockly);
   });
-  it('says the ribbon in plain words, with no English in the Thai', () => {
+  it('says the ribbon in plain words, with no English in the Thai', async () => {
+    const { fill } = await import('../trace-core.ts');
+    // {b} is the Check button's words on the screen, filled by CodeTask (Relief 14 Nov P1 #1).
+    const say = (verdict: 'run' | 'pass' | 'notyet', locale: 'en' | 'th', miss?: Parameters<typeof stageSays>[4]) =>
+      fill(stageSays(verdict, 'posn-hkico-x', 'step', locale, miss), { b: locale === 'th' ? 'ตรวจโค้ด' : 'Check my code' });
     for (const verdict of ['run', 'pass', 'notyet'] as const) {
       for (const miss of [undefined, { got: 'x: 0, y: 0, direction: 90\n', want: ['x: 10, y: 0, direction: 90\n'] }]) {
-        expect(stageSays(verdict, 'posn-hkico-x', 'step', 'th', miss)).not.toMatch(/[A-Za-z]/);
-        expect(stageSays(verdict, 'posn-hkico-x', 'step', 'en', miss)).not.toMatch(/printed|output/i);
+        expect(say(verdict, 'th', miss)).not.toMatch(/[A-Za-z]/);
+        expect(say(verdict, 'en', miss)).not.toMatch(/printed|output/i);
       }
     }
+    expect(say('run', 'en')).toBe("Your screen matches the example. Press 'Check my code' to try the hidden tests.");
+    expect(say('run', 'th')).toContain("กด 'ตรวจโค้ด'");
   });
 });
