@@ -4,7 +4,7 @@ import { antialiasFor, pageQuality, createRenderLoop, type RenderLoop, type Tier
 import { loadModels, type ModelName } from '../../auth/journey/models';
 import { fitHeight } from '../../auth/journey/stationLife';
 import { lifePose } from '../dock/life';
-import { clusterSpot, detailedIslands, pathPoint, unitPositions, type ChartView } from './model';
+import { clusterSpot, desertPositions, detailedIslands, pathPoint, trailDots, unitPositions, type ChartView } from './model';
 import { learningGuide } from './learningScenes';
 import { isDesertModel, type DesertModel } from './desertPlaces';
 import { loadDesertModels } from './desertModels';
@@ -66,12 +66,17 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   const markerGeo = new THREE.SphereGeometry(.1, 8, 6), stoneGeo = new THREE.CylinderGeometry(.12, .16, .08, 8);
   const lit = new THREE.MeshBasicMaterial({ color: '#ffe8a6' }), dark = new THREE.MeshStandardMaterial({ color: '#667f85' }), open = new THREE.MeshStandardMaterial({ color: '#fff2d4' });
   const routeMat = options.desert ? new THREE.LineDashedMaterial({ color: '#8a5a2b', dashSize: .16, gapSize: .2 }) : new THREE.LineDashedMaterial({ color: '#e6f2e9', dashSize: .22, gapSize: .28 });
-  const route = new THREE.Line(new THREE.BufferGeometry(), routeMat); scene.add(route);
+  const route = new THREE.Line(new THREE.BufferGeometry(), routeMat); route.visible = !options.desert; scene.add(route);
+  // MAP: the desert trail is a row of brown dots on the sand (mock/hk-map.png), not a hairline.
+  const dotGeo = new THREE.CylinderGeometry(.16, .18, .06, 10), dotMat = new THREE.MeshStandardMaterial({ color: '#8a5a2b', roughness: 1 });
+  const dots = options.desert ? new THREE.InstancedMesh(dotGeo, dotMat, 240) : null;
+  if (dots) { dots.name = 'chart-trail'; dots.count = 0; scene.add(dots); }
+  const placeUnits = () => options.desert ? desertPositions(view.units.length, aspect) : unitPositions(view.units, columns, aspect);
   const islands = new THREE.Group(), boat = new THREE.Group(), actor = new THREE.Group(); scene.add(islands, boat, actor);
   // Desert dressing: flat-topped mesas on a ring beyond the stops (placed in layout), and the sand island a group shares (20a).
   const mesaGeo = new THREE.CylinderGeometry(1, 1.35, 1, 7), mesaMat = new THREE.MeshStandardMaterial({ color: '#c98f55', flatShading: true, roughness: 1 });
   const mesas = options.desert ? [2.6, 1.6, 3.2, 2, 2.8, 1.8].map((height, k) => {
-    const mesa = new THREE.Mesh(mesaGeo, mesaMat); mesa.scale.set(1.4 + (k % 3) * .5, height, 1.2 + ((k + 1) % 3) * .45); mesa.name = 'chart-mesa'; scene.add(mesa); return mesa;
+    const mesa = new THREE.Mesh(mesaGeo, mesaMat); mesa.scale.set(1.4 + (k % 3) * .5, height, 1.2 + ((k + 1) % 3) * .45); mesa.userData.size = mesa.scale.clone(); mesa.name = 'chart-mesa'; scene.add(mesa); return mesa;
   }) : [];
   const padGeo = new THREE.CylinderGeometry(6, 6.4, .3, 48), padMat = new THREE.MeshStandardMaterial({ color: '#e2c48c', roughness: 1 });
   const pad = new THREE.Mesh(padGeo, padMat); pad.name = 'chart-sand-island'; pad.visible = false; pad.receiveShadow = true; pad.userData.plain = true; scene.add(pad);
@@ -110,7 +115,8 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   };
   const freeGeometry = () => {
     tintMaterials.forEach(each => each.dispose()); flagMats.forEach(each => each.dispose()); poleGeo.dispose(); poleMat.dispose(); pennantGeo.dispose();
-    for (const item of [waterGeo, waterMat, markerGeo, stoneGeo, route.geometry, routeMat, lit, dark, open, mesaGeo, mesaMat, padGeo, padMat]) item.dispose();
+    for (const item of [waterGeo, waterMat, markerGeo, stoneGeo, route.geometry, routeMat, lit, dark, open, mesaGeo, mesaMat, padGeo, padMat, dotGeo, dotMat]) item.dispose();
+    dots?.dispose();
     ripples?.dispose();
   };
   const request = (() => {
@@ -126,8 +132,9 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   let settledSelection: string | null = null, lastSettled: string | undefined;
   let lifeTick = 0;
   let boatY = 0, tier: Tier = 'medium', generation = 0, cameraGeneration = 0, lastBeat = -1;
-  let positions = unitPositions(view.units), moving = false;
-  const detailedNow = () => !view.selected && view.units.length <= 3 ? new Set(view.units.map(unit => unit.id)) : detailedIslands(view.units, view.selected, tier === 'low');
+  let positions = placeUnits(), moving = false;
+  // The desert's five places are small models and the map is about seeing them all: every one is drawn, even on a low tier.
+  const detailedNow = () => (!view.selected && view.units.length <= 3) || options.desert ?new Set(view.units.map(unit => unit.id)) : detailedIslands(view.units, view.selected, tier === 'low');
   const finishArrival = () => {
     settledSelection = view.selected; layout();
     if (lastSettled !== view.selected) {
@@ -176,10 +183,13 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     const token = ++cameraGeneration; settledSelection = null; actor.visible = false;
     const focused = positions[view.units.findIndex(unit => unit.id === view.selected)];
     tiltMap(focused ? 0 : 1, animate);
-    destination.set(focused?.x ?? 0, focused ? .55 : 0, focused?.z ?? 0);
     const width = Math.max(10, ...positions.map(point => Math.abs(point.x) * 2 + 6));
     const depth = Math.max(9, ...positions.map(point => Math.abs(point.z) * 1.6 + 8));
     const halfHeight = Math.max(depth / 2, width / (2 * aspect));
+    // MAP: the desert's overview sits a little low on the stage (11% of it), so each island's sign has room above it, as
+    // on the mock; the target rises, the view's up is cos(pitch .85) of it.
+    const lift = options.desert && !focused ? halfHeight * .22 / Math.cos(.85) : 0;
+    destination.set(focused?.x ?? 0, focused ? .55 : lift, focused?.z ?? 0);
     camera.left = -halfHeight * aspect; camera.right = halfHeight * aspect; camera.top = halfHeight; camera.bottom = -halfHeight;
     // A course's archipelago is wider than one module island: the camera comes less close.
     const wide = (view.units.find(unit => unit.id === view.selected)?.cluster?.length ?? 1) > 1 ? 1.9 : 1;
@@ -203,7 +213,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     const continueMove = moving;
     aspect = width / Math.max(1, height); columns = width < 500 ? 2 : 3;
     if (composer && chart) { composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(width, height); const ratio = renderer.getPixelRatio(); chart.uniforms.resolution!.value.set(width * ratio, height * ratio); }
-    positions = unitPositions(view.units, columns, aspect);
+    positions = placeUnits();
     layout(); frameView(continueMove);
   };
   const timeout = setTimeout(stop, 20_000);
@@ -214,7 +224,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     // Overview keeps the 120k geometry budget; shadow passes are reserved for the focused island.
     renderer.shadowMap.enabled = tier !== 'low' && !!view.selected && settledSelection === view.selected;
     light.position.set(destination.x-8,15,destination.z+10); light.target.position.copy(destination);
-    positions = unitPositions(view.units, columns, aspect);
+    positions = placeUnits();
     // 20a: one sand island under each group's stops; mesas stand on a ring just beyond every stop.
     const shown = (unit: ChartView['units'][number]) => !view.selected || settledSelection !== view.selected || unit.id === view.selected;
     new Set(view.units.map(unit => unit.group).filter(Boolean)).forEach(key => {
@@ -224,7 +234,15 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
       sand.position.set(members[0]!.point.slot.x, -.2, members[0]!.point.slot.z); islands.add(sand);
     });
     const reach = Math.max(9, ...positions.map(point => Math.hypot(point.x, point.z) + 7));
-    mesas.forEach((mesa, k) => { const turn = .4 + k * Math.PI * 2 / mesas.length; mesa.position.set(Math.cos(turn) * reach, mesa.scale.y / 2 - .3, Math.sin(turn) * reach * .8); });
+    // A tall desert (a phone) stands its mesas down both edges: a ring behind the top island stood over its sign.
+    const tall = options.desert && aspect < 1.3;
+    const sideX = Math.max(1, ...positions.map(point => Math.abs(point.x))) + 6.5, spanZ = Math.max(1, ...positions.map(point => Math.abs(point.z)));
+    // On a tall stage the camera frames the edges too: smaller mesas there keep them scenery, not the biggest shapes.
+    mesas.forEach((mesa, k) => {
+      mesa.scale.copy(mesa.userData.size as THREE.Vector3).multiplyScalar(tall ? .6 : 1);
+      if (tall) { const side = k % 2 ? 1 : -1, row = Math.floor(k / 2); mesa.position.set(side * (sideX + row * .8), mesa.scale.y / 2 - .3, (row - 1) * spanZ * .8 + side * 2); return; }
+      const turn = .4 + k * Math.PI * 2 / mesas.length; mesa.position.set(Math.cos(turn) * reach, mesa.scale.y / 2 - .3, Math.sin(turn) * reach * .8);
+    });
     const detailed = detailedNow();
     const points: THREE.Vector3[] = [];
     boat.visible = false; actor.visible = !view.selected ? tier !== 'low' : settledSelection === view.selected;
@@ -285,6 +303,14 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
       }
     });
     route.geometry.dispose(); route.geometry = new THREE.BufferGeometry().setFromPoints(points); route.computeLineDistances();
+    if (dots) {
+      // Island centre to island centre, with the dots that would sit under an island left out.
+      const centres = positions.map(point => ({ x: point.x, z: point.z }));
+      const shownDots = trailDots(centres).filter(dot => centres.every(centre => Math.hypot(dot.x - centre.x, dot.z - centre.z) > 2.3)).slice(0, 240);
+      const place = new THREE.Matrix4();
+      shownDots.forEach((dot, k) => { place.makeTranslation(dot.x, -.24, dot.z); dots.setMatrixAt(k, place); });
+      dots.count = shownDots.length; dots.instanceMatrix.needsUpdate = true; dots.visible = !view.selected || settledSelection !== view.selected;
+    }
     canvas.dataset.units = view.units.map(unit => unit.id).join(' '); canvas.dataset.currentUnit = view.units.find(unit => unit.current)?.id || '';
     canvas.dataset.view = view.selected ? 'island' : 'world';
     canvas.dataset.guide = [...guides].filter(([,guide])=>!!view.selected && actor.visible && guide.root.visible).map(([name])=>name).join(' ');
@@ -395,7 +421,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
         scene.background = new THREE.Color(ground);
       } else {
         water.visible = false;
-        const spots = unitPositions(view.units, columns, aspect); const reach = Math.max(8, ...spots.map(point => Math.hypot(point.x, point.z) + 4));
+        const spots = placeUnits(); const reach = Math.max(8, ...spots.map(point => Math.hypot(point.x, point.z) + 4));
         living = livingWorld({ centre: new THREE.Vector3(0, 0, 0), radius: reach, tier, camera, sea: -.3, seed: 0xc4a7, overhead: true,
           keepClear: (x, z) => spots.some(point => Math.hypot(point.x - x, point.z - z) < 4.4), still: matchMedia('(prefers-reduced-motion: reduce)').matches });
         scene.add(living.group);

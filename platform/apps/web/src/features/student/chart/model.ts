@@ -49,6 +49,31 @@ export function unitPositions(units: readonly Pick<ChartUnit, 'group'>[], column
   });
 }
 
+/**
+ * MAP (mock/hk-map.png): the desert's places walk left to right, low and high in turn, on a wide stage; on a tall one
+ * (a phone) they zigzag down. Same order and shape as the 2D map (DesertMap fallbackPoints), so both read alike.
+ */
+/** A tall map's islands stand this far either side of the middle, so the signs of neighbours sit side by side, not on top. */
+export const DESERT_STEP = 7.5, DESERT_RISE = 2.6, DESERT_SIDE = 5.2;
+export function desertPositions(count: number, aspect = 1.6) {
+  return Array.from({ length: count }, (_, index) => {
+    const slot = aspect >= 1.3
+      ? { x: (index - (count - 1) / 2) * DESERT_STEP, z: index % 2 ? -DESERT_RISE : DESERT_RISE }
+      : { x: index % 2 ? DESERT_SIDE : -DESERT_SIDE, z: (index - (count - 1) / 2) * DESERT_STEP * .85 };
+    return { x: slot.x, z: slot.z, scale: 1, slot };
+  });
+}
+/** Dots every `gap` along a trail through `points` (the mock's dotted trail), each end left clear by `gap / 2`. */
+export function trailDots(points: readonly { x: number; z: number }[], gap = .8) {
+  const dots: { x: number; z: number }[] = [];
+  for (let k = 1; k < points.length; k++) {
+    const a = points[k - 1]!, b = points[k]!, length = Math.hypot(b.x - a.x, b.z - a.z);
+    const count = Math.max(1, Math.floor(length / gap));
+    for (let i = 0; i < count; i++) { const share = (i + .5) / count; dots.push({ x: a.x + (b.x - a.x) * share, z: a.z + (b.z - a.z) * share }); }
+  }
+  return dots;
+}
+
 /** Keep all islands on the map; only close scenery needs full mesh detail. */
 export function detailedIslands(units: ChartUnit[], selected: string, low = false) {
   const at = Math.max(0, units.findIndex(unit => unit.id === selected));

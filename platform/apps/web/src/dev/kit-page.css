@@ -49,6 +49,24 @@ body.kit-page { margin: 0; background: var(--color-background); color: var(--col
 .kp-skeleton-box .kit-workspace { height: 560px; min-height: 0; }
 .kp-tray-room { display: grid; gap: 12px; min-height: 200px; align-content: start; }
 
+/* MAP: the 2D desert the map pieces stand on (the same sand as DesertMap's 2D map, desert-map.css). */
+.kp-map-stage { position: absolute; inset: 0; }
+.kp-map-flat { position: absolute; inset: 0; z-index: 0; background:
+  radial-gradient(120% 70% at 50% 108%, color-mix(in oklab, var(--island-desert-ink) 14%, transparent), transparent 62%),
+  repeating-radial-gradient(160% 90% at 50% 120%, transparent 0 34px, color-mix(in oklab, var(--island-desert-ink) 7%, transparent) 34px 36px),
+  linear-gradient(180deg, var(--color-surface) 0%, var(--island-desert-soft) 46%, var(--island-desert-soft) 100%); }
+.kp-map-island { position: absolute; z-index: 1; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; user-select: none;
+  filter: drop-shadow(0 10px 8px color-mix(in oklab, var(--island-desert-ink) 28%, transparent)); }
+.kp-map-island[data-state=locked] { opacity: .55; filter: grayscale(.6); }
+.kp-map-flat .kit-map-here { z-index: 2; }
+.kp-map-sand { position: relative; height: 320px; overflow: hidden; border-radius: var(--radius-stage); }
+.kp-map-signs { position: relative; height: 200px; border-radius: var(--radius-stage); background: var(--island-desert-soft); }
+.kp-map-signs[data-stacked] { height: 480px; }
+/* One sign per row here, so a full sign may use the row (on the map a phone shows short signs). */
+.kp-map-signs[data-stacked] .kit-map-stop { max-width: 80%; }
+.kp-map-pill { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: var(--radius-chip); background: var(--island-desert-soft); color: var(--island-desert-ink); font-weight: 700; line-height: 1.5; }
+.kp-map-narrow { max-width: 560px; }
+
 @media (max-width: 1100px) {
   .kp-piece-body { grid-template-columns: minmax(0, 1fr); }
   .kp-stage-pair { grid-template-columns: minmax(0, 1fr); }

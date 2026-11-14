@@ -1,6 +1,6 @@
 // Kit page (KIT_GATE "Gallery page"): every S + P1 + P1·B piece from @algorithmics/ui, working, beside the study pictures
 // it learned from. Local dev server only: kit.html is not a build input, so the page and the study pictures never ship.
-import { useEffect, useId, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import '@algorithmics/ui/tokens.css';
@@ -10,22 +10,30 @@ import '@fontsource/nunito/latin-800.css';
 import '@fontsource/sarabun/thai-400.css';
 import '@fontsource/sarabun/thai-700.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
-import { ArrowRight, Eye, EyeOff, GraduationCap, Lightbulb, MapPin, Play, RotateCcw, StepBack, StepForward, Users } from 'lucide-react';
+import { ArrowRight, Check, Eye, EyeOff, GraduationCap, Lightbulb, Lock, MapPin, Play, RotateCcw, StepBack, StepForward, Users } from 'lucide-react';
 import {
   ActionDock, CodeLines, DockButton, DoorChoice, FaceCard, IslandBadge, IslandSceneFrame, LessonSkeleton, LessonStepper,
-  LessonTopBar, OrbitalLoader, PauseMotionButton, SaveState, ShowPasswordButton, SideTray, SignInField, StageFrame,
-  SandBoatScene, StageLoading, TaskCard, VariableWatch, formatElapsed, useGuideReaction,
+  LessonTopBar, MapFrame, MapStop, MapTrail, OrbitalLoader, PauseMotionButton, PlaceCard, PlaceCardRow, SaveState, SetOffBar,
+  ShowPasswordButton, SideTray, SignInField, StageFrame, SandBoatScene, StageLoading, TaskCard, VariableWatch, YouAreHere,
+  formatElapsed, stopAlign, useGuideReaction, useShortStops,
 } from '@algorithmics/ui';
-import type { FaceMood, LessonStep, SaveStatus, StepState, TaskPartKind } from '@algorithmics/ui';
+import type { FaceMood, LessonStep, MapPoint, MapStopState, SaveStatus, StepState, TaskPartKind } from '@algorithmics/ui';
+import { PONG_PORTRAIT } from '@algorithmics/posn/expedition';
 import { FriendArt, IslandBackdrop } from '@algorithmics/lantern-art';
 import type { Pose } from '@algorithmics/lantern-art';
 import { kitEn, type KitCopy } from '../i18n/kit.en';
 import { kitTh } from '../i18n/kit.th';
 import './kit-page.css';
 
-// Relief's picks (docs/design-library/notes/picks-S-P1, from relief/kit-notes): study pictures, never product art.
+// Relief's picks (docs/design-library/notes/picks-S-P1, from relief/kit-notes): study pictures, never product art. A name
+// starting "mock:" is the approved mock itself (docs/plan/pictures/mock), the target the piece was built to.
 const pictures = import.meta.glob<string>('../../../../../docs/design-library/notes/picks-S-P1/*.png', { eager: true, query: '?url', import: 'default' });
-const pictureUrl = (name: string) => Object.entries(pictures).find(([path]) => path.endsWith(`/${name}.png`))?.[1];
+const mocks = import.meta.glob<string>('../../../../../docs/plan/pictures/mock/hk-map.png', { eager: true, query: '?url', import: 'default' });
+const pictureUrl = (name: string) => Object.entries(name.startsWith('mock:') ? mocks : pictures).find(([path]) => path.endsWith(`/${name.replace(/^mock:/, '')}.png`))?.[1];
+// The desert map's own place pictures (the HKICO course map's islands), for the MAP pieces' demos.
+const places = import.meta.glob<string>('../features/student/chart/assets/desert-map-r1/place-*.webp', { eager: true, query: '?url', import: 'default' });
+const placeOrder = ['camp', 'tent', 'oasis', 'workshop', 'yard'] as const;
+const placeUrl = (index: number) => places[`../features/student/chart/assets/desert-map-r1/place-${placeOrder[index]}.webp`];
 
 type PieceId = keyof KitCopy['pieces'];
 const learnedFrom: Record<PieceId, readonly string[]> = {
@@ -44,15 +52,18 @@ const learnedFrom: Record<PieceId, readonly string[]> = {
   p1ba: ['P1-mock-t1-lesson', 'ds-agent-at-work'],
   p1bb: ['rb-lattice-loader', 'rb-noise'],
   p1bc: ['P1-mock-t1-lesson'],
+  // MAP: no study picks were made for it; each piece was built to the approved desert map mock.
+  mapa: ['mock:hk-map'], mapb: ['mock:hk-map'], mapc: ['mock:hk-map'], mapd: ['mock:hk-map'], mape: ['mock:hk-map'], mapf: ['mock:hk-map'],
 };
 const groups: { id: keyof KitCopy['groups']; pieces: readonly PieceId[] }[] = [
   { id: 's', pieces: ['s1', 's2', 's3', 's4', 's5', 's6'] },
   { id: 'p1', pieces: ['p1a', 'p1b', 'p1c', 'p1d', 'p1e', 'p1f'] },
   { id: 'p1b', pieces: ['p1ba', 'p1bb', 'p1bc'] },
+  { id: 'map', pieces: ['mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf'] },
 ];
 const moodPose: Record<FaceMood, Pose> = { idle: 'idle', look: 'look', right: 'fits', wrong: 'retreat' };
 // Pieces that need the full row (they are page-wide in the app); their pictures sit underneath.
-const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1ba', 'p1bb', 'p1bc']);
+const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1ba', 'p1bb', 'p1bc', 'mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf']);
 const iconSize = 20;
 const stroke = 2.25;
 
@@ -77,7 +88,7 @@ function Piece({ id, t, children }: { id: PieceId; t: KitCopy; children: ReactNo
           const url = pictureUrl(name);
           return <li key={name}><figure>
             {url && <img src={url} alt="" decoding="async" />}
-            <figcaption><code>{name}</code><span>{t.studyNote}</span></figcaption>
+            <figcaption><code>{name.replace(/^mock:/, '')}</code><span>{name.startsWith('mock:') ? t.mockNote : t.studyNote}</span></figcaption>
           </figure></li>;
         })}</ul>
       </section>
@@ -250,6 +261,157 @@ function SandBoatRun({ t }: { t: KitCopy }) {
   return <StageLoading scene={<SandBoatScene rider={PONG} />} label={t.demo.desertPreparing} elapsed={formatElapsed(seconds)} tips={t.demo.tips.slice(0, 1)} />;
 }
 
+// MAP: the HKICO desert's five places, as the course map shows them in its 2D form (the same pieces stand on the 3D desert).
+const mapStates: readonly MapStopState[] = ['done', 'done', 'now', 'ahead', 'locked'];
+const mapDone = [6, 6, 2, 0, 0];
+const mapTotal = 6;
+const mapNow = 2;
+type MapCopy = KitCopy['demo']['map'];
+const mapMark = (state: MapStopState) => state === 'done' ? <Check strokeWidth={3} aria-hidden /> : state === 'locked' ? <Lock aria-hidden /> : undefined;
+const mapStateLabel = (m: MapCopy, index: number) => `${m.states[mapStates[index]!]}. ${m.places[index]![1]}. ${m.doneOf(mapDone[index]!, mapTotal)}`;
+const placePic = (index: number, size = 48) => <img src={placeUrl(index)} alt="" width={size} height={size} />;
+const pongPic = <img src={PONG_PORTRAIT} alt="" width={40} height={40} />;
+
+/** The box's size in px, kept current. */
+function useBox<T extends HTMLElement>() {
+  const ref = useRef<T>(null);
+  const [box, setBox] = useState({ width: 0, height: 0 });
+  useLayoutEffect(() => {
+    const node = ref.current; if (!node) return;
+    const read = () => setBox(was => (was.width === node.clientWidth && was.height === node.clientHeight ? was : { width: node.clientWidth, height: node.clientHeight }));
+    read();
+    if (typeof ResizeObserver !== 'function') return;
+    const watch = new ResizeObserver(read); watch.observe(node);
+    return () => watch.disconnect();
+  }, []);
+  return [ref, box] as const;
+}
+
+/** The places' points in % of the stage: left to right, low and high in turn on a wide box; a zigzag down a narrow one. */
+function mapPoints(aspect: number): MapPoint[] {
+  if (aspect >= 1.3) return mapStates.map((_, index) => ({ x: 12 + 19 * index, y: index % 2 ? 50 : 72 }));
+  return mapStates.map((_, index) => ({ x: index % 2 ? 70 : 30, y: 26 + 16 * index }));
+}
+/** Pong stands on the trail just before the stop where the learner is; on a narrow map, on that island under its sign. */
+function pongAt(points: readonly MapPoint[], at: number, aspect: number, island: number, height: number): MapPoint {
+  const to = points[at]!, from = points[at - 1] ?? points[at + 1] ?? to;
+  if (aspect < 1.3 && height > 0) return { x: to.x, y: Math.min(96, to.y + (island * .32 / height) * 100) };
+  return { x: from.x + (to.x - from.x) * .55, y: from.y + (to.y - from.y) * .55 + 6 };
+}
+
+/** The sand, islands, trail and Pong: the 2D map the pieces stand on. */
+function MapSand({ points, walked, island, aspect, here, children }: { points: readonly MapPoint[]; walked: number; island: number; aspect: number; here?: ReactNode; children?: ReactNode }) {
+  return <>
+    <div className="kp-map-flat" aria-hidden="true">
+      <MapTrail points={points} walked={walked} aspect={aspect} />
+      {points.map((point, index) => <img key={placeOrder[index]} className="kp-map-island" data-state={mapStates[index]} src={placeUrl(index)} alt=""
+        width={256} height={256} draggable={false} style={{ left: `${point.x}%`, top: `${point.y}%`, width: `${island}px` }} />)}
+      {here}
+    </div>
+    {children}
+  </>;
+}
+
+/** MAP-a and MAP-f: the whole map. Tap a sign or a card to circle it; Set off says where Pong went. */
+function MapDemo({ t, narrow = false }: { t: KitCopy; narrow?: boolean }) {
+  const m = t.demo.map;
+  const [circled, setCircled] = useState(mapNow);
+  const [went, setWent] = useState('');
+  const [stage, box] = useBox<HTMLDivElement>();
+  const aspect = box.height > 0 ? box.width / box.height : 1.6;
+  const points = mapPoints(aspect);
+  const island = Math.min(200, Math.max(96, box.width * (aspect >= 1.3 ? .17 : .3)));
+  const compact = box.width > 0 && (box.width < 640 || box.width / points.length < 200);
+  const headroom = box.height ? ((compact ? 66 : 100) / box.height) * 100 : 20;
+  const signs = points.map(point => ({ x: point.x, y: Math.max(headroom, box.height ? point.y - (island * .36 / box.height) * 100 : point.y - 12) }));
+  const ids = mapStates.map((_, index) => `kp-stop-${index}`);
+  const key = `${box.width}x${box.height}|${circled}|${m.title}`;
+  const short = useShortStops(stage, key, [ids[circled]!, ids[mapNow]!], box.width > 0 && !compact);
+  const here = pongAt(points, mapNow, aspect, island, box.height);
+  const circle = (index: number) => { setCircled(index); setWent(''); };
+  const place = m.places[circled]!;
+  const map = <MapFrame size="flow" title={m.title} hint={m.hint} toolbar={<span className="kp-map-pill">{m.overview}</span>}
+    stage={<div className="kp-map-stage" ref={stage}>
+      <MapSand points={points} walked={mapNow} island={island} aspect={aspect}
+        here={<YouAreHere x={here.x} y={here.y} label={m.pongHere} picture={pongPic} compact={compact} />}>
+        {box.width > 0 && signs.map((at, index) => {
+          const state = mapStates[index]!;
+          return <MapStop key={ids[index]} stopId={ids[index]} x={at.x} y={at.y} align={short?.get(ids[index]!) ?? stopAlign(at.x)} number={index + 1}
+            place={m.places[index]![0]} topic={m.places[index]![1]} count={m.doneOf(mapDone[index]!, mapTotal)} state={state}
+            stateLabel={mapStateLabel(m, index)} mark={mapMark(state)} pressed={index === circled}
+            compact={compact || short?.has(ids[index]!)} onSelect={() => circle(index)} />;
+        })}
+      </MapSand>
+    </div>}
+    bar={<SetOffBar picture={placePic(circled)} place={m.stopName(circled + 1, place[0])}
+      detail={went || `${place[1]} · ${m.doneOf(mapDone[circled]!, mapTotal)}`}
+      action={m.setOff} actionIcon={<ArrowRight aria-hidden />} onAction={() => setWent(m.went(place[0]))}
+      extra={<DockButton iconEnd={<ArrowRight size={iconSize} strokeWidth={stroke} aria-hidden />}>{m.nextLesson}</DockButton>} />}
+    cards={<MapCards t={t} circled={circled} onCircle={circle} />} />;
+  return narrow ? <div className="kp-map-narrow">{map}</div> : map;
+}
+
+function MapCards({ t, circled, onCircle }: { t: KitCopy; circled: number; onCircle: (index: number) => void }) {
+  const m = t.demo.map;
+  return <PlaceCardRow label={m.route}>{mapStates.map((state, index) => <PlaceCard key={placeOrder[index]} picture={placePic(index)}
+    title={`${index + 1} · ${m.places[index]![0]} · ${m.places[index]![1]}`} count={m.doneOf(mapDone[index]!, mapTotal)} state={state}
+    stateLabel={m.states[state]} pressed={index === circled} onSelect={() => onCircle(index)} />)}</PlaceCardRow>;
+}
+
+/** MAP-b: one sign in each state, side by side; switch between full and short signs. */
+function MapSignDemo({ t }: { t: KitCopy }) {
+  const m = t.demo.map;
+  const [short, setShort] = useState(false);
+  const [circled, setCircled] = useState(mapNow);
+  const [row, box] = useBox<HTMLDivElement>();
+  // Side by side on a wide box; one under another on a phone, where four full signs cannot share a row.
+  const stacked = box.width > 0 && box.width < 640;
+  const shown = [1, 2, 3, 4];
+  return <div className="kp-stack">
+    <div className="kp-map-signs" ref={row} data-stacked={stacked || undefined}>
+      {box.width > 0 && shown.map((index, at) => <MapStop key={index} x={stacked ? 12 : 14 + 24 * at} y={stacked ? 26 + 23 * at : 78} align={stacked ? 12 : 50} number={index + 1} place={m.places[index]![0]}
+        topic={m.places[index]![1]} count={m.doneOf(mapDone[index]!, mapTotal)} state={mapStates[index]!} stateLabel={mapStateLabel(m, index)}
+        mark={mapMark(mapStates[index]!)} pressed={index === circled} compact={short} onSelect={() => setCircled(index)} />)}
+    </div>
+    <div className="kp-controls"><DockButton onClick={() => setShort(value => !value)}>{short ? m.showFull : m.showShort}</DockButton></div>
+  </div>;
+}
+
+/** MAP-c: the trail and "you are here"; walk Pong on a stop at a time. */
+function MapTrailDemo({ t }: { t: KitCopy }) {
+  const m = t.demo.map;
+  const [walked, setWalked] = useState(mapNow);
+  const [stage, box] = useBox<HTMLDivElement>();
+  const aspect = box.height > 0 ? box.width / box.height : 1.6;
+  const points = mapPoints(aspect);
+  const island = Math.min(160, Math.max(80, box.width * (aspect >= 1.3 ? .14 : .26)));
+  const here = pongAt(points, walked, aspect, island, box.height);
+  const last = walked >= points.length - 1;
+  return <div className="kp-stack">
+    <div className="kp-map-sand" ref={stage}>
+      <MapSand points={points} walked={walked} island={island} aspect={aspect}
+        here={<YouAreHere x={here.x} y={here.y} label={m.pongHere} picture={pongPic} />} />
+    </div>
+    <div className="kp-controls"><DockButton onClick={() => setWalked(value => last ? 0 : value + 1)}>{last ? m.walkAgain : m.walkOn}</DockButton></div>
+  </div>;
+}
+
+/** MAP-d: the Set off bar on its own; Set off says where Pong went in the polite line. */
+function MapBarDemo({ t }: { t: KitCopy }) {
+  const m = t.demo.map;
+  const [went, setWent] = useState('');
+  const place = m.places[mapNow]!;
+  return <SetOffBar picture={placePic(mapNow)} place={m.stopName(mapNow + 1, place[0])} detail={went || `${place[1]} · ${m.doneOf(mapDone[mapNow]!, mapTotal)}`}
+    action={m.setOff} actionIcon={<ArrowRight aria-hidden />} onAction={() => setWent(m.went(place[0]))}
+    extra={<DockButton iconEnd={<ArrowRight size={iconSize} strokeWidth={stroke} aria-hidden />}>{m.nextLesson}</DockButton>} />;
+}
+
+/** MAP-e: the place cards; tap one to circle it. */
+function MapCardsDemo({ t }: { t: KitCopy }) {
+  const [circled, setCircled] = useState(mapNow);
+  return <MapCards t={t} circled={circled} onCircle={setCircled} />;
+}
+
 function demoFor(id: PieceId, t: KitCopy, paused: boolean, setPaused: (next: boolean) => void): ReactNode {
   switch (id) {
     case 's1': return <div className="kp-scene-box"><IslandSceneFrame label={t.demo.sceneLabel} state={paused ? 'paused' : 'live'}
@@ -273,6 +435,12 @@ function demoFor(id: PieceId, t: KitCopy, paused: boolean, setPaused: (next: boo
       loading={{ trace: t.demo.loadingCode, task: t.demo.loadingTask, stage: t.demo.loadingStage }} /></div>;
     case 'p1bb': return <StageLoadingDemo t={t} />;
     case 'p1bc': return <SandBoatDemo t={t} />;
+    case 'mapa': return <MapDemo t={t} />;
+    case 'mapb': return <MapSignDemo t={t} />;
+    case 'mapc': return <MapTrailDemo t={t} />;
+    case 'mapd': return <MapBarDemo t={t} />;
+    case 'mape': return <MapCardsDemo t={t} />;
+    case 'mapf': return <MapDemo t={t} narrow />;
   }
 }
 

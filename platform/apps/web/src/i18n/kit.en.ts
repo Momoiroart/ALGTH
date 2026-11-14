@@ -5,8 +5,9 @@ export const kitEn = {
   intro: 'Each shared piece from packages/ui, working, beside the study pictures it learned from. This page runs on the local dev server only and never ships.',
   language: 'Language', english: 'English', thai: 'ไทย',
   ours: 'Ours', learnedFrom: 'Learned from', studyNote: 'Study picture, not ours. Never ships.',
+  mockNote: 'The approved mock: the target this piece was built to.',
   pause: 'Pause motion',
-  groups: { s: 'S · Sign-in', p1: 'P1 · Lesson, three zones', p1b: 'P1·B · Lesson loading' },
+  groups: { s: 'S · Sign-in', p1: 'P1 · Lesson, three zones', p1b: 'P1·B · Lesson loading', map: 'MAP · Course map' },
   pieces: {
     s1: { name: 'S1 · Island scene frame', what: 'The sign-in panel floats over our island with a soft grain on top. Paused or calm: one still picture.' },
     s2: { name: 'S2 · The guide reacts', what: 'The guide looks at the field you are in, cheers a right answer and calmly says "look again" for a wrong one, then settles in 600 ms.' },
@@ -23,6 +24,12 @@ export const kitEn = {
     p1ba: { name: 'P1-B a · Lesson skeleton', what: 'The real three-zone frame with shimmer bars inside: a 1500 ms sweep, then a 400 ms rest. Nothing moves when the lesson lands.' },
     p1bb: { name: 'P1-B b · Stage loading', what: 'The loader over the still island scene. The waiting toy comes only after 1200 ms. Calm: no toy, a tip card with a Next tip button.' },
      p1bc: { name: 'P1-B c · Desert sand-boat scene', what: 'Pong rides a sand boat across our own desert dunes behind the loader, until the 3D desert has him. Calm and reduced motion: the boat stands still at the left third.' },
+    mapa: { name: 'MAP-a · Map frame', what: 'Heading and one line on what to do, the map, the Set off bar, then the place cards. On a course page the map fits the screen so the heading, the whole map and Set off are in view on open. Tap a sign or a card to circle a place.' },
+    mapb: { name: 'MAP-b · Place sign', what: 'One sign per place, its state said in words and by shape: done (solid, a tick), you are here (thick ring), ahead (dashed), locked (dashed, muted, a lock). The circled one lifts. Short signs show the number and the place only.' },
+    mapc: { name: 'MAP-c · Trail and "you are here"', what: 'Big dots where Pong has walked, small ones ahead, and Pong in a pill on the trail. The pill bobs gently; still when motion is paused.' },
+    mapd: { name: 'MAP-d · Set off bar', what: 'Says the circled place out loud (a polite live line) and offers one main button, with a quieter next lesson beside it. It wraps under the words on a phone.' },
+    mape: { name: 'MAP-e · Place cards', what: 'The places in route order as cards: picture, place and topic, how much is done. One row on a computer, a row you swipe on a phone.' },
+    mapf: { name: 'MAP-f · Crowded map', what: 'The same map in a narrow box: every sign stands short so none covers another, and a sign near an edge leans its tail inward. The circled one says its topic in the Set off bar.' },
   },
   demo: {
     sceneLabel: 'A small boat sails to the island',
@@ -62,6 +69,17 @@ export const kitEn = {
     workspace: 'Lesson workspace', code: 'Code', task: 'Task', loadingCode: 'Loading the code', loadingTask: 'Loading the task', loadingStage: 'Loading the stage',
     tips: ['A loop repeats the lines inside it.', 'Step one line at a time and watch the variables change.', 'Indented lines belong to the loop above them.'],
     nextTip: 'Next tip',
+    map: {
+      title: 'Course map', hint: 'Tap a place to circle it, then set off.', overview: 'Whole map',
+      setOff: 'Set off', nextLesson: 'Next lesson', pongHere: 'Pong is here', route: 'Your expedition, stop by stop',
+      places: [['Camp', 'Operators and strings'], ['Supply tent', 'Lists, tuples, dicts and sets'], ['Oasis', 'Loops'], ['Workshop', 'Functions'], ['Sand-boat yard', 'Classes and objects']],
+      stopName: (number: number, place: string) => `${number} · ${place}`,
+      doneOf: (done: number, total: number) => `${done} of ${total} done`,
+      states: { done: 'Done', now: 'You are here', ahead: 'Ahead', locked: 'Locked' },
+      showShort: 'Show short signs', showFull: 'Show full signs',
+      walkOn: 'Walk to the next stop', walkAgain: 'Start the trail again',
+      went: (place: string) => `Pong set off for ${place}.`,
+    },
   },
 };
 export type KitCopy = typeof kitEn;

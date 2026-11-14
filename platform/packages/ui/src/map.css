@@ -3,10 +3,10 @@
    ahead = dashed edge, locked = dashed, muted + lock. Calm and reduced-motion branches at the end. */
 
 .kit-map { --kit-map-gutter: 16px; display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--color-border); border-radius: var(--radius-stage); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--e1); overflow: hidden; }
-/* Fit: the frame ends at the bottom of the screen (the app sets --kit-map-top to what sits above it) and the stage takes
-   what the head, bar, tools and cards leave. Never so short that the stage is a strip. */
-.kit-map[data-size=fit] { height: calc(100dvh - var(--kit-map-top, 0px) - var(--kit-map-gutter)); min-height: 560px; }
-.kit-map[data-size=fit] > .kit-map-stage { flex: 1 1 auto; min-height: 300px; }
+/* Fit: MapFrame measures where it starts and its other parts and sets --kit-map-room, the stage height that keeps the
+   heading, the whole map, the Set off bar and the tools on the screen on open (only the cards may sit below). Never so
+   short that the stage is a strip, never taller than a big screen needs. */
+.kit-map[data-size=fit] > .kit-map-stage { flex: none; height: clamp(300px, var(--kit-map-room, 56vh), 820px); }
 .kit-map[data-size=flow] > .kit-map-stage { flex: none; height: clamp(320px, 46vw, 560px); }
 
 .kit-map-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; padding: 14px 20px 12px; }
@@ -40,16 +40,19 @@
 .kit-map-stop[data-state=locked] .kit-map-stop-mark { background: var(--color-surface); color: var(--color-muted); }
 /* Circled: it lifts, grows a little and sits on top, with the primary ring the Set off bar repeats. */
 .kit-map-stop[aria-pressed=true] { z-index: 4; box-shadow: 0 0 0 3px var(--color-surface), 0 0 0 6px var(--color-primary), var(--e3); transform: translate(calc(-1 * var(--kit-map-align)), calc(-100% - 14px)) scale(1.04); }
-/* Compact (a phone, a crowded map): the circle and the place only, until the sign is circled or current. */
-.kit-map-stop[data-compact] { max-width: min(180px, 46%); padding: 5px 10px 5px 5px; gap: 6px; }
-.kit-map-stop[data-compact]:not([aria-pressed=true]):not([data-state=now]) .kit-map-stop-detail { display: none; }
+/* Compact (a phone, a crowded map): the circle and the place only. The circled place's detail is in the Set off bar, and
+   where Pong is shows by the ring, so no sign grows over its neighbours. */
+.kit-map-stop[data-compact] { max-width: min(220px, 60%); padding: 5px 10px 5px 5px; gap: 6px; }
+.kit-map-stop[data-compact] .kit-map-stop-detail { display: none; }
 
 /* You are here: a pill with the guide's face, on a short post. Not a target (the stop's sign is). */
 .kit-map-here { position: absolute; z-index: 1; transform: translate(-50%, calc(-100% - 6px)); pointer-events: none; }
-.kit-map-here::after { content: ""; position: absolute; left: 50%; top: 100%; width: 3px; height: 8px; border-radius: 2px; background: var(--color-primary); transform: translateX(-50%); }
+.kit-map-here::after { content: ""; position: absolute; left: 50%; top: 100%; width: 3px; height: 8px; border-radius: var(--radius-chip); background: var(--color-primary); transform: translateX(-50%); }
 .kit-map-here-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 3px; border-radius: var(--radius-chip); background: var(--color-primary); color: var(--color-on-primary); box-shadow: var(--e2); font-family: var(--font-body); font-size: var(--type-body); font-weight: 800; line-height: 1.5; white-space: nowrap; animation: kit-map-bob 2.6s ease-in-out infinite; }
 .kit-map-here-pic { display: grid; place-items: center; width: 40px; height: 40px; border: 2px solid var(--color-on-primary); border-radius: 50%; background: var(--island-desert-soft); overflow: hidden; }
 .kit-map-here-pic > * { width: 100%; height: 100%; object-fit: cover; }
+.kit-map-here[data-compact] .kit-map-here-pill { padding: 3px; }
+.kit-map-here[data-compact] .kit-map-here-label { display: none; }
 @keyframes kit-map-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
 
 /* The trail: big dots where the learner has walked, small, lighter ones ahead. */
@@ -58,13 +61,15 @@
 .kit-map-dot[data-walked] { width: 11px; height: 11px; opacity: 1; box-shadow: 0 0 0 2px var(--color-surface); }
 
 /* The Set off bar: the circled place, then the one button that goes there. */
-.kit-map-bar { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; margin: 12px 16px 0; padding: 10px 12px; border: 2px solid var(--island-desert-ink); border-radius: var(--radius-card); background: var(--color-tag); box-shadow: var(--e1); }
+/* The buttons move under the words when the bar is too narrow for both (a tablet), so the place never wraps word by word. */
+.kit-map-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 12px 16px 0; padding: 10px 12px; border: 2px solid var(--island-desert-ink); border-radius: var(--radius-card); background: var(--color-tag); box-shadow: var(--e1); }
 .kit-map-bar-pic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-control); background: var(--island-desert-soft); overflow: hidden; }
 .kit-map-bar-pic > * { width: 100%; height: 100%; object-fit: cover; }
-.kit-map-bar-text { display: grid; min-width: 0; margin: 0; font-family: var(--font-body); }
+.kit-map-bar-pic { flex: none; }
+.kit-map-bar-text { flex: 1 1 15em; display: grid; min-width: 0; margin: 0; font-family: var(--font-body); }
 .kit-map-bar-place { font-size: var(--type-body); font-weight: 800; line-height: 1.5; }
 .kit-map-bar-detail { color: var(--color-muted); font-size: var(--type-body); font-weight: 600; line-height: 1.5; }
-.kit-map-bar-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; }
+.kit-map-bar-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; margin-left: auto; }
 .kit-map-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; min-height: 48px; padding: 0 22px; border: 0; border-radius: var(--radius-chip); background: var(--color-primary); color: var(--color-on-primary); box-shadow: var(--e2); font-family: var(--font-body); font-size: var(--type-body); font-weight: 800; line-height: 1.5; cursor: pointer; touch-action: manipulation; transition: background-color var(--duration-quick) var(--ease-out), transform var(--duration-press) var(--ease-out); }
 .kit-map-go:hover { background: color-mix(in oklab, var(--color-primary) 86%, var(--color-ink)); }
 .kit-map-go:active { transform: scale(.97); }
@@ -75,7 +80,8 @@
 .kit-map-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 8px 20px 4px; color: var(--color-muted); font-family: var(--font-body); font-size: var(--type-body); font-weight: 600; line-height: 1.5; }
 
 /* The place cards: one row that fits on a computer, a row you swipe on a phone. */
-.kit-map-cards { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 8px 16px 16px; list-style: none; }
+/* position: relative keeps each card's hidden words (.kit-sr) inside the row, so a swiped row never widens the page. */
+.kit-map-cards { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 8px 16px 16px; list-style: none; }
 .kit-map-card-item { display: flex; min-width: 0; }
 .kit-map-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; width: 100%; min-height: 72px; margin: 0; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-tag); color: var(--color-ink); font-family: var(--font-body); text-align: left; cursor: pointer; touch-action: manipulation; transition: border-color var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out), transform var(--duration-press) var(--ease-out); }
 .kit-map-card:hover { border-color: var(--island-desert-ink); box-shadow: var(--e2); }
@@ -92,9 +98,12 @@
 
 @media (max-width: 720px) {
   .kit-map-head { padding: 12px 16px 10px; }
+  .kit-map-toolbar { margin-left: 0; gap: 8px; }
+  /* A phone's map stands taller than the room left on screen: five islands zigzag down it and each needs its own row. */
+  .kit-map[data-size] > .kit-map-stage { height: clamp(440px, 140vw, 600px); }
   .kit-map-tools { padding: 8px 16px 4px; }
-  .kit-map-bar { grid-template-columns: auto minmax(0, 1fr); margin: 10px 12px 0; }
-  .kit-map-bar-actions { grid-column: 1 / -1; justify-content: stretch; }
+  .kit-map-bar { margin: 10px 12px 0; }
+  .kit-map-bar-actions { flex: 1 1 100%; justify-content: stretch; }
   .kit-map-bar-actions > * { flex: 1 1 auto; }
   .kit-map-cards { grid-auto-columns: min(78%, 260px); padding: 8px 12px 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 12px; }
   .kit-map-card-item { scroll-snap-align: start; }

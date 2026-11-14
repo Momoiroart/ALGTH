@@ -2,7 +2,7 @@
 // sign per place (done / now / ahead / locked, said in words and by shape, not only by colour), the dotted trail between
 // them, the "you are here" marker, the Set off bar and the row of place cards. The picture under the signs (the 3D desert
 // or the sea) is the app's; the kit only frames it and stands on it. Every word and every picture comes in as a prop.
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import './kit-base.css';
 import './map.css';
@@ -26,16 +26,17 @@ export interface MapFrameProps {
   tools?: ReactNode;
   /** Last: the place cards. */
   cards?: ReactNode;
-  /** 'fit' (default): the stage is as tall as the screen allows, so on open the heading, the whole map, the Set off bar and
-   *  the tools are in view and only the cards may sit below; 'flow': the stage keeps its own height (a map in a longer page). */
+  /** 'fit' (default): the stage is as tall as the screen allows, so on open the heading, the whole map and the Set off bar
+   *  are in view and only the camera tools and the cards may sit below; 'flow': the stage keeps its own height (a map in a
+   *  longer page). */
   size?: 'fit' | 'flow';
 }
 /** The room left under the frame's end, so its shadow and corner show. */
 export const MAP_GUTTER = 16;
-/** How tall the stage may be so everything but the cards fits the screen: the screen's height, less where the frame starts
- *  on the page, less the frame's other parts (heading, bar, tools), less the gutter. */
-export function mapRoom(screen: number, top: number, frame: number, stage: number, cards: number, gutter = MAP_GUTTER): number {
-  return Math.round(screen - top - (frame - stage - cards) - gutter);
+/** How tall the stage may be so the heading, the stage and the bar fit the screen: the screen's height, less where the
+ *  frame starts on the page, less the frame's other parts but those allowed `below` the fold, less the gutter. */
+export function mapRoom(screen: number, top: number, frame: number, stage: number, below: number, gutter = MAP_GUTTER): number {
+  return Math.round(screen - top - (frame - stage - below) - gutter);
 }
 /** One card: heading and hint, the toolbar, the stage, then the bar, the tools and the cards. In fit mode the frame measures
  *  itself and sets --kit-map-room, the stage height that keeps all but the cards in view (CSS clamps it). */
@@ -47,8 +48,9 @@ export function MapFrame({ title, hint, toolbar, stage, bar, tools, cards, size 
     if (size !== 'fit' || !section || !picture) return;
     let last = '';
     const fit = () => {
-      const cards = section.querySelector<HTMLElement>(':scope > .kit-map-cards');
-      const room = `${mapRoom(window.innerHeight, section.getBoundingClientRect().top + window.scrollY, section.offsetHeight, picture.offsetHeight, cards?.offsetHeight ?? 0)}px`;
+      // The cards and the camera tools may fall under the fold; the heading, the stage and the Set off bar may not.
+      const below = [':scope > .kit-map-cards', ':scope > .kit-map-tools'].reduce((sum, part) => sum + (section.querySelector<HTMLElement>(part)?.offsetHeight ?? 0), 0);
+      const room = `${mapRoom(window.innerHeight, section.getBoundingClientRect().top + window.scrollY, section.offsetHeight, picture.offsetHeight, below)}px`;
       if (room !== last) { last = room; section.style.setProperty('--kit-map-room', room); }
     };
     fit();
@@ -92,19 +94,87 @@ export interface MapStopProps extends MapPoint {
   /** Where along the sign its tail sits, 0-100 (default 50, the middle): a sign near the map's left edge leans right
    *  (a low value) so it stays whole. */
   align?: number;
+  /** The stop's id, so useShortStops can find its sign on the stage. */
+  stopId?: string;
   onSelect?: () => void;
 }
 /** Where a sign's tail should sit so a sign at `x` % stays inside the map: the middle in the centre, leaning in at the edges. */
 export function stopAlign(x: number): number {
   return Math.round(Math.min(88, Math.max(12, x)));
 }
+
+/** A box on the stage in px. */
+export interface SignBox { left: number; top: number; right: number; bottom: number }
+/** A sign as measured on the stage: its full box, where its tail points (px across) and its short form's size. */
+export interface MapSign { id: string; full: SignBox; tail: number; align: number; shortWidth: number; shortHeight: number }
+const meets = (a: SignBox, b: SignBox, gap: number) => a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom + gap && b.top < a.bottom + gap;
+const shortBox = (sign: MapSign, align: number): SignBox => ({
+  left: sign.tail - sign.shortWidth * align / 100, right: sign.tail + sign.shortWidth * (1 - align / 100), top: sign.full.bottom - sign.shortHeight, bottom: sign.full.bottom,
+});
+/**
+ * Which signs stand short (the circle and the place) so no two signs cover each other, and where each short sign's tail
+ * sits (an align, 0-100). Signs go in `order`, the most important first (the circled one, then where Pong is), the rest in
+ * route order: each keeps its full form while it meets no sign already placed, else it stands short, leaning left or right
+ * on its tail until it is clear. A full sign that a short one still meets stands short too, unless it is in `order`.
+ * `gap` px is kept clear between signs.
+ */
+export function shortStops(signs: readonly MapSign[], order: readonly string[], gap = 6): Map<string, number> {
+  const short = new Map<string, number>();
+  const ranked = [...signs].sort((a, b) => rank(order, a.id) - rank(order, b.id));
+  const boxOf = (sign: MapSign) => { const align = short.get(sign.id); return align === undefined ? sign.full : shortBox(sign, align); };
+  const clear = (sign: MapSign, box: SignBox, others: readonly MapSign[]) => others.every(other => other === sign || !meets(box, boxOf(other), gap));
+  const stand = (sign: MapSign, others: readonly MapSign[]) => short.set(sign.id, [sign.align, 12, 50, 88].find(align => clear(sign, shortBox(sign, align), others)) ?? sign.align);
+  ranked.forEach((sign, index) => {
+    const placed = ranked.slice(0, index);
+    if (!clear(sign, sign.full, placed)) stand(sign, placed);
+  });
+  for (let changed = true; changed;) {
+    changed = false;
+    for (const [index, first] of ranked.entries()) for (const second of ranked.slice(index + 1)) {
+      if (!meets(boxOf(first), boxOf(second), gap)) continue;
+      const loser = [second, first].find(sign => !short.has(sign.id) && !order.includes(sign.id));
+      if (loser) { stand(loser, ranked); changed = true; }
+    }
+  }
+  return short;
+}
+const rank = (order: readonly string[], id: string) => { const at = order.indexOf(id); return at < 0 ? order.length : at; };
+
+/**
+ * Measures the full signs on `stage` (each MapStop with a stopId) and returns the ones that must stand short so none covers
+ * another, with each short sign's align (shortStops). It measures again whenever `key` changes (the stage's size, where
+ * the signs stand, the circled one, the language); until then it returns undefined, so every sign renders full once,
+ * unseen, before the first paint.
+ */
+export function useShortStops(stage: { readonly current: HTMLElement | null }, key: string, order: readonly string[], enabled = true): ReadonlyMap<string, number> | undefined {
+  const [found, setFound] = useState<{ key: string; ids: ReadonlyMap<string, number> } | null>(null);
+  const current = enabled && found?.key === key ? found.ids : undefined;
+  const orderKey = order.join('|');
+  useLayoutEffect(() => {
+    const node = stage.current;
+    if (!enabled || current || !node) return;
+    const origin = node.getBoundingClientRect();
+    const signs = [...node.querySelectorAll<HTMLElement>('.kit-map-stop[data-stop]')].map(sign => {
+      const box = sign.getBoundingClientRect(), place = sign.querySelector('.kit-map-stop-place');
+      const full = { left: box.left - origin.left, top: box.top - origin.top, right: box.right - origin.left, bottom: box.bottom - origin.top };
+      // The short sign: the circle, the place's words and the sign's edges (map.css data-compact), on the same tail.
+      let words = 0;
+      if (place) { const range = document.createRange(); range.selectNodeContents(place); words = range.getBoundingClientRect().width; }
+      const align = parseFloat(sign.style.getPropertyValue('--kit-map-align')) || 50;
+      return { id: sign.dataset.stop!, full, tail: full.left + (full.right - full.left) * align / 100, align, shortWidth: Math.min(full.right - full.left, words + 56), shortHeight: 48 };
+    });
+    setFound({ key, ids: shortStops(signs, orderKey ? orderKey.split('|') : []) });
+  });
+  return current;
+}
 /** A sign on a post: it stands above (x, y), the island it names, with its tail pointing down at it. Done: a solid edge
  *  and a tick; now: a thick ring; ahead: a dashed edge; locked: dashed, muted, a lock. Circled: it lifts and grows. */
-export function MapStop({ x, y, number, place, topic, count, state, stateLabel, mark, pressed = false, compact = false, align = 50, onSelect }: MapStopProps) {
+export function MapStop({ x, y, number, place, topic, count, state, stateLabel, mark, pressed = false, compact = false, align = 50, stopId, onSelect }: MapStopProps) {
   const showsMark = (state === 'done' || state === 'locked') && mark;
-  const detail = topic || count ? <span className="kit-map-stop-detail">{topic}{topic && count ? ' · ' : null}{count}</span> : null;
+  // The topic and the count each on their own line: a sign stays narrow enough to stand beside its neighbours.
+  const detail = <>{topic && <span className="kit-map-stop-detail">{topic}</span>}{count && <span className="kit-map-stop-detail">{count}</span>}</>;
   const style = { ...at({ x, y }), '--kit-map-align': `${Math.min(100, Math.max(0, align))}%` } as CSSProperties;
-  return <button type="button" className="kit-map-stop" data-state={state} data-compact={compact || undefined} aria-pressed={pressed}
+  return <button type="button" className="kit-map-stop" data-state={state} data-compact={compact || undefined} data-stop={stopId} aria-pressed={pressed}
     aria-current={state === 'now' ? 'location' : undefined} style={style} onClick={onSelect}>
     <span className="kit-map-stop-mark" aria-hidden="true">{showsMark ? mark : number}</span>
     <span className="kit-map-stop-text"><span className="kit-map-stop-place">{place}</span>{detail}</span>
@@ -117,11 +187,13 @@ export interface YouAreHereProps extends MapPoint {
   label: ReactNode;
   /** The learner's guide in the boat (an image), at 40 px. */
   picture?: ReactNode;
+  /** A crowded map (a phone): the picture only, so the pill stays clear of the signs; the current sign says it in words. */
+  compact?: boolean;
 }
 /** A pill with the guide's picture and the words, on a short post above (x, y). It bobs gently; still when the device or
  *  the app asks for calm. The stop's own sign says the same to a screen reader, so this one is hidden from it. */
-export function YouAreHere({ x, y, label, picture }: YouAreHereProps) {
-  return <div className="kit-map-here" style={at({ x, y })} aria-hidden="true">
+export function YouAreHere({ x, y, label, picture, compact = false }: YouAreHereProps) {
+  return <div className="kit-map-here" data-compact={compact && picture ? 'true' : undefined} style={at({ x, y })} aria-hidden="true">
     <span className="kit-map-here-pill">{picture && <span className="kit-map-here-pic">{picture}</span>}<span className="kit-map-here-label">{label}</span></span>
   </div>;
 }

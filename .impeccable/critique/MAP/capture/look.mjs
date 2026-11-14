@@ -1,0 +1,61 @@
+// MAP: the course maps as a student sees them. Signs in as demo.qa.c05 (synthetic), opens the all-courses sea and the HKICO
+// course, and takes the screen on open (no scroll) plus the full page. Every write is held and logged; reads pass.
+// Usage: node look.mjs <width> <height> <en|th> [port] [tag]
+import { createRequire } from 'node:module';
+import { mkdirSync, writeFileSync } from 'node:fs';
+const require = createRequire('D:/prototype1/platform/package.json');
+const { chromium } = require('@playwright/test');
+const [w = '1366', h = '768', lang = 'en', port = '5175', tag = 'live'] = process.argv.slice(2);
+const OUT = 'D:/prototype1/.worktrees/claude-t1-map/.impeccable/critique/MAP/capture/shots';
+mkdirSync(OUT, { recursive: true });
+const BASE = `http://127.0.0.1:${port}`;
+const HKICO = 'd1000000-0000-4000-8000-000000000005';
+const browser = await chromium.launch();
+const page = await (await browser.newContext({ viewport: { width: +w, height: +h }, locale: 'en-US' })).newPage();
+const blocked = [];
+await page.route(/\/rest\/v1\/|\/functions\/v1\//, (route) => {
+  const req = route.request();
+  const path = new URL(req.url()).pathname;
+  if (req.method() === 'GET' || req.method() === 'HEAD' || req.method() === 'OPTIONS') return route.continue();
+  if (/\/rpc\/(get_my_course_map|platform_health|get_my_highlights)$/.test(path)) return route.continue();
+  blocked.push(`${req.method()} ${path}`);
+  return route.fulfill({ status: 204, body: '' });
+});
+await page.goto(`${BASE}/login`); await page.waitForTimeout(1500);
+const open = page.locator('[data-journey-sign-in]'); if (await open.isVisible().catch(() => false)) await open.click();
+const kind = page.locator('.auth-kind button'); if (await kind.count()) await kind.nth(0).click();
+await page.locator('#login-identifier').fill('demo.qa.c05');
+await page.locator('#login-password').fill('LocalDemo!2026');
+await page.locator('form .auth-primary').click();
+await page.waitForURL('**/learn**', { timeout: 30000 });
+await page.evaluate((l) => localStorage.setItem('algorithmics.language', l), lang);
+const facts = {};
+const shoot = async (name, url) => {
+  await page.goto(`${BASE}${url}`); await page.waitForTimeout(9000);
+  await page.evaluate(() => document.fonts.ready);
+  if (await page.locator('section.page-tour').isVisible().catch(() => false)) { await page.keyboard.press('Escape'); await page.waitForTimeout(600); }
+  const v = `${name}-${w}x${h}-${lang}-${tag}`;
+  await page.screenshot({ path: `${OUT}/${v}.png` });
+  await page.screenshot({ path: `${OUT}/${v}-full.png`, fullPage: true });
+  facts[name] = await page.evaluate(() => {
+    const doc = document.documentElement;
+    const map = document.querySelector('.kit-map, .island-chart');
+    const r = map?.getBoundingClientRect();
+    const stage = document.querySelector('.kit-map-stage, .module-voyage-world')?.getBoundingClientRect();
+    // What sticks out past the right edge (outermost first; inside a scroll row does not count).
+    const wide = [...document.querySelectorAll('body *')].filter(el => {
+      const box = el.getBoundingClientRect(); if (box.right <= doc.clientWidth + 1 || box.width === 0) return false;
+      for (let up = el.parentElement; up; up = up.parentElement) { const s = getComputedStyle(up); if (/auto|scroll|hidden|clip/.test(s.overflowX)) return false; }
+      return true;
+    }).slice(0, 5).map(el => `${el.tagName.toLowerCase()}.${[...el.classList].join('.')} right=${Math.round(el.getBoundingClientRect().right)}`);
+    // Signs that rise past the stage's top or bottom.
+    const clipped = stage ? [...document.querySelectorAll('.kit-map-stop')].filter(el => { const b = el.getBoundingClientRect(); return b.top < stage.top - 1 || b.bottom > stage.bottom + 1; }).map(el => el.textContent?.slice(0, 24)) : [];
+    return { scrollH: doc.scrollHeight, overflowX: doc.scrollWidth - doc.clientWidth, map: r ? [Math.round(r.top), Math.round(r.bottom)] : null,
+      stage: stage ? [Math.round(stage.top), Math.round(stage.bottom), Math.round(stage.height)] : null, viewH: innerHeight, wide, clipped };
+  });
+};
+await shoot('courses', '/learn/courses');
+await shoot('hkico', `/learn/courses?course=${HKICO}`);
+writeFileSync(`${OUT}/facts-${w}x${h}-${lang}-${tag}.json`, JSON.stringify({ facts, blocked }, null, 1));
+console.log(JSON.stringify({ facts, blocked }));
+await browser.close();

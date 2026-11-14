@@ -1,0 +1,229 @@
+﻿impeccable.cmd : 
+At line:1 char:371
++ ... 'en','th'){ & "C:/Users/wee__/.claude/profiles/main/plugins/cache/imp ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+http://127.0.0.1:5175/kit.html?lang=th
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [nested-cards] Card inside card
+    → Cards inside cards create visual noise and excessive depth. Flatten the hierarchy — use spacing, typography, and 
+dividers instead of nesting containers.
+  [cream-palette] cream/beige page background rgb(251, 248, 243)
+    → A warm cream or beige page background has become the default "tasteful" AI surface, reached for by reflex. 
+Choose a background that comes from a deliberate palette, not the safe warm off-white.
+
+53 anti-patterns found.
+
+── Advisory (not counted as failures) ──
+
+http://127.0.0.1:5175/kit.html?lang=th
+  [straggler] "และข้อความด้านล่างเปลี่ยนตามที่เลือก" alone on the last of 2 lines (5% of the measure)
+    → The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on 
+body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind 
+the last two words with a no-break space. Keep it if the break is intended.
+  [straggler] "หน้าจอจึงไม่กระตุก" alone on the last of 2 lines (18% of the measure)
+    → The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on 
+body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind 
+the last two words with a no-break space. Keep it if the break is intended.
+  [bounce-easing] cubic-bezier(0.34, 1.56, 0.64, 1)
+    → Bounce and elastic easing feel dated and tacky. Real objects decelerate smoothly — use exponential easing 
+(ease-out-quart/quint/expo) instead.
+  [straggler] "ไม่มีอะไรขยับ" alone on the last of 2 lines (4% of the measure)
+    → The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on 
+body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind 
+the last two words with a no-break space. Keep it if the break is intended.
+  [straggler] "ป้ายแบบสั้นแสดงแค่เลขกับชื่อที่หมาย" alone on the last of 3 lines (5% of the measure)
+    → The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on 
+body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind 
+the last two words with a no-break space. Keep it if the break is intended.
+  [straggler] "และนิ่งเมื่อหยุดภาพเคลื่อนไหว" alone on the last of 2 lines (27% of the measure)
+    → The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on 
+body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind 
+the last two words with a no-break space. Keep it if the break is intended.
+  [straggler] "บนโทรศัพท์ปัดเลื่อนได้" alone on the last of 2 lines (26% of the measure)
+    → The last line of this paragraph holds one word, which leaves a hole under the block. Set text-wrap: pretty on 
+body copy (Chrome, Safari) to pull a word down beside it. Where a browser ignores it, edit the last sentence or bind 
+the last two words with a no-break space. Keep it if the break is intended.
+  [bounce-easing] cubic-bezier(.3, 3.5, .5, 1)
+    → Bounce and elastic easing feel dated and tacky. Real objects decelerate smoothly — use exponential easing 
+(ease-out-quart/quint/expo) instead.
+  [shape-assembled-illustration] inline <svg> scene: 9 primitive shapes, ~1100x480px, 16 fill colors
+    → A large inline SVG that builds a pictorial scene from a pile of primitive shapes reads as placeholder clip art, 
+not illustration. Icons, logos, and data graphics are fine at their scale; a hero-sized visual deserves real artwork, 
+a photograph, or a deliberately drawn graphic.
+  [shape-assembled-illustration] inline <svg> scene: 9 primitive shapes, ~1100x480px, 16 fill colors
+    → A large inline SVG that builds a pictorial scene from a pile of primitive shapes reads as placeholder clip art, 
+not illustration. Icons, logos, and data graphics are fine at their scale; a hero-sized visual deserves real artwork, 
+a photograph, or a deliberately drawn graphic.
+  [shape-assembled-illustration] inline <svg> scene: 9 primitive shapes, ~1100x480px, 16 fill colors
+    → A large inline SVG that builds a pictorial scene from a pile of primitive shapes reads as placeholder clip art, 
+not illustration. Icons, logos, and data graphics are fine at their scale; a hero-sized visual deserves real artwork, 
+a photograph, or a deliberately drawn graphic.
+  [shape-assembled-illustration] inline <svg> scene: 9 primitive shapes, ~1100x480px, 16 fill colors
+    → A large inline SVG that builds a pictorial scene from a pile of primitive shapes reads as placeholder clip art, 
+not illustration. Icons, logos, and data graphics are fine at their scale; a hero-sized visual deserves real artwork, 
+a photograph, or a deliberately drawn graphic.
+  [shape-assembled-illustration] inline <svg> scene: 11 primitive shapes, ~200x200px, 9 fill colors
+    → A large inline SVG that builds a pictorial scene from a pile of primitive shapes reads as placeholder clip art, 
+not illustration. Icons, logos, and data graphics are fine at their scale; a hero-sized visual deserves real artwork, 
+a photograph, or a deliberately drawn graphic.
+  [repeating-stripes-gradient] repeating-gradient decorative stripes
+    → Repeating-gradient stripes used as surface decoration are a recurring generated-UI signature. Reach for a 
+deliberate texture or leave the surface plain.
+
+14 advisory notes. Suppress with --no-advisory.
+
