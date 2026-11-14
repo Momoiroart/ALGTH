@@ -119,9 +119,15 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated }:
     const count = !touched.has('count') && s.mode === 'weekly' ? usualCount(id) : s.count;
     setDraft(d => named({ ...d, courseId: id, schedule: { ...d.schedule, count } }));
   };
+  // The weekly days the admin had before trying another mode: Intensive fills Mon-Fri, and that must not stick to a weekly class.
+  const weeklyDays = useRef<number[] | null>(null);
   const pickMode = (mode: WizardMode) => {
     const free = !touched.has('count'), patch: Partial<WizardSchedule> = { mode };
-    if (mode === 'weekly') { if (free) patch.count = usualCount(draft.courseId); if (s.mode === 'intensive') patch.weekdays = [s.weekdays[0] ?? 1]; }
+    if (s.mode === 'weekly' && mode !== 'weekly') weeklyDays.current = s.weekdays;
+    if (mode === 'weekly') {
+      if (free) patch.count = usualCount(draft.courseId);
+      if (s.mode !== 'weekly') patch.weekdays = weeklyDays.current ?? (s.mode === 'oneDay' ? s.weekdays : [s.weekdays[0] ?? 1]);
+    }
     if (mode === 'intensive') { if (s.weekdays.length < 2) patch.weekdays = [1, 2, 3, 4, 5]; if (free) patch.count = 5; }
     if (mode === 'flexible') { if (!s.slots.length) patch.slots = [{ weekday: s.weekdays[0] ?? 1, time: s.time, minutes: s.minutes }]; if (free) patch.count = 4; }
     sched(patch);

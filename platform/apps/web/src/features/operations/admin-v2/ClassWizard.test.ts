@@ -127,6 +127,16 @@ it('four schedule modes: one date, a weekly repeat, and an intensive of 2 meetin
   expect(dom.document.body.textContent).toContain(t.planCount(1));
 });
 
+it('back to Weekly after trying Intensive and Flexible: the weekly day comes back, not the five intensive days', async () => {
+  await mount();
+  await pick(radioIn('Synthetic Python'));
+  await press(button(t.next(t.steps[1].title)));
+  await pick(radioIn(t.modes.intensive.title));
+  await pick(radioIn(t.modes.flexible.title));
+  await pick(radioIn(t.modes.weekly.title));
+  expect(last().schedule).toMatchObject({ mode: 'weekly', weekdays: [1], count: 4 });
+});
+
 it('speaks Thai on the Thai screen', async () => {
   auth.locale = 'th';
   await mount('th');
