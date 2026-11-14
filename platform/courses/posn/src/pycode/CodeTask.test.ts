@@ -11,15 +11,17 @@ import type { PyRunnerStep } from '../pysteps/types.ts';
 // plain textarea here (CodeMirror needs a browser) and runPython is mocked; the real editor is rendered statically at the end.
 const runs: [string, string][] = [];
 const checks: [string, string[]][] = [];
-let runReply: (code: string, input: string) => RunResult = (_code, input) => ({ kind: 'ok', out: `${input.split('\n').join('')}\n`, error: null, line: null, timedOut: false, truncated: false });
+const editorFocus = vi.hoisted(() => ({ count: 0 }));
+let runReply: (code: string, input: string) => RunResult =(_code, input) => ({ kind: 'ok', out: `${input.split('\n').join('')}\n`, error: null, line: null, timedOut: false, truncated: false });
 vi.mock('./runtime/client.ts', () => ({
   runPython: async (code: string, input: string) => { runs.push([code, input]); return runReply(code, input); },
   runPythonCases: async (code: string, inputs: string[]) => { checks.push([code, inputs]); return inputs.map(input => runReply(code, input)); },
 }));
 vi.mock('./PythonEditor.tsx', async () => {
   const react = await import('react');
-  return { PythonEditor: react.forwardRef((props: { value: string; onChange: (value: string) => void }, _ref) => {
+  return { PythonEditor: react.forwardRef((props: { value: string; onChange: (value: string) => void }, ref) => {
     (globalThis as { editorProps?: unknown }).editorProps = props;
+    react.useImperativeHandle(ref, () => ({ focus: () => { editorFocus.count++; }, focusLine: () => {} }));
     return react.createElement('textarea', { className: 'fake-editor', value: props.value, onChange: (event: { target: { value: string } }) => props.onChange(event.target.value) });
   }) };
 });
@@ -133,7 +135,7 @@ afterEach(async () => { await act(async () => { root?.unmount(); }); root = unde
 
 // The player's part, as PyStepsPlayer does it: the program and the wrong Checks live in the draft, a right Check passes the step.
 function Host(props: Partial<Props> & { initialCode?: string }) {
-  const [code, setCode] = useState(props.initialCode ?? ask.starter); const [wrong, setWrong] = useState(0); const [passed, setPassed] = useState(false);
+  const [code, setCode] = useState(props.initialCode ?? ask.starter); const [wrong, setWrong] = useState(0); const [passed, setPassed] = useState(!!props.passed);
   return createElement(CodeTask, base({ ...props, code, onCode: setCode, wrong, passed,
     onChecked: async (result: PyCheckResult) => { await props.onChecked?.(result); if (result.correct) setPassed(true); else setWrong(n => n + 1); } }));
 }
@@ -212,9 +214,13 @@ describe('a code step, used', () => {
     expect(sent[0]!.outputs).toEqual([{ id: 'case-1', out: '23\n', error: null, timedOut: false }, { id: 'case-2', out: '105\n', error: null, timedOut: false }]);
     // One Check = one runPythonCases call (one fresh worker) with every case's input.
     expect(checks.at(-1)![1]).toEqual(['2\n3', '10\n5']);
-    expect(text()).toContain('1 of 2 tests are right');
-    expect(text()).toContain('Example 1: not right yet · Line 1 should be 5, but your program printed 23.');
+    // The Owner 27 Oct 21:15 (the card 5 panel on Python): Not yet on the line, the first failing example's sentence in Wun's
+    // bubble (said once), then each test and what to do.
+    expect(text()).toContain(`${t.notYet}Line 1 should be 5, but your program printed 23.`);
+    expect(text()).toContain('Example 1: not right yet');
+    expect(text()).not.toContain('Example 1: not right yet · ');
     expect(text()).toContain('Hidden test 1: right');
+    expect(text()).toContain(t.pyFix);
     expect(text()).not.toContain(t.nudgeTitle);
     await press(button(t.check));
     expect(text()).toContain(t.nudgeTitle);
@@ -227,7 +233,8 @@ describe('a code step, used', () => {
     await type('a = int(input())\nb = int(input())\nprint(a + b)');
     await press(button(t.check));
     expect(sent.at(-1)!.code).toBe('a = int(input())\nb = int(input())\nprint(a + b)');
-    expect(text()).toContain(t.allRightPlain);
+    expect(text()).toContain(`${t.rightPlain}${t.pyRight}`);
+    expect(text()).toContain(`${t.pyMore} · +4 practice points`);
     expect(checked.map(each => each.correct)).toEqual([false, false, false, true]);
     expect(() => button(t.check)).toThrow();
   });
@@ -279,6 +286,57 @@ describe('a code step, used', () => {
     expect(tray.getAttribute('data-verdict')).toBe('right');
     expect(toggle().getAttribute('aria-expanded')).toBe('true');
     expect(tray.getAttribute('data-folded')).toBeNull();
+  });
+  it('card 6 M3b: a Python Not yet ends with Try again (into the editor) and the next free hint; a right Check drops them', async () => {
+    const wrong = { correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }] };
+    const right = { correct: true, awarded: 4, cases: [{ id: 'case-1', passed: true, visible: true }] };
+    let reply = wrong; editorFocus.count = 0;
+    const action = (label: string) => dom.all().find(node => node.nodeName === 'BUTTON' && node.parentNode?.attributes.class === 'py-actions pc-actions' && node.textContent === label);
+    const open = () => dom.all().find(node => node.attributes.role === 'tab' && node.attributes.id?.includes('-rail-') && node.attributes['aria-selected'] === 'true')?.attributes.id;
+    await mount({ onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => reply });
+    expect(action(t.tryAgain)).toBeUndefined();
+    await press(button(t.check));
+    expect(action(t.tryAgain)!.attributes.class).toBe('trace-btn primary');
+    expect(button(t.check).attributes.class).toBe('trace-btn');
+    // Relief 27 Oct 13:16: a wrong Check with no Run first leaves Try again the one filled button, Run too.
+    expect(button(t.runCode).attributes.class).toBe('trace-btn');
+    expect(dom.all().filter(node => node.nodeName === 'BUTTON' && node.attributes.class === 'trace-btn primary')).toHaveLength(1);
+    await press(action(t.tryAgain)!);
+    expect(editorFocus.count).toBe(1);
+    // A wrong Check opens Compare. Hint 1 was the tab open by default before it, so it counts as read (Relief 27 Oct 13:16):
+    // the footer offers Hint 2; once that is open there is no next hint.
+    expect(open()).toBe('py-demo-fix-sum-rail-tab-compare');
+    expect(action(t.tabHint1)).toBeUndefined();
+    await press(action(t.tabHint2)!);
+    expect(tabOf('rail', 'hint2').attributes['aria-selected']).toBe('true');
+    expect(action(t.tabHint2)).toBeUndefined();
+    // Relief 27 Oct 12:42: a Run after it ends Not yet's footer, so Check is the one filled button again.
+    await press(button(t.runCode));
+    expect(action(t.tryAgain)).toBeUndefined();
+    expect(button(t.check).attributes.class).toBe('trace-btn primary');
+    expect(button(t.runCode).attributes.class).toBe('trace-btn');
+    reply = right;
+    await press(button(t.check));
+    expect(action(t.tryAgain)).toBeUndefined();
+  });
+  it('axe heading-order (28 Oct): under the player\'s step heading (h2) no heading jumps a level, through the run, the evidence, the stuck verdict and the model', async () => {
+    const levels = () => [2, ...dom.all().filter(node => /^H[1-6]$/.test(node.nodeName)).map(node => Number(node.nodeName[1]))];
+    const jumps = () => levels().flatMap((level, k, all) => (k && level > all[k - 1]! + 1 ? [`h${all[k - 1]} then h${level}`] : []));
+    const wrong = { correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }, { id: 'case-2', passed: true, visible: false }] };
+    await mount({
+      onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }, { id: 'case-2', input: ['10', '5'] }],
+      onCheckCases: async () => wrong,
+      onRevealStep: async () => ({ awarded: 2, answer: ['a = int(input())', 'b = int(input())', 'print(a + b)'] }),
+    });
+    expect(text()).toContain(t.wrongFirst);
+    expect(jumps()).toEqual([]);
+    await press(button(t.check)); await press(button(t.check));
+    expect(text()).toContain(t.casesTitle); expect(text()).toContain(t.nudgeTitle);
+    expect(jumps()).toEqual([]);
+    await press(button(t.check)); await press(button(t.showMe));
+    expect(text()).toContain(t.modelTitle);
+    expect(levels()).toEqual(expect.arrayContaining([3, 4]));
+    expect(jumps()).toEqual([]);
   });
 });
 
@@ -366,7 +424,7 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     expect(text()).toContain(error.text);
     // E3: Python's error message is open (no fold) under the plain words, with its own heading
     expect(dom.all().some(each => each.nodeName === 'DETAILS')).toBe(false);
-    const head = node('H5');
+    const head = node('H4');
     expect(head.textContent).toBe(t.pyDetail);
     const detail = dom.all().find(each => each.attributes.class === 'py-error-detail')!;
     expect(detail.textContent).toContain('TypeError: x');
@@ -602,7 +660,7 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     expect(detail.textContent.split('\n')).toHaveLength(4);
     const box = dom.all().find(each => each.attributes.class === 'py-run-error')!;
     expect(box.all().some(each => each.nodeName === 'DETAILS')).toBe(false);
-    const head = box.all().find(each => each.nodeName === 'H5')!;
+    const head = box.all().find(each => each.nodeName === 'H3')!; // under the console's step heading (h2)
     expect(head.textContent).toBe(t.pyDetail);
     expect(head.attributes.id).toBe('py-demo-fix-sum-pydetail');
     expect(detail.attributes['aria-labelledby']).toBe('py-demo-fix-sum-pydetail');
@@ -619,7 +677,7 @@ describe('the Run replay (LineRunner autoPlay)', () => {
     const log = dom.all().find(each => each.nodeName === 'OL' && each.parentNode?.attributes.class === 'py-log')!;
     expect(log.attributes.role).toBeUndefined();
     expect(log.attributes['aria-live']).toBeUndefined();
-    const heading = dom.all().find(each => each.nodeName === 'H4' && each.attributes.id === log.attributes['aria-labelledby'])!;
+    const heading = dom.all().find(each => each.nodeName === 'H3' && each.attributes.id === log.attributes['aria-labelledby'])!;
     expect(heading.textContent).toBe(t.logTitle);
     const rows = () => log.all().filter(each => each.nodeName === 'BUTTON');
     expect(rows().map(each => each.textContent)).toEqual([
@@ -717,8 +775,10 @@ describe('the evidence after Run (D2)', () => {
     expect(marked).toHaveLength(2); // the same line in both columns
     for (const each of marked) {
       expect(each.textContent).toContain(t.differs);
-      expect(each.attributes['aria-describedby']).toBe('py-demo-fix-sum-ev-line');
+      // The panel's own copy of the sentence: a block lesson's line may say the Check's ribbon instead (Relief 27 Oct 18:44 #6).
+      expect(each.attributes['aria-describedby']).toBe('py-demo-fix-sum-ev-why');
     }
+    expect(dom.all().find(each => each.attributes.id === 'py-demo-fix-sum-ev-why')!.textContent).toBe('Line 1 should be 5, but your program printed 23.');
     expect(dom.all().find(each => each.attributes.id === 'py-demo-fix-sum-ev-line')!.textContent).toBe('Line 1 should be 5, but your program printed 23.');
     runReply = () => ({ kind: 'ok', out: '5\n', error: null, line: null, timedOut: false, truncated: false });
     await press(button(t.runCode));
@@ -749,7 +809,8 @@ describe('the evidence after Run (D2)', () => {
     expect(text()).toContain('Your program stopped at code line 2 before printing line 1.');
     runReply = () => ({ kind: 'timeout', out: '', error: null, line: null, timedOut: true, truncated: false });
     await press(button(t.runCode));
-    expect(text().split(t.timeout)).toHaveLength(3); // the visible sentence and its spoken copy in the status
+    // the visible sentence, its spoken copy in the status and the hidden copy the marked line points at (Relief 27 Oct 18:44 #6)
+    expect(text().split(t.timeout)).toHaveLength(4);
     await act(async () => { root!.render(createElement(Host, { ask: bare, initialCode: 'x = 1' })); });
     await press(button(t.runCode));
     expect(text()).not.toContain(t.ev.want);
@@ -954,6 +1015,54 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     expect(python).toContain('class="pc-console');
     expect(python).not.toContain('pc-run-row');
   });
+  it('card 6 M3b: a block step\'s wrong Check keeps its fixed row (no Python Not yet footer)', async () => {
+    await mount({ engine: await engine(), onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => ({ correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }] }) });
+    await press(button(t.check));
+    expect(dom.all().some(node => node.nodeName === 'BUTTON' && node.textContent === t.tryAgain)).toBe(false);
+  });
+  it('Relief C0 gate 23:32: a right Check on a Scratch-look stage with no Run of this program plays it (the sprite walks to the goal); a wrong one, or a Run on screen, does not', async () => {
+    calm();
+    runReply = () => ({ kind: 'ok', out: '', error: null, line: null, timedOut: false, truncated: false, steps });
+    let played = 0; let shown: unknown = 'unset';
+    const stageEngine = async () => ({ ...await engine(), run: async (code: string, input: string) => { played++; return runReply(code, input); },
+      Stage: (props: { run: unknown }) => { shown = props.run; return null; }, stageSays: () => '' });
+    const checked = (correct: boolean) => ({ onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }],
+      onCheckCases: async () => ({ correct, awarded: correct ? 1 : 0, cases: [{ id: 'case-1', passed: correct, visible: true }] }) });
+    await mount({ initialCode: 'a = 1', ...checked(true), engine: await stageEngine() });
+    expect(shown).toBeNull();
+    await press(button(t.check));
+    expect(played).toBe(1);
+    expect(shown).not.toBeNull();
+    for (const [correct, runFirst, plays] of [[false, false, 0], [true, true, 1]] as const) {
+      await act(async () => { root!.unmount(); }); root = createRoot(dom as unknown as HTMLElement);
+      played = 0;
+      await mount({ initialCode: 'a = 1', ...checked(correct), engine: await stageEngine() });
+      if (runFirst) await press(button(t.runCode));
+      await press(button(t.check));
+      expect(played).toBe(plays);
+    }
+  });
+  it('Relief C0 re-gate 00:29: a Run saved on an earlier visit was never played here, so a right Check plays it; a passed step opens on the last frame (the goal)', async () => {
+    calm();
+    runReply = () => ({ kind: 'ok', out: '', error: null, line: null, timedOut: false, truncated: false, steps });
+    let played = 0; let shown: { run: unknown; at: number } = { run: 'unset', at: -1 };
+    const stageEngine = async () => ({ ...await engine(), run: async (code: string, input: string) => { played++; return runReply(code, input); },
+      Stage: (props: { run: unknown; at: number }) => { shown = props; return null; }, stageSays: () => '' });
+    const last = { kind: 'ok' as const, out: '', error: null, line: null };
+    const right = { onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => ({ correct: true, awarded: 1, cases: [{ id: 'case-1', passed: true, visible: true }] }) };
+    await mount({ initialCode: 'a = 1', last, ...right, engine: await stageEngine() });
+    expect(played).toBe(0);
+    await press(button(t.check));
+    expect(played).toBe(1);
+    await act(async () => { root!.unmount(); }); root = createRoot(dom as unknown as HTMLElement);
+    played = 0; let saved = 0;
+    // the open-time play is not a Run: nothing is saved for the step
+    await mount({ initialCode: 'a = 1', last, passed: true, onRun: () => { saved++; }, engine: await stageEngine() });
+    expect(played).toBe(1);
+    expect(saved).toBe(0);
+    expect((shown.run as { steps: unknown[] }).steps).toBe(steps);
+    expect(shown.at).toBe(steps.length - 1);
+  });
   it('after a Run the replay sits under the stage, before the blocks; its arrow keys step it and the run row takes none; Python\'s replay stays in its action row', async () => {
     calm();
     runReply = () => ({ kind: 'ok', out: '', error: null, line: null, timedOut: false, truncated: false, steps });
@@ -999,6 +1108,45 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     expect(line().attributes['data-wait']).toBe('true');
     expect(said()).toBe('');
     expect(at('pc-ev-line')).toBeGreaterThan(at('pc-console'));
+  });
+  it('FIX-V (Relief 1 Nov 02:44 item 4): with reduced motion a desert stage\'s Run and a right Check\'s walk have the boxes and the replay at the end the stage shows; Back and Next move both; the starter\'s run on open stays at x 0; no endFirst, or motion on, keeps step 1', async () => {
+    calm();
+    vi.stubGlobal('document', { activeElement: null, body: null, getElementById: () => null, documentElement: { dataset: {}, hasAttribute: () => false } });
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    const pong = (x: string) => ({ 'x position': x, 'y position': '0', direction: '90' });
+    const walk: PyRunnerStep[] = [{ line: 1, vars: pong('0'), out: '' }, { line: 2, vars: pong('100'), out: '' }, { line: 3, vars: pong('70'), out: '' }];
+    runReply = () => ({ kind: 'ok', out: '', error: null, line: null, timedOut: false, truncated: false, steps: walk });
+    let stageAt = -1; const asked: string[] = [];
+    const desert = (lesson: string) => { asked.push(lesson); return true; };
+    const stageEngine = async (endFirst?: (lesson: string) => boolean) => ({ ...await engine(), ...(endFirst ? { endFirst } : {}),
+      Stage: (props: { at: number }) => { stageAt = props.at; return null; }, stageSays: () => '' });
+    const checked = (correct: boolean) => ({ onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }],
+      onCheckCases: async () => ({ correct, awarded: correct ? 1 : 0, cases: [{ id: 'case-1', passed: correct, visible: true }] }) });
+    const x = () => dom.all().find(each => each.nodeName === 'LI' && each.childNodes[0]?.textContent === 'x position')?.childNodes[1]?.textContent;
+    const again = async () => { await act(async () => { root!.unmount(); }); root = createRoot(dom as unknown as HTMLElement); };
+    await mount({ ...checked(false), engine: await stageEngine(desert) });
+    expect([x(), stageAt]).toEqual(['0', 0]);
+    await press(button(t.runCode));
+    expect([x(), stageAt]).toEqual(['70', 2]);
+    expect(asked).toContain('demo');
+    await press(button(t.back));
+    expect([x(), stageAt]).toEqual(['100', 1]);
+    // the end is taken once a Run: its wrong Check keeps the step the child chose
+    await press(button(t.check));
+    expect([x(), stageAt]).toEqual(['100', 1]);
+    await press(button(t.forward));
+    expect([x(), stageAt]).toEqual(['70', 2]);
+    await again();
+    await mount({ initialCode: 'a = 1', ...checked(true), engine: await stageEngine(desert) });
+    await press(button(t.check));
+    expect([x(), stageAt]).toEqual(['70', 2]);
+    for (const [endFirst, reduce] of [[undefined, true], [desert, false]] as const) {
+      await again();
+      if (!reduce) vi.stubGlobal('window', { event: undefined, innerHeight: 800, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {}, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) });
+      await mount({ initialCode: 'a = 1', engine: await stageEngine(endFirst) });
+      await press(button(t.runCode));
+      expect([x(), stageAt]).toEqual(['0', 0]);
+    }
   });
   it('each narrow pane keeps its own parts, and the side tray stays over every pane', () => {
     const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8');
@@ -1068,14 +1216,26 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     expect(selectors.some(each => each.trim().startsWith('.py-player[data-kind=code][data-blocks] .pc-game li'))).toBe(true); // inside @media
     for (const each of selectors) for (const one of each.split(',')) expect(one.trim()).toMatch(/^\.py-player\[[^ ]*\[data-(blocks|pane)/);
   });
-  it('Relief card 5 L1: with the side panel open, the blocks column keeps 28rem and outranks every block-lesson column rule', () => {
+  it('A2 (the 30 Oct lesson plan): the side panel floats over the stage column; no rule docks it or shrinks the page', () => {
+    const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    expect(css.replace(/\/\*[\s\S]*?\*\//g, '')).not.toMatch(/data-dock/);
+    expect(css).toContain('.py-player[data-kind]:not([data-done]) .py-tray[data-place=side]{top:calc(var(--tray-top) + 12px);right:calc(var(--tray-right,0px) + 12px);bottom:calc(100dvh - var(--tray-foot,calc(100dvh - 12px)));width:var(--tray-w)}');
+    // the fold: a 48 px round grip on the card's left edge; folded, a 48 px tab
+    expect(css).toMatch(/\.py-tray\[data-place=side\]:not\(\[data-folded\]\) \.py-tray-toggle\{left:-24px;right:auto;top:16px;z-index:1;width:48px;height:48px;min-height:48px;[^}]*border-radius:50%/);
+    expect(css).toContain('.py-tray[data-place=side][data-folded]{bottom:auto;width:48px}');
+    expect(css).toMatch(/\.py-tray\[data-plain\]\[data-place=side\]:not\(\[data-folded\]\)\{[^}]*border:2px solid var\(--tray-tone\);border-radius:16px;/);
+    // The Owner 30 Oct 20:23/20:27: Next is on top in the bar (solid) and in the open panel (outlined), so the bar's Next stays
+    expect(css).not.toContain('.py-bar:has(.py-tray-next)');
+    expect(css).toContain('.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]:not([data-folded])>.py-tray-next{grid-row:3;');
+  });
+  it('HKICO stage item 1 (the Owner 28 Oct #1): from 1440 Scratch\'s stage column grows with the height, after the older rules', () => {
     const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8');
-    const weight = (selector: string) => (selector.match(/\.[\w-]+|\[[^\]]+\]|:not\(|:empty/g) ?? []).filter(each => each !== ':not(').length;
-    const open = '.py-player[data-kind=code][data-blocks][data-dock]:not([data-dock-folded]){grid-template-columns:minmax(28rem,1fr) minmax(0,';
-    expect(css).toContain(open);
-    const others = [...css.matchAll(/([^{}]+)\{grid-template-columns:minmax\(0,1fr\) clamp\(340px/g)].flatMap(each => each[1].split(','));
-    expect(others.length).toBeGreaterThanOrEqual(4);
-    for (const each of others) expect(weight(open.slice(0, open.indexOf('{')))).toBeGreaterThan(weight(each.trim()));
+    const block = css.slice(css.indexOf('@media (min-width:1440px){'));
+    const wide = block.slice(0, block.indexOf('\n}') + 2);
+    expect(wide).toContain('.py-player[data-kind=code][data-blocks=scratch]{--st-col:clamp(574px,min(50vw,calc((100dvh - 22rem) * 4 / 3)),1280px);grid-template-columns:minmax(0,1fr) var(--st-col)}');
+    // Later than the R3 columns, so it wins at the same weight; 1280 and 1366 keep their sizes.
+    const at = css.indexOf('@media (min-width:1440px){');
+    expect(at).toBeGreaterThan(css.lastIndexOf('grid-template-columns:minmax(0,1fr) clamp(340px'));
   });
   it('R3.2 (Relief R3.1 P1-1): off the Screen pane the game slot is hidden by a rule that outranks its grid', () => {
     const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8');
@@ -1106,7 +1266,7 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
     expect(media(columns)).toBe('(min-width:1024px)');
     expect(media('.py-player[data-kind=code][data-blocks=scratch] .pc-game li{grid-auto-flow:column}')).toBe('(min-width:1024px)');
     expect(media('minmax(0,1fr) minmax(5.125rem,auto)}')).toBe('(min-width:2200px)');
-    for (const rule of ['minmax(0,1fr) minmax(4.125rem,auto)}', '.py-player[data-kind=code][data-blocks=scratch] .pc-game>h4{position:absolute;', '.py-player[data-kind=code][data-blocks=scratch] .pc-game li>span{line-height:1.25}'])
+    for (const rule of ['minmax(0,1fr) minmax(4.125rem,auto)}', '.py-player[data-kind=code][data-blocks=scratch] .pc-game>h3{position:absolute;', '.py-player[data-kind=code][data-blocks=scratch] .pc-game li>span{line-height:1.25}'])
       expect(media(rule)).toBe('(min-width:1024px) and (max-height:800px)');
     expect(media('{grid-template-columns:minmax(0,1fr) clamp(340px,46vw,574px);row-gap:8px}')).toBe('(min-width:1024px) and (max-height:719px)');
     expect(media('.py-tray[data-side][data-folded]:has(>.py-verdict:focus-visible) .py-tray-toggle{outline:3px')).toBeNull();
@@ -1121,7 +1281,27 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
   });
 });
 
-const { TRAY_ANCHOR, VerdictTray } = await import('../components/VerdictTray.tsx');
+const { TRAY_ANCHOR, VerdictTray, stageColumn } = await import('../components/VerdictTray.tsx');
+describe('A2: the stage column under the floating panel', () => {
+  const host = { getBoundingClientRect: () => ({ left: 0, top: 0, right: 1366, bottom: 768 }) } as unknown as Element;
+  // Set and put back by hand: the file's own globals (vi.stubGlobal) stay as they are.
+  const was = Object.getOwnPropertyDescriptor(globalThis, 'getComputedStyle');
+  const set = (fn: unknown) => Object.defineProperty(globalThis, 'getComputedStyle', { configurable: true, writable: true, value: fn });
+  const look = (style: Record<string, string>) => set(() => style);
+  afterEach(() => { if (was) Object.defineProperty(globalThis, 'getComputedStyle', was); else delete (globalThis as { getComputedStyle?: unknown }).getComputedStyle; });
+  it('is the last grid track, after the padding, the earlier tracks and the gaps', () => {
+    look({ gridTemplateColumns: '760px 546px', columnGap: '24px', paddingLeft: '18px', borderLeftWidth: '0px' });
+    expect(stageColumn(host)).toEqual({ left: 802, right: 1348, width: 546 });
+  });
+  it('is none on one column or without computed styles, so the panel keeps the screen\'s edge', () => {
+    look({ gridTemplateColumns: '1330px', columnGap: '0px' });
+    expect(stageColumn(host)).toBeNull();
+    look({ gridTemplateColumns: 'none', columnGap: 'normal' });
+    expect(stageColumn(host)).toBeNull();
+    set(() => { throw new Error('no layout'); });
+    expect(stageColumn(host)).toBeNull();
+  });
+});
 describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs or replay', () => {
   type Seen = { bottom: number; width?: number };
   let shown: Record<string, Seen[]> = {}; let tall = 0; let asked: string[] = []; let watched: unknown[] = []; let resize = () => {};
@@ -1130,8 +1310,10 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
   const host = {
     getBoundingClientRect: () => ({ top: 40, bottom: 80 }),
     setAttribute: (name: string, value: string) => { marks[name] = value; }, removeAttribute: (name: string) => { delete marks[name]; },
-    querySelectorAll: (selector: string) => (shown[selector] ?? []).map(each => ({ getBoundingClientRect: () => ({ top: each.bottom - 40, bottom: each.bottom, width: each.width ?? 100, height: 40 }) })),
+    querySelectorAll: (selector: string) => (shown[selector] ?? []).map(each => ({ getBoundingClientRect: () => ({ top: each.bottom - 40, bottom: each.bottom, left: 0, right: 2000, width: each.width ?? 100, height: 40 }) })),
+    getAttribute: (name: string) => name === 'data-blocks' ? blocksLook : null,
   };
+  let blocksLook: string | null = null;
   beforeEach(() => {
     asked = []; watched = []; marks = {};
     proto.closest = (selector: string) => { asked.push(selector); return host; };
@@ -1140,7 +1322,7 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     Object.defineProperty(Node.prototype, 'clientHeight', { configurable: true, get: () => 0 });
     vi.stubGlobal('ResizeObserver', class { constructor(callback: () => void) { resize = callback; } observe(node: unknown) { watched.push(node); } disconnect() {} });
   });
-  afterEach(() => { proto.closest = () => null; delete proto.hasAttribute; delete proto.scrollHeight; delete proto.clientHeight; });
+  afterEach(() => { proto.closest = () => null; delete proto.hasAttribute; delete proto.scrollHeight; delete proto.clientHeight; blocksLook = null; });
   const tray = async (anchor?: string) => {
     await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 1, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor })); });
     return () => (reactProps(dom.all().find(each => each.attributes.class === 'py-tray')!).style as unknown as Record<string, string> | undefined)?.['--tray-top'];
@@ -1158,13 +1340,14 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     expect(box.attributes['data-dock']).toBeUndefined();
     expect(marks).toEqual({}); // the player gives no side room to a sheet
   });
-  it('a tall panel rises only until 120px of it end 8px above the screen\'s foot (R3.1), never over the task nav; it is placed again on a resize', async () => {
-    shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 640 }], '.pc-game-slot': [{ bottom: 500 }] }; tall = 200;
+  it('a tall panel leaves room for its head and 120px of content, never over the task nav; it is placed again on a resize', async () => {
+    shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 600 }], '.pc-game-slot': [{ bottom: 500 }] }; tall = 200;
     const top = await tray(TRAY_ANCHOR);
-    expect(top()).toBe('648px'); // under the replay: 120px of it still end 8px above the foot (800)
-    expect(watched).toHaveLength(4); // the player, the panel, the tray and (R2.1) the game slot
+    expect(top()).toBe('608px'); // 800 - 608 - 60px head leaves 132px for content
+    // the player, the panel, the tray and (R2.1) the game slot; and the panel again (scrollStop.ts: does it scroll, a tab stop?)
+    expect(watched).toHaveLength(5);
     tall = 750; await act(async () => { resize(); });
-    expect(top()).toBe('648px'); // the rest scrolls inside the panel
+    expect(top()).toBe('608px'); // the rest scrolls inside the panel
     shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 300 }] }; tall = 100; await act(async () => { resize(); });
     expect(top()).toBe('308px');
   });
@@ -1176,7 +1359,7 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     expect(top()).toBe('88px'); // the one-line strip on the foot, under the replay, not a panel over it
     await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
     expect(box().attributes['data-folded']).toBeUndefined();
-    expect(top()).toBe('672px'); // the child opened it: 800 - 120 - 8
+    expect(top()).toBe('620px'); // the child opened it: 800 - 60px head - 120px content
     // A low task nav: never over it.
     shown = { '.py-tasknav': [{ bottom: 700 }], '.py-panes': [{ bottom: 750 }], [TRAY_ANCHOR]: [{ bottom: 703 }] }; await act(async () => { resize(); });
     expect(top()).toBe('708px');
@@ -1184,6 +1367,15 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     shown = { '.py-tasknav': [{ bottom: 80 }], '.py-panes': [{ bottom: 130 }], [TRAY_ANCHOR]: [{ bottom: 300 }] }; tall = 100; await act(async () => { resize(); });
     expect(box().attributes['data-folded']).toBeUndefined();
     expect(top()).toBe('308px');
+  });
+  it('stage round 3: 172px below the small stage is not enough for the head and 120px of content', async () => {
+    shown = { '.py-tasknav': [{ bottom: 80 }], '.py-panes': [{ bottom: 150 }], [TRAY_ANCHOR]: [{ bottom: 150 }], '.pc-mini': [{ bottom: 597 }], '.pc-run-row': [{ bottom: 809 }] }; tall = 400;
+    const top = await tray(TRAY_ANCHOR);
+    const box = () => dom.all().find(each => each.attributes.class === 'py-tray')!;
+    expect(box().attributes['data-folded']).toBe('true');
+    await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
+    expect(box().attributes['data-folded']).toBeUndefined();
+    expect(top()).toBe('589px'); // Run starts at 769: 60px head + 120px scrollable panel
   });
   it('R3.3 (Relief R3.2 P2-A): on the panes the Run row under the anchors is the foot; the open sheet stands on it', async () => {
     const foot = () => (reactProps(dom.all().find(each => each.attributes.class === 'py-tray')!).style as unknown as Record<string, string>)['--tray-foot'];
@@ -1202,37 +1394,113 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     expect(top()).toBe('88px');
     expect(foot()).toBe('523px');
   });
-  it('Card 5: from 1024 (a PC) each verdict opens as the whole right side from the player\'s top, no foot; Move switches the side and keeps it', async () => {
+  it('Card 5 + A2: from 1024 (a PC) each verdict opens on the right from the player\'s top, no foot; the page never shrinks', async () => {
     (window as { innerWidth?: number }).innerWidth = 1024; // R3.5 (Relief R3.4 P3-3): the boundary, a PC
-    const store: Record<string, string> = {};
-    (window as { localStorage?: unknown }).localStorage = { getItem: (key: string) => store[key] ?? null, setItem: (key: string, value: string) => { store[key] = value; } };
     try {
       shown = { '.py-tasknav': [{ bottom: 80 }], [TRAY_ANCHOR]: [{ bottom: 703 }], '.pc-run-row': [{ bottom: 760 }] }; tall = 200;
-      await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 1, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR, words: { left: 'Move to left', right: 'Move to right', bigger: 'Bigger', smaller: 'Smaller' } })); });
+      await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 1, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR, words: { bigger: 'Bigger', smaller: 'Smaller' } })); });
       const box = () => dom.all().find(each => each.attributes.class === 'py-tray')!;
       const style = () => reactProps(box()).style as unknown as Record<string, string>;
       expect(box().attributes['data-folded']).toBeUndefined();
       expect(style()['--tray-top']).toBe('40px'); // the player's top
       expect(style()['--tray-foot']).toBeUndefined();
-      expect([box().attributes['data-place'], box().attributes['data-dock']]).toEqual(['side', 'right']);
-      expect(marks).toEqual({ 'data-dock': 'right' }); // the work moves over for it
+      expect([box().attributes['data-place'], box().attributes['data-dock']]).toEqual(['side', undefined]);
+      expect(marks).toEqual({}); // A2: no room is made, it floats over the stage
+      expect(style()['--tray-right']).toBeUndefined(); // no grid measured: the screen's right edge
       expect(dom.all().some(each => (each.attributes.class ?? '').includes('py-tray-grow'))).toBe(false);
-      const move = () => dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-move'))!;
-      // Relief card 5 m-1: Hide right after the verdict in the DOM (Tab after a Check); CSS shows Move on top.
-      expect(dom.all().filter(each => each.nodeName === 'BUTTON').map(each => each.attributes.class)).toEqual(['trace-btn py-tray-toggle', 'trace-btn py-tray-move']);
-      await press(move());
-      expect(box().attributes['data-dock']).toBe('left');
-      expect(marks['data-dock']).toBe('left');
-      expect(store['posn.tray-side']).toBe('left');
-      await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
-      expect(marks).toEqual({ 'data-dock': 'left', 'data-dock-folded': '' }); // its full-height tab keeps a slim room
+      // py-tray-move removed; always docks right; toggle folds it
+      expect(dom.all().filter(each => each.nodeName === 'BUTTON').map(each => each.attributes.class)).toEqual(['trace-btn py-tray-toggle']);
       expect(dom.all().some(each => (each.attributes.class ?? '').includes('py-tray-move'))).toBe(false);
-    } finally { delete (window as { localStorage?: unknown }).localStorage; }
+      await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
+      expect(marks).toEqual({}); // folded to its tab, still no room made
+      expect(box().attributes['data-folded']).toBe('true');
+    } finally { /* clean */ }
+  });
+  it('the Owner 31 Oct 14:30: in REWORK, on a phone and a PC, the panel is a drawer from under the top bar and the header to the foot', async () => {
+    const heads = [{ bottom: 56, height: 56 }, { bottom: 120, height: 64 }, { bottom: 300, height: 0 }];
+    vi.stubGlobal('document', { activeElement: null, body: null, getElementById: () => null,
+      documentElement: { getAttribute: (name: string) => name === 'data-lesson-layout' ? 'rework' : null },
+      querySelectorAll: (selector: string) => selector === '.app-topbar, .py-header' ? heads.map(each => ({ getBoundingClientRect: () => ({ top: each.bottom - each.height, left: 0, right: 390, width: 390, ...each }) })) : [] });
+    (window as { innerWidth?: number }).innerWidth = 390;
+    // A phone: the action row is the foot, so the drawer stands on it; the hidden header does not count.
+    shown = { '.py-tasknav': [{ bottom: 200 }], [TRAY_ANCHOR]: [{ bottom: 703 }], '.py-bar': [{ bottom: 800 }] }; tall = 400;
+    await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 1, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR, words: { bigger: 'Bigger', smaller: 'Smaller' } })); });
+    const box = () => dom.all().find(each => each.attributes.class === 'py-tray')!;
+    const style = () => reactProps(box()).style as unknown as Record<string, string>;
+    expect([box().attributes['data-place'], box().attributes['data-drawer'], box().attributes['data-folded']]).toEqual(['side', 'true', undefined]);
+    expect([style()['--tray-top'], style()['--tray-foot'], style()['--tray-right'], style()['--tray-w']]).toEqual(['120px', '760px', undefined, undefined]);
+    expect(dom.all().filter(each => each.nodeName === 'BUTTON').map(each => each.attributes.class)).toEqual(['trace-btn py-tray-toggle']); // no Bigger
+    // The grip pulls it back to the tab and the tab opens it again; it stays the drawer.
+    await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
+    expect([box().attributes['data-folded'], box().attributes['data-drawer']]).toEqual(['true', 'true']);
+    await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
+    expect(box().attributes['data-folded']).toBeUndefined();
+    // A PC: a row in the screen's upper half leaves more room under it, so the drawer starts on the row's foot (Relief 16:16 M1).
+    (window as { innerWidth?: number }).innerWidth = 1366;
+    shown = { ...shown, '.py-bar': [{ bottom: 300 }] }; await act(async () => { resize(); });
+    expect([box().attributes['data-place'], box().attributes['data-drawer'], style()['--tray-top'], style()['--tray-foot']]).toEqual(['side', 'true', '300px', undefined]);
+    expect(marks).toEqual({}); // the page never moves for it
+  });
+  it('Relief 31 Oct 16:16 M1: in REWORK the open drawer never covers the action row, high or low, measured again as the page scrolls', async () => {
+    const heads = [{ bottom: 120, height: 64 }];
+    vi.stubGlobal('document', { activeElement: null, body: null, getElementById: () => null,
+      documentElement: { getAttribute: (name: string) => name === 'data-lesson-layout' ? 'rework' : null },
+      querySelectorAll: (selector: string) => selector === '.app-topbar, .py-header' ? heads.map(each => ({ getBoundingClientRect: () => ({ top: each.bottom - each.height, left: 0, right: 390, width: 390, ...each }) })) : [] });
+    const sized = (width: number, height: number) => Object.assign(window as { innerWidth?: number; innerHeight?: number }, { innerWidth: width, innerHeight: height });
+    // A phone (390x844) after "Not yet": the row (Try again) at y 238-278, in the top half. Above it is 118px, under it 566px,
+    // so the drawer starts on the row's foot and runs to the screen's foot.
+    sized(390, 844);
+    shown = { [TRAY_ANCHOR]: [{ bottom: 703 }], '.py-bar': [{ bottom: 278 }] }; tall = 400;
+    await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 1, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR, words: { bigger: 'Bigger', smaller: 'Smaller' } })); });
+    const box = () => dom.all().find(each => each.attributes.class === 'py-tray')!;
+    const place = () => { const style = reactProps(box()).style as unknown as Record<string, string>; return [style['--tray-top'], style['--tray-foot']]; };
+    expect([box().attributes['data-drawer'], box().attributes['data-folded']]).toEqual(['true', undefined]);
+    expect(place()).toEqual(['278px', undefined]);
+    // Still in the top half at y 358-398 (Relief's second spot): under it is still the longer run.
+    shown = { ...shown, '.py-bar': [{ bottom: 398 }] }; await act(async () => { resize(); });
+    expect(place()).toEqual(['398px', undefined]);
+    // Scrolled on, the row stands low (y 485-525): the drawer stops on its top again.
+    shown = { ...shown, '.py-bar': [{ bottom: 525 }] }; await act(async () => { resize(); });
+    expect(place()).toEqual(['120px', '485px']);
+    // Scrolled back so the row slips under the header (y 100-140): the drawer starts under the row's foot, not over it.
+    shown = { ...shown, '.py-bar': [{ bottom: 140 }] }; await act(async () => { resize(); });
+    expect(place()).toEqual(['140px', undefined]);
+    // A row under the screen's foot does not count.
+    shown = { ...shown, '.py-bar': [{ bottom: 900 }] }; await act(async () => { resize(); });
+    expect(place()).toEqual(['120px', undefined]);
+    // A tablet (768x1024) at the page's end, the row at y 300-340: the drawer starts under it; folded, the tab follows.
+    sized(768, 1024);
+    shown = { ...shown, '.py-bar': [{ bottom: 340 }] }; await act(async () => { resize(); });
+    expect(place()).toEqual(['340px', undefined]);
+    await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
+    expect([box().attributes['data-folded'], box().attributes['data-drawer']]).toEqual(['true', 'true']);
+    expect(place()).toEqual(['340px', undefined]);
+    expect(marks).toEqual({}); // the page never moves for it
+  });
+  it('Stage FIX round 2 (Relief 28 Oct 01:00 #2) + A2: from 1024 the side panel stops 8px over the tab bar and Run under it', async () => {
+    (window as { innerWidth?: number }).innerWidth = 1280; blocksLook = 'scratch';
+    proto.getBoundingClientRect = () => ({ top: 40, bottom: 600, left: 900, right: 1280 });
+    try {
+      shown = { '.py-tasknav': [{ bottom: 80 }], '.py-top, .pc-run-row': [{ bottom: 712 }, { bottom: 650, width: 0 }] }; tall = 200;
+      await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey: 1, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR })); });
+      const style = () => reactProps(dom.all().find(each => each.attributes.class === 'py-tray')!).style as unknown as Record<string, string>;
+      expect(style()['--tray-top']).toBe('40px');
+      expect(style()['--tray-foot']).toBe('664px'); // the tab bar's top (672), less 8; the hidden row does not count
+      expect(marks).toEqual({}); // and the stage keeps its size: no room is made
+      blocksLook = 'blockly'; await act(async () => { resize(); });
+      expect(style()['--tray-foot']).toBe('664px'); // A2: every lesson's panel stops there, the HKICO Blockly one too
+      // Relief 31 Oct 01:44 should-fix 1: a nearer row leaving less than 240px gives way to the next one that leaves 240px…
+      shown = { ...shown, '.py-top, .pc-run-row': [{ bottom: 200 }, { bottom: 712 }] }; await act(async () => { resize(); });
+      expect(style()['--tray-foot']).toBe('664px');
+      // …and with none that leaves 240px the card still stops over the lowest, so a row under it is never covered.
+      shown = { ...shown, '.py-top, .pc-run-row': [{ bottom: 200 }, { bottom: 300 }] }; await act(async () => { resize(); });
+      expect(style()['--tray-foot']).toBe('252px');
+    } finally { delete proto.getBoundingClientRect; }
   });
   it('Card 5: under 1024 Bigger lets the sheet grow to the task nav for this verdict only', async () => {
     (window as { innerWidth?: number }).innerWidth = 1023;
     shown = { '.py-tasknav': [{ bottom: 80 }], '.py-panes': [{ bottom: 150 }], [TRAY_ANCHOR]: [{ bottom: 300 }] }; tall = 200;
-    const render = (verdictKey: number) => act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR, words: { left: 'Move to left', right: 'Move to right', bigger: 'Bigger', smaller: 'Smaller' } })); });
+    const render = (verdictKey: number) => act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'look', verdictKey, label: 'Not yet', tab: 'Not yet', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR, words: { bigger: 'Bigger', smaller: 'Smaller' } })); });
     await render(1);
     const box = () => dom.all().find(each => each.attributes.class === 'py-tray')!;
     const top = () => (reactProps(box()).style as unknown as Record<string, string>)['--tray-top'];
@@ -1257,6 +1525,23 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     await render(2); // a new verdict arrives at half
     expect(box().attributes['data-big']).toBeUndefined();
     expect(top()).toBe('308px');
+  });
+  it('M3b FIX: Python opens after the inline verdict leaves the bar, but an explicit Hide stays folded', async () => {
+    (window as { innerWidth?: number }).innerWidth = 390;
+    shown = { '.py-bar': [{ bottom: 740 }] }; tall = 300;
+    const top = await tray(TRAY_ANCHOR);
+    const box = () => dom.all().find(each => each.attributes.class === 'py-tray')!;
+    expect(box().attributes['data-folded']).toBe('true');
+    // The fixed sheet no longer contributes to the bar's height. Run and Check now end at 444.
+    shown = { '.py-bar': [{ bottom: 444 }] };
+    await act(async () => { resize(); });
+    expect(box().attributes['data-folded']).toBeUndefined();
+    expect(top()).toBe('452px');
+    await press(dom.all().find(each => (each.attributes.class ?? '').includes('py-tray-toggle'))!);
+    await act(async () => { resize(); });
+    expect(box().attributes['data-folded']).toBe('true');
+    await act(async () => { root!.render(createElement(VerdictTray, { id: 'tray', tone: 'right', verdictKey: 2, label: 'Right!', tab: 'Right!', hide: 'Hide', show: 'Show', anchor: TRAY_ANCHOR })); });
+    expect(box().attributes['data-folded']).toBeUndefined();
   });
   it('R3.4 (Relief R3.3 P3): a block step with no panes under 1024 (predict, choice) still gets the tab on arrival', async () => {
     (window as { innerWidth?: number }).innerWidth = 1023; // R3.5 (Relief R3.4 P3-3): one under the boundary
@@ -1312,7 +1597,7 @@ describe('HKICO R2: the side tray hangs under a block lesson\'s nav, pane tabs o
     const top = await tray();
     expect(asked).toEqual(['.py-bar']);
     expect(top()).toBe('96px');
-    expect(watched).toHaveLength(1);
+    expect(watched).toHaveLength(2); // the bar; and the verdict box (scrollStop.ts: does it scroll, a tab stop?)
   });
 });
 
@@ -1371,13 +1656,13 @@ describe('HKICO R2.1: a block step\'s side tray is placed again as its stage cha
     bottoms = { 'py-tasknav': 80 }; await resized(slot);
     expect(top()).toBe('88px');
     // R3.2 (Relief R3.1 P2-3): a sentence low on the screen (a phone's Screen pane) leaves no room for 120px of panel, so the
-    // verdict is the strip on the foot; opened by the child, the sheet (100px) may grow until it ends 8px above the foot.
+    // verdict is the strip on the foot; opened by the child, the 100px panel rises with the 60px sheet head above it.
     bottoms = { ...bottoms, 'py-panes': 120, 'pc-ev-line': 760 }; await resized(slot);
     expect(tray().attributes['data-folded']).toBe('true');
     expect(top()).toBe('88px');
     await press(dom.all().find(each => names(each).includes('py-tray-toggle'))!);
     expect(tray().attributes['data-folded']).toBeUndefined();
-    expect(top()).toBe('692px');
+    expect(top()).toBe('640px'); // 800 - 60 - 100
     await press(dom.all().find(each => names(each).includes('py-tray-toggle'))!);
     expect(tray().attributes['data-folded']).toBe('true');
     await resized(tray());
@@ -1403,4 +1688,122 @@ describe('card 6 M2: a new verdict reacts again', () => {
     expect(parts()).toHaveLength(2);
     expect(parts().some(each => first.includes(each))).toBe(false);
   });
+});
+
+// Stage mock v2 fix (Relief 27 Oct 18:44 #1, #2, #3, #5): the Scratch tabs' card over the blocks, on a wide screen.
+describe('stage mock v2: the tabs\' card over the blocks', () => {
+  const said: unknown[][] = [];
+  const over = async (extra: Partial<Props> = {}) => {
+    const { PythonEditor: Editor } = await import('./PythonEditor.tsx');
+    const engine = { Editor, run: async (code: string, input: string) => runReply(code, input), runCases: async (code: string, inputs: readonly string[]) => inputs.map(input => runReply(code, input)),
+      stageSays: (...args: unknown[]) => { said.push(args); return 'ribbon'; } };
+    function Over() {
+      const [slot, setSlot] = useState<HTMLElement | null>(null);
+      return createElement('div', null, createElement('aside', { className: 'rail-slot', ref: setSlot }), createElement(Host, { engine, rail: slot, task: slot ? 'the task' : undefined, ...extra }));
+    }
+    said.length = 0;
+    await act(async () => { root!.render(createElement(Over)); });
+  };
+  const sheet = () => dom.all().find(each => each.attributes.class === 'pc-sheet')!;
+  const inert = () => (globalThis as { editorProps?: { inert?: boolean } }).editorProps!.inert;
+  const wrongCheck = { onCaseInputs: async () => [{ id: 'case-1', input: ['2', '3'] }], onCheckCases: async () => ({ correct: false, awarded: 0, cases: [{ id: 'case-1', passed: false, visible: true }] }) };
+  it('A5: starts with the Task card shut and the blocks taking input; its tab opens it (blocks inert), again shuts it', async () => {
+    await over();
+    expect(tabOf('rail', 'task').attributes['aria-selected']).toBe('false');
+    expect(sheet().attributes['data-shut']).toBe('true');
+    expect(inert()).toBe(false);
+    await press(tabOf('rail', 'task'));
+    expect(tabOf('rail', 'task').attributes['aria-selected']).toBe('true');
+    expect(sheet().attributes['data-shut']).toBeUndefined();
+    expect(inert()).toBe(true);
+    await press(tabOf('rail', 'task'));
+    expect(sheet().attributes['data-shut']).toBe('true');
+    expect(inert()).toBe(false);
+  });
+  it('A5: the goal card over the blocks: the chip, Look here ringing the stage, the goal, Done when; Read the whole task opens the card', async () => {
+    const stage = dom.ownerDocument!.createElement('div');
+    await over({ chip: 'Fix it', goal: 'Make the sum right.', game: stage as unknown as HTMLElement });
+    const card = dom.all().find(each => each.attributes.class === 'pc-goal-card')!;
+    expect(card.attributes['aria-label']).toBe(t.goalCard);
+    expect(card.textContent).toContain('Fix it');
+    expect(card.textContent).toContain('Make the sum right.');
+    expect(card.textContent).toContain(t.doneWhen);
+    const look = card.all().find(each => each.attributes.class === 'pc-look')!;
+    expect(look.textContent).toBe(`${t.lookHere}: ${t.lookStage}`);
+    await act(async () => { reactProps(look).onFocus?.(); });
+    expect(stage.attributes['data-look-ring']).toBe('');
+    await act(async () => { reactProps(look).onBlur?.(); });
+    expect(stage.attributes['data-look-ring']).toBeUndefined();
+    await act(async () => { reactProps(look).onPointerEnter?.(); });
+    expect(stage.attributes['data-look-ring']).toBe('');
+    await act(async () => { reactProps(look).onPointerLeave?.(); });
+    expect(stage.attributes['data-look-ring']).toBeUndefined();
+    await press(button(t.taskMore));
+    expect(sheet().attributes['data-shut']).toBeUndefined();
+    expect(tabOf('rail', 'task').attributes['aria-selected']).toBe('true');
+  });
+  it('B1: a step\'s task card takes the goal card\'s place, rings the stage and folds to the goal after Run', async () => {
+    const stage = dom.ownerDocument!.createElement('div');
+    const card = { chip: { en: 'Fix · sums', th: 'แก้บั๊ก · ผลบวก' }, look: 'say' as const, goal: { en: 'Make the sum right.', th: 'ทำให้ผลบวกถูก' },
+      steps: [{ en: 'Press [Run].', th: 'กด [รัน]' }, { en: 'Fix one number.', th: 'แก้ตัวเลข 1 ตัว' }], why: { en: 'Sums add up.', th: 'ผลบวกต้องถูก' } };
+    await over({ card, game: stage as unknown as HTMLElement });
+    expect(dom.all().some(each => each.attributes.class === 'pc-goal-card')).toBe(false);
+    const box = () => dom.all().find(each => each.attributes.class === 'py-task-card')!;
+    expect(box().attributes['aria-label']).toBe(t.goalCard);
+    expect(box().textContent).toContain('Fix · sums');
+    expect(box().textContent).toContain('Make the sum right.');
+    expect(box().textContent).toContain('Fix one number.');
+    expect(box().all().find(each => each.attributes.class === 'py-key')!.textContent).toBe('Run');
+    const look = box().all().find(each => each.attributes.class === 'pc-look')!;
+    expect(look.textContent).toBe(`${t.lookHere}: ${t.lookAt.say}`);
+    await act(async () => { reactProps(look).onFocus?.(); });
+    expect(stage.attributes['data-look-ring']).toBe('');
+    await act(async () => { reactProps(look).onBlur?.(); });
+    expect(stage.attributes['data-look-ring']).toBeUndefined();
+    await press(button(t.runCode));
+    expect(box().attributes['data-folded']).toBe('true');
+    expect(box().textContent).not.toContain('Fix one number.');
+    expect(box().textContent).toContain(t.doneWhen);
+    await press(button(t.cardSteps));
+    expect(box().textContent).toContain('Fix one number.');
+  });
+  it('A5: no goal card without the sheet over the blocks; the goal falls back to the mode\'s task line', async () => {
+    await mount();
+    expect(dom.all().some(each => each.attributes.class === 'pc-goal-card')).toBe(false);
+    await over();
+    expect(dom.all().find(each => each.attributes.class === 'pc-goal-card-goal')!.textContent).toBe(t.fixTask);
+  });
+  it('#2: Esc on the open tab shuts the card and goes no further; Esc with it shut does nothing', async () => {
+    await over();
+    await press(tabOf('rail', 'task'));
+    const tabs = dom.all().find(each => (each.attributes.class ?? '').startsWith('pc-tabs'))!;
+    const esc = vi.fn();
+    await act(async () => { reactProps(tabs).onKeyDown?.({ key: 'Escape', preventDefault: esc }); });
+    expect(esc).toHaveBeenCalledTimes(1);
+    expect(sheet().attributes['data-shut']).toBe('true');
+    await act(async () => { reactProps(tabs).onKeyDown?.({ key: 'Escape', preventDefault: esc }); });
+    expect(esc).toHaveBeenCalledTimes(1);
+  });
+  it('#1 + #5: a wrong Check opens the shut card on Compare, and the ribbon is told what the first failed test printed and wants', async () => {
+    await over(wrongCheck);
+    expect(sheet().attributes['data-shut']).toBe('true');
+    await press(button(t.check));
+    expect(sheet().attributes['data-shut']).toBeUndefined();
+    expect(tabOf('rail', 'compare').attributes['aria-selected']).toBe('true');
+    expect(inert()).toBe(true);
+    expect(said.at(-1)).toEqual(['notyet', 'demo', 'fix-sum', 'en', { got: '23\n', want: ['5'] }]);
+  });
+});
+
+// P1 (the Owner's 13 Nov GO): on the lesson flow screen Run and Check say a verb and its object, and the one filled
+// button is marked as the screen's main action for the dock and for the gate's measurement.
+describe('P1: the code task under the lesson flow dock', () => {
+  const flow = { run: 'Run my code', check: 'Check my code' };
+  it('marks exactly one main action, the filled Run, with the flow labels', () => {
+    const html = page({ flow });
+    expect(html.match(/data-main-action/g)).toHaveLength(1);
+    expect(html).toContain('class="trace-btn primary" data-main-action="">Run my code</button>');
+    expect(html).toContain('class="trace-btn">Check my code</button>');
+  });
+  it('leaves the markup as it was without the flow prop', () => { expect(page()).not.toContain('data-main-action'); });
 });

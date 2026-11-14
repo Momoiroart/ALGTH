@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { MemoryRouter } from 'react-router';
@@ -10,10 +11,13 @@ import { opsTh } from '../../i18n/ops.th';
 import { coursePayEn } from '../../i18n/course-pay.en';
 import { bookingClassTeacherEn } from '../../i18n/booking-class-teacher.en';
 import { bangkokDay } from './calendarModel';
+import { weekCalendarEn } from '../../i18n/week-calendar.en';
+import { weekCalendarTh } from '../../i18n/week-calendar.th';
 
 // RLS legitimately returns all school sessions to a user who holds both roles.
+const authLocale = vi.hoisted(() => ({ value: 'en' as 'en' | 'th' }));
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({
-  locale: 'en', roles: ['teacher', 'admin'], session: { user: { id: 'me' } },
+  locale: authLocale.value, roles: ['teacher', 'admin'], session: { user: { id: 'me' } },
 }) }));
 
 describe('calendar role-view scope', () => {
@@ -77,6 +81,15 @@ describe('calendar role-view scope', () => {
     expect(html).toContain('school-cover-detail');
     expect(html).toContain('Open class');
   });
+  it('opens weekly booking with the linked class selected, leaving normal entry collapsed', () => {
+    const html = render(true, '/admin/calendar?class=other&booking=weekly#weekly-booking');
+    expect(html).toContain('id="weekly-booking" open=""');
+    const weekly = html.slice(html.indexOf('id="weekly-booking"'));
+    expect(weekly).toContain('<option value="other" selected="">Other synthetic class</option>');
+    expect(render(true, '/admin/calendar')).not.toContain('id="weekly-booking" open=""');
+    expect(render(true, '/admin/calendar?class=other&booking=chosen-dates')).not.toContain('id="weekly-booking" open=""');
+    expect(render(false, '/teach/calendar?class=other&booking=weekly')).not.toContain('id="weekly-booking"');
+  });
   it('retains all sessions in the admin view', () => {
     const html = render(true);
     expect(html).toContain('My synthetic class');
@@ -89,9 +102,68 @@ describe('calendar role-view scope', () => {
     expect(html).toContain('aria-expanded="false"');
     expect(html).toContain('Filters and export');
     expect(html).toMatch(/aria-controls="([^"]+)"/);
-    expect(html).toMatch(/<div id="[^"]+" hidden="">/);
+    expect(html).toMatch(/<div id="[^"]+" class="admin-calendar-filter-panel" hidden="">/);
     expect(html).toContain('Export this day');
+    // A1-D3: a chevron (hidden from screen readers) sits inside the Filters button and turns while the panel is open.
+    const chevron = html.match(/Filters and export.{0,40}?(<svg[^>]*>)/)?.[1] ?? '';
+    expect(chevron).toContain('lucide-chevron-down'); expect(chevron).toContain('aria-hidden="true"');
     expect(renderPreview(false)).not.toContain('Filters and export');
+    expect(renderPreview(false)).not.toContain('admin-calendar-filter-panel');
+    const css = readFileSync(new URL('./admin-v2/room-board.css', import.meta.url), 'utf8');
+    expect(css).toContain('.ops-page.admin-v2 .admin-calendar-tools button[aria-expanded=true] { background:var(--color-primary-soft); border-color:var(--color-primary); color:var(--color-ink); }');
+    expect(css).toContain('.ops-page.admin-v2 .admin-calendar-tools button[aria-expanded=true] svg { transform:rotate(180deg); }');
+    // A2b N1: the panel is part of the board header, right after the Filters button and before the branch chips, and
+    // takes its own full-width header row (row 3 from 1280 px), so it opens under its button.
+    const tools = html.indexOf('class="admin-calendar-tools"'), panel = html.indexOf('class="admin-calendar-filter-panel"');
+    const header = html.indexOf('class="school-board-header'), branch = html.indexOf('class="school-board-branch');
+    expect(header).toBeGreaterThan(-1); expect(tools).toBeGreaterThan(header);
+    expect(panel).toBeGreaterThan(tools); expect(branch).toBeGreaterThan(panel);
+    expect(html.match(/class="admin-calendar-filter-panel"/g)).toHaveLength(1);
+    expect(css).toContain('.ops-page.admin-v2 .school-board-header .admin-calendar-filter-panel:not([hidden]) { grid-column:1/-1; min-width:0; margin:4px 0 8px; padding:12px; border:1px solid var(--color-border); border-radius:12px; background:var(--color-surface); }');
+    expect(css).toMatch(/@media\(min-width:1280px\) \{\s*\.ops-page\.admin-v2 \.school-board-header \.admin-calendar-filter-panel:not\(\[hidden\]\) \{ grid-row:3; \}/);
+    expect(css).not.toContain('.admin-calendar-filter-panel:not([hidden]) { margin-block-end:16px; }');
+    // A2b N2: 12px between the date label and its box in the board header.
+    expect(css).toContain('.ops-page.admin-v2 .admin-period-board .school-board-header .calendar-day-controls label { display:flex; align-items:center; gap:12px; white-space:nowrap; }');
+    // A1-D4: dark Day/Week/Month chip in the admin toolbar is mint, not the older purple.
+    expect(css).toContain(':root[data-theme=dark] .ops-page.admin-v2 .school-calendar-toolbar .calendar-view-options [aria-pressed=true] { background:var(--color-primary-soft); border-color:var(--color-primary); color:var(--color-ink); }');
+    // A1-D5: phone header rows and branch chips 8px apart, every header control 44px.
+    const phone = css.slice(css.indexOf('/* A1-D5'));
+    expect(phone).toMatch(/> \.school-board-header \{ row-gap:8px; \}/);
+    expect(phone).toMatch(/\.school-board-branch \{ gap:8px; \}/);
+    expect(phone).toMatch(/\.school-board-header :is\(button,select,input\) \{ box-sizing:border-box; min-height:44px; \}/);
+  });
+  it.each(['en', 'th'] as const)('%s: the admin board date row keeps its Today button and may wrap instead of hiding it (A2b minor)', locale => {
+    authLocale.value = locale;
+    try {
+      const html = renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },
+        createElement(MemoryRouter, null, createElement(CalendarTab, { data, admin: true, preview: true, run: async () => true, view: 'day', selectedDate: '2026-10-05' }))));
+      const row = html.slice(html.indexOf('class="calendar-day-controls school-period-date"'));
+      const today = locale === 'en' ? weekCalendarEn.today : weekCalendarTh.today;
+      expect(row.slice(0, row.indexOf('</div>'))).toContain(`>${today}</button>`);
+    } finally { authLocale.value = 'en'; }
+    const css = readFileSync(new URL('./admin-v2/room-board.css', import.meta.url), 'utf8');
+    expect(css).toContain('.ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header .calendar-day-controls { grid-column:1/3; grid-row:2; flex-wrap:wrap; min-width:0; }');
+    expect(css).not.toMatch(/\.school-board-header \.calendar-day-controls \{[^}]*flex-wrap:nowrap/);
+  });
+  it.each([['en', 'day'], ['th', 'day'], ['en', 'week'], ['en', 'month']] as const)('%s %s: ‹ date › is one group that never splits; only Today sits outside it and may wrap (m1)', (locale, view) => {
+    authLocale.value = locale;
+    let row = '';
+    try {
+      const html = renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },
+        createElement(MemoryRouter, null, createElement(CalendarTab, { data, admin: true, preview: true, run: async () => true, view, selectedDate: '2026-10-05' }))));
+      row = html.slice(html.indexOf('class="calendar-day-controls school-period-date"'));
+      row = row.slice(0, row.indexOf('</div>'));
+    } finally { authLocale.value = 'en'; }
+    const copy = locale === 'en' ? weekCalendarEn : weekCalendarTh;
+    const step = row.slice(row.indexOf('<span class="school-period-step">'), row.indexOf('</span>') + 7);
+    expect(step).toMatch(/^<span class="school-period-step"><button[^>]*aria-label="[^"]+"[^>]*>.*<label>.*<input[^>]*>.*<\/label><button[^>]*aria-label="[^"]+"[^>]*>.*<\/button><\/span>$/s);
+    expect(step).not.toContain(`>${copy.today}</button>`);
+    expect(row.slice(row.indexOf(step) + step.length)).toBe(`<button type="button">${copy.today}</button>`);
+    const css = readFileSync(new URL('./admin-v2/room-board.css', import.meta.url), 'utf8');
+    // G9 minor 1: bottom-aligned, so ‹ › sit level with the date box when the label stacks above it on a phone.
+    expect(css).toContain('.ops-page.admin-v2 .school-calendar-toolbar .school-period-step { display:inline-flex; flex-wrap:nowrap; align-items:flex-end; gap:inherit; min-width:0; max-width:100%; }');
+    expect(css).toContain('.ops-page.admin-v2 .school-calendar-toolbar .calendar-day-controls { display:flex; flex-wrap:wrap; gap:4px; align-items:flex-end; }');
+    expect(css).toContain('.ops-page.admin-v2 .school-calendar-toolbar .school-period-step > button { flex-shrink:0; display:inline-flex; justify-content:center; align-items:center; }');
   });
   it('provides previous and next controls in Day view', () => {
     const html = renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },

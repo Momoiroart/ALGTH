@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildRoomBoard } from './roomBoardModel';
+import { buildRoomBoard, overlapLinks } from './roomBoardModel';
 import { branchParam, buildBranchCompare, parseBranchParam } from './branchCompareModel';
 const input = { selectedDate: '2026-10-24', classes: [], profiles: [{ id: 't1', display_name: 'Tutor One' }, { id: 't2', display_name: 'Tutor Two' }], rooms: [
   { id: 'pk', name: 'PK1', branch: 'Pinklao' }, { id: 'sy', name: 'SY1', branch: 'Samyan' }, { id: 'on', name: 'ON1', branch: 'Online' },
@@ -36,6 +36,20 @@ describe('branch compare', () => {
   it('ranks teachers with clashes first', () => {
     const result = compare([session('a', 'pk', '08:00', '09:00', 't2'), session('b', 'on', '09:00', '10:00', 't2'), session('c', 'pk', '15:00', '16:00'), session('d', 'sy', '15:00', '16:00')]);
     expect(result.teachers.map(teacher => teacher.teacherId)).toEqual(['t1', 't2']);
+  });
+  it('gives every overlap line one reason: same room, same teacher or branch travel', () => {
+    const links = (sessions: Record<string, any>[]) => {
+      const board = buildRoomBoard({ ...input, sessions });
+      return overlapLinks(board.issues, buildBranchCompare(board.rows.flatMap(row => row.meetings.map(m => m.entry)), input.selectedDate))
+        .map(link => [link.reason, link.approved, link.backToBack, link.minutes]);
+    };
+    expect(links([session('a', 'pk', '10:00', '11:00'), session('b', 'pk', '10:30', '11:30', 't2')])).toEqual([['room', true, false, 30]]);
+    // A cross-branch clash is both a board issue and a compare link; it is drawn once.
+    expect(links([session('a', 'pk', '10:00', '11:00'), session('b', 'sy', '10:30', '11:30')])).toEqual([['teacher', false, false, 30]]);
+    expect(links([session('a', 'pk', '10:00', '11:00', 't1', { teacher_overlap_ok: true }), session('b', 'sy', '10:00', '11:00')])).toEqual([['teacher', true, false, 60]]);
+    expect(links([session('a', 'pk', '10:00', '11:00'), session('b', 'sy', '11:20', '12:00')])).toEqual([['travel', false, false, 20]]);
+    expect(links([session('a', 'pk', '10:00', '11:00'), session('b', 'on', '11:00', '12:00')])).toEqual([['teacher', true, true, 0]]);
+    expect(overlapLinks(buildRoomBoard({ ...input, sessions: [session('a', 'pk', '10:00', '11:00', '')] }).issues, null)).toEqual([]);
   });
   it('round-trips the branches link parameter', () => {
     expect(parseBranchParam(' Pinklao,online,,pinklao ')).toEqual(['branch:pinklao', 'branch:online']);

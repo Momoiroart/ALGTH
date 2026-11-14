@@ -84,11 +84,18 @@ describe('the focus ring in the theme’s primary', () => {
       'apps/web/src/features/student/chart/chart.css: .course-map-unit #unit-heading:focus → none',
       // The registration page's heading, focused when the form turns into the thank-you or the closed notice (tabindex -1).
       'apps/web/src/features/registration/registration.css: .registration-page h1:focus → none',
-      // The sign-in scene: a white ring inside a purple band (box-shadow). By night the white one carries it; by day, on
-      // the light sky, the purple one does (the white is 1.12-1.34:1 there).
-      'apps/web/src/features/auth/auth.css: .login-scene button:focus-visible → #fff',
+      // The saved class setups' heading, focused after a setup is deleted (tabindex -1); :focus-visible keeps the primary ring.
+      'apps/web/src/features/operations/admin-v2/setup-drafts.css: .setup-drafts h3:focus → none',
       // The Parent Home week's today marker: an ink ring round the day's dot, not a focus ring.
       'apps/web/src/features/family/family.css: .family-week-days li[data-today] .family-week-dot → var(--color-ink)',
+      // A5 (30 Oct lesson plan): Look here's orange ring round the stage while Look here is pointed at, not a focus ring.
+      'courses/posn/src/pysteps.css: .py-player[data-kind=code] .pc-game-slot[data-look-ring] → #ea580c',
+      // B1 (30 Oct lesson plan): the task card's Look here ring on any step kind, the same pointer marker.
+      'courses/posn/src/pysteps.css: .py-player [data-look-ring] → #ea580c',
+      // REWORK (Owner 30 Oct 20:42): the same pointer marker, drawn inside its target so the page's clip never cuts it.
+      'courses/posn/src/lesson-rework.css: html[data-lesson-layout=rework] .py-player:not(#rw) [data-look-ring] → #ea580c',
+      // REWORK (Relief 31 Oct 07:02): the step's heading, focused when a step opens (tabindex -1), not a control.
+      'courses/posn/src/lesson-rework.css: html[data-lesson-layout=rework] .py-player .py-heading>h2:focus:not(#rw) → none',
       // Two staff views, which always show the light default theme.
       'apps/web/src/features/operations/extra-withdrawal.css: .extra-withdrawal [role="alert"]:focus-visible → var(--accent)',
       'apps/web/src/features/operations/reports.css: .report-review-context a:focus-visible → currentColor',
@@ -102,6 +109,12 @@ describe('the focus ring in the theme’s primary', () => {
       'courses/posn/src/trace.css: .trace-game .trace-garden-tag:focus-visible → #1b2440',
       // "Try it freely" (HKICO M3): the sandbox dialog, focused when it opens (tabindex -1), not a control.
       'courses/posn/src/blocks/blocks.css: .block-sandbox:focus → none',
+      // The Scratch look's category column (Stage FIX, Relief 27 Oct 20:41 #7): Blockly focuses the container, and the primary
+      // ring is drawn on the row inside it instead (the column clips a ring outside).
+      'apps/web/src/features/operations/admin-v2/payroll-preview.css: .payroll-preview-btn:focus-visible → var(--amethyst)',
+      'apps/web/src/features/operations/admin-v2/payroll-preview.css: .payroll-preview-input:focus → var(--amethyst)',
+      'apps/web/src/features/operations/admin-v2/payroll-preview.css: .payroll-tab-btn:focus-visible → var(--amethyst)',
+      'courses/posn/src/blocks/blocks.css: .block-editor[data-look=scratch] .blocklyToolboxCategoryContainer → none',
     ].sort());
   });
   // The colours of every background gradient, from every sheet. A light rule's colours count in dark mode too, unless a
@@ -113,7 +126,14 @@ describe('the focus ring in the theme’s primary', () => {
   const DARK = ':root[data-theme=dark] ';
   const FILLS = ['.theme-custom-swatch', '.xp-bar span', ".pay-visual [data-kind='waiting'], .pay-visual [data-kind='submitted']", ".pay-visual [data-kind='rejected']", ".pay-visual [data-kind='cancelled-history']", '.trace-code-lines',
     // The lobby C+B's XP fill, its quest card's label badge and the dashed voyage connector: fills with no control inside (21 Oct lobby).
-    '.lobby-xp-fill', '.quest-scroll-badge', '.voyage-chain-link'];
+    '.lobby-xp-fill', '.quest-scroll-badge', '.voyage-chain-link',
+    // Q7 G1 Pong's desert trail (pysteps/trek.css): the wrong-verdict gust over the sand. The trail draws no control (the 3D
+    // stage's view buttons are left out in trail mode; Pong, the bubbles and the gust take no pointer or focus). Since P6 the
+    // sand band itself is a flat sky colour with drawn layers, no gradient, so it is no longer named here.
+    '.trek-gust', '.sand-seal-stage-canvas',
+    // H8 (8) (lesson-rework.css): the code box's sideways scroll shade, light and dark. The box (LineRunner's figure) holds
+    // only the program's lines; it is focusable only while it scrolls, and its ring is drawn outside it, as .trace-code-lines.
+    'html[data-lesson-layout=rework] .py-player:not(#rw) .py-code', 'html[data-lesson-layout=rework][data-theme=dark] .py-player:not(#rw) .py-code'];
   const gradients = rules.filter(({ body }) => declarations(body).some(([name, text]) => /^background(?:-image)?$/.test(name) && /gradient\(/.test(text)));
   const replaced = new Set(gradients.filter(({ selector }) => selector.startsWith(DARK)).map(({ selector }) => selector.slice(DARK.length)));
   /** #abc, #abcd, #aabbcc, #aabbccdd, rgb() and rgba() as #aabbcc (the alpha left out), white and black too. */
@@ -137,24 +157,47 @@ describe('the focus ring in the theme’s primary', () => {
    * transparent, which shows what lies behind it. */
   const SYNTAX = /^(?:to|left|right|top|bottom|center|circle|ellipse|at|closest-side|closest-corner|farthest-side|farthest-corner|in|srgb|no-repeat|repeat|repeat-x|repeat-y|space|round|local|scroll|fixed|padding-box|border-box|content-box|cover|contain|auto|transparent|none|-?[\d.]+(?:%|px|em|rem|deg|turn|rad|grad|vw|vh|ch)?)$/i;
   const THEME = /^var\(--color-(?:surface|primary-soft|background)\s*(?:,[^)]*)?\)$/;
-  const ends = { light: new Set<string>(), dark: new Set<string>() }; const unknown: string[] = [];
+  /** A colour's alpha, 0 to 1: rgb()/rgba()'s fourth part (a number or a %) or #rgba/#rrggbbaa; 1 for any other colour. */
+  const alpha = (colour: string) => {
+    const fn = /^rgba?\([^,)]*,[^,)]*,[^,)]*,\s*([\d.]+)(%?)\s*\)$/i.exec(colour) ?? /^rgba?\([^)]*\/\s*([\d.]+)(%?)\s*\)$/i.exec(colour);
+    if (fn) return Number(fn[1]) / (fn[2] ? 100 : 1);
+    const hexa = /^#(?:[0-9a-f]{3}([0-9a-f])|[0-9a-f]{6}([0-9a-f]{2}))$/i.exec(colour);
+    return hexa ? parseInt(hexa[1] ? hexa[1] + hexa[1] : hexa[2], 16) / 255 : 1;
+  };
+  // A see-through stop is a shade over the box's own fill (H8's scroll shades: navy at 16% over the theme's surface), not a
+  // backdrop of its own: it is checked as it shows, laid over each of the theme's own colours (the surface and the page).
+  const ends = { light: new Set<string>(), dark: new Set<string>() }; const shades = { light: new Set<string>(), dark: new Set<string>() };
+  const unknown: string[] = [];
   for (const { file, selector, body } of gradients) {
     if (FILLS.includes(selector)) continue;
     for (const [name, text] of declarations(body)) if (/^background(?:-image|-color)?$/.test(name)) for (const part of parts(text)) {
       if (SYNTAX.test(part) || THEME.test(part)) continue;
       const six = hex(part);
       if (!six) { unknown.push(`${file}: ${selector} ${part}`); continue; }
-      if (selector.startsWith(DARK)) ends.dark.add(six); else { ends.light.add(six); if (!replaced.has(selector)) ends.dark.add(six); }
+      const a = alpha(part); const into = a < 1 ? shades : ends; const key = a < 1 ? `${six}@${Math.round(a * 100) / 100}` : six;
+      if (selector.startsWith(DARK)) into.dark.add(key); else { into.light.add(key); if (!replaced.has(selector)) into.dark.add(key); }
     }
   }
+  /** fg laid over bg at alpha a, as #rrggbb. */
+  const over = (fg: string, a: number, bg: string) => `#${[1, 3, 5].map(i => Math.round(parseInt(fg.slice(i, i + 2), 16) * a + parseInt(bg.slice(i, i + 2), 16) * (1 - a))
+    .toString(16).padStart(2, '0')).join('')}`;
+  const THEME_GROUNDS = { light: ['#ffffff', '#fbf8f3'], dark: ['#20283b', '#151b2b'] };
   test('the backdrop gradients’ colours, read from every sheet in any form (Relief’s 3 Oct 13:38 P3 #3)', () => {
     expect([[...ends.light], [...ends.dark]]).toEqual([['#fff4d6'], ['#3a2f14']]);
+    expect([[...shades.light], [...shades.dark]]).toEqual([['#1b2440@0.16'], ['#1b2440@0.16']]);
     expect(unknown).toEqual([]);
     expect(gradients.filter(({ selector }) => FILLS.includes(selector)).map(({ selector }) => selector)).toEqual(expect.arrayContaining(FILLS));
   });
+  test('a shade’s alpha is read in every form', () => {
+    expect(['rgb(27 36 64 / .16)', 'rgba(27,36,64,.16)', 'rgb(27 36 64 / 16%)', '#1b244029', '#1b2440', 'rgb(27 36 64)'].map(c => Math.round(alpha(c) * 100) / 100))
+      .toEqual([0.16, 0.16, 0.16, 0.16, 1, 1]);
+    expect(over('#000000', 0.5, '#ffffff')).toBe('#808080');
+  });
   for (const dark of [false, true]) {
-    test(`${dark ? 'dark' : 'light'} mode: 3:1 or more on those ends, ${picks.length} colours`, () => {
-      for (const color of picks) for (const end of ends[dark ? 'dark' : 'light']) expect(contrast(themeColors(color, dark).primary, end), `${color} on ${end}`).toBeGreaterThanOrEqual(3);
+    test(`${dark ? 'dark' : 'light'} mode: 3:1 or more on those ends and shades, ${picks.length} colours`, () => {
+      const mode = dark ? 'dark' : 'light';
+      const grounds = [...ends[mode], ...[...shades[mode]].flatMap(key => { const [six, a] = key.split('@'); return THEME_GROUNDS[mode].map(bg => over(six, Number(a), bg)); })];
+      for (const color of picks) for (const end of grounds) expect(contrast(themeColors(color, dark).primary, end), `${color} on ${end}`).toBeGreaterThanOrEqual(3);
     });
   }
   test('the Luau player: the symbol strip and the pressed buttons take the soft tint, and the strip has room for the ring (Relief’s 3 Oct 13:38 P3 #4)', () => {
@@ -205,5 +248,65 @@ describe('the focus ring in the theme’s primary', () => {
   });
   test('the fixed purple it replaces fell below 3:1 in dark: 2.44:1 on the page, 2.09:1 on the top bar', () => {
     expect([contrast('#663bc4', '#151b2b'), contrast('#663bc4', '#20283b')].map(value => Math.round(value * 100) / 100)).toEqual([2.44, 2.09]);
+  });
+});
+
+// HOTFIX-D (Relief 1 Nov 10:49, the Owner's dark-mode report): the simulator output, the step cards, the stepper, the trace
+// answer, the eyebrow, the Blockly palette and the Luau lines in dark mode. Each light tint mixes into the dark surface and
+// each tone takes its light shade there, so text keeps 4.5:1 and edges and marks 3:1; the light rules stay as they were.
+describe('HOTFIX-D dark-mode text (Relief 1 Nov 10:49)', () => {
+  const D = ':root[data-theme=dark] ';
+  const SURFACE = '#20283b', PAGE = '#151b2b', INK = '#ecf0fb', MUTED = '#b7c3dc';
+  /** color-mix(in srgb, a pct%, b) of two #aabbcc colours. */
+  const mix = (a: string, pct: number, b: string) => `#${[1, 3, 5].map(at => Math.round(parseInt(a.slice(at, at + 2), 16) * pct / 100 + parseInt(b.slice(at, at + 2), 16) * (1 - pct / 100))
+    .toString(16).padStart(2, '0')).join('')}`;
+  const reads = (pairs: [string, string][], least: number) => { for (const [fg, bg] of pairs) expect(contrast(fg, bg), `${fg} on ${bg}`).toBeGreaterThanOrEqual(least); };
+  const steps = 'courses/posn/src/pysteps.css', trace = 'courses/posn/src/trace.css', map = 'courses/posn/src/components/lesson-map.css';
+  const blocks = 'courses/posn/src/blocks/blocks.css', luau = 'courses/luau/src/playground.css', app = 'apps/web/src/app.css';
+  const GREEN = mix('#22c55e', 18, SURFACE), ORANGE = mix('#f97316', 18, SURFACE), SLATE = mix('#94a3b8', 14, SURFACE);
+  test('the simulator output: the goal row, the code card, the verdicts, the choices and the tray', () => {
+    expect([value(steps, `${D}.pc-goal code`, 'color'), value(steps, `${D}.pc-goal-got code`, 'color'), value(steps, `${D}.pc-goal[data-match=false] .pc-goal-got code`, 'color')])
+      .toEqual(['#86efac', 'var(--color-ink)', '#fdba74']);
+    expect(value(steps, `${D}.py-code`, 'background')).toBe('var(--color-background)');
+    expect(value(steps, `${D}.py-verdict[data-verdict=right]`, 'background')).toBe('color-mix(in srgb,#22c55e 18%,var(--color-surface))');
+    expect(value(steps, `${D}.py-verdict[data-verdict=look]`, 'background')).toBe('color-mix(in srgb,#f97316 18%,var(--color-surface))');
+    expect(value(steps, `${D}.py-tray>.py-verdict`, 'color')).toBe('var(--color-ink)');
+    expect(value(steps, `${D}.py-player[data-kind]:not([data-done]) .py-tray[data-plain]`, '--tray-tone')).toBe('#fdba74');
+    expect(value(steps, `${D}.py-player[data-kind]:not([data-done]) .py-tray[data-drawer]:not(#rw):not(#rw)`, '--rw-tone')).toBe('#fdba74');
+    expect(value(steps, `${D}.py-checked:not(#rw):not(#rw)`, 'color')).toBe('#86efac');
+    reads([['#86efac', SURFACE], ['#86efac', PAGE], ['#fdba74', SURFACE], ['#cbd5e1', SURFACE], ['#a5b4fc', SURFACE], [MUTED, SURFACE], [INK, PAGE], [INK, GREEN], [INK, ORANGE], [INK, SLATE],
+      ['#fdba74', ORANGE], [MUTED, GREEN], [MUTED, ORANGE], [INK, mix('#eab308', 20, SURFACE)], [INK, mix('#f59e0b', 18, SURFACE)]], 4.5);
+    reads([['#4ade80', SURFACE], ['#fb923c', SURFACE], ['#94a3b8', SURFACE], ['#facc15', mix('#eab308', 20, SURFACE)], ['#ffffff', '#1f7a4d'], ['#ffffff', '#a8490c']], 3);
+  });
+  test('the trace answer card, its line numbers and the run log', () => {
+    const answer = mix('#f59e0b', 10, SURFACE);
+    expect(value(trace, `${D}.trace-answer-story`, 'color')).toBe('#e7c98f');
+    expect(value(trace, `${D}.trace-player[data-wide] .trace-panel>.trace-answer`, 'background')).toBe('color-mix(in srgb,#f59e0b 10%,var(--color-surface))');
+    expect(value(trace, `${D}.trace-runlog-lines`, 'background')).toBe('var(--color-background)');
+    reads([['#e7c98f', answer], [INK, answer], [MUTED, answer], [MUTED, mix('#000000', 45, PAGE)], [MUTED, PAGE], ['#86efac', PAGE], ['#fdba74', ORANGE], [INK, ORANGE]], 4.5);
+  });
+  test('the stepper’s pills, the eyebrow and the Blockly palette', () => {
+    expect(value(map, `${D}.py-map li[data-done]:not([data-now])>*`, 'color')).toBe('#bbf7d0');
+    expect(value(map, `${D}.py-map li[data-star]:not([data-now])>*`, 'color')).toBe('#fcd34d');
+    expect(value(map, `${D}.py-map li[data-now] .py-map-count`, 'color')).toBe('var(--color-on-primary,#15213a)');
+    // The eyebrow takes the primary, which ThemeSync keeps at 4.5:1 on the surface, the page and the soft tint (above).
+    expect(value(app, `${D}.eyebrow`, 'color')).toBe('var(--color-primary)');
+    // The Blockly canvas stays light (#ddd palette), so the editor keeps the light ink.
+    expect(value(blocks, `${D}.block-editor`, 'color')).toBe('#1b2440');
+    reads([[MUTED, mix(INK, 10, SURFACE)], ['#bbf7d0', GREEN], ['#bbf7d0', SURFACE], ['#fcd34d', mix('#f59e0b', 16, SURFACE)], ['#fcd34d', SURFACE], ['#15213a', '#b9a0f0'], ['#1b2440', '#dddddd']], 4.5);
+    reads([['#94a3b8', SURFACE], ['#4ade80', SURFACE], ['#fbbf24', SURFACE]], 3);
+  });
+  test('the Luau mission list and the run’s error lines', () => {
+    expect(['.luau-run-error', '.luau-missing', '.luau-error'].map(selector => value(luau, D + selector, 'color'))).toEqual(['#fdba74', '#fdba74', '#fca5a5']);
+    reads([['#86efac', SURFACE], ['#fdba74', SURFACE], ['#fca5a5', SURFACE], ['#fdba74', PAGE], ['#fca5a5', PAGE]], 4.5);
+  });
+  test('light mode is unchanged', () => {
+    // 13 Nov (Owner run-now fixes, tokens only): the code box takes the paper token (#fbf8f3), was a fixed #fbf8f2.
+    expect(value(steps, '.py-code', 'background')).toBe('var(--paper)');
+    expect(value('courses/posn/src/pycode/pycode.css', '.pc-goal code', 'color')).toBe('#1f7a4d');
+    expect(value(trace, '.trace-answer-story', 'color')).toBe('#6b5b3e');
+    expect(value(map, '.py-map li[data-done]>*', 'color')).toBe('#1f7a4d');
+    expect(value(app, '.eyebrow', 'color')).toBe('#63429e');
+    expect(value(luau, '.luau-error', 'color')).toBe('#b42318');
   });
 });

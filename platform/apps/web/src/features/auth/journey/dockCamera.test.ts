@@ -33,7 +33,7 @@ beforeAll(async () => {
 afterAll(() => disposeModels([hull.scene, traveller.scene, dock.scene]));
 
 // Real CSS scene sizes: desktop/tablet subtract 76px header; phone subtracts66px.
-const sizes = [[1440, 824], [834, 1036], [390, 778], [360, 734]] as const;
+const sizes = [[1440, 824], [834, 1036], [768, 948], [390, 778], [360, 734]] as const;
 function cameraFor(width: number, height: number) {
   const camera = new THREE.PerspectiveCamera(48, width / height, .1, 240);
   const framing = dockArrivalCamera(new THREE.Vector3(), camera.aspect, camera.fov);
@@ -88,6 +88,11 @@ describe('Dock arrival framing with the actual packed boat and passenger', () =>
           expect(boatBox.max.y).toBeLessThan(height * .8);
         }
         expect(passenger.getSize(new THREE.Vector2()).y).toBeGreaterThan(38);
+      }
+      if (camera.aspect >= .6 && camera.aspect < 1.2) {
+        // Tablet portrait: the whole dock island stays on screen (gate S fix 8: it was cut at the left edge).
+        const island = screenBounds(dock.scene, camera, width, height);
+        expect(island.min.x).toBeGreaterThan(0); expect(island.max.x).toBeLessThan(width);
       }
       const ray = new THREE.Raycaster(new THREE.Vector3(0, 4, 1.2), new THREE.Vector3(0, -1, 0));
       dock.scene.updateMatrixWorld(true);

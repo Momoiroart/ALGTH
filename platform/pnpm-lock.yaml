@@ -59,6 +59,9 @@ importers:
       '@algorithmics/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@fontsource/jetbrains-mono':
+        specifier: 5.3.0
+        version: 5.3.0
       '@fontsource/mitr':
         specifier: 5.3.0
         version: 5.3.0
@@ -69,6 +72,9 @@ importers:
         specifier: 5.3.0
         version: 5.3.0
       '@fontsource/nunito':
+        specifier: 5.3.0
+        version: 5.3.0
+      '@fontsource/sarabun':
         specifier: 5.3.0
         version: 5.3.0
       '@supabase/supabase-js':
@@ -166,6 +172,9 @@ importers:
       '@algorithmics/stage3d':
         specifier: workspace:*
         version: link:../../packages/stage3d
+      '@algorithmics/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
       '@codemirror/autocomplete':
         specifier: 6.20.3
         version: 6.20.3
@@ -234,8 +243,8 @@ importers:
         specifier: 1.2.3
         version: 1.2.3
       lucide-react:
-        specifier: 0.468.0
-        version: 0.468.0(react@19.3.0)
+        specifier: 1.48.0
+        version: 1.48.0(react@19.3.0)
       pyodide:
         specifier: 314.0.7
         version: 314.0.7
@@ -278,6 +287,10 @@ importers:
       react:
         specifier: ^19.3.0
         version: 19.3.0
+    devDependencies:
+      react-dom:
+        specifier: 19.3.0
+        version: 19.3.0(react@19.3.0)
 
 packages:
 
@@ -380,6 +393,9 @@ packages:
       '@noble/hashes':
         optional: true
 
+  '@fontsource/jetbrains-mono@5.3.0':
+    resolution: {integrity: sha512-fqDfB5I9f1p1TV486aUgB9t8zP84P0O1FtQR5Ol9vjwPy+S+EIGlVYm1cvj2W5shcZMTg2nZFdVMoH5wFu8a1A==}
+
   '@fontsource/mitr@5.3.0':
     resolution: {integrity: sha512-94SSDRpCqQppyPist8DRrF02iu0ri9i0SJ8X7WtKvUpV8d2aSLBhZdT6i9YIoEgbGzZED88YiJ2ph1RrlhOavQ==}
 
@@ -391,6 +407,9 @@ packages:
 
   '@fontsource/nunito@5.3.0':
     resolution: {integrity: sha512-vw9TaTQJ/zpEpKrsODuPmOvaVjXgdda6B+xXA4YqjrdeJ62MLgVoDerdRXFQHyBnSCt2yQ2nHKCHPP/Pv7Xq4Q==}
+
+  '@fontsource/sarabun@5.3.0':
+    resolution: {integrity: sha512-8GWxnEIG9g/2JlZxU+APaVwipcLMkZkBps9N1tEyBxXWaJEnAtHpuaDYmFVG7lzTgr28orG7//htD/rfxDlfFg==}
 
   '@jridgewell/resolve-uri@3.1.2':
     resolution: {integrity: sha512-bRISgCIjP20/tbWSPWMEi54QVPRZExkuD9lJL+UIxUKtwVJA8wW1Trb1jMs1RFXo1CBTNZ/5hpC9QvmKWdopKw==}
@@ -995,11 +1014,6 @@ packages:
   luau-web@1.4.0:
     resolution: {integrity: sha512-IZPMHMRBlM3bKYUnzwoptqIzSf7F5ZjuUeYpColLydq+2D6LucUKUEhViEMBD1r5gTEh/AV0bvuzTcis+KXfkQ==}
 
-  lucide-react@0.468.0:
-    resolution: {integrity: sha512-6koYRhnM2N0GGZIdXzSeiNwguv1gt/FAjZOiPl76roBi3xKEXa4WmfpxgQwTTL4KipXjefrnf3oV4IsYhi4JFA==}
-    peerDependencies:
-      react: ^16.5.1 || ^17.0.0 || ^18.0.0 || ^19.0.0-rc
-
   lucide-react@1.48.0:
     resolution: {integrity: sha512-R0CIKY/fXiC6y9xRBADgsK+VW2p/pcTJOMhLZf1T+uG+vJUvyUR02nGOgmIIC7MPkiNK4Ox8QDnbqF8rJYWPZQ==}
     peerDependencies:
@@ -1390,6 +1404,8 @@ snapshots:
     optionalDependencies:
       '@noble/hashes': 1.8.0
 
+  '@fontsource/jetbrains-mono@5.3.0': {}
+
   '@fontsource/mitr@5.3.0': {}
 
   '@fontsource/noto-sans-thai-looped@5.3.0': {}
@@ -1397,6 +1413,8 @@ snapshots:
   '@fontsource/noto-sans-thai@5.3.0': {}
 
   '@fontsource/nunito@5.3.0': {}
+
+  '@fontsource/sarabun@5.3.0': {}
 
   '@jridgewell/resolve-uri@3.1.2': {}
 
@@ -1819,10 +1837,6 @@ snapshots:
   lru-cache@11.5.3: {}
 
   luau-web@1.4.0: {}
-
-  lucide-react@0.468.0(react@19.3.0):
-    dependencies:
-      react: 19.3.0
 
   lucide-react@1.48.0(react@19.3.0):
     dependencies:

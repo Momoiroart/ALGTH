@@ -347,7 +347,8 @@ export function dressStop(assets: StopAssets, island: THREE.Group): StopLife {
       const actor = scope.addActor(assets.models.mok, 1.75, 0, 1.2); actor.name = 'mok-friend'; actor.position.y = .75;
       return { actor, slimes: [], gardenActive: false, setOutlines: scope.setOutlines, dispose: scope.dispose,
         tick(seconds, _delta, frozen, focus, _demo, _taps, pointer = new THREE.Vector2()) {
-          if (!frozen && focus === null) { actor.position.y = .75 + Math.sin(seconds * .7) * .09; actor.rotation.y = Math.sin(seconds * .35) * .08 + pointer.x * .12; }
+          // Mok floats in the mist and looks around (gate S #6: visibly alive at the sign-in stop, not a still).
+          if (!frozen && focus === null) { actor.position.y = .75 + Math.sin(seconds * 1.1) * .17; actor.rotation.y = Math.sin(seconds * .45) * .22 + pointer.x * .12; actor.rotation.z = Math.sin(seconds * .9) * .05; }
         },
       };
     }

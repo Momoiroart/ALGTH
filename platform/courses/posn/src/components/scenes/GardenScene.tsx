@@ -24,7 +24,7 @@ import { worldOf, type World } from '../../stage/world.ts';
 import type { DirectorStage } from './beat.ts';
 import type { Garden3D, GardenLayout, GardenModelUrls } from './garden3d.ts';
 import { island3d } from './islandGate.ts';
-import { still, useLiveLine } from './beat.ts';
+import { liteMoves, still, useLiveLine } from './beat.ts';
 import { VAR_COLOURS as COLOURS } from './colours.ts';
 
 /** The beds drawn at once (brief R10): the latest ones; older beds show as "⋮" (no count). */
@@ -105,11 +105,11 @@ function SeedFlight({ run, to }: { run: { n: number; from: string; row: number }
 /**
  * Tumtum, B' (v2 plan 10.2 item 1; GPT G1 sprites): the Director picks the clip, never a value. Highlight shows the rest
  * pose; the neutral act is dig then plant (a step or a new outer round) or one drip (any other line); the react is fits
- * for a checked fits, look for a look again and the rest pose for saved or pattern; idle loops its breath and blink. Lite,
- * calm, reduced motion and the server keep the approved flat master, and those never fetch a sheet.
+ * for a checked fits, look for a look again and the rest pose for saved or pattern; idle loops its breath and blink. Lite
+ * (whose flat garden moves by CSS, Lite A), calm, reduced motion and the server keep the approved flat master and never fetch a sheet.
  */
 function TumtumSprite({ phase, act, verdict, pose, friend }: { phase: string; act: string | null; verdict: string | null; pose: Pose; friend?: FriendState }) {
-  const [moving] = useState(() => !still());
+  const [moving] = useState(() => !still() && !liteMoves());
   const [now, setNow] = useState(0);
   const since = useRef(0);
   // The clock restarts with each phase; finite clips run on frames, idle at its own 6 fps, paused while the tab is hidden.
@@ -213,7 +213,7 @@ function CoachLine({ text, unseen = false }: { text: string; unseen?: boolean })
   const [shown, setShown] = useState(text);
   const spoken = useLiveLine(text);
   useEffect(() => {
-    if (!text || still()) { setShown(text); return; }
+    if (!text || still() || liteMoves()) { setShown(text); return; }
     const parts = graphemes(text); let k = 0; setShown('');
     const timer = setInterval(() => { k += 1; setShown(parts.slice(0, k).join('')); if (k >= parts.length) clearInterval(timer); }, 28);
     return () => clearInterval(timer);

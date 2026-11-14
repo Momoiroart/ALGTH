@@ -1,0 +1,87 @@
+{
+  "renderer": "Blender Cycles 32 samples, ortho camera framed on both poses (standing = idle mid frame, action = celebrate or hop peak), transparent 384px; cut to a shared 320px square; eyes and mouth painted out (Laplace fill); WebP quality 88",
+  "reproduce": "decode the runtime GLBs (scripts/art/characters-r2/decode_for_inspection.mjs), then\n  blender -b -P scripts/art/lite-2d/states.py -- <decoded> <renders>\n  python scripts/art/lite-2d/analyze.py <renders> <cut> wun young tumtum tao mok\n  python scripts/art/lite-2d/blank.py --cut <cut>",
+  "faceAnchors": "scripts/art/lite-2d/face-anchors.json (320-space; the face layer uses the same numbers)",
+  "assets": [
+    {
+      "file": "wun-standing.webp",
+      "sha256": "cc35849ed46db38036221836a649d63eef84ab98cf1110bceac3dbc5fadfa4f8",
+      "bytes": 9748,
+      "cutSha256": "97484ca696419766720f7434ea8286f462ac84d1bb1973ba68d9ef9f928d2d71",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "file": "wun-action.webp",
+      "sha256": "544d9fa239ea1b575e7fa412b67e70296fce3e872fe4da8d3255f06c8eb03f93",
+      "bytes": 9660,
+      "cutSha256": "7a5b4bb85e95d955119dc7dff11127c7fe60dc95a8e85cdc7ad7e6d184b94dd2",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "file": "young-standing.webp",
+      "sha256": "e109367b24b377d8b8558024277610c0fe7e7f06fa100efc329f989c7d508692",
+      "bytes": 4116,
+      "cutSha256": "1da8b06162ec50ff14bdfab628a711230cd16db5f440c8085664640400ba69ca",
+      "width": 160,
+      "height": 160
+    },
+    {
+      "file": "young-action.webp",
+      "sha256": "d2ee742085e701592ae804c54cf3f1020db08bd77d948a2ed4f616d9bfbc5c33",
+      "bytes": 4320,
+      "cutSha256": "70a58d89a15f5e26af0c1f8f43172913a5a77ff3318b982efbb63709d94cc4fe",
+      "width": 160,
+      "height": 160
+    },
+    {
+      "file": "tumtum-standing.webp",
+      "sha256": "bed57427ca85d59c54388c675ee25662d23aa873d01256718c20740f6f542034",
+      "bytes": 12918,
+      "cutSha256": "8a7626646ba99a51c64186e9a6e1de4af50098808b6b80b03adcd853f8ca2470",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "file": "tumtum-action.webp",
+      "sha256": "a9038e98f2515a5b7ed2c4ae447c17448cbfc157bd2f21b2d080c933b0970e66",
+      "bytes": 12264,
+      "cutSha256": "061971ff388e99e44b98595f5f997fd7747e138239f16660992aa740a0086887",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "file": "tao-standing.webp",
+      "sha256": "e05ca5fb4f77d3328ead0f3e976b4e36d06afbeba795e1b889a8f9c627fc62af",
+      "bytes": 12858,
+      "cutSha256": "0125f8d30a025e889088fe1c2cc4135e351a7b43ef42f0b0aabc019780b97b36",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "file": "tao-action.webp",
+      "sha256": "51c70bfc9c5c48866205c5419eb2150515affd7a5712c777e036197f1e2ad287",
+      "bytes": 13226,
+      "cutSha256": "383ec3942a1654b82c26f3a030ed3b41f6bf0966b0cbf52fc0bf3e18c437ac0d",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "file": "mok-standing.webp",
+      "sha256": "c4e9046642244e1fddf284b168094a29baac02c9634598265409835d0074fcad",
+      "bytes": 10582,
+      "cutSha256": "a1a18415ed2192e77684549ec7d37cc3dea185eae01477e0b308ef42aaf45315",
+      "width": 320,
+      "height": 320
+    },
+    {
+      "file": "mok-action.webp",
+      "sha256": "f66bff2cf2ddd7d7057132b1e152f50c0e5c558df8a6cc9b6e1d3478362b2619",
+      "bytes": 10790,
+      "cutSha256": "67d849c7d42643b3cdc688d7b9d74ead34fb648839b906260af5191989198be9",
+      "width": 320,
+      "height": 320
+    }
+  ]
+}

@@ -1,7 +1,7 @@
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { sessionTypeArgs, canMoveMySession, moveMineArgs, moveMineErrorText, moveMinePanel, moveMineRange, bangkokInput, cutoverInputMin, bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, canChangeSessionType, filterCalendarSessions, filtersEscape, freshReport, groupSessionsByDay, isValidCalendarMonth, monthDays, moveErrorText, shiftMonth, typeErrorText } from './calendarModel';
+import { sessionTypeArgs, canMoveMySession, moveMineArgs, moveMineErrorText, moveMinePanel, moveMineRange, bangkokInput, cutoverInputMin, bangkokDay, bangkokMonth, bangkokMonthBounds, canChangeSession, canChangeSessionType, editLockedReason, filterCalendarSessions, filtersEscape, freshReport, groupSessionsByDay, isValidCalendarMonth, monthDays, moveErrorText, shiftMonth, typeErrorText } from './calendarModel';
 import { calendarEn } from '../../i18n/calendar.en';
 import { calendarTh } from '../../i18n/calendar.th';
 import { SessionCalendar } from './SessionCalendar';
@@ -165,6 +165,15 @@ describe('changing a session (move-then-report)', () => {
     expect(freshReport({ isSuccess: false, isFetching: false, data: undefined })).toBeUndefined();
     expect(canChangeSession(past, now, freshReport({ isSuccess: true, isFetching: true, data: null }))).toBe(false);
   });
+  it('names why the edit tools are hidden; a cancelled meeting never waits for its (unread) report (r2.7 #3)', () => {
+    expect(editLockedReason({ ...past, status: 'cancelled' }, now, undefined)).toBe('cancelled');
+    expect(editLockedReason({ ...future, status: 'cancelled' }, now, undefined)).toBe('cancelled');
+    expect(editLockedReason(past, now, undefined)).toBeUndefined();
+    expect(editLockedReason(past, now, 'submitted')).toBe('report');
+    expect(editLockedReason(future, now, 'approved')).toBe('report');
+    expect(editLockedReason(past, now, null)).toBeNull();
+    expect(editLockedReason(future, now, null)).toBeNull();
+  });
   it('lets the type change until the report is approved, and waits for a fresh check (R-T)', () => {
     expect(canChangeSessionType(past, null)).toBe(true);
     expect(canChangeSessionType(past, 'submitted')).toBe(true);
@@ -176,8 +185,19 @@ describe('changing a session (move-then-report)', () => {
       expect(typeErrorText({ code: '42501', message: 'Session has an approved log' }, copy, fallback)).toBe(copy.typeApproved);
       expect(typeErrorText({ message: 'Pay period is locked' }, copy, fallback)).toBe(copy.typeLocked);
       expect(typeErrorText({ code: '42501', message: 'Session unavailable' }, copy, fallback)).toBe(copy.sessionChanged);
+      expect(typeErrorText({ code: '55000', message: 'Charged meeting cannot change to or from a make-up' }, copy, fallback)).toBe(copy.typeCharged);
+      expect(copy.typeCharged).not.toBe('');
+      expect(typeErrorText({ code: '55000', message: 'Charged round: meeting cannot change to or from a make-up or catch-up' }, copy, fallback))
+        .toBe(copy.typeRoundCharged);
+      expect(copy.typeRoundCharged).not.toBe(copy.typeCharged);
       expect(typeErrorText({ code: '22023', message: 'Invalid session type' }, copy, fallback)).toBe('fallback');
+      // Cards 3a/4c: the neutral fee-record lock, worded without the decision; nothing was saved.
+      expect(typeErrorText({ code: '55000', message: 'Locked by a fee record. Ask a finance admin.' }, copy, fallback)).toBe(copy.typeFeeLocked);
+      expect(copy.typeFeeLocked).toMatch(copy === calendarEn ? /Ask a finance admin\. Nothing was saved\.$/ : /ระบบยังไม่ได้บันทึก$/);
     }
+    // A copy without the key leaves the lock to the general message.
+    const older = { ...calendarEn, typeFeeLocked: undefined };
+    expect(typeErrorText({ message: 'Locked by a fee record. Ask a finance admin.' }, older, fallback)).toBe('fallback');
   });
   it('words the change refusals for a move, in both languages (P3 #2)', () => {
     const fallback = () => 'fallback';
@@ -289,8 +309,10 @@ describe("R-T wiring (Claude 06:21 web #5, #6)", () => {
     expect(sessionTypeArgs('s1', form)).toEqual({ p_session: 's1', p_kind: 'intro', p_pay_kind: 'IL' });
   });
   it('words the IL refusal, and keeps the other refusals', () => {
-    const copy = { typeApproved: 'a', typeLocked: 'b', sessionChanged: 'c', typeIlMinutes: 'd' };
+    const copy = { typeApproved: 'a', typeLocked: 'b', sessionChanged: 'c', typeIlMinutes: 'd', typeCharged: 'e', typeRoundCharged: 'f' };
     expect(typeErrorText({ code: '22023', message: 'IL needs 60 minutes' }, copy, () => 'x')).toBe('d');
+    expect(typeErrorText({ code: '55000', message: 'Charged meeting cannot change to or from a make-up' }, copy, () => 'x')).toBe('e');
+    expect(typeErrorText({ code: '55000', message: 'Charged round: meeting cannot change to or from a make-up or catch-up' }, copy, () => 'x')).toBe('f');
     expect(typeErrorText({ code: '42501', message: 'Session has an approved log' }, copy, () => 'x')).toBe('a');
     expect(typeErrorText({ code: '23P01' }, copy, () => 'x')).toBe('x');
   });

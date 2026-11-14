@@ -498,14 +498,15 @@ select is((select string_agg(r||'='||has_function_privilege(r,oid,'execute'),','
  'anon=false,authenticated=false,service_role=true,public=false','only service_role may execute it (not anon, authenticated or PUBLIC)');
 
 -- E7 can delete the Auth user only if nothing blocks the cascade. Pin 1, the pupil side (Claude 20:37): every FK on
--- student_profiles that does not cascade. K19 deletes all ten tables; a new one fails here until K19 handles it.
+-- student_profiles that does not cascade. K19 deletes all eleven tables (pupil_leaves since A2b card 2, 15c); a new one
+-- fails here until K19 handles it.
 select is((select string_agg(x,',' order by x collate "C") from (select c.conrelid::regclass::text||'('||
   (select string_agg(a.attname,',' order by k.i) from unnest(c.conkey) with ordinality k(n,i) join pg_attribute a on a.attrelid=c.conrelid and a.attnum=k.n)||')/'||c.confdeltype::text x
   from pg_constraint c where c.contype='f' and c.confrelid='public.student_profiles'::regclass and c.confdeltype<>'c') s),
  'activity_events(org_id,student_id)/a,code_snapshots(org_id,student_id)/a,inventory(org_id,student_id)/a,lesson_progress(org_id,student_id)/a,'||
- 'notebook_entries(org_id,student_id)/a,predictions(org_id,student_id)/a,student_achievements(org_id,student_id)/a,teacher_notes(org_id,student_id)/a,'||
- 'world_placements(org_id,student_id)/a,xp_ledger(org_id,student_id)/a',
- 'pin: exactly these ten pupil-side FKs on student_profiles block a delete, and K19 clears them');
+ 'notebook_entries(org_id,student_id)/a,predictions(org_id,student_id)/a,pupil_leaves(org_id,student_id)/r,student_achievements(org_id,student_id)/a,'||
+ 'teacher_notes(org_id,student_id)/a,world_placements(org_id,student_id)/a,xp_ledger(org_id,student_id)/a',
+ 'pin: exactly these eleven pupil-side FKs on student_profiles block a delete, and K19 clears them');
 -- Pin 2: every FK on profiles that does not cascade is a staff column (a roster_only pupil holds only the student
 -- role, so none can point at one). The list is the Phase 2 staff list (design r2 3.6) plus Relief's R5 migration_runs.
 select is((select coalesce(string_agg(x,',' order by x collate "C"),'') from (select c.conrelid::regclass::text||'('||
@@ -523,7 +524,9 @@ select is((select coalesce(string_agg(x,',' order by x collate "C"),'') from (se
    -- Row 4 (20261024090000): the admin who sent a teaching log back.
    'teaching_log_reviews(org_id,reviewer_id)',
    -- Card 13 (20261027100000): the admin who asked a teacher, in the app, to write missing reports.
-   'report_asks(org_id,asked_by)')),
+   'report_asks(org_id,asked_by)',
+   -- O35 (20261028120000): the admin who recorded a family consent tick in a class setup.
+   'class_setup_family_consents(actor_id)')),
  '','pin: no FK on profiles blocks a delete except the known staff columns');
 select is((select string_agg(c.conrelid::regclass::text||'->'||c.confrelid::regclass::text||'/'||c.confdeltype::text,',' order by c.conrelid::regclass::text collate "C")
   from pg_constraint c where c.contype='f' and (
@@ -666,6 +669,10 @@ update public.classes set previous_teacher_id='00000000-0000-4000-8000-000000000
 insert into public.class_setup_requests(org_id,request_id,actor_id,class_id,expected_rows,payload_hash) values
  ('11111111-1111-4111-8111-111111111111','c4000000-0000-4000-8000-000000000c01','00000000-0000-4000-8000-000000000001',
   'c1000000-0000-4000-8000-000000000c01',0,repeat('a',64));
+-- O35: one family's consent tick on that setup, recorded by the admin.
+insert into public.class_setup_family_consents(org_id,request_id,parent_key,row_ids,consent_version,actor_id) values
+ ('11111111-1111-4111-8111-111111111111','c4000000-0000-4000-8000-000000000c01','parent:synthetic-c56',
+  array['c4000000-0000-4000-8000-000000000c02'::uuid],'synthetic-v1','00000000-0000-4000-8000-000000000001');
 -- No storage object is needed: this transaction-only row exercises reviewed_by refusal.
 insert into slip_private.slips(org_id,id,session_id,student_id,parent_id,object_path,mime,size_bytes,status,uploaded_at,reviewed_by,reviewed_at)
  select '11111111-1111-4111-8111-111111111111','c5000000-0000-4000-8000-000000000c01',s.id,

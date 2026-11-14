@@ -32,14 +32,18 @@ select ok(not exists(select 1 from import_rpc_contract
  'every read/write RPC is a fixed-path security definer');
 -- Fifteen (H0a 18f40626 / import run metadata 045b9bb0, Relief 6 Oct): the eleven, plus open_run_or_topup, guard_topup_item and
 -- reject_step_change (20261005120000_import_run_metadata) and reject_erased_ref_change (20261005150000_history_store).
+-- Nineteen (Relief 30 Oct, claude/history-h0c H0b c72cebf6): plus open_run_any_kind, require_history_admin, require_history_on
+-- and valid_step_result.
 select is((select string_agg(p.proname||'('||pg_get_function_identity_arguments(p.oid)||')',' ; ' order by p.proname collate "C",pg_get_function_identity_arguments(p.oid) collate "C")
  from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname='import_private'),
  'batch_json(p_batch uuid) ; check_page(p_rows jsonb, p_keys text[]) ; guard_staging_update() ; guard_topup_item() ; '||
- 'open_run(p_org uuid, p_run uuid) ; open_run_or_topup(p_org uuid, p_run uuid) ; reject_erased_ref_change() ; reject_import_mutation() ; '||
+ 'open_run(p_org uuid, p_run uuid) ; open_run_any_kind(p_org uuid, p_run uuid) ; open_run_or_topup(p_org uuid, p_run uuid) ; '||
+ 'reject_erased_ref_change() ; reject_import_mutation() ; '||
  'reject_step_change() ; release_import_payload(p_batch uuid, p_chunks_only boolean) ; require_admin() ; '||
+ 'require_history_admin() ; require_history_on(p_org uuid) ; '||
  'retire_import_batch(p_batch uuid, p_action text, p_reason_code text) ; row_json(p_batch uuid, p_record integer, p_detail boolean) ; '||
- 'valid_column_map(p jsonb, p_header_count integer) ; valid_proposal(p jsonb)',
- 'all fifteen private helpers are inventoried by name and arguments (nine import staging; R5 open_run and check_page; the run metadata''s open_run_or_topup, guard_topup_item and reject_step_change; the history store''s reject_erased_ref_change)');
+ 'valid_column_map(p jsonb, p_header_count integer) ; valid_proposal(p jsonb) ; valid_step_result(p_result jsonb)',
+ 'all nineteen private helpers are inventoried by name and arguments (nine import staging; R5 open_run and check_page; the run metadata''s open_run_or_topup, guard_topup_item and reject_step_change; the history store''s reject_erased_ref_change; H0b''s open_run_any_kind, require_history_admin, require_history_on and valid_step_result)');
 select ok(not exists(select 1 from pg_proc p join pg_namespace n on n.oid=p.pronamespace
  cross join unnest(array['anon','authenticated','service_role']) r
  where n.nspname='import_private' and has_function_privilege(r,p.oid,'execute')),

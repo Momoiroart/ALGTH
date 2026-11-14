@@ -36,7 +36,7 @@ it('announces loading, waits for a ready arrival before its cue, and keeps sign-
     await act(async () => { bridge.callbacks!.station(2); bridge.callbacks!.loading!({index: 2, status: 'failed', arrived: true}); });
     expect(container.textContent).toContain(t.islandUnavailable);
     await click(t.retryIsland); expect(bridge.retry).toHaveBeenCalledOnce();
-    await click(t.signIn);
+    await click(t.studentDoor);
     expect(find(container, n => n.attributes.class === 'boat-journey')!.attributes['data-panel']).toBe('login');
     expect(find(container, n => n.attributes.id === 'login-identifier')).not.toBeNull();
     expect(bridge.dispose).not.toHaveBeenCalled();

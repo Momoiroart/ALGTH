@@ -12,7 +12,7 @@ import { classBrowserEn } from '../../i18n/class-browser.en';
 import type { OpsData, Row } from './useOps';
 
 // R9 wiring (Claude 02:18 R9 P3 #12): what a hosted teacher and a school with its switches off actually see.
-const site = vi.hoisted(() => ({ hosted: false, client: null as unknown }));
+const site = vi.hoisted(() => ({ hosted: false, client: null as unknown, opsError: false }));
 vi.mock('./classFacts', async (importOriginal) => ({ ...(await importOriginal<typeof import('./classFacts')>()), teacherIncomeShown: () => !site.hosted }));
 vi.mock('../../lib/backend-client', async (importOriginal) => ({
   ...(await importOriginal<typeof import('../../lib/backend-client')>()), getSupabaseClient: async () => site.client,
@@ -24,15 +24,29 @@ const empty = (): OpsData => ({
 });
 vi.mock('./useOps', async (importOriginal) => ({
   ...(await importOriginal<typeof import('./useOps')>()),
-  useOpsData: () => ({ isPending: false, isError: false, data: empty(), refetch: async () => undefined }),
+  useOpsData: () => site.opsError ? { isPending: false, isError: true, isFetching: false, data: undefined, refetch: async () => undefined }
+    : { isPending: false, isError: false, data: empty(), refetch: async () => undefined },
 }));
-afterEach(() => { site.hosted = false; site.client = null; });
+afterEach(() => { site.hosted = false; site.client = null; site.opsError = false; });
 
 const render = (path: string, node: ReactNode, client = new QueryClient()) => renderToStaticMarkup(createElement(QueryClientProvider, { client },
   createElement(MemoryRouter, { initialEntries: [path] }, createElement(AuthProvider, { locale: 'en', children: node }))));
 
 // The first render imports the whole operations page; under a full run that can pass 5 s.
 describe('R9 views', { timeout: 30_000 }, () => {
+  it('G9: says the school data could not load and offers Retry, in English and Thai', async () => {
+    const { OperationsPage } = await import('./OperationsPage');
+    const { opsTh } = await import('../../i18n/ops.th');
+    site.opsError = true;
+    const en = render('/teach/classes', createElement(OperationsPage, {}));
+    expect(en).toContain('<p role="alert">' + opsEn.loadError + '</p>');
+    expect(en).toContain('>' + opsEn.retry + '</button>');
+    const th = renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() },
+      createElement(MemoryRouter, { initialEntries: ['/teach/classes'] }, createElement(AuthProvider, { locale: 'th', children: createElement(OperationsPage, {}) }))));
+    expect(th).toContain(opsTh.loadError);
+    expect(th).toContain(opsTh.retry);
+  });
+
   it("hides a hosted teacher's My income tile and tab, and sends /teach/income home", async () => {
     const { OperationsHome } = await import('./OperationsHome');
     const { OperationsPage } = await import('./OperationsPage');
@@ -43,6 +57,8 @@ describe('R9 views', { timeout: 30_000 }, () => {
     expect(render('/teach', createElement(OperationsHome, {}))).not.toContain('href="/teach/income"');
     expect(render('/teach/classes', createElement(OperationsPage, {}))).not.toContain('href="/teach/income"');
     expect(render('/teach/income', createElement(OperationsPage, {}))).toBe('');
+    // G9: Audit is admin-only, so a teacher's /teach/audit goes home like the other admin pages.
+    expect(render('/teach/audit', createElement(OperationsPage, {}))).toBe('');
     // Admins keep pay on any site.
     expect(render('/admin', createElement(OperationsHome, { admin: true }))).toContain('href="/admin/pay"');
   });
@@ -171,7 +187,7 @@ describe('R9 views: add existing, Algonova and IDs (Claude 04:25 P3 #8)', { time
     let html = '';
     try { html = render('/admin/classes', createElement(ClassesTab, { data, admin: true, run: async () => true })); } finally { identity.mockRestore(); }
     const list = /<ul class="ops-staff-list">(.*?)<\/ul>/s.exec(html)?.[1] ?? '';
-    const row = (name: string) => [...list.matchAll(/<li>(.*?)<\/li>/gs)].map((match) => match[1]).find((item) => item.includes(name)) ?? '';
+    const row = (name: string) => [...list.matchAll(/<li\b[^>]*>(.*?)<\/li>/gs)].map((match) => match[1]).find((item) => item.includes(name)) ?? '';
     expect(row('Synthetic Self')).not.toContain('role="group"');
     expect(row('Synthetic Active')).toContain(`>${opsEn.freeze}</button>`);
     expect(row('Synthetic Active')).not.toContain(opsEn.pauseAgain);
@@ -190,7 +206,7 @@ describe('R9 views: add existing, Algonova and IDs (Claude 04:25 P3 #8)', { time
       user_roles: [...staff.map((row) => ({ user_id: row.id, role: 'teacher' })), { user_id: 't4', role: 'admin' }] };
     const rowsOf = (html: string) => {
       const list = /<ul class="ops-staff-list">(.*?)<\/ul>/s.exec(html)?.[1] ?? '';
-      return (name: string) => [...list.matchAll(/<li>(.*?)<\/li>/gs)].map((match) => match[1]).find((item) => item.includes(name)) ?? '';
+      return (name: string) => [...list.matchAll(/<li\b[^>]*>(.*?)<\/li>/gs)].map((match) => match[1]).find((item) => item.includes(name)) ?? '';
     };
     const identity = as(['admin', 'teacher']);
     try {

@@ -58,9 +58,10 @@ describe('posn-python-course.sql', () => {
     expect(rows('courses')).toHaveLength(1);
     expect(rows('course_versions').map(line => /'(posn-py-[^']+)',true\)/.exec(line)?.[1])).toEqual(['posn-py-2026-10-v1']);
     expect(rows('modules').map(line => /'(posn-py-[^']+)'/.exec(line)?.[1])).toEqual(posnModules.filter(module => module.language === 'python').map(module => module.slug));
-    // Course order: module by module, then by sort_order (100 × topic + place), as the course map sorts them.
-    const order = lessons.map(sortOrder);
-    expect(order).toEqual([...order].sort((a, b) => a - b));
+    // Course order: module by module, then by sort_order (100 × topic + place), as the course map sorts them. Module order
+    // is not topic order: nested loops (topic 5) sorts at 250, after loop patterns (topic 8) at 245.
+    const order = lessons.map(line => [posnModules.find(module => module.slug === all.find(lesson => lesson.id === slugOf(line))?.module)!.sortOrder, sortOrder(line)] as const);
+    expect(order).toEqual([...order].sort((a, b) => a[0] - b[0] || a[1] - b[1]));
     expect(lessons.map(slugOf).sort()).toEqual(all.map(lesson => lesson.id).sort());
     for (const lesson of all) {
       const line = lessons.find(each => slugOf(each) === lesson.id)!;

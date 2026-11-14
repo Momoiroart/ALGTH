@@ -422,11 +422,11 @@ describe('a clean retry (the Owner, 5 Oct 14:24)', () => {
 // region that was there (empty) before the press, and a second press brings every card back.
 describe('Review before the test (M6)', () => {
   const kinds = () => (page.all().find(node => node.attributes.class === 'review-cards')?.all() ?? [])
-    .flatMap(node => (/^review-card\b/.test(node.attributes.class ?? '') ? [node.attributes['data-kind']] : node.attributes.class === 'trace-trap' ? ['trap'] : []));
+    .flatMap(node => (/^review-card\b/.test(node.attributes.class ?? '') ? [node.attributes['data-kind']] : []));
   const status = () => page.all().find(node => node.attributes.id === `${lesson.id}-before-test`);
-  it('hides the rules, the example, the code notes, the values, Try at home and the word chips, then shows them again', async () => {
+  it('hides Rule and example, Your code explained, the word chips and Try at home, then shows them again (card 8 order)', async () => {
     await open({ initialCompleted: true });
-    const all = ['remember', 'trap', 'rule', 'example', 'code', 'values', 'home', 'terms'];
+    const all = ['remember', 'rule', 'code', 'trap', 'terms', 'home'];
     expect(kinds()).toEqual(all);
     expect([button(t.beforeTest).attributes['aria-pressed'], status()?.attributes.role, status()?.textContent]).toEqual(['false', 'status', '']);
     await press(button(t.beforeTest));

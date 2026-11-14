@@ -110,6 +110,16 @@ export function canChangeSession(session: Row, now: number, report: 'submitted' 
   return new Date(session.starts_at).getTime() > now || report === null;
 }
 
+/** Why an admin sees no edit tools on a meeting, or null when the tools show. A cancelled meeting (with or without a
+ *  replacement, open or closed) says so at once: its report is never read. For a scheduled one the reason waits for a
+ *  fresh report answer (undefined while unknown), so a stale or loading read never shows the wrong reason. */
+export function editLockedReason(session: Row, now: number, report: 'submitted' | 'approved' | null | undefined): 'cancelled' | 'report' | 'past' | null | undefined {
+  if (session.status !== 'scheduled') return 'cancelled';
+  if (report === undefined) return undefined;
+  if (canChangeSession(session, now, report)) return null;
+  return report ? 'report' : 'past';
+}
+
 /** R-T (MIGRATION_PLAN 7.3): a meeting's type can change until its report is approved (approval sets the pay); a
  *  submitted report can still change. `report` as for canChangeSession: unknown (undefined) keeps the panel closed. */
 export function canChangeSessionType(session: Row, report: 'submitted' | 'approved' | null | undefined): boolean {
@@ -147,11 +157,15 @@ export const sessionTypeArgs = (sessionId: string, form: { get(name: string): un
   ({ p_session: sessionId, p_kind: String(form.get('kind') ?? ''), p_pay_kind: String(form.get('payKind') ?? '') });
 
 /** set_session_type's refusals, as the type panel words them; anything else falls back to the caller's wording. */
-export function typeErrorText(error: { code?: string; message?: string }, copy: Record<'typeApproved' | 'typeLocked' | 'sessionChanged' | 'typeIlMinutes', string>,
+export function typeErrorText(error: { code?: string; message?: string },
+  copy: Record<'typeApproved' | 'typeLocked' | 'sessionChanged' | 'typeIlMinutes' | 'typeCharged' | 'typeRoundCharged', string> & { typeFeeLocked?: string },
   fallback: (error: { code?: string; message?: string }) => string): string {
   const known: Record<string, string> = {
     'Session has an approved log': copy.typeApproved, 'Pay period is locked': copy.typeLocked, 'Session unavailable': copy.sessionChanged,
-    'IL needs 60 minutes': copy.typeIlMinutes,
+    'IL needs 60 minutes': copy.typeIlMinutes, 'Charged meeting cannot change to or from a make-up': copy.typeCharged,
+    'Charged round: meeting cannot change to or from a make-up or catch-up': copy.typeRoundCharged,
+    // o47_decision_guard (cards 3a/4c): neutral on purpose, so an admin outside finance never learns the decision itself.
+    ...(copy.typeFeeLocked ? { 'Locked by a fee record. Ask a finance admin.': copy.typeFeeLocked } : {}),
   };
   return Object.hasOwn(known, error.message ?? '') ? known[error.message!] : fallback(error);
 }

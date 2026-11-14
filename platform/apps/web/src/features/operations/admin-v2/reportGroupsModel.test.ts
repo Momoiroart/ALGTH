@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { OpsData } from '../useOps';
-import { adminReportGroups, daysSince, fixDaysLeft, inReportFilter, missingByTeacher, shiftPeriod } from './reportGroupsModel';
+import { adminReportGroups, daysSince, fixDaysLeft, inReportFilter, missingByTeacher, shiftPeriod, teacherRowCounts } from './reportGroupsModel';
 import { logPageEn, logPageTh } from './log-audit.i18n';
 
 const now = Date.parse('2026-10-26T12:00:00Z');
@@ -27,6 +27,17 @@ describe('admin Reports groups (step 1)', () => {
   it('keeps one row per teacher, oldest meeting first, oldest gap first', () => {
     const rows = missingByTeacher(adminReportGroups(data, now).missing);
     expect(rows.map(r => [r.teacherId, r.sessions.map(s => s.id)])).toEqual([['t1', ['draft', 'none']], ['t2', ['other']]]);
+  });
+
+  it('gives each teacher the number of rows the list shows: waiting reports listed, one not-written row, sent back (G9 minor 3)', () => {
+    const { back, missing } = adminReportGroups(data, now);
+    const waiting = [report('sent', 't1', 'submitted'), report('extra', 't3', 'submitted')] as never[];
+    // t1: 1 waiting + 1 row for 2 unwritten meetings (the old number was 3, one per meeting). t2: 1 row + 2 sent back.
+    expect(Object.fromEntries(teacherRowCounts(waiting, () => true, missing, back))).toEqual({ t1: 2, t2: 3, t3: 1 });
+    // A group that lists none of t3's reports leaves t3's button at 0; not written and sent back do not follow the group.
+    expect(Object.fromEntries(teacherRowCounts(waiting, l => l.author_id === 't1', missing, back))).toEqual({ t1: 2, t2: 3, t3: 0 });
+    expect(Object.fromEntries(teacherRowCounts(waiting, () => false, missing, back))).toEqual({ t1: 1, t2: 3, t3: 0 });
+    expect([...teacherRowCounts([], () => true, [], [])]).toEqual([]);
   });
 
   it('moves between pay periods across month ends', () => {

@@ -329,7 +329,7 @@ describe('Try again’s colours', () => {
     expect(opens.every((at, k) => at >= 0 && (k === 0 || at > opens[k - 1])), `${opens}`).toBe(true);
     // And nothing wraps them: the body follows the top bar, and only the menu, closed again, comes between the body and
     // the main (Relief's 3 Oct 13:38 P3 #2: a wrapper added to the shell).
-    expect(shell).toContain('</header><AdminLookHint/><div className="app-body">');
+    expect(shell).toContain('</header><div className="app-body">');
     expect(shell.slice(opens[1] + '<div className="app-body">'.length, opens[2]).replace(/^\{showNavigation && <nav [\s\S]*<\/nav>\}$/, '')).toBe('');
     // all: unset or the like resets the ring too (Relief's 3 Oct 13:38 P3 #2).
     const ring = (body: string) => names(body).some(name => /^(?:outline(?:-style|-width|-offset|-color)?|all)$/.test(name));
@@ -349,7 +349,6 @@ describe('Try again’s colours', () => {
       'apps/web/src/lantern.css: html body :is(button, a, input, select, textarea, summary, [tabindex]):not(.auth-retry):focus-visible',
       'apps/web/src/lantern.css: html body :is(button, a, input, select, textarea, summary, [tabindex]):not(.auth-retry):focus-visible',
       'apps/web/src/lantern.css: html[data-lite] body :not(.auth-retry):focus-visible',
-      'apps/web/src/features/auth/auth.css: .login-scene button:focus-visible',
       'apps/web/src/features/family/family.css: .family-page :is(button,input,select,summary):focus-visible',
       'apps/web/src/features/operations/admin-pay-scope.css: .admin-pay-controls :focus-visible',
       'apps/web/src/features/operations/calendar.css: .calendar-dialog button:focus-visible',
@@ -381,6 +380,14 @@ describe('Try again’s colours', () => {
       'courses/posn/src/trace.css: .trace-player :where(a,button,input,textarea,summary,[tabindex]):focus-visible',
       // "Try it freely" (HKICO M3): app.css's 3px primary ring, 2px out, scoped to the sandbox.
       'courses/posn/src/blocks/blocks.css: .block-sandbox :where(button,textarea):focus-visible',
+      // The Code view's small stage (Stage FIX, Relief 27 Oct 20:31 #2): app.css's 3px primary ring, 2px out, scoped to it.
+      'courses/posn/src/pysteps.css: .py-player[data-kind=code] .pc-mini>button:focus-visible',
+      // B1 (30 Oct lesson plan): the task card's Look here ring, set only on what it points at inside the lesson player.
+      'courses/posn/src/pysteps.css: .py-player [data-look-ring]',
+      // REWORK (Owner 30 Oct 20:42): the same Look here ring, drawn inside its target so the page's clip never cuts it.
+      'courses/posn/src/lesson-rework.css: html[data-lesson-layout=rework] .py-player:not(#rw) [data-look-ring]',
+      // HKICO embedded runner (embedded): the primary 3px ring, 2px out, on zone-tab-btn, playback-btn, verdict-action-btn
+      'apps/web/src/features/student/v2/hkicoExamRunner.css: .hkico-exam-runner-embedded :is(.zone-tab-btn, .playback-btn, .verdict-action-btn):focus-visible',
     ].sort());
   });
   it('every rule that can paint Try again where it stands is pinned: its fill, label, border, fade, filter or animation (Relief 3 Oct 16:54 P3 #8)', () => {

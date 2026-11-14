@@ -1,0 +1,24 @@
+[
+  {
+    "file": "waterhole-packed.glb",
+    "bytes": 693764,
+    "triangles": 36676,
+    "primitives": 1,
+    "materials": 1,
+    "image": "image/webp",
+    "clips": [],
+    "sha256": "78ade4787007f1950bef48a79ef497d7bbe4bea83d5cd2d3a2eb1cf8651649b0",
+    "source": "waterhole.glb"
+  },
+  {
+    "file": "waterhole-low.glb",
+    "bytes": 374676,
+    "triangles": 20171,
+    "primitives": 1,
+    "materials": 1,
+    "image": "image/webp",
+    "clips": [],
+    "sha256": "2f2417bd858d72767e6a937c3e18b125a0088e0927f9c95e59e5d90d5a26b8b4",
+    "source": "waterhole.glb"
+  }
+]

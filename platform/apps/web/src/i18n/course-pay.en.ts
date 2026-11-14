@@ -7,7 +7,7 @@ export const coursePayEn = {
   base: 'Confirmed base rate', effective: 'Effective from', per: (amount: string, minutes: number) => `${amount} / ${minutes} min`,
   source: 'Rates come from confirmed Income & pay entries. Attendance, English and assistant adjustments apply when a report is approved.',
   noRate: 'No confirmed rate for this date. Meetings can still be booked; unresolved pay cannot be exported or paid.',
-  il: 'Record the real meeting length. IL pay expects 60 minutes; another length is flagged for admin review.', cud: 'CUD follows its existing pay rule and has no attendance or English bonus.',
+  il: 'Record the real meeting length. Introductory lesson pay expects 60 minutes; another length is flagged for admin review.', cud: 'After school pay follows its existing rule and has no attendance or English bonus.',
   save: 'Save pay defaults', saved: 'Pay defaults saved. Existing meetings were not changed.',
   inherited: 'Using course defaults', inheritedHelp: 'Choose a different pay rule for a special meeting. This changes new bookings only; existing meetings may have different pay inputs.',
   manualChoice: 'Meeting-specific pay choice', useDefaults: 'Use course defaults',

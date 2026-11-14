@@ -15,6 +15,9 @@ import { dockArrivalCamera } from './dockCamera';
 import { celMaterials, celShade, lookRenderer, pageLook, softRamp } from '@algorithmics/stage3d/look';
 import { livingWorld, type LivingWorld } from '@algorithmics/stage3d/world';
 
+/** Tone-mapping exposure of the sign-in dusk (the cel day look uses 1.3). */
+export const EVENING_EXPOSURE = .82;
+
 export type JourneyView = { calm: boolean; paused: boolean; sheet: boolean; signIn?: boolean; focus: number | null; held: boolean; demo?: DemoFrame | null; taps?: number[]; met?: number[] };
 export type SceneCallbacks = {
   read: () => JourneyView;
@@ -72,6 +75,23 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   const dark = material('#394b69');
   const light = material('#fff0b8', { emissive: '#ffbc5c', emissiveIntensity: 0.55 });
   const blue = material('#558e97'), water = material(ramp ? '#63c3d6' : '#6a91b5', { metalness: 0.2, roughness: 0.5 });
+  // Sign-in reads as the target picture's evening: the cel look's warm painted sky eases into the blue dusk with stars, and back on Back.
+  const celSky = ramp ? { horizon: new THREE.Color('#ffd2ae'), dusk: new THREE.Color('#8aa6ef'), zenith: new THREE.Color('#4f6bd8'), fog: new THREE.Color('#f3d9c4'), sea: new THREE.Color('#63c3d6') } : null;
+  const eveningSky = { horizon: new THREE.Color('#b7c3c9'), dusk: new THREE.Color('#627995'), zenith: new THREE.Color('#253952'), fog: new THREE.Color('#b7c3c9'), sea: new THREE.Color('#6a91b5') };
+  let evening = 0;
+  // Dusk is darker than the voyage's bright day: on sign-in the exposure eases down so the island's colours read deep
+  // and clear, as in the target picture, instead of washed pale (gate S #5).
+  const dayExposure = renderer.toneMappingExposure;
+  const setEvening = (amount: number) => {
+    if (!celSky) return;
+    evening = amount;
+    renderer.toneMappingExposure = dayExposure + (EVENING_EXPOSURE - dayExposure) * amount;
+    const uniforms = (sky.material as THREE.ShaderMaterial).uniforms;
+    for (const part of ['horizon', 'dusk', 'zenith'] as const) uniforms[part]!.value.copy(celSky[part]).lerp(eveningSky[part], amount);
+    (scene.fog as THREE.FogExp2).color.copy(celSky.fog).lerp(eveningSky.fog, amount);
+    if (scene.background instanceof THREE.Color) scene.background.copy(celSky.horizon).lerp(eveningSky.horizon, amount);
+    water.color.copy(celSky.sea).lerp(eveningSky.sea, amount);
+  };
   const cube = geometry(new THREE.BoxGeometry(1, 1, 1));
   const ball = geometry(new THREE.SphereGeometry(1, 12, 8));
   const hoopGeo = geometry(new THREE.TorusGeometry(4.6, 0.12, 5, 28));
@@ -111,6 +131,22 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   const lantern = mesh(boat, ball, light, 0, 1.35, -1.1, 0.09);
   lantern.name = 'boat-lantern-glow';
   const moon = mesh(scene, ball, light, -21, 29, -145, 5);
+  // Re-gate S #2: a world-fixed moon landed behind the "Sign in as" pills at most sizes. It now keeps one spot in the open
+  // sky: just under the measured top bar (--journey-top-end), in the gap between the place card and the doors on wide
+  // screens and on the left on narrow ones, so no pill covers it at any size or stop.
+  const moonAt = new THREE.Vector3();
+  let skyTop = 0, skyRead = -Infinity;
+  const placeMoon = (now: number, signIn: boolean) => {
+    if (now - skyRead > 500) { skyRead = now; skyTop = typeof Element !== 'undefined' && host instanceof Element ? parseFloat(getComputedStyle(host).getPropertyValue('--journey-top-end')) || 0 : 0; }
+    const h = host.clientHeight || 1, tanHalf = Math.tan(camera.fov * Math.PI / 360), far = 140;
+    const radius = moon.scale.x / far / tanHalf * h / 2;
+    const centre = Math.max((signIn ? 0 : skyTop) + 16 + radius, h * .12);
+    // Phones frame the scene with a view offset (the picture shifts up by offsetY), so place the moon in the full frustum.
+    const shift = camera.view?.enabled ? camera.view.offsetY * h / (camera.view.fullHeight || h) : 0;
+    const y = 1 - 2 * (centre + shift) / h, x = camera.aspect > 1.2 ? -.05 : -.55;
+    moonAt.set(x * tanHalf * camera.aspect * far, y * tanHalf * far, -far).applyQuaternion(camera.quaternion).add(camera.position);
+    moon.position.copy(moonAt);
+  };
   const beaconRing = mesh(islands[5]!, geometry(new THREE.RingGeometry(.95, 1, 32)), shadowMat, 0, .32, 0);
   beaconRing.rotation.x = -Math.PI / 2;
   const metLights = Array.from({ length: 4 }, (_, i) => mesh(islands[5]!, ball, light, -1.2 + i * .8, .7, 2.3, .11));
@@ -233,6 +269,8 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       if (view.signIn) {
         const frame = signInCamera(islands[index]!.position, camera.aspect, camera.fov);
         desired.copy(frame.position); facing.copy(frame.target);
+        // A slow drift around Mok keeps the sign-in island alive while you type (gate S #6); calm and Pause hold it.
+        if (!calm) { desired.x += Math.sin(elapsed * .23) * .45; desired.y += Math.sin(elapsed * .31) * .16; facing.y += Math.sin(elapsed * .4) * .06; }
       }
       if (!calm && !coarse && index === 0 && !view.sheet && view.focus === null) { facing.x += pointer.x * .25; facing.y -= pointer.y * .13; }
       if (calm || firstFrame || dirty && previousCalm) { camera.position.copy(desired); look.copy(facing); }
@@ -240,12 +278,18 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       camera.lookAt(look); // Always level: no camera roll, even when the tunnel turns.
       sky.position.copy(camera.position);
       if (living) { living.group.position.set(camera.position.x - livingFrom.x, 0, camera.position.z - livingFrom.z); if (!calm) living.tick(dt / 1000); }
-      mist.update(camera, elapsed, view.held && index === 4, dt / 1000, view.paused, view.calm);
+      // Sign-in keeps Mok's fog as a ring around him (the target picture), not a veil over the close camera (gate S #5).
+      mist.update(camera, elapsed, view.held && index === 4, dt / 1000, view.paused, view.calm, view.signIn);
       route?.update(camera.position, view.sheet);
       // Leave a comfort margin below the 90°/s ceiling when an independent observer samples frames.
       if (!calm) { const maxSpin = 75 * Math.PI / 180; spin += clamp(rail.velocity * 8, -maxSpin, maxSpin) * dt / 1000; hoops.children.forEach(h => { h.rotation.z = spin; }); }
       if (!calm) { moon.scale.setScalar(5 + (index === 5 ? Math.sin(elapsed * .6) * .06 : 0)); }
+      placeMoon(now, !!view.signIn);
       (scene.fog as THREE.FogExp2).density = fogDensity;
+      if (celSky && evening !== (view.signIn ? 1 : 0)) {
+        const to = view.signIn ? 1 : 0, next = evening + (to - evening) * (1 - Math.exp(-dt / 250));
+        setEvening(calm || Math.abs(to - next) < .002 ? to : next);
+      }
       if (assetsReady && probing && frames.length < 60) {
         frames.push(gap); probeFrames = frames.length;
         if (frames.length === 60) { tier = probeTier(frames, coarse, nav.hardwareConcurrency, nav.deviceMemory); probing = false; if (tier === 'lite') { fail(); return; } quality.limit(tier); quality.probeFrames = probeFrames; frames = []; resize(); ready(); }

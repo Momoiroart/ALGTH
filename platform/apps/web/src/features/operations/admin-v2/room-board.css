@@ -105,9 +105,17 @@
 .ops-page.admin-v2 .school-calendar-toolbar .calendar-view-options,
 .ops-page.admin-v2 .school-calendar-toolbar .calendar-day-controls,
 .ops-page.admin-v2 .school-calendar-toolbar .admin-calendar-tools { margin:0; padding:0; }
-.ops-page.admin-v2 .school-calendar-toolbar .calendar-day-controls { display:flex; flex-wrap:wrap; gap:4px; align-items:center; }
+/* G9 minor 1 (Relief): on a phone the "Choose a date" label stacks above its box, so ‹ ›, Today and the box line up on
+   their bottom edge, not on the label's middle. Where the label sits beside the box everything is 44 px tall, as before. */
+.ops-page.admin-v2 .school-calendar-toolbar .calendar-day-controls { display:flex; flex-wrap:wrap; gap:4px; align-items:flex-end; }
 .ops-page.admin-v2 .school-calendar-toolbar .calendar-day-controls label { display:flex; align-items:center; gap:8px; }
 .ops-page.admin-v2 .school-calendar-toolbar .calendar-day-controls input { min-height:44px; margin:0; }
+/* m1 (Relief 05:18): ‹ date › stays together on one line; only Today, the row's next item, wraps. On a narrow phone the
+   date box shrinks inside the group instead of pushing › onto its own line. */
+.ops-page.admin-v2 .school-calendar-toolbar .school-period-step { display:inline-flex; flex-wrap:nowrap; align-items:flex-end; gap:inherit; min-width:0; max-width:100%; }
+.ops-page.admin-v2 .school-calendar-toolbar .school-period-step > label { min-width:0; }
+.ops-page.admin-v2 .school-calendar-toolbar .school-period-step input { min-width:0; flex:1 1 auto; }
+.ops-page.admin-v2 .school-calendar-toolbar .school-period-step > button { flex-shrink:0; display:inline-flex; justify-content:center; align-items:center; }
 .ops-page.admin-v2 .school-calendar-toolbar button { min-height:44px; min-width:44px; padding:6px 10px; }
 .ops-page.admin-v2 .school-calendar-toolbar + div:not([hidden]) { padding:12px 0; }
 .ops-page.admin-v2 .admin-room-board { padding:12px; --board-lane-height:22px; }
@@ -177,9 +185,23 @@
 /* Branch labels occupy the lane gutter, never a separate full-width row. */
 .ops-page.admin-v2 .admin-room-board .admin-room-name { gap:4px; min-width:0; }
 .ops-page.admin-v2 .admin-room-board .admin-room-name .admin-room-branch {
- min-width:0; flex:1; padding:0; background:transparent; white-space:normal; overflow-wrap:anywhere;
+ min-width:0; flex:1; padding:0; background:transparent; white-space:normal; overflow-wrap:break-word;
 }
+/* L11 (A2b r2.7): a plain row label ("Room not assigned", a teacher name) wraps by word inside the 112px gutter; only a
+   single word longer than the gutter breaks. A row that carries both a branch label and a plain label (data-stacked)
+   puts the branch above the label, each at full gutter width, so neither is squeezed to one letter per line. Every
+   other row (a branch label beside a room colour) keeps its old look. */
+.ops-page.admin-v2 .admin-room-board .admin-room-name .admin-room-label { flex:1 1 0; min-width:0; max-width:100%; overflow-wrap:break-word; }
+.ops-page.admin-v2 .admin-room-board .admin-room-name[data-stacked="true"] { flex-direction:column; align-items:flex-start; justify-content:center; gap:2px; }
+.ops-page.admin-v2 .admin-room-board .admin-room-name[data-stacked="true"] > :is(.admin-room-branch,.admin-room-label) { flex:0 0 auto; max-width:100%; overflow-wrap:break-word; }
 .ops-page.admin-v2 .admin-room-board .admin-room-name .room-colour-badge { flex-shrink:0; }
+/* L11 (A2b r2.8): from 1280 px with a meeting open and no issue panel, the gutter is 68 px. There a branch label beside a
+   room badge (data-stacked=narrow) also stacks, so a branch name wraps by word instead of breaking mid-word. A stacked
+   row may be taller than its lanes: the track has a min-height, not a height, and stretches with the row (no blank band). */
+@media(min-width:1280px) {
+ .ops-page.admin-v2 .admin-room-board[data-has-selection="true"] .school-board-layout:not([data-has-panel=true]) .admin-room-name[data-stacked="narrow"] { flex-direction:column; align-items:flex-start; justify-content:center; gap:2px; }
+ .ops-page.admin-v2 .admin-room-board[data-has-selection="true"] .school-board-layout:not([data-has-panel=true]) .admin-room-name[data-stacked="narrow"] > .admin-room-branch { flex:0 0 auto; max-width:100%; }
+}
 .ops-page.admin-v2 .admin-room-board .school-board-header .school-board-tools > .school-board-count { font-size:13px; }
 .ops-page.admin-v2 .admin-room-board[lang="th"] :is(.calendar-booking-tag,.school-board-detail small,.school-board-issue-nav button,.room-colour-badge) { font-size:13px; }
 .ops-page.admin-v2 .admin-room-board .school-board-heat button {
@@ -202,9 +224,11 @@
 .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-branch button[aria-pressed=true] { background:var(--color-primary); color:var(--color-on-primary); border-color:var(--color-primary); }
 .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-lens { grid-column:5/7; grid-row:1; }
 .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-density { grid-column:5/7; grid-row:2; }
-.ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header .calendar-day-controls { grid-column:1/3; grid-row:2; flex-wrap:nowrap; }
+/* A2b minor (Relief 04:41): Today is the row's last child. Under nowrap the wider EN label pushed it past this cell, under the
+ Day/Week/Month pills, so it wraps to the next line only when the cell runs out of room (TH still fits on one line). */
+.ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header .calendar-day-controls { grid-column:1/3; grid-row:2; flex-wrap:wrap; min-width:0; }
 .ops-page.admin-v2 .admin-room-board .school-board-header .calendar-day-controls label,
-.ops-page.admin-v2 .admin-period-board .school-board-header .calendar-day-controls label { display:flex; align-items:center; gap:6px; white-space:nowrap; }
+.ops-page.admin-v2 .admin-period-board .school-board-header .calendar-day-controls label { display:flex; align-items:center; gap:12px; white-space:nowrap; }
 .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header .calendar-view-options { grid-column:3; grid-row:2; flex-wrap:nowrap; }
 .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header .admin-calendar-tools { grid-column:4; grid-row:2; }
 .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-segments { padding:2px; background:var(--color-primary-soft); border-color:var(--color-border); }
@@ -286,9 +310,32 @@
  }
  .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header :is(.school-board-title,.school-board-branch,.calendar-day-controls) { grid-column:1/-1; }
  .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header :is(.school-board-lens,.calendar-view-options,.admin-calendar-tools,.school-board-count) { grid-column:auto; }
+ /* Keep the view group and filter label out of competing half-width cells on phones. */
+ .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header :is(.calendar-view-options,.admin-calendar-tools) { grid-column:1/-1; }
  /* Count shares the lens row instead of taking its own. */
  .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header .school-board-count { justify-self:end; text-align:end; }
+ /* A1-D5: 8px between header rows and between branch chips; every header control is a full 44px target. */
+ .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) > .school-board-header { row-gap:8px; }
+ .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-branch { gap:8px; }
+ .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header :is(button,select,input) { box-sizing:border-box; min-height:44px; }
 }
+
+/* A1-D3: the admin Filters button says whether its panel is open. A2b N1: the open panel is a row of the board
+   header itself, the full width, right under the row with the Filters button (row 3 from 1280 px; below that it
+   follows the button in the auto flow), so it never opens away from its button. */
+.ops-page.admin-v2 .admin-calendar-tools button { display:inline-flex; align-items:center; gap:6px; }
+.ops-page.admin-v2 .admin-calendar-tools button svg { flex-shrink:0; transition:transform 160ms ease-out; }
+.ops-page.admin-v2 .admin-calendar-tools button[aria-expanded=true] { background:var(--color-primary-soft); border-color:var(--color-primary); color:var(--color-ink); }
+.ops-page.admin-v2 .admin-calendar-tools button[aria-expanded=true] svg { transform:rotate(180deg); }
+.ops-page.admin-v2 .school-board-header .admin-calendar-filter-panel:not([hidden]) { grid-column:1/-1; min-width:0; margin:4px 0 8px; padding:12px; border:1px solid var(--color-border); border-radius:12px; background:var(--color-surface); }
+@media(min-width:1280px) {
+ .ops-page.admin-v2 .school-board-header .admin-calendar-filter-panel:not([hidden]) { grid-row:3; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .ops-page.admin-v2 .admin-calendar-tools button svg { transition:none; }
+}
+/* A1-D4: the chosen Day/Week/Month chip in dark mode uses the admin mint, not the older purple. */
+:root[data-theme=dark] .ops-page.admin-v2 .school-calendar-toolbar .calendar-view-options [aria-pressed=true] { background:var(--color-primary-soft); border-color:var(--color-primary); color:var(--color-ink); }
 
 .school-board-teacher-badge {
   display:inline-flex; align-items:center; min-height:20px; margin-inline-start:4px; padding:0 6px;
@@ -299,20 +346,36 @@
 /* Cross-branch compare: connectors + panel (Admin V2 slice 2) */
 .admin-room-sheet { position:relative; }
 .school-board-links { position:absolute; inset:0; pointer-events:none; }
-.school-board-link { position:absolute; width:3.5px; border-left:3.5px solid var(--board-muted); filter:drop-shadow(0 0 2px var(--board-paper)); }
-.school-board-link::before, .school-board-link::after { content:''; position:absolute; left:-4.75px; width:10px; height:10px; border-radius:50%; background:var(--board-muted); }
-.school-board-link::before { top:-5px; }
-.school-board-link::after { bottom:-5px; }
-.school-board-link[data-kind="overlap"] { border-left-style:dashed; border-left-color:var(--board-danger); }
-.school-board-link[data-kind="overlap"]::before, .school-board-link[data-kind="overlap"]::after { background:var(--board-danger); }
-.school-board-link[data-kind="overlap"][data-approved="true"] { border-left-color:var(--board-muted); }
-.school-board-link[data-kind="overlap"][data-approved="true"]::before, .school-board-link[data-kind="overlap"][data-approved="true"]::after { background:var(--board-muted); }
-.school-board-link[data-kind="travel"] { border-left-style:dotted; border-left-color:var(--board-cover); }
-.school-board-link[data-kind="travel"]::before, .school-board-link[data-kind="travel"]::after { background:var(--board-cover); }
-.school-board-link[data-kind="backToBack"] { border-left-style:dotted; }
-.school-board-link em { position:absolute; top:-10px; left:12px; padding:2px 6px; background:var(--board-paper); border:1px solid var(--board-ink); border-radius:12px; font-style:normal; font-size:13px; line-height:1.4; white-space:nowrap; color:var(--board-ink); font-weight:600; }
-.school-board-link[data-kind="overlap"] em { border-color:var(--board-danger); color:var(--board-danger); }
-.school-board-link[data-kind="travel"] em { border-color:var(--board-cover); color:var(--board-cover); }
+/* Card a9-calendar: one thick line per overlap; the style and the label say why (room, teacher, travel). */
+.school-board-link { --link:var(--board-ink); position:absolute; width:6px; border-left:6px solid var(--link); filter:drop-shadow(0 0 2px var(--board-paper)); transform-origin:top; animation:school-link-draw 240ms cubic-bezier(.22,1,.36,1) both; }
+.school-board-link::before, .school-board-link::after { content:''; position:absolute; left:-10px; width:14px; height:14px; border-radius:50%; background:var(--link); border:2px solid var(--board-paper); }
+.school-board-link::before { top:-7px; }
+.school-board-link::after { bottom:-7px; }
+.school-board-link[data-reason="teacher"] { --link:var(--board-danger); border-left-style:dashed; }
+.school-board-link[data-reason="teacher"][data-approved="true"] { --link:var(--board-muted); }
+.school-board-link[data-reason="travel"] { --link:var(--board-cover); border-left-style:dotted; }
+.school-board-link em { position:absolute; top:-14px; left:14px; display:inline-flex; align-items:center; gap:4px; padding:2px 8px 2px 6px; background:var(--board-paper); border:1.5px solid var(--link); border-radius:14px; font-style:normal; font-size:14px; line-height:1.5; white-space:nowrap; color:var(--link); font-weight:600; animation:school-link-label 160ms 120ms ease-out both; }
+.school-board-link em svg { flex-shrink:0; }
+.school-board-link[data-reason="room"] em, .school-board-link[data-approved="true"] em { color:var(--board-ink); }
+@keyframes school-link-draw { from { transform:scaleY(0); } to { transform:scaleY(1); } }
+@keyframes school-link-label { from { opacity:0; transform:translateX(-4px); } to { opacity:1; transform:none; } }
+/* Tick buttons: the tick appears on the chips that are on; "Pick one or more" shows on phones. */
+.school-board-branch-hint { display:none; }
+.ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-branch button { display:inline-flex; align-items:center; gap:4px; }
+.school-board-branch button svg { flex-shrink:0; animation:school-tick-in 140ms ease-out both; }
+@keyframes school-tick-in { from { transform:scale(.4); opacity:0; } to { transform:none; opacity:1; } }
+/* Phone list: each class carries the same reason as the line it would have on the board. */
+.admin-room-reason { --link:var(--board-ink); display:inline-flex; align-items:center; gap:4px; max-width:100%; padding:2px 8px 2px 6px; border:1.5px solid var(--link); border-radius:14px; color:var(--link); font-size:14px; font-weight:600; line-height:1.5; overflow-wrap:anywhere; }
+.admin-room-reason svg { flex-shrink:0; }
+.admin-room-reason[data-reason="teacher"], .admin-room-reason[data-reason="cover"] { --link:var(--board-danger); border-style:dashed; }
+.admin-room-reason[data-reason="teacher"][data-approved="true"] { --link:var(--board-muted); color:var(--board-ink); }
+.admin-room-reason[data-reason="travel"] { --link:var(--board-cover); border-style:dotted; }
+@media(max-width:700px) {
+ .school-board-branch-hint { display:block; flex-basis:100%; color:var(--board-muted); font-size:14px; }
+}
+@media(prefers-reduced-motion:reduce) {
+ .school-board-link, .school-board-link em, .school-board-branch button svg { animation:none; }
+}
 .admin-room-meeting[data-travel="true"] { border-color:var(--board-cover); }
 .school-board-cross { margin-bottom:16px; padding:12px; border:1px solid var(--board-line); border-radius:8px; background:var(--board-soft); font-size:13px; }
 .school-board-cross h3 { margin:0 0 8px; font-size:14px; }
@@ -328,8 +391,9 @@
 .school-board-cross-link button { min-height:44px; text-decoration:underline; font-size:13px; }
 .school-board-cross-legend { display:flex; gap:16px; flex-wrap:wrap; list-style:none; padding:0; margin:8px 0 0; font-size:13px; color:var(--board-muted); }
 .school-board-cross-legend li { position:relative; padding-left:16px; }
-.school-board-cross-legend li::before { content:''; position:absolute; left:0; top:6px; width:12px; border-top:2px solid var(--board-muted); }
+.school-board-cross-legend li::before { content:''; position:absolute; left:0; top:7px; width:12px; border-top:4px solid var(--board-muted); }
+.school-board-cross-legend li[data-kind="room"]::before { border-top-color:var(--board-ink); }
 .school-board-cross-legend li[data-kind="overlap"]::before { border-top-style:dashed; border-top-color:var(--board-danger); }
 .school-board-cross-legend li[data-kind="travel"]::before { border-top-style:dotted; border-top-color:var(--board-cover); }
-.school-board-cross-legend li[data-kind="backToBack"]::before { border-top-style:dotted; }
+.school-board-cross-legend li[data-kind="backToBack"]::before { border-top-style:dashed; }
 @media(max-width:700px) { .school-board-links { display:none; } }

@@ -14,8 +14,8 @@ export const hkicoPy5L3: PyStepsLesson = {
   language: 'python',
   title: { en: 'Class attributes and instance attributes', th: 'แอตทริบิวต์ของคลาสและของออบเจกต์' },
   story: {
-    en: 'The shipyard has one big board on the wall that every boat shares: how many boats were built. Each boat also has its own logbook. Wun learns which writing goes on the shared board and which goes in a logbook.',
-    th: 'อู่ต่อเรือมีกระดานใหญ่บนผนัง 1 แผ่นที่เรือทุกลำใช้ร่วมกัน บอกว่าสร้างเรือไปกี่ลำแล้ว และเรือแต่ละลำยังมีสมุดบันทึกของตัวเอง วุ้นเรียนรู้ว่าอะไรเขียนบนกระดานรวม และอะไรเขียนในสมุดบันทึก',
+    en: 'The sand-boat yard has one big board on the wall that every boat shares: how many boats were built. Each boat also has its own logbook. Pong learns which writing goes on the shared board and which goes in a logbook.',
+    th: 'อู่เรือทรายมีกระดานใหญ่บนผนัง 1 แผ่นที่เรือทุกลำใช้ร่วมกัน บอกว่าสร้างเรือไปกี่ลำแล้ว และเรือแต่ละลำยังมีสมุดบันทึกของตัวเอง ป๋องเรียนรู้ว่าอะไรเขียนบนกระดานรวม และอะไรเขียนในสมุดบันทึก',
   },
   steps: [
     {
@@ -25,7 +25,19 @@ export const hkicoPy5L3: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about class attributes and instance attributes.',
-        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องแอตทริบิวต์ของคลาสและของออบเจกต์มากแค่ไหนแล้ว',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: ตัวเองรู้เรื่องแอตทริบิวต์ของคลาสและของออบเจกต์มากแค่ไหนแล้ว',
+      },
+      task: {
+        chip: { en: 'Guess · class attributes', th: 'ลองทาย · แอตทริบิวต์ของคลาส' },
+        look: 'blocks',
+        goal: { en: 'What does this code print? Have a guess.', th: 'โค้ดนี้พิมพ์อะไร ลองทายดู' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'You picked 1 card and pressed [Check].', th: 'เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว' },
+        why: { en: 'You\'ll find out what you already know about class attributes.', th: 'จะได้รู้ว่าตอนนี้รู้เรื่องแอตทริบิวต์ของคลาสแค่ไหนแล้ว' },
       },
       ask: {
         kind: 'choice',
@@ -74,6 +86,18 @@ export const hkicoPy5L3: PyStepsLesson = {
         en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with class attributes and instance attributes one line at a time.',
         th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องแอตทริบิวต์ของคลาสและของออบเจกต์ทีละบรรทัด',
       },
+      task: {
+        chip: { en: 'Learn · shared or own', th: 'เรียนรู้ · ของกลางหรือของตัวเอง' },
+        look: 'next',
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        steps: [
+          { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
+          { en: 'Watch Lamp, x and y in the boxes.', th: 'ดูค่า Lamp, x และ y ในกล่อง' },
+          { en: 'Tick 2, then press [Check].', th: 'ติ๊ก 2 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your 2 ticks match what the program did.', th: '2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ' },
+        why: { en: 'You\'ll see when an object uses the class\'s value.', th: 'จะได้เห็นว่าเมื่อไรออบเจกต์ใช้ค่าของคลาส' },
+      },
       hint: {
         en: 'For each lamp, ask: does it have its own colour, or does it read the class one?',
         th: 'ถามหลอดไฟแต่ละดวงว่า มี colour ของตัวเองไหม หรืออ่านค่าจากคลาส',
@@ -115,7 +139,19 @@ export const hkicoPy5L3: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Work out what the code prints. Careful: self.count += 1 is not the same as Tally.count += 1.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses class attributes and instance attributes.',
-        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง self.count += 1 ไม่เหมือนกับ Tally.count += 1\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้แอตทริบิวต์ของคลาสและของออบเจกต์',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง self.count += 1 ไม่เหมือนกับ Tally.count += 1\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้แอตทริบิวต์ของคลาสและของออบเจกต์',
+      },
+      task: {
+        chip: { en: 'Practise · whose count?', th: 'ฝึก · count ของใคร' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Watch out: self.count is not Tally.count.', th: 'ระวัง self.count ไม่ใช่ Tally.count' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll see where self.count += 1 keeps its value.', th: 'จะได้เห็นว่า self.count += 1 เก็บค่าไว้ที่ไหน' },
       },
       hint: {
         en: 'self.count += 1 means self.count = self.count + 1. Where is the new value written: on t or on the class?',
@@ -162,7 +198,19 @@ export const hkicoPy5L3: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses class attributes and instance attributes.',
-        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้แอตทริบิวต์ของคลาสและของออบเจกต์',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้แอตทริบิวต์ของคลาสและของออบเจกต์',
+      },
+      task: {
+        chip: { en: 'Practise · a shared list', th: 'ฝึก · ลิสต์ที่ใช้ร่วมกัน' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Find where items is made.', th: 'หาว่า items ถูกสร้างไว้ที่ไหน' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll see what happens when objects share one list.', th: 'จะได้เห็นว่าเกิดอะไรขึ้นเมื่อออบเจกต์ใช้ลิสต์เดียวกัน' },
       },
       hint: {
         en: 'Where does the list items live: in the class body or in __init__? How many lists are there?',
@@ -203,8 +251,20 @@ export const hkicoPy5L3: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Fix the program. It should do this: The ferry office gives every Ticket the next number: 1, 2, 3, ... Read n, then n names, one per line. Print each name with its ticket number, then Total: and how many tickets were made.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 2, Kite and Swan, and the screen shows Kite 1, Swan 2 and Total: 2 on three lines.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses class attributes and instance attributes.',
-        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ห้องขายตั๋วเรือข้ามฟากให้ Ticket ทุกใบได้เลขถัดไป: 1, 2, 3, ... รับ n แล้วรับชื่ออีก n ชื่อ บรรทัดละชื่อ พิมพ์ชื่อแต่ละชื่อพร้อมเลขตั๋ว แล้วพิมพ์ Total: ตามด้วยจำนวนตั๋วที่ออกทั้งหมด\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 2, Kite และ Swan แล้วจอขึ้น Kite 1, Swan 2 และ Total: 2 รวม 3 บรรทัด\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้แอตทริบิวต์ของคลาสและของออบเจกต์',
+        en: 'Fix the program. It should do this: The yard\'s ticket office gives every Ticket the next number: 1, 2, 3, ... Read n, then n names, one per line. Print each name with its ticket number, then Total: and how many tickets were made.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 2, Kite and Swan, and the screen shows Kite 1, Swan 2 and Total: 2 on three lines.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses class attributes and instance attributes.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ห้องขายตั๋วของอู่เรือทรายให้ Ticket ทุกใบได้เลขถัดไป: 1, 2, 3, ... รับ n แล้วรับชื่ออีก n ชื่อ บรรทัดละชื่อ พิมพ์ชื่อแต่ละชื่อพร้อมเลขตั๋ว แล้วพิมพ์ Total: ตามด้วยจำนวนตั๋วที่ออกทั้งหมด\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 2, Kite และ Swan แล้วจอขึ้น Kite 1, Swan 2 และ Total: 2 รวม 3 บรรทัด\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้แอตทริบิวต์ของคลาสและของออบเจกต์',
+      },
+      task: {
+        chip: { en: 'Fix · ticket numbers', th: 'แก้บั๊ก · เลขตั๋ว' },
+        look: 'blocks',
+        goal: { en: 'Number tickets 1, 2, 3; print the total.', th: 'ให้ตั๋วได้เลข 1, 2, 3 แล้วพิมพ์ยอดรวม' },
+        steps: [
+          { en: 'Press [Run], enter 2, Kite, then Swan.', th: 'กด [รัน] ป้อน 2, Kite แล้ว Swan' },
+          { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
+          { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Lines show \'Kite 1\', \'Swan 2\', \'Total: 2\'.', th: 'จอขึ้น \'Kite 1\', \'Swan 2\', \'Total: 2\' คนละบรรทัด' },
+        why: { en: 'You\'ll use a class attribute to count every ticket.', th: 'จะได้ใช้แอตทริบิวต์ของคลาสนับตั๋วทุกใบ' },
       },
       hint: {
         en: 'Press \'Run\' with the example. Is the counter written on the class or on each ticket? And which lines run once for every name?',
@@ -227,6 +287,18 @@ export const hkicoPy5L3: PyStepsLesson = {
       prompt: {
         en: 'Write a class Vote: every Vote made adds 1 to the class attribute count, and Vote(\'Y\') also adds 1 to the class attribute yes. Read votes, one per line, until 0 (each vote is Y or N); make a Vote for each, then print the yes votes and all the votes on one line.\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter Y, N, Y and 0, and the screen shows 2 3.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses class attributes and instance attributes.',
         th: '{learner} ช่วยเขียนคลาส Vote: ทุกครั้งที่สร้าง Vote ให้บวก 1 ที่แอตทริบิวต์ของคลาส count และ Vote(\'Y\') ให้บวก 1 ที่แอตทริบิวต์ของคลาส yes ด้วย รับคะแนนโหวตบรรทัดละตัวจนกว่าจะเจอ 0 (แต่ละตัวเป็น Y หรือ N) สร้าง Vote ให้ทุกตัว แล้วพิมพ์จำนวนโหวต yes และจำนวนโหวตทั้งหมดในบรรทัดเดียว\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน Y, N, Y และ 0 แล้วจอขึ้น 2 3\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้แอตทริบิวต์ของคลาสและของออบเจกต์',
+      },
+      task: {
+        chip: { en: 'Write · counting votes', th: 'เขียนเอง · นับโหวต' },
+        look: 'blocks',
+        goal: { en: 'Write Vote; count yes and all votes.', th: 'เขียน Vote นับโหวต yes และโหวตทั้งหมด' },
+        steps: [
+          { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
+          { en: 'Press [Run] and enter Y, N, Y, 0.', th: 'กด [รัน] แล้วป้อน Y, N, Y, 0' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'It shows \'2 3\'.', th: 'จอขึ้น \'2 3\'' },
+        why: { en: 'You\'ll keep counts in class attributes.', th: 'จะได้เก็บตัวนับไว้ในแอตทริบิวต์ของคลาส' },
       },
       hint: {
         en: 'Both counters are shared, so write them in the class body and change them through the class name inside __init__, never through self.',
@@ -252,8 +324,20 @@ export const hkicoPy5L3: PyStepsLesson = {
         th: 'HKICO รอบแรก 2021-2022 (Python) ข้อ 15: โค้ดและตัวเลือกทั้ง 5 ข้อตามที่พิมพ์ในข้อสอบ',
       },
       prompt: {
-        en: 'Solve this challenge from a real HKICO paper. Look closely at which methods are called.\nWhat is the expected output?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on class attributes and instance attributes.',
-        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ ดูให้ดีว่าโค้ดเรียกเมธอดไหนบ้าง\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องแอตทริบิวต์ของคลาสและของออบเจกต์',
+        en: 'Solve this challenge from a real HKICO paper. Follow the code line by line.\nWhat is the expected output?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on class attributes and instance attributes.',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ ไล่โค้ดทีละบรรทัด\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องแอตทริบิวต์ของคลาสและของออบเจกต์',
+      },
+      task: {
+        chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Follow the code from obj=Add(1000,2000) down.', th: 'ไล่จาก obj=Add(1000,2000) ลงไป' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll solve a real exam question on class attributes.', th: 'จะได้แก้ข้อสอบจริงเรื่องแอตทริบิวต์ของคลาส' },
       },
       ask: {
         kind: 'choice',

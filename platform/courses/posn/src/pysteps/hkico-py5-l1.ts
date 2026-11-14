@@ -14,8 +14,8 @@ export const hkicoPy5L1: PyStepsLesson = {
   language: 'python',
   title: { en: 'class, __init__ and attributes', th: 'class, __init__ และแอตทริบิวต์' },
   story: {
-    en: 'The island shipyard. Wun uses class to draw one blueprint for a boat. Every boat built from it gets its own name plate and cargo hold, and __init__ writes them in.',
-    th: 'อู่ต่อเรือบนเกาะ วุ้นใช้ class วาดพิมพ์เขียวเรือไว้ 1 แบบ เรือทุกลำที่ต่อจากพิมพ์เขียวนี้จะได้ป้ายชื่อและช่องเก็บของเป็นของตัวเอง โดยมี __init__ เป็นคนเขียนให้',
+    en: 'The sand-boat yard. Pong uses class to draw one blueprint for a boat. Every boat built from it gets its own name plate and cargo hold, and __init__ writes them in.',
+    th: 'อู่เรือทราย ป๋องใช้ class วาดพิมพ์เขียวเรือไว้ 1 แบบ เรือทุกลำที่ต่อจากพิมพ์เขียวนี้จะได้ป้ายชื่อและช่องเก็บของเป็นของตัวเอง โดยมี __init__ เป็นคนเขียนให้',
   },
   steps: [
     {
@@ -25,7 +25,19 @@ export const hkicoPy5L1: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about class, __init__ and attributes.',
-        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่อง class, __init__ และแอตทริบิวต์มากแค่ไหนแล้ว',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: ตัวเองรู้เรื่อง class, __init__ และแอตทริบิวต์มากแค่ไหนแล้ว',
+      },
+      task: {
+        chip: { en: 'Guess · class and __init__', th: 'ลองทาย · class และ __init__' },
+        look: 'blocks',
+        goal: { en: 'What does this code print? Have a guess.', th: 'โค้ดนี้พิมพ์อะไร ลองทายดู' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'You picked 1 card and pressed [Check].', th: 'เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว' },
+        why: { en: 'You\'ll find out what you already know about classes.', th: 'จะได้รู้ว่าตอนนี้รู้เรื่องคลาสแค่ไหนแล้ว' },
       },
       ask: {
         kind: 'choice',
@@ -63,6 +75,18 @@ export const hkicoPy5L1: PyStepsLesson = {
       prompt: {
         en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with class, __init__ and attributes one line at a time.',
         th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่อง class, __init__ และแอตทริบิวต์ทีละบรรทัด',
+      },
+      task: {
+        chip: { en: 'Learn · one class, two objects', th: 'เรียนรู้ · คลาสเดียว สองออบเจกต์' },
+        look: 'next',
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        steps: [
+          { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
+          { en: 'Watch a and b in the boxes.', th: 'ดูค่า a และ b ในกล่อง' },
+          { en: 'Tick 2, then press [Check].', th: 'ติ๊ก 2 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your 2 ticks match what the program did.', th: '2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ' },
+        why: { en: 'You\'ll see each object keep its own values.', th: 'จะได้เห็นว่าแต่ละออบเจกต์เก็บค่าของตัวเอง' },
       },
       hint: {
         en: 'Each call Boat(...) makes a new object and runs __init__ for it, with self standing for that object. Follow which box (a or b) each later line changes.',
@@ -108,7 +132,19 @@ export const hkicoPy5L1: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Work out what the code prints. Careful: q = p does not build a new box.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses class, __init__ and attributes.',
-        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง q = p ไม่ได้สร้างกล่องใบใหม่\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ class, __init__ และแอตทริบิวต์',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง q = p ไม่ได้สร้างกล่องใบใหม่\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ class, __init__ และแอตทริบิวต์',
+      },
+      task: {
+        chip: { en: 'Practise · two names, one object', th: 'ฝึก · สองชื่อ ออบเจกต์เดียว' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'See if q = p makes a copy.', th: 'ดูว่า q = p ได้สำเนาใหม่ไหม' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll see what happens when two names share one object.', th: 'จะได้เห็นว่าเกิดอะไรขึ้นเมื่อสองชื่อใช้ออบเจกต์เดียวกัน' },
       },
       hint: {
         en: 'Count the boxes: how many times is Box(...) called? Then ask which box q.n = 8 changes.',
@@ -147,7 +183,19 @@ export const hkicoPy5L1: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses class, __init__ and attributes.',
-        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ class, __init__ และแอตทริบิวต์',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ class, __init__ และแอตทริบิวต์',
+      },
+      task: {
+        chip: { en: 'Practise · default values', th: 'ฝึก · ค่าเริ่มต้น' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Find which lamp gets the default colour.', th: 'หาว่าโคมไหนได้สีเริ่มต้น' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll see a default value fill in a missing argument.', th: 'จะได้เห็นว่าค่าเริ่มต้นเติมค่าที่ไม่ได้ส่งมายังไง' },
       },
       hint: {
         en: 'Write down colour and on for x and for y after each line. Which lamp does y.on = True touch?',
@@ -192,6 +240,18 @@ export const hkicoPy5L1: PyStepsLesson = {
         en: 'Fix the program. It should do this: A sail needs 3 metres of cloth for each metre of boat. Read a boat name and its whole-number length on two lines, build a Boat, and print the boat\'s name and the cloth needed.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter Kite and 4, and the screen shows Kite 12.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses class, __init__ and attributes.',
         th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ใบเรือต้องใช้ผ้า 3 เมตรต่อความยาวเรือ 1 เมตร รับชื่อเรือและความยาวเป็นจำนวนเต็ม คนละบรรทัด สร้าง Boat แล้วพิมพ์ชื่อเรือและผ้าที่ต้องใช้\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน Kite และ 4 แล้วจอขึ้น Kite 12\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ class, __init__ และแอตทริบิวต์',
       },
+      task: {
+        chip: { en: 'Fix · cloth for a sail', th: 'แก้บั๊ก · ผ้าใบเรือ' },
+        look: 'blocks',
+        goal: { en: 'Print the boat\'s name and cloth needed.', th: 'พิมพ์ชื่อเรือและผ้าที่ต้องใช้' },
+        steps: [
+          { en: 'Press [Run], enter Kite, then 4.', th: 'กด [รัน] ป้อน Kite แล้ว 4' },
+          { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
+          { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'It shows \'Kite 12\'.', th: 'จอขึ้น \'Kite 12\'' },
+        why: { en: 'You\'ll fix a class that stores what it needs.', th: 'จะได้แก้คลาสให้เก็บค่าที่ต้องใช้' },
+      },
       hint: {
         en: 'Press \'Run\' and read the error: which attribute does the boat not have? A plain name inside __init__ is not stored on the object. Then check what input() gives.',
         th: 'กด \'รัน\' แล้วอ่านข้อผิดพลาด เรือไม่มีแอตทริบิวต์ไหน ชื่อธรรมดาใน __init__ ไม่ได้เก็บไว้ในออบเจกต์ แล้วตรวจดูว่า input() ให้ค่าอะไร',
@@ -212,6 +272,18 @@ export const hkicoPy5L1: PyStepsLesson = {
       prompt: {
         en: 'Write a class Crate whose __init__(self, rows, cols) stores rows and cols on the object. Read two whole numbers rows and cols on two lines, build a Crate, and print how many bottles fit in it (rows times cols), using the crate\'s attributes.\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter 3 and 4, and the screen shows 12.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses class, __init__ and attributes.',
         th: '{learner} ช่วยเขียนคลาส Crate ที่ __init__(self, rows, cols) เก็บ rows และ cols ไว้ในออบเจกต์ รับจำนวนเต็ม rows และ cols คนละบรรทัด สร้าง Crate แล้วพิมพ์จำนวนขวดที่ใส่ได้ (rows คูณ cols) โดยใช้แอตทริบิวต์ของลัง\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน 3 และ 4 แล้วจอขึ้น 12\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้ class, __init__ และแอตทริบิวต์',
+      },
+      task: {
+        chip: { en: 'Write · bottles in a crate', th: 'เขียนเอง · ขวดในลัง' },
+        look: 'blocks',
+        goal: { en: 'Write Crate; print how many bottles fit.', th: 'เขียน Crate แล้วพิมพ์จำนวนขวดที่ใส่ได้' },
+        steps: [
+          { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
+          { en: 'Press [Run], enter 3, then 4.', th: 'กด [รัน] ป้อน 3 แล้ว 4' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'It shows 12.', th: 'จอขึ้น 12' },
+        why: { en: 'You\'ll write a class with its own __init__.', th: 'จะได้เขียนคลาสที่มี __init__ ของตัวเอง' },
       },
       hint: {
         en: '__init__ writes each value onto self; after building the crate, read the two attributes back from the object.',
@@ -238,7 +310,19 @@ export const hkicoPy5L1: PyStepsLesson = {
       },
       prompt: {
         en: 'Solve this challenge from a real HKICO paper. getattr(x, \'a\') reads x.a, and setattr(x, \'a\', v) sets x.a to v.\nWhich of the following will be printed after the execution of the following script?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on class, __init__ and attributes.',
-        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ getattr(x, \'a\') อ่านค่า x.a และ setattr(x, \'a\', v) ตั้งค่า x.a เป็น v\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่อง class, __init__ และแอตทริบิวต์',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ getattr(x, \'a\') อ่านค่า x.a และ setattr(x, \'a\', v) ตั้งค่า x.a เป็น v\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่อง class, __init__ และแอตทริบิวต์',
+      },
+      task: {
+        chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Work out x.a before and after setattr.', th: 'หาค่า x.a ก่อนและหลัง setattr' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll solve a real exam question on attributes.', th: 'จะได้แก้ข้อสอบจริงเรื่องแอตทริบิวต์' },
       },
       ask: {
         kind: 'choice',

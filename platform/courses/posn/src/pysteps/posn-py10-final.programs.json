@@ -1,0 +1,3 @@
+{
+ "predict": {"code":"roads = {\"AB\": 4, \"BC\": 3, \"AC\": 9}\nvia_b = roads[\"AB\"] + roads[\"BC\"]\nprint(min(via_b, roads[\"AC\"]))\n"}
+}

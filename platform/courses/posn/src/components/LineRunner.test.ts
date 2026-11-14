@@ -19,3 +19,13 @@ describe('LineRunner "Run to the end"', () => {
     expect(render(true, 2)).not.toContain(pyCopy.en.runAll);
   });
 });
+
+// P1 (the Owner's 13 Nov GO): on the lesson flow screen the dock holds the one main button, so the runner's own is plain.
+describe('LineRunner under a lesson dock', () => {
+  const page = (quiet: boolean) => renderToStaticMarkup(createElement(LineRunner, { code: 'i = 0', steps, t: pyCopy.en, quiet }));
+  it('keeps Next line as a labelled button, filled only when it is the screen\'s main one', () => {
+    expect(page(false)).toContain(`class="trace-btn primary">${pyCopy.en.forward}</button>`);
+    expect(page(true)).toContain(`class="trace-btn">${pyCopy.en.forward}</button>`);
+    expect(page(true)).not.toContain('trace-btn primary');
+  });
+});

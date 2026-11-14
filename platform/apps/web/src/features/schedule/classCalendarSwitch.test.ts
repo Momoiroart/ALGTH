@@ -40,33 +40,33 @@ it('switches between Month and Week, keeps the place, and reads each view’s ow
   expect([pressed(), has('fam-calendar-grid'), shown()]).toEqual([[false, true], true, 'October 2026']);
   expect(state.keys.at(-1)).toHaveLength(4);
   await press('Week');
-  expect([pressed(), has('fam-calendar-grid'), shown()]).toEqual([[true, false], false, '4 Oct – 10 Oct 2026']);
-  expect(state.keys.at(-1)).toEqual(['family-calendar', 'viewer', 'c1', '2026-10-02T17:00:00.000Z', 'week']);
+  expect([pressed(), has('fam-calendar-grid'), shown()]).toEqual([[true, false], false, '5 Oct – 11 Oct 2026']);
+  expect(state.keys.at(-1)).toEqual(['family-calendar', 'viewer', 'c1', '2026-10-03T17:00:00.000Z', 'week']);
   // Pressing the view already shown changes nothing.
   await press('Week');
-  expect([pressed(), shown()]).toEqual([[true, false], '4 Oct – 10 Oct 2026']);
+  expect([pressed(), shown()]).toEqual([[true, false], '5 Oct – 11 Oct 2026']);
   await press('Next week');
-  expect(shown()).toBe('11 Oct – 17 Oct 2026');
-  expect(state.keys.at(-1)).toEqual(['family-calendar', 'viewer', 'c1', '2026-10-09T17:00:00.000Z', 'week']);
+  expect(shown()).toBe('12 Oct – 18 Oct 2026');
+  expect(state.keys.at(-1)).toEqual(['family-calendar', 'viewer', 'c1', '2026-10-10T17:00:00.000Z', 'week']);
   for (let step = 0; step < 3; step++) await press('Next week');
-  expect(shown()).toBe('1 Nov – 7 Nov 2026');
+  expect(shown()).toBe('2 Nov – 8 Nov 2026');
   await press('Previous week'); await press('Next week');
-  expect(shown()).toBe('1 Nov – 7 Nov 2026');
+  expect(shown()).toBe('2 Nov – 8 Nov 2026');
   // Month opens on the week's month; back to Week, the week is the one that was left (not the month's first week).
   await press('Next week');
-  expect(shown()).toBe('8 Nov – 14 Nov 2026');
+  expect(shown()).toBe('9 Nov – 15 Nov 2026');
   await press('Month');
   expect([pressed(), has('fam-calendar-grid'), shown()]).toEqual([[false, true], true, 'November 2026']);
   await press('Week');
-  expect(shown()).toBe('8 Nov – 14 Nov 2026');
+  expect(shown()).toBe('9 Nov – 15 Nov 2026');
   // From another month, Week opens on that month's first day (Tuesday 1 December 2026).
   await press('Month'); await press('Next month'); await press('Week');
-  expect(shown()).toBe('29 Nov – 5 Dec 2026');
+  expect(shown()).toBe('30 Nov – 6 Dec 2026');
   await press('Today');
-  expect(shown()).toBe('4 Oct – 10 Oct 2026');
+  expect(shown()).toBe('5 Oct – 11 Oct 2026');
   // From this month, Week opens on today's week.
   await press('Month'); await press('Week');
-  expect(shown()).toBe('4 Oct – 10 Oct 2026');
+  expect(shown()).toBe('5 Oct – 11 Oct 2026');
 });
 
 it('a block and its list item open the same details, with the cancellation and no staff reason', async () => {

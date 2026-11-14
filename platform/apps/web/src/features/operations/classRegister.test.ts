@@ -6,7 +6,7 @@ import { bangkokToday } from './domain';
 import type { Row } from './useOps';
 
 const id = (n: number) => `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
-const empty: ClassRegisterData = { classes: [], profiles: [], rooms: [], courses: [], class_courses: [], class_members: [] };
+const empty: ClassRegisterData = { classes: [], profiles: [], rooms: [], courses: [], class_courses: [], class_members: [], pay_rates: [] };
 const clientWith = (fetch: typeof globalThis.fetch) => createClient('https://synthetic.example.test', 'synthetic-test-key', {
   auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false }, global: { fetch },
 });
@@ -68,7 +68,11 @@ describe('class register reads (synthetic SDK transport, no database)', () => {
     expect(profile.searchParams.get('id')).toContain(id(3));
     expect(profile.searchParams.get('select')).toBe('id,display_name');
     expect(calls.find(url => url.pathname.endsWith('/classes'))!.searchParams.has('status')).toBe(false);
-    expect(calls.some(url => /sessions|teaching_logs|lesson_progress|audit_log|pay_rates/.test(url.pathname))).toBe(false);
+    expect(calls.some(url => /sessions|teaching_logs|lesson_progress|audit_log|payouts/.test(url.pathname))).toBe(false);
+    // Rates only, for the course chip: this school's, without who confirmed them.
+    const rates = calls.find(url => url.pathname.endsWith('/pay_rates'))!;
+    expect(rates.searchParams.get('org_id')).toBe(`eq.${id(9)}`);
+    expect(rates.searchParams.get('select')).not.toContain('confirmed_by');
   });
   it('loads history across years and past API caps, with bounded session/report audit batches and no global audit limit', async () => {
     const calls: URL[] = [];

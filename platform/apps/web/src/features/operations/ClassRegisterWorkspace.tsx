@@ -1,8 +1,9 @@
 import { ClassArchiveGroups } from './ClassArchiveGroups';
 import { archiveOrder } from './classArchiveModel';
 import { AuditEventDetails } from './AuditHistoryPanel';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Link, useSearchParams } from 'react-router';
+import { auditActionName } from './auditHistory';
+import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { Link, useNavigate, useSearchParams } from 'react-router';
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../auth/AuthProvider';
 import { getSupabaseClient } from '../../lib/backend-client';
@@ -14,9 +15,14 @@ import { weeklyText } from './classFacts';
 import { bangkokToday, formatMeetingSpan } from './domain';
 import { classLife, EMPTY_REGISTER_FILTER, loadClassRecord, loadClassRegister, registerRows, type ClassRecord, type ClassRegisterData, type RegisterFilter } from './classRegister';
 import type { Row } from './useOps';
-import { classBrowserEn } from '../../i18n/class-browser.en';
-import { classBrowserTh } from '../../i18n/class-browser.th';
+import { classDetailsEn } from '../../i18n/class-details.en';
+import { classDetailsTh } from '../../i18n/class-details.th';
 import { registerPageEn, registerPageTh } from './admin-v2/catalog-pages.i18n';
+import { classPageEn, classPageTh } from './admin-v2/class-page.i18n';
+import { classAttention, longEnded, type MeetingDates } from './admin-v2/classAttention';
+import { ClassAttentionBand } from './admin-v2/ClassAttentionBand';
+import { useClassMeetings } from './admin-v2/classMeetings';
+import { CourseChip, LifeIcon, meetingSpanText, nextMeetingText, runningCounts, TeacherChip } from './admin-v2/ClassRowParts';
 import './calendar-appearance.css';
 import './class-register.css';
 import './admin-v2/class-page.css';
@@ -63,7 +69,10 @@ function Register({ orgId, preview }: { orgId: string; preview: boolean }) {
   const reload = () => { retry.current = true; void query.refetch(); };
   const picked = query.data?.classes.find(row => row.id === selected);
   const today = bangkokToday();
-  const directory = <Directory data={query.data!} filter={filter} onFilter={setFilter} today={today} launchers={launchers.current} preview={preview} selected={picked?.id ?? ''} onOpen={id => { lastSelected.current = id; chooseClass(id); }} />;
+  // Card a3-classes: the same "needs you" band as the Classes list, and each row's meetings.
+  const meetings = useClassMeetings(preview), navigate = useNavigate(), bandId = useId();
+  const attention = preview && query.data ? classAttention(query.data.classes, query.data, today, meetings) : [];
+  const directory = <Directory data={query.data!} filter={filter} onFilter={setFilter} today={today} launchers={launchers.current} preview={preview} meetings={meetings} selected={picked?.id ?? ''} onOpen={id => { lastSelected.current = id; chooseClass(id); }} />;
   const dossier = picked && <ClassDossier key={picked.id} row={picked} data={query.data!} orgId={orgId} today={today} preview={preview} onRefresh={() => { void query.refetch(); }} onBack={() => { chooseClass(''); setReturnFocus(n => n + 1); }} />;
   return <section className={preview ? 'class-register register-v2' : 'class-register'}>
     <header className="register-heading">
@@ -72,6 +81,8 @@ function Register({ orgId, preview }: { orgId: string; preview: boolean }) {
     </header>
     {query.isPending && <p role="status">{copy.loading}</p>}
     {query.isError && <div role="alert" className="register-error"><p>{query.data ? copy.refreshError : copy.loadError}</p><button type="button" disabled={query.isFetching} onClick={reload}>{copy.retry}</button></div>}
+    {query.data && preview && <ClassAttentionBand items={attention} today={today} locale={auth.locale} id={bandId}
+      onOpen={(id, hash) => navigate(`/admin/classes?class=${encodeURIComponent(id)}${hash}`)} />}
     {query.data && (preview
       // CSS hides the list under the open record below 1200px; wider screens keep both.
       ? <div className="register-split" data-open={picked ? 'true' : undefined}><div className="register-directory">{directory}</div>{dossier}</div>
@@ -79,9 +90,10 @@ function Register({ orgId, preview }: { orgId: string; preview: boolean }) {
   </section>;
 }
 
-function Directory({ data, filter, onFilter, today, onOpen, launchers, preview, selected }: { data: ClassRegisterData; filter: RegisterFilter; onFilter: (filter: RegisterFilter) => void; today: string; onOpen: (id: string) => void; launchers: Map<string, HTMLButtonElement>; preview: boolean; selected: string }) {
+function Directory({ data, filter, onFilter, today, onOpen, launchers, preview, meetings, selected }: { data: ClassRegisterData; filter: RegisterFilter; onFilter: (filter: RegisterFilter) => void; today: string; onOpen: (id: string) => void; launchers: Map<string, HTMLButtonElement>; preview: boolean; meetings?: ReadonlyMap<string, MeetingDates>; selected: string }) {
   const { locale } = useAuth(), copy = useClassRegisterCopy();
-  const rp = locale === 'en' ? registerPageEn : registerPageTh, more = locale === 'en' ? classBrowserEn.moreFilters : classBrowserTh.moreFilters;
+  const rp = locale === 'en' ? registerPageEn : registerPageTh;
+  const pc = locale === 'en' ? classPageEn : classPageTh, unavailable = (locale === 'en' ? classDetailsEn : classDetailsTh).teacherUnavailable;
   const search = useRef<HTMLInputElement>(null);
   const filterKey = JSON.stringify(filter);
   const [position, setPosition] = useState({ key: filterKey, page: 1 });
@@ -92,6 +104,8 @@ function Directory({ data, filter, onFilter, today, onOpen, launchers, preview, 
   const names = new Map(data.profiles.map(row => [row.id, row.display_name]));
   const counts = new Map<string, number>();
   for (const row of data.classes) counts.set(classLife(row, today), (counts.get(classLife(row, today)) ?? 0) + 1);
+  const running = runningCounts(data.classes, today), pupils = new Map<string, number>();
+  for (const member of data.class_members) pupils.set(member.class_id, (pupils.get(member.class_id) ?? 0) + 1);
   const filtered = JSON.stringify(filter) !== JSON.stringify(EMPTY_REGISTER_FILTER);
   const clear = () => { onFilter(EMPTY_REGISTER_FILTER); search.current?.focus(); };
   const teacherField = <label className="ops-field">{copy.teacher}<select value={filter.teacher} onChange={e => onFilter({ ...filter, teacher: e.target.value })}>
@@ -101,24 +115,37 @@ function Directory({ data, filter, onFilter, today, onOpen, launchers, preview, 
   const courseField = <label className="ops-field">{copy.course}<select value={filter.course} onChange={e => onFilter({ ...filter, course: e.target.value })}>
     <option value="">{copy.allCourses}</option>{catalog.courses.map(row => <option key={row.id} value={row.id}>{row.title?.[locale] ?? row.title?.en ?? row.slug}</option>)}
   </select></label>;
+  const searchField = <label className="ops-field register-search">{copy.search}<input ref={search} type="search" maxLength={100} autoComplete="off" placeholder={copy.searchHint} value={filter.query} onChange={e => onFilter({ ...filter, query: e.target.value })} /></label>;
+  const launcher = (row: Row) => <button type="button" ref={node => { if (node) launchers.set(row.id, node); else launchers.delete(row.id); }} data-record-id={row.id} aria-current={preview && row.id === selected ? 'true' : undefined} onClick={() => onOpen(row.id)}><strong>{row.code || row.name}</strong><span aria-hidden="true"> →</span></button>;
+  // Card a3-classes: search only; course with its rate, teacher with their load and next meeting, first and last meeting.
+  const previewRow = (row: Row) => <li key={row.id} data-selected={row.id === selected ? 'true' : undefined}>
+    <div className="register-identity">{launcher(row)}{row.code && <span>{row.name}</span>}<CourseChip data={data} classId={row.id} today={today} locale={locale} empty={copy.noCourse} /></div>
+    <div><span className="register-field-label">{copy.teacher}</span><TeacherChip name={row.teacher_id ? String(names.get(row.teacher_id) || unavailable) : null} count={running.get(row.teacher_id) ?? 0} locale={locale} empty={copy.noTeacher} />
+      <small>{nextMeetingText(meetings?.get(row.id), meetings, locale)}</small></div>
+    <div><span className="register-field-label">{rp.columns.dates}</span><span>{meetingSpanText(meetings?.get(row.id), locale) || `${dateText(row.starts_on, locale, copy.unknown)} – ${dateText(row.ends_on, locale, copy.openEnded)}`}</span></div>
+    <div><span className="register-field-label">{rp.columns.pupils}</span><span>{pupils.get(row.id) ?? 0}</span></div>
+    <div><LifeBadge row={row} today={today} icon />{row.needs_admin_review && !row.declined_at && <small>{copy.review}</small>}</div>
+  </li>;
   return <>
-    <div className="register-lifecycle" role="group" aria-label={copy.status}>
+    {!preview && <><div className="register-lifecycle" role="group" aria-label={copy.status}>
       {Object.entries(copy.life).map(([value, label]) => <button type="button" key={value} aria-pressed={filter.life === value} data-life={value}
         onClick={() => onFilter({ ...filter, life: value as RegisterFilter['life'] })}><span>{label}</span><strong>{value === 'all' ? data.classes.length : counts.get(value) ?? 0}</strong></button>)}
     </div>
-    {preview ? <details className="register-about"><summary>{rp.statusHelp}</summary><p>{copy.lifecycleHelp}</p></details> : <p className="register-help">{copy.lifecycleHelp}</p>}
-    <div className="register-filters" role="search" aria-label={copy.search}>
-      <label className="ops-field register-search">{copy.search}<input ref={search} type="search" maxLength={100} autoComplete="off" placeholder={copy.searchHint} value={filter.query} onChange={e => onFilter({ ...filter, query: e.target.value })} /></label>
+    <p className="register-help">{copy.lifecycleHelp}</p></>}
+    {preview ? <div className="register-filters" role="search" aria-label={copy.search}>{searchField}</div> : <div className="register-filters" role="search" aria-label={copy.search}>
+      {searchField}
       <label className="ops-field">{copy.branch}<select value={filter.branch} onChange={e => onFilter({ ...filter, branch: e.target.value })}>
         <option value="">{copy.allBranches}</option>{branchCounts(data.classes).map(item => <option key={item.branch} value={item.branch}>{item.branch === NO_BRANCH ? copy.noBranch : item.branch} ({item.count})</option>)}
       </select></label>
-      {preview ? <details className="class-browser-more"><summary>{more(Number(!!filter.teacher) + Number(!!filter.course))}</summary>{teacherField}{courseField}</details> : <>{teacherField}{courseField}</>}
-    </div>
+      {teacherField}{courseField}
+    </div>}
     <div className="register-results"><p role="status">{copy.count(rows.length)}</p>{filtered && <button type="button" onClick={clear}>{copy.clear}</button>}
       <RecordPages page={result.page} pages={result.pages} onPage={page => setPosition({ key: filterKey, page })} />
+      {preview && <p className="ops-muted">{pc.registerNote}</p>}
     </div>
     {preview && !!rows.length && <div className="register-columns" aria-hidden="true">{Object.values(rp.columns).map(label => <span key={label}>{label}</span>)}</div>}
-    {rows.length ? <ClassArchiveGroups key={filterKey} rows={result.rows} today={today} locale={locale} listClass="register-list" searching={filtered} renderRow={row => <li key={row.id} data-selected={preview && row.id === selected ? 'true' : undefined}>
+    {rows.length ? <ClassArchiveGroups key={filterKey} rows={result.rows} today={today} locale={locale} listClass="register-list" searching={filtered}
+      old={preview ? { test: row => longEnded(row, today), title: pc.oldGroup, note: pc.oldNote } : undefined} renderRow={preview ? previewRow : row => <li key={row.id}>
       <div className="register-identity"><button type="button" ref={node => { if (node) launchers.set(row.id, node); else launchers.delete(row.id); }} data-record-id={row.id} aria-current={preview && row.id === selected ? 'true' : undefined} onClick={() => onOpen(row.id)}><strong>{row.code || row.name}</strong><span aria-hidden="true"> →</span></button>
         {row.code && <span>{row.name}</span>}<small>{row.branch || copy.noBranch} · {courseNameFor(data, row.id, locale) || copy.noCourse}</small></div>
       <div><span className="register-field-label">{copy.teacher}</span><span>{names.get(row.teacher_id) || copy.noTeacher}</span>
@@ -129,9 +156,9 @@ function Directory({ data, filter, onFilter, today, onOpen, launchers, preview, 
   </>;
 }
 
-function LifeBadge({ row, today }: { row: Row; today: string }) {
+function LifeBadge({ row, today, icon = false }: { row: Row; today: string; icon?: boolean }) {
   const copy = useClassRegisterCopy(), life = classLife(row, today);
-  return <span className="register-badge" data-life={life}>{copy.life[life]}</span>;
+  return <span className="register-badge" data-life={life}>{icon && <LifeIcon life={life} />}{copy.life[life]}</span>;
 }
 
 export function RecordPages({ page, pages, onPage }: { page: number; pages: number; onPage: (page: number) => void }) {
@@ -206,7 +233,7 @@ function ChangeRecord({ event, record, data }: { event: Row; record: ClassRecord
   if (event.entity === 'sessions' && event.action.startsWith('session.')) return <div><AuditEventDetails event={event} data={data} locale={locale} /><p>{recordDate(event.created_at, locale)} · {data.profiles.find(row => row.id === event.actor_id)?.display_name || copy.system}</p><small>{copy.reference}: {event.id}</small></div>;
   const sessionId = event.entity === 'sessions' ? event.entity_id : record.reports.find(report => report.id === event.entity_id)?.session_id;
   const session = record.sessions.find(row => row.id === sessionId);
-  const title = event.action === 'insert' ? copy.eventCreated : event.action === 'update' ? copy.eventUpdated : event.action === 'delete' ? copy.eventRemoved : copy.events[event.action] ?? copy.event;
+  const title = auditActionName(event.action, locale) ?? copy.event;
   const reportStatus = (value: unknown) => typeof value === 'string' ? copy.reportStatus[value as keyof typeof copy.reportStatus] ?? copy.unknown : copy.unknown;
   const at = typeof event.after?.starts_at === 'string' && Number.isFinite(Date.parse(event.after.starts_at)) ? event.after.starts_at : null;
   return <div><strong>{event.entity === 'classes' ? copy.eventClass : event.entity === 'sessions' ? copy.eventSession : copy.eventReport} · {title}</strong><p>{recordDate(event.created_at, locale)} · {data.profiles.find(row => row.id === event.actor_id)?.display_name || copy.system}</p>

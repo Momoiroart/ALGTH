@@ -37,7 +37,7 @@ export function AdminToday() {
   const day = new Intl.DateTimeFormat(auth.locale === 'th' ? 'th-TH' : 'en-GB', { timeZone: 'Asia/Bangkok', weekday: 'long', day: 'numeric', month: 'short' }).format(new Date(now));
   return <section className="ops-page admin-v2 school-today">
     <header><h1>{copy.title}</h1><p className="school-today-day">{day} · {copy.allBranches}</p></header>
-    {summary ? <TodayBody summary={summary} signups={signups.data?.length ?? 0} classes={query.data!.classes.filter(c => c.status === 'active').length}
+    {summary ? <TodayBody summary={summary} signups={signups.data?.length ?? 0} signupsFailed={signups.isError} retrySignups={() => void signups.refetch()} classes={query.data!.classes.filter(c => c.status === 'active').length}
       parents={new Set(query.data!.user_roles.filter(r => r.role === 'parent').map(r => r.user_id)).size} now={now} copy={copy} locale={auth.locale} />
       : query.isError ? <div className="school-today-error" role="alert"><p>{copy.loadError}</p><button type="button" onClick={() => void query.refetch()}>{copy.retry}</button></div>
       : <TodaySkeleton copy={copy} />}
@@ -51,7 +51,7 @@ function TodaySkeleton({ copy }: { copy: Copy }) {
   </div>;
 }
 
-function TodayBody({ summary, signups, classes, parents, now, copy, locale }: { summary: TodaySummary; signups: number; classes: number; parents: number; now: number; copy: Copy; locale: 'en' | 'th' }) {
+function TodayBody({ summary, signups, signupsFailed = false, retrySignups, classes, parents, now, copy, locale }: { summary: TodaySummary; signups: number; signupsFailed?: boolean; retrySignups?: () => void; classes: number; parents: number; now: number; copy: Copy; locale: 'en' | 'th' }) {
   const board = locale === 'en' ? adminBoardEn : adminBoardTh, branchNames = (locale === 'en' ? denseCalendarEn : denseCalendarTh).branchNames;
   const id = useId();
   const branch = (key: string, name: string) => key === denseUnassignedBranch ? copy.noBranch : branchNames[key] ?? name;
@@ -60,12 +60,16 @@ function TodayBody({ summary, signups, classes, parents, now, copy, locale }: { 
   if (signups) cards.push(<li key="signups" className="school-today-issue" data-kind="signup">
     <strong><AlertTriangle size={18} aria-hidden="true" />{copy.signups(signups)}</strong><span>{copy.signupsDetail}</span>
     <Link to="/admin/queue">{copy.review}</Link></li>);
+  // G9: a failed sign-up check counted as none, so the band could say All clear; it now says the check did not run.
+  else if (signupsFailed) cards.push(<li key="signups" className="school-today-issue" data-kind="signup" role="alert">
+    <strong><AlertTriangle size={18} aria-hidden="true" />{copy.signupsError}</strong><span>{copy.signupsErrorDetail}</span>
+    <button type="button" onClick={retrySignups}>{copy.retry}</button></li>);
   const maxHour = Math.max(1, ...summary.hours.map(h => h.count)), maxBranch = Math.max(1, ...summary.branches.map(b => b.count));
   const { switch: needsSwitch, busy, free } = summary.workload;
   const jumps: [LucideIcon, string, string, string, boolean][] = [
     [Users, copy.classes, copy.classesLine(classes), '/admin/classes', false],
     [CalendarDays, copy.calendar, copy.calendarLine(summary.classes, summary.issues.length), '/admin/calendar', summary.issues.length > 0],
-    [Heart, copy.people, copy.peopleLine(parents), '/admin/classes#families', false],
+    [Heart, copy.people, copy.peopleLine(parents), '/admin/families', false],
     [Receipt, copy.money, copy.moneyLine, '/admin/pay', false],
     [FileClock, copy.records, copy.recordsLine, '/admin/audit', false],
     [Settings, copy.setup, copy.setupLine, '/admin/classes#class-setup', false],
@@ -142,6 +146,14 @@ function Panel({ id, title, action, children }: { id: string; title: string; act
   return <section className="school-today-panel" aria-labelledby={id}><header><h2 id={id}>{title}</h2>{action}</header>{children}</section>;
 }
 
+/** A class code such as "C-00000001" never breaks at its hyphen; the text itself is unchanged. */
+export function keepCodesWhole(text: string, codes: string[]): ReactNode {
+  const unique = [...new Set(codes)].sort((x, y) => y.length - x.length);
+  if (!unique.length) return text;
+  const pattern = new RegExp(`(${unique.map(code => code.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|')})`);
+  return text.split(pattern).map((part, i) => i % 2 ? <span key={i} className="school-today-code">{part}</span> : part);
+}
+
 function IssueCard({ issue, copy, where, branchOf }: { issue: TodayIssue; copy: Copy; where: (e: DenseDayEntry) => string; branchOf: (e: DenseDayEntry) => string }) {
   const [a, b] = issue.entries;
   const until = b ? Math.min(Date.parse(a.session.ends_at), Date.parse(b.session.ends_at)) : Date.parse(a.session.ends_at);
@@ -150,8 +162,9 @@ function IssueCard({ issue, copy, where, branchOf }: { issue: TodayIssue; copy: 
     ? [`${a.teacherName} · ${where(a)} + ${where(b)}`, `${time} · ${a.branchKey === b.branchKey ? copy.clashSameBranch : copy.clashTwoBranches}`, copy.fixOverlap]
     : issue.kind === 'room' ? [copy.roomTitle(`${branchOf(a)} ${a.roomName}`), `${time} · ${a.classCode} + ${b.classCode} · ${copy.roomDetail}`, copy.fixRoom]
     : [copy.noTeacher(where(a)), `${time} · ${a.courseName ? `${a.courseName} · ` : ''}${copy.freeFit(issue.free ?? 0)}`, copy.assignCover];
+  const codes = issue.entries.map(e => e?.classCode).filter((code): code is string => !!code);
   return <li className="school-today-issue" data-kind={issue.kind}>
-    <strong><AlertTriangle size={18} aria-hidden="true" />{title}</strong><span>{detail}</span>
+    <strong><AlertTriangle size={18} aria-hidden="true" /><span>{keepCodesWhole(title, codes)}</span></strong><span>{keepCodesWhole(detail, codes)}</span>
     <Link to={calendarFor(issue.kind === 'clash' ? b : a)}>{action}</Link>
   </li>;
 }

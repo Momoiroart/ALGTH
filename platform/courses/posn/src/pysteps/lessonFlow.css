@@ -1,0 +1,165 @@
+/* P1 rebuild (mock/t1-lesson.png, t1-lesson-phone.png): an HKICO step in the kit's three zones (@algorithmics/ui
+   LessonWorkspace): Trace (the program and its line-by-line run, the controls at the zone's foot), Task (the step, the
+   five-part card, the answer, the dock with the one main button) and Stage (Pong's scene, the result, Next lesson).
+   The kit sheets draw the zones, the heading, the card, the buttons and the dock; this sheet fits the lesson's older
+   pieces (scene, program, code task) into them. Tokens only. */
+
+/* The player hands the screen to the workspace: the older sheets lay its children out as a grid by step kind. */
+.py-player[data-flow][data-flow][data-flow] { display: block; height: auto; max-width: none; margin: 0; padding: 0; }
+.py-player[data-flow][data-flow][data-flow] > .py-header { margin: 0 auto; padding: 8px 16px 0; max-width: 1680px; }
+.py-header.lf-steps-head { display: flex; align-items: center; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+
+.lesson-flow { min-width: 0; color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); line-height: var(--leading-body); }
+.lf-step-body { display: block; min-width: 0; }
+.lf-step-body > * + * { margin-top: 16px; }
+.lf-story { margin: 0; color: var(--color-ink); font-size: var(--type-body); line-height: var(--leading-body); }
+.lf-story { padding: 12px 16px; border-radius: var(--radius-control); background: var(--island-desert-soft); }
+
+/* The task card's extra lines: the rest of a long prompt, and the steps, closed until asked for. */
+.lf-brief-more { margin: 8px 0 0; font-size: var(--type-body); line-height: var(--leading-body); }
+.lf-brief-steps { margin-top: 8px; }
+.lf-brief-steps summary { width: fit-content; min-height: var(--target-size); box-sizing: border-box; padding: 10px 12px 10px 8px; border-radius: var(--radius-control); color: var(--color-ink); font-size: var(--type-body); font-weight: 700; line-height: var(--leading-body); cursor: pointer; }
+.lf-brief-steps summary:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+.lf-brief-steps ol { margin: 4px 0 0; padding-inline-start: 24px; font-size: var(--type-body); line-height: var(--leading-body); }
+.lf-brief-steps li + li { margin-top: 4px; }
+
+/* Trace zone: the zone's body scrolls, so the program sits at its full height inside it. */
+.py-player[data-flow][data-flow][data-flow] .lf-program { position: static; grid-column: auto; grid-row: auto; max-height: none; margin: 0; padding: 0; border: 0; border-radius: var(--radius-card); background: none; box-shadow: none; overflow: visible; }
+.lf-program:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+.lf-program + .lf-code { margin-top: 16px; }
+/* Before the first run the side-by-side trace column says what will show there, instead of standing empty (P1 self-score:
+   ~700 px of blank zone at 1920). Stacked screens skip it: the button sits right above the task. */
+.lf-trace-wait { display: none; }
+@media (min-width: 1280px) {
+  /* The wait fills the rest of the zone (Relief 14 Nov P1 #10: zone 1 half empty at 1920 and 1440): the line that says
+     what to press, then the empty boxes and output the run will fill, in the places they take once it runs. */
+  .py-player[data-flow][data-flow][data-flow] .kit-workspace-zone[data-zone=trace] .kit-zone-body:has(.lf-trace-wait) { display: flex; flex-direction: column; }
+  .py-player[data-flow][data-flow][data-flow] .lf-program:has(> .lf-trace-wait) { display: flex; flex: 1 0 auto; flex-direction: column; }
+  .lf-trace-wait { display: flex; flex: 1 0 auto; flex-direction: column; justify-content: center; gap: 24px; margin: 16px 0 0; padding: 24px; border: 2px dashed var(--color-border); border-radius: var(--radius-card); }
+  .lf-trace-wait-say { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0; color: var(--color-muted); font-size: var(--type-body); line-height: var(--leading-body); text-align: center; text-wrap: pretty; }
+  .lf-trace-wait-say svg { flex: none; color: var(--color-primary); }
+  .lf-trace-preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .lf-trace-preview .py-output h3 { margin: 0 0 8px; font-size: var(--type-body); line-height: var(--leading-body); }
+}
+.py-player[data-flow][data-flow][data-flow] .py-runner.kit-runner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.py-player[data-flow][data-flow][data-flow] .kit-runner .py-runner-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
+/* The runner's Back / Step / Reset live in the trace zone's foot, always in reach while the code scrolls. */
+.lf-trace-foot .py-runner-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
+.lf-trace-foot .trace-btn { min-height: var(--target-size); font-size: var(--type-body); }
+/* A code step's replay (Back / Play / Next and the line that runs next) sits here too, under the code it steps through. */
+.lf-trace-foot .pc-replay-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.lf-trace-foot .pc-replay-row .pc-replay { display: flex; flex-wrap: wrap; gap: 8px; }
+.lf-trace-foot .pc-replay-row .py-runner-now { flex: 1 1 200px; min-width: 0; margin: 0; font-size: var(--type-body); line-height: var(--leading-body); }
+.kit-zone-foot:has(> .lf-trace-foot:empty) { display: none; }
+
+.lf-answer { min-width: 0; border-radius: var(--radius-card); }
+.lf-answer > * + * { margin-top: 12px; }
+.lf-answer:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+
+/* Stage zone: the frame fills the zone; Pong's scene fills the canvas, its words in a line under it. */
+.lf-stage { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
+.lf-stage > .kit-stage { flex: 1; }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .py-scene { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto; gap: 8px; position: relative; inset: auto; grid-column: auto; grid-row: auto; width: 100%; height: 100%; min-height: 0; max-height: none; aspect-ratio: auto; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: hidden; }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .py-scene > .py-scene-flat { height: 100%; min-height: 0; overflow: hidden; }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .trek .trek-3d > .sprite-stage { width: 100%; height: 100%; }
+/* The 3D layer takes the hidden sizer's box (Stage3D.tsx), so the sizer fills the frame: the desert fills the canvas, no band under it. */
+.py-player[data-flow][data-flow][data-flow] .lf-stage .trek .trek-3d .stage3d-sizer { height: 100%; }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .py-scene > .py-say { position: static; margin: 0 12px 12px; max-width: none; font-size: var(--type-body); line-height: var(--leading-body); }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot { position: static; grid-column: auto; grid-row: auto; margin: 0; min-width: 0; min-height: 0; }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot:empty { display: none; }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot:not(:empty) { display: flex; flex-direction: column; gap: 8px; }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot .py-runner-now { margin: 0; font-size: var(--type-body); line-height: var(--leading-body); }
+/* The run's result over the boxes: the note on its own row at its own height (the older sheets give it a fixed row, so a
+   two-line note ran over the boxes), then "Boxes" and the boxes side by side, then the gate. */
+.py-player[data-flow][data-flow][data-flow] .lf-stage .kit-stage-foot > *,
+.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > * { flex-shrink: 0; }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; height: auto; min-height: 0; }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game > .pc-ev-line { order: -1; flex: 1 0 100%; box-sizing: border-box; width: auto; height: auto; min-height: 0; max-height: none; overflow: visible; }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game > h3 { flex: none; margin: 0; }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game > :is(ul, .trace-help) { flex: 1 1 0; min-width: 0; }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game > .block-gate { flex: 1 0 100%; }
+/* The replay's three buttons share one row across the stage's width (Thai "หยุดชั่วคราว" wrapped the third onto a second
+   row at 1440 and pushed the run line out of the foot). */
+.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-replay { display: flex; flex-wrap: wrap; gap: 8px; }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-replay > .trace-btn { flex: 1 1 auto; justify-content: center; padding-inline: 12px; }
+.lf-stage .kit-stage-foot { display: flex; flex-direction: column; gap: 12px; }
+/* One counter per screen: the step heading says "Question 6 of 8", so the trail keeps its dots but not its own count. */
+.lf-stage .trek-count { display: none; }
+.lf-result { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.lf-result:empty, .lf-result:not(:has(> :not(:empty))) { display: none; }
+.py-player[data-flow][data-flow][data-flow] .lf-result .py-tray { position: static; width: auto; max-width: none; margin: 0; }
+.py-player[data-flow][data-flow][data-flow] .lf-result .py-verdict { scroll-margin-bottom: 144px; }
+.py-player[data-flow][data-flow][data-flow] .lf-result .py-tray-toggle { display: none; }
+.py-player[data-flow][data-flow][data-flow] .lf-result .py-tray-grow { display: none; }
+
+/* A code step's Run and Check sit in the dock, in the main button's place. */
+.lf-dock-main .py-bar-task { display: flex; min-width: 0; }
+.py-player[data-flow][data-flow][data-flow] .lf-dock .py-actions { position: static; display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
+.py-player[data-flow][data-flow][data-flow] .lf-dock .trace-btn { min-height: 48px; font-size: var(--type-body); }
+/* Where the kit wraps a zone's dock as one set of buttons (from 1280, and on phones), Run and Check join that set. */
+@media (min-width: 1280px), (max-width: 640px) {
+  .py-player[data-flow][data-flow][data-flow] .kit-zone-foot > .lf-dock :is(.py-bar-task, .py-actions) { display: contents; }
+  .py-player[data-flow][data-flow][data-flow] .kit-zone-foot > .lf-dock .trace-btn { flex: 1 1 auto; justify-content: center; white-space: nowrap; }
+}
+.py-player[data-flow][data-flow][data-flow] .lf-dock .trace-btn[data-main-action] { min-height: 48px; padding-inline: 24px; font-weight: 700; }
+
+@media (max-width: 640px) {
+  .lf-dock-main .py-bar-task { flex: 1; }
+  .py-player[data-flow][data-flow][data-flow] .lf-dock .py-actions { flex: 1; justify-content: stretch; }
+  .py-player[data-flow][data-flow][data-flow] .lf-dock .trace-btn { flex: 1 1 auto; padding-inline: 12px; white-space: nowrap; }
+  .py-player[data-flow][data-flow][data-flow] .lf-dock .trace-btn[data-main-action] { flex: 1 0 auto; padding-inline: 16px; }
+}
+
+/* A code step's editor sits in the trace zone (the zone scrolls); the dock holds Run and Check. */
+.py-player[data-flow][data-flow][data-flow] .lf-code .pc-task-body { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-height: 0; flex: none; }
+.py-player[data-flow][data-flow][data-flow] .lf-code .pc-editor { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; min-height: 0; flex: none; }
+.py-player[data-flow][data-flow][data-flow] .lf-code .pc-editor .block-editor { grid-column: auto; grid-row: auto; min-height: 0; }
+.py-player[data-flow][data-flow][data-flow] .lf-code .pc-editor .block-editor-space { height: clamp(360px, 58dvh, 640px); min-height: 320px; }
+.py-player[data-flow][data-flow][data-flow] .lf-code .pc-tabs { display: grid; grid-template-rows: none; min-height: 0; flex: none; }
+/* P1·B: while the editor chunk loads, its skeleton holds at least the editor's own space, so on a stacked screen the trace zone
+   is already at its full height and the task and stage below do not jump down when the editor lands (measured at 375: 0.124). */
+.py-player[data-flow][data-flow][data-flow] .lf-code > .kit-skeleton[data-shape=code] { min-height: clamp(360px, 58dvh, 640px); align-content: start; }
+/* Below 1280 the trace zone is at most 520 px high (lesson-shell.css), so the editor takes less of it and its foot shows
+   inside the zone (Relief 14 Nov P1 #11: cut at the zone foot at 768). */
+@media (max-width: 1279px) {
+  .py-player[data-flow][data-flow][data-flow] .lf-code .pc-editor .block-editor-space { height: clamp(300px, 40dvh, 400px); min-height: 300px; }
+  .py-player[data-flow][data-flow][data-flow] .lf-code > .kit-skeleton[data-shape=code] { min-height: clamp(300px, 40dvh, 400px); }
+}
+
+/* The task, kept in view in the dock while its card is scrolled away. */
+.lf-dock-task { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-align: start; }
+.lf-dock-task strong { color: var(--color-primary); font-weight: 700; }
+@media (max-width: 640px) {
+  .lf-dock-task strong { display: none; }
+}
+
+/* Words in the flow are 16 px or more (the older sheets go smaller for code, tabs, help lines and the boxes). */
+.py-player[data-flow][data-flow][data-flow] .lesson-flow code { font-size: 1em; }
+.py-player[data-flow][data-flow][data-flow] .lesson-flow .py-choice label > code { font-size: var(--type-body); }
+.py-player[data-flow][data-flow][data-flow] .lesson-flow .trace-btn { font-size: var(--type-body); }
+.py-player[data-flow][data-flow][data-flow] .lesson-flow [role=tab] { font-size: var(--type-body); line-height: var(--leading-body); }
+/* Thai lines keep their room (Relief 14 Nov P1 #8: the hint tabs sat at 1.2, the result's note at 1.45; design.md: body
+   never under 1.5, headings at least 1.35). */
+.py-player[data-flow][data-flow][data-flow] .lf-result .py-verdict-bubble { line-height: var(--leading-body); }
+.py-player[data-flow][data-flow][data-flow] .lf-result .py-verdict-line { line-height: 1.4; }
+.py-player[data-flow][data-flow][data-flow] .lesson-flow .pc-goal :is(code, kbd) { line-height: var(--leading-body); }
+.py-player[data-flow][data-flow][data-flow] .lesson-flow .block-editor :is(.blocklyTreeLabel, .blocklyToolboxCategoryLabel) { line-height: var(--leading-body); }
+.py-player[data-flow][data-flow][data-flow] .lf-result .py-run h3 { font-size: var(--type-body); line-height: var(--leading-body); }
+.lf-trace-preview .py-output pre { font-size: var(--type-body); line-height: var(--leading-body); }
+/* Learner targets are 48 px (Relief 14 Nov P1 #9: Start from the beginning and Back to where I was at 44, Show the steps at 46). */
+.py-player[data-flow][data-flow][data-flow] .py-past .trace-btn { min-height: 48px; }
+.py-player[data-flow][data-flow][data-flow] .lf-brief-steps summary { min-height: 48px; display: flex; align-items: center; gap: 8px; list-style: none; }
+/* Our chevron in place of the browser's triangle; it turns down when the steps are open. */
+.lf-brief-steps summary::-webkit-details-marker { display: none; }
+.lf-brief-steps-mark { flex: none; color: var(--color-primary); transition: transform var(--duration-quick) var(--ease-out); }
+.lf-brief-steps[open] .lf-brief-steps-mark { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .lf-brief-steps-mark { transition: none; } }
+:root[data-motion=calm] .lf-brief-steps-mark { transition: none; }
+.py-player[data-flow][data-flow][data-flow] .lesson-flow .trace-help { font-size: var(--type-body); line-height: var(--leading-body); }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game :is(h3, span, li, p) { font-size: var(--type-body); }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .stage3d-tag { font-size: var(--type-body); }
+.py-player[data-flow][data-flow][data-flow] .lf-stage code { font-size: var(--type-body); }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .stage3d-bubble { font-size: var(--type-body); }
+/* The stage bubble is paper in both themes: the code in it keeps the bubble's colours (the dark theme gave it a dark chip). */
+.py-player[data-flow][data-flow][data-flow] .lf-stage .stage3d-bubble code { background: none; color: inherit; }
+.py-player[data-flow][data-flow][data-flow] .lesson-flow .beat-print { font-size: var(--type-body); }

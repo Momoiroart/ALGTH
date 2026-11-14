@@ -14,8 +14,8 @@ export const hkicoPy5L4: PyStepsLesson = {
   language: 'python',
   title: { en: '__str__, comparing objects, special methods', th: '__str__ การเปรียบเทียบออบเจกต์ และเมธอดพิเศษ' },
   story: {
-    en: 'Every boat gets a painted name plate, so print shows a real name. Wun also teaches the boats what "equal", "smaller" and "plus" mean, with special methods whose names start and end with two underscores.',
-    th: 'เรือทุกลำได้ป้ายชื่อที่ทาสีไว้ print จึงแสดงชื่อจริง วุ้นยังสอนเรือว่า "เท่ากัน" "เล็กกว่า" และ "บวก" หมายถึงอะไร ด้วยเมธอดพิเศษ (special method: เมธอดที่ Python เรียกให้เอง) ที่ชื่อขึ้นต้นและลงท้ายด้วยขีดล่าง 2 ตัว',
+    en: 'Every boat gets a painted name plate, so print shows a real name. Pong also teaches the boats what "equal", "smaller" and "plus" mean, with special methods whose names start and end with two underscores.',
+    th: 'เรือทุกลำได้ป้ายชื่อที่ทาสีไว้ print จึงแสดงชื่อจริง ป๋องยังสอนเรือว่า "เท่ากัน" "เล็กกว่า" และ "บวก" หมายถึงอะไร ด้วยเมธอดพิเศษ (special method: เมธอดที่ Python เรียกให้เอง) ที่ชื่อขึ้นต้นและลงท้ายด้วยขีดล่าง 2 ตัว',
   },
   steps: [
     {
@@ -25,7 +25,19 @@ export const hkicoPy5L4: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about __str__, comparing objects and special methods.',
-        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่อง __str__ การเปรียบเทียบออบเจกต์ และเมธอดพิเศษมากแค่ไหนแล้ว',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: ตัวเองรู้เรื่อง __str__ การเปรียบเทียบออบเจกต์ และเมธอดพิเศษมากแค่ไหนแล้ว',
+      },
+      task: {
+        chip: { en: 'Guess · __str__', th: 'ลองทาย · __str__' },
+        look: 'blocks',
+        goal: { en: 'What does this code print? Have a guess.', th: 'โค้ดนี้พิมพ์อะไร ลองทายดู' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'You picked 1 card and pressed [Check].', th: 'เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว' },
+        why: { en: 'You\'ll find out what you already know about __str__.', th: 'จะได้รู้ว่าตอนนี้รู้เรื่อง __str__ แค่ไหนแล้ว' },
       },
       ask: {
         kind: 'choice',
@@ -67,6 +79,18 @@ export const hkicoPy5L4: PyStepsLesson = {
       prompt: {
         en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with __str__, comparing objects and special methods one line at a time.',
         th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่อง __str__ การเปรียบเทียบออบเจกต์ และเมธอดพิเศษทีละบรรทัด',
+      },
+      task: {
+        chip: { en: 'Learn · the same or equal', th: 'เรียนรู้ · ตัวเดียวกันหรือเท่ากัน' },
+        look: 'next',
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        steps: [
+          { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
+          { en: 'Watch a, b and c in the boxes.', th: 'ดูค่า a, b และ c ในกล่อง' },
+          { en: 'Tick 2, then press [Check].', th: 'ติ๊ก 2 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your 2 ticks match what the program did.', th: '2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ' },
+        why: { en: 'You\'ll see when == says two objects are equal.', th: 'จะได้เห็นว่าเมื่อไร == บอกว่าออบเจกต์สองตัวเท่ากัน' },
       },
       hint: {
         en: 'P has no __eq__. Count the objects: how many times is P(...) called?',
@@ -115,7 +139,19 @@ export const hkicoPy5L4: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses __str__, comparing objects and special methods.',
-        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ __str__ การเปรียบเทียบออบเจกต์ และเมธอดพิเศษ',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ __str__ การเปรียบเทียบออบเจกต์ และเมธอดพิเศษ',
+      },
+      task: {
+        chip: { en: 'Practise · __eq__', th: 'ฝึก · __eq__' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Read what __eq__ compares.', th: 'ดูว่า __eq__ เทียบอะไร' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll see how __eq__ changes what == means.', th: 'จะได้เห็นว่า __eq__ เปลี่ยนความหมายของ == ยังไง' },
       },
       hint: { en: 'Coin has __eq__. What does it compare, the objects or their values?', th: 'Coin มี __eq__ เมธอดนี้เปรียบเทียบอะไร ตัวออบเจกต์ หรือค่าที่เก็บไว้ข้างใน' },
       ask: {
@@ -156,7 +192,19 @@ export const hkicoPy5L4: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Work out what the code prints. Careful: min and max use __lt__, and print uses __str__.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses __str__, comparing objects and special methods.',
-        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง min และ max ใช้ __lt__ ส่วน print ใช้ __str__\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ __str__ การเปรียบเทียบออบเจกต์ และเมธอดพิเศษ',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง min และ max ใช้ __lt__ ส่วน print ใช้ __str__\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ __str__ การเปรียบเทียบออบเจกต์ และเมธอดพิเศษ',
+      },
+      task: {
+        chip: { en: 'Practise · min, max and __lt__', th: 'ฝึก · min, max และ __lt__' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Watch out: print uses __str__.', th: 'ระวัง print ใช้ __str__' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll see min and max use __lt__ to compare.', th: 'จะได้เห็นว่า min และ max ใช้ __lt__ เทียบกัน' },
       },
       hint: {
         en: '__lt__ tells Python when one box is smaller. Which box is the smallest and which the largest? Then how does print show a box?',
@@ -200,6 +248,18 @@ export const hkicoPy5L4: PyStepsLesson = {
         en: 'Fix the program. It should do this: Read a top and a bottom whole number on two lines, make a Frac and print it: print(f) must show the top, a slash and the bottom, with no spaces.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 3 and 4, and the screen shows 3/4.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses __str__, comparing objects and special methods.',
         th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: รับจำนวนเต็มตัวเศษและตัวส่วน คนละบรรทัด สร้าง Frac แล้วพิมพ์ออกมา print(f) ต้องแสดงตัวเศษ เครื่องหมาย / และตัวส่วน โดยไม่มีช่องว่าง\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 3 และ 4 แล้วจอขึ้น 3/4\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ __str__ การเปรียบเทียบออบเจกต์ และเมธอดพิเศษ',
       },
+      task: {
+        chip: { en: 'Fix · print a fraction', th: 'แก้บั๊ก · พิมพ์เศษส่วน' },
+        look: 'blocks',
+        goal: { en: 'Make a Frac; print it like 3/4.', th: 'สร้าง Frac แล้วพิมพ์แบบ 3/4' },
+        steps: [
+          { en: 'Press [Run], enter 3, then 4.', th: 'กด [รัน] ป้อน 3 แล้ว 4' },
+          { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
+          { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'It shows \'3/4\'.', th: 'จอขึ้น \'3/4\'' },
+        why: { en: 'You\'ll fix __str__ so print shows what you want.', th: 'จะได้แก้ __str__ ให้ print แสดงแบบที่ต้องการ' },
+      },
       hint: {
         en: 'Press \'Run\' and read the error: what must __str__ give back to print? Then check which value each attribute stores.',
         th: 'กด \'รัน\' แล้วอ่านข้อผิดพลาด __str__ ต้องส่งอะไรกลับให้ print แล้วตรวจดูว่าแอตทริบิวต์แต่ละตัวเก็บค่าอะไร',
@@ -221,6 +281,18 @@ export const hkicoPy5L4: PyStepsLesson = {
       prompt: {
         en: 'Write a class Pair(a, b) whose __eq__ makes two pairs equal when they hold the same two numbers in any order, so Pair(2, 5) == Pair(5, 2) is True. Read two lines, each with two whole numbers, make two Pairs p and q, and print p == q.\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter 4 9 and 9 4, and the screen shows True.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses __str__, comparing objects and special methods.',
         th: '{learner} ช่วยเขียนคลาส Pair(a, b) ที่มี __eq__ ทำให้ 2 คู่เท่ากันเมื่อมีตัวเลข 2 ตัวเดียวกันไม่ว่าจะเรียงแบบไหน เช่น Pair(2, 5) == Pair(5, 2) เป็น True รับ 2 บรรทัด แต่ละบรรทัดมีจำนวนเต็ม 2 ตัว สร้าง Pair p และ q แล้วพิมพ์ p == q\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน 4 9 และ 9 4 แล้วจอขึ้น True\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้ __str__ การเปรียบเทียบออบเจกต์ และเมธอดพิเศษ',
+      },
+      task: {
+        chip: { en: 'Write · equal pairs', th: 'เขียนเอง · คู่ที่เท่ากัน' },
+        look: 'blocks',
+        goal: { en: 'Write __eq__: same 2 numbers, any order.', th: 'เขียน __eq__ ให้คู่ที่เลขตรงกันเท่ากัน' },
+        steps: [
+          { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
+          { en: 'Press [Run], enter \'4 9\' then \'9 4\'.', th: 'กด [รัน] ป้อน \'4 9\' แล้ว \'9 4\'' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'It shows True.', th: 'จอขึ้น True' },
+        why: { en: 'You\'ll write __eq__ to decide when objects are equal.', th: 'จะได้เขียน __eq__ กำหนดเองว่าเมื่อไรออบเจกต์เท่ากัน' },
       },
       hint: {
         en: '__eq__(self, other) returns True or False. Put the two numbers of each pair in the same order first, then compare.',
@@ -248,7 +320,19 @@ export const hkicoPy5L4: PyStepsLesson = {
       },
       prompt: {
         en: 'Solve this challenge from a real HKICO paper. v1 + v2 calls __add__, and print calls __str__.\nWhat is the expected output of the code?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on __str__, comparing objects and special methods.',
-        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ v1 + v2 เรียก __add__ และ print เรียก __str__\nWhat is the expected output of the code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่อง __str__ การเปรียบเทียบออบเจกต์ และเมธอดพิเศษ',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ v1 + v2 เรียก __add__ และ print เรียก __str__\nWhat is the expected output of the code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่อง __str__ การเปรียบเทียบออบเจกต์ และเมธอดพิเศษ',
+      },
+      task: {
+        chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Follow v1 + v2 into __add__, then __str__.', th: 'ไล่ v1 + v2 ผ่าน __add__ กับ __str__' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll solve a real exam question on special methods.', th: 'จะได้แก้ข้อสอบจริงเรื่องเมธอดพิเศษ' },
       },
       ask: {
         kind: 'choice',

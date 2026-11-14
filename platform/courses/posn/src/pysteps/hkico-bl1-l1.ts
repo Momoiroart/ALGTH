@@ -16,8 +16,8 @@ export const hkicoBl1L1: PyStepsLesson = {
   language: 'blockly',
   title: { en: 'Variables: set, change and print', th: 'ตัวแปร: set, change และ print' },
   story: {
-    en: 'Wun is training for the HKICO Blockly paper at the Beacon. The keeper\'s signal board is made of blocks. They run one at a time, from the top down.',
-    th: 'วุ้นฝึกทำข้อสอบ HKICO Blockly ที่ประภาคาร กระดานสัญญาณของผู้ดูแลสร้างจากบล็อก บล็อกจะทำงานทีละอัน จากบนลงล่าง',
+    en: 'Pong is training for the HKICO Blockly paper at camp. The camp board is made of blocks. They run one at a time, from the top down.',
+    th: 'ป๋องฝึกทำข้อสอบ HKICO Blockly ที่แคมป์ กระดานที่แคมป์สร้างจากบล็อก บล็อกจะทำงานทีละอัน จากบนลงล่าง',
   },
   steps: [
     {
@@ -28,6 +28,18 @@ export const hkicoBl1L1: PyStepsLesson = {
       prompt: {
         en: 'Have a guess. This one has no points. Read the blocks from top to bottom. What is the expected output?\nYou have the program\'s blocks and the answer cards.\nYour card should match the whole screen, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: what \'change … by\' does to a variable.',
         th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน อ่านบล็อกจากบนลงล่าง\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับจอทุกบรรทัด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: บล็อก \'change … by\' ทำอะไรกับตัวแปร',
+      },
+      task: {
+        chip: { en: 'Guess · change by', th: 'ลองทาย · change by' },
+        look: 'blocks',
+        goal: { en: 'What is the expected output? Have a guess.', th: 'ผลลัพธ์ที่ได้คืออะไร ลองทายดู' },
+        steps: [
+          { en: 'Read the blocks from top to bottom.', th: 'อ่านบล็อกจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'You picked 1 card and pressed [Check].', th: 'เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว' },
+        why: { en: 'You\'ll see what \'change … by\' does to a variable.', th: 'จะได้เห็นว่า \'change … by\' ทำอะไรกับตัวแปร' },
       },
       ask: {
         kind: 'choice',
@@ -83,6 +95,18 @@ export const hkicoBl1L1: PyStepsLesson = {
         en: '1) Press \'Next line\' until the program finishes.\n2) Tick the 2 true sentences.\nYou have the program\'s blocks and 4 sentences about it.\nYou\'re done when your 2 ticks match what the program did.\nThen press \'Check\'.\nYou\'ll learn: what \'set y to x\' puts into y, and when.',
         th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ\n2) ติ๊ก 2 ข้อที่ถูก\nบนจอมีบล็อกของโปรแกรมและประโยค 4 ข้อ\nเสร็จเมื่อ 2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำจริง\nแล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: \'set y to x\' ใส่ค่าอะไรลงใน y และใส่ตอนไหน',
       },
+      task: {
+        chip: { en: 'Learn · set y to x', th: 'เรียนรู้ · set y to x' },
+        look: 'next',
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        steps: [
+          { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
+          { en: 'Watch x and y in the boxes.', th: 'ดูค่า x และ y ในกล่อง' },
+          { en: 'Tick 2, then press [Check].', th: 'ติ๊ก 2 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your 2 ticks match what the program did.', th: '2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ' },
+        why: { en: 'You\'ll see what \'set y to x\' puts into y, and when.', th: 'จะได้รู้ว่า \'set y to x\' ใส่ค่าอะไรลงใน y และใส่ตอนไหน' },
+      },
       hint: {
         en: 'When \'set y to x\' runs, y gets the value x has at that moment.',
         th: 'ตอนที่ \'set y to x\' ทำงาน y ได้ค่าที่ x มีในตอนนั้น',
@@ -130,6 +154,18 @@ export const hkicoBl1L1: PyStepsLesson = {
       prompt: {
         en: 'Read the blocks from top to bottom. What is the expected output?\nYou have the program\'s blocks and the answer cards.\nYour card should match the whole screen, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: to follow one variable down the blocks.',
         th: 'อ่านบล็อกจากบนลงล่าง\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับจอทุกบรรทัด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ไล่ค่าตัวแปร 1 ตัวไปตามบล็อกจากบนลงล่าง',
+      },
+      task: {
+        chip: { en: 'Practise · one variable', th: 'ฝึก · ตัวแปร 1 ตัว' },
+        look: 'blocks',
+        goal: { en: 'What is the expected output?', th: 'ผลลัพธ์ที่ได้คืออะไร' },
+        steps: [
+          { en: 'Read the blocks from top to bottom.', th: 'อ่านบล็อกจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches the whole screen.', th: 'ข้อที่เลือกตรงกับจอทุกบรรทัด' },
+        why: { en: 'You\'ll follow one variable down the blocks.', th: 'จะได้ไล่ค่าตัวแปร 1 ตัวจากบนลงล่าง' },
       },
       hint: { en: 'Work down the blocks and write n after each one.', th: 'ไล่บล็อกจากบนลงล่าง แล้วจดค่า n หลังแต่ละบล็อก' },
       ask: {
@@ -181,6 +217,18 @@ export const hkicoBl1L1: PyStepsLesson = {
       prompt: {
         en: 'Read the blocks from top to bottom. What is the expected output?\nYou have the program\'s blocks and the answer cards.\nYour card should match the whole screen, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: how two \'set\' blocks in a row work together.',
         th: 'อ่านบล็อกจากบนลงล่าง\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับจอทุกบรรทัด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: บล็อก \'set\' 2 อันที่ต่อกันทำงานร่วมกันอย่างไร',
+      },
+      task: {
+        chip: { en: 'Practise · two set blocks', th: 'ฝึก · set 2 อันต่อกัน' },
+        look: 'blocks',
+        goal: { en: 'What is the expected output?', th: 'ผลลัพธ์ที่ได้คืออะไร' },
+        steps: [
+          { en: 'Read the blocks from top to bottom.', th: 'อ่านบล็อกจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches the whole screen.', th: 'ข้อที่เลือกตรงกับจอทุกบรรทัด' },
+        why: { en: 'You\'ll see how two \'set\' blocks in a row work together.', th: 'จะได้เห็นว่าบล็อก \'set\' 2 อันที่ต่อกันทำงานร่วมกันยังไง' },
       },
       hint: {
         en: 'After \'set a to b\', what is in a? Then what does \'set b to a\' copy?',
@@ -239,6 +287,18 @@ export const hkicoBl1L1: PyStepsLesson = {
         en: 'Imagine one block is different (you don\'t edit the blocks): the second \'change total by 7\' becomes \'set total to 7\'. What is the expected output?\nYou have the blocks before the change and the answer cards.\nYour card should match the whole screen after the change, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: how \'set\' and \'change by\' differ.',
         th: 'ลองนึกว่ามีบล็อกเปลี่ยนไป 1 อัน (ไม่ต้องแก้บล็อกจริง): \'change total by 7\' อันที่ 2 เปลี่ยนเป็น \'set total to 7\'\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nบนจอมีบล็อกแบบก่อนเปลี่ยนและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับจอหลังเปลี่ยนบล็อก ทุกบรรทัด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: \'set\' กับ \'change by\' ต่างกันอย่างไร',
       },
+      task: {
+        chip: { en: 'Practise · replace a block', th: 'ฝึก · เปลี่ยนบล็อก' },
+        look: 'blocks',
+        goal: { en: '1 block changes. What will it print?', th: 'ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ผลลัพธ์จะเป็นอะไร' },
+        steps: [
+          { en: 'Find the second \'change total by 7\'.', th: 'หา \'change total by 7\' อันที่ 2' },
+          { en: 'Imagine it is \'set total to 7\'.', th: 'นึกว่าบล็อกนั้นเป็น \'set total to 7\'' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches the changed program.', th: 'ข้อที่เลือกตรงกับโปรแกรมที่เปลี่ยนแล้ว' },
+        why: { en: 'You\'ll see how \'set\' and \'change by\' are different.', th: 'จะได้รู้ว่า \'set\' กับ \'change by\' ต่างกันยังไง' },
+      },
       hint: { en: '\'set\' throws the old value away.', th: '\'set\' ทิ้งค่าเดิมไป' },
       ask: {
         kind: 'choice',
@@ -286,8 +346,20 @@ export const hkicoBl1L1: PyStepsLesson = {
       phase: 'fix',
       points: 2,
       prompt: {
-        en: 'Fix the blocks. The keeper\'s score s gets 5 bonus points: read s (a whole number) and print the new score.\nYou have 4 blocks: they read s, set bonus to 5, use a \'change … by\' block, and print s.\nYou\'re done when the example works: we enter 10, so the screen should show 15.\nPress \'Run\' first, then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to use \'change … by\' to update a score.',
-        th: 'แก้บล็อกให้ถูก คะแนน s ของผู้ดูแลได้โบนัสเพิ่ม 5 คะแนน รับค่า s (ให้คนพิมพ์จำนวนเต็มเข้ามา) แล้วพิมพ์คะแนนใหม่\nบนจอมีบล็อก 4 อัน: บล็อกรับค่า s, บล็อกตั้ง bonus เป็น 5, บล็อก \'change … by\' และบล็อกพิมพ์ s\nเสร็จเมื่อตัวอย่างนี้ผ่าน: ป้อน 10 จอควรขึ้น 15\n{learner} กด \'รัน\' ดูก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: ใช้ \'change … by\' เพิ่มคะแนน',
+        en: 'Fix the blocks. Pong\'s score s gets 5 bonus points: read s (a whole number) and print the new score.\nYou have 4 blocks: they read s, set bonus to 5, use a \'change … by\' block, and print s.\nYou\'re done when the example works: we enter 10, so the screen should show 15.\nPress \'Run\' first, then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to use \'change … by\' to update a score.',
+        th: 'แก้บล็อกให้ถูก คะแนน s ของป๋องได้โบนัสเพิ่ม 5 คะแนน รับค่า s (ให้คนพิมพ์จำนวนเต็มเข้ามา) แล้วพิมพ์คะแนนใหม่\nบนจอมีบล็อก 4 อัน: บล็อกรับค่า s, บล็อกตั้ง bonus เป็น 5, บล็อก \'change … by\' และบล็อกพิมพ์ s\nเสร็จเมื่อตัวอย่างนี้ผ่าน: ป้อน 10 จอควรขึ้น 15\n{learner} กด \'รัน\' ดูก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: ใช้ \'change … by\' เพิ่มคะแนน',
+      },
+      task: {
+        chip: { en: 'Fix · change by', th: 'แก้บั๊ก · change by' },
+        look: 'blocks',
+        goal: { en: 'Add the bonus to s. Right now it prints 10.', th: 'บวกโบนัสเข้าคะแนน s (ตอนนี้จอขึ้น 10)' },
+        steps: [
+          { en: 'Press [Run] and enter 10.', th: 'กด [รัน] แล้วป้อน 10' },
+          { en: 'Fix the \'change … by\' block.', th: 'แก้บล็อก \'change … by\'' },
+          { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Enter 10 and the screen shows 15.', th: 'ป้อน 10 แล้วจอขึ้น 15' },
+        why: { en: 'You\'ll use \'change … by\' to update a score.', th: 'จะได้ใช้ \'change … by\' เพิ่มคะแนน' },
       },
       hint: {
         en: 'Press \'Run\' and enter 10. The screen shows 10. Which variable does \'change … by\' add to?',
@@ -309,6 +381,18 @@ export const hkicoBl1L1: PyStepsLesson = {
         en: 'Read a number n. Print n, then change n by 5 and print n again.\nYou have one block that reads n.\nYou\'re done when the example works: we enter 8, so the screen should show 8, then 13.\nBuild it with blocks, press \'Run\' to try it, then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to print a variable before and after it changes.',
         th: 'รับค่าตัวเลข n แล้วพิมพ์ n จากนั้นเพิ่ม n อีก 5 (change n by 5) แล้วพิมพ์ n อีกครั้ง\nบนจอมีบล็อกรับค่า n ให้แล้ว 1 อัน\nเสร็จเมื่อตัวอย่างนี้ผ่าน: ป้อน 8 จอควรขึ้น 8 แล้ว 13\n{learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: พิมพ์ค่าตัวแปรทั้งก่อนและหลังเปลี่ยนค่า',
       },
+      task: {
+        chip: { en: 'Write · print before and after', th: 'เขียนเอง · พิมพ์ก่อนและหลัง' },
+        look: 'blocks',
+        goal: { en: 'Print n, add 5 to it, then print n again.', th: 'พิมพ์ n เพิ่ม n อีก 5 แล้วพิมพ์ n อีกครั้ง' },
+        steps: [
+          { en: 'Build on the block that reads n.', th: 'ต่อจากบล็อกที่รับค่า n' },
+          { en: 'Press [Run] and enter 8.', th: 'กด [รัน] แล้วป้อน 8' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Enter 8: it shows 8, then 13.', th: 'ป้อน 8 จอขึ้น 8 แล้ว 13' },
+        why: { en: 'You\'ll print a variable before and after it changes.', th: 'จะได้พิมพ์ค่าตัวแปรทั้งก่อนและหลังเปลี่ยนค่า' },
+      },
       hint: {
         en: '\'change n by 5\' adds 5 to n. Print n once before it and once after it.',
         th: '\'change n by 5\' บวก 5 เข้าไปใน n ให้พิมพ์ n ก่อนบล็อกนี้ 1 ครั้ง และหลังบล็อกนี้อีก 1 ครั้ง',
@@ -329,6 +413,18 @@ export const hkicoBl1L1: PyStepsLesson = {
       prompt: {
         en: 'Challenge, in the HKICO style! Read the blocks from top to bottom. What is the expected output?\nYou have the program\'s blocks and the answer cards.\nYour card should match the whole screen, line by line.\nPick 1, then press \'Check\'.\nStuck? Open \'Hint 1\' below.\nYou\'ll learn: to keep track of two variables, block by block.',
         th: 'โจทย์ท้าทายแบบ HKICO! อ่านบล็อกจากบนลงล่าง\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับจอทุกบรรทัด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย\nสิ่งที่จะได้เรียนรู้: ตามดูค่าตัวแปร 2 ตัวทีละบล็อก',
+      },
+      task: {
+        chip: { en: 'Challenge · two variables', th: 'ท้าทาย · ตัวแปร 2 ตัว' },
+        look: 'blocks',
+        goal: { en: 'HKICO style: what is the expected output?', th: 'แบบ HKICO: ผลลัพธ์ที่ได้คืออะไร' },
+        steps: [
+          { en: 'Write a and b after each block.', th: 'จดค่า a และ b หลังแต่ละบล็อก' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches the whole screen.', th: 'ข้อที่เลือกตรงกับจอทุกบรรทัด' },
+        why: { en: 'You\'ll keep track of two variables, block by block.', th: 'จะได้ตามดูค่าตัวแปร 2 ตัวทีละบล็อก' },
       },
       ask: {
         kind: 'choice',

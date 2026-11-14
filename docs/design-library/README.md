@@ -84,3 +84,28 @@ The four catalogs above are notes. Since the Owner's direction of 12 November 20
 | Our adapted kit | `platform/packages/ui/` (built by Claude after Relief's handoff) | on the kit branch |
 
 Where a catalog note and the source disagree, the source wins. `04-type-productui-licensed-code.md` has a source check for its React Bits table.
+
+---
+
+## 6. Kit index: notes to real components (added 13 November 2026, S + P1 + P1·B)
+
+Each row links Relief's study note to the component that was built from it. Sources, licences and what we changed: `platform/packages/ui/provenance.json`. Working gallery with the study pictures beside each piece (local dev server only, never shipped): `platform/apps/web/kit.html`, open `http://127.0.0.1:5175/kit.html` (add `?lang=th` for Thai). Gate: `KIT_GATE.md`.
+
+| Piece | Note | Component (`@algorithmics/ui`) | Files in `platform/packages/ui/src/` |
+|---|---|---|---|
+| S1 island scene frame | `notes/picks-S-P1.md` S1 | `IslandSceneFrame` | `signIn.tsx`, `sign-in.css` |
+| S2 guide face card | `notes/picks-S-P1.md` S2 | `FaceCard`, `useGuideReaction` | `stage.tsx`, `stage.css` |
+| S3 orbital loader | `notes/picks-S-P1.md` S3; `03-motion-texture.md` 2 | `OrbitalLoader`, `formatElapsed` | `loaders.tsx`, `loaders.css` |
+| S4 door choice | `notes/picks-S-P1.md` S4 | `DoorChoice` | `signIn.tsx`, `sign-in.css` |
+| S5 sign-in field | `notes/picks-S-P1.md` S5 | `SignInField`, `ShowPasswordButton` | `signIn.tsx`, `sign-in.css` |
+| S6 pause motion switch | `notes/picks-S-P1.md` S6; `03-motion-texture.md` 12 | `PauseMotionButton` | `signIn.tsx`, `sign-in.css` |
+| P1-a top bar, stepper, save state, island badge | `notes/picks-S-P1.md` P1-a; `02-components-sections.md` 1.1; `03-motion-texture.md` 1 | `LessonTopBar`, `LessonStepper`, `SaveState`, `IslandBadge` | `lessonShell.tsx`, `lesson-shell.css` |
+| P1-b code lines and variable watch | `notes/picks-S-P1.md` P1-b | `CodeLines`, `VariableWatch` | `trace.tsx`, `trace.css` |
+| P1-c task card | `notes/picks-S-P1.md` P1-c; `03-motion-texture.md` 14 | `TaskCard` | `taskCard.tsx`, `task-card.css` |
+| P1-d action dock | `notes/picks-S-P1.md` P1-d | `ActionDock`, `DockButton` | `lessonFlow.tsx`, `lesson-flow.css` |
+| P1-e stage frame | `notes/picks-S-P1.md` P1-e | `StageFrame` (+ `FaceCard`) | `stage.tsx`, `stage.css` |
+| P1-f side tray | `notes/picks-S-P1.md` P1-f | `SideTray` | `lessonShell.tsx`, `lesson-shell.css` |
+| P1·B-a lesson skeleton | `notes/picks-S-P1.md` P1B-a; `03-motion-texture.md` 4 | `LessonSkeleton`, `Skeleton` | `loaders.tsx`, `loaders.css` |
+| P1·B-b stage loading | `notes/picks-S-P1.md` P1B-b; `03-motion-texture.md` 10 | `StageLoading` | `loaders.tsx`, `loaders.css` |
+
+Also in the kit: the 3-zone layout (`LessonWorkspace`, `ZonePanel`, `useKeepInView` in `lessonShell.tsx`) and the shared timings in `motion.ts`. Unit tests: `kitPieces.test.ts`, `lessonShell.test.ts`.

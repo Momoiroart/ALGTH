@@ -6,46 +6,122 @@
 .sprite-stage-floor{fill:#fff}
 .sprite-stage-axis{stroke:#d6dae3;stroke-width:1;fill:none}
 .sprite-stage-pen{stroke:#0b7a5c;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round}
-.sprite-stage-body{fill:#4c97ff;stroke:#1f5fbf;stroke-width:2}
-.sprite-stage-nose{fill:#1f5fbf}
-.sprite-stage-bubble rect{fill:#fff;stroke:#5c6475;stroke-width:1.5}
-.sprite-stage-bubble text{font:600 18px system-ui,sans-serif;fill:#1d2230}
-/* HKICO M5: the goal is a faint dashed sprite under a flag; a passed Check hops the sprite once inside a ring. */
-.sprite-stage-goal{fill:none;stroke:#1f5fbf;stroke-width:2;stroke-dasharray:4 3;opacity:.55}
+/* Stage mock v2: Giraffe Harbour Crane Helper ("Kiki"), with warm amber body, ossicones, perked ears,
+   safety bandana collar, and crane boom direction arm. */
+.sprite-stage-body{fill:#fbbf24;stroke:#d97706;stroke-width:2.5}
+.sprite-stage-ear{fill:#fbbf24;stroke:#d97706;stroke-width:2}
+.sprite-stage-horn{stroke:#92400e;stroke-width:2.5;stroke-linecap:round}
+.sprite-stage-horn-knob{fill:#78350f}
+.sprite-stage-crane-arm{transform-origin:0 0}
+.sprite-stage-crane-boom{fill:#f59e0b;stroke:#b45309;stroke-width:2;stroke-linejoin:round}
+.sprite-stage-nose{fill:#f59e0b;stroke:#b45309;stroke-width:2;stroke-linejoin:round}
+.sprite-stage-face{fill:#451a03;stroke:#451a03;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.sprite-stage-ask{font:800 18px system-ui,sans-serif;fill:#d97706}
+.sprite-stage-bubble path{fill:#fff;stroke:#c7c9d3;stroke-width:2}
+.sprite-stage-bubble text{font:600 18px system-ui,sans-serif;fill:#3a3d4a}
+/* R3: Nana's clue on the phone's 2D desert (under 150 px wide) at 13 px on the stage's top left, in the 3D clue's look
+   (stage3d.css .stage3d-nana); SpriteStage sizes its box from these numbers and shows it only where it touches nothing. */
+.sprite-stage-clue{position:absolute;left:2px;top:2px;box-sizing:border-box;width:max-content;max-width:calc(100% - 4px);margin:0;
+  padding:0 6px;border:2px solid #6b4a22;border-radius:12px;background:#fff7e6;color:#2b2320;text-align:center;pointer-events:none;
+  font:650 13px/1.2 system-ui,-apple-system,"Segoe UI",Sarabun,sans-serif}
+/* The goal is a dashed outline of the sprite (under a flag where the world has no marker). */
+.sprite-stage-goal{fill:none;stroke:rgb(90 64 30/.8);stroke-width:2.5;stroke-dasharray:5 4}
 .sprite-stage-goal .sprite-stage-flag{fill:#ffbf00;stroke:#a86a00;stroke-dasharray:none}
-.sprite-stage-ring{fill:none;stroke:#ffbf00;stroke-width:3;opacity:0;transform-box:fill-box;transform-origin:center}
+/* M5 (card 7): a Scratch lesson's small world on the Beacon's coast (SpriteStage Scenery, world.ts): the grid, the numbers
+   on tags, and the dusk where the lesson's light matters. Every state also shows in words or a count, never by colour alone. */
+.sprite-stage[data-world] .sprite-stage-axis{stroke:rgb(90 64 30/.38);stroke-width:1.6}
+.sprite-stage-grid{stroke:rgb(90 64 30/.16);stroke-width:1;stroke-dasharray:2 4;fill:none}
+.sprite-stage[data-dusk] .sprite-stage-axis{stroke:rgb(255 250 235/.38)}
+.sprite-stage[data-dusk] .sprite-stage-grid{stroke:rgb(255 250 235/.16)}
+.sprite-stage[data-dusk] .sprite-stage-goal{stroke:rgb(255 250 235/.8)}
+.sprite-stage-tag{fill:rgb(255 250 238/.86)}
+.sprite-stage-tick{font-family:system-ui,sans-serif;font-weight:600;fill:#5a4630}
+.sprite-stage-lantern rect{fill:#3a3c4a;stroke:#2b1d12;stroke-width:2.5}
+.sprite-stage-lantern[data-lit] rect{fill:#ffd25a}
+/* The lit path: a sandy track where the sprite walked, its dots brown, then gold on a pass. */
+.sprite-stage-walk{fill:none;stroke:#d9b57c;stroke-width:18;stroke-linecap:round;stroke-linejoin:round;opacity:.95}
+.sprite-stage-trail{fill:none;stroke:#a77b48;stroke-width:7;stroke-dasharray:0 17;stroke-linecap:round;stroke-linejoin:round}
+.sprite-stage[data-pass] .sprite-stage-trail{stroke:#ffcf4a;stroke-width:9}
+/* The firefly count, as a Scratch monitor in the bottom left (a lit firefly glows; a dark one is a dashed ring and a dot). */
+.sprite-stage-count>rect:first-child{fill:rgb(244 245 247/.94);stroke:#c9ced8;stroke-width:1.5}
+.sprite-stage-count text{font-family:system-ui,sans-serif;font-weight:600;fill:#4d5468}
+.sprite-stage-count rect.sprite-stage-count-value{fill:#ffd23f}
+.sprite-stage-count text.sprite-stage-count-value{fill:#3b2f00;font-weight:700;font-variant-numeric:tabular-nums}
+/* One move per moment and one per world on a pass; none under reduced motion or the calm setting, and the sea's foam
+   (the one loop) none in Lite either. */
+.sprite-stage-me{transform-box:fill-box;transform-origin:50% 100%}
 @media (prefers-reduced-motion:no-preference){
-  html:not([data-motion=calm]) .sprite-stage[data-cheer] .sprite-stage-me{transform-box:fill-box;transform-origin:center;animation:sprite-hop .6s cubic-bezier(.3,1.6,.5,1) 2}
-  html:not([data-motion=calm]) .sprite-stage[data-cheer] .sprite-stage-ring{animation:sprite-ring .8s ease-out}
+  html:not([data-motion=calm]):not([data-lite]) .sprite-stage-foam{stroke-dasharray:14 10;animation:sprite-foam 6s linear infinite}
+  html:not([data-motion=calm]) .sprite-stage[data-pass] .sprite-stage-rise{animation:sprite-rise 2.4s cubic-bezier(.16,1,.3,1) both}
+  html:not([data-motion=calm]) .sprite-stage-beam{animation:sprite-beam 1.2s ease-out both}
+  html:not([data-motion=calm]) .sprite-stage-ready{animation:sprite-wave 1.4s ease-in-out}
+  html:not([data-motion=calm]) .sprite-stage-watching{animation:sprite-lean .6s cubic-bezier(.16,1,.3,1) both}
+  html:not([data-motion=calm]) .sprite-stage-cheering{animation:sprite-hop .6s cubic-bezier(.3,1.4,.5,1) 2}
+  html:not([data-motion=calm]) .sprite-stage-puzzled{animation:sprite-tilt 1.1s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]) .sprite-stage-proud{animation:sprite-dance .6s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]) .sprite-stage[data-bump] .sprite-stage-me:not(.sprite-stage-proud):not(.sprite-stage-cheering){animation:sprite-bump .84s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]) .sprite-stage-rock[data-bump]{animation:sprite-squash .48s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]) .sprite-stage-bumpmark,html:not([data-motion=calm]) .sprite-stage-sparkle{animation:sprite-pop .36s cubic-bezier(.16,1,.3,1) both}
 }
-@keyframes sprite-hop{50%{transform:scale(1.35)}}
-/* M5 (card 7): a Scratch lesson's small world on the Beacon's coast at dusk (SpriteStage Scenery, world.ts). Every state
-   also shows in words or a count, never by colour alone. */
-.sprite-stage[data-world] .sprite-stage-floor{fill:#fff6e6}
-.sprite-stage-grid{stroke:#efe1c6;stroke-width:1;fill:none}
-/* Stage units: the stage shows at about half size on a phone, so 26 stays readable (Relief M5 minor). */
-.sprite-stage-tick{font:700 26px system-ui,sans-serif;fill:#6b5b45;paint-order:stroke;stroke:#fff6e6;stroke-width:5px;stroke-linejoin:round}
-.sprite-stage-sea{fill:#8fcfe0;stroke:#3b8fa8;stroke-width:2}
-.sprite-stage-rock{fill:#8a8f99;stroke:#5c6475;stroke-width:2}
-.sprite-stage-beacon path{fill:#fff;stroke:#5c6475;stroke-width:2;stroke-linejoin:round}
-.sprite-stage-beacon .sprite-stage-beacon-band{fill:none;stroke:#c2410c;stroke-width:6}
-.sprite-stage-beacon-lamp{fill:#ffbf00;stroke:#a86a00;stroke-width:2;filter:drop-shadow(0 0 6px #ffbf00)}
-.sprite-stage-lantern path{fill:none;stroke:#7a4a1f;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
-.sprite-stage-lantern rect{fill:#fff;stroke:#7a4a1f;stroke-width:2}
-.sprite-stage-lantern[data-lit] rect{fill:#ffbf00;filter:drop-shadow(0 0 8px #ffbf00)}
-.sprite-stage-dock{fill:#d9a46a;stroke:#7a4a1f;stroke-width:2;stroke-linejoin:round}
-/* The lit path: where the sprite walked (and its pen), dark enough for 3:1 on the sand. */
-.sprite-stage[data-world=path] .sprite-stage-pen,.sprite-stage-walk{fill:none;stroke:#b45309;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px #fbbf24)}
-/* A firefly not yet lit is a hollow dashed ring; a lit one is solid and glows, so the two differ by shape too. */
-.sprite-stage-fly{fill:none;stroke:#6b5b45;stroke-width:1.5;stroke-dasharray:2 2}
-.sprite-stage-fly[data-lit]{fill:#ffd23f;stroke:#a86a00;stroke-dasharray:none;filter:drop-shadow(0 0 5px #ffd23f)}
-.sprite-stage-count text{font:700 20px system-ui,sans-serif;fill:#1d2230}
-@keyframes sprite-ring{0%{opacity:.9;transform:scale(1)}100%{opacity:0;transform:scale(3.2)}}
+@keyframes sprite-foam{to{stroke-dashoffset:-48}}
+@keyframes sprite-rise{to{transform:translateY(-10px)}}
+@keyframes sprite-beam{from{opacity:0}}
+@keyframes sprite-wave{25%{transform:rotate(-8deg)}75%{transform:rotate(8deg)}}
+@keyframes sprite-lean{to{transform:translateX(-4px) rotate(-6deg)}}
+@keyframes sprite-hop{40%{transform:translateY(-12px)}}
+@keyframes sprite-tilt{35%,70%{transform:rotate(-10deg)}}
+/* Q-C7-1 (Owner 27 Oct 19:31 "One hop, 0.6 s"): the goal dance is a single hop, quick for a child who runs many times. */
+@keyframes sprite-dance{40%{transform:translateY(-10px) rotate(-6deg)}}
+/* Card 7: a rock bump is one kind tilt (a 120 ms crouch, tilt and hold, 240 ms back; never side to side) and a small rock
+   squash; a bump's star and a lit firefly's sparkle pop in once. With no motion they simply show. */
+@keyframes sprite-bump{14%{transform:scale(1.03,.95)}40%,71%{transform:rotate(-8deg)}}
+@keyframes sprite-squash{40%{transform:scale(1.08,.88)}}
+@keyframes sprite-pop{from{transform:scale(0);opacity:0}}
+.sprite-stage-rock{transform-box:fill-box;transform-origin:50% 100%}
+.sprite-stage-bumpmark,.sprite-stage-sparkle{transform-box:fill-box;transform-origin:center}
+/* Card 2 (Lite plan, HKICO): under Graphics Lite the sprite acts each moment out, as the flat cast does (liteMotion.css): a
+   120 ms crouch, the action in 480 ms, 240 ms to settle, squash and stretch on the hops, never side to side (Fix 11). Lite
+   alone gets these, so they outrank the calm rule; reduced motion or Motion off (html[data-reduced]) ends them. On a pass
+   at the goal the sprite has reached its star (Lite's finish; full mode keeps its own). */
+.sprite-stage-winstar{display:none;transform-box:fill-box;transform-origin:center}
+html[data-lite] .sprite-stage-winstar{display:inline}
+@media (prefers-reduced-motion:no-preference){
+  html[data-lite]:not([data-reduced]) .sprite-stage-ready{animation:sprite-lite-nod .84s cubic-bezier(.33,1,.68,1)!important}
+  html[data-lite]:not([data-reduced]) .sprite-stage-watching{animation:sprite-lite-lean .6s cubic-bezier(.33,1,.68,1) both!important}
+  html[data-lite]:not([data-reduced]) .sprite-stage-cheering{animation:sprite-lite-hop .84s cubic-bezier(.33,1,.68,1)!important}
+  html[data-lite]:not([data-reduced]) .sprite-stage-puzzled{animation:sprite-lite-tilt .84s cubic-bezier(.33,1,.68,1)!important}
+  html[data-lite]:not([data-reduced]) .sprite-stage-proud{animation:sprite-lite-proud .84s cubic-bezier(.33,1,.68,1)!important}
+  html[data-lite]:not([data-reduced]) .sprite-stage-winstar{animation:sprite-lite-pop .24s cubic-bezier(.16,1,.3,1) .6s both!important}
+}
+@keyframes sprite-lite-nod{14%{transform:scale(1.04,.94)}45%{transform:scale(.97,1.05)}71%{transform:scale(1.02,.98)}}
+@keyframes sprite-lite-lean{20%{transform:scale(1.03,.96)}to{transform:translateX(-4px) rotate(-6deg)}}
+@keyframes sprite-lite-hop{14%{transform:scale(1.1,.88)}45%{transform:translateY(-14px) scale(.92,1.1)}71%{transform:scale(1.08,.92)}}
+@keyframes sprite-lite-tilt{14%{transform:scale(1.03,.95)}40%,71%{transform:rotate(-10deg)}}
+@keyframes sprite-lite-proud{14%{transform:scale(1.1,.88)}45%{transform:translateY(-16px) scale(.92,1.1) rotate(-6deg)}71%{transform:scale(1.06,.94)}}
+@keyframes sprite-lite-pop{from{transform:scale(0);opacity:0}}
 /* The block workspace in a code step (blocks/engine.tsx): the palette on the left, the canvas the rest; the same height as the
    Python editor on a wide screen, so the action row, the console and the comparison still fit one screen. */
 .block-editor{position:relative;min-width:0;border:1px solid var(--color-border,#d6dae3);border-radius:12px;overflow:hidden;background:#fff}
 .block-editor-space{height:clamp(320px,55dvh,640px)}
 .block-editor .blocklyMainBackground{stroke:none}
+/* Stage FIX (Relief 27 Oct 20:41 #9): Blockly's own layers (the palette at z-index 70, the flyout, the scrollbars) stay
+   inside the workspace, so the open Task card over it is never painted over. */
+.block-editor{isolation:isolate}
+/* Stage FIX (Relief 20:41 #7, the stage mock): the Scratch look's category column, white and the full height, a coloured
+   circle above each name (12px, the readable floor, where the mock has 10px); the chosen one has a tint and a bar. */
+/* Relief r3 H5 (9 Nov 22:14, "Operator / s", "รูป / ลักษณ์"): a name is never broken; the column is as wide as its
+   longest name (64px at least) and Blockly measures it (offsetWidth) when it places the field. */
+.block-editor[data-look=scratch] .blocklyToolbox{box-sizing:border-box;width:auto;min-width:64px;height:100% !important;padding:4px 0;background:#fff;border-right:1px solid #e6e1d6}
+.block-editor[data-look=scratch] .blocklyToolboxCategoryContainer{outline:none}
+.block-editor[data-look=scratch] .blocklyToolboxCategory{display:block;height:auto;margin:0;padding:6px 6px;line-height:normal;white-space:nowrap;border-radius:0;cursor:pointer}
+.block-editor[data-look=scratch] .blocklyTreeRowContentContainer{display:flex;flex-direction:column;align-items:center;gap:3px}
+.block-editor[data-look=scratch] .scratch-cat-dot{flex:none;width:20px;height:20px;border-radius:50%;box-shadow:inset 0 0 0 1px rgb(0 0 0 / .15)}
+.block-editor[data-look=scratch] .blocklyToolboxCategoryLabel{padding:0;font:600 12px/1.2 var(--font-sans,system-ui,sans-serif);color:#575e75;text-align:center;white-space:nowrap;word-break:keep-all;overflow-wrap:normal;cursor:pointer}
+.block-editor[data-look=scratch] .blocklyToolboxCategory:hover{background:#f4f6fb}
+.block-editor[data-look=scratch] .blocklyToolboxSelected,.block-editor[data-look=scratch] .blocklyToolboxSelected:hover{background:#eaf2ff;box-shadow:inset 3px 0 0 #4c97ff}
+.block-editor[data-look=scratch] .blocklyToolboxSelected .blocklyToolboxCategoryLabel{color:#1d3f80;font-weight:800}
+.block-editor[data-look=scratch] .blocklyToolboxCategoryContainer:focus-visible>.blocklyToolboxCategory,
+.blocklyKeyboardNavigation .block-editor[data-look=scratch] .blocklyToolboxCategoryContainer.blocklyActiveFocus>.blocklyToolboxCategory{outline:3px solid var(--color-primary,#3b5bdb);outline-offset:-3px}
 @media (min-width:1024px){
   .py-player[data-kind=code] .pc-editor .block-editor{grid-column:1/-1}
   .py-player[data-kind=code] .pc-editor .block-editor-space{min-height:260px;height:clamp(260px,calc(100dvh - var(--pc-rest) - var(--pc-con)),900px)}
@@ -59,7 +135,7 @@
 .block-gate{display:flex;align-items:center;gap:8px;max-width:16em;margin:0;font-size:.9rem;line-height:1.3}
 .block-gate svg{flex:none}
 .block-gate svg>rect{fill:var(--color-border,#d6dae3)}
-.block-gate code{font-family:var(--font-code,ui-monospace,monospace);font-weight:700}
+.block-gate code{font-family:var(--font-code,var(--font-code));font-weight:700}
 .block-gate .block-gate-bar{fill:#5c6475;transform-box:fill-box;transform-origin:3px 3px}
 .block-gate[data-state=open] .block-gate-bar{fill:#0b7a5c;transform:rotate(-70deg)}
 .block-gate[data-state=shut] .block-gate-bar{fill:#b45309}
@@ -70,6 +146,8 @@
    screen beside it (wide) or under it (narrow or tall). The page never scrolls; only the screen's text does. */
 .block-sandbox{--trace-on-primary:var(--color-on-primary,var(--color-surface));position:fixed;inset:0;z-index:950;display:grid;grid-template-rows:auto minmax(0,1fr);gap:8px;padding:max(8px,env(safe-area-inset-top)) max(12px,env(safe-area-inset-right)) max(8px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left));background:var(--color-background,#f6f7fb);color:var(--color-ink);font-size:16px}
 .block-sandbox:focus{outline:none}
+/* The opener's icon is drawn only where a layout makes the button an icon (REWORK on a phone). */
+.block-sandbox-open>svg{display:none}
 .block-sandbox :where(button,textarea):focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
 .block-sandbox-head{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .block-sandbox-head h2{margin:0;font-size:1.25rem}
@@ -91,3 +169,10 @@
   .block-sandbox-side{max-height:42dvh}
   .block-sandbox-side .sprite-stage svg{width:auto;max-width:100%;max-height:20dvh;margin:0 auto}
 }
+/* HOTFIX-D (Relief 1 Nov 10:49): the Blockly canvas stays light in dark mode, so the editor keeps the light ink for its
+   palette labels; the blame line and the gate's bars take dark-mode pairs. Light mode is unchanged. */
+:root[data-theme=dark] .block-editor{color:#1b2440}
+:root[data-theme=dark] .py-tray .pc-blame{background:color-mix(in srgb,#f59e0b 18%,var(--color-surface))}
+:root[data-theme=dark] .block-gate .block-gate-bar{fill:#94a3b8}
+:root[data-theme=dark] .block-gate[data-state=open] .block-gate-bar{fill:#4ade80}
+:root[data-theme=dark] .block-gate[data-state=shut] .block-gate-bar{fill:#fbbf24}

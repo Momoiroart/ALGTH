@@ -15,6 +15,14 @@ export const teacherTodayEn = {
   listLine: (write: number, back: number) => `${write} to write · ${back} sent back`, open: 'Open',
   // Card 13: the office's in-app ask, shown until each asked report is written.
   officeAsked: (n: number) => n === 1 ? 'The office asked you to write this report' : `The office asked you to write these ${n} reports`,
+  // Card o28-changes: meetings someone else changed, cancelled ones of the next 14 days.
+  changesHead: (n: number) => n === 1 ? '1 of your meetings changed' : `${n} of your meetings changed`,
+  changesNone: 'Schedule changes',
+  changeKind: { cancelled: 'Cancelled:', moved: 'Moved:', room: 'Room changed:', new: 'New for you:', given: 'Given to another teacher:' },
+  changesFailed: 'Other changes could not be loaded. Open your calendar to check.',
+  openCalendar: 'Open calendar', more: (n: number) => `+ ${n} more`, noRoom: 'No room', to: 'to',
+  // 14a: the full-screen class view of a meeting's lesson; counts show only for 4 or more pupils (28a).
+  showToClass: 'Show to the class', countsFromFour: 'Counts show from 4 pupils',
 };
 export const teacherTodayTh: typeof teacherTodayEn = {
   needYou: (n) => `มี ${n} เรื่องที่รอคุณ`,
@@ -31,4 +39,10 @@ export const teacherTodayTh: typeof teacherTodayEn = {
   myClasses: 'ชั้นเรียนของฉัน', goTo: 'ไปที่', filters: 'ตัวกรอง',
   listLine: (write, back) => `ต้องเขียน ${write} · ส่งกลับมาแก้ ${back}`, open: 'เปิด',
   officeAsked: (n) => n === 1 ? 'ผู้ดูแลขอให้คุณเขียนรายงานนี้' : `ผู้ดูแลขอให้คุณเขียนรายงาน ${n} รายการนี้`,
+  changesHead: (n) => `คาบเรียนของคุณมีการเปลี่ยนแปลง ${n} คาบ`,
+  changesNone: 'การเปลี่ยนแปลงตารางสอน',
+  changeKind: { cancelled: 'ยกเลิก:', moved: 'เลื่อนวันเวลา:', room: 'เปลี่ยนห้อง:', new: 'คาบใหม่ของคุณ:', given: 'ย้ายไปให้ครูท่านอื่น:' },
+  changesFailed: 'โหลดการเปลี่ยนแปลงอื่นไม่ได้ เปิดปฏิทินเพื่อตรวจสอบ',
+  openCalendar: 'เปิดปฏิทิน', more: (n) => `ดูอีก ${n} รายการ`, noRoom: 'ยังไม่มีห้อง', to: 'เป็น',
+  showToClass: 'ฉายให้ทั้งห้อง', countsFromFour: 'แสดงจำนวนเมื่อมีนักเรียนตั้งแต่ 4 คน',
 };

@@ -19,6 +19,7 @@ describe('Lantern Isles contrast on the colours actually shipped', () => {
     ['--island-meadow-ink', '--paper'], ['--island-garden-ink', '--paper'], ['--island-train-ink', '--paper'],
     ['--color-fits', '--color-fits-bg'], ['--color-look', '--color-look-bg'], ['--color-saved', '--color-saved-bg'],
     ['--ink', '--color-tag'],
+    ['--island-desert-ink', '--paper'], ['--island-desert-ink', '--island-desert-soft'], ['--color-danger', '--color-surface'], ['--color-danger', '--paper'],
   ];
   for (const [ink, fill] of textPairs) it(`${ink} on ${fill} reaches AA`, () => {
     expect(contrast(token(ink), token(fill))).toBeGreaterThanOrEqual(4.5);

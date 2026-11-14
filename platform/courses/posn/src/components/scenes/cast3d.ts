@@ -42,10 +42,13 @@ export interface CastMember {
   play(name: string, options?: { speed?: number; loop?: boolean }): number;
   /** Advances the clips (call once per drawn frame). */
   advance(dt: number): void;
+  /** Changes the playing clip's time scale without restarting it (a walk loop keeping pace with its root). */
+  speed?(value: number): void;
   dispose(): void;
 }
 
-export async function loadCast(stage: Stage, url: string): Promise<CastMember> {
+/** `stage` needs only its toon ramp, look, tier and scene (the desert stage, blocks/desert3d.ts, has its own camera). */
+export async function loadCast(stage: Pick<Stage, 'toon' | 'look' | 'tier' | 'scene'>, url: string): Promise<CastMember> {
   const gltf = await loadModel(url);
   const root = cloneSkinned(gltf.scene);
   // The model's own colours on the toon ramp (flat bands like the 2D cast), its painted texture kept when it has one.
@@ -88,6 +91,7 @@ export async function loadCast(stage: Stage, url: string): Promise<CastMember> {
       return (action.getClip().duration / speed) * 1000;
     },
     advance(dt) { mixer.update(dt); },
+    speed(value) { if (playing && value > 0) playing.timeScale = value; },
     dispose() { mixer.stopAllAction(); mixer.uncacheRoot(root); stage.scene.remove(root); lines.forEach(each => each.dispose()); },
   };
 }

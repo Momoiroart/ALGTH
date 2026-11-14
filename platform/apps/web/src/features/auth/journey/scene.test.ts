@@ -4,7 +4,7 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import type * as Three from 'three';
 import { JourneyQuality, JourneyRail } from './rail';
-import { mountJourney, ROUTE_TRIANGLE_RESERVE, type JourneyScene, type JourneyView } from './scene';
+import { EVENING_EXPOSURE, mountJourney, ROUTE_TRIANGLE_RESERVE, type JourneyScene, type JourneyView } from './scene';
 import { STOP_MODELS, type StopAssets, type StopIndex } from './assetManager';
 import { disposeModels, MODEL_NAMES, type JourneyModels } from './models';
 import { MEADOW_SLIME_SPOTS } from './stationLife';
@@ -108,6 +108,24 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
     expect(camera.view?.enabled).toBe(true);
     expect(camera.position.distanceTo(position)).toBeGreaterThan(1);
     expect(rendered.disposals).toBe(0);
+  });
+  it('eases the warm painted sky into the blue starry dusk of the target picture on sign-in, and back on Back', async () => {
+    const THREE = await import('three');
+    vi.stubGlobal('location', { search: '?look=cel' }); vi.stubGlobal('sessionStorage', { getItem: () => 'cel', setItem() {} });
+    const quality = new JourneyQuality(); quality.limit('low');
+    const view: JourneyView = {calm: false, paused: false, sheet: true, signIn: true, focus: null, held: false};
+    const p = await mount(quality, 620, 824, view);
+    const scene = () => rendered.scene as Three.Scene;
+    const horizon = () => ((scene().getObjectByName('journey-dusk-sky') as Three.Mesh).material as Three.ShaderMaterial).uniforms.horizon!.value as Three.Color;
+    for (let f = 1; f < 120; f++) { p.scene.wake(); await frame(100 + f * 16.67); }
+    expect(horizon().getHexString()).toBe(new THREE.Color('#b7c3c9').getHexString());
+    expect((scene().fog as Three.FogExp2).color.getHexString()).toBe(new THREE.Color('#b7c3c9').getHexString());
+    // Dusk exposure: the island's colours read deep, not washed pale, behind the sign-in form (gate S #5).
+    expect(rendered.renderer!.toneMappingExposure).toBeCloseTo(EVENING_EXPOSURE, 3);
+    view.sheet = false; view.signIn = false;
+    for (let f = 120; f < 240; f++) { p.scene.wake(); await frame(100 + f * 16.67); }
+    expect(horizon().getHexString()).toBe(new THREE.Color('#ffd2ae').getHexString());
+    expect(rendered.renderer!.toneMappingExposure).toBeCloseTo(1.3, 3);
   });
   it('keeps the voyage alive on one failed stop and retries only that stop', async () => {
     const quality = new JourneyQuality(); quality.limit('low'); const p = await mount(quality); await frame(100);
@@ -329,7 +347,7 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
     p.rail.go(4); p.scene.wake();
     for (let f = 1; f < 150; f++) await frame(100 + f * 16.67);
     expect(mok.visible).toBe(true);
-    expect(mok.position.y).toBeGreaterThan(.6); expect(mok.position.y).toBeLessThan(.9);
+    expect(mok.position.y).toBeGreaterThan(.55); expect(mok.position.y).toBeLessThan(.95);
     p.rail.go(5); p.scene.wake();
     for (let f = 1; f < 150; f++) await frame(2600 + f * 16.67);
     expect(mok.parent).toBeNull();

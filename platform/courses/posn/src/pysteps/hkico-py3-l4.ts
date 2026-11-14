@@ -14,8 +14,8 @@ export const hkicoPy3L4: PyStepsLesson = {
   language: 'python',
   title: { en: 'Loops with else', th: 'ลูปที่มี else' },
   story: {
-    en: 'At dawn Wun writes the report. If the watch ended early because a ship came, the report says so; if the whole night passed, the else line says: no ship seen.',
-    th: 'ตอนเช้าวุ้นเขียนรายงาน ถ้าเลิกเฝ้าก่อนเพราะมีเรือมา รายงานก็บอกแบบนั้น ถ้าผ่านไปทั้งคืน บรรทัด else จะบอกว่า ไม่พบเรือ',
+    en: 'At dawn Pong writes the report. If the watch ended early because a caravan came, the report says so; if the whole night passed, the else line says: no caravan seen.',
+    th: 'ตอนเช้าป๋องเขียนรายงาน ถ้าเลิกเฝ้าก่อนเพราะมีกองคาราวานมา รายงานก็บอกแบบนั้น ถ้าผ่านไปทั้งคืน บรรทัด else จะบอกว่า ไม่พบกองคาราวาน',
   },
   steps: [
     {
@@ -25,7 +25,19 @@ export const hkicoPy3L4: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about loops with else.',
-        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องลูปที่มี else มากแค่ไหนแล้ว',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: ตัวเองรู้เรื่องลูปที่มี else มากแค่ไหนแล้ว',
+      },
+      task: {
+        chip: { en: 'Guess · for with else', th: 'ลองทาย · for ที่มี else' },
+        look: 'blocks',
+        goal: { en: 'What does this code print? Have a guess.', th: 'โค้ดนี้พิมพ์อะไร ลองทายดู' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'You picked 1 card and pressed [Check].', th: 'เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว' },
+        why: { en: 'You\'ll find out what you already know about a loop\'s else.', th: 'จะได้รู้ว่าตอนนี้รู้เรื่อง else ของลูปแค่ไหนแล้ว' },
       },
       ask: {
         kind: 'choice',
@@ -67,6 +79,18 @@ export const hkicoPy3L4: PyStepsLesson = {
         en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow loops that have an else, one line at a time.',
         th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องลูปที่มี else ทีละบรรทัด',
       },
+      task: {
+        chip: { en: 'Learn · break skips else', th: 'เรียนรู้ · break ข้าม else' },
+        look: 'next',
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        steps: [
+          { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
+          { en: 'Watch n in its box.', th: 'ดูค่า n ในกล่อง' },
+          { en: 'Tick 2, then press [Check].', th: 'ติ๊ก 2 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your 2 ticks match what the program did.', th: '2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ' },
+        why: { en: 'You\'ll see when a loop\'s else runs and when it doesn\'t.', th: 'จะได้เห็นว่า else ของลูปทำงานเมื่อไร และเมื่อไรไม่ทำ' },
+      },
       hint: { en: 'Check each n. If break runs, the loop and its else are both done.', th: 'ตรวจ n ทีละตัว ถ้า break ทำงาน ทั้งลูปและ else ของลูปก็จบด้วยกัน' },
       ask: {
         kind: 'choice',
@@ -96,7 +120,19 @@ export const hkicoPy3L4: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses loops with else.',
-        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ลูปที่มี else',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ลูปที่มี else',
+      },
+      task: {
+        chip: { en: 'Practise · while with else', th: 'ฝึก · while ที่มี else' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll see when a while loop\'s else runs.', th: 'จะได้เห็นว่า else ของลูป while ทำงานเมื่อไร' },
       },
       hint: {
         en: 'A while loop with no break always ends by its condition becoming False. Then its else runs.',
@@ -136,7 +172,19 @@ export const hkicoPy3L4: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Work out what the code prints. break when found, else when not found.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses loops with else.',
-        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา เจอแล้ว break ไม่เจอค่อยเข้า else\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ลูปที่มี else',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา เจอแล้ว break ไม่เจอค่อยเข้า else\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ลูปที่มี else',
+      },
+      task: {
+        chip: { en: 'Practise · search with else', th: 'ฝึก · ค้นหาด้วย else' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Try d = 2, 3, ... in order.', th: 'ลอง d = 2, 3, ... ตามลำดับ' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll use else to say a search found nothing.', th: 'จะได้ใช้ else บอกว่าค้นหาแล้วไม่เจอ' },
       },
       hint: { en: 'Try d = 2, 3, ... in order. What happens to the else when break runs?', th: 'ลอง d = 2, 3, ... ตามลำดับ ถ้า break ทำงาน else จะเป็นอย่างไร' },
       ask: {
@@ -174,8 +222,20 @@ export const hkicoPy3L4: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Fix the program. It should do this: The Beacon checks ship numbers. Read a whole number n (3 or more). If a number from 2 to n - 1 divides n, print divisible by and the first such number; if none does, print prime.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 7 and the screen shows prime.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses loops with else.',
-        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ประภาคารตรวจหมายเลขเรือ รับจำนวนเต็ม n (3 ขึ้นไป) ถ้ามีตัวเลขตั้งแต่ 2 ถึง n - 1 ที่หาร n ลงตัว ให้พิมพ์ divisible by ตามด้วยตัวเลขตัวแรกที่หารลงตัว ถ้าไม่มีเลย ให้พิมพ์ prime\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 7 แล้วจอขึ้น prime\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ลูปที่มี else',
+        en: 'Fix the program. It should do this: Pong checks caravan numbers. Read a whole number n (3 or more). If a number from 2 to n - 1 divides n, print divisible by and the first such number; if none does, print prime.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 7 and the screen shows prime.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses loops with else.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ป๋องตรวจหมายเลขกองคาราวาน รับจำนวนเต็ม n (3 ขึ้นไป) ถ้ามีตัวเลขตั้งแต่ 2 ถึง n - 1 ที่หาร n ลงตัว ให้พิมพ์ divisible by ตามด้วยตัวเลขตัวแรกที่หารลงตัว ถ้าไม่มีเลย ให้พิมพ์ prime\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 7 แล้วจอขึ้น prime\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ลูปที่มี else',
+      },
+      task: {
+        chip: { en: 'Fix · prime check', th: 'แก้บั๊ก · ตรวจจำนวนเฉพาะ' },
+        look: 'blocks',
+        goal: { en: 'Print the first divisor of n, or prime.', th: 'พิมพ์ตัวหารตัวแรกของ n หรือ prime' },
+        steps: [
+          { en: 'Press [Run] and enter 7.', th: 'กด [รัน] แล้วป้อน 7' },
+          { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
+          { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'It shows prime.', th: 'จอขึ้น prime' },
+        why: { en: 'You\'ll fix a loop that uses else for not found.', th: 'จะได้แก้ลูปที่ใช้ else ตอนหาไม่เจอ' },
       },
       hint: {
         en: 'Press \'Run\' with 7: prime comes out again and again. Where must else stand to run once, after the loop? What stops the loop at the first divisor?',
@@ -196,8 +256,20 @@ export const hkicoPy3L4: PyStepsLesson = {
       phase: 'write',
       points: 5,
       prompt: {
-        en: 'Write a program. Read a word. Find the first vowel (a, e, i, o or u): print its position and the letter, like 1 o for the word dock, and stop looking. If the word has no vowel, print no vowel (use the loop\'s else).\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter rhythm and the screen shows no vowel.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses loops with else.',
-        th: '{learner} ช่วยเขียนโปรแกรม รับคำ 1 คำ หาสระตัวแรก (a, e, i, o หรือ u) แล้วพิมพ์ตำแหน่งและตัวอักษรนั้น เช่น 1 o สำหรับคำว่า dock แล้วเลิกหา ถ้าคำนั้นไม่มีสระเลย ให้พิมพ์ no vowel (ใช้ else ของลูป)\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน rhythm แล้วจอขึ้น no vowel\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้ลูปที่มี else',
+        en: 'Write a program. Read a word. Find the first vowel (a, e, i, o or u): print its position and the letter, like 1 o for the word tower, and stop looking. If the word has no vowel, print no vowel (use the loop\'s else).\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter rhythm and the screen shows no vowel.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses loops with else.',
+        th: '{learner} ช่วยเขียนโปรแกรม รับคำ 1 คำ หาสระตัวแรก (a, e, i, o หรือ u) แล้วพิมพ์ตำแหน่งและตัวอักษรนั้น เช่น 1 o สำหรับคำว่า tower แล้วเลิกหา ถ้าคำนั้นไม่มีสระเลย ให้พิมพ์ no vowel (ใช้ else ของลูป)\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน rhythm แล้วจอขึ้น no vowel\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้ลูปที่มี else',
+      },
+      task: {
+        chip: { en: 'Write · the first vowel', th: 'เขียนเอง · สระตัวแรก' },
+        look: 'blocks',
+        goal: { en: 'Print the first vowel and its place.', th: 'พิมพ์สระตัวแรกและตำแหน่งของมัน' },
+        steps: [
+          { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
+          { en: 'Press [Run] and enter rhythm.', th: 'กด [รัน] แล้วป้อน rhythm' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'It shows \'no vowel\'.', th: 'จอขึ้น \'no vowel\'' },
+        why: { en: 'You\'ll use the loop\'s else when nothing is found.', th: 'จะได้ใช้ else ของลูปตอนหาไม่เจอ' },
       },
       hint: {
         en: 'Loop over the positions with range(len(w)); w[i] in \'aeiou\' tests for a vowel. break when found; the loop\'s else prints no vowel.',
@@ -224,7 +296,19 @@ export const hkicoPy3L4: PyStepsLesson = {
       },
       prompt: {
         en: 'Solve this challenge from a real HKICO paper. end=", " prints a comma and a space instead of a new line.\nWhich of the following will be printed after the execution of the following script?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on loops with else.',
-        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ end=", " พิมพ์จุลภาคกับช่องว่างแทนการขึ้นบรรทัดใหม่\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องลูปที่มี else',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ end=", " พิมพ์จุลภาคกับช่องว่างแทนการขึ้นบรรทัดใหม่\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องลูปที่มี else',
+      },
+      task: {
+        chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Follow i round by round.', th: 'ไล่ i ทีละรอบ' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll solve a real exam question on loops with else.', th: 'จะได้แก้ข้อสอบจริงเรื่องลูปที่มี else' },
       },
       ask: {
         kind: 'choice',

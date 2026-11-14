@@ -36,11 +36,14 @@ describe('a final and its hardest question (slice 3)', () => {
   // q1-q4 answered right in this round: the final opens on its last question, the challenge.
   const draft = JSON.stringify({ v: 1, answers: Object.fromEntries(['q1', 'q2', 'q3', 'q4'].map(id => [id, { answer: 'a', correct: true, awarded: 0 }])) });
   const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: hkicoPy1Final, locale: 'en', initialCode: draft }));
-  it('the map lists its questions Q1-Q5, the last starred with its word, and says which one is on screen', () => {
-    expect(page.match(/class="py-map-name"/g)).toHaveLength(5);
-    expect(page).toContain('>Q5</span>');
+  // P1: an HKICO step lesson draws its steps with the kit stepper (LessonStepper), no longer the older map.
+  it('the stepper lists its questions Q1-Q5, the last starred with its word, and says which one is on screen', () => {
+    expect(page.match(/class="kit-step-label"/g)).toHaveLength(5);
+    expect(page).toContain('<span class="kit-step-label">Q5</span>');
     expect(page).toContain('Question 5 of 5');
     expect(page.match(/data-star="true"/g)).toHaveLength(1);
+    expect(page).toContain(`<span class="kit-step-mark-word">${t.hardest}</span>`);
+    expect(page.match(/aria-current="step"/g)).toHaveLength(1);
   });
   it('the real question carries its source and "Hardest" with the star, hints behind Need a hint?, and Wun says it is the hardest', () => {
     expect(page).toContain('class="py-hard"');

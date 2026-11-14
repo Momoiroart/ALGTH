@@ -6,6 +6,7 @@ import * as BlocklyCore from 'blockly/core';
 import 'blockly/blocks';
 import * as En from 'blockly/msg/en';
 import { javascriptGenerator, Order } from 'blockly/javascript';
+import { interpret } from './interpret.ts';
 
 // Node (the lesson build script) loads Blockly's CommonJS build, which keeps everything on default.
 const Blockly = (BlocklyCore as unknown as { default?: typeof BlocklyCore }).default ?? BlocklyCore;
@@ -82,7 +83,8 @@ function execute(js: string, input: readonly string[], extra: Record<string, unk
     },
   };
   try {
-    new Function('window', js)(window);
+    // interpret.ts runs it: the site's content security policy refuses code compiled while the page runs
+    interpret(js, { window });
     return { output };
   } catch (error) {
     return { output, error: error instanceof Error ? error.message : String(error) };

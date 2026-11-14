@@ -14,8 +14,8 @@ export const hkicoPy3L1: PyStepsLesson = {
   language: 'python',
   title: { en: 'for loops and range', th: 'ลูป for และ range' },
   story: {
-    en: 'Night watch at the Beacon. Wun flashes the lamp in rounds, and range counts the rounds: it starts at 0 and stops before its end.',
-    th: 'เฝ้ายามกลางคืนที่ประภาคาร วุ้นกะพริบไฟเป็นรอบ ๆ และ range นับรอบให้ โดยเริ่มจาก 0 และหยุดก่อนถึงตัวเลขปลาย',
+    en: 'Night watch at the oasis. Pong signals with the lantern in rounds, and range counts the rounds: it starts at 0 and stops before its end.',
+    th: 'เฝ้ายามกลางคืนที่โอเอซิส ป๋องส่งสัญญาณไฟจากตะเกียงเป็นรอบ ๆ และ range นับรอบให้ โดยเริ่มจาก 0 และหยุดก่อนถึงตัวเลขปลาย',
   },
   steps: [
     {
@@ -25,7 +25,19 @@ export const hkicoPy3L1: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about for loops and range.',
-        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องลูป for และ range มากแค่ไหนแล้ว',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: ตัวเองรู้เรื่องลูป for และ range มากแค่ไหนแล้ว',
+      },
+      task: {
+        chip: { en: 'Guess · for and range', th: 'ลองทาย · for และ range' },
+        look: 'blocks',
+        goal: { en: 'What does this code print? Have a guess.', th: 'โค้ดนี้พิมพ์อะไร ลองทายดู' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'You picked 1 card and pressed [Check].', th: 'เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว' },
+        why: { en: 'You\'ll find out what you already know about for loops.', th: 'จะได้รู้ว่าตอนนี้รู้เรื่องลูป for แค่ไหนแล้ว' },
       },
       ask: {
         kind: 'choice',
@@ -71,6 +83,18 @@ export const hkicoPy3L1: PyStepsLesson = {
         en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with for loops and range one line at a time.',
         th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องลูป for และ range ทีละบรรทัด',
       },
+      task: {
+        chip: { en: 'Learn · range with a step', th: 'เรียนรู้ · range ที่มีระยะก้าว' },
+        look: 'next',
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        steps: [
+          { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
+          { en: 'Watch total and k in the boxes.', th: 'ดูค่า total และ k ในกล่อง' },
+          { en: 'Tick 2, then press [Check].', th: 'ติ๊ก 2 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your 2 ticks match what the program did.', th: '2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ' },
+        why: { en: 'You\'ll see which numbers range(2, 9, 3) gives.', th: 'จะได้เห็นว่า range(2, 9, 3) ให้เลขอะไรบ้าง' },
+      },
       hint: {
         en: 'Write down k and total after every round.',
         th: 'เขียน k และ total ใหม่ทุกครั้งหลังจบแต่ละรอบ',
@@ -108,7 +132,19 @@ export const hkicoPy3L1: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Work out what the code prints. Careful: this range counts down.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses for loops and range.',
-        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง range นี้นับถอยหลัง\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ลูป for และ range',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง range นี้นับถอยหลัง\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ลูป for และ range',
+      },
+      task: {
+        chip: { en: 'Practise · counting down', th: 'ฝึก · นับถอยหลัง' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Watch out: this range counts down.', th: 'ระวัง range นี้นับถอยหลัง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll see how a range counts down.', th: 'จะได้เห็นว่า range นับถอยหลังยังไง' },
       },
       hint: {
         en: 'A negative step counts down. range still stops before its end.',
@@ -159,7 +195,19 @@ export const hkicoPy3L1: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses for loops and range.',
-        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ลูป for และ range',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ลูป for และ range',
+      },
+      task: {
+        chip: { en: 'Practise · positions in a word', th: 'ฝึก · ตำแหน่งในคำ' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Number the letters from 0.', th: 'ใส่เลขตำแหน่งตัวอักษรเริ่มจาก 0' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll use range(len()) to walk along a word.', th: 'จะได้ใช้ range(len()) ไล่ไปตามคำ' },
       },
       hint: {
         en: 'len(w) is 3, so range(len(w)) is range(3). i is a position; w[i] is the letter there.',
@@ -201,8 +249,20 @@ export const hkicoPy3L1: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Fix the program. It should do this: The Beacon counts down before the lamp turns on. Read a whole number n. Print n, n - 1, ..., 1, each on its own line, then Go!.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 3 and the screen shows 3, 2, 1 and Go! on four lines.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses for loops and range.',
-        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ประภาคารนับถอยหลังก่อนเปิดไฟ รับจำนวนเต็ม n แล้วพิมพ์ n, n - 1, ..., 1 บรรทัดละตัว จากนั้นพิมพ์ Go!\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 3 แล้วจอขึ้น 3, 2, 1 และ Go! รวม 4 บรรทัด\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ลูป for และ range',
+        en: 'Fix the program. It should do this: Pong counts down before the lantern turns on. Read a whole number n. Print n, n - 1, ..., 1, each on its own line, then Go!.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 3 and the screen shows 3, 2, 1 and Go! on four lines.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses for loops and range.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ป๋องนับถอยหลังก่อนเปิดตะเกียง รับจำนวนเต็ม n แล้วพิมพ์ n, n - 1, ..., 1 บรรทัดละตัว จากนั้นพิมพ์ Go!\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 3 แล้วจอขึ้น 3, 2, 1 และ Go! รวม 4 บรรทัด\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ลูป for และ range',
+      },
+      task: {
+        chip: { en: 'Fix · the countdown', th: 'แก้บั๊ก · นับถอยหลัง' },
+        look: 'blocks',
+        goal: { en: 'Count down from n to 1, then print Go!', th: 'นับถอยหลังจาก n ถึง 1 แล้วพิมพ์ Go!' },
+        steps: [
+          { en: 'Press [Run] and enter 3.', th: 'กด [รัน] แล้วป้อน 3' },
+          { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
+          { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Lines show 3, 2, 1, then Go!', th: 'จอขึ้น 3, 2, 1 แล้ว Go! บรรทัดละตัว' },
+        why: { en: 'You\'ll fix a for loop that counts down.', th: 'จะได้แก้ลูป for ที่นับถอยหลัง' },
       },
       hint: {
         en: 'Press \'Run\' with 3 and read the error. input() gives text, and range needs whole numbers. range stops before its end: which end lets 1 be printed?',
@@ -224,6 +284,18 @@ export const hkicoPy3L1: PyStepsLesson = {
       prompt: {
         en: 'Write a program. Read a word, then a whole number k, on two lines. Print the word k times, each time after its number from 1 to k.\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter Lamp and 3, and the screen shows 1 Lamp, 2 Lamp and 3 Lamp on three lines.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses for loops and range.',
         th: '{learner} ช่วยเขียนโปรแกรม รับคำ 1 คำ แล้วรับจำนวนเต็ม k คนละบรรทัด พิมพ์คำนั้น k ครั้ง โดยมีเลขลำดับ 1 ถึง k นำหน้า\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน Lamp และ 3 แล้วจอขึ้น 1 Lamp, 2 Lamp และ 3 Lamp รวม 3 บรรทัด\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้ลูป for และ range',
+      },
+      task: {
+        chip: { en: 'Write · numbered lines', th: 'เขียนเอง · บรรทัดมีเลขลำดับ' },
+        look: 'blocks',
+        goal: { en: 'Print the word k times, numbered 1 to k.', th: 'พิมพ์คำนั้น k ครั้ง มีเลข 1 ถึง k นำหน้า' },
+        steps: [
+          { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
+          { en: 'Press [Run], enter Lamp, then 3.', th: 'กด [รัน] ป้อน Lamp แล้ว 3' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'It shows 1 Lamp, 2 Lamp, 3 Lamp.', th: 'จอขึ้น 1 Lamp, 2 Lamp, 3 Lamp' },
+        why: { en: 'You\'ll use range to count from 1 to k.', th: 'จะได้ใช้ range นับตั้งแต่ 1 ถึง k' },
       },
       hint: {
         en: 'range(a, b) stops before b. Which range gives 1, 2, ..., k?',
@@ -250,7 +322,19 @@ export const hkicoPy3L1: PyStepsLesson = {
       },
       prompt: {
         en: 'Solve this challenge from a real HKICO paper. Look closely at the numbers given to range.\nWhat is the Output of the following code?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on for loops and range.',
-        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ ดูให้ดีว่า range ได้รับตัวเลขอะไร\nWhat is the Output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องลูป for และ range',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ ดูให้ดีว่า range ได้รับตัวเลขอะไร\nWhat is the Output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องลูป for และ range',
+      },
+      task: {
+        chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Look closely at the numbers given to range.', th: 'ดูให้ดีว่า range ได้รับตัวเลขอะไร' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll solve a real exam question on range.', th: 'จะได้แก้ข้อสอบจริงเรื่อง range' },
       },
       ask: {
         kind: 'choice',

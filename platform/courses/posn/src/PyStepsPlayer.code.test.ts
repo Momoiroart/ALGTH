@@ -3,6 +3,7 @@
 // load, the six-phase bar, the draft (program and wrong Checks by step), Next, the challenge pass and Practise again.
 import { document as page, find, reactProps, removeDom, resetDom, settle } from './scratch-dom.test-helper.ts';
 import { act, createElement } from 'react';
+import { readFileSync } from 'node:fs';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
@@ -37,9 +38,20 @@ print(n)
   };
 });
 
+// Owner 31 Oct 19:27: a block lesson's code step gets a small stub too (the block editors are tested in blocks/engine.test.ts).
+vi.mock('./blocks/engine.tsx', async () => {
+  const react = await import('react');
+  const stub = (props: CodeTaskProps) => react.createElement('div', { className: 'stub-task' },
+    react.createElement('p', null, `task ${props.stepId}`),
+    react.createElement('button', { type: 'button', onClick: () => props.onChecked({ correct: true, awarded: 3, cases: [] }) }, 'right'));
+  return { BlocklyCodeTask: stub, ScratchCodeTask: stub };
+});
+
 // F1 review P3: the meadow in 3D only when a test asks (meadow3d), its ready call kept for the test to make.
 const scene = globalThis as { meadow3d?: boolean; meadowReady?: () => void; meadowFail?: () => void };
 vi.mock('./components/scenes/islandGate.ts', async importOriginal => ({ ...(await importOriginal<object>()), island3d: () => scene.meadow3d === true }));
+// These pins were written for REVISE, which stays as the ?layout=revise fallback now that REWORK is the default (Owner 31 Oct 06:42).
+vi.mock('./lessonLayout.ts', async importOriginal => ({ ...(await importOriginal<object>()), useLessonLayout: () => 'revise' }));
 vi.mock('./components/scenes/SlimeScene.tsx', async importOriginal => {
   const react = await import('react');
   return { ...(await importOriginal<object>()), Meadow3DView: ({ onReady, onFail }: { onReady: () => void; onFail: () => void }) => { scene.meadowReady = onReady; scene.meadowFail = onFail; return react.createElement('i', { className: 'stub-meadow' }); } };
@@ -69,8 +81,9 @@ describe('the bar with six phases', () => {
     expect(html).toContain('>Fix</h2>');
     expect(html).toContain('data-steps="6"');
     expect(html.match(/class="py-map-name"/g)).toHaveLength(5);
-    // The editor is a lazy chunk: the first render shows its loading line.
-    expect(html).toContain(t.loadingTask);
+    // The editor is a lazy chunk: the first render holds its place with the kit's code skeleton and says what is loading (P1·B).
+    expect(html).toContain('class="kit-skeleton" data-shape="code"');
+    expect(html).toContain('Opening the editor…');
     const th = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'th', initialCode: JSON.stringify(right('guess', 'learn1', 'fix-sum')) }));
     expect(th).toContain('ขั้น 4/5 · เขียนโปรแกรม · ข้อ 1 จาก 1');
   });
@@ -104,7 +117,8 @@ describe('code steps, used', () => {
     await click('wrong'); await click('wrong');
     expect(JSON.parse(saves.at(-1)!).wrong).toEqual({ 'fix-sum': 2 });
     expect(text()).toContain('wrong 2');
-    expect(find(element => element.tagName === 'BUTTON' && element.textContent === t.next)).toBeNull();
+    // REVISE: Next is always on screen, locked until the step is right (the brief's "Next always rendered").
+    expect(find(element => element.tagName === 'BUTTON' && element.textContent === t.next && !element.hasAttribute('aria-disabled'))).toBeNull();
     await click('right');
     const draft = JSON.parse(saves.at(-1)!);
     // The program is kept once, in code (E1 review P3).
@@ -251,7 +265,8 @@ describe('code steps, used', () => {
     expect(text()).toContain('task write-sum');
   });
   const endCheck = async (correct: boolean) => { await act(async () => { await (globalThis as { endCheck?: (correct: boolean) => Promise<void> }).endCheck!(correct); await settle(); }); };
-  const hasNext = () => !!find(element => element.tagName === 'BUTTON' && element.textContent === t.next);
+  // An open Next: in REVISE a locked one is on screen too (aria-disabled), so it does not count.
+  const hasNext = () => !!find(element => element.tagName === 'BUTTON' && element.textContent === t.next && !element.hasAttribute('aria-disabled'));
   it('E2 review P2: a Check of the current step that ends while looking back is saved to that step only, and shows when coming back', async () => {
     const saves: string[] = [];
     await mount({ initialCode: JSON.stringify(right('guess', 'learn1')), onProgress: value => { saves.push(value.code); } });
@@ -280,6 +295,38 @@ describe('code steps, used', () => {
     await click('late check'); await endCheck(true);
     expect(text()).toContain('passed true');
     expect(hasNext()).toBe(true);
+  });
+  // Q7 G1b: Pong's trail on a registered HKICO lesson (hkicoIsland is keyed by the lesson id, so the test lesson plays it).
+  const trail: Lesson = { ...lesson, id: 'hkico-bl1-l1', language: 'python' };
+  // The fake page has no selectors: count by walking it.
+  const gusts = () => { let n = 0; find(element => { if (element.getAttribute('class') === 'trek-gust') n += 1; return false; }); return n; };
+  it('G1b item 1: a late Check that ends while looking back never moves Pong until its verdict shows', async () => {
+    await mount({ lesson: trail, initialCode: JSON.stringify(right('guess', 'learn1')) });
+    expect(text()).toContain('Pong walked part 2 of 5');
+    await click('late check');
+    await click(t.stepBack);
+    await endCheck(true);
+    // Saved right, but the pupil looks at learn1 and has not seen the verdict: Pong stays.
+    expect(text()).toContain(t.lookingBack);
+    expect(text()).toContain('Pong walked part 2 of 5');
+    await click(t.backToNow);
+    expect(text()).toContain('passed true');
+    expect(text()).toContain('Pong walked part 3 of 5');
+    // Seen once, the leg stays walked when the pupil moves on.
+    await click(t.next);
+    expect(text()).toContain('Pong walked part 3 of 5');
+  });
+  it('G1b item 2: a wrong Check blows one gust; a reload of the same wrong step blows none', async () => {
+    const saves: string[] = [];
+    await mount({ lesson: trail, initialCode: JSON.stringify(right('guess', 'learn1')), onProgress: value => { saves.push(value.code); } });
+    expect(gusts()).toBe(0);
+    await click('wrong');
+    expect(gusts()).toBe(1);
+    expect(text()).toContain('Pong walked part 2 of 5');
+    await act(async () => root?.unmount()); root = null; resetDom();
+    await mount({ lesson: trail, initialCode: saves.at(-1)! });
+    expect(text()).toContain('wrong 1');
+    expect(gusts()).toBe(0);
   });
   it('E2 review P2: a practice re-check that ends after "Back to where I was" never reaches the current step', async () => {
     const saves: string[] = [];
@@ -717,6 +764,79 @@ describe('code steps, used', () => {
       await act(async () => { scene.meadowReady!(); await settle(); });
       expect(sceneBox().getAttribute('data-three')).toBe('true');
     } finally { delete win.matchMedia; delete scene.meadow3d; Reflect.deleteProperty(proto, 'clientWidth'); }
+  });
+  // Owner 31 Oct 19:27 (Relief: a 1037 x 112 strip with flat Wun at 1920 x 1080): a Blockly code step is no longer kept flat.
+  const blockly: Lesson = { ...lesson, language: 'blockly' };
+  it('Owner 31 Oct 19:27: a Blockly code step on a wide, tall screen runs the 3D meadow with Wun and cheers on a right Check', async () => {
+    scene.meadow3d = true; wide(true);
+    try {
+      await mount({ lesson: blockly, initialCode: JSON.stringify(right('guess', 'learn1')) });
+      expect(text()).toContain('task fix-sum');
+      expect(find(element => element.hasAttribute('data-blocks'))!.getAttribute('data-blocks')).toBe('blockly');
+      expect(meadow()).toBe(true);
+      expect(flat()).toBe(true);
+      await act(async () => { scene.meadowReady!(); await settle(); });
+      expect(sceneBox().getAttribute('data-three')).toBe('true');
+      expect(flat()).toBe(false);
+      await click('right');
+      expect(sceneBox().getAttribute('data-beat')).toBe('react');
+      expect(sceneBox().getAttribute('data-cheer')).toBe('1');
+      // If 3D fails, the flat cast comes back.
+      await act(async () => { scene.meadowFail!(); await settle(); });
+      expect(meadow()).toBe(false);
+      expect(flat()).toBe(true);
+    } finally { delete win.matchMedia; delete scene.meadow3d; }
+  });
+  it('Owner 31 Oct 19:27: flat Wun on a Blockly code step with reduced motion or Lite (no 3D), on a short wide screen and on a phone; a Scratch code step keeps it', async () => {
+    const setups: [Lesson, () => void][] = [
+      [blockly, () => wide(true)], [blockly, () => { scene.meadow3d = true; short(); }], [blockly, () => { scene.meadow3d = true; wide(false); }],
+      [{ ...lesson, language: 'scratch' }, () => { scene.meadow3d = true; wide(true); }],
+    ];
+    for (const [shown, setup] of setups) {
+      setup();
+      try {
+        await mount({ lesson: shown, initialCode: JSON.stringify(right('guess', 'learn1')) });
+        expect(text()).toContain('task fix-sum');
+        expect(meadow()).toBe(false);
+        expect(flat()).toBe(true);
+      } finally { delete win.matchMedia; delete scene.meadow3d; await act(async () => root?.unmount()); root = null; resetDom(); }
+    }
+  });
+  it('Owner 31 Oct 19:27 CSS: from CODE_SCENE the Blockly meadow row is max(300px,45%) while the meadow is in; the 112 px badge stays otherwise; the phone strip is 80 px', () => {
+    const css = readFileSync(new URL('./lesson-rework.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n').replace(/\/\*[\s\S]*?\*\//g, '');
+    const player = 'html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])';
+    expect(css).toContain(`@media (min-width:1024px) and (min-height:761px){\n  ${player}:has(>.py-scene>.meadow-field):not(#rw){grid-template-rows:auto auto max(300px,45%) minmax(0,1fr) auto}`);
+    expect(css).toContain(`${player}:not(#rw){grid-template-rows:auto auto 112px minmax(0,1fr) auto;`);
+    expect(css).toContain(`${player}>.py-scene:not(#rw){height:80px;padding:0}`);
+    // The same gate as the player's CODE_SCENE.
+    expect(readFileSync(new URL('./PyStepsPlayer.tsx', import.meta.url), 'utf8')).toContain("export const CODE_SCENE = '(min-width: 1024px) and (min-height: 761px)';");
+  });
+  it('REVISE F1 (Relief 31 Oct 20:51) CSS: on a phone Blockly code step the 80 px strip has no padding, so Wun is 40 px over a 6 px foot and the printed line stays whole', () => {
+    const css = readFileSync(new URL('./lesson-rework.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n').replace(/\/\*[\s\S]*?\*\//g, '');
+    const player = 'html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done])';
+    // Each rule sits inside a phone block (the last @media before it is the phone one, and no block closes in between).
+    const onPhone = (rule: string) => {
+      const at = css.indexOf(rule);
+      expect(at).toBeGreaterThan(-1);
+      const open = css.lastIndexOf('@media', at);
+      expect(css.slice(open, at).startsWith('@media (max-width:599px){\n')).toBe(true);
+      expect(css.slice(open, at)).not.toContain('\n}');
+    };
+    const cast = `${player}>.py-scene>.py-scene-flat`;
+    // trace.css gives every .trace-game-scene 34 px on top; the phone strip drops it (the cast had 39 of the 80 px).
+    expect(readFileSync(new URL('./trace.css', import.meta.url), 'utf8')).toContain('.trace-game-scene{display:grid;grid-template-columns:repeat(var(--trace-slots),minmax(0,1fr));gap:4px;align-items:end;min-height:150px;padding:34px 4px 6px;');
+    onPhone(`${player}>.py-scene:not(#rw){height:80px;padding:0}`);
+    onPhone(`${cast} .flat-cast:not(#rw){padding:4px 12px 6px}`);
+    onPhone(`${cast} .flat-wun:not(#rw){height:40px}`);
+    onPhone(`${cast} .flat-say:not(#rw){padding:4px 10px}`);
+    onPhone(`${cast} .flat-cast[data-alt][data-pose=speak] .flat-say:not(#rw){rotate:8deg;transform-origin:0 100%}`);
+    // The arithmetic: 79 px inside the 1 px seam; Wun 40 px + the 6 px foot; the line (15 px x 1.25 + 8 + 4 = 30.75 px) starts
+    // at 84% of Wun and the speak pose scales Wun 1.06 from the feet, so its top is 6 + 1.06 x (33.6 + 30.75) = 74.2 px < 79.
+    expect(6 + 1.06 * (0.84 * 40 + 15 * 1.25 + 8 + 4)).toBeLessThan(79);
+    // Scoped: flatCast.css itself keeps its sizes, so no other step moves.
+    const flat = readFileSync(new URL('./components/flatCast.css', import.meta.url), 'utf8');
+    expect(flat).toContain('.flat-wun{position:relative;flex:none;height:min(124px,58%);aspect-ratio:1;transform-origin:50% 100%}');
+    expect(flat).toContain('.flat-cast{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:5%;padding:8px 12px 10px;pointer-events:none}');
   });
 });
 

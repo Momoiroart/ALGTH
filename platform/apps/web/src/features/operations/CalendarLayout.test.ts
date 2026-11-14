@@ -1,4 +1,5 @@
-﻿import { createElement } from 'react';
+﻿import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { SessionCalendar } from './SessionCalendar';
@@ -6,6 +7,15 @@ import { WeekCalendar } from './WeekCalendar';
 const session = {id:'s1',class_id:'c1',teacher_id:'t1',room_id:'r1',starts_at:'2026-10-05T09:00:00+07:00',ends_at:'2026-10-05T10:30:00+07:00',status:'scheduled'};
 const input = {sessions:[session],rooms:[{id:'r1',name:'SY1',branch:'Samyan'}],classes:[{id:'c1',code:'DEMO-1',status:'active'}],profiles:[{id:'t1',display_name:'Demo teacher'}],selectedDate:'2026-10-05',locale:'en' as const};
 describe('Week-style Day and Month workspaces',()=>{
+ it('gives phone view and filter groups full rows after the compact header overrides',()=>{
+  const css = readFileSync(new URL('./admin-v2/room-board.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  const start = css.indexOf('@media(max-width:700px) {\n .ops-page.admin-v2 :is(.admin-room-board,.admin-period-board) .school-board-header');
+  expect(start).toBeGreaterThanOrEqual(0);
+  const phone = css.slice(start);
+  const rule = '.school-board-header :is(.calendar-view-options,.admin-calendar-tools) { grid-column:1/-1; }';
+  expect(phone).toContain(rule);
+  expect(phone.indexOf(rule)).toBeGreaterThan(phone.indexOf('grid-column:auto;'));
+ });
  it('limits a 70-meeting Month cell to three detail actions and a full-day action without losing the total',()=>{
   const html=renderToStaticMarkup(createElement(SessionCalendar,{...input,board:true,month:'2026-10',sessions:Array.from({length:70},(_,n)=>({...session,id:`s${n}`})),onMonthChange:()=>{},titleForSession:s=>`DEMO ${s.id}`}));
   expect((html.match(/class="calendar-session"/g)??[])).toHaveLength(3);

@@ -1,0 +1,383 @@
+/* Authored trace practice. Standalone layout is retained; the embedded variant
+ * below follows the containing assessed lesson, not the browser viewport.
+ */
+
+.hkico-exam-runner {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  max-height: 100dvh;
+  overflow: hidden;
+  background: var(--workspace-bg, #fbf8f3);
+}
+
+.sand-seal-stage-canvas {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 260px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(circle at 75% 20%, #2e1065 0%, #1e1b4b 55%, #0f172a 100%);
+  overflow: hidden;
+  border-radius: 12px;
+  box-shadow: inset 0 2px 12px rgba(0, 0, 0, 0.4);
+}
+
+.desert-svg-map {
+  width: 100%;
+  height: 100%;
+  max-height: 480px;
+  object-fit: cover;
+  display: block;
+  user-select: none;
+}
+
+/* 2.5D Waypoint Layers */
+.waypoint-pulse-ring {
+  animation: pulse-ring 2.4s infinite cubic-bezier(0.2, 0.8, 0.2, 1);
+  transform-origin: center;
+}
+
+@keyframes pulse-ring {
+  0% {
+    r: 7;
+    opacity: 0.9;
+  }
+  70% {
+    r: 16;
+    opacity: 0;
+  }
+  100% {
+    r: 16;
+    opacity: 0;
+  }
+}
+
+.oasis-ripple {
+  animation: oasis-ripple-expand 3s infinite ease-out;
+  transform-origin: 100px 38px;
+}
+
+@keyframes oasis-ripple-expand {
+  0% {
+    transform: scale(0.9);
+    opacity: 0.8;
+  }
+  100% {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+
+.quicksand-vortex-ring {
+  animation: vortex-spin 8s linear infinite;
+  transform-origin: center;
+}
+
+@keyframes vortex-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Motion Physics & Sand Wake */
+.sand-seal-sprite {
+  transition: transform 0.4s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+  will-change: transform;
+  cursor: pointer;
+}
+
+.sand-seal-sprite:hover {
+  filter: drop-shadow(0 0 10px rgba(139, 92, 246, 0.9));
+}
+
+.sand-wake-arc {
+  animation: wake-fade 0.6s infinite alternate ease-in-out;
+}
+
+@keyframes wake-fade {
+  from {
+    opacity: 0.4;
+    stroke-width: 1.5;
+  }
+  to {
+    opacity: 0.85;
+    stroke-width: 2.5;
+  }
+}
+
+.waypoints-layer circle,
+.waypoints-layer g {
+  transition: transform 0.2s ease-out;
+}
+
+.waypoints-layer circle:hover {
+  transform: scale(1.15);
+}
+
+/* Compass HUD Widget inside SVG */
+.compass-widget {
+  transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.compass-needle {
+  transition: transform 0.4s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1));
+  transform-origin: 0 0;
+}
+
+/* Reduced Motion & Calm Mode Accessibility (Owner rule & UI/UX Pro Max) */
+@media (prefers-reduced-motion: reduce) {
+  .waypoint-pulse-ring,
+  .oasis-ripple,
+  .quicksand-vortex-ring,
+  .sand-wake-arc {
+    animation: none !important;
+  }
+  .sand-seal-sprite,
+  .compass-needle,
+  .compass-widget,
+  .waypoints-layer circle,
+  .waypoints-layer g {
+    transition: none !important;
+  }
+}
+
+:root[data-motion="calm"] .waypoint-pulse-ring,
+:root[data-motion="calm"] .oasis-ripple,
+:root[data-motion="calm"] .quicksand-vortex-ring,
+:root[data-motion="calm"] .sand-wake-arc,
+[data-motion="calm"] .waypoint-pulse-ring,
+[data-motion="calm"] .oasis-ripple,
+[data-motion="calm"] .quicksand-vortex-ring,
+[data-motion="calm"] .sand-wake-arc {
+  animation: none !important;
+}
+
+:root[data-motion="calm"] .sand-seal-sprite,
+:root[data-motion="calm"] .compass-needle,
+:root[data-motion="calm"] .compass-widget,
+:root[data-motion="calm"] .waypoints-layer circle,
+:root[data-motion="calm"] .waypoints-layer g,
+[data-motion="calm"] .sand-seal-sprite,
+[data-motion="calm"] .compass-needle,
+[data-motion="calm"] .compass-widget,
+[data-motion="calm"] .waypoints-layer circle,
+[data-motion="calm"] .waypoints-layer g {
+  transition: none !important;
+}
+
+/* Dark mode adjustments */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .hkico-exam-runner {
+    background: #151b2b;
+  }
+}
+
+:root[data-theme="dark"] .hkico-exam-runner {
+  background: #151b2b;
+}
+
+/* Embedded practice must size against the lesson, including when a sidebar
+ * makes its available width narrower than the viewport. Do not hide overflow
+ * to disguise lost controls: rows wrap and only the stage list scrolls. */
+.practice-entry {
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
+.hkico-exam-runner-embedded {
+  container: practice / inline-size;
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  max-height: none;
+  overflow: visible;
+}
+
+.hkico-exam-runner-embedded .contextual-stepper-topbar {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  height: auto;
+  min-height: var(--topbar-height);
+  padding: 12px 16px;
+  gap: 12px;
+}
+
+.hkico-exam-runner-embedded .topbar-slot {
+  min-width: 0;
+  max-width: 100%;
+}
+
+.hkico-exam-runner-embedded .topbar-slot-left {
+  grid-column: 1;
+}
+
+.hkico-exam-runner-embedded .topbar-identity {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.hkico-exam-runner-embedded .topbar-lesson-title {
+  display: block;
+  max-width: none;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.hkico-exam-runner-embedded .topbar-slot-center {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  justify-content: flex-start;
+}
+
+.hkico-exam-runner-embedded .topbar-stepper-nodes {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow-x: auto;
+  padding: 6px;
+  scroll-padding-inline: 6px;
+}
+
+.hkico-exam-runner-embedded .topbar-step-node,
+.hkico-exam-runner-embedded .topbar-btn,
+.hkico-exam-runner-embedded .topbar-autoplay-group {
+  flex-shrink: 0;
+}
+
+.hkico-exam-runner-embedded .step-node-label {
+  max-width: 22ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hkico-exam-runner-embedded .topbar-slot-right {
+  grid-column: 2;
+  grid-row: 1;
+  flex-wrap: wrap;
+}
+
+.hkico-exam-runner-embedded .topbar-primary-btn {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  padding-block: 8px;
+}
+
+.hkico-exam-runner-embedded .split-3zone-workspace {
+  width: 100%;
+  min-width: 0;
+  height: auto;
+  max-height: none;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr) minmax(0, 1.15fr);
+  grid-template-rows: minmax(0, 40rem);
+}
+
+.hkico-exam-runner-embedded .workspace-zone {
+  min-width: 0;
+}
+
+.hkico-exam-runner-embedded .zone-header-title,
+.hkico-exam-runner-embedded .trace-code-content {
+  min-width: 0;
+}
+
+.hkico-exam-runner-embedded .stage-telemetry-hud,
+.hkico-exam-runner-embedded .verdict-actions,
+.hkico-exam-runner-embedded .stage-playback-bar {
+  flex-wrap: wrap;
+}
+
+.hkico-exam-runner-embedded .hud-metric {
+  white-space: nowrap;
+}
+
+.hkico-exam-runner-embedded .stage-viewport-shell {
+  min-height: 0;
+}
+
+.hkico-exam-runner-embedded .stage-verdict-tray {
+  max-height: 50%;
+  overflow-y: auto;
+}
+
+.hkico-exam-runner-embedded :is(.zone-tab-btn, .playback-btn, .verdict-action-btn):focus-visible {
+  outline: 3px solid var(--color-primary);
+  outline-offset: 2px;
+}
+
+@container practice (max-width: 1199px) {
+  .hkico-exam-runner-embedded .split-3zone-workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: repeat(2, minmax(0, 22rem));
+  }
+  .hkico-exam-runner-embedded .zone-trace { grid-column: 1; grid-row: 1 / 3; }
+  .hkico-exam-runner-embedded .zone-mission { grid-column: 2; grid-row: 1; }
+  .hkico-exam-runner-embedded .zone-stage { grid-column: 2; grid-row: 2; }
+}
+
+@container practice (max-width: 1023px) {
+  .hkico-exam-runner-embedded .contextual-stepper-topbar {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .hkico-exam-runner-embedded .topbar-slot-right {
+    grid-column: 1;
+    grid-row: 3;
+    justify-content: flex-start;
+  }
+  .hkico-exam-runner-embedded .step-node-label { display: none; }
+  .hkico-exam-runner-embedded .topbar-autoplay-group { display: flex; }
+  .hkico-exam-runner-embedded .autoplay-text { display: none; }
+}
+
+@container practice (max-width: 767px) {
+  .hkico-exam-runner-embedded .contextual-stepper-topbar { padding: 12px 8px; }
+  .hkico-exam-runner-embedded .topbar-curriculum-badge { display: inline-flex; white-space: normal; }
+  .hkico-exam-runner-embedded .topbar-stepper-nodes { display: none; }
+  .hkico-exam-runner-embedded .topbar-mobile-counter {
+    display: inline-flex;
+    flex: 1 1 0;
+    min-width: 0;
+    white-space: nowrap;
+  }
+  .hkico-exam-runner-embedded .counter-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .hkico-exam-runner-embedded .topbar-slot-center { flex-wrap: wrap; gap: 4px; }
+  .hkico-exam-runner-embedded .topbar-slot-right { gap: 8px; }
+  .hkico-exam-runner-embedded .topbar-primary-btn { flex-basis: 100%; }
+  .hkico-exam-runner-embedded .topbar-map-label,
+  .hkico-exam-runner-embedded .save-label { display: none; }
+  .hkico-exam-runner-embedded .split-3zone-workspace {
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    gap: 8px;
+  }
+  .hkico-exam-runner-embedded .mobile-zone-tabs { display: flex; flex-shrink: 0; }
+  .hkico-exam-runner-embedded .workspace-zone {
+    display: none;
+    height: auto;
+    max-height: 40rem;
+  }
+  .hkico-exam-runner-embedded .workspace-zone.tab-visible { display: flex; }
+  .hkico-exam-runner-embedded .trace-scroll-rail,
+  .hkico-exam-runner-embedded .mission-scroll-body { max-height: 32rem; }
+  .hkico-exam-runner-embedded .stage-viewport-shell { flex: none; height: 22rem; }
+}
+
+/* Mobile responsive constraints */
+@media (max-width: 767px) {
+  .sand-seal-stage-canvas {
+    min-height: 200px;
+  }
+}

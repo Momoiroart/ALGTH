@@ -4,6 +4,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import { RoomBoard } from './RoomBoard';
+import { adminBoardEn, adminBoardTh } from '../../../i18n/admin-v2';
+import { readFileSync } from 'node:fs';
 const input = { selectedDate: '2026-10-24', locale: 'en' as const,
   rooms: [{ id: 'room', name: 'SY1', branch: 'Samyan', colour: '#2563EB' }],
   profiles: [{ id: 'teacher', display_name: 'Demo Tutor' }],
@@ -64,10 +66,46 @@ describe('room board presentation', () => {
     expect(html).not.toContain('admin-room-meeting');
   });
 
+  it('G9: says a day with no meetings has none, in English and Thai, with no count or meeting rows', () => {
+    for (const [locale, copy] of [['en', adminBoardEn], ['th', adminBoardTh]] as const) {
+      const html = renderToStaticMarkup(createElement(RoomBoard, { input: { ...input, locale, sessions: [] }, dataCurrent: true, onSelect: () => {} }));
+      expect(html).toContain(`<p>${copy.noMeetings}</p>`);
+      expect(html).not.toContain('admin-room-meeting');
+    }
+  });
   it('shows catalog titles outside the legacy allowlist without accepting raw labels', () => {
     const html = renderToStaticMarkup(createElement(RoomBoard, {input, catalogCourseTitles:new Map([['class','Creative Python Explorers']]), courseForSession:() => 'Synthetic pupil private lesson', onSelect:() => {}}));
     expect(html).toContain('Creative Python Explorers');
     expect(html).not.toContain('Synthetic pupil');
+  });
+  it('ticks the chosen branch chips and tells phones more than one can be picked', () => {
+    const rooms = [...input.rooms, { id: 'pk', name: 'PK1', branch: 'Pinklao', colour: '#16A34A' }];
+    const html = renderToStaticMarkup(createElement(RoomBoard, { input: { ...input, rooms }, branch: ['branch:samyan'], onSelect: () => {} }));
+    expect(html).toContain('school-board-branch-hint');
+    expect(html).toContain('Pick one or more:');
+    expect(html).toMatch(/aria-pressed="true" data-branch="branch:samyan"|data-branch="branch:samyan" aria-pressed="true"/);
+    expect(html.match(/lucide-check\b/g)).toHaveLength(1);
+    const all = renderToStaticMarkup(createElement(RoomBoard, { input: { ...input, rooms, locale: 'th' as const }, onSelect: () => {} }));
+    expect(all).toContain('เลือกได้มากกว่าหนึ่งสาขา:');
+    expect(all.match(/lucide-check\b/g)).toHaveLength(1);
+  });
+  it('gives each phone list class the reason its board line shows, in English and Thai', () => {
+    const rooms = [...input.rooms, { ...input.rooms[0], id: 'other-room', name: 'SY2' }];
+    const sessions = [input.sessions[0], { ...input.sessions[0], id: 'clash', room_id: 'other-room' },
+      { ...input.sessions[0], id: 'shared', teacher_id: 'cover-teacher', starts_at: '2026-10-24T10:30:00+07:00' }];
+    const props = { input: { ...input, rooms, profiles: [...input.profiles, { id: 'cover-teacher', display_name: 'Demo Tutor B' }], sessions }, onSelect: () => {} };
+    const html = renderToStaticMarkup(createElement(RoomBoard, props));
+    const reasons = [...html.matchAll(/class="admin-room-reason" data-reason="(\w+)"[^>]*>(?:<svg.*?<\/svg>)?([^<]*)/g)].map(m => [m[1], m[2]]);
+    expect(reasons.filter(([reason]) => reason === 'teacher')).toHaveLength(2);
+    expect(reasons.filter(([reason]) => reason === 'room')).toHaveLength(2);
+    expect(reasons.every(([, words]) => / · with /.test(words))).toBe(true);
+    expect(reasons.find(([reason]) => reason === 'teacher')?.[1]).toMatch(/^Same teacher · with /);
+    expect(reasons.find(([reason]) => reason === 'room')?.[1]).toMatch(/^Same room · with /);
+    expect(html).toContain('lucide-door-open');
+    expect(html).toContain('lucide-user-round');
+    const th = renderToStaticMarkup(createElement(RoomBoard, { ...props, input: { ...props.input, locale: 'th' as const } }));
+    expect(th).toContain('ครูคนเดียวกัน · กับ ');
+    expect(th).toContain('ห้องเดียวกัน · กับ ');
   });
   it('names permitted kinds and their room without presenting them as warnings', () => {
     const sessions = [input.sessions[0], {...input.sessions[0], id:'second'}].map(s=>({...s, room_shared:true, teacher_overlap_ok:true}));
@@ -98,6 +136,37 @@ describe('room board presentation', () => {
     expect(html).not.toContain('>Samyan<');
     const mobile = html.slice(html.indexOf('<ol class="admin-room-mobile"'));
     expect(mobile.match(/SY1/g)).toHaveLength(1);
+  });
+  it('stacks the branch above the label only on a labelled row; room rows and teacher rows keep their look (r2.7 L11)', () => {
+    const sessions = [...input.sessions, { ...input.sessions[0], id: 'roomless', room_id: null }];
+    const rooms = renderToStaticMarkup(createElement(RoomBoard, { input: { ...input, sessions }, onSelect: () => {} }));
+    const names = rooms.match(/<div class="admin-room-name"[^>]*>/g) ?? [];
+    expect([...names].sort()).toEqual(['<div class="admin-room-name" data-stacked="narrow">', '<div class="admin-room-name" data-stacked="true">']);
+    expect(rooms.match(/<h3 class="admin-room-branch"/g)).toHaveLength(2);
+    const stacked = rooms.slice(rooms.indexOf('data-stacked="true"'));
+    expect(stacked).toMatch(/^data-stacked="true"><h3 class="admin-room-branch"[^>]*>[^<]+<\/h3><span class="admin-room-label">[^<]+<\/span><\/div>/);
+    const teachers = renderToStaticMarkup(createElement(RoomBoard, { input: { ...input, sessions }, lens: 'teachers', onSelect: () => {} }));
+    expect(teachers).not.toContain('data-stacked');
+    expect(teachers).not.toContain('admin-room-branch');
+    expect(teachers).toContain('<span class="admin-room-label">Demo Tutor</span>');
+  });
+  it('stacks "Unassigned" above a real room that has no branch, and lets the track grow with a stacked row (r2.8 L11)', () => {
+    const rooms = [...input.rooms, { id: 'loose', name: 'LX1', branch: '', colour: '#16A34A' }];
+    const sessions = [...input.sessions, { ...input.sessions[0], id: 'loose-meeting', room_id: 'loose' }];
+    const html = renderToStaticMarkup(createElement(RoomBoard, { input: { ...input, rooms, sessions }, onSelect: () => {} }));
+    const loose = html.split('<div class="admin-room-row">').slice(1).map(row => row.slice(0, row.indexOf('admin-room-track'))).find(name => name.includes('LX1')) ?? '';
+    expect(loose).toMatch(/^<div class="admin-room-name" data-stacked="true"><h3 class="admin-room-branch"/);
+    expect(html).toMatch(/class="admin-room-track" style="min-height:calc\(/);
+    expect(html).not.toMatch(/class="admin-room-track" style="height:/);
+  });
+  it('lets a long label wrap by word inside the gutter instead of widening it (r2.7 L11)', () => {
+    const css = readFileSync(new URL('./room-board.css', import.meta.url), 'utf8').replace(/\s+/g, ' ');
+    const label = css.match(/\.admin-room-name \.admin-room-label \{([^}]*)\}/)?.[1] ?? '';
+    expect(label).toContain('min-width:0;'); expect(label).toContain('overflow-wrap:break-word;'); expect(label).not.toContain('min-content');
+    expect(css).toMatch(/\.admin-room-name\[data-stacked="true"\] \{[^}]*flex-direction:column;/);
+    expect(css).toMatch(/\.school-board-layout:not\(\[data-has-panel=true\]\) \.admin-room-name\[data-stacked="narrow"\] \{[^}]*flex-direction:column;/);
+    const branch = css.match(/\.admin-room-name \.admin-room-branch \{([^}]*)\}/)?.[1] ?? '';
+    expect(branch).toContain('overflow-wrap:break-word;'); expect(branch).not.toContain('anywhere');
   });
   it('names the class, teacher and time in keyboard-operable meeting buttons', () => {
     const html = renderToStaticMarkup(createElement(RoomBoard, { input, onSelect: () => {} }));

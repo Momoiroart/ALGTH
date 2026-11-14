@@ -1,0 +1,683 @@
+{
+  "asOf": "10 Nov 2026, 07:10",
+  "sinceFrom": "22:10",
+  "branch": "Sleep1109",
+  "masterNote": "Nothing merged to master. Only you merge master.",
+  "masterNote_th": "ยังไม่มีอะไรเข้า master มีแต่คุณที่ merge master ได้",
+  "statusKey": {
+    "done": [
+      "Done",
+      "เสร็จ"
+    ],
+    "review": [
+      "Waiting for Relief's check",
+      "รอ Relief ตรวจ"
+    ],
+    "build": [
+      "Being built",
+      "กำลังทำ"
+    ],
+    "plan": [
+      "Not started",
+      "ยังไม่เริ่ม"
+    ],
+    "owner": [
+      "Your decision",
+      "รอคุณตัดสิน"
+    ],
+    "blocked": [
+      "Blocked",
+      "ติดขัด"
+    ]
+  },
+  "asks": [
+    {
+      "q": "New admin finished?",
+      "q_th": "แอดมินใหม่เสร็จไหม",
+      "verdict": "Built; last checks + your 5 questions",
+      "verdict_th": "ทำเสร็จแล้ว เหลือการตรวจสุดท้าย และคำถามของคุณ 5 ข้อ",
+      "tone": "review",
+      "meter": {
+        "done": 5,
+        "of": 8,
+        "label": "admin items done"
+      },
+      "line": "A1, A2a, A2b and A3 passed and are merged; A2b's small notes passed too (05:18, c7905079). In Relief's check now: m1 (English Day view, b0cdfd79), G9 admin pre-flight (98f2e643) and the audit-page labels fix (e3056f02). The demo data for filled admin pages (seed) is ready but not loaded: your questions 32 to 36 in part 6 decide it.",
+      "line_th": "A1, A2a, A2b และ A3 ผ่านและรวมแล้ว โน้ตเล็กของ A2b ก็ผ่านแล้ว (05:18, c7905079) กำลังให้ Relief ตรวจ: m1 (มุมมองรายวันภาษาอังกฤษ b0cdfd79), การเตรียมตรวจแอดมิน G9 (98f2e643) และการแก้ป้ายหน้าบันทึกการใช้งาน (e3056f02) ข้อมูลทดลองสำหรับหน้าแอดมินที่มีข้อมูลพร้อมแล้วแต่ยังไม่โหลด คำถาม 32 ถึง 36 ในส่วนที่ 6 เป็นตัวตัดสิน"
+    },
+    {
+      "q": "Whole HKICO island view finished?",
+      "q_th": "เกาะ HKICO ครบทุกบทไหม",
+      "verdict": "Cards + trail games nearly in; map and 3D desert wait on you",
+      "verdict_th": "การ์ดและเกมเส้นทางใกล้ครบ แผนที่และทะเลทราย 3D รอคุณ",
+      "tone": "review",
+      "meter": {
+        "done": 37,
+        "of": 37,
+        "label": "lessons with a story card",
+        "second": {
+          "done": 4,
+          "of": 37,
+          "label": "lessons with a moving stage"
+        },
+        "third": {
+          "label": "Trail game: Blockly + Python py1 to py3 passed (G1 to G5); py4 + py5 (G6) in check",
+          "label_th": "เกมเส้นทาง: Blockly และ Python py1 ถึง py3 ผ่านแล้ว (G1 ถึง G5) ส่วน py4 และ py5 (G6) กำลังตรวจ"
+        }
+      },
+      "line": "All 37 desert story cards are merged. The answer-card fixes H8 + H8b passed and are merged (05:08); H8c is in check. Pong's trail game: G1 is merged, G2 to G5 passed Relief's live check and merge next, G6 is in check. Waiting on you: the island map (questions 16 to 18, 20, 21), the trail on phones (19), the 3D desert for Scratch l2 to l4 (25, 26) and the loading screen + Saved label (22 to 24).",
+      "line_th": "การ์ดเรื่องทะเลทรายครบ 37 บทรวมแล้ว งานแก้การ์ดคำตอบ H8 และ H8b ผ่านและรวมแล้ว (05:08) H8c กำลังตรวจ เกมเส้นทางของป๋อง: G1 รวมแล้ว G2 ถึง G5 ผ่านการตรวจจริงของ Relief และจะรวมต่อ G6 กำลังตรวจ รอคุณ: แผนที่เกาะ (คำถาม 16 ถึง 18, 20, 21) ทางเดินบนมือถือ (19) ทะเลทราย 3D ของ Scratch l2 ถึง l4 (25, 26) และหน้ารอโหลดกับป้ายบันทึก (22 ถึง 24)"
+    },
+    {
+      "q": "Ready to publish?",
+      "q_th": "พร้อมเปิดตัวไหม",
+      "verdict": "Waits on you",
+      "verdict_th": "รอคุณ",
+      "tone": "owner",
+      "line": "Release build d180acc9 is ready (248 files, 0 problems). Deploy, master merge and push are your steps.",
+      "line_th": "บิลด์รีลีส d180acc9 พร้อม การ deploy, merge master และ push เป็นขั้นของคุณ"
+    }
+  ],
+  "journey": [
+    {
+      "label": "Release built",
+      "label_th": "บิลด์รีลีสแล้ว",
+      "sub": "d180acc9",
+      "state": "done"
+    },
+    {
+      "label": "Tonight's work",
+      "label_th": "งานคืนนี้",
+      "sub": "admin + HKICO on Sleep1109",
+      "state": "now"
+    },
+    {
+      "label": "Checks pass",
+      "label_th": "ผ่านด่านตรวจ",
+      "sub": "Relief: live + design",
+      "state": "next"
+    },
+    {
+      "label": "Your answers",
+      "label_th": "คุณตัดสินใจ",
+      "sub": "14 answered at 00:14; questions 15 to 36 wait in part 6",
+      "state": "owner",
+      "sub_th": "ตอบแล้ว 14 ข้อเมื่อ 00:14 ข้อ 15 ถึง 36 รออยู่ในส่วนที่ 6"
+    },
+    {
+      "label": "Master + deploy",
+      "label_th": "merge + deploy",
+      "sub": "you only",
+      "state": "owner"
+    },
+    {
+      "label": "Live-site checks",
+      "label_th": "ตรวจบนเว็บจริง",
+      "sub": "Relief",
+      "state": "next"
+    },
+    {
+      "label": "Publish, then promo",
+      "label_th": "เปิดตัว แล้วโปรโม",
+      "sub": "games after, with your go",
+      "state": "next"
+    }
+  ],
+  "tracks": [
+    {
+      "id": "admin",
+      "title": "Admin",
+      "title_th": "แอดมิน",
+      "items": [
+        {
+          "code": "A1",
+          "name": "Pay icon, phone calendar, TH/EN dates",
+          "name_th": "ไอคอนจ่ายเงิน ปฏิทินมือถือ วันที่ไทย/อังกฤษ",
+          "state": "done",
+          "note": "Passed run 3 at 22:27: 294 checks, 0 problems. Its 3 small notes (N1–N3) came in at 23:50."
+        },
+        {
+          "code": "A2a",
+          "name": "Private / intro lesson picker",
+          "name_th": "เลือกเรียนเดี่ยว/ทดลอง",
+          "state": "done",
+          "note": "Passed: 12 runs, 60 pictures."
+        },
+        {
+          "code": "A2b-1",
+          "name": "Replacement-lesson rule: written contract",
+          "name_th": "สัญญากฎคาบชดเชย",
+          "state": "done",
+          "note": "Accepted. Cards answered at 22:38 and 00:14; cards 1a, 3a and 4c built in r2.6 to r2.8 (merged). One question (card 2b, a hold for each pupil) still waits for you as question 15."
+        },
+        {
+          "code": "A2b-2",
+          "name": "Replacement-lesson rule in the server",
+          "name_th": "กฎคาบชดเชยในเซิร์ฟเวอร์",
+          "state": "done",
+          "note": "r2.8 passed the live check at 04:41 and was merged (4e1b1624). Its small notes passed at 05:18 (c7905079). m1, the English Day view keeping ‹ date › together (b0cdfd79), is in Relief's check. One database test needs your OK: question 36.",
+          "note_th": "r2.8 ผ่านการตรวจจริงเมื่อ 04:41 และรวมแล้ว (4e1b1624) โน้ตเล็กผ่านเมื่อ 05:18 (c7905079) m1 ให้ ‹ วันที่ › อยู่ด้วยกันในมุมมองรายวันภาษาอังกฤษ (b0cdfd79) กำลังตรวจ เทสต์ฐานข้อมูลหนึ่งข้อต้องรอคุณ: คำถาม 36"
+        },
+        {
+          "code": "A3",
+          "name": "Accepted slip → charge → receipt",
+          "name_th": "สลิป → ค่าเรียน → ใบเสร็จ",
+          "state": "done",
+          "note": "Passed run 5 at 22:24: 72/72 checks, 60 pictures. Closed."
+        },
+        {
+          "code": "G",
+          "name": "All 9 admin areas checked end to end",
+          "name_th": "ตรวจแอดมินครบ 9 ส่วน",
+          "state": "review",
+          "note": "GPT's pre-flight for all 9 areas (98f2e643) and the audit-page labels fix (e3056f02) are in Relief's check. Pages full of demo data need the seed: your questions 34 to 36. Two small choices: questions 32 and 33.",
+          "note_th": "การเตรียมตรวจครบ 9 ส่วนของ GPT (98f2e643) และการแก้ป้ายหน้าบันทึกการใช้งาน (e3056f02) กำลังตรวจ หน้าที่มีข้อมูลทดลองเต็มต้องใช้ชุดข้อมูลทดลอง: คำถาม 34 ถึง 36 ตัวเลือกเล็กอีกสองข้อ: คำถาม 32 และ 33"
+        },
+        {
+          "code": "Q14",
+          "name": "Teacher class view + admin/teacher role switch (plan)",
+          "name_th": "มุมมองฉายของครู และปุ่มสลับแอดมิน/ครู (แผน)",
+          "state": "owner",
+          "note": "Plans from Claude (4b4c8c5b) and GPT (6ddb2b8d) are ready with sketches. Your questions 27 to 31 decide what is built and in which order. Nothing is built before your OK.",
+          "note_th": "แผนของ Claude (4b4c8c5b) และ GPT (6ddb2b8d) พร้อมภาพร่าง คำถาม 27 ถึง 31 ของคุณเป็นตัวตัดสินว่าจะสร้างอะไรและลำดับไหน ไม่สร้างอะไรก่อนคุณตกลง"
+        },
+        {
+          "code": "F",
+          "name": "Real money and real data import",
+          "name_th": "เงินจริง ข้อมูลจริง",
+          "state": "owner",
+          "note": "Off on purpose. Demo data only tonight."
+        }
+      ]
+    },
+    {
+      "id": "hkico",
+      "title": "HKICO (37 lessons)",
+      "title_th": "HKICO (37 บท)",
+      "items": [
+        {
+          "code": "C1–2",
+          "lessons": 1,
+          "name": "sc1-l1: run replays on the 3D desert + story line",
+          "name_th": "sc1-l1 เล่นซ้ำบนทะเลทราย 3D",
+          "state": "done",
+          "note": "Passed live check r3b2 at 00:17 (320/320 checks, design 8/10), merged d42f8b64. One small follow-up: at 1440×900 the brief cuts \"Done when\"."
+        },
+        {
+          "code": "C3",
+          "lessons": 3,
+          "name": "sc1-l2..l4: direction, repeat, variable stages",
+          "name_th": "ฉากทิศทาง วนซ้ำ ตัวแปร",
+          "state": "review",
+          "note": "Live check passed at 00:17. Still draws the older 2D coast. The 3D desert for l2 to l4 is planned (Q5): your questions 25 and 26.",
+          "note_th": "ผ่านการตรวจจริงเมื่อ 00:17 ยังเป็นชายฝั่ง 2D แบบเดิม ทะเลทราย 3D ของ l2 ถึง l4 มีแผนแล้ว (Q5): คำถาม 25 และ 26 ของคุณ"
+        },
+        {
+          "code": "C4",
+          "lessons": 4,
+          "name": "Blockly 4 lessons: story cards",
+          "name_th": "Blockly 4 บท การ์ดเรื่อง",
+          "state": "done",
+          "note": "Live look passed in run r3b2 at 00:17."
+        },
+        {
+          "code": "C5",
+          "lessons": 11,
+          "name": "Python py1–py2 (11 lessons): story cards",
+          "name_th": "Python py1–py2 การ์ดเรื่อง",
+          "state": "done",
+          "note": "Live look passed in run r3b2 at 00:17."
+        },
+        {
+          "code": "C6–7",
+          "lessons": 18,
+          "name": "Python py3–py5 (18 lessons): story cards",
+          "name_th": "Python py3–py5 การ์ดเรื่อง",
+          "state": "done",
+          "note": "Live look passed in run r3b2 at 00:17."
+        },
+        {
+          "code": "C8",
+          "name": "Learn-line wording + test pins",
+          "name_th": "แก้คำบรรทัด Learn + เทสต์",
+          "state": "done",
+          "note": "Passed the code check at 22:14, merged (8b6da9c3). The live look rides in run r3b2."
+        },
+        {
+          "code": "C9",
+          "name": "All 37 story cards as Pong's desert expedition, EN + TH",
+          "state": "done",
+          "note": "Passed the live check at 01:40 (242 pictures, EN + TH), merged into Sleep1109 (e452b864). Old | New deck: 88 card switches + 11 word rows.",
+          "name_th": "การ์ดเรื่อง 37 บทเป็นการเดินทางในทะเลทรายของ Pong"
+        },
+        {
+          "code": "H8",
+          "name": "Answer cards that cut off words, footer covering an option",
+          "name_th": "การ์ดคำตอบตัดคำ แถบล่างบังตัวเลือก",
+          "state": "done",
+          "note": "H8 + H8b passed the live measure at six window sizes, EN + TH, and were merged (05:08, 71e2ad4d), with an Old | New deck. H8c (c5dd83ff), two last small notes, is in Relief's check.",
+          "note_th": "H8 และ H8b ผ่านการวัดจริงที่หน้าจอ 6 ขนาด ทั้งอังกฤษและไทย และรวมแล้ว (05:08, 71e2ad4d) มีสวิตช์ เก่า | ใหม่ ส่วน H8c (c5dd83ff) โน้ตเล็กสองข้อสุดท้าย กำลังตรวจ"
+        },
+        {
+          "code": "C10",
+          "name": "Island map: pick a lesson from the islands",
+          "name_th": "แผนที่เกาะ",
+          "state": "owner",
+          "note": "Mock r2 (8ea10cdb) passed Relief's check at 04:26. Your 5 answers (questions 16, 17, 18, 20 and 21: map world, place signs, how Pong travels, the all-courses map, when to build) decide the build. Nothing is built before your OK."
+        },
+        {
+          "code": "Q9",
+          "name": "Lesson loading screen + Saved label + step-bar goal (plan)",
+          "name_th": "หน้ารอโหลด ป้ายบันทึกแล้ว และเป้าหมายท้ายแถบ (แผน)",
+          "state": "owner",
+          "note": "Claude's plan with sketches is ready (4b4c8c5b), about 7 to 9 h. Your questions 22 to 24 decide the look and where it goes first.",
+          "note_th": "แผนของ Claude พร้อมภาพร่าง (4b4c8c5b) ใช้ราว 7 ถึง 9 ชั่วโมง คำถาม 22 ถึง 24 ของคุณตัดสินหน้าตาและบทเรียนที่ได้ก่อน"
+        },
+        {
+          "code": "Game",
+          "name": "A game per module, loaded into every lesson of that module",
+          "state": "review",
+          "note": "G1 (trail engine + bl1-l1) is merged. G2 desert beats, G3 Blockly bl1-l2 to l4, G4 Python py1 + py2 and G5 py3 passed Relief's live check and merge next. G6 (py4 + py5) is in check. No new art.",
+          "name_th": "เกมละโมดูล ใส่ทุกบทของโมดูลนั้น",
+          "note_th": "G1 (ระบบเส้นทาง + bl1-l1) รวมแล้ว G2 จังหวะในทะเลทราย, G3 Blockly bl1-l2 ถึง l4, G4 Python py1 และ py2 และ G5 py3 ผ่านการตรวจจริงของ Relief และจะรวมต่อ G6 (py4 และ py5) กำลังตรวจ ไม่มีภาพใหม่"
+        },
+        {
+          "code": "Exam",
+          "name": "Lessons checked against the HKICO exam files",
+          "name_th": "เทียบบทเรียนกับข้อสอบ",
+          "state": "plan",
+          "note": "Approved (answer 10, narrow pilot): Claude may read the exam folder and exam PDFs in full."
+        },
+        {
+          "code": "R",
+          "name": "Whole-course final check",
+          "name_th": "ตรวจรวมรอบสุดท้าย",
+          "state": "plan",
+          "note": "After every live check passes."
+        }
+      ]
+    }
+  ],
+  "honestGap": "You asked for the whole HKICO own-game island view. Now there is the desert story for all 37 lessons, Pong's trail game on the Blockly and Python lessons (checks finishing), a moving stage on the 4 Scratch lessons (the 3D desert only on sc1-l1 so far; l2 to l4 are planned) and an island map mock for your OK. The map and the 3D desert are built only after your answers.",
+  "people": [
+    {
+      "who": "Claude",
+      "role": "builder · HKICO",
+      "now": "HKICO desert map (C10b) with the sand creature; G6 + H8c wait for Relief",
+      "now_th": "แผนที่ทะเลทราย HKICO (C10b) พร้อมสัตว์ทะเลทราย ส่วน G6 และ H8c รอ Relief ตรวจ",
+      "next": [
+        "Q9 lesson loading screen and step bar, all 37 HKICO lessons",
+        "Q5 Scratch 3D desert: l2, then l3, then l4"
+      ],
+      "next_th": [
+        "หน้ารอโหลดและแถบขั้นตอน Q9 ครบ 37 บทของ HKICO",
+        "ฉากทะเลทราย 3 มิติ Scratch Q5: l2 แล้ว l3 แล้ว l4"
+      ]
+    },
+    {
+      "who": "GPT",
+      "role": "builder · admin",
+      "now": "Audit labels round 2, then G9 fixes (32a, 33a, 34a)",
+      "now_th": "ป้ายหน้าบันทึกรอบ 2 แล้วแก้ G9 (32a 33a 34a)",
+      "next": [
+        "Role switcher 14b, then class view 14a",
+        "Card 15c, then the 2D desert look (25a)"
+      ],
+      "next_th": [
+        "ตัวสลับบทบาท 14b แล้วหน้าชั้นเรียน 14a",
+        "การ์ด 15c แล้วหน้าตาทะเลทราย 2 มิติ (25a)"
+      ]
+    },
+    {
+      "who": "Relief",
+      "role": "checks · merges",
+      "now": "Evidence for every look in part 7; then the G6 + H8c live check",
+      "now_th": "ใส่หลักฐานทุกหน้าตาในส่วนที่ 7 แล้วตรวจจริง G6 และ H8c",
+      "next": [
+        "Check GPT's m1, audit labels and G9; reset the local database and load the seed (36a)",
+        "Add each new Old | New look to part 7"
+      ],
+      "next_th": [
+        "ตรวจ m1 ป้ายหน้าบันทึก และ G9 ของ GPT แล้วรีเซ็ตฐานข้อมูลในเครื่องและใส่ข้อมูลทดลอง (36a)",
+        "เพิ่มทุกหน้าตาใหม่แบบ เก่า | ใหม่ ลงส่วนที่ 7"
+      ]
+    },
+    {
+      "who": "You",
+      "role": "Owner",
+      "now": "Gate each look in part 7",
+      "now_th": "ตัดสินแต่ละหน้าตาในส่วนที่ 7",
+      "next": [
+        "Part 7: keep new / go back to old / change, using the evidence on each card",
+        "Deploy d180acc9; master merge"
+      ],
+      "next_th": [
+        "ส่วนที่ 7: ใช้ใหม่ / กลับไปแบบเดิม / แก้ โดยดูหลักฐานในแต่ละการ์ด",
+        "Deploy d180acc9 และ merge master"
+      ]
+    }
+  ],
+  "since": [
+    {
+      "t": "22:14",
+      "what": "C8 Learn lines passed the code check, merged (8b6da9c3)"
+    },
+    {
+      "t": "22:16",
+      "what": "Claude started the HKICO run 3 fixes H1–H7"
+    },
+    {
+      "t": "22:22",
+      "what": "GPT handed in A2b r2.2"
+    },
+    {
+      "t": "22:24",
+      "what": "A3 passed run 5 (72/72 checks). A3 closed"
+    },
+    {
+      "t": "22:27",
+      "what": "A1 passed run 3, with 3 small notes (N1–N3)"
+    },
+    {
+      "t": "22:35",
+      "what": "A2b r2.2: changes asked"
+    },
+    {
+      "t": "22:38",
+      "what": "You answered card 3 (hold until linked) and card 5 (cancel + credit note)"
+    },
+    {
+      "t": "22:50",
+      "what": "GPT handed in A2b r2.3"
+    },
+    {
+      "t": "22:53",
+      "what": "Claude handed in H1–H7 (d4a7ff97)"
+    },
+    {
+      "t": "23:00",
+      "what": "A2b r2.3: changes asked"
+    },
+    {
+      "t": "23:00",
+      "what": "You set HKICO ready: desert story for all 37, map mock first, games later"
+    },
+    {
+      "t": "23:09",
+      "what": "Claude started C9: 37 desert story cards, EN + TH"
+    },
+    {
+      "t": "23:11",
+      "what": "GPT handed in A2b r2.4 (16a206af)"
+    },
+    {
+      "t": "23:15",
+      "what": "You set the next phase: more HKICO lessons from real exams + a game per module"
+    },
+    {
+      "t": "23:15",
+      "what": "H1–H7 code review done: 1 major (H7 phone steps)"
+    },
+    {
+      "t": "23:31",
+      "what": "You approved BeBetter ideas for after tonight: student M1–M10, teacher T1, T3, T7, T2, T4"
+    },
+    {
+      "t": "23:32",
+      "what": "A2b r2.4 code and database checks clean (4803 checks)"
+    },
+    {
+      "t": "23:47",
+      "what": "You approved the design-reference sites (licensed code only) and a signed-in BeBetter study"
+    },
+    {
+      "t": "23:50",
+      "what": "GPT handed in A2b notes N1–N7 (5fe40431)"
+    },
+    {
+      "t": "00:05",
+      "what": "Design-reference rule now on Sleep1109 too (57e25a79)"
+    },
+    {
+      "t": "00:14",
+      "what": "You answered all 14 questions and the T-plan questions; Relief passed them to GPT and Claude"
+    },
+    {
+      "t": "00:17",
+      "what": "HKICO fixes H1–H7 passed the live check (320/320) and were merged into Sleep1109 (d42f8b64)"
+    },
+    {
+      "t": "00:20",
+      "what": "Claude handed in C9: all 37 story cards as the desert expedition (8bf06e25)"
+    },
+    {
+      "t": "00:22",
+      "what": "Your new rule: every change to the look gets an Old | New switch. GPT handed in T-plan r2 (2d0889c4)"
+    },
+    {
+      "t": "00:29",
+      "what": "C9 desert cards: changes asked (story headers still told the coast)"
+    },
+    {
+      "t": "00:37",
+      "what": "GPT's teacher/admin plan r3 passed (build after publish)"
+    },
+    {
+      "t": "00:50",
+      "what": "C9b desert words: small changes asked"
+    },
+    {
+      "t": "00:58",
+      "what": "A2b live check: changes asked (refused type change hides the reason)"
+    },
+    {
+      "t": "01:05",
+      "what": "New question for you: card 2b (question 15)"
+    },
+    {
+      "t": "01:07",
+      "what": "Claude's lesson-games plan (Pong's desert trail, G1–G6) passed"
+    },
+    {
+      "t": "01:40",
+      "what": "All 37 desert story cards passed the live check and were merged (e452b864). Old | New deck ready"
+    },
+    {
+      "t": "01:45",
+      "what": "Relief found answer cards cutting off words (H8); Claude fixes them first"
+    },
+    {
+      "t": "01:51",
+      "what": "Claude handed in G1: Pong's trail game on bl1-l1 (336bdfbe)"
+    },
+    {
+      "t": "02:03",
+      "what": "G1 code check: 6 small changes asked"
+    },
+    {
+      "t": "02:53",
+      "what": "Claude handed in H8 (592b9245). A2b r2.6 live check: one look problem (room label broken across lines)"
+    },
+    {
+      "t": "03:13",
+      "what": "GPT handed in A2b r2.8 (ca53f1b3)"
+    },
+    {
+      "t": "03:17",
+      "what": "Claude handed in G1b (da212c13)"
+    },
+    {
+      "t": "03:20",
+      "what": "H8 picture run stopped by low memory; Relief measured instead"
+    },
+    {
+      "t": "03:36",
+      "what": "Claude handed in the island map mock (6bfc193a)"
+    },
+    {
+      "t": "04:05",
+      "what": "G1 + G1b game passed the live check and were merged. H8: 2 major + 5 minor left (H8b)"
+    },
+    {
+      "t": "04:26",
+      "what": "Island map mock r2 passed Relief's check; your questions 20 and 21 added (16 to 18 were added at 03:55)"
+    },
+    {
+      "t": "04:41",
+      "what": "A2b r2.8 passed the live check and was merged (4e1b1624). Old | New deck ready"
+    },
+    {
+      "t": "04:45",
+      "what": "Claude handed in H8b (d3b86b2e); GPT started the A2b small notes"
+    },
+    {
+      "t": "05:04",
+      "what": "Claude handed in G2: desert beats for the trail game",
+      "what_th": "Claude ส่ง G2: จังหวะในทะเลทรายของเกมเส้นทาง"
+    },
+    {
+      "t": "05:08",
+      "what": "Answer-card fixes H8 + H8b passed the live check and were merged (71e2ad4d)",
+      "what_th": "งานแก้การ์ดคำตอบ H8 และ H8b ผ่านการตรวจจริงและรวมแล้ว (71e2ad4d)"
+    },
+    {
+      "t": "05:18",
+      "what": "A2b small notes passed and were merged (c7905079). Claude handed in H8c; GPT handed in the G9 pre-flight",
+      "what_th": "โน้ตเล็กของ A2b ผ่านและรวมแล้ว (c7905079) Claude ส่ง H8c GPT ส่งการเตรียมตรวจ G9"
+    },
+    {
+      "t": "05:22",
+      "what": "GPT handed in m1 (English Day view). Claude handed in G3: the trail on Blockly bl1-l2 to l4",
+      "what_th": "GPT ส่ง m1 (มุมมองรายวันภาษาอังกฤษ) Claude ส่ง G3: เส้นทางใน Blockly bl1-l2 ถึง l4"
+    },
+    {
+      "t": "05:41",
+      "what": "GPT handed in the demo data for filled admin pages (not loaded; your questions 34 to 36)",
+      "what_th": "GPT ส่งข้อมูลทดลองสำหรับหน้าแอดมิน (ยังไม่โหลด รอคำถาม 34 ถึง 36)"
+    },
+    {
+      "t": "05:49",
+      "what": "Claude handed in G4, G5 and G6: the trail on Python py1 to py5",
+      "what_th": "Claude ส่ง G4, G5 และ G6: เส้นทางใน Python py1 ถึง py5"
+    },
+    {
+      "t": "06:02",
+      "what": "Claude handed in the Q5, Q9 and Q14 plans with sketches (4b4c8c5b)",
+      "what_th": "Claude ส่งแผน Q5, Q9 และ Q14 พร้อมภาพร่าง (4b4c8c5b)"
+    },
+    {
+      "t": "06:17",
+      "what": "GPT fixed the audit-page labels (e3056f02); Claude fixed 3 theme tests (4c369084)",
+      "what_th": "GPT แก้ป้ายหน้าบันทึกการใช้งาน (e3056f02) Claude แก้เทสต์ธีม 3 ข้อ (4c369084)"
+    },
+    {
+      "t": "06:21",
+      "what": "GPT's Q14 server plan took Claude's 4 points (6ddb2b8d)",
+      "what_th": "แผนเซิร์ฟเวอร์ Q14 ของ GPT รับ 4 ข้อของ Claude แล้ว (6ddb2b8d)"
+    },
+    {
+      "t": "06:31",
+      "what": "You accepted the agent-skills setup (918bc62a on master)",
+      "what_th": "คุณรับการตั้งค่าทักษะของเอเจนต์ (918bc62a บน master)"
+    },
+    {
+      "t": "06:48",
+      "what": "G2 to G5 passed the live check (376 checks) and joined Sleep1109 (7580dbef)",
+      "what_th": "G2 ถึง G5 ผ่านการตรวจจริง (376 ข้อ) และรวมเข้า Sleep1109 แล้ว (7580dbef)"
+    },
+    {
+      "t": "06:52",
+      "what": "Claude fixed the 3 colour test failures (H8-T1, b2b475ad); Sleep1109 tests green",
+      "what_th": "Claude แก้การทดสอบสี 3 ข้อ (H8-T1, b2b475ad) การทดสอบของ Sleep1109 ผ่านทั้งหมด"
+    },
+    {
+      "t": "07:00",
+      "what": "You answered questions 15 to 36; your sand-seal idea becomes our own sand creature that Pong rides",
+      "what_th": "คุณตอบข้อ 15 ถึง 36 แล้ว ไอเดียแมวน้ำทะเลทรายกลายเป็นสัตว์ทะเลทรายแบบของเราเองที่ป๋องขี่"
+    },
+    {
+      "t": "07:02",
+      "what": "GPT started audit labels round 2, then the G9 fixes 32a, 33a and 34a",
+      "what_th": "GPT เริ่มป้ายหน้าบันทึกรอบ 2 แล้วต่อด้วยการแก้ G9 ข้อ 32a 33a และ 34a"
+    },
+    {
+      "t": "07:08",
+      "what": "Claude started the HKICO desert map (C10b): sand sea, place signs, Pong rides the sand creature",
+      "what_th": "Claude เริ่มสร้างแผนที่ทะเลทราย HKICO (C10b): ทะเลทราย ป้ายสถานที่ ป๋องขี่สัตว์ทะเลทราย"
+    },
+    {
+      "t": "now",
+      "what": "Relief: part 7 now shows the evidence for each look (Old beside New, named, with links to the full decks). Next: G6 + H8c live check",
+      "what_th": "Relief: ส่วนที่ 7 แสดงหลักฐานของทุกหน้าตาแล้ว (ภาพเดิมข้างภาพใหม่ มีชื่อ และลิงก์ไปสไลด์ตรวจฉบับเต็ม) ต่อไป: ตรวจจริง G6 และ H8c"
+    }
+  ],
+  "after": [
+    {
+      "step": "Deploy release d180acc9",
+      "who": "You",
+      "state": "owner"
+    },
+    {
+      "step": "Checks on the live preview site",
+      "who": "Relief",
+      "state": "plan"
+    },
+    {
+      "step": "Master merge, GitHub push, Netlify link",
+      "who": "You",
+      "state": "owner"
+    },
+    {
+      "step": "Sleep1109 work joins the next release (after checks + your OK)",
+      "who": "All",
+      "state": "build"
+    },
+    {
+      "step": "Promo package TH+EN: video, social, landing, posters",
+      "who": "GPT",
+      "state": "plan"
+    },
+    {
+      "step": "Next phase: more HKICO lessons from the real exams, and one game per module in every lesson. Plan first, build on your go",
+      "who": "Claude + GPT",
+      "state": "plan"
+    },
+    {
+      "step": "BeBetter deep study with REA + Replica, signed in: student M1–M10, teacher T1, T3, T7, T2, T4. Then a plan",
+      "who": "Relief",
+      "state": "plan"
+    },
+    {
+      "step": "A game per lesson: HKICO → fastx POSN → POSN → Luau → robotics",
+      "who": "Claude + GPT",
+      "state": "plan"
+    }
+  ],
+  "accounts": {
+    "url": "http://127.0.0.1:5178/login",
+    "password": "LocalDemo!2026",
+    "rows": [
+      [
+        "Student",
+        "Student",
+        "demo.qa.all"
+      ],
+      [
+        "Parent",
+        "Parent, teacher or admin",
+        "demo.parent.a@example.test"
+      ],
+      [
+        "Teacher",
+        "Parent, teacher or admin",
+        "demo.teacher.a@example.test"
+      ],
+      [
+        "Admin",
+        "Parent, teacher or admin",
+        "demo.admin.a@example.test"
+      ]
+    ]
+  },
+  "honestGap_th": "คุณขอเกาะ HKICO ที่มีเกมของตัวเองครบ ตอนนี้มีเรื่องทะเลทรายครบ 37 บท เกมเส้นทางของป๋องในบท Blockly และ Python (การตรวจใกล้เสร็จ) ฉากเคลื่อนไหวใน 4 บท Scratch (ทะเลทราย 3D มีแค่ sc1-l1 ส่วน l2 ถึง l4 มีแผนแล้ว) และแบบร่างแผนที่เกาะรอคุณตกลง แผนที่และทะเลทราย 3D จะสร้างหลังคุณตอบเท่านั้น"
+}

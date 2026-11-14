@@ -6,6 +6,7 @@ export default defineConfig({
       "apps/**/*.test.ts",
       "packages/**/*.test.ts",
       "courses/**/*.test.ts",
+      "courses/**/*.test.tsx",
       "scripts/**/*.test.mjs",
       "scripts/import/**/*.test.ts",
       "scripts/migration/**/*.test.ts",

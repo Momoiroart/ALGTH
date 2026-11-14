@@ -15,6 +15,19 @@ describe('class setup request', () => {
     expect(request.pupils[0].temporary_password).not.toBe(request.pupils[1].temporary_password);
     for (const row of request.pupils) expect(row.temporary_password).toMatch(/^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{12}$/);
   });
+  it('sends each ticked family with its exact children, and no family without the ticks', () => {
+    const rows = [...pupils, { row_id:'r3',display_name:'Pupil C',username:'pupil.c',parent_email:'Other@Example.test' }, { row_id:'r4',display_name:'Pupil D',username:'pupil.d',parent_email:' ' }];
+    expect(makeSetupRequest(cls,rows,true).family_consents).toEqual([
+      { parent_email:'parent@example.test',row_ids:['r1','r2'],confirmed:true },
+      { parent_email:'other@example.test',row_ids:['r3'],confirmed:true },
+    ]);
+    const unticked = makeSetupRequest(cls,rows);
+    expect(unticked.family_consents).toEqual([]);
+    expect(unticked.parent_consent_confirmed).toBe(false);
+    const noParents = makeSetupRequest(cls,[{...pupils[0],parent_email:''}],true);
+    expect(noParents.family_consents).toEqual([]);
+    expect(noParents.parent_consent_confirmed).toBe(false);
+  });
   it('never creates a student credential for an external-platform pupil', () => {
     const request = makeSetupRequest({...cls,learning_platform:'algonova'},pupils);
     expect(request.pupils.every(row => row.username === '' && !row.temporary_password)).toBe(true);

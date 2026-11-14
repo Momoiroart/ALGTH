@@ -1,0 +1,111 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000503",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "jumps": "a,c",
+  "double": "b",
+  "grow": "b,d",
+  "tile": "four",
+  "console": {
+   "program": "console"
+  },
+  "challenge": "a"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "two": "tile-two",
+   "three": "tile-three",
+   "four": "tile-four"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "n = int(input())\nc = 0\ni = 1\nwhile i <= n:\n    j = 1\n    while j <= i:\n        c = c + 1\n        j = j * 2\n    i = i * 2\nprint(c)\n",
+   "how": "# Nana's jumps go 1, 2, 4, ...: each jump is twice the last, so multiply\n        j = j * 2\n# the posts stand at 1, 2, 4, 8, ...: the post line must double the same way\n# the other lines stay as they are\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "8"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "1"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "5"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "50"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "300"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "n = int(input())\ni = 1\nwhile i <= n:\n    c = 0\n    j = 1\n    while j <= i:\n        c = c + 1\n        j = j * 2\n    print(c)\n    i = i * 3\n",
+   "how": "# Read n; one outer round per post, starting at i = 1 while i <= n\n# in each post: c starts at 0, j starts at 1, and the inner loop counts the jumps while j <= i, doubling j\n# after the inner loop: print c, then the next post is three times as far\n    i = i * 3\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "30"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "2"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "9"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "100"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "500"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

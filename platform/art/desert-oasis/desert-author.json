@@ -1,0 +1,168 @@
+{
+  "asset": "desert",
+  "lod": "full",
+  "atlas": 2048,
+  "nodes": {
+    "desert-terrain": 15134,
+    "desert-outline": 4126
+  },
+  "triangles": 19260,
+  "part_triangles": {
+    "Ground sand": 888,
+    "Dune B1": 616,
+    "Dune B2": 616,
+    "Dune B3": 616,
+    "Dune B4": 616,
+    "Dune B5": 616,
+    "Dune L1": 616,
+    "Dune L2": 616,
+    "Dune R1": 616,
+    "Dune R2": 616,
+    "Dune F1": 616,
+    "Dune F2": 616,
+    "Dune F3": 616,
+    "Dune F4": 616,
+    "Far dune ring": 2112,
+    "Ranger tent": 326,
+    "Ranger tent outline": 326,
+    "Camp supplies": 2960,
+    "Camp supplies outline": 2960,
+    "CC0 boulders": 840,
+    "CC0 boulders outline": 840
+  },
+  "hidden_faces_removed": {
+    "desert-terrain": 0
+  },
+  "qa_errors": [],
+  "qa_warnings": [
+    "asset lowest point z=-0.048 (not resting on ground plane z=0)"
+  ],
+  "boulders": [
+    {
+      "asset": "namaqualand_boulder_04",
+      "at": [
+        -5.5,
+        1.9
+      ],
+      "height": 0.55,
+      "yaw": 20,
+      "triangles_source": 88
+    },
+    {
+      "asset": "namaqualand_boulder_05",
+      "at": [
+        -5.2,
+        -2.4
+      ],
+      "height": 0.3,
+      "yaw": 75,
+      "triangles_source": 78
+    },
+    {
+      "asset": "namaqualand_boulder_03",
+      "at": [
+        -7.6,
+        1.2
+      ],
+      "height": 0.7,
+      "yaw": 140,
+      "triangles_source": 88
+    },
+    {
+      "asset": "namaqualand_boulder_03",
+      "at": [
+        5.6,
+        3.9
+      ],
+      "height": 0.6,
+      "yaw": 35,
+      "triangles_source": 88
+    },
+    {
+      "asset": "namaqualand_boulder_05",
+      "at": [
+        6.3,
+        3.2
+      ],
+      "height": 0.32,
+      "yaw": 200,
+      "triangles_source": 78
+    },
+    {
+      "asset": "namaqualand_boulder_05",
+      "at": [
+        5.4,
+        -4.0
+      ],
+      "height": 0.28,
+      "yaw": 110,
+      "triangles_source": 78
+    },
+    {
+      "asset": "namaqualand_boulder_04",
+      "at": [
+        -3.2,
+        4.4
+      ],
+      "height": 0.45,
+      "yaw": 300,
+      "triangles_source": 88
+    },
+    {
+      "asset": "namaqualand_boulder_05",
+      "at": [
+        2.8,
+        4.5
+      ],
+      "height": 0.35,
+      "yaw": 160,
+      "triangles_source": 78
+    },
+    {
+      "asset": "namaqualand_boulder_04",
+      "at": [
+        7.6,
+        -1.6
+      ],
+      "height": 0.8,
+      "yaw": 250,
+      "triangles_source": 88
+    },
+    {
+      "asset": "namaqualand_boulder_03",
+      "at": [
+        -5.6,
+        -4.3
+      ],
+      "height": 0.35,
+      "yaw": 15,
+      "triangles_source": 88
+    }
+  ],
+  "sockets": {
+    "map-origin": {
+      "location": [
+        0,
+        0,
+        0
+      ],
+      "yaw_degrees": 0
+    },
+    "camp": {
+      "location": [
+        -4.0,
+        0,
+        0
+      ],
+      "yaw_degrees": 90
+    },
+    "actor-nana": {
+      "location": [
+        -5.9,
+        -1.5,
+        0
+      ],
+      "yaw_degrees": 70
+    }
+  }
+}

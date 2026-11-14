@@ -35,6 +35,34 @@ export const lessonSlugs: ReadonlySet<string> = new Set([
   'posn-py4-l3',
   'posn-py4-l4',
   'posn-py4-final',
+  'posn-py5-l1',
+  'posn-py5-l2',
+  'posn-py5-l3',
+  'posn-py5-l4',
+  'posn-py5-l5',
+  'posn-py5-final',
+  'posn-py6-l1',
+  'posn-py6-l2',
+  'posn-py6-l3',
+  'posn-py6-l4',
+  'posn-py6-l5',
+  'posn-py6-l6',
+  'posn-py6-final',
+  'posn-py7-l1',
+  'posn-py7-l2',
+  'posn-py7-l3',
+  'posn-py7-l4',
+  'posn-py7-final',
+  'posn-py9-l1',
+  'posn-py9-l2',
+  'posn-py9-l3',
+  'posn-py9-l4',
+  'posn-py9-final',
+  'posn-py10-l1',
+  'posn-py10-l2',
+  'posn-py10-l3',
+  'posn-py10-l4',
+  'posn-py10-final',
   // HKICO Python (its own course, the Owner 19 Oct): its lessons ship in this package with this content version.
   'hkico-py1-l1',
   'hkico-py1-l2',
@@ -125,9 +153,10 @@ export const practiceQuestions: Readonly<Record<string, PracticeQuestion>> = {
 };
 
 /**
- * The lessons that have a trap card (lesson idea 6, trapCard.ts: a quiz stop and a rule for it), so the lessons page can
- * count the learner's Trap deck without loading any lesson text. trap-card.test.ts checks it against trapCard over every
- * shipped lesson.
+ * The lessons that have a review card in the deck (lesson idea 6, trapCard.ts: a quiz stop and a rule for it), so the
+ * lessons page can count the learner's deck without loading any lesson text: the trace lessons with a trap card, then
+ * (card 8, the Owner 27 Oct: the whole course) every Python and block step lesson, each of which has its trap.
+ * trap-card.test.ts checks it against trapCard over every shipped trace lesson and against the step lessons.
  */
 export const trapCardSlugs: ReadonlySet<string> = new Set([
   'posn-2560-q1', 'posn-2560-q2', 'posn-2560-q3', 'posn-2562-q2', 'posn-2567m-q1', 'posn-2560-q9', 'posn-2566m-q3',
@@ -135,4 +164,5 @@ export const trapCardSlugs: ReadonlySet<string> = new Set([
   'posn-2567m-q3', 'posn-2564-q1', 'posn-2565-q9', 'posn-2561-q5', 'posn-2562-q8', 'posn-2563-q2', 'posn-2564-q4',
   'posn-2565-q1', 'posn-2566m-q2', 'posn-2566m-q5', 'posn-2567m-q5', 'posn-2567m-q7', 'posn-2567m-q9', 'posn-2560-q4',
   'posn-2563-q3', 'posn-2565-q2', 'posn-2565-q3', 'posn-2567m-q8', 'posn-2564-q2', 'posn-py2568-q33',
+  ...[...lessonSlugs].filter(slug => /-(py|bl|sc)\d+-(l\d+|final)$/.test(slug)),
 ]);

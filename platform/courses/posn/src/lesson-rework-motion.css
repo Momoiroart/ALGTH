@@ -1,0 +1,42 @@
+/* REWORK motion (Relief 31 Oct 07:02): 150-300 ms, ease-out, transform and opacity only (the look ring's pulse is the one
+   paint-only move: a soft orange glow inside the ring swells and goes. The ring itself stays still, as no @keyframes may
+   touch an outline (LoadFailed.test), and a scale would move the code or the stage). Each motion says what just happened: a new step rises in, the line
+   that runs ticks, a Check that can go now pulses once, a done step's number pops, a pass opens Next's lock and pulses Next
+   twice, a Not yet shakes its line twice, the look ring pulses twice. Nothing moves the action row or what holds it (.py-bar
+   and its ancestors: the side tray is a fixed child of the row). Calm, Lite and reduced motion: all instant.
+   Its own sheet, after lesson-rework.css: that sheet holds only html[data-lesson-layout=rework] rules, no @keyframes. */
+@media (prefers-reduced-motion:no-preference){
+  /* A new step: its card and its answers fade and rise 10 px. */
+  html[data-lesson-layout=rework]:not([data-motion=calm]):not([data-lite]) .lesson-band-task{animation:rw-rise 240ms ease-out backwards}
+  html[data-lesson-layout=rework]:not([data-motion=calm]):not([data-lite]) .py-choice{animation:rw-rise 240ms 60ms ease-out backwards}
+  /* Run: the line on now ticks (each new line of the replay starts it again). */
+  html[data-lesson-layout=rework]:not([data-motion=calm]):not([data-lite]) .py-log button[aria-current=step]{animation:rw-tick 200ms ease-out}
+  /* Ready: the Check that can go now pulses once; a step of the card that is done pops its tick. */
+  html[data-lesson-layout=rework]:not([data-motion=calm]):not([data-lite]) .py-check-slot .trace-btn.primary:not(:disabled){animation:rw-pulse 260ms ease-out}
+  html[data-lesson-layout=rework]:not([data-motion=calm]):not([data-lite]) .py-tasknav-check .trace-btn.primary:not(:disabled){animation:rw-pulse 260ms ease-out}
+  html[data-lesson-layout=rework]:not([data-motion=calm]):not([data-lite]) .lesson-card-steps>li[data-done] .lesson-card-num{animation:rw-pop 200ms ease-out}
+  /* Pass: the part's dot gets its mark, Next's lock opens (its arrow comes in) and Next pulses twice. */
+  html[data-lesson-layout=rework]:not([data-motion=calm]):not([data-lite]) .py-map li[data-done] .py-map-icon{animation:rw-pop 300ms ease-out}
+  html[data-lesson-layout=rework]:not([data-motion=calm]):not([data-lite]) .py-tasknav-next:not([aria-disabled]){animation:rw-pulse 280ms 300ms ease-out 2}
+  html[data-lesson-layout=rework]:not([data-motion=calm]):not([data-lite]) .py-tasknav-next:not([aria-disabled])>svg{animation:rw-unlock 300ms ease-out backwards}
+  /* Not yet: the verdict's line shakes twice. */
+  html[data-lesson-layout=rework]:not([data-motion=calm]):not([data-lite]) .py-tray[data-verdict=look] .py-verdict-line{animation:rw-shake 220ms ease-out 2}
+  /* Look here: the ring pulses twice. */
+  html[data-lesson-layout=rework]:not([data-motion=calm]):not([data-lite]) .py-player [data-look-ring]{animation:rw-ring 300ms ease-out 2}
+}
+/* Welcome back fades after 6 s (held while a pointer or the keyboard is on it); instant with calm or reduced motion. */
+html[data-lesson-layout=rework] .py-player .py-past[data-welcome]{animation:rw-toast-out 300ms 6s ease-out forwards}
+html[data-lesson-layout=rework] .py-player .py-past[data-welcome]:hover{animation-play-state:paused}
+html[data-lesson-layout=rework] .py-player .py-past[data-welcome]:focus-within{animation-play-state:paused}
+html[data-lesson-layout=rework][data-motion=calm] .py-player .py-past[data-welcome]{animation-duration:1ms}
+html[data-lesson-layout=rework][data-lite] .py-player .py-past[data-welcome]{animation-duration:1ms}
+@media (prefers-reduced-motion:reduce){html[data-lesson-layout=rework] .py-player .py-past[data-welcome]{animation-duration:1ms}}
+
+@keyframes rw-rise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes rw-tick{from{opacity:.4;transform:translateX(-4px)}to{opacity:1;transform:none}}
+@keyframes rw-pulse{0%,100%{transform:none}50%{transform:scale(1.04)}}
+@keyframes rw-pop{0%{transform:scale(.6)}60%{transform:scale(1.15)}100%{transform:none}}
+@keyframes rw-unlock{from{opacity:0;transform:translateX(-6px) rotate(-20deg)}to{opacity:1;transform:none}}
+@keyframes rw-shake{0%,100%{transform:none}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes rw-ring{0%,100%{box-shadow:inset 0 0 0 0 rgb(234 88 12 / 0)}50%{box-shadow:inset 0 0 0 12px rgb(234 88 12 / .28)}}
+@keyframes rw-toast-out{to{opacity:0;visibility:hidden}}

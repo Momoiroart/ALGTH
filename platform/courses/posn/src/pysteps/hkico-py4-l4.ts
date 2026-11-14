@@ -14,8 +14,8 @@ export const hkicoPy4L4: PyStepsLesson = {
   language: 'python',
   title: { en: 'lambda, map, filter and sorted', th: 'lambda, map, filter และ sorted' },
   story: {
-    en: 'The workshop conveyor belt. A lambda is a tiny tool with no name; map uses it on every part on the belt, filter keeps the parts it says yes to, and sorted lines the parts up by the tool\'s measure.',
-    th: 'สายพานของโรงช่าง lambda คือเครื่องมือจิ๋วที่ไม่มีชื่อ map ใช้เครื่องมือนั้นกับชิ้นงานทุกชิ้นบนสายพาน filter เก็บชิ้นที่เครื่องมือตอบว่าใช่ และ sorted เรียงชิ้นงานตามค่าที่เครื่องมือวัดได้',
+    en: 'Pong works at the workshop conveyor belt. A lambda is a tiny tool with no name; map uses it on every part on the belt, filter keeps the parts it says yes to, and sorted lines the parts up by the tool\'s measure.',
+    th: 'ป๋องทำงานที่สายพานของโรงช่าง lambda คือเครื่องมือจิ๋วที่ไม่มีชื่อ map ใช้เครื่องมือนั้นกับชิ้นงานทุกชิ้นบนสายพาน filter เก็บชิ้นที่เครื่องมือตอบว่าใช่ และ sorted เรียงชิ้นงานตามค่าที่เครื่องมือวัดได้',
   },
   steps: [
     {
@@ -25,7 +25,19 @@ export const hkicoPy4L4: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about lambda, map, filter and sorted.',
-        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่อง lambda, map, filter และ sorted มากแค่ไหนแล้ว',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: ตัวเองรู้เรื่อง lambda, map, filter และ sorted มากแค่ไหนแล้ว',
+      },
+      task: {
+        chip: { en: 'Guess · lambda', th: 'ลองทาย · lambda' },
+        look: 'blocks',
+        goal: { en: 'What does this code print? Have a guess.', th: 'โค้ดนี้พิมพ์อะไร ลองทายดู' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'You picked 1 card and pressed [Check].', th: 'เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว' },
+        why: { en: 'You\'ll find out what you already know about lambda.', th: 'จะได้รู้ว่าตอนนี้รู้เรื่อง lambda แค่ไหนแล้ว' },
       },
       ask: {
         kind: 'choice',
@@ -56,6 +68,18 @@ export const hkicoPy4L4: PyStepsLesson = {
       prompt: {
         en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with lambda, map, filter and sorted one line at a time.',
         th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่อง lambda, map, filter และ sorted ทีละบรรทัด',
+      },
+      task: {
+        chip: { en: 'Learn · filter and map', th: 'เรียนรู้ · filter และ map' },
+        look: 'next',
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        steps: [
+          { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
+          { en: 'Watch nums, big and twice in the boxes.', th: 'ดูค่า nums, big และ twice ในกล่อง' },
+          { en: 'Tick 2, then press [Check].', th: 'ติ๊ก 2 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your 2 ticks match what the program did.', th: '2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ' },
+        why: { en: 'You\'ll see what filter keeps and what map changes.', th: 'จะได้เห็นว่า filter เก็บอะไร และ map เปลี่ยนอะไร' },
       },
       hint: { en: 'Do filter first: test each number with n > 4. Then map doubles what is left.', th: 'ทำ filter ก่อน: ทดสอบทีละตัวด้วย n > 4 แล้ว map คูณ 2 ให้ตัวที่เหลือ' },
       ask: {
@@ -94,7 +118,19 @@ export const hkicoPy4L4: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses lambda, map, filter and sorted.',
-        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ lambda, map, filter และ sorted',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ lambda, map, filter และ sorted',
+      },
+      task: {
+        chip: { en: 'Practise · sorted by length', th: 'ฝึก · เรียงตามความยาว' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll see how key=len changes the order.', th: 'จะได้เห็นว่า key=len เปลี่ยนลำดับยังไง' },
       },
       hint: {
         en: 'key=len means: compare the words by len(word). What gets printed, the words or their lengths?',
@@ -138,7 +174,19 @@ export const hkicoPy4L4: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses lambda, map, filter and sorted.',
-        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ lambda, map, filter และ sorted',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ lambda, map, filter และ sorted',
+      },
+      task: {
+        chip: { en: 'Practise · sorting pairs', th: 'ฝึก · เรียงคู่' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Sort the pairs by their numbers.', th: 'เรียงคู่ตามตัวเลขของแต่ละคู่' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll sort pairs with a lambda key.', th: 'จะได้เรียงคู่ด้วย key ที่เป็น lambda' },
       },
       hint: {
         en: 'The lambda gives p[1], the number of each pair. Which pair has the smallest number, and what is p[0] of it?',
@@ -183,6 +231,18 @@ export const hkicoPy4L4: PyStepsLesson = {
         en: 'Fix the program. It should do this: Read whole numbers on one line, separated by spaces. Print, as a list, the squares of the even ones, in the order they came.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 1 2 3 4 and the screen shows [4, 16].\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses lambda, map, filter and sorted.',
         th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: รับจำนวนเต็มในบรรทัดเดียว คั่นด้วยช่องว่าง แล้วพิมพ์ลิสต์ของเลขยกกำลังสองของตัวที่เป็นเลขคู่ ตามลำดับที่ป้อน\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 1 2 3 4 แล้วจอขึ้น [4, 16]\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ lambda, map, filter และ sorted',
       },
+      task: {
+        chip: { en: 'Fix · even squares', th: 'แก้บั๊ก · กำลังสองของเลขคู่' },
+        look: 'blocks',
+        goal: { en: 'Print the squares of the even numbers.', th: 'พิมพ์กำลังสองของเลขคู่เป็นลิสต์' },
+        steps: [
+          { en: 'Press [Run] and enter \'1 2 3 4\'.', th: 'กด [รัน] แล้วป้อน \'1 2 3 4\'' },
+          { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
+          { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'It shows a list of 4, 16.', th: 'จอขึ้นลิสต์ 4, 16' },
+        why: { en: 'You\'ll fix code that uses filter and map.', th: 'จะได้แก้โค้ดที่ใช้ filter และ map' },
+      },
       hint: {
         en: 'Press \'Run\' with 1 2 3 4. Which numbers does the filter keep: is an even number\'s remainder after dividing by 2 one or zero? And does the map square or double?',
         th: 'กด \'รัน\' ด้วย 1 2 3 4 แล้วดูว่า filter เก็บตัวไหน เลขคู่หารด้วย 2 แล้วเหลือเศษ 1 หรือ 0 และ map ยกกำลังสองหรือคูณ 2',
@@ -204,6 +264,18 @@ export const hkicoPy4L4: PyStepsLesson = {
       prompt: {
         en: 'Write a program. Read whole numbers (0 or more each) on one line, separated by spaces, and print them as a list sorted by their last digit, smallest last digit first.\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter 25 31 47 and the screen shows [31, 25, 47].\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses lambda, map, filter and sorted.',
         th: '{learner} ช่วยเขียนโปรแกรม รับจำนวนเต็ม (ตั้งแต่ 0 ขึ้นไป) ในบรรทัดเดียว คั่นด้วยช่องว่าง แล้วพิมพ์เป็นลิสต์ที่เรียงตามหลักหน่วย จากหลักหน่วยน้อยไปมาก\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน 25 31 47 แล้วจอขึ้น [31, 25, 47]\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้ lambda, map, filter และ sorted',
+      },
+      task: {
+        chip: { en: 'Write · sort by last digit', th: 'เขียนเอง · เรียงตามหลักท้าย' },
+        look: 'blocks',
+        goal: { en: 'Sort the numbers by their last digit.', th: 'เรียงตัวเลขตามหลักหน่วย' },
+        steps: [
+          { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
+          { en: 'Press [Run] and enter \'25 31 47\'.', th: 'กด [รัน] แล้วป้อน \'25 31 47\'' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'It shows a list of 31, 25, 47.', th: 'จอขึ้นลิสต์ 31, 25, 47' },
+        why: { en: 'You\'ll use sorted() with a key you write.', th: 'จะได้ใช้ sorted() กับ key ที่เขียนเอง' },
       },
       hint: {
         en: 'sorted can take key= with a lambda that gives the value to compare. Which operator gives the last digit of a number?',
@@ -231,7 +303,19 @@ export const hkicoPy4L4: PyStepsLesson = {
       },
       prompt: {
         en: 'Solve this challenge from a real HKICO paper. Work from the inside out: what does the lambda give for each x, and what does set keep?\nsum(set(map(lambda x: x % 3 == 0, range(30)))) evaluates to?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on lambda, map, filter and sorted.',
-        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ ไล่จากข้างในออกมา lambda ให้อะไรสำหรับ x แต่ละตัว และ set เก็บอะไรไว้\nsum(set(map(lambda x: x % 3 == 0, range(30)))) evaluates to?\nsum(set(map(lambda x: x % 3 == 0, range(30)))) มีค่าเท่าไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่อง lambda, map, filter และ sorted',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ ไล่จากข้างในออกมา lambda ให้อะไรสำหรับ x แต่ละตัว และ set เก็บอะไรไว้\nsum(set(map(lambda x: x % 3 == 0, range(30)))) evaluates to?\nsum(set(map(lambda x: x % 3 == 0, range(30)))) มีค่าเท่าไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่อง lambda, map, filter และ sorted',
+      },
+      task: {
+        chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what is its value?', th: 'ข้อสอบ HKICO จริง: โค้ดนี้มีค่าเท่าไร' },
+        steps: [
+          { en: 'Work from the inside out.', th: 'คิดจากข้างในออกมาข้างนอก' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches the value it gives.', th: 'ข้อที่เลือกตรงกับค่าที่ได้' },
+        why: { en: 'You\'ll solve a real exam question on map and set.', th: 'จะได้แก้ข้อสอบจริงเรื่อง map และ set' },
       },
       ask: {
         kind: 'choice',

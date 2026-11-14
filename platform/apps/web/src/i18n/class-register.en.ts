@@ -1,5 +1,5 @@
 export const classRegisterEn = {
-  tab: 'Class database', workspaceNav: 'Class setup and records', title: 'School class register', help: 'Find every class, including future starts and closed classes. Open a record to follow its history.',
+  tab: 'Class register', workspaceNav: 'Class setup and records', title: 'School class register', help: 'Find every class, including future starts and closed classes. Open a record to follow its history.',
   life: { all: 'All classes', active: 'Active', planned: 'Preplanned', paused: 'Paused', ended: 'End date passed', discontinued: 'Discontinued / archived', declined: 'Declined' },
   lifecycleHelp: 'Preplanned = a future start date. Discontinued = archived. Passing the end date does not archive a class automatically.',
   search: 'Find a class', searchHint: 'Code, name, course, branch or teacher', branch: 'Branch', allBranches: 'All branches', noBranch: 'Branch not recorded',
@@ -16,20 +16,7 @@ export const classRegisterEn = {
   noMeetings: 'No meetings have been recorded for this class.', noChanges: 'No audited changes have been recorded for this class or its meetings and reports.',
   event: 'Recorded update', eventClass: 'Class', eventSession: 'Meeting', eventReport: 'Teaching report', system: 'System / unavailable actor',
   reference: 'Record reference', eventTime: 'Meeting time recorded at this change', currentMeetingTime: 'Current meeting time',
-  eventCreated: 'Created', eventUpdated: 'Updated', eventRemoved: 'Removed',
   loading: 'Loading class records…', loadError: 'Class records could not be loaded. Retry to view a complete record.', refreshError: 'The refresh failed. The previous record may be out of date.', retry: 'Retry', refresh: 'Refresh records',
   previous: 'Previous', next: 'Next', pagination: 'Class record pages', page: (n: number, total: number) => `Page ${n} of ${total}`,
   count: (n: number) => `${n} class${n === 1 ? '' : 'es'}`, range: (start: number, end: number, total: number) => `${start}–${end} of ${total}`,
-  events: {
-    'class.teacher_swapped': 'Class teacher changed from a date',
-    'class.schedule_replaced': 'Future schedule replaced',
-    'class.lesson_access_bulk_set': 'Lesson access changed', 'sessions.generated': 'Weekly meetings generated', 'session.rescheduled': 'Meeting rescheduled',
-    'class.urgent_created': 'Urgent class created', 'class.urgent_confirmed': 'Class approved', 'class.urgent_declined': 'Class declined',
-    'class.platform_changed': 'Learning platform changed', 'class.operations_details_changed': 'Room, round or class details changed',
-    'class.course_changed': 'Course changed', 'class.operational_course_changed': 'Course changed',
-    'sessions.batch_booked': 'Meetings booked', 'session.created': 'Meeting created', 'session.booked': 'Meeting booked',
-    'session.cancelled': 'Meeting cancelled', 'session.moved': 'Meeting rescheduled', 'session.type_changed': 'Meeting type changed',
-    'session.pay_courses_changed': 'Meeting pay courses changed', 'teaching_log.submitted': 'Report submitted',
-    'teaching_log.approved': 'Report approved', 'teaching_log.rejected': 'Report rejected', 'teaching_log.pay_recalculated': 'Report pay recalculated',
-  } as Record<string, string>,
 };

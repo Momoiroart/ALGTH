@@ -1,6 +1,6 @@
 import type { sessionEditEn } from './session-edit.en';
 export const sessionEditTh: Record<keyof typeof sessionEditEn, string> = {
-  changeReason: 'เหตุผลที่แก้ไข (ไม่บังคับ)', changeReasonHelp: 'แสดงในประวัติคาบเรียน ไม่เกิน 500 ตัวอักษร', noChangeReason: 'ไม่ได้ระบุเหตุผล',
+  changeReason: 'เหตุผลที่แก้ไข (ไม่บังคับ)', changeReasonHelp: 'แสดงในประวัติคาบเรียน', noChangeReason: 'ไม่ได้ระบุเหตุผล',
   title: 'เลื่อนหรือแก้ไขคาบนี้',
   scope: 'การแก้ไขที่นี่มีผลเฉพาะคาบนี้ หากต้องการเปลี่ยนหลักสูตรหรือค่าเริ่มต้นของชั้นเรียน ให้เปิดหน้าตั้งค่าชั้นเรียน',
   steps: 'ขั้นตอนแก้ไขคาบ', stepEdit: '1. แก้ไขข้อมูล', stepReview: '2. ตรวจทานการเปลี่ยนแปลง', stepSave: '3. บันทึกคาบ',

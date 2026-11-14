@@ -1,0 +1,329 @@
+[
+  {
+    "id": "g9",
+    "file": "looks/g9.json",
+    "code": "G9",
+    "when": "10 Nov 09:25",
+    "state": "done",
+    "title_en": "Admin fixes: approve count, failed sign-ups card, no lessons, pay steps, Class register",
+    "title_th": "งานแก้แอดมิน: จำนวนบนปุ่มอนุมัติ การ์ดสมัครใหม่ ยังไม่มีบทเรียน ขั้นตอนค่าสอน ทะเบียนชั้นเรียน",
+    "verdict_en": "Relief gate PASS, merged into Sleep1109 (d71e641a, m1 4f0800ae). Not your choice yet: pick keep new, keep old or change.",
+    "verdict_th": "Relief ตรวจผ่าน รวมเข้า Sleep1109 แล้ว (d71e641a, m1 4f0800ae) รอคุณเลือก ใช้แบบใหม่ ใช้แบบเดิม หรือ ให้แก้",
+    "key": [
+      "G9-en-logs-teacher-1440",
+      "G9-en-today-1440",
+      "G9-en-nolessons-1440",
+      "G9-en-pay-1440"
+    ],
+    "proof": [
+      [
+        "Live robot run on the local site, EN and TH, 1440 and 390, 3 of 3 tests ok; the calendar date row checked at 7 widths, same as before; nothing written to the database.",
+        "หุ่นยนต์ตรวจบนเว็บในเครื่อง ไทยและอังกฤษ 1440 และ 390 ผ่าน 3 จาก 3 ชุด ตรวจแถววันที่ในปฏิทิน 7 ขนาดจอ เหมือนเดิม ไม่มีการเขียนลงฐานข้อมูล"
+      ]
+    ],
+    "area": "admin"
+  },
+  {
+    "id": "audit-r3",
+    "file": "looks/audit-r3.json",
+    "code": "Audit r3",
+    "when": "10 Nov 08:55",
+    "state": "done",
+    "title_en": "Admin audit history: one plain name per change",
+    "title_th": "ประวัติการเปลี่ยนแปลงของแอดมิน: หนึ่งชื่อต่อหนึ่งการเปลี่ยนแปลง",
+    "verdict_en": "Relief gate PASS, merged into Sleep1109 at 08:55 (324cf33e). Not your choice yet: pick keep new, keep old or change.",
+    "verdict_th": "Relief ตรวจผ่าน รวมเข้า Sleep1109 แล้วเวลา 08:55 (324cf33e) รอคุณเลือก ใช้แบบใหม่ ใช้แบบเดิม หรือ ให้แก้",
+    "key": [
+      "AU-en-list-1440",
+      "AU-th-list-390",
+      "AU-en-older-1440",
+      "AU-th-older-390"
+    ],
+    "proof": [
+      [
+        "Live robot run on the local site, EN and TH, 1440 and 390: 8 of 8 checks ok; class code check on Today 4 of 4 ok; nothing written to the database.",
+        "หุ่นยนต์ตรวจบนเว็บในเครื่อง ไทยและอังกฤษ 1440 และ 390 ผ่าน 8 จาก 8 ข้อ ตรวจรหัสชั้นเรียนหน้าวันนี้ผ่าน 4 จาก 4 ไม่มีการเขียนลงฐานข้อมูล"
+      ]
+    ],
+    "area": "admin"
+  },
+  {
+    "id": "c10b",
+    "file": "looks/c10b.json",
+    "code": "C10b",
+    "when": "10 Nov 08:56",
+    "state": "done",
+    "title_en": "HKICO maps: signs apart on phones, Set off button",
+    "title_th": "แผนที่ HKICO: ป้ายไม่ทับกันบนมือถือ ปุ่มออกเดินทาง",
+    "verdict_en": "Relief gate PASS (third try), merged into Sleep1109 at 08:56 (9f83c68d). Not your choice yet: pick keep new, keep old or change.",
+    "verdict_th": "Relief ตรวจผ่าน (ครั้งที่สาม) รวมเข้า Sleep1109 แล้วเวลา 08:56 (9f83c68d) รอคุณเลือก ใช้แบบใหม่ ใช้แบบเดิม หรือ ให้แก้",
+    "key": [
+      "CB-en-py-390",
+      "CB-th-all-360",
+      "CB-en-btn-390",
+      "CB-en-py-1440"
+    ],
+    "proof": [
+      [
+        "Live robot run on the local site, EN and TH, 1440, 390 and 360, all courses and the 3 HKICO maps: 24 of 24 checks ok; nothing written to the database.",
+        "หุ่นยนต์ตรวจบนเว็บในเครื่อง ไทยและอังกฤษ 1440 390 และ 360 แผนที่ทุกหลักสูตรและแผนที่ HKICO 3 แผนที่ ผ่าน 24 จาก 24 ข้อ ไม่มีการเขียนลงฐานข้อมูล"
+      ]
+    ],
+    "area": "hkico"
+  },
+  {
+    "id": "g6",
+    "file": "looks/g6.json",
+    "code": "G6",
+    "when": "10 Nov 08:19",
+    "state": "done",
+    "title_en": "Desert trail: the whole place shows when Pong arrives",
+    "title_th": "เส้นทางทะเลทราย: เห็นสถานที่ครบเมื่อป๋องเดินไปถึง",
+    "verdict_en": "Relief gate PASS (second try), merged into Sleep1109 at 08:19 (7207694b). Not your choice yet: pick keep new, keep old or change.",
+    "verdict_th": "Relief ตรวจผ่าน (ครั้งที่สอง) รวมเข้า Sleep1109 แล้วเวลา 08:19 (7207694b) รอคุณเลือก ใช้แบบใหม่ ใช้แบบเดิม หรือ ให้แก้",
+    "key": [
+      "R-en-py5-final-arrive-1440",
+      "R-en-py3-final-arrive-1440",
+      "R-th-py3-final-arrive-390",
+      "R-th-py5-final-arrive-390"
+    ],
+    "proof": [
+      [
+        "Live robot run (part R) on the local site, twice: all checks ok, nothing written to the database.",
+        "หุ่นยนต์ตรวจบนเว็บในเครื่อง 2 รอบ ผ่านทุกข้อ ไม่มีการเขียนลงฐานข้อมูล"
+      ]
+    ],
+    "area": "hkico"
+  },
+  {
+    "id": "h8c",
+    "file": "looks/h8c.json",
+    "code": "H8c",
+    "when": "10 Nov 07:39",
+    "state": "done",
+    "title_en": "Story cards on the phone: last two leftovers fixed",
+    "title_th": "การ์ดเรื่องบนมือถือ: แก้จุดที่เหลือ 2 จุดสุดท้าย",
+    "verdict_en": "Relief gate PASS, merged into Sleep1109 at 07:39 (918d6905). Not your choice yet: pick keep new, keep old or change.",
+    "verdict_th": "Relief ตรวจผ่าน รวมเข้า Sleep1109 แล้วเวลา 07:39 (918d6905) รอคุณเลือก ใช้แบบใหม่ ใช้แบบเดิม หรือ ให้แก้",
+    "key": [
+      "H-en-lookback",
+      "H-th-lookback",
+      "H-en-card",
+      "H-th-card"
+    ],
+    "area": "hkico"
+  },
+  {
+    "id": "g2g5",
+    "file": "looks/g2g5.json",
+    "code": "G2-G5",
+    "when": "10 Nov 05:57",
+    "state": "done",
+    "title_en": "Pong acts out each line, and desert trails in every lesson",
+    "title_th": "ป้องทำท่าตามแต่ละบรรทัด และเส้นทางทะเลทรายในทุกบท",
+    "verdict_en": "Relief gate PASS: 376 checks. Merged into Sleep1109 at 06:48 (7580dbef).",
+    "verdict_th": "Relief ตรวจผ่าน 376 ข้อ รวมเข้า Sleep1109 แล้วเวลา 06:48 (7580dbef)",
+    "key": [
+      "A-en-bl1-l1-s1-seen-l1-carry-1440",
+      "D-th-bl1-l1-s1-seen-l3-speak-1440",
+      "B-en-bl1-l1-s2-l1-carry-390",
+      "C-th-bl1-l1-s2-l1-carry-390"
+    ],
+    "proof": [
+      [
+        "Live robot run on the local site: 376 checks passed.",
+        "หุ่นยนต์ตรวจบนเว็บในเครื่อง ผ่าน 376 ข้อ"
+      ]
+    ],
+    "area": "hkico",
+    "answered": {
+      "key": "new",
+      "when": "10 Nov 07:25",
+      "words": "for now i accept all new look 8 of them you show me on deck though"
+    }
+  },
+  {
+    "id": "a2b-minors",
+    "file": "looks/a2b-minors.json",
+    "code": "A2b",
+    "when": "10 Nov 05:17",
+    "state": "done",
+    "title_en": "Admin calendar: the Today button stays in view",
+    "title_th": "ปฏิทินแอดมิน: ปุ่ม วันนี้ ไม่หายจากจอ",
+    "verdict_en": "Relief gate PASS, merged into Sleep1109 (GPT defec4df).",
+    "verdict_th": "Relief ตรวจผ่าน รวมเข้า Sleep1109 แล้ว (GPT defec4df)",
+    "key": [
+      "001",
+      "002",
+      "003",
+      "007"
+    ],
+    "area": "admin",
+    "answered": {
+      "key": "new",
+      "when": "10 Nov 07:25",
+      "words": "for now i accept all new look 8 of them you show me on deck though"
+    }
+  },
+  {
+    "id": "h8b",
+    "file": "looks/h8b.json",
+    "code": "H8 + H8b",
+    "when": "10 Nov 05:08",
+    "state": "done",
+    "title_en": "HKICO story cards: answer cards no longer cut off",
+    "title_th": "การ์ดเรื่อง HKICO: การ์ดคำตอบไม่ถูกตัดแล้ว",
+    "verdict_en": "Relief gate PASS, merged into Sleep1109 (Claude 592b9245 + d3b86b2e). Rows marked STILL are small leftovers measured by the robot, listed for you to judge.",
+    "verdict_th": "Relief ตรวจผ่าน รวมเข้า Sleep1109 แล้ว (Claude 592b9245 + d3b86b2e) แถวที่ขึ้น ยังเหลือ คือจุดเล็ก ๆ ที่หุ่นยนต์วัดได้ ให้คุณตัดสิน",
+    "key": [
+      "003",
+      "012",
+      "010",
+      "006",
+      "104"
+    ],
+    "area": "hkico",
+    "answered": {
+      "key": "new",
+      "when": "10 Nov 07:25",
+      "words": "for now i accept all new look 8 of them you show me on deck though"
+    }
+  },
+  {
+    "id": "a2b-r28",
+    "file": "looks/a2b-r28.json",
+    "code": "A2b r2.8",
+    "when": "10 Nov 04:50",
+    "state": "done",
+    "title_en": "Admin fees and calendar: your cards 1a, 3a and 4c",
+    "title_th": "ค่าเรียนและปฏิทินแอดมิน: การ์ด 1a 3a 4c ของคุณ",
+    "verdict_en": "Relief gate PASS, merged into Sleep1109 (GPT ca53f1b3). Most pictures did not change; those sit under No change.",
+    "verdict_th": "Relief ตรวจผ่าน รวมเข้า Sleep1109 แล้ว (GPT ca53f1b3) ภาพส่วนใหญ่ไม่เปลี่ยน อยู่ในหมวด ไม่เปลี่ยน",
+    "key": [
+      [
+        "Cancel the linked make-up",
+        "EN",
+        "light"
+      ],
+      [
+        "L4 Replacement: waiting",
+        "EN",
+        "light"
+      ],
+      [
+        "L4 Closed without a replacement",
+        "EN",
+        "light"
+      ],
+      [
+        "Closed lesson: round 2",
+        "EN",
+        "light"
+      ],
+      [
+        "Admin top bar at 1440"
+      ]
+    ],
+    "area": "admin",
+    "answered": {
+      "key": "new",
+      "when": "10 Nov 07:25",
+      "words": "for now i accept all new look 8 of them you show me on deck though"
+    }
+  },
+  {
+    "id": "g1b",
+    "file": "looks/g1b.json",
+    "code": "G1b",
+    "when": "10 Nov 04:05",
+    "state": "done",
+    "title_en": "Pong's desert trail on Blocks lesson 1",
+    "title_th": "เส้นทางทะเลทรายของป้องในบทบล็อกที่ 1",
+    "verdict_en": "Relief gate PASS, merged into Sleep1109 (Claude da212c13). The phone trail is your question 19.",
+    "verdict_th": "Relief ตรวจผ่าน รวมเข้า Sleep1109 แล้ว (Claude da212c13) ทางเดินบนมือถือคือคำถามข้อ 19",
+    "key": [
+      "th-01",
+      "en-05",
+      "th-03",
+      "en-12",
+      "th-25"
+    ],
+    "area": "hkico",
+    "answered": {
+      "key": "new",
+      "when": "10 Nov 07:25",
+      "words": "for now i accept all new look 8 of them you show me on deck though"
+    }
+  },
+  {
+    "id": "h8",
+    "file": "looks/h8.json",
+    "code": "H8",
+    "when": "10 Nov 02:58",
+    "state": "done",
+    "title_en": "HKICO story cards: first fix round",
+    "title_th": "การ์ดเรื่อง HKICO: รอบแก้แรก",
+    "verdict_en": "Checked, then fixed again in H8b (above). Merged together with H8b.",
+    "verdict_th": "ตรวจแล้ว แก้ต่อใน H8b (ด้านบน) รวมเข้าพร้อม H8b",
+    "key": [
+      "en-102",
+      "en-112",
+      "en-126",
+      "en-133"
+    ],
+    "area": "hkico",
+    "superseded_by": "h8b",
+    "answered": {
+      "key": "new",
+      "when": "10 Nov 07:25",
+      "words": "for now i accept all new look 8 of them you show me on deck though"
+    }
+  },
+  {
+    "id": "a2b-r26",
+    "file": "looks/a2b-r26.json",
+    "code": "A2b r2.6",
+    "when": "10 Nov 02:30",
+    "state": "done",
+    "title_en": "Admin fees and calendar, round 2.6",
+    "title_th": "ค่าเรียนและปฏิทินแอดมิน รอบ 2.6",
+    "verdict_en": "Checked; its fixes went into r2.8 (above), which is merged.",
+    "verdict_th": "ตรวจแล้ว จุดที่แก้ไปอยู่ใน r2.8 (ด้านบน) ซึ่งรวมแล้ว",
+    "key": [
+      "04-cancel-armed",
+      "10-topbar-old-look",
+      "13-L1-held-box",
+      "24-L4-closed"
+    ],
+    "area": "admin",
+    "superseded_by": "a2b-r28",
+    "answered": {
+      "key": "new",
+      "when": "10 Nov 07:25",
+      "words": "for now i accept all new look 8 of them you show me on deck though"
+    }
+  },
+  {
+    "id": "c9c",
+    "file": "looks/c9c.json",
+    "code": "C9c",
+    "when": "10 Nov 01:35",
+    "state": "done",
+    "title_en": "HKICO desert story cards and words",
+    "title_th": "การ์ดเรื่องทะเลทราย HKICO และถ้อยคำ",
+    "verdict_en": "Relief gate PASS, merged into Sleep1109 (Claude C9 to C9c, a441612c).",
+    "verdict_th": "Relief ตรวจผ่าน รวมเข้า Sleep1109 แล้ว (Claude C9 ถึง C9c a441612c)",
+    "key": [
+      "01",
+      "02",
+      "03",
+      "04"
+    ],
+    "area": "hkico",
+    "answered": {
+      "key": "new",
+      "when": "10 Nov 07:25",
+      "words": "for now i accept all new look 8 of them you show me on deck though"
+    }
+  }
+]

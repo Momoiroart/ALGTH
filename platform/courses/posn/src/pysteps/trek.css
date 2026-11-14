@@ -1,0 +1,151 @@
+/* Q7 G1: Pong's desert trail in the lesson scene (TrailStage.tsx). The scene slot keeps its heights (pysteps.css); the trail
+   fills it. 3D: the desert stage, 4:3, as large as the slot holds, centred on the same sand. Flat: a sand band with the
+   trail's dots (big filled: walked, ring: shown, small filled: ahead), the place past the last dot and Pong's still at the
+   last walked dot. G1b (Relief 02:03 item 4): the states differ by size and shape as well as colour, every dot is 3:1 or
+   more on the sand, and forced colours keep the shapes. */
+.py-scene:has(.trek){min-height:240px;height:clamp(240px,32vh,340px)}
+/* P6: the desert's own paint (scene art, the same in both themes): sky, sun, far dune, near dune, sand specks. */
+.py-scene-flat.trek{--trek-sky:#f8eacb;--trek-sun:#fbe0a0;--trek-far:#f2dcac;--trek-near:#ecd29f;--trek-speck:#b98a4e;
+  display:block;position:relative;align-self:stretch;min-height:240px;height:100%;padding:0;overflow:hidden;background:var(--trek-sky)}
+.trek-3d{position:absolute;inset:0;container-type:size;display:grid;place-items:center}
+.trek .trek-3d>.sprite-stage{max-width:none;width:min(100cqw,calc(100cqh * 4 / 3));margin:0}
+.trek .trek-3d .stage3d-sizer{display:block;width:100%;height:auto}
+/* P1-B: the kit's stage loading (sand-boat scene, rings, words) covers the 3D desert until Pong is in it, then fades out
+   (240 ms) and stops taking clicks. Calm and reduced motion: it goes at once. Same box as the stage, so nothing shifts. */
+.trek-wait{position:absolute;inset:0;z-index:2;border-radius:inherit;opacity:1;transition:opacity 240ms var(--ease-out),visibility 0s linear 0s}
+.trek-wait[data-done]{opacity:0;visibility:hidden;pointer-events:none;transition:opacity 240ms var(--ease-out),visibility 0s linear 240ms}
+@media (prefers-reduced-motion:reduce){.trek-wait,.trek-wait[data-done]{transition:none}}
+:root[data-motion=calm] .trek-wait,:root[data-motion=calm] .trek-wait[data-done]{transition:none}
+/* The run's signs and boxes (sceneBeat.css, z-index 2, later in the scene) wait with the desert, so they never sit on the
+   loading card. */
+.py-scene:has(.trek-wait:not([data-done])) .scene-beat{visibility:hidden}
+
+.trek-flat{--trek-pad:clamp(18px,6%,40px);--trek-y:70%;position:absolute;inset:0;font-size:0}
+.trek-sun{position:absolute;top:12%;right:14%;width:44px;height:44px;border-radius:50%;background:var(--trek-sun)}
+.trek-land{position:absolute;inset:0;width:100%;height:100%}
+.trek-dune-far{fill:var(--trek-far)}
+.trek-dune-near{fill:var(--trek-near)}
+/* Sand specks blowing across, each on its own line and pace. */
+.trek-drift{position:absolute;left:0;width:18px;height:3px;border-radius:2px;background:var(--trek-speck);opacity:0;pointer-events:none}
+.trek-drift[data-n="1"]{top:34%}
+.trek-drift[data-n="2"]{top:52%;width:10px}
+.trek-drift[data-n="3"]{top:84%;width:14px}
+.trek-path{position:absolute;left:var(--trek-pad);right:var(--trek-pad);top:var(--trek-y);border-top:2px dashed rgba(138,90,43,.42)}
+/* Ahead: a small dot (#8a5a2b on the sand is 4.5:1 at the band's middle, 4:1 at its foot). */
+.trek-dot{position:absolute;top:var(--trek-y);width:6px;height:6px;box-sizing:border-box;border-radius:50%;
+  transform:translate(-50%,-50%);background:#8a5a2b}
+.trek-dot[data-leg=walked]{width:12px;height:12px}
+.trek-dot[data-leg=shown]{width:12px;height:12px;background:#fdf5e2;border:2.5px solid #8a5a2b}
+.trek-dot[data-leg=start]{width:12px;height:12px;border-radius:3px;background:#5a3e1e}
+/* The place: dashed until Pong arrives, then solid green. */
+.trek-place{position:absolute;top:var(--trek-y);display:grid;place-items:center;width:28px;height:28px;box-sizing:border-box;
+  border:2px dashed #8a5a2b;border-radius:50%;transform:translate(-50%,-50%);background:#fffaf0;color:#8a5a2b}
+.trek-flat[data-arrived] .trek-place{border-style:solid;border-color:#2f7a3a;background:#e9f6e4;color:#1f5a29}
+/* Pong stands on the path (his feet sit 4% above the still's bottom edge), as tall as the band allows. On arrival he stands
+   beside the place, his right edge clear of it, not over it. */
+.trek-pong-at{position:absolute;bottom:calc(100% - var(--trek-y) - 2px);height:min(82%,132px);transform:translateX(-50%);
+  transition:left .6s cubic-bezier(.33,1,.68,1),transform .6s cubic-bezier(.33,1,.68,1);pointer-events:none}
+.trek-pong{display:block;height:100%;width:auto;user-select:none;pointer-events:none}
+.trek-flat[data-arrived] .trek-pong-at{transform:translateX(calc(-100% - 16px))}
+/* A wrong verdict: one sand gust over the trail; Pong stays where he is. */
+.trek-gust{position:absolute;inset:0;pointer-events:none;opacity:0;
+  background:linear-gradient(100deg,transparent 0%,rgba(214,170,100,.0) 30%,rgba(214,170,100,.55) 50%,rgba(214,170,100,0) 70%,transparent 100%);
+  animation:trek-gust .7s ease-out both}
+@keyframes trek-gust{from{opacity:1;transform:translateX(-60%)}to{opacity:0;transform:translateX(60%)}}
+@keyframes trek-gust-still{from{opacity:.7}to{opacity:0}}
+/* Reduced motion and Motion off: Pong is placed, not walked; the gust is a short fade with no sweep. */
+@media (prefers-reduced-motion:reduce){
+  .trek-pong-at{transition:none}
+  .trek-gust{transform:none;animation:none}
+}
+html[data-reduced] .trek-pong-at{transition:none}
+html[data-reduced] .trek-gust{animation:trek-gust-still .4s ease-out both}
+/* Q7 G2: Pong acts the run's line (trekBeat.ts, data-beat on the still). Each move is its own shape: carry a hop with the box,
+   nod two small hops, tilt a lean back, lap a turn on the spot, speak a breath, wobble a shake. The moves use the separate
+   translate / rotate / scale properties, so the walk (left, transform) runs on under them; every other line mirrors the move
+   (data-alt). Reduced motion and Motion off: no move; a False test and an error keep a lean (still poses). Graphics Lite
+   keeps them (flat 2D motion, the Lite A rule). */
+.trek-pong{--trek-turn:1;transform-origin:50% 96%}
+.trek-pong[data-alt]{--trek-turn:-1}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-reduced]) .trek-pong[data-beat=carry]{animation:trek-carry .62s cubic-bezier(.33,1,.68,1) both}
+  html:not([data-reduced]) .trek-pong[data-beat=nod]{animation:trek-nod .6s ease-out both}
+  html:not([data-reduced]) .trek-pong[data-beat=tilt]{animation:trek-tilt .7s cubic-bezier(.33,1,.68,1) both}
+  html:not([data-reduced]) .trek-pong[data-beat=lap]{animation:trek-lap .66s cubic-bezier(.65,0,.35,1) both}
+  html:not([data-reduced]) .trek-pong[data-beat=speak]{animation:trek-speak .56s ease-in-out both}
+  html:not([data-reduced]) .trek-pong[data-beat=wobble]{animation:trek-wobble .6s ease-out both}
+}
+@keyframes trek-carry{0%{translate:0 0;scale:1}18%{translate:0 0;scale:1.06 .94}50%{translate:0 -12px;scale:.97 1.04}78%{translate:0 0;scale:1.04 .96}100%{translate:0 0;scale:1}}
+@keyframes trek-nod{0%,50%,100%{translate:0 0}25%,75%{translate:0 -6px}}
+@keyframes trek-tilt{0%{rotate:0deg}30%,70%{rotate:calc(var(--trek-turn) * -10deg)}100%{rotate:calc(var(--trek-turn) * -6deg)}}
+@keyframes trek-lap{0%{scale:1 1;translate:0 0}50%{scale:-1 1;translate:0 -8px}100%{scale:1 1;translate:0 0}}
+@keyframes trek-speak{0%,100%{scale:1}30%{scale:1.07}60%{scale:.98}}
+/* Relief G2 note o2: the wobble ends on its still lean (6deg), as the tilt ends on its -6deg, so the fill keeps the pose. */
+@keyframes trek-wobble{0%{rotate:0deg}20%{rotate:calc(var(--trek-turn) * -8deg)}40%{rotate:calc(var(--trek-turn) * 8deg)}60%{rotate:calc(var(--trek-turn) * -6deg)}80%,100%{rotate:calc(var(--trek-turn) * 6deg)}}
+/* The still poses: what a False test or an error leaves (and all reduced motion shows). */
+.trek-pong[data-beat=tilt]{rotate:calc(var(--trek-turn) * -6deg)}
+.trek-pong[data-beat=wobble]{rotate:calc(var(--trek-turn) * 6deg)}
+/* P6: the desert lives on its own, with full motion only (not reduced, not calm, not Lite): sand specks blow across, each
+   at its own pace, and Pong breathes where he stands. The breath is on the holder's own scale, so the walk (left,
+   transform) and the run's moves (on the still) play on through it. */
+.trek-flat{container-type:size}
+.trek-pong-at{transform-origin:50% 100%}
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-reduced]):not([data-motion=calm]):not([data-lite]) .trek-drift{animation:trek-drift 9s linear infinite}
+  html:not([data-reduced]):not([data-motion=calm]):not([data-lite]) .trek-drift[data-n="2"]{animation-duration:13s;animation-delay:-5s}
+  html:not([data-reduced]):not([data-motion=calm]):not([data-lite]) .trek-drift[data-n="3"]{animation-duration:11s;animation-delay:-8s}
+  html:not([data-reduced]):not([data-motion=calm]):not([data-lite]) .trek-pong-at{animation:trek-breathe 3.2s ease-in-out infinite}
+}
+@keyframes trek-drift{0%{opacity:0;translate:-24px 0}12%,78%{opacity:.75}100%{opacity:0;translate:calc(100cqw + 24px) -6px}}
+@keyframes trek-breathe{0%,100%{scale:1 1}50%{scale:1.015 1.03}}
+
+/* P6: Pong's card under the stage: his face, who he is, why he walks, how it moves, and how far he is. */
+.trek-card{display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-areas:"face text" "meter meter";align-items:start;gap:8px 12px;
+  padding:12px 16px;border:1px solid var(--color-border);border-radius:var(--radius-card);background:var(--color-surface);color:var(--color-ink)}
+.trek-face-at{grid-area:face;display:block;width:64px;height:64px;overflow:hidden;border-radius:var(--radius-chip);background:var(--color-primary-soft)}
+/* The face: the still's head and scarf (its top half), Pong's own picture, not a token. */
+.trek-card .trek-face{width:144px;height:144px;max-width:none;margin:-10px 0 0 -40px}
+.trek-card-text{grid-area:text;display:grid;gap:2px;min-width:0}
+.trek-who{margin:0;font-size:18px;font-weight:700;line-height:1.5}
+.trek-why,.trek-how{margin:0;font-size:var(--type-body);line-height:1.5;overflow-wrap:anywhere}
+.trek-how{color:var(--color-muted)}
+.trek-meter{grid-area:meter;display:flex;align-items:center;gap:12px;min-width:0}
+/* The parts (Relief 05:23 review 3): each state its own mark, not a fill alone. Walked: filled with a tick; shown: pale
+   with a solid edge and an eye; ahead: empty with a dashed edge. A narrow part keeps its edge and drops the mark. */
+.trek-legs{display:flex;flex:1 1 auto;gap:4px;min-width:0;margin:0;padding:0;list-style:none}
+.trek-legs>li{flex:1 1 0;display:grid;place-items:center;height:20px;min-width:0;overflow:hidden;box-sizing:border-box;
+  border:2px dashed var(--color-input-border);border-radius:var(--radius-chip);background:var(--color-surface)}
+.trek-legs>li>svg{flex:none}
+.trek-legs>[data-leg=walked]{border-style:solid;border-color:var(--color-primary);background:var(--color-primary);color:var(--color-on-primary)}
+.trek-legs>[data-leg=shown]{border-style:solid;border-color:var(--color-primary);background:var(--color-primary-soft);color:var(--color-primary)}
+.trek-count{flex:none;font-size:var(--type-body);font-weight:700;line-height:1.5;white-space:nowrap}
+
+/* G2: the print bubble and the box sign hang on Pong (PyStepsPlayer gives SceneBeat his anchor), not in the chip row: the
+   flat stage's rules (flatCast.css) hide the bubble and line the beats up, so the trail takes them back. A short scene
+   (one row of chips, sceneBeat.css) keeps the row. */
+@container (min-height:151px){
+  .py-scene-flat.trek~.scene-beat .beat-in>.beat-print[data-wun='3d'],
+  .py-scene-flat.trek~.scene-beat-slot>.scene-beat .beat-in>.beat-print[data-wun='3d']{display:flex;position:absolute;max-width:min(46%,16rem)!important}
+  .py-scene-flat.trek~.scene-beat .beat-in>.beat-sign,
+  .py-scene-flat.trek~.scene-beat-slot>.scene-beat .beat-in>.beat-sign{position:absolute;top:max(46px,calc(var(--y) - 14px))}
+}
+/* Forced colours: the system colours replace ours, so the shapes carry the states (small dot, big dot, ring, dashed place,
+   solid place). */
+@media (forced-colors:active){
+  .py-scene-flat.trek,.trek-flat{forced-color-adjust:none;background:Canvas}
+  .trek-path{border-top-color:CanvasText}
+  .trek-flat .trek-dot{background:CanvasText;border:0}
+  .trek-flat .trek-dot[data-leg=shown]{background:Canvas;border:2.5px solid CanvasText}
+  .trek-flat .trek-place{background:Canvas;color:CanvasText;border:2px dashed CanvasText}
+  .trek-flat[data-arrived] .trek-place{border:3px solid CanvasText}
+  .trek-gust{display:none}
+  .trek-flat .trek-sun,.trek-flat .trek-drift{display:none}
+  .trek-dune-far,.trek-dune-near{fill:Canvas;stroke:CanvasText;stroke-width:1}
+  /* The near dune is dotted, so it never reads as the solid trail line (Relief 05:23 review 7). */
+  .trek-dune-near{stroke-dasharray:2 4}
+  /* The meter keeps its own fills (a forced page would paint every part Canvas, walked included). */
+  .trek-legs{forced-color-adjust:none}
+  .trek-legs>li{border-color:CanvasText;background:Canvas;color:CanvasText}
+  .trek-legs>[data-leg=walked]{background:CanvasText;color:Canvas}
+  .trek-legs>[data-leg=shown]{background:Canvas;color:CanvasText;border-width:3px}
+}

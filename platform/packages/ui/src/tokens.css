@@ -6,9 +6,10 @@
   --ink-muted: #5b6275;
   --edge-card: #cbbfae;
   --edge-input: #8c8576;
-  --font-body: Nunito, "Noto Sans Thai", sans-serif;
-  --font-display: Nunito, "Noto Sans Thai", sans-serif;
-  --font-code: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  /* design.md type (Owner 13 Nov): Nunito for English, Sarabun for Thai, JetBrains Mono for code (Thai inside code falls to Sarabun). */
+  --font-body: Nunito, Sarabun, sans-serif;
+  --font-display: Nunito, Sarabun, sans-serif;
+  --font-code: "JetBrains Mono", Sarabun, ui-monospace, "Cascadia Mono", Consolas, monospace;
   --type-display: clamp(32px, 3.6vw, 48px);
   --type-h1: clamp(26px, 2.8vw, 36px);
   --type-h2: clamp(20px, 2vw, 26px);
@@ -42,6 +43,17 @@
   --island-garden-ink: #3f7a25;
   --island-train: #e2a33a;
   --island-train-ink: #8a5a12;
+  /* HKICO desert (design.md "Desert Dune Sand"): sand for ground and markers, soft for fills, ink for text on paper. */
+  --island-desert: #e2c28a;
+  --island-desert-soft: #f4e3bc;
+  --island-desert-ink: #8a5a2b;
+  --color-danger: #9c263d;
+  /* Soft fills mixed from palette colours, for chips that need a tinted ground under deep text. */
+  --island-meadow-soft: color-mix(in oklab, var(--island-meadow) 16%, var(--color-surface));
+  --island-train-soft: color-mix(in oklab, var(--island-train) 20%, var(--color-surface));
+  --color-danger-soft: color-mix(in oklab, var(--color-danger) 10%, var(--color-surface));
+  /* Kit outline for island markers and panels: 3:1 or more on paper and on white (run-now item 7). */
+  --edge-strong: var(--edge-input);
   --radius-control: 14px;
   --radius-card: 20px;
   --radius-stage: 24px;

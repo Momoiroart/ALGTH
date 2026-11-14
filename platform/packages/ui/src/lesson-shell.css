@@ -1,0 +1,230 @@
+/* Lesson shell kit (P1): top bar, stepper, save state, island badge, 3-zone workspace, zone panel, side tray.
+   Tokens only. Learner targets 48 px. Thai headings 1.35 or more, body 1.6. Every moving part has a calm branch. */
+
+
+/* Top bar: 56 px, the inside capped at 1680 px (the zones' width). Left Back + badge, centre steps, right save · TH/EN · Next lesson. */
+.kit-topbar { position: relative; z-index: 30; height: 56px; border-bottom: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-body); }
+.kit-topbar-in { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; height: 100%; max-width: 1680px; margin: 0 auto; padding: 0 16px; }
+.kit-topbar-start, .kit-topbar-end { display: flex; align-items: center; gap: 8px; min-width: 0; }
+.kit-topbar-steps { display: flex; justify-content: center; min-width: 0; container: kit-steps / inline-size; }
+
+/* Island badge: which island this lesson belongs to. A 3:1 edge keeps it visible on paper and on white. */
+.kit-island-badge { display: inline-flex; align-items: center; gap: 8px; min-width: 0; max-width: 100%; min-height: 32px; padding: 4px 12px; border: 1px solid var(--edge-strong); border-radius: var(--radius-chip); background: var(--color-primary-soft); color: var(--color-primary); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; }
+.kit-island-badge-icon { display: inline-flex; flex: none; }
+.kit-island-badge-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kit-island-badge[data-island=desert] { background: var(--island-desert-soft); color: var(--island-desert-ink); }
+.kit-island-badge[data-island=meadow] { background: var(--island-meadow-soft); color: var(--island-meadow-ink); }
+.kit-island-badge[data-island=garden] { background: color-mix(in oklab, var(--island-garden) 16%, var(--color-surface)); color: var(--island-garden-ink); }
+.kit-island-badge[data-island=train] { background: var(--island-train-soft); color: var(--island-train-ink); }
+
+/* Stepper. Desktop: dots with names; narrow bars: numbered dots only; phone: "Step 2 of 4" over a 2 px bar. */
+.kit-stepper { display: flex; align-items: center; min-width: 0; }
+.kit-stepper-list { display: flex; align-items: center; margin: 0; padding: 0; list-style: none; }
+.kit-step { display: flex; align-items: center; min-width: 0; }
+/* Each joining line fills in turn, 60 ms after the one before it (--i is the step's place). */
+.kit-step + .kit-step::before { content: ""; flex: none; width: clamp(12px, 2vw, 32px); height: 2px; margin: 0 4px; border-radius: var(--radius-chip); background: var(--color-input-border); transition: background-color var(--duration-enter) var(--ease-out) calc(var(--i, 0) * 60ms); }
+.kit-step[data-state=done] + .kit-step::before { background: var(--color-fits); }
+.kit-step-node { display: inline-flex; align-items: center; gap: 8px; min-width: 48px; min-height: 48px; margin: 0; padding: 0 8px 0 0; border: 0; border-radius: var(--radius-control); background: none; color: var(--color-muted); font: inherit; font-size: var(--type-body); font-weight: 600; line-height: 1.5; text-align: start; }
+button.kit-step-node { cursor: pointer; touch-action: manipulation; }
+button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
+.kit-step-node:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+.kit-step-dot { position: relative; display: inline-grid; place-items: center; flex: none; width: 32px; height: 32px; margin-inline-start: 8px; border: 2px solid var(--color-input-border); border-radius: 50%; background: var(--color-surface); color: var(--color-muted); font-size: var(--type-body); font-weight: 800; line-height: 1.5; }
+.kit-step-label { max-width: 16ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* A special step (the hardest question): a star and its word after the name, in the desert's ink. */
+.kit-step-mark { display: inline-flex; align-items: center; gap: 4px; flex: none; color: var(--island-desert-ink); font-weight: 800; }
+.kit-step-mark > svg { flex: none; }
+.kit-step-node:has(> .kit-step-mark) { position: relative; }
+.kit-step[data-state=done] .kit-step-node { color: var(--color-ink); }
+.kit-step[data-state=done] .kit-step-dot { border-color: var(--color-fits); background: var(--color-fits-bg); color: var(--color-fits); }
+.kit-step-dot { transition: background-color var(--duration-enter) var(--ease-out) calc(var(--i, 0) * 60ms), border-color var(--duration-enter) var(--ease-out) calc(var(--i, 0) * 60ms), color var(--duration-enter) var(--ease-out) calc(var(--i, 0) * 60ms); }
+/* The current step is a pill that lands with a small sideways stretch (scaleX 1.12 to 1, 420 ms elastic). */
+.kit-step[data-state=now] .kit-step-node { padding-inline-end: 14px; border-radius: var(--radius-chip); background: var(--color-primary-soft); color: var(--color-primary); font-weight: 800; animation: kit-step-pill 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
+.kit-step[data-state=now] .kit-step-dot { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); animation: kit-step-in 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
+/* The "you are here" pulse: a ring that breathes out from the current dot. */
+.kit-step[data-state=now] .kit-step-dot::after { content: ""; position: absolute; inset: -5px; border: 2px solid var(--color-primary); border-radius: 50%; opacity: 0; animation: kit-step-pulse 1800ms var(--ease-out) 420ms infinite; }
+.kit-stepper-count { display: none; margin: 0; color: var(--color-ink); font-size: var(--type-body); font-weight: 700; line-height: 1.5; white-space: nowrap; }
+.kit-stepper-bar { display: none; position: absolute; inset-inline: 0; bottom: -1px; height: 2px; background: var(--color-border); }
+.kit-stepper-bar > span { display: block; height: 100%; background: var(--color-primary); transform: scaleX(var(--kit-progress, 0)); transform-origin: left center; transition: transform 420ms cubic-bezier(.34, 1.56, .64, 1); }
+@keyframes kit-step-in { from { transform: scale(.6); } to { transform: scale(1); } }
+@keyframes kit-step-pill { from { transform: scaleX(1.12); } to { transform: scaleX(1); } }
+@keyframes kit-step-pulse { 0% { opacity: .55; transform: scale(1); } 100% { opacity: 0; transform: scale(1.4); } }
+/* Three sizes (Relief picks P1-a): names from 1024 px, numbers only from 768 to 1023, the counter line below 768.
+   The container rule also drops the names whenever the bar itself is too tight for them. A folded name leaves the
+   screen but stays the step's name for screen readers. */
+.kit-step-node { position: relative; }
+@media (min-width: 768px) and (max-width: 1023px) { .kit-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .kit-step-node, .kit-step[data-state=now] .kit-step-node { padding: 0; } }
+@container kit-steps (max-width: 600px) { .kit-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .kit-step-node, .kit-step[data-state=now] .kit-step-node { padding: 0; } }
+/* Where names fold to dots, the star sits on the dot's corner and its word stays for screen readers only. */
+@media (min-width: 768px) and (max-width: 1023px) { .kit-step-mark { position: absolute; inset-block-start: 0; inset-inline-start: 30px; } .kit-step-mark-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+@container kit-steps (max-width: 600px) { .kit-step-mark { position: absolute; inset-block-start: 0; inset-inline-start: 30px; } .kit-step-mark-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } }
+/* In the lesson's top bar (mock/t1-lesson.png) the steps are numbered dots; only the current step keeps its name, in
+   its pill, while there is room. The star marks the hardest step on its dot's corner. */
+.kit-topbar-steps .kit-step:not([data-state=now]) .kit-step-label,
+.kit-topbar-steps .kit-step-mark-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.kit-topbar-steps .kit-step:not([data-state=now]) .kit-step-node { padding: 0; }
+.kit-topbar-steps .kit-step-mark { position: absolute; inset-block-start: 0; inset-inline-start: 30px; }
+@container kit-steps (max-width: 480px) { .kit-topbar-steps .kit-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .kit-topbar-steps .kit-step[data-state=now] .kit-step-node { padding: 0; } }
+@media (max-width: 767px) {
+  .kit-stepper-list { display: none; }
+  .kit-stepper-count, .kit-stepper-bar { display: block; }
+  .kit-topbar-in { gap: 8px; padding: 0 8px; }
+  .kit-topbar .kit-island-badge:has(.kit-island-badge-icon) .kit-island-badge-label { display: none; }
+  /* Phone: the save word and an icon button's word stay for screen readers but leave the 343 px bar (Step 2 of 4 keeps the room). */
+  .kit-topbar .kit-save > span:last-child,
+  .kit-topbar-end .lf-btn:has(.lf-btn-icon) .lf-btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .kit-topbar-end .lf-btn:has(.lf-btn-icon) { min-width: 48px; padding-inline: 12px; }
+}
+.kit-topbar .lf-btn-label { white-space: nowrap; }
+/* The lesson bar is a learner's: its buttons and the language list are 48 px (Relief 14 Nov P1 #9: Next lesson and the
+   language list were 44). */
+.kit-topbar :is(.lf-btn, select) { min-height: 48px; }
+/* Exit lesson: a quiet 48 px way out at the far left; the page title sits inside the island badge next to it. */
+.kit-exit { display: inline-flex; flex: none; align-items: center; gap: 4px; min-height: 48px; padding: 0 12px 0 8px; border-radius: var(--radius-control); color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; text-decoration: none; white-space: nowrap; touch-action: manipulation; }
+.kit-exit:hover { background: var(--color-primary-soft); color: var(--color-primary); }
+.kit-exit:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+.kit-lesson-title { display: flex; min-width: 0; margin: 0; font-size: inherit; font-weight: inherit; line-height: inherit; }
+.kit-topbar-start { overflow: hidden; }
+.kit-topbar-start .kit-lesson-title .kit-island-badge { max-width: min(40ch, 28vw); }
+/* P1-B: while the lesson loads, its title is one shimmer bar the size of a short badge (the badge's 40 px height). */
+.kit-lesson-title[data-loading] { align-items: center; width: min(22ch, 20vw); min-height: 40px; }
+.kit-lesson-title[data-loading] .kit-skeleton { width: 100%; }
+/* A locked Next lesson reads as waiting, not broken: muted, a lock, and the reason for screen readers. */
+.kit-next[aria-disabled=true] { border-color: var(--color-border); background: var(--color-surface-soft, var(--color-surface)); color: var(--color-muted); cursor: not-allowed; }
+@media (max-width: 1279px) {
+  /* The title leaves the narrow bar (the steps need the room) but stays the page's heading for screen readers. */
+  .kit-topbar-start .kit-lesson-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* Tablet: the six step dots need ~410 px; with the Exit, Saved and Next lesson words the bar left them ~240 and the dots ran
+   over the words (768 capture, 14 Nov). The words leave the bar (still read out); the icons, the tick and the lock stay. */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .kit-exit-label, .kit-topbar .kit-next .lf-btn-label, .kit-topbar .kit-save > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .kit-exit { min-width: 48px; justify-content: center; padding: 0; }
+  .kit-topbar .kit-next { min-width: 48px; padding-inline: 12px; }
+}
+@media (max-width: 767px) {
+  .kit-exit-label, .kit-topbar .kit-next .lf-btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .kit-exit { min-width: 48px; justify-content: center; padding: 0; }
+  .kit-topbar .kit-next { min-width: 48px; padding-inline: 12px; }
+}
+
+/* Save state: "Saved ✓". Spinner (an arc going round) -> full ring -> tick drawn in. Red ring, no tick, when not saved. */
+.kit-save { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--color-fits); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; white-space: nowrap; }
+.kit-save-mark { display: inline-flex; flex: none; width: 20px; height: 20px; }
+.kit-save-mark svg { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.kit-save-ring { stroke-dasharray: 50.3; stroke-dashoffset: 0; transform-box: fill-box; transform-origin: center; transition: stroke-dashoffset var(--duration-enter) var(--ease-out); }
+.kit-save-tick { stroke-dasharray: 12; stroke-dashoffset: 0; }
+.kit-save[data-status=saved] .kit-save-tick { animation: kit-save-tick var(--duration-enter) var(--ease-out) var(--duration-quick) both; }
+.kit-save[data-status=saving] { color: var(--color-muted); }
+.kit-save[data-status=saving] .kit-save-ring { stroke-dashoffset: 34; animation: kit-save-spin 900ms linear infinite; }
+.kit-save[data-status=saving] .kit-save-tick, .kit-save[data-status=error] .kit-save-tick { opacity: 0; }
+.kit-save[data-status=error] { color: var(--color-danger); }
+@keyframes kit-save-spin { to { transform: rotate(360deg); } }
+@keyframes kit-save-tick { from { stroke-dashoffset: 12; } to { stroke-dashoffset: 0; } }
+
+/* The 3-zone workspace. */
+.kit-workspace { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "trace" "task" "stage"; gap: 16px; max-width: 1680px; margin: 0 auto; padding: 16px; }
+.kit-workspace-zone { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.kit-workspace-zone[data-zone=trace] { grid-area: trace; }
+.kit-workspace-zone[data-zone=task] { grid-area: task; }
+.kit-workspace-zone[data-zone=stage] { grid-area: stage; }
+.kit-workspace-zone[data-zone=trace] .kit-zone-body { max-height: min(60dvh, 520px); }
+/* No program on this step: the phone order is task, stage. */
+.kit-workspace[data-no-trace] { grid-template-areas: "task" "stage"; }
+@media (min-width: 1024px) {
+  .kit-workspace { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "trace task" "stage stage"; }
+  .kit-workspace[data-no-trace] { grid-template-areas: "task stage"; }
+}
+/* From 1280 the three zones stand side by side and fill the screen under the top bar; each scrolls on its own. */
+@media (min-width: 1280px) {
+  .kit-workspace { grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.15fr) minmax(320px, 1fr); grid-template-areas: "trace task stage"; height: calc(100dvh - var(--kit-topbar-height, 56px)); min-height: 560px; }
+  .kit-workspace[data-wide-trace] { grid-template-columns: minmax(440px, 1.45fr) minmax(340px, 1fr) minmax(300px, .9fr); }
+  .kit-workspace[data-no-trace] { grid-template-columns: minmax(400px, 1fr) minmax(360px, 1.1fr); grid-template-areas: "task stage"; }
+  .kit-workspace-zone[data-zone=trace] .kit-zone-body { max-height: none; }
+  .kit-workspace-zone > .kit-zone { flex: 1; }
+}
+
+/* Zone panel: a title row, a body with its own scroll, a foot for the zone's own buttons. */
+.kit-zone { display: flex; flex-direction: column; min-width: 0; min-height: 0; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--e1); overflow: hidden; }
+.kit-zone-head { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px; border-bottom: 1px solid var(--color-border); }
+.kit-zone-icon { display: inline-flex; flex: none; color: var(--color-primary); }
+.kit-zone-title { flex: 1; min-width: 0; margin: 0; font-family: var(--font-display); font-size: var(--type-body); font-weight: 800; line-height: 1.5; }
+.kit-zone-meta { flex: none; color: var(--color-muted); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; }
+/* The body is the containing block of anything placed inside it (screen-reader-only words sit absolute), so nothing
+   escapes its scroll and stretches the page (P1: a looked-back step grew a 1440 × 900 page by 37 px). */
+.kit-zone-body { position: relative; flex: 1; min-height: 0; padding: 16px; overflow: auto; overscroll-behavior: contain; }
+/* "More below": a zone whose body scrolls says so, on a button over the body's foot that scrolls it on (Relief 14 Nov P1
+   #11). The body ends with room for it, so the last line is never under the button once scrolled to the end. */
+.kit-zone-scroll { position: relative; display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.kit-zone-scroll > .kit-zone-body { padding-bottom: 72px; }
+.kit-zone-more { position: absolute; bottom: 12px; left: 50%; z-index: 2; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px 0 16px; border: 2px solid var(--color-primary); border-radius: var(--radius-chip); background: var(--color-surface); color: var(--color-primary); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; box-shadow: var(--e2); transform: translateX(-50%); cursor: pointer; animation: kit-more-in var(--duration-enter) var(--ease-out) both; }
+.kit-zone-more[hidden] { display: none; }
+.kit-zone-more svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
+.kit-zone-more:hover { background: var(--color-primary-soft); }
+.kit-zone-more:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+@keyframes kit-more-in { from { opacity: 0; transform: translate(-50%, 8px); } to { opacity: 1; transform: translate(-50%, 0); } }
+.kit-zone-foot { padding: 8px 16px; border-top: 1px solid var(--color-border); background: var(--color-surface); }
+/* An action dock in a zone foot belongs to the zone: no second edge, no second shadow. */
+.kit-zone-foot:has(> .lf-dock) { padding: 0; }
+.kit-zone-foot > .lf-dock { position: static; border-top: 0; background: transparent; box-shadow: none; }
+.kit-zone-foot > .lf-dock :is(button, a) { min-height: 48px; }
+/* In a narrow zone (from 1280) and on a phone the dock's buttons wrap as one set, two rows at most instead of a
+   stack: the quiet ones first, the status line beside the main button, the main button last. */
+@media (min-width: 1280px), (max-width: 640px) {
+  .kit-zone-foot > .lf-dock { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+  .kit-zone-foot > .lf-dock > :is(.lf-dock-side, .lf-dock-main) { display: contents; }
+  .kit-zone-foot > .lf-dock button, .kit-zone-foot > .lf-dock a { flex: 1 1 auto; justify-content: center; white-space: nowrap; }
+  .kit-zone-foot > .lf-dock [data-main-action] { order: 2; }
+  .kit-zone-foot > .lf-dock .lf-dock-status { min-width: 0; text-align: start; }
+  .kit-zone-foot > .lf-dock .lf-dock-status:empty { display: none; }
+}
+@media (min-width: 1280px) { .kit-zone-foot > .lf-dock .lf-dock-status { order: -1; flex: 1 0 100%; } }
+@media (max-width: 640px) {
+  .kit-zone-foot > .lf-dock { padding: 4px 8px; padding-bottom: max(4px, env(safe-area-inset-bottom)); }
+  .kit-zone-foot > .lf-dock .lf-dock-status { order: 1; flex: 1 1 160px; }
+  /* Back keeps its arrow and its name for screen readers, so the row has room for the other buttons. */
+  .kit-zone-foot > .lf-dock .lf-dock-side .lf-btn:has(.lf-btn-icon) { flex: none; min-width: 48px; padding-inline: 12px; }
+  .kit-zone-foot > .lf-dock .lf-dock-side .lf-btn:has(.lf-btn-icon) .lf-btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* Below 1280 the page scrolls through the zones, so the task zone's action bar is pinned to the lowest 120 px of the
+   screen: always in view on a tablet, always in thumb reach on a phone. */
+@media (max-width: 1279px) {
+  .kit-workspace { padding-bottom: calc(var(--kit-dock-room, 112px) + 16px); }
+  .kit-workspace-zone[data-zone=task] .kit-zone-foot { position: fixed; inset-inline: 0; bottom: 0; z-index: 25; max-height: 120px; padding-bottom: env(safe-area-inset-bottom); box-shadow: var(--e3); }
+}
+@media (max-width: 767px) {
+  .kit-workspace { padding: 8px 8px calc(var(--kit-dock-room, 112px) + 8px); gap: 12px; }
+  .kit-zone-body { padding: 12px; }
+}
+
+/* Side tray: Next lesson after success. Slides in over 340 ms; then the Next lesson button glows once ("unlocked"). */
+.kit-tray { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--color-fits); border-radius: var(--radius-card); background: var(--color-fits-bg); color: var(--color-ink); animation: kit-tray-in 340ms var(--ease-out) both; }
+.kit-tray-action > * { border-radius: var(--radius-control); animation: kit-tray-unlock var(--duration-celebrate) var(--ease-out) 340ms 1 both; }
+.kit-tray-title { margin: 0; color: var(--color-fits); font-family: var(--font-display); font-size: var(--type-h2); font-weight: 800; line-height: 1.5; }
+.kit-tray-body { font-family: var(--font-body); font-size: var(--type-body); line-height: var(--leading-body); }
+.kit-tray-action { display: flex; }
+.kit-tray-action > * { flex: 1; }
+@keyframes kit-tray-in { from { opacity: 0; transform: translateX(24px); } to { opacity: 1; transform: none; } }
+@keyframes kit-tray-unlock { 0% { box-shadow: 0 0 0 0 var(--color-fits); } 100% { box-shadow: 0 0 0 12px transparent; } }
+@keyframes kit-calm-fade { from { opacity: 0; } to { opacity: 1; } }
+
+/* Calm: no pulse, no pop, no spin, no slide. Colours change over 150 ms in a straight line; the tray fades in over
+   150 ms. The states still read by colour, shape and words. */
+@media (prefers-reduced-motion: reduce) {
+  .kit-step[data-state=now] .kit-step-dot, .kit-step[data-state=now] .kit-step-dot::after, .kit-step[data-state=now] .kit-step-node, .kit-save-ring, .kit-save-tick, .kit-tray-action > * { animation: none; }
+  .kit-step-dot, .kit-step + .kit-step::before { transition: background-color var(--duration-quick) linear, border-color var(--duration-quick) linear, color var(--duration-quick) linear; }
+  .kit-tray { animation: kit-calm-fade var(--duration-quick) linear both; }
+  .kit-stepper-bar > span, .kit-save-ring { transition: none; }
+  .kit-zone-more { animation: kit-calm-fade var(--duration-quick) linear both; }
+}
+:root[data-motion=calm] .kit-zone-more { animation: kit-calm-fade var(--duration-quick) linear both; }
+:root[data-motion=calm] .kit-step[data-state=now] .kit-step-dot,
+:root[data-motion=calm] .kit-step[data-state=now] .kit-step-dot::after,
+:root[data-motion=calm] .kit-step[data-state=now] .kit-step-node,
+:root[data-motion=calm] .kit-save-ring,
+:root[data-motion=calm] .kit-save-tick,
+:root[data-motion=calm] .kit-tray-action > * { animation: none; }
+:root[data-motion=calm] .kit-step-dot,
+:root[data-motion=calm] .kit-step + .kit-step::before { transition: background-color var(--duration-quick) linear, border-color var(--duration-quick) linear, color var(--duration-quick) linear; }
+:root[data-motion=calm] .kit-tray { animation: kit-calm-fade var(--duration-quick) linear both; }
+:root[data-motion=calm] .kit-stepper-bar > span,
+:root[data-motion=calm] .kit-save-ring { transition: none; }

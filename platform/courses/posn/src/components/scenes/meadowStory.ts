@@ -1,5 +1,6 @@
 import type { StageCell } from '../../stage/model.ts';
 import type { Locale } from '../../types.ts';
+import type { FriendState } from '@algorithmics/lantern-art/friendState';
 
 // Scene copy lives here so the same story survives the flat, Lite and 3D presentations.
 export const meadowCopy = {
@@ -10,6 +11,11 @@ export const meadowCopy = {
     copy: (name: string, from: string) => `Carry a copy of ${from}’s value to ${name}’s tag.`,
     remember: (name: string) => `Record ${name}’s value at this point in the round.`,
     output: 'Record what this code line prints on Wun’s message tag.',
+    // Lite's mood lines (card 1 LA1): proposals until Relief's wording check (Owner 16:22). The look line is the slime's
+    // own feeling; what to do next stays in the Look again box (Relief 21:58: no repeat).
+    fits: 'That tag fits. Well done!',
+    look: 'Hmm, this slime’s tag is not right yet.',
+    win: 'Every round is done. The gate lights up and the slimes cross!',
   },
   th: {
     title: 'ช่วยวุ้นพาน้องสไลม์เดินผ่านแต่ละรอบ',
@@ -18,8 +24,24 @@ export const meadowCopy = {
     copy: (name: string, from: string) => `คัดลอกค่าของ ${from} ไปที่ป้าย ${name}`,
     remember: (name: string) => `บันทึกค่าของ ${name} ณ จุดนี้ของรอบ`,
     output: 'บันทึกสิ่งที่โค้ดบรรทัดนี้พิมพ์ลงบนป้ายข้อความของวุ้น',
+    fits: 'ป้ายนี้ถูกแล้ว เก่งมาก!',
+    look: 'อืม ป้ายของน้องสไลม์ตัวนี้ยังไม่ถูกนะ',
+    win: 'ครบทุกรอบแล้ว ประตูสว่างขึ้น น้องสไลม์เดินข้ามไปได้แล้ว!',
   },
 } as const;
+
+/** A slime's Lite face (card 1 LA1): a checked fit or the real win cheers, a look is puzzled, the acting slime watches. */
+export function meadowLiteState(mood: 'idle' | 'fits' | 'look', actor: boolean, holding: boolean, won = false): FriendState {
+  if (won || mood === 'fits') return 'cheering';
+  if (mood === 'look') return 'puzzled';
+  return actor && holding ? 'watching' : 'idle';
+}
+
+/** Lite's line under the action: the win, else the verdict a slime is showing; nothing while no verdict shows. */
+export function meadowMoodLine(locale: Locale, moods: readonly string[], won: boolean) {
+  const t = meadowCopy[locale];
+  return won ? t.win : moods.includes('look') ? t.look : moods.includes('fits') ? t.fits : null;
+}
 
 /** The printed operation, never an evaluated expression or an answer. Only a one-name recipe is a copy. */
 export function meadowOperation(cell: StageCell, names: readonly string[]) {

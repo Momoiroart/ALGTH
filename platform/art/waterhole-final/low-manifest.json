@@ -1,0 +1,11 @@
+{
+  "file": "waterhole-low.glb",
+  "bytes": 370740,
+  "triangles": 20115,
+  "primitives": 1,
+  "materials": 1,
+  "image": "image/webp",
+  "clips": [],
+  "sha256": "50730f283a440e5b24f5527dd71a2b92cc363e2720e28cda40ed0a7b6f55e2bf",
+  "source": "waterhole-final\\waterhole-low.glb"
+}

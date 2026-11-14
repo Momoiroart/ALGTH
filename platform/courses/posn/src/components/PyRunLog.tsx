@@ -4,7 +4,7 @@
 // that the replay was cut. Built only from the recorded steps, so it says what Python did; nothing here runs Python.
 // (The written-test "Run my answers" log is components/RunLog.tsx; this one is for the Python course only.)
 import { memo, useCallback, useEffect, useId, useRef } from 'react';
-import { fill } from '../trace-core.ts';
+import { fill, shownValue } from '../trace-core.ts';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
 
@@ -30,7 +30,8 @@ function printed(before: string, after: string, t: PyCopy): LogPart[] {
 }
 
 function changed(before: Readonly<Record<string, string>>, after: Readonly<Record<string, string>>, t: PyCopy): LogPart[] {
-  const parts: LogPart[] = Object.entries(after).filter(([name, value]) => before[name] !== value).map(([name, value]) => ({ text: `${name} = ${value}`, code: true }));
+  // A function or object box says what it is ("f = function f"), not where Python keeps it (the boxes do the same).
+  const parts: LogPart[] = Object.entries(after).filter(([name, value]) => before[name] !== value).map(([name, value]) => ({ text: `${name} = ${shownValue(value)}`, code: true }));
   for (const name of Object.keys(before)) if (!(name in after)) parts.push({ text: fill(t.logGone, { name }) });
   return parts;
 }
@@ -97,7 +98,7 @@ export function runLog(steps: readonly PyRunnerStep[], code: string, error: { li
         else {
           seen.add(next.frame);
           const name = callName(lines, next);
-          const args = Object.entries(next.vars).map(([box, value]) => `${box}=${value}`).join(', ');
+          const args = Object.entries(next.vars).map(([box, value]) => `${box}=${shownValue(value)}`).join(', ');
           parts.push({ text: fill(t.logEnters, { call: name.startsWith('class ') ? name : `${name}(${args})` }) });
           stack.push({ frame: next.frame, callLine, vars: next.vars });
         }
@@ -122,11 +123,12 @@ export function runLog(steps: readonly PyRunnerStep[], code: string, error: { li
 }
 
 /** One row of the log; memoised, so a step of auto-play re-renders only the rows whose mark or tab stop changes. */
-const LogItem = memo(function LogItem({ row, k, count, current, tabbable, t, onJump, onMove }: {
-  row: LogRow; k: number; count: number; current: boolean; tabbable: boolean; t: PyCopy; onJump: (step: number) => void; onMove: (to: number) => void;
+const LogItem = memo(function LogItem({ row, k, count, current, ahead, bare, tabbable, t, onJump, onMove }: {
+  row: LogRow; k: number; count: number; current: boolean; ahead: boolean; bare: boolean; tabbable: boolean; t: PyCopy; onJump: (step: number) => void; onMove: (to: number) => void;
 }) {
+  // ahead: a line the replay has not reached yet (REWORK shows only the lines that have run, lesson-rework.css).
   return (
-    <li data-kind={row.kind}>
+    <li data-kind={row.kind} data-ahead={ahead || undefined}>
       <button type="button" tabIndex={tabbable ? 0 : -1} aria-current={current ? 'step' : undefined} onClick={() => onJump(row.step)} onKeyDown={event => {
         const to = event.key === 'ArrowDown' ? k + 1 : event.key === 'ArrowUp' ? k - 1 : event.key === 'Home' ? 0 : event.key === 'End' ? count - 1 : null;
         if (to === null) return;
@@ -134,7 +136,7 @@ const LogItem = memo(function LogItem({ row, k, count, current, tabbable, t, onJ
       }}>
         <span className="py-log-line">{fill(t.logLine, { n: row.line })}</span>
         {row.code && <code translate="no" lang="en" dir="ltr">{row.code}</code>}
-        {row.parts.map((part, j) => part.code
+        {!bare && row.parts.map((part, j) => part.code
           ? <code key={j} className="py-log-part" translate="no" lang="en" dir="ltr">{part.text}</code>
           : <span key={j} className="py-log-part">{part.text}</span>)}
       </button>
@@ -145,7 +147,11 @@ const LogItem = memo(function LogItem({ row, k, count, current, tabbable, t, onJ
 /** The log itself: a plain list named by its heading (not a live region: the runner's status line speaks), its rows buttons
  * (one tab stop, arrow keys move between rows), the current runner step marked, the last row once the run has ended; Enter
  * or a click on a row moves the replay to it. It scrolls on its own. onJump should be stable (the rows are memoised). */
-export function PyRunLog({ rows, at, t, onJump }: { rows: readonly LogRow[]; at: number; t: PyCopy; onJump: (step: number) => void }) {
+export function PyRunLog({ rows, at, t, onJump, veil = false }: {
+  rows: readonly LogRow[]; at: number; t: PyCopy; onJump: (step: number) => void;
+  /** P9: a guess is open, so the current row and the rows after it keep their line but not what it did (the answer). */
+  veil?: boolean;
+}) {
   const list = useRef<HTMLOListElement>(null);
   const headingId = useId();
   const found = rows.findIndex(row => row.step === at);
@@ -163,9 +169,9 @@ export function PyRunLog({ rows, at, t, onJump }: { rows: readonly LogRow[]; at:
   const move = useCallback((to: number) => list.current?.children?.[Math.max(0, Math.min(count - 1, to))]?.querySelector('button')?.focus(), [count]);
   if (!count) return null;
   return (
-    <div className="py-log"><h4 id={headingId}>{t.logTitle}</h4>
+    <div className="py-log"><h3 id={headingId}>{t.logTitle}</h3>
       <ol ref={list} aria-labelledby={headingId}>
-        {rows.map((row, k) => <LogItem key={k} row={row} k={k} count={count} current={k === current} tabbable={k === stop} t={t} onJump={onJump} onMove={move}/>)}
+        {rows.map((row, k) => <LogItem key={k} row={row} k={k} count={count} current={k === current} ahead={current >= 0 && k > current} bare={veil && current >= 0 && k >= current} tabbable={k === stop} t={t} onJump={onJump} onMove={move}/>)}
       </ol>
     </div>
   );

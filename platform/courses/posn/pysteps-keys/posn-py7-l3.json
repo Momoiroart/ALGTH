@@ -1,0 +1,107 @@
+{
+ "lessonUuid": "f1310000-0000-4000-8000-000000000703",
+ "gate": "challenge",
+ "answers": {
+  "predict": "b",
+  "wheel": "a,c",
+  "field": "b",
+  "tile": "k1",
+  "challenge": "a"
+ },
+ "runs": {
+  "predict": {
+   "*": "predict"
+  },
+  "tile": {
+   "k1": "tile-k1",
+   "k25": "tile-k25",
+   "k2": "tile-k2"
+  }
+ },
+ "code": {
+  "fix": {
+   "reference": "w = input()\nout = \"\"\ni = 0\nwhile i < len(w):\n    n = ord(w[i]) - ord(\"A\")\n    out = out + chr((n + 3) % 26 + ord(\"A\"))\n    i = i + 1\nprint(out)\n",
+   "how": "w = input()\nout = \"\"\ni = 0\nwhile i < len(w):\n    n = ord(w[i]) - ord(\"A\")\n    # out + keeps the letters so far; % 26 keeps the place on the wheel, so Z + 3 goes round to C\n    out = out + chr((n + 3) % 26 + ord(\"A\"))\n    i = i + 1\nprint(out)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "ZOO"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "XYZ"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "POSN"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "W"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "HELLO"
+     ],
+     "points": 1
+    }
+   ]
+  },
+  "write": {
+   "reference": "w = input()\nout = \"\"\ni = 0\nwhile i < len(w):\n    n = ord(w[i]) - ord(\"A\")\n    out = out + chr((n - 3) % 26 + ord(\"A\"))\n    i = i + 1\nprint(out)\n",
+   "how": "# 1. Read the note\nw = input()\nout = \"\"\ni = 0\nwhile i < len(w):\n    # 2. The letter's place, 3 places back; % 26 turns -3 into 23, so A goes round to X\n    n = ord(w[i]) - ord(\"A\")\n    out = out + chr((n - 3) % 26 + ord(\"A\"))\n    i = i + 1\n# 3. The word Pong meant\nprint(out)\n",
+   "cases": [
+    {
+     "id": "case-1",
+     "input": [
+      "DEF"
+     ],
+     "visible": true,
+     "points": 1
+    },
+    {
+     "id": "case-2",
+     "input": [
+      "CAB"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-3",
+     "input": [
+      "SRVQ"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-4",
+     "input": [
+      "D"
+     ],
+     "points": 1
+    },
+    {
+     "id": "case-5",
+     "input": [
+      "BDQ"
+     ],
+     "points": 1
+    }
+   ]
+  }
+ }
+}

@@ -34,6 +34,15 @@ export const spriteGoal = (lines?: readonly string[]): Pick<Sprite, 'x' | 'y' | 
   return end ? { x: Number(end[1]), y: Number(end[2]), direction: Number(end[3]) } : undefined;
 };
 
+export type SpriteMiss = 'place' | 'turn' | 'say' | 'notyet';
+/** Stage mock v2 (Relief 27 Oct 18:44 #5): a Not yet's first part of the end that differs, from a test's screen and its
+ * expected lines: where it stopped, then which way it faces, else what it said ('notyet' without an end line to read). */
+export const missOf = (miss?: { got: string; want: readonly string[] }): SpriteMiss => {
+  const got = miss && spriteGoal(miss.got.replace(/\n$/, '').split('\n')), want = spriteGoal(miss?.want);
+  if (!got || !want) return 'notyet';
+  return got.x !== want.x || got.y !== want.y ? 'place' : got.direction !== want.direction ? 'turn' : 'say';
+};
+
 /** Runs a block program on the case input (`input` as Run and Check give it: one answer per line). trace: the replay's
  * steps (and a Scratch look's stage frames), as runPython's traced run. A loop past the limit is a timeout, as Python's. */
 export function runProgram(code: string, input: string, look: BlockLook, trace = false): BlockRunResult {

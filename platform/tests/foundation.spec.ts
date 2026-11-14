@@ -238,7 +238,7 @@ test('parent sees only the verified child, with that child’s own courses; logo
   // Class A has two courses: Luau (some lessons open) and the robot demo (none open for this class).
   await expect(page.locator('.family-course')).toHaveCount(2);
   await expect(page.locator('.family-course', { hasText: 'Luau Lab' }).locator('p').first()).toHaveText(/^\d+ of [1-9]\d* open lessons completed$/);
-  await expect(page.locator('.family-course', { hasText: 'Robotics Lab' }).locator('p')).toHaveText('No lessons are open in this course yet.');
+  await expect(page.locator('.family-course', { hasText: 'Robotics' }).locator('p')).toHaveText('No lessons are open in this course yet.');
   await expect(page.locator('.family-course', { hasText: 'Luau Lab' }).locator('.family-next')).toHaveText(/^(Now on: .+|All open lessons done!)$/);
   // The first screen answers "how is it going?": a status line, then four cards (Parent Home rev 5).
   await expect(page.locator('.family-status h2')).toHaveText(/^(Learning this week|Ready to start|A quiet week|Waiting for the first lesson)$/);
@@ -387,15 +387,15 @@ test('parent cards say "unavailable" when the schedule or notes cannot load', as
 for (const locale of ['en','th'] as const) {
   test(`${locale} staff first sign-in: the card password, then a new one; "Change my password" later`, async ({page},info) => {
     const copy = locale === 'en' ? {
-      forced: 'Choose a new password', voluntary: 'Change my password', card: 'Password on the card', current: 'Current password',
-      cardEmpty: 'Type the password on the card.', cardWrong: 'This does not match the card. Check it and try again.',
-      same: 'Choose a password different from the one on the card.', short: 'This password is too short. Use at least 10 characters.',
-      saved: 'New password saved. Please destroy the card now.', changed: /^Password changed\./, cont: 'Continue', back: 'Back', cancel: 'Cancel',
+      forced: 'Choose a new password', voluntary: 'Change my password', card: 'Temporary password', current: 'Current password',
+      cardEmpty: 'Type the temporary password.', cardWrong: 'This is not the temporary password. Check it and try again.',
+      same: 'Choose a password different from the temporary one.', short: 'This password is too short. Use at least 10 characters.',
+      saved: 'New password saved. The temporary password no longer works.', changed: /^Password changed\./, cont: 'Continue', back: 'Back', cancel: 'Cancel',
     } : {
-      forced: 'ตั้งรหัสผ่านใหม่', voluntary: 'เปลี่ยนรหัสผ่าน', card: 'รหัสผ่านบนบัตร', current: 'รหัสผ่านปัจจุบัน',
-      cardEmpty: 'กรุณาพิมพ์รหัสผ่านบนบัตร', cardWrong: 'รหัสผ่านไม่ตรงกับที่พิมพ์ไว้บนบัตร กรุณาตรวจสอบแล้วลองอีกครั้ง',
-      same: 'กรุณาตั้งรหัสผ่านใหม่ที่ไม่ซ้ำกับรหัสผ่านบนบัตร', short: 'รหัสผ่านนี้ยังสั้นเกินไป ใช้อย่างน้อย 10 ตัวอักษร',
-      saved: 'บันทึกรหัสผ่านใหม่แล้ว กรุณาทำลายบัตรทันที', changed: /^เปลี่ยนรหัสผ่านแล้ว/, cont: 'ไปต่อ', back: 'กลับ', cancel: 'ยกเลิก',
+      forced: 'ตั้งรหัสผ่านใหม่', voluntary: 'เปลี่ยนรหัสผ่าน', card: 'รหัสผ่านชั่วคราว', current: 'รหัสผ่านปัจจุบัน',
+      cardEmpty: 'กรุณาพิมพ์รหัสผ่านชั่วคราว', cardWrong: 'รหัสผ่านนี้ไม่ใช่รหัสผ่านชั่วคราว กรุณาตรวจสอบแล้วลองอีกครั้ง',
+      same: 'กรุณาตั้งรหัสผ่านใหม่ที่ไม่ซ้ำกับรหัสผ่านชั่วคราว', short: 'รหัสผ่านนี้ยังสั้นเกินไป ใช้อย่างน้อย 10 ตัวอักษร',
+      saved: 'บันทึกรหัสผ่านใหม่แล้ว รหัสผ่านชั่วคราวใช้ไม่ได้อีกต่อไป', changed: /^เปลี่ยนรหัสผ่านแล้ว/, cont: 'ไปต่อ', back: 'กลับ', cancel: 'ยกเลิก',
     };
     const slot = ['desktop','tablet','phone'].indexOf(info.project.name) * 2 + (locale === 'th' ? 1 : 0) + 6 * info.repeatEachIndex;
     const teacher = freshFirstLoginTeacher(slot);

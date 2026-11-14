@@ -22,6 +22,7 @@ test('release busy or unauthorized never deletes accounts',async()=>{
  }
 });
 const body=()=>({request_id:key(3),class:{id:key(4),name:'Synthetic class',teacher_id:null,learning_platform:'ours',branch:'Samyan'},parent_consent_confirmed:true,
+ family_consents:[{parent_email:'parent@example.test',row_ids:[key(5)],confirmed:true}],
  pupils:[{row_id:key(5),display_name:'Synthetic pupil',username:'synthetic.pupil',temporary_password:'ABCDEFGH2345',parent_email:'parent@example.test',parent_password:'ABCDEFGH2346'}]});
 function fixture({lostCreate=false,lostFinish=false,conflict=false}={}) {
  const calls=[],users=new Map(),done=new Map();let creates=0,firstFinish=lostFinish;
@@ -34,6 +35,7 @@ function fixture({lostCreate=false,lostFinish=false,conflict=false}={}) {
    const row={row_id:args.p_row,student_id:args.p_student,status:'complete',parent_status:args.p_parent?'created':'none'};done.set(args.p_row,row);
    if(firstFinish){firstFinish=false;throw new Error('lost response');}return {data:row};
   }
+  if(name==='record_class_setup_consents')return {data:null};
   if(name==='end_class_setup')return {data:null};
   throw new Error('unexpected RPC');
  },auth:{admin:{createUser:async args=>{
@@ -45,8 +47,105 @@ test('default-off parent feature fails before any side effect',async()=>{
  const f=fixture();await assert.rejects(setupClass(f.client,actor,body(),{studentDomain:settings.studentDomain}),/direct_parent_link_disabled/);assert.equal(f.calls.length,0);
 });
 test('parent consent and configured version are mandatory',()=>{
- assert.throws(()=>normalizeSetup({...body(),parent_consent_confirmed:false},settings),/parent_consent_required/);
+ assert.throws(()=>normalizeSetup({...body(),family_consents:undefined},settings),/parent_consent_required/);
  assert.throws(()=>normalizeSetup(body(),{...settings,parentConsentVersion:''}),/direct_parent_link_disabled/);
+});
+function familiesBody() {
+ const b=body();
+ b.pupils.push({...b.pupils[0],row_id:key(6),username:'synthetic.sibling'},
+  {...b.pupils[0],row_id:key(7),username:'synthetic.other',parent_email:'other@example.test'},
+  {...b.pupils[0],row_id:key(8),username:'synthetic.unlinked',parent_email:''});
+ b.family_consents=[{parent_email:'parent@example.test',row_ids:[key(5),key(6)],confirmed:true},
+  {parent_email:'other@example.test',row_ids:[key(7)],confirmed:true}];
+ return b;
+}
+test('each family explicitly confirms its exact children without needing the legacy flag',()=>{
+ const b=familiesBody();delete b.parent_consent_confirmed;
+ const normalized=normalizeSetup(b,settings);
+ assert.equal(normalized.parent_consent_confirmed,true);
+ assert.equal(normalized.family_consents.length,2);
+ b.parent_consent_confirmed=false;b.consent_version='client-forged';b.parentConsentVersion='client-forged';
+ assert.deepEqual(normalizeSetup(b,settings),normalized);
+ assert.equal(normalized.consent_version,settings.parentConsentVersion);
+});
+test('malformed or incomplete family consent fails before any RPC or Auth side effect',async()=>{
+ const mutations=[
+  b=>delete b.family_consents,
+  b=>b.family_consents=[],
+  b=>b.family_consents=null,
+  b=>b.family_consents={},
+  b=>b.family_consents.pop(),
+  b=>b.family_consents.push({...b.family_consents[0]}),
+  b=>b.family_consents[1]={...b.family_consents[0],parent_email:' PARENT@EXAMPLE.TEST '},
+  b=>b.family_consents[1].parent_email='unknown@example.test',
+  b=>b.family_consents[0].parent_email='',
+  b=>b.family_consents[0].parent_email=42,
+  b=>b.family_consents[0]=null,
+  b=>b.family_consents[0]=[],
+  b=>delete b.family_consents[0].confirmed,
+  b=>b.family_consents[0].confirmed=false,
+  b=>b.family_consents[0].confirmed='true',
+  b=>b.family_consents[0].confirmed=1,
+  b=>delete b.family_consents[0].row_ids,
+  b=>b.family_consents[0].row_ids=key(5),
+  b=>b.family_consents[0].row_ids=[],
+  b=>b.family_consents[0].row_ids=[key(5)],
+  b=>b.family_consents[0].row_ids=[key(5),key(6),key(7)],
+  b=>b.family_consents[0].row_ids=[key(5),key(5)],
+  b=>b.family_consents[0].row_ids=[key(5),key(7)],
+  b=>b.family_consents[0].row_ids=[key(5),key(8)],
+  b=>b.family_consents[0].row_ids=[key(5),key(99)],
+  b=>b.family_consents[0].row_ids=[key(5),null],
+  b=>b.family_consents[0].row_ids=[key(5),` ${key(6)} `],
+ ];
+ for (const [index,mutate] of mutations.entries()) {
+  const b=familiesBody(),f=fixture();mutate(b);
+  await assert.rejects(setupClass(f.client,actor,b,settings),error=>error.message==='parent_consent_required' && error.status===400,`case ${index}`);
+  assert.equal(f.calls.length,0,`case ${index}`);
+ }
+});
+test('consent ordering and email casing normalize to the same retry digest',async()=>{
+ const b=familiesBody(),f=fixture();await setupClass(f.client,actor,b,settings);
+ const original=normalizeSetup(b,settings);
+ b.family_consents.reverse();b.family_consents[1].row_ids.reverse();
+ b.family_consents.forEach(c=>{c.parent_email=` ${c.parent_email.toUpperCase()} `;});
+ b.pupils[0].parent_email=' PARENT@EXAMPLE.TEST ';
+ assert.deepEqual(normalizeSetup(b,settings),original);
+ assert.deepEqual(original.family_consents.map(c=>c.parent_email),['other@example.test','parent@example.test']);
+ assert.deepEqual(original.family_consents[1].row_ids,[key(5),key(6)]);
+ const g=fixture();await setupClass(g.client,actor,b,settings);
+ assert.equal(g.calls.find(([n])=>n==='begin_class_setup')[1].p_hash,f.calls.find(([n])=>n==='begin_class_setup')[1].p_hash);
+});
+test('family ticks are stored by email digest before any account is made',async()=>{
+ const f=fixture();await setupClass(f.client,actor,familiesBody(),settings);
+ const names=f.calls.map(([n])=>n),recorded=f.calls.find(([n])=>n==='record_class_setup_consents');
+ assert(names.indexOf('record_class_setup_consents')>names.indexOf('begin_class_setup'));
+ assert(names.indexOf('record_class_setup_consents')<names.indexOf('createUser'));
+ assert.equal(names.filter(n=>n==='record_class_setup_consents').length,1);
+ assert.equal(recorded[1].p_version,settings.parentConsentVersion);assert.equal(recorded[1].p_actor,actor.id);
+ assert.equal(recorded[1].p_consents.length,2);
+ assert(!JSON.stringify(recorded[1]).includes('@'));
+ const finishKeys=new Set(f.calls.filter(([n,a])=>n==='finish_class_setup_row'&&a.p_parent_key).map(([,a])=>a.p_parent_key));
+ assert.deepEqual(new Set(recorded[1].p_consents.map(c=>c.parent_key)),finishKeys);
+ assert.deepEqual(recorded[1].p_consents.find(c=>c.row_ids.length===2).row_ids,[key(5),key(6)]);
+});
+test('no family tick call without parents, and a refused tick makes no accounts',async()=>{
+ const f=fixture(),b=body();b.pupils[0].parent_email='';delete b.pupils[0].parent_password;b.family_consents=[];
+ await setupClass(f.client,actor,b,settings);assert(!f.calls.some(([n])=>n==='record_class_setup_consents'));
+ const g=fixture(),rpc=g.client.rpc;g.client.rpc=async(name,args)=>name==='record_class_setup_consents'?(g.calls.push([name,args]),{error:{code:'40001'}}):rpc(name,args);
+ await assert.rejects(setupClass(g.client,actor,body(),settings),/setup_changed/);
+ assert.equal(g.creates,0);assert(g.calls.some(([n])=>n==='end_class_setup'));
+});
+test('no-parent setup permits only omitted or empty consent and never trusts the aggregate',()=>{
+ for (const pupils of [[],[{...body().pupils[0],parent_email:''}]]) {
+  for (const consents of [undefined,[]]) {
+   const b={...body(),pupils,family_consents:consents};
+   const normalized=normalizeSetup(b,{studentDomain:settings.studentDomain});
+   assert.deepEqual(normalized.family_consents,[]);
+   assert.equal(normalized.parent_consent_confirmed,false);assert.equal(normalized.consent_version,null);
+  }
+  assert.throws(()=>normalizeSetup({...body(),pupils},settings),/parent_consent_required/);
+ }
 });
 test('cards must have exactly twelve approved characters and both character kinds',()=>{
  for(const pass of ['short','abcdefghijkl','ABCDEFGHIJKL','234567892345','ABCDEFGH234!']){
@@ -79,7 +178,7 @@ test('unknown/conflicting parent is not adopted and no pupil Auth is created',as
  const f=fixture({conflict:true});const r=await setupClass(f.client,actor,body(),settings);assert.equal(r.ok,false);assert.equal(f.creates,0);assert.equal(r.rows[0].code,'operation_failed');
 });
 test('no-login pupils use stable owned addresses, discarded passwords and a long ban',async()=>{
- const f=fixture(),b=body();b.class.learning_platform='algonova';b.pupils[0].parent_email='';delete b.pupils[0].parent_password;
+ const f=fixture(),b=body();b.class.learning_platform='algonova';b.family_consents=[];b.pupils[0].parent_email='';delete b.pupils[0].parent_password;
  const result=await setupClass(f.client,actor,b,settings);assert.equal(result.ok,true);
  const args=f.calls.find(([n])=>n==='createUser')[1];assert.equal(args.email_confirm,false);assert.equal(args.ban_duration,'876000h');
  assert.equal(args.app_metadata.account_kind,'nonlogin');assert(!args.email.includes('synthetic.pupil'));assert.notEqual(args.password,b.pupils[0].temporary_password);
@@ -91,7 +190,7 @@ test('busy or changed claim is not converted into partial row success',async()=>
  }
 });
 test('parent feature is not required for class-only setup',async()=>{
- const f=fixture(),b=body();b.pupils=[];assert.equal((await setupClass(f.client,actor,b,{studentDomain:settings.studentDomain})).ok,true);assert.equal(f.creates,0);
+ const f=fixture(),b=body();b.pupils=[];b.family_consents=[];assert.equal((await setupClass(f.client,actor,b,{studentDomain:settings.studentDomain})).ok,true);assert.equal(f.creates,0);
 });
 
 test('preflight conflict is a structured safe-to-edit error before class or Auth creation',async()=>{
@@ -117,7 +216,7 @@ test('request hashes differ when an in-memory temporary credential changes',asyn
 
 test('receipt receives the validated row count including class-only setup',async()=>{
  for (const count of [0,1]) {
-  const f=fixture(),b=body();if(count===0)b.pupils=[];
+  const f=fixture(),b=body();if(count===0){b.pupils=[];b.family_consents=[];}
   b.class.setup_row_count=25;
   await setupClass(f.client,actor,b,settings);
   const begin=f.calls.find(([name])=>name==='begin_class_setup')[1];

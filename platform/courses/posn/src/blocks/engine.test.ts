@@ -44,3 +44,22 @@ describe('runProgram: the block workspace runner', () => {
     expect(programLines(save(program([], chain(print(text('hi')), print(num(2))))))).toBe('print "hi"\nprint 2');
   });
 });
+describe('the Scratch look palette and words (Stage FIX, Relief 27 Oct 20:41)', async () => {
+  const { CATEGORY_TH, stageSays, toolboxFor, toolboxes } = await import('./engine.tsx');
+  it('names the category column in the lesson language; the Blockly look keeps its English palette', () => {
+    const names = (locale: 'en' | 'th') => toolboxFor('scratch', locale).contents.map(each => (each as { name: string; kind: string }));
+    expect(names('en').map(each => each.name)).toEqual(['Motion', 'Looks', 'Pen', 'Control', 'Operators', 'Variables']);
+    expect(names('th').map(each => each.name)).toEqual(['การเคลื่อนที่', 'รูปลักษณ์', 'ปากกา', 'ควบคุม', 'ตัวดำเนินการ', 'ตัวแปร']);
+    expect(names('th').every(each => each.kind === 'scratch_category')).toBe(true);
+    expect(Object.keys(CATEGORY_TH)).toHaveLength(6);
+    expect(toolboxFor('blockly', 'th')).toBe(toolboxes.blockly);
+  });
+  it('says the ribbon in plain words, with no English in the Thai', () => {
+    for (const verdict of ['run', 'pass', 'notyet'] as const) {
+      for (const miss of [undefined, { got: 'x: 0, y: 0, direction: 90\n', want: ['x: 10, y: 0, direction: 90\n'] }]) {
+        expect(stageSays(verdict, 'posn-hkico-x', 'step', 'th', miss)).not.toMatch(/[A-Za-z]/);
+        expect(stageSays(verdict, 'posn-hkico-x', 'step', 'en', miss)).not.toMatch(/printed|output/i);
+      }
+    }
+  });
+});

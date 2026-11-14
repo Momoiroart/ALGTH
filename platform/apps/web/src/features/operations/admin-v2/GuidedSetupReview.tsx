@@ -7,11 +7,13 @@ import { useEffect, useRef } from 'react';
 export type SetupReviewDetails = {
   name: string; code: string; branch: string; teacher: string; platform: string;
   starts: string; ends: string; meetings: number; time: string; minutes: number; room: string;
+  modeLabel?: string;
+  estimatedPay?: { amount: number; perMinutes: number; total: number; confirmed: boolean } | null;
 };
 
 /** A confirmation of this request only; later course/booking stages are never implied saved. */
-export function GuidedSetupReview({ details, pupils, chosenDates, onEdit, disabled }: {
-  details: SetupReviewDetails; pupils: SetupPupil[]; chosenDates: boolean;
+export function GuidedSetupReview({ details, pupils, joined = [], chosenDates, onEdit, disabled }: {
+  details: SetupReviewDetails; pupils: SetupPupil[]; joined?: string[]; chosenDates: boolean;
   onEdit: (step: number) => void; disabled: boolean;
 }) {
   const { locale } = useAuth();
@@ -33,14 +35,17 @@ export function GuidedSetupReview({ details, pupils, chosenDates, onEdit, disabl
     </dl>
     <div className="guided-setup-review-section"><h4>{t.steps[1]}</h4>{edit(1, t.editSchedule)}</div>
     {booking ? <dl>
+      {details.modeLabel && <><dt>{t.schedulePattern}</dt><dd>{details.modeLabel}</dd></>}
       <dt>{t.dates}</dt><dd>{date(details.starts)} — {date(details.ends)}</dd>
       <dt>{t.meetings}</dt><dd>{t.meetingLine(details.meetings, details.time, details.minutes, details.room || t.roomLater)}</dd>
+      {details.estimatedPay && <><dt>{t.payEstimate}</dt><dd><strong>{t.payRateLine(details.estimatedPay.amount, details.estimatedPay.perMinutes, details.estimatedPay.total)}</strong></dd></>}
     </dl> : <p>{t.noBookings}</p>}
     <div className="guided-setup-review-section"><h4>{t.pupils}</h4>{edit(2, t.editPupils)}</div>
     {pupils.length ? <ul>{pupils.map(pupil => <li key={pupil.row_id}>
       <strong>{pupil.display_name}</strong>{pupil.username && <span>{pupil.username}</span>}
       {pupil.parent_email && <span>{pupil.parent_email}</span>}
     </li>)}</ul> : <p>{t.noPupils}</p>}
+    {joined.map(email => <p key={email}>{t.joinedFamily(email)}</p>)}
     <h4>{t.stages}</h4><ol><li>{t.saveClass}</li>{!!pupils.length && <li>{t.savePupils}</li>}{booking && <li>{t.bookDates(details.meetings)}</li>}</ol>
   </section>;
 }

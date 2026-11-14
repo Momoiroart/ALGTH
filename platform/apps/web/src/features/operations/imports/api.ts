@@ -104,11 +104,11 @@ export const importApi: ImportApi = {
     return { items: result.items.map(batch), nextCursor: result.next_cursor ? JSON.stringify(result.next_cursor) : null, totalCount: result.total_count };
   },
   async loadBatch(id, args) { return batch(await call('get_import_batch', { p_batch: id }, args?.signal)); },
-  async listRows(batchId, { filter, cursor, signal }) {
+  async listRows(batchId, { filter, cursor, problemCode, limit, signal }) {
     const result = await call('list_import_rows', {
-      p_batch: batchId, p_limit: 50, p_after_record: cursor ? Number(cursor) : 1,
+      p_batch: batchId, p_limit: limit ?? 50, p_after_record: cursor ? Number(cursor) : 1,
       p_has_problems: filter === 'needs_review' ? true : filter === 'parsed' ? false : null,
-      p_problem_code: null, p_disposition: filter === 'skipped' ? 'skip' : filter === 'all' ? null : 'pending',
+      p_problem_code: problemCode ?? null, p_disposition: filter === 'skipped' ? 'skip' : filter === 'all' ? null : 'pending',
     }, signal);
     return { items: result.items.map(summary), nextCursor: result.next_cursor == null ? null : String(result.next_cursor), totalCount: result.total_count };
   },

@@ -141,7 +141,20 @@ export async function mountMeadow3D(canvas: HTMLCanvasElement, urls: MeadowModel
   stage.onFrame(() => { const now = performance.now(); const dt = Math.min(0.05, (now - last) / 1000); last = now; environment?.idle(dt); wun.advance(dt); for (const each of slimes) each.cast.advance(dt); });
   stage.idle(() => undefined);
   let laid = '';
+  // Relief 31 Oct 19:32 gate hook, nothing visible: Wun's whole body as a screen box, canvas.dataset.wunBox = "x y w h" in
+  // CSS px from the canvas's top left (to 0.1 px), not clamped, so a cut head or foot shows; written only when it changes.
+  const wunBounds = new THREE.Box3(), corner = new THREE.Vector3(); let boxed = '';
+  const tenth = (value: number) => Math.round(value * 10) / 10;
   stage.onFrame(() => {
+    if (canvas.dataset && !wunBounds.setFromObject(wun.root).isEmpty()) {
+      let left = Infinity, top = Infinity, right = -Infinity, bottom = -Infinity;
+      for (let i = 0; i < 8; i++) {
+        const at = stage.project(corner.set(i & 1 ? wunBounds.max.x : wunBounds.min.x, i & 2 ? wunBounds.max.y : wunBounds.min.y, i & 4 ? wunBounds.max.z : wunBounds.min.z));
+        if (at) { left = Math.min(left, at.x); right = Math.max(right, at.x); top = Math.min(top, at.y); bottom = Math.max(bottom, at.y); }
+      }
+      const box = left <= right ? `${tenth(left)} ${tenth(top)} ${tenth(right - left)} ${tenth(bottom - top)}` : '';
+      if (box && box !== boxed) { boxed = box; canvas.dataset.wunBox = box; }
+    }
     const layout: MeadowLayout = { slimes: slimes.map(each => stage.project(new THREE.Vector3(each.cast.root.position.x, 1.0, each.cast.root.position.z)) ?? { x: -999, y: -999 }), wun: stage.project(new THREE.Vector3(0, 1.7, WUN_Z)) ?? undefined };
     // No layout before the slimes are in (Relief 18:24 P2 3): the flat slimes stay until the ring is drawn.
     if (!layout.slimes.length) return;

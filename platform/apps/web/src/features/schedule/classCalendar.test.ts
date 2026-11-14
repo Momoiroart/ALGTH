@@ -19,7 +19,7 @@ import { scheduleClasses, StudentSchedule } from './StudentSchedule';
 
 // The parent's class calendar and the learner's My schedule (Owner 5-6 Oct): the staff Week's look on both, black for a
 // cancelled class, nothing of the staff's controls, and no child's name in a calendar (data rule 27). Synthetic values
-// only. "Now" is Wednesday 7 October 2026, 10:00 in Bangkok; that week runs from Sunday the 4th to Saturday the 10th.
+// only. "Now" is Wednesday 7 October 2026, 10:00 in Bangkok; that week runs from Monday the 5th to Sunday the 11th (Monday first since 13 Nov).
 const state = vi.hoisted(() => ({
   locale: 'en' as 'en' | 'th', mode: 'ready' as 'ready' | 'loading' | 'error', child: 'CHILD_CANARY Nong Synthetic',
   sessions: [] as Record<string, unknown>[], rooms: [] as Record<string, unknown>[], classes: [] as { id: string; name: string; branch?: string }[],
@@ -137,7 +137,7 @@ describe.each(locales)('the calendar in %s', (locale, family, learner) => {
       expect(html).toContain(`<h3 class="fam-calendar-list-title sched-list-title">${t.weekList}</h3>`);
       expect(html).toContain(`<p class="sched-note">${t.weekNote}</p>`);
     }
-    if (locale === 'en') expect(parent('week')).toContain('<strong aria-live="polite">4 Oct – 10 Oct 2026</strong>');
+    if (locale === 'en') expect(parent('week')).toContain('<strong aria-live="polite">5 Oct – 11 Oct 2026</strong>');
   });
   it('Week: nothing to show says so kindly; loading and a failure with a way to try again', () => {
     state.sessions = [];
@@ -215,16 +215,16 @@ describe('what the calendar reads', () => {
       ['rooms', 'select', 'id,name,branch'], ['rooms', 'in', 'id', ['room-sy', 'room-on']],
     ]);
     parent('week');
-    expect(state.queries[1].queryKey).toEqual(['family-calendar', 'viewer', 'c1,c2', '2026-10-02T17:00:00.000Z', 'week']);
+    expect(state.queries[1].queryKey).toEqual(['family-calendar', 'viewer', 'c1,c2', '2026-10-03T17:00:00.000Z', 'week']);
   });
-  it('Week asks for the same two tables, by the given class ids only, one day before Sunday to the end of Saturday', async () => {
+  it('Week asks for the same two tables, by the given class ids only, one day before Monday to the end of Sunday', async () => {
     student();
     const query = state.queries.find(item => item.queryKey[0] === 'student-schedule')!;
-    expect(query.queryKey).toEqual(['student-schedule', 'viewer', 'c1,c2', '2026-10-02T17:00:00.000Z', 'week']);
+    expect(query.queryKey).toEqual(['student-schedule', 'viewer', 'c1,c2', '2026-10-03T17:00:00.000Z', 'week']);
     calls.length = 0; await query.queryFn();
     expect(calls.map(call => call.slice(0, 2).join('.'))).toEqual(['sessions.select', 'sessions.in', 'sessions.gte', 'sessions.lt', 'sessions.order', 'rooms.select', 'rooms.in']);
     expect(calls[1]).toEqual(['sessions', 'in', 'class_id', ['c1', 'c2']]);
-    expect([calls[2][3], calls[3][3]]).toEqual(['2026-10-02T17:00:00.000Z', '2026-10-10T17:00:00.000Z']);
+    expect([calls[2][3], calls[3][3]]).toEqual(['2026-10-03T17:00:00.000Z', '2026-10-11T17:00:00.000Z']);
   });
   it('neither the learner’s nor the parent’s page reads the staff’s cancel reason (Owner, 8 Oct)', async () => {
     student();

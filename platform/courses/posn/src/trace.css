@@ -4,7 +4,10 @@
 .trace-player p,.trace-player li,.trace-player dd{line-height:1.7}
 .trace-player :where(h2,h3,h4){margin:0;letter-spacing:normal;line-height:1.5}
 .trace-player h2{font-size:22px}.trace-player h3{font-size:18px}.trace-player h4{font-size:16px}
-.trace-player code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.95em}
+/* The kit's zone heads (P1) keep the kit's size, the same as the stage head and the T1 mock's equal zone heads; the 22 px
+   page heading above is not theirs (P1·B: the loading frame and the lesson heads now match). */
+.trace-player .kit-zone-title{font-size:var(--type-body)}
+.trace-player code{font-family:var(--font-code);font-size:.95em}
 .trace-player :where(p,li,dd) code{background:var(--color-background);border:1px solid var(--color-border);border-radius:6px;padding:0 4px}
 .trace-status{padding:16px}
 /* Hidden means hidden, whatever display a class sets (a closed tool, the hint not shown: one at a time). */
@@ -16,16 +19,22 @@
 /* Focus: 3 px primary ring, never removed. */
 .trace-player :where(a,button,input,textarea,summary,[tabindex]):focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
 
-/* Buttons: >= 44 x 44 px, 8 px gaps, words + icon. */
+/* Buttons: >= 48 x 48 px, 8 px gaps, words + icon. A1 (the Owner 30 Oct lesson plan: "buttons look like plain text"): every
+   button reads as a button. The second kind is white with a 2 px primary edge; the main one (data-primary or .primary) is
+   solid with a pressed-key shadow; one solid button per row. */
 .trace-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.trace-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:var(--target-size);min-width:var(--target-size);padding:8px 16px;border:1px solid transparent;border-radius:var(--radius-control);background:var(--color-primary-soft);color:var(--color-primary);font:inherit;font-weight:800;line-height:1.3;text-align:center;cursor:pointer;touch-action:manipulation}
-.trace-btn:hover{border-color:var(--color-primary)}
-.trace-btn:active{background:var(--color-surface)}
-.trace-btn[data-primary]{background:var(--color-primary);color:var(--trace-on-primary);border-color:var(--color-primary)}
+.trace-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:max(48px,var(--target-size));min-width:max(48px,var(--target-size));padding:8px 16px;border:2px solid var(--color-primary);border-radius:12px;background:var(--color-surface);color:var(--color-primary);font:inherit;font-weight:800;line-height:1.3;text-align:center;cursor:pointer;touch-action:manipulation}
+.trace-btn:hover{background:var(--color-primary-soft)}
+.trace-btn:active{background:var(--color-primary-soft);transform:translateY(1px)}
+.trace-btn:is([data-primary],.primary){background:var(--color-primary);color:var(--trace-on-primary);border-color:var(--color-primary);box-shadow:0 3px 0 color-mix(in srgb,var(--color-primary) 62%,#000)}
+.trace-btn:is([data-primary],.primary):hover{background:color-mix(in srgb,var(--color-primary) 88%,#000)}
 .trace-btn[aria-pressed=true]{background:var(--color-primary);color:var(--trace-on-primary);border-color:var(--color-primary)}
-.trace-btn[data-primary]:active,.trace-btn[aria-pressed=true]:active{opacity:.85}
-.trace-btn:disabled,.trace-btn[aria-disabled=true]{opacity:.5;cursor:not-allowed}
-.trace-btn:disabled:hover,.trace-btn[aria-disabled=true]:hover{border-color:transparent}
+.trace-btn:is([data-primary],.primary):active{box-shadow:0 1px 0 color-mix(in srgb,var(--color-primary) 62%,#000);transform:translateY(2px)}
+.trace-btn[aria-pressed=true]:active{opacity:.85}
+.trace-btn:disabled,.trace-btn[aria-disabled=true]{opacity:.5;cursor:not-allowed;box-shadow:none;transform:none}
+.trace-btn:disabled:hover,.trace-btn[aria-disabled=true]:hover{background:var(--color-surface)}
+.trace-btn:is([data-primary],.primary):is(:disabled,[aria-disabled=true]):hover{background:var(--color-primary)}
+@media(prefers-reduced-motion:reduce){.trace-btn:active,.trace-btn:is([data-primary],.primary):active{transform:none}}
 .trace-btn svg{flex:none}
 .trace-chip{display:inline-flex;align-items:center;min-height:28px;padding:2px 10px;border:1px solid var(--color-muted);border-radius:999px;font-size:14px;font-weight:700;color:var(--color-ink);background:var(--color-surface)}
 .trace-error{color:var(--color-ink);font-weight:800}
@@ -109,7 +118,7 @@
    space), then it scrolls sideways; a smaller font on phones. Scroll shadows (covers that move
    with the text over shadows that stay put) show when text is hidden at either side, because an overlay scrollbar
    only appears on hover or scroll. */
-.trace-code-lines{--trace-shade:color-mix(in srgb,var(--color-ink) 28%,transparent);list-style:none;font:clamp(13px,3.6vw,16px)/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;white-space:pre;overflow-x:auto;tab-size:4;max-width:calc(50ch + 72px);margin:0;padding:8px 8px 8px 0;border:1px solid var(--color-border);border-radius:var(--radius-control);color:var(--color-ink);
+.trace-code-lines{--trace-shade:color-mix(in srgb,var(--color-ink) 28%,transparent);list-style:none;font:clamp(13px,3.6vw,16px)/1.5 var(--font-code);white-space:pre;overflow-x:auto;tab-size:4;max-width:calc(50ch + 72px);margin:0;padding:8px 8px 8px 0;border:1px solid var(--color-border);border-radius:var(--radius-control);color:var(--color-ink);
   background:linear-gradient(to right,var(--color-background) 40%,transparent) left/24px 100% no-repeat local,linear-gradient(to left,var(--color-background) 40%,transparent) right/24px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,var(--trace-shade),transparent) left/12px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,var(--trace-shade),transparent) right/12px 100% no-repeat scroll,var(--color-background)}
 .trace-code-lines li{display:flex;align-items:baseline;min-height:24px;line-height:1.5;border-left:4px solid transparent}
 .trace-code-lines li[data-current]{background:var(--color-primary-soft);border-left-color:var(--color-primary)}
@@ -126,7 +135,7 @@
 .trace-table tbody th{font-size:14px;font-weight:700;line-height:1.3}
 .trace-table tbody th small{display:block;font-weight:600;color:var(--color-muted)}
 .trace-table tr[data-example] :where(th,td){background:var(--color-background)}
-.trace-table td>span[translate]{font:16px/1.2 ui-monospace,Consolas,monospace}
+.trace-table td>span[translate]{font:16px/1.2 var(--font-code)}
 /* The round column never gets narrower than "Round 10" (a percentage alone breaks the word on a narrow working space). */
 .trace-col-round{width:max(16%,58px)}
 .trace-col-head{display:grid;justify-items:center;gap:2px;line-height:1.3}
@@ -134,7 +143,7 @@
 /* No label under 13 px, Thai under 14 px (brief B12): the table's small words were 11.7 px. */
 .trace-table small{font-size:13px}.trace-table small:lang(th){font-size:14px}
 .trace-col-head code{background:none;border:0;padding:0}
-.trace-table input{width:100%;min-height:44px;font:16px/1.2 ui-monospace,"Cascadia Mono",Consolas,monospace;text-align:center;border:1px solid var(--color-muted);border-radius:8px;background:var(--color-surface);color:var(--color-ink);padding:0 2px}
+.trace-table input{width:100%;min-height:44px;font:16px/1.2 var(--font-code);text-align:center;border:1px solid var(--color-muted);border-radius:8px;background:var(--color-surface);color:var(--color-ink);padding:0 2px}
 .trace-table input::placeholder{color:var(--color-muted);opacity:1;font-size:14px}
 .trace-table [data-flag] input{border:3px dashed var(--color-ink)}
 .trace-flag,.trace-yours{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px;font-size:14px;font-weight:800;line-height:1.3;margin-top:2px}
@@ -163,11 +172,11 @@
 /* One result column of a fixed width on every line (a share of the paper's width, never what the result needs), so the
    inputs line up and never narrow while the learner types; a long result wraps inside it. */
 .trace-calc-lines li{display:grid;grid-template-columns:2.5ch minmax(0,1fr) min(14rem,38%);gap:8px;align-items:center;min-width:0}
-.trace-calc-n{font:14px/1 ui-monospace,"Cascadia Mono",Consolas,monospace;color:var(--color-muted);text-align:end}
-.trace-calc input{width:100%;min-width:0;min-height:44px;font:16px/1.2 ui-monospace,"Cascadia Mono",Consolas,monospace;text-align:start;border:1px solid var(--color-muted);border-radius:8px;background:var(--color-surface);color:var(--color-ink);padding:0 8px}
+.trace-calc-n{font:14px/1 var(--font-code);color:var(--color-muted);text-align:end}
+.trace-calc input{width:100%;min-width:0;min-height:44px;font:16px/1.2 var(--font-code);text-align:start;border:1px solid var(--color-muted);border-radius:8px;background:var(--color-surface);color:var(--color-ink);padding:0 8px}
 .trace-calc-out{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-width:0;font-weight:700;line-height:1.4;color:var(--color-ink)}
 /* A value breaks only when it is longer than the column (a 60-digit product). */
-.trace-calc-out>[translate]{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wrap:anywhere}
+.trace-calc-out>[translate]{font-family:var(--font-code);overflow-wrap:anywhere}
 .trace-calc-out svg{flex:none}
 .trace-calc-out[data-right=true] svg{color:var(--color-primary)}
 .trace-calc-out[data-right=false] svg{color:var(--color-ink)}
@@ -181,31 +190,31 @@
 
 /* Answer box */
 .trace-answer label:not(.trace-check){font-weight:800}
-.trace-answer textarea{width:100%;min-height:96px;font:18px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;border:2px solid var(--color-ink);border-radius:12px;padding:10px;background:var(--color-surface);color:var(--color-ink);resize:vertical;field-sizing:content;max-height:60vh}
+.trace-answer textarea{width:100%;min-height:96px;font:18px/1.5 var(--font-code);border:2px solid var(--color-ink);border-radius:12px;padding:10px;background:var(--color-surface);color:var(--color-ink);resize:vertical;field-sizing:content;max-height:60vh}
 .trace-answer textarea[aria-invalid=true]{border-style:dashed;border-width:3px}
 /* E16 sets answer: one labelled box per part ("4.1 A ∩ B ="), with how the checker reads it underneath. */
 .trace-sets{display:grid;gap:12px;min-width:0;margin:0;padding:0;border:0}
 .trace-sets legend{padding:0;font-weight:800}
 .trace-set{display:grid;gap:4px;min-width:0}
 .trace-set-label{margin-inline-end:4px}
-.trace-set input{width:100%;min-height:var(--target-size);font:18px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;border:2px solid var(--color-ink);border-radius:12px;padding:6px 10px;background:var(--color-surface);color:var(--color-ink)}
+.trace-set input{width:100%;min-height:var(--target-size);font:18px/1.5 var(--font-code);border:2px solid var(--color-ink);border-radius:12px;padding:6px 10px;background:var(--color-surface);color:var(--color-ink)}
 .trace-set input[aria-invalid=true]{border-style:dashed;border-width:3px}
 .trace-set-read{min-height:1.5em;color:var(--color-muted)}
 /* E17 number answer (the box's value, a printed sum): one short box for one whole number. */
-.trace-answer .trace-number{width:100%;max-width:240px;min-height:var(--target-size);font:18px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;border:2px solid var(--color-ink);border-radius:12px;padding:6px 10px;background:var(--color-surface);color:var(--color-ink)}
+.trace-answer .trace-number{width:100%;max-width:240px;min-height:var(--target-size);font:18px/1.5 var(--font-code);border:2px solid var(--color-ink);border-radius:12px;padding:6px 10px;background:var(--color-surface);color:var(--color-ink)}
 .trace-answer .trace-number[aria-invalid=true]{border-style:dashed;border-width:3px}
 /* E19 grid answers: the echo and the worked answer list each part by name (prose), its value as written (code font).
    The lists are also .trace-echo and .trace-output, which come later with a code font and white-space:pre: naming both
    classes wins, so a long part wraps on a phone instead of running out of the card (Relief's 23:52 P2). */
 .trace-echo.trace-echo-parts,.trace-output.trace-worked-parts{list-style:none;white-space:normal;overflow-wrap:anywhere;font:inherit;display:grid;gap:4px}
-.trace-echo-parts span,.trace-worked-parts strong{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+.trace-echo-parts span,.trace-worked-parts strong{font-family:var(--font-code)}
 /* E20 product answers: a grid of number boxes, one per cell (each at least the touch target; four fit a 390px screen),
    and in the worked answer the two printed grids and their product side by side, wrapping on a narrow screen. */
 .trace-matrix{display:grid;gap:8px;min-width:0;margin:0;padding:0;border:0}
 .trace-matrix legend{padding:0;font-weight:800}
 .trace-matrix-boxes{border-collapse:separate;border-spacing:6px;margin:-6px}
 .trace-matrix-boxes td{padding:0}
-.trace-matrix-boxes input{width:3.8em;min-width:var(--target-size);min-height:var(--target-size);font:18px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;text-align:right;border:2px solid var(--color-ink);border-radius:10px;padding:4px 8px;background:var(--color-surface);color:var(--color-ink)}
+.trace-matrix-boxes input{width:3.8em;min-width:var(--target-size);min-height:var(--target-size);font:18px/1.5 var(--font-code);text-align:right;border:2px solid var(--color-ink);border-radius:10px;padding:4px 8px;background:var(--color-surface);color:var(--color-ink)}
 .trace-matrix-boxes input[aria-invalid=true]{border-style:dashed;border-width:3px}
 .trace-matrices{display:flex;flex-wrap:wrap;gap:12px 20px}
 .trace-matrices figure{margin:0}
@@ -268,7 +277,7 @@
    math steps too: hint 2 ends with the output (Relief's 11:42 P2: 2566m Q6 showed the known wrong 13 80). */
 .trace-worked>p,.trace-say p,.trace-math li{white-space:pre-wrap}
 .trace-worked-screen{display:grid;gap:4px;min-width:0}
-.trace-output,.trace-echo{margin:0;padding:8px 12px;overflow-x:auto;font:16px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;white-space:pre;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-surface);color:var(--color-ink)}
+.trace-output,.trace-echo{margin:0;padding:8px 12px;overflow-x:auto;font:16px/1.5 var(--font-code);white-space:pre;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-surface);color:var(--color-ink)}
 
 /* Explain, notebook, source */
 .trace-explain,.trace-notebook{display:grid;gap:12px;padding:16px;background:var(--color-surface);border:1px solid var(--color-border);border-radius:var(--radius-card);min-width:0}
@@ -287,25 +296,53 @@
 .trace-trap-tile h4 svg{flex:none;color:var(--color-primary)}
 .trace-trap-tile p{margin:0;line-height:1.6;overflow-wrap:anywhere}
 .trace-trap-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}.trace-trap-line span{font-weight:800;color:var(--color-muted)}
-.trace-trap code{font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:.95em}
+.trace-trap code{font-family:var(--font-code);font-size:.95em}
 .trace-trap-tile p code{background:var(--color-surface);border:1px solid var(--color-border);border-radius:6px;padding:0 4px;color:var(--color-ink)}
-/* M6 (§9): the review as cards, shared by Explain and the step player's done screen. Remember leads with a heavier edge;
-   the habits and this question's example sit side by side where two fit. Thai runs at line height 1.7 and wraps only
-   between words (line-break:strict; no overflow-wrap:anywhere inside the cards' prose). */
-.review-cards{display:grid;gap:12px;min-width:0}
-.review-pair{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:12px}
-.review-card{display:grid;gap:8px;align-content:start;min-width:0;padding:14px 16px;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-background);color:var(--color-ink)}
-.review-card h3{display:flex;align-items:center;gap:8px;margin:0;font-size:18px;line-height:1.5}
-.review-card h3 svg{flex:none;color:var(--color-primary)}
+/* M6 (§9) as the card 8 mock: the review as numbered cards, shared by Explain and the step player's done screen. 3 columns
+   on PC, 2 on a tablet, 1 on a phone. Each card has its colour bar on top and its number in a circle of that colour (a CSS
+   counter, so "before a test" numbers what it keeps); Try at home has no number. Each card is named by its heading, never
+   by its colour. Thai runs at line height 1.7 and wraps only between words (line-break:strict; no overflow-wrap:anywhere
+   inside the cards' prose). */
+.review-cards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;align-items:start;min-width:0;counter-reset:review}
+@media (max-width:1023px){.review-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:599px){.review-cards{grid-template-columns:minmax(0,1fr);gap:10px}}
+.review-card{--c:var(--color-border);--on:#fff;display:grid;gap:8px;align-content:start;min-width:0;padding:14px 16px;border:1px solid var(--color-border);border-top:6px solid var(--c);border-radius:16px;background:var(--color-background);color:var(--color-ink)}
+@media (max-width:599px){.review-card{padding:10px 12px}}
+.review-card h3,.review-deck-card .review-card>h4:first-child{display:flex;align-items:center;gap:8px;margin:0;font-size:18px;line-height:1.5}
+.review-card h4{margin:4px 0 0;font-size:16px;line-height:1.5;font-weight:800}
+.review-card:not([data-kind=home]){counter-increment:review}
+/* Card 8's review deck on the lessons page: each passed lesson's heading, then its Remember and Watch out stacked, numbered
+   as in the lesson (their titles are h4 under the lesson's h3). */
+.review-deck-card{display:grid;gap:10px;min-width:0}.review-deck-card>h3{margin:0;font-size:18px;line-height:1.5}
+.review-deck-card .review-cards{grid-template-columns:minmax(0,1fr);gap:10px}
+.review-card:not([data-kind=home])>h3::before,.review-deck-card .review-card>h4:first-child::before{content:counter(review);content:counter(review) / "";display:grid;place-items:center;flex:none;width:28px;height:28px;border-radius:50%;background:var(--c);color:var(--on);font-size:15px;font-weight:800;line-height:1}
 .review-card p,.review-card li,.review-card dd{margin:0;line-height:1.6;overflow-wrap:break-word}
-.review-card[data-kind=remember]{border:2px solid #d97706;background:#fff7e6}
-.review-card[data-kind=remember] h3 svg{color:#b45309}
-[data-theme=dark] .review-card[data-kind=remember]{border-color:#fbbf24;background:color-mix(in srgb,#f59e0b 14%,var(--color-surface))}
-[data-theme=dark] .review-card[data-kind=remember] h3 svg{color:#fbbf24}
+.review-card[data-kind=remember]{--c:#3b5bdb}
+.review-card[data-kind=rule]{--c:#1f7a4d}
+.review-card[data-kind=code]{--c:#ff8c1a;--on:#1b1b1f}
+.review-card[data-kind=trap]{--c:#a8490c}
+.review-card[data-kind=terms]{--c:#9966ff;--on:#1b1b1f}
+[data-theme=dark] .review-card{--on:#111827}
+[data-theme=dark] .review-card[data-kind=remember]{--c:#8da2fb}
+[data-theme=dark] .review-card[data-kind=rule]{--c:#5cc28f}
+[data-theme=dark] .review-card[data-kind=code]{--c:#ffa94d}
+[data-theme=dark] .review-card[data-kind=trap]{--c:#f0915a}
+[data-theme=dark] .review-card[data-kind=terms]{--c:#b794ff}
 .review-card[data-kind=remember] p{font-size:18px;font-weight:600}
+/* Card 8 (Q-M6B-1 a): the lesson's own game as a still under Remember: the friends' end pose on the scene's tint, or a
+   Scratch lesson's stage as its run ends, the card's full width. */
+.review-picture{position:relative;height:132px;border-radius:12px;overflow:hidden;background:var(--color-primary-soft)}
+.review-picture[data-kind=stage]{height:auto;background:none}
+.review-picture .sprite-stage{max-width:none}
+/* Watch out: the trap tile on the mock's warm tint; the rule tile keeps its own. */
+.review-card[data-kind=trap] .trace-trap-tile[data-kind=trap]{background:#fdf0e6}
+[data-theme=dark] .review-card[data-kind=trap] .trace-trap-tile[data-kind=trap]{background:color-mix(in srgb,#a8490c 22%,var(--color-surface))}
 .review-notes{display:grid;gap:6px;margin:0;padding:0;list-style:none}
-/* Code lines need the full width below a laptop, so the code card stacks over the values (Relief M6b minor 1). */
-@media (max-width:1023px){.review-pair[data-kind="code"]{grid-template-columns:1fr}}
+/* The Python review's rule is the lesson's first hint: inside the card it drops the hint's own box. */
+.review-card .py-hint{padding:0;border:0;background:none}
+/* Review columns are narrower than the player: preserve code indentation, but wrap instead of scrolling or clipping. */
+.review-card .py-code{min-width:0;max-width:100%;overflow-x:visible}
+.review-card .py-code code{white-space:pre-wrap;overflow-wrap:anywhere}
 .review-values{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
 .review-values :is(th,td){padding:6px 8px;border-bottom:1px solid var(--color-border);text-align:start;overflow-wrap:anywhere}
 .review-values thead th{color:var(--color-muted);font-weight:600}
@@ -345,7 +382,7 @@
 .trace-boxes>div{display:grid;gap:2px;padding:8px;border:1px solid var(--color-muted);border-radius:12px;background:var(--color-background);text-align:center}
 .trace-boxes>div[data-changed]{outline:3px solid var(--color-primary);outline-offset:-3px}
 .trace-boxes dt code{background:none;border:0;padding:0;font-weight:800}
-.trace-boxes dd{margin:0;font:22px/1.3 ui-monospace,Consolas,monospace;font-weight:800}
+.trace-boxes dd{margin:0;font:22px/1.3 var(--font-code);font-weight:800}
 .trace-boxes dd small{display:block;font:600 14px/1.5 var(--font-body,inherit);color:var(--color-muted)}
 .trace-lamp{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .trace-lamp svg{color:var(--color-primary)}
@@ -368,7 +405,7 @@
 }
 .trace-screen-box{display:grid;gap:4px;min-width:0}
 .trace-screen-box>span{font-weight:800}
-.trace-screen{display:block;background:#10131c;color:#e8f0ff;font:16px/1.5 ui-monospace,Consolas,monospace;border-radius:12px;padding:8px 12px;min-height:44px;white-space:pre-wrap}
+.trace-screen{display:block;background:#10131c;color:#e8f0ff;font:16px/1.5 var(--font-code);border-radius:12px;padding:8px 12px;min-height:44px;white-space:pre-wrap}
 /* "Draw it" (idea 3): the Screen's characters on squared paper, on the same dark screen. Numbered rows and columns;
    a cell with a dotted edge is a space (still dotted when this step printed it), a shaded cell was printed by this step,
    the thick dashed edge is where the next one goes (a border, not an outline: outlines are the focus ring's,
@@ -390,7 +427,7 @@
 .trace-narration{font-weight:700}
 .trace-pause,.trace-quiz-done{font-weight:600}
 .trace-quiz{display:grid;gap:8px;padding:12px;border:2px dashed var(--color-primary);border-radius:var(--radius-control)}
-.trace-quiz input{width:8em;min-height:44px;font:18px/1.2 ui-monospace,Consolas,monospace;text-align:center;border:2px solid var(--color-ink);border-radius:10px;background:var(--color-surface);color:var(--color-ink)}
+.trace-quiz input{width:8em;min-height:44px;font:18px/1.2 var(--font-code);text-align:center;border:2px solid var(--color-ink);border-radius:10px;background:var(--color-surface);color:var(--color-ink)}
 .trace-quiz label{font-weight:800}
 .trace-computer summary{display:list-item;padding:10px 0;line-height:24px;font-weight:800;cursor:pointer}
 .trace-computer caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -400,7 +437,7 @@
 /* E13 bands: each group of the computer's table opens with a "y = 2" row on the soft tint. Ink text only (never muted
    on the tint): at least 4.5:1 with every theme colour, light and dark. The words carry the meaning; the tint and the
    2 px rule only mark where a group starts. It spans the table, so it adds no width at 320 px. */
-.trace-ctable .trace-band th{background:var(--color-primary-soft);color:var(--color-ink);border-top:2px solid var(--color-primary);padding:4px 8px;text-align:start;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace}
+.trace-ctable .trace-band th{background:var(--color-primary-soft);color:var(--color-ink);border-top:2px solid var(--color-primary);padding:4px 8px;text-align:start;font-family:var(--font-code)}
 .trace-ctable .trace-band code{background:none;border:0;padding:0}
 .trace-controls{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:8px 12px max(8px,env(safe-area-inset-bottom));border-top:1px solid var(--color-border)}
 .trace-slider{flex:1 1 160px;min-width:120px;height:var(--target-size);accent-color:var(--color-primary)}
@@ -488,7 +525,7 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-stage-effect{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding-inline:8px;min-width:0;font-size:16px}
 .trace-stage-gets code,.trace-stage-filled{font-weight:700}
 .trace-stage-filled{padding:2px 8px;border-radius:8px;background:var(--color-background);border:1px solid var(--color-border);overflow-wrap:anywhere}
-.trace-stage-value{min-width:2.2em;padding:2px 8px;border-radius:8px;border:2px solid var(--color-ink);text-align:center;font-family:ui-monospace,"Cascadia Mono",Consolas,monospace;font-size:17px}
+.trace-stage-value{min-width:2.2em;padding:2px 8px;border-radius:8px;border:2px solid var(--color-ink);text-align:center;font-family:var(--font-code);font-size:17px}
 .trace-stage-value[data-blank]{border-style:dashed;border-color:var(--color-primary);color:var(--color-primary)}
 .trace-stage-mark{display:inline-flex;align-items:center;gap:4px;font-weight:800;font-size:15px;line-height:20px;border-radius:999px;padding:2px 10px}
 /* Lines other than the chosen one show the mark as its icon (the word stays for screen readers), so a value arriving
@@ -571,24 +608,24 @@ details.trace-computer,.trace-worked{min-width:0}
 /* On a narrow page the title keeps one line: the count of the child's rounds shows on wide pages only (the frame keeps one height). */
 .trace-player:not([data-wide]) .trace-game-count{display:none}
 .trace-game-title{margin:0;font-size:14px;font-weight:800;color:#c3cbe0}
-.trace-game-round{font:800 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#f6c35b;border:1px solid #f6c35b;border-radius:999px;padding:1px 10px}
-.trace-game-check{margin-inline-start:auto;display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:end;font-variant-numeric:tabular-nums;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
+.trace-game-round{font:800 14px var(--font-code);color:#f6c35b;border:1px solid #f6c35b;border-radius:999px;padding:1px 10px}
+.trace-game-check{margin-inline-start:auto;display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:end;font-variant-numeric:tabular-nums;font:700 14px var(--font-code);color:#c3cbe0}
 .trace-game-scene{display:grid;grid-template-columns:repeat(var(--trace-slots),minmax(0,1fr));gap:4px;align-items:end;min-height:150px;padding:34px 4px 6px;border-radius:12px;background:#182036;box-shadow:inset 0 -18px 0 #1e2740}
 .trace-player .trace-game-slot{position:relative;display:grid;justify-items:center;align-content:end;gap:2px;min-width:0;min-height:44px;padding:0;border:0;border-radius:12px;background:none;color:inherit;font:inherit;cursor:pointer}
 .trace-player .trace-game-slot:disabled{cursor:default}
-.trace-player .trace-game .trace-game-tag{font:800 17px ui-monospace,"Cascadia Mono",Consolas,monospace;padding:0 8px;border-radius:8px;background:#0d1424;border:1px solid #3a4768;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.trace-player .trace-game .trace-game-tag{font:800 17px var(--font-code);padding:0 8px;border-radius:8px;background:#0d1424;border:1px solid #3a4768;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .trace-player .trace-game .trace-game-slot[data-target] .trace-game-tag{border:2px dashed #4fd1c5;color:#4fd1c5}
-.trace-game-name{font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
+.trace-game-name{font:700 14px var(--font-code);color:#c3cbe0}
 .trace-game-body{display:block;line-height:0}
 .trace-slime{display:block;overflow:visible}
-.trace-game-bubble{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(180px,calc(100% + 24px));overflow-wrap:anywhere;padding:3px 10px;border-radius:10px;background:#e8ecf7;color:#141a2b;font:800 14px ui-monospace,"Cascadia Mono",Consolas,monospace;z-index:2}
+.trace-game-bubble{position:absolute;bottom:calc(100% + 2px);left:50%;transform:translateX(-50%);width:max-content;max-width:min(180px,calc(100% + 24px));overflow-wrap:anywhere;padding:3px 10px;border-radius:10px;background:#e8ecf7;color:#141a2b;font:800 14px var(--font-code);z-index:2}
 .trace-player .trace-game .trace-game-bubble code{color:#141a2b}
 .trace-game-bubble::after{content:'';position:absolute;left:50%;top:100%;margin-left:-5px;border:5px solid transparent;border-top-color:#e8ecf7}
 .trace-game-huh{position:absolute;top:18px;right:4px;font:800 18px var(--font-body,inherit);color:#ffc98f}
-.trace-game-throw{position:absolute;top:16px;left:50%;font:800 15px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#ffd36e;opacity:0;z-index:3}
+.trace-game-throw{position:absolute;top:16px;left:50%;font:800 15px var(--font-code);color:#ffd36e;opacity:0;z-index:3}
 /* Two lines, always: a longer line (Thai, "Running: ...") never changes the frame height mid-run (plan 1.1 cause 4). */
 .trace-game-says{margin:0;font-weight:800;color:#e8ecf7;line-height:1.5;height:3em;overflow:hidden;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2}
-.trace-game-path{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding-top:22px;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
+.trace-game-path{position:relative;display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding-top:22px;font:700 14px var(--font-code);color:#c3cbe0}
 .trace-player .trace-game-dot{position:relative;min-width:44px;min-height:44px;border-radius:22px;border:2px solid #6b58b8;background:#141a2b;color:#d8ccff;font:inherit;cursor:pointer}
 .trace-player .trace-game-dot[data-walked]{background:#b9a2ff;border-color:#b9a2ff;color:#141a2b}
 .trace-player .trace-game-dot[data-now]{border-color:#4fd1c5;box-shadow:0 0 0 3px rgba(79,209,197,.45)}
@@ -621,7 +658,7 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-jump-pick{display:inline-flex;flex-wrap:wrap;gap:6px}
 .trace-player .trace-jump-btn{min-height:44px;min-width:44px;padding:4px 10px;border-radius:10px;border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-ink);font:inherit;font-weight:700;cursor:pointer}
 .trace-player .trace-jump-btn[aria-pressed=true]{border:2px solid var(--color-primary);background:var(--color-primary-soft)}
-.trace-jump-input{min-height:44px;inline-size:6.5em;padding:4px 8px;border-radius:10px;border:1px solid var(--color-muted);font:700 17px ui-monospace,"Cascadia Mono",Consolas,monospace}
+.trace-jump-input{min-height:44px;inline-size:6.5em;padding:4px 8px;border-radius:10px;border:1px solid var(--color-muted);font:700 17px var(--font-code)}
 .trace-jump-rule{font-weight:700}
 .trace-jump-from{color:var(--color-muted);font-weight:600}
 .trace-jump-sum code{font-weight:800;padding:2px 8px;border-radius:8px;background:var(--color-background);border:1px solid var(--color-border)}
@@ -661,10 +698,13 @@ details.trace-computer,.trace-worked{min-width:0}
 /* An open tool never widens its column (on a wide page the code's width sets it): the tray takes the width it is given. */
 .trace-tools{contain:inline-size}
 /* The deck's tabs (brief 3.8): a warm track, the open tab a white pill with a 1 px edge, bold, and a 3 px ink underline. */
-.trace-tools-bar{display:flex;gap:4px;padding:4px;border-radius:14px;background:#f1ece4}
-.trace-player .trace-tools-bar .trace-tool{flex:1 1 0;flex-direction:column;min-width:44px;min-height:44px;padding:4px 2px;gap:2px;border:1px solid transparent;border-radius:12px;background:none;color:#1b2440;font-size:13px;line-height:1.2;font-weight:600;text-align:center}
+/* A1 (30 Oct): the tabs are the new look's segmented switch (newLook.css .device-segmented): the open tab is the surface
+   with a 2 px primary edge, primary and bold, so it never depends on colour alone. */
+.trace-tools-bar{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--color-tab-track,#f1ece4)}
+.trace-player .trace-tools-bar .trace-tool{flex:1 1 0;flex-direction:column;min-width:44px;min-height:44px;padding:4px 2px;gap:2px;border:2px solid transparent;border-radius:12px;background:none;box-shadow:none;color:var(--color-ink);font-size:13px;line-height:1.2;font-weight:600;text-align:center}
 .trace-player .trace-tools-bar .trace-tool:lang(th){font-size:14px}
-.trace-player .trace-tools-bar .trace-tool[aria-selected=true]{background:#fff;border-color:#8c8576;font-weight:800;box-shadow:inset 0 -3px 0 #1b2440}
+.trace-player .trace-tools-bar .trace-tool:hover{background:color-mix(in srgb,var(--color-surface) 55%,transparent)}
+.trace-player .trace-tools-bar .trace-tool[aria-selected=true]{background:var(--color-surface);border-color:var(--color-primary);color:var(--color-primary);font-weight:800}
 /* Thai has no spaces, so a label could break inside a word ("ผลการ|ส่ง"); keep each word whole, and keep the selected tab's
    underline clear of a second line (Relief 16:16 P3). */
 .trace-player .trace-tools-bar .trace-tool-label:lang(th){word-break:keep-all;overflow-wrap:normal}
@@ -902,11 +942,11 @@ html[data-lite] .trace-game-scene[data-spot] .trace-game-slot:not([data-target])
 /* The new look's Captain Tao still beside the flat train (Student v2 P2). */
 .trace-train-tao{position:relative;flex:none;display:block;width:44px;line-height:0}
 .trace-train-tao .revised-friend-art{width:100%;height:auto}
-.trace-train-engine code{font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
+.trace-train-engine code{font:700 14px var(--font-code);color:#c3cbe0}
 .trace-train-cars{list-style:none;margin:0;padding:0;display:flex;gap:6px}
 .trace-train-car{display:grid;justify-items:center;gap:2px;min-width:44px;padding:6px 6px 4px;border-radius:10px;background:#1b2440;border:2px solid #3a4768}
-.trace-train-letter{font:800 20px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#e8ecf7}
-.trace-train-index{font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
+.trace-train-letter{font:800 20px var(--font-code);color:#e8ecf7}
+.trace-train-index{font:700 14px var(--font-code);color:#c3cbe0}
 .trace-train-car[data-lit]{border-color:#4fd1c5;background:#123a3a}
 .trace-train-car[data-mood=fits]{border-color:#7ee2a0}
 .trace-train-car[data-mood=look]{border-color:#ffc98f;border-style:dashed}
@@ -921,8 +961,8 @@ html[data-lite] .trace-game-scene[data-spot] .trace-game-slot:not([data-target])
 /* The engine's primitives (components/scenes/primitives.tsx; brief R2, R10, B5). Track: the child's committed rounds as
    44 px stones (the one round tracker), a plain dashed next stone, the fog with Mok at its edge, the goal at the far end. */
 .scene-track{position:relative;flex:none;display:flex;align-items:flex-end;gap:6px;padding:26px 8px 6px;min-height:76px}
-.scene-earlier{align-self:center;padding:0 2px;font:700 16px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#4a5570}
-.trace-player .scene-stone{position:relative;z-index:0;flex:none;display:grid;place-items:end center;width:44px;height:44px;padding:0 0 3px;border:0;border-radius:12px;background:none;color:#1b2440;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;cursor:pointer}
+.scene-earlier{align-self:center;padding:0 2px;font:700 16px var(--font-code);color:#4a5570}
+.trace-player .scene-stone{position:relative;z-index:0;flex:none;display:grid;place-items:end center;width:44px;height:44px;padding:0 0 3px;border:0;border-radius:12px;background:none;color:#1b2440;font:700 14px var(--font-code);cursor:pointer}
 .scene-stone::before{content:"";position:absolute;z-index:-1;left:4px;right:4px;bottom:0;height:22px;border-radius:50%;background:#e8e2d4;border:2px solid #b9ad93;box-sizing:border-box}
 .scene-stone[data-state=walked]::before{background:#bfe8c6;border-color:#3f9d55}
 .scene-stone[data-state=look]::before{background:#fff4e5;border:2px dashed #b45309}
@@ -942,7 +982,7 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
 /* Grid (nested loops): a bed per outer round the child wrote, a 44 px plot per committed round. */
 .scene-grid{display:flex;flex-direction:column;gap:6px}
 .scene-bed{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
-.scene-bed-key{min-width:2.5em;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#1b2440}
+.scene-bed-key{min-width:2.5em;font:700 14px var(--font-code);color:#1b2440}
 .trace-player .scene-plot{display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:12px;border:2px solid #b9ad93;background:#efe6d2;color:#1b2440;cursor:pointer}
 .scene-plot[data-state=walked]{border-color:#3f9d55;background:#dff3e2}
 .scene-plot[data-state=look]{border-style:dashed;border-color:#b45309;background:#fff4e5}
@@ -955,11 +995,11 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
 .trace-player .scene-holder{display:grid;justify-items:center;align-content:end;gap:2px;min-width:44px;min-height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
 .trace-player .scene-holder:disabled{cursor:default}
 .scene-holder-art{line-height:0;transform:scale(calc(.8 + .5 * var(--size,.5)));transform-origin:50% 100%}
-.scene-holder-tag{font:800 15px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#1b2440}
+.scene-holder-tag{font:800 15px var(--font-code);color:#1b2440}
 /* The beat (beat.ts): the explorer hops in the act phase; calm devices never get a phase. */
 @media (prefers-reduced-motion:no-preference){.trace-game[data-beat=act] .scene-explorer{animation:scene-hop .42s cubic-bezier(.16,1,.3,1)}}
 @keyframes scene-hop{0%,100%{transform:translateX(-50%)}45%{transform:translate(-50%,-10px)}}
-.trace-journey-gate{position:absolute;right:8px;bottom:6px;display:inline-flex;align-items:center;min-height:44px;max-width:116px;padding:2px 8px;border-radius:12px;border:3px solid #3f9d55;background:#f3fbf4;color:#1b2440;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;overflow-wrap:anywhere}
+.trace-journey-gate{position:absolute;right:8px;bottom:6px;display:inline-flex;align-items:center;min-height:44px;max-width:116px;padding:2px 8px;border-radius:12px;border:3px solid #3f9d55;background:#f3fbf4;color:#1b2440;font:700 14px var(--font-code);overflow-wrap:anywhere}
 .trace-player .trace-journey-gate code{color:#1b2440}
 .trace-journey-gate[data-holds=false]{border-style:dashed;border-color:#b45309;background:#fff4e5}
 .trace-journey-gate[data-ended]{border-color:#a16207;background:#fff6cc}
@@ -1038,7 +1078,7 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
 @media (max-width:759px){
   .trace-player[data-phone]{padding-bottom:calc(72px + env(safe-area-inset-bottom))}
   .trace-player[data-phone] .trace-tools{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;flex-direction:column-reverse;gap:0;contain:none}
-  .trace-player[data-phone] .trace-tools-bar{box-sizing:border-box;min-height:calc(56px + env(safe-area-inset-bottom));padding:4px 8px calc(4px + env(safe-area-inset-bottom));border-radius:0;border-top:1px solid #cbbfae;background:#f1ece4}
+  .trace-player[data-phone] .trace-tools-bar{box-sizing:border-box;min-height:calc(56px + env(safe-area-inset-bottom));padding:4px 8px calc(4px + env(safe-area-inset-bottom));border-radius:0;border-top:1px solid #cbbfae;background:var(--color-tab-track,#f1ece4)}
   .trace-player[data-phone] .trace-tools-bar .trace-tool{flex-direction:column;gap:2px;min-height:48px;padding:2px;font-size:13px;line-height:1.15;text-align:center}
   .trace-player[data-phone] .trace-tools-bar .trace-tool:lang(th){font-size:14px}
   .trace-player[data-phone] .trace-tools[data-open] .trace-tool-panel:not([hidden]){box-sizing:border-box;max-height:50dvh;overflow:auto;overscroll-behavior:contain;padding:8px 16px 16px;border-radius:20px 20px 0 0;background:var(--color-surface,#fff);box-shadow:0 -12px 32px -12px rgb(27 36 64/.35)}
@@ -1086,12 +1126,12 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
 .trace-player .garden-packet[data-mood=fits]{border-left-color:#2f7d45;border-right-color:#2f7d45;border-bottom-color:#2f7d45;border-left-style:solid;border-right-style:solid;border-bottom-style:solid}
 .trace-player .garden-packet[data-mood=look]{border-left-color:#b45309;border-right-color:#b45309;border-bottom-color:#b45309;border-left-style:solid;border-right-style:solid;border-bottom-style:solid}
 .trace-player .trace-game .garden-packet code{color:#1b2440}
-.garden-packet-name{font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace}
-.garden-packet-value{font:800 17px ui-monospace,"Cascadia Mono",Consolas,monospace}
+.garden-packet-name{font:700 14px var(--font-code)}
+.garden-packet-value{font:800 17px var(--font-code)}
 .trace-player .garden-packet .trace-game-bubble{max-width:240px}
 .garden-soil{position:relative;flex:1 1 auto;align-self:center;box-sizing:border-box;min-width:0;max-width:100%;overflow:auto;overscroll-behavior:contain;max-height:min(46vh,360px);width:min(100%,max(64%,340px));min-height:150px;display:flex;flex-direction:column;justify-content:flex-start;gap:6px;padding:10px;border:1.5px solid #8a6440;border-radius:10px;background:#c79a6b}
 .garden-bed{display:flex;align-items:center;gap:8px;min-width:0;min-height:52px}
-.trace-player .trace-game .garden-stake{flex:none;min-width:4.5em;padding:2px 6px;border:1px solid #8a6440;border-radius:6px;background:#fff7e6;color:#1b2440;font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;text-align:center}
+.trace-player .trace-game .garden-stake{flex:none;min-width:4.5em;padding:2px 6px;border:1px solid #8a6440;border-radius:6px;background:#fff7e6;color:#1b2440;font:700 14px var(--font-code);text-align:center}
 .garden-furrow{flex:1 1 auto;display:flex;align-items:flex-end;gap:6px;min-width:0;min-height:52px;padding:6px 7px;border:2px solid #8a6440;border-radius:8px;background:#b5875a;overflow-x:auto;overscroll-behavior-x:contain}
 .garden-bed[data-next] .garden-furrow{border-style:dashed;background:#c79a6b}
 .trace-player .garden-plot{display:grid;justify-items:center;align-content:end;gap:1px;min-width:44px;min-height:48px;padding:0 2px 2px;border:2px solid transparent;border-radius:8px;background:none;color:#1b2440;cursor:pointer}
@@ -1100,9 +1140,9 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
 .trace-player .garden-plot[data-next][data-now]{border:2px solid #1b2440}
 /* Centred while the beds fit; when they do not, the oldest stay reachable by scrolling (auto margins drop to 0 on overflow). */
 .garden-beds{display:flex;flex-direction:column;gap:6px;margin-block:auto}
-.trace-player .trace-game .garden-tag{padding:0 4px;border-radius:4px;background:#fff7e6;color:#1b2440;font:700 13px ui-monospace,"Cascadia Mono",Consolas,monospace}
+.trace-player .trace-game .garden-tag{padding:0 4px;border-radius:4px;background:#fff7e6;color:#1b2440;font:700 13px var(--font-code)}
 .garden-plant{display:block;overflow:visible}
-.garden-earlier{align-self:center;font:700 16px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#3d2b17}
+.garden-earlier{align-self:center;font:700 16px var(--font-code);color:#3d2b17}
 /* The fog beyond the next plot (in the next bed's furrow), Mok at its near edge: it never covers a written plot. */
 .garden-fog{position:relative;flex:1 1 auto;align-self:stretch;min-width:58px;border-radius:6px;background:rgb(255 255 255/.4)}
 .garden-goal-sign{position:absolute;top:8px;right:8px;max-width:180px;padding:2px 8px;border:1px solid #8c8576;border-radius:999px;background:#fff;color:#1b2440;font:800 14px var(--font-body,inherit)}
@@ -1141,8 +1181,8 @@ html[data-lite] .garden-fog{background:none;border-left:2px dashed #8c8576}
 .trace-player .trace-garden-tag[data-target]{border:2px dashed #4fd1c5}
 .trace-player .trace-garden-tag[data-mood=fits]{border-style:solid;border-color:#7ee2a0}
 .trace-player .trace-garden-tag[data-mood=look]{border-style:solid;border-color:#ffc98f}
-.trace-garden-name{font:700 14px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
-.trace-garden-value{font:800 17px ui-monospace,"Cascadia Mono",Consolas,monospace}
+.trace-garden-name{font:700 14px var(--font-code);color:#c3cbe0}
+.trace-garden-value{font:800 17px var(--font-code)}
 @media (prefers-reduced-motion:no-preference){.trace-garden-value[data-changed]{animation:trace-flash .35s ease-out}}
 @media (forced-colors:active){.trace-player .trace-garden-tag[data-target]{border:2px dashed Highlight}}
 .trace-player .trace-garden-tag .trace-game-bubble{max-width:240px}
@@ -1311,7 +1351,7 @@ html[data-lite] .garden-firefly{box-shadow:none}
   html:not([data-motion=calm]):not([data-lite]) .trace-step-dot{transition:background-color .24s ease-out,border-color .24s ease-out,color .24s ease-out}
   html:not([data-motion=calm]):not([data-lite]) .trace-steps ol::after{transition:transform .32s cubic-bezier(.16,1,.3,1)}
   html:not([data-motion=calm]):not([data-lite]) .trace-tools-bar[data-pill]{position:relative;isolation:isolate}
-  html:not([data-motion=calm]):not([data-lite]) .trace-tools-bar[data-pill]::before{content:'';position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc((100% - 8px - (var(--tabs) - 1) * 4px) / var(--tabs));box-sizing:border-box;border:1px solid #8c8576;border-radius:12px;background:#fff;box-shadow:inset 0 -3px 0 #1b2440;transform:translateX(calc(var(--at) * (100% + 4px)));transition:transform .2s cubic-bezier(.16,1,.3,1)}
+  html:not([data-motion=calm]):not([data-lite]) .trace-tools-bar[data-pill]::before{content:'';position:absolute;z-index:-1;top:4px;bottom:4px;left:4px;width:calc((100% - 8px - (var(--tabs) - 1) * 4px) / var(--tabs));box-sizing:border-box;border:2px solid var(--color-primary);border-radius:12px;background:var(--color-surface);transform:translateX(calc(var(--at) * (100% + 4px)));transition:transform .2s cubic-bezier(.16,1,.3,1)}
   html:not([data-motion=calm]):not([data-lite]) .trace-player[data-phone] .trace-tools-bar[data-pill]::before{left:8px;bottom:calc(4px + env(safe-area-inset-bottom));width:calc((100% - 16px - (var(--tabs) - 1) * 4px) / var(--tabs))}
   html:not([data-motion=calm]):not([data-lite]) .trace-player .trace-tools-bar[data-pill] .trace-tool[aria-selected=true]{background:none;border-color:transparent;box-shadow:none}
   html:not([data-motion=calm]):not([data-lite]) .trace-tool-panel:not([hidden]){animation:trace-rise .22s cubic-bezier(.16,1,.3,1)}
@@ -1327,7 +1367,7 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .trace-wun{position:relative;display:inline-block;flex:none;width:36px;height:36px;vertical-align:middle;margin-inline-end:6px;pointer-events:none}
 .trace-wun-body{position:absolute;inset:0;display:block;transform-origin:50% 90%}
 /* The revised still is an img (Relief 21 Oct P2: on the C pages only the lantern showed): sized like the old svg. */
-.trace-wun-body>svg,.trace-wun-body>img{display:block;width:100%;height:100%;object-fit:contain}
+.trace-wun-body>svg,.trace-wun-body>img,.trace-wun-body>.lite2d{display:block;width:100%;height:100%;object-fit:contain}
 .trace-wun-lantern{position:absolute;right:-6px;bottom:2px;width:16px;height:16px;border-radius:50%;box-shadow:0 0 6px 2px rgb(255 190 90/.45)}
 .trace-wun[data-mood=lean] .trace-wun-body{transform:rotate(12deg) translateY(2px)}
 .trace-wun[data-mood=lean] .trace-wun-lantern,.trace-wun[data-mood=glow] .trace-wun-lantern{box-shadow:0 0 12px 5px rgb(255 190 90/.8)}
@@ -1363,8 +1403,8 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .train-field:not([data-3d])>.train-3d{opacity:0}
 .train-field>.trace-train-track{position:absolute;left:6px;right:6px;bottom:6px}
 .train-label{position:absolute;transform:translate(-50%,-50%);display:grid;justify-items:center;gap:0;min-width:28px;padding:2px 6px;border-radius:8px;background:#1b2440;border:2px solid #3a4768;pointer-events:none}
-.train-label code{font:800 16px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#e8ecf7}
-.train-label .train-label-index{font:700 12px ui-monospace,"Cascadia Mono",Consolas,monospace;color:#c3cbe0}
+.train-label code{font:800 16px var(--font-code);color:#e8ecf7}
+.train-label .train-label-index{font:700 13px var(--font-code);color:#c3cbe0}
 .train-label[data-lit]{border-color:#4fd1c5;background:#123a3a}
 @media (forced-colors:active){.train-label[data-lit]{border:3px solid Highlight}}
 
@@ -1410,6 +1450,8 @@ html[data-lite] .garden-firefly{box-shadow:none}
 .trace-slimes[data-three]>.trace-journey-team{min-height:0;height:calc(100% - 64px)}
 .trace-player .trace-game>.trace-slimes[data-three]>.scene-track{position:absolute;left:8px;right:8px;bottom:6px;height:auto;padding:0;background:transparent;box-shadow:none}
 .trace-player .trace-game>.trace-slimes[data-three]>.scene-track>.scene-fog{opacity:.55}
+/* LA1 gate note (Relief 28 Oct 20:30): at 1366 x 768 the stage line touched the slimes' feet; it gets its own clear strip. */
+.trace-game>.trace-slimes[data-three]+.trace-game-says{margin-top:8px}
 /* Its story sits on one light line above the field (title, then the step), opening below when asked. */
 .trace-game:has(>.trace-slimes[data-three])>.meadow-story{display:flex;flex-wrap:wrap;align-items:center;gap:0 14px;padding:0 10px;background:transparent}
 .trace-game:has(>.trace-slimes[data-three])>.meadow-story>details[open]{flex-basis:100%}
@@ -1441,10 +1483,10 @@ html[data-lite] .garden-firefly{box-shadow:none}
   .trace-player .trace-game>.trace-train[data-three]{grid-template-rows:minmax(260px,1fr)}
 }
 /* Code in a message: monospace a size up, a light chip with room around it, the same in the story line, bubbles and tags. */
-.trace-player .trace-game :is(.meadow-action,.trace-game-says) code{display:inline-block;margin:1px 2px;padding:1px 7px;border-radius:6px;background:#eef1fa;border:1px solid #c9cfe3;color:#1b2440;font:700 15px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.02em}
+.trace-player .trace-game :is(.meadow-action,.trace-game-says) code{display:inline-block;margin:1px 2px;padding:1px 7px;border-radius:6px;background:#eef1fa;border:1px solid #c9cfe3;color:#1b2440;font:700 15px/1.5 var(--font-code);letter-spacing:.02em}
 .trace-player .trace-game .trace-game-bubble{font-size:15px;line-height:1.5;padding:4px 10px}
 /* A bubble is already the chip: its code a size up and never squeezed into a column over a narrow slime. */
-.trace-player .trace-game .trace-game-bubble code{font:700 15px/1.5 ui-monospace,"Cascadia Mono",Consolas,monospace;letter-spacing:.02em}
+.trace-player .trace-game .trace-game-bubble code{font:700 15px/1.5 var(--font-code);letter-spacing:.02em}
 .trace-player .trace-slimes .trace-game-bubble{max-width:240px}
 .trace-player .trace-train[data-three] .trace-game-bubble{font-size:15px}
 .trace-player .trace-game .trace-garden-tag code{font-size:16px;letter-spacing:.02em}
@@ -1458,3 +1500,18 @@ html[data-lite] .garden-firefly{box-shadow:none}
 /* Phones: the five stops do not fit on the field's edge in one row, so they keep their own row under it. */
 @container (max-width:420px){.trace-game:has(>.trace-train[data-three])>.trace-game-path{margin:0;padding:16px 0 0;background:none;box-shadow:none}}
 @media (max-width:600px){.trace-game:has(>.trace-train[data-three])>.trace-game-path{margin:0;padding:16px 0 0;background:none;box-shadow:none}}
+/* Relief 30 Oct 20:20 #6 (TH POSN 2565 Q3 at 834): in the side panel the tab row wraps, so long Thai tab names never push
+   it past the screen. */
+.trace-player .trace-panel .trace-tools-bar{flex-wrap:wrap}
+.trace-player .trace-panel .trace-tools-bar .trace-tool{flex:1 1 auto}
+/* HOTFIX-D (Relief 1 Nov 10:49, the Owner's dark-mode report): the answer card, the line numbers and the run log in dark
+   mode, each tint mixed into the dark surface, so text keeps 4.5:1. Light mode is unchanged. */
+:root[data-theme=dark] .trace-player[data-wide] .trace-sheet[data-fit]>.trace-panel>.trace-answer{background:color-mix(in srgb,#f59e0b 10%,var(--color-surface))}
+:root[data-theme=dark] .trace-player[data-wide] .trace-panel>.trace-answer{border-color:var(--color-border);background:color-mix(in srgb,#f59e0b 10%,var(--color-surface))}
+:root[data-theme=dark] .trace-answer-story{color:#e7c98f}
+:root[data-theme=dark] .trace-code-lines{--trace-shade:rgb(0 0 0 / .45)}
+:root[data-theme=dark] .trace-runlog-lines{border-color:var(--color-border);background:var(--color-background)}
+:root[data-theme=dark] .trace-runlog-lines>li>span+span::before{color:var(--color-muted)}
+:root[data-theme=dark] .trace-runlog-lines>li[data-mark=look]{border-color:#fb923c;background:color-mix(in srgb,#f97316 18%,var(--color-surface))}
+:root[data-theme=dark] .trace-runlog-lines>li[data-mark=fits] .trace-runlog-mark{color:#86efac}
+:root[data-theme=dark] .trace-runlog-lines>li[data-mark=look] .trace-runlog-mark{color:#fdba74}

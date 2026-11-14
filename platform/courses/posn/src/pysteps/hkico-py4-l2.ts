@@ -14,8 +14,8 @@ export const hkicoPy4L2: PyStepsLesson = {
   language: 'python',
   title: { en: 'Default and keyword arguments, several return values', th: 'ค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่า' },
   story: {
-    en: 'At the workshop each machine has knobs with a usual setting. Wun turns a knob only when the usual setting is not right, and some machines hand back two parts at once.',
-    th: 'ในโรงช่าง เครื่องแต่ละเครื่องมีปุ่มที่ตั้งค่าปกติไว้แล้ว วุ้นหมุนปุ่มเฉพาะเมื่อค่าปกติไม่เหมาะ และบางเครื่องส่งชิ้นงานกลับมา 2 ชิ้นพร้อมกัน',
+    en: 'At the workshop each machine has knobs with a usual setting. Pong turns a knob only when the usual setting is not right, and some machines hand back two parts at once.',
+    th: 'ในโรงช่าง เครื่องแต่ละเครื่องมีปุ่มที่ตั้งค่าปกติไว้แล้ว ป๋องหมุนปุ่มเฉพาะเมื่อค่าปกติไม่เหมาะ และบางเครื่องส่งชิ้นงานกลับมา 2 ชิ้นพร้อมกัน',
   },
   steps: [
     {
@@ -25,7 +25,19 @@ export const hkicoPy4L2: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about default and keyword arguments and several return values.',
-        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่ามากแค่ไหนแล้ว',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: ตัวเองรู้เรื่องค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่ามากแค่ไหนแล้ว',
+      },
+      task: {
+        chip: { en: 'Guess · default values', th: 'ลองทาย · ค่าเริ่มต้น' },
+        look: 'blocks',
+        goal: { en: 'What does this code print? Have a guess.', th: 'โค้ดนี้พิมพ์อะไร ลองทายดู' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'You picked 1 card and pressed [Check].', th: 'เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว' },
+        why: { en: 'You\'ll find out what you already know about defaults and return.', th: 'จะได้รู้ว่าตอนนี้รู้เรื่องค่าเริ่มต้นและการคืนค่าแค่ไหนแล้ว' },
       },
       ask: {
         kind: 'choice',
@@ -71,6 +83,18 @@ export const hkicoPy4L2: PyStepsLesson = {
         en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow default arguments, keyword arguments and a function that returns several values, one line at a time.',
         th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่าทีละบรรทัด',
       },
+      task: {
+        chip: { en: 'Learn · defaults and names', th: 'เรียนรู้ · ค่าเริ่มต้นและการระบุชื่อ' },
+        look: 'next',
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        steps: [
+          { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
+          { en: 'Watch w, h and fill in the boxes.', th: 'ดูค่า w, h และ fill ในกล่อง' },
+          { en: 'Tick 2, then press [Check].', th: 'ติ๊ก 2 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your 2 ticks match what the program did.', th: '2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ' },
+        why: { en: 'You\'ll follow default and keyword arguments one line at a time.', th: 'จะได้ไล่ดูค่าเริ่มต้นและการส่งค่าแบบระบุชื่อทีละบรรทัด' },
+      },
       hint: {
         en: 'For each call, write down w, h and fill before working out the result.',
         th: 'สำหรับการเรียกแต่ละครั้ง ให้เขียน w, h และ fill ก่อน แล้วค่อยคำนวณผลลัพธ์',
@@ -112,7 +136,19 @@ export const hkicoPy4L2: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses default and keyword arguments and several return values.',
-        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่า',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่า',
+      },
+      task: {
+        chip: { en: 'Practise · two return values', th: 'ฝึก · คืนค่า 2 ค่า' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Look at what return hands back.', th: 'ดูว่า return ส่งอะไรกลับมา' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll see what return a, b hands back.', th: 'จะได้รู้ว่า return a, b ส่งอะไรกลับมา' },
       },
       hint: {
         en: 'return with two values separated by a comma hands back one thing. What kind of thing is it, and how does print show it?',
@@ -159,7 +195,19 @@ export const hkicoPy4L2: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Work out what the code prints. Careful: one call has no arguments at all.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses default and keyword arguments and several return values.',
-        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง มีการเรียกครั้งหนึ่งที่ไม่ส่งอาร์กิวเมนต์เลย\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่า',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง มีการเรียกครั้งหนึ่งที่ไม่ส่งอาร์กิวเมนต์เลย\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่า',
+      },
+      task: {
+        chip: { en: 'Practise · *nums', th: 'ฝึก · *nums' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'One call sends no values at all.', th: 'มีครั้งหนึ่งที่เรียกโดยไม่ส่งค่าเลย' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll see what *nums collects in each call.', th: 'จะได้รู้ว่า *nums เก็บอะไรไว้ในแต่ละการเรียก' },
       },
       hint: {
         en: '*nums collects every positional argument of a call into one tuple. How many items does it hold in each call?',
@@ -207,6 +255,18 @@ export const hkicoPy4L2: PyStepsLesson = {
         en: 'Fix the program. It should do this: The workshop shop takes 5 off a price; with the code VIP it takes 20 off instead (not 25). Read a whole-number price and a code on two lines, and print the price to pay, using pay(price, discount=5).\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 50 and VIP, and the screen shows 30.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses default and keyword arguments and several return values.',
         th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ร้านของโรงช่างลดราคา 5 แต่ถ้ารหัสคือ VIP จะลด 20 แทน (ไม่ใช่ 25) รับราคาเป็นจำนวนเต็มและรหัส คนละบรรทัด แล้วพิมพ์ราคาที่ต้องจ่าย โดยใช้ pay(price, discount=5)\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 50 และ VIP แล้วจอขึ้น 30\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่า',
       },
+      task: {
+        chip: { en: 'Fix · a discount', th: 'แก้บั๊ก · ส่วนลด' },
+        look: 'blocks',
+        goal: { en: 'Print the price: 5 off, or 20 off for VIP.', th: 'พิมพ์ราคาที่ลด 5 หรือลด 20 ถ้าเป็น VIP' },
+        steps: [
+          { en: 'Press [Run], enter 50 and VIP.', th: 'กด [รัน] แล้วป้อน 50 และ VIP' },
+          { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
+          { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Enter 50 and VIP: it shows 30.', th: 'ป้อน 50 และ VIP จอขึ้น 30' },
+        why: { en: 'You\'ll find and fix bugs in a function with a default.', th: 'จะได้หาและแก้บั๊กในฟังก์ชันที่มีค่าเริ่มต้น' },
+      },
       hint: {
         en: 'Press \'Run\' with 50 and VIP: which argument goes into price? Then try a code that is not VIP: which default does discount have?',
         th: 'กด \'รัน\' ด้วย 50 และ VIP อาร์กิวเมนต์ไหนเข้าไปใน price แล้วลองรหัสที่ไม่ใช่ VIP ดูว่า discount มีค่าเริ่มต้นเท่าไร',
@@ -228,6 +288,18 @@ export const hkicoPy4L2: PyStepsLesson = {
       prompt: {
         en: 'Write a function stats(a, b, c) that returns two values: the total of the three numbers and the largest of them. Read three whole numbers on three lines, then print the total and the largest on one line.\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter 4, 9 and 2, and the screen shows 15 9.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses default and keyword arguments and several return values.',
         th: '{learner} ช่วยเขียนฟังก์ชัน stats(a, b, c) ที่คืนค่า 2 ค่า คือผลรวมของตัวเลขทั้งสามและตัวที่มากที่สุด รับจำนวนเต็ม 3 ตัว บรรทัดละตัว แล้วพิมพ์ผลรวมและตัวที่มากที่สุดในบรรทัดเดียว\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน 4, 9 และ 2 แล้วจอขึ้น 15 9\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้ค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่า',
+      },
+      task: {
+        chip: { en: 'Write · two return values', th: 'เขียนเอง · คืนค่า 2 ค่า' },
+        look: 'blocks',
+        goal: { en: 'Return the total and the max from stats().', th: 'ให้ stats() คืนผลรวมและค่าที่มากที่สุด' },
+        steps: [
+          { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
+          { en: 'Press [Run], enter 4, 9 and 2.', th: 'กด [รัน] แล้วป้อน 4, 9 และ 2' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Enter 4, 9, 2: it shows 15 9.', th: 'ป้อน 4, 9 และ 2 จอขึ้น 15 9' },
+        why: { en: 'You\'ll write a function that hands back two values.', th: 'จะได้เขียนฟังก์ชันที่คืนค่า 2 ค่า' },
       },
       hint: {
         en: 'return can hand back two values separated by a comma, and two names on the left of = take them apart again.',
@@ -255,7 +327,19 @@ export const hkicoPy4L2: PyStepsLesson = {
       },
       prompt: {
         en: 'Solve this challenge from a real HKICO paper. Look at what the return line hands back.\nWhat is the output of the add() function call\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on default and keyword arguments and several return values.',
-        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ ดูว่าบรรทัด return ส่งอะไรกลับมา\nWhat is the output of the add() function call\nเรียก add() แบบนี้แล้วได้ผลลัพธ์อะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่า',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ ดูว่าบรรทัด return ส่งอะไรกลับมา\nWhat is the output of the add() function call\nเรียก add() แบบนี้แล้วได้ผลลัพธ์อะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องค่าเริ่มต้น อาร์กิวเมนต์แบบระบุชื่อ และการคืนหลายค่า',
+      },
+      task: {
+        chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Look at what return hands back.', th: 'ดูว่า return ส่งอะไรกลับมา' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll solve a real exam question on return values.', th: 'จะได้แก้ข้อสอบจริงเรื่องการคืนค่า' },
       },
       ask: {
         kind: 'choice',

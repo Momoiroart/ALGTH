@@ -104,19 +104,17 @@ for (const locale of ['en', 'th'] as const) {
     test.setTimeout(240_000);
     const base = info.project.use.baseURL || 'http://127.0.0.1:5176';
     if (process.env.REVIEW_DIR) writeReviewArtifacts(process.env.REVIEW_DIR, base);
-    // The one deck picture that shows the one-time "switch is now in the top bar" hint on purpose (Y3); Got it closes it.
-    await pinAdminLook(page, 'on', { hint: true });
+    await pinAdminLook(page, 'on');
     const slipCalls = await addSyntheticRows(page);
 
     await signIn(page, locale, adminUser);
     await page.goto('/admin/today');
     const signupCard = page.locator('.school-today-issue[data-kind="signup"]');
-    const hint = page.locator('.admin-look-hint');
+    // The one-time "switch is now in the top bar" tip is gone (Relief 30 Oct); nothing sits under the top bar.
     await shot(page, info, locale, '01-today-signups', 'Today: sign-ups card points at the Queue',
-      'Location: Admin → Today. Expected: a sign-ups card whose Review link opens /admin/queue; the menu shows Queue (no Inbox). Under the top bar, once only: the hint that the look switch is now in the top bar, with Got it.',
-      [signupCard, hint]);
-    await hint.getByRole('button').click();
-    await expect(hint).toHaveCount(0);
+      'Location: Admin → Today. Expected: a sign-ups card whose Review link opens /admin/queue; the menu shows Queue (no Inbox). No tip under the top bar.',
+      [signupCard]);
+    await expect(page.locator('.admin-look-hint')).toHaveCount(0);
     await expect(signupCard.locator('a')).toHaveAttribute('href', '/admin/queue');
 
     await signupCard.locator('a').click();

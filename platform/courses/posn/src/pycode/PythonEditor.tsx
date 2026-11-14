@@ -19,7 +19,7 @@ const words = {
 
 const editorTheme = EditorView.theme({
   '&': { backgroundColor: '#171b2b', color: '#f2f5ff', fontSize: '16px' },
-  '.cm-scroller': { fontFamily: 'Consolas, monospace', lineHeight: '1.8', overflow: 'auto', minHeight: '200px', maxHeight: '480px' },
+  '.cm-scroller': { fontFamily: 'var(--font-code)', lineHeight: '1.8', overflow: 'auto', minHeight: '200px', maxHeight: '480px' },
   '.cm-content': { padding: '16px 0', caretColor: '#ffffff' },
   '.cm-gutters': { background: '#171b2b', color: '#bdc6dd', border: 'none', paddingRight: '8px' },
   '.cm-line': { padding: '0 16px 0 8px' },
@@ -82,7 +82,7 @@ export function debugMarks(doc: Text, debug: EditorDebug | null | undefined) {
   return Decoration.set(marks, true);
 }
 
-export interface PythonEditorHandle { focusLine(line: number): void }
+export interface PythonEditorHandle { focusLine(line: number): void; /** Focus with the caret where it was (Try again). */ focus?(): void }
 export interface PythonEditorProps {
   value: string; onChange: (value: string) => void; onRun: () => void; locale: Locale;
   /** The line of the last Python error, marked until the code changes (the player clears it). */
@@ -91,6 +91,8 @@ export interface PythonEditorProps {
   debug?: EditorDebug | null;
   /** M4: the block a Not yet names (blocks only; it glows amber). */
   notYetLine?: number | null;
+  /** Stage mock v2: under the open Task/Hints card (blocks only), so Tab and taps skip it. */
+  inert?: boolean;
 }
 
 export const PythonEditor = forwardRef<PythonEditorHandle, PythonEditorProps>(function PythonEditor({ value, onChange, onRun, locale, errorLine = null, describedBy, disabled = false, debug = null }, ref) {
@@ -107,6 +109,13 @@ export const PythonEditor = forwardRef<PythonEditorHandle, PythonEditorProps>(fu
     if (!view) return;
     const position = view.state.doc.line(Math.max(1, Math.min(line, view.state.doc.lines))).from;
     view.dispatch({ selection: { anchor: position }, scrollIntoView: true });
+    view.focus();
+  }, focus() {
+    // Relief 27 Oct 12:42: on a phone the editor sits above the fold, so bring it and the caret into view as it takes focus.
+    const view = editor.current;
+    if (!view) return;
+    view.dom.scrollIntoView?.({ block: 'nearest' });
+    view.dispatch({ scrollIntoView: true });
     view.focus();
   } }), []);
   useEffect(() => {

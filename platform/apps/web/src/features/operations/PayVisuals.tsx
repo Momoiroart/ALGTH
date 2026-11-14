@@ -1,40 +1,79 @@
-import { CircleCheck, PartyPopper } from 'lucide-react';
+import { CalendarClock, ChevronLeft, ChevronRight, CircleAlert, CircleCheck, Clock, PartyPopper } from 'lucide-react';
+import { Link } from 'react-router';
 import type { ReportsCopy } from '../../i18n/reports.en';
+import type { payPageEn } from './admin-v2/pay-imports.i18n';
+import { payPeriodChoices, type MeetingCounts, type MeetingState, type PeriodMeeting } from './adminPayScope';
 import { bangkokDay } from './calendarModel';
 import { periodTimeline, shares, statusCounts } from './payModel';
+import type { Row } from './useOps';
 import './payVisuals.css';
 
-type Summary = { start: string; end: string; payday: string; estimated: number; confirmed: number; taught: number; scheduled: number };
-const shortDate = (day: string, locale: 'en' | 'th') => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }).format(new Date(`${day}T12:00:00+07:00`));
+type Locale = 'en' | 'th';
+type Period = { start: string; end: string; payday: string };
+type PayPage = typeof payPageEn;
+const noon = (day: string) => new Date(`${day}T12:00:00+07:00`);
+export const shortDate = (day: string, locale: Locale) => new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }).format(noon(day));
+/** "16–31 Oct", or both dates in full when a filtered range crosses months. */
+export const periodText = (start: string, end: string, locale: Locale) => start.slice(0, 7) === end.slice(0, 7)
+  ? `${Number(start.slice(8))}–${Number(end.slice(8))} ${new Intl.DateTimeFormat(locale, { month: 'short', timeZone: 'Asia/Bangkok' }).format(noon(end))}`
+  : `${shortDate(start, locale)} – ${shortDate(end, locale)}`;
 
-/** Teacher pay at a glance: confirmed amount with a confirmed/waiting bar, a classes ring and a payday timeline. */
-export function TeacherPayVisual({ summary, locale, copy, money }: { summary: Summary; locale: 'en' | 'th'; copy: ReportsCopy; money: Intl.NumberFormat }) {
-  const [confirmedPct, waitingPct] = shares([summary.confirmed, summary.estimated]);
-  const { progress, daysToPayday } = periodTimeline(summary.start, summary.end, summary.payday, bangkokDay(Date.now()));
-  const ratio = summary.scheduled > 0 ? Math.min(summary.taught / summary.scheduled, 1) : 0;
-  const ring = 2 * Math.PI * 42;
+/** "6 meetings · 1 waiting · 2 not written" for a teacher row or the total. */
+export function meetingLine(c: MeetingCounts, v: PayPage) {
+  if (!c.total) return v.noMeetings;
+  const parts = c.confirmed === c.total ? [v.allApproved]
+    : [c.confirmed && v.confirmedN(c.confirmed), c.waiting && v.waitingN(c.waiting), c.unwritten && v.notWrittenN(c.unwritten), c.coming && v.notDueN(c.coming)];
+  return [v.meetings(c.total), ...parts.filter(Boolean)].join(' · ');
+}
+
+/** Earlier, the two halves of the shown month, later. */
+export function PayPeriodButtons({ start, end, today, locale, v, onPick }: { start: string; end: string; today: string; locale: Locale; v: PayPage; onPick: (period: Period) => void }) {
+  const choices = payPeriodChoices(start, today);
   return (
-    <section className="pay-visual" aria-live="polite" aria-label={copy.payNow}>
+    <div className="pay-periods" role="group" aria-label={v.periodGroup}>
+      <button type="button" aria-label={v.earlier} onClick={() => onPick(choices.earlier)}><ChevronLeft size={20} aria-hidden="true" /></button>
+      {choices.halves.map(p => <button type="button" key={p.start} aria-pressed={p.start === start && p.end === end} onClick={() => onPick(p)}>{periodText(p.start, p.end, locale)}</button>)}
+      <button type="button" aria-label={v.later} onClick={() => onPick(choices.later)}><ChevronRight size={20} aria-hidden="true" /></button>
+    </div>
+  );
+}
+
+/**
+ * The period at a glance for a teacher or the admin (Owner 21:50: admin gets the teacher visuals too): the total with the
+ * estimate-until-locked label, Confirmed / Waiting / Not yet written in meetings and money, and the days to payday.
+ * `waiting` is null when its amount is not known yet (the admin's view: pay is set when a report is approved).
+ */
+export function PeriodPayVisual({ period, counts, confirmed, waiting, locked, writeHref, admin = false, locale, copy, v, money }: {
+  period: Period; counts: MeetingCounts; confirmed: number; waiting: number | null; locked: boolean; writeHref?: string; admin?: boolean;
+  locale: Locale; copy: ReportsCopy; v: PayPage; money: Intl.NumberFormat;
+}) {
+  const [confirmedPct, waitingPct] = shares([confirmed, waiting ?? 0]);
+  const { progress, daysToPayday } = periodTimeline(period.start, period.end, period.payday, bangkokDay(Date.now()));
+  const summary = period;
+  const waitingText = waiting === null ? '—' : money.format(waiting);
+  return (
+    <section className="pay-visual pay-visual-period" aria-live="polite" aria-label={copy.payNow}>
       <article className="pay-hero">
-        <span className="pay-kicker">{copy.payNow} · {shortDate(summary.start, locale)} – {shortDate(summary.end, locale)}</span>
-        <strong className="pay-amount">{money.format(summary.confirmed)}</strong>
-        <span className="pay-sub">{copy.confirmedPay}</span>
-        <div className="pay-bar" role="img" aria-label={`${copy.payBarLabel}: ${copy.confirmedLegend} ${money.format(summary.confirmed)}, ${copy.estimatedLegend} ${money.format(summary.estimated)}`}>
+        <span className="pay-kicker">{copy.payNow} · {shortDate(period.start, locale)} – {shortDate(period.end, locale)}</span>
+        <strong className="pay-amount">{money.format(confirmed + (waiting ?? 0))}</strong>
+        <span className="pay-sub">{locked ? v.locked : v.estimate}</span>
+        {waiting !== null && <div className="pay-bar" role="img" aria-label={`${copy.payBarLabel}: ${copy.confirmedLegend} ${money.format(confirmed)}, ${copy.estimatedLegend} ${waitingText}`}>
           <i data-kind="confirmed" style={{ width: `${confirmedPct}%` }} />
           <i data-kind="waiting" style={{ width: `${waitingPct}%` }} />
-        </div>
+        </div>}
         <ul className="pay-legend">
-          <li><b data-kind="confirmed" aria-hidden="true" />{copy.confirmedLegend}<strong>{money.format(summary.confirmed)}</strong></li>
-          <li><b data-kind="waiting" aria-hidden="true" />{copy.estimatedLegend}<strong>{money.format(summary.estimated)}</strong></li>
+          <li><b data-kind="confirmed" aria-hidden="true" />{copy.confirmedLegend}<strong>{money.format(confirmed)}</strong></li>
+          <li><b data-kind="waiting" aria-hidden="true" />{copy.estimatedLegend}<strong>{waitingText}</strong></li>
         </ul>
       </article>
-      <article className="pay-ring-card">
-        <svg viewBox="0 0 100 100" className="pay-ring" role="img" aria-label={`${summary.taught} ${copy.ofScheduled} ${summary.scheduled} ${copy.classesReported}`}>
-          <circle cx="50" cy="50" r="42" className="pay-ring-track" />
-          <circle cx="50" cy="50" r="42" className="pay-ring-fill" strokeDasharray={`${ring * ratio} ${ring}`} transform="rotate(-90 50 50)" />
-          <text x="50" y="50" textAnchor="middle" dominantBaseline="central">{summary.taught}/{summary.scheduled}</text>
-        </svg>
-        <span className="pay-sub">{copy.classesReported}</span>
+      <article className="pay-counts">
+        <h2>{v.inMeetings}</h2>
+        <ul>
+          <li data-state="confirmed"><b data-kind="confirmed" aria-hidden="true" /><span>{v.confirmed}</span><em>{v.meetings(counts.confirmed)}</em><strong>{money.format(confirmed)}</strong></li>
+          <li data-state="waiting"><b data-kind="waiting" aria-hidden="true" /><span>{admin ? v.waitingYou : v.waitingAdmin}</span><em>{v.meetings(counts.waiting)}</em><strong>{waitingText}</strong></li>
+          <li data-state="unwritten"><b data-kind="none" aria-hidden="true" /><span>{v.notYetWritten}</span><em>{v.meetings(counts.unwritten)}</em>
+            {writeHref && counts.unwritten > 0 && <Link to={writeHref}>{v.writeIt}</Link>}</li>
+        </ul>
       </article>
       <article className="pay-time-card">
         <strong className="pay-days">{daysToPayday > 0 ? daysToPayday : daysToPayday === 0 ? <PartyPopper size={40} aria-hidden="true" /> : <CircleCheck size={40} aria-hidden="true" />}</strong>
@@ -45,6 +84,25 @@ export function TeacherPayVisual({ summary, locale, copy, money }: { summary: Su
         <div className="pay-track-labels" aria-hidden="true"><span>{shortDate(summary.start, locale)}</span><span>{copy.paydayLabel} {shortDate(summary.payday, locale)}</span></div>
       </article>
     </section>
+  );
+}
+
+const stateIcon = { confirmed: CircleCheck, waiting: Clock, unwritten: CircleAlert, coming: CalendarClock };
+
+/** A teacher's meetings in the period with the state of each and its confirmed amount. */
+export function PeriodMeetingList({ meetings, classes, locale, v, money }: { meetings: readonly PeriodMeeting[]; classes: readonly Row[]; locale: Locale; v: PayPage; money: Intl.NumberFormat }) {
+  const label: Record<MeetingState, string> = { confirmed: v.confirmed, waiting: v.waitingAdmin, unwritten: v.notYetWritten, coming: v.coming };
+  const day = new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' });
+  if (!meetings.length) return <p className="ops-muted">{v.noMeetings}</p>;
+  return (
+    <ul className="pay-meetings">
+      {meetings.map(m => { const Icon = stateIcon[m.state]; return <li key={m.session.id} data-state={m.state}>
+        <time dateTime={m.session.starts_at}>{day.format(new Date(m.session.starts_at))}</time>
+        <span>{classes.find(c => c.id === m.session.class_id)?.name ?? ''}</span>
+        <em><Icon size={16} aria-hidden="true" />{label[m.state]}</em>
+        <strong>{m.amount === null ? '—' : money.format(m.amount)}</strong>
+      </li>; })}
+    </ul>
   );
 }
 

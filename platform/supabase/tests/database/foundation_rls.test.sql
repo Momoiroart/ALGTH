@@ -26,13 +26,15 @@ select is((select count(*) from public.user_roles),1::bigint,'student only own r
 select is((select count(*) from public.student_profiles),1::bigint,'student only own student details');
 select is((select count(*) from public.courses),2::bigint,'student sees both assigned course families');
 select is((select count(*) from public.course_versions),2::bigint,'student sees own course versions');
-select is((select count(*) from public.modules),7::bigint,'student sees assigned modules');
+-- Class A's two courses: 2 foundations modules (10_core) + 5 Luau + 1 Robotics v2 (RB1, all 12 lessons locked).
+select is((select count(*) from public.modules),8::bigint,'student sees assigned modules');
 select is((select count(*) from public.lessons),2::bigint,'student only open lessons, excludes locked hidden future and foreign');
 select is((select count(*) from public.lessons where id='f1000000-0000-4000-8000-000000000002'),0::bigint,'locked lesson direct UUID query denied');
 select is((select count(*) from public.classes),1::bigint,'student only enrolled class');
 select is((select count(*) from public.class_courses),2::bigint,'student class may have two courses');
 select is((select count(*) from public.class_members),1::bigint,'student cannot list classmates or other students');
-select is((select count(*) from public.class_lesson_access),21::bigint,'student sees own nonhidden access rows');
+-- 3 of the 4 demo rows (one is hidden) + 18 Luau + 12 Robotics v2 (locked, not hidden).
+select is((select count(*) from public.class_lesson_access),33::bigint,'student sees own nonhidden access rows');
 select is((select count(*) from public.guardian_links),1::bigint,'student sees own guardian link only');
 select is((select count(id) from public.parent_invites),0::bigint,'student cannot see invitations');
 select ok(not public.has_role('admin') and not public.has_role('student','22222222-2222-4222-8222-222222222222'),'student cannot claim roles or another tenant');
@@ -72,8 +74,9 @@ select is((select count(*) from public.classes where id in ('c1000000-0000-4000-
 -- And of every class there is, a teacher sees only their own (can_view_class: teaches_class, or a declined class of
 -- theirs), so a leak of a class added after the seed still shows (Relief's 23:54 P3 #1).
 select ok(not exists(select 1 from public.classes where teacher_id is distinct from auth.uid()),'a teacher sees no class of another teacher');
-select is((select count(*) from public.lessons),23::bigint,'teacher sees all assigned-course lesson metadata');
-select is((select count(*) from public.class_lesson_access),22::bigint,'teacher may see hidden access in assigned class');
+-- 4 demo + 1 robot-demo (10_core) + 18 Luau + 12 Robotics v2 lessons; access: 4 demo + 18 Luau + 12 Robotics v2.
+select is((select count(*) from public.lessons),35::bigint,'teacher sees all assigned-course lesson metadata');
+select is((select count(*) from public.class_lesson_access),34::bigint,'teacher may see hidden access in assigned class');
 select is((select count(id) from public.parent_invites),1::bigint,'teacher sees own invitation metadata');
 select ok(public.teaches_class('c1000000-0000-4000-8000-000000000001') and not public.teaches_class('c1000000-0000-4000-8000-000000000002'),'teacher helper enforces assignment');
 select is(pg_temp.affected($$update public.class_lesson_access set state='open' where lesson_id='f1000000-0000-4000-8000-000000000002'$$),1::bigint,'teacher unlocks assigned lesson');

@@ -1,0 +1,125 @@
+{
+  "assets": [
+    {
+      "file": "nana.glb",
+      "bytes": 246676,
+      "triangles": 14280,
+      "primitives": 1,
+      "materials": 1,
+      "image": "image/webp",
+      "clips": [
+        "idle",
+        "wave",
+        "write-log"
+      ],
+      "sha256": "239d844ed4f216e129625f539aeefbfce12a9ecfd9950a7c543c7016da5bcba8",
+      "source": "safari-first-look\\nana-packed.glb"
+    },
+    {
+      "file": "nana-low.glb",
+      "bytes": 165072,
+      "triangles": 7853,
+      "primitives": 1,
+      "materials": 1,
+      "image": "image/webp",
+      "clips": [
+        "idle",
+        "wave",
+        "write-log"
+      ],
+      "sha256": "4f2a0be3f216e53d8e6d297e82ebfcc7134ac388c544c6ae891bc42ffef5b4ea",
+      "source": "safari-first-look\\nana-low.glb"
+    },
+    {
+      "file": "pong.glb",
+      "bytes": 196676,
+      "triangles": 9188,
+      "primitives": 1,
+      "materials": 1,
+      "image": "image/webp",
+      "clips": [
+        "cheer",
+        "hop",
+        "idle",
+        "look-again",
+        "pop-point",
+        "walk",
+        "wave"
+      ],
+      "sha256": "aaa5c433d8d2b130e4c5143c16ce15c3c5f510f8365ce20f4ee797f7285f9a6f",
+      "source": "pong-cheer\\pong-packed.glb"
+    },
+    {
+      "file": "pong-low.glb",
+      "bytes": 134940,
+      "triangles": 5053,
+      "primitives": 1,
+      "materials": 1,
+      "image": "image/webp",
+      "clips": [
+        "cheer",
+        "hop",
+        "idle",
+        "look-again",
+        "pop-point",
+        "walk",
+        "wave"
+      ],
+      "sha256": "5fd5c6970df2619b9ba0fd3541455b161b85dba52fc5482617fce120375f2e33",
+      "source": "pong-cheer\\pong-low.glb"
+    },
+    {
+      "file": "waterhole.glb",
+      "bytes": 693764,
+      "triangles": 36676,
+      "primitives": 1,
+      "materials": 1,
+      "image": "image/webp",
+      "clips": [],
+      "sha256": "78ade4787007f1950bef48a79ef497d7bbe4bea83d5cd2d3a2eb1cf8651649b0",
+      "source": "waterhole-cc0\\waterhole-packed.glb"
+    },
+    {
+      "file": "waterhole-low.glb",
+      "bytes": 374676,
+      "triangles": 20171,
+      "primitives": 1,
+      "materials": 1,
+      "image": "image/webp",
+      "clips": [],
+      "sha256": "2f2417bd858d72767e6a937c3e18b125a0088e0927f9c95e59e5d90d5a26b8b4",
+      "source": "waterhole-cc0\\waterhole-low.glb"
+    }
+  ],
+  "low_stage_with_two_character_outline_passes": 45983,
+  "estimated_mesh_draws": 5,
+  "remaining_triangle_budget_for_rover_herd_fx": 14017,
+  "pong_walk": {
+    "frames": 25,
+    "fps": 24,
+    "loop_seconds": 1.0,
+    "steps_per_loop": 2,
+    "stride_m": 0.17,
+    "speed_m_per_s": 0.34,
+    "speed_scratch_units_per_s_at_native_scale": 17.0
+  },
+  "limits": "Offline asset structure only. Actual app cel lighting, draw calls, memory, frame rate, animation blending and role flows require Relief. No runtime wiring or deployment.",
+  "pong_gestures": {
+    "cheer": {
+      "frames": 37,
+      "fps": 24,
+      "seconds": 1.5,
+      "one_shot": true,
+      "for": "right answer",
+      "max_lift_m": 0.17
+    },
+    "look-again": {
+      "frames": 49,
+      "fps": 24,
+      "seconds": 2.0,
+      "one_shot": true,
+      "for": "wrong answer",
+      "feet": "planted"
+    }
+  }
+}

@@ -1,0 +1,9 @@
+/* The route stays in normal flow; teaching copy never covers the stage picture. */
+.hkico-island{min-width:0;margin-block:1rem;color:var(--color-ink)}
+.hkico-island h3{margin:0 0 .5rem;font-size:1.125rem;line-height:1.6}
+.hkico-island p{max-width:70ch;margin-block:.5rem;line-height:1.6;overflow-wrap:anywhere}
+.hkico-island-reading{padding-block:.5rem}
+.hkico-island-reading dl{display:flex;flex-wrap:wrap;gap:.75rem 1.25rem;margin:0}
+.hkico-island-reading dl>div{min-width:0}
+.hkico-island-reading dt{font-weight:600;line-height:1.6}
+.hkico-island-reading dd{margin:0;font-variant-numeric:tabular-nums;line-height:1.6;overflow-wrap:anywhere}

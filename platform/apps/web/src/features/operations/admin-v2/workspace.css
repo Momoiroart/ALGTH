@@ -34,6 +34,11 @@
   --color-on-primary: #15392b;
   --school-focus: #b9e8d0;
   --school-hover: #2b4137;
+  /* The shared tokens keep their light fits/look tones in dark mode; these reach 7:1 on the dark page, surface and their own soft panel. */
+  --color-fits: #9fdcb0;
+  --color-fits-bg: #26402f;
+  --color-look: #f5b98a;
+  --color-look-bg: #45301f;
 }
 .admin-v2-frame ::selection { background: var(--color-primary-soft); color: var(--color-ink); }
 .admin-v2-frame .ops-page button.primary,
@@ -70,6 +75,50 @@
   .admin-v2-primary-links, .admin-v2-nav-links:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .admin-v2-frame .admin-v2-navigation a { font-size: 14px; padding: 8px; }
   .admin-v2-school-title { font-size: 14px; }
+}
+/* A2b N3: with "Two-step sign-in" beside "Change my password", the new admin top bar no longer fits the long Old look
+   label at 1440 px (EN measured 1330 px of controls in a 1196 px row), so it wrapped onto two rows. Up to 1679 px the
+   switch shows only "Old look" / "แบบเดิม"; the full words stay its name and tooltip (aria-label and title). */
+@media (max-width: 1679px) {
+  .app-frame.admin-v2-admin .app-topbar .account-controls .admin-look-rest { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* Admin phone (Relief 30 Oct, mock redesign-admin-2026-10-25 shell()). The top bar is one 56 px row with the wordmark:
+   Help, language and Sign out stay; "Change my password", "Two-step sign-in" and the Old look button move into the More
+   sheet (its status line stays in the bar). The menu is four bottom tabs, Today, Schedule, Classes and More, and the
+   page title starts right under the bar. Teachers keep their own phone menu. */
+@media (max-width: 639px) {
+  .app-frame.admin-v2-admin .app-topbar { min-height: 56px; padding: 6px 12px 6px 16px; flex-wrap: nowrap; }
+  .app-frame.admin-v2-admin .app-topbar .brand { gap: 8px; min-height: 44px; }
+  .app-frame.admin-v2-admin .app-topbar .brand-symbol { width: 32px; height: 32px; }
+  .app-frame.admin-v2-admin .app-topbar .topbar-right { flex-wrap: nowrap; gap: 8px; }
+  .app-frame.admin-v2-admin .app-topbar .account-password, .app-frame.admin-v2-admin .app-topbar .admin-look-switch { display: none; }
+  .app-frame.admin-v2-admin .app-content { padding: 16px 16px calc(92px + env(safe-area-inset-bottom)); }
+  .app-frame.admin-v2-admin .admin-v2-navigation { position: fixed; z-index: 30; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; min-height: 68px; padding: 6px 6px max(6px, env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--color-border); background: var(--color-surface); }
+  .app-frame.admin-v2-admin .admin-v2-school-title { display: none; }
+  .app-frame.admin-v2-admin .admin-v2-primary-links { display: contents; }
+  .app-frame.admin-v2-admin .admin-v2-primary-links a, .app-frame.admin-v2-admin .admin-v2-menu-toggle { flex-direction: column; justify-content: center; align-items: center; gap: 2px; min-width: 0; min-height: 52px; margin: 0; padding: 4px 2px; border-radius: 8px; font-size: 14px; line-height: 1.25; text-align: center; }
+  .app-frame.admin-v2-admin .admin-v2-primary-links a:not(.active) { color: var(--color-ink); }
+  .app-frame.admin-v2-admin .admin-v2-menu-toggle { width: auto; border: 0; background: transparent; color: var(--color-ink); font-weight: 600; }
+  .app-frame.admin-v2-admin .admin-v2-menu-toggle.active, .app-frame.admin-v2-admin .admin-v2-menu-toggle[aria-expanded=true] { background: var(--color-primary-soft); color: var(--color-primary); }
+  .app-frame.admin-v2-admin .admin-v2-menu-toggle svg { transform: none; }
+  .app-frame.admin-v2-admin .admin-v2-primary-links a span, .app-frame.admin-v2-admin .admin-v2-menu-toggle span { max-width: 100%; overflow-wrap: anywhere; }
+  .app-frame.admin-v2-admin .admin-v2-nav-links:not([hidden]) { position: absolute; inset: auto 8px calc(100% + 8px); display: flex; flex-direction: column; gap: 4px; max-height: calc(100dvh - 160px); overflow-y: auto; overscroll-behavior: contain; padding: 8px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); box-shadow: 0 12px 32px rgb(15 23 42 / .18); }
+  .app-frame.admin-v2-admin .admin-v2-nav-links a, .admin-v2-sheet-look { display: flex; flex-direction: row; justify-content: flex-start; align-items: center; gap: 10px; min-height: 44px; padding: 10px 12px; }
+  .admin-v2-sheet-account { display: flex; flex-direction: column; gap: 4px; margin-top: 4px; padding-top: 8px; border-top: 1px solid var(--color-border); }
+  .admin-v2-sheet-look { width: 100%; border: 0; border-radius: 8px; background: transparent; color: var(--color-muted); font: inherit; font-size: 14px; font-weight: 600; text-align: start; cursor: pointer; }
+  .admin-v2-sheet-look:hover:not([aria-disabled=true]) { background: var(--school-hover); color: var(--color-ink); }
+  .admin-v2-sheet-look[aria-disabled=true] { opacity: .55; cursor: not-allowed; }
+  /* The sticky Save bar (one-off booking) and the Fees status sit above the fixed tabs, not under them (Relief 14:47). */
+  .app-frame.admin-v2-admin .booking-action-bar { bottom: calc(68px + env(safe-area-inset-bottom)); }
+  .app-frame.admin-v2-admin .admin-fees-status { bottom: calc(84px + env(safe-area-inset-bottom)); }
+}
+/* The wordmark stays drawn on the admin phone bar from 360 px: with three buttons beside it, it fits (the shell hides
+   it for the wider admin bar of before, platform-shell.css). */
+@media (min-width: 360px) and (max-width: 639px) {
+  .app-frame.admin-v2-admin .app-topbar .brand b { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: nowrap; }
+}
+@media (max-width: 389px) {
+  .app-frame.admin-v2-admin .app-topbar { padding-inline: 12px 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .admin-v2-frame .admin-v2-navigation a, .admin-v2-menu-toggle svg { transition: none; }

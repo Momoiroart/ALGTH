@@ -51,12 +51,13 @@
 .module-voyage[data-selected=true]{grid-template-columns:minmax(0,1fr) minmax(280px,320px)}
 .module-voyage-world{--voyage-height:clamp(480px,60svh,600px);position:relative;min-width:0;min-height:var(--voyage-height)}
 .module-voyage-canvas{height:var(--voyage-height);width:100%}.module-voyage-canvas canvas{display:block;width:100%;height:100%}
-.module-voyage-toolbar{position:absolute;inset:12px 16px auto;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:12px;pointer-events:none}
+/* The toolbar is a bar above the world, across both columns once a place is chosen: its label never sits on the art (story-r12). */
+.module-voyage-toolbar{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;padding:8px 16px;background:#fffaf0;border-bottom:1px solid #c4d4cd;color:#244b50}
 .module-voyage-toolbar>span{font-size:.8rem;font-weight:750;padding:10px 0}
 .module-voyage-toolbar button{pointer-events:auto;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 12px;border:1px solid #668481;border-radius:10px;background:#fffaf0;color:#244b50;font:inherit;font-size:.8rem;font-weight:750;cursor:pointer}
 .module-voyage-markers{position:absolute;inset:0;pointer-events:none}
 .module-voyage-markers button{position:absolute;transform:translate(-50%,0);pointer-events:auto;display:flex;align-items:center;justify-content:center;gap:8px;min-width:64px;min-height:44px;border:1px solid #315e60;border-radius:12px;background:#fffaf0;color:#244b50;font-weight:800;cursor:pointer}
-.module-voyage-fallback{position:absolute;inset:68px 20px 20px;display:flex;align-items:center;justify-content:center;gap:16px}
+.module-voyage-fallback{position:absolute;inset:20px;display:flex;align-items:center;justify-content:center;gap:16px}
 .module-voyage-fallback img{width:0;flex:1;min-width:0;max-height:100%;object-fit:contain;border-radius:12px}
 .module-introduction{padding:24px;background:#fffaf0;align-self:stretch;align-content:center;min-width:0}
 .module-introduction h3{font-size:1.2rem;line-height:1.45;margin:0 0 16px;text-wrap:balance}.module-introduction h4{font-size:1rem;line-height:1.5;margin:0 0 10px}
@@ -65,22 +66,26 @@
 .module-enter{display:inline-flex;align-items:center;justify-content:space-between;gap:20px;min-height:46px;padding:10px 18px;background:#245d62;color:#fffaf0;border-radius:10px;text-decoration:none;font-weight:800;margin-top:12px}
 .module-island-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .course-chart-choice{display:flex;flex-direction:column;gap:6px;min-width:0}
-.course-chart-direct{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;color:var(--color-primary);font-weight:750;font-size:.88rem;text-decoration:none}
+.course-chart-direct{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 4px;color:var(--color-primary);font-weight:750;font-size:1rem;line-height:1.4;text-decoration:none}
+/* The course list under the course map (Relief 13 Nov 09:01): the course name and its "done" line read at 16px. */
+.course-chart-choice .module-island-choice strong,.course-chart-choice .module-island-choice small{font-size:1rem;line-height:1.4}
 .course-chart-direct:focus-visible{outline:3px solid var(--color-primary);outline-offset:4px}
 .module-island-choice{display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-width:0;min-height:64px;padding:10px 14px;text-align:left;background:transparent;border:1px solid #c4d4cd;border-radius:10px;color:#244b50;font:inherit;cursor:pointer}
 .module-island-choice strong{font-size:.88rem;line-height:1.45;overflow-wrap:anywhere}.module-island-choice small{font-size:.75rem;line-height:1.5;font-variant-numeric:tabular-nums}
 .module-island-choice[aria-pressed=true]{background:#d8e8df;border-color:#245d62}.module-island-choice:hover{background:#e7f0e9}
 .module-voyage button:focus-visible,.module-island-choice:focus-visible,.module-enter:focus-visible{outline:3px solid var(--color-primary,#6341b0);outline-offset:3px}
 @container(max-width:850px){.module-voyage[data-selected=true]{grid-template-columns:minmax(0,1fr)}.module-introduction{padding:22px}.module-introduction p{max-width:68ch}}
-@container(max-width:500px){.module-voyage-world{--voyage-height:clamp(400px,52svh,460px)}.module-voyage-toolbar{inset:10px 10px auto}.module-voyage-toolbar button{font-size:.72rem}.module-island-choices{grid-template-columns:minmax(0,1fr);gap:6px}.module-island-choice{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 12px}.module-island-choice strong{flex:1;min-width:0}.module-island-choice small{flex:0 1 42%;text-align:right}.module-voyage-fallback{flex-wrap:wrap;gap:8px}.module-voyage-fallback img{flex:1 1 40%;max-height:44%}.module-voyage[data-selected=true] .module-voyage-fallback img{max-height:100%}}
+@container(max-width:500px){.module-voyage-world{--voyage-height:clamp(400px,52svh,460px)}.module-voyage-toolbar{padding:6px 10px}.module-voyage-toolbar button{font-size:.72rem}.module-island-choices{grid-template-columns:minmax(0,1fr);gap:6px}.module-island-choice{flex-direction:row;align-items:center;justify-content:space-between;gap:12px;min-height:48px;padding:8px 12px}.module-island-choice strong{flex:1;min-width:0}.module-island-choice small{flex:0 1 42%;text-align:right}.module-voyage-fallback{flex-wrap:wrap;gap:8px}.module-voyage-fallback img{flex:1 1 40%;max-height:44%}.module-voyage[data-selected=true] .module-voyage-fallback img{max-height:100%}}
 @media(forced-colors:active){.module-enter,.module-island-choice,.module-voyage-toolbar button,.module-voyage-markers button{border:1px solid CanvasText}}
 
-/* R15: the archipelago is the navigation surface; signs live beside its shores. */
+/* R15: the archipelago is the navigation surface; signs live beside its shores. A sign is as wide as its words up to its
+   cap (max-content): left at x% alone sized it to the room right of x, so a sign on the right of a phone wrapped "HKICO
+   Python" (Relief 30 Oct 12:08). It hangs by its island's share of the map (signPlace, model.ts), so it stays on the map. */
 .module-voyage-world{--voyage-height:clamp(540px,70svh,780px)}
 .module-voyage{background:#86b8c4;box-shadow:0 18px 42px #183d4520}
 .module-voyage-canvas{cursor:grab;touch-action:pan-y}.module-voyage-canvas:active{cursor:grabbing}
 .module-voyage-markers{z-index:2}
-.module-voyage-markers button{max-width:230px;min-height:48px;gap:9px;padding:10px 14px;border-color:#897a53;border-radius:8px;background:#fff4d9;box-shadow:0 5px 12px #163e4938;font:inherit;font-size:.83rem;line-height:1.4;text-align:left;transition:background .18s,box-shadow .18s}
+.module-voyage-markers button{width:max-content;max-width:230px;min-height:48px;gap:9px;padding:10px 14px;border-color:#897a53;border-radius:8px;background:#fff4d9;box-shadow:0 5px 12px #163e4938;font:inherit;font-size:.83rem;line-height:1.4;text-align:left;transition:background .18s,box-shadow .18s}
 .module-voyage-markers button:hover{background:#fffbed;box-shadow:0 8px 20px #163e4950}
 .module-voyage-markers button>svg{flex:none}.voyage-sign-number{font-size:.72rem;font-weight:800;color:#56695a}
 .voyage-drag-hint{position:absolute;left:20px;bottom:17px;margin:0;max-width:min(45%,36ch);font-size:.78rem;line-height:1.6;font-weight:650;color:#173f49;pointer-events:none}
@@ -89,11 +94,25 @@
 .voyage-camera-controls button:hover{background:#d9e9e0}.voyage-camera-controls button:focus-visible{outline:3px solid var(--color-primary,#6341b0);outline-offset:1px}
 .module-island-choices{display:flex;justify-content:center;flex-wrap:wrap;gap:4px;margin-top:12px}
 .module-island-choice{flex:0 1 260px;min-height:56px;border:0;border-radius:8px;padding:10px 16px}
+/* A course choice is wrapped with its direct link, so the wrapper takes the choice's share of the row (it shrank to its words). */
+.course-chart-choice{flex:0 1 260px}
 .module-island-choice strong{font-size:.86rem}.module-island-choice small{color:#4d6b68}
 .module-introduction{background:#fff4dc;padding:30px 24px}.module-introduction h3{font-size:1.35rem}.module-introduction h4{font-size:1.05rem}
 @container(max-width:850px){.module-voyage[data-selected=true] .module-voyage-world{--voyage-height:540px}.module-introduction{padding:24px 28px}}
-@container(max-width:500px){.module-voyage-world,.module-voyage[data-selected=true] .module-voyage-world{--voyage-height:570px}.module-voyage-markers button{max-width:145px;font-size:.72rem;gap:5px;padding:8px 10px}.voyage-drag-hint{left:14px;bottom:76px;max-width:calc(100% - 28px);font-size:.72rem}.voyage-camera-controls{right:12px;bottom:12px}.module-island-choice{flex:1 1 100%;min-height:48px}}
+@container(max-width:500px){.module-voyage-world,.module-voyage[data-selected=true] .module-voyage-world{--voyage-height:570px}.module-voyage-markers button{max-width:145px;font-size:.72rem;gap:5px;padding:8px 10px}.voyage-drag-hint{left:14px;bottom:76px;max-width:calc(100% - 28px);font-size:.72rem}.voyage-camera-controls{right:12px;bottom:12px}.module-island-choice,.course-chart-choice{flex:1 1 100%;min-height:48px}}
 @media(prefers-reduced-motion:reduce){.module-voyage-markers button{transition:none}}
+/* C10b desert signs (17a): place, topic, done count. Where Pong is now has a thick orange edge; ahead is dashed; done gets a tick. */
+.module-voyage-markers .desert-sign{background:#fff5e0;border:2px solid #8a5a2b;color:#3f2c17}
+.module-voyage-markers .desert-sign:hover{background:#fffaf0}
+.module-voyage-markers .desert-sign[data-sign-state=current]{border:3.5px solid #f08c3a}
+.module-voyage-markers .desert-sign[data-sign-state=ahead]{border-style:dashed}
+.desert-sign-text{display:flex;flex-direction:column;min-width:0}
+.desert-sign-place{font-size:.68rem;font-weight:800;letter-spacing:.03em;color:#8a5a2b}
+.desert-sign-count{display:inline-flex;align-items:center;gap:3px;font-size:.68rem;font-weight:700;color:#5d4a32}
+.desert-sign[data-sign-state=done] .desert-sign-count{color:#2f6f4a}
+.module-voyage-world[data-ground=sand] .voyage-explore-tools{background:#e2c48c}
+@container(max-width:500px){.desert-sign-place,.desert-sign-count{font-size:.62rem}}
+@media(forced-colors:active){.module-voyage-markers .desert-sign{border-color:CanvasText}}
 /* Controls occupy their own shoreline strip, never a destination's hit area. */
 .module-voyage-world{--voyage-tools-height:84px}
 .module-voyage-markers{bottom:var(--voyage-tools-height)}
@@ -126,3 +145,15 @@
 @container(max-width:500px){.course-chart .module-voyage-world,.module-navigation-chart .module-voyage-world{--voyage-tools-height:196px}.course-map-tools{align-self:stretch;justify-content:space-between;gap:8px}.course-map-tools .voyage-camera-controls{margin-left:auto}}
 
 .sea-map-columns[hidden],.sea-map-rows[hidden]{display:none}
+/* Course map signs at 16px (Relief 13 Nov: 9.9-13.3px). Every line of a sign on /learn/courses reads at 1rem; the place,
+   the course and the count keep apart by weight and colour, not size. Wider caps so a course name fits on one line; the
+   sign sizes model.ts spreads by (COURSE_SIGN) follow these caps. The module map keeps its own signs. */
+.course-chart .module-voyage-markers button{max-width:260px;font-size:1rem;line-height:1.3}
+.course-chart .voyage-sign-number,.course-chart .desert-sign-place,.course-chart .desert-sign-count{font-size:1rem}
+.course-chart .desert-sign-count{font-weight:600}
+@container(max-width:500px){.course-chart .module-voyage-markers button{max-width:180px;font-size:1rem;gap:6px;padding:8px 10px}.course-chart .desert-sign-place,.course-chart .desert-sign-count{font-size:1rem}}
+/* Course map hint and toolbar at 16px (Relief 13 Nov 10:37: 11.5-12.8px). The hint takes at least half the shoreline beside the
+   tools (at 768 it was squeezed into a 47px column), and on phones the strip is tall enough for it at 16px. */
+.course-chart .module-voyage-toolbar>span,.course-chart .module-voyage-toolbar button,.course-chart .voyage-drag-hint{font-size:1rem;line-height:1.4}
+.course-chart .voyage-explore-tools .voyage-drag-hint{flex:1 1 0;min-width:min(50%,16em)}
+@container(max-width:500px){.course-chart .module-voyage-world{--voyage-tools-height:220px}.course-chart .voyage-explore-tools .voyage-drag-hint{flex:none;min-width:0}}

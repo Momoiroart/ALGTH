@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Minus, Plus, Play, Pause } from 'lucide-react';
+import { PauseMotionButton } from '@algorithmics/ui';
 import { demoCount, demoLines, demoTotal, demoStepMs, type DemoFrame } from './demo';
 import type { JourneyCopy } from './copy';
 
@@ -38,14 +39,15 @@ export function FriendDemo({ station, t, locale, calm, paused, unavailable = fal
     <small>{t.concepts[station]}</small><h2 id="journey-friend-title" aria-label={t.friends[station]}><span aria-hidden="true">{title || '\u00a0'}</span></h2>
     <span className="auth-sr-only" role="status">{t.friends[station]}</span>
     <p>{t.friendStories[station]}</p>
-    {station === 4 ? <p>{t.fogClear}</p> : <>
+    {/* Mok's mist moves, so Mok's panel has its Pause too (gate S #18). */}
+    {station === 4 ? <><p>{t.fogClear}</p>{!calm && <PauseMotionButton paused={paused} label={t.pause} onToggle={onPause}/>}</> : <>
       <div className="journey-demo-actions"><div className="journey-stepper" role="group" aria-label={t.number}>
-        <button type="button" className="journey-demo-control" aria-label={t.less} aria-disabled={count === 1} onClick={() => { if (count > 1) change(-1); }}><Minus size={18} aria-hidden="true"/></button>
+        <button type="button" className="journey-demo-control" aria-label={t.less} aria-disabled={count === 1} onClick={() => { if (count > 1) change(-1); }}><Minus size={18} strokeWidth={2.25} aria-hidden="true"/></button>
         <output aria-label={t.number}>{count}</output>
-        <button type="button" className="journey-demo-control" aria-label={t.more} aria-disabled={count === 5} onClick={() => { if (count < 5) change(1); }}><Plus size={18} aria-hidden="true"/></button>
+        <button type="button" className="journey-demo-control" aria-label={t.more} aria-disabled={count === 5} onClick={() => { if (count < 5) change(1); }}><Plus size={18} strokeWidth={2.25} aria-hidden="true"/></button>
       </div>
-      <button type="button" className="journey-primary journey-demo-control" disabled={unavailable} aria-disabled={running || unavailable} onClick={() => { if (running || unavailable) return; setRun(n => n + 1); setCompleted(calm ? total : 0); setRunning(!calm); }}><Play size={18} aria-hidden="true"/>{running ? t.running : completed ? t.runAgain : t.run}</button>
-      {!calm && <button type="button" aria-label={paused ? t.resume : t.pause} onClick={onPause}>{paused ? <Play size={18} aria-hidden="true"/> : <Pause size={18} aria-hidden="true"/>}</button>}
+      <button type="button" className="journey-primary journey-demo-control" disabled={unavailable} aria-disabled={running || unavailable} onClick={() => { if (running || unavailable) return; setRun(n => n + 1); setCompleted(calm ? total : 0); setRunning(!calm); }}><Play size={18} strokeWidth={2.25} aria-hidden="true"/>{running ? t.running : completed ? t.runAgain : t.run}</button>
+      {!calm && <button type="button" aria-label={paused ? t.resume : t.pause} onClick={onPause}>{paused ? <Play size={18} strokeWidth={2.25} aria-hidden="true"/> : <Pause size={18} strokeWidth={2.25} aria-hidden="true"/>}</button>}
       </div><p role="status" aria-live="polite" aria-atomic="true">{completed === total ? t.done : running ? station === 3 ? `${t.checking} ${completed + 1} / ${total}` : `${t.running} · ${completed} / ${total}` : t.tryNumber}</p>
       <details className="journey-code-details"><summary>{t.code}</summary>
       <ol className="journey-code" aria-label={t.code}>

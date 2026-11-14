@@ -1,0 +1,18 @@
+{
+ "predict": {"code":"count = 0\ni = 1\nj = 1\nwhile i <= 3:\n    while j <= 3:\n        count = count + 1\n        j = j + 1\n    i = i + 1\nprint(count)\n"},
+ "stuck": {"code":"i = 1\nj = 1\nwhile i <= 3:\n    while j <= 3:\n        print(i, j)\n        j = j + 1\n    i = i + 1\nprint(\"j is\", j)\n","trace":true},
+ "reset": {"code":"s = 0\ni = 1\nwhile i <= 3:\n    j = 1\n    while j <= 3:\n        s = s + j\n        j = j + 1\n    i = i + 1\nprint(s)\n"},
+ "zero": {"code":"i = 0\nj = 0\nwhile i < 3:\n    while j < 3:\n        if i + j == 2:\n            print(i, j)\n        j = j + 1\n    i = i + 1\n","trace":true},
+ "tile": {"code":"c = 0\ni = 1\nwhile i <= 3:\n    j = ____\n    while j <= i:\n        c = c + 1\n        j = j + 1\n    i = i + 1\nprint(c)\n","show":true},
+ "tile-one": {"code":"c = 0\ni = 1\nwhile i <= 3:\n    j = 1\n    while j <= i:\n        c = c + 1\n        j = j + 1\n    i = i + 1\nprint(c)\n"},
+ "tile-i": {"code":"c = 0\ni = 1\nwhile i <= 3:\n    j = i\n    while j <= i:\n        c = c + 1\n        j = j + 1\n    i = i + 1\nprint(c)\n"},
+ "tile-zero": {"code":"c = 0\ni = 1\nwhile i <= 3:\n    j = 0\n    while j <= i:\n        c = c + 1\n        j = j + 1\n    i = i + 1\nprint(c)\n"},
+ "q46-a": {"code":"ans=0\ni = 1\nwhile i <= 10:\n     j = 10\n     while j<=50:\n           ans = ans + i +2*j\n           j = j+1\n     i = i+1\nprint(ans)\n"},
+ "q46-b": {"code":"ans=0\ni = 1\nwhile i <= 10:\n     j = 10\n     while j<=50:\n           ans = i +2*j\n           j = j+1\n     i = i+1\nprint(ans)\n"},
+ "q46-c": {"code":"ans=0\ni = 1\nwhile i <= 10:\n     j = 10\n     while j<=50:\n           j = j+1\n           ans = ans + i +2*j\n     i = i+1\nprint(ans)\n"},
+ "challenge": {"code":"N = int(input())\ni = 0\nj = 0\nk = False\nwhile i < 20:\n    while j < 20:\n        if 22 * i + 222 * j == N:\n            print(\"YES\")\n            k = True\n        j = j + 1\n    i = i + 1\nif k == False:\n    print(\"NO\")\n","show":true},
+ "ch-1776": {"code":"N = int(input())\ni = 0\nj = 0\nk = False\nwhile i < 20:\n    while j < 20:\n        if 22 * i + 222 * j == N:\n            print(\"YES\")\n            k = True\n        j = j + 1\n    i = i + 1\nif k == False:\n    print(\"NO\")\n","input":["1776"]},
+ "ch-1976": {"code":"N = int(input())\ni = 0\nj = 0\nk = False\nwhile i < 20:\n    while j < 20:\n        if 22 * i + 222 * j == N:\n            print(\"YES\")\n            k = True\n        j = j + 1\n    i = i + 1\nif k == False:\n    print(\"NO\")\n","input":["1976"]},
+ "ch-1984": {"code":"N = int(input())\ni = 0\nj = 0\nk = False\nwhile i < 20:\n    while j < 20:\n        if 22 * i + 222 * j == N:\n            print(\"YES\")\n            k = True\n        j = j + 1\n    i = i + 1\nif k == False:\n    print(\"NO\")\n","input":["1984"]},
+ "ch-2444": {"code":"N = int(input())\ni = 0\nj = 0\nk = False\nwhile i < 20:\n    while j < 20:\n        if 22 * i + 222 * j == N:\n            print(\"YES\")\n            k = True\n        j = j + 1\n    i = i + 1\nif k == False:\n    print(\"NO\")\n","input":["2444"]}
+}

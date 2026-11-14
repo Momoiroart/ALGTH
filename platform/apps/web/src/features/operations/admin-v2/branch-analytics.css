@@ -1,0 +1,211 @@
+.branch-analytics-view {
+  display: grid;
+  gap: 24px;
+  padding: 24px;
+  background: var(--color-surface, #ffffff);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 16px;
+  color: var(--color-on-surface, #1e293b);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+.branch-analytics-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--color-border, #e2e8f0);
+}
+
+.branch-analytics-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0;
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: var(--color-on-surface, #0f172a);
+}
+
+.branch-analytics-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.875rem;
+  color: var(--color-muted, #64748b);
+  line-height: 1.5;
+}
+
+.branch-analytics-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 16px;
+  padding: 16px;
+  background: var(--color-background-soft, #f8fafc);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 12px;
+}
+
+.branch-analytics-filter-item {
+  display: grid;
+  gap: 6px;
+  flex: 1 1 180px;
+}
+
+.branch-analytics-filter-item label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-muted, #64748b);
+  letter-spacing: 0.05em;
+}
+
+.branch-analytics-input {
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--color-border, #cbd5e1);
+  border-radius: 8px;
+  background: var(--color-surface, #ffffff);
+  color: var(--color-on-surface, #0f172a);
+  font: inherit;
+  font-size: 0.875rem;
+}
+
+.branch-analytics-input:focus-visible {
+  outline: 3px solid var(--color-primary, #6366f1);
+  outline-offset: 2px;
+}
+
+.branch-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+  gap: 14px;
+  margin: 0;
+  padding: 0;
+}
+
+.branch-kpi-card {
+  padding: 16px;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 12px;
+  background: var(--color-background-soft, #f8fafc);
+  display: grid;
+  gap: 6px;
+}
+
+.branch-kpi-card dt {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  color: var(--color-muted, #64748b);
+  letter-spacing: 0.05em;
+}
+
+.branch-kpi-card dd {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-on-surface, #0f172a);
+  font-variant-numeric: tabular-nums;
+}
+
+.branch-share-bars {
+  display: grid;
+  gap: 12px;
+  padding: 16px;
+  background: var(--color-background-soft, #f8fafc);
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 12px;
+}
+
+.branch-share-row {
+  display: grid;
+  gap: 4px;
+}
+
+.branch-share-labels {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.branch-share-track {
+  height: 8px;
+  background: var(--color-border, #e2e8f0);
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.branch-share-fill {
+  height: 100%;
+  background: var(--color-primary, #6366f1);
+  border-radius: 9999px;
+  transition: width 0.3s ease;
+}
+
+.branch-table-wrapper {
+  overflow-x: auto;
+  border: 1px solid var(--color-border, #e2e8f0);
+  border-radius: 12px;
+}
+
+.branch-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.branch-table th {
+  padding: 12px 14px;
+  background: var(--color-background-soft, #f8fafc);
+  border-bottom: 1px solid var(--color-border, #e2e8f0);
+  text-align: left;
+  font-weight: 600;
+  color: var(--color-muted, #64748b);
+  white-space: nowrap;
+}
+
+.branch-table td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--color-border, #e2e8f0);
+  vertical-align: middle;
+}
+
+.branch-table tr:last-child td {
+  border-bottom: none;
+}
+
+.branch-table-num {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+:root[data-theme='dark'] .branch-analytics-view {
+  background: #1e293b;
+  border-color: #334155;
+  color: #f8fafc;
+}
+
+:root[data-theme='dark'] .branch-analytics-head {
+  border-color: #334155;
+}
+
+:root[data-theme='dark'] .branch-analytics-filters,
+:root[data-theme='dark'] .branch-kpi-card,
+:root[data-theme='dark'] .branch-share-bars,
+:root[data-theme='dark'] .branch-table th {
+  background: #0f172a;
+  border-color: #334155;
+}
+
+:root[data-theme='dark'] .branch-table td {
+  border-color: #334155;
+}
+
+:root[data-theme='dark'] .branch-analytics-input {
+  background: #1e293b;
+  border-color: #475569;
+  color: #f8fafc;
+}

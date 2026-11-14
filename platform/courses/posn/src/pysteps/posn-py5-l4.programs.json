@@ -1,0 +1,12 @@
+{
+ "predict": {"code":"count = 0\na = 1\nwhile a <= 3:\n    b = 1\n    while b <= 3:\n        if a < b:\n            count = count + 1\n        b = b + 1\n    a = a + 1\nprint(count)\n"},
+ "grid": {"code":"count = 0\na = 1\nwhile a <= 3:\n    b = 1\n    while b <= 4:\n        if a + b == 5:\n            count = count + 1\n        b = b + 1\n    a = a + 1\nprint(count)\n","trace":true},
+ "ineq": {"code":"count = 0\nx = 1\nwhile x <= 4:\n    y = 1\n    while y <= 4:\n        if x + y <= 4:\n            count = count + 1\n        y = y + 1\n    x = x + 1\nprint(count)\n"},
+ "ring": {"code":"count = 0\nx = -2\nwhile x <= 2:\n    y = -2\n    while y <= 2:\n        if x * x + y * y == 4:\n            count = count + 1\n        y = y + 1\n    x = x + 1\nprint(count)\n","trace":true},
+ "tile": {"code":"count = 0\na = 1\nwhile a <= 3:\n    b = 1\n    while b <= 3:\n        if 2 * a + b ____ 6:\n            count = count + 1\n        b = b + 1\n    a = a + 1\nprint(count)\n","show":true},
+ "tile-lt": {"code":"count = 0\na = 1\nwhile a <= 3:\n    b = 1\n    while b <= 3:\n        if 2 * a + b < 6:\n            count = count + 1\n        b = b + 1\n    a = a + 1\nprint(count)\n"},
+ "tile-le": {"code":"count = 0\na = 1\nwhile a <= 3:\n    b = 1\n    while b <= 3:\n        if 2 * a + b <= 6:\n            count = count + 1\n        b = b + 1\n    a = a + 1\nprint(count)\n"},
+ "tile-eq": {"code":"count = 0\na = 1\nwhile a <= 3:\n    b = 1\n    while b <= 3:\n        if 2 * a + b == 6:\n            count = count + 1\n        b = b + 1\n    a = a + 1\nprint(count)\n"},
+ "q55": {"code":"c=0\nx=-4\nwhile x <= 4:\n     y = -4\n     while y <= 4:\n           if  x*x + y*y == 1  and  x+y == 1:\n                 c = c + 1\n           y = y+ 1\n     x = x + 1\nprint(c)\n"},
+ "challenge": {"code":"count = 0\na=1\nwhile a <= 4:\n       b= 1\n       while b <= 5:\n              if   (3*a +2*b ) <10:\n                    count = count + 1\n              b=b+1\n       a= a+1\nprint(count)\n"}
+}

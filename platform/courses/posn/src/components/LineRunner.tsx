@@ -2,9 +2,14 @@
 // each line (text keeps its quotes, so '5' and 5 look different), the input tape and what it has printed so far. A lesson's
 // states are recorded by scripts/py-run-steps.py; a code step's Run (D1) records the child's own program in the worker.
 // Nothing here evaluates Python.
-import { useCallback, useEffect, useId, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type KeyboardEvent, type Ref } from 'react';
+import { createPortal } from 'react-dom';
+import { CodeLines, VariableWatch, useKeepInView } from '@algorithmics/ui';
 import { fill, shownValue } from '../trace-core.ts';
 import { PyRunLog, runLog, type LogRow } from './PyRunLog.tsx';
+import { useScrollStop } from './scrollStop.ts';
+import { Check, X } from 'lucide-react';
+import { guessFirstSaved, lineGuess, saveGuessFirst } from './guessFirst.ts';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
 
@@ -22,8 +27,9 @@ export function CodeBlock({ code, current, errorLine, label }: { code: string; c
     if (top < el.scrollTop) el.scrollTop = top;
     else if (top + row.offsetHeight > el.scrollTop + el.clientHeight) el.scrollTop = top + row.offsetHeight - el.clientHeight;
   }, [current]);
+  const scrolls = useScrollStop(box, code);
   return (
-    <figure ref={box} className="py-code" aria-label={label}>
+    <figure ref={box} className="py-code" aria-label={label} tabIndex={scrolls ? 0 : undefined}>
       <ol translate="no" lang="en" dir="ltr">
         {lines.map((text, i) => <li key={i} aria-current={current === i + 1 ? 'step' : undefined} data-error={errorLine === i + 1 || undefined}><code>{text || ' '}</code></li>)}
       </ol>
@@ -112,7 +118,17 @@ export function debugNotes(rows: readonly LogRow[], at: number, last: number): M
   return notes;
 }
 
-export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = false, error, startAtEnd = false, startAt = 0, cut = false, runAll: offerRunAll = false }: {
+/** What a lesson screen's own button can ask of the runner (P1: the dock's main button runs the next line). */
+export interface LineRunnerHandle { next(): void }
+
+/** P1 rebuild: which variables changed on this step (their value differs from the step before, or they are new). */
+export function changedNames(steps: readonly PyRunnerStep[], at: number): Set<string> {
+  const now = steps[at]?.vars ?? {}, before = at > 0 ? steps[at - 1]?.vars ?? {} : undefined;
+  if (!before) return new Set();
+  return new Set(Object.keys(now).filter(name => before[name] !== now[name]));
+}
+
+export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = false, error, startAtEnd = false, startAt = 0, cut = false, runAll: offerRunAll = false, handle, quiet = false, guess: offerGuess = false, kit }: {
   code: string; steps: readonly PyRunnerStep[]; input?: readonly string[]; t: PyCopy; onStep?: (at: number) => void;
   /** A "Run to the end" button beside Back/Next (guess and question steps; Owner 19 Oct). */
   runAll?: boolean;
@@ -124,45 +140,98 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
   startAt?: number;
   /** The trace stopped early (traceCut): the run log ends with that note. */
   cut?: boolean;
+  /** P1: the lesson flow's dock drives the runner through this, so the screen has one main button. */
+  handle?: Ref<LineRunnerHandle>;
+  /** P1: the dock holds the main button, so the runner's own Next line is a plain button. */
+  quiet?: boolean;
+  /** P9: offer the "Guess first" switch (practice only: never graded, scored or sent anywhere). */
+  guess?: boolean;
+  /** P1 rebuild (the 3-zone lesson): the kit's code lines and variable watch, and the controls go to the trace zone's
+   *  foot (`controls`, the foot's element) so they stay in reach while the code scrolls. Without a foot they stay here. */
+  kit?: { controls: HTMLElement | null };
 }) {
   const detailId = useId();
   const rows = useMemo(() => runLog(steps, code, error, t, cut), [steps, code, error, t, cut]);
   const { at, last, playing, ended, manual, toggle, runAll, onKeyDown } = useLineRunner(steps.length, { autoPlay, startAtEnd, startAt, onStep });
+  useImperativeHandle(handle, () => ({ next: () => { if (at < last) manual(at + 1); } }), [at, last, manual]);
   const state = steps[Math.min(at, last)]!;
   const crashed = at === last ? error : undefined;
   const names = Object.entries(state.vars);
   const stoppedLine = crashed ? (crashed.line ?? state.line) : 0;
   const finalOut = error?.out ?? steps[last]!.out;
+  // P9: read the device's saved switch after the first paint, so the server markup and the first render agree.
+  const [guessOn, setGuessOn] = useState(false);
+  useEffect(() => { if (offerGuess) setGuessOn(guessFirstSaved()); }, [offerGuess]);
+  const [picked, setPicked] = useState<{ at: number; option: string } | null>(null);
+  const question = useMemo(() => (offerGuess && guessOn ? lineGuess(steps, at) : undefined), [offerGuess, guessOn, steps, at]);
+  const pick = picked?.at === at ? picked.option : undefined;
+  const askId = `${detailId}-guess`;
+  const errorLine = crashed ? (crashed.line ?? state.line) || undefined : undefined;
+  const keep = useKeepInView<HTMLDivElement>('[data-now], [data-error]', `${state.line}:${errorLine ?? ''}`);
+  const changed = useMemo(() => changedNames(steps, Math.min(at, last)), [steps, at, last]);
+  const controls = (
+    <div className="py-runner-controls" role={kit ? 'group' : undefined} aria-label={kit ? t.flow.traceControls : undefined}>
+      {/* aria-disabled, not disabled: focus stays on Back or Next at either end of the replay */}
+      <button type="button" className="trace-btn" aria-disabled={at === 0 || undefined} onClick={() => { if (at > 0) manual(at - 1); }}>{t.back}</button>
+      {autoPlay && last > 0 && <button type="button" className="trace-btn" onClick={toggle}>{playing ? t.pause : t.play}</button>}
+      <button type="button" className={quiet ? 'trace-btn' : 'trace-btn primary'} aria-disabled={at >= last || undefined} onClick={() => { if (at < last) manual(at + 1); }}>{t.forward}</button>
+      {offerRunAll && last > 1 && <button type="button" className="trace-btn" aria-disabled={at >= last || playing || undefined} onClick={runAll}>{t.runAll}</button>}
+      {kit && last > 0 && <button type="button" className="trace-btn" aria-disabled={at === 0 || undefined} onClick={() => { if (at > 0) manual(0); }}>{t.flow.reset}</button>}
+      {offerGuess && last > 0 && (
+        <button type="button" role="switch" aria-checked={guessOn} className="trace-btn py-guess-switch"
+          onClick={() => { const on = !guessOn; setGuessOn(on); saveGuessFirst(on); }}>
+          {t.guessFirst}<span className="py-guess-state" aria-hidden="true">{guessOn ? t.guessOn : t.guessOff}</span>
+        </button>
+      )}
+    </div>
+  );
   return (
-    <section className="py-runner" aria-label={t.code} onKeyDown={onKeyDown}>
-      <CodeBlock code={code} current={state.line || undefined} errorLine={crashed ? (crashed.line ?? state.line) || undefined : undefined} label={t.code}/>
+    <section className={kit ? 'py-runner kit-runner' : 'py-runner'} aria-label={t.code} onKeyDown={onKeyDown}>
+      {kit
+        ? <div ref={keep} className="kit-runner-code" translate="no" dir="ltr"><CodeLines label={t.code} lines={code.replace(/\n$/, '').split('\n')} current={state.line || undefined} currentWord={t.flow.runsNow} errorLine={errorLine} errorWord={t.flow.errorHere}/></div>
+        : <CodeBlock code={code} current={state.line || undefined} errorLine={errorLine} label={t.code}/>}
       <div className="py-runner-side">
-        {input.length > 0 && <div className="py-tape"><h4>{t.input}</h4><ol translate="no" lang="en">{input.map((value, i) => <li key={i}><kbd>{value}</kbd></li>)}</ol></div>}
-        <div className="py-boxes"><h4>{t.boxes}</h4>
+        {input.length > 0 && <div className="py-tape"><h3>{t.input}</h3><ol translate="no" lang="en">{input.map((value, i) => <li key={i}><kbd>{value}</kbd></li>)}</ol></div>}
+        {kit
+          ? <VariableWatch title={t.boxes} vars={names.map(([name, value]) => ({ name, value: <span translate="no" lang="en" dir="ltr">{shownValue(value)}</span>, changed: changed.has(name) }))} empty={t.boxesEmpty} changedWord={t.flow.changed}/>
+          : <div className="py-boxes"><h3>{t.boxes}</h3>
           {names.length ? <ul translate="no" lang="en" dir="ltr">{names.map(([name, value]) => <li key={name}><span className="py-box-name">{name}</span><span className="py-box-value">{shownValue(value)}</span></li>)}</ul>
             : <p className="trace-help">{t.boxesEmpty}</p>}
-        </div>
-        <PyRunLog rows={rows} at={at} t={t} onJump={manual}/>
-        <div className="py-output"><h4>{t.output}</h4><pre translate="no" lang="en" dir="ltr">{(crashed ? finalOut : state.out) || t.noOutput}</pre>
+        </div>}
+        <PyRunLog rows={rows} at={at} t={t} onJump={manual} veil={!!question && !playing && pick === undefined}/>
+        <div className="py-output"><h3>{t.output}</h3><pre translate="no" lang="en" dir="ltr">{(crashed ? finalOut : state.out) || t.noOutput}</pre>
           {crashed && (
             <div className="py-run-error">
               <strong>{crashed.text}</strong>
               {crashed.detail && <>
-                <h5 id={detailId}>{t.pyDetail}</h5>
+                <h4 id={detailId}>{t.pyDetail}</h4>
                 <pre className="py-error-detail" tabIndex={0} aria-labelledby={detailId} translate="no" lang="en" dir="ltr">{crashed.detail}</pre>
               </>}
             </div>
           )}
         </div>
         <p className="py-runner-now" role="status" aria-live={playing ? 'off' : 'polite'}>{runnerSays(t, state.line, stoppedLine)}</p>
+        {question && !playing && (
+          <div className="py-guess" role="group" aria-labelledby={askId}>
+            <p className="py-guess-ask" id={askId}>{fill(t.guessAsk, { n: question.line, name: question.name })}</p>
+            <div className="py-guess-options">
+              {question.options.map(option => {
+                const mark = pick === option ? (option === question.right ? 'right' : 'wrong') : undefined;
+                return (
+                  <button key={option} type="button" className="trace-btn py-guess-option" aria-pressed={pick === option}
+                    aria-disabled={(pick !== undefined && pick !== option) || undefined} data-mark={mark}
+                    onClick={() => { if (pick === undefined) setPicked({ at, option }); }}>
+                    {mark === 'right' ? <Check size={18} strokeWidth={3} aria-hidden="true"/> : mark === 'wrong' ? <X size={18} strokeWidth={3} aria-hidden="true"/> : null}
+                    <code translate="no" lang="en" dir="ltr">{option}</code>
+                  </button>
+                );
+              })}
+            </div>
+            <p className="py-guess-say" role="status">{pick === undefined ? t.guessPractice : pick === question.right ? t.guessRight : fill(t.guessWrong, { name: question.name })}</p>
+          </div>
+        )}
         {autoPlay && <p className="py-sr" aria-live="polite">{ended ? `${t.output}: ${finalOut || t.noOutput} ${error?.text ?? ''}`.trim() : ''}</p>}
-        <div className="py-runner-controls">
-          {/* aria-disabled, not disabled: focus stays on Back or Next at either end of the replay */}
-          <button type="button" className="trace-btn" aria-disabled={at === 0 || undefined} onClick={() => { if (at > 0) manual(at - 1); }}>{t.back}</button>
-          {autoPlay && last > 0 && <button type="button" className="trace-btn" onClick={toggle}>{playing ? t.pause : t.play}</button>}
-          <button type="button" className="trace-btn primary" aria-disabled={at >= last || undefined} onClick={() => { if (at < last) manual(at + 1); }}>{t.forward}</button>
-          {offerRunAll && last > 1 && <button type="button" className="trace-btn" aria-disabled={at >= last || playing || undefined} onClick={runAll}>{t.runAll}</button>}
-        </div>
+        {kit?.controls ? createPortal(controls, kit.controls) : controls}
       </div>
     </section>
   );

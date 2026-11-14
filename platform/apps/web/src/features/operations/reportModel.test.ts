@@ -140,6 +140,7 @@ describe('historical report form roster', () => {
       { class_id: 'other', student_id: 'unrelated', joined_at: '1998-01-01T00:00:00Z' },
     ],
     profiles: [{ id: 'early', display_name: 'Synthetic Early' }, { id: 'later', display_name: 'Synthetic Later' }, { id: 'unrelated', display_name: 'Synthetic Unrelated' }], attendance: [],
+    lessons: [], class_courses: [], courses: [], modules: [],
   } as unknown as OpsData;
   const render = (end: string) => renderToStaticMarkup(createElement(AuthProvider, { locale: 'en', children: createElement(LogForm, { session: { id: end, class_id: 'class', ends_at: end }, data, title: 'Synthetic historical class', run: async () => true }) }));
   it('excludes a later enrollee from the earlier report even when the same teacher has a later session', () => {

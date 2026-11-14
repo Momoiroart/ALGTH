@@ -1,0 +1,127 @@
+/* Loaders kit. Tokens only (the shimmer's light is mixed from tokens). Calm: still ring at 60% and no sweep. */
+
+.kit-orbital { display: inline-flex; flex-direction: column; align-items: center; gap: 12px; color: var(--color-ink); font-family: var(--font-body); }
+.kit-orbital-rings { position: relative; display: grid; place-items: center; width: var(--kit-orbital-size, 48px); height: var(--kit-orbital-size, 48px); }
+/* A still inner ring, so the loader never looks empty between the outgoing rings. */
+.kit-orbital-rings::before { content: ""; position: absolute; inset: 15%; border: 2px solid color-mix(in oklab, var(--color-primary) 45%, transparent); border-radius: 50%; }
+.kit-orbital-ring { position: absolute; inset: 0; border: 2px solid var(--color-primary); border-radius: 50%; opacity: 0; animation: kit-orbital 1400ms var(--ease-out) infinite; }
+.kit-orbital-ring:nth-child(2) { animation-delay: 220ms; }
+.kit-orbital-ring:nth-child(3) { animation-delay: 440ms; }
+.kit-orbital-core { position: relative; display: grid; place-items: center; width: 70%; height: 70%; }
+.kit-orbital-label { font-size: var(--type-body); font-weight: 700; line-height: 1.65; text-align: center; }
+.kit-orbital-time { font-family: var(--font-code); font-size: var(--type-body); font-variant-numeric: tabular-nums; line-height: 1.5; color: var(--color-muted); }
+@keyframes kit-orbital { 0% { opacity: .8; transform: scale(.85); } 100% { opacity: 0; transform: scale(1.45); } }
+
+.kit-skeleton { display: grid; gap: 10px; }
+.kit-skeleton-bar { position: relative; display: block; height: 16px; border-radius: var(--radius-control); background: var(--color-tab-track); overflow: hidden; }
+.kit-skeleton-bar:nth-last-child(2):not(:first-child) { width: 62%; }
+.kit-skeleton[data-shape=code] .kit-skeleton-bar { height: 20px; }
+/* A zone heading not known yet: one short bar on the heading's own line (24 px), so the head keeps its height. */
+.kit-skeleton-bar[data-title] { display: inline-block; width: 9em; max-width: 100%; height: 16px; vertical-align: -2px; }
+.kit-skeleton[data-shape=code] .kit-skeleton-bar:nth-child(odd) { width: 78%; }
+.kit-skeleton[data-shape=card] .kit-skeleton-bar { height: 160px; border-radius: var(--radius-card); }
+.kit-skeleton[data-shape=stage] .kit-skeleton-bar { height: clamp(240px, 42vw, 340px); border-radius: var(--radius-stage); }
+.kit-skeleton-bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, var(--color-surface) 50%, transparent 70%); opacity: .7; transform: translateX(-100%); animation: kit-shimmer 1900ms var(--ease-io) infinite; }
+/* 1500 ms sweep, then a 400 ms rest (1500 / 1900 = 78.95%). */
+@keyframes kit-shimmer { 0% { transform: translateX(-100%); } 78.95%, 100% { transform: translateX(100%); } }
+
+/* Lesson skeleton: the real workspace frame; only the bars shimmer. */
+.kit-lesson-skeleton { display: contents; }
+
+/* Stage loading: fills the stage canvas, island scene behind, loader in front. The toy is mounted by the code only after 1200 ms. */
+/* One track the size of the canvas: an auto row grew to the scene's own 4:3 height on wide, short canvases (1366 frame:
+   277 px in 245) and the crop took the ground and the boat's hull (P1·B self-score). */
+.kit-stage-load { position: absolute; inset: 0; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); overflow: hidden; container-type: size; border-radius: inherit; background: var(--island-desert-soft); }
+.kit-stage-load-scene, .kit-stage-load-front { grid-area: 1 / 1; }
+.kit-stage-load-scene { position: relative; display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; }
+.kit-stage-load-scene > * { width: 100%; height: 100%; object-fit: cover; }
+/* Still grain over the scene, inside the 3.5-4.5% band (motionTokens.grain). */
+.kit-stage-load-scene > .kit-stage-load-grain { position: absolute; inset: 0; opacity: .04; mix-blend-mode: soft-light; pointer-events: none; }
+/* The card sits in the sky at every size, so the scene's ground (the boat and its rider) is never under it (P1·B self-score:
+   centred, it covered the boat on 300-480 px tall stages, e.g. the 1920 frame and the 1440 stage). */
+.kit-stage-load-front { position: relative; z-index: 1; display: grid; place-content: start center; justify-items: center; gap: 16px; padding: 24px; }
+.kit-stage-load-front .kit-orbital { padding: 16px 24px; border-radius: var(--radius-card); background: color-mix(in oklab, var(--color-surface) 86%, transparent); }
+.kit-stage-load-toy { width: 96px; animation: kit-toy-in 240ms var(--ease-out) both; }
+.kit-stage-load-toy > svg, .kit-stage-load-toy > img { display: block; width: 100%; height: auto; }
+
+/* Sand-boat scene (desert island). Every colour is a token or a mix of tokens. */
+.kit-sandboat { display: block; width: 100%; height: 100%; }
+.kit-sandboat-sky-top { stop-color: var(--color-surface); }
+.kit-sandboat-sky-low { stop-color: var(--island-desert-soft); }
+.kit-sandboat-sun { fill: color-mix(in oklab, var(--island-train) 45%, var(--island-desert-soft)); }
+.kit-sandboat-dune-far { fill: color-mix(in oklab, var(--island-desert) 45%, var(--island-desert-soft)); }
+.kit-sandboat-dune-mid { fill: var(--island-desert); }
+.kit-sandboat-dune-near { fill: color-mix(in oklab, var(--island-desert) 78%, var(--island-desert-ink)); }
+.kit-sandboat-trail { fill: none; stroke: color-mix(in oklab, var(--island-desert-ink) 45%, transparent); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 1 11; }
+.kit-sandboat-hull { fill: var(--island-desert-ink); stroke: color-mix(in oklab, var(--island-desert-ink) 55%, var(--color-ink)); stroke-width: 2.5; stroke-linejoin: round; }
+.kit-sandboat-band { fill: none; stroke: var(--island-train); stroke-width: 3; stroke-linecap: round; }
+.kit-sandboat-mast { fill: none; stroke: color-mix(in oklab, var(--island-desert-ink) 55%, var(--color-ink)); stroke-width: 3; stroke-linecap: round; }
+.kit-sandboat-sail { fill: var(--color-surface); stroke: color-mix(in oklab, var(--island-desert-ink) 55%, var(--color-ink)); stroke-width: 2; stroke-linejoin: round; }
+.kit-sandboat-flag { fill: var(--color-primary); }
+/* The still place (calm, reduced motion): the left third, on the trail, clear of the loader card. */
+.kit-sandboat-cross { transform: translate(120px, 276px); animation: kit-sandboat-cross 9s linear infinite; }
+.kit-sandboat-bob { transform-box: fill-box; transform-origin: 50% 100%; animation: kit-sandboat-bob 1600ms var(--ease-io) infinite; }
+@keyframes kit-sandboat-cross {
+  0% { opacity: 0; transform: translate(48px, 276px); }
+  10%, 90% { opacity: 1; }
+  100% { opacity: 0; transform: translate(352px, 276px); }
+}
+@keyframes kit-sandboat-bob { 0%, 100% { transform: translateY(0) rotate(-2.5deg); } 50% { transform: translateY(-3px) rotate(2.5deg); } }
+@media (prefers-reduced-motion: reduce) { .kit-sandboat-cross, .kit-sandboat-bob { animation: none; } }
+:root[data-motion=calm] .kit-sandboat-cross, :root[data-motion=calm] .kit-sandboat-bob,
+[data-calm=true] .kit-sandboat-cross, [data-calm=true] .kit-sandboat-bob { animation: none; }
+@keyframes kit-toy-in { from { opacity: 0; transform: translateY(8px); } }
+/* A short stage (16:9 at 343 px wide is about 190 px tall): smaller rings and no toy, so the words never clip. */
+@container (max-height: 300px) {
+  .kit-stage-load-front { gap: 8px; padding: 8px; }
+  .kit-stage-load-front .kit-orbital { gap: 4px; padding: 8px 16px; }
+  .kit-stage-load-front .kit-orbital-rings { width: 32px; height: 32px; }
+  .kit-stage-load-toy { display: none; }
+  .kit-stage-load-tip { padding: 8px 12px; }
+  .kit-stage-load-tip-text { margin: 0; }
+  .kit-stage-load-next { display: none; }
+}
+/* A wide stage of middle height (the 768 tablet's 704 × 324 canvas): the rings, the words and the timer share one line, so
+   the card ends in the sky above the boat's flag (P1·B self-score: stacked, the card covered the sail and Pong's head at 768). */
+@container (min-height: 301px) and (max-height: 400px) and (min-width: 480px) {
+  .kit-stage-load-front .kit-orbital { flex-direction: row; gap: 16px; padding: 12px 24px; }
+}
+/* Very short (under 220 px): the words only. The tip keeps two lines; when it shows (calm), the still ring steps aside. */
+@container (max-height: 220px) {
+  .kit-stage-load-front .kit-orbital-time { display: none; }
+  .kit-stage-load-tip-text { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; }
+  :root[data-motion=calm] .kit-stage-load-front .kit-orbital-rings { display: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  @container (max-height: 220px) { .kit-stage-load-front .kit-orbital-rings { display: none; } }
+}
+.kit-stage-load-tip { display: none; max-width: 36ch; padding: 16px 20px; border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); text-align: center; }
+.kit-stage-load-tip-text { margin: 0 0 12px; font-size: var(--type-body); line-height: 1.6; text-wrap: pretty; }
+.kit-stage-load-tip-text:last-child { margin-bottom: 0; }
+/* Calm shows the tip: the rings and the tip join as one card (one width, no second card's padding), so the card ends above
+   the still boat's mast on a 288 px stage (P1·B self-score: two cards covered Pong in the 1440 frame). */
+@media (prefers-reduced-motion: reduce) {
+  .kit-stage-load-front:has(> .kit-stage-load-tip) { gap: 0; justify-items: stretch; }
+  .kit-stage-load-front:has(> .kit-stage-load-tip) .kit-orbital { padding-bottom: 4px; border-radius: var(--radius-card) var(--radius-card) 0 0; background: var(--color-surface); }
+  .kit-stage-load-front > .kit-stage-load-tip { padding-top: 4px; border-radius: 0 0 var(--radius-card) var(--radius-card); }
+}
+:root[data-motion=calm] .kit-stage-load-front:has(> .kit-stage-load-tip) { gap: 0; justify-items: stretch; }
+:root[data-motion=calm] .kit-stage-load-front:has(> .kit-stage-load-tip) .kit-orbital { padding-bottom: 4px; border-radius: var(--radius-card) var(--radius-card) 0 0; background: var(--color-surface); }
+:root[data-motion=calm] .kit-stage-load-front > .kit-stage-load-tip { padding-top: 4px; border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.kit-stage-load-next { min-height: 48px; padding: 0 20px; border: 2px solid var(--color-primary); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-primary); font: inherit; font-weight: 700; cursor: pointer; }
+.kit-stage-load-next:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-orbital-ring { animation: none; }
+  .kit-orbital-ring:first-child { opacity: .6; }
+  .kit-skeleton-bar::after { animation: none; display: none; }
+  .kit-stage-load-toy { display: none; }
+  .kit-stage-load-tip { display: block; }
+}
+/* A page's own Pause marks its section data-calm=true; the loader inside stops with it (gate S #4). */
+:root[data-motion=calm] .kit-orbital-ring, [data-calm=true] .kit-orbital-ring { animation: none; }
+:root[data-motion=calm] .kit-orbital-ring:first-child, [data-calm=true] .kit-orbital-ring:first-child { opacity: .6; }
+[data-calm=true] .kit-skeleton-bar::after { animation: none; display: none; }
+:root[data-motion=calm] .kit-skeleton-bar::after { animation: none; display: none; }
+:root[data-motion=calm] .kit-stage-load-toy { display: none; }
+:root[data-motion=calm] .kit-stage-load-tip { display: block; }

@@ -22,7 +22,7 @@ import { workflowEn } from '../../apps/web/src/i18n/workflow.en';
 import { workflowTh } from '../../apps/web/src/i18n/workflow.th';
 import { preferenceKey } from '../../apps/web/src/features/operations/admin-v2/preference';
 import {
-  DEVICES, DEVICE_SIZES, HOSTED_ACCOUNTS, HOSTED_FIXTURE, LOCAL_ACCOUNTS, LOCAL_PASSWORD, LOGIN_CHOICES, ROLES, ROLE_NAMES,
+  DEVICES, DEVICE_SIZES, HOSTED_ACCOUNTS, HOSTED_FIXTURE, KNOWN_LOAD_WRITES, LOCAL_ACCOUNTS, LOCAL_PASSWORD, LOGIN_CHOICES, ROLES, ROLE_NAMES,
   backendRequestAllowed, checkText, classifyHost, hostedTarget, isPosnTitle, isPrivateIdentifier, redact, sha256,
   type Account, type Device, type HostedTarget, type Role,
 } from '../../scripts/review/hosted-deck';
@@ -208,8 +208,9 @@ async function networkChecks(recorder: Recorder, obs: Observer, target: HostedTa
     return { site: target.host, backend: target.dryRun ? hosts.find(host => classifyHost(host, target) === 'backend') ?? null : '<project>.supabase.co' };
   });
   await recorder.check(`${scope}: the app attempted no blocked write`, async () => {
-    expect(obs.blocked, 'backend writes answered by the harness').toEqual([]);
-    return { blocked: 0 };
+    const known = (entry: string) => KNOWN_LOAD_WRITES.some(rpc => entry === `POST /rest/v1/rpc/${rpc}`);
+    expect(obs.blocked.filter(entry => !known(entry)), 'backend writes answered by the harness').toEqual([]);
+    return { blocked: 0, knownLoadWritesBlocked: obs.blocked.filter(known) };
   });
   recorder.data.network = networkSummary(obs, target);
 }
@@ -391,14 +392,16 @@ test('hosted public pages', { tag: '@hosted-public' }, async ({ page, context, r
       await page.goto('/invite');
       await expect(page.getByRole('heading', { level: 1, name: c.family.acceptTitle })).toBeVisible();
       await expect(page.getByText(c.family.signInFirst)).toBeVisible();
-      await expect(page.locator('.family-accept a[href="/login"]')).toHaveText(c.family.signIn);
+      // Since the invite code hint (25 Oct) the link returns to /invite after sign-in, and the code box is shown first.
+      await expect(page.locator('.family-accept a.family-accept-signin')).toHaveText(c.family.signIn);
+      await expect(page.locator('.family-accept a.family-accept-signin')).toHaveAttribute('href', '/login?next=%2Finvite');
       await expect(page.locator('.family-accept form')).toHaveCount(0);
       await expect(page.locator('.family-accept h1')).toBeInViewport();
     });
     await capture(page, info, { id: `03-public-invite-${locale}`, fullPage: false, title: label(locale, 'Parent invitation page, signed out', 'หน้ารับคำเชิญผู้ปกครอง ยังไม่ได้เข้าสู่ระบบ'),
       check: checkText({ location: `Signed out › /invite › ${label(locale, familyEn.acceptTitle, familyTh.acceptTitle)}.`,
-        inspect: 'The heading, the sign-in-first text and its Sign in link. No code box is offered before signing in.',
-        expected: `“${c.family.acceptTitle}”, “${c.family.signInFirst}” and a “${c.family.signIn}” link to /login.`, scope }) });
+        inspect: 'The heading, the sign-in-first text, the invite code box and its Sign in link. Nothing is sent before signing in (no form).',
+        expected: `“${c.family.acceptTitle}”, “${c.family.signInFirst}”, the code box and a “${c.family.signIn}” link to /login that returns to /invite.`, scope }) });
   }
 
   if (info.project.name === 'desktop') {
@@ -520,7 +523,8 @@ async function signOut(run: RoleRun, role: Role) {
       .then(response => response.status(), () => null);
     await button.click();
     await page.waitForURL(url => url.pathname === '/login', { timeout: 30_000 });
-    await expect(page.locator('.auth-card h1')).toBeVisible();
+    // The sign-in page opens on the journey scene; its form is in the page but shown only when the sheet opens.
+    await expect(page.locator('#login-identifier')).toBeAttached();
     const stored = await page.evaluate(() => Object.keys(localStorage).filter(key => /^sb-.+-auth-token$/.test(key)).length);
     expect(stored, 'stored Auth sessions after Sign out').toBe(0);
     return { ended: '/login', storedSessions: stored };
@@ -745,7 +749,7 @@ async function teacherChecks(run: RoleRun) {
   const picker = page.locator('.teacher-class-switch').first(); // M5b: class buttons, or the drop-down past 12 classes
   const roster = page.locator('#accounts table.ops-grid');
   await recorder.check('teacher: Classes shows the preview class and its pupil', async () => {
-    await expect(page.locator('.ops-workspace')).toBeVisible();
+    await expect(page.locator('.ops-workspace').first()).toBeVisible();
     const options = (await picker.count()) ? await picker.locator('option, button').allInnerTexts() : [];
     const incomeTab = await page.locator('.app-navigation a[href="/teach/income"]').count();
     const pupils = (await roster.count()) ? await roster.locator('tbody th[scope="row"]').evaluateAll(cells => cells.map(cell => cell.firstChild?.textContent?.trim() ?? '')) : [];
@@ -817,18 +821,22 @@ async function parentChecks(run: RoleRun) {
   const { page, recorder, target, hosted } = run;
   const scope = signedInScope(target);
   const hero = page.locator('.family-child-hero');
+  // Family redesign (Relief): the status band sits beside the child card in .family-top; the glance tiles (next class,
+  // attendance, streak or learning days, teacher's word) follow; course names are h4 under #family-learning.
+  const glance = page.locator('.family-glance .family-glance-tile');
   await recorder.check('parent: /family shows one child and the learning summary', async () => {
     await expect(hero.locator('h2')).not.toBeEmpty({ timeout: 30_000 });
-    await expect(page.locator('.family-layout .family-status')).toBeVisible();
+    await expect(page.locator('.family-top .family-status')).toBeVisible();
+    await expect(glance.first()).toBeVisible();
     const children = (await page.locator('.family-child-picker button').count()) || 1;
     const child = (await hero.locator('h2').innerText()).trim();
-    const courses = await page.locator('#family-courses .family-course h3').allInnerTexts();
+    const courses = await page.locator('#family-courses .family-course h4').allInnerTexts();
     if (hosted) {
       expect(children, 'linked children').toBe(1);
       expect(child).toBe(F.student);
-      await expect(page.locator('.family-tiles .family-tile')).toHaveCount(4);
+      await expect(glance).toHaveCount(4);
     }
-    return { children, child, courses };
+    return { children, child, courses, glanceTiles: await glance.count() };
   });
   await shoot(run, { id: '30-parent-family',
     title: locale => label(locale, 'Parent › My family: child and learning summary', 'ผู้ปกครอง › ครอบครัวของฉัน: บุตรหลานและสรุปการเรียน'),
@@ -836,30 +844,42 @@ async function parentChecks(run: RoleRun) {
     before: async locale => {
       const c = copyFor(locale);
       await expect(page.locator('.family-heading h1')).toHaveText(c.family.title);
-      if (hosted) await expect(page.locator('#family-courses .family-course').filter({ has: page.locator('h3', { hasText: F.luauCourse[locale] }) })).toContainText(c.family.courseCount(1, F.luauOpen));
+      if (hosted) await expect(page.locator('#family-courses .family-course').filter({ has: page.locator('h4', { hasText: F.luauCourse[locale] }) })).toContainText(c.family.courseCount(1, F.luauOpen));
     },
     check: locale => { const c = copyFor(locale); return checkText({
       location: `Parent › ${label(locale, en.nav.family, th.nav.family)} (/family).`,
-      inspect: `The child card (name, world, class, level), the status card and the four tiles; ${c.family.courses} further down.`,
+      inspect: `The child card (name, world, class, minutes learned) with the status band beside it, then the “${c.family.glanceLabel}” tiles; ${c.family.courses} further down.`,
       expected: expected(run, `Only ${F.student} (no child switcher), class ${F.className}; ${c.family.courses}: Luau Lab “${c.family.courseCount(1, F.luauOpen)}” (lesson 1 completed in setup).`, 'One linked child with the summary cards'),
       scope }); } });
 
   const calendar = page.locator('#family-calendar');
   await recorder.check('parent: class calendar', async () => {
-    await expect(calendar.locator('.fam-calendar-grid')).toBeVisible();
+    // The family page opens the calendar on Week; Month (the second view button) shows the grid and this month's list.
+    await calendar.locator('.sched-view button').last().click();
+    await expect(calendar.locator('.sched-view button').last()).toHaveAttribute('aria-pressed', 'true');
+    await expect(calendar.locator('.fam-calendar-grid')).toBeVisible({ timeout: 30_000 });
+    // Loaded: the month's list, or the note that it has no class.
+    await expect(calendar.locator('.fam-calendar-list, .fam-calendar-empty').first()).toBeVisible({ timeout: 30_000 });
     const meetings = await calendar.locator('.fam-calendar-list li').evaluateAll(items => items.map(item => ({
       cls: item.querySelector('.fam-calendar-list-text strong')?.textContent?.trim() ?? '', status: item.querySelector('.fam-calendar-list-status')?.textContent?.trim() ?? '' })));
-    const next = (await page.locator('.family-tiles .family-tile').nth(2).innerText()).replace(/\s+/g, ' ').trim();
+    const next = (await page.locator('#family-next').innerText()).replace(/\s+/g, ' ').trim();
     if (hosted) expect(meetings.filter(meeting => meeting.cls === F.className).length, 'preview01 meetings this month').toBeGreaterThanOrEqual(1);
-    return { meetingsThisMonth: meetings.length, statuses: meetings.map(meeting => meeting.status), nextClassTile: next };
+    return { meetingsThisMonth: meetings.length, statuses: meetings.map(meeting => meeting.status), nextClassCard: next };
   });
   await shoot(run, { id: '31-parent-calendar',
     title: locale => label(locale, 'Parent › My family: class calendar', 'ผู้ปกครอง › ครอบครัวของฉัน: ปฏิทินชั้นเรียน'),
     focus: () => calendar,
-    before: async locale => { await expect(page.locator('#family-calendar-title')).toHaveText(copyFor(locale).family.calendar); },
+    before: async locale => {
+      const c = copyFor(locale);
+      if ((await calendar.locator('.sched-view button').last().getAttribute('aria-pressed')) !== 'true') {
+        await calendar.locator('.sched-view button').last().click();
+      }
+      await expect(page.locator('#family-calendar-title')).toHaveText(c.family.calendar);
+      await expect(calendar.locator('.sched-view button[aria-pressed="true"]')).toHaveText(c.family.viewMonth);
+    },
     check: locale => { const c = copyFor(locale); return checkText({
-      location: `Parent › ${label(locale, en.nav.family, th.nav.family)} › ${c.family.calendar}.`,
-      inspect: `This month's grid and the list “${c.family.monthList}” below it.`,
+      location: `Parent › ${label(locale, en.nav.family, th.nav.family)} › ${c.family.calendar} › ${c.family.viewMonth}.`,
+      inspect: `This month's grid (the card opens on ${c.family.viewWeek}; ${c.family.viewMonth} was chosen) and the list “${c.family.monthList}” below it.`,
       expected: expected(run, `The ended fictional meeting (“${c.family.statusDone}”) and the later one (“${c.family.statusScheduled}” while it is still ahead) for ${F.className}.`, 'The month grid and any local meetings this month'),
       scope }); } });
 
@@ -876,14 +896,47 @@ async function parentChecks(run: RoleRun) {
 }
 
 // ------------------------------------------------ student
-type Tile = { tag: string; state: string; disabled: boolean; lesson: string; title: string };
-async function mapTiles(page: Page): Promise<Tile[]> {
-  return page.locator('.course-map-main .lesson-grid .lesson-tile').evaluateAll(nodes => nodes.map(node => ({
-    tag: node.tagName.toLowerCase(), state: node.getAttribute('data-state') ?? '', disabled: node.getAttribute('aria-disabled') === 'true',
-    lesson: node.tagName === 'A' ? node.getAttribute('href') ?? '' : '', title: node.querySelector('h3')?.textContent?.trim() ?? '' })));
+/** One lesson stop of a unit's path, with the unit address it was read on. */
+type Tile = { tag: string; state: string; lesson: string; title: string; unit: string };
+const unitPath = (page: Page) => page.locator('.course-map-unit .lesson-path');
+async function unitTiles(page: Page, unit: string): Promise<Tile[]> {
+  return (await unitPath(page).locator('.lesson-tile').evaluateAll(nodes => nodes.map(node => ({
+    tag: node.tagName.toLowerCase(), state: node.getAttribute('data-state') ?? '',
+    lesson: node.tagName === 'A' ? node.getAttribute('href') ?? '' : '', title: node.querySelector('.lesson-title')?.textContent?.trim() ?? '' })))).map(tile => ({ ...tile, unit }));
+}
+// Island redesign (Relief): /learn/courses lists the courses, a course lists its units and only a unit shows its counts
+// and lesson path, so the map is read unit by unit through the same ?course=&unit= addresses the app's links use.
+type MapRead = { courses: string[]; units: { unit: string; counts: string[] }[]; tiles: Tile[] };
+async function readMap(page: Page, options: { allUnits?: boolean } = {}): Promise<MapRead> {
+  await openPage(page, '/learn/courses');
+  const courseLinks = page.locator('.course-map-main a[href^="/learn/courses?"][href*="course="]');
+  await expect(courseLinks.first()).toBeVisible({ timeout: 30_000 });
+  const courses = [...new Set(await courseLinks.evaluateAll(links => links.map(link => link.getAttribute('href') ?? '')))];
+  const read: MapRead = { courses, units: [], tiles: [] };
+  // Dry run (else branch): open Luau (or first course) and its first unit. Strict/ACCESS_RESET: visit every unit of each course.
+  const pickedCourse = courses.find(c => /course=d1000000-0000-4000-8000-000000000001/.test(c)) ?? courses[0];
+  const targetCourses: string[] = options.allUnits ? courses : (pickedCourse ? [pickedCourse] : []);
+  for (const course of targetCourses) {
+    await openPage(page, course);
+    const choices = page.locator('.module-island-choices button.module-island-choice[data-module-id]');
+    await expect(choices.first()).toBeAttached({ timeout: 30_000 });
+    const allUnitIds = await choices.evaluateAll(nodes => nodes.map(node => node.getAttribute('data-module-id') ?? ''));
+    const unitIds = options.allUnits ? allUnitIds : allUnitIds.slice(0, 1);
+    for (const id of unitIds) {
+      const query = new URLSearchParams(course.split('?')[1]); query.set('unit', id);
+      const unit = `/learn/courses?${query.toString()}`;
+      await openPage(page, unit);
+      await expect(page.locator('.course-map-unit .course-map-counts dd').first()).toBeVisible({ timeout: 30_000 });
+      await expect(unitPath(page).locator('.lesson-tile').first()).toBeAttached();
+      read.units.push({ unit, counts: await page.locator('.course-map-unit .course-map-counts dd').allInnerTexts() });
+      read.tiles.push(...await unitTiles(page, unit));
+    }
+  }
+  return read;
 }
 const isPlayable = (tile: Tile) => tile.tag === 'a' && tile.lesson.startsWith('/learn/lesson/');
-const isLocked = (tile: Tile) => tile.tag === 'div' && tile.state === 'locked' && tile.disabled;
+/** A locked stop is a button that only explains the lock (LessonJourney), never a lesson link. */
+const isLocked = (tile: Tile) => tile.tag === 'button' && tile.state === 'locked' && !tile.lesson;
 function mapCounts(tiles: Tile[]) {
   const luau = tiles.filter(tile => !isPosnTitle(tile.title)), posn = tiles.filter(tile => isPosnTitle(tile.title));
   return { total: tiles.length, luauPlayable: luau.filter(isPlayable).length, luauLocked: luau.filter(isLocked).length,
@@ -894,34 +947,41 @@ function mapCounts(tiles: Tile[]) {
 async function studentChecks(run: RoleRun) {
   const { page, recorder, target, hosted, strict, obs } = run;
   const scope = signedInScope(target);
+  // /learn is the lobby now (the hero card moved to /learn/world): greeting in the top bar, three tiles beside it.
+  const greeting = page.locator('.student-home .student-lobby h1.lobby-greeting');
   await recorder.check('student: /learn home', async () => {
-    await expect(page.locator('.student-home .student-hero h1')).toBeVisible();
-    if (strict) await expect(page.locator('.student-home .student-hero h1')).toContainText(F.student);
-    return { greeting: (await page.locator('.student-home .student-hero h1').innerText()).trim() };
+    await expect(greeting).toBeVisible({ timeout: 30_000 });
+    await expect(page.locator('.student-lobby .lobby-tiles .lobby-tile')).toHaveCount(3);
+    if (strict) await expect(greeting).toContainText(F.student);
+    return { greeting: (await greeting.innerText()).trim() };
   });
   await shoot(run, { id: '40-student-home',
     title: locale => label(locale, 'Student › Home', 'นักเรียน › หน้าแรก'),
-    focus: () => page.locator('.student-home .student-hero'),
-    before: async locale => { await expect(page.locator('.app-navigation a[href="/learn"]')).toContainText(copyFor(locale).shell.nav.home); },
+    focus: () => page.locator('.student-lobby .lobby-hud'),
+    before: async locale => {
+      const c = copyFor(locale);
+      await expect(page.locator('.app-navigation a[href="/learn"]')).toContainText(c.shell.nav.home);
+      await expect(page.locator('.student-lobby .lobby-tile-world')).toContainText(c.student.myWorld);
+    },
     check: locale => { const c = copyFor(locale); return checkText({
       location: `Student › ${label(locale, en.nav.home, th.nav.home)} (/learn).`,
-      inspect: 'The greeting card with the explorer, world name and level bar; the next-lesson and progress cards below.',
-      expected: expected(run, `${c.student.hello(F.student)}; the progress shows the completed first lesson; on a phone the bottom menu covers nothing important.`, 'The greeting card and the home cards'),
+      inspect: `The top bar: the explorer and the greeting, then three tiles (level and XP bar, “${c.student.thisWeek}”, “${c.student.myWorld}”); the lesson stops and the “${c.student.nextQuest}” card below.`,
+      expected: expected(run, `${c.student.hello(F.student)}; the first lesson stop below shows a tick (completed in setup); on a phone the bottom menu covers nothing important.`, 'The greeting, the three tiles and the lobby below'),
       scope }); } });
 
-  await openPage(page, '/learn/courses');
-  const grid = page.locator('.course-map-main .lesson-grid');
-  const counts = page.locator('.course-map-counts');
-  const map = await recorder.check('student: course map (playable vs locked, by the tiles\' own link/aria state)', async () => {
-    await expect(grid).toBeVisible({ timeout: 30_000 });
-    const tiles = await mapTiles(page);
+  const counts = page.locator('.course-map-unit .course-map-counts');
+  let read: MapRead | undefined;
+  const map = await recorder.check('student: course map (playable vs locked, by the tiles\' own link/lock state)', async () => {
+    read = await readMap(page, { allUnits: strict || ACCESS_RESET });
+    const tiles = read.tiles;
     const summary = mapCounts(tiles);
-    const shown = await counts.locator('dd').allInnerTexts();
+    // Each unit has its own Total/Learning/Completed/Locked counts; their sums stand for the old map-wide counts.
+    const shown = [0, 1, 2, 3].map(index => read!.units.reduce((sum, unit) => sum + Number(unit.counts[index] ?? 0), 0));
     const lessonOne = tiles.find(tile => tile.title === F.lessonOne.en || tile.title === F.lessonOne.th);
     if (strict) {
       expect({ luauPlayable: summary.luauPlayable, luauLocked: summary.luauLocked, posnPlayable: summary.posnPlayable, posnLocked: summary.posnLocked, total: summary.total },
         `Luau ${F.luauOpen} open / ${F.luauLocked} locked, POSN ${F.posnOpen} open`).toEqual({ luauPlayable: F.luauOpen, luauLocked: F.luauLocked, posnPlayable: F.posnOpen, posnLocked: 0, total: F.total });
-      expect([shown[0], shown[3]], 'the map\'s own Total and Locked counts').toEqual([String(F.total), String(F.luauLocked)]);
+      expect([shown[0], shown[3]], 'the units\' own Total and Locked counts, summed').toEqual([F.total, F.luauLocked]);
       expect(lessonOne?.state, 'lesson 1 Find the missing platform is completed').toMatch(/^(completed|mastered)$/);
     } else if (ACCESS_RESET) {
       // The Owner's class, after the runbook's access setup (section 3): the layout is the runbook's, the names are the Owner's.
@@ -929,43 +989,57 @@ async function studentChecks(run: RoleRun) {
         `after the access setup: Luau ${F.luauOpen} open / ${F.luauLocked} locked, POSN ${F.posnOpen} open`).toEqual({ luauPlayable: F.luauOpen, luauLocked: F.luauLocked, posnPlayable: F.posnOpen, posnLocked: 0, total: F.total });
       expect(summary.firstLocked, 'first locked lesson').toMatch(new RegExp(`^(${F.firstLocked.en}|${F.firstLocked.th})$`));
     } else {
-      expect(summary.total, 'lesson tiles').toBeGreaterThan(0);
+      expect(read.courses.length, 'course choices').toBeGreaterThan(0);
+      expect(read.units[0]?.counts.length, 'the first unit shows its four counts').toBe(4);
+      expect(summary.total, 'lesson tiles in first unit').toBeGreaterThan(0);
     }
-    return { ...summary, shownCounts: shown, lessonOneState: lessonOne?.state ?? null };
+    return { ...summary, courses: read.courses.length, units: read.units.length, shownCounts: shown, lessonOneState: lessonOne?.state ?? null };
   });
-  await shoot(run, { id: '41-student-map',
-    title: locale => label(locale, 'Student › Learn: My lessons (course map)', 'นักเรียน › บทเรียน: บทเรียนของฉัน'),
-    focus: () => counts,
-    before: async locale => {
-      const c = copyFor(locale);
-      await expect(page.locator('.student-home h1')).toHaveText(c.student.myLessons);
-      if (strict) {
-        const summary = mapCounts(await mapTiles(page));
-        expect(summary.firstLocked, 'first locked lesson').toBe(F.firstLocked[locale]);
-        expect([summary.luauPlayable, summary.luauLocked, summary.posnPlayable]).toEqual([F.luauOpen, F.luauLocked, F.posnOpen]);
-        await expect(grid.locator('.lesson-tile').filter({ has: page.locator('h3', { hasText: F.lessonOne[locale] }) }).locator('.lesson-state')).toHaveText(new RegExp(`${c.student.stateMastered}|${c.student.stateCompleted}`));
-      }
-    },
-    check: locale => { const c = copyFor(locale); return checkText({
-      location: `Student › ${label(locale, en.nav.learn, th.nav.learn)} (/learn/courses) › ${c.student.allUnits}.`,
-      inspect: `The counts (${c.student.countTotal}, ${c.student.countLearning}, ${c.student.countCompleted}, ${c.student.countLocked}) and the first lesson cards.`,
-      expected: expected(run, `${c.student.countTotal} ${F.total}, ${c.student.countLocked} ${F.luauLocked}; tiles: Luau 1–5 and ${F.posnOpen} POSN open, Luau 6–18 locked; “${F.lessonOne[locale]}” shows ${c.student.stateMastered}/${c.student.stateCompleted}.`, `Counts and lesson cards (this run: ${map ? `${map.total} tiles` : 'not read'})`),
-      scope }); } });
+  // The picture is one unit: the one holding lesson 1 (Luau's first), else the first unit read.
+  const lessonOneUnit = read?.tiles.find(tile => tile.title === F.lessonOne.en || tile.title === F.lessonOne.th)?.unit ?? read?.units[0]?.unit;
+  if (lessonOneUnit) {
+    await openPage(page, lessonOneUnit);
+    await shoot(run, { id: '41-student-map',
+      title: locale => label(locale, 'Student › Learn: My lessons (a unit\'s counts and path)', 'นักเรียน › บทเรียน: บทเรียนของฉัน (จำนวนบทและเส้นทางของหน่วย)'),
+      focus: () => page.locator('.course-map-unit'), top: true,
+      before: async locale => {
+        const c = copyFor(locale);
+        await expect(page.locator('.student-home h1')).toHaveText(c.student.myLessons);
+        await expect(counts.locator('dd')).toHaveCount(4);
+        if (strict) await expect(unitPath(page).locator('.lesson-tile').filter({ has: page.locator('.lesson-title', { hasText: F.lessonOne[locale] }) }).locator('.trail-stop-state')).toHaveText(new RegExp(`${c.student.stateMastered}|${c.student.stateCompleted}`));
+      },
+      check: locale => { const c = copyFor(locale); return checkText({
+        location: `Student › ${label(locale, en.nav.learn, th.nav.learn)} (/learn/courses) › ${F.luauCourse[locale]} › first unit.`,
+        inspect: `The unit's counts (${c.student.countTotal}, ${c.student.countLearning}, ${c.student.countCompleted}, ${c.student.countLocked}), then “${c.student.pathTitle}” with its lesson stops.`,
+        expected: expected(run, `The counts match this unit's stops; “${F.lessonOne[locale]}” shows ${c.student.stateMastered}/${c.student.stateCompleted}. Across every unit (asserted before the pictures): ${F.total} lessons, Luau 1–5 and ${F.posnOpen} POSN open, Luau 6–18 locked (${F.luauLocked}).`,
+          `A unit's counts and lesson path (this run: ${map ? `${map.total} stops in ${map.units} units of ${map.courses} courses` : 'not read'})`),
+        scope }); } });
+  } else recorder.skip('41-student-map', 'The course map was not read');
 
-  const lockedTile = grid.locator('.lesson-tile[data-state="locked"]').first();
-  if (map && (await lockedTile.count())) await shoot(run, { id: '42-student-locked',
-    title: locale => label(locale, 'Student › My lessons: the first locked lesson', 'นักเรียน › บทเรียนของฉัน: บทแรกที่ยังล็อกอยู่'),
-    focus: () => lockedTile,
-    before: async locale => { await expect(lockedTile.locator('.lesson-state')).toHaveText(copyFor(locale).student.stateLocked); await expect(lockedTile).toHaveAttribute('aria-disabled', 'true'); },
-    check: locale => { const c = copyFor(locale); return checkText({
-      location: `Student › ${label(locale, en.nav.learn, th.nav.learn)} › ${c.student.allUnits} › first card marked ${c.student.stateLocked}.`,
-      inspect: 'The locked card: lock icon, no link (aria-disabled), and the note about locked lessons above the grid.',
-      expected: expected(run, `“${F.firstLocked[locale]}” (Luau lesson 6) is the first locked card, ${c.student.stateLocked}.`, 'The first locked card of the local demo'),
-      scope }); } });
-  else recorder.skip('42-student-locked', 'No locked lesson in this dataset');
+  // The first locked stop, on its own unit's page (Luau lesson 6 may sit in a later unit than lesson 1).
+  const firstLocked = read?.tiles.find(isLocked);
+  const lockedTile = unitPath(page).locator('.lesson-tile[data-state="locked"]').first();
+  if (map && firstLocked) {
+    await openPage(page, firstLocked.unit);
+    await shoot(run, { id: '42-student-locked',
+      title: locale => label(locale, 'Student › My lessons: the first locked lesson', 'นักเรียน › บทเรียนของฉัน: บทแรกที่ยังล็อกอยู่'),
+      focus: () => lockedTile,
+      before: async locale => {
+        const c = copyFor(locale);
+        await expect(lockedTile.locator('.trail-stop-state')).toHaveText(c.student.stateLocked);
+        expect(await lockedTile.evaluate(node => node.tagName), 'a locked stop is a button, not a lesson link').toBe('BUTTON');
+        await expect(page.locator('.course-map-unit .locked-note')).toHaveText(c.student.lockedNote);
+        if (strict) await expect(lockedTile.locator('.lesson-title')).toHaveText(F.firstLocked[locale]);
+      },
+      check: locale => { const c = copyFor(locale); return checkText({
+        location: `Student › ${label(locale, en.nav.learn, th.nav.learn)} › ${F.luauCourse[locale]} › its unit › first stop marked ${c.student.stateLocked}.`,
+        inspect: `The locked stop: lock icon, no lesson link (a tap only explains the lock), and “${c.student.lockedNote}” above the path.`,
+        expected: expected(run, `“${F.firstLocked[locale]}” (Luau lesson 6) is the first locked stop, ${c.student.stateLocked}.`, 'The first locked stop of the local demo'),
+        scope }); } });
+  } else recorder.skip('42-student-locked', 'No locked lesson in this dataset');
 
   // A locked lesson's address: the lesson row is not readable for the student, so the page says it is not open.
-  const lockedTitles = map ? (await mapTiles(page)).filter(isLocked).map(tile => tile.title) : [];
+  const lockedTitles = map ? (read?.tiles ?? []).filter(isLocked).map(tile => tile.title) : [];
   if (hosted || lockedTitles.includes(F.firstLocked.en) || lockedTitles.includes(F.firstLocked.th)) {
     const direct = await recorder.check('student: a locked lesson opened by its address is refused', async () => {
       await openPage(page, `/learn/lesson/${F.lockedLessonId}`);
@@ -1004,10 +1078,13 @@ async function studentChecks(run: RoleRun) {
     const saved = await recorder.check('student: a POSN answer is saved and still there after a reload (HOSTED_WRITES=1)', async () => {
       await page.setViewportSize(DEVICE_SIZES.desktop);
       await setLocale(page, 'en');
-      await openPage(page, '/learn/courses');
-      const posn = grid.locator('a.lesson-tile').filter({ has: page.locator('h3', { hasText: /^POSN / }) });
-      await expect(posn.first()).toBeVisible();
-      const tile = posn.last(), title = (await tile.locator('h3').innerText()).trim();
+      if (!read?.tiles.some(tile => isPosnTitle(tile.title) && isPlayable(tile))) read = await readMap(page, { allUnits: true });
+      const posnStop = read.tiles.filter(isPlayable).find(tile => isPosnTitle(tile.title));
+      expect(posnStop, 'at least one playable POSN lesson stop was found').toBeTruthy();
+      await openPage(page, posnStop!.unit);
+      const posn = unitPath(page).locator('a.lesson-tile').filter({ has: page.locator('.lesson-title', { hasText: /^POSN / }) });
+      await expect(posn.first()).toBeVisible({ timeout: 30_000 });
+      const tile = posn.last(), title = (await tile.locator('.lesson-title').innerText()).trim();
       await tile.click();
       await page.waitForURL(/\/learn\/lesson\//);
       const box = page.locator('.trace-answer textarea');

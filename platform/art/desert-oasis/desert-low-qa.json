@@ -1,0 +1,57 @@
+{
+  "ok": true,
+  "pass": true,
+  "errors": [],
+  "warnings": [
+    "asset lowest point z=-0.048 (not resting on ground plane z=0)"
+  ],
+  "ground_z": -0.048,
+  "zfighting": [],
+  "floating": [],
+  "back_to_back": [],
+  "enclosed": [],
+  "objects": {
+    "desert-terrain": {
+      "verts": 4739,
+      "faces": 8482,
+      "tris": 8482,
+      "ngons": 0,
+      "boundary_edges": 840,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 50,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 0.0,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 0.46,
+      "uv_coverage_pct": 48.3
+    }
+  },
+  "outline_shells": {
+    "desert-outline": {
+      "triangles": 3294,
+      "islands_inward": 35,
+      "islands_outward": 0,
+      "widths_m": {
+        "Ranger tent": 0.012,
+        "Camp supplies": 0.01,
+        "CC0 boulders": 0.012
+      }
+    }
+  },
+  "hidden_faces_removed": {
+    "desert-terrain": 4
+  }
+}

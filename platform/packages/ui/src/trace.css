@@ -1,0 +1,42 @@
+/* Trace kit: code lines and the variable watch. Tokens only; code in JetBrains Mono; calm branch for the value pop. */
+
+.kit-code { margin: 0; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); overflow: auto; }
+.kit-code-lines { display: grid; margin: 0; padding: 8px 0; list-style: none; counter-reset: none; min-width: max-content; }
+.kit-code-line { position: relative; isolation: isolate; display: grid; grid-template-columns: calc(3.5ch + 20px) minmax(0, 1fr); align-items: baseline; gap: 12px; min-height: 32px; padding: 2px 16px 2px 0; }
+.kit-code-no { position: sticky; left: 0; z-index: 1; padding-inline-start: 16px; padding-inline-end: 4px; background: var(--color-surface); color: var(--color-muted); font-family: var(--font-code); font-size: var(--type-body); line-height: 1.75; text-align: end; user-select: none; }
+.kit-code-text { color: var(--color-ink); font-family: var(--font-code); font-size: var(--type-body); line-height: 1.75; white-space: pre; tab-size: 4; }
+/* The band sits under the running line's words and slides in from the line that ran before (--kit-from lines away). */
+.kit-code-line[data-now]::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--color-primary-soft); animation: kit-code-band 200ms var(--ease-out) both; }
+/* The sticky number gutter takes the band colour on the running line, so the band reads as one piece. */
+.kit-code-line[data-now] .kit-code-no { background: var(--color-primary-soft); color: var(--color-primary); font-weight: 700; }
+.kit-code-line[data-now] .kit-code-text { font-weight: 700; }
+/* The pointer: a small amethyst arrow in the number gutter, the same shape on every screen size; it travels with the band. */
+.kit-code-line[data-now] .kit-code-no::before { content: ""; position: absolute; left: 4px; top: 50%; width: 8px; height: 12px; background: var(--color-primary); clip-path: polygon(0 0, 100% 50%, 0 100%); transform: translateY(-50%); animation: kit-code-pointer 200ms var(--ease-out) both; }
+/* The line where the program stopped: a soft red band, the number in red and bold. Words beside it say why. */
+.kit-code-line[data-error] { background: var(--color-danger-soft); }
+.kit-code-line[data-error] .kit-code-no { background: var(--color-danger-soft); color: var(--color-danger); font-weight: 800; }
+@keyframes kit-code-band { from { transform: translateY(calc(var(--kit-from, 0) * 100%)); } to { transform: none; } }
+@keyframes kit-code-pointer { from { transform: translateY(calc(var(--kit-from, 0) * 32px - 50%)); } to { transform: translateY(-50%); } }
+
+.kit-watch { display: grid; gap: 8px; }
+.kit-watch-title { margin: 0; color: var(--color-ink); font-family: var(--font-display); font-size: var(--type-body); font-weight: 800; line-height: 1.5; }
+.kit-watch-empty { margin: 0; color: var(--color-muted); font-family: var(--font-body); font-size: var(--type-body); line-height: 1.6; }
+.kit-watch-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; margin: 0; }
+.kit-watch-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 48px; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); }
+.kit-watch-name { color: var(--color-muted); font-family: var(--font-code); font-size: var(--type-body); line-height: 1.5; }
+.kit-watch-value { margin: 0; color: var(--color-ink); font-family: var(--font-code); font-size: var(--type-body); font-weight: 700; line-height: 1.5; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+/* A value that just changed flashes once (a ring that fades out) and pops; the soft fill stays until the next step. */
+.kit-watch-row[data-changed] { border-color: var(--color-primary); background: var(--color-primary-soft); animation: kit-watch-flash var(--duration-celebrate) var(--ease-out) 1 both; }
+.kit-watch-row[data-changed] .kit-watch-value { color: var(--color-primary); animation: kit-watch-pop 240ms cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes kit-watch-pop { from { transform: scale(.8); } to { transform: scale(1); } }
+@keyframes kit-watch-flash { 0% { box-shadow: 0 0 0 0 var(--color-primary); } 100% { box-shadow: 0 0 0 8px transparent; } }
+
+/* Calm: the band and the pointer jump to the new line; the value changes colour without a pop or a flash. */
+@media (prefers-reduced-motion: reduce) {
+  .kit-code-line[data-now]::after, .kit-code-line[data-now] .kit-code-no::before { animation: none; }
+  .kit-watch-row[data-changed], .kit-watch-row[data-changed] .kit-watch-value { animation: none; }
+}
+:root[data-motion=calm] .kit-code-line[data-now]::after,
+:root[data-motion=calm] .kit-code-line[data-now] .kit-code-no::before { animation: none; }
+:root[data-motion=calm] .kit-watch-row[data-changed],
+:root[data-motion=calm] .kit-watch-row[data-changed] .kit-watch-value { animation: none; }

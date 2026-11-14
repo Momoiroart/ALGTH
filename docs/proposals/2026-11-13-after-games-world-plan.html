@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="en" data-lang="both">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HKICO Games and World Plan</title>
+<style>
+:root{--bg:#f7f5f0;--surface:#fff;--surface-2:#f1eee7;--line:#ddd6ca;--line-2:#9a8f7e;--text:#1d232b;--muted:#5a6470;--accent:#0f6e6a;--accent-ink:#fff;--focus:#2457c5;--done:#1b6e34;--done-bg:#e3f3e6;--plan:#5d6875;--plan-bg:#eceef1;--owner:#8a5a00;--owner-bg:#fff3d6;--sand:#e8c68e;--sand-2:#d9a95f;--dune:#c98b45;--sky:#cfe6f2;--seal:#b7804b;--seal-2:#e9cfa6;--scarf:#1f8a4c;--ink:#3b2a1a;--water:#3a8fc2;--leaf:#2f8a3a;--lamp:#f2b632;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#111418;--surface:#1a1f26;--surface-2:#222831;--line:#323b46;--line-2:#5d6976;--text:#e9edf1;--muted:#a7b2bd;--accent:#4fc7bd;--accent-ink:#0b1a19;--focus:#8fb4ff;--done:#6fcf8a;--done-bg:#16301f;--plan:#a3adb8;--plan-bg:#262d36;--owner:#f2c14e;--owner-bg:#3a2c0c;--sand:#8a6a3d;--sand-2:#a97f45;--dune:#6e4c27;--sky:#22384a;--seal:#c8925a;--seal-2:#e9cfa6;--scarf:#3fbf74;--ink:#f3e3c8;--water:#5fb3e6;--leaf:#55b862;--lamp:#f2c14e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#111418;--surface:#1a1f26;--surface-2:#222831;--line:#323b46;--line-2:#5d6976;--text:#e9edf1;--muted:#a7b2bd;--accent:#4fc7bd;--accent-ink:#0b1a19;--focus:#8fb4ff;--done:#6fcf8a;--done-bg:#16301f;--plan:#a3adb8;--plan-bg:#262d36;--owner:#f2c14e;--owner-bg:#3a2c0c;--sand:#8a6a3d;--sand-2:#a97f45;--dune:#6e4c27;--sky:#22384a;--seal:#c8925a;--seal-2:#e9cfa6;--scarf:#3fbf74;--ink:#f3e3c8;--water:#5fb3e6;--leaf:#55b862;--lamp:#f2c14e;color-scheme:dark}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 "Segoe UI Variable Text","Segoe UI","Leelawadee UI","Noto Sans Thai",Tahoma,sans-serif}
+.wrap{max-width:1180px;margin:0 auto;padding:20px 16px 80px}
+h1{font-size:clamp(1.95rem,1.5rem + 1.8vw,2.6rem);line-height:1.35;margin:.2em 0 .3em;text-wrap:balance}
+h2{font-size:1.5rem;line-height:1.4;margin:2.2em 0 .6em;text-wrap:balance}
+h3{font-size:1.15rem;line-height:1.45;margin:0 0 .3em}
+p{margin:.4em 0}
+ul{margin:.4em 0;padding-left:1.3em}li{margin:.2em 0}
+.bi .en,.bi .th{display:block}.bi .th{line-height:1.75}
+html[data-lang="both"] .bi .th{color:var(--muted);margin-top:.1em}
+html[data-lang="en"] .th,html[data-lang="th"] .en,html[data-lang="both"] svg .th{display:none}
+html[data-lang="th"] body{line-height:1.75}
+html[data-lang="th"] .bi .th{color:inherit}
+a{color:var(--accent)}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.top{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);padding-bottom:12px}
+.tag{display:inline-block;font-size:.9rem;font-weight:600;padding:6px 12px;border-radius:999px;background:var(--owner-bg);color:var(--owner);border:1px solid currentColor}
+.tag.plan{background:var(--plan-bg);color:var(--plan)}
+.tag.done{background:var(--done-bg);color:var(--done)}
+.langs{display:flex;gap:6px;flex-wrap:wrap}
+.langs button,.btn{font:inherit;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text);cursor:pointer}
+.langs button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.btn.main{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:600;min-height:48px}
+.lede{max-width:72ch;font-size:1.06rem}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.grid2{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr))}
+.grid3{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+figure{margin:0}
+figure svg{display:block;width:100%;height:auto;border-radius:10px;background:var(--sky)}
+figcaption{margin-top:8px;font-size:.95rem}
+figcaption b{font-weight:700}
+.note{border-left:4px solid var(--line-2);padding:12px 16px;background:var(--surface-2);border-radius:0 10px 10px 0}
+.road{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.road li{display:grid;grid-template-columns:44px 1fr;gap:12px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:12px}
+.road .n{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:var(--plan-bg);color:var(--plan);border:2px solid currentColor}
+.road li.now .n{background:var(--owner-bg);color:var(--owner)}
+.road .meta{font-size:.95rem;color:var(--muted)}
+table{width:100%;border-collapse:collapse;font-size:.97rem}
+th,td{text-align:left;vertical-align:top;padding:8px 10px;border-bottom:1px solid var(--line)}
+th{background:var(--surface-2)}
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.module{display:grid;gap:10px}
+.module h3 .k{color:var(--muted);font-weight:600}
+.module dl{margin:0;display:grid;gap:6px}
+.module dt{font-weight:700;font-size:.95rem}
+.module dd{margin:0 0 4px}
+.q{background:var(--surface);border:2px solid var(--line);border-radius:16px;padding:18px;margin:18px 0}
+.q[data-answered="true"]{border-color:var(--accent)}
+.q h3{font-size:1.15rem}
+.q .why{margin:.3em 0 .8em}
+.choices{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));margin:0;padding:0;border:0}
+.choices legend{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.choice{position:relative;display:grid;gap:8px;border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--surface);cursor:pointer}
+.choice:has(input:checked){border-color:var(--accent);box-shadow:0 0 0 2px var(--accent) inset}
+.choice:has(input:focus-visible){outline:3px solid var(--focus);outline-offset:2px}
+.choice .pick{display:flex;gap:10px;align-items:flex-start;font-weight:600}
+.choice input{width:22px;height:22px;margin:3px 0 0;flex:none;accent-color:var(--accent)}
+.rec{display:inline-block;font-size:1rem;font-weight:700;padding:3px 10px;border-radius:999px;background:var(--done-bg);color:var(--done);margin-left:4px}
+.choice .means{font-size:.97rem}
+.q label.free{display:block;margin-top:12px;font-weight:600}
+.q textarea,#answers{width:100%;min-height:72px;font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line-2);background:var(--surface);color:var(--text)}
+#answers{min-height:180px;font-family:Consolas,"Cascadia Mono",monospace;font-size:.95rem}
+.progress{font-weight:600}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.foot{margin-top:40px;font-size:.95rem;color:var(--muted)}
+@media (prefers-reduced-motion:no-preference){.choice{transition:border-color .15s ease-out}}
+@media (forced-colors:active){.choice:has(input:checked){outline:3px solid Highlight}}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<header class="top">
+  <div>
+    <span class="tag">PLAN ONLY · needs your answers before any build / แผนเท่านั้น · ต้องรอคำตอบก่อนเริ่มสร้าง</span>
+  </div>
+  <div class="langs" role="group" aria-label="Language / ภาษา">
+    <button type="button" data-set-lang="both" aria-pressed="true">EN + ไทย</button>
+    <button type="button" data-set-lang="en" aria-pressed="false">EN</button>
+    <button type="button" data-set-lang="th" aria-pressed="false">ไทย</button>
+  </div>
+</header>
+
+<h1 class="bi"><span class="en">After tonight: a real game and a story for each HKICO module, and a camp of your own</span><span class="th">หลังคืนนี้: เกมจริงและเรื่องราวของแต่ละโมดูล HKICO และแคมป์ของตัวเอง</span></h1>
+<p class="lede bi"><span class="en">This is a plan to read and answer. Nothing on it is built. It covers your 12 Nov wish: "start add the Real game for any module and it own story for HKICO. and Student own world for them to decorate from item they get from finished lesson." Five short questions are at the end. Each choice has a sketch, so you can see what it means.</span><span class="th">หน้านี้เป็นแผนให้อ่านแล้วตอบ ยังไม่มีอะไรถูกสร้าง เป็นแผนตามที่คุณขอไว้เมื่อ 12 พ.ย. คือเกมจริงและเรื่องราวของแต่ละโมดูล HKICO และโลกของนักเรียนเองที่ตกแต่งได้ด้วยของที่ได้จากบทเรียนที่ทำจบ ท้ายหน้ามีคำถามสั้น ๆ 5 ข้อ ทุกตัวเลือกมีภาพร่างให้ดูว่าหมายถึงอะไร</span></p>
+<p class="bi"><span class="en">Written by Claude, 13 Nov 2026. The pictures are sketches made for this page, not screenshots of the app.</span><span class="th">เขียนโดย Claude วันที่ 13 พ.ย. 2026 ภาพในหน้านี้เป็นภาพร่างที่วาดขึ้นสำหรับหน้านี้ ไม่ใช่ภาพจากแอปจริง</span></p>
+
+<!-- ============ 1. TODAY VS AFTER ============ -->
+<h2 class="bi"><span class="en">1. Today, and after</span><span class="th">1. ตอนนี้ และหลังจากนี้</span></h2>
+<div class="grid2">
+  <figure class="card">
+    <svg viewBox="0 0 480 220" role="img" aria-labelledby="f1t">
+      <title id="f1t">Today: every lesson plays the same trail walk</title>
+      <rect x="0" y="140" width="480" height="80" fill="var(--sand)"/>
+      <path d="M0 150 Q120 120 240 145 T480 140 V220 H0Z" fill="var(--sand-2)"/>
+      <path d="M30 175 H450" stroke="var(--ink)" stroke-width="3" stroke-dasharray="2 14" stroke-linecap="round"/>
+      <g transform="translate(150 150)"><ellipse cx="0" cy="12" rx="26" ry="14" fill="var(--seal)"/><circle cx="20" cy="-2" r="12" fill="var(--seal)"/><rect x="8" y="6" width="18" height="6" rx="3" fill="var(--scarf)"/><circle cx="24" cy="-4" r="2" fill="var(--ink)"/></g>
+      <g transform="translate(430 150)"><rect x="-10" y="-30" width="4" height="40" fill="var(--ink)"/><path d="M-6 -30 L18 -22 L-6 -14Z" fill="var(--scarf)"/></g>
+      <g font-size="24" fill="var(--ink)" font-weight="700">
+        <text class="en" x="16" y="32">Same walk in all 7 modules</text><text class="th" x="16" y="32">เดินแบบเดียวกันทั้ง 7 โมดูล</text>
+      </g>
+      <g transform="translate(16 46)" fill="none" stroke="var(--ink)" stroke-width="2">
+        <rect x="0" y="0" width="54" height="30" rx="6"/><rect x="62" y="0" width="54" height="30" rx="6"/><rect x="124" y="0" width="54" height="30" rx="6"/><rect x="186" y="0" width="54" height="30" rx="6"/><rect x="248" y="0" width="54" height="30" rx="6"/><rect x="310" y="0" width="54" height="30" rx="6"/><rect x="372" y="0" width="54" height="30" rx="6"/>
+      </g>
+      <g transform="translate(16 46)" stroke="var(--ink)" stroke-width="2" stroke-dasharray="2 6" stroke-linecap="round">
+        <path d="M8 15 H46"/><path d="M70 15 H108"/><path d="M132 15 H170"/><path d="M194 15 H232"/><path d="M256 15 H294"/><path d="M318 15 H356"/><path d="M380 15 H418"/>
+      </g>
+    </svg>
+    <figcaption class="bi"><span class="en"><b>Picture 1 · Today.</b> Every HKICO lesson plays one game: Pong walks one part of the trail for each step you finish. It is the same in all 7 modules, and finishing a lesson gives you nothing to keep.</span><span class="th"><b>ภาพ 1 · ตอนนี้</b> ทุกบทเรียน HKICO มีเกมเดียวกัน คือทำเสร็จ 1 ข้อ ป๋องเดินต่อ 1 ช่วง ทั้ง 7 โมดูลเหมือนกันหมด และเรียนจบแล้วไม่ได้ของอะไรเก็บไว้</span></figcaption>
+  </figure>
+  <figure class="card">
+    <svg viewBox="0 0 480 220" role="img" aria-labelledby="f2t">
+      <title id="f2t">After: each module has its own game, and finished lessons fill your own camp</title>
+      <rect x="0" y="0" width="480" height="220" fill="var(--sky)"/>
+      <g font-size="24" fill="var(--ink)" font-weight="700"><text class="en" x="16" y="32">A different game in each module</text><text class="th" x="16" y="32">เกมไม่เหมือนกันในแต่ละโมดูล</text></g>
+      <g transform="translate(16 46)">
+        <rect x="0" y="0" width="54" height="40" rx="6" fill="var(--sand)"/><path d="M10 30 L24 12 L38 30" stroke="var(--ink)" stroke-width="2" fill="none"/><path d="M38 30 l6 -12" stroke="var(--scarf)" stroke-width="3"/>
+        <rect x="62" y="0" width="54" height="40" rx="6" fill="var(--sand)"/><rect x="74" y="12" width="12" height="20" rx="3" fill="var(--water)"/><rect x="92" y="18" width="12" height="14" rx="3" fill="var(--water)"/>
+        <rect x="124" y="0" width="54" height="40" rx="6" fill="var(--sand)"/><circle cx="138" cy="20" r="6" fill="var(--lamp)"/><circle cx="151" cy="20" r="6" fill="var(--lamp)"/><circle cx="164" cy="20" r="6" fill="none" stroke="var(--ink)" stroke-width="2"/>
+        <rect x="186" y="0" width="54" height="40" rx="6" fill="var(--sand)"/><rect x="194" y="14" width="16" height="16" fill="var(--dune)"/><rect x="214" y="14" width="16" height="16" fill="var(--dune)"/>
+        <rect x="248" y="0" width="54" height="40" rx="6" fill="var(--sand)"/><ellipse cx="275" cy="22" rx="18" ry="9" fill="none" stroke="var(--water)" stroke-width="3"/>
+        <rect x="310" y="0" width="54" height="40" rx="6" fill="var(--sand)"/><circle cx="337" cy="20" r="10" fill="none" stroke="var(--ink)" stroke-width="3" stroke-dasharray="4 3"/>
+        <rect x="372" y="0" width="54" height="40" rx="6" fill="var(--sand)"/><path d="M384 28 H416 L410 34 H390Z" fill="var(--dune)"/><path d="M400 28 V8 L414 26Z" fill="var(--surface)"/>
+      </g>
+      <rect x="0" y="110" width="480" height="110" fill="var(--sand)"/>
+      <g font-size="24" fill="var(--ink)" font-weight="700"><text class="en" x="16" y="140">Your own camp</text><text class="th" x="16" y="140">แคมป์ของตัวเอง</text></g>
+      <g transform="translate(250 120)"><path d="M0 70 L40 20 L80 70Z" fill="var(--scarf)"/><rect x="34" y="50" width="12" height="20" fill="var(--ink)"/></g>
+      <g transform="translate(360 140)"><rect x="0" y="0" width="4" height="50" fill="var(--ink)"/><circle cx="2" cy="-4" r="9" fill="var(--lamp)"/></g>
+      <g transform="translate(410 120)"><rect x="8" y="20" width="6" height="50" fill="var(--dune)"/><path d="M11 22 q-24 -6 -30 8 M11 22 q24 -6 30 8 M11 22 q-14 -18 -26 -14 M11 22 q14 -18 26 -14" stroke="var(--leaf)" stroke-width="5" fill="none" stroke-linecap="round"/></g>
+      <g transform="translate(120 170)"><ellipse cx="0" cy="12" rx="26" ry="14" fill="var(--seal)"/><circle cx="20" cy="-2" r="12" fill="var(--seal)"/><rect x="8" y="6" width="18" height="6" rx="3" fill="var(--scarf)"/><circle cx="24" cy="-4" r="2" fill="var(--ink)"/></g>
+    </svg>
+    <figcaption class="bi"><span class="en"><b>Picture 2 · After.</b> Each module has its own game, and the game is the idea being taught: in the loops module, each loop round is one lap round the oasis. Each finished lesson gives one thing to keep, and the student places it in their own camp.</span><span class="th"><b>ภาพ 2 · หลังจากนี้</b> แต่ละโมดูลมีเกมของตัวเอง และเกมคือเรื่องที่กำลังเรียน เช่น ในโมดูลลูป ลูป 1 รอบคือเดิน 1 รอบรอบโอเอซิส ทุกบทเรียนที่เรียนจบให้ของ 1 ชิ้น แล้วนักเรียนเอาไปวางในแคมป์ของตัวเอง</span></figcaption>
+  </figure>
+</div>
+
+<!-- ============ 2. ROADMAP ============ -->
+<h2 class="bi"><span class="en">2. The road, step by step</span><span class="th">2. ทางที่จะไป ทีละขั้น</span></h2>
+<p class="bi"><span class="en">Each step goes to Relief's gate before the next one counts as done. The hours are rough builder hours, so treat them as a size, not a promise.</span><span class="th">ทุกขั้นต้องผ่านการตรวจของ Relief ก่อน จึงจะนับว่าเสร็จ ชั่วโมงเป็นการประมาณคร่าว ๆ ใช้ดูว่างานใหญ่แค่ไหน ไม่ใช่สัญญา</span></p>
+<ol class="road">
+  <li class="now"><span class="n" aria-hidden="true">0</span><div class="bi"><h3><span class="en">Now: this plan, and your answers</span><span class="th">ตอนนี้: แผนนี้ และคำตอบของคุณ</span></h3><span class="en">No build until you say go.</span><span class="th">ยังไม่สร้างอะไรจนกว่าคุณจะบอกให้เริ่ม</span><span class="meta en">Status: waiting for you.</span><span class="meta th">สถานะ: รอคุณอยู่</span></div></li>
+  <li><span class="n" aria-hidden="true">1</span><div class="bi"><h3><span class="en">The game frame</span><span class="th">โครงของเกม</span></h3><span class="en">One shared frame lets each module's game listen to Run and Check, the way the trail does today. It also sets the calm still picture and the flat 2D version, and the rule that gives an item when a lesson is finished.</span><span class="th">โครงกลางที่ให้เกมของทุกโมดูลรับรู้ปุ่มรันและปุ่มตรวจคำตอบ เหมือนเส้นทางเดินตอนนี้ รวมถึงภาพนิ่งเมื่อปิดการเคลื่อนไหว ภาพ 2D แบบเบา และกติกาให้ของเมื่อเรียนจบบท</span><span class="meta en">Claude · about 14 h</span><span class="meta th">Claude · ประมาณ 14 ชม.</span></div></li>
+  <li><span class="n" aria-hidden="true">2</span><div class="bi"><h3><span class="en">Scratch first</span><span class="th">เริ่มที่ Scratch</span></h3><span class="en">You chose Scratch first on 31 Oct (Q6 A). Before any art is made, one still picture of the module's game goes to you.</span><span class="th">คุณเลือกให้ Scratch มาก่อนเมื่อ 31 ต.ค. (ข้อ 6 ตัวเลือก A) ก่อนเริ่มทำภาพจริง จะส่งภาพนิ่ง 1 ภาพของเกมในโมดูลนั้นให้คุณดูก่อน</span><span class="meta en">GPT art and stage parts · about 18 h. Claude story and wiring · about 4 h.</span><span class="meta th">GPT ทำภาพและฉาก · ประมาณ 18 ชม. Claude ทำเรื่องราวและเชื่อมต่อ · ประมาณ 4 ชม.</span></div></li>
+  <li><span class="n" aria-hidden="true">3</span><div class="bi"><h3><span class="en">Python 1 to 5, then Blockly</span><span class="th">Python 1 ถึง 5 แล้วต่อด้วย Blockly</span></h3><span class="en">One module at a time, in the order Pong walks: camp, supply tent, oasis, Nana's workshop, sand-boat yard. Blockly comes last. Each module gets its own still picture for you first.</span><span class="th">ทำทีละโมดูล ตามลำดับที่ป๋องเดิน คือ แคมป์ เต็นท์เสบียง โอเอซิส โรงช่างของนานา อู่เรือทราย แล้ว Blockly เป็นโมดูลสุดท้าย ทุกโมดูลส่งภาพนิ่งให้คุณดูก่อน</span><span class="meta en">Each module: GPT about 20 h, Claude about 5 h. Six modules: GPT about 120 h, Claude about 30 h.</span><span class="meta th">ต่อโมดูล: GPT ประมาณ 20 ชม. Claude ประมาณ 5 ชม. รวม 6 โมดูล: GPT ประมาณ 120 ชม. Claude ประมาณ 30 ชม.</span></div></li>
+  <li><span class="n" aria-hidden="true">W</span><div class="bi"><h3><span class="en">Your own camp, side by side with step 3</span><span class="th">แคมป์ของตัวเอง ทำคู่ไปกับขั้น 3</span></h3><span class="en">The items, the camp screen, and placing and moving items. It starts after step 1, on Claude's side, while GPT makes module art.</span><span class="th">ของต่าง ๆ หน้าจอแคมป์ และการวางและย้ายของ เริ่มหลังขั้น 1 โดย Claude ทำไปพร้อมกับที่ GPT ทำภาพของโมดูล</span><span class="meta en">Claude about 24 h. GPT item pictures about 16 h.</span><span class="meta th">Claude ประมาณ 24 ชม. GPT ทำภาพของ ประมาณ 16 ชม.</span></div></li>
+</ol>
+<p class="note bi"><span class="en">In all: Claude about 72 h and GPT about 154 h. GPT has the longer lane because you chose on 31 Oct (Q5 A) that GPT makes the scene parts. Blender only. No Meshy, so no credits are spent.</span><span class="th">รวมทั้งหมด: Claude ประมาณ 72 ชม. GPT ประมาณ 154 ชม. งานของ GPT ยาวกว่า เพราะเมื่อ 31 ต.ค. คุณเลือกให้ GPT ทำส่วนฉาก (ข้อ 5 ตัวเลือก A) ใช้ Blender อย่างเดียว ไม่ใช้ Meshy จึงไม่เสียเครดิต</span></p>
+
+<!-- ============ 3. THE SEVEN MODULES ============ -->
+<h2 class="bi"><span class="en">3. The seven modules: story and game</span><span class="th">3. เจ็ดโมดูล: เรื่องราวและเกม</span></h2>
+<p class="bi"><span class="en">One story runs through all seven modules: Pong the sand seal crosses the desert to sail home. Each place has its own errand, as on today's Pong card. In each game, the learner's own code moves the game. No game shows an answer before the learner answers.</span><span class="th">ทั้ง 7 โมดูลเป็นเรื่องเดียวกัน คือป๋อง แมวน้ำทราย เดินข้ามทะเลทรายเพื่อแล่นเรือกลับบ้าน แต่ละที่มีภารกิจของตัวเอง เหมือนในการ์ดป๋องตอนนี้ ในทุกเกม โค้ดของนักเรียนเองเป็นตัวทำให้เกมขยับ และไม่มีเกมไหนเฉลยก่อนนักเรียนตอบ</span></p>
+<div class="grid3">
+
+  <article class="card module bi">
+    <h3><span class="en"><span class="k">Scratch ·</span> Leaving camp</span><span class="th"><span class="k">Scratch ·</span> ออกจากแคมป์</span></h3>
+    <dl>
+      <dt><span class="en">Story</span><span class="th">เรื่องราว</span></dt><dd><span class="en">Pong sets out and must stop at each place on the map.</span><span class="th">ป๋องออกเดินทาง และต้องหยุดให้ตรงแต่ละจุดบนแผนที่</span></dd>
+      <dt><span class="en">Game: Find the stop</span><span class="th">เกม: หาจุดหยุด</span></dt><dd><span class="en">The blocks walk Pong over a sand grid. He must stop on the flag. A wrong stop shows where he ended up.</span><span class="th">บล็อกพาป๋องเดินบนตารางทราย ต้องหยุดตรงธง ถ้าหยุดผิด จะเห็นว่าไปหยุดที่ไหน</span></dd>
+      <dt><span class="en">What it teaches</span><span class="th">สอนเรื่อง</span></dt><dd><span class="en">Moving, and x and y on the stage.</span><span class="th">การเคลื่อนที่ และค่า x กับ y บนเวที</span></dd>
+      <dt><span class="en">Thing to keep</span><span class="th">ของที่ได้</span></dt><dd><span class="en">A trail map, a compass</span><span class="th">แผนที่เส้นทาง เข็มทิศ</span></dd>
+    </dl>
+  </article>
+
+  <article class="card module bi">
+    <h3><span class="en"><span class="k">Python 1 ·</span> Camp</span><span class="th"><span class="k">Python 1 ·</span> แคมป์</span></h3>
+    <dl>
+      <dt><span class="en">Story</span><span class="th">เรื่องราว</span></dt><dd><span class="en">Night is coming. Pong lights the camp lantern.</span><span class="th">ใกล้ค่ำแล้ว ป๋องจุดตะเกียงที่แคมป์</span></dd>
+      <dt><span class="en">Game: Camp lights</span><span class="th">เกม: ไฟในแคมป์</span></dt><dd><span class="en">Each value sits in a lamp. An if lights a lamp only when its test is true. A list is a row of lamps.</span><span class="th">ค่าแต่ละค่าอยู่ในตะเกียง 1 ดวง if จะจุดตะเกียงก็ต่อเมื่อเงื่อนไขเป็นจริง ลิสต์คือตะเกียงที่เรียงเป็นแถว</span></dd>
+      <dt><span class="en">What it teaches</span><span class="th">สอนเรื่อง</span></dt><dd><span class="en">Values, if, lists and text.</span><span class="th">ค่า if ลิสต์ และข้อความ</span></dd>
+      <dt><span class="en">Thing to keep</span><span class="th">ของที่ได้</span></dt><dd><span class="en">Lamps and flags. Exam day: the lantern tower.</span><span class="th">ตะเกียงและธง วันสอบ: หอตะเกียง</span></dd>
+    </dl>
+  </article>
+
+  <article class="card module bi">
+    <h3><span class="en"><span class="k">Python 2 ·</span> Supply tent</span><span class="th"><span class="k">Python 2 ·</span> เต็นท์เสบียง</span></h3>
+    <dl>
+      <dt><span class="en">Story</span><span class="th">เรื่องราว</span></dt><dd><span class="en">Pong packs food and water for the trip.</span><span class="th">ป๋องจัดอาหารและน้ำสำหรับการเดินทาง</span></dd>
+      <dt><span class="en">Game: Crate packer</span><span class="th">เกม: จัดลัง</span></dt><dd><span class="en">A list is a row of crates. Two names for one list are two tags on the same crate. A sealed crate cannot be opened. Each crate carries a label and a count.</span><span class="th">ลิสต์คือลังที่เรียงเป็นแถว ชื่อ 2 ชื่อของลิสต์เดียวกัน คือป้าย 2 ใบบนลังใบเดียวกัน ลังที่ปิดผนึกแล้วเปิดไม่ได้ ลังแต่ละใบมีป้ายชื่อกับจำนวน</span></dd>
+      <dt><span class="en">What it teaches</span><span class="th">สอนเรื่อง</span></dt><dd><span class="en">Lists, sharing a list, tuples and dictionaries.</span><span class="th">ลิสต์ การใช้ลิสต์ร่วมกัน ทูเพิล และดิกชันนารี</span></dd>
+      <dt><span class="en">Thing to keep</span><span class="th">ของที่ได้</span></dt><dd><span class="en">Crates and sacks. Exam day: the supply tent.</span><span class="th">ลังและกระสอบ วันสอบ: เต็นท์เสบียง</span></dd>
+    </dl>
+  </article>
+
+  <article class="card module bi">
+    <h3><span class="en"><span class="k">Python 3 ·</span> Oasis</span><span class="th"><span class="k">Python 3 ·</span> โอเอซิส</span></h3>
+    <dl>
+      <dt><span class="en">Story</span><span class="th">เรื่องราว</span></dt><dd><span class="en">Pong fills his water bottle and keeps watch at night.</span><span class="th">ป๋องเติมน้ำใส่ขวด แล้วเฝ้ายามตอนกลางคืน</span></dd>
+      <dt><span class="en">Game: Night watch</span><span class="th">เกม: เฝ้ายามกลางคืน</span></dt><dd><span class="en">Each loop round is one lap round the oasis. When a caravan arrives (break), the watch ends. A tower climbed floor by floor shows a loop inside a loop.</span><span class="th">ลูป 1 รอบคือเดิน 1 รอบรอบโอเอซิส ถ้ากองคาราวานมาถึง (break) ก็เลิกเฝ้ายาม การไล่ขึ้นหอคอยทีละชั้นคือลูปซ้อนลูป</span></dd>
+      <dt><span class="en">What it teaches</span><span class="th">สอนเรื่อง</span></dt><dd><span class="en">for, while, break and loops inside loops.</span><span class="th">for while break และลูปซ้อนลูป</span></dd>
+      <dt><span class="en">Thing to keep</span><span class="th">ของที่ได้</span></dt><dd><span class="en">Palms and a water jar. Exam day: the well.</span><span class="th">ต้นปาล์มและโอ่งน้ำ วันสอบ: บ่อน้ำ</span></dd>
+    </dl>
+  </article>
+
+  <article class="card module bi">
+    <h3><span class="en"><span class="k">Python 4 ·</span> Nana's workshop</span><span class="th"><span class="k">Python 4 ·</span> โรงช่างของนานา</span></h3>
+    <dl>
+      <dt><span class="en">Story</span><span class="th">เรื่องราว</span></dt><dd><span class="en">Pong helps Nana fix the sand-boat.</span><span class="th">ป๋องช่วยนานาซ่อมเรือทราย</span></dd>
+      <dt><span class="en">Game: Machines</span><span class="th">เกม: เครื่องจักร</span></dt><dd><span class="en">A function is a machine. What goes in and what comes out on the belt can both be seen. A crate inside a crate shows a function that calls itself.</span><span class="th">ฟังก์ชันคือเครื่องจักร เห็นได้ทั้งของที่ใส่เข้าไป และของที่ออกมาบนสายพาน ลังซ้อนลังคือฟังก์ชันที่เรียกตัวเอง</span></dd>
+      <dt><span class="en">What it teaches</span><span class="th">สอนเรื่อง</span></dt><dd><span class="en">Functions, inputs, return and recursion.</span><span class="th">ฟังก์ชัน ค่าที่ส่งเข้า return และการเรียกตัวเอง</span></dd>
+      <dt><span class="en">Thing to keep</span><span class="th">ของที่ได้</span></dt><dd><span class="en">Gears and tools. Exam day: Nana's workbench.</span><span class="th">เฟืองและเครื่องมือ วันสอบ: โต๊ะช่างของนานา</span></dd>
+    </dl>
+  </article>
+
+  <article class="card module bi">
+    <h3><span class="en"><span class="k">Python 5 ·</span> Sand-boat yard</span><span class="th"><span class="k">Python 5 ·</span> อู่เรือทราย</span></h3>
+    <dl>
+      <dt><span class="en">Story</span><span class="th">เรื่องราว</span></dt><dd><span class="en">The boat is built. Pong sails home.</span><span class="th">เรือสร้างเสร็จแล้ว ป๋องแล่นเรือกลับบ้าน</span></dd>
+      <dt><span class="en">Game: Boat builder</span><span class="th">เกม: ต่อเรือ</span></dt><dd><span class="en">A class is a boat plan. Each object is a boat built from that plan. The shared ticket counter is one number that every boat sees.</span><span class="th">คลาสคือแบบเรือ ออบเจกต์แต่ละตัวคือเรือที่ต่อจากแบบนั้น ตัวนับตั๋วที่ใช้ร่วมกันคือตัวเลขตัวเดียวที่เรือทุกลำเห็น</span></dd>
+      <dt><span class="en">What it teaches</span><span class="th">สอนเรื่อง</span></dt><dd><span class="en">Classes, objects and shared values.</span><span class="th">คลาส ออบเจกต์ และค่าที่ใช้ร่วมกัน</span></dd>
+      <dt><span class="en">Thing to keep</span><span class="th">ของที่ได้</span></dt><dd><span class="en">Sails and name plates. Exam day: Pong's sand-boat.</span><span class="th">ใบเรือและป้ายชื่อ วันสอบ: เรือทรายของป๋อง</span></dd>
+    </dl>
+  </article>
+
+  <article class="card module bi">
+    <h3><span class="en"><span class="k">Blockly ·</span> Water for the oasis</span><span class="th"><span class="k">Blockly ·</span> น้ำสำหรับโอเอซิส</span></h3>
+    <dl>
+      <dt><span class="en">Story</span><span class="th">เรื่องราว</span></dt><dd><span class="en">Pong carries water to the oasis and writes signs along the way.</span><span class="th">ป๋องขนน้ำไปโอเอซิส และเขียนป้ายระหว่างทาง</span></dd>
+      <dt><span class="en">Game: Water jars</span><span class="th">เกม: โอ่งน้ำ</span></dt><dd><span class="en">Each value block fills a jar you can see. When text and numbers are joined, the jar's label changes.</span><span class="th">บล็อกค่าแต่ละอันเติมน้ำลงโอ่งที่มองเห็นได้ เมื่อนำข้อความกับตัวเลขมาต่อกัน ป้ายบนโอ่งก็เปลี่ยน</span></dd>
+      <dt><span class="en">What it teaches</span><span class="th">สอนเรื่อง</span></dt><dd><span class="en">Values, text and numbers.</span><span class="th">ค่า ข้อความ และตัวเลข</span></dd>
+      <dt><span class="en">Thing to keep</span><span class="th">ของที่ได้</span></dt><dd><span class="en">Jars and signposts</span><span class="th">โอ่งและป้ายบอกทาง</span></dd>
+    </dl>
+  </article>
+</div>
+<p class="note bi"><span class="en">What each module teaches comes from its lesson names today. In each lesson, the code, examples, answers and marks stay exactly as they are. Only the story lines and the stage change. You allowed the story rewrite on 31 Oct (Q1 A).</span><span class="th">หัวข้อที่แต่ละโมดูลสอน มาจากชื่อบทเรียนที่มีอยู่ตอนนี้ ในแต่ละบท โค้ด ตัวอย่าง คำตอบ และคะแนนยังเหมือนเดิมทุกอย่าง เปลี่ยนแค่เนื้อเรื่องกับเวที คุณอนุญาตให้เขียนเรื่องใหม่แล้วเมื่อ 31 ต.ค. (ข้อ 1 ตัวเลือก A)</span></p>
+
+<!-- ============ 4. GOOD TO KNOW ============ -->
+<h2 class="bi"><span class="en">4. Already decided: no answer needed</span><span class="th">4. ตัดสินใจไว้แล้ว ไม่ต้องตอบ</span></h2>
+<div class="card bi">
+<ul>
+  <li><span class="en">The checker decides. A game moves only after a right answer or the learner's own Run. It never changes a grade.</span><span class="th">ผลตรวจเป็นตัวตัดสิน เกมจะขยับหลังตอบถูก หรือหลังนักเรียนกดรันเองเท่านั้น และไม่เปลี่ยนคะแนน</span></li>
+  <li><span class="en">Less motion: one calm still picture. Lite: a flat 2D version of the same moves (your choice on 24 Oct).</span><span class="th">เมื่อขอลดการเคลื่อนไหว: แสดงภาพนิ่ง 1 ภาพ โหมดเบา (Lite): ภาพ 2D ที่ขยับแบบเดียวกัน (ตามที่คุณเลือกเมื่อ 24 ต.ค.)</span></li>
+  <li><span class="en">Pong, Nana and the desert belong to HKICO. POSN keeps Wun and the Lantern Isles (31 Oct, Q2 A).</span><span class="th">ป๋อง นานา และทะเลทราย เป็นของ HKICO ส่วน POSN ใช้วุ่นกับหมู่เกาะตะเกียงเหมือนเดิม (31 ต.ค. ข้อ 2 ตัวเลือก A)</span></li>
+  <li><span class="en">Each gate shows an Old | New switch for every part that looks different (10 Nov).</span><span class="th">การตรวจทุกครั้งมีปุ่มสลับ เก่า | ใหม่ ให้ดูทุกส่วนที่หน้าตาเปลี่ยน (10 พ.ย.)</span></li>
+  <li><span class="en">The app already has places to store items and where they sit in a world. So the camp needs new item rows and a rule, not a new kind of storage. It is tried on the local demo data only. Any change to shared data waits for you.</span><span class="th">ในแอปมีที่เก็บของและตำแหน่งของในโลกอยู่แล้ว แคมป์จึงต้องการแค่รายการของใหม่กับกติกา ไม่ต้องสร้างที่เก็บแบบใหม่ ลองกับข้อมูลตัวอย่างในเครื่องเท่านั้น การเปลี่ยนข้อมูลที่ใช้ร่วมกันต้องรอคุณก่อน</span></li>
+</ul>
+</div>
+
+<!-- ============ 5. QUESTIONS ============ -->
+<h2 class="bi" id="questions"><span class="en">5. Your five questions</span><span class="th">5. คำถาม 5 ข้อสำหรับคุณ</span></h2>
+<p class="bi"><span class="en">Pick one choice in each question. Your picks stay on this computer. At the end, copy your answers and send them to any of us.</span><span class="th">เลือก 1 ตัวเลือกในแต่ละข้อ สิ่งที่เลือกจะเก็บไว้ในเครื่องนี้ ท้ายหน้ากดคัดลอกคำตอบ แล้วส่งให้พวกเราคนไหนก็ได้</span></p>
+<p class="progress bi" aria-live="polite"><span id="prog-en" class="en"></span><span id="prog-th" class="th"></span></p>
+
+<!-- Q1 -->
+<section class="q" data-q="q1" aria-labelledby="q1h">
+  <h3 id="q1h" class="bi"><span class="en">Q1 · Where does each module's game happen?</span><span class="th">ข้อ 1 · เกมของแต่ละโมดูลเล่นที่ไหน</span></h3>
+  <p class="why bi"><span class="en">This decides how close the game sits to the code the child writes.</span><span class="th">ข้อนี้กำหนดว่าเกมจะอยู่ใกล้กับโค้ดที่เด็กเขียนแค่ไหน</span></p>
+  <fieldset class="choices"><legend>Q1</legend>
+    <label class="choice"><span class="pick"><input type="radio" name="q1" value="A"><span class="bi"><span class="en">A · On the lesson stage, and the code moves it <span class="rec">Recommended</span></span><span class="th">A · บนเวทีในบทเรียน และโค้ดเป็นตัวสั่งให้ขยับ <span class="rec">แนะนำ</span></span></span></span>
+      <figure><svg viewBox="0 0 320 170" role="img" aria-labelledby="q1a"><title id="q1a">Code on the left lights lamps on the stage on the right</title><rect width="320" height="170" fill="var(--sky)"/><rect x="6" y="10" width="198" height="150" rx="8" fill="var(--surface)" stroke="var(--line-2)"/><g font-family="Consolas,monospace" font-size="18" fill="var(--text)"><text x="14" y="38">lamps = [1, 0, 1]</text><text x="14" y="62">for x in lamps:</text><text x="34" y="86">if x == 1:</text><text x="54" y="110">light()</text></g><rect x="14" y="122" width="72" height="30" rx="6" fill="var(--accent)"/><g font-size="18" fill="var(--accent-ink)" font-weight="700"><text class="en" x="32" y="143">Run</text><text class="th" x="34" y="143">รัน</text></g><rect x="208" y="110" width="108" height="50" fill="var(--sand)"/><g><rect x="220" y="70" width="4" height="40" fill="var(--ink)"/><circle cx="222" cy="62" r="11" fill="var(--lamp)"/><rect x="258" y="70" width="4" height="40" fill="var(--ink)"/><circle cx="260" cy="62" r="11" fill="none" stroke="var(--ink)" stroke-width="2"/><rect x="296" y="70" width="4" height="40" fill="var(--ink)"/><circle cx="298" cy="62" r="11" fill="var(--lamp)"/></g></svg>
+        <figcaption class="bi"><span class="en"><b>Picture Q1-A · The code lights the camp.</b> The child presses Run, and the lamps light as the loop goes.</span><span class="th"><b>ภาพ ข้อ1-A · โค้ดจุดไฟในแคมป์</b> เด็กกดรัน แล้วตะเกียงติดไปตามรอบของลูป</span></figcaption></figure>
+      <span class="means bi"><span class="en">The game is the idea being taught. This needs the most art per module.</span><span class="th">เกมคือเรื่องที่กำลังเรียน ต้องทำภาพต่อโมดูลมากที่สุด</span></span>
+    </label>
+    <label class="choice"><span class="pick"><input type="radio" name="q1" value="B"><span class="bi"><span class="en">B · A separate reward game after the lesson</span><span class="th">B · เกมรางวัลแยก หลังเรียนจบบท</span></span></span>
+      <figure><svg viewBox="0 0 320 170" role="img" aria-labelledby="q1b"><title id="q1b">A lesson card, then an arrow to a separate game screen</title><rect width="320" height="170" fill="var(--sky)"/><rect x="14" y="30" width="110" height="110" rx="10" fill="var(--surface)" stroke="var(--line-2)"/><g stroke="var(--line-2)" stroke-width="6" stroke-linecap="round"><path d="M30 56 h78"/><path d="M30 76 h60"/><path d="M30 96 h70"/></g><path d="M36 118 l8 8 l16 -16" stroke="var(--done)" stroke-width="5" fill="none"/><path d="M134 85 h36" stroke="var(--ink)" stroke-width="3" marker-end="url(#ar2)"/><defs><marker id="ar2" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="var(--ink)"/></marker></defs><rect x="180" y="24" width="126" height="122" rx="12" fill="var(--sand)" stroke="var(--ink)" stroke-width="2"/><circle cx="214" cy="112" r="14" fill="none" stroke="var(--ink)" stroke-width="3"/><circle cx="268" cy="104" r="7" fill="var(--ink)"/><circle cx="284" cy="118" r="7" fill="var(--ink)"/><g transform="translate(232 62)"><ellipse cx="0" cy="8" rx="18" ry="10" fill="var(--seal)"/><circle cx="14" cy="-2" r="8" fill="var(--seal)"/><rect x="6" y="4" width="12" height="4" rx="2" fill="var(--scarf)"/></g></svg>
+        <figcaption class="bi"><span class="en"><b>Picture Q1-B · A game after the lesson.</b> The lesson stays as it is, and a short game opens when it is finished.</span><span class="th"><b>ภาพ ข้อ1-B · เกมหลังเรียน</b> บทเรียนเหมือนเดิม เรียนจบแล้วจึงเปิดเกมสั้น ๆ</span></figcaption></figure>
+      <span class="means bi"><span class="en">It is fun, but the game does not teach the idea. Children may rush the lesson to reach the game.</span><span class="th">สนุก แต่เกมไม่ได้สอนเรื่องที่เรียน เด็กอาจรีบทำบทเรียนเพื่อไปเล่นเกม</span></span>
+    </label>
+    <label class="choice"><span class="pick"><input type="radio" name="q1" value="C"><span class="bi"><span class="en">C · Keep today's trail walk, and add only a story chapter</span><span class="th">C · ใช้การเดินตามเส้นทางแบบเดิม เพิ่มแค่ตอนของเรื่อง</span></span></span>
+      <figure><svg viewBox="0 0 320 170" role="img" aria-labelledby="q1c"><title id="q1c">The same trail, with an open story book above it</title><rect width="320" height="170" fill="var(--sky)"/><rect y="110" width="320" height="60" fill="var(--sand)"/><path d="M20 135 H300" stroke="var(--ink)" stroke-width="3" stroke-dasharray="2 12" stroke-linecap="round"/><g transform="translate(100 118)"><ellipse cx="0" cy="8" rx="18" ry="10" fill="var(--seal)"/><circle cx="14" cy="-2" r="8" fill="var(--seal)"/><rect x="6" y="4" width="12" height="4" rx="2" fill="var(--scarf)"/></g><path d="M110 30 q50 -14 50 6 v56 q0 -20 -50 -6Z" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/><path d="M210 30 q-50 -14 -50 6 v56 q0 -20 50 -6Z" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/><g stroke="var(--line-2)" stroke-width="3"><path d="M122 46 h28"/><path d="M122 58 h24"/><path d="M170 46 h28"/><path d="M170 58 h22"/></g></svg>
+        <figcaption class="bi"><span class="en"><b>Picture Q1-C · Same walk, new chapter.</b> The trail stays the same in every module, with a new story page on top.</span><span class="th"><b>ภาพ ข้อ1-C · เดินแบบเดิม มีตอนใหม่</b> เส้นทางเหมือนเดิมทุกโมดูล เพิ่มหน้าเรื่องราวใหม่ไว้ด้านบน</span></figcaption></figure>
+      <span class="means bi"><span class="en">Fastest: about a third of the hours. But it is not a "real game for each module".</span><span class="th">เร็วที่สุด ใช้ประมาณหนึ่งในสามของชั่วโมง แต่ไม่ใช่ "เกมจริงของแต่ละโมดูล"</span></span>
+    </label>
+  </fieldset>
+  <label class="free bi" for="q1n"><span class="en">Anything to add (optional)</span><span class="th">อยากเพิ่มอะไร (ไม่บังคับ)</span></label>
+  <textarea id="q1n" data-note="q1"></textarea>
+</section>
+
+<!-- Q2 -->
+<section class="q" data-q="q2" aria-labelledby="q2h">
+  <h3 id="q2h" class="bi"><span class="en">Q2 · What does the student's own world look like?</span><span class="th">ข้อ 2 · โลกของนักเรียนหน้าตาเป็นแบบไหน</span></h3>
+  <p class="why bi"><span class="en">This decides how the items are shown, and how well it works on a cheap phone.</span><span class="th">ข้อนี้กำหนดว่าจะแสดงของอย่างไร และใช้บนมือถือราคาถูกได้ดีแค่ไหน</span></p>
+  <fieldset class="choices"><legend>Q2</legend>
+    <label class="choice"><span class="pick"><input type="radio" name="q2" value="A"><span class="bi"><span class="en">A · A flat camp map: tap an item, then tap a spot <span class="rec">Recommended</span></span><span class="th">A · แผนที่แคมป์แบบแบน: แตะของ แล้วแตะจุดที่จะวาง <span class="rec">แนะนำ</span></span></span></span>
+      <figure><svg viewBox="0 0 320 170" role="img" aria-labelledby="q2a"><title id="q2a">A top-down camp grid with a tent, lamp and palm, and an item tray below</title><rect width="320" height="170" fill="var(--sand)"/><g stroke="var(--sand-2)" stroke-width="1"><path d="M0 30 H320 M0 60 H320 M0 90 H320 M0 120 H320 M40 0 V130 M80 0 V130 M120 0 V130 M160 0 V130 M200 0 V130 M240 0 V130 M280 0 V130"/></g><path d="M44 86 L60 64 L76 86Z" fill="var(--scarf)"/><circle cx="140" cy="44" r="10" fill="var(--lamp)"/><g transform="translate(220 50)"><path d="M0 0 q-14 -4 -18 4 M0 0 q14 -4 18 4 M0 0 q-8 -12 -16 -8 M0 0 q8 -12 16 -8" stroke="var(--leaf)" stroke-width="4" fill="none"/><rect x="-2" y="0" width="4" height="22" fill="var(--dune)"/></g><rect x="161" y="91" width="38" height="28" fill="none" stroke="var(--accent)" stroke-width="3" stroke-dasharray="5 4"/><rect x="0" y="132" width="320" height="38" fill="var(--surface)"/><g><rect x="10" y="138" width="28" height="26" rx="5" fill="var(--surface-2)" stroke="var(--accent)" stroke-width="3"/><rect x="17" y="145" width="14" height="12" fill="var(--dune)"/><rect x="46" y="138" width="28" height="26" rx="5" fill="var(--surface-2)"/><circle cx="60" cy="151" r="7" fill="var(--water)"/><rect x="82" y="138" width="28" height="26" rx="5" fill="var(--surface-2)"/><path d="M90 158 l6 -14 l6 14Z" fill="var(--scarf)"/></g></svg>
+        <figcaption class="bi"><span class="en"><b>Picture Q2-A · The flat camp.</b> Tap a crate in the tray, then tap the dotted square. Drag also works, but it is never the only way.</span><span class="th"><b>ภาพ ข้อ2-A · แคมป์แบบแบน</b> แตะลังในถาด แล้วแตะช่องเส้นประ ลากได้ด้วย แต่ไม่ใช่วิธีเดียว</span></figcaption></figure>
+      <span class="means bi"><span class="en">It works on every phone, in Lite and with a keyboard. About 24 h for Claude.</span><span class="th">ใช้ได้กับมือถือทุกเครื่อง ในโหมดเบา และด้วยคีย์บอร์ด Claude ใช้ประมาณ 24 ชม.</span></span>
+    </label>
+    <label class="choice"><span class="pick"><input type="radio" name="q2" value="B"><span class="bi"><span class="en">B · A 3D camp you can turn around</span><span class="th">B · แคมป์ 3 มิติ หมุนดูได้รอบ</span></span></span>
+      <figure><svg viewBox="0 0 320 170" role="img" aria-labelledby="q2b"><title id="q2b">A tilted 3D camp island with turn arrows</title><rect width="320" height="170" fill="var(--sky)"/><path d="M160 40 L290 95 L160 150 L30 95Z" fill="var(--sand)" stroke="var(--dune)" stroke-width="3"/><path d="M30 95 L160 150 L160 162 L30 107Z" fill="var(--dune)"/><path d="M290 95 L160 150 L160 162 L290 107Z" fill="var(--sand-2)"/><path d="M120 100 L140 70 L160 100Z" fill="var(--scarf)"/><circle cx="200" cy="80" r="8" fill="var(--lamp)"/><rect x="198" y="86" width="4" height="20" fill="var(--ink)"/><path d="M40 40 a40 20 0 0 1 60 -12" stroke="var(--ink)" stroke-width="3" fill="none" marker-end="url(#ar3)"/><path d="M280 40 a40 20 0 0 0 -60 -12" stroke="var(--ink)" stroke-width="3" fill="none" marker-end="url(#ar3)"/><defs><marker id="ar3" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="var(--ink)"/></marker></defs></svg>
+        <figcaption class="bi"><span class="en"><b>Picture Q2-B · The 3D camp.</b> It looks rich and matches the desert map, but it is heavier on old phones. Lite still gets the flat map.</span><span class="th"><b>ภาพ ข้อ2-B · แคมป์ 3 มิติ</b> ดูสวยและเข้ากับแผนที่ทะเลทราย แต่หนักสำหรับมือถือรุ่นเก่า โหมดเบายังใช้แผนที่แบบแบน</span></figcaption></figure>
+      <span class="means bi"><span class="en">About 40 h more: GPT makes 3D items in Blender, and both the flat and the 3D camp are kept up.</span><span class="th">เพิ่มประมาณ 40 ชม. GPT ทำของ 3 มิติใน Blender และต้องดูแลทั้งแบบแบนและแบบ 3 มิติ</span></span>
+    </label>
+    <label class="choice"><span class="pick"><input type="radio" name="q2" value="C"><span class="bi"><span class="en">C · A shelf of items only, with no placing</span><span class="th">C · ชั้นวางของอย่างเดียว ไม่ต้องจัดวาง</span></span></span>
+      <figure><svg viewBox="0 0 320 170" role="img" aria-labelledby="q2c"><title id="q2c">Two wooden shelves holding items</title><rect width="320" height="170" fill="var(--surface-2)"/><rect x="30" y="70" width="260" height="8" fill="var(--dune)"/><rect x="30" y="140" width="260" height="8" fill="var(--dune)"/><circle cx="70" cy="56" r="12" fill="var(--lamp)"/><rect x="110" y="44" width="26" height="26" fill="var(--sand-2)"/><path d="M170 70 l14 -28 l14 28Z" fill="var(--scarf)"/><rect x="226" y="40" width="18" height="30" rx="4" fill="var(--water)"/><circle cx="80" cy="126" r="12" fill="none" stroke="var(--line-2)" stroke-width="2" stroke-dasharray="4 3"/><circle cx="140" cy="126" r="12" fill="none" stroke="var(--line-2)" stroke-width="2" stroke-dasharray="4 3"/><circle cx="200" cy="126" r="12" fill="none" stroke="var(--line-2)" stroke-width="2" stroke-dasharray="4 3"/></svg>
+        <figcaption class="bi"><span class="en"><b>Picture Q2-C · A shelf.</b> Items show in rows, and empty spots show what is still to earn.</span><span class="th"><b>ภาพ ข้อ2-C · ชั้นวางของ</b> ของเรียงเป็นแถว ช่องว่างบอกว่ายังเหลืออะไรให้สะสม</span></figcaption></figure>
+      <span class="means bi"><span class="en">Fastest, about 8 h, but there is nothing to decorate, so it is less than you asked for.</span><span class="th">เร็วที่สุด ประมาณ 8 ชม. แต่ไม่มีอะไรให้ตกแต่ง จึงน้อยกว่าที่คุณขอ</span></span>
+    </label>
+  </fieldset>
+  <label class="free bi" for="q2n"><span class="en">Anything to add (optional)</span><span class="th">อยากเพิ่มอะไร (ไม่บังคับ)</span></label>
+  <textarea id="q2n" data-note="q2"></textarea>
+</section>
+
+<!-- Q3 -->
+<section class="q" data-q="q3" aria-labelledby="q3h">
+  <h3 id="q3h" class="bi"><span class="en">Q3 · How does a student get items?</span><span class="th">ข้อ 3 · นักเรียนได้ของมาอย่างไร</span></h3>
+  <p class="why bi"><span class="en">Today the app gives a surprise gift every 200 points. This decides what finishing a lesson gives.</span><span class="th">ตอนนี้แอปให้ของขวัญเซอร์ไพรส์ทุก 200 คะแนน ข้อนี้กำหนดว่าการเรียนจบบทจะได้อะไร</span></p>
+  <fieldset class="choices"><legend>Q3</legend>
+    <label class="choice"><span class="pick"><input type="radio" name="q3" value="A"><span class="bi"><span class="en">A · One item per finished lesson, and a big piece per exam <span class="rec">Recommended</span></span><span class="th">A · เรียนจบ 1 บทได้ของ 1 ชิ้น สอบจบได้ชิ้นใหญ่ <span class="rec">แนะนำ</span></span></span></span>
+      <figure><svg viewBox="0 0 320 170" role="img" aria-labelledby="q3a"><title id="q3a">A finished lesson drops a lamp into the bag; an exam gives a whole tent</title><rect width="320" height="170" fill="var(--sky)"/><rect x="14" y="20" width="90" height="56" rx="8" fill="var(--surface)" stroke="var(--line-2)"/><path d="M38 50 l10 10 l20 -20" stroke="var(--done)" stroke-width="5" fill="none"/><path d="M110 48 h30" stroke="var(--ink)" stroke-width="3" marker-end="url(#ar4)"/><circle cx="160" cy="48" r="11" fill="var(--lamp)"/><rect x="14" y="98" width="90" height="56" rx="8" fill="var(--surface)" stroke="var(--line-2)"/><path d="M30 126 h58 M30 140 h40" stroke="var(--line-2)" stroke-width="5"/><path d="M110 126 h30" stroke="var(--ink)" stroke-width="3" marker-end="url(#ar4)"/><path d="M150 150 L185 104 L220 150Z" fill="var(--scarf)"/><rect x="179" y="128" width="12" height="22" fill="var(--ink)"/><path d="M230 70 q40 -10 70 0 l-8 70 h-54Z" fill="var(--dune)"/><circle cx="265" cy="98" r="9" fill="var(--lamp)"/><defs><marker id="ar4" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="var(--ink)"/></marker></defs></svg>
+        <figcaption class="bi"><span class="en"><b>Picture Q3-A · Earned by learning.</b> A lesson finished gives a lamp. An exam finished gives the whole tent.</span><span class="th"><b>ภาพ ข้อ3-A · ได้มาจากการเรียน</b> เรียนจบบทได้ตะเกียง สอบจบได้เต็นท์ทั้งหลัง</span></figcaption></figure>
+      <span class="means bi"><span class="en">Nothing to buy, so no grinding. About 32 items and 5 big pieces in all. The 200-point gift stays as it is.</span><span class="th">ไม่มีการซื้อ เด็กจึงไม่ต้องทำซ้ำ ๆ เพื่อเก็บแต้ม รวมประมาณ 32 ชิ้น กับชิ้นใหญ่ 5 ชิ้น ของขวัญทุก 200 คะแนนยังมีเหมือนเดิม</span></span>
+    </label>
+    <label class="choice"><span class="pick"><input type="radio" name="q3" value="B"><span class="bi"><span class="en">B · Lessons give points, and the student buys items in a shop</span><span class="th">B · เรียนได้แต้ม แล้วเอาแต้มไปซื้อของในร้าน</span></span></span>
+      <figure><svg viewBox="0 0 320 170" role="img" aria-labelledby="q3b"><title id="q3b">Coins go to a shop stall with priced items</title><rect width="320" height="170" fill="var(--sky)"/><g fill="var(--lamp)" stroke="var(--owner)" stroke-width="2"><circle cx="40" cy="120" r="14"/><circle cx="66" cy="110" r="14"/><circle cx="52" cy="92" r="14"/></g><path d="M90 104 h30" stroke="var(--ink)" stroke-width="3" marker-end="url(#ar5)"/><rect x="134" y="50" width="170" height="104" fill="var(--surface)" stroke="var(--ink)" stroke-width="2"/><path d="M128 50 h182 l-10 -24 h-162Z" fill="var(--scarf)"/><rect x="150" y="76" width="30" height="30" fill="var(--sand-2)"/><circle cx="220" cy="90" r="12" fill="var(--lamp)"/><path d="M256 106 l14 -30 l14 30Z" fill="var(--scarf)"/><g font-size="18" font-weight="700" fill="var(--text)" text-anchor="middle"><text x="165" y="134">50</text><text x="220" y="134">80</text><text x="270" y="134">120</text></g><defs><marker id="ar5" markerWidth="8" markerHeight="8" refX="6" refY="4" orient="auto"><path d="M0 0 L8 4 L0 8Z" fill="var(--ink)"/></marker></defs></svg>
+        <figcaption class="bi"><span class="en"><b>Picture Q3-B · A shop.</b> The student picks what to buy with points earned.</span><span class="th"><b>ภาพ ข้อ3-B · ร้านค้า</b> นักเรียนเลือกเองว่าจะใช้แต้มที่ได้ซื้ออะไร</span></figcaption></figure>
+      <span class="means bi"><span class="en">More choice, but children may repeat easy steps for points, and prices need care.</span><span class="th">เลือกได้มากกว่า แต่เด็กอาจทำข้อง่าย ๆ ซ้ำเพื่อเก็บแต้ม และต้องคิดราคาให้ดี</span></span>
+    </label>
+  </fieldset>
+  <label class="free bi" for="q3n"><span class="en">Anything to add (optional)</span><span class="th">อยากเพิ่มอะไร (ไม่บังคับ)</span></label>
+  <textarea id="q3n" data-note="q3"></textarea>
+</section>
+
+<!-- Q4 -->
+<section class="q" data-q="q4" aria-labelledby="q4h">
+  <h3 id="q4h" class="bi"><span class="en">Q4 · Who can see a student's camp?</span><span class="th">ข้อ 4 · ใครเห็นแคมป์ของนักเรียนได้บ้าง</span></h3>
+  <p class="why bi"><span class="en">The students are children in Grades 5 to 9, so this is a safety choice.</span><span class="th">นักเรียนเป็นเด็ก ป.5 ถึง ม.3 ข้อนี้จึงเป็นเรื่องความปลอดภัย</span></p>
+  <fieldset class="choices"><legend>Q4</legend>
+    <label class="choice"><span class="pick"><input type="radio" name="q4" value="A"><span class="bi"><span class="en">A · Only the student, plus their own parent <span class="rec">Recommended</span></span><span class="th">A · เฉพาะนักเรียนเอง และผู้ปกครองของเด็กคนนั้น <span class="rec">แนะนำ</span></span></span></span>
+      <figure><svg viewBox="0 0 320 170" role="img" aria-labelledby="q4a"><title id="q4a">A child and one parent look at one camp inside a closed circle</title><rect width="320" height="170" fill="var(--sky)"/><circle cx="160" cy="88" r="70" fill="var(--surface)" stroke="var(--accent)" stroke-width="3"/><path d="M130 110 L150 82 L170 110Z" fill="var(--scarf)"/><circle cx="190" cy="92" r="8" fill="var(--lamp)"/><g fill="var(--ink)"><circle cx="112" cy="52" r="10"/><path d="M98 80 q14 -22 28 0Z"/><circle cx="210" cy="46" r="12"/><path d="M193 80 q17 -26 34 0Z"/></g></svg>
+        <figcaption class="bi"><span class="en"><b>Picture Q4-A · A private camp.</b> The child decorates it, and the parent can see it from their child's page.</span><span class="th"><b>ภาพ ข้อ4-A · แคมป์ส่วนตัว</b> เด็กตกแต่งเอง ผู้ปกครองดูได้จากหน้าของลูก</span></figcaption></figure>
+      <span class="means bi"><span class="en">Safe and simple. Nothing a classmate posts can reach the child.</span><span class="th">ปลอดภัยและเรียบง่าย ไม่มีอะไรจากเพื่อนในห้องมาถึงเด็กได้</span></span>
+    </label>
+    <label class="choice"><span class="pick"><input type="radio" name="q4" value="B"><span class="bi"><span class="en">B · Classmates can visit too</span><span class="th">B · เพื่อนในห้องมาเยี่ยมได้ด้วย</span></span></span>
+      <figure><svg viewBox="0 0 320 170" role="img" aria-labelledby="q4b"><title id="q4b">Three classmates visit one camp, with a report flag</title><rect width="320" height="170" fill="var(--sky)"/><rect x="110" y="40" width="180" height="110" rx="12" fill="var(--sand)"/><path d="M170 120 L195 86 L220 120Z" fill="var(--scarf)"/><g fill="var(--ink)"><circle cx="40" cy="60" r="10"/><path d="M26 88 q14 -22 28 0Z"/><circle cx="40" cy="110" r="10"/><path d="M26 138 q14 -22 28 0Z"/><circle cx="80" cy="84" r="10"/><path d="M66 112 q14 -22 28 0Z"/></g><path d="M96 90 h12" stroke="var(--ink)" stroke-width="3"/><g transform="translate(262 56)"><rect x="0" y="0" width="3" height="28" fill="var(--ink)"/><path d="M3 2 h16 l-4 6 l4 6 h-16Z" fill="var(--owner)"/></g></svg>
+        <figcaption class="bi"><span class="en"><b>Picture Q4-B · Visits.</b> Friends can look at each other's camps. A "tell the teacher" flag is needed in case of trouble.</span><span class="th"><b>ภาพ ข้อ4-B · ไปเยี่ยมกัน</b> เพื่อนดูแคมป์ของกันและกันได้ ต้องมีธง "บอกครู" ไว้ใช้เมื่อมีปัญหา</span></figcaption></figure>
+      <span class="means bi"><span class="en">More social, but it needs more work: only names and items are shown, there is a teacher check, and Relief tests the privacy rules.</span><span class="th">ได้เล่นกับเพื่อนมากขึ้น แต่ต้องทำงานเพิ่ม คือแสดงแค่ชื่อกับของ มีให้ครูตรวจ และ Relief ต้องทดสอบกฎความเป็นส่วนตัว</span></span>
+    </label>
+  </fieldset>
+  <label class="free bi" for="q4n"><span class="en">Anything to add (optional)</span><span class="th">อยากเพิ่มอะไร (ไม่บังคับ)</span></label>
+  <textarea id="q4n" data-note="q4"></textarea>
+</section>
+
+<!-- Q5 -->
+<section class="q" data-q="q5" aria-labelledby="q5h">
+  <h3 id="q5h" class="bi"><span class="en">Q5 · What happens to today's "My World" page?</span><span class="th">ข้อ 5 · หน้า "โลกของฉัน" ที่มีอยู่ตอนนี้จะเป็นอย่างไร</span></h3>
+  <p class="why bi"><span class="en">Today "My World" shows three places (garden, pond, lookout) that open as points grow. They come from the Luau world.</span><span class="th">ตอนนี้หน้า "โลกของฉัน" มี 3 สถานที่ (สวน บ่อน้ำ จุดชมวิว) ที่เปิดขึ้นเมื่อแต้มเพิ่ม มาจากโลกของ Luau</span></p>
+  <fieldset class="choices"><legend>Q5</legend>
+    <label class="choice"><span class="pick"><input type="radio" name="q5" value="A"><span class="bi"><span class="en">A · Add the camp to "My World", and keep the three places <span class="rec">Recommended</span></span><span class="th">A · เพิ่มแคมป์เข้าไปใน "โลกของฉัน" และเก็บ 3 สถานที่ไว้ <span class="rec">แนะนำ</span></span></span></span>
+      <figure><svg viewBox="0 0 320 170" role="img" aria-labelledby="q5a"><title id="q5a">My World page with the new camp on top and the three old places below</title><rect width="320" height="170" fill="var(--surface-2)"/><rect x="16" y="14" width="288" height="78" rx="10" fill="var(--sand)" stroke="var(--accent)" stroke-width="3"/><path d="M60 78 L84 46 L108 78Z" fill="var(--scarf)"/><circle cx="150" cy="56" r="9" fill="var(--lamp)"/><g font-size="19" font-weight="700" fill="var(--ink)"><text class="en" x="178" y="62">New: camp</text><text class="th" x="178" y="62">ใหม่: แคมป์</text></g><g fill="var(--surface)" stroke="var(--line-2)"><rect x="16" y="104" width="88" height="52" rx="8"/><rect x="116" y="104" width="88" height="52" rx="8"/><rect x="216" y="104" width="88" height="52" rx="8"/></g><circle cx="60" cy="130" r="10" fill="var(--leaf)"/><ellipse cx="160" cy="132" rx="16" ry="8" fill="var(--water)"/><path d="M252 142 l8 -24 l8 24Z" fill="var(--line-2)"/></svg>
+        <figcaption class="bi"><span class="en"><b>Picture Q5-A · Both.</b> The camp sits on top, and the three old places stay below.</span><span class="th"><b>ภาพ ข้อ5-A · มีทั้งสองอย่าง</b> แคมป์อยู่ด้านบน 3 สถานที่เดิมอยู่ด้านล่าง</span></figcaption></figure>
+      <span class="means bi"><span class="en">Nothing a student already has is lost. The camp is for HKICO students only.</span><span class="th">ของที่นักเรียนมีอยู่แล้วไม่หายไป แคมป์มีเฉพาะนักเรียน HKICO</span></span>
+    </label>
+    <label class="choice"><span class="pick"><input type="radio" name="q5" value="B"><span class="bi"><span class="en">B · The camp replaces the three places</span><span class="th">B · ใช้แคมป์แทน 3 สถานที่เดิม</span></span></span>
+      <figure><svg viewBox="0 0 320 170" role="img" aria-labelledby="q5b"><title id="q5b">My World page with only the camp, filling the page</title><rect width="320" height="170" fill="var(--surface-2)"/><rect x="16" y="14" width="288" height="142" rx="10" fill="var(--sand)" stroke="var(--accent)" stroke-width="3"/><path d="M70 130 L104 82 L138 130Z" fill="var(--scarf)"/><circle cx="190" cy="76" r="10" fill="var(--lamp)"/><rect x="188" y="84" width="4" height="40" fill="var(--ink)"/><g transform="translate(250 90)"><path d="M0 0 q-14 -4 -18 4 M0 0 q14 -4 18 4 M0 0 q-8 -12 -16 -8 M0 0 q8 -12 16 -8" stroke="var(--leaf)" stroke-width="4" fill="none"/><rect x="-2" y="0" width="4" height="34" fill="var(--dune)"/></g></svg>
+        <figcaption class="bi"><span class="en"><b>Picture Q5-B · Camp only.</b> One world for everyone. The old places go away.</span><span class="th"><b>ภาพ ข้อ5-B · มีแค่แคมป์</b> ทุกคนมีโลกเดียว สถานที่เดิมหายไป</span></figcaption></figure>
+      <span class="means bi"><span class="en">Simpler, but students who are not in HKICO would have an empty world.</span><span class="th">ง่ายกว่า แต่นักเรียนที่ไม่ได้เรียน HKICO จะมีโลกที่ว่างเปล่า</span></span>
+    </label>
+  </fieldset>
+  <label class="free bi" for="q5n"><span class="en">Anything to add (optional)</span><span class="th">อยากเพิ่มอะไร (ไม่บังคับ)</span></label>
+  <textarea id="q5n" data-note="q5"></textarea>
+</section>
+
+<!-- ============ 6. COPY OUT ============ -->
+<h2 class="bi" id="send"><span class="en">6. Send your answers</span><span class="th">6. ส่งคำตอบ</span></h2>
+<div class="card">
+  <label for="answers" class="bi"><span class="en">Your answers, ready to paste into a message to Relief, Claude or GPT:</span><span class="th">คำตอบของคุณ พร้อมวางในข้อความถึง Relief, Claude หรือ GPT</span></label>
+  <textarea id="answers" readonly></textarea>
+  <p><button type="button" class="btn main" id="copy"><span class="en">Copy my answers</span><span class="th">คัดลอกคำตอบ</span></button> <span id="copied" role="status" class="bi"></span></p>
+  <p class="bi"><span class="en">After you answer, we make a build plan for step 1 only and wait for your "go".</span><span class="th">เมื่อคุณตอบแล้ว เราจะทำแผนการสร้างเฉพาะขั้น 1 แล้วรอให้คุณบอก "เริ่ม"</span></p>
+</div>
+
+<p class="foot bi"><span class="en">Plan by Claude for the Owner, 13 Nov 2026. Relief gates this page before it reaches you. Sources: the overnight brief ("After" row), the 31 Oct HKICO games plan and your answers to it, the 10 Nov lesson games plan, the lesson names in the course today, and the app's existing item storage.</span><span class="th">แผนโดย Claude สำหรับเจ้าของ 13 พ.ย. 2026 Relief ตรวจหน้านี้ก่อนส่งถึงคุณ ที่มา: แผนงานคืนนี้ (แถว "After") แผนเกม HKICO วันที่ 31 ต.ค. และคำตอบของคุณ แผนเกมบทเรียนวันที่ 10 พ.ย. ชื่อบทเรียนในคอร์สตอนนี้ และที่เก็บของที่มีอยู่แล้วในแอป</span></p>
+</div>
+
+<script>
+(function(){
+  var KEY='algth.afterPlan.2026-11-13';
+  var root=document.documentElement;
+  var store={};
+  try{store=JSON.parse(localStorage.getItem(KEY)||'{}')||{};}catch(e){store={};}
+  function save(){try{localStorage.setItem(KEY,JSON.stringify(store));}catch(e){}}
+  function setLang(l){root.setAttribute('data-lang',l);root.lang=l==='th'?'th':'en';document.querySelectorAll('[data-set-lang]').forEach(function(b){b.setAttribute('aria-pressed',String(b.getAttribute('data-set-lang')===l));});store.lang=l;save();}
+  document.querySelectorAll('[data-set-lang]').forEach(function(b){b.addEventListener('click',function(){setLang(b.getAttribute('data-set-lang'));});});
+  if(store.lang)setLang(store.lang);
+  var qs=['q1','q2','q3','q4','q5'];
+  function label(q,v){var input=document.querySelector('input[name="'+q+'"][value="'+v+'"]');if(!input)return v;var en=input.closest('.choice').querySelector('.pick .en');return en?en.textContent.replace(/Recommended/,'').trim():v;}
+  function render(){
+    var n=0,lines=['Owner answers: HKICO games and own world plan (13 Nov 2026)'];
+    qs.forEach(function(q,i){
+      var v=store[q]||'';var note=(store[q+'n']||'').trim();
+      if(v)n++;
+      var sec=document.querySelector('[data-q="'+q+'"]');sec.setAttribute('data-answered',v?'true':'false');
+      lines.push('Q'+(i+1)+': '+(v?label(q,v):'(not answered)')+(note?' · note: '+note:''));
+    });
+    document.getElementById('answers').value=lines.join('\n');
+    document.getElementById('prog-en').textContent=n+' of 5 answered';
+    document.getElementById('prog-th').textContent='ตอบแล้ว '+n+' จาก 5 ข้อ';
+  }
+  qs.forEach(function(q){
+    document.querySelectorAll('input[name="'+q+'"]').forEach(function(r){
+      if(store[q]===r.value)r.checked=true;
+      r.addEventListener('change',function(){store[q]=r.value;save();render();});
+    });
+    var t=document.querySelector('[data-note="'+q+'"]');
+    if(t){t.value=store[q+'n']||'';t.addEventListener('input',function(){store[q+'n']=t.value;save();render();});}
+  });
+  document.getElementById('copy').addEventListener('click',function(){
+    var box=document.getElementById('answers');var out=document.getElementById('copied');
+    function ok(){out.innerHTML='<span class="en">Copied.</span><span class="th">คัดลอกแล้ว</span>';}
+    function fail(){box.focus();box.select();out.innerHTML='<span class="en">Select the text above and copy it.</span><span class="th">เลือกข้อความด้านบนแล้วคัดลอก</span>';}
+    if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(box.value).then(ok,fail);}else{fail();}
+  });
+  render();
+})();
+</script>
+</body>
+</html>

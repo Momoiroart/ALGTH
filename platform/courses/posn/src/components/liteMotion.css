@@ -1,0 +1,116 @@
+/* Graphics Lite's cast in motion (PLAN item 4, the Owner 25 Oct: "Choose A and instead of 3d art make 2d of all module with
+   animation and action expression"): Lite A, as the flat Luau world (luau playground.css). The flat cast and the header Wun
+   tween between their poses and act each line out: a hop on a cheer, a head shake when puzzled, a nod when they speak, the
+   line's slime jumping up with its sign, an error's wobble. Lite alone gets this (full mode keeps its own rules, unchanged),
+   so these outrank the app's calm rule; the device's reduced-motion setting or Motion off (html[data-reduced]) ends it.
+   Each one-shot has an a/b twin keyed on data-alt (every other step), so the same pose twice in a row plays again.
+   Transforms stay the poses' own (flatCast.css, wunPose.css): the motion rides on translate, rotate and scale. */
+@media (prefers-reduced-motion:no-preference){
+  html[data-lite]:not([data-reduced]) .flat-cast .flat-wun,html[data-lite]:not([data-reduced]) .flat-cast .flat-slime{transition:transform .34s cubic-bezier(.34,1.56,.64,1)!important}
+  html[data-lite]:not([data-reduced]) .flat-cast:is([data-pose=cheer],[data-pose=glow]):not([data-alt]) .flat-wun{animation:lite-hop-a .5s cubic-bezier(.3,1.4,.5,1) both!important}
+  html[data-lite]:not([data-reduced]) .flat-cast:is([data-pose=cheer],[data-pose=glow])[data-alt] .flat-wun{animation:lite-hop-b .5s cubic-bezier(.3,1.4,.5,1) both!important}
+  html[data-lite]:not([data-reduced]) .flat-cast[data-pose=puzzled]:not([data-alt]) .flat-wun{animation:lite-shake-a .5s ease-in-out both!important}
+  html[data-lite]:not([data-reduced]) .flat-cast[data-pose=puzzled][data-alt] .flat-wun{animation:lite-shake-b .5s ease-in-out both!important}
+  html[data-lite]:not([data-reduced]) .flat-cast[data-pose=speak]:not([data-alt]) .flat-wun{animation:lite-nod-a .36s ease-out both!important}
+  html[data-lite]:not([data-reduced]) .flat-cast[data-pose=speak][data-alt] .flat-wun{animation:lite-nod-b .36s ease-out both!important}
+  html[data-lite]:not([data-reduced]) .flat-cast:not([data-alt]) .flat-slime[data-lifted]{animation:lite-jump-a .42s cubic-bezier(.3,1.4,.5,1) both!important}
+  html[data-lite]:not([data-reduced]) .flat-cast[data-alt] .flat-slime[data-lifted]{animation:lite-jump-b .42s cubic-bezier(.3,1.4,.5,1) both!important}
+  html[data-lite]:not([data-reduced]) .flat-cast:not([data-alt]) .flat-slime[data-grown]{animation:lite-grow-a .4s cubic-bezier(.34,1.56,.64,1) both!important}
+  html[data-lite]:not([data-reduced]) .flat-cast[data-alt] .flat-slime[data-grown]{animation:lite-grow-b .4s cubic-bezier(.34,1.56,.64,1) both!important}
+  html[data-lite]:not([data-reduced]) .flat-cast[data-error]:not([data-alt]) .flat-slime:not([data-lifted]){animation:lite-wobble-a .48s ease-in-out both!important}
+  html[data-lite]:not([data-reduced]) .flat-cast[data-error][data-alt] .flat-slime:not([data-lifted]){animation:lite-wobble-b .48s ease-in-out both!important}
+  html[data-lite]:not([data-reduced]) .flat-cast:not([data-alt]) :is(.flat-tag,.flat-mark,.flat-say){animation:lite-pop-a .26s cubic-bezier(.34,1.56,.64,1) both!important}
+  html[data-lite]:not([data-reduced]) .flat-cast[data-alt] :is(.flat-tag,.flat-mark,.flat-say){animation:lite-pop-b .26s cubic-bezier(.34,1.56,.64,1) both!important}
+  html[data-lite]:not([data-reduced]) .flat-cast .flat-sparks i{animation:lite-spark .44s ease-out both!important}
+  html[data-lite]:not([data-reduced]) .flat-cast .flat-sparks i:nth-child(2){animation-delay:60ms!important}
+  html[data-lite]:not([data-reduced]) .flat-cast .flat-sparks i:nth-child(3){animation-delay:120ms!important}
+  /* The header Wun: full mode's hop (trace.css), here for Lite too; Lite's win is Wun's proud dance (lite2d.css), so the
+     halo's glow stays off (Relief 21:58 FIX 3). A still Wun (the finished sheet on a reload) shows its face without a move. */
+  html[data-lite]:not([data-reduced]) .trace-wun-body{transition:transform .2s ease-out!important}
+  html[data-lite]:not([data-reduced]) .trace-wun-body[data-hop]{animation:trace-wun-hop .32s cubic-bezier(.3,1.4,.5,1)!important}
+  html[data-lite]:not([data-reduced]) .trace-wun[data-still] .lite2d{animation:none!important}
+  /* The scene's beat chips pop in as in full mode (sceneBeat.css). */
+  html[data-lite]:not([data-reduced]) .beat-var,html[data-lite]:not([data-reduced]) .beat-round{animation:beat-pop .26s cubic-bezier(.34,1.56,.64,1) both!important}
+  html[data-lite]:not([data-reduced]) .beat-test{animation:beat-stamp .22s cubic-bezier(.34,1.56,.64,1) both!important}
+  html[data-lite]:not([data-reduced]) .beat-print{animation:beat-rise .24s cubic-bezier(.16,1,.3,1) both!important}
+  html[data-lite]:not([data-reduced]) .beat-round i[data-new]{animation:beat-dot .3s cubic-bezier(.34,1.56,.64,1) both!important}
+  /* The meadow story's delivery and the acting slime's hop (meadowStory.css). */
+  html[data-lite]:not([data-reduced]) .meadow-delivery{animation:meadow-deliver .34s cubic-bezier(.16,1,.3,1) both!important}
+  html[data-lite]:not([data-reduced]) .trace-slimes[data-beat=act] [data-actor] .trace-game-body{animation:trace-hop .34s cubic-bezier(.16,1,.3,1)!important}
+}
+@keyframes lite-hop-a{0%,100%{translate:0 0}40%{translate:0 -22%}70%{translate:0 2%}}
+@keyframes lite-hop-b{0%,100%{translate:0 0}40%{translate:0 -22%}70%{translate:0 2%}}
+@keyframes lite-shake-a{0%,100%{rotate:0deg}20%{rotate:-7deg}45%{rotate:6deg}70%{rotate:-4deg}}
+@keyframes lite-shake-b{0%,100%{rotate:0deg}20%{rotate:-7deg}45%{rotate:6deg}70%{rotate:-4deg}}
+@keyframes lite-nod-a{0%,100%{scale:1}35%{scale:1.05 .95}65%{scale:.98 1.03}}
+@keyframes lite-nod-b{0%,100%{scale:1}35%{scale:1.05 .95}65%{scale:.98 1.03}}
+@keyframes lite-jump-a{0%{translate:0 30%;scale:1.1 .85}45%{translate:0 -12%;scale:.92 1.1}100%{translate:0 0;scale:1}}
+@keyframes lite-jump-b{0%{translate:0 30%;scale:1.1 .85}45%{translate:0 -12%;scale:.92 1.1}100%{translate:0 0;scale:1}}
+@keyframes lite-grow-a{0%{scale:.6}60%{scale:1.08}100%{scale:1}}
+@keyframes lite-grow-b{0%{scale:.6}60%{scale:1.08}100%{scale:1}}
+@keyframes lite-wobble-a{0%,100%{translate:0 0}25%{translate:-5% 0}50%{translate:5% 0}75%{translate:-3% 0}}
+@keyframes lite-wobble-b{0%,100%{translate:0 0}25%{translate:-5% 0}50%{translate:5% 0}75%{translate:-3% 0}}
+@keyframes lite-pop-a{from{opacity:0;scale:.6}}
+@keyframes lite-pop-b{from{opacity:0;scale:.6}}
+@keyframes lite-tag{0%{opacity:.5;transform:scale(1.18)}100%{opacity:1;transform:none}}
+@keyframes lite-ring{0%{opacity:1;transform:scale(.92)}100%{opacity:0;transform:scale(1.25)}}
+@keyframes lite-spark{0%{opacity:0;scale:.2}50%{opacity:1;scale:1.25}100%{opacity:1;scale:1}}
+/* The island scenes (PLAN item 4 L2), as full mode plays them: the slime games and the letter train, the garden and the
+   celebrations. Each rule is full mode's own (the file:line it mirrors is the scene's source of truth); idle loops
+   (breathing, fireflies, the bob) stay off in Lite, which stays light on old devices. */
+@media (prefers-reduced-motion:no-preference){
+  /* Slime games (trace.css 612-626) and the train (892); the tap hint's breathing stays off, as trace.css 764 has it. */
+  /* The Meadow's 2D slimes do their own mood's move (lite2d.css), so its bodies skip the fit and end hops (no double move). */
+  html[data-lite]:not([data-reduced]) .trace-game-scene:not(.trace-slimes) .trace-game-slot[data-mood=fits] .trace-game-body{animation:trace-hop .5s cubic-bezier(.2,.8,.2,1)!important}
+  html[data-lite]:not([data-reduced]) .trace-game-scene .trace-game-slot{animation:trace-drop .45s cubic-bezier(.2,.8,.2,1) both!important;animation-delay:calc(var(--i) * 60ms)!important}
+  /* LA1 arrival (six moves max): tags settle (.35s) before the team lands (.45s + 60ms stagger), then waves.
+     Wun and the walker greet meanwhile: peak five moves for the three-slime lesson, not ten together. A new mood
+     interrupts a waiting ready wave; checks keep immediate feedback and every mood keeps its own duration. */
+  html[data-lite]:not([data-reduced]) .trace-slimes .trace-game-slot{animation-delay:calc(.35s + var(--i) * 60ms)!important}
+  html[data-lite]:not([data-reduced]) .trace-slimes .trace-journey-team .lite2d[data-mood=ready]{animation-delay:calc(.8s + var(--trace-slots) * 60ms)!important}
+  /* Card 1 LA1 (rev 2 budget): the tag's change and the goal's win ring move by transform and opacity only, once. */
+  html[data-lite]:not([data-reduced]) .trace-game-tag[data-changed]{animation:lite-tag .35s ease-out!important}
+  html[data-lite]:not([data-reduced]) .trace-game-scene[data-ended]:not(.trace-slimes) .trace-game-body{animation:trace-hop .5s cubic-bezier(.2,.8,.2,1) both!important;animation-delay:calc(150ms + var(--i) * 90ms)!important}
+  html[data-lite]:not([data-reduced]) .trace-game-goal[data-won]::after{content:"";position:absolute;inset:-6px;border-radius:inherit;border:3px solid #ffd36e;pointer-events:none;animation:lite-ring .6s ease-out .15s both!important}
+  html[data-lite]:not([data-reduced]) .trace-game-slot[data-mood=look] .trace-game-body{animation:trace-wobble .5s ease-in-out!important}
+  html[data-lite]:not([data-reduced]) .trace-game-throw{animation:trace-throw .6s cubic-bezier(.3,.7,.4,1)!important}
+  html[data-lite]:not([data-reduced]) .trace-game-goal .trace-game-leader{animation:trace-leap .7s cubic-bezier(.2,.8,.2,1)!important}
+  html[data-lite]:not([data-reduced]) .trace-train-car[data-lit]{animation:trace-hop .5s cubic-bezier(.2,.8,.2,1)!important}
+  /* The garden (trace.css 1102-1106, 1144-1145, 1197-1210). */
+  html[data-lite]:not([data-reduced]) .garden-plot .garden-seed{animation:garden-drop .3s cubic-bezier(.16,1,.3,1) both!important}
+  html[data-lite]:not([data-reduced]) .garden-sprout{transform-origin:16px 28px;animation:garden-sprout .28s cubic-bezier(.34,1.56,.64,1) both!important}
+  html[data-lite]:not([data-reduced]) .garden-ask{transform-origin:25px 30px;animation:garden-ask .26s cubic-bezier(.16,1,.3,1) both!important}
+  html[data-lite]:not([data-reduced]) .garden-lantern{animation:garden-rise 1.6s cubic-bezier(.16,1,.3,1) calc(var(--k) * 180ms) both!important}
+  html[data-lite]:not([data-reduced]) .trace-garden[data-beat=highlight] .garden-explorer{animation:garden-point .3s cubic-bezier(.16,1,.3,1)!important}
+  html[data-lite]:not([data-reduced]) .garden-mok[data-away]{animation:garden-away .6s cubic-bezier(.16,1,.3,1) both!important}
+  html[data-lite]:not([data-reduced]) .garden-tumtum{transition:transform var(--t-ui) var(--ease-settle)!important}
+  html[data-lite]:not([data-reduced]) .garden-fog{transition:opacity var(--t-move) var(--ease-move)!important}
+  html[data-lite]:not([data-reduced]) .garden-flight{position:fixed;z-index:60;width:0;height:0;pointer-events:none}
+  html[data-lite]:not([data-reduced]) .garden-flight>i{position:absolute;left:-5px;top:-4px;width:10px;height:8px;border-radius:50%;background:#e8c27a;border:1px solid #5b4026;animation:garden-fly .44s cubic-bezier(.45,0,.2,1) calc(var(--k) * 16ms) both!important}
+  html[data-lite]:not([data-reduced]) .trace-garden[data-act=step][data-beat=act] .garden-puff{animation:garden-puff .4s cubic-bezier(.16,1,.3,1) .24s both!important}
+  html[data-lite]:not([data-reduced]) .trace-garden[data-act=work][data-beat=act] .garden-drip{animation:garden-drip .36s cubic-bezier(.55,0,.75,.2) both!important}
+  html[data-lite]:not([data-reduced]) .trace-garden[data-act=outer][data-beat=act] :is(.garden-bed:has(.garden-fx),.garden-bed[data-next]) .garden-stake{animation:garden-pop .36s cubic-bezier(.34,1.56,.64,1) .12s both!important}
+  html[data-lite]:not([data-reduced]) .trace-garden[data-act=outer][data-beat=act] .garden-explorer{animation:garden-stake .48s cubic-bezier(.16,1,.3,1)!important}
+  html[data-lite]:not([data-reduced]) .garden-dent[data-on]{animation:garden-squish .34s cubic-bezier(.34,1.56,.64,1)!important}
+  html[data-lite]:not([data-reduced]) .garden-burst::before{animation:garden-glow .28s ease-out both!important}
+  html[data-lite]:not([data-reduced]) .garden-burst>i{animation:garden-spark .28s cubic-bezier(.16,1,.3,1) both!important}
+  html[data-lite]:not([data-reduced]) .garden-ghost{animation:garden-ghost .28s ease-out both!important}
+  html[data-lite]:not([data-reduced]) .trace-garden[data-verdict=look][data-beat=react] .garden-fog{animation:garden-drift .24s ease-in-out!important}
+  /* Celebrations: four pieces of confetti at once (trace.css 871) and the friends' cheer (1276); party paper stays still. */
+  html[data-lite]:not([data-reduced]) .trace-confetti i{animation:trace-confetti 1.4s ease-in both!important}
+  html[data-lite]:not([data-reduced]) .trace-confetti i:nth-child(n+5){display:none}
+  /* Once: a 2D friend's cheer is its own hop (lite2d.css), so only other art hops here. */
+  html[data-lite]:not([data-reduced]) .trace-game[data-cheer]>.trace-game-scene:not([data-three]) .revised-friend-art:not([data-friend=mok]):not(.lite2d>img){animation:trace-cheer-hop .52s cubic-bezier(.3,1.4,.5,1)!important}
+  /* The Meadow (card 1 LA1): the walker crosses onto a newly chosen stone, a "?" stake pops up, the gate's ring lights once
+     on this visit's pass; a still slime (the team at the win, a finished sheet) holds its face without a move. */
+  html[data-lite]:not([data-reduced]) .meadow-walker[data-cross]{animation:meadow-cross .42s cubic-bezier(.16,1,.3,1) both!important}
+  html[data-lite]:not([data-reduced]) .meadow-stake{animation:lite-pop-a .24s cubic-bezier(.16,1,.3,1) both!important}
+  html[data-lite]:not([data-reduced]) .trace-journey-gate[data-lit][data-fresh]::after{animation:lite-ring .6s ease-out both!important}
+  html[data-lite]:not([data-reduced]) .meadow-lite[data-still] .lite2d{animation:none!important}
+  /* The code step's box pop (pycode.css 81). */
+  html[data-lite]:not([data-reduced]) .py-player[data-kind=code] .pc-game li[data-changed] .py-box-value{animation:pc-box-pop .45s cubic-bezier(.3,1.4,.5,1)!important}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference){
+  html[data-lite]:not([data-reduced]) .trace-game-slot:not(:disabled) .trace-game-body{transition:transform .15s cubic-bezier(.16,1,.3,1)!important}
+  html[data-lite]:not([data-reduced]) .trace-game-slot:not(:disabled):hover .trace-game-body{transform:translateY(-4px)}
+}

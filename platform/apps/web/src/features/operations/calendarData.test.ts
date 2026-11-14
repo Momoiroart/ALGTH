@@ -13,6 +13,8 @@ vi.mock('react', async importOriginal => ({ ...await importOriginal<typeof impor
 vi.mock('../../lib/backend-client', () => ({ getSupabaseClient: vi.fn() }));
 const identity = vi.hoisted(() => ({ user: 'synthetic-user', org: 'synthetic-org', roles: ['admin'] }));
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ session: { user: { id: identity.user } }, profile: { org_id: identity.org }, roles: identity.roles }) }));
+const route = vi.hoisted(() => ({ pathname: '/admin/calendar' }));
+vi.mock('react-router', () => ({ useLocation: () => route }));
 
 const uuid = (number: number) => `00000000-0000-4000-8000-${number.toString(16).padStart(12, '0')}`;
 describe('calendar query period', () => {
@@ -123,4 +125,26 @@ it('requires completed query coverage matching the requested window before claim
     queryState.meetings=undefined;
     expect(useCalendarData('2026-10').dataCurrent).toBe(false);
   } finally { queryState.metadata=undefined; queryState.meetings=undefined; queryState.fetching=false; }
+});
+
+// Owner 14b: an admin who teaches sees only their own teaching rows on the Teaching calendar, from a separate cache.
+it('keeps Office and Teaching calendars apart and scopes Teaching for an admin who teaches', () => {
+  const keys = (path: string) => { route.pathname = path; queries.length = 0; useCalendarData('2026-10'); return queries.map(q => q.queryKey); };
+  identity.roles = ['admin', 'teacher'];
+  queryState.metadata = { classes: [{ id: 'mine', teacher_id: 'synthetic-user' }, { id: 'theirs', teacher_id: 'other' }], profiles: [], user_roles: [], sessions: [] };
+  queryState.meetings = { classes: [], profiles: [], coverage: calendarMonthRange('2026-10'),
+    sessions: [{ id: 's-mine', class_id: 'mine', teacher_id: 'synthetic-user' }, { id: 's-theirs', class_id: 'theirs', teacher_id: 'other' }] };
+  try {
+    const office = keys('/admin/calendar'), teaching = keys('/teach/calendar');
+    expect(office).not.toEqual(teaching);
+    route.pathname = '/teach/calendar';
+    const scoped = useCalendarData('2026-10').data!;
+    expect(scoped.classes.map(row => row.id)).toEqual(['mine']);
+    expect(scoped.sessions.map(row => row.id)).toEqual(['s-mine']);
+    route.pathname = '/admin/calendar';
+    expect(useCalendarData('2026-10').data!.sessions).toHaveLength(2);
+  } finally {
+    identity.roles = ['admin']; route.pathname = '/admin/calendar';
+    queryState.metadata = undefined; queryState.meetings = undefined;
+  }
 });

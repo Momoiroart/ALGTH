@@ -1,0 +1,87 @@
+/* Sign-in kit: island scene frame, doors, fields, show button, pause switch. Tokens only; learner targets 48 px.
+   Calm (device setting or the Pause switch, html[data-motion=calm]): colour and border changes only, still grain. */
+
+.kit-scene { position: relative; display: grid; min-height: 100dvh; background: var(--paper); isolation: isolate; }
+.kit-scene-art { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.kit-scene-still, .kit-scene-live { position: absolute; inset: 0; }
+.kit-scene:not([data-layer]) .kit-scene-still > *, .kit-scene:not([data-layer]) .kit-scene-live > * { width: 100%; height: 100%; object-fit: cover; }
+/* Layer: fills its positioned parent; the page places the scene inside it (e.g. the island pane beside the form). */
+.kit-scene[data-layer] { position: absolute; inset: 0; display: block; min-height: 0; background: transparent; }
+.kit-scene-live { animation: kit-fade-in var(--duration-enter) var(--ease-out) both; }
+.kit-scene[data-state=live] .kit-scene-still, .kit-scene[data-state=paused] .kit-scene-still { visibility: hidden; }
+.kit-scene-grain { position: absolute; inset: -4%; width: 108%; height: 108%; opacity: .04; mix-blend-mode: soft-light; pointer-events: none; animation: kit-grain 900ms steps(3) infinite; }
+.kit-scene[data-state=paused] .kit-scene-grain, .kit-scene[data-state=still] .kit-scene-grain { animation: none; }
+.kit-scene-controls { position: absolute; z-index: 2; inset-block-end: 16px; inset-inline-end: 16px; display: flex; gap: 8px; }
+.kit-scene-card { position: relative; z-index: 1; display: grid; place-items: center; padding: 24px 16px 88px; }
+@media (min-width: 1024px) {
+  .kit-scene-card { justify-items: end; padding: 48px clamp(48px, 7vw, 120px); }
+}
+@keyframes kit-grain { 0% { transform: translate(0, 0); } 33% { transform: translate(-2%, 1%); } 66% { transform: translate(1%, -2%); } 100% { transform: translate(0, 0); } }
+@keyframes kit-fade-in { from { opacity: 0; } to { opacity: 1; } }
+
+.kit-doors { margin: 0; padding: 0; border: 0; min-width: 0; }
+.kit-doors-legend { margin: 0 0 8px; padding: 0; color: var(--color-ink); font-family: var(--font-display); font-size: var(--type-body); font-weight: 800; line-height: 1.65; }
+.kit-sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.kit-doors-row { display: grid; grid-template-columns: 1fr; gap: 12px; }
+@media (min-width: 768px) {
+  .kit-doors-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+.kit-door { display: grid; justify-items: center; align-content: center; gap: 4px; min-height: 88px; padding: 12px; border: 2px solid var(--color-input-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); font: inherit; text-align: center; cursor: pointer; touch-action: manipulation; transition: transform 240ms cubic-bezier(.34, 1.56, .64, 1), border-color var(--duration-quick) var(--ease-out), background-color var(--duration-quick) var(--ease-out); }
+.kit-door:hover { border-color: var(--color-primary); }
+.kit-door:active { transform: scale(.98); }
+.kit-door:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+.kit-door[aria-pressed=true] { border-color: var(--color-primary); background: var(--color-primary-soft); color: var(--color-primary); box-shadow: var(--e2); transform: scale(1.03); }
+.kit-door-icon { display: inline-flex; }
+.kit-door-phrase { white-space: nowrap; }
+.kit-door-title { font-family: var(--font-display); font-size: var(--type-body); font-weight: 800; line-height: 1.65; }
+.kit-door-hint { color: var(--color-muted); font-family: var(--font-body); font-size: var(--type-body); line-height: 1.65; }
+.kit-doors-note { margin: 12px 0 0; min-height: 1.7em; color: var(--color-muted); font-family: var(--font-body); font-size: var(--type-body); line-height: 1.7; animation: kit-fade-in var(--duration-quick) var(--ease-out) both; }
+/* Pills (login-old): one row of two rounded pills, side by side at every width; a long Thai label wraps inside its pill. */
+/* The short "Student" pill takes its own width; the long adult label gets the rest, so it stays on one line (mock). */
+.kit-doors[data-look=pills] .kit-doors-row { grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+.kit-doors[data-look=pills] .kit-door { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px; border-width: 2px; border-radius: var(--radius-chip); }
+.kit-doors[data-look=pills] .kit-door[aria-pressed=true] { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary, var(--color-surface)); box-shadow: var(--e2); transform: none; }
+.kit-doors[data-look=pills] .kit-door-icon { flex: none; }
+.kit-doors[data-look=pills] .kit-door-title { line-height: 1.65; }
+.kit-doors[data-look=pills] .kit-doors-note { margin-top: 8px; }
+
+.kit-field { display: grid; gap: 6px; }
+.kit-field-label { color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.65; }
+.kit-field-box { position: relative; display: flex; align-items: center; }
+.kit-field-input { flex: 1; min-width: 0; min-height: 48px; padding: 10px 14px; border: 2px solid var(--color-input-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); line-height: 1.65; transition: border-color var(--duration-press) var(--ease-out), outline-offset var(--duration-press) var(--ease-out); }
+.kit-field-box:has(.kit-field-end) .kit-field-input { padding-inline-end: 56px; }
+.kit-field-input:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+.kit-field[data-invalid] .kit-field-input { border-color: var(--color-danger); background: var(--color-danger-soft); }
+.kit-field-end { position: absolute; inset-inline-end: 2px; top: 50%; transform: translateY(-50%); }
+.kit-field-note { margin: 0; min-height: 1.7em; color: var(--color-muted); font-family: var(--font-body); font-size: var(--type-body); line-height: 1.7; animation: kit-fade-in var(--duration-quick) var(--ease-out) both; }
+.kit-field[data-invalid] .kit-field-note { color: var(--color-danger); font-weight: 700; }
+
+.kit-show { display: inline-grid; place-items: center; width: 48px; height: 48px; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--color-muted); cursor: pointer; touch-action: manipulation; }
+.kit-show:hover, .kit-show[aria-pressed=true] { color: var(--color-primary); }
+.kit-show:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+
+.kit-pause { display: inline-flex; align-items: center; gap: 10px; min-height: 48px; padding: 0 16px 0 12px; border: 1px solid var(--edge-strong); border-radius: var(--radius-chip); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.65; cursor: pointer; touch-action: manipulation; box-shadow: var(--e2); }
+.kit-pause:hover { border-color: var(--color-primary); color: var(--color-primary); }
+.kit-pause:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+.kit-pause-track { position: relative; display: inline-block; flex: none; width: 40px; height: 24px; border-radius: var(--radius-chip); background: var(--color-tab-track); transition: background-color var(--duration-quick) var(--ease-out); }
+.kit-pause-thumb { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; border-radius: 50%; background: var(--color-surface); box-shadow: var(--e2); transition: transform 240ms cubic-bezier(.34, 1.56, .64, 1); }
+.kit-pause[aria-pressed=true] .kit-pause-track { background: var(--color-primary); }
+.kit-pause[aria-pressed=true] .kit-pause-thumb { transform: translateX(16px); animation: kit-squish 240ms var(--ease-out); }
+@keyframes kit-squish { 40% { scale: 1.22 .88; } 100% { scale: 1 1; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-scene-live, .kit-doors-note, .kit-field-note { animation: none; }
+  .kit-scene-grain { animation: none; }
+  .kit-door { transition: border-color var(--duration-quick) linear, background-color var(--duration-quick) linear; }
+  .kit-door:active, .kit-door[aria-pressed=true] { transform: none; }
+  .kit-pause-thumb { transition: transform 120ms linear; }
+  .kit-pause[aria-pressed=true] .kit-pause-thumb { animation: none; }
+}
+/* Calm also comes from the nearest scene: a page's own Pause sets data-calm=true on its section, without touching the device setting. */
+:root[data-motion=calm] .kit-scene-live, :root[data-motion=calm] .kit-doors-note, :root[data-motion=calm] .kit-field-note,
+[data-calm=true] .kit-scene-live, [data-calm=true] .kit-doors-note, [data-calm=true] .kit-field-note { animation: none; }
+:root[data-motion=calm] .kit-scene-grain, [data-calm=true] .kit-scene-grain { animation: none; }
+:root[data-motion=calm] .kit-door { transition: border-color var(--duration-quick) linear, background-color var(--duration-quick) linear; }
+:root[data-motion=calm] .kit-door:active, :root[data-motion=calm] .kit-door[aria-pressed=true] { transform: none; }
+:root[data-motion=calm] .kit-pause-thumb { transition: transform 120ms linear; }
+:root[data-motion=calm] .kit-pause[aria-pressed=true] .kit-pause-thumb { animation: none; }

@@ -10,8 +10,10 @@ import { ClassRegisterWorkspace } from './ClassRegisterWorkspace';
 import { OperationsPage, tabFromPath } from './OperationsPage';
 import { classRegisterEn as copy } from '../../i18n/class-register.en';
 import { classRegisterTh } from '../../i18n/class-register.th';
+import { auditActionNamesEn } from '../../i18n/audit-actions';
 import { classBrowserEn } from '../../i18n/class-browser.en';
 import { registerPageEn as rp } from './admin-v2/catalog-pages.i18n';
+import { classPageEn } from './admin-v2/class-page.i18n';
 import type { ClassRecord, ClassRegisterData } from './classRegister';
 
 const mocks = vi.hoisted(() => ({ roles: ['admin'], locale: 'en', load: vi.fn(), history: vi.fn() }));
@@ -21,12 +23,12 @@ vi.mock('./classRegister', async load => ({ ...await load<typeof import('./class
 let root: Root | undefined, client: QueryClient;
 const base: ClassRegisterData = {
   classes: Array.from({ length: 28 }, (_, i) => ({ id: `class-${i}`, code: `Demo ${i + 1}`, name: `Synthetic class ${i + 1}`, branch: 'Samyan', status: i === 27 ? 'archived' : 'active', starts_on: i === 26 ? '2099-01-01' : '2020-01-01', ends_on: null, created_at: '2019-12-15T00:00:00Z', teacher_id: 'teacher' })),
-  profiles: [{ id: 'teacher', display_name: 'Demo teacher' }], rooms: [], courses: [], class_courses: [], class_members: [],
+  profiles: [{ id: 'teacher', display_name: 'Demo teacher' }], rooms: [], courses: [], class_courses: [], class_members: [], pay_rates: [],
 };
 const history: ClassRecord = { sessions: [{ id: 'old-meeting', class_id: 'class-0', starts_at: '2020-01-02T03:00:00Z', ends_at: '2020-01-02T04:00:00Z', status: 'cancelled', cancel_reason: 'Synthetic closure', teacher_id: 'teacher' }], reports: [], events: [{ id: 1, entity: 'classes', action: 'class.urgent_confirmed', created_at: '2019-12-16T00:00:00Z', actor_id: 'teacher' }] };
-const mount = async (cached = true, initialEntry = '/admin/class-database', preview = false) => {
+const mount = async (cached = true, initialEntry = '/admin/class-database', preview = false, data = base) => {
   client = new QueryClient({ defaultOptions: { queries: { retry: false, staleTime: Infinity } } });
-  if (cached) client.setQueryData(['class-register', 'synthetic-admin', 'synthetic-org'], base);
+  if (cached) client.setQueryData(['class-register', 'synthetic-admin', 'synthetic-org'], data);
   const node = dom.document.createElement('div'); dom.document.body.appendChild(node); root = createRoot(node as unknown as HTMLElement);
   await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: [initialEntry] }, createElement(ClassRegisterWorkspace, { preview })))); await settle(); });
   await act(settle);
@@ -57,7 +59,7 @@ describe('admin class register interactions (DOM unit harness, not browser accep
     expect(dom.document.body.textContent).toContain(copy.historyLimit);
     expect(find(e => e.tagName === 'A' && e.textContent === copy.manage)?.getAttribute('href')).toBe('/admin/classes?class=class-0');
     await click(copy.changes);
-    expect(dom.document.body.textContent).toContain(copy.events['class.urgent_confirmed']);
+    expect(dom.document.body.textContent).toContain(auditActionNamesEn['class.urgent_confirmed']);
     expect(dom.document.body.textContent).toContain('2019');
     await click(copy.back);
     expect(dom.document.activeElement?.getAttribute('data-record-id')).toBe('class-0');
@@ -118,8 +120,12 @@ describe('admin class register interactions (DOM unit harness, not browser accep
 describe('new admin view register', () => {
   it('keeps the list beside the open record, marks the open row and closes back to it', async () => {
     await mount(true, '/admin/classes?view=register', true);
-    expect(find(e => e.tagName === 'DETAILS' && e.textContent?.startsWith(classBrowserEn.moreFilters(0)))).not.toBeNull();
-    expect(dom.document.body.textContent).toContain(rp.statusHelp);
+    // Card a3-classes: search only, with the note on what the Classes list hides.
+    expect(elementsIn(dom.document.body).filter(e => e.tagName === 'SELECT')).toHaveLength(0);
+    expect(find(e => e.tagName === 'DETAILS' && e.textContent?.startsWith(classBrowserEn.moreFilters(0)))).toBeNull();
+    expect(dom.document.body.textContent).not.toContain(rp.statusHelp);
+    expect(find(e => e.tagName === 'BUTTON' && e.hasAttribute('data-life'))).toBeNull();
+    expect(dom.document.body.textContent).toContain(classPageEn.registerNote);
     await open('class-2');
     expect(records()).toHaveLength(25);
     expect(records().find(e => e.getAttribute('aria-current') === 'true')?.getAttribute('data-record-id')).toBe('class-2');
@@ -131,6 +137,14 @@ describe('new admin view register', () => {
     await click(rp.close);
     expect(dom.document.activeElement?.getAttribute('data-record-id')).toBe('class-0');
     expect(records().some(e => e.hasAttribute('aria-current'))).toBe(false);
+  });
+  it('keeps classes that ended more than 90 days ago in a group of their own, last', async () => {
+    const data = { ...base, classes: [...base.classes.slice(0, 2), { ...base.classes[2], ends_on: '2020-02-01' }], class_members: [{ class_id: 'class-0', student_id: 'pupil' }] };
+    await mount(true, '/admin/classes?view=register', true, data);
+    const headings = elementsIn(dom.document.body).filter(e => e.tagName === 'H3').map(e => e.textContent);
+    expect(headings.at(-1)).toBe(`${classPageEn.oldGroup} (1)`);
+    expect(dom.document.body.textContent).toContain(classPageEn.oldNote);
+    expect(dom.document.body.textContent).toContain(copy.noCourse);
   });
   it('keeps the legacy register when the switch is off', async () => {
     await mount(); await open();

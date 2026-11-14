@@ -1,5 +1,5 @@
 import { fileURLToPath } from "node:url";
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, searchForWorkspaceRoot } from "vite";
 import react from "@vitejs/plugin-react";
 import {
   assertSafeBrowserEnv,
@@ -23,7 +23,12 @@ export default defineConfig(({ command, mode }) => {
   }
   return {
     plugins: [react()],
-    server: { host: "127.0.0.1", port: 5175, strictPort: true },
+    // The dev-only kit page (kit.html) shows Relief's study pictures from docs/design-library/notes; allow that one folder.
+    // kit.html is not a build input, so the pictures never reach a build.
+    server: {
+      host: "127.0.0.1", port: 5175, strictPort: true,
+      fs: { allow: [searchForWorkspaceRoot(directory), fileURLToPath(new URL("../../../docs/design-library/notes", import.meta.url))] },
+    },
     preview: { host: "127.0.0.1", port: 4175, strictPort: true },
     // Never inline 3D models: GLTFLoader fetches them, and the hosted CSP blocks fetching data: URLs (Moon Garden failed).
     build: { target: "es2022", assetsInlineLimit: (file) => (file.endsWith(".glb") ? false : undefined) },

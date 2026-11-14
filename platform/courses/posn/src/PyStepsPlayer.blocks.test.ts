@@ -17,12 +17,14 @@ vi.mock('./blocks/engine.tsx', async () => {
   return { BlocklyCodeTask: stub, ScratchCodeTask: stub };
 });
 vi.mock('./components/scenes/islandGate.ts', async importOriginal => ({ ...(await importOriginal<object>()), island3d: () => false }));
+// These pins were written for REVISE, which stays as the ?layout=revise fallback now that REWORK is the default (Owner 31 Oct 06:42).
+vi.mock('./lessonLayout.ts', async importOriginal => ({ ...(await importOriginal<object>()), useLessonLayout: () => 'revise' }));
 vi.mock('./components/scenes/SlimeScene.tsx', async importOriginal => {
   const react = await import('react');
   return { ...(await importOriginal<object>()), Meadow3DView: () => react.createElement('i') };
 });
 
-const { PyStepsPlayer, pyFit } = await import('./PyStepsPlayer.tsx');
+const { PyStepsPlayer, pyFit, pyBelow } = await import('./PyStepsPlayer.tsx');
 const { pyCopy } = await import('./pysteps/copy.ts');
 const { pyCodeIntros } = await import('./pycode/intros.ts');
 const { posnPy1L1 } = await import('./pysteps/posn-py1-l1.ts');
@@ -42,13 +44,14 @@ const yes = { answer: 'alpha', correct: true, awarded: 0 };
 const draft = (ids: string[], extra: object = {}) => JSON.stringify({ v: 1, answers: Object.fromEntries(ids.map(id => [id, yes])), ...extra });
 
 describe('the question nav, rendered', () => {
-  it('is on block lessons only; Python keeps its own Back and Next', () => {
+  it('is on every step lesson in REVISE (the Owner 30 Oct 20:42: Next on screen at rest); Python keeps its own words', () => {
     const blocks = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: draft(['guess']) }));
     expect(blocks).toContain('class="py-tasknav"');
     expect(blocks).toContain('data-testid="hkico-next-task"');
     const python = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: { ...lesson, language: 'python' }, locale: 'en', initialCode: draft(['guess']) }));
-    expect(python).not.toContain('py-tasknav');
-    expect(python).toContain(`>${t.stepBack}</button>`);
+    expect(python).toContain('class="py-tasknav"');
+    expect(python).toContain(`<span>${t.stepBack}</span>`);
+    expect(python).toMatch(/data-testid="hkico-next-task" aria-disabled="true"[^>]*>.*?<span>Next step<\/span>/);
   });
   it('N1: a block Fix or Write step opens with no editor intro card; a Python one still has it', () => {
     const titles = pyCodeIntros.filter(each => each.id === 'AT-7' || each.id === 'AT-8').map(each => each.title.en);
@@ -84,7 +87,7 @@ describe('the question nav, rendered', () => {
     expect(count(locked)).toBe(1);
     expect(locked).not.toContain('class="py-count"');
     expect(nav(locked)).toContain('lucide-chevron-left');
-    expect(nav(locked)).toContain(`<span>${t.prevTask}</span>`);
+    expect(nav(locked)).toContain(`<span>${t.backShort}</span>`);
     expect(nav(locked)).toMatch(/aria-disabled="true"[^>]*>\s*<svg[^>]*lucide-lock/);
     expect(nav(locked)).not.toContain('lucide-chevron-right');
     // Predict keeps its no-points note with no count beside it; Python keeps the heading count.
@@ -98,10 +101,18 @@ describe('the question nav, rendered', () => {
     expect(nav(open)).not.toContain('lucide-lock');
     expect(nav(open)).toContain('lucide-chevron-right');
   });
+  it('A1 CSS: every button reads as a button (2px edge, 48px), one solid main kind, the tabs a segmented switch', () => {
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    expect(css).toMatch(/\n\.trace-btn\{[^}]*min-height:max\(48px,var\(--target-size\)\);[^}]*border:2px solid var\(--color-primary\);[^}]*background:var\(--color-surface\);/);
+    expect(css).toMatch(/\n\.trace-btn:is\(\[data-primary\],\.primary\)\{background:var\(--color-primary\);/);
+    expect(css).toMatch(/\.trace-tools-bar \.trace-tool\[aria-selected=true\]\{background:var\(--color-surface\);border-color:var\(--color-primary\);/);
+    const steps = readFileSync(new URL('./pysteps.css', import.meta.url), 'utf8');
+    expect(steps).toMatch(/\.py-step-hint summary\{[^}]*min-height:48px;[^}]*box-shadow:inset 0 0 0 2px var\(--color-primary\)/);
+  });
   it('R1.1 CSS: a 58px nav (80px on the phone), a dashed full-strength locked Next, an icon-only Previous on the phone, no empty action row, the map line for a screen reader only', () => {
     const css = readFileSync(new URL('./pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
     expect(css).toMatch(/\n\.py-tasknav\{display:grid;[^}]*grid-template-areas:"prev count why next";[^}]*min-height:58px;/);
-    expect(css).toMatch(/\.py-player \.py-tasknav>\.trace-btn\[aria-disabled=true\]\{opacity:1;[^}]*border:1px dashed var\(--color-primary\)\}/);
+    expect(css).toMatch(/\.py-player \.py-tasknav>\.trace-btn\[aria-disabled=true\]\{opacity:1;[^}]*border:2px dashed var\(--color-primary\);box-shadow:none\}/);
     expect(css).toContain('.py-bar-step>.py-actions:empty{display:none}');
     expect(css).toMatch(/\.py-player\[data-blocks\] \.py-map-line\{position:absolute;width:1px;height:1px;[^}]*clip-path:inset\(50%\)/);
     const phone = css.slice(css.indexOf('@media (max-width:599px){\n  .py-tasknav{'));
@@ -141,6 +152,15 @@ describe('the question nav, rendered', () => {
   it('R2.1 pyFit: the window under the player\'s top, less the gap below', () => {
     expect(pyFit(900, 303, 12)).toBe(585);
     expect(pyFit(900, 359.4, 12)).toBe(529);
+  });
+  it('Stage FIX round 2 (Relief 28 Oct 01:00, scrollY 17) pyBelow: margins, the parents\' foot padding and what flows below, never a side column or a fixed layer', () => {
+    type Box = { parentElement: Box | null; nextElementSibling: Box | null; style: Record<string, string>; rect: { top: number; bottom: number; height: number }; getBoundingClientRect: () => Box['rect'] };
+    const box = (style: Record<string, string>, top: number, height: number): Box => { const made: Box = { parentElement: null, nextElementSibling: null, style, rect: { top, bottom: top + height, height }, getBoundingClientRect: () => made.rect }; return made; };
+    const root = box({}, 0, 1000); const page = box({ paddingBottom: '16px', borderBottomWidth: '1px' }, 0, 1000); const player = box({ marginBottom: '4px' }, 100, 700);
+    const side = box({}, 100, 300); const foot = box({}, 801, 12); const toast = box({ position: 'fixed' }, 900, 60); const gone = box({ display: 'none' }, 820, 40);
+    page.parentElement = root; player.parentElement = page; player.nextElementSibling = side; side.nextElementSibling = foot; foot.nextElementSibling = toast; toast.nextElementSibling = gone;
+    const kept = (globalThis as { getComputedStyle?: unknown }).getComputedStyle; (globalThis as { getComputedStyle?: unknown }).getComputedStyle = (node: Box) => node.style;
+    try { expect(pyBelow(player as unknown as Element)).toBe(4 + 12 + 16 + 1); } finally { (globalThis as { getComputedStyle?: unknown }).getComputedStyle = kept; }
   });
 });
 
@@ -185,10 +205,10 @@ describe('the question nav, used', () => {
     expect(reactProps(next()).onClick).toBeUndefined();
     await pick('alpha'); await click(t.check);
     expect(why()).toBe(t.nextLocked);
-    // Tab order after a wrong pick: the tray, Try again, then Previous and Next.
+    // Tab order after a wrong pick (REVISE, the default layout): the tray, then Back, Try again and Next, as the bar reads.
     const wrongOrder = barButtons();
-    expect(wrongOrder.indexOf(t.tryAgain)).toBeLessThan(wrongOrder.indexOf(t.prevTask));
-    expect(wrongOrder.indexOf(t.prevTask)).toBeLessThan(wrongOrder.indexOf(t.nextTask));
+    expect(wrongOrder.indexOf(t.backShort)).toBeLessThan(wrongOrder.indexOf(t.tryAgain));
+    expect(wrongOrder.indexOf(t.tryAgain)).toBeLessThan(wrongOrder.indexOf(t.nextTask));
     await click(t.tryAgain); await pick('alpha'); await click(t.check);
     expect(next()?.hasAttribute('aria-disabled')).toBe(false);
     expect(why()).toBe(t.nextOpen);
@@ -200,16 +220,16 @@ describe('the question nav, used', () => {
   });
   it('step 1 has no Previous; Previous works while Next is locked, and Next comes back as far as the furthest question', async () => {
     await mount({ initialCode: JSON.stringify({ v: 1, answers: {} }) });
-    expect(button(t.prevTask)).toBeNull();
+    expect(button(t.backShort)).toBeNull();
     await act(async () => root?.unmount()); root = null; resetDom();
     await mount({ initialCode: draft(['guess', 'learn1']) });
     expect(next()?.getAttribute('aria-disabled')).toBe('true');
-    await click(t.prevTask);
+    await click(t.backShort);
     expect(text()).toContain(question(2));
     // Looking back: Answer again, Previous, Next in that order, and Next open with no reason line.
     const pastOrder = barButtons();
-    expect(pastOrder.indexOf(t.answerAgain)).toBeLessThan(pastOrder.indexOf(t.prevTask));
-    expect(pastOrder.indexOf(t.prevTask)).toBeLessThan(pastOrder.indexOf(t.nextTask));
+    expect(pastOrder.indexOf(t.answerAgain)).toBeLessThan(pastOrder.indexOf(t.backShort));
+    expect(pastOrder.indexOf(t.backShort)).toBeLessThan(pastOrder.indexOf(t.nextTask));
     expect(next()?.hasAttribute('aria-disabled')).toBe(false);
     expect(why()).toBeUndefined();
     await click(t.nextTask);
@@ -255,18 +275,47 @@ describe('the question nav, used', () => {
     expect(find(element => element.getAttribute('data-done') === 'true')).not.toBeNull();
     expect(next()).toBeNull();
   });
+  it('HKICO stage item 3 (the Owner 28 Oct #3): a right pick has Next in the green panel, and the last question Finish, as the bar', async () => {
+    const trayNext = () => find(element => element.tagName === 'BUTTON' && (element.getAttribute('class') ?? '').split(' ').includes('py-tray-next'));
+    // No layout in the fake DOM: a 1280px PC, and the tray finds its player (the side panel is from 1024).
+    const proto = Object.getPrototypeOf(page.body) as { closest: (selector: string) => unknown; getAttribute(name: string): string | null }; const closest = proto.closest;
+    const win = window as unknown as { innerWidth?: number };
+    proto.closest = function (this: typeof proto, selector: string) {
+      return selector === '.py-player' && this.getAttribute('class') === 'py-tray'
+        ? { getBoundingClientRect: () => ({ top: 0, bottom: 0, left: 0, right: 0, width: 0, height: 0 }), getAttribute: () => null, setAttribute: () => {}, removeAttribute: () => {}, querySelectorAll: () => [] } : null;
+    };
+    win.innerWidth = 1280;
+    try {
+    await mount({ initialCode: draft(['guess']), onCheckStep: async () => ({ correct: true, awarded: 1, tries: 1 }) });
+    expect(trayNext()).toBeNull(); // nothing to move on to before a right answer
+    await pick('alpha'); await click(t.check);
+    expect(trayNext()?.textContent).toBe(t.trayNext);
+    await act(async () => { await reactProps(trayNext()!).onClick?.({ preventDefault() {} }); await settle(); });
+    expect(text()).toContain(question(3)); // the panel's Next is the bar's Next: no closing first
+    await act(async () => root?.unmount()); root = null; resetDom();
+    // The Owner 30 Oct 20:23 (Relief 31 Oct 00:38 a): once the lesson is finished, the panel also has Next lesson, under Finish.
+    const trayLesson = () => find(element => element.getAttribute('class') === 'py-tray-lesson');
+    await mount({ initialCode: draft(['guess', 'learn1', 'fix-sum', 'write-sum']), onCheckStep: async () => ({ correct: true, awarded: 2, tries: 1 }), onComplete: async () => ({ cleanRetry: false }),
+      nextLesson: createElement('a', { className: 'py-tray-lesson', href: '/next' }, 'Next lesson') });
+    expect(trayLesson()).toBeNull();
+    await pick('alpha'); await click(t.check);
+    expect(trayNext()?.textContent).toBe(t.finishTask);
+    expect(next()?.textContent).toBe(t.finishTask);
+    expect(trayLesson()?.textContent).toBe('Next lesson');
+    } finally { proto.closest = closest; delete win.innerWidth; }
+  });
   const tray = () => find(element => element.getAttribute('class') === 'py-tray')?.getAttribute('data-verdict');
   it('R1.1 step 1: the nav is there with its count and a locked Next, and no Previous', async () => {
     await mount({ initialCode: JSON.stringify({ v: 1, answers: {} }) });
     expect(find(element => element.getAttribute('class') === 'py-tasknav')).not.toBeNull();
     expect(find(element => element.getAttribute('class') === 'py-tasknav-count')?.textContent).toBe(question(1));
     expect(next()?.getAttribute('aria-disabled')).toBe('true');
-    expect(button(t.prevTask)).toBeNull();
+    expect(button(t.backShort)).toBeNull();
   });
   it('R1.1 P2 1: Answer again on a shown question clears the shown tray, so a new verdict is Not yet, then Right', async () => {
     const replies = [{ correct: false, awarded: 0, tries: 1 }, { correct: true, awarded: 0, tries: 2 }];
     await mount({ initialCode: JSON.stringify({ v: 1, answers: { guess: yes, learn1: { ...yes, awarded: 1, shown: true } } }), onCheckStep: async () => replies.shift()! });
-    await click(t.prevTask);
+    await click(t.backShort);
     expect(tray()).toBe('shown');
     await click(t.answerAgain);
     await pick('beta'); await click(t.check);
@@ -350,16 +399,16 @@ describe('the question nav, used', () => {
   it('R1.1 Tab order (rev 8): the tray, the action row, Previous, Next, then the question; a solved or past card has no stops', async () => {
     await mount({ initialCode: draft(['guess']), onCheckStep: async () => ({ correct: false, awarded: 0, tries: 1 }) });
     await pick('beta'); await click(t.check);
-    expect(tabStops()).toEqual([t.trayHide, t.tryAgain, t.prevTask, t.nextTask, 'radio']);
+    expect(tabStops()).toEqual([t.trayHide, t.backShort, t.tryAgain, t.nextTask, 'radio']);
     await act(async () => root?.unmount()); root = null; resetDom();
     await mount({ initialCode: draft(['guess', 'learn1', 'fix-sum', 'write-sum']), onCheckStep: async () => ({ correct: true, awarded: 2, tries: 1 }), onComplete: async () => ({ cleanRetry: false }) });
     await pick('alpha'); await click(t.check);
-    expect(tabStops()).toEqual([t.trayHide, t.prevTask, t.finishTask, t.needHint, t.hint1, t.hint2]);
+    expect(tabStops()).toEqual([t.trayHide, t.backShort, t.finishTask, t.needHint, t.hint1, t.hint2]);
     await act(async () => root?.unmount()); root = null; resetDom();
     await mount({ initialCode: draft(['guess', 'learn1']) });
-    await click(t.prevTask);
+    await click(t.backShort);
     const past = tabStops();
-    expect(past.slice(0, 4)).toEqual([t.trayHide, t.answerAgain, t.prevTask, t.nextTask]);
+    expect(past.slice(0, 4)).toEqual([t.trayHide, t.answerAgain, t.backShort, t.nextTask]);
     expect(past).not.toContain('radio');
   });
   it('R2 narrow: a code Check opens the stage pane, on the current question and on one looked back at', async () => {
@@ -372,7 +421,7 @@ describe('the question nav, used', () => {
     expect(pane()).toBe('stage');
     await act(async () => root?.unmount()); root = null; resetDom();
     await mount({ initialCode: draft(['guess', 'learn1', 'fix-sum']) });
-    await click(t.prevTask);
+    await click(t.backShort);
     expect(text()).toContain('task fix-sum');
     await click(t.paneBlocks);
     expect(pane()).toBe('code');
@@ -421,6 +470,21 @@ describe('the question nav, used', () => {
       expect(set['--py-fit']).toBe('585px');
       await act(async () => root?.unmount()); root = null;
       expect(set['--py-fit']).toBeNull();
+    } finally { view.innerHeight = kept; delete view.scrollY; vi.unstubAllGlobals(); }
+  });
+  it('REVISE (the Owner 30 Oct 20:42): a Python pick step sets --py-fit too, so the step fits the window (lesson-revise.css)', async () => {
+    const seen: { fire: () => void; nodes: unknown[] }[] = []; const set: Record<string, string | null> = {};
+    vi.stubGlobal('ResizeObserver', class { nodes: unknown[] = []; constructor(readonly fire: () => void) { seen.push(this); } observe(node: unknown) { this.nodes.push(node); } disconnect() {} });
+    const view = window as unknown as { innerHeight: number; scrollY?: number }; const kept = view.innerHeight;
+    try {
+      await mount({ lesson: { ...lesson, language: 'python', steps: [choice('guess', 'predict'), choice('learn1', 'learn')] } });
+      const box = find(element => element.getAttribute('data-layout') === 'revise')!;
+      expect(box.hasAttribute('data-blocks')).toBe(false);
+      Object.assign(box.style, { setProperty: (name: string, value: string) => { set[name] = value; }, removeProperty: (name: string) => { set[name] = null; } });
+      box.getBoundingClientRect = () => ({ top: 73, bottom: 768, left: 0, right: 1366, width: 1366, height: 695 });
+      view.innerHeight = 768; view.scrollY = 0;
+      await act(async () => { seen.filter(each => each.nodes.includes(box)).forEach(each => each.fire()); });
+      expect(set['--py-fit']).toBe('683px');
     } finally { view.innerHeight = kept; delete view.scrollY; vi.unstubAllGlobals(); }
   });
   it('R2.1 (Relief 04:06 N3): Python keeps "Answer shown" on a shown question after Answer again', async () => {

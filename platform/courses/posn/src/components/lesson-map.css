@@ -16,3 +16,15 @@
 .py-map li:is([data-done],[data-star]) .py-map-count{display:none}
 }
 @media (min-width:1024px){.py-map-line{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+/* A4 (Relief 30 Oct 18:45 #2, the brief's "labelled stepper"): in the lesson header's row (from 1024 px) the stepper is one
+   line; only the phase on screen keeps its name (the others keep it for a screen reader, as on a phone), each its count. */
+.lesson-steps .py-map ol{flex-wrap:nowrap;gap:4px}
+.lesson-steps .py-map li>button,.lesson-steps .py-map li>span{min-height:44px;padding:2px 6px 2px 10px;font-size:14px;white-space:nowrap}
+.lesson-steps .py-map li:not([data-now]) .py-map-name,.lesson-steps .py-map-star{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.lesson-steps .py-map-line{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* HOTFIX-D (Relief 1 Nov 10:49): the stepper's pills in dark mode, each tint mixed into the dark surface, so the names and
+   counts keep 4.5:1; the phase on screen keeps the primary's own text colour (ThemeSync). Light mode is unchanged. */
+:root[data-theme=dark] .py-map li:not([data-now])>*{background:color-mix(in srgb,var(--color-ink) 10%,var(--color-surface))}
+:root[data-theme=dark] .py-map li[data-done]:not([data-now])>*{background:color-mix(in srgb,#22c55e 18%,var(--color-surface));color:#bbf7d0}
+:root[data-theme=dark] .py-map li[data-star]:not([data-now])>*{border-color:#fcd34d;background:color-mix(in srgb,#f59e0b 16%,var(--color-surface));color:#fcd34d}
+:root[data-theme=dark] .py-map li[data-now] .py-map-count{color:var(--color-on-primary,#15213a)}

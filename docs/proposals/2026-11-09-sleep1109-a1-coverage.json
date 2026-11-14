@@ -1,0 +1,51 @@
+{
+  "batch": "A1",
+  "status": "PLANNED_NOT_EXECUTED",
+  "baseline": "d180acc9ed82783610a712fd747fa74b8fa7673a",
+  "candidate": "ad5c8c08",
+  "candidateUrl": null,
+  "owner": "Relief",
+  "scope": "Admin Pay icon, Calendar phone reflow, localized History date captions; DEV-only footer excluded as no production defect",
+  "technical": [
+    "Review exact diff and builder targeted unit results",
+    "Confirm PlatformApp change affects only admin Pay icon, not teacher navigation",
+    "Date ISO query values preserved; valid, empty, invalid and edited dates covered",
+    "Thai Buddhist-year caption and English caption match date without timezone day shift",
+    "Typecheck/build final candidate, serialized lane",
+    "No new migrations, environment changes or fee activation"
+  ],
+  "visualMatrix": {
+    "languages": ["en", "th"],
+    "themes": ["light", "dark"],
+    "viewports": [
+      {"name": "desktop", "width": 1440, "height": 900},
+      {"name": "wide", "width": 1920, "height": 1080},
+      {"name": "tablet", "width": 834, "height": 1112},
+      {"name": "phone", "width": 390, "height": 844},
+      {"name": "school-laptop", "width": 1366, "height": 657}
+    ],
+    "states": [
+      {"id": "01-admin-navigation", "role": "admin", "inspect": "Currency-neutral Pay icon; label and focus visible; other navigation unchanged"},
+      {"id": "02-calendar-controls", "role": "admin", "inspect": "Day/Week/Month and Filters groups; full phone rows, no label clipping or page overflow"},
+      {"id": "03-calendar-filters", "role": "admin", "inspect": "Open filter controls; keyboard focus and dismissal remain usable"},
+      {"id": "04-history-dates", "role": "admin", "inspect": "Native date controls and associated localized captions; Thai and English readable without overlap"},
+      {"id": "05-history-date-edited", "role": "admin", "inspect": "Caption updates after date edit; ISO value and resulting filter retained"},
+      {"id": "06-history-date-empty", "role": "admin", "inspect": "Empty dates produce no stale/invalid captions; focus and explanatory copy remain clear"}
+    ],
+    "rule": "Freeze final applicable combinations after source review; exclusions require written rationale before execution. Every final retained screenshot must be opened and logged. Use viewport images, not stitched phone pages."
+  },
+  "behaviorRegression": [
+    "Teacher navigation retains previous icon and labels",
+    "Parent and student role landing/access remains available on final built candidate",
+    "History malformed/invalid date input unit behavior; browser constraints reported rather than bypassed",
+    "Calendar selected view/filter and keyboard focus preserved across phone reflow",
+    "Light/dark theme toggle and reduced motion do not hide controls",
+    "No permission changes or external requests introduced"
+  ],
+  "evidence": {
+    "format": "Existing numbered Playwright review deck with capture support and gallery builder",
+    "plannedMotion": "No authored animation change expected; confirm in source review. Do not fabricate a frame gate for static CSS.",
+    "ledgerFields": ["path", "sha256", "candidate", "state", "viewport", "language", "theme", "reviewer", "observation", "result", "limitations"],
+    "limits": "No product tests or visual inspection executed at plan creation. No physical-device, real-data or hosted acceptance implied."
+  }
+}

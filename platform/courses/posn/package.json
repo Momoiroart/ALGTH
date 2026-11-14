@@ -5,12 +5,15 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
-    "./catalog": "./src/catalog.ts"
+    "./catalog": "./src/catalog.ts",
+    "./loading": "./src/loading.ts",
+    "./expedition": "./src/expedition.ts"
   },
   "dependencies": {
     "@algorithmics/course-sdk": "workspace:*",
     "@algorithmics/lantern-art": "workspace:*",
     "@algorithmics/stage3d": "workspace:*",
+    "@algorithmics/ui": "workspace:*",
     "@codemirror/autocomplete": "6.20.3",
     "@codemirror/commands": "6.11.1",
     "@codemirror/lang-python": "6.2.1",

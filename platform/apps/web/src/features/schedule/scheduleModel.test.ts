@@ -13,25 +13,26 @@ const week = (sessions: ScheduleSession[], date = '2026-10-07') => buildSchedule
 const day = (sessions: ScheduleSession[], date: string, anchor = '2026-10-07') => week(sessions, anchor).days.find(item => item.date === date)!;
 const ids = (cards: { session: ScheduleSession }[]) => cards.map(card => card.session.id);
 
-describe('the week: Sunday to Saturday in Bangkok time', () => {
-  it('holds the seven days from Sunday, whichever day of it is asked for', () => {
-    const days = ['2026-10-04', '2026-10-05', '2026-10-06', '2026-10-07', '2026-10-08', '2026-10-09', '2026-10-10'];
+// Monday first since 13 Nov (Relief run-now C2: the Month grid already starts on Monday, as Thai schools do).
+describe('the week: Monday to Sunday in Bangkok time', () => {
+  it('holds the seven days from Monday, whichever day of it is asked for', () => {
+    const days = ['2026-10-05', '2026-10-06', '2026-10-07', '2026-10-08', '2026-10-09', '2026-10-10', '2026-10-11'];
     for (const date of days) expect(scheduleWeekDays(date), date).toEqual(days);
     expect(week([]).days.map(item => item.date)).toEqual(days);
   });
-  it('Saturday is the last day of its week and the Sunday after it starts the next one', () => {
-    expect(scheduleWeekDays('2026-10-10')[6]).toBe('2026-10-10');
-    expect(scheduleWeekDays('2026-10-11')[0]).toBe('2026-10-11');
-    // 00:30 on Sunday the 11th in Bangkok is still Saturday the 10th in UTC: it belongs to the next week.
-    const early = meeting('early', '2026-10-11T00:30', '2026-10-11T01:30');
-    expect(Date.parse(early.starts_at)).toBe(Date.parse('2026-10-10T17:30:00Z'));
-    expect(week([early], '2026-10-10').count).toBe(0);
-    expect(ids(day([early], '2026-10-11', '2026-10-11').cards)).toEqual(['early']);
-    expect(day([early], '2026-10-11', '2026-10-11').cards[0]).toMatchObject({ start: 30, end: 90 });
-    // 23:30 on Saturday the 10th stays in this week, on Saturday.
-    const late = meeting('late', '2026-10-10T23:00', '2026-10-10T23:30');
-    expect(ids(day([late], '2026-10-10').cards)).toEqual(['late']);
-    expect(week([late], '2026-10-11').count).toBe(0);
+  it('Sunday is the last day of its week and the Monday after it starts the next one', () => {
+    expect(scheduleWeekDays('2026-10-11')[6]).toBe('2026-10-11');
+    expect(scheduleWeekDays('2026-10-12')[0]).toBe('2026-10-12');
+    // 00:30 on Monday the 12th in Bangkok is still Sunday the 11th in UTC: it belongs to the next week.
+    const early = meeting('early', '2026-10-12T00:30', '2026-10-12T01:30');
+    expect(Date.parse(early.starts_at)).toBe(Date.parse('2026-10-11T17:30:00Z'));
+    expect(week([early], '2026-10-11').count).toBe(0);
+    expect(ids(day([early], '2026-10-12', '2026-10-12').cards)).toEqual(['early']);
+    expect(day([early], '2026-10-12', '2026-10-12').cards[0]).toMatchObject({ start: 30, end: 90 });
+    // 23:30 on Sunday the 11th stays in this week, on Sunday.
+    const late = meeting('late', '2026-10-11T23:00', '2026-10-11T23:30');
+    expect(ids(day([late], '2026-10-11').cards)).toEqual(['late']);
+    expect(week([late], '2026-10-12').count).toBe(0);
   });
   it('moves a whole week, keeping the weekday, and stops at the edge of the calendar', () => {
     expect(moveScheduleWeek('2026-10-07', 1)).toBe('2026-10-14');
@@ -39,9 +40,9 @@ describe('the week: Sunday to Saturday in Bangkok time', () => {
     expect(moveScheduleWeek('2100-12-30', 1)).toBe('');
     expect(moveScheduleWeek('1970-01-01', -1)).toBe('');
   });
-  it('reads from one day before the week (a class that began on Saturday night) up to the end of Saturday', () => {
-    expect(weekReadRange('2026-10-07')).toEqual({ from: '2026-10-02T17:00:00.000Z', to: '2026-10-10T17:00:00.000Z' });
-    expect(weekReadRange('2026-10-04')).toEqual(weekReadRange('2026-10-10'));
+  it('reads from one day before the week (a class that began on Sunday night) up to the end of Sunday', () => {
+    expect(weekReadRange('2026-10-07')).toEqual({ from: '2026-10-03T17:00:00.000Z', to: '2026-10-11T17:00:00.000Z' });
+    expect(weekReadRange('2026-10-05')).toEqual(weekReadRange('2026-10-11'));
   });
   it('opens Week on today when coming from this month, else on the month’s first day', () => {
     expect(weekAnchor(2026, 9, '2026-10-07')).toBe('2026-10-07');
@@ -64,19 +65,19 @@ describe('blocks as long as the class', () => {
     expect(day([night], '2026-10-07').cards[0]).toMatchObject({ start: 0, end: 60, startedBefore: true, endsAfter: false });
     expect(week([night]).count).toBe(2);
   });
-  it('across the week’s edge: Saturday night ends in the next week’s Sunday, and that Sunday shows its part', () => {
-    const edge = meeting('edge', '2026-10-10T23:00', '2026-10-11T01:00');
+  it('across the week’s edge: Sunday night ends in the next week’s Monday, and that Monday shows its part', () => {
+    const edge = meeting('edge', '2026-10-11T23:00', '2026-10-12T01:00');
     expect(week([edge]).days.map(item => item.cards.length)).toEqual([0, 0, 0, 0, 0, 0, 1]);
-    expect(day([edge], '2026-10-10').cards[0]).toMatchObject({ start: 1380, end: 1440, endsAfter: true });
-    const next = week([edge], '2026-10-11');
+    expect(day([edge], '2026-10-11').cards[0]).toMatchObject({ start: 1380, end: 1440, endsAfter: true });
+    const next = week([edge], '2026-10-12');
     expect(next.days.map(item => item.cards.length)).toEqual([1, 0, 0, 0, 0, 0, 0]);
     expect(next.days[0].cards[0]).toMatchObject({ start: 0, end: 60, startedBefore: true });
     // The read window of the next week opens early enough to fetch it by its start.
-    expect(Date.parse(edge.starts_at)).toBeGreaterThanOrEqual(Date.parse(weekReadRange('2026-10-11').from));
+    expect(Date.parse(edge.starts_at)).toBeGreaterThanOrEqual(Date.parse(weekReadRange('2026-10-12').from));
   });
   it('a class that ends exactly at midnight is not carried into the next day', () => {
     const untilMidnight = meeting('until', '2026-10-06T22:00', '2026-10-07T00:00');
-    expect(week([untilMidnight]).days.map(item => item.cards.length)).toEqual([0, 0, 1, 0, 0, 0, 0]);
+    expect(week([untilMidnight]).days.map(item => item.cards.length)).toEqual([0, 1, 0, 0, 0, 0, 0]);
     expect(day([untilMidnight], '2026-10-06').cards[0]).toMatchObject({ start: 1320, end: 1440, endsAfter: false });
   });
   it('draws whole hours around the week’s classes, an hour of air on each side', () => {
@@ -131,7 +132,7 @@ describe('the class’s own branch when the room gives none (Relief P2-1), as th
     expect(sessionTone({ room_id: 'room-none', class_id: 'class-pk' }, byId, classBranch)).toBe('pinklao');
     expect(sessionTone({ room_id: 'room-unreadable', class_id: 'class-online' }, byId, classBranch)).toBe('online');
     expect(day([meeting('a', '2026-10-05T17:00', '2026-10-05T18:00', { class_id: 'class-online' })], '2026-10-05').cards[0].tone).toBe('other');
-    expect(buildScheduleWeek([meeting('a', '2026-10-05T17:00', '2026-10-05T18:00', { class_id: 'class-online' })], rooms, '2026-10-07', classBranch).days[1].cards[0].tone).toBe('online');
+    expect(buildScheduleWeek([meeting('a', '2026-10-05T17:00', '2026-10-05T18:00', { class_id: 'class-online' })], rooms, '2026-10-07', classBranch).days[0].cards[0].tone).toBe('online');
   });
   it('a room’s branch still wins; with neither, or no class branch read, the colour is "other"', () => {
     expect(sessionTone({ room_id: 'room-sy', class_id: 'class-online' }, byId, classBranch)).toBe('samyan');

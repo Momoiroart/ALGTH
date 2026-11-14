@@ -11,6 +11,8 @@ export interface PlayerProps {
   initialAttempts?: number; initialCompleted?: boolean; initialPrediction?: Prediction | null;
   /** profiles.display_name, trimmed by the player; used only where a lesson addresses the learner. */
   learnerName?: string | null;
+  /** lessons.xp_reward, the points a pass gives; a player that shows no points ignores it. */
+  points?: number;
   note: string; onNoteChange: (value: string) => void;
   onProgress: (value: { code: string; attempts: number }) => void;
   onPredict: (choice: Prediction) => void;
@@ -29,6 +31,11 @@ export interface PlayerProps {
    * learner ends up: POSN shows it under the score (Relief 2 Oct 11:47 P1, 15:03 P1). Luau leaves it to the top of the
    * page, which its one-screen layout keeps in view (15:03 P3 #2). */
   finishSlot?: ReactNode;
+  /** The link to the next lesson once this one is finished, for a player with a verdict tray (POSN): the Owner 30 Oct 20:23. */
+  nextLesson?: ReactNode;
+  /** A4 (Relief 30 Oct 18:45 #2): the lesson header's place for the step player's stepper, so from 1024 px the app bar,
+   * the lesson title and the stepper are one row. Null or absent: the stepper stays at the top of the player. */
+  topSlot?: HTMLElement | null;
   /** A Python step lesson's server check (check_lesson_step): right or look again, its practice points, and the
    * recorded run of the child's own pick. LessonPage supplies it; the step player alone uses it. */
   /** "Show me how" (reveal_lesson_step): the step's right answer after 3 wrong tries, half its practice points. */
@@ -53,4 +60,6 @@ export const players: Readonly<Record<string, () => Promise<PlayerModule>>> = {
   // POSN written tests and Python step lessons; a Python code step loads CodeMirror and Pyodide lazily from inside it (CP-B).
   // No 'pycode' player: CP-C removed the old kind 'pycode' lessons (their tasks are code steps in the step lessons).
   trace: () => import('./players/trace').then(module => module.player),
+  // Robotics in v2 (RB1): the robot frame, the CodeMirror editor and its own Pyodide worker (the web simulator).
+  robotics: () => import('./players/robotics').then(module => module.player),
 };

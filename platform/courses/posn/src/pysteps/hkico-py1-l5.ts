@@ -14,8 +14,8 @@ export const hkicoPy1L5: PyStepsLesson = {
   language: 'python',
   title: { en: 'Indexing and slicing', th: 'ดัชนีและการตัดข้อความ' },
   story: {
-    en: 'Signal flags hang in a row on the Beacon mast, numbered from 0. Wun picks one flag, a run of flags, every second flag, and finally reads the row backwards.',
-    th: 'ธงสัญญาณแขวนเรียงกันบนเสาประภาคาร เริ่มนับจาก 0 วุ้นเลือกธงหนึ่งผืน ธงหลายผืนติดกัน ธงเว้นผืน และสุดท้ายอ่านแถวธงย้อนกลับ',
+    en: 'Signal flags hang in a row on the camp pole, numbered from 0. Pong picks one flag, a run of flags, every second flag, and finally reads the row backwards.',
+    th: 'ธงสัญญาณแขวนเรียงกันบนเสาที่แคมป์ เริ่มนับจาก 0 ป๋องเลือกธงหนึ่งผืน ธงหลายผืนติดกัน ธงเว้นผืน และสุดท้ายอ่านแถวธงย้อนกลับ',
   },
   steps: [
     {
@@ -25,7 +25,19 @@ export const hkicoPy1L5: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about indexing and slicing.',
-        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องดัชนีและการตัดข้อความมากแค่ไหนแล้ว',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: ตัวเองรู้เรื่องดัชนีและการตัดข้อความมากแค่ไหนแล้ว',
+      },
+      task: {
+        chip: { en: 'Guess · indexing and slicing', th: 'ลองทาย · index และ slice' },
+        look: 'blocks',
+        goal: { en: 'What does this code print? Have a guess.', th: 'โค้ดนี้พิมพ์อะไร ลองทายดู' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'You picked 1 card and pressed [Check].', th: 'เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว' },
+        why: { en: 'You\'ll find out what you already know about indexing and slicing.', th: 'จะได้รู้ว่าตอนนี้รู้เรื่อง index และ slice แค่ไหนแล้ว' },
       },
       ask: {
         kind: 'choice',
@@ -61,6 +73,18 @@ export const hkicoPy1L5: PyStepsLesson = {
         en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with indexing and slicing one line at a time.',
         th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องดัชนีและการตัดข้อความทีละบรรทัด',
       },
+      task: {
+        chip: { en: 'Learn · slices', th: 'เรียนรู้ · slice' },
+        look: 'next',
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        steps: [
+          { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
+          { en: 'Number the letters of COMPUTER from 0.', th: 'เขียนเลขกำกับ COMPUTER เริ่มจาก 0' },
+          { en: 'Tick 2, then press [Check].', th: 'ติ๊ก 2 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your 2 ticks match what the program did.', th: '2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ' },
+        why: { en: 'You\'ll follow slices one line at a time.', th: 'จะได้ไล่ดูการ slice ทีละบรรทัด' },
+      },
       hint: {
         en: 'Number the letters 0 to 7 under the word first.',
         th: 'เขียนเลข 0 ถึง 7 ใต้ตัวอักษรแต่ละตัวก่อน',
@@ -94,7 +118,19 @@ export const hkicoPy1L5: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses indexing and slicing.',
-        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ดัชนีและการตัดข้อความ',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ดัชนีและการตัดข้อความ',
+      },
+      task: {
+        chip: { en: 'Practise · a slice with a step', th: 'ฝึก · slice แบบกระโดด' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll see how a step and a minus start work in a slice.', th: 'จะได้เห็นว่าการกระโดดและจุดเริ่มติดลบใน slice ทำงานยังไง' },
       },
       hint: {
         en: '1:7:2 starts at 1, jumps 2 each time, and stops before 7. -3: starts 3 from the end.',
@@ -123,7 +159,19 @@ export const hkicoPy1L5: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Work out what the code prints. A slice that runs past the end.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses indexing and slicing.',
-        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา การตัดที่เลยปลายข้อความ\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ดัชนีและการตัดข้อความ',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา การตัดที่เลยปลายข้อความ\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้ดัชนีและการตัดข้อความ',
+      },
+      task: {
+        chip: { en: 'Practise · past the end', th: 'ฝึก · เลยท้ายคำ' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'One slice runs past the end.', th: 'มี slice ที่เลยท้ายคำ' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll see what a slice past the end of a word gives.', th: 'จะได้รู้ว่า slice ที่เลยท้ายคำได้อะไรออกมา' },
       },
       hint: {
         en: 'A slice that goes past the end just stops at the end. A slice that starts past the end is empty.',
@@ -160,6 +208,18 @@ export const hkicoPy1L5: PyStepsLesson = {
         en: 'Fix the program. It should do this: Read a word (at least 3 letters). Print its first 3 letters, a space, then its last 3 letters.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter elephant and the screen shows ele ant.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses indexing and slicing.',
         th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: รับคำ (อย่างน้อย 3 ตัวอักษร) พิมพ์ 3 ตัวแรก ช่องว่าง แล้วตามด้วย 3 ตัวสุดท้าย\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน elephant แล้วจอขึ้น ele ant\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้ดัชนีและการตัดข้อความ',
       },
+      task: {
+        chip: { en: 'Fix · first and last letters', th: 'แก้บั๊ก · ตัวหน้าและตัวท้าย' },
+        look: 'blocks',
+        goal: { en: 'Print the first 3 and last 3 letters.', th: 'พิมพ์ 3 ตัวแรก เว้นวรรค แล้วพิมพ์ 3 ตัวท้าย' },
+        steps: [
+          { en: 'Press [Run] and enter elephant.', th: 'กด [รัน] แล้วป้อน elephant' },
+          { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
+          { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Enter elephant: it shows ele ant.', th: 'ป้อน elephant จอขึ้น ele ant' },
+        why: { en: 'You\'ll fix where a slice starts and stops.', th: 'จะได้แก้จุดเริ่มและจุดจบของ slice' },
+      },
       hint: {
         en: 'Press \'Run\' with elephant: the screen shows le an. Where does the first letter sit, and does a slice take its end?',
         th: 'กด \'รัน\' ด้วย elephant จอขึ้น le an ตัวแรกอยู่ตำแหน่งไหน และการตัดเอาตำแหน่งปลายไหม',
@@ -183,6 +243,18 @@ export const hkicoPy1L5: PyStepsLesson = {
         en: 'Write a program. Read a word. Print it backwards, then True if it reads the same both ways, else False.\nYou have: an editor with lines that start with #. They list the steps (these are notes, not code that runs).\nDone when: you enter level and the screen shows level True.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses indexing and slicing.',
         th: '{learner} ช่วยเขียนโปรแกรม รับคำ 1 คำ พิมพ์คำนั้นแบบย้อนกลับ แล้วตามด้วย True ถ้าอ่านจากหน้าไปหลังและหลังไปหน้าได้เหมือนกัน ถ้าไม่ใช่ให้พิมพ์ False\nสิ่งที่มีให้: ช่องเขียนโค้ดที่มีบรรทัดขึ้นต้นด้วย # บอกขั้นตอนไว้ให้ (บรรทัดพวกนี้เป็นโน้ต ไม่ทำงาน)\nเสร็จเมื่อ: ป้อน level แล้วจอขึ้น level True\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้ดัชนีและการตัดข้อความ',
       },
+      task: {
+        chip: { en: 'Write · backwards', th: 'เขียนเอง · กลับหลัง' },
+        look: 'blocks',
+        goal: { en: 'Print the word reversed, then True if same.', th: 'พิมพ์คำกลับหลัง แล้วพิมพ์ True ถ้าอ่านได้เหมือนกัน' },
+        steps: [
+          { en: 'Follow the # notes in the editor.', th: 'ทำตามโน้ต # ในช่องเขียนโค้ด' },
+          { en: 'Press [Run] and enter level.', th: 'กด [รัน] แล้วป้อน level' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Enter level: it shows level True.', th: 'ป้อน level จอขึ้น level True' },
+        why: { en: 'You\'ll turn a word backwards with a slice and compare.', th: 'จะได้กลับคำด้วย slice แล้วเปรียบเทียบ' },
+      },
       hint: { en: '[::-1] reverses a text. Compare the word with its reverse using ==.', th: '[::-1] กลับข้อความ แล้วเทียบคำกับคำที่กลับแล้วด้วย ==' },
       ask: {
         kind: 'code',
@@ -205,7 +277,19 @@ export const hkicoPy1L5: PyStepsLesson = {
       },
       prompt: {
         en: 'Solve this challenge from a real HKICO paper. A slice with a start and a negative step.\nWhat is the output of the following code?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on indexing and slicing.',
-        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ การตัดที่มีจุดเริ่มและก้าวติดลบ\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องดัชนีและการตัดข้อความ',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ การตัดที่มีจุดเริ่มและก้าวติดลบ\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องดัชนีและการตัดข้อความ',
+      },
+      task: {
+        chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Number the letters from 0, space too.', th: 'เขียนเลขกำกับจาก 0 นับช่องว่างด้วย' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll solve a real exam question on a backwards slice.', th: 'จะได้แก้ข้อสอบจริงเรื่อง slice แบบถอยหลัง' },
       },
       ask: {
         kind: 'choice',

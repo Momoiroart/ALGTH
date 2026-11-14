@@ -1,0 +1,268 @@
+{
+  "policy": "CC0 first; provenance for every asset. No CC BY, paid or generated (Meshy) sources in this delivery.",
+  "assets": [
+    {
+      "file": "nana.glb",
+      "sha256": "239d844ed4f216e129625f539aeefbfce12a9ecfd9950a7c543c7016da5bcba8",
+      "packed_from": "safari-first-look\\nana-packed.glb",
+      "sources": [
+        {
+          "name": "Nana",
+          "origin": "original project artwork",
+          "author": "Algorithmics Thailand art pipeline (Blender scripts in platform/scripts/art/safari)",
+          "license": "project-owned",
+          "milestone": "safari-first-look"
+        }
+      ]
+    },
+    {
+      "file": "nana-low.glb",
+      "sha256": "4f2a0be3f216e53d8e6d297e82ebfcc7134ac388c544c6ae891bc42ffef5b4ea",
+      "packed_from": "safari-first-look\\nana-low.glb",
+      "sources": [
+        {
+          "name": "Nana",
+          "origin": "original project artwork",
+          "author": "Algorithmics Thailand art pipeline (Blender scripts in platform/scripts/art/safari)",
+          "license": "project-owned",
+          "milestone": "safari-first-look"
+        }
+      ]
+    },
+    {
+      "file": "pong.glb",
+      "sha256": "aaa5c433d8d2b130e4c5143c16ce15c3c5f510f8365ce20f4ee797f7285f9a6f",
+      "packed_from": "pong-cheer\\pong-packed.glb",
+      "sources": [
+        {
+          "name": "Pong",
+          "origin": "original project artwork",
+          "author": "Algorithmics Thailand art pipeline (Blender scripts in platform/scripts/art/safari)",
+          "license": "project-owned",
+          "milestone": "pong-cheer",
+          "clips": [
+            "idle",
+            "wave",
+            "pop-point",
+            "hop",
+            "walk",
+            "cheer",
+            "look-again"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "pong-low.glb",
+      "sha256": "5fd5c6970df2619b9ba0fd3541455b161b85dba52fc5482617fce120375f2e33",
+      "packed_from": "pong-cheer\\pong-low.glb",
+      "sources": [
+        {
+          "name": "Pong",
+          "origin": "original project artwork",
+          "author": "Algorithmics Thailand art pipeline (Blender scripts in platform/scripts/art/safari)",
+          "license": "project-owned",
+          "milestone": "pong-cheer",
+          "clips": [
+            "idle",
+            "wave",
+            "pop-point",
+            "hop",
+            "walk",
+            "cheer",
+            "look-again"
+          ]
+        }
+      ]
+    },
+    {
+      "file": "waterhole.glb",
+      "sha256": "78ade4787007f1950bef48a79ef497d7bbe4bea83d5cd2d3a2eb1cf8651649b0",
+      "packed_from": "waterhole-cc0\\waterhole-packed.glb",
+      "sources": [
+        {
+          "name": "Waterhole landform, water, vegetation and props",
+          "origin": "original project artwork",
+          "author": "Algorithmics Thailand art pipeline (Blender scripts in platform/scripts/art/safari)",
+          "license": "project-owned",
+          "milestone": "waterhole-cc0"
+        },
+        {
+          "name": "namaqualand_boulder_03",
+          "origin": "Poly Haven",
+          "page": "https://polyhaven.com/a/namaqualand_boulder_03",
+          "license": "CC0 1.0",
+          "license_url": "https://polyhaven.com/license",
+          "authors": [
+            "Jenelle van Heerden (modelling)",
+            "Dario Barresi (photography)"
+          ],
+          "downloaded": {
+            "gltf": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_03/namaqualand_boulder_03_1k.gltf",
+            "gltf_sha256": "14560936aaad68da0c0fc549b54c67bba4cd573dfe5b07f92835b9ca044a0092",
+            "bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_03/namaqualand_boulder_03.bin",
+            "bin_sha256": "d24151021ed310fe3207f1b5964bff22b583e77d2617427a88b5dcbc0447a475",
+            "textures": "not downloaded"
+          },
+          "used_as": [
+            "CC0 boulder namaqualand_boulder_03 00",
+            "CC0 boulder namaqualand_boulder_03 01"
+          ],
+          "modified": "geometry only: welded, decimated, fitted to an earlier rock placement, painted with the project palette"
+        },
+        {
+          "name": "namaqualand_boulder_04",
+          "origin": "Poly Haven",
+          "page": "https://polyhaven.com/a/namaqualand_boulder_04",
+          "license": "CC0 1.0",
+          "license_url": "https://polyhaven.com/license",
+          "authors": [
+            "Jenelle van Heerden"
+          ],
+          "downloaded": {
+            "gltf": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_04/namaqualand_boulder_04_1k.gltf",
+            "gltf_sha256": "04c858a3bdb22873efa988633e0c0d9d1468055f34c94d47742f75165a192078",
+            "bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_04/namaqualand_boulder_04.bin",
+            "bin_sha256": "99ba28ddc8da9ba24e1a419e69ed05f14c4b483bf06268a8a77495545985318a",
+            "textures": "not downloaded"
+          },
+          "used_as": [
+            "CC0 boulder namaqualand_boulder_04 05"
+          ],
+          "modified": "geometry only: welded, decimated, fitted to an earlier rock placement, painted with the project palette"
+        },
+        {
+          "name": "namaqualand_boulder_05",
+          "origin": "Poly Haven",
+          "page": "https://polyhaven.com/a/namaqualand_boulder_05",
+          "license": "CC0 1.0",
+          "license_url": "https://polyhaven.com/license",
+          "authors": [
+            "Jenelle van Heerden (modelling)",
+            "Dario Barresi (photography)"
+          ],
+          "downloaded": {
+            "gltf": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_05/namaqualand_boulder_05_1k.gltf",
+            "gltf_sha256": "f8e5fd8fd981e889d621ba4e53170a52c47cd3053b8748ee7025ed1083f36a5f",
+            "bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_05/namaqualand_boulder_05.bin",
+            "bin_sha256": "a60ade71de8612c873f9112159ed5d93dcba58979007a0915bc10d551a9ed03c",
+            "textures": "not downloaded"
+          },
+          "used_as": [
+            "CC0 boulder namaqualand_boulder_05 02",
+            "CC0 boulder namaqualand_boulder_05 03",
+            "CC0 boulder namaqualand_boulder_05 04"
+          ],
+          "modified": "geometry only: welded, decimated, fitted to an earlier rock placement, painted with the project palette"
+        },
+        {
+          "name": "brown_mud_dry",
+          "origin": "Poly Haven",
+          "page": "https://polyhaven.com/a/brown_mud_dry",
+          "license": "CC0 1.0",
+          "license_url": "https://polyhaven.com/license",
+          "authors": [
+            "Rob Tuytel"
+          ],
+          "modified": "mixed at 16% into the ochre soil colour, baked into the atlas"
+        }
+      ]
+    },
+    {
+      "file": "waterhole-low.glb",
+      "sha256": "2f2417bd858d72767e6a937c3e18b125a0088e0927f9c95e59e5d90d5a26b8b4",
+      "packed_from": "waterhole-cc0\\waterhole-low.glb",
+      "sources": [
+        {
+          "name": "Waterhole landform, water, vegetation and props",
+          "origin": "original project artwork",
+          "author": "Algorithmics Thailand art pipeline (Blender scripts in platform/scripts/art/safari)",
+          "license": "project-owned",
+          "milestone": "waterhole-cc0"
+        },
+        {
+          "name": "namaqualand_boulder_03",
+          "origin": "Poly Haven",
+          "page": "https://polyhaven.com/a/namaqualand_boulder_03",
+          "license": "CC0 1.0",
+          "license_url": "https://polyhaven.com/license",
+          "authors": [
+            "Jenelle van Heerden (modelling)",
+            "Dario Barresi (photography)"
+          ],
+          "downloaded": {
+            "gltf": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_03/namaqualand_boulder_03_1k.gltf",
+            "gltf_sha256": "14560936aaad68da0c0fc549b54c67bba4cd573dfe5b07f92835b9ca044a0092",
+            "bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_03/namaqualand_boulder_03.bin",
+            "bin_sha256": "d24151021ed310fe3207f1b5964bff22b583e77d2617427a88b5dcbc0447a475",
+            "textures": "not downloaded"
+          },
+          "used_as": [
+            "CC0 boulder namaqualand_boulder_03 00",
+            "CC0 boulder namaqualand_boulder_03 01"
+          ],
+          "modified": "geometry only: welded, decimated, fitted to an earlier rock placement, painted with the project palette"
+        },
+        {
+          "name": "namaqualand_boulder_04",
+          "origin": "Poly Haven",
+          "page": "https://polyhaven.com/a/namaqualand_boulder_04",
+          "license": "CC0 1.0",
+          "license_url": "https://polyhaven.com/license",
+          "authors": [
+            "Jenelle van Heerden"
+          ],
+          "downloaded": {
+            "gltf": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_04/namaqualand_boulder_04_1k.gltf",
+            "gltf_sha256": "04c858a3bdb22873efa988633e0c0d9d1468055f34c94d47742f75165a192078",
+            "bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_04/namaqualand_boulder_04.bin",
+            "bin_sha256": "99ba28ddc8da9ba24e1a419e69ed05f14c4b483bf06268a8a77495545985318a",
+            "textures": "not downloaded"
+          },
+          "used_as": [
+            "CC0 boulder namaqualand_boulder_04 05"
+          ],
+          "modified": "geometry only: welded, decimated, fitted to an earlier rock placement, painted with the project palette"
+        },
+        {
+          "name": "namaqualand_boulder_05",
+          "origin": "Poly Haven",
+          "page": "https://polyhaven.com/a/namaqualand_boulder_05",
+          "license": "CC0 1.0",
+          "license_url": "https://polyhaven.com/license",
+          "authors": [
+            "Jenelle van Heerden (modelling)",
+            "Dario Barresi (photography)"
+          ],
+          "downloaded": {
+            "gltf": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/1k/namaqualand_boulder_05/namaqualand_boulder_05_1k.gltf",
+            "gltf_sha256": "f8e5fd8fd981e889d621ba4e53170a52c47cd3053b8748ee7025ed1083f36a5f",
+            "bin": "https://dl.polyhaven.org/file/ph-assets/Models/gltf/8k/namaqualand_boulder_05/namaqualand_boulder_05.bin",
+            "bin_sha256": "a60ade71de8612c873f9112159ed5d93dcba58979007a0915bc10d551a9ed03c",
+            "textures": "not downloaded"
+          },
+          "used_as": [
+            "CC0 boulder namaqualand_boulder_05 02",
+            "CC0 boulder namaqualand_boulder_05 03",
+            "CC0 boulder namaqualand_boulder_05 04"
+          ],
+          "modified": "geometry only: welded, decimated, fitted to an earlier rock placement, painted with the project palette"
+        },
+        {
+          "name": "brown_mud_dry",
+          "origin": "Poly Haven",
+          "page": "https://polyhaven.com/a/brown_mud_dry",
+          "license": "CC0 1.0",
+          "license_url": "https://polyhaven.com/license",
+          "authors": [
+            "Rob Tuytel"
+          ],
+          "modified": "mixed at 16% into the ochre soil colour, baked into the atlas"
+        }
+      ]
+    }
+  ],
+  "superseded": {
+    "Sketchfab Low Poly Stylized Rocks (CC BY 4.0, Erdem Dağdelen)": "removed from this delivery; still present only in ../waterhole-final and older study sources, which keep their credit"
+  }
+}

@@ -11,8 +11,10 @@ import { useFamilyCopy } from './copy';
 import { bangkokDay, gridRange, monthGrid } from './familyModel';
 import { CalendarBranchLabel } from '../operations/CalendarAppearance';
 import { ParentSlip } from '../slips/ParentSlip';
+import { nudgeStrip, useScrollEnds } from './scrollEnds';
 import './family.css';
 import '../schedule/schedule.css';
+import './scrollCue.css';
 
 type Session = ScheduleSession;
 
@@ -36,6 +38,8 @@ export function FamilyCalendar({ classIds, className, classBranch, copy, default
   // Any day of the week shown; Previous and Next keep its weekday.
   const [weekDate, setWeekDate] = useState(today);
   const [selected, setSelected] = useState<Session | null>(null);
+  // Month on a narrow screen keeps its class blocks in a wider canvas (Owner layout return); a cue shows it scrolls.
+  const monthStrip = useRef<HTMLDivElement>(null);
   const weeks = monthGrid(cursor.year, cursor.month); const range = view === 'week' ? weekReadRange(weekDate) : gridRange(weeks);
   // The Month key is unchanged; a week's rows are cached apart from the month's.
   const sessions = useQuery({ queryKey: [scope, auth.session?.user.id, classIds.join(','), range.from, ...(view === 'week' ? ['week'] : [])], enabled: classIds.length > 0, queryFn: async () => {
@@ -62,9 +66,10 @@ export function FamilyCalendar({ classIds, className, classBranch, copy, default
   const weekdays = weeks[0].map(day => new Intl.DateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${day.key}T00:00:00Z`)));
   const move = (step: number) => setCursor(current => { const date = new Date(Date.UTC(current.year, current.month + step, 1)); return { year: date.getUTCFullYear(), month: date.getUTCMonth() }; });
   const monthKey = `${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}`;
+  const monthEnds = useScrollEnds(monthStrip, `${view}:${monthKey}:${sessions.isLoading}`);
   const monthSessions = rows.filter(session => bangkokDay(session.starts_at).startsWith(monthKey));
   const monthHasClasses = [...byDay.keys()].some(key => key.startsWith(`${cursor.year}-${String(cursor.month + 1).padStart(2, '0')}`));
-  // Week: Sunday to Saturday, as the staff Week. Its label names both ends, so a week across two months reads right.
+  // Week: Monday to Sunday, as the Month grid (Relief C2, 13 Nov). Its label names both ends, so a week across two months reads right.
   const weekDays = scheduleWeekDays(weekDate); const previousWeek = moveScheduleWeek(weekDate, -1); const nextWeek = moveScheduleWeek(weekDate, 1);
   const dayText = (key: string, options: Intl.DateTimeFormatOptions) => new Intl.DateTimeFormat(locale, { timeZone: 'UTC', ...options }).format(new Date(`${key}T00:00:00Z`));
   const weekLabel = `${dayText(weekDays[0], { day: 'numeric', month: 'short' })} – ${dayText(weekDays[6], { day: 'numeric', month: 'short', year: 'numeric' })}`;
@@ -100,7 +105,9 @@ export function FamilyCalendar({ classIds, className, classBranch, copy, default
         {sessions.isLoading ? <p className="sched-state" role="status">{t.calendarLoading}</p>
           : <ScheduleWeek sessions={rows} rooms={rooms} date={weekDate} today={today} locale={auth.locale === 'en' ? 'en' : 'th'} t={t} className={className} classBranch={classBranch} onSelect={setSelected}/>}
       </> : <>
-      <div className="fam-month-viewport" role="region" aria-label={t.viewMonth} tabIndex={0}><table className="fam-calendar-grid">
+      {(monthEnds.start || monthEnds.end) && <p className="sched-note fam-month-hint">{t.monthSwipe}</p>}
+      <div className="fam-month-cue scroll-cue" data-more-start={monthEnds.start || undefined} data-more-end={monthEnds.end || undefined}>
+      <div className="fam-month-viewport" ref={monthStrip} role="region" aria-label={t.viewMonth} tabIndex={0}><table className="fam-calendar-grid">
         <thead><tr>{weekdays.map(name => <th key={name} scope="col">{name}</th>)}</tr></thead>
         <tbody key={monthKey} className="fam-calendar-body">{weeks.map(week => <tr key={week[0].key}>{week.map(day => <td key={day.key} data-out={!day.inMonth || undefined} data-today={day.key === today || undefined}>
           <span className="fam-calendar-day">{day.day}</span>
@@ -112,6 +119,9 @@ export function FamilyCalendar({ classIds, className, classBranch, copy, default
           </button>)}
         </td>)}</tr>)}</tbody>
       </table></div>
+      {monthEnds.start && <button type="button" className="scroll-cue-arrow" data-side="start" tabIndex={-1} aria-label={t.monthEarlier} title={t.monthEarlier} onClick={() => nudgeStrip(monthStrip.current, -1)}><ChevronLeft size={20} strokeWidth={1.75} aria-hidden="true"/></button>}
+      {monthEnds.end && <button type="button" className="scroll-cue-arrow" data-side="end" tabIndex={-1} aria-label={t.monthLater} title={t.monthLater} onClick={() => nudgeStrip(monthStrip.current, 1)}><ChevronRight size={20} strokeWidth={1.75} aria-hidden="true"/></button>}
+      </div>
       {/* isLoading, not isPending: with no class the query never runs (it stays pending), and the month is simply empty. */}
       {!sessions.isLoading && !monthHasClasses && <p className="fam-calendar-empty">{t.noSessionsMonth}</p>}
       {/* The same classes as a list, for reading at a glance; each opens the same details. */}

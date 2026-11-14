@@ -9,7 +9,7 @@ export type ClassLife = 'active' | 'planned' | 'paused' | 'ended' | 'discontinue
 export type RegisterFilter = { query: string; life: 'all' | ClassLife; branch: string; teacher: string; course: string };
 export const EMPTY_REGISTER_FILTER: RegisterFilter = { query: '', life: 'all', branch: '', teacher: '', course: '' };
 export interface ClassRegisterData extends OperationalLabels {
-  classes: Row[]; profiles: Row[]; rooms: Row[]; courses: Row[]; class_courses: Row[]; class_members: Row[];
+  classes: Row[]; profiles: Row[]; rooms: Row[]; courses: Row[]; class_courses: Row[]; class_members: Row[]; pay_rates: Row[];
 }
 export interface ClassRecord { sessions: Row[]; reports: Row[]; events: Row[] }
 type Client = Awaited<ReturnType<typeof getSupabaseClient>>;
@@ -42,20 +42,22 @@ export function registerRows(data: ClassRegisterData, filter: RegisterFilter, to
   }).sort((a, b) => String(a.code || a.name).localeCompare(String(b.code || b.name), locale, { numeric: true }) || String(a.id).localeCompare(String(b.id)));
 }
 
-/** The directory does not download school-wide sessions, pupil profiles, progress, reports or pay. */
+/** The directory does not download school-wide sessions, pupil profiles, progress, reports or payouts. It reads the
+ * school's pay rates only to show each course's rate (card a3-classes). */
 export async function loadClassRegister(client: Client, orgId: string): Promise<ClassRegisterData> {
-  const [classes, staff, rooms, courses, class_courses, class_members, labels] = await Promise.all([
+  const [classes, staff, rooms, courses, class_courses, class_members, pay_rates, labels] = await Promise.all([
     readAllRows<Row>(() => client.from('classes').select('id,org_id,code,name,branch,teacher_id,status,starts_on,ends_on,created_at,declined_at,needs_admin_review,learning_platform,weekly_pattern').eq('org_id', orgId), uuidKeys('id')),
     readAllRows<Row>(() => client.from('user_roles').select('user_id,role,org_id').eq('org_id', orgId).in('role', ['teacher', 'admin']), [...uuidKeys('user_id'), { column: 'role', kind: 'text' }, ...uuidKeys('org_id')]),
     readAllRows<Row>(() => client.from('rooms').select('id,name,branch').eq('org_id', orgId), uuidKeys('id')),
     readAllRows<Row>(() => client.from('courses').select('id,title,slug').eq('org_id', orgId), uuidKeys('id')),
     readAllRows<Row>(() => client.from('class_courses').select('org_id,class_id,course_id').eq('org_id', orgId), uuidKeys('class_id', 'course_id', 'org_id')),
     readAllRows<Row>(() => client.from('class_members').select('org_id,class_id,student_id').eq('org_id', orgId), uuidKeys('class_id', 'student_id', 'org_id')),
+    readAllRows<Row>(() => client.from('pay_rates').select('id,pay_kind,course_level,amount,per_minutes,valid_from,confirmed_at').eq('org_id', orgId), uuidKeys('id')),
     loadOperationalLabels(client),
   ]);
   const ids = [...new Set([...staff.map(row => row.user_id), ...classes.map(row => row.teacher_id).filter(Boolean)])];
   const profiles = await forIds(ids, batch => readAllRows<Row>(() => client.from('profiles').select('id,display_name').eq('org_id', orgId).in('id', batch), uuidKeys('id')));
-  return { classes, profiles, rooms, courses, class_courses, class_members, ...labels };
+  return { classes, profiles, rooms, courses, class_courses, class_members, pay_rates, ...labels };
 }
 
 async function forIds(ids: string[], read: (ids: string[]) => Promise<Row[]>) {

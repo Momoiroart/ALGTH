@@ -12,11 +12,22 @@
   overflow-x: hidden;
 }
 
+/* The fixed side-quest button, scrim and tray need a lobby with no transform (Claude 13 Nov 09:33). The page's one-time
+   rise (student.css, .student-home>*, fill both) left an identity transform on the lobby, which boxed every fixed part
+   in the lobby: on phones the button sat at the end of the page and the scrim covered only part of the screen. The lobby
+   keeps the same rise, but the transform ends with it; calm motion skips the rise here instead of holding it. */
+.student-home > .student-lobby {
+  animation-fill-mode: backwards;
+}
+
+html[data-motion="calm"] .student-home > .student-lobby {
+  animation: none !important;
+}
+
 /* --------------------------------------------------------------------------
    Top HUD
    -------------------------------------------------------------------------- */
 .lobby-hud {
-  container: lobby-hud / inline-size;
   display: flex;
   flex-direction: column;
   gap: 12px;
@@ -44,6 +55,12 @@
   background: var(--color-primary-soft);
   flex-shrink: 0;
   box-shadow: 0 2px 8px rgba(184, 134, 11, 0.2);
+}
+
+/* The tiles' frame, not the HUD, is the query container: a container contains layout, and the side quests button in
+   the HUD has to stay fixed to the window on a phone. Same width as the HUD's content. */
+.lobby-tiles-frame {
+  container: lobby-hud / inline-size;
 }
 
 .lobby-tiles {
@@ -489,10 +506,11 @@
 /* --------------------------------------------------------------------------
    Floating Side Quest Toggle Button
    -------------------------------------------------------------------------- */
+/* Wide screens: the last item of the greeting row, inside the HUD (Relief 30 Oct 12:08: fixed at the top right it
+   covered the My world tile's corner). 900px and under it floats at the bottom (below). */
 .side-quest-toggle {
-  position: fixed;
-  right: 24px;
-  top: 96px;
+  flex-shrink: 0;
+  margin-inline-start: auto;
   display: inline-flex;
   align-items: center;
   gap: 10px;
@@ -504,11 +522,13 @@
   color: var(--color-primary);
   font: inherit;
   font-weight: 800;
-  font-size: 0.92rem;
+  /* 16px (Relief 13 Nov 09:01): the label and its count read at body size. */
+  font-size: 1rem;
+  line-height: 1.4;
   cursor: pointer;
   box-shadow: 0 6px 20px rgba(106, 68, 194, 0.2);
   z-index: 40;
-  transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.2s ease;
+  transition: transform 0.2s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow 0.2s ease;
 }
 
 .side-quest-toggle:hover {
@@ -525,12 +545,13 @@
 .side-quest-toggle-badge {
   display: grid;
   place-items: center;
-  width: 22px;
-  height: 22px;
-  border-radius: 50%;
+  min-width: 26px;
+  height: 26px;
+  border-radius: 13px;
   background: #f59e0b;
   color: #fff;
-  font-size: 0.8125rem;
+  font-size: 1rem;
+  line-height: 1;
   font-weight: 900;
 }
 
@@ -678,8 +699,10 @@
   color: var(--color-ink);
 }
 
+/* Every line in the tray reads at 16px (Relief 13 Nov 10:37: 13-13.44px); the title keeps apart by weight. */
 .side-quest-card-copy p {
-  font-size: 0.82rem;
+  font-size: 1rem;
+  line-height: 1.4;
   color: var(--color-muted);
   margin: 0;
 }
@@ -688,8 +711,10 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  margin-top: 6px;
-  font-size: 0.84rem;
+  min-height: 44px;
+  margin-top: 2px;
+  font-size: 1rem;
+  line-height: 1.4;
   font-weight: 700;
   color: var(--color-primary);
   text-decoration: none;
@@ -700,7 +725,8 @@
 }
 
 .side-quest-note {
-  font-size: 0.8125rem;
+  font-size: 1rem;
+  line-height: 1.4;
   color: var(--color-muted);
   margin-top: 6px;
 }
@@ -719,7 +745,8 @@
 }
 
 .side-quest-growth-header p {
-  font-size: 0.82rem;
+  font-size: 1rem;
+  line-height: 1.4;
   color: var(--color-muted);
   margin: 0;
 }
@@ -899,9 +926,22 @@
   }
 
   .side-quest-toggle {
-    top: auto;
+    position: fixed;
     bottom: 24px;
     right: 20px;
+  }
+
+  /* Room under the last card, so the floating button never covers it at the end of the page. */
+  .student-lobby {
+    padding-bottom: 96px;
+  }
+}
+
+/* Phones: the student nav is a bottom bar (90 px in Thai, 74 px in English), so the button floats above it. */
+@media (max-width: 639px) {
+  .side-quest-toggle {
+    bottom: calc(102px + env(safe-area-inset-bottom));
+    right: 12px;
   }
 }
 

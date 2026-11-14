@@ -1,0 +1,220 @@
+{
+  "title": "Admin fixes G9: approve button count, failed sign-ups card, no-lessons message, pay steps, Class register, Old | New",
+  "titleTh": "งานแก้แอดมิน G9: จำนวนบนปุ่มอนุมัติ การ์ดสมัครใหม่โหลดไม่ได้ ข้อความยังไม่มีบทเรียน ขั้นตอนค่าสอน ทะเบียนชั้นเรียน เก่า | ใหม่",
+  "oldLabel": "Old (Sleep1109 82bd5f21, 09:09)",
+  "newLabel": "New (G9 + m1 e9dd1fdd, 09:06)",
+  "intro": "Five small admin fixes. On Reports, \"Approve clean reports (n)\" now counts only the reports shown under the teacher you picked, and hides on \"Check first\". On Today, when the sign-up inbox cannot load, a card says so with Try again (before, the band said all clear). A class with no lessons says \"No lessons yet\" instead of an empty Save. Pay steps read 1 to 4 once (before, \"3. 2. Lock pay period\"). The class list tab is called \"Class register\". A teacher who opens /teach/audit now goes home. The test reports in the pictures are shown in the browser only; nothing was saved. What you see on the site now is New. Old is no longer there; it comes back only if you pick keep old. Flip the switch to compare. Pick keep new, keep old, or change.",
+  "introTh": "งานแก้แอดมินเล็ก ๆ 5 อย่าง ในหน้ารายงาน ปุ่ม \"อนุมัติรายงานที่เรียบร้อย (n)\" นับเฉพาะรายงานที่แสดงอยู่ของครูที่เลือก และซ่อนเมื่อเลือก \"ตรวจก่อน\" ในหน้าวันนี้ ถ้ากล่องผู้สมัครใหม่โหลดไม่ได้ จะมีการ์ดบอกพร้อมปุ่มลองอีกครั้ง (แบบเก่าแถบบอกว่าเรียบร้อยทั้งหมด) ชั้นเรียนที่ยังไม่มีบทเรียนจะเขียนว่า \"ยังไม่มีบทเรียน\" แทนปุ่มบันทึกเปล่า ๆ ขั้นตอนค่าสอนนับ 1 ถึง 4 ครั้งเดียว (แบบเก่าเป็น \"3. 2. ล็อกรอบค่าสอน\") แท็บรายชื่อชั้นเรียนชื่อ \"ทะเบียนชั้นเรียน\" ครูที่เปิด /teach/audit จะกลับไปหน้าแรก รายงานทดสอบในรูปแสดงในเบราว์เซอร์เท่านั้น ไม่มีการบันทึกข้อมูล ตอนนี้บนเว็บเป็นแบบใหม่ แบบเก่าไม่มีแล้ว จะกลับมาก็ต่อเมื่อคุณเลือก ใช้แบบเดิม กดสลับเพื่อเทียบ เลือก ใช้แบบใหม่ ใช้แบบเดิม หรือ ให้แก้",
+  "url": "http://127.0.0.1:5178/login",
+  "password": "LocalDemo!2026",
+  "accounts": [
+    [
+      "Student",
+      "Student",
+      "demo.qa.all"
+    ],
+    [
+      "Parent",
+      "Parent, teacher or admin",
+      "demo.parent.a@example.test"
+    ],
+    [
+      "Teacher",
+      "Parent, teacher or admin",
+      "demo.teacher.a@example.test"
+    ],
+    [
+      "Admin",
+      "Parent, teacher or admin",
+      "demo.admin.a@example.test"
+    ]
+  ],
+  "rows": [
+    {
+      "kind": "switch",
+      "old": "D:\\prototype1\\review\\2026-11-10_0909_sleep1109-g9-old-82bd5f21\\desktop\\l2-logs-one-teacher-en-1440-part.png",
+      "new": "D:\\prototype1\\review\\2026-11-10_0906_sleep1109-g9-e9dd1fdd\\desktop\\l2-logs-one-teacher-en-1440-part.png",
+      "id": "G9-en-logs-teacher-1440",
+      "part": "Reports · one teacher picked · computer 1440 · English",
+      "partTh": "รายงาน · เลือกครูหนึ่งคน · จอคอม 1440 · ภาษาอังกฤษ",
+      "where": "Admin demo.admin.a → Reports (/admin/logs) → Waiting for review → pick Demo Teacher A",
+      "whereTh": "แอดมิน demo.admin.a › รายงาน (/admin/logs) › รอตรวจ › เลือก Demo Teacher A",
+      "size": "1440 · EN · อังกฤษ",
+      "note": "Expected: with one teacher picked, the button counts only that teacher's clean reports. Old: \"Approve clean reports (5)\" while 2 are shown. New: \"(2)\", and the help line says \"Only reports shown here\".",
+      "more": [
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0909_sleep1109-g9-old-82bd5f21\\desktop\\l2-logs-one-teacher-en-1440.png",
+          "label": "Old, whole screen",
+          "labelTh": "เก่า ทั้งหน้าจอ"
+        },
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0906_sleep1109-g9-e9dd1fdd\\desktop\\l2-logs-one-teacher-en-1440.png",
+          "label": "New, whole screen",
+          "labelTh": "ใหม่ ทั้งหน้าจอ"
+        },
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0906_sleep1109-g9-e9dd1fdd\\desktop\\l1-logs-all-en-1440.png",
+          "label": "New, all teachers: (5)",
+          "labelTh": "ใหม่ ครูทุกคน: (5)"
+        }
+      ]
+    },
+    {
+      "kind": "switch",
+      "old": "D:\\prototype1\\review\\2026-11-10_0909_sleep1109-g9-old-82bd5f21\\desktop\\l3-logs-check-first-th-390-part.png",
+      "new": "D:\\prototype1\\review\\2026-11-10_0906_sleep1109-g9-e9dd1fdd\\desktop\\l3-logs-check-first-th-390-part.png",
+      "id": "G9-th-logs-check-390",
+      "part": "Reports · Check first · phone 390 · Thai",
+      "partTh": "รายงาน · ตรวจก่อน · มือถือ 390 · ภาษาไทย",
+      "where": "Admin demo.admin.a → Reports (/admin/logs) → Waiting for review → Check first",
+      "whereTh": "แอดมิน demo.admin.a › รายงาน (/admin/logs) › รอตรวจ › ตรวจก่อน",
+      "size": "390 · TH · ไทย",
+      "note": "Expected: on \"Check first\" there is nothing clean to approve, so no approve button. Old: the button with (5) still shows. New: no button.",
+      "more": [
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0909_sleep1109-g9-old-82bd5f21\\desktop\\l3-logs-check-first-th-390.png",
+          "label": "Old, whole screen",
+          "labelTh": "เก่า ทั้งหน้าจอ"
+        },
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0906_sleep1109-g9-e9dd1fdd\\desktop\\l3-logs-check-first-th-390.png",
+          "label": "New, whole screen",
+          "labelTh": "ใหม่ ทั้งหน้าจอ"
+        }
+      ]
+    },
+    {
+      "kind": "switch",
+      "old": "D:\\prototype1\\review\\2026-11-10_0909_sleep1109-g9-old-82bd5f21\\desktop\\t1-today-signups-failed-en-1440.png",
+      "new": "D:\\prototype1\\review\\2026-11-10_0906_sleep1109-g9-e9dd1fdd\\desktop\\t1-today-signups-failed-en-1440.png",
+      "id": "G9-en-today-1440",
+      "part": "Today · sign-up inbox did not load · computer 1440 · English",
+      "partTh": "วันนี้ · กล่องผู้สมัครใหม่โหลดไม่ได้ · จอคอม 1440 · ภาษาอังกฤษ",
+      "where": "Admin demo.admin.a → Today (/admin/today), with the sign-up inbox failing (browser only)",
+      "whereTh": "แอดมิน demo.admin.a › วันนี้ (/admin/today) เมื่อกล่องผู้สมัครใหม่โหลดไม่ได้ (ในเบราว์เซอร์เท่านั้น)",
+      "size": "1440 · EN · อังกฤษ",
+      "note": "Expected: a card \"New sign-ups could not be checked\" with Try again; the band does not say all clear. Old: \"all clear\", no card. New: as expected; nothing was changed.",
+      "more": [
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0906_sleep1109-g9-e9dd1fdd\\desktop\\t1-today-signups-failed-en-1440-part.png",
+          "label": "New, the card close up",
+          "labelTh": "ใหม่ การ์ดแบบใกล้"
+        }
+      ]
+    },
+    {
+      "kind": "switch",
+      "old": "D:\\prototype1\\review\\2026-11-10_0909_sleep1109-g9-old-82bd5f21\\desktop\\t1-today-signups-failed-th-390.png",
+      "new": "D:\\prototype1\\review\\2026-11-10_0906_sleep1109-g9-e9dd1fdd\\desktop\\t1-today-signups-failed-th-390.png",
+      "id": "G9-th-today-390",
+      "part": "Today · sign-up inbox did not load · phone 390 · Thai",
+      "partTh": "วันนี้ · กล่องผู้สมัครใหม่โหลดไม่ได้ · มือถือ 390 · ภาษาไทย",
+      "where": "Admin demo.admin.a → Today (/admin/today)",
+      "whereTh": "แอดมิน demo.admin.a › วันนี้ (/admin/today)",
+      "size": "390 · TH · ไทย",
+      "note": "Expected: the same card in Thai. Old: no card. New: as expected.",
+      "more": [
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0906_sleep1109-g9-e9dd1fdd\\desktop\\t1-today-signups-failed-th-390-part.png",
+          "label": "New, the card close up",
+          "labelTh": "ใหม่ การ์ดแบบใกล้"
+        }
+      ]
+    },
+    {
+      "kind": "switch",
+      "old": "D:\\prototype1\\review\\2026-11-10_0909_sleep1109-g9-old-82bd5f21\\desktop\\n1-class-no-lessons-en-1440-part.png",
+      "new": "D:\\prototype1\\review\\2026-11-10_0906_sleep1109-g9-e9dd1fdd\\desktop\\n1-class-no-lessons-en-1440-part.png",
+      "id": "G9-en-nolessons-1440",
+      "part": "Class · Lessons tab with no lessons · computer 1440 · English",
+      "partTh": "ชั้นเรียน · แท็บบทเรียนที่ยังไม่มีบทเรียน · จอคอม 1440 · ภาษาอังกฤษ",
+      "where": "Admin demo.admin.a → Classes → Demo Class A → Lessons (no lessons, browser only)",
+      "whereTh": "แอดมิน demo.admin.a › ชั้นเรียน › Demo Class A › บทเรียน (ไม่มีบทเรียน ในเบราว์เซอร์เท่านั้น)",
+      "size": "1440 · EN · อังกฤษ",
+      "note": "Expected: \"No lessons yet\" and no Save button. Old: an empty list with \"–\", Apply and Save. New: \"No lessons yet\", 0 Save buttons.",
+      "more": [
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0909_sleep1109-g9-old-82bd5f21\\desktop\\n1-class-no-lessons-en-1440.png",
+          "label": "Old, whole screen",
+          "labelTh": "เก่า ทั้งหน้าจอ"
+        },
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0906_sleep1109-g9-e9dd1fdd\\desktop\\n1-class-no-lessons-en-1440.png",
+          "label": "New, whole screen",
+          "labelTh": "ใหม่ ทั้งหน้าจอ"
+        },
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0906_sleep1109-g9-e9dd1fdd\\desktop\\n1-class-no-lessons-th-390.png",
+          "label": "New, phone 390 Thai",
+          "labelTh": "ใหม่ มือถือ 390 ภาษาไทย"
+        }
+      ]
+    },
+    {
+      "kind": "switch",
+      "old": "D:\\prototype1\\review\\2026-11-10_0909_sleep1109-g9-old-82bd5f21\\desktop\\p1-pay-steps-en-1440-part.png",
+      "new": "D:\\prototype1\\review\\2026-11-10_0906_sleep1109-g9-e9dd1fdd\\desktop\\p1-pay-steps-en-1440-part.png",
+      "id": "G9-en-pay-1440",
+      "part": "Pay · step numbers · computer 1440 · English",
+      "partTh": "ค่าสอน · เลขขั้นตอน · จอคอม 1440 · ภาษาอังกฤษ",
+      "where": "Admin demo.admin.a → Pay (/admin/pay)",
+      "whereTh": "แอดมิน demo.admin.a › ค่าสอน (/admin/pay)",
+      "size": "1440 · EN · อังกฤษ",
+      "note": "Expected: steps 1. Reports by class, 2. Rates, 3. Lock pay period, 4. Download, each number once. Old: \"3. 2. Lock pay period\", \"4. 3. Download\". New: as expected.",
+      "more": [
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0909_sleep1109-g9-old-82bd5f21\\desktop\\p1-pay-steps-en-1440.png",
+          "label": "Old, whole screen",
+          "labelTh": "เก่า ทั้งหน้าจอ"
+        },
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0906_sleep1109-g9-e9dd1fdd\\desktop\\p1-pay-steps-en-1440.png",
+          "label": "New, whole screen",
+          "labelTh": "ใหม่ ทั้งหน้าจอ"
+        }
+      ]
+    },
+    {
+      "kind": "switch",
+      "old": "D:\\prototype1\\review\\2026-11-10_0909_sleep1109-g9-old-82bd5f21\\desktop\\c1-class-register-tab-en-390-part.png",
+      "new": "D:\\prototype1\\review\\2026-11-10_0906_sleep1109-g9-e9dd1fdd\\desktop\\c1-class-register-tab-en-390-part.png",
+      "id": "G9-en-register-390",
+      "part": "Classes · Class register tab · phone 390 · English",
+      "partTh": "ชั้นเรียน · แท็บทะเบียนชั้นเรียน · มือถือ 390 · ภาษาอังกฤษ",
+      "where": "Admin demo.admin.a → Classes → Class register",
+      "whereTh": "แอดมิน demo.admin.a › ชั้นเรียน › ทะเบียนชั้นเรียน",
+      "size": "390 · EN · อังกฤษ",
+      "note": "Expected: the tab reads \"Class register\" (Thai \"ทะเบียนชั้นเรียน\"). Old: \"Class database\". New: as expected.",
+      "more": [
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0909_sleep1109-g9-old-82bd5f21\\desktop\\c1-class-register-tab-en-390.png",
+          "label": "Old, whole screen",
+          "labelTh": "เก่า ทั้งหน้าจอ"
+        },
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0906_sleep1109-g9-e9dd1fdd\\desktop\\c1-class-register-tab-en-390.png",
+          "label": "New, whole screen",
+          "labelTh": "ใหม่ ทั้งหน้าจอ"
+        },
+        {
+          "path": "D:\\prototype1\\review\\2026-11-10_0906_sleep1109-g9-e9dd1fdd\\desktop\\c1-class-register-tab-th-1440.png",
+          "label": "New, computer 1440 Thai",
+          "labelTh": "ใหม่ จอคอม 1440 ภาษาไทย"
+        }
+      ]
+    },
+    {
+      "id": "G9-en-teachaudit-1440",
+      "part": "Teacher opens /teach/audit · computer 1440 · English",
+      "partTh": "ครูเปิด /teach/audit · จอคอม 1440 · ภาษาอังกฤษ",
+      "where": "Teacher demo.teacher.a → type /teach/audit",
+      "whereTh": "ครู demo.teacher.a › พิมพ์ /teach/audit",
+      "kind": "switch",
+      "old": "D:\\prototype1\\review\\2026-11-10_0909_sleep1109-g9-old-82bd5f21\\desktop\\r1-teacher-audit-en-1440.png",
+      "new": "D:\\prototype1\\review\\2026-11-10_0906_sleep1109-g9-e9dd1fdd\\desktop\\r1-teacher-audit-en-1440.png",
+      "size": "1440 · EN · อังกฤษ",
+      "note": "Expected: the teacher goes to their home page. Old: an almost empty page at /teach/audit. New: the teacher home (/teach).",
+      "more": []
+    }
+  ]
+}

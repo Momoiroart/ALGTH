@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
+import { Link } from 'react-router';
 import { useAuth } from '../../auth/AuthProvider';
 import { getSupabaseClient } from '../../../lib/backend-client';
 import { familyRecordKey, loadFamily, loadFamilyClasses, type FamilyClass } from './familyRecord';
@@ -45,6 +46,11 @@ function Memberships({ actor, org, parent, child, past, locale }: { actor: strin
         {(page > 0 || query.data.mayHaveMore) && <Pager page={page} more={query.data.mayHaveMore} onChange={next => { results.current?.focus(); setPage(next); }} copy={copy} />}</>}
   </div>;
 }
+export function FamilyLinkHelp({ locale }: { locale: 'en' | 'th' }) {
+  const copy = locale === 'th' ? familyRecordTh : familyRecordEn;
+  return <div className="admin-family-note"><p>{copy.checkHelp}</p><p>{copy.checkLimit}</p>
+    <Link to="/admin/classes">{copy.openClass}</Link></div>;
+}
 function ChildMemberships(props: { actor: string; org: string; parent: string; child: string; locale: 'en' | 'th' }) {
   const [past, setPast] = useState(false);
   const copy = props.locale === 'th' ? familyRecordTh : familyRecordEn;
@@ -52,8 +58,12 @@ function ChildMemberships(props: { actor: string; org: string; parent: string; c
     <details onToggle={event => setPast(event.currentTarget.open)}><summary>{copy.past}</summary>{past && <Memberships {...props} past />}</details></>;
 }
 
-/** Mounted only by the opted-in admin account surface, keyed to actor and parent. */
-export function FamilyRecord({ parent, onClose }: { parent: string; onClose: () => void }) {
+/** Mounted only by the opted-in admin account surface, keyed to actor and parent. Card a7-families: the parent's name heads
+ * the record, New card sits beside it, and each current link shows its classes and whether it was checked. */
+export function FamilyRecord({ parent, onClose, newCard, kidClasses = {} }: {
+  parent: string; onClose: () => void; kidClasses?: Readonly<Record<string, readonly string[]>>;
+  newCard?: { label: string; disabled: boolean; onClick: () => void };
+}) {
   const auth = useAuth();
   const actor = auth.session?.user.id, org = auth.profile?.org_id;
   const allowed = !!actor && !!org && auth.roles.includes('admin');
@@ -65,16 +75,26 @@ export function FamilyRecord({ parent, onClose }: { parent: string; onClose: () 
     queryFn: async () => loadFamily(await getSupabaseClient(), org!, parent, page), retry: false, gcTime: 0 });
   if (!allowed) return null;
   const child = query.data?.children.find(row => row.id === selected) ?? query.data?.children[0];
-  return <section id={`family-record-${parent}`} className="admin-family-record" aria-busy={query.isFetching}>
-    <header><h3 tabIndex={-1} ref={heading}>{copy.title}</h3><button type="button" onClick={onClose}>{copy.close}</button></header>
+  const name = query.data?.person.display_name;
+  return <section id={`family-record-${parent}`} className="admin-family-record" aria-busy={query.isFetching} aria-label={name ? `${copy.title}: ${name}` : copy.title}>
+    <header><h3 tabIndex={-1} ref={heading}>{name ?? copy.title}</h3>
+      <div className="admin-family-actions">
+        {newCard && <button type="button" className="admin-classes-primary" disabled={newCard.disabled} onClick={newCard.onClick}>{newCard.label}</button>}
+        <button type="button" onClick={onClose}>{copy.close}</button>
+      </div></header>
     {query.isPending ? <p role="status">{copy.loading}</p> : query.isError ? <FamilyError error={query.error} copy={copy} retry={() => void query.refetch()} /> : <>
-      <div className="admin-family-person"><h4>{query.data.person.display_name}</h4><span>{status(query.data.person.status, copy)}</span>
-        <p>{copy.since} {date(query.data.person.created_at, auth.locale, copy)}</p></div>
-      <h4>{copy.children}</h4>
+      <p className="admin-family-person">{status(query.data.person.status, copy)} · {copy.since} {date(query.data.person.created_at, auth.locale, copy)}</p>
+      <h4>{copy.currentLinks}</h4>
+      <p className="admin-family-note">{copy.linkScope}</p>
+      {query.data.children.some(row => !row.checked) && <FamilyLinkHelp locale={auth.locale} />}
       {query.data.children.length ? <ul className="admin-family-children">{query.data.children.map(row => <li key={row.id}>
-        <button type="button" aria-pressed={child?.id === row.id} onClick={() => setSelected(row.id)}><strong>{row.name ?? copy.unknownChild}</strong>
-          <span>{row.username ?? copy.noLogin}</span><span>{row.verified ? copy.verified : copy.unverified}</span>{child?.id === row.id && <span className="admin-family-selected">{copy.selected}</span>}</button>
-      </li>)}</ul> : <p>{copy.noChildren}</p>}
+        <button type="button" aria-pressed={child?.id === row.id} onClick={() => setSelected(row.id)}>
+          <span className="admin-families-kids"><strong>{row.name ?? copy.unknownChild}</strong>
+            {(kidClasses[row.id] ?? []).map(cls => <span key={cls} className="admin-families-chip">{cls}</span>)}</span>
+          <span>{row.username ?? copy.noLogin}</span>
+          <small data-tone={row.checked ? undefined : 'warn'}>{row.checked ? copy.checkedOn(date(row.checked, auth.locale, copy)) : copy.notChecked}</small>
+          {child?.id === row.id && <span className="admin-family-selected">{copy.selected}</span>}</button>
+      </li>)}</ul> : <p>{page ? copy.noChildren : copy.noChildYet}</p>}
       {(page > 0 || query.data.mayHaveMore) && <Pager page={page} more={query.data.mayHaveMore} onChange={next => { heading.current?.focus(); setPage(next); setSelected(null); }} copy={copy} />}
       {child && <div className="admin-family-child"><h4>{child.name ?? copy.unknownChild}</h4>
         <ChildMemberships key={child.id} actor={actor!} org={org!} parent={parent} child={child.id} locale={auth.locale} /></div>}

@@ -82,6 +82,18 @@
 .report-present-tools button { min-height: 44px; }
 .report-nobody { --report-warn: #7a4f00; border-inline-start-color: var(--report-warn); background: #fbefd5; margin: 8px 0; }
 :root[data-theme='dark'] .report-nobody { --report-warn: #f0cd86; background: #43361a; }
+/* Card 1: lessons taught as tickable chips; a ticked chip reads as chosen (checked state, never a disabled look). */
+.report-lesson-chips { display: grid; gap: 8px; min-width: 0; margin: 0 0 12px; padding: 8px 14px 12px; border: 1px solid var(--color-border); border-radius: 14px; }
+.report-lesson-chips > .ops-muted { margin: 0; font-size: 14px; line-height: 1.6; }
+.report-lesson-group { display: flex; flex-wrap: wrap; gap: 8px; }
+.report-lesson-course { flex-basis: 100%; margin: 4px 0 0; font-size: 14px; font-weight: 700; }
+.report-lesson-group label { display: flex; align-items: center; gap: 8px; flex: 0 1 auto; max-width: 100%; min-height: 44px; padding: 8px 12px; border: 1px solid var(--color-border); border-radius: 14px; cursor: pointer; overflow-wrap: anywhere; }
+.report-lesson-group label strong { font-variant-numeric: tabular-nums; }
+.report-lesson-group label:has(input:checked) { background: var(--color-primary-soft); border-color: var(--color-primary); color: var(--color-primary); font-weight: 700; }
+.report-lesson-group label:has(input:focus-visible) { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.ops-page .report-lesson-group input[type='checkbox'] { flex: none; margin: 0; }
+.report-lesson-more { justify-self: start; }
+@media (max-width: 639px) { .report-lesson-group label { flex: 1 1 100%; } .report-lesson-more { justify-self: stretch; } }
 .report-dialog { --report-error: #b3261e; }
 :root[data-theme='dark'] .report-dialog { --report-error: #ffb4ab; }
 .report-custom-form [aria-invalid='true'] { border: 2px solid var(--report-error); }

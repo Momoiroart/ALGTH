@@ -22,7 +22,8 @@ test('restricted projection preserves exact source/column correspondence; no Sta
 
 test('dates require the specified shape and real calendar days', () => {
   assert.equal(parseClassStartDate('29feb24'), '2024-02-29');
-  for (const v of ['29feb23','31apr26','17sep2022','17/09/22','17SEP22','00jan26','32jan26','17foo22']) {
+  for (const v of ['17SEP22', '17Sep22', ' 17sep22 ']) assert.equal(parseClassStartDate(v), '2022-09-17', v);
+  for (const v of ['29feb23','31apr26','17sep2022','17/09/22','17 sep22','00jan26','32jan26','17foo22']) {
     assert.equal(parseClassStartDate(v), null, v);
   }
 });
@@ -105,6 +106,11 @@ test('malformed pupil count still holds while course mismatch is a coordinate-on
   const d = doc(); d.rows[0][8] = 'หลักสูตรอื่น'; d.rows[0][9] = '8 people';
   assert.deepEqual(mapped(d).issues.map(i=>i.code), ['PUPIL_COUNT']);
   assert.equal(mapped(d).warnings[0].code, 'COURSE_MISMATCH');
+});
+
+test('a pupil count with spaces around it maps', () => {
+  const d = doc(); d.rows[0][9] = ' 8 ';
+  assert.equal(mapped(d).records[0].pupilCount, 8);
 });
 
 test('room codes must be SY/PK/EK/Z plus a number, so swapped room and branch columns hold', () => {

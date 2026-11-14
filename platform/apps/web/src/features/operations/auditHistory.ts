@@ -1,17 +1,20 @@
 import { historyEn } from '../../i18n/history.en';
 import { historyTh } from '../../i18n/history.th';
-import { classRegisterEn } from '../../i18n/class-register.en';
-import { classRegisterTh } from '../../i18n/class-register.th';
+import { AUDIT_ACTION_KEYS, auditActionNamesEn,auditActionNamesTh, auditEntityNamesEn, auditEntityNamesTh, auditFallbackEn, auditFallbackTh } from '../../i18n/audit-actions';
 import type { Row } from './useOps';
 import { getSupabaseClient } from '../../lib/backend-client';
+import { bangkokDay } from './calendarModel';
 
 export type HistoryData = { profiles: Row[]; rooms: Row[] };
 export const historyCopy = (locale: 'en' | 'th') => locale === 'en' ? historyEn : historyTh;
-export const auditActionLabels = (locale: 'en' | 'th'): Record<string,string> => {
-  const copy = locale === 'en' ? classRegisterEn : classRegisterTh;
-  return { insert: copy.eventCreated, update: copy.eventUpdated, delete: copy.eventRemoved, ...copy.events, ...historyCopy(locale).actions };
-};
-export const auditEntityLabel = (entity: string, locale: 'en' | 'th') => (historyCopy(locale).entities as Record<string,string>)[entity] ?? entity;
+/** The one plain name of an action key (audit-actions.ts), or undefined for a key the app never named. */
+export function auditActionName(action: string, locale: 'en' | 'th'): string | undefined {
+  const names: Record<string,string> = locale === 'en' ? auditActionNamesEn : auditActionNamesTh;
+  return Object.prototype.hasOwnProperty.call(names, action) ? names[action] : undefined;
+}
+// Every known key gets a plain name; an unknown key gets a humane generic name, never the raw key.
+export const auditEntityLabel = (entity: string, locale: 'en' | 'th') =>
+  (historyCopy(locale).entities as Record<string,string>)[entity] ?? (locale === 'en' ? auditEntityNamesEn : auditEntityNamesTh)[entity] ?? (locale === 'en' ? auditFallbackEn : auditFallbackTh).entity;
 export function auditMeetingTitle(sessionId: string, data: HistoryData & { sessions: Row[]; classes: Row[] }, locale: 'en' | 'th') {
   const session = data.sessions.find(row => row.id === sessionId);
   if (!session) return historyCopy(locale).meetingUnavailable;
@@ -19,7 +22,42 @@ export function auditMeetingTitle(sessionId: string, data: HistoryData & { sessi
   const when = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : 'th-TH', { timeZone: 'Asia/Bangkok', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }).format(new Date(session.starts_at));
   return [cls?.name ?? historyCopy(locale).entities.sessions, when, data.profiles.find(row => row.id === session.teacher_id)?.display_name, data.rooms.find(row => row.id === session.room_id)?.name].filter(Boolean).join(' · ');
 }
-export const auditActionLabel = (action: string, locale: 'en' | 'th') => auditActionLabels(locale)[action] ?? action;
+export const auditActionLabel = (action: string, locale: 'en' | 'th') =>
+  auditActionName(action, locale) ?? (locale === 'en' ? auditFallbackEn : auditFallbackTh).action;
+/** The Action filter: every action the app writes today, by its plain name, in name order. Older keys are named in history but not offered. */
+export function auditActionOptions(locale: 'en' | 'th') {
+  const collator = new Intl.Collator(locale === 'en' ? 'en-GB' : 'th-TH');
+  return AUDIT_ACTION_KEYS.map(value => ({ value: value as string, label: auditActionLabel(value, locale) })).sort((a, b) => collator.compare(a.label, b.label));
+}
+/** Created, changed and removed rows of any table: their subject comes from the record type, so they fit every subject. */
+export const auditGenericActions = ['insert', 'update', 'delete'] as const;
+const isGeneric = (action: string) => (auditGenericActions as readonly string[]).includes(action);
+const payActions = ['teaching_log.pay_recalculated', 'teaching_log.mixed_pay_allocated', 'operational_course.pay_defaults_changed', 'session.pay_courses_changed'];
+const classParts = ['class', 'class_course', 'class_member', 'class_operational_course', 'session', 'sessions', 'room', 'algth', 'schedule'];
+/** The subject button an action key falls under: the same CASE as the audit_events view
+ * (migration 20261027140000), read from the key alone. Every named key writes a record type that
+ * agrees with its key, so the key decides. Undefined for insert/update/delete, which fit every subject. */
+export function auditActionSubject(action: string): string | undefined {
+  if (isGeneric(action)) return undefined;
+  const part = action.split('.')[0];
+  if (part === 'lesson_access' || action === 'class.lesson_access_bulk_set') return 'lessons';
+  if (payActions.includes(action)) return 'pay';
+  if (part === 'teaching_log' || part === 'report_reminder') return 'reports';
+  if (['registration', 'parent', 'fee', 'payment_slip'].includes(part)) return 'families';
+  if (['account', 'staff', 'person'].includes(part)) return 'accounts';
+  if (classParts.includes(part)) return 'classes';
+  return 'other';
+}
+export type AuditActionGroup = { subject: string; options: { value: string; label: string }[] };
+/** The new admin view's Action filter (Relief follow-up, 10 Nov): under a subject button only that subject's actions;
+ * under All, one group per subject in button order, then Other. Any-record actions come first with a qualified name
+ * (`anyRecord`), so no option reads a bare "Created". */
+export function auditActionGroups(locale: 'en' | 'th', subject: string | undefined, anyRecord: Record<string, string>): AuditActionGroup[] {
+  const options = auditActionOptions(locale).filter(option => !isGeneric(option.value));
+  const any = { subject: 'any', options: auditGenericActions.map(value => ({ value: value as string, label: anyRecord[value] })) };
+  const subjects = subject ? [subject] : [...auditSubjects, 'other'];
+  return [any, ...subjects.map(name => ({ subject: name, options: options.filter(option => auditActionSubject(option.value) === name) }))].filter(group => group.options.length);
+}
 export function readableAuditEvent(event: Row, data: HistoryData, locale: 'en' | 'th') {
   const copy = historyCopy(locale), detail = event.detail ?? {};
   const before = detail.from ?? detail.before ?? event.before;
@@ -64,16 +102,24 @@ export function dedupeAuditEvents(events: Row[]): Row[] {
       sessionSnapshotFields.every(key => (event.detail.after[key] ?? null) === (other.detail.to[key] ?? null)))));
 }
 
-export type AuditFilters = { action: string; actor: string; from: string; to: string; session: string };
+// Step 6: subject and lists ('1' shows list views) are read by the new admin view only.
+export type AuditFilters = { action: string; actor: string; from: string; to: string; session: string; subject?: string; lists?: string };
+/** The subject buttons; audit_events.subject also has 'other', shown only under All. */
+export const auditSubjects = ['accounts','classes','reports','pay','lessons','families'] as const;
 export const auditPageSize = 25;
 const uuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export function validAuditFilters(filters: AuditFilters) {
   const date = (s: string) => !s || /^\d{4}-\d{2}-\d{2}$/.test(s) && Number.isFinite(Date.parse(s)) && new Date(s).toISOString().slice(0,10) === s;
-  return (!filters.session || uuid.test(filters.session)) && (!filters.actor || uuid.test(filters.actor)) && date(filters.from) && date(filters.to) && (!filters.from || !filters.to || filters.from <= filters.to);
+  return (!filters.session || uuid.test(filters.session)) && (!filters.actor || uuid.test(filters.actor)) && date(filters.from) && date(filters.to) && (!filters.from || !filters.to || filters.from <= filters.to)
+    && (!filters.subject || (auditSubjects as readonly string[]).includes(filters.subject)) && (!filters.lists || filters.lists === '1');
 }
-export async function loadAuditPage(client: Awaited<ReturnType<typeof getSupabaseClient>>, org: string, filters: AuditFilters, page: number) {
+/** `changes` is the new admin view: it reads audit_events, filters by subject and hides list views unless asked. */
+export async function loadAuditPage(client: Awaited<ReturnType<typeof getSupabaseClient>>, org: string, filters: AuditFilters, page: number, changes = false) {
   if (!org || !validAuditFilters(filters)) throw new Error('invalid');
-  let query = client.from('audit_log').select('id,org_id,created_at,actor_id,action,entity,entity_id,detail').eq('org_id', org);
+  let query = client.from(changes ? 'audit_events' : 'audit_log').select(`id,org_id,created_at,actor_id,action,entity,entity_id,detail${changes ? ',subject' : ''}`).eq('org_id', org);
+  const hideLists = changes && !filters.lists;
+  if (changes && filters.subject) query = query.eq('subject', filters.subject);
+  if (hideLists) query = query.eq('list_view', false);
   if (filters.session) query = query.eq('entity', 'sessions').eq('entity_id', filters.session);
   if (filters.action) query = query.eq('action', filters.action);
   if (filters.actor) query = query.eq('actor_id', filters.actor);
@@ -104,5 +150,12 @@ export async function loadAuditPage(client: Awaited<ReturnType<typeof getSupabas
     if (match.error) throw new Error('load');
     return !!match.data?.length;
   }));
-  return { rows: pageRows.filter((_,index) => !hidden[index]), hasNext: (result.data?.length ?? 0) > auditPageSize };
+  let hiddenToday = 0;
+  if (hideLists) {
+    const lists = await client.from('audit_events').select('id', { count: 'exact', head: true }).eq('org_id', org).eq('list_view', true)
+      .gte('created_at', `${bangkokDay(new Date())}T00:00:00+07:00`);
+    if (lists.error) throw new Error('load');
+    hiddenToday = lists.count ?? 0;
+  }
+  return { rows: pageRows.filter((_,index) => !hidden[index]), hasNext: (result.data?.length ?? 0) > auditPageSize, hiddenToday };
 }

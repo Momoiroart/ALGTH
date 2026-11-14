@@ -16,8 +16,8 @@ export const hkicoSc1L2: PyStepsLesson = {
   language: 'scratch',
   title: { en: 'Direction, move and turn', th: 'ทิศทาง การเดิน และการหมุน' },
   story: {
-    en: 'The keeper\'s sprite starts in the middle, pointing right. \'move\' walks it the way it points. Each turn changes where it points.',
-    th: 'ตัวละครของผู้ดูแลเริ่มที่กลางเวที หันไปทางขวา \'move\' พาตัวละครเดินไปทางที่หันอยู่ และทุกครั้งที่หมุน ทิศที่หันก็จะเปลี่ยน',
+    en: 'Pong, the sprite, starts in the middle, pointing right. \'move\' walks Pong the way it points. Each turn changes where it points.',
+    th: 'ป๋องเป็นตัวละคร (sprite) ที่เริ่มอยู่กลางเวที หันไปทางขวา \'move\' พาป๋องเดินไปทางที่หันอยู่ และทุกครั้งที่หมุน ทิศที่หันก็จะเปลี่ยน',
   },
   steps: [
     {
@@ -28,6 +28,18 @@ export const hkicoSc1L2: PyStepsLesson = {
       prompt: {
         en: 'Have a guess. This one has no points. Read the blocks from top to bottom. What does the sprite say?\nYou have the program\'s blocks and the answer cards.\nYour card should match everything the sprite says, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: what \'turn right\' does to the direction.',
         th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน อ่านบล็อกจากบนลงล่าง แล้วทายว่าตัวละครพูดว่าอะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับทุกอย่างที่ตัวละครพูด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: \'turn right\' ทำให้ทิศของตัวละครเปลี่ยนอย่างไร',
+      },
+      task: {
+        chip: { en: 'Guess · turn right', th: 'ลองทาย · turn right' },
+        look: 'blocks',
+        goal: { en: 'What does the sprite say? Have a guess.', th: 'ตัวละครพูดว่าอะไร ลองทายดู' },
+        steps: [
+          { en: 'Read the blocks from top to bottom.', th: 'อ่านบล็อกจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'You picked 1 card and pressed [Check].', th: 'เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว' },
+        why: { en: 'You\'ll see what \'turn right\' does to the direction.', th: 'จะได้เห็นว่า \'turn right\' ทำให้ทิศของตัวละครเปลี่ยนยังไง' },
       },
       ask: {
         kind: 'choice',
@@ -83,6 +95,18 @@ export const hkicoSc1L2: PyStepsLesson = {
         en: '1) Press \'Next line\' until the program finishes. Watch x position, y position and direction.\n2) Tick the 2 true sentences.\nYou have the program\'s blocks and 4 sentences about it.\nYou\'re done when your 2 ticks match what the program did.\nThen press \'Check\'.\nYou\'ll learn: which way \'move\' walks the sprite.',
         th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วดู x position, y position และ direction\n2) ติ๊ก 2 ข้อที่ถูก\nบนจอมีบล็อกของโปรแกรมและประโยค 4 ข้อ\nเสร็จเมื่อ 2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำจริง\nแล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: \'move\' พาตัวละครเดินไปทางไหน',
       },
+      task: {
+        chip: { en: 'Learn · move', th: 'เรียนรู้ · move' },
+        look: 'next',
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        steps: [
+          { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
+          { en: 'Watch direction, then x and y.', th: 'ดู direction แล้วดู x กับ y' },
+          { en: 'Tick 2, then press [Check].', th: 'ติ๊ก 2 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your 2 ticks match what the program did.', th: '2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ' },
+        why: { en: 'You\'ll see which way \'move\' walks the sprite.', th: 'จะได้รู้ว่า \'move\' พาตัวละครเดินไปทางไหน' },
+      },
       hint: {
         en: 'Look at direction in the table. \'move\' goes the way the sprite points.',
         th: 'ดู direction ในตาราง \'move\' จะเดินไปทางที่ตัวละครหันอยู่',
@@ -136,6 +160,18 @@ export const hkicoSc1L2: PyStepsLesson = {
       prompt: {
         en: 'Read the blocks from top to bottom. What does the sprite say?\nYou have the program\'s blocks and the answer cards.\nYour card should match everything the sprite says, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: to follow the direction through a \'turn right\' block.',
         th: 'อ่านบล็อกจากบนลงล่าง แล้วตอบว่าตัวละครพูดว่าอะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับทุกอย่างที่ตัวละครพูด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ไล่ค่าทิศของตัวละครหลังบล็อก \'turn right\'',
+      },
+      task: {
+        chip: { en: 'Practise · turn right', th: 'ฝึก · turn right' },
+        look: 'blocks',
+        goal: { en: 'What does the sprite say?', th: 'ตัวละครพูดว่าอะไร' },
+        steps: [
+          { en: 'Read the blocks from top to bottom.', th: 'อ่านบล็อกจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches every line it says.', th: 'ข้อที่เลือกตรงกับทุกบรรทัดที่พูด' },
+        why: { en: 'You\'ll follow the direction through a \'turn right\' block.', th: 'จะได้ไล่ทิศของตัวละครหลังบล็อก \'turn right\'' },
       },
       hint: {
         en: 'Scratch keeps a direction between -179 and 180. What happens when it goes past 180?',
@@ -194,6 +230,18 @@ export const hkicoSc1L2: PyStepsLesson = {
         en: 'Read the blocks from top to bottom. What does the sprite say?\nYou have the program\'s blocks and the answer cards.\nYour card should match everything the sprite says, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: to track x, y and direction through turns.',
         th: 'อ่านบล็อกจากบนลงล่าง แล้วตอบว่าตัวละครพูดว่าอะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับทุกอย่างที่ตัวละครพูด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ตามดู x, y และ direction ตอนตัวละครหมุน',
       },
+      task: {
+        chip: { en: 'Practise · turn left', th: 'ฝึก · turn left' },
+        look: 'blocks',
+        goal: { en: 'What does the sprite say?', th: 'ตัวละครพูดว่าอะไร' },
+        steps: [
+          { en: 'Read the blocks from top to bottom.', th: 'อ่านบล็อกจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches every line it says.', th: 'ข้อที่เลือกตรงกับทุกบรรทัดที่พูด' },
+        why: { en: 'You\'ll track x, y and direction through turns.', th: 'จะได้ตามดู x, y และ direction ตอนตัวละครหมุน' },
+      },
       hint: {
         en: 'Write x, y and direction down after every block. If the sprite points right and turns left, it points up.',
         th: 'จด x, y และ direction หลังแต่ละบล็อก ถ้าหันขวาอยู่แล้วหมุนซ้าย ตัวละครจะหันขึ้น',
@@ -251,6 +299,18 @@ export const hkicoSc1L2: PyStepsLesson = {
         en: 'Imagine one block is different (you don\'t edit the blocks): \'point in direction 90\' becomes \'point in direction -90\'. What does the sprite say?\nYou have the blocks before the change and the answer cards.\nYour card should match everything the sprite says after the change, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: how the direction decides where \'move\' goes.',
         th: 'ลองนึกว่ามีบล็อกเปลี่ยนไป 1 อัน (ไม่ต้องแก้บล็อกจริง): \'point in direction 90\' เปลี่ยนเป็น \'point in direction -90\' แล้วตอบว่าตัวละครพูดว่าอะไร\nบนจอมีบล็อกแบบก่อนเปลี่ยนและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับทุกอย่างที่ตัวละครพูดหลังเปลี่ยนบล็อก เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ทิศที่หันอยู่กำหนดว่า \'move\' จะพาไปทางไหน',
       },
+      task: {
+        chip: { en: 'Practise · replace a block', th: 'ฝึก · เปลี่ยนบล็อก' },
+        look: 'blocks',
+        goal: { en: '1 block changes. What will the sprite say?', th: 'ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ตัวละครจะพูดว่าอะไร' },
+        steps: [
+          { en: 'Find \'point in direction 90\'.', th: 'หา \'point in direction 90\'' },
+          { en: 'Imagine it is \'point in direction -90\'.', th: 'นึกว่าบล็อกนั้นเป็น \'point in direction -90\'' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches the changed program.', th: 'ข้อที่เลือกตรงกับโปรแกรมที่เปลี่ยนแล้ว' },
+        why: { en: 'You\'ll see how the direction decides where \'move\' goes.', th: 'จะได้เห็นว่าทิศที่หันอยู่กำหนดว่า \'move\' พาไปทางไหน' },
+      },
       hint: { en: '-90 means pointing left.', th: '-90 คือหันไปทางซ้าย' },
       ask: {
         kind: 'choice',
@@ -301,6 +361,18 @@ export const hkicoSc1L2: PyStepsLesson = {
         en: 'Fix the blocks. The sprite should walk down 50 and come back up, so it says 0. But it says -50.\nYou have 5 blocks: point down, move 50, turn, move 50, then say y position.\nYou\'re done when the sprite says 0. The screen\'s last line shows where it stops, in the form \'x: …, y: …, direction: …\', and \'Check\' compares that line too.\nPress \'Run\' to watch the stage, then press \'Check\'.\nYou\'ll learn: which turn makes the sprite face the way you want.',
         th: 'แก้บล็อกให้ถูก ตัวละครควรเดินลง 50 แล้วเดินกลับขึ้นมา จึงควรพูดว่า 0 แต่ตอนนี้พูดว่า -50\nบนจอมีบล็อก 5 อัน: หันลง เดิน 50 หมุน เดิน 50 แล้วพูด y position\nเสร็จเมื่อตัวละครพูดว่า 0 บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน ในรูป \'x: …, y: …, direction: …\' และ \'ตรวจคำตอบ\' จะเทียบบรรทัดนี้ด้วย\n{learner} กด \'รัน\' ดูเวทีก่อน แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: หมุนแบบไหนตัวละครจึงหันไปทางที่ต้องการ',
       },
+      task: {
+        chip: { en: 'Fix · turn right', th: 'แก้บั๊ก · turn right' },
+        look: 'say',
+        goal: { en: 'Make the sprite say 0. Now it says -50.', th: 'ทำให้ตัวละครพูดว่า 0 (ตอนนี้พูดว่า -50)' },
+        steps: [
+          { en: 'Press [Run] and watch the stage.', th: 'กด [รัน] แล้วดูเวที' },
+          { en: 'Fix the number in the turn block.', th: 'แก้ตัวเลขในบล็อกที่หมุน' },
+          { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'The sprite says 0.', th: 'ตัวละครพูดว่า 0' },
+        why: { en: 'You\'ll see which turn makes the sprite face the way you want.', th: 'จะได้รู้ว่าหมุนแบบไหนตัวละครจึงหันไปทางที่ต้องการ' },
+      },
       hint: {
         en: 'After walking down (direction 180), which turn makes it face up (direction 0)?',
         th: 'หลังเดินลง (direction 180) ต้องหมุนเท่าไรจึงจะหันขึ้นบน (direction 0)',
@@ -320,6 +392,18 @@ export const hkicoSc1L2: PyStepsLesson = {
       prompt: {
         en: 'Point the sprite up, move 60, turn right 90 degrees and move 40. Then make it say its x position, and then its y position.\nYou have one \'point in direction 0\' block to start from.\nYou\'re done when the sprite says 40, then 60. The screen\'s last line shows where it stops, in the form \'x: …, y: …, direction: …\', and \'Check\' compares that line too.\nBuild it with blocks, press \'Run\' to try it, then press \'Check\'.\nYou\'ll learn: to steer the sprite with directions and turns.',
         th: 'ให้ตัวละครหันขึ้นบน เดิน 60 หมุนขวา 90 องศา แล้วเดิน 40 จากนั้นพูด x position ตามด้วย y position\nบนจอมีบล็อก \'point in direction 0\' ให้เริ่ม 1 อัน\nเสร็จเมื่อตัวละครพูดว่า 40 แล้ว 60 บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน ในรูป \'x: …, y: …, direction: …\' และ \'ตรวจคำตอบ\' จะเทียบบรรทัดนี้ด้วย\n{learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: บังคับตัวละครด้วยทิศและการหมุน',
+      },
+      task: {
+        chip: { en: 'Write · move and turn', th: 'เขียนเอง · move และ turn' },
+        look: 'blocks',
+        goal: { en: 'Walk the sprite up 60, turn right, walk 40.', th: 'ให้ตัวละครเดินขึ้น 60 แล้วหมุนขวาและเดิน 40' },
+        steps: [
+          { en: 'Build on the \'point in direction 0\' block.', th: 'ต่อจากบล็อก \'point in direction 0\'' },
+          { en: 'Then say x position, then y position.', th: 'แล้วพูด x position ตามด้วย y position' },
+          { en: 'Press [Run], then [Check].', th: 'กด [รัน] แล้ว [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'The sprite says 40, then 60.', th: 'ตัวละครพูดว่า 40 แล้ว 60' },
+        why: { en: 'You\'ll steer the sprite with directions and turns.', th: 'จะได้บังคับตัวละครด้วยทิศและการหมุน' },
       },
       hint: {
         en: '\'point in direction 0\' faces up. After \'turn right 90\' it faces right, so the next move changes x.',
@@ -341,6 +425,18 @@ export const hkicoSc1L2: PyStepsLesson = {
       prompt: {
         en: 'Challenge, in the HKICO style! Read the blocks from top to bottom. What does the sprite say?\nYou have the program\'s blocks and the answer cards.\nYour card should match everything the sprite says, line by line.\nPick 1, then press \'Check\'.\nStuck? Open \'Hint 1\' below.\nYou\'ll learn: to track place and direction through several turns.',
         th: 'โจทย์ท้าทายแบบ HKICO! อ่านบล็อกจากบนลงล่าง แล้วตอบว่าตัวละครพูดว่าอะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับทุกอย่างที่ตัวละครพูด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nติดตรงไหน เปิด \'คำใบ้ 1\' ด้านล่างได้เลย\nสิ่งที่จะได้เรียนรู้: ตามดูตำแหน่งและทิศตอนตัวละครหมุนหลายครั้ง',
+      },
+      task: {
+        chip: { en: 'Challenge · many turns', th: 'ท้าทาย · หมุนหลายครั้ง' },
+        look: 'blocks',
+        goal: { en: 'HKICO style: what does the sprite say?', th: 'แบบ HKICO: ตัวละครพูดว่าอะไร' },
+        steps: [
+          { en: 'Write x, y and direction after each block.', th: 'จด x, y และ direction หลังแต่ละบล็อก' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches every line it says.', th: 'ข้อที่เลือกตรงกับทุกบรรทัดที่พูด' },
+        why: { en: 'You\'ll track place and direction through several turns.', th: 'จะได้ตามดูตำแหน่งและทิศตอนตัวละครหมุนหลายครั้ง' },
       },
       ask: {
         kind: 'choice',

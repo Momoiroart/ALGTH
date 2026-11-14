@@ -1,25 +1,31 @@
 import { LearnerLink as Link } from './LearnerLink';
 import { useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { useParams, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ChevronLeft, CloudCheck, Ellipsis } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, CloudCheck, Ellipsis, Lock } from 'lucide-react';
+import { IslandBadge, LessonTopBar, SaveState, Skeleton } from '@algorithmics/ui';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseClient } from '../../lib/backend-client';
 import { registerPendingSave, trackVisitSaves, visitSavesSettled } from '../../lib/pending-saves';
 import { LessonSoundToggle } from '../shell/DevicePreferences';
 import { useDevicePrefs } from '../../lib/devicePrefs';
 import { TourHelp } from '../shell/PageTour';
+import { useTopbarSlot, useWide } from '../shell/TopbarSlot';
 import { useAuth } from '../auth/AuthProvider';
 import { DataState } from './StudentHome';
+import { LessonLoading, lessonLoadingCopy } from '@algorithmics/posn/loading';
 import { useStudentCopy } from './copy';
 import { awardSpoken, LessonCelebration, LessonFinished, type Award } from './LessonCelebration';
 import { backLink, courseMapKey, finishStep, useCourseMap } from './courseMap';
-import { finishScope, freshMap, isMastered, lessonLink, moduleFinish } from './courseMapModel';
+import { finishScope, freshMap, isMastered, lessonLink, moduleFinish, topBarNext } from './courseMapModel';
 import { LessonBurst, ModuleBurst } from './v2/Bursts';
 import { players, type Evidence, type PlayerModule } from './players';
 
 type Progress = { draft_code: string; hints_used: number; answer_revealed: boolean; clean_retry_at?: string|null; retry_started_at?: string|null; retry_revealed?: boolean; attempts: number; status: 'started'|'completed'; content_version: string; updated_at: string };
-export type SavedState = { id: string; slug: string; kind: string; content_version: string; progress: Progress|null; prediction: 'pass'|'more'|'unsure'|null; note: string };
+/** HKICO lessons (and the fastx f150/f160 exam lessons) open in the rebuilt 3-zone screen with the kit's top bar. */
+const HKICO_LESSON = /^(hkico-|f160|f150)/;
+export type SavedState = { id: string; slug: string; kind: string; content_version: string; xp_reward?: number|null; progress: Progress|null; prediction: 'pass'|'more'|'unsure'|null; note: string };
 /**
  * The cached lesson once complete_lesson has answered: marked completed, so coming straight back to it shows the
  * finished bar at once (Relief 11:47 P3 #6), as changeNote keeps the note. A lesson cached without a progress row gets
@@ -154,7 +160,7 @@ export default function LessonPage() {
     // A note or draft sent on leaving a moment ago must land first, or this read gets the older row (learning :114).
     await visitSavesSettled(`${user}:${lessonId}`);
     const [lesson, progress, prediction, note] = await Promise.all([
-      client.from('lessons').select('id,slug,kind,content_version').eq('id',lessonId).maybeSingle(),
+      client.from('lessons').select('id,slug,kind,content_version,xp_reward').eq('id',lessonId).maybeSingle(),
       lessonProgress(client,user,lessonId),
       client.from('predictions').select('answer').eq('student_id',user).eq('lesson_id',lessonId).maybeSingle(),
       client.from('notebook_entries').select('body').eq('student_id',user).eq('lesson_id',lessonId).maybeSingle(),
@@ -166,14 +172,36 @@ export default function LessonPage() {
   const kind = query.data?.kind ?? ''; const known = Object.hasOwn(players, kind);
   const player = useQuery({ queryKey: ['lesson-player', kind], enabled: known, staleTime: Infinity, gcTime: Infinity, queryFn: () => players[kind]() });
   // Never open from a row read before this visit (a late save can refill the cache): wait for this visit's own read.
-  if (query.isPending || !query.isFetchedAfterMount || (known && player.isPending)) return <DataState loading/>;
+  if (query.isPending || !query.isFetchedAfterMount || (known && player.isPending)) {
+    // P1-B: once the row says this is an HKICO lesson, the wait is the lesson's own frame (top bar, 3 zones); before that,
+    // the kit's rings with the words (nothing for the first 200 ms).
+    const hkico = !query.isPending && query.isFetchedAfterMount && query.data?.kind === 'trace' && HKICO_LESSON.test(query.data.slug);
+    return hkico ? <LessonWaiting key={lessonId} lessonId={lessonId}/> : <LessonLoading key={lessonId} locale={auth.locale}/>;
+  }
   if (query.isError || player.isError) return <DataState error retry={() => { void query.refetch(); void player.refetch(); }}/>;
   const source = query.data && player.data?.find(query.data.slug);
   if (!query.data || !source || !player.data) return <><Link to={backLink(undefined, params.get('class') ?? '', lessonId, { course: params.get('course'), unit: params.get('unit') })}>← {t.myLessons}</Link><DataState empty={t.notOpen}/></>;
   return <SavedLesson key={`${auth.session!.user.id}:${lessonId}`} saved={query.data} lesson={source} Player={player.data.Player} finishInResult={!!player.data.finishInResult}/>;
 }
+/**
+ * P1-B: an HKICO lesson whose player is still coming. The kit's top bar is already there (Exit lesson works, the title is
+ * a shimmer bar that says what is loading), in the app bar from 1024 px as the lesson's own bar will be, and under it the
+ * lesson's 3-zone frame (LessonLoading frame). Nothing here saves or claims a save.
+ */
+function LessonWaiting({ lessonId }: { lessonId: string }) {
+  const auth = useAuth(); const t = useStudentCopy(); const [params] = useSearchParams();
+  const topbar = useTopbarSlot(); const wide = useWide();
+  const words = lessonLoadingCopy[auth.locale];
+  const back = backLink(undefined, params.get('class') ?? '', lessonId, { course: params.get('course'), unit: params.get('unit') });
+  const header = <LessonTopBar label={t.lessonBar}
+    start={<><Link className="kit-exit" to={back}><ChevronLeft size={22} strokeWidth={2.25} aria-hidden="true"/><span className="kit-exit-label">{t.exitLesson}</span></Link><div className="kit-lesson-title" data-loading=""><Skeleton shape="text" lines={1} label={words.loadingTitle}/></div></>}
+    steps={<div className="lesson-steps"/>}/>;
+  return <div className="lesson-page" data-tour-course="trace" aria-busy="true">{topbar && wide ? createPortal(header, topbar) : header}<LessonLoading locale={auth.locale} frame/></div>;
+}
 function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedState; lesson: NonNullable<ReturnType<PlayerModule['find']>>; Player: PlayerModule['Player']; finishInResult: boolean }) {
   const auth = useAuth(); const t = useStudentCopy(); const queries = useQueryClient(); const [params] = useSearchParams(); const { look } = useDevicePrefs();
+  // A4 (Relief 30 Oct 18:45 #2): from 1024 px a step lesson's header sits in the app bar and holds the stepper (topSlot).
+  const topbar = useTopbarSlot(); const wide = useWide(); const [steps, setSteps] = useState<HTMLElement | null>(null);
   const draftKey = `algorithmics.draft.${auth.session!.user.id}.${saved.id}`;
   const [initialCode] = useState(() => {
     let local: unknown = null;
@@ -199,6 +227,7 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   const [doneAt, setDoneAt] = useState(0);
   const finishedAs = saved.progress?.status === 'completed' ? (isMastered(saved.progress) ? 'mastered' : 'completed') : null;
   // Also when the lesson's link carries no topic (a bare URL): Back then still finds its lesson list (Relief 01:58 P3).
+  const kitBar = saved.kind === 'trace' && HKICO_LESSON.test(saved.slug);
   const map = useCourseMap({ enabled: !!award || !!finishedAs || !params.get('unit') });
   const picked = params.get('class') ?? '';
   const { next, classId, topic } = finishStep(map, doneAt, picked, saved.id);
@@ -321,8 +350,27 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   const quiet = look && !error;
   const saveNotice = <span className="save-notice" role="status" data-state={error ? 'error' : saving || pending ? 'saving' : 'saved'}>{quiet && <CloudCheck size={22} aria-hidden="true"/>}<span className={quiet ? 'lesson-sr-only' : undefined}>{error ? t.notSaved : saving || pending ? t.saving : t.saved}</span></span>;
   const saveAgain = error&&<button onClick={()=>{pendingCode.current=lastCode.current;void flush();}}>{t.trySaveAgain}</button>;
-  const header = look
-    ? <header className="lesson-header lesson-header-v2"><Link to={backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') })} aria-label={t.myLessons}><ChevronLeft size={24} aria-hidden="true"/></Link><h1>{lesson.title[auth.locale]}</h1>{saveNotice}{saveAgain}<details className="lesson-more"><summary aria-label={t.lessonMore} data-cue="select"><Ellipsis size={22} aria-hidden="true"/></summary><div><LessonSoundToggle/><TourHelp lesson/></div></details></header>
-    : <header className="lesson-header"><Link to={backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') })}><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1><LessonSoundToggle/><TourHelp lesson/>{saveNotice}{saveAgain}</header>;
-  return <div className="lesson-page" data-tour-course={saved.kind}>{header}{burst}{finishInResult&&<p className="lesson-sr-only" role="status">{spoken}</p>}{award ? !finishInResult && celebration : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={classId} topic={topic} locale={auth.locale}/>}<Player slug={saved.slug} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialCleanRetry={saved.progress?.clean_retry_at!=null} initialRetry={retryOpen(saved.progress)} initialAttempts={saved.progress?.attempts} initialCompleted={saved.progress?.status==='completed'} initialPrediction={saved.prediction} learnerName={auth.profile?.display_name} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={hint} onRun={recordRun} onCheckStep={(step,answer)=>enqueue(()=>rpc('check_lesson_step',{p_lesson_id:saved.id,p_step:step,p_answer:answer}))} onRevealStep={step=>enqueue(()=>rpc('reveal_lesson_step',{p_lesson_id:saved.id,p_step:step}))} onCaseInputs={step=>enqueue(()=>rpc('code_case_inputs',{p_lesson_id:saved.id,p_step:step})).then(cases=>(cases as {id:string;input:string}[]).map(each=>({id:each.id,input:each.input?each.input.split('\n'):[]})))} onCheckCases={(step,code,outputs)=>enqueue(()=>rpc('check_code_cases',{p_lesson_id:saved.id,p_step:step,p_code:code,p_outputs:outputs}))} onComplete={complete} onRetry={retry} finishSlot={finishInResult ? celebration : undefined}/></div>;
+  const back = backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') });
+  // One place for the lesson's steps (the player portals its stepper into it), in whichever header this lesson has.
+  const stepsSlot = <div className="lesson-steps" ref={setSteps}/>;
+  const more = <details className="lesson-more"><summary aria-label={t.lessonMore} data-cue="select"><Ellipsis size={22} strokeWidth={2.25} aria-hidden="true"/></summary><div><LessonSoundToggle/><TourHelp lesson/></div></details>;
+  // P1 rebuild (mock/t1-lesson.png): an HKICO lesson gets the kit's 56 px top bar: Exit lesson, the island badge with the
+  // title, the steps in the middle, then Saved, More and (once there is one) Next lesson.
+  // Next lesson stays in the bar (the mock's right end): locked until this lesson is finished, then open (topBarNext).
+  const barState = topBarNext(!!(award || finishedAs), next);
+  const barNext = barState === 'open' && next.kind === 'next'
+    ? <Link className="lf-btn lf-btn-main kit-next" data-cue="select" to={lessonLink(next.lesson.id, classId, next.lesson)}><span className="lf-btn-label">{t.nextLesson}</span><span className="lf-btn-icon" aria-hidden="true"><ChevronRight size={20} strokeWidth={2.25}/></span></Link>
+    : barState === null ? null
+    : <button type="button" className="lf-btn kit-next" aria-disabled="true" aria-describedby={`${saved.id}-next-locked`}><span className="lf-btn-icon" aria-hidden="true"><Lock size={18} strokeWidth={2.25}/></span><span className="lf-btn-label">{t.nextLesson}</span><span id={`${saved.id}-next-locked`} className="lesson-sr-only">{t.nextLocked}</span></button>;
+  const header = kitBar
+    ? <LessonTopBar label={t.lessonBar}
+      start={<><Link className="kit-exit" to={back}><ChevronLeft size={22} strokeWidth={2.25} aria-hidden="true"/><span className="kit-exit-label">{t.exitLesson}</span></Link><h1 className="kit-lesson-title"><IslandBadge island="desert">{lesson.title[auth.locale]}</IslandBadge></h1></>}
+      steps={stepsSlot}
+      end={<><SaveState status={error ? 'error' : saving || pending ? 'saving' : 'saved'}>{error ? t.notSaved : saving || pending ? t.saving : t.saved}</SaveState>{saveAgain}{more}{barNext}</>}/>
+    : look
+    ? <header className="lesson-header lesson-header-v2"><Link to={backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') })} aria-label={t.myLessons}><ChevronLeft size={24} aria-hidden="true"/></Link><h1>{lesson.title[auth.locale]}</h1>{stepsSlot}{saveNotice}{saveAgain}<details className="lesson-more"><summary aria-label={t.lessonMore} data-cue="select"><Ellipsis size={22} aria-hidden="true"/></summary><div><LessonSoundToggle/><TourHelp lesson/></div></details></header>
+    : <header className="lesson-header"><Link to={backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') })}><ArrowLeft size={18}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1>{stepsSlot}<LessonSoundToggle/><TourHelp lesson/>{saveNotice}{saveAgain}</header>;
+  // The Owner 30 Oct 20:23 (Relief 31 Oct 00:38 a): the retractable verdict tray goes on to the next lesson too, once this one is finished.
+  const nextLesson = next.kind === 'next' ? <Link className="trace-btn py-tray-next py-tray-lesson" data-cue="select" to={lessonLink(next.lesson.id, classId, next.lesson)}>{t.nextLesson}<ChevronRight size={20} aria-hidden="true"/></Link> : undefined;
+  return <div className="lesson-page" data-tour-course={saved.kind}>{topbar && wide && saved.kind === 'trace' ? createPortal(header, topbar) : header}{burst}{finishInResult&&<p className="lesson-sr-only" role="status">{spoken}</p>}{award ? !finishInResult && celebration : finishedAs && <LessonFinished state={finishedAs} t={t} next={next} classId={classId} topic={topic} locale={auth.locale}/>}<Player slug={saved.slug} locale={auth.locale} initialCode={initialCode} initialHints={saved.progress?.hints_used} initialAnswerRevealed={saved.progress?.answer_revealed} initialCleanRetry={saved.progress?.clean_retry_at!=null} initialRetry={retryOpen(saved.progress)} initialAttempts={saved.progress?.attempts} initialCompleted={saved.progress?.status==='completed'} initialPrediction={saved.prediction} learnerName={auth.profile?.display_name} points={saved.xp_reward ?? undefined} note={note} onNoteChange={changeNote} onProgress={changeCode} onPredict={choice=>{void enqueue(()=>rpc('record_prediction',{p_lesson_id:saved.id,p_answer:{choice}})).catch(()=>undefined);}} onHint={hint} onRun={recordRun} onCheckStep={(step,answer)=>enqueue(()=>rpc('check_lesson_step',{p_lesson_id:saved.id,p_step:step,p_answer:answer}))} onRevealStep={step=>enqueue(()=>rpc('reveal_lesson_step',{p_lesson_id:saved.id,p_step:step}))} onCaseInputs={step=>enqueue(()=>rpc('code_case_inputs',{p_lesson_id:saved.id,p_step:step})).then(cases=>(cases as {id:string;input:string}[]).map(each=>({id:each.id,input:each.input?each.input.split('\n'):[]})))} onCheckCases={(step,code,outputs)=>enqueue(()=>rpc('check_code_cases',{p_lesson_id:saved.id,p_step:step,p_code:code,p_outputs:outputs}))} onComplete={complete} onRetry={retry} finishSlot={finishInResult ? celebration : undefined} nextLesson={nextLesson} topSlot={steps}/></div>;
 }

@@ -16,6 +16,7 @@ import { Avatar } from './Avatar';
 import { Onboarding } from './Onboarding';
 import { PracticePapers } from './PracticePapers';
 import { TrapDeck } from './TrapDeck';
+import { trapDeck } from './trapDeckModel';
 import { WorldPlaces } from './WorldPlaces';
 import { countLessons, learnsElsewhere, mapLink, nextLesson, useCourseMap, withClass } from './courseMap';
 import { courseSelection } from './courseMapModel';
@@ -24,6 +25,8 @@ import { useStudentCopy } from './copy';
 import { useHighlights } from './highlights';
 import { useNewRewards } from './rewardMotion';
 import { StudentLobby } from './StudentLobby';
+import { isDesertCourse } from './chart/desertPlaces';
+import { HkicoExpedition } from './expedition/HkicoExpedition';
 import './student.css';
 import './meMotion.css';
 
@@ -56,11 +59,16 @@ function CourseMapView() {
   if (learnsElsewhere(map)) return <LearnsElsewhere t={t}/>;
   const { classId, courses, course, modules, activeModule, source } = courseSelection(map, params);
   const pickClass = (id: string) => setParams(current => withClass(current, id), { replace: true });
+  const hasPractice = course?.slug === 'posn';
+  const hasReview = trapDeck(source).total > 0;
   const lessons = source.filter(lesson => lesson.moduleId === activeModule);
   const counts = countLessons(lessons);
   const unitTitle = (id: string) => { const module = map.modules.find(item => item.id === id); return module ? module.title[auth.locale] || module.title.en : ''; };
   const current = nextLesson(source);
   const friend = dockFriend(course?.slug, activeModule || current?.moduleId);
+  // P2 + P10 (Owner 13 Nov GO): an HKICO course is one page, Pong's expedition; ?unit= opens that stop in place.
+  const desert = !!course && isDesertCourse(course.slug);
+  const unitView = !!activeModule && !desert;
   return <div className="course-map island-course-map">
     <aside className="course-map-side">
       {map.classes.length > 1 && <label className="course-map-class">{t.className}<select value={classId} onChange={event => pickClass(event.target.value)}><option value="">{t.allClasses}</option>{map.classes.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
@@ -73,13 +81,14 @@ function CourseMapView() {
           : <CourseDestinations courses={courses} modules={map.modules} lessons={classId ? map.byClass.get(classId) ?? [] : map.lessons} classId={classId} locale={auth.locale} t={t}/>) : <>
       {/* One back control, one level up (Owner Image #3, 23 Oct): from a unit to the island map, from the map to the courses. */}
       <nav className="course-selection-bar" aria-label={t.courseName}>
-        <MapLink className="course-back" to={activeModule ? mapLink(classId, '', course.id) : mapLink(classId)}>
-          <span className="course-back-icon" aria-hidden="true"><ChevronLeft size={20}/></span>{activeModule ? t.backToIslands : t.backToCourses}
+        <MapLink className="course-back" to={unitView ? mapLink(classId, '', course.id) : mapLink(classId)}>
+          <span className="course-back-icon" aria-hidden="true"><ChevronLeft size={20}/></span>{unitView ? t.backToIslands : t.backToCourses}
         </MapLink>
         <span className="course-selected-title">{course.title[auth.locale] || course.title.en}</span>
       </nav>
-      {!activeModule && <IslandChart key={course.id} modules={modules} lessons={source} active="" classId={classId} courseId={course.id} learner={auth.session?.user.id ?? ''} locale={auth.locale} friend={friend} t={t}/>}
-      {activeModule && <section className="course-map-unit" aria-labelledby="unit-heading">
+      {desert && <HkicoExpedition key={course.id} modules={modules} lessons={source} classId={classId} courseId={course.id} courseSlug={course.slug} unit={activeModule || ''} kind={courseId => playerKind(map, courseId)} learner={auth.session?.user.id ?? ''} locale={auth.locale} friend={friend} t={t}/>}
+      {!desert && !activeModule && <IslandChart key={course.id} modules={modules} lessons={source} active="" classId={classId} courseId={course.id} courseSlug={course.slug} learner={auth.session?.user.id ?? ''} locale={auth.locale} friend={friend} t={t}/>}
+      {unitView && <section className="course-map-unit" aria-labelledby="unit-heading">
         <h2 ref={heading} tabIndex={-1} id="unit-heading">{unitTitle(activeModule)}</h2>
         <dl className="course-map-counts">
           <div><dt>{t.countTotal}</dt><dd>{counts.total}</dd></div><div><dt>{t.countLearning}</dt><dd>{counts.learning}</dd></div>
@@ -91,10 +100,10 @@ function CourseMapView() {
       {!modules.length && <DataState empty={t.noLessons}/>}
       {/* The POSN practice scorecard (idea 5): every paper's questions in the class picked, whatever the unit, so it sits
           after the unit's region, not in it (Relief's P3). */}
-      {map.courses.some(course => course.slug === 'posn' && source.some(lesson => lesson.courseId === course.id)) && <details className="course-map-practice">
-      <summary>{t.practiceTitle} · {t.trapDeckTitle}</summary>
-      <PracticePapers lessons={source} t={t} locale={auth.locale}/>
-      {/* The POSN Trap deck (idea 6): the cards of the passed lessons in the class picked, every unit, like the scorecard. */}
+      {(hasPractice || hasReview) && <details className="course-map-practice">
+      <summary>{hasPractice ? `${t.practiceTitle} · ${t.trapDeckTitle}` : t.trapDeckTitle}</summary>
+      {hasPractice && <PracticePapers lessons={source} t={t} locale={auth.locale}/>}
+      {/* Every supported course collects its passed lessons across all units; the catalog decides support, not a course ID. */}
       <TrapDeck lessons={source} t={t} locale={auth.locale} classId={classId} learner={auth.profile?.display_name}/>
       </details>}
       </>}

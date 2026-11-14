@@ -16,8 +16,8 @@ export const hkicoSc1L4: PyStepsLesson = {
   language: 'scratch',
   title: { en: 'Variables and the sprite', th: 'ตัวแปรกับตัวละคร' },
   story: {
-    en: 'The keeper writes numbers on cards: how far to walk, which way to point, where the lamp is. A variable (a named box for a value) holds a number like that, and the sprite blocks can use it.',
-    th: 'ผู้ดูแลเขียนตัวเลขไว้บนการ์ด เช่น เดินไกลเท่าไร หันไปทางไหน ตะเกียงอยู่ตรงไหน ตัวแปร (กล่องที่มีชื่อ เอาไว้เก็บค่า) เก็บตัวเลขแบบนี้ไว้ได้ แล้วบล็อกของตัวละครก็หยิบไปใช้ได้',
+    en: 'Nana writes numbers on cards for Pong: how far to walk, which way to point, where the lantern is. A variable (a named box for a value) holds a number like that, and the sprite blocks can use it.',
+    th: 'นานาเขียนตัวเลขไว้บนการ์ดให้ป๋อง เช่น เดินไกลเท่าไร หันไปทางไหน ตะเกียงอยู่ตรงไหน ตัวแปร (กล่องที่มีชื่อ เอาไว้เก็บค่า) เก็บตัวเลขแบบนี้ไว้ได้ แล้วบล็อกของตัวละครก็หยิบไปใช้ได้',
   },
   steps: [
     {
@@ -28,6 +28,18 @@ export const hkicoSc1L4: PyStepsLesson = {
       prompt: {
         en: 'Have a guess. This one has no points. Read the blocks from top to bottom. What does the sprite say?\nYou have the program\'s blocks and the answer cards.\nYour card should match everything the sprite says, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: how sprite blocks use a variable\'s value.',
         th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน อ่านบล็อกจากบนลงล่าง แล้วทายว่าตัวละครพูดว่าอะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับทุกอย่างที่ตัวละครพูด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: บล็อกของตัวละครใช้ค่าในตัวแปรอย่างไร',
+      },
+      task: {
+        chip: { en: 'Guess · variables', th: 'ลองทาย · ตัวแปร' },
+        look: 'blocks',
+        goal: { en: 'What does the sprite say? Have a guess.', th: 'ตัวละครพูดว่าอะไร ลองทายดู' },
+        steps: [
+          { en: 'Read the blocks from top to bottom.', th: 'อ่านบล็อกจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'You picked 1 card and pressed [Check].', th: 'เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว' },
+        why: { en: 'You\'ll see how sprite blocks use a variable\'s value.', th: 'จะได้เห็นว่าบล็อกของตัวละครใช้ค่าในตัวแปรยังไง' },
       },
       ask: {
         kind: 'choice',
@@ -80,6 +92,18 @@ export const hkicoSc1L4: PyStepsLesson = {
         en: '1) Press \'Next line\' until the program finishes. Watch size, x position, y position and direction.\n2) Tick the 2 true sentences.\nYou have the program\'s blocks and 4 sentences about it.\nYou\'re done when your 2 ticks match what the program did.\nThen press \'Check\'.\nYou\'ll learn: how a variable changes inside a repeat.',
         th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วดู size, x position, y position และ direction\n2) ติ๊ก 2 ข้อที่ถูก\nบนจอมีบล็อกของโปรแกรมและประโยค 4 ข้อ\nเสร็จเมื่อ 2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำจริง\nแล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ค่าตัวแปรเปลี่ยนอย่างไรเมื่ออยู่ใน repeat',
       },
+      task: {
+        chip: { en: 'Learn · a growing variable', th: 'เรียนรู้ · ตัวแปรที่เพิ่มขึ้น' },
+        look: 'next',
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        steps: [
+          { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
+          { en: 'Watch size and x position change.', th: 'ดู size กับ x position เปลี่ยนไป' },
+          { en: 'Tick 2, then press [Check].', th: 'ติ๊ก 2 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your 2 ticks match what the program did.', th: '2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ' },
+        why: { en: 'You\'ll see how a variable changes inside a repeat.', th: 'จะได้เห็นว่าค่าตัวแปรเปลี่ยนยังไงเมื่ออยู่ใน repeat' },
+      },
       hint: { en: 'Watch size in the table. It changes each time round.', th: 'ดู size ในตาราง ค่าจะเปลี่ยนทุกรอบ' },
       ask: {
         kind: 'choice',
@@ -130,6 +154,18 @@ export const hkicoSc1L4: PyStepsLesson = {
       prompt: {
         en: 'Read the blocks from top to bottom. What does the sprite say?\nYou have the program\'s blocks and the answer cards.\nYour card should match everything the sprite says, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: how \'create text with\' joins text and numbers.',
         th: 'อ่านบล็อกจากบนลงล่าง แล้วตอบว่าตัวละครพูดว่าอะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับทุกอย่างที่ตัวละครพูด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: \'create text with\' ต่อข้อความกับตัวเลขอย่างไร',
+      },
+      task: {
+        chip: { en: 'Practise · \'create text with\'', th: 'ฝึก · \'create text with\'' },
+        look: 'blocks',
+        goal: { en: 'What does the sprite say?', th: 'ตัวละครพูดว่าอะไร' },
+        steps: [
+          { en: 'Read the blocks from top to bottom.', th: 'อ่านบล็อกจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches every line it says.', th: 'ข้อที่เลือกตรงกับทุกบรรทัดที่พูด' },
+        why: { en: 'You\'ll see how \'create text with\' joins text and numbers.', th: 'จะได้เห็นว่า \'create text with\' ต่อข้อความกับตัวเลขยังไง' },
       },
       hint: {
         en: 'Work out n × 5 first. \'create text with\' puts the pieces side by side.',
@@ -185,6 +221,18 @@ export const hkicoSc1L4: PyStepsLesson = {
         en: 'Read the blocks from top to bottom. What does the sprite say?\nYou have the program\'s blocks and the answer cards.\nYour card should match everything the sprite says, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: how a variable and \'x position\' work together.',
         th: 'อ่านบล็อกจากบนลงล่าง แล้วตอบว่าตัวละครพูดว่าอะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับทุกอย่างที่ตัวละครพูด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ตัวแปรกับ \'x position\' ทำงานด้วยกันอย่างไร',
       },
+      task: {
+        chip: { en: 'Practise · x position in a variable', th: 'ฝึก · เก็บ x position ในตัวแปร' },
+        look: 'blocks',
+        goal: { en: 'What does the sprite say?', th: 'ตัวละครพูดว่าอะไร' },
+        steps: [
+          { en: 'Read the blocks from top to bottom.', th: 'อ่านบล็อกจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches every line it says.', th: 'ข้อที่เลือกตรงกับทุกบรรทัดที่พูด' },
+        why: { en: 'You\'ll see how a variable and \'x position\' work together.', th: 'จะได้เห็นว่าตัวแปรกับ \'x position\' ทำงานด้วยกันยังไง' },
+      },
       hint: {
         en: '\'set here to x position\' copies x once. Does here follow the sprite after that?',
         th: '\'set here to x position\' คัดลอกค่า x ครั้งเดียว หลังจากนั้น here เปลี่ยนตามตัวละครไหม',
@@ -239,6 +287,18 @@ export const hkicoSc1L4: PyStepsLesson = {
         en: 'Imagine one block is different (you don\'t edit the blocks): \'set s to 10\' becomes \'set s to -10\'. What does the sprite say?\nYou have the blocks before the change and the answer cards.\nYour card should match everything the sprite says after the change, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: how a variable\'s value changes what the sprite does.',
         th: 'ลองนึกว่ามีบล็อกเปลี่ยนไป 1 อัน (ไม่ต้องแก้บล็อกจริง): \'set s to 10\' เปลี่ยนเป็น \'set s to -10\' แล้วตอบว่าตัวละครพูดว่าอะไร\nบนจอมีบล็อกแบบก่อนเปลี่ยนและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับทุกอย่างที่ตัวละครพูดหลังเปลี่ยนบล็อก เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ค่าในตัวแปรเปลี่ยนสิ่งที่ตัวละครทำอย่างไร',
       },
+      task: {
+        chip: { en: 'Practise · replace a block', th: 'ฝึก · เปลี่ยนบล็อก' },
+        look: 'blocks',
+        goal: { en: '1 block changes. What will the sprite say?', th: 'ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ตัวละครจะพูดว่าอะไร' },
+        steps: [
+          { en: 'Find \'set s to 10\'.', th: 'หา \'set s to 10\'' },
+          { en: 'Imagine it is \'set s to -10\'.', th: 'นึกว่าบล็อกนั้นเป็น \'set s to -10\'' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches the changed program.', th: 'ข้อที่เลือกตรงกับโปรแกรมที่เปลี่ยนแล้ว' },
+        why: { en: 'You\'ll see how a variable\'s value changes what the sprite does.', th: 'จะได้เห็นว่าค่าในตัวแปรเปลี่ยนสิ่งที่ตัวละครทำยังไง' },
+      },
       hint: { en: 'A minus number of steps walks backwards.', th: 'จำนวนก้าวที่ติดลบคือเดินถอยหลัง' },
       ask: {
         kind: 'choice',
@@ -289,6 +349,18 @@ export const hkicoSc1L4: PyStepsLesson = {
         en: 'Fix the blocks. The sprite should walk up 50, so it says 50. But it says 0.\nYou have 4 blocks: set d, point in direction d, move 50, then say y position.\nYou\'re done when the sprite says 50. The screen\'s last line shows where it stops, in the form \'x: …, y: …, direction: …\', and \'Check\' compares that line too.\nPress \'Run\' to watch the stage, then press \'Check\'.\nYou\'ll learn: how a variable can hold a direction.',
         th: 'แก้บล็อกให้ถูก ตัวละครควรเดินขึ้นบน 50 จึงควรพูดว่า 50 แต่ตอนนี้พูดว่า 0\nบนจอมีบล็อก 4 อัน: ตั้งค่า d หันไปตามทิศ d เดิน 50 แล้วพูด y position\nเสร็จเมื่อตัวละครพูดว่า 50 บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน ในรูป \'x: …, y: …, direction: …\' และ \'ตรวจคำตอบ\' จะเทียบบรรทัดนี้ด้วย\n{learner} กด \'รัน\' ดูเวทีก่อน แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ตัวแปรเก็บค่าทิศได้',
       },
+      task: {
+        chip: { en: 'Fix · a direction in a variable', th: 'แก้บั๊ก · ทิศทางในตัวแปร' },
+        look: 'say',
+        goal: { en: 'Make the sprite say 50. Right now it says 0.', th: 'ทำให้ตัวละครพูดว่า 50 (ตอนนี้พูดว่า 0)' },
+        steps: [
+          { en: 'Press [Run] and watch the stage.', th: 'กด [รัน] แล้วดูเวที' },
+          { en: 'Fix the number that d is set to.', th: 'แก้ตัวเลขที่ตั้งให้ d' },
+          { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'The sprite says 50.', th: 'ตัวละครพูดว่า 50' },
+        why: { en: 'You\'ll see that a variable can hold a direction.', th: 'จะได้รู้ว่าตัวแปรเก็บค่าทิศได้' },
+      },
       hint: { en: 'Which direction points up? Set d to that number.', th: 'direction เท่าไรคือหันขึ้นบน ตั้งค่า d เป็นเลขนั้น' },
       ask: {
         kind: 'code',
@@ -305,6 +377,18 @@ export const hkicoSc1L4: PyStepsLesson = {
       prompt: {
         en: 'Set k to 15. Change x by k and change y by k × 2. Then make the sprite say its x position, and then its y position.\nYou have the \'set k to 15\' block already in place.\nYou\'re done when the sprite says 15, then 30. The screen\'s last line shows where it stops, in the form \'x: …, y: …, direction: …\', and \'Check\' compares that line too.\nBuild it with blocks, press \'Run\' to try it, then press \'Check\'.\nYou\'ll learn: to move by an amount kept in a variable.',
         th: 'ตั้งค่า k เป็น 15 เปลี่ยน x เพิ่ม k และเปลี่ยน y เพิ่ม k × 2 จากนั้นให้ตัวละครพูด x position ตามด้วย y position\nบนจอมีบล็อก \'set k to 15\' ให้แล้ว\nเสร็จเมื่อตัวละครพูดว่า 15 แล้ว 30 บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน ในรูป \'x: …, y: …, direction: …\' และ \'ตรวจคำตอบ\' จะเทียบบรรทัดนี้ด้วย\n{learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: เลื่อนตัวละครตามค่าที่เก็บไว้ในตัวแปร',
+      },
+      task: {
+        chip: { en: 'Write · move by a variable', th: 'เขียนเอง · เลื่อนตามตัวแปร' },
+        look: 'blocks',
+        goal: { en: 'Change x by k and y by k × 2.', th: 'เปลี่ยน x เพิ่ม k และเปลี่ยน y เพิ่ม k × 2' },
+        steps: [
+          { en: 'Build on the \'set k to 15\' block.', th: 'ต่อจากบล็อก \'set k to 15\'' },
+          { en: 'Then say x position, then y position.', th: 'แล้วพูด x position ตามด้วย y position' },
+          { en: 'Press [Run], then [Check].', th: 'กด [รัน] แล้ว [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'The sprite says 15, then 30.', th: 'ตัวละครพูดว่า 15 แล้ว 30' },
+        why: { en: 'You\'ll move the sprite by an amount kept in a variable.', th: 'จะได้เลื่อนตัวละครตามค่าที่เก็บไว้ในตัวแปร' },
       },
       hint: {
         en: 'Drop the variable k into \'change x by\', and a \'×\' block (k × 2) into \'change y by\'.',
@@ -329,6 +413,18 @@ export const hkicoSc1L4: PyStepsLesson = {
       prompt: {
         en: 'Module challenge, built from a real HKICO question!\nThe sprite starts at x: -40, y: -20, facing right. Move it to the flag at x: 60, y: 40 so that it ends facing up. Then make it say Arrived.\nYou have the start blocks: go to x: -40 y: -20, then point in direction 90.\nYou\'re done when the sprite says Arrived at the flag, facing up. The screen\'s last line shows where it stops, in the form \'x: …, y: …, direction: …\', and \'Check\' compares that line too.\nBuild it with blocks, press \'Run\' to try it, then press \'Check\'.\nYou\'ll learn: to plan moves and turns that reach a place.',
         th: 'โจทย์ท้าทายท้ายบท สร้างจากข้อสอบ HKICO จริง!\nตัวละครเริ่มที่ x: -40, y: -20 หันไปทางขวา พาไปที่ธงที่ x: 60, y: 40 ให้จบโดยหันขึ้นบน แล้วให้พูดว่า Arrived\nบนจอมีบล็อกเริ่มต้นให้แล้ว: go to x: -40 y: -20 และ point in direction 90\nเสร็จเมื่อตัวละครไปถึงธง หันขึ้นบน และพูดว่า Arrived บรรทัดสุดท้ายของจอบอกว่าตัวละครหยุดที่ไหน ในรูป \'x: …, y: …, direction: …\' และ \'ตรวจคำตอบ\' จะเทียบบรรทัดนี้ด้วย\n{learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: วางแผนการเดินและการหมุนให้ถึงจุดหมาย',
+      },
+      task: {
+        chip: { en: 'Challenge · reach the flag', th: 'ท้าทาย · ไปให้ถึงธง' },
+        look: 'blocks',
+        goal: { en: 'Walk the sprite to the flag at (60, 40).', th: 'พาตัวละครไปที่ธง (60, 40)' },
+        steps: [
+          { en: 'Build on the two start blocks.', th: 'ต่อจากบล็อกเริ่มต้น 2 อัน' },
+          { en: 'Then make it say Arrived.', th: 'แล้วให้ตัวละครพูดว่า Arrived' },
+          { en: 'Press [Run], then [Check].', th: 'กด [รัน] แล้ว [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'It says Arrived at the flag, facing up.', th: 'พูดว่า Arrived ที่ธง และหันขึ้นบน' },
+        why: { en: 'You\'ll plan moves and turns that reach a place.', th: 'จะได้วางแผนการเดินและการหมุนให้ถึงจุดหมาย' },
       },
       hint: {
         en: 'From x -40 to 60 is 100 to the right. From y -20 to 40 is 60 up. Facing right is direction 90. Which turn makes it face up (0)?',

@@ -37,6 +37,14 @@ describe('Wun in the Python players', () => {
     expect(py({ ...ended, look: false, verdict: { correct: false } })).toBe('speak');
     expect(py({ look, shown: true, past: true })).toBe('glow');
   });
+  it('card 6 M3b: the step after Predict answers the guess (a cheer, or a lean-in); a replay, a hint or a verdict comes first', () => {
+    for (const look of [false, true]) {
+      expect(py({ look, guess: true })).toBe('cheer');
+      expect(py({ look, guess: false })).toBe('lean');
+      expect(py({ look, guess: true, replay: true, actor: { kind: 'var', slime: 0 } as Actor })).toBe('watch');
+    }
+    expect(py({ look: true, guess: false, hinted: true })).toBe('encouraging');
+  });
 });
 
 describe('Wun in the C trace player', () => {

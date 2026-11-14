@@ -364,7 +364,7 @@ describe('Garden v3: the real-time 3D garden is the full-mode default, loaded la
     // A page that already measured Lite (the shared ceiling) skips three.js too (Relief 14:37 P1).
     expect(scene).toContain("const [on] = useState(() => island3d('garden'));");
     const gate = readFileSync(new URL('./islandGate.ts', import.meta.url), 'utf8');
-    expect(gate).toContain("if (typeof window === 'undefined' || still() || liteCeiling() || new URLSearchParams(window.location?.search ?? '').get(island) === '2d') return false;");
+    expect(gate).toContain("if (typeof window === 'undefined' || still() || document.documentElement.hasAttribute('data-lite') || liteCeiling() || new URLSearchParams(window.location?.search ?? '').get(island) === '2d') return false;");
     // No WebGL2, no download (checked before three.js is fetched).
     expect(gate).toMatch(/createElement\('canvas'\)\.getContext\('webgl2'\); gl\?\.getExtension\('WEBGL_lose_context'\)\?\.loseContext\(\)/);
     // The tiers and the loop are the shared ones (@algorithmics/stage3d, motion plan §4.1).

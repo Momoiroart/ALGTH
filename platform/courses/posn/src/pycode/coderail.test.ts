@@ -20,8 +20,18 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     // and for the bar foot (24 Oct row 8 F1: the three sticky tops only; was 0e3df8381017…)
     // and for the review cards (M6, 27 Oct: .py-recap left the trap's two rules; was 872946755a83…)
     // and for the trap heading (M6b, 27 Oct: .py-trap h3 to 18px only; was 7e8fc1cb4e36…)
-    expect(sha(split(steps).before)).toBe('51ed4f796ac6f3d9e081f292e3bac95f857eb96e7e093ad77839bd7f64e53c0c');
-    expect(sha(split(code).before)).toBe('a570455e3cca6fe4387c7ea5433f9bf36c193d509d473d01e5829eb6384cdd14');
+    // and, both files, for the axe heading-order retag (28 Oct: h4 to h3 and h5 to h4 in the selectors, with size and font
+    // pins so nothing looks different; pysteps was 51ed4f796ac6…, pycode a570455e3cca…; 29 Oct line-height and specificity pins)
+    // and for card 8 (28 Oct: the two .py-trap rules removed, the trap is a numbered review card; with the retag was da5f32420f4b…)
+    // and for A1 (30 Oct lesson plan: buttons read as buttons, 48px action rows, a bordered hint, the .primary rule moved to
+    // trace.css; was e6ab50ca6965…)
+    // and for the intro labels (31 Oct, Relief 09:04: .py-intro-line span to >span, so the button's own label span keeps
+    // the button's look; was 797661c7ba26…)
+    // and, both files, for the code font and colour tokens (13 Nov, Owner run-now fixes: ui-monospace stacks to
+    // var(--font-code) = JetBrains Mono, and pysteps' fixed paper and ink to var(--paper) / var(--color-ink); no layout
+    // change; pysteps was fd6d6468d8c1…, pycode 92de4d889374…)
+    expect(sha(split(steps).before)).toBe('e6f4fa8db9c65bdc20884019e146f3acbf7386a32eb03ac08f9e34b4c67ac876');
+    expect(sha(split(code).before)).toBe('bc13611956b386d168d4ea81ba99d34c4a84e9cc5f533c7a8709e3717ba414a9');
   });
   it('scopes every new rule to a code step (H1: the one-column phone rules too)', () => {
     for (const f1 of [split(steps).f1, split(code).f1]) {
@@ -58,6 +68,27 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     expect(tail).toContain('grid-template-rows:auto auto 1fr;max-width:2000px}');
     // phone fold: the tray toggle on the row under the actions, the reason in a shorter box
     expect(tail).toMatch(/@media \(max-width:479px\)\{\s*\.py-bar \.py-tray-toggle\{grid-row:1\}\s*\.py-bar \.py-tray>\.py-verdict\{grid-row:2;max-height:min\(26vh,13rem\)\}/);
+  });
+  it('A5 (30 Oct plan): the goal card over the blocks and Look here\'s orange ring round the stage', () => {
+    const a5 = steps.slice(steps.indexOf('/* A5 (the 30 Oct lesson plan'));
+    expect(a5).toContain('.py-player[data-kind=code] .pc-goal-card{display:grid;');
+    expect(a5).toMatch(/\.py-player\[data-kind=code\] \.pc-look,\.py-player \.py-task-card \.pc-look\{[^}]*min-height:40px/);
+    expect(a5).toContain('.py-player[data-kind=code] .pc-game-slot[data-look-ring]{outline:4px solid #ea580c;');
+  });
+  it('M3b follow-up: Python half sheets fill the measured region without changing folded or block sheets', () => {
+    expect(steps).toContain('.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded]){top:var(--tray-top)}');
+  });
+  it('M3b readability: desktop editor help spans the grid instead of squeezing beside symbol keys', () => {
+    expect(split(code).f1).toContain('.py-player[data-kind=code] .pc-editor-help{grid-column:1/-1;min-width:0;font-size:.9rem}');
+  });
+  it('M3b reachability: the Python sheet verdict stretches into its scrollable row, not beyond the screen', () => {
+    expect(steps).toContain('.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded])>.py-verdict{align-self:stretch;min-height:0}');
+    expect(steps).toMatch(/\.py-tray\[data-place=sheet\]\{[^}]*grid-template-rows:auto minmax\(0,1fr\)/);
+    expect(steps).toMatch(/\.py-tray\[data-plain\]:not\(\[data-folded\]\)>\.py-verdict\{[^}]*overflow-y:auto/);
+  });
+  it('M3b FIX: short right verdicts keep Next beside the content inside the full-height Python panel', () => {
+    expect(steps).toContain('.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-plain][data-place=side][data-verdict=right]:not([data-folded])>.py-verdict{flex:0 1 auto}');
+    expect(steps).toContain('.py-player[data-kind]:not([data-done]) .py-tray[data-place=side]{top:calc(var(--tray-top) + 12px);right:calc(var(--tray-right,0px) + 12px);bottom:calc(100dvh - var(--tray-foot,calc(100dvh - 12px)));width:var(--tray-w)}');
   });
   it('I1: the game panel has room for the 3D meadow from 1024 x 761 (taller from 1600 x 1000), a 56 px flat badge from 760 down', () => {
     const f1 = split(steps).f1;

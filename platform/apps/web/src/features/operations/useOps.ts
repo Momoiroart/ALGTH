@@ -9,6 +9,9 @@ import type { OpsCopy } from '../../i18n/ops.en';
 import { readAllRows, uuidKeys, type CursorColumn } from './pagedRead';
 import { opsSettingsRows } from './classFacts';
 import { loadOperationalLabels, type OperationalLabels } from './operationalCourses';
+import { useLocation } from 'react-router';
+import { areaOf, type Area } from './areaPairs';
+import { needsTeachingScope, rolesForArea, teachingScope } from './teachingScope';
 
 // Every read goes through RLS with the signed-in user's session; there is no
 // privileged client here. Rows are loosely typed because they come straight
@@ -23,7 +26,9 @@ const tables = [
 // Signed-in users cannot read sessions.cancel_reason (Relief 8 Oct 23:33 T), so meetings are read by named columns;
 // staff read reasons through session_cancel_reasons or the staff calendar.
 export const SESSION_COLUMNS = 'id,org_id,class_id,room_id,teacher_id,starts_at,ends_at,kind,pay_kind,course_levels,status,created_at,room_shared,'
-  + 'unscheduled,created_by,course_pay_source_id,course_pay_source_revision,round_number,round_meeting_number,room_share_requested,mixed_group_id,mixed_pay_mode,teacher_overlap_ok';
+  + 'unscheduled,created_by,course_pay_source_id,course_pay_source_revision,round_number,round_meeting_number,room_share_requested,mixed_group_id,mixed_pay_mode,teacher_overlap_ok,'
+  // cancelled_at (granted to signed-in users): a replacement must be booked after the cancellation (card 1, link_replacement).
+  + 'cancelled_at';
 export type OpsData = Record<(typeof tables)[number], Row[]> & OperationalLabels & { person_refs?: Row[]; ops_settings?: Row[] | null; pay_periods?: Row[] };
 
 /** A write or uncertain reply must not leave a closed date range clickable. */
@@ -46,11 +51,14 @@ export const readOpsSettings = async (client: OpsClient) => opsSettingsRows(awai
  * reads (Claude 04:25 R9 P3 #8): admins also read the pupils' refs page by page past PostgREST's max_rows, and the
  * school's switches, where a missing table is [] and any other failed read is null.
  */
-export async function loadOpsData(client: OpsClient, roles: readonly string[]): Promise<OpsData> {
-  const [base, labels] = await Promise.allSettled([loadOpsBase(client, roles), loadOperationalLabels(client)]);
+export async function loadOpsData(client: OpsClient, roles: readonly string[], scope?: { area: Area; me?: string }): Promise<OpsData> {
+  // Owner 14b: Teaching never reads office-only tables, and an admin who teaches sees only their own teaching rows.
+  const area = scope?.area ?? 'office';
+  const [base, labels] = await Promise.allSettled([loadOpsBase(client, rolesForArea(area, roles)), loadOperationalLabels(client)]);
   if (base.status === 'rejected') throw base.reason;
   if (labels.status === 'rejected') throw labels.reason;
-  return { ...base.value, ...labels.value };
+  const data = { ...base.value, ...labels.value };
+  return needsTeachingScope(area, roles) ? teachingScope(data, scope?.me) : data;
 }
 
 async function loadOpsBase(client: OpsClient, roles: readonly string[]): Promise<OpsData> {
@@ -103,12 +111,18 @@ async function loadOpsBase(client: OpsClient, roles: readonly string[]): Promise
   return data;
 }
 
+/** The operations cache key. The area is part of it, so Office and Teaching never share rows; the prefix
+ * ['operations'] (or ['operations', me]) still reaches both. */
+export const opsQueryKey = (me: string | undefined, area: Area) => ['operations', me, area] as const;
+
 export function useOpsData() {
   const auth = useAuth();
+  const area = areaOf(useLocation().pathname);
+  const me = auth.session?.user.id;
   return useQuery({
-    queryKey: ['operations', auth.session?.user.id],
+    queryKey: opsQueryKey(me, area),
     enabled: !!auth.profile,
-    queryFn: async () => loadOpsData(await getSupabaseClient(), auth.roles),
+    queryFn: async () => loadOpsData(await getSupabaseClient(), auth.roles, { area, me }),
   });
 }
 
@@ -164,7 +178,9 @@ export function useOpsAction(refetch: () => unknown) {
       invalidateCalendarQueries(client, 'none');
       return refetch();
     }, copy }, success, options);
-  return { busy, message, run };
+  // clear: a form that opens near the bottom of the page drops the last status first, so the sticky status never sits
+  // over the control the user is about to use.
+  return { busy, message, run, clear: () => setMessage('') };
 }
 
 /** A friendly message for a failed write, chosen by its code (7.6); the server's own text is never shown. */
@@ -178,6 +194,8 @@ export function friendlyError(error: unknown, copy: OpsCopy): string {
   if (code === '55000' && message === 'Resolve unpriced reports before locking pay period') return copy.errors.unpricedPeriod;
   if (message === 'Class learns on another platform' || code === 'class_external_platform') return copy.errors.otherPlatform;
   if (message === 'Class teacher not allowed') return copy.errors.teacherNotAllowed;
+  if (code === '55000' && message === 'A pupil has leave for this lesson. Withdraw it first.') return copy.errors.pupilLeave;
+  if (code === '55000' && message === 'A pupil\'s make-up is booked in this meeting. Unbook it first.') return copy.errors.pupilVisitor;
   switch (code) {
     case '23P01': return copy.conflict;
     case 'account_not_eligible': return copy.errors.noLogin;

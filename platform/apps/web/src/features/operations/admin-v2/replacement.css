@@ -1,0 +1,29 @@
+/* L4 (card 1a): the Replacement section of a cancelled lesson, boxed like the fee screen's held meetings. */
+.admin-replacement { position: relative; display: grid; gap: 8px; margin-block: 12px; padding: 12px; border: 1px solid var(--color-border); border-radius: 8px; min-inline-size: 0; overflow-wrap: anywhere; }
+.admin-replacement:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.admin-replacement h3 { margin: 0; font-size: 1rem; line-height: 1.5; }
+.admin-replacement p { margin: 0; line-height: 1.6; }
+.admin-replacement-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+.admin-replacement-chip { display: inline-block; padding: 2px 10px; border: 1px solid var(--color-border); border-radius: 999px; font-size: 0.875rem; }
+.admin-replacement-chip[data-replacement='pending'] { border-color: var(--color-look); background: var(--color-look-bg); font-weight: 600; }
+.admin-replacement-chip[data-replacement='linked'] { border-color: var(--color-primary); background: var(--color-primary-soft); }
+.admin-replacement-chip[data-replacement='closed'] { color: var(--color-muted); }
+.admin-replacement-owed, .admin-replacement-none { padding: 4px 10px; border: 1px solid var(--color-look); border-radius: 8px; background: var(--color-look-bg); color: var(--color-ink); }
+.admin-replacement-link { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; }
+.admin-replacement-link > label { flex: 1 1 18rem; min-inline-size: 0; }
+.admin-replacement-link > p { flex: 1 0 100%; order: 3; }
+.admin-replacement-link select { inline-size: 100%; min-inline-size: 0; }
+.admin-replacement-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-replacement :is(button, select) { min-block-size: 44px; max-inline-size: 100%; }
+.admin-replacement-quiet { background: transparent; border: 1px solid var(--color-border); color: inherit; }
+/* L4b (r2.7): the success line inside the dialog. Empty, it stays in the accessibility tree but takes no room or gap. */
+.admin-replacement-done { padding: 4px 10px; border: 1px solid var(--color-primary); border-radius: 8px; background: var(--color-primary-soft); color: var(--color-ink); }
+/* 15c (L5): each pupil's leave is a row inside the section; (L6) the make-up visitors of a meeting. */
+.admin-leave-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.admin-leave-item { display: grid; gap: 8px; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: 8px; min-inline-size: 0; }
+.admin-leave-item[data-leave='pending'] { border-inline-start: 3px solid var(--color-look); }
+.admin-leave-visitors { display: grid; gap: 4px; margin-block: 12px; padding: 12px; border: 1px solid var(--color-primary); border-radius: 8px; background: var(--color-primary-soft); color: var(--color-ink); overflow-wrap: anywhere; }
+.admin-leave-visitors h3 { margin: 0; font-size: 1rem; line-height: 1.5; }
+.admin-leave-visitors ul { margin: 0; padding-inline-start: 1.25rem; line-height: 1.6; }
+.admin-leave-visitors p { margin: 0; line-height: 1.6; }
+.admin-replacement-done:empty { position: absolute; inline-size: 1px; block-size: 1px; padding: 0; border: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

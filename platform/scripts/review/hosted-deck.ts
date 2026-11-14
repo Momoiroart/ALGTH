@@ -87,7 +87,12 @@ export function classifyHost(host: string, target: Pick<HostedTarget, 'host' | '
  * imports/api.ts: the admin Import page lists its batches, blocked on 2 Oct). */
 export const READ_RPCS: readonly string[] = ['get_my_course_map', 'get_teaching_context', 'get_teaching_calendar_context',
   'get_calendar_sessions', 'my_pay_summary', 'staff_password_pending', 'teaching_log_evidence', 'platform_health',
-  'list_import_batches'];
+  'list_import_batches',
+  // Added 29 Oct (integration dry run): role pages call these on load; all five are STABLE, so Postgres refuses any write in them.
+  'my_fee_access', 'my_report_ask', 'my_schedule_changes', 'child_attendance', 'family_report_feedback'];
+/** RPCs the admin pages call on load that do write (list_parent_registrations purges expired requests and adds an
+ * audit_log row). They stay blocked (403) and are recorded, not counted as an unexpected write. */
+export const KNOWN_LOAD_WRITES: readonly string[] = ['list_parent_registrations'];
 /** Only with HOSTED_WRITES=1, and only during that step: the lesson page's own draft save and its time counter. */
 export const DRAFT_RPCS: readonly string[] = ['save_lesson_draft', 'record_learning_time'];
 /**

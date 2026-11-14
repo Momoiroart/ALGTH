@@ -5,12 +5,13 @@ import { useAuth } from '../../auth/AuthProvider';
 import { Avatar } from '../Avatar';
 
 function TracePlayer({ slug, ...props }: PlayerProps) {
-  // A Python step lesson (fastx phase 1) has its own player; it shares this chunk, the trace lessons and the server calls.
+  const auth = useAuth();
+  // A Python step lesson keeps its assessed player and all existing server callbacks unchanged.
   const steps = pyStepLessons.find(item => item.id === slug);
   if (steps) return <PyStepsPlayer lesson={steps} {...props}/>;
   const lesson = traceLessons.find(item => item.id === slug)!;
   // The learner's own explorer walks the island scenes (Lantern Isles brief R8); decorative, the scene says what happens.
-  const avatar = useAuth().student?.avatar;
+  const avatar = auth.student?.avatar;
   return <TracePlayground lesson={lesson} {...props} explorer={<Avatar value={avatar} decorative bare size={56}/>}/>;
 }
 
@@ -20,5 +21,5 @@ export const player: PlayerModule = { find: slug => traceLessons.find(lesson => 
 
 // The Trap deck on the lessons page (idea 6) loads its cards through this same lazy chunk, which already holds the lesson
 // content: the lessons page itself never carries lesson text, and the deck adds no chunk of its own.
-export const trapDeck = { load: (slugs: readonly string[]) => loadTrapDeck(slugs, traceLessons), Card: TrapDeckCard };
+export const trapDeck = { load: (slugs: readonly string[]) => loadTrapDeck(slugs, traceLessons, pyStepLessons), Card: TrapDeckCard };
 export type TrapDeckModule = typeof trapDeck;

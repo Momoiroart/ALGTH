@@ -14,6 +14,7 @@ import { cleanRetryInCache, completedInCache, lessonProgress, openPendingRetry, 
 import type { Evidence } from './players';
 import { StudentHome } from './StudentHome';
 import type { CourseMap, FinishNext, LessonState, MapLesson } from './courseMapModel';
+import { topBarNext } from './courseMapModel';
 
 // The next step after a finished lesson (the Owner's finding on the preview, 2 Oct; Relief 10:46 and 11:47, GPT 10:48
 // acceptance notes). The rule itself is in courseMapModel.test.ts. Synthetic values only.
@@ -210,6 +211,26 @@ describe('the Back cache write: completedInCache, through a real QueryClient (Re
   });
 });
 
+describe('the lesson top bar’s Next lesson (Relief 14 Nov 07:51 P1 #1)', () => {
+  const lesson = { id: 'b' } as MapLesson;
+  it('is locked before the finish whatever the map says, also with no map at all (a link with unit=)', () => {
+    for (const next of [{ kind: 'pending' }, { kind: 'waiting' }, { kind: 'unknown' }, { kind: 'courseDone' }, { kind: 'next', lesson }] as FinishNext[]) expect(topBarNext(false, next)).toBe('locked');
+  });
+  it('opens after the finish on a next lesson, stays locked while the map loads or the next waits, and goes at the course end', () => {
+    expect(topBarNext(true, { kind: 'next', lesson })).toBe('open');
+    expect(topBarNext(true, { kind: 'pending' })).toBe('locked');
+    expect(topBarNext(true, { kind: 'waiting' })).toBe('locked');
+    expect(topBarNext(true, { kind: 'courseDone' })).toBeNull();
+    expect(topBarNext(true, { kind: 'unknown' })).toBeNull();
+  });
+  it('the HKICO top bar uses it', () => {
+    const page = readFileSync(new URL('./LessonPage.tsx', import.meta.url), 'utf8');
+    expect(page).toContain('const barState = topBarNext(!!(award || finishedAs), next);');
+    expect(page).toContain('end={<><SaveState');
+    expect(page).toMatch(/\{more\}\{barNext\}<\/>\}\/>/);
+  });
+});
+
 describe('wiring by source: the lesson page (it needs a browser and a backend to click through; Relief’s deck shows it live)', () => {
   const page = readFileSync(new URL('./LessonPage.tsx', import.meta.url), 'utf8');
   const complete = page.slice(page.indexOf('const complete = async'), page.indexOf('return <div className="lesson-page">'));
@@ -259,7 +280,7 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
     expect(page).toContain("const [spoken, setSpoken] = useState('');");
     expect(page.match(/setSpoken\(/g), 'one place fills it').toHaveLength(1);
     expect(complete).toContain('if(first){setDoneAt(Date.now());setMastered(!(saved.progress?.answer_revealed||evidence.answerRevealed));if(finishInResult)setSpoken(awardSpoken(response,t,auth.profile?.display_name));}');
-    expect(page).toContain('{header}{burst}{finishInResult&&<p className="lesson-sr-only" role="status">{spoken}</p>}{award ?');
+    expect(page).toContain('{topbar && wide && saved.kind === \'trace\' ? createPortal(header, topbar) : header}{burst}{finishInResult&&<p className="lesson-sr-only" role="status">{spoken}</p>}{award ?');
     expect(page.match(/role="status"/g), 'the save notice and this status').toHaveLength(2);
     const css = readFileSync(new URL('./student.css', import.meta.url), 'utf8');
     expect(css).toContain('.lesson-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}');

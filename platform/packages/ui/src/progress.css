@@ -1,0 +1,36 @@
+/* The progress kit (P2, P10): a route of stops and a badge tile. Tokens only; no text under 16 px; Thai line height 1.5
+   or more; the state is a word and a picture as well as a fill; every moving part has a calm branch. */
+
+.pg-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+
+/* Route: one bar per stop. Done is filled, now is ringed and thick, ahead is a dashed edge. */
+.pg-route { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.pg-stop { display: grid; gap: 8px; min-width: 0; }
+.pg-stop-bar { display: block; height: 12px; border: 2px solid var(--color-primary); border-radius: var(--radius-chip); background: var(--color-surface); transition: background-color var(--duration-enter) var(--ease-out); }
+.pg-stop[data-state=done] .pg-stop-bar { background: var(--color-primary); }
+.pg-stop[data-state=now] .pg-stop-bar { height: 16px; margin-top: -2px; border-width: 4px; background: var(--color-primary-soft); }
+.pg-stop[data-state=ahead] .pg-stop-bar { border-style: dashed; border-color: var(--color-input-border); }
+.pg-stop-text { display: flex; align-items: flex-start; gap: 4px; min-width: 0; color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); line-height: 1.5; }
+.pg-stop-icon { display: inline-flex; flex: none; padding-top: 2px; color: var(--color-primary); }
+.pg-stop[data-state=ahead] .pg-stop-icon { color: var(--color-muted); }
+.pg-stop-name { min-width: 0; overflow-wrap: anywhere; }
+.pg-stop[data-state=now] .pg-stop-name { font-weight: 700; }
+/* Behind (passed, not finished): a solid edge like a stop reached, an empty bar, its own picture, and its word on show. */
+.pg-stop[data-state=behind] .pg-stop-text { flex-wrap: wrap; }
+.pg-stop-word { flex-basis: 100%; min-width: 0; font-weight: 600; overflow-wrap: anywhere; }
+
+/* Badge: picture, name, state in words, how to earn it. Earned: a thick edge, a filled card and disc, a tick; not yet: a thin edge and a lock. */
+.pg-badge { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-areas: "icon name" "icon state" "how how"; align-items: center; gap: 4px 12px; min-width: 0; padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); line-height: 1.5; }
+.pg-badge[data-earned] { border: 3px solid var(--color-primary); padding: 14px; background: var(--color-primary-soft); }
+.pg-badge-icon { grid-area: icon; display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: var(--radius-chip); background: var(--color-background); color: var(--color-muted); }
+.pg-badge[data-earned] .pg-badge-icon { background: var(--color-primary); color: var(--color-on-primary); }
+.pg-badge-name { grid-area: name; font-weight: 700; overflow-wrap: anywhere; }
+.pg-badge-state { grid-area: state; display: inline-flex; align-items: center; gap: 4px; font-weight: 600; }
+.pg-badge-state-icon { display: inline-flex; }
+.pg-badge-how { grid-area: how; color: var(--color-muted); overflow-wrap: anywhere; }
+.pg-badge[data-earned] .pg-badge-how { color: var(--color-ink); }
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-stop-bar { transition: none; }
+}
+:root[data-motion=calm] .pg-stop-bar { transition: none; }

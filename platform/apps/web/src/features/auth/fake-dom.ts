@@ -8,6 +8,8 @@ export class FakeNode {
   nodeValue: string | null = null;
   attributes: Record<string, string> = {};
   className = '';
+  /** Inline styles; custom properties (the kit loader's --kit-orbital-size) arrive through setProperty. */
+  style: Record<string, unknown> = { setProperty(this: Record<string, unknown>, name: string, value: string) { this[name] = value; }, removeProperty(this: Record<string, unknown>, name: string) { delete this[name]; } };
   readonly namespaceURI = HTML;
   /** The text of each child at the moment it was inserted. */
   inserted: string[] = [];

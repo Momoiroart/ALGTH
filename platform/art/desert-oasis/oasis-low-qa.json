@@ -1,0 +1,194 @@
+{
+  "ok": true,
+  "pass": true,
+  "errors": [],
+  "warnings": [
+    "oasis: ~97.98% UV overlap (ok only if mirrored/stacked on purpose; bakes break)",
+    "QA ground: missing/empty material slot",
+    "asset lowest point z=-0.014 (not resting on ground plane z=0)"
+  ],
+  "ground_z": -0.014,
+  "zfighting": [],
+  "floating": [],
+  "back_to_back": [],
+  "enclosed": [],
+  "objects": {
+    "oasis": {
+      "verts": 1112,
+      "faces": 1874,
+      "tris": 1874,
+      "ngons": 0,
+      "boundary_edges": 80,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 73,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 1,
+      "uv_maps": 1,
+      "uv_oob_pct": 0.0,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 97.98,
+      "uv_coverage_pct": 2.4
+    },
+    "QA ground": {
+      "verts": 4,
+      "faces": 1,
+      "tris": 2,
+      "ngons": 0,
+      "boundary_edges": 4,
+      "nonmanifold_edges": 0,
+      "wire_edges": 0,
+      "loose_verts": 0,
+      "degenerate_faces": 0,
+      "zero_length_edges": 0,
+      "inconsistent_normals_edges": 0,
+      "duplicate_verts": 0,
+      "islands": 1,
+      "inside_out_islands": 0,
+      "scale": [
+        1.0,
+        1.0,
+        1.0
+      ],
+      "materials": 0,
+      "uv_maps": 1,
+      "uv_oob_pct": 0.0,
+      "uv_zero_area_faces": 0,
+      "uv_overlap_pct": 0.0,
+      "uv_coverage_pct": 100.0
+    }
+  },
+  "outline_shells": {
+    "oasis-outline": {
+      "triangles": 1256,
+      "islands_inward": 33,
+      "islands_outward": 0,
+      "widths_m": {
+        "Target stake": 0.005,
+        "Palm-1": 0.007,
+        "Palm-2": 0.007,
+        "Palm-3": 0.007
+      }
+    }
+  },
+  "hidden_faces_removed": {
+    "oasis": 78
+  },
+  "envelope": {
+    "metres": {
+      "water": 0.11,
+      "grass": 0.172,
+      "trunk_base": 0.1699,
+      "ground_any": 0.172
+    },
+    "limit": {
+      "water": 0.11,
+      "grass": 0.172,
+      "trunk_base": 0.18,
+      "ground_any": 0.18
+    },
+    "scratch_units": {
+      "water": 5.5,
+      "grass": 8.6,
+      "trunk_base": 8.49,
+      "ground_any": 8.6
+    },
+    "pennant_tip_x": 0.1692,
+    "pass": true,
+    "includes": "mesh and outline shell, rest pose"
+  },
+  "wrong_stops": {
+    "spots_blender_xy": [
+      [
+        0.4,
+        0.0
+      ],
+      [
+        -0.4,
+        0.0
+      ]
+    ],
+    "spots_gltf": [
+      [
+        0.4,
+        0,
+        0.0
+      ],
+      [
+        -0.4,
+        0,
+        0.0
+      ]
+    ],
+    "rule": {
+      "above_z": 0.04,
+      "min_distance": 0.25,
+      "max_abs_x": 0.2
+    },
+    "rest": {
+      "palm_vertices_checked": 1104,
+      "min_distance_m": 0.2762,
+      "max_abs_x_m": 0.1572,
+      "within_0.25_m": 0,
+      "within_0.15_m": 0,
+      "pass": true
+    },
+    "reveal_last_frame_30": {
+      "palm_vertices_checked": 1104,
+      "min_distance_m": 0.2762,
+      "max_abs_x_m": 0.1572,
+      "within_0.25_m": 0,
+      "within_0.15_m": 0,
+      "pass": true
+    },
+    "reveal_all_frames": {
+      "nearest_frame": 25,
+      "min_distance_m": 0.2745,
+      "within_0.25_m": 0,
+      "widest_frame": 17,
+      "max_abs_x_m": 0.1734,
+      "pass": true
+    },
+    "pass": true
+  },
+  "wrong_stops_decoded": {
+    "file": "oasis-low.glb",
+    "sha256": "0742aee835568da1824b580d36f35c2068fda78dd38e36f21da6a96b6197584b",
+    "rest": {
+      "palm_vertices_checked": 5412,
+      "min_distance_m": 0.2762,
+      "max_abs_x_m": 0.1572,
+      "within_0.25_m": 0,
+      "within_0.15_m": 0,
+      "pass": true
+    },
+    "reveal_last_sample": {
+      "frame_at_24fps": 30.4,
+      "palm_vertices_checked": 5412,
+      "min_distance_m": 0.2762,
+      "max_abs_x_m": 0.1572,
+      "within_0.25_m": 0,
+      "within_0.15_m": 0,
+      "pass": true
+    },
+    "reveal_all_samples": {
+      "samples": 39,
+      "nearest_frame": 25.6,
+      "min_distance_m": 0.2746,
+      "widest_frame": 17.6,
+      "max_abs_x_m": 0.1719,
+      "pass": true
+    },
+    "pass": true
+  }
+}

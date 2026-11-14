@@ -13,6 +13,8 @@ import { reportsEn } from '../../i18n/reports.en';
 import { reportsTh } from '../../i18n/reports.th';
 import { attendanceRows, reportableSessions, reportComments, hasNoPayTemplate, urgentClassError, reportDisplayStatus } from './reportModel';
 import { addReportSelection, reportSelection } from './reportSelectionModel';
+import { chipWindow, lessonChips, lessonTokens, MAX_LESSONS, reachedLesson, splitSavedLessons, suggestedLessons } from './lessonChipsModel';
+import { isAlgonova } from './classFacts';
 import { SessionCalendar } from './SessionCalendar';
 import { calendarDaySummaries } from './CalendarAppearance';
 import { reportEndError, reportEndState, useReportEnd } from './reportEnd';
@@ -31,11 +33,12 @@ import './admin-v2/school-today.css';
 import './admin-v2/log-audit.css';
 import { teacherTodayEn, teacherTodayTh } from './admin-v2/teacher-today.i18n';
 import { ReportFilterButtons } from './admin-v2/ReportFilterButtons';
-import { adminReportGroups, daysSince, fixDaysLeft, inReportFilter, missingByTeacher, type ReportFilter } from './admin-v2/reportGroupsModel';
+import { adminReportGroups, daysSince, fixDaysLeft, inReportFilter, missingByTeacher, teacherRowCounts, type ReportFilter } from './admin-v2/reportGroupsModel';
 import { MeetingTeacher } from './CalendarTab';
 import { CopyReminder } from './admin-v2/CopyReminder';
 import { openAsked, reminderShown } from './admin-v2/reportReminderModel';
 import { RemindInApp, useReportAsk } from './admin-v2/RemindInApp';
+import { TeacherStudioAttendance } from './admin-v2/TeacherStudioAttendance';
 import './admin-v2/catalog-pages.css';
 import './admin-v2/class-page.css';
 import './admin-v2/teacher-today.css';
@@ -162,11 +165,12 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
     && reportEndState(sessionOf(l.session_id)?.ends_at).ended);
   const [bulkBusy, setBulkBusy] = useState(false);
   const [bulkResult, setBulkResult] = useState('');
-  async function approveClean() {
+  // Owner 32a: the bulk button approves only the clean reports on screen (filter and group applied).
+  async function approveClean(reports: Row[]) {
     setBulkBusy(true); setBulkResult('');
     let ok = 0; let skip = 0;
     await run(async () => {
-      for (const l of clean) {
+      for (const l of reports) {
         // The server checks every report again; a report that changed since the list loaded is left for the admin.
         const check = await rpc('teaching_log_evidence', { p_log: l.id });
         const done = !check.error && (check.data as { matches: boolean }).matches
@@ -194,14 +198,17 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
   const queueShown = queue.filter(logIn(reportFilter));
   const backShown = backAll.filter(logIn(reportFilter));
   const missingRows = missingByTeacher(missingAll.filter(sessionIn(reportFilter)));
-  const teacherCounts = new Map<string, number>();
+  const shortDay = (at: string) => new Intl.DateTimeFormat(auth.locale === 'th' ? 'th-TH' : 'en-GB', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(at));
+  const inGroup = (l: Row) => reviewGroup === 'all' || (reviewGroup === 'clean') === cleanIds.has(l.id);
+  const listed = (l: Row) => l.id !== searchParams.get('report') && inGroup(l);
+  const reviewShown = queueShown.filter(listed);
+  // G9 minor 3 (Relief): a teacher's number is the rows the list shows once that teacher is chosen, under the dates and group in force.
   const periodOnly = { period: reportFilter.period };
-  for (const id of [...queue.filter(logIn(periodOnly)), ...backAll.filter(logIn(periodOnly))].map(l => l.author_id)
-    .concat(missingAll.filter(sessionIn(periodOnly)).map(s => s.teacher_id))) teacherCounts.set(id, (teacherCounts.get(id) ?? 0) + 1);
+  const teacherCounts = teacherRowCounts(queue.filter(logIn(periodOnly)), listed, missingAll.filter(sessionIn(periodOnly)), backAll.filter(logIn(periodOnly)));
   const teacherName = (id: string) => String(data.profiles.find(p => p.id === id)?.display_name || id);
   const filterTeachers = [...teacherCounts].map(([id, count]) => ({ id, name: teacherName(id), count })).sort((a, b) => a.name.localeCompare(b.name));
-  const shortDay = (at: string) => new Intl.DateTimeFormat(auth.locale === 'th' ? 'th-TH' : 'en-GB', { timeZone: 'Asia/Bangkok', weekday: 'short', day: 'numeric', month: 'short' }).format(new Date(at));
-  const reviewShown = queueShown.filter(l => l.id !== searchParams.get('report') && (reviewGroup === 'all' || (reviewGroup === 'clean') === cleanIds.has(l.id)));
+  const shownIds = new Set(queueShown.filter(inGroup).map(l => l.id));
+  const cleanShown = clean.filter(l => shownIds.has(l.id));
   const title = (s: Row) => `${className(s.class_id)} · ${formatBangkok(s.starts_at, auth.locale)}`;
   const showMonthForDay = (day: string) => { if (isValidCalendarMonth(day.slice(0, 7))) setMonth(day.slice(0, 7)); };
   const pickFromMonitor = (s: Row) => {
@@ -235,10 +242,10 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
       review={log => <ReviewCard log={log} data={data} run={run} preview />} />}
     <header className="admin-log-head">
       <div><h2 id={reviewId} ref={reviewHeading} tabIndex={-1}>{copy.reviewQueue}</h2><p>{lp.line(queue.length, clean.length)}</p></div>
-      {clean.length > 0 && <button type="button" className="primary admin-classes-primary" disabled={bulkBusy} aria-describedby={`${reviewId}-clean`}
-        onClick={() => void approveClean()}><CheckCircle2 size={18} aria-hidden="true" />{reportCopy.approveClean.replace('{n}', String(clean.length))}</button>}
+      {cleanShown.length > 0 && <button type="button" className="primary admin-classes-primary" disabled={bulkBusy} aria-describedby={`${reviewId}-clean`}
+        onClick={() => void approveClean(cleanShown)}><CheckCircle2 size={18} aria-hidden="true" />{reportCopy.approveClean.replace('{n}', String(cleanShown.length))}</button>}
     </header>
-    {clean.length > 0 && <p id={`${reviewId}-clean`} className="ops-muted admin-log-clean-help">{reportCopy.approveCleanHelp}</p>}
+    {cleanShown.length > 0 && <p id={`${reviewId}-clean`} className="ops-muted admin-log-clean-help">{reportCopy.approveCleanHelp}</p>}
     {bulkResult && <p role="status" className="report-notice">{bulkResult}</p>}
     {linkedReviewClass && <p className="ops-muted report-review-context">{reportCopy.reviewingClass}: <strong>{className(linkedReviewClass)}</strong>{' '}
       <Link to="/admin/logs">{reportCopy.showAllSubmitted}</Link></p>}
@@ -368,7 +375,7 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
               {retainedForms.map(s => (
                 <div key={s.id} hidden={!pickedIds.includes(s.id)}>
                 <LogForm key={s.id} initiallyOpen session={s} data={data} run={run} existing={myLogs.find(l => l.session_id === s.id)} title={title(s)}
-                  onRemove={() => removePicked(s.id)} removeLabel={reportCopy.removePicked} />
+                  onRemove={() => removePicked(s.id)} removeLabel={reportCopy.removePicked} preview={preview} />
                 </div>
               ))}
             </section>
@@ -422,7 +429,7 @@ export function LogsTab({ data, run, admin, preview = false }: { data: OpsData; 
           {linkedReviewClass && <p className="ops-muted report-review-context">{reportCopy.reviewingClass}: <strong>{className(linkedReviewClass)}</strong>{' '}
             <Link to="/admin/logs">{reportCopy.showAllSubmitted}</Link></p>}
           {clean.length > 0 && <div className="report-bulk">
-            <button type="button" className="primary" disabled={bulkBusy} onClick={() => void approveClean()}>{reportCopy.approveClean.replace('{n}', String(clean.length))}</button>
+            <button type="button" className="primary" disabled={bulkBusy} onClick={() => void approveClean(clean)}>{reportCopy.approveClean.replace('{n}', String(clean.length))}</button>
             <p className="ops-muted">{reportCopy.approveCleanHelp}</p>
           </div>}
           {bulkResult && <p role="status" className="report-notice">{bulkResult}</p>}
@@ -455,12 +462,16 @@ function ReplyField({ log, helpId }: { log: Row; helpId: string }) {
   );
 }
 
-export function LogForm({ session, data, run, existing, title, initiallyOpen = false, onRemove, removeLabel }: { session: Row; data: OpsData; run: Run; existing?: Row; title: string; initiallyOpen?: boolean; onRemove?: () => void; removeLabel?: string }) {
+export function LogForm({ session, data, run, existing, title, initiallyOpen = false, onRemove, removeLabel, preview = false }: { session: Row; data: OpsData; run: Run; existing?: Row; title: string; initiallyOpen?: boolean; onRemove?: () => void; removeLabel?: string; preview?: boolean }) {
   const copy = useOpsCopy();
   const auth = useAuth();
   const reportCopy = auth.locale === 'en' ? reportsEn : reportsTh;
   const classPending = data.classes.some(c => c.id === session.class_id && c.needs_admin_review === true && !c.declined_at);
   const canWithdraw = canWithdrawExtra(session, auth.session?.user.id, auth.roles.includes('teacher'), existing?.status ?? null);
+  const ownTeacherForm = auth.roles.includes('teacher') && session.teacher_id === auth.session?.user.id
+    && (!existing || existing.author_id === auth.session?.user.id);
+  const attendanceDisabled = !ownTeacherForm || !!session.locked_at || !!session.is_locked
+    || (!!existing && !['draft', 'rejected'].includes(existing.status));
   const roster = data.class_members.filter((m) => m.org_id === session.org_id && m.class_id === session.class_id && new Date(m.joined_at).getTime() <= new Date(session.ends_at).getTime());
   const name = (id: string) => data.profiles.find((p) => p.id === id)?.display_name ?? '';
   const [open, setOpen] = useState(initiallyOpen);
@@ -476,6 +487,19 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
   const savedTicked = existing ? roster.filter(m => data.attendance.some(a => a.log_id === existing.id && a.student_id === m.student_id && a.present)).length : 0;
   const [counts, setCounts] = useState({ ticked: savedTicked, guests: Number(existing?.guests ?? 0) });
   const recount = (form: HTMLFormElement) => { const f = new FormData(form); setCounts({ ticked: f.getAll('present').length, guests: Number(f.get('guests') || 0) }); };
+  // Card 1 (plan a1): the class's lessons as chips. A saved report keeps its own; a new one starts on the next lesson.
+  // An Algonova class's lessons live on learn.algonova.id (K1), so it keeps the plain field.
+  const chips = isAlgonova(data.classes.find((c) => c.id === session.class_id)) ? [] : lessonChips(data, session.class_id, auth.locale);
+  const saved = existing ? splitSavedLessons(existing.lessons ?? [], chips) : { ticked: suggestedLessons(data, session, chips), other: [] };
+  const shown = chipWindow(chips, saved.ticked, reachedLesson(data, session, chips));
+  const [showAll, setShowAll] = useState(false);
+  const [tooMany, setTooMany] = useState(false);
+  // An untouched new report follows the suggestion when the data refetches (e.g. last week's report saved in the same batch); once the teacher ticks, their choice is kept.
+  const [heldKey, setHeldKey] = useState<string | null>(null);
+  const chipsKey = heldKey ?? saved.ticked.join(',');
+  const suggested = !existing && saved.ticked.length > 0;
+  const chipsRef = useRef<HTMLFieldSetElement>(null);
+  const courseIds = [...new Set(chips.map((c) => c.courseId))];
   function tickAll(form: HTMLFormElement | null) {
     if (!form) return;
     form.querySelectorAll<HTMLInputElement>('input[name="present"]').forEach(box => { box.checked = true; });
@@ -491,7 +515,9 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
     const parentFeedback = String(f.get('parent_feedback') ?? '');
     const storedParentFeedback = String(f.get('parent-feedback-saved') ?? '');
     const attendance = attendanceRows(roster, f);
-    const lessons = String(f.get('lessons') || '').split(/[,\s]+/).map((x) => x.trim()).filter(Boolean);
+    const lessons = lessonTokens(f.getAll('lessons'), f.get('lessons-other'));
+    setTooMany(lessons.length > MAX_LESSONS);
+    if (lessons.length > MAX_LESSONS) return;
     await action.perform(async () => {
       const saved = await rpc('save_teaching_log', {
         p_session: session.id, p_lessons: lessons, p_attendance: attendance, p_guests: Number(f.get('guests') || 0),
@@ -518,24 +544,67 @@ export function LogForm({ session, data, run, existing, title, initiallyOpen = f
       {classPending && <p className="report-notice report-class-pending"><strong>{reportCopy.classPending}</strong> · {reportCopy.classPendingHelp}</p>}
       {existing?.review_reason && <p className="ops-flag">{copy.reason}: {existing.review_reason}</p>}
       <form key={existing?.updated_at ?? 'new'} onChange={(e) => recount(e.currentTarget)} onSubmit={(e) => { e.preventDefault(); void save(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter?.getAttribute('value') === 'submit'); }}>
-        <label className="ops-field">{copy.lessonsCovered}<input name="lessons" maxLength={400} defaultValue={existing?.lessons?.join(', ')} /></label>
-        {roster.length === 0 ? <p className="ops-muted report-no-roster">{reportCopy.noRosterHelp}</p> : <fieldset className="ops-attendance">
-          <legend>{copy.present} · {reportCopy.presentCount.replace('{n}', String(counts.ticked)).replace('{total}', String(roster.length))}</legend>
-          <div className="report-present-tools"><button type="button" onClick={(e) => tickAll(e.currentTarget.form)}>{reportCopy.allPresent}</button></div>
-          {roster.map((m) => (
-            <label key={m.student_id}><input type="checkbox" name="present" value={m.student_id} defaultChecked={!!existing && data.attendance.some(a => a.log_id === existing.id && a.student_id === m.student_id && a.present)} />{name(m.student_id)}</label>
-          ))}
-        </fieldset>}
-        {counts.ticked + counts.guests === 0 && <p className="report-notice report-nobody" role="status">{reportCopy.nobodyPresent}</p>}
-        {roster.length > 0 && <details className="ops-panel report-comments" open={roster.some((m) => commentOf(m.student_id) !== '')}>
-          <summary>{copy.pupilComments}</summary>
-          <p className="ops-muted" id={`${ids}-comment-help`}>{copy.pupilCommentsHelp}</p>
-          {roster.map((m) => (
-            <label key={m.student_id} className="ops-field">{copy.commentOn(name(m.student_id))}
-              <textarea name={`comment-${m.student_id}`} rows={2} maxLength={1000} defaultValue={commentOf(m.student_id)} aria-describedby={`${ids}-comment-help`} />
-            </label>
-          ))}
-        </details>}
+        {chips.length > 0 ? <fieldset key={chipsKey} ref={chipsRef} className="report-lesson-chips" aria-describedby={suggested ? `${ids}-lessons-help` : undefined}
+          onChange={() => { if (heldKey === null) setHeldKey(chipsKey); }}>
+          <legend>{reportCopy.lessonsLegend}</legend>
+          {suggested && <p id={`${ids}-lessons-help`} className="ops-muted">{reportCopy.lessonsHelp}</p>}
+          {courseIds.map((courseId, i) => {
+            const many = courseIds.length > 1;
+            return <div key={courseId} className="report-lesson-group" role={many ? 'group' : undefined} aria-labelledby={many ? `${ids}-course-${i}` : undefined}>
+              {many && <p id={`${ids}-course-${i}`} className="report-lesson-course">{chips.find((c) => c.courseId === courseId)?.courseTitle}</p>}
+              {chips.filter((c) => c.courseId === courseId && (showAll || shown.has(c.token))).map((c) => (
+                <label key={c.token}><input type="checkbox" name="lessons" value={c.token} defaultChecked={saved.ticked.includes(c.token)} />
+                  <span><strong>{reportCopy.lessonNumber.replace('{n}', String(c.number))}</strong> {c.title || c.token}</span></label>
+              ))}
+            </div>;
+          })}
+          {!showAll && shown.size < chips.length && <button type="button" className="report-lesson-more" onClick={() => {
+            // The button goes away; move focus to the first lesson it reveals.
+            const first = chips.find((c) => !shown.has(c.token))?.token;
+            setShowAll(true);
+            requestAnimationFrame(() => [...(chipsRef.current?.querySelectorAll<HTMLInputElement>('input[name="lessons"]') ?? [])].find((box) => box.value === first)?.focus());
+          }}>{reportCopy.showAllLessons.replace('{n}', String(chips.length))}</button>}
+          <label className="ops-field">{reportCopy.otherLessons}<input name="lessons-other" maxLength={400} defaultValue={saved.other.join(', ')} aria-describedby={`${ids}-other-help`} />
+            <span id={`${ids}-other-help`} className="ops-muted">{reportCopy.otherLessonsHelp}</span></label>
+          {tooMany && <p className="ops-flag" role="alert">{reportCopy.tooManyLessons.replace('{n}', String(MAX_LESSONS))}</p>}
+        </fieldset>
+          : <label className="ops-field">{copy.lessonsCovered}<input name="lessons-other" maxLength={400} defaultValue={saved.other.join(', ')} />
+            {tooMany && <span className="ops-flag" role="alert">{reportCopy.tooManyLessons.replace('{n}', String(MAX_LESSONS))}</span>}</label>}
+        {preview || ownTeacherForm ? (
+          <TeacherStudioAttendance
+            classMembers={roster}
+            profiles={data.profiles}
+            sessionEndsAt={session.ends_at}
+            existingAttendance={roster.map(member => data.attendance.find(a => a.log_id === existing?.id && a.student_id === member.student_id)
+              ?? { student_id: member.student_id, present: false, comment: '' })}
+            guests={counts.guests}
+            disabled={attendanceDisabled}
+            onChange={(students) => {
+              const presentCount = students.filter(s => s.status === 'present' || s.status === 'late').length;
+              setCounts(c => ({ ...c, ticked: presentCount }));
+            }}
+          />
+        ) : (
+          <>
+            {roster.length === 0 ? <p className="ops-muted report-no-roster">{reportCopy.noRosterHelp}</p> : <fieldset className="ops-attendance">
+              <legend>{copy.present} · {reportCopy.presentCount.replace('{n}', String(counts.ticked)).replace('{total}', String(roster.length))}</legend>
+              <div className="report-present-tools"><button type="button" onClick={(e) => tickAll(e.currentTarget.form)}>{reportCopy.allPresent}</button></div>
+              {roster.map((m) => (
+                <label key={m.student_id}><input type="checkbox" name="present" value={m.student_id} defaultChecked={!!existing && data.attendance.some(a => a.log_id === existing.id && a.student_id === m.student_id && a.present)} />{name(m.student_id)}</label>
+              ))}
+            </fieldset>}
+            {counts.ticked + counts.guests === 0 && <p className="report-notice report-nobody" role="status">{reportCopy.nobodyPresent}</p>}
+            {roster.length > 0 && <details className="ops-panel report-comments" open={roster.some((m) => commentOf(m.student_id) !== '')}>
+              <summary>{copy.pupilComments}</summary>
+              <p className="ops-muted" id={`${ids}-comment-help`}>{copy.pupilCommentsHelp}</p>
+              {roster.map((m) => (
+                <label key={m.student_id} className="ops-field">{copy.commentOn(name(m.student_id))}
+                  <textarea name={`comment-${m.student_id}`} rows={2} maxLength={1000} defaultValue={commentOf(m.student_id)} aria-describedby={`${ids}-comment-help`} />
+                </label>
+              ))}
+            </details>}
+          </>
+        )}
         <label className="ops-field">{copy.guests}<input type="number" name="guests" min={0} max={50} defaultValue={existing?.guests ?? 0} /></label>
         <label className="ops-check"><input type="checkbox" name="english" defaultChecked={existing?.english} />{copy.english}</label>
         <label className="ops-check"><input type="checkbox" name="ta" defaultChecked={existing?.is_ta} />{copy.ta}</label>

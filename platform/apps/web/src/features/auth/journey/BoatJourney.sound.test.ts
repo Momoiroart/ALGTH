@@ -32,7 +32,7 @@ it('explicit sound opt-in unlocks the real scoped cue engine even after a saved 
     await act(async () => vi.advanceTimersByTime(40)); expect(oscillators).toHaveBeenCalled();
     await click(t.soundOn); expect(playCue('step')).toBe(false);
     await click(t.soundOff); expect(playCue('step')).toBe(true);
-    await click(t.signIn); expect(playCue('step')).toBe(false);
+    await click(t.studentDoor); expect(playCue('step')).toBe(false);
     await render('adult'); expect(playCue('step')).toBe(false);
   } finally { await act(async () => root.unmount()); stopCues(); setDevicePref('sound', true); vi.useRealTimers(); vi.unstubAllGlobals(); }
 });

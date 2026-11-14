@@ -14,8 +14,8 @@ export const hkicoPy5L2: PyStepsLesson = {
   language: 'python',
   title: { en: 'Methods and objects in a list', th: 'เมธอดและออบเจกต์ในลิสต์' },
   story: {
-    en: 'Every boat in the shipyard can do things: sail, take on crew, count its trips. Wun writes these jobs inside the blueprint as methods, and lines the boats up in a list.',
-    th: 'เรือทุกลำในอู่ทำงานได้ เช่น แล่นเรือ รับลูกเรือ นับจำนวนเที่ยว วุ้นเขียนงานเหล่านี้ไว้ในพิมพ์เขียวเป็นเมธอด (method: งานที่เขียนไว้ในคลาส) แล้วเรียงเรือไว้ในลิสต์',
+    en: 'Every boat in the sand-boat yard can do things: sail, take on crew, count its trips. Pong writes these jobs inside the blueprint as methods, and lines the boats up in a list.',
+    th: 'เรือทุกลำในอู่ทำงานได้ เช่น แล่นเรือ รับลูกเรือ นับจำนวนเที่ยว ป๋องเขียนงานเหล่านี้ไว้ในพิมพ์เขียวเป็นเมธอด (method: งานที่เขียนไว้ในคลาส) แล้วเรียงเรือไว้ในลิสต์',
   },
   steps: [
     {
@@ -25,7 +25,19 @@ export const hkicoPy5L2: PyStepsLesson = {
       points: 0,
       prompt: {
         en: 'Read the code and guess what it prints. This one has no points.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if your guess was right.\nYou\'ll learn: how much you already know about methods and objects in a list.',
-        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: {learner} รู้เรื่องเมธอดและออบเจกต์ในลิสต์มากแค่ไหนแล้ว',
+        th: 'อ่านโค้ด แล้วลองทายว่าจอจะพิมพ์อะไร ข้อนี้ไม่คิดคะแนน\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าทายถูกไหม\nสิ่งที่จะได้เรียนรู้: ตัวเองรู้เรื่องเมธอดและออบเจกต์ในลิสต์มากแค่ไหนแล้ว',
+      },
+      task: {
+        chip: { en: 'Guess · methods', th: 'ลองทาย · เมธอด' },
+        look: 'blocks',
+        goal: { en: 'What does this code print? Have a guess.', th: 'โค้ดนี้พิมพ์อะไร ลองทายดู' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'You picked 1 card and pressed [Check].', th: 'เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว' },
+        why: { en: 'You\'ll find out what you already know about methods.', th: 'จะได้รู้ว่าตอนนี้รู้เรื่องเมธอดแค่ไหนแล้ว' },
       },
       ask: {
         kind: 'choice',
@@ -63,6 +75,18 @@ export const hkicoPy5L2: PyStepsLesson = {
       prompt: {
         en: 'Press \'Next line\' until the program finishes. Then tick the 2 true sentences.\nYou have: the program, its boxes, and 4 sentences.\nDone when: 2 sentences are ticked.\nCheck: press \'Check\' to see if both are right.\nYou\'ll learn: to follow code with methods and objects in a list one line at a time.',
         th: 'กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ แล้วติ๊ก 2 ข้อที่ถูก\nสิ่งที่มีให้: โปรแกรม กล่องเก็บค่า และประโยค 4 ข้อ\nเสร็จเมื่อ: ติ๊กครบ 2 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกทั้ง 2 ข้อไหม\nสิ่งที่จะได้เรียนรู้: การไล่ดูโค้ดเรื่องเมธอดและออบเจกต์ในลิสต์ทีละบรรทัด',
+      },
+      task: {
+        chip: { en: 'Learn · a method changes its object', th: 'เรียนรู้ · เมธอดแก้ออบเจกต์' },
+        look: 'next',
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        steps: [
+          { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
+          { en: 'Watch k in its box.', th: 'ดูค่า k ในกล่อง' },
+          { en: 'Tick 2, then press [Check].', th: 'ติ๊ก 2 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your 2 ticks match what the program did.', th: '2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ' },
+        why: { en: 'You\'ll see a method change its own object.', th: 'จะได้เห็นว่าเมธอดแก้ค่าในออบเจกต์ของตัวเอง' },
       },
       hint: {
         en: 'For each line, ask: is sail called here, and is its returned text printed?',
@@ -104,7 +128,19 @@ export const hkicoPy5L2: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Work out what the code prints. Careful: look at what fill assigns to.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses methods and objects in a list.',
-        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง ดูว่า fill กำหนดค่าให้อะไร\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้เมธอดและออบเจกต์ในลิสต์',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา ระวัง ดูว่า fill กำหนดค่าให้อะไร\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้เมธอดและออบเจกต์ในลิสต์',
+      },
+      task: {
+        chip: { en: 'Practise · self.level or level', th: 'ฝึก · self.level หรือ level' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Look at what fill assigns to.', th: 'ดูว่า fill กำหนดค่าให้อะไร' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll see when a method changes its object, and when not.', th: 'จะได้เห็นว่าเมื่อไรเมธอดแก้ออบเจกต์ และเมื่อไรไม่แก้' },
       },
       hint: {
         en: 'Inside fill, is level the same as self.level? Which one does print(t.level) show?',
@@ -147,7 +183,19 @@ export const hkicoPy5L2: PyStepsLesson = {
       points: 2,
       prompt: {
         en: 'Work out what the code prints.\nWhat is the output of the following code?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to read code that uses methods and objects in a list.',
-        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้เมธอดและออบเจกต์ในลิสต์',
+        th: 'คิดดูว่าโค้ดนี้พิมพ์อะไรออกมา\nWhat is the output of the following code?\nผลลัพธ์ของโค้ดนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การอ่านโค้ดที่ใช้เมธอดและออบเจกต์ในลิสต์',
+      },
+      task: {
+        chip: { en: 'Practise · objects in a list', th: 'ฝึก · ออบเจกต์ในลิสต์' },
+        look: 'blocks',
+        goal: { en: 'What is the output of this code?', th: 'โค้ดนี้พิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Follow each boat through the loop.', th: 'ไล่เรือทีละลำในลูป' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll call a method on every object in a list.', th: 'จะได้เรียกเมธอดกับทุกออบเจกต์ในลิสต์' },
       },
       hint: { en: 'The loop calls board once on each boat. Which boat is fleet[1]?', th: 'ลูปเรียก board ครั้งเดียวกับเรือทุกลำ fleet[1] คือเรือลำไหน' },
       ask: {
@@ -186,8 +234,20 @@ export const hkicoPy5L2: PyStepsLesson = {
       phase: 'fix',
       points: 5,
       prompt: {
-        en: 'Fix the program. It should do this: Wun keeps coins in a purse. Read whole numbers, one per line, until 0: each number is put in the purse (a negative number takes coins out). Use the class Purse and its method put, then print the coins left in the purse.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 5, 8, -3 and 0, and the screen shows 10.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses methods and objects in a list.',
-        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: วุ้นเก็บเหรียญไว้ในกระเป๋า รับจำนวนเต็มบรรทัดละตัวจนกว่าจะเจอ 0 แล้วใส่ทุกตัวลงกระเป๋า (จำนวนติดลบคือหยิบเหรียญออก) ใช้คลาส Purse และเมธอด put แล้วพิมพ์จำนวนเหรียญที่เหลือในกระเป๋า\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 5, 8, -3 และ 0 แล้วจอขึ้น 10\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้เมธอดและออบเจกต์ในลิสต์',
+        en: 'Fix the program. It should do this: Pong keeps coins in a purse. Read whole numbers, one per line, until 0: each number is put in the purse (a negative number takes coins out). Use the class Purse and its method put, then print the coins left in the purse.\nYou have: a program that tries to do this but has more than one bug.\nDone when: you enter 5, 8, -3 and 0, and the screen shows 10.\nCheck: press \'Run\' first to see what goes wrong. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to find and fix bugs in code that uses methods and objects in a list.',
+        th: '{learner} ช่วยแก้โปรแกรมให้ทำงานแบบนี้: ป๋องเก็บเหรียญไว้ในกระเป๋า รับจำนวนเต็มบรรทัดละตัวจนกว่าจะเจอ 0 แล้วใส่ทุกตัวลงกระเป๋า (จำนวนติดลบคือหยิบเหรียญออก) ใช้คลาส Purse และเมธอด put แล้วพิมพ์จำนวนเหรียญที่เหลือในกระเป๋า\nสิ่งที่มีให้: โปรแกรมที่พยายามทำงานนี้ แต่มีบั๊ก (จุดที่เขียนผิด) มากกว่า 1 ที่\nเสร็จเมื่อ: ป้อน 5, 8, -3 และ 0 แล้วจอขึ้น 10\nตรวจ: กด \'รัน\' ดูก่อนว่าผิดตรงไหน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การหาและแก้บั๊กในโค้ดที่ใช้เมธอดและออบเจกต์ในลิสต์',
+      },
+      task: {
+        chip: { en: 'Fix · the coin purse', th: 'แก้บั๊ก · กระเป๋าเหรียญ' },
+        look: 'blocks',
+        goal: { en: 'Fill the Purse; print the coins left.', th: 'ใส่เหรียญลง Purse แล้วพิมพ์เหรียญที่เหลือ' },
+        steps: [
+          { en: 'Press [Run] and enter 5, 8, -3, 0.', th: 'กด [รัน] แล้วป้อน 5, 8, -3, 0' },
+          { en: 'Find and fix every bug.', th: 'หาและแก้บั๊กให้ครบทุกจุด' },
+          { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'It shows 10.', th: 'จอขึ้น 10' },
+        why: { en: 'You\'ll fix a class and the method that changes it.', th: 'จะได้แก้คลาสและเมธอดที่แก้ค่าในคลาส' },
       },
       hint: {
         en: 'Press \'Run\' and read the error. When a method is called on an object, what does Python pass in first? Then: outside the class, which object holds the coins?',
@@ -210,6 +270,18 @@ export const hkicoPy5L2: PyStepsLesson = {
       prompt: {
         en: 'Finish the program: print the name of the longest boat (if two are equally long, the first of them).\nYou have: a starter that reads n, then n lines, each with a boat name and its whole-number length, and keeps a Boat for each one in the list fleet.\nDone when: you enter 3, then Kite 4, Swan 9 and Gull 6, and the screen shows Swan.\nCheck: press \'Run\' to try the example. Then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to write a program that uses methods and objects in a list.',
         th: '{learner} ช่วยเขียนโปรแกรมต่อให้เสร็จ: พิมพ์ชื่อเรือที่ยาวที่สุด (ถ้ายาวเท่ากัน ให้เอาลำที่มาก่อน)\nสิ่งที่มีให้: โค้ดเริ่มต้นที่รับ n แล้วรับอีก n บรรทัด แต่ละบรรทัดมีชื่อเรือและความยาวเป็นจำนวนเต็ม แล้วเก็บ Boat ของแต่ละลำไว้ในลิสต์ fleet\nเสร็จเมื่อ: ป้อน 3 แล้วตามด้วย Kite 4, Swan 9 และ Gull 6 ครบแล้ว จอขึ้น Swan\nตรวจ: กด \'รัน\' ลองกับตัวอย่างก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: การเขียนโปรแกรมที่ใช้เมธอดและออบเจกต์ในลิสต์',
+      },
+      task: {
+        chip: { en: 'Write · the longest boat', th: 'เขียนเอง · เรือที่ยาวที่สุด' },
+        look: 'blocks',
+        goal: { en: 'Print the name of the longest boat.', th: 'พิมพ์ชื่อเรือที่ยาวที่สุด' },
+        steps: [
+          { en: 'Follow the # notes, then press [Run].', th: 'ทำตามโน้ต # แล้วกด [รัน]' },
+          { en: 'Enter 3, Kite 4, Swan 9, Gull 6.', th: 'ป้อน 3 แล้ว Kite 4, Swan 9, Gull 6' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'It shows Swan.', th: 'จอขึ้น Swan' },
+        why: { en: 'You\'ll search a list of objects for the longest.', th: 'จะได้ค้นหาเรือที่ยาวที่สุดในลิสต์ออบเจกต์' },
       },
       hint: {
         en: 'Keep the best boat so far in one name. Visit every boat in fleet and swap in a boat only when it is strictly longer than the best so far.',
@@ -242,7 +314,19 @@ export const hkicoPy5L2: PyStepsLesson = {
       },
       prompt: {
         en: 'Solve this challenge from a real HKICO paper. __init__ calls a method on the new object.\nWhich of the following will be printed after the execution of the following script?\nYou have: the code, 5 answers to pick from, and \'Hint 1\' below if you get stuck.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to solve a real exam question on methods and objects in a list.',
-        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ __init__ เรียกเมธอดผ่านออบเจกต์ใหม่\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องเมธอดและออบเจกต์ในลิสต์',
+        th: 'ลองแก้โจทย์ท้าทายจากข้อสอบ HKICO จริงข้อนี้ __init__ เรียกเมธอดผ่านออบเจกต์ใหม่\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\nสิ่งที่มีให้: โค้ด คำตอบให้เลือก 5 ข้อ และ \'คำใบ้ 1\' ด้านล่างถ้าติด\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การแก้ข้อสอบจริงเรื่องเมธอดและออบเจกต์ในลิสต์',
+      },
+      task: {
+        chip: { en: 'Challenge · a real HKICO question', th: 'ท้าทาย · ข้อสอบ HKICO จริง' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Follow self.variable line by line.', th: 'ไล่ค่า self.variable ทีละบรรทัด' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll solve a real exam question on methods.', th: 'จะได้แก้ข้อสอบจริงเรื่องเมธอด' },
       },
       ask: {
         kind: 'choice',

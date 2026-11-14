@@ -1,0 +1,57 @@
+/* The lesson flow kit (P1, the Owner's 13 Nov GO): step heading, task card, action dock. Tokens only; no text under 16 px;
+   Thai line height 1.5 or more; targets 44 px, the main button 48 px; every moving part has a calm branch. */
+
+/* Step heading: "Step 2 of 5" in words, then the step's name. Focused when a step opens. */
+.lf-step { display: grid; gap: 4px; margin: 0; padding: 4px 8px; color: var(--color-ink); scroll-margin-top: 96px; border-radius: var(--radius-control); }
+.lf-step:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+.lf-step-count { font-family: var(--font-body); font-size: var(--type-body); font-weight: 600; line-height: 1.5; color: var(--color-muted); }
+.lf-step-name { font-family: var(--font-display); font-size: var(--type-h2); font-weight: 700; line-height: 1.5; text-wrap: balance; }
+
+/* Task card: the task on top, large; the other four parts under a rule, small, two by two. */
+.lf-brief { display: grid; gap: 12px; padding: 20px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--e1); }
+.lf-brief-label { justify-self: start; margin: 0; padding: 2px 12px; border-radius: var(--radius-chip); background: var(--color-primary-soft); color: var(--color-primary); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; }
+.lf-brief-do { max-width: 60ch; margin: 0; font-family: var(--font-body); font-size: var(--type-h2); font-weight: 600; line-height: 1.6; text-wrap: pretty; overflow-wrap: anywhere; }
+.lf-brief-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 24px; margin: 0; padding-top: 12px; border-top: 1px solid var(--color-border); }
+.lf-brief-part { min-width: 0; }
+.lf-brief-part dt { font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; color: var(--color-muted); }
+.lf-brief-part dd { margin: 0; font-family: var(--font-body); font-size: var(--type-body); line-height: var(--leading-body); overflow-wrap: anywhere; }
+
+/* Buttons: words always, a picture beside them at most.
+   Press (P1-d): down to .93 in 100 ms; on release it springs back over 450 ms, passing about 1.06 on the way
+   (this curve's peak is 1.86 of the distance: .93 + .07 x 1.86 = 1.06). */
+.lf-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: var(--target-size); min-height: var(--target-size); padding: 8px 16px; border: 1px solid var(--color-input-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); font-weight: 600; line-height: 1.5; cursor: pointer; touch-action: manipulation; transition: transform 450ms cubic-bezier(.3, 3.5, .5, 1), background-color var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out); }
+.lf-btn:hover { background: var(--color-primary-soft); }
+.lf-btn:active { transform: scale(.93); transition: transform 100ms var(--ease-out), background-color var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out); }
+.lf-btn:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+.lf-btn-icon { display: inline-flex; flex: none; }
+.lf-btn-main { min-height: 48px; padding: 10px 24px; border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; box-shadow: var(--e1); }
+.lf-btn-main:hover { background: var(--color-primary); box-shadow: var(--e2); }
+/* Locked: still in its place and still focusable, so the reason beside it can be read. A lock icon and a dashed edge say it, not a dimmed colour. */
+.lf-btn[aria-disabled=true] { border-style: dashed; border-color: var(--color-input-border); background: var(--color-surface); color: var(--color-ink); box-shadow: none; cursor: not-allowed; }
+.lf-btn[aria-disabled=true]:active { transform: none; }
+
+/* Action dock: stays at the foot of the lesson, so the next action is in the same place on every step. */
+.lf-dock { position: sticky; bottom: 0; z-index: 20; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; padding: 12px 16px; padding-bottom: max(12px, env(safe-area-inset-bottom)); border-top: 1px solid var(--color-border); background: var(--color-surface); box-shadow: var(--e2); }
+.lf-dock-side { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.lf-dock-status { min-width: 0; margin: 0; color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); line-height: 1.5; text-align: end; overflow-wrap: anywhere; }
+.lf-dock-main { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+
+/* Phones: the parts read as short lines; the dock keeps the main button full width in the lowest row, in thumb reach. */
+@media (max-width: 640px) {
+  .lf-brief { padding: 16px; }
+  .lf-brief-parts { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .lf-brief-part dt { display: inline; margin-inline-end: 8px; }
+  .lf-brief-part dd { display: inline; }
+  .lf-dock { grid-template-columns: auto minmax(0, 1fr); padding: 8px 16px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .lf-dock-main { grid-column: 1 / -1; }
+  .lf-dock-main .lf-btn-main { flex: 1; }
+}
+
+/* Calm: no press movement, by the device setting or by the app's own setting. The press still shows: the edge turns
+   ink-dark for as long as the button is held, over 150 ms in a straight line. */
+@media (prefers-reduced-motion: reduce) {
+  .lf-btn { transition: none; }
+  .lf-btn:active { transform: none; border-color: var(--color-ink); transition: border-color var(--duration-quick) linear; }
+}
+:root[data-motion=calm] .lf-btn { transition: none; }
+:root[data-motion=calm] .lf-btn:active { transform: none; border-color: var(--color-ink); transition: border-color var(--duration-quick) linear; }

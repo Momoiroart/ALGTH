@@ -1,0 +1,4 @@
+﻿stage-768-th {"state":"stage","held":5,"busy":true,"doc":{"scrollW":768,"vw":768,"scrollH":2437,"vh":1024,"lang":"th"},"zones":2,"rider":{"x":284,"y":1658,"w":80,"h":80},"small":0,"words":"กำลังเตรียมทะเลทรายของป๋อง… 0:03"}
+stage-768-en {"state":"stage","held":5,"busy":true,"doc":{"scrollW":768,"vw":768,"scrollH":2487,"vh":1024,"lang":"en"},"zones":2,"rider":{"x":298,"y":1707,"w":81,"h":81},"small":0,"words":"Getting Pong’s desert ready… 0:04"}
+stage-375-th {"state":"stage","held":5,"busy":true,"doc":{"scrollW":375,"vw":375,"scrollH":2428,"vh":812,"lang":"th"},"zones":2,"rider":{"x":147,"y":1711,"w":39,"h":39},"small":0,"words":"กำลังเตรียมทะเลทรายของป๋อง… 0:04","cls":0}
+stage-375-en {"state":"stage","held":5,"busy":true,"doc":{"scrollW":375,"vw":375,"scrollH":2448,"vh":812,"lang":"en"},"zones":2,"rider":{"x":149,"y":1787,"w":39,"h":39},"small":0,"words":"Getting Pong’s desert ready… 0:04","cls":0}

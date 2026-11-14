@@ -8,25 +8,28 @@
 .py-step,.py-done{display:grid;gap:12px;padding:16px;border:1px solid var(--color-border);border-radius:20px;background:var(--color-surface);min-width:0}
 .py-step h2,.py-done h2{margin:0;font-size:1.15rem;text-wrap:balance}
 .py-prompt{margin:0;font-size:1.05rem;line-height:1.55;max-width:65ch;text-wrap:pretty;white-space:pre-line}
-.py-code{margin:0;align-self:start;border:1px solid var(--color-border);border-radius:12px;background:#fbf8f2;overflow-x:auto}
-.py-code ol{margin:0;padding:8px 12px 8px 44px;font:500 15px/1.6 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.py-code{margin:0;align-self:start;border:1px solid var(--color-border);border-radius:12px;background:var(--paper);overflow-x:auto}
+.py-code ol{margin:0;padding:8px 12px 8px 44px;font:500 15px/1.6 var(--font-code)}
 .py-code li{padding-inline:6px;border-radius:6px}
 .py-code li[aria-current=step]{background:var(--color-primary-soft);box-shadow:inset 3px 0 0 var(--color-primary)}
 .py-code code{background:none;border:0;padding:0;white-space:pre}
 .py-runner{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
 .py-runner-side{display:grid;gap:10px;align-content:start;min-width:0}
-.py-runner-side h4,.py-run h4{margin:0 0 4px;font-size:.9rem;color:var(--color-muted)}
+.py-runner-side h3,.py-run h3{margin:0 0 4px;font-size:.9rem;color:var(--color-muted)}
+/* These h3s were h4s before the axe heading-order retag: the learner's heading font (Mitr, heading-font.css, (0,2,0)) is
+   for h1-h3, so they keep the body font and bold as before; .py-run-error's (0,4,1) rule keeps its 600. */
+.py-player :is(.py-runner-side,.py-run,.py-nudge,.py-rescue,.py-marked-lines,.pc-cases,.pc-game,.pc-model,.pc-evidence,.pc-hint-tab,.pc-console) h3{font-family:inherit;font-weight:700}
 .py-boxes ul{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
-.py-boxes li{display:grid;min-width:72px;border:2px solid var(--color-border);border-radius:12px;overflow:hidden;text-align:center;font-family:ui-monospace,Menlo,Consolas,monospace}
+.py-boxes li{display:grid;min-width:72px;border:2px solid var(--color-border);border-radius:12px;overflow:hidden;text-align:center;font-family:var(--font-code)}
 .py-box-name{padding:2px 8px;background:var(--color-primary-soft);font-weight:700}
 .py-box-value{padding:6px 8px;font-size:1.05rem}
 .py-tape ol{display:flex;gap:6px;margin:0;padding:0;list-style:none}
-.py-output pre,.py-run pre,.py-console-preview{margin:0;padding:8px 10px;min-height:2.6em;border-radius:10px;background:#1b2440;color:#f5f1e8;font:500 15px/1.5 ui-monospace,Menlo,Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+.py-output pre,.py-run pre,.py-console-preview{margin:0;padding:8px 10px;min-height:2.6em;border-radius:10px;background:var(--color-ink);color:var(--paper);font:500 15px/1.5 var(--font-code);white-space:pre-wrap;overflow-wrap:anywhere}
 /* Dark theme: the output box keeps its dark card but its words stay light and crisp (Owner 11 Nov: the field was too dark). */
 [data-theme=dark] .py-output pre,[data-theme=dark] .py-run pre,[data-theme=dark] .py-console-preview{background:#25304a;color:#f8fafc}
 .py-runner-now{margin:0;font-weight:600}
 .py-runner-controls,.py-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
-.py-runner-controls .trace-btn,.py-actions .trace-btn{min-height:44px}
+.py-runner-controls .trace-btn,.py-actions .trace-btn{min-height:48px}
 .py-choice{margin:0;padding:0;border:0;min-width:0}
 .py-choice ul{display:grid;gap:8px;margin:0;padding:0;list-style:none}
 .py-choice[data-mode=output] ul,.py-choice[data-mode=tile] ul{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
@@ -36,7 +39,7 @@
 .py-choice code{background:none;border:0;padding:0;font-size:1.05rem;white-space:pre-wrap}
 .py-note{margin:0;padding:0 12px 10px 40px;color:var(--color-ink);font-size:.95rem}
 .py-console{display:grid;gap:6px}
-.py-console textarea{width:100%;box-sizing:border-box;padding:8px 10px;border:2px solid var(--color-border);border-radius:10px;font:500 16px/1.5 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
+.py-console textarea{width:100%;box-sizing:border-box;padding:8px 10px;border:2px solid var(--color-border);border-radius:10px;font:500 16px/1.5 var(--font-code);resize:vertical}
 /* Dark theme: the answer field keeps its dark card but its words stay light and crisp (Owner 11 Nov: the text was too dark). */
 [data-theme=dark] .py-console textarea{background:#25304a;color:#f8fafc}
 .py-console-spaces{display:flex;gap:6px;align-items:center;min-height:44px}
@@ -55,7 +58,7 @@
 /* D1: the line a Run stopped on, the end of a replay for screen readers. E3: Python's error message open under the plain
    words (keeps its line breaks; a long traceback scrolls inside its own box). */
 .py-code li[data-error]{background:color-mix(in srgb,var(--color-danger,#b4233c) 14%,var(--color-surface));box-shadow:inset 3px 0 0 var(--color-danger,#b4233c)}
-.py-run-error h5{margin:8px 0 2px;font-size:.9rem;font-weight:600;color:var(--color-ink)}
+.py-player .py-run-error h4,.py-player[data-kind=code] .pc-console .py-run-error h3{margin:8px 0 2px;font-size:.9rem;font-weight:600;line-height:1.7;color:var(--color-ink)}
 .py-run-error .py-error-detail{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;max-height:20em;overflow:auto}
 /* E3: the run log, one button per line that ran, its own scroll; the current step marked like the code's current line. */
 .py-log ol{position:relative;display:grid;gap:2px;margin:0;padding:6px;max-height:15rem;overflow-y:auto;list-style:none;border:1px solid var(--color-border);border-radius:12px;background:color-mix(in srgb,var(--color-primary-soft) 35%,var(--color-surface))}
@@ -64,7 +67,7 @@
 .py-log button[aria-current=step]{background:var(--color-primary-soft);box-shadow:inset 3px 0 0 var(--color-primary)}
 .py-log button[aria-current=step] .py-log-line::before{content:'▶ ';color:var(--color-primary)}
 .py-log-line{font-weight:700;white-space:nowrap}
-.py-log code{background:none;border:0;padding:0;font:500 14px/1.5 ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere}
+.py-log code{background:none;border:0;padding:0;font:500 14px/1.5 var(--font-code);overflow-wrap:anywhere}
 /* a row's code and what was printed keep every space as written */
 .py-log code,.py-log span.py-log-part{white-space:pre-wrap}
 .py-log code.py-log-part{padding:0 6px;border-radius:6px;background:var(--color-surface);border:1px solid var(--color-border)}
@@ -89,11 +92,9 @@
 .py-hints .pc-tap{margin-inline-start:auto;color:var(--color-muted);font-size:.9rem;font-weight:500}
 .py-hints[open]>summary .pc-tap{display:none}
 @media (prefers-reduced-motion:reduce){.py-hints summary::before{transition:none}}
-.py-hint{padding:8px 12px;border:1px solid var(--color-border);background:color-mix(in srgb,var(--color-primary,#7652c8) 6%,#fbf8f2);border-radius:8px}
+.py-hint{padding:8px 12px;border:1px solid var(--color-border);background:color-mix(in srgb,var(--color-primary,#7652c8) 6%,var(--paper));border-radius:8px}
 .py-hint p{margin:0 0 6px}
 .py-hint-math{margin:0;padding-left:20px}
-.py-trap{display:grid;gap:6px}
-.py-trap h3{margin:0;font-size:18px}
 @media (prefers-reduced-motion:reduce){.py-player *{transition:none!important;animation:none!important}}
 .py-scene-flat{display:grid;place-items:center;min-height:inherit;padding:16px}
 .py-scene-flat .trace-wun{transform:scale(2.2);transform-origin:center}
@@ -103,14 +104,13 @@
 .py-verdict-friend .trace-wun{width:44px;height:44px;transform:none}
 
 .py-nudge{grid-column:2;padding:8px 12px;border:1px solid var(--color-border);background:color-mix(in srgb,var(--color-primary,#7652c8) 7%,var(--color-surface));border-radius:8px}
-.py-nudge h4{margin:0 0 4px;font-size:.95rem}.py-nudge p{margin:0}
+.py-nudge h3{margin:0 0 4px;font-size:.95rem}.py-nudge p{margin:0}
 /* The clarity pass (Relief 16 Oct). The step's parts: on a phone they stack as before. */
 .py-top,.py-program,.py-task{display:grid;gap:12px;min-width:0;align-content:start}
 .py-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
 .py-count{margin:0;color:var(--color-muted);font-weight:700}
 .py-intro-again{margin-inline-start:auto;min-height:36px;padding:4px 12px;font-size:.9rem}
-/* 'Check' and 'Next line' in the primary colour (the class was never styled, so they looked disabled); greyed only with a reason. */
-.py-player .trace-btn.primary{background:var(--color-primary);color:var(--trace-on-primary);border-color:var(--color-primary)}
+/* 'Check' and 'Next line' in the primary colour: trace.css styles .trace-btn.primary with data-primary since A1 (30 Oct). */
 .py-check-why{color:var(--color-muted);font-size:.95rem}
 .py-intro{display:grid;gap:10px;padding:12px 14px;border:2px solid var(--color-primary);border-radius:16px;background:var(--color-primary-soft)}
 .py-intro h3{margin:0;font-size:1.05rem}
@@ -126,10 +126,11 @@
 .py-intro-nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:flex-end}
 .py-intro-count{margin-inline-end:auto;color:var(--color-muted);font-size:.9rem}
 .py-intro-line,.py-remind{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;padding:6px 12px;border-radius:12px;background:var(--color-primary-soft)}
-.py-intro-line span,.py-remind span{flex:1 1 12em;font-weight:600}
+.py-intro-line>span,.py-remind span{flex:1 1 12em;font-weight:600}
 .py-intro-line .trace-btn,.py-remind .trace-btn{min-height:36px;padding:4px 12px}
 .py-rescue{grid-column:2;display:grid;gap:6px;padding:8px 12px;border:1px solid #e6b98a;background:color-mix(in srgb,#d9822b 9%,var(--color-surface));border-radius:8px}
-.py-rescue h4,.py-rescue h5{margin:0;font-size:.95rem}.py-rescue p{margin:0}
+.py-rescue h3,.py-rescue h4{margin:0;font-size:.95rem}.py-rescue p{margin:0}
+.py-player .py-rescue h4{line-height:1.7}
 .py-rescue .trace-btn{justify-self:start}
 .py-option-program{display:grid;gap:4px;min-width:0}
 .py-option-caption{font-weight:700}
@@ -142,7 +143,7 @@
 .py-order-title{font-size:.9rem;font-weight:700;color:var(--color-muted)}
 .py-order-row{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;min-width:0}
 .py-order-line{font-size:.85rem;color:var(--color-muted);white-space:nowrap}
-.py-order code,.py-option-program .py-order code{display:inline;background:none;border:0;padding:0;font:600 15px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:var(--color-ink);white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
+.py-order code,.py-option-program .py-order code{display:inline;background:none;border:0;padding:0;font:600 15px/1.5 var(--font-code);color:var(--color-ink);white-space:pre-wrap;overflow-wrap:anywhere;min-width:0}
 /* A hint's maths chip moves to the next line whole instead of breaking inside (fix 9). */
 .py-hint-math code.py-chip{display:inline-block;max-width:100%;white-space:pre-wrap;font-variant-numeric:tabular-nums}
 
@@ -265,7 +266,7 @@
 @media (min-width:1024px){
   .py-player[data-kind=code][data-blocks]{height:max(28rem,var(--py-fit,calc(100dvh - 16px)));grid-template-rows:auto auto auto auto minmax(0,1fr);row-gap:12px}
   .py-player[data-kind=code][data-blocks] .py-story{display:none}
-  .py-player[data-kind=code][data-blocks] .py-scene,.py-player[data-kind=code][data-blocks] .py-scene[data-want3d]{height:56px;min-height:0}
+  .py-player[data-kind=code][data-blocks] .py-scene,.py-player[data-kind=code][data-blocks] .py-scene[data-want3d]{min-height:240px;height:clamp(240px,32vh,340px)}
   .py-player[data-kind=code][data-blocks] .py-scene-flat .trace-wun{transform:scale(1.25)}
   .py-player[data-kind=code][data-blocks] .pc-game .sprite-stage svg{max-height:clamp(150px,30dvh,340px)}
   .py-player[data-kind=code][data-blocks] .py-top{position:static;align-self:stretch;max-height:none;min-height:0}
@@ -332,8 +333,8 @@
 .py-verdict[data-verdict=look] .py-verdict-mark{background:#a8490c}
 .py-verdict[data-verdict=shown] .py-verdict-mark{background:#3d4a6b}
 .py-verdict[data-verdict=look] .py-verdict-line strong{color:#a8490c}
+@media (prefers-reduced-motion:no-preference){html:not([data-motion=calm]):not([data-lite]) .py-judged,html:not([data-motion=calm]):not([data-lite]) .py-verdict-mark{animation:py-mark-pop .28s cubic-bezier(.2,.9,.3,1.3)}}
 [data-theme=dark] .py-verdict[data-verdict=look] .py-verdict-line strong{color:#fdba74}
-@media (prefers-reduced-motion:no-preference){.py-judged,.py-verdict-mark{animation:py-mark-pop .28s cubic-bezier(.2,.9,.3,1.3)}}
 @keyframes py-mark-pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 /* O14: Show me how marks the answer in the neutral shown colours (a word tag, not colour alone); the child picks it. */
 /* Relief O14 review: theme tokens (dark mode); a picked marked card keeps the picked fill, with the dash and a ring. */
@@ -342,7 +343,7 @@
 .py-choice li[data-marked][data-picked]:not([data-judged]){box-shadow:0 0 0 2px var(--color-primary)}
 .py-marked{position:absolute;top:-11px;inset-inline-end:10px;padding:1px 8px;border-radius:999px;background:var(--color-ink);color:var(--color-surface);font-size:.8125rem;font-weight:700;line-height:1.5;z-index:1}
 .py-marked-lines{margin:0 0 8px;padding:8px 12px;border:2px dashed var(--color-ink);border-radius:10px;background:color-mix(in srgb,var(--color-muted) 10%,var(--color-surface));color:var(--color-ink)}
-.py-marked-lines h4{margin:0 0 4px;font-size:.875rem;color:var(--color-muted)}
+.py-marked-lines h3{margin:0 0 4px;font-size:.875rem;color:var(--color-muted)}
 /* The "pick the marked answer" live region stays mounted (announced when its text comes); empty, it takes no room. */
 .py-live:empty{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .py-marked-lines pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}
@@ -388,7 +389,7 @@
 .py-tasknav-count{grid-area:count;justify-self:center;color:var(--color-muted);font-weight:700;font-variant-numeric:tabular-nums}
 .py-tasknav-why{grid-area:why;margin:0;max-width:26ch;min-width:0;color:var(--color-muted);text-align:end;line-height:1.3}
 .py-tasknav-next{grid-area:next}
-.py-player .py-tasknav>.trace-btn[aria-disabled=true]{opacity:1;background:var(--color-primary-soft);color:var(--color-primary);border:1px dashed var(--color-primary)}
+.py-player .py-tasknav>.trace-btn[aria-disabled=true]{opacity:1;background:var(--color-primary-soft);color:var(--color-primary);border:2px dashed var(--color-primary);box-shadow:none}
 .py-player[data-blocks] .py-map-line{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line-height:1.5}
 /* R2.1 (Relief 04:06 N6): on a PC an English reason up to 60 characters fits one line, so the nav stays 58px. */
@@ -423,12 +424,12 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-kind=code][data-blocks] .pc-game-slot>.pc-game{grid-row:1;grid-column:1/-1;align-self:stretch;min-height:0;grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px}
 .py-player[data-kind=code][data-blocks] .pc-game-slot .pc-replay{grid-row:2;grid-column:1;margin:0}
 .py-player[data-kind=code][data-blocks] .pc-game-slot .py-runner-now{grid-row:2;grid-column:2;margin:0;text-align:end}
-.py-player[data-kind=code][data-blocks] .pc-game>h4{grid-column:1}
+.py-player[data-kind=code][data-blocks] .pc-game>h3{grid-column:1}
 .py-player[data-kind=code][data-blocks] .pc-game>ul,.py-player[data-kind=code][data-blocks] .pc-game>.trace-help{grid-column:2}
 .py-player[data-kind=code][data-blocks] .pc-game>.pc-ev-line{grid-column:1/-1;margin:0;border-radius:14px;font-weight:700;box-shadow:0 2px 8px rgb(0 0 0 / .08)}
 .py-player[data-kind=code][data-blocks=blockly] .pc-game{grid-template-rows:minmax(40px,auto) auto}
 .py-player[data-kind=code][data-blocks=blockly] .pc-game>.pc-ev-line{grid-row:1}
-.py-player[data-kind=code][data-blocks=blockly] .pc-game>h4,.py-player[data-kind=code][data-blocks=blockly] .pc-game>ul,.py-player[data-kind=code][data-blocks=blockly] .pc-game>.trace-help{grid-row:2}
+.py-player[data-kind=code][data-blocks=blockly] .pc-game>h3,.py-player[data-kind=code][data-blocks=blockly] .pc-game>ul,.py-player[data-kind=code][data-blocks=blockly] .pc-game>.trace-help{grid-row:2}
 /* M4: Blockly's gate (blocks/engine.tsx BlockGate) stands after the jars; on a phone it takes its own line under them. */
 .py-player[data-kind=code][data-blocks=blockly] .pc-game-slot>.pc-game{grid-template-columns:auto minmax(0,1fr) auto}
 .py-player[data-kind=code][data-blocks=blockly] .pc-game>.block-gate{grid-row:2;grid-column:3}
@@ -438,7 +439,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-kind=code][data-blocks=scratch] .pc-game>.sprite-stage{grid-row:1;grid-column:1/-1;align-self:stretch;min-height:0}
 .py-player[data-kind=code][data-blocks=scratch] .pc-game .sprite-stage svg{height:100%;max-height:none}
 .py-player[data-kind=code][data-blocks=scratch] .pc-game>.pc-ev-line{grid-row:2}
-.py-player[data-kind=code][data-blocks=scratch] .pc-game>h4,.py-player[data-kind=code][data-blocks=scratch] .pc-game>ul,.py-player[data-kind=code][data-blocks=scratch] .pc-game>.trace-help{grid-row:3}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game>h3,.py-player[data-kind=code][data-blocks=scratch] .pc-game>ul,.py-player[data-kind=code][data-blocks=scratch] .pc-game>.trace-help{grid-row:3}
 /* Under 1024: the Screen pane shows Blockly's Wun again. The spoken status lines (.py-sr) stay inside the step. */
 .py-player[data-kind=code][data-pane] .py-step{position:relative}
 .py-player[data-kind=code][data-blocks=blockly][data-pane=stage] .py-scene{display:block}
@@ -501,7 +502,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   /* R3.4 (Relief R3.3 P1-1): the slot's child selector, as the shared game rule has, so these columns win at every width. */
   .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game{grid-template-columns:minmax(0,1fr) fit-content(50%);grid-template-rows:auto minmax(0,1fr) minmax(4.625rem,auto)}
   .py-player[data-kind=code][data-blocks=scratch] .pc-game>.sprite-stage{grid-row:1/3;grid-column:1}
-  .py-player[data-kind=code][data-blocks=scratch] .pc-game>h4{grid-row:1;grid-column:2}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game>h3{grid-row:1;grid-column:2}
   .py-player[data-kind=code][data-blocks=scratch] .pc-game>ul,.py-player[data-kind=code][data-blocks=scratch] .pc-game>.trace-help{grid-row:2;grid-column:2;align-self:start;min-height:0;max-height:100%;overflow-y:auto}
   .py-player[data-kind=code][data-blocks=scratch] .pc-game>.pc-ev-line{grid-row:3;align-self:center}
   .py-player[data-kind=code][data-blocks=scratch] .pc-game ul{flex-direction:column;flex-wrap:nowrap;gap:6px}
@@ -512,7 +513,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 @media (min-width:1024px) and (max-height:800px){
   /* R3.4 (Relief R3.3 P3): two lines of the sentence; 4.625rem above, where its padding is 3 px more. */
   .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game{grid-template-rows:auto minmax(0,1fr) minmax(4.125rem,auto)}
-  .py-player[data-kind=code][data-blocks=scratch] .pc-game>h4{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game>h3{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   .py-player[data-kind=code][data-blocks=scratch] .pc-game>ul,.py-player[data-kind=code][data-blocks=scratch] .pc-game>.trace-help{grid-row:1/3}
   .py-player[data-kind=code][data-blocks=scratch] .pc-game li>span{line-height:1.25}
   .py-player[data-kind=code][data-blocks=scratch] .pc-game .py-box-value{padding-block:0}
@@ -533,7 +534,9 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 /* Slice 2: the reason in the strip, "Need a hint?" and Wun's line at the foot of the scene. */
 .py-verdict-why{margin:0;font-weight:500}
 .py-step-hint{justify-self:end}
-.py-step-hint summary{display:inline-flex;align-items:center;gap:6px;min-height:44px;color:var(--color-primary);font-weight:700;cursor:pointer;list-style:none}
+/* A1 (30 Oct): Need a hint? is a bordered button everywhere, as it already was in the side tray. */
+.py-step-hint summary{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:0 14px;box-sizing:border-box;border-radius:12px;background:var(--color-surface);box-shadow:inset 0 0 0 2px var(--color-primary);color:var(--color-primary);font-weight:800;cursor:pointer;list-style:none}
+.py-step-hint summary:hover{background:var(--color-primary-soft)}
 .py-step-hint summary::-webkit-details-marker{display:none}
 .py-step-hint[open]{justify-self:stretch;padding:8px 12px;border-radius:12px;background:var(--color-primary-soft)}
 .py-say{position:absolute;inset-inline:16px;bottom:16px;z-index:2;margin:0;padding:10px 14px;border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface);color:var(--color-ink);font-weight:700;font-size:1.05rem;line-height:1.4;box-shadow:0 2px 8px rgb(0 0 0 / .08)}
@@ -622,47 +625,77 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   html:not([data-motion=calm]):not([data-lite]) .py-tray[data-side][data-folded] .py-tray-toggle{animation:py-side-in .26s var(--ease-settle,cubic-bezier(.16,1,.3,1))}
 }
 @keyframes py-side-in{from{transform:translateX(100%)}to{transform:none}}
-/* Card 5 (the Owner 26 Oct, plan review/2026-10-26_claude-plan-tray): a block lesson's tray. From 1024 px (data-place=side)
+/* Card 5 (the Owner 26 Oct, plan review/2026-10-26_claude-plan-tray): an answer step's tray (block lessons first, Python
+   lessons too since the Owner 27 Oct 21:15; the end screen has no kind). From 1024 px (data-place=side)
    it is the whole side under the lesson's bar (--tray-top, the player's top) to the foot, 26% of the screen (300-400 px),
-   on the right or the left (data-dock, kept on the device); the player moves the work over for it and its grip, or for the
+   on the right (data-dock; the Owner 28 Oct: no switch); the player moves the work over for it and its grip, or for the
    full-height tab when folded. Under 1024 (data-place=sheet) it stands on the Run row (--tray-foot): half (its top no higher
    than the replay), Bigger (up to the task nav), or a one-line strip. One attribute more than the R2/R3 rules above. */
-.py-player[data-blocks]{--tray-w:clamp(300px,26vw,400px)}
-.py-player[data-blocks][data-dock=right]{padding-right:calc(var(--tray-w) + 50px)}
-.py-player[data-blocks][data-dock=left]{padding-left:calc(var(--tray-w) + 50px)}
-.py-player[data-blocks][data-dock=right][data-dock-folded]{padding-right:66px}
-.py-player[data-blocks][data-dock=left][data-dock-folded]{padding-left:66px}
-/* Relief card 5 L1: with the panel open, a code step's run column gives way first, so the blocks column keeps 28rem (a
-   workspace of about 380 px) from 1024 px; on a wide screen there is room and both keep their sizes. */
-.py-player[data-kind=code][data-blocks][data-dock]:not([data-dock-folded]){grid-template-columns:minmax(28rem,1fr) minmax(0,clamp(340px,40vw,574px))}
-.py-player[data-kind][data-blocks] .py-tray[data-place=side]{top:var(--tray-top);bottom:0;width:var(--tray-w)}
-.py-player[data-kind][data-blocks] .py-tray[data-place=side]:not([data-folded]){display:flex;flex-direction:column}
-.py-player[data-kind][data-blocks] .py-tray[data-place=side]:not([data-folded])>.py-verdict{flex:1 1 auto;align-content:start;min-height:0;max-height:none;border-width:0 0 0 2px;border-radius:0}
-.py-player[data-kind][data-blocks] .py-tray[data-place=side] .py-verdict-line{font-size:1.5rem}
-.py-player[data-kind][data-blocks] .py-tray[data-place=side] .py-tray-body{font-size:1.125rem}
-.py-player[data-kind][data-blocks] .py-tray-move{order:-1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;margin:0;border-radius:0;font-weight:800}
-.py-player[data-kind][data-blocks] .py-tray[data-dock=left]{right:auto;left:0}
-.py-player[data-kind][data-blocks] .py-tray[data-dock=left]:not([data-folded])>.py-verdict{border-width:0 2px 0 0;box-shadow:12px 12px 32px rgb(27 36 64 / .22)}
-.py-player[data-kind][data-blocks] .py-tray[data-dock=left]:not([data-folded]) .py-tray-toggle{right:auto;left:100%;border:2px solid currentColor;border-left:0;border-radius:0 14px 14px 0}
-.py-player[data-kind][data-blocks] .py-tray[data-place=side][data-folded]{width:58px}
-.py-player[data-kind][data-blocks] .py-tray[data-place=side][data-folded] .py-tray-toggle{display:flex;flex-direction:column;justify-content:flex-start;width:100%;height:100%;min-height:0;padding:16px 4px;border-width:0 0 0 2px;border-radius:0}
-.py-player[data-kind][data-blocks] .py-tray[data-dock=left][data-folded] .py-tray-toggle{border-width:0 2px 0 0;border-style:solid;box-shadow:8px 8px 24px rgb(27 36 64 / .2)}
-.py-player[data-kind][data-blocks] .py-tray[data-place=side][data-folded] .py-tray-toggle>span:not(.py-tray-sr){writing-mode:vertical-rl}
-.py-player[data-kind][data-blocks] .py-tray[data-place=sheet]{top:auto;left:0;right:0;bottom:calc(100dvh - var(--tray-foot,100dvh));width:auto;max-height:calc(var(--tray-foot,100dvh) - var(--tray-top));display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto minmax(0,1fr);gap:0 8px;padding:4px 8px 0;border-top:2px solid var(--color-ink);border-radius:20px 20px 0 0;background:var(--color-surface);box-shadow:0 -12px 32px rgb(27 36 64 / .22)}
-.py-player[data-kind][data-blocks] .py-tray[data-place=sheet][data-big]{top:var(--tray-top)}
-.py-player[data-kind][data-blocks] .py-tray[data-place=sheet]>.py-tray-toggle{grid-row:1;grid-column:2;position:static;flex-direction:row;width:auto;min-height:44px;padding:4px 12px;border:0;border-radius:12px;font-size:1rem;box-shadow:none}
-.py-player[data-kind][data-blocks] .py-tray[data-place=sheet]>.py-tray-grow{grid-row:1;grid-column:3;display:inline-flex;align-items:center;gap:4px;min-height:44px}
-.py-player[data-kind][data-blocks] .py-tray[data-place=sheet]:not([data-folded])>.py-verdict{grid-row:2;grid-column:1/-1;min-height:0;max-height:none;padding:8px 10px 12px;border-width:0;border-radius:0;box-shadow:none}
-.py-player[data-kind][data-blocks] .py-tray[data-place=sheet][data-folded]>.py-tray-toggle{grid-column:1/-1;justify-content:flex-start;gap:8px;margin-bottom:4px}
-.py-player[data-kind][data-blocks] .py-tray[data-place=sheet][data-folded]>.py-tray-toggle>svg:last-child{margin-inline-start:auto}
-.py-player[data-kind][data-blocks] .py-tray[data-place=sheet] .py-tray-sr{position:static;width:auto;height:auto;overflow:visible;clip-path:none;font-weight:600}
+/* A2 (the 30 Oct lesson plan, review/2026-10-30_1450_lesson-3d-plan): from 1024 px the side panel is a card floating over
+   the stage column only, its right edge 12px inside the column (VerdictTray's --tray-right) and as wide as --tray-w (at most
+   380 px, half the column, 36px less than it), from 12px under --tray-top to 12px over the foot (--tray-foot: the replay,
+   the tabs or Run under it), on every lesson and step kind; the page never shrinks for it (no more dock padding). The fold
+   is a 48 px round grip on its left edge; folded it is a 48 px tab, the mark and the word. */
+.py-player[data-kind]{--tray-w:clamp(300px,26vw,400px)}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=side]{top:calc(var(--tray-top) + 12px);right:calc(var(--tray-right,0px) + 12px);bottom:calc(100dvh - var(--tray-foot,calc(100dvh - 12px)));width:var(--tray-w)}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=side]:not([data-folded]){display:flex;flex-direction:column}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=side]:not([data-folded])>.py-verdict{flex:1 1 auto;align-content:start;min-height:0;max-height:none;padding-inline-start:30px;border-width:2px;border-radius:16px;box-shadow:0 18px 40px rgb(31 27 46 / .2)}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=side] .py-verdict-line{font-size:1.5rem}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=side] .py-tray-body{font-size:1.125rem}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=side]:not([data-folded]) .py-tray-toggle{left:-24px;right:auto;top:16px;z-index:1;width:48px;height:48px;min-height:48px;padding:0;border:2px solid currentColor;border-radius:50%;box-shadow:0 6px 16px rgb(31 27 46 / .2)}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=side][data-folded]{bottom:auto;width:48px}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=side][data-folded] .py-tray-toggle{display:flex;flex-direction:column;justify-content:flex-start;width:100%;min-height:120px;padding:12px 4px;border-width:2px;border-radius:14px;box-shadow:0 12px 28px rgb(31 27 46 / .2)}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=side][data-folded] .py-tray-toggle>span:not(.py-tray-sr){writing-mode:vertical-rl}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]{top:auto;left:0;right:0;bottom:calc(100dvh - var(--tray-foot,100dvh));width:auto;max-height:calc(var(--tray-foot,100dvh) - var(--tray-top));display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto minmax(0,1fr);gap:0 8px;padding:4px 8px 0;border-top:2px solid var(--color-ink);border-radius:20px 20px 0 0;background:var(--color-surface);box-shadow:0 -12px 32px rgb(27 36 64 / .22)}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet][data-big]{top:var(--tray-top)}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]>.py-tray-toggle{grid-row:1;grid-column:2;position:static;flex-direction:row;width:auto;min-height:44px;padding:4px 12px;border:0;border-radius:12px;font-size:1rem;box-shadow:none}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]>.py-tray-grow{grid-row:1;grid-column:3;display:inline-flex;align-items:center;gap:4px;min-height:44px}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]:not([data-folded])>.py-verdict{grid-row:2;grid-column:1/-1;min-height:0;max-height:none;padding:8px 10px 12px;border-width:0;border-radius:0;box-shadow:none}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet][data-folded]>.py-tray-toggle{grid-column:1/-1;justify-content:flex-start;gap:8px;margin-bottom:4px}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet][data-folded]>.py-tray-toggle>svg:last-child{margin-inline-start:auto}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet] .py-tray-sr{position:static;width:auto;height:auto;overflow:visible;clip-path:none;font-weight:600}
+/* Stage round 3 (Relief 01:47): a block lesson's sheet panel is held under the sheet's head and scrolls inside it. */
+.py-player[data-kind][data-blocks] .py-tray[data-place=sheet]:not([data-folded])>.py-verdict{max-height:calc(var(--tray-foot,100dvh) - var(--tray-top,0px) - var(--sheet-head,50px));overflow-y:auto;overscroll-behavior:contain}
+/* Stage FIX (Relief 27 Oct 20:31 #8 and 21:10, the card 5 mock review/2026-10-26_claude-plan-deck): with a plain reason
+   (data-plain) the panel is the mock's white card with the tone's outline: the mark and one word on one
+   line, the friend beside a bubble with the reason, the hint and the tests under it, Next at the foot. Under 1024 the same
+   body is the half sheet with its handle, Bigger then Hide. */
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain]{--tray-tone:#a8490c;--tray-soft:#fdf0e6}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-verdict=right]{--tray-tone:#1f7a4d;--tray-soft:#e5f4ec}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=side]:not([data-folded]){gap:12px;box-sizing:border-box;padding:16px 18px 16px 30px;border:2px solid var(--tray-tone);border-radius:16px;background:#fff;box-shadow:0 18px 40px rgb(31 27 46 / .2)}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain]:not([data-folded])>.py-verdict{display:flex;flex-direction:column;gap:12px;padding:0;border:0;border-radius:0;background:none;box-shadow:none;overflow-y:auto}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-verdict-line{display:flex;flex-wrap:nowrap;align-items:center;gap:10px;font-size:1.625rem;font-weight:800;line-height:1.2;color:var(--tray-tone)}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-verdict-mark{width:32px;height:32px;background:var(--tray-tone)}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-verdict-say{display:flex;align-items:flex-start;gap:10px}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-verdict-say>.py-verdict-friend{grid-row:auto;flex:none;width:64px;height:64px}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-verdict-say .trace-wun{width:64px;height:64px}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-verdict-bubble{position:relative;flex:1 1 auto;min-width:0;margin:0;padding:10px 12px;border-radius:12px;background:var(--tray-soft);color:#243047;font-size:1.125rem;font-weight:600;line-height:1.45}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-verdict-bubble::before{content:'';position:absolute;top:22px;right:100%;border:7px solid transparent;border-right-color:var(--tray-soft)}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-tray-hint{padding:10px 12px;border:2px solid #3b5bdb;border-radius:12px;color:#3b5bdb;font-weight:700}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-tray-hint>strong{margin-inline-end:4px}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-tray-more{margin:0;color:#5a6275;font-size:.875rem;font-weight:400}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-tray-next{align-self:flex-end;display:inline-flex;align-items:center;gap:6px;min-height:48px;margin:0;padding:10px 20px;border-radius:12px;font-weight:800}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=side]:not([data-folded]) .py-tray-toggle{border-color:var(--tray-tone);background:#fff;color:var(--tray-tone)}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=sheet]{--sheet-head:60px;padding-top:14px;border:2px solid var(--tray-tone);border-bottom:0;background:#fff}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=sheet]:not([data-folded])::before{content:'';position:absolute;top:6px;left:50%;width:48px;height:5px;margin-left:-24px;border-radius:3px;background:#c9cfdc}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=sheet]:not([data-folded])>.py-tray-grow{grid-column:2}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=sheet]:not([data-folded])>.py-tray-toggle{grid-column:3}
+.py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=sheet]:not([data-folded])>.py-verdict{padding:8px 2px 12px}
+/* The Owner 27 Oct 21:15 ("i need it like mock full not small with unreadble detai"): a Python lesson's right or not yet is
+   the same panel. Its test details stay under the reason at 18px with no inner scroll, and the bar's Next steps aside while
+   the open panel shows its own (A2: the columns keep their sizes). */
+/* Python half sheets fill the measured region even for a short answer; folded strips keep their content height. */
+.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded]){top:var(--tray-top)}
+/* Stretch into the bounded sheet row so long feedback scrolls instead of growing past the screen. */
+.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-place=sheet]:not([data-folded])>.py-verdict{align-self:stretch;min-height:0}
+/* M3b FIX: keep the full side panel, but put Next directly after a short Python verdict, not across an empty flex row. */
+.py-player[data-kind]:not([data-blocks]):not([data-done]) .py-tray[data-plain][data-place=side][data-verdict=right]:not([data-folded])>.py-verdict{flex:0 1 auto}
+.py-player[data-kind]:not([data-blocks]) .py-tray[data-plain] :is(.py-tray-more,.pc-cases,.pc-cases h3,.pc-cases li,.py-nudge h3,.py-nudge p){font-size:1.125rem;line-height:1.5}
+.py-player[data-kind]:not([data-blocks]) .py-tray[data-plain] .pc-cases ul{max-height:none;overflow:visible}
 @media (prefers-reduced-motion:no-preference){
-  html:not([data-motion=calm]):not([data-lite]) .py-tray[data-side][data-dock=left][data-verdict]:not([data-folded]),
-  html:not([data-motion=calm]):not([data-lite]) .py-tray[data-side][data-dock=left][data-folded] .py-tray-toggle{animation:py-side-in-left .26s var(--ease-settle,cubic-bezier(.16,1,.3,1))}
   html:not([data-motion=calm]):not([data-lite]) .py-tray[data-side][data-place=sheet][data-verdict]:not([data-folded]),
   html:not([data-motion=calm]):not([data-lite]) .py-tray[data-side][data-place=sheet][data-folded] .py-tray-toggle{animation:py-sheet-up .26s var(--ease-settle,cubic-bezier(.16,1,.3,1))}
 }
-@keyframes py-side-in-left{from{transform:translateX(-100%)}to{transform:none}}
 @keyframes py-sheet-up{from{transform:translateY(100%)}to{transform:none}}
 /* F3 (Relief 24 Oct row 8: on a phone a first award left Look back and Practise again below the screen): in one column
    the done screen puts the result first. The story (read on arrival) goes, and the scene (decoration, aria-hidden) moves under it. */
@@ -670,3 +703,230 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player[data-done] .py-story{display:none}
   .py-player[data-done]>.py-scene{order:1}
 }
+/* Stage mock v2 (the Owner's "stage: go", 27 Oct; review/2026-10-27_claude-stage-redesign). Scratch's stage is a 4:3
+   picture at every width: from 1024 as large as the column and the window allow (--st-w, by the game's own size), the
+   boxes as small monitors on its top left, Wun's line a ribbon under it (its row kept before the first Run, so a Run moves
+   nothing), then the replay, then the tab bar. Task, Hints and Compare open over the blocks (.pc-sheet) with Close
+   (Q-ST-2 a). Under 1024 the Stage view holds the same picture (the boxes above it on a phone) and the Code view a small
+   live stage in its corner that opens the Stage view (Q-ST-3 a). After every R3 rule above, so these win at every size. */
+.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game{--st-w:min(100%,max(12rem,calc((100dvh - 22rem) * 4 / 3)));height:auto;grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto;row-gap:8px;justify-items:center;align-content:center}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game>.sprite-stage{grid-row:1;grid-column:1;width:var(--st-w);aspect-ratio:4/3;align-self:start;min-height:0}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot .sprite-stage svg{box-sizing:border-box;width:100%;height:100%;max-height:none}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game>h3{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game>ul{grid-row:1;grid-column:1;z-index:1;align-self:start;box-sizing:border-box;width:var(--st-w);max-height:none;padding:8px;overflow:visible;flex-direction:row;flex-wrap:wrap;gap:6px;pointer-events:none}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game>.trace-help{grid-row:1;grid-column:1;z-index:1;justify-self:start;align-self:start;max-width:calc(var(--st-w) - 16px);max-height:none;margin:8px 0 0 calc((100% - var(--st-w)) / 2 + 8px);padding:3px 8px;overflow:visible;border:1px solid #c9ced8;border-radius:6px;background:rgb(244 245 247 / .94);color:#4d5468;font-size:.8125rem}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game>.pc-ev-line{grid-row:2;grid-column:1;box-sizing:border-box;width:var(--st-w);align-self:center}
+/* The monitors: a name and its value, Scratch's look; the value's orange is dark enough for white text (AA). */
+.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot .pc-game li{display:inline-flex;align-items:center;gap:6px;min-width:0;padding:2px 3px 2px 8px;border:1px solid #c9ced8;border-radius:6px;background:rgb(244 245 247 / .94);color:#4d5468;font-size:.8125rem;font-weight:600;line-height:1.3}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot .pc-game li>span{display:block}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot .pc-game .py-box-name{padding:0;background:none;font:inherit}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot .pc-game .py-box-value{min-width:1.75em;padding:1px 8px;border-radius:4px;background:#c2410c;color:#fff;font:700 .8125rem/1.3 var(--font-code);font-variant-numeric:tabular-nums;text-align:center}
+.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot .pc-game li[data-changed]{border-color:var(--color-primary);box-shadow:0 0 0 2px var(--color-primary-soft)}
+@media (max-width:599px){
+  /* A phone: the monitors are a row above the stage, so they never cover the sprite's small picture. */
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game{grid-template-rows:auto auto auto}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game>.sprite-stage{grid-row:2}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game>ul{padding:0}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game>.trace-help{margin:0;justify-self:center;max-width:var(--st-w)}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game>.pc-ev-line{grid-row:3}
+}
+@media (min-width:1024px){
+  /* The tools card is the tab bar only, so the stage takes the column's rest. Stage FIX (Relief 27 Oct 20:31 #1, the stage
+     mock): two columns under the lesson's own header, as the mock; the step map and the task bar sit over the blocks only,
+     so the stage column starts at the player's top (no empty scene row), for at least 512×384 at 1280×720. */
+  .py-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto auto minmax(0,1fr) auto}
+  .py-player[data-kind=code][data-blocks=scratch] .py-header{grid-column:1;grid-row:1}
+  .py-player[data-kind=code][data-blocks=scratch] .py-bar{grid-column:1;grid-row:2}
+  .py-player[data-kind=code][data-blocks=scratch] .py-task{grid-row:3/span 2}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot{grid-column:2;grid-row:1/span 3;margin-top:0}
+  .py-player[data-kind=code][data-blocks=scratch] .py-top{grid-column:2;grid-row:4}
+  .py-player[data-kind=code][data-blocks=scratch] .py-top:has(.pc-tabs[data-over]){overflow:visible}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-rail:has(>.pc-tabs[data-over]),.py-player[data-kind=code][data-blocks=scratch] .pc-tabs[data-over]{flex:none;grid-template-rows:auto}
+  /* The game is its own size container: the stage is as wide as it fits under 4rem kept for the ribbon. */
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game{container-type:size;--st-w:min(100cqw,calc((100cqh - 4.5rem) * 4 / 3));grid-template-rows:auto 4rem}
+}
+@media (min-width:1024px) and (max-height:719px){.py-player[data-kind=code][data-blocks=scratch]{grid-template-rows:auto auto minmax(0,1fr) auto}}
+/* The ribbon: Ran it, Not yet or Done, each its own mark and colour (CodeTask RIBBON_ICON). */
+.py-player[data-kind=code][data-blocks] .pc-game .pc-ev-line[data-m]{display:flex;align-items:center;gap:8px;min-height:48px;padding:8px 12px;border:0;border-radius:14px;font-size:.9375rem;font-weight:700;line-height:1.35}
+.py-player[data-kind=code][data-blocks] .pc-game .pc-ev-line[data-m]::before{content:none}
+.py-player[data-kind=code][data-blocks] .pc-game .pc-ev-line[data-m=run]{background:#e6eefb;color:#1d3f80}
+.py-player[data-kind=code][data-blocks] .pc-game .pc-ev-line[data-m=notyet]{background:#fff1dc;color:#7a4100}
+.py-player[data-kind=code][data-blocks] .pc-game .pc-ev-line[data-m=pass]{background:#e3f4ea;color:#14532d}
+.py-player[data-kind=code][data-blocks] .pc-game .pc-ev-line[data-m]>svg{flex:none;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+/* Stage FIX round 2 (Relief 28 Oct 01:00 #1): the mock's column from 1024, the stage, the ribbon, the replay and the tab bar
+   8px apart with no card padding round the picture, so 1280×720 holds 512×384 and 1366×768 546×410. The replay's row is
+   one fixed 44px and the ribbon's two lines, so a pass (Done, or a longer runner line) moves nothing. */
+@media (min-width:1024px){
+  .py-player[data-kind=code][data-blocks=scratch]{row-gap:8px}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot:not(:empty){grid-template-rows:minmax(0,1fr) 44px;row-gap:8px}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game{padding:0;border:0;border-radius:0;background:none;--st-w:min(100cqw,calc((100cqh - 4rem) * 4 / 3));grid-template-rows:auto 3.5rem}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game .pc-ev-line[data-m]{min-height:0;height:3.5rem;box-sizing:border-box;line-height:1.3;overflow:hidden}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot .py-runner-now{font-size:.875rem;line-height:1.3}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-tabs>.trace-tools-bar{margin:0}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-tabs>.trace-tools-bar .trace-tool{flex-direction:row;justify-content:center;gap:6px;padding:4px 8px}
+}
+/* HKICO stage item 1 (the Owner 28 Oct 22:00 #1, the bar at 1080p and wider): from 1440 the stage column was held at
+   574 px, so on a tall screen the picture floated in the middle of its column, apart from the step map and the task bar
+   beside its top. Here the column grows with the screen's height (the stage's own 4:3 measure, 22rem kept as above), up
+   to half the width and 1280 px, never under 574 px; a verdict moves nothing (A2: the panel floats over it). */
+@media (min-width:1440px){
+  .py-player[data-kind=code][data-blocks=scratch]{--st-col:clamp(574px,min(50vw,calc((100dvh - 22rem) * 4 / 3)),1280px);grid-template-columns:minmax(0,1fr) var(--st-col)}
+}
+/* #9: while Task, a hint or Compare is open over the blocks, Blockly's own layers are not drawn at all, so nothing of the
+   palette, the flyout or the scrollbars shows through or round the card (the workspace is inert under it already). */
+.py-player[data-kind=code] .pc-editor:has(>.pc-sheet:not([data-shut])) .block-editor{visibility:hidden}
+/* Over the blocks: the open tab's panel covers the workspace's own grid area (never Run or Check), with Close and Esc. */
+.py-player[data-kind=code] .pc-editor:has(>.pc-sheet){position:relative}
+.py-player[data-kind=code] .pc-editor>.pc-sheet{position:absolute;grid-row:2;grid-column:1/-1;inset:0;z-index:5;display:flex;flex-direction:column;min-height:0;overflow:hidden;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface);box-shadow:0 12px 32px rgb(27 36 64 / .22)}
+.py-player[data-kind=code] .pc-editor>.pc-sheet[data-shut]{display:none}
+.py-player[data-kind=code] .pc-sheet>.trace-tool-panel:not([hidden]){flex:1 1 auto;min-height:0;display:grid;align-content:start;gap:8px;padding:8px 16px 16px;overflow-y:auto;overscroll-behavior:contain}
+.py-player[data-kind=code] .pc-sheet>.trace-tool-panel:focus-visible{outline-offset:-3px}
+.py-player[data-kind=code] .pc-sheet .trace-sheet-close{display:inline-flex;align-items:center;gap:6px;justify-self:end;min-height:44px}
+/* The small live stage (Q-ST-3 a): in the Code view only, in the blocks' top corner (Blockly's bin and zoom keep the
+   bottom one), the whole picture one button that opens the Stage view. */
+.py-player[data-kind=code] .pc-mini{display:none}
+@media (max-width:1023px){
+  .py-player[data-kind=code][data-pane=code] .pc-editor:has(>.pc-mini){position:relative}
+  .py-player[data-kind=code][data-pane=code] .pc-editor>.pc-mini{display:block;position:absolute;top:10px;right:10px;z-index:4;width:220px;border:2px solid #fff;border-radius:10px;background:var(--color-surface);box-shadow:0 4px 14px rgb(0 0 0 / .28)}
+  .py-player[data-kind=code] .pc-mini .sprite-stage{max-width:none}
+  .py-player[data-kind=code] .pc-mini .sprite-stage svg{display:block;border:0;border-radius:8px}
+  .py-player[data-kind=code] .pc-mini>button{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;width:100%;min-height:44px;margin:0;padding:4px 6px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:.75rem;font-weight:700;line-height:1.25;text-align:center;cursor:pointer;touch-action:manipulation}
+  .py-player[data-kind=code] .pc-mini>button>span{display:block;margin:0 -6px -4px;padding:3px 6px;border-radius:0 0 8px 8px;background:rgb(31 36 48 / .82)}
+  .py-player[data-kind=code] .pc-mini>button:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
+}
+@media (max-width:599px){.py-player[data-kind=code][data-pane=code] .pc-editor>.pc-mini{width:136px}}
+/* A check's mark lands (game-feel: a pop for Done, a kind tilt for Not yet); none in calm, Lite or reduced motion. */
+@media (prefers-reduced-motion:no-preference){
+  html:not([data-motion=calm]):not([data-lite]) .py-player[data-kind=code] .pc-game .pc-ev-line[data-m=pass]>svg{animation:pc-rib-pop .32s cubic-bezier(.3,1.4,.5,1)}
+  html:not([data-motion=calm]):not([data-lite]) .py-player[data-kind=code] .pc-game .pc-ev-line[data-m=notyet]>svg{animation:pc-rib-tilt .32s cubic-bezier(.16,1,.3,1)}
+}
+@keyframes pc-rib-pop{from{transform:scale(.5)}to{transform:none}}
+@keyframes pc-rib-tilt{from{transform:rotate(-14deg)}to{transform:none}}
+
+/* Card 6 M3b: Next sits at the row's far end in every Python step, as Next task does in a block lesson's nav. */
+.py-actions>.py-next{margin-inline-start:auto}
+/* Relief 27 Oct 12:42: on the flat stage Wun's line takes its own row under the cast (the scene is a flex column), so a
+   guess and its instruction on two or three lines never cover Wun or the slimes. The 3D stage keeps its floating line. */
+.py-scene:not([data-three])>.py-scene-flat{position:relative;flex:1 1 auto;min-height:0}
+.py-scene:not([data-three])>.py-say{position:relative;inset:auto;flex:none;margin:0 12px 10px}
+@media (max-width:1023px){.py-scene:not([data-three])>.py-say{margin:0 8px 8px}}
+/* Relief 30 Oct 12:08: once the meadow draws, trace.css puts the scene's children in flow (.trace-slimes[data-three]>*), so
+   Wun's line kept inset-inline:16px as a shift and ran 16 px past the stage's right edge on PC. In flow it takes margins.
+   PC only: phones and tablets keep their own placing below (Relief 30 Oct 12:59). */
+@media (min-width:1024px){.py-scene[data-three]>.py-say{inset:auto;margin:12px 12px 0}}
+/* Relief 27 Oct 13:16: under 1024 a Python scene has only a min-height, so the cast's own box keeps that whole height and
+   the scene grows by the say row, instead of the say row shrinking Wun and the slimes (a 2-line say left about 69 px). */
+@media (max-width:1023px){.py-player:not([data-kind=code]) .py-scene:not([data-three])>.py-scene-flat{min-height:inherit}}
+/* Relief 27 Oct 19:26: under 1024 the 3D scene builds the same height (a spacer where the cast was, then Wun's line in its
+   own row), so the step card below does not jump up 94 px when the meadow draws. The meadow still fills the whole scene. */
+@media (max-width:1023px){
+  .py-player:not([data-kind=code]) .py-scene[data-three]::before{content:"";flex:1 1 auto;min-height:inherit}
+  .py-player:not([data-kind=code]) .py-scene[data-three]>.py-say{position:relative;inset:auto;flex:none;margin:0 8px 8px}
+}
+/* A5 (the 30 Oct lesson plan): the goal card above the blocks while the Task sheet is closed: the step's chip, Look here,
+   Read the whole task, the goal in one bold line and Done when (the goal line: should show / got). */
+.py-player[data-kind=code] .pc-goal-card{display:grid;gap:8px;padding:12px 14px;border:1.5px solid var(--color-border,#d6dae3);border-radius:14px;background:var(--color-surface)}
+.py-player[data-kind=code] .pc-goal-card-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.py-player[data-kind=code] .pc-chip,.py-player .py-task-card .pc-chip{display:inline-flex;align-items:center;min-height:28px;padding:2px 12px;border-radius:14px;background:var(--color-primary-soft);color:var(--color-ink);font-size:14px;font-weight:700}
+.py-player[data-kind=code] .pc-look,.py-player .py-task-card .pc-look{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 14px;border:1.5px solid #c2410c;border-radius:20px;background:color-mix(in srgb,#ea580c 10%,var(--color-surface));color:var(--color-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.py-player[data-kind=code] .pc-look:hover,.py-player .py-task-card .pc-look:hover{background:color-mix(in srgb,#ea580c 18%,var(--color-surface))}
+.py-player[data-kind=code] .pc-look:focus-visible,.py-player .py-task-card .pc-look:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
+.py-player[data-kind=code] .pc-task-more{margin-inline-start:auto}
+.py-player[data-kind=code] .pc-goal-card-goal{margin:0;max-width:65ch;color:var(--color-ink);font-size:1.0625rem;font-weight:700;line-height:1.4}
+.py-player[data-kind=code] .pc-goal-card-done{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.py-player[data-kind=code] .pc-goal-card-done>span{color:var(--color-muted);font-size:14px;font-weight:700}
+.py-player[data-kind=code] .pc-goal-card-done>.pc-goal{flex:1 1 auto}
+/* Look here's ring round the stage, while Look here has the pointer or the focus. */
+.py-player[data-kind=code] .pc-game-slot[data-look-ring]{outline:4px solid #ea580c;outline-offset:4px;border-radius:14px}
+/* B1 (the 30 Oct lesson plan, section 6): the task card on every step kind (components/TaskCard.tsx): the chip, Look here,
+   the goal in one bold line, the numbered steps with each button's name as a chip, Done when and Why, folded shut. After the
+   first Run or Check it folds to the goal; Show the steps opens it again. In the flow above the blocks, never over them. */
+.py-player .py-task-card{display:grid;gap:8px;padding:12px 14px;border:1.5px solid var(--color-border,#d6dae3);border-radius:14px;background:var(--color-surface)}
+.py-player .py-task-card-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.py-player .py-task-card .pc-task-more{margin-inline-start:auto}
+.py-player .py-task-card-goal{margin:0;max-width:65ch;color:var(--color-ink);font-size:1.0625rem;font-weight:700;line-height:1.4}
+.py-player .py-task-card-steps{display:grid;gap:6px;margin:0;padding-inline-start:1.75em;max-width:65ch;color:var(--color-ink);line-height:1.5}
+.py-player .py-task-card-steps>li::marker{color:var(--color-muted);font-weight:700}
+.py-player .py-task-card .py-key{display:inline-block;margin:0 2px;padding:0 8px;border:1.5px solid var(--color-border);border-radius:8px;background:var(--color-surface);color:var(--color-ink);font-size:.9em;font-weight:700;line-height:1.5;white-space:nowrap}
+.py-player .py-task-card-done{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.py-player .py-task-card-done>span:first-child{color:var(--color-muted);font-size:14px;font-weight:700}
+.py-player .py-task-card-done>.pc-goal{flex:1 1 auto}
+.py-player .py-task-card-why>summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;list-style:none;color:var(--color-muted);font-weight:700;cursor:pointer}
+.py-player .py-task-card-why>p{margin:0;max-width:65ch;color:var(--color-ink);line-height:1.5}
+.py-player .py-task-card-open{justify-self:start}
+.py-player .py-task-card-why>summary::-webkit-details-marker{display:none}
+.py-player .py-task-card-why>summary>svg{flex:none;transition:transform .15s}
+.py-player .py-task-card-why[open]>summary>svg{transform:rotate(180deg)}
+@media (prefers-reduced-motion:reduce){.py-player .py-task-card-why>summary>svg{transition:none}}
+/* Look here's ring round what the card points at (the blocks, the cards, the Next line button or the stage). Its own
+   attribute: data-look is the blocks' look (scratch or python), so a ring on [data-look] would ring every block view. */
+.py-player [data-look-ring]{outline:4px solid #ea580c;outline-offset:4px}
+/* The Owner 30 Oct 20:23/20:27: Next on top in the bar (solid) and in the open verdict, outlined: the sheet's Next is its
+   last row, at the end, under the reason. */
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]:not([data-folded])>.py-tray-next{grid-row:3;grid-column:1/-1;justify-self:end;margin:4px 4px 8px}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]:not([data-folded]):has(>.py-tray-next){grid-template-rows:auto minmax(0,1fr) auto}
+.py-tray-next>svg{flex:none}
+/* Relief 31 Oct 00:38 (a): a finished lesson's Next lesson goes under Next, its own last row in the sheet. */
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]:not([data-folded])>.py-tray-lesson{grid-row:4;margin-top:0}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]:not([data-folded]):has(>.py-tray-lesson){grid-template-rows:auto minmax(0,1fr) auto auto}
+.py-player[data-kind]:not([data-done]) .py-tray .py-tray-lesson{text-decoration:none}
+/* A4 (Relief 30 Oct 18:45 #2): the stepper in the lesson header's row, in the app bar from 1024 px (LessonPage topSlot), so
+   the work starts under one row. The story line stays for screen readers there. */
+.lesson-steps>.py-header{display:flex;align-items:center;gap:8px;min-width:0}
+.lesson-steps>.py-header>.py-story{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.lesson-steps>.py-header>.py-round{flex:none}
+/* HOTFIX-D (Relief 1 Nov 10:49, the Owner's dark-mode report): the simulator output and the step cards in dark mode. Each
+   light tint above mixes into the dark surface there and each tone takes its light shade, so text keeps 4.5:1 and edges 3:1
+   (the folded tabs and the verdict marks keep their own pairs). Light mode is unchanged. */
+:root[data-theme=dark] .pc-goal code{border-color:#4ade80;color:#86efac}
+:root[data-theme=dark] .pc-goal-got code{border-color:var(--color-border);color:var(--color-ink)}
+:root[data-theme=dark] .pc-goal[data-match=false] .pc-goal-got code{border-color:#fb923c;color:#fdba74}
+:root[data-theme=dark] .py-code{background:var(--color-background)}
+:root[data-theme=dark] .py-hint{background:color-mix(in srgb,var(--color-primary) 10%,var(--color-surface))}
+:root[data-theme=dark] .py-code-line[data-differs]{background:color-mix(in srgb,#eab308 20%,var(--color-surface));box-shadow:inset 0 0 0 1px #facc15}
+:root[data-theme=dark] .py-verdict[data-verdict=right]{background:color-mix(in srgb,#22c55e 18%,var(--color-surface));border-color:#4ade80}
+:root[data-theme=dark] .py-verdict[data-verdict=look]{background:color-mix(in srgb,#f97316 18%,var(--color-surface));border-color:#fb923c}
+:root[data-theme=dark] .py-verdict[data-verdict=shown]{background:color-mix(in srgb,#94a3b8 14%,var(--color-surface));border-color:#94a3b8}
+:root[data-theme=dark] .py-verdict[data-verdict=look] .py-verdict-line strong{color:#fdba74}
+:root[data-theme=dark] .py-choice li[data-judged=right]{border-color:#4ade80;background:color-mix(in srgb,#22c55e 18%,var(--color-surface))}
+:root[data-theme=dark] .py-choice li[data-judged=wrong]{border-color:#fb923c;background:color-mix(in srgb,#f97316 18%,var(--color-surface))}
+:root[data-theme=dark] .py-source>span:first-child{background:color-mix(in srgb,var(--color-primary) 14%,var(--color-surface))}
+/* The tray: its verdict text on the surface (the rework drawer gives the tray the surface too). */
+:root[data-theme=dark] .py-tray>.py-verdict{color:var(--color-ink)}
+:root[data-theme=dark] .py-tray[data-side][data-verdict=right] .py-verdict-line{color:#86efac}
+:root[data-theme=dark] .py-tray[data-side][data-verdict=look] .py-verdict-line{color:#fdba74}
+:root[data-theme=dark] .py-tray[data-side][data-verdict=shown] .py-verdict-line{color:#cbd5e1}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-plain]{--tray-tone:#fdba74;--tray-soft:color-mix(in srgb,#f97316 18%,var(--color-surface))}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-verdict=right]{--tray-tone:#86efac;--tray-soft:color-mix(in srgb,#22c55e 18%,var(--color-surface))}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=side]:not([data-folded]){background:var(--color-surface)}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=sheet]{background:var(--color-surface)}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-place=side]:not([data-folded]) .py-tray-toggle{background:var(--color-surface)}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-verdict-mark{background:#a8490c}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-plain][data-verdict=right] .py-verdict-mark{background:#1f7a4d}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-verdict-bubble{color:var(--color-ink)}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-tray-hint{border-color:#a5b4fc;color:#a5b4fc}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-plain] .py-tray-more{color:var(--color-muted)}
+/* The rework drawer's tone (its left edge and the toggle's arrow), and the checked badge. */
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer]:not(#rw):not(#rw){--rw-tone:#fdba74}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer][data-verdict=right]:not(#rw):not(#rw){--rw-tone:#86efac}
+:root[data-theme=dark] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer][data-verdict=shown]:not(#rw):not(#rw){--rw-tone:#cbd5e1}
+:root[data-theme=dark] .py-checked:not(#rw):not(#rw){color:#86efac}
+/* P9 "Guess first" (ทายก่อนดู): practice only, never in the way of the next line. Each choice is a 44 px chip; a pick
+   shows a tick or a cross beside its word, so colour is never the only sign. The chips keep their own colour pairs
+   (dark text on a pale fill), so they read the same in the light and the dark theme. */
+.py-guess{display:grid;gap:8px;margin:0;padding:12px;color:var(--color-ink);border:1px solid var(--color-border);border-radius:var(--radius-card,12px);background:var(--color-surface);min-width:0}
+.py-guess-ask,.py-guess-say{margin:0;font-size:var(--type-body,1rem);line-height:var(--leading-body,1.5);overflow-wrap:anywhere}
+.py-guess-ask{font-weight:700}
+.py-guess:lang(th) :is(.py-guess-ask,.py-guess-say){line-height:1.6}
+.py-guess-options{display:flex;flex-wrap:wrap;gap:8px}
+.py-guess-option.trace-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:64px;justify-content:center;font-size:var(--type-body,1rem)}
+.py-guess-option code{font:600 1rem/1.4 var(--font-code);overflow-wrap:anywhere}
+.py-guess-option[data-mark=right]{background:var(--color-fits-bg);color:var(--color-fits);border-color:var(--color-fits)}
+.py-guess-option[data-mark=wrong]{background:var(--color-look-bg);color:var(--color-look);border-color:var(--color-look)}
+.py-guess-option[aria-disabled=true]{opacity:.6}
+.py-guess-option:focus-visible,.py-guess-switch:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
+.py-guess-switch.trace-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:var(--type-body,1rem)}
+.py-guess-state{padding:2px 8px;border-radius:999px;background:var(--color-tab-track,var(--color-border));color:var(--color-ink);font-weight:700}
+.py-guess-switch[aria-checked=true] .py-guess-state{background:var(--color-primary);color:var(--color-on-primary)}
+@media (prefers-reduced-motion:no-preference){.py-guess{animation:py-guess-in var(--duration-enter,.2s) ease-out}}
+@keyframes py-guess-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}

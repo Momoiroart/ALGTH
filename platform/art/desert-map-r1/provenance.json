@@ -1,0 +1,26 @@
+{
+  "pack": "desert-map-r1",
+  "purpose": "C10b HKICO desert map: five expedition places and Pong's sand-rider (Owner approval 10 Nov 2026 07:00, picks 15c-36a; notes 16/18/22)",
+  "tool": "Blender 4 via Blender MCP, built from primitives by Claude; no Meshy, no paid or cloud generation, no downloaded third-party models",
+  "owner": "project-owned original work",
+  "creature": "Our own sand-rider design (rounded teal body, material pup_teal, short flippers, saddle with Pong seated in it). No Nintendo or Zelda name, shape, texture or art was used; design references were for ideas only.",
+  "inputs": [
+    {
+      "file": "courses/posn/src/blocks/desert-assets/pong-low.glb",
+      "sha256": "7a180151521f8f4cc509238fad995323d137d5f473fb4f315d972b1771077ba3",
+      "origin": "art/safari-delivery (project-owned Pong character)",
+      "use": "Pong seated on the rider in rider.glb"
+    }
+  ],
+  "source": "art/desert-map-r1/desert-map-r1.blend",
+  "review": "art/desert-map-r1/review.png",
+  "outputs": {
+    "apps/web/src/features/student/chart/assets/desert-map-r1/camp.glb": "648a319afafcf4fe42f34b8cbe13ceac4e3a18d31ccc477e4c81a57deed2a6c5",
+    "apps/web/src/features/student/chart/assets/desert-map-r1/tent.glb": "5178a85b703cfc100134be47374bec2acb2345f1c1fc51d62ce8437b7da96282",
+    "apps/web/src/features/student/chart/assets/desert-map-r1/oasis.glb": "c8b92874c7299a898364af0664418c3245466d45ddfadaae0af54362df88c755",
+    "apps/web/src/features/student/chart/assets/desert-map-r1/workshop.glb": "33746533dbb0369fc203c8dc96d4c21cffece2bdf60bd2c3e8c78c4bc957825a",
+    "apps/web/src/features/student/chart/assets/desert-map-r1/yard.glb": "501ff477ebc7adef66d831ac235a08473ae4f4ecc2c34e580f105046f705ef57",
+    "apps/web/src/features/student/chart/assets/desert-map-r1/rider.glb": "86b3e8dcc90d71544f10dcc503529705f963bb48d2c0440a168db836fb5710e8"
+  },
+  "budget": "apps/web/src/features/student/chart/desert.test.ts checks size, triangles, draw calls and textures"
+}

@@ -12,7 +12,6 @@ import { playCue } from '../../lib/sound';
 // stays, the top bar offers Sign out, and the form says it could not connect. Once that session ends, the line must
 // go. Live (createRoot in the fake DOM), so the effect that clears it runs. The animated scene is left out: it needs
 // matchMedia and animation frames, and it has nothing to do with the form. Synthetic values only.
-vi.mock('./LoginScene', () => ({ LoginScene: () => null }));
 vi.mock('../../lib/sound', () => ({ playCue: vi.fn(), stopCues: vi.fn(), unlockCues: vi.fn() }));
 
 describe('the sign-in form’s error line, live', () => {
@@ -20,7 +19,7 @@ describe('the sign-in form’s error line, live', () => {
   let root: Root | undefined; let container: FakeNode;
   beforeEach(() => {
     vi.mocked(playCue).mockReset();
-    vi.mocked(playCue).mockImplementation(name => { if (name === 'look') expect(errorLine()).toBe(authEn.invalid); return true; });
+    vi.mocked(playCue).mockImplementation(name => { if (name === 'look') expect(errorLine()).toBe(authEn.invalidStudent); return true; });
     (globalThis as { IS_REACT_ACT_ENVIRONMENT?: boolean }).IS_REACT_ACT_ENVIRONMENT = true;
     vi.stubGlobal('window', { event: undefined, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {} });
     now = { session: null, status: 'ready', signIn: vi.fn() };
@@ -36,7 +35,8 @@ describe('the sign-in form’s error line, live', () => {
   const show = () => act(async () => { root!.render(createElement(MemoryRouter, { initialEntries: ['/login'] }, createElement(LoginPage))); });
   const find = (node: FakeNode, test: (node: FakeNode) => boolean): FakeNode | null =>
     (test(node) ? node : node.childNodes.reduce<FakeNode | null>((hit, child) => hit ?? find(child, test), null));
-  const errorLine = () => find(container, node => node.attributes.class === 'auth-error')?.textContent ?? null;
+  // The error takes the place of the help line under the password box (kit SignInField), read out at once.
+  const errorLine = () => find(container, node => node.attributes.class === 'kit-field-note' && node.attributes.role === 'alert')?.textContent ?? null;
   /** Sends the form through its own onSubmit, as pressing Sign in would, and lets the attempt settle. */
   const submit = () => act(async () => {
     const form = find(container, node => node.nodeName === 'FORM')!;
@@ -61,8 +61,9 @@ describe('the sign-in form’s error line, live', () => {
     await submit();
     await show();
     await show();
-    expect(errorLine()).toBe(authEn.invalid);
+    expect(errorLine()).toBe(authEn.invalidStudent);
     expect(playCue).toHaveBeenCalledExactlyOnceWith('look');
+    expect(container.ownerDocument?.activeElement?.attributes.id, 'focus stays on the password box (gate S #11)').toBe('login-password');
   });
   it('keeps the adult login quiet on the same wrong password', async () => {
     now.signIn.mockRejectedValue(new Error('invalid'));

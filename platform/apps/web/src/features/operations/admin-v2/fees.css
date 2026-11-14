@@ -35,3 +35,62 @@
 .admin-fees-open small { color: var(--color-muted); font-size: 0.875rem; }
 .admin-fees-status { position: sticky; bottom: 16px; margin: 0; padding: 12px 16px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); }
 .admin-fees-status:empty { display: none; }
+.admin-fees-selected-round { min-inline-size: 0; }
+.admin-fees-selected-round h3 { margin: 8px 0 0; font-size: 1rem; line-height: 1.6; overflow-wrap: anywhere; }
+.admin-fees-raise { min-inline-size: 0; }
+.admin-fees-raise > p { flex: 1 0 100%; margin: 0; line-height: 1.6; overflow-wrap: anywhere; }
+.admin-fees-raise label { min-inline-size: 0; max-inline-size: 100%; }
+.admin-fees-raise .admin-fees-target { flex: 1 1 100%; }
+.admin-fees-target select { inline-size: 100%; min-inline-size: 0; font-size: 1rem; }
+.admin-fees-target-summary { font-weight: 600; }
+/* A refusal or lost answer: a boxed alert on its own line with an icon, so it never reads as plain helper text. */
+.admin-fees-form-error { flex: 1 0 100%; display: flex; align-items: flex-start; gap: 8px; margin: 4px 0 0; padding: 10px 12px; border: 1px solid var(--ops-danger); border-radius: 8px;
+  background: color-mix(in srgb, var(--ops-danger) 10%, var(--color-surface)); color: var(--color-ink); line-height: 1.6; overflow-wrap: anywhere; }
+.admin-fees-form-error > svg { flex: none; margin-block-start: 3px; color: var(--ops-danger); }
+.admin-fees-receive { min-inline-size: 0; margin-block-end: 8px; }
+.admin-fees-receive > p, .admin-fees-slip { flex: 1 0 100%; margin: 0; overflow-wrap: anywhere; }
+/* The source choices wrap between words, never inside one. */
+.admin-fees-receive > fieldset { flex: 1 0 100%; margin: 0; }
+.admin-fees-receive > fieldset label { flex: 0 1 auto; min-inline-size: 0; overflow-wrap: normal; }
+/* A3-D6: operations.css gives every non-checkbox input width 100%, padding and a border, which turned each radio into a
+   wide box with the circle in its middle, far from its words. A radio is only its circle, right beside its words. */
+.admin-fees-form fieldset input[type='radio'] { flex: none; inline-size: auto; min-inline-size: 0; margin: 0; padding: 0; accent-color: var(--color-primary); }
+/* A3-D8: the date's words line sits under its input, so the row lines up at the top (labels, then inputs) and the
+   buttons drop by one label line to sit level with the inputs. */
+.admin-fees-receive { align-items: start; }
+.admin-fees-receive > label, .admin-fees-receive > .admin-fees-date > label { line-height: 1.5rem; }
+.admin-fees-receive > button { margin-block-start: calc(1.5rem + 4px); }
+.admin-fees-date { display: grid; gap: 4px; }
+.admin-fees-date time, .admin-fees-receipt time { font-variant-numeric: tabular-nums; }
+.admin-fees-date time { color: var(--color-muted); font-size: 0.875rem; }
+.admin-fees-receipts-title { margin: 4px 0 0; font-size: 0.875rem; font-weight: 600; color: var(--color-muted); }
+/* The sticky status must never cover the control that has focus (WCAG 2.4.11). */
+html:has(.admin-fees-status:not(:empty)) { scroll-padding-block-end: 7rem; }
+.admin-fees :is(input, select, button, textarea) { scroll-margin-block-end: 7rem; }
+@media (max-width: 639px) {
+  .admin-fees button, .admin-fees select, .admin-fees input:not([type='radio']), .admin-fees-form fieldset label { box-sizing: border-box; min-block-size: 44px; }
+  .admin-fees-actions, .admin-fees-form { row-gap: 8px; }
+  /* Phones stack Amount, Date and Method one per row, so Save and Cancel share their own row and need no drop. */
+  .admin-fees-receive > label, .admin-fees-receive > .admin-fees-date { flex: 1 1 100%; }
+  .admin-fees-receive > button { margin-block-start: 0; }
+}
+.admin-fees-slip { display: flex; flex-wrap: wrap; align-items: end; gap: 8px 12px; min-inline-size: 0; }
+.admin-fees-slip > label { flex: 1 1 18rem; min-inline-size: 0; }
+.admin-fees-slip > p { margin: 0; }
+.admin-fees-slip-notes { display: grid; gap: 4px; flex: 1 0 100%; }
+/* The live region stays rendered while empty, so its first note is announced; the margin cancels the row gap it would add. */
+.admin-fees-slip-notes:empty { margin-block-start: -8px; }
+.admin-fees-slip-notes p { margin: 0; line-height: 1.6; }
+.admin-fees-warn { padding: 4px 10px; border: 1px solid var(--color-look); border-radius: 8px; background: var(--color-look-bg); color: var(--color-ink); }
+.admin-fees-chip.admin-fees-warn { border-radius: 999px; }
+/* L1/L2 (cards 3a and 4c): meetings that wait for a finance decision sit above the pupils, boxed like a charge card. */
+.admin-fees-held { display: grid; gap: 8px; margin-block-start: 12px; padding: 12px; border: 1px solid var(--color-border); border-radius: 8px; min-inline-size: 0; }
+.admin-fees-held h4 { margin: 0; font-size: 1rem; line-height: 1.5; }
+.admin-fees-held > p { margin: 0; line-height: 1.6; overflow-wrap: anywhere; }
+.admin-fees-held-list { list-style: none; margin: 0; padding: 0; display: grid; }
+.admin-fees-held-list > li { display: grid; gap: 8px; padding-block: 12px; border-top: 1px solid var(--color-border); overflow-wrap: anywhere; }
+.admin-fees-held-list > li > p { margin: 0; }
+.admin-fees-held-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-fees-chip[data-held='hold'] { border-color: var(--color-look); background: var(--color-look-bg); font-weight: 600; }
+.admin-fees-chip[data-held='separate'] { border-color: var(--color-primary); background: var(--color-primary-soft); }
+.admin-fees-chip[data-held='included'], .admin-fees-chip[data-held='linked'] { color: var(--color-muted); }

@@ -76,7 +76,11 @@ export const reportsEn = {
   noteHelp: 'Only you and the school’s admins see this.',
   parentFeedback: 'Feedback for parents', parentFeedbackHelp: 'Every family in this class reads this after an admin approves the report. Write about the class, not one pupil: no names, and never health or family details.',
   presentCount: '{n} of {total} ticked', allPresent: 'All present', nobodyPresent: 'Nobody is ticked for you. Tick who came. A meeting with nobody present is not paid.',
-  approveClean: 'Approve clean reports ({n})', approveCleanHelp: 'Only reports that match the schedule and class list. Each one is checked again first.', approveCleanDone: '{ok} approved · {skip} left for you to check',
+  // Card 1 (plan a1, "lesson already chosen"): the class's lessons as chips; the next one is ticked for the teacher.
+  lessonsLegend: 'Lessons taught', lessonsHelp: 'The next lesson is ticked for you. Change it if you taught something else.', lessonNumber: 'Lesson {n}',
+  showAllLessons: 'Show all {n} lessons', otherLessons: 'Other lessons (optional)', otherLessonsHelp: 'Only for a lesson not in the list: its short name or ID, separated by commas.',
+  tooManyLessons: 'A report can name up to {n} lessons. Untick some, or remove some from Other lessons.',
+  approveClean: 'Approve clean reports ({n})', approveCleanHelp: 'Only reports shown here that match the schedule and class list. Each one is checked again first.', approveCleanDone: '{ok} approved · {skip} left for you to check',
 } as const;
 type Widen<T> = T extends string ? string : { [K in keyof T]: Widen<T[K]> };
 export type ReportsCopy = Widen<typeof reportsEn>;

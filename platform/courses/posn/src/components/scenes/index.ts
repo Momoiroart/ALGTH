@@ -75,6 +75,8 @@ export interface GameSceneProps {
   cheer?: number;
   /** The lesson's goal is reached (the jump's answer is right): the big celebration, with `ended`. */
   won?: boolean;
+  /** A saved pass whose right hand-in is on the sheet (this visit or an earlier one): Lite shows the scene finished, still. */
+  finished?: boolean;
   /** The scene's friend state (Student v2 P2), sent under the new look only: undefined keeps the old look's scene. */
   friend?: FriendState;
 }

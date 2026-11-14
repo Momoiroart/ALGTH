@@ -9,6 +9,26 @@
 .teacher-today-classes span { display: grid; min-inline-size: 0; overflow-wrap: anywhere; }
 .teacher-today-classes small { color: var(--color-muted); font-size: 13px; }
 
+/* Card o28-changes: Schedule changes. Each line says its kind in words and an icon; the icon tint only repeats it. */
+.teacher-today-changes { list-style: none; padding: 0; margin: 0; display: grid; gap: 4px; }
+.teacher-today-changes a { display: grid; grid-template-columns: 18px minmax(0, 1fr); align-items: start; gap: 10px; min-height: 44px; padding: 8px; border-radius: 8px; color: var(--color-ink); text-decoration: none; }
+.teacher-today-changes a:hover { background: var(--color-primary-soft); }
+.teacher-today-changes a > svg { margin-top: 3px; color: var(--color-primary); }
+.teacher-today-changes [data-kind=cancelled] a > svg, .teacher-today-changes [data-kind=given] a > svg { color: var(--today-risk); }
+.teacher-today-changes [data-kind=moved] a > svg, .teacher-today-changes [data-kind=room] a > svg { color: var(--today-busy); }
+.teacher-today-changes a > span { min-inline-size: 0; overflow-wrap: anywhere; }
+.teacher-today-changes small { display: flex; flex-wrap: wrap; align-items: center; gap: 0 6px; color: var(--color-muted); font-size: 14px; font-variant-numeric: tabular-nums; }
+.teacher-today-changes small svg { flex-shrink: 0; }
+.teacher-today-more { margin-top: 4px; min-height: 44px; padding: 0 12px; border: 0; border-radius: 8px; background: transparent; color: var(--color-primary); font: inherit; font-weight: 600; cursor: pointer; }
+.teacher-today-more:hover { background: var(--color-primary-soft); }
+.teacher-today-changes-failed { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0 0; color: var(--today-busy); font-size: 14px; }
+.teacher-today-changes-failed svg { flex-shrink: 0; margin-top: 2px; }
+/* The lines "+ N more" brings in arrive from where the button was; nothing moves for reduced motion. */
+@media (prefers-reduced-motion: no-preference) {
+  .teacher-today-changes [data-revealed] { animation: teacher-today-reveal 220ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+}
+@keyframes teacher-today-reveal { from { opacity: 0; transform: translateY(-4px); } }
+
 /* Teacher Class log: sent-back reports lead, then the counted status segments above My reports. */
 .admin-v2 .teacher-log-status { margin: 0 0 16px; }
 

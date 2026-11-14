@@ -1,7 +1,10 @@
-import { Sailboat } from 'lucide-react';
+import { Navigation, Sailboat, type LucideIcon } from 'lucide-react';
 import type { ChartAnchor } from './scene';
 import { CHART_GRID } from './chartGrid';
 import './sea-map.css';
+
+/** C10b r2 (Relief: the desert's Set off still showed a sailboat): Pong rides off across the sand, no boat. */
+export const DESERT_SET_OFF_ICON: LucideIcon = Navigation;
 
 const LETTERS = 'ABCDEFGH';
 /**
@@ -9,10 +12,12 @@ const LETTERS = 'ABCDEFGH';
  * letters and numbers, a compass rose, and for the island a child marks a red ink circle, a dashed course from where the
  * boat is, and the Set sail button. Pictures only (aria-hidden), but Set sail, a real button the keyboard reaches.
  */
-export function SeaMapOverlay({ anchors, current, marked, title, onSail, sail, compass, paper = true, heading = 0 }: {
+export function SeaMapOverlay({ anchors, current, marked, title, onSail, sail, compass, paper = true, heading = 0, icon: Icon = Sailboat }: {
   anchors: ChartAnchor[]; current?: string; marked: string; title: string; onSail: () => void; sail: string; compass: string;
   /** The drawn chart's grid letters and compass; off over the live sea (the module chart keeps only the mark and Set sail). */
   paper?: boolean; heading?: number;
+  /** C10b r2: the button's picture; the boat at sea, another (DESERT_SET_OFF_ICON) where Pong rides across the sand. */
+  icon?: LucideIcon;
 }) {
   const target = anchors.find(point => point.id === marked);
   const from = anchors.find(point => point.id === current && point.id !== marked);
@@ -40,8 +45,9 @@ export function SeaMapOverlay({ anchors, current, marked, title, onSail, sail, c
     {target && <svg key={`circle-${marked}`} className="sea-map-ring" viewBox="0 0 160 100" style={{ left: `${cx}%`, top: `${cy}%`, width: `${w}%` }} aria-hidden="true">
       <path d="M 18 58 C 10 22, 70 6, 118 14 C 158 22, 160 70, 120 86 C 80 100, 20 92, 14 60 C 12 48, 22 36, 34 30" className="sea-map-circle" pathLength={100}/>
     </svg>}
-    {target && <button type="button" className="sea-map-sail" style={{ left: `${cx}%`, top: `${cy}%` }} onClick={onSail}>
-      <Sailboat size={18} aria-hidden="true"/><span>{sail}</span><span className="sea-map-sail-to">{title}</span>
+    {/* Relief C10b LOW: the button keeps one line and stays inside the map (sea-map.css clamps --sail-x by its half width). */}
+    {target && <button type="button" className="sea-map-sail" style={{ ['--sail-x' as string]: `${cx}%`, top: `${cy}%` }} onClick={onSail}>
+      <Icon size={18} aria-hidden="true" data-icon={Icon === Sailboat ? 'sail' : 'set-off'}/><span>{sail}</span><span className="sea-map-sail-to">{title}</span>
     </button>}
   </div>;
 }

@@ -2,10 +2,15 @@ import { countLessons, nextLesson, type MapLesson, type MapModule } from '../cou
 import { moduleScene, type LearningScene } from './learningScenes';
 import type { ModelName } from '../../auth/journey/models';
 import { getCompanionProgress, type Companion } from './companionProgress';
+import type { DesertModel } from './desertPlaces';
 
 export type ChartUnit = { id: string; total: number; done: number; state: 'locked' | 'open' | 'done'; current: boolean; scene?: LearningScene;
   /** The islands drawn together as this stop (islandLooks.ts), a colour wash over them, and the stop's flag (cel look). */
-  cluster?: readonly ModelName[]; tint?: string; flag?: string; earned?: readonly Companion[] };
+  cluster?: readonly (ModelName | DesertModel)[]; tint?: string; flag?: string; earned?: readonly Companion[];
+  /** C10b: a desert stop (HKICO): Pong rides the sand creature there instead of the boat. */
+  ground?: 'sand';
+  /** C10b 20a: stops with the same group share one island (the three HKICO courses on one desert island). */
+  group?: string };
 /** Where each island of a cluster sits around the stop, and its scale (a cluster stays about one island's footprint and a half). */
 export function clusterSpot(count: number, index: number) {
   if (count <= 1) return { x: 0, z: 0, scale: 1 };
@@ -21,6 +26,26 @@ export function atlasPositions(count: number, columns = 3, aspect?: number) {
   return Array.from({ length: count }, (_, index) => {
     const row = Math.floor(index / cols), column = index % cols;
     return { x: (column - (cols - 1) / 2) * spacing + (row % 2 ? .8 : -.8), z: (row - (rows - 1) / 2) * 14 };
+  });
+}
+/** A grouped stop's share of its island: wider apart than a cluster's islands, each drawn smaller. */
+export const GROUP_SPREAD = 2, GROUP_SCALE = .6;
+/**
+ * Each unit's place on the map. Ungrouped units are atlasPositions exactly (scale 1); the units of one group (20a) share
+ * one atlas slot, placed around it like a cluster and drawn at GROUP_SCALE. `slot` is the shared island's middle.
+ */
+export function unitPositions(units: readonly Pick<ChartUnit, 'group'>[], columns = 3, aspect?: number) {
+  const slots: string[] = [], slotOf = units.map((unit, index) => {
+    const key = unit.group ? `group:${unit.group}` : `unit:${index}`;
+    if (!slots.includes(key)) slots.push(key); return slots.indexOf(key);
+  });
+  const atlas = atlasPositions(slots.length, columns, aspect);
+  return units.map((unit, index) => {
+    const slot = atlas[slotOf[index]!]!;
+    if (!unit.group) return { x: slot.x, z: slot.z, scale: 1, slot };
+    const members = units.filter(each => each.group === unit.group), at = members.indexOf(unit);
+    const spot = clusterSpot(members.length, at);
+    return members.length > 1 ? { x: slot.x + spot.x * GROUP_SPREAD, z: slot.z + (spot.z - .4) * GROUP_SPREAD, scale: GROUP_SCALE, slot } : { x: slot.x, z: slot.z, scale: 1, slot };
   });
 }
 
@@ -75,19 +100,120 @@ export class ChartChanges {
 /**
  * Island signs that would sit on top of each other (a turned map lines the islands up) are pushed apart downward, in
  * reading order, and the pile is lifted back if it passes `limit`. x, y in % of the map; a sign is about `width` wide
- * and `height` tall. Signs that do not collide keep their place exactly.
+ * and `height` tall (or a sign's own height, C10b r2: a three-line desert sign is taller than an island's one line).
+ * Signs that do not collide keep their place exactly. `floor` (default 0, the map top) is the highest a sign may sit:
+ * the sea map keeps its signs under the grid's letter band (Relief 13 Nov 12:13: a sign at 0% hid B, or C to E).
+ * `limit` is the lowest a sign may sit, for all signs or each its own (the sea map's compass, seaSignLimit).
  */
-export function spreadSigns<T extends { x: number; y: number }>(points: readonly T[], width = 18, height = 10, limit = 82): T[] {
-  const placed = points.map((point, index) => ({ index, x: point.x, y: Math.min(limit, point.y) })).sort((a, b) => a.y - b.y);
+export function spreadSigns<T extends { x: number; y: number }>(points: readonly T[], width = 18, height: number | ((point: T) => number) = 10, limit: number | ((point: T) => number) = 82, floor = 0): T[] {
+  const tall = typeof height === 'number' ? () => height : height, lowest = typeof limit === 'number' ? () => limit : limit;
+  const placed = points.map((point, index) => { const most = lowest(point); return { index, x: point.x, y: Math.min(most, Math.max(floor, point.y)), height: tall(point), limit: most }; }).sort((a, b) => a.y - b.y);
   for (let i = 1; i < placed.length; i++) for (let k = 0; k < i; k++) {
     const above = placed[k]!, sign = placed[i]!;
-    if (Math.abs(sign.x - above.x) < width && sign.y - above.y < height) sign.y = above.y + height;
+    if (Math.abs(sign.x - above.x) < width && sign.y - above.y < above.height) sign.y = above.y + above.height;
   }
-  // A pile pushed past the limit moves up as one, so its signs stay apart.
+  // A pile pushed past the limit moves up as one, so its signs stay apart, but never above the map top (C10b r3, Relief:
+  // at 360 the lift pushed sign 2 above 0%), nor above the floor. If that is not enough, the pile is packed up from the limit,
+  // each sign only as high as the sign under it needs (Relief 13 Nov: at 375 the floor left the top at the floor while the
+  // pile had room inside). Only a pile too tall for floor..limit even packed is spread evenly from its top down to the limit.
   for (const sign of placed) {
-    const over = sign.y - limit; if (over <= 0) continue;
-    for (const each of placed) if (Math.abs(each.x - sign.x) < width && each.y <= sign.y) each.y -= over;
+    const over = sign.y - sign.limit; if (over <= 0) continue;
+    const pile = placed.filter(each => Math.abs(each.x - sign.x) < width && each.y <= sign.y).sort((a, b) => a.y - b.y);
+    const lift = Math.min(over, Math.max(0, pile[0]!.y - floor));
+    for (const each of pile) each.y -= lift;
+    if (sign.y > sign.limit && pile.length > 1) {
+      const packed = pile.map(each => each.y); packed[packed.length - 1] = sign.limit;
+      for (let at = packed.length - 2; at >= 0; at--) packed[at] = Math.min(packed[at]!, packed[at + 1]! - pile[at]!.height, pile[at]!.limit);
+      if (packed[0]! >= floor - 1e-9) { pile.forEach((each, at) => { each.y = packed[at]!; }); continue; }
+      const top = pile[0]!.y, gap = (sign.limit - top) / (pile.length - 1);
+      pile.forEach((each, at) => { each.y = top + gap * at; });
+    }
   }
   const y = new Map(placed.map(each => [each.index, each.y]));
   return points.map((point, index) => ({ ...point, y: y.get(index)! }));
 }
+
+/**
+ * A sign hangs from its island by the island's own share of the map (x 85% puts 85% of the sign left of it), so a sign
+ * near either edge stays on the map whatever its width (Relief 30 Oct 12:59: a phone sign at x 85% ran past the edge).
+ */
+export function signPlace(point: { x: number; y: number }, limit = 82, floor = 0): { left: string; top: string; transform: string } {
+  const x = Math.min(100, Math.max(0, point.x));
+  return { left: `${x}%`, top: `${Math.min(limit, Math.max(floor, point.y))}%`, transform: `translate(-${x}%,0)` };
+}
+
+/**
+ * The sea map's letter band in px from the map top: sea-map.css sets the letters 20px down at 1rem with a 1.4 line height
+ * (22.4px), plus a gap of about 5px. seaSignFloor turns it into the % of a sign box `boxPx` tall that spreadSigns / signPlace take.
+ */
+export const SEA_MAP_LETTER_BAND = 48;
+export function seaSignFloor(boxPx: number): number {
+  return boxPx > 0 ? Math.min(30, (SEA_MAP_LETTER_BAND / boxPx) * 100) : 0;
+}
+
+/**
+ * A sea-map sign's height for spreadSigns: its measured `px` plus SEA_SIGN_GAP, in % of the sign box `boxPx`, and
+ * `fallback` (the sized estimate) until both are measured. With the floor a phone pile has less room, and an even
+ * spread of estimated heights put 84px signs 83.8px apart; measured heights leave each sign its own room.
+ */
+export const SEA_SIGN_GAP = 8;
+export function seaSignHeight(px: number | undefined, boxPx: number, fallback: number): number {
+  return px !== undefined && px > 0 && boxPx > 0 ? ((px + SEA_SIGN_GAP) / boxPx) * 100 : fallback;
+}
+
+/** A box in px from the sign box's top left corner. */
+export interface SeaBox { left: number; top: number; right: number; bottom: number }
+
+/**
+ * The sea map's compass as a box in the sign box: the dial's centre from its on-screen box `dial` (the needle turns the
+ * svg, which makes its on-screen box larger, not its centre) and its unturned size `sizePx`; null until it is measured.
+ */
+export function seaCompassBox(box: { left: number; top: number }, dial: SeaBox, sizePx: number): SeaBox | null {
+  if (!(sizePx > 0)) return null;
+  const x = (dial.left + dial.right) / 2 - box.left, y = (dial.top + dial.bottom) / 2 - box.top, half = sizePx / 2;
+  return { left: Math.round(x - half), top: Math.round(y - half), right: Math.round(x + half), bottom: Math.round(y + half) };
+}
+
+/**
+ * The compass is a no-go zone for sea-map signs (Relief 13 Nov 12:53: a sign sat on it at 768 and on phones). A sign that
+ * reaches the compass's columns (`keepOut`, with SEA_SIGN_GAP either side) may sit no lower than its own `heightPx` and
+ * the gap above the compass top, in % of the sign box; other signs keep `limit`. A sign `widthPx` wide hangs by
+ * signPlace, so at x% it starts x% of (box − sign) from the left. Until the sign and the compass are measured: `limit`.
+ */
+export function seaSignLimit(x: number, widthPx: number | undefined, heightPx: number | undefined, box: { width: number; height: number }, keepOut: SeaBox | null, limit = 82): number {
+  if (!keepOut || !widthPx || !heightPx || box.width <= 0 || box.height <= 0) return limit;
+  const left = (Math.min(100, Math.max(0, x)) / 100) * (box.width - widthPx), right = left + widthPx;
+  if (right <= keepOut.left - SEA_SIGN_GAP || left >= keepOut.right + SEA_SIGN_GAP) return limit;
+  return Math.min(limit, ((keepOut.top - SEA_SIGN_GAP - heightPx) / box.height) * 100);
+}
+
+/**
+ * How far apart two signs' x must be, in % of a map `mapPx` wide, for spreadSigns not to see them collide. A sign is at
+ * most its cap in chart.css wide (230px; 145px on a map of 500px or less) and hangs by signPlace, so two signs dx% apart
+ * are only dx% of (map - sign) apart in pixels, not dx% of the map (C10b r3, Relief: 145px signs 107px apart at 390).
+ * So the collision width is sign / (map - sign), capped at 100 (a sign as wide as the map collides with every other).
+ */
+export function signWidth(mapPx: number, size: SignSize = MODULE_SIGN): number {
+  if (mapPx <= 0) return 18;
+  const sign = mapPx <= 500 ? size.phoneWidth : size.width;
+  return mapPx > sign ? Math.min(100, (sign / (mapPx - sign)) * 100) : 100;
+}
+
+/**
+ * C10b r2 (Relief: three HKICO stops grouped on one desert island stacked): a desert sign's height in % of a map
+ * `heightPx` tall and `widthPx` wide, for spreadSigns. It is three lines (place, topic, lessons done): about 80px, and up
+ * to 100px on a phone map (500px or less), where Thai wraps more. One % more for the gap between signs.
+ */
+export function desertSignStep(heightPx: number, widthPx: number, size: SignSize = MODULE_SIGN): number {
+  return heightPx > 0 ? Math.min(30, Math.max(10, ((widthPx <= 500 ? size.phoneDesertHeight : size.desertHeight) / heightPx) * 100 + 1)) : 16;
+}
+
+/** A map sign's largest size in px, from its caps in chart.css: width, and a desert sign's three-line height. */
+export type SignSize = { width: number; phoneWidth: number; desertHeight: number; phoneDesertHeight: number };
+/** The module map's signs (13px text). */
+export const MODULE_SIGN: SignSize = { width: 230, phoneWidth: 145, desertHeight: 80, phoneDesertHeight: 100 };
+/**
+ * The course map's signs, all text at 16px (Relief 13 Nov): caps 260px and 180px wide in chart.css; a desert sign measures
+ * 86-88px tall on a PC and up to 103px on a phone in Thai, so 96 and 120 leave a gap between stacked signs.
+ */
+export const COURSE_SIGN: SignSize = { width: 260, phoneWidth: 180, desertHeight: 96, phoneDesertHeight: 120 };

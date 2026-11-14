@@ -16,8 +16,8 @@ export const hkicoBl1L4: PyStepsLesson = {
   language: 'blockly',
   title: { en: 'Compare, logic and if', th: 'การเปรียบเทียบ ตรรกะ และ if' },
   story: {
-    en: 'At dusk the keeper picks which lamp to light. Compare blocks answer true or false. \'and\' and \'or\' join those answers, and \'not\' flips one. \'if … else if … else\' checks each test from the top and runs only the first one that is true.',
-    th: 'ตอนพลบค่ำ ผู้ดูแลเลือกว่าจะจุดตะเกียงดวงไหน บล็อกเปรียบเทียบจะตอบออกมาเป็น true หรือ false \'and\' กับ \'or\' เอาคำตอบพวกนี้มารวมกัน ส่วน \'not\' กลับคำตอบ แล้ว \'if … else if … else\' จะเช็กทีละเงื่อนไขจากบนลงล่าง และทำแค่ทางแรกที่เป็นจริง',
+    en: 'At dusk Pong checks for a sandstorm. Compare blocks answer true or false. \'and\' and \'or\' join those answers, and \'not\' flips one. \'if … else if … else\' checks each test from the top and runs only the first one that is true.',
+    th: 'ตอนพลบค่ำ ป๋องเช็กว่าจะมีพายุทรายไหม บล็อกเปรียบเทียบจะตอบออกมาเป็น true หรือ false \'and\' กับ \'or\' เอาคำตอบพวกนี้มารวมกัน ส่วน \'not\' กลับคำตอบ แล้ว \'if … else if … else\' จะเช็กทีละเงื่อนไขจากบนลงล่าง และทำแค่ทางแรกที่เป็นจริง',
   },
   steps: [
     {
@@ -28,6 +28,18 @@ export const hkicoBl1L4: PyStepsLesson = {
       prompt: {
         en: 'Have a guess. This one has no points. Read the blocks from top to bottom. What is the expected output?\nYou have the program\'s blocks and the answer cards.\nYour card should match the whole screen, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: what a compare block gives back.',
         th: 'ลองทายดูก่อน ข้อนี้ไม่คิดคะแนน อ่านบล็อกจากบนลงล่าง\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับจอทุกบรรทัด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: บล็อกเปรียบเทียบให้ค่าอะไรกลับมา',
+      },
+      task: {
+        chip: { en: 'Guess · compare', th: 'ลองทาย · การเปรียบเทียบ' },
+        look: 'blocks',
+        goal: { en: 'What is the expected output? Have a guess.', th: 'ผลลัพธ์ที่ได้คืออะไร ลองทายดู' },
+        steps: [
+          { en: 'Read the blocks from top to bottom.', th: 'อ่านบล็อกจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'You picked 1 card and pressed [Check].', th: 'เลือก 1 ข้อและกด [ตรวจคำตอบ] แล้ว' },
+        why: { en: 'You\'ll see what a compare block gives back.', th: 'จะได้เห็นว่าบล็อกเปรียบเทียบให้ค่าอะไรกลับมา' },
       },
       ask: {
         kind: 'choice',
@@ -73,6 +85,18 @@ export const hkicoBl1L4: PyStepsLesson = {
         en: '1) Press \'Next line\' until the program finishes.\n2) Tick the 2 true sentences.\nYou have the program\'s blocks and 4 sentences about it.\nYou\'re done when your 2 ticks match what the program did.\nThen press \'Check\'.\nYou\'ll learn: which blocks an \'if … else\' runs, and which run every time.',
         th: '1) กด \'บรรทัดถัดไป\' จนโปรแกรมทำงานจบ\n2) ติ๊ก 2 ข้อที่ถูก\nบนจอมีบล็อกของโปรแกรมและประโยค 4 ข้อ\nเสร็จเมื่อ 2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำจริง\nแล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: \'if … else\' ทำบล็อกไหน และบล็อกไหนทำงานทุกครั้ง',
       },
+      task: {
+        chip: { en: 'Learn · if … else', th: 'เรียนรู้ · if … else' },
+        look: 'next',
+        goal: { en: 'Which 2 sentences are true for this program?', th: 'ประโยค 2 ข้อไหนที่ถูกกับโปรแกรมนี้' },
+        steps: [
+          { en: 'Press [Next line] until the end.', th: 'กด [บรรทัดถัดไป] จนจบ' },
+          { en: 'Watch which print blocks run.', th: 'ดูว่าบล็อก print อันไหนได้ทำงาน' },
+          { en: 'Tick 2, then press [Check].', th: 'ติ๊ก 2 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your 2 ticks match what the program did.', th: '2 ข้อที่ติ๊กตรงกับสิ่งที่โปรแกรมทำ' },
+        why: { en: 'You\'ll see which blocks an \'if … else\' runs, and which always run.', th: 'จะได้รู้ว่า \'if … else\' ทำบล็อกไหน และบล็อกไหนทำงานทุกครั้ง' },
+      },
       hint: {
         en: 'Is 11 ≥ 12? Then follow \'do\' or \'else\'. The last block is outside the if.',
         th: '11 ≥ 12 จริงไหม แล้วไปตามทาง \'do\' หรือ \'else\' ส่วนบล็อกสุดท้ายอยู่นอก if',
@@ -114,6 +138,18 @@ export const hkicoBl1L4: PyStepsLesson = {
       prompt: {
         en: 'Read the blocks from top to bottom. What is the expected output?\nYou have the program\'s blocks and the answer cards.\nYour card should match the whole screen, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: how \'and\' and \'or\' join two tests.',
         th: 'อ่านบล็อกจากบนลงล่าง\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับจอทุกบรรทัด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: \'and\' กับ \'or\' รวมเงื่อนไข 2 ข้ออย่างไร',
+      },
+      task: {
+        chip: { en: 'Practise · and, or', th: 'ฝึก · and, or' },
+        look: 'blocks',
+        goal: { en: 'What is the expected output?', th: 'ผลลัพธ์ที่ได้คืออะไร' },
+        steps: [
+          { en: 'Read the blocks from top to bottom.', th: 'อ่านบล็อกจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches the whole screen.', th: 'ข้อที่เลือกตรงกับจอทุกบรรทัด' },
+        why: { en: 'You\'ll see how \'and\' and \'or\' join two tests.', th: 'จะได้เห็นว่า \'and\' กับ \'or\' รวมเงื่อนไข 2 ข้อยังไง' },
       },
       hint: {
         en: 'Is 5 > 3? Is 5 < 5? Remember: and needs both to be true. or needs just one.',
@@ -169,6 +205,18 @@ export const hkicoBl1L4: PyStepsLesson = {
         en: 'Read the blocks from top to bottom. What is the expected output?\nYou have the program\'s blocks and the answer cards.\nYour card should match the whole screen, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: which part of an \'else if\' chain runs.',
         th: 'อ่านบล็อกจากบนลงล่าง\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nบนจอมีบล็อกของโปรแกรมและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับจอทุกบรรทัด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: ในชุด \'else if\' ทางไหนได้ทำงาน',
       },
+      task: {
+        chip: { en: 'Practise · else if', th: 'ฝึก · else if' },
+        look: 'blocks',
+        goal: { en: 'What is the expected output?', th: 'ผลลัพธ์ที่ได้คืออะไร' },
+        steps: [
+          { en: 'Read the blocks from top to bottom.', th: 'อ่านบล็อกจากบนลงล่าง' },
+          { en: 'Pick 1 card.', th: 'เลือก 1 ข้อ' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches the whole screen.', th: 'ข้อที่เลือกตรงกับจอทุกบรรทัด' },
+        why: { en: 'You\'ll see which part of an \'else if\' chain runs.', th: 'จะได้รู้ว่าในชุด \'else if\' ทางไหนได้ทำงาน' },
+      },
       hint: {
         en: 'Check each test from the top. The first true one runs. The rest are skipped.',
         th: 'ไล่เช็กเงื่อนไขจากบนลงล่าง ทางแรกที่จริงจะทำงาน แล้วโปรแกรมจะข้ามทางที่เหลือไป',
@@ -216,6 +264,18 @@ export const hkicoBl1L4: PyStepsLesson = {
         en: 'Imagine one block is different (you don\'t edit the blocks): take out the \'not\' block, so the test is just \'x = 4\'. What is the expected output?\nYou have the blocks before the change and the answer cards.\nYour card should match the whole screen after the change, line by line.\nPick 1, then press \'Check\'.\nYou\'ll learn: what \'not\' does to a test.',
         th: 'ลองนึกว่ามีบล็อกเปลี่ยนไป 1 อัน (ไม่ต้องแก้บล็อกจริง): เอาบล็อก \'not\' ออก เงื่อนไขจึงเหลือแค่ \'x = 4\'\nWhat is the expected output?\nผลลัพธ์ที่ได้คืออะไร\nบนจอมีบล็อกแบบก่อนเปลี่ยนและตัวเลือกคำตอบ\nข้อที่เลือกต้องตรงกับจอหลังเปลี่ยนบล็อก ทุกบรรทัด เรียงตามลำดับ\n{learner} เลือก 1 ข้อ แล้วกด \'ตรวจคำตอบ\'\nสิ่งที่จะได้เรียนรู้: \'not\' ทำอะไรกับเงื่อนไข',
       },
+      task: {
+        chip: { en: 'Practise · take out a block', th: 'ฝึก · เอาบล็อกออก' },
+        look: 'blocks',
+        goal: { en: '1 block changes. What will it print?', th: 'ลองนึกว่าบล็อก 1 อันเปลี่ยนไป ผลลัพธ์จะเป็นอะไร' },
+        steps: [
+          { en: 'Find the \'not\' block.', th: 'หาบล็อก \'not\'' },
+          { en: 'Imagine only \'x = 4\' is left.', th: 'นึกว่าเอาออกแล้ว เหลือแค่ \'x = 4\'' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Your card matches the changed program.', th: 'ข้อที่เลือกตรงกับโปรแกรมที่เปลี่ยนแล้ว' },
+        why: { en: 'You\'ll see what \'not\' does to a test.', th: 'จะได้รู้ว่า \'not\' ทำอะไรกับเงื่อนไข' },
+      },
       hint: { en: 'x = 4 is true. What did the not do before?', th: 'x = 4 เป็นจริง แล้วก่อนหน้านี้ not ทำอะไร' },
       ask: {
         kind: 'choice',
@@ -260,6 +320,18 @@ export const hkicoBl1L4: PyStepsLesson = {
         en: 'Fix the blocks. They should read a whole number n, print even if n is even, and otherwise print odd.\nYou have a block that reads n, and an \'if … else\' block that prints even or odd.\nYou\'re done when the example works: we enter 6, so the screen should show even.\nPress \'Run\' first, then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to test for even and odd numbers.',
         th: 'แก้บล็อกให้ถูก โปรแกรมควรรับค่าจำนวนเต็ม n (ให้คนพิมพ์เข้ามา) ถ้า n เป็นเลขคู่ให้พิมพ์ even ถ้าไม่ใช่ให้พิมพ์ odd\nบนจอมีบล็อกรับค่า n และบล็อก \'if … else\' ที่พิมพ์ even หรือ odd\nเสร็จเมื่อตัวอย่างนี้ผ่าน: ป้อน 6 จอควรขึ้น even\n{learner} กด \'รัน\' ดูก่อน แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: เช็กว่าเลขเป็นเลขคู่หรือเลขคี่',
       },
+      task: {
+        chip: { en: 'Fix · even or odd', th: 'แก้บั๊ก · เลขคู่หรือเลขคี่' },
+        look: 'blocks',
+        goal: { en: 'Print even if n is even, otherwise odd.', th: 'ถ้า n เป็นเลขคู่ให้พิมพ์ even ถ้าไม่ใช่ให้พิมพ์ odd' },
+        steps: [
+          { en: 'Press [Run] and enter 6.', th: 'กด [รัน] แล้วป้อน 6' },
+          { en: 'Fix the test in the \'if\' block.', th: 'แก้เงื่อนไขในบล็อก \'if\'' },
+          { en: 'Press [Run] again, then [Check].', th: 'กด [รัน] อีกครั้ง แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Enter 6: it shows even.', th: 'ป้อน 6 แล้วจอขึ้น even' },
+        why: { en: 'You\'ll test for even and odd numbers.', th: 'จะได้เช็กว่าเลขเป็นเลขคู่หรือเลขคี่' },
+      },
       hint: {
         en: 'Press \'Run\' and enter 6. The screen shows odd. When you divide an even number by 2, what is the remainder?',
         th: 'กด \'รัน\' แล้วป้อน 6 จอขึ้น odd ลองคิดว่าเลขคู่หารด้วย 2 เหลือเศษเท่าไร',
@@ -279,6 +351,18 @@ export const hkicoBl1L4: PyStepsLesson = {
       prompt: {
         en: 'Read an age a. Print junior if a is from 8 to 12 (8 and 12 count too). Otherwise print other.\nYou have one block that reads a.\nYou\'re done when the example works: we enter 10, so the screen should show junior.\nBuild it with blocks, press \'Run\' to try it, then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to test whether a number is inside a range.',
         th: 'รับค่าอายุ a ถ้า a อยู่ระหว่าง 8 ถึง 12 (นับ 8 และ 12 ด้วย) ให้พิมพ์ junior ถ้าไม่ใช่ให้พิมพ์ other\nบนจอมีบล็อกรับค่า a ให้แล้ว 1 อัน\nเสร็จเมื่อตัวอย่างนี้ผ่าน: ป้อน 10 จอควรขึ้น junior\n{learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: เช็กว่าตัวเลขอยู่ในช่วงที่กำหนดไหม',
+      },
+      task: {
+        chip: { en: 'Write · a range', th: 'เขียนเอง · ช่วงตัวเลข' },
+        look: 'blocks',
+        goal: { en: 'Print junior if a is 8 to 12, else other.', th: 'ถ้า a อยู่ใน 8-12 พิมพ์ junior ไม่ใช่พิมพ์ other' },
+        steps: [
+          { en: 'Build on the block that reads a.', th: 'ต่อจากบล็อกที่รับค่า a' },
+          { en: 'Press [Run] and enter 10.', th: 'กด [รัน] แล้วป้อน 10' },
+          { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Enter 10: it shows junior.', th: 'ป้อน 10 แล้วจอขึ้น junior' },
+        why: { en: 'You\'ll test whether a number is inside a range.', th: 'จะได้เช็กว่าตัวเลขอยู่ในช่วงที่กำหนดไหม' },
       },
       hint: {
         en: 'Use \'if … else\' with \'and\': a ≥ 8 and a ≤ 12.',
@@ -303,6 +387,18 @@ export const hkicoBl1L4: PyStepsLesson = {
       prompt: {
         en: 'Module challenge, built from a real HKICO question!\nA traffic light reads a colour. Read the colour (text, in small letters). Print stop for red, wait for yellow, go for green, and error for any other colour.\nYou have one block that reads colour.\nYou\'re done when the example works: we enter red, so the screen should show stop.\nBuild it with blocks, press \'Run\' to try it, then press \'Check\'. It also tries your program with other inputs you can\'t see.\nYou\'ll learn: to pick exactly one answer from several tests.',
         th: 'โจทย์ท้าทายท้ายบท สร้างจากข้อสอบ HKICO จริง!\nสัญญาณไฟจราจรอ่านค่าสี ให้รับค่าสี (ข้อความ ตัวพิมพ์เล็ก) แล้วพิมพ์ stop เมื่อเป็น red พิมพ์ wait เมื่อเป็น yellow พิมพ์ go เมื่อเป็น green และพิมพ์ error เมื่อเป็นสีอื่น\nบนจอมีบล็อกรับค่า colour ให้แล้ว 1 อัน\nเสร็จเมื่อตัวอย่างนี้ผ่าน: ป้อน red จอควรขึ้น stop\n{learner} ต่อบล็อกเอง กด \'รัน\' เพื่อลองดู แล้วกด \'ตรวจคำตอบ\' ระบบจะลองโปรแกรมนี้กับข้อมูลอื่นที่มองไม่เห็นด้วย\nสิ่งที่จะได้เรียนรู้: เลือกคำตอบเดียวจากหลายเงื่อนไข',
+      },
+      task: {
+        chip: { en: 'Challenge · traffic light', th: 'ท้าทาย · ไฟจราจร' },
+        look: 'blocks',
+        goal: { en: 'Print the right word for each colour.', th: 'พิมพ์คำที่ตรงกับสีไฟที่ป้อน' },
+        steps: [
+          { en: 'Print \'stop\' for red, \'wait\' for yellow.', th: 'พิมพ์ \'stop\' เมื่อเป็น red และ \'wait\' เมื่อเป็น yellow' },
+          { en: 'Print \'go\' for green, else \'error\'.', th: 'พิมพ์ \'go\' เมื่อเป็น green ถ้าเป็นสีอื่นพิมพ์ \'error\'' },
+          { en: 'Press [Run], enter red, then [Check].', th: 'กด [รัน] ป้อน red แล้วกด [ตรวจคำตอบ]' },
+        ],
+        done: { en: 'Enter red: it shows stop.', th: 'ป้อน red แล้วจอขึ้น stop' },
+        why: { en: 'You\'ll pick exactly one answer from several tests.', th: 'จะได้เลือกคำตอบเดียวจากหลายเงื่อนไข' },
       },
       hint: {
         en: 'Use one \'if\' block. Its gear adds \'else if\' parts and an \'else\'. In each part, compare colour with \'=\' and a text block. \'else\' catches every other colour.',

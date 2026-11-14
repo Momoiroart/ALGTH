@@ -15,15 +15,19 @@ function endless(chunkBytes) {
   return { seen, stream };
 }
 
-test('refuses anything but https to the two Google hosts, before any request', async () => {
+test('refuses anything but https to the three Google hosts on their own paths, before any request', async () => {
   let calls = 0;
   const request = createFetchTransport({ fetch: async () => { calls++; return new Response('{}'); } });
   for (const url of ['http://sheets.googleapis.com/x', 'https://sheets.googleapis.com.evil.invalid/x', 'https://example.invalid/x',
-    'https://sheets.googleapis.com:8443/x', 'https://user:pw@oauth2.googleapis.com/token', 'not a url']) {
+    'https://sheets.googleapis.com:8443/x', 'https://user:pw@oauth2.googleapis.com/token', 'not a url',
+    'https://sheets.googleapis.com/x', 'https://oauth2.googleapis.com/token/x', 'https://www.googleapis.com/upload/drive/v3/files/x',
+    'https://www.googleapis.com/drive/v2/files/x', 'https://oauth2.googleapis.com/v4/spreadsheets/x']) {
     await assert.rejects(request(url, { maxBytes: 10 }), code('TRANSPORT_URL'));
   }
   await assert.rejects(request(SHEETS, {}), code('TRANSPORT_CONFIG'));
   assert.equal(calls, 0);
+  await request('https://www.googleapis.com/drive/v3/files/SYNTHETIC_FIXTURE?fields=version', { maxBytes: 10 });
+  assert.equal(calls, 1);
   for (const bad of [{ fetch: null }, { timeoutMs: 0 }, { timeoutMs: 60_001 }, { timeoutMs: 1.5 }]) assert.throws(() => createFetchTransport(bad), code('TRANSPORT_CONFIG'));
 });
 

@@ -3,18 +3,25 @@ import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { mathPieces, PyStepsPlayer, reachedPhase, type StepVerdict } from './PyStepsPlayer.tsx';
-import { choiceAnswer, differingLines, outcomeCard, plainCard } from './components/ChoiceCard.tsx';
+// These pins were written for REVISE, which stays as the ?layout=revise fallback now that REWORK is the default (Owner 31 Oct 06:42).
+vi.mock('./lessonLayout.ts', async importOriginal => ({ ...(await importOriginal<object>()), useLessonLayout: () => 'revise' }));
+import { mathPieces, PyStepsPlayer, reachedPhase, seenSteps, seeProgram, type StepVerdict } from './PyStepsPlayer.tsx';
+import { pyPrograms, pyStepLessons } from './pysteps/lessons.ts';
+import { choiceAnswer, differingLines, outcomeCard, plainCard, shortCards } from './components/ChoiceCard.tsx';
+import { reworkCopy } from './lessonReworkCopy.ts';
 import { thaiPieces } from './components/Prose.tsx';
 import { StepBar } from './components/StepBar.tsx';
+import { TaskCard } from './components/TaskCard.tsx';
 import type { PlayerCopy } from './components/shared.ts';
+import { traceCopy } from './copy.ts';
 import { pyCopy } from './pysteps/copy.ts';
 import { pyAnswerIntros } from './pysteps/intros.ts';
 import { posnPy1L1 } from './pysteps/posn-py1-l1.ts';
 import { posnPy1L3 } from './pysteps/posn-py1-l3.ts';
 import { posnPy1L5 } from './pysteps/posn-py1-l5.ts';
 import { hkicoPy1L1 } from './pysteps/hkico-py1-l1.ts';
-import type { PyStep, PyStepsLesson } from './pysteps/types.ts';
+import { hkicoSc1L1 } from './pysteps/hkico-sc1-l1.ts';
+import type { PyLook, PyStep, PyStepsLesson, PyTask } from './pysteps/types.ts';
 
 // fastx phase 1: the step player opens on the predict step, shows the program and the options with no right answer
 // marked, and after a pass shows the recap, the trap card and the notebook.
@@ -87,14 +94,26 @@ describe('the Python step player', () => {
     expect(page).toContain('trace-trap-tiles');
     expect(page).toContain('trace-notebook');
   });
-  it('the done screen\'s review cards run Remember, the trap, then the word chips (M6, Relief M6a minor)', () => {
+  it('card 8: the done screen\'s review is the 5 numbered cards, Remember to Words, with the first hint only', () => {
     // hkico-py1-l1's Remember says "remainder", so it has a chip.
     const page = render({ lesson: hkicoPy1L1, initialCompleted: true });
     const cards = page.match(/<div class="review-cards">([\s\S]*?)<div class="trace-notebook">/)?.[1] ?? '';
-    const order = ['data-kind="remember"', 'class="py-trap"', 'data-kind="terms"'].map(mark => cards.indexOf(mark));
-    expect(order[0]).toBeGreaterThan(-1);
-    expect(order).toEqual([...order].sort((a, b) => a - b));
-    expect(cards).toContain(`>${pyCopy.en.trapTitle}</h3>`);
+    const kinds = [...cards.matchAll(/class="review-card[^"]*" data-kind="(\w+)"|data-kind="(terms)"/g)].map(match => match[1] ?? match[2]);
+    expect(kinds).toEqual(['remember', 'rule', 'code', 'trap', 'terms']);
+    for (const title of [traceCopy.en.recapTitle, traceCopy.en.ruleTitle, traceCopy.en.codeNotesTitle, traceCopy.en.watchOutTitle]) expect(cards).toContain(`>${title}</h3>`);
+    // The rule is the lesson's first hint; the second walks the answer, so it stays out.
+    expect(cards).toContain('If one side is a float');
+    expect(cards).not.toContain('Part by part');
+    expect(page).toContain(`>${traceCopy.en.beforeTest}</button>`);
+    // Q-M6B-1 (a): Remember carries the game's still, here the friends' end pose (a Python lesson has no stage).
+    const remember = cards.match(/data-kind="remember">([\s\S]*?)<div class="review-card" data-kind="rule">/)?.[1] ?? '';
+    expect(remember).toContain('<div class="review-picture" data-kind="cast">');
+  });
+  it('card 8: a Scratch lesson\'s Remember carries its stage (the still loads lazily, so the server sends the frame)', () => {
+    const cards = render({ lesson: hkicoSc1L1, initialCompleted: true }).match(/<div class="review-cards">([\s\S]*?)<div class="trace-notebook">/)?.[1] ?? '';
+    const remember = cards.match(/data-kind="remember">([\s\S]*?)<div class="review-card" data-kind="rule">/)?.[1] ?? '';
+    expect(remember).toContain('<div class="review-picture" data-kind="stage">');
+    expect(remember).not.toContain('data-kind="cast"');
   });
   it('Look back and Practise again sit right under the result card, before the recap, the trap and the notebook (Relief 24 Oct row 8 F2)', () => {
     const page = render({ initialCompleted: true, onRetry: async () => true, finishSlot: createElement('p', { className: 'stub-card' }, 'card') });
@@ -102,8 +121,13 @@ describe('the Python step player', () => {
     expect(at('stub-card')).toBeGreaterThan(-1);
     expect(at(pyCopy.en.lookBack)).toBeGreaterThan(at('stub-card'));
     expect(at(pyCopy.en.againWhole)).toBeGreaterThan(at(pyCopy.en.lookBack));
-    expect(at(pyCopy.en.againWhole)).toBeLessThan(at(pyCopy.en.recap));
-    expect(at(pyCopy.en.recap)).toBeLessThan(at('trace-notebook'));
+    expect(at(pyCopy.en.againWhole)).toBeLessThan(at(traceCopy.en.recapTitle));
+    expect(at(traceCopy.en.recapTitle)).toBeLessThan(at('trace-notebook'));
+  });
+  it('review code wraps within narrow cards without clipping or a sideways scroll region', () => {
+    const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
+    expect(css).toContain('.review-card .py-code{min-width:0;max-width:100%;overflow-x:visible}');
+    expect(css).toContain('.review-card .py-code code{white-space:pre-wrap;overflow-wrap:anywhere}');
   });
   it('in one column the done screen drops the story and puts the scene under the result (Relief 24 Oct row 8 F3, phone)', () => {
     const css = readFileSync(new URL('./pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -113,6 +137,14 @@ describe('the Python step player', () => {
     expect(page).toContain('data-done="true"');
     expect(page).toMatch(/<\/header><div[^>]*class="py-scene/);
     expect(render()).not.toContain('data-done');
+  });
+  it('under 1024 the 3D scene is as tall as the flat one, so the step card does not jump when the meadow draws (Relief 27 Oct 19:26)', () => {
+    const css = readFileSync(new URL('./pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    // Flat: the cast keeps the scene's min-height and Wun's line takes its own row under it.
+    expect(css).toContain('.py-player:not([data-kind=code]) .py-scene:not([data-three])>.py-scene-flat{min-height:inherit}');
+    expect(css).toContain('.py-scene:not([data-three])>.py-say{margin:0 8px 8px}');
+    // 3D: a spacer of the same min-height stands in for the cast, and the line sits in flow with the same margin.
+    expect(css).toContain('@media (max-width:1023px){\n  .py-player:not([data-kind=code]) .py-scene[data-three]::before{content:"";flex:1 1 auto;min-height:inherit}\n  .py-player:not([data-kind=code]) .py-scene[data-three]>.py-say{position:relative;inset:auto;flex:none;margin:0 8px 8px}\n}');
   });
 });
 
@@ -143,17 +175,18 @@ describe('O14 Show me how on a Python typed step', () => {
     initialCode: JSON.stringify({ v: 2, at: 'practise1', answers: { guess: yes, learn1: yes, practise1 }, seen: ['R', 'AT-1'], code: {}, wrong: { practise1: 3 }, last: {} }) }));
   it('the right lines sit above the empty box with the line to type them; no verdict, no Next, no second Show me how', () => {
     const page = at({ answer: '', correct: false, awarded: 1, shown: true, marked: 'Hi\nthere' });
-    expect(page).toContain(`<div class="py-marked-lines"><h4>${t.shownTab}</h4><pre translate="no" lang="en" dir="ltr">Hi\nthere</pre></div>`);
+    expect(page).toContain(`<div class="py-marked-lines"><h3>${t.shownTab}</h3><pre translate="no" lang="en" dir="ltr">Hi\nthere</pre></div>`);
     expect(page.split('Hi\nthere').length).toBe(2);
     expect(page).toContain(t.typeMarked);
     expect(page).not.toContain('data-verdict=');
-    expect(page).not.toContain(`>${t.next}</button>`); expect(page).not.toContain(`>${t.showMe}</button>`);
+    // REVISE: Next stays on screen, locked.
+    expect(page).toMatch(/data-testid="hkico-next-task" aria-disabled="true"/); expect(page).not.toContain(`>${t.showMe}</button>`);
   });
   it('typed and checked: the neutral shown tray with the half points, and Next', () => {
     const page = at({ answer: 'Hi\nthere', correct: true, awarded: 1, shown: true, marked: 'Hi\nthere' });
     expect(page).toContain('data-verdict="shown"'); expect(page).not.toContain(t.rightPlain);
     expect(page).toContain(t.shownPoints.replace('{n}', '1'));
-    expect(page).not.toContain('py-marked-lines'); expect(page).toContain(`>${t.next}</button>`);
+    expect(page).not.toContain('py-marked-lines'); expect(page).toMatch(/data-testid="hkico-next-task"(?![^>]*aria-disabled)[^>]*><span>Next step<\/span>/);
   });
   it('Q-O14-1 (the Owner 26 Oct, b): a 1-point step pays 1 when shown (the server rounds half up), and the line says so in both languages', () => {
     const done = { answer: 'Hi\nthere', correct: true, awarded: 1, shown: true, marked: 'Hi\nthere' };
@@ -191,6 +224,20 @@ describe('the clarity pass', () => {
     expect(page.match(/class="py-option-letter"/g)).toHaveLength(5);
     for (const letter of 'ABCDE') expect(page).toContain(`translate="no">${letter}</span>`);
     expect(render()).not.toContain('py-option-letter');
+  });
+  it('REWORK (Relief 31 Oct 07:02): only answers that are all short values in both languages are tiles; the progress pills say Guess, Watch, Try, Fix, Star', () => {
+    type Choice = Parameters<typeof shortCards>[0];
+    const ask = (mode: Choice['mode'], texts: [string, string][], code?: string): Choice => ({ kind: 'choice', mode, options: texts.map(([en, th], i) => ({ id: `o${i}`, text: { en, th }, note: { en: '', th: '' }, ...(code ? { code } : {}) })) } as Choice);
+    expect(shortCards(ask('output', [['12', '12'], ['15', '15'], ['20', '20'], ['8', '8'], ['None', 'ไม่มี']]))).toBe(true);
+    expect(shortCards(ask('tile', [['3', '3'], ['odd', 'คี่']]))).toBe(true);
+    // a long answer in either language, a program, a sentence card or a single option stays a card
+    expect(shortCards(ask('output', [['12', '12'], ['Runtime Error', 'Runtime Error (เกิดข้อผิดพลาดตอนรัน)']]))).toBe(false);
+    expect(shortCards(ask('output', [['12', '12'], ['15', 'สิบห้าครับนะ']]))).toBe(false);
+    expect(shortCards(ask('program', [['A', 'A'], ['B', 'B']], 'print(1)'))).toBe(false);
+    expect(shortCards(ask('true', [['yes', 'ใช่'], ['no', 'ไม่']]))).toBe(false);
+    expect(shortCards(ask('output', [['12', '12']]))).toBe(false);
+    expect(Object.values(reworkCopy.en.pill)).toEqual(expect.arrayContaining(['Guess', 'Watch', 'Try', 'Fix', 'Star']));
+    expect(Object.keys(reworkCopy.th.pill).sort()).toEqual(Object.keys(reworkCopy.en.pill).sort());
   });
   it('Relief 20 Oct: an HKICO paper step is marked for its own layout, outcome cards are body text, the English question is prose in Thai', () => {
     const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: hkicoPy1L1, locale: 'th' }));
@@ -321,10 +368,20 @@ describe('round 2: the strip, the hint and Wun\'s line', () => {
     expect(page).toContain(t.noPoints);
     expect(page).toContain(t.sayPick);
   });
-  it('a wrong one-pick answer: its note is the reason in the strip, not under the card; Try again is the filled button', () => {
+  it('card 6 M3b (Relief 27 Oct 12:42): the step after Predict answers the first guess, not the right Check that opened Next', () => {
+    const after = (wrong: Record<string, number>) => renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en',
+      initialCode: JSON.stringify({ v: 2, at: 'learn1', answers: { guess: { answer: 'a', correct: true, awarded: 0 } }, seen: ['R', 'AT-1'], code: {}, wrong, last: {} }) }));
+    const html = (line: string) => line.replace(/'/g, '&#x27;');
+    expect(after({})).toContain(html(t.sayGuessRight));
+    expect(after({ guess: 1 })).toContain(html(t.sayGuessWrong));
+    expect(after({ guess: 1 })).not.toContain(html(t.sayGuessRight));
+  });
+  it('a wrong one-pick answer: its note is the reason in Wun\'s bubble (the card 5 panel), not under the card; Try again is the filled button', () => {
     const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: wrongAt('practise1', 'b') }));
-    expect(page).toContain('<p class="py-verdict-why">');
-    expect(page).toContain('note practise1-b');
+    expect(page).toContain('data-plain="true"');
+    expect(page).toContain(`${t.notYet}</p><div class="py-verdict-say">`);
+    expect(page).toContain('<p class="py-verdict-bubble">note practise1-b</p>');
+    expect(page).not.toContain('class="py-verdict-why"');
     expect(page).not.toContain('class="py-note"');
     expect(page).toContain('data-judged="wrong"');
     expect(page).toContain(`>${t.tryAgain}</button>`);
@@ -347,7 +404,8 @@ describe('the clarity pass, used', () => {
     await mount({ initialCode: right('guess'), onCheckStep: async (step, answer) => { asked.push([step, answer]); return replies.shift()!; } });
     await tick('a'); await tick('b');
     await press(button(t.check));
-    expect(text()).toContain(t.look);
+    // The Owner 27 Oct 21:15: the one-word Not yet, and Wun's kind line in the bubble while there is no note yet.
+    expect(text()).toContain(`${t.notYet}${t.sayWrong}`);
     expect(text()).not.toContain('note b');
     expect(text()).not.toContain(t.rescueTitle);
     await press(button(t.tryAgain)); await press(button(t.check));
@@ -470,22 +528,26 @@ describe('the verdict tray', () => {
   it('sits on the actions by Try again, labelled in English and Thai', () => {
     const wrong = JSON.stringify({ v: 1, answers: { guess: { answer: 'a', correct: true, awarded: 0 }, learn1: { answer: 'a,b', correct: true, awarded: 0 }, practise1: { answer: 'b', correct: false, awarded: 0 } }, wrong: { practise1: 1 } });
     const en = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: wrong }));
-    expect(en).toMatch(/<div class="py-actions"><div class="py-tray" data-verdict="look" data-react="kind">/);
+    expect(en).toMatch(/<div class="py-actions"><div class="py-tray" data-verdict="look" data-react="kind" data-plain="true">/);
     expect(en.indexOf('class="py-tray"')).toBeLessThan(en.indexOf(`>${t.tryAgain}</button>`));
     expect(en).toContain(`aria-expanded="true" aria-controls="py-${lesson.id}-tray"`);
     const th = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'th', initialCode: wrong }));
     expect(th).toContain(`${pyCopy.th.trayHide}</button>`);
     expect([pyCopy.en.trayHide, pyCopy.en.trayShow, pyCopy.th.trayHide, pyCopy.th.trayShow]).toEqual(['Hide', 'Show details', 'ซ่อน', 'ดูรายละเอียด']);
   });
-  // R2 (the Owner 23 Oct "retracable from side"): under the action bar it is a side panel; pulled back, a slim tab.
-  it('R2: in the bar, a side panel whose Hide grip pulls it back to a tab with its word; Need a hint? goes inside Not yet', async () => {
-    const bar = new Node(1, 'DIV', null); bar.getBoundingClientRect = () => ({ left: 0, right: 0, top: 0, bottom: 80, width: 0, height: 80 });
-    const spy = vi.spyOn(Node.prototype, 'closest').mockImplementation(function (this: Node, selector?: string) { return selector === '.py-bar' && this.attributes.class === 'py-tray' ? bar : null; });
+  // R2 (the Owner 23 Oct "retracable from side"), card 5 on Python (the Owner 27 Oct 21:15): from 1024 px the full-side
+  // panel the work moves over for; pulled back, a slim tab.
+  it('R2: from 1024 px a full-side panel whose Hide grip pulls it back to a tab with its word; Need a hint? goes inside Not yet', async () => {
+    const player = Object.assign(new Node(1, 'DIV', null), { querySelectorAll: () => [] });
+    (window as unknown as { innerWidth: number }).innerWidth = 1366;
+    const spy = vi.spyOn(Node.prototype, 'closest').mockImplementation(function (this: Node, selector?: string) { return selector === '.py-player' && this.attributes.class === 'py-tray' ? player : null; });
     await mount({ initialCode: right('guess'), onCheckStep: async () => ({ correct: false, awarded: 0, tries: 1 }) });
     expect(text()).toContain('Look at the quotes.'); // before any try, in the task area
     await tick('a'); await press(button(t.check));
     const tray = () => page.all().find(node => node.attributes.class === 'py-tray')!;
     expect(tray().attributes['data-side']).toBe('true');
+    expect(tray().attributes['data-place']).toBe('side');
+    expect(player.attributes['data-dock']).toBeUndefined(); // A2: it floats over the stage; the page never shrinks
     const panel = page.all().find(node => node.attributes.id === `py-${lesson.id}-tray`)!;
     expect(panel.textContent).toContain('Look at the quotes.');
     expect(text().split('Look at the quotes.')).toHaveLength(2); // once, inside the panel
@@ -626,7 +688,8 @@ describe('E2: looking back, used', () => {
     const spy = vi.spyOn(Node.prototype, 'focus').mockImplementation(function (this: Node) { focused.push(`${this.nodeName}:${this.textContent}`); });
     const prev = { finishedAt: 1, answers: { guess: { answer: 'b', correct: true, awarded: 0 }, learn1: { answer: 'b,d', correct: true, awarded: 2 } }, code: {} };
     await mount({ initialCode: answered({ guess: 'a' }, { prev }) });
-    const current = () => page.all().filter(node => node.attributes['aria-current'] === 'step').map(node => node.textContent);
+    // The phase chip on screen (the question's dot is aria-current too, a NIT of Relief 30 Oct 18:45).
+    const current = () => page.all().filter(node => node.attributes['aria-current'] === 'step' && node.attributes.role !== 'img').map(node => node.textContent);
     await press(button(t.seePrev));
     // The same step (learn1): focus still goes to its heading, not to the last round's verdict.
     expect(focused.at(-1)).toBe('H2:Learn');
@@ -685,5 +748,193 @@ describe('the cast acts every stepped line (the Owner 20 Oct P1)', () => {
     expect(new Set(seen).size).toBe(seen.length);
     await press(button(t.back));
     expect(scene().getAttribute('data-actor-beat')).toBe(seen[1]!.split(' ')[0]);
+  });
+});
+
+// axe heading-order (28 Oct): the page's h1 is above the player, so its headings start at h2 and never jump a level going
+// down (h2 to h4 with no h3 between). Each pair that jumps is listed, so a failure names it.
+const jumps = (levels: readonly number[]) => levels.flatMap((level, k) => {
+  const before = k ? levels[k - 1]! : 1;
+  return level > before + 1 ? [`h${before} then h${level}`] : [];
+});
+const markupLevels = (html: string) => [...html.matchAll(/<h([1-6])[\s>]/g)].map(match => Number(match[1]));
+const pageLevels = () => page.all().filter(node => /^H[1-6]$/.test(node.nodeName)).map(node => Number(node.nodeName[1]));
+
+describe('axe heading-order in the Python step player', () => {
+  const ids = posnPy1L1.steps.map(each => each.id);
+  const at = (k: number) => JSON.stringify({ v: 2, at: ids[k], answers: Object.fromEntries(ids.slice(0, k).map(id => [id, { answer: 'a', correct: true, awarded: 0 }])), seen: [], code: {}, wrong: {}, last: {} });
+  it('every step of posn-py1-l1 (choice, line runner, console, code) and the done screen, in English and Thai', () => {
+    const kinds = new Set<string>(); const seen = new Set<number>();
+    for (const locale of ['en', 'th'] as const) {
+      for (let k = 0; k < ids.length; k++) {
+        const levels = markupLevels(render({ initialCode: at(k), locale }));
+        kinds.add(posnPy1L1.steps[k]!.ask.kind);
+        expect(levels[0], `${ids[k]} ${locale}`).toBe(2);
+        for (const level of levels) seen.add(level);
+        expect(jumps(levels), `${ids[k]} ${locale}`).toEqual([]);
+      }
+      expect(jumps(markupLevels(render({ initialCompleted: true, locale })))).toEqual([]);
+    }
+    expect([...kinds].sort()).toEqual(['choice', 'code', 'console']);
+    expect([...seen].sort()).toEqual([2, 3, 4]); // not vacuous: the steps' h2s, their parts' h3s and the h4s under those
+  });
+  it('the step bar names its region with an h2 (Check your answer, ตรวจคำตอบ), so the tray\'s h3s sit under it', () => {
+    expect([pyCopy.en.barTitle, pyCopy.th.barTitle]).toEqual(['Check your answer', 'ตรวจคำตอบ']);
+    expect(render({ initialCode: at(1) })).toContain(`<div class="py-bar"><h2 class="trace-sr">${t.barTitle}</h2>`);
+  });
+  it('a shown answer\'s lines on a typed step (h3 under the step\'s h2)', () => {
+    const typed: PyStepsLesson = { ...lesson, steps: lesson.steps.map(each => (each.id === 'practise1' ? { ...each, ask: { kind: 'console' as const } } : each)) };
+    const yes = { answer: 'a', correct: true, awarded: 0 };
+    const html = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: typed, locale: 'en',
+      initialCode: JSON.stringify({ v: 2, at: 'practise1', answers: { guess: yes, learn1: yes, practise1: { answer: '', correct: false, awarded: 1, shown: true, marked: 'Hi' } }, seen: ['R', 'AT-1'], code: {}, wrong: { practise1: 3 }, last: {} }) }));
+    expect(html).toContain('<div class="py-marked-lines"><h3>');
+    expect(jumps(markupLevels(html))).toEqual([]);
+  });
+  it('a stuck tick-many step: the nudge and the rescue (h3) and its hint (h4)', async () => {
+    const replies: StepVerdict[] = [{ correct: false, awarded: 0, tries: 1 }, { correct: false, awarded: 0, tries: 2, rescue: { right: 1, wrongIds: ['b'], missing: 1 } }];
+    await mount({ initialCode: right('guess'), onCheckStep: async () => replies.shift()! });
+    await tick('a'); await tick('b');
+    await press(button(t.check)); await press(button(t.tryAgain)); await press(button(t.check));
+    const levels = pageLevels();
+    expect(levels).toEqual(expect.arrayContaining([3, 4]));
+    expect(jumps(levels)).toEqual([]);
+  });
+  it('a stuck console step with its rescue lines', async () => {
+    const replies: StepVerdict[] = [{ correct: false, awarded: 0, tries: 1 }, { correct: false, awarded: 0, tries: 2, rescue: { line: 2, lines: 3 } }];
+    await mount({ initialCode: JSON.stringify({ ...JSON.parse(right('guess', 'learn1', 'practise1', 'learn2')), seen: ['R'] }), onCheckStep: async () => replies.shift()! });
+    const box = page.all().find(node => node.nodeName === 'TEXTAREA')!;
+    await act(async () => { reactProps(box).onChange?.({ target: { value: 'x\ny' } }); });
+    await press(button(t.check)); await press(button(t.tryAgain)); await press(button(t.check));
+    expect(text()).toContain(t.rescueTitle);
+    expect(jumps(pageLevels())).toEqual([]);
+  });
+  it('a right predict pick with its run (h3)', async () => {
+    await mount({ initialCode: JSON.stringify({ v: 2, answers: {}, seen: ['AT-1'] }), onCheckStep: async () => ({ correct: true, awarded: 0, tries: 1, run: { out: 'printed', error: null } }) });
+    const pick = page.all().find(node => node.nodeName === 'INPUT' && node.parentNode?.textContent === 'guess-a')!;
+    await act(async () => { reactProps(pick).onChange?.(); });
+    await press(button(t.check));
+    expect(text()).toContain(t.runTitle);
+    expect(jumps(pageLevels())).toEqual([]);
+  });
+});
+
+// Card 8 item 4 (the Owner 20:19): "Before a test" keeps Remember and Watch out, so the game's still goes with the rest,
+// and a second press brings every card and the still back.
+describe('card 8: Before a test on the Python review', () => {
+  const kinds = () => page.all().flatMap(node => (/^review-card\b/.test(node.attributes.class ?? '') ? [node.attributes['data-kind']] : []));
+  const picture = () => page.all().find(node => node.attributes.class === 'review-picture');
+  it('hides the still with Rule, Your code explained and Words, then shows them again', async () => {
+    await mount({ lesson: hkicoPy1L1, initialCompleted: true });
+    expect([kinds(), picture()?.attributes['data-kind']]).toEqual([['remember', 'rule', 'code', 'trap', 'terms'], 'cast']);
+    await press(button(traceCopy.en.beforeTest));
+    expect([kinds(), picture()]).toEqual([['remember', 'trap'], undefined]);
+    await press(button(traceCopy.en.beforeTest));
+    expect([kinds(), picture()?.attributes['data-kind']]).toEqual([['remember', 'rule', 'code', 'trap', 'terms'], 'cast']);
+  });
+});
+
+describe("See it run (Relief 17:31 GATE FAIL)", () => {
+  it("runs a tile step with the picked tile filled in, never the program with the ____ blank (M6 L1, L2 and L5 always)", () => {
+    const tiles = pyStepLessons.flatMap(lesson => lesson.steps.filter(step => step.ask.kind === 'choice' && step.ask.mode === 'tile' && step.program).map(step => [lesson, step] as const));
+    expect(tiles.length).toBeGreaterThan(0);
+    for (const [lesson, step] of tiles) {
+      if (step.ask.kind !== 'choice') continue;
+      for (const option of step.ask.options) {
+        const run = seeProgram(pyPrograms[lesson.id] ?? {}, step, new Set([option.id]));
+        // A recorded program with the tile filled in, or none (See it run hides); never the blank one.
+        if (run) expect(Object.values(pyPrograms[lesson.id] ?? {}).map(each => each.code), `${lesson.id} ${step.id} ${option.id}`).toContain(run.code);
+        expect(run?.code ?? '', `${lesson.id} ${step.id} ${option.id}`).not.toContain('____');
+        if (lesson.id.startsWith('posn-py6-')) expect(run, `${lesson.id} ${step.id} ${option.id}`).toBeDefined();
+      }
+    }
+  });
+  it("adds the extra stop step only when the stopped run has a step to repeat", () => {
+    expect(seenSteps([], true)).toEqual([]);
+    expect(seenSteps([1, 2], true)).toEqual([1, 2, 2]);
+    expect(seenSteps([1, 2], false)).toEqual([1, 2]);
+    expect(seenSteps(undefined, true)).toBeUndefined();
+  });
+  it("on PC the 3D scene keeps Wun's line inside the stage, and only on PC (Relief 30 Oct 12:08 and 12:59)", () => {
+    const css = readFileSync(new URL('./pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    const rule = '.py-scene[data-three]>.py-say{inset:auto;margin:12px 12px 0}';
+    expect(css).toContain(`@media (min-width:1024px){${rule}}`);
+    // Said once, inside that query: a phone or tablet code step keeps its own placing.
+    expect(css.split(rule)).toHaveLength(2);
+  });
+});
+
+// B1 (Relief 18:46 S-7): the task card in the player: in place of the prompt, its fold after a Check and Look here's ring.
+describe('B1: the task card in the step player', () => {
+  const task = (look: PyLook): PyTask => ({ chip: { en: 'Practise · test', th: 'ฝึก · ทดสอบ' }, look, goal: { en: 'goal text', th: 'goal text' },
+    steps: [{ en: 'step one', th: 'step one' }, { en: 'Press [Check].', th: 'กด [ตรวจคำตอบ]' }], done: { en: 'done text', th: 'done text' }, why: { en: 'why text', th: 'why text' } });
+  const carded = (look: PyLook): PyStepsLesson => ({ ...lesson, steps: lesson.steps.map(step => (step.id === 'practise1' ? { ...step, task: task(look) } : step)) });
+  const ringed = () => page.all().filter(node => node.attributes['data-look-ring'] !== undefined);
+  const look = () => page.all().find(node => node.nodeName === 'BUTTON' && node.attributes.class === 'pc-look')!;
+  it('a step with a task shows the card in place of the prompt; a step without one keeps the prompt', () => {
+    const html = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: carded('cards'), locale: 'en', initialCode: right('guess', 'learn1') }));
+    expect(html).toContain('class="py-task-card"');
+    expect(html).toContain(`<h3 class="py-task-card-goal" id="py-${lesson.id}-prompt">goal text</h3>`);
+    expect(html).toContain(`${t.lookHere}: ${t.lookAt.cards}`);
+    expect(html).toContain(`<span class="py-key">${t.check}</span>`);
+    expect(html).toContain(t.cardWhy);
+    expect(html).not.toContain('class="py-prompt"');
+    const plain = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en', initialCode: right('guess', 'learn1') }));
+    expect(plain).toContain(`<p class="py-prompt" id="py-${lesson.id}-prompt">`);
+    expect(plain).not.toContain('py-task-card');
+  });
+  it('REVISE (the default layout, brief check 6): the card stays full after a wrong Check, with no Show the steps', async () => {
+    await mount({ lesson: carded('cards'), initialCode: right('guess', 'learn1'), onCheckStep: async () => ({ correct: false, awarded: 0, tries: 1 }) });
+    expect(page.all().some(node => node.attributes.class === 'py-task-card-steps')).toBe(true);
+    const box = page.all().find(node => node.nodeName === 'INPUT' && node.parentNode?.textContent?.includes('practise1-b'))!;
+    await act(async () => { reactProps(box).onChange?.(); });
+    await press(button(t.check));
+    expect(page.all().some(node => node.attributes.class === 'py-task-card-steps')).toBe(true);
+    expect(page.all().some(node => node.attributes['data-folded'] !== undefined)).toBe(false);
+    expect(page.all().some(node => node.nodeName === 'BUTTON' && node.textContent === t.cardSteps)).toBe(false);
+    expect(text()).toContain('done text');
+  });
+  it('a folded card (REWORK and the base) keeps the goal and Done when; Show the steps is shut (aria-expanded false)', () => {
+    const html = renderToStaticMarkup(createElement(TaskCard, { task: task('cards'), locale: 'en', t, folded: true, find: () => null, goalId: 'goal' }));
+    expect(html).not.toContain('class="py-task-card-steps"');
+    expect(html).toContain('done text');
+    expect(html).toContain('aria-expanded="false"');
+    expect(html).toContain(t.cardSteps);
+  });
+  it('Look here rings the answer cards while it has the pointer or the focus, and holds the ring after a press', async () => {
+    vi.stubGlobal('requestAnimationFrame', (go: () => void) => { go(); return 0; });
+    await mount({ lesson: carded('cards'), initialCode: right('guess', 'learn1') });
+    await act(async () => { reactProps(look()).onPointerEnter?.(); });
+    expect(ringed()).toHaveLength(1);
+    expect(ringed()[0]!.textContent).toContain('practise1-a');
+    await act(async () => { reactProps(look()).onPointerLeave?.(); });
+    expect(ringed()).toHaveLength(0);
+    await act(async () => { reactProps(look()).onFocus?.(); });
+    expect(ringed()).toHaveLength(1);
+    await act(async () => { reactProps(look()).onBlur?.(); });
+    expect(ringed()).toHaveLength(0);
+    // A tap: the pointer leaves at once, the ring stays for the hold.
+    await press(look());
+    await act(async () => { reactProps(look()).onPointerLeave?.(); });
+    expect(ringed()).toHaveLength(1);
+  });
+  it('the blocks ring the program, else the editor; Next line rings the replay controls', async () => {
+    const program = new Node(1, 'DIV', null); const editor = new Node(1, 'DIV', null); const controls = new Node(1, 'DIV', null);
+    let shown = ['.block-editor', '.py-runner-controls'];
+    const spy = vi.spyOn(Node.prototype, 'querySelector').mockImplementation(((selector: string) => (!shown.includes(selector) ? null
+      : selector === '.py-program' ? program : selector === '.block-editor' ? editor : controls)) as never);
+    await mount({ lesson: carded('blocks'), initialCode: right('guess', 'learn1') });
+    await act(async () => { reactProps(look()).onFocus?.(); });
+    expect(editor.attributes['data-look-ring']).toBe('');
+    await act(async () => { reactProps(look()).onBlur?.(); });
+    shown = ['.py-program', '.block-editor', '.py-runner-controls'];
+    await act(async () => { reactProps(look()).onFocus?.(); });
+    expect(program.attributes['data-look-ring']).toBe('');
+    expect(editor.attributes['data-look-ring']).toBeUndefined();
+    await act(async () => { reactProps(look()).onBlur?.(); });
+    await act(async () => { root!.unmount(); }); root = createRoot(page as unknown as HTMLElement);
+    await mount({ lesson: carded('next'), initialCode: right('guess', 'learn1') });
+    await act(async () => { reactProps(look()).onFocus?.(); });
+    expect(controls.attributes['data-look-ring']).toBe('');
+    spy.mockRestore();
   });
 });

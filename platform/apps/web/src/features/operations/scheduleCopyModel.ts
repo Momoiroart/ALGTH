@@ -25,3 +25,20 @@ export async function loadScheduleCopy(client: SupabaseClient, classId: string, 
     || (v.released && v.snapshot !== expected)) throw new Error('schedule_export_failed');
   return { text: v.text, snapshot: v.snapshot, checked_at: v.checked_at, count: v.count, released: v.released, changed: v.changed };
 }
+
+/** No raw calendar rows or arbitrary server fields enter the change notice component. */
+export async function loadSessionChangeNotice(client: SupabaseClient, sessionId: string, locale: string,
+ action: ScheduleAction, expected: string | null = null): Promise<SchedulePreview> {
+  const r = await client.rpc('session_change_notice', { p_session: sessionId, p_locale: locale,
+    p_action: action, p_expected: expected }).retry(false);
+  if (r.error) throw r.error;
+  const v = r.data;
+  if (!v || typeof v.text !== 'string' || !v.text.length || v.text.length > 150000
+    || typeof v.snapshot !== 'string' || !/^[0-9a-f]{64}$/.test(v.snapshot)
+    || typeof v.checked_at !== 'string' || !Number.isFinite(Date.parse(v.checked_at))
+    || !Number.isInteger(v.count) || v.count < 1 || v.count > 500
+    || typeof v.released !== 'boolean' || typeof v.changed !== 'boolean'
+    || (action === 'preview' ? v.released || v.changed : v.released === v.changed)
+    || (v.released && v.snapshot !== expected)) throw new Error('schedule_export_failed');
+  return { text: v.text, snapshot: v.snapshot, checked_at: v.checked_at, count: v.count, released: v.released, changed: v.changed };
+}

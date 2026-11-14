@@ -1,6 +1,6 @@
 import { createClient } from '@supabase/supabase-js';
 import { expect, it } from 'vitest';
-import { loadScheduleCopy, scheduleError } from './scheduleCopyModel';
+import { loadScheduleCopy, loadSessionChangeNotice, scheduleError } from './scheduleCopyModel';
 const snapshot = 'a'.repeat(64);
 const preview = { text: 'demo1 · Round 2\n1. Mon 05/10/2026 10:00–11:30 · Samyan / SY1', snapshot,
   checked_at: '2026-10-05T03:00:00Z', count: 1, released: false, changed: false };
@@ -33,3 +33,21 @@ it('accepts a changed preview only as unreleased', async () => {
   const changed = { ...preview, snapshot: 'b'.repeat(64), changed: true };
   expect(await loadScheduleCopy(db(async () => response(changed)), 'class', 2, 'th', 'select', snapshot)).toEqual(changed);
 });
+
+it('uses only the session_change_notice RPC with session, locale, action and expected snapshot', async () => {
+  const noticePreview = { text: 'demo1 · Round 2\nMeeting 1 moved\nFrom: Sun 15/11/2026 10:00–11:30 · Samyan / SY1\nTo: Mon 16/11/2026 10:00–11:30 · Samyan / SY1', snapshot,
+    checked_at: '2026-10-05T03:00:00Z', count: 1, released: false, changed: false };
+  const client = db(async (input, init) => {
+    expect(new URL(String(input)).pathname).toBe('/rest/v1/rpc/session_change_notice');
+    expect(JSON.parse(String(init?.body))).toEqual({ p_session: 'session-123', p_locale: 'en', p_action: 'copy', p_expected: snapshot });
+    return response({ ...noticePreview, released: true });
+  });
+  expect(await loadSessionChangeNotice(client, 'session-123', 'en', 'copy', snapshot)).toEqual({ ...noticePreview, released: true });
+});
+
+it.each(['disabled', 'denied', 'labels', 'empty'])('maps notice server refusal %s without raw error text', async key => {
+  const client = db(async () => response({ message: `schedule_export_${key}`, details: 'synthetic-private-canary' }, 400));
+  try { await loadSessionChangeNotice(client, 'session-123', 'en', 'preview'); throw new Error('unreachable'); }
+  catch (error) { expect(scheduleError(error)).toBe(key); }
+});
+

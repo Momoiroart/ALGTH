@@ -14,8 +14,8 @@ export const hkicoPy2Final: PyStepsLesson = {
   language: 'python',
   title: { en: 'Module 2 challenge: real HKICO questions', th: 'โจทย์ท้าทายท้ายบทที่ 2: ข้อสอบ HKICO จริง' },
   story: {
-    en: 'Exam day at the Dock. Five real HKICO questions on lists, tuples, sets and dictionaries, each with five cards A to E.',
-    th: 'วันสอบที่ท่าเรือ ข้อสอบ HKICO จริง 5 ข้อ เรื่องลิสต์ (list) ทูเพิล (tuple) เซต (set) และดิกชันนารี (dictionary) แต่ละข้อมีตัวเลือก A ถึง E',
+    en: 'Exam day for Pong at the supply tent. Five real HKICO questions on lists, tuples, sets and dictionaries, each with five cards A to E.',
+    th: 'วันสอบของป๋องที่เต็นท์เสบียง ข้อสอบ HKICO จริง 5 ข้อ เรื่องลิสต์ (list) ทูเพิล (tuple) เซต (set) และดิกชันนารี (dictionary) แต่ละข้อมีตัวเลือก A ถึง E',
   },
   steps: [
     {
@@ -29,7 +29,19 @@ export const hkicoPy2Final: PyStepsLesson = {
       },
       prompt: {
         en: 'Solve this question from a real HKICO paper.\nWhat is the output of the program?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 2.',
-        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhat is the output of the program?\nผลลัพธ์ของโปรแกรมนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 2',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhat is the output of the program?\nผลลัพธ์ของโปรแกรมนี้คืออะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 2',
+      },
+      task: {
+        chip: { en: 'Exam · question 1 of 5', th: 'ข้อสอบ · ข้อ 1 จาก 5' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? A hint is free.', th: 'ติดอยู่ใช่ไหม ใช้คำใบ้ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll answer a real HKICO question from Module 2.', th: 'จะได้ตอบข้อสอบ HKICO จริงของบทที่ 2' },
       },
       hint: {
         en: 'A slice never stops with an error for being past the end. Where is a[6:] in a list of 3 items?',
@@ -76,7 +88,19 @@ export const hkicoPy2Final: PyStepsLesson = {
       },
       prompt: {
         en: 'Solve this question from a real HKICO paper.\nThe value of (2,) == (2,) != [2,] is ?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 2.',
-        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nThe value of (2,) == (2,) != [2,] is ?\n(2,) == (2,) != [2,] มีค่าเป็นอะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 2',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nThe value of (2,) == (2,) != [2,] is ?\n(2,) == (2,) != [2,] มีค่าเป็นอะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 2',
+      },
+      task: {
+        chip: { en: 'Exam · question 2 of 5', th: 'ข้อสอบ · ข้อ 2 จาก 5' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what is its value?', th: 'ข้อสอบ HKICO จริง: โค้ดนี้มีค่าเป็นอะไร' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? A hint is free.', th: 'ติดอยู่ใช่ไหม ใช้คำใบ้ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches the value it gives.', th: 'ข้อที่เลือกตรงกับค่าที่ได้' },
+        why: { en: 'You\'ll answer a real HKICO question from Module 2.', th: 'จะได้ตอบข้อสอบ HKICO จริงของบทที่ 2' },
       },
       hint: { en: 'Python reads a == b != c as (a == b) and (b != c). Work out each part.', th: 'Python อ่าน a == b != c เป็น (a == b) and (b != c) ลองหาค่าทีละส่วน' },
       ask: {
@@ -124,7 +148,19 @@ export const hkicoPy2Final: PyStepsLesson = {
       },
       prompt: {
         en: 'Solve this question from a real HKICO paper.\nDoes the following script have error(s) during execution? If so, what is the error?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 2.',
-        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nDoes the following script have error(s) during execution? If so, what is the error?\nสคริปต์นี้มีข้อผิดพลาดตอนรันไหม ถ้ามี เป็นข้อผิดพลาดอะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 2',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nDoes the following script have error(s) during execution? If so, what is the error?\nสคริปต์นี้มีข้อผิดพลาดตอนรันไหม ถ้ามี เป็นข้อผิดพลาดอะไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 2',
+      },
+      task: {
+        chip: { en: 'Exam · question 3 of 5', th: 'ข้อสอบ · ข้อ 3 จาก 5' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: is there an error?', th: 'ข้อสอบ HKICO จริง: โค้ดนี้มีข้อผิดพลาดไหม' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? A hint is free.', th: 'ติดอยู่ใช่ไหม ใช้คำใบ้ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll answer a real HKICO question from Module 2.', th: 'จะได้ตอบข้อสอบ HKICO จริงของบทที่ 2' },
       },
       hint: { en: 'Which methods does a tuple have? Think about what update() would do to it.', th: 'ทูเพิลมีเมธอดอะไรบ้าง ลองคิดว่า update() จะทำอะไรกับทูเพิล' },
       ask: {
@@ -188,7 +224,19 @@ export const hkicoPy2Final: PyStepsLesson = {
       },
       prompt: {
         en: 'Solve this question from a real HKICO paper.\nWhich of the following will be printed after the execution of the following script?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 2.',
-        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 2',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhich of the following will be printed after the execution of the following script?\nรันสคริปต์นี้แล้ว จอจะพิมพ์ข้อใดออกมา\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 2',
+      },
+      task: {
+        chip: { en: 'Exam · question 4 of 5', th: 'ข้อสอบ · ข้อ 4 จาก 5' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what does it print?', th: 'ข้อสอบ HKICO จริง: โค้ดพิมพ์อะไรออกมา' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? A hint is free.', th: 'ติดอยู่ใช่ไหม ใช้คำใบ้ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches what the code does.', th: 'ข้อที่เลือกตรงกับผลเมื่อรันโค้ด' },
+        why: { en: 'You\'ll answer a real HKICO question from Module 2.', th: 'จะได้ตอบข้อสอบ HKICO จริงของบทที่ 2' },
       },
       hint: {
         en: 'Which numbers does range(6) give? Each one becomes a key with its square as the value.',
@@ -233,7 +281,19 @@ export const hkicoPy2Final: PyStepsLesson = {
       },
       prompt: {
         en: 'Solve this question from a real HKICO paper.\nWhich of the following is the value of variable ‘result’ in the program below?\nYou have: the code and 5 answers to pick from.\nDone when: you have picked 1 answer.\nCheck: press \'Check\' to see if it is right.\nYou\'ll learn: to answer real HKICO questions from Module 2.',
-        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhich of the following is the value of variable ‘result’ in the program below?\nในโปรแกรมนี้ ตัวแปร result มีค่าเท่าไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: {learner} เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 2',
+        th: 'ลองทำข้อสอบ HKICO จริงข้อนี้\nWhich of the following is the value of variable ‘result’ in the program below?\nในโปรแกรมนี้ ตัวแปร result มีค่าเท่าไร\nสิ่งที่มีให้: โค้ด และคำตอบให้เลือก 5 ข้อ\nเสร็จเมื่อ: เลือกคำตอบแล้ว 1 ข้อ\nตรวจ: กด \'ตรวจคำตอบ\' เพื่อดูว่าถูกไหม\nสิ่งที่จะได้เรียนรู้: การตอบข้อสอบ HKICO จริงของบทที่ 2',
+      },
+      task: {
+        chip: { en: 'Exam · question 5 of 5', th: 'ข้อสอบ · ข้อ 5 จาก 5' },
+        look: 'blocks',
+        goal: { en: 'Real HKICO question: what ends up in result?', th: 'ข้อสอบ HKICO จริง: result มีค่าเป็นอะไร' },
+        steps: [
+          { en: 'Read the code from top to bottom.', th: 'อ่านโค้ดจากบนลงล่าง' },
+          { en: 'Pick 1 card, then press [Check].', th: 'เลือก 1 ข้อ แล้วกด [ตรวจคำตอบ]' },
+          { en: 'Stuck? [Hint 1] is free.', th: 'ติดอยู่ใช่ไหม เปิด [คำใบ้ 1] ได้ฟรี' },
+        ],
+        done: { en: 'Your card matches the value of result.', th: 'ข้อที่เลือกตรงกับค่าของ result' },
+        why: { en: 'You\'ll answer a real HKICO question from Module 2.', th: 'จะได้ตอบข้อสอบ HKICO จริงของบทที่ 2' },
       },
       ask: {
         kind: 'choice',
