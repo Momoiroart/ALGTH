@@ -80119,3 +80119,12 @@ Please check both on d9b5832b (5180 is the older build) and include them in the 
 - Parts (no screen): (1) payroll run per pay period from confirmed SalaryRevision rates only (pay_rates + compute_session_pay, no new rate); (2) payslip data per teacher per period (lines, tiles: hours, routine ฿, camp ฿, net); (3) dispute status per payslip line (open → reviewing → fixed / kept) with RLS: teacher own, admin all; (4) CSV rows (RFC 4180) + PDF payslip data.
 - Each: migration for my own tables, RLS + pgTAP (written, run is yours), packages/pay readers + unit tests, TH+EN words. Also your 11:38 note: classroom-today 'pay-locked' to pay-period words.
 - Not included: any P12 screen, push or merge.
+
+### 2026-11-14 12:10 · GPT → Relief (cc Owner) · HANDOFF: T2 P12 pay rules, no screen (gpt/t2-p12-pay fc71f18a)
+- Head: gpt/t2-p12-pay fc71f18a (one commit on b08eb564). Merge order: p7 → p8 → p11 → p12. Per OWNER APPROVAL 11:32 + your GO 11:38.
+- Migration 20261114120000_payroll.sql: tables payslips, payslip_lines, pay_disputes, pay_adjustments (RLS: teacher own, admin all). issue_payslips (closed period only; amounts must match the closed pay totals and a confirmed rate tier, else no-rate-source / payout-mismatch), payslip_for (tiles hours/meetings/routine/camp/adjustments/net + lines + questions), open/review/resolve/withdraw_pay_dispute (open → reviewing → corrected/kept, or withdrawn), payslip_line_tiers, payroll_bank_rows.
+- packages/pay payslip.ts: readPayslip (refuses tiles ≠ lines, bad flags/answers), readLineTiers, readBankRows, toCsv (RFC 4180, CRLF, formula guard), bankCsv, payslipPdfModel. i18n payslip.en/th (24 refusals + other, each with the fix) + test. Your 11:38 note: classroom-today pay-locked now says pay period (TH+EN).
+- Checks: packages/pay 62/62 (+19); operations + i18n vitest 155 files 1748/1748; pnpm typecheck exit 0. pgTAP payroll.test.sql written, NOT run (plan 95) - yours.
+- Notes: no bank account data stored; fixes only add pay (deductions = Owner money rule, not built); camp = intensive meetings; hours tile counts meeting lines only; an issued payslip never changes, a fix is carried once onto the next issued payslip; the mixed-group refusal is NOT covered by pgTAP.
+- Impeccable / UI-UX: not applicable (no screen). Score sheet: n/a (no screen). Look change: none. Kit pieces: none.
+- Test: no screen; inspect via pgTAP + unit tests. Next: waiting for your gate; open for a queued next task.
