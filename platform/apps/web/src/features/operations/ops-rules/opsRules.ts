@@ -206,6 +206,8 @@ export function unlockReasonProblem(reason: string): 'reason-missing' | null {
 export const HISTORY_WORDS = ['rescheduled', 'roomChanged', 'moved', 'edited', 'cancelled', 'typeChanged', 'locked', 'unlocked',
   'payCoursesChanged', 'listClosed', 'markChangedByAdmin', 'payRecalculated', 'mixedPayShared', 'booked', 'deleted', 'meetingChanged',
   'reportWritten', 'reportChanged', 'reportDeleted', 'markAdded', 'markChanged', 'markRemoved', 'highestPay', 'groupsConverted',
+  'noticeSent', 'makeupOwed', 'makeupLinked', 'makeupUnlinked', 'makeupClosed', 'makeupReopened', 'feeChoiceWithdrawn',
+  'pupilLeaveRecorded', 'pupilLeaveWithdrawn', 'pupilMakeupBooked', 'pupilMakeupUnbooked', 'pupilLeaveClosed', 'pupilLeaveReopened',
   'other'] as const;
 export type HistoryWord = typeof HISTORY_WORDS[number];
 
@@ -217,6 +219,14 @@ const NAMED: Record<string, HistoryWord> = {
   // Mixed groups (entity sessions, entity_id = the group or the school): an overlap set to highest pay case by case,
   // and the one-time change of the old "separate" groups.
   'sessions.highest_overlap_case': 'highestPay', 'sessions.separate_groups_converted': 'groupsConverted',
+  // Timetable notices, make-up meetings, a pupil's leave and the meeting fee choice (written on a meeting).
+  'schedule.notice_released': 'noticeSent',
+  'session.replacement_owed': 'makeupOwed', 'session.replacement_linked': 'makeupLinked', 'session.replacement_unlinked': 'makeupUnlinked',
+  'session.replacement_closed': 'makeupClosed', 'session.replacement_reopened': 'makeupReopened',
+  'fee.meeting_decision_withdrawn': 'feeChoiceWithdrawn',
+  'session.pupil_leave_recorded': 'pupilLeaveRecorded', 'session.pupil_leave_withdrawn': 'pupilLeaveWithdrawn',
+  'session.pupil_makeup_booked': 'pupilMakeupBooked', 'session.pupil_makeup_unbooked': 'pupilMakeupUnbooked',
+  'session.pupil_leave_closed': 'pupilLeaveClosed', 'session.pupil_leave_reopened': 'pupilLeaveReopened',
 };
 const PLAIN: Record<string, Partial<Record<string, HistoryWord>>> = {
   sessions: { insert: 'booked', delete: 'deleted', update: 'meetingChanged' },
