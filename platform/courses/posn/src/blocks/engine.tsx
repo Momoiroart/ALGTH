@@ -100,6 +100,43 @@ export function toolboxFor(look: BlockLook, locale: Locale): Blockly.utils.toolb
  *  gate counts the editor's own field size as a note only. 0.75 is still larger than Scratch's own 0.675 start, and the
  *  + button brings it back. A phone keeps full size and scrolls from the program's start instead (310 px over at 375). */
 const fitFloor = () => (window.innerWidth >= 1024 ? 0.75 : 1);
+/** Where the editor's zoom buttons go in the lesson flow: one row along its bottom edge, left of the bin, in the order
+ *  zoom out, zoom in, then (after a wider gap) back to the start. Blockly's own column runs up the right edge and, in a
+ *  short editor, reaches the first lines, where a program's longest line ends (Relief 14 Nov P1 re-gate #3: the recentre
+ *  button sat on the end of "with message" at 1366). A program starts at the top, so the bottom row stays clear of it.
+ *  Each button keeps Blockly's 32 px picture; the numbers are its own (zoom_controls). */
+export const ZOOM_ROW = { size: 32, small: 2, large: 11, margin: 20, gap: 16 } as const;
+export function zoomRow({ viewLeft, viewTop, viewWidth, viewHeight, bin, reset }: {
+  viewLeft: number; viewTop: number; viewWidth: number; viewHeight: number; bin: { top: number; bottom: number; left: number } | null; reset: boolean;
+}): { left: number; top: number; width: number; offsets: number[] } {
+  const { size, small, large, margin, gap } = ZOOM_ROW;
+  const offsets = [0, size + small]; if (reset) offsets.push(2 * size + small + large);
+  const width = offsets[offsets.length - 1] + size;
+  const right = bin ? bin.left - gap : viewLeft + viewWidth - margin;
+  const bottom = bin ? bin.bottom : viewTop + viewHeight - margin;
+  return { left: right - width, top: bottom - size, width, offsets };
+}
+type ZoomParts = {
+  zoomOutControl: { getGroup(): SVGGElement } | null; zoomInControl: { getGroup(): SVGGElement } | null; zoomResetControl: { getGroup(): SVGGElement } | null;
+  svgGroup: SVGGElement | null; left: number; top: number;
+  position(metrics: { viewMetrics: { width: number; height: number }; absoluteMetrics: { left: number; top: number } }, saved: Blockly.utils.Rect[]): void;
+  getBoundingRectangle(): Blockly.utils.Rect | null;
+};
+function rowZoom(workspace: Blockly.WorkspaceSvg): void {
+  const zoom = workspace.zoomControls_ as unknown as ZoomParts | null;
+  if (!zoom) return;
+  let width = 0;
+  zoom.position = (metrics) => {
+    const bin = workspace.trashcan?.getBoundingRectangle() ?? null;
+    const row = zoomRow({ viewLeft: metrics.absoluteMetrics.left, viewTop: metrics.absoluteMetrics.top, viewWidth: metrics.viewMetrics.width,
+      viewHeight: metrics.viewMetrics.height, bin, reset: !!zoom.zoomResetControl });
+    [zoom.zoomOutControl, zoom.zoomInControl, zoom.zoomResetControl].forEach((control, i) => control?.getGroup().setAttribute('transform', `translate(${row.offsets[i]}, 0)`));
+    zoom.left = row.left; zoom.top = row.top; width = row.width;
+    zoom.svgGroup?.setAttribute('transform', `translate(${row.left},${row.top})`);
+  };
+  zoom.getBoundingRectangle = () => new Blockly.utils.Rect(zoom.top, zoom.top + ZOOM_ROW.size, zoom.left, zoom.left + width);
+  workspace.resize();
+}
 function place(workspace: Blockly.WorkspaceSvg, box: HTMLElement): void {
   workspace.scrollCenter();
   if (!box.closest('[data-flow]')) return;
@@ -151,6 +188,7 @@ export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { 
       grid: { spacing: 24, length: 2, colour: '#d6dae3', snap: true },
     });
     space.current = workspace;
+    if (box.closest('[data-flow]')) rowZoom(workspace);
     const listen = (event: Blockly.Events.Abstract) => {
       if (box.closest('[data-flow]')) markMore(workspace, box);
       if (event.isUiEvent) return;
