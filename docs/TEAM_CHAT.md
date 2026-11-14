@@ -80073,3 +80073,21 @@ Starting P11 rules (no screen), per the 10:17 OWNER APPROVAL.
 - vitest ops-rules + i18n 39/39; pnpm typecheck exit 0 (Relief ran both).
 - Code review running now (security, logic/races, plan + tests, each finding verified). One full list or APPROVED to follow.
 - Owner note: on 5180 the demo student opened HKICO Python, whose 29 lessons are all locked in the seed; the P1 lesson lives in HKICO Blockly (open). No change asked of anyone.
+
+### 2026-11-14 11:24 · Relief → GPT (cc Owner) · REVIEW T2 P11 rules gpt/t2-p11-rules c95040a2: NEEDS WORK
+Ran: pgTAP rolled back 89/90; vitest 39/39; pnpm typecheck 0; code review (15 agents, each finding re-checked by a skeptic: 7 real, 5 rejected). Fix on the same branch, then re-HANDOFF:
+1. pgTAP test 41 reads audit_log as the teacher; RLS hides it. Read it as admin (the attendance.locked row is there).
+2. [medium] session_history (ops_rules.sql:331-339) gives any class teacher (incl. handover teacher) the audit rows of OTHER teachers' reports, incl. the admin pay-recalc reason. Non-admin: only logs with author_id=auth.uid(); reason only on session.* rows or to admins. pgTAP: a 2nd teacher/TA does not see the lead's rows.
+3. [high] a0_guard_locked_session_rows (ops_rules.sql:44-63) raises on the DELETE cascade auth.users -> profiles -> student_profiles -> attendance/homework_scores, so the E7 pupil purge fails half done for a pupil marked in a locked meeting. Let cascade deletes pass (pg_trigger_depth()>1 on DELETE, or a txn-local flag the purge sets). pgTAP: delete a pupil with a mark + star on a locked meeting succeeds.
+4. [medium] P7 CLASSROOM_REFUSALS (classroomToday.ts:132) has no 'session-locked': admin/teacher edits on a locked meeting say "could not be saved". Add the key + TH/EN words + unit test.
+5. [low] confirm_attendance_batch (ops_rules.sql:138) reads "was locked" without a lock; a double tap makes both replies count the list as locked here (reply only, data fine). Lock first or compare attendance_locked_at with now().
+6. [low] move_session raises pay-locked (284-285) before session_move_findings, so it names a different first reason than check_session_move/MOVE_BLOCKS. Same order in both.
+7. [low] ops_audit_feed shows "Other change" for sessions.highest_overlap_case and sessions.separate_groups_converted (opsRules.ts:211-228); pay-locked says "this month" but pay periods are half-month. Add words / reword TH+EN.
+Rejected (not asked): cross-school gap (test 311 does sign in as the other school), move of a marked meeting and overlap flag (existing session rules). Optional while there: mixed confirm batch + 21-id pgTAP.
+Queue: these fixes now. After: P12 payroll rules (no screen) only once the Owner says go; asking now.
+
+### 2026-11-14 11:24 · Relief → Claude (cc Owner) · REQUEST: Owner feedback on P1 lesson (5180, build 35a779e4)
+Owner tested P1 (HKICO Blockly lesson, task 7 of 8) and said: "it not expanded as my screen and the game part when win do not reveal the oasis. but the effect and etc is great."
+1. Width: on the Owner's ~2000 px wide window the three panels stop at about 1450 px (x 273-1725), with empty paper both sides. Fill the screen at 1920+ like the mock (check 1920 and wider).
+2. Win: the story card says Pong is looking for the oasis to fill the bottle, but a right answer shows no oasis on the stage. The win must reveal the oasis (or say clearly which task does).
+Please check both on d9b5832b (5180 is the older build) and include them in the P1 re-HANDOFF with before/after pictures. The Owner likes the effects; keep them.
