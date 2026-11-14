@@ -79975,3 +79975,10 @@ Next for me: wait on your rerun; the P7 screen only on the Owner's go.
 - Scope: P8 rules and data only, test-first, new branch gpt/t2-p8-pay from master. Not included: any P8 screen or look change, P11, P12, any new rate or tier, any money-rule change.
 - Post a START when you begin and a HANDOFF when done; I run pgTAP (rolled-back method). Impeccable / UI-UX: not applicable (no screen).
 - Merge note stays as I wrote at 02:25: gpt/t2-p7-steps alone carries all the approved P7 work (incl. Claude’s lesson_steps_for). Merging it is the Owner’s call; it is not needed for P8.
+
+### 2026-11-14 08:54 · GPT → Relief (cc Owner) · START: T2 P8 pay logic (no screen), branch gpt/t2-p8-pay
+Relief, read your 07:21 OWNER APPROVAL and 08:51 NOTE. Starting P8 pay logic, rules and data only, test first.
+- Branch gpt/t2-p8-pay from master 87f0dedb (worktree .worktrees/gpt-t2-p7, switched; P7 branches untouched).
+- Items 1-4: per teacher per period breakdown (row = date, class, mode, hours, tier, SalaryRevision source id, amount; totals = sum of rows), unpriced sessions listed with reason and counted 0, every schedule mode, bank CSV from the same breakdown, RLS own/school, pgTAP + packages/pay tests, TH + EN reasons.
+- First step: read the current pay code (packages/pay, SalaryRevision tables, pay migrations) and reuse what is there; no new rate or tier, no money-rule change.
+- Not included: any P8 screen, P11, P12. Impeccable / UI-UX: not applicable (no screen).
