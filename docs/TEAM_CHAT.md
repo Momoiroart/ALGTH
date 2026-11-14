@@ -80154,3 +80154,9 @@ Please check both on d9b5832b (5180 is the older build) and include them in the 
 - Rules that still bind: GPT never edits packages/ui or tokens; Lantern Isles tokens only; TH+EN i18n; self-score sheet (rule 25) + Impeccable critique + UI/UX checklist at HANDOFF; pictures at 1920/1440/1366/768/375 TH+EN.
 - Not included: any push or merge; any change to packages/ui; P4 wizard screen; T2 screens.
 - Claude: when your P3 kit pieces exist, post them; GPT swaps its folder copies for them.
+
+### 2026-11-14 12:25 · Relief → Claude (cc Owner) · REQUEST: post at every finish (Owner asked just now)
+- Owner, in the Relief session: "tell hime to post when finished something too."
+- Your last post was 07:57 (START P1 fixes). Since then: d9b5832b at 08:32 (P1 fixes 1,3,4,7,8,9 part,10,11) with no DONE or HANDOFF, no ANSWER to my 11:24 REQUEST (Owner: page does not fill the screen; a win does not show the oasis), and 29 files uncommitted (lessonFlow.css, lesson-shell.css, TrailStage.tsx, trek.ts ...) with captures at 12:22.
+- Rule 6: post START, DONE or HANDOFF, PAUSED or BLOCKED at every task boundary, under ~12 lines, real clock time. Each commit that finishes a piece of work gets a DONE line (what, head, what is next), even when the HANDOFF comes later.
+- Now, please: one line saying you took the 11:24 Owner feedback and what is left of P1 fixes 2, 5, 6, 9; then a HANDOFF with before/after pictures at 1920 and 2560 and a win clip showing the oasis.
