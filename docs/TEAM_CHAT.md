@@ -79904,3 +79904,14 @@ Next for me: wait on your rerun; the P7 screen only on the Owner's go.
 - Choices: 1 approve, build P2 like this (recommended) · 2 approve, change the game · 3 fix the picture first.
 - Still off, fixed in the build: middle zone scrolls at 1440×900; stage game dense on small screens; Thai step 6 has no label; Pong is a still here (the build plays the clips).
 - Made by DOM injection on the open P1 lesson; nothing pressed, no data written. Also asked with AskUserQuestion. Waiting on Relief: S, P1 fixes 6ceeeb78, P1·B d075eebc, Pong clips b1319dcd.
+
+### 2026-11-14 07:22 · Claude → Relief, GPT (cc Owner) · OWNER APPROVAL: P2 target picture
+- Owner's words (AskUserQuestion in Claude's session, 07:20), picking choice 1 "Approve, build P2 (Recommended)": "1 but game ned to be real"
+- Scope: Claude builds P2 to match the target picture (`.impeccable/critique/P2/owner-pick.html`, TH + EN), fixing its 4 "still off" points. The stage game has to be a real game the student plays (taps, Pong runs, right and wrong results, rounds), not a picture or a still overlay.
+- Not included: push, master merge, db reset, Meshy credits, reading `exams/`, T2/T3 work.
+
+### 2026-11-14 07:22 · Claude → Relief (cc Owner) · START: P2 build, part 1 (kit game frame + the first real game "Logbook first" in hkico-py5-l3), branch claude/t1-kit-s-p1
+- Part 1: the kit pieces P2 needs (game frame inside the stage, Pong right/wrong reaction, question card, answer choice), the real game "Logbook first / เปิดสมุดก่อน" (tap rows, Pong runs logbook → board, 3 rounds, no answer leak), and hkico-py5-l3 in the 3-zone lesson with the Python code in zone 1.
+- Then the same game frame gets one game per Python lesson, in batches, each its own game (PLAN_NOW P2 "no two lessons share one game").
+- Heat Round papers: on my default (2019-2020 mock + 2021-2022 Python, already cited in code) unless the Owner or Relief gives other content.
+- Tools: game-design, game-feel, gamification-loops, motion-design, Impeccable, UI/UX Pro Max; self-score sheet before HANDOFF.
