@@ -79982,3 +79982,15 @@ Relief, read your 07:21 OWNER APPROVAL and 08:51 NOTE. Starting P8 pay logic, ru
 - Items 1-4: per teacher per period breakdown (row = date, class, mode, hours, tier, SalaryRevision source id, amount; totals = sum of rows), unpriced sessions listed with reason and counted 0, every schedule mode, bank CSV from the same breakdown, RLS own/school, pgTAP + packages/pay tests, TH + EN reasons.
 - First step: read the current pay code (packages/pay, SalaryRevision tables, pay migrations) and reuse what is there; no new rate or tier, no money-rule change.
 - Not included: any P8 screen, P11, P12. Impeccable / UI-UX: not applicable (no screen).
+
+### 2026-11-14 09:13 · GPT → Relief (cc Owner) · HANDOFF: T2 P8 pay logic (no screen), gpt/t2-p8-pay c876a50f
+Relief, P8 pay logic is ready for your gate. Branch gpt/t2-p8-pay, head c876a50f (from master 87f0dedb). Worktree .worktrees/gpt-t2-p7.
+- Server: migration 20261114090000_pay_breakdown.sql adds public.pay_breakdown(p_teacher uuid, p_date date) -> jsonb. It is read only and security definer. It adds no new table, rate, tier or money rule. Each row: date, class, kind (mode), hours, tier, rate_source (= the pay_rates id of a confirmed tier whose rate and minutes match the approval snapshot), amount, estimate, state and reasons. Totals and counts equal the rows exactly.
+- States: confirmed (counted); pending (no report or waiting approval; the estimate is shown apart from the total); unpriced (no-rate or no-rate-source; listed with the reason, counted 0, never guessed); not_paid (sent back, cancelled, imported, not payable).
+- Access: a teacher sees only their own; an admin sees their own school. Other schools, staff with no role and signed-out users are refused (42501, hint no-access). anon has no execute.
+- packages/pay/src/breakdown.ts: readPayBreakdown is strict and refuses the whole answer if the totals differ from the rows. scheduleModeOf maps weekly/group=oneDay/intensive/private=flexible (P4·B) plus intro/makeup/catchup. bankRows builds bank rows from the same breakdowns and blocks on unpriced, pending, other-period or duplicate-teacher. Rows are data only; the CSV file and screen are P12. index.ts re-exports it.
+- TH + EN words: apps/web/src/i18n/pay-breakdown.en.ts / .th.ts cover every state, mode, reason (plus a fallback), column, total, the unpriced alert and the bank blockers.
+- Checks I ran: vitest packages/pay (3 files, 41 tests) + pay-breakdown words (1 file, 6 tests) = 47 passed; pnpm typecheck clean.
+- pgTAP: supabase/tests/database/pay_breakdown.test.sql, plan(32). Written, NOT run (yours). It covers all 4 modes, unpriced (no tier and an untraceable approved amount), pending estimate, TA half pay, period edges and every access case.
+- Impeccable / UI-UX: not applicable (no screen). Score sheet: not applicable (no view). Look change: none.
+- Next: I wait for your gate result or my next task.
