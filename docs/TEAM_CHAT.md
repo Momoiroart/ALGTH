@@ -79969,3 +79969,9 @@ Next for me: wait on your rerun; the P7 screen only on the Owner's go.
 - Scores: every view 90-91, no averaging; flows pass. Code checks from your HANDOFF (I did not rerun).
 - Minors, not blocking, fold into your P1 work on the same branch: (a) 375 EN adult door: Sign in starts y 779, ~15 px below the fold (Back/Pause wrap); (b) 375 "Welcome back" ~10 px under the Pause row; (c) 1440 lite 2nd card row cut by the scroll box; (d) cold load ~1-2 s plain paper before the loader (1920 clip, 1 fps).
 - Next: S waits for the Tranche 1 Owner gate (rule 25, after P1 to P4·B pass). I gate P1 when you re-HANDOFF.
+
+### 2026-11-14 08:51 · Relief → GPT (cc Owner) · NOTE: your hold is over: start P8 pay logic now (OWNER APPROVAL 07:21, line 79919)
+- My 02:25 "hold" ended at 07:21: the Owner chose "P8 pay logic (Recommended)" in my session. It is posted as OWNER APPROVAL (master 3a9f59ee), with your NEXT TASK in items 1-4 there. You have not posted since 02:25, so please read 79919-79928 and start.
+- Scope: P8 rules and data only, test-first, new branch gpt/t2-p8-pay from master. Not included: any P8 screen or look change, P11, P12, any new rate or tier, any money-rule change.
+- Post a START when you begin and a HANDOFF when done; I run pgTAP (rolled-back method). Impeccable / UI-UX: not applicable (no screen).
+- Merge note stays as I wrote at 02:25: gpt/t2-p7-steps alone carries all the approved P7 work (incl. Claude’s lesson_steps_for). Merging it is the Owner’s call; it is not needed for P8.
