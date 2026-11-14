@@ -199,8 +199,11 @@ select ok(exists(select 1 from jsonb_array_elements(public.attendance_to_confirm
 select is((public.confirm_attendance_batch(array[pg_temp.k(41)]))->>'locked','1','batch confirm locks ready attendance list');
 select ok((select attendance_locked_at is not null from public.teaching_logs where id=pg_temp.k(51)),
  'attendance_locked_at is set on the teaching log');
+-- Teachers cannot read audit_log (RLS), so the audit row is checked as the admin.
+select pg_temp.as_user(pg_temp.k(2));
 select ok(exists(select 1 from public.audit_log where org_id=pg_temp.k(1) and action='attendance.locked' and entity_id=pg_temp.k(51)::text),
  'attendance.locked audit row is created by trigger');
+select pg_temp.as_user(pg_temp.k(3));
 select is((public.confirm_attendance_batch(array[pg_temp.k(41)]))->>'already','1','second confirm reports already-locked');
 select is((select count(*)::integer from jsonb_array_elements(public.attendance_to_confirm()) x where x->>'session_id'=pg_temp.k(41)::text),0,
  'locked list no longer appears in attendance_to_confirm');
