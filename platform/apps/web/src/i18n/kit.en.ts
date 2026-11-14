@@ -6,7 +6,7 @@ export const kitEn = {
   language: 'Language', english: 'English', thai: 'ไทย',
   ours: 'Ours', learnedFrom: 'Learned from', studyNote: 'Study picture, not ours. Never ships.',
   pause: 'Pause motion',
-  groups: { s: 'S · Sign-in', p1: 'P1 · Lesson, three zones', p1b: 'P1·B · Lesson loading' },
+  groups: { s: 'S · Sign-in', p1: 'P1 · Lesson, three zones', p1b: 'P1·B · Lesson loading', p2: 'P2 · The lesson game' },
   pieces: {
     s1: { name: 'S1 · Island scene frame', what: 'The sign-in panel floats over our island with a soft grain on top. Paused or calm: one still picture.' },
     s2: { name: 'S2 · The guide reacts', what: 'The guide looks at the field you are in, cheers a right answer and calmly says "look again" for a wrong one, then settles in 600 ms.' },
@@ -23,6 +23,7 @@ export const kitEn = {
     p1ba: { name: 'P1-B a · Lesson skeleton', what: 'The real three-zone frame with shimmer bars inside: a 1500 ms sweep, then a 400 ms rest. Nothing moves when the lesson lands.' },
     p1bb: { name: 'P1-B b · Stage loading', what: 'The loader over the still island scene. The waiting toy comes only after 1200 ms. Calm: no toy, a tip card with a Next tip button.' },
      p1bc: { name: 'P1-B c · Desert sand-boat scene', what: 'Pong rides a sand boat across our own desert dunes behind the loader, until the 3D desert has him. Calm and reduced motion: the boat stands still at the left third.' },
+    p2a: { name: 'P2-a · "Logbook first" game', what: 'Pong reads the object\'s own logbook first, then the shared board. Tap the card Python reads, watch him walk there, and he cheers or looks again. Round 3 is the real exam and stays locked until the Challenge is answered. The buttons play a lesson Check on him; in a lesson the Check sends it.' },
   },
   demo: {
     sceneLabel: 'A small boat sails to the island',
@@ -40,6 +41,8 @@ export const kitEn = {
     right: 'Yes! That is right.', wrong: 'Not yet. Look at line 3 again.',
     lookButton: 'Guide looks', rightButton: 'Right answer', wrongButton: 'Wrong answer',
     preparing: 'Preparing 3D Stage...', desertPreparing: 'Getting Pong’s desert ready…', restart: 'Start the timer again',
+    checkRight: 'Check: right', checkWrong: 'Check: wrong', showAnswer: 'Show the answer', openRound: 'Open round 3', lockRound: 'Lock round 3',
+    stageBox: 'Stage, 340 px high', phoneBox: 'Phone, 375 wide', smallPhoneBox: 'Small phone, 360 wide',
     topBar: 'Lesson', island: 'Meadow island', lesson: 'Lesson 3 · Loops',
     stepper: 'Lesson steps', steps: ['Read', 'Trace', 'Try', 'Check'],
     stateWords: { done: 'done', now: 'now', next: 'next' }, counter: 'Step 2 of 4',

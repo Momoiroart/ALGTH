@@ -4,12 +4,19 @@
 
 /* --pong is one fixed box for Pong (cqh of the game), so he keeps his size through ask, walk, right and wrong; the yard
    reserves it, less the --tuck the lane reaches up under the cards (Relief 14 Nov P2 #13). */
-.kit-game { --pong: clamp(64px, 23cqh, 120px); --tuck: 18px; container-type: size; position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: 6px; height: 100%; padding: 8px 12px 8px; overflow: auto; background: var(--island-desert-soft); color: var(--color-ink); font-family: var(--font-body); }
+.kit-game { --pong: clamp(64px, 23cqh, 120px); --tuck: 18px; container-type: size; position: relative; height: 100%; background: var(--island-desert-soft); color: var(--color-ink); font-family: var(--font-body); }
 .kit-game[hidden] { display: none; }
+/* The play grid inside the container: a size container cannot query itself, so the canvas-size rules below set this
+   grid's gap and padding (on .kit-game they never applied, in the lesson or on the kit page: round 4 self-check). */
+.kit-game-play { --gap: 6px; display: grid; grid-template-rows: max-content 1fr max-content; gap: var(--gap); height: 100%; padding: 8px 12px; overflow: auto; }
 
 /* min-height: min-content: a grid item that hides its overflow may shrink to 0, and a tall card row squeezed the chips
    (375 TH wrong, round 3 self-score: the chip tops were cut). */
-.kit-game-chips { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: min-content; overflow: hidden; white-space: nowrap; }
+.kit-game-chips { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: min-content; overflow: hidden; white-space: nowrap; interpolate-size: allow-keywords; transition: height var(--duration-quick) var(--ease-out), margin var(--duration-quick) var(--ease-out); }
+/* While Pong plays a Check, his line holds two lines' worth more (the Check's line over the round's own line, Relief r2
+   #3), and with round 2's three rows the game ran 19-30 px past its 340 px canvas at every width (round 4 self-check):
+   the chip strip folds away for those 5 s and comes back with the round's line. Folded, not covered: nothing sits on it. */
+.kit-game[data-react] .kit-game-chips { height: 0; min-height: 0; margin-bottom: calc(-1 * var(--gap)); visibility: hidden; }
 .kit-game-chip { flex: none; padding: 2px 10px; border: 1px solid var(--edge-card); border-radius: var(--radius-chip); background: var(--color-surface); font-size: var(--type-body); font-weight: 700; line-height: 1.5; }
 .kit-game-chip[data-kind=title] { border-color: var(--color-ink); }
 .kit-game-chip[data-kind=coins] { border-color: var(--island-desert); color: var(--island-desert-ink); animation: kit-game-in var(--duration-enter) var(--ease-out) both; }
@@ -88,14 +95,18 @@
 @keyframes kit-game-coin { 0% { opacity: 0; transform: translateY(12px) scale(.6); } 60% { opacity: 1; transform: translateY(-4px) scale(1.08); } 100% { opacity: 1; transform: none; } }
 @keyframes kit-game-in { from { opacity: 0; } to { opacity: 1; } }
 
-/* What the line printed / read, once the round is played: ink chip, code font, wraps rather than cut. */
-.kit-game-result { position: relative; z-index: 2; padding: 4px 10px; border-radius: var(--radius-control); background: var(--color-ink); color: var(--color-surface); font-family: var(--font-code); font-size: var(--type-body); font-weight: 700; line-height: 1.5; white-space: nowrap; animation: kit-game-in var(--duration-enter) var(--ease-out) both; }
+/* What the line printed / read, once the round is played: ink chip, code font. One line whenever the yard holds it beside
+   Pong's room and Next (Relief r2 #4); in a narrower yard it wraps at a space rather than cover Pong (r3 #4). */
+.kit-game-result { position: relative; z-index: 2; min-width: 0; padding: 4px 10px; border-radius: var(--radius-control); background: var(--color-ink); color: var(--color-surface); font-family: var(--font-code); font-size: var(--type-body); font-weight: 700; line-height: 1.5; overflow-wrap: break-word; animation: kit-game-in var(--duration-enter) var(--ease-out) both; }
+/* Pong's room between the result and Next: as wide as he is (--aspect = his frame's width / height); with the
+   yard's 8 px gap on each side, his measured stand (lookupStand) always has a gap that fits him. */
+.kit-game-room { flex: none; width: calc(var(--pong) * var(--aspect, .71)); }
 .kit-game-next { position: relative; z-index: 2; flex: none; min-height: 48px; margin-inline-start: auto; padding: 0 18px; border: 0; border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 800; cursor: pointer; touch-action: manipulation; animation: kit-game-in var(--duration-enter) var(--ease-out) both; }
 .kit-game-next:hover { filter: brightness(1.08); }
 .kit-game-next-short { display: none; }
 .kit-game-next:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
 
-/* Pong's line: the full width at the foot of the canvas, always in view. */
+/* Pong's line: the full width at the foot of the canvas, under the yard. */
 .kit-game-line { margin: 0; padding: 6px 12px; border: 2px solid var(--color-primary); border-radius: var(--radius-control); background: var(--color-surface); font-size: var(--type-body); font-weight: 700; line-height: var(--leading-body, 1.6); }
 .kit-game-line-say { display: block; animation: kit-game-in var(--duration-quick) var(--ease-out) both; }
 /* Under a Check's line, the round's own line (the ask or the lock line) stays, quieter (Relief 14 Nov P2 r2 #3). */
@@ -106,14 +117,30 @@
 .kit-game[data-react=right] .kit-game-line { border-color: var(--color-fits); border-style: solid; }
 .kit-game[data-react=look] .kit-game-line { border-style: solid; }
 
-/* Phone-wide canvas: the same game, packed tighter so a name and its value stay on one row and the line stays in view. */
+/* The stage's 340 px canvas (any width): a two-line round line under round 2/3's three Thai rows ran 19 px past it at the
+   520 px stage (round 4 self-check, TH round 3 played): 4 px between the chips, the field and the line, and 8 px over the
+   cards (the pick tab reaches 12 px up: 8 + 4). */
+@container (max-height: 360px) {
+  .kit-game-play { --gap: 4px; padding-block: 4px 6px; }
+  .kit-game-field { padding-top: 8px; }
+  .kit-game-line { padding-block: 2px; }
+}
+
+/* Phone-wide canvas: the same game, packed tighter so a name and its value stay on one row. A Check's line folds the
+   chip strip (above), so the Check line plus the round's line fit with round 2's three rows (Relief r3 #3). */
 @container (max-width: 420px) {
-  .kit-game { --tuck: 10px; gap: 6px; padding: 6px 8px 8px; }
-  .kit-game-field { column-gap: 14px; padding-top: 10px; }
+  .kit-game-play { padding-inline: 8px; }
+  .kit-game-field { column-gap: 14px; row-gap: 2px; padding-top: 8px; }
   .kit-game-card { padding: 18px 6px 8px; gap: 2px; }
   .kit-game-card-head { line-height: 1.35; }
   /* 6 px a side: the found row's 2 px inner edge keeps 4 px clear of its value (1366 wrong: '3' touched the edge). */
   .kit-game-row { flex-wrap: nowrap; padding: 0 6px; }
+  /* The ghost row "wheels / not here" ran 10 px past kite's card at 375 EN, 17 px at 360 (Relief r3 #1): a tighter end and
+     gap, and "not here" drops under the name only when the card cannot hold both; its dashed edge stays inside the card.
+     Thai keeps 10 px at the end for the upper vowels of ไม่มี. */
+  .kit-game-row[data-state=miss] { flex-wrap: wrap; column-gap: 4px; padding-inline: 4px; }
+  .kit-game-row[data-state=miss]:lang(th) { padding-inline-end: 10px; }
+  .kit-game-row[data-state=miss] .kit-game-val { margin-inline-start: auto; }
   .kit-game-result { padding: 2px 6px; }
   .kit-game-next { padding: 0 12px; }
   /* The coin pops on Pong's other side, at the top of the yard (below the cards' edge): on his right it sat under Next
@@ -123,14 +150,21 @@
      short label shows; the long one stays as the button's name for a screen reader. */
   .kit-game-next-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .kit-game-next-short { display: inline; }
-  .kit-game-line { padding: 4px 10px; }
+  .kit-game-line { padding: 2px 10px; }
+}
+/* Small phone (360): 8 px more in each card, so a ghost row's name and "not here" stay on one line (they need 131 px)
+   and round 2's card does not grow by a row (it pushed the line 20 px out of the canvas with a Check reaction). */
+@container (max-width: 330px) {
+  .kit-game-field { column-gap: 6px; }
+  .kit-game-card { padding-inline: 4px; }
+  .kit-game-row[data-state=miss] { column-gap: 3px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .kit-game-runner, .kit-game-card, .kit-game-row, .kit-game-leg { transition: none; }
+  .kit-game-runner, .kit-game-card, .kit-game-row, .kit-game-leg, .kit-game-chips { transition: none; }
   .kit-game-pong, .kit-game-coin, .kit-game-row, .kit-game-chip, .kit-game-pick, .kit-game-result, .kit-game-line-say, .kit-game-next { animation: none; }
   .kit-game-pong[data-clip=cheer], .kit-game-pong[data-clip=look-again] { background-position-x: 100%; }
 }
-:root[data-motion=calm] .kit-game-runner, :root[data-motion=calm] .kit-game-card, :root[data-motion=calm] .kit-game-row, :root[data-motion=calm] .kit-game-leg { transition: none; }
+:root[data-motion=calm] .kit-game-runner, :root[data-motion=calm] .kit-game-card, :root[data-motion=calm] .kit-game-row, :root[data-motion=calm] .kit-game-leg, :root[data-motion=calm] .kit-game-chips { transition: none; }
 :root[data-motion=calm] .kit-game-pong, :root[data-motion=calm] .kit-game-coin, :root[data-motion=calm] .kit-game-row, :root[data-motion=calm] .kit-game-chip, :root[data-motion=calm] .kit-game-pick, :root[data-motion=calm] .kit-game-result, :root[data-motion=calm] .kit-game-line-say, :root[data-motion=calm] .kit-game-next { animation: none; }
 :root[data-motion=calm] .kit-game-pong[data-clip=cheer], :root[data-motion=calm] .kit-game-pong[data-clip=look-again] { background-position-x: 100%; }

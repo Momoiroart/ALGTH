@@ -66,7 +66,7 @@ import './lesson-rework-motion.css';
 import './pysteps/hkico-stage.css';
 import { ActionDock, DockButton, LessonStepper, LessonWorkspace, LookupGame, SideTray, Skeleton, StageFrame, StepHeading, TaskBrief, VariableWatch, ZonePanel } from '@algorithmics/ui';
 import { logbookCopy, logbookRounds, pongSprite } from './pysteps/games/logbookFirst.ts';
-import { nextCheck, noCheck, stageReact } from './pysteps/stageReact';
+import { heardCheck, nextCheck, noCheck, stageReact } from './pysteps/stageReact';
 import type { LastCheck } from './pysteps/stageReact';
 import '@algorithmics/ui/lesson-flow.css';
 import './pysteps/lessonFlow.css';
@@ -599,7 +599,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     if (!step || awarded <= 0) return;
     persist(latest => { const was = latest.answers[step.id]; return { ...latest, answers: { ...latest.answers, [step.id]: { ...was, answer: '', correct: !!was?.correct, awarded: (was?.awarded ?? 0) + awarded, shown: true } } }; });
   };
-  const openStep = (view: ReturnType<typeof stepView>) => { setVerdict(view.verdict); setPicked(view.picked); setTyped(view.typed); setWrong(view.wrong); setShown(view.shown); setRunnerAt(view.runnerAt); setHinted(false); setReopen(false); setProblem(''); setBlocked(false); viewToken.current += 1; };
+  const openStep = (view: ReturnType<typeof stepView>) => { setVerdict(view.verdict); setLastCheck(heardCheck); setPicked(view.picked); setTyped(view.typed); setWrong(view.wrong); setShown(view.shown); setRunnerAt(view.runnerAt); setHinted(false); setReopen(false); setProblem(''); setBlocked(false); viewToken.current += 1; };
   // Leaving a step counts its intro and reminder as met, even if 'Got it' was never pressed; the save names the next step.
   const nextStep = () => {
     if (past || view < at) { show(view + 1); return; }

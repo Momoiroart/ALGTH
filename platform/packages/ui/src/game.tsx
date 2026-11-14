@@ -4,7 +4,7 @@
 // on a wrong one. Rounds, coins (game-only, never XP) and a lock so a round that is an exam answer opens only after the
 // exam step is done. Every word comes in as a prop; the kit holds no copy and no lesson data.
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties, KeyboardEvent, ReactNode } from 'react';
 import { prefersCalm } from './motion';
 import './game.css';
 
@@ -146,11 +146,14 @@ export function lookupHold(key: unknown, heard: (key: unknown) => void): () => v
 
 /** Where Pong stands when the round ends, as px from the middle of the yard (0 = the middle). `yard` is the yard's width,
  *  `pong` Pong's, `end` where the result chip ends and `start` where Next begins (px from the yard's left). He keeps 4 px
- *  clear of each; if the middle is clear he stays there, otherwise he stands in the middle of the gap between them. */
+ *  clear of each; if the middle is clear he stays there, otherwise he stands in the middle of the gap between them. The
+ *  yard keeps a Pong-wide room between them (.kit-game-room), so the gap fits him; if it ever does not, he stands just
+ *  past the result (the answer stays readable; Next is drawn over him) and never past the yard's edges (Relief r3 #4). */
 export function lookupStand(yard: number, pong: number, end: number, start: number): number {
   const mid = yard / 2;
   if (mid - pong / 2 >= end + 4 && mid + pong / 2 <= start - 4) return 0;
-  return Math.round((end + start) / 2 - mid);
+  const at = start - end >= pong + 8 ? (end + start) / 2 : end + 4 + pong / 2;
+  return Math.round(Math.min(Math.max(at, pong / 2), yard - pong / 2) - mid);
 }
 
 /** The long label, plus a short one the phone-wide canvas shows instead (the long one stays the button's name). */
@@ -194,7 +197,9 @@ export function LookupGame({ rounds, copy, sprite, onRound, calm, react, hidden 
   if (react && !Object.is(react.key, reactSeq.current.key)) reactSeq.current = { key: react.key, n: reactSeq.current.n + 1 };
   // Each card keeps room for every row this round can show (its rows and the "not here" ghost), so the cards, the yard
   // and Pong keep one size through ask, walk, right and wrong (Relief 14 Nov P2 #12-13).
-  const slots = Math.max(...[round.own, round.shared].map((card) => card.rows.length + (card.rows.some((row) => row.name === round.name) ? 0 : 1)));
+  // A locked round shows two blank bars only, so it keeps room for two (Relief r3 #3: the third row's room pushed the line
+  // out of the 340 px canvas at 375 TH).
+  const slots = round.locked ? 2 : Math.max(...[round.own, round.shared].map((card) => card.rows.length + (card.rows.some((row) => row.name === round.name) ? 0 : 1)));
 
   const play = (tapped: LookupSide) => {
     if (pick || round.locked || lookupTapHeld(performance.now(), swapAt.current)) return;
@@ -234,11 +239,15 @@ export function LookupGame({ rounds, copy, sprite, onRound, calm, react, hidden 
       setStand(lookupStand(box.width, width, end === undefined ? 0 : end - box.left, start === undefined ? box.width : start - box.left));
     };
     place();
-    if (typeof ResizeObserver === 'undefined') return undefined;
+    // A language or font change while the round is done resizes the result and Next, not the yard: watch all three, and
+    // measure again once the web fonts have landed (Relief r3 #4: --stand went stale).
+    let live = true;
+    document.fonts?.ready.then(() => { if (live) place(); });
+    if (typeof ResizeObserver === 'undefined') return () => { live = false; };
     const watch = new ResizeObserver(place);
-    watch.observe(yard);
-    return () => watch.disconnect();
-  }, [done, index]);
+    for (const box of [yard, yard.querySelector('.kit-game-result'), yard.querySelector('.kit-game-next')]) if (box) watch.observe(box);
+    return () => { live = false; watch.disconnect(); };
+  }, [done, index, round.result]);
   // The Next button appears when the round ends; keyboard users land on it, so the game goes on with Enter.
   useEffect(() => { if (done && pick) nextRef.current?.focus({ preventScroll: true }); }, [done, pick]);
   // After Next round / Play again the button that had focus is gone: focus goes to the new round's first card, or to
@@ -317,8 +326,14 @@ export function LookupGame({ rounds, copy, sprite, onRound, calm, react, hidden 
 
   // Logbook | board on top; under them the yard: the result (left), Pong on his walk (middle), Next (right). Pong's
   // line runs the full width at the foot, so it stays short enough to read in one look.
+  // A held Enter or Space repeats: after Next round the repeat would land on the new round's first card and pick it.
+  // Only a fresh press counts (Relief r3 #5; the 400 ms guard alone is shorter than the ~500 ms first repeat).
+  const held = (event: KeyboardEvent) => { if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault(); };
   return <section ref={rootRef} className="kit-game" aria-label={copy.title} hidden={hidden} data-phase={phase} data-at={at} data-locked={round.locked ? '' : undefined}
-    data-react={reacting ? react?.mood : undefined} style={{ '--slots': slots } as CSSProperties}>
+    data-react={reacting ? react?.mood : undefined} onKeyDown={held}
+    style={{ '--slots': slots, ...(sprite ? { '--aspect': sprite.meta.width / sprite.meta.height } : {}) } as CSSProperties}>
+    {/* The section is the size container; the play grid sits inside it so the canvas-size rules can set its gap and padding. */}
+    <div className="kit-game-play">
     <div className="kit-game-chips">
       <span className="kit-game-chip" data-kind="title">{copy.title}</span>
       <span className="kit-game-chip">{copy.roundOf(index + 1, rounds.length)}</span>
@@ -337,13 +352,15 @@ export function LookupGame({ rounds, copy, sprite, onRound, calm, react, hidden 
           {done && right && <span className="kit-game-coin">{copy.coin}</span>}
         </div>
         {done && round.result && <span className="kit-game-result">{round.result}</span>}
+        {done && sprite && <span className="kit-game-room" aria-hidden="true" />}
         {nextButton}
       </div>
     </div>
     <p className="kit-game-line" role="status">
       <span key={lineKey} className="kit-game-line-say">{line}</span>
-      {reacting && roundLine && <span className="kit-game-line-round">{roundLine}</span>}
+      {reacting && roundLine && <span className="kit-game-line-round" aria-hidden="true">{roundLine}</span>}
       {done && right && <span className="kit-sr"> {copy.coinName}</span>}
     </p>
+    </div>
   </section>;
 }

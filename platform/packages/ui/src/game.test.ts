@@ -53,7 +53,7 @@ describe('the lookup rule', () => {
 describe('LookupGame', () => {
   const out = html(LookupGame, { rounds: [sail, built], copy, sprite, calm: true });
   it('opens on the ask: a named game, round 1 of 2, two tappable cards in look order, nothing lit, no answer shown', () => {
-    expect(out).toContain('<section class="kit-game" aria-label="Logbook first" data-phase="ask" style="--slots:2">');
+    expect(out).toContain('<section class="kit-game" aria-label="Logbook first" data-phase="ask" style="--slots:2;--aspect:0.7115384615384616"><div class="kit-game-play"><div class="kit-game-chips">');
     expect(out).toContain('Round 1 of 2');
     expect(out.match(/<button type="button" class="kit-game-card"/g)).toHaveLength(2);
     expect(out).toContain('class="kit-sr">dune&#x27;s logbook, look for sail, looked at first</span>');
@@ -141,9 +141,10 @@ describe('round 3 (Relief 14 Nov P2 r2)', () => {
   });
   it('#3: while Pong plays a Check, the round line (ask or lock line) stays under the Check line', () => {
     const asking = html(LookupGame, { rounds: [sail], copy, sprite, calm: true, react: { key: 1, mood: 'right', line: 'Yes!' } });
-    expect(asking).toContain('<span class="kit-game-line-say">Yes!</span><span class="kit-game-line-round">Where is sail?</span>');
+    // Round 4 #3: the round line is hidden from a screen reader while it sits under a Check (it was read once already).
+    expect(asking).toContain('<span class="kit-game-line-say">Yes!</span><span class="kit-game-line-round" aria-hidden="true">Where is sail?</span>');
     const locked = html(LookupGame, { rounds: [{ ...sail, locked: true, lockLine: 'Opens after the Challenge.' }], copy, calm: true, react: { key: 1, mood: 'look', line: 'Look again.' } });
-    expect(locked).toContain('<span class="kit-game-line-round">Opens after the Challenge.</span>');
+    expect(locked).toContain('<span class="kit-game-line-round" aria-hidden="true">Opens after the Challenge.</span>');
     expect(out0()).not.toContain('kit-game-line-round');
   });
   it('#7: a shown answer is neutral: Pong idles, no cheer, no look again', () => {
@@ -181,14 +182,53 @@ describe('round 3 (Relief 14 Nov P2 r2)', () => {
     expect(css).not.toMatch(/\.kit-game-card-head \{[^}]*padding-inline-end/);
     expect(css).toMatch(/@container \(max-width: 420px\) \{[\s\S]*\.kit-game-coin \{ top: var\(--tuck\); left: auto; right: calc\(50% - var\(--stand, 0px\) \+ 2\.2em\); \}/);
   });
-  it('#4, #6: the result chip and every value stay on one line', () => {
-    expect(css).toMatch(/\.kit-game-result \{[^}]*white-space: nowrap/);
+  it('#6: every value stays on one line (the result chip: see round 4 #4)', () => {
     expect(css).toMatch(/\.kit-game-val \{[^}]*white-space: nowrap/);
   });
   it('#5: the Thai ghost row keeps room for its tone marks and end vowel without growing the card', () => {
     expect(css).toContain('.kit-game-row[data-state=miss] { padding-block: 2px 0; padding-inline-end: 14px; outline-offset: 0; }');
     // Same height as a plain row (1px + 1px), so the reserved --slots room still fits.
     expect(css).toMatch(/\.kit-game-row \{[^}]*padding: 1px 8px/);
+  });
+});
+
+describe('round 4 (Relief 14 Nov P2 r3)', () => {
+  it('#1: the ghost row stays inside its card on a phone: tighter end and gap, "not here" wraps only when it must', () => {
+    expect(css).toMatch(/@container \(max-width: 420px\) \{[\s\S]*\.kit-game-row\[data-state=miss\] \{ flex-wrap: wrap; column-gap: 4px; padding-inline: 4px; \}/);
+    expect(css).toMatch(/@container \(max-width: 420px\) \{[\s\S]*\.kit-game-row\[data-state=miss\]:lang\(th\) \{ padding-inline-end: 10px; \}/);
+    expect(css).toMatch(/@container \(max-width: 330px\) \{[\s\S]*\.kit-game-card \{ padding-inline: 4px; \}/);
+  });
+  it('#2: a locked round keeps two slots (no ghost row is shown, so none is reserved)', () => {
+    const locked = html(LookupGame, { rounds: [{ ...built, locked: true, lockLine: 'Later.' }], copy, calm: true });
+    expect(locked).toContain('style="--slots:2"');
+    expect(html(LookupGame, { rounds: [built], copy, calm: true })).toContain('style="--slots:3"');
+  });
+  it('#3: a Check folds the chip strip so the Check line and the round line fit the 340 px canvas', () => {
+    expect(css).toMatch(/\.kit-game\[data-react\] \.kit-game-chips \{ height: 0; min-height: 0; margin-bottom: calc\(-1 \* var\(--gap\)\); visibility: hidden; \}/);
+    // The grid sits inside the container section, so the canvas-size rules can reach its gap and padding.
+    expect(css).toMatch(/\.kit-game \{[^}]*container-type: size/);
+    expect(css).not.toMatch(/\.kit-game \{[^}]*display: grid/);
+    expect(css).toMatch(/\.kit-game-play \{[^}]*grid-template-rows: max-content 1fr max-content/);
+    expect(css).toMatch(/@container \(max-height: 360px\) \{\s*\.kit-game-play \{ --gap: 4px; padding-block: 4px 6px; \}/);
+    expect(css).not.toMatch(/@container[^{]*\{[^@]*\n\s*\.kit-game \{/);
+  });
+  it('#4: the result chip may wrap only in a narrow yard; Pong keeps a room as wide as he is', () => {
+    expect(css).toMatch(/\.kit-game-result \{[^}]*min-width: 0;[^}]*overflow-wrap: break-word/);
+    expect(css).not.toMatch(/\.kit-game-result \{[^}]*white-space: nowrap/);
+    expect(css).toContain('.kit-game-room { flex: none; width: calc(var(--pong) * var(--aspect, .71)');
+    const done = html(LookupGame, { rounds: [{ ...sail, result: "dune.sail → 'red'" }], copy, sprite, calm: true });
+    expect(done).toContain('--aspect:0.7115384615384616');
+  });
+  it('#4: with no room in the gap, Pong stands just past the result chip, inside the yard', () => {
+    // Gap 45 px < Pong 53 + 8: he stands 4 px past the chip (175 + 4 + 26.5 = 205.5), not in the gap's middle.
+    expect(lookupStand(317, 53, 175, 220)).toBe(Math.round(205.5 - 158.5));
+    // Never past the yard's end.
+    expect(lookupStand(100, 53, 90, 100)).toBe(Math.round(100 - 26.5 - 50));
+  });
+  it('#5: a held Enter or Space never repeats into the next round', () => {
+    const src = readFileSync(new URL('./game.tsx', import.meta.url), 'utf8');
+    expect(src).toContain("if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();");
+    expect(src).toContain('onKeyDown={held}');
   });
 });
 

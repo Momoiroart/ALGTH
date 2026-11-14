@@ -1,4 +1,4 @@
-// Kit page (KIT_GATE "Gallery page"): every S + P1 + P1·B piece from @algorithmics/ui, working, beside the study pictures
+// Kit page (KIT_GATE "Gallery page"): every S + P1 + P1·B + P2 piece from @algorithmics/ui, working, beside the study pictures
 // it learned from. Local dev server only: kit.html is not a build input, so the page and the study pictures never ship.
 import { useEffect, useId, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -13,12 +13,14 @@ import '@fontsource/jetbrains-mono/latin-400.css';
 import { ArrowRight, Eye, EyeOff, GraduationCap, Lightbulb, MapPin, Play, RotateCcw, StepBack, StepForward, Users } from 'lucide-react';
 import {
   ActionDock, CodeLines, DockButton, DoorChoice, FaceCard, IslandBadge, IslandSceneFrame, LessonSkeleton, LessonStepper,
-  LessonTopBar, OrbitalLoader, PauseMotionButton, SaveState, ShowPasswordButton, SideTray, SignInField, StageFrame,
+  LessonTopBar, LookupGame, OrbitalLoader, PauseMotionButton, SaveState, ShowPasswordButton, SideTray, SignInField, StageFrame,
   SandBoatScene, StageLoading, TaskCard, VariableWatch, formatElapsed, useGuideReaction,
 } from '@algorithmics/ui';
-import type { FaceMood, LessonStep, SaveStatus, StepState, TaskPartKind } from '@algorithmics/ui';
+import type { FaceMood, LessonStep, LookupReact, SaveStatus, StepState, TaskPartKind } from '@algorithmics/ui';
 import { FriendArt, IslandBackdrop } from '@algorithmics/lantern-art';
 import type { Pose } from '@algorithmics/lantern-art';
+import { logbookCopy, logbookRounds, pongSprite } from '../../../../courses/posn/src/pysteps/games/logbookFirst';
+import { pyCopy } from '../../../../courses/posn/src/pysteps/copy';
 import { kitEn, type KitCopy } from '../i18n/kit.en';
 import { kitTh } from '../i18n/kit.th';
 import './kit-page.css';
@@ -44,15 +46,17 @@ const learnedFrom: Record<PieceId, readonly string[]> = {
   p1ba: ['P1-mock-t1-lesson', 'ds-agent-at-work'],
   p1bb: ['rb-lattice-loader', 'rb-noise'],
   p1bc: ['P1-mock-t1-lesson'],
+  p2a: ['P1-mock-t1-lesson', 'ds-rubber-duck'],
 };
 const groups: { id: keyof KitCopy['groups']; pieces: readonly PieceId[] }[] = [
   { id: 's', pieces: ['s1', 's2', 's3', 's4', 's5', 's6'] },
   { id: 'p1', pieces: ['p1a', 'p1b', 'p1c', 'p1d', 'p1e', 'p1f'] },
   { id: 'p1b', pieces: ['p1ba', 'p1bb', 'p1bc'] },
+  { id: 'p2', pieces: ['p2a'] },
 ];
 const moodPose: Record<FaceMood, Pose> = { idle: 'idle', look: 'look', right: 'fits', wrong: 'retreat' };
 // Pieces that need the full row (they are page-wide in the app); their pictures sit underneath.
-const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1ba', 'p1bb', 'p1bc']);
+const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1ba', 'p1bb', 'p1bc', 'p2a']);
 const iconSize = 20;
 const stroke = 2.25;
 
@@ -250,7 +254,32 @@ function SandBoatRun({ t }: { t: KitCopy }) {
   return <StageLoading scene={<SandBoatScene rider={PONG} />} label={t.demo.desertPreparing} elapsed={formatElapsed(seconds)} tips={t.demo.tips.slice(0, 1)} />;
 }
 
-function demoFor(id: PieceId, t: KitCopy, paused: boolean, setPaused: (next: boolean) => void): ReactNode {
+/** P2-a: the lesson's game, as HKICO Py5 L3's stage shows it, at the stage's height and at two phone widths. The Check
+ *  buttons send what the lesson's Check sends (stageReact): a new key each time, Pong's mood and the lesson's own line. */
+const gameBoxes = [['stage', 'stageBox'], ['phone', 'phoneBox'], ['small', 'smallPhoneBox']] as const;
+function GameDemo({ t, lang }: { t: KitCopy; lang: 'en' | 'th' }) {
+  const [open, setOpen] = useState(false);
+  const [react, setReact] = useState<LookupReact>();
+  const say = pyCopy[lang];
+  const check = (mood: LookupReact['mood']) => setReact(was => ({ key: Number(was?.key ?? 0) + 1, mood,
+    line: mood === 'right' ? say.sayRight : mood === 'look' ? say.sayWrong : say.sayShown }));
+  return <div className="kp-stack">
+    <div className="kp-game-row">{gameBoxes.map(([size, label]) => <figure key={size} className="kp-game-figure">
+      <div className="kp-game-box" data-size={size}>
+        <LookupGame key={String(open)} rounds={logbookRounds(lang, open)} copy={logbookCopy(lang)} sprite={pongSprite} react={react} />
+      </div>
+      <figcaption>{t.demo[label]}</figcaption>
+    </figure>)}</div>
+    <div className="kp-controls">
+      <DockButton onClick={() => check('right')}>{t.demo.checkRight}</DockButton>
+      <DockButton onClick={() => check('look')}>{t.demo.checkWrong}</DockButton>
+      <DockButton onClick={() => check('shown')}>{t.demo.showAnswer}</DockButton>
+      <DockButton onClick={() => { setReact(undefined); setOpen(value => !value); }}>{open ? t.demo.lockRound : t.demo.openRound}</DockButton>
+    </div>
+  </div>;
+}
+
+function demoFor(id: PieceId, t: KitCopy, lang: 'en' | 'th', paused: boolean, setPaused: (next: boolean) => void): ReactNode {
   switch (id) {
     case 's1': return <div className="kp-scene-box"><IslandSceneFrame label={t.demo.sceneLabel} state={paused ? 'paused' : 'live'}
       still={<IslandBackdrop island="meadow" label={t.demo.sceneLabel} />} scene={<IslandBackdrop island="meadow" label={t.demo.sceneLabel} />}
@@ -273,6 +302,7 @@ function demoFor(id: PieceId, t: KitCopy, paused: boolean, setPaused: (next: boo
       loading={{ trace: t.demo.loadingCode, task: t.demo.loadingTask, stage: t.demo.loadingStage }} /></div>;
     case 'p1bb': return <StageLoadingDemo t={t} />;
     case 'p1bc': return <SandBoatDemo t={t} />;
+    case 'p2a': return <GameDemo t={t} lang={lang} />;
   }
 }
 
@@ -302,7 +332,7 @@ function KitPage() {
     <main className="kp-main">
       {groups.map(group => <section className="kp-group" key={group.id} aria-labelledby={`group-${group.id}`}>
         <h2 id={`group-${group.id}`}>{t.groups[group.id]}</h2>
-        {group.pieces.map(id => <Piece key={id} id={id} t={t}>{demoFor(id, t, paused, setPaused)}</Piece>)}
+        {group.pieces.map(id => <Piece key={id} id={id} t={t}>{demoFor(id, t, lang, paused, setPaused)}</Piece>)}
       </section>)}
     </main>
   </>;
