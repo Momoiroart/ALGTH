@@ -1011,22 +1011,28 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     const brief = flowOn && !done ? root?.querySelector<HTMLElement>('.lf-brief') : null;
     // No layout engine (unit tests): the card counts as in view, as before.
     if (!root || !brief || typeof IntersectionObserver === 'undefined') { setBriefAway(false); return; }
-    // The card is in view when at least 48 px of it show: inside every box that clips it, inside the screen, and under 1280
-    // above the dock, which sits over the page's foot there (P1 self-score 14 Nov: at 375 TH Guess only the card's top edge
-    // peeked out behind the dock, and the dock showed no task). Showing the task makes the dock taller, so it never flickers.
+    // The task is in view when its words show whole (up to 96 px of them): inside every box that clips them, inside the
+    // screen, above the zone's "More below" button, and under 1280 above the dock, which sits over the page's foot there
+    // (P1 self-score 14 Nov: at 375 TH Guess only the card's top edge peeked out behind the dock; at 1440 Guess the card's
+    // label showed but the task itself sat under "More below", and the dock showed no task). Showing the task only makes
+    // the dock taller and the zone shorter, so it never flickers.
+    const task = brief.querySelector<HTMLElement>(`[id="${id}-prompt"]`) ?? brief;
+    const scroller = brief.closest<HTMLElement>('.kit-zone-scroll');
     let frame = 0;
     const check = () => {
       frame = 0;
-      const box = brief.getBoundingClientRect();
+      const box = task.getBoundingClientRect();
       let top = Math.max(box.top, 0), bottom = Math.min(box.bottom, window.innerHeight);
-      for (let el = brief.parentElement; el && el !== document.body; el = el.parentElement) {
+      for (let el = task.parentElement; el && el !== document.body; el = el.parentElement) {
         const { overflowY } = getComputedStyle(el);
         if (overflowY === 'visible') continue;
         const clip = el.getBoundingClientRect(); top = Math.max(top, clip.top); bottom = Math.min(bottom, clip.bottom);
       }
+      const more = scroller?.querySelector<HTMLElement>(':scope > .kit-zone-more');
+      if (more && !more.hidden) bottom = Math.min(bottom, more.getBoundingClientRect().top);
       const dock = root.querySelector<HTMLElement>('.lf-dock');
       if (dock && window.matchMedia?.('(max-width: 1279px)').matches) bottom = Math.min(bottom, dock.getBoundingClientRect().top);
-      setBriefAway(bottom - top < 48);
+      setBriefAway(bottom - top < Math.min(box.height, 96) - 2);
     };
     const soon = () => { if (!frame) frame = requestAnimationFrame(check); };
     check();
@@ -1034,8 +1040,11 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     window.addEventListener('resize', soon);
     const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(soon);
     sizes?.observe(root);
-    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', soon, { capture: true }); window.removeEventListener('resize', soon); sizes?.disconnect(); };
-  }, [flowOn, done, view]);
+    // "More below" comes and goes without a scroll or a resize (the zone measures itself after this runs).
+    const cue = typeof MutationObserver === 'undefined' || !scroller ? null : new MutationObserver(soon);
+    cue?.observe(scroller!, { attributes: true, attributeFilter: ['data-more'] });
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', soon, { capture: true }); window.removeEventListener('resize', soon); sizes?.disconnect(); cue?.disconnect(); };
+  }, [flowOn, done, view, id]);
   const dockTask = flowOn && step && briefAway && !dockStatus ? <span className="lf-dock-task" aria-hidden="true"><strong>{f.do}</strong> <Prose text={keepMai(contract.do)}/></span> : undefined;
   // When Next opens on the step on screen it takes the focus, so Enter goes on (a new step puts the focus on its heading).
   const nextReady = flowOn && front && solved && navOpen && mainKind === 'next';

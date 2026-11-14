@@ -146,4 +146,12 @@ describe('the lesson layout switch (the Owner 30 Oct 20:42)', () => {
     // The verdict takes focus without moving the document, as CodeTask's does.
     expect(player).toContain('verdictRef.current?.focus({ preventScroll: true }); }, [verdict, first]);');
   });
+  it('keeps the task words in view: the dock repeats them while they sit under "More below" (P1 self-score 14 Nov, 1440 Guess)', () => {
+    const player = readFileSync(new URL('./PyStepsPlayer.tsx', import.meta.url), 'utf8');
+    // The task itself is measured, not its card: at 1440 the card's label showed while the task sat under the button.
+    expect(player).toContain('const task = brief.querySelector<HTMLElement>(`[id="${id}-prompt"]`) ?? brief;');
+    expect(player).toContain('if (more && !more.hidden) bottom = Math.min(bottom, more.getBoundingClientRect().top);');
+    expect(player).toContain('setBriefAway(bottom - top < Math.min(box.height, 96) - 2);');
+    expect(player).toContain("cue?.observe(scroller!, { attributes: true, attributeFilter: ['data-more'] });");
+  });
 });
