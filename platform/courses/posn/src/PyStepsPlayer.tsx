@@ -64,7 +64,7 @@ import './lesson-rework.css';
 import './lesson-rework-motion.css';
 // C2: the island's heading rules for a code step's story line (HkicoStage itself stays lazy).
 import './pysteps/hkico-stage.css';
-import { ActionDock, DockButton, LessonStepper, LessonWorkspace, SideTray, Skeleton, StageFrame, StepHeading, TaskBrief, ZonePanel } from '@algorithmics/ui';
+import { ActionDock, DockButton, LessonStepper, LessonWorkspace, SideTray, Skeleton, StageFrame, StepHeading, TaskBrief, VariableWatch, ZonePanel } from '@algorithmics/ui';
 import '@algorithmics/ui/lesson-flow.css';
 import './pysteps/lessonFlow.css';
 import { useLessonFlowMark, useLessonLayout } from './lessonLayout.ts';
@@ -1029,7 +1029,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     <div className="py-program lf-program" tabIndex={0} role="region" aria-label={t.code}>
       {shownBlocks && <Suspense fallback={null}><BlockView program={shownBlocks} look={lesson.language === 'scratch' ? 'scratch' : 'blockly'} label={t.code}/>{!island && seenNow?.stage && <SpriteStage run={seenNow.stage} label={t.stage} world={worldOf(lesson.id)} locale={locale}/>}</Suspense>}
       {runnerSteps && runnerProgram ? <><LineRunner key={runnerKey} handle={runnerRef} quiet startAtEnd={past} startAt={runnerAt} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t} onStep={next => { setRunnerAt(next); setRunnerFrame({ runner: runnerKey, at: next }); setProblem(''); }} runAll guess kit={{ controls: traceFoot }}/>{order && !shownBlocks && <OrderLines code={runnerProgram.code} t={t}/>}</>
-        : program && <>{seenNow ? <LineRunner key={`seen-${step.id}`} code={seenNow.code} steps={seenNow.steps} input={seenNow.input} t={t} onStep={setSeenAt} autoPlay runAll error={seenNow.stopped} kit={{ controls: traceFoot }}/> : !shownBlocks && <CodeBlock code={program.code} label={t.code}/>}{canSee && !seenNow && <button type="button" className="trace-btn py-see-run" aria-disabled={seeing || undefined} onClick={() => void seeItRun()}>{t.seeItRun}</button>}{canSee && !seenNow && <p className="lf-trace-wait"><Play size={24} strokeWidth={2.25} aria-hidden="true"/><span>{fill(f.traceWait, { button: t.seeItRun })}</span></p>}{order && !shownBlocks && <OrderLines code={program.code} t={t}/>}{program.input?.length ? <p className="py-tape-line">{t.input}: {program.input.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</p> : null}</>}
+        : program && <>{seenNow ? <LineRunner key={`seen-${step.id}`} code={seenNow.code} steps={seenNow.steps} input={seenNow.input} t={t} onStep={setSeenAt} autoPlay runAll error={seenNow.stopped} kit={{ controls: traceFoot }}/> : !shownBlocks && <CodeBlock code={program.code} label={t.code}/>}{canSee && !seenNow && <button type="button" className="trace-btn py-see-run" aria-disabled={seeing || undefined} onClick={() => void seeItRun()}>{t.seeItRun}</button>}{canSee && !seenNow && <div className="lf-trace-wait"><p className="lf-trace-wait-say"><Play size={24} strokeWidth={2.25} aria-hidden="true"/><span>{fill(f.traceWait, { button: t.seeItRun })}</span></p><div className="lf-trace-preview"><VariableWatch title={t.boxes} vars={[]} empty={t.boxesEmpty}/><div className="py-output"><h3>{t.output}</h3><pre translate="no" lang="en" dir="ltr">{t.noOutput}</pre></div></div></div>}{order && !shownBlocks && <OrderLines code={program.code} t={t}/>}{program.input?.length ? <p className="py-tape-line">{t.input}: {program.input.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</p> : null}</>}
     </div>
   ) : null;
   const flowCode = flowOn && step && step.ask.kind === 'code' ? (
@@ -1043,20 +1043,20 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
               onRun={(summary: DraftLast) => { if (!summary.starter) { setWelcome(false); if (!ranIds.has(step.id)) setRanIds(ids => new Set(ids).add(step.id)); } if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
               wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} passNote={step.passNote} hint={step.hint}
-              rail={null} game={gameSlot} bar={taskBar} beat={beatSlot} beatLayout={beatLayout} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning} onHintOpen={() => setHinted(true)} react={reactSize} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} chip={step.task?.chip[locale] ?? t.phase[step.phase]} flow={{ run: f.runCode, check: f.checkCode2, result: resultSlot }}/>
+              rail={null} game={gameSlot} bar={taskBar} beat={beatSlot} beatLayout={beatLayout} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning} onHintOpen={() => setHinted(true)} react={reactSize} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} chip={step.task?.chip[locale] ?? t.phase[step.phase]} flow={{ run: f.runCode, check: f.checkCode2, result: resultSlot, replay: traceFoot }}/>
           </Suspense>
         </TaskBoundary>}
     </div>
   ) : null;
   const traceZone = flowOn && step && (flowProgram || flowCode) ? (
-    <ZonePanel id={`${id}-trace`} title={flowCode && !flowProgram ? f.codeZone : f.traceZone} icon={<CodeXml size={20} strokeWidth={2.25}/>} meta={traceAtLine}
-      footer={traceRuns ? <div ref={setTraceFoot} className="lf-trace-foot"/> : undefined}>
+    <ZonePanel id={`${id}-trace`} title={flowCode && !flowProgram ? f.codeZone : f.traceZone} icon={<CodeXml size={20} strokeWidth={2.25}/>} meta={traceAtLine} more={f.moreBelow}
+      footer={traceRuns || flowCode ? <div ref={setTraceFoot} className="lf-trace-foot"/> : undefined}>
       {flowProgram}
       {flowCode}
     </ZonePanel>
   ) : null;
   const taskZone = flowOn && step ? (
-    <ZonePanel id={`${id}-task`} title={f.taskZone} icon={<ClipboardList size={20} strokeWidth={2.25}/>}
+    <ZonePanel id={`${id}-task`} title={f.taskZone} icon={<ClipboardList size={20} strokeWidth={2.25}/>} more={f.moreBelow}
       footer={<ActionDock label={f.dock} statusId={statusId} side={dockSide} status={dockStatus ?? dockTask}>
         {isCode && <div className="py-bar-task" ref={setTaskBar}/>}
         {mainButton}
@@ -1073,7 +1073,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         <TaskBrief id={`${id}-brief`} label={f.do} task={<span id={`${id}-prompt`}><Prose text={keepMai(contract.do)}/></span>}
           parts={[{ label: f.have, text: contract.have }, { label: f.doneWhen, text: contract.doneWhen }, { label: f.check, text: contract.check }, { label: f.learn, text: contract.learn }]}>
           {promptRest && <p className="py-prompt lf-brief-more"><Prose text={keepMai(promptRest)}/></p>}
-          {step.task && step.task.steps.length > 0 && <details className="lf-brief-steps"><summary>{t.cardSteps}</summary><ol>{step.task.steps.map((each, i) => <li key={i}><Prose text={keepMai(each[locale])}/></li>)}</ol></details>}
+          {step.task && step.task.steps.length > 0 && <details className="lf-brief-steps"><summary><ChevronRight className="lf-brief-steps-mark" size={20} strokeWidth={2.25} aria-hidden="true"/>{t.cardSteps}</summary><ol>{step.task.steps.map((each, i) => <li key={i}><Prose text={keepMai(each[locale])}/></li>)}</ol></details>}
           {step.source && <p className="py-source trace-help"><span>{step.source[locale]}</span>{step.phase === 'challenge' && <span className="py-hard"><Star size={16} strokeWidth={2.4} aria-hidden="true"/>{t.hardest}</span>}</p>}
         </TaskBrief>
         {introCard}

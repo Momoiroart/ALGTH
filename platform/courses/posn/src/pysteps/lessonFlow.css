@@ -31,14 +31,25 @@
    ~700 px of blank zone at 1920). Stacked screens skip it: the button sits right above the task. */
 .lf-trace-wait { display: none; }
 @media (min-width: 1280px) {
-  .lf-trace-wait { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; min-height: 200px; margin: 16px 0 0; padding: 24px; border: 2px dashed var(--color-border); border-radius: var(--radius-card); color: var(--color-muted); font-size: var(--type-body); line-height: var(--leading-body); text-align: center; text-wrap: pretty; }
-  .lf-trace-wait svg { flex: none; color: var(--color-primary); }
+  /* The wait fills the rest of the zone (Relief 14 Nov P1 #10: zone 1 half empty at 1920 and 1440): the line that says
+     what to press, then the empty boxes and output the run will fill, in the places they take once it runs. */
+  .py-player[data-flow][data-flow][data-flow] .kit-workspace-zone[data-zone=trace] .kit-zone-body:has(.lf-trace-wait) { display: flex; flex-direction: column; }
+  .py-player[data-flow][data-flow][data-flow] .lf-program:has(> .lf-trace-wait) { display: flex; flex: 1 0 auto; flex-direction: column; }
+  .lf-trace-wait { display: flex; flex: 1 0 auto; flex-direction: column; justify-content: center; gap: 24px; margin: 16px 0 0; padding: 24px; border: 2px dashed var(--color-border); border-radius: var(--radius-card); }
+  .lf-trace-wait-say { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0; color: var(--color-muted); font-size: var(--type-body); line-height: var(--leading-body); text-align: center; text-wrap: pretty; }
+  .lf-trace-wait-say svg { flex: none; color: var(--color-primary); }
+  .lf-trace-preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .lf-trace-preview .py-output h3 { margin: 0 0 8px; font-size: var(--type-body); line-height: var(--leading-body); }
 }
 .py-player[data-flow][data-flow][data-flow] .py-runner.kit-runner { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; margin: 0; padding: 0; border: 0; background: none; box-shadow: none; }
 .py-player[data-flow][data-flow][data-flow] .kit-runner .py-runner-side { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; min-width: 0; }
 /* The runner's Back / Step / Reset live in the trace zone's foot, always in reach while the code scrolls. */
 .lf-trace-foot .py-runner-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; }
 .lf-trace-foot .trace-btn { min-height: var(--target-size); font-size: var(--type-body); }
+/* A code step's replay (Back / Play / Next and the line that runs next) sits here too, under the code it steps through. */
+.lf-trace-foot .pc-replay-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+.lf-trace-foot .pc-replay-row .pc-replay { display: flex; flex-wrap: wrap; gap: 8px; }
+.lf-trace-foot .pc-replay-row .py-runner-now { flex: 1 1 200px; min-width: 0; margin: 0; font-size: var(--type-body); line-height: var(--leading-body); }
 .kit-zone-foot:has(> .lf-trace-foot:empty) { display: none; }
 
 .lf-answer { min-width: 0; border-radius: var(--radius-card); }
@@ -72,16 +83,6 @@
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-replay { display: flex; flex-wrap: wrap; gap: 8px; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-replay > .trace-btn { flex: 1 1 auto; justify-content: center; padding-inline: 12px; }
 .lf-stage .kit-stage-foot { display: flex; flex-direction: column; gap: 12px; }
-/* Where the kit lets the foot scroll (half the stage), the foot may take all but the canvas's 300 px and the head, so on a
-   1440 × 900 screen Pong's card, the result, the replay and the run line show whole, with no scroll. */
-@media (min-width: 1280px) {
-  .lf-stage .kit-stage-foot { max-height: max(50%, 100% - 348px); }
-}
-/* A short laptop (1366 × 768): the canvas gives up to 100 px so the replay buttons never sit half cut at the foot. */
-@media (min-width: 1280px) and (max-height: 800px) {
-  .lf-stage .kit-stage-canvas { min-height: 200px; }
-  .lf-stage .kit-stage-foot { max-height: max(50%, 100% - 248px); }
-}
 /* One counter per screen: the step heading says "Question 6 of 8", so the trail keeps its dots but not its own count. */
 .lf-stage .trek-count { display: none; }
 .lf-result { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -118,6 +119,12 @@
 /* P1·B: while the editor chunk loads, its skeleton holds at least the editor's own space, so on a stacked screen the trace zone
    is already at its full height and the task and stage below do not jump down when the editor lands (measured at 375: 0.124). */
 .py-player[data-flow][data-flow][data-flow] .lf-code > .kit-skeleton[data-shape=code] { min-height: clamp(360px, 58dvh, 640px); align-content: start; }
+/* Below 1280 the trace zone is at most 520 px high (lesson-shell.css), so the editor takes less of it and its foot shows
+   inside the zone (Relief 14 Nov P1 #11: cut at the zone foot at 768). */
+@media (max-width: 1279px) {
+  .py-player[data-flow][data-flow][data-flow] .lf-code .pc-editor .block-editor-space { height: clamp(300px, 40dvh, 400px); min-height: 300px; }
+  .py-player[data-flow][data-flow][data-flow] .lf-code > .kit-skeleton[data-shape=code] { min-height: clamp(300px, 40dvh, 400px); }
+}
 
 /* The task, kept in view in the dock while its card is scrolled away. */
 .lf-dock-task { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-align: start; }
@@ -130,7 +137,24 @@
 .py-player[data-flow][data-flow][data-flow] .lesson-flow code { font-size: 1em; }
 .py-player[data-flow][data-flow][data-flow] .lesson-flow .py-choice label > code { font-size: var(--type-body); }
 .py-player[data-flow][data-flow][data-flow] .lesson-flow .trace-btn { font-size: var(--type-body); }
-.py-player[data-flow][data-flow][data-flow] .lesson-flow [role=tab] { font-size: var(--type-body); }
+.py-player[data-flow][data-flow][data-flow] .lesson-flow [role=tab] { font-size: var(--type-body); line-height: var(--leading-body); }
+/* Thai lines keep their room (Relief 14 Nov P1 #8: the hint tabs sat at 1.2, the result's note at 1.45; design.md: body
+   never under 1.5, headings at least 1.35). */
+.py-player[data-flow][data-flow][data-flow] .lf-result .py-verdict-bubble { line-height: var(--leading-body); }
+.py-player[data-flow][data-flow][data-flow] .lf-result .py-verdict-line { line-height: 1.4; }
+.py-player[data-flow][data-flow][data-flow] .lesson-flow .pc-goal :is(code, kbd) { line-height: var(--leading-body); }
+.py-player[data-flow][data-flow][data-flow] .lesson-flow .block-editor :is(.blocklyTreeLabel, .blocklyToolboxCategoryLabel) { line-height: var(--leading-body); }
+.py-player[data-flow][data-flow][data-flow] .lf-result .py-run h3 { font-size: var(--type-body); line-height: var(--leading-body); }
+.lf-trace-preview .py-output pre { font-size: var(--type-body); line-height: var(--leading-body); }
+/* Learner targets are 48 px (Relief 14 Nov P1 #9: Start from the beginning and Back to where I was at 44, Show the steps at 46). */
+.py-player[data-flow][data-flow][data-flow] .py-past .trace-btn { min-height: 48px; }
+.py-player[data-flow][data-flow][data-flow] .lf-brief-steps summary { min-height: 48px; display: flex; align-items: center; gap: 8px; list-style: none; }
+/* Our chevron in place of the browser's triangle; it turns down when the steps are open. */
+.lf-brief-steps summary::-webkit-details-marker { display: none; }
+.lf-brief-steps-mark { flex: none; color: var(--color-primary); transition: transform var(--duration-quick) var(--ease-out); }
+.lf-brief-steps[open] .lf-brief-steps-mark { transform: rotate(90deg); }
+@media (prefers-reduced-motion: reduce) { .lf-brief-steps-mark { transition: none; } }
+:root[data-motion=calm] .lf-brief-steps-mark { transition: none; }
 .py-player[data-flow][data-flow][data-flow] .lesson-flow .trace-help { font-size: var(--type-body); line-height: var(--leading-body); }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game :is(h3, span, li, p) { font-size: var(--type-body); }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .stage3d-tag { font-size: var(--type-body); }

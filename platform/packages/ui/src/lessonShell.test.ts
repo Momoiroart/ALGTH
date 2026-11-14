@@ -117,9 +117,18 @@ describe('the lesson shell sheet', () => {
   it('uses tokens only: no raw colour and no gradient', () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i); expect(css).not.toMatch(/rgba?\(|hsla?\(|gradient\(/);
   });
-  it('keeps the top bar 56 px and its inside as wide as the zones (at most 1880 px)', () => {
-    expect(rule('.kit-topbar')).toContain('height: 56px'); expect(rule('.kit-topbar-in')).toContain('max-width: 1880px');
-    expect(rule('.kit-workspace')).toContain('max-width: 1880px');
+  it('keeps the top bar 56 px and its inside as wide as the zones (at most 1680 px, the kit width; Relief 14 Nov P1 #4)', () => {
+    expect(rule('.kit-topbar')).toContain('height: 56px'); expect(rule('.kit-topbar-in')).toContain('max-width: 1680px');
+    expect(rule('.kit-workspace')).toContain('max-width: 1680px');
+  });
+  it('keeps the stage canvas in the 240-340 px band at every size (Relief 14 Nov P1 #3)', () => {
+    const stage = readFileSync(new URL('./stage.css', import.meta.url), 'utf8');
+    const base = stage.slice(stage.indexOf('\n.kit-stage-canvas {'), stage.indexOf('}', stage.indexOf('\n.kit-stage-canvas {')));
+    expect(base).toContain('min-height: 240px; max-height: 340px');
+    // No later rule lifts the cap or lowers the floor (the old desktop rule had flex: 1 and min-height 300, the posn sheet 200).
+    expect(stage).not.toMatch(/\.kit-stage-canvas \{[^}]*(flex: 1;|max-height: none|min-height: (?!240px))/);
+    const flow = readFileSync(new URL('../../../courses/posn/src/pysteps/lessonFlow.css', import.meta.url), 'utf8');
+    expect(flow).not.toMatch(/kit-stage-canvas \{[^}]*(min|max)-height/);
   });
   it('keeps whatever sits in a zone inside its scroll (the body is their containing block)', () => {
     expect(rule('.kit-zone-body')).toMatch(/position: relative;[^}]*overflow: auto/);

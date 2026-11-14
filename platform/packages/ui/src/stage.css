@@ -4,13 +4,14 @@
 .kit-stage-head { display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px; border-bottom: 1px solid var(--color-border); }
 .kit-stage-title { flex: 1; min-width: 0; margin: 0; font-family: var(--font-display); font-size: var(--type-body); font-weight: 800; line-height: 1.5; }
 .kit-stage-status { flex: none; padding: 2px 10px; border-radius: var(--radius-chip); background: var(--color-fits-bg); color: var(--color-fits); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; }
-/* Tablets and phones: a fixed band of 240-340 px. Desktop (1280+): the canvas takes what the zone has left. */
-.kit-stage-canvas { position: relative; flex: none; height: clamp(240px, 42vw, 340px); background: var(--island-desert-soft); overflow: hidden; }
+/* The canvas stays in the plan's band of 240-340 px at every size (Relief 14 Nov P1 #3). Tablets and phones: by width. */
+.kit-stage-canvas { position: relative; flex: none; height: clamp(240px, 42vw, 340px); min-height: 240px; max-height: 340px; background: var(--island-desert-soft); overflow: hidden; }
 .kit-stage-canvas > canvas, .kit-stage-canvas > :first-child { display: block; width: 100%; height: 100%; }
 @media (min-width: 1280px) {
-  .kit-stage-canvas { flex: 1; height: auto; min-height: 300px; }
-  /* The result under the stage scrolls in its own half, so a long answer never pushes the stage away. */
-  .kit-stage-foot { flex: none; max-height: 50%; overflow: auto; overscroll-behavior: contain; }
+  /* Desktop: 340 px, giving way to 240 px on a short screen; the result under it takes the rest of the zone and scrolls
+     there, so a long answer never pushes the stage away. */
+  .kit-stage-canvas { flex: 0 1 340px; height: auto; }
+  .kit-stage-foot { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
 }
 .kit-stage-foot:empty { display: none; }
 .kit-stage-loading { position: absolute; inset: 0; display: grid; place-items: center; background: var(--island-desert-soft); }

@@ -18,7 +18,7 @@ import { LessonLoading, lessonLoadingCopy } from '@algorithmics/posn/loading';
 import { useStudentCopy } from './copy';
 import { awardSpoken, LessonCelebration, LessonFinished, type Award } from './LessonCelebration';
 import { backLink, courseMapKey, finishStep, useCourseMap } from './courseMap';
-import { finishScope, freshMap, isMastered, lessonLink, moduleFinish } from './courseMapModel';
+import { finishScope, freshMap, isMastered, lessonLink, moduleFinish, topBarNext } from './courseMapModel';
 import { LessonBurst, ModuleBurst } from './v2/Bursts';
 import { players, type Evidence, type PlayerModule } from './players';
 
@@ -227,6 +227,7 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   const [doneAt, setDoneAt] = useState(0);
   const finishedAs = saved.progress?.status === 'completed' ? (isMastered(saved.progress) ? 'mastered' : 'completed') : null;
   // Also when the lesson's link carries no topic (a bare URL): Back then still finds its lesson list (Relief 01:58 P3).
+  const kitBar = saved.kind === 'trace' && HKICO_LESSON.test(saved.slug);
   const map = useCourseMap({ enabled: !!award || !!finishedAs || !params.get('unit') });
   const picked = params.get('class') ?? '';
   const { next, classId, topic } = finishStep(map, doneAt, picked, saved.id);
@@ -352,13 +353,14 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   const back = backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') });
   // One place for the lesson's steps (the player portals its stepper into it), in whichever header this lesson has.
   const stepsSlot = <div className="lesson-steps" ref={setSteps}/>;
-  const more = <details className="lesson-more"><summary aria-label={t.lessonMore} data-cue="select"><Ellipsis size={22} aria-hidden="true"/></summary><div><LessonSoundToggle/><TourHelp lesson/></div></details>;
+  const more = <details className="lesson-more"><summary aria-label={t.lessonMore} data-cue="select"><Ellipsis size={22} strokeWidth={2.25} aria-hidden="true"/></summary><div><LessonSoundToggle/><TourHelp lesson/></div></details>;
   // P1 rebuild (mock/t1-lesson.png): an HKICO lesson gets the kit's 56 px top bar: Exit lesson, the island badge with the
   // title, the steps in the middle, then Saved, More and (once there is one) Next lesson.
-  const kitBar = saved.kind === 'trace' && HKICO_LESSON.test(saved.slug);
-  // Next lesson stays in the bar (the mock's right end); it opens once this lesson is finished, locked until then.
-  const barNext = next.kind !== 'next' ? null : award || finishedAs
+  // Next lesson stays in the bar (the mock's right end): locked until this lesson is finished, then open (topBarNext).
+  const barState = topBarNext(!!(award || finishedAs), next);
+  const barNext = barState === 'open' && next.kind === 'next'
     ? <Link className="lf-btn lf-btn-main kit-next" data-cue="select" to={lessonLink(next.lesson.id, classId, next.lesson)}><span className="lf-btn-label">{t.nextLesson}</span><span className="lf-btn-icon" aria-hidden="true"><ChevronRight size={20} strokeWidth={2.25}/></span></Link>
+    : barState === null ? null
     : <button type="button" className="lf-btn kit-next" aria-disabled="true" aria-describedby={`${saved.id}-next-locked`}><span className="lf-btn-icon" aria-hidden="true"><Lock size={18} strokeWidth={2.25}/></span><span className="lf-btn-label">{t.nextLesson}</span><span id={`${saved.id}-next-locked`} className="lesson-sr-only">{t.nextLocked}</span></button>;
   const header = kitBar
     ? <LessonTopBar label={t.lessonBar}

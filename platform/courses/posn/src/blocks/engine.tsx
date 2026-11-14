@@ -95,10 +95,17 @@ export function toolboxFor(look: BlockLook, locale: Locale): Blockly.utils.toolb
 
 /** Where a loaded program sits: in the middle, or (P1, the lesson flow) from its first block when it is wider or taller than
  *  the editor, so a phone shows where the program starts and not its middle. */
+const FIT_FLOOR = 1.1;
 function place(workspace: Blockly.WorkspaceSvg, box: HTMLElement): void {
   workspace.scrollCenter();
   if (!box.closest('[data-flow]')) return;
-  const metrics = workspace.getMetricsManager(); const content = metrics.getContentMetrics(); const view = metrics.getViewMetrics();
+  const metrics = workspace.getMetricsManager(); let content = metrics.getContentMetrics(); let view = metrics.getViewMetrics();
+  // A program wider than the editor first gets smaller, down to 1.1 (block words stay 16 px), so a whole line shows
+  // (Relief 14 Nov P1 #11: "with message" ran past the edge at 1440 and 375). Past that it scrolls from its start.
+  if (content.width > view.width - 32 && workspace.scale > FIT_FLOOR) {
+    workspace.setScale(Math.max(FIT_FLOOR, workspace.scale * (view.width - 32) / content.width));
+    workspace.scrollCenter(); content = metrics.getContentMetrics(); view = metrics.getViewMetrics();
+  }
   const wide = content.width > view.width - 32; const tall = content.height > view.height - 32;
   if (wide || tall) workspace.scroll(wide ? 16 - content.left : workspace.scrollX, tall ? 16 - content.top : workspace.scrollY);
 }

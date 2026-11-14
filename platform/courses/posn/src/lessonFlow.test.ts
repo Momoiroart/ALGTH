@@ -34,9 +34,13 @@ describe('P1 lesson flow', () => {
     expect(renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: hkicoPy1L1, locale: 'en' }))).not.toContain('lf-trace-wait');
     for (const locale of ['en', 'th'] as const) {
       const page = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: hkicoPy1L1, locale, initialCode }));
-      const wait = page.match(/<p class="lf-trace-wait">(.*?)<\/p>/)?.[1] ?? '';
+      const wait = page.match(/<p class="lf-trace-wait-say">(.*?)<\/p>/)?.[1] ?? '';
       expect(wait, locale).toContain(locale === 'en' ? 'Press &quot;See it run&quot;' : 'กด &quot;ดูโปรแกรมทำงาน&quot;');
       expect(wait, locale).toContain('aria-hidden="true"');
+      // ...and shows the empty boxes and output the run will fill, so the zone is not half empty (Relief 14 Nov P1 #10).
+      const preview = page.slice(page.indexOf('<div class="lf-trace-preview">'));
+      expect(preview, locale).toMatch(/^<div class="lf-trace-preview"><section class="kit-watch"[^>]*><p class="kit-watch-title">[^<]+<\/p><p class="kit-watch-empty">/);
+      expect(preview, locale).toContain('<div class="py-output"><h3>');
     }
   });
 });

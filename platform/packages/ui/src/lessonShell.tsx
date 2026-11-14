@@ -3,7 +3,7 @@
 // side tray. Learned from navbar.gallery "Contextual Stepper Top Bar" (02-components-sections 1.1) and loadmo.re
 // "Elastic Progress Stepper" (03-motion-texture 1); rebuilt in Lantern Isles tokens, no outside code.
 // Every word comes in as a prop; the kit holds no copy.
-import { useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import './kit-base.css';
 import './lesson-shell.css';
@@ -131,18 +131,52 @@ export interface ZonePanelProps {
   meta?: ReactNode;
   /** The zone's own buttons (trace controls, the action bar). Always at the foot of the zone. */
   footer?: ReactNode;
+  /** "More below": shown on a button at the body's foot while the body has more to scroll to (Relief 14 Nov P1 #11).
+   *  A press scrolls the body on by most of a screen. Leave it out and the zone has no hint. */
+  more?: string;
   children: ReactNode;
 }
-export function ZonePanel({ id, title, icon, meta, footer, children }: ZonePanelProps) {
+export function ZonePanel({ id, title, icon, meta, footer, more, children }: ZonePanelProps) {
+  const head = <header className="kit-zone-head">
+    {icon && <span className="kit-zone-icon" aria-hidden="true">{icon}</span>}
+    <h2 className="kit-zone-title" id={`${id}-title`}>{title}</h2>
+    {meta && <span className="kit-zone-meta">{meta}</span>}
+  </header>;
   return <section className="kit-zone" aria-labelledby={`${id}-title`}>
-    <header className="kit-zone-head">
-      {icon && <span className="kit-zone-icon" aria-hidden="true">{icon}</span>}
-      <h2 className="kit-zone-title" id={`${id}-title`}>{title}</h2>
-      {meta && <span className="kit-zone-meta">{meta}</span>}
-    </header>
-    <div className="kit-zone-body">{children}</div>
+    {head}
+    {more ? <ZoneScroll more={more}>{children}</ZoneScroll> : <div className="kit-zone-body">{children}</div>}
     {footer && <div className="kit-zone-foot">{footer}</div>}
   </section>;
+}
+
+/** The zone body with its "More below" button: the button shows only while the body can scroll further down. It is a
+ *  real button (keyboard and screen reader) and leaves the tab order once the body is at its end. */
+function ZoneScroll({ more, children }: { more: string; children: ReactNode }) {
+  const body = useRef<HTMLDivElement>(null);
+  const [below, setBelow] = useState(false);
+  useEffect(() => {
+    const el = body.current; if (!el) return;
+    const check = () => setBelow(el.scrollHeight - el.clientHeight - el.scrollTop > 24);
+    check();
+    el.addEventListener('scroll', check, { passive: true });
+    const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check);
+    sizes?.observe(el); for (const child of Array.from(el.children)) sizes?.observe(child);
+    const added = typeof MutationObserver === 'undefined' ? null : new MutationObserver(() => { check(); for (const child of Array.from(el.children)) sizes?.observe(child); });
+    added?.observe(el, { childList: true, subtree: true });
+    return () => { el.removeEventListener('scroll', check); sizes?.disconnect(); added?.disconnect(); };
+  }, []);
+  const go = () => {
+    const el = body.current; if (!el) return;
+    const calm = document.documentElement.dataset.motion === 'calm' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    el.scrollBy({ top: Math.round(el.clientHeight * 0.8), behavior: calm ? 'auto' : 'smooth' });
+  };
+  return <div className="kit-zone-scroll" data-more={below ? '' : undefined}>
+    <div ref={body} className="kit-zone-body">{children}</div>
+    <button type="button" className="kit-zone-more" onClick={go} hidden={!below}>
+      <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 7.5l5 5 5-5"/></svg>
+      <span>{more}</span>
+    </button>
+  </div>;
 }
 
 export interface SideTrayProps {

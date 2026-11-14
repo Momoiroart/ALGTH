@@ -113,6 +113,18 @@ export function finishNext(lessons: MapLesson[] | undefined, finishedId: string)
 }
 
 /**
+ * The lesson top bar's Next lesson (P1, mock/t1-lesson.png): locked until the lesson is finished, whatever the map knows
+ * (before the finish the next lesson is locked on the map, or the map is not asked for at all). After the finish it opens
+ * on a next lesson, stays locked while the map loads or the next lesson waits, and goes when the course is done or the
+ * map does not hold this lesson (Relief 14 Nov 07:51 P1 #1).
+ */
+export function topBarNext(finished: boolean, next: FinishNext): 'open' | 'locked' | null {
+  if (!finished) return 'locked';
+  if (next.kind === 'next') return 'open';
+  return next.kind === 'courseDone' || next.kind === 'unknown' ? null : 'locked';
+}
+
+/**
  * The course map the next step may use. After a finish on this visit (finishedAt: when complete_lesson answered), only a
  * map loaded since then, never the map from before the finish (>=: a coarse browser clock can stamp both in the same
  * tick). Once there, it stays in use through later refetches and after a failed one, so the next step does not blink

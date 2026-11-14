@@ -158,7 +158,9 @@ export interface CodeTaskProps {
   band?: boolean;
   /** The lesson flow screen (P1): Run and Check carry a verb and its object, and the one primary button is marked
    * data-main-action, so the dock holds the screen's one main button. Absent: the labels and the markup stay as they were. */
-  flow?: { run: string; check: string; result?: HTMLElement | null };
+  /** P1 lesson flow: the main buttons' words, the result's place, and the replay's place (the trace zone's foot: Back /
+   *  Play / Next sit under the code they step through, not under the stage; Relief 14 Nov P1 #10). */
+  flow?: { run: string; check: string; result?: HTMLElement | null; replay?: HTMLElement | null };
   /** REWORK + master mix (Relief 31 Oct 07:02 must 2): the task card's place beside Done when for the goal line. */
   goalSlot?: HTMLElement | null;
 }
@@ -648,16 +650,17 @@ export function CodeTask(props: CodeTaskProps) {
     {helpExtra}
     {plan && <div className="pc-hint-tab"><h3>{t.hintSkeleton}</h3><p className="trace-help">{t.skeletonHow}</p><Program code={plan} label={t.hintSkeleton}/></div>}
   </BandHint>;
+  const replayOut = props.flow?.replay ?? null;
   const actions = (
     <div className={blocks ? 'py-actions pc-actions pc-run-row' : 'py-actions pc-actions'}>
       {bandHint}
       {!props.flow && runButton}
       {!props.flow && <>{!checkUp && checkButton}{notYet}{engine.Sandbox && <engine.Sandbox code={code} locale={locale}/>}{!blocks && replay}</>}
       {/* P1: in the lesson flow the main button is always the last one, so the next thing to do is always in the same place. */}
-      {props.flow && <>{engine.Sandbox && <engine.Sandbox code={code} locale={locale}/>}{!blocks && replay}{!runFirst && runButton}{!checkUp && checkButton}{runFirst && runButton}{notYet}</>}
+      {props.flow && <>{engine.Sandbox && <engine.Sandbox code={code} locale={locale}/>}{!blocks && !replayOut && replay}{!runFirst && runButton}{!checkUp && checkButton}{runFirst && runButton}{notYet}</>}
     </div>
   );
-  const stage = <>{game}{blocks && replay}</>;
+  const stage = <>{game}{blocks && !replayOut && replay}</>;
   // P1: in the lesson flow the result sits beside the work, in the same place as every other step's result.
   const resultBox = props.flow?.result ? createPortal(verdictBox, props.flow.result) : verdictBox;
 
@@ -727,6 +730,7 @@ export function CodeTask(props: CodeTaskProps) {
       <p className="py-sr" role="status" aria-live="polite" id={`${id}-ev-say`}>{runEv && !running && evNow ? (engine.stageSays ? (ribbon === 'run' ? ribbonText : '') : runEv.sentence) : ''}</p>
       {!blocks && (bar ? (props.flow ? <>{createPortal(actions, bar)}{resultBox}</> : createPortal(<>{actions}{verdictBox}</>, bar)) : <>{actions}{verdictBox}</>)}
       {props.game && createPortal(stage, props.game)}
+      {replayOut && replay && createPortal(<div className="pc-replay-row">{replay}</div>, replayOut)}
       {checkUp && checkButton && createPortal(checkButton, props.checkSlot!)}
       {band && props.goalSlot && goalLine && createPortal(goalLine, props.goalSlot)}
       {props.beat && steps && run && !running && createPortal(<SceneBeat code={shownCode} steps={steps} at={runner.at} t={t} layout={props.beatLayout} error={failed}/>, props.beat)}
