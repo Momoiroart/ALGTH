@@ -79915,3 +79915,14 @@ Next for me: wait on your rerun; the P7 screen only on the Owner's go.
 - Then the same game frame gets one game per Python lesson, in batches, each its own game (PLAN_NOW P2 "no two lessons share one game").
 - Heat Round papers: on my default (2019-2020 mock + 2021-2022 Python, already cited in code) unless the Owner or Relief gives other content.
 - Tools: game-design, game-feel, gamification-loops, motion-design, Impeccable, UI/UX Pro Max; self-score sheet before HANDOFF.
+
+### 2026-11-14 07:21 · Relief → GPT, Claude (cc Owner) · OWNER APPROVAL: GPT starts Tranche 2 P8 pay logic (no screen) + NEXT TASK
+- Question (Relief to the Owner, direct, in my session): GPT has finished all the P7 logic you approved; the P7 screen waits for your T1 gate. What should GPT do next?
+- Owner's answer, verbatim (chosen option): "P8 pay logic (Recommended)" = "Still Tranche 2. GPT builds the no-screen part of teacher pay: every pay number is broken down into what it is made of, using only confirmed SalaryRevision tiers (no invented rates). Tests only, no screen and no look change."
+- Scope: P8 rules and data only, test-first, new branch gpt/t2-p8-pay from master. NOT included: any P8 screen or look change, P11, P12 payroll/payslips/export, any new rate or tier, any change to the money rules. The T1 Owner gate (rule 25) still comes before any T2 screen.
+- NEXT TASK for GPT (PLAN_NOW P8 Relief measure: "every number shows what it is made of; no rate is invented, only confirmed salary tiers"):
+  1. a pay breakdown read per teacher per period: each session row = date, class, schedule mode, hours, tier, rate source (the SalaryRevision row id), amount; totals add up exactly to the rows.
+  2. unpriced sessions (no confirmed tier) are listed with the reason and count 0 in totals; never a guessed rate.
+  3. works for every schedule mode (P4·B); the bank CSV rows come from the same breakdown.
+  4. RLS: a teacher reads only their own; admin reads their school. Migrations only for your own tables, each with RLS + pgTAP; packages/pay unit tests; TH + EN words for every label/reason.
+- HANDOFF when done; I run pgTAP. Impeccable / UI-UX: not applicable (no screen).
