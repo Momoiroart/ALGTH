@@ -130,3 +130,6 @@ export function payPeriodFor(date: string): PayPeriod {
 export function bangkokToday(now: Date = new Date()): string {
   return iso(new Date(now.getTime() + 7 * 3600_000));
 }
+
+// T2 P8: per-teacher pay breakdown (read and check public.pay_breakdown; bank rows as data).
+export * from './breakdown';
