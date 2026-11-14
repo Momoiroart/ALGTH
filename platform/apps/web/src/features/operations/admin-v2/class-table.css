@@ -1,11 +1,15 @@
 .admin-class-table-view .class-browser-columns { display: none; }
-.admin-class-table-scroll { overflow-x: auto; max-width: 100%; scrollbar-color: var(--color-primary) var(--color-surface); }
+/* The table turns into stacked rows whenever its own box is under 760 px (phone, 640-700 px windows and tablets), where the five columns would squeeze teacher names. */
+.admin-class-table-scroll { container-type: inline-size; overflow-x: auto; max-width: 100%; scrollbar-color: var(--color-primary) var(--color-surface); }
 .admin-class-table { border-collapse: collapse; width: 100%; min-width: 620px; text-align: start; font-variant-numeric: tabular-nums; }
 .admin-class-table th, .admin-class-table td { text-align: start; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--color-border); }
 .admin-class-table thead { background: var(--color-primary-soft); }
 .admin-class-table thead th { font-size: 13px; font-weight: 700; }
 .admin-class-table tbody th { width: 34%; font-weight: 400; }
 .admin-class-table tbody th > span, .admin-class-table small, .admin-class-table td > span { display: block; }
+/* A status pill and a teacher chip keep the width of their words; the teacher name may wrap inside the chip, the count stays beside it. */
+.admin-class-table td > .ops-badge { display: inline-block; }
+.admin-v2 .admin-class-table .admin-course-chip { flex-wrap: nowrap; border-radius: var(--radius-control); }
 .admin-class-table small { margin-top: 4px; font-size: 13px; line-height: 1.6; }
 .admin-class-table th button { min-height: 44px; font-weight: 700; text-align: start; }
 .admin-class-table tbody tr[data-review="true"] { background: var(--color-primary-soft); }
@@ -16,7 +20,7 @@
 .admin-class-statuses strong { font-variant-numeric: tabular-nums; }
 @media (max-width: 639px) { .admin-class-statuses { padding: 16px 16px 0; } }
 
-@media (max-width: 639px) {
+@container (max-width: 759px) {
   .admin-class-table { min-width: 0; }
   .admin-class-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .admin-class-table tbody, .admin-class-table tbody tr, .admin-class-table tbody th, .admin-class-table td { display: block; width: auto; }
