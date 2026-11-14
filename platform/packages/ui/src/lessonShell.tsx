@@ -115,7 +115,19 @@ export interface LessonWorkspaceProps {
  *  mock's order: trace, task, stage. Each zone scrolls in its own area, so the page never jumps when a step runs. */
 export function LessonWorkspace({ label, trace, task, stage, wideTrace }: LessonWorkspaceProps) {
   const hasTrace = trace !== undefined && trace !== null && trace !== false;
-  return <div className="kit-workspace" role="group" aria-label={label} data-wide-trace={wideTrace && hasTrace ? '' : undefined} data-no-trace={hasTrace ? undefined : ''}>
+  // Under 1280 the task zone's action bar is fixed at the screen's foot and its height changes with the step (one row of
+  // buttons, two, a status line). The workspace keeps exactly that height free under its last zone (--kit-dock-h), so the
+  // stage's foot never ends under the bar and no empty paper stands above it (Relief 14 Nov P1 #8: a fixed 112 + 16 left
+  // ~108 px blank over a 100 px bar at 768, and hid 34 px under a 147 px bar at 375 EN).
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const workspace = box.current; const foot = workspace?.querySelector<HTMLElement>('.kit-workspace-zone[data-zone=task] .kit-zone-foot');
+    if (!workspace || !foot || typeof ResizeObserver === 'undefined') return;
+    const measure = () => workspace.style.setProperty('--kit-dock-h', `${Math.ceil(foot.getBoundingClientRect().height)}px`);
+    measure(); const watch = new ResizeObserver(measure); watch.observe(foot);
+    return () => { watch.disconnect(); workspace.style.removeProperty('--kit-dock-h'); };
+  }, []);
+  return <div ref={box} className="kit-workspace" role="group" aria-label={label} data-wide-trace={wideTrace && hasTrace ? '' : undefined} data-no-trace={hasTrace ? undefined : ''}>
     {hasTrace && <div className="kit-workspace-zone" data-zone="trace">{trace}</div>}
     <div className="kit-workspace-zone" data-zone="task">{task}</div>
     <div className="kit-workspace-zone" data-zone="stage">{stage}</div>

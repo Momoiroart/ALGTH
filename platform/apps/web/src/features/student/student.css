@@ -273,6 +273,17 @@
 .kit-topbar .lesson-more>summary:focus-visible{outline:3px solid var(--color-primary);outline-offset:var(--focus-offset)}
 .kit-topbar .lesson-more>div{position:absolute;inset-inline-end:0;top:calc(100% + 8px);z-index:40;display:grid;gap:8px;min-width:220px;padding:12px;border:1px solid var(--color-border);border-radius:var(--radius-card);background:var(--color-surface);box-shadow:var(--e3)}
 .kit-topbar .lesson-more .lesson-sound-toggle{min-height:48px;line-height:var(--leading-body,1.6)}
+/* P1 #8: below 768 the lesson bar takes the whole app bar, as the mock's phone bar (Exit, the badge, the steps): the
+   language list leaves the bar's right end and sits in More, with its word. From 768 it stays in the bar. */
+.kit-topbar .lesson-more-language{display:none}
+@media(max-width:767px){
+.app-topbar:has(>.topbar-page>.kit-topbar){padding-inline:0}
+.app-topbar:has(>.topbar-page>.kit-topbar)>.topbar-right{display:none}
+.kit-topbar .lesson-more-language{display:block;padding-top:8px;border-top:1px solid var(--color-border)}
+.kit-topbar .lesson-more-language .language-switch{justify-content:space-between;color:var(--color-ink);font-size:16px;line-height:1.5}
+.kit-topbar .lesson-more-language .language-switch>span{display:inline}
+.kit-topbar .lesson-more-language select{min-height:48px;min-width:112px}
+}
 /* The app bar on a learner page keeps 48 px targets too (Relief 14 Nov P1 #9: brand and Sign out were 44 high at 375). */
 .app-frame[data-learner-sound] .app-topbar :is(.brand,.account-signout){min-height:48px}
 /* ...and wide (P1 #3: the phone's icon-only Sign out was 46 wide), and the brand name keeps 16 px text on the lesson frame
@@ -287,8 +298,12 @@
 @media(min-width:1280px){
 .app-frame>.app-body>main.app-content:has(.kit-workspace){padding-block:0}
 .app-content .kit-workspace{--kit-topbar-height:57px}
-.app-frame:has(.kit-workspace) .app-footer{display:none}
 }
+/* Under 1280 the zones stack and the task dock is fixed at the screen's foot: the workspace keeps exactly the dock's
+   height under its last zone (lessonShell measures it), so nothing else is added below it (P1 #8: ~130 px of empty
+   paper at 768 from main's padding and the dev status line). */
+.app-frame>.app-body>main.app-content:has(.kit-workspace){padding-bottom:0}
+.app-frame:has(.kit-workspace) .app-footer{display:none}
 /* Student shell nav labels (Relief 13 Nov 09:01): 16px with a 1.4 line height at every width. Scoped to the student
    shell (its main carries data-learner), so the parent, teacher and admin menus keep their own rules. On a phone the
    five places share the bottom bar: a long Thai label (ตารางเรียน, โลกของฉัน) breaks between words onto a second line

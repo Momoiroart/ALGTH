@@ -110,9 +110,18 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
 /* Tablet: the six step dots need ~410 px; with the Exit, Saved and Next lesson words the bar left them ~240 and the dots ran
    over the words (768 capture, 14 Nov). The words leave the bar (still read out); the icons, the tick and the lock stay. */
 @media (min-width: 768px) and (max-width: 1023px) {
-  .kit-exit-label, .kit-topbar .kit-next .lf-btn-label, .kit-topbar .kit-save > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .kit-exit-label, .kit-topbar .kit-save > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .kit-exit { min-width: 48px; justify-content: center; padding: 0; }
-  .kit-topbar .kit-next { min-width: 48px; padding-inline: 12px; }
+}
+/* Under 1024 Next lesson leaves the bar: locked it was a lock with no word, read as a broken button (Relief 14 Nov P1 #8,
+   375 TH), and there is no room for its words beside the dots. The result tray's own Next lesson button carries it (the
+   Owner 28 Oct: the next lesson button in the verdict side). */
+@media (max-width: 1023px) {
+  .kit-topbar .kit-next { display: none; }
+  /* The end keeps its whole width (the save tick and More); the dots or the step line give way instead (fix 8 capture,
+     768 and 375 TH: the current step's longer Thai name squeezed the save ring to a sliver). */
+  .kit-topbar-end { min-width: max-content; }
+  .kit-topbar-end > * { flex: none; }
 }
 /* 1024-1365: the bar was 310-346 px for ~380 px of dots and the current step's name (fix 7 probe: at 1024 TH dot 1 ran under
    "Exit lesson"; at 1280, where the title comes back, dot 6 ran into "Saved"). The Saved word leaves the bar (its tick
@@ -121,9 +130,8 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
   .kit-topbar .kit-save > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (max-width: 767px) {
-  .kit-exit-label, .kit-topbar .kit-next .lf-btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .kit-exit-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .kit-exit { min-width: 48px; justify-content: center; padding: 0; }
-  .kit-topbar .kit-next { min-width: 48px; padding-inline: 12px; }
 }
 
 /* Save state: "Saved ✓". Spinner (an arc going round) -> full ring -> tick drawn in. Red ring, no tick, when not saved. */
@@ -230,7 +238,7 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
 /* Below 1280 the page scrolls through the zones, so the task zone's action bar is pinned to the lowest 120 px of the
    screen: always in view on a tablet, always in thumb reach on a phone. */
 @media (max-width: 1279px) {
-  .kit-workspace { padding-bottom: calc(var(--kit-dock-room, 112px) + 16px); }
+  .kit-workspace { padding-bottom: calc(var(--kit-dock-h, var(--kit-dock-room, 112px)) + 16px); }
   .kit-workspace-zone[data-zone=task] .kit-zone-foot { position: fixed; inset-inline: 0; bottom: 0; z-index: 25; max-height: 120px; padding-bottom: env(safe-area-inset-bottom); box-shadow: var(--e3); }
 }
 /* On a phone the bar is always the two rows the page keeps free for it (--kit-dock-room), its buttons centred in it. It
@@ -239,7 +247,7 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
   .kit-workspace-zone[data-zone=task] .kit-zone-foot { display: flex; flex-direction: column; justify-content: center; min-height: calc(var(--kit-dock-room, 112px) + 1px + env(safe-area-inset-bottom)); max-height: none; }
 }
 @media (max-width: 767px) {
-  .kit-workspace { padding: 8px 8px calc(var(--kit-dock-room, 112px) + 8px); gap: 12px; }
+  .kit-workspace { padding: 8px 8px calc(var(--kit-dock-h, var(--kit-dock-room, 112px)) + 8px); gap: 12px; }
   .kit-zone-body { padding: 12px; }
 }
 

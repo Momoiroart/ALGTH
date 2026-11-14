@@ -160,6 +160,20 @@ describe('the lesson shell sheet', () => {
   it('pins the action bar inside the lowest 120 px wherever the page scrolls (below 1280 px)', () => {
     expect(css).toMatch(/@media \(max-width: 1279px\) \{[^@]*\.kit-workspace-zone\[data-zone=task\] \.kit-zone-foot \{ position: fixed;[^}]*bottom: 0;[^}]*max-height: 120px/);
   });
+  it('keeps exactly the action bar\'s measured height free under the last zone (Relief 14 Nov P1 #8 foot gap)', () => {
+    expect(source).toContain(".kit-workspace-zone[data-zone=task] .kit-zone-foot");
+    expect(source).toMatch(/setProperty\('--kit-dock-h', `\$\{Math\.ceil\(foot\.getBoundingClientRect\(\)\.height\)\}px`\)/);
+    expect(source).toContain('new ResizeObserver(measure)'); expect(source).toContain("removeProperty('--kit-dock-h')");
+    expect(css).toContain('.kit-workspace { padding-bottom: calc(var(--kit-dock-h, var(--kit-dock-room, 112px)) + 16px); }');
+    expect(css).toContain('.kit-workspace { padding: 8px 8px calc(var(--kit-dock-h, var(--kit-dock-room, 112px)) + 8px); gap: 12px; }');
+  });
+  it('leaves Next lesson out of the bar below 1024 px, so no lock stands there without its word; the result tray carries it (Relief 14 Nov P1 #8)', () => {
+    expect(css).toMatch(/@media \(max-width: 1023px\) \{\s*\.kit-topbar \.kit-next \{ display: none; \}/);
+    // ... and the save ring keeps its size: the end of the bar never shrinks under its content there.
+    expect(css).toMatch(/@media \(max-width: 1023px\) \{[^@]*\.kit-topbar-end \{ min-width: max-content; \}\s*\.kit-topbar-end > \* \{ flex: none; \}/);
+    // No rule hides only the Next lesson word and keeps its lock.
+    expect(css).not.toMatch(/\.kit-next[^{]*\.lf-btn-label/);
+  });
   it('stops every moving part, by device and by app setting', () => {
     const calm = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
     for (const part of ['.kit-step[data-state=now] .kit-step-dot', '.kit-step[data-state=now] .kit-step-dot::after', '.kit-step[data-state=now] .kit-step-node', '.kit-save-ring', '.kit-save-tick', '.kit-tray', '.kit-tray-action > *']) {

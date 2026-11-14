@@ -191,6 +191,18 @@
   .py-player[data-flow][data-flow][data-flow] .lf-code .pc-editor .block-editor-space { height: clamp(260px, calc(100dvh - 560px), 640px); min-height: 260px; }
   .py-player[data-flow][data-flow][data-flow] .lf-code > .kit-skeleton[data-shape=code] { min-height: clamp(260px, calc(100dvh - 560px), 640px); }
 }
+/* The welcome-back note: in the task zone from 1280, where all three zones stand in view; above the zones below 1280,
+   where the task zone starts under the fold behind the fixed dock (Relief 14 Nov P1 #8). One copy shows at a time, so a
+   screen reader meets it once. */
+.lf-welcome-top { display: none; }
+@media (max-width: 1279px) {
+  .lf-welcome-top { display: block; padding: 16px 16px 0; }
+  .lf-welcome-top > .py-past[data-welcome] { margin: 0; }
+  .py-player[data-flow][data-flow][data-flow] .lf-step-body > .py-past[data-welcome] { display: none; }
+}
+@media (max-width: 767px) {
+  .lf-welcome-top { padding: 8px 8px 0; }
+}
 .py-player[data-flow][data-flow][data-flow] :is(.py-hints, .py-task-card-why) > summary { min-height: 48px; }
 .py-player[data-flow][data-flow][data-flow] .lf-brief-steps summary { min-height: 48px; display: flex; align-items: center; gap: 8px; list-style: none; }
 /* Our chevron in place of the browser's triangle; it turns down when the steps are open. */

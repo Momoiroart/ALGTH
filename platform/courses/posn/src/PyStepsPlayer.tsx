@@ -1208,6 +1208,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         </header>}</InSlot>
         {flowOn && step ? (
           <div className="lesson-flow" data-phase={step.phase}>
+            {/* Below 1280 the zones stand in one column and the task zone starts under the screen's fold, behind the fixed
+                dock, so the welcome-back note shows here, on top, instead (Relief 14 Nov P1 #8). CSS shows one copy only. */}
+            {welcomeBox && <div className="lf-welcome-top">{welcomeBox}</div>}
             <LessonWorkspace label={f.workspace} wideTrace={isCode && !!blocks} trace={traceZone} task={taskZone} stage={stageZone}/>
           </div>
         ) : (
