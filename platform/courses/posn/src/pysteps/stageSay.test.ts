@@ -26,8 +26,12 @@ describe('the stage keeps its whole canvas for the picture', () => {
     expect(player).toContain('const gameOn = lookup && !isCode && !showBeat && !seenNow;');
   });
 
-  it('lets Pong play the Check in the game: the verdict and its line go in as `react` (Relief 14 Nov P2 #2)', () => {
-    expect(player).toMatch(/react=\{verdict && say \? \{ key: verdict, mood: verdict\.correct && !shownTone \? 'right' : 'look', line: say \} : undefined\}/);
+  it('lets Pong play the Check in the game, and only a Check: every Check goes through judge, numbered (Relief 14 Nov P2 #2, r2 #8)', () => {
+    expect(player).toContain('react={stageReact(verdict, lastCheck, say, shownTone)}');
+    expect(player).toContain('const judge = (next: StepVerdict) => { setVerdict(next); setLastCheck(was => nextCheck(was, next)); };');
+    // Every verdict a Check gives goes through judge; only opening a step (an old verdict, no Check) sets it directly.
+    const direct = player.match(/setVerdict\((?!null\))[^)]/g) ?? [];
+    expect(direct.length).toBeLessThanOrEqual(2);
   });
 
   it('in the foot the line is in the flow (not the old absolute bubble) and uses the body type tokens', () => {

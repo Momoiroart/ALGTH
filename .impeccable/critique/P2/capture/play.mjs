@@ -47,6 +47,37 @@ const shot = async (s) => {
       const range = document.createRange(); range.selectNodeContents(v);
       return Math.round(r.getBoundingClientRect().right - 2 - range.getBoundingClientRect().right);
     }), 99)}`].join(' '))]);
+  // Relief P2 r2 #1, #2, #4, #6: overlaps (px² of the two boxes' common area; 0 = clear) and text that wrapped (lines > 1).
+  fits.push([`${s} cover`, await game.evaluate((el) => {
+    const r = (e) => { const b = e?.getBoundingClientRect(); return b && b.width ? b : null; };
+    const hit = (a, b) => (a && b ? Math.round(Math.max(0, Math.min(a.right, b.right) - Math.max(a.left, b.left)) * Math.max(0, Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top))) : 0);
+    const lines = (e) => { if (!e) return 0; const range = document.createRange(); range.selectNodeContents(e); return new Set([...range.getClientRects()].filter((x) => x.width > 1).map((x) => Math.round(x.top))).size; };
+    const line = r(el.querySelector('.kit-game-line'));
+    const next = r(el.querySelector('.kit-game-next'));
+    const pong = r(el.querySelector('.kit-game-pong'));
+    const result = r(el.querySelector('.kit-game-result'));
+    const pick = el.querySelector('.kit-game-pick');
+    const title = pick && r(pick.closest('.kit-game-card')?.querySelector('.kit-game-card-title'));
+    const say = el.querySelector('.kit-game-line-say');
+    const coin = r(el.querySelector('.kit-game-coin'));
+    const chipsRow = r(el.querySelector('.kit-game-chips'));
+    return [
+      `line/next ${hit(line, next)}`, `line/pong ${hit(line, pong)}`, `line/result ${hit(line, result)}`,
+      `result/pong ${hit(result, pong)}`, `result/next ${hit(result, next)}`, `pick/title ${hit(r(pick), title)}`,
+      `coin/card ${Math.max(0, ...[...el.querySelectorAll('.kit-game-card')].map((c) => hit(coin, r(c))))}`, `coin/pong ${hit(coin, r(el.querySelector('.kit-game-pong')))}`,
+      `coin/next ${hit(coin, next)}`, `coin/result ${hit(coin, result)}`, `coin/line ${hit(coin, line)}`,
+      // A chip taller than its row = the row was squeezed and cuts it (375 TH, round 3 self-score).
+      `chipsCut ${Math.max(0, ...[...el.querySelectorAll('.kit-game-chip')].map((c) => Math.round(c.getBoundingClientRect().height - (chipsRow?.height ?? 0))))}`,
+      `titleLines ${Math.max(0, ...[...el.querySelectorAll('.kit-game-card-title')].map(lines))}`,
+      `pickGap ${pick && title ? Math.round(title.top - r(pick).bottom) : '-'}`,
+      `resultLines ${lines(el.querySelector('.kit-game-result'))}`,
+      `valLines ${Math.max(0, ...[...el.querySelectorAll('.kit-game-val')].map(lines))}`,
+      `sayLines ${lines(say)}`, `scroll ${el.scrollHeight - el.clientHeight}`,
+      `yard ${Math.round(r(el.querySelector('.kit-game-yard'))?.width ?? 0)}x${Math.round(r(el.querySelector('.kit-game-yard'))?.height ?? 0)}`,
+      `widths result ${Math.round(result?.width ?? 0)} pong ${Math.round(pong?.width ?? 0)} next ${Math.round(next?.width ?? 0)}`,
+      `lineH ${Math.round(line?.height ?? 0)}`,
+    ].join(' ');
+  })]);
 };
 // The game stands in the stage on the steps without code; walk the step nodes until one shows it.
 const nodes = page.locator('.kit-step-node');
@@ -62,7 +93,8 @@ await shot('1-ask');
 await page.locator('.kit-game-card[data-side=own]').click();
 await page.waitForTimeout(300); await shot('2-walk');
 await page.waitForTimeout(1500); await shot('3-right');
-await game.locator('.kit-game-next').click(); await page.waitForTimeout(400);
+// A tap within 400 ms of Next round is held as a double tap (lookupSwapGuard), so wait past it.
+await game.locator('.kit-game-next').click(); await page.waitForTimeout(700);
 await page.locator('.kit-game-card[data-side=own]').click();
 await page.waitForTimeout(2600); await shot('4-wrong');
 await game.locator('.kit-game-next').click(); await page.waitForTimeout(600);

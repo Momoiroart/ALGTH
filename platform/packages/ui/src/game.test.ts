@@ -2,8 +2,11 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { describe, expect, it } from 'vitest';
-import { LookupGame, lookedIn, lookupSide, lookupTimeline, lookupTiming, lookupValue } from './game';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import {
+  LookupGame, lookedIn, lookupHold, lookupReactHold, lookupSide, lookupStand, lookupSwapGuard, lookupTapHeld, lookupTimeline,
+  lookupTiming, lookupValue, nextLabel,
+} from './game';
 import type { LookupCopy, LookupRound, SpriteSheet } from './game';
 
 const make = createElement as unknown as (type: unknown, props: object, ...children: unknown[]) => ReactElement;
@@ -11,7 +14,7 @@ const html = (type: unknown, props: object) => renderToStaticMarkup(make(type, p
 const css = readFileSync(new URL('./game.css', import.meta.url), 'utf8');
 
 const copy: LookupCopy = {
-  title: 'Logbook first', roundOf: (n, total) => `Round ${n} of ${total}`, looking: 'Logbook first…', notHere: 'not here',
+  title: 'Logbook first', roundOf: (n, total) => `Round ${n} of ${total}`, looking: 'Logbook firstâ€¦', notHere: 'not here',
   yourPick: 'Your pick', next: 'Next round', again: 'Play again', coin: '+5', coinName: '5 game coins', coins: (n) => `${n} coins`,
   cardName: (card, name) => `${card}, look for ${name}`, first: 'looked at first', second: 'looked at second',
 };
@@ -113,6 +116,79 @@ describe('LookupGame', () => {
     expect(locked).not.toContain('class="kit-game-row"');
     expect(locked).not.toContain("'red'");
     expect(locked).toContain('Opens after the Challenge.');
+  });
+});
+
+const out0 = () => html(LookupGame, { rounds: [sail], copy, sprite, calm: true });
+
+describe('round 3 (Relief 14 Nov P2 r2)', () => {
+  afterEach(() => { vi.useRealTimers(); });
+  it('#1: Pong stays in the middle when the yard is clear, else stands in the middle of the gap between result and Next', () => {
+    expect(lookupStand(1000, 53, 300, 800)).toBe(0);
+    // 375 EN: yard 317, result ends at 175, Next starts at 253: the middle (158.5) is under the chip.
+    expect(lookupStand(317, 53, 175, 253)).toBe(Math.round(214 - 158.5));
+    // No result chip (end 0) and Next at the far right: the middle is clear.
+    expect(lookupStand(317, 53, 0, 317)).toBe(0);
+    expect(css).toMatch(/\.kit-game\[data-phase=done\] \.kit-game-runner \{ transform: translateX\(calc\(-50% \+ var\(--stand, 0px\)\)\); \}/);
+    expect(css).toContain('left: calc(50% + 2.2em + var(--stand, 0px))');
+  });
+  it('#1: a short Next label for the phone yard, the long one kept as the button name', () => {
+    expect(renderToStaticMarkup(make('b', {}, nextLabel('Next round', 'Next')))).toBe(
+      '<b><span class="kit-game-next-long">Next round</span><span class="kit-game-next-short" aria-hidden="true">Next</span></b>');
+    expect(nextLabel('Next round')).toBe('Next round');
+    expect(css).toContain('.kit-game-next-short { display: none; }');
+    expect(css).toMatch(/@container \(max-width: 420px\) \{[\s\S]*\.kit-game-next-long \{ position: absolute;[^}]*clip-path: inset\(50%\)/);
+  });
+  it('#3: while Pong plays a Check, the round line (ask or lock line) stays under the Check line', () => {
+    const asking = html(LookupGame, { rounds: [sail], copy, sprite, calm: true, react: { key: 1, mood: 'right', line: 'Yes!' } });
+    expect(asking).toContain('<span class="kit-game-line-say">Yes!</span><span class="kit-game-line-round">Where is sail?</span>');
+    const locked = html(LookupGame, { rounds: [{ ...sail, locked: true, lockLine: 'Opens after the Challenge.' }], copy, calm: true, react: { key: 1, mood: 'look', line: 'Look again.' } });
+    expect(locked).toContain('<span class="kit-game-line-round">Opens after the Challenge.</span>');
+    expect(out0()).not.toContain('kit-game-line-round');
+  });
+  it('#7: a shown answer is neutral: Pong idles, no cheer, no look again', () => {
+    const shown = html(LookupGame, { rounds: [sail], copy, sprite, calm: true, react: { key: 3, mood: 'shown', line: 'Here it is.' } });
+    expect(shown).toContain('data-react="shown"');
+    expect(shown).toContain('data-clip="idle"');
+    expect(shown).not.toContain('data-clip="cheer"');
+    expect(shown).not.toContain('data-clip="look-again"');
+  });
+  it('#8: Pong holds a Check for lookupReactHold ms, then gives the line back; a new Check cancels the old hold', () => {
+    vi.useFakeTimers();
+    const heard = vi.fn();
+    lookupHold(7, heard);
+    vi.advanceTimersByTime(lookupReactHold - 1);
+    expect(heard).not.toHaveBeenCalled();
+    vi.advanceTimersByTime(1);
+    expect(heard).toHaveBeenCalledWith(7);
+    const later = vi.fn();
+    const cancel = lookupHold(8, later);
+    cancel();
+    vi.advanceTimersByTime(lookupReactHold * 2);
+    expect(later).not.toHaveBeenCalled();
+  });
+  it('#9: a tap within lookupSwapGuard ms of Next round / Play again is held, in play() and in again()', () => {
+    expect(lookupTapHeld(1000, 1000)).toBe(true);
+    expect(lookupTapHeld(1000 + lookupSwapGuard - 1, 1000)).toBe(true);
+    expect(lookupTapHeld(1000 + lookupSwapGuard, 1000)).toBe(false);
+    expect(lookupTapHeld(5, -Infinity)).toBe(false);
+    const src = readFileSync(new URL('./game.tsx', import.meta.url), 'utf8');
+    expect(src).toContain('if (pick || round.locked || lookupTapHeld(performance.now(), swapAt.current)) return;');
+    expect(src).toContain('const again = () => { if (!lookupTapHeld(performance.now(), swapAt.current)) go(0); };');
+  });
+  it('self-score 375 TH: chips never squeezed, the card title has the full width, the coin clear of Next', () => {
+    expect(css).toMatch(/\.kit-game-chips \{[^}]*min-height: min-content/);
+    expect(css).not.toMatch(/\.kit-game-card-head \{[^}]*padding-inline-end/);
+    expect(css).toMatch(/@container \(max-width: 420px\) \{[\s\S]*\.kit-game-coin \{ top: var\(--tuck\); left: auto; right: calc\(50% - var\(--stand, 0px\) \+ 2\.2em\); \}/);
+  });
+  it('#4, #6: the result chip and every value stay on one line', () => {
+    expect(css).toMatch(/\.kit-game-result \{[^}]*white-space: nowrap/);
+    expect(css).toMatch(/\.kit-game-val \{[^}]*white-space: nowrap/);
+  });
+  it('#5: the Thai ghost row keeps room for its tone marks and end vowel without growing the card', () => {
+    expect(css).toContain('.kit-game-row[data-state=miss] { padding-block: 2px 0; padding-inline-end: 14px; outline-offset: 0; }');
+    // Same height as a plain row (1px + 1px), so the reserved --slots room still fits.
+    expect(css).toMatch(/\.kit-game-row \{[^}]*padding: 1px 8px/);
   });
 });
 

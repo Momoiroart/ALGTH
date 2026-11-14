@@ -66,6 +66,8 @@ import './lesson-rework-motion.css';
 import './pysteps/hkico-stage.css';
 import { ActionDock, DockButton, LessonStepper, LessonWorkspace, LookupGame, SideTray, Skeleton, StageFrame, StepHeading, TaskBrief, VariableWatch, ZonePanel } from '@algorithmics/ui';
 import { logbookCopy, logbookRounds, pongSprite } from './pysteps/games/logbookFirst.ts';
+import { nextCheck, noCheck, stageReact } from './pysteps/stageReact';
+import type { LastCheck } from './pysteps/stageReact';
 import '@algorithmics/ui/lesson-flow.css';
 import './pysteps/lessonFlow.css';
 import { useLessonFlowMark, useLessonLayout } from './lessonLayout.ts';
@@ -225,6 +227,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [roundPassed, setRoundPassed] = useState(false);
   const [picked, setPicked] = useState<Set<string>>(first.view.picked); const [typed, setTyped] = useState(first.view.typed);
   const [verdict, setVerdict] = useState<StepVerdict | null>(first.view.verdict); const [busy, setBusy] = useState(false); const [problem, setProblem] = useState('');
+  // The verdict the child's own last Check gave, numbered: Pong in the stage game plays only a Check, never a verdict brought
+  // back by opening a step again (Relief 14 Nov P2 round 2 #8).
+  const [lastCheck, setLastCheck] = useState<LastCheck<StepVerdict>>(noCheck);
+  const judge = (next: StepVerdict) => { setVerdict(next); setLastCheck(was => nextCheck(was, next)); };
   const [hints, setHints] = useState(props.initialHints ?? 0); const [revealed, setRevealed] = useState(!!props.initialAnswerRevealed);
   const [saving, setSaving] = useState(false); const [saveError, setSaveError] = useState(false);
   const [cheer, setCheer] = useState(0);
@@ -526,8 +532,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       // A shown answer picked and checked is neutral: no right-answer sound (Relief O14 review).
       if (!(result.correct && shown)) cue(result.correct ? 'fits' : 'look');
       // Answering again is practice: nothing is saved, no points are shown (the first award stands), no pass is sent again.
-      if (past) { setVerdict({ ...result, awarded: 0 }); if (result.correct) setCheer(count => count + 1); else setWrong(count => count + 1); return; }
-      setVerdict(result);
+      if (past) { judge({ ...result, awarded: 0 }); if (result.correct) setCheer(count => count + 1); else setWrong(count => count + 1); return; }
+      judge(result);
       const nextAttempts = step.phase === 'challenge' ? attempts + 1 : attempts; setAttempts(nextAttempts);
       if (result.correct && step.phase === 'challenge' && openGates(savedRef.current.answers).length) { setBlocked(true); setCheer(count => count + 1); return; }
       // The draft keeps the run of the child's own pick, the rescue and the wrong tries, so a reload shows the step as it was.
@@ -564,11 +570,11 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     if (fromPast) {
       if (token !== viewToken.current) return;
       // HKICO R2: a narrow Check's verdict turns to the stage, as Run does (the run row is in the blocks pane).
-      toStage(); setVerdict({ correct: result.correct, awarded: 0, tries: 0 }); cue(result.correct ? 'fits' : 'look'); if (result.correct) setCheer(count => count + 1); return;
+      toStage(); judge({ correct: result.correct, awarded: 0, tries: 0 }); cue(result.correct ? 'fits' : 'look'); if (result.correct) setCheer(count => count + 1); return;
     }
     const current = step === lesson.steps[atRef.current];
     if (result.correct && step.phase === 'challenge' && openGates(savedRef.current.answers).length) {
-      if (current && !stash.current) { toStage(); setBlocked(true); setVerdict({ correct: true, awarded: result.awarded, tries: 0 }); cue('fits'); setCheer(count => count + 1); }
+      if (current && !stash.current) { toStage(); setBlocked(true); judge({ correct: true, awarded: result.awarded, tries: 0 }); cue('fits'); setCheer(count => count + 1); }
       return;
     }
     const latest = savedRef.current;
@@ -585,7 +591,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     if (current && stash.current) { stash.current = { ...stash.current, verdict: stepView(step, next).verdict }; return; }
     // A step practised before `at` (Relief 11:18): its late Check after the screen moved on is saved only.
     if (!current && token !== viewToken.current) return;
-    toStage(); setReopen(false); setVerdict({ correct: result.correct, awarded: result.awarded, tries: (latest.wrong[step.id] ?? 0) + 1 }); cue(result.correct ? 'fits' : 'look');
+    toStage(); setReopen(false); judge({ correct: result.correct, awarded: result.awarded, tries: (latest.wrong[step.id] ?? 0) + 1 }); cue(result.correct ? 'fits' : 'look');
     if (result.correct) { setCheer(count => count + 1); if (step.phase === 'challenge') await pass(next, nextAttempts); }
   };
   const codeShown = (awarded: number) => {
@@ -1174,7 +1180,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const gameOn = lookup && !isCode && !showBeat && !seenNow;
   const stageGame = lookup
     ? <LookupGame key={lesson.id} hidden={!gameOn} rounds={logbookRounds(locale, examOpen)} copy={logbookCopy(locale)} sprite={pongSprite}
-      react={verdict && say ? { key: verdict, mood: verdict.correct && !shownTone ? 'right' : 'look', line: say } : undefined}/> : null;
+      react={stageReact(verdict, lastCheck, say, shownTone)}/> : null;
   const stageZone = flowOn && step ? (
     <div className="lf-stage">
       <StageFrame label={f.stageZone} title={f.stageZone} more={f.moreBelow} footer={<>
