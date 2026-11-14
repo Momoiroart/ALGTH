@@ -109,7 +109,7 @@ html[data-lite] .sprite-stage-winstar{display:inline}
 .block-editor{isolation:isolate}
 /* Relief 14 Nov P1 #9: while blocks go on past the editor's right edge (engine.tsx markMore), the edge fades and a round
    arrow by the program's first lines says the line goes on; neither takes a tap, so a drag there still moves the canvas. */
-.block-editor[data-more-end]::after{content:"";position:absolute;inset-block:0;inset-inline-end:0;z-index:80;width:40px;background:linear-gradient(to right,transparent,color-mix(in srgb,var(--color-surface) 85%,transparent));pointer-events:none}
+.block-editor[data-more-end]::after{content:"";position:absolute;inset-block:0;inset-inline-end:0;z-index:80;width:40px;background:linear-gradient(to right,transparent,var(--color-surface));pointer-events:none}
 .block-editor-more{display:none}
 .block-editor[data-more-end]>.block-editor-more{position:absolute;top:20px;inset-inline-end:8px;z-index:81;display:grid;place-items:center;box-sizing:border-box;width:32px;height:32px;border:2px solid var(--color-primary);border-radius:50%;background:var(--color-surface);color:var(--color-primary);box-shadow:var(--e1);pointer-events:none}
 /* Stage FIX (Relief 20:41 #7, the stage mock): the Scratch look's category column, white and the full height, a coloured
