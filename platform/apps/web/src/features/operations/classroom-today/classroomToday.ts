@@ -135,7 +135,7 @@ export const CLASSROOM_REFUSALS = ['no-access', 'cancelled', 'not-started', 'pay
 export type ClassroomRefusal = typeof CLASSROOM_REFUSALS[number];
 
 export type ClassroomCall = 'classroom_today' | 'mark_attendance' | 'lock_attendance' | 'admin_set_attendance' | 'add_visitor'
-  | 'remove_visitor' | 'find_visitors' | 'set_homework_stars';
+  | 'remove_visitor' | 'find_visitors' | 'set_homework_stars' | 'pupil_lesson_steps';
 export type ClassroomRpc = (name: ClassroomCall, args: Record<string, unknown>) => Promise<{ data: unknown; error: unknown }>;
 export type ClassroomReply = { state: 'done'; data: unknown } | { state: 'refused'; reason: ClassroomRefusal } | { state: 'failed'; uncertain: true };
 
