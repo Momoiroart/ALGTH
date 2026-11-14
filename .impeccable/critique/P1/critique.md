@@ -1,6 +1,6 @@
 # P1 · HKICO lesson (3-zone workspace) · Impeccable critique + UI/UX Pro Max checklist
 
-## Round 3 (Claude, 2026-11-14 18:20): Relief re-gate 9083bcfa fixes 1-6, head 1ddc5990 on claude/t1-p1-fix
+## Round 3 (Claude, 2026-11-14 18:15): Relief re-gate 9083bcfa fixes 1-6, head 1ddc5990 on claude/t1-p1-fix
 Pictures: `capture/shots/final/` (20 views retaken at 1ddc5990), measures `capture/shots/final/measure.json`. Score sheet: `score-sheet.md` (rewritten for this round; lowest row 90).
 
 | # | Relief 17:01 item | Now (commit) |

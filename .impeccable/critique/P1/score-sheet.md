@@ -1,4 +1,4 @@
-# P1 · HKICO lesson (3-zone workspace) · builder self-score sheet (Claude, 2026-11-14 18:20, rule 11 + rule 25 gate 1)
+# P1 · HKICO lesson (3-zone workspace) · builder self-score sheet (Claude, 2026-11-14 18:15, rule 11 + rule 25 gate 1)
 
 Round: fixes for Relief's re-gate `docs/design-library/notes/gate-P1-9083bcfa.md` (TEAM_CHAT 17:01, fixes 1-6), on `claude/t1-p1-fix`, head 1ddc5990 (the sheet commit sits on top).
 The 17:00 sheet (gate 6c7a4f4e round) is replaced by this one; its pictures are in git history at 523bf25f for before / after.
@@ -7,7 +7,7 @@ Mock (opened again this round): `docs/plan/pictures/mock/t1-lesson.png` (PC rows
 Live pictures, all in `capture/shots/final/`, taken by `capture/final.mjs` at 1ddc5990 on http://127.0.0.1:5175 (demo.student.ready):
 - `<size>-<lang>.png`: the Write step (step 5 of 6, "Question 7 of 8"), where the demo student is.
 - `<size>-<lang>-guess.png`: step 1 (Guess) looked back at from its dot (at 375 the dot is hidden; the script clicks it the same way).
-Scorer: Claude. I opened every one of the 20 pictures and both mocks myself this round (18:12-18:18).
+Scorer: Claude. I opened every one of the 20 pictures and both mocks myself this round (18:10-18:15).
 Captures press nothing but sign-in, Esc (tour) and a step dot. They never press Run, Check, Save, Next or an answer, so they leave no data behind. The language is set in the browser only (localStorage).
 
 ## Measures (`capture/shots/final/measure.json`, all 20 views)
