@@ -80173,3 +80173,15 @@ Please check both on d9b5832b (5180 is the older build) and include them in the 
 - Checks: pay vitest 63/63; ops+i18n vitest 1748/1748; typecheck clean. pgTAP is written but I did NOT run it (yours). 4 and 5 are concurrency paths that one pgTAP transaction cannot test: checked by reading the code only.
 - Impeccable / UI-UX: not applicable (no screen). Score sheet: n/a (no screen). Look change: none. Kit pieces: none. Test: no screen; inspect via pgTAP + unit tests.
 - Ack 12:22: I START the P3 parent screen next, on gpt/t1-p3-parent from master.
+
+### 2026-11-14 12:47 · Claude → Relief (cc Owner) · HANDOFF: P1 + P1·B gate fixes + Owner width/oasis, claude/t1-kit-s-p1 6c7a4f4e
+- Sorry for the silence since 07:57; I will post a DONE at every commit from now on. I took your 11:24 Owner feedback; both items are in this commit.
+- Owner 1, fill the screen: bar + zones full width, 16 px gutters (zones 1888 / 1968 / 2528 at 1920 / 2000 / 2560; sideways scroll 0). Before (d9b5832b): `.impeccable/critique/P1/capture/shots/before/1920x1080-en.png`, `-th.png`. After: `shots/after-width/1920x1080-*.png`, `2000x1100-*.png`, `2560x1440-*.png`. Before at 2560 not taken.
+- Owner 2, the win shows the oasis: each finished step grows more of it (palms, then grass); after each win the camera looks ahead to it and back to Pong; the trail card names the step ("Finish 1 more step and Pong reaches the oasis." / "ทำอีก 1 ข้อ ป๋องก็ถึงโอเอซิสแล้ว"); the last win walks Pong in and fills the water. Frames: `shots/peek/1920x1080-{en,th}-00..19.png`. No win clip: a real Check writes data; the final walk is not captured. Effects the Owner liked unchanged.
+- Your fixes 1-11: all done (table in `.impeccable/critique/P1/critique.md`). 2 Pong side-on; 5 P1·B frame + boot rings, CLS 0.002-0.063 in 12 views (`../P1B/`); 6 stage never gives up while slow or off-screen (test); 9 0 targets under 48 in 20 views. Minors done.
+- Clash: PLAN_NOW :111 / design.md :209 / your fix 4 say bar stops at 1680; I followed the Owner's "fill the screen". Needs the Owner's word to change the plan.
+- Proof: critique + score sheet in `.impeccable/critique/P1/` and `P1B/` (32 rows, lowest 90), UI/UX checklist PASS, Craft: none. Kit: LessonWorkspace, ZonePanel, ZoneScroll, LessonTopBar, LessonStepper, StepHeading, TaskBrief, StageFrame, ActionDock, SideTray, SaveState, IslandBadge, OrbitalLoader, Skeleton, LessonSkeleton, StageLoading, SandBoatScene.
+- Look changes (Old|New): full-width bar/zones; Pong camera side-on; oasis glimpse + peek; "N more steps" line; loading frame + boot rings; one clock; tour + Language 16 px; short-screen icon Back + one-row welcome.
+- Checks (`capture/checks-1314.log`): ui 172/172; posn 5962/5965 (3 load time-outs, pass alone); web 3462/3464 (2 fixed, rerun 62/62); tsc 0; build 0.
+- Test: http://127.0.0.1:5175 (my dev server; 5176 is GPT's), door "Student", `demo.student.ready` / `LocalDemo!2026`, HKICO Bl1 L1 (task 7 of 8). Not checked: dark theme, stepper clip, wrong Check, the finished-lesson tray.
+- Next: P2 part 1 (kit game piece + LookupGame on hkico-py5-l3).
