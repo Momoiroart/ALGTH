@@ -68,7 +68,15 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
 /* A tight bar (1366 with the Thai title and Saved chip: 406 px for 464 px of dots) shortens the joining lines to 12 px, so
    the last dot never runs into the Saved chip (P1 self-score 14 Nov: dot 6 touched "บันทึกแล้ว" at 1366 TH). */
 @container kit-steps (max-width: 560px) { .kit-topbar-steps .kit-step + .kit-step::before { width: 12px; } }
-@container kit-steps (max-width: 480px) { .kit-topbar-steps .kit-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .kit-topbar-steps .kit-step[data-state=now] .kit-step-node { padding: 0; } }
+/* The current step always keeps its name in the bar, at every width that shows dots (Relief 14 Nov P1 #7: at 1366 the
+   bar was 406-432 px and the current dot showed "1" only). (0,4,0) over the narrow rules above, which fold every name.
+   A bar under 480 px shortens the joining lines to 8 px; if the name still does not fit it ends in an ellipsis rather
+   than pushing the last dot into the Saved chip (the list may shrink; the other dots stay 48 px). */
+.kit-topbar-steps .kit-stepper-list { min-width: 0; }
+.kit-topbar-steps .kit-step[data-state=now] .kit-step-label { position: static; width: auto; height: auto; min-width: 0; clip-path: none; }
+.kit-topbar-steps .kit-step[data-state=now] .kit-step-node { min-width: 48px; padding: 0 14px 0 0; }
+@container kit-steps (max-width: 480px) { .kit-topbar-steps .kit-step + .kit-step::before { width: 8px; margin: 0 2px; } }
+@container kit-steps (max-width: 400px) { .kit-topbar-steps .kit-step + .kit-step::before { width: 4px; } }
 @media (max-width: 767px) {
   .kit-stepper-list { display: none; }
   .kit-stepper-count, .kit-stepper-bar { display: block; }
@@ -105,6 +113,12 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
   .kit-exit-label, .kit-topbar .kit-next .lf-btn-label, .kit-topbar .kit-save > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .kit-exit { min-width: 48px; justify-content: center; padding: 0; }
   .kit-topbar .kit-next { min-width: 48px; padding-inline: 12px; }
+}
+/* 1024-1365: the bar was 310-346 px for ~380 px of dots and the current step's name (fix 7 probe: at 1024 TH dot 1 ran under
+   "Exit lesson"; at 1280, where the title comes back, dot 6 ran into "Saved"). The Saved word leaves the bar (its tick
+   stays, the word is still read out); Exit and the locked Next lesson keep their words (a lock with no word is P1 #8). */
+@media (min-width: 1024px) and (max-width: 1365px) {
+  .kit-topbar .kit-save > span:last-child { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 @media (max-width: 767px) {
   .kit-exit-label, .kit-topbar .kit-next .lf-btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

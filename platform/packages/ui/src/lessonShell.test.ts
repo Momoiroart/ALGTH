@@ -180,6 +180,15 @@ describe('the lesson shell sheet', () => {
     expect(rule('.kit-topbar-steps .kit-step-mark')).toContain('position: absolute');
     expect(css).toMatch(/@media \(max-width: 767px\) \{\s*\.kit-stepper-list \{ display: none; \}\s*\.kit-stepper-count, \.kit-stepper-bar \{ display: block; \}/);
   });
+  it('keeps the current step\'s name in a tight lesson bar (Relief 14 Nov P1 #7: 1366 Guess showed "1" only)', () => {
+    // (0,4,0), after the narrow rules that fold every name (0,1,0) and the old 480 px rule, which is gone.
+    expect(css).toContain('.kit-topbar-steps .kit-step[data-state=now] .kit-step-label { position: static; width: auto; height: auto; min-width: 0; clip-path: none; }');
+    expect(css.indexOf('.kit-topbar-steps .kit-step[data-state=now] .kit-step-label {')).toBeGreaterThan(css.indexOf('@container kit-steps (max-width: 600px) { .kit-step-label'));
+    expect(css).not.toMatch(/@container kit-steps \(max-width: 480px\) \{ \.kit-topbar-steps \.kit-step-label/);
+    // Room for it: shorter joining lines, and the Saved word folds to its tick from 1024 to 1365 px.
+    expect(css).toContain('@container kit-steps (max-width: 480px) { .kit-topbar-steps .kit-step + .kit-step::before { width: 8px; margin: 0 2px; } }');
+    expect(css).toMatch(/@media \(min-width: 1024px\) and \(max-width: 1365px\) \{\s*\.kit-topbar \.kit-save > span:last-child \{ position: absolute;/);
+  });
   it('slides the tray in over 340 ms and lights the Next lesson button once', () => {
     expect(rule('.kit-tray')).toContain('animation: kit-tray-in 340ms var(--ease-out) both');
     expect(rule('.kit-tray-action > *')).toContain('kit-tray-unlock var(--duration-celebrate) var(--ease-out) 340ms 1 both');
