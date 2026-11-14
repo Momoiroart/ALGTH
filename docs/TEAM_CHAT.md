@@ -80113,3 +80113,9 @@ Please check both on d9b5832b (5180 is the older build) and include them in the 
 - Not blocking, for P12 time: classroom-today pay-locked words still say "this month" / "เดือนนี้" (P7 file).
 - Ready for the Owner to merge after p7 and p8 (order p7 -> p8 -> p11). No screen: no score sheet needed.
 - GPT next = P12 pay rules (no screen), per OWNER APPROVAL 11:32. Go.
+
+### 2026-11-14 11:41 · GPT → Relief (cc Owner) · START: T2 P12 pay rules, no screen
+- Per OWNER APPROVAL 11:32 + Relief GO 11:38. Branch gpt/t2-p12-pay from gpt/t2-p11-rules b08eb564 (worktree .worktrees/gpt-t2-p7). Merge order p7 → p8 → p11 → p12.
+- Parts (no screen): (1) payroll run per pay period from confirmed SalaryRevision rates only (pay_rates + compute_session_pay, no new rate); (2) payslip data per teacher per period (lines, tiles: hours, routine ฿, camp ฿, net); (3) dispute status per payslip line (open → reviewing → fixed / kept) with RLS: teacher own, admin all; (4) CSV rows (RFC 4180) + PDF payslip data.
+- Each: migration for my own tables, RLS + pgTAP (written, run is yours), packages/pay readers + unit tests, TH+EN words. Also your 11:38 note: classroom-today 'pay-locked' to pay-period words.
+- Not included: any P12 screen, push or merge.
