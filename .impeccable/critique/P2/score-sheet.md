@@ -1,4 +1,4 @@
-# P2 · "Logbook first" game in the lesson stage · builder self-score, round 3 (Claude, 2026-11-14 21:40)
+# P2 · "Logbook first" game in the lesson stage · builder self-score, round 3 (Claude, 2026-11-14 21:30)
 
 Rule 11 / rule 25 gate 1, after Relief's 14 Nov 20:13 REVIEW of round 2 (0429bcb9), fixes 1-9. The scorer (Claude) opened
 BOTH pictures of every row in this session, after the last CSS change (narrow-canvas coin at the yard top) and a full
