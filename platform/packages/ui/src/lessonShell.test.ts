@@ -131,6 +131,23 @@ describe('the lesson shell sheet', () => {
     const flow = readFileSync(new URL('../../../courses/posn/src/pysteps/lessonFlow.css', import.meta.url), 'utf8');
     expect(flow).not.toMatch(/kit-stage-canvas \{[^}]*(min|max)-height/);
   });
+  it('keeps the 375 dock, goal strip and block editor compact and signposted (Relief 14 Nov P1 #9)', () => {
+    // The dock status shares the main button's row instead of taking a row of its own (EN dock was 147 px).
+    expect(css).toContain('.kit-zone-foot > .lf-dock .lf-dock-status { order: 1; flex: 1 1 0; min-width: 112px; text-wrap: balance; }');
+    expect(css).not.toContain('flex: 1 1 160px');
+    // Each goal part stands as its name over its box, so Enter, Should show and Got share one row.
+    const flow = readFileSync(new URL('../../../courses/posn/src/pysteps/lessonFlow.css', import.meta.url), 'utf8');
+    expect(flow).toMatch(/@media \(max-width: 640px\) \{\s*\.py-player\[data-flow\]\[data-flow\]\[data-flow\] \.lesson-flow \.pc-goal \{[^}]*\}\s*\.py-player\[data-flow\]\[data-flow\]\[data-flow\] \.lesson-flow \.pc-goal > span \{ display: flex; flex-direction: column;/);
+    // Blocks past the editor's right edge fade the edge and show an arrow chip that takes no tap; tokens only.
+    const blocks = readFileSync(new URL('../../../courses/posn/src/blocks/blocks.css', import.meta.url), 'utf8');
+    expect(blocks).toMatch(/\.block-editor\[data-more-end\]::after\{[^}]*pointer-events:none\}/);
+    expect(blocks).toMatch(/\.block-editor\[data-more-end\]>\.block-editor-more\{[^}]*width:32px;height:32px;[^}]*pointer-events:none\}/);
+    const more = blocks.slice(blocks.indexOf('.block-editor[data-more-end]::after'), blocks.indexOf('}', blocks.indexOf('.block-editor[data-more-end]>.block-editor-more')));
+    expect(more).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    const engine = readFileSync(new URL('../../../courses/posn/src/blocks/engine.tsx', import.meta.url), 'utf8');
+    expect(engine).toContain("box.parentElement?.toggleAttribute('data-more-end', more)");
+    expect(engine).toMatch(/<span className="block-editor-more" aria-hidden="true"><ChevronRight size=\{20\} strokeWidth=\{2\.25\}\/><\/span>/);
+  });
   it('keeps whatever sits in a zone inside its scroll (the body is their containing block)', () => {
     expect(rule('.kit-zone-body')).toMatch(/position: relative;[^}]*overflow: auto/);
   });

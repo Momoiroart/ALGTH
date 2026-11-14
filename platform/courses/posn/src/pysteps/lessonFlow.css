@@ -172,6 +172,12 @@
 .py-player[data-flow][data-flow][data-flow] .lf-result .py-verdict-bubble { line-height: var(--leading-body); text-wrap: balance; }
 .py-player[data-flow][data-flow][data-flow] .lf-result .py-verdict-line { line-height: 1.4; }
 .py-player[data-flow][data-flow][data-flow] .lesson-flow .pc-goal :is(code, kbd) { line-height: var(--leading-body); }
+/* On a phone each part of the goal strip stands as its name over its box, so Enter, Should show and Got share one row
+   (Relief 14 Nov P1 #9: side by side, "Got 8/13" wrapped onto its own row at 375 EN). */
+@media (max-width: 640px) {
+  .py-player[data-flow][data-flow][data-flow] .lesson-flow .pc-goal { align-items: flex-start; gap: 8px 20px; }
+  .py-player[data-flow][data-flow][data-flow] .lesson-flow .pc-goal > span { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+}
 .py-player[data-flow][data-flow][data-flow] .lesson-flow .block-editor :is(.blocklyTreeLabel, .blocklyToolboxCategoryLabel) { line-height: var(--leading-body); }
 /* "What your pick really does" and the Boxes / Output headings: body size wherever they sit (Relief P1 minor: 14.4 px). */
 .py-player[data-flow][data-flow][data-flow] :is(.py-run, .py-runner-side) h3 { font-size: var(--type-body); line-height: var(--leading-body); }

@@ -230,7 +230,9 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
 }
 @media (max-width: 640px) {
   .kit-zone-foot > .lf-dock { padding: 4px 8px; padding-bottom: max(4px, env(safe-area-inset-bottom)); }
-  .kit-zone-foot > .lf-dock .lf-dock-status { order: 1; flex: 1 1 160px; }
+  /* The status line takes what the main button leaves on its row, two lines if it must, rather than a row of its own
+     (Relief 14 Nov P1 #9: "Next question is open" alone on a row made the 375 EN dock 147 px, TH 113). */
+  .kit-zone-foot > .lf-dock .lf-dock-status { order: 1; flex: 1 1 0; min-width: 112px; text-wrap: balance; }
   /* Back keeps its arrow and its name for screen readers, so the row has room for the other buttons. */
   .kit-zone-foot > .lf-dock .lf-dock-side .lf-btn:has(.lf-btn-icon) { flex: none; min-width: 48px; padding-inline: 12px; }
   .kit-zone-foot > .lf-dock .lf-dock-side .lf-btn:has(.lf-btn-icon) .lf-btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

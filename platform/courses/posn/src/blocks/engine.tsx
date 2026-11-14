@@ -6,7 +6,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as Blockly from 'blockly/core';
-import { Sparkles } from 'lucide-react';
+import { ChevronRight, Sparkles } from 'lucide-react';
 import { workspaceLines } from './run.ts';
 import { gateAt, notYetBlock } from './watch.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
@@ -115,6 +115,15 @@ function place(workspace: Blockly.WorkspaceSvg, box: HTMLElement): void {
   // (P1 re-check 14 Nov: centred, it left a third of the editor empty above the first block at 1440 and 768).
   const wide = content.width > view.width - 32;
   workspace.scroll(wide ? 16 - content.left : workspace.scrollX, 16 - content.top);
+  markMore(workspace, box);
+}
+/** Relief 14 Nov P1 #9 (375 EN, "prompt for" runs past the edge): a phone keeps blocks at full size, and a whole line of
+ *  this lesson would need 0.44 of it to fit, so the editor says where the program goes on instead. While blocks reach past
+ *  its right edge, the edge fades and an arrow shows (blocks.css); a drag sideways or the scrollbar brings the rest in. */
+function markMore(workspace: Blockly.WorkspaceSvg, box: HTMLElement): void {
+  const metrics = workspace.getMetricsManager(); const content = metrics.getContentMetrics(); const view = metrics.getViewMetrics();
+  const more = content.width > 0 && content.left + content.width > view.left + view.width + 4;
+  box.parentElement?.toggleAttribute('data-more-end', more);
 }
 
 /** The live workspace in the code step's editor slot (PythonEditor's props and handle): value is the program's JSON save. */
@@ -143,6 +152,7 @@ export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { 
     });
     space.current = workspace;
     const listen = (event: Blockly.Events.Abstract) => {
+      if (box.closest('[data-flow]')) markMore(workspace, box);
       if (event.isUiEvent) return;
       const saved = JSON.stringify(Blockly.serialization.workspaces.save(workspace));
       if (saved === held.current) return;
@@ -151,7 +161,7 @@ export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { 
     workspace.addChangeListener(listen);
     // A workspace loaded while hidden (a narrow screen's Task or Stage view) is centred once it shows. REWORK (Relief 31 Oct
     // 07:02 must 1): a box that had its width but no height yet (the flex column still settling) waits for both.
-    const watch = new ResizeObserver(() => { Blockly.svgResize(workspace); if (uncentred.current && box.offsetWidth && box.offsetHeight) { uncentred.current = false; place(workspace, box); } });
+    const watch = new ResizeObserver(() => { Blockly.svgResize(workspace); if (uncentred.current && box.offsetWidth && box.offsetHeight) { uncentred.current = false; place(workspace, box); } else if (box.closest('[data-flow]')) markMore(workspace, box); });
     watch.observe(box);
     return () => { watch.disconnect(); workspace.dispose(); space.current = null; held.current = ''; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a language switch renames the categories below, keeping the blocks
@@ -189,6 +199,7 @@ export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { 
     <div className="block-editor" data-look={look} translate="no" lang="en" dir="ltr" aria-describedby={describedBy} inert={inert || undefined}
       onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); onRun?.(); } }}>
       <div ref={host} className="block-editor-space"/>
+      <span className="block-editor-more" aria-hidden="true"><ChevronRight size={20} strokeWidth={2.25}/></span>
       {/* Screen readers and the replay read the program as text lines (Blockly's own keyboard navigation edits it). */}
       <ol className="trace-sr" aria-label="Your blocks">{lines.map((line, i) => <li key={i} aria-current={lit === i + 1 || undefined}>{line}</li>)}</ol>
     </div>
