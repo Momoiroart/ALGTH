@@ -1,6 +1,8 @@
 -- T2 P12 payroll (GPT). No screen. No new rate, tier or money rule.
--- (1) Payroll run: issue_payslips(p_date) turns a LOCKED pay period into one payslip per teacher.
---     Meeting lines are exactly the approved, payable reports that lock_pay_period put in payouts,
+-- (1) Payroll run: issue_payslips(p_date) turns a LOCKED pay period into one payslip per teacher who
+--     had a (not cancelled) meeting or a report in it, or a fix to carry; a teacher paid nothing gets a
+--     0 payslip so they can still ask about a missing meeting. One payroll lock per school (shared with
+--     resolve_pay_dispute) keeps two runs from racing for the same fix. Meeting lines are exactly the approved, payable reports that lock_pay_period put in payouts,
 --     each naming the confirmed SalaryRevision tier (pay_rates row of this school) it was priced at.
 --     A paid report whose tier cannot be traced stops the run ('no-rate-source'); a teacher whose
 --     meeting lines do not add up to their payouts row stops it too ('payout-mismatch').
@@ -10,7 +12,8 @@
 -- (3) Disputes per line: open -> reviewing -> corrected | kept, or withdrawn by the teacher.
 --     'corrected' re-prices the meeting with compute_session_pay (confirmed tiers only) from the
 --     facts the admin confirms; the raise (never a cut) becomes a pay_adjustment that the next
---     payslip issued after it carries once. Issued payslips are never rewritten.
+--     payslip issued after it carries once. Issued payslips are never rewritten. A fix line stores the
+--     meeting before and after (old/new minutes and amounts); the hours tile counts only its added minutes.
 -- (4) Export data: payroll_bank_rows(p_date) (packages/pay toCsv writes RFC 4180) and
 --     payslip_line_tiers(p_line) for the multi-rate view. No bank account data is stored anywhere.
 -- Clients only read (RLS: a teacher their own, an admin their school); every write is an RPC
@@ -86,9 +89,15 @@ create table public.payslip_lines (
  rate_id uuid references public.pay_rates(id), rate numeric(10,2), per_minutes integer,
  present integer, english boolean, ta boolean,
  amount numeric(12,2) not null check(amount>=0),
+ -- Fix lines only: the meeting before and after the fix. minutes = the ADDED minutes, amount = new - old.
+ old_minutes integer check(old_minutes>=0), new_minutes integer check(new_minutes>=0),
+ old_amount numeric(12,2) check(old_amount>=0), new_amount numeric(12,2) check(new_amount>=0),
  unique(org_id,id),
- check(line_kind<>'meeting' or (log_id is not null and session_id is not null and rate_id is not null and adjustment_id is null and bucket in ('routine','camp'))),
- check(line_kind<>'adjustment' or (adjustment_id is not null and log_id is null and bucket='adjustment')),
+ check(line_kind<>'meeting' or (log_id is not null and session_id is not null and rate_id is not null and adjustment_id is null and bucket in ('routine','camp')
+  and old_minutes is null and new_minutes is null and old_amount is null and new_amount is null)),
+ check(line_kind<>'adjustment' or (adjustment_id is not null and log_id is null and bucket='adjustment'
+  and old_minutes is not null and new_minutes is not null and old_amount is not null and new_amount is not null
+  and amount=new_amount-old_amount and minutes=greatest(new_minutes-old_minutes,0))),
  foreign key(org_id,payslip_id) references public.payslips(org_id,id),
  foreign key(org_id,log_id) references public.teaching_logs(org_id,id),
  foreign key(org_id,adjustment_id) references public.pay_adjustments(org_id,id),
@@ -137,7 +146,8 @@ begin
  end if;
  if p_date is null then raise exception 'Pick a date in the pay period' using errcode='22023',hint='bad-date'; end if;
  select * into v_period from public.pay_period_for(p_date);
- perform pg_advisory_xact_lock(hashtextextended(v_org::text||':payroll:'||v_period.start_date::text,0));
+ -- One payroll lock per school (also taken by resolve_pay_dispute): two runs never race for the same fix.
+ perform pg_advisory_xact_lock(hashtextextended(v_org::text||':payroll',0));
  select pp.locked_at into v_locked from public.pay_periods pp where pp.org_id=v_org and pp.start_date=v_period.start_date;
  if v_locked is null then raise exception 'Lock the pay period first' using errcode='55000',hint='period-open'; end if;
  if exists(select 1 from public.payslips p where p.org_id=v_org and p.period_start=v_period.start_date) then
@@ -150,9 +160,15 @@ begin
   raise exception 'A paid meeting has no confirmed rate' using errcode='55000',hint='no-rate-source';
  end if;
 
+ -- Every teacher with a meeting or a report in the period gets a payslip (0 if nothing was paid),
+ -- so a teacher whose only meeting was missed can still ask about it ('missing-meeting').
  for v_teacher in
+  select s.teacher_id from public.sessions s
+  where s.org_id=v_org and s.teacher_id is not null and s.status<>'cancelled'
+   and public.bangkok_date(s.starts_at) between v_period.start_date and v_period.end_date
+  union
   select l.author_id from public.teaching_logs l join public.sessions s on s.org_id=l.org_id and s.id=l.session_id
-  where l.org_id=v_org and l.status='approved' and l.payable and public.bangkok_date(s.starts_at) between v_period.start_date and v_period.end_date
+  where l.org_id=v_org and public.bangkok_date(s.starts_at) between v_period.start_date and v_period.end_date
   union
   select a.teacher_id from public.pay_adjustments a join public.payslips f on f.id=a.from_payslip_id
   where a.org_id=v_org and f.period_start<v_period.start_date
@@ -173,22 +189,27 @@ begin
   left join public.classes c on c.org_id=s.org_id and c.id=s.class_id
   where l.org_id=v_org and l.author_id=v_teacher and l.status='approved' and l.payable
    and public.bangkok_date(s.starts_at) between v_period.start_date and v_period.end_date;
-  -- Fixed disputes from earlier payslips, each carried once.
+  -- Fixed disputes from earlier payslips, each carried once. The line keeps the meeting before and after
+  -- the fix; its minutes are only the ADDED minutes, so the hours tile never counts a meeting twice.
   insert into public.payslip_lines(org_id,payslip_id,line_kind,adjustment_id,session_id,date,class_name,schedule_kind,bucket,
-   minutes,pay_kind,course_levels,rate_id,rate,per_minutes,present,english,ta,amount)
+   minutes,pay_kind,course_levels,rate_id,rate,per_minutes,present,english,ta,amount,old_minutes,new_minutes,old_amount,new_amount)
   select v_org,v_slip,'adjustment',a.id,s.id,public.bangkok_date(s.starts_at),coalesce(c.name,''),s.kind,'adjustment',
-   coalesce((a.detail->>'minutes')::integer,0),s.pay_kind,s.course_levels,
+   greatest(x.new_minutes-x.old_minutes,0),s.pay_kind,s.course_levels,
    case when a.detail->>'rate_id' ~ '^[0-9a-f-]{36}$' then (a.detail->>'rate_id')::uuid end,
    (a.detail->>'rate')::numeric,(a.detail->>'per_minutes')::integer,
-   (a.detail->>'present')::integer,(a.detail->>'english')::boolean,(a.detail->>'ta')::boolean,a.amount
+   (a.detail->>'present')::integer,(a.detail->>'english')::boolean,(a.detail->>'ta')::boolean,a.amount,
+   x.old_minutes,x.new_minutes,x.old_amount,x.old_amount+a.amount
   from public.pay_adjustments a
+  cross join lateral (select coalesce((a.detail->>'old_minutes')::integer,0) old_minutes,
+    coalesce((a.detail->>'new_minutes')::integer,(a.detail->>'minutes')::integer,0) new_minutes,
+    coalesce((a.detail->>'old_amount')::numeric,0) old_amount) x
   join public.payslips f on f.id=a.from_payslip_id
   join public.sessions s on s.org_id=a.org_id and s.id=a.session_id
   left join public.classes c on c.org_id=s.org_id and c.id=s.class_id
   where a.org_id=v_org and a.teacher_id=v_teacher and f.period_start<v_period.start_date
    and not exists(select 1 from public.payslip_lines x where x.adjustment_id=a.id);
   update public.payslips p set minutes=x.m,meeting_count=x.n,routine_amount=x.r,camp_amount=x.c,adjustment_amount=x.a,net_amount=x.r+x.c+x.a
-  from (select coalesce(sum(minutes) filter (where line_kind='meeting'),0)::integer m,count(*) filter (where line_kind='meeting')::integer n,
+  from (select coalesce(sum(minutes),0)::integer m,count(*) filter (where line_kind='meeting')::integer n,
     coalesce(sum(amount) filter (where bucket='routine'),0) r,coalesce(sum(amount) filter (where bucket='camp'),0) c,
     coalesce(sum(amount) filter (where bucket='adjustment'),0) a
    from public.payslip_lines where payslip_id=v_slip) x
@@ -242,6 +263,7 @@ begin
     'class_name',x.class_name,'schedule_kind',x.schedule_kind,'bucket',x.bucket,'minutes',x.minutes,'hours',round(x.minutes/60.0,2),
     'pay_kind',x.pay_kind,'course_levels',to_jsonb(x.course_levels),'rate_id',x.rate_id,'rate',x.rate,'per_minutes',x.per_minutes,
     'present',x.present,'english',x.english,'ta',x.ta,'amount',x.amount,
+    'old_minutes',x.old_minutes,'new_minutes',x.new_minutes,'old_amount',x.old_amount,'new_amount',x.new_amount,
     'dispute',(select jsonb_build_object('id',d.id,'kind',d.kind,'status',d.status) from public.pay_disputes d
       where d.line_id=x.id and d.status<>'withdrawn'))
     order by x.date,x.line_kind desc,x.id) from public.payslip_lines x where x.payslip_id=v_slip.id),'[]'::jsonb),
@@ -275,7 +297,8 @@ create function public.open_pay_dispute(p_payslip uuid,p_kind text,p_note text,p
 language plpgsql security definer set search_path=pg_catalog as $$
 declare v_org uuid:=public.current_org(); v_actor uuid:=auth.uid(); v_slip public.payslips; v_id uuid; v_note text:=btrim(coalesce(p_note,''));
 begin
- select * into v_slip from public.payslips p where p.id=p_payslip and p.org_id=v_org;
+ -- Row lock: two questions sent at once wait for each other, so the second gets 'already-disputed'.
+ select * into v_slip from public.payslips p where p.id=p_payslip and p.org_id=v_org for update;
  if v_actor is null or v_slip.id is null or v_slip.teacher_id<>v_actor or not public.has_role('teacher',v_org) then
   raise exception 'No access' using errcode='42501',hint='no-access';
  end if;
@@ -305,8 +328,12 @@ begin
    and coalesce(d.line_id,d.session_id,d.payslip_id)=coalesce(p_line,p_session,v_slip.id)) then
   raise exception 'This already has a question' using errcode='55000',hint='already-disputed';
  end if;
- insert into public.pay_disputes(org_id,payslip_id,line_id,session_id,teacher_id,kind,note)
- values(v_org,v_slip.id,p_line,p_session,v_actor,p_kind,v_note) returning id into v_id;
+ begin
+  insert into public.pay_disputes(org_id,payslip_id,line_id,session_id,teacher_id,kind,note)
+  values(v_org,v_slip.id,p_line,p_session,v_actor,p_kind,v_note) returning id into v_id;
+ exception when unique_violation then
+  raise exception 'This already has a question' using errcode='55000',hint='already-disputed';
+ end;
  insert into public.audit_log(org_id,actor_id,action,entity,entity_id,detail)
  values(v_org,v_actor,'pay_dispute.opened','pay_disputes',v_id::text,jsonb_build_object('payslip_id',v_slip.id,'kind',p_kind));
  return v_id;
@@ -320,6 +347,8 @@ begin
  select * into v_d from public.pay_disputes d where d.id=p_dispute and d.org_id=v_org for update;
  if v_d.id is null then raise exception 'No access' using errcode='42501',hint='no-access'; end if;
  if v_d.teacher_id=v_actor then raise exception 'Another admin answers your own question' using errcode='42501',hint='own-dispute'; end if;
+ -- Already being checked (maybe by another admin): nothing to do, and no second audit row.
+ if v_d.status='reviewing' then return; end if;
  if v_d.status<>'open' then raise exception 'This question is not open' using errcode='55000',hint='not-open'; end if;
  update public.pay_disputes set status='reviewing',reviewed_by=v_actor,reviewed_at=now() where id=v_d.id;
  insert into public.audit_log(org_id,actor_id,action,entity,entity_id,detail)
@@ -327,15 +356,19 @@ begin
 end $$;
 
 -- p_facts (all optional, 'corrected' only): minutes 1-600, present 0-200, english, ta.
--- Missing facts keep the line's own numbers; a missing meeting starts from its booked minutes and 0 present.
+-- Missing facts keep the line's own numbers. A missing meeting starts from the teacher's own report
+-- of it when there is one (present, English, TA), else 0 present / no English / TA if not the booked
+-- teacher; its minutes are the booked length.
 create function public.resolve_pay_dispute(p_dispute uuid,p_outcome text,p_answer text,p_facts jsonb default '{}'::jsonb) returns jsonb
 language plpgsql security definer set search_path=pg_catalog as $$
 declare
  v_org uuid:=public.current_org(); v_actor uuid:=auth.uid(); v_d public.pay_disputes; v_answer text:=btrim(coalesce(p_answer,''));
- v_line public.payslip_lines; v_s public.sessions; v_f jsonb:=coalesce(p_facts,'{}'::jsonb);
- v_minutes integer; v_present integer; v_english boolean; v_ta boolean; v_pay jsonb; v_old numeric:=0; v_new numeric; v_adj uuid;
+ v_line public.payslip_lines; v_s public.sessions; v_log public.teaching_logs; v_f jsonb:=coalesce(p_facts,'{}'::jsonb);
+ v_minutes integer; v_old_minutes integer:=0; v_present integer; v_english boolean; v_ta boolean; v_pay jsonb; v_old numeric:=0; v_new numeric; v_adj uuid;
 begin
  if v_actor is null or not public.has_role('admin',v_org) then raise exception 'Admin required' using errcode='42501',hint='no-access'; end if;
+ -- Same school-wide payroll lock as issue_payslips: a fix never lands while a run is picking up fixes.
+ perform pg_advisory_xact_lock(hashtextextended(v_org::text||':payroll',0));
  select * into v_d from public.pay_disputes d where d.id=p_dispute and d.org_id=v_org for update;
  if v_d.id is null then raise exception 'No access' using errcode='42501',hint='no-access'; end if;
  if v_d.teacher_id=v_actor then raise exception 'Another admin answers your own question' using errcode='42501',hint='own-dispute'; end if;
@@ -362,14 +395,16 @@ begin
  if v_d.line_id is not null then
   select * into v_line from public.payslip_lines x where x.id=v_d.line_id;
   select * into v_s from public.sessions s where s.id=v_line.session_id;
-  v_old:=v_line.amount;
+  v_old:=v_line.amount; v_old_minutes:=v_line.minutes;
   v_minutes:=coalesce((v_f->>'minutes')::integer,v_line.minutes); v_present:=coalesce((v_f->>'present')::integer,v_line.present,0);
   v_english:=coalesce((v_f->>'english')::boolean,v_line.english,false); v_ta:=coalesce((v_f->>'ta')::boolean,v_line.ta,false);
  else
   select * into v_s from public.sessions s where s.id=v_d.session_id;
+  select * into v_log from public.teaching_logs l where l.org_id=v_org and l.session_id=v_d.session_id and l.author_id=v_d.teacher_id;
   v_minutes:=coalesce((v_f->>'minutes')::integer,(extract(epoch from v_s.ends_at-v_s.starts_at)/60)::integer);
-  v_present:=coalesce((v_f->>'present')::integer,0);
-  v_english:=coalesce((v_f->>'english')::boolean,false); v_ta:=coalesce((v_f->>'ta')::boolean,v_s.teacher_id<>v_d.teacher_id);
+  v_present:=coalesce((v_f->>'present')::integer,v_log.present,0);
+  v_english:=coalesce((v_f->>'english')::boolean,v_log.english,false);
+  v_ta:=coalesce((v_f->>'ta')::boolean,v_log.is_ta,v_s.teacher_id is distinct from v_d.teacher_id);
  end if;
  -- A highest group is paid once for the whole group; one meeting cannot be re-priced alone.
  if v_s.mixed_pay_mode='highest' then raise exception 'Highest-paid groups are fixed as a group' using errcode='55000',hint='mixed-group'; end if;
@@ -383,7 +418,8 @@ begin
  if v_new-v_old<=0 then raise exception 'The fix does not raise the pay: keep it and explain' using errcode='55000',hint='no-raise'; end if;
  insert into public.pay_adjustments(org_id,teacher_id,dispute_id,from_payslip_id,session_id,amount,detail,created_by)
  values(v_org,v_d.teacher_id,v_d.id,v_d.payslip_id,v_s.id,v_new-v_old,
-  v_pay||jsonb_build_object('minutes',v_minutes,'present',v_present,'english',v_english,'ta',v_ta,'old_amount',v_old,'new_amount',v_new),v_actor)
+  v_pay||jsonb_build_object('minutes',v_minutes,'old_minutes',v_old_minutes,'new_minutes',v_minutes,
+   'present',v_present,'english',v_english,'ta',v_ta,'old_amount',v_old,'new_amount',v_new),v_actor)
  returning id into v_adj;
  update public.pay_disputes set status='corrected',answer=v_answer,resolved_by=v_actor,resolved_at=now() where id=v_d.id;
  insert into public.audit_log(org_id,actor_id,action,entity,entity_id,detail)

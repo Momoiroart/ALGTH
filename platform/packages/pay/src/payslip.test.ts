@@ -11,15 +11,18 @@ type Raw = Record<string, unknown>;
 const meeting = (over: Raw = {}): Raw => ({
   line_id: 'line-1', line_kind: 'meeting', session_id: 'ses-1', date: '2026-09-03', class_name: 'Robot Club A',
   schedule_kind: 'weekly', bucket: 'routine', minutes: 90, hours: 1.5, pay_kind: 'regular', course_levels: ['game-design'],
-  rate_id: 'rate-600', rate: 600, per_minutes: 90, present: 4, english: false, ta: false, amount: 700, dispute: null, ...over,
+  rate_id: 'rate-600', rate: 600, per_minutes: 90, present: 4, english: false, ta: false, amount: 700, dispute: null,
+  old_minutes: null, new_minutes: null, old_amount: null, new_amount: null, ...over,
 });
 const camp = (over: Raw = {}): Raw => meeting({
   line_id: 'line-2', session_id: 'ses-2', date: '2026-09-08', class_name: 'Camp Day 1', schedule_kind: 'intensive', bucket: 'camp',
   minutes: 60, hours: 1, pay_kind: 'IL', course_levels: [], rate_id: 'rate-il', rate: 300, per_minutes: 60, present: 2, amount: 300, ...over,
 });
+// A 90 -> 120 minute fix of an August meeting: 600 -> 700 THB, so it adds 30 minutes and 100 THB.
 const fix = (over: Raw = {}): Raw => meeting({
   line_id: 'line-3', line_kind: 'adjustment', session_id: 'ses-0', date: '2026-08-20', class_name: 'Robot Club A',
-  bucket: 'adjustment', present: 3, amount: 100, ...over,
+  bucket: 'adjustment', minutes: 30, hours: 0.5, present: 3, amount: 100,
+  old_minutes: 90, new_minutes: 120, old_amount: 600, new_amount: 700, ...over,
 });
 const dispute = (over: Raw = {}): Raw => ({
   id: 'q-1', line_id: 'line-1', session_id: null, kind: 'wrong-attendance', note: 'Five came, not four', status: 'reviewing',
@@ -28,7 +31,7 @@ const dispute = (over: Raw = {}): Raw => ({
 const slip = (over: Raw = {}): Raw => ({
   state: 'issued', locked: true, payslip_id: 'slip-1', teacher_id: 'teacher-a', teacher_name: 'Teacher A', period,
   issued_at: '2026-09-16T02:00:00+00:00',
-  tiles: { minutes: 150, hours: 2.5, meetings: 2, routine: 700, camp: 300, adjustments: 100, net: 1100 },
+  tiles: { minutes: 180, hours: 3, meetings: 2, routine: 700, camp: 300, adjustments: 100, net: 1100 },
   lines: [meeting({ dispute: { id: 'q-1', kind: 'wrong-attendance', status: 'reviewing' } }), camp(), fix()],
   disputes: [dispute(), dispute({ id: 'q-0', line_id: null, kind: 'other', note: 'Wrong month?', status: 'withdrawn', resolved_at: '2026-09-17T04:00:00+00:00' })],
   ...over,
@@ -39,8 +42,10 @@ describe('readPayslip', () => {
   it('reads an issued payslip whose tiles equal its lines', () => {
     const s = issued();
     expect(s.state).toBe('issued');
-    expect(s.tiles).toEqual({ minutes: 150, hours: 2.5, meetings: 2, routineCents: 70000, campCents: 30000, adjustmentCents: 10000, netCents: 110000 });
+    // Hours = 90 + 60 meeting minutes + the 30 minutes the fix added.
+    expect(s.tiles).toEqual({ minutes: 180, hours: 3, meetings: 2, routineCents: 70000, campCents: 30000, adjustmentCents: 10000, netCents: 110000 });
     expect(s.lines.map(l => [l.lineKind, l.bucket, l.amountCents])).toEqual([['meeting', 'routine', 70000], ['meeting', 'camp', 30000], ['adjustment', 'adjustment', 10000]]);
+    expect(s.lines.map(l => l.change)).toEqual([null, null, { oldMinutes: 90, newMinutes: 120, oldCents: 60000, newCents: 70000 }]);
     expect(s.lines[0].dispute).toEqual({ id: 'q-1', kind: 'wrong-attendance', status: 'reviewing' });
     expect(s.disputes.map(d => [d.id, d.step])).toEqual([['q-1', 2], ['q-0', null]]);
   });
@@ -52,15 +57,35 @@ describe('readPayslip', () => {
 
   it('takes money as decimal text too', () => {
     const s = readPayslip(slip({
-      tiles: { minutes: 150, hours: 2.5, meetings: 2, routine: '700.00', camp: '300.00', adjustments: '100.00', net: '1100.00' },
+      tiles: { minutes: 180, hours: 3, meetings: 2, routine: '700.00', camp: '300.00', adjustments: '100.00', net: '1100.00' },
     }));
     expect(s && s.state === 'issued' && s.tiles.netCents).toBe(110000);
   });
 
   it('refuses a payslip whose tiles differ from the lines', () => {
-    expect(readPayslip(slip({ tiles: { minutes: 150, hours: 2.5, meetings: 2, routine: 700, camp: 300, adjustments: 100, net: 1200 } }))).toBeNull();
-    // The fix line's 90 minutes are not teaching time on this payslip.
-    expect(readPayslip(slip({ tiles: { minutes: 240, hours: 4, meetings: 3, routine: 700, camp: 300, adjustments: 100, net: 1100 } }))).toBeNull();
+    expect(readPayslip(slip({ tiles: { minutes: 180, hours: 3, meetings: 2, routine: 700, camp: 300, adjustments: 100, net: 1200 } }))).toBeNull();
+    // The fix counts only its added 30 minutes, never the whole 120 again, and it is not a meeting.
+    expect(readPayslip(slip({ tiles: { minutes: 270, hours: 4.5, meetings: 2, routine: 700, camp: 300, adjustments: 100, net: 1100 } }))).toBeNull();
+    expect(readPayslip(slip({ tiles: { minutes: 150, hours: 2.5, meetings: 2, routine: 700, camp: 300, adjustments: 100, net: 1100 } }))).toBeNull();
+    expect(readPayslip(slip({ tiles: { minutes: 180, hours: 3, meetings: 3, routine: 700, camp: 300, adjustments: 100, net: 1100 } }))).toBeNull();
+  });
+
+  it('reads a fix line as before -> after, and refuses one that does not add up', () => {
+    const only = (f: Raw, minutes: number, adj: number) => readPayslip(slip({
+      lines: [meeting(), camp(), f], disputes: [],
+      tiles: { minutes: 150 + minutes, hours: Math.round(((150 + minutes) / 60) * 100) / 100, meetings: 2, routine: 700, camp: 300, adjustments: adj, net: 1000 + adj },
+    }));
+    // A missing meeting starts at 0 minutes and 0 THB: all 90 minutes are added.
+    const missing = only(fix({ minutes: 90, hours: 1.5, amount: 700, old_minutes: 0, new_minutes: 90, old_amount: 0, new_amount: 700 }), 90, 700);
+    expect(missing && missing.state === 'issued' && missing.lines[2].change).toEqual({ oldMinutes: 0, newMinutes: 90, oldCents: 0, newCents: 70000 });
+    // An attendance fix keeps the time: 0 added minutes, still a positive amount.
+    expect(only(fix({ minutes: 0, hours: 0, old_minutes: 90, new_minutes: 90 }), 0, 100)).not.toBeNull();
+    expect(only(fix({ new_amount: 750 }), 30, 100)).toBeNull(); // 750 - 600 is not the 100 paid
+    expect(only(fix({ minutes: 120, hours: 2 }), 120, 100)).toBeNull(); // the whole meeting again
+    expect(only(fix({ old_minutes: null }), 30, 100)).toBeNull(); // a fix always says where it started
+    expect(only(fix({ new_minutes: 0, minutes: 0, hours: 0 }), 0, 100)).toBeNull(); // a fixed meeting has time
+    // Meeting lines carry no before/after.
+    expect(readPayslip(slip({ lines: [meeting({ dispute: { id: 'q-1', kind: 'wrong-attendance', status: 'reviewing' }, old_minutes: 90 }), camp(), fix()] }))).toBeNull();
   });
 
   it('refuses lines that cannot be right', () => {
@@ -68,7 +93,7 @@ describe('readPayslip', () => {
     const lines = (...l: Raw[]) => {
       const m = l.filter(x => x.line_kind === 'meeting');
       const add = (xs: Raw[], k: string) => xs.reduce((s, x) => s + Number(x[k]), 0);
-      const minutes = add(m, 'minutes'), money = (b: string) => add(l.filter(x => x.bucket === b), 'amount');
+      const minutes = add(l, 'minutes'), money = (b: string) => add(l.filter(x => x.bucket === b), 'amount');
       return slip({ lines: l, disputes: [], tiles: {
         minutes, hours: Math.round((minutes / 60) * 100) / 100, meetings: m.length,
         routine: money('routine'), camp: money('camp'), adjustments: money('adjustment'), net: money('routine') + money('camp') + money('adjustment'),
@@ -202,13 +227,17 @@ describe('payslipPdfModel', () => {
   it('prints numbers from the payslip only, ready for the i18n words', () => {
     const m = payslipPdfModel(issued());
     expect(m.tiles).toEqual([
-      { key: 'hours', value: '2.50' }, { key: 'meetings', value: '2' }, { key: 'routine', value: '700.00' },
+      { key: 'hours', value: '3.00' }, { key: 'meetings', value: '2' }, { key: 'routine', value: '700.00' },
       { key: 'camp', value: '300.00' }, { key: 'adjustments', value: '100.00' }, { key: 'net', value: '1100.00' },
     ]);
     expect(m.meetings.map(r => [r.className, r.rate, r.amount, r.flagged])).toEqual([
       ['Robot Club A', '600.00 / 90', '700.00', 'reviewing'], ['Camp Day 1', '300.00 / 60', '300.00', null],
     ]);
-    expect(m.fixes.map(r => [r.date, r.amount])).toEqual([['2026-08-20', '100.00']]);
+    // A fix row prints before -> after, and its hours are only the added 0.5 h (so hours x rate is never claimed to equal the amount).
+    expect(m.fixes.map(r => [r.date, r.hours, r.amount, r.change])).toEqual([
+      ['2026-08-20', 0.5, '100.00', { oldMinutes: 90, newMinutes: 120, oldAmount: '600.00', newAmount: '700.00' }],
+    ]);
+    expect(m.meetings.every(r => r.change === null)).toBe(true);
     expect(m.questions).toEqual([{ kind: 'wrong-attendance', status: 'reviewing', answer: null, amount: null }]); // withdrawn left out
     expect(m.net).toBe('1100.00');
   });

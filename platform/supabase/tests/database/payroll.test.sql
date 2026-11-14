@@ -5,7 +5,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(95);
+select plan(111);
 create function pg_temp.k(n int) returns uuid language sql immutable as $$
  select ('8e112000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$
@@ -14,27 +14,34 @@ create function pg_temp.hint_of(q text) returns text language plpgsql as $$
  declare h text; begin execute q; return 'no error'; exception when others then get stacked diagnostics h=pg_exception_hint; return h; end $$;
 
 -- k(1) school, k(8) other school; k(2) admin, k(3) teacher A, k(4) teacher B, k(5) other-school admin,
--- k(6) teacher D who is also an admin (cannot answer their own question).
+-- k(6) teacher D who is also an admin (cannot answer their own question), k(7) teacher E whose only
+-- meeting has a report that was never approved (0 payslip), k(9) teacher F with a highest-paid group.
 insert into public.orgs(id,name) values(pg_temp.k(1),'Synthetic payroll school'),(pg_temp.k(8),'Synthetic other school');
 insert into auth.users(id,aud,role,email,raw_app_meta_data,raw_user_meta_data,created_at,updated_at)
- select pg_temp.k(n),'authenticated','authenticated','payroll-'||n||'@example.test','{}','{}',now(),now() from generate_series(2,6) n;
+ select pg_temp.k(n),'authenticated','authenticated','payroll-'||n||'@example.test','{}','{}',now(),now() from generate_series(2,9) n where n<>8;
 insert into public.profiles(id,org_id,display_name,status) values
  (pg_temp.k(2),pg_temp.k(1),'Synthetic admin','active'),(pg_temp.k(3),pg_temp.k(1),'Synthetic teacher A','active'),
  (pg_temp.k(4),pg_temp.k(1),'Synthetic teacher B','active'),(pg_temp.k(5),pg_temp.k(8),'Synthetic other admin','active'),
- (pg_temp.k(6),pg_temp.k(1),'Synthetic teacher D','active');
+ (pg_temp.k(6),pg_temp.k(1),'Synthetic teacher D','active'),(pg_temp.k(7),pg_temp.k(1),'Synthetic teacher E','active'),
+ (pg_temp.k(9),pg_temp.k(1),'Synthetic teacher F','active');
 insert into public.user_roles(user_id,org_id,role) values
  (pg_temp.k(2),pg_temp.k(1),'admin'),(pg_temp.k(3),pg_temp.k(1),'teacher'),(pg_temp.k(4),pg_temp.k(1),'teacher'),
- (pg_temp.k(5),pg_temp.k(8),'admin'),(pg_temp.k(6),pg_temp.k(1),'teacher'),(pg_temp.k(6),pg_temp.k(1),'admin');
+ (pg_temp.k(5),pg_temp.k(8),'admin'),(pg_temp.k(6),pg_temp.k(1),'teacher'),(pg_temp.k(6),pg_temp.k(1),'admin'),
+ (pg_temp.k(7),pg_temp.k(1),'teacher'),(pg_temp.k(9),pg_temp.k(1),'teacher');
 insert into public.classes(id,org_id,name,teacher_id,status) values
  (pg_temp.k(10),pg_temp.k(1),'Synthetic class A',pg_temp.k(3),'active'),(pg_temp.k(11),pg_temp.k(1),'Synthetic class B',pg_temp.k(4),'active'),
- (pg_temp.k(12),pg_temp.k(1),'Synthetic class D',pg_temp.k(6),'active');
+ (pg_temp.k(12),pg_temp.k(1),'Synthetic class D',pg_temp.k(6),'active'),(pg_temp.k(13),pg_temp.k(1),'Synthetic class E',pg_temp.k(7),'active'),
+ (pg_temp.k(14),pg_temp.k(1),'Synthetic class F1',pg_temp.k(9),'active'),(pg_temp.k(15),pg_temp.k(1),'Synthetic class F2',pg_temp.k(9),'active');
+insert into public.rooms(id,org_id,name,branch,allow_shared) values
+ (pg_temp.k(26),pg_temp.k(1),'SY1','Samyan',true),(pg_temp.k(27),pg_temp.k(1),'SY2','Samyan',true);
 insert into public.pay_rates(id,org_id,pay_kind,course_level,amount,per_minutes,valid_from,confirmed_by,confirmed_at) values
  (pg_temp.k(20),pg_temp.k(1),'regular','python-start',600,90,'2020-01-01',pg_temp.k(2),now()),
  (pg_temp.k(21),pg_temp.k(1),'IL','',300,60,'2020-01-01',pg_temp.k(2),now()),
  (pg_temp.k(22),pg_temp.k(1),'regular','coding-knight',500,90,'2020-01-01',null,null),
  (pg_temp.k(24),pg_temp.k(1),'regular','robo-tier',700,90,'2020-01-01',pg_temp.k(2),now());
 select set_config('request.jwt.claim.sub',pg_temp.k(2)::text,true);
--- 1-15 Sep: A weekly, intensive IL (camp), two-course meeting (highest tier), no report, group, cancelled; B and D one each.
+-- 1-15 Sep: A weekly, intensive IL (camp), two-course meeting (highest tier), no report, group, cancelled, and a
+-- coding-knight meeting with no report (no confirmed tier); B and D one each; E one with a report never approved.
 -- 16-30 Sep: A one. 1-15 Oct: B one (its payout row is wrong). 16-31 Oct: A one priced at an unconfirmed tier.
 insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,kind,pay_kind,course_levels,status,cancel_reason) values
  (pg_temp.k(30),pg_temp.k(1),pg_temp.k(10),pg_temp.k(3),'2026-09-02 10:00+07','2026-09-02 11:30+07','weekly','regular','{python-start}','scheduled',null),
@@ -45,6 +52,8 @@ insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,kind
  (pg_temp.k(35),pg_temp.k(1),pg_temp.k(10),pg_temp.k(3),'2026-09-07 10:00+07','2026-09-07 11:30+07','weekly','regular','{python-start}','cancelled','Synthetic cancellation'),
  (pg_temp.k(40),pg_temp.k(1),pg_temp.k(11),pg_temp.k(4),'2026-09-08 10:00+07','2026-09-08 11:30+07','weekly','regular','{python-start}','scheduled',null),
  (pg_temp.k(45),pg_temp.k(1),pg_temp.k(12),pg_temp.k(6),'2026-09-09 10:00+07','2026-09-09 11:30+07','weekly','regular','{python-start}','scheduled',null),
+ (pg_temp.k(46),pg_temp.k(1),pg_temp.k(13),pg_temp.k(7),'2026-09-10 10:00+07','2026-09-10 11:30+07','weekly','regular','{python-start}','scheduled',null),
+ (pg_temp.k(38),pg_temp.k(1),pg_temp.k(10),pg_temp.k(3),'2026-09-11 10:00+07','2026-09-11 11:30+07','weekly','regular','{coding-knight}','scheduled',null),
  (pg_temp.k(36),pg_temp.k(1),pg_temp.k(10),pg_temp.k(3),'2026-09-20 10:00+07','2026-09-20 11:30+07','weekly','regular','{python-start}','scheduled',null),
  (pg_temp.k(41),pg_temp.k(1),pg_temp.k(11),pg_temp.k(4),'2026-10-05 10:00+07','2026-10-05 11:30+07','weekly','regular','{python-start}','scheduled',null),
  (pg_temp.k(37),pg_temp.k(1),pg_temp.k(10),pg_temp.k(3),'2026-10-20 10:00+07','2026-10-20 11:30+07','weekly','regular','{python-start}','scheduled',null);
@@ -58,12 +67,28 @@ insert into public.teaching_logs(id,org_id,session_id,author_id,status,present,t
  from (values(30,3,4),(31,3,2),(32,3,4),(34,3,2),(40,4,4),(45,6,4),(36,3,4),(41,4,4),(37,3,4)) v(n,a,p);
 -- k(137): an approved 700 whose snapshot names the never-confirmed tier k(22).
 update public.teaching_logs set pay_detail=pay_detail||jsonb_build_object('rate_id',pg_temp.k(22)) where id=pg_temp.k(137);
+-- k(146): E's own report of k(46), 4 present, sent but never approved (so no pay line and no payout).
+insert into public.teaching_logs(id,org_id,session_id,author_id,status,present,total,english,is_ta,submitted_at,payable,pay_amount,pay_detail) values
+ (pg_temp.k(146),pg_temp.k(1),pg_temp.k(46),pg_temp.k(7),'submitted',4,4,false,false,now(),false,null,null);
+-- F's highest-paid group on 12 Sep (admin booking, shared Samyan rooms): k(48) 90 min approved and paid 700,
+-- k(49) 60 min covered by it (approved, not payable, 0).
+insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at,kind,pay_kind,course_levels,status,mixed_group_id,mixed_pay_mode) values
+ (pg_temp.k(48),pg_temp.k(1),pg_temp.k(14),pg_temp.k(26),pg_temp.k(9),'2026-09-12 10:00+07','2026-09-12 11:30+07','weekly','regular','{python-start}','scheduled',pg_temp.k(48),'highest'),
+ (pg_temp.k(49),pg_temp.k(1),pg_temp.k(15),pg_temp.k(27),pg_temp.k(9),'2026-09-12 10:00+07','2026-09-12 11:00+07','weekly','regular','{python-start}','scheduled',pg_temp.k(48),'highest');
+create function pg_temp.mixed(p_session int,p_present int,p_over jsonb) returns jsonb language sql as $$
+ select pg_temp.snap(pg_temp.k(p_session),p_present)||jsonb_build_object('mixed_original',pg_temp.snap(pg_temp.k(p_session),p_present),
+  'mixed_group_id',s.mixed_group_id,'mixed_pay_mode','highest')||p_over from public.sessions s where s.id=pg_temp.k(p_session) $$;
+insert into public.teaching_logs(id,org_id,session_id,author_id,status,present,total,english,is_ta,submitted_at,payable,pay_amount,pay_detail) values
+ (pg_temp.k(148),pg_temp.k(1),pg_temp.k(48),pg_temp.k(9),'approved',4,4,false,false,now(),true,700,pg_temp.mixed(48,4,'{}')),
+ (pg_temp.k(149),pg_temp.k(1),pg_temp.k(49),pg_temp.k(9),'approved',2,2,false,false,now(),false,0,
+  pg_temp.mixed(49,2,'{"amount":0,"eligible":false,"reasons":["mixed-covered"]}'));
 -- Locks (after the reports, as lock_pay_period does) and the payouts the lock wrote.
 insert into public.pay_periods(org_id,start_date,end_date,payday,locked_by,locked_at) values
  (pg_temp.k(1),'2026-09-01','2026-09-15','2026-09-16',pg_temp.k(2),now()),(pg_temp.k(1),'2026-09-16','2026-09-30','2026-10-01',pg_temp.k(2),now()),
  (pg_temp.k(1),'2026-10-01','2026-10-15','2026-10-16',pg_temp.k(2),now()),(pg_temp.k(1),'2026-10-16','2026-10-31','2026-11-01',pg_temp.k(2),now());
 insert into public.payouts(org_id,period_start,teacher_id,amount,log_count) values
  (pg_temp.k(1),'2026-09-01',pg_temp.k(3),2400,4),(pg_temp.k(1),'2026-09-01',pg_temp.k(4),700,1),(pg_temp.k(1),'2026-09-01',pg_temp.k(6),700,1),
+ (pg_temp.k(1),'2026-09-01',pg_temp.k(9),700,1),
  (pg_temp.k(1),'2026-09-16',pg_temp.k(3),700,1),(pg_temp.k(1),'2026-10-01',pg_temp.k(4),650,1),(pg_temp.k(1),'2026-10-16',pg_temp.k(3),700,1);
 
 create temporary table got(label text primary key,b jsonb);
@@ -108,16 +133,18 @@ select is(pg_temp.hint_of($$select public.payroll_bank_rows('2026-09-10')$$),'no
 select lives_ok($$insert into got values('run-sep1',public.issue_payslips('2026-09-10'))$$,'the admin issues 1-15 Sep');
 select is(pg_temp.hint_of($$select public.issue_payslips('2026-09-01')$$),'already-issued','a period is issued once');
 reset role;
-insert into ids select 'slip-'||case p.teacher_id when pg_temp.k(3) then 'a' when pg_temp.k(4) then 'b' else 'd' end,p.id
- from public.payslips p where p.period_start='2026-09-01';
+insert into ids select 'slip-'||case p.teacher_id when pg_temp.k(3) then 'a' when pg_temp.k(4) then 'b' when pg_temp.k(6) then 'd'
+ when pg_temp.k(7) then 'e' else 'f' end,p.id from public.payslips p where p.period_start='2026-09-01';
 insert into ids select 'line-'||ltrim(right(x.session_id::text,12),'0'),x.id from public.payslip_lines x where x.line_kind='meeting';
 
-select ok((select b @> '{"issued":3,"total":3800,"period":{"start":"2026-09-01","end":"2026-09-15","payday":"2026-09-16"}}' from got where label='run-sep1'),
- 'three payslips, 2400 + 700 + 700');
+select ok((select b @> '{"issued":5,"total":4500,"period":{"start":"2026-09-01","end":"2026-09-15","payday":"2026-09-16"}}' from got where label='run-sep1'),
+ 'five payslips, 2400 + 700 + 700 + 0 (E) + 700 (F)');
 select is((select concat_ws(',',minutes,meeting_count,routine_amount,camp_amount,adjustment_amount,net_amount) from public.payslips where id=pg_temp.id('slip-a')),
  '330,4,2100.00,300.00,0.00,2400.00','A: 330 minutes, 4 meetings, routine 2100, camp 300, net 2400');
+select is((select concat_ws(',',minutes,meeting_count,routine_amount,camp_amount,adjustment_amount,net_amount) from public.payslips where id=pg_temp.id('slip-e')),
+ '0,0,0.00,0.00,0.00,0.00','E: a meeting but no approved report still gets a 0 payslip, so E can ask about it');
 select is((select count(*)::int from public.payslips p left join public.payouts o on o.org_id=p.org_id and o.period_start=p.period_start and o.teacher_id=p.teacher_id
- where p.period_start='2026-09-01' and o.amount is distinct from p.routine_amount+p.camp_amount),0,'every payslip equals its locked payout');
+ where p.period_start='2026-09-01' and coalesce(o.amount,0) is distinct from p.routine_amount+p.camp_amount),0,'every payslip equals its locked payout (0 when none)');
 select is((select count(*)::int from public.payslip_lines x where x.line_kind='meeting' and not exists(select 1 from public.pay_rates r
  where r.id=x.rate_id and r.org_id=x.org_id and r.confirmed_at is not null and r.amount=x.rate and r.per_minutes=x.per_minutes)),0,
  'every meeting line names the confirmed SalaryRevision tier that priced it');
@@ -127,7 +154,7 @@ select ok((select bucket='camp' and minutes=60 and amount=300 and rate_id=pg_tem
  'an intensive meeting is camp money: IL 300 for 60 minutes');
 select is((select count(*)::int from public.payslip_lines where session_id in (pg_temp.k(33),pg_temp.k(35),pg_temp.k(36))),0,
  'no line for a meeting with no report, a cancelled meeting, or another period');
-select is((select count(*)::int from public.audit_log where org_id=pg_temp.k(1) and action='payslip.issued'),3,'each payslip has an audit row');
+select is((select count(*)::int from public.audit_log where org_id=pg_temp.k(1) and action='payslip.issued'),5,'each payslip has an audit row');
 
 -- A reads their own payslip.
 select pg_temp.as_user(pg_temp.k(3));
@@ -174,6 +201,8 @@ select lives_ok($$select public.withdraw_pay_dispute(pg_temp.dis('d-rate'))$$,'A
 select is(pg_temp.hint_of($$select public.withdraw_pay_dispute(pg_temp.dis('d-rate'))$$),'not-open','a withdrawn question cannot be withdrawn again');
 select lives_ok($$insert into got values('d-rate2',to_jsonb(public.open_pay_dispute(pg_temp.id('slip-a'),'wrong-rate','Synthetic rate question again',pg_temp.id('line-31'))))$$,
  'after withdrawing, the line can be asked about again');
+select lives_ok($$insert into got values('d-norate',to_jsonb(public.open_pay_dispute(pg_temp.id('slip-a'),'missing-meeting','I taught this coding meeting',null,pg_temp.k(38))))$$,
+ 'A reports a missing meeting that has no confirmed tier');
 select is(pg_temp.hint_of($$select public.review_pay_dispute(pg_temp.dis('d-att'))$$),'no-access','a teacher cannot review');
 select is(pg_temp.hint_of($$select public.resolve_pay_dispute(pg_temp.dis('d-att'),'corrected','Synthetic answer','{"present":4}')$$),'no-access','a teacher cannot fix their own pay');
 reset role;
@@ -185,10 +214,22 @@ select is(pg_temp.hint_of($$select public.review_pay_dispute(pg_temp.dis('d-own'
 select is(pg_temp.hint_of($$select public.resolve_pay_dispute(pg_temp.dis('d-own'),'kept','Synthetic answer')$$),'own-dispute','D cannot answer their own question');
 reset role;
 
+-- E asks from a 0 payslip; F asks about both meetings of a highest-paid group.
+select pg_temp.as_user(pg_temp.k(7));
+select lives_ok($$insert into got values('d-e-miss',to_jsonb(public.open_pay_dispute(pg_temp.id('slip-e'),'missing-meeting','My report was never approved',null,pg_temp.k(46))))$$,
+ 'E reports the missing meeting from a 0 payslip');
+reset role;
+select pg_temp.as_user(pg_temp.k(9));
+select lives_ok($$insert into got values('d-f-win',to_jsonb(public.open_pay_dispute(pg_temp.id('slip-f'),'wrong-attendance','Five pupils came',pg_temp.id('line-48'))))$$,
+ 'F asks about the paid meeting of the group');
+select lives_ok($$insert into got values('d-f-lose',to_jsonb(public.open_pay_dispute(pg_temp.id('slip-f'),'missing-meeting','I taught this one too',null,pg_temp.k(49))))$$,
+ 'F reports the covered meeting as missing');
+reset role;
+
 -- The admin answers.
 select pg_temp.as_user(pg_temp.k(2));
 select lives_ok($$select public.review_pay_dispute(pg_temp.dis('d-att'))$$,'the admin starts reviewing');
-select is(pg_temp.hint_of($$select public.review_pay_dispute(pg_temp.dis('d-att'))$$),'not-open','review starts once');
+select lives_ok($$select public.review_pay_dispute(pg_temp.dis('d-att'))$$,'a second review call is a quiet no-op (no wrong "already answered" message)');
 select is(pg_temp.hint_of($$select public.resolve_pay_dispute(pg_temp.dis('d-att'),'maybe','Synthetic answer')$$),'bad-outcome','fixed or kept only');
 select is(pg_temp.hint_of($$select public.resolve_pay_dispute(pg_temp.dis('d-att'),'corrected','  ','{"present":4}')$$),'answer-missing','an answer is required');
 select is(pg_temp.hint_of($$select public.resolve_pay_dispute(pg_temp.dis('d-att'),'corrected','Synthetic answer','{"present":"four"}')$$),'bad-facts','numbers must be numbers');
@@ -202,20 +243,40 @@ select lives_ok($$insert into got values('r-miss',public.resolve_pay_dispute(pg_
 select lives_ok($$select public.resolve_pay_dispute(pg_temp.dis('d-hours'),'kept','The meeting ran the booked 90 minutes')$$,'hours kept with an answer');
 select lives_ok($$select public.resolve_pay_dispute(pg_temp.dis('d-own'),'kept','Synthetic answer')$$,'another admin answers D');
 select is(pg_temp.hint_of($$select public.resolve_pay_dispute(pg_temp.dis('d-att'),'kept','Synthetic answer')$$),'not-open','an answered question is closed');
+-- E: no facts given, so the fix starts from E's own report (4 present, full rate), not 0 present.
+select lives_ok($$insert into got values('r-e-miss',public.resolve_pay_dispute(pg_temp.dis('d-e-miss'),'corrected','Your report is confirmed'))$$,
+ 'E''s missing meeting fixed from E''s own report');
+select is(pg_temp.hint_of($$select public.resolve_pay_dispute(pg_temp.dis('d-f-win'),'corrected','Synthetic answer','{"present":5}')$$),'mixed-group',
+ 'the paid meeting of a highest group cannot be re-priced alone');
+select is(pg_temp.hint_of($$select public.resolve_pay_dispute(pg_temp.dis('d-f-lose'),'corrected','Synthetic answer','{"present":4}')$$),'mixed-group',
+ 'the covered meeting of a highest group cannot be paid alone');
+select is(pg_temp.hint_of($$select public.resolve_pay_dispute(pg_temp.dis('d-norate'),'corrected','Synthetic answer','{"present":4}')$$),'no-rate',
+ 'a meeting with no confirmed tier cannot be priced (rates only from SalaryRevision)');
+select lives_ok($$select public.resolve_pay_dispute(pg_temp.dis('d-norate'),'kept','This course has no confirmed rate yet')$$,'the no-rate question is kept with an answer');
+reset role;
+update public.sessions set status='cancelled',cancel_reason='Synthetic cancellation after the payslip' where id=pg_temp.k(31);
+select pg_temp.as_user(pg_temp.k(2));
+select is(pg_temp.hint_of($$select public.resolve_pay_dispute(pg_temp.dis('d-rate2'),'corrected','Synthetic answer','{"present":4}')$$),'not-payable',
+ 'a meeting cancelled after the payslip cannot be re-priced');
 reset role;
 select ok((select b @> '{"status":"corrected","amount":100}' from got where label='r-att'),'attendance 2 -> 4: +100 (600 -> 700)');
 select ok((select b @> '{"status":"corrected","amount":700}' from got where label='r-miss'),'the missing meeting is priced 700');
-select ok((select detail @> jsonb_build_object('rate_id',pg_temp.k(20),'rate',600,'per_minutes',90,'minutes',90,'present',4,'old_amount',0,'new_amount',700)
- from public.pay_adjustments where dispute_id=pg_temp.dis('d-miss')),'the adjustment names the confirmed tier and the facts');
+select ok((select detail @> jsonb_build_object('rate_id',pg_temp.k(20),'rate',600,'per_minutes',90,'minutes',90,'old_minutes',0,'new_minutes',90,
+ 'present',4,'old_amount',0,'new_amount',700) from public.pay_adjustments where dispute_id=pg_temp.dis('d-miss')),'the adjustment names the confirmed tier and the facts');
+select ok((select b @> '{"status":"corrected","amount":700}' from got where label='r-e-miss'),'E''s missing meeting is priced 700, not refused as 0 present');
+select ok((select detail @> '{"present":4,"english":false,"ta":false,"old_minutes":0,"new_minutes":90,"old_amount":0,"new_amount":700}'
+ from public.pay_adjustments where dispute_id=pg_temp.dis('d-e-miss')),'E''s fix takes 4 present, no English, not TA from E''s report');
 select is((select net_amount from public.payslips where id=pg_temp.id('slip-a')),2400.00,'the issued payslip is never rewritten');
 select is((select string_agg(kind||':'||status,',' order by kind,status) from public.pay_disputes where teacher_id=pg_temp.k(3)),
- 'missing-meeting:corrected,wrong-attendance:corrected,wrong-hours:kept,wrong-rate:open,wrong-rate:withdrawn','dispute statuses');
-select is((select count(*)::int from public.audit_log where org_id=pg_temp.k(1) and action like 'pay_dispute.%'),12,
- 'every dispute step has an audit row (6 opened, 1 withdrawn, 1 reviewing, 2 corrected, 2 kept)');
+ 'missing-meeting:corrected,missing-meeting:kept,wrong-attendance:corrected,wrong-hours:kept,wrong-rate:open,wrong-rate:withdrawn','dispute statuses');
+select is((select count(*)::int from public.audit_log where org_id=pg_temp.k(1) and action like 'pay_dispute.%'),18,
+ 'every dispute step has an audit row (10 opened, 1 withdrawn, 1 reviewing, 3 corrected, 3 kept)');
 
 select pg_temp.as_user(pg_temp.k(3));
 select ok(public.payslip_for(null,'2026-09-05')->'disputes' @> '[{"kind":"wrong-attendance","status":"corrected","adjustment":100,"answer":"The register shows four pupils"}]',
  'A sees the answer and the amount on their payslip');
+select is(pg_temp.hint_of($$select public.open_pay_dispute(pg_temp.id('slip-a'),'missing-meeting','Asking again',null,pg_temp.k(38))$$),'already-disputed',
+ 'a kept question stays: the same meeting cannot be asked again');
 select is((select count(*)::int from public.pay_adjustments),2,'RLS: A sees their own two adjustments');
 reset role;
 
@@ -223,11 +284,18 @@ reset role;
 select pg_temp.as_user(pg_temp.k(2));
 select lives_ok($$insert into got values('run-sep16',public.issue_payslips('2026-09-20'))$$,'the admin issues 16-30 Sep');
 reset role;
-select ok((select b @> '{"issued":1,"total":1500}' from got where label='run-sep16'),'one payslip: 700 + fixes 100 + 700');
+select ok((select b @> '{"issued":2,"total":2200}' from got where label='run-sep16'),'two payslips: A 700 + fixes 100 + 700, E fix 700');
 select is((select concat_ws(',',minutes,meeting_count,routine_amount,camp_amount,adjustment_amount,net_amount) from public.payslips
- where period_start='2026-09-16' and teacher_id=pg_temp.k(3)),'90,1,700.00,0.00,800.00,1500.00','fixes are their own bucket; hours count meetings only');
-select is((select array_agg(session_id order by date) from public.payslip_lines where line_kind='adjustment'),array[pg_temp.k(33),pg_temp.k(34)],
- 'the two fixes appear as adjustment lines');
+ where period_start='2026-09-16' and teacher_id=pg_temp.k(3)),'180,1,700.00,0.00,800.00,1500.00',
+ 'fixes are their own bucket; hours count the meeting plus the 90 added minutes of the missing meeting');
+select is((select concat_ws(',',minutes,meeting_count,routine_amount,camp_amount,adjustment_amount,net_amount) from public.payslips
+ where period_start='2026-09-16' and teacher_id=pg_temp.k(7)),'90,0,0.00,0.00,700.00,700.00','E''s fix arrives on E''s next payslip');
+select is((select array_agg(session_id order by date) from public.payslip_lines where line_kind='adjustment'),array[pg_temp.k(33),pg_temp.k(34),pg_temp.k(46)],
+ 'the three fixes appear as adjustment lines');
+select is((select string_agg(concat_ws(':',ltrim(right(session_id::text,12),'0'),old_minutes,new_minutes,minutes,old_amount,new_amount,amount),',' order by date)
+ from public.payslip_lines where line_kind='adjustment'),
+ '33:0:90:90:0.00:700.00:700.00,34:90:90:0:600.00:700.00:100.00,46:0:90:90:0.00:700.00:700.00',
+ 'each fix line shows old -> new minutes and amounts; only added minutes count as hours');
 update public.payouts set amount=700 where org_id=pg_temp.k(1) and period_start='2026-10-01';
 select pg_temp.as_user(pg_temp.k(2));
 select lives_ok($$insert into got values('run-oct1',public.issue_payslips('2026-10-05'))$$,'with the payout put right, 1-15 Oct issues');
@@ -244,7 +312,7 @@ reset role;
 select is((select array_agg(k order by k) from got,jsonb_object_keys(b->0) k where label='bank-sep1'),
  array['amount_thb','paid_meetings','payday','period_end','period_start','teacher','teacher_id'],'bank row keys = BANK_HEADERS');
 select is((select array_agg(r->>'teacher' order by n) from got,jsonb_array_elements(b) with ordinality x(r,n) where label='bank-sep1'),
- array['Synthetic teacher A','Synthetic teacher B','Synthetic teacher D'],'one row per paid teacher, by name');
+ array['Synthetic teacher A','Synthetic teacher B','Synthetic teacher D','Synthetic teacher F'],'one row per paid teacher, by name; a 0 payslip is left out');
 select ok((select b->0 @> '{"amount_thb":2400,"paid_meetings":4,"payday":"2026-09-16","period_start":"2026-09-01","period_end":"2026-09-15"}' from got where label='bank-sep1'),
  'A''s bank row: 2400 for 4 meetings, paid on the 16th');
 

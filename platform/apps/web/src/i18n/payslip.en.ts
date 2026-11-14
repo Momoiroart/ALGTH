@@ -17,6 +17,7 @@ export interface PayslipCopy {
   columns: { date: string; className: string; mode: string; hours: string; rate: string; present: string; amount: string; question: string };
   rate: string;
   fixFrom: string;
+  fixChange: string;
   facts: { english: string; ta: string };
   tiers: { title: string; help: string; used: string; notUsed: string; validFrom: string };
   question: {
@@ -67,6 +68,7 @@ export const payslipEn: PayslipCopy = {
   },
   rate: '{rate} THB per {minutes} min',
   fixFrom: 'Fix for the meeting on {date}',
+  fixChange: '{oldMinutes} → {newMinutes} min, {oldAmount} → {newAmount} THB',
   facts: { english: 'Taught in English', ta: 'Teaching assistant' },
   tiers: {
     title: 'Pay rates for this meeting',
@@ -120,7 +122,7 @@ export const payslipEn: PayslipCopy = {
     button: 'Issue payslips',
     help: 'Only for a closed pay period. Each teacher gets one payslip, and it never changes after this. Fixes go on the next payslip.',
     done: '{count} payslips issued, {total} THB in all',
-    nothing: 'No teacher has paid meetings in this pay period, so no payslip was issued.',
+    nothing: 'No teacher had meetings or reports in this pay period, so no payslip was issued.',
   },
   exports: {
     csvButton: 'Download bank file (CSV)',

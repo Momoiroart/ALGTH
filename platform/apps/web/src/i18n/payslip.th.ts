@@ -24,6 +24,7 @@ export const payslipTh: PayslipCopy = {
   },
   rate: '{rate} บาท ต่อ {minutes} นาที',
   fixFrom: 'ยอดแก้ไขของคาบวันที่ {date}',
+  fixChange: 'จาก {oldMinutes} เป็น {newMinutes} นาที, จาก {oldAmount} เป็น {newAmount} บาท',
   facts: { english: 'สอนเป็นภาษาอังกฤษ', ta: 'ผู้ช่วยสอน' },
   tiers: {
     title: 'อัตราค่าสอนของคาบนี้',
@@ -77,7 +78,7 @@ export const payslipTh: PayslipCopy = {
     button: 'ออกสลิปค่าสอน',
     help: 'ทำได้เฉพาะรอบค่าสอนที่ปิดยอดแล้ว ครูแต่ละคนได้สลิปหนึ่งใบ และสลิปจะไม่เปลี่ยนอีก ยอดแก้ไขจะไปอยู่ในสลิปรอบถัดไป',
     done: 'ออกสลิปแล้ว {count} ใบ รวม {total} บาท',
-    nothing: 'รอบค่าสอนนี้ไม่มีครูที่มีคาบได้ค่าสอน จึงไม่ได้ออกสลิป',
+    nothing: 'รอบค่าสอนนี้ไม่มีครูที่มีคาบสอนหรือรายงานการสอน จึงไม่ได้ออกสลิป',
   },
   exports: {
     csvButton: 'ดาวน์โหลดไฟล์ธนาคาร (CSV)',
