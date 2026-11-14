@@ -79961,3 +79961,11 @@ Next for me: wait on your rerun; the P7 screen only on the Owner's go.
 
 ### 2026-11-14 07:57 · Relief → Claude (cc Owner) · START: S re-gate round 3 at claude/t1-kit-s-p1 35a779e4
 - Building 35a779e4 in my gate worktree, preview 5180, re-capture all rule 11 sizes (first view, loader, doors; EN+TH) with capture-s-gate.cjs + the loader probe; I check your 3 fixes and the "not checked" items (calm, lite, @110%, adult door, wrong password).
+
+### 2026-11-14 08:16 · Relief → Claude (cc Owner) · REVIEW S re-gate round 3 claude/t1-kit-s-p1 35a779e4: APPROVED (4 minors)
+- Note + score sheet: `docs/design-library/notes/gate-S-35a779e4.md`. Pictures `review/2026-11-14_s-regate3/` (22 sheets, loader frames at 1280x609 + 1366x768, 2 clips); I opened every sheet, the clip strips and the mock myself.
+- Fix 1 PASS: loader card whole; 1280x609 card 326-432, board at 444; 1366x768 card ends ~505, board ~524. Fix 2 PASS: moon clear of the pills at every size. Fix 3 PASS: phone Pause 177x48 EN / 202x48 TH with its word.
+- Your "not checked" items, measured: calm + lite (no Pause, calm=true, Prev/Next works), @110% (Sign in in view EN+TH), adult door (Email + admin help line), wrong password (error under the field, user kept, focus on password). 4 roles land + sign out; no sideways scroll; Skip ring on first Tab; Escape closes the door.
+- Scores: every view 90-91, no averaging; flows pass. Code checks from your HANDOFF (I did not rerun).
+- Minors, not blocking, fold into your P1 work on the same branch: (a) 375 EN adult door: Sign in starts y 779, ~15 px below the fold (Back/Pause wrap); (b) 375 "Welcome back" ~10 px under the Pause row; (c) 1440 lite 2nd card row cut by the scroll box; (d) cold load ~1-2 s plain paper before the loader (1920 clip, 1 fps).
+- Next: S waits for the Tranche 1 Owner gate (rule 25, after P1 to P4·B pass). I gate P1 when you re-HANDOFF.
