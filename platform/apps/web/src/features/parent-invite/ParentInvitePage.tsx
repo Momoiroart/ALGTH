@@ -15,6 +15,7 @@ import {
 import { loadChildSummaries } from './childReads';
 import type { ChildSummary } from './childSummary';
 import { useParentInviteCopy } from './copy';
+import type { ParentInviteCopy } from '../../i18n/parent-invite.en';
 import { ThreeStepList } from './ThreeStepList';
 import { ChildProgressCard } from './ChildProgressCard';
 import { ComingSoonBadge } from './ComingSoonBadge';
@@ -50,7 +51,24 @@ export function inviteStepIndex(step: InviteStepName): number {
 
 const passwordIcon = (shown: boolean) => shown ? <EyeOff size={20} strokeWidth={2.25}/> : <Eye size={20} strokeWidth={2.25}/>;
 
-type ChildSide = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; children: ChildSummary[] };
+export type ChildSide = { status: 'loading' } | { status: 'failed' } | { status: 'ready'; children: ChildSummary[] };
+
+/** On the code step, what the parent's own children say about it: still reading, no child yet, or a child already linked.
+ *  A failed read shows the code form (the child side says it could not read). */
+export type CodeStepLook = 'wait' | 'noChild' | 'linked';
+export function codeStepLook(side: ChildSide | null): CodeStepLook {
+  if (!side || side.status === 'loading') return 'wait';
+  return side.status === 'ready' && side.children.length > 0 ? 'linked' : 'noChild';
+}
+
+/** The title says the same thing as the step marked "now" and the filled button (Relief P3 review fix 1). */
+export function inviteHeading(t: ParentInviteCopy, step: InviteStepName, look: CodeStepLook | null): string {
+  if (step === 'setPassword' || step === 'saving') return t.setPasswordTitle;
+  if (step === 'linkExpired') return t.linkExpiredTitle;
+  if (step === 'enterCode' || step === 'linkFailed') return look === 'noChild' ? t.enterCodeTitle : t.title;
+  if (step === 'linking') return t.enterCodeTitle;
+  return t.title;
+}
 
 export function ParentInvitePage() {
   const auth = useAuth(); const t = useParentInviteCopy();
@@ -135,15 +153,16 @@ export function ParentInvitePage() {
     return () => { live = false; };
   }, [parentId, auth.locale]);
 
-  const heading = step === 'setPassword' || step === 'saving' ? t.setPasswordTitle
-    : step === 'linkExpired' ? t.linkExpiredTitle
-    : step === 'enterCode' || step === 'linking' || step === 'linkFailed' ? t.enterCodeTitle
-    : t.title;
+  const look = step === 'enterCode' || step === 'linkFailed' ? codeStepLook(side) : null;
+  const heading = inviteHeading(t, step, look);
   // On the sign-in and password steps the form comes before the three steps, so the one main button is in view without
   // scrolling at 1366×768 and 375×812 (PLAN_NOW sec 12, check 1); the title and the badge already say where you are.
+  // There the steps sit in a band under both panels (wide screens: one row of three), so the two panels stay even.
   const actionFirst = step === 'welcome' || step === 'setPassword' || step === 'saving';
-  const steps = <ThreeStepList label={t.stepsLabel} steps={t.steps} current={inviteStepIndex(step)}
+  const stepLines = look === 'noChild' || step === 'linking' ? [t.steps[0], t.steps[1], t.linkStep] : t.steps;
+  const steps = <ThreeStepList label={t.stepsLabel} steps={stepLines} current={inviteStepIndex(step)}
     doneBefore={!!link.tokenHash || step === 'enterCode' || step === 'linking' || step === 'linkFailed'}/>;
+  const onCode = (value: string) => { setCode(value); keepCode(INVITE_CODE.test(value) ? value : ''); };
 
   let body;
   if (step === 'checking' || step === 'verifying' || step === 'linking' || step === 'done') {
@@ -159,19 +178,19 @@ export function ParentInvitePage() {
   } else if (step === 'staff') {
     body = <div className="pi-body"><p className="pi-warn" role="alert">{t.staff}</p></div>;
   } else {
-    body = <CodeForm code={code} failed={step === 'linkFailed'} onCode={value => { setCode(value); keepCode(INVITE_CODE.test(value) ? value : ''); }} onLink={() => goTo('linking')}/>;
+    body = <CodeStepBody look={look ?? 'noChild'} code={code} failed={step === 'linkFailed'} onCode={onCode} onLink={() => goTo('linking')}/>;
   }
 
   return <main className="pi-page">
-    <div className="pi-stage" data-step={step}>
+    <div className="pi-stage" data-step={step} data-look={look ?? undefined}>
       <section className="pi-main" aria-labelledby="pi-title">
-        <p className="pi-badge"><ShieldCheck size={16} strokeWidth={2.25} aria-hidden="true"/>{t.badge}</p>
+        <p className="pi-badge"><ShieldCheck size={16} strokeWidth={2.25} aria-hidden="true"/>{auth.session ? t.badgeSignedIn : t.badge}</p>
         <h1 className="pi-title" id="pi-title" ref={title} tabIndex={-1}>{heading}</h1>
         {step === 'welcome' && <p className="pi-intro">{t.intro}</p>}
         {!actionFirst && steps}
         {body}
-        {actionFirst && steps}
       </section>
+      {actionFirst && <div className="pi-steps-band">{steps}</div>}
       <aside className="pi-side" aria-labelledby="pi-side-title">
         {side ? <ChildSideView side={side}/> : <SignedOutPreview/>}
         <LineSwitch/>
@@ -208,29 +227,24 @@ function ChildSideView({ side }: { side: ChildSide }) {
     {side.status === 'loading' ? <div className="pi-wait"><OrbitalLoader label={t.child.loading} size={40}/></div>
       : side.status === 'failed' ? <p className="pi-side-note" role="alert">{t.child.loadFailed}</p>
       : side.children.length === 0 ? <p className="pi-side-note">{t.child.none}</p>
-      : <>
-          <div className="pi-children">{side.children.map(child => <ChildProgressCard key={child.id} child={child} copy={t.child} locale={locale}/>)}</div>
-          <Link className="pi-primary pi-secondary" to={FAMILY_HOME}>{t.openProgress}</Link>
-        </>}
+      : <div className="pi-children">{side.children.map(child => <ChildProgressCard key={child.id} child={child} copy={t.child} locale={locale}/>)}</div>}
   </>;
 }
 
 /** T1: the LINE switch is shown but cannot be turned on (LINE sending comes in T4). It stays focusable, so it is found. */
 function LineSwitch() {
   const t = useParentInviteCopy();
+  // One grid: label and badge on the first line, the words and the switch below; on a phone the switch and the badge
+  // share their own line, so the words keep the full width (Relief P3 review fix 5).
   return <div className="pi-line">
-    <div className="pi-line-head">
-      <span className="pi-line-icon" aria-hidden="true"><MessageCircle size={20} strokeWidth={2.25}/></span>
-      <span className="pi-line-label" id="pi-line-label">{t.lineLabel}</span>
-      <ComingSoonBadge id="pi-line-soon" label={t.comingSoon}/>
-    </div>
-    <div className="pi-line-row">
-      <p className="pi-line-body" id="pi-line-body">{t.lineBody}</p>
-      <button type="button" role="switch" aria-checked="false" aria-disabled="true" className="pi-switch"
-        aria-labelledby="pi-line-label" aria-describedby="pi-line-soon pi-line-body" onClick={event => event.preventDefault()}>
-        <span className="pi-switch-thumb" aria-hidden="true"/>
-      </button>
-    </div>
+    <span className="pi-line-icon" aria-hidden="true"><MessageCircle size={20} strokeWidth={2.25}/></span>
+    <span className="pi-line-label" id="pi-line-label">{t.lineLabel}</span>
+    <ComingSoonBadge id="pi-line-soon" label={t.comingSoon}/>
+    <p className="pi-line-body" id="pi-line-body">{t.lineBody}</p>
+    <button type="button" role="switch" aria-checked="false" aria-disabled="true" className="pi-switch"
+      aria-labelledby="pi-line-label" aria-describedby="pi-line-soon pi-line-body" onClick={event => event.preventDefault()}>
+      <span className="pi-switch-thumb" aria-hidden="true"/>
+    </button>
   </div>;
 }
 
@@ -292,14 +306,29 @@ function PasswordForm({ saving, problem, onSave }: { saving: boolean; problem: I
   </div>;
 }
 
-function CodeForm({ code, failed, onCode, onLink }: { code: string; failed: boolean; onCode: (value: string) => void; onLink: () => void }) {
+type CodeStepProps = { look: CodeStepLook; code: string; failed: boolean; onCode: (value: string) => void; onLink: () => void };
+
+/** The signed-in step. Still reading the children: a wait. No child yet: the code box with the filled "Link my child".
+ *  A child already linked: the filled "See my child's progress", and the code box below as the second way on. */
+export function CodeStepBody({ look, ...form }: CodeStepProps) {
+  const t = useParentInviteCopy();
+  if (look === 'wait') return <div className="pi-wait"><OrbitalLoader label={t.child.loading} size={48}/></div>;
+  if (look === 'noChild') return <div className="pi-body"><CodeForm {...form} secondary={false}/></div>;
+  return <div className="pi-body">
+    <Link className="pi-primary" to={FAMILY_HOME}>{t.openProgress}</Link>
+    <div className="pi-another">
+      <p className="pi-another-note">{t.anotherChild}</p>
+      <CodeForm {...form} secondary/>
+    </div>
+  </div>;
+}
+
+function CodeForm({ code, failed, onCode, onLink, secondary }: Omit<CodeStepProps, 'look'> & { secondary: boolean }) {
   const t = useParentInviteCopy();
   const submit = (event: FormEvent) => { event.preventDefault(); if (INVITE_CODE.test(code)) onLink(); };
-  return <div className="pi-body">
-    <form className="pi-form" onSubmit={submit}>
-      <SignInField id="pi-code" label={t.codeLabel} value={code} onChange={event => onCode(event.target.value.trim().toLowerCase())} required pattern="[a-f0-9]{48}" maxLength={48} autoComplete="off" autoCapitalize="none" spellCheck={false}
-        hint={t.codeHelp} error={failed ? t.linkFailed : undefined}/>
-      <button className="pi-primary">{t.linkButton}</button>
-    </form>
-  </div>;
+  return <form className="pi-form" onSubmit={submit}>
+    <SignInField id="pi-code" label={t.codeLabel} value={code} onChange={event => onCode(event.target.value.trim().toLowerCase())} required pattern="[a-f0-9]{48}" maxLength={48} autoComplete="off" autoCapitalize="none" spellCheck={false}
+      hint={t.codeHelp} error={failed ? t.linkFailed : undefined}/>
+    <button className={secondary ? 'pi-primary pi-secondary' : 'pi-primary'}>{secondary ? t.linkAnother : t.linkButton}</button>
+  </form>;
 }

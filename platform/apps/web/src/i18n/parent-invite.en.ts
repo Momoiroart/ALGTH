@@ -44,6 +44,13 @@ export const parentInviteEn = {
   studentLink: 'Go to student sign-in',
   backToSignIn: 'Back to sign in',
   enterCodeTitle: 'Link your child',
+  /** The badge once signed in (the page is no longer a sign-in door). */
+  badgeSignedIn: 'Parent',
+  /** Step 3 for a signed-in parent with no child linked yet: matches the title and the filled button. */
+  linkStep: 'Link your child with the invite code.',
+  /** A parent who already sees a child: the code box is the second way on, for another child. */
+  anotherChild: 'Have an invite code for another child? Type it here.',
+  linkAnother: 'Link another child',
   lineBody: 'Get a message on LINE when your child finishes a lesson.',
   staffNote: 'Teachers and admins use this same door with their school email.',
   /** The right side before sign-in: what will be here, with nothing of any child. */

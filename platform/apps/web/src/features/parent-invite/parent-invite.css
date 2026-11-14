@@ -5,7 +5,19 @@
 .pi-stage { width: min(100%, 1180px); display: grid; gap: clamp(16px, 2vw, 24px); padding: clamp(12px, 2vw, 24px); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-stage); box-shadow: var(--e2); }
 @media (min-width: 900px) {
   .pi-stage { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: stretch; }
+  /* The two panels share the first row (even heights); the steps band, when the form comes first, runs under both. */
+  .pi-main { grid-column: 1; grid-row: 1; }
+  .pi-side { grid-column: 2; grid-row: 1; }
+  .pi-steps-band { grid-column: 1 / -1; grid-row: 2; }
+  .pi-steps-band .pi-steps-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  /* The LINE box sits at the foot of the side, level with the end of the left panel. */
+  .pi-side .pi-line { margin-top: auto; }
+  /* Signed in (code step), the child side is short: the panel ends after its content, LINE right under the child. */
+  .pi-stage[data-look] .pi-side { align-self: start; }
+  .pi-stage[data-look] .pi-side .pi-line { margin-top: 0; }
 }
+.pi-steps-band { min-width: 0; }
+.pi-steps-band .pi-steps { border: 1px solid var(--color-border); }
 
 /* Left: where you are and the one thing to do now. */
 .pi-main { min-width: 0; display: grid; align-content: start; gap: 16px; padding: clamp(20px, 3vw, 40px); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); }
@@ -40,6 +52,10 @@
 .pi-primary.pi-secondary { background: var(--color-surface); color: var(--color-primary); box-shadow: inset 0 0 0 2px var(--color-primary); }
 .pi-primary.pi-secondary:hover { background: var(--color-primary-soft); }
 
+/* A parent who already sees a child: the code box for another child, set apart under the main button. */
+.pi-another { display: grid; gap: 10px; padding-top: 14px; border-top: 1px solid var(--color-border); }
+.pi-another-note { margin: 0; color: var(--color-muted); font-size: var(--type-body); line-height: 1.7; text-wrap: pretty; }
+
 .pi-staff-note { margin: 0; padding-top: 12px; border-top: 1px solid var(--color-border); color: var(--color-muted); font-size: var(--type-body); line-height: 1.7; }
 .pi-warn { margin: 0; padding: 14px 16px; border: 1px solid var(--color-look); border-radius: var(--radius-control); background: var(--color-look-bg); color: var(--color-look); font-size: var(--type-body); font-weight: 700; line-height: 1.7; }
 
@@ -72,12 +88,15 @@
 .pi-child-fact dd { margin: 0; color: var(--color-ink); font-size: var(--type-body); line-height: 1.6; overflow-wrap: anywhere; }
 
 /* LINE: shown in every state, marked "Coming soon", switch off and not usable yet (T4). */
-.pi-line { margin-top: 4px; display: grid; gap: 8px; padding: 16px 18px; border: 1px solid var(--island-meadow); border-radius: var(--radius-card); background: var(--island-meadow-soft); }
-.pi-line-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.pi-line { margin-top: 4px; display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto; grid-template-areas: "icon label badge badge" "body body body switch"; align-items: center; gap: 8px 10px; padding: 16px 18px; border: 1px solid var(--island-meadow); border-radius: var(--radius-card); background: var(--island-meadow-soft); }
+.pi-line > .pi-line-icon { grid-area: icon; }
+.pi-line > .pi-line-label { grid-area: label; min-width: 0; }
+.pi-line > .pi-soon { grid-area: badge; justify-self: start; }
+.pi-line > .pi-line-body { grid-area: body; }
+.pi-line > .pi-switch { grid-area: switch; }
 .pi-line-icon { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-control); background: var(--island-meadow-ink); color: var(--color-surface); }
 .pi-line-label { color: var(--color-ink); font-weight: 800; line-height: 1.5; }
-.pi-line-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.pi-line-body { flex: 1; min-width: 0; margin: 0; color: var(--color-ink); font-size: var(--type-body); line-height: 1.7; text-wrap: pretty; }
+.pi-line-body { min-width: 0; margin: 0; color: var(--color-ink); font-size: var(--type-body); line-height: 1.7; text-wrap: pretty; }
 .pi-soon { display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 2px 10px; border: 1px solid var(--island-train); border-radius: var(--radius-chip); background: var(--color-tag); color: var(--island-train-ink); font-size: var(--type-small); font-weight: 800; line-height: 1.5; white-space: nowrap; }
 .pi-switch { position: relative; flex: none; width: 60px; height: 48px; padding: 0; border: 0; border-radius: var(--radius-control); background: transparent; cursor: not-allowed; touch-action: manipulation; }
 .pi-switch::before { content: ""; position: absolute; inset: 10px 4px; border: 2px solid var(--color-input-border); border-radius: var(--radius-chip); background: var(--color-surface); }
@@ -87,13 +106,19 @@
 /* Thai: body at 1.7 or more, headings at 1.35 or more, no tight spacing. */
 :lang(th) .pi-step, :lang(th) .pi-preview li, :lang(th) .pi-child-fact dd, :lang(th) .pi-child-done { line-height: 1.7; }
 
+@media (max-width: 899px) {
+  /* One column (tablet and phone): the two panels are the cards; the stage around them would only take width from
+     the text (Relief P3 review fix 4). */
+  .pi-stage { padding: 0; background: transparent; border: 0; border-radius: 0; box-shadow: none; }
+}
 @media (max-width: 480px) {
-  /* On a phone the two panels are the cards; the stage around them would only take width from the text. */
-  .pi-stage { padding: 0; background: transparent; border: 0; box-shadow: none; }
   .pi-steps { padding: 14px; }
   /* Two long door names (Thai) do not fit side by side on a phone: one full-width pill each. */
   .pi-body .kit-doors[data-look=pills] .kit-doors-row { grid-template-columns: minmax(0, 1fr); }
-  .pi-line-row { align-items: flex-start; }
+  /* LINE on a phone: the words take the full width; the switch and its "Coming soon" share their own line. */
+  /* Icon column stays icon-wide (label sits close to it); the 60 px switch spans the first two columns on its own row. */
+  .pi-line { grid-template-columns: 36px 24px minmax(0, 1fr); grid-template-areas: "icon label label" "body body body" "switch switch badge"; }
+  .pi-line > .pi-switch { justify-self: start; }
 }
 @media (prefers-reduced-motion: reduce) {
   .pi-primary, .pi-step-mark { transition: none; }

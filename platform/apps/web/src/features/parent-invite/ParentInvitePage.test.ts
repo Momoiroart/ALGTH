@@ -7,7 +7,8 @@ import { authEn } from '../../i18n/auth.en';
 import { authTh } from '../../i18n/auth.th';
 import { parentInviteEn } from '../../i18n/parent-invite.en';
 import { parentInviteTh } from '../../i18n/parent-invite.th';
-import { ParentInvitePage, inviteStepIndex } from './ParentInvitePage';
+import { CodeStepBody, ParentInvitePage, codeStepLook, inviteHeading, inviteStepIndex, type CodeStepLook } from './ParentInvitePage';
+import type { ChildSummary } from './childSummary';
 
 // T1 P3 screen (GPT). The first picture of /invite for each way in, from the page itself (static render: no effects, no
 // network). Synthetic values only.
@@ -49,11 +50,12 @@ describe('/invite, signed out', () => {
     expect(html.indexOf('type="email"')).toBeLessThan(html.indexOf('class="pi-steps"'));
   });
 
-  it('keeps the three steps before the code box once signed in', () => {
-    account({ session: true, roles: ['parent'] });
+  it('puts the steps in their own band after the sign-in panel, not inside it', () => {
+    account({});
     const html = page();
-    expect(html.indexOf('class="pi-steps"')).toBeGreaterThan(-1);
-    expect(html.indexOf('class="pi-steps"')).toBeLessThan(html.indexOf('id="pi-code"'));
+    const band = html.indexOf('class="pi-steps-band"');
+    expect(band).toBeGreaterThan(html.indexOf('</section>'));
+    expect(band).toBeLessThan(html.indexOf('<aside'));
   });
 
   it('shows what comes after sign-in with nothing of any child, and LINE as coming soon and off', () => {
@@ -93,13 +95,20 @@ describe('/invite, signed out', () => {
 describe('/invite, signed in', () => {
   afterEach(() => { vi.restoreAllMocks(); });
 
-  it('asks a parent with no code for the invite code, with the first two steps ticked', () => {
+  it('says "Parent" on the badge, ticks the first two steps, and waits for the child side before offering a button', () => {
     account({ session: true, roles: ['parent'] });
     const html = page();
-    expect(text(html)).toContain(parentInviteEn.enterCodeTitle);
-    expect(text(html)).toContain(parentInviteEn.codeLabel);
-    expect(text(html)).toContain(parentInviteEn.linkButton);
+    expect(html).toContain(`>${parentInviteEn.badgeSignedIn}<`);
+    expect(html).not.toContain(`>${parentInviteEn.badge}<`);
     expect(html.match(/data-state="done"/g)).toHaveLength(2);
+    expect(text(html)).toContain(parentInviteEn.child.loading);
+    expect(html).not.toContain('id="pi-code"');
+    expect(html).not.toContain('class="pi-primary');
+  });
+
+  it('says "ผู้ปกครอง" on the badge for a Thai parent', () => {
+    account({ session: true, roles: ['parent'], locale: 'th' });
+    expect(page()).toContain(`>${parentInviteTh.badgeSignedIn}<`);
   });
 
   it('tells a teacher or admin account it cannot be a parent, and reads no child data', () => {
@@ -111,6 +120,54 @@ describe('/invite, signed in', () => {
       expect(html).not.toContain('pi-child');
       vi.restoreAllMocks();
     }
+  });
+});
+
+describe('the signed-in step agrees with itself (title, step "now", filled button)', () => {
+  afterEach(() => { vi.restoreAllMocks(); });
+  const child = { id: 'synthetic-child' } as ChildSummary;
+  const body = (look: CodeStepLook, failed = false) => renderToStaticMarkup(createElement(MemoryRouter, null,
+    createElement(CodeStepBody, { look, code: '', failed, onCode: () => {}, onLink: () => {} })));
+
+  it('reads the look from the child side: waiting, no child yet, or a child linked', () => {
+    expect(codeStepLook(null)).toBe('wait');
+    expect(codeStepLook({ status: 'loading' })).toBe('wait');
+    expect(codeStepLook({ status: 'ready', children: [] })).toBe('noChild');
+    expect(codeStepLook({ status: 'failed' })).toBe('noChild');
+    expect(codeStepLook({ status: 'ready', children: [child] })).toBe('linked');
+  });
+
+  it('titles "Link your child" only when there is no child yet', () => {
+    expect(inviteHeading(parentInviteEn, 'enterCode', 'noChild')).toBe(parentInviteEn.enterCodeTitle);
+    expect(inviteHeading(parentInviteEn, 'linkFailed', 'noChild')).toBe(parentInviteEn.enterCodeTitle);
+    expect(inviteHeading(parentInviteEn, 'enterCode', 'linked')).toBe(parentInviteEn.title);
+    expect(inviteHeading(parentInviteEn, 'enterCode', 'wait')).toBe(parentInviteEn.title);
+    expect(inviteHeading(parentInviteEn, 'setPassword', null)).toBe(parentInviteEn.setPasswordTitle);
+    expect(inviteHeading(parentInviteEn, 'welcome', null)).toBe(parentInviteEn.title);
+  });
+
+  it('no child yet: the code box with the one filled "Link my child"', () => {
+    account({ session: true, roles: ['parent'] });
+    const html = body('noChild');
+    expect(html).toContain('id="pi-code"');
+    expect(html).toMatch(new RegExp(`<button class="pi-primary">${parentInviteEn.linkButton}</button>`));
+    expect(html).not.toContain(parentInviteEn.openProgress);
+  });
+
+  it('a child linked: the filled "See my child’s progress" first, then "Link another child" as the outline button', () => {
+    account({ session: true, roles: ['parent'] });
+    const html = body('linked');
+    expect(html).toMatch(/<a class="pi-primary" href="\/family"[^>]*>/);
+    expect(text(html)).toContain(parentInviteEn.openProgress);
+    expect(html.indexOf(parentInviteEn.openProgress)).toBeLessThan(html.indexOf('id="pi-code"'));
+    expect(html).toContain(`<button class="pi-primary pi-secondary">${parentInviteEn.linkAnother}</button>`);
+    expect(html.match(/class="pi-primary"/g)).toHaveLength(1);
+    expect(text(html)).toContain(parentInviteEn.anotherChild);
+  });
+
+  it('a failed code for another child shows the problem on the code box', () => {
+    account({ session: true, roles: ['parent'] });
+    expect(text(body('linked', true))).toContain(parentInviteEn.linkFailed);
   });
 });
 

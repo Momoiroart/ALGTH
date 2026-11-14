@@ -44,6 +44,10 @@ export const parentInviteTh: ParentInviteCopy = {
   studentLink: 'ไปหน้าเข้าสู่ระบบของนักเรียน',
   backToSignIn: 'กลับไปหน้าเข้าสู่ระบบ',
   enterCodeTitle: 'เชื่อมบัญชีกับลูก',
+  badgeSignedIn: 'ผู้ปกครอง',
+  linkStep: 'ใส่รหัสคำเชิญ เพื่อเชื่อมบัญชีกับลูก',
+  anotherChild: 'มีรหัสคำเชิญของลูกอีกคน? ใส่ไว้ตรงนี้ได้เลย',
+  linkAnother: 'เชื่อมกับบัญชีลูกอีกคน',
   lineBody: 'รับข้อความทาง LINE ทุกครั้งที่ลูกเรียนจบหนึ่งบท',
   staffNote: 'คุณครูและผู้ดูแลเข้าทางเดียวกันนี้ ด้วยอีเมลของโรงเรียน',
   preview: {
