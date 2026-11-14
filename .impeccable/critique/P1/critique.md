@@ -1,5 +1,24 @@
 # P1 · HKICO lesson (3-zone workspace) · Impeccable critique + UI/UX Pro Max checklist
 
+## Round 3 (Claude, 2026-11-14 18:20): Relief re-gate 9083bcfa fixes 1-6, head 1ddc5990 on claude/t1-p1-fix
+Pictures: `capture/shots/final/` (20 views retaken at 1ddc5990), measures `capture/shots/final/measure.json`. Score sheet: `score-sheet.md` (rewritten for this round; lowest row 90).
+
+| # | Relief 17:01 item | Now (commit) |
+|---|---|---|
+| 1 | Tests break on CRLF checkouts | Tests fold CRLF before matching (13c0c53f). |
+| 2 | Guess cards below the fold / behind "More below" on PC | Cards pinned in the task zone foot over the main button from 1280x700, 2-up from 192 px (b4ee884d). All 5 cards + main button in view at 1366 / 1440 / 1920 EN+TH. |
+| 3 | Zoom buttons stacked over the blocks | One bottom row left of the bin (ffdf95c9). |
+| 4 | Lines name the button with brackets | The button named as on screen, no brackets (76193eb3). |
+| 5 | Two bars while the lesson loads at 768/375 | A single kit bar plus More at every width, same height from the first wait frame to the lesson (944a1dfb). |
+| 6 | Shimmer loops past one cycle | One 1500 ms cycle (5fa6c4df). |
+| self | 1440 Guess: the task sat under "More below" and the dock had no task line | The check measures the task words, not the card, clipped by "More below"; the dock repeats "What to do ..." (1ddc5990). |
+
+What is still off (round 3): (a) at 1440/1366 Guess the task card itself waits under "More below" (the dock carries its line; a sliver of the card top shows); (b) at 1440/1366 Write the task grid, hints and the Pong card's last line wait behind "More below"; (c) 1920 short zones leave 270-380 px of paper below; (d) at 768 the stage is below the fold (phone order) and a revisit's dock shows the status, not the task line; (e) 375 EN Write welcome buttons stack on 2 rows; (f) Write and Guess use different column widths; (g) Relief's minors (calm tour popup, sun disc behind the wait card, raw px values, throttle markMore) not changed.
+Round 2 points now closed: the 1920 Guess look-back card cut (fix 2), Blockly's recenter button over the long block at 1366 (zoom row, fix 3).
+
+UI/UX Pro Max checklist (round 3, measured in all 20 views): Accessibility PASS (every control named; the dock task line is text, not a live region). Touch PASS (0 learner targets under 48). Performance PASS (WebGL present; the task check is throttled to one per frame (requestAnimationFrame) on passive scroll, resize, ResizeObserver and a MutationObserver on `data-more`). Style PASS (tokens only; one main button per dock). Layout PASS (sideways scroll 0; stage 240-340 in every view). Type PASS (no visible text under 16). Motion: shimmer one 1500 ms cycle (code), not filmed. Feedback PASS (verdicts with a reason). Not checked: first-visit Guess, dark theme, 2000/2560, the finished tray and a wrong Check (write data).
+Craft tool output: none (no new picture, 3D or sound asset). Kit pieces used: LessonWorkspace, ZonePanel, ZoneScroll, LessonTopBar, LessonStepper, StepHeading, TaskBrief, StageFrame, ActionDock / DockButton, SideTray, SaveState, IslandBadge, ChoiceCard, OrbitalLoader, LessonSkeleton, StageLoading (P1·B).
+
 ## Round 2 (Claude, 2026-11-14 17:00): Relief gate 6c7a4f4e fixes 1-9, head 523bf25f on claude/t1-p1-fix
 Hook on in this worktree, reads `design.md` "Lantern Isles"; no findings on any edit this round. Pictures: `capture/shots/final/` (20 views, `capture/final.mjs`), measures `capture/shots/final/measure.json`. Score sheet: `score-sheet.md` (rewritten for this round).
 

@@ -226,9 +226,9 @@
     ],
     "dock": [
       476,
-      810,
+      775,
       489,
-      73
+      108
     ],
     "goal": null,
     "moreEnd": false,
@@ -305,9 +305,9 @@
     ],
     "dock": [
       476,
-      811,
+      776,
       489,
-      72
+      107
     ],
     "goal": null,
     "moreEnd": false,
@@ -384,9 +384,9 @@
     ],
     "dock": [
       452,
-      678,
+      643,
       462,
-      73
+      108
     ],
     "goal": null,
     "moreEnd": false,
@@ -463,9 +463,9 @@
     ],
     "dock": [
       452,
-      679,
+      644,
       462,
-      72
+      107
     ],
     "goal": null,
     "moreEnd": false,
@@ -597,7 +597,7 @@
   "768x1024-en-guess": {
     "scrollW": 768,
     "vw": 768,
-    "scrollH": 2159,
+    "scrollH": 2186,
     "vh": 1024,
     "appHeader": [
       0,
@@ -615,7 +615,7 @@
     "counter": "Step 1 of 6 · Guess",
     "canvas": [
       33,
-      1343,
+      1370,
       702,
       323
     ],
