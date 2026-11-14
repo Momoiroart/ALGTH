@@ -916,8 +916,11 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const contract = useMemo(() => {
     if (!step) return { do: '', have: '', doneWhen: '', check: '', learn: '' };
     const f = t.flow; const name = learner || f.learner;
-    const own = (text?: string) => text?.replace(/\{learner\}/g, name);
     const kind = step.ask.kind;
+    // Relief 14 Nov P1 re-gate #4: a [Button] in these lines reads as the button really reads on this screen, in plain words
+    // like How to check ("pressed Check my answer", not "pressed [Check]"); the numbered steps show it as a chip instead.
+    const buttons: Record<string, string> = { [t.check]: kind === 'code' ? f.checkCode2 : f.checkAnswer, [t.runCode]: f.runCode, [t.forward]: f.nextLine };
+    const own = (text?: string) => text?.replace(/\{learner\}/g, name).replace(/\[([^\]]+)\]/g, (_, key: string) => buttons[key] ?? key);
     const have = kind === 'code' ? f.haveCode : kind === 'console' ? f.haveType : step.runner ? f.haveRunner : f.haveChoice;
     const check = kind === 'code' ? (codeDone ? f.checkDone : f.checkCode) : kind === 'console' ? f.checkType : f.checkChoice;
     const task = step.task;
