@@ -22,7 +22,12 @@ describe('A4: the lesson header in the app bar', () => {
   it('puts the HKICO kit bar there at every width; on a phone it is the only bar and the language moves into More (Relief 14 Nov P1 #8)', () => {
     const page = read('../student/LessonPage.tsx');
     expect(page).toContain("const kitBar = saved.kind === 'trace' && HKICO_LESSON.test(saved.slug);");
-    expect(page).toContain('{kitBar && languagePicker && <div className="lesson-more-language">{languagePicker}</div>}');
+    expect(page).toContain('const more = <LessonMore language={kitBar}/>;');
+    const opening = read('../student/LessonOpening.tsx');
+    expect(opening).toContain('{language && languagePicker && <div className="lesson-more-language">{languagePicker}</div>}');
+    // The wait before the lesson (P1·B) holds the same single bar at every width, More and all (P1 re-gate #5).
+    expect(opening).toContain('{topbar ? createPortal(header, topbar) : header}');
+    expect(opening).toContain('end={<LessonMore language/>}');
     const app = read('../../PlatformApp.tsx');
     expect(app).toContain('<LanguagePicker.Provider value={languagePicker}>');
     expect(app).toContain('<TourHelp/>{languagePicker}<AccountControls/>');

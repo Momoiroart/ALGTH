@@ -11,11 +11,11 @@ import { registerPendingSave, trackVisitSaves, visitSavesSettled } from '../../l
 import { LessonSoundToggle } from '../shell/DevicePreferences';
 import { useDevicePrefs } from '../../lib/devicePrefs';
 import { TourHelp } from '../shell/PageTour';
-import { useLanguagePicker, useTopbarSlot, useWide } from '../shell/TopbarSlot';
+import { useTopbarSlot, useWide } from '../shell/TopbarSlot';
 import { useAuth } from '../auth/AuthProvider';
 import { DataState } from './StudentHome';
 import { LessonLoading } from '@algorithmics/posn/loading';
-import { HKICO_LESSON, LessonWaiting } from './LessonOpening';
+import { HKICO_LESSON, LessonMore, LessonWaiting } from './LessonOpening';
 import { useStudentCopy } from './copy';
 import { awardSpoken, LessonCelebration, LessonFinished, type Award } from './LessonCelebration';
 import { backLink, courseMapKey, finishStep, useCourseMap } from './courseMap';
@@ -185,7 +185,7 @@ export default function LessonPage() {
 function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedState; lesson: NonNullable<ReturnType<PlayerModule['find']>>; Player: PlayerModule['Player']; finishInResult: boolean }) {
   const auth = useAuth(); const t = useStudentCopy(); const queries = useQueryClient(); const [params] = useSearchParams(); const { look } = useDevicePrefs();
   // A4 (Relief 30 Oct 18:45 #2): from 1024 px a step lesson's header sits in the app bar and holds the stepper (topSlot).
-  const topbar = useTopbarSlot(); const wide = useWide(); const languagePicker = useLanguagePicker(); const [steps, setSteps] = useState<HTMLElement | null>(null);
+  const topbar = useTopbarSlot(); const wide = useWide(); const [steps, setSteps] = useState<HTMLElement | null>(null);
   const draftKey = `algorithmics.draft.${auth.session!.user.id}.${saved.id}`;
   const [initialCode] = useState(() => {
     let local: unknown = null;
@@ -337,7 +337,7 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   const back = backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') });
   // One place for the lesson's steps (the player portals its stepper into it), in whichever header this lesson has.
   const stepsSlot = <div className="lesson-steps" ref={setSteps}/>;
-  const more = <details className="lesson-more"><summary aria-label={t.lessonMore} data-cue="select"><Ellipsis size={22} strokeWidth={2.25} aria-hidden="true"/></summary><div><LessonSoundToggle/><TourHelp lesson/>{kitBar && languagePicker && <div className="lesson-more-language">{languagePicker}</div>}</div></details>;
+  const more = <LessonMore language={kitBar}/>;
   // P1 rebuild (mock/t1-lesson.png): an HKICO lesson gets the kit's 56 px top bar: Exit lesson, the island badge with the
   // title, the steps in the middle, then Saved, More and (once there is one) Next lesson.
   // Next lesson stays in the bar (the mock's right end): locked until this lesson is finished, then open (topBarNext).
