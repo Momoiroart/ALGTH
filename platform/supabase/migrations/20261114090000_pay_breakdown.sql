@@ -13,7 +13,8 @@
 --              or an approved amount whose tier can no longer be traced ('no-rate-source').
 --              Listed with the reason, counted 0, never guessed.
 --  not_paid  : approved but not payable for any other reason, imported history, cancelled, or
---              (locked period) any meeting without a submitted/approved report: 'period-closed'.
+--              (locked period) any meeting without a submitted/approved report, or an approved
+--              row still waiting on its highest group: 'period-closed'.
 -- Access: a teacher reads only their own; an admin reads any teacher in their school.
 -- Packages/pay readPayBreakdown refuses the answer if totals and rows ever differ.
 create function public.pay_breakdown(p_teacher uuid default null,p_date date default null) returns jsonb
@@ -119,8 +120,11 @@ begin
    end if;
   end if;
   -- A locked period pays nothing more: lock_pay_period does not wait for missing, draft or sent-back
-  -- reports, and they can no longer be saved, so they are final as not paid.
-  if v_locked and v_state in ('pending','unpriced') and coalesce(v_row.log_status,'none') not in ('submitted','approved') then
+  -- reports, and they can no longer be saved, so they are final as not paid. The same holds for an
+  -- approved row still waiting on its highest group: once locked, refresh_mixed_pay is refused, so it
+  -- is final too (no carrier, no estimate).
+  if v_locked and ((v_state in ('pending','unpriced') and coalesce(v_row.log_status,'none') not in ('submitted','approved'))
+   or (v_state='pending' and v_row.log_status='approved')) then
    v_state:='not_paid'; v_reasons:=v_reasons||'["period-closed"]'::jsonb; v_estimate:=0;
   end if;
   if v_group is not null and v_state='pending' and v_row.log_status in ('submitted','approved')

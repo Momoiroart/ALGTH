@@ -55,7 +55,7 @@ export const payBreakdownEn: PayBreakdownCopy = {
     'invalid-duration': 'The meeting length is not valid.',
     'mixed-pending': 'Part of a shared group: paid once, after every class in the group is approved.',
     'mixed-covered': 'Part of a shared group: another meeting in the group is paid instead.',
-    'period-closed': 'This pay period is closed. Meetings without an approved report are not paid in it.',
+    'period-closed': 'This pay period is closed. Meetings with no approved report by then are not paid.',
   },
   otherReason: 'Not paid for another reason. An admin can see the details.',
   unpriced: {

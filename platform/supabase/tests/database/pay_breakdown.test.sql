@@ -2,12 +2,14 @@
 -- Synthetic school, staff and meetings only. Rates are the SalaryRevision tiers (docs/AUDIT.md 5.1):
 -- python-start 600 per 90 min (+100 when 3 or more come), IL 300 per 60 min, CUD 900 per 90 min.
 -- Relief 09:31 fixes: locked period, sent-back, exact ["no-rate"], highest groups as my_pay_summary,
--- kind words, and edges. One fixture needs a legacy imported row: the retired-import guard trigger
+-- kind words, and edges. Relief 10:06: a locked highest group waiting on approval is final, and a
+-- group's estimate is its greatest amount minus what is already confirmed in it (G3, G4).
+-- One fixture needs a legacy imported row: the retired-import guard trigger
 -- is switched off only around that one insert, inside this rolled-back transaction.
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(64);
+select plan(68);
 create function pg_temp.k(n int) returns uuid language sql immutable as $$
  select ('8e108000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid $$;
 create function pg_temp.as_user(p uuid) returns void language plpgsql as $$
@@ -29,7 +31,8 @@ insert into public.user_roles(user_id,org_id,role) values
  (pg_temp.k(7),pg_temp.k(1),'teacher');
 insert into public.classes(id,org_id,name,teacher_id,status) values
  (pg_temp.k(10),pg_temp.k(1),'Synthetic class A',pg_temp.k(3),'active'),(pg_temp.k(11),pg_temp.k(1),'Synthetic class B',pg_temp.k(4),'active'),
- (pg_temp.k(12),pg_temp.k(1),'Synthetic class C1',pg_temp.k(7),'active'),(pg_temp.k(13),pg_temp.k(1),'Synthetic class C2',pg_temp.k(7),'active');
+ (pg_temp.k(12),pg_temp.k(1),'Synthetic class C1',pg_temp.k(7),'active'),(pg_temp.k(13),pg_temp.k(1),'Synthetic class C2',pg_temp.k(7),'active'),
+ (pg_temp.k(14),pg_temp.k(1),'Synthetic class B2',pg_temp.k(4),'active');
 insert into public.rooms(id,org_id,name,branch,allow_shared) values
  (pg_temp.k(26),pg_temp.k(1),'SY1','Samyan',true),(pg_temp.k(27),pg_temp.k(1),'SY2','Samyan',true);
 -- Confirmed tiers, plus tiers that must never price a meeting: k(23) and k(24) were never confirmed
@@ -108,6 +111,15 @@ insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends
 insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at,pay_kind,course_levels,mixed_group_id,mixed_pay_mode) values
  (pg_temp.k(53),pg_temp.k(1),pg_temp.k(12),pg_temp.k(26),pg_temp.k(7),'2026-09-04 10:00+07','2026-09-04 11:30+07','regular','{python-start}',pg_temp.k(53),'highest'),
  (pg_temp.k(54),pg_temp.k(1),pg_temp.k(13),pg_temp.k(27),pg_temp.k(7),'2026-09-04 10:00+07','2026-09-04 11:00+07','regular','{python-start}',pg_temp.k(53),'highest');
+-- G3 22 Aug (locked below): k(74) approved but waiting for the group, k(75) approved with nobody present.
+insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at,pay_kind,course_levels,mixed_group_id,mixed_pay_mode) values
+ (pg_temp.k(74),pg_temp.k(1),pg_temp.k(12),pg_temp.k(26),pg_temp.k(7),'2026-08-22 10:00+07','2026-08-22 11:30+07','regular','{python-start}',pg_temp.k(74),'highest'),
+ (pg_temp.k(75),pg_temp.k(1),pg_temp.k(13),pg_temp.k(27),pg_temp.k(7),'2026-08-22 10:00+07','2026-08-22 11:30+07','regular','{python-start}',pg_temp.k(74),'highest');
+-- G4 13 Sep, teacher B's group; C helps as TA in both: k(76) approved and paid 300 (2 present),
+-- k(77) submitted with 4 present and English (400). The group waits 400 - 300 = 100.
+insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at,pay_kind,course_levels,mixed_group_id,mixed_pay_mode) values
+ (pg_temp.k(76),pg_temp.k(1),pg_temp.k(11),pg_temp.k(26),pg_temp.k(4),'2026-09-13 14:00+07','2026-09-13 15:30+07','regular','{python-start}',pg_temp.k(76),'highest'),
+ (pg_temp.k(77),pg_temp.k(1),pg_temp.k(14),pg_temp.k(27),pg_temp.k(4),'2026-09-13 14:00+07','2026-09-13 15:30+07','regular','{python-start}',pg_temp.k(76),'highest');
 create function pg_temp.mixed(p_session int,p_present int,p_over jsonb) returns jsonb language sql as $$
  select pg_temp.snap(pg_temp.k(p_session),p_present)||jsonb_build_object('mixed_original',pg_temp.snap(pg_temp.k(p_session),p_present),
   'mixed_group_id',s.mixed_group_id,'mixed_pay_mode','highest')||p_over from public.sessions s where s.id=pg_temp.k(p_session) $$;
@@ -130,7 +142,14 @@ insert into public.teaching_logs(id,org_id,session_id,author_id,status,present,t
   pg_temp.snap(pg_temp.k(68),4)||jsonb_build_object('rate_id',pg_temp.k(25)),null),
  (pg_temp.k(164),pg_temp.k(1),pg_temp.k(64),pg_temp.k(7),'draft',4,4,false,false,null,false,null,null,null),
  (pg_temp.k(165),pg_temp.k(1),pg_temp.k(65),pg_temp.k(7),'rejected',4,4,false,false,now(),false,null,null,'Synthetic send back'),
- (pg_temp.k(166),pg_temp.k(1),pg_temp.k(66),pg_temp.k(7),'approved',4,4,false,false,now(),true,700,pg_temp.snap(pg_temp.k(66),4),null);
+ (pg_temp.k(166),pg_temp.k(1),pg_temp.k(66),pg_temp.k(7),'approved',4,4,false,false,now(),true,700,pg_temp.snap(pg_temp.k(66),4),null),
+ (pg_temp.k(174),pg_temp.k(1),pg_temp.k(74),pg_temp.k(7),'approved',4,4,false,false,now(),false,0,
+  pg_temp.mixed(74,4,'{"amount":0,"eligible":false,"reasons":["mixed-pending"]}'),null),
+ (pg_temp.k(175),pg_temp.k(1),pg_temp.k(75),pg_temp.k(7),'approved',0,0,false,false,now(),false,0,pg_temp.mixed(75,0,'{}'),null),
+ (pg_temp.k(176),pg_temp.k(1),pg_temp.k(76),pg_temp.k(7),'approved',2,2,false,true,now(),true,300,
+  pg_temp.snap(pg_temp.k(76),2,true)||jsonb_build_object('mixed_original',pg_temp.snap(pg_temp.k(76),2,true),
+   'mixed_group_id',pg_temp.k(76),'mixed_pay_mode','highest'),null),
+ (pg_temp.k(177),pg_temp.k(1),pg_temp.k(77),pg_temp.k(7),'submitted',4,4,true,true,now(),false,null,null,null);
 -- A legacy imported row: new imports are refused by the guard trigger, so it is switched off for this one insert
 -- only (inside this rolled-back transaction) and switched back on straight after.
 alter table public.teaching_logs disable trigger guard_retired_imported_log;
@@ -186,8 +205,8 @@ select is((select b->'rows' from got where label='a-own-id'),(select b->'rows' f
 select pg_temp.as_user(pg_temp.k(3));
 select is((public.pay_breakdown(null,'2026-09-20')#>>'{totals,confirmed}')::numeric,700::numeric,'16-30 Sep holds only the 20 Sep meeting');
 select pg_temp.as_user(pg_temp.k(4));
-select ok(public.pay_breakdown(null,'2026-09-05')->'totals' @> '{"confirmed":700,"pending_count":2,"confirmed_count":1}',
- 'teacher B: own meeting paid, the two meetings where others helped wait for B''s own report');
+select ok(public.pay_breakdown(null,'2026-09-05')->'totals' @> '{"confirmed":700,"pending_count":4,"confirmed_count":1}',
+ 'teacher B: own meeting paid, the four meetings where others helped wait for B''s own report');
 select pg_temp.as_user(pg_temp.k(2));
 select is(public.pay_breakdown(pg_temp.k(3),'2026-09-05')->'totals',(select b->'totals' from got where label='a'),'an admin reads a teacher in their school');
 select pg_temp.as_user(pg_temp.k(5));
@@ -203,11 +222,11 @@ select pg_temp.as_user(pg_temp.k(7));
 select lives_ok($$insert into got values('c',public.pay_breakdown(null,'2026-09-05'))$$,'teacher C reads their own breakdown');
 insert into got values('c-summary',public.my_pay_summary('2026-09-05'));
 reset role;
-select is((select jsonb_array_length(b->'rows') from got where label='c'),14,'fourteen meetings, incl. the TA meeting on B''s class; 30 Sep is not listed');
-select ok((select b->'totals' @> '{"confirmed":700,"pending":1150,"estimated":1850,"confirmed_count":1,"pending_count":6,"unpriced_count":3,"not_paid_count":4}'
- from got where label='c'),'C totals: 700 confirmed, 350 TA + 800 group waiting');
-select is((select sum((r->>'amount')::numeric) from got,jsonb_array_elements(b->'rows') r where label='c'),700::numeric,'C: confirmed total = sum of row amounts');
-select is((select sum((r->>'estimate')::numeric) from got,jsonb_array_elements(b->'rows') r where label='c'),1150::numeric,'C: pending total = sum of row estimates');
+select is((select jsonb_array_length(b->'rows') from got where label='c'),16,'sixteen meetings, incl. the TA meetings on B''s classes; 30 Sep is not listed');
+select ok((select b->'totals' @> '{"confirmed":1000,"pending":1250,"estimated":2250,"confirmed_count":2,"pending_count":7,"unpriced_count":3,"not_paid_count":4}'
+ from got where label='c'),'C totals: 700 + G4 TA 300 confirmed; 350 TA + G1 800 + G4 100 waiting');
+select is((select sum((r->>'amount')::numeric) from got,jsonb_array_elements(b->'rows') r where label='c'),1000::numeric,'C: confirmed total = sum of row amounts');
+select is((select sum((r->>'estimate')::numeric) from got,jsonb_array_elements(b->'rows') r where label='c'),1250::numeric,'C: pending total = sum of row estimates');
 select is((select (b#>>'{totals,pending}')::numeric from got where label='c'),(select (b->>'estimated')::numeric from got where label='c-summary'),
  'the waiting amount equals my_pay_summary''s estimate (highest groups counted once)');
 select ok(pg_temp.row_of('c',50) @> '{"state":"pending","ta":true,"estimate":350,"amount":0,"reasons":["waiting-approval"]}','a submitted TA report: half of 700 as the estimate');
@@ -218,6 +237,10 @@ select is((select count(*)::int from got,jsonb_array_elements(b->'rows') r where
  and (r->>'estimate')::numeric>0),1,'highest group G1 is estimated once');
 select ok(pg_temp.row_of('c',53) @> jsonb_build_object('state','confirmed','amount',700,'estimate',0,'rate_source',pg_temp.k(20)),'highest group G2: the paid meeting is confirmed');
 select ok(pg_temp.row_of('c',54) @> '{"state":"not_paid","reasons":["mixed-covered"],"amount":0,"estimate":0}','highest group G2: the covered meeting is not paid and adds no estimate');
+select ok(pg_temp.row_of('c',76) @> jsonb_build_object('state','confirmed','amount',300,'estimate',0,'ta',true,'rate_source',pg_temp.k(20)),
+ 'highest group G4: the approved TA meeting is confirmed at 300');
+select ok(pg_temp.row_of('c',77) @> '{"state":"pending","amount":0,"estimate":100,"ta":true,"reasons":["waiting-approval","mixed-pending"]}',
+ 'highest group G4: waits for the greatest amount (400) minus what is confirmed in it (300) = 100');
 select ok(pg_temp.row_of('c',55) @> '{"state":"not_paid","reasons":["imported-history"],"amount":0}','an imported log is old history, not paid');
 select ok(pg_temp.row_of('c',56) @> '{"state":"pending","estimate":0,"amount":0,"reasons":["waiting-approval","not-taught"]}',
  'a cancelled meeting with a submitted report waits (the lock waits for it) with estimate 0');
@@ -236,13 +259,14 @@ select ok(pg_temp.row_of('c',68) @> '{"state":"unpriced","reasons":["no-rate-sou
 select pg_temp.as_user(pg_temp.k(7));
 insert into got values('c-aug-open',public.pay_breakdown(null,'2026-08-20'));
 reset role;
-select ok((select b->'totals' @> '{"confirmed":700,"confirmed_count":1,"pending_count":3,"unpriced_count":1,"not_paid_count":0}' from got where label='c-aug-open'),
- 'open period: no report, draft and sent back wait; the course with no tier is unpriced');
+select ok((select b->'totals' @> '{"confirmed":700,"pending":700,"confirmed_count":1,"pending_count":4,"unpriced_count":1,"not_paid_count":1}' from got where label='c-aug-open'),
+ 'open period: no report, draft, sent back and highest group G3 wait; the course with no tier is unpriced');
+select ok(pg_temp.row_of('c-aug-open',74) @> '{"state":"pending","estimate":700,"reasons":["mixed-pending"]}','open period: highest group G3 waits for 700');
 insert into public.pay_periods(org_id,start_date,end_date,payday,locked_by,locked_at) values(pg_temp.k(1),'2026-08-16','2026-08-31','2026-09-01',pg_temp.k(2),now());
 select pg_temp.as_user(pg_temp.k(7));
 insert into got values('c-aug-closed',public.pay_breakdown(null,'2026-08-20'));
 reset role;
-select ok((select b->'totals' @> '{"confirmed":700,"pending":0,"estimated":700,"confirmed_count":1,"pending_count":0,"unpriced_count":0,"not_paid_count":4}'
+select ok((select b->'totals' @> '{"confirmed":700,"pending":0,"estimated":700,"confirmed_count":1,"pending_count":0,"unpriced_count":0,"not_paid_count":6}'
  from got where label='c-aug-closed'),'locked period: nothing waits, so the bank file is not blocked');
 select ok(pg_temp.row_of('c-aug-closed',63) @> '{"state":"not_paid","reasons":["no-report","period-closed"]}','locked: no report is final');
 select ok(pg_temp.row_of('c-aug-closed',64) @> '{"state":"not_paid","reasons":["no-report","period-closed"],"report_id":null}','locked: a draft is final');
@@ -250,6 +274,8 @@ select ok(pg_temp.row_of('c-aug-closed',65) @> '{"state":"not_paid","reasons":["
 select ok(pg_temp.row_of('c-aug-closed',66) @> jsonb_build_object('state','confirmed','amount',700,'rate_source',pg_temp.k(20)),'locked: the approved meeting stays paid');
 select ok(pg_temp.row_of('c-aug-closed',67) @> '{"state":"not_paid","reasons":["no-rate","no-report","period-closed"],"tier":null}',
  'locked: a meeting with no tier and no report is final, not unpriced');
+select ok(pg_temp.row_of('c-aug-closed',74) @> '{"state":"not_paid","reasons":["mixed-pending","period-closed"],"amount":0,"estimate":0}',
+ 'locked: an approved highest group still waiting is final (refresh_mixed_pay is refused), no estimate');
 
 -- Period edges (Bangkok dates, inclusive end).
 select pg_temp.as_user(pg_temp.k(7));
