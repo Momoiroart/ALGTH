@@ -20,7 +20,7 @@ import { classRegisterTh } from '../../i18n/class-register.th';
 import { registerPageEn, registerPageTh } from './admin-v2/catalog-pages.i18n';
 import { classPageEn, classPageTh } from './admin-v2/class-page.i18n';
 import { longEnded, type MeetingDates } from './admin-v2/classAttention';
-import { CourseChip, meetingSpanText, nextMeetingText, runningCounts, TeacherChip } from './admin-v2/ClassRowParts';
+import { CourseChip, meetingSpanText, nextMeetingText, runningCounts, ScrollRegion, TeacherChip } from './admin-v2/ClassRowParts';
 
 export function ClassBrowser({ classes: all, data, filter, onFilter, selected, browsing, onOpen, searchRef, preview = false, meetings }: {
   preview?: boolean; meetings?: ReadonlyMap<string, MeetingDates>;
@@ -64,19 +64,19 @@ export function ClassBrowser({ classes: all, data, filter, onFilter, selected, b
   const teachers = data.profiles.filter(p => teacherIds.has(p.id)).sort((a, b) => String(a.display_name).localeCompare(String(b.display_name), locale));
   const searching = filter.query !== '' || filter.branch !== '' || filter.platform !== 'all' || filter.status !== 'all' || filter.teacher !== '';
   // Card a3-classes: course with its rate, teacher with their load and next meeting, first and last meeting.
-  const renderTable = (items: Row[], groupName: string) => <div className="admin-class-table-scroll" role="region" aria-label={`${copy.results}: ${groupName}`} tabIndex={0} key={items[0]?.id}>
+  const renderTable = (items: Row[], groupName: string) => <ScrollRegion className="admin-class-table-scroll" label={`${copy.results}: ${groupName}`} key={items[0]?.id}>
     <table role="table" className="admin-class-table"><thead role="rowgroup"><tr role="row">{Object.values(rp.columns).map(label => <th key={label} role="columnheader" scope="col">{label}</th>)}</tr></thead>
       <tbody role="rowgroup">{items.map(row => <tr role="row" key={row.id} data-selected={selected?.id === row.id || undefined} data-review={classStatus(row) === 'review' || undefined}>
         <th role="rowheader" scope="row"><button type="button" data-class-id={row.id} aria-label={copy.open(row.code || row.name)} onClick={() => { lastOpened.current = row.id; onOpen(row.id); }}>{row.code || row.name}</button>
           {row.code && <span>{row.name}</span>}<small>{row.branch || ops.noBranch}</small><CourseChip data={data} classId={row.id} today={today} locale={locale} empty={noCourse} /></th>
         <td role="cell" data-label={rp.columns.teacher}><TeacherChip name={row.teacher_id ? String(names.get(row.teacher_id) || detailCopy.teacherUnavailable) : null} count={running.get(row.teacher_id) ?? 0} locale={locale} empty={copy.noTeacher} />
           <small>{nextMeetingText(meetings?.get(row.id), meetings, locale) || weeklyText(row.weekly_pattern, locale) || ops.noWeekly}</small></td>
-        <td role="cell" data-label={rp.columns.dates}>{meetingSpanText(meetings?.get(row.id), locale) || dateRange(row.starts_on, row.ends_on, locale, '')}</td>
+        <td role="cell" data-label={rp.columns.dates}>{meetingSpanText(meetings?.get(row.id), locale) || dateRange(row.starts_on, row.ends_on, locale, '') || (meetings ? pc.noMeetings : '')}</td>
         <td role="cell" data-label={rp.columns.pupils}>{pupilCounts.get(row.id) ?? 0}</td>
         <td role="cell" data-label={rp.columns.status}><span className="ops-badge" data-status={classStatus(row)}>{copy.statuses[classStatus(row)]}</span><small>{row.learning_platform === 'algonova' ? ops.learnsOnAlgonova : ops.platformOurs}</small></td>
       </tr>)}</tbody>
     </table>
-  </div>;
+  </ScrollRegion>;
   const moreFilters = <>
     <label className="ops-field">{copy.teacher}<select value={filter.teacher} onChange={e => onFilter({ ...filter, teacher: e.target.value })}>
       <option value="">{copy.allTeachers}</option><option value={NO_TEACHER}>{copy.noTeacher}</option>{teachers.map(p => <option key={p.id} value={p.id}>{p.display_name}</option>)}

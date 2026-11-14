@@ -3,6 +3,8 @@
 .admin-v2 .admin-classes-list[hidden], .admin-v2 .admin-class-panel[hidden] { display: none; }
 .admin-v2 .admin-classes-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-inline-size: 0; }
 .admin-v2 .admin-classes-list .school-today-band { margin: 0; }
+/* Gate classes-640 L4 (measured): the "Go to" card lines were the last 13 px text on this page; 14 px like the table. */
+.admin-v2 .admin-classes-list .school-today-jumps small { font-size: 14px; }
 .admin-v2 .admin-classes-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .admin-v2 .admin-classes-head p { margin: 0; color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .admin-v2 .admin-classes-primary,

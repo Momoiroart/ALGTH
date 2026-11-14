@@ -58,7 +58,8 @@
 .admin-v2-school-title { margin: 0 12px 16px; font-size: 14px; line-height: 1.6; font-weight: 700; color: var(--color-ink); }
 .admin-v2-primary-links, .admin-v2-nav-links { display: flex; flex-direction: column; gap: 4px; }
 .admin-v2-nav-links[hidden] { display: none; }
-.admin-v2-frame .admin-v2-navigation a { font-size: 14px; line-height: 1.6; border-radius: 8px; font-weight: 600; padding: 10px 12px; gap: 10px; transition: background-color 160ms ease-out, color 160ms ease-out; }
+/* Gate classes-640 F1: the shell's short-screen rule (laptops under 850 px tall) sets 40 px links; staff links stay 44 px. */
+.admin-v2-frame .admin-v2-navigation a { min-height: 44px; font-size: 14px; line-height: 1.6; border-radius: 8px; font-weight: 600; padding: 10px 12px; gap: 10px; transition: background-color 160ms ease-out, color 160ms ease-out; }
 .admin-v2-frame .admin-v2-navigation a:hover { background: var(--school-hover); color: var(--color-ink); }
 .admin-v2-frame .admin-v2-navigation a.active { background: var(--color-primary-soft); color: var(--color-primary); }
 .admin-v2-menu-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-top: 16px; width: 100%; background: transparent; color: var(--color-muted); border: 1px solid var(--color-border); border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 14px; text-align: start; }
