@@ -28,6 +28,8 @@ export const AUDIT_ACTION_KEYS = [
   'payment_slip.listed', 'payment_slip.listed_own', 'payment_slip.orphans_swept', 'payment_slip.prepared', 'payment_slip.qr_checked',
   'payment_slip.qr_started', 'payment_slip.removed', 'payment_slip.reviewed', 'payment_slip.upload_checked', 'payment_slip.uploaded',
   'payment_slip.upload_refused', 'payment_slip.viewed',
+  'payslip.issued',
+  'pay_dispute.opened', 'pay_dispute.reviewing', 'pay_dispute.corrected', 'pay_dispute.kept', 'pay_dispute.withdrawn',
   'person.purged', 'person.recorded_without_login', 'person.ref_linked',
   'registration.contact_revealed', 'registration.deleted', 'registration.expired', 'registration.linked', 'registration.listed',
   'registration.matched', 'registration.status_set',
@@ -193,6 +195,12 @@ export const auditActionNamesEn: Record<string, string> = {
   'sheet.stopped': 'Sheet link stopped',
   'staff.last_day_set': 'Last working day set',
   'teaching_log.mixed_pay_allocated': 'Mixed-class pay split',
+  'payslip.issued': 'Teacher payslip issued',
+  'pay_dispute.opened': 'Pay question asked',
+  'pay_dispute.reviewing': 'Pay question taken for checking',
+  'pay_dispute.corrected': 'Pay question answered: pay fixed',
+  'pay_dispute.kept': 'Pay question answered: pay kept',
+  'pay_dispute.withdrawn': 'Pay question withdrawn',
   create_operational_course: 'Pay course created',
   update_operational_course: 'Pay course details changed',
   set_class_operational_course: 'Pay course choice saved',
@@ -341,6 +349,12 @@ export const auditActionNamesTh: Record<string, string> = {
   'sheet.stopped': 'หยุดเชื่อมชีต',
   'staff.last_day_set': 'กำหนดวันทำงานวันสุดท้าย',
   'teaching_log.mixed_pay_allocated': 'แบ่งค่าสอนชั้นเรียนผสม',
+  'payslip.issued': 'ออกสลิปค่าสอน',
+  'pay_dispute.opened': 'ส่งคำถามเรื่องค่าสอน',
+  'pay_dispute.reviewing': 'รับคำถามเรื่องค่าสอนไปตรวจ',
+  'pay_dispute.corrected': 'ตอบคำถามเรื่องค่าสอน: แก้ยอด',
+  'pay_dispute.kept': 'ตอบคำถามเรื่องค่าสอน: คงยอดเดิม',
+  'pay_dispute.withdrawn': 'ถอนคำถามเรื่องค่าสอน',
   create_operational_course: 'สร้างหลักสูตรค่าสอน',
   update_operational_course: 'แก้ไขหลักสูตรค่าสอน',
   set_class_operational_course: 'บันทึกการเลือกหลักสูตรค่าสอน',
@@ -350,12 +364,14 @@ export const auditEntityNamesEn: Record<string, string> = {
   attendance: 'Attendance mark', class_members: 'Class member', fee_charges: 'Fee charge', fee_choices: 'Fee choice', fee_receipts: 'Payment',
   migration_runs: 'Data transfer', import_batches: 'File import', import_staging: 'Import row', operational_courses: 'Pay course', ops_settings: 'Settings',
   guardian_links: 'Parent link', payment_slips: 'Payment slip', registrations: 'Sign-up', sheet_snapshots: 'Sheet copy', sheet_sources: 'Linked sheet',
+  payslips: 'Teacher payslip', pay_disputes: 'Pay question',
 };
 
 export const auditEntityNamesTh: Record<string, string> = {
   attendance: 'การเช็กชื่อ', class_members: 'นักเรียนในชั้นเรียน', fee_charges: 'รายการค่าเรียน', fee_choices: 'ตัวเลือกค่าเรียน', fee_receipts: 'การรับเงิน',
   migration_runs: 'รอบย้ายข้อมูล', import_batches: 'ชุดนำเข้าไฟล์', import_staging: 'แถวข้อมูลนำเข้า', operational_courses: 'หลักสูตรค่าสอน', ops_settings: 'การตั้งค่า',
   guardian_links: 'การเชื่อมผู้ปกครอง', payment_slips: 'สลิปการชำระเงิน', registrations: 'ใบสมัคร', sheet_snapshots: 'สำเนาชีต', sheet_sources: 'ชีตที่เชื่อมไว้',
+  payslips: 'สลิปค่าสอน', pay_disputes: 'คำถามเรื่องค่าสอน',
 };
 
 export const auditFallbackEn = { action: 'Other change', entity: 'Record' };
