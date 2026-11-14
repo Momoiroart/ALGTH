@@ -16,6 +16,8 @@ const blocked = [];
 await page.route('**/rest/v1/**', (route) => {
   const req = route.request();
   if (req.method() === 'GET' || req.method() === 'HEAD') return route.continue();
+  // The two read-only RPCs (both `stable` SQL: the course map, the health ping) go through; every other POST is held.
+  if (/\/rpc\/(get_my_course_map|platform_health)$/.test(new URL(req.url()).pathname)) return route.continue();
   blocked.push(`${req.method()} ${new URL(req.url()).pathname}`);
   return route.fulfill({ status: 204, body: '' });
 });
@@ -32,7 +34,13 @@ if (await page.locator('section.page-tour').isVisible().catch(() => false)) { aw
 const name = (s) => `${OUT}/game-${s}-${w}x${h}-${lang}.png`;
 const game = page.locator('.kit-game');
 const fits = [];
-const shot = async (s) => { await page.screenshot({ path: name(s) }); fits.push([s, await game.evaluate((el) => `${el.clientHeight}/${el.scrollHeight}`)]); };
+// Per picture: the canvas, then each card (box height / content height; content > box = a row is cut) and Pong's height.
+const shot = async (s) => {
+  await page.screenshot({ path: name(s) });
+  fits.push([s, await game.evaluate((el) => [`${el.clientHeight}/${el.scrollHeight}`,
+    ...[...el.querySelectorAll('.kit-game-card')].map((c) => `${c.dataset.side} ${Math.round(c.getBoundingClientRect().height)}/${Math.round(c.scrollHeight)}`),
+    `pong ${Math.round(el.querySelector('.kit-game-pong')?.getBoundingClientRect().height ?? 0)}`].join(' '))]);
+};
 // The game stands in the stage on the steps without code; walk the step nodes until one shows it.
 const nodes = page.locator('.kit-step-node');
 for (let i = 0, n = await nodes.count(); !(await game.count()) && i < n; i += 1) {
@@ -41,6 +49,8 @@ for (let i = 0, n = await nodes.count(); !(await game.count()) && i < n; i += 1)
 console.log('game on screen:', await game.count(), 'step nodes:', await nodes.count());
 if (!(await game.count())) { await page.screenshot({ path: name('none') }); console.log('blocked writes:', blocked); await browser.close(); process.exit(1); }
 await game.scrollIntoViewIfNeeded();
+// Pong's line fades in (kit-game-in); a picture taken at once can catch it before it shows (375 EN, 18:58).
+await page.waitForTimeout(800);
 await shot('1-ask');
 await page.locator('.kit-game-card[data-side=own]').click();
 await page.waitForTimeout(300); await shot('2-walk');

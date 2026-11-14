@@ -12,8 +12,10 @@ describe('the stage keeps its whole canvas for the picture', () => {
     expect(scene.length).toBeGreaterThan(0);
     expect(scene).not.toMatch(/py-say/);
     const foot = player.slice(player.indexOf('<StageFrame label={f.stageZone}'), player.indexOf('</StageFrame>'));
-    expect(foot.indexOf('{!island && flowSay}')).toBeGreaterThan(-1);
-    expect(foot.indexOf('{!island && flowSay}')).toBeLessThan(foot.indexOf('<div className="lf-result">'));
+    // P2: with the game in the stage the foot line waits for a verdict (the game has its own line).
+    const say = '{!island && !(stageGame && !verdict) && flowSay}';
+    expect(foot.indexOf(say)).toBeGreaterThan(-1);
+    expect(foot.indexOf(say)).toBeLessThan(foot.indexOf('<div className="lf-result">'));
   });
 
   it('in the foot the line is in the flow (not the old absolute bubble) and uses the body type tokens', () => {

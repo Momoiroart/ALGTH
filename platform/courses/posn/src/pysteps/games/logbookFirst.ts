@@ -2,7 +2,8 @@
 // The sand-boat yard: each boat's own logbook (instance attributes) and the one shared board on the wall (class
 // attributes). Rounds 1-2 use the game's own boat; round 3 is HKICO Heat Round 2021-2022 Q15 (obj.ans, answer 0), so
 // it stays locked until the Challenge step is answered or its answer is shown: the game never gives the answer away.
-// Coins here are the game's own; XP is written only by complete_lesson.
+// Coins here are the game's own; XP is written only by complete_lesson. Pong's Thai name is written ป๋⁠อ⁠ง (word
+// joiners): the Thai line breaker does not know the name and would split it across two lines.
 import type { LookupCopy, LookupRound, SpriteSheet } from '@algorithmics/ui';
 import sheet from './pong-sprites.json' with { type: 'json' };
 
@@ -55,9 +56,11 @@ export function logbookCopy(locale: Locale): LookupCopy {
 /** The rounds. `examOpen` = the Challenge is answered or its answer is shown; until then round 3 stays locked. */
 export function logbookRounds(locale: Locale, examOpen: boolean): LookupRound[] {
   const th = locale === 'th';
-  const dune = {
-    title: th ? 'สมุดของ dune' : "dune's logbook",
-    rows: [{ name: 'name', value: "'Dune'" }, { name: 'sail', value: "'red'" }],
+  // The boat from the trace code on screen: a = Boat('Kite'), the board after Kite and Swan are built (built 2). The sail is
+  // the game's own row (Kite painted its sail; the board keeps the yard's 'white'), so one name sits in both cards.
+  const kite = {
+    title: th ? 'สมุดของ a' : "a's logbook",
+    rows: [{ name: 'name', value: "'Kite'" }, { name: 'sail', value: "'red'" }],
   };
   const boat = {
     title: th ? 'กระดานของ Boat' : "Boat's board",
@@ -67,34 +70,34 @@ export function logbookRounds(locale: Locale, examOpen: boolean): LookupRound[] 
     {
       id: 'sail',
       name: 'sail',
-      own: dune,
+      own: kite,
       shared: boat,
       ask: th
-        ? 'Python ต้องใช้ dune.sail จะอ่านจากที่ไหน แตะการ์ดที่ถูกเลย'
-        : 'Python needs dune.sail. Where does it read it? Tap that card.',
+        ? 'Python ต้องใช้ a.sail จะอ่านจากที่ไหน แตะการ์ดที่ถูกเลย'
+        : 'Python needs a.sail. Where does it read it? Tap that card.',
       right: th
-        ? "เปิดสมุดก่อน! dune มี sail ของตัวเอง เลยไม่ต้องดูกระดาน ได้ 'red'"
-        : "Logbook first! dune has its own sail, so the board's 'white' is covered: 'red'.",
+        ? "เปิดสมุดก่อน! a มี sail ของตัวเอง เลยไม่ต้องดูกระดาน ได้ 'red'"
+        : "Logbook first! a has its own sail, so the board's 'white' is covered: 'red'.",
       wrong: th
-        ? "อืม ป๋องเปิดสมุดก่อนเสมอ dune มี sail ของตัวเองคือ 'red' กระดานจะถูกอ่านก็ต่อเมื่อสมุดไม่มีชื่อนั้น"
-        : "Hmm, logbook first, always. dune has its own sail: 'red'. The board is only for names the logbook lacks.",
-      result: "dune.sail → 'red'",
+        ? "อืม ป๋\u2060อ\u2060งเปิดสมุดก่อนเสมอ a มี sail ของตัวเองคือ 'red' กระดานจะถูกอ่านก็ต่อเมื่อสมุดไม่มีชื่อนั้น"
+        : "Hmm, logbook first, always. a has its own sail: 'red'. The board is only for names the logbook lacks.",
+      result: "a.sail → 'red'",
     },
     {
       id: 'built',
       name: 'built',
-      own: dune,
+      own: kite,
       shared: boat,
       ask: th
-        ? 'ทีนี้ Python ต้องใช้ dune.built จะอ่านจากที่ไหน'
-        : 'Now Python needs dune.built. Where does it read it?',
+        ? 'ทีนี้ Python ต้องใช้ a.built จะอ่านจากที่ไหน'
+        : 'Now Python needs a.built. Where does it read it?',
       right: th
-        ? 'ในสมุดไม่มี built ป๋องเลยไปอ่านกระดานรวม ได้ 2'
+        ? 'ในสมุดไม่มี built ป๋\u2060อ\u2060งเลยไปอ่านกระดานรวม ได้ 2'
         : 'No built in the logbook, so I read the shared board: 2.',
       wrong: th
-        ? 'เปิดสมุดก่อนจริง แต่สมุดไม่มี built ป๋องเลยเดินต่อไปที่กระดานรวม ได้ 2'
+        ? 'เปิดสมุดก่อนจริง แต่สมุดไม่มี built ป๋\u2060อ\u2060งเลยเดินต่อไปที่กระดานรวม ได้ 2'
         : 'Logbook first, yes, but it has no built. So I walk on to the shared board: 2.',
-      result: 'dune.built → 2',
+      result: 'a.built → 2',
     },
     {
       id: 'q15',
@@ -105,10 +108,10 @@ export function logbookRounds(locale: Locale, examOpen: boolean): LookupRound[] 
         ? 'ข้อสอบจริง: obj.dis() พิมพ์ self.ans แล้ว Python อ่าน ans จากที่ไหน'
         : 'The real exam: obj.dis() prints self.ans. Where does Python read ans?',
       right: th
-        ? 'เปิดสมุดก่อน! สมุดไม่มี ans เพราะไม่มีใครเรียก cal() ป๋องเลยอ่านกระดาน ได้ 0'
+        ? 'เปิดสมุดก่อน! สมุดไม่มี ans เพราะไม่มีใครเรียก cal() ป๋\u2060อ\u2060งเลยอ่านกระดาน ได้ 0'
         : 'Logbook first! No ans in it, because cal() is never called. So I read the board: 0.',
       wrong: th
-        ? 'สมุดของ obj มีแค่ fir กับ sen ไม่มี ans เพราะไม่มีใครเรียก cal() ป๋องเลยอ่านกระดาน ได้ 0'
+        ? 'สมุดของ obj มีแค่ fir กับ sen ไม่มี ans เพราะไม่มีใครเรียก cal() ป๋\u2060อ\u2060งเลยอ่านกระดาน ได้ 0'
         : "obj's logbook has fir and sen, but no ans: cal() is never called. So I read the board: 0.",
       result: th ? 'obj.dis() พิมพ์ 0' : 'obj.dis() prints 0',
       locked: !examOpen,

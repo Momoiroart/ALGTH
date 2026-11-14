@@ -1,0 +1,213 @@
+﻿
+== 1920x1080 en
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 577, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 110/106 shared 110/106 pong 124"],["2-walk","340/340 own 110/106 shared 110/106 pong 124"],["3-right","340/340 own 110/106 shared 110/106 pong 97"],["4-wrong","340/340 own 126/126 shared 126/122 pong 82"],["5-round3","340/340 own 102/98 shared 102/98 pong 105"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+== 1920x1080 th
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 577, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 110/106 shared 110/106 pong 124"],["2-walk","340/340 own 110/106 shared 110/106 pong 124"],["3-right","340/340 own 110/106 shared 110/106 pong 124"],["4-wrong","340/340 own 140/136 shared 140/136 pong 94"],["5-round3","340/340 own 102/98 shared 102/98 pong 105"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+== 1440x900 en
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 425, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 104/100 shared 104/100 pong 102"],["2-walk","340/340 own 104/100 shared 104/100 pong 129"],["3-right","340/340 own 104/100 shared 104/100 pong 102"],["4-wrong","340/340 own 132/128 shared 132/128 pong 74"],["5-round3","340/340 own 96/92 shared 96/92 pong 83"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+== 1440x900 th
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 425, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 104/100 shared 104/100 pong 102"],["2-walk","340/340 own 104/100 shared 104/100 pong 129"],["3-right","340/340 own 104/100 shared 104/100 pong 102"],["4-wrong","340/340 own 132/128 shared 132/128 pong 74"],["5-round3","340/340 own 96/92 shared 96/92 pong 110"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+== 1366x768 en
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 401, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 104/100 shared 104/100 pong 102"],["2-walk","340/340 own 104/100 shared 104/100 pong 129"],["3-right","340/340 own 104/100 shared 104/100 pong 102"],["4-wrong","340/340 own 132/128 shared 132/128 pong 74"],["5-round3","340/340 own 96/92 shared 96/92 pong 83"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+== 1366x768 th
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 401, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 104/100 shared 104/100 pong 102"],["2-walk","340/340 own 104/100 shared 104/100 pong 129"],["3-right","340/340 own 104/100 shared 104/100 pong 102"],["4-wrong","340/340 own 132/128 shared 132/128 pong 74"],["5-round3","340/340 own 96/92 shared 96/92 pong 110"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+== 768x1024 en
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 702, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 110/106 shared 110/106 pong 124"],["2-walk","340/340 own 110/106 shared 110/106 pong 124"],["3-right","340/340 own 110/106 shared 110/106 pong 124"],["4-wrong","340/340 own 140/136 shared 140/136 pong 94"],["5-round3","340/340 own 102/98 shared 102/98 pong 105"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+== 768x1024 th
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 702, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 110/106 shared 110/106 pong 124"],["2-walk","340/340 own 110/106 shared 110/106 pong 124"],["3-right","340/340 own 110/106 shared 110/106 pong 124"],["4-wrong","340/340 own 140/136 shared 140/136 pong 94"],["5-round3","340/340 own 102/98 shared 102/98 pong 132"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+== 375x812 en
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 341, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 104/100 shared 104/100 pong 102"],["2-walk","340/340 own 104/100 shared 104/100 pong 129"],["3-right","340/340 own 104/100 shared 104/100 pong 102"],["4-wrong","340/340 own 132/128 shared 132/128 pong 74"],["5-round3","340/340 own 96/92 shared 96/92 pong 83"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+== 375x812 th
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 341, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 125/121 shared 125/121 pong 80"],["2-walk","340/340 own 125/121 shared 125/121 pong 108"],["3-right","340/340 own 125/121 shared 125/121 pong 80"],["4-wrong","340/340 own 132/128 shared 132/128 pong 74"],["5-round3","340/340 own 96/92 shared 96/92 pong 83"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+== 1920x1080 th (retake after keepName 18:44)
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 577, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 110/106 shared 110/106 pong 124"],["2-walk","340/340 own 110/106 shared 110/106 pong 124"],["3-right","340/340 own 110/106 shared 110/106 pong 124"],["4-wrong","340/340 own 140/136 shared 140/136 pong 94"],["5-round3","340/340 own 102/98 shared 102/98 pong 105"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+== 1440x900 th (retake after keepName 18:44)
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 425, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 104/100 shared 104/100 pong 102"],["2-walk","340/340 own 104/100 shared 104/100 pong 129"],["3-right","340/340 own 104/100 shared 104/100 pong 102"],["4-wrong","340/340 own 132/128 shared 132/128 pong 74"],["5-round3","340/340 own 96/92 shared 96/92 pong 110"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+== 1366x768 th (retake after keepName 18:44)
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 401, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 104/100 shared 104/100 pong 102"],["2-walk","340/340 own 104/100 shared 104/100 pong 129"],["3-right","340/340 own 104/100 shared 104/100 pong 102"],["4-wrong","340/340 own 132/128 shared 132/128 pong 74"],["5-round3","340/340 own 96/92 shared 96/92 pong 110"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+== 768x1024 th (retake after keepName 18:44)
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 702, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 110/106 shared 110/106 pong 124"],["2-walk","340/340 own 110/106 shared 110/106 pong 124"],["3-right","340/340 own 110/106 shared 110/106 pong 124"],["4-wrong","340/340 own 140/136 shared 140/136 pong 94"],["5-round3","340/340 own 102/98 shared 102/98 pong 132"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+== 375x812 th (retake after keepName 18:44)
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 341, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 125/121 shared 125/121 pong 80"],["2-walk","340/340 own 125/121 shared 125/121 pong 108"],["3-right","340/340 own 125/121 shared 125/121 pong 80"],["4-wrong","340/340 own 132/128 shared 132/128 pong 74"],["5-round3","340/340 own 96/92 shared 96/92 pong 83"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+
+=== retake after game.css miss-row pad + phone result chip (2026-11-14 18:48) ===
+--- 1920x1080 en
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 577, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 110/106 shared 110/106 pong 124"],["2-walk","340/340 own 110/106 shared 110/106 pong 124"],["3-right","340/340 own 110/106 shared 110/106 pong 97"],["4-wrong","340/340 own 126/126 shared 126/122 pong 82"],["5-round3","340/340 own 102/98 shared 102/98 pong 105"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+
+--- 1920x1080 th
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 577, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 110/106 shared 110/106 pong 124"],["2-walk","340/340 own 110/106 shared 110/106 pong 124"],["3-right","340/340 own 110/106 shared 110/106 pong 124"],["4-wrong","340/340 own 140/136 shared 140/136 pong 94"],["5-round3","340/340 own 102/98 shared 102/98 pong 105"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+
+--- 1440x900 en
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 425, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 104/100 shared 104/100 pong 102"],["2-walk","340/340 own 104/100 shared 104/100 pong 129"],["3-right","340/340 own 104/100 shared 104/100 pong 102"],["4-wrong","340/340 own 132/128 shared 132/128 pong 74"],["5-round3","340/340 own 96/92 shared 96/92 pong 83"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+
+--- 1440x900 th
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 425, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 104/100 shared 104/100 pong 102"],["2-walk","340/340 own 104/100 shared 104/100 pong 129"],["3-right","340/340 own 104/100 shared 104/100 pong 102"],["4-wrong","340/340 own 132/128 shared 132/128 pong 74"],["5-round3","340/340 own 96/92 shared 96/92 pong 110"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+
+--- 1366x768 en
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 401, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 104/100 shared 104/100 pong 102"],["2-walk","340/340 own 104/100 shared 104/100 pong 129"],["3-right","340/340 own 104/100 shared 104/100 pong 102"],["4-wrong","340/340 own 132/128 shared 132/128 pong 74"],["5-round3","340/340 own 96/92 shared 96/92 pong 83"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+
+--- 1366x768 th
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 401, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 104/100 shared 104/100 pong 102"],["2-walk","340/340 own 104/100 shared 104/100 pong 129"],["3-right","340/340 own 104/100 shared 104/100 pong 102"],["4-wrong","340/340 own 132/128 shared 132/128 pong 74"],["5-round3","340/340 own 96/92 shared 96/92 pong 110"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+
+--- 768x1024 en
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 702, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 110/106 shared 110/106 pong 124"],["2-walk","340/340 own 110/106 shared 110/106 pong 124"],["3-right","340/340 own 110/106 shared 110/106 pong 124"],["4-wrong","340/340 own 140/136 shared 140/136 pong 94"],["5-round3","340/340 own 102/98 shared 102/98 pong 105"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+
+--- 768x1024 th
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 702, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 110/106 shared 110/106 pong 124"],["2-walk","340/340 own 110/106 shared 110/106 pong 124"],["3-right","340/340 own 110/106 shared 110/106 pong 124"],["4-wrong","340/340 own 140/136 shared 140/136 pong 94"],["5-round3","340/340 own 102/98 shared 102/98 pong 132"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+
+--- 375x812 en
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 341, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 104/100 shared 104/100 pong 102"],["2-walk","340/340 own 104/100 shared 104/100 pong 129"],["3-right","340/340 own 104/100 shared 104/100 pong 102"],["4-wrong","340/340 own 132/128 shared 132/128 pong 74"],["5-round3","340/340 own 96/92 shared 96/92 pong 83"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+
+--- 375x812 th
+game on screen: 1 step nodes: 6
+{ phase: 'ask', w: 341, h: 340, scroll: 340 }
+fit (canvas/content px): [["1-ask","340/340 own 125/121 shared 125/121 pong 80"],["2-walk","340/340 own 125/121 shared 125/121 pong 108"],["3-right","340/340 own 125/121 shared 125/121 pong 80"],["4-wrong","340/340 own 132/128 shared 132/128 pong 74"],["5-round3","340/340 own 96/92 shared 96/92 pong 83"]]
+blocked writes: [
+  'POST /rest/v1/rpc/save_lesson_draft',
+  'POST /rest/v1/rpc/save_lesson_draft'
+]
+

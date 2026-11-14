@@ -1172,7 +1172,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const stageZone = flowOn && step ? (
     <div className="lf-stage">
       <StageFrame label={f.stageZone} title={f.stageZone} more={f.moreBelow} footer={<>
-        {!island && flowSay}
+        {/* With the game in the stage, Pong already speaks in the game's own line; the foot line comes back only to react to
+            a Check (P2 self-score: "Pick the answer" under the game repeated the dock's status). */}
+        {!island && !(stageGame && !verdict) && flowSay}
         {island && replayError === replayView && <p role="status">{islandCopy[locale].replayFailed}</p>}
         {isCode && <div className="pc-game-slot" ref={setGameSlot}/>}
         <div className="lf-result">

@@ -216,6 +216,10 @@ const LEG_MARK: Readonly<Record<Leg, ReactNode>> = {
  * alone (walked: filled with a tick, shown: pale with an eye, ahead: an empty dashed outline). The screen-reader line
  * (trekLine) stays live here; the meter and the stage are aria-hidden.
  */
+// Thai has no spaces, and the line breaker does not know Pong's name, so it can split ป๋อ|ง across two lines (P2 self-score,
+// 1440 TH). The name is kept whole; the words around it still wrap as Thai does.
+const keepName = (text: string) => text.split(/(ป๋อง)/u).map((part, i) => (i % 2 ? <span key={i} className="trek-name">{part}</span> : part));
+
 export function TrailCard({ state, place, locale, beat }: { state: TrekState; place: TrekPlace; locale: Locale; beat?: TrekBeat }) {
   return (
     <section className="trek-card" lang={locale} data-arrived={state.arrived || undefined}>
@@ -225,9 +229,9 @@ export function TrailCard({ state, place, locale, beat }: { state: TrekState; pl
       </span>
       <div className="trek-card-text">
         <p className="trek-who">{trekWho(locale)}</p>
-        <p className="trek-why">{trekWhy(locale, place, state.arrived)}</p>
-        {!state.arrived && state.walked === 0 && <p className="trek-how">{trekHow(locale)}</p>}
-        {!state.arrived && state.walked > 0 && <p className="trek-how" data-left="">{trekLeft(locale, state, place)}</p>}
+        <p className="trek-why">{keepName(trekWhy(locale, place, state.arrived))}</p>
+        {!state.arrived && state.walked === 0 && <p className="trek-how">{keepName(trekHow(locale))}</p>}
+        {!state.arrived && state.walked > 0 && <p className="trek-how" data-left="">{keepName(trekLeft(locale, state, place))}</p>}
       </div>
       <div className="trek-meter" aria-hidden="true">
         <ol className="trek-legs">{trekFrame(state).legs.map((leg, i) => <li key={i} data-leg={leg}>{LEG_MARK[leg]}</li>)}</ol>
