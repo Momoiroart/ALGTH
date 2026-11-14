@@ -19,4 +19,4 @@ export type { Door, DoorChoiceProps, IslandSceneFrameProps, PauseMotionButtonPro
 export { createMotion, motionTokens, prefersCalm } from './motion';
 export type { GsapLike, KitMotion } from './motion';
 export { LookupGame, lookedIn, lookupSide, lookupTimeline, lookupTiming, lookupValue } from './game';
-export type { LookupCard, LookupCopy, LookupGameProps, LookupPhase, LookupRound, LookupRow, LookupSide, SpriteClip, SpriteSheet } from './game';
+export type { LookupCard, LookupCopy, LookupGameProps, LookupPhase, LookupReact, LookupRound, LookupRow, LookupSide, SpriteClip, SpriteSheet } from './game';

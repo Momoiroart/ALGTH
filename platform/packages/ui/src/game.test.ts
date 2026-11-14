@@ -50,16 +50,50 @@ describe('the lookup rule', () => {
 describe('LookupGame', () => {
   const out = html(LookupGame, { rounds: [sail, built], copy, sprite, calm: true });
   it('opens on the ask: a named game, round 1 of 2, two tappable cards in look order, nothing lit, no answer shown', () => {
-    expect(out).toContain('<section class="kit-game" aria-label="Logbook first" data-phase="ask">');
+    expect(out).toContain('<section class="kit-game" aria-label="Logbook first" data-phase="ask" style="--slots:2">');
     expect(out).toContain('Round 1 of 2');
     expect(out.match(/<button type="button" class="kit-game-card"/g)).toHaveLength(2);
-    expect(out).toContain('aria-label="dune&#x27;s logbook, look for sail, looked at first"');
-    expect(out).toContain('aria-label="Boat&#x27;s board, look for sail, looked at second"');
+    expect(out).toContain('class="kit-sr">dune&#x27;s logbook, look for sail, looked at first</span>');
+    expect(out).toContain('class="kit-sr">Boat&#x27;s board, look for sail, looked at second</span>');
     expect(out).not.toContain('data-state=');
     expect(out).not.toContain('aria-disabled');
     expect(out).toContain('<p class="kit-game-line" role="status"><span class="kit-game-line-say">Where is sail?</span></p>');
     expect(out).not.toContain('kit-game-next');
     expect(out).not.toContain('coins');
+  });
+  it('names each card by its title and look order, and lets a screen reader hear its rows too (Relief 14 Nov P2 #3)', () => {
+    const buttons = out.match(/<button [^>]*>/g)!;
+    for (const button of buttons) {
+      expect(button).not.toContain('aria-label=');
+      const name = button.match(/aria-labelledby="([^"]+)"/)![1];
+      const rows = button.match(/aria-describedby="([^"]+)"/)![1];
+      expect(out).toContain(`id="${name}" class="kit-sr"`);
+      expect(out).toContain(`id="${rows}" class="kit-game-rows"`);
+    }
+    expect(new Set(buttons.map((b) => b.match(/aria-labelledby="([^"]+)"/)![1])).size).toBe(2);
+    expect(out).toContain('<span class="kit-game-key">sail</span><span class="kit-sr">: </span><span class="kit-game-val">&#x27;red&#x27;</span>');
+  });
+  it('keeps room for the ghost row: --slots counts it when the logbook lacks the name', () => {
+    expect(html(LookupGame, { rounds: [built], copy, calm: true })).toContain('style="--slots:3"');
+    expect(css).toMatch(/\.kit-game-rows \{[^}]*min-height: calc\(var\(--slots/);
+  });
+  it('plays the lesson Check through Pong: cheer and the line on right, look again on wrong', () => {
+    const right = html(LookupGame, { rounds: [sail], copy, sprite, calm: true, react: { key: 1, mood: 'right', line: 'Yes, that one!' } });
+    expect(right).toContain('data-react="right"');
+    expect(right).toContain('data-clip="cheer"');
+    expect(right).toContain('<span class="kit-game-line-say">Yes, that one!</span>');
+    const wrong = html(LookupGame, { rounds: [sail], copy, sprite, calm: true, react: { key: 2, mood: 'look', line: 'Look again.' } });
+    expect(wrong).toContain('data-react="look"');
+    expect(wrong).toContain('data-clip="look-again"');
+    expect(wrong).toContain('Look again.');
+  });
+  it('stays mounted but out of view when hidden (a code step), so its round and coins wait', () => {
+    expect(html(LookupGame, { rounds: [sail], copy, calm: true, hidden: true })).toMatch(/<section class="kit-game" aria-label="Logbook first" hidden=""/);
+    expect(css).toContain('.kit-game[hidden] { display: none; }');
+  });
+  it('gives Pong one box for every clip (no max-height that the yard can squeeze)', () => {
+    expect(css).toMatch(/\.kit-game-runner \{[^}]*height: var\(--pong\)/);
+    expect(css).not.toMatch(/\.kit-game-pong \{[^}]*max-height/);
   });
   it('shows Pong idle from his own strip, sized from the sheet, and the walk path hidden from a screen reader', () => {
     expect(out).toContain('data-clip="idle"');

@@ -1167,14 +1167,20 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // answered right or its answer shown, in this round or the last one, so the game never gives the exam answer away.
   const examOpen = lesson.steps.some(each => each.phase === 'challenge'
     && [saved.answers[each.id], saved.prev?.answers[each.id]].some(answer => answer?.correct || answer?.shown));
-  const stageGame = cardIsland?.play === 'lookup' && !isCode
-    ? <LookupGame key={lesson.id} rounds={logbookRounds(locale, examOpen)} copy={logbookCopy(locale)} sprite={pongSprite}/> : null;
+  // The game shows on a plain card step. A code step, a learn step's run and a See-it-run replay give the stage back to
+  // the scene, whose beats act there; the game stays mounted (hidden) so its round and coins wait (Relief 14 Nov P2 #6).
+  // Pong plays the step's Check in the game: he cheers or looks again and says the verdict line (P2 #2; RULES digest).
+  const lookup = cardIsland?.play === 'lookup';
+  const gameOn = lookup && !isCode && !showBeat && !seenNow;
+  const stageGame = lookup
+    ? <LookupGame key={lesson.id} hidden={!gameOn} rounds={logbookRounds(locale, examOpen)} copy={logbookCopy(locale)} sprite={pongSprite}
+      react={verdict && say ? { key: verdict, mood: verdict.correct && !shownTone ? 'right' : 'look', line: say } : undefined}/> : null;
   const stageZone = flowOn && step ? (
     <div className="lf-stage">
       <StageFrame label={f.stageZone} title={f.stageZone} more={f.moreBelow} footer={<>
-        {/* With the game in the stage, Pong already speaks in the game's own line; the foot line comes back only to react to
-            a Check (P2 self-score: "Pick the answer" under the game repeated the dock's status). */}
-        {!island && !(stageGame && !verdict) && flowSay}
+        {/* With the game in the stage, Pong speaks in the game's own line, Check reactions included (P2 self-score: a foot
+            line under the game repeated the dock's status). */}
+        {!island && !gameOn && flowSay}
         {island && replayError === replayView && <p role="status">{islandCopy[locale].replayFailed}</p>}
         {isCode && <div className="pc-game-slot" ref={setGameSlot}/>}
         <div className="lf-result">
@@ -1216,7 +1222,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           <Suspense fallback={<p role="status">{islandCopy[locale].loading}</p>}>
             <HkicoStage lesson={lesson.id} locale={locale} replay={islandReplay}/>
           </Suspense>
-        </TaskBoundary> : stageGame ?? flowScene}
+        </TaskBoundary> : <>{!gameOn && flowScene}{stageGame}</>}
       </StageFrame>
       {cheer > 0 && <PartyPaper key={cheer}/>}
     </div>

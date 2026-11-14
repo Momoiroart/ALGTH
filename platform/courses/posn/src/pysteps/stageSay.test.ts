@@ -12,10 +12,22 @@ describe('the stage keeps its whole canvas for the picture', () => {
     expect(scene.length).toBeGreaterThan(0);
     expect(scene).not.toMatch(/py-say/);
     const foot = player.slice(player.indexOf('<StageFrame label={f.stageZone}'), player.indexOf('</StageFrame>'));
-    // P2: with the game in the stage the foot line waits for a verdict (the game has its own line).
-    const say = '{!island && !(stageGame && !verdict) && flowSay}';
+    // P2: with the game in the stage Pong says every line in the game, Check reactions too (Relief 14 Nov P2 #2).
+    const say = '{!island && !gameOn && flowSay}';
     expect(foot.indexOf(say)).toBeGreaterThan(-1);
     expect(foot.indexOf(say)).toBeLessThan(foot.indexOf('<div className="lf-result">'));
+  });
+
+  it('keeps the lookup game mounted on every step, hidden where the scene acts, so its round and coins wait (Relief 14 Nov P2 #6)', () => {
+    expect(player).toContain('const stageGame = lookup\n');
+    expect(player).toMatch(/<LookupGame key=\{lesson\.id\} hidden=\{!gameOn\}/);
+    // The scene comes first (the canvas sizes its first child), the game after it, always in the same place in the tree.
+    expect(player).toContain(': <>{!gameOn && flowScene}{stageGame}</>}');
+    expect(player).toContain('const gameOn = lookup && !isCode && !showBeat && !seenNow;');
+  });
+
+  it('lets Pong play the Check in the game: the verdict and its line go in as `react` (Relief 14 Nov P2 #2)', () => {
+    expect(player).toMatch(/react=\{verdict && say \? \{ key: verdict, mood: verdict\.correct && !shownTone \? 'right' : 'look', line: say \} : undefined\}/);
   });
 
   it('in the foot the line is in the flow (not the old absolute bubble) and uses the body type tokens', () => {

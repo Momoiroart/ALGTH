@@ -1,0 +1,3 @@
+# The art is hashed in provenance.json: keep the bytes the same on every checkout.
+pong-sprites.json text eol=lf
+*.webp binary

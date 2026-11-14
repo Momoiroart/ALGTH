@@ -27,8 +27,21 @@ describe('Logbook first (hkico-py5-l3)', () => {
   it('asks one name from the logbook, one from the board, then the exam question from the board', () => {
     const rounds = logbookRounds('en', true);
     expect(rounds.map((round) => [round.id, lookupSide(round), lookupValue(round)])).toEqual([
-      ['sail', 'own', "'red'"], ['built', 'shared', '2'], ['q15', 'shared', '0'],
+      ['sail', 'own', "'red'"], ['wheels', 'shared', '3'], ['q15', 'shared', '0'],
     ]);
+  });
+  it('shows nothing from the lesson steps in the open rounds: no Boat, no built, no value 2 (the Guess answer)', () => {
+    for (const locale of ['en', 'th'] as const) {
+      for (const round of logbookRounds(locale, false).slice(0, 2)) {
+        const cards = [round.own, round.shared];
+        const words = [round.ask, round.right, round.wrong, round.result, ...cards.map((card) => card.title)].map(String).join(' ');
+        expect(words).not.toMatch(/\bBoat\b|\bbuilt\b/);
+        for (const card of cards) for (const row of card.rows) {
+          expect(row.name).not.toBe('built');
+          expect(row.value).not.toBe('2');
+        }
+      }
+    }
   });
   it('keeps the exam round locked until the Challenge is answered or shown, in both languages', () => {
     for (const locale of ['en', 'th'] as const) {

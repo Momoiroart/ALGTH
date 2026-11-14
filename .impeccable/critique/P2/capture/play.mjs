@@ -32,14 +32,21 @@ await page.evaluate((l) => localStorage.setItem('algorithmics.language', l), lan
 await page.goto(`${BASE}${LESSON}`); await page.waitForTimeout(7000);
 if (await page.locator('section.page-tour').isVisible().catch(() => false)) { await page.keyboard.press('Escape'); await page.waitForTimeout(600); }
 const name = (s) => `${OUT}/game-${s}-${w}x${h}-${lang}.png`;
-const game = page.locator('.kit-game');
+// The game stays mounted (hidden) on code steps; only the shown one counts.
+const game = page.locator('.kit-game:not([hidden])');
 const fits = [];
 // Per picture: the canvas, then each card (box height / content height; content > box = a row is cut) and Pong's height.
 const shot = async (s) => {
   await page.screenshot({ path: name(s) });
   fits.push([s, await game.evaluate((el) => [`${el.clientHeight}/${el.scrollHeight}`,
     ...[...el.querySelectorAll('.kit-game-card')].map((c) => `${c.dataset.side} ${Math.round(c.getBoundingClientRect().height)}/${Math.round(c.scrollHeight)}`),
-    `pong ${Math.round(el.querySelector('.kit-game-pong')?.getBoundingClientRect().height ?? 0)}`].join(' '))]);
+    `pong ${Math.round(el.querySelector('.kit-game-pong')?.getBoundingClientRect().height ?? 0)}`,
+    // Clearance (px) between each row's value and the row's 2 px inner edge, smallest of all rows; < 2 = touching or cut.
+    `clear ${Math.min(...[...el.querySelectorAll('.kit-game-row')].map((r) => {
+      const v = r.querySelector('.kit-game-val'); if (!v) return 99;
+      const range = document.createRange(); range.selectNodeContents(v);
+      return Math.round(r.getBoundingClientRect().right - 2 - range.getBoundingClientRect().right);
+    }), 99)}`].join(' '))]);
 };
 // The game stands in the stage on the steps without code; walk the step nodes until one shows it.
 const nodes = page.locator('.kit-step-node');
@@ -61,6 +68,19 @@ await page.waitForTimeout(2600); await shot('4-wrong');
 await game.locator('.kit-game-next').click(); await page.waitForTimeout(600);
 await shot('5-round3');
 console.log(await game.evaluate((el) => ({ phase: el.dataset.phase, w: el.clientWidth, h: el.clientHeight, scroll: el.scrollHeight })));
+// Relief P2 #6: go to a step where the game steps aside (a code step) and back; the round and coins must still be there.
+const chips = async () => page.locator('.kit-game .kit-game-chip').allTextContents();
+const before = await chips();
+let away = -1;
+for (let i = (await nodes.count()) - 1; i >= 0 && away < 0; i -= 1) {
+  if (!(await nodes.nth(i).isVisible().catch(() => false))) continue;
+  await nodes.nth(i).click(); await page.waitForTimeout(900);
+  if (!(await game.count())) away = i;
+}
+console.log('step nodes:', JSON.stringify(await nodes.evaluateAll((all) => all.map((n) => `${n.textContent?.trim()}|${n.getAttribute('aria-disabled') ?? n.hasAttribute('disabled')}|${n.getAttribute('aria-current') ?? ''}`))));
+// The phone stepper hides the nodes (375): nothing to click there.
+if (await nodes.first().isVisible().catch(() => false)) { await nodes.first().click(); await page.waitForTimeout(900); }
+console.log('state kept across a step away:', JSON.stringify({ away, before, after: await chips() }));
 console.log('fit (canvas/content px):', JSON.stringify(fits));
 console.log('blocked writes:', blocked);
 await browser.close();

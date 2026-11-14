@@ -24,7 +24,7 @@ export function logbookCopy(locale: Locale): LookupCopy {
     ? {
       title: 'เปิดสมุดก่อน',
       roundOf: (n, total) => `รอบที่ ${n} จาก ${total}`,
-      looking: 'เปิดสมุดของเรือก่อนนะ…',
+      looking: 'เปิดสมุดก่อนนะ…',
       notHere: 'ไม่มี',
       yourPick: 'ที่เลือก',
       next: 'รอบต่อไป',
@@ -56,15 +56,16 @@ export function logbookCopy(locale: Locale): LookupCopy {
 /** The rounds. `examOpen` = the Challenge is answered or its answer is shown; until then round 3 stays locked. */
 export function logbookRounds(locale: Locale, examOpen: boolean): LookupRound[] {
   const th = locale === 'th';
-  // The boat from the trace code on screen: a = Boat('Kite'), the board after Kite and Swan are built (built 2). The sail is
-  // the game's own row (Kite painted its sail; the board keeps the yard's 'white'), so one name sits in both cards.
+  // The game's own boat, kite = Yacht('Kite'), not the Boat on the Guess step: no name or value here answers a lesson step
+  // (Boat.built stays off the board, fix 1 of the 14 Nov gate). The sail is in both cards (Kite painted its own sail; the
+  // board keeps the yard's 'white'); wheels is only on the board, so round 2 walks on to it.
   const kite = {
-    title: th ? 'สมุดของ a' : "a's logbook",
+    title: th ? 'สมุดของ kite' : "kite's logbook",
     rows: [{ name: 'name', value: "'Kite'" }, { name: 'sail', value: "'red'" }],
   };
   const boat = {
-    title: th ? 'กระดานของ Boat' : "Boat's board",
-    rows: [{ name: 'built', value: '2' }, { name: 'sail', value: "'white'" }],
+    title: th ? 'กระดานของ Yacht' : "Yacht's board",
+    rows: [{ name: 'wheels', value: '3' }, { name: 'sail', value: "'white'" }],
   };
   return [
     {
@@ -73,31 +74,31 @@ export function logbookRounds(locale: Locale, examOpen: boolean): LookupRound[] 
       own: kite,
       shared: boat,
       ask: th
-        ? 'Python ต้องใช้ a.sail จะอ่านจากที่ไหน แตะการ์ดที่ถูกเลย'
-        : 'Python needs a.sail. Where does it read it? Tap that card.',
+        ? 'Python ต้องใช้ kite.sail จะอ่านจากที่ไหน แตะการ์ดที่ถูกเลย'
+        : 'Python needs kite.sail. Where does it read it? Tap that card.',
       right: th
-        ? "เปิดสมุดก่อน! a มี sail ของตัวเอง เลยไม่ต้องดูกระดาน ได้ 'red'"
-        : "Logbook first! a has its own sail, so the board's 'white' is covered: 'red'.",
+        ? "เปิดสมุดก่อน! kite มี sail ของตัวเอง เลยไม่ต้องดูกระดาน ได้ 'red'"
+        : "Logbook first! kite has its own sail, so the board's 'white' is covered: 'red'.",
       wrong: th
-        ? "อืม ป๋\u2060อ\u2060งเปิดสมุดก่อนเสมอ a มี sail ของตัวเองคือ 'red' กระดานจะถูกอ่านก็ต่อเมื่อสมุดไม่มีชื่อนั้น"
-        : "Hmm, logbook first, always. a has its own sail: 'red'. The board is only for names the logbook lacks.",
-      result: "a.sail → 'red'",
+        ? "อืม ป๋\u2060อ\u2060งเปิดสมุดก่อนเสมอ kite มี sail ของตัวเองคือ 'red' กระดานจะถูกอ่านก็ต่อเมื่อสมุดไม่มีชื่อนั้น"
+        : "Hmm, logbook first, always. kite has its own sail: 'red'. The board is only for names the logbook lacks.",
+      result: "kite.sail → 'red'",
     },
     {
-      id: 'built',
-      name: 'built',
+      id: 'wheels',
+      name: 'wheels',
       own: kite,
       shared: boat,
       ask: th
-        ? 'ทีนี้ Python ต้องใช้ a.built จะอ่านจากที่ไหน'
-        : 'Now Python needs a.built. Where does it read it?',
+        ? 'ทีนี้ Python ต้องใช้ kite.wheels จะอ่านจากที่ไหน'
+        : 'Now Python needs kite.wheels. Where does it read it?',
       right: th
-        ? 'ในสมุดไม่มี built ป๋\u2060อ\u2060งเลยไปอ่านกระดานรวม ได้ 2'
-        : 'No built in the logbook, so I read the shared board: 2.',
+        ? 'ในสมุดไม่มี wheels ป๋\u2060อ\u2060งเลยไปอ่านกระดานรวม ได้ 3'
+        : 'No wheels in the logbook, so I read the shared board: 3.',
       wrong: th
-        ? 'เปิดสมุดก่อนจริง แต่สมุดไม่มี built ป๋\u2060อ\u2060งเลยเดินต่อไปที่กระดานรวม ได้ 2'
-        : 'Logbook first, yes, but it has no built. So I walk on to the shared board: 2.',
-      result: 'a.built → 2',
+        ? 'เปิดสมุดก่อนจริง แต่สมุดไม่มี wheels ป๋\u2060อ\u2060งเลยเดินต่อไปที่กระดานรวม ได้ 3'
+        : 'Logbook first, yes, but it has no wheels. So I walk on to the shared board: 3.',
+      result: 'kite.wheels → 3',
     },
     {
       id: 'q15',
@@ -116,8 +117,8 @@ export function logbookRounds(locale: Locale, examOpen: boolean): LookupRound[] 
       result: th ? 'obj.dis() พิมพ์ 0' : 'obj.dis() prints 0',
       locked: !examOpen,
       lockLine: th
-        ? 'รอบที่ 3 คือข้อสอบจริง (ข้อท้าทาย) จะเปิดหลังตอบข้อท้าทายแล้ว จะได้ไม่บอกคำตอบล่วงหน้า'
-        : 'Round 3 is the real exam question. It opens after you answer the Challenge, so it never gives the answer away.',
+        ? 'รอบที่ 3 คือข้อสอบจริง (ข้อท้าทาย) จะเปิดเมื่อตอบข้อท้าทายถูก หรือกดดูเฉลยแล้ว จะได้ไม่บอกคำตอบล่วงหน้า'
+        : 'Round 3 is the real exam question. It opens once you get the Challenge right or see its answer, so it never gives the answer away.',
     },
   ];
 }

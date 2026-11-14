@@ -1,6 +1,6 @@
 ﻿"""Packs Pong's 2D game clips into one strip per clip (P2 games, 14 Nov 2026).
 
-Frames come from Blender (Blender MCP, pong-cheer/pong-delivery.blend, scene not saved): camera PicCam, EEVEE,
+Frames come from Blender (pong-cheer/pong-delivery.blend; the render setup is pong_sprite_frames.py here): camera PicCam, EEVEE,
 transparent film, 45% of 640x900 cropped to the border x .10-.87, y .09-.86, every second frame of each clip at 24 fps (so 12 fps):
   idle-01 (rest pose), walk-01..12 (walk loop, Pong turned 1.2 rad to face right), cheer-01..19, look-again-01..25.
 Writes <out>/pong-<clip>.webp (frames side by side) and <out>/pong-sprites.json (frame size, count, fps).
