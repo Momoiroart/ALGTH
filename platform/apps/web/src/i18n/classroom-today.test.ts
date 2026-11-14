@@ -41,6 +41,11 @@ describe('classroom today words', () => {
     expect(classroomTodayEn.refused['own-report']).toMatch(/another admin/);
     expect(classroomTodayTh.refused['own-report']).toMatch(/แอดมินคนอื่น/);
   });
+  it('explains a locked meeting (P11 lock), in both languages', () => {
+    expect(CLASSROOM_REFUSALS).toContain('session-locked');
+    expect(classroomTodayEn.refused['session-locked']).toMatch(/unlock/);
+    expect(classroomTodayTh.refused['session-locked']).toMatch(/ปลดล็อก/);
+  });
   it('says where each pupil is in the lesson, in both languages', () => {
     expect([classroomTodayEn.liveStep.notStarted, classroomTodayEn.liveStep.noSteps, classroomTodayEn.liveStep.step(3, 6)])
       .toEqual(['Not started yet', 'In the lesson', 'Step 3 of 6']);

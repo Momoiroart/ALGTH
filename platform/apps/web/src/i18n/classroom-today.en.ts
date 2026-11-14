@@ -44,6 +44,7 @@ export const classroomTodayEn = {
     'pay-locked': 'Pay for this month is closed, so the list cannot change. Ask the owner.',
     'report-sent': 'The report was already sent. Ask an admin to change a mark.',
     'attendance-locked': 'The list is locked. Ask an admin to change a mark.',
+    'session-locked': 'This meeting is locked, so its marks and stars stay as they are. Ask an admin to unlock it first.',
     'not-on-list': 'This pupil is not on today\'s list. Add them as a make-up pupil first.',
     unmarked: 'Some pupils still need a mark. Give every pupil a mark, then lock.',
     'no-report': 'There is no list for this class yet. Tap a mark for one pupil first.',
