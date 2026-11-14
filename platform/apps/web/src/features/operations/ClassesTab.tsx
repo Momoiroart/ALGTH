@@ -39,6 +39,7 @@ import { bangkokToday } from './admin-v2/feeModel';
 import { InlineAsk } from './admin-v2/InlineAsk';
 import { LessonAccessList, MeetingsList, slotText, usualSlot } from './admin-v2/ClassPageParts';
 import { CourseChip } from './admin-v2/ClassRowParts';
+import { ClassWizard } from './admin-v2/ClassWizard';
 import { classRegisterEn } from '../../i18n/class-register.en';
 import { classRegisterTh } from '../../i18n/class-register.th';
 import { schoolShellEn, schoolShellTh } from './admin-v2/school-shell.i18n';
@@ -394,7 +395,8 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
       </nav>
     </div>
     <section id="class-setup" className="ops-class-area" data-area="new" aria-labelledby={`${ids}-area-new`} hidden={view !== 'setup'}>
-      {backToList}<h2 id={`${ids}-area-new`}><Plus size={20} aria-hidden="true" />{t.areaNew}</h2><p className="ops-muted">{t.areaNewHelp}</p>{newClass}</section>
+      {backToList}<ClassWizard key={auth.session?.user.id} data={data} locale={locale} headingId={`${ids}-area-new`} onOpenClass={openClass}
+        onCreated={() => void run(async () => ({ error: null }))} /></section>
     <section id="staff-accounts" className="ops-class-area" data-area="accounts" aria-labelledby={`${ids}-area-accounts`} hidden={view !== 'accounts'}>
       {backToList}<h2 id={`${ids}-area-accounts`}><KeyRound size={20} aria-hidden="true" />{t.areaAccounts}</h2><p className="ops-muted">{t.areaAccountsHelp}</p>
       <TeacherAccounts onCreated={() => { void pending.refetch(); return run(async () => ({ error: null })); }} />{staffPanel}</section>

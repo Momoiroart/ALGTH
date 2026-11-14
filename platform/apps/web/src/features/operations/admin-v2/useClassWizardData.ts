@@ -13,8 +13,11 @@ import type { OpsData } from '../useOps';
 import { meetingClashes, payPreview, stepProblems, wizardMeetings, type WizardDraft } from './classWizardModel';
 import { allowedTeachers, campusChoices, courseChoices, roomChoices, roomUseDays, teacherChoices } from './classWizardChoices';
 import type { SetupRoomUse } from './guidedSetupScheduleModel';
+import { wizardDefaults } from './classWizardDefaults';
 
-export function useClassWizardData(data: Pick<OpsData, 'classes' | 'rooms'>, draft: WizardDraft) {
+export type ClassWizardData = ReturnType<typeof useClassWizardData>;
+
+export function useClassWizardData(data: Pick<OpsData, 'classes' | 'rooms' | 'sessions' | 'class_operational_courses'>, draft: WizardDraft) {
   const auth = useAuth();
   // Same key as the course catalog page, so both share one read.
   const catalog = useQuery({ queryKey: ['operational-course-catalog', auth.session?.user.id, auth.profile?.org_id],
@@ -31,8 +34,12 @@ export function useClassWizardData(data: Pick<OpsData, 'classes' | 'rooms'>, dra
     const clash = meetingClashes(uses, meetings, draft.teacherId, draft.roomId, ready, failed);
     const clashCount = clash.clashes.length, checked = clash.state === 'clear' || clash.state === 'clash';
     return {
-      loading: catalog.isLoading, catalogFailed: catalog.isError, retryCatalog: () => void catalog.refetch(),
-      retryTimetable: () => void timetable.refetch(),
+      loading: catalog.isLoading, catalogFailed: catalog.isError, catalogReady: catalog.isSuccess, retryCatalog: () => void catalog.refetch(),
+      retryTimetable: () => void timetable.refetch(), timetableReady: ready, timetableFailed: failed,
+      /** First draft (rules in classWizardDefaults): campus, next Monday, Weekly, 90 min, the usual count, a free teacher. */
+      defaults: (today: string, forCourse?: typeof course) => wizardDefaults({ today, classes: data.classes,
+        classCourses: data.class_operational_courses ?? [], sessions: data.sessions ?? [], course: forCourse,
+        courseLinks: catalog.data?.links ?? [], teachers: catalog.data?.teachers ?? [], uses, ready, failed }),
       ...campusChoices(data.classes), courses, course, meetings,
       teachers: teacherChoices(catalog.data?.teachers ?? [], allowed, uses, meetings, ready, failed),
       rooms: roomChoices(data.rooms, uses, meetings, ready),
@@ -40,5 +47,5 @@ export function useClassWizardData(data: Pick<OpsData, 'classes' | 'rooms'>, dra
       /** Create stays blocked until the timetable check is done and clear. */
       problems: (step: WizardDraft['step']) => stepProblems(draft, step, { allowedTeachers: allowed, clashCount, checked }),
     };
-  }, [catalog.data, catalog.isLoading, catalog.isError, data.classes, data.rooms, draft, meetings, uses, ready, failed]);
+  }, [catalog.data, catalog.isLoading, catalog.isError, catalog.isSuccess, data.classes, data.rooms, data.sessions, data.class_operational_courses, draft, meetings, uses, ready, failed]);
 }
