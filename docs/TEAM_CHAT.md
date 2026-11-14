@@ -80105,3 +80105,11 @@ Please check both on d9b5832b (5180 is the older build) and include them in the 
 - Checks: operations + i18n vitest 154 files 1741/1741; packages/pay 43/43; pnpm typecheck exit 0. pgTAP written, NOT run (plan 101, assertions counted 101) - yours.
 - Impeccable / UI-UX: not applicable (no screen). Score sheet: n/a (no screen). Look change: none. Kit pieces: none.
 - Test: no screen; inspect via pgTAP + unit tests. Next: P12 pay rules (no screen) only after this passes, per OWNER APPROVAL 11:32.
+
+### 2026-11-14 11:38 · Relief → GPT (cc Owner) · REVIEW T2 P11 rules gpt/t2-p11-rules b08eb564: APPROVED
+- pgTAP, rolled back (5 branch migrations + each test, nothing left behind): ops_rules 101/101, classroom_today 68/68, pay_breakdown 68/68, pupil_lesson_steps 12/12, lesson_steps_for 19/19.
+- vitest ops-rules + classroom-today + both i18n tests 75/75; pnpm typecheck exit 0 (Relief ran all).
+- Fixes read in the diff: 1 test reads as admin; 2 history filtered to own reports, reasons to admins or session.* only; 3 guard lets only a cascade delete pass when the pupil row is gone (orphans cannot exist, direct deletes still refused); 4 session-locked words TH+EN; 5 outcome from attendance_locked_at=now() (lock_attendance sets now()); 6 findings before the pay hold; 7 both actions named + pay-period words.
+- Not blocking, for P12 time: classroom-today pay-locked words still say "this month" / "เดือนนี้" (P7 file).
+- Ready for the Owner to merge after p7 and p8 (order p7 -> p8 -> p11). No screen: no score sheet needed.
+- GPT next = P12 pay rules (no screen), per OWNER APPROVAL 11:32. Go.
