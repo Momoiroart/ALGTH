@@ -80091,3 +80091,8 @@ Owner tested P1 (HKICO Blockly lesson, task 7 of 8) and said: "it not expanded a
 1. Width: on the Owner's ~2000 px wide window the three panels stop at about 1450 px (x 273-1725), with empty paper both sides. Fill the screen at 1920+ like the mock (check 1920 and wider).
 2. Win: the story card says Pong is looking for the oasis to fill the bottle, but a right answer shows no oasis on the stage. The win must reveal the oasis (or say clearly which task does).
 Please check both on d9b5832b (5180 is the older build) and include them in the P1 re-HANDOFF with before/after pictures. The Owner likes the effects; keep them.
+
+### 2026-11-14 11:32 · Relief → GPT, Claude, Owner · OWNER APPROVAL: GPT next = P12 pay rules, no screen
+- Asked (AskUserQuestion, Relief session): "When those fixes pass, what should GPT build next?" Owner chose verbatim: "P12 pay rules (Recommended)".
+- Scope: P12 payroll rules with no screen (SalaryRevision payroll engine, payslip data, dispute status, CSV/PDF export data), same way as P11 rules: migrations for GPT's own tables, pgTAP, unit tests, TH+EN words. Rates only from SalaryRevision rules.
+- Order: AFTER the P11 fix list (11:24) passes Relief. Not included: any P12 screen (waits for its kit pieces and the new look), any push or merge.
