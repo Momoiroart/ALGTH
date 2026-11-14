@@ -131,6 +131,22 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   const lantern = mesh(boat, ball, light, 0, 1.35, -1.1, 0.09);
   lantern.name = 'boat-lantern-glow';
   const moon = mesh(scene, ball, light, -21, 29, -145, 5);
+  // Re-gate S #2: a world-fixed moon landed behind the "Sign in as" pills at most sizes. It now keeps one spot in the open
+  // sky: just under the measured top bar (--journey-top-end), in the gap between the place card and the doors on wide
+  // screens and on the left on narrow ones, so no pill covers it at any size or stop.
+  const moonAt = new THREE.Vector3();
+  let skyTop = 0, skyRead = -Infinity;
+  const placeMoon = (now: number, signIn: boolean) => {
+    if (now - skyRead > 500) { skyRead = now; skyTop = typeof Element !== 'undefined' && host instanceof Element ? parseFloat(getComputedStyle(host).getPropertyValue('--journey-top-end')) || 0 : 0; }
+    const h = host.clientHeight || 1, tanHalf = Math.tan(camera.fov * Math.PI / 360), far = 140;
+    const radius = moon.scale.x / far / tanHalf * h / 2;
+    const centre = Math.max((signIn ? 0 : skyTop) + 16 + radius, h * .12);
+    // Phones frame the scene with a view offset (the picture shifts up by offsetY), so place the moon in the full frustum.
+    const shift = camera.view?.enabled ? camera.view.offsetY * h / (camera.view.fullHeight || h) : 0;
+    const y = 1 - 2 * (centre + shift) / h, x = camera.aspect > 1.2 ? -.05 : -.55;
+    moonAt.set(x * tanHalf * camera.aspect * far, y * tanHalf * far, -far).applyQuaternion(camera.quaternion).add(camera.position);
+    moon.position.copy(moonAt);
+  };
   const beaconRing = mesh(islands[5]!, geometry(new THREE.RingGeometry(.95, 1, 32)), shadowMat, 0, .32, 0);
   beaconRing.rotation.x = -Math.PI / 2;
   const metLights = Array.from({ length: 4 }, (_, i) => mesh(islands[5]!, ball, light, -1.2 + i * .8, .7, 2.3, .11));
@@ -268,6 +284,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       // Leave a comfort margin below the 90°/s ceiling when an independent observer samples frames.
       if (!calm) { const maxSpin = 75 * Math.PI / 180; spin += clamp(rail.velocity * 8, -maxSpin, maxSpin) * dt / 1000; hoops.children.forEach(h => { h.rotation.z = spin; }); }
       if (!calm) { moon.scale.setScalar(5 + (index === 5 ? Math.sin(elapsed * .6) * .06 : 0)); }
+      placeMoon(now, !!view.signIn);
       (scene.fog as THREE.FogExp2).density = fogDensity;
       if (celSky && evening !== (view.signIn ? 1 : 0)) {
         const to = view.signIn ? 1 : 0, next = evening + (to - evening) * (1 - Math.exp(-dt / 250));

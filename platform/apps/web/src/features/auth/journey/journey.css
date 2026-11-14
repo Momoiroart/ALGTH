@@ -215,12 +215,12 @@
  .boat-journey[data-panel=login] .auth-card .auth-primary{margin-top:6px}
  .boat-journey[data-panel=login] .journey-sheet{padding-top:6px}
 }
-/* Phones (gate S #1/#2 at 375): Back stays on one line; Pause shows its switch only (its name stays for screen readers
-   and the switch is right under the moving scene); the Student pill takes its own width so the adult pill wraps once. */
+/* Phones (gate S #1/#2 at 375): Back stays on one line; Pause keeps its word (re-gate #3) and the bar wraps to a second
+   row only if Thai needs it; the Student pill takes its own width so the adult pill wraps once. */
 @media(max-width:639px){
+ .journey-sheet-bar{flex-wrap:wrap}
  .journey-sheet-bar .journey-close{white-space:nowrap}
  .journey-sheet-bar .kit-pause{padding-inline:12px}
- .journey-sheet-bar .kit-pause>span:not(.kit-pause-track){position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
  .journey-sheet .auth-kind .kit-doors-row{grid-template-columns:auto minmax(0,1fr);gap:8px}
  .journey-sheet .auth-kind .kit-door{padding:8px 12px}
 }
@@ -237,3 +237,8 @@
  .journey-board>.journey-board-calm{margin:0}
  .journey-board-actions{grid-column:2;grid-row:1 / span 3;justify-content:flex-end;flex-wrap:nowrap}
 }
+/* Re-gate S #1 (1366x768, 1280x609): before boarding, the loading still ends above the board card at every width (BoatJourney
+   measures --journey-board-space), and the island picture gives way first, so the loader card and its words stay whole. */
+.journey-world-ui:has(.journey-board) .journey-still[data-loading]{bottom:var(--journey-board-space,310px);justify-content:center}
+.journey-still[data-loading]>.journey-still-picture{min-height:0;flex-shrink:1}
+.journey-still[data-loading] .kit-orbital{flex-shrink:0}

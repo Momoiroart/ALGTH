@@ -39,3 +39,33 @@ Looks shared by every door view (written once, counted in each row): the cel loo
 Motion (changed pixels per second, `capture/motion.json`): 1440 live first 0.6%, student 3.74%, adult 4.74%; 375 live 0.66 / 1.2 / 1.41%; paused 0.00% in every view. Clip: `capture/clips/en-1440-signin-motion.webm`.
 Not checked: side-by-side clip against the old moving login (gate #6 asks for it; not made).
 Lowest row: 90 (every row). Nothing below 90; the shared look items keep every door view from scoring higher.
+
+## Re-gate fixes (Relief 14 Nov 07:29, `docs/design-library/notes/gate-S-5c4f74ab.md`) · Claude self-score 2026-11-14 07:50
+
+Fixes: #1 the loader card ends above the board card at every size and the island picture shrinks first (journey.css); #2 the moon keeps one spot in open sky, under the measured top bar, in the gap between the place card and the doors on wide screens and on the left on narrow ones, and on phones it counts the camera's view offset (scene.ts `placeMoon`); #3 the phone Pause switch keeps its word and the bar wraps to a second row (journey.css).
+Capture: `capture/s-regate2.cjs` (read-only, dev server 5175, Student door opened, nothing typed or sent). Pictures: `capture/shots/regate2/<lang>-<size>-<0-loader|1-first|2-door>.png` (48, not committed); contact sheets `sheets/sheet-0-loader.png`, `sheet-1-first.png`, `sheet-2-door.png`. I opened all three sheets, plus en-1366x768-0-loader, th-1280x609-0-loader, en-1440x900-1-first, en-1280x609-1-first, en-375x812-1-first, th-375x812-1-first and th-375x812-2-door at full size, and the mock.
+Measures (every view): loader card whole inside its still box (16/16); Pause word shown (16/16; 375: 177x48 EN, 202x48 TH; desktop 181x48 / 206x48); sideways scroll 0 (16/16).
+Code checks: journey vitest 119/119, tsc 0 errors, vite build OK (07:47). Full vitest (07:54): 11296 passed, 3 failed under load (order.test CPython, PyStepsPlayer card 8, robotics goals); those 3 files rerun alone: 97/97 pass. None touch S.
+
+| Screen | Size | Lang | Mock picture (path) | Live picture (path) | What is wrong (written before the score) | Score /100 |
+|---|---|---|---|---|---|---|
+| S | 1920x1080 | EN | docs/plan/pictures/built/login-old.png | capture/shots/regate2/en-1920x1080-*.png | Shared looks. Moon in open sky left of centre, clear of pills and place card. Loader card 570-677 in box 187-778. | 90 |
+| S | 1920x1080 | TH | docs/plan/pictures/built/login-old.png | capture/shots/regate2/th-1920x1080-*.png | Shared looks. As EN. | 90 |
+| S | 1440x900 | EN | docs/plan/pictures/built/login-old.png | capture/shots/regate2/en-1440x900-*.png | Shared looks. Moon now sits low over the mountains between the place card and the doors (was against the "Sign in as" pill). Loader 458-564 in 187-598. | 90 |
+| S | 1440x900 | TH | docs/plan/pictures/built/login-old.png | capture/shots/regate2/th-1440x900-*.png | Shared looks. As EN. | 90 |
+| S | 1366x768 | EN | docs/plan/pictures/built/login-old.png | capture/shots/regate2/en-1366x768-*.png | Shared looks. Loader card whole (398-505 in 187-512; was cut). Moon clear of the pill row. | 90 |
+| S | 1366x768 | TH | docs/plan/pictures/built/login-old.png | capture/shots/regate2/th-1366x768-*.png | Shared looks. As EN. | 90 |
+| S | 1366x657 | EN | docs/plan/pictures/built/login-old.png | capture/shots/regate2/en-1366x657-*.png | Shared looks. Moon hidden behind the far mountains in the first view (not touching any pill). Loader 368-475 in 187-480. | 90 |
+| S | 1366x657 | TH | docs/plan/pictures/built/login-old.png | capture/shots/regate2/th-1366x657-*.png | Shared looks. As EN. | 90 |
+| S | 1280x609 | EN | docs/plan/pictures/built/login-old.png | capture/shots/regate2/en-1280x609-*.png | Shared looks. Loader card fits with no spare room (326-432 in 187-432): island picture small. Moon hidden by mountains; pills clear (picture opened). | 90 |
+| S | 1280x609 | TH | docs/plan/pictures/built/login-old.png | capture/shots/regate2/th-1280x609-*.png | Shared looks. As EN; Thai loader line on one line (picture opened). | 90 |
+| S | 1536x753 | EN | docs/plan/pictures/built/login-old.png | capture/shots/regate2/en-1536x753-*.png | Shared looks. Moon in open sky over the mountains. Loader 389-495 in 187-497. | 90 |
+| S | 1536x753 | TH | docs/plan/pictures/built/login-old.png | capture/shots/regate2/th-1536x753-*.png | Shared looks. As EN. | 90 |
+| S | 768x1024 | EN | docs/plan/pictures/built/login-old.png | capture/shots/regate2/en-768x1024-*.png | Shared looks. Moon on the left under the pill row. Empty sea under the board card (unchanged). | 90 |
+| S | 768x1024 | TH | docs/plan/pictures/built/login-old.png | capture/shots/regate2/th-768x1024-*.png | Shared looks. As EN. | 90 |
+| S | 375x812 | EN | docs/plan/pictures/built/login-old.png | capture/shots/regate2/en-375x812-*.png | Shared looks. Moon no longer peeks behind "Sign in as" (it sits behind the left mountain). Door view: Pause shows its word; Back and Pause on two rows, so the form starts lower. | 90 |
+| S | 375x812 | TH | docs/plan/pictures/built/login-old.png | capture/shots/regate2/th-375x812-*.png | Shared looks. As EN; "หยุดการเคลื่อนไหว" whole on one line (picture opened). | 90 |
+
+Look changes (Old | New for the deck): moon position (fixed in world -> placed in open sky per screen size); phone Pause (switch only -> switch with its word, bar wraps); loader (could cut at short screens -> island picture shrinks, loader card stays whole above the board).
+Not checked in this round: calm and lite modes, @110% zoom (no code path changed for them beyond the CSS rules above), adult door and wrong-password views.
+Lowest row: 90.

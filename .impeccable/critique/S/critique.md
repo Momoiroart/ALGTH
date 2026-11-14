@@ -29,3 +29,10 @@ Live 3D island, Mok the fog spirit large and centred in fog, lanterns, "Welcome 
 `.impeccable/config.json` ignoreValues, both with a reason in the file:
 1. `design-system-font` on `var(--font-code)`: the code font token is JetBrains Mono, approved by the Owner 13 Nov in design.md.
 2. `design-system-font` "*" scoped to `platform/packages/ui/src/kitPieces.test.ts` only: the test's regex checks that loaders.css uses `var(--font-code)`; the detector reads the regex text as a font.
+
+## Re-gate 14 Nov 07:29 (gate-S-5c4f74ab.md, fixes 1-3)
+- #1 Loader cut at 1366x768 / 1280x609: before boarding, the still panel ends at the measured top of the board card at every width (`--journey-board-space`), the island picture shrinks first and the loader card never shrinks. Measured whole in 16/16 views (`capture/s-regate2.cjs`).
+- #2 Moon behind the "Sign in as" pills: the moon is no longer fixed in the world; each frame it is placed in open sky just under the measured top bar (`--journey-top-end`), in the gap between the place card and the doors on wide screens, on the left on narrow ones, and on phones it allows for the camera's view offset. Pills clear in all 16 first views (sheet opened); at 1366x657, 1280x609 and 375 the far mountains hide it.
+- #3 Phone Pause had no word: the switch keeps "Pause motion" / "หยุดการเคลื่อนไหว"; the bar wraps to a second row (48 px high, no sideways scroll).
+- UI/UX Pro Max: touch 48 px (Pause 177x48 / 202x48 at 375), no colour-only state (Pause has its word again), `reduced-motion` unchanged (calm skips the moon drift; placement still runs so the still frame is clear), no horizontal scroll.
+- Not checked this round: calm / lite / @110% / adult door / wrong-password views (no change to those code paths other than the CSS rules above).
