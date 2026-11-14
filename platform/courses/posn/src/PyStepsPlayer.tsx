@@ -1180,7 +1180,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const gameOn = lookup && !isCode && !showBeat && !seenNow;
   const stageGame = lookup
     ? <LookupGame key={lesson.id} hidden={!gameOn} rounds={logbookRounds(locale, examOpen)} copy={logbookCopy(locale)} sprite={pongSprite}
-      react={stageReact(verdict, lastCheck, say, shownTone)}/> : null;
+      react={stageReact(verdict, lastCheck, say, shownTone)} reactLines={[t.sayRight, t.sayWrong, t.sayShown]}/> : null;
   const stageZone = flowOn && step ? (
     <div className="lf-stage">
       <StageFrame label={f.stageZone} title={f.stageZone} more={f.moreBelow} footer={<>

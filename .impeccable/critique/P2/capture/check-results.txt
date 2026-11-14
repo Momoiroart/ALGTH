@@ -1,0 +1,52 @@
+﻿
+== 1920 1080 en
+moves vs ask: ["r1-ask: chips 0 yard 0 cards 0 lineH 0","r1-check-look: chips 0 yard 0 cards 0 lineH 0","r1-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-ask: chips 0 yard 0 cards 0 lineH 0","r3-check-look: chips 0 yard 0 cards 0 lineH 0","r3-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-check-right: chips 0 yard 0 cards 0 lineH 0"]
+fit: {"maxScroll":0,"maxLineBelow":-6,"lineH":35,"canvas":340,"chipsHidden":[]}
+writes: ["POST /rest/v1/rpc/save_lesson_draft","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check right","POST /rest/v1/rpc/save_lesson_draft"]
+== 1440 900 en
+moves vs ask: ["r1-ask: chips 0 yard 0 cards 0 lineH 0","r1-check-look: chips 0 yard 0 cards 0 lineH 0","r1-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-ask: chips 0 yard 0 cards 0 lineH 0","r3-check-look: chips 0 yard 0 cards 0 lineH 0","r3-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-check-right: chips 0 yard 0 cards 0 lineH 0"]
+fit: {"maxScroll":0,"maxLineBelow":-6,"lineH":62,"canvas":340,"chipsHidden":[]}
+writes: ["POST /rest/v1/rpc/save_lesson_draft","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check right","POST /rest/v1/rpc/save_lesson_draft"]
+== 1366 768 en
+moves vs ask: ["r1-ask: chips 0 yard 0 cards 0 lineH 0","r1-check-look: chips 0 yard 0 cards 0 lineH 0","r1-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-ask: chips 0 yard 0 cards 0 lineH 0","r3-check-look: chips 0 yard 0 cards 0 lineH 0","r3-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-check-right: chips 0 yard 0 cards 0 lineH 0"]
+fit: {"maxScroll":0,"maxLineBelow":-6,"lineH":62,"canvas":340,"chipsHidden":[]}
+writes: ["POST /rest/v1/rpc/save_lesson_draft","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check right","POST /rest/v1/rpc/save_lesson_draft"]
+== 1280 700 en
+moves vs ask: ["r1-ask: chips 0 yard 0 cards 0 lineH 0","r1-check-look: chips 0 yard 0 cards 0 lineH 0","r1-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-ask: chips 0 yard 0 cards 0 lineH 0","r3-check-look: chips 0 yard 0 cards 0 lineH 0","r3-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-check-right: chips 0 yard 0 cards 0 lineH 0"]
+fit: {"maxScroll":0,"maxLineBelow":-6,"lineH":62,"canvas":340,"chipsHidden":[]}
+writes: ["POST /rest/v1/rpc/save_lesson_draft","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check right","POST /rest/v1/rpc/save_lesson_draft"]
+== 768 1024 en
+moves vs ask: ["r1-ask: chips 0 yard 0 cards 0 lineH 0","r1-check-look: chips 0 yard 0 cards 0 lineH 0","r1-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-ask: chips 0 yard 0 cards 0 lineH 0","r3-check-look: chips 0 yard 0 cards 0 lineH 0","r3-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-check-right: chips 0 yard 0 cards 0 lineH 0"]
+fit: {"maxScroll":0,"maxLineBelow":-6,"lineH":35,"canvas":340,"chipsHidden":[]}
+writes: ["POST /rest/v1/rpc/save_lesson_draft","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check right","POST /rest/v1/rpc/save_lesson_draft"]
+== 375 812 en
+moves vs ask: ["r1-ask: chips 0 yard 0 cards 0 lineH 0","r1-check-look: chips 0 yard 0 cards 0 lineH 0","r1-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-ask: chips 0 yard 0 cards 0 lineH 0","r3-check-look: chips 0 yard 0 cards 0 lineH 0","r3-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-check-right: chips 0 yard 0 cards 0 lineH 0"]
+fit: {"maxScroll":0,"maxLineBelow":-6,"lineH":62,"canvas":340,"chipsHidden":[]}
+writes: ["POST /rest/v1/rpc/save_lesson_draft","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check right","POST /rest/v1/rpc/save_lesson_draft"]
+== 1920 1080 th
+moves vs ask: ["r1-ask: chips 0 yard 0 cards 0 lineH 0","r1-check-look: chips 0 yard 0 cards 0 lineH 0","r1-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-ask: chips 0 yard 0 cards 0 lineH 0","r3-check-look: chips 0 yard 0 cards 0 lineH 0","r3-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-check-right: chips 0 yard 0 cards 0 lineH 0"]
+fit: {"maxScroll":0,"maxLineBelow":-6,"lineH":35,"canvas":340,"chipsHidden":[]}
+writes: ["POST /rest/v1/rpc/save_lesson_draft","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check right","POST /rest/v1/rpc/save_lesson_draft"]
+== 1440 900 th
+moves vs ask: ["r1-ask: chips 0 yard 0 cards 0 lineH 0","r1-check-look: chips 0 yard 0 cards 0 lineH 0","r1-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-ask: chips 0 yard 0 cards 0 lineH 0","r3-check-look: chips 0 yard 0 cards 0 lineH 0","r3-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-check-right: chips 0 yard 0 cards 0 lineH 0"]
+fit: {"maxScroll":0,"maxLineBelow":-6,"lineH":62,"canvas":340,"chipsHidden":[]}
+writes: ["POST /rest/v1/rpc/save_lesson_draft","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check right","POST /rest/v1/rpc/save_lesson_draft"]
+== 1366 768 th
+== 1366 768 th
+no game
+== 1280 700 th
+moves vs ask: ["r1-ask: chips 0 yard 0 cards 0 lineH 0","r1-check-look: chips 0 yard 0 cards 0 lineH 0","r1-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-ask: chips 0 yard 0 cards 0 lineH 0","r3-check-look: chips 0 yard 0 cards 0 lineH 0","r3-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-check-right: chips 0 yard 0 cards 0 lineH 0"]
+fit: {"maxScroll":0,"maxLineBelow":-6,"lineH":62,"canvas":340,"chipsHidden":[]}
+writes: ["POST /rest/v1/rpc/save_lesson_draft","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check right","POST /rest/v1/rpc/save_lesson_draft"]
+== 768 1024 th
+moves vs ask: ["r1-ask: chips 0 yard 0 cards 0 lineH 0","r1-check-look: chips 0 yard 0 cards 0 lineH 0","r1-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-ask: chips 0 yard 0 cards 0 lineH 0","r3-check-look: chips 0 yard 0 cards 0 lineH 0","r3-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-check-right: chips 0 yard 0 cards 0 lineH 0"]
+fit: {"maxScroll":0,"maxLineBelow":-6,"lineH":35,"canvas":340,"chipsHidden":[]}
+writes: ["POST /rest/v1/rpc/save_lesson_draft","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check right","POST /rest/v1/rpc/save_lesson_draft"]
+== 375 812 th
+moves vs ask: ["r1-ask: chips 0 yard 0 cards 0 lineH 0","r1-check-look: chips 0 yard 0 cards 0 lineH 0","r1-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-ask: chips 0 yard 0 cards 0 lineH 0","r3-check-look: chips 0 yard 0 cards 0 lineH 0","r3-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-check-right: chips 0 yard 0 cards 0 lineH 0"]
+fit: {"maxScroll":0,"maxLineBelow":-6,"lineH":62,"canvas":340,"chipsHidden":[]}
+writes: ["POST /rest/v1/rpc/save_lesson_draft","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check right","POST /rest/v1/rpc/save_lesson_draft"]
+== 1366 768 th (rerun)
+moves vs ask: ["r1-ask: chips 0 yard 0 cards 0 lineH 0","r1-check-look: chips 0 yard 0 cards 0 lineH 0","r1-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-ask: chips 0 yard 0 cards 0 lineH 0","r3-check-look: chips 0 yard 0 cards 0 lineH 0","r3-after-hold: chips 0 yard 0 cards 0 lineH 0","r3-check-right: chips 0 yard 0 cards 0 lineH 0"]
+fit: {"maxScroll":0,"maxLineBelow":-6,"lineH":62,"canvas":340,"chipsHidden":[]}
+writes: ["POST /rest/v1/rpc/save_lesson_draft","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check wrong","POST /rest/v1/rpc/save_lesson_draft","FAKE check right","POST /rest/v1/rpc/save_lesson_draft"]

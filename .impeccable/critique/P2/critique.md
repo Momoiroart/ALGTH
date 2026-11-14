@@ -1,4 +1,27 @@
-# P2 · "Logbook first" game in the lesson stage · Impeccable critique + UI/UX Pro Max checklist (Claude, 2026-11-14, round 4)
+# P2 · "Logbook first" game in the lesson stage · Impeccable critique + UI/UX Pro Max checklist (Claude, 2026-11-15, round 5)
+
+## Round 5 (Relief's 14 Nov 23:54 REVIEW of round 4, 75782a46, `docs/design-library/notes/gate-P2-75782a46.md`)
+| # | Fix | Where | Checked by |
+|---|---|---|---|
+| 1 MED | Rows stay still on a Check: the chip fold is gone; the chips stay visible (and read). Pong's line box is one grid cell that holds every line it may show (round line, right / wrong / shown lines) as hidden holds, so its height is fixed before any Check. The reaction takes the round line's place (reaction first) | `game.css`, `game.tsx` (`reactLines`), `PyStepsPlayer.tsx`, `kitPage.tsx` | `capture/check.mjs` live in the lesson at 12 views × 7 states: chips / yard / cards / line move 0 px vs ask; `chipsHidden` []; scroll 0; line 6 px inside. game.test round 5 |
+| 2 LOW | The negative margin is gone with the fold (nothing to give back) | `game.css` | game.test round 5 (no fold rule) |
+| 3 LOW | GameDemo stores the mood and reads the line from the current language (EN→TH within 5 s shows Thai) | `kitPage.tsx` | game.test round 5 |
+
+Round 5 still off (written first): Pong small (78 px vs ~110 px target, Owner candidate); live round 3 is locked while the
+target shows it open (kit page only); the confetti on a right Check crosses the line for a moment; at 1440 / 1366 / 1280 /
+375 the fixed two-line box leaves room under a one-line line; P1 items (brief sliver under "More below" at 1366 / 1280,
+stage zone scrolled and "Saving" icon-only at 1280, foot bar over the task prompt at 375, game below the fold at 768).
+
+Round 5 code checks: `npx tsc --noEmit` (platform) 0; `packages/ui` vitest 214/214; `courses/posn` vitest 128 files,
+5987/5987 run alone (a run under load the same night: 3 timeouts in different tests, then 5987/5987 on the rerun);
+Impeccable detector on game.css / game.tsx / kitPage.tsx / PyStepsPlayer.tsx: 0 anti-patterns.
+Round 5 Craft tool output: Playwright `capture/check.mjs` (new, live Check, faked check RPC, writes held) and
+`capture/sheet.mjs` (contact sheets, pictures inlined) → `capture/shots/sheet-check-*.png`, `capture/check-results.txt`.
+Not checked: round 3 open live, screen reader, keyboard-only run, motion clip, dark theme, 110%.
+
+---
+
+## Round 4 (kept as history)
 
 Round 4 = Relief's 14 Nov 21:53 REVIEW of round 3 (7fa96015, `docs/design-library/notes/gate-P2-7fa96015.md`), fixes 1-6.
 Design file: `design.md` "Lantern Isles" (Impeccable hook on in this worktree). Mode: Operate (the task) with the stage as

@@ -81,6 +81,10 @@ export interface LookupGameProps {
    *  he cheers or looks again and says `line` for `lookupReactHold` ms or until the child's next tap, then the round's own
    *  line comes back. `key` is a new value for every Check; mood 'shown' (the answer was shown) keeps him calm. */
   react?: LookupReact;
+  /** Every line a Check can make Pong say (right, look again, shown), in the page's language. Pong's line keeps room for
+   *  the tallest of them and the round's own line, so a Check never moves the chips, cards or yard (Relief P2 round 4 #1).
+   *  Without it the room is kept for the current Check's line only. */
+  reactLines?: ReactNode[];
   /** Kept mounted but out of view (a code step): the rounds and coins wait for the child to come back. */
   hidden?: boolean;
 }
@@ -162,7 +166,7 @@ export function nextLabel(long: string, short?: string): ReactNode {
   return <><span className="kit-game-next-long">{long}</span><span className="kit-game-next-short" aria-hidden="true">{short}</span></>;
 }
 
-export function LookupGame({ rounds, copy, sprite, onRound, calm, react, hidden }: LookupGameProps) {
+export function LookupGame({ rounds, copy, sprite, onRound, calm, react, reactLines, hidden }: LookupGameProps) {
   const [index, setIndex] = useState(0);
   const [pick, setPick] = useState<LookupSide | undefined>();
   const [phase, setPhase] = useState<LookupPhase>('ask');
@@ -265,10 +269,12 @@ export function LookupGame({ rounds, copy, sprite, onRound, calm, react, hidden 
   const clip: SpriteClip = walking ? 'walk' : reacting ? (react?.mood === 'right' ? 'cheer' : react?.mood === 'look' ? 'look-again' : 'idle')
     : done ? (right ? 'cheer' : 'look-again') : 'idle';
   const face = phase === 'leg1' ? 'left' : 'right';
-  // The round's own line (the ask, the lock line, the result). A Check's line comes first while Pong plays it, and the
-  // round's line stays under it, so the child never loses what the round asks (Relief 14 Nov P2 r2 #3).
+  // The round's own line (the ask, the lock line, the result). A Check's line takes its place while Pong plays it, then
+  // the round's line comes back (the reaction first, the round text after it: Relief 14 Nov P2 r2 #3). Both keep one
+  // height (`holds`, unseen), so the swap never moves the chips, cards or yard (Relief P2 round 4 #1).
   const roundLine = round.locked ? round.lockLine : done ? (right ? round.right : round.wrong) : pick ? copy.looking : round.ask;
   const line = reacting ? react?.line : roundLine;
+  const holds = [...(reacting ? [roundLine] : []), ...(reactLines ?? (react ? [react.line] : []))];
   const lineKey = reacting ? `react-${reactSeq.current.n}` : `${round.id}-${round.locked ? 'lock' : done ? 'done' : pick ? 'walk' : 'ask'}`;
 
   const card = (which: LookupSide) => {
@@ -358,7 +364,7 @@ export function LookupGame({ rounds, copy, sprite, onRound, calm, react, hidden 
     </div>
     <p className="kit-game-line" role="status">
       <span key={lineKey} className="kit-game-line-say">{line}</span>
-      {reacting && roundLine && <span className="kit-game-line-round" aria-hidden="true">{roundLine}</span>}
+      {holds.map((text, i) => <span key={i} className="kit-game-line-hold" aria-hidden="true">{text}</span>)}
       {done && right && <span className="kit-sr"> {copy.coinName}</span>}
     </p>
     </div>

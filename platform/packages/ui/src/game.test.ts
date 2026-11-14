@@ -139,13 +139,14 @@ describe('round 3 (Relief 14 Nov P2 r2)', () => {
     expect(css).toContain('.kit-game-next-short { display: none; }');
     expect(css).toMatch(/@container \(max-width: 420px\) \{[\s\S]*\.kit-game-next-long \{ position: absolute;[^}]*clip-path: inset\(50%\)/);
   });
-  it('#3: while Pong plays a Check, the round line (ask or lock line) stays under the Check line', () => {
+  it('#3: a Check line takes the round line\'s place; the round line keeps its room unseen and comes back after the hold', () => {
     const asking = html(LookupGame, { rounds: [sail], copy, sprite, calm: true, react: { key: 1, mood: 'right', line: 'Yes!' } });
-    // Round 4 #3: the round line is hidden from a screen reader while it sits under a Check (it was read once already).
-    expect(asking).toContain('<span class="kit-game-line-say">Yes!</span><span class="kit-game-line-round" aria-hidden="true">Where is sail?</span>');
+    // P2 round 5: the round line is held unseen (visibility and aria-hidden) in the same cell, so the line keeps its height.
+    expect(asking).toContain('<span class="kit-game-line-say">Yes!</span><span class="kit-game-line-hold" aria-hidden="true">Where is sail?</span>');
     const locked = html(LookupGame, { rounds: [{ ...sail, locked: true, lockLine: 'Opens after the Challenge.' }], copy, calm: true, react: { key: 1, mood: 'look', line: 'Look again.' } });
-    expect(locked).toContain('<span class="kit-game-line-round" aria-hidden="true">Opens after the Challenge.</span>');
-    expect(out0()).not.toContain('kit-game-line-round');
+    expect(locked).toContain('<span class="kit-game-line-hold" aria-hidden="true">Opens after the Challenge.</span>');
+    expect(out0()).not.toContain('kit-game-line-hold');
+    expect(css).toContain('.kit-game-line-hold { display: block; visibility: hidden; }');
   });
   it('#7: a shown answer is neutral: Pong idles, no cheer, no look again', () => {
     const shown = html(LookupGame, { rounds: [sail], copy, sprite, calm: true, react: { key: 3, mood: 'shown', line: 'Here it is.' } });
@@ -203,8 +204,8 @@ describe('round 4 (Relief 14 Nov P2 r3)', () => {
     expect(locked).toContain('style="--slots:2"');
     expect(html(LookupGame, { rounds: [built], copy, calm: true })).toContain('style="--slots:3"');
   });
-  it('#3: a Check folds the chip strip so the Check line and the round line fit the 340 px canvas', () => {
-    expect(css).toMatch(/\.kit-game\[data-react\] \.kit-game-chips \{ height: 0; min-height: 0; margin-bottom: calc\(-1 \* var\(--gap\)\); visibility: hidden; \}/);
+  it('#3: the play grid sits inside the size container (round 5: a Check no longer folds the chips)', () => {
+    expect(css).not.toMatch(/\[data-react\] \.kit-game-chips/);
     // The grid sits inside the container section, so the canvas-size rules can reach its gap and padding.
     expect(css).toMatch(/\.kit-game \{[^}]*container-type: size/);
     expect(css).not.toMatch(/\.kit-game \{[^}]*display: grid/);
@@ -229,6 +230,30 @@ describe('round 4 (Relief 14 Nov P2 r3)', () => {
     const src = readFileSync(new URL('./game.tsx', import.meta.url), 'utf8');
     expect(src).toContain("if (event.repeat && (event.key === 'Enter' || event.key === ' ')) event.preventDefault();");
     expect(src).toContain('onKeyDown={held}');
+  });
+});
+
+describe('round 5 (Relief 14 Nov P2 round 4)', () => {
+  const lines = ['Well done!', 'No problem. Let\'s look again together.', 'Here it is.'];
+  it('#1: the chips stay drawn and read during a Check; nothing folds them', () => {
+    const reacting = html(LookupGame, { rounds: [sail], copy, sprite, calm: true, react: { key: 1, mood: 'look', line: lines[1] }, reactLines: lines });
+    expect(reacting).toContain('data-react="look"');
+    expect(reacting).toContain('<div class="kit-game-chips"><span class="kit-game-chip" data-kind="title">');
+    expect(css).not.toMatch(/\.kit-game-chips \{[^}]*(height: 0|visibility|transition)/);
+  });
+  it('#1: Pong\'s line keeps room for every Check line before, during and after a Check (one cell, same height)', () => {
+    const holdsOf = (out: string) => [...out.matchAll(/<span class="kit-game-line-hold" aria-hidden="true">([^<]*)<\/span>/g)].map((m) => m[1]);
+    const before = html(LookupGame, { rounds: [sail], copy, sprite, calm: true, reactLines: lines });
+    const during = html(LookupGame, { rounds: [sail], copy, sprite, calm: true, react: { key: 1, mood: 'look', line: lines[1] }, reactLines: lines });
+    // Before: the round line is said; the three Check lines are held. During: the Check line is said; the round line and
+    // the three Check lines are held. The cell's tallest item is the same set either way.
+    expect(holdsOf(before)).toEqual(lines.map((l) => l.replace("'", '&#x27;')));
+    expect(holdsOf(during)).toEqual(['Where is sail?', ...lines.map((l) => l.replace("'", '&#x27;'))]);
+    expect(css).toMatch(/\.kit-game-line \{ display: grid;/);
+    expect(css).toContain('.kit-game-line > :not(.kit-sr) { grid-area: 1 / 1; }');
+  });
+  it('#2: no negative margin anywhere in the play grid', () => {
+    expect(css).not.toMatch(/margin-bottom: calc\(-1/);
   });
 });
 

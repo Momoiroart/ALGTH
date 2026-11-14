@@ -259,14 +259,18 @@ function SandBoatRun({ t }: { t: KitCopy }) {
 const gameBoxes = [['stage', 'stageBox'], ['phone', 'phoneBox'], ['small', 'smallPhoneBox']] as const;
 function GameDemo({ t, lang }: { t: KitCopy; lang: 'en' | 'th' }) {
   const [open, setOpen] = useState(false);
-  const [react, setReact] = useState<LookupReact>();
+  // The Check is kept as its key and mood only; its line is read from the page's language at each render, so a switch
+  // to Thai mid-Check shows the Thai line (Relief P2 round 4 #3: the stored English text stayed).
+  const [checked, setChecked] = useState<{ key: number; mood: LookupReact['mood'] }>();
   const say = pyCopy[lang];
-  const check = (mood: LookupReact['mood']) => setReact(was => ({ key: Number(was?.key ?? 0) + 1, mood,
-    line: mood === 'right' ? say.sayRight : mood === 'look' ? say.sayWrong : say.sayShown }));
+  const sayFor = (mood: LookupReact['mood']) => (mood === 'right' ? say.sayRight : mood === 'look' ? say.sayWrong : say.sayShown);
+  const react: LookupReact | undefined = checked && { ...checked, line: sayFor(checked.mood) };
+  const reactLines = [say.sayRight, say.sayWrong, say.sayShown];
+  const check = (mood: LookupReact['mood']) => setChecked(was => ({ key: (was?.key ?? 0) + 1, mood }));
   return <div className="kp-stack">
     <div className="kp-game-row">{gameBoxes.map(([size, label]) => <figure key={size} className="kp-game-figure">
       <div className="kp-game-box" data-size={size}>
-        <LookupGame key={String(open)} rounds={logbookRounds(lang, open)} copy={logbookCopy(lang)} sprite={pongSprite} react={react} />
+        <LookupGame key={String(open)} rounds={logbookRounds(lang, open)} copy={logbookCopy(lang)} sprite={pongSprite} react={react} reactLines={reactLines} />
       </div>
       <figcaption>{t.demo[label]}</figcaption>
     </figure>)}</div>
@@ -274,7 +278,7 @@ function GameDemo({ t, lang }: { t: KitCopy; lang: 'en' | 'th' }) {
       <DockButton onClick={() => check('right')}>{t.demo.checkRight}</DockButton>
       <DockButton onClick={() => check('look')}>{t.demo.checkWrong}</DockButton>
       <DockButton onClick={() => check('shown')}>{t.demo.showAnswer}</DockButton>
-      <DockButton onClick={() => { setReact(undefined); setOpen(value => !value); }}>{open ? t.demo.lockRound : t.demo.openRound}</DockButton>
+      <DockButton onClick={() => { setChecked(undefined); setOpen(value => !value); }}>{open ? t.demo.lockRound : t.demo.openRound}</DockButton>
     </div>
   </div>;
 }
