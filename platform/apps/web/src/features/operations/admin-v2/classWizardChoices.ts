@@ -36,7 +36,8 @@ export function allowedTeachers(course: OperationalCourse | undefined, links: re
 }
 
 /** busy: meetings this teacher already teaches at; null while the timetables are loading or failed. */
-export interface TeacherChoice { id: string; name: string; busy: number | null }
+/** admin: this teacher is also a school admin, so never the wizard's starting pick (they may still be chosen by hand). */
+export interface TeacherChoice { id: string; name: string; busy: number | null; admin?: true }
 export function teacherChoices(teachers: readonly Row[], allowed: readonly string[] | null, uses: readonly SetupRoomUse[] | undefined,
   meetings: readonly WizardMeeting[], ready: boolean, failed: boolean): TeacherChoice[] {
   const rank = (t: TeacherChoice) => t.busy === 0 ? 0 : t.busy === null ? 1 : 2;
@@ -44,13 +45,13 @@ export function teacherChoices(teachers: readonly Row[], allowed: readonly strin
     .map(t => {
       const found = meetingClashes(uses, meetings, String(t.id), '', ready, failed);
       const busy = found.state === 'checking' || found.state === 'unavailable' ? null : found.clashes.filter(c => c.teacher).length;
-      return { id: String(t.id), name: String(t.display_name ?? ''), busy };
+      return { id: String(t.id), name: String(t.display_name ?? ''), busy, ...(t.admin === true ? { admin: true as const } : {}) };
     })
     .sort((a, b) => rank(a) - rank(b) || (a.busy ?? 0) - (b.busy ?? 0) || byName(a.name, b.name));
 }
 
-/** The wizard's starting teacher: the first one free at every meeting, or none. */
-export const defaultTeacher = (choices: readonly TeacherChoice[]) => choices.find(t => t.busy === 0)?.id ?? '';
+/** The wizard's starting teacher: the first one free at every meeting who is not also an admin, or none. */
+export const defaultTeacher = (choices: readonly TeacherChoice[]) => choices.find(t => t.busy === 0 && !t.admin)?.id ?? '';
 
 /** busy: in use at one or more meetings; null while loading. */
 export interface RoomChoice { id: string; name: string; busy: boolean | null }

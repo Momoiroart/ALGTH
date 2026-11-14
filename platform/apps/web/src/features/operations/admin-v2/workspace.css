@@ -39,6 +39,12 @@
   --color-fits-bg: #26402f;
   --color-look: #f5b98a;
   --color-look-bg: #45301f;
+  /* Same for danger, saved and tag (they too kept light values in dark mode); the class wizard used to set these itself (gate 2dbc910e G). */
+  --color-danger: #ffb4a8;
+  --color-danger-soft: #4a2a26;
+  --color-saved: #a9c8ff;
+  --color-saved-bg: #24344d;
+  --color-tag: #34483f;
 }
 .admin-v2-frame ::selection { background: var(--color-primary-soft); color: var(--color-ink); }
 .admin-v2-frame .ops-page button.primary,

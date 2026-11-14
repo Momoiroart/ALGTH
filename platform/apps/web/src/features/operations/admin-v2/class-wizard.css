@@ -1,22 +1,18 @@
 /* Class setup wizard (T1 P4 + P4·B). Lantern Isles staff tokens only (pine via .admin-v2-frame). Targets: t1-wizard.png, w11-wizard.png.
    One page title, then one card: its header IS the rail ("Step N of 4" sits in it), then the step's fields, then the footer (P4 fix 10). */
 .admin-v2 .cw {
+  /* How far a focused control keeps clear of the card's bottom edge (WCAG 2.2 focus not obscured); phones add the footer and tabs. */
+  --cw-foot-clear: 16px;
   display: grid;
   gap: 16px;
   color: var(--color-ink);
   font-size: var(--type-body);
   line-height: var(--leading-body);
 }
-/* Dark mode: the staff frame has no dark danger, saved or tag tones yet, so the wizard sets its own (each ≥ 4.5:1 on the dark surface). */
-:root[data-theme=dark] .admin-v2-frame .cw {
-  --color-danger: #ffb4a8;
-  --color-danger-soft: #4a2a26;
-  --color-saved: #a9c8ff;
-  --color-saved-bg: #24344d;
-  --color-tag: #34483f;
-}
+.admin-v2 .cw :is(input, select, textarea, button, a[href]) { scroll-margin-top: 16px; scroll-margin-bottom: var(--cw-foot-clear); }
+/* Dark mode: the staff frame (workspace.css) sets the dark danger, saved and tag tones; this sheet holds no colours of its own. */
 .admin-v2 .cw-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
-.admin-v2 .cw-head h2 { margin: 0; font-size: clamp(22px, 2.2vw, 30px); line-height: 1.35; }
+.admin-v2 .cw-head h2 { margin: 0; font-size: var(--type-h1); line-height: 1.35; }
 /* Focus lands on these headings when the wizard opens, on each new step and after Create: a plain primary ring, like every admin control. */
 .admin-v2 .cw-head h2:focus-visible, .admin-v2 .cw-rail-head:focus-visible, .admin-v2 .cw-done h3:focus-visible {
   outline-width: var(--focus-width); outline-style: solid; outline-color: var(--color-primary); outline-offset: var(--focus-offset); border-radius: var(--radius-control);
@@ -71,7 +67,7 @@
 .admin-v2 .cw-dot {
   flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px;
   border: 2px solid var(--color-input-border); background: var(--color-surface); color: var(--color-muted);
-  font-weight: 800; font-size: 17px;
+  font-weight: 800; font-size: var(--type-body);
   transition: background var(--duration-quick) var(--ease-out), border-color var(--duration-quick) var(--ease-out);
 }
 .admin-v2 .cw-rail li[data-state='done'] .cw-dot { border-color: var(--color-primary); background: var(--color-primary-soft); color: var(--color-primary); }
@@ -91,7 +87,7 @@
   color: var(--color-ink); font-size: var(--type-small); font-weight: 600; line-height: 1.6;
 }
 .admin-v2 .cw-group { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
-.admin-v2 .cw-group legend { padding: 0; margin-bottom: 4px; font-weight: 800; font-size: 17px; line-height: 1.5; }
+.admin-v2 .cw-group legend { padding: 0; margin-bottom: 4px; font-weight: 800; font-size: var(--type-body); line-height: 1.5; }
 .admin-v2 .cw-group-tight legend { font-size: var(--type-body); }
 .admin-v2 .cw-help { margin: 0; color: var(--color-muted); font-size: var(--type-small); line-height: 1.6; }
 .admin-v2 .cw-empty { margin: 0; padding: 14px 16px; border: 1px dashed var(--color-input-border); border-radius: var(--radius-control); color: var(--color-muted); }
@@ -118,8 +114,9 @@
 .admin-v2 .cw-chip:has(input[aria-invalid='true']), .admin-v2 .cw-card:has(input[aria-invalid='true']) { border-color: var(--color-danger); }
 
 /* Cards (course, platform, mode, teacher) */
-.admin-v2 .cw-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: 14px; }
-.admin-v2 .cw-cards-two { grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); }
+/* auto-fit: a short list (two courses, two platforms) fills the row instead of leaving empty slots on the right (gate 2dbc910e fix 5). */
+.admin-v2 .cw-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; }
+.admin-v2 .cw-cards-two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
 /* auto-fit: the four modes always share the whole row (as in the mock), with no empty slot on the right. */
 .admin-v2 .cw-modes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
 .admin-v2 .cw-card {
@@ -131,7 +128,7 @@
 .admin-v2 .cw-card:hover { border-color: var(--color-primary); box-shadow: var(--e2); }
 .admin-v2 .cw-card:has(input:checked) { border: 2px solid var(--color-primary); background: var(--color-primary-soft); padding: 13.5px 43.5px 13.5px 17.5px; }
 .admin-v2 .cw-card-kicker { color: var(--color-primary); font-size: var(--type-small); font-weight: 800; letter-spacing: 0.02em; line-height: 1.5; }
-.admin-v2 .cw-card-title { font-size: 17px; line-height: 1.5; overflow-wrap: anywhere; }
+.admin-v2 .cw-card-title { font-size: var(--type-body); line-height: 1.5; overflow-wrap: anywhere; }
 .admin-v2 .cw-card-line { color: var(--color-muted); font-size: var(--type-small); line-height: 1.5; }
 .admin-v2 .cw-card-line[data-tone='free'] { color: var(--color-fits); font-weight: 700; }
 .admin-v2 .cw-card-line[data-tone='busy'] { color: var(--color-look); font-weight: 700; }
@@ -139,7 +136,7 @@
 .admin-v2 .cw-card:has(input:checked) .cw-card-tick { opacity: 1; }
 .admin-v2 .cw-pill {
   justify-self: start; max-width: 100%; padding: 2px 10px; border-radius: var(--radius-chip); font-size: var(--type-small); font-weight: 800; line-height: 1.6;
-  background: var(--color-tag); color: var(--color-ink);
+  white-space: normal; overflow-wrap: anywhere; background: var(--color-tag); color: var(--color-ink);
 }
 .admin-v2 .cw-pill[data-tone='fits'] { background: var(--color-fits-bg); color: var(--color-fits); }
 .admin-v2 .cw-pill[data-tone='saved'] { background: var(--color-saved-bg); color: var(--color-saved); }
@@ -155,7 +152,6 @@
 .admin-v2 .cw input:not([type='radio']):not([type='checkbox']), .admin-v2 .cw select {
   width: 100%; min-width: 0; min-height: var(--target-size); padding: 0 14px; border: 1.5px solid var(--color-input-border);
   border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); font: inherit;
-  scroll-margin-bottom: 120px;
 }
 .admin-v2 .cw input:not([type='radio']):not([type='checkbox']):focus-visible, .admin-v2 .cw select:focus-visible {
   outline-width: var(--focus-width); outline-style: solid; outline-color: var(--color-primary); outline-offset: var(--focus-offset); border-color: var(--color-primary);
@@ -176,12 +172,12 @@
   display: grid; gap: 10px; align-content: start; padding: 18px; border: 1px solid var(--color-border);
   border-radius: var(--radius-card); background: var(--color-background);
 }
-.admin-v2 .cw-side h4, .admin-v2 .cw-sub { margin: 0; font-size: 17px; line-height: 1.5; }
+.admin-v2 .cw-side h4, .admin-v2 .cw-sub { margin: 0; font-size: var(--type-body); line-height: 1.5; }
 .admin-v2 .cw-side[data-state='clash'], .admin-v2 .cw-side[data-state='unavailable'] { border-color: var(--color-danger); background: var(--color-danger-soft); }
 .admin-v2 .cw-side[data-state='clear'] { border-color: var(--color-fits); }
 .admin-v2 .cw-side-stack { display: grid; gap: 14px; align-content: start; min-width: 0; }
 .admin-v2 .cw-plan-count { display: grid; margin: 0; }
-.admin-v2 .cw-plan-count strong { font-size: 20px; }
+.admin-v2 .cw-plan-count strong { font-size: var(--type-h2); line-height: 1.35; }
 .admin-v2 .cw-plan-count span { color: var(--color-muted); font-size: var(--type-small); }
 .admin-v2 .cw-plan-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .admin-v2 .cw-plan-list li {
@@ -193,15 +189,22 @@
 .admin-v2 .cw-inline .cw-field { flex: 1 1 200px; }
 /* "Add a day off" is a real outline button (P4 fix 16); it waits for a date, and the hint under the date box says so. */
 .admin-v2 .cw-add-off { flex: none; }
-.admin-v2 .cw-add-off:disabled { opacity: 1; border-color: var(--color-input-border); color: var(--color-muted); background: var(--color-surface); }
+.admin-v2 .cw-btn.cw-add-off:disabled { opacity: 1; border-color: var(--color-input-border); color: var(--color-muted); background: var(--color-surface); }
 .admin-v2 .cw-tag {
   display: inline-flex; align-items: center; gap: 4px; padding-inline-start: 14px; border-radius: var(--radius-chip);
   background: var(--color-tag); color: var(--color-ink); border: 1px solid var(--color-border); font-weight: 700; font-size: var(--type-small);
 }
-.admin-v2 .cw-slots { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; }
+.admin-v2 .cw-slots { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; container-type: inline-size; }
 .admin-v2 .cw-slot {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 12px; align-items: end; padding: 12px;
   border-radius: var(--radius-control); background: var(--color-surface); border: 1px solid var(--color-border);
+}
+/* A narrow panel (110% zoom on a school laptop) cut the Length box to "90 minutes (u": Length and the remove button
+   take a second row there, so each box shows its whole choice. Phone rules below still win at their sizes. */
+@container (max-width: 660px) {
+  .admin-v2 .cw-slot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .admin-v2 .cw-slot .cw-field:nth-child(3) { grid-column: 1 / 2; }
+  .admin-v2 .cw-slot > :last-child:not(.cw-field) { justify-self: end; }
 }
 .admin-v2 .cw-clash ul, .admin-v2 .cw-alert ul, .admin-v2 .cw-clash-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .admin-v2 .cw-clash li { display: flex; gap: 8px; color: var(--color-danger); font-weight: 700; font-size: var(--type-small); line-height: 1.5; }
@@ -228,7 +231,7 @@
   display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; padding-top: 10px;
   border-top: 1px solid var(--color-border); font-weight: 700;
 }
-.admin-v2 .cw-pay-total strong { font-size: 24px; color: var(--color-primary); }
+.admin-v2 .cw-pay-total strong { font-size: var(--type-h2); line-height: 1.35; color: var(--color-primary); }
 .admin-v2 .cw-alert {
   display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 12px; padding: 14px 16px; border-radius: var(--radius-control);
   border: 1px solid var(--color-danger); background: var(--color-danger-soft); color: var(--color-ink);
@@ -253,7 +256,7 @@
 .admin-v2 .cw-btn-outline { background: var(--color-surface); border-color: var(--color-primary); color: var(--color-primary); }
 .admin-v2 .cw-btn-outline:hover:not(:disabled) { background: var(--school-hover, var(--color-primary-soft)); }
 .admin-v2 .cw-btn-quiet { background: transparent; color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; }
-.admin-v2 .cw-btn-big { min-height: 56px; padding: 0 32px; font-size: 18px; }
+.admin-v2 .cw-btn-big { min-height: 56px; padding: 0 32px; font-size: var(--type-body); }
 .admin-v2 .cw-link {
   min-height: var(--target-size); padding: 0 12px; border: 0; border-radius: var(--radius-control); background: none;
   color: var(--color-primary); font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
@@ -277,13 +280,13 @@
 .admin-v2 .cw-status { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 24px; color: var(--color-fits); font-weight: 700; line-height: 1.5; }
 .admin-v2 .cw-status[data-tone='fix'] { color: var(--color-danger); }
 .admin-v2 .cw-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-inline-start: auto; }
-.admin-v2 .cw-actions .cw-btn-primary { min-height: 52px; padding: 0 28px; font-size: 17px; }
+.admin-v2 .cw-actions .cw-btn-primary { min-height: 52px; padding: 0 28px; font-size: var(--type-body); }
 
 /* Done: a short head, so "Add pupils" is in view on the smallest school laptop (P4 fix 12). */
 .admin-v2 .cw-done { display: grid; justify-items: start; gap: 16px; padding: clamp(18px, 2.4vw, 28px); }
 .admin-v2 .cw-done-head { display: flex; align-items: center; gap: 16px; }
 .admin-v2 .cw-done-badge { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 999px; background: var(--color-fits-bg); color: var(--color-fits); }
-.admin-v2 .cw-done h3 { margin: 0; font-size: clamp(22px, 2.2vw, 28px); line-height: 1.35; }
+.admin-v2 .cw-done h3 { margin: 0; font-size: var(--type-h2); line-height: 1.35; }
 .admin-v2 .cw-done-line { margin: 0; max-width: 60ch; color: var(--color-muted); }
 .admin-v2 .cw-done-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .admin-v2 .cw-notes { width: min(100%, 640px); padding: 14px 16px; border-radius: var(--radius-control); background: var(--color-look-bg); }
@@ -301,6 +304,19 @@
   .admin-v2 .cw-split { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); }
   .admin-v2 .cw-wide { grid-column: 1 / -1; }
   .admin-v2 .cw-split > .cw-side { position: sticky; top: 16px; }
+}
+/* PC and tablet: the card is one panel that fits the window (as in t1-wizard.png). The rail stays on top, only the step
+   body scrolls, and the footer is the card's last row under the body, never over a field (gate 2dbc910e fix 1).
+   --cw-top is where the card starts on the page, measured by ClassWizard.tsx. */
+@media (min-width: 640px) and (min-height: 480px) {
+  .admin-v2 .cw-shell { display: flex; flex-direction: column; height: max(360px, calc(100dvh - var(--cw-top, 200px) - 24px)); }
+  .admin-v2 .cw-rail-wrap, .admin-v2 .cw-foot { flex: none; }
+  .admin-v2 .cw-body { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; scroll-padding-block: 16px; align-content: start; }
+  .admin-v2 .cw-foot { position: static; box-shadow: none; }
+  /* Done: the card keeps its size and the result sits in its middle, not in a top corner (fix 5). */
+  .admin-v2 .cw-done { flex: 1 1 auto; min-height: 0; align-content: center; justify-items: center; text-align: center; overflow: auto; }
+  .admin-v2 .cw-done-head, .admin-v2 .cw-done-acts { justify-content: center; }
+  .admin-v2 .cw-done .cw-notes { text-align: start; }
 }
 /* Tablet: the rail keeps the step names only (no sub-line), and the four modes sit two by two (P4 fix 13). */
 @media (max-width: 1024px) {
@@ -336,10 +352,29 @@
   .admin-v2 .cw-actions .cw-btn { flex: 1 1 auto; }
   .admin-v2 .cw-actions .cw-btn-primary { min-height: 48px; }
 }
-/* Phone: the admin tabs are fixed to the bottom (workspace.css), so the footer sits just above them, never under. */
+/* Phone: the admin tabs are fixed to the bottom (workspace.css: 68 px + 1 px border, padding max(6px, safe area)), so the
+   footer sits just above them as one slim row, and a focused field scrolls clear of both (gate 2dbc910e fix 1, item 14). */
 @media (max-width: 639px) {
-  .admin-v2 .cw-foot { bottom: calc(69px + max(0px, env(safe-area-inset-bottom) - 6px)); }
-  .admin-v2 .cw-status:empty { display: none; }
+  .admin-v2 .cw {
+    --cw-tabs: calc(69px + max(0px, env(safe-area-inset-bottom, 0px) - 6px));
+    --cw-foot-clear: calc(var(--cw-tabs) + 88px);
+  }
+  .admin-v2 .cw-foot { bottom: var(--cw-tabs); padding: 8px 12px; }
+  /* The first card must clear the footer in the first screen (EN step 1 was 31 px under it): a smaller title, and the
+     general "we filled in" note goes, as on short laptops; each filled-in field keeps its own "Filled in: …" line. */
+  .admin-v2 .cw-head h2 { font-size: var(--type-h2); }
+  .admin-v2 .cw-from-all { display: none; }
+  .admin-v2 .cw-actions { flex-wrap: nowrap; gap: 8px; }
+  .admin-v2 .cw-actions .cw-btn { min-width: 0; padding-inline: 14px; }
+  /* TH 375 broke "ย้อนกลับ" in the middle of the word: Back keeps its one word on one line and never shrinks; the main
+     button takes the rest of the row, and a long Thai label wraps at a word gap in two even lines. */
+  .admin-v2 .cw-actions .cw-btn:not(.cw-btn-primary) { flex: none; white-space: nowrap; padding-inline: 12px; }
+  .admin-v2 .cw-actions .cw-btn-primary { flex: 1 1 0; text-wrap: balance; line-height: 1.35; }
+  /* The status line takes a row only when it asks for a fix; otherwise it stays in the page for screen readers (H). */
+  .admin-v2 .cw-status:not([data-tone='fix']) {
+    position: absolute; width: 1px; height: 1px; min-height: 0; margin: -1px; padding: 0; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
 }
 /* Narrow phone: one mode per row, and one pupil-time line stacks Day, Start time and Length. */
 @media (max-width: 480px) {
@@ -352,7 +387,7 @@
 /* Short school laptops (1366×657, 1280×609, 1536×753, 110% zoom): a slim title, rail and footer leave room for the step itself. */
 @media (min-width: 761px) and (max-height: 800px) {
   .admin-v2 .cw { gap: 10px; }
-  .admin-v2 .cw-head h2 { font-size: 22px; }
+  .admin-v2 .cw-head h2 { font-size: var(--type-h2); }
   .admin-v2 .cw-note { padding: 4px 12px; }
   .admin-v2 .cw-rail-wrap { padding: 8px 16px; }
   .admin-v2 .cw-body { gap: 14px; padding: 14px 20px 16px; }
@@ -363,9 +398,23 @@
   .admin-v2 .cw-group legend { margin-bottom: 0; }
   .admin-v2 .cw-card { min-height: 0; padding-block: 10px; }
   .admin-v2 .cw-card:has(input:checked) { padding-block: 9.5px; }
+  /* Four modes in one row ran to four lines each here; two by two, each mode keeps its line short (gate 2dbc910e fix 6). */
+  .admin-v2 .cw-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .admin-v2 .cw-foot { padding: 8px 16px; }
   .admin-v2 .cw-actions .cw-btn-primary { min-height: 48px; }
   .admin-v2 .cw-done { gap: 12px; padding: 16px 20px; }
+}
+/* Shortest laptops (1280×609, 1366×657 at 110%): the EN top bar can take two rows, which cut the first course card under
+   the footer. The course line only repeats the "Course" label, so it leaves the screen (screen readers still get it)
+   and the rail and body sit a little tighter, so the whole first card shows. */
+@media (min-width: 761px) and (max-height: 680px) {
+  .admin-v2 .cw { gap: 6px; }
+  .admin-v2 .cw-rail-wrap { padding-block: 6px; }
+  .admin-v2 .cw-body { padding-top: 10px; }
+  .admin-v2 .cw-course-help {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+    clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -70,16 +70,19 @@ describe('catalog reads: old backend compatibility, bounded teacher data', () =>
       let rows: unknown[] = [];
       if (!url.searchParams.has('or')) {
         if (url.pathname.endsWith('/operational_courses')) rows = [course];
-        if (url.pathname.endsWith('/user_roles')) rows = [{ org_id: uuid(2), user_id: uuid(7), role: 'teacher' }];
+        if (url.pathname.endsWith('/user_roles')) rows = url.searchParams.get('role') === 'eq.admin'
+          // uuid(9) is an admin who does not teach: never loaded as a teacher.
+          ? [{ org_id: uuid(2), user_id: uuid(7), role: 'admin' }, { org_id: uuid(2), user_id: uuid(9), role: 'admin' }]
+          : [{ org_id: uuid(2), user_id: uuid(7), role: 'teacher' }];
         if (url.pathname.endsWith('/operational_course_teachers')) rows = [{ org_id: uuid(2), course_id: course.id, teacher_id: uuid(8) }];
         if (url.pathname.endsWith('/profiles')) rows = [{ id: uuid(7), display_name: 'Synthetic active teacher', status: 'active' }, { id: uuid(8), display_name: 'Synthetic former teacher', status: 'frozen' }];
       }
       return new Response(JSON.stringify(rows), { headers });
     });
     const catalog = await loadCourseCatalog(client);
-    expect(catalog.teachers.map(t => [t.id, t.available])).toEqual([[uuid(7), true], [uuid(8), false]]);
+    expect(catalog.teachers.map(t => [t.id, t.available, t.admin])).toEqual([[uuid(7), true, true], [uuid(8), false, false]]);
     expect(requests.filter(r => r.pathname.endsWith('/profiles')).every(r => r.searchParams.get('id') === `in.(${uuid(7)},${uuid(8)})`)).toBe(true);
-    expect(requests.filter(r => r.pathname.endsWith('/user_roles')).every(r => r.searchParams.get('role') === 'eq.teacher')).toBe(true);
+    expect([...new Set(requests.filter(r => r.pathname.endsWith('/user_roles')).map(r => r.searchParams.get('role')))].sort()).toEqual(['eq.admin', 'eq.teacher']);
   });
   it('drops archived and declined classes from course use, so they never raise a problem', async () => {
     const [running, archived, declined] = [uuid(11), uuid(12), uuid(13)], every = [running, archived, declined];

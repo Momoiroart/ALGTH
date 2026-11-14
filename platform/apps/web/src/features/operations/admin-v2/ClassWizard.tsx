@@ -5,7 +5,7 @@
  * Layout (P4 fix 10): one page title, then one card whose header IS the rail ("Step N of 4" sits in it), so the step's own
  * fields start right under the rail, as in t1-wizard.png and w11-wizard.png.
  */
-import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, ArrowLeft, ArrowRight, Check, CircleCheck, Plus, RotateCcw, UserPlus, X } from 'lucide-react';
 import { createMotion, OrbitalLoader, Skeleton, type GsapLike } from '@algorithmics/ui';
@@ -22,7 +22,7 @@ import { campusChoices, defaultTeacher } from './classWizardChoices';
 import { useClassWizardData } from './useClassWizardData';
 import './class-wizard.css';
 
-type Touch = 'campus' | 'count' | 'teacher' | 'name';
+type Touch = 'campus' | 'count' | 'teacher' | 'name' | 'start';
 type FailWords = 'createPlanInvalid' | 'createUncertain' | 'createFailed';
 type CreateState = { kind: 'idle' } | { kind: 'busy' } | { kind: 'issues'; issues: CreateIssue[] } | { kind: 'failed'; words: FailWords }
   | { kind: 'done'; classId: string; name: string; count: number; warnings: CreateIssue[] };
@@ -94,7 +94,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
   const [create, setCreate] = useState<CreateState>({ kind: 'idle' });
   const newRequest = useRef(newIds());
   const titleRef = useRef<HTMLHeadingElement>(null), headRef = useRef<HTMLHeadingElement>(null), doneRef = useRef<HTMLHeadingElement>(null);
-  const bodyRef = useRef<HTMLDivElement>(null), railRef = useRef<HTMLOListElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null), railRef = useRef<HTMLOListElement>(null), shellRef = useRef<HTMLDivElement>(null);
   const firstStep = useRef(true), wasActive = useRef(false);
   const wiz = useClassWizardData(data, draft, active);
   const step = draft.step, s = draft.schedule;
@@ -106,13 +106,19 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
   const problems = issuesFor(step);
   const words = (p: Issue) => p === 'pastDate' ? t.pastDate : t.problem[p];
   const baht = bahtFormatter(locale);
-  const dayFmt = useMemo(() => new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB',
-    { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }), [locale]);
-  const longDayFmt = useMemo(() => new Intl.DateTimeFormat(locale === 'th' ? 'th-TH' : 'en-GB',
-    { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Bangkok' }), [locale]);
+  // Thai dates keep the year the date box shows (2026, not 2569), so the box and the words never disagree (gate 2dbc910e N).
+  const dateLocale = locale === 'th' ? 'th-TH-u-ca-gregory' : 'en-GB';
+  const dayFmt = useMemo(() => new Intl.DateTimeFormat(dateLocale,
+    { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }), [dateLocale]);
+  const longDayFmt = useMemo(() => new Intl.DateTimeFormat(dateLocale,
+    { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Bangkok' }), [dateLocale]);
+  // A pay rate may start in an earlier year, so its date says the year (P4 round 2 fix 7).
+  const rateFmt = useMemo(() => new Intl.DateTimeFormat(dateLocale, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'Asia/Bangkok' }), [dateLocale]);
   // Thai 'conjunction' glues "และ" to the next item ("10:00และ11:45"); 'unit' keeps the spaces ("10:00 และ 11:45").
   const listFmt = useMemo(() => new Intl.ListFormat(locale === 'th' ? 'th' : 'en', { style: 'long', type: locale === 'th' ? 'unit' : 'conjunction' }), [locale]);
-  const dayLabel = (day: string) => validDay(day) ? dayFmt.format(new Date(`${day}T05:00:00Z`)) : day;
+  // A short date never breaks across two lines (P4 round 2 fix 4).
+  const dayLabel = (day: string) => validDay(day) ? dayFmt.format(new Date(`${day}T05:00:00Z`)).replace(/ /g, ' ') : day;
+  const rateDay = (day: string) => validDay(day) ? rateFmt.format(new Date(`${day}T05:00:00Z`)).replace(/ /g, ' ') : day;
   const longDay = (day: string) => longDayFmt.format(new Date(`${day}T05:00:00Z`));
   const dayNames = (days: readonly number[]) => listFmt.format(WEEK_ORDER.filter(d => days.includes(d)).map(d => t.weekdayLong[d]));
 
@@ -122,10 +128,28 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     const st = store(); if (st) saveWizardDraft(st, actor, draft, Date.now());
   }, [draft, actor, done, step, touched.size]);
   // Each time the wizard opens: today is read again (it may be a new day), and the page title takes focus (P4 fix 8).
+  // A first day the admin never chose that has now passed moves to today (gate 2dbc910e E); one they chose stays and is flagged.
   useEffect(() => {
-    if (active && !wasActive.current) { setToday(bangkokToday(new Date())); titleRef.current?.focus?.(); }
+    if (active && !wasActive.current) {
+      const now = bangkokToday(new Date());
+      setToday(now);
+      if (!touched.has('start')) setDraft(d => validDay(d.schedule.startDate) && d.schedule.startDate < now
+        ? named({ ...d, schedule: { ...d.schedule, startDate: now } }) : d);
+      titleRef.current?.focus?.();
+    }
     wasActive.current = active;
-  }, [active]);
+  }, [active]); // eslint-disable-line react-hooks/exhaustive-deps -- only on opening; touched and named are this render's
+  // PC and tablet: the card fills the window below where it starts, so its body scrolls and the buttons row stays in view
+  // under it, never over it (gate 2dbc910e fix 1). class-wizard.css reads --cw-top; the phone keeps page scroll.
+  useLayoutEffect(() => {
+    const el = shellRef.current;
+    if (!el || !active || typeof el.getBoundingClientRect !== 'function' || typeof window.addEventListener !== 'function') return;
+    const place = () => el.style.setProperty('--cw-top', `${Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY))}px`);
+    place();
+    window.addEventListener('resize', place);
+    void document.fonts?.ready.then(place);
+    return () => window.removeEventListener('resize', place);
+  }, [active, step, restored, done]);
   // Each new step: its heading takes focus, so a screen reader hears where it is; the new circle springs in.
   useEffect(() => {
     const stop = stepInDot(railRef.current?.querySelector?.('li[data-state="now"] .cw-dot'));
@@ -158,21 +182,25 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     setDraft(d => named({ ...d, courseId: id, schedule: { ...d.schedule, count } }));
   };
   // What each mode had before the admin tried another one, so trying a mode never leaves its days behind:
-  // the weekly days, the intensive days (Mon-Fri at first), and the days off (One day has none; they come back after).
-  const weeklyDays = useRef<number[] | null>(null), intensiveDays = useRef<number[] | null>(null), offDays = useRef<string[] | null>(null);
+  // the weekly days, the intensive days (Mon-Fri at first), and each mode's own count (gate 2dbc910e B).
+  // Days off stay in the setup the whole time; One day just does not show or use them (gate 2dbc910e C/D).
+  const weeklyDays = useRef<number[] | null>(null), intensiveDays = useRef<number[] | null>(null);
+  const counts = useRef<Partial<Record<WizardMode, number>>>({});
   const pickMode = (mode: WizardMode) => {
     if (mode === s.mode) return;
     const free = !touched.has('count'), patch: Partial<WizardSchedule> = { mode };
+    counts.current[s.mode] = s.count;
     if (s.mode === 'weekly') weeklyDays.current = s.weekdays;
     if (s.mode === 'intensive') intensiveDays.current = s.weekdays;
-    if (mode === 'oneDay' && s.skipDates.length) { offDays.current = s.skipDates; patch.skipDates = []; }
-    if (s.mode === 'oneDay' && !s.skipDates.length && offDays.current) { patch.skipDates = offDays.current; offDays.current = null; }
     if (mode === 'weekly') {
       if (free) patch.count = usualCount(draft.courseId);
       patch.weekdays = weeklyDays.current ?? (s.mode === 'oneDay' ? s.weekdays : [s.weekdays[0] ?? 1]);
     }
     if (mode === 'intensive') { patch.weekdays = intensiveDays.current ?? WEEKDAYS_MON_FRI; if (free) patch.count = 5; }
     if (mode === 'flexible') { if (!s.slots.length) patch.slots = [{ weekday: s.weekdays[0] ?? 1, time: s.time, minutes: s.minutes }]; if (free) patch.count = 4; }
+    // A typed count comes back with its own mode, and never goes past what the new mode allows.
+    if (!free && counts.current[mode] !== undefined) patch.count = counts.current[mode];
+    if (mode !== 'oneDay') patch.count = Math.min(COUNT_MAX[mode], patch.count ?? s.count);
     sched(patch);
   };
   const setSlot = (i: number, patch: Partial<FlexSlot>) => sched({ slots: s.slots.map((slot, j) => j === i ? { ...slot, ...patch } : slot) });
@@ -180,13 +208,13 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
   const reset = () => {
     const st = store(); if (st && actor) clearWizardDraft(st, actor);
     newRequest.current = newIds();
-    weeklyDays.current = null; intensiveDays.current = null; offDays.current = null;
+    weeklyDays.current = null; intensiveDays.current = null; counts.current = {};
     setDraft(defaultWizardDraft(today, wiz.activeBranches)); setTouched(new Set()); setTried([false, false, false, false]);
     setOtherCampus(false); setDayOff(''); setCreate({ kind: 'idle' }); setRestored(false);
   };
   const showProblems = () => {
     setTried(prev => prev.map((v, i) => i === step ? true : v));
-    requestAnimationFrame(() => bodyRef.current?.querySelector<HTMLElement>('[aria-invalid="true"]')?.focus());
+    requestAnimationFrame(() => bodyRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-problem-focus]')?.focus());
   };
   const next = () => { if (problems.length) showProblems(); else goStep((step + 1) as WizardStep); };
 
@@ -229,9 +257,15 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
   const firstDayTimes = listFmt.format(meetings.filter(m => m.day === meetings[0]?.day).map(m => m.time));
   const teacherFrom: keyof typeof t.from.teacher = !draft.courseId ? 'pickCourse' : wiz.timetableFailed ? 'notChecked'
     : !wiz.timetableReady ? 'checking' : defaultTeacher(wiz.teachers) ? 'free' : 'noneFree';
-  // Which schedule box made "no meetings" (P4 fix 9): the days, the count, or else the date.
-  const noMeetingsCause = !invalid('schedule') ? null
-    : (s.mode === 'weekly' || s.mode === 'intensive') && !s.weekdays.length ? 'days' : s.mode !== 'oneDay' && s.count < 1 ? 'count' : 'start';
+  // Which schedule box made "no meetings" (P4 fix 9): the days, the count, the 60-meeting limit (gate 2dbc910e A), or else the date.
+  const slotCount = new Set(s.slots.map(x => `${x.weekday}|${x.time}|${x.minutes}`)).size;
+  const overCap = s.mode === 'weekly' ? s.count > MAX_WIZARD_MEETINGS : s.mode === 'intensive' ? s.count * s.perDay > MAX_WIZARD_MEETINGS
+    : s.mode === 'flexible' && s.count * slotCount > MAX_WIZARD_MEETINGS;
+  const noMeetingsWhy = meetings.length ? null
+    : (s.mode === 'weekly' || s.mode === 'intensive') && !s.weekdays.length ? 'days' : s.mode !== 'oneDay' && s.count < 1 ? 'count'
+    : s.mode !== 'oneDay' && overCap ? 'cap' : 'start';
+  const noMeetingsCause = invalid('schedule') ? noMeetingsWhy : null;
+  const countWrong = noMeetingsCause === 'count' || noMeetingsCause === 'cap';
   // Each clash as its own line, with the meeting number (P4 fix 6).
   const clashLines = wiz.clash.clashes.flatMap(c => {
     const n = meetings.findIndex(m => m.day === c.day && m.time === c.time) + 1;
@@ -267,7 +301,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
 
     <fieldset className="cw-group">
       <legend>{t.course}</legend>
-      <p className="cw-help">{t.courseHelp}</p>
+      <p className="cw-help cw-course-help">{t.courseHelp}</p>
       {wiz.loading ? <div className="cw-loading">
         <OrbitalLoader label={t.loading} size={40} />
         <div className="cw-cards" aria-hidden="true"><Skeleton shape="card" label={t.loading} /><Skeleton shape="card" label={t.loading} /><Skeleton shape="card" label={t.loading} /></div>
@@ -316,7 +350,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
   // The date box follows the browser's own order, so the date is also said in words in the app's language (P4 fix 15).
   const startField = (label: string) => <Field id={`${uid}-start`} label={label} help={validDay(s.startDate) ? t.dateWords(longDay(s.startDate)) : undefined}
     error={problemLine('start')}>
-    <input id={`${uid}-start`} type="date" min={today} value={s.startDate} onChange={e => sched({ startDate: e.target.value })}
+    <input id={`${uid}-start`} type="date" min={today} value={s.startDate} onChange={e => { touch('start'); sched({ startDate: e.target.value }); }}
       aria-invalid={invalid('start') || (noMeetingsCause === 'start') || undefined}
       aria-describedby={ids(validDay(s.startDate) && `${uid}-start-help`, invalid('start') && errId('start'), noMeetingsCause === 'start' && errId('schedule'))} />
   </Field>;
@@ -328,7 +362,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
   const countField = (label: string) => <Field id={`${uid}-count`} label={label}
     help={countFrom ? (from.from.count === 'pastClasses' ? t.from.count.pastClasses(from.pastRounds) : t.from.count.standard(s.count)) : undefined}>
     <input id={`${uid}-count`} type="number" inputMode="numeric" min={1} max={COUNT_MAX[s.mode]} value={s.count || ''}
-      aria-invalid={noMeetingsCause === 'count' || undefined} aria-describedby={ids(countFrom && `${uid}-count-help`, noMeetingsCause === 'count' && errId('schedule'))}
+      aria-invalid={countWrong || undefined} aria-describedby={ids(countFrom && `${uid}-count-help`, countWrong && errId('schedule'))}
       onChange={e => { touch('count'); sched({ count: Math.min(COUNT_MAX[s.mode], Math.max(0, Math.floor(Number(e.target.value) || 0))) }); }} />
   </Field>;
   const weekdayPills = <fieldset className="cw-group cw-group-tight">
@@ -372,17 +406,17 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
           <Plus {...ICON} />{t.addSlot}</button>
       </fieldset>
     </>;
-  // One day has no days off, unless an older setup still holds some: then they show, so they can be removed (P4 fix 1).
+  // One day has no days off: the box hides, and days off added in another mode wait in the setup for it (gate 2dbc910e C/D).
   const dayOffReady = validDay(dayOff) && !s.skipDates.includes(dayOff);
-  const daysOff = s.mode === 'oneDay' && !s.skipDates.length ? null : <fieldset className="cw-group cw-group-tight">
+  const daysOff = s.mode === 'oneDay' ? null : <fieldset className="cw-group cw-group-tight">
     <legend>{t.daysOff}</legend>
     <div className="cw-inline">
       {/* The group title already shows; the field's own label stays for screen readers only, so the eye reads it once. */}
       <div className="cw-field"><label htmlFor={`${uid}-off`} className="cw-sr">{t.dayOffDate}</label>
         <input id={`${uid}-off`} type="date" value={dayOff} onChange={e => setDayOff(e.target.value)} aria-describedby={`${uid}-off-help`} />
         <small id={`${uid}-off-help`}>{validDay(dayOff) ? t.dateWords(longDay(dayOff)) : t.dayOffHint}</small></div>
-      {s.mode === 'oneDay' ? null : <button type="button" className="cw-btn cw-btn-outline cw-add-off" disabled={!dayOffReady}
-        onClick={() => { sched({ skipDates: [...s.skipDates, dayOff].sort() }); setDayOff(''); }}><Plus {...ICON} />{t.addDayOff}</button>}
+      <button type="button" className="cw-btn cw-btn-outline cw-add-off" disabled={!dayOffReady}
+        onClick={() => { sched({ skipDates: [...s.skipDates, dayOff].sort() }); setDayOff(''); }}><Plus {...ICON} />{t.addDayOff}</button>
     </div>
     {s.skipDates.length ? <ul className="cw-chips cw-offs">{s.skipDates.map(d => <li key={d} className="cw-tag">{dayLabel(d)}
       <button type="button" className="cw-icon-btn cw-icon-small" aria-label={t.removeDayOff(dayLabel(d))} onClick={() => sched({ skipDates: s.skipDates.filter(x => x !== d) })}><X {...ICON} /></button>
@@ -397,7 +431,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
         <span>{dayLabel(m.day)}</span><span className="cw-num">{m.time}</span><span>{t.minutes(m.minutes)}</span></li>)}</ul>
       {meetings.length > 6 ? <p className="cw-help">{t.planMore(meetings.length - 6)}</p> : null}
     </> : <p id={errId('schedule')} className={tried[1] ? 'cw-problem' : 'cw-help'} aria-live="polite">
-      {tried[1] ? <AlertTriangle {...ICON} /> : null}{t.problem.noMeetings}</p>}
+      {tried[1] ? <AlertTriangle {...ICON} /> : null}{noMeetingsWhy === 'cap' ? t.scheduleCap : t.problem.noMeetings}</p>}
   </aside>;
   const scheduleStep = <>
     <fieldset className="cw-group">
@@ -466,7 +500,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     ...(s.mode === 'flexible'
       ? s.slots.map((x, i) => <span key={`slot-${i}`} className="cw-summary-slot"><span>{t.onDays(t.weekdayLong[x.weekday])}</span><span>{t.timeLine(x.time, x.minutes)}</span></span>)
       : [t.timeLine(s.mode === 'intensive' ? firstDayTimes : s.time, s.minutes)]),
-    ...(s.mode === 'oneDay' && !s.skipDates.length ? [] : [s.skipDates.length ? t.daysOffList(listFmt.format(s.skipDates.map(dayLabel))) : t.noDaysOff]),
+    ...(s.mode === 'oneDay' ? [] : [s.skipDates.length ? t.daysOffList(listFmt.format(s.skipDates.map(dayLabel))) : t.noDaysOff]),
   ] : [t.problem.noMeetings];
   const scheduleWords = <ul className="cw-summary-lines">{scheduleLines.map((line, i) => <li key={i}>{line}</li>)}</ul>;
   const pay = wiz.pay;
@@ -491,12 +525,12 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
         {pay.state === 'ready' && pay.total !== null ? <>
           <ul className="cw-pay-lines">{pay.lines.map((l, i) => <li key={i}><span>{t.pay.each(baht.format(l.each), l.minutes)}</span><span className="cw-num">{t.pay.count(l.count)}</span></li>)}</ul>
           <p className="cw-pay-total"><span>{t.pay.total}</span><strong className="cw-num">{baht.format(pay.total)}</strong></p>
-          <p className="cw-help">{t.pay.rateFrom(dayLabel(pay.rateFrom))}</p>
+          <p className="cw-help">{t.pay.rateFrom(rateDay(pay.rateFrom))}</p>
           <p className="cw-help">{t.pay.bonusNote}</p>
         </> : <p className="cw-help">{t.pay[pay.state === 'ready' ? 'noRate' : pay.state]}</p>}
       </section>
       <section className="cw-side" aria-labelledby={`${uid}-check`} data-state={clashState}>
-        <h4 id={`${uid}-check`}>{t.steps[2].title}</h4>
+        <h4 id={`${uid}-check`}>{t.steps[2].sub}</h4>
         {clashState === 'none' ? <p className="cw-help">{t.problem.noMeetings}</p>
           : clashState === 'clear' ? <p className="cw-ok"><CircleCheck {...ICON} />{t.clash.clear}</p>
           : clashState === 'checking' ? <OrbitalLoader label={t.clash.checking} size={32} />
@@ -504,7 +538,10 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
             <button type="button" className="cw-btn cw-btn-outline" onClick={wiz.retryTimetable}><RotateCcw {...ICON} />{t.clash.retry}</button></>
           : <>
             <ul className="cw-clash-list">{clashLines.map((line, i) => <li key={i} className="cw-problem"><AlertTriangle {...ICON} /><span>{line}</span></li>)}</ul>
-            <button type="button" className="cw-btn cw-btn-outline" disabled={locked || busy} onClick={() => goStep(2)}><ArrowLeft {...ICON} />{t.clash.changeTeacher}</button>
+            {/* Create with a clash: the reason is said here and the fix button takes focus (gate 2dbc910e M). */}
+            {tried[3] ? <p id={errId('clash-confirm')} role="alert" className="cw-problem"><AlertTriangle {...ICON} /><span>{t.problem.teacherClash}</span></p> : null}
+            <button type="button" className="cw-btn cw-btn-outline" disabled={locked || busy} onClick={() => goStep(2)}
+              data-problem-focus={tried[3] || undefined} aria-describedby={tried[3] ? errId('clash-confirm') : undefined}><ArrowLeft {...ICON} />{t.clash.changeTeacher}</button>
           </>}
       </section>
     </div>
@@ -529,7 +566,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     </header>
     {restored && !done ? <div className="cw-note" role="status"><RotateCcw {...ICON} /><p>{t.restored}</p>
       <button type="button" className="cw-btn cw-btn-quiet" onClick={reset}>{t.startOver}</button></div> : null}
-    <div className="cw-shell">
+    <div className="cw-shell" ref={shellRef}>
       <nav className="cw-rail-wrap" aria-label={t.stepsLabel}>
         {done ? null : <h3 ref={headRef} tabIndex={-1} className="cw-rail-head">
           <span className="cw-sr">{t.stepTitle(step + 1, t.steps[step].title)}</span>

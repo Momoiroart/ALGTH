@@ -68,6 +68,13 @@ describe('teacher list', () => {
     expect(defaultTeacher(teacherChoices(teachers, ['t1'], uses, [mon], true, false))).toBe('');
     expect(defaultTeacher(teacherChoices(teachers, null, undefined, [mon], false, false))).toBe('');
   });
+  it('never starts on an admin who also teaches: the first free teacher, else nobody (Relief gate 2dbc910e fix 2)', () => {
+    const staff = [{ id: 'a1', display_name: 'Admin Who Teaches', available: true, admin: true }, ...teachers];
+    expect(defaultTeacher(teacherChoices(staff, null, uses, [mon], true, false))).toBe('t4');
+    expect(defaultTeacher(teacherChoices(staff, ['a1'], uses, [mon], true, false))).toBe('');
+    // The admin is still in the list, so the school can pick them by hand.
+    expect(teacherChoices(staff, ['a1'], uses, [mon], true, false).map(t => t.id)).toEqual(['a1']);
+  });
 });
 
 describe('room list', () => {

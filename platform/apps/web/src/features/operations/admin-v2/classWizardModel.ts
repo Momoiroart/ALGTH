@@ -75,7 +75,8 @@ function flexibleMeetings(s: WizardSchedule): WizardMeeting[] {
 export function wizardMeetings(s: WizardSchedule): WizardMeeting[] {
   if (s.mode === 'flexible') return flexibleMeetings(s);
   if (!validTime(s.time) || !validMinutes(s.minutes)) return [];
-  if (s.mode === 'oneDay') return validDay(s.startDate) && !s.skipDates.includes(s.startDate) ? [{ day: s.startDate, time: s.time, minutes: s.minutes }] : [];
+  // One day has no days off: those kept from another mode wait in the draft and never remove the picked day (gate 2dbc910e C/D).
+  if (s.mode === 'oneDay') return validDay(s.startDate) ? [{ day: s.startDate, time: s.time, minutes: s.minutes }] : [];
   if (s.mode === 'intensive') {
     if (!Number.isInteger(s.perDay) || s.perDay < 1 || s.perDay > MAX_PER_DAY || !Number.isInteger(s.gapMinutes) || s.gapMinutes < 0 || s.gapMinutes > MAX_GAP
       || s.count * s.perDay > MAX_WIZARD_MEETINGS) return [];

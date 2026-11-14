@@ -15,6 +15,8 @@
 .admin-v2 .ops-class-area[data-area] { border-inline-start: 0; }
 .admin-v2 .admin-classes-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 12px; color: var(--color-primary); font-weight: 600; text-decoration: none; }
 .admin-v2 .admin-classes-back:hover { text-decoration: underline; }
+/* In the class wizard the back link sits beside the page title on one row, so it keeps no gap below (gate 2dbc910e J). */
+.admin-v2 .cw-head .admin-classes-back { margin-bottom: 0; }
 .admin-v2 .ops-refresh-error { border-left-width: 1px; border-color: #b3261e; }
 
 /* Class page: header, facts, tabs. */

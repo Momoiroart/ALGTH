@@ -251,8 +251,14 @@ describe('one-day classes', () => {
     expect(wizardMeetings({ ...base, mode: 'oneDay', startDate: '2026-11-21', weekdays: [], count: 9, time: '13:30', minutes: 120 }))
       .toEqual([{ day: '2026-11-21', time: '13:30', minutes: 120 }]);
   });
-  it('makes nothing on a holiday or a bad date', () => {
-    expect(wizardMeetings({ ...base, mode: 'oneDay', startDate: '2026-11-21', skipDates: ['2026-11-21'] })).toEqual([]);
+  it('makes nothing on a bad date', () => {
     expect(wizardMeetings({ ...base, mode: 'oneDay', startDate: '' })).toEqual([]);
+    expect(wizardMeetings({ ...base, mode: 'oneDay', startDate: '2026-02-30' })).toEqual([]);
+  });
+  // Gate 2dbc910e C/D: One day has no days off. Days off kept from another mode stay in the draft (they come back
+  // with that mode, also after a reload) but never remove the one meeting the admin picked.
+  it('ignores days off kept from another mode', () => {
+    expect(wizardMeetings({ ...base, mode: 'oneDay', startDate: '2026-11-21', time: '13:30', minutes: 120, skipDates: ['2026-11-21'] }))
+      .toEqual([{ day: '2026-11-21', time: '13:30', minutes: 120 }]);
   });
 });

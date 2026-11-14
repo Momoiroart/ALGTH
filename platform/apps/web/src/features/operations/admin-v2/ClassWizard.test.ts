@@ -137,6 +137,39 @@ it('back to Weekly after trying Intensive and Flexible: the weekly day comes bac
   expect(last().schedule).toMatchObject({ mode: 'weekly', weekdays: [1], count: 4 });
 });
 
+const byId = (tag: string, end: string) => find(el => el.tagName === tag && (el.getAttribute('id') ?? '').endsWith(end));
+async function type(el: PageElement | null | undefined, value: string) { expect(el).toBeTruthy(); await act(async () => { reactProps(el!).onChange({ target: { value } }); await settle(); }); }
+
+it('a typed count stays inside each mode and comes back with its own mode (gate 2dbc910e B)', async () => {
+  await mount();
+  await pick(radioIn('Synthetic Python'));
+  await press(button(t.next(t.steps[1].title)));
+  await type(byId('INPUT', '-count'), '40');
+  expect(last().schedule.count).toBe(40);
+  await pick(radioIn(t.modes.intensive.title));
+  expect(last().schedule.count).toBe(30);
+  await pick(radioIn(t.modes.flexible.title));
+  expect(last().schedule.count).toBe(26);
+  await pick(radioIn(t.modes.weekly.title));
+  expect(last().schedule.count).toBe(40);
+});
+
+it('One day shows no days off, keeps them in the setup, and gives them back to Weekly (gate 2dbc910e C/D)', async () => {
+  await mount();
+  await pick(radioIn('Synthetic Python'));
+  await press(button(t.next(t.steps[1].title)));
+  await type(byId('INPUT', '-off'), '2026-12-28');
+  await press(button(t.addDayOff));
+  expect(last().schedule.skipDates).toEqual(['2026-12-28']);
+  await pick(radioIn(t.modes.oneDay.title));
+  expect(byId('INPUT', '-off')).toBeFalsy();
+  expect(dom.document.body.textContent).not.toContain(t.daysOff);
+  expect(last().schedule.skipDates).toEqual(['2026-12-28']);
+  await pick(radioIn(t.modes.weekly.title));
+  expect(byId('INPUT', '-off')).toBeTruthy();
+  expect(last().schedule.skipDates).toEqual(['2026-12-28']);
+});
+
 it('speaks Thai on the Thai screen', async () => {
   auth.locale = 'th';
   await mount('th');

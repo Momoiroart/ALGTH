@@ -30,9 +30,11 @@ export async function loadCourseCatalog(client: Awaited<ReturnType<typeof getSup
   const labels = await loadOperationalLabels(client);
   const none = [] as Row[];
   if (labels.operational_courses === null) return { courses: null, links: none, teachers: none, rates: none, classLinks: none, classCourses: none, lessons: none, lessonCourses: none, sessions: none };
-  const [links, roles, rates, allClassCourses, lessons, lessonCourses, allSessions, classes] = await Promise.all([
+  const [links, roles, admins, rates, allClassCourses, lessons, lessonCourses, allSessions, classes] = await Promise.all([
     readAllRows<Row>(() => client.from('operational_course_teachers').select('*'), uuidKeys('org_id', 'course_id', 'teacher_id')),
     readAllRows<Row>(() => client.from('user_roles').select('user_id,org_id,role').eq('role', 'teacher'), uuidKeys('org_id', 'user_id')),
+    // Admins who also teach: the class wizard never picks one as its starting teacher.
+    readAllRows<Row>(() => client.from('user_roles').select('user_id,org_id,role').eq('role', 'admin'), uuidKeys('org_id', 'user_id')),
     readAllRows<Row>(() => client.from('pay_rates').select('*'), uuidKeys('id')),
     // Lessons and future meetings only feed the counts and problems on this page.
     readAllRows<Row>(() => client.from('class_courses').select('org_id,class_id,course_id'), uuidKeys('org_id', 'class_id', 'course_id')),
@@ -54,7 +56,7 @@ export async function loadCourseCatalog(client: Awaited<ReturnType<typeof getSup
   // Include previously selected teachers after pause/role removal, so a rename
   // does not silently remove them. They still cannot make new bookings inactive.
   const teachers: Row[] = profiles.filter(p => roles.some(r => r.user_id === p.id) || links.some(link => link.teacher_id === p.id))
-    .map(p => ({ ...p, available: p.status === 'active' && roles.some(r => r.user_id === p.id) }));
+    .map(p => ({ ...p, available: p.status === 'active' && roles.some(r => r.user_id === p.id), admin: admins.some(r => r.user_id === p.id) }));
   return { courses: labels.operational_courses ?? [], links, teachers, rates, classLinks: live(labels.class_operational_courses), classCourses, lessons, lessonCourses, sessions };
 }
 

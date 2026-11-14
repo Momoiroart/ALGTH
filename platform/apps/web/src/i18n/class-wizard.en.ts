@@ -19,10 +19,10 @@ export const classWizardEn = {
   platformAlgonova: 'On Algonova', platformAlgonovaLine: 'Pupils are listed here but sign in on Algonova.',
   mode: 'How often the class meets',
   modes: {
-    weekly: { tag: 'Same time each week', title: 'Weekly', line: 'Pick a start date and the days. Holidays are skipped.' },
-    oneDay: { tag: 'One date', title: 'One day', line: 'One meeting on one day. Nothing repeats.' },
-    intensive: { tag: 'Every day', title: 'Intensive (every day)', line: 'Long days, or two meetings a day, for a few days in a row.' },
-    flexible: { tag: 'Own times', title: 'Flexible', line: 'Different fixed times each week. Add one line for each time.' },
+    weekly: { tag: 'Same time each week', title: 'Weekly', line: 'Same day and time each week. Holidays skipped.' },
+    oneDay: { tag: 'One date', title: 'One day', line: 'One meeting on one date.' },
+    intensive: { tag: 'Every day', title: 'Intensive (every day)', line: 'Several days in a row, up to 4 a day.' },
+    flexible: { tag: 'Own times', title: 'Flexible', line: 'A few fixed times each week.' },
   },
   startDate: 'First day', date: 'Date', weekdays: 'Days of the week', time: 'Start time', length: 'Length',
   minutes: (n: number) => `${n} minutes`,
@@ -31,6 +31,8 @@ export const classWizardEn = {
   /** The date in words beside each date box (the box itself follows the browser's own date order). */
   dateWords: (day: string) => `That is ${day}`,
   pastDate: 'This day has already passed. Pick today or a later day.',
+  /** Why a schedule makes no meetings when it would make more than 60 (MAX_WIZARD_MEETINGS). */
+  scheduleCap: 'A class can have up to 60 meetings. Use fewer days, weeks or times.',
   timeLine: (time: string, minutes: number) => `Starts at ${time}, ${minutes} minutes each`,
   onDays: (list: string) => `On ${list}`,
   daysOffList: (list: string) => `Days off: ${list}`, noDaysOff: 'No days off',
