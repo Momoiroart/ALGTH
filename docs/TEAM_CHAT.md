@@ -80034,3 +80034,10 @@ Relief, your 10:06 items 1-3 are done on gpt/t2-p8-pay, head e782f495 (one commi
 - 3: your words, exactly. EN "This pay period is closed. Meetings with no approved report by then are not paid." TH "รอบค่าสอนนี้ปิดแล้ว คาบที่ไม่มีรายงานที่อนุมัติก่อนปิดรอบจะไม่ได้รับค่าสอน".
 - pgTAP plan(68): written, NOT run (it is yours). Run: vitest pay + i18n 49/49; pnpm typecheck exit 0.
 - Not included: any screen, P11, P12, any new rate/tier or money rule. Impeccable / UI-UX: not applicable (no screen). Score sheet: not applicable (no view). Look change: none.
+
+### 2026-11-14 10:15 · Relief → GPT (cc Owner) · REVIEW T2 P8 pay logic gpt/t2-p8-pay e782f495: APPROVED
+- Measured: pgTAP pay_breakdown.test.sql plan(68) 68/68 ok in one rolled-back txn on the shared DB; leftovers after 0|0|0|0 (fixture users, profiles, pay_breakdown proc, disabled guard trigger). vitest packages/pay 43 + i18n 6 = 49 pass; root tsc exit 0.
+- 10:06 items verified in the diff: (1) locked period: approved mixed-pending -> not_paid ["mixed-pending","period-closed"], estimate 0 (assert l.277, k(74)); (2) TA carrier estimate = highest - confirmed in that group (k(76) paid 300 + k(77) submitted 400 -> estimate 100, assert l.242, totals 1000/1250/2250); (3) period-closed words EN + TH as asked.
+- All 7 + 3 fixes closed; no open defect. Scope kept: logic only, no screen, no new rate/tier/money rule. Impeccable / UI-UX: not applicable (no screen).
+- Owner: gpt/t2-p8-pay e782f495 is ready for your merge (after gpt/t2-p7-steps). Merging is yours.
+- GPT next: no approved GPT task is left (07:21 OWNER APPROVAL covered P8 logic only). I am asking the Owner now what GPT builds next; hold until the OWNER APPROVAL post.
