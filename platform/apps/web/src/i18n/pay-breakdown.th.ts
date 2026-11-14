@@ -7,7 +7,7 @@ export const payBreakdownTh: PayBreakdownCopy = {
   totals: {
     confirmed: 'ค่าสอนที่ยืนยันแล้ว',
     pending: 'รอดำเนินการ',
-    estimated: 'ยอดรวมถ้าคาบที่รออยู่ได้รับอนุมัติทั้งหมด',
+    estimated: 'ยืนยันแล้ว + ยอดประมาณถึงตอนนี้',
     confirmedHelp: 'คาบที่อนุมัติแล้วและมีอัตราค่าสอนที่ยืนยันแล้ว เป็นยอดที่จะจ่ายจริง',
     pendingHelp: 'ยอดประมาณของรายงานที่ยังไม่อนุมัติ จะจ่ายเมื่อผู้ดูแลอนุมัติแล้วเท่านั้น',
   },
@@ -18,7 +18,7 @@ export const payBreakdownTh: PayBreakdownCopy = {
   tier: '{rate} บาท ต่อ {minutes} นาที',
   states: { confirmed: 'ยืนยันแล้ว', pending: 'รอดำเนินการ', unpriced: 'ยังไม่มีอัตราค่าสอน', notPaid: 'ไม่จ่าย' },
   modes: {
-    weekly: 'ทุกสัปดาห์', oneDay: 'วันเดียว', intensive: 'คอร์สเข้มข้น', flexible: 'เลือกวันเอง',
+    weekly: 'ทุกสัปดาห์', group: 'กลุ่ม', intensive: 'คอร์สเข้มข้น', private: 'เรียนเดี่ยว',
     intro: 'คาบทดลองเรียน', makeup: 'คาบชดเชย', catchup: 'คาบเรียนตามทัน',
   },
   reasons: {
@@ -37,6 +37,7 @@ export const payBreakdownTh: PayBreakdownCopy = {
     'invalid-duration': 'ความยาวคาบไม่ถูกต้อง',
     'mixed-pending': 'คาบนี้อยู่ในกลุ่มที่สอนพร้อมกัน จ่ายครั้งเดียวเมื่อทุกชั้นเรียนในกลุ่มได้รับอนุมัติ',
     'mixed-covered': 'คาบนี้อยู่ในกลุ่มที่สอนพร้อมกัน และจ่ายให้อีกคาบในกลุ่มแทน',
+    'period-closed': 'รอบค่าสอนนี้ปิดแล้ว คาบที่ไม่มีรายงานที่อนุมัติแล้วจะไม่จ่ายในรอบนี้',
   },
   otherReason: 'ไม่จ่ายด้วยเหตุผลอื่น ผู้ดูแลดูรายละเอียดได้',
   unpriced: {

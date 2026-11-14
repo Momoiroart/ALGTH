@@ -11,15 +11,16 @@
 /** Meeting kinds on public.sessions, in the wizard's mode order first. */
 export const SCHEDULE_KINDS = ['weekly', 'group', 'intensive', 'private', 'intro', 'makeup', 'catchup'] as const;
 export type ScheduleKind = typeof SCHEDULE_KINDS[number];
-export type ScheduleMode = 'weekly' | 'oneDay' | 'intensive' | 'flexible' | 'intro' | 'makeup' | 'catchup';
+/** The schedule mode a row shows. */
+export type ScheduleMode = ScheduleKind;
 
-/** The P4·B wizard books weekly -> weekly, oneDay -> group, intensive -> intensive, flexible -> private. */
+/**
+ * Classes do not store the wizard's booking mode, and older paths (teacher swap extra meetings, set_session_type,
+ * legacy weekly "group" classes) write the same kinds, so the row shows the meeting kind's own word, the same word
+ * calendar and family use (group stays Group, private stays Private).
+ */
 export function scheduleModeOf(kind: ScheduleKind): ScheduleMode {
-  switch (kind) {
-    case 'group': return 'oneDay';
-    case 'private': return 'flexible';
-    default: return kind;
-  }
+  return kind;
 }
 
 /** confirmed = approved and payable; pending = waiting for a report or approval; unpriced = no confirmed tier; notPaid = not payable. */
@@ -31,7 +32,7 @@ const SERVER_STATES: Record<string, PayState> = { confirmed: 'confirmed', pendin
 export const PAY_REASONS = [
   'no-rate', 'no-rate-source', 'no-report', 'waiting-approval', 'report-sent-back', 'cancelled',
   'not-taught', 'needs-review', 'imported-history', 'future-date', 'no-attendance', 'il-duration', 'invalid-duration',
-  'mixed-pending', 'mixed-covered',
+  'mixed-pending', 'mixed-covered', 'period-closed',
 ] as const;
 export type PayReason = typeof PAY_REASONS[number];
 

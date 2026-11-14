@@ -25,7 +25,7 @@ export const payBreakdownEn: PayBreakdownCopy = {
   totals: {
     confirmed: 'Confirmed pay',
     pending: 'Waiting',
-    estimated: 'Total if all waiting meetings are approved',
+    estimated: 'Confirmed + estimates so far',
     confirmedHelp: 'Approved meetings with a confirmed pay rate. This is what will be paid.',
     pendingHelp: 'An estimate for reports that are not approved yet. It is not paid until an admin approves it.',
   },
@@ -36,7 +36,7 @@ export const payBreakdownEn: PayBreakdownCopy = {
   tier: '{rate} THB per {minutes} min',
   states: { confirmed: 'Confirmed', pending: 'Waiting', unpriced: 'No pay rate', notPaid: 'Not paid' },
   modes: {
-    weekly: 'Weekly', oneDay: 'One day', intensive: 'Intensive', flexible: 'Flexible dates',
+    weekly: 'Weekly', group: 'Group', intensive: 'Intensive', private: 'Private',
     intro: 'Trial class', makeup: 'Make-up class', catchup: 'Catch-up class',
   },
   reasons: {
@@ -55,6 +55,7 @@ export const payBreakdownEn: PayBreakdownCopy = {
     'invalid-duration': 'The meeting length is not valid.',
     'mixed-pending': 'Part of a shared group: paid once, after every class in the group is approved.',
     'mixed-covered': 'Part of a shared group: another meeting in the group is paid instead.',
+    'period-closed': 'This pay period is closed. Meetings without an approved report are not paid in it.',
   },
   otherReason: 'Not paid for another reason. An admin can see the details.',
   unpriced: {

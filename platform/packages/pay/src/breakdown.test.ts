@@ -48,8 +48,8 @@ describe('pay breakdown, read from the server answer', () => {
     const b = readPayBreakdown(fourModes)!;
     expect(b.unpriced.map(r => [r.sessionId, r.reasons, r.amountCents, r.estimateCents, r.tier])).toEqual([['s-5', ['no-rate', 'no-report'], 0, 0, null]]);
   });
-  it('gives each schedule mode its own name', () => {
-    expect(readPayBreakdown(fourModes)!.rows.slice(0, 4).map(r => r.mode)).toEqual(['weekly', 'oneDay', 'intensive', 'flexible']);
+  it('gives each meeting its own kind word, as calendar and family do', () => {
+    expect(readPayBreakdown(fourModes)!.rows.slice(0, 4).map(r => r.mode)).toEqual(['weekly', 'group', 'intensive', 'private']);
   });
   it('refuses an answer whose totals do not match its rows', () => {
     expect(readPayBreakdown({ ...fourModes, totals: { ...fourModes.totals, confirmed: 2166.68 } })).toBeNull();
@@ -87,14 +87,12 @@ describe('pay breakdown, read from the server answer', () => {
 });
 
 describe('schedule modes', () => {
-  it('maps the wizard modes back from the meeting kind (create_class_with_meetings)', () => {
-    expect(scheduleModeOf('weekly')).toBe('weekly');
-    expect(scheduleModeOf('group')).toBe('oneDay');
-    expect(scheduleModeOf('intensive')).toBe('intensive');
-    expect(scheduleModeOf('private')).toBe('flexible');
+  it('never renames a group or private meeting (older paths write these kinds too: teacher swap, set_session_type, legacy weekly groups)', () => {
+    expect(scheduleModeOf('group')).toBe('group');
+    expect(scheduleModeOf('private')).toBe('private');
   });
-  it('keeps the older booking kinds by their own name', () => {
-    expect(SCHEDULE_KINDS.map(scheduleModeOf)).toEqual(['weekly', 'oneDay', 'intensive', 'flexible', 'intro', 'makeup', 'catchup']);
+  it('keeps every booking kind by its own name', () => {
+    expect(SCHEDULE_KINDS.map(scheduleModeOf)).toEqual(['weekly', 'group', 'intensive', 'private', 'intro', 'makeup', 'catchup']);
   });
 });
 
@@ -118,6 +116,23 @@ describe('bank CSV rows', () => {
     const other = { ...b, teacherId: 't-2', period: { start: '2026-09-16', end: '2026-09-30', payday: '2026-10-01' } };
     expect(bankRows([b, other]).blockers).toEqual([{ teacherId: 't-2', reason: 'other-period', count: 1 }]);
     expect(bankRows([b, b]).blockers).toEqual([{ teacherId: 't-1', reason: 'duplicate-teacher', count: 1 }]);
+  });
+  it('waits on a report sent back while the period is open (it can still be fixed and approved)', () => {
+    const sentBack = readPayBreakdown(answer([row({}), row({ session_id: 's-2', report_id: 'r-2', state: 'pending', reasons: ['report-sent-back'],
+      tier: null, rate_source: null, amount: 0, estimate: 0 })],
+    { confirmed: 700, pending: 0, estimated: 700, confirmed_count: 1, pending_count: 1, unpriced_count: 0, not_paid_count: 0 }))!;
+    expect(sentBack).not.toBeNull();
+    expect(bankRows([sentBack]).blockers).toEqual([{ teacherId: 't-1', reason: 'pending', count: 1 }]);
+  });
+  it('is ready in a closed period: meetings left without a report there are final as not paid', () => {
+    const closed = readPayBreakdown(answer([row({}),
+      row({ session_id: 's-2', report_id: null, present: null, english: null, ta: null, state: 'not_paid', reasons: ['no-report', 'period-closed'],
+        tier: null, rate_source: null, amount: 0 }),
+      row({ session_id: 's-3', report_id: 'r-3', state: 'not_paid', reasons: ['report-sent-back', 'period-closed'], tier: null, rate_source: null, amount: 0 })],
+    { confirmed: 700, pending: 0, estimated: 700, confirmed_count: 1, pending_count: 0, unpriced_count: 0, not_paid_count: 2 }))!;
+    expect(closed.rows.map(r => r.state)).toEqual(['confirmed', 'notPaid', 'notPaid']);
+    expect(bankRows([closed])).toEqual({ ready: true, blockers: [],
+      rows: [['2026-09-16', '2026-09-01', '2026-09-15', 't-1', 'Synthetic teacher 1', 1, '700.00']] });
   });
   it('leaves a teacher with nothing to pay out of the file', () => {
     const none = readPayBreakdown(answer([row({ state: 'notPaid', reasons: ['no-attendance'], amount: 0 })],
