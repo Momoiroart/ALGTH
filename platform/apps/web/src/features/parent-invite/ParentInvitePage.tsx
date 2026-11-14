@@ -184,7 +184,8 @@ export function ParentInvitePage() {
   return <main className="pi-page">
     <div className="pi-stage" data-step={step} data-look={look ?? undefined}>
       <section className="pi-main" aria-labelledby="pi-title">
-        <p className="pi-badge"><ShieldCheck size={16} strokeWidth={2.25} aria-hidden="true"/>{auth.session ? t.badgeSignedIn : t.badge}</p>
+        {/* A teacher or admin account (step staff) is not a parent: no "Parent" badge above the parents-only warning. */}
+        {step !== 'staff' && <p className="pi-badge"><ShieldCheck size={16} strokeWidth={2.25} aria-hidden="true"/>{auth.session ? t.badgeSignedIn : t.badge}</p>}
         <h1 className="pi-title" id="pi-title" ref={title} tabIndex={-1}>{heading}</h1>
         {step === 'welcome' && <p className="pi-intro">{t.intro}</p>}
         {!actionFirst && steps}

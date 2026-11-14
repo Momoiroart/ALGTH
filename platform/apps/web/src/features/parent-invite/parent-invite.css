@@ -10,11 +10,9 @@
   .pi-side { grid-column: 2; grid-row: 1; }
   .pi-steps-band { grid-column: 1 / -1; grid-row: 2; }
   .pi-steps-band .pi-steps-list { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
-  /* The LINE box sits at the foot of the side, level with the end of the left panel. */
+  /* Both panels stretch to the same height (t1 mock, signed in and out); the LINE box sits at the foot of the side,
+     level with the end of the left panel. */
   .pi-side .pi-line { margin-top: auto; }
-  /* Signed in (code step), the child side is short: the panel ends after its content, LINE right under the child. */
-  .pi-stage[data-look] .pi-side { align-self: start; }
-  .pi-stage[data-look] .pi-side .pi-line { margin-top: 0; }
 }
 .pi-steps-band { min-width: 0; }
 .pi-steps-band .pi-steps { border: 1px solid var(--color-border); }

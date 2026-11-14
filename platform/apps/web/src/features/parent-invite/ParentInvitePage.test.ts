@@ -121,6 +121,17 @@ describe('/invite, signed in', () => {
       vi.restoreAllMocks();
     }
   });
+
+  it('shows no "Parent" badge above the parents-only warning for a teacher or admin (EN and TH)', () => {
+    for (const locale of ['en', 'th'] as const) for (const role of ['teacher', 'admin'] as const) {
+      account({ session: true, roles: [role], locale });
+      const html = page(), copy = locale === 'en' ? parentInviteEn : parentInviteTh;
+      expect(text(html)).toContain(copy.staff);
+      expect(html).not.toContain('class="pi-badge"');
+      expect(html).not.toContain(`>${copy.badgeSignedIn}<`);
+      vi.restoreAllMocks();
+    }
+  });
 });
 
 describe('the signed-in step agrees with itself (title, step "now", filled button)', () => {
