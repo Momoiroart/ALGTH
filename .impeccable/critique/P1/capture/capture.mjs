@@ -9,7 +9,7 @@ const OUT = process.env.OUT || 'D:/prototype1/.worktrees/claude-sleep1109-hkico/
 fs.mkdirSync(OUT, { recursive: true });
 const BASE = process.env.BASE || 'http://127.0.0.1:5175';
 const LESSON = '/learn/lesson/f1600000-0000-4000-8000-000000000101?course=d1000000-0000-4000-8000-000000000006&unit=e1600000-0000-4000-8000-000000000001';
-const SIZES = [[1920, 1080], [1440, 900], [1366, 768], [768, 1024], [375, 812]];
+const SIZES = process.env.SIZES ? process.env.SIZES.split(',').map(s => s.split('x').map(Number)) : [[1920, 1080], [1440, 900], [1366, 768], [768, 1024], [375, 812]];
 const VIEWS = SIZES.flatMap(([w, h]) => ['th', 'en'].map(lang => ({ name: `${w}x${h}-${lang}`, w, h, lang }))).filter(v => !process.env.ONLY || process.env.ONLY.split(',').includes(v.name));
 const results = {};
 const browser = await chromium.launch({ args: (process.env.GPU || '--enable-gpu --ignore-gpu-blocklist --use-angle=d3d11').split(' ') });

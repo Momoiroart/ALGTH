@@ -1141,7 +1141,6 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       <StageFrame label={f.stageZone} title={f.stageZone} more={f.moreBelow} footer={<>
         {!island && flowSay}
         {island && replayError === replayView && <p role="status">{islandCopy[locale].replayFailed}</p>}
-        {trek && <TrailCard state={trek} place={trailPlace} locale={locale} beat={trekBeat(line)}/>}
         {isCode && <div className="pc-game-slot" ref={setGameSlot}/>}
         <div className="lf-result">
           {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} react={reactSize} statusRef={verdictRef} hide={t.trayHide} show={t.trayShow} words={{ bigger: t.trayBigger, smaller: t.traySmaller }} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : t.notYet) : undefined}
@@ -1174,6 +1173,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           {isCode && <div className="lf-result-code" ref={setResultSlot}/>}
         </div>
         <SideTray open={!!lessonLink} title={f.wellDone} action={lessonLink}>{f.lessonDone}</SideTray>
+        {/* The trail card comes after the verdict and Next lesson, so the result shows right under Pong's line (Relief 14 Nov
+            P1 #6: the verdict sat under the trail card, cut by "More below" at 1366 and 1440). */}
+        {trek && <TrailCard state={trek} place={trailPlace} locale={locale} beat={trekBeat(line)}/>}
       </>}>
         {island ? <TaskBoundary key={`island-${replayView}`} fallback={<p role="status">{islandCopy[locale].unavailable}</p>}>
           <Suspense fallback={<p role="status">{islandCopy[locale].loading}</p>}>

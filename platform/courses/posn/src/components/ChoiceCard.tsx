@@ -39,6 +39,12 @@ export const tileWidth = (ask: Choice, locale: Locale) => Math.max(1, ...ask.opt
 export const multiLineCards = (ask: Choice) => paperCards(ask) && ask.mode === 'output' && !shortCards(ask)
   && ask.options.some(option => !option.code && (option.text?.en ?? '').trim().includes('\n'));
 
+/** A paper set whose every card is one short line (18 characters at most in this language): the lesson's task zone sets
+ * them two to a row where two fit, as the mock's answer cards stand (Relief 14 Nov P1 #6: card C cut under "More below"
+ * at 1920 with the five cards one per row). Many-line sets keep their own layout. */
+export const pairCards = (ask: Choice, locale: Locale) => paperCards(ask) && !multiLineCards(ask)
+  && ask.options.every(option => { const text = (option.code ?? option.text?.[locale] ?? '').trim(); return !!text && !text.includes('\n') && [...text].length <= 18; });
+
 /** The answer as the server hashes it: one id, or the ticked ids sorted and joined by commas. */
 export const choiceAnswer = (picked: ReadonlySet<string>) => [...picked].sort().join(',');
 
@@ -68,7 +74,7 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
 }) {
   const many = !!ask.many;
   const howMany = many && ask.count ? fill(ask.mode === 'program' ? t.pickCountProgram : t.pickCount, { n: ask.count }) : many ? t.pickMany : t.pickOne;
-  const letters = paperCards(ask); const tiles = shortCards(ask);
+  const letters = paperCards(ask); const tiles = shortCards(ask); const pairs = pairCards(ask, locale);
   const differ = ask.mode === 'program' ? differingLines(ask.options.map(option => option.code ?? '')) : new Set<number>();
   const toggle = (option: string) => {
     if (!many) return onPick(new Set([option]));
@@ -79,7 +85,7 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
   // the page's scroll-padding (the row's height) and the step's keep it clear of the row. 'nearest' moves nothing in view.
   const showCard = (event: FocusEvent<HTMLInputElement>) => event.currentTarget.closest?.('li')?.scrollIntoView?.({ block: 'nearest' });
   return (
-    <fieldset className="py-choice" data-mode={ask.mode} data-paper={letters || undefined} data-tiles={tiles || undefined} data-tile-wide={(tiles && tileWidth(ask, locale) >= 3) || undefined} data-lines={multiLineCards(ask) || undefined} disabled={disabled}>
+    <fieldset className="py-choice" data-mode={ask.mode} data-paper={letters || undefined} data-tiles={tiles || undefined} data-tile-wide={(tiles && tileWidth(ask, locale) >= 3) || undefined} data-lines={multiLineCards(ask) || undefined} data-pairs={pairs || undefined} disabled={disabled}>
       <legend className="trace-sr">{howMany}</legend>
       <p className="trace-help" aria-hidden="true">{howMany}</p>
       <ul style={tiles ? { '--tile-ch': tileWidth(ask, locale) } as CSSProperties : undefined}>

@@ -36,11 +36,10 @@
    ~700 px of blank zone at 1920). Stacked screens skip it: the button sits right above the task. */
 .lf-trace-wait { display: none; }
 @media (min-width: 1280px) {
-  /* The wait fills the rest of the zone (Relief 14 Nov P1 #10: zone 1 half empty at 1920 and 1440): the line that says
-     what to press, then the empty boxes and output the run will fill, in the places they take once it runs. */
-  .py-player[data-flow][data-flow][data-flow] .kit-workspace-zone[data-zone=trace] .kit-zone-body:has(.lf-trace-wait) { display: flex; flex-direction: column; }
-  .py-player[data-flow][data-flow][data-flow] .lf-program:has(> .lf-trace-wait) { display: flex; flex: 1 0 auto; flex-direction: column; }
-  .lf-trace-wait { display: flex; flex: 1 0 auto; flex-direction: column; justify-content: center; gap: 24px; margin: 16px 0 0; padding: 24px; border: 2px dashed var(--color-border); border-radius: var(--radius-card); }
+  /* The wait (Relief 14 Nov P1 #10): the line that says what to press, then the empty boxes and output the run will fill,
+     in the places they take once it runs. It is as tall as those parts, and the zone ends under it (P1 #5: stretched to
+     the zone's foot it stood ~700 px tall and mostly empty at 1920). */
+  .lf-trace-wait { display: flex; flex-direction: column; gap: 24px; margin: 16px 0 0; padding: 24px; border: 2px dashed var(--color-border); border-radius: var(--radius-card); }
   .lf-trace-wait-say { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 0; color: var(--color-muted); font-size: var(--type-body); line-height: var(--leading-body); text-align: center; text-wrap: pretty; }
   .lf-trace-wait-say svg { flex: none; color: var(--color-primary); }
   .lf-trace-preview { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
@@ -67,6 +66,10 @@
 /* Stage zone: the frame fills the zone; Pong's scene fills the canvas, its words in a line under it. */
 .lf-stage { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
 .lf-stage > .kit-stage { flex: 1; }
+/* From 1280 the stage is as tall as its picture and foot, up to the zone's cap (the kit sizes zones to their content). */
+@media (min-width: 1280px) {
+  .lf-stage, .lf-stage > .kit-stage { flex: 0 1 auto; height: auto; }
+}
 .py-player[data-flow][data-flow][data-flow] .lf-stage .py-scene { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); grid-auto-rows: auto; gap: 8px; position: relative; inset: auto; grid-column: auto; grid-row: auto; width: 100%; height: 100%; min-height: 0; max-height: none; aspect-ratio: auto; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; box-shadow: none; overflow: hidden; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .py-scene > .py-scene-flat { height: 100%; min-height: 0; overflow: hidden; }
 /* One row the frame's own height (an auto row grows to the 4:3 sizer on a wide, short frame: 525 px at 768 wide). */
@@ -149,6 +152,8 @@
    zone's "more below" fade and showed as a green half circle at the zone edge (P1 self-score 14 Nov, Guess 1920 TH). */
 .py-player[data-flow][data-flow][data-flow] .lesson-flow .py-choice .py-judged { top: calc(50% - 13px); inset-inline-end: 12px; }
 .py-player[data-flow][data-flow][data-flow] .lesson-flow .py-choice li[data-judged] label { padding-inline-end: 48px; }
+/* Short one-line answer cards stand two to a row where each keeps 240 px, as in the mock; one per row where they do not. */
+.py-player[data-flow][data-flow][data-flow] .lesson-flow .py-choice[data-pairs] ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(240px, calc((100% - 12px) / 2))), 1fr)); column-gap: 12px; }
 
 /* The task, kept in view in the dock while its card is scrolled away. */
 .lf-dock-task { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-align: start; }
@@ -181,6 +186,10 @@
   .py-player[data-flow][data-flow][data-flow] .py-past[data-welcome] { padding: 8px; }
   .py-player[data-flow][data-flow][data-flow] .py-past[data-welcome] > span { flex-basis: 100%; }
   .py-player[data-flow][data-flow][data-flow] .py-past[data-welcome] .trace-btn { flex: 1 1 auto; justify-content: center; padding-inline: 8px; }
+  /* The editor gives way to 260 px so the hint tabs under it show whole in the zone (Relief 14 Nov P1 #6: cut under
+     "More below" at 1366 with the editor at its 320 px floor). */
+  .py-player[data-flow][data-flow][data-flow] .lf-code .pc-editor .block-editor-space { height: clamp(260px, calc(100dvh - 560px), 640px); min-height: 260px; }
+  .py-player[data-flow][data-flow][data-flow] .lf-code > .kit-skeleton[data-shape=code] { min-height: clamp(260px, calc(100dvh - 560px), 640px); }
 }
 .py-player[data-flow][data-flow][data-flow] :is(.py-hints, .py-task-card-why) > summary { min-height: 48px; }
 .py-player[data-flow][data-flow][data-flow] .lf-brief-steps summary { min-height: 48px; display: flex; align-items: center; gap: 8px; list-style: none; }

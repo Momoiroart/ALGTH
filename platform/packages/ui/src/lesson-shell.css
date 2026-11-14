@@ -153,13 +153,16 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
   .kit-workspace { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "trace task" "stage stage"; }
   .kit-workspace[data-no-trace] { grid-template-areas: "task stage"; }
 }
-/* From 1280 the three zones stand side by side and fill the screen under the top bar; each scrolls on its own. */
+/* From 1280 the three zones stand side by side under the top bar. Each zone is as tall as its content, up to the screen's
+   height, and scrolls on its own past that (Relief 14 Nov P1 #5: zones stretched to the screen stood ~280 px empty at
+   1920 and ~550 px at 2560 while a long zone hid its content under "More below"). */
 @media (min-width: 1280px) {
-  .kit-workspace { grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.15fr) minmax(320px, 1fr); grid-template-areas: "trace task stage"; height: calc(100dvh - var(--kit-topbar-height, 56px)); min-height: 560px; }
+  .kit-workspace { grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.15fr) minmax(320px, 1fr); grid-template-areas: "trace task stage"; align-items: start; height: calc(100dvh - var(--kit-topbar-height, 56px)); min-height: 560px; }
   .kit-workspace[data-wide-trace] { grid-template-columns: minmax(440px, 1.45fr) minmax(340px, 1fr) minmax(300px, .9fr); }
   .kit-workspace[data-no-trace] { grid-template-columns: minmax(400px, 1fr) minmax(360px, 1.1fr); grid-template-areas: "task stage"; }
+  .kit-workspace-zone { max-height: 100%; }
   .kit-workspace-zone[data-zone=trace] .kit-zone-body { max-height: none; }
-  .kit-workspace-zone > .kit-zone { flex: 1; }
+  .kit-workspace-zone > .kit-zone { flex: 0 1 auto; }
 }
 
 /* Zone panel: a title row, a body with its own scroll, a foot for the zone's own buttons. */

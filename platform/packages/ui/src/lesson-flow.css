@@ -36,6 +36,13 @@
 .lf-dock-status { min-width: 0; margin: 0; color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); line-height: 1.5; text-align: end; overflow-wrap: anywhere; }
 .lf-dock-main { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
 
+/* A short PC screen (1366 x 768): the task line steps down to 20 px and the card's room tightens, so the card shows more
+   than its first line above "More below" (Relief 14 Nov P1 #6: the task card cut at 1366 and 1440). */
+@media (min-width: 1280px) and (max-height: 820px) {
+  .lf-brief { gap: 8px; padding: 16px; }
+  .lf-brief-do { font-size: 20px; line-height: 1.5; }
+}
+
 /* Phones: the parts read as short lines; the dock keeps the main button full width in the lowest row, in thumb reach. */
 @media (max-width: 640px) {
   .lf-brief { padding: 16px; }

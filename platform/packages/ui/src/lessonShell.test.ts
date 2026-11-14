@@ -150,6 +150,13 @@ describe('the lesson shell sheet', () => {
     expect(css).toMatch(/@media \(min-width: 1280px\) \{\s*\.kit-workspace \{[^}]*grid-template-areas: "trace task stage"/);
     expect(rule('.kit-workspace')).toContain('grid-template-areas: "trace" "task" "stage"');
   });
+  it('sizes each side-by-side zone to its content, up to the screen, so no zone stands empty (Relief 14 Nov P1 #5)', () => {
+    const wide = css.slice(css.indexOf('@media (min-width: 1280px) {\n  .kit-workspace {') + 1);
+    expect(wide).toMatch(/^[^@]*\.kit-workspace \{[^}]*align-items: start;/);
+    expect(wide).toMatch(/^[^@]*\.kit-workspace-zone \{ max-height: 100%; \}/);
+    expect(wide).toMatch(/^[^@]*\.kit-workspace-zone > \.kit-zone \{ flex: 0 1 auto; \}/);
+    expect(css).not.toContain('.kit-workspace-zone > .kit-zone { flex: 1; }');
+  });
   it('pins the action bar inside the lowest 120 px wherever the page scrolls (below 1280 px)', () => {
     expect(css).toMatch(/@media \(max-width: 1279px\) \{[^@]*\.kit-workspace-zone\[data-zone=task\] \.kit-zone-foot \{ position: fixed;[^}]*bottom: 0;[^}]*max-height: 120px/);
   });
