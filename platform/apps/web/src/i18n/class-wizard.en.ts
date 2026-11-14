@@ -29,8 +29,11 @@ export const classWizardEn = {
   weeklyCount: 'Number of meetings', intensiveCount: 'Number of days', flexibleWeeks: 'Number of weeks',
   perDay: 'Meetings each day', gap: 'Break between meetings', lengthUsual: (text: string) => `${text} (usual)`,
   /** The date in words beside each date box (the box itself follows the browser's own date order). */
-  dateWords: (day: string) => `That is ${day}`,
+  dateWords: (day: string, _year?: number) => `That is ${day}`,
   pastDate: 'This day has already passed. Pick today or a later day.',
+  pastTime: 'A meeting today starts at a time that has already passed. Pick a later time or another day.',
+  /** The footer button that keeps the unfinished setup (it also keeps itself as it changes). */
+  save: 'Save for later', saved: 'Saved',
   /** Why a schedule makes no meetings when it would make more than 60 (MAX_WIZARD_MEETINGS). */
   scheduleCap: 'A class can have up to 60 meetings. Use fewer days, weeks or times.',
   timeLine: (time: string, minutes: number) => `Starts at ${time}, ${minutes} minutes each`,
@@ -89,6 +92,7 @@ export const classWizardEn = {
       free: 'Filled in: the first teacher who is free at every meeting',
       checking: 'Checking who is free…',
       notChecked: 'Could not check who is free. Pick a teacher yourself, then press Check again.',
+      adminFree: 'Only a teacher who is also an admin is free at every meeting. Pick them, or change the day or time.',
       noneFree: 'No teacher is free at every meeting. Pick one, then change the day or time, or add a day off where it clashes.',
       pickCourse: 'Pick a course first. Then we show the teachers who can teach it.',
     },

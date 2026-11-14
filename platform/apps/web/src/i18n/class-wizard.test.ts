@@ -9,7 +9,8 @@ const problems: Record<WizardProblem, true> = { pickCourse: true, pickCampus: tr
   pickTeacher: true, teacherNotOnCourse: true, teacherClash: true, timetableNotChecked: true };
 const fromCampus: Record<WizardDefaults['from']['campus'], true> = { mostUsed: true, none: true };
 const fromCount: Record<WizardDefaults['from']['count'], true> = { pastClasses: true, standard: true };
-const fromTeacher: Record<WizardDefaults['from']['teacher'], true> = { free: true, checking: true, notChecked: true, noneFree: true, pickCourse: true };
+// adminFree is the screen's own line: only a teacher who is also an admin is free (gate b8e9dcd0 code 3).
+const fromTeacher: Record<WizardDefaults['from']['teacher'] | 'adminFree', true> = { free: true, checking: true, notChecked: true, noneFree: true, pickCourse: true, adminFree: true };
 // The lists live next to the Create call (classWizardCreate.ts), which cites both migrations.
 const createReasons: string[] = [...WIZARD_CREATE_REASONS];
 const createNotes: string[] = [...WIZARD_CREATE_NOTES];

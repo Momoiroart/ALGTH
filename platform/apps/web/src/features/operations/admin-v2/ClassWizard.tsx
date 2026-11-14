@@ -5,9 +5,9 @@
  * Layout (P4 fix 10): one page title, then one card whose header IS the rail ("Step N of 4" sits in it), so the step's own
  * fields start right under the rail, as in t1-wizard.png and w11-wizard.png.
  */
-import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, CircleCheck, Plus, RotateCcw, UserPlus, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, Check, CircleCheck, Plus, RotateCcw, Save, UserPlus, X } from 'lucide-react';
 import { createMotion, OrbitalLoader, Skeleton, type GsapLike } from '@algorithmics/ui';
 import { useAuth } from '../../auth/AuthProvider';
 import { classWizardEn } from '../../../i18n/class-wizard.en';
@@ -26,8 +26,9 @@ type Touch = 'campus' | 'count' | 'teacher' | 'name' | 'start';
 type FailWords = 'createPlanInvalid' | 'createUncertain' | 'createFailed';
 type CreateState = { kind: 'idle' } | { kind: 'busy' } | { kind: 'issues'; issues: CreateIssue[] } | { kind: 'failed'; words: FailWords }
   | { kind: 'done'; classId: string; name: string; count: number; warnings: CreateIssue[] };
-/** The model's problems, plus one the screen adds: a first day that has already passed (P4 fix 7). */
-type Issue = WizardProblem | 'pastDate';
+/** The model's problems, plus two the screen adds: a first day that has already passed (P4 fix 7), and a meeting
+ * today at a time that has already passed (gate b8e9dcd0 code 2). */
+type Issue = WizardProblem | 'pastDate' | 'pastTime';
 
 export const WIZARD_MODES: readonly WizardMode[] = ['weekly', 'oneDay', 'intensive', 'flexible'];
 const MODE_TONE: Record<WizardMode, string> = { weekly: 'fits', oneDay: 'saved', intensive: 'look', flexible: 'tag' };
@@ -38,14 +39,23 @@ const WEEKDAYS_MON_FRI = [1, 2, 3, 4, 5];
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 /** Which field a problem sits next to, and which step fixes it. */
 const PROBLEM_FIELD: Record<Issue, string> = { pickCourse: 'course', pickCampus: 'campus', nameMissing: 'name', codeTooLong: 'code',
-  noMeetings: 'schedule', pickTeacher: 'teacher', teacherNotOnCourse: 'teacher', teacherClash: 'clash', timetableNotChecked: 'clash', pastDate: 'start' };
+  noMeetings: 'schedule', pickTeacher: 'teacher', teacherNotOnCourse: 'teacher', teacherClash: 'clash', timetableNotChecked: 'clash', pastDate: 'start', pastTime: 'start' };
 const PROBLEM_STEP: Record<Issue, WizardStep> = { pickCourse: 0, pickCampus: 0, nameMissing: 0, codeTooLong: 0, noMeetings: 1,
-  pickTeacher: 2, teacherNotOnCourse: 2, teacherClash: 2, timetableNotChecked: 2, pastDate: 1 };
+  pickTeacher: 2, teacherNotOnCourse: 2, teacherClash: 2, timetableNotChecked: 2, pastDate: 1, pastTime: 1 };
 const COUNT_MAX: Record<WizardMode, number> = { weekly: MAX_WIZARD_MEETINGS, oneDay: 1, intensive: 30, flexible: 26 };
 const newIds = () => ({ request: crypto.randomUUID(), classId: crypto.randomUUID() });
 const store = (): Storage | null => { try { return window.localStorage; } catch { return null; } };
 const ICON = { size: 18, strokeWidth: 1.75, 'aria-hidden': true } as const;
 const ids = (...list: (string | false | undefined)[]) => list.filter(Boolean).join(' ') || undefined;
+/** The Next words. A narrow button breaks after "Next:" or at a break the i18n step name marks with ​ (Thai has no
+ *  spaces: "ค่าสอน|และยืนยัน"), never inside a word such as "ครูผู้สอน" (gate b8e9dcd0 round 4, F-b). */
+function nextLabel(words: string, title: string): ReactNode {
+  const at = words.lastIndexOf(title);
+  if (at < 0) return words;
+  const pieces = title.split('​');
+  return <span>{words.slice(0, at)}<span className="cw-next-step">{pieces.map((piece, i) =>
+    <Fragment key={i}>{i ? <wbr /> : null}<span className="cw-next-piece">{piece}</span></Fragment>)}</span>{words.slice(at + title.length)}</span>;
+}
 
 function Field({ id, label, help, error, children }: { id: string; label: string; help?: ReactNode; error?: ReactNode; children: ReactNode }) {
   return <div className="cw-field"><label htmlFor={id}>{label}</label>{children}{help ? <small id={`${id}-help`}>{help}</small> : null}{error}</div>;
@@ -87,14 +97,18 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
   });
   const [draft, setDraft] = useState<WizardDraft>(start.draft);
   const [restored, setRestored] = useState(start.saved);
-  const [touched, setTouched] = useState<ReadonlySet<Touch>>(() => new Set<Touch>(start.saved ? ['campus', 'count', 'teacher', 'name'] : []));
+  // A restored setup keeps its own first day: it counts as chosen, so a passed one is flagged, never moved (gate b8e9dcd0 code 2).
+  const [touched, setTouched] = useState<ReadonlySet<Touch>>(() => new Set<Touch>(start.saved ? ['campus', 'count', 'teacher', 'name', 'start'] : []));
+  // The setup last kept by "Save for later" (V3): the button says "Saved" while nothing has changed since.
+  const [savedDraft, setSavedDraft] = useState<WizardDraft | null>(start.saved ? start.draft : null);
   const [tried, setTried] = useState<readonly boolean[]>([false, false, false, false]);
   const [otherCampus, setOtherCampus] = useState(false);
   const [dayOff, setDayOff] = useState('');
   const [create, setCreate] = useState<CreateState>({ kind: 'idle' });
   const newRequest = useRef(newIds());
   const titleRef = useRef<HTMLHeadingElement>(null), headRef = useRef<HTMLHeadingElement>(null), doneRef = useRef<HTMLHeadingElement>(null);
-  const bodyRef = useRef<HTMLDivElement>(null), railRef = useRef<HTMLOListElement>(null), shellRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null), railRef = useRef<HTMLOListElement>(null);
+  const rootRef = useRef<HTMLDivElement>(null), footRef = useRef<HTMLElement>(null);
   const firstStep = useRef(true), wasActive = useRef(false);
   const wiz = useClassWizardData(data, draft, active);
   const step = draft.step, s = draft.schedule;
@@ -102,12 +116,16 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
   const locked = create.kind === 'failed' && create.words === 'createUncertain';
   const from = useMemo(() => wiz.defaults(today, wiz.course), [wiz, today]);
   const pastStart = validDay(s.startDate) && s.startDate < today;
-  const issuesFor = (n: WizardStep): Issue[] => [...wiz.problems(n), ...(pastStart && (n === 1 || n === 3) ? ['pastDate' as const] : [])];
+  // Bangkok's clock now, as HH:MM, for a meeting today that would start in the past.
+  const nowTime = new Date(Date.now() + 7 * 3600000).toISOString().slice(11, 16);
+  const pastTime = !pastStart && wiz.meetings.some(m => m.day === today && m.time < nowTime);
+  const issuesFor = (n: WizardStep): Issue[] => [...wiz.problems(n),
+    ...(n === 1 || n === 3 ? pastStart ? ['pastDate' as const] : pastTime ? ['pastTime' as const] : [] : [])];
   const problems = issuesFor(step);
-  const words = (p: Issue) => p === 'pastDate' ? t.pastDate : t.problem[p];
+  const words = (p: Issue) => p === 'pastDate' ? t.pastDate : p === 'pastTime' ? t.pastTime : t.problem[p];
   const baht = bahtFormatter(locale);
-  // Thai dates keep the year the date box shows (2026, not 2569), so the box and the words never disagree (gate 2dbc910e N).
-  const dateLocale = locale === 'th' ? 'th-TH-u-ca-gregory' : 'en-GB';
+  // Thai dates are said the Thai way, with the Buddhist year (gate b8e9dcd0 V4); the date box itself follows the browser.
+  const dateLocale = locale === 'th' ? 'th-TH' : 'en-GB';
   const dayFmt = useMemo(() => new Intl.DateTimeFormat(dateLocale,
     { weekday: 'short', day: 'numeric', month: 'short', timeZone: 'Asia/Bangkok' }), [dateLocale]);
   const longDayFmt = useMemo(() => new Intl.DateTimeFormat(dateLocale,
@@ -120,6 +138,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
   const dayLabel = (day: string) => validDay(day) ? dayFmt.format(new Date(`${day}T05:00:00Z`)).replace(/ /g, ' ') : day;
   const rateDay = (day: string) => validDay(day) ? rateFmt.format(new Date(`${day}T05:00:00Z`)).replace(/ /g, ' ') : day;
   const longDay = (day: string) => longDayFmt.format(new Date(`${day}T05:00:00Z`));
+  const yearOf = (day: string) => Number(day.slice(0, 4));
   const dayNames = (days: readonly number[]) => listFmt.format(WEEK_ORDER.filter(d => days.includes(d)).map(d => t.weekdayLong[d]));
 
   // Keep the unfinished setup per person (7 days), once the admin has started; never after Create.
@@ -139,17 +158,18 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     }
     wasActive.current = active;
   }, [active]); // eslint-disable-line react-hooks/exhaustive-deps -- only on opening; touched and named are this render's
-  // PC and tablet: the card fills the window below where it starts, so its body scrolls and the buttons row stays in view
-  // under it, never over it (gate 2dbc910e fix 1). class-wizard.css reads --cw-top; the phone keeps page scroll.
+  // One page scroll everywhere (gate b8e9dcd0 V1): the buttons row sticks to the bottom of the window, so a field the
+  // keyboard reaches must stop above it. class-wizard.css reads --cw-foot-h, measured here each time the row changes size
+  // (a fix line, a longer language, a wrapped button), so the gap is never a guess (codes 4, 5, 8).
   useLayoutEffect(() => {
-    const el = shellRef.current;
-    if (!el || !active || typeof el.getBoundingClientRect !== 'function' || typeof window.addEventListener !== 'function') return;
-    const place = () => el.style.setProperty('--cw-top', `${Math.max(0, Math.round(el.getBoundingClientRect().top + window.scrollY))}px`);
+    const root = rootRef.current, foot = footRef.current;
+    if (!root || !foot || typeof ResizeObserver === 'undefined' || typeof foot.getBoundingClientRect !== 'function') return;
+    const place = () => root.style.setProperty('--cw-foot-h', `${Math.ceil(foot.getBoundingClientRect().height)}px`);
     place();
-    window.addEventListener('resize', place);
-    void document.fonts?.ready.then(place);
-    return () => window.removeEventListener('resize', place);
-  }, [active, step, restored, done]);
+    const watch = new ResizeObserver(place);
+    watch.observe(foot);
+    return () => watch.disconnect();
+  }, [active, done]);
   // Each new step: its heading takes focus, so a screen reader hears where it is; the new circle springs in.
   useEffect(() => {
     const stop = stepInDot(railRef.current?.querySelector?.('li[data-state="now"] .cw-dot'));
@@ -210,7 +230,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     newRequest.current = newIds();
     weeklyDays.current = null; intensiveDays.current = null; counts.current = {};
     setDraft(defaultWizardDraft(today, wiz.activeBranches)); setTouched(new Set()); setTried([false, false, false, false]);
-    setOtherCampus(false); setDayOff(''); setCreate({ kind: 'idle' }); setRestored(false);
+    setOtherCampus(false); setDayOff(''); setCreate({ kind: 'idle' }); setRestored(false); setSavedDraft(null);
   };
   const showProblems = () => {
     setTried(prev => prev.map((v, i) => i === step ? true : v));
@@ -256,7 +276,10 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
   const roomName = wiz.rooms.find(x => x.id === draft.roomId)?.name ?? '';
   const firstDayTimes = listFmt.format(meetings.filter(m => m.day === meetings[0]?.day).map(m => m.time));
   const teacherFrom: keyof typeof t.from.teacher = !draft.courseId ? 'pickCourse' : wiz.timetableFailed ? 'notChecked'
-    : !wiz.timetableReady ? 'checking' : defaultTeacher(wiz.teachers) ? 'free' : 'noneFree';
+    : !wiz.timetableReady ? 'checking' : defaultTeacher(wiz.teachers) ? 'free'
+    // Only a teacher who is also an admin is free: say so, rather than "nobody is free" (gate b8e9dcd0 code 3).
+    : wiz.teachers.some(x => x.busy === 0) ? 'adminFree' : 'noneFree';
+  const pickedFree = wiz.teachers.some(x => x.id === draft.teacherId && x.busy === 0);
   // Which schedule box made "no meetings" (P4 fix 9): the days, the count, the 60-meeting limit (gate 2dbc910e A), or else the date.
   const slotCount = new Set(s.slots.map(x => `${x.weekday}|${x.time}|${x.minutes}`)).size;
   const overCap = s.mode === 'weekly' ? s.count > MAX_WIZARD_MEETINGS : s.mode === 'intensive' ? s.count * s.perDay > MAX_WIZARD_MEETINGS
@@ -348,14 +371,14 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
       {[...new Set([...LENGTHS, value])].sort((a, b) => a - b).map(n => <option key={n} value={n}>{n === 90 ? t.lengthUsual(t.minutes(n)) : t.minutes(n)}</option>)}
     </select>;
   // The date box follows the browser's own order, so the date is also said in words in the app's language (P4 fix 15).
-  const startField = (label: string) => <Field id={`${uid}-start`} label={label} help={validDay(s.startDate) ? t.dateWords(longDay(s.startDate)) : undefined}
+  const startField = (label: string) => <Field id={`${uid}-start`} label={label} help={validDay(s.startDate) ? t.dateWords(longDay(s.startDate), yearOf(s.startDate)) : undefined}
     error={problemLine('start')}>
-    <input id={`${uid}-start`} type="date" min={today} value={s.startDate} onChange={e => { touch('start'); sched({ startDate: e.target.value }); }}
+    <input id={`${uid}-start`} lang={locale} type="date" min={today} value={s.startDate} onChange={e => { touch('start'); sched({ startDate: e.target.value }); }}
       aria-invalid={invalid('start') || (noMeetingsCause === 'start') || undefined}
       aria-describedby={ids(validDay(s.startDate) && `${uid}-start-help`, invalid('start') && errId('start'), noMeetingsCause === 'start' && errId('schedule'))} />
   </Field>;
   const timeFields = <>
-    <Field id={`${uid}-time`} label={t.time}><input id={`${uid}-time`} type="time" step={300} value={s.time} onChange={e => sched({ time: e.target.value })} /></Field>
+    <Field id={`${uid}-time`} label={t.time}><input id={`${uid}-time`} lang={locale} type="time" step={300} value={s.time} onChange={e => sched({ time: e.target.value })} /></Field>
     <Field id={`${uid}-length`} label={t.length}>{lengthSelect(`${uid}-length`, s.minutes, minutes => sched({ minutes }))}</Field>
   </>;
   const countFrom = !touched.has('count') && s.mode === 'weekly' && !!draft.courseId;
@@ -397,7 +420,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
         <ol className="cw-slots">{s.slots.map((slot, i) => <li key={i} className="cw-slot">
           <Field id={`${uid}-slot-${i}-day`} label={t.slotDay}><select id={`${uid}-slot-${i}-day`} value={slot.weekday} onChange={e => setSlot(i, { weekday: Number(e.target.value) })}>
             {WEEK_ORDER.map(d => <option key={d} value={d}>{t.weekdayLong[d]}</option>)}</select></Field>
-          <Field id={`${uid}-slot-${i}-time`} label={t.time}><input id={`${uid}-slot-${i}-time`} type="time" step={300} value={slot.time} onChange={e => setSlot(i, { time: e.target.value })} /></Field>
+          <Field id={`${uid}-slot-${i}-time`} label={t.time}><input id={`${uid}-slot-${i}-time`} lang={locale} type="time" step={300} value={slot.time} onChange={e => setSlot(i, { time: e.target.value })} /></Field>
           <Field id={`${uid}-slot-${i}-len`} label={t.length}>{lengthSelect(`${uid}-slot-${i}-len`, slot.minutes, minutes => setSlot(i, { minutes }))}</Field>
           <button type="button" className="cw-icon-btn" aria-label={t.removeSlot(i + 1)} disabled={s.slots.length === 1}
             onClick={() => sched({ slots: s.slots.filter((_, j) => j !== i) })}><X {...ICON} /></button>
@@ -413,8 +436,8 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     <div className="cw-inline">
       {/* The group title already shows; the field's own label stays for screen readers only, so the eye reads it once. */}
       <div className="cw-field"><label htmlFor={`${uid}-off`} className="cw-sr">{t.dayOffDate}</label>
-        <input id={`${uid}-off`} type="date" value={dayOff} onChange={e => setDayOff(e.target.value)} aria-describedby={`${uid}-off-help`} />
-        <small id={`${uid}-off-help`}>{validDay(dayOff) ? t.dateWords(longDay(dayOff)) : t.dayOffHint}</small></div>
+        <input id={`${uid}-off`} lang={locale} type="date" value={dayOff} onChange={e => setDayOff(e.target.value)} aria-describedby={`${uid}-off-help`} />
+        <small id={`${uid}-off-help`}>{validDay(dayOff) ? t.dateWords(longDay(dayOff), yearOf(dayOff)) : t.dayOffHint}</small></div>
       <button type="button" className="cw-btn cw-btn-outline cw-add-off" disabled={!dayOffReady}
         onClick={() => { sched({ skipDates: [...s.skipDates, dayOff].sort() }); setDayOff(''); }}><Plus {...ICON} />{t.addDayOff}</button>
     </div>
@@ -469,7 +492,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     <div className="cw-main">
       <fieldset className="cw-group">
         <legend>{t.teacher}</legend>
-        <p className="cw-help">{touched.has('teacher') && teacherFrom === 'free' ? t.teacherHelp : t.from.teacher[teacherFrom]}</p>
+        <p className="cw-help">{touched.has('teacher') && (teacherFrom === 'free' || (teacherFrom === 'adminFree' && pickedFree)) ? t.teacherHelp : t.from.teacher[teacherFrom]}</p>
         {!draft.courseId ? null : !wiz.teachers.length ? <p className="cw-empty">{t.noTeachers}</p>
           : <div className="cw-cards">{wiz.teachers.map(x => radioCard('teacher', draft.teacherId === x.id, () => { touch('teacher'); update({ teacherId: x.id }); }, 'teacher', <>
             <strong className="cw-card-title">{x.name}</strong>
@@ -559,14 +582,18 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
   const status = busy ? t.creating : problems.length ? (tried[step] ? t.stepFix(problems.length) : '')
     : step === 3 ? (replied ? '' : t.createReady) : t.stepReady;
 
-  return <div className="cw" data-step={step} data-done={done || undefined}>
+  // "Save for later" (V3, mock W): the setup also keeps itself as it changes; this says so, and keeps it on the spot.
+  const isSaved = savedDraft === draft;
+  const saveNow = () => { const st = store(); if (st && actor) saveWizardDraft(st, actor, draft, Date.now()); setSavedDraft(draft); };
+
+  return <div className="cw" ref={rootRef} data-step={step} data-done={done || undefined}>
     <header className="cw-head">
       {back}
       <h2 id={headingId} ref={titleRef} tabIndex={-1}>{t.title}</h2>
     </header>
     {restored && !done ? <div className="cw-note" role="status"><RotateCcw {...ICON} /><p>{t.restored}</p>
       <button type="button" className="cw-btn cw-btn-quiet" onClick={reset}>{t.startOver}</button></div> : null}
-    <div className="cw-shell" ref={shellRef}>
+    <div className="cw-shell">
       <nav className="cw-rail-wrap" aria-label={t.stepsLabel}>
         {done ? null : <h3 ref={headRef} tabIndex={-1} className="cw-rail-head">
           <span className="cw-sr">{t.stepTitle(step + 1, t.steps[step].title)}</span>
@@ -607,14 +634,18 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
         <div className="cw-body" ref={bodyRef}>
           {step === 0 ? courseStep : step === 1 ? scheduleStep : step === 2 ? teacherStep : confirmStep}
         </div>
-        <footer className="cw-foot">
-          <p className="cw-status" aria-live="polite" data-tone={problems.length && tried[step] ? 'fix' : 'ok'}>
-            {status && !busy ? (problems.length ? <AlertTriangle {...ICON} /> : <CircleCheck {...ICON} />) : null}{status}</p>
+        <footer className="cw-foot" ref={footRef}>
+          <div className="cw-foot-left">
+            <button type="button" className="cw-btn cw-btn-outline cw-save" onClick={saveNow} disabled={busy || locked} data-saved={isSaved || undefined}>
+              {isSaved ? <Check {...ICON} /> : <Save {...ICON} />}<span className="cw-save-words">{isSaved ? t.saved : t.save}</span></button>
+            <p className="cw-status" aria-live="polite" data-tone={problems.length && tried[step] ? 'fix' : 'ok'}>
+              {status && !busy ? (problems.length ? <AlertTriangle {...ICON} /> : <CircleCheck {...ICON} />) : null}{status}</p>
+          </div>
           <div className="cw-actions">
             {step > 0 ? <button type="button" className="cw-btn cw-btn-outline" disabled={locked || busy} onClick={() => goStep((step - 1) as WizardStep)}>
               <ArrowLeft {...ICON} />{t.back}</button> : null}
             {step < 3
-              ? <button type="button" className="cw-btn cw-btn-primary" onClick={next}>{t.next(t.steps[step + 1].title)}<ArrowRight {...ICON} /></button>
+              ? <button type="button" className="cw-btn cw-btn-primary" onClick={next}>{nextLabel(t.next(t.steps[step + 1].title), t.steps[step + 1].title)}<ArrowRight {...ICON} /></button>
               : <button type="button" className="cw-btn cw-btn-primary" onClick={() => void runCreate()} disabled={busy} aria-busy={busy || undefined}>
                 {busy ? t.creating : t.create}<Check {...ICON} /></button>}
           </div>

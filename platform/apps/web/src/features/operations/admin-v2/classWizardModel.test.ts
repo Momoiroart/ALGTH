@@ -22,6 +22,14 @@ describe('weekly classes', () => {
     expect(wizardMeetings({ ...base, time: '25:00' })).toEqual([]);
     for (const minutes of [0, 10, 481]) expect(wizardMeetings({ ...base, minutes })).toEqual([]);
   });
+  it('makes a full 60-week plan on one weekday, days off included (gate b8e9dcd0 code 9)', () => {
+    const full = wizardMeetings({ ...base, count: 60 });
+    expect(full).toHaveLength(60);
+    expect(full.at(-1)?.day).toBe('2028-01-03');
+    const withOff = wizardMeetings({ ...base, count: 60, skipDates: ['2026-11-23', '2026-12-28', '2027-01-04'] });
+    expect(withOff).toHaveLength(60);
+    expect(withOff.at(-1)?.day).toBe('2028-01-24');
+  });
 });
 
 describe('intensive classes', () => {

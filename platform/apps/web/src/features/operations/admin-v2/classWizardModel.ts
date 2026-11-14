@@ -52,7 +52,10 @@ export const validMinutes = (minutes: number) => Number.isInteger(minutes) && mi
 function teachingDays(s: WizardSchedule, count: number): string[] {
   if (!validDay(s.startDate) || !Number.isInteger(count) || count < 1) return [];
   const skip = new Set(s.skipDates), days: string[] = [];
-  for (let i = 0, day = s.startDate; i < SEARCH_DAYS && days.length < count; i++, day = addDays(day, 1)) {
+  // One weekday and 60 meetings needs 60 weeks (420 days), more than SEARCH_DAYS: the window grows with the count and the
+  // days off, so a full Weekly plan is found instead of read as "no meetings" (gate b8e9dcd0 code 9).
+  const limit = Math.max(SEARCH_DAYS, (count + skip.size + 1) * 7);
+  for (let i = 0, day = s.startDate; i < limit && days.length < count; i++, day = addDays(day, 1)) {
     if (s.weekdays.includes(weekday(day)) && !skip.has(day)) days.push(day);
   }
   return days.length === count ? days : [];

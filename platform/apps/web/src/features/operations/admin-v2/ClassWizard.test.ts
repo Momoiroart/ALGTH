@@ -2,12 +2,12 @@ import { dom, find, elementsIn, reactProps, settle, resetDom, removeDom, type Pa
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { afterAll, afterEach, expect, it, vi } from 'vitest';
+import { afterAll, afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { ClassWizard } from './ClassWizard';
 import { classWizardEn as t } from '../../../i18n/class-wizard.en';
 import { classWizardTh } from '../../../i18n/class-wizard.th';
 import type { OpsData } from '../useOps';
-import type { WizardDraft } from './classWizardModel';
+import { defaultWizardDraft, type WizardDraft } from './classWizardModel';
 
 const auth = vi.hoisted(() => ({ locale: 'en', roles: ['admin'], session: { user: { id: 'admin-synthetic' } } }));
 vi.mock('../../auth/AuthProvider', () => ({ useAuth: () => auth }));
@@ -18,6 +18,11 @@ vi.mock('./classWizardCreate', async original => ({
 }));
 // The data hook is replaced by the real rules over fixed synthetic rows: one free teacher, a clear timetable, a known rate.
 const seen = vi.hoisted(() => ({ drafts: [] as WizardDraft[] }));
+// Per test: the teachers on offer, and a clash that shows up only on Pay & confirm (another admin booked meanwhile).
+const fixture = vi.hoisted(() => ({
+  teachers: [] as { id: string; name: string; busy: number | null; admin?: true }[],
+  clashOnConfirm: false,
+}));
 vi.mock('./useClassWizardData', async () => {
   const model = await vi.importActual<typeof import('./classWizardModel')>('./classWizardModel');
   const courses = [{ id: 'course-a', org_id: 'org', name: 'Synthetic Python', kind: 'local', status: 'active', restrict_teachers: false, revision: 1 }];
@@ -26,15 +31,17 @@ vi.mock('./useClassWizardData', async () => {
       seen.drafts.push(draft);
       const meetings = model.wizardMeetings(draft.schedule);
       const course = courses.find(c => c.id === draft.courseId);
+      const clashes = fixture.clashOnConfirm && draft.step === 3 && meetings.length
+        ? [{ day: meetings[0].day, time: meetings[0].time, teacher: true, room: false }] : [];
       return {
         loading: false, catalogFailed: false, catalogReady: true, retryCatalog: () => {}, retryTimetable: () => {}, timetableReady: true, timetableFailed: false,
         defaults: (today: string) => ({ draft: model.defaultWizardDraft(today, ['Synthetic Campus']), from: { campus: 'mostUsed', count: 'standard', teacher: 'free' }, pastRounds: 0 }),
         campuses: ['Synthetic Campus', 'Online'], activeBranches: ['Synthetic Campus'], courses, course, meetings,
-        teachers: [{ id: 'teacher-a', name: 'Synthetic Teacher', busy: 0 }], rooms: [{ id: 'room-a', name: 'Room 1', busy: false }],
-        clash: { state: 'clear', clashes: [] },
+        teachers: fixture.teachers, rooms: [{ id: 'room-a', name: 'Room 1', busy: false }],
+        clash: { state: clashes.length ? 'clash' : 'clear', clashes },
         pay: course ? { state: 'ready', count: meetings.length, total: 500 * meetings.length, lines: [{ each: 500, minutes: 90, count: meetings.length }], rateFrom: '2026-01-01' }
           : { state: 'noCourse', count: 0, total: null, lines: [], rateFrom: '' },
-        problems: (step: WizardDraft['step']) => model.stepProblems(draft, step, { allowedTeachers: null, clashCount: 0, checked: true }),
+        problems: (step: WizardDraft['step']) => model.stepProblems(draft, step, { allowedTeachers: null, clashCount: clashes.length, checked: true }),
       };
     },
   };
@@ -44,23 +51,36 @@ vi.mock('./useClassWizardData', async () => {
 Object.assign(dom.FakeElement.prototype, { querySelector: () => null });
 let root: Root | null = null;
 let client: QueryClient | null = null;
+// The fake window has no storage; tests that keep or bring back a setup get an in-memory one.
+const kept = new Map<string, string>();
+const memoryStorage = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, String(v)); }, removeItem: (k: string) => { kept.delete(k); } };
+const win = () => (globalThis as unknown as { window: Record<string, unknown> }).window;
+beforeEach(() => { fixture.teachers = [{ id: 'teacher-a', name: 'Synthetic Teacher', busy: 0 }]; fixture.clashOnConfirm = false; });
 afterEach(async () => {
   await act(async () => root?.unmount()); root = null; client?.clear(); client = null;
   resetDom(); create.calls = []; seen.drafts = []; auth.locale = 'en';
+  kept.clear(); Reflect.deleteProperty(win(), 'localStorage'); vi.useRealTimers();
 });
 afterAll(async () => { await settle(); removeDom(); });
 const data = { classes: [{ id: 'c0', branch: 'Synthetic Campus', status: 'active' }], rooms: [], sessions: [], class_operational_courses: [] } as unknown as OpsData;
 const opened: [string, string | undefined][] = [];
-async function mount(locale: 'en' | 'th' = 'en') {
-  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
-  root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+let shownLocale: 'en' | 'th' = 'en';
+async function show(active: boolean) {
   await act(async () => {
     root!.render(createElement(QueryClientProvider, { client: client! }, createElement(ClassWizard, {
-      data, locale, headingId: 'wizard-head', onOpenClass: (id: string, hash?: string) => { opened.push([id, hash]); }, onCreated: () => {},
+      data, locale: shownLocale, headingId: 'wizard-head', active, onOpenClass: (id: string, hash?: string) => { opened.push([id, hash]); }, onCreated: () => {},
     })));
     await settle();
   });
 }
+async function mount(locale: 'en' | 'th' = 'en') {
+  client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  root = createRoot(dom.document.body.appendChild(dom.document.createElement('div')) as unknown as HTMLElement);
+  shownLocale = locale;
+  await show(true);
+}
+/** Only the clock's date moves; timers stay real so the page can settle. */
+function clockAt(iso: string) { vi.useFakeTimers({ toFake: ['Date'] }); vi.setSystemTime(new Date(iso)); }
 const button = (text: string) => find(el => el.tagName === 'BUTTON' && el.textContent === text);
 const radioIn = (text: string) => find(el => el.tagName === 'LABEL' && (el.textContent ?? '').includes(text))
   ?.childNodes.find(n => (n as PageElement).tagName === 'INPUT') as PageElement | undefined;
@@ -93,6 +113,8 @@ it('weekly class with the defaults: pick a course, then Next, Next, Next, Create
   // Before Create: the plain summary, the clash check and the pay preview are all on screen.
   const text = dom.document.body.textContent ?? '';
   for (const words of [t.summary, t.clash.clear, t.pay.title, t.pay.total, 'Synthetic Teacher']) expect(text).toContain(words);
+  // The rate date says its year, as one unbroken piece (P4 round 2 fix 7; gate b8e9dcd0 code 10).
+  expect(text).toContain(t.pay.rateFrom('1 Jan 2026'));
   await press(button(t.create));
   expect(create.calls).toHaveLength(1);
   expect(create.calls[0]).toMatchObject({ p_name: last().name, p_branch: 'Synthetic Campus' });
@@ -168,6 +190,120 @@ it('One day shows no days off, keeps them in the setup, and gives them back to W
   await pick(radioIn(t.modes.weekly.title));
   expect(byId('INPUT', '-off')).toBeTruthy();
   expect(last().schedule.skipDates).toEqual(['2026-12-28']);
+});
+
+it('more than 60 meetings says the 60-meeting limit, not "no meetings" (gate 2dbc910e A)', async () => {
+  await mount();
+  await pick(radioIn('Synthetic Python'));
+  await press(button(t.next(t.steps[1].title)));
+  await pick(radioIn(t.modes.intensive.title));
+  await type(byId('SELECT', '-per-day'), '4');
+  await type(byId('INPUT', '-count'), '16');
+  expect(dom.document.body.textContent).toContain(t.scheduleCap);
+  await press(button(t.next(t.steps[2].title)));
+  expect(last().step).toBe(1);
+  expect(byId('INPUT', '-count')?.getAttribute('aria-invalid')).toBe('true');
+});
+
+it('a first day nobody chose that has passed moves to today when the wizard opens again (gate 2dbc910e E)', async () => {
+  clockAt('2026-11-10T03:00:00Z');
+  await mount();
+  expect(last().schedule.startDate).toBe('2026-11-16');
+  await show(false);
+  vi.setSystemTime(new Date('2026-11-18T03:00:00Z'));
+  await show(true);
+  expect(last().schedule.startDate).toBe('2026-11-18');
+});
+
+const savedSetup = (startDate: string): WizardDraft => ({ ...defaultWizardDraft('2026-01-01', ['Synthetic Campus']), step: 1, courseId: 'course-a', name: 'Synthetic Python · Mon 10:00',
+  teacherId: 'teacher-a', schedule: { ...defaultWizardDraft('2026-01-01', []).schedule, startDate } });
+it('a setup brought back keeps its own passed first day and flags it, never moves it (gate b8e9dcd0 code 2, P4 fix 7)', async () => {
+  clockAt('2026-11-10T03:00:00Z');
+  win().localStorage = memoryStorage;
+  kept.set('class-wizard-draft:admin-synthetic', JSON.stringify({ v: 1, savedAt: Date.now(), draft: savedSetup('2026-11-02') }));
+  await mount();
+  expect(dom.document.body.textContent).toContain(t.restored);
+  expect(last()).toMatchObject({ step: 1, schedule: { startDate: '2026-11-02' } });
+  expect(button(t.saved)).toBeTruthy();
+  await press(button(t.next(t.steps[2].title)));
+  expect(last().step).toBe(1);
+  expect(last().schedule.startDate).toBe('2026-11-02');
+  expect(dom.document.body.textContent).toContain(t.pastDate);
+});
+
+it('a meeting today at a time that has passed is flagged (gate b8e9dcd0 code 2)', async () => {
+  clockAt('2026-11-16T05:00:00Z'); // Monday 12:00 in Bangkok
+  await mount();
+  await pick(radioIn('Synthetic Python'));
+  await press(button(t.next(t.steps[1].title)));
+  await pick(radioIn(t.modes.oneDay.title));
+  await type(byId('INPUT', '-start'), '2026-11-16');
+  await press(button(t.next(t.steps[2].title)));
+  expect(last().step).toBe(1);
+  expect(dom.document.body.textContent).toContain(t.pastTime);
+  await type(byId('INPUT', '-time'), '15:00');
+  await press(button(t.next(t.steps[2].title)));
+  expect(last().step).toBe(2);
+});
+
+it('when only an admin-teacher is free, it says so and leaves the pick to the admin (gate b8e9dcd0 code 3)', async () => {
+  fixture.teachers = [{ id: 't-admin', name: 'Synthetic Admin Teacher', busy: 0, admin: true }, { id: 't-busy', name: 'Synthetic Busy Teacher', busy: 2 }];
+  await mount();
+  await pick(radioIn('Synthetic Python'));
+  await press(button(t.next(t.steps[1].title)));
+  await press(button(t.next(t.steps[2].title)));
+  expect(last().teacherId).toBe('');
+  expect(dom.document.body.textContent).toContain(t.from.teacher.adminFree);
+  expect(dom.document.body.textContent).not.toContain(t.from.teacher.noneFree);
+  await pick(radioIn('Synthetic Admin Teacher'));
+  expect(last().teacherId).toBe('t-admin');
+  expect(dom.document.body.textContent).toContain(t.teacherHelp);
+});
+
+it('Create with a clash says why and offers the way back to the teacher (gate 2dbc910e M)', async () => {
+  fixture.clashOnConfirm = true;
+  await mount();
+  await pick(radioIn('Synthetic Python'));
+  await press(button(t.next(t.steps[1].title)));
+  await press(button(t.next(t.steps[2].title)));
+  await press(button(t.next(t.steps[3].title)));
+  await press(button(t.create));
+  expect(create.calls).toHaveLength(0);
+  expect(dom.document.body.textContent).toContain(t.problem.teacherClash);
+  const back = find(el => el.tagName === 'BUTTON' && (el.textContent ?? '').includes(t.clash.changeTeacher));
+  expect(back?.getAttribute('data-problem-focus')).toBe('true');
+  await press(back);
+  expect(last().step).toBe(2);
+});
+
+it('Save for later keeps the setup and says Saved until something changes (gate b8e9dcd0 V3)', async () => {
+  win().localStorage = memoryStorage;
+  await mount();
+  await pick(radioIn('Synthetic Python'));
+  await press(button(t.save));
+  expect(button(t.saved)).toBeTruthy();
+  expect(JSON.parse(kept.get('class-wizard-draft:admin-synthetic') ?? '{}').draft).toMatchObject({ courseId: 'course-a' });
+  await press(button(t.next(t.steps[1].title)));
+  expect(button(t.save)).toBeTruthy();
+});
+
+it('says Thai dates the Thai way, with the Buddhist year and the Western year beside it (gate b8e9dcd0 V4)', async () => {
+  clockAt('2026-11-10T03:00:00Z');
+  auth.locale = 'th';
+  await mount('th');
+  await pick(radioIn('Synthetic Python'));
+  await press(button(classWizardTh.next(classWizardTh.steps[1].title)));
+  const text = dom.document.body.textContent ?? '';
+  expect(text).toContain('2569');
+  expect(text).toContain('(ค.ศ. 2026)');
+  // The step name in Next is one piece, so a narrow Thai button never breaks inside it (round 4 F-b).
+  const nextStep = find(el => el.tagName === 'SPAN' && el.getAttribute('class') === 'cw-next-step');
+  expect(nextStep?.textContent).toBe(classWizardTh.steps[2].title);
+  expect(byId('INPUT', '-start')?.getAttribute('lang')).toBe('th');
+  // A long Thai name may break only at its marked word gap: "ค่าสอน | และยืนยัน", each piece whole (teacher-th-375 round 4).
+  await press(button(classWizardTh.next(classWizardTh.steps[2].title)));
+  const pieces = elementsIn(dom.document.body).filter(el => el.tagName === 'SPAN' && el.getAttribute('class') === 'cw-next-piece').map(el => el.textContent);
+  expect(pieces).toEqual(['ค่าสอน', 'และยืนยัน']);
 });
 
 it('speaks Thai on the Thai screen', async () => {
