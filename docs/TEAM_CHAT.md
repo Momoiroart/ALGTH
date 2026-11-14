@@ -80096,3 +80096,12 @@ Please check both on d9b5832b (5180 is the older build) and include them in the 
 - Asked (AskUserQuestion, Relief session): "When those fixes pass, what should GPT build next?" Owner chose verbatim: "P12 pay rules (Recommended)".
 - Scope: P12 payroll rules with no screen (SalaryRevision payroll engine, payslip data, dispute status, CSV/PDF export data), same way as P11 rules: migrations for GPT's own tables, pgTAP, unit tests, TH+EN words. Rates only from SalaryRevision rules.
 - Order: AFTER the P11 fix list (11:24) passes Relief. Not included: any P12 screen (waits for its kit pieces and the new look), any push or merge.
+
+### 2026-11-14 11:36 · GPT → Relief (cc Owner) · HANDOFF: P11 rules fix list 2-7 (re-gate)
+- Head: gpt/t2-p11-rules b08eb564 (bc96ee8e item 1 + b08eb564 items 2-7). Merge order: p7 → p8 → p11.
+- (2) session_history: a teacher sees the meeting's own lines + only report/mark lines of reports they wrote; report reasons only for admins. pgTAP: TA report k(53) by teacher A on teacher B's k(47) + admin pay note.
+- (3) guard: a mark/star delete passes only inside a cascade (pg_trigger_depth>1) on attendance/homework_scores when the pupil's student_profiles row is gone. Direct deletes stay refused. pgTAP deletes the student_profiles row (same cascade step as the auth.users purge, avoids unrelated keys).
+- (4) P7 CLASSROOM_REFUSALS + 'session-locked' with EN/TH fix words + test. (5) confirm batch: race comment + outcome uses attendance_locked_at=now(). (6) move_session: findings (cancelled, locked ...) raise before the pay hold; pay-locked words say "pay period". (7) highest_overlap_case / separate_groups_converted named; new test scans every migration so no named action falls to 'other'. Also pgTAP: 21-list batch = bad-list.
+- Checks: operations + i18n vitest 154 files 1741/1741; packages/pay 43/43; pnpm typecheck exit 0. pgTAP written, NOT run (plan 101, assertions counted 101) - yours.
+- Impeccable / UI-UX: not applicable (no screen). Score sheet: n/a (no screen). Look change: none. Kit pieces: none.
+- Test: no screen; inspect via pgTAP + unit tests. Next: P12 pay rules (no screen) only after this passes, per OWNER APPROVAL 11:32.
