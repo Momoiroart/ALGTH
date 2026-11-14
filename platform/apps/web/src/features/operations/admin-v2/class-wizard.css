@@ -32,17 +32,19 @@
   background: var(--color-surface); box-shadow: var(--e1);
 }
 .admin-v2 .cw-rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
-.admin-v2 .cw-rail li { position: relative; min-width: 0; }
-/* The line joins the previous circle's right edge to this circle's left edge. */
-.admin-v2 .cw-rail li + li::before {
-  content: ''; position: absolute; top: 27px; left: calc(-100% + 52px); width: calc(100% - 60px); height: 3px;
+/* Each step = circle, words, then the line to the next circle. The line starts after the words, so it never runs
+   under them, and the circles stay on one row when the words wrap (768 px). */
+.admin-v2 .cw-rail li { position: relative; display: flex; align-items: flex-start; min-width: 0; }
+.admin-v2 .cw-rail li:not(:last-child)::after {
+  content: ''; flex: 1 1 16px; min-width: 16px; height: 3px; margin: 27px 12px 0 4px;
   border-radius: 999px; background: var(--color-border);
 }
-.admin-v2 .cw-rail li[data-state='done'] + li::before { background: var(--color-primary); }
+.admin-v2 .cw-rail li[data-state='done']::after { background: var(--color-primary); }
 .admin-v2 .cw-rail-item {
-  display: flex; align-items: center; gap: 12px; width: 100%; min-height: var(--target-size); padding: 6px 8px 6px 0;
+  display: flex; flex: 0 1 auto; align-items: flex-start; gap: 12px; min-width: 0; min-height: var(--target-size); padding: 6px 4px 6px 0;
   border: 0; border-radius: var(--radius-control); background: none; color: inherit; font: inherit; text-align: start;
 }
+.admin-v2 .cw-rail-text { padding-top: 1px; }
 .admin-v2 button.cw-rail-item { cursor: pointer; }
 .admin-v2 button.cw-rail-item:hover .cw-rail-text strong { text-decoration: underline; text-underline-offset: 3px; }
 .admin-v2 .cw-dot {
@@ -140,7 +142,7 @@
 .admin-v2 .cw-field label { font-weight: 700; line-height: 1.4; }
 .admin-v2 .cw-field small { color: var(--color-muted); font-size: var(--type-small); line-height: 1.5; }
 .admin-v2 .cw input:not([type='radio']):not([type='checkbox']), .admin-v2 .cw select {
-  width: 100%; min-height: var(--target-size); padding: 0 14px; border: 1.5px solid var(--color-input-border);
+  width: 100%; min-width: 0; min-height: var(--target-size); padding: 0 14px; border: 1.5px solid var(--color-input-border);
   border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); font: inherit;
   scroll-margin-bottom: 120px;
 }
@@ -282,10 +284,16 @@
 /* Small: rail keeps all four circles; only the current step's words show */
 @media (max-width: 760px) {
   .admin-v2 .cw-rail-wrap { padding: 14px 12px; }
-  .admin-v2 .cw-rail li { display: flex; justify-content: center; }
+  .admin-v2 .cw-rail li { justify-content: center; }
+  .admin-v2 .cw-rail li:not(:last-child)::after { display: none; }
   .admin-v2 .cw-rail-item { justify-content: center; padding: 6px 0; width: auto; }
   .admin-v2 .cw-rail-text { display: none; }
-  .admin-v2 .cw-rail li + li::before { left: calc(-50% + 30px); width: calc(100% - 60px); }
+  /* Only circles here: the line joins the previous circle to this one. */
+  .admin-v2 .cw-rail li + li::before {
+    content: ''; position: absolute; top: 27px; left: calc(-50% + 30px); width: calc(100% - 60px); height: 3px;
+    border-radius: 999px; background: var(--color-border);
+  }
+  .admin-v2 .cw-rail li[data-state='done'] + li::before { background: var(--color-primary); }
   .admin-v2 .cw-rail-wrap .cw-rail-now { display: block; }
   .admin-v2 .cw-slot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   .admin-v2 .cw-slot .cw-field:nth-child(3) { grid-column: 1 / 2; }
@@ -294,6 +302,25 @@
   .admin-v2 .cw-foot { padding: 12px 14px; }
   .admin-v2 .cw-actions { width: 100%; }
   .admin-v2 .cw-actions .cw-btn { flex: 1 1 auto; }
+}
+/* Phone: the admin tabs are fixed to the bottom (workspace.css), so the footer sits just above them, never under. */
+@media (max-width: 639px) {
+  .admin-v2 .cw-foot { bottom: calc(72px + env(safe-area-inset-bottom)); }
+}
+/* Narrow phone: one pupil-time line stacks Day, Start time and Length so no box spills out of its card. */
+@media (max-width: 480px) {
+  .admin-v2 .cw-slot { grid-template-columns: minmax(0, 1fr); }
+  .admin-v2 .cw-slot .cw-field:nth-child(3) { grid-column: auto; }
+  .admin-v2 .cw-slot > :last-child:not(.cw-field) { justify-self: end; }
+}
+/* Short school laptops (1366×657, 1280×609, 110% zoom): a slimmer rail and footer leave room for the step itself. */
+@media (min-width: 761px) and (max-height: 760px) {
+  .admin-v2 .cw { gap: 12px; }
+  .admin-v2 .cw-head h2 { font-size: 24px; }
+  .admin-v2 .cw-rail-wrap { padding: 8px 16px; }
+  .admin-v2 .cw-body { gap: 16px; padding: 16px 24px 20px; }
+  .admin-v2 .cw-foot { padding: 8px 16px; }
+  .admin-v2 .cw-actions .cw-btn-primary { min-height: 48px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

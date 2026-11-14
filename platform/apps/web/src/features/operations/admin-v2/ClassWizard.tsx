@@ -319,7 +319,9 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated }:
   const daysOff = s.mode === 'oneDay' ? null : <fieldset className="cw-group cw-group-tight">
     <legend>{t.daysOff}</legend>
     <div className="cw-inline">
-      <Field id={`${uid}-off`} label={t.dayOffDate}><input id={`${uid}-off`} type="date" value={dayOff} onChange={e => setDayOff(e.target.value)} /></Field>
+      {/* The group title already shows; the field's own label stays for screen readers only, so the eye reads it once. */}
+      <div className="cw-field"><label htmlFor={`${uid}-off`} className="cw-sr">{t.dayOffDate}</label>
+        <input id={`${uid}-off`} type="date" value={dayOff} onChange={e => setDayOff(e.target.value)} /></div>
       <button type="button" className="cw-btn cw-btn-outline" disabled={!validDay(dayOff) || s.skipDates.includes(dayOff)}
         onClick={() => { sched({ skipDates: [...s.skipDates, dayOff].sort() }); setDayOff(''); }}><Plus {...ICON} />{t.addDayOff}</button>
     </div>
