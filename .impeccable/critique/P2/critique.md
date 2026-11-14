@@ -1,4 +1,22 @@
-# P2 · "Logbook first" game in the lesson stage · Impeccable critique + UI/UX Pro Max checklist (Claude, 2026-11-15, round 5)
+# P2 · "Logbook first" game in the lesson stage · Impeccable critique + UI/UX Pro Max checklist (Claude, 2026-11-15, round 6)
+
+## Round 6 (Relief's 15 Nov REVIEW of round 5, 1c779f52, `docs/design-library/notes/gate-P2-1c779f52.md`; Relief 01:49)
+| # | Fix | Where | Checked by |
+|---|---|---|---|
+| 1 | The line keeps one height through the round's own phases (ask -> walk -> right / wrong -> locked), not only through a Check: the hidden holds are now every line the round can show (`round.ask`, `copy.looking`, `round.right`, `round.wrong`, `round.lockLine`) plus every Check line | `game.tsx` ("Relief P2 round 5 #1") | `capture/check.mjs` live at 12 views × 9 states (new r1-walk, r1-done): chips / yard top / yard bottom / cards / line top / line height / Pong top move 0 px vs the round's ask; line box the same in round 1 and round 3 at every view. game.test "round 6" |
+| 2 | The negative-margin test covers every margin form (`margin`, sides, `-block`, `-inline`, `-start/-end`, `calc(-…)`) | `game.test.ts` | the pattern matches 4 negative samples, not 2 `var(--…)` samples |
+
+Round 6 still off (written first): at 1920 EN the box is now 2 rows (62 px; the round-1 right line wraps there), so short
+lines sit with a free row under them (Look change); Pong small; live round 3 locked (target shows it open); confetti crosses
+the line for a moment; the P1 items listed under round 5 are unchanged.
+
+Round 6 code checks: `npx tsc --noEmit` (platform) 0; `packages/ui` vitest 215/215; Impeccable detector on game.tsx /
+game.css: 0 anti-patterns (3 advisory notes on game.css, unchanged lines: one overshoot curve, two 8 px radii).
+`courses/posn` not rerun (no change there this round). Craft tool output: `capture/check.mjs` + `capture/sheet.mjs` (7 crops)
+→ `capture/shots/sheet-check-*.png`, raw numbers in `capture/run-r6.log`.
+Not checked: round 3 open live, round 2 measured, screen reader, keyboard-only run, motion clip, dark theme, 110%.
+
+---
 
 ## Round 5 (Relief's 14 Nov 23:54 REVIEW of round 4, 75782a46, `docs/design-library/notes/gate-P2-75782a46.md`)
 | # | Fix | Where | Checked by |

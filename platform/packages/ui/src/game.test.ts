@@ -60,7 +60,7 @@ describe('LookupGame', () => {
     expect(out).toContain('class="kit-sr">Boat&#x27;s board, look for sail, looked at second</span>');
     expect(out).not.toContain('data-state=');
     expect(out).not.toContain('aria-disabled');
-    expect(out).toContain('<p class="kit-game-line" role="status"><span class="kit-game-line-say">Where is sail?</span></p>');
+    expect(out).toContain('<p class="kit-game-line" role="status"><span class="kit-game-line-say">Where is sail?</span><span class="kit-game-line-hold" aria-hidden="true">');
     expect(out).not.toContain('kit-game-next');
     expect(out).not.toContain('coins');
   });
@@ -145,7 +145,9 @@ describe('round 3 (Relief 14 Nov P2 r2)', () => {
     expect(asking).toContain('<span class="kit-game-line-say">Yes!</span><span class="kit-game-line-hold" aria-hidden="true">Where is sail?</span>');
     const locked = html(LookupGame, { rounds: [{ ...sail, locked: true, lockLine: 'Opens after the Challenge.' }], copy, calm: true, react: { key: 1, mood: 'look', line: 'Look again.' } });
     expect(locked).toContain('<span class="kit-game-line-hold" aria-hidden="true">Opens after the Challenge.</span>');
-    expect(out0()).not.toContain('kit-game-line-hold');
+    // After the hold the round line is said again (its room is held in every phase since P2 round 6).
+    expect(out0()).toContain('<span class="kit-game-line-say">Where is sail?</span>');
+    expect(out0()).not.toContain('kit-game-line-say">Yes!');
     expect(css).toContain('.kit-game-line-hold { display: block; visibility: hidden; }');
   });
   it('#7: a shown answer is neutral: Pong idles, no cheer, no look again', () => {
@@ -245,15 +247,34 @@ describe('round 5 (Relief 14 Nov P2 round 4)', () => {
     const holdsOf = (out: string) => [...out.matchAll(/<span class="kit-game-line-hold" aria-hidden="true">([^<]*)<\/span>/g)].map((m) => m[1]);
     const before = html(LookupGame, { rounds: [sail], copy, sprite, calm: true, reactLines: lines });
     const during = html(LookupGame, { rounds: [sail], copy, sprite, calm: true, react: { key: 1, mood: 'look', line: lines[1] }, reactLines: lines });
-    // Before: the round line is said; the three Check lines are held. During: the Check line is said; the round line and
-    // the three Check lines are held. The cell's tallest item is the same set either way.
-    expect(holdsOf(before)).toEqual(lines.map((l) => l.replace("'", '&#x27;')));
-    expect(holdsOf(during)).toEqual(['Where is sail?', ...lines.map((l) => l.replace("'", '&#x27;'))]);
+    // Before and during a Check the held set is the same: every line the round can show plus the three Check lines, so
+    // the cell's tallest item never changes.
+    const roundSet = ['Where is sail?', copy.looking, 'Right', 'Wrong'];
+    const checkSet = lines.map((l) => l.replace("'", '&#x27;'));
+    expect(holdsOf(before)).toEqual([...roundSet, ...checkSet]);
+    expect(holdsOf(during)).toEqual([...roundSet, ...checkSet]);
     expect(css).toMatch(/\.kit-game-line \{ display: grid;/);
     expect(css).toContain('.kit-game-line > :not(.kit-sr) { grid-area: 1 / 1; }');
   });
-  it('#2: no negative margin anywhere in the play grid', () => {
-    expect(css).not.toMatch(/margin-bottom: calc\(-1/);
+  it('#2: no negative margin anywhere in the play rules', () => {
+    expect(css).not.toMatch(/margin(-(top|right|bottom|left|block|inline)(-(start|end))?)?\s*:[^;}]*(^|[\s:(,])-(\d|\.\d|calc|var|min|max|clamp)/m);
+    expect(css).not.toMatch(/margin[^;}]*calc\(\s*-/);
+  });
+});
+
+describe('round 6 (Relief 15 Nov P2 round 5)', () => {
+  const holdsOf = (out: string) => [...out.matchAll(/<span class="kit-game-line-hold" aria-hidden="true">([^<]*)<\/span>/g)].map((m) => m[1]);
+  it('#1: the line holds every line of the round in every phase (ask, walk, right, wrong, lock), so it never changes height', () => {
+    const lock = { ...sail, lockLine: 'Opens after the Challenge.' };
+    const ask = html(LookupGame, { rounds: [lock], copy, sprite, calm: true });
+    const locked = html(LookupGame, { rounds: [{ ...lock, locked: true }], copy, sprite, calm: true });
+    const all = ['Where is sail?', copy.looking, 'Right', 'Wrong', 'Opens after the Challenge.'];
+    expect(holdsOf(ask)).toEqual(all);
+    expect(holdsOf(locked)).toEqual(all);
+    // The source holds the round's lines whatever the phase, never only while a Check plays.
+    const src = readFileSync(new URL('./game.tsx', import.meta.url), 'utf8');
+    expect(src).toContain('const roundLines = [round.ask, copy.looking, round.right, round.wrong, round.lockLine]');
+    expect(src).not.toContain('...(reacting ? [roundLine] : [])');
   });
 });
 

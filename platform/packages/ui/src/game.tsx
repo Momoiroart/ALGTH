@@ -271,10 +271,13 @@ export function LookupGame({ rounds, copy, sprite, onRound, calm, react, reactLi
   const face = phase === 'leg1' ? 'left' : 'right';
   // The round's own line (the ask, the lock line, the result). A Check's line takes its place while Pong plays it, then
   // the round's line comes back (the reaction first, the round text after it: Relief 14 Nov P2 r2 #3). Both keep one
-  // height (`holds`, unseen), so the swap never moves the chips, cards or yard (Relief P2 round 4 #1).
+  // height (`holds`, unseen), so the swap never moves the chips, cards or yard (Relief P2 round 4 #1). The holds are
+  // every line this round can show in any phase (ask, walk, right, wrong, lock) plus every Check line, so the line keeps
+  // one height from the ask to the end of the round too (Relief P2 round 5 #1).
   const roundLine = round.locked ? round.lockLine : done ? (right ? round.right : round.wrong) : pick ? copy.looking : round.ask;
   const line = reacting ? react?.line : roundLine;
-  const holds = [...(reacting ? [roundLine] : []), ...(reactLines ?? (react ? [react.line] : []))];
+  const roundLines = [round.ask, copy.looking, round.right, round.wrong, round.lockLine].filter((text) => text != null && text !== false && text !== '');
+  const holds = [...roundLines, ...(reactLines ?? (react ? [react.line] : []))];
   const lineKey = reacting ? `react-${reactSeq.current.n}` : `${round.id}-${round.locked ? 'lock' : done ? 'done' : pick ? 'walk' : 'ask'}`;
 
   const card = (which: LookupSide) => {

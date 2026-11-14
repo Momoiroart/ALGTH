@@ -8,7 +8,8 @@ const { chromium } = require('@playwright/test');
 const [w, h, lang] = process.argv.slice(2);
 const SHOTS = 'D:/prototype1/.worktrees/claude-sleep1109-hkico/.impeccable/critique/P2/capture/shots';
 const v = `${w}x${h}-${lang}`;
-const states = ['r1-ask', 'r1-check-look', 'r3-ask', 'r3-check-look', 'r3-check-right'];
+// Round 6 adds r1-walk and r1-done (Relief 15 Nov 01:49 #1: one line height from ask to done).
+const states = ['r1-ask', 'r1-check-look', 'r1-walk', 'r1-done', 'r3-ask', 'r3-check-look', 'r3-check-right'];
 // Inlined as data URLs: a page set with setContent (about:blank) may not load file:// pictures.
 const src = (f) => `data:image/png;base64,${readFileSync(`${SHOTS}/${f}`).toString('base64')}`;
 const html = `<body style="margin:0;padding:12px;background:#fff;font:14px sans-serif">

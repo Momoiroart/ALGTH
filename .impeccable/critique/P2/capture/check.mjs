@@ -59,6 +59,9 @@ const measure = async (s, pic) => {
       cards: [...el.querySelectorAll('.kit-game-card')].map((c) => `${c.dataset.side}@${t(c)}`).join(','),
       yardTop: t(el.querySelector('.kit-game-yard')),
       lineTop: t(line), lineH: line ? Math.round(R(line).height) : '-',
+      // Pong walks along his path, so his own top moves on purpose; the yard's bottom (where he stands) must not.
+      yardBottom: el.querySelector('.kit-game-yard') ? Math.round(R(el.querySelector('.kit-game-yard')).bottom - top) : '-',
+      pongTop: t(el.querySelector('.kit-game-runner')), phase: el.dataset.phase ?? null,
       lineBelow: line ? Math.round(R(line).bottom - R(el).bottom) : '-',
       scroll: play.scrollHeight - play.clientHeight, canvas: el.clientHeight,
     };
@@ -75,7 +78,9 @@ const doCheck = async (pick, right) => {
 await measure('r1-ask', true);
 await doCheck(0, false); await page.waitForTimeout(600); await measure('r1-check-look', true);
 await page.waitForTimeout(5200); await measure('r1-after-hold', false);
-await page.locator('.kit-game-card[data-side=own]').click(); await page.waitForTimeout(1400);
+// P2 round 6 (Relief 15 Nov 01:49 #1): the line keeps one height through the round's own phases too (ask -> walk -> done).
+await page.locator('.kit-game-card[data-side=own]').click(); await page.waitForTimeout(250); await measure('r1-walk', true);
+await page.waitForTimeout(1400); await measure('r1-done', true);
 await page.locator('.kit-game-next').click(); await page.waitForTimeout(500);
 await page.locator('.kit-game-card[data-side=own]').click(); await page.waitForTimeout(2600);
 await page.locator('.kit-game-next').click(); await page.waitForTimeout(700);
@@ -87,7 +92,7 @@ await doCheck(2, true); await page.waitForTimeout(600); await measure('r3-check-
 const moves = rows.map(([s, m]) => {
   const base = rows.find(([b]) => b === `${s.slice(0, 2)}-ask`)[1];
   const d = (a, b) => (typeof a === 'number' && typeof b === 'number' ? a - b : 0);
-  return `${s}: chips ${d(m.chipsTop, base.chipsTop)} yard ${d(m.yardTop, base.yardTop)} cards ${m.cards === base.cards ? 0 : `${base.cards} -> ${m.cards}`} lineH ${d(m.lineH, base.lineH)}`;
+  return `${s}: chips ${d(m.chipsTop, base.chipsTop)} yard ${d(m.yardTop, base.yardTop)} cards ${m.cards === base.cards ? 0 : `${base.cards} -> ${m.cards}`} lineH ${d(m.lineH, base.lineH)} lineTop ${d(m.lineTop, base.lineTop)} yardBottom ${d(m.yardBottom, base.yardBottom)} pong ${d(m.pongTop, base.pongTop)}`;
 });
 console.log(JSON.stringify({ size: `${w}x${h}`, lang, rows }, null, 0));
 console.log('moves vs ask:', JSON.stringify(moves));
