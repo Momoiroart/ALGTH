@@ -19,7 +19,8 @@ import { useHeadingFont } from './lib/headingFonts';
 import { Onboarding } from './features/student/Onboarding';
 import { DataState, StudentHome, StudentMe, StudentWorld } from './features/student/StudentHome';
 import { SchoolOverview } from './features/school/Overview';
-import { AcceptInvitePage, FamilyPage } from './features/family';
+import { FamilyPage } from './features/family';
+import { ParentInvitePage } from './features/parent-invite/ParentInvitePage';
 import { StudentSchedule } from './features/schedule/StudentSchedule';
 import { OperationsPage } from './features/operations/OperationsPage';
 import { teacherIncomeShown } from './features/operations/classFacts';
@@ -213,7 +214,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     <Route path="/learn/world" element={<RoleGate roles={['student']}><StudentWorld/></RoleGate>}/>
     <Route path="/learn/me" element={<RoleGate roles={['student']}><StudentMe/></RoleGate>}/>
     <Route path="/family/*" element={<RoleGate roles={['parent']}><FamilyPage/></RoleGate>}/>
-    <Route path="/invite" element={<AcceptInvitePage/>}/>
+    <Route path="/invite" element={<ParentInvitePage/>}/>
     {RegisterPage && <Route path="/register" element={<Suspense fallback={<DataState loading/>}><RegisterPage/></Suspense>}/>}
     <Route path="/teach" element={<RoleGate roles={['teacher']}><SchoolOverview/></RoleGate>}/>
     <Route path="/teach/*" element={<RoleGate roles={['teacher']}><OperationsPage/></RoleGate>}/>

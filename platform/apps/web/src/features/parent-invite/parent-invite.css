@@ -1,0 +1,103 @@
+/* T1 P3 /invite (GPT). The mock's stage: one card on the paper, the step on a white panel on the left, the child side
+   on a tinted panel on the right; one column on a phone (the step first). Tokens only; parent targets 48 px. */
+
+.pi-page { width: 100%; max-width: none; min-height: calc(100dvh - 72px); display: grid; place-items: start center; padding: clamp(16px, 4vw, 48px) clamp(16px, 3vw, 40px); background: var(--color-background); }
+.pi-stage { width: min(100%, 1180px); display: grid; gap: clamp(16px, 2vw, 24px); padding: clamp(12px, 2vw, 24px); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-stage); box-shadow: var(--e2); }
+@media (min-width: 900px) {
+  .pi-stage { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: stretch; }
+}
+
+/* Left: where you are and the one thing to do now. */
+.pi-main { min-width: 0; display: grid; align-content: start; gap: 16px; padding: clamp(20px, 3vw, 40px); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); }
+.pi-badge { justify-self: start; display: inline-flex; align-items: center; gap: 6px; min-height: 32px; margin: 0; padding: 4px 14px; border-radius: var(--radius-chip); background: var(--color-primary-soft); color: var(--color-primary); font-family: var(--font-body); font-size: var(--type-small); font-weight: 800; line-height: 1.5; }
+/* Scoped twice: the shell's ":is(.app-content, .platform-main) h1" would win over one class. */
+.pi-main .pi-title { margin: 4px 0 0; color: var(--color-ink); font-family: var(--font-display); font-size: var(--type-h2); font-weight: 800; line-height: 1.35; text-wrap: balance; }
+/* The title takes focus only so a screen reader reads the new step; it is not a control, so no ring. */
+.pi-main .pi-title:focus { outline: none; }
+.pi-intro { margin: 0; max-width: 60ch; color: var(--color-muted); font-size: var(--type-body); line-height: 1.7; text-wrap: pretty; }
+
+/* The three steps: a number in a ring; the one you are on is filled, the ones behind you carry a tick. */
+.pi-steps { display: grid; gap: 10px; padding: 16px 18px; border-radius: var(--radius-card); background: var(--color-background); }
+.pi-steps-label { margin: 0; color: var(--color-muted); font-size: var(--type-small); font-weight: 800; line-height: 1.6; }
+.pi-steps-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.pi-step { display: flex; align-items: center; gap: 12px; color: var(--color-muted); font-size: var(--type-body); line-height: 1.6; }
+.pi-step-mark { flex: none; display: inline-grid; place-items: center; width: 32px; height: 32px; border: 2px solid var(--color-input-border); border-radius: 50%; background: var(--color-surface); color: var(--color-ink); font-weight: 800; font-variant-numeric: tabular-nums; transition: background-color var(--duration-quick) var(--ease-out), border-color var(--duration-quick) var(--ease-out); }
+.pi-step[data-state=now] { color: var(--color-ink); font-weight: 800; }
+.pi-step[data-state=now] .pi-step-mark { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-on-primary); }
+.pi-step[data-state=done] .pi-step-mark { background: var(--color-fits-bg); border-color: var(--color-fits); color: var(--color-fits); }
+
+.pi-body, .pi-form { display: grid; gap: 14px; min-width: 0; }
+.pi-form { gap: 10px; }
+.pi-wait { display: grid; place-items: center; min-height: 160px; }
+
+/* The one main button (and the links that act as it). */
+.pi-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 48px; margin-top: 4px; padding: 10px 20px; border: 0; border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-on-primary); font-family: var(--font-body); font-size: var(--type-body); font-weight: 800; line-height: 1.5; text-align: center; text-decoration: none; cursor: pointer; touch-action: manipulation; box-shadow: var(--e1); transition: background-color var(--duration-quick) var(--ease-out), transform var(--duration-press) var(--ease-out); }
+.pi-primary:hover { background: color-mix(in oklab, var(--color-primary) 86%, var(--color-ink)); }
+.pi-primary:active { transform: scale(.985); }
+.pi-primary:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.pi-primary:disabled { opacity: .65; cursor: progress; }
+/* A second way on (the child side's link) is an outline, so each step keeps one filled button. */
+.pi-primary.pi-secondary { background: var(--color-surface); color: var(--color-primary); box-shadow: inset 0 0 0 2px var(--color-primary); }
+.pi-primary.pi-secondary:hover { background: var(--color-primary-soft); }
+
+.pi-staff-note { margin: 0; padding-top: 12px; border-top: 1px solid var(--color-border); color: var(--color-muted); font-size: var(--type-body); line-height: 1.7; }
+.pi-warn { margin: 0; padding: 14px 16px; border: 1px solid var(--color-look); border-radius: var(--radius-control); background: var(--color-look-bg); color: var(--color-look); font-size: var(--type-body); font-weight: 700; line-height: 1.7; }
+
+/* Right: before sign-in, what will be here (locked, no child data); after sign-in, the child side. */
+.pi-side { min-width: 0; display: flex; flex-direction: column; gap: 14px; padding: clamp(20px, 3vw, 32px); background: var(--color-tab-track); border: 1px solid var(--color-border); border-radius: var(--radius-card); }
+.pi-side-title { margin: 0; color: var(--color-ink); font-family: var(--font-display); font-size: 18px; font-weight: 800; line-height: 1.4; }
+.pi-side-body, .pi-side-note { margin: 0; color: var(--color-muted); font-size: var(--type-body); line-height: 1.7; text-wrap: pretty; }
+/* Short lines: balanced, so a Thai word pair ("คลาส ถัดไป", "เข้าสู่ ระบบ") does not leave one half alone on a line. */
+.pi-side-body, .pi-locked { text-wrap: balance; }
+.pi-side-note[role=alert] { padding: 12px 14px; border-radius: var(--radius-control); background: var(--color-danger-soft); color: var(--color-danger); font-weight: 700; }
+
+.pi-preview { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.pi-preview li { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 14px; border: 1px dashed var(--color-input-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); font-weight: 700; line-height: 1.6; }
+.pi-preview-icon { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 50%; background: var(--color-primary-soft); color: var(--color-primary); }
+.pi-preview-text { flex: 1; min-width: 0; }
+.pi-preview-lock { flex: none; color: var(--color-muted); }
+.pi-locked { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--color-muted); font-size: var(--type-body); line-height: 1.7; }
+.pi-locked svg { flex: none; margin-top: 6px; }
+
+/* A linked child: the first letter in a circle, then how much is done, the latest lesson and the next class. */
+.pi-children { display: grid; gap: 12px; }
+.pi-child { display: grid; gap: 10px; padding: 16px 20px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--e1); }
+.pi-child-head { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.pi-child-initial { flex: none; display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: 50%; background: var(--color-primary); color: var(--color-on-primary); font-family: var(--font-display); font-size: 20px; font-weight: 800; line-height: 1; }
+.pi-child-name { margin: 0; min-width: 0; color: var(--color-ink); font-family: var(--font-display); font-size: 18px; font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
+.pi-child-done { display: inline-flex; align-items: center; justify-self: start; gap: 8px; margin: 0; padding: 4px 12px; border-radius: var(--radius-chip); background: var(--color-fits-bg); color: var(--color-fits); font-weight: 800; line-height: 1.6; }
+.pi-child-facts { display: grid; gap: 8px; margin: 0; }
+.pi-child-fact { display: grid; gap: 2px; }
+.pi-child-fact dt { display: inline-flex; align-items: center; gap: 6px; color: var(--color-muted); font-size: var(--type-small); font-weight: 700; line-height: 1.6; }
+.pi-child-fact dd { margin: 0; color: var(--color-ink); font-size: var(--type-body); line-height: 1.6; overflow-wrap: anywhere; }
+
+/* LINE: shown in every state, marked "Coming soon", switch off and not usable yet (T4). */
+.pi-line { margin-top: 4px; display: grid; gap: 8px; padding: 16px 18px; border: 1px solid var(--island-meadow); border-radius: var(--radius-card); background: var(--island-meadow-soft); }
+.pi-line-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
+.pi-line-icon { flex: none; display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-control); background: var(--island-meadow-ink); color: var(--color-surface); }
+.pi-line-label { color: var(--color-ink); font-weight: 800; line-height: 1.5; }
+.pi-line-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.pi-line-body { flex: 1; min-width: 0; margin: 0; color: var(--color-ink); font-size: var(--type-body); line-height: 1.7; text-wrap: pretty; }
+.pi-soon { display: inline-flex; align-items: center; gap: 4px; min-height: 26px; padding: 2px 10px; border: 1px solid var(--island-train); border-radius: var(--radius-chip); background: var(--color-tag); color: var(--island-train-ink); font-size: var(--type-small); font-weight: 800; line-height: 1.5; white-space: nowrap; }
+.pi-switch { position: relative; flex: none; width: 60px; height: 48px; padding: 0; border: 0; border-radius: var(--radius-control); background: transparent; cursor: not-allowed; touch-action: manipulation; }
+.pi-switch::before { content: ""; position: absolute; inset: 10px 4px; border: 2px solid var(--color-input-border); border-radius: var(--radius-chip); background: var(--color-surface); }
+.pi-switch-thumb { position: absolute; top: 16px; left: 10px; width: 16px; height: 16px; border-radius: 50%; background: var(--color-input-border); }
+.pi-switch:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+
+/* Thai: body at 1.7 or more, headings at 1.35 or more, no tight spacing. */
+:lang(th) .pi-step, :lang(th) .pi-preview li, :lang(th) .pi-child-fact dd, :lang(th) .pi-child-done { line-height: 1.7; }
+
+@media (max-width: 480px) {
+  /* On a phone the two panels are the cards; the stage around them would only take width from the text. */
+  .pi-stage { padding: 0; background: transparent; border: 0; box-shadow: none; }
+  .pi-steps { padding: 14px; }
+  /* Two long door names (Thai) do not fit side by side on a phone: one full-width pill each. */
+  .pi-body .kit-doors[data-look=pills] .kit-doors-row { grid-template-columns: minmax(0, 1fr); }
+  .pi-line-row { align-items: flex-start; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pi-primary, .pi-step-mark { transition: none; }
+  .pi-primary:active { transform: none; }
+}
+:root[data-motion=calm] .pi-primary, :root[data-motion=calm] .pi-step-mark { transition: none; }
+:root[data-motion=calm] .pi-primary:active { transform: none; }

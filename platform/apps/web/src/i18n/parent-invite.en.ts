@@ -36,9 +36,28 @@ export const parentInviteEn = {
   openProgress: 'See my child’s progress',
   lineLabel: 'Updates on LINE',
   comingSoon: 'Coming soon',
+  /** The page around the steps (T1 P3 screen). */
+  badge: 'Parent sign-in',
+  intro: 'See the lessons your child finished and the next class, any time.',
+  stepsLabel: 'Three easy steps',
+  studentDoor: 'Students sign in on the student page with their username.',
+  studentLink: 'Go to student sign-in',
+  backToSignIn: 'Back to sign in',
+  enterCodeTitle: 'Link your child',
+  lineBody: 'Get a message on LINE when your child finishes a lesson.',
+  staffNote: 'Teachers and admins use this same door with their school email.',
+  /** The right side before sign-in: what will be here, with nothing of any child. */
+  preview: {
+    title: 'After you sign in',
+    body: 'Your child will show here: lessons finished, the latest lesson and the next class.',
+    done: 'Lessons finished',
+    locked: 'Only you can see it, and only after you sign in.',
+  },
   /** The child side, shown only after sign-in. */
   child: {
     title: 'Your child',
+    loading: 'Getting your child’s progress…',
+    loadFailed: 'We could not get your child’s progress. Check your internet, then open this page again.',
     none: 'No child is linked to this account yet. Open the invite email from the school, or ask the teacher.',
     lessonsDone: (n: number) => n === 0 ? 'No lessons done yet' : n === 1 ? '1 lesson done' : `${n} lessons done`,
     latest: 'Latest lesson',
