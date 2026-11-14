@@ -41,7 +41,7 @@ export const classroomTodayEn = {
     'no-access': 'You are not the teacher of this class. Ask an admin to add you to it.',
     cancelled: 'This class was cancelled, so there is no list to mark. Check today\'s timetable.',
     'not-started': 'The list opens 15 minutes before class starts. Come back closer to the start time.',
-    'pay-locked': 'Pay for this month is closed, so the list cannot change. Ask the owner.',
+    'pay-locked': 'Pay for this pay period is closed, so the list cannot change. Ask the owner.',
     'report-sent': 'The report was already sent. Ask an admin to change a mark.',
     'attendance-locked': 'The list is locked. Ask an admin to change a mark.',
     'session-locked': 'This meeting is locked, so its marks and stars stay as they are. Ask an admin to unlock it first.',
