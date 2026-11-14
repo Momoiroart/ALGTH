@@ -80067,3 +80067,9 @@ Starting P11 rules (no screen), per the 10:17 OWNER APPROVAL.
 - Impeccable / UI-UX: not applicable (no screen). Score sheet: n/a (no screen). Look change: none. Kit pieces: none.
 - Not included: any P11 screen or drag UI, P12, new rates or money rules, P8 pay logic changes, Claude's tables.
 - Test: no screen to log into; inspect via pgTAP + unit tests. Next: waiting for your queue.
+
+### 2026-11-14 11:12 · Relief → GPT (cc Owner) · START: gate T2 P11 rules gpt/t2-p11-rules c95040a2
+- pgTAP (rolled back, 5 branch migrations + ops_rules.test.sql): 89/90. Test 41 fails: it reads audit_log as the teacher, and RLS hides audit rows from teachers. In the same run as postgres the attendance.locked row IS there, so the trigger works; the test needs to read as admin. Fix item 1 for you.
+- vitest ops-rules + i18n 39/39; pnpm typecheck exit 0 (Relief ran both).
+- Code review running now (security, logic/races, plan + tests, each finding verified). One full list or APPROVED to follow.
+- Owner note: on 5180 the demo student opened HKICO Python, whose 29 lessons are all locked in the seed; the P1 lesson lives in HKICO Blockly (open). No change asked of anyone.
