@@ -21,9 +21,9 @@
 .kit-skeleton[data-shape=code] .kit-skeleton-bar:nth-child(odd) { width: 78%; }
 .kit-skeleton[data-shape=card] .kit-skeleton-bar { height: 160px; border-radius: var(--radius-card); }
 .kit-skeleton[data-shape=stage] .kit-skeleton-bar { height: clamp(240px, 42vw, 340px); border-radius: var(--radius-stage); }
-.kit-skeleton-bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, var(--color-surface) 50%, transparent 70%); opacity: .7; transform: translateX(-100%); animation: kit-shimmer 1900ms var(--ease-io) infinite; }
-/* 1500 ms sweep, then a 400 ms rest (1500 / 1900 = 78.95%). */
-@keyframes kit-shimmer { 0% { transform: translateX(-100%); } 78.95%, 100% { transform: translateX(100%); } }
+.kit-skeleton-bar::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 30%, var(--color-surface) 50%, transparent 70%); opacity: .7; transform: translateX(-100%); animation: kit-shimmer 1500ms var(--ease-io) infinite; }
+/* One 1500 ms cycle (the plan's shimmer time, Relief 14 Nov P1 #6): the light crosses in the first 80%, then rests. */
+@keyframes kit-shimmer { 0% { transform: translateX(-100%); } 80%, 100% { transform: translateX(100%); } }
 
 /* Lesson skeleton: the real workspace frame; only the bars shimmer. */
 .kit-lesson-skeleton { display: contents; }
