@@ -205,7 +205,8 @@ export function unlockReasonProblem(reason: string): 'reason-missing' | null {
 
 export const HISTORY_WORDS = ['rescheduled', 'roomChanged', 'moved', 'edited', 'cancelled', 'typeChanged', 'locked', 'unlocked',
   'payCoursesChanged', 'listClosed', 'markChangedByAdmin', 'payRecalculated', 'mixedPayShared', 'booked', 'deleted', 'meetingChanged',
-  'reportWritten', 'reportChanged', 'reportDeleted', 'markAdded', 'markChanged', 'markRemoved', 'other'] as const;
+  'reportWritten', 'reportChanged', 'reportDeleted', 'markAdded', 'markChanged', 'markRemoved', 'highestPay', 'groupsConverted',
+  'other'] as const;
 export type HistoryWord = typeof HISTORY_WORDS[number];
 
 const NAMED: Record<string, HistoryWord> = {
@@ -213,6 +214,9 @@ const NAMED: Record<string, HistoryWord> = {
   'session.cancelled': 'cancelled', 'session.type_changed': 'typeChanged', 'session.locked': 'locked', 'session.unlocked': 'unlocked',
   'session.pay_courses_changed': 'payCoursesChanged', 'attendance.locked': 'listClosed', 'attendance.changed': 'markChangedByAdmin',
   'teaching_log.pay_recalculated': 'payRecalculated', 'teaching_log.mixed_pay_allocated': 'mixedPayShared',
+  // Mixed groups (entity sessions, entity_id = the group or the school): an overlap set to highest pay case by case,
+  // and the one-time change of the old "separate" groups.
+  'sessions.highest_overlap_case': 'highestPay', 'sessions.separate_groups_converted': 'groupsConverted',
 };
 const PLAIN: Record<string, Partial<Record<string, HistoryWord>>> = {
   sessions: { insert: 'booked', delete: 'deleted', update: 'meetingChanged' },

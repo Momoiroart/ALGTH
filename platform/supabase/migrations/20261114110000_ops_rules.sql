@@ -34,6 +34,8 @@ create trigger a0_guard_locked_session before update or delete on public.session
  for each row execute function public.guard_locked_session();
 
 -- C. Reports, marks and stars of a locked meeting. A report may still get its pay recalculated (pay keys only).
+--    A mark or star removed by the cascade of a pupil's own delete (the pupil purge: auth.users -> profiles ->
+--    student_profiles -> attendance / homework_scores) passes: it runs inside the foreign-key trigger and the pupil is gone.
 create function public.ops_row_locked(p_table text,p_row jsonb) returns boolean
 language sql stable security definer set search_path=pg_catalog as $$
  select case when p_row is null then false
@@ -46,6 +48,10 @@ language plpgsql security definer set search_path=pg_catalog as $$
 declare n jsonb:=case when tg_op<>'DELETE' then to_jsonb(new) end; o jsonb:=case when tg_op<>'INSERT' then to_jsonb(old) end;
  pay_keys text[]:=array['payable','pay_amount','pay_detail','updated_at'];
 begin
+ if tg_op='DELETE' and pg_trigger_depth()>1 and tg_table_name in ('attendance','homework_scores')
+   and not exists(select 1 from public.student_profiles sp where sp.user_id=(o->>'student_id')::uuid) then
+  return old;
+ end if;
  if public.ops_row_locked(tg_table_name,n) or public.ops_row_locked(tg_table_name,o) then
   if not (tg_table_name='teaching_logs' and tg_op='UPDATE' and (n-pay_keys)=(o-pay_keys)) then
    raise exception 'Meeting is locked' using errcode='55000', hint='session-locked';
@@ -135,11 +141,13 @@ begin
   raise exception 'Give 1 to 20 meetings' using errcode='22023', hint='bad-list'; end if;
  for sid in select distinct x from unnest(p_sessions) x order by 1 loop
   why:=null; n:=0; was:=false;
+  -- "was" is a first look without a row lock; lock_attendance re-reads the list under FOR UPDATE. Only a list this
+  -- transaction closed (attendance_locked_at = now()) counts as "locked", so a double tap from two tabs is "already-locked".
   select t.attendance_locked_at is not null into was from public.teaching_logs t where t.session_id=sid and t.author_id=auth.uid();
   begin
    l:=public.lock_attendance(sid);
    select count(*) into n from public.attendance a where a.log_id=l.id;
-   outcome:=case when coalesce(was,false) then 'already-locked' else 'locked' end;
+   outcome:=case when not coalesce(was,false) and l.attendance_locked_at=now() then 'locked' else 'already-locked' end;
   exception when insufficient_privilege or invalid_parameter_value or object_not_in_prerequisite_state then
    get stacked diagnostics h=pg_exception_hint;
    outcome:='refused'; why:=coalesce(nullif(h,''),'other');
@@ -280,14 +288,15 @@ begin
  end if;
  select * into s from public.sessions where id=p_session and org_id=org for update;
  if s.id is null then raise exception 'Meeting not found' using errcode='22023', hint='not-found'; end if;
- -- Hold both pay periods (old and new day) so a period cannot close mid-move.
- begin perform public.require_open_pay_period(org,s.starts_at); perform public.require_open_pay_period(org,p_starts_at);
- exception when insufficient_privilege then raise exception 'Pay period is locked' using errcode='42501', hint='pay-locked'; end;
+ -- The findings first, so the refusal is the same first reason check_session_move shows (cancelled before pay-locked ...).
  f:=public.session_move_findings(org,s,p_starts_at,p_room);
  if jsonb_array_length(f->'blocked')>0 then
   k:=f->'blocked'->>0;
   raise exception 'Move refused' using errcode=case k when 'pay-locked' then '42501' when 'session-locked' then '55000' when 'mixed-group' then '55000' else '22023' end, hint=k;
  end if;
+ -- Then hold both pay periods (old and new day) so a period cannot close mid-move.
+ begin perform public.require_open_pay_period(org,s.starts_at); perform public.require_open_pay_period(org,p_starts_at);
+ exception when insufficient_privilege then raise exception 'Pay period is locked' using errcode='42501', hint='pay-locked'; end;
  if exists(select 1 from jsonb_array_elements(f->'clashes') e where e->>'kind'='room') then
   raise exception 'Room is taken' using errcode='23P01', hint='room-clash'; end if;
  if jsonb_array_length(f->'clashes')>0 then raise exception 'Teacher is busy' using errcode='23P01', hint='teacher-clash'; end if;
@@ -322,16 +331,19 @@ revoke all on function public.ops_audit_side(jsonb) from public,anon,authenticat
 
 -- One meeting's history: the meeting, its reports and its marks. A plain row-change line is left out when a named line
 -- (session.rescheduled, session.locked ...) was written in the same change by the same person.
--- For an admin, or the meeting's teacher or a teacher of its class.
+-- For an admin, or the meeting's teacher or a teacher of its class. A teacher sees the meeting's own lines and only the
+-- report and mark lines of their own reports; a reason is shown to a teacher only on the meeting's own named lines.
 create function public.session_history(p_session uuid) returns jsonb
 language plpgsql stable security definer set search_path=pg_catalog as $$
-declare org uuid:=public.current_org(); s public.sessions; result jsonb;
+declare org uuid:=public.current_org(); s public.sessions; result jsonb; is_admin boolean;
 begin
  select * into s from public.sessions where id=p_session and org_id=org;
- if org is null or s.id is null or not (public.has_role('admin',org)
+ is_admin:=org is not null and public.has_role('admin',org);
+ if org is null or s.id is null or not (is_admin
    or (public.has_role('teacher',org) and (s.teacher_id=auth.uid() or public.teaches_class(s.class_id)))) then
   raise exception 'Session access denied' using errcode='42501', hint='no-access'; end if;
- with logs as (select l.id::text as id from public.teaching_logs l where l.org_id=org and l.session_id=s.id),
+ with logs as (select l.id::text as id from public.teaching_logs l where l.org_id=org and l.session_id=s.id
+   and (is_admin or l.author_id=auth.uid())),
  rows as (
   select a.* from public.audit_log a where a.org_id=org and (
    (a.entity='sessions' and a.entity_id=s.id::text)
@@ -345,7 +357,8 @@ begin
  )
  select coalesce(jsonb_agg(jsonb_build_object('id',k.id,'at',k.created_at,'actor_name',p.display_name,'action',k.action,'entity',k.entity,
    'from',public.ops_audit_side(coalesce(k.detail->'from',k.detail->'before')),'to',public.ops_audit_side(coalesce(k.detail->'to',k.detail->'after')),
-   'reason',k.detail->>'reason','student_id',st.id,'student_name',st.display_name) order by k.created_at desc,k.id desc),'[]')
+   'reason',case when is_admin or (k.entity='sessions' and k.action like 'session.%') then k.detail->>'reason' end,
+   'student_id',st.id,'student_name',st.display_name) order by k.created_at desc,k.id desc),'[]')
  into result
  from kept k
  left join public.profiles p on p.id=k.actor_id and p.org_id=org

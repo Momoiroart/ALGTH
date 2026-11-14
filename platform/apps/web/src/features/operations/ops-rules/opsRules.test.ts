@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import {
   MOVE_BLOCKS, OPS_REFUSALS, BATCH_CONFIRM_MAX, callOps, changedFields, feedArgs, historyWord, moveArgs, moveNext,
@@ -196,6 +196,18 @@ describe('who changed what', () => {
     for (const action of ['session.rescheduled', 'session.room_changed', 'session.moved', 'session.edited', 'session.cancelled', 'session.type_changed',
       'session.locked', 'session.unlocked', 'session.pay_courses_changed', 'attendance.locked', 'attendance.changed',
       'teaching_log.pay_recalculated', 'teaching_log.mixed_pay_allocated']) expect(historyWord(action, 'sessions')).not.toBe('other');
+    expect(historyWord('sessions.highest_overlap_case', 'sessions')).toBe('highestPay');
+    expect(historyWord('sessions.separate_groups_converted', 'sessions')).toBe('groupsConverted');
+  });
+  it('no migration writes a named meeting, report or mark line that the history would call "other"', () => {
+    const dir = new URL('../../../../../../supabase/migrations/', import.meta.url);
+    const written = new Set<string>();
+    for (const file of readdirSync(dir).filter(f => f.endsWith('.sql'))) {
+      const text = readFileSync(new URL(file, dir), 'utf8');
+      for (const m of text.matchAll(/'([a-z_]+\.[a-z_]+)'\s*,\s*'(sessions|teaching_logs|attendance)'/g)) written.add(m[1]);
+    }
+    expect(written.size).toBeGreaterThan(10);
+    expect([...written].filter(action => historyWord(action, 'sessions') === 'other')).toEqual([]);
   });
   it('reads one meeting\'s history in the order sent', () => {
     const mark = { ...line, id: 40, at: '2026-11-14T09:00:00+07:00', actor_name: null, action: 'attendance.changed', entity: 'attendance',

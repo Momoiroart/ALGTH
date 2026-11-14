@@ -19,7 +19,7 @@ export const opsRulesEn = {
     'mixed-group': 'More than one class shares this meeting, so it cannot be moved from here. Use the meeting edit page instead.',
     'room-unavailable': 'This room is closed or no longer on the list. Pick another room.',
     'no-change': 'The new time and room are the same as now. Pick a different time or room.',
-    'pay-locked': 'Pay for this month is closed, so this meeting cannot change. Ask the owner.',
+    'pay-locked': 'Pay for this pay period is closed, so this meeting cannot change. Ask the owner.',
     cutover: 'This time is before the school started using this system. Pick a time after the start date.',
     'room-clash': 'Another class is in this room at that time. Pick one of the free rooms, or another time.',
     'teacher-clash': 'The teacher already teaches another class at that time. Pick another time.',
@@ -108,6 +108,8 @@ export const opsRulesEn = {
       markAdded: 'Mark added',
       markChanged: 'Mark changed',
       markRemoved: 'Mark removed',
+      highestPay: 'Overlap set to highest pay',
+      groupsConverted: 'Old separate groups converted',
       other: 'Other change',
     } satisfies Record<HistoryWord, string>,
     fields: {

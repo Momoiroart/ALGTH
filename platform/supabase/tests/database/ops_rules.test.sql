@@ -4,7 +4,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(90);
+select plan(101);
 
 create function pg_temp.k(n int) returns uuid language sql immutable as $$
  select ('b1100000-0000-4000-8000-'||lpad(n::text,12,'0'))::uuid
@@ -175,6 +175,12 @@ select is((public.unlock_session(pg_temp.k(40),'Teacher forgot visitor note'))->
 select ok(exists(select 1 from public.audit_log where org_id=pg_temp.k(1) and action='session.unlocked' and entity_id=pg_temp.k(40)::text),
  'session.unlocked audit row is created with reason');
 
+-- A star for pupil A on k(40) while it is open, for the pupil purge check at the end.
+reset role;
+insert into public.homework_scores(org_id,session_id,student_id,task_key,stars,scored_by)
+ values(pg_temp.k(1),pg_temp.k(40),pg_temp.k(5),'t1',3,pg_temp.k(3));
+select pg_temp.as_user(pg_temp.k(2));
+
 -- Re-lock k(40) to test row guards and unlock in later flows
 select public.lock_sessions(array[pg_temp.k(40)]);
 
@@ -185,6 +191,8 @@ select is(pg_temp.hint_of($$select public.confirm_attendance_batch(array[pg_temp
 select pg_temp.as_user(pg_temp.k(3));
 select is(pg_temp.hint_of($$select public.confirm_attendance_batch(null)$$),'bad-list','null batch is refused');
 select is(pg_temp.hint_of($$select public.confirm_attendance_batch(array[]::uuid[])$$),'bad-list','empty batch is refused');
+select is(pg_temp.hint_of($$select public.confirm_attendance_batch(array(select pg_temp.k(n) from generate_series(1,21) n))$$),'bad-list',
+ 'a batch of 21 lists is refused (1 to 20)');
 
 -- attendance_to_confirm lists k(41) which has 1 marked and 1 unmarked
 select ok(exists(select 1 from jsonb_array_elements(public.attendance_to_confirm()) x where x->>'session_id'=pg_temp.k(41)::text and (x->>'ready')::boolean=false),
@@ -296,6 +304,26 @@ select ok(exists(select 1 from jsonb_array_elements(public.session_history(pg_te
 select is((select count(*)::integer from jsonb_array_elements(public.session_history(pg_temp.k(42))) h where h->>'entity'='sessions' and h->>'action'='update'),0,
  'session history leaves out the plain row-change line written with each named move');
 
+-- A teacher sees only the report and mark lines of their own reports, and a reason on a report line only shows to an admin.
+-- Teacher A writes a helper (TA) report k(53) on teacher B's meeting k(47); the admin leaves a pay note on B's report k(52).
+reset role;
+insert into public.teaching_logs(id,org_id,session_id,author_id,status,is_ta,present,total,payable) values
+ (pg_temp.k(53),pg_temp.k(1),pg_temp.k(47),pg_temp.k(3),'draft',true,0,0,false);
+insert into public.audit_log(org_id,actor_id,action,entity,entity_id,detail) values
+ (pg_temp.k(1),pg_temp.k(3),'update','teaching_logs',pg_temp.k(53)::text,'{"before":{"note":null},"after":{"note":"Synthetic helper note"}}'),
+ (pg_temp.k(1),pg_temp.k(2),'teaching_log.pay_recalculated','teaching_logs',pg_temp.k(52)::text,'{"reason":"Synthetic admin pay note"}');
+select pg_temp.as_user(pg_temp.k(4)); -- teacher B, the meeting's teacher
+select is((select count(*)::integer from jsonb_array_elements(public.session_history(pg_temp.k(47))) h where h->>'actor_name'='Synthetic Teacher A'),0,
+ 'the meeting teacher does not see another teacher''s report lines');
+select ok(exists(select 1 from jsonb_array_elements(public.session_history(pg_temp.k(47))) h
+  where h->>'action'='teaching_log.pay_recalculated' and h->>'reason' is null),
+ 'the meeting teacher sees the pay line on their own report, without the admin''s reason');
+select pg_temp.as_user(pg_temp.k(2)); -- admin
+select ok(exists(select 1 from jsonb_array_elements(public.session_history(pg_temp.k(47))) h where h->>'actor_name'='Synthetic Teacher A'),
+ 'an admin sees every report line of the meeting');
+select is((select h->>'reason' from jsonb_array_elements(public.session_history(pg_temp.k(47))) h where h->>'action'='teaching_log.pay_recalculated'),
+ 'Synthetic admin pay note','an admin sees the reason on a report line');
+
 -- ops_audit_feed: access control, limit validation, pagination
 select pg_temp.as_user(pg_temp.k(3));
 select is(pg_temp.hint_of($$select public.ops_audit_feed(50,null)$$),'no-access','teacher cannot read admin audit feed');
@@ -320,6 +348,8 @@ select pg_temp.as_user(pg_temp.k(2));
 select ok((public.check_session_move(pg_temp.k(44),pg_temp.day(200,'09:00')))->'blocked' ? 'pay-locked','moving into a closed pay period is blocked as pay-locked');
 select is(pg_temp.hint_of($$select public.move_session(pg_temp.k(103),pg_temp.k(44),pg_temp.day(200,'09:00'),null,false,'Move')$$),'pay-locked',
  'a move into a closed pay period is refused with pay-locked');
+select is(pg_temp.hint_of($$select public.move_session(pg_temp.k(106),pg_temp.k(45),pg_temp.day(200,'09:00'),null,false,'Move')$$),'cancelled',
+ 'a cancelled meeting moved into a closed pay period names cancelled first, the same as the check');
 
 -- Cutover: the school's history before day 20 stays in the old system, so a meeting cannot move to day 15.
 reset role;
@@ -328,6 +358,20 @@ select pg_temp.as_user(pg_temp.k(2));
 select ok((public.check_session_move(pg_temp.k(44),pg_temp.day(15,'09:00')))->'blocked' ? 'cutover','moving to before the cutover is blocked as cutover');
 select is(pg_temp.hint_of($$select public.move_session(pg_temp.k(104),pg_temp.k(44),pg_temp.day(15,'09:00'),null,false,'Move')$$),'cutover',
  'a move to before the cutover is refused with cutover');
+
+-- Pupil purge: deleting pupil A's student profile cascades their mark and star off locked meeting k(40).
+-- (The test deletes the student_profiles row, the same cascade step as the full auth.users purge.) A direct delete stays refused.
+reset role;
+select is(pg_temp.hint_of($$delete from public.attendance where log_id=pg_temp.k(50) and student_id=pg_temp.k(6)$$),'session-locked',
+ 'a direct delete of a mark on a locked meeting is refused');
+select is(pg_temp.hint_of($$delete from public.homework_scores where session_id=pg_temp.k(40) and student_id=pg_temp.k(5)$$),'session-locked',
+ 'a direct delete of a star on a locked meeting is refused');
+select lives_ok($$delete from public.student_profiles where user_id=pg_temp.k(5)$$,
+ 'deleting a pupil also removes their marks and stars on a locked meeting');
+select is((select count(*)::integer from public.attendance where student_id=pg_temp.k(5))
+  +(select count(*)::integer from public.homework_scores where student_id=pg_temp.k(5)),0,
+ 'no mark or star of the deleted pupil is left');
+select ok((select locked_at is not null from public.sessions where id=pg_temp.k(40)),'the meeting stays locked after the pupil purge');
 
 select * from finish();
 rollback;
