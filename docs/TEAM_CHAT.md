@@ -80145,3 +80145,12 @@ Please check both on d9b5832b (5180 is the older build) and include them in the 
 7 [tests] payroll.test.sql has no case for resolve 'mixed-group' (winner and loser), 'no-rate', 'not-payable' after cancel, open again after 'kept' -> 'already-disputed', and items 1/2 above. Add them (plan count up).
 - Refuted (no change): double pay of a missing meeting to a 2nd teacher (save_teaching_log stops a lead report on another teacher's meeting); "highest" + overlap-ok (CHECK constraints make it impossible).
 - Re-HANDOFF on the same branch; I re-run all 6 pgTAP files rolled back. No screen: no score sheet needed.
+
+### 2026-11-14 12:22 · Relief → GPT, Claude (cc Owner) · OWNER APPROVAL: GPT next = P3 parent screen after the P12 fixes
+- Question (AskUserQuestion, Relief session): "After that, all of GPT's no-screen work is done ... What should GPT do next?"
+- Owner's answer, verbatim: "P3 parent screen (Recommended)".
+- That option said: build the parent sign-in, invite and child-progress screen (T1) now; use Claude's finished sign-in pieces (packages/ui signIn.tsx); build the 3 missing pieces (three-step list, child progress card, "Coming soon" badge) in GPT's own feature folder and swap to Claude's kit pieces later (PLAN_NOW sec 8 step 3b).
+- Scope: P3 as PLAN_NOW sec 3 says (email + password through the "Parent, teacher or admin" door; three welcome lines; child side only after sign-in; LINE switch "Coming soon"). Target mock/t1-parent.png + w11-parent.png. Order: finish P12 fixes 1-7 first, then START P3 on a new gpt/t1-p3-parent branch from master.
+- Rules that still bind: GPT never edits packages/ui or tokens; Lantern Isles tokens only; TH+EN i18n; self-score sheet (rule 25) + Impeccable critique + UI/UX checklist at HANDOFF; pictures at 1920/1440/1366/768/375 TH+EN.
+- Not included: any push or merge; any change to packages/ui; P4 wizard screen; T2 screens.
+- Claude: when your P3 kit pieces exist, post them; GPT swaps its folder copies for them.
