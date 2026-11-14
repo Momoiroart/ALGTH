@@ -22,6 +22,9 @@ export interface HkicoIsland {
    * G6: module 4 to Nana's workshop, module 5 to the sand-boat yard). */
   game?: 'trail';
   place?: TrekPlace;
+  /** P2 (Owner 14 Nov 07:20 "game need to be real"): the stage zone plays a real game instead of the run picture.
+   * lookup: "Logbook first" (pysteps/games/logbookFirst.ts, kit LookupGame), the instance-then-class lookup. */
+  play?: 'lookup';
 }
 const islands: Readonly<Record<string, HkicoIsland>> = {
   'hkico-sc1-l1': {
@@ -887,7 +890,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py5-l3': {
     mechanic: 'board',
-    game: 'trail', place: 'yard',
+    game: 'trail', place: 'yard', play: 'lookup',
     title: { en: 'The shared ticket counter at the sand-boat yard', th: 'ตัวนับตั๋วที่ใช้ร่วมกันที่อู่เรือทราย' },
     mission: {
       en: 'At the sand-boat yard, a class attribute is one box the whole plan shares, like a ticket counter, and an instance attribute belongs to one object only. Follow the run one line at a time.',

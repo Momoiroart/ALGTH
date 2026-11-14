@@ -64,7 +64,8 @@ import './lesson-rework.css';
 import './lesson-rework-motion.css';
 // C2: the island's heading rules for a code step's story line (HkicoStage itself stays lazy).
 import './pysteps/hkico-stage.css';
-import { ActionDock, DockButton, LessonStepper, LessonWorkspace, SideTray, Skeleton, StageFrame, StepHeading, TaskBrief, VariableWatch, ZonePanel } from '@algorithmics/ui';
+import { ActionDock, DockButton, LessonStepper, LessonWorkspace, LookupGame, SideTray, Skeleton, StageFrame, StepHeading, TaskBrief, VariableWatch, ZonePanel } from '@algorithmics/ui';
+import { logbookCopy, logbookRounds, pongSprite } from './pysteps/games/logbookFirst.ts';
 import '@algorithmics/ui/lesson-flow.css';
 import './pysteps/lessonFlow.css';
 import { useLessonFlowMark, useLessonLayout } from './lessonLayout.ts';
@@ -1161,6 +1162,13 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // Pong's words sit in the stage foot, right under the canvas, not inside it: inside, the line took ~68 px of the 240-340
   // band and left 186 px of picture at 1366x768 (Relief 14 Nov P1 #2). The canvas now keeps its whole band for the scene.
   const flowSay = say && <p className="py-say" data-mood={verdict && !shownTone ? (verdict.correct ? 'right' : 'look') : undefined}>{say}</p>;
+  // P2 (Owner 14 Nov 07:20 "game need to be real"): an island that plays a game shows it in the stage zone on every
+  // non-code step (a code step keeps the scene: its run acts there). The exam round opens only once the Challenge is
+  // answered right or its answer shown, in this round or the last one, so the game never gives the exam answer away.
+  const examOpen = lesson.steps.some(each => each.phase === 'challenge'
+    && [saved.answers[each.id], saved.prev?.answers[each.id]].some(answer => answer?.correct || answer?.shown));
+  const stageGame = cardIsland?.play === 'lookup' && !isCode
+    ? <LookupGame key={lesson.id} rounds={logbookRounds(locale, examOpen)} copy={logbookCopy(locale)} sprite={pongSprite}/> : null;
   const stageZone = flowOn && step ? (
     <div className="lf-stage">
       <StageFrame label={f.stageZone} title={f.stageZone} more={f.moreBelow} footer={<>
@@ -1206,7 +1214,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           <Suspense fallback={<p role="status">{islandCopy[locale].loading}</p>}>
             <HkicoStage lesson={lesson.id} locale={locale} replay={islandReplay}/>
           </Suspense>
-        </TaskBoundary> : flowScene}
+        </TaskBoundary> : stageGame ?? flowScene}
       </StageFrame>
       {cheer > 0 && <PartyPaper key={cheer}/>}
     </div>

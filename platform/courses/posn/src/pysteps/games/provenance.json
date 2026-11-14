@@ -1,0 +1,10 @@
+{
+  "policy": "2D sprite strips of Pong for the in-lesson games (P2, 14 Nov 2026). Rendered with Blender MCP from the gated Pong (art/pong-cheer/pong-delivery.blend, the same rig and clips as art/safari-delivery/pong.glb; scene not saved), camera PicCam, EEVEE, transparent film, every second frame at 24 fps, then packed by scripts/art/pong_sprites.py (art/pong-cheer/sprite-src -> this folder). No outside asset is used. games.test.ts checks each file's sha256 against this list.",
+  "assets": [
+    { "file": "pong-idle.webp", "clip": "idle", "frames": 1, "from": "art/pong-cheer/pong-delivery.blend (rest pose)", "sha256": "9fc103c25b83d8d9443d16b7ba7c2fb87e3a4110ac4bf5b36e39352524a6ced5", "author": "Algorithmics Thailand art pipeline", "license": "project-owned" },
+    { "file": "pong-walk.webp", "clip": "walk", "frames": 12, "from": "art/pong-cheer/pong-delivery.blend (walk loop, turned to face right)", "sha256": "e7cfc43a94bbf5f0202bf304a82e5efcff6afe762304a7f7460b8c21026bd3e7", "author": "Algorithmics Thailand art pipeline", "license": "project-owned" },
+    { "file": "pong-cheer.webp", "clip": "cheer", "frames": 19, "from": "art/pong-cheer/pong-delivery.blend (cheer clip)", "sha256": "df4214ca5ef37c524dbdbfe86fb3c7e396a41c05db6c9ea9a1acbd189c44d2d0", "author": "Algorithmics Thailand art pipeline", "license": "project-owned" },
+    { "file": "pong-look-again.webp", "clip": "look-again", "frames": 25, "from": "art/pong-cheer/pong-delivery.blend (look-again clip)", "sha256": "fa1916d20082ec43de266d2a92f05b0caf0ae21c7185a43b25d7d81ae1b09a94", "author": "Algorithmics Thailand art pipeline", "license": "project-owned" },
+    { "file": "pong-sprites.json", "clip": "all", "from": "scripts/art/pong_sprites.py", "sha256": "61920667e2e7b573978ab54be3ecd4fa8b283f3e862b33730bcf0a172f0c88f3", "author": "Algorithmics Thailand art pipeline", "license": "project-owned" }
+  ]
+}
