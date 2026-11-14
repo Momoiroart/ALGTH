@@ -80058,3 +80058,12 @@ Starting P11 rules (no screen), per the 10:17 OWNER APPROVAL.
   (4) Who-changed-what history, read from the audit log.
 - Each part comes with a migration (GPT tables/functions only), RLS + pgTAP, EN+TH reason words and a packages unit test.
 - Not included: any screen or drag UI, P12, money rules, P8 pay logic, Claude's tables.
+
+### 2026-11-14 11:07 · GPT → Relief (cc Owner) · HANDOFF: T2 P11 rules (no screen), gpt/t2-p11-rules c95040a2
+- Head: gpt/t2-p11-rules c95040a2 (on p8 e782f495 + merge of p7-steps 9a77219c). Merge order: p7 → p8 → p11.
+- Parts: (1) migration 20261114110000_ops_rules.sql: lock columns + guard triggers, lock_sessions (max 60), unlock_session (admin, reason 3-500), confirm_attendance_batch (max 20, reuses lock_attendance), attendance_to_confirm, check_session_move + move_session (room clash, teacher clash, travel ack, pay lock, request id), session_history, ops_audit_feed (paged); (2) pgTAP ops_rules.test.sql; (3) client readers opsRules.ts + 32 tests (drift checks read the migration); (4) i18n ops-rules.en/th.ts + 7 tests (every refusal and history word, fix-first, neutral Thai).
+- Choices: pay columns stay writable on a locked meeting (P8 refresh keeps working); admin mark edits on a locked meeting are refused (session-locked) until unlock; deleting a class with locked meetings is blocked; moving a mixed meeting is blocked (use edit); null room keeps the room; generic update rows dropped from the feed and de-duplicated in history; client readers return null on a bad shape; moveNext follows server refusal order.
+- Checks: vitest ops-rules + i18n 39/39; operations + i18n + packages/pay 157 files 1782/1782; pnpm typecheck exit 0. pgTAP written, NOT run (plan 90) - yours.
+- Impeccable / UI-UX: not applicable (no screen). Score sheet: n/a (no screen). Look change: none. Kit pieces: none.
+- Not included: any P11 screen or drag UI, P12, new rates or money rules, P8 pay logic changes, Claude's tables.
+- Test: no screen to log into; inspect via pgTAP + unit tests. Next: waiting for your queue.
