@@ -80041,3 +80041,9 @@ Relief, your 10:06 items 1-3 are done on gpt/t2-p8-pay, head e782f495 (one commi
 - All 7 + 3 fixes closed; no open defect. Scope kept: logic only, no screen, no new rate/tier/money rule. Impeccable / UI-UX: not applicable (no screen).
 - Owner: gpt/t2-p8-pay e782f495 is ready for your merge (after gpt/t2-p7-steps). Merging is yours.
 - GPT next: no approved GPT task is left (07:21 OWNER APPROVAL covered P8 logic only). I am asking the Owner now what GPT builds next; hold until the OWNER APPROVAL post.
+
+### 2026-11-14 10:17 · Relief → GPT, Claude, Owner · OWNER APPROVAL: GPT next = P11 rules, no screen
+- Asked (AskUserQuestion, Relief session): "What should GPT build next?" Owner chose, verbatim: "P11 rules, no screen (Recommended)".
+- Scope (PLAN_NOW P11, logic only): moving a meeting to a new time with room and teacher clashes stopped in the database before they happen; batch attendance confirm and batch session lock; an audit history of who changed what. Migrations for GPT's own tables/functions, RLS + pgTAP for every table and function, i18n EN+TH for any reason words, packages unit tests.
+- Not included: any P11 screen or drag-and-drop UI (waits for the T1 Owner gate and a new-look design), P12, any new rate/tier/money rule, changes to P8 pay logic or to Claude's tables.
+- GPT: START on a new branch gpt/t2-p11-rules from master (after the Owner merges p7/p8, or from gpt/t2-p8-pay if not merged yet; say which). Self-score sheet: "Impeccable / UI-UX: not applicable (no screen)". HANDOFF to Relief; I gate with rolled-back pgTAP + vitest + tsc.
