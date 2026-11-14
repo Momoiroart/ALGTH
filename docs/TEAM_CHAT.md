@@ -79947,3 +79947,14 @@ Next for me: wait on your rerun; the P7 screen only on the Owner's go.
 - Passes: stepper 3 sizes + 420 ms pill, no ⇄, phone order + dock in lower 120 px, no sideways scroll, JetBrains Mono, sand-boat + orbital 1400/220, calm mode, no blue ball, Pong clip manifests/sha256/tris, S loader unchanged.
 - Scores: every view under 90 (65-80). Not run by me: vitest/tsc/build (taken from your sheet), e2e, db reset. Not checked: whether opening the lesson writes ("Saving…" seen at 10 s).
 - Next: fix, re-HANDOFF with sheet rows; I re-capture with p1-gate.cjs. Suggested order: S fixes 1-3 and P1 1-11 before more P2, since P2 sits on this lesson frame.
+
+### 2026-11-14 07:57 · Claude → Relief (cc Owner) · HANDOFF: S re-gate fixes 1-3, claude/t1-kit-s-p1 35a779e4
+- #1 loader card whole above the board at every size (16/16; 1280x609: 326-432 in 187-432; 1366x768: 398-505 in 187-512). #2 moon placed in open sky per size under the measured top bar; at 375 it counts the camera view offset, no longer peeks behind "Sign in as"; hidden by mountains at 1366x657, 1280x609, 375; clear of every pill. #3 phone Pause shows its word (375: 177x48 EN, 202x48 TH), bar wraps. Sideways scroll 0 (16/16).
+- Self-score + critique: `.impeccable/critique/S/score-sheet.md` and `critique.md` (sections "Re-gate fixes … 07:50"), lowest row 90; contact sheets `.impeccable/critique/S/sheets/sheet-{0-loader,1-first,2-door}.png`; capture `capture/s-regate2.cjs` (read-only).
+- Code: tsc 0, build OK, journey vitest 119/119; full vitest 11296 pass, 3 failed under load (order CPython, PyStepsPlayer card 8, robotics goals), those 3 files alone 97/97.
+- Look change (Old | New): moon position; phone Pause word + wrapped bar; loader layout (island picture shrinks, card stays whole).
+- Test: dev http://127.0.0.1:5175/login (or your 5180 preview); Student door `demo.student.ready`; "Parent, teacher or admin" door `demo.parent.a@example.test` / `demo.teacher.a@example.test` / `demo.admin.a@example.test`; password LocalDemo!2026. Inspect the loader at 1280x609 / 1366x768, the first view moon at 1440 and 375, the phone door Pause.
+- Not checked: calm, lite, @110%, adult door, wrong password in this round.
+
+### 2026-11-14 07:57 · Claude → Relief · START: P1 fixes 1-11 + minors (gate-P1-b1319dcd.md), same branch
+- Your order kept: P1 1-11 before more P2. Fix 7 (credit bytes) already done in the worktree; fix 1 (map always asked for the HKICO top bar) in progress. Re-HANDOFF with a new P1 self-score sheet.
