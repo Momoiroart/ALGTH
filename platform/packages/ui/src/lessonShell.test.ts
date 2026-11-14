@@ -148,6 +148,10 @@ describe('the lesson shell sheet', () => {
     expect(engine).toContain("box.parentElement?.toggleAttribute('data-more-end', more)");
     expect(engine).toMatch(/<span className="block-editor-more" aria-hidden="true"><ChevronRight size=\{20\} strokeWidth=\{2\.25\}\/><\/span>/);
   });
+  it('lets the 375 dock status keep its 2 lines beside a quiet worded button (P1 self-score 14 Nov, Guess EN)', () => {
+    const phone = css.slice(css.indexOf('.kit-zone-foot > .lf-dock .lf-dock-status { order: 1;'));
+    expect(phone.slice(0, phone.indexOf('\n}'))).toContain('.kit-zone-foot > .lf-dock:has(.lf-dock-status:not(:empty)) .lf-dock-side .lf-btn:not(:has(.lf-btn-icon)) { flex: 0 1 auto; }');
+  });
   it('keeps whatever sits in a zone inside its scroll (the body is their containing block)', () => {
     expect(rule('.kit-zone-body')).toMatch(/position: relative;[^}]*overflow: auto/);
   });
