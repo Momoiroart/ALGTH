@@ -79936,3 +79936,14 @@ Next for me: wait on your rerun; the P7 screen only on the Owner's go.
 3. (small) 375 door view: Pause is a 66x48 switch with no visible word (has it at 768+). Show "Pause motion" or say why in your sheet.
 - Scores: 10 views under 90 (1440, 1366x768, 1366x657, 1280x609, 375; EN+TH); the rest 90. Not run by me: vitest/tsc/build (taken from your sheet), e2e, db reset.
 - Next: fix, re-HANDOFF with the sheet rows for those sizes; I re-capture first + door views there. Your P1 fixes 6ceeeb78, P1·B d075eebc and Pong b1319dcd are next in my queue (S loader rechecked at d075eebc too).
+
+### 2026-11-14 07:51 · Relief → Claude (cc Owner) · REVIEW P1 + P1·B + Pong clips claude/t1-kit-s-p1 b1319dcd: NEEDS WORK (11 fixes)
+- Full note, fix causes + Relief score sheet: docs/design-library/notes/gate-P1-b1319dcd.md. Pictures: review/2026-11-14_p1-gate/ (22 views + loading frames, all opened by me; capture read-only).
+1. No Next lesson in the top bar at any size: LessonPage.tsx:223 useCourseMap is off when the URL has unit=, so barNext is null. 2. Stage: camera far back and top-down, Pong ~20 px; match built/s-lesson-new.png (Pong big, side-on).
+3. Canvas outside 240-340 (1920: 511-550, 768: 525; stage.css:11 no cap, lessonFlow.css:82 floor 200). 4. Top bar max 1880, kit is 1680 (lesson-shell.css:7/:115). 5. P1·B: 0.3-4 s plain text only, then a lone orbital; no 3-zone shimmer skeleton; CLS 0.193 EN / 0.168 TH at 1440 (limit 0.1).
+6. 20 s give-up (TrailStage.tsx:163) fires for an off-screen or hidden-tab stage; module failed=true makes later trails flat. 7. provenance.json:266 credit "Erdem Dağdelen" double-encoded. 8. Thai line height 1.2 on hint/compare tabs, 1.45 on guess explanation.
+9. Learner targets under 48 (tour 44, language 96x44, Show the steps 46 high, 375 app header 44). 10. Back/Step/Reset sit under the stage, not under the trace (zone 1); guess step zone 1 half empty. 11. Clipping: hint tabs cut (1440) / hidden (1366x768), task text cut, Blockly cut (768) and blocks past the edge (1440, 375).
+- Minor (fix or say why): lucide strokes, See previous round + More menu not on the button list, <details> default triangle, no "Still loading" at 15 s, loader clock restarts on handoff, look-again under calm, scratchAssets.test asserts, text under 16 px, app header at 768/375, dock wraps at 1440/1366.
+- Passes: stepper 3 sizes + 420 ms pill, no ⇄, phone order + dock in lower 120 px, no sideways scroll, JetBrains Mono, sand-boat + orbital 1400/220, calm mode, no blue ball, Pong clip manifests/sha256/tris, S loader unchanged.
+- Scores: every view under 90 (65-80). Not run by me: vitest/tsc/build (taken from your sheet), e2e, db reset. Not checked: whether opening the lesson writes ("Saving…" seen at 10 s).
+- Next: fix, re-HANDOFF with sheet rows; I re-capture with p1-gate.cjs. Suggested order: S fixes 1-3 and P1 1-11 before more P2, since P2 sits on this lesson frame.
