@@ -275,6 +275,10 @@
 .kit-topbar .lesson-more .lesson-sound-toggle{min-height:48px;line-height:var(--leading-body,1.6)}
 /* The app bar on a learner page keeps 48 px targets too (Relief 14 Nov P1 #9: brand and Sign out were 44 high at 375). */
 .app-frame[data-learner-sound] .app-topbar :is(.brand,.account-signout){min-height:48px}
+/* ...and wide (P1 #3: the phone's icon-only Sign out was 46 wide), and the brand name keeps 16 px text on the lesson frame
+   too (P1 #4: the workspace frame set it to 14 at 375). */
+.app-frame[data-learner-sound] .app-topbar .account-signout{min-width:48px;justify-content:center}
+.app-frame.workspace[data-learner-sound] .app-topbar .brand b{font-size:16px}
 /* Every lucide icon on a learner page draws at 2.25 (design.md: 2.25 learners, 1.75 staff), whatever its call site passes
    (Relief 14 Nov P1 minor: defaults of 2 and stars at 2.4 in the lesson). A CSS stroke-width wins over the SVG attribute. */
 .app-frame[data-learner-sound] svg.lucide{stroke-width:2.25}

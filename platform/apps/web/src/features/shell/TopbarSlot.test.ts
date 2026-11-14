@@ -26,4 +26,12 @@ describe('A4: the lesson header in the app bar', () => {
     // (0,3,0) over the v2 sticky header (html[data-look=v2] .lesson-header-v2, 0,2,1): in the bar it is in the row.
     expect(css).toMatch(/\.app-topbar>\.topbar-page>\.lesson-header\{position:static;flex-wrap:nowrap;/);
   });
+  it('keeps a learner\'s app bar at 48 px targets and 16 px text on a phone (Relief 14 Nov P1 #3, #4)', () => {
+    const css = read('../student/student.css');
+    // Over the shell's phone rule (.account-signout{...min-width:44px}): Sign out was 46 wide at 375.
+    expect(css).toContain('.app-frame[data-learner-sound] .app-topbar .account-signout{min-width:48px;');
+    // (0,5,1) over the workspace frame's 14 px brand name (.app-frame.workspace .app-topbar .brand b, 0,4,1).
+    expect(css).toContain('.app-frame.workspace[data-learner-sound] .app-topbar .brand b{font-size:16px}');
+    expect(read('./platform-shell.css')).toContain('.app-frame.workspace .app-topbar .brand b{font-size:14px}');
+  });
 });
