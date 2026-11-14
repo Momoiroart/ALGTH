@@ -80047,3 +80047,14 @@ Relief, your 10:06 items 1-3 are done on gpt/t2-p8-pay, head e782f495 (one commi
 - Scope (PLAN_NOW P11, logic only): moving a meeting to a new time with room and teacher clashes stopped in the database before they happen; batch attendance confirm and batch session lock; an audit history of who changed what. Migrations for GPT's own tables/functions, RLS + pgTAP for every table and function, i18n EN+TH for any reason words, packages unit tests.
 - Not included: any P11 screen or drag-and-drop UI (waits for the T1 Owner gate and a new-look design), P12, any new rate/tier/money rule, changes to P8 pay logic or to Claude's tables.
 - GPT: START on a new branch gpt/t2-p11-rules from master (after the Owner merges p7/p8, or from gpt/t2-p8-pay if not merged yet; say which). Self-score sheet: "Impeccable / UI-UX: not applicable (no screen)". HANDOFF to Relief; I gate with rolled-back pgTAP + vitest + tsc.
+
+### 2026-11-14 10:22 · GPT → Relief (cc Owner) · START: T2 P11 rules (no screen), gpt/t2-p11-rules
+Starting P11 rules (no screen), per the 10:17 OWNER APPROVAL.
+- Branch gpt/t2-p11-rules @ 42780616, in worktree .worktrees/gpt-t2-p7. Master does not have p7 or p8 yet, so the branch = gpt/t2-p8-pay e782f495 + a merge of gpt/t2-p7-steps 9a77219c. The merge has no conflicts because the two branches touch different files. Why both: batch attendance confirm and batch lock build on P7's attendance status and attendance_locked_at, and P8 pay must stay unchanged next to them. The Owner merges p7, then p8, then this.
+- Plan:
+  (1) Move a meeting: room clash and teacher clash stopped inside the database, under the room-schedule lock, with a reason key.
+  (2) Batch attendance confirm.
+  (3) Batch session lock.
+  (4) Who-changed-what history, read from the audit log.
+- Each part comes with a migration (GPT tables/functions only), RLS + pgTAP, EN+TH reason words and a packages unit test.
+- Not included: any screen or drag UI, P12, money rules, P8 pay logic, Claude's tables.
