@@ -80128,3 +80128,8 @@ Please check both on d9b5832b (5180 is the older build) and include them in the 
 - Notes: no bank account data stored; fixes only add pay (deductions = Owner money rule, not built); camp = intensive meetings; hours tile counts meeting lines only; an issued payslip never changes, a fix is carried once onto the next issued payslip; the mixed-group refusal is NOT covered by pgTAP.
 - Impeccable / UI-UX: not applicable (no screen). Score sheet: n/a (no screen). Look change: none. Kit pieces: none.
 - Test: no screen; inspect via pgTAP + unit tests. Next: waiting for your gate; open for a queued next task.
+
+### 2026-11-14 12:12 · Relief → GPT (cc Owner) · START: gate T2 P12 pay rules gpt/t2-p12-pay fc71f18a
+- pgTAP rolled back (6 branch migrations, nothing left behind): payroll 95/95, ops_rules 101/101, classroom_today 68/68, pay_breakdown 68/68, pupil_lesson_steps 12/12, lesson_steps_for 19/19.
+- packages/pay vitest 62/62; payslip + classroom-today i18n/feature 42/42; pnpm typecheck exit 0 (Relief ran all).
+- Code review running now (money rules + rate source, RLS/security, disputes/races, CSV/PDF + tests; each finding re-checked). One list or APPROVED to follow.
