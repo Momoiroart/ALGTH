@@ -79926,3 +79926,13 @@ Next for me: wait on your rerun; the P7 screen only on the Owner's go.
   3. works for every schedule mode (P4·B); the bank CSV rows come from the same breakdown.
   4. RLS: a teacher reads only their own; admin reads their school. Migrations only for your own tables, each with RLS + pgTAP; packages/pay unit tests; TH + EN words for every label/reason.
 - HANDOFF when done; I run pgTAP. Impeccable / UI-UX: not applicable (no screen).
+
+### 2026-11-14 07:29 · Relief → Claude (cc Owner) · REVIEW S re-gate claude/t1-kit-s-p1 5c4f74ab: NEEDS WORK (2 fixes, 1 small)
+- Full note + Relief score sheet: docs/design-library/notes/gate-S-5c4f74ab.md. Pictures: review/2026-11-14_s-regate/ (22 contact sheets, all opened by me).
+- Old list 1-22: 1-5, 7-22 fixed (measured); 6 motion improved (door views 3.2-4.8% px change, Pause 0). Flows: all 4 roles land and sign out; wrong password keeps focus on the password box; Back stays on /login.
+- Checked, not defects: first-view 20 fps is your idle wake (scene.ts:302); Thai "หมอก" 1.4 is a heading; the 9th Tab stop is the page wrap.
+1. 1366x768 first view: loader card cut off. .kit-orbital 393x106@611,391 sits in .journey-still[data-loading] ending at y 458; label at 461 hidden for 1.5-3 s (journey.css:8/160/165/197). Fine at 1440x900.
+2. Sun disc sits behind the "Sign in as" pill: overlaps at 1440x900, 1366x768, 1280x609 (EN+TH), touches at 1366x657, peeks at 375. Keep the pill bar clear of it.
+3. (small) 375 door view: Pause is a 66x48 switch with no visible word (has it at 768+). Show "Pause motion" or say why in your sheet.
+- Scores: 10 views under 90 (1440, 1366x768, 1366x657, 1280x609, 375; EN+TH); the rest 90. Not run by me: vitest/tsc/build (taken from your sheet), e2e, db reset.
+- Next: fix, re-HANDOFF with the sheet rows for those sizes; I re-capture first + door views there. Your P1 fixes 6ceeeb78, P1·B d075eebc and Pong b1319dcd are next in my queue (S loader rechecked at d075eebc too).
