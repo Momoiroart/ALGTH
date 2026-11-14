@@ -86,6 +86,11 @@ const HOLD_RUN_MS = 1500;
 export const CODE_RAIL = '(min-width: 1024px)';
 /** I1: from here a code step's game panel holds the 3D meadow (pysteps.css gives it the height; shorter keeps flat Wun). */
 export const CODE_SCENE = '(min-width: 1024px) and (min-height: 761px)';
+/** The lesson flow's three zones side by side (lesson-shell.css): from here a guess or answer step's cards sit in the
+ *  task zone's foot, right over the main button, as in mock/t1-lesson.png, and the step and its card scroll above them
+ *  (Relief 14 Nov P1 re-gate #2: a looked-back Guess hid every card under "More below" at 1440 and the second row at
+ *  1920). Shorter screens keep the cards in the scrolling body, so the step never shrinks to a sliver. */
+export const PIN_ANSWER = '(min-width: 1280px) and (min-height: 700px)';
 const NO_NOTES: ReadonlySet<string> = new Set();
 // The editor and Pyodide: their own lazy chunk (scripts/check-lesson-chunks.mjs proves the trace chunk never reaches them).
 const CodeTask = lazy(() => import('./pycode/CodeTask.tsx').then(module => ({ default: module.CodeTask })));
@@ -1047,6 +1052,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     if (flowOn && verdict && verdict !== was.verdict && was.view === view) verdictRef.current?.scrollIntoView?.({ block: 'nearest' });
   }, [flowOn, verdict, view]);
   const [traceFoot, setTraceFoot] = useState<HTMLDivElement | null>(null);
+  const pinWide = useMedia(PIN_ANSWER);
   // P1 rebuild (mock/t1-lesson.png, t1-lesson-phone.png): the step in three zones. Trace = the program and its line-by-line
   // run (a code step: the child's own editor), the controls at the zone's foot; Task = the step, the five-part card, the
   // answer and the dock with the one main button; Stage = Pong's scene with the result and Next lesson under it.
@@ -1083,12 +1089,34 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       {flowCode}
     </ZonePanel>
   ) : null;
+  const pinAnswer = pinWide && !!step && step.ask.kind !== 'code';
+  const flowAnswer = flowOn && step ? (
+    <div className="lf-answer" ref={taskRef} tabIndex={-1}>
+      {cardIsland && <section className={`hkico-island hkico-island-${step.ask.kind === 'code' ? 'code' : 'card'}`} aria-labelledby={`${id}-island-${step.id}`} data-mechanic={cardIsland.mechanic}>
+        <h3 id={`${id}-island-${step.id}`}>{cardIsland.title[locale]}</h3>
+        {cardLine && <p>{cardLine[locale]}</p>}
+      </section>}
+      {remind && <p className="py-remind" role="note"><span>{t.remind}</span><button type="button" className="trace-btn" onClick={() => markSeen('R')}>{t.introDone}</button></p>}
+      {isCode && past && cases && <p className="py-review-cases">{fill(t.reviewCases, { x: cases.passed, y: cases.total })}</p>}
+      {isCode && prevView && (shownDraft.answers[step.id]?.awarded ?? 0) > 0 && <p className="py-review-cases">{fill(t.pointsPrev, { n: shownDraft.answers[step.id]!.awarded })}</p>}
+      {step.ask.kind === 'choice'
+        ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={next => { setPicked(next); setVerdict(null); }} notes={why ? NO_NOTES : notes} locale={locale} t={t} disabled={busy || !!verdict?.correct || pendingPass || (past && !again)} order={order} judged={judged} marked={marked}/>
+        : step.ask.kind === 'console' && <>{markedText !== undefined && <div className="py-marked-lines"><h3>{t.shownTab}</h3><pre translate="no" lang="en" dir="ltr">{markedText}</pre></div>}<OutputConsole id={`${id}-${step.id}`} value={typed} onChange={value => { setTyped(value); setVerdict(null); }} t={t} disabled={busy || !!verdict?.correct || (past && !again)}/></>}
+      {!isCode && !past && !stuck && step.hint && !hintInPanel && <details className="py-step-hint"><summary><Lightbulb size={18} strokeWidth={2.25} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
+      {!isCode && past && !stuck && step.hint && <details className="py-hints"><summary>{t.stepHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
+      {again && <p className="py-again-note">{t.againNote}</p>}
+      {blocked && !past && <p className="py-past" role="note" data-gates><span>{blocks ? t.gatesFirstBlocks : t.gatesFirst}</span>{openGates(saved.answers).map(each => goTo(lesson.steps.indexOf(each)))}</p>}
+    </div>
+  ) : null;
   const taskZone = flowOn && step ? (
     <ZonePanel id={`${id}-task`} title={f.taskZone} icon={<ClipboardList size={20} strokeWidth={2.25}/>} more={f.moreBelow}
-      footer={<ActionDock label={f.dock} statusId={statusId} side={dockSide} status={dockStatus ?? dockTask}>
-        {isCode && <div className="py-bar-task" ref={setTaskBar}/>}
-        {mainButton}
-      </ActionDock>}>
+      footer={<>
+        {pinAnswer && <div className="lf-answer-pin">{flowAnswer}</div>}
+        <ActionDock label={f.dock} statusId={statusId} side={dockSide} status={dockStatus ?? dockTask}>
+          {isCode && <div className="py-bar-task" ref={setTaskBar}/>}
+          {mainButton}
+        </ActionDock>
+      </>}>
       <section ref={stepRef} className="lf-step-body" aria-labelledby={`${id}-step`}>
         {/* The heading names the step as its dot in the lesson bar does (P1: "Predict" under a "Guess" dot), and a guess says
             it earns no points on the count line, as the old player did, not as a loose line under the story. */}
@@ -1106,22 +1134,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         </TaskBrief>
         {introCard}
         {introLine ? introLineBox : introAgain}
-        <div className="lf-answer" ref={taskRef} tabIndex={-1}>
-          {cardIsland && <section className={`hkico-island hkico-island-${step.ask.kind === 'code' ? 'code' : 'card'}`} aria-labelledby={`${id}-island-${step.id}`} data-mechanic={cardIsland.mechanic}>
-            <h3 id={`${id}-island-${step.id}`}>{cardIsland.title[locale]}</h3>
-            {cardLine && <p>{cardLine[locale]}</p>}
-          </section>}
-          {remind && <p className="py-remind" role="note"><span>{t.remind}</span><button type="button" className="trace-btn" onClick={() => markSeen('R')}>{t.introDone}</button></p>}
-          {isCode && past && cases && <p className="py-review-cases">{fill(t.reviewCases, { x: cases.passed, y: cases.total })}</p>}
-          {isCode && prevView && (shownDraft.answers[step.id]?.awarded ?? 0) > 0 && <p className="py-review-cases">{fill(t.pointsPrev, { n: shownDraft.answers[step.id]!.awarded })}</p>}
-          {step.ask.kind === 'choice'
-            ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={next => { setPicked(next); setVerdict(null); }} notes={why ? NO_NOTES : notes} locale={locale} t={t} disabled={busy || !!verdict?.correct || pendingPass || (past && !again)} order={order} judged={judged} marked={marked}/>
-            : step.ask.kind === 'console' && <>{markedText !== undefined && <div className="py-marked-lines"><h3>{t.shownTab}</h3><pre translate="no" lang="en" dir="ltr">{markedText}</pre></div>}<OutputConsole id={`${id}-${step.id}`} value={typed} onChange={value => { setTyped(value); setVerdict(null); }} t={t} disabled={busy || !!verdict?.correct || (past && !again)}/></>}
-          {!isCode && !past && !stuck && step.hint && !hintInPanel && <details className="py-step-hint"><summary><Lightbulb size={18} strokeWidth={2.25} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
-          {!isCode && past && !stuck && step.hint && <details className="py-hints"><summary>{t.stepHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
-          {again && <p className="py-again-note">{t.againNote}</p>}
-          {blocked && !past && <p className="py-past" role="note" data-gates><span>{blocks ? t.gatesFirstBlocks : t.gatesFirst}</span>{openGates(saved.answers).map(each => goTo(lesson.steps.indexOf(each)))}</p>}
-        </div>
+        {!pinAnswer && flowAnswer}
         {!ladderInPanel && ladder}
       </section>
     </ZonePanel>

@@ -62,6 +62,11 @@
 .lf-answer { min-width: 0; border-radius: var(--radius-card); }
 .lf-answer > * + * { margin-top: 12px; }
 .lf-answer:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+/* Three zones side by side (PIN_ANSWER, PyStepsPlayer): a guess or answer step's cards sit in the task zone's foot, right
+   over the main button, as in mock/t1-lesson.png; the step and its card scroll above them (Relief 14 Nov P1 re-gate #2).
+   A tall answer (an open hint, many cards) scrolls inside its own band, so the step above always keeps some room. */
+.lf-answer-pin { max-height: 52dvh; padding: 12px 16px 4px; overflow-y: auto; overscroll-behavior: contain; }
+.lf-answer-pin > .lf-answer:focus-visible { outline-offset: -3px; }
 
 /* Stage zone: the frame fills the zone; Pong's scene fills the canvas, its words in a line under it. */
 .lf-stage { position: relative; display: flex; flex: 1; flex-direction: column; min-width: 0; min-height: 0; }
@@ -154,6 +159,9 @@
 .py-player[data-flow][data-flow][data-flow] .lesson-flow .py-choice li[data-judged] label { padding-inline-end: 48px; }
 /* Short one-line answer cards stand two to a row where each keeps 240 px, as in the mock; one per row where they do not. */
 .py-player[data-flow][data-flow][data-flow] .lesson-flow .py-choice[data-pairs] ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(240px, calc((100% - 12px) / 2))), 1fr)); column-gap: 12px; }
+/* In the task zone's foot the short cards pair up from 192 px, so five cards take three rows, not five, and the step above
+   keeps its room at 1366 and 1440 (P1 re-gate #2). */
+.py-player[data-flow][data-flow][data-flow] .lesson-flow .lf-answer-pin .py-choice[data-pairs] ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(192px, calc((100% - 12px) / 2))), 1fr)); }
 
 /* The task, kept in view in the dock while its card is scrolled away. */
 .lf-dock-task { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-align: start; }
