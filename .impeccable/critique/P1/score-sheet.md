@@ -1,86 +1,85 @@
-# P1 · HKICO lesson (3-zone workspace) · builder self-score sheet (Claude, 2026-11-14 12:45, rule 11 + rule 25 gate 1)
+# P1 · HKICO lesson (3-zone workspace) · builder self-score sheet (Claude, 2026-11-14 17:00, rule 11 + rule 25 gate 1)
 
-Round: fixes for Relief's gate `docs/design-library/notes/gate-P1-b1319dcd.md` (1-11 + minors) and the Owner's two items (Relief REQUEST 11:24: full width at 1920+, the win reveals the oasis).
+Round: fixes for Relief's gate `docs/design-library/notes/gate-P1-6c7a4f4e.md` (TEAM_CHAT 13:35, fixes 1-9), on `claude/t1-p1-fix`, head 523bf25f (the sheet commit sits on top).
+The 12:45 sheet (round 1, gate b1319dcd) is replaced by this one; its pictures stay in `capture/shots/` for before / after.
 
-Mock (opened): `docs/plan/pictures/mock/t1-lesson.png` (PC rows; stage look from `docs/plan/pictures/built/s-lesson-new.png`) and `docs/plan/pictures/mock/t1-lesson-phone.png` (375 rows; the 768 rows use the phone mock's stacking and the PC mock's top bar).
-Live pictures, all in `capture/shots/`:
-- `<size>-<lang>.png`: the Write step (step 5 of 6, "Question 7 of 8"), the step the demo student is on.
-- `<size>-<lang>-guess.png`: step 1 (Guess) looked back at from the lesson bar.
-- Taken on this tree: the Write pictures 11:52-11:54, the Guess pictures 12:20-12:21, and the 1366 Write pictures re-taken 12:21-12:22 after the short-screen fix.
-Scorer: Claude. I opened every one of the 20 pictures and both mocks myself.
-Captures press nothing but sign-in, Esc (tour) and a step dot (to look back). They never press Run, Check, Next or an answer, so they leave no data behind. The language is set in the browser only (localStorage), not saved to the profile.
+Mock (opened again this round): `docs/plan/pictures/mock/t1-lesson.png` (PC rows) and `docs/plan/pictures/mock/t1-lesson-phone.png` (768 and 375 rows; 768 uses the phone mock's stacking).
+Live pictures, all in `capture/shots/final/`, taken by `capture/final.mjs` at 523bf25f on http://127.0.0.1:5175 (demo.student.ready):
+- `<size>-<lang>.png`: the Write step (step 5 of 6, "Question 7 of 8"), where the demo student is.
+- `<size>-<lang>-guess.png`: step 1 (Guess) looked back at from its dot (at 375 the dot is hidden; the script clicks it the same way).
+Scorer: Claude. I opened every one of the 20 pictures and both mocks myself this round.
+Captures press nothing but sign-in, Esc (tour) and a step dot. They never press Run, Check, Save, Next or an answer, so they leave no data behind. The language is set in the browser only (localStorage).
 
-Measures (`capture/shots/measure.json`, `capture/shots/measure-guess.json`, probes in `capture/*.mjs`). In every view:
-- sideways scroll 0;
+## Measures (`capture/shots/final/measure.json`, all 20 views)
+- sideways scroll 0 (scrollWidth = screen width);
 - learner targets under 48 px: 0;
-- visible text under 16 px: 0 (`capture/smalltext.mjs`; Blockly's own SVG field text is the editor, a note only per the gate);
+- visible text under 16 px: 0 (Blockly's own SVG field text is the editor, a note only);
 - WebGL canvas present;
-- document height = screen height at 1920, 1440 and 1366 (no page scroll).
+- Guess counter "Step 1 of 6 · Guess" / "ขั้นที่ 1 จาก 6 · ทาย".
 
-Canvas (stage band 240-340, PLAN_NOW :119/:134). Corrected 14 Nov after Relief's P1 #2: the first sheet gave the canvas box,
-but Pong's line sat inside it, so the picture at 1366 Guess was only 186 EN / 194 TH (my "401 × 254" was the box, not the
-picture: wrong). Fix 2 moves the line to the top of the stage foot, so the canvas box is now all picture. Measured from the
-rendered 3D figure (`capture/stagetree.mjs`, `figure.stage3d` height = canvas height) and `capture/shots/fix2/measure.json`:
+| Size | Stage picture, Write | Stage picture, Guess | Dock height TH / EN | Goal strip | Blocks pass the edge |
+|---|---|---|---|---|---|
+| 1920x1080 | 488 × 340 | 577 × 340 | 164 / 163 | 73 | no |
+| 1440x900 | 359 × 340 TH, 359 × 313 EN | 425 × 305 TH, 425 × 296 EN | 164 / 163 | 73 | no |
+| 1366x768 | 339 × 270 TH, 339 × 252 EN | 401 × 244 TH, 401 × 240 EN | 164 / 163 | 73 | no |
+| 768x1024 | 702 × 323 | 702 × 323 | 100 / 99 | 73 | no |
+| 375x812 | 341 × 240 | 341 × 240 | 113 / 118 | 104 | yes (edge fade + arrow chip) |
 
-| Size | Write (picture) | Guess (picture, opened from its dot) |
-|---|---|---|
-| 1920 | 488 × 340 | 577 × 340 |
-| 1440 | 359 × 340 TH / 313 EN | 425 × 305 TH / 296 EN |
-| 1366 | 339 × 270 TH / 252 EN | 401 × 244 TH / 240 EN |
-| 768 | 702 × 323 | not re-measured (Guess dot) |
-| 375 | 341 × 240 | not re-measured (the dots are hidden at 375; fix 8) |
+Every stage picture is inside the 240-340 band (PLAN_NOW :119/:134).
 
-Dock height: 1366 EN 163 px (was 219), TH 164; 768 99 / 100; 375 147 EN / 113 TH.
+## Code checks
+- tsc 0 (at edfdd95a; 523bf25f changes only lesson-shell.css and its test).
+- ui vitest 178/178 at 523bf25f.
+- posn vitest 5967/5969 in the full run at edfdd95a; the 2 fails were time-outs under load and both files pass alone (85/85). 523bf25f touches no posn file.
+- web vitest 3466/3466 at b3f6c9ed; not rerun since (no web file changed in fix 9 or the dock fix).
 
-Code checks: `capture/checks-1314.log`: ui 172/172; posn 5962/5965 in the full run, the 3 failures time-outs under load that pass alone (stage + order 71/71, PyStepsPlayer 69/69); web 3462/3464, both failures fixed and rerun (62/62); tsc 0; vite build 0 (12:41).
-
-Looks shared by every view (written once, counted in each row):
-- Next lesson sits in the top bar as a locked button until the lesson is done, and in the verdict tray after success.
+## Looks shared by every view (written once, counted in each row)
 - 6 step dots against the mock's 4 (the lesson has 6 steps).
 - The task card is the kit TaskBrief (What to do + a 2 × 2 grid + "Show the steps"), not the mock's five chip rows.
 - The trace zone shows Blockly blocks for this Blockly lesson, not the mock's Python lines; the Boxes do the variable job.
-- Full width: the zones and the bar run edge to edge with 16 px gutters (Owner 11:24), not the kit's 1680 cap. See "1680 clash" below.
+- Full width with 16 px gutters (Owner 11:24), not the kit's 1680 cap. See "1680 clash".
+- From 1280 each zone is as tall as its content (fix 5), so a short zone ends early and the paper shows below it, instead of an empty panel inside it.
 
 | Screen | Size | Lang | Mock picture (path) | Live picture (path) | What is wrong (written before the score) | Score /100 |
 |---|---|---|---|---|---|---|
-| P1 Write | 1920x1080 | EN | docs/plan/pictures/mock/t1-lesson.png | capture/shots/1920x1080-en.png | Shared looks. Pong is big and side-on; the trail line reads "Finish 1 more step and Pong reaches the oasis." The stage band stops at 340, so the stage foot has about 280 px of empty paper. The hint panel ends at "More below". | 91 |
-| P1 Write | 1920x1080 | TH | docs/plan/pictures/mock/t1-lesson.png | capture/shots/1920x1080-th.png | Shared looks. About 130 px of paper between the camp-board text and the dock in the middle zone. The welcome buttons sit on one row. Stage foot as EN. | 90 |
-| P1 Write | 1440x900 | EN | docs/plan/pictures/mock/t1-lesson.png | capture/shots/1440x900-en.png | Shared looks. Blocks are scaled to 0.75 (about 12 px field text; the + button restores) so the whole "with message" line shows. The task card is cut, with "More below". | 90 |
-| P1 Write | 1440x900 | TH | docs/plan/pictures/mock/t1-lesson.png | capture/shots/1440x900-th.png | Shared looks. As EN. The heading wraps "เขียน / โปรแกรม". | 90 |
-| P1 Write | 1366x768 | EN | docs/plan/pictures/mock/t1-lesson.png | capture/shots/1366x768-en.png | Shared looks. Back is an icon-only chevron (its name kept for screen readers). The welcome note's two buttons share one row. The task card shows "What to do" and the whole line "Print n, add 5 to it, then print n again."; the rest is under "More below". The verdict "Your screen matches…" and the hint tabs are cut under "More below". Blocks scaled. | 90 |
-| P1 Write | 1366x768 | TH | docs/plan/pictures/mock/t1-lesson.png | capture/shots/1366x768-th.png | Shared looks. As EN; the task line "พิมพ์ n เพิ่ม n อีก 5 แล้วพิมพ์ n อีกครั้ง" shows whole. | 90 |
-| P1 Write | 768x1024 | EN | docs/plan/pictures/mock/t1-lesson-phone.png | capture/shots/768x1024-en.png | Shared looks. The app header shows above the lesson bar (the mock has only the lesson bar). Dots are numbers only. Blockly ends at "More below". The welcome row passes under the fixed dock when scrolled. | 90 |
-| P1 Write | 768x1024 | TH | docs/plan/pictures/mock/t1-lesson-phone.png | capture/shots/768x1024-th.png | Shared looks. As EN. | 90 |
-| P1 Write | 375x812 | EN | docs/plan/pictures/mock/t1-lesson-phone.png | capture/shots/375x812-en.png | Shared looks. App header above the lesson bar. "Got 8/13" wraps. The "prompt for" block runs past the workspace's right edge (a phone keeps full block size and the workspace scrolls; 0.75 would still be 310 px over). The dock is 147 px. | 90 |
-| P1 Write | 375x812 | TH | docs/plan/pictures/mock/t1-lesson-phone.png | capture/shots/375x812-th.png | Shared looks. As EN; the dock is 113 px. | 90 |
-| P1 Guess | 1920x1080 | EN | docs/plan/pictures/mock/t1-lesson.png | capture/shots/1920x1080-en-guess.png | Shared looks. About 200 px of paper above and below the waiting panel in the trace zone. Answer card B is cut under "More below". Stage foot empty (about 250 px). The oasis glimpse shows its palms. | 90 |
-| P1 Guess | 1920x1080 | TH | docs/plan/pictures/mock/t1-lesson.png | capture/shots/1920x1080-th-guess.png | Shared looks. As EN. | 90 |
-| P1 Guess | 1440x900 | EN | docs/plan/pictures/mock/t1-lesson.png | capture/shots/1440x900-en-guess.png | Shared looks. The verdict reason sits on one line. The task card is cut under "More below". | 91 |
-| P1 Guess | 1440x900 | TH | docs/plan/pictures/mock/t1-lesson.png | capture/shots/1440x900-th-guess.png | Shared looks. The reason wraps to 2 lines (Thai line height 1.6). Task card cut as EN. | 90 |
-| P1 Guess | 1366x768 | EN | docs/plan/pictures/mock/t1-lesson.png | capture/shots/1366x768-en-guess.png | Shared looks. The current dot shows "1" without its name. The reason is cut behind the stage's "More below". "Show the steps" fades under "More below". | 90 |
-| P1 Guess | 1366x768 | TH | docs/plan/pictures/mock/t1-lesson.png | capture/shots/1366x768-th-guess.png | Shared looks. Current dot "1" without "ทาย". The steps show with the "Have / Done when" headings. Reason cut as EN. | 90 |
-| P1 Guess | 768x1024 | EN | docs/plan/pictures/mock/t1-lesson-phone.png | capture/shots/768x1024-en-guess.png | Shared looks. App header above the lesson bar. See it run sits just above the task. The dock holds Answer again + Go to the next step. | 90 |
-| P1 Guess | 768x1024 | TH | docs/plan/pictures/mock/t1-lesson-phone.png | capture/shots/768x1024-th-guess.png | Shared looks. As EN. | 90 |
-| P1 Guess | 375x812 | EN | docs/plan/pictures/mock/t1-lesson-phone.png | capture/shots/375x812-en-guess.png | Shared looks. "Step 1 of 6 · Guess". The dock line repeats the question. The "Looking back" panel sits under the dock until scrolled. | 90 |
-| P1 Guess | 375x812 | TH | docs/plan/pictures/mock/t1-lesson-phone.png | capture/shots/375x812-th-guess.png | Shared looks. "ขั้นที่ 1 จาก 6 · ทาย". As EN. | 90 |
+| P1 Write | 1920x1080 | EN | docs/plan/pictures/mock/t1-lesson.png | capture/shots/final/1920x1080-en.png | Shared looks. The welcome note wraps "Go to Fix" to a second row, so "Pong's camp board" text sits under "More below". The hint panel shows "Hint 1: the idea" and its first line, the rest under "More below". About 270 px of paper under the stage card. | 90 |
+| P1 Write | 1920x1080 | TH | docs/plan/pictures/mock/t1-lesson.png | capture/shots/final/1920x1080-th.png | Shared looks. Everything shows (camp board, hint 1 line, dock); no "More below". About 300 px of paper under the stage card. | 91 |
+| P1 Write | 1440x900 | EN | docs/plan/pictures/mock/t1-lesson.png | capture/shots/final/1440x900-en.png | Shared looks. The task card ends at "You have / Done when" first lines, the rest under "More below". The hint panel and the Pong card's last line ("reaches the oasis") are cut under "More below". Blocks scaled to fit (field text about 12 px, the editor's own). | 90 |
+| P1 Write | 1440x900 | TH | docs/plan/pictures/mock/t1-lesson.png | capture/shots/final/1440x900-th.png | Shared looks. As EN. The welcome text wraps "เขียน / โปรแกรม" beside its button. The Pong card shows its trail dots. | 90 |
+| P1 Write | 1366x768 | EN | docs/plan/pictures/mock/t1-lesson.png | capture/shots/final/1366x768-en.png | Shared looks. Back is an icon-only chevron (named for screen readers). The task shows the whole "What to do" line and "Show the steps"; the grid is under "More below". Hint text and the Pong card's last line cut under "More below". Blockly's own recenter button sits over the end of the long "with message" block. | 90 |
+| P1 Write | 1366x768 | TH | docs/plan/pictures/mock/t1-lesson.png | capture/shots/final/1366x768-th.png | Shared looks. As EN; the task line "พิมพ์ n เพิ่ม n อีก 5 แล้วพิมพ์ n อีกครั้ง" shows whole. Blockly's recenter button over the "n?" end of the long block. | 90 |
+| P1 Write | 768x1024 | EN | docs/plan/pictures/mock/t1-lesson-phone.png | capture/shots/final/768x1024-en.png | Shared looks. The kit bar is the only bar (fix 8): ticks for done steps, "5 Write" named. The welcome note sits on top. The editor ends at "More below"; the task card starts at y 750 and the stage is below the fold (phone order: trace, task, stage). | 90 |
+| P1 Write | 768x1024 | TH | docs/plan/pictures/mock/t1-lesson-phone.png | capture/shots/final/768x1024-th.png | Shared looks. As EN ("5 เขียน"). | 90 |
+| P1 Write | 375x812 | EN | docs/plan/pictures/mock/t1-lesson-phone.png | capture/shots/final/375x812-en.png | Shared looks. Counter "Step 5 of 6 · Write" in the bar. Goal strip 104 px, name over box, one row. The long block passes the editor's edge: the edge fades and an arrow chip shows (fix 9). Dock 118 px, status beside the main button on 2 lines. | 90 |
+| P1 Write | 375x812 | TH | docs/plan/pictures/mock/t1-lesson-phone.png | capture/shots/final/375x812-th.png | Shared looks. As EN; dock 113 px. The editor ends at "เลื่อนลงดูต่อ" right above the dock. | 90 |
+| P1 Guess | 1920x1080 | EN | docs/plan/pictures/mock/t1-lesson.png | capture/shots/final/1920x1080-en-guess.png | Shared looks. The looked-back view adds the "Looking back" bar, so answer cards C and D are cut under "More below" (the right card C shows only its green top) while about 380 px of paper sits under the trace zone. A first visit has no such bar (not captured: the demo student is past it). | 90 |
+| P1 Guess | 1920x1080 | TH | docs/plan/pictures/mock/t1-lesson.png | capture/shots/final/1920x1080-th-guess.png | Shared looks. As EN. | 90 |
+| P1 Guess | 1440x900 | EN | docs/plan/pictures/mock/t1-lesson.png | capture/shots/final/1440x900-en-guess.png | Shared looks. The task card's grid ends under "More below" (cards below it). The Pong card's last line is cut under the stage's "More below". About 190 px of paper under the trace zone. | 90 |
+| P1 Guess | 1440x900 | TH | docs/plan/pictures/mock/t1-lesson.png | capture/shots/final/1440x900-th-guess.png | Shared looks. As EN; the reason wraps to 2 lines (Thai line height 1.6). The Pong card is cut under the stage's edge. | 90 |
+| P1 Guess | 1366x768 | EN | docs/plan/pictures/mock/t1-lesson.png | capture/shots/final/1366x768-en-guess.png | Shared looks. "1 Guess" named in the bar (fix 7). The grid is under "More below". The Pong card is under the stage's "More below". About 70 px of paper under the trace zone. | 90 |
+| P1 Guess | 1366x768 | TH | docs/plan/pictures/mock/t1-lesson.png | capture/shots/final/1366x768-th-guess.png | Shared looks. As EN ("1 ทาย"); the grid's first row shows. | 90 |
+| P1 Guess | 768x1024 | EN | docs/plan/pictures/mock/t1-lesson-phone.png | capture/shots/final/768x1024-en-guess.png | Shared looks. "1 Guess" named, ticks for done steps. See it run sits under the blocks; the task, story and "Looking back" bar follow; the grid runs under the dock until scrolled. | 90 |
+| P1 Guess | 768x1024 | TH | docs/plan/pictures/mock/t1-lesson-phone.png | capture/shots/final/768x1024-th-guess.png | Shared looks. As EN ("1 ทาย"). | 90 |
+| P1 Guess | 375x812 | EN | docs/plan/pictures/mock/t1-lesson-phone.png | capture/shots/final/375x812-en-guess.png | Shared looks. "Step 1 of 6 · Guess". The dock status keeps both its lines beside "Answer again" (523bf25f; it was cut to "What is the expected…"). | 90 |
+| P1 Guess | 375x812 | TH | docs/plan/pictures/mock/t1-lesson-phone.png | capture/shots/final/375x812-th-guess.png | Shared looks. "ขั้นที่ 1 จาก 6 · ทาย"; the dock status fits one line. | 90 |
 
-## Owner items (Relief REQUEST 11:24), before / after
-1. **Fill the screen at 1920 and wider.** Before (d9b5832b, bar and zones capped): `capture/shots/before/1920x1080-en.png`, `-th.png`, `-en-guess.png`. After: `capture/shots/after-width/1920x1080-en.png` / `-th.png`, `2000x1100-en/th.png`, `2560x1440-en/th.png` (plus 1440 EN and 375 TH to show nothing else moved). Measured: zones 1888 / 1968 / 2528 wide at 1920 / 2000 / 2560 (16 px each side); sideways scroll 0.
-2. **The win reveals the oasis.** The oasis sits at the trail's end, so a win on a step before the last only moved Pong along and showed nothing of it. Now:
-   - (a) each finished step grows more of the oasis in, before Pong gets there: the palms one by one, then the grass (the glimpse = share of the trail walked);
-   - (b) after each win the camera looks ahead to it, holds, and comes back to Pong (`capture/shots/peek/1920x1080-en-00.png` shows the palms, `-06.png` is back on Pong; frames 00-19 + `-full.png`, TH too);
-   - (c) the trail card says which step does it: "2 more steps to the oasis. Each one you finish shows more of it." / "Finish 1 more step and Pong reaches the oasis." (TH: "ทำอีก 1 ข้อ ป๋องก็ถึงโอเอซิสแล้ว");
-   - (d) the lesson's last win walks Pong in and the water fills (the existing found-oasis reveal; not captured, a real finish writes data). Calm and instant trails show the trail at once with no glimpse, cheer or look-again (desert3d.ts, test).
-The effects the Owner liked are unchanged.
+## Relief 13:35 fix list, before / after (before = `review/2026-11-14_p1-regate-6c7a4f4e/`, Relief's; after = `capture/shots/final/` and the fix folders)
+1. Check named on screen: 4dcb5230 (TEAM_CHAT 14:25), pictures `capture/shots/fix1/`.
+2. 1366 Guess picture 240 EN / 244 TH (was 186 / 194): 92cf37b1 (14:38), table above.
+3. + 4. 375 Sign out 48 × 48; brand 16 px: 8f9e9f75 (14:43), `capture/shots/fix3/`.
+5. + 6. Zones sized to content, answer cards in pairs, trail card below the verdict, short-PC task line: a834450b (15:31). Still open: the 1920 Guess look-back cut above.
+7. Current dot named at 1024-1366: 35f2cf74 (14:54), `capture/shots/fix7/`.
+8. Kit bar alone at 768/375, ticks + named dot, welcome note on top, Next lesson out of the bar below 1024, foot gap 9-17 px: b3f6c9ed (16:05), `capture/shots/fix8/`.
+9. 375 goal strip 136 → 104, dock 147 → 118, edge fade + arrow chip: edfdd95a (16:29), `capture/shots/fix9/`; plus 523bf25f (375 Guess dock status keeps its 2 lines).
+Minors (calm 10 s tour popup over the code zone, sun disc behind the wait card, en-2000 peek return): not changed this round.
 
-## 1680 clash (flag for Relief and the Owner)
-PLAN_NOW :111, design.md :209 and gate fix 4 say the top bar stops at 1680. The Owner's 11:24 word asks the lesson to fill the screen. I followed the Owner: the bar and zones run full width with 16 px gutters (at 1920 the kit top bar's content is 1693 EN / 1728 TH). PLAN_NOW and design.md need the Owner's word to change; until then this is an open clash, not a silent change. The 240-340 stage band is kept.
+## 1680 clash (flag for Relief and the Owner, unchanged)
+PLAN_NOW :111, design.md :209 and the first gate's fix 4 say the top bar stops at 1680. The Owner's 11:24 word asks the lesson to fill the screen; Relief's 13:35 gate counted that met. PLAN_NOW and design.md still need the Owner's word to change.
 
 ## Not checked
-- the stepper motion clip;
-- the dark theme;
-- the finished-lesson tray and the final oasis walk (a real finish writes data);
-- a wrong Check (writes data);
-- the admin-only sizes 1366×657, 1280×609, 1536×753 and 110% (P1 is a learner screen).
+- 2000 and 2560 wide this round (checked in round 1 and by Relief at 6c7a4f4e; fix 5 changed zone heights since);
+- a first-visit Guess (no "Looking back" bar), the stepper motion clip, the dark theme;
+- the finished-lesson tray and the final oasis walk, a wrong Check (both write data);
+- the admin-only sizes (P1 is a learner screen).
 
-Lowest row: 90 (most rows). Nothing below 90. What keeps rows at 90: empty stage foot under the 340 band at 1920, content behind "More below" at 1366 and 1440, the app header at 768 and 375, and the nameless current dot at 1366 Guess.
+Lowest row: 90. Nothing below 90. What keeps rows at 90: content behind "More below" at 1440 and 1366 (and 1920 EN Write, 1920 Guess look-back) while short zones leave paper below them; Blockly's recenter button over the long block at 1366; the stage below the fold at 768.

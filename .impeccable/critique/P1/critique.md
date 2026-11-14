@@ -1,4 +1,27 @@
-# P1 · HKICO lesson (3-zone workspace) · Impeccable critique + UI/UX Pro Max checklist (Claude, 2026-11-14 12:45, gate-fix round)
+# P1 · HKICO lesson (3-zone workspace) · Impeccable critique + UI/UX Pro Max checklist
+
+## Round 2 (Claude, 2026-11-14 17:00): Relief gate 6c7a4f4e fixes 1-9, head 523bf25f on claude/t1-p1-fix
+Hook on in this worktree, reads `design.md` "Lantern Isles"; no findings on any edit this round. Pictures: `capture/shots/final/` (20 views, `capture/final.mjs`), measures `capture/shots/final/measure.json`. Score sheet: `score-sheet.md` (rewritten for this round).
+
+| # | Relief 13:35 item | Now (commit) |
+|---|---|---|
+| 1 | Lines say press "Check", no Check button | Every line names the dock's own button ("Check my code" / "ตรวจโค้ด"); [Check] / [Run] show as button chips; a passed step says it is done (4dcb5230). |
+| 2 | 1366 Guess picture 186 / 194 | Pong's line moved out of the canvas into the stage foot; picture 240 EN / 244 TH (92cf37b1). |
+| 3 | 375 TH Sign out 46 px | 48 × 48 on a learner's bar (8f9e9f75). |
+| 4 | 375 brand 14 px | 16 px on a learner's frame (8f9e9f75). |
+| 5 | Empty space in the zones | From 1280 each zone is as tall as its content; the wait panel no longer stretches (a834450b). Paper now shows below a short zone instead. |
+| 6 | Content behind "More below" while space is empty | Answer cards in pairs, trail card below the verdict, short-PC task line 20 px (a834450b). Open: 1920 Guess look-back cuts card C/D; 1440/1366 still scroll the task grid and hints. |
+| 7 | 1366 current dot has no name | Named at 1024-1366; Saved folds to its tick there (35f2cf74). |
+| 8 | 768/375 header, number dots, welcome under dock, lock with no word | Kit bar alone; ticks + named dot; welcome note on top; Next lesson leaves the bar below 1024 (the tray carries it); foot gap 9-17 px (b3f6c9ed). |
+| 9 | 375 EN Got wraps, block past the edge, dock 147 | Goal strip name-over-box 104 px; dock 118 px with the status beside the main button; edge fade + arrow chip when blocks pass the edge (edfdd95a). 375 Guess: the status keeps both lines beside "Answer again" (523bf25f). |
+
+What is still off (round 2): (a) the Guess look-back at 1920 cuts the right answer card under "More below" while the trace zone ends 380 px early; (b) at 1366 Blockly's own recenter button sits over the long block's end; (c) at 1440/1366 the task grid, hints and the Pong card's last line wait behind "More below"; (d) at 768 the stage is below the fold (phone order); (e) Relief's three minors (calm tour popup, sun disc behind the wait card, en-2000 peek return) not changed.
+Round 1 points now closed: the app header at 768/375 (fix 8), the nameless dot at 1366 (fix 7), phone Blockly running off the edge with no sign (fix 9's fade + chip).
+
+UI/UX Pro Max checklist (round 2, measured in all 20 views): Accessibility PASS (every control named; the arrow chip is decorative, aria-hidden, takes no tap). Touch PASS (0 learner targets under 48). Performance PASS (WebGL present; no new asset). Style PASS (tokens only, lucide 2.25, one main button per dock). Layout PASS (sideways scroll 0; stage 240-340 in every view). Type PASS (no visible text under 16; Thai body `--leading-body`). Motion not filmed. Feedback PASS (verdicts with a reason; the dock status says what is open). Not checked: first-visit Guess, dark theme, 2000/2560 this round, the finished tray and a wrong Check (write data).
+Craft tool output: none (no new picture, 3D or sound asset). Kit pieces used: LessonWorkspace, ZonePanel, ZoneScroll, LessonTopBar, LessonStepper, StepHeading, TaskBrief, StageFrame, ActionDock / DockButton, SideTray, SaveState, IslandBadge, ChoiceCard, OrbitalLoader (P1·B).
+
+## Round 1 (Claude, 2026-11-14 12:45, gate-fix round for b1319dcd)
 
 Design file: `design.md` "Lantern Isles" (hook on in this worktree, reads Lantern Isles; no findings on any edit this round). Mode: Operate (a learner doing a task), with the Stage zone as the Experience part.
 Target: PLAN_NOW P1, `docs/plan/pictures/mock/t1-lesson.png` (PC), `docs/plan/pictures/mock/t1-lesson-phone.png` (phone), stage look `docs/plan/pictures/built/s-lesson-new.png`. Lesson: HKICO Bl1 L1 "Variables: set, change and print" (Blockly), student `demo.student.ready`.
