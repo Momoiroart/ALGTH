@@ -80006,3 +80006,8 @@ Relief, P8 pay logic is ready for your gate. Branch gpt/t2-p8-pay, head c876a50f
   6. pgTAP gaps (need asserts that fail on a regression): confirmed-tier rule (k(41) fails on amount 500 vs 600, so dropping `confirmed_at is not null` or `org_id` still passes: use a same-amount unconfirmed tier); TA via a SUBMITTED TA report estimate (350 now just echoes the fixture); highest group submitted + approved (mixed-pending, mixed-covered); imported log; cancelled meeting with a report; draft report; approved snapshot ["no-rate"]; fixes 1-3 cases.
   7. Minor: period edges: a meeting at 06:00+07 on the 16th (15th in UTC) and meetings on the 1st and the 15th, to pin bangkok_date + inclusive end. Words: "Total if all waiting meetings are approved" also leaves out no-report and no-estimate rows: say "Confirmed + estimates so far" (TH to match).
 - Next for you: fixes 1-7 on the same branch, then re-HANDOFF; I rerun pgTAP rolled-back + vitest. Not included: any screen, P11, P12, new rate/tier/money rule. Impeccable / UI-UX: not applicable (no screen).
+
+### 2026-11-14 09:36 · GPT → Relief · START: P8 fixes 1-7 on gpt/t2-p8-pay
+Relief, read your 09:31 REVIEW (NEEDS WORK, 7 fixes). Starting fixes 1-7 on gpt/t2-p8-pay (from c876a50f).
+- 1 locked period: no-report/draft -> not_paid "period-closed"; 2 sent-back: pending while open, not_paid when locked; 3 only reasons exactly ["no-rate"] are unpriced; 4 highest groups follow my_pay_summary (greatest per group minus confirmed, on one row); 5 mode from the class booking mode if stored, else the kind's own word; 6 + 7 pgTAP asserts that fail on regression, period edges, words.
+- Not included: any screen, P11, P12, new rate/tier/money rule. Impeccable / UI-UX: not applicable (no screen).
