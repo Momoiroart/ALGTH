@@ -29,6 +29,8 @@ export function logbookCopy(locale: Locale): LookupCopy {
       yourPick: 'ที่เลือก',
       next: 'รอบต่อไป',
       again: 'เล่นอีกรอบ',
+      nextShort: 'ต่อไป',
+      againShort: 'อีกรอบ',
       coin: '+5',
       coinName: 'ได้ 5 เหรียญในเกม',
       coins: (n) => `${n} เหรียญ`,
@@ -44,6 +46,8 @@ export function logbookCopy(locale: Locale): LookupCopy {
       yourPick: 'Your pick',
       next: 'Next round',
       again: 'Play again',
+      nextShort: 'Next',
+      againShort: 'Again',
       coin: '+5',
       coinName: '5 game coins',
       coins: (n) => `${n} coins`,
@@ -77,11 +81,11 @@ export function logbookRounds(locale: Locale, examOpen: boolean): LookupRound[] 
         ? 'Python ต้องใช้ kite.sail จะอ่านจากที่ไหน แตะการ์ดที่ถูกเลย'
         : 'Python needs kite.sail. Where does it read it? Tap that card.',
       right: th
-        ? "เปิดสมุดก่อน! kite มี sail ของตัวเอง เลยไม่ต้องดูกระดาน ได้ 'red'"
-        : "Logbook first! kite has its own sail, so the board's 'white' is covered: 'red'.",
+        ? "เปิดสมุดก่อน! kite มี sail ของตัวเองคือ 'red' เลยไม่ต้องดูกระดาน"
+        : "Logbook first! kite has its own sail: 'red'. The board's 'white' is skipped.",
       wrong: th
-        ? "อืม ป๋\u2060อ\u2060งเปิดสมุดก่อนเสมอ kite มี sail ของตัวเองคือ 'red' กระดานจะถูกอ่านก็ต่อเมื่อสมุดไม่มีชื่อนั้น"
-        : "Hmm, logbook first, always. kite has its own sail: 'red'. The board is only for names the logbook lacks.",
+        ? "อืม เปิดสมุดก่อนเสมอนะ kite มี sail ของตัวเองคือ 'red' ไม่ต้องไปดูกระดาน"
+        : "Hmm, logbook first, always! kite has its own sail: 'red'. No board needed.",
       result: "kite.sail → 'red'",
     },
     {
@@ -96,8 +100,8 @@ export function logbookRounds(locale: Locale, examOpen: boolean): LookupRound[] 
         ? 'ในสมุดไม่มี wheels ป๋\u2060อ\u2060งเลยไปอ่านกระดานรวม ได้ 3'
         : 'No wheels in the logbook, so I read the shared board: 3.',
       wrong: th
-        ? 'เปิดสมุดก่อนจริง แต่สมุดไม่มี wheels ป๋\u2060อ\u2060งเลยเดินต่อไปที่กระดานรวม ได้ 3'
-        : 'Logbook first, yes, but it has no wheels. So I walk on to the shared board: 3.',
+        ? 'เปิดสมุดก่อนจริง แต่สมุดไม่มี wheels ป๋\u2060อ\u2060งเลยเดินต่อไปกระดาน ได้ 3'
+        : 'Logbook first, but it has no wheels. So I walk on to the board: 3.',
       result: 'kite.wheels → 3',
     },
     {
@@ -109,16 +113,17 @@ export function logbookRounds(locale: Locale, examOpen: boolean): LookupRound[] 
         ? 'ข้อสอบจริง: obj.dis() พิมพ์ self.ans แล้ว Python อ่าน ans จากที่ไหน'
         : 'The real exam: obj.dis() prints self.ans. Where does Python read ans?',
       right: th
-        ? 'เปิดสมุดก่อน! สมุดไม่มี ans เพราะไม่มีใครเรียก cal() ป๋\u2060อ\u2060งเลยอ่านกระดาน ได้ 0'
-        : 'Logbook first! No ans in it, because cal() is never called. So I read the board: 0.',
+        ? 'เปิดสมุดก่อน! ไม่มี ans เพราะไม่มีใครเรียก cal() ป๋\u2060อ\u2060งเลยอ่านกระดาน ได้ 0'
+        : 'Logbook first! No ans there: cal() is never called. So I read the board: 0.',
       wrong: th
-        ? 'สมุดของ obj มีแค่ fir กับ sen ไม่มี ans เพราะไม่มีใครเรียก cal() ป๋\u2060อ\u2060งเลยอ่านกระดาน ได้ 0'
-        : "obj's logbook has fir and sen, but no ans: cal() is never called. So I read the board: 0.",
+        ? 'สมุดของ obj ไม่มี ans เพราะไม่มีใครเรียก cal() ป๋\u2060อ\u2060งเลยอ่านกระดาน ได้ 0'
+        : "obj's logbook has no ans: cal() is never called. So I read the board: 0.",
+      // As in the Owner-approved P2 picture. On a phone the short Next label and Pong's measured stand keep it clear.
       result: th ? 'obj.dis() พิมพ์ 0' : 'obj.dis() prints 0',
       locked: !examOpen,
       lockLine: th
-        ? 'รอบที่ 3 คือข้อสอบจริง (ข้อท้าทาย) จะเปิดเมื่อตอบข้อท้าทายถูก หรือกดดูเฉลยแล้ว จะได้ไม่บอกคำตอบล่วงหน้า'
-        : 'Round 3 is the real exam question. It opens once you get the Challenge right or see its answer, so it never gives the answer away.',
+        ? 'รอบที่ 3 คือข้อสอบจริง จะเปิดเมื่อตอบข้อท้าทายถูก หรือดูเฉลยแล้ว'
+        : 'Round 3 is the real exam. It opens when the Challenge is right or shown.',
     },
   ];
 }

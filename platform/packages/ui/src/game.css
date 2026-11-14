@@ -4,19 +4,21 @@
 
 /* --pong is one fixed box for Pong (cqh of the game), so he keeps his size through ask, walk, right and wrong; the yard
    reserves it, less the --tuck the lane reaches up under the cards (Relief 14 Nov P2 #13). */
-.kit-game { --pong: clamp(64px, 23cqh, 120px); --tuck: 18px; container-type: size; position: relative; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 6px; height: 100%; padding: 8px 12px 8px; overflow: auto; background: var(--island-desert-soft); color: var(--color-ink); font-family: var(--font-body); }
+.kit-game { --pong: clamp(64px, 23cqh, 120px); --tuck: 18px; container-type: size; position: relative; display: grid; grid-template-rows: auto 1fr auto; gap: 6px; height: 100%; padding: 8px 12px 8px; overflow: auto; background: var(--island-desert-soft); color: var(--color-ink); font-family: var(--font-body); }
 .kit-game[hidden] { display: none; }
 
-.kit-game-chips { display: flex; align-items: center; gap: 6px; min-width: 0; overflow: hidden; white-space: nowrap; }
+/* min-height: min-content: a grid item that hides its overflow may shrink to 0, and a tall card row squeezed the chips
+   (375 TH wrong, round 3 self-score: the chip tops were cut). */
+.kit-game-chips { display: flex; align-items: center; gap: 6px; min-width: 0; min-height: min-content; overflow: hidden; white-space: nowrap; }
 .kit-game-chip { flex: none; padding: 2px 10px; border: 1px solid var(--edge-card); border-radius: var(--radius-chip); background: var(--color-surface); font-size: var(--type-body); font-weight: 700; line-height: 1.5; }
 .kit-game-chip[data-kind=title] { border-color: var(--color-ink); }
 .kit-game-chip[data-kind=coins] { border-color: var(--island-desert); color: var(--island-desert-ink); animation: kit-game-in var(--duration-enter) var(--ease-out) both; }
 @container (max-width: 360px) { .kit-game-chip[data-kind=title] { display: none; } }
 
 /* Logbook (1) and board (2) on top, the yard across the bottom. The gap between the cards is where Pong's walk crosses. */
-.kit-game-field { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: max-content minmax(calc(var(--pong) - var(--tuck)), 1fr); column-gap: clamp(20px, 12cqw, 56px); row-gap: 4px; min-height: 0; padding-top: 16px; }
+.kit-game-field { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: max-content minmax(calc(var(--pong) - var(--tuck)), 1fr); column-gap: clamp(20px, 12cqw, 56px); row-gap: 4px; padding-top: 16px; }
 
-.kit-game-card { position: relative; z-index: 1; display: grid; align-content: start; gap: 2px; min-width: 0; min-height: 48px; margin: 0; padding: 14px 10px 8px; border: 2px solid var(--edge-strong); border-radius: var(--radius-control); background: var(--color-surface); box-shadow: var(--e1); color: var(--color-ink); font: inherit; text-align: start; cursor: pointer; touch-action: manipulation; transition: border-color var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out), transform var(--duration-quick) var(--ease-out); }
+.kit-game-card { position: relative; z-index: 1; display: grid; align-content: start; gap: 2px; min-width: 0; min-height: 48px; margin: 0; padding: 18px 10px 8px; border: 2px solid var(--edge-strong); border-radius: var(--radius-control); background: var(--color-surface); box-shadow: var(--e1); color: var(--color-ink); font: inherit; text-align: start; cursor: pointer; touch-action: manipulation; transition: border-color var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out), transform var(--duration-quick) var(--ease-out); }
 .kit-game-card[data-side=shared] { border-color: var(--island-desert); }
 .kit-game-card:not([aria-disabled], [data-closed]):hover { border-color: var(--color-primary); transform: translateY(-2px); box-shadow: var(--e2); }
 .kit-game-card:not([aria-disabled], [data-closed]):active { transform: scale(.97); }
@@ -30,17 +32,22 @@
 /* The look order: 1 = the object's own logbook, 2 = the shared board. */
 .kit-game-mark { position: absolute; top: -12px; inset-inline-end: -8px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-primary); color: var(--color-on-primary); font-family: var(--font-display); font-size: var(--type-body); font-weight: 800; line-height: 1; }
 .kit-game-card[data-side=shared] .kit-game-mark { background: var(--island-desert-ink); }
-/* The child's pick sits on the card's top edge, so it never pushes the rows down. */
-.kit-game-pick { position: absolute; top: -16px; inset-inline-start: 8px; padding: 0 8px; border: 2px solid var(--color-surface); border-radius: var(--radius-chip); background: var(--color-primary); color: var(--color-on-primary); font-size: var(--type-body); font-weight: 800; line-height: 1.5; animation: kit-game-in var(--duration-quick) var(--ease-out) both; }
+/* The child's pick sits on the card's top edge (12 px out, 12 px in), clear of the title under it: the card's top padding
+   keeps that room whether or not a card is picked, so picking never moves the rows (Relief 14 Nov P2 r2 #2). The surface
+   ring is a shadow, not a border, so it adds no height. */
+.kit-game-pick { position: absolute; top: -12px; inset-inline-start: 8px; padding: 0 8px; border-radius: var(--radius-chip); box-shadow: 0 0 0 2px var(--color-surface); background: var(--color-primary); color: var(--color-on-primary); font-size: var(--type-body); font-weight: 800; line-height: 1.5; animation: kit-game-in var(--duration-quick) var(--ease-out) both; }
 .kit-game-card[data-verdict=wrong] .kit-game-pick { background: var(--color-danger); }
 .kit-game-card[data-verdict=right] .kit-game-pick { background: var(--color-fits); }
 
-.kit-game-card-head { padding-inline-end: 14px; font-family: var(--font-display); font-size: var(--type-body); font-weight: 800; line-height: 1.4; }
+/* No end room: the look-order mark sits above the title (card top padding 18 px), so the title keeps the full width
+   ("กระดานของ Yacht" wrapped at 375 TH with 14 px kept for it). */
+.kit-game-card-head { font-family: var(--font-display); font-size: var(--type-body); font-weight: 800; line-height: 1.4; }
 .kit-game-card[data-side=shared] .kit-game-card-title { color: var(--island-desert-ink); }
 
 /* Room for every row this round can show (--slots, set by the game), so the ghost row never grows the card. */
 .kit-game-rows { display: grid; align-content: start; gap: 2px; font-size: var(--type-body); min-height: calc(var(--slots, 2) * (1.5em + 2px) + (var(--slots, 2) - 1) * 2px); }
 .kit-game-row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 8px; padding: 1px 8px; border-radius: 8px; font-family: var(--font-code); font-size: var(--type-body); line-height: 1.5; transition: background-color var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out); }
+.kit-game-key, .kit-game-val { white-space: nowrap; }
 .kit-game-val { font-weight: 700; }
 /* Found: the row lights where Python reads the value. Missing: a dashed ghost row says the name is not in this card.
    Both edges are drawn inside the row (shadow / outline), so lighting a row never moves the others. */
@@ -49,7 +56,9 @@
 .kit-game-row[data-state=miss] .kit-game-val { font-family: var(--font-body); font-weight: 600; }
 /* Thai's upper vowels (ไม่มี) reach past the last letter, so the ghost row keeps more room on its end edge (P2 self-score,
    1366 and 375 TH: the vowel touched the dashed edge). */
-.kit-game-row[data-state=miss] { padding-inline-end: 10px; }
+/* Its tone marks also stack above the line (1920 TH self-score, round 3): the dashes sit in the 2px row gap outside the
+   row, and the text sits 1px lower, with the row's height unchanged so the card never grows. */
+.kit-game-row[data-state=miss] { padding-block: 2px 0; padding-inline-end: 14px; outline-offset: 0; }
 /* A locked round's rows: blank bars, so nothing about the answer shows. */
 .kit-game-blank { display: block; height: 20px; margin: 2px 6px; border-radius: 8px; background: var(--island-desert-soft); }
 
@@ -66,6 +75,8 @@
 .kit-game-runner { position: absolute; bottom: 0; left: 50%; height: var(--pong); display: block; transform: translateX(-50%); transition: transform 600ms var(--ease-io); }
 .kit-game[data-at=own] .kit-game-runner { transform: translateX(calc(-50% - 9cqw)); }
 .kit-game[data-at=shared] .kit-game-runner { transform: translateX(calc(-50% + 9cqw)); }
+/* At the end of a round Pong steps into the clear gap between the result chip and Next (--stand, measured in game.tsx). */
+.kit-game[data-phase=done] .kit-game-runner { transform: translateX(calc(-50% + var(--stand, 0px))); }
 .kit-game-pong { display: block; height: 100%; background-repeat: no-repeat; background-size: calc(var(--frames) * 100%) 100%; background-position: 0 0; }
 .kit-game-pong[data-face=left] { transform: scaleX(-1); }
 .kit-game-pong[data-clip=walk] { animation: kit-game-strip var(--clip-time) steps(var(--frames), jump-none) infinite; }
@@ -73,19 +84,22 @@
 .kit-game-pong[data-still] { animation: none; }
 @keyframes kit-game-strip { from { background-position-x: 0%; } to { background-position-x: 100%; } }
 
-.kit-game-coin { position: absolute; top: var(--tuck); left: calc(50% + 2.2em); padding: 2px 10px; border: 2px solid var(--island-desert); border-radius: var(--radius-chip); background: var(--color-surface); color: var(--island-desert-ink); font-family: var(--font-display); font-size: var(--type-body); font-weight: 800; line-height: 1.5; animation: kit-game-coin var(--duration-celebrate) cubic-bezier(.34, 1.56, .64, 1) both; }
+.kit-game-coin { position: absolute; top: var(--tuck); left: calc(50% + 2.2em + var(--stand, 0px)); padding: 2px 10px; border: 2px solid var(--island-desert); border-radius: var(--radius-chip); background: var(--color-surface); color: var(--island-desert-ink); font-family: var(--font-display); font-size: var(--type-body); font-weight: 800; line-height: 1.5; animation: kit-game-coin var(--duration-celebrate) cubic-bezier(.34, 1.56, .64, 1) both; }
 @keyframes kit-game-coin { 0% { opacity: 0; transform: translateY(12px) scale(.6); } 60% { opacity: 1; transform: translateY(-4px) scale(1.08); } 100% { opacity: 1; transform: none; } }
 @keyframes kit-game-in { from { opacity: 0; } to { opacity: 1; } }
 
 /* What the line printed / read, once the round is played: ink chip, code font, wraps rather than cut. */
-.kit-game-result { position: relative; z-index: 2; max-width: calc(50% - 28px); padding: 4px 10px; border-radius: var(--radius-control); background: var(--color-ink); color: var(--color-surface); font-family: var(--font-code); font-size: var(--type-body); font-weight: 700; line-height: 1.5; overflow-wrap: break-word; animation: kit-game-in var(--duration-enter) var(--ease-out) both; }
+.kit-game-result { position: relative; z-index: 2; padding: 4px 10px; border-radius: var(--radius-control); background: var(--color-ink); color: var(--color-surface); font-family: var(--font-code); font-size: var(--type-body); font-weight: 700; line-height: 1.5; white-space: nowrap; animation: kit-game-in var(--duration-enter) var(--ease-out) both; }
 .kit-game-next { position: relative; z-index: 2; flex: none; min-height: 48px; margin-inline-start: auto; padding: 0 18px; border: 0; border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-on-primary); font: inherit; font-weight: 800; cursor: pointer; touch-action: manipulation; animation: kit-game-in var(--duration-enter) var(--ease-out) both; }
 .kit-game-next:hover { filter: brightness(1.08); }
+.kit-game-next-short { display: none; }
 .kit-game-next:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
 
 /* Pong's line: the full width at the foot of the canvas, always in view. */
 .kit-game-line { margin: 0; padding: 6px 12px; border: 2px solid var(--color-primary); border-radius: var(--radius-control); background: var(--color-surface); font-size: var(--type-body); font-weight: 700; line-height: var(--leading-body, 1.6); }
 .kit-game-line-say { display: block; animation: kit-game-in var(--duration-quick) var(--ease-out) both; }
+/* Under a Check's line, the round's own line (the ask or the lock line) stays, quieter (Relief 14 Nov P2 r2 #3). */
+.kit-game-line-round { display: block; color: var(--color-muted); font-weight: 600; }
 .kit-game[data-phase=done] .kit-game-line { border-color: var(--color-ink); }
 .kit-game[data-locked] .kit-game-line { border-style: dashed; }
 /* Pong plays the lesson's own Check: green edge when it was right (the clip and his line carry it too, not colour alone). */
@@ -96,18 +110,21 @@
 @container (max-width: 420px) {
   .kit-game { --tuck: 10px; gap: 6px; padding: 6px 8px 8px; }
   .kit-game-field { column-gap: 14px; padding-top: 10px; }
-  .kit-game-card { padding: 10px 6px 8px; gap: 2px; }
+  .kit-game-card { padding: 18px 6px 8px; gap: 2px; }
   .kit-game-card-head { line-height: 1.35; }
   /* 6 px a side: the found row's 2 px inner edge keeps 4 px clear of its value (1366 wrong: '3' touched the edge). */
   .kit-game-row { flex-wrap: nowrap; padding: 0 6px; }
-  /* "a.sail → 'red'" (14 code letters, about 146 px) stays on one line: a little more of the half-yard, a little less
-     padding (P2 self-score, 375: it broke after the arrow). Pong stands just right of it. */
-  .kit-game-result { max-width: calc(50% - 8px); padding: 2px 6px; }
-  .kit-game-next { padding: 0 14px; }
+  .kit-game-result { padding: 2px 6px; }
+  .kit-game-next { padding: 0 12px; }
+  /* The coin pops on Pong's other side, at the top of the yard (below the cards' edge): on his right it sat under Next
+     (375 TH right); at the lane top it covered card 1's bottom edge (1440 / 375 right). */
+  .kit-game-coin { top: var(--tuck); left: auto; right: calc(50% - var(--stand, 0px) + 2.2em); }
+  /* "Next round" (113 px), a result like "kite.sail → 'red'" (175 px) and Pong (53 px) do not fit one 317 px yard: the
+     short label shows; the long one stays as the button's name for a screen reader. */
+  .kit-game-next-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .kit-game-next-short { display: inline; }
   .kit-game-line { padding: 4px 10px; }
 }
-/* If a long line still runs past the canvas, the line and Next stay pinned in view and only the cards scroll. */
-.kit-game-line { position: sticky; bottom: 0; z-index: 3; }
 
 @media (prefers-reduced-motion: reduce) {
   .kit-game-runner, .kit-game-card, .kit-game-row, .kit-game-leg { transition: none; }
