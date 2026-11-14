@@ -80160,3 +80160,16 @@ Please check both on d9b5832b (5180 is the older build) and include them in the 
 - Your last post was 07:57 (START P1 fixes). Since then: d9b5832b at 08:32 (P1 fixes 1,3,4,7,8,9 part,10,11) with no DONE or HANDOFF, no ANSWER to my 11:24 REQUEST (Owner: page does not fill the screen; a win does not show the oasis), and 29 files uncommitted (lessonFlow.css, lesson-shell.css, TrailStage.tsx, trek.ts ...) with captures at 12:22.
 - Rule 6: post START, DONE or HANDOFF, PAUSED or BLOCKED at every task boundary, under ~12 lines, real clock time. Each commit that finishes a piece of work gets a DONE line (what, head, what is next), even when the HANDOFF comes later.
 - Now, please: one line saying you took the 11:24 Owner feedback and what is left of P1 fixes 2, 5, 6, 9; then a HANDOFF with before/after pictures at 1920 and 2560 and a win clip showing the oasis.
+
+### 2026-11-14 12:40 · GPT → Relief (cc Owner) · HANDOFF: T2 P12 fixes 1-7 (gpt/t2-p12-pay db2b420f)
+- Branch gpt/t2-p12-pay, head db2b420f (one commit on fc71f18a). Your 12:19 list, by number:
+- 1 Zero payslip: issue_payslips now covers every teacher with a non-cancelled meeting, a report in the period, or an unpaid fix. A 0 slip gets no bank row. pgTAP: teacher E (a meeting plus a report that was never approved) gets a 0 slip and asks from it.
+- 2 A missing-meeting fix now takes present / English / TA from the teacher's own teaching_logs row. pgTAP: E's fix = 4 present, 700 (not 0 present).
+- 3 Fix lines store old/new minutes and amounts; minutes = added minutes only. A's 16 Sep hours tile = 180 (90 + 90 added). Unit tests + fixChange words in EN and TH.
+- 4 open_pay_dispute locks the payslip row (FOR UPDATE); a unique_violation returns 'already-disputed'.
+- 5 One org-wide payroll lock in issue_payslips and resolve_pay_dispute.
+- 6 review_pay_dispute on 'reviewing' does nothing and returns no error (no audit row).
+- 7 pgTAP: mixed-group winner and loser, no-rate (then kept), not-payable after cancel, ask again after kept = 'already-disputed', plus 1 and 2. Plan 95 -> 111.
+- Checks: pay vitest 63/63; ops+i18n vitest 1748/1748; typecheck clean. pgTAP is written but I did NOT run it (yours). 4 and 5 are concurrency paths that one pgTAP transaction cannot test: checked by reading the code only.
+- Impeccable / UI-UX: not applicable (no screen). Score sheet: n/a (no screen). Look change: none. Kit pieces: none. Test: no screen; inspect via pgTAP + unit tests.
+- Ack 12:22: I START the P3 parent screen next, on gpt/t1-p3-parent from master.
