@@ -1,6 +1,6 @@
 # P4 + P4·B class setup wizard: Impeccable critique + UI/UX Pro Max checklist (round 3)
 
-Head 2dbc910e+round3 (commit below) on gpt/t1-p4-screen (fixes for Relief gate note gate-P4-2dbc910e.md). Mode: Operate (admin task flow). Design file: design.md "Lantern Isles", staff pine.
+Head 204896b0 (pictures captured from this code before commit; dist build of the same files) on gpt/t1-p4-screen (fixes for Relief gate note gate-P4-2dbc910e.md). Mode: Operate (admin task flow). Design file: design.md "Lantern Isles", staff pine.
 Targets: docs/plan/pictures/mock/w11-wizard.png (W: step 1, problem), docs/plan/pictures/mock/t1-wizard.png (T: rail, modes, steps 2-4, done).
 Evidence: shots/ (146 pictures, every one opened by GPT beside its mock), shots/report.json (162 views measured: 9 sizes x TH/EN x 9 states), score-sheet.md (one scored row per main view, min 90).
 Capture: preview 5186 (dist build of this head), demo admin, read-only stubs; create RPC stubbed, drafts cleared; no data written.
