@@ -152,6 +152,18 @@ const PALM_TOP = 1.0;
 /** The found oasis grows in from GROW_FROM s after Pong arrives, each part over GROW_PART s, all in by GROWN_S. */
 const GROW_FROM = 0.3, GROW_PART = 0.6;
 export const GROWN_S = GROW_FROM + 0.4 + GROW_PART;
+/**
+ * Owner 14 Nov ("the game part when win do not reveal the oasis"): on a trail, each step finished shows a little more of
+ * the place before Pong gets there (the glimpse: the share of legs walked). The camera looks ahead to it (the peek):
+ * PEEK_WAIT s after Pong stops on his dot it eases out (FOLLOW_S) to take the place in, the new part grows in over
+ * GLIMPSE_S, holds PEEK_HOLD s, then the camera eases back to him. The oasis's water and the camp lamp's light wait for
+ * his arrival (the lesson complete), which grows the rest in as before.
+ */
+export const PEEK_WAIT = 0.4, GLIMPSE_S = 0.9, PEEK_HOLD = 1.2;
+/** How much of the trail's place the glimpse shows: the share of legs walked or shown (0 with no legs). */
+export const trailShare = (legs: readonly TrailLeg[]) => (legs.length ? legs.filter(leg => leg !== 'ahead').length / legs.length : 0);
+/** How far a part that grows in over [from, to] of the glimpse has grown at `glimpsed` (0..1). */
+export const seenBy = (glimpsed: number, from: number, to: number) => Math.min(1, Math.max(0, (glimpsed - from) / (to - from)));
 /** Pong walks at his walk clip's time scale 1.5 (feet planted, GPT's contract), faster only to keep up with a quick replay. */
 export const WALK_TIME_SCALE = 1.5;
 /**
@@ -263,6 +275,11 @@ export interface Desert {
   readonly state: OasisState;
   /** The found oasis's radius (m, its grass disc under Pong; the pond on it is pondR) and how far it has grown in (0..1). */
   readonly radius: number; readonly grown: number;
+  /**
+   * Owner 14 Nov: how much of the trail's place shows before Pong arrives (0..1, trailShare once grown in), and whether
+   * the camera should look ahead to it now (the peek, PEEK_WAIT s after Pong stops until the glimpse has held PEEK_HOLD s).
+   */
+  readonly glimpsed: number; readonly peeking: boolean;
   /** Footprints shown now, whether Pong has arrived, and whether he is cheering on the found oasis now. */
   readonly prints: number; readonly settled: boolean; readonly cheering: boolean;
   /** The red cross shows in front of Pong (a wrong stop he has arrived at). */
@@ -640,6 +657,18 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
   const pop = (u: number) => { const v = Math.min(1, Math.max(0, u)) - 1; return 1 + 2.7 * v ** 3 + 1.7 * v ** 2; };
   /** How far a part `delay` s behind the water has grown in (0..1, a little over on the way). */
   const grownBy = (delay: number) => (reveal === Infinity ? 0 : pop((Math.min(reveal, GROWN_S) - GROW_FROM - delay) / GROW_PART));
+  /**
+   * Owner 14 Nov: the trail's place shown before Pong arrives (0..1, trailShare), growing from glimpseFrom to glimpseTo, and
+   * seconds into the peek that grows it (Infinity when none plays).
+   */
+  let glimpsed = 0, glimpseFrom = 0, glimpseTo = 0, peek = Infinity;
+  const PEEK_IN = PEEK_WAIT + FOLLOW_S, PEEK_BACK = PEEK_IN + GLIMPSE_S + PEEK_HOLD;
+  /** How far a part that the glimpse grows over [from, to] has grown (0 outside trail mode). */
+  const glimpseOf = (from: number, to: number) => (trailOn ? seenBy(glimpsed, from, to) : 0);
+  // The glimpse's order: the palms one by one first, then the grass, then (a trail's own place) the landmark, its crates
+  // and the boat's sail. Never the water or the lamp's light: those are the arrival's.
+  const GLIMPSE_GRASS = [0.3, 1] as const;
+  const palmGrown = (p: number) => Math.max(grownBy(0.2 + 0.1 * p), glimpseOf(0.2 * p, 0.35 + 0.2 * p));
 
   /**
    * GPT's oasis once dressed (README.md): one skinned mesh whose joints are the water, the grass, the stake (with its pennant
@@ -653,11 +682,11 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     if (!art) return;
     const water = pondR / OASIS_ART.water, ground = radius / OASIS_ART.ground;
     const grow = (joint: THREE.Object3D, k: number, by: number) => { const g = Math.max(1e-3, by); joint.scale.set(k * g, Math.min(k, 2) * g, k * g); };
-    grow(art.water, water, grownBy(0)); grow(art.grass, ground, grownBy(0.1));
+    grow(art.water, water, grownBy(0)); grow(art.grass, ground, Math.max(grownBy(0.1), glimpseOf(...GLIMPSE_GRASS)));
     art.palms.forEach((palm, i) => {
       const rest = art!.rest[i]!;
       palm.position.set((side < 0 ? -rest.x : rest.x) * ground, rest.y, rest.z * ground);
-      palm.scale.setScalar(Math.max(1e-3, grownBy(0.2 + 0.1 * i)));
+      palm.scale.setScalar(Math.max(1e-3, palmGrown(i)));
     });
     art.stake.scale.setScalar(0);
   };
@@ -681,22 +710,25 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
   };
   /** The found oasis now: grown in as far as `reveal` has got, and on a pass the sparkles rising once it is all in. */
   const showFound = () => {
-    const shown = state === 'found' && reveal !== Infinity && reveal > GROW_FROM, own = trailOn && arrival !== 'oasis';
+    const found = state === 'found' && reveal !== Infinity && reveal > GROW_FROM, own = trailOn && arrival !== 'oasis';
+    // Owner 14 Nov: on a trail the place also shows as far as the glimpse has grown it, before Pong arrives.
+    const shown = found || (trailOn && !!goal && glimpsed > 0);
     oasis.visible = shown && !own;
     // Q7 G4: a trail's own place grows in instead (the oasis's timing), the lantern's lamp lighting once it stands.
     landmark.visible = shown && own;
     lantern.visible = arrival === 'camp'; supplies.visible = arrival === 'tent';
     workshop.visible = arrival === 'nana'; yard.visible = arrival === 'yard';
-    landmark.scale.setScalar(Math.max(1e-3, grownBy(0)));
-    crates.scale.setScalar(Math.max(1e-3, grownBy(0.2)));
+    landmark.scale.setScalar(Math.max(1e-3, grownBy(0), glimpseOf(0, 0.8)));
+    const stocked = Math.max(grownBy(0.2), glimpseOf(0.4, 1));
+    crates.scale.setScalar(Math.max(1e-3, stocked));
     // G6: the workshop's gear turns a quarter as it grows in; the boat's sail rises.
-    gear.rotation.y = (Math.PI / 2) * Math.min(1, Math.max(0, grownBy(0.2)));
-    sail.scale.y = Math.max(1e-3, grownBy(0.3));
+    gear.rotation.y = (Math.PI / 2) * Math.min(1, Math.max(0, stocked));
+    sail.scale.y = Math.max(1e-3, grownBy(0.3), glimpseOf(0.5, 1));
     const lit = Math.min(1, Math.max(0, grownBy(0.3)));
     lampMat.color.setHex(LAMP_DARK).lerp(new THREE.Color(LAMP_LIT), lit); glowMat.opacity = 0.32 * lit;
-    const water = Math.max(1e-3, grownBy(0)) * (pondR / radius), green = Math.max(1e-3, grownBy(0.1));
+    const water = Math.max(1e-3, grownBy(0)) * (pondR / radius), green = Math.max(1e-3, grownBy(0.1), glimpseOf(...GLIMPSE_GRASS));
     pool.scale.set(radius, 1, radius); pond.scale.set(water, 1, water); grass.scale.set(green, 1, green);
-    placePalms(side, radius, p => grownBy(0.2 + 0.1 * p));
+    placePalms(side, radius, palmGrown);
     sizeArt();
     const sparkle = party && reveal >= GROWN_S ? Math.min(1, cheer / SPARK_S) : -1;
     sparks.count = sparkle < 0 ? 0 : SPARKS;
@@ -801,6 +833,8 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
     get state() { return state; },
     get radius() { return radius; },
     get grown() { return grownBy(0.4); },
+    get glimpsed() { return glimpsed; },
+    get peeking() { return peek >= PEEK_WAIT && peek < PEEK_BACK; },
     get prints() { return prints.count; },
     get settled() { return !walker.busy; },
     // The pass's show on the found oasis, from Pong's arrival: the storm blowing off, the oasis growing in, his cheer.
@@ -877,8 +911,17 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
       // A trail shown at once keeps the found oasis's end state: grown in, the sparkles up, no cheer played.
       if (partyNow && !party) cheer = trailOn && quick ? CHEER_S : 0; else if (!partyNow) cheer = Infinity;
       party = partyNow;
+      // Owner 14 Nov: the glimpse follows the legs walked. A new leg grows the next part in with a peek once Pong stops (a
+      // trail shown at once just shows it); fewer legs (a new lesson, a reset) cut it back at once. Arrival takes over.
+      const share = trailOn ? trailShare(next.trail!.legs) : 0;
+      if (!trailOn || !goal) { glimpsed = glimpseFrom = glimpseTo = 0; peek = Infinity; }
+      else if (state === 'found') { glimpsed = glimpseFrom = glimpseTo; peek = Infinity; }
+      else if (share > glimpseTo + 1e-9 && !quick) { glimpseFrom = glimpsed; glimpseTo = share; peek = 0; }
+      // A trail opened part way (instant) shows its glimpse at once, and the camera still peeks at it once, so the student
+      // sees where Pong is going (the camera only: nothing grows; never under reduced motion).
+      else if (Math.abs(share - glimpseTo) > 1e-9) { glimpsed = glimpseFrom = glimpseTo = share; peek = share > 0 && !reduced && next.trail!.instant ? 0 : Infinity; }
       shape(); putPong(); showPrints(); follow(); arrive();
-      return walker.busy || blowing() || (state === 'found' && reveal < GROWN_S) || cheer < CHEER_S;
+      return walker.busy || blowing() || (state === 'found' && reveal < GROWN_S) || cheer < CHEER_S || peek < PEEK_BACK;
     },
     tick(dt) {
       if (walker.busy) walker.step(dt);
@@ -888,6 +931,12 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
       arrive();
       if (state === 'found' && blown && reveal < GROWN_S) { reveal = Math.min(GROWN_S, reveal + dt); showFound(); }
       else if (party && reveal >= GROWN_S && cheer < CHEER_S) { cheer = Math.min(CHEER_S, cheer + dt); showFound(); }
+      // The peek waits for Pong to stop on his dot, then the glimpse grows its new part in (at once under reduced motion).
+      if (peek < PEEK_BACK && !walker.busy) {
+        peek = Math.min(PEEK_BACK, peek + dt);
+        const u = reduced ? (peek >= PEEK_IN ? 1 : 0) : ease((peek - PEEK_IN) / GLIMPSE_S);
+        glimpsed = glimpseFrom + (glimpseTo - glimpseFrom) * u; showFound();
+      }
       const now = putPong();
       // Pong turns the short way round to face where he walks, then the sprite's own direction once he stops.
       const want = shortTurn(pong.rotation.y, headingY(now.facing));
@@ -897,7 +946,7 @@ export function buildDesert({ tier = 'medium' as Tier, ground = true, look = 'cl
       showPrints(); follow();
       // Relief r3b (d): the storm's blow counts as acting, so a stage settled off screen never leaves it to play over a grown
       // oasis (a found stop that is not a pass has no cheer to keep the settle going).
-      return walker.busy || turning || blowing() || (state === 'found' && reveal < GROWN_S) || cheer < CHEER_S;
+      return walker.busy || turning || blowing() || (state === 'found' && reveal < GROWN_S) || cheer < CHEER_S || peek < PEEK_BACK;
     },
     // Relief 19:49: the storm drifts only while it shows (never a draw every frame for nothing).
     idle(dt) { return storm.group.visible && !storm.cleared && storm.update(dt); },
@@ -1042,6 +1091,47 @@ export function fitCamera(camera: THREE.PerspectiveCamera, pitch: number, margin
   fits(far);
   return { aim, distance: far, shift };
 }
+/**
+ * P1 fix 2 (Relief 14 Nov gate, built/s-lesson-new.png): the trail's own shot. Low and side-on (the camera looks north, the
+ * trail runs east), close enough that Pong stands TRAIL_PONG of the view's height, a little left of the middle so the path he
+ * walks next shows, with the sky and the sun over the dunes behind him. Once he has arrived, `keep` (the trail's place) is
+ * taken in too: the camera backs off only as far as it must.
+ */
+export const TRAIL_PITCH = 0, TRAIL_PONG = 0.5, TRAIL_LEAD = 0.26;
+/** Where the trail shot aims, as a share of Pong's height over his feet: his feet low in the view, the sky over him. */
+export const TRAIL_AIM = 0.62;
+/** Owner 14 Nov: how far the peek may back off (times the close trail shot) to take in a place still far down the trail. */
+export const PEEK_BACK_OFF = 4;
+export function trailShot(camera: THREE.PerspectiveCamera, feet: THREE.Vector3, height: number, keep: readonly THREE.Vector3[] = [], margin = 0.92, most = 3): Shot {
+  const aim = new THREE.Vector3(feet.x, feet.y + height * TRAIL_AIM, feet.z);
+  const base = height / (TRAIL_PONG * 2 * Math.tan(THREE.MathUtils.degToRad(camera.fov) / 2));
+  if (!keep.length) return { aim, distance: base, shift: TRAIL_LEAD };
+  const all = [...keep, feet, new THREE.Vector3(feet.x, feet.y + height, feet.z)];
+  const point = new THREE.Vector3();
+  let shift = TRAIL_LEAD;
+  const fits = (distance: number) => {
+    placeCamera(camera, TRAIL_PITCH, { aim, distance, shift: 0 });
+    let left = Infinity, right = -Infinity;
+    for (const each of all) {
+      point.copy(each).project(camera);
+      if (!(Math.abs(point.y) <= margin && point.z < 1)) return false;
+      left = Math.min(left, point.x); right = Math.max(right, point.x);
+    }
+    shift = (left + right) / 2;
+    return (right - left) / 2 <= margin;
+  };
+  let near = base, far = base * most;
+  if (fits(near)) return { aim, distance: near, shift };
+  if (!fits(far)) return { aim, distance: far, shift };
+  for (let i = 0; i < 14; i++) { const half = (near + far) / 2; if (fits(half)) far = half; else near = half; }
+  fits(far);
+  return { aim, distance: far, shift };
+}
+/**
+ * The trail's sun: a disc in the sky at the view's upper right (SUN_AT: where on the view, -1..1 like the screen, and how
+ * far off), never fogged and always behind the dunes. Placed on the view, not in the world, so every stage shape shows it.
+ */
+const SUN = 0xffcf5a, SUN_AT = { x: 0.6, y: 0.74, ahead: 26 } as const;
 /** Places the camera at `pitch`, as close as it can be with all of `keep` (FRAMED) in view. */
 export function frameCamera(camera: THREE.PerspectiveCamera, pitch: number, margin = 0.95, keep: readonly THREE.Vector3[] = FRAMED) {
   placeCamera(camera, pitch, fitCamera(camera, pitch, margin, keep));
@@ -1092,6 +1182,17 @@ export function screenSpan(points: readonly { x: number; z: number }[], y: numbe
 export const PONG_RIGHT = 'cheer';
 export const PONG_WRONG = 'look-again';
 
+/**
+ * The one-shot gesture for a new stage mood: a pass on the found oasis ('party') cheers with Nana's wave, a wrong stop looks
+ * again, anything else plays nothing. `still` (reduced motion, or a trail shown at once) never plays a gesture.
+ */
+export function pongGesture(mood: string, still: boolean): { pong?: string; nana?: string; grown?: boolean } {
+  if (still) return {};
+  if (mood === 'party') return { pong: PONG_RIGHT, nana: 'wave', grown: true };
+  if (mood === 'wrong') return { pong: PONG_WRONG };
+  return {};
+}
+
 export interface DesertView {
   set(state: DesertState): void;
   bird(on: boolean): void;
@@ -1128,7 +1229,38 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
     keep = [...framedWith([...walks, [at]]), ...keptPlace]; reframe(true);
   };
   let shot: Shot = fitCamera(camera, pitch), from: Shot = shot, to: Shot = shot, follow = 1;
+  // P1 fix 2: a trail (state.trail) has its own shot (trailShot), on Pong wherever he stands; once he has arrived at the
+  // trail's end and stopped, it eases out to take in the trail's place too.
+  // Owner 14 Nov: on each new leg it also looks ahead to the place while the glimpse grows it (desert.peeking: trailLook),
+  // backing off as far as PEEK_BACK_OFF times its close shot so a place at the far end of the trail still fits.
+  let trailMode = false, trailEnded = false, trailKept = false, trailLook = false;
+  const feet = new THREE.Vector3();
+  const trailNext = (): Shot => {
+    const pose = desert.pose(), m = toM(pose.x, pose.y); feet.set(m.x, 0, m.z);
+    if (trailLook && !trailKept) return trailShot(camera, feet, CAST.pong.height, desert.placeFrame, 0.92, PEEK_BACK_OFF);
+    return trailShot(camera, feet, CAST.pong.height, trailKept ? desert.placeFrame : []);
+  };
+  // The sun (trail shot only): opaque, drawn first and under everything, so the dunes and any far art stand in front of it.
+  const sunParts: [THREE.CircleGeometry, THREE.MeshBasicMaterial][] = [
+    // Not tone-mapped: the page look's grade turned the sun the dunes' tan; it keeps its own warm yellow on the sky.
+    [new THREE.CircleGeometry(1.5, 48), new THREE.MeshBasicMaterial({ color: new THREE.Color(SUN).lerp(new THREE.Color(0xffffff), 0.25), fog: false, depthTest: false, depthWrite: false, toneMapped: false })],
+  ];
+  const sunDisc = new THREE.Group(); sunDisc.name = 'trail-sun'; sunDisc.visible = false;
+  sunParts.forEach(([geometry, material], i) => { const disc = new THREE.Mesh(geometry, material); disc.renderOrder = -2 + i; disc.frustumCulled = false; sunDisc.add(disc); });
+  scene.add(sunDisc);
+  const placeSun = () => {
+    sunDisc.visible = trailMode;
+    if (!trailMode) return;
+    sunDisc.position.set(SUN_AT.x, SUN_AT.y, 0.5).unproject(camera).sub(camera.position).setLength(SUN_AT.ahead).add(camera.position);
+    sunDisc.lookAt(camera.position);
+  };
   const reframe = (glide: boolean) => {
+    if (trailMode) {
+      const next = trailNext();
+      if (!glide || reduced) { shot = to = next; follow = 1; } else { from = shot; to = next; follow = 0; }
+      placeCamera(camera, TRAIL_PITCH, shot); placeSun();
+      return;
+    }
     const next = fitCamera(camera, pitch, 0.95, keep);
     if (!glide) { shot = to = next; follow = 1; }
     else if (Math.abs(next.distance - to.distance) > 1e-3 || Math.abs(next.shift - to.shift) > 1e-4 || next.aim.distanceTo(to.aim) > 1e-3) { from = shot; to = next; follow = 0; }
@@ -1269,6 +1401,18 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
     else if (ready && gesture.pong && cast.pong) { play('pong', gesture.pong); gesture.pong = undefined; }
     if (ready && gesture.nana) { play('nana', gesture.nana); gesture.nana = undefined; }
     cast.pong?.advance(dt); cast.nana?.advance(dt);
+    if (trailMode) {
+      // On Pong as he walks; when he stops at the trail's end, ease out to his place (or back in on a fresh trail).
+      const kept = trailEnded && !pose.moving, look = !kept && desert.peeking;
+      if (kept !== trailKept || look !== trailLook) { trailKept = kept; trailLook = look; from = shot; follow = reduced ? 1 : 0; }
+      to = trailNext();
+      if (follow < 1) {
+        follow = Math.min(1, follow + dt / FOLLOW_S); const u = ease(follow);
+        shot = { aim: from.aim.clone().lerp(to.aim, u), distance: from.distance + (to.distance - from.distance) * u, shift: from.shift + (to.shift - from.shift) * u };
+      } else shot = to;
+      placeCamera(camera, TRAIL_PITCH, shot); placeSun();
+      return moving || follow < 1;
+    }
     if (swing < 1) { swing = Math.min(1, swing + dt / 0.45); pitch = pitchFrom + (pitchTo - pitchFrom) * ease(swing); reframe(false); }
     else if (follow < 1) {
       follow = Math.min(1, follow + dt / FOLLOW_S); const u = ease(follow);
@@ -1298,14 +1442,18 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
   return {
     set(state) {
       desert.set(state);
+      const wasTrail = trailMode;
+      trailMode = !!state.trail; trailEnded = trailMode && !!state.ended;
+      if (!trailEnded) trailKept = false;
+      if (wasTrail !== trailMode) { placeSun(); if (!trailMode) keptFor = null; }
       lastWalks = state.walks; lastAt = [state.sprite.x, state.sprite.y]; keepWalks(lastWalks, lastAt);
       // P2-b: a pass on the found oasis cheers (Pong hops with his fists up; Nana waves; once it has grown in, never under
       // reduced motion); a wrong stop looks again (a calm paw-to-chin think, then a nod; never a shake).
       const now = desert.state, next = now === 'found' && state.pass ? 'party' : now;
       if (next !== mood) {
         mood = next;
-        // A trail shown at once (a lesson opened again, Q7 G1) stands still: no cheer plays.
-        gesture = next === 'party' && !reduced && !state.trail?.instant ? { pong: PONG_RIGHT, nana: 'wave', grown: true } : next === 'wrong' ? { pong: PONG_WRONG } : {};
+        // A trail shown at once (a lesson opened again, Q7 G1) stands still: no cheer and no look-again plays.
+        gesture = pongGesture(next, reduced || !!state.trail?.instant);
         if (!desert.pose().moving) pongClip = '';
       }
       animate();
@@ -1325,6 +1473,7 @@ export function mountDesert(canvas: HTMLCanvasElement, options: { onFrame: (fram
       seen?.disconnect(); if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onHide);
       cast.pong?.dispose(); cast.nana?.dispose(); cast = {};
       desert.dispose(); scene.clear();
+      for (const [geometry, material] of sunParts) { geometry.dispose(); material.dispose(); }
       loop.dispose();
     },
   };

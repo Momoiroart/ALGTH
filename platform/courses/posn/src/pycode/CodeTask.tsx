@@ -16,7 +16,7 @@ import { Eye } from 'lucide-react';
 import { cue } from '@algorithmics/course-sdk';
 import { RevisedFriendArt } from '@algorithmics/lantern-art/revised';
 import { fill, shownValue } from '../trace-core.ts';
-import { CodeBlock, debugNotes, runnerSays, useLineRunner } from '../components/LineRunner.tsx';
+import { CodeBlock, debugNotes, PlayPauseLabel, runnerSays, useLineRunner } from '../components/LineRunner.tsx';
 import { useScrollStop } from '../components/scrollStop.ts';
 import { PyRunLog, runLog } from '../components/PyRunLog.tsx';
 import { SceneBeat } from '../components/SceneBeat.tsx';
@@ -624,7 +624,7 @@ export function CodeTask(props: CodeTaskProps) {
     <span className="pc-replay" role="group" aria-label={t.replayTitle} onKeyDown={runner.onKeyDown}>
       {/* aria-disabled with a guard like Run and Check: focus stays on Back or Next at either end */}
       <button type="button" className="trace-btn" aria-disabled={runner.at === 0 || undefined} onClick={() => { if (runner.at > 0) runner.manual(runner.at - 1); }}>{t.back}</button>
-      {runner.last > 0 && <button type="button" className="trace-btn" onClick={runner.toggle}>{runner.playing ? t.pause : t.play}</button>}
+      {runner.last > 0 && <button type="button" className="trace-btn" onClick={runner.toggle}><PlayPauseLabel playing={runner.playing} t={t}/></button>}
       <button type="button" className="trace-btn" aria-disabled={atEnd || undefined} onClick={() => { if (!atEnd) runner.manual(runner.at + 1); }}>{t.forward}</button>
     </span>
     <p className="py-runner-now" role="status" aria-live={runner.playing ? 'off' : 'polite'}>{runnerSays(t, now.line, crashShown ? (run!.line ?? now.line) : 0)}</p>

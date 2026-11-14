@@ -95,19 +95,26 @@ export function toolboxFor(look: BlockLook, locale: Locale): Blockly.utils.toolb
 
 /** Where a loaded program sits: in the middle, or (P1, the lesson flow) from its first block when it is wider or taller than
  *  the editor, so a phone shows where the program starts and not its middle. */
-const FIT_FLOOR = 1.1;
+/** How small a program may get to fit its editor. On a PC (1024 px and up) whole lines matter more than the 16 px words:
+ *  Relief 14 Nov P1 #11 measured "with message" 79 px past the edge at 1440 and 111 px at 1366 at full size, and the
+ *  gate counts the editor's own field size as a note only. 0.75 is still larger than Scratch's own 0.675 start, and the
+ *  + button brings it back. A phone keeps full size and scrolls from the program's start instead (310 px over at 375). */
+const fitFloor = () => (window.innerWidth >= 1024 ? 0.75 : 1);
 function place(workspace: Blockly.WorkspaceSvg, box: HTMLElement): void {
   workspace.scrollCenter();
   if (!box.closest('[data-flow]')) return;
   const metrics = workspace.getMetricsManager(); let content = metrics.getContentMetrics(); let view = metrics.getViewMetrics();
-  // A program wider than the editor first gets smaller, down to 1.1 (block words stay 16 px), so a whole line shows
-  // (Relief 14 Nov P1 #11: "with message" ran past the edge at 1440 and 375). Past that it scrolls from its start.
-  if (content.width > view.width - 32 && workspace.scale > FIT_FLOOR) {
-    workspace.setScale(Math.max(FIT_FLOOR, workspace.scale * (view.width - 32) / content.width));
+  // A program wider than the editor first gets smaller, down to the floor above, so a whole line shows. Past that it
+  // scrolls from its start.
+  const floor = fitFloor();
+  if (content.width > view.width - 32 && workspace.scale > floor) {
+    workspace.setScale(Math.max(floor, workspace.scale * (view.width - 32) / content.width));
     workspace.scrollCenter(); content = metrics.getContentMetrics(); view = metrics.getViewMetrics();
   }
-  const wide = content.width > view.width - 32; const tall = content.height > view.height - 32;
-  if (wide || tall) workspace.scroll(wide ? 16 - content.left : workspace.scrollX, tall ? 16 - content.top : workspace.scrollY);
+  // A program reads from its top like code, so in the lesson flow it always starts 16 px under the editor's top edge
+  // (P1 re-check 14 Nov: centred, it left a third of the editor empty above the first block at 1440 and 768).
+  const wide = content.width > view.width - 32;
+  workspace.scroll(wide ? 16 - content.left : workspace.scrollX, 16 - content.top);
 }
 
 /** The live workspace in the code step's editor slot (PythonEditor's props and handle): value is the program's JSON save. */

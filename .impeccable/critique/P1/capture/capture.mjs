@@ -5,14 +5,14 @@ import { createRequire } from 'node:module';
 import fs from 'node:fs';
 const require = createRequire('D:/prototype1/platform/package.json');
 const { chromium } = require('@playwright/test');
-const OUT = 'C:/Users/wee__/AppData/Local/Temp/claude/rescore/P1-self/shots';
+const OUT = process.env.OUT || 'D:/prototype1/.worktrees/claude-sleep1109-hkico/.impeccable/critique/P1/capture/shots';
 fs.mkdirSync(OUT, { recursive: true });
 const BASE = process.env.BASE || 'http://127.0.0.1:5175';
 const LESSON = '/learn/lesson/f1600000-0000-4000-8000-000000000101?course=d1000000-0000-4000-8000-000000000006&unit=e1600000-0000-4000-8000-000000000001';
 const SIZES = [[1920, 1080], [1440, 900], [1366, 768], [768, 1024], [375, 812]];
-const VIEWS = SIZES.flatMap(([w, h]) => ['th', 'en'].map(lang => ({ name: `${w}x${h}-${lang}`, w, h, lang })));
+const VIEWS = SIZES.flatMap(([w, h]) => ['th', 'en'].map(lang => ({ name: `${w}x${h}-${lang}`, w, h, lang }))).filter(v => !process.env.ONLY || process.env.ONLY.split(',').includes(v.name));
 const results = {};
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: (process.env.GPU || '--enable-gpu --ignore-gpu-blocklist --use-angle=d3d11').split(' ') });
 const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: 'en-US' });
 const page = await ctx.newPage();
 await page.goto(`${BASE}/login`);
@@ -58,5 +58,6 @@ for (const v of VIEWS) {
   results[v.name] = m;
   console.log(v.name, JSON.stringify({ doc: m.doc, kitTopbar: m.kitTopbar, zones: m.zones.length, dock: m.dock, dockTop: m.dockTopFromBottom, canvas: m.canvas, counters: m.counters, small: m.small.length }));
 }
-fs.writeFileSync(`${OUT}/measure.json`, JSON.stringify(results, null, 2));
+const old = process.env.ONLY && fs.existsSync(`${OUT}/measure.json`) ? JSON.parse(fs.readFileSync(`${OUT}/measure.json`, 'utf8')) : {};
+fs.writeFileSync(`${OUT}/measure.json`, JSON.stringify({ ...old, ...results }, null, 2));
 await browser.close();

@@ -5,11 +5,12 @@ import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vites
 import { readFileSync } from 'node:fs';
 import { LessonLoading, LOADING_DELAY, LOADING_SLOW } from './LessonLoading';
 import { lessonLoadingCopy as copy } from './lessonLoadingCopy';
+import { LOAD_CLOCK_GAP, resetLoadClock } from './loadClock';
 import { pyCopy } from '../pysteps/copy';
 
 let root: Root | null = null;
 beforeEach(() => {
-  vi.useFakeTimers();
+  vi.useFakeTimers(); resetLoadClock();
   Object.assign(window, { matchMedia: () => ({ matches: false, addEventListener: () => undefined, removeEventListener: () => undefined }) });
   root = createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);
 });
@@ -40,6 +41,19 @@ describe('P1·B lesson loading (fake DOM; the look is checked on the gate pictur
     await advance(LOADING_SLOW - 3000);
     expect(text()).toContain(copy.en.slow);
     expect(text()).not.toContain(copy.en.runtime);
+  });
+  it('Relief 14 Nov P1 minor: the clock goes on when the page loader hands over to the frame, and starts again for a new wait', async () => {
+    await show({ locale: 'en' }); await advance(5000);
+    expect(text()).toContain('0:05');
+    await act(async () => root!.unmount());
+    root = createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);
+    await show({ locale: 'en', frame: true }); await advance(1000);
+    expect(text()).toContain('0:06');
+    await act(async () => root!.unmount());
+    await advance(LOAD_CLOCK_GAP + 1000);
+    root = createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);
+    await show({ locale: 'en', frame: true }); await advance(1000);
+    expect(text()).toContain('0:01');
   });
   it('speaks Thai in a Thai page', async () => {
     await show({ locale: 'th' }); await advance(LOADING_DELAY);
@@ -81,8 +95,18 @@ describe('P1·B lesson loading (fake DOM; the look is checked on the gate pictur
     const lesson = readFileSync(new URL('../../../../apps/web/src/features/student/LessonPage.tsx', import.meta.url), 'utf8');
     const task = readFileSync(new URL('../pycode/CodeTask.tsx', import.meta.url), 'utf8');
     const player = readFileSync(new URL('../PyStepsPlayer.tsx', import.meta.url), 'utf8');
+    const opening = readFileSync(new URL('../../../../apps/web/src/features/student/LessonOpening.tsx', import.meta.url), 'utf8');
+    const app = readFileSync(new URL('../../../../apps/web/src/PlatformApp.tsx', import.meta.url), 'utf8');
+    const gate = readFileSync(new URL('../../../../apps/web/src/features/auth/RoleGate.tsx', import.meta.url), 'utf8');
     expect(lesson).toContain('<LessonWaiting key={lessonId} lessonId={lessonId}/> : <LessonLoading key={lessonId} locale={auth.locale}/>');
-    expect(lesson).toContain('<LessonLoading locale={auth.locale} frame/>');
+    // The row is still coming: the address decides; once it is in, the row does.
+    expect(lesson).toContain('query.isPending || !query.isFetchedAfterMount ? HKICO_LESSON.test(lessonId) :');
+    expect(opening).toContain('<LessonLoading locale={auth.locale} frame/>');
+    // The same frame from the first paint: while sign-in is read and while the lesson chunk comes (P1 #5).
+    expect(app).toContain("<RoleGate roles={['student']} opening={<LessonOpening fallback={<AuthLoading/>}/>}><Suspense fallback={<LessonOpening fallback={<DataState loading/>}/>}><LessonPage/>");
+    // The failure view and its Try again are untouched by `opening`.
+    expect(gate).toContain("if (auth.status !== 'error' && !trying) return opening ?? <AuthLoading/>;");
+    expect(gate).toContain('return <LoadFailed t={t} failedTries={failedTries} trying={trying} onRetry={() => void retry()} buttonRef={button}/>;');
     expect(lesson).toContain('if (query.isError || player.isError) return <DataState error retry=');
     expect(task.split('<LessonLoading locale={locale} phase="runtime"/>').length - 1).toBe(2);
     expect(task).toContain("run.kind === 'unavailable' ? <p role=\"alert\">{t.pyUnavailable}</p>");

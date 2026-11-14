@@ -15,7 +15,8 @@ import type { Anchor, Box, TrailArrival } from '../blocks/desert3d.ts';
 import type { Locale } from '../types.ts';
 import { SandBoatScene, StageLoading, formatElapsed } from '@algorithmics/ui';
 import { lessonLoadingCopy } from '../components/lessonLoadingCopy.ts';
-import { trekCount, trekFrame, trekHow, trekLine, trekPlace, trekWho, trekWhy, type Leg, type TrekPlace, type TrekState } from './trek.ts';
+import { LOADING_SLOW, useLoadSeconds } from '../components/loadClock.ts';
+import { trekCount, trekFrame, trekHow, trekLeft, trekLine, trekPlace, trekWho, trekWhy, type Leg, type TrekPlace, type TrekState } from './trek.ts';
 import { anchorMoved, castAnchor, stillAnchor, type TrekAnchor, type TrekBeat } from './trekBeat.ts';
 import './trek.css';
 
@@ -31,6 +32,27 @@ export const resetTrailFallback = () => { failed = false; };
 const ICONS: Readonly<Record<TrekPlace, LucideIcon>> = { camp: Tent, tent: Package, oasis: TreePalm, nana: Wrench, yard: Sailboat };
 /** P1-B: how long the 3D desert may take to dress Pong (ms) before the trail gives up on it and goes flat. */
 export const TRAIL_3D_WAIT = 20000;
+/** How often the seen-time wait checks (ms). */
+export const SEEN_TICK = 500;
+
+/**
+ * Calls `done` once `wait` ms have passed while the page was shown and `el` was on screen (Relief 14 Nov P1 fix 6).
+ * Returns the stop function. Without IntersectionObserver the element counts as on screen.
+ */
+export function seenWait(el: Element | null, wait: number, done: () => void): () => void {
+  let onScreen = true, seen = 0, last = Date.now();
+  const io = el && typeof IntersectionObserver !== 'undefined'
+    ? new IntersectionObserver((entries) => { onScreen = entries.some((e) => e.isIntersecting); }) : null;
+  if (io && el) io.observe(el);
+  const tick = setInterval(() => {
+    const now = Date.now(), step = now - last; last = now;
+    if (!onScreen || (typeof document !== 'undefined' && document.visibilityState === 'hidden')) return;
+    seen += step;
+    if (seen >= wait) { stop(); done(); }
+  }, SEEN_TICK);
+  function stop() { clearInterval(tick); io?.disconnect(); }
+  return stop;
+}
 
 /**
  * P1-B (PLAN_NOW sec 8): while the 3D desert loads its models, the kit's stage loading sits over the canvas: the desert
@@ -40,14 +62,11 @@ export const TRAIL_3D_WAIT = 20000;
  */
 function StageWait({ locale, walked, done }: { locale: Locale; walked: number; done: boolean }) {
   const t = lessonLoadingCopy[locale];
-  const [seconds, setSeconds] = useState(0);
-  const [started] = useState(() => Date.now());
-  useEffect(() => {
-    if (done) return;
-    const tick = setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 1000);
-    return () => clearInterval(tick);
-  }, [done, started]);
-  return <StageLoading scene={<SandBoatScene rider={PONG}/>} label={t.stage} elapsed={formatElapsed(seconds)} tips={[t.tips[walked % t.tips.length]]}/>;
+  // Relief 14 Nov P1 minors: the clock goes on from the page loader's (loadClock.ts), and after 15 s the words say the
+  // wait is long and what the student can do, as every other loader does.
+  const seconds = useLoadSeconds(!done);
+  const slow = seconds * 1000 >= LOADING_SLOW;
+  return <StageLoading scene={<SandBoatScene rider={PONG}/>} label={slow ? t.slow : t.stage} elapsed={formatElapsed(seconds)} tips={[t.tips[walked % t.tips.length]]}/>;
 }
 
 /**
@@ -153,16 +172,20 @@ export function TrailStage({ state, place, locale, label, gust, beat, onAnchor }
   // A new step or a switch of trail (3D to flat) can move Pong without a walk: measure him again (the 3D sends his own).
   useLayoutEffect(() => { if (!live) measure(); }, [key, live, measure]);
   const flat = <FlatTrail state={state} place={place} locale={locale} beat={beat} onStill={onStill} onSettle={measure}/>;
+  // A real failure (the scene threw, or WebGL was lost) makes later trails on this page flat; a slow load only makes this
+  // trail flat, so the next step tries the 3D desert again (Relief 14 Nov P1 fix 6).
   const drop = useCallback(() => { failed = true; setThree(false); }, []);
+  const giveUp = useCallback(() => setThree(false), []);
   // P1-B: the 3D desert is ready once Pong himself is in it (Stage3D onDressed); until then the stage loading covers it.
   const [ready, setReady] = useState(false);
   const dressed = useCallback(() => setReady(true), []);
+  // Relief 14 Nov P1 fix 6: the wait counts only time the student could see it (tab shown, trail on screen), so a hidden
+  // tab or a trail scrolled away never gives up on a desert that was still loading.
   useEffect(() => {
     if (!live) { setReady(false); return; }
     if (ready) return;
-    const late = setTimeout(drop, TRAIL_3D_WAIT);
-    return () => clearTimeout(late);
-  }, [live, ready, drop]);
+    return seenWait(box.current, TRAIL_3D_WAIT, giveUp);
+  }, [live, ready, giveUp]);
   let shown: ReactNode = flat;
   if (live) {
     shown = <>
@@ -204,6 +227,7 @@ export function TrailCard({ state, place, locale, beat }: { state: TrekState; pl
         <p className="trek-who">{trekWho(locale)}</p>
         <p className="trek-why">{trekWhy(locale, place, state.arrived)}</p>
         {!state.arrived && state.walked === 0 && <p className="trek-how">{trekHow(locale)}</p>}
+        {!state.arrived && state.walked > 0 && <p className="trek-how" data-left="">{trekLeft(locale, state, place)}</p>}
       </div>
       <div className="trek-meter" aria-hidden="true">
         <ol className="trek-legs">{trekFrame(state).legs.map((leg, i) => <li key={i} data-leg={leg}>{LEG_MARK[leg]}</li>)}</ol>

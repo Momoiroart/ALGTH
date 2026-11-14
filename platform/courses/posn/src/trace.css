@@ -24,6 +24,10 @@
    solid with a pressed-key shadow; one solid button per row. */
 .trace-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .trace-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:max(48px,var(--target-size));min-width:max(48px,var(--target-size));padding:8px 16px;border:2px solid var(--color-primary);border-radius:12px;background:var(--color-surface);color:var(--color-primary);font:inherit;font-weight:800;line-height:1.3;text-align:center;cursor:pointer;touch-action:manipulation}
+/* Play / Pause keep one width (both words in one cell, the unused one hidden): no reflow when the word changes */
+.trace-swap{display:inline-grid}
+.trace-swap>*{grid-area:1/1}
+.trace-swap>:not([data-on]){visibility:hidden}
 .trace-btn:hover{background:var(--color-primary-soft)}
 .trace-btn:active{background:var(--color-primary-soft);transform:translateY(1px)}
 .trace-btn:is([data-primary],.primary){background:var(--color-primary);color:var(--trace-on-primary);border-color:var(--color-primary);box-shadow:0 3px 0 color-mix(in srgb,var(--color-primary) 62%,#000)}

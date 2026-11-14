@@ -12,25 +12,15 @@ import { ClipboardList, CodeXml } from 'lucide-react';
 import { LessonSkeleton, OrbitalLoader, SandBoatScene, StageLoading, formatElapsed } from '@algorithmics/ui';
 import type { Locale } from '../types.ts';
 import { lessonLoadingCopy } from './lessonLoadingCopy.ts';
+import { LOADING_SLOW, useLoadSeconds } from './loadClock.ts';
 import './lessonLoading.css';
 
 /** Pong's own still (the real seal from desert-assets/pong.glb), the same picture the trail uses. */
 const PONG = new URL('../pysteps/pong-trail.webp', import.meta.url).href;
 /** No loader before this (ms): a quick load shows nothing. */
 export const LOADING_DELAY = 200;
-/** From this (ms) the loader says the wait is long and what to do. */
-export const LOADING_SLOW = 15000;
+export { LOADING_SLOW };
 
-/** Seconds since the loader mounted, ticking once a second. */
-function useSeconds() {
-  const [seconds, setSeconds] = useState(0);
-  useEffect(() => {
-    const started = Date.now();
-    const tick = setInterval(() => setSeconds(Math.floor((Date.now() - started) / 1000)), 1000);
-    return () => clearInterval(tick);
-  }, []);
-  return seconds;
-}
 
 export function LessonLoading({ locale, phase = 'lesson', frame = false }: {
   locale: Locale;
@@ -40,7 +30,8 @@ export function LessonLoading({ locale, phase = 'lesson', frame = false }: {
   frame?: boolean;
 }) {
   const t = lessonLoadingCopy[locale];
-  const seconds = useSeconds();
+  // One clock across the page loader, the frame and the 3D desert's wait (loadClock.ts): the time never jumps back.
+  const seconds = useLoadSeconds();
   const [visible, setVisible] = useState(false);
   useEffect(() => {
     const delay = setTimeout(() => setVisible(true), LOADING_DELAY);

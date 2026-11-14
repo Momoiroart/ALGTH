@@ -1,39 +1,32 @@
-# P1·B · lesson loading states · Impeccable critique + UI/UX Pro Max checklist (Claude, 2026-11-14)
+# P1·B · lesson loading · Impeccable critique + UI/UX Pro Max checklist (Claude, 2026-11-14 12:40, gate-fix round)
 
 Design file: `design.md` "Lantern Isles" (hook on in this worktree, reads Lantern Isles). Mode: Operate (a learner waiting for a task), with the stage as the Experience part.
-Target: PLAN_NOW P1·B on the P1 mock (`docs/plan/pictures/mock/t1-lesson.png`, `t1-lesson-phone.png`). Lesson: HKICO Py1 L1 (Blockly), student `demo.student.ready`.
-Capture: `capture/capture.mjs` (rings, frame, stage × 5 sizes × TH/EN; slow 1440; calm 1440; kit page). Each wait is held by delaying requests in the browser (the lesson REST read, the player chunk, the desert `.glb` models); no data changes. Nothing is pressed except Esc for the tour. `capture/probe-editor.mjs` measured the editor skeleton's space.
+Target: PLAN_NOW P1·B on the P1 mock (`docs/plan/pictures/mock/t1-lesson.png`, `t1-lesson-phone.png`). Lesson: HKICO Bl1 L1 (Blockly), student `demo.student.ready`.
+Capture: `../P1/capture/loading.mjs`, a cold open of the lesson URL with every layout shift logged and pictures at 150-10000 ms; 5 sizes × TH/EN plus calm 1440 TH/EN. Presses nothing but sign-in. The older held-wait pictures in `capture/` (rings / frame / stage, 05:20) stay as history of the first round.
 
 ## What the target asks
-While a lesson loads, the student sees where they are and that it is coming: the lesson's own frame (top bar, three zones in the mock's order), the stage showing the island scene with the orbital loader (1400 ms, 220 ms stagger) and a timer, shimmer bars (1500 ms) where words will be, nothing jumping when it lands (CLS < 0.1), a calm version with no motion, and a "still loading" line when slow.
+While a lesson loads, the student sees where they are and that it is coming: the lesson's own frame (top bar, three zones in the mock's order), the stage showing the island scene with the orbital loader and a clock, shimmer bars where words will be, nothing jumping when it lands (CLS < 0.1), a calm version with no motion, and a "still loading" line when slow (Relief fix 5).
 
 ## Critique
-1. **Three waits, one look.** The old SandBoatLoader (a one-off spinner) is gone. The kit has `OrbitalLoader`, `Skeleton` / `LessonSkeleton`, `StageLoading` and `SandBoatScene`; the lesson uses them for (a) the lesson row (rings), (b) the player chunk (the full frame with skeleton bars and the stage card) and (c) the 3D models (the stage card over the live lesson).
-2. **Nothing jumps.** The frame is the real `LessonWorkspace`; only the bars shimmer. The editor skeleton holds the editor's own height (at 375 the jump was 0.124 before; now the whole settle is 0.049-0.052). Stage waits: CLS 0.
-3. **The card never covers the boat.** The card sits at the top of the sky at every size; the scene is a one-track grid so the ground is never cropped; on wide, middle-height stages (768 tablet) the rings, words and timer share one line; under 300 px the rings shrink and the toy hides; under 220 px only the words.
-4. **Calm.** Still ring at 60%, no shimmer, no boat crossing, the tip joined to the card. With calm on, the stage does not wait for 3D: the flat trail shows at once.
-5. **The tour waits.** The page tour no longer starts over a loader: it waits while `[aria-busy=true]` is on the page (test), and starts after the lesson lands (landed pictures).
-6. **Still off (scored in the sheet).**
-   - The rings state wears the app header, not the lesson top bar (the lesson row is not read yet).
-   - The frame columns differ from the landed lesson's (wide trace is chosen by the lesson).
-   - Empty paper under the skeleton bars at 1920 and 1440.
-   - The sun sits partly behind the card at 1440 and 1366; at 1920 the mast tip touches the card.
-   - The 375 frame's top bar has only the back chevron until the lesson lands.
-   - The stage wait has no "still loading" line, on purpose (the lesson is usable underneath; the trail takes over at 20 s).
+1. **The route paints the frame.** The lesson route shows the kit frame (`LessonSkeleton` on `LessonWorkspace` / `ZonePanel`, `Skeleton` bars, `StageLoading` over `SandBoatScene`) while the lesson row is read, so the page that lands has the same bar, zones and stage box. CLS 0.0024-0.0626 (was up to 0.193).
+2. **Boot rings before the app.** `index.html` draws the orbital rings in plain HTML and CSS before the script runs, so the paper is blank only for the first ~400-900 ms.
+3. **One clock.** `loadClock.ts`: the frame and the stage wait hand over without the clock jumping back to 0:00; a new load after a quiet spell starts again. "Still loading" after 15 s (test).
+4. **Calm.** One still ring, no shimmer, the boat solid and still, the tip in the card.
+5. **Still off:** 0-400 ms of plain paper; the sun disc sits behind the stage card at 1440-1920; at 375 the stage card is wider than the stage's inner edge; at 768 and 375 the app header shows above an empty lesson bar (same open item as P1); the zone-1 title is a bar, not a name.
 
 ## UI/UX Pro Max checklist (priority 1-8)
-- **Accessibility: PASS (measured).** `aria-busy=true` on the frame and stage waits; the loader words are a `role=status` line; the timer is aria-hidden (a screen reader hears the words, not every second); the sand-boat SVG is aria-hidden. The tour waits for the lesson.
-- **Touch: PASS (measured).** Targets under 44/48 px: 0 in all 38 views.
-- **Performance: PASS (measured).** CLS 0.047-0.052 on frame → lesson, 0 on stage → lesson. No new raster assets (the scene is an SVG of tokens; Pong is the existing trail picture). Loader shows only after 200 ms, so fast loads never flash it.
-- **Style: PASS.** Tokens only (`--island-desert*`, `--island-train`, `--color-primary`, `--color-surface`, `--radius-card`, `--radius-stage`). Grain 4%. No nested cards: calm joins the tip and the rings into one card.
-- **Layout: PASS (measured).** Sideways scroll 0 in every view. Container queries fit the card to the canvas (≤ 220, ≤ 300, 301-400 × ≥ 480).
-- **Type and colour: PASS (measured).** Words 16 px; Thai loader line 1.65, Thai zone titles 1.5 (heading floor 1.35); timer in JetBrains Mono with tabular numbers.
-- **Motion: PASS (code + test).** Orbital 1400 ms with 220 ms stagger, shimmer 1500 ms sweep + 400 ms rest, boat bob 1600 ms; all stop under reduced motion and `data-motion=calm`. Not filmed (see Not checked).
-- **Feedback: PASS.** Each wait says what is loading and how long; the frame says "Still loading…" past 15 s.
-- **Not checked:** a motion clip; the dark theme; a live 3D failure hand-over at 20 s (unit test only).
+- **Accessibility: PASS.** Frame and stage waits carry `aria-busy=true`; the wait words are a `role=status` line; Exit and Language work during the wait.
+- **Touch: PASS (measured in P1).** Exit, Language 48 px in learner frames.
+- **Performance: PASS (measured).** CLS 0.0024-0.0626 in all 12 views; skeleton, not a spinner, for the >1 s wait; no new assets.
+- **Style: PASS.** Tokens only; kit OrbitalLoader and Skeleton; shimmer 1500 ms, orbital 1400 ms / 220 ms stagger (kit tokens).
+- **Layout: PASS (seen).** The frame matches the landed lesson's zones at every size; full width at 1920 like P1.
+- **Type and colour: PASS.** Wait words 16 px; Thai body line height from `--leading-body`.
+- **Motion: PASS.** Shimmer and rings only; calm drops both. Not filmed as a clip this round.
+- **Feedback: PASS.** What is loading ("Getting Pong's desert ready…"), how long (clock), what to do meanwhile (calm tip), and "Still loading" when slow.
+- **Not checked:** the "Still loading" line in a picture, the motion clip, the dark theme.
 
 ## Craft tool output
-No new raster, 3D or sound asset. The sand-boat scene is a hand-drawn token SVG in the kit (`SandBoatScene`), recorded in `packages/ui/provenance.json` as our own work.
+None this round (no new picture, 3D or sound asset).
 
 ## Kit pieces used
-P1·B-a `LessonSkeleton` / `Skeleton`, P1·B-b `StageLoading`, P1·B-c `SandBoatScene`, S3 `OrbitalLoader`, P1-a `LessonTopBar` / `ZonePanel` / `LessonWorkspace`.
+OrbitalLoader, Skeleton, LessonSkeleton, StageLoading, SandBoatScene, LessonWorkspace, ZonePanel, LessonTopBar.

@@ -1,54 +1,51 @@
-# P1 · HKICO lesson (3-zone workspace) · Impeccable critique + UI/UX Pro Max checklist (Claude, 2026-11-14, P1 fixes)
+# P1 · HKICO lesson (3-zone workspace) · Impeccable critique + UI/UX Pro Max checklist (Claude, 2026-11-14 12:45, gate-fix round)
 
-Design file: `design.md` "Lantern Isles" (hook on in this worktree, reads Lantern Isles; it reported no issues on any edit in this round). Mode: Operate (a learner doing a task), with the Stage zone as the Experience part.
-Target: PLAN_NOW P1, `docs/plan/pictures/mock/t1-lesson.png` (PC) and `docs/plan/pictures/mock/t1-lesson-phone.png` (phone). Lesson used: HKICO Py1 L1 "Variables: set, change and print" (Blockly), student `demo.student.ready`.
-Captures: `capture/capture.mjs` (Fix step, 5 sizes × TH/EN), `capture/capture-guess.mjs` (Guess step, looked back at from the lesson bar, 5 sizes × TH/EN), `capture/probe*.mjs` (single measures used while fixing). Numbers in `capture/shots/measure.json` (Fix) and `capture/shots/measure-guess.json` (Guess). The captures never press Run, Check, Next, an answer or Start from the beginning, so they leave no data behind.
+Design file: `design.md` "Lantern Isles" (hook on in this worktree, reads Lantern Isles; no findings on any edit this round). Mode: Operate (a learner doing a task), with the Stage zone as the Experience part.
+Target: PLAN_NOW P1, `docs/plan/pictures/mock/t1-lesson.png` (PC), `docs/plan/pictures/mock/t1-lesson-phone.png` (phone), stage look `docs/plan/pictures/built/s-lesson-new.png`. Lesson: HKICO Bl1 L1 "Variables: set, change and print" (Blockly), student `demo.student.ready`.
+Captures: `capture/capture.mjs` (Write step), `capture/capture-guess.mjs` (Guess, looked back at), `capture/peek.mjs` (oasis glimpse frames), `capture/loading.mjs` (P1·B), `capture/smalltext.mjs` (text under 16 px), probes `capture/*.mjs`. They never press Run, Check, Next or an answer.
 
 ## What the target asks
-Three zones side by side on PC (Line-by-line trace | Your task | 3D stage), one row each on phone in that order. A top bar with Exit, the island badge, numbered step dots with the current one marked, Saved, and Next lesson. The task card says Do / Have / Done when / Check / Learn. The answer cards and the buttons sit under the task. The trace zone keeps Back / Step / Reset at its foot. The stage is live 3D with Pong.
+Three zones side by side on PC (trace | task | 3D stage), stacked on phone in that order. A top bar with Exit, the island badge, numbered step dots with the current one named, Saved, and Next lesson (locked until done). Do / Have / Done when / Check / Learn on the task. The answer cards and buttons under the task; Back / Step / Reset under the trace. A live 3D stage with Pong big and side-on, inside the 240-340 band. Owner 14 Nov: fill the screen at 1920+, and a win must reveal the oasis.
 
-## Critique (what changed in this round and what is still off)
-1. **No page scroll on PC.** The Guess step grew the page past the screen: an absolutely placed piece in the zone body measured against the page. The zone body is now its containing block (`.kit-zone-body { position: relative }`, kit test). Measured: document height = screen height at 1920, 1440 and 1366, TH and EN, both steps.
-2. **The heading names the step as its dot does.** The dot said "Guess" while the heading said "Predict" ("แก้" vs "แก้บั๊ก" in Thai). The heading now takes the dot's name (Guess / ทาย, Fix / แก้). The phone counter reads "Step 1 of 6 · Guess" / "ขั้นที่ 1 จาก 6 · ทาย" and "Step 4 of 6 · Fix" / "ขั้นที่ 4 จาก 6 · แก้" (test + measure).
-3. **"No points" on the count line.** A guess said "no points, just a guess" as a loose line under the story. It now sits on the count line: "Question 1 of 8 · no points, just a guess" / "ข้อ 1 จาก 8 · ไม่คิดคะแนน ทายเล่น ๆ" (test).
-4. **The trace zone before the first run.** At 1920 the trace column stood about 700 px empty under See it run. From 1280 px it now shows a dashed panel with a Play mark: "Press "See it run" to watch it run one step at a time. Each box shows what it holds." (TH: "กด "ดูโปรแกรมทำงาน" แล้วดูโปรแกรมทำงานไปทีละขั้น กล่องแต่ละใบจะบอกว่าเก็บค่าอะไรไว้"). It is hidden on stacked screens, where the button sits just above the task (768 and 375 pictures checked). It shows only while See it run is offered and nothing has run (test).
-5. **Earlier fixes in this round** (all in the pictures): the top bar dots show only the current step's name; a 48 px More popover; a 2-row dock; the bottom dock pinned below 1280; the dev footer hidden from 1280; the workspace and top bar capped at 1880 px; the trail's own count hidden (one counter per screen); the canvas fills its frame; the verdict sits above the Boxes; a taller stage foot so the result, the replay and the run line show whole at 1440 and 1366; the replay's three buttons on one row.
-6. **Still off (scored in the sheet).**
-   - Next lesson sits in the verdict sidebar, not the top bar (Owner 28 Oct).
-   - The lesson has 6 dots; the mock shows 4.
-   - The task card is the kit TaskBrief (What to do + a 2 × 2 grid + "Show the steps"), not the mock's five chip rows.
-   - The canvas is smaller than the mock's on Fix: 359 × 306 at 1440, against about 440 × 450.
-   - The trace column still has about 500 px of paper under the waiting panel at 1920.
-   - At 1366 TH the lesson bar shows the current dot as "1" without its name.
-   - Blockly cuts long blocks at 1440 and 1366; the workspace scrolls sideways.
-   - The hint tabs are cut at the trace zone's scroll edge at 1440.
-   - The verdict line leaves "8." alone on its last line at 1440 and 1366 EN.
-   - On a looked-back Guess step the dock offers "Answer again" / "Go to the next step".
-   - At 768 the step name is the h2 token, smaller than the PC one.
+## Gate fix list (Relief, b1319dcd) and where each is now
+| # | Item | Now |
+|---|---|---|
+| 1 | No Next lesson in the top bar | Locked Next lesson shows in the bar from the start (course map fetched with `unit=` too); in the tray after success. Test. Seen at 1366 (`… Saved ··· 🔒 Next lesson`). |
+| 2 | Pong tiny, top-down | Camera brought to Pong side-on, about a third of the stage high (desert3d trailShot); peek ahead to the oasis and back. Pictures at every size. |
+| 3 | Canvas outside 240-340 | Capped at 340 from 1280, floor 240 (1366 252-270). Table in the sheet. |
+| 4 | Top bar 1880, not 1680 | Overtaken by the Owner's 11:24 "fill the screen": full width, 16 px gutters. Clash flagged (sheet, "1680 clash"). |
+| 5 | Loading text-only, no skeleton, CLS 0.19 | P1·B: boot rings in index.html, then the route's 3-zone shimmer frame with the stage wait in place; CLS 0.002-0.063 in all 10 views. See `../P1B/`. |
+| 6 | 20 s give-up fires wrongly | Waits only while seen; a slow or off-screen stage never gives up; only a real failure flattens later trails. `TrailStage.wait.test`. |
+| 7 | Pong credit bytes | "Erdem Dağdelen" restored (c4 9f) in provenance.json. |
+| 8 | Thai line height < 1.5 | Hint tabs and the guess explanation now take `--leading-body`. |
+| 9 | Targets < 48 px | Tour 48, language select 48 (learner frames and the opening frame), "Show the steps" 48, welcome buttons 48, app header 48 at 375. Measured 0 under 48. |
+| 10 | Trace controls under the stage | Back / Step / Reset sit under the trace in zone 1; the Guess step's empty zone 1 gets the waiting panel. |
+| 11 | Content cut, nothing says more is below | "More below" in every zone that scrolls (ZoneScroll / StageFrame `more`); blocks fit to 0.75 at ≥1024; the dock's task line measures what is clipped; short screens (≤820 high) get an icon Back and a one-row welcome note so the task's "What to do" line shows at 1366×768. |
+
+Minors: lucide strokes all 2.25 (Star and CheckMark too); custom chevron on the `<details>` (kit look); StageWait says "Still loading" after 15 s; one shared clock from page loader to stage wait (no 0:00 restart); look-again and cheer skip under calm and instant trails (test); scratchAssets test now asserts durations, rest poses, right → cheer and wrong → look-again; text 16 px ("Language", tour); "See previous round" and the More menu: kept and explained below; the app header at 768/375: open, below.
+
+## Critique (what is still off, scored in the sheet)
+1. **Empty stage foot at 1920.** The 340 band leaves about 250-280 px of paper under the stage card. The plan fixes the band; the right fill is the stage foot's own content (Boxes, verdict), which is short on these steps.
+2. **"More below" at 1366 and 1440.** The verdict, the hint tabs, the reason and part of the task card wait behind "More below" on short screens. Each zone says so; nothing is unreachable.
+3. **The app header at 768 and 375.** It shows above the lesson bar (the mock has only the lesson bar). It carries the language switch and Sign out for these sizes; removing it needs a home for those two in the lesson bar's More menu. Not done this round; it is the app frame, outside the P1 kit pieces.
+4. **Nameless current dot at 1366 Guess** (EN and TH): six dots plus the bar's other parts leave no room for the name at 1366. The heading under it names the step.
+5. **Phone Blockly.** The long "prompt for … with message" block runs past the editor at 375; the editor scrolls. Fitting it would take blocks to about 0.5 (fields about 8 px), worse for a child's finger.
+6. **"See previous round" and the More (…) menu** are not on the button list. See previous round appears only after a finished round (the plan's "look back"); More holds sound and the tour, which the plan needs somewhere on student pages (sound on by default with a toggle, Owner digest). Kept; Relief may rule otherwise.
+7. **Loading 0-400 ms** is plain paper before the boot rings (the HTML has not parsed yet).
 
 ## UI/UX Pro Max checklist (priority 1-8)
-- **Accessibility: PASS (measured).**
-  - The heading is focusable and named.
-  - The waiting panel's Play mark is aria-hidden, and its words name the button.
-  - A keyboard user sees the focus ring; the Fix pictures show the ink ring on the heading because the capture closes the tour with Escape. A mouse user sees no ring. Not a defect.
-- **Touch: PASS (measured).** Targets under 48 px: 0 in all 20 views. Step dots are 48 × 48 (the current one 85 × 48).
-- **Performance: PASS.** WebGL canvas present in every view (`gl` in the measures). No new assets.
-- **Style: PASS.** Tokens only (`--color-border`, `--color-muted`, `--color-primary`, `--radius-card`). lucide `Play` at stroke 2.25. No nested card: the panel is a dashed outline, not a card.
-- **Layout: PASS (measured).** Sideways scroll 0 in every view. No page scroll at 1920, 1440 or 1366. Phones and tablets scroll the zones in the mock's order: trace, task, stage.
-- **Type and colour: PASS (measured).**
-  - Words are 16 px and up.
-  - The 14.4 px reading is Blockly's SVG text, scaled to about 19 px on screen.
-  - Thai body line height comes from the `--leading-body` token.
-- **Motion: not changed this round.** Stepper 420 ms elastic and calm mode are kit, tested in `lessonShell.test.ts`.
-- **Forms / feedback: PASS.** One main button per dock. The verdict says Right! with a reason. Wrong answers keep the Boxes and the run line.
-- **Not checked:**
-  - a motion clip of the stepper;
-  - the dark theme;
-  - the finished-lesson tray with Next lesson (it needs a real finish, which writes data);
-  - a Check on a wrong answer (it writes data).
+- **Accessibility: PASS (measured).** Every control named; the icon-only Back at short screens keeps its name for screen readers; trace and stage `aria-live` lines; focus rings visible on keyboard.
+- **Touch: PASS (measured).** Learner targets under 48 px: 0 in all 20 views.
+- **Performance: PASS (measured).** Loading CLS 0.0024-0.0626 (all under 0.1); WebGL canvas present in every view; no new assets.
+- **Style: PASS.** Tokens only; lucide at stroke 2.25; one main button per dock.
+- **Layout: PASS (measured).** Sideways scroll 0 everywhere; no page scroll at 1920 / 1440 / 1366; zones full width with 16 px gutters at 1920, 2000 and 2560.
+- **Type and colour: PASS (measured).** No visible text under 16 px; Thai body line height from `--leading-body` (1.6+); Blockly SVG fields are a note only.
+- **Motion: PASS.** Stepper 420 ms elastic (kit); oasis peek eased in and out; calm mode drops the peek, cheer and look-again (test). Not filmed this round.
+- **Forms / feedback: PASS.** Right / wrong verdicts with a reason; Pong cheers on right and looks again on wrong; the trail card says how far the oasis is.
+- **Not checked:** stepper motion clip, dark theme, the finished-lesson tray and final oasis walk (writes data), a wrong Check (writes data).
 
 ## Craft tool output
-None this round: no new picture, 3D or sound asset. The stage keeps the gated Pong desert scene.
+None this round: no new picture, 3D or sound asset. The stage keeps the gated Pong desert scene and the Blender-made Pong clips (b1319dcd).
 
 ## Kit pieces used
-LessonWorkspace, ZonePanel, LessonTopBar, LessonStepper, StepHeading, TaskBrief, StageFrame, ActionDock / DockButton, SideTray, SaveState, IslandBadge.
+LessonWorkspace, ZonePanel, ZoneScroll, LessonTopBar, LessonStepper, StepHeading, TaskBrief, StageFrame, ActionDock / DockButton, SideTray, SaveState, IslandBadge, OrbitalLoader (P1·B).

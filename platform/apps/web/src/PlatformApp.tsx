@@ -3,7 +3,8 @@ import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-route
 import { Blocks, ClipboardList, Sun, FileClock, History, Import, Receipt, Coins, Inbox, ChevronDown, Ellipsis, BookOpen, CalendarDays, Globe2, GraduationCap, Heart, Home, KeyRound, LayoutDashboard, Map as MapIcon, Palette, UserRound, Users, Wallet, type LucideIcon } from 'lucide-react';
 import { liteCeiling } from '@algorithmics/stage3d';
 import { AuthProvider, STAFF_PASSWORD_PATH, heldWhileSaving, staffPasswordStep, staffReturn, useAuth, type Role } from './features/auth/AuthProvider';
-import { RoleGate } from './features/auth/RoleGate';
+import { AuthLoading, RoleGate } from './features/auth/RoleGate';
+import { LessonOpening } from './features/student/LessonOpening';
 import { LoginPage } from './features/auth/LoginPage';
 import { FirstPasswordPage } from './features/auth/FirstPasswordPage';
 import { StaffPasswordPage } from './features/auth/StaffPasswordPage';
@@ -208,7 +209,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     <Route path={TWO_STEP_PATH} element={<RoleGate roles={['admin']}><TwoStepPage/></RoleGate>}/>
     <Route path="/learn" element={<RoleGate roles={['student']}><StudentHome/></RoleGate>}/>
     <Route path="/learn/courses" element={<RoleGate roles={['student']}><StudentHome courseList/></RoleGate>}/>
-    <Route path="/learn/lesson/:lessonId" element={<RoleGate roles={['student']}><Suspense fallback={<DataState loading/>}><LessonPage/></Suspense></RoleGate>}/>
+    <Route path="/learn/lesson/:lessonId" element={<RoleGate roles={['student']} opening={<LessonOpening fallback={<AuthLoading/>}/>}><Suspense fallback={<LessonOpening fallback={<DataState loading/>}/>}><LessonPage/></Suspense></RoleGate>}/>
     <Route path="/learn/schedule" element={<RoleGate roles={['student']}><StudentSchedule/></RoleGate>}/>
     <Route path="/learn/world" element={<RoleGate roles={['student']}><StudentWorld/></RoleGate>}/>
     <Route path="/learn/me" element={<RoleGate roles={['student']}><StudentMe/></RoleGate>}/>

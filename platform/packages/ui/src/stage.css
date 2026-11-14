@@ -12,7 +12,13 @@
      there, so a long answer never pushes the stage away. */
   .kit-stage-canvas { flex: 0 1 340px; height: auto; }
   .kit-stage-foot { flex: 1 1 auto; min-height: 0; overflow: auto; overscroll-behavior: contain; }
+  /* With a "More below" text the foot sits in the zone's scroll wrapper, which takes the foot's share of the zone; the
+     foot ends with room for the button, as a zone body does. */
+  .kit-stage-foot-scroll { flex: 1 1 auto; }
+  .kit-stage-foot-scroll > .kit-stage-foot[data-room] { padding-bottom: 72px; }
 }
+/* Under 1280 the foot grows with its content and the page scrolls, so the wrapper steps out of the layout. */
+@media (max-width: 1279px) { .kit-stage-foot-scroll { display: contents; } }
 .kit-stage-foot:empty { display: none; }
 .kit-stage-loading { position: absolute; inset: 0; display: grid; place-items: center; background: var(--island-desert-soft); }
 .kit-stage-foot { padding: 12px 16px; border-top: 1px solid var(--color-border); }

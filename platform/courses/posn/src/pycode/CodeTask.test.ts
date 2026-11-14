@@ -140,8 +140,11 @@ function Host(props: Partial<Props> & { initialCode?: string }) {
     onChecked: async (result: PyCheckResult) => { await props.onChecked?.(result); if (result.correct) setPassed(true); else setWrong(n => n + 1); } }));
 }
 const mount = async (props: Partial<Props> & { initialCode?: string } = {}) => { await act(async () => { root!.render(createElement(Host, props)); }); };
+// A button's name as a screen reader hears it: words inside aria-hidden are skipped (Play / Pause keep both words in the
+// button so it keeps one width, and hide the one not in use).
+const shown = (node: Node): string => (node.nodeType === 3 ? node.nodeValue ?? '' : String(node.attributes['aria-hidden']) === 'true' ? '' : node.childNodes.map(shown).join(''));
 const button = (text: string) => {
-  const found = dom.all().find(node => node.nodeName === 'BUTTON' && node.textContent === text);
+  const found = dom.all().find(node => node.nodeName === 'BUTTON' && shown(node) === text);
   if (!found) throw new Error(`no button "${text}"`);
   return found;
 };

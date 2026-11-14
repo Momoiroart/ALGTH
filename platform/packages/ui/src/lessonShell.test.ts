@@ -117,9 +117,10 @@ describe('the lesson shell sheet', () => {
   it('uses tokens only: no raw colour and no gradient', () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i); expect(css).not.toMatch(/rgba?\(|hsla?\(|gradient\(/);
   });
-  it('keeps the top bar 56 px and its inside as wide as the zones (at most 1680 px, the kit width; Relief 14 Nov P1 #4)', () => {
-    expect(rule('.kit-topbar')).toContain('height: 56px'); expect(rule('.kit-topbar-in')).toContain('max-width: 1680px');
-    expect(rule('.kit-workspace')).toContain('max-width: 1680px');
+  it('keeps the top bar 56 px, and its inside and the zones fill the screen (Owner 14 Nov: "it not expanded as my screen")', () => {
+    expect(rule('.kit-topbar')).toContain('height: 56px');
+    expect(rule('.kit-topbar-in')).not.toContain('max-width'); expect(rule('.kit-workspace')).not.toContain('max-width');
+    expect(rule('.kit-topbar-in')).toContain('padding: 0 16px'); expect(rule('.kit-workspace')).toContain('padding: 16px');
   });
   it('keeps the stage canvas in the 240-340 px band at every size (Relief 14 Nov P1 #3)', () => {
     const stage = readFileSync(new URL('./stage.css', import.meta.url), 'utf8');

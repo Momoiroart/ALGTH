@@ -2,9 +2,11 @@
    Tokens only. Learner targets 48 px. Thai headings 1.35 or more, body 1.6. Every moving part has a calm branch. */
 
 
-/* Top bar: 56 px, the inside capped at 1680 px (the zones' width). Left Back + badge, centre steps, right save · TH/EN · Next lesson. */
+/* Top bar: 56 px, the inside as wide as the zones under it (the whole screen, Owner 14 Nov: "it not expanded as my
+   screen"; the 1680 px cap left empty paper both sides on a 2000 px window). Left Back + badge, centre steps, right
+   save · TH/EN · Next lesson. */
 .kit-topbar { position: relative; z-index: 30; height: 56px; border-bottom: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-body); }
-.kit-topbar-in { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; height: 100%; max-width: 1680px; margin: 0 auto; padding: 0 16px; }
+.kit-topbar-in { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; height: 100%; margin: 0; padding: 0 16px; }
 .kit-topbar-start, .kit-topbar-end { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .kit-topbar-steps { display: flex; justify-content: center; min-width: 0; container: kit-steps / inline-size; }
 
@@ -63,6 +65,9 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
 .kit-topbar-steps .kit-step-mark-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .kit-topbar-steps .kit-step:not([data-state=now]) .kit-step-node { padding: 0; }
 .kit-topbar-steps .kit-step-mark { position: absolute; inset-block-start: 0; inset-inline-start: 30px; }
+/* A tight bar (1366 with the Thai title and Saved chip: 406 px for 464 px of dots) shortens the joining lines to 12 px, so
+   the last dot never runs into the Saved chip (P1 self-score 14 Nov: dot 6 touched "บันทึกแล้ว" at 1366 TH). */
+@container kit-steps (max-width: 560px) { .kit-topbar-steps .kit-step + .kit-step::before { width: 12px; } }
 @container kit-steps (max-width: 480px) { .kit-topbar-steps .kit-step-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; } .kit-topbar-steps .kit-step[data-state=now] .kit-step-node { padding: 0; } }
 @media (max-width: 767px) {
   .kit-stepper-list { display: none; }
@@ -121,8 +126,8 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
 @keyframes kit-save-spin { to { transform: rotate(360deg); } }
 @keyframes kit-save-tick { from { stroke-dashoffset: 12; } to { stroke-dashoffset: 0; } }
 
-/* The 3-zone workspace. */
-.kit-workspace { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "trace" "task" "stage"; gap: 16px; max-width: 1680px; margin: 0 auto; padding: 16px; }
+/* The 3-zone workspace: the whole screen at every width, 16 px from each edge, as in the mock (Owner 14 Nov). */
+.kit-workspace { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "trace" "task" "stage"; gap: 16px; margin: 0; padding: 16px; }
 .kit-workspace-zone { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
 .kit-workspace-zone[data-zone=trace] { grid-area: trace; }
 .kit-workspace-zone[data-zone=task] { grid-area: task; }
@@ -153,11 +158,17 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
    escapes its scroll and stretches the page (P1: a looked-back step grew a 1440 × 900 page by 37 px). */
 .kit-zone-body { position: relative; flex: 1; min-height: 0; padding: 16px; overflow: auto; overscroll-behavior: contain; }
 /* "More below": a zone whose body scrolls says so, on a button over the body's foot that scrolls it on (Relief 14 Nov P1
-   #11). The body ends with room for it, so the last line is never under the button once scrolled to the end. */
+   #11). A body that scrolls ends with room for it (data-room), so the last line is never under the button once scrolled to
+   the end; a body that fits keeps no blank band. */
 .kit-zone-scroll { position: relative; display: flex; flex: 1; flex-direction: column; min-height: 0; }
-.kit-zone-scroll > .kit-zone-body { padding-bottom: 72px; }
+.kit-zone-scroll > .kit-zone-body[data-room] { padding-bottom: 72px; }
 .kit-zone-more { position: absolute; bottom: 12px; left: 50%; z-index: 2; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px 0 16px; border: 2px solid var(--color-primary); border-radius: var(--radius-chip); background: var(--color-surface); color: var(--color-primary); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; box-shadow: var(--e2); transform: translateX(-50%); cursor: pointer; animation: kit-more-in var(--duration-enter) var(--ease-out) both; }
 .kit-zone-more[hidden] { display: none; }
+/* While there is more below, the body's last visible lines fade into the zone under the button, so the button never sits
+   on crisp text (P1 self-score 14 Nov: the pill covered the "Hint 2" tab and the end of a sentence at 1920). The band
+   stops short of the scrollbar and lets every pointer through. The soft top edge is the band's own blurred shadow: the
+   kit sheet carries no gradients (lessonShell.test "tokens only"). */
+.kit-zone-scroll[data-more]::after { content: ''; position: absolute; right: 14px; bottom: 0; left: 0; z-index: 1; height: 60px; background: var(--color-surface); box-shadow: 0 -20px 20px -8px var(--color-surface); pointer-events: none; }
 .kit-zone-more svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
 .kit-zone-more:hover { background: var(--color-primary-soft); }
 .kit-zone-more:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
@@ -178,6 +189,20 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
   .kit-zone-foot > .lf-dock .lf-dock-status:empty { display: none; }
 }
 @media (min-width: 1280px) { .kit-zone-foot > .lf-dock .lf-dock-status { order: -1; flex: 1 0 100%; } }
+/* A short PC screen (school laptops, 1366x768): Back keeps its arrow and its name for screen readers, as on a phone, so
+   the quiet buttons share one row and the task card above keeps the room (P1 self-score 14 Nov: a 3-row dock left only
+   "What to do" of the task card in view at 1366x768). */
+@media (min-width: 1280px) and (max-height: 820px) {
+  .kit-zone-foot > .lf-dock .lf-dock-side .lf-btn:has(.lf-btn-icon) { flex: none; min-width: 48px; padding-inline: 12px; }
+  .kit-zone-foot > .lf-dock .lf-dock-side .lf-btn:has(.lf-btn-icon) .lf-btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* Tablet (641 to 1279): the task line takes the bar's whole width above the buttons. Squeezed between Back and three
+   buttons it kept about 90 px and read "What to do Add..." at 768 EN (P1 self-score 14 Nov). Two rows fit the 120 px bar. */
+@media (min-width: 641px) and (max-width: 1279px) {
+  .kit-zone-foot > .lf-dock { grid-template-columns: auto minmax(0, 1fr); row-gap: 8px; padding-block: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
+  .kit-zone-foot > .lf-dock .lf-dock-status { order: -1; grid-column: 1 / -1; text-align: start; }
+  .kit-zone-foot > .lf-dock .lf-dock-status:empty { display: none; }
+}
 @media (max-width: 640px) {
   .kit-zone-foot > .lf-dock { padding: 4px 8px; padding-bottom: max(4px, env(safe-area-inset-bottom)); }
   .kit-zone-foot > .lf-dock .lf-dock-status { order: 1; flex: 1 1 160px; }
@@ -190,6 +215,11 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
 @media (max-width: 1279px) {
   .kit-workspace { padding-bottom: calc(var(--kit-dock-room, 112px) + 16px); }
   .kit-workspace-zone[data-zone=task] .kit-zone-foot { position: fixed; inset-inline: 0; bottom: 0; z-index: 25; max-height: 120px; padding-bottom: env(safe-area-inset-bottom); box-shadow: var(--e3); }
+}
+/* On a phone the bar is always the two rows the page keeps free for it (--kit-dock-room), its buttons centred in it. It
+   grew from one row to two when a code step's Run and Check arrived and moved under the learner's thumb (P1·B 375: 0.064). */
+@media (max-width: 640px) {
+  .kit-workspace-zone[data-zone=task] .kit-zone-foot { display: flex; flex-direction: column; justify-content: center; min-height: calc(var(--kit-dock-room, 112px) + 1px + env(safe-area-inset-bottom)); max-height: none; }
 }
 @media (max-width: 767px) {
   .kit-workspace { padding: 8px 8px calc(var(--kit-dock-room, 112px) + 8px); gap: 12px; }

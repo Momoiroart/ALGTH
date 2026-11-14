@@ -5,9 +5,13 @@ import { RoleSwitcher } from '../shell/RoleSwitcher';
 import { ADMIN_CODE_PATH } from './totp';
 import './auth.css';
 
-export function RoleGate({ roles, children, allowPasswordChange = false, allowOnboarding = false, allowCode = false }: { roles?: Role[]; children: ReactNode; allowPasswordChange?: boolean; allowOnboarding?: boolean; allowCode?: boolean }) {
+/**
+ * `opening` is what a page shows while the person's space loads instead of the plain words, when the page already knows
+ * its own shape (P1-B: an HKICO lesson shows its 3-zone frame from the first paint). The failure view never changes.
+ */
+export function RoleGate({ roles, children, allowPasswordChange = false, allowOnboarding = false, allowCode = false, opening }: { roles?: Role[]; children: ReactNode; allowPasswordChange?: boolean; allowOnboarding?: boolean; allowCode?: boolean; opening?: ReactNode }) {
   const auth = useAuth(); const t = useAuthCopy();
-  if (auth.status === 'loading' || auth.status === 'error') return <OpeningSpace/>;
+  if (auth.status === 'loading' || auth.status === 'error') return <OpeningSpace opening={opening}/>;
   if (!auth.session) return <Navigate to="/login" replace />;
   if (!auth.profile || !auth.roles.length || (auth.roles.includes('student') && !auth.student)) return <Blocked title={t.setupTitle} body={t.setupBody}/>;
   if (auth.profile.status !== 'active') return <Blocked title={t.frozenTitle} body={t.frozenBody}/>;
@@ -30,11 +34,11 @@ export function RoleGate({ roles, children, allowPasswordChange = false, allowOn
  * remove the focused Try again (Relief's 15:37 P2 #1). A refresh that failed stays failed for 60 s in auth-js
  * (REFRESH_FAILURE_COOLDOWN_MS).
  */
-export function OpeningSpace() {
+export function OpeningSpace({ opening }: { opening?: ReactNode } = {}) {
   const auth = useAuth(); const t = useAuthCopy();
   const [failedTries, setFailedTries] = useState(0); const [trying, setTrying] = useState(false);
   const button = useRef<HTMLButtonElement>(null); const inFlight = useRef(false);
-  if (auth.status !== 'error' && !trying) return <div className="auth-state" role="status">{t.loading}</div>;
+  if (auth.status !== 'error' && !trying) return opening ?? <AuthLoading/>;
   const retry = async () => {
     // Try again stays focusable while it tries (aria-disabled), so a second press must do nothing.
     if (inFlight.current) return;
@@ -48,6 +52,8 @@ export function OpeningSpace() {
   };
   return <LoadFailed t={t} failedTries={failedTries} trying={trying} onRetry={() => void retry()} buttonRef={button}/>;
 }
+/** The plain wait while the person's space loads (a page with its own `opening` can still show this for its other cases). */
+export function AuthLoading() { const t = useAuthCopy(); return <div className="auth-state" role="status">{t.loading}</div>; }
 /**
  * The view while the person's space could not be loaded. Each failed Try again is said in a NEW alert (keyed by the
  * count), so a screen reader reads every failed try and the line visibly comes back, saying "in a minute" (signOutRetry).

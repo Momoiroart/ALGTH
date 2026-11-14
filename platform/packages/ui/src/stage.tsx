@@ -3,6 +3,7 @@
 // a title, a loading state and a foot for its result line. Every word comes in as a prop; the kit holds no copy.
 import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
+import { ZoneScroll } from './lessonShell';
 import './stage.css';
 
 export interface StageFrameProps {
@@ -18,9 +19,12 @@ export interface StageFrameProps {
   /** True while the scene loads; the loader shows in the canvas space, which keeps its size. */
   loading?: boolean;
   loader?: ReactNode;
+  /** "More below": on a desktop the foot scrolls inside the zone; with this text it shows the zone's "More below" button
+   *  while there is more of the result under the fold (P1 self-score 14 Nov: the run output was cut at 1366 with no hint). */
+  more?: string;
 }
 /** The canvas keeps 240-340 px on tablets and phones and fills the zone on a desktop, so nothing jumps when it loads. */
-export function StageFrame({ label, title, status, footer, children, loading, loader }: StageFrameProps) {
+export function StageFrame({ label, title, status, footer, children, loading, loader, more }: StageFrameProps) {
   return <section className="kit-stage" aria-label={label} aria-busy={loading ? true : undefined}>
     <header className="kit-stage-head">
       <p className="kit-stage-title">{title}</p>
@@ -30,7 +34,9 @@ export function StageFrame({ label, title, status, footer, children, loading, lo
       {children}
       {loading && <div className="kit-stage-loading">{loader}</div>}
     </div>
-    {footer && <div className="kit-stage-foot">{footer}</div>}
+    {footer && (more
+      ? <ZoneScroll more={more} className="kit-zone-scroll kit-stage-foot-scroll" bodyClassName="kit-stage-foot">{footer}</ZoneScroll>
+      : <div className="kit-stage-foot">{footer}</div>)}
   </section>;
 }
 

@@ -1,0 +1,79 @@
+﻿start 12:29
+== packages/ui 12:29
+
+ Test Files  5 passed (5)
+      Tests  172 passed (172)
+   Duration  956ms (transform 53%, import 31%, tests 13%, worker 4%)
+
+
+== courses/posn 12:30
+
+ ❯ src/stage.test.ts (56 tests | 1 failed) 27264ms
+     × every recipe of every lesson gives the real run’s own cell in every row (proved here, never at run time) 5010ms
+ ❯ src/order.test.ts (15 tests | 1 failed) 98460ms
+     × CPython prints the same with the Order lines in place (every shown program) 98060ms
+ ❯ src/PyStepsPlayer.test.ts (69 tests | 1 failed) 19028ms
+     × card 8: a Scratch lesson's Remember carries its stage (the still loads lazily, so the server sends the frame) 
+12789ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 3 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/order.test.ts > the Order lines in the lessons > CPython prints the same with the Order lines in place 
+(every shown program)
+ FAIL  src/PyStepsPlayer.test.ts > the Python step player > card 8: a Scratch lesson's Remember carries its stage (the 
+still loads lazily, so the server sends the frame)
+ FAIL  src/stage.test.ts > which columns get a check: from the code alone (Relief 11:37, P1 2) > every recipe of every 
+lesson gives the real run’s own cell in every row (proved here, never at run time)
+ Test Files  3 failed | 121 passed (124)
+      Tests  3 failed | 5962 passed (5965)
+   Duration  243.80s (tests 62%, import 34%, transform 4%)
+
+
+== apps/web 12:34
+
+ ❯ src/features/student/lessonNext.test.ts (49 tests | 1 failed) 1009ms
+     × the step comes from finishStep (courseMapModel.test.ts), in the picked class, whose links all keep it 83ms
+ ❯ src/features/auth/LoadFailed.test.ts (13 tests | 1 failed) 1455ms
+     × no rule in any stylesheet fades or recolours it while it is aria-disabled or busy, keyed on either state; it is 
+never disabled (Relief 18:30 and 22:29 P3 #2, 3 Oct 12:11 P3s #1 and #2) 195ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/features/auth/LoadFailed.test.ts > Try again’s colours > no rule in any stylesheet fades or recolours it 
+while it is aria-disabled or busy, keyed on either state; it is never disabled (Relief 18:30 and 22:29 P3 #2, 3 Oct 
+12:11 P3s #1 and #2)
+ ❯ src/features/auth/LoadFailed.test.ts:262:63
+ FAIL  src/features/student/lessonNext.test.ts > wiring by source: the lesson page (it needs a browser and a backend 
+to click through; Relief’s deck shows it live) > the step comes from finishStep (courseMapModel.test.ts), in the 
+picked class, whose links all keep it
++  * has no such function and so no retry, nor has a lesson the server refuses one for: false, not a failure, so the 
+retry
++  * is no longer pending and no hand-in waits on it (the clean-retry review 16:10, fix 1). Any other failure (offline)
++   catch (failure) { if (noRetry(failure)) return false; throw failure; }
++  * pending once the server has answered, opened or not; a failure (offline) throws and leaves it pending.
++  * - A retry whose opening failed (offline) is opened first, then the reconcile below marks any answer shown in it:
++  *   Failing again it fails the run (the header says "Not saved"), and the next run sends it again, still ahead of 
+its
++  *   it would clear the server's mark, and a reconcile failing just after would leave an open retry with nothing 
+shown
++  * - Help is reconciled before every run, even if an earlier network save failed. An answer shown marks the cached 
+retry
++  * retry: the row is read again without them (isMastered and retryOpen read them as none) instead of failing every
++   // A failed call keeps PostgREST's code, so openRetry can tell a backend without the function from a failed save.
++   const rpc = async (name: string, args: Record<string,unknown>) => { const client = await getSupabaseClient(); 
+const { data, error: failure } = await client.rpc(name,args); if(failure) throw Object.assign(new 
+Error('save'),{code:failure.code}); return data; };
++   // it keeps its newer edits on this new base. A failed save never gets here, so its device copy stays.
++     // A failed note stays queued (unless a newer edit replaced it) so retry, leaving or sign-out resends it.
++   // Until the server has answered the opening, it stays pending, so a failed opening is sent again before the next 
+run
++   // of promising full points it cannot give back (16:10 P3); an opening that failed (offline) stays pending: true.
+ Test Files  2 failed | 299 passed (301)
+      Tests  2 failed | 3462 passed (3464)
+   Duration  171.30s (import 71%, tests 22%, transform 6%, worker 1%)
+
+
+end 12:37
+
+== reruns 12:40
+posn: stage.test + order.test alone: 2 files, 71 tests passed (48 s); PyStepsPlayer.test alone: 69 passed (20 s). The 3 full-run failures were time-outs under load (5 s / 98 s / 12.8 s).
+web: lessonNext.test expected the old ArrowLeft without strokeWidth (this round sets every lucide stroke to 2.25): test text updated. LoadFailed.test: the opening frame's 16/48 px language rule keyed on .lesson-page[aria-busy=true] reached the guard; now keyed on [data-lesson-opening]. Both files: 62 passed.
+tsc --noEmit (platform root): exit 0
+vite build (apps/web) 12:41: exit 0
+✓ built in 7.47s

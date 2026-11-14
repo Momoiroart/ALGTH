@@ -3,7 +3,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { FlatTrail, TrailCard } from './TrailStage.tsx';
-import { trekCount, trekHow, trekState, trekWho, trekWhy, type TrekPlace } from './trek.ts';
+import { trekCount, trekHow, trekLeft, trekState, trekWho, trekWhy, type TrekPlace } from './trek.ts';
 
 const steps = ['a', 'b', 'c', 'd'].map(id => ({ id }));
 const places: TrekPlace[] = ['camp', 'tent', 'oasis', 'nana', 'yard'];
@@ -60,9 +60,24 @@ describe('TrailCard (P6, gate line 10: Pong with a reason to be there)', () => {
     expect(html).toContain('Part 0 of 4');
   });
 
-  it('drops the how once he walks, and fills the meter one li per leg (walked, shown, ahead)', () => {
+  it('Owner 14 Nov: once he walks, says how many steps are left and that each one shows more of the place', () => {
+    expect(trekLeft('en', trekState(steps, { a: { correct: true } }, false), 'oasis')).toBe('3 more steps to the oasis. Each one you finish shows more of it.');
+    expect(trekLeft('th', trekState(steps, { a: { correct: true } }, false), 'oasis')).toBe('อีก 3 ข้อถึงโอเอซิส ทำเสร็จแต่ละข้อ จะเห็นโอเอซิสชัดขึ้นอีกนิด');
+    const three = trekState(steps, { a: { correct: true }, b: { correct: true }, c: { shown: true } }, false);
+    expect(trekLeft('en', three, 'camp')).toBe('Finish 1 more step and Pong reaches camp.');
+    expect(trekLeft('th', three, 'camp')).toBe('ทำอีก 1 ข้อ ป๋องก็ถึงแคมป์แล้ว');
+    const all = trekState(steps, { a: { correct: true }, b: { correct: true }, c: { correct: true }, d: { correct: true } }, false);
+    expect(trekLeft('en', all, 'oasis')).toBe('Finish the lesson and Pong reaches the oasis.');
+    expect(trekLeft('th', all, 'oasis')).toBe('ทำบทเรียนให้จบ ป๋องก็ถึงโอเอซิส');
+    expect(card({ a: { correct: true } }, false, 'en', 'oasis')).toContain('<p class="trek-how" data-left="">3 more steps to the oasis.');
+    expect(card({}, false)).not.toContain('data-left');
+    expect(card({ a: { correct: true } }, true)).not.toContain('data-left');
+  });
+
+  it('swaps the how for the steps left once he walks, and fills the meter one li per leg (walked, shown, ahead)', () => {
     const html = card({ a: { correct: true }, b: { shown: true } });
-    expect(html).not.toContain('trek-how');
+    expect(html).not.toContain(trekHow('en'));
+    expect(html).toContain('2 more steps to camp.');
     expect(html.match(/<li data-leg="/g)).toHaveLength(4);
     // Relief 05:23 review 3: a mark per state, not a fill alone (a tick walked, an eye shown, nothing in a dashed part ahead).
     expect(html).toMatch(/<li data-leg="walked"><svg[^>]*lucide-check/); expect(html).toMatch(/<li data-leg="shown"><svg[^>]*lucide-eye/);

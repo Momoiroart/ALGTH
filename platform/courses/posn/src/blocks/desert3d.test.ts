@@ -7,8 +7,8 @@ import * as THREE from 'three';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import {
-  ACTION, BIRD_PITCH, CAMP_AT, CHEER_S, CROSS_GAP, CROSS_M, CROSS_THICK, FOLLOW_REACH, FRAMED, GROWN_S, NANA_AT, PLAY_PITCH, RULER_Y, WALK_IN_S, buildDesert, cheerPose,
-  fitCamera, footprints, frameCamera, framedWith, placeCamera, screenBox, screenDisc, screenSpan, sceneCost, type Box, type Desert, type DesertState, type Walks,
+  ACTION, BIRD_PITCH, CAMP_AT, PONG_RIGHT, PONG_WRONG, pongGesture, CHEER_S, CROSS_GAP, CROSS_M, CROSS_THICK, FOLLOW_REACH, FRAMED, GROWN_S, NANA_AT, PLAY_PITCH, RULER_Y, WALK_IN_S, buildDesert, cheerPose,
+  fitCamera, footprints, frameCamera, framedWith, placeCamera, screenBox, screenDisc, screenSpan, sceneCost, seenBy, trailShare, type Box, type Desert, type DesertState, type Walks,
 } from './desert3d.ts';
 import { headingY, toM, walkPace, type Footprint } from './scratch3d.ts';
 import Stage3D, { COMPASS_REACH, compassLabels, STONE_REACH, stoneLabels } from './Stage3D.tsx';
@@ -610,10 +610,12 @@ describe('trail mode (Q7 G1: Pong\'s desert trail, pysteps/trek.ts)', () => {
       return { ...base, trail: { ...base.trail!, ...(place && { place }) } };
     };
     const lamp = (desert: Desert) => (named<THREE.Mesh>(desert, 'lantern-lamp').material as THREE.MeshBasicMaterial).color.getHex();
-    // Walked in: the lantern stays hidden and dark until Pong arrives, then stands there lit, where the oasis would be.
+    // Walked in: the lantern shows only as far as the glimpse (Owner 14 Nov) and stays dark until Pong arrives, then stands
+    // there whole and lit, where the oasis would be.
     const camp = buildDesert({ ground: false });
     camp.set(to('camp', 3, [...all.slice(0, 3), 'ahead'], false)); settle(camp);
-    expect(camp.landmark.visible).toBe(false); expect(lamp(camp)).not.toBe(0xffd36b);
+    expect(camp.landmark.visible).toBe(true); expect(camp.landmark.scale.x).toBeLessThan(1); expect(lamp(camp)).not.toBe(0xffd36b);
+    expect(camp.oasis.visible).toBe(false);
     camp.set(to('camp', 4, all, false, true)); settle(camp);
     expect(camp.state).toBe('found'); expect(camp.oasis.visible).toBe(false); expect(camp.landmark.visible).toBe(true);
     expect(named(camp, 'lantern').visible).toBe(true); expect(named(camp, 'supply-tent').visible).toBe(false);
@@ -640,10 +642,11 @@ describe('trail mode (Q7 G1: Pong\'s desert trail, pysteps/trek.ts)', () => {
     };
     const others = (desert: Desert, own: string) => ['lantern', 'supply-tent', 'workshop', 'boat-yard']
       .filter(name => name !== own).map(name => named(desert, name).visible);
-    // Walked in: the workshop stays hidden, its gear unturned, until Pong arrives; then it stands there, the gear turned a quarter.
+    // Walked in: the workshop shows only as far as the glimpse, its gear short of a quarter, until Pong arrives; then it
+    // stands there whole, the gear turned a quarter.
     const nana = buildDesert({ ground: false });
     nana.set(to('nana', 3, [...all.slice(0, 3), 'ahead'], false)); settle(nana);
-    expect(nana.landmark.visible).toBe(false); expect(named(nana, 'workshop-gear').rotation.y).toBe(0);
+    expect(nana.landmark.visible).toBe(true); expect(named(nana, 'workshop-gear').rotation.y).toBeLessThan(Math.PI / 2 - 0.1);
     nana.set(to('nana', 4, all, false, true)); settle(nana);
     expect(nana.state).toBe('found'); expect(nana.oasis.visible).toBe(false); expect(nana.landmark.visible).toBe(true);
     expect(named(nana, 'workshop').visible).toBe(true); expect(others(nana, 'workshop')).toEqual([false, false, false]);
@@ -689,6 +692,44 @@ describe('trail mode (Q7 G1: Pong\'s desert trail, pysteps/trek.ts)', () => {
     expect(plain.placeFrame).toEqual([]);
     plain.dispose();
   });
+  it('Owner 14 Nov: each leg shows more of the place (the glimpse), the camera peeks at it, water only on arrival', () => {
+    expect(trailShare(['walked', 'shown', 'ahead', 'ahead'])).toBe(0.5); expect(trailShare([])).toBe(0);
+    expect(seenBy(0.5, 0, 1)).toBe(0.5); expect(seenBy(0.1, 0.2, 0.4)).toBe(0); expect(seenBy(0.9, 0.2, 0.4)).toBe(1);
+    const desert = buildDesert({ ground: false });
+    desert.set(trail(0, ['ahead', 'ahead', 'ahead', 'ahead']));
+    expect(desert.glimpsed).toBe(0); expect(desert.peeking).toBe(false); expect(desert.oasis.visible).toBe(false);
+    // A right step: Pong walks first; only once he stops does the camera peek and the first part grow in.
+    expect(desert.set(trail(1, ['walked', 'ahead', 'ahead', 'ahead']))).toBe(true);
+    let peeked = false, grewWhileWalking = false;
+    for (let n = 0; n < 4000 && desert.tick(1 / 30); n++) {
+      if (desert.pose().moving && desert.glimpsed > 0) grewWhileWalking = true;
+      if (desert.peeking) peeked = true;
+    }
+    expect(grewWhileWalking).toBe(false); expect(peeked).toBe(true); expect(desert.peeking).toBe(false);
+    expect(desert.glimpsed).toBeCloseTo(0.25, 9); expect(desert.oasis.visible).toBe(true);
+    const pond = named(desert, 'pond');
+    expect(pond.scale.x).toBeLessThan(0.01);
+    // More legs, more of it; the water still waits for Pong to arrive.
+    desert.set(trail(3, ['walked', 'shown', 'walked', 'ahead'])); settle(desert);
+    expect(desert.glimpsed).toBeCloseTo(0.75, 9); expect(pond.scale.x).toBeLessThan(0.01);
+    desert.dispose();
+    // A trail shown at once (a reopen) shows the glimpse at once; the camera still peeks at it once, and nothing grows.
+    const again = buildDesert({ ground: false });
+    expect(again.set(trail(2, ['walked', 'walked', 'ahead', 'ahead'], {}, true))).toBe(true);
+    expect(again.glimpsed).toBeCloseTo(0.5, 9); expect(again.oasis.visible).toBe(true);
+    let looked = false, steady = true;
+    for (let n = 0; n < 4000 && again.tick(1 / 30); n++) { if (again.peeking) looked = true; if (Math.abs(again.glimpsed - 0.5) > 1e-9) steady = false; }
+    expect(looked).toBe(true); expect(steady).toBe(true); expect(again.peeking).toBe(false);
+    // Under reduced motion it neither peeks nor waits.
+    const calm = buildDesert({ ground: false, reduced: true });
+    expect(calm.set(trail(2, ['walked', 'walked', 'ahead', 'ahead'], {}, true))).toBe(false);
+    expect(calm.glimpsed).toBeCloseTo(0.5, 9); expect(calm.peeking).toBe(false);
+    calm.dispose();
+    // Fewer legs (a new lesson) cut it back at once.
+    again.set(trail(0, ['ahead', 'ahead', 'ahead', 'ahead'], {}, true));
+    expect(again.glimpsed).toBe(0); expect(again.oasis.visible).toBe(false);
+    again.dispose();
+  });
   it('under reduced motion places Pong at the end of the leg with no walk', () => {
     const desert = buildDesert({ ground: false, reduced: true });
     desert.set(trail(0, ['ahead', 'ahead', 'ahead', 'ahead']));
@@ -702,5 +743,24 @@ describe('trail mode (Q7 G1: Pong\'s desert trail, pysteps/trek.ts)', () => {
     start(desert);
     expect(desert.marks.length).toBeGreaterThan(0); expect(named<THREE.InstancedMesh>(desert, 'trail-dots').count).toBe(0);
     desert.dispose();
+  });
+});
+
+describe('Pong answer gestures (Relief P1 minor: right cheers, wrong looks again, never when still)', () => {
+  it('a pass on the found oasis cheers, with Nana waving and the oasis grown', () => {
+    expect(pongGesture('party', false)).toEqual({ pong: PONG_RIGHT, nana: 'wave', grown: true });
+    expect(PONG_RIGHT).toBe('cheer');
+  });
+  it('a wrong stop looks again, with no wave', () => {
+    expect(pongGesture('wrong', false)).toEqual({ pong: PONG_WRONG });
+    expect(PONG_WRONG).toBe('look-again');
+  });
+  it('reduced motion or a trail shown at once plays neither', () => {
+    expect(pongGesture('party', true)).toEqual({});
+    expect(pongGesture('wrong', true)).toEqual({});
+  });
+  it('any other mood plays nothing', () => {
+    expect(pongGesture('found', false)).toEqual({});
+    expect(pongGesture('', false)).toEqual({});
   });
 });

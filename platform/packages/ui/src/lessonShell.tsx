@@ -150,13 +150,21 @@ export function ZonePanel({ id, title, icon, meta, footer, more, children }: Zon
 }
 
 /** The zone body with its "More below" button: the button shows only while the body can scroll further down. It is a
- *  real button (keyboard and screen reader) and leaves the tab order once the body is at its end. */
-function ZoneScroll({ more, children }: { more: string; children: ReactNode }) {
+ *  real button (keyboard and screen reader) and leaves the tab order once the body is at its end. The stage frame's foot
+ *  uses it too (`className` / `bodyClassName` name the wrapper and the scrolling box). */
+export function ZoneScroll({ more, children, className = 'kit-zone-scroll', bodyClassName = 'kit-zone-body' }: { more: string; children: ReactNode; className?: string; bodyClassName?: string }) {
   const body = useRef<HTMLDivElement>(null);
   const [below, setBelow] = useState(false);
+  const [scrolls, setScrolls] = useState(false);
   useEffect(() => {
     const el = body.current; if (!el) return;
-    const check = () => setBelow(el.scrollHeight - el.clientHeight - el.scrollTop > 24);
+    const check = () => {
+      setBelow(el.scrollHeight - el.clientHeight - el.scrollTop > 24);
+      // The room for the button is kept only on a body that scrolls at all; the test leaves that room out, so adding it
+      // never makes a body scroll (P1 self-score 14 Nov: a 72 px blank band under "See it run" in the trace zone at 768).
+      const room = el.hasAttribute('data-room') ? parseFloat(getComputedStyle(el).paddingBottom) - parseFloat(getComputedStyle(el).paddingTop) : 0;
+      setScrolls(el.scrollHeight - room - el.clientHeight > 1);
+    };
     check();
     el.addEventListener('scroll', check, { passive: true });
     const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check);
@@ -170,8 +178,8 @@ function ZoneScroll({ more, children }: { more: string; children: ReactNode }) {
     const calm = document.documentElement.dataset.motion === 'calm' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     el.scrollBy({ top: Math.round(el.clientHeight * 0.8), behavior: calm ? 'auto' : 'smooth' });
   };
-  return <div className="kit-zone-scroll" data-more={below ? '' : undefined}>
-    <div ref={body} className="kit-zone-body">{children}</div>
+  return <div className={className} data-more={below ? '' : undefined}>
+    <div ref={body} className={bodyClassName} data-room={scrolls ? '' : undefined}>{children}</div>
     <button type="button" className="kit-zone-more" onClick={go} hidden={!below}>
       <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 7.5l5 5 5-5"/></svg>
       <span>{more}</span>

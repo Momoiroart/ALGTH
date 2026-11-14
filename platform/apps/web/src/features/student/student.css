@@ -272,7 +272,12 @@
 .kit-topbar .lesson-more>summary:hover,.kit-topbar .lesson-more[open]>summary{background:var(--color-primary-soft);color:var(--color-primary)}
 .kit-topbar .lesson-more>summary:focus-visible{outline:3px solid var(--color-primary);outline-offset:var(--focus-offset)}
 .kit-topbar .lesson-more>div{position:absolute;inset-inline-end:0;top:calc(100% + 8px);z-index:40;display:grid;gap:8px;min-width:220px;padding:12px;border:1px solid var(--color-border);border-radius:var(--radius-card);background:var(--color-surface);box-shadow:var(--e3)}
-.kit-topbar .lesson-more .lesson-sound-toggle{min-height:48px}
+.kit-topbar .lesson-more .lesson-sound-toggle{min-height:48px;line-height:var(--leading-body,1.6)}
+/* The app bar on a learner page keeps 48 px targets too (Relief 14 Nov P1 #9: brand and Sign out were 44 high at 375). */
+.app-frame[data-learner-sound] .app-topbar :is(.brand,.account-signout){min-height:48px}
+/* Every lucide icon on a learner page draws at 2.25 (design.md: 2.25 learners, 1.75 staff), whatever its call site passes
+   (Relief 14 Nov P1 minor: defaults of 2 and stars at 2.4 in the lesson). A CSS stroke-width wins over the SVG attribute. */
+.app-frame[data-learner-sound] svg.lucide{stroke-width:2.25}
 /* From 1280 the kit's three zones fill the screen under the app bar (56 px and its 1 px edge): no page padding above or
    below them, and the dev-only status line steps aside so nothing scrolls the page. */
 @media(min-width:1280px){

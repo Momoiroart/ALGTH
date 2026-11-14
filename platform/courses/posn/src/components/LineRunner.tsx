@@ -13,6 +13,14 @@ import { guessFirstSaved, lineGuess, saveGuessFirst } from './guessFirst.ts';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
 
+/**
+ * Play / Pause as one button that keeps one width: both words sit in the same cell and the one not in use is hidden
+ * (screen readers skip it too). On a phone the trace controls wrapped to two rows while it said the longer word and went
+ * back to one when it changed, moving the page under the learner (P1·B layout shift at 375, TH "หยุดชั่วคราว" / "เล่น").
+ */
+export function PlayPauseLabel({ playing, t }: { playing: boolean; t: Pick<PyCopy, 'play' | 'pause'> }) {
+  return <span className="trace-swap"><span data-on={playing || undefined} aria-hidden={!playing || undefined}>{t.pause}</span><span data-on={!playing || undefined} aria-hidden={playing || undefined}>{t.play}</span></span>;
+}
 export function CodeBlock({ code, current, errorLine, label }: { code: string; current?: number; errorLine?: number; label: string }) {
   const lines = code.replace(/\n$/, '').split('\n');
   const box = useRef<HTMLElement>(null);
@@ -173,7 +181,7 @@ export function LineRunner({ code, steps, input = [], t, onStep, autoPlay = fals
     <div className="py-runner-controls" role={kit ? 'group' : undefined} aria-label={kit ? t.flow.traceControls : undefined}>
       {/* aria-disabled, not disabled: focus stays on Back or Next at either end of the replay */}
       <button type="button" className="trace-btn" aria-disabled={at === 0 || undefined} onClick={() => { if (at > 0) manual(at - 1); }}>{t.back}</button>
-      {autoPlay && last > 0 && <button type="button" className="trace-btn" onClick={toggle}>{playing ? t.pause : t.play}</button>}
+      {autoPlay && last > 0 && <button type="button" className="trace-btn" onClick={toggle}><PlayPauseLabel playing={playing} t={t}/></button>}
       <button type="button" className={quiet ? 'trace-btn' : 'trace-btn primary'} aria-disabled={at >= last || undefined} onClick={() => { if (at < last) manual(at + 1); }}>{t.forward}</button>
       {offerRunAll && last > 1 && <button type="button" className="trace-btn" aria-disabled={at >= last || playing || undefined} onClick={runAll}>{t.runAll}</button>}
       {kit && last > 0 && <button type="button" className="trace-btn" aria-disabled={at === 0 || undefined} onClick={() => { if (at > 0) manual(0); }}>{t.flow.reset}</button>}
