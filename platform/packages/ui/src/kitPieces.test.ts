@@ -12,7 +12,7 @@ import { DoorChoice, IslandSceneFrame, PauseMotionButton, ShowPasswordButton, Si
 import { createMotion, motionTokens, prefersCalm } from './motion';
 import type { GsapLike } from './motion';
 
-const read = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
+const read = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 // Props stay loosely typed here so a test can pass children as the third argument; the components' own types are checked by tsc in the app.
 const make = createElement as unknown as (type: unknown, props: object, ...children: unknown[]) => ReactElement;
 const html = (type: unknown, props: object, ...children: unknown[]) => renderToStaticMarkup(make(type, props, ...children));

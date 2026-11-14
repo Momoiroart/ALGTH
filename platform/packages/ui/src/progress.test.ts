@@ -4,8 +4,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { BadgeTile, ProgressRoute } from './progress';
 
-const css = readFileSync(new URL('./progress.css', import.meta.url), 'utf8');
-const source = readFileSync(new URL('./progress.tsx', import.meta.url), 'utf8');
+const css = readFileSync(new URL('./progress.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const source = readFileSync(new URL('./progress.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const pic = (name: string) => createElement('svg', { 'data-pic': name });
 
 describe('ProgressRoute', () => {

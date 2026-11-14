@@ -4,8 +4,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
 import { ActionDock, DockButton, StepHeading, TaskBrief } from './lessonFlow';
 
-const css = readFileSync(new URL('./lesson-flow.css', import.meta.url), 'utf8');
-const source = readFileSync(new URL('./lessonFlow.tsx', import.meta.url), 'utf8');
+const css = readFileSync(new URL('./lesson-flow.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const source = readFileSync(new URL('./lessonFlow.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 
 describe('StepHeading', () => {
   const html = renderToStaticMarkup(createElement(StepHeading, { id: 'py-1-step', count: 'Step 2 of 5', name: 'Guess the output' }));
