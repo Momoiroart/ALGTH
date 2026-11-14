@@ -13,7 +13,8 @@
 --     'corrected' re-prices the meeting with compute_session_pay (confirmed tiers only) from the
 --     facts the admin confirms; the raise (never a cut) becomes a pay_adjustment that the next
 --     payslip issued after it carries once. Issued payslips are never rewritten. A fix line stores the
---     meeting before and after (old/new minutes and amounts); the hours tile counts only its added minutes.
+--     meeting before and after (old/new minutes and amounts); its minutes are signed (new - old), so the
+--     hours across payslips stay right when a fix shortens a meeting but raises its pay.
 -- (4) Export data: payroll_bank_rows(p_date) (packages/pay toCsv writes RFC 4180) and
 --     payslip_line_tiers(p_line) for the multi-rate view. No bank account data is stored anywhere.
 -- Clients only read (RLS: a teacher their own, an admin their school); every write is an RPC
@@ -23,7 +24,8 @@ create table public.payslips (
  id uuid primary key default gen_random_uuid(), org_id uuid not null,
  period_start date not null, period_end date not null, payday date not null,
  teacher_id uuid not null,
- minutes integer not null default 0 check(minutes>=0),
+ -- Can be below 0 only on a payslip whose lines are fixes that shortened a meeting (fix minutes are new - old).
+ minutes integer not null default 0,
  meeting_count integer not null default 0 check(meeting_count>=0),
  routine_amount numeric(12,2) not null default 0 check(routine_amount>=0),
  camp_amount numeric(12,2) not null default 0 check(camp_amount>=0),
@@ -85,11 +87,11 @@ create table public.payslip_lines (
  log_id uuid unique, adjustment_id uuid unique, session_id uuid,
  date date not null, class_name text not null default '',
  schedule_kind text not null, bucket text not null check(bucket in ('routine','camp','adjustment')),
- minutes integer not null check(minutes>=0), pay_kind text not null, course_levels text[] not null default '{}',
+ minutes integer not null check(minutes>=0 or line_kind='adjustment'), pay_kind text not null, course_levels text[] not null default '{}',
  rate_id uuid references public.pay_rates(id), rate numeric(10,2), per_minutes integer,
  present integer, english boolean, ta boolean,
  amount numeric(12,2) not null check(amount>=0),
- -- Fix lines only: the meeting before and after the fix. minutes = the ADDED minutes, amount = new - old.
+ -- Fix lines only: the meeting before and after the fix. minutes = new - old (below 0 when the fix shortened it), amount = new - old.
  old_minutes integer check(old_minutes>=0), new_minutes integer check(new_minutes>=0),
  old_amount numeric(12,2) check(old_amount>=0), new_amount numeric(12,2) check(new_amount>=0),
  unique(org_id,id),
@@ -97,7 +99,7 @@ create table public.payslip_lines (
   and old_minutes is null and new_minutes is null and old_amount is null and new_amount is null)),
  check(line_kind<>'adjustment' or (adjustment_id is not null and log_id is null and bucket='adjustment'
   and old_minutes is not null and new_minutes is not null and old_amount is not null and new_amount is not null
-  and amount=new_amount-old_amount and minutes=greatest(new_minutes-old_minutes,0))),
+  and amount=new_amount-old_amount and minutes=new_minutes-old_minutes)),
  foreign key(org_id,payslip_id) references public.payslips(org_id,id),
  foreign key(org_id,log_id) references public.teaching_logs(org_id,id),
  foreign key(org_id,adjustment_id) references public.pay_adjustments(org_id,id),
@@ -190,11 +192,12 @@ begin
   where l.org_id=v_org and l.author_id=v_teacher and l.status='approved' and l.payable
    and public.bangkok_date(s.starts_at) between v_period.start_date and v_period.end_date;
   -- Fixed disputes from earlier payslips, each carried once. The line keeps the meeting before and after
-  -- the fix; its minutes are only the ADDED minutes, so the hours tile never counts a meeting twice.
+  -- the fix; its minutes are new - old (signed), so the hours never count a meeting twice and a shorter
+  -- meeting takes its lost minutes off.
   insert into public.payslip_lines(org_id,payslip_id,line_kind,adjustment_id,session_id,date,class_name,schedule_kind,bucket,
    minutes,pay_kind,course_levels,rate_id,rate,per_minutes,present,english,ta,amount,old_minutes,new_minutes,old_amount,new_amount)
   select v_org,v_slip,'adjustment',a.id,s.id,public.bangkok_date(s.starts_at),coalesce(c.name,''),s.kind,'adjustment',
-   greatest(x.new_minutes-x.old_minutes,0),s.pay_kind,s.course_levels,
+   x.new_minutes-x.old_minutes,s.pay_kind,s.course_levels,
    case when a.detail->>'rate_id' ~ '^[0-9a-f-]{36}$' then (a.detail->>'rate_id')::uuid end,
    (a.detail->>'rate')::numeric,(a.detail->>'per_minutes')::integer,
    (a.detail->>'present')::integer,(a.detail->>'english')::boolean,(a.detail->>'ta')::boolean,a.amount,

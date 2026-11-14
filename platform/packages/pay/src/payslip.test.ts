@@ -80,6 +80,12 @@ describe('readPayslip', () => {
     expect(missing && missing.state === 'issued' && missing.lines[2].change).toEqual({ oldMinutes: 0, newMinutes: 90, oldCents: 0, newCents: 70000 });
     // An attendance fix keeps the time: 0 added minutes, still a positive amount.
     expect(only(fix({ minutes: 0, hours: 0, old_minutes: 90, new_minutes: 90 }), 0, 100)).not.toBeNull();
+    // 120 -> 90 minutes as a lead, not a TA: 466.67 -> 700 THB. Pay goes up, time goes down by 30 minutes.
+    const shorter = fix({ minutes: -30, hours: -0.5, amount: 233.33, old_minutes: 120, new_minutes: 90, old_amount: 466.67, new_amount: 700 });
+    const short = only(shorter, -30, 233.33);
+    expect(short && short.state === 'issued' && [short.tiles.minutes, short.tiles.hours, short.lines[2].minutes, short.lines[2].hours])
+      .toEqual([120, 2, -30, -0.5]);
+    expect(only({ ...shorter, minutes: 0, hours: 0 }, 0, 233.33)).toBeNull(); // the lost 30 minutes must come off
     expect(only(fix({ new_amount: 750 }), 30, 100)).toBeNull(); // 750 - 600 is not the 100 paid
     expect(only(fix({ minutes: 120, hours: 2 }), 120, 100)).toBeNull(); // the whole meeting again
     expect(only(fix({ old_minutes: null }), 30, 100)).toBeNull(); // a fix always says where it started
@@ -101,6 +107,8 @@ describe('readPayslip', () => {
     };
     expect(readPayslip(lines(meeting(), camp(), fix()))).not.toBeNull();
     expect(readPayslip(lines(meeting({ hours: 2 })))).toBeNull(); // hours must be minutes / 60
+    expect(readPayslip(lines(meeting({ minutes: -90, hours: -1.5 })))).toBeNull(); // only a fix can take minutes off
+    expect(readPayslip(lines(meeting({ minutes: 90.5, hours: 1.51 })))).toBeNull(); // whole minutes only
     expect(readPayslip(lines(meeting({ date: '2026-09-16' })))).toBeNull(); // outside the period
     expect(readPayslip(lines(meeting({ rate_id: null })))).toBeNull(); // a meeting names its confirmed tier
     expect(readPayslip(lines(meeting({ bucket: 'camp' })))).toBeNull(); // camp is for intensive meetings only

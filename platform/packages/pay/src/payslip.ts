@@ -43,7 +43,8 @@ export interface PayslipDisputeRef { id: string; kind: DisputeKind; status: Disp
 export interface PayslipLineChange { oldMinutes: number; newMinutes: number; oldCents: number; newCents: number }
 export interface PayslipLine {
   lineId: string; lineKind: 'meeting' | 'adjustment'; sessionId: string; date: string; className: string;
-  /** On a fix line, minutes/hours are only the ADDED time (new - old, never below 0), so the hours tile counts each minute once. */
+  /** On a fix line, minutes/hours are the change in time (new - old, below 0 when the fix shortened the meeting),
+   *  so the hours tile counts each minute once and a shorter meeting takes its lost minutes off. */
   scheduleKind: ScheduleKind; bucket: PayslipBucket; minutes: number; hours: number; payKind: string; courseLevels: string[];
   rateId: string | null; rateCents: number | null; perMinutes: number | null;
   present: number | null; english: boolean | null; ta: boolean | null; amountCents: number; dispute: PayslipDisputeRef | null;
@@ -89,7 +90,10 @@ function readDisputeRef(v: unknown): PayslipDisputeRef | null | undefined {
 function readLine(v: unknown, period: PayPeriodDates): PayslipLine | null {
   if (!isObj(v) || !isText(v.line_id) || (v.line_kind !== 'meeting' && v.line_kind !== 'adjustment') || !isText(v.session_id)) return null;
   if (!isDate(v.date) || typeof v.class_name !== 'string' || !oneOf(SCHEDULE_KINDS, v.schedule_kind) || !oneOf(PAYSLIP_BUCKETS, v.bucket)) return null;
-  if (!isCount(v.minutes) || v.hours !== hoursOf(v.minutes) || !isText(v.pay_kind)) return null;
+  // Signed here; a meeting line must have time (checked below), a fix line may take minutes off.
+  if (typeof v.minutes !== 'number' || !Number.isSafeInteger(v.minutes)) return null;
+  const minutes = v.minutes;
+  if (v.hours !== hoursOf(minutes) || !isText(v.pay_kind)) return null;
   if (!Array.isArray(v.course_levels) || !v.course_levels.every(isText)) return null;
   if (v.present !== null && !isCount(v.present)) return null;
   if (!optBool(v.english) || !optBool(v.ta)) return null;
@@ -105,21 +109,21 @@ function readLine(v: unknown, period: PayPeriodDates): PayslipLine | null {
   if (v.line_kind === 'meeting') {
     // A meeting is paid in its own period, from the confirmed tier it names.
     if (v.bucket === 'adjustment' || v.date < period.start || v.date > period.end) return null;
-    if (v.rate_id === null || rateCents === null || v.per_minutes === null || v.minutes <= 0) return null;
+    if (v.rate_id === null || rateCents === null || v.per_minutes === null || minutes <= 0) return null;
     if (v.old_minutes !== null || v.new_minutes !== null || v.old_amount !== null || v.new_amount !== null) return null;
   } else {
     // A fix from an earlier payslip: its own bucket, a positive amount, never questioned on this payslip.
     if (v.bucket !== 'adjustment' || amountCents <= 0 || dispute !== null || v.date > period.end) return null;
-    // Before and after must explain the amount and the added minutes exactly.
+    // Before and after must explain the amount and the change in minutes exactly.
     const oldCents = toCents(v.old_amount), newCents = toCents(v.new_amount);
     if (!isCount(v.old_minutes) || !isCount(v.new_minutes) || v.new_minutes <= 0 || oldCents === null || newCents === null) return null;
-    if (newCents - oldCents !== amountCents || v.minutes !== Math.max(v.new_minutes - v.old_minutes, 0)) return null;
+    if (newCents - oldCents !== amountCents || minutes !== v.new_minutes - v.old_minutes) return null;
     change = { oldMinutes: v.old_minutes, newMinutes: v.new_minutes, oldCents, newCents };
   }
   if ((v.bucket === 'camp') !== (v.schedule_kind === 'intensive' && v.line_kind === 'meeting')) return null;
   return {
     lineId: v.line_id, lineKind: v.line_kind, sessionId: v.session_id, date: v.date, className: v.class_name,
-    scheduleKind: v.schedule_kind, bucket: v.bucket, minutes: v.minutes, hours: v.hours as number, payKind: v.pay_kind,
+    scheduleKind: v.schedule_kind, bucket: v.bucket, minutes, hours: v.hours as number, payKind: v.pay_kind,
     courseLevels: [...v.course_levels], rateId: v.rate_id as string | null, rateCents, perMinutes: v.per_minutes as number | null,
     present: v.present as number | null, english: v.english as boolean | null, ta: v.ta as boolean | null, amountCents, dispute, change,
   };
@@ -177,7 +181,7 @@ export function readPayslip(value: unknown): Payslip | null {
   }
   const meetings = lines.filter(l => l.lineKind === 'meeting');
   const sum = (b: PayslipBucket) => lines.filter(l => l.bucket === b).reduce((s, l) => s + l.amountCents, 0);
-  // Hours = meeting minutes + the minutes a fix added (a fix line's minutes are already only the added part).
+  // Hours = meeting minutes + each fix's change in minutes (new - old, so it can take minutes off).
   const minutes = lines.reduce((s, l) => s + l.minutes, 0);
   const tiles: PayslipTiles = {
     minutes, hours: hoursOf(minutes), meetings: meetings.length,
@@ -256,7 +260,7 @@ export interface PayslipPdfRow {
   date: string; className: string; scheduleKind: ScheduleKind; bucket: PayslipBucket; hours: number;
   /** "600.00 / 90" from the tier; null on a fix line priced on an earlier payslip without a tier. */
   rate: string | null; present: number | null; amount: string; flagged: DisputeStatus | null;
-  /** Fix rows only: the meeting before and after, printed with i18n payslip.fixChange. hours = the added hours. */
+  /** Fix rows only: the meeting before and after, printed with i18n payslip.fixChange. hours = the change in hours (below 0 when the fix shortened the meeting). */
   change: { oldMinutes: number; newMinutes: number; oldAmount: string; newAmount: string } | null;
 }
 export interface PayslipPdfModel {
