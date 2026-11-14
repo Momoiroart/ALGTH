@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { IslandBadge, LessonStepper, LessonTopBar, LessonWorkspace, SaveState, SideTray, ZonePanel } from './lessonShell';
+import { IslandBadge, keepsRoom, LessonStepper, LessonTopBar, LessonWorkspace, SaveState, SideTray, ZonePanel } from './lessonShell';
 import type { LessonStep } from './lessonShell';
 
 const css = readFileSync(new URL('./lesson-shell.css', import.meta.url), 'utf8');
@@ -237,5 +237,21 @@ describe('the lesson shell sheet', () => {
   });
   it('holds no copy of its own: every word is a prop', () => {
     expect(source.replace(/\/\/.*|\/\*\*[\s\S]*?\*\//g, '')).not.toMatch(/>[^<>{}\n]*[A-Za-z฀-๿]{3,}[^<>{}\n]*</);
+  });
+});
+
+describe('keepsRoom (the "More below" room under a zone body)', () => {
+  it('adds the room only while the body scrolls without it', () => {
+    expect(keepsRoom({ scrollHeight: 500, clientHeight: 300, room: 0, bare: 300 })).toBe(true);
+    expect(keepsRoom({ scrollHeight: 300, clientHeight: 300, room: 0, bare: 300 })).toBe(false);
+  });
+  it('keeps the room when the room itself shrank the body (P2 1366 TH: 297/323 px flicker)', () => {
+    // Without room the foot body was 120 px for 150 px of content; the room (72) grows the foot to 146 px, so measured
+    // against its own new height the content (222 - 72 = 150) would fit and the room would drop, every frame.
+    expect(keepsRoom({ scrollHeight: 222, clientHeight: 146, room: 72, bare: 120 })).toBe(true);
+  });
+  it('drops the room when the content fits the bare body, or the body no longer scrolls at all', () => {
+    expect(keepsRoom({ scrollHeight: 182, clientHeight: 120, room: 72, bare: 120 })).toBe(false);
+    expect(keepsRoom({ scrollHeight: 400, clientHeight: 400, room: 72, bare: 120 })).toBe(false);
   });
 });

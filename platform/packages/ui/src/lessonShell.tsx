@@ -161,6 +161,19 @@ export function ZonePanel({ id, title, icon, meta, footer, more, children }: Zon
   </section>;
 }
 
+/** Does a zone body keep the room for its "More below" button? Only while its content, room left out, is taller than
+ *  the body was without the room, so adding the room never makes a body scroll (P1 self-score 14 Nov: a 72 px blank band
+ *  under "See it run" at 768). `bare` is the body's height when it last had no room, not its height now: in the stage
+ *  foot the room also grows the foot's flex share and shrinks the canvas, and measuring against that grown height turned
+ *  the room off again, which grew the canvas back, which turned it on: a 297/323 px flicker every frame at 1366 Thai (P2
+ *  self-score 14 Nov). A body that no longer scrolls even with the room drops it (the room is at most what it gave the
+ *  body, so the content still fits without it); that also covers a `bare` left over from before a resize. */
+export function keepsRoom({ scrollHeight, clientHeight, room, bare }: { scrollHeight: number; clientHeight: number; room: number; bare: number }): boolean {
+  const scrolling = scrollHeight - clientHeight > 1;
+  if (room > 0 && !scrolling) return false;
+  return scrollHeight - room - bare > 1;
+}
+
 /** The zone body with its "More below" button: the button shows only while the body can scroll further down. It is a
  *  real button (keyboard and screen reader) and leaves the tab order once the body is at its end. The stage frame's foot
  *  uses it too (`className` / `bodyClassName` name the wrapper and the scrolling box). */
@@ -170,12 +183,15 @@ export function ZoneScroll({ more, children, className = 'kit-zone-scroll', body
   const [scrolls, setScrolls] = useState(false);
   useEffect(() => {
     const el = body.current; if (!el) return;
+    // The body's height the last time it had no room: in the stage foot the room also grows the foot's flex share, so the
+    // body's own height changes with it and cannot be the yardstick (see `keepsRoom`).
+    let bare = el.clientHeight;
     const check = () => {
       setBelow(el.scrollHeight - el.clientHeight - el.scrollTop > 24);
-      // The room for the button is kept only on a body that scrolls at all; the test leaves that room out, so adding it
-      // never makes a body scroll (P1 self-score 14 Nov: a 72 px blank band under "See it run" in the trace zone at 768).
-      const room = el.hasAttribute('data-room') ? parseFloat(getComputedStyle(el).paddingBottom) - parseFloat(getComputedStyle(el).paddingTop) : 0;
-      setScrolls(el.scrollHeight - room - el.clientHeight > 1);
+      const on = el.hasAttribute('data-room');
+      const room = on ? parseFloat(getComputedStyle(el).paddingBottom) - parseFloat(getComputedStyle(el).paddingTop) : 0;
+      if (!on) bare = el.clientHeight;
+      setScrolls(keepsRoom({ scrollHeight: el.scrollHeight, clientHeight: el.clientHeight, room, bare }));
     };
     check();
     el.addEventListener('scroll', check, { passive: true });
