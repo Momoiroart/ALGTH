@@ -1131,12 +1131,15 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       {showBeat && <SceneBeat code={runnerProgram!.code} steps={runnerSteps!} at={runnerAt} t={t} layout={beatLayout}/>}
       {seenNow && !isCode && <SceneBeat code={seenNow.code} steps={seenNow.steps} at={seenAt} t={t} layout={beatLayout} error={seenNow.error}/>}
       {isCode && <div className="scene-beat-slot" ref={setBeatSlot}/>}
-      {say && <p className="py-say" data-mood={verdict && !shownTone ? (verdict.correct ? 'right' : 'look') : undefined}>{say}</p>}
     </div>
   );
+  // Pong's words sit in the stage foot, right under the canvas, not inside it: inside, the line took ~68 px of the 240-340
+  // band and left 186 px of picture at 1366x768 (Relief 14 Nov P1 #2). The canvas now keeps its whole band for the scene.
+  const flowSay = say && <p className="py-say" data-mood={verdict && !shownTone ? (verdict.correct ? 'right' : 'look') : undefined}>{say}</p>;
   const stageZone = flowOn && step ? (
     <div className="lf-stage">
       <StageFrame label={f.stageZone} title={f.stageZone} more={f.moreBelow} footer={<>
+        {!island && flowSay}
         {island && replayError === replayView && <p role="status">{islandCopy[locale].replayFailed}</p>}
         {trek && <TrailCard state={trek} place={trailPlace} locale={locale} beat={trekBeat(line)}/>}
         {isCode && <div className="pc-game-slot" ref={setGameSlot}/>}

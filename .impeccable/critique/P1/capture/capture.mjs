@@ -53,8 +53,10 @@ for (const v of VIEWS) {
   await page.goto(`${BASE}${LESSON}`);
   await page.waitForTimeout(7000);
   if (await page.locator('section.page-tour').isVisible().catch(() => false)) { await page.keyboard.press('Escape'); await page.waitForTimeout(600); }
+  // STEP=1 opens that step from its dot (as Relief's gate does for "guess"); a dot only moves the view, it writes nothing.
+  if (process.env.STEP) { await page.locator('.kit-step-node').nth(Number(process.env.STEP) - 1).click(); await page.waitForTimeout(2500); }
   const m = await measure();
-  await page.screenshot({ path: `${OUT}/${v.name}.png` });
+  await page.screenshot({ path: `${OUT}/${v.name}${process.env.STEP ? `-step${process.env.STEP}` : ''}.png` });
   results[v.name] = m;
   console.log(v.name, JSON.stringify({ doc: m.doc, kitTopbar: m.kitTopbar, zones: m.zones.length, dock: m.dock, dockTop: m.dockTopFromBottom, canvas: m.canvas, counters: m.counters, small: m.small.length }));
 }

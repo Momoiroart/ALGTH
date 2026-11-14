@@ -77,8 +77,9 @@
 .py-player[data-flow][data-flow][data-flow] .lf-stage .stage3d-layer { border: 0; border-radius: 0; }
 /* The 3D layer takes the hidden sizer's box (Stage3D.tsx), so the sizer fills the frame: the desert fills the canvas, no band under it. */
 .py-player[data-flow][data-flow][data-flow] .lf-stage .trek .trek-3d .stage3d-sizer { height: 100%; }
-.py-player[data-flow][data-flow][data-flow] .lf-stage .py-scene > .py-say { position: static; margin: 0 12px 12px; max-width: none; font-size: var(--type-body); line-height: var(--leading-body); }
-.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot { position: static; grid-column: auto; grid-row: auto; margin: 0; min-width: 0; min-height: 0; }
+/* Pong's line is the first thing in the foot, right under the picture (it used to sit inside the canvas and cost the scene
+   ~68 px: 186 px of picture at 1366x768, under the 240 floor). */
+.py-player[data-flow][data-flow][data-flow] .lf-stage .kit-stage-foot > .py-say { position: static; inset: auto; flex: none; margin: 0; max-width: none; box-shadow: none; font-size: var(--type-body); line-height: var(--leading-body); }.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot { position: static; grid-column: auto; grid-row: auto; margin: 0; min-width: 0; min-height: 0; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot:empty { display: none; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot:not(:empty) { display: flex; flex-direction: column; gap: 8px; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot .py-runner-now { margin: 0; font-size: var(--type-body); line-height: var(--leading-body); }

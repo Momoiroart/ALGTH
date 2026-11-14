@@ -17,15 +17,18 @@ Measures (`capture/shots/measure.json`, `capture/shots/measure-guess.json`, prob
 - WebGL canvas present;
 - document height = screen height at 1920, 1440 and 1366 (no page scroll).
 
-Canvas (stage band 240-340, PLAN_NOW :119/:134):
+Canvas (stage band 240-340, PLAN_NOW :119/:134). Corrected 14 Nov after Relief's P1 #2: the first sheet gave the canvas box,
+but Pong's line sat inside it, so the picture at 1366 Guess was only 186 EN / 194 TH (my "401 × 254" was the box, not the
+picture: wrong). Fix 2 moves the line to the top of the stage foot, so the canvas box is now all picture. Measured from the
+rendered 3D figure (`capture/stagetree.mjs`, `figure.stage3d` height = canvas height) and `capture/shots/fix2/measure.json`:
 
-| Size | Write | Guess |
+| Size | Write (picture) | Guess (picture, opened from its dot) |
 |---|---|---|
-| 1920 | 488 × 340 | 488 × 340 |
-| 1440 | 359 × 340 | 425 × 340 |
-| 1366 | 339 × 270 TH / 252 EN | 401 × 254 |
-| 768 | 702 × 323 | 702 × 323 |
-| 375 | 341 × 240 | 341 × 240 |
+| 1920 | 488 × 340 | 577 × 340 |
+| 1440 | 359 × 340 TH / 313 EN | 425 × 305 TH / 296 EN |
+| 1366 | 339 × 270 TH / 252 EN | 401 × 244 TH / 240 EN |
+| 768 | 702 × 323 | not re-measured (Guess dot) |
+| 375 | 341 × 240 | not re-measured (the dots are hidden at 375; fix 8) |
 
 Dock height: 1366 EN 163 px (was 219), TH 164; 768 99 / 100; 375 147 EN / 113 TH.
 
