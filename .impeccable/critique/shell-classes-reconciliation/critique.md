@@ -1,89 +1,104 @@
 # Shell / Classes reconciliation — SOURCE NOTE ONLY
 
-2026-11-15 · Claude · branch `claude/t1-shell-classes-reconcile` · base `5de251c0`.
+2026-11-15 · Claude · branch `claude/t1-shell-classes-reconcile` · base Classes `5de251c0`; initial reconciliation `6d634bcc`; this revision repairs Relief's 21:31 source gate.
 
-**NOT HANDOFF, NOT a rendered critique, NOT PASS.** Source checks below are builder evidence only. A full Impeccable critique/audit, Craft evidence and every current picture/self-score remain pending Relief's combined captures. No historical score is carried forward.
+**NOT HANDOFF, NOT a rendered critique, NOT PASS.** Source checks below are builder evidence only. Full rendered Impeccable critique/audit, Craft evidence and current pictures/self-scores remain pending Relief's combined captures. No historical score is carried forward.
 
-## Bounded request / composition
+## Scope / composition
 
-Relief's TEAM_CHAT 2026-11-15 21:00 REQUEST: reconcile approved shell `83c57fd5` / `55d5bde4` / `31f8dbee` with current Classes `5de251c0`, without replacing old files wholesale. GPT owns the admin phone selector separately (`b67186f5`, peer-reported candidate, not applied or reviewed by Claude).
+Relief's TEAM_CHAT 21:00 REQUEST reconciles approved shell `83c57fd5` / `55d5bde4` / `31f8dbee` with current Classes `5de251c0`, without whole-file rollback. GPT owns the admin phone selector separately (`b67186f5`, not applied or reviewed by Claude).
 
-Preserved unchanged in the source diff:
+Preserved:
 - `useAccountLinks`: active account, password availability, `staffPasswordStep` / `codeNeeded` guards, return location/query/hash and existing link state.
-- `AccountMenuLinks` export and its bottom More actions; no `PlatformApp.tsx` edit.
-- Current frame/body flex sizing, existing phone wrapping and short-screen sizing.
-- Current temporary-password wording and current look-switch copy (no obsolete hints reintroduced).
+- `AccountMenuLinks` export and bottom More actions; no `PlatformApp.tsx` edit.
+- Current frame/body flex sizing, phone wrapping and short-screen sizing.
+- Current password/look-switch wording.
+- `.account-controls > .account-menu-wrap > .account-menu` interface; folds below640px, or through1100px for multi-role accounts.
+- Saving guards precede close callbacks; scoped Escape, outside pointer, focusout and pathname dismissal remain.
 
-Ported approved behavior:
-- `.account-controls > .account-menu-wrap > .account-menu` contract; fold below640px, or through1100px for multi-role accounts.
-- Localized account accessible name in EN/TH; role links in folded list; saving guards take precedence over close callbacks.
-- Scoped Escape with focus return, outside pointer, focus leaving wrapper, pathname change and media-query-change dismissal.
-- Narrow brand44px minimum,901–1439px language label hiding and1680px full look-switch sentence cutoff.
+GPT interface: admin phone hides direct `.account-controls > .account-password` only; bottom More/look hiding stay. Claude has not edited GPT's `workspace.css` or `school-shell.test.ts`.
 
-GPT interface: change the admin phone hide selector to direct `.account-controls > .account-password` only. Existing bottom More and look-switch hiding stay. Claude has not edited GPT's `workspace.css` or `school-shell.test.ts`.
+## Relief 21:31 numbered fixes
 
-## Executed checks
+1. **Visible words:** toggle renders existing localized `accountMenu` EN/TH beside decorative icon; 14px control label,1.5 line-height,6px icon gap, no truncation. Actual one-row phone fit NOT CHECKED.
+2. **Breakpoint focus:** media listener stays mounted while closed. On a query change, close the list; after layout, recover focus only if the previously active account control still owns focus but has no layout box. Prefer visible same-href role/account link, then visible account link/toggle, then sign-out. Visible and outside focus stays untouched. Tests model geometry; native browser behavior NOT CHECKED.
+3. **Radius:** role-link radius uses `var(--radius-control)` (14px design token), replacing12px.
+4. **Motion:** remove CSS entrance/keyframes. GSAP3.13.0 `matchMedia` scopes160ms opacity/y entrance to folded layout AND no-preference. Close/unmount reverts media context; reduced-motion default remains visible/still. Test observes mocked calls/cleanup, not real interpolation or media changes.
 
-From the existing worktree/cwd; no preview, browser, DB or process-stop action.
+Relief rejected the focus-ring finding (higher-specificity Lantern rule wins); no extra ring repair.15px navigation is not automatically body text; no verified size defect and no unrelated type change.
 
-| Check | Result / limits |
+## Actual checks
+
+No preview, browser, DB or process-stop action. Existing SSR/synthetic-DOM/CSS seams retained; no new Owner-confirmed test seam claimed.
+
+|Check|Actual result / limits|
 |---|---|
-| Port existing approved `AccountMenu.test.ts` onto Classes base, before implementation |20 tests:18 failed,2 passed; menu/name/dismissal/CSS absent at base |
-| `pnpm --dir D:/prototype1/.worktrees/claude-t1-map/platform exec vitest run apps/web/src/features/shell/AccountMenu.test.ts apps/web/src/features/shell/AdminLookSwitch.test.ts apps/web/src/features/auth/StaffPasswordPage.test.ts apps/web/src/features/operations/admin-v2/school-shell.test.ts` |4 files,94/94 passed;30.48s,21:09:34 start |
-| `pnpm --dir D:/prototype1/.worktrees/claude-t1-map/platform exec tsc --noEmit` |exit0 |
-| `pnpm --dir D:/prototype1/.worktrees/claude-t1-map/platform build` |exit0; Vite38.04s; postbuild confirms local Python runtime in dist |
-| `git diff --check` |exit0 before proof |
-| Impeccable scoped static detect on AccountControls.tsx,RoleSwitcher.tsx,admin-look.css,platform-shell.css |exit0,0 primary findings,9 advisories; **not empty**, not waived |
-| Baseline/approved advisory-line comparison using `git show` plus exact line equality |platform-shell.css lines1,44 and admin-look.css line1 identical to Classes base; role-link rule identical to approved31f8dbee |
+|Initial suite port on Classes before implementation|20tests:18failed,2passed|
+|Initial6d634bcc scoped4files / TypeScript / build|94/94; tsc0; build0 (historical, not current fix evidence)|
+|Visible words red → green|20tests:2failed/18passed →20/20|
+|Breakpoint focus red → green|25tests:3failed/22passed →25/25|
+|Radius red → green|26tests:1failed/25passed →26/26|
+|GSAP red → green|27tests:1failed/26passed (fromTo not called) →27/27|
+|Closed-toggle widening cases added|single/multi-role closed-toggle cases pass; these additional regressions were not observed red|
+|Final scoped suite,21:43:49|4files103/103 passed,6.19s: AccountMenu29, AdminLookSwitch, StaffPasswordPage, school-shell|
+|`pnpm --dir D:/prototype1/.worktrees/claude-t1-map/platform exec tsc --noEmit`|exit0; explicitly rerun after final test edits|
+|`pnpm --dir D:/prototype1/.worktrees/claude-t1-map/platform build`|exit0; Vite1.82s; postbuild confirms dist/python/314.0.7 runtime|
+|`git diff --check`|exit0; Git warns test LF will normalize to CRLF|
+|Impeccable named-file detector|exit0;0primary,8advisories, not empty/not waived|
 
-Build warnings retained, not fixed: Luau browser externalization of `module`; Blockly `default` imports in POSN block run/sprite; chunks over500kB; Rolldown callback timing advisory. Vitest also suggested transform caching. No full suite, e2e or pgTAP run by Claude.
+Scoped suite command: `pnpm --dir D:/prototype1/.worktrees/claude-t1-map/platform exec vitest run apps/web/src/features/shell/AccountMenu.test.ts apps/web/src/features/shell/AdminLookSwitch.test.ts apps/web/src/features/auth/StaffPasswordPage.test.ts apps/web/src/features/operations/admin-v2/school-shell.test.ts`.
 
-The menu suite was ported from the existing approved regression suite at its existing SSR/synthetic-DOM/CSS seams, not a newly confirmed test boundary. It includes source/CSS assertions: those can detect accidental source loss but do **not** prove browser layout. Synthetic event tests do not establish native keyboard/focus/assistive-technology behavior.
+Build warnings retained: Luau browser externalization of `module`; Blockly `default` imports in POSN run/sprite; chunks over500kB. Earlier build also had callback timing advisory; this final output does not repeat it. Vitest suggests transform caching. No full suite/e2e/pgTAP run by Claude.
 
-## Static advisory triage (not waivers)
+Focus tests model disappearing controls via `getClientRects`, including open toggle, closed toggle, menu role, visible password and outside/sign-out focus for single/multi-role. Queries are639px/1100px. They are NOT real639→640/1100→1101 browser measurements. GSAP test mocks the library boundary; it does NOT prove media-query teardown or runtime motion visually.
 
-| Location | Advisories | Provenance / disposition |
+## Static detector triage
+
+Named targets: `AccountControls.tsx`, `RoleSwitcher.tsx`, `admin-look.css`, `platform-shell.css`; config/hook/design unchanged.
+
+|Location|Remaining advisories|Provenance / disposition|
 |---|---|---|
-|admin-look.css:1|radius12px|unchanged base line; retained, live gate still applies|
-|platform-shell.css:1|radii12/15/10px; font sizes13/12/17px|six advisories on unchanged base line; retained, not approved as compliant|
-|platform-shell.css:44|radius12px|unchanged base line; retained|
-|platform-shell.css:66|radius12px|new to Classes, byte-identical port of approved31f8dbee role-link rule; unresolved design-scale advisory, not waived|
+|admin-look.css:1|radius12px|unchanged Classes base line, retained/not waived|
+|platform-shell.css:1|radii12/15/10px; sizes13/12/17px|six advisories on unchanged Classes base line, retained/not waived|
+|platform-shell.css:44|radius12px|unchanged Classes base line, retained/not waived|
 
-No ignore/suppression/config/design-file change. The last ported rule is not described as baseline. Its12px radius,15px menu text, icon-only account toggle and CSS160ms entrance still require plan/design review; porting an approved implementation does not independently waive PLAN_NOW's radius/body/visible-label/motion requirements. Keep this source note distinct from an overall code/design PASS.
+Initial9th advisory on new-to-Classes role-link12px is now removed by control token. No suppression/ignore change. Remaining advisories are not asserted compliant just because inherited. No new primary finding in named sources; no overall code/design PASS.
 
-## UI/UX Pro Max — source checklist, not rendered scores
+## UI/UX Pro Max / Impeccable source checklist
 
-| Requirement | Evidence / status |
+Mode: Operate. Adult admins must find account and More actions without guessing.
+
+|Requirement|Evidence / status|
 |---|---|
-|Localized accessible button name and expansion/control association|EN/TH SSR suite passes; screen-reader behavior unverified|
-|Staff44px targets|menu toggle/role/link minimums present in CSS; computed sizes/unobscured targets unverified|
-|Keyboard exit / dismissal|synthetic scoped Escape, focusout, pointer/media tests pass; real Tab order/focus contrast pending|
-|Safe navigation / account guards|current helper/export preserved; existing password/school-shell tests pass; combined end-to-end flow pending|
-|Phone/laptop fit and no overlap|NOT CHECKED; particularly additional account toggle beside current Classes header|
-|Contrast/light/dark/110% zoom|NOT CHECKED|
-|Reduced motion|port places entrance in no-preference media query; measured runtime/clips NOT CHECKED|
-|Typography/visible labels/plan match|NOT PASS: retained/ported source concerns above need final gate resolution|
+|Localized visible/account accessible name, expanded/control association|EN/TH SSR passes; screen-reader behavior unverified|
+|Staff44px controls, Thai line-height≥1.5|source minimums present; computed geometry/unobscured targets NOT CHECKED|
+|Keyboard/focus/dismissal|synthetic Escape/focusout/pointer/breakpoint cases pass; native Tab, same-page selection and focus paint NOT CHECKED|
+|Safe navigation/account guards|helper/export retained; password/shell regressions pass; combined runtime NOT CHECKED|
+|Motion sensitivity/performance|transform/opacity only; GSAP media cleanup; no-preference condition. Actual reduced-motion changes/frame rate NOT CHECKED|
+|Theme/contrast/zoom|token colors retained; computed light/dark contrast and110%zoom NOT CHECKED|
+|Fit|360/375/390TH+EN, short-height dropdown and laptops NOT CHECKED|
+|Implementation integrity|four requested source repairs implemented;8baseline detector advisories remain; full gate pending|
 
-Mode: Operate. Persona: an adult admin unfamiliar with new software must find account and More actions without guessing. Preservation of both entry points is source-confirmed; discoverability must be judged in final images/runtime.
+Five audit dimensions (accessibility/performance/theming/responsive/integrity) remain **UNSCORED**, because full rendered evidence is missing; no invented health/visual total. Positive source findings: semantic buttons/links, localized words, conditional focus continuity, scoped cleanup, guards retained.
 
 ## Tool / kit proof status
 
-- Hook verified enabled in this working folder; design.md starts `Algorithmics Thailand Lantern Isles`.
-- Impeccable static scan and UI/UX checklist above completed; full two-assessment rendered critique/audit NOT RUN. This file is the pending critique record, not a fabricated completed critique.
-- Craft: no current FigCraft frame, WordCraft output or PhotoCraft image set produced in this bounded source reconciliation. Existing approved copy was ported, not rewritten. Missing final proof remains a gate blocker; not marked N/A for a screen.
-- Kit pieces: existing shell/account components `AccountControls`, `RoleSwitcher`, `AdminLookSwitch`, and preserved `AccountMenuLinks`; no new packages/ui piece, reference asset, external download or licence change.
-- Questions skipped: bounded source reconciliation already specified; no new Owner decision inferred.
+- Hook verified enabled after compaction; root design.md reads `Algorithmics Thailand Lantern Isles`.
+- Impeccable static detector + bounded source audit/checklist above done. Full dual-assessment rendered critique/audit NOT RUN. This is a source evidence record, not completed screen critique.
+- UI/UX Pro Max ongoing checklist applied; rendered contrast/fit/focus claims withheld.
+- Craft: no current FigCraft frame, WordCraft output or PhotoCraft image set produced in bounded source repairs. Existing localized copy reused. Missing final proof remains gate blocker, not N/A for a screen.
+- Existing components used: `AccountControls`, `RoleSwitcher`, `AdminLookSwitch`, preserved `AccountMenuLinks`; no new packages/ui piece, reference asset/download/licence change.
 
-## Final evidence / self-score — ALL UNSCORED
+## Final evidence / self-score — UNSCORED
 
-Relief integrates Claude source plus GPT selector candidate and owns preview/captures. No current live picture or target/live comparison was opened for this combined source. Every row therefore has no score and blocks HANDOFF.
+Relief independently combines Claude candidate with GPT selector. No current combined live image/target comparison was opened; every required view blocks HANDOFF until personally opened and scored.
 
-Required coverage: EN/TH1920×1080,1440×900,1366×768,768×1024,375×812;390×844; admin1366×657,1280×609,1536×753 and110% zoom. Closed/open account and bottom More, single/multi-role admin and teacher, saving/forced-step guards, active links, real keyboard, light/dark, contrast, reflow and reduced-motion clips. Claude must personally open BOTH final live images and corresponding approved targets before filling the PLAN_NOW12 sheet. Old|New switches per look-changed part belong in Relief's deck.
+Coverage: EN/TH1920×1080,1440×900,1366×768,768×1024,375×812;360/390 phone fit;390×844; admin1366×657,1280×609,1536×753,110%zoom. Closed/open account, bottom More, single/multi-role admin/teacher, saving/forced-step, active links, native keyboard, same-page dismissal, short-height menu, light/dark, contrast/reflow and reduced-motion clips. Personal target/live comparisons and Old|New deck switches pending.
 
 |Screen|Size|Lang|Mock picture|Live picture|What is wrong (before score)|Score /100|
 |---|---|---|---|---|---|---|
-|Combined Classes / shell|all required above|TH+EN|approved plan targets; exact per-view reference pending|none|No final current image opened; source concerns above unresolved|UNSCORED — BLOCKED|
+|Combined Classes/shell|all above|TH+EN|approved plan target; exact per-view reference pending|none|No final current picture opened; fit/focus/motion/contrast/Craft evidence missing|UNSCORED — BLOCKED|
 
-Look changes to list later: account/role folding, narrow brand hit area, language-label cutoff and look-switch sentence cutoff. This is a concrete T1 composition repair, not a new chrome redesign or later tranche.
+Look changes: account/role folding, visible localized toggle words, narrow brand target, language/look sentence cutoffs; role radius and GSAP entrance repairs. Concrete T1 composition repair, not new chrome/later tranche.
 
-Live URL contract: `http://127.0.0.1:5176` — **not verified against this candidate; existing process untouched**. Relief manages its isolated lane. Synthetic password `LocalDemo!2026`; Student door: `demo.student.ready`; Parent, teacher or admin door: `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. No real accounts/data used. Inspect header/account/More at final combined head, not this uncombined build.
+Live URL contract: `http://127.0.0.1:5176` — **not verified against candidate; process untouched**. Relief manages isolated lane. Synthetic password `LocalDemo!2026`; Student door `demo.student.ready`; Parent, teacher or admin door `demo.parent.a@example.test`, `demo.teacher.a@example.test`, `demo.admin.a@example.test`. No real accounts/data used. Inspect final combined header/account/More head, not uncombined build.

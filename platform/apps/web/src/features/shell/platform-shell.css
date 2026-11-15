@@ -63,7 +63,7 @@
 .account-menu-toggle:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
 .account-menu[data-open]{position:absolute;z-index:40;top:calc(100% + 8px);right:0;flex-direction:column;gap:4px;min-width:224px;max-width:calc(100vw - 24px);padding:8px;border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface);box-shadow:0 12px 28px color-mix(in srgb,var(--color-ink) 16%,transparent)}
 .account-menu-roles{flex-direction:column;gap:4px;padding-bottom:8px;margin-bottom:4px;border-bottom:1px solid var(--color-border)}
-.app-topbar .account-menu-roles a{display:flex;align-items:center;min-height:44px;padding:10px 12px;border:1px solid transparent;border-radius:12px;background:transparent;color:inherit;font-size:15px;line-height:1.5;text-decoration:none;white-space:nowrap}
+.app-topbar .account-menu-roles a{display:flex;align-items:center;min-height:44px;padding:10px 12px;border:1px solid transparent;border-radius:var(--radius-control);background:transparent;color:inherit;font-size:15px;line-height:1.5;text-decoration:none;white-space:nowrap}
 .app-topbar .account-menu-roles a.active{background:var(--color-primary-soft);color:var(--color-primary);border-color:var(--color-primary)}
 .app-topbar .account-menu-roles a:hover,.app-topbar .account-menu-roles a:focus-visible{border-color:var(--color-primary)}
 .app-topbar .account-menu-roles a[aria-disabled=true]{opacity:.55;cursor:not-allowed}
@@ -85,9 +85,9 @@
   .app-topbar .account-menu[data-open] .account-password.active{border-color:var(--color-primary);background:var(--color-primary-soft);color:var(--color-primary)}
   .app-topbar .account-menu[data-open] .account-password:hover,.app-topbar .account-menu[data-open] .account-password:focus-visible{border-color:var(--color-primary)}
 }
-@media(max-width:1100px) and (prefers-reduced-motion:no-preference){.account-menu-wrap[data-roles] .account-menu[data-open]{animation:account-menu-in 160ms ease-out}}
-@media(max-width:639px) and (prefers-reduced-motion:no-preference){.account-menu[data-open]{animation:account-menu-in 160ms ease-out}}
-@keyframes account-menu-in{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+/* The open-list entrance is scoped and reverted by AccountControls' GSAP media lifecycle. */
+.account-menu-toggle{gap:6px;font:inherit;font-size:14px;line-height:1.5;white-space:nowrap}
+.account-menu-toggle svg{flex-shrink:0}
 
 /* Short screens (1366x657, 1280x609): compact page shell so lesson content sits above the fold. The body fills what the
    top bar leaves (the frame is a flex column), so a bar taller than its min-height adds no page scroll (stage round 3). */

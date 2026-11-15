@@ -22,6 +22,14 @@ vi.mock('../auth/AuthProvider', async importOriginal => {
   return { ...actual, useAuth: () => auth, useAuthCopy: () => auth.locale === 'en' ? en : th };
 });
 
+const motion = vi.hoisted(() => ({ reduced: false, fromTo: vi.fn(), revert: vi.fn() }));
+vi.mock('gsap', () => ({ gsap: {
+  fromTo: motion.fromTo,
+  matchMedia: () => ({
+    add: (_query: string, animate: () => void) => { if (!motion.reduced) animate(); },
+    revert: motion.revert,
+  }),
+} }));
 const workspace = { enabled: true, toggle: vi.fn(), setEnabled: vi.fn() };
 const controls = (path = '/admin/classes') => renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: [path] },
   createElement(AdminWorkspaceContext.Provider, { value: workspace }, createElement(AccountControls))));
@@ -37,6 +45,7 @@ describe('Shell 1-row: the phone "Account settings" button for the admin bar', (
     expect(button).toContain('aria-expanded="false"');
     expect(button).toContain(`aria-label="${copy.accountMenu}"`);
     expect(button).toContain(`title="${copy.accountMenu}"`);
+    expect(html).toContain(`<span>${copy.accountMenu}</span></button>`);
     const controlsId = button.match(/aria-controls="([^"]+)"/)?.[1];
     expect(controlsId).toBeTruthy();
     const list = html.match(new RegExp(`<div id="${controlsId}" class="account-menu">(.*?)</div>`))?.[1] ?? '';
@@ -45,6 +54,10 @@ describe('Shell 1-row: the phone "Account settings" button for the admin bar', (
     expect(html).not.toContain('data-open');
     expect(list).not.toContain('account-signout');
     expect(list).not.toContain('admin-look-switch');
+  });
+  it('uses the documented control radius for role links', () => {
+    const css = readFileSync(new URL('./platform-shell.css', import.meta.url), 'utf8');
+    expect(css.match(/\.app-topbar \.account-menu-roles a\{[^}]+\}/)?.[0]).toContain('border-radius:var(--radius-control)');
   });
   it('is not there when only one account link shows (a teacher)', () => {
     auth.roles = ['teacher'];
@@ -184,7 +197,10 @@ describe('Fix 1: how the open list closes (behaviour, synthetic DOM)', () => {
       return { media, matches: true, addEventListener: (_: string, fn: () => void) => query.listeners.add(fn), removeEventListener: (_: string, fn: () => void) => query.listeners.delete(fn) };
     };
     const live = () => queries.filter(query => query.listeners.size > 0);
-    const change = () => act(async () => { for (const query of live()) for (const fn of [...query.listeners]) fn(); });
+    const change = () => act(async () => {
+      for (const element of elementsIn(dom.document.body)) if (!('getClientRects' in element)) Object.assign(element, { getClientRects: () => [{}] });
+      for (const query of live()) for (const fn of [...query.listeners]) fn();
+    });
     return { live, change, restore: () => { delete page.matchMedia; } };
   }
   for (const [label, roles, media] of [['an admin who also teaches (space links, 1100 px)', ['admin', 'teacher'], '(max-width: 1100px)'], ['a one-space admin (phone-only list, 640 px)', ['admin'], '(max-width: 639px)']] as const) it(`${label}: widening past the button closes the open list`, async () => {
@@ -192,16 +208,57 @@ describe('Fix 1: how the open list closes (behaviour, synthetic DOM)', () => {
     try {
       auth.roles = [...roles];
       await mount();
-      expect(screen.live()).toHaveLength(0);
+      expect(screen.live().map(query => query.media)).toEqual([media]);
       await open();
       expect(screen.live().map(query => query.media)).toEqual([media]);
       await screen.change();
       expect(isOpen()).toBe(false);
       expect(toggle().getAttribute('aria-expanded')).toBe('false');
-      expect(screen.live()).toHaveLength(0);
+      expect(screen.live().map(query => query.media)).toEqual([media]);
       await screen.change();
       expect(isOpen()).toBe(false);
     } finally { screen.restore(); }
+  });
+  for (const [roles, focused, expected] of [
+    [['admin'], 'toggle', 'password'],
+    [['admin'], 'closed-toggle', 'password'],
+    [['admin', 'teacher'], 'closed-toggle', 'password'],
+    [['admin'], 'password', 'password'],
+    [['admin', 'teacher'], 'role', 'role'],
+    [['admin', 'teacher'], 'toggle', 'password'],
+    [['admin', 'teacher'], 'outside', 'outside'],
+  ] as const) it(`${roles.join('+')}: breakpoint keeps or recovers ${focused} focus without stealing it`, async () => {
+    const screen = fakeMedia();
+    try {
+      auth.roles = [...roles]; await mount();
+      if (focused !== 'closed-toggle') await open();
+      const role = elementsIn(byClass('account-menu-roles') ?? list()).find(e => e.tagName === 'A');
+      const password = byClass('account-password')!;
+      const outside = byClass('account-signout')!;
+      const target = focused === 'toggle' || focused === 'closed-toggle' ? toggle() : focused === 'role' ? role! : focused === 'outside' ? outside : password;
+      const wideRole = elementsIn(byClass('auth-role-switcher')!).find(e => e.tagName === 'A')!;
+      // Only disappearing controls have no layout box after the breakpoint. This is a geometry model, not CSS acceptance.
+      for (const element of elementsIn(dom.document.body)) Object.assign(element, {
+        getClientRects: () => element === toggle() || elementsIn(byClass('account-menu-roles') ?? list()).includes(element) && element !== password && auth.roles.length > 1 ? [] : [{}],
+      });
+      target.focus(); await screen.change();
+      expect(isOpen()).toBe(false);
+      expect(dom.document.activeElement).toBe(expected === 'outside' ? outside : expected === 'role' ? wideRole : password);
+    } finally { screen.restore(); }
+  });
+  it('opens through GSAP and reverts its media lifecycle when closed; reduced motion stays still', async () => {
+    const screen = fakeMedia();
+    motion.fromTo.mockClear(); motion.revert.mockClear();
+    try {
+      await mount(); await open();
+      expect(motion.fromTo).toHaveBeenCalledTimes(1);
+      const revertsBefore = motion.revert.mock.calls.length;
+      await fire(toggle(), 'click');
+      expect(motion.revert.mock.calls.length).toBeGreaterThan(revertsBefore);
+      motion.fromTo.mockClear(); motion.reduced = true;
+      await open(); expect(motion.fromTo).not.toHaveBeenCalled();
+      expect(readFileSync(new URL('./platform-shell.css', import.meta.url), 'utf8')).not.toContain('@keyframes account-menu-in');
+    } finally { motion.reduced = false; screen.restore(); }
   });
   it('a chosen space link closes it (fix 5)', async () => {
     auth.roles = ['admin', 'teacher'];
