@@ -297,11 +297,18 @@ describe('fields: TextField, DateField, CodeField (gate P4 kit 8)', () => {
   it('shows a picked day in the page language and opens the device calendar from the box or a named 44 px button', () => {
     const html = renderToStaticMarkup(createElement(DateField, { label: 'Start date', value: '2026-11-15', onChange: noop, locale: 'th', pickLabel: 'เลือกวันเริ่ม', icon: pic('calendar'), min: '2026-11-01' }));
     expect(html).toMatch(/<input class="kit-wz-box" id="[^"]+" type="text" readOnly="" data-pick="" value="15 พ.ย. 2569"\/>/);
-    expect(html).toContain('<button type="button" class="kit-wz-icon-btn" aria-label="เลือกวันเริ่ม"><span aria-hidden="true"><svg data-pic="calendar"></svg></span></button>');
+    const picker = html.match(/<button\b[^>]*>[\s\S]*?<\/button>/)?.[0] ?? '';
+    expect(picker).toMatch(/type="button"/);
+    expect(picker).toContain('<span class="kit-wz-btn-icon" aria-hidden="true"><svg data-pic="calendar"></svg></span><span>เลือกวันเริ่ม</span>');
     expect(html).toContain('<input class="kit-wz-date-native" type="date" tabindex="-1" aria-hidden="true" min="2026-11-01" value="2026-11-15"/>');
     const empty = renderToStaticMarkup(createElement(DateField, { label: 'Start date', value: '', onChange: noop, locale: 'en', pickLabel: 'Pick', icon: pic('c'), placeholder: 'Pick a day' }));
     expect(empty).toContain('readOnly="" data-pick="" placeholder="Pick a day" value=""/>');
-    expect(rule('.kit-wz-icon-btn')).toContain('width: var(--target-size); min-height: var(--target-size)');
+    expect(empty).toContain('<span>Pick</span></button>');
+    expect(html.match(/type="date"/g)).toHaveLength(1);
+    expect(html.match(/data-pick=""/g)).toHaveLength(1);
+    expect(rule('.kit-wz-btn')).toContain('min-height: var(--target-size)');
+    expect(html).toContain('<div class="kit-wz-field-row" data-stack="">');
+    expect(bare).toContain('@media (max-width: 480px) {\n  .kit-wz-field-row[data-stack] { flex-direction: column; }');
     expect(rule('.kit-wz-date-native')).toContain('pointer-events: none');
   });
   it('shows a made code read-only in the code font, with a named Copy button and a "copied" line kept in the page', () => {
@@ -332,6 +339,13 @@ describe('wizard.css', () => {
     // The code font only on a made code (CodeField), never on names or amounts.
     expect(bare.match(/--font-code/g)).toHaveLength(1);
     expect(rule('.kit-wz-box[data-code]')).toContain('var(--font-code)');
+  });
+  it('keeps instructions, help, errors and outcome messages at the 16 px body floor with Thai-safe 1.7 leading', () => {
+    expect(rule(':root', tokens)).toContain('--type-body: 16px;');
+    for (const selector of ['.kit-wz-hint', '.kit-wz-card-line', '.kit-wz-card-example', '.kit-wz-sum-note', '.kit-wz-pay-source', '.kit-wz-help', '.kit-wz-field-error', '.kit-wz-status', '.kit-wz-field-said']) {
+      expect(rule(selector), selector).toContain('font-size: var(--type-body);');
+      expect(rule(selector), selector).toContain('line-height: 1.7;');
+    }
   });
   it('rounds buttons and fills at the control radius and cards at the card radius', () => {
     expect(rule('.kit-wz-card')).toContain('border-radius: var(--radius-card)');

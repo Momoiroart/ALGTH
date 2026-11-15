@@ -116,6 +116,10 @@
       "changed": "Sits right under the choice that causes it, says what clashes, on which day and with which class, with one button out; danger colours in pairs that keep 4.5:1 (the gate's danger at 1.8:1)." },
     { "id": "P4-h", "name": "Confirmation (done screen)", "components": ["Confirmation"], "file": "src/wizard.tsx, src/wizard.css",
       "learnedFrom": ["P4-mock-w11-wizard"],
-      "changed": "A tick that lands (calm: still), what was made, and the next step first: a big Add pupils button, then Open the class and Make another. The heading takes focus so a screen reader hears it." }
+      "changed": "A tick that lands (calm: still), what was made, and the next step first: a big Add pupils button, then Open the class and Make another. The heading takes focus so a screen reader hears it." },
+    { "id": "P4-i", "name": "Labelled name, date and class-code fields", "components": ["TextField", "DateField", "CodeField"], "file": "src/wizard.tsx, src/wizard.css",
+      "learnedFrom": ["P4-mock-w11-wizard", "P4-mock-t1-wizard"],
+      "studyNote": "docs/design-library/notes/gate-P4kit-bcb67faf-code.md",
+      "changed": "Our mock name, date and class-code boxes rebuilt as labelled native controls at the control radius with staff target minima. Help/errors attach through aria-describedby; reading and outcome words use the 16 px body token with 1.7 leading. The date is displayed in the caller's locale (Thai Buddhist year) with one native calendar, opened by the date display or a visibly labelled localized button. Code stays read-only in JetBrains Mono, with Copy and success/failure words. Date and code actions stack on phones. Duration choices reuse P4-b ChoiceGroup/ChoiceChip, not a new field. Own implementation; no outside code, text or artwork copied." }
   ]
 }

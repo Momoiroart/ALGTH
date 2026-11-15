@@ -1,5 +1,7 @@
 # P4 + P4·B kit pieces · Impeccable critique + UI/UX Pro Max checklist, round 6 (Claude, 2026-11-15 13:41)
 
+> SUPERSEDED for the P4 kit follow-ups on `claude/t1-p4-kit-followups` (base `5f4e6acc`). Round-6 pictures, measurements and scores below do not verify the changed typography or calendar action. Relief's preliminary check `gate-P4kit-bcb67faf-code.md` found three blockers. Current rendered evidence and scores are pending; no HANDOFF or visual PASS. See `checks-followups.md`.
+
 Scope: Relief gate `docs/design-library/notes/gate-P4kit-65702b18.md` (NEEDS WORK, fixes 1-11). Branch `claude/t1-p4-kit`
 (worktree claude-t1-map). Kit page `http://127.0.0.1:5175/kit.html?lang=en|th` (no sign-in, no database). Score sheet:
 `score-sheet.md` (24 views: 9 sizes + 110% zoom + dark 1440 + dark 390, EN and TH).

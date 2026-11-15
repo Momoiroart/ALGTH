@@ -507,7 +507,7 @@ export interface DateFieldProps {
   onChange: (iso: string) => void;
   /** The page language ("th" / "en"): the box shows the day the way that reader writes it. */
   locale: string;
-  /** The picker button's full name ("Pick the start date"). */
+  /** Visible localized words on the picker button ("Pick the start date"); also its accessible name. */
   pickLabel: string;
   /** The calendar picture on the picker button. */
   icon: ReactNode;
@@ -532,14 +532,12 @@ export function DateField({ label, value, onChange, locale, pickLabel, icon, pla
     try { picker.showPicker(); } catch { picker.focus(); picker.click(); }
   };
   return <FieldShell id={id} label={label} requiredLabel={requiredLabel} helpId={helpId} help={help} errorId={errorId} error={error} errorIcon={errorIcon}>
-    <div className="kit-wz-field-row">
+    <div className="kit-wz-field-row" data-stack="">
       <input className="kit-wz-box" id={id} type="text" readOnly data-pick="" value={formatKitDate(value, locale)} placeholder={placeholder}
         aria-required={requiredLabel ? true : undefined} aria-invalid={error ? true : undefined}
         aria-describedby={describe(helpId, help, errorId, error)} onClick={open}
         onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown') { event.preventDefault(); open(); } }} />
-      <button type="button" className="kit-wz-icon-btn" aria-label={pickLabel} onClick={open}>
-        <span aria-hidden="true">{icon}</span>
-      </button>
+      <WizardButton variant="outline" icon={icon} onClick={open}>{pickLabel}</WizardButton>
       <input ref={native} className="kit-wz-date-native" type="date" tabIndex={-1} aria-hidden="true" value={value} min={min} max={max}
         onChange={event => onChange(event.target.value)} />
     </div>
