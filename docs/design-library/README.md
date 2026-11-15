@@ -107,5 +107,13 @@ Each row links Relief's study note to the component that was built from it. Sour
 | P1-f side tray | `notes/picks-S-P1.md` P1-f | `SideTray` | `lessonShell.tsx`, `lesson-shell.css` |
 | P1·B-a lesson skeleton | `notes/picks-S-P1.md` P1B-a; `03-motion-texture.md` 4 | `LessonSkeleton`, `Skeleton` | `loaders.tsx`, `loaders.css` |
 | P1·B-b stage loading | `notes/picks-S-P1.md` P1B-b; `03-motion-texture.md` 10 | `StageLoading` | `loaders.tsx`, `loaders.css` |
+| P4-a wizard frame and step rail | `notes/gate-P4-aa3525ae.md`; mocks `w11-wizard.png`, `t1-wizard.png` | `WizardFrame`, `StepRail` | `wizard.tsx`, `wizard.css` |
+| P4-b choice chips and cards | mocks `w11-wizard.png`, `t1-wizard.png` | `ChoiceGroup`, `ChoiceChip`, `ChoiceCard` | `wizard.tsx`, `wizard.css` |
+| P4-c schedule mode cards | mock `t1-wizard.png` | `ModeCard` | `wizard.tsx`, `wizard.css` |
+| P4-d buttons and footer | `notes/gate-P4-aa3525ae.md`; mock `w11-wizard.png` | `WizardButton`, `WizardNav` | `wizard.tsx`, `wizard.css` |
+| P4-e summary | mock `w11-wizard.png` | `SummaryPanel` | `wizard.tsx`, `wizard.css` |
+| P4-f pay preview | mock `w11-wizard.png` | `PayPreview` | `wizard.tsx`, `wizard.css` |
+| P4-g clash warning | `notes/gate-P4-aa3525ae.md`; mock `t1-wizard.png` | `ClashWarning` | `wizard.tsx`, `wizard.css` |
+| P4-h done screen | mock `w11-wizard.png` | `Confirmation` | `wizard.tsx`, `wizard.css` |
 
 Also in the kit: the 3-zone layout (`LessonWorkspace`, `ZonePanel`, `useKeepInView` in `lessonShell.tsx`) and the shared timings in `motion.ts`. Unit tests: `kitPieces.test.ts`, `lessonShell.test.ts`.

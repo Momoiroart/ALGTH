@@ -1,0 +1,129 @@
+{
+  "thai": {
+    "fonts": [
+      "Nunito"
+    ],
+    "heading": {
+      "n": 10,
+      "min": 1.7,
+      "max": 1.7
+    },
+    "body": {
+      "n": 43,
+      "min": 1.35,
+      "max": 1.7
+    },
+    "control": {
+      "n": 54,
+      "min": 1.7,
+      "max": 1.7
+    },
+    "lineHeightNormal": 0,
+    "negativeSpacing": 0,
+    "headingUnder135": [],
+    "bodyOutside165to180": [
+      {
+        "piece": "p4f",
+        "kind": "body",
+        "text": "฿ 14,808",
+        "size": 26,
+        "lh": 1.35,
+        "spacing": "normal",
+        "font": "Nunito"
+      }
+    ],
+    "controlUnder150": []
+  },
+  "reducedMotion": {
+    "animationsRunning": 0,
+    "transitionsOnGeometry": 17,
+    "pressedButtonTransform": "none",
+    "list": [
+      {
+        "el": "button.kit-wz-btn",
+        "animation": "",
+        "transition": "background-color, transform 0.15s, 0.12s"
+      },
+      {
+        "el": "button.kit-wz-btn",
+        "animation": "",
+        "transition": "background-color, transform 0.15s, 0.12s"
+      },
+      {
+        "el": "button.kit-wz-btn",
+        "animation": "",
+        "transition": "background-color, transform 0.15s, 0.12s"
+      },
+      {
+        "el": "button.kit-wz-btn",
+        "animation": "",
+        "transition": "background-color, transform 0.15s, 0.12s"
+      },
+      {
+        "el": "button.kit-wz-btn",
+        "animation": "",
+        "transition": "background-color, transform 0.15s, 0.12s"
+      },
+      {
+        "el": "button.kit-wz-btn",
+        "animation": "",
+        "transition": "background-color, transform 0.15s, 0.12s"
+      },
+      {
+        "el": "button.kit-wz-btn",
+        "animation": "",
+        "transition": "background-color, transform 0.15s, 0.12s"
+      },
+      {
+        "el": "button.kit-wz-btn",
+        "animation": "",
+        "transition": "background-color, transform 0.15s, 0.12s"
+      },
+      {
+        "el": "button.kit-wz-btn",
+        "animation": "",
+        "transition": "background-color, transform 0.15s, 0.12s"
+      },
+      {
+        "el": "button.kit-wz-btn",
+        "animation": "",
+        "transition": "background-color, transform 0.15s, 0.12s"
+      },
+      {
+        "el": "button.kit-wz-btn",
+        "animation": "",
+        "transition": "background-color, transform 0.15s, 0.12s"
+      },
+      {
+        "el": "button.kit-wz-btn",
+        "animation": "",
+        "transition": "background-color, transform 0.15s, 0.12s"
+      },
+      {
+        "el": "button.kit-wz-btn",
+        "animation": "",
+        "transition": "background-color, transform 0.15s, 0.12s"
+      },
+      {
+        "el": "button.kit-wz-btn",
+        "animation": "",
+        "transition": "background-color, transform 0.15s, 0.12s"
+      },
+      {
+        "el": "button.kit-wz-btn",
+        "animation": "",
+        "transition": "background-color, transform 0.15s, 0.12s"
+      },
+      {
+        "el": "button.kit-wz-btn",
+        "animation": "",
+        "transition": "background-color, transform 0.15s, 0.12s"
+      },
+      {
+        "el": "button.kit-wz-btn",
+        "animation": "",
+        "transition": "background-color, transform 0.15s, 0.12s"
+      }
+    ]
+  }
+}

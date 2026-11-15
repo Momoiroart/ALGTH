@@ -42,7 +42,10 @@
     "cta-form-over-scene": { "site": "cta.gallery", "url": "https://www.cta.gallery/categories/form", "licence": "public page; idea only" },
     "loadmo.re catalog": { "site": "loadmo.re", "url": "docs/design-library/03-motion-texture.md patterns 1, 2, 4", "licence": "catalog note; idea and timing only" },
     "S-scene-login-old": { "site": "our old build", "url": "docs/plan/pictures/built/login-old.png", "licence": "own work" },
-    "P1-mock-t1-lesson": { "site": "our approved mock", "url": "docs/plan/pictures/mock/t1-lesson.png", "licence": "own work" }
+    "P1-mock-t1-lesson": { "site": "our approved mock", "url": "docs/plan/pictures/mock/t1-lesson.png", "licence": "own work" },
+    "P4-mock-w11-wizard": { "site": "our approved mock", "url": "docs/plan/pictures/mock/w11-wizard.png", "licence": "own work" },
+    "P4-mock-t1-wizard": { "site": "our approved mock", "url": "docs/plan/pictures/mock/t1-wizard.png", "licence": "own work" },
+    "P4-gate-aa3525ae": { "site": "Relief's P4 gate note (defects to avoid)", "url": "docs/design-library/notes/gate-P4-aa3525ae.md", "licence": "own work" }
   },
   "pieces": [
     { "id": "S1", "name": "Island scene frame", "components": ["IslandSceneFrame"], "file": "src/signIn.tsx, src/sign-in.css",
@@ -89,6 +92,30 @@
       "changed": "Our island scene with a 4% still grain behind the orbital loader; a small friend toy after 1200 ms (designspells latency micro-toy idea); short stages drop the toy and shrink the rings. Calm: the toy becomes a tip card with a Next tip button." },
     { "id": "P1·B-c", "name": "Desert sand-boat scene", "components": ["SandBoatScene"], "file": "src/loaders.tsx, src/loaders.css",
       "learnedFrom": ["P1-mock-t1-lesson"],
-      "changed": "Our own SVG paths drawn from the approved mock's sand-boat on the dunes (sky, sun, three dune bands, a dotted trail, a boat with a sail and a purple flag), every colour a token. The rider is a picture passed in (Pong's own still render of desert-assets/pong.glb, never a stand-in shape). CSS motion: the boat crosses in 9 s and rocks every 1.6 s; calm and reduced motion: still at the left third. Replaces the older posn SandBoatLoader (GSAP trail, 10 Nov mock)." }
+      "changed": "Our own SVG paths drawn from the approved mock's sand-boat on the dunes (sky, sun, three dune bands, a dotted trail, a boat with a sail and a purple flag), every colour a token. The rider is a picture passed in (Pong's own still render of desert-assets/pong.glb, never a stand-in shape). CSS motion: the boat crosses in 9 s and rocks every 1.6 s; calm and reduced motion: still at the left third. Replaces the older posn SandBoatLoader (GSAP trail, 10 Nov mock)." },
+    { "id": "P4-a", "name": "Wizard frame and step rail", "components": ["WizardFrame", "StepRail"], "file": "src/wizard.tsx, src/wizard.css",
+      "learnedFrom": ["P4-mock-w11-wizard", "P4-mock-t1-wizard", "P4-gate-aa3525ae"],
+      "changed": "Staff pine look from tokens (.kit-staff). Every step name stays on screen at every width: one row of four from 1025 px, a 'Step 2 of 4' line over the rail up to 1024 px, two by two under 760 px (the gate's names hidden by display:none at 760 px). The current dot lands with the 420 ms elastic step and its bar grows; calm and reduced motion: no movement. Done steps are buttons back." },
+    { "id": "P4-b", "name": "Choice chips and cards", "components": ["ChoiceGroup", "ChoiceChip", "ChoiceCard"], "file": "src/wizard.tsx, src/wizard.css",
+      "learnedFrom": ["P4-mock-w11-wizard", "P4-mock-t1-wizard"],
+      "changed": "No drop-downs: native radio and checkbox inputs inside 44 px chips and cards; a pick gets a tick and a 2 px edge, never colour alone; a problem line under the group (aria-describedby)." },
+    { "id": "P4-c", "name": "Schedule mode cards", "components": ["ModeCard"], "file": "src/wizard.tsx, src/wizard.css",
+      "learnedFrom": ["P4-mock-t1-wizard"],
+      "changed": "The four modes (Weekly, One day, Intensive, Flexible) as cards with a picture, plain words and an example; 4 / 2x2 / 1 per row. Pill tags in dark pairs that keep 4.5:1 (the gate's dark pills at 1.1:1)." },
+    { "id": "P4-d", "name": "Buttons and the footer", "components": ["WizardButton", "WizardNav"], "file": "src/wizard.tsx, src/wizard.css",
+      "learnedFrom": ["P4-mock-w11-wizard", "P4-gate-aa3525ae"],
+      "changed": "One filled button named for where it goes, outlined Back, quiet Save draft, control radius 14 from tokens; a status line in words (done / missing); busy state says so and blocks a second press. Phones: Back over Next, full width." },
+    { "id": "P4-e", "name": "Summary panel", "components": ["SummaryPanel"], "file": "src/wizard.tsx, src/wizard.css",
+      "learnedFrom": ["P4-mock-w11-wizard"],
+      "changed": "Every answer in plain words before Create, each row with a Change button back to its step; days as small pills." },
+    { "id": "P4-f", "name": "Pay preview", "components": ["PayPreview"], "file": "src/wizard.tsx, src/wizard.css",
+      "learnedFrom": ["P4-mock-w11-wizard"],
+      "changed": "Shows only lines passed in from the SalaryRevision rules; the piece never works out a rate. With no rule it shows no number and no source, and says what to do." },
+    { "id": "P4-g", "name": "Clash warning", "components": ["ClashWarning"], "file": "src/wizard.tsx, src/wizard.css",
+      "learnedFrom": ["P4-mock-t1-wizard", "P4-gate-aa3525ae"],
+      "changed": "Sits right under the choice that causes it, says what clashes, on which day and with which class, with one button out; danger colours in pairs that keep 4.5:1 (the gate's danger at 1.8:1)." },
+    { "id": "P4-h", "name": "Confirmation (done screen)", "components": ["Confirmation"], "file": "src/wizard.tsx, src/wizard.css",
+      "learnedFrom": ["P4-mock-w11-wizard"],
+      "changed": "A tick that lands (calm: still), what was made, and the next step first: a big Add pupils button, then Open the class and Make another. The heading takes focus so a screen reader hears it." }
   ]
 }

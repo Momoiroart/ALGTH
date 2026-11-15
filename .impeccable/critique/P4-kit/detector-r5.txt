@@ -1,0 +1,29 @@
+﻿impeccable.cmd : 
+At line:1 char:399
++ ... freeGB $m"; & "C:/Users/wee__/.claude/profiles/main/plugins/cache/imp ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+4 files scanned with regex matching only (.css, .tsx).
+Rules that need a parsed page (tiny-text, low-contrast and other element rules) did not run on them; findings are an 
+undercount, not a clean bill of health.
+For the full check, scan the running dev server (npx impeccable detect http://localhost:PORT) or a static site's built 
+.html.
+
+0 anti-patterns found.
+
+── Advisory (not counted as failures) ──
+
+D:\prototype1\.worktrees\claude-t1-map\platform\packages\ui\src\wizard.css
+  line 22: [bounce-easing] cubic-bezier(.34, 1.56, .64, 1)
+    → Bounce and elastic easing feel dated and tacky. Real objects decelerate smoothly — use exponential easing 
+(ease-out-quart/quint/expo) instead.
+  line 177: [bounce-easing] cubic-bezier(.34, 1.56, .64, 1)
+    → Bounce and elastic easing feel dated and tacky. Real objects decelerate smoothly — use exponential easing 
+(ease-out-quart/quint/expo) instead.
+
+2 advisory notes. Suppress with --no-advisory.
+
+Note: ai-color-palette's purple/violet check is off: D:\prototype1\.worktrees\claude-t1-map\platform\DESIGN.md 
+declares colors.primary (#663bc4).

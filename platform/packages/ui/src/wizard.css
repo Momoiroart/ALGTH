@@ -1,0 +1,198 @@
+/* The wizard kit (P4 + P4·B). Tokens only: wrap a staff screen in .kit-staff (tokens.css) and the pieces turn pine.
+   Type from the type tokens, control radius 14 on buttons, card radius 20 on cards, 44 px targets, Thai-safe leading. */
+
+/* ---------------------------------------------------------------- step rail: the card's header */
+.kit-wz-rail { background: var(--color-background); border-bottom: 1px solid var(--color-border); border-radius: var(--radius-card) var(--radius-card) 0 0; }
+.kit-wz-steps { display: grid; grid-template-columns: repeat(var(--kit-wz-count, 4), minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
+.kit-wz-step { position: relative; min-width: 0; border-inline-start: 1px solid var(--color-border); }
+.kit-wz-step:first-child { border-inline-start: 0; }
+.kit-wz-step-go { display: flex; align-items: center; gap: 12px; width: 100%; min-height: calc(var(--target-size) + 28px); padding: 14px 20px; border: 0; background: transparent; color: var(--color-ink); font: inherit; text-align: start; }
+button.kit-wz-step-go { cursor: pointer; border-radius: 0; transition: background-color var(--duration-quick) var(--ease-out); }
+button.kit-wz-step-go:hover { background: var(--color-primary-soft); }
+button.kit-wz-step-go:focus-visible { outline: 3px solid var(--color-primary); outline-offset: -3px; }
+.kit-wz-step:first-child button.kit-wz-step-go { border-start-start-radius: var(--radius-card); }
+.kit-wz-dot { display: inline-grid; flex: none; place-items: center; width: var(--target-size); height: var(--target-size); border: 2px solid var(--color-input-border); border-radius: 50%; background: var(--color-surface); color: var(--color-ink); font-size: var(--type-body); font-weight: 800; line-height: 1; }
+.kit-wz-dot svg { width: 20px; height: 20px; }
+.kit-wz-step-text { display: grid; min-width: 0; gap: 2px; }
+.kit-wz-count { color: var(--color-primary); font-size: var(--type-small); font-weight: 700; line-height: 1.5; }
+.kit-wz-step-name { font-size: var(--type-body); font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+.kit-wz-step-sub { color: var(--color-muted); font-size: var(--type-small); line-height: 1.5; }
+.kit-wz-step[data-state=done] .kit-wz-dot { border-color: var(--color-primary-soft); background: var(--color-primary-soft); color: var(--color-primary); }
+.kit-wz-step[data-state=now] { background: var(--color-surface); }
+.kit-wz-step[data-state=now] .kit-wz-dot { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); box-shadow: 0 0 0 5px var(--color-primary-soft); animation: kit-wz-land 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
+.kit-wz-step[data-state=now]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--color-primary); transform-origin: left center; animation: kit-wz-bar 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
+.kit-wz-step[data-state=ahead] .kit-wz-step-name { color: var(--color-muted); }
+/* The narrow screens' own "Step 2 of 4" line; on a wide screen the count sits on the current step instead. */
+.kit-wz-rail-count { display: none; }
+@keyframes kit-wz-land { from { transform: scale(.6); } to { transform: scale(1); } }
+@keyframes kit-wz-bar { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* A laptop or tablet: the sub-lines go (still read) and the count moves to its own line over the rail, so each cell
+   holds only its circle and name (a Thai tablet cell was "Step 4 of / 4 / name" before, 768 r4). */
+@media (max-width: 1024px) {
+  .kit-wz-step-go { padding: 12px 14px; gap: 10px; }
+  .kit-wz-step-sub { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .kit-wz-step:first-child button.kit-wz-step-go { border-radius: 0; }
+  .kit-wz-rail-count { display: block; margin: 0; padding: 10px 16px 8px; border-bottom: 1px solid var(--color-border); color: var(--color-primary); font-size: var(--type-small); font-weight: 700; line-height: 1.5; }
+  .kit-wz-count { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
+/* A phone: two by two, every step's name still on screen (never hidden, gate-P4 aa3525ae #1). The smaller circle is
+   only a picture; the whole cell is the button, still at least 44 px. */
+@media (max-width: 760px) {
+  .kit-wz-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kit-wz-step:nth-child(odd) { border-inline-start: 0; }
+  .kit-wz-step:nth-child(n+3) { border-top: 1px solid var(--color-border); }
+  .kit-wz-step-go { gap: 10px; padding: 10px 12px; min-height: calc(var(--target-size) + 12px); }
+  .kit-wz-dot { width: 32px; height: 32px; font-size: var(--type-small); }
+  .kit-wz-dot svg { width: 18px; height: 18px; }
+}
+
+/* ---------------------------------------------------------------- choices: chips, cards, the four modes */
+.kit-wz-group { min-width: 0; margin: 0; padding: 0; border: 0; }
+.kit-wz-legend { float: left; width: 100%; margin: 0 0 12px; padding: 0; color: var(--color-ink); font-size: var(--type-h3); font-weight: 800; line-height: 1.4; }
+.kit-wz-legend + * { clear: both; }
+.kit-wz-hint { margin: -6px 0 12px; color: var(--color-muted); font-size: var(--type-small); line-height: var(--leading-body); }
+.kit-wz-options { clear: both; }
+/* A short problem the group owns, right under its choices: words in the look tone on its own pair, a full thin edge
+   and the caller's icon so it never rests on colour alone. */
+.kit-wz-problem { display: flex; align-items: center; gap: 8px; margin: 12px 0 0; padding: 8px 14px; border: 1px solid var(--color-look); border-radius: var(--radius-control); background: var(--color-look-bg); color: var(--color-look); font-size: var(--type-body); font-weight: 700; line-height: var(--leading-body); }
+.kit-wz-problem svg { width: 20px; height: 20px; flex: none; }
+.kit-wz-options[data-layout=chips] { display: flex; flex-wrap: wrap; gap: 12px; }
+.kit-wz-options[data-layout=cards] { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); gap: 16px; }
+.kit-wz-options[data-layout=modes] { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; }
+@media (max-width: 1180px) { .kit-wz-options[data-layout=modes] { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .kit-wz-options[data-layout=modes] { grid-template-columns: 1fr; } }
+
+/* The native input lies over the whole chip or card, see-through: a click anywhere picks, the keyboard works as for any
+   radio or checkbox, and the ring is drawn on the chip or card. */
+.kit-wz-input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; border-radius: inherit; opacity: 0; cursor: pointer; }
+.kit-wz-input:disabled { cursor: not-allowed; }
+.kit-wz-chip, .kit-wz-card { position: relative; color: var(--color-ink); transition: background-color var(--duration-quick) var(--ease-out), border-color var(--duration-quick) var(--ease-out); }
+.kit-wz-chip:has(.kit-wz-input:focus-visible), .kit-wz-card:has(.kit-wz-input:focus-visible) { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+.kit-wz-chip:has(.kit-wz-input:disabled), .kit-wz-card:has(.kit-wz-input:disabled) { opacity: .5; }
+
+.kit-wz-chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-width: 64px; min-height: var(--target-size); padding: 0 20px; border: 1px solid var(--color-input-border); border-radius: var(--radius-chip); background: var(--color-surface); font-size: var(--type-body); font-weight: 600; line-height: 1.5; }
+.kit-wz-chip:hover { background: var(--color-primary-soft); }
+.kit-wz-chip:has(.kit-wz-input:checked) { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); }
+.kit-wz-chip .kit-wz-tick { display: inline-flex; }
+.kit-wz-chip .kit-wz-tick svg { width: 18px; height: 18px; }
+
+.kit-wz-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; min-width: 0; min-height: 112px; padding: 20px; border: 2px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
+.kit-wz-card:hover { border-color: var(--color-input-border); }
+.kit-wz-card:has(.kit-wz-input:checked) { border-color: var(--color-primary); background: var(--color-primary-soft); }
+.kit-wz-card .kit-wz-tick { position: absolute; inset: 14px 14px auto auto; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-primary); color: var(--color-on-primary); }
+.kit-wz-card .kit-wz-tick svg { width: 18px; height: 18px; }
+.kit-wz-card:has(.kit-wz-tick) > :not(.kit-wz-input):not(.kit-wz-tick):first-of-type { margin-inline-end: 32px; }
+.kit-wz-card-title { padding-inline-end: 28px; font-size: var(--type-h3); font-weight: 800; line-height: 1.4; }
+.kit-wz-card-line { color: var(--color-muted); font-size: var(--type-small); line-height: var(--leading-body); }
+.kit-wz-card:has(.kit-wz-input:checked) .kit-wz-card-line { color: var(--color-ink); }
+.kit-wz-card-example { margin-top: auto; padding-top: 4px; color: var(--color-ink); font-size: var(--type-small); font-weight: 700; line-height: var(--leading-body); }
+.kit-wz-mode-icon { display: inline-grid; place-items: center; width: var(--target-size); height: var(--target-size); margin-bottom: 4px; border-radius: var(--radius-control); background: var(--color-primary-soft); color: var(--color-primary); }
+.kit-wz-card:has(.kit-wz-input:checked) .kit-wz-mode-icon { background: var(--color-surface); }
+.kit-wz-mode-icon svg { width: 24px; height: 24px; }
+
+/* Pills: a word on its own tone pair, light and dark (tokens.css .kit-staff dark), never a dark-on-dark pill. */
+.kit-wz-kicker { display: inline-flex; align-items: center; min-height: 26px; padding: 2px 12px; border-radius: var(--radius-chip); background: var(--color-primary-soft); color: var(--color-primary); font-size: var(--type-small); font-weight: 700; line-height: 1.5; }
+.kit-wz-kicker[data-tone=fits] { background: var(--color-fits-bg); color: var(--color-fits); }
+.kit-wz-kicker[data-tone=look] { background: var(--color-look-bg); color: var(--color-look); }
+.kit-wz-kicker[data-tone=saved] { background: var(--color-saved-bg); color: var(--color-saved); }
+.kit-wz-card:has(.kit-wz-input:checked) .kit-wz-kicker[data-tone=primary] { background: var(--color-surface); }
+
+/* ---------------------------------------------------------------- buttons */
+.kit-wz-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--target-size); padding: 0 20px; border: 1px solid transparent; border-radius: var(--radius-control); font: inherit; font-size: var(--type-body); font-weight: 700; line-height: 1.5; text-align: center; text-decoration: none; cursor: pointer; transition: background-color var(--duration-quick) var(--ease-out), transform var(--duration-press) var(--ease-out); }
+.kit-wz-btn:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+.kit-wz-btn:active:not(:disabled) { transform: scale(.97); }
+.kit-wz-btn:disabled { opacity: .5; cursor: not-allowed; }
+.kit-wz-btn[data-big] { min-height: calc(var(--target-size) + 12px); padding: 0 28px; font-size: var(--type-h3); }
+.kit-wz-btn[data-variant=primary] { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); }
+.kit-wz-btn[data-variant=primary]:hover:not(:disabled) { border-color: var(--color-primary-hover, var(--color-primary)); background: var(--color-primary-hover, var(--color-primary)); }
+.kit-wz-btn[data-variant=outline] { border-color: var(--color-input-border); background: var(--color-surface); color: var(--color-ink); }
+.kit-wz-btn[data-variant=outline]:hover:not(:disabled) { background: var(--color-primary-soft); }
+.kit-wz-btn[data-variant=quiet] { padding: 0 12px; background: transparent; color: var(--color-primary); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+.kit-wz-btn[data-variant=quiet]:hover:not(:disabled) { background: var(--color-primary-soft); }
+.kit-wz-btn[aria-busy=true] { cursor: progress; }
+.kit-wz-btn-icon { display: inline-flex; flex: none; }
+.kit-wz-btn-icon svg { width: 20px; height: 20px; }
+
+/* ---------------------------------------------------------------- the footer */
+.kit-wz-nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 16px; padding: 16px 24px; border-top: 1px solid var(--color-border); background: var(--color-background); border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.kit-wz-nav[data-sticky] { position: sticky; bottom: var(--kit-wz-nav-bottom, 0); z-index: 2; box-shadow: var(--e2); }
+.kit-wz-nav-side { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-width: 0; }
+.kit-wz-status { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--color-fits); font-size: var(--type-small); font-weight: 700; line-height: 1.5; }
+.kit-wz-status:empty { display: none; }
+.kit-wz-status[data-tone=missing] { color: var(--color-look); }
+.kit-wz-status svg { width: 18px; height: 18px; flex: none; }
+.kit-wz-nav-main { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-inline-start: auto; }
+@media (max-width: 560px) {
+  .kit-wz-nav { padding: 12px 16px; }
+  /* Back over Next, each the full width, so long Thai labels stay on one line; Next sits nearest the thumb and the
+     order on screen is the order a keyboard visits. */
+  .kit-wz-nav-main { display: grid; grid-template-columns: 1fr; gap: 10px; width: 100%; margin: 0; }
+  .kit-wz-nav-main .kit-wz-btn { width: 100%; justify-content: center; padding: 0 14px; }
+}
+
+/* ---------------------------------------------------------------- the frame: rail on top, the step, the footer (w11) */
+.kit-wz-frame { display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--card-shadow); }
+.kit-wz-body { display: grid; gap: 28px; min-width: 0; padding: 28px 24px; }
+@media (max-width: 560px) { .kit-wz-body { gap: 24px; padding: 20px 16px; } }
+
+/* ---------------------------------------------------------------- summary and pay */
+.kit-wz-summary, .kit-wz-pay { min-width: 0; padding: 20px 24px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); }
+.kit-wz-title { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: var(--type-h3); font-weight: 800; line-height: 1.4; }
+.kit-wz-sum-list, .kit-wz-pay-list { margin: 0; }
+.kit-wz-sum-row { display: grid; grid-template-columns: minmax(120px, 200px) minmax(0, 1fr) auto; align-items: start; gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--color-border); }
+.kit-wz-sum-row:first-child { border-top: 0; }
+.kit-wz-sum-label { padding-top: 10px; color: var(--color-muted); font-size: var(--type-small); font-weight: 700; line-height: 1.5; }
+.kit-wz-sum-value { display: grid; gap: 4px; min-width: 0; margin: 0; padding-top: 8px; font-size: var(--type-body); font-weight: 600; line-height: var(--leading-body); overflow-wrap: anywhere; }
+.kit-wz-sum-note { display: block; color: var(--color-muted); font-size: var(--type-small); font-weight: 400; line-height: var(--leading-body); }
+.kit-wz-sum-edit { margin: 0; }
+.kit-wz-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+.kit-wz-pills li { padding: 2px 12px; border-radius: var(--radius-chip); background: var(--color-primary-soft); color: var(--color-primary); font-size: var(--type-small); font-weight: 700; line-height: 1.5; }
+@media (max-width: 560px) {
+  .kit-wz-summary, .kit-wz-pay { padding: 16px; }
+  .kit-wz-sum-row { grid-template-columns: minmax(0, 1fr) auto; }
+  .kit-wz-sum-value { grid-column: 1 / -1; grid-row: 2; padding-top: 0; }
+}
+.kit-wz-pay-row { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; padding: 10px 0; border-top: 1px solid var(--color-border); font-size: var(--type-body); line-height: var(--leading-body); }
+.kit-wz-pay-row:first-child { border-top: 0; }
+.kit-wz-pay-row dt { min-width: 0; }
+.kit-wz-amount { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kit-wz-pay-row[data-total] { border-top: 2px solid var(--color-ink); font-weight: 800; }
+.kit-wz-pay-row[data-total] .kit-wz-amount { color: var(--color-primary); font-size: var(--type-h2); font-weight: 800; line-height: 1.35; }
+.kit-wz-pay-source { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; color: var(--color-muted); font-size: var(--type-small); line-height: var(--leading-body); }
+.kit-wz-pay-missing svg { width: 20px; height: 20px; flex: none; margin-top: 3px; }
+.kit-wz-pay-missing { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 16px; border: 1px solid var(--color-look); border-radius: var(--radius-control); background: var(--color-look-bg); color: var(--color-look); font-size: var(--type-body); font-weight: 600; line-height: var(--leading-body); }
+
+/* ---------------------------------------------------------------- clash, beside its cause */
+.kit-wz-clash { display: flex; align-items: flex-start; gap: 12px; margin-top: 12px; padding: 14px 16px; border: 2px solid var(--color-danger); border-radius: var(--radius-control); background: var(--color-danger-soft); color: var(--color-ink); }
+.kit-wz-clash-icon { display: inline-flex; flex: none; padding-top: 2px; color: var(--color-danger); }
+.kit-wz-clash-icon svg { width: 22px; height: 22px; }
+.kit-wz-clash-body { display: grid; gap: 2px; min-width: 0; }
+.kit-wz-clash-title { margin: 0; color: var(--color-danger); font-size: var(--type-body); font-weight: 800; line-height: 1.5; }
+.kit-wz-clash-line { margin: 0; font-size: var(--type-body); line-height: var(--leading-body); }
+.kit-wz-clash-fix { margin-top: 6px; }
+.kit-wz-clash-fix .kit-wz-btn[data-variant=quiet] { margin-inline-start: -12px; }
+
+/* ---------------------------------------------------------------- done */
+.kit-wz-done { display: grid; justify-items: start; gap: 12px; padding: 32px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); }
+.kit-wz-done-badge { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--color-fits-bg); color: var(--color-fits); animation: kit-wz-land 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
+.kit-wz-done-badge svg { width: 32px; height: 32px; }
+.kit-wz-done-title { margin: 0; font-size: var(--type-h1); font-weight: 800; line-height: 1.35; }
+.kit-wz-done-title:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+.kit-wz-done-line { margin: 0; color: var(--color-ink); font-size: var(--type-body); line-height: var(--leading-body); }
+.kit-wz-done-details { width: 100%; }
+.kit-wz-done-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; }
+@media (max-width: 560px) {
+  .kit-wz-done { padding: 20px 16px; }
+  .kit-wz-done-actions, .kit-wz-done-actions .kit-wz-btn { width: 100%; }
+}
+
+/* Thai: the same sizes, never tighter; headings 1.35 or more, body 1.6 (design.md). */
+:lang(th) .kit-wz-legend, :lang(th) .kit-wz-card-title, :lang(th) .kit-wz-title, :lang(th) .kit-wz-done-title { line-height: 1.5; }
+
+/* Calm: nothing lands or grows; every state still shows at once. */
+@media (prefers-reduced-motion: reduce) {
+  .kit-wz-step[data-state=now] .kit-wz-dot, .kit-wz-step[data-state=now]::after, .kit-wz-done-badge { animation: none; }
+  .kit-wz-btn:active:not(:disabled) { transform: none; }
+}
+:root[data-motion=calm] .kit-wz-step[data-state=now] .kit-wz-dot, :root[data-motion=calm] .kit-wz-step[data-state=now]::after, :root[data-motion=calm] .kit-wz-done-badge { animation: none; }
+:root[data-motion=calm] .kit-wz-btn:active:not(:disabled) { transform: none; }

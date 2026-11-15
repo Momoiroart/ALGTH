@@ -21,7 +21,7 @@ body.kit-page { margin: 0; background: var(--color-background); color: var(--col
 
 .kp-piece { display: grid; gap: 16px; padding: 24px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--card-shadow); scroll-margin-top: 16px; }
 .kp-piece-head h3 { margin: 0 0 4px; font-family: var(--font-display); font-size: var(--type-h2); font-weight: 800; line-height: 1.35; }
-.kp-piece-head p { max-width: 75ch; margin: 0; color: var(--color-muted); }
+.kp-piece-head p { max-width: 62ch; margin: 0; text-wrap: pretty; color: var(--color-muted); }
 .kp-piece-body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start; }
 .kp-piece-body[data-wide] { grid-template-columns: minmax(0, 1fr); }
 .kp-piece-body[data-wide] .kp-refs ul { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
@@ -66,6 +66,11 @@ body.kit-page { margin: 0; background: var(--color-background); color: var(--col
 .kp-map-signs[data-stacked] .kit-map-stop { max-width: 80%; }
 .kp-map-pill { display: inline-flex; align-items: center; min-height: 40px; padding: 0 16px; border-radius: var(--radius-chip); background: var(--island-desert-soft); color: var(--island-desert-ink); font-weight: 700; line-height: 1.5; }
 .kp-map-narrow { max-width: 560px; }
+
+/* P4: the staff group gaps its questions like the wizard body; the Change line is said politely under the summary. */
+.kp-wz-stack { gap: 28px; }
+.kp-wz-said { margin: 0; color: var(--color-ink); font-weight: 700; }
+.kp-wz-said:empty { display: none; }
 
 @media (max-width: 1100px) {
   .kp-piece-body { grid-template-columns: minmax(0, 1fr); }

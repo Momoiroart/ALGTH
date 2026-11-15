@@ -10,14 +10,19 @@ import '@fontsource/nunito/latin-800.css';
 import '@fontsource/sarabun/thai-400.css';
 import '@fontsource/sarabun/thai-700.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
-import { ArrowRight, Check, Eye, EyeOff, GraduationCap, Lightbulb, Lock, MapPin, Play, RotateCcw, StepBack, StepForward, Users } from 'lucide-react';
 import {
-  ActionDock, CodeLines, DockButton, DoorChoice, FaceCard, IslandBadge, IslandSceneFrame, LessonSkeleton, LessonStepper,
-  LessonTopBar, MapFrame, MapStop, MapTrail, OrbitalLoader, PauseMotionButton, PlaceCard, PlaceCardRow, SaveState, SetOffBar,
-  ShowPasswordButton, SideTray, SignInField, StageFrame, SandBoatScene, StageLoading, TaskCard, VariableWatch, YouAreHere,
-  formatElapsed, stopAlign, useGuideReaction, useShortStops,
+  ArrowLeft, ArrowRight, CalendarDays, Check, CircleAlert, CircleCheck, Eye, EyeOff, Flame, GraduationCap, Lightbulb, Lock, MapPin,
+  Pencil, Play, RotateCcw, Save, StepBack, StepForward, Sun, TriangleAlert, UserPlus, UserRound, Users, Wallet,
+} from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
+import {
+  ActionDock, ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, CodeLines, Confirmation, DockButton, DoorChoice, FaceCard,
+  IslandBadge, IslandSceneFrame, LessonSkeleton, LessonStepper, LessonTopBar, MapFrame, MapStop, MapTrail, ModeCard,
+  OrbitalLoader, PauseMotionButton, PayPreview, PlaceCard, PlaceCardRow, SaveState, SetOffBar, ShowPasswordButton, SideTray,
+  SignInField, StageFrame, SandBoatScene, StageLoading, StepRail, SummaryPanel, TaskCard, VariableWatch, WizardButton,
+  WizardFrame, WizardNav, YouAreHere, formatElapsed, stopAlign, useGuideReaction, useShortStops,
 } from '@algorithmics/ui';
-import type { FaceMood, LessonStep, MapPoint, MapStopState, SaveStatus, StepState, TaskPartKind } from '@algorithmics/ui';
+import type { FaceMood, KickerTone, LessonStep, MapPoint, MapStopState, SaveStatus, ScheduleMode, StepState, TaskPartKind, WizardStep } from '@algorithmics/ui';
 import { PONG_PORTRAIT } from '@algorithmics/posn/expedition';
 import { FriendArt, IslandBackdrop } from '@algorithmics/lantern-art';
 import type { Pose } from '@algorithmics/lantern-art';
@@ -28,7 +33,7 @@ import './kit-page.css';
 // Relief's picks (docs/design-library/notes/picks-S-P1, from relief/kit-notes): study pictures, never product art. A name
 // starting "mock:" is the approved mock itself (docs/plan/pictures/mock), the target the piece was built to.
 const pictures = import.meta.glob<string>('../../../../../docs/design-library/notes/picks-S-P1/*.png', { eager: true, query: '?url', import: 'default' });
-const mocks = import.meta.glob<string>('../../../../../docs/plan/pictures/mock/hk-map.png', { eager: true, query: '?url', import: 'default' });
+const mocks = import.meta.glob<string>(['../../../../../docs/plan/pictures/mock/hk-map.png', '../../../../../docs/plan/pictures/mock/t1-wizard.png', '../../../../../docs/plan/pictures/mock/w11-wizard.png'], { eager: true, query: '?url', import: 'default' });
 const pictureUrl = (name: string) => Object.entries(name.startsWith('mock:') ? mocks : pictures).find(([path]) => path.endsWith(`/${name.replace(/^mock:/, '')}.png`))?.[1];
 // The desert map's own place pictures (the HKICO course map's islands), for the MAP pieces' demos.
 const places = import.meta.glob<string>('../features/student/chart/assets/desert-map-r1/place-*.webp', { eager: true, query: '?url', import: 'default' });
@@ -54,16 +59,23 @@ const learnedFrom: Record<PieceId, readonly string[]> = {
   p1bc: ['P1-mock-t1-lesson'],
   // MAP: no study picks were made for it; each piece was built to the approved desert map mock.
   mapa: ['mock:hk-map'], mapb: ['mock:hk-map'], mapc: ['mock:hk-map'], mapd: ['mock:hk-map'], mape: ['mock:hk-map'], mapf: ['mock:hk-map'],
+  // P4: built to the two approved wizard mocks (w11: the rail as the card's header, chips, course cards, the footer;
+  // t1: the mode cards and weekday pills). Relief's gate notes on GPT's cw-* screen named the defects to avoid.
+  p4a: ['mock:w11-wizard', 'mock:t1-wizard'], p4b: ['mock:w11-wizard', 'mock:t1-wizard'], p4c: ['mock:t1-wizard'],
+  p4d: ['mock:w11-wizard', 'mock:t1-wizard'], p4e: ['mock:w11-wizard'], p4f: ['mock:w11-wizard'], p4g: ['mock:t1-wizard'], p4h: ['mock:w11-wizard'],
 };
 const groups: { id: keyof KitCopy['groups']; pieces: readonly PieceId[] }[] = [
   { id: 's', pieces: ['s1', 's2', 's3', 's4', 's5', 's6'] },
   { id: 'p1', pieces: ['p1a', 'p1b', 'p1c', 'p1d', 'p1e', 'p1f'] },
   { id: 'p1b', pieces: ['p1ba', 'p1bb', 'p1bc'] },
   { id: 'map', pieces: ['mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf'] },
+  { id: 'p4', pieces: ['p4a', 'p4b', 'p4c', 'p4d', 'p4e', 'p4f', 'p4g', 'p4h'] },
 ];
+// Staff groups wear the pine look (design.md "Forest Scholar Pine"): every kit piece inside reads the .kit-staff tokens.
+const staffGroups: ReadonlySet<keyof KitCopy['groups']> = new Set(['p4']);
 const moodPose: Record<FaceMood, Pose> = { idle: 'idle', look: 'look', right: 'fits', wrong: 'retreat' };
 // Pieces that need the full row (they are page-wide in the app); their pictures sit underneath.
-const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1ba', 'p1bb', 'p1bc', 'mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf']);
+const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1ba', 'p1bb', 'p1bc', 'mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf', 'p4a', 'p4b', 'p4c', 'p4d', 'p4g']);
 const iconSize = 20;
 const stroke = 2.25;
 
@@ -417,6 +429,238 @@ function MapCardsDemo({ t }: { t: KitCopy }) {
   return <MapCards t={t} circled={circled} onCircle={setCircled} />;
 }
 
+// P4: a made-up class (synthetic campuses, courses and teachers). The pay numbers are written samples; the kit never works
+// out a rate. Staff look: lucide stroke 1.75, the pieces size the pictures themselves.
+type WizardCopy = KitCopy['demo']['wizard'];
+const staffStroke = 1.75;
+const wzIcon = (Icon: LucideIcon) => <Icon size={iconSize} strokeWidth={staffStroke} aria-hidden />;
+const modeOrder: readonly ScheduleMode[] = ['weekly', 'oneDay', 'intensive', 'flexible'];
+const modeIcon: Record<ScheduleMode, LucideIcon> = { weekly: CalendarDays, oneDay: Sun, intensive: Flame, flexible: UserRound };
+const modeTone: Record<ScheduleMode, KickerTone> = { weekly: 'primary', oneDay: 'saved', intensive: 'look', flexible: 'fits' };
+const courseTone: readonly KickerTone[] = ['primary', 'fits', 'look'];
+const lengths = [60, 90, 120, 180] as const;
+const busyTeacher = 1;
+interface ClassDraft { campus: number; course: number; mode: ScheduleMode; days: readonly number[]; length: number; teacher: number }
+// The defaults the plan asks for: this campus, Weekly, 90 min, and the first teacher of the course.
+const freshDraft: ClassDraft = { campus: 0, course: 0, mode: 'weekly', days: [0], length: 90, teacher: 0 };
+const needsDay = (draft: ClassDraft) => draft.mode === 'weekly' && draft.days.length === 0;
+/** The first class: the first picked day of the start week (Weekly), else the start date itself (next Monday). */
+const firstDate = (w: WizardCopy, draft: ClassDraft) => w.dayDate[draft.mode === 'weekly' && draft.days.length ? draft.days[0]! : 0]!;
+const endTime = (min: number) => { const end = 10 * 60 + min; return `${Math.floor(end / 60)}:${String(end % 60).padStart(2, '0')}`; };
+type SetDraft = (change: Partial<ClassDraft>) => void;
+
+function CampusCourse({ w, draft, set }: { w: WizardCopy; draft: ClassDraft; set: SetDraft }) {
+  const name = useId();
+  return <>
+    <ChoiceGroup legend={w.campus} name={`${name}-campus`} layout="chips" tick={wzIcon(Check)}>
+      {w.campuses.map((campus, index) => <ChoiceChip key={campus} label={campus} value={String(index)} checked={draft.campus === index}
+        onChange={() => set({ campus: index })} />)}
+    </ChoiceGroup>
+    <ChoiceGroup legend={w.course} name={`${name}-course`} layout="cards" tick={wzIcon(Check)}>
+      {w.courses.map(([kicker, title, line], index) => <ChoiceCard key={title} kicker={kicker} kickerTone={courseTone[index]} title={title} line={line}
+        value={String(index)} checked={draft.course === index} onChange={() => set({ course: index })} />)}
+    </ChoiceGroup>
+  </>;
+}
+
+function ModeChoice({ w, draft, set }: { w: WizardCopy; draft: ClassDraft; set: SetDraft }) {
+  const name = useId();
+  return <ChoiceGroup legend={w.mode} name={`${name}-mode`} layout="modes" tick={wzIcon(Check)}>
+    {modeOrder.map(mode => {
+      const [kicker, title, line, example] = w.modes[mode];
+      return <ModeCard key={mode} mode={mode} icon={wzIcon(modeIcon[mode])} kicker={kicker} kickerTone={modeTone[mode]} title={title} line={line}
+        example={example} checked={draft.mode === mode} onChange={() => set({ mode })} />;
+    })}
+  </ChoiceGroup>;
+}
+
+function DayChoice({ w, draft, set }: { w: WizardCopy; draft: ClassDraft; set: SetDraft }) {
+  const name = useId();
+  return <ChoiceGroup legend={w.days} hint={w.daysHint} name={`${name}-days`} multiple layout="chips" tick={wzIcon(Check)}
+    invalid={needsDay(draft)} problem={<>{wzIcon(CircleAlert)}{w.needDay}</>}>
+    {w.dayShort.map((day, index) => <ChoiceChip key={day} label={day} fullLabel={w.dayFull[index]} value={String(index)} checked={draft.days.includes(index)}
+      onChange={(_, on) => set({ days: on ? [...draft.days, index].sort((a, b) => a - b) : draft.days.filter(picked => picked !== index) })} />)}
+  </ChoiceGroup>;
+}
+
+function Schedule({ w, draft, set }: { w: WizardCopy; draft: ClassDraft; set: SetDraft }) {
+  const name = useId();
+  return <>
+    <ModeChoice w={w} draft={draft} set={set} />
+    {draft.mode === 'weekly' && <DayChoice w={w} draft={draft} set={set} />}
+    <ChoiceGroup legend={w.length} name={`${name}-length`} layout="chips" tick={wzIcon(Check)}>
+      {lengths.map(min => <ChoiceChip key={min} label={w.minutes(min)} value={String(min)} checked={draft.length === min} onChange={() => set({ length: min })} />)}
+    </ChoiceGroup>
+  </>;
+}
+
+function TeacherChoice({ w, draft, set }: { w: WizardCopy; draft: ClassDraft; set: SetDraft }) {
+  const name = useId();
+  const clashId = `${name}-clash`;
+  const clash = draft.teacher === busyTeacher;
+  return <div>
+    <ChoiceGroup legend={w.teacher} hint={w.teacherHint} name={`${name}-teacher`} layout="chips" tick={wzIcon(Check)} invalid={clash} problemId={clashId}>
+      {w.teachers.map((teacher, index) => <ChoiceChip key={teacher} label={teacher} value={String(index)} checked={draft.teacher === index}
+        onChange={() => set({ teacher: index })} />)}
+    </ChoiceGroup>
+    {clash && <ClashWarning id={clashId} icon={wzIcon(TriangleAlert)} title={w.clashTitle} meeting={w.clashWhen(firstDate(w, draft), endTime(draft.length))} cause={w.clashWith}
+      fix={<WizardButton variant="quiet" icon={wzIcon(UserRound)} onClick={() => set({ teacher: 0 })}>{w.clashFix}</WizardButton>} />}
+  </div>;
+}
+
+function ClassSummary({ w, draft, onEdit }: { w: WizardCopy; draft: ClassDraft; onEdit?: (step: number) => void }) {
+  const edit = (label: string, step: number) => onEdit ? { editLabel: w.change, editName: w.changeName(label), onEdit: () => onEdit(step) } : {};
+  const [kicker, title] = w.courses[draft.course]!;
+  const off = draft.mode === 'weekly' ? w.holidays.filter(([day]) => draft.days.includes(day)).map(([, date]) => date) : [];
+  return <SummaryPanel title={w.summary} editIcon={wzIcon(Pencil)} rows={[
+    { key: 'course', label: w.rows.course, value: `${kicker} · ${title}`, ...edit(w.rows.course, 0) },
+    { key: 'campus', label: w.rows.campus, value: w.campuses[draft.campus]!, ...edit(w.rows.campus, 0) },
+    { key: 'schedule', label: w.rows.schedule, value: w.schedule(w.modes[draft.mode][1], firstDate(w, draft), draft.length), note: off.length ? w.daysOff(off) : undefined, ...edit(w.rows.schedule, 1) },
+    ...draft.mode === 'weekly' ? [{ key: 'days', label: w.rows.days, value: draft.days.map(day => w.dayShort[day]!), ...edit(w.rows.days, 1) }] : [],
+    { key: 'teacher', label: w.rows.teacher, value: w.teachers[draft.teacher]!, ...edit(w.rows.teacher, 2) },
+  ]} />;
+}
+
+function ClassPay({ w, draft, missing = false }: { w: WizardCopy; draft: ClassDraft; missing?: boolean }) {
+  return <PayPreview title={w.pay} icon={wzIcon(Wallet)} source={w.paySource} missing={missing ? <>{wzIcon(CircleAlert)}<span>{w.payMissing}</span></> : undefined}
+    lines={[{ key: 'one', label: w.payOne(draft.length), amount: w.payOneAmount, note: w.sample }]}
+    total={{ label: w.payAll, amount: w.payAllAmount }} />;
+}
+
+function useDraft(): [ClassDraft, SetDraft, () => void] {
+  const [draft, setDraft] = useState<ClassDraft>(freshDraft);
+  return [draft, change => setDraft(before => ({ ...before, ...change })), () => setDraft(freshDraft)];
+}
+
+/** Clears its timer when the demo goes, so a late "made" never lands on a gone screen. */
+function useLater() {
+  const timer = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(timer.current), []);
+  return (run: () => void, ms: number) => { window.clearTimeout(timer.current); timer.current = window.setTimeout(run, ms); };
+}
+
+/** P4-a: the whole flow in the one card: rail, the step, the footer; ends on the done screen. */
+function WizardDemo({ t }: { t: KitCopy }) {
+  const w = t.demo.wizard;
+  const [draft, set, reset] = useDraft();
+  const [step, setStep] = useState(0);
+  const [busy, setBusy] = useState(false);
+  const [made, setMade] = useState(false);
+  const [note, setNote] = useState('');
+  const later = useLater();
+  const total = w.steps.length;
+  const last = step === total - 1;
+  const missing = step === 1 && needsDay(draft) ? w.needDay : step === 2 && draft.teacher === busyTeacher ? w.needFreeTeacher : '';
+  const go = (next: number) => { setStep(next); setNote(''); };
+  const change: SetDraft = value => { set(value); setNote(''); };
+  if (made) {
+    const [, title] = w.courses[draft.course]!;
+    return <Confirmation icon={<Check strokeWidth={2.5} aria-hidden />} title={w.done} line={w.doneLine(title, w.campuses[draft.campus]!, firstDate(w, draft))}
+      details={<p className="kit-wz-done-line">{w.doneNext}</p>}
+      actions={<>
+        <WizardButton variant="primary" big icon={wzIcon(UserPlus)}>{w.addPupils}</WizardButton>
+        <WizardButton variant="outline">{w.openClass}</WizardButton>
+        <WizardButton variant="quiet" icon={wzIcon(RotateCcw)} onClick={() => { reset(); go(0); setMade(false); }}>{w.another}</WizardButton>
+      </>} />;
+  }
+  const steps: WizardStep[] = w.steps.map(([name, sub], index) => {
+    const state = index < step ? 'done' : index === step ? 'now' : 'ahead';
+    return { key: String(index), name, sub, state, stateLabel: w.stateWords[state] };
+  });
+  const status = busy ? null : missing ? <>{wzIcon(CircleAlert)}{missing}</> : note ? <>{wzIcon(CircleCheck)}{note}</>
+    : <>{wzIcon(CircleCheck)}{last ? w.allSet : w.filled(step + 1)}</>;
+  const next = last
+    ? <WizardButton variant="primary" big busy={busy} disabled={Boolean(missing)} iconAfter={busy ? undefined : wzIcon(Check)}
+      onClick={() => { setBusy(true); later(() => { setBusy(false); setMade(true); }, 900); }}>{busy ? w.making : w.make}</WizardButton>
+    : <WizardButton variant="primary" big iconAfter={wzIcon(ArrowRight)} onClick={() => { if (!missing) go(step + 1); }}>{w.next(w.steps[step + 1]![0])}</WizardButton>;
+  return <WizardFrame
+    rail={<StepRail label={w.rail} steps={steps} count={w.count(step + 1, total)} doneIcon={wzIcon(Check)} onGo={key => go(Number(key))} />}
+    nav={<WizardNav statusTone={missing ? 'missing' : 'ok'} status={status}
+      save={<WizardButton variant="quiet" icon={wzIcon(Save)} onClick={() => setNote(w.draftSaved)}>{w.save}</WizardButton>}
+      back={step > 0 ? <WizardButton variant="outline" icon={wzIcon(ArrowLeft)} disabled={busy} onClick={() => go(step - 1)}>{w.back(w.steps[step - 1]![0])}</WizardButton> : undefined}
+      next={next} />}>
+    {step === 0 && <CampusCourse w={w} draft={draft} set={change} />}
+    {step === 1 && <Schedule w={w} draft={draft} set={change} />}
+    {step === 2 && <TeacherChoice w={w} draft={draft} set={change} />}
+    {step === 3 && <><ClassSummary w={w} draft={draft} onEdit={go} /><ClassPay w={w} draft={draft} /></>}
+  </WizardFrame>;
+}
+
+/** P4-b: chips (one pick, and days with more than one) and the course cards. Clear every day to see the problem line. */
+function ChoicesDemo({ t }: { t: KitCopy }) {
+  const w = t.demo.wizard;
+  const [draft, set] = useDraft();
+  return <div className="kp-stack kp-wz-stack">
+    <CampusCourse w={w} draft={draft} set={set} />
+    <DayChoice w={w} draft={draft} set={set} />
+  </div>;
+}
+
+/** P4-c: the four schedule modes on their own. */
+function ModesDemo({ t }: { t: KitCopy }) {
+  const [draft, set] = useDraft();
+  return <ModeChoice w={t.demo.wizard} draft={draft} set={set} />;
+}
+
+/** P4-d: the three buttons, one working, and the footer saying what is done or missing. */
+function ButtonsDemo({ t }: { t: KitCopy }) {
+  const w = t.demo.wizard;
+  const [busy, setBusy] = useState(false);
+  const [missing, setMissing] = useState(false);
+  return <WizardFrame rail={null}
+    nav={<WizardNav statusTone={missing ? 'missing' : 'ok'}
+      status={missing ? <>{wzIcon(CircleAlert)}{w.needDay}</> : <>{wzIcon(CircleCheck)}{w.filled(2)}</>}
+      save={<WizardButton variant="quiet" icon={wzIcon(Save)}>{w.save}</WizardButton>}
+      back={<WizardButton variant="outline" icon={wzIcon(ArrowLeft)}>{w.back(w.steps[0]![0])}</WizardButton>}
+      next={<WizardButton variant="primary" big busy={busy} iconAfter={busy ? undefined : wzIcon(ArrowRight)}>{busy ? w.making : w.next(w.steps[2]![0])}</WizardButton>} />}>
+    <div className="kp-controls">
+      <WizardButton variant="outline" onClick={() => setMissing(!missing)}>{missing ? w.showFilled : w.showNeedDay}</WizardButton>
+      <WizardButton variant="outline" onClick={() => setBusy(!busy)}>{busy ? w.stopBusy : w.showBusy}</WizardButton>
+    </div>
+  </WizardFrame>;
+}
+
+/** P4-e: the summary; each Change says where it would go. */
+function SummaryDemo({ t }: { t: KitCopy }) {
+  const w = t.demo.wizard;
+  const [went, setWent] = useState('');
+  return <div className="kp-stack">
+    <ClassSummary w={w} draft={{ ...freshDraft, days: [3, 5] }} onEdit={step => setWent(w.wentBack(w.steps[step]![0]))} />
+    <p className="kp-wz-said" role="status">{went}</p>
+  </div>;
+}
+
+/** P4-f: the pay preview with the written sample numbers, and with no pay rule (no number at all). */
+function PayDemo({ t }: { t: KitCopy }) {
+  const w = t.demo.wizard;
+  const [missing, setMissing] = useState(false);
+  return <div className="kp-stack">
+    <ClassPay w={w} draft={freshDraft} missing={missing} />
+    <div className="kp-controls"><WizardButton variant="outline" onClick={() => setMissing(!missing)}>{missing ? w.showSample : w.showMissing}</WizardButton></div>
+  </div>;
+}
+
+/** P4-g: the clash under the teacher choice that causes it; it opens on the clash. */
+function ClashDemo({ t }: { t: KitCopy }) {
+  const [draft, set] = useState<ClassDraft>({ ...freshDraft, teacher: busyTeacher });
+  return <TeacherChoice w={t.demo.wizard} draft={draft} set={change => set(before => ({ ...before, ...change }))} />;
+}
+
+/** P4-h: the done screen; the badge lands again on replay. Focus stays put here (the page is a gallery). */
+function DoneDemo({ t }: { t: KitCopy }) {
+  const w = t.demo.wizard;
+  const [round, setRound] = useState(0);
+  return <div className="kp-stack">
+    <Confirmation key={round} focusOnShow={false} icon={<Check strokeWidth={2.5} aria-hidden />} title={w.done} line={w.doneLine(w.courses[0]![1], w.campuses[0]!, firstDate(w, freshDraft))}
+      details={<p className="kit-wz-done-line">{w.doneNext}</p>}
+      actions={<>
+        <WizardButton variant="primary" big icon={wzIcon(UserPlus)}>{w.addPupils}</WizardButton>
+        <WizardButton variant="outline">{w.openClass}</WizardButton>
+      </>} />
+    <div className="kp-controls"><WizardButton variant="outline" icon={wzIcon(RotateCcw)} onClick={() => setRound(round + 1)}>{w.replay}</WizardButton></div>
+  </div>;
+}
+
 function demoFor(id: PieceId, t: KitCopy, paused: boolean, setPaused: (next: boolean) => void): ReactNode {
   switch (id) {
     case 's1': return <div className="kp-scene-box"><IslandSceneFrame label={t.demo.sceneLabel} state={paused ? 'paused' : 'live'}
@@ -446,6 +690,14 @@ function demoFor(id: PieceId, t: KitCopy, paused: boolean, setPaused: (next: boo
     case 'mapd': return <MapBarDemo t={t} />;
     case 'mape': return <MapCardsDemo t={t} />;
     case 'mapf': return <MapDemo t={t} narrow />;
+    case 'p4a': return <WizardDemo t={t} />;
+    case 'p4b': return <ChoicesDemo t={t} />;
+    case 'p4c': return <ModesDemo t={t} />;
+    case 'p4d': return <ButtonsDemo t={t} />;
+    case 'p4e': return <SummaryDemo t={t} />;
+    case 'p4f': return <PayDemo t={t} />;
+    case 'p4g': return <ClashDemo t={t} />;
+    case 'p4h': return <DoneDemo t={t} />;
   }
 }
 
@@ -473,7 +725,7 @@ function KitPage() {
       <nav className="kp-jump" aria-label={t.pageTitle}>{groups.flatMap(group => group.pieces).map(id => <a key={id} href={`#${id}`}>{t.pieces[id].name.split(' · ')[0]}</a>)}</nav>
     </header>
     <main className="kp-main">
-      {groups.map(group => <section className="kp-group" key={group.id} aria-labelledby={`group-${group.id}`}>
+      {groups.map(group => <section className={staffGroups.has(group.id) ? 'kp-group kit-staff' : 'kp-group'} key={group.id} aria-labelledby={`group-${group.id}`}>
         <h2 id={`group-${group.id}`}>{t.groups[group.id]}</h2>
         {group.pieces.map(id => <Piece key={id} id={id} t={t}>{demoFor(id, t, paused, setPaused)}</Piece>)}
       </section>)}

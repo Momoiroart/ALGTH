@@ -13,6 +13,8 @@
   --type-display: clamp(32px, 3.6vw, 48px);
   --type-h1: clamp(26px, 2.8vw, 36px);
   --type-h2: clamp(20px, 2vw, 26px);
+  /* A card or panel title (wizard cards, the summary): between body and h2. */
+  --type-h3: 18px;
   --type-body: 16px;
   --type-small: 14px;
   --type-hud: 15px;
@@ -87,6 +89,45 @@
   --color-tab-track: #151b2b;
   --card-highlight: inset 0 1px 0 rgb(255 255 255 / .08);
   --color-tag: #fff8e7;
+}
+
+/* Staff screens (design.md "Forest Scholar Pine"; P4 kit): wrap a staff screen in `.kit-staff` and every kit piece inside
+   turns pine, because the pieces read only these --color-* names. The same values as the admin frame, plus a 3:1 input
+   edge and dark pairs for every pill tone and for danger (gate-P4 aa3525ae: dark pills 1.1:1, danger 1.8:1). */
+.kit-staff {
+  --color-background: #f3f6f4;
+  --color-surface: #ffffff;
+  --color-ink: #193c37;
+  --color-muted: #526b65;
+  --color-border: #ccdad3;
+  --color-input-border: #6b8580;
+  --color-primary: #195b4e;
+  --color-primary-soft: #ddece5;
+  --color-on-primary: #ffffff;
+  --color-primary-hover: #134a3f;
+  --color-focus: #216f60;
+  color: var(--color-ink);
+}
+:root[data-theme=dark] .kit-staff {
+  --color-background: #152421;
+  --color-surface: #1e302b;
+  --color-ink: #e6f1eb;
+  --color-muted: #b6c9bf;
+  --color-border: #4d665b;
+  --color-input-border: #8aa59b;
+  --color-primary: #a3dcc0;
+  --color-primary-soft: #304c40;
+  --color-on-primary: #15392b;
+  --color-primary-hover: #bfe8d3;
+  --color-focus: #a3dcc0;
+  --color-fits: #9fdcb0;
+  --color-fits-bg: #26402f;
+  --color-look: #f5b98a;
+  --color-look-bg: #45301f;
+  --color-saved: #d5dee6;
+  --color-saved-bg: #2b3a36;
+  --color-danger: #ffb3c1;
+  --color-danger-soft: #45262e;
 }
 
 /* Calm preserves depth, lite removes it. Neither setting changes sound. */
