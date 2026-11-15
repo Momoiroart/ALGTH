@@ -1,5 +1,7 @@
 # MAP · HKICO desert map + all-courses sea · builder self-score, round 2 (Claude, 2026-11-15 07:20)
 
+> SUPERSEDED: these are earlier-candidate scores, not scores for the current MAP repair working tree on `claude/t1-map-fix`. Relief rejected that candidate. No final repair pictures have been captured or opened; every current view is UNSCORED and blocks HANDOFF. See `repair-checks.md`.
+
 Rule 11 / rule 25 gate 1, for the whole of MAP (part 1 the HKICO desert map, part 2 the all-courses sea). The scorer
 (Claude) opened BOTH pictures of every row below in this session, on the final code (last change: the phone sea stage,
 fallbackPoints `top` and the tablet island cap; the 375 and 768 2D views and the kit were captured again after it).

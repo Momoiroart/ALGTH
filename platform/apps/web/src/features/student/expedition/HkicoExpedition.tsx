@@ -7,7 +7,7 @@ import { ArrowUp, Award, Check, Circle, CircleEllipsis, ClipboardCheck, Flame, P
 import { BadgeTile } from '@algorithmics/ui';
 import type { StudentCopy } from '../../../i18n/student.en';
 import { LearnerLink } from '../LearnerLink';
-import { DesertMap, placePicture } from '../chart/DesertMap';
+import { DesertMap, mapState, mapWords, placePicture } from '../chart/DesertMap';
 import type { DesertPlace } from '../chart/desertPlaces';
 import { lessonLink, type MapLesson, type MapModule } from '../courseMapModel';
 import { expedition, isDone, type ExpeditionBadge, type RouteLesson, type StopState } from './expeditionModel';
@@ -15,9 +15,9 @@ import './expedition.css';
 
 const PLACE_ICON: Record<DesertPlace, typeof Flame> = { camp: Flame, tent: Tent, oasis: Droplets, workshop: Hammer, yard: Sailboat };
 // A stop passed but not finished has its own picture (Relief 05:23 review 4): not the empty circle of a stop ahead.
-const stopIcon = (state: StopState) => state === 'done' ? <Check size={18} strokeWidth={3}/> : state === 'now' ? <MapPin size={18}/> : state === 'behind' ? <CircleEllipsis size={18}/> : <Circle size={18}/>;
-const stopWords = (t: StudentCopy['exp'], state: StopState) =>
-  state === 'done' ? t.stopDone : state === 'now' ? t.stopNow : state === 'behind' ? t.stopBehind : t.stopAhead;
+// A place with every lesson shut says "Locked" with a lock, as its sign and card on the map do (gate MAP fix 1).
+type ChipState = StopState | 'locked';
+const stopIcon = (state: ChipState) => state === 'done' ? <Check size={18} strokeWidth={3}/> : state === 'now' ? <MapPin size={18}/> : state === 'behind' ? <CircleEllipsis size={18}/> : state === 'locked' ? <Lock size={18}/> : <Circle size={18}/>;
 /** Glide only under full motion. */
 const glide = () => Boolean(window.matchMedia?.('(prefers-reduced-motion: no-preference)').matches)
   && !document.documentElement.matches('[data-motion=calm],[data-lite],[data-reduced]');
@@ -54,13 +54,18 @@ export function HkicoExpedition({ modules, lessons, classId, unit, kind, locale,
   const allDone = trip.total > 0 && trip.done === trip.total;
   const earned = trip.badges.filter(badge => badge.earned).length;
   const shown = trip.stops.find(stop => stop.module.id === circled) ?? nowStop;
+  const chip: ChipState | undefined = shown && (mapState(shown) === 'locked' ? 'locked' : shown.state);
   // Pong has arrived: the place's lessons come into view and take focus.
+  const arrivalFrame = useRef(0);
+  useEffect(() => () => { window.cancelAnimationFrame?.(arrivalFrame.current); }, []);
   const arrived = (id: string) => {
     setCircled(id);
-    window.requestAnimationFrame?.(() => {
+    window.cancelAnimationFrame?.(arrivalFrame.current);
+    arrivalFrame.current = window.requestAnimationFrame?.(() => {
+      arrivalFrame.current = 0;
       panel.current?.scrollIntoView?.({ block: 'start', behavior: glide() ? 'smooth' : 'instant' });
       panel.current?.focus({ preventScroll: true });
-    });
+    }) ?? 0;
   };
   const backToMap = () => {
     top.current?.scrollIntoView?.({ block: 'start', behavior: glide() ? 'smooth' : 'instant' });
@@ -85,7 +90,8 @@ export function HkicoExpedition({ modules, lessons, classId, unit, kind, locale,
           {shown.paper > 0 && <p className="exp-stop-paper">{e.stopPaper(shown.paper)}</p>}
         </div>
         <span className="exp-stop-state">
-          <span className="exp-chip" data-state={shown.state}><span aria-hidden="true">{stopIcon(shown.state)}</span>{stopWords(e, shown.state)}</span>
+          <span className="exp-chip" data-state={chip}><span aria-hidden="true">{stopIcon(chip)}</span>
+            {mapWords(shown, { done: e.stopDone, now: e.stopNow, behind: e.stopBehind, ahead: e.stopAhead, locked: t.stateLocked })}</span>
           <span className="exp-stop-count">{t.doneOf(shown.done, shown.total)}</span>
         </span>
       </header>

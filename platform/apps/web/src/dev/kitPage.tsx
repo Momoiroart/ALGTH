@@ -282,7 +282,7 @@ const mapTotal = 6;
 const mapNow = 2;
 type MapCopy = KitCopy['demo']['map'];
 const mapMark = (state: MapStopState) => state === 'done' ? <Check strokeWidth={3} aria-hidden /> : state === 'locked' ? <Lock aria-hidden /> : undefined;
-const mapStateLabel = (m: MapCopy, index: number) => `${m.states[mapStates[index]!]}. ${m.places[index]![1]}. ${m.doneOf(mapDone[index]!, mapTotal)}`;
+const mapStateLabel = (m: MapCopy, index: number) => m.states[mapStates[index]!];
 const placePic = (index: number, size = 48) => <img src={placeUrl(index)} alt="" width={size} height={size} />;
 const pongPic = <img src={PONG_PORTRAIT} alt="" width={40} height={40} />;
 
@@ -339,18 +339,22 @@ function MapDemo({ t, narrow = false }: { t: KitCopy; narrow?: boolean }) {
   const headroom = box.height ? ((compact ? 66 : 100) / box.height) * 100 : 20;
   const signs = points.map(point => ({ x: point.x, y: Math.max(headroom, box.height ? point.y - (island * .36 / box.height) * 100 : point.y - 12) }));
   const ids = mapStates.map((_, index) => `kp-stop-${index}`);
-  const key = `${box.width}x${box.height}|${circled}|${m.title}`;
-  const short = useShortStops(stage, key, [ids[circled]!, ids[mapNow]!], box.width > 0 && !compact);
+  const keep = points.map((point, index) => {
+    const dx = box.width ? island * .36 / box.width * 100 : 0, dy = box.height ? island * .36 / box.height * 100 : 0;
+    return { id: ids[index]!, box: { left: point.x - dx, right: point.x + dx, top: point.y - dy, bottom: point.y + dy } };
+  });
+  const key = JSON.stringify([box, circled, compact, m, signs, keep]);
+  const short = useShortStops(stage, key, [ids[circled]!, ids[mapNow]!], box.width > 0, keep);
   const here = pongAt(points, mapNow, aspect, island, box.height);
   const circle = (index: number) => { setCircled(index); setWent(''); };
   const place = m.places[circled]!;
   const map = <MapFrame size="flow" title={m.title} hint={m.hint} toolbar={<span className="kp-map-pill">{m.overview}</span>}
     stage={<div className="kp-map-stage" ref={stage}>
       <MapSand points={points} walked={mapNow} island={island} aspect={aspect}
-        here={<YouAreHere x={here.x} y={here.y} label={m.pongHere} picture={pongPic} compact={compact} />}>
+        here={<YouAreHere x={here.x} y={here.y} label={m.pongHere} picture={pongPic} compact={compact} keep={keep} />}>
         {box.width > 0 && signs.map((at, index) => {
           const state = mapStates[index]!;
-          return <MapStop key={ids[index]} stopId={ids[index]} x={at.x} y={at.y} align={short?.get(ids[index]!)?.align ?? stopAlign(at.x)} lift={short?.get(ids[index]!)?.lift} pin={short?.get(ids[index]!)?.pin} number={index + 1}
+          return <MapStop key={ids[index]} stopId={ids[index]} x={at.x} y={at.y} align={short?.get(ids[index]!)?.align ?? stopAlign(at.x)} lift={short?.get(ids[index]!)?.lift} shiftX={short?.get(ids[index]!)?.shiftX} number={index + 1}
             place={m.places[index]![0]} topic={m.places[index]![1]} count={m.doneOf(mapDone[index]!, mapTotal)} state={state}
             stateLabel={mapStateLabel(m, index)} mark={mapMark(state)} pressed={index === circled}
             compact={compact || short?.has(ids[index]!)} onSelect={() => circle(index)} />;
@@ -372,8 +376,7 @@ function MapCards({ t, circled, onCircle }: { t: KitCopy; circled: number; onCir
     stateLabel={m.states[state]} pressed={index === circled} onSelect={() => onCircle(index)} />)}</PlaceCardRow>;
 }
 
-/** MAP-b: one sign in each state, side by side. Switch full, short, and crowded: on a crowded map one short sign stands
- *  higher on a longer post (lift) and one stands as a pin, its number circle only (what useShortStops picks on a tight map). */
+/** MAP-b: one sign in each state. Full, short and crowded all keep the place name; crowded shows a raised named sign. */
 const signForms = ['full', 'short', 'crowded'] as const;
 function MapSignDemo({ t }: { t: KitCopy }) {
   const m = t.demo.map;
@@ -390,7 +393,7 @@ function MapSignDemo({ t }: { t: KitCopy }) {
       {box.width > 0 && shown.map((index, at) => <MapStop key={index} x={stacked ? 12 : 14 + 24 * at} y={stacked ? 26 + 23 * at : 78} align={stacked ? 12 : 50} number={index + 1} place={m.places[index]![0]}
         topic={m.places[index]![1]} count={m.doneOf(mapDone[index]!, mapTotal)} state={mapStates[index]!} stateLabel={mapStateLabel(m, index)}
         mark={mapMark(mapStates[index]!)} pressed={index === circled} compact={form !== 'full'}
-        lift={crowded && at === 0 ? 58 : undefined} pin={crowded && at === 2} onSelect={() => setCircled(index)} />)}
+        lift={crowded && at === 0 ? 58 : undefined} onSelect={() => setCircled(index)} />)}
     </div>
     <div className="kp-controls"><DockButton onClick={() => setForm(next)}>{next === 'full' ? m.showFull : next === 'short' ? m.showShort : m.showCrowded}</DockButton></div>
   </div>;
@@ -405,11 +408,15 @@ function MapTrailDemo({ t }: { t: KitCopy }) {
   const points = mapPoints(aspect);
   const island = Math.min(160, Math.max(80, box.width * (aspect >= 1.3 ? .14 : .26)));
   const here = pongAt(points, walked, aspect, island, box.height);
+  const keep = points.map((point, index) => {
+    const dx = box.width ? island * .36 / box.width * 100 : 0, dy = box.height ? island * .36 / box.height * 100 : 0;
+    return { id: `trail-${index}`, box: { left: point.x - dx, right: point.x + dx, top: point.y - dy, bottom: point.y + dy } };
+  });
   const last = walked >= points.length - 1;
   return <div className="kp-stack">
     <div className="kp-map-sand" ref={stage}>
       <MapSand points={points} walked={walked} island={island} aspect={aspect}
-        here={<YouAreHere x={here.x} y={here.y} label={m.pongHere} picture={pongPic} />} />
+        here={<YouAreHere x={here.x} y={here.y} label={m.pongHere} picture={pongPic} keep={keep} />} />
     </div>
     <div className="kp-controls"><DockButton onClick={() => setWalked(value => last ? 0 : value + 1)}>{last ? m.walkAgain : m.walkOn}</DockButton></div>
   </div>;

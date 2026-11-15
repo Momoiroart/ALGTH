@@ -21,13 +21,27 @@ import type { Companion } from './companionProgress';
 /** x, y: the sign's place (under the island); cx, cy, w: the island's middle and width (the sea map circles it), all in % of the canvas. */
 export type ChartAnchor = { id: string; x: number; y: number; detailed: boolean; cx?: number; cy?: number; w?: number };
 export type ChartScene = { update(view: ChartView): void; setPaused(paused: boolean): void; orbit(dx: number, dy: number): void; pan(dx: number, dy: number): void; resetCamera(): void; dispose(): void };
+
+/** WebGL cannot consume CSS variables directly. Resolve the shared map-art tokens once at mount. */
+const SCENE_TOKENS = {
+  sand: '--map-sand', sea: '--map-sea', sandPad: '--map-sand-pad', desertInk: '--island-desert-ink', seaLane: '--map-sea-lane',
+  keyLight: '--map-key-light', fillLight: '--map-fill-light', sky: '--map-sky', groundBounce: '--map-ground-bounce',
+  lamp: '--map-lamp', stoneDark: '--map-stone-dark', stoneOpen: '--map-stone-open', flagPole: '--map-flag-pole', textureBase: '--surface',
+} as const;
+/** Missing CSS is a scene failure: keep the functional 2D map rather than invent a replacement palette. */
+export function sceneInk(host: Element, token: string): string {
+  const value = getComputedStyle(host).getPropertyValue(token).trim();
+  if (!/^#[0-9a-f]{6}$/i.test(value)) throw new Error(`Missing map colour token: ${token}`);
+  return value;
+}
 /** Geographic art and native links share projected anchors; canvas never owns access or hit targets. */
 export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao', initial: ChartView, ready: () => void, failed: () => void, anchors?: (points: ChartAnchor[]) => void, settled?: (selectedId: string) => void,
   /** paper: the overview drawn as the sea chart (the course chart); the module chart marks and sails on the live sea. */
-  /** desert (C10b, HKICO): the ground is still sand with ripples and mesas, the route a brown trail, no sea life. */
+  /** desert (C10b, HKICO): the ground is still sand with ripples (mock/hk-map.png: no mesas), the route a brown trail, no sea life. */
   /** lift (MAP, the all-courses sea): the overview sits low on the stage like the desert's, so signs stand above islands. */
   options: { paper?: boolean; freeNavigation?: boolean; onHeading?: (radians: number) => void; desert?: boolean; lift?: boolean } = {}): ChartScene {
-  const ground = options.desert ? '#e8cf9c' : '#92bfcb';
+  const C = Object.fromEntries(Object.entries(SCENE_TOKENS).map(([name, token]) => [name, sceneInk(host, token)])) as Record<keyof typeof SCENE_TOKENS, string>;
+  const ground = options.desert ? C.sand : C.sea, desertInk = C.desertInk;
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor() || pageQuality.tier === 'medium', alpha: false, powerPreference: 'low-power' });
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = .95;
@@ -54,32 +68,29 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     } catch { /* Direct and hemisphere lighting remain usable on limited drivers. */ }
     finally {studio.dispose();pmrem.dispose();}
   }
-  const light = new THREE.DirectionalLight('#fff0d1', 2.7); light.position.set(-8, 15, 10);
+  const light = new THREE.DirectionalLight(C.keyLight, 2.7); light.position.set(-8, 15, 10);
   light.castShadow = true; light.shadow.mapSize.set(2048,2048); light.shadow.bias = -.0002; light.shadow.normalBias = .025;
   Object.assign(light.shadow.camera,{left:-4,right:4,top:4,bottom:-4,near:.5,far:40});
-  const fill = new THREE.DirectionalLight('#c9e2ff', .4); fill.position.set(9,5,-6);
-  scene.add(light,light.target,fill,new THREE.HemisphereLight('#e3f0ff', '#68776a', .45));
+  const fill = new THREE.DirectionalLight(C.fillLight, .4); fill.position.set(9,5,-6);
+  scene.add(light,light.target,fill,new THREE.HemisphereLight(C.sky, C.groundBounce, .45));
   const waterGeo = new THREE.PlaneGeometry(600, 600), waterMat = new THREE.MeshBasicMaterial({ color: ground, toneMapped: false });
   // The desert's sand keeps the sea plane's colour (so it meets the sky colour), with still wind ripples drawn once.
-  const ripples = options.desert ? sandRipples() : null;
+  const ripples = options.desert ? sandRipples(C.textureBase, desertInk) : null;
   if (ripples) waterMat.map = ripples;
   const water = new THREE.Mesh(waterGeo, waterMat); water.rotation.x = -Math.PI / 2; water.position.y = -.3; water.name = options.desert ? 'chart-sand' : 'chart-sea'; scene.add(water);
   const markerGeo = new THREE.SphereGeometry(.1, 8, 6), stoneGeo = new THREE.CylinderGeometry(.12, .16, .08, 8);
-  const lit = new THREE.MeshBasicMaterial({ color: '#ffe8a6' }), dark = new THREE.MeshStandardMaterial({ color: '#667f85' }), open = new THREE.MeshStandardMaterial({ color: '#fff2d4' });
-  const routeMat = options.desert ? new THREE.LineDashedMaterial({ color: '#8a5a2b', dashSize: .16, gapSize: .2 }) : new THREE.LineDashedMaterial({ color: '#e6f2e9', dashSize: .22, gapSize: .28 });
+  const lit = new THREE.MeshBasicMaterial({ color: C.lamp }), dark = new THREE.MeshStandardMaterial({ color: C.stoneDark }), open = new THREE.MeshStandardMaterial({ color: C.stoneOpen });
+  const routeMat = options.desert ? new THREE.LineDashedMaterial({ color: desertInk, dashSize: .16, gapSize: .2 }) : new THREE.LineDashedMaterial({ color: C.seaLane, dashSize: .22, gapSize: .28 });
   const route = new THREE.Line(new THREE.BufferGeometry(), routeMat); route.visible = !options.desert; scene.add(route);
   // MAP: the desert trail is a row of brown dots on the sand (mock/hk-map.png), not a hairline.
-  const dotGeo = new THREE.CylinderGeometry(.16, .18, .06, 10), dotMat = new THREE.MeshStandardMaterial({ color: '#8a5a2b', roughness: 1 });
+  const dotGeo = new THREE.CylinderGeometry(.16, .18, .06, 10), dotMat = new THREE.MeshStandardMaterial({ color: desertInk, roughness: 1 });
   const dots = options.desert ? new THREE.InstancedMesh(dotGeo, dotMat, 240) : null;
   if (dots) { dots.name = 'chart-trail'; dots.count = 0; scene.add(dots); }
   const placeUnits = () => options.desert ? desertPositions(view.units.length, aspect) : unitPositions(view.units, columns, aspect);
-  const islands = new THREE.Group(), boat = new THREE.Group(), actor = new THREE.Group(); scene.add(islands, boat, actor);
-  // Desert dressing: flat-topped mesas on a ring beyond the stops (placed in layout), and the sand island a group shares (20a).
-  const mesaGeo = new THREE.CylinderGeometry(1, 1.35, 1, 7), mesaMat = new THREE.MeshStandardMaterial({ color: '#c98f55', flatShading: true, roughness: 1 });
-  const mesas = options.desert ? [2.6, 1.6, 3.2, 2, 2.8, 1.8].map((height, k) => {
-    const mesa = new THREE.Mesh(mesaGeo, mesaMat); mesa.scale.set(1.4 + (k % 3) * .5, height, 1.2 + ((k + 1) % 3) * .45); mesa.userData.size = mesa.scale.clone(); mesa.name = 'chart-mesa'; scene.add(mesa); return mesa;
-  }) : [];
-  const padGeo = new THREE.CylinderGeometry(6, 6.4, .3, 48), padMat = new THREE.MeshStandardMaterial({ color: '#e2c48c', roughness: 1 });
+  const islands = new THREE.Group(), boat = new THREE.Group(), actor = new THREE.Group(); islands.name = 'chart-islands'; scene.add(islands, boat, actor);
+  // The sand island a group shares (20a). The desert has no mesas (gate MAP fix 10: on a wide stage they stood cut at the
+  // stage's edges as stray orange shapes; mock/hk-map.png has only sand and its ripples).
+  const padGeo = new THREE.CylinderGeometry(6, 6.4, .3, 48), padMat = new THREE.MeshStandardMaterial({ color: C.sandPad, roughness: 1 });
   const pad = new THREE.Mesh(padGeo, padMat); pad.name = 'chart-sand-island'; pad.visible = false; pad.receiveShadow = true; pad.userData.plain = true; scene.add(pad);
   const islandName = (unit: ChartView['units'][number]): ModelName => ['meadow', 'garden', 'train'].includes(unit.scene ?? '') ? unit.scene as ModelName : 'dock';
   const allNames = [...new Set(initial.units.flatMap(unit => unit.cluster ?? [islandName(unit)]))];
@@ -107,7 +118,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     return made;
   };
   // The stop's flag: a pole and a pennant in its colour (one geometry each, a material per colour), waving in life().
-  const poleGeo = new THREE.CylinderGeometry(.04, .05, 1.9, 6).translate(0, .95, 0), poleMat = new THREE.MeshStandardMaterial({ color: '#6b4a2c' });
+  const poleGeo = new THREE.CylinderGeometry(.04, .05, 1.9, 6).translate(0, .95, 0), poleMat = new THREE.MeshStandardMaterial({ color: C.flagPole });
   const pennantGeo = new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 1.85, 0, 0, 1.35, 0, .78, 1.6, 0], 3)); pennantGeo.computeVertexNormals();
   const flagMats = new Map<string, THREE.Material>(); const pennants: THREE.Mesh[] = [];
   const flagFor = (colour: string) => {
@@ -116,7 +127,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   };
   const freeGeometry = () => {
     tintMaterials.forEach(each => each.dispose()); flagMats.forEach(each => each.dispose()); poleGeo.dispose(); poleMat.dispose(); pennantGeo.dispose();
-    for (const item of [waterGeo, waterMat, markerGeo, stoneGeo, route.geometry, routeMat, lit, dark, open, mesaGeo, mesaMat, padGeo, padMat, dotGeo, dotMat]) item.dispose();
+    for (const item of [waterGeo, waterMat, markerGeo, stoneGeo, route.geometry, routeMat, lit, dark, open, padGeo, padMat, dotGeo, dotMat]) item.dispose();
     dots?.dispose();
     ripples?.dispose();
   };
@@ -194,9 +205,32 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     // at 768 it was cut by the stage's bottom-left edge.
     const padded = positions.filter((_, index) => { const key = view.units[index]?.group; return !!key && view.units.filter(unit => unit.group === key).length > 1; });
     const padHalf = Math.max(0, ...padded.map(point => Math.max(((Math.abs(point.slot.z) + 6.4) * .8 + .6) / (1 - rise), (Math.abs(point.slot.x) + 7.2) / aspect)));
-    const halfHeight = Math.max(depth / 2, width / (2 * aspect), padHalf);
+    let halfHeight = Math.max(depth / 2, width / (2 * aspect), padHalf);
     const lift = rise ? halfHeight * rise / Math.cos(.85) : 0;
     destination.set(focused?.x ?? 0, focused ? .55 : lift, focused?.z ?? 0);
+    if (options.lift && !options.desert && !focused && islandGroups.size) {
+      // Fit the actual rotated models AND shared desert ground, not a centre-point estimate. This also accounts for
+      // tall flags and clusters at the tablet edge. Leave a larger top gutter for the named signs above the islands.
+      const pitch = THREE.MathUtils.clamp(.85 + elevation, .2, 1.45);
+      const eye = new THREE.Vector3(Math.sin(azimuth) * Math.cos(pitch), Math.sin(pitch), Math.cos(azimuth) * Math.cos(pitch));
+      const rotation = new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().lookAt(eye, new THREE.Vector3(), new THREE.Vector3(0, 1, 0)));
+      const inverse = rotation.clone().invert(), framed = new THREE.Box3();
+      islands.updateMatrixWorld(true);
+      islands.children.forEach(group => {
+        if (!group.visible) return;
+        const bounds = new THREE.Box3().setFromObject(group);
+        if (bounds.isEmpty()) return;
+        for (const x of [bounds.min.x, bounds.max.x]) for (const y of [bounds.min.y, bounds.max.y]) for (const z of [bounds.min.z, bounds.max.z]) {
+          framed.expandByPoint(new THREE.Vector3(x, y, z).applyQuaternion(inverse));
+        }
+      });
+      if (!framed.isEmpty()) {
+        const size = framed.getSize(new THREE.Vector3()), centre = framed.getCenter(new THREE.Vector3());
+        halfHeight = Math.max(4.5, size.y / 1.48, size.x / (1.8 * aspect));
+        centre.y += halfHeight * .16;
+        destination.copy(centre.applyQuaternion(rotation));
+      }
+    }
     camera.left = -halfHeight * aspect; camera.right = halfHeight * aspect; camera.top = halfHeight; camera.bottom = -halfHeight;
     // A course's archipelago is wider than one module island: the camera comes less close.
     const wide = (view.units.find(unit => unit.id === view.selected)?.cluster?.length ?? 1) > 1 ? 1.9 : 1;
@@ -232,23 +266,16 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     renderer.shadowMap.enabled = tier !== 'low' && !!view.selected && settledSelection === view.selected;
     light.position.set(destination.x-8,15,destination.z+10); light.target.position.copy(destination);
     positions = placeUnits();
-    // 20a: one sand island under each group's stops; mesas stand on a ring just beyond every stop.
+    // 20a: one sand island under each group's stops.
     const shown = (unit: ChartView['units'][number]) => !view.selected || settledSelection !== view.selected || unit.id === view.selected;
     new Set(view.units.map(unit => unit.group).filter(Boolean)).forEach(key => {
       const members = view.units.flatMap((unit, index) => unit.group === key ? [{ unit, point: positions[index]! }] : []);
       if (members.length < 2) return;
       const sand = pad.clone(); sand.visible = members.some(({ unit }) => shown(unit));
-      sand.position.set(members[0]!.point.slot.x, -.2, members[0]!.point.slot.z); islands.add(sand);
-    });
-    const reach = Math.max(9, ...positions.map(point => Math.hypot(point.x, point.z) + 7));
-    // A tall desert (a phone) stands its mesas down both edges: a ring behind the top island stood over its sign.
-    const tall = options.desert && aspect < 1.3;
-    const sideX = Math.max(1, ...positions.map(point => Math.abs(point.x))) + 6.5, spanZ = Math.max(1, ...positions.map(point => Math.abs(point.z)));
-    // On a tall stage the camera frames the edges too: smaller mesas there keep them scenery, not the biggest shapes.
-    mesas.forEach((mesa, k) => {
-      mesa.scale.copy(mesa.userData.size as THREE.Vector3).multiplyScalar(tall ? .6 : 1);
-      if (tall) { const side = k % 2 ? 1 : -1, row = Math.floor(k / 2); mesa.position.set(side * (sideX + row * .8), mesa.scale.y / 2 - .3, (row - 1) * spanZ * .8 + side * 2); return; }
-      const turn = .4 + k * Math.PI * 2 / mesas.length; mesa.position.set(Math.cos(turn) * reach, mesa.scale.y / 2 - .3, Math.sin(turn) * reach * .8);
+      const centre = members[0]!.point.slot;
+      // One broad desert island, with a destination-sized berth for every HKICO course (MAP gate 9).
+      sand.scale.set(Math.max(...members.map(({ point }) => Math.abs(point.x - centre.x) + 4)) / 6, 1, .8);
+      sand.position.set(centre.x, -.2, centre.z); islands.add(sand);
     });
     const detailed = detailedNow();
     const points: THREE.Vector3[] = [];
@@ -468,11 +495,11 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
 }
 
 /** C10b: still wind ripples on the sand, a light tile multiplied over the ground colour (none where 2D canvas is missing). */
-function sandRipples(): THREE.CanvasTexture | null {
+function sandRipples(base: string, ink: string): THREE.CanvasTexture | null {
   const canvas = document.createElement('canvas'); canvas.width = canvas.height = 128;
   const g = canvas.getContext('2d'); if (!g) return null;
-  g.fillStyle = '#ffffff'; g.fillRect(0, 0, 128, 128);
-  g.strokeStyle = 'rgba(150, 96, 44, .2)'; g.lineWidth = 2.2; g.lineCap = 'round';
+  g.fillStyle = base; g.fillRect(0, 0, 128, 128);
+  g.strokeStyle = ink; g.globalAlpha = .2; g.lineWidth = 2.2; g.lineCap = 'round';
   for (let row = 0; row < 6; row++) {
     const y = 10 + row * 21; g.beginPath();
     // Whole sine periods across the tile, so the ripples run on unbroken from tile to tile.

@@ -35,7 +35,7 @@ class ChartDocument extends FakeDocument {
     // The kit map measures its signs (useShortStops); this stand-in DOM has no layout, so nothing is measured.
     const style: Record<string, unknown> = { setProperty(key: string, value: string) { style[key] = value; }, removeProperty(key: string) { delete style[key]; }, getPropertyValue: () => '' };
     Object.assign(node, { style,
-      getBoundingClientRect: () => ({ left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }), querySelectorAll: () => [], querySelector: () => null });
+      getBoundingClientRect: () => ({ left: 0, top: 0, right: 0, bottom: 0, width: 0, height: 0 }), querySelectorAll: () => [], querySelector: () => null, closest: () => null });
     // The sea's stage reports the size a test asks for (stageBox); any other node keeps what is set on it.
     const own: Record<string, number> = {};
     for (const key of ['clientWidth', 'clientHeight'] as const) Object.defineProperty(node, key, { configurable: true,
@@ -118,10 +118,10 @@ describe('the all-courses map signs (CourseChart on the kit map)', () => {
     const signs = byClass(container, 'kit-map-stop');
     expect(signs.map(sign => sign.attributes['data-stop'])).toEqual(['c-posn', 'c-sc', 'c-bl', 'c-py']);
     expect(signs.map(sign => sign.attributes['data-state'])).toEqual(['locked', 'done', 'now', 'locked']);
-    // Each HKICO stop names its desert place; the POSN island has none.
+    // A course sign names the course, not an unrelated desert-place subtitle. Count and state are each said once.
     const details = (sign: FakeNode) => byClass(sign, 'kit-map-stop-detail').map(node => node.textContent);
-    expect(signs.slice(1).map(sign => details(sign)[0])).toEqual([t.desertPlaces.camp, t.desertPlaces.oasis, t.desertPlaces.workshop]);
-    expect(details(signs[0]!)).toEqual([t.doneOf(0, 1)]);
+    expect(signs.map(sign => byClass(sign, 'kit-map-stop-place')[0]!.textContent)).toEqual(courses.map(course => course.title[locale]));
+    expect(signs.map(details)).toEqual([t.doneOf(0, 1), t.doneOf(1, 1), t.doneOf(0, 1), t.doneOf(0, 1)].map(count => [count]));
     // The sand island's front signs lean outward on their tails (left one left, right one right); the middle one and the
     // sea's own island keep the plain lean, so the stop at the back shows between them.
     const lean = (sign: FakeNode) => (sign as unknown as { style: Record<string, string> }).style['--kit-map-align'];
@@ -130,7 +130,7 @@ describe('the all-courses map signs (CourseChart on the kit map)', () => {
     const left = (sign: FakeNode) => +parseFloat((sign as unknown as { style: Record<string, string> }).style.left).toFixed(2);
     expect(signs.map(left)).toEqual([20, 39.8, 49, 58.2]);
     // The state is said in words, not by colour alone; only the current course is "here".
-    expect(byClass(signs[2]!, 'kit-sr')[0]!.textContent).toBe(`${t.exp.stopNow}. ${t.desertPlaces.oasis}. ${t.doneOf(0, 1)}`);
+    expect(byClass(signs[2]!, 'kit-sr')[0]!.textContent).toBe(t.exp.stopNow);
     expect(byClass(signs[0]!, 'kit-sr')[0]!.textContent).toContain(t.stateLocked);
     expect(signs.filter(sign => sign.attributes['aria-current'] === 'location')).toHaveLength(1);
     // Where Pong is comes circled first: an HKICO stop sets off; a circled sea island sets sail.

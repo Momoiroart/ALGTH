@@ -28,25 +28,43 @@ export function atlasPositions(count: number, columns = 3, aspect?: number) {
     return { x: (column - (cols - 1) / 2) * spacing + (row % 2 ? .8 : -.8), z: (row - (rows - 1) / 2) * 14 };
   });
 }
-/** A grouped stop's share of its island: wider apart than a cluster's islands, each drawn smaller. */
-export const GROUP_SPREAD = 2, GROUP_SCALE = .6;
+/** Grouped places retain almost the same detail as a sea island, rather than shrinking to tiny props. */
+export const GROUP_SCALE = .85;
 /**
- * Each unit's place on the map. Ungrouped units are atlasPositions exactly (scale 1); the units of one group (20a) share
- * one atlas slot, placed around it like a cluster and drawn at GROUP_SCALE. `slot` is the shared island's middle.
+ * The HKICO courses still share one desert island (20a), but each gets a full column on it, not a third of one slot.
+ * A group owns a row; sea courses fill the remaining rows in reading order. Ungrouped maps keep their original atlas.
+ * `slot` is the shared ground's centre, not the destination: every stop keeps its own x/z for sailing and signs.
  */
 export function unitPositions(units: readonly Pick<ChartUnit, 'group'>[], columns = 3, aspect?: number) {
-  const slots: string[] = [], slotOf = units.map((unit, index) => {
-    const key = unit.group ? `group:${unit.group}` : `unit:${index}`;
-    if (!slots.includes(key)) slots.push(key); return slots.indexOf(key);
+  if (!units.some(unit => unit.group && units.filter(other => other.group === unit.group).length > 1)) {
+    return atlasPositions(units.length, columns, aspect).map(slot => ({ ...slot, scale: 1, slot }));
+  }
+  const cols = Math.max(1, columns), rows: number[][] = [], seen = new Set<number>();
+  let loose: number[] = [];
+  const flush = () => { if (loose.length) { rows.push(loose); loose = []; } };
+  units.forEach((unit, index) => {
+    if (seen.has(index)) return;
+    const members = unit.group ? units.flatMap((other, at) => other.group === unit.group ? [at] : []) : [index];
+    members.forEach(at => seen.add(at));
+    if (members.length > 1) {
+      flush(); rows.push(members);
+    } else {
+      loose.push(index); if (loose.length === cols) flush();
+    }
   });
-  const atlas = atlasPositions(slots.length, columns, aspect);
-  return units.map((unit, index) => {
-    const slot = atlas[slotOf[index]!]!;
-    if (!unit.group) return { x: slot.x, z: slot.z, scale: 1, slot };
-    const members = units.filter(each => each.group === unit.group), at = members.indexOf(unit);
-    const spot = clusterSpot(members.length, at);
-    return members.length > 1 ? { x: slot.x + spot.x * GROUP_SPREAD, z: slot.z + (spot.z - .4) * GROUP_SPREAD, scale: GROUP_SCALE, slot } : { x: slot.x, z: slot.z, scale: 1, slot };
+  flush();
+  // A grouped row needs the same real space per destination as a row of sea islands; never stretch it with screen aspect.
+  const spacing = 10;
+  const out: { x: number; z: number; scale: number; slot: { x: number; z: number } }[] = [];
+  rows.forEach((row, r) => {
+    const z = (r - (rows.length - 1) / 2) * 14, slot = { x: 0, z };
+    row.forEach((index, column) => {
+      const grouped = !!units[index]!.group && row.length > 1 && row.every(at => units[at]!.group === units[index]!.group);
+      const x = (column - (row.length - 1) / 2) * spacing;
+      out[index] = { x, z, scale: grouped ? GROUP_SCALE : 1, slot: grouped ? slot : { x, z } };
+    });
   });
+  return out;
 }
 
 /**

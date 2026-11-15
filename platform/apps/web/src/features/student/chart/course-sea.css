@@ -16,14 +16,10 @@
 /* A course still shut is paler, so the open ones read first. */
 .course-sea-island[data-state=locked] { opacity: .55; filter: grayscale(.6) drop-shadow(0 8px 6px color-mix(in oklab, var(--island-meadow-ink) 16%, transparent)); }
 .course-sea-flat .kit-map-here { z-index: 2; }
-/* The phone sea holds six courses down one column pair: about 110 px per course, so no sign stands over the island
-   before it (the kit's phone stage, 600 px at most, gave 57 px). The map is a scroll taller; Set sail stays under it. */
-@media (max-width: 720px) {
-  .course-sea .kit-map[data-size] > .kit-map-stage { height: clamp(560px, 180vw, 720px); }
-}
+/* Stage height belongs to MapFrame's viewport measurement, including on a phone. */
 
 /* Beside Set sail: the one next lesson, when the circled course holds it. */
-.course-sea-next { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; text-decoration: none; }
+.course-sea .kit-map-bar .course-sea-next { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; text-decoration: none; }
 
 /* Under each course card: straight to its modules, without the voyage (a keyboard, a screen reader, a hurry). */
 .course-sea-open { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 14px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-primary); font-family: var(--font-body); font-size: var(--type-body); font-weight: 800; line-height: 1.5; text-decoration: none; touch-action: manipulation; transition: border-color var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out); }

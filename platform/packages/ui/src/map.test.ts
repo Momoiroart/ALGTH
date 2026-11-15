@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { coversAny, nudgeClear, MapFrame, mapRoom, MapStop, MapTrail, PlaceCard, PlaceCardRow, SetOffBar, YouAreHere, shortStops, stopAlign, trailDots } from './map';
+import { clearMarker, coversAny, nudgeClear, MapFrame, mapRoom, MapStop, MapTrail, PlaceCard, PlaceCardRow, SetOffBar, YouAreHere, shortStops, stopAlign, trailDots } from './map';
 
 const css = readFileSync(new URL('./map.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const make = createElement as unknown as (type: unknown, props: object, ...children: unknown[]) => ReactElement;
@@ -16,7 +16,7 @@ describe('MapFrame', () => {
   });
   it('fits: the stage takes the room the screen has left under the heading, bar and tools; flow keeps its own height', () => {
     expect(html(MapFrame, { title: 'Map', stage: '', size: 'flow' })).toContain('data-size="flow"');
-    expect(css).toContain('.kit-map[data-size=fit] > .kit-map-stage { flex: none; height: clamp(300px, var(--kit-map-room, 56vh), 820px); }');
+    expect(css).toContain('.kit-map[data-size=fit] > .kit-map-stage { flex: none; height: clamp(180px, var(--kit-map-room, 56dvh), 820px); }');
     expect(css).toContain('.kit-map[data-size=flow] > .kit-map-stage { flex: none; height: clamp(320px, 46vw, 560px); }');
   });
   it('works out the room: screen, less where the frame starts, less its parts above the fold, less the gutter', () => {
@@ -31,7 +31,8 @@ describe('MapFrame', () => {
     // Only the frame names a ground colour; every part reads the pair.
     expect(css.match(/--island-desert-/g)).toHaveLength(2);
     expect(css).toMatch(/\.kit-map-stage \{[^}]*background: var\(--kit-map-ground\);/);
-    expect(css).toMatch(/\.kit-map-dot \{[^}]*background: var\(--kit-map-ground-ink\);/);
+    expect(css).toMatch(/\.kit-map-dot \{[^}]*border: 2px solid var\(--kit-map-ground-ink\);[^}]*background: var\(--kit-map-ground\);/);
+    expect(css).toMatch(/\.kit-map-dot\[data-walked\] \{[^}]*width: 12px;[^}]*background: var\(--color-primary\);/);
   });
 });
 
@@ -75,9 +76,9 @@ describe('MapStop', () => {
     // Near the left edge, a lean that would cross it is skipped: x's tail at 20 leans right (12), not the middle (-40).
     const edge = shortStops([sign('o', 140), sign('x', 20)], ['o'], { width: 400 });
     expect(edge.get('x')!.align).toBe(12);
-    // A full sign past the edge stands short to lean back in, unless it is the circled one.
+    // Even the circled sign must lean back inside the stage.
     expect(shortStops([sign('y', 30)], [], { width: 400 }).get('y')).toEqual({ align: 12, lift: 0 });
-    expect(shortStops([sign('y', 30)], ['y'], { width: 400 }).has('y')).toBe(false);
+    expect(shortStops([sign('y', 30)], ['y'], { width: 400 }).get('y')).toEqual({ align: 12, lift: 0 });
   });
   it('when neither a lean nor a lift clears it, a short neighbour leans over on its own tail to make room', () => {
     // The tablet's three HKICO stops: Blockly (tail 209) and Scratch (tail 64) share a row; the circled sign c spans the
@@ -118,18 +119,26 @@ describe('MapStop', () => {
     expect(raised.get('two')).toEqual({ align: 50, lift: 58 });
     expect(raised.get('three')).toEqual({ align: 50, lift: 0 });
   });
-  it('stands a sign as a pin (its number only) when no lean, lift or neighbour leaves room for a short one', () => {
-    // A 200 px phone stage: the circled sign c fills the row above, a and b share one island's width below.
+  it('uses another bounded row for a named sign when no lean or lift on its own tail leaves room', () => {
     const at = (id: string, tail: number) => ({ id, full: { left: tail - 80, right: tail + 80, top: 200, bottom: 248 }, tail, align: 50, shortWidth: 160, shortHeight: 48 });
     const c = { id: 'c', full: { left: 0, right: 200, top: 100, bottom: 194 }, tail: 100, align: 50, shortWidth: 160, shortHeight: 48 };
-    const out = shortStops([c, at('a', 80), at('b', 140)], ['c'], { width: 200 });
-    expect(out.get('b')).toMatchObject({ pin: true, lift: 0 });
-    // The pin (48 px) clears a's short sign: a leans left on its tail to make room.
-    const a = out.get('a')!, b = out.get('b')!;
-    const aRight = 80 + (a.pin ? 48 : 160) * (1 - a.align / 100), bLeft = 140 - 48 * b.align / 100;
-    expect(aRight + 6).toBeLessThanOrEqual(bLeft);
+    const signs = [c, at('a', 80), at('b', 140)];
+    const out = shortStops(signs, ['c'], { width: 200, height: 360 });
+    const boxes = signs.map(sign => {
+      const spot = out.get(sign.id);
+      if (!spot) return sign.full;
+      const left = sign.tail - sign.shortWidth * spot.align / 100 + (spot.shiftX ?? 0);
+      return { left, right: left + sign.shortWidth, top: sign.full.bottom - spot.lift - sign.shortHeight, bottom: sign.full.bottom - spot.lift };
+    });
+    expect(out.has('b')).toBe(true);
+    expect([...out.values()].some(spot => spot.shiftX !== undefined)).toBe(true);
+    boxes.forEach((box, index) => {
+      expect(box.left).toBeGreaterThanOrEqual(0); expect(box.right).toBeLessThanOrEqual(200);
+      expect(box.top).toBeGreaterThanOrEqual(0); expect(box.bottom).toBeLessThanOrEqual(360);
+      expect(coversAny(box, boxes.filter((_, other) => other !== index))).toBe(false);
+    });
   });
-  it('keeps a kept-clear place (an island behind the signs) uncovered, except by its own sign or one in order', () => {
+  it('keeps another island uncovered even by a selected sign; only its own sign may overlap', () => {
     // A 400 px stage; the back island's middle spans 150-250 x 100-160. front's island is just below it (tail 200, its sign
     // 152-200 high, 100 px short): every lean at its own height and one step up meets the island's middle, so it stands
     // short somewhere clear of it (here two steps up, above the island).
@@ -138,26 +147,28 @@ describe('MapStop', () => {
     const out = shortStops([front], [], { width: 400, keep });
     expect(out.get('front')).toBeDefined();
     // Whatever it stood as, its box no longer meets the kept place.
-    const stood = out.get('front')!, w = stood.pin ? 48 : 100;
-    const box = { left: 200 - w * stood.align / 100, right: 200 + w * (1 - stood.align / 100), top: 200 - 48 - stood.lift, bottom: 200 - stood.lift };
+    const stood = out.get('front')!, w = 100;
+    const box = { left: 200 - w * stood.align / 100 + (stood.shiftX ?? 0), right: 200 + w * (1 - stood.align / 100) + (stood.shiftX ?? 0), top: 200 - 48 - stood.lift, bottom: 200 - stood.lift };
     const meetsKeep = box.left < 250 && 150 < box.right && box.top < 160 && 100 < box.bottom;
     expect(meetsKeep).toBe(false);
-    // Without the kept place it stays full; its own sign, and a sign in order, may stand over it.
+    // Without the kept place it stays full; its own sign may stand over it. Selection is not an exemption.
     expect(shortStops([front], [], { width: 400 }).has('front')).toBe(false);
     expect(shortStops([front], [], { width: 400, keep: [{ ...keep[0]!, id: 'front' }] }).has('front')).toBe(false);
-    expect(shortStops([front], ['front'], { width: 400, keep }).has('front')).toBe(false);
+    expect(shortStops([front], ['front'], { width: 400, keep }).get('front')).toEqual(stood);
   });
-  it('a pin keeps the place in the button for screen readers, hidden from sight', () => {
-    const pinned = html(MapStop, { x: 40, y: 60, number: 2, place: 'Oasis', state: 'ahead', stateLabel: 'Ahead', pin: true });
-    expect(pinned).toContain('data-compact="true" data-pin=""'); expect(pinned).toContain('<span class="kit-map-stop-place">Oasis</span>');
-    expect(css).toContain('.kit-map-stop[data-pin] .kit-map-stop-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }');
-    expect(css).toMatch(/\.kit-map-stop\[data-pin\] \{[^}]*min-width: 48px;/);
+  it('legacy pin and displaced signs retain a visible place name, never a number-only target', () => {
+    const named = html(MapStop, { x: 40, y: 60, number: 2, place: 'Oasis', state: 'ahead', stateLabel: 'Ahead', pin: true, shiftX: 24, lift: -54 });
+    expect(named).toContain('data-compact="true" data-shifted=""');
+    expect(named).toContain('<span class="kit-map-stop-place">Oasis</span>');
+    expect(named).toContain('--kit-map-shift:24px'); expect(named).toContain('--kit-map-lift:-54px');
+    expect(css).not.toContain('[data-pin]');
+    expect(css).toContain('.kit-map-stop[data-shifted]::after { display: none; }');
   });
   it('a lifted sign stands higher on a post down to its island', () => {
     const lifted = html(MapStop, { x: 40, y: 60, number: 2, place: 'Oasis', state: 'ahead', stateLabel: 'Ahead', lift: 54 });
     expect(lifted).toContain('data-lift=""'); expect(lifted).toContain('--kit-map-lift:54px');
     expect(html(MapStop, { x: 40, y: 60, number: 2, place: 'Oasis', state: 'ahead', stateLabel: 'Ahead' })).not.toContain('kit-map-lift');
-    expect(css).toContain('transform: translate(calc(-1 * var(--kit-map-align)), calc(-100% - 10px - var(--kit-map-lift)));');
+    expect(css).toContain('transform: translate(calc(-1 * var(--kit-map-align) + var(--kit-map-shift)), calc(-100% - 10px - var(--kit-map-lift)));');
     expect(css).toMatch(/\.kit-map-stop\[data-lift\]::before \{[^}]*height: calc\(var\(--kit-map-lift\) \+ 8px\);/);
   });
   it('shows the mark (tick, lock) only when done or locked, the number otherwise', () => {
@@ -172,7 +183,9 @@ describe('MapStop', () => {
   });
   it('compact hides the detail (the Set off bar says it); the tail leans in at the edges', () => {
     expect(stop('ahead', { compact: true, align: 12 })).toContain('data-compact="true" aria-pressed="false" style="left:40%;top:60%;--kit-map-align:12%"');
-    expect(css).toContain('.kit-map-stop[data-compact] .kit-map-stop-detail { display: none; }');
+    expect(stop('ahead', { compact: true })).toContain('class="kit-map-stop-detail kit-sr">Loops</span>');
+    expect(css).toMatch(/\.kit-map-stop\[data-compact\] \.kit-map-stop-detail \{[^}]*clip-path: inset\(50%\);/);
+    expect(css).not.toContain('.kit-map-stop[data-compact] .kit-map-stop-detail { display: none; }');
     expect([stopAlign(2), stopAlign(50), stopAlign(97)]).toEqual([12, 50, 88]);
   });
   it('says each state by shape too: solid + tick, thick ring, dashed, dashed + muted', () => {
@@ -213,6 +226,25 @@ describe('nudgeClear', () => {
     expect(nudgeClear(face, signs)).toBeUndefined();
     expect(nudgeClear(face, [{ left: 130, top: 120, right: 400, bottom: 170 }], { min: 90 })).toBeUndefined();
     expect(nudgeClear(face, [{ left: 40, top: 120, right: 200, bottom: 170 }], { max: 40 })).toBeUndefined();
+  });
+});
+
+describe('clearMarker', () => {
+  const marker = { left: 80, right: 128, top: 70, bottom: 118 };
+  const bounds = { left: 0, right: 200, top: 0, bottom: 200 };
+  it('keeps an already clear marker in place', () => {
+    expect(clearMarker(marker, [], bounds)).toEqual({ dx: 0, dy: 0 });
+  });
+  it('uses another row when a whole island blocks sideways movement', () => {
+    const island = { left: 0, right: 200, top: 60, bottom: 140 };
+    const move = clearMarker(marker, [island], bounds)!;
+    expect(move).toEqual({ dx: 0, dy: -64 });
+    expect(coversAny({ left: marker.left + move.dx, right: marker.right + move.dx, top: marker.top + move.dy, bottom: marker.bottom + move.dy }, [island])).toBe(false);
+  });
+  it('does not move onto a sign or outside the stage', () => {
+    const move = clearMarker(marker, [{ left: 0, right: 200, top: 60, bottom: 140 }, { left: 0, right: 200, top: 0, bottom: 60 }], bounds)!;
+    expect(move).toEqual({ dx: 0, dy: 76 });
+    expect(clearMarker(marker, [bounds], bounds)).toBeUndefined();
   });
 });
 

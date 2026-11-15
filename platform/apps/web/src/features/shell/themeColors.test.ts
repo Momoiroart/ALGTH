@@ -120,6 +120,7 @@ describe('the focus ring in the theme’s primary', () => {
       'packages/ui/src/map.css: .kit-map-card:focus-visible → var(--focus-width) var(--color-focus)',
       'packages/ui/src/map.css: .kit-map-go:focus-visible → var(--focus-width) var(--color-focus)',
       'packages/ui/src/map.css: .kit-map-stop:focus-visible → var(--focus-width) var(--color-focus)',
+      'apps/web/src/features/student/chart/chart.css: .course-map-modes button:focus-visible → var(--focus-width) var(--color-focus)',
       'apps/web/src/features/student/chart/course-sea.css: .course-sea-open:focus-visible → var(--focus-width) var(--color-focus)',
       'apps/web/src/features/student/chart/desert-map.css: button.desert-map-pill:focus-visible → var(--focus-width) var(--color-focus)',
       'packages/ui/src/game.css: .kit-game-card:focus-visible → var(--focus-width) var(--color-focus)',
@@ -219,8 +220,8 @@ describe('the focus ring in the theme’s primary', () => {
     // On the sand the ring is the paper theme's ink in the dark theme too (the dark theme's light ink was 1.1:1 there).
     expect(value(map, ':root[data-theme=dark] .kit-map:not([data-ground=sea]) .kit-map-stage', '--color-focus')).toBe('var(--ink)');
     expect(value(map, ':root[data-theme=dark] .kit-map[data-ground=sea]', '--kit-map-ground-ink')).toBe('color-mix(in oklab, var(--island-meadow) 60%, var(--color-ink))');
-    // color-mix(in oklab) read as an sRGB mix (over()): close enough for these pale and dark grounds, each 3:1 with room to
-    // spare; the live dark probe (15 Nov, MAP capture) measured the same order.
+    // These sRGB estimates are regression checks, not measurements of the browser's Oklab mix.
+    // Final rendered ground, text and focus-ring contrast still require the live gate.
     const sand = [PAPER, SAND, over(SAND_INK, 0.14, SAND), over(SAND_INK, 0.07, SAND)];
     const seaLight = over(MEADOW, 0.16, '#ffffff'), seaDark = over(MEADOW, 0.16, SURFACE);
     const sea = { light: ['#ffffff', seaLight, over(MEADOW, 0.26, seaLight), over('#ffffff', 0.46, seaLight)], dark: [SURFACE, seaDark, over(MEADOW, 0.26, seaDark), over(SURFACE, 0.46, seaDark)] };
@@ -232,8 +233,12 @@ describe('the focus ring in the theme’s primary', () => {
     const seaInkDark = over(MEADOW, 0.6, DARK_INK);
     expect(contrast(seaInkDark, seaDark)).toBeGreaterThanOrEqual(4.5);
     expect(contrast(seaInkDark, SURFACE)).toBeGreaterThanOrEqual(3);
-    expect(value(map, ':root[data-theme=dark] .kit-map-bar, :root[data-theme=dark] .kit-map-card:not([data-state=locked]):not([aria-pressed=true])', 'background'))
+    // Every card, including a locked card, must replace the light tag fill under dark-theme words.
+    expect(value(map, ':root[data-theme=dark] .kit-map-bar, :root[data-theme=dark] .kit-map-card', 'background'))
       .toBe('color-mix(in oklab, var(--kit-map-ground-ink) 16%, var(--color-surface))');
+    expect(value(map, ':root[data-theme=dark] .kit-map-card[aria-pressed=true]', 'background'))
+      .toBe('color-mix(in oklab, var(--color-primary) 18%, var(--color-surface))');
+    expect(value(map, ':root[data-theme=dark] .kit-map-card-count', 'color')).toBe('var(--color-muted)');
     for (const tint of [over(SAND_INK, 0.16, SURFACE), over(seaInkDark, 0.16, SURFACE)]) for (const words of [DARK_INK, DARK_MUTED])
       expect(contrast(words, tint), `${words} on ${tint}`).toBeGreaterThanOrEqual(4.5);
   });

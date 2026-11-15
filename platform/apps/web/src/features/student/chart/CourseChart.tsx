@@ -5,7 +5,8 @@
 // link to its modules. Set sail sails the boat (Pong rides off for an HKICO course) and opens the course's module map on
 // arrival. Lite, calm motion and a scene that fails keep the same map in 2D: each course's own island picture on calm
 // water, the dotted trail and Pong's "you are here". No list. Presentation only: never access, progress or grading.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useMemo, useState } from 'react';
+import { useBox, useChartScene } from './useChartScene';
 import { ArrowLeft, ArrowRight, Check, Hand, Lock, Orbit, Pause, Play } from 'lucide-react';
 import { Link as MapLink, useNavigate } from 'react-router';
 import { MapFrame, MapStop, MapTrail, PlaceCard, PlaceCardRow, SetOffBar, YouAreHere, stopAlign, useShortStops, type KeepClear, type MapPoint, type MapStopState } from '@algorithmics/ui';
@@ -14,9 +15,8 @@ import type { StudentCopy } from '../../../i18n/student.en';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
 import { LearnerLink } from '../LearnerLink';
 import { countLessons, lessonLink, mapLink, nextLesson, type CourseMap, type MapLesson, type MapModule } from '../courseMapModel';
-import type { ChartUnit, ChartView } from './model';
+import type { ChartUnit } from './model';
 import { getCompanionProgress } from './companionProgress';
-import type { ChartAnchor, ChartScene } from './scene';
 import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
 import { courseLook, desertLook } from './islandLooks';
 import { desertCoursePlace, isDesertCourse } from './desertPlaces';
@@ -64,82 +64,54 @@ export function courseState(unit: Pick<ChartUnit, 'state' | 'current'>): MapStop
   return unit.state === 'locked' ? 'locked' : 'ahead';
 }
 
-/** The stage's size in px, kept current. */
-function useBox<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const [box, setBox] = useState({ width: 0, height: 0 });
-  useLayoutEffect(() => {
-    const node = ref.current; if (!node) return;
-    const read = () => setBox(was => (was.width === node.clientWidth && was.height === node.clientHeight ? was : { width: node.clientWidth, height: node.clientHeight }));
-    read();
-    if (typeof ResizeObserver !== 'function') return;
-    const watch = new ResizeObserver(read); watch.observe(node);
-    return () => watch.disconnect();
-  }, []);
-  return [ref, box] as const;
+/**
+ * Where Pong stands on the sea: the index of the current course (-1 for none), and how far the trail is walked (MapTrail's
+ * `walked`: -1 walks none, the last index walks it all, which only a learner who finished every course has earned).
+ */
+export function whereIsPong(units: readonly Pick<ChartUnit, 'state' | 'current'>[]): { current: number; walked: number } {
+  const current = units.findIndex(unit => unit.current);
+  if (current >= 0) return { current, walked: current };
+  return { current, walked: units.length > 0 && units.every(unit => unit.state === 'done') ? units.length - 1 : -1 };
 }
 
-export function CourseChart({ courses, lessons, classId, locale, t, kind }: {
+export function CourseChart({ courses, lessons, classId, locale, t, kind, moduleMap }: {
   courses: CourseMap['courses']; modules?: MapModule[]; lessons: MapLesson[]; classId: string; locale: string; t: StudentCopy;
   /** Which lesson player a course opens (warms it on hover), for the next lesson link. */
   kind?: (courseId: string) => string | undefined;
+  /** A course's modules use the same sea and kit, with module destinations instead of course destinations. */
+  moduleMap?: { units: ChartUnit[]; courseId: string; friend: 'wun' | 'tumtum' | 'tao' };
 }) {
   const e = t.exp;
   const prefs = useDevicePrefs();
-  const [failed, setFailed] = useState(false), [ready, setReady] = useState(false), [paused, setPaused] = useState(false);
   const [stage, box] = useBox<HTMLDivElement>();
   // A phone (a stage under 500 px wide) shows the sea in 2D: there the 3D sea stood six courses' islands small in the
   // middle, their signs on long posts and pins (MAP round 2); the 2D map gives each course its own row and picture.
   const narrow = box.width > 0 && box.width < 500;
-  const fallback = prefs.lite || prefs.reducedMotion || failed || narrow;
-  const [anchors, setAnchors] = useState<ChartAnchor[]>([]);
-  const [circled, setCircled] = useState(''), [riding, setRiding] = useState('');
+  const [circled, setCircled] = useState('');
   const [cameraMode, setCameraMode] = useState<'pan' | 'rotate'>('pan');
-  const host = useRef<HTMLDivElement>(null), runtime = useRef<ChartScene | null>(null);
-  const drag = useVoyageDrag(runtime, cameraMode);
   const navigate = useNavigate();
-  const units = useMemo(() => courseUnits(courses, lessons), [courses, lessons]);
-  const view = useMemo<ChartView>(() => ({ units, selected: riding, path: [] }), [units, riding]);
-  const currentView = useRef(view); currentView.current = view;
-  // Arrival opens the course's own map of modules at once (Owner 20 Oct 21:46: fewer taps).
-  const arrive = useRef((id: string) => navigate(mapLink(classId, '', id))); arrive.current = id => navigate(mapLink(classId, '', id));
-  const ridingTo = useRef(''); ridingTo.current = riding;
-  const unitsKey = units.map(unit => `${unit.id}:${unit.state}:${unit.current}:${unit.earned?.join(',') ?? ''}`).join('|');
-  useEffect(() => {
-    if (fallback || !host.current || typeof window.requestAnimationFrame !== 'function') return;
-    let cancelled = false; setReady(false);
-    void import('./scene').then(({ mountChart }) => {
-      if (cancelled || !host.current) return;
-      runtime.current = mountChart(host.current, 'wun', currentView.current, () => { if (!cancelled) setReady(true); },
-        () => { if (!cancelled) setFailed(true); }, points => { if (!cancelled) setAnchors(points); },
-        id => { if (!cancelled && id && id === ridingTo.current) arrive.current(id); }, { paper: false, freeNavigation: true, lift: true });
-    }).catch(() => { if (!cancelled) setFailed(true); });
-    return () => { cancelled = true; runtime.current?.dispose(); runtime.current = null; };
-  }, [fallback, unitsKey]);
-  useEffect(() => { runtime.current?.update(view); }, [view]);
-  useEffect(() => { runtime.current?.setPaused(paused); }, [paused, ready]);
-  // A voyage that never reports its arrival (a paused or slow scene) still opens the course.
-  useEffect(() => {
-    if (!riding) return;
-    const late = window.setTimeout(() => arrive.current(riding), 4000);
-    return () => window.clearTimeout(late);
-  }, [riding]);
+  const courseIslands = useMemo(() => courseUnits(courses, lessons), [courses, lessons]);
+  const units = moduleMap?.units ?? courseIslands;
+  const destination = (id: string) => moduleMap ? mapLink(classId, id, moduleMap.courseId) : mapLink(classId, '', id);
+  const { host, runtime, fallback, ready, anchors, riding, paused, setPaused, go, overview } = useChartScene({
+    // Before ResizeObserver's first read, use the viewport to avoid loading and immediately disposing the phone's 3D sea.
+    off: prefs.lite || prefs.reducedMotion || narrow || (box.width === 0 && typeof window !== 'undefined' && window.innerWidth < 500),
+    friend: moduleMap?.friend ?? 'wun', units, options: { paper: false, freeNavigation: true, lift: true },
+    onArrive: id => navigate(destination(id)),
+  });
+  const drag = useVoyageDrag(runtime, cameraMode);
 
   const titleOf = (id: string) => { const course = courses.find(each => each.id === id); return course ? course.title[locale] ?? course.title.en ?? '' : ''; };
   const slugOf = (id: string) => courses.find(each => each.id === id)?.slug ?? '';
-  const now = Math.max(0, units.findIndex(unit => unit.current));
+  // Where Pong is: the course holding the next lesson. With none (every course finished, or none open yet) Pong stands
+  // nowhere, and the trail is walked to the end only when every course is done (gate MAP fix 3: it fell back to course 1).
+  const { current, walked } = whereIsPong(units);
   // The circled course: the one tapped, else where Pong is, else the first.
   const chosen = units.find(unit => unit.id === circled) ?? units.find(unit => unit.current) ?? units[0];
   const chosenIndex = chosen ? units.indexOf(chosen) : -1;
   const sand = chosen?.ground === 'sand';
-  const setOff = () => {
-    if (!chosen) return;
-    if (fallback || !ready || riding === chosen.id) { arrive.current(chosen.id); return; }
-    setRiding(chosen.id);
-  };
-  const overview = () => { setRiding(''); runtime.current?.resetCamera(); };
+  const setOff = () => { if (chosen) go(chosen.id); };
   const stateWords = (state: MapStopState) => state === 'done' ? e.stopDone : state === 'now' ? e.stopNow : state === 'locked' ? t.stateLocked : e.stopAhead;
-  const whereOf = (unit: ChartUnit) => unit.ground === 'sand' ? t.desertPlaces[desertCoursePlace(slugOf(unit.id))] : undefined;
 
   const aspect = box.height > 0 ? box.width / box.height : 1.6;
   // The island's size on the 2D map: a sign stands on its top edge.
@@ -172,13 +144,13 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind }: {
   // trail lands on the neighbour's sign (the flat 1920 map put "Pong is here" over sign 3).
   // On a tall map (two columns of islands) Pong stands on the island's outer half: the neighbours' signs lean in towards the
   // middle, and the phone map put Pong against sign 5. (On a wide map the kit's pill shows its face only if it meets a sign.)
-  const stood = fallback || !ready ? herePoint(flat, now, { island, height: box.height }) : undefined;
+  const stood = (fallback || !ready) && current >= 0 ? herePoint(flat, current, { island, height: box.height }) : undefined;
   const outward = stood && aspect < 1.3 && box.width ? Math.sign(stood.x - 50) * (island * .2 / box.width) * 100 : 0;
   const here = stood && { x: Math.min(94, Math.max(6, stood.x + outward)), y: stood.y };
   const spots = units.map((unit, index) => ({ unit, at: signAt(unit, index) }));
-  // On the 3D sea the HKICO courses share one sand island, one stop at the back and two in front: the front signs lean
-  // outward on their tails, so the back stop's island shows between them (MAP round 2: at 1440 the Python workshop was
-  // hidden behind signs 5 and 6).
+  // The HKICO courses share one sand island with a full row of destinations. Seed the outer signs with outward leans;
+  // camera rotation can still put their projected anchors close together. useShortStops measures the final signs against
+  // all projected island boxes below; these initial leans alone are not a collision guarantee.
   const sandAt = !fallback && ready ? spots.filter(({ unit, at }) => unit.ground === 'sand' && at).map(({ at }) => at!.x) : [];
   const sandMiddle = sandAt.length > 1 ? sandAt.reduce((sum, x) => sum + x, 0) / sandAt.length : undefined;
   // A sign with another course's islands just above its own leans away from them on its tail, so it never stands over them
@@ -191,7 +163,7 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind }: {
       .find(spot => spot && spot.y < at.y && (at.y - spot.y) * box.height / 100 < 150 && Math.abs(spot.x - at.x) * box.width / 100 < 100);
     return above && (above.x < at.x ? 12 : 88);
   };
-  // The sand island's front signs do the same, so the back stop shows between them on a tablet too (768: short signs).
+  // Move a leaning sign's tail onto its own island's shoulder; the measured keep-clear pass resolves remaining conflicts.
   const shoulder = (unit: ChartUnit, at: MapPoint, align: 12 | 88) => ({ x: at.x + (align === 12 ? .3 : -.3) * (islandOf(unit.id)?.w ?? 0), align });
   const standOf = (unit: ChartUnit, at: MapPoint): { x: number; align: number } => {
     const away = awayOf(unit, at);
@@ -199,19 +171,22 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind }: {
     if (sandMiddle === undefined || unit.ground !== 'sand' || Math.abs(at.x - sandMiddle) < 1) return { x: at.x, align: stopAlign(at.x) };
     return shoulder(unit, at, at.x < sandMiddle ? 88 : 12);
   };
-  // The back stop's island itself is kept clear: the middle of its island (half its width and height) is a place no other
-  // sign may cover; a front sign leans, lifts or stands as a pin instead (MAP round 2: at 768 the short front signs still
-  // met over the Python workshop).
-  const back = sandAt.length > 2 ? units.filter(unit => unit.ground === 'sand').map(unit => ({ unit, anchor: anchors.find(each => each.id === unit.id) }))
-    .filter(each => each.anchor?.cy !== undefined && each.anchor.w !== undefined).sort((a, b) => a.anchor!.cy! - b.anchor!.cy!)[0] : undefined;
-  const keep: KeepClear[] = back ? (() => {
-    const { cx = back.anchor!.x, cy, w = 0, y } = back.anchor!, bottom = y - 3, half = (bottom - cy!) / 2;
-    return [{ id: back.unit.id, box: { left: cx - w / 4, right: cx + w / 4, top: cy! - half, bottom: cy! + half } }];
-  })() : [];
-  const signKey = `${box.width}x${box.height}|${chosen?.id}|${t.setSail}|${spots.map(({ at }) => at ? `${Math.round(at.x)},${Math.round(at.y)}` : '-').join(' ')}`;
-  // Measured in every size: short signs too lean apart on their tails when two islands sit close (the three HKICO stops).
-  const short = useShortStops(stage, `${signKey}|${compact}|${keep.map(({ box: k }) => [k.left, k.top].map(Math.round).join(',')).join(' ')}`,
-    [chosen?.id ?? '', units[now]?.id ?? ''], showSigns, keep);
+  // Protect every island, not only the back HKICO stop. Flat pictures include transparent padding: their visible centre
+  // occupies the middle 72%; live anchors already bound the model itself.
+  const keep: KeepClear[] = units.flatMap((unit, index) => {
+    if (fallback || !ready) {
+      if (!box.width || !box.height) return [];
+      const at = flat[index]!, dx = island * .36 / box.width * 100, dy = island * .36 / box.height * 100;
+      return [{ id: unit.id, box: { left: at.x - dx, right: at.x + dx, top: at.y - dy, bottom: at.y + dy } }];
+    }
+    const anchor = anchors.find(each => each.id === unit.id);
+    if (!anchor) return [];
+    const cx = anchor.cx ?? anchor.x, cy = anchor.cy ?? anchor.y, bottom = anchor.y - 3, half = Math.max(2, bottom - cy);
+    return [{ id: unit.id, box: { left: cx - (anchor.w ?? 12) / 2, right: cx + (anchor.w ?? 12) / 2, top: cy - half, bottom } }];
+  });
+  const signKey = JSON.stringify([box, chosen?.id, compact, locale,
+    spots.map(({ unit, at }) => [unit.id, at, titleOf(unit.id), unit.done, unit.total, courseState(unit)]), keep]);
+  const short = useShortStops(stage, signKey, [chosen?.id ?? '', units[current]?.id ?? ''], showSigns, keep);
   const picture = (unit: ChartUnit, size: number) => <img src={coursePicture(unit, slugOf(unit.id))} alt="" width={size} height={size}/>;
   // The one next lesson, beside Set sail, when the circled course holds it.
   const next = nextLesson(lessons);
@@ -219,17 +194,17 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind }: {
   const stageBody = <div className="course-sea-stage" ref={stage} data-mode={fallback ? 'flat' : '3d'} data-ready={ready || undefined}>
     {!fallback && <div ref={host} className="kit-map-fill desert-map-canvas" data-navigation={cameraMode} aria-hidden="true" {...drag}/>}
     {(fallback || !ready) && <div className="course-sea-flat" aria-hidden="true">
-      <MapTrail points={flat} walked={now} aspect={aspect}/>
+      <MapTrail points={flat} walked={walked} aspect={aspect}/>
       {units.map((unit, index) => <img key={unit.id} className="course-sea-island" data-state={courseState(unit)} src={coursePicture(unit, slugOf(unit.id))} alt=""
         width={256} height={256} draggable={false} style={{ left: `${flat[index]!.x}%`, top: `${flat[index]!.y}%`, width: `${island}px` }}/>)}
-      {here && <YouAreHere x={here.x} y={here.y} label={t.pongHere} compact={compact} picture={<img src={PONG_PORTRAIT} alt="" width={40} height={40}/>}/>}
+      {here && <YouAreHere x={here.x} y={here.y} label={t.pongHere} compact={compact} keep={keep} picture={<img src={PONG_PORTRAIT} alt="" width={40} height={40}/>}/>}
     </div>}
     {showSigns && spots.map(({ unit, at }, index) => {
       if (!at) return null;
-      const state = courseState(unit), count = t.doneOf(unit.done, unit.total), where = whereOf(unit);
+      const state = courseState(unit), count = t.doneOf(unit.done, unit.total);
       const stood = short?.get(unit.id), stand = standOf(unit, at);
-      return <MapStop key={unit.id} stopId={unit.id} x={stand.x} y={at.y} align={stood?.align ?? stand.align} lift={stood?.lift} pin={stood?.pin} number={index + 1} place={titleOf(unit.id)} topic={where}
-        count={count} state={state} stateLabel={[stateWords(state), where, count].filter(Boolean).join('. ')}
+      return <MapStop key={unit.id} stopId={unit.id} x={stand.x} y={at.y} align={stood?.align ?? stand.align} lift={stood?.lift} shiftX={stood?.shiftX} number={index + 1} place={titleOf(unit.id)}
+        count={count} state={state} stateLabel={stateWords(state)}
         mark={state === 'done' ? <Check strokeWidth={3}/> : state === 'locked' ? <Lock/> : undefined}
         pressed={unit.id === chosen?.id} compact={compact || short?.has(unit.id)} onSelect={() => setCircled(unit.id)}/>;
     })}
@@ -238,8 +213,8 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind }: {
   return <div className="course-sea">
     <MapFrame
       ground="sea"
-      title={t.chooseCourse}
-      hint={t.seaMapHint}
+      title={moduleMap ? t.chartTitle : t.chooseCourse}
+      hint={moduleMap ? t.voyageGuide : t.seaMapHint}
       toolbar={<>
         {riding ? <button type="button" className="desert-map-pill" onClick={overview}><ArrowLeft size={18} aria-hidden="true"/>{t.chartOverview}</button>
           : <span className="desert-map-pill" data-static="">{t.chartOverview}</span>}
@@ -249,26 +224,26 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind }: {
       stage={stageBody}
       bar={chosen && <SetOffBar picture={picture(chosen, 48)}
         place={e.stopName(chosenIndex + 1, titleOf(chosen.id))}
-        detail={[whereOf(chosen), t.doneOf(chosen.done, chosen.total)].filter(Boolean).join(' · ')}
+        detail={t.doneOf(chosen.done, chosen.total)}
         action={sand ? t.setOff : t.setSail} actionIcon={<ArrowRight/>} onAction={setOff}
-        extra={next && next.courseId === chosen.id ? <LearnerLink className="lf-btn course-sea-next" data-main-action="" to={lessonLink(next.id, classId, next)} lessonKind={kind?.(next.courseId)}>
+        extra={next && (moduleMap ? next.moduleId === chosen.id : next.courseId === chosen.id) ? <LearnerLink className="lf-btn course-sea-next" data-main-action="" to={lessonLink(next.id, classId, next)} lessonKind={kind?.(next.courseId)}>
           <Play size={18} aria-hidden="true"/>{t.nextLesson}
         </LearnerLink> : undefined}/>}
+      navigationHint={!fallback && ready ? <p className="desert-map-hint">{cameraMode === 'pan' ? t.mapPanHint : t.mapRotateHint}</p> : undefined}
       tools={!fallback && ready ? <>
-        <p className="desert-map-hint">{cameraMode === 'pan' ? t.mapPanHint : t.mapRotateHint}</p>
         <div className="course-map-tools"><div className="course-map-modes" role="group" aria-label={t.mapControls}>
           <button type="button" aria-pressed={cameraMode === 'pan'} onClick={() => setCameraMode('pan')}><Hand size={18} aria-hidden="true"/>{t.mapMove}</button>
           <button type="button" aria-pressed={cameraMode === 'rotate'} onClick={() => setCameraMode('rotate')}><Orbit size={18} aria-hidden="true"/>{t.mapRotate}</button>
         </div><VoyageCameraControls runtime={runtime} t={t} mode={cameraMode}/></div>
       </> : undefined}
-      cards={<PlaceCardRow label={t.seaRouteLabel}>{units.map((unit, index) => {
-        const state = courseState(unit), where = whereOf(unit);
+      cards={<PlaceCardRow label={moduleMap ? t.unitsNav : t.seaRouteLabel}>{units.map((unit, index) => {
+        const state = courseState(unit);
         return <PlaceCard key={unit.id} picture={picture(unit, 48)} title={`${index + 1} · ${titleOf(unit.id)}`}
-          count={[where, t.doneOf(unit.done, unit.total)].filter(Boolean).join(' · ')} state={state} stateLabel={stateWords(state)}
+          count={t.doneOf(unit.done, unit.total)} state={state} stateLabel={stateWords(state)}
           pressed={unit.id === chosen?.id} onSelect={() => setCircled(unit.id)}
           // Each course is also one direct link (class scope kept): a keyboard or screen reader user, or anyone who does
           // not want the voyage, reaches the course's modules without the 3D sea.
-          after={<MapLink className="course-sea-open" to={mapLink(classId, '', unit.id)}>{t.courseDestinationOpen}<ArrowRight size={18} aria-hidden="true"/></MapLink>}/>;
+          after={<MapLink className="course-sea-open" to={destination(unit.id)}>{moduleMap ? t.setSail : t.courseDestinationOpen}<ArrowRight size={18} aria-hidden="true"/></MapLink>}/>;
       })}</PlaceCardRow>}
     />
   </div>;

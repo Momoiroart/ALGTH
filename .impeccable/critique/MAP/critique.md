@@ -1,5 +1,7 @@
 # MAP · HKICO desert map + all-courses sea · Impeccable critique + UI/UX Pro Max checklist (Claude, 2026-11-15, round 2)
 
+> SUPERSEDED for the current MAP repairs on `claude/t1-map-fix` (base `bcb67faf`). The pictures, measurements and scores below belong to the earlier candidate rejected in `gate-MAP-fc9a7c4b.md`. They do not verify the current working tree. See `repair-checks.md` for current results and blocked evidence. No final visual PASS or HANDOFF.
+
 Design file: `design.md` "Lantern Isles" (Impeccable hook on in this worktree). Mode: Operate (pick a place or a course,
 set off) with the 3D desert and the 3D sea as the Experience part. Targets (PLAN_NOW sec MAP):
 - HKICO course map: `docs/plan/pictures/mock/hk-map.png` (PC 1200; no tablet or phone mock).

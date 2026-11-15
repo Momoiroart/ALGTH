@@ -51,6 +51,19 @@
   --island-desert: #e2c28a;
   --island-desert-soft: #f4e3bc;
   --island-desert-ink: #8a5a2b;
+  /* Map art palette: shared by WebGL and the still sand texture. These are scene lighting/ground, not UI text pairs. */
+  --map-sand: #e8cf9c;
+  --map-sea: #92bfcb;
+  --map-sand-pad: #e2c48c;
+  --map-sea-lane: #e6f2e9;
+  --map-key-light: #fff0d1;
+  --map-fill-light: #c9e2ff;
+  --map-sky: #e3f0ff;
+  --map-ground-bounce: #68776a;
+  --map-lamp: #ffe8a6;
+  --map-stone-dark: #667f85;
+  --map-stone-open: #fff2d4;
+  --map-flag-pole: #6b4a2c;
   --color-danger: #9c263d;
   /* Soft fills mixed from palette colours, for chips that need a tinted ground under deep text. */
   --island-meadow-soft: color-mix(in oklab, var(--island-meadow) 16%, var(--color-surface));

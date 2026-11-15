@@ -4,16 +4,17 @@
 // Set off rides Pong there (the 3D desert) and opens that place's lessons under the map. Lite, calm motion and a scene
 // that fails keep the same map in 2D: the places' own pictures on sand, the dotted trail and Pong's "you are here".
 // Presentation only: never access, progress or grading.
-import { useEffect, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { useMemo, useState, type ReactNode } from 'react';
+import { useBox, useChartScene } from './useChartScene';
+export { arriveOnce } from './useChartScene';
 import { ArrowLeft, ArrowRight, Check, Hand, Lock, Orbit, Pause, Play } from 'lucide-react';
-import { MapFrame, MapStop, MapTrail, PlaceCard, PlaceCardRow, SetOffBar, YouAreHere, stopAlign, useShortStops, type MapPoint, type MapStopState } from '@algorithmics/ui';
+import { MapFrame, MapStop, MapTrail, PlaceCard, PlaceCardRow, SetOffBar, YouAreHere, stopAlign, useShortStops, type KeepClear, type MapPoint, type MapStopState } from '@algorithmics/ui';
 import { PONG_PORTRAIT } from '@algorithmics/posn/expedition';
 import type { StudentCopy } from '../../../i18n/student.en';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
 import type { MapLesson, MapModule } from '../courseMapModel';
 import type { ExpeditionStop, StopState } from '../expedition/expeditionModel';
-import { chartUnits, type ChartView } from './model';
-import type { ChartAnchor, ChartScene } from './scene';
+import { chartUnits } from './model';
 import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
 import { desertLook } from './islandLooks';
 import type { DesertPlace } from './desertPlaces';
@@ -28,6 +29,11 @@ export const placePicture = (place: DesertPlace) => pictures[`./assets/desert-ma
 export function mapState(stop: Pick<ExpeditionStop, 'state' | 'lessons'>): MapStopState {
   if (stop.state === 'done' || stop.state === 'now') return stop.state;
   return stop.lessons.length > 0 && stop.lessons.every(lesson => lesson.state === 'locked') ? 'locked' : 'ahead';
+}
+
+/** A stop's words: locked when the map shows it locked, else its route state (a stop passed but not finished says so). */
+export function mapWords(stop: Pick<ExpeditionStop, 'state' | 'lessons'>, words: Record<StopState | 'locked', string>): string {
+  return mapState(stop) === 'locked' ? words.locked : words[stop.state];
 }
 
 /**
@@ -60,21 +66,6 @@ export function herePoint(points: readonly MapPoint[], now: number, onIsland?: {
   return { x: from.x + (at.x - from.x) * .55, y: from.y + (at.y - from.y) * .55 + 6 };
 }
 
-/** The stage's size in px, kept current. */
-function useBox<T extends HTMLElement>() {
-  const ref = useRef<T>(null);
-  const [box, setBox] = useState({ width: 0, height: 0 });
-  useLayoutEffect(() => {
-    const node = ref.current; if (!node) return;
-    const read = () => setBox(was => (was.width === node.clientWidth && was.height === node.clientHeight ? was : { width: node.clientWidth, height: node.clientHeight }));
-    read();
-    if (typeof ResizeObserver !== 'function') return;
-    const watch = new ResizeObserver(read); watch.observe(node);
-    return () => watch.disconnect();
-  }, []);
-  return [ref, box] as const;
-}
-
 export function DesertMap({ modules, lessons, stops, now, circled, onCircle, onSetOff, extra, friend, t }: {
   modules: MapModule[]; lessons: MapLesson[];
   /** The expedition's stops in route order (expeditionModel), and the index of the one where Pong is. */
@@ -89,16 +80,11 @@ export function DesertMap({ modules, lessons, stops, now, circled, onCircle, onS
 }) {
   const e = t.exp;
   const prefs = useDevicePrefs();
-  const [failed, setFailed] = useState(false), [ready, setReady] = useState(false), [paused, setPaused] = useState(false);
-  const fallback = prefs.lite || prefs.reducedMotion || failed;
-  const [anchors, setAnchors] = useState<ChartAnchor[]>([]);
-  const [riding, setRiding] = useState('');
   const [cameraMode, setCameraMode] = useState<'pan' | 'rotate'>('pan');
-  const host = useRef<HTMLDivElement>(null), runtime = useRef<ChartScene | null>(null);
-  const drag = useVoyageDrag(runtime, cameraMode);
   const [stage, box] = useBox<HTMLDivElement>();
   const place = (value: DesertPlace) => t.desertPlaces[value];
-  const stopWords = (state: StopState) => state === 'done' ? e.stopDone : state === 'now' ? e.stopNow : state === 'behind' ? e.stopBehind : e.stopAhead;
+  // The words follow the map's own state, so a stop with every lesson shut says "Locked" (gate MAP fix 1).
+  const stopWords = (stop: ExpeditionStop) => mapWords(stop, { done: e.stopDone, now: e.stopNow, behind: e.stopBehind, ahead: e.stopAhead, locked: t.stateLocked });
   // The 3D desert's islands, one per module: its place's model and a flag (done, where Pong is, ahead).
   const units = useMemo(() => chartUnits(modules, lessons).map(unit => {
     const stop = stops.find(each => each.module.id === unit.id);
@@ -106,37 +92,11 @@ export function DesertMap({ modules, lessons, stops, now, circled, onCircle, onS
     const { models, flag } = desertLook(stop.place, { done: unit.state === 'done', current: unit.current });
     return { ...unit, cluster: models, flag, ground: 'sand' as const };
   }), [modules, lessons, stops]);
-  const view = useMemo<ChartView>(() => ({ units, selected: riding, path: [] }), [units, riding]);
-  const currentView = useRef(view); currentView.current = view;
-  const arrive = useRef(onSetOff); arrive.current = onSetOff;
-  const ridingTo = useRef(''); ridingTo.current = riding;
-  const unitsKey = units.map(unit => `${unit.id}:${unit.state}:${unit.current}`).join('|');
-  useEffect(() => {
-    if (fallback || !host.current || typeof window.requestAnimationFrame !== 'function') return;
-    let cancelled = false; setReady(false);
-    void import('./scene').then(({ mountChart }) => {
-      if (cancelled || !host.current) return;
-      runtime.current = mountChart(host.current, friend, currentView.current, () => { if (!cancelled) setReady(true); },
-        () => { if (!cancelled) setFailed(true); }, points => { if (!cancelled) setAnchors(points); },
-        id => { if (!cancelled && id && id === ridingTo.current) arrive.current(id); }, { paper: false, freeNavigation: true, desert: true });
-    }).catch(() => { if (!cancelled) setFailed(true); });
-    return () => { cancelled = true; runtime.current?.dispose(); runtime.current = null; };
-  }, [fallback, friend, unitsKey]);
-  useEffect(() => { runtime.current?.update(view); }, [view]);
-  useEffect(() => { runtime.current?.setPaused(paused); }, [paused, ready]);
-  // A ride that never reports its arrival (a paused or slow scene) still opens the place's lessons.
-  useEffect(() => {
-    if (!riding) return;
-    const late = window.setTimeout(() => arrive.current(riding), 4000);
-    return () => window.clearTimeout(late);
-  }, [riding]);
-  const setOff = () => {
-    if (!circled) return;
-    if (fallback || !ready) { onSetOff(circled); return; }
-    if (riding === circled) { onSetOff(circled); return; }
-    setRiding(circled);
-  };
-  const overview = () => { setRiding(''); runtime.current?.resetCamera(); };
+  const { host, runtime, fallback, ready, anchors, riding, paused, setPaused, go, overview } = useChartScene({
+    off: prefs.lite || prefs.reducedMotion, friend, units, options: { paper: false, freeNavigation: true, desert: true }, onArrive: onSetOff,
+  });
+  const drag = useVoyageDrag(runtime, cameraMode);
+  const setOff = () => go(circled);
 
   const aspect = box.height > 0 ? box.width / box.height : 1.6;
   // The island's size on the 2D map (desert-map.css uses the same numbers): a sign stands on its top edge.
@@ -168,8 +128,20 @@ export function DesertMap({ modules, lessons, stops, now, circled, onCircle, onS
   // A full sign that would cover another stands short (the circled one and Pong's stay full): measured on the stage
   // whenever its size, the signs' places, the circled one or the language change.
   const spots = stops.map((stop, index) => ({ stop, at: signAt(stop, index) }));
-  const signKey = `${box.width}x${box.height}|${chosen?.module.id}|${t.setOff}|${spots.map(({ at }) => at ? `${Math.round(at.x)},${Math.round(at.y)}` : '-').join(' ')}`;
-  const short = useShortStops(stage, signKey, [chosen?.module.id ?? '', nowStop?.module.id ?? ''], showSigns && !compact);
+  const keep: KeepClear[] = stops.flatMap((stop, index) => {
+    if (fallback || !ready) {
+      if (!box.width || !box.height) return [];
+      const at = flat[index]!, dx = island * .36 / box.width * 100, dy = island * .36 / box.height * 100;
+      return [{ id: stop.module.id, box: { left: at.x - dx, right: at.x + dx, top: at.y - dy, bottom: at.y + dy } }];
+    }
+    const anchor = anchors.find(each => each.id === stop.module.id);
+    if (!anchor) return [];
+    const cx = anchor.cx ?? anchor.x, cy = anchor.cy ?? anchor.y, bottom = anchor.y - 3, half = Math.max(2, bottom - cy);
+    return [{ id: stop.module.id, box: { left: cx - (anchor.w ?? 12) / 2, right: cx + (anchor.w ?? 12) / 2, top: cy - half, bottom } }];
+  });
+  const signKey = JSON.stringify([box, chosen?.module.id, compact,
+    spots.map(({ stop, at }) => [stop.module.id, at, place(stop.place), stop.topic, stop.done, stop.total, stopWords(stop)]), keep]);
+  const short = useShortStops(stage, signKey, [chosen?.module.id ?? '', nowStop?.module.id ?? ''], showSigns, keep);
 
   const stageBody = <div className="desert-map-stage" ref={stage} data-mode={fallback ? 'flat' : '3d'} data-ready={ready || undefined}>
     {!fallback && <div ref={host} className="kit-map-fill desert-map-canvas" data-navigation={cameraMode} aria-hidden="true" {...drag}/>}
@@ -177,13 +149,13 @@ export function DesertMap({ modules, lessons, stops, now, circled, onCircle, onS
       <MapTrail points={flat} walked={now} aspect={aspect}/>
       {stops.map((stop, index) => <img key={stop.module.id} className="desert-map-island" data-state={mapState(stop)} src={placePicture(stop.place)} alt=""
         width={256} height={256} draggable={false} style={{ left: `${flat[index]!.x}%`, top: `${flat[index]!.y}%`, width: `${island}px` }}/>)}
-      {here && <YouAreHere x={here.x} y={here.y} label={t.pongHere} compact={compact} picture={<img src={PONG_PORTRAIT} alt="" width={40} height={40}/>}/>}
+      {here && <YouAreHere x={here.x} y={here.y} label={t.pongHere} compact={compact} keep={keep} picture={<img src={PONG_PORTRAIT} alt="" width={40} height={40}/>}/>}
     </div>}
     {showSigns && spots.map(({ stop, at }) => {
       if (!at) return null;
       const state = mapState(stop);
-      return <MapStop key={stop.module.id} stopId={stop.module.id} x={at.x} y={at.y} align={short?.get(stop.module.id)?.align ?? stopAlign(at.x)} lift={short?.get(stop.module.id)?.lift} pin={short?.get(stop.module.id)?.pin} number={stop.number} place={place(stop.place)} topic={stop.topic}
-        count={t.doneOf(stop.done, stop.total)} state={state} stateLabel={`${stopWords(stop.state)}. ${stop.topic}. ${t.doneOf(stop.done, stop.total)}`}
+      return <MapStop key={stop.module.id} stopId={stop.module.id} x={at.x} y={at.y} align={short?.get(stop.module.id)?.align ?? stopAlign(at.x)} lift={short?.get(stop.module.id)?.lift} shiftX={short?.get(stop.module.id)?.shiftX} number={stop.number} place={place(stop.place)} topic={stop.topic}
+        count={t.doneOf(stop.done, stop.total)} state={state} stateLabel={stopWords(stop)}
         mark={state === 'done' ? <Check strokeWidth={3}/> : state === 'locked' ? <Lock/> : undefined}
         pressed={stop.module.id === chosen?.module.id} compact={compact || short?.has(stop.module.id)} onSelect={() => onCircle(stop.module.id)}/>;
     })}
@@ -202,8 +174,8 @@ export function DesertMap({ modules, lessons, stops, now, circled, onCircle, onS
     bar={chosen && <SetOffBar picture={<img src={placePicture(chosen.place)} alt="" width={48} height={48}/>}
       place={e.stopName(chosen.number, place(chosen.place))} detail={`${chosen.topic} · ${t.doneOf(chosen.done, chosen.total)}`}
       action={t.setOff} actionIcon={<ArrowRight/>} onAction={setOff} extra={extra}/>}
+    navigationHint={!fallback && ready ? <p className="desert-map-hint">{cameraMode === 'pan' ? t.mapPanHint : t.mapRotateHint}</p> : undefined}
     tools={!fallback && ready ? <>
-      <p className="desert-map-hint">{cameraMode === 'pan' ? t.mapPanHint : t.mapRotateHint}</p>
       <div className="course-map-tools"><div className="course-map-modes" role="group" aria-label={t.mapControls}>
         <button type="button" aria-pressed={cameraMode === 'pan'} onClick={() => setCameraMode('pan')}><Hand size={18} aria-hidden="true"/>{t.mapMove}</button>
         <button type="button" aria-pressed={cameraMode === 'rotate'} onClick={() => setCameraMode('rotate')}><Orbit size={18} aria-hidden="true"/>{t.mapRotate}</button>
@@ -213,7 +185,7 @@ export function DesertMap({ modules, lessons, stops, now, circled, onCircle, onS
       const state = mapState(stop);
       return <PlaceCard key={stop.module.id} picture={<img src={placePicture(stop.place)} alt="" width={48} height={48}/>}
         title={`${stop.number} · ${place(stop.place)} · ${stop.topic}`} count={t.doneOf(stop.done, stop.total)} state={state}
-        stateLabel={stopWords(stop.state)} pressed={stop.module.id === chosen?.module.id} onSelect={() => onCircle(stop.module.id)}/>;
+        stateLabel={stopWords(stop)} pressed={stop.module.id === chosen?.module.id} onSelect={() => onCircle(stop.module.id)}/>;
     })}</PlaceCardRow>}
   />;
 }

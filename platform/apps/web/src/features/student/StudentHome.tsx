@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 import { Link as MapLink, useSearchParams } from 'react-router';
 import { LearnerLink as Link } from './LearnerLink';
-import { IslandChart, LessonPath } from './chart/IslandChart';
+import { LessonPath } from './chart/IslandChart';
+import { ModuleSea } from './chart/ModuleSea';
 import { CourseDestinations } from './chart/CourseDestinations';
 import { CourseChart } from './chart/CourseChart';
 import { pageLook } from '@algorithmics/stage3d';
@@ -88,7 +89,7 @@ function CourseMapView() {
         <span className="course-selected-title">{course.title[auth.locale] || course.title.en}</span>
       </nav>
       {desert && <HkicoExpedition key={course.id} modules={modules} lessons={source} classId={classId} courseId={course.id} courseSlug={course.slug} unit={activeModule || ''} kind={courseId => playerKind(map, courseId)} learner={auth.session?.user.id ?? ''} locale={auth.locale} friend={friend} t={t}/>}
-      {!desert && !activeModule && <IslandChart key={course.id} modules={modules} lessons={source} active="" classId={classId} courseId={course.id} courseSlug={course.slug} learner={auth.session?.user.id ?? ''} locale={auth.locale} friend={friend} t={t}/>}
+      {!desert && !activeModule && <ModuleSea key={course.id} modules={modules} lessons={source} classId={classId} courseId={course.id} learner={auth.session?.user.id ?? ''} locale={auth.locale} friend={friend} t={t} kind={courseId => playerKind(map, courseId)}/>}
       {unitView && <section className="course-map-unit" aria-labelledby="unit-heading">
         <h2 ref={heading} tabIndex={-1} id="unit-heading">{unitTitle(activeModule)}</h2>
         <dl className="course-map-counts">

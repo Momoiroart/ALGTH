@@ -64,9 +64,12 @@ describe('the desert map (MAP)', () => {
   });
   it('keeps every word in i18n and every motion behind the calm switches', () => {
     const source = readFileSync(new URL('./DesertMap.tsx', import.meta.url), 'utf8');
-    expect(source).toContain('const fallback = prefs.lite || prefs.reducedMotion || failed;');
-    // A ride that never reports its arrival still opens the place's lessons.
-    expect(source).toContain('window.setTimeout(() => arrive.current(riding), 4000)');
+    expect(source).toContain('off: prefs.lite || prefs.reducedMotion');
+    // Both maps use the same failure fallback and deduplicated late arrival.
+    const lifecycle = readFileSync(new URL('./useChartScene.ts', import.meta.url), 'utf8');
+    expect(lifecycle).toContain('const fallback = off || failed;');
+    expect(lifecycle).toContain('window.setTimeout(() => landing.current.land(riding), 4000)');
+    expect(lifecycle).toContain('window.clearTimeout(late)');
     // No words typed between tags: every label comes from t.
     expect(source).not.toMatch(/>[A-Za-z][A-Za-z ,.!']*<\//);
     const css = readFileSync(new URL('./desert-map.css', import.meta.url), 'utf8');

@@ -27,13 +27,13 @@
 .island-chart ::selection{background:#244e5a;color:#fff9eb}
 .island-course-map.course-map{grid-template-columns:minmax(0,1fr)}.island-course-map .course-map-side{position:static}.island-course-map .course-map-class{max-width:380px}.island-course-map #unit-heading{scroll-margin-top:110px}
 .course-map-practice{margin:24px 0;border-top:1px solid var(--color-border);padding-top:16px}
-.course-map-practice>summary{min-height:44px;padding:10px 0;box-sizing:border-box;color:var(--color-primary);font-weight:750;cursor:pointer}
+.course-map-practice>summary{min-height:48px;padding:10px 0;box-sizing:border-box;color:var(--color-primary);font-weight:750;cursor:pointer}
 .course-map-practice>summary:focus-visible{outline:3px solid var(--color-primary);outline-offset:4px}
 @container(max-width:850px){.island-route ol{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}}
 @container(max-width:500px){.island-route ol{grid-template-columns:minmax(0,1fr);gap:24px}.island-caption{padding:20px}.module-illustration{aspect-ratio:1.5}.island-chart>header>svg{width:28px}}
 @media(forced-colors:active){.island-stop{border:1px solid CanvasText}.module-progress-track{border:1px solid CanvasText}.module-progress-track>span{background:Highlight}}
 .course-selection-bar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;margin-bottom:20px}
-.course-back{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:4px 18px 4px 4px;border:2px solid var(--color-primary);border-radius:999px;background:var(--color-primary-soft);color:var(--color-primary);font-weight:800;text-decoration:none;transition:background-color .15s ease,transform .15s ease}
+.course-back{display:inline-flex;align-items:center;gap:10px;min-height:48px;box-sizing:border-box;padding:4px 18px 4px 4px;border:2px solid var(--color-primary);border-radius:999px;background:var(--color-primary-soft);color:var(--color-primary);font-weight:800;text-decoration:none;transition:background-color .15s ease,transform .15s ease}
 .course-back-icon{display:grid;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--color-primary);color:var(--color-on-primary)}
 .course-back:hover{background:var(--color-surface)}
 .course-back:active{transform:scale(.98)}
@@ -137,9 +137,12 @@
 .course-map-canvas[data-navigation=pan]{touch-action:pan-y}
 .course-map-tools{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:flex-end}
 .course-map-modes{display:flex;gap:4px}
-.course-map-modes button{display:flex;align-items:center;gap:6px;min-height:44px;padding:8px 12px;border:1px solid #567579;border-radius:8px;background:#fff8e9;color:#244b50;cursor:pointer}
-.course-map-modes button[aria-pressed=true]{background:#244b50;color:#fff8e9}
-.course-map-modes button:focus-visible{outline:3px solid var(--color-primary,#6341b0);outline-offset:2px}
+.course-map-modes button{display:flex;align-items:center;gap:6px;min-height:48px;padding:8px 12px;border:1px solid var(--color-input-border);border-radius:var(--radius-control);background:var(--color-surface);color:var(--color-ink);cursor:pointer}
+.course-map-modes button[aria-pressed=true]{background:var(--color-primary);color:var(--color-on-primary)}
+.course-map-modes button:focus-visible{outline:var(--focus-width) solid var(--color-focus);outline-offset:var(--focus-offset)}
+/* Map targets are 48 px; do not enlarge the separate lesson-stage camera strip. */
+.kit-map .voyage-camera-controls button{width:48px;height:48px;border-radius:var(--radius-control);color:var(--color-ink)}
+.kit-map .voyage-camera-controls button:hover{background:var(--color-primary-soft)}
 .course-chart .module-voyage-world,.module-navigation-chart .module-voyage-world{--voyage-tools-height:132px}
 .course-chart .sea-map-ink,.module-navigation-chart .sea-map-ink{bottom:var(--voyage-tools-height)}
 @container(max-width:500px){.course-chart .module-voyage-world,.module-navigation-chart .module-voyage-world{--voyage-tools-height:196px}.course-map-tools{align-self:stretch;justify-content:space-between;gap:8px}.course-map-tools .voyage-camera-controls{margin-left:auto}}

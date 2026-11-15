@@ -36,13 +36,18 @@ describe('grouped stops (20a)', () => {
     expect(unitPositions(units).map(({ x, z }) => ({ x, z }))).toEqual(atlasPositions(4));
     expect(unitPositions(units).every(spot => spot.scale === 1)).toBe(true);
   });
-  it('puts one group on one shared slot, smaller and apart, and leaves the others their own slots', () => {
-    const spots = unitPositions([{}, { group: 'hkico' }, {}, { group: 'hkico' }, { group: 'hkico' }]);
-    const atlas = atlasPositions(3);
-    expect(spots[0]!.slot).toEqual(atlas[0]); expect(spots[1]!.slot).toEqual(atlas[1]); expect(spots[2]!.slot).toEqual(atlas[2]);
+  it('keeps one shared desert island but gives each place its own berth, away from sea courses', () => {
+    const units = [{}, { group: 'hkico' }, {}, { group: 'hkico' }, { group: 'hkico' }];
+    const spots = unitPositions(units);
     expect(spots[3]!.slot).toBe(spots[1]!.slot); expect(spots[4]!.slot).toBe(spots[1]!.slot);
+    expect(spots[0]!.slot).not.toEqual(spots[1]!.slot); expect(spots[2]!.slot).not.toEqual(spots[1]!.slot);
     expect([1, 3, 4].every(index => spots[index]!.scale === GROUP_SCALE)).toBe(true);
-    expect(new Set([1, 3, 4].map(index => `${spots[index]!.x}:${spots[index]!.z}`)).size).toBe(3);
+    expect(GROUP_SCALE).toBeGreaterThanOrEqual(.8);
+    expect([spots[1]!.x, spots[3]!.x, spots[4]!.x]).toEqual([-10, 0, 10]);
+    expect(spots[1]!.z).toBe(spots[3]!.z); expect(spots[3]!.z).toBe(spots[4]!.z);
+    expect(Math.abs(spots[0]!.z - spots[1]!.z)).toBeGreaterThanOrEqual(14);
+    expect(Math.abs(spots[2]!.z - spots[1]!.z)).toBeGreaterThanOrEqual(14);
+    expect(unitPositions(units, 3, 3)).toEqual(unitPositions(units, 3, 1));
     expect(unitPositions([{ group: 'solo' }])[0]!.scale).toBe(1);
   });
 });
