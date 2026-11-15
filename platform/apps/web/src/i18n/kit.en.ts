@@ -38,6 +38,7 @@ export const kitEn = {
     p4f: { name: 'P4-f · Pay preview', what: 'What the class will pay, from the pay rules (SalaryRevision). The kit never works out a rate. With no rule it shows no number at all and says what to do.' },
     p4g: { name: 'P4-g · Clash warning', what: 'Sits right under the choice that causes it: what clashes, on which day, with which class, and one button out. Pick Teacher B to see it.' },
     p4h: { name: 'P4-h · Done screen', what: 'The class is made: a tick that lands, what was made, and the next step first: a big Add pupils button.' },
+    p4i: { name: 'P4-i · Boxes to fill', what: 'A name to type, a day picked from the device calendar and shown the reader\'s way, and a code the system made with a Copy button that says it worked.' },
   },
   demo: {
     sceneLabel: 'A small boat sails to the island',
@@ -139,6 +140,19 @@ export const kitEn = {
       doneNext: 'Next, add the pupils. Each one gets a username to sign in with.',
       addPupils: 'Add pupils', openClass: 'Open the class', another: 'Make another class',
       replay: 'Show the done screen again',
+      // P4-i: the boxes for GPT's P4·B screens (synthetic class; the code is made up).
+      fields: {
+        locale: 'en',
+        name: 'Class name', needed: '(needed)', nameHelp: 'Teachers and parents see this name.',
+        namePlaceholder: 'Saturday Python Start', nameSample: 'Saturday Python Start',
+        nameError: 'Give the class a name, for example Saturday Python Start.',
+        start: 'First class', startPick: 'Pick the first class day', startPlaceholder: 'Pick a day',
+        startHelp: 'The class repeats each week from this day.',
+        code: 'Class code', codeValue: 'PYS-SAT-26B', codeHelp: 'The system made this code. Teachers use it to find the class.',
+        copy: 'Copy', copyName: 'Copy the class code', copied: 'Class code copied',
+        failed: 'This device would not copy. The code is selected: press Ctrl+C to copy it.',
+        showEmpty: 'Show: name left empty', showFilled: 'Show: name filled in',
+      },
     },
   },
 };

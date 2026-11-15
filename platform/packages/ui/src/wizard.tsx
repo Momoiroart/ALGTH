@@ -7,7 +7,7 @@
 // card header, campus chips, course cards with a kicker, Save draft + status + a big Continue), GPT's `cw-*` screen and
 // Relief's gate notes P4 aa3525ae / b8e9dcd0 (names never display:none, token type, control radius 14, dark-safe pills).
 // The landing step reuses the lesson stepper's 420 ms elastic curve (03-motion-texture 1); rebuilt, no outside code.
-import { createContext, useContext, useEffect, useId, useRef } from 'react';
+import { createContext, useContext, useEffect, useId, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import './wizard.css';
 
@@ -34,12 +34,14 @@ export interface StepRailProps {
   doneIcon: ReactNode;
   /** Given: a done step is a button that goes back to it. A step ahead is never a button (finish this one first). */
   onGo?: (key: string) => void;
+  /** While the class is being made: the done steps stay buttons on screen but cannot be pressed (gate P4 kit 1). */
+  disabled?: boolean;
 }
 /** The card's header: one cell per step, a numbered circle and the name. Done = a tick on a soft circle, now = a filled
  * circle that lands on the elastic curve and a bar under the cell, ahead = an outlined number. Up to 1024 px "Step 2
  * of 4" moves to its own line above the cells (read once: the copy on the step stays for a screen reader, the line
  * above is hidden from it); under 760 px the cells go two by two with every name on screen. */
-export function StepRail({ label, steps, count, doneIcon, onGo }: StepRailProps) {
+export function StepRail({ label, steps, count, doneIcon, onGo, disabled }: StepRailProps) {
   return <nav className="kit-wz-rail" aria-label={label}>
     <p className="kit-wz-rail-count" aria-hidden="true">{count}</p>
     <ol className="kit-wz-steps" style={{ ['--kit-wz-count' as string]: steps.length }}>
@@ -55,7 +57,7 @@ export function StepRail({ label, steps, count, doneIcon, onGo }: StepRailProps)
         </>;
         return <li className="kit-wz-step" key={step.key} data-state={step.state} aria-current={step.state === 'now' ? 'step' : undefined}>
           {step.state === 'done' && onGo
-            ? <button type="button" className="kit-wz-step-go" onClick={() => onGo(step.key)}>{inner}</button>
+            ? <button type="button" className="kit-wz-step-go" disabled={disabled} onClick={() => onGo(step.key)}>{inner}</button>
             : <span className="kit-wz-step-go">{inner}</span>}
         </li>;
       })}
@@ -98,16 +100,18 @@ export interface ChoiceGroupProps {
 /** A fieldset with its question as the legend: chips in a wrapping row, cards in a grid, or the four mode cards. */
 export function ChoiceGroup({ legend, name, multiple = false, layout, tick, hint, invalid = false, problemId, problem, children }: ChoiceGroupProps) {
   const hintId = useId();
+  // The group's own problem line always has its own id, so it never shares one with an outside ClashWarning that
+  // `problemId` names (gate P4 kit 9); the choices read both.
   const ownProblemId = useId();
-  const problemRef = problem ? problemId ?? ownProblemId : problemId;
-  const describedBy = [hint ? hintId : '', invalid && problemRef ? problemRef : ''].filter(Boolean).join(' ') || undefined;
+  const describedBy = [hint ? hintId : '', invalid && problem ? ownProblemId : '', invalid && problemId ? problemId : '']
+    .filter(Boolean).join(' ') || undefined;
   return <fieldset className="kit-wz-group" data-invalid={invalid || undefined}>
     <legend className="kit-wz-legend">{legend}</legend>
     {hint && <p className="kit-wz-hint" id={hintId}>{hint}</p>}
     <GroupContext.Provider value={{ name, multiple, tick, invalid, describedBy }}>
       <div className="kit-wz-options" data-layout={layout}>{children}</div>
     </GroupContext.Provider>
-    {invalid && problem && <p className="kit-wz-problem" id={problemRef}>{problem}</p>}
+    {invalid && problem && <p className="kit-wz-problem" id={ownProblemId}>{problem}</p>}
   </fieldset>;
 }
 
@@ -212,9 +216,19 @@ export function WizardButton({ variant, children, icon, iconAfter, big, type = '
     <span>{children}</span>
     {iconAfter && <span className="kit-wz-btn-icon" aria-hidden="true">{iconAfter}</span>}
   </>;
-  if (href) return <a className="kit-wz-btn" data-variant={variant} data-big={big || undefined} href={href}>{inner}</a>;
-  return <button className="kit-wz-btn" data-variant={variant} data-big={big || undefined} type={type}
-    disabled={disabled || busy} aria-busy={busy || undefined} onClick={onClick}>{inner}</button>;
+  // Busy keeps the button in the tab order (aria-disabled, never native disabled), so focus stays on it while the class is
+  // being made instead of dropping to the page (gate P4 kit 4). A press while busy or disabled does nothing.
+  const blocked = Boolean(disabled || busy);
+  const press = blocked ? undefined : onClick;
+  if (href) {
+    // A link cannot be disabled natively: while blocked it loses its href and says so (gate P4 kit 9).
+    if (blocked) return <a className="kit-wz-btn" data-variant={variant} data-big={big || undefined} role="link" tabIndex={0}
+      aria-disabled="true" aria-busy={busy || undefined}>{inner}</a>;
+    return <a className="kit-wz-btn" data-variant={variant} data-big={big || undefined} href={href} onClick={press}>{inner}</a>;
+  }
+  return <button className="kit-wz-btn" data-variant={variant} data-big={big || undefined} type={busy ? 'button' : type}
+    disabled={(disabled && !busy) || undefined} aria-disabled={busy || undefined} aria-busy={busy || undefined}
+    onClick={press}>{inner}</button>;
 }
 
 export interface WizardNavProps {
@@ -226,8 +240,9 @@ export interface WizardNavProps {
   save?: ReactNode;
   /** What is done and what is missing, in words with a picture ("Step 1 is filled in"); read out when it changes. */
   status?: ReactNode;
-  /** 'missing' when the status says what is still needed ("Pick at least one day"): the look tone, not the done green. */
-  statusTone?: 'ok' | 'missing';
+  /** 'missing' when the status says what is still needed ("Pick at least one day"): the look tone, not the done green.
+   * 'busy' while the class is being made ("Making the class…"): plain ink, read out like the others. */
+  statusTone?: 'ok' | 'missing' | 'busy';
   /** Stays at the foot of the screen while the step scrolls (the page scrolls, never an inner box). */
   sticky?: boolean;
 }
@@ -237,7 +252,7 @@ export function WizardNav({ back, next, save, status, statusTone = 'ok', sticky 
   return <div className="kit-wz-nav" data-sticky={sticky || undefined}>
     {(save || status) && <div className="kit-wz-nav-side">
       {save}
-      <p className="kit-wz-status" role="status" data-tone={statusTone === 'missing' ? 'missing' : undefined}>{status}</p>
+      <p className="kit-wz-status" role="status" data-tone={statusTone === 'ok' ? undefined : statusTone}>{status}</p>
     </div>}
     <div className="kit-wz-nav-main">{back}{next}</div>
   </div>;
@@ -250,12 +265,15 @@ export interface WizardFrameProps {
   children: ReactNode;
   /** The WizardNav: the card's footer. */
   nav: ReactNode;
+  /** While the class is being made: the step's questions cannot be changed (inert) and the card says it is busy. Pass
+   * `disabled` to the StepRail and `busy` / `disabled` to the footer buttons too (gate P4 kit 1). */
+  busy?: boolean;
 }
 /** The one card a step lives in (w11-wizard): the rail on top, the step's questions, the footer at the foot. */
-export function WizardFrame({ rail, children, nav }: WizardFrameProps) {
-  return <div className="kit-wz-frame">
+export function WizardFrame({ rail, children, nav, busy }: WizardFrameProps) {
+  return <div className="kit-wz-frame" aria-busy={busy || undefined}>
     {rail}
-    <div className="kit-wz-body">{children}</div>
+    <div className="kit-wz-body" inert={busy || undefined}>{children}</div>
     {nav}
   </div>;
 }
@@ -328,13 +346,16 @@ export interface PayPreviewProps {
    * at all, and neither does the source line. */
   missing?: ReactNode;
   icon?: ReactNode;
+  /** The heading level that fits the page (3 by default), like SummaryPanel (gate P4 kit 9). */
+  level?: 2 | 3 | 4;
 }
 /** The pay this class will cost, line by line with a total, and the rule it comes from. The kit never works out a rate:
  * the numbers come in written, and with no rule it says so instead of showing a number. */
-export function PayPreview({ title, lines, total, source, missing, icon }: PayPreviewProps) {
+export function PayPreview({ title, lines, total, source, missing, icon, level = 3 }: PayPreviewProps) {
   const id = useId();
+  const Heading = `h${level}` as 'h3';
   return <section className="kit-wz-pay" aria-labelledby={id}>
-    <h3 className="kit-wz-title" id={id}>{icon && <span className="kit-wz-btn-icon" aria-hidden="true">{icon}</span>}{title}</h3>
+    <Heading className="kit-wz-title" id={id}>{icon && <span className="kit-wz-btn-icon" aria-hidden="true">{icon}</span>}{title}</Heading>
     {missing
       ? <p className="kit-wz-pay-missing">{missing}</p>
       : <dl className="kit-wz-pay-list">
@@ -363,11 +384,14 @@ export interface ClashWarningProps {
   /** The way out, as a button or link ("Pick another room"). */
   fix?: ReactNode;
   icon: ReactNode;
+  /** True only when the clash has just appeared after a pick: then it is read out at once (role=alert). A clash already
+   * on screen when the step opens is not shouted; the choice reads it through `problemId` (gate P4 kit 5). */
+  announce?: boolean;
 }
 /** A clash, right beside the choice that causes it: what clashes, on which meeting, with what, and the way out. Never
  * "see the notes above". */
-export function ClashWarning({ id, title, meeting, cause, fix, icon }: ClashWarningProps) {
-  return <div className="kit-wz-clash" id={id} role="alert">
+export function ClashWarning({ id, title, meeting, cause, fix, icon, announce }: ClashWarningProps) {
+  return <div className="kit-wz-clash" id={id} role={announce ? 'alert' : undefined}>
     <span className="kit-wz-clash-icon" aria-hidden="true">{icon}</span>
     <div className="kit-wz-clash-body">
       <p className="kit-wz-clash-title">{title}</p>
@@ -396,7 +420,8 @@ export interface ConfirmationProps {
 export function Confirmation({ icon, title, line, details, actions, focusOnShow = true }: ConfirmationProps) {
   const id = useId();
   const heading = useRef<HTMLHeadingElement>(null);
-  useEffect(() => { if (focusOnShow) heading.current?.focus({ preventScroll: false }); }, [focusOnShow]);
+  // preventScroll: the done screen replaces the step in place, so the page must not jump (gate P4 kit 9).
+  useEffect(() => { if (focusOnShow) heading.current?.focus({ preventScroll: true }); }, [focusOnShow]);
   return <section className="kit-wz-done" aria-labelledby={id}>
     <span className="kit-wz-done-badge" aria-hidden="true">{icon}</span>
     <h2 className="kit-wz-done-title" id={id} ref={heading} tabIndex={-1}>{title}</h2>
@@ -404,4 +429,164 @@ export function Confirmation({ icon, title, line, details, actions, focusOnShow 
     {details && <div className="kit-wz-done-details">{details}</div>}
     <div className="kit-wz-done-actions">{actions}</div>
   </section>;
+}
+
+/* ------------------------------------------------------------------ fields (gate P4 kit 8: t1 start date, w11 name + code) */
+// A session's length needs no field of its own: it is a ChoiceGroup of chips ("60 min", "90 min", "120 min"), as the
+// t1 mock's select would be, without a drop-down.
+
+/** A date written for the reader in the page language: "15 Nov 2026" (en) or "15 พ.ย. 2569" (th, Buddhist year, the same
+ * Intl form the staff screens use). Takes an ISO day ("2026-11-15"); anything else gives "". */
+export function formatKitDate(iso: string, locale: string): string {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso)) return '';
+  const day = new Date(`${iso}T00:00:00Z`);
+  if (Number.isNaN(day.getTime())) return '';
+  const tag = locale.toLowerCase().startsWith('th') ? 'th-TH' : 'en-GB';
+  return new Intl.DateTimeFormat(tag, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' }).format(day);
+}
+
+interface FieldShellProps {
+  id: string;
+  label: string;
+  requiredLabel?: string;
+  helpId: string;
+  help?: ReactNode;
+  errorId: string;
+  error?: ReactNode;
+  errorIcon?: ReactNode;
+  children: ReactNode;
+  after?: ReactNode;
+}
+/** Label over the box, the help line under it, then the problem in words with a picture (never colour alone). */
+function FieldShell({ id, label, requiredLabel, helpId, help, errorId, error, errorIcon, children, after }: FieldShellProps) {
+  return <div className="kit-wz-field">
+    <label className="kit-wz-label" htmlFor={id}>{label}{requiredLabel && <span className="kit-wz-need">{requiredLabel}</span>}</label>
+    {children}
+    {help && <p className="kit-wz-help" id={helpId}>{help}</p>}
+    {error && <p className="kit-wz-field-error" id={errorId}>{errorIcon && <span aria-hidden="true">{errorIcon}</span>}<span>{error}</span></p>}
+    {after}
+  </div>;
+}
+function describe(helpId: string, help: unknown, errorId: string, error: unknown): string | undefined {
+  return [help ? helpId : '', error ? errorId : ''].filter(Boolean).join(' ') || undefined;
+}
+
+export interface TextFieldProps {
+  /** "Class name". */
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  /** A line under the box ("Parents see this name"). */
+  help?: ReactNode;
+  /** What is wrong and how to fix it ("Give the class a name"); the box turns the look colour and reads this. */
+  error?: ReactNode;
+  errorIcon?: ReactNode;
+  /** "(needed)": shown after the label, and the box is marked required. */
+  requiredLabel?: string;
+  onBlur?: () => void;
+  name?: string;
+  autoComplete?: string;
+  placeholder?: string;
+  maxLength?: number;
+}
+/** One line of text with its label, help and problem (w11 "Class Display Name"). 44 px tall, control radius 14. */
+export function TextField({ label, value, onChange, help, error, errorIcon, requiredLabel, onBlur, name, autoComplete = 'off', placeholder, maxLength }: TextFieldProps) {
+  const id = useId(); const helpId = useId(); const errorId = useId();
+  return <FieldShell id={id} label={label} requiredLabel={requiredLabel} helpId={helpId} help={help} errorId={errorId} error={error} errorIcon={errorIcon}>
+    <input className="kit-wz-box" id={id} type="text" value={value} name={name} autoComplete={autoComplete} placeholder={placeholder}
+      maxLength={maxLength} aria-required={requiredLabel ? true : undefined} aria-invalid={error ? true : undefined}
+      aria-describedby={describe(helpId, help, errorId, error)} onChange={event => onChange(event.target.value)} onBlur={onBlur} />
+  </FieldShell>;
+}
+
+export interface DateFieldProps {
+  /** "Start date". */
+  label: string;
+  /** The day as ISO ("2026-11-15"), or "" for none yet. */
+  value: string;
+  onChange: (iso: string) => void;
+  /** The page language ("th" / "en"): the box shows the day the way that reader writes it. */
+  locale: string;
+  /** The picker button's full name ("Pick the start date"). */
+  pickLabel: string;
+  /** The calendar picture on the picker button. */
+  icon: ReactNode;
+  /** Shown in the box before a day is picked ("Pick a day"). */
+  placeholder?: string;
+  help?: ReactNode;
+  error?: ReactNode;
+  errorIcon?: ReactNode;
+  requiredLabel?: string;
+  /** The first and last day that can be picked (ISO). */
+  min?: string;
+  max?: string;
+}
+/** A day (t1 "Start date"): the box shows it in the page language ("15 พ.ย. 2569"), and the device's own calendar opens
+ * from the box or from the 44 px button beside it, so the date is never typed in a foreign order. */
+export function DateField({ label, value, onChange, locale, pickLabel, icon, placeholder, help, error, errorIcon, requiredLabel, min, max }: DateFieldProps) {
+  const id = useId(); const helpId = useId(); const errorId = useId();
+  const native = useRef<HTMLInputElement>(null);
+  const open = () => {
+    const picker = native.current;
+    if (!picker) return;
+    try { picker.showPicker(); } catch { picker.focus(); picker.click(); }
+  };
+  return <FieldShell id={id} label={label} requiredLabel={requiredLabel} helpId={helpId} help={help} errorId={errorId} error={error} errorIcon={errorIcon}>
+    <div className="kit-wz-field-row">
+      <input className="kit-wz-box" id={id} type="text" readOnly data-pick="" value={formatKitDate(value, locale)} placeholder={placeholder}
+        aria-required={requiredLabel ? true : undefined} aria-invalid={error ? true : undefined}
+        aria-describedby={describe(helpId, help, errorId, error)} onClick={open}
+        onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown') { event.preventDefault(); open(); } }} />
+      <button type="button" className="kit-wz-icon-btn" aria-label={pickLabel} onClick={open}>
+        <span aria-hidden="true">{icon}</span>
+      </button>
+      <input ref={native} className="kit-wz-date-native" type="date" tabIndex={-1} aria-hidden="true" value={value} min={min} max={max}
+        onChange={event => onChange(event.target.value)} />
+    </div>
+  </FieldShell>;
+}
+
+export interface CodeFieldProps {
+  /** "Class code". */
+  label: string;
+  /** The code the system made ("SCR-SAT-26B"); it cannot be typed over. */
+  value: string;
+  help?: ReactNode;
+  /** The button's words ("Copy") and its full name ("Copy the class code"). */
+  copyLabel: string;
+  copyName?: string;
+  /** Said after a copy ("Copied"), and when the device would not copy (the code is then selected to copy by hand). */
+  copiedText: string;
+  failedText: string;
+  icon?: ReactNode;
+  copiedIcon?: ReactNode;
+}
+/** A code the system made (w11 "Generated Code"): read-only, in the code font, with a Copy button that says it worked. */
+export function CodeField({ label, value, help, copyLabel, copyName, copiedText, failedText, icon, copiedIcon }: CodeFieldProps) {
+  const id = useId(); const helpId = useId(); const errorId = useId();
+  const box = useRef<HTMLInputElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const [said, setSaid] = useState<'ok' | 'failed' | null>(null);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const tell = (tone: 'ok' | 'failed') => {
+    setSaid(tone);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setSaid(null), 4000);
+  };
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(value); tell('ok'); }
+    catch { box.current?.focus(); box.current?.select(); tell('failed'); }
+  };
+  return <FieldShell id={id} label={label} helpId={helpId} help={help} errorId={errorId}
+    after={<p className="kit-wz-field-said" role="status" data-tone={said === 'failed' ? 'failed' : undefined}>
+      {said && <>{said === 'ok' && copiedIcon && <span aria-hidden="true">{copiedIcon}</span>}<span>{said === 'ok' ? copiedText : failedText}</span></>}
+    </p>}>
+    <div className="kit-wz-field-row" data-stack="">
+      <input ref={box} className="kit-wz-box" id={id} type="text" readOnly data-code="" value={value} spellCheck={false}
+        aria-describedby={help ? helpId : undefined} onFocus={event => event.currentTarget.select()} />
+      <button type="button" className="kit-wz-btn" data-variant="outline" aria-label={copyName} onClick={() => { void copy(); }}>
+        {icon && <span className="kit-wz-btn-icon" aria-hidden="true">{icon}</span>}<span>{copyLabel}</span>
+      </button>
+    </div>
+  </FieldShell>;
 }

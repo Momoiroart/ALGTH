@@ -4,7 +4,7 @@ body.kit-page { margin: 0; background: var(--color-background); color: var(--col
 .kit-page :lang(th) { line-height: 1.7; }
 
 .kp-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 24px; align-items: start; max-width: 1440px; margin: 0 auto; padding: 32px 24px 16px; }
-.kp-title h1 { margin: 0 0 8px; font-family: var(--font-display); font-size: var(--type-h1); font-weight: 800; line-height: 1.35; }
+.kp-title h1 { margin: 0 0 8px; font-family: var(--font-display); font-size: var(--type-h1); font-weight: 800; line-height: 1.35; text-wrap: balance; }
 .kp-title p { max-width: 70ch; margin: 0; color: var(--color-muted); }
 .kp-header-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
 .kp-language { display: flex; gap: 4px; margin: 0; padding: 4px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); }
@@ -17,17 +17,18 @@ body.kit-page { margin: 0; background: var(--color-background); color: var(--col
 
 .kp-main { display: grid; gap: 48px; max-width: 1440px; margin: 0 auto; padding: 16px 24px 96px; }
 .kp-group { display: grid; gap: 24px; }
-.kp-group > h2 { margin: 0; padding-bottom: 8px; border-bottom: 2px solid var(--color-primary); font-family: var(--font-display); font-size: var(--type-h2); font-weight: 800; line-height: 1.35; }
+.kp-group > h2 { margin: 0; padding-bottom: 8px; border-bottom: 2px solid var(--color-primary); font-family: var(--font-display); font-size: var(--type-h2); font-weight: 800; line-height: 1.35; text-wrap: balance; }
 
 .kp-piece { display: grid; gap: 16px; padding: 24px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--card-shadow); scroll-margin-top: 16px; }
-.kp-piece-head h3 { margin: 0 0 4px; font-family: var(--font-display); font-size: var(--type-h2); font-weight: 800; line-height: 1.35; }
+.kp-piece-head h3 { margin: 0 0 4px; font-family: var(--font-display); font-size: var(--type-h2); font-weight: 800; line-height: 1.35; text-wrap: balance; }
 .kp-piece-head p { max-width: 62ch; margin: 0; text-wrap: pretty; color: var(--color-muted); }
 .kp-piece-body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start; }
 .kp-piece-body[data-wide] { grid-template-columns: minmax(0, 1fr); }
 .kp-piece-body[data-wide] .kp-refs ul { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
 .kp-ours { display: grid; gap: 12px; min-width: 0; padding: 16px; border-radius: var(--radius-card); background: var(--color-background); }
 .kp-tag { justify-self: start; margin: 0; padding: 2px 12px; border-radius: var(--radius-chip); background: var(--color-primary); color: var(--color-on-primary); font-weight: 800; line-height: 1.5; }
-.kp-tag-ref { background: var(--color-tag); color: var(--color-ink); }
+/* The cream tag stays cream in dark too, so its words use the fixed on-tag ink, never the theme's ink (kit gate P4 fix 7). */
+.kp-tag-ref { background: var(--color-tag); color: var(--color-on-tag); }
 .kp-refs { display: grid; gap: 12px; min-width: 0; }
 .kp-refs ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 .kp-refs figure { display: grid; gap: 6px; margin: 0; padding: 8px; border: 1px dashed var(--color-input-border); border-radius: var(--radius-control); }
@@ -70,7 +71,9 @@ body.kit-page { margin: 0; background: var(--color-background); color: var(--col
 /* P4: the staff group gaps its questions like the wizard body; the Change line is said politely under the summary. */
 .kp-wz-stack { gap: 28px; }
 .kp-wz-said { margin: 0; color: var(--color-ink); font-weight: 700; }
-.kp-wz-said:empty { display: none; }
+/* Empty: kept in the page (a live region must be there before it speaks) but out of sight (kit gate P4 fix 3). */
+.kp-wz-said:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.kp-wz-fields { display: grid; gap: 24px; max-width: 560px; }
 
 @media (max-width: 1100px) {
   .kp-piece-body { grid-template-columns: minmax(0, 1fr); }

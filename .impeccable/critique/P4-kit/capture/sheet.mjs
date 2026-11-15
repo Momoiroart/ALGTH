@@ -8,7 +8,7 @@ const tag = process.argv[2] ?? 'r4';
 const DIR = 'D:/prototype1/.worktrees/claude-t1-map/.impeccable/critique/P4-kit/capture/shots';
 const groups = {};
 for (const name of readdirSync(DIR)) {
-  const m = name.match(new RegExp(`^kit-(.+)-(\\d+x\\d+(?:z\\d+)?)-(en|th)-${tag}\\.png$`));
+  const m = name.match(new RegExp(`^kit-(.+)-(\\d+x\\d+(?:z\\d+)?d?)-(en|th)-${tag}\\.png$`));
   if (m) (groups[`${m[2]}-${m[3]}`] ??= []).push({ id: m[1], file: `${DIR}/${name}` });
 }
 const browser = await chromium.launch();

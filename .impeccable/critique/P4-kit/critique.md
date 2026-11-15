@@ -1,92 +1,98 @@
-# P4 + P4·B kit pieces · Impeccable critique + UI/UX Pro Max checklist, round 5 (Claude, 2026-11-15 09:05)
+# P4 + P4·B kit pieces · Impeccable critique + UI/UX Pro Max checklist, round 6 (Claude, 2026-11-15 13:41)
 
-Scope: Relief REQUEST 14 Nov 21:56, the P4 starting list. Branch `claude/t1-p4-kit` (worktree claude-t1-map, base 030e0bac).
-Kit page `http://127.0.0.1:5175/kit.html?lang=en|th` (no sign-in, no database). Score sheet: `score-sheet.md` (18 views).
+Scope: Relief gate `docs/design-library/notes/gate-P4kit-65702b18.md` (NEEDS WORK, fixes 1-11). Branch `claude/t1-p4-kit`
+(worktree claude-t1-map). Kit page `http://127.0.0.1:5175/kit.html?lang=en|th` (no sign-in, no database). Score sheet:
+`score-sheet.md` (24 views: 9 sizes + 110% zoom + dark 1440 + dark 390, EN and TH).
 
 ## 1. Plan match (problems first)
 
 - Not yet in a screen. The pieces sit on the kit page; the Class wizard screen (`cw-*`) is GPT's swap after Relief's PASS.
-  Until then the mock is only matched piece by piece.
 - Short laptops (1366×657, 1280×609, 110% zoom): the summary step is taller than the view. Whether Back / Make the class
   stays in view is the screen's job (sticky footer); not checked here.
 - Thai mode-card bodies wrap to 3 lines at 1366 and below (copy length; kept).
-- Tablet rail labels in Thai are small in 4 tabs (whole, not clipped).
-
-Pieces, all typed, exported from `@algth/ui`, unit-tested (`wizard.test.ts`) and on the kit page with the two mock pictures:
+- t1 "Start date" and "Session duration" and w11 "Class Display Name" and "Generated Code" now have pieces (P4-i, fix 8).
 
 | Id | Piece | Components |
 |---|---|---|
-| P4-a | Wizard frame + step rail | `WizardFrame`, `StepRail` (now / done / todo, done step goes back, "Step N of 4" line at 1024 and below, 2×2 on a phone) |
-| P4-b | Choice chips and cards | `ChoiceGroup`, `ChoiceChip`, `ChoiceCard` (no drop-downs; tick + thick edge, never colour alone) |
-| P4-c | Schedule mode cards | `ModeCard` × 4: Weekly, One day, Intensive, Flexible (picture, plain words, an example line) |
-| P4-d | Bold Back / Next | `WizardButton`, `WizardNav` (named for where they go; Save draft quiet; says what is missing; busy state) |
-| P4-e | Summary | `SummaryPanel` (every answer in words, a Change button per row) |
-| P4-f | Pay preview row | `PayPreview` (from the SalaryRevision rules only; no rule = says so, no number) |
-| P4-g | Clash warning | `ClashWarning` (right under its cause: who, when, which class, one fix button) |
-| P4-h | Done screen | `Confirmation` (tick lands, what was made, next step first) |
+| P4-a | Wizard frame + step rail | `WizardFrame` (new `busy`: aria-busy, body inert), `StepRail` (new `disabled`) |
+| P4-b | Choice chips and cards | `ChoiceGroup` (new `ownProblemId`, joined describedBy), `ChoiceChip`, `ChoiceCard` |
+| P4-c | Schedule mode cards | `ModeCard` × 4; duration now chips (`ChoiceChip` × 60 / 90 / 120 / 180 min) |
+| P4-d | Back / Next + footer | `WizardButton` (busy = aria-disabled + aria-busy, keeps focus; a blocked href renders role=link with no href), `WizardNav` (`statusTone` ok / missing / busy, status always in the page) |
+| P4-e | Summary | `SummaryPanel` |
+| P4-f | Pay preview | `PayPreview` (new `level` for its heading) |
+| P4-g | Clash warning | `ClashWarning` (new `announce`: role=alert only for a clash that appears after a pick) |
+| P4-h | Done screen | `Confirmation` (focus with preventScroll) |
+| P4-i | Boxes to fill (new) | `FieldShell`, `TextField`, `DateField` (picker button + the device calendar via showPicker; shown with `formatKitDate`, Thai Buddhist year), `CodeField` (read-only + Copy with copied / failed line) |
 
-Staff look: Forest Scholar Pine (`--color-primary` on the staff theme), 44 px targets (measured: 0 under 44), lucide
-icons passed in by the caller at stroke 1.75 (the kit page does this).
+## 2. Gate fixes 1-11
 
-## 2. Impeccable detector
+| # | Fix | Done | Measured |
+|---|---|---|---|
+| 1 | Rail + every footer button wait while busy | `StepRail disabled`, `WizardNav` busy disables Back and Save draft, `WizardFrame busy` makes the body inert | busy rail live 0, footer live 0, body inert true: all 24 views (`kit-facts-*-r6.json` p4a-4-busy.busyCheck) |
+| 2 | Busy said out loud | `.kit-wz-status` stays in the page when empty (visually hidden), busy writes "Making the class…" / Thai | status text present while busy: all 24 views |
+| 3 | `kp-wz-said` live region | same hidden-when-empty rule (`kit-page.css`) | file check |
+| 4 | Busy button keeps focus | aria-disabled + aria-busy, not `disabled` | focus stays on "Making the class…": all 24 views |
+| 5 | Clash alert on load | `ClashWarning announce`; the kit shows it on load with no live role | clashRoleOnLoad null: all 24 views |
+| 6 | Check icon stroke 2.5 | 1.75 (staff) | file check: no `strokeWidth={2` in kitPage.tsx |
+| 7 | Dark "Learned from" tag 1.09:1 | `--color-on-tag` with a dark pair (`tokens.css`) | tagRef 14.45:1 light and dark |
+| 8 | Missing fields | P4-i: TextField, DateField, CodeField; duration chips in P4-c | p4i + p4i-empty-copied shots; said / date / aria-invalid in facts |
+| 9 | API and motion | href button honest (no disabled link with an href); `ownProblemId`; PayPreview `level`; preventScroll true; `--ease-land` / `--duration-land` tokens replace the raw cubic-bezier | `wizard.test.ts` |
+| 10 | Wrong 44 px dot test | test now measures the 56 px step cell around the 32 px phone dot | `wizard.test.ts` |
+| 11 | Score sheet | 390×844 EN/TH and dark 1440 / 390 EN/TH rows added (24 rows) | `score-sheet.md` |
 
-- File scan `detector-r5.txt` (wizard.tsx, wizard.css, kitPage.tsx, kit-page.css): 0 anti-patterns; 2 advisory "bounce
-  easing" notes on the rail dot and done badge.
-- Live scan `detector-r5-live.json` (1280) and `detector-r5-live-390-th.json`: "nested cards" (69 at 1280, 16 at 390 TH)
-  and "cream palette".
+Also this round: short headings balance their lines (`text-wrap: balance` on the kit page and wizard headings), so the
+375 EN wraps the gate noted (p4f heading, p4g link, p4h replay) no longer leave one word alone.
+
+## 3. Impeccable detector
+
+- File scan `detector-r6.txt` (wizard.tsx, wizard.css, kitPage.tsx, kit-page.css): exit 0, no findings.
+- Live scan `detector-r6-live.txt` (1280, EN + TH, whole kit page): nested cards 142, cream palette 2, bounce easing 2,
+  shape-assembled illustration 10, repeating stripes 2.
 - Kept, with reasons:
-  - Nested cards: the mock `t1-wizard.png` puts a bordered, tinted details panel inside the wizard frame; the kit page
-    also wraps every piece in a gallery card (page chrome, not the piece).
+  - Nested cards: the mock `t1-wizard.png` puts a tinted details panel inside the wizard frame; the kit page wraps every
+    piece in a gallery card (page chrome, not the piece).
   - Cream palette: Sunlit Paper is the design.md background.
-  - Bounce: design.md sets the 420 ms elastic stepper.
-- Fixed this round: the problem line and the pay-missing note used a thick side stripe; now a full 1 px `--color-look`
-  border (test asserts no `border-inline-start`).
+  - Bounce: design.md sets the 420 ms elastic stepper (now through `--ease-land`).
+  - Shape-assembled illustration and repeating stripes: not P4. They are the S1 island scene, the P1 stage stand-in and
+    the MAP flat stand-ins elsewhere on the kit page (already gated in their own rounds).
 
-## 3. UI/UX Pro Max checklist
+## 4. UI/UX Pro Max checklist (24 views)
 
 | Rule | Result |
 |---|---|
-| color-contrast 4.5:1 | worst 5.29:1 (p4a-1 "Check and make"), all 18 views |
-| touch-target-size 44 staff | 0 under 44 px, all 18 views |
+| color-contrast 4.5:1 | 0 views under need, light and dark (facts worstContrast); kit tag 14.45:1 |
+| touch-target-size 44 staff | 0 under 44 px |
 | focus-states | 3 px outline on every control (`:focus-visible`) |
 | color-not-only | chosen = tick + thick edge; problems = icon + words |
-| multi-step-progress | rail shows now / done / todo and "Step N of 4"; done steps go back |
-| error-placement | missing-answer line next to the footer button; clash warning under its cause |
-| primary-action | one filled button per step |
-| loading-buttons | Make the class busy state, disabled with words |
-| horizontal-scroll | overflowX 0, all 18 views |
-| reduced-motion | animations off; press does not move (sec 4) |
-| no native select | 0 selects, all 18 views |
+| multi-step-progress | rail now / done / todo and "Step N of 4"; done steps go back; rail waits while busy |
+| loading-buttons | busy: aria-disabled + aria-busy, words in the button and the footer status, focus kept |
+| error-placement | name error under its box; missing day under the days; clash under its cause |
+| input-labels / helper text | every box has a visible label, a help line and a kept error line |
+| horizontal-scroll | overflowX 0 |
+| no native select | 0 selects |
+| reduced-motion | as round 5 (animations off; press does not move) |
 | number-tabular | pay figures tabular |
-| Thai line height | sec 4 |
-
-## 4. Thai and motion (`capture/thai.mjs`, `capture/shots/thai-motion-r5.json`, 1440, TH)
-
-- Thai text in the P4 pieces: first font Nunito (stack falls back to Sarabun for Thai), headings n10 at 1.7, controls
-  n54 at 1.7, body n43 at 1.35 to 1.7; line height "normal" 0; negative spacing 0.
-- One body item outside 1.65 to 1.80: "฿ 14,808" (p4f, 26 px, 1.35). ฿ is in the Thai Unicode block; this is the big
-  money figure, not Thai prose.
-- Reduced motion: animations running 0. 17 buttons keep a transform transition, but the press is set to `transform: none`;
-  measured by holding a button down: computed transform `none`. Colour changes remain (fade, allowed).
+| heading-line-balance | `text-wrap: balance` on short headings |
 
 ## 5. Code checks (KIT_GATE Lock 1)
 
-1. tsc 0 errors; ui vitest 280/280; web build exit 0.
+1. `tsc --noEmit` 0 errors; `packages/ui` vitest 289/289; web `src/dev` + `themeColors.test.ts` 37/37; `vite build` exit 0.
 2. Imports from `docs/design-library/reference/`: 0.
 3. No new dependency (React + CSS).
 4. React Bits: not applicable.
 5. Raw hex in wizard.tsx / wizard.css: 0.
-6. Reduced motion: present and measured (sec 4).
+6. Reduced motion: present.
 7. WebGL: not applicable.
 8. Outside packages: none.
-9. Outside / device calls: 0.
+9. Outside / device calls: the clipboard (Copy, on a press only) and the device date picker (`showPicker`, on a press only).
 
-Known, not from this branch: `themeColors.test.ts` has 2 failures already at base 030e0bac (kit page `.kp-map-flat`,
-MAP / P2 css).
-
-Not checked: motion clips (not recorded), dark theme.
+Dark: checked this round (1440 and 390, EN and TH). Not checked: motion clips (not recorded).
 
 ## 6. Craft tool output
 
-Playwright capture: `capture/kit.mjs` (17 states × 18 views, facts JSON per view), `capture/sheet.mjs` (one sheet per
-view), `capture/thai.mjs` (Thai + reduced motion). Pictures in `capture/shots/*-r5.*`.
+Playwright capture: `capture/kit.mjs <w> <h> <en|th> 5175 r6 [zoom] [light|dark]` (20 states per view, facts JSON per view,
+busy / clash / tag / field measures), `capture/sheet.mjs r6` (one sheet per view). Pictures in `capture/shots/*-r6.*`.
+
+Busy picture: taken at once while still busy (`stillBusy` measured). Busy lasts 900 ms on the kit page; 3 views
+(1920×1080 EN and TH, 390×844 dark TH) missed that window on the first run and were recaptured; all 24 now `stillBusy` = 2.
+Self-score: `score-sheet.md` round 6, 24 rows, each 90 or more, every sheet opened beside its mock.

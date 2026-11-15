@@ -11,15 +11,15 @@ import '@fontsource/sarabun/thai-400.css';
 import '@fontsource/sarabun/thai-700.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
 import {
-  ArrowLeft, ArrowRight, CalendarDays, Check, CircleAlert, CircleCheck, Eye, EyeOff, Flame, GraduationCap, Lightbulb, Lock, MapPin,
+  ArrowLeft, ArrowRight, CalendarDays, Check, CircleAlert, CircleCheck, Copy, Eye, EyeOff, Flame, GraduationCap, Hourglass, Lightbulb, Lock, MapPin,
   Pencil, Play, RotateCcw, Save, StepBack, StepForward, Sun, TriangleAlert, UserPlus, UserRound, Users, Wallet,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
-  ActionDock, ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, CodeLines, Confirmation, DockButton, DoorChoice, FaceCard,
+  ActionDock, ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, CodeField, CodeLines, Confirmation, DateField, DockButton, DoorChoice, FaceCard,
   IslandBadge, IslandSceneFrame, LessonSkeleton, LessonStepper, LessonTopBar, MapFrame, MapStop, MapTrail, ModeCard,
   OrbitalLoader, PauseMotionButton, PayPreview, PlaceCard, PlaceCardRow, SaveState, SetOffBar, ShowPasswordButton, SideTray,
-  SignInField, StageFrame, SandBoatScene, StageLoading, StepRail, SummaryPanel, TaskCard, VariableWatch, WizardButton,
+  SignInField, StageFrame, SandBoatScene, StageLoading, StepRail, SummaryPanel, TaskCard, TextField, VariableWatch, WizardButton,
   WizardFrame, WizardNav, YouAreHere, formatElapsed, stopAlign, useGuideReaction, useShortStops,
 } from '@algorithmics/ui';
 import type { FaceMood, KickerTone, LessonStep, MapPoint, MapStopState, SaveStatus, ScheduleMode, StepState, TaskPartKind, WizardStep } from '@algorithmics/ui';
@@ -63,19 +63,21 @@ const learnedFrom: Record<PieceId, readonly string[]> = {
   // t1: the mode cards and weekday pills). Relief's gate notes on GPT's cw-* screen named the defects to avoid.
   p4a: ['mock:w11-wizard', 'mock:t1-wizard'], p4b: ['mock:w11-wizard', 'mock:t1-wizard'], p4c: ['mock:t1-wizard'],
   p4d: ['mock:w11-wizard', 'mock:t1-wizard'], p4e: ['mock:w11-wizard'], p4f: ['mock:w11-wizard'], p4g: ['mock:t1-wizard'], p4h: ['mock:w11-wizard'],
+  // w11: "Class Display Name" and "Generated Code"; t1: "Start date".
+  p4i: ['mock:w11-wizard', 'mock:t1-wizard'],
 };
 const groups: { id: keyof KitCopy['groups']; pieces: readonly PieceId[] }[] = [
   { id: 's', pieces: ['s1', 's2', 's3', 's4', 's5', 's6'] },
   { id: 'p1', pieces: ['p1a', 'p1b', 'p1c', 'p1d', 'p1e', 'p1f'] },
   { id: 'p1b', pieces: ['p1ba', 'p1bb', 'p1bc'] },
   { id: 'map', pieces: ['mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf'] },
-  { id: 'p4', pieces: ['p4a', 'p4b', 'p4c', 'p4d', 'p4e', 'p4f', 'p4g', 'p4h'] },
+  { id: 'p4', pieces: ['p4a', 'p4b', 'p4c', 'p4d', 'p4e', 'p4f', 'p4g', 'p4h', 'p4i'] },
 ];
 // Staff groups wear the pine look (design.md "Forest Scholar Pine"): every kit piece inside reads the .kit-staff tokens.
 const staffGroups: ReadonlySet<keyof KitCopy['groups']> = new Set(['p4']);
 const moodPose: Record<FaceMood, Pose> = { idle: 'idle', look: 'look', right: 'fits', wrong: 'retreat' };
 // Pieces that need the full row (they are page-wide in the app); their pictures sit underneath.
-const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1ba', 'p1bb', 'p1bc', 'mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf', 'p4a', 'p4b', 'p4c', 'p4d', 'p4g']);
+const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1ba', 'p1bb', 'p1bc', 'mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf', 'p4a', 'p4b', 'p4c', 'p4d', 'p4g', 'p4i']);
 const iconSize = 20;
 const stroke = 2.25;
 
@@ -498,12 +500,14 @@ function TeacherChoice({ w, draft, set }: { w: WizardCopy; draft: ClassDraft; se
   const name = useId();
   const clashId = `${name}-clash`;
   const clash = draft.teacher === busyTeacher;
+  // Said aloud only when the person's own pick made the clash; a clash already there on arrival is read with the group.
+  const [picked, setPicked] = useState(false);
   return <div>
     <ChoiceGroup legend={w.teacher} hint={w.teacherHint} name={`${name}-teacher`} layout="chips" tick={wzIcon(Check)} invalid={clash} problemId={clashId}>
       {w.teachers.map((teacher, index) => <ChoiceChip key={teacher} label={teacher} value={String(index)} checked={draft.teacher === index}
-        onChange={() => set({ teacher: index })} />)}
+        onChange={() => { setPicked(true); set({ teacher: index }); }} />)}
     </ChoiceGroup>
-    {clash && <ClashWarning id={clashId} icon={wzIcon(TriangleAlert)} title={w.clashTitle} meeting={w.clashWhen(firstDate(w, draft), endTime(draft.length))} cause={w.clashWith}
+    {clash && <ClashWarning id={clashId} announce={picked} icon={wzIcon(TriangleAlert)} title={w.clashTitle} meeting={w.clashWhen(firstDate(w, draft), endTime(draft.length))} cause={w.clashWith}
       fix={<WizardButton variant="quiet" icon={wzIcon(UserRound)} onClick={() => set({ teacher: 0 })}>{w.clashFix}</WizardButton>} />}
   </div>;
 }
@@ -555,7 +559,7 @@ function WizardDemo({ t }: { t: KitCopy }) {
   const change: SetDraft = value => { set(value); setNote(''); };
   if (made) {
     const [, title] = w.courses[draft.course]!;
-    return <Confirmation icon={<Check strokeWidth={2.5} aria-hidden />} title={w.done} line={w.doneLine(title, w.campuses[draft.campus]!, firstDate(w, draft))}
+    return <Confirmation icon={wzIcon(Check)} title={w.done} line={w.doneLine(title, w.campuses[draft.campus]!, firstDate(w, draft))}
       details={<p className="kit-wz-done-line">{w.doneNext}</p>}
       actions={<>
         <WizardButton variant="primary" big icon={wzIcon(UserPlus)}>{w.addPupils}</WizardButton>
@@ -567,16 +571,17 @@ function WizardDemo({ t }: { t: KitCopy }) {
     const state = index < step ? 'done' : index === step ? 'now' : 'ahead';
     return { key: String(index), name, sub, state, stateLabel: w.stateWords[state] };
   });
-  const status = busy ? null : missing ? <>{wzIcon(CircleAlert)}{missing}</> : note ? <>{wzIcon(CircleCheck)}{note}</>
+  // While the class is being made, everything waits: the rail, Save, Back and the step itself (kit gate P4 fix 1).
+  const status = busy ? <>{wzIcon(Hourglass)}{w.making}</> : missing ? <>{wzIcon(CircleAlert)}{missing}</> : note ? <>{wzIcon(CircleCheck)}{note}</>
     : <>{wzIcon(CircleCheck)}{last ? w.allSet : w.filled(step + 1)}</>;
   const next = last
     ? <WizardButton variant="primary" big busy={busy} disabled={Boolean(missing)} iconAfter={busy ? undefined : wzIcon(Check)}
       onClick={() => { setBusy(true); later(() => { setBusy(false); setMade(true); }, 900); }}>{busy ? w.making : w.make}</WizardButton>
     : <WizardButton variant="primary" big iconAfter={wzIcon(ArrowRight)} onClick={() => { if (!missing) go(step + 1); }}>{w.next(w.steps[step + 1]![0])}</WizardButton>;
-  return <WizardFrame
-    rail={<StepRail label={w.rail} steps={steps} count={w.count(step + 1, total)} doneIcon={wzIcon(Check)} onGo={key => go(Number(key))} />}
-    nav={<WizardNav statusTone={missing ? 'missing' : 'ok'} status={status}
-      save={<WizardButton variant="quiet" icon={wzIcon(Save)} onClick={() => setNote(w.draftSaved)}>{w.save}</WizardButton>}
+  return <WizardFrame busy={busy}
+    rail={<StepRail label={w.rail} steps={steps} count={w.count(step + 1, total)} doneIcon={wzIcon(Check)} disabled={busy} onGo={key => go(Number(key))} />}
+    nav={<WizardNav statusTone={busy ? 'busy' : missing ? 'missing' : 'ok'} status={status}
+      save={<WizardButton variant="quiet" icon={wzIcon(Save)} disabled={busy} onClick={() => setNote(w.draftSaved)}>{w.save}</WizardButton>}
       back={step > 0 ? <WizardButton variant="outline" icon={wzIcon(ArrowLeft)} disabled={busy} onClick={() => go(step - 1)}>{w.back(w.steps[step - 1]![0])}</WizardButton> : undefined}
       next={next} />}>
     {step === 0 && <CampusCourse w={w} draft={draft} set={change} />}
@@ -651,13 +656,37 @@ function DoneDemo({ t }: { t: KitCopy }) {
   const w = t.demo.wizard;
   const [round, setRound] = useState(0);
   return <div className="kp-stack">
-    <Confirmation key={round} focusOnShow={false} icon={<Check strokeWidth={2.5} aria-hidden />} title={w.done} line={w.doneLine(w.courses[0]![1], w.campuses[0]!, firstDate(w, freshDraft))}
+    <Confirmation key={round} focusOnShow={false} icon={wzIcon(Check)} title={w.done} line={w.doneLine(w.courses[0]![1], w.campuses[0]!, firstDate(w, freshDraft))}
       details={<p className="kit-wz-done-line">{w.doneNext}</p>}
       actions={<>
         <WizardButton variant="primary" big icon={wzIcon(UserPlus)}>{w.addPupils}</WizardButton>
         <WizardButton variant="outline">{w.openClass}</WizardButton>
       </>} />
     <div className="kp-controls"><WizardButton variant="outline" icon={wzIcon(RotateCcw)} onClick={() => setRound(round + 1)}>{w.replay}</WizardButton></div>
+  </div>;
+}
+
+/** P4-i: the boxes GPT's P4·B screens fill (kit gate P4 fix 8). The class length is not a box: it stays ChoiceGroup chips
+ * (P4-b), so a length is picked, never typed. The name says what is wrong only after the person leaves it empty. */
+function FieldsDemo({ t }: { t: KitCopy }) {
+  const f = t.demo.wizard.fields;
+  const [name, setName] = useState(f.nameSample);
+  const [left, setLeft] = useState(false);
+  const [start, setStart] = useState('2026-11-15');
+  const empty = name.trim() === '';
+  return <div className="kp-stack">
+    <div className="kp-wz-fields">
+      <TextField label={f.name} requiredLabel={f.needed} value={name} onChange={setName} onBlur={() => setLeft(true)} help={f.nameHelp}
+        placeholder={f.namePlaceholder} maxLength={60} error={left && empty ? f.nameError : undefined} errorIcon={wzIcon(CircleAlert)} />
+      <DateField label={f.start} value={start} onChange={setStart} locale={f.locale} pickLabel={f.startPick} icon={wzIcon(CalendarDays)}
+        placeholder={f.startPlaceholder} help={f.startHelp} min="2026-11-01" max="2027-12-31" />
+      <CodeField label={f.code} value={f.codeValue} help={f.codeHelp} copyLabel={f.copy} copyName={f.copyName} copiedText={f.copied}
+        failedText={f.failed} icon={wzIcon(Copy)} copiedIcon={wzIcon(CircleCheck)} />
+    </div>
+    <div className="kp-controls">
+      <WizardButton variant="outline" onClick={() => { if (empty) { setName(f.nameSample); setLeft(false); } else { setName(''); setLeft(true); } }}>
+        {empty ? f.showFilled : f.showEmpty}</WizardButton>
+    </div>
   </div>;
 }
 
@@ -698,6 +727,7 @@ function demoFor(id: PieceId, t: KitCopy, paused: boolean, setPaused: (next: boo
     case 'p4f': return <PayDemo t={t} />;
     case 'p4g': return <ClashDemo t={t} />;
     case 'p4h': return <DoneDemo t={t} />;
+    case 'p4i': return <FieldsDemo key={t.demo.wizard.fields.locale} t={t} />;
   }
 }
 

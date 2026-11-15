@@ -19,8 +19,12 @@ button.kit-wz-step-go:focus-visible { outline: 3px solid var(--color-primary); o
 .kit-wz-step-sub { color: var(--color-muted); font-size: var(--type-small); line-height: 1.5; }
 .kit-wz-step[data-state=done] .kit-wz-dot { border-color: var(--color-primary-soft); background: var(--color-primary-soft); color: var(--color-primary); }
 .kit-wz-step[data-state=now] { background: var(--color-surface); }
-.kit-wz-step[data-state=now] .kit-wz-dot { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); box-shadow: 0 0 0 5px var(--color-primary-soft); animation: kit-wz-land 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
-.kit-wz-step[data-state=now]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--color-primary); transform-origin: left center; animation: kit-wz-bar 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
+.kit-wz-step[data-state=now] .kit-wz-dot { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); box-shadow: 0 0 0 5px var(--color-primary-soft); animation: kit-wz-land var(--duration-land) var(--ease-land) both; }
+.kit-wz-step[data-state=now]::after { content: ""; position: absolute; inset: auto 0 -1px; height: 3px; background: var(--color-primary); transform-origin: left center; animation: kit-wz-bar var(--duration-land) var(--ease-land) both; }
+/* While the class is being made the rail waits too: the done steps are not buttons for that moment (gate P4 kit 1). */
+button.kit-wz-step-go:disabled { cursor: not-allowed; }
+button.kit-wz-step-go:disabled:hover { background: transparent; }
+button.kit-wz-step-go:disabled .kit-wz-dot { opacity: .6; }
 .kit-wz-step[data-state=ahead] .kit-wz-step-name { color: var(--color-muted); }
 /* The narrow screens' own "Step 2 of 4" line; on a wide screen the count sits on the current step instead. */
 .kit-wz-rail-count { display: none; }
@@ -48,7 +52,7 @@ button.kit-wz-step-go:focus-visible { outline: 3px solid var(--color-primary); o
 
 /* ---------------------------------------------------------------- choices: chips, cards, the four modes */
 .kit-wz-group { min-width: 0; margin: 0; padding: 0; border: 0; }
-.kit-wz-legend { float: left; width: 100%; margin: 0 0 12px; padding: 0; color: var(--color-ink); font-size: var(--type-h3); font-weight: 800; line-height: 1.4; }
+.kit-wz-legend { float: left; width: 100%; margin: 0 0 12px; padding: 0; color: var(--color-ink); font-size: var(--type-h3); font-weight: 800; line-height: 1.4; text-wrap: balance; }
 .kit-wz-legend + * { clear: both; }
 .kit-wz-hint { margin: -6px 0 12px; color: var(--color-muted); font-size: var(--type-small); line-height: var(--leading-body); }
 .kit-wz-options { clear: both; }
@@ -82,7 +86,7 @@ button.kit-wz-step-go:focus-visible { outline: 3px solid var(--color-primary); o
 .kit-wz-card .kit-wz-tick { position: absolute; inset: 14px 14px auto auto; display: inline-grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--color-primary); color: var(--color-on-primary); }
 .kit-wz-card .kit-wz-tick svg { width: 18px; height: 18px; }
 .kit-wz-card:has(.kit-wz-tick) > :not(.kit-wz-input):not(.kit-wz-tick):first-of-type { margin-inline-end: 32px; }
-.kit-wz-card-title { padding-inline-end: 28px; font-size: var(--type-h3); font-weight: 800; line-height: 1.4; }
+.kit-wz-card-title { padding-inline-end: 28px; font-size: var(--type-h3); font-weight: 800; line-height: 1.4; text-wrap: balance; }
 .kit-wz-card-line { color: var(--color-muted); font-size: var(--type-small); line-height: var(--leading-body); }
 .kit-wz-card:has(.kit-wz-input:checked) .kit-wz-card-line { color: var(--color-ink); }
 .kit-wz-card-example { margin-top: auto; padding-top: 4px; color: var(--color-ink); font-size: var(--type-small); font-weight: 700; line-height: var(--leading-body); }
@@ -100,15 +104,15 @@ button.kit-wz-step-go:focus-visible { outline: 3px solid var(--color-primary); o
 /* ---------------------------------------------------------------- buttons */
 .kit-wz-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--target-size); padding: 0 20px; border: 1px solid transparent; border-radius: var(--radius-control); font: inherit; font-size: var(--type-body); font-weight: 700; line-height: 1.5; text-align: center; text-decoration: none; cursor: pointer; transition: background-color var(--duration-quick) var(--ease-out), transform var(--duration-press) var(--ease-out); }
 .kit-wz-btn:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
-.kit-wz-btn:active:not(:disabled) { transform: scale(.97); }
-.kit-wz-btn:disabled { opacity: .5; cursor: not-allowed; }
+.kit-wz-btn:active:not(:disabled):not([aria-disabled=true]) { transform: scale(.97); }
+.kit-wz-btn:disabled, .kit-wz-btn[aria-disabled=true]:not([aria-busy=true]) { opacity: .5; cursor: not-allowed; }
 .kit-wz-btn[data-big] { min-height: calc(var(--target-size) + 12px); padding: 0 28px; font-size: var(--type-h3); }
 .kit-wz-btn[data-variant=primary] { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); }
-.kit-wz-btn[data-variant=primary]:hover:not(:disabled) { border-color: var(--color-primary-hover, var(--color-primary)); background: var(--color-primary-hover, var(--color-primary)); }
+.kit-wz-btn[data-variant=primary]:hover:not(:disabled):not([aria-disabled=true]) { border-color: var(--color-primary-hover, var(--color-primary)); background: var(--color-primary-hover, var(--color-primary)); }
 .kit-wz-btn[data-variant=outline] { border-color: var(--color-input-border); background: var(--color-surface); color: var(--color-ink); }
-.kit-wz-btn[data-variant=outline]:hover:not(:disabled) { background: var(--color-primary-soft); }
+.kit-wz-btn[data-variant=outline]:hover:not(:disabled):not([aria-disabled=true]) { background: var(--color-primary-soft); }
 .kit-wz-btn[data-variant=quiet] { padding: 0 12px; background: transparent; color: var(--color-primary); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
-.kit-wz-btn[data-variant=quiet]:hover:not(:disabled) { background: var(--color-primary-soft); }
+.kit-wz-btn[data-variant=quiet]:hover:not(:disabled):not([aria-disabled=true]) { background: var(--color-primary-soft); }
 .kit-wz-btn[aria-busy=true] { cursor: progress; }
 .kit-wz-btn-icon { display: inline-flex; flex: none; }
 .kit-wz-btn-icon svg { width: 20px; height: 20px; }
@@ -118,7 +122,9 @@ button.kit-wz-step-go:focus-visible { outline: 3px solid var(--color-primary); o
 .kit-wz-nav[data-sticky] { position: sticky; bottom: var(--kit-wz-nav-bottom, 0); z-index: 2; box-shadow: var(--e2); }
 .kit-wz-nav-side { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-width: 0; }
 .kit-wz-status { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--color-fits); font-size: var(--type-small); font-weight: 700; line-height: 1.5; }
-.kit-wz-status:empty { display: none; }
+/* The live region stays in the page when it is empty (only out of sight), so its first words are read (gate P4 kit 2). */
+.kit-wz-status:empty { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.kit-wz-status[data-tone=busy] { color: var(--color-ink); }
 .kit-wz-status[data-tone=missing] { color: var(--color-look); }
 .kit-wz-status svg { width: 18px; height: 18px; flex: none; }
 .kit-wz-nav-main { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-inline-start: auto; }
@@ -137,7 +143,7 @@ button.kit-wz-step-go:focus-visible { outline: 3px solid var(--color-primary); o
 
 /* ---------------------------------------------------------------- summary and pay */
 .kit-wz-summary, .kit-wz-pay { min-width: 0; padding: 20px 24px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); }
-.kit-wz-title { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: var(--type-h3); font-weight: 800; line-height: 1.4; }
+.kit-wz-title { display: flex; align-items: center; gap: 8px; margin: 0 0 8px; font-size: var(--type-h3); font-weight: 800; line-height: 1.4; text-wrap: balance; }
 .kit-wz-sum-list, .kit-wz-pay-list { margin: 0; }
 .kit-wz-sum-row { display: grid; grid-template-columns: minmax(120px, 200px) minmax(0, 1fr) auto; align-items: start; gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--color-border); }
 .kit-wz-sum-row:first-child { border-top: 0; }
@@ -174,7 +180,7 @@ button.kit-wz-step-go:focus-visible { outline: 3px solid var(--color-primary); o
 
 /* ---------------------------------------------------------------- done */
 .kit-wz-done { display: grid; justify-items: start; gap: 12px; padding: 32px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); }
-.kit-wz-done-badge { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--color-fits-bg); color: var(--color-fits); animation: kit-wz-land 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
+.kit-wz-done-badge { display: inline-grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: var(--color-fits-bg); color: var(--color-fits); animation: kit-wz-land var(--duration-land) var(--ease-land) both; }
 .kit-wz-done-badge svg { width: 32px; height: 32px; }
 .kit-wz-done-title { margin: 0; font-size: var(--type-h1); font-weight: 800; line-height: 1.35; }
 .kit-wz-done-title:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
@@ -186,13 +192,52 @@ button.kit-wz-step-go:focus-visible { outline: 3px solid var(--color-primary); o
   .kit-wz-done-actions, .kit-wz-done-actions .kit-wz-btn { width: 100%; }
 }
 
+/* ---------------------------------------------------------------- fields: a name, a date, a code (t1 + w11 mocks) */
+/* One shape for every field: the visible label, a help line, the box (44 px, control radius 14, a 3:1 edge), and an
+   error line right under the box that the box reads. Never a placeholder as the only label. */
+.kit-wz-field { display: grid; gap: 6px; min-width: 0; }
+.kit-wz-label { color: var(--color-ink); font-size: var(--type-body); font-weight: 700; line-height: 1.5; }
+.kit-wz-need { margin-inline-start: 6px; color: var(--color-muted); font-size: var(--type-small); font-weight: 600; }
+.kit-wz-help { margin: 0; color: var(--color-muted); font-size: var(--type-small); line-height: var(--leading-body); }
+.kit-wz-field-row { position: relative; display: flex; align-items: stretch; gap: 8px; min-width: 0; }
+.kit-wz-box { flex: 1 1 auto; width: 100%; min-width: 0; min-height: var(--target-size); padding: 0 14px; border: 1px solid var(--color-input-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); font: inherit; font-size: var(--type-body); line-height: 1.5; }
+.kit-wz-box::placeholder { color: var(--color-muted); opacity: 1; }
+.kit-wz-box:hover { border-color: var(--color-ink); }
+.kit-wz-box:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+.kit-wz-box[aria-invalid=true] { border: 2px solid var(--color-look); padding: 0 13px; }
+.kit-wz-box[readonly] { background: var(--color-background); }
+/* The date box opens the picker on a click too; it reads as a box you can press. */
+.kit-wz-box[data-pick] { cursor: pointer; }
+/* A made code is the one place the wizard uses the code font (design.md: code in JetBrains Mono), so 0 / O and 1 / l
+   never mix up when it is read out or copied by hand. */
+.kit-wz-box[data-code] { font-family: var(--font-code); font-weight: 700; }
+/* The browser's own date picker sits under the row, out of sight: the box or the button opens it, so it appears below
+   the box, and its value comes back into the box in the page's own words (Thai date in Thai). */
+.kit-wz-date-native { position: absolute; inset: auto 0 0 0; width: 100%; height: 1px; margin: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
+.kit-wz-icon-btn { display: inline-grid; flex: none; place-items: center; width: var(--target-size); min-height: var(--target-size); padding: 0; border: 1px solid var(--color-input-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-primary); cursor: pointer; transition: background-color var(--duration-quick) var(--ease-out); }
+.kit-wz-icon-btn:hover { background: var(--color-primary-soft); }
+.kit-wz-icon-btn:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+.kit-wz-icon-btn svg { width: 20px; height: 20px; }
+.kit-wz-field-row .kit-wz-btn { flex: none; }
+.kit-wz-field-error { display: flex; align-items: flex-start; gap: 6px; margin: 0; color: var(--color-look); font-size: var(--type-small); font-weight: 700; line-height: var(--leading-body); }
+.kit-wz-field-error svg { width: 18px; height: 18px; flex: none; margin-top: 2px; }
+.kit-wz-field-said { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--color-fits); font-size: var(--type-small); font-weight: 700; line-height: 1.5; }
+.kit-wz-field-said[data-tone=failed] { color: var(--color-look); }
+.kit-wz-field-said svg { width: 18px; height: 18px; flex: none; }
+.kit-wz-field-said:empty { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* A phone: the code's Copy button goes under the box, the full width, so a long code keeps its row. */
+@media (max-width: 480px) {
+  .kit-wz-field-row[data-stack] { flex-direction: column; }
+  .kit-wz-field-row[data-stack] .kit-wz-btn { width: 100%; }
+}
+
 /* Thai: the same sizes, never tighter; headings 1.35 or more, body 1.6 (design.md). */
 :lang(th) .kit-wz-legend, :lang(th) .kit-wz-card-title, :lang(th) .kit-wz-title, :lang(th) .kit-wz-done-title { line-height: 1.5; }
 
 /* Calm: nothing lands or grows; every state still shows at once. */
 @media (prefers-reduced-motion: reduce) {
   .kit-wz-step[data-state=now] .kit-wz-dot, .kit-wz-step[data-state=now]::after, .kit-wz-done-badge { animation: none; }
-  .kit-wz-btn:active:not(:disabled) { transform: none; }
+  .kit-wz-btn:active:not(:disabled):not([aria-disabled=true]) { transform: none; }
 }
 :root[data-motion=calm] .kit-wz-step[data-state=now] .kit-wz-dot, :root[data-motion=calm] .kit-wz-step[data-state=now]::after, :root[data-motion=calm] .kit-wz-done-badge { animation: none; }
 :root[data-motion=calm] .kit-wz-btn:active:not(:disabled) { transform: none; }

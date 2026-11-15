@@ -33,6 +33,8 @@
   --color-focus-offset: #ffffff;
   --color-tab-track: #f1ece4;
   --color-tag: #fff8e7;
+  /* Words on the cream tag: the fixed ink, because the tag stays cream in every theme (kit gate P4 fix 7). */
+  --color-on-tag: var(--ink);
   --color-fits: #166534;
   --color-fits-bg: #dcfce7;
   --color-look: #9a3412;
@@ -73,6 +75,9 @@
   --duration-exit: 200ms;
   --duration-beat: 900ms;
   --duration-celebrate: 600ms;
+  /* The elastic landing (design.md: the stepper's 420 ms elastic curve): a step circle, a done badge. */
+  --ease-land: cubic-bezier(.34, 1.56, .64, 1);
+  --duration-land: 420ms;
   /* Component aliases; new HKICO/Python scenes consume these without POSN imports. */
   --card-shadow: var(--e2), var(--card-highlight);
   --control-border: var(--color-input-border);
@@ -138,6 +143,7 @@
   --duration-exit: .01ms;
   --duration-beat: .01ms;
   --duration-celebrate: .01ms;
+  --duration-land: .01ms;
 }
 :root[data-lite] {
   --e1: none;

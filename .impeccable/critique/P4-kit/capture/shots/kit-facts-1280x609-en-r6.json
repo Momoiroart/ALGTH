@@ -1,0 +1,362 @@
+{
+ "zoom": 1,
+ "facts": {
+  "p4a-1": {
+   "height": 1142,
+   "targets": 8,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.29,
+    "need": 4.5,
+    "text": "Check and make",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0,
+   "tagRef": 14.45
+  },
+  "p4a-2": {
+   "height": 1394,
+   "targets": 19,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.29,
+    "need": 4.5,
+    "text": "Check and make",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4a-2-missing": {
+   "height": 1450,
+   "targets": 19,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.29,
+    "need": 4.5,
+    "text": "Check and make",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4a-3": {
+   "height": 959,
+   "targets": 7,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.29,
+    "need": 4.5,
+    "text": "Check and make",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4a-3-clash": {
+   "height": 1134,
+   "targets": 8,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.29,
+    "need": 4.5,
+    "text": "Check and make",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4a-4": {
+   "height": 1537,
+   "targets": 11,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.29,
+    "need": 4.5,
+    "text": "Who teaches",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4a-4-busy": {
+   "height": 1537,
+   "targets": 11,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.75,
+    "need": 4.5,
+    "text": "Check and make",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0,
+   "busyCheck": {
+    "railLive": 0,
+    "footerLive": 0,
+    "status": "Making the class…",
+    "bodyInert": true,
+    "focus": "Making the class…"
+   },
+   "stillBusy": 2
+  },
+  "p4a-done": {
+   "height": 939,
+   "targets": 3,
+   "under": [],
+   "worstContrast": {
+    "ratio": 7.93,
+    "need": 4.5,
+    "text": "Ours",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0,
+   "focused": "kit-wz-done-title"
+  },
+  "p4b": {
+   "height": 991,
+   "targets": 13,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.29,
+    "need": 4.5,
+    "text": "Pick every day it meets.",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4c": {
+   "height": 822,
+   "targets": 4,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.75,
+    "need": 4.5,
+    "text": "One date, a start time and a length.",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4d": {
+   "height": 763,
+   "targets": 5,
+   "under": [],
+   "worstContrast": {
+    "ratio": 6.55,
+    "need": 4.5,
+    "text": "Step 2 is filled in.",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4e": {
+   "height": 689,
+   "targets": 5,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.75,
+    "need": 4.5,
+    "text": "Course",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4f": {
+   "height": 514,
+   "targets": 1,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.75,
+    "need": 4.5,
+    "text": "Sample number",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4g": {
+   "height": 837,
+   "targets": 3,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.29,
+    "need": 4.5,
+    "text": "Only teachers of this course are here.",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0,
+   "clashRoleOnLoad": null
+  },
+  "p4h": {
+   "height": 625,
+   "targets": 3,
+   "under": [],
+   "worstContrast": {
+    "ratio": 7.93,
+    "need": 4.5,
+    "text": "Ours",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4i": {
+   "height": 958,
+   "targets": 6,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.29,
+    "need": 4.5,
+    "text": "The system made this code. Teachers use ",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4i-empty-copied": {
+   "height": 1021,
+   "targets": 6,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.29,
+    "need": 4.5,
+    "text": "The system made this code. Teachers use ",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0,
+   "said": "Class code copied",
+   "dateShown": "15 Nov 2026",
+   "nameInvalid": "true"
+  },
+  "p4f-missing": {
+   "height": 449,
+   "targets": 1,
+   "under": [],
+   "worstContrast": {
+    "ratio": 6.38,
+    "need": 4.5,
+    "text": "There is no pay rule for Teacher A on th",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4d-missing": {
+   "height": 763,
+   "targets": 5,
+   "under": [],
+   "worstContrast": {
+    "ratio": 6.72,
+    "need": 4.5,
+    "text": "Pick at least one day.",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  }
+ },
+ "errors": []
+}

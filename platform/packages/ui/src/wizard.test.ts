@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, Confirmation, ModeCard, PayPreview, StepRail, SummaryPanel, WizardButton, WizardFrame, WizardNav } from './wizard';
+import { ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, CodeField, Confirmation, DateField, formatKitDate, ModeCard, PayPreview, StepRail, SummaryPanel, TextField, WizardButton, WizardFrame, WizardNav } from './wizard';
 import type { ChoiceGroupProps } from './wizard';
 
 const css = readFileSync(new URL('./wizard.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -75,9 +75,19 @@ describe('StepRail', () => {
     expect(tablet).toContain('.kit-wz-count { position: absolute; width: 1px;');
     expect(tablet).toContain('.kit-wz-step-sub { position: absolute;');
   });
-  it('lands the current circle on the 420 ms elastic step and grows its bar', () => {
-    expect(rule('.kit-wz-step[data-state=now] .kit-wz-dot')).toContain('animation: kit-wz-land 420ms cubic-bezier(.34, 1.56, .64, 1) both;');
-    expect(rule('.kit-wz-step[data-state=now]::after')).toContain('animation: kit-wz-bar 420ms');
+  it('lands the current circle on the 420 ms elastic step and grows its bar, from the motion tokens (gate P4 kit 9)', () => {
+    expect(rule('.kit-wz-step[data-state=now] .kit-wz-dot')).toContain('animation: kit-wz-land var(--duration-land) var(--ease-land) both;');
+    expect(rule('.kit-wz-step[data-state=now]::after')).toContain('animation: kit-wz-bar var(--duration-land) var(--ease-land) both;');
+    expect(rule('.kit-wz-done-badge')).toContain('animation: kit-wz-land var(--duration-land) var(--ease-land) both;');
+    expect(bare).not.toMatch(/cubic-bezier\(|\d+ms/);
+    expect(tokens).toContain('--ease-land: cubic-bezier(.34, 1.56, .64, 1);'); expect(tokens).toContain('--duration-land: 420ms;');
+    expect(rule(':root[data-motion=calm]', tokens)).toContain('--duration-land: .01ms;');
+  });
+  it('keeps the done steps on screen but not pressable while the class is being made (gate P4 kit 1)', () => {
+    const busy = renderToStaticMarkup(createElement(StepRail, { label: 'Steps', steps, count: 'Step 2 of 4', doneIcon: pic('tick'), onGo: noop, disabled: true }));
+    expect(busy).toContain('<button type="button" class="kit-wz-step-go" disabled="">');
+    expect(rule('button.kit-wz-step-go:disabled')).toContain('cursor: not-allowed');
+    expect(rule('button.kit-wz-step-go:disabled:hover')).toContain('background: transparent');
   });
 });
 
@@ -111,8 +121,12 @@ describe('ChoiceGroup with chips, cards and the four modes', () => {
   it('shows its own short problem under the choices, only while invalid, and the choices read it', () => {
     const need = renderToStaticMarkup(group({ legend: 'Which days?', name: 'days', multiple: true, layout: 'chips', tick: pic('tick'), invalid: true, problemId: 'need-day', problem: 'Pick at least one day' },
       createElement(ChoiceChip, { label: 'Mon', value: '0', checked: false, onChange: noop })));
-    expect(need).toContain('aria-invalid="true" aria-describedby="need-day"');
-    expect(need).toMatch(/<\/div><p class="kit-wz-problem" id="need-day">Pick at least one day<\/p><\/fieldset>$/);
+    // Its own line has its own id; an outside clash named by problemId is read as well, never sharing that id (gate P4 kit 9).
+    const ownId = need.match(/<p class="kit-wz-problem" id="([^"]+)">/)?.[1];
+    expect(ownId).toBeTruthy(); expect(ownId).not.toBe('need-day');
+    expect(need).toContain(`aria-invalid="true" aria-describedby="${ownId} need-day"`);
+    expect(need).toMatch(/<\/div><p class="kit-wz-problem" id="[^"]+">Pick at least one day<\/p><\/fieldset>$/);
+    expect(need.match(/id="need-day"/g)).toBeNull();
     const fine = renderToStaticMarkup(group({ legend: 'Which days?', name: 'days', multiple: true, layout: 'chips', tick: pic('tick'), problem: 'Pick at least one day' },
       createElement(ChoiceChip, { label: 'Mon', value: '0', checked: true, onChange: noop })));
     expect(fine).not.toContain('kit-wz-problem');
@@ -160,16 +174,33 @@ describe('WizardButton and WizardNav', () => {
     expect(rule('.kit-wz-btn')).toContain('min-height: var(--target-size)'); expect(rule('.kit-wz-btn')).toContain('border-radius: var(--radius-control)');
     for (const look of ['primary', 'outline', 'quiet']) expect(bare).toContain(`.kit-wz-btn[data-variant=${look}] {`);
   });
-  it('says it is working and cannot be pressed twice', () => {
-    expect(renderToStaticMarkup(createElement(WizardButton, { variant: 'primary', busy: true, children: 'Make the class' }))).toContain('disabled="" aria-busy="true"');
+  it('says it is working and cannot be pressed twice, but keeps the focus (aria-disabled, not disabled; gate P4 kit 4)', () => {
+    const busy = renderToStaticMarkup(createElement(WizardButton, { variant: 'primary', busy: true, type: 'submit', children: 'Make the class' }));
+    expect(busy).toBe('<button class="kit-wz-btn" data-variant="primary" type="button" aria-disabled="true" aria-busy="true"><span>Make the class</span></button>');
+    expect(busy).not.toContain('disabled=""');
+    // A plain disabled button is still natively disabled.
+    expect(renderToStaticMarkup(createElement(WizardButton, { variant: 'outline', disabled: true, children: 'Back' }))).toContain('type="button" disabled=""');
+    expect(bare).toContain('.kit-wz-btn:disabled, .kit-wz-btn[aria-disabled=true]:not([aria-busy=true]) {');
+    expect(bare).toContain('.kit-wz-btn:active:not(:disabled):not([aria-disabled=true])');
   });
-  it('can be a link', () => {
+  it('can be a link, and a link that cannot be followed yet has no href (gate P4 kit 9)', () => {
     expect(renderToStaticMarkup(createElement(WizardButton, { variant: 'outline', href: '/admin/classes/1', children: 'Open the class' }))).toMatch(/^<a class="kit-wz-btn" data-variant="outline" href="\/admin\/classes\/1">/);
+    const off = renderToStaticMarkup(createElement(WizardButton, { variant: 'outline', href: '/admin/classes/1', disabled: true, children: 'Open the class' }));
+    expect(off).toBe('<a class="kit-wz-btn" data-variant="outline" role="link" tabindex="0" aria-disabled="true"><span>Open the class</span></a>');
   });
   it('puts Save and the status on one side, Back and Next on the other, the status read when it changes', () => {
     const html = renderToStaticMarkup(createElement(WizardNav, { sticky: true, save: 'SAVE', status: 'Step 1 is filled in', back: 'BACK', next: 'NEXT' }));
     expect(html).toBe('<div class="kit-wz-nav" data-sticky="true"><div class="kit-wz-nav-side">SAVE<p class="kit-wz-status" role="status">Step 1 is filled in</p></div><div class="kit-wz-nav-main">BACKNEXT</div></div>');
     expect(rule('.kit-wz-nav[data-sticky]')).toContain('bottom: var(--kit-wz-nav-bottom, 0)');
+  });
+  it('keeps the status region in the page while empty, so "Making the class…" is read when it comes (gate P4 kit 2)', () => {
+    const empty = renderToStaticMarkup(createElement(WizardNav, { save: 'SAVE', status: null, next: 'NEXT' }));
+    expect(empty).toContain('<p class="kit-wz-status" role="status"></p>');
+    const status = rule('.kit-wz-status:empty');
+    expect(status).not.toContain('display: none'); expect(status).toContain('clip-path: inset(50%)');
+    const busy = renderToStaticMarkup(createElement(WizardNav, { save: 'SAVE', status: 'Making the class…', statusTone: 'busy', next: 'NEXT' }));
+    expect(busy).toContain('<p class="kit-wz-status" role="status" data-tone="busy">Making the class…</p>');
+    expect(rule('.kit-wz-status[data-tone=busy]')).toContain('color: var(--color-ink)');
   });
   it('stacks Back over Next, each the full width, on a phone, in the order a keyboard visits', () => {
     const phone = media('max-width: 560px');
@@ -186,6 +217,10 @@ describe('WizardButton and WizardNav', () => {
     const html = renderToStaticMarkup(createElement(WizardFrame, { rail: 'RAIL', nav: 'NAV', children: 'QUESTIONS' }));
     expect(html).toBe('<div class="kit-wz-frame">RAIL<div class="kit-wz-body">QUESTIONS</div>NAV</div>');
     expect(rule('.kit-wz-frame')).toContain('border-radius: var(--radius-card)');
+  });
+  it('locks the questions while the class is being made, and says the card is busy (gate P4 kit 1)', () => {
+    const html = renderToStaticMarkup(createElement(WizardFrame, { rail: 'RAIL', nav: 'NAV', children: 'QUESTIONS', busy: true }));
+    expect(html).toBe('<div class="kit-wz-frame" aria-busy="true">RAIL<div class="kit-wz-body" inert="">QUESTIONS</div>NAV</div>');
   });
 });
 
@@ -217,15 +252,72 @@ describe('SummaryPanel, PayPreview, ClashWarning, Confirmation', () => {
     const source = readFileSync(new URL('./wizard.tsx', import.meta.url), 'utf8');
     expect(source).not.toMatch(/amount\s*[*+\-/]|rate\s*[*+\-/]/);
   });
-  it('puts a clash in words beside its cause, with the way out, read at once', () => {
-    const html = renderToStaticMarkup(createElement(ClashWarning, { id: 'room-clash', title: 'Room 3 is taken', meeting: 'Sat 22 Nov, 10:00 to 11:30', cause: 'Scratch B is in Room 3 then', fix: 'FIX', icon: pic('alert') }));
-    expect(html).toBe('<div class="kit-wz-clash" id="room-clash" role="alert"><span class="kit-wz-clash-icon" aria-hidden="true"><svg data-pic="alert"></svg></span><div class="kit-wz-clash-body"><p class="kit-wz-clash-title">Room 3 is taken</p><p class="kit-wz-clash-line">Sat 22 Nov, 10:00 to 11:30</p><p class="kit-wz-clash-line">Scratch B is in Room 3 then</p><div class="kit-wz-clash-fix">FIX</div></div></div>');
+  it('takes the pay heading level the page needs (gate P4 kit 9)', () => {
+    const html = renderToStaticMarkup(createElement(PayPreview, { title: 'Teacher pay', source: 'S', lines: [], level: 4 }));
+    expect(html).toMatch(/<h4 class="kit-wz-title" id="[^"]+">Teacher pay<\/h4>/);
+    expect(renderToStaticMarkup(createElement(PayPreview, { title: 'Teacher pay', source: 'S', lines: [] }))).toContain('<h3 class="kit-wz-title"');
+  });
+  it('puts a clash in words beside its cause, with the way out; quiet when it is there on load (gate P4 kit 5)', () => {
+    const props = { id: 'room-clash', title: 'Room 3 is taken', meeting: 'Sat 22 Nov, 10:00 to 11:30', cause: 'Scratch B is in Room 3 then', fix: 'FIX', icon: pic('alert') };
+    const html = renderToStaticMarkup(createElement(ClashWarning, props));
+    expect(html).toBe('<div class="kit-wz-clash" id="room-clash"><span class="kit-wz-clash-icon" aria-hidden="true"><svg data-pic="alert"></svg></span><div class="kit-wz-clash-body"><p class="kit-wz-clash-title">Room 3 is taken</p><p class="kit-wz-clash-line">Sat 22 Nov, 10:00 to 11:30</p><p class="kit-wz-clash-line">Scratch B is in Room 3 then</p><div class="kit-wz-clash-fix">FIX</div></div></div>');
+    // Read out at once only when it has just appeared after a pick.
+    expect(renderToStaticMarkup(createElement(ClashWarning, { ...props, announce: true }))).toMatch(/^<div class="kit-wz-clash" id="room-clash" role="alert">/);
   });
   it('lands on a focusable heading that names what was made, with the next steps', () => {
     const html = renderToStaticMarkup(createElement(Confirmation, { icon: pic('tick'), title: 'Class made', line: '12 meetings', actions: 'ADD PUPILS' }));
     expect(html).toMatch(/^<section class="kit-wz-done" aria-labelledby="([^"]+)"><span class="kit-wz-done-badge" aria-hidden="true">/);
     expect(html).toMatch(/<h2 class="kit-wz-done-title" id="[^"]+" tabindex="-1">Class made<\/h2>/);
     expect(html).toContain('<div class="kit-wz-done-actions">ADD PUPILS</div>');
+    // The done screen takes the step's place: focus lands without the page jumping (gate P4 kit 9).
+    const source = readFileSync(new URL('./wizard.tsx', import.meta.url), 'utf8');
+    expect(source).toContain('heading.current?.focus({ preventScroll: true })');
+  });
+});
+
+describe('fields: TextField, DateField, CodeField (gate P4 kit 8)', () => {
+  it('writes a date in the page language: Thai with the Buddhist year, English day month year', () => {
+    expect(formatKitDate('2026-11-15', 'th')).toBe('15 พ.ย. 2569');
+    expect(formatKitDate('2026-11-15', 'en')).toBe('15 Nov 2026');
+    expect(formatKitDate('2026-01-01', 'th-TH')).toBe('1 ม.ค. 2569');
+    expect(formatKitDate('', 'th')).toBe(''); expect(formatKitDate('15/11/2026', 'en')).toBe(''); expect(formatKitDate('2026-13-40', 'en')).toBe('');
+  });
+  it('labels a text box, reads its help, and shows a problem in words with a picture', () => {
+    const fine = renderToStaticMarkup(createElement(TextField, { label: 'Class name', requiredLabel: '(needed)', value: 'Scratch Sat', onChange: noop, help: 'Parents see this name' }));
+    const id = fine.match(/<label class="kit-wz-label" for="([^"]+)">/)?.[1];
+    expect(fine).toContain(`<label class="kit-wz-label" for="${id}">Class name<span class="kit-wz-need">(needed)</span></label>`);
+    const helpId = fine.match(/<p class="kit-wz-help" id="([^"]+)">Parents see this name<\/p>/)?.[1];
+    expect(fine).toContain(`<input class="kit-wz-box" id="${id}" type="text" autoComplete="off" aria-required="true" aria-describedby="${helpId}" value="Scratch Sat"/>`);
+    expect(fine).not.toContain('aria-invalid'); expect(fine).not.toContain('kit-wz-field-error');
+    const bad = renderToStaticMarkup(createElement(TextField, { label: 'Class name', value: '', onChange: noop, help: 'H', error: 'Give the class a name', errorIcon: pic('alert') }));
+    const errorId = bad.match(/<p class="kit-wz-field-error" id="([^"]+)">/)?.[1];
+    expect(bad).toMatch(new RegExp(`aria-invalid="true" aria-describedby="[^" ]+ ${errorId}"`));
+    expect(bad).toContain('<span aria-hidden="true"><svg data-pic="alert"></svg></span><span>Give the class a name</span>');
+  });
+  it('shows a picked day in the page language and opens the device calendar from the box or a named 44 px button', () => {
+    const html = renderToStaticMarkup(createElement(DateField, { label: 'Start date', value: '2026-11-15', onChange: noop, locale: 'th', pickLabel: 'เลือกวันเริ่ม', icon: pic('calendar'), min: '2026-11-01' }));
+    expect(html).toMatch(/<input class="kit-wz-box" id="[^"]+" type="text" readOnly="" data-pick="" value="15 พ.ย. 2569"\/>/);
+    expect(html).toContain('<button type="button" class="kit-wz-icon-btn" aria-label="เลือกวันเริ่ม"><span aria-hidden="true"><svg data-pic="calendar"></svg></span></button>');
+    expect(html).toContain('<input class="kit-wz-date-native" type="date" tabindex="-1" aria-hidden="true" min="2026-11-01" value="2026-11-15"/>');
+    const empty = renderToStaticMarkup(createElement(DateField, { label: 'Start date', value: '', onChange: noop, locale: 'en', pickLabel: 'Pick', icon: pic('c'), placeholder: 'Pick a day' }));
+    expect(empty).toContain('readOnly="" data-pick="" placeholder="Pick a day" value=""/>');
+    expect(rule('.kit-wz-icon-btn')).toContain('width: var(--target-size); min-height: var(--target-size)');
+    expect(rule('.kit-wz-date-native')).toContain('pointer-events: none');
+  });
+  it('shows a made code read-only in the code font, with a named Copy button and a "copied" line kept in the page', () => {
+    const html = renderToStaticMarkup(createElement(CodeField, { label: 'Class code', value: 'SCR-SAT-26B', help: 'Pupils type this code', copyLabel: 'Copy', copyName: 'Copy the class code', copiedText: 'Copied', failedText: 'Could not copy', icon: pic('copy') }));
+    expect(html).toMatch(/<input class="kit-wz-box" id="[^"]+" type="text" readOnly="" data-code="" spellCheck="false" aria-describedby="[^"]+" value="SCR-SAT-26B"\/>/);
+    expect(html).toContain('<div class="kit-wz-field-row" data-stack="">');
+    expect(html).toContain('aria-label="Copy the class code"><span class="kit-wz-btn-icon" aria-hidden="true"><svg data-pic="copy"></svg></span><span>Copy</span></button>');
+    expect(html).toMatch(/<p class="kit-wz-field-said" role="status"><\/p><\/div>$/);
+    expect(rule('.kit-wz-field-said:empty')).toContain('clip-path: inset(50%)');
+    expect(rule('.kit-wz-box[data-code]')).toContain('font-family: var(--font-code)');
+  });
+  it('builds every box 44 px high at the control radius with a 3:1 edge and the primary focus ring', () => {
+    const box = rule('.kit-wz-box');
+    expect(box).toContain('min-height: var(--target-size)'); expect(box).toContain('border-radius: var(--radius-control)'); expect(box).toContain('border: 1px solid var(--color-input-border)');
+    expect(rule('.kit-wz-box:focus-visible')).toContain('outline: 3px solid var(--color-primary)');
+    expect(bare).toContain('.kit-wz-field-row[data-stack] .kit-wz-btn { width: 100%; }');
   });
 });
 
@@ -237,7 +329,9 @@ describe('wizard.css', () => {
     const sizes = [...bare.matchAll(/font-size: ([^;]+);/g)].map(match => match[1]);
     expect(sizes.length).toBeGreaterThan(10);
     for (const size of sizes) expect(size).toMatch(/^var\(--type-(small|body|h3|h2|h1)\)$/);
-    expect(bare).not.toContain('--font-code');
+    // The code font only on a made code (CodeField), never on names or amounts.
+    expect(bare.match(/--font-code/g)).toHaveLength(1);
+    expect(rule('.kit-wz-box[data-code]')).toContain('var(--font-code)');
   });
   it('rounds buttons and fills at the control radius and cards at the card radius', () => {
     expect(rule('.kit-wz-card')).toContain('border-radius: var(--radius-card)');
@@ -259,9 +353,12 @@ describe('wizard.css', () => {
     expect(outlines.length).toBeGreaterThanOrEqual(4);
     for (const value of outlines) expect(value).toBe('3px solid var(--color-primary)');
   });
-  it('keeps every target 44 px or more', () => {
-    for (const selector of ['.kit-wz-chip', '.kit-wz-btn']) expect(rule(selector)).toContain('min-height: var(--target-size)');
-    expect(rule('.kit-wz-dot')).toContain('width: var(--target-size); height: var(--target-size)');
+  it('keeps every target 44 px or more: on a phone the 32 px circle sits in a 56 px step cell, the cell is the target (gate P4 kit 10)', () => {
+    for (const selector of ['.kit-wz-chip', '.kit-wz-btn', '.kit-wz-box']) expect(rule(selector)).toContain('min-height: var(--target-size)');
+    expect(rule('.kit-wz-step-go')).toContain('min-height: calc(var(--target-size) + 28px)');
+    const phone = media('max-width: 760px');
+    expect(phone).toContain('.kit-wz-dot { width: 32px; height: 32px;');
+    expect(phone).toContain('.kit-wz-step-go { gap: 10px; padding: 10px 12px; min-height: calc(var(--target-size) + 12px); }');
   });
   it('stops the landing and the press when the device or the page asks for calm', () => {
     expect(media('prefers-reduced-motion: reduce')).toContain('.kit-wz-done-badge { animation: none; }');

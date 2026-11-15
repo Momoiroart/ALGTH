@@ -1,23 +1,28 @@
 // P4 kit page proof: the kit page's P4 group (p4a..p4h), one picture per piece and per wizard step, EN and TH, with
 // measurements (targets, contrast, overflow, rail words). No sign-in, no writes, synthetic copy only.
-// Usage: node kit.mjs <width> <height> <en|th> [port] [tag] [zoom]   (zoom 1.1 = the browser at 110%)
+// Usage: node kit.mjs <width> <height> <en|th> [port] [tag] [zoom] [light|dark]   (zoom 1.1 = the browser at 110%)
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
 const require = createRequire('D:/prototype1/platform/package.json');
 const { chromium } = require('@playwright/test');
-const [w = '1440', h = '900', lang = 'en', port = '5175', tag = 'kit', zoom = '1'] = process.argv.slice(2);
+const [w = '1440', h = '900', lang = 'en', port = '5175', tag = 'kit', zoom = '1', theme = 'light'] = process.argv.slice(2);
 const OUT = 'D:/prototype1/.worktrees/claude-t1-map/.impeccable/critique/P4-kit/capture/shots';
 mkdirSync(OUT, { recursive: true });
 const z = Number(zoom);
-// A zoomed run keeps its own names (1366x768z110), so it never writes over the plain run at the same size.
-const size = z === 1 ? `${w}x${h}` : `${w}x${h}z${Math.round(z * 100)}`;
+// A zoomed run keeps its own names (1366x768z110), so it never writes over the plain run at the same size; dark adds "d".
+const size = (z === 1 ? `${w}x${h}` : `${w}x${h}z${Math.round(z * 100)}`) + (theme === 'dark' ? 'd' : '');
 const browser = await chromium.launch();
-const page = await (await browser.newContext({ viewport: { width: Math.round(+w / z), height: Math.round(+h / z) }, deviceScaleFactor: z })).newPage();
+const context = await browser.newContext({ viewport: { width: Math.round(+w / z), height: Math.round(+h / z) }, deviceScaleFactor: z, colorScheme: theme === 'dark' ? 'dark' : 'light' });
+// The Copy button's "copied" line needs the clipboard; the "failed" path is measured separately below.
+await context.grantPermissions(['clipboard-read', 'clipboard-write'], { origin: `http://127.0.0.1:${port}` });
+const page = await context.newPage();
 const errors = [];
 page.on('pageerror', error => errors.push(String(error)));
 page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
 await page.goto(`http://127.0.0.1:${port}/kit.html?lang=${lang}`);
 await page.waitForTimeout(2500);
+// The kit page has no theme switch of its own: the app's dark theme is the data-theme attribute ThemeSync sets.
+if (theme === 'dark') { await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; }); await page.waitForTimeout(300); }
 await page.evaluate(() => document.fonts.ready);
 
 const measure = el => {
@@ -39,7 +44,7 @@ const measure = el => {
     if (r / need < worst.ratio / (worst.need ?? 4.5)) worst = { ratio: +r.toFixed(2), need, text: t.textContent.trim().slice(0, 40), size };
     if (size < 14) small.push(`${t.textContent.trim().slice(0, 30)} ${size}px`);
   }
-  const targets = [...el.querySelectorAll('.kit-wz-btn, .kit-wz-chip, .kit-wz-card, button.kit-wz-step-go')].filter(visible)
+  const targets = [...el.querySelectorAll('.kit-wz-btn, .kit-wz-chip, .kit-wz-card, button.kit-wz-step-go, .kit-wz-box, .kit-wz-icon-btn')].filter(visible)
     .map(n => { const r = n.getBoundingClientRect(); return { h: Math.round(r.height), w: Math.round(r.width), text: n.textContent.trim().slice(0, 24) }; });
   const under = targets.filter(t => t.h < 44 || t.w < 44);
   const railWords = [...el.querySelectorAll('.kit-wz-step-name')].filter(visible).length;
@@ -75,12 +80,42 @@ await shot('p4a-3-clash', wizard);
 await wizard.locator('.kit-wz-clash .kit-wz-btn').click(); await page.waitForTimeout(300);
 await press('p4a-4');
 await wizard.locator('.kit-wz-nav-main .kit-wz-btn[data-variant=primary]').click(); await page.waitForTimeout(120);
-await shot('p4a-4-busy', wizard);
+// Fix 1, 2, 4: while busy every rail button and footer button waits, the status says so, focus stays on the button.
+const busyCheck = await wizard.evaluate(el => ({
+  railLive: [...el.querySelectorAll('button.kit-wz-step-go')].filter(b => !b.disabled).length,
+  footerLive: [...el.querySelectorAll('.kit-wz-nav .kit-wz-btn')].filter(b => !b.disabled && b.getAttribute('aria-disabled') !== 'true').length,
+  status: el.querySelector('.kit-wz-status')?.textContent ?? null,
+  bodyInert: el.querySelector('[inert]') !== null,
+  focus: document.activeElement?.textContent?.trim().slice(0, 30) ?? '',
+}));
+// Busy lasts 900 ms on the kit page, so this picture is taken at once (no scroll, no settle wait), while it is still busy.
+await wizard.screenshot({ path: `${OUT}/kit-p4a-4-busy-${size}-${lang}-${tag}.png` });
+facts['p4a-4-busy'] = await wizard.evaluate(measure);
+facts['p4a-4-busy'].busyCheck = busyCheck;
+facts['p4a-4-busy'].stillBusy = await wizard.locator('[aria-busy=true]').count();
 await page.waitForTimeout(1200);
 await shot('p4a-done', wizard);
 facts['p4a-done'].focused = await page.evaluate(() => document.activeElement?.className ?? '');
 
-for (const id of ['p4b', 'p4c', 'p4d', 'p4e', 'p4f', 'p4g', 'p4h']) await shot(id, page.locator(`#${id}`));
+for (const id of ['p4b', 'p4c', 'p4d', 'p4e', 'p4f', 'p4g', 'p4h', 'p4i']) await shot(id, page.locator(`#${id}`));
+// Fix 5: the clash shown on load is not an alert; picking B again after A makes it one.
+facts.p4g.clashRoleOnLoad = await page.locator('#p4g .kit-wz-clash').getAttribute('role');
+// Fix 7: the cream "Learned from" tag's own contrast (the piece measure skips the kit page's own frame).
+facts['p4a-1'].tagRef = await page.locator('#p4a .kp-tag-ref').first().evaluate(n => {
+  const ctx = Object.assign(document.createElement('canvas'), { width: 1, height: 1 }).getContext('2d', { willReadFrequently: true });
+  const rgb = c => { ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1); return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+  const lum = a => a.map(v => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i], 0);
+  const s = getComputedStyle(n); const [x, y] = [lum(rgb(s.color)), lum(rgb(s.backgroundColor))].sort((p, q) => q - p);
+  return +((x + 0.05) / (y + 0.05)).toFixed(2);
+});
+// P4-i: the name left empty (the problem line), then the code copied ("copied" line), then the date box's words.
+const fields = page.locator('#p4i');
+await fields.locator('.kp-controls .kit-wz-btn').click(); await page.waitForTimeout(250);
+await fields.locator('.kit-wz-field-row[data-stack] .kit-wz-btn').click(); await page.waitForTimeout(300);
+await shot('p4i-empty-copied', fields);
+facts['p4i-empty-copied'].said = await fields.locator('.kit-wz-field-said').textContent();
+facts['p4i-empty-copied'].dateShown = await fields.locator('input[data-pick]').inputValue();
+facts['p4i-empty-copied'].nameInvalid = await fields.locator('input.kit-wz-box').first().getAttribute('aria-invalid');
 await page.locator('#p4f .kp-controls .kit-wz-btn').click(); await page.waitForTimeout(250);
 await shot('p4f-missing', page.locator('#p4f'));
 await page.locator('#p4d .kp-controls .kit-wz-btn').first().click(); await page.waitForTimeout(250);
@@ -89,5 +124,6 @@ await shot('p4d-missing', page.locator('#p4d'));
 writeFileSync(`${OUT}/kit-facts-${size}-${lang}-${tag}.json`, JSON.stringify({ zoom: z, facts, errors }, null, 1));
 const bad = Object.entries(facts).filter(([, f]) => f.under.length || f.overflowX > 0 || f.selects || f.small.length || f.worstContrast.ratio < f.worstContrast.need
   || f.railWords < f.railRead || f.tall.length || f.narrow.length);
-console.log(JSON.stringify({ size: `${w}x${h}@${z}`, lang, errors, bad: bad.map(([id, f]) => ({ id, under: f.under, overflowX: f.overflowX, small: f.small, worst: f.worstContrast, rail: `${f.railWords}/${f.railRead}`, tall: f.tall, narrow: f.narrow })) }));
+console.log(JSON.stringify({ size: `${w}x${h}@${z} ${theme}`, lang, errors, busy: facts['p4a-4-busy'].busyCheck, busyShot: facts['p4a-4-busy'].stillBusy, clashRoleOnLoad: facts.p4g.clashRoleOnLoad,
+  tagRef: facts['p4a-1'].tagRef, fields: { said: facts['p4i-empty-copied'].said, date: facts['p4i-empty-copied'].dateShown, invalid: facts['p4i-empty-copied'].nameInvalid }, bad: bad.map(([id, f]) => ({ id, under: f.under, overflowX: f.overflowX, small: f.small, worst: f.worstContrast, rail: `${f.railWords}/${f.railRead}`, tall: f.tall, narrow: f.narrow })) }));
 await browser.close();
