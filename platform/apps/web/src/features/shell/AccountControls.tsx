@@ -1,6 +1,6 @@
-import { useId, useState } from 'react';
+import { useEffect, useId, useRef, useState, type FocusEvent as ReactFocusEvent, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { NavLink, useLocation } from 'react-router';
-import { LockKeyhole, LogOut, ShieldCheck, Undo2 } from 'lucide-react';
+import { CircleUserRound, LockKeyhole, LogOut, ShieldCheck, Undo2 } from 'lucide-react';
 import { TWO_STEP_PATH } from '../auth/totp';
 import { STAFF_PASSWORD_PATH, heldWhileSaving, canChangeOwnPassword, locationPath, staffPasswordStep, useAuth, useAuthCopy } from '../auth/AuthProvider';
 import { RoleSwitcher } from './RoleSwitcher';
@@ -28,11 +28,39 @@ function useAccountLinks() {
   return { flagged, passwordLink, linkState, twoStepLink, twoStepState, saving };
 }
 
+// Match the approved shell folds; Classes keeps the same account rules for its bottom More sheet.
+const MENU_FOLDS = '(max-width: 639px)';
+const MENU_FOLDS_WITH_ROLES = '(max-width: 1100px)';
+
 export function AccountControls() {
-  const auth = useAuth(); const t = useAuthCopy(); const [busy, setBusy] = useState(false); const [error, setError] = useState(false);
+  const auth = useAuth(); const t = useAuthCopy(); const location = useLocation(); const [busy, setBusy] = useState(false); const [error, setError] = useState(false);
   const { flagged, passwordLink, linkState, twoStepLink, twoStepState, saving } = useAccountLinks();
+  const [menuOpen, setMenuOpen] = useState(false); const menuButton = useRef<HTMLButtonElement>(null); const menuWrap = useRef<HTMLDivElement>(null); const menuId = useId();
+  const closeMenu = () => setMenuOpen(false);
+  useEffect(() => { setMenuOpen(false); }, [location.pathname]);
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onPress = (event: PointerEvent) => { if (!menuWrap.current?.contains(event.target as Node)) setMenuOpen(false); };
+    document.addEventListener('pointerdown', onPress);
+    return () => { document.removeEventListener('pointerdown', onPress); };
+  }, [menuOpen]);
+  // Widening past its button closes the list; narrowing again never reopens it on its own.
+  useEffect(() => {
+    if (!menuOpen || typeof window.matchMedia !== 'function') return;
+    const folded = window.matchMedia(menuWrap.current?.hasAttribute('data-roles') ? MENU_FOLDS_WITH_ROLES : MENU_FOLDS);
+    const onChange = () => setMenuOpen(false);
+    folded.addEventListener('change', onChange);
+    return () => { folded.removeEventListener('change', onChange); };
+  }, [menuOpen]);
+  // Escape is scoped to this wrapper and leaves already-handled events elsewhere alone.
+  const onMenuKey = (event: ReactKeyboardEvent) => { if (event.key !== 'Escape' || !menuOpen || event.defaultPrevented) return; event.preventDefault(); setMenuOpen(false); menuButton.current?.focus(); };
+  const onMenuFocusOut = (event: ReactFocusEvent) => { const next = event.relatedTarget as Node | null; if (menuOpen && next && !menuWrap.current?.contains(next)) setMenuOpen(false); };
   if (!auth.session) return null;
-  return <div className="account-controls">{!flagged && <RoleSwitcher/>}{passwordLink && <NavLink className="account-password" to={STAFF_PASSWORD_PATH} state={linkState} title={t.changePassword} {...heldWhileSaving(saving)}><LockKeyhole size={18} aria-hidden="true"/><span>{t.changePassword}</span></NavLink>}{twoStepLink && <NavLink className="account-password account-two-step" to={TWO_STEP_PATH} state={twoStepState} title={t.twoStep.link} {...heldWhileSaving(saving)}><ShieldCheck size={18} aria-hidden="true"/><span>{t.twoStep.link}</span></NavLink>}{!flagged && <AdminLookSwitch saving={saving}/>}<button className="account-signout" disabled={busy} aria-disabled={saving || undefined} onClick={async () => { if (saving) return; setBusy(true); setError(false); try { await auth.signOut(); } catch { setError(true); } finally { setBusy(false); } }}><LogOut size={18} aria-hidden="true" />{t.signOut}</button>{error && <p role="alert">{t.signOutRetry}</p>}</div>;
+  const password = passwordLink && <NavLink className="account-password" to={STAFF_PASSWORD_PATH} state={linkState} title={t.changePassword} onClick={closeMenu} {...heldWhileSaving(saving)}><LockKeyhole size={18} aria-hidden="true"/><span>{t.changePassword}</span></NavLink>;
+  const twoStep = twoStepLink && <NavLink className="account-password account-two-step" to={TWO_STEP_PATH} state={twoStepState} title={t.twoStep.link} onClick={closeMenu} {...heldWhileSaving(saving)}><ShieldCheck size={18} aria-hidden="true"/><span>{t.twoStep.link}</span></NavLink>;
+  const multiRole = !flagged && auth.roles.length > 1;
+  const accountLinks = (password && twoStep) || multiRole ? <div ref={menuWrap} className="account-menu-wrap" data-roles={multiRole || undefined} onKeyDown={onMenuKey} onBlur={onMenuFocusOut}><button ref={menuButton} type="button" className="account-menu-toggle" aria-expanded={menuOpen} aria-controls={menuId} aria-label={t.accountMenu} title={t.accountMenu} onClick={() => setMenuOpen(open => !open)}><CircleUserRound size={18} aria-hidden="true"/></button><div id={menuId} className="account-menu" data-open={menuOpen || undefined}>{multiRole && <RoleSwitcher className="account-menu-roles" onPick={closeMenu}/>}{password}{twoStep}</div></div> : <>{password}{twoStep}</>;
+  return <div className="account-controls">{!flagged && <RoleSwitcher/>}{accountLinks}{!flagged && <AdminLookSwitch saving={saving}/>}<button className="account-signout" disabled={busy} aria-disabled={saving || undefined} onClick={async () => { if (saving) return; setBusy(true); setError(false); try { await auth.signOut(); } catch { setError(true); } finally { setBusy(false); } }}><LogOut size={18} aria-hidden="true" />{t.signOut}</button>{error && <p role="alert">{t.signOutRetry}</p>}</div>;
 }
 
 /** The admin phone's More sheet: the top bar keeps one row (Help, language, Sign out), so "Change my password",
