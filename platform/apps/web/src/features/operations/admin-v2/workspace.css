@@ -98,7 +98,8 @@
   .app-frame.admin-v2-admin .app-topbar .brand { gap: 8px; min-height: 44px; }
   .app-frame.admin-v2-admin .app-topbar .brand-symbol { width: 32px; height: 32px; }
   .app-frame.admin-v2-admin .app-topbar .topbar-right { flex-wrap: nowrap; gap: 8px; }
-  .app-frame.admin-v2-admin .app-topbar .account-password, .app-frame.admin-v2-admin .app-topbar .admin-look-switch { display: none; }
+  /* Direct bar links live in More; do not hide links inside the shell's folded account menu. */
+  .app-frame.admin-v2-admin .app-topbar .account-controls > .account-password, .app-frame.admin-v2-admin .app-topbar .admin-look-switch { display: none; }
   .app-frame.admin-v2-admin .app-content { padding: 16px 16px calc(92px + env(safe-area-inset-bottom)); }
   .app-frame.admin-v2-admin .admin-v2-navigation { position: fixed; z-index: 30; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; min-height: 68px; padding: 6px 6px max(6px, env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--color-border); background: var(--color-surface); }
   .app-frame.admin-v2-admin .admin-v2-school-title { display: none; }
