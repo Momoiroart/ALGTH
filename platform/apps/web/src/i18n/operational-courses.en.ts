@@ -29,7 +29,7 @@ export const operationalCoursesEn = {
   assignmentLoadError: 'Could not reload the class course. Your choice is still here. Try Reload again.',
   reload: 'Reload', reloading: 'Reloading…', pagination: 'Course catalog pages',
   assignedArchived: 'Archived · already assigned', courseSearch: 'Find a class by code, name, course, teacher or branch',
-  courseSearchPlaceholder: 'Code, class name, course, teacher or branch',
+  courseSearchPlaceholder: 'Code, name, teacher or branch',
   editNamed: (name: string) => `Edit ${name}`, previous: 'Previous', next: 'Next', page: (n: number, total: number) => `Page ${n} of ${total}`,
 };
 export type OperationalCourseCopy = typeof operationalCoursesEn;

@@ -115,6 +115,10 @@
   .admin-v2 .admin-class-meetings li > a { margin-inline-start: 0; }
   .admin-v2 .admin-class-course, .admin-v2 .admin-class-add { padding: 16px; }
   .admin-v2 .admin-class-page .ops-class-heading h2 { font-size: 1.25rem; }
+  /* Gate classes-640 L5: on a phone every "classes need you" card has one layout, the fix full width under its text
+     (the shared band makes only the first card large; Today and Families keep that). */
+  .admin-v2 .class-attention-issues > li:not(:first-child) { grid-template-columns: minmax(0, 1fr); }
+  .admin-v2 .class-attention-issues > li > a, .admin-v2 .class-attention-issues > li > button { justify-self: stretch; justify-content: center; }
 }
 /* M6b: a question asked inside the row instead of a browser pop-up. */
 .admin-inline-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; padding: 12px 16px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); font-weight: 400; }
