@@ -1,11 +1,11 @@
-# P4 class setup wizard - GPT self-score sheet, round 5 (HEAD, preview 5186, read-only stubs)
+# P4 class setup wizard - GPT self-score sheet, round 5 (affcbfb2, preview 5186, read-only stubs)
 
 Mock W = docs/plan/pictures/mock/w11-wizard.png (step 1 + problem), T = docs/plan/pictures/mock/t1-wizard.png (steps 2-4 + done). Both mocks opened. Live paths are under .impeccable/critique/P4/ (local pictures, not committed).
 Round 5 = fixes for gate 5755dbf1 L1-L9 plus live items L6 (Thai/English date and time boxes) and L8 (phone Save). New states this round: dayoff (L4/L5 saved note + day-off chip), late (L7 after-midnight), pasttime (L1/L3 only the time box marked).
 PC/tablet main picture = the window (sticky footer in place); -full = the whole page. Phone main picture = the whole page stitched; -view = the first phone screen.
 I opened every live picture listed on the final capture, and both mocks.
 
-## Scored views (HEAD)
+## Scored views (affcbfb2)
 
 | View | Mock | Live | What is wrong (first) | Measures | Score |
 |---|---|---|---|---|---|
