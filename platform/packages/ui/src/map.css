@@ -124,6 +124,14 @@
   .kit-map-card-item { scroll-snap-align: start; }
 }
 
+/* Dark theme. The sand stays sand (the desert is a picture, light in both themes), so a focus ring on it is the
+   paper theme's ink (the dark theme's light ink was 1.1:1 there). The sea's ground mixes into the dark surface, so its
+   ink turns light. The Set off bar and the cards take a dark tint of the ground (the light tag under the dark theme's
+   light ink was 1.1:1). Light theme unchanged. */
+:root[data-theme=dark] .kit-map:not([data-ground=sea]) .kit-map-stage { --color-focus: var(--ink); }
+:root[data-theme=dark] .kit-map[data-ground=sea] { --kit-map-ground-ink: color-mix(in oklab, var(--island-meadow) 60%, var(--color-ink)); }
+:root[data-theme=dark] .kit-map-bar, :root[data-theme=dark] .kit-map-card:not([data-state=locked]):not([aria-pressed=true]) { background: color-mix(in oklab, var(--kit-map-ground-ink) 16%, var(--color-surface)); }
+
 @media (forced-colors: active) {
   .kit-map-stop, .kit-map-card, .kit-map-bar, .kit-map-here-pill { border: 2px solid CanvasText; }
   .kit-map-dot, .kit-map-stop[data-lift]::before { background: CanvasText; }

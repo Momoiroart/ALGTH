@@ -115,6 +115,19 @@ describe('the focus ring in the theme’s primary', () => {
       'apps/web/src/features/operations/admin-v2/payroll-preview.css: .payroll-preview-input:focus → var(--amethyst)',
       'apps/web/src/features/operations/admin-v2/payroll-preview.css: .payroll-tab-btn:focus-visible → var(--amethyst)',
       'courses/posn/src/blocks/blocks.css: .block-editor[data-look=scratch] .blocklyToolboxCategoryContainer → none',
+      // The kit's house ring (S3, tokens.css): --color-focus, the theme's ink, as lantern.css draws it. The map's controls
+      // stand on the map grounds, so their ring is checked on those grounds below ("the map grounds").
+      'packages/ui/src/map.css: .kit-map-card:focus-visible → var(--focus-width) var(--color-focus)',
+      'packages/ui/src/map.css: .kit-map-go:focus-visible → var(--focus-width) var(--color-focus)',
+      'packages/ui/src/map.css: .kit-map-stop:focus-visible → var(--focus-width) var(--color-focus)',
+      'apps/web/src/features/student/chart/course-sea.css: .course-sea-open:focus-visible → var(--focus-width) var(--color-focus)',
+      'apps/web/src/features/student/chart/desert-map.css: button.desert-map-pill:focus-visible → var(--focus-width) var(--color-focus)',
+      'packages/ui/src/game.css: .kit-game-card:focus-visible → var(--focus-width) var(--color-focus)',
+      'packages/ui/src/game.css: .kit-game-next:focus-visible → var(--focus-width) var(--color-focus)',
+      // The game's missed row: a dashed edge drawn inside the row (offset -2px) beside its words, not a focus ring.
+      'packages/ui/src/game.css: .kit-game-row[data-state=miss] → var(--edge-strong)',
+      // The expedition's places: no ring on a mouse click only; :focus-visible keeps the house ring.
+      'apps/web/src/features/student/expedition/expedition.css: .exp-place:focus → none',
     ].sort());
   });
   // The colours of every background gradient, from every sheet. A light rule's colours count in dark mode too, unless a
@@ -134,6 +147,9 @@ describe('the focus ring in the theme’s primary', () => {
     // H8 (8) (lesson-rework.css): the code box's sideways scroll shade, light and dark. The box (LineRunner's figure) holds
     // only the program's lines; it is focusable only while it scrolls, and its ring is drawn outside it, as .trace-code-lines.
     'html[data-lesson-layout=rework] .py-player:not(#rw) .py-code', 'html[data-lesson-layout=rework][data-theme=dark] .py-player:not(#rw) .py-code'];
+  // The maps' 2D grounds (MAP and P2): the desert's sand and the all-courses sea, drawn with tokens and color-mix(). Their
+  // controls ring in the house ink (--color-focus), not the primary, so they are checked on their own below.
+  const MAP_GROUNDS = ['.kp-map-flat', '.desert-map-flat', '.course-sea-flat'];
   const gradients = rules.filter(({ body }) => declarations(body).some(([name, text]) => /^background(?:-image)?$/.test(name) && /gradient\(/.test(text)));
   const replaced = new Set(gradients.filter(({ selector }) => selector.startsWith(DARK)).map(({ selector }) => selector.slice(DARK.length)));
   /** #abc, #abcd, #aabbcc, #aabbccdd, rgb() and rgba() as #aabbcc (the alpha left out), white and black too. */
@@ -169,7 +185,7 @@ describe('the focus ring in the theme’s primary', () => {
   const ends = { light: new Set<string>(), dark: new Set<string>() }; const shades = { light: new Set<string>(), dark: new Set<string>() };
   const unknown: string[] = [];
   for (const { file, selector, body } of gradients) {
-    if (FILLS.includes(selector)) continue;
+    if (FILLS.includes(selector) || MAP_GROUNDS.includes(selector)) continue;
     for (const [name, text] of declarations(body)) if (/^background(?:-image|-color)?$/.test(name)) for (const part of parts(text)) {
       if (SYNTAX.test(part) || THEME.test(part)) continue;
       const six = hex(part);
@@ -187,6 +203,39 @@ describe('the focus ring in the theme’s primary', () => {
     expect([[...shades.light], [...shades.dark]]).toEqual([['#1b2440@0.16'], ['#1b2440@0.16']]);
     expect(unknown).toEqual([]);
     expect(gradients.filter(({ selector }) => FILLS.includes(selector)).map(({ selector }) => selector)).toEqual(expect.arrayContaining(FILLS));
+    expect(gradients.filter(({ selector }) => MAP_GROUNDS.includes(selector)).map(({ selector }) => selector)).toEqual(expect.arrayContaining(MAP_GROUNDS));
+  });
+  test('the map grounds: the ink ring keeps 3:1 on the sand and the sea in both themes, and the bar and cards keep their words (MAP dark fix)', () => {
+    const tokens = 'packages/ui/src/tokens.css', map = 'packages/ui/src/map.css';
+    // The tokens the grounds are made of, read from the sheet, so the numbers below follow them.
+    const SAND = value(tokens, ':root', '--island-desert-soft'), SAND_INK = value(tokens, ':root', '--island-desert-ink');
+    const MEADOW = value(tokens, ':root', '--island-meadow'), PAPER = value(tokens, ':root', '--surface'), INK = value(tokens, ':root', '--ink');
+    expect([SAND, SAND_INK, MEADOW, PAPER, INK]).toEqual(['#f4e3bc', '#8a5a2b', '#2ba59a', '#ffffff', '#1b2440']);
+    expect(value(tokens, ':root', '--island-meadow-soft')).toBe('color-mix(in oklab, var(--island-meadow) 16%, var(--color-surface))');
+    const DARK_INK = '#ecf0fb', DARK_MUTED = '#b7c3dc', [SURFACE] = THEME_GROUNDS.dark;
+    // The sand is light in both themes (as the 3D desert is): its far dunes take the paper white, not the theme's surface.
+    for (const [file, selector] of [['apps/web/src/features/student/chart/desert-map.css', '.desert-map-flat'], ['apps/web/src/dev/kit-page.css', '.kp-map-flat']])
+      expect(value(file, selector, 'background'), selector).toMatch(/linear-gradient\(180deg, var\(--surface\) 0%, var\(--island-desert-soft\)/);
+    // On the sand the ring is the paper theme's ink in the dark theme too (the dark theme's light ink was 1.1:1 there).
+    expect(value(map, ':root[data-theme=dark] .kit-map:not([data-ground=sea]) .kit-map-stage', '--color-focus')).toBe('var(--ink)');
+    expect(value(map, ':root[data-theme=dark] .kit-map[data-ground=sea]', '--kit-map-ground-ink')).toBe('color-mix(in oklab, var(--island-meadow) 60%, var(--color-ink))');
+    // color-mix(in oklab) read as an sRGB mix (over()): close enough for these pale and dark grounds, each 3:1 with room to
+    // spare; the live dark probe (15 Nov, MAP capture) measured the same order.
+    const sand = [PAPER, SAND, over(SAND_INK, 0.14, SAND), over(SAND_INK, 0.07, SAND)];
+    const seaLight = over(MEADOW, 0.16, '#ffffff'), seaDark = over(MEADOW, 0.16, SURFACE);
+    const sea = { light: ['#ffffff', seaLight, over(MEADOW, 0.26, seaLight), over('#ffffff', 0.46, seaLight)], dark: [SURFACE, seaDark, over(MEADOW, 0.26, seaDark), over(SURFACE, 0.46, seaDark)] };
+    for (const ground of sand) expect(contrast(INK, ground), `ink ring on sand ${ground}`).toBeGreaterThanOrEqual(3);
+    for (const ground of sea.light) expect(contrast(INK, ground), `ink ring on the light sea ${ground}`).toBeGreaterThanOrEqual(3);
+    for (const ground of sea.dark) expect(contrast(DARK_INK, ground), `light ink ring on the dark sea ${ground}`).toBeGreaterThanOrEqual(3);
+    // The dark sea's ground ink (stop marks, trail dots, edges) reads on the dark sea; the bar and the cards take 16% of the
+    // ground ink over the dark surface, and the dark ink and muted words keep 4.5:1 there.
+    const seaInkDark = over(MEADOW, 0.6, DARK_INK);
+    expect(contrast(seaInkDark, seaDark)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(seaInkDark, SURFACE)).toBeGreaterThanOrEqual(3);
+    expect(value(map, ':root[data-theme=dark] .kit-map-bar, :root[data-theme=dark] .kit-map-card:not([data-state=locked]):not([aria-pressed=true])', 'background'))
+      .toBe('color-mix(in oklab, var(--kit-map-ground-ink) 16%, var(--color-surface))');
+    for (const tint of [over(SAND_INK, 0.16, SURFACE), over(seaInkDark, 0.16, SURFACE)]) for (const words of [DARK_INK, DARK_MUTED])
+      expect(contrast(words, tint), `${words} on ${tint}`).toBeGreaterThanOrEqual(4.5);
   });
   test('a shade’s alpha is read in every form', () => {
     expect(['rgb(27 36 64 / .16)', 'rgba(27,36,64,.16)', 'rgb(27 36 64 / 16%)', '#1b244029', '#1b2440', 'rgb(27 36 64)'].map(c => Math.round(alpha(c) * 100) / 100))

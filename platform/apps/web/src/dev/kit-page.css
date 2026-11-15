@@ -54,7 +54,7 @@ body.kit-page { margin: 0; background: var(--color-background); color: var(--col
 .kp-map-flat { position: absolute; inset: 0; z-index: 0; background:
   radial-gradient(120% 70% at 50% 108%, color-mix(in oklab, var(--island-desert-ink) 14%, transparent), transparent 62%),
   repeating-radial-gradient(160% 90% at 50% 120%, transparent 0 34px, color-mix(in oklab, var(--island-desert-ink) 7%, transparent) 34px 36px),
-  linear-gradient(180deg, var(--color-surface) 0%, var(--island-desert-soft) 46%, var(--island-desert-soft) 100%); }
+  linear-gradient(180deg, var(--surface) 0%, var(--island-desert-soft) 46%, var(--island-desert-soft) 100%); }
 .kp-map-island { position: absolute; z-index: 1; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; user-select: none;
   filter: drop-shadow(0 10px 8px color-mix(in oklab, var(--island-desert-ink) 28%, transparent)); }
 .kp-map-island[data-state=locked] { opacity: .55; filter: grayscale(.6); }

@@ -7,11 +7,12 @@
 .desert-map-canvas[data-navigation=pan] { touch-action: pan-y; }
 .desert-map-canvas:active { cursor: grabbing; }
 
-/* The 2D map: sand that lightens towards the top like the mock's far dunes, with soft ripples. */
+/* The 2D map: sand that lightens towards the top like the mock's far dunes, with soft ripples. The far dunes take the
+   paper white (--surface), not the theme's surface: the sand is light in both themes, as the 3D desert is. */
 .desert-map-flat { position: absolute; inset: 0; z-index: 0; background:
   radial-gradient(120% 70% at 50% 108%, color-mix(in oklab, var(--island-desert-ink) 14%, transparent), transparent 62%),
   repeating-radial-gradient(160% 90% at 50% 120%, transparent 0 34px, color-mix(in oklab, var(--island-desert-ink) 7%, transparent) 34px 36px),
-  linear-gradient(180deg, var(--color-surface) 0%, var(--island-desert-soft) 46%, var(--island-desert-soft) 100%); }
+  linear-gradient(180deg, var(--surface) 0%, var(--island-desert-soft) 46%, var(--island-desert-soft) 100%); }
 .desert-map-island { position: absolute; z-index: 1; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; user-select: none;
   filter: drop-shadow(0 10px 8px color-mix(in oklab, var(--island-desert-ink) 28%, transparent)); }
 /* A place still shut is paler, so the open route reads first. */
