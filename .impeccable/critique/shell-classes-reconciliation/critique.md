@@ -4,6 +4,40 @@
 
 **NOT HANDOFF, NOT a rendered critique, NOT PASS.** Source checks below are builder evidence only. Full rendered Impeccable critique/audit, Craft evidence and current pictures/self-scores remain pending Relief's combined captures. No historical score is carried forward.
 
+## Current revision — 22:07 smoke repairs (source only)
+
+This section supersedes the older 103-test/four-fix status below. Relief mechanically combined774f879e with GPTb67186f5 as9afb24a0 and independently passed103 scoped tests/TypeScript/build. The actual guarded smoke then failed: source green did not establish rendered acceptance.
+
+Personally opened the two exact supplied smoke pictures before this repair:
+- `review/2026-11-15_classes-shell-9afb24a0-smoke/shell-en-390-widen-closed-toggle.png`:1101×844 Classes Sign out wraps to another header row.
+- `review/2026-11-15_classes-shell-9afb24a0-smoke/shell-en-390-same-page-link.png`:390×844 password-page brand letters overlap Help/language.
+
+These are failed pre-repair observations, NOT final target/live comparisons or scores. Owner supplied the same defects in attached pictures.
+
+Bounded source repairs:
+1. At1101–1439px, prevent account-row wrapping and compact account-control padding/type while keeping44px minimum height and action words. At1101–1279px, multi-role headers clip brand words while retaining the logo and accessible brand text.
+2. At≤639px, clip the entire brand text wrapper, not just its bold child: GPT's admin CSS restores that child and otherwise lets letters paint over Help. Retain visible localized account words, allow wrapping within80px, omit only the decorative toggle icon. No GPT selector/frame/body/More edit.
+3. On account-link activation, transfer focus to the visible toggle BEFORE closing hides a focused panel link; applies to current-page activation too. Outside focus is untouched; the saving handler still overrides close and holds focus/menu. No speculative closed-toggle resize repair: Relief's BODY observation remains inconclusive pending settled native probe.
+
+|Latest check|Actual result / limits|
+|---|---|
+|Same-page activation regression, red → green|30tests:1failed/29passed →30/30 after pre-hide focus transfer|
+|Fit CSS source guard, red → green|31tests:1failed/30passed →green after bounded CSS rules; source-presence assertion only, not geometry acceptance|
+|Additional regressions|new-page activation and saving-focus hold pass; not separately observed red|
+|Final scoped suite,22:14:35|4files107/107,6.60s; AccountMenu33; same command below|
+|Final TypeScript|exit0; explicitly rerun after build/compaction|
+|Final build,bv8v7bbhk|exit0; Vite2m26s; postbuild confirms dist/python/314.0.7 runtime|
+|Final named-source Impeccable|0primary/8unchanged-baseline advisories; not empty or waived|
+|Final diff check|exit0; test LF→CRLF normalization warning only|
+
+Build retains Luau externalization, Blockly default-import and large-chunk warnings; also GSAP static/dynamic splitting and callback timing advisories (144.6s/145.8s). These are recorded, not hidden or declared runtime failures. The hook stopped repeating hints after multiple edits; hook/config were not disabled or changed, and the explicit named-source detector was rerun.
+
+UI/UX source checklist: account words retained,44px/1.5 minimums present, localized copy reused, no color change, saving guards preserved, pre-hide focus regression passes. **NOT CHECKED on this revision:** actual1101/phone TH+EN fit, native activation/breakpoint focus, target sizes/zoom, contrast, real GSAP/reduced motion. Synthetic DOM/geometry and CSS strings cannot prove these. Full rendered critique/audit, Craft output, Old|New switches and builder self-scores remain missing; every current view UNSCORED.
+
+Relief22:16 paused live capture: default-deny guard blocked unsafe/unscoped RPCs before execution; synthetic-only fixture/scope and broader GET-read guard are prerequisites. No allowlist broadened and no preview/DB/process action by Claude. Safe capture is Relief-owned. No HANDOFF/PASS inferred; kit0034c42b/MAP5f4e6acc/P44a28fbd1 remain pinned.
+
+Look changes for this revision: compact laptop account controls, logo-only narrow multi-role/phone brand, phone account-label wrapping/decorative-icon omission. Final appearance is unverified.
+
 ## Scope / composition
 
 Relief's TEAM_CHAT 21:00 REQUEST reconciles approved shell `83c57fd5` / `55d5bde4` / `31f8dbee` with current Classes `5de251c0`, without whole-file rollback. GPT owns the admin phone selector separately (`b67186f5`, not applied or reviewed by Claude).
@@ -91,7 +125,7 @@ Five audit dimensions (accessibility/performance/theming/responsive/integrity) r
 
 ## Final evidence / self-score — UNSCORED
 
-Relief independently combines Claude candidate with GPT selector. No current combined live image/target comparison was opened; every required view blocks HANDOFF until personally opened and scored.
+Relief independently combines Claude candidate with GPT selector. Failed pre-repair smoke pictures were opened as recorded above; no final repaired live image/target comparison was opened. Every required view blocks HANDOFF until personally opened and scored.
 
 Coverage: EN/TH1920×1080,1440×900,1366×768,768×1024,375×812;360/390 phone fit;390×844; admin1366×657,1280×609,1536×753,110%zoom. Closed/open account, bottom More, single/multi-role admin/teacher, saving/forced-step, active links, native keyboard, same-page dismissal, short-height menu, light/dark, contrast/reflow and reduced-motion clips. Personal target/live comparisons and Old|New deck switches pending.
 

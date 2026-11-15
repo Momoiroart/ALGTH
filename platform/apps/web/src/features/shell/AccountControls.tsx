@@ -37,7 +37,11 @@ export function AccountControls() {
   const auth = useAuth(); const t = useAuthCopy(); const location = useLocation(); const [busy, setBusy] = useState(false); const [error, setError] = useState(false);
   const { flagged, passwordLink, linkState, twoStepLink, twoStepState, saving } = useAccountLinks();
   const [menuOpen, setMenuOpen] = useState(false); const menuButton = useRef<HTMLButtonElement>(null); const menuWrap = useRef<HTMLDivElement>(null); const menuId = useId();
-  const closeMenu = () => setMenuOpen(false);
+  const closeMenu = () => {
+    // Transfer focus before the chosen folded link is hidden (also for the current page).
+    if (menuOpen && menuPanel.current?.contains(document.activeElement) && menuButton.current?.getClientRects().length) menuButton.current.focus();
+    setMenuOpen(false);
+  };
   useEffect(() => { setMenuOpen(false); }, [location.pathname]);
   useEffect(() => {
     if (!menuOpen) return;

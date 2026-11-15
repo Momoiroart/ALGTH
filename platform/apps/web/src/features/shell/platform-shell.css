@@ -89,6 +89,27 @@
 .account-menu-toggle{gap:6px;font:inherit;font-size:14px;line-height:1.5;white-space:nowrap}
 .account-menu-toggle svg{flex-shrink:0}
 
+/* Expanded account links need a compact, non-wrapping control row just above the role fold.
+   Keep every action's words; shrink control padding/type, not the touch height. */
+@media(min-width:1101px) and (max-width:1439px){
+  .app-topbar .account-controls{flex-wrap:nowrap;font-size:14px}
+  .app-topbar .account-password,.app-topbar .account-signout,.app-topbar .account-controls .admin-look-switch{padding:8px 10px;white-space:nowrap;min-height:44px;line-height:1.5}
+  .app-topbar .topbar-right{gap:8px}
+}
+@media(min-width:1101px) and (max-width:1279px){
+  .app-topbar:has(.account-menu-wrap[data-roles]) .brand>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .app-topbar:has(.account-menu-wrap[data-roles]) .brand{min-width:44px;flex-shrink:0;gap:0}
+}
+/* Clip the wordmark's entire text wrapper, not only its bold child: the admin rule can
+   restore the child at phone sizes and otherwise paint stray letters over Help. */
+@media(max-width:639px){
+  .app-frame .app-topbar:has(.account-menu-toggle) .brand>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .app-frame .app-topbar:has(.account-menu-toggle) .brand{min-width:44px;flex-shrink:0;justify-content:center;gap:0}
+  .app-topbar .account-menu-toggle svg{display:none}
+  .app-topbar .account-menu-toggle{padding:4px 8px;white-space:normal}
+  .app-topbar .account-menu-toggle span{max-width:80px}
+}
+
 /* Short screens (1366x657, 1280x609): compact page shell so lesson content sits above the fold. The body fills what the
    top bar leaves (the frame is a flex column), so a bar taller than its min-height adds no page scroll (stage round 3). */
 @media(min-width:1024px) and (max-height:850px){

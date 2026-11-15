@@ -55,6 +55,12 @@ describe('Shell 1-row: the phone "Account settings" button for the admin bar', (
     expect(list).not.toContain('account-signout');
     expect(list).not.toContain('admin-look-switch');
   });
+  it('keeps expanded laptop actions compact and clips the whole phone wordmark beside the labelled account control', () => {
+    const css = readFileSync(new URL('./platform-shell.css', import.meta.url), 'utf8');
+    expect(css).toContain('@media(min-width:1101px) and (max-width:1439px)');
+    expect(css).toContain('.app-topbar .account-controls{flex-wrap:nowrap;font-size:14px}');
+    expect(css).toContain('.app-frame .app-topbar:has(.account-menu-toggle) .brand>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}');
+  });
   it('uses the documented control radius for role links', () => {
     const css = readFileSync(new URL('./platform-shell.css', import.meta.url), 'utf8');
     expect(css.match(/\.app-topbar \.account-menu-roles a\{[^}]+\}/)?.[0]).toContain('border-radius:var(--radius-control)');
@@ -259,6 +265,23 @@ describe('Fix 1: how the open list closes (behaviour, synthetic DOM)', () => {
       await open(); expect(motion.fromTo).not.toHaveBeenCalled();
       expect(readFileSync(new URL('./platform-shell.css', import.meta.url), 'utf8')).not.toContain('@keyframes account-menu-in');
     } finally { motion.reduced = false; screen.restore(); }
+  });
+  for (const path of ['/account/password', '/admin/classes']) it(`choosing an account link from ${path} returns focus before hiding it`, async () => {
+    await mount(path); await open();
+    Object.assign(toggle(), { getClientRects: () => [{}] });
+    const password = byClass('account-password')!;
+    password.focus(); await fire(password, 'click');
+    expect(isOpen()).toBe(false);
+    expect(dom.document.activeElement === toggle()).toBe(true);
+  });
+  it('a password save holds the activated account link and keeps its focus/menu', async () => {
+    auth.passwordSaving = true;
+    await mount('/account/password'); await open();
+    Object.assign(toggle(), { getClientRects: () => [{}] });
+    const password = byClass('account-password')!;
+    password.focus(); await fire(password, 'click');
+    expect(isOpen()).toBe(true);
+    expect(dom.document.activeElement === password).toBe(true);
   });
   it('a chosen space link closes it (fix 5)', async () => {
     auth.roles = ['admin', 'teacher'];
