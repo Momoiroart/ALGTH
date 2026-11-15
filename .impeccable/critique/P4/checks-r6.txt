@@ -1,0 +1,39 @@
+P4 round 6 — executed builder checks, NOT visual approval
+Date: 2026-11-15, test start 14:49:57 (local Bangkok time)
+Worktree: .worktrees/gpt-t1-p4s
+Working directory: platform/apps/web
+Branch: gpt/t1-p4-screen
+Base HEAD: fab6bedc; round-6 edits uncommitted at execution.
+
+1. npx vitest run src/features/operations/admin-v2/ClassWizard.test.ts src/features/operations/admin-v2/classWizardModel.test.ts --reporter=dot
+   Exit 0. Test Files 2 passed (2). Tests 63 passed (63).
+   Duration 2.36 seconds. Includes Thai meeting-list time regression.
+   This is the complete scope of this run; round-5 '72 + 68' claim is withdrawn.
+
+2. npx tsc --noEmit -p ../../tsconfig.json
+   Exit 0. No diagnostics.
+
+3. npx vite build --logLevel warn
+   Exit 0, with warnings:
+   - luau-web 1.4.0 imports 'module', externalized for browser compatibility.
+   - Some minified chunks exceed 500 kB.
+   - BlocklyCore.default has no matching default export in blockly.mjs:
+     platform/courses/posn/src/blocks/sprite.ts:4
+     platform/courses/posn/src/blocks/run.ts:6
+   These warnings were not fixed in this bounded wizard patch.
+
+4. impeccable.cmd detect --json src/features/operations/admin-v2/class-wizard.css src/features/operations/admin-v2/ClassWizard.tsx
+   Exit 0. Output: []
+   Static source detector only: NOT browser fit, computed font size, contrast,
+   keyboard operation, reduced-motion behavior, visual score or mock parity.
+
+5. git diff --check
+   No whitespace errors. Git emitted LF-to-CRLF working-copy warnings for the
+   edited source/proof files; no source edits followed this validation batch.
+
+Not run: browser capture, Playwright e2e, pgTAP, DB reset, real per-mode DB Create,
+full keyboard/native-picker/screen-reader checks, dark contrast, reduced-motion
+runtime, old/new click counts. Browser/e2e/database gate/deck belong to Relief.
+No round-6 preview launched. Replacement blocked by denied stop of preview 5183;
+no alternative stop or new preview attempted. Canonical 5176 untouched.
+No picture scored; no final HANDOFF or PASS. coverage-r6.json is pending inventory.
