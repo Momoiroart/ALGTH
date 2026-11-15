@@ -21,6 +21,11 @@ describe('the desert map (MAP)', () => {
     const tall = fallbackPoints(5, .6);
     expect(tall.map(point => point.x)).toEqual([30, 70, 30, 70, 30]);
     expect(tall.map(point => Math.round(point.y))).toEqual([26, 42, 58, 74, 90]);
+    // A big island on a short stage: the last one stands its half-height above the bottom edge.
+    expect(fallbackPoints(5, .6, 16).at(-1)!.y).toBe(84);
+    expect(fallbackPoints(5, .6, 4).at(-1)!.y).toBe(90);
+    // Many stops: the first island stands higher (just under its sign), so the islands spread apart.
+    expect(fallbackPoints(6, .5, 8, 16).map(point => Math.round(point.y))).toEqual([16, 31, 46, 60, 75, 90]);
     expect(fallbackPoints(0, 1.8)).toEqual([]);
     expect(fallbackPoints(1, 1.8)).toEqual([{ x: 50, y: 72 }]);
   });

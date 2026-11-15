@@ -6,6 +6,8 @@ export const studentEn = {
   voyageOrbit: 'Drag to look around. Choose an island sign to travel.',
   seaMapHint: 'Tap an island to circle it on the map, then set sail.',
   setSail: 'Set sail',
+  // MAP: the row of course cards under the all-courses sea map.
+  seaRouteLabel: 'Your courses, island by island',
   // C10b: the HKICO desert map (Pong rides across the sand, so nobody sails).
   setOff: 'Set off',
   desertHint: 'Tap a place and Pong rides there.',

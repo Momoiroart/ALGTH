@@ -336,7 +336,7 @@ function MapDemo({ t, narrow = false }: { t: KitCopy; narrow?: boolean }) {
         here={<YouAreHere x={here.x} y={here.y} label={m.pongHere} picture={pongPic} compact={compact} />}>
         {box.width > 0 && signs.map((at, index) => {
           const state = mapStates[index]!;
-          return <MapStop key={ids[index]} stopId={ids[index]} x={at.x} y={at.y} align={short?.get(ids[index]!) ?? stopAlign(at.x)} number={index + 1}
+          return <MapStop key={ids[index]} stopId={ids[index]} x={at.x} y={at.y} align={short?.get(ids[index]!)?.align ?? stopAlign(at.x)} lift={short?.get(ids[index]!)?.lift} pin={short?.get(ids[index]!)?.pin} number={index + 1}
             place={m.places[index]![0]} topic={m.places[index]![1]} count={m.doneOf(mapDone[index]!, mapTotal)} state={state}
             stateLabel={mapStateLabel(m, index)} mark={mapMark(state)} pressed={index === circled}
             compact={compact || short?.has(ids[index]!)} onSelect={() => circle(index)} />;
@@ -358,22 +358,27 @@ function MapCards({ t, circled, onCircle }: { t: KitCopy; circled: number; onCir
     stateLabel={m.states[state]} pressed={index === circled} onSelect={() => onCircle(index)} />)}</PlaceCardRow>;
 }
 
-/** MAP-b: one sign in each state, side by side; switch between full and short signs. */
+/** MAP-b: one sign in each state, side by side. Switch full, short, and crowded: on a crowded map one short sign stands
+ *  higher on a longer post (lift) and one stands as a pin, its number circle only (what useShortStops picks on a tight map). */
+const signForms = ['full', 'short', 'crowded'] as const;
 function MapSignDemo({ t }: { t: KitCopy }) {
   const m = t.demo.map;
-  const [short, setShort] = useState(false);
+  const [form, setForm] = useState<(typeof signForms)[number]>('full');
   const [circled, setCircled] = useState(mapNow);
   const [row, box] = useBox<HTMLDivElement>();
   // Side by side on a wide box; one under another on a phone, where four full signs cannot share a row.
   const stacked = box.width > 0 && box.width < 640;
   const shown = [1, 2, 3, 4];
+  const crowded = form === 'crowded';
+  const next = signForms[(signForms.indexOf(form) + 1) % signForms.length]!;
   return <div className="kp-stack">
     <div className="kp-map-signs" ref={row} data-stacked={stacked || undefined}>
       {box.width > 0 && shown.map((index, at) => <MapStop key={index} x={stacked ? 12 : 14 + 24 * at} y={stacked ? 26 + 23 * at : 78} align={stacked ? 12 : 50} number={index + 1} place={m.places[index]![0]}
         topic={m.places[index]![1]} count={m.doneOf(mapDone[index]!, mapTotal)} state={mapStates[index]!} stateLabel={mapStateLabel(m, index)}
-        mark={mapMark(mapStates[index]!)} pressed={index === circled} compact={short} onSelect={() => setCircled(index)} />)}
+        mark={mapMark(mapStates[index]!)} pressed={index === circled} compact={form !== 'full'}
+        lift={crowded && at === 0 ? 58 : undefined} pin={crowded && at === 2} onSelect={() => setCircled(index)} />)}
     </div>
-    <div className="kp-controls"><DockButton onClick={() => setShort(value => !value)}>{short ? m.showFull : m.showShort}</DockButton></div>
+    <div className="kp-controls"><DockButton onClick={() => setForm(next)}>{next === 'full' ? m.showFull : next === 'short' ? m.showShort : m.showCrowded}</DockButton></div>
   </div>;
 }
 

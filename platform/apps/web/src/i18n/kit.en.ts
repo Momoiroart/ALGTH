@@ -76,7 +76,7 @@ export const kitEn = {
       stopName: (number: number, place: string) => `${number} · ${place}`,
       doneOf: (done: number, total: number) => `${done} of ${total} done`,
       states: { done: 'Done', now: 'You are here', ahead: 'Ahead', locked: 'Locked' },
-      showShort: 'Show short signs', showFull: 'Show full signs',
+      showShort: 'Show short signs', showFull: 'Show full signs', showCrowded: 'Show a crowded map: a post and a pin',
       walkOn: 'Walk to the next stop', walkAgain: 'Start the trail again',
       went: (place: string) => `Pong set off for ${place}.`,
     },

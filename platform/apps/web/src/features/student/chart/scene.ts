@@ -25,7 +25,8 @@ export type ChartScene = { update(view: ChartView): void; setPaused(paused: bool
 export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao', initial: ChartView, ready: () => void, failed: () => void, anchors?: (points: ChartAnchor[]) => void, settled?: (selectedId: string) => void,
   /** paper: the overview drawn as the sea chart (the course chart); the module chart marks and sails on the live sea. */
   /** desert (C10b, HKICO): the ground is still sand with ripples and mesas, the route a brown trail, no sea life. */
-  options: { paper?: boolean; freeNavigation?: boolean; onHeading?: (radians: number) => void; desert?: boolean } = {}): ChartScene {
+  /** lift (MAP, the all-courses sea): the overview sits low on the stage like the desert's, so signs stand above islands. */
+  options: { paper?: boolean; freeNavigation?: boolean; onHeading?: (radians: number) => void; desert?: boolean; lift?: boolean } = {}): ChartScene {
   const ground = options.desert ? '#e8cf9c' : '#92bfcb';
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor() || pageQuality.tier === 'medium', alpha: false, powerPreference: 'low-power' });
@@ -184,11 +185,17 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     const focused = positions[view.units.findIndex(unit => unit.id === view.selected)];
     tiltMap(focused ? 0 : 1, animate);
     const width = Math.max(10, ...positions.map(point => Math.abs(point.x) * 2 + 6));
-    const depth = Math.max(9, ...positions.map(point => Math.abs(point.z) * 1.6 + 8));
-    const halfHeight = Math.max(depth / 2, width / (2 * aspect));
-    // MAP: the desert's overview sits a little low on the stage (11% of it), so each island's sign has room above it, as
-    // on the mock; the target rises, the view's up is cos(pitch .85) of it.
-    const lift = options.desert && !focused ? halfHeight * .22 / Math.cos(.85) : 0;
+    // A tall desert (tablet, phone) frames a little more sand below: its last island stood on the stage's bottom edge.
+    const depth = Math.max(9, ...positions.map(point => Math.abs(point.z) * 1.6 + 8)) + (options.desert && aspect < 1.3 ? 3 : 0);
+    // MAP: the desert's and the sea's overview sits a little low on the stage (11% of it), so each island's sign has room
+    // above it, as on the mock; the target rises, the view's up is cos(pitch .85) of it.
+    const rise = (options.desert || options.lift) && !focused ? .22 : 0;
+    // A group's shared sand island (the sea's three HKICO courses, radius 6.4) is framed whole, below the lifted view too:
+    // at 768 it was cut by the stage's bottom-left edge.
+    const padded = positions.filter((_, index) => { const key = view.units[index]?.group; return !!key && view.units.filter(unit => unit.group === key).length > 1; });
+    const padHalf = Math.max(0, ...padded.map(point => Math.max(((Math.abs(point.slot.z) + 6.4) * .8 + .6) / (1 - rise), (Math.abs(point.slot.x) + 7.2) / aspect)));
+    const halfHeight = Math.max(depth / 2, width / (2 * aspect), padHalf);
+    const lift = rise ? halfHeight * rise / Math.cos(.85) : 0;
     destination.set(focused?.x ?? 0, focused ? .55 : lift, focused?.z ?? 0);
     camera.left = -halfHeight * aspect; camera.right = halfHeight * aspect; camera.top = halfHeight; camera.bottom = -halfHeight;
     // A course's archipelago is wider than one module island: the camera comes less close.

@@ -10,8 +10,12 @@ const OUT = 'D:/prototype1/.worktrees/claude-t1-map/.impeccable/critique/MAP/cap
 mkdirSync(OUT, { recursive: true });
 const BASE = `http://127.0.0.1:${port}`;
 const HKICO = 'd1000000-0000-4000-8000-000000000005';
-const browser = await chromium.launch();
-const page = await (await browser.newContext({ viewport: { width: +w, height: +h }, locale: 'en-US' })).newPage();
+// The machine's own GPU: without it the 3D sea's speed probe finds headless software drawing too slow (Lite) and the map
+// falls back to its flat version some seconds after open. Tag 'flat' asks for calm motion, which opens the flat version
+// at once (the same one a slow device or a speed-probe fail gets).
+const flat = tag === 'flat';
+const browser = await chromium.launch(flat ? {} : { args: ['--enable-gpu', '--ignore-gpu-blocklist', '--use-angle=d3d11'] });
+const page = await (await browser.newContext({ viewport: { width: +w, height: +h }, locale: 'en-US', ...(flat ? { reducedMotion: 'reduce' } : {}) })).newPage();
 const blocked = [];
 await page.route(/\/rest\/v1\/|\/functions\/v1\//, (route) => {
   const req = route.request();
@@ -35,9 +39,15 @@ const shoot = async (name, url) => {
   await page.evaluate(() => document.fonts.ready);
   if (await page.locator('section.page-tour').isVisible().catch(() => false)) { await page.keyboard.press('Escape'); await page.waitForTimeout(600); }
   const v = `${name}-${w}x${h}-${lang}-${tag}`;
+  // Measured first, at the same moment as the picture on open: the full-page picture resizes the window, and the map
+  // lays its signs out again for that size.
+  facts[name] = await measure();
   await page.screenshot({ path: `${OUT}/${v}.png` });
+  const after = await measure();
+  if (JSON.stringify(after.signs) !== JSON.stringify(facts[name].signs)) facts[name].signsAfterPicture = after.signs;
   await page.screenshot({ path: `${OUT}/${v}-full.png`, fullPage: true });
-  facts[name] = await page.evaluate(() => {
+};
+const measure = () => page.evaluate(() => {
     const doc = document.documentElement;
     const map = document.querySelector('.kit-map, .island-chart');
     const r = map?.getBoundingClientRect();
@@ -50,10 +60,18 @@ const shoot = async (name, url) => {
     }).slice(0, 5).map(el => `${el.tagName.toLowerCase()}.${[...el.classList].join('.')} right=${Math.round(el.getBoundingClientRect().right)}`);
     // Signs that rise past the stage's top or bottom.
     const clipped = stage ? [...document.querySelectorAll('.kit-map-stop')].filter(el => { const b = el.getBoundingClientRect(); return b.top < stage.top - 1 || b.bottom > stage.bottom + 1; }).map(el => el.textContent?.slice(0, 24)) : [];
+    // Signs that cover each other (their boxes meet), by number; and each sign's box and form.
+    const stops = [...document.querySelectorAll('.kit-map-stop')].map(el => ({ n: el.querySelector('.kit-map-stop-mark')?.textContent || '✓', b: el.getBoundingClientRect(),
+      form: el.hasAttribute('data-pin') ? 'pin' : el.hasAttribute('data-compact') ? 'short' : 'full', lift: el.style.getPropertyValue('--kit-map-lift') || '', align: el.style.getPropertyValue('--kit-map-align') }));
+    const meet = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const overlaps = stops.flatMap((a, i) => stops.slice(i + 1).filter(b => meet(a.b, b.b)).map(b => `${a.n}x${b.n}`));
+    // The flat map's "Pong is here" pill must not cover a sign either.
+    const pill = document.querySelector('.kit-map-here-pill')?.getBoundingClientRect();
+    if (pill) overlaps.push(...stops.filter(s => meet(pill, s.b)).map(s => `here x${s.n}`));
+    const signs = stops.map(s => `${s.n}:${s.form}${s.lift ? ` lift ${s.lift}` : ''} @${s.align} [${Math.round(s.b.left)},${Math.round(s.b.top)},${Math.round(s.b.right)},${Math.round(s.b.bottom)}]`);
     return { scrollH: doc.scrollHeight, overflowX: doc.scrollWidth - doc.clientWidth, map: r ? [Math.round(r.top), Math.round(r.bottom)] : null,
-      stage: stage ? [Math.round(stage.top), Math.round(stage.bottom), Math.round(stage.height)] : null, viewH: innerHeight, wide, clipped };
+      stage: stage ? [Math.round(stage.top), Math.round(stage.bottom), Math.round(stage.height)] : null, viewH: innerHeight, wide, clipped, overlaps, signs };
   });
-};
 await shoot('courses', '/learn/courses');
 await shoot('hkico', `/learn/courses?course=${HKICO}`);
 writeFileSync(`${OUT}/facts-${w}x${h}-${lang}-${tag}.json`, JSON.stringify({ facts, blocked }, null, 1));

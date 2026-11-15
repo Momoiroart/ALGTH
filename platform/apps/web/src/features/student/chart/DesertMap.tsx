@@ -32,16 +32,19 @@ export function mapState(stop: Pick<ExpeditionStop, 'state' | 'lessons'>): MapSt
 
 /**
  * Where each island sits on the 2D map, in % of the stage. A wide stage walks left to right, up and down like the mock;
- * a narrow one (a phone) zigzags down, so no two signs share a row.
+ * a narrow one (a phone) zigzags down, so no two signs share a row. `foot` (in % of the stage's height) is half an island:
+ * the last island on a narrow map stands that far above the bottom edge, so its sand is never cut. `top` (in %) is where the
+ * first island stands on a narrow map: a map with many stops starts higher, just under its first sign, so the islands
+ * spread apart (the six-course phone sea had its islands 57 px apart, each sign over the island before it).
  */
-export function fallbackPoints(count: number, aspect: number): MapPoint[] {
+export function fallbackPoints(count: number, aspect: number, foot = 10, top = 26): MapPoint[] {
   if (count <= 0) return [];
   if (aspect >= 1.3) {
     const gap = count > 1 ? 76 / (count - 1) : 0;
     return Array.from({ length: count }, (_, index) => ({ x: count > 1 ? 12 + gap * index : 50, y: index % 2 ? 50 : 72 }));
   }
-  const gap = count > 1 ? 64 / (count - 1) : 0;
-  return Array.from({ length: count }, (_, index) => ({ x: index % 2 ? 70 : 30, y: count > 1 ? 26 + gap * index : 56 }));
+  const gap = count > 1 ? (Math.min(90, 100 - foot) - top) / (count - 1) : 0;
+  return Array.from({ length: count }, (_, index) => ({ x: index % 2 ? 70 : 30, y: count > 1 ? top + gap * index : 56 }));
 }
 
 /**
@@ -136,9 +139,9 @@ export function DesertMap({ modules, lessons, stops, now, circled, onCircle, onS
   const overview = () => { setRiding(''); runtime.current?.resetCamera(); };
 
   const aspect = box.height > 0 ? box.width / box.height : 1.6;
-  const flat = fallbackPoints(stops.length, aspect);
   // The island's size on the 2D map (desert-map.css uses the same numbers): a sign stands on its top edge.
   const island = Math.min(200, Math.max(96, box.width * (aspect >= 1.3 ? .17 : .3)));
+  const flat = fallbackPoints(stops.length, aspect, box.height ? ((island / 2 + 6) / box.height) * 100 : 10);
   // Short signs (number and place; the Set off bar says the circled one's topic) on a phone or a tablet, where islands
   // stand under 200 px apart. A computer shows the mock's full signs: neighbours sit low and high in turn, so they never meet.
   const compact = box.width > 0 && (box.width < 640 || box.width / Math.max(1, stops.length) < 200);
@@ -179,7 +182,7 @@ export function DesertMap({ modules, lessons, stops, now, circled, onCircle, onS
     {showSigns && spots.map(({ stop, at }) => {
       if (!at) return null;
       const state = mapState(stop);
-      return <MapStop key={stop.module.id} stopId={stop.module.id} x={at.x} y={at.y} align={short?.get(stop.module.id) ?? stopAlign(at.x)} number={stop.number} place={place(stop.place)} topic={stop.topic}
+      return <MapStop key={stop.module.id} stopId={stop.module.id} x={at.x} y={at.y} align={short?.get(stop.module.id)?.align ?? stopAlign(at.x)} lift={short?.get(stop.module.id)?.lift} pin={short?.get(stop.module.id)?.pin} number={stop.number} place={place(stop.place)} topic={stop.topic}
         count={t.doneOf(stop.done, stop.total)} state={state} stateLabel={`${stopWords(stop.state)}. ${stop.topic}. ${t.doneOf(stop.done, stop.total)}`}
         mark={state === 'done' ? <Check strokeWidth={3}/> : state === 'locked' ? <Lock/> : undefined}
         pressed={stop.module.id === chosen?.module.id} compact={compact || short?.has(stop.module.id)} onSelect={() => onCircle(stop.module.id)}/>;

@@ -78,7 +78,7 @@ export const kitTh: KitCopy = {
       stopName: (number: number, place: string) => `${number} · ${place}`,
       doneOf: (done: number, total: number) => `ทำแล้ว ${done} จาก ${total}`,
       states: { done: 'ผ่านแล้ว', now: 'อยู่ที่นี่', ahead: 'ข้างหน้า', locked: 'ยังล็อกอยู่' },
-      showShort: 'แสดงป้ายแบบสั้น', showFull: 'แสดงป้ายแบบเต็ม',
+      showShort: 'แสดงป้ายแบบสั้น', showFull: 'แสดงป้ายแบบเต็ม', showCrowded: 'แสดงแผนที่แน่น: ป้ายเสาสูงกับหมุด',
       walkOn: 'เดินไปที่หมายถัดไป', walkAgain: 'เริ่มเส้นทางใหม่',
       went: (place: string) => `ป๋องออกเดินทางไป${place}แล้ว`,
     },

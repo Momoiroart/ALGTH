@@ -16,8 +16,10 @@ await page.goto(`http://127.0.0.1:${port}/kit.html?lang=${lang}`);
 await page.waitForTimeout(3000);
 await page.evaluate(() => document.fonts.ready);
 const facts = {};
-for (const id of ['mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf']) {
-  const piece = page.locator(`#${id}`);
+// mapb-crowded: the sign group after two presses of its switch (full -> short -> crowded): one sign on a longer post, one pin.
+for (const id of ['mapa', 'mapb', 'mapb-crowded', 'mapc', 'mapd', 'mape', 'mapf']) {
+  const piece = page.locator(`#${id.split('-')[0]}`);
+  if (id === 'mapb-crowded') { const press = piece.locator('.kp-controls button'); await press.click(); await page.waitForTimeout(300); await press.click(); }
   await piece.scrollIntoViewIfNeeded(); await page.waitForTimeout(600);
   await piece.screenshot({ path: `${OUT}/kit-${id}-${w}-${lang}-${tag}.png` });
   facts[id] = await piece.evaluate(el => {
@@ -28,8 +30,11 @@ for (const id of ['mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf']) {
       const p = stops[a], q = stops[b];
       if (p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom) overlaps++;
     }
+    const pill = el.querySelector('.kit-map-here-pill')?.getBoundingClientRect();
+    if (pill) overlaps += stops.filter(q => pill.left < q.right && q.left < pill.right && pill.top < q.bottom && q.top < pill.bottom).length;
     const images = [...el.querySelectorAll('img')];
     return { height: Math.round(box.height), stops: stops.length, overlaps, compact: el.querySelectorAll('.kit-map-stop[data-compact]').length,
+      lifted: el.querySelectorAll('.kit-map-stop[data-lift]').length, pins: el.querySelectorAll('.kit-map-stop[data-pin]').length,
       brokenImages: images.filter(img => !img.complete || img.naturalWidth === 0).length, overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth };
   });
 }

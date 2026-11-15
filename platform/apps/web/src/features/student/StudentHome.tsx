@@ -70,14 +70,15 @@ function CourseMapView() {
   const desert = !!course && isDesertCourse(course.slug);
   const unitView = !!activeModule && !desert;
   return <div className="course-map island-course-map">
-    <aside className="course-map-side">
-      {map.classes.length > 1 && <label className="course-map-class">{t.className}<select value={classId} onChange={event => pickClass(event.target.value)}><option value="">{t.allClasses}</option>{map.classes.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>}
-    </aside>
+    {/* Only with a class to pick: an empty side would add a blank grid row above the map. */}
+    {map.classes.length > 1 && <aside className="course-map-side">
+      <label className="course-map-class">{t.className}<select value={classId} onChange={event => pickClass(event.target.value)}><option value="">{t.allClasses}</option>{map.classes.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+    </aside>}
     <div className="course-map-main">
       {!course ? (!courses.length ? <DataState empty={t.noLessons}/> :
         // The cel look (?look=cel) chooses the course in the module chart's 3D world; today's look keeps the quest board.
         pageLook() === 'cel'
-          ? <CourseChart courses={courses} modules={map.modules} lessons={classId ? map.byClass.get(classId) ?? [] : map.lessons} classId={classId} locale={auth.locale} t={t}/>
+          ? <CourseChart courses={courses} modules={map.modules} lessons={classId ? map.byClass.get(classId) ?? [] : map.lessons} classId={classId} locale={auth.locale} t={t} kind={courseId => playerKind(map, courseId)}/>
           : <CourseDestinations courses={courses} modules={map.modules} lessons={classId ? map.byClass.get(classId) ?? [] : map.lessons} classId={classId} locale={auth.locale} t={t}/>) : <>
       {/* One back control, one level up (Owner Image #3, 23 Oct): from a unit to the island map, from the map to the courses. */}
       <nav className="course-selection-bar" aria-label={t.courseName}>

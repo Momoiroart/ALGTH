@@ -2,7 +2,7 @@
 // sign per place (done / now / ahead / locked, said in words and by shape, not only by colour), the dotted trail between
 // them, the "you are here" marker, the Set off bar and the row of place cards. The picture under the signs (the 3D desert
 // or the sea) is the app's; the kit only frames it and stands on it. Every word and every picture comes in as a prop.
-import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useId, useLayoutEffect, useReducer, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import './kit-base.css';
 import './map.css';
@@ -30,6 +30,9 @@ export interface MapFrameProps {
    *  are in view and only the camera tools and the cards may sit below; 'flow': the stage keeps its own height (a map in a
    *  longer page). */
   size?: 'fit' | 'flow';
+  /** The ground the map stands on, which tints the stage, the trail, the sign circles and the bar: 'sand' (default, the
+   *  HKICO desert) or 'sea' (the all-courses map). */
+  ground?: 'sand' | 'sea';
 }
 /** The room left under the frame's end, so its shadow and corner show. */
 export const MAP_GUTTER = 16;
@@ -40,7 +43,7 @@ export function mapRoom(screen: number, top: number, frame: number, stage: numbe
 }
 /** One card: heading and hint, the toolbar, the stage, then the bar, the tools and the cards. In fit mode the frame measures
  *  itself and sets --kit-map-room, the stage height that keeps all but the cards in view (CSS clamps it). */
-export function MapFrame({ title, hint, toolbar, stage, bar, tools, cards, size = 'fit' }: MapFrameProps) {
+export function MapFrame({ title, hint, toolbar, stage, bar, tools, cards, size = 'fit', ground = 'sand' }: MapFrameProps) {
   const id = useId();
   const frame = useRef<HTMLElement>(null), stageBox = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -59,7 +62,7 @@ export function MapFrame({ title, hint, toolbar, stage, bar, tools, cards, size 
     window.addEventListener('resize', fit);
     return () => { observer?.disconnect(); window.removeEventListener('resize', fit); };
   }, [size]);
-  return <section className="kit-map" data-size={size} aria-labelledby={`${id}-title`} ref={frame}>
+  return <section className="kit-map" data-size={size} data-ground={ground} aria-labelledby={`${id}-title`} ref={frame}>
     <header className="kit-map-head">
       <div className="kit-map-heading"><h2 className="kit-map-title" id={`${id}-title`}>{title}</h2>{hint && <p className="kit-map-hint">{hint}</p>}</div>
       {toolbar && <div className="kit-map-toolbar">{toolbar}</div>}
@@ -94,6 +97,10 @@ export interface MapStopProps extends MapPoint {
   /** Where along the sign its tail sits, 0-100 (default 50, the middle): a sign near the map's left edge leans right
    *  (a low value) so it stays whole. */
   align?: number;
+  /** How many px higher the sign stands on a longer post, clear of a neighbour on the next island (useShortStops). */
+  lift?: number;
+  /** Its number circle only, 48 px (useShortStops, when even a short sign has no room); the place stays in its name. */
+  pin?: boolean;
   /** The stop's id, so useShortStops can find its sign on the stage. */
   stopId?: string;
   onSelect?: () => void;
@@ -107,31 +114,96 @@ export function stopAlign(x: number): number {
 export interface SignBox { left: number; top: number; right: number; bottom: number }
 /** A sign as measured on the stage: its full box, where its tail points (px across) and its short form's size. */
 export interface MapSign { id: string; full: SignBox; tail: number; align: number; shortWidth: number; shortHeight: number }
+/** A sign standing short: where its tail sits (align, 0-100) and how many px higher it stands on a longer post (lift). */
+export interface ShortStop { align: number; lift: number; /** Its number circle only (a crowded phone map); its words stay for screen readers. */ pin?: boolean }
 const meets = (a: SignBox, b: SignBox, gap: number) => a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom + gap && b.top < a.bottom + gap;
-const shortBox = (sign: MapSign, align: number): SignBox => ({
-  left: sign.tail - sign.shortWidth * align / 100, right: sign.tail + sign.shortWidth * (1 - align / 100), top: sign.full.bottom - sign.shortHeight, bottom: sign.full.bottom,
-});
+// A pin is square: the circle in the short sign's height (48 px, map.css data-pin).
+const shortBox = (sign: MapSign, align: number, lift = 0, pin = false): SignBox => {
+  const width = pin ? sign.shortHeight : sign.shortWidth;
+  return { left: sign.tail - width * align / 100, right: sign.tail + width * (1 - align / 100), top: sign.full.bottom - sign.shortHeight - lift, bottom: sign.full.bottom - lift };
+};
+/** The leans a short sign tries, its own first: the middle, then further and further over its tail. */
+const LEANS = [50, 30, 70, 12, 88];
 /**
  * Which signs stand short (the circle and the place) so no two signs cover each other, and where each short sign's tail
  * sits (an align, 0-100). Signs go in `order`, the most important first (the circled one, then where Pong is), the rest in
  * route order: each keeps its full form while it meets no sign already placed, else it stands short, leaning left or right
- * on its tail until it is clear. A full sign that a short one still meets stands short too, unless it is in `order`.
- * `gap` px is kept clear between signs.
+ * on its tail until it is clear. A short sign that no lean clears stands higher on a longer post (lift), one sign's height
+ * at a time, so two islands close together (a tablet, a phone) still show both names, never with its post across another
+ * sign; failing that, a short neighbour in
+ * its way leans over on its own tail to make room; failing that, it stands as a pin (its number circle only). A full sign that a short one still
+ * meets stands short too, unless it is in `order`. `gap` px is kept clear between signs; with the stage's `width`, no
+ * lean takes a sign past either edge.
  */
-export function shortStops(signs: readonly MapSign[], order: readonly string[], gap = 6): Map<string, number> {
-  const short = new Map<string, number>();
+/** A place on the stage no other sign may cover (an island behind the signs), in px; its own sign (`id`) may stand over it. */
+export interface KeepClear { id: string; box: SignBox }
+export function shortStops(signs: readonly MapSign[], order: readonly string[], { gap = 6, width = Infinity, keep = [] }: { gap?: number; width?: number; keep?: readonly KeepClear[] } = {}): Map<string, ShortStop> {
+  const short = new Map<string, ShortStop>();
   const ranked = [...signs].sort((a, b) => rank(order, a.id) - rank(order, b.id));
-  const boxOf = (sign: MapSign) => { const align = short.get(sign.id); return align === undefined ? sign.full : shortBox(sign, align); };
-  const clear = (sign: MapSign, box: SignBox, others: readonly MapSign[]) => others.every(other => other === sign || !meets(box, boxOf(other), gap));
-  const stand = (sign: MapSign, others: readonly MapSign[]) => short.set(sign.id, [sign.align, 12, 50, 88].find(align => clear(sign, shortBox(sign, align), others)) ?? sign.align);
+  // What a sign covers standing at `spot` (full when there is none): its box and, when lifted, its post down to its island
+  // (map.css data-lift), so no sign stands across another's post either. Two posts may pass each other, and a post may pass
+  // behind a sign in `order` ranked before its own (map.css: the circled sign, then the one Pong is at, stand on top).
+  const pieces = (sign: MapSign, spot?: ShortStop): { box: SignBox; post?: SignBox } => spot === undefined ? { box: sign.full } : {
+    box: shortBox(sign, spot.align, spot.lift, spot.pin),
+    post: spot.lift > 0 ? { left: sign.tail - 2, right: sign.tail + 2, top: sign.full.bottom - spot.lift, bottom: sign.full.bottom } : undefined,
+  };
+  const over = (front: MapSign, back: MapSign) => order.includes(front.id) && rank(order, front.id) < rank(order, back.id);
+  const hits = (one: MapSign, a: ReturnType<typeof pieces>, two: MapSign, b: ReturnType<typeof pieces>) => meets(a.box, b.box, gap)
+    || (a.post !== undefined && !over(two, one) && meets(a.post, b.box, gap)) || (b.post !== undefined && !over(one, two) && meets(a.box, b.post, gap));
+  const taken = (sign: MapSign) => pieces(sign, short.get(sign.id));
+  const inside = (box: SignBox) => box.left >= 0 && box.right <= width && box.top >= 0;
+  const blocks = (sign: MapSign, spot: ShortStop | undefined, other: MapSign) => other !== sign && hits(sign, pieces(sign, spot), other, taken(other));
+  // A kept-clear place counts like a sign placed first that never moves (no gap: a sign may touch its edge). A sign in
+  // `order` (the circled one, where Pong is) keeps its full form over it.
+  const covers = (sign: MapSign, spot: ShortStop | undefined) => !order.includes(sign.id)
+    && keep.some(place => place.id !== sign.id && meets(pieces(sign, spot).box, place.box, 0));
+  const fits = (sign: MapSign, spot: ShortStop | undefined, others: readonly MapSign[]) => !covers(sign, spot) && others.every(other => !blocks(sign, spot, other));
+  const stand = (sign: MapSign, others: readonly MapSign[]) => {
+    const leans = [sign.align, ...LEANS.filter(align => align !== sign.align)];
+    const spots = [0, 1, 2].flatMap(step => leans.map(align => ({ align, lift: step * (sign.shortHeight + gap) })))
+      .filter(spot => inside(shortBox(sign, spot.align, spot.lift)));
+    const free = spots.find(spot => fits(sign, spot, others));
+    if (free) { short.set(sign.id, free); return; }
+    // Nowhere clear on its own: a neighbour in the way (never one in `order`) stands short too if it is not, and leans over
+    // on its own tail to make room.
+    for (const spot of spots) {
+      if (covers(sign, spot)) continue;
+      const blockers = others.filter(other => blocks(sign, spot, other));
+      if (!blockers.every(other => !order.includes(other.id))) continue;
+      const before = new Map(short);
+      short.set(sign.id, spot);
+      const room = blockers.every(other => {
+        const { lift = 0, pin = false } = short.get(other.id) ?? {};
+        // At its own height first, then higher on its own post (a row of three islands on a tablet: the middle sign lifts
+        // so the next one keeps its name beside it).
+        // Just clear of the sign's top is tried before whole steps: islands a few px apart in height still leave room.
+        const clear = Math.ceil(other.full.bottom - (shortBox(sign, spot.align, spot.lift).top - gap));
+        const lifts = [...new Set([lift, ...(clear > 0 ? [clear] : []), ...[0, 1, 2].map(step => step * (other.shortHeight + gap))])];
+        const moved = lifts.flatMap(each => LEANS.map(align => (pin ? { align, lift: each, pin } : { align, lift: each })))
+          .find(each => inside(shortBox(other, each.align, each.lift, pin)) && fits(other, each, [...others, sign]));
+        if (moved === undefined) return false;
+        short.set(other.id, moved);
+        return true;
+      });
+      if (room) return;
+      short.clear(); before.forEach((stood, id) => short.set(id, stood));
+    }
+    // Still no room (a phone with islands close together): it stands as a pin, its number circle only; the cards and the
+    // Set off bar name it. A pin that meets a sign anyway sits on its own island, the smallest it can be.
+    const pins = [0, 1, 2].flatMap(step => leans.map(align => ({ align, lift: step * (sign.shortHeight + gap), pin: true as const })))
+      .filter(spot => inside(shortBox(sign, spot.align, spot.lift, true)));
+    short.set(sign.id, pins.find(spot => fits(sign, spot, others))
+      ?? { align: leans.find(each => inside(shortBox(sign, each, 0, true))) ?? sign.align, lift: 0, pin: true });
+  };
   ranked.forEach((sign, index) => {
     const placed = ranked.slice(0, index);
-    if (!clear(sign, sign.full, placed)) stand(sign, placed);
+    // A full sign past the stage's edge stands short too (unless it is in `order`): the short form leans back inside.
+    if (!fits(sign, undefined, placed) || (!inside(sign.full) && !order.includes(sign.id))) stand(sign, placed);
   });
   for (let changed = true; changed;) {
     changed = false;
     for (const [index, first] of ranked.entries()) for (const second of ranked.slice(index + 1)) {
-      if (!meets(boxOf(first), boxOf(second), gap)) continue;
+      if (!hits(first, taken(first), second, taken(second))) continue;
       const loser = [second, first].find(sign => !short.has(sign.id) && !order.includes(sign.id));
       if (loser) { stand(loser, ranked); changed = true; }
     }
@@ -142,17 +214,21 @@ const rank = (order: readonly string[], id: string) => { const at = order.indexO
 
 /**
  * Measures the full signs on `stage` (each MapStop with a stopId) and returns the ones that must stand short so none covers
- * another, with each short sign's align (shortStops). It measures again whenever `key` changes (the stage's size, where
- * the signs stand, the circled one, the language); until then it returns undefined, so every sign renders full once,
- * unseen, before the first paint.
+ * another, with each short sign's align and lift (shortStops), kept inside the stage. It measures again whenever `key`
+ * changes (the stage's size, where the signs stand, the circled one, the language); until then it returns undefined, so
+ * every sign renders full once, unseen, before the first paint.
  */
-export function useShortStops(stage: { readonly current: HTMLElement | null }, key: string, order: readonly string[], enabled = true): ReadonlyMap<string, number> | undefined {
-  const [found, setFound] = useState<{ key: string; ids: ReadonlyMap<string, number> } | null>(null);
+export function useShortStops(stage: { readonly current: HTMLElement | null }, key: string, order: readonly string[], enabled = true,
+  /** Places no other sign may cover, in % of the stage (shortStops `keep`); put them in `key` too. */
+  keep: readonly KeepClear[] = []): ReadonlyMap<string, ShortStop> | undefined {
+  const [found, setFound] = useState<{ key: string; ids: ReadonlyMap<string, ShortStop> } | null>(null);
   const current = enabled && found?.key === key ? found.ids : undefined;
   const orderKey = order.join('|');
   useLayoutEffect(() => {
     const node = stage.current;
     if (!enabled || current || !node) return;
+    // Measured where they stand, not part-way along a slide from their last lean or lift (map.css data-measuring).
+    node.setAttribute('data-measuring', '');
     const origin = node.getBoundingClientRect();
     const signs = [...node.querySelectorAll<HTMLElement>('.kit-map-stop[data-stop]')].map(sign => {
       const box = sign.getBoundingClientRect(), place = sign.querySelector('.kit-map-stop-place');
@@ -163,18 +239,21 @@ export function useShortStops(stage: { readonly current: HTMLElement | null }, k
       const align = parseFloat(sign.style.getPropertyValue('--kit-map-align')) || 50;
       return { id: sign.dataset.stop!, full, tail: full.left + (full.right - full.left) * align / 100, align, shortWidth: Math.min(full.right - full.left, words + 56), shortHeight: 48 };
     });
-    setFound({ key, ids: shortStops(signs, orderKey ? orderKey.split('|') : []) });
+    node.removeAttribute('data-measuring');
+    const px = keep.map(({ id, box }) => ({ id, box: { left: box.left * origin.width / 100, right: box.right * origin.width / 100, top: box.top * origin.height / 100, bottom: box.bottom * origin.height / 100 } }));
+    setFound({ key, ids: shortStops(signs, orderKey ? orderKey.split('|') : [], { width: origin.width || Infinity, keep: px }) });
   });
   return current;
 }
 /** A sign on a post: it stands above (x, y), the island it names, with its tail pointing down at it. Done: a solid edge
  *  and a tick; now: a thick ring; ahead: a dashed edge; locked: dashed, muted, a lock. Circled: it lifts and grows. */
-export function MapStop({ x, y, number, place, topic, count, state, stateLabel, mark, pressed = false, compact = false, align = 50, stopId, onSelect }: MapStopProps) {
+export function MapStop({ x, y, number, place, topic, count, state, stateLabel, mark, pressed = false, compact = false, pin = false, align = 50, lift = 0, stopId, onSelect }: MapStopProps) {
   const showsMark = (state === 'done' || state === 'locked') && mark;
   // The topic and the count each on their own line: a sign stays narrow enough to stand beside its neighbours.
   const detail = <>{topic && <span className="kit-map-stop-detail">{topic}</span>}{count && <span className="kit-map-stop-detail">{count}</span>}</>;
-  const style = { ...at({ x, y }), '--kit-map-align': `${Math.min(100, Math.max(0, align))}%` } as CSSProperties;
-  return <button type="button" className="kit-map-stop" data-state={state} data-compact={compact || undefined} data-stop={stopId} aria-pressed={pressed}
+  const raised = lift > 0 ? Math.round(lift) : 0;
+  const style = { ...at({ x, y }), '--kit-map-align': `${Math.min(100, Math.max(0, align))}%`, ...(raised ? { '--kit-map-lift': `${raised}px` } : {}) } as CSSProperties;
+  return <button type="button" className="kit-map-stop" data-state={state} data-compact={compact || pin || undefined} data-pin={pin ? '' : undefined} data-lift={raised ? '' : undefined} data-stop={stopId} aria-pressed={pressed}
     aria-current={state === 'now' ? 'location' : undefined} style={style} onClick={onSelect}>
     <span className="kit-map-stop-mark" aria-hidden="true">{showsMark ? mark : number}</span>
     <span className="kit-map-stop-text"><span className="kit-map-stop-place">{place}</span>{detail}</span>
@@ -190,10 +269,79 @@ export interface YouAreHereProps extends MapPoint {
   /** A crowded map (a phone): the picture only, so the pill stays clear of the signs; the current sign says it in words. */
   compact?: boolean;
 }
+/** True when `box` covers any of `others` (edges that only touch do not count). */
+export function coversAny(box: SignBox, others: readonly SignBox[]): boolean {
+  return others.some(other => meets(box, other, 0));
+}
+/**
+ * How far (px, sideways) `box` moves so it covers none of `others`: 0 when it is clear already, else the smallest shift
+ * left or right (`gap` px clear of the sign beside it) that clears every one, no more than `max` px and staying between
+ * `min` and `limit` (the stage's edges); undefined when no such shift exists.
+ */
+export function nudgeClear(box: SignBox, others: readonly SignBox[], { gap = 4, max = 72, min = -Infinity, limit = Infinity }: { gap?: number; max?: number; min?: number; limit?: number } = {}): number | undefined {
+  if (!coversAny(box, others)) return 0;
+  const moved = (dx: number): SignBox => ({ ...box, left: box.left + dx, right: box.right + dx });
+  return others.flatMap(other => [other.left - gap - box.right, other.right + gap - box.left])
+    .sort((a, b) => Math.abs(a) - Math.abs(b))
+    .find(dx => Math.abs(dx) <= max && moved(dx).left >= min && moved(dx).right <= limit && !coversAny(moved(dx), others));
+}
+
 /** A pill with the guide's picture and the words, on a short post above (x, y). It bobs gently; still when the device or
- *  the app asks for calm. The stop's own sign says the same to a screen reader, so this one is hidden from it. */
+ *  the app asks for calm. The stop's own sign says the same to a screen reader, so this one is hidden from it.
+ *  It never covers a sign: if the whole pill would meet one on the stage (islands close together), it shows the picture
+ *  only, like `compact`, until it moves; if even the picture meets one, it steps sideways off it (nudgeClear). */
 export function YouAreHere({ x, y, label, picture, compact = false }: YouAreHereProps) {
-  return <div className="kit-map-here" data-compact={compact && picture ? 'true' : undefined} style={at({ x, y })} aria-hidden="true">
+  const ref = useRef<HTMLDivElement>(null), measured = useRef('');
+  const spot = `${x},${y}`;
+  const [crowdedAt, setCrowdedAt] = useState('');
+  const [nudge, setNudge] = useState({ spot: '', dx: 0 });
+  const crowded = crowdedAt === spot;
+  const dx = nudge.spot === spot ? nudge.dx : 0;
+  const [, recheck] = useReducer((n: number) => n + 1, 0);
+  const shows = !!picture;
+  // The signs settle after this pill first measures (a short sign, a lean, a lift, a slide ending, the stage resizing):
+  // measure again then.
+  useEffect(() => {
+    const node = ref.current, stage = typeof node?.closest === 'function' ? node.closest('.kit-map-stage') ?? node.parentElement : null;
+    if (!stage || !shows || typeof requestAnimationFrame !== 'function') return;
+    let frame = 0;
+    const later = (from: EventTarget | null) => {
+      if (from instanceof Element && from.closest('.kit-map-here')) return;
+      cancelAnimationFrame(frame); frame = requestAnimationFrame(() => recheck());
+    };
+    const watch = typeof MutationObserver === 'function' ? new MutationObserver(list => list.forEach(change => later(change.target))) : null;
+    watch?.observe(stage, { subtree: true, attributes: true, attributeFilter: ['style', 'data-compact', 'data-pin', 'data-lift'] });
+    // The stage itself grows or shrinks (the page settling): every sign and the pill move by their own share of it.
+    const sized = typeof ResizeObserver === 'function' ? new ResizeObserver(() => later(null)) : null;
+    sized?.observe(stage);
+    const ended = (event: Event) => later(event.target);
+    stage.addEventListener('transitionend', ended);
+    return () => { watch?.disconnect(); sized?.disconnect(); stage.removeEventListener('transitionend', ended); cancelAnimationFrame(frame); };
+  }, [shows]);
+  useLayoutEffect(() => {
+    const node = ref.current, pill = node?.firstElementChild;
+    if (!node || !pill || !picture) return;
+    const stage = node.closest('.kit-map-stage') ?? node.parentElement;
+    const signs = stage ? [...stage.querySelectorAll('.kit-map-stop')].map(sign => sign.getBoundingClientRect()) : [];
+    const shown = pill.getBoundingClientRect();
+    if (!compact && !crowded) { if (coversAny(shown, signs)) setCrowdedAt(spot); return; }
+    // Measured once per spot and sign layout (a step never feeds its own measure): where the pill stands with no step.
+    const asked = `${spot}|${compact}|${signs.map(sign => `${Math.round(sign.left)},${Math.round(sign.top)},${Math.round(sign.right)}`).join(' ')}`;
+    if (measured.current === asked) return;
+    measured.current = asked;
+    // No transition while measuring: a calm device's near-zero transition would still report the old place for a frame.
+    node.style.setProperty('transition', 'none', 'important');
+    node.style.removeProperty('--kit-map-here-nudge');
+    const base = pill.getBoundingClientRect();
+    if (dx) node.style.setProperty('--kit-map-here-nudge', `${dx}px`);
+    pill.getBoundingClientRect();
+    node.style.removeProperty('transition');
+    const edges = stage?.getBoundingClientRect();
+    const step = Math.round(nudgeClear(base, signs, edges ? { min: edges.left, limit: edges.right } : {}) ?? 0);
+    if (step !== dx || nudge.spot !== spot) setNudge({ spot, dx: step });
+  });
+  const style = { ...at({ x, y }), ...(dx ? { '--kit-map-here-nudge': `${dx}px` } : {}) } as CSSProperties;
+  return <div ref={ref} className="kit-map-here" data-compact={(compact || crowded) && picture ? 'true' : undefined} style={style} aria-hidden="true">
     <span className="kit-map-here-pill">{picture && <span className="kit-map-here-pic">{picture}</span>}<span className="kit-map-here-label">{label}</span></span>
   </div>;
 }
@@ -266,16 +414,19 @@ export interface PlaceCardProps {
   stateLabel: string;
   pressed?: boolean;
   onSelect?: () => void;
+  /** Under the card, outside its button: a second way in (a link straight to the place). */
+  after?: ReactNode;
 }
 /** One place as a card: its picture, its name and topic, how much is done. The current one has the thick ring, the circled
  *  one is pressed; a locked one is muted with its word. */
-export function PlaceCard({ picture, title, count, state, stateLabel, pressed = false, onSelect }: PlaceCardProps) {
-  return <li className="kit-map-card-item">
+export function PlaceCard({ picture, title, count, state, stateLabel, pressed = false, onSelect, after }: PlaceCardProps) {
+  return <li className="kit-map-card-item" data-after={after ? 'true' : undefined}>
     <button type="button" className="kit-map-card" data-state={state} aria-pressed={pressed} aria-current={state === 'now' ? 'location' : undefined} onClick={onSelect}>
       {picture && <span className="kit-map-card-pic" aria-hidden="true">{picture}</span>}
       <span className="kit-map-card-text"><span className="kit-map-card-title">{title}</span>{count && <span className="kit-map-card-count">{count}</span>}</span>
       <span className="kit-sr">{stateLabel}</span>
     </button>
+    {after && <div className="kit-map-card-after">{after}</div>}
   </li>;
 }
 export interface PlaceCardRowProps { label: string; children: ReactNode }

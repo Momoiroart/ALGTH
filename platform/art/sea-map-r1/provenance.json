@@ -1,0 +1,22 @@
+{
+  "pack": "sea-map-r1",
+  "purpose": "MAP part 2 (15 Nov 2026): the all-courses sea overview in the new look. One picture per sea island model for the course signs' cards, the Set off bar and the 2D sea map (lite device, calm motion, a scene that fails).",
+  "tool": "Blender 5.3 via Blender MCP, EEVEE render in a throwaway scene (orthographic 3/4 view, transparent film, 512 px, trimmed to the island and scaled to 256 px webp). Nothing new modelled; no Meshy, no paid or cloud generation, no downloaded third-party models.",
+  "owner": "project-owned original work",
+  "inputs": {
+    "apps/web/src/features/auth/journey/assets/island-world-r12/meadow.glb": "adfab64930056612cb1156a6daf37caa5a9b0af0a3504bfdc553911a2a26aa50",
+    "apps/web/src/features/auth/journey/assets/island-world-r12/garden.glb": "7627d88526776d30599a2fa776ba625fc76f9d8de6f6cced1f838e2f21aacd3c",
+    "apps/web/src/features/auth/journey/assets/island-world-r12/train.glb": "1be548464719c6d5cc43bd20538a2ac311d2ef5ea31b0a69027ba56db5897db2",
+    "apps/web/src/features/auth/journey/assets/island-world-r12/dock.glb": "bd1e6ec0e91b0c338c21bf2c06fdee892d9bb5854e6d68bbcdc91fae13523052",
+    "apps/web/src/features/auth/journey/assets/island-world-r12/beacon.glb": "e2fd2b951311cddca3140b54c3c6ffa1ff20ca6cc0d480b963ee2ea82f39ab64"
+  },
+  "inputsProvenance": "art/island-world-r12/provenance.json and its per-island *-provenance.json files",
+  "outputs": {
+    "apps/web/src/features/student/chart/assets/sea-map-r1/island-meadow.webp": "337328e04814cf12c5d075ff3fe09d31de5807fabe65b6239a9e649eb8c626e3",
+    "apps/web/src/features/student/chart/assets/sea-map-r1/island-garden.webp": "34da1ba6d0300449f8df7bf0780eab61b655ceb50c903e70c6bfc65be8c929e6",
+    "apps/web/src/features/student/chart/assets/sea-map-r1/island-train.webp": "210dc3143c1201dfbd6a7d22afaa464521af04eb0c4e986e1e6b4fb1bf4653d9",
+    "apps/web/src/features/student/chart/assets/sea-map-r1/island-dock.webp": "08ba925adf909648f1557f391893b0debafa498dbfa735ec48a7b61308decba0",
+    "apps/web/src/features/student/chart/assets/sea-map-r1/island-beacon.webp": "a7b989fd93f95d71c673ac3da47ec4c91b8f521100fa0ab27c5b850339f1d429"
+  },
+  "licence": "project-owned; no third-party material added"
+}

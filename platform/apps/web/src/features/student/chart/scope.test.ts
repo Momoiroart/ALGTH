@@ -28,7 +28,9 @@ it('a class with locked access never inherits another class’s lesson action or
 it('a known open class keeps context on unit/lesson links; unknown class/unit query values are dropped', () => {
   expect(page('?class=A&unit=unit')).toContain('href="/learn/lesson/same-lesson?class=A&amp;course=course&amp;unit=unit"');
   const html = page('?class=unknown&unit=unknown');
-  expect(html).not.toContain('href="/learn/lesson/'); expect(html).not.toContain('class=unknown'); expect(html).not.toContain('unit=unknown');
+  expect(html).not.toContain('class=unknown'); expect(html).not.toContain('unit=unknown');
+  // MAP part 2: the sea map's Set sail bar offers the one next lesson; with the unknown class dropped it carries no class.
+  expect(html.match(/href="\/learn\/lesson\/[^"]*"/g)).toEqual(['href="/learn/lesson/same-lesson?course=course&amp;unit=unit"']);
 });
 it('shows courses, then module choices, then only the selected module lessons', () => {
   const data = { ...map, modules: [...map.modules, { ...map.modules[0]!, id: 'next-unit', title: { en: 'Next unit' } }],
@@ -36,7 +38,9 @@ it('shows courses, then module choices, then only the selected module lessons', 
   const courses = page('', data);
   // The approved cel look (the default since 13 Oct) chooses the course on the sea chart; each course is still one direct link.
   expect(courses).toContain('href="/learn/courses?course=course"');
-  expect(courses).toContain('class="island-chart course-chart"');
+  // MAP part 2: the sea map in the kit frame, on the sea ground.
+  expect(courses).toContain('class="course-sea"');
+  expect(courses).toContain('data-ground="sea"');
   expect(courses).not.toContain('data-module-id');
   // ?look=classic keeps the quest board, its picture and its counts.
   vi.stubGlobal('location', { search: '?look=classic' }); vi.stubGlobal('sessionStorage', { getItem: () => 'classic', setItem: () => {} });

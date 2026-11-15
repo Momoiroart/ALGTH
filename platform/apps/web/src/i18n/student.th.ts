@@ -8,6 +8,7 @@ export const studentTh: StudentCopy = {
   voyageOrbit: 'ลากเพื่อมองรอบ ๆ แล้วเลือกป้ายเกาะเพื่อเดินทาง',
   seaMapHint: 'แตะเกาะเพื่อวงไว้บนแผนที่ แล้วกดออกเรือ',
   setSail: 'ออกเรือ',
+  seaRouteLabel: 'คอร์สของเรา ทีละเกาะ',
   setOff: 'ออกเดินทาง',
   desertHint: 'แตะที่หมาย แล้วป๋องจะขี่ไปที่นั่น',
   pongHere: 'ป๋องอยู่ที่นี่',

@@ -33,10 +33,7 @@ describe('course map signs at 16px (Relief 13 Nov: 9.9-13.3px on /learn/courses)
     for (let i = 1; i < ys.length; i++) expect((ys[i]! - ys[i - 1]!) / 100 * 540).toBeGreaterThanOrEqual(88);
   });
 
-  it('CourseChart passes the course sizes and measures the box above the map tools', () => {
-    const src = read('CourseChart.tsx');
-    expect(src).toContain("const tools = world ? parseFloat(getComputedStyle(world).getPropertyValue('--voyage-tools-height')) || 0 : 0;");
-    expect(src).toContain('setSignSpan(signWidth(width, COURSE_SIGN)); setSignStep(desertSignStep(Math.max(0, (host.current?.clientHeight ?? 0) - tools), width, COURSE_SIGN));');
+  it('IslandChart passes the module sizes (the course chart is on the kit map since MAP part 2)', () => {
     expect(read('IslandChart.tsx')).toContain('setSignSpan(signWidth(width)); setSignStep(desertSignStep(host.current?.clientHeight ?? 0, width));');
   });
 });

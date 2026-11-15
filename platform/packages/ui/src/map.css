@@ -2,11 +2,13 @@
    Tokens only. State is said by shape and words as well as colour: done = solid edge + tick, now = thick ring,
    ahead = dashed edge, locked = dashed, muted + lock. Calm and reduced-motion branches at the end. */
 
-.kit-map { --kit-map-gutter: 16px; display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--color-border); border-radius: var(--radius-stage); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--e1); overflow: hidden; }
+.kit-map { --kit-map-gutter: 16px; --kit-map-ground: var(--island-desert-soft); --kit-map-ground-ink: var(--island-desert-ink); display: flex; flex-direction: column; min-width: 0; border: 1px solid var(--color-border); border-radius: var(--radius-stage); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--e1); overflow: hidden; }
 /* Fit: MapFrame measures where it starts and its other parts and sets --kit-map-room, the stage height that keeps the
    heading, the whole map, the Set off bar and the tools on the screen on open (only the cards may sit below). Never so
    short that the stage is a strip, never taller than a big screen needs. */
 .kit-map[data-size=fit] > .kit-map-stage { flex: none; height: clamp(300px, var(--kit-map-room, 56vh), 820px); }
+/* The ground under the map: sand (the HKICO desert, the default) or sea (the all-courses map). */
+.kit-map[data-ground=sea] { --kit-map-ground: var(--island-meadow-soft); --kit-map-ground-ink: var(--island-meadow-ink); }
 .kit-map[data-size=flow] > .kit-map-stage { flex: none; height: clamp(320px, 46vw, 560px); }
 
 .kit-map-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 16px; padding: 14px 20px 12px; }
@@ -16,18 +18,23 @@
 .kit-map-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-left: auto; font-family: var(--font-body); font-size: var(--type-body); line-height: 1.5; }
 
 /* The stage: the app's picture fills it (.kit-map-fill), the trail, the marker and the signs stand on it. */
-.kit-map-stage { position: relative; min-height: 0; border-block: 1px solid var(--color-border); background: var(--island-desert-soft); overflow: hidden; isolation: isolate; }
+.kit-map-stage { position: relative; min-height: 0; border-block: 1px solid var(--color-border); background: var(--kit-map-ground); overflow: hidden; isolation: isolate; }
 .kit-map-fill { position: absolute; inset: 0; width: 100%; height: 100%; }
 .kit-map-fill > canvas, .kit-map-fill > img { display: block; width: 100%; height: 100%; object-fit: cover; }
 
 /* A sign on a post. (left, top) is the tip of its tail; --kit-map-align (0-100%) is where along the sign the tail sits,
    so a sign at the map's edge can lean inwards and stay whole. */
-.kit-map-stop { --kit-map-align: 50%; --kit-map-edge: var(--island-desert-ink); position: absolute; z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; width: max-content; max-width: min(260px, 44%); min-height: 48px; margin: 0; padding: 7px 12px 7px 7px; border: 2px solid var(--kit-map-edge); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--e2); font-family: var(--font-body); text-align: left; cursor: pointer; transform: translate(calc(-1 * var(--kit-map-align)), calc(-100% - 10px)); transition: transform var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out); touch-action: manipulation; }
+.kit-map-stop { --kit-map-align: 50%; --kit-map-lift: 0px; --kit-map-edge: var(--kit-map-ground-ink); position: absolute; z-index: 2; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; width: max-content; max-width: min(260px, 44%); min-height: 48px; margin: 0; padding: 7px 12px 7px 7px; border: 2px solid var(--kit-map-edge); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--e2); font-family: var(--font-body); text-align: left; cursor: pointer; transform: translate(calc(-1 * var(--kit-map-align)), calc(-100% - 10px - var(--kit-map-lift))); transition: transform var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out); touch-action: manipulation; }
 .kit-map-stop::after { content: ""; position: absolute; left: clamp(14px, var(--kit-map-align), calc(100% - 14px)); bottom: -8px; width: 12px; height: 12px; border-right: inherit; border-bottom: inherit; background: inherit; transform: translateX(-50%) rotate(45deg); }
-.kit-map-stop:hover { box-shadow: var(--e3); transform: translate(calc(-1 * var(--kit-map-align)), calc(-100% - 13px)); }
-.kit-map-stop:active { transform: translate(calc(-1 * var(--kit-map-align)), calc(-100% - 10px)) scale(.98); }
+.kit-map-stop:hover { box-shadow: var(--e3); transform: translate(calc(-1 * var(--kit-map-align)), calc(-100% - 13px - var(--kit-map-lift))); }
+.kit-map-stop:active { transform: translate(calc(-1 * var(--kit-map-align)), calc(-100% - 10px - var(--kit-map-lift))) scale(.98); }
+/* Lifted (useShortStops: a neighbour on the next island leaves no room beside it): the sign stands higher on a post down to
+   its island, so both names stay readable. */
+.kit-map-stop[data-lift]::before { content: ""; position: absolute; left: clamp(14px, var(--kit-map-align), calc(100% - 14px)); top: calc(100% + 2px); width: 3px; height: calc(var(--kit-map-lift) + 8px); border-radius: var(--radius-chip); background: var(--kit-map-edge); transform: translateX(-50%); pointer-events: none; }
+/* useShortStops measures the signs where they stand: no slide from a last lean or lift while it reads them. */
+[data-measuring] .kit-map-stop { transition: none; }
 .kit-map-stop:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
-.kit-map-stop-mark { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--island-desert-soft); color: var(--island-desert-ink); box-shadow: inset 0 0 0 2px var(--kit-map-edge); font-size: var(--type-body); font-weight: 800; line-height: 1; }
+.kit-map-stop-mark { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--kit-map-ground); color: var(--kit-map-ground-ink); box-shadow: inset 0 0 0 2px var(--kit-map-edge); font-size: var(--type-body); font-weight: 800; line-height: 1; }
 .kit-map-stop-mark > svg { width: 18px; height: 18px; }
 .kit-map-stop-text { display: grid; min-width: 0; }
 .kit-map-stop-place { font-size: var(--type-body); font-weight: 800; line-height: 1.5; overflow-wrap: anywhere; }
@@ -39,17 +46,21 @@
 .kit-map-stop[data-state=locked] { --kit-map-edge: var(--color-input-border); border-style: dashed; background: var(--color-tab-track); color: var(--color-muted); }
 .kit-map-stop[data-state=locked] .kit-map-stop-mark { background: var(--color-surface); color: var(--color-muted); }
 /* Circled: it lifts, grows a little and sits on top, with the primary ring the Set off bar repeats. */
-.kit-map-stop[aria-pressed=true] { z-index: 4; box-shadow: 0 0 0 3px var(--color-surface), 0 0 0 6px var(--color-primary), var(--e3); transform: translate(calc(-1 * var(--kit-map-align)), calc(-100% - 14px)) scale(1.04); }
+.kit-map-stop[aria-pressed=true] { z-index: 4; box-shadow: 0 0 0 3px var(--color-surface), 0 0 0 6px var(--color-primary), var(--e3); transform: translate(calc(-1 * var(--kit-map-align)), calc(-100% - 14px - var(--kit-map-lift))) scale(1.04); }
 /* Compact (a phone, a crowded map): the circle and the place only. The circled place's detail is in the Set off bar, and
    where Pong is shows by the ring, so no sign grows over its neighbours. */
 .kit-map-stop[data-compact] { max-width: min(220px, 60%); padding: 5px 10px 5px 5px; gap: 6px; }
 .kit-map-stop[data-compact] .kit-map-stop-detail { display: none; }
+/* A pin (useShortStops: a crowded phone map with no room even for a short sign): the number circle only, 48 px square.
+   The place's words stay inside the button for screen readers; the cards and the Set off bar show them. */
+.kit-map-stop[data-pin] { grid-template-columns: auto; gap: 0; min-width: 48px; padding: 7px; }
+.kit-map-stop[data-pin] .kit-map-stop-text { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
 /* You are here: a pill with the guide's face, on a short post. Not a target (the stop's sign is). */
-.kit-map-here { position: absolute; z-index: 1; transform: translate(-50%, calc(-100% - 6px)); pointer-events: none; }
+.kit-map-here { position: absolute; z-index: 1; transform: translate(calc(-50% + var(--kit-map-here-nudge, 0px)), calc(-100% - 6px)); pointer-events: none; }
 .kit-map-here::after { content: ""; position: absolute; left: 50%; top: 100%; width: 3px; height: 8px; border-radius: var(--radius-chip); background: var(--color-primary); transform: translateX(-50%); }
 .kit-map-here-pill { display: inline-flex; align-items: center; gap: 6px; padding: 3px 12px 3px 3px; border-radius: var(--radius-chip); background: var(--color-primary); color: var(--color-on-primary); box-shadow: var(--e2); font-family: var(--font-body); font-size: var(--type-body); font-weight: 800; line-height: 1.5; white-space: nowrap; animation: kit-map-bob 2.6s ease-in-out infinite; }
-.kit-map-here-pic { display: grid; place-items: center; width: 40px; height: 40px; border: 2px solid var(--color-on-primary); border-radius: 50%; background: var(--island-desert-soft); overflow: hidden; }
+.kit-map-here-pic { display: grid; place-items: center; width: 40px; height: 40px; border: 2px solid var(--color-on-primary); border-radius: 50%; background: var(--kit-map-ground); overflow: hidden; }
 .kit-map-here-pic > * { width: 100%; height: 100%; object-fit: cover; }
 .kit-map-here[data-compact] .kit-map-here-pill { padding: 3px; }
 .kit-map-here[data-compact] .kit-map-here-label { display: none; }
@@ -57,13 +68,13 @@
 
 /* The trail: big dots where the learner has walked, small, lighter ones ahead. */
 .kit-map-trail { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
-.kit-map-dot { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--island-desert-ink); opacity: .45; transform: translate(-50%, -50%); }
+.kit-map-dot { position: absolute; width: 7px; height: 7px; border-radius: 50%; background: var(--kit-map-ground-ink); opacity: .45; transform: translate(-50%, -50%); }
 .kit-map-dot[data-walked] { width: 11px; height: 11px; opacity: 1; box-shadow: 0 0 0 2px var(--color-surface); }
 
 /* The Set off bar: the circled place, then the one button that goes there. */
 /* The buttons move under the words when the bar is too narrow for both (a tablet), so the place never wraps word by word. */
-.kit-map-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 12px 16px 0; padding: 10px 12px; border: 2px solid var(--island-desert-ink); border-radius: var(--radius-card); background: var(--color-tag); box-shadow: var(--e1); }
-.kit-map-bar-pic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-control); background: var(--island-desert-soft); overflow: hidden; }
+.kit-map-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin: 12px 16px 0; padding: 10px 12px; border: 2px solid var(--kit-map-ground-ink); border-radius: var(--radius-card); background: var(--color-tag); box-shadow: var(--e1); }
+.kit-map-bar-pic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-control); background: var(--kit-map-ground); overflow: hidden; }
 .kit-map-bar-pic > * { width: 100%; height: 100%; object-fit: cover; }
 .kit-map-bar-pic { flex: none; }
 .kit-map-bar-text { flex: 1 1 15em; display: grid; min-width: 0; margin: 0; font-family: var(--font-body); }
@@ -83,11 +94,15 @@
 /* position: relative keeps each card's hidden words (.kit-sr) inside the row, so a swiped row never widens the page. */
 .kit-map-cards { position: relative; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 12px; margin: 0; padding: 8px 16px 16px; list-style: none; }
 .kit-map-card-item { display: flex; min-width: 0; }
+/* A card with a second way in under it: the card on top, the link below, both full width. */
+.kit-map-card-item[data-after] { flex-direction: column; gap: 6px; }
+.kit-map-card-after { display: flex; }
+.kit-map-card-after > * { flex: 1 1 auto; }
 .kit-map-card { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 10px; width: 100%; min-height: 72px; margin: 0; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-tag); color: var(--color-ink); font-family: var(--font-body); text-align: left; cursor: pointer; touch-action: manipulation; transition: border-color var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out), transform var(--duration-press) var(--ease-out); }
-.kit-map-card:hover { border-color: var(--island-desert-ink); box-shadow: var(--e2); }
+.kit-map-card:hover { border-color: var(--kit-map-ground-ink); box-shadow: var(--e2); }
 .kit-map-card:active { transform: scale(.98); }
 .kit-map-card:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
-.kit-map-card-pic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-control); background: var(--island-desert-soft); overflow: hidden; }
+.kit-map-card-pic { display: grid; place-items: center; width: 48px; height: 48px; border-radius: var(--radius-control); background: var(--kit-map-ground); overflow: hidden; }
 .kit-map-card-pic > * { width: 100%; height: 100%; object-fit: cover; }
 .kit-map-card-text { display: grid; min-width: 0; }
 .kit-map-card-title { font-size: var(--type-body); font-weight: 800; line-height: 1.5; overflow-wrap: anywhere; }
@@ -111,7 +126,7 @@
 
 @media (forced-colors: active) {
   .kit-map-stop, .kit-map-card, .kit-map-bar, .kit-map-here-pill { border: 2px solid CanvasText; }
-  .kit-map-dot { background: CanvasText; }
+  .kit-map-dot, .kit-map-stop[data-lift]::before { background: CanvasText; }
 }
 
 @media (prefers-reduced-motion: reduce) {

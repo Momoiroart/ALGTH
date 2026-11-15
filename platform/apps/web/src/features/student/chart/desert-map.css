@@ -20,9 +20,10 @@
 
 /* The toolbar's pills: what the stage shows now (a button back to the whole map once Pong rides off) and Pause. */
 .desert-map-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px; border: 1px solid var(--color-border); border-radius: var(--radius-chip); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; touch-action: manipulation; }
-.desert-map-pill[data-static] { min-height: 40px; border-color: transparent; background: var(--island-desert-soft); color: var(--island-desert-ink); }
+/* The pills read the kit frame's ground (sand here, the sea on the all-courses map, which shares them). */
+.desert-map-pill[data-static] { min-height: 40px; border-color: transparent; background: var(--kit-map-ground, var(--island-desert-soft)); color: var(--kit-map-ground-ink, var(--island-desert-ink)); }
 button.desert-map-pill { cursor: pointer; transition: border-color var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out); }
-button.desert-map-pill:hover { border-color: var(--island-desert-ink); box-shadow: var(--e1); }
+button.desert-map-pill:hover { border-color: var(--kit-map-ground-ink, var(--island-desert-ink)); box-shadow: var(--e1); }
 button.desert-map-pill[aria-pressed=true] { border-color: var(--color-primary); background: var(--color-primary-soft); }
 button.desert-map-pill:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
 .desert-map-hint { margin: 0; }
