@@ -35,7 +35,7 @@ export interface WizardSchedule {
 export interface WizardMeeting { day: string; time: string; minutes: number }
 
 const DAY_MS = 86_400_000;
-const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
+export const addDays = (day: string, n: number) => new Date(Date.parse(`${day}T00:00:00Z`) + n * DAY_MS).toISOString().slice(0, 10);
 const weekday = (day: string) => new Date(`${day}T00:00:00Z`).getUTCDay();
 
 /** Matches the 60-meeting limit the booking hand-off accepts. */
@@ -109,6 +109,25 @@ export function suggestedClassName(courseName: string, s: WizardSchedule, weekda
 
 /** The school runs on Bangkok time (UTC+7, no daylight saving). */
 export const bangkokToday = (now: Date) => new Date(now.getTime() + 7 * 3_600_000).toISOString().slice(0, 10);
+/** Today's date and the clock time (HH:MM) in Bangkok, read at the moment of a press (gate 5755dbf1 L1). */
+export function bangkokClock(now: Date): { day: string; time: string } {
+  const iso = new Date(now.getTime() + 7 * 3_600_000).toISOString();
+  return { day: iso.slice(0, 10), time: iso.slice(11, 16) };
+}
+/** True when the plan has a meeting today that has already started. */
+export function hasPastMeeting(s: WizardSchedule, today: string, nowTime: string): boolean {
+  return wizardMeetings(s).some(m => m.day === today && m.time < nowTime);
+}
+/** First day for a reopened draft whose untouched first day has passed: today, or tomorrow when a meeting today
+ * would already have started (gate 5755dbf1 L2). */
+export function freshStartDay(s: WizardSchedule, today: string, nowTime: string): string {
+  return hasPastMeeting({ ...s, startDate: today }, today, nowTime) ? addDays(today, 1) : today;
+}
+/** Intensive: the last meeting of the day ends after midnight (gate 5755dbf1 L7). */
+export function endsAfterMidnight(s: WizardSchedule): boolean {
+  if (s.mode !== 'intensive' || !validTime(s.time) || !Number.isInteger(s.perDay) || s.perDay < 1) return false;
+  return toMinutes(s.time) + (s.perDay - 1) * (s.minutes + s.gapMinutes) + s.minutes > 24 * 60;
+}
 /** Usual length when a course names no session count (operational_courses has none). */
 export const DEFAULT_MEETINGS = 4;
 
@@ -205,9 +224,11 @@ function cleanDraft(raw: unknown): WizardDraft | null {
     schedule: { mode: s.mode!, startDate: s.startDate, weekdays: [...s.weekdays], count: s.count!, time: s.time, minutes: s.minutes!, perDay: s.perDay!,
       gapMinutes: s.gapMinutes!, slots: s.slots.map(slot => ({ weekday: slot.weekday, time: slot.time, minutes: slot.minutes })), skipDates: [...s.skipDates] } };
 }
-export function saveWizardDraft(storage: DraftStorage, actorKey: string, draft: WizardDraft, now: number) {
+/** True only when the draft was written (gate 5755dbf1 L4: never say Saved when it was not). */
+export function saveWizardDraft(storage: DraftStorage, actorKey: string, draft: WizardDraft, now: number): boolean {
   const clean = cleanDraft(draft);
-  try { if (clean) storage.setItem(draftKey(actorKey), JSON.stringify({ v: 1, savedAt: now, draft: clean })); } catch { /* storage blocked: the draft just is not kept */ }
+  if (!clean) return false;
+  try { storage.setItem(draftKey(actorKey), JSON.stringify({ v: 1, savedAt: now, draft: clean })); return true; } catch { return false; /* storage blocked */ }
 }
 export function clearWizardDraft(storage: DraftStorage, actorKey: string) {
   try { storage.removeItem(draftKey(actorKey)); } catch { /* storage blocked */ }

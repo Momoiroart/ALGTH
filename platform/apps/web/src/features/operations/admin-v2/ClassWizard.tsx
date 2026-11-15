@@ -7,15 +7,15 @@
  */
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, ArrowLeft, ArrowRight, Check, CircleCheck, Plus, RotateCcw, Save, UserPlus, X } from 'lucide-react';
+import { AlertTriangle, ArrowLeft, ArrowRight, CalendarDays, Check, CircleCheck, Plus, RotateCcw, Save, UserPlus, X } from 'lucide-react';
 import { createMotion, OrbitalLoader, Skeleton, type GsapLike } from '@algorithmics/ui';
 import { useAuth } from '../../auth/AuthProvider';
 import { classWizardEn } from '../../../i18n/class-wizard.en';
 import { classWizardTh } from '../../../i18n/class-wizard.th';
 import { bahtFormatter } from '../domain';
 import { invalidateCalendarQueries, rpc, type OpsData } from '../useOps';
-import { bangkokToday, clearWizardDraft, DEFAULT_MEETINGS, defaultWizardDraft, MAX_CODE, MAX_NAME, MAX_PER_DAY, MAX_WIZARD_MEETINGS, readWizardDraft,
-  saveWizardDraft, suggestedClassName, validDay, type FlexSlot, type WizardDraft, type WizardMode, type WizardProblem, type WizardSchedule,
+import { bangkokClock, bangkokToday, clearWizardDraft, DEFAULT_MEETINGS, defaultWizardDraft, endsAfterMidnight, freshStartDay, hasPastMeeting, MAX_CODE,
+  MAX_NAME, MAX_PER_DAY, MAX_WIZARD_MEETINGS, readWizardDraft, saveWizardDraft, suggestedClassName, validDay, validTime, type FlexSlot, type WizardDraft, type WizardMode, type WizardProblem, type WizardSchedule,
   type WizardStep } from './classWizardModel';
 import { createWizardClass, failureWordsKey, issueWords, noteWords, wizardCreateArgs, type CreateIssue, type CreateRpc } from './classWizardCreate';
 import { campusChoices, defaultTeacher } from './classWizardChoices';
@@ -34,12 +34,14 @@ export const WIZARD_MODES: readonly WizardMode[] = ['weekly', 'oneDay', 'intensi
 const MODE_TONE: Record<WizardMode, string> = { weekly: 'fits', oneDay: 'saved', intensive: 'look', flexible: 'tag' };
 const LENGTHS = [45, 60, 90, 120, 150, 180];
 const GAPS = [0, 10, 15, 30, 45, 60];
+/** Start times offered: every 15 minutes from 06:00 to 22:00, 24-hour, the same in both languages (gate 5755dbf1 L6). */
+const TIMES = Array.from({ length: 65 }, (_, i) => `${String(6 + Math.floor(i / 4)).padStart(2, '0')}:${String((i % 4) * 15).padStart(2, '0')}`);
 const WEEKDAYS_MON_FRI = [1, 2, 3, 4, 5];
 /** Monday first, like the mock (weekday numbers stay 0 = Sunday). */
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
 /** Which field a problem sits next to, and which step fixes it. */
 const PROBLEM_FIELD: Record<Issue, string> = { pickCourse: 'course', pickCampus: 'campus', nameMissing: 'name', codeTooLong: 'code',
-  noMeetings: 'schedule', pickTeacher: 'teacher', teacherNotOnCourse: 'teacher', teacherClash: 'clash', timetableNotChecked: 'clash', pastDate: 'start', pastTime: 'start' };
+  noMeetings: 'schedule', pickTeacher: 'teacher', teacherNotOnCourse: 'teacher', teacherClash: 'clash', timetableNotChecked: 'clash', pastDate: 'start', pastTime: 'time' };
 const PROBLEM_STEP: Record<Issue, WizardStep> = { pickCourse: 0, pickCampus: 0, nameMissing: 0, codeTooLong: 0, noMeetings: 1,
   pickTeacher: 2, teacherNotOnCourse: 2, teacherClash: 2, timetableNotChecked: 2, pastDate: 1, pastTime: 1 };
 const COUNT_MAX: Record<WizardMode, number> = { weekly: MAX_WIZARD_MEETINGS, oneDay: 1, intensive: 30, flexible: 26 };
@@ -57,8 +59,29 @@ function nextLabel(words: string, title: string): ReactNode {
     <Fragment key={i}>{i ? <wbr /> : null}<span className="cw-next-piece">{piece}</span></Fragment>)}</span>{words.slice(at + title.length)}</span>;
 }
 
-function Field({ id, label, help, error, children }: { id: string; label: string; help?: ReactNode; error?: ReactNode; children: ReactNode }) {
-  return <div className="cw-field"><label htmlFor={id}>{label}</label>{children}{help ? <small id={`${id}-help`}>{help}</small> : null}{error}</div>;
+function Field({ id, label, help, error, children, labelClass }: { id: string; label: string; help?: ReactNode; error?: ReactNode; children: ReactNode; labelClass?: string }) {
+  return <div className="cw-field"><label htmlFor={id} id={`${id}-label`} className={labelClass}>{label}</label>{children}{help ? <small id={`${id}-help`}>{help}</small> : null}{error}</div>;
+}
+
+/** A date box that shows the day in the page's language ("15 พ.ย. 2569" / "15 Nov 2026"), never the browser's own
+ *  mm/dd/yyyy; the browser's calendar opens from it (gate 5755dbf1 L6). The real date input sits behind, out of the tab order. */
+function DateBox({ id, value, shown, placeholder, min, invalid, describedBy, onPick }: { id: string; value: string; shown: string; placeholder: string;
+  min?: string; invalid?: boolean; describedBy?: string; onPick: (day: string) => void }) {
+  const pickRef = useRef<HTMLInputElement>(null);
+  const open = () => {
+    const el = pickRef.current;
+    try { if (el && typeof el.showPicker === 'function') { el.showPicker(); return; } } catch { /* an older browser: focus and click below */ }
+    try { el?.focus(); el?.click(); } catch { /* nothing more to try */ }
+  };
+  return <div className="cw-date">
+    <button type="button" id={id} className="cw-date-box" aria-labelledby={`${id}-label ${id}-value`} aria-describedby={describedBy}
+      aria-invalid={invalid || undefined} data-empty={!value || undefined} onClick={open}>
+      <span id={`${id}-value`} className="cw-date-value">{value ? shown : placeholder}</span>
+      <CalendarDays {...ICON} />
+    </button>
+    <input ref={pickRef} id={`${id}-pick`} className="cw-date-pick" type="date" tabIndex={-1} aria-hidden="true" min={min} value={value}
+      onChange={e => onPick(e.target.value)} />
+  </div>;
 }
 
 /** The kit's 420 ms elastic stepper on the circle that just became "now" (design.md motion). Calm devices: no movement. */
@@ -101,6 +124,8 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
   const [touched, setTouched] = useState<ReadonlySet<Touch>>(() => new Set<Touch>(start.saved ? ['campus', 'count', 'teacher', 'name', 'start'] : []));
   // The setup last kept by "Save for later" (V3): the button says "Saved" while nothing has changed since.
   const [savedDraft, setSavedDraft] = useState<WizardDraft | null>(start.saved ? start.draft : null);
+  // What the last press of "Save for later" did, said in the status line until the setup changes (gate 5755dbf1 L4, L5).
+  const [saveNote, setSaveNote] = useState<{ ok: boolean; draft: WizardDraft } | null>(null);
   const [tried, setTried] = useState<readonly boolean[]>([false, false, false, false]);
   const [otherCampus, setOtherCampus] = useState(false);
   const [dayOff, setDayOff] = useState('');
@@ -115,12 +140,21 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
   const busy = create.kind === 'busy', done = create.kind === 'done';
   const locked = create.kind === 'failed' && create.words === 'createUncertain';
   const from = useMemo(() => wiz.defaults(today, wiz.course), [wiz, today]);
-  const pastStart = validDay(s.startDate) && s.startDate < today;
-  // Bangkok's clock now, as HH:MM, for a meeting today that would start in the past.
-  const nowTime = new Date(Date.now() + 7 * 3600000).toISOString().slice(11, 16);
-  const pastTime = !pastStart && wiz.meetings.some(m => m.day === today && m.time < nowTime);
-  const issuesFor = (n: WizardStep): Issue[] => [...wiz.problems(n),
-    ...(n === 1 || n === 3 ? pastStart ? ['pastDate' as const] : pastTime ? ['pastTime' as const] : [] : [])];
+  // Bangkok's clock now, as HH:MM, for a meeting today that would start in the past. Next and Create read the clock
+  // again when pressed, so a page left open past the start time still stops (gate 5755dbf1 L1).
+  const nowTime = bangkokClock(new Date()).time;
+  const issuesFor = (n: WizardStep, at: { day: string; time: string } = { day: today, time: nowTime }): Issue[] => {
+    if (n !== 1 && n !== 3) return wiz.problems(n);
+    const pastStart = validDay(s.startDate) && s.startDate < at.day;
+    const pastTime = !pastStart && hasPastMeeting(s, at.day, at.time);
+    return [...wiz.problems(n), ...(pastStart ? ['pastDate' as const] : pastTime ? ['pastTime' as const] : [])];
+  };
+  /** Reads the clock at the press: a new day is taken in, and the problems are worked out for this very minute. */
+  const issuesNow = (n: WizardStep) => {
+    const at = bangkokClock(new Date());
+    if (at.day !== today) setToday(at.day);
+    return issuesFor(n, at);
+  };
   const problems = issuesFor(step);
   const words = (p: Issue) => p === 'pastDate' ? t.pastDate : p === 'pastTime' ? t.pastTime : t.problem[p];
   const baht = bahtFormatter(locale);
@@ -147,13 +181,17 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     const st = store(); if (st) saveWizardDraft(st, actor, draft, Date.now());
   }, [draft, actor, done, step, touched.size]);
   // Each time the wizard opens: today is read again (it may be a new day), and the page title takes focus (P4 fix 8).
-  // A first day the admin never chose that has now passed moves to today (gate 2dbc910e E); one they chose stays and is flagged.
+  // A first day the admin never chose that has now passed moves to today, or to tomorrow when a meeting today would
+  // already have started (gate 2dbc910e E, gate 5755dbf1 L2); one they chose stays and is flagged.
   useEffect(() => {
     if (active && !wasActive.current) {
-      const now = bangkokToday(new Date());
-      setToday(now);
-      if (!touched.has('start')) setDraft(d => validDay(d.schedule.startDate) && d.schedule.startDate < now
-        ? named({ ...d, schedule: { ...d.schedule, startDate: now } }) : d);
+      const now = bangkokClock(new Date());
+      setToday(now.day);
+      if (!touched.has('start')) setDraft(d => {
+        const first = d.schedule.startDate;
+        if (!validDay(first) || first > now.day || (first === now.day && !hasPastMeeting(d.schedule, now.day, now.time))) return d;
+        return named({ ...d, schedule: { ...d.schedule, startDate: freshStartDay(d.schedule, now.day, now.time) } });
+      });
       titleRef.current?.focus?.();
     }
     wasActive.current = active;
@@ -230,16 +268,16 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     newRequest.current = newIds();
     weeklyDays.current = null; intensiveDays.current = null; counts.current = {};
     setDraft(defaultWizardDraft(today, wiz.activeBranches)); setTouched(new Set()); setTried([false, false, false, false]);
-    setOtherCampus(false); setDayOff(''); setCreate({ kind: 'idle' }); setRestored(false); setSavedDraft(null);
+    setOtherCampus(false); setDayOff(''); setCreate({ kind: 'idle' }); setRestored(false); setSavedDraft(null); setSaveNote(null);
   };
   const showProblems = () => {
     setTried(prev => prev.map((v, i) => i === step ? true : v));
     requestAnimationFrame(() => bodyRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-problem-focus]')?.focus());
   };
-  const next = () => { if (problems.length) showProblems(); else goStep((step + 1) as WizardStep); };
+  const next = () => { if (issuesNow(step).length) showProblems(); else goStep((step + 1) as WizardStep); };
 
   const runCreate = async () => {
-    if (issuesFor(3).length) { showProblems(); return; }
+    if (issuesNow(3).length) { showProblems(); return; }
     const args = wizardCreateArgs(draft, wiz.course, newRequest.current);
     if (!args) { setCreate({ kind: 'failed', words: 'createFailed' }); return; }
     setCreate({ kind: 'busy' });
@@ -280,15 +318,22 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     // Only a teacher who is also an admin is free: say so, rather than "nobody is free" (gate b8e9dcd0 code 3).
     : wiz.teachers.some(x => x.busy === 0) ? 'adminFree' : 'noneFree';
   const pickedFree = wiz.teachers.some(x => x.id === draft.teacherId && x.busy === 0);
-  // Which schedule box made "no meetings" (P4 fix 9): the days, the count, the 60-meeting limit (gate 2dbc910e A), or else the date.
+  // Which schedule box made "no meetings" (P4 fix 9): the days, the count, the 60-meeting limit (gate 2dbc910e A), a day that
+  // runs past midnight or a time that is not a time (gate 5755dbf1 L7), or else the date.
   const slotCount = new Set(s.slots.map(x => `${x.weekday}|${x.time}|${x.minutes}`)).size;
   const overCap = s.mode === 'weekly' ? s.count > MAX_WIZARD_MEETINGS : s.mode === 'intensive' ? s.count * s.perDay > MAX_WIZARD_MEETINGS
     : s.mode === 'flexible' && s.count * slotCount > MAX_WIZARD_MEETINGS;
+  const badTime = s.mode === 'flexible' ? s.slots.some(x => !validTime(x.time)) : !validTime(s.time);
   const noMeetingsWhy = meetings.length ? null
     : (s.mode === 'weekly' || s.mode === 'intensive') && !s.weekdays.length ? 'days' : s.mode !== 'oneDay' && s.count < 1 ? 'count'
-    : s.mode !== 'oneDay' && overCap ? 'cap' : 'start';
+    : s.mode !== 'oneDay' && overCap ? 'cap' : endsAfterMidnight(s) ? 'late' : badTime ? 'time' : 'start';
   const noMeetingsCause = invalid('schedule') ? noMeetingsWhy : null;
   const countWrong = noMeetingsCause === 'count' || noMeetingsCause === 'cap';
+  const timeWrong = noMeetingsCause === 'late' || noMeetingsCause === 'time';
+  // A meeting today that has already started: the time box that made it is marked, not the first-day box (gate 5755dbf1 L3).
+  const pastTimeShown = !!invalid('time');
+  const todayWeekday = new Date(`${today}T00:00:00Z`).getUTCDay();
+  const pastSlots = pastTimeShown && s.startDate === today ? s.slots.flatMap((x, i) => x.weekday === todayWeekday && x.time < nowTime ? [i] : []) : [];
   // Each clash as its own line, with the meeting number (P4 fix 6).
   const clashLines = wiz.clash.clashes.flatMap(c => {
     const n = meetings.findIndex(m => m.day === c.day && m.time === c.time) + 1;
@@ -370,15 +415,24 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     <select id={id} value={value} onChange={e => onPick(Number(e.target.value))}>
       {[...new Set([...LENGTHS, value])].sort((a, b) => a - b).map(n => <option key={n} value={n}>{n === 90 ? t.lengthUsual(t.minutes(n)) : t.minutes(n)}</option>)}
     </select>;
-  // The date box follows the browser's own order, so the date is also said in words in the app's language (P4 fix 15).
+  // The date box shows the day in the page's language; the long form below it also names the weekday (P4 fix 15).
   const startField = (label: string) => <Field id={`${uid}-start`} label={label} help={validDay(s.startDate) ? t.dateWords(longDay(s.startDate), yearOf(s.startDate)) : undefined}
     error={problemLine('start')}>
-    <input id={`${uid}-start`} lang={locale} type="date" min={today} value={s.startDate} onChange={e => { touch('start'); sched({ startDate: e.target.value }); }}
-      aria-invalid={invalid('start') || (noMeetingsCause === 'start') || undefined}
-      aria-describedby={ids(validDay(s.startDate) && `${uid}-start-help`, invalid('start') && errId('start'), noMeetingsCause === 'start' && errId('schedule'))} />
+    <DateBox id={`${uid}-start`} value={s.startDate} shown={rateDay(s.startDate)} placeholder={t.pickDay} min={today}
+      onPick={day => { touch('start'); sched({ startDate: day }); }} invalid={invalid('start') || noMeetingsCause === 'start'}
+      describedBy={ids(validDay(s.startDate) && `${uid}-start-help`, invalid('start') && errId('start'), noMeetingsCause === 'start' && errId('schedule'))} />
   </Field>;
+  // 24-hour times in steps of 15 minutes, read the same way in both languages ("10:00 น." / "10:00"); a kept time off the list stays.
+  const timeSelect = (id: string, value: string, onPick: (time: string) => void, wrong: boolean, describedBy?: string) =>
+    <select id={id} value={validTime(value) ? value : ''} onChange={e => onPick(e.target.value)} aria-invalid={wrong || undefined} aria-describedby={describedBy}>
+      {validTime(value) ? null : <option value="" disabled>{t.pickTime}</option>}
+      {[...new Set([...TIMES, ...(validTime(value) ? [value] : [])])].sort().map(x => <option key={x} value={x}>{t.clock(x)}</option>)}
+    </select>;
   const timeFields = <>
-    <Field id={`${uid}-time`} label={t.time}><input id={`${uid}-time`} lang={locale} type="time" step={300} value={s.time} onChange={e => sched({ time: e.target.value })} /></Field>
+    <Field id={`${uid}-time`} label={t.time} error={problemLine('time')}>
+      {timeSelect(`${uid}-time`, s.time, time => sched({ time }), pastTimeShown || timeWrong,
+        ids(pastTimeShown && errId('time'), timeWrong && errId('schedule')))}
+    </Field>
     <Field id={`${uid}-length`} label={t.length}>{lengthSelect(`${uid}-length`, s.minutes, minutes => sched({ minutes }))}</Field>
   </>;
   const countFrom = !touched.has('count') && s.mode === 'weekly' && !!draft.courseId;
@@ -420,7 +474,10 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
         <ol className="cw-slots">{s.slots.map((slot, i) => <li key={i} className="cw-slot">
           <Field id={`${uid}-slot-${i}-day`} label={t.slotDay}><select id={`${uid}-slot-${i}-day`} value={slot.weekday} onChange={e => setSlot(i, { weekday: Number(e.target.value) })}>
             {WEEK_ORDER.map(d => <option key={d} value={d}>{t.weekdayLong[d]}</option>)}</select></Field>
-          <Field id={`${uid}-slot-${i}-time`} label={t.time}><input id={`${uid}-slot-${i}-time`} lang={locale} type="time" step={300} value={slot.time} onChange={e => setSlot(i, { time: e.target.value })} /></Field>
+          <Field id={`${uid}-slot-${i}-time`} label={t.time} error={pastSlots[0] === i ? problemLine('time') : null}>
+            {timeSelect(`${uid}-slot-${i}-time`, slot.time, time => setSlot(i, { time }), pastSlots.includes(i) || (timeWrong && !validTime(slot.time)),
+              ids(pastSlots.includes(i) && errId('time'), timeWrong && !validTime(slot.time) && errId('schedule')))}
+          </Field>
           <Field id={`${uid}-slot-${i}-len`} label={t.length}>{lengthSelect(`${uid}-slot-${i}-len`, slot.minutes, minutes => setSlot(i, { minutes }))}</Field>
           <button type="button" className="cw-icon-btn" aria-label={t.removeSlot(i + 1)} disabled={s.slots.length === 1}
             onClick={() => sched({ slots: s.slots.filter((_, j) => j !== i) })}><X {...ICON} /></button>
@@ -435,9 +492,9 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     <legend>{t.daysOff}</legend>
     <div className="cw-inline">
       {/* The group title already shows; the field's own label stays for screen readers only, so the eye reads it once. */}
-      <div className="cw-field"><label htmlFor={`${uid}-off`} className="cw-sr">{t.dayOffDate}</label>
-        <input id={`${uid}-off`} lang={locale} type="date" value={dayOff} onChange={e => setDayOff(e.target.value)} aria-describedby={`${uid}-off-help`} />
-        <small id={`${uid}-off-help`}>{validDay(dayOff) ? t.dateWords(longDay(dayOff), yearOf(dayOff)) : t.dayOffHint}</small></div>
+      <Field id={`${uid}-off`} label={t.dayOffDate} labelClass="cw-sr" help={validDay(dayOff) ? t.dateWords(longDay(dayOff), yearOf(dayOff)) : t.dayOffHint}>
+        <DateBox id={`${uid}-off`} value={dayOff} shown={rateDay(dayOff)} placeholder={t.pickDay} onPick={setDayOff} describedBy={`${uid}-off-help`} />
+      </Field>
       <button type="button" className="cw-btn cw-btn-outline cw-add-off" disabled={!dayOffReady}
         onClick={() => { sched({ skipDates: [...s.skipDates, dayOff].sort() }); setDayOff(''); }}><Plus {...ICON} />{t.addDayOff}</button>
     </div>
@@ -454,7 +511,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
         <span>{dayLabel(m.day)}</span><span className="cw-num">{m.time}</span><span>{t.minutes(m.minutes)}</span></li>)}</ul>
       {meetings.length > 6 ? <p className="cw-help">{t.planMore(meetings.length - 6)}</p> : null}
     </> : <p id={errId('schedule')} className={tried[1] ? 'cw-problem' : 'cw-help'} aria-live="polite">
-      {tried[1] ? <AlertTriangle {...ICON} /> : null}{noMeetingsWhy === 'cap' ? t.scheduleCap : t.problem.noMeetings}</p>}
+      {tried[1] ? <AlertTriangle {...ICON} /> : null}{noMeetingsWhy === 'cap' ? t.scheduleCap : noMeetingsWhy === 'late' ? t.scheduleLate : t.problem.noMeetings}</p>}
   </aside>;
   const scheduleStep = <>
     <fieldset className="cw-group">
@@ -578,13 +635,23 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     {create.kind === 'failed' ? <div className="cw-alert cw-wide" role="alert"><AlertTriangle {...ICON} /><p>{t[create.words]}</p></div> : null}
   </div>;
 
-  const replied = create.kind === 'issues' || create.kind === 'failed';
-  const status = busy ? t.creating : problems.length ? (tried[step] ? t.stepFix(problems.length) : '')
-    : step === 3 ? (replied ? '' : t.createReady) : t.stepReady;
-
-  // "Save for later" (V3, mock W): the setup also keeps itself as it changes; this says so, and keeps it on the spot.
+  // "Save for later" (V3, mock W): the setup also keeps itself as it changes; this keeps it on the spot. "Saved" shows only
+  // when the browser really kept it; otherwise the status line says it could not (gate 5755dbf1 L4). The result is said in
+  // the status line, which a screen reader hears (L5), until the setup changes.
   const isSaved = savedDraft === draft;
-  const saveNow = () => { const st = store(); if (st && actor) saveWizardDraft(st, actor, draft, Date.now()); setSavedDraft(draft); };
+  const saveNow = () => {
+    const st = store(), ok = !!st && !!actor && saveWizardDraft(st, actor, draft, Date.now());
+    setSavedDraft(ok ? draft : null);
+    setSaveNote({ ok, draft });
+  };
+  const note = saveNote && saveNote.draft === draft ? saveNote : null;
+
+  const replied = create.kind === 'issues' || create.kind === 'failed';
+  const fixing = problems.length > 0 && tried[step];
+  const saveLine = !busy && !fixing && note ? (note.ok ? t.savedNote : t.saveFailed) : '';
+  const status = busy ? t.creating : saveLine || (problems.length ? (tried[step] ? t.stepFix(problems.length) : '')
+    : step === 3 ? (replied ? '' : t.createReady) : t.stepReady);
+  const statusTone = fixing || (!!saveLine && !note?.ok) ? 'fix' : 'ok';
 
   return <div className="cw" ref={rootRef} data-step={step} data-done={done || undefined}>
     <header className="cw-head">
@@ -638,8 +705,8 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
           <div className="cw-foot-left">
             <button type="button" className="cw-btn cw-btn-outline cw-save" onClick={saveNow} disabled={busy || locked} data-saved={isSaved || undefined}>
               {isSaved ? <Check {...ICON} /> : <Save {...ICON} />}<span className="cw-save-words">{isSaved ? t.saved : t.save}</span></button>
-            <p className="cw-status" aria-live="polite" data-tone={problems.length && tried[step] ? 'fix' : 'ok'}>
-              {status && !busy ? (problems.length ? <AlertTriangle {...ICON} /> : <CircleCheck {...ICON} />) : null}{status}</p>
+            <p className="cw-status" aria-live="polite" data-tone={statusTone}>
+              {status && !busy ? (statusTone === 'fix' ? <AlertTriangle {...ICON} /> : <CircleCheck {...ICON} />) : null}{status}</p>
           </div>
           <div className="cw-actions">
             {step > 0 ? <button type="button" className="cw-btn cw-btn-outline" disabled={locked || busy} onClick={() => goStep((step - 1) as WizardStep)}>

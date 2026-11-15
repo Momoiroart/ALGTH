@@ -180,15 +180,15 @@ it('One day shows no days off, keeps them in the setup, and gives them back to W
   await mount();
   await pick(radioIn('Synthetic Python'));
   await press(button(t.next(t.steps[1].title)));
-  await type(byId('INPUT', '-off'), '2026-12-28');
+  await type(byId('INPUT', '-off-pick'), '2026-12-28');
   await press(button(t.addDayOff));
   expect(last().schedule.skipDates).toEqual(['2026-12-28']);
   await pick(radioIn(t.modes.oneDay.title));
-  expect(byId('INPUT', '-off')).toBeFalsy();
+  expect(byId('BUTTON', '-off')).toBeFalsy();
   expect(dom.document.body.textContent).not.toContain(t.daysOff);
   expect(last().schedule.skipDates).toEqual(['2026-12-28']);
   await pick(radioIn(t.modes.weekly.title));
-  expect(byId('INPUT', '-off')).toBeTruthy();
+  expect(byId('BUTTON', '-off')).toBeTruthy();
   expect(last().schedule.skipDates).toEqual(['2026-12-28']);
 });
 
@@ -237,13 +237,30 @@ it('a meeting today at a time that has passed is flagged (gate b8e9dcd0 code 2)'
   await pick(radioIn('Synthetic Python'));
   await press(button(t.next(t.steps[1].title)));
   await pick(radioIn(t.modes.oneDay.title));
-  await type(byId('INPUT', '-start'), '2026-11-16');
+  await type(byId('INPUT', '-start-pick'), '2026-11-16');
   await press(button(t.next(t.steps[2].title)));
   expect(last().step).toBe(1);
   expect(dom.document.body.textContent).toContain(t.pastTime);
-  await type(byId('INPUT', '-time'), '15:00');
+  // The red outline sits on the time that passed, not on the first day (gate 5755dbf1 L3).
+  expect(byId('SELECT', '-time')?.getAttribute('aria-invalid')).toBe('true');
+  expect(byId('BUTTON', '-start')?.getAttribute('aria-invalid')).not.toBe('true');
+  await type(byId('SELECT', '-time'), '15:00');
   await press(button(t.next(t.steps[2].title)));
   expect(last().step).toBe(2);
+});
+
+it('Next reads the clock when pressed: a time that passed while the page stayed open is flagged (gate 5755dbf1 L1)', async () => {
+  clockAt('2026-11-16T02:00:00Z'); // Monday 09:00 in Bangkok
+  await mount();
+  await pick(radioIn('Synthetic Python'));
+  await press(button(t.next(t.steps[1].title)));
+  await pick(radioIn(t.modes.oneDay.title));
+  await type(byId('INPUT', '-start-pick'), '2026-11-16');
+  expect(last().schedule).toMatchObject({ startDate: '2026-11-16', time: '10:00' });
+  vi.setSystemTime(new Date('2026-11-16T03:30:00Z')); // 10:30 in Bangkok, no new render
+  await press(button(t.next(t.steps[2].title)));
+  expect(last().step).toBe(1);
+  expect(dom.document.body.textContent).toContain(t.pastTime);
 });
 
 it('when only an admin-teacher is free, it says so and leaves the pick to the admin (gate b8e9dcd0 code 3)', async () => {
@@ -282,9 +299,20 @@ it('Save for later keeps the setup and says Saved until something changes (gate 
   await pick(radioIn('Synthetic Python'));
   await press(button(t.save));
   expect(button(t.saved)).toBeTruthy();
+  expect(dom.document.body.textContent).toContain(t.savedNote);
   expect(JSON.parse(kept.get('class-wizard-draft:admin-synthetic') ?? '{}').draft).toMatchObject({ courseId: 'course-a' });
   await press(button(t.next(t.steps[1].title)));
   expect(button(t.save)).toBeTruthy();
+});
+
+it('Save for later never says Saved when this computer could not keep it (gate 5755dbf1 L4)', async () => {
+  await mount(); // no storage in this window
+  await pick(radioIn('Synthetic Python'));
+  await press(button(t.save));
+  expect(button(t.saved)).toBeFalsy();
+  expect(button(t.save)).toBeTruthy();
+  expect(dom.document.body.textContent).toContain(t.saveFailed);
+  expect(dom.document.body.textContent).not.toContain(t.savedNote);
 });
 
 it('says Thai dates the Thai way, with the Buddhist year and the Western year beside it (gate b8e9dcd0 V4)', async () => {
@@ -299,7 +327,11 @@ it('says Thai dates the Thai way, with the Buddhist year and the Western year be
   // The step name in Next is one piece, so a narrow Thai button never breaks inside it (round 4 F-b).
   const nextStep = find(el => el.tagName === 'SPAN' && el.getAttribute('class') === 'cw-next-step');
   expect(nextStep?.textContent).toBe(classWizardTh.steps[2].title);
-  expect(byId('INPUT', '-start')?.getAttribute('lang')).toBe('th');
+  // The date box itself shows the Thai date, never the browser's mm/dd/yyyy; times say "น." (gate 5755dbf1 L6).
+  const startShown = byId('SPAN', '-start-value')?.textContent ?? '';
+  expect(startShown).toContain('พ.ย.');
+  expect(startShown).toContain('2569');
+  expect(byId('SELECT', '-time')?.textContent).toContain('10:00 น.');
   // A long Thai name may break only at its marked word gap: "ค่าสอน | และยืนยัน", each piece whole (teacher-th-375 round 4).
   await press(button(classWizardTh.next(classWizardTh.steps[2].title)));
   const pieces = elementsIn(dom.document.body).filter(el => el.tagName === 'SPAN' && el.getAttribute('class') === 'cw-next-piece').map(el => el.textContent);

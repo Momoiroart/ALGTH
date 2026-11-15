@@ -28,14 +28,23 @@ export const classWizardEn = {
   minutes: (n: number) => `${n} minutes`,
   weeklyCount: 'Number of meetings', intensiveCount: 'Number of days', flexibleWeeks: 'Number of weeks',
   perDay: 'Meetings each day', gap: 'Break between meetings', lengthUsual: (text: string) => `${text} (usual)`,
-  /** The date in words beside each date box (the box itself follows the browser's own date order). */
+  /** The date in words under each date box, with the weekday. */
   dateWords: (day: string, _year?: number) => `That is ${day}`,
+  /** An empty date box, and a time box with no time yet. */
+  pickDay: 'Pick a day', pickTime: 'Pick a time',
+  /** A start time in the time boxes (24-hour). */
+  clock: (time: string) => time,
   pastDate: 'This day has already passed. Pick today or a later day.',
   pastTime: 'A meeting today starts at a time that has already passed. Pick a later time or another day.',
   /** The footer button that keeps the unfinished setup (it also keeps itself as it changes). */
   save: 'Save for later', saved: 'Saved',
+  /** The status line after "Save for later": kept in this browser for 7 days, or could not be kept. */
+  savedNote: 'Saved on this computer. You can come back to it within 7 days.',
+  saveFailed: 'Could not save on this computer. Keep this page open, or finish the class now.',
   /** Why a schedule makes no meetings when it would make more than 60 (MAX_WIZARD_MEETINGS). */
   scheduleCap: 'A class can have up to 60 meetings. Use fewer days, weeks or times.',
+  /** Why an intensive day makes no meetings: its last meeting would end after midnight. */
+  scheduleLate: 'The last meeting of the day would end after midnight. Pick an earlier start time, fewer meetings a day or a shorter break.',
   timeLine: (time: string, minutes: number) => `Starts at ${time}, ${minutes} minutes each`,
   onDays: (list: string) => `On ${list}`,
   daysOffList: (list: string) => `Days off: ${list}`, noDaysOff: 'No days off',

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bangkokToday, clearWizardDraft, defaultWizardDraft, meetingClashes, payPreview, readWizardDraft, saveWizardDraft, stepProblems, suggestedClassName, wizardBookingRows, wizardMeetings, type WizardSchedule } from './classWizardModel';
+import { bangkokClock, bangkokToday, clearWizardDraft, endsAfterMidnight, freshStartDay, hasPastMeeting, defaultWizardDraft, meetingClashes, payPreview, readWizardDraft, saveWizardDraft, stepProblems, suggestedClassName, wizardBookingRows, wizardMeetings, type WizardSchedule } from './classWizardModel';
 import type { OperationalCourse } from '../operationalCourses';
 
 const base: WizardSchedule = { mode: 'weekly', startDate: '2026-11-16', weekdays: [1], count: 4, time: '10:00', minutes: 90, perDay: 1, gapMinutes: 15, slots: [], skipDates: [] };
@@ -176,7 +176,31 @@ describe('half-finished setup comes back', () => {
   it('carries on quietly when the browser blocks storage', () => {
     const blocked = { getItem: () => { throw new Error('blocked'); }, setItem: () => { throw new Error('blocked'); }, removeItem: () => { throw new Error('blocked'); } };
     expect(() => saveWizardDraft(blocked, 'a', draft, now)).not.toThrow();
+    expect(saveWizardDraft(blocked, 'a', draft, now)).toBe(false);
+    expect(saveWizardDraft(memory(), 'a', draft, now)).toBe(true);
     expect(readWizardDraft(blocked, 'a', now)).toBeNull();
+  });
+});
+
+describe('the clock at the moment of a press (gate 5755dbf1 L1, L2, L7)', () => {
+  const oneDay: WizardSchedule = { mode: 'oneDay', startDate: '2026-11-16', weekdays: [], count: 1, time: '10:00', minutes: 90, perDay: 1, gapMinutes: 15, slots: [], skipDates: [] };
+  it('reads Bangkok date and time from the real clock', () => {
+    expect(bangkokClock(new Date('2026-11-16T17:30:00Z'))).toEqual({ day: '2026-11-17', time: '00:30' });
+  });
+  it('flags a meeting today only once its start time has passed', () => {
+    expect(hasPastMeeting(oneDay, '2026-11-16', '09:59')).toBe(false);
+    expect(hasPastMeeting(oneDay, '2026-11-16', '10:01')).toBe(true);
+    expect(hasPastMeeting(oneDay, '2026-11-15', '23:00')).toBe(false);
+  });
+  it('a reopened untouched first day moves to today, or tomorrow when today\'s meeting already started', () => {
+    expect(freshStartDay(oneDay, '2026-11-18', '09:00')).toBe('2026-11-18');
+    expect(freshStartDay(oneDay, '2026-11-18', '11:00')).toBe('2026-11-19');
+  });
+  it('knows when an intensive day would run past midnight', () => {
+    const intensive: WizardSchedule = { ...oneDay, mode: 'intensive', weekdays: [1, 2, 3, 4, 5], count: 5, time: '21:00', perDay: 2 };
+    expect(endsAfterMidnight(intensive)).toBe(true); // 21:00-22:30, break, 22:45-00:15
+    expect(endsAfterMidnight({ ...intensive, time: '20:00' })).toBe(false); // last ends 23:15
+    expect(endsAfterMidnight({ ...intensive, mode: 'weekly' })).toBe(false);
   });
 });
 
