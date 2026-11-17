@@ -508,7 +508,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
       <p className="cw-plan-count" aria-live="polite"><strong>{t.planCount(meetings.length)}</strong>
         <span>{t.planRange(dayLabel(meetings[0].day), dayLabel(meetings[meetings.length - 1].day))}</span></p>
       <ul className="cw-plan-list">{meetings.slice(0, 6).map((m, i) => <li key={`${m.day}-${m.time}-${i}`}>
-        <span>{dayLabel(m.day)}</span><span className="cw-num">{m.time}</span><span>{t.minutes(m.minutes)}</span></li>)}</ul>
+        <span>{dayLabel(m.day)}</span><span className="cw-num">{t.clock(m.time)}</span><span>{t.minutes(m.minutes)}</span></li>)}</ul>
       {meetings.length > 6 ? <p className="cw-help">{t.planMore(meetings.length - 6)}</p> : null}
     </> : <p id={errId('schedule')} className={tried[1] ? 'cw-problem' : 'cw-help'} aria-live="polite">
       {tried[1] ? <AlertTriangle {...ICON} /> : null}{noMeetingsWhy === 'cap' ? t.scheduleCap : noMeetingsWhy === 'late' ? t.scheduleLate : t.problem.noMeetings}</p>}

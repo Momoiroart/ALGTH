@@ -1,59 +1,89 @@
-# P4 + P4·B class setup wizard: Impeccable critique + UI/UX Pro Max checklist (round 5)
+# P4 + P4·B critique / UI-UX checklist — round 6, INCOMPLETE
 
-Branch gpt/t1-p4-screen, fixes for Relief gate note docs/design-library/notes/gate-P4-5755dbf1.md (round 4 NEEDS WORK: L6 Thai date/time boxes, L8 phone Save, code items L1-L9). Mode: Operate (admin task flow). Design file: design.md "Lantern Isles", staff pine.
-Targets: docs/plan/pictures/mock/w11-wizard.png (W: step 1, problem), docs/plan/pictures/mock/t1-wizard.png (T: rail, modes, steps 2-4, done). Both opened.
-Evidence: shots-r5/ (pictures, each opened by GPT beside its mock), shots-r5/report.json (198 views measured: 10 sizes incl. 360 x TH/EN x 9 states + 3 new states at 1440/375/360), score-sheet.md (63 scored views, min 90, none under 90).
-Capture: preview 5186 (dist build of the working files), demo admin, browser locale th-TH / en-GB, read-only stubs; Create never reaches the DB (stubbed), drafts cleared after. No data written.
-Pictures: PC/tablet main = the window (sticky footer in place), `-full` = the whole page. Phone main = whole page stitched, `-view` = first screen.
+2026-11-15. Branch `gpt/t1-p4-screen`, base `fab6bedc`, working-tree corrections for `docs/design-library/notes/gate-P4-fab6bedc.md` fixes 1–4. Mode: Operate. Design: Lantern Isles, staff pine. Hook enabled, no ignores reported. No final visual PASS or HANDOFF yet.
 
-## Critique (what is wrong first)
-- (d) SHELL: the EN shell header takes 2 rows ("Sign out" alone) at 1280x609 and 1366x657 at 110%. That is Claude's shell, not my files. Those whole views stay blocked until Claude's shell fix lands; I score the P4 part alone and mark them SHELL in the sheet.
-- (a) Phone: a long Next label wraps to 2 lines at a word gap: Thai "ถัดไป: ครูผู้สอน" / "ถัดไป: ค่าสอนและยืนยัน" and EN "Next: Pay & confirm" at 375/360 (button 50 px; Save stretches to match). TH step 3 at 360 (not a gate size) takes 3 lines, button 74 px (measured, no picture).
-- (b) Thai plan-list times show "10:00 90 นาที" without "น." (the form boxes have it). Small, next round.
-- (c) Phone `-view` pictures are taken at scroll top, so in the past-time state the marked field is below the fold there; the stitched picture shows it with its error under it.
-- (f) Some phone `-view` pictures show a hover outline on a mode card left by the capture pointer (capture artefact, not in the app).
-- On short laptops the schedule fields sit under the sticky footer until the page scrolls (one page scroll by design, V1); every `-full` picture shows the whole step.
+## What is wrong / blocking first
 
-## Relief fix list (gate-P4-5755dbf1)
-| # | Fix | Status |
+- Final round-6 pictures do not exist. Larger reading copy and the labelled phone footer need reflow, fold, focus-clearance and contrast verification. No current view has a visual score.
+- Preview replacement is blocked: Relief reported permission denial stopping preview 5183. No alternate stop or new preview attempted. Browser capture/e2e/decks belong to Relief.
+- Approved shell `31f8dbee` is not integrated here; Relief owns integration and the full-view recapture, not GPT.
+- Local `cw-*` pieces still await a fully APPROVED P4 kit. `bcb67faf` received a preliminary NEEDS WORK code/proof review at 14:44; no swap yet.
+- Real per-mode DB Create, holiday persistence, live clash/pay, default-flow click count against old, complete keyboard/native picker operation, screen-reader speech, dark contrast and reduced-motion runtime remain NOT CHECKED.
+
+## Implemented, not visually verified
+
+| Relief fix | Source change | Evidence / limit |
 |---|---|---|
-| L1 | pastTime worked out at render only | Fixed: bangkokClock() is read again inside Next and Create, so a page left open past the start time still stops. Test: ClassWizard.test.ts "Next reads the clock when pressed". |
-| L2 | Reopening moved an untouched passed first day to TODAY, which could fail pastTime at once | Fixed: freshStartDay() moves it to today only when no meeting today has started, else to the next day. Test: classWizardModel.test.ts (09:00 keeps today, 11:00 moves to tomorrow). |
-| L3 | pastTime marked the First day box | Fixed: only the Start time box (or the flexible slot time) is marked; the error sits under it (pasttime rows: invalid = SELECT#time only in 6/6). Test: ClassWizard.test.ts L3. |
-| L4 | "Saved" showed even when nothing was saved | Fixed: saveWizardDraft returns true only when the browser kept it; otherwise the status line says it could not save, in the fix tone. Test: ClassWizard.test.ts "never says Saved when this computer could not keep it". |
-| L5 | The Saved change was not spoken | Fixed: the save result is said in the aria-live status line (cw-status) until the setup changes. Screen-reader speech itself not checked. |
-| L6 | TH date/time boxes followed the browser (11/16/2026, 10:00 AM) | Fixed: DateBox shows "16 พ.ย. 2569" / "16 Nov 2026" with a calendar button and the "That is ..." / ค.ศ. line; time is a 24-hour select, "10:00 น." in Thai. Re-scored at every size Relief failed (weekly 9 sizes, modes at 1440 / 375 / 1366x657z110). |
-| L7 | noMeetingsWhy blamed the first-day box | Fixed: a 'late' cause from endsAfterMidnight(); the plan panel says the last meeting would end after midnight and points at the start time / length. Model test added. |
-| L8 | Phone Save 44 px beside a 48 px main button | Fixed: Save is 48 px, icon only (its words stay for screen readers); 48x48 or 48x50 in every phone view. |
-| L9 | A step-name piece wider than the button broke inside the word | Fixed: the main button grows to min-content (never narrower than its widest word), text-wrap balance; measured at 375 and 360, Save + Back + Next on one row inside the footer. |
+| 1 Phone Save / result | Removed screen-reader-only Save words and successful-status hiding. Phone footer has Save + status above Back/Next. Existing ResizeObserver measures footer clearance. | DOM save-success/failure tests pass; CSS intent inspected. Does not prove final fit, visibility or focus clearance. |
+| 2 Thai meeting-list time | Plan rows render `t.clock(m.time)`, yielding `10:00 น.` in TH. | Added expectation to existing Thai date test; failed before change, passes after. No new screenshot. |
+| 3 Body typography | Actual help, field help, choice descriptions, errors, clash details, summary details and pay breakdown now use body token with 1.7 leading. Also raised room-busy explanation, rail sub-instructions, plan range and plan rows. | Source classification only. Computed font sizes and Thai wrapping remain NOT CHECKED on final render. |
+| 4 Honest proof | Exact test scope below; old score sheet marked superseded. `coverage-r6.json` declares every planned state/size/language pair; all currently unverified. | No reuse of old scores as current scores, no global accessibility PASS. |
 
-## Plan match (PLAN_NOW P4 / P4·B)
-- One rail, no drop-downs for course or campus, defaults, pay preview from SalaryRevision rules, summary before Create, one big "Add pupils": unchanged from round 4, still yes.
-- Owner wish (15 Nov): one specific date (One day), a weekly repeat (Weekly, e.g. every Monday), and 2 meetings a day for 5 days (Intensive): all three shown in this round's pictures with Thai and English dates.
-- In the Owner's order: T1 P4 after P3.
+## Typography classification
 
-## UI/UX Pro Max checklist
-| Rule | Result | Measure |
+Reading/instruction/status copy: `.cw-help`, `.cw-field small`, `.cw-from-all`, `.cw-card-line`, `.cw-problem`, `.cw-clash li`, `.cw-summary-lines`, `.cw-pay-lines`, `.cw-chip-note`, `.cw-rail-text small`, `.cw-plan-count span`, `.cw-plan-list li`, `.cw-status`. Explicit reading overrides use `--type-body` / 1.7; the root and remaining body prose inherit `--type-body` / `--leading-body`.
+
+Retained small metadata: step counter `.cw-kicker`, course category `.cw-card-kicker`, brief mode tag `.cw-pill`, selected day-off chip `.cw-tag`, summary field names `.cw-summary dt`. These are not the sole source of instructions or values. Their computed Thai line height, contrast and fit still require verification. No global token change was made.
+
+## Exact executed checks
+
+From `platform/apps/web` on 2026-11-15, final focused run starting at 14:49:57, after all round-6 source edits:
+
+```text
+npx vitest run src/features/operations/admin-v2/ClassWizard.test.ts src/features/operations/admin-v2/classWizardModel.test.ts --reporter=dot
+2 files, 63/63 tests passed, 2.36 seconds
+npx tsc --noEmit -p ../../tsconfig.json
+exit 0
+npx vite build --logLevel warn
+exit 0
+```
+
+The round-5 handoff's `72 + 68` claim is withdrawn: this exact two-file suite contains 63 tests. No larger test count is claimed.
+
+Build warnings: luau-web `module` externalized; large chunks; Blockly default-import warnings in course-owned `sprite.ts` / `run.ts`. Build still exited 0; these warnings were not fixed by this bounded wizard patch.
+
+Scoped Impeccable static detector rerun in the final 14:49 validation batch:
+
+```text
+impeccable.cmd detect --json src/features/operations/admin-v2/class-wizard.css src/features/operations/admin-v2/ClassWizard.tsx
+[]
+exit 0
+```
+
+This is regex source analysis, not browser measurement, contrast proof, visual scoring or a substitute for opening pictures. `checks-r6.txt` records the executed final batch after all source edits: 63/63 tests, typecheck 0, build 0 with warnings, detector [] and no diff whitespace errors. No source changes followed that batch; only these evidence notes were updated.
+
+## UI/UX Pro Max checklist — current evidence only
+
+| Rule | Current status | Required final check |
 |---|---|---|
-| color-contrast 4.5:1 | PASS | min 4.71 in 198/198 views, lowContrast 0 |
-| touch-target-size 44 staff / 48 phone main row | PASS | small targets 0 in 198/198; phone Save 48 wide, 48-50 tall |
-| readable-font-size | PASS | min font 14 px |
-| horizontal-scroll | PASS | overflowX 0 in 198/198; footer scrollX 0 |
-| scroll-behavior (no nested scroll) | PASS | inner scroll regions 0 in 198/198 |
-| fixed-element-offset / focus-not-obscured | PASS | footer inside the card and not overlapping in 198/198; main button on top 198/198 |
-| error-placement | PASS | past time: error under the Start time box only; footer count "1 thing to fix" |
-| form-labels / input-helper-text | PASS | every date box has its label and the "That is ..." line |
-| submit-feedback | PASS | save note (ok and fail tones) |
-| i18n | PASS | all new strings in class-wizard.en.ts / class-wizard.th.ts; Thai date uses the Buddhist year with ค.ศ. beside it |
-| line-height Thai >= 1.5 | PASS | phone main button 1.5 |
-| focus-states / keyboard-nav | PASS (partial) | focus to the marked field on Next; the calendar button is a real button; a full Tab walk was not checked |
-| reduced-motion | PASS (code) | unchanged from round 4 |
+| Visible action labels / success feedback | Source corrected; not visually checked | Save/Saved + local-computer 7-day note visible on steps 1–4, storage available/refused, 375/390/360 TH+EN |
+| Body ≥16 / Thai body 1.6–1.8 | Source corrected; computed result not checked | Classify prose, measure actual size/leading in every final view |
+| Light/dark contrast | NOT CHECKED on round 6 | Each body pair ≥4.5:1, large ≥3:1 in both themes |
+| Targets / fit / no sideways scroll | NOT CHECKED on round 6 | ≥44 staff, primary ≥48, no clipping/overlap at all manifest sizes |
+| Sticky offset / focus not obscured | Mechanism retained; runtime NOT CHECKED | Focus each affected input; entire control clears footer + tabs; use viewport pictures, not stitched images alone |
+| Form labels / error placement | Focused DOM suite passes; browser NOT CHECKED | Error next to cause and linked with describedby, visible labels |
+| Full keyboard / focus | NOT CHECKED | Complete Tab/Shift+Tab, rail, native picker, disabled/busy, done focus |
+| Reduced motion | Code retained; runtime NOT CHECKED | Verify no looping/sliding, not just CSS presence |
+| Schedule / money correctness | Model/screen tests pass with fixtures | Authorized synthetic DB checks per mode; no invented rates |
+| Mock parity | NOT CHECKED on round 6 | Open each final picture personally beside the approved mock and score each separately |
 
-## Kit pieces used
-OrbitalLoader, Skeleton, createMotion (stepIn) from @algorithmics/ui. The cw-* parts (incl. the new DateBox) are local to the wizard; they swap to Claude's P4 kit field pieces after that kit passes (Relief 12:56: one date field, not two). No kit copy made.
+## Targets / coverage
 
-## Craft tool output
-Not applicable (no image, video or sound asset in this job).
+- Step 1 and step-1 error: `docs/plan/pictures/mock/w11-wizard.png`.
+- Schedule, teacher, summary, busy, done and schedule errors: `docs/plan/pictures/mock/t1-wizard.png`.
+- `coverage-r6.json` specifies the full light matrix, dark/reduced-motion checks, focused keyboard checks and final evidence status. All final scores are null until a real picture and its target are opened. See `score-sheet.md` for the superseded round-5 record, not current proof.
+- No full-picture/stitch alone proves focus clearance; capture viewport at initial, focused and end positions. Do not leave pointer hover on a card. Use synthetic fixture content and no persistent Create writes for browser-only capture; real DB lane requires Relief's authorized synthetic checks.
 
-## Not checked
-Real DB create; a real clash from live data; screen-reader speech; a person on a real touch phone; dark mode; a full keyboard Tab walk; the native calendar popup itself (the button opens the browser picker; not captured); e2e and pgTAP (Relief's); PC pictures of steps 1/3/4/done this round (only their footer changed; measured, round 4 pictures stand).
+## Kit / tools / look changes
+
+Kit pieces currently used: `OrbitalLoader`, `Skeleton`, `createMotion` from `@algorithmics/ui`. Local rail/cards/mode/date/summary/pay/footer remain temporary, permitted by PLAN_NOW §8 step 3b until kit PASS. No edits to `packages/ui`, tokens or shell.
+
+Impeccable: existing setup retained; hook enabled; scoped static detector executed; this critique records gaps, not a visual approval. UI/UX Pro Max: checklist above. Craft: not applicable to this asset-free correction; no new sketch, image, video, sound, sheet/PDF or concept board generated. No Craft output claimed.
+
+Look change (Old | New needed in Relief deck): labelled phone Save/status row, larger instruction/help/error/pay/plan text, Thai plan-list time suffix. No new mock.
+
+## Reproduction and limits
+
+Canonical URL `http://127.0.0.1:5176` is NOT asserted to contain this working tree. No round-6 preview launched. Adult choice: **Parent, teacher or admin**; admin `demo.admin.a@example.test` / `LocalDemo!2026`; Admin → Classes → New class. Other synthetic roles, not exercised by this patch: parent `demo.parent.a@example.test`, teacher `demo.teacher.a@example.test` (same adult choice); student choice **Student**, username `demo.student.ready`; same demo password.
+
+Matches the plan? Partly: authorized corrections are implemented, but visual/access evidence, final functional checks and approved-kit integration are incomplete. In the Owner's order? Yes: bounded T1 correction only. No final gate or Owner tranche pass requested.

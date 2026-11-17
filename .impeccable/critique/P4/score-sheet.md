@@ -1,4 +1,6 @@
-# P4 class setup wizard - GPT self-score sheet, round 5 (affcbfb2, preview 5186, read-only stubs)
+# P4 class setup wizard - round 5 record, SUPERSEDED (affcbfb2)
+
+> 2026-11-15 round-6 correction: NONE of the scores below is current proof. Relief rejected the round-5 phone labels, 14 px reading text and incomplete matrix (`gate-P4-fab6bedc.md`). Historical numbers are retained, not endorsed: minimum font 14 is NOT a body PASS; phone icon-only Save / hidden success note fail PLAN_NOW. Whole-view shell failures cannot be waived by scoring P4 alone. Round 6 has NO scored views yet, every live path/score is pending. `coverage-r6.json` defines the final matrix; `critique.md` records only executed checks. Do not hand off on this sheet.
 
 Mock W = docs/plan/pictures/mock/w11-wizard.png (step 1 + problem), T = docs/plan/pictures/mock/t1-wizard.png (steps 2-4 + done). Both mocks opened. Live paths are under .impeccable/critique/P4/ (local pictures, not committed).
 Round 5 = fixes for gate 5755dbf1 L1-L9 plus live items L6 (Thai/English date and time boxes) and L8 (phone Save). New states this round: dayoff (L4/L5 saved note + day-off chip), late (L7 after-midnight), pasttime (L1/L3 only the time box marked).

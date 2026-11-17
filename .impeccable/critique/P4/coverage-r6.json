@@ -1,0 +1,91 @@
+{
+  "screen": "P4 + P4·B",
+  "date": "2026-11-15",
+  "branch": "gpt/t1-p4-screen",
+  "base": "fab6bedc",
+  "status": "BLOCKED: no final round-6 preview/capture; no scored views",
+  "purpose": "Required final evidence inventory, not a capture harness or completed score sheet. Each combination below needs its own row before HANDOFF; measured-only records never count as scored pictures.",
+  "ownership": {
+    "browser_capture_e2e_deck": "Relief",
+    "builder_self_score": "GPT must personally open both target and each final live picture",
+    "shell_integration": "Relief: approved 31f8dbee",
+    "kit_swap": "GPT only after Relief full PASS; bcb67faf not approved"
+  },
+  "viewports": [
+    { "id": "1920", "width": 1920, "height": 1080, "zoom": 100 },
+    { "id": "1440", "width": 1440, "height": 900, "zoom": 100 },
+    { "id": "1366", "width": 1366, "height": 768, "zoom": 100 },
+    { "id": "768", "width": 768, "height": 1024, "zoom": 100 },
+    { "id": "375", "width": 375, "height": 812, "zoom": 100 },
+    { "id": "390", "width": 390, "height": 844, "zoom": 100 },
+    { "id": "360", "width": 360, "height": 740, "zoom": 100 },
+    { "id": "1366x657", "width": 1366, "height": 657, "zoom": 100 },
+    { "id": "1280x609", "width": 1280, "height": 609, "zoom": 100 },
+    { "id": "1536x753", "width": 1536, "height": 753, "zoom": 100 },
+    { "id": "1366x657z110", "width": 1366, "height": 657, "zoom": 110, "note": "Record true browser zoom or actual effective CSS viewport; CSS zoom alone is not browser-zoom proof." }
+  ],
+  "languages": ["en", "th"],
+  "themes": ["light", "dark"],
+  "targets": {
+    "W": "docs/plan/pictures/mock/w11-wizard.png",
+    "T": "docs/plan/pictures/mock/t1-wizard.png"
+  },
+  "matrix_rule": "Cartesian product of viewports x languages x themes x states; never inherit a score from another size, state, language, theme or old build. Dark pairs also need measured contrast; mocks remain layout targets, not evidence for dark colors.",
+  "states": [
+    { "id": "step1", "target": "W" },
+    { "id": "weekly", "target": "T" },
+    { "id": "oneday", "target": "T" },
+    { "id": "intensive", "target": "T", "setup": "two meetings/day, five days; all generated times visible" },
+    { "id": "flexible", "target": "T", "setup": "multiple fixed slots" },
+    { "id": "teacher", "target": "T" },
+    { "id": "confirm", "target": "T", "setup": "ready pay breakdown, rate source and bonus explanation" },
+    { "id": "done", "target": "T", "setup": "Add pupils visible; stubbed success is not real DB proof" },
+    { "id": "problem", "target": "W", "setup": "step-1 field error" },
+    { "id": "clash", "target": "T", "setup": "teacher/room clash details and recovery" },
+    { "id": "pasttime", "target": "T", "setup": "only offending time marked; focused input fully visible" },
+    { "id": "late", "target": "T", "setup": "after-midnight cause and recovery" },
+    { "id": "dayoff-picked", "target": "T" },
+    { "id": "dayoff-added", "target": "T" },
+    { "id": "busy", "target": "T", "setup": "delayed synthetic submit; capture while busy, not after completion" },
+    { "id": "pay-unavailable", "target": "T", "setup": "honest missing-rate explanation; never invent a rate" },
+    { "id": "saveok-step1", "target": "W" },
+    { "id": "savefail-step1", "target": "W" },
+    { "id": "saveok-step2", "target": "T" },
+    { "id": "savefail-step2", "target": "T" },
+    { "id": "saveok-step3", "target": "T" },
+    { "id": "savefail-step3", "target": "T" },
+    { "id": "saveok-step4", "target": "T" },
+    { "id": "savefail-step4", "target": "T" }
+  ],
+  "default_row": {
+    "live_picture": null,
+    "target_opened_by_GPT": false,
+    "live_opened_by_GPT": false,
+    "what_is_wrong": "Not checked: final round-6 picture unavailable",
+    "score": null,
+    "computed_body_min_px": null,
+    "thai_body_line_height_range": null,
+    "min_contrast": null,
+    "targets_under_44": null,
+    "primary_height": null,
+    "horizontal_overflow": null,
+    "footer_clearance": null,
+    "visible_save_and_scope_note": null
+  },
+  "capture_requirements": [
+    "Viewport at initial scroll, focused field, and end; full-page stitched picture is supplementary only.",
+    "Read Save/Saved and local-computer seven-day note visually; DOM text alone does not count.",
+    "Classify real reading copy before measuring 16 px body / Thai 1.6–1.8; do not accept global min 14 or Thai threshold 1.35.",
+    "No hover pointer left over controls. Report errors and aborted/stubbed writes honestly.",
+    "No persistent capture data; synthetic accounts only. Real DB flows are separate authorized Relief checks.",
+    "Record exact tested git head and integrated shell/kit heads; repeat affected checks if source changes."
+  ],
+  "additional_checks": [
+    { "id": "keyboard", "status": "not checked", "scope": "Complete all four steps and four schedule modes, Back/rail/Save, native picker, errors, busy, done; Tab and Shift+Tab; EN+TH, desktop and phone." },
+    { "id": "screen-reader", "status": "not checked", "scope": "Save success/failure, progress, busy/result announcements." },
+    { "id": "reduced-motion", "status": "not checked", "scope": "Step transitions, loaders and success state at desktop and phone, EN+TH; nothing loops/slides when requested." },
+    { "id": "real-db-per-mode", "status": "not checked", "scope": "Weekly, One day, Intensive and Flexible: actual sessions, holidays, clashes and SalaryRevision pay. Relief-owned authorized synthetic lane." },
+    { "id": "click-count", "status": "not checked", "scope": "Default weekly Next/Next/Next/Create, compared with old flow; record decisions and inputs, not just button count." },
+    { "id": "old-new-deck", "status": "not checked", "scope": "Relief numbered TH+EN deck, phone Save/status, reading text and Thai time suffix, keep new/keep old/change; preserve old packs." }
+  ]
+}

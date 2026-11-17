@@ -332,6 +332,8 @@ it('says Thai dates the Thai way, with the Buddhist year and the Western year be
   expect(startShown).toContain('พ.ย.');
   expect(startShown).toContain('2569');
   expect(byId('SELECT', '-time')?.textContent).toContain('10:00 น.');
+  const plan = find(el => el.tagName === 'UL' && el.getAttribute('class') === 'cw-plan-list');
+  expect(plan?.textContent).toContain('10:00 น.');
   // A long Thai name may break only at its marked word gap: "ค่าสอน | และยืนยัน", each piece whole (teacher-th-375 round 4).
   await press(button(classWizardTh.next(classWizardTh.steps[2].title)));
   const pieces = elementsIn(dom.document.body).filter(el => el.tagName === 'SPAN' && el.getAttribute('class') === 'cw-next-piece').map(el => el.textContent);
