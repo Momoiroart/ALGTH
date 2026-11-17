@@ -13,3 +13,18 @@ Remaining issues: long technical status text; 1520 archive nodes despite lazy im
 UI/UX checklist, exact checks, Craft/export proof, source paths and synthetic credentials: platform/tests/review/weekend-tour-proof-1117.md. Raw detector transcript retained in the local task output bffsfooei; browser facts/measurements in the named local review pack.
 
 Questions skipped: user asked continuation without further questions; this record does not solicit a new design direction or imply approval.
+
+## 17 November evidence-browser refinement — assessment record
+
+The sections above describe the earlier gallery, not the final browser. Owner requested a selectable evidence browser and compact phone viewing; plan UI deferred. Mode: Operate/Read. Preserve existing Lantern Isles identity, tour and Craft slides. No approved product mock exists for this local review-browser surface; do not fabricate a target score or product/tranche gate.
+
+Independent A (`a4e4729ffe2331634`) inspected source and first-revision1920EN/375EN/dark375. Nielsen severities1–2. Findings: ambiguous duplicate basenames; tall phone viewer and late scroll hint; unequal mobile previous/next heights; hidden advanced constraints; inconsistent Reset; visual order disagreeing with DOM. Changes: pack/path labels for duplicates, full game default, explicit Fit/Read selector and above-frame hint, aligned mobile navigation, always-visible advanced summary/reset, screenshot-default Reset and DOM-order mobile layout. A did not inspect final changes or run tools/browser/tests.
+
+Independent B (`acdccd1c85cecf884`) ran exact-file detector on earlier revision: exit2,13findings (8warnings/5advisories,0error severity), four contrast groups/four cramped-padding reports at line0, palette and radius6px advisories. Radius now14px. Final detector NOT rerun; earlier selected computed measurements do not clear all new reports. Nongreen detector retained, no suppression/config repair. No live-overlay injection.
+
+Relief personally opened final10five-width TH/EN captures plus375dark, then1440read and375simple. The selected capture is contained, phone frame≤352px/343px on375, mobile next/previous aligned, no horizontal page scroll; fit mode deliberately makes archived text smaller, with explicit readable-width/original alternatives. Advanced-open captures contain extra controls because tests exercised search;375simple shows the normal closed state. No whole-page/photo-library blanket approval.
+
+Successful browser runs bl3fhqx4p and final b7n7hswdx (09:51:07.722Z). Source SHA256 c7ce34345e55d1d431229dffc2e5dbf36c7803f9435555374c6d437846f3a36f. Metadata23assertions; filters/reset/empty/recovery/paging/original/next/focus/video/reduced-motion/fit-read assertions passed; minimum tested controls44px; five widths no overflow;0recorded errors/off-origin attempts. Failed test b0sblo0so preserved and corrected as documented in proof.
+
+Remaining limitations: no full screen-reader/tab traversal/200%zoom/CLS/all contrast pairs/all1520files audit, final detector nongreen and unrerun, A/B predate fixes, no independent final visual acceptance. No numerical mock score, code100% gate, combined product PASS or Owner approval. Existing Craft output unchanged; no new Craft or PhotoCraft invocation claimed. Detailed UI/UX checklist and reproduction source: platform/tests/review/weekend-tour-proof-1117.md.
+

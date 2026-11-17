@@ -65,6 +65,37 @@ Availability of all accounts UNVERIFIED; backend unavailable. Password for every
 
 Never substitute a real account. Calendar/wizard saves are not real persistence; sample pay is not SalaryRevision calculation. Historical P3 22-view media absent and not substituted. Full HKICO, automatic parent delivery, live Sheets sync and redesigned P7/P8/P11/P12 wiring are not established.
 
+## Evidence-browser refinement — 17 November, after Owner feedback
+
+Scope: replace the bottom evidence wall only. Plan UI, Craft slides and product code unchanged in this refinement. Owner requested screen-selectable evidence and compact phone viewing. Local URL: http://127.0.0.1:5180/#evidence (no login).
+
+- Choose screen → subject → device → capture language. Advanced disclosure contains type, historical pack, filename search and previous-grid comparison. Its active settings remain visible outside the disclosure, with a Clear advanced action.
+- Up to 12 thumbnail choices per page, one selected inline capture. All 1520 original files retained. Duplicate basenames include pack/path; full game pack is default, incomplete attempt is explicitly selectable and labelled PARTIAL.
+- Phone outer frame is at most 352px (343px at viewport375). Fit whole capture keeps the image compact. Read at full width explicitly expands within that frame with an above-frame scrolling hint. Original opens only on explicit action. Historical image text can be too small in fit mode; read mode/original is the intended inspection path.
+- Reset returns to initial screenshot defaults. Missing Parent Invite media is an honest empty state. No unrelated picture substituted. Native video controls, no autoplay. Selecting a thumbnail focuses the viewer heading; DOM and visual mobile order now agree.
+
+### Checks actually run
+
+`weekend-tour-evidence-test-1117.cjs`: successful run `bl3fhqx4p`, exit0, capturedAt `2026-11-17T09:46:16.287Z`; module SHA256 `c7ce34345e55d1d431229dffc2e5dbf36c7803f9435555374c6d437846f3a36f`. 23 metadata assertions, original inventory1520, browser filters/reset/empty/search recovery/pagination/previous-grid/original links/selection focus/next/fit-read/native-video checks. Exact tour-origin allowlist, service workers blocked; zero recorded console/page errors and zero attempted off-origin requests. No auth/backend access.
+
+Five viewport checks:1920×1080,1440×900,1366×768,768×1024,375×812. scrollWidth equals viewport at each. Visible tested buttons/selects all at least44px high;375 previous/next77.5px and aligned. Body17px/29.75px line-height. Ten TH/EN captures plus375dark personally opened. TH captures show filters; EN captures show selected viewer; these are not full-page images or exhaustive combinations. Advanced was open in that run because search had been tested; default disclosure is closed. This is not a fully monolingual page toggle: controls remain bilingual, TH/EN selection changes the archived capture.
+
+Final expanded rerun `b7n7hswdx` exit0, capturedAt `2026-11-17T09:51:07.722Z`, same module SHA256. Repeated all checks and added actual read-mode overflow assertion plus `browser-1440-read.png` and default-closed advanced `browser-375-simple.png`; both personally opened. Read-width content remains inside the352px frame and580px scroll area; mobile primary filters and View capture fit375×812. No UI source changed between the two successful runs.
+
+Preserved failure: `b0sblo0so` exit1 timed out on disabled capture-next. Widening TH→all retained the selected last capture, correctly disabling Next. Test incorrectly assumed first selection. Corrected by choosing first thumbnail, asserting Next enabled, then asserting original href changes. No product behavior weakened to make the test pass.
+
+Syntax checks for generator/module/test and git diff --check passed (LF→CRLF warning only). No new product Vitest/typecheck/build/DB/pgTAP/authenticated e2e claimed. Existing historical results above remain historical.
+
+### Independent assessments and design-tool limits
+
+A (`a4e4729ffe2331634`) read source plus first-revision1920EN/375EN/dark375 only. It did not run a browser/detector/test. Findings addressed: duplicate labels, phone viewing/scroll hint, unequal mobile navigation heights, hidden advanced constraints, inconsistent Reset, and mobile visual/tab order. Nielsen severities1–2, not a numerical product score. Latest final pictures personally checked by Relief, not substituted by helper descriptions.
+
+B (`acdccd1c85cecf884`) ran the exact-file detector once on the earlier browser revision: exit2,13findings (8warnings,5advisories;0error severity). Four contrast groups and four cramped-padding warnings reported line0; palette advisories plus radius6px at line9. Radius changed to14px afterward. Final detector NOT rerun; earlier contrast/padding adjudication does not automatically clear every new report. No suppression, drift repair or live overlay. Detector remains nongreen. Assessments A/B precede the final fixes and do not constitute independent final acceptance.
+
+UI/UX Pro Max refinement checklist: native labelled filters; selected status announced atomically; visible focus implementation and thumbnail focus checked; minimum targets and responsive fit measured; bounded thumbnail DOM; clear reset/empty recovery; reduced-motion scroll auto; theme variants personally inspected. Full screen-reader traversal, focus-ring contrast, all theme contrast pairs,200%zoom/CLS and all1520file loads NOT checked. This standalone review browser has no approved product mock, so no product mock score or combined/tranche PASS is asserted.
+
+Craft11slides/PPTX/source remain the earlier DeckCraft output described above; no new Craft execution or PhotoCraft output claimed for this browser-only refinement. Kit imports: none (standalone local review tooling, not a product screen).
+
 ## Reproduction sources
 
 Sibling `weekend-tour-{gallery,presentation,server,smoke,measure}-1117.cjs` preserve the actual local scripts. They contain explicit local paths and fixed ports, intentionally remain local, and must not be externally published. The presentation generator reads only ten explicitly named historical packs, never scans review root. Review output stays ignored; these sources are committed separately with narrow pathspecs. Do not rerun Craft or start duplicate servers merely to inspect this report.
