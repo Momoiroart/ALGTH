@@ -132,6 +132,6 @@ export function bangkokToday(now: Date = new Date()): string {
 }
 
 // T2 P8: per-teacher pay breakdown (read and check public.pay_breakdown; bank rows as data).
-export * from './breakdown';
+export * from './breakdown.ts';
 // T2 P12: payslips, pay questions (disputes), bank CSV and PDF payslip data (public.payslip_for and friends).
-export * from './payslip';
+export * from './payslip.ts';

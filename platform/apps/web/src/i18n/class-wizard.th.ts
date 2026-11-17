@@ -11,8 +11,8 @@ export const classWizardTh: typeof classWizardEn = {
     { title: 'คอร์สและสาขา', sub: 'เรียนอะไร ที่ไหน' },
     { title: 'ตารางเรียน', sub: 'วันและเวลา' },
     { title: 'ครูผู้สอน', sub: 'ใครสอน ห้องไหน' },
-    // ​ marks the one place a narrow Next button may break this name: "ค่าสอน | และยืนยัน".
-    { title: 'ค่าสอน​และยืนยัน', sub: 'ตรวจแล้วสร้างคลาส' },
+    // U+200B marks the one place a narrow Next button may break this name: "ค่าสอน | และยืนยัน".
+    { title: `ค่าสอน${String.fromCodePoint(0x200b)}และยืนยัน`, sub: 'ตรวจแล้วสร้างคลาส' },
   ],
   campus: 'สาขา', campusHelp: 'คลาสนี้เรียนที่สาขาไหน',
   course: 'คอร์ส', courseHelp: 'เลือกคอร์สที่คลาสนี้จะเรียน', noCourses: 'ยังไม่มีคอร์สที่เปิดอยู่ เพิ่มคอร์สในหน้าคอร์สก่อน',
