@@ -1,5 +1,7 @@
 // The POSN written-test player (lessons.kind = 'trace'): no runtime, editor or 3D code.
 import { loadTrapDeck, PyStepsPlayer, pyStepLessons, TracePlayground, TrapDeckCard, traceLessons } from '@algorithmics/posn';
+import { findRestrictedTest } from './restrictedTests';
+import { RestrictedTestPlayer } from './RestrictedTestPlayer';
 import type { PlayerModule, PlayerProps } from '../players';
 import { useAuth } from '../../auth/AuthProvider';
 import { Avatar } from '../Avatar';
@@ -7,6 +9,10 @@ import { Avatar } from '../Avatar';
 function TracePlayer({ slug, ...props }: PlayerProps) {
   const auth = useAuth();
   // A Python step lesson keeps its assessed player and all existing server callbacks unchanged.
+  // Full tests use only draft persistence. No grading/reveal/run/completion callbacks
+  // cross this boundary while their server-side assessment is unverified.
+  const test = findRestrictedTest(slug);
+  if (test) return <RestrictedTestPlayer slug={slug} {...props}/>;
   const steps = pyStepLessons.find(item => item.id === slug);
   if (steps) return <PyStepsPlayer lesson={steps} {...props}/>;
   const lesson = traceLessons.find(item => item.id === slug)!;
@@ -16,7 +22,7 @@ function TracePlayer({ slug, ...props }: PlayerProps) {
 }
 
 // The result shows the finish card under its score (finishSlot), so the page does not show it at the top too.
-const findStep = (slug: string) => { const lesson = pyStepLessons.find(item => item.id === slug); return lesson && { title: lesson.title, starter: '' }; };
+const findStep = (slug: string) => { const lesson = findRestrictedTest(slug) ?? pyStepLessons.find(item => item.id === slug); return lesson && { title: lesson.title, starter: '' }; };
 export const player: PlayerModule = { find: slug => traceLessons.find(lesson => lesson.id === slug) ?? findStep(slug), Player: TracePlayer, finishInResult: true };
 
 // The Trap deck on the lessons page (idea 6) loads its cards through this same lazy chunk, which already holds the lesson

@@ -69,6 +69,15 @@ describe('draft v2', () => {
     expect(readDraft(JSON.stringify({ v: 2, answers: {}, last: { a: { ...last, starter: true }, b: { ...last, starter: 'yes' }, c: last } })).last)
       .toEqual({ a: { ...last, starter: true }, b: last, c: last });
   });
+  it('round-trips unchecked test picks without correctness, awards, reveal or execution evidence', () => {
+    const pick = { answer: 'a,c', unchecked: true as const, correct: true, awarded: 99, shown: true, marked: 'b', run: { out: 'not a run', error: null }, rescue: { right: 2, wrongIds: [], missing: 0 }, cases: { passed: 2, total: 2 } };
+    const saved: Saved = { ...emptyDraft(), at: 'q2', answers: { q1: pick, q2: { answer: '', unchecked: true, correct: false, awarded: 0 } }, prev: { finishedAt: 1, answers: { q1: pick }, code: {} } };
+    const restored = readDraft(serializeDraft(saved, 10));
+    expect(restored.at).toBe('q2');
+    expect(restored.answers.q1).toEqual({ answer: 'a,c', unchecked: true, correct: false, awarded: 0 });
+    expect(restored.answers.q2).toEqual({ answer: '', unchecked: true, correct: false, awarded: 0 });
+    expect(restored.prev?.answers.q1).toEqual(restored.answers.q1);
+  });
   it('resumes at the saved step, never past the furthest step the child may open', () => {
     const right = (...ids: string[]) => Object.fromEntries(ids.map(id => [id, { answer: 'a', correct: true, awarded: 0 }]));
     expect(resumeAt(steps, { ...emptyDraft(), answers: right('guess', 'learn'), at: 'guess' })).toBe(0);

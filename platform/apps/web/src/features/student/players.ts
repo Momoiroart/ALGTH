@@ -8,6 +8,8 @@ export type Prediction = 'pass' | 'more' | 'unsure';
 export type Evidence = LearningEvidence<{ error: string | null }>;
 export interface PlayerProps {
   slug: string; locale: 'en' | 'th'; initialCode: string; initialHints?: number; initialAnswerRevealed?: boolean;
+  /** Restricted content transport context; server independently authorizes the exact tuple. */
+  restrictedContext?: { lessonId: string; classId: string };
   initialAttempts?: number; initialCompleted?: boolean; initialPrediction?: Prediction | null;
   /** profiles.display_name, trimmed by the player; used only where a lesson addresses the learner. */
   learnerName?: string | null;

@@ -4,6 +4,8 @@ import { backLink, buildLessons, countLessons, courseMapKey, finishNext, finishS
 import { practiceShare } from './practiceScorecard';
 import { collects } from './trapDeckModel';
 
+import { SUPPLIED_SCRATCH_COURSE, SUPPLIED_SCRATCH_VERSION, suppliedScratchSlugs } from '@algorithmics/posn/catalog';
+
 const version = 'luau-2026-09-v1';
 const row = (slug: string, classId: string, access: 'open' | 'locked', extra: Partial<MapRow> = {}): MapRow => ({
   id: `lesson-${slug}`, slug, title: { en: slug }, course_id: 'luau-course', course_slug: 'luau', module_id: 'module-1',
@@ -63,6 +65,19 @@ describe('course map per class', () => {
       row('find-the-platform', 'class-a', 'open', { id: 'other-course', course_slug: 'robotics' }),
     ];
     expect(buildLessons([...rows, ...extra], [], order).map(l => l.id)).toEqual(['lesson-find-the-platform', 'lesson-use-a-variable']);
+  });
+});
+
+describe('supplied Scratch test catalog isolation', () => {
+  test('accepts only the two new sessions in their own course and version', () => {
+    for (const slug of suppliedScratchSlugs) {
+      const test = row(slug, 'class-a', 'open', { course_slug: SUPPLIED_SCRATCH_COURSE, content_version: SUPPLIED_SCRATCH_VERSION });
+      expect(isPlayable(test)).toBe(true);
+      expect(isPlayable({ ...test, content_version: 'posn-2026-09-v1' })).toBe(false);
+      for (const course_slug of ['hkico-scratch', 'hkico-python', 'posn']) expect(isPlayable({ ...test, course_slug })).toBe(false);
+    }
+    expect(isPlayable(row('hkico-sc1-l1', 'class-a', 'open', { course_slug: SUPPLIED_SCRATCH_COURSE, content_version: SUPPLIED_SCRATCH_VERSION }))).toBe(false);
+    expect(isPlayable(row('hkico-scratch-set8-final', 'class-a', 'open', { course_slug: SUPPLIED_SCRATCH_COURSE, content_version: SUPPLIED_SCRATCH_VERSION }))).toBe(false);
   });
 });
 
