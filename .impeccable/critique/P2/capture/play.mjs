@@ -38,7 +38,8 @@ const fits = [];
 // Per picture: the canvas, then each card (box height / content height; content > box = a row is cut) and Pong's height.
 const shot = async (s) => {
   await page.screenshot({ path: name(s) });
-  fits.push([s, await game.evaluate((el) => [`${el.clientHeight}/${el.scrollHeight}`,
+  // Round 4: the play grid (and its scroll) is .kit-game-play inside the container section.
+  fits.push([s, await game.evaluate((el) => [`${el.clientHeight}/${(el.querySelector('.kit-game-play') ?? el).scrollHeight}`,
     ...[...el.querySelectorAll('.kit-game-card')].map((c) => `${c.dataset.side} ${Math.round(c.getBoundingClientRect().height)}/${Math.round(c.scrollHeight)}`),
     `pong ${Math.round(el.querySelector('.kit-game-pong')?.getBoundingClientRect().height ?? 0)}`,
     // Clearance (px) between each row's value and the row's 2 px inner edge, smallest of all rows; < 2 = touching or cut.
@@ -72,7 +73,7 @@ const shot = async (s) => {
       `pickGap ${pick && title ? Math.round(title.top - r(pick).bottom) : '-'}`,
       `resultLines ${lines(el.querySelector('.kit-game-result'))}`,
       `valLines ${Math.max(0, ...[...el.querySelectorAll('.kit-game-val')].map(lines))}`,
-      `sayLines ${lines(say)}`, `scroll ${el.scrollHeight - el.clientHeight}`,
+      `sayLines ${lines(say)}`, `scroll ${((p) => p.scrollHeight - p.clientHeight)(el.querySelector('.kit-game-play') ?? el)}`,
       `yard ${Math.round(r(el.querySelector('.kit-game-yard'))?.width ?? 0)}x${Math.round(r(el.querySelector('.kit-game-yard'))?.height ?? 0)}`,
       `widths result ${Math.round(result?.width ?? 0)} pong ${Math.round(pong?.width ?? 0)} next ${Math.round(next?.width ?? 0)}`,
       `lineH ${Math.round(line?.height ?? 0)}`,

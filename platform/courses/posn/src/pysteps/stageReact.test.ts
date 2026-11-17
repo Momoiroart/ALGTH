@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { nextCheck, noCheck, stageReact } from './stageReact';
+import { heardCheck, nextCheck, noCheck, stageReact } from './stageReact';
 
 const right = { correct: true };
 const wrong = { correct: false };
@@ -23,6 +23,19 @@ describe('stageReact (Relief 14 Nov P2 #2, round 2 #7-8)', () => {
     expect(stageReact(null, last, 'Yes!', false)).toBeUndefined();
     expect(stageReact(right, last, '', false)).toBeUndefined();
     expect(stageReact(right, noCheck, 'Yes!', false)).toBeUndefined();
+  });
+  it('plays nothing when the very verdict a Check made is put back after opening a step (Relief r3 #2)', () => {
+    const verdict = { correct: true };
+    const last = nextCheck(noCheck, verdict);
+    expect(stageReact(verdict, last, 'Yes!', false)?.key).toBe(1);
+    // show() stashes this same object and openStep puts it back; opening a step marks the Check heard first.
+    const moved = heardCheck(last);
+    expect(stageReact(verdict, moved, 'Yes!', false)).toBeUndefined();
+    expect(moved.n).toBe(1);
+    expect(heardCheck(moved)).toBe(moved);
+    // The next Check is numbered on from the last one, so it still plays.
+    const again = nextCheck(moved, verdict);
+    expect(stageReact(verdict, again, 'Yes!', false)?.key).toBe(2);
   });
   it('keeps Pong neutral on a shown answer, right or wrong', () => {
     const one = nextCheck(noCheck, wrong);

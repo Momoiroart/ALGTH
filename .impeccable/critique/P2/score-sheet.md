@@ -1,51 +1,64 @@
-# P2 · "Logbook first" game in the lesson stage · builder self-score, round 3 (Claude, 2026-11-14 21:30)
+# P2 · "Logbook first" game in the lesson stage · builder self-score, round 6 (Claude, 2026-11-15)
 
-Rule 11 / rule 25 gate 1, after Relief's 14 Nov 20:13 REVIEW of round 2 (0429bcb9), fixes 1-9. The scorer (Claude) opened
-BOTH pictures of every row in this session, after the last CSS change (narrow-canvas coin at the yard top) and a full
-retake of all 12 views with `capture/play.mjs`. Pass mark: the Owner-approved P2 picture
-`capture/shots/p2-target-1440x900-{en,th}.png`; for tablet and phone, `docs/plan/pictures/mock/t1-lesson.png` /
-`t1-lesson-phone.png` (stage under the task on narrow screens).
+Rule 11 / rule 25 gate 1, after Relief's 15 Nov REVIEW of round 5 (1c779f52, `docs/design-library/notes/gate-P2-1c779f52.md`),
+fixes 1-2 (Relief 01:49: batch with the shell fixes, then hand off both). The scorer (Claude) opened BOTH pictures of every
+row in this session: the 4 pass-mark pictures, then the 12 live sheets named below, all taken after the last code change.
+Pass mark: the Owner-approved P2 picture `capture/shots/p2-target-1440x900-{en,th}.png`; for tablet and phone,
+`docs/plan/pictures/mock/t1-lesson.png` / `t1-lesson-phone.png` (stage under the task on narrow screens).
 
-Lesson: HKICO Py5 L3 (class and instance attributes), step 1 Guess, account `demo.qa.c05` (Student login). Every database
-write in every run was blocked and logged (2 × `save_lesson_draft` per run, held, 204).
+Lesson: HKICO Py5 L3 (class and instance attributes), lesson `f1500000-…0503`, account `demo.qa.c05` (Student login).
+`capture/check.mjs` presses Check in the live lesson; `rpc/check_lesson_step` is faked in the browser (wrong, wrong, right;
+it never reaches the server); every other write is held and logged (`save_lesson_draft`, 204). No data left behind.
+Raw results per view: `capture/run-r6.log`.
 
-Measured on every picture (play.mjs `fit`, all 60 pictures, 12 views × 5 moments):
-- Game canvas 340 px, content 340 px (no inner scroll) at all 12 views.
-- Covers, all 0 at every view: line/next, line/pong, line/result, result/pong, result/next, pick/title, coin/card,
-  coin/pong, coin/next, coin/result, coin/line (fix 1, fix 2, self-score).
-- resultLines 1 (fix 4), valLines 1 (fix 6), titleLines 1, chipsCut 0, scroll 0.
-- pickGap ("Your pick" tag to the title) 5-6 px at every view (fix 2).
-- 375 TH now matches EN: cards 108/104 (ask, right) and 136/132 (wrong); yard 317 × 94 (right), 317 × 66 (wrong).
+## The two fixes
+1. **The line keeps one height through the round's own phases too** (ask -> walk -> right/wrong -> locked), not only
+   through a Check. Round 5 held only the reaction lines, so the line grew or shrank when the round line changed (Relief
+   measured Pong -28 px from ask to walk at 1440 / 1366 / 1280 and th-375, +28 px at en-1920). Now the hidden holds are every
+   line the round can show (`round.ask`, `copy.looking`, `round.right`, `round.wrong`, `round.lockLine`) plus every Check line.
+   (`game.tsx`, "Relief P2 round 5 #1".)
+2. **The negative-margin test covers every margin form** (`margin`, `margin-top/right/bottom/left`, `-block`, `-inline`,
+   `-start/-end`, and `calc(-…)`), so a negative margin cannot come back in another spelling. Sanity: the pattern matches 4
+   negative samples and does not match 2 `var(--…)` samples.
 
-Zoomed (4×) on the retake: the Thai ghost row "ไม่มี" at 1366, 768 and 375 TH wrong: tone marks clear of the top dash,
-about 12-14 px from the end dash (fix 5). The 1920 TH crop was checked the same way before the last change (same CSS).
+## Measured (12 views × 9 states)
+States: r1-ask, r1-check-look, r1-after-hold, **r1-walk** (new), **r1-done** (new), r3-ask (locked), r3-check-look,
+r3-after-hold, r3-check-right.
+- Chips, yard top, yard bottom (where Pong stands), cards, line top, line height and Pong's top move **0 px** against the
+  round's ask state in every state at every view.
+- The line box is also the same height in round 1 and round 3 (locked) at every view: 62 px at 1920 EN, 1440, 1366, 1280 and
+  375 (EN + TH); 35 px (one line) at 1920 TH and 768 (EN + TH).
+- `chipsHidden` [] at every view; play scroll 0; line 6 px inside the stage (`maxLineBelow` -6); canvas 340.
+- Writes: 4 × `save_lesson_draft` held (204) and 3 faked Checks per view; nothing reached the database.
 
-Live pictures: `capture/shots/game-<moment>-<w>x<h>-<lang>.png`, moments 1-ask, 2-walk, 3-right, 4-wrong, 5-round3. The row
-names the picture scored.
+Live pictures: `capture/shots/sheet-check-<w>x<h>-<lang>.png` = the whole page at r1-check-look plus 7 game crops (r1-ask,
+r1-check-look, r1-walk, r1-done, r3-ask, r3-check-look, r3-check-right).
 
 | Screen | Size | Lang | Mock picture (path) | Live picture (path) | What is wrong (written before the score) | Score /100 |
 |---|---|---|---|---|---|---|
-| P2 lesson stage | 1920×1080 | EN | `capture/shots/p2-target-1440x900-en.png` | `capture/shots/game-5-round3-1920x1080-en.png` | Pong (78 px tall) reads small on a 577 px wide stage next to the target's Pong (Owner candidate). Locked round 3: dashed cards, blank bars, lock line on 2 lines, Play again clear. Empty paper under the trace zone (P1 layout). Round 3 open (the target's state) not capturable. | 91 |
-| P2 lesson stage | 1920×1080 | TH | `capture/shots/p2-target-1440x900-th.png` | `capture/shots/game-3-right-1920x1080-th.png` | Pong small, as EN. "ที่เลือก" tag in its own room above the title; result chip and Pong's line one line each; +5 coin right of Pong, clear of the card. Empty paper under the trace. | 91 |
-| P2 lesson stage | 1440×900 | EN | `capture/shots/p2-target-1440x900-en.png` | `capture/shots/game-3-right-1440x900-en.png` | Pong small. Next reads "Next" (short label, canvas ≤ 420), the round chip says the round. +5 coin now on Pong's left, below the card edge (was over card 1's corner before the last fix). "More below" sits under the brief (P1 minor 1, accepted). | 91 |
-| P2 lesson stage | 1440×900 | TH | `capture/shots/p2-target-1440x900-th.png` | `capture/shots/game-4-wrong-1440x900-th.png` | Wrong: dashed red card, ghost row "wheels ไม่มี", board row lit, trail on to the board, Pong stands in the gap. Pong's line on 2 lines. Pong small. | 91 |
-| P2 lesson stage | 1366×768 | EN | `capture/shots/p2-target-1440x900-en.png` | `capture/shots/game-4-wrong-1366x768-en.png` | The brief shows only a sliver above "More below" (P1 minor 1). Ghost row "not here" on one line. Pong small. Stage, trek card and Check fit above the fold. | 90 |
-| P2 lesson stage | 1366×768 | TH | `capture/shots/p2-target-1440x900-th.png` | `capture/shots/game-3-right-1366x768-th.png` | Brief sliver as EN. Pong's line on 2 lines; coin left of Pong, clear. Pong small. | 90 |
-| P2 lesson stage | 1280×700 | EN | `capture/shots/p2-target-1440x900-en.png` | `capture/shots/game-3-right-1280x700-en.png` | The task zone's "More below" covers the question head; the trek card is cut under its own "More below"; "Saved" shows as an icon only. Title chip hidden (narrow canvas, on purpose). Result chip one line now (fix 4). Pong small. | 90 |
-| P2 lesson stage | 1280×700 | TH | `capture/shots/p2-target-1440x900-th.png` | `capture/shots/game-4-wrong-1280x700-th.png` | Same top bar / "More below" items as EN. Ghost row "ไม่มี" whole, dashes clear. Pong's line on 2 lines. Pong small. | 90 |
-| P2 lesson stage | 768×1024 | EN | `docs/plan/pictures/mock/t1-lesson.png` | `capture/shots/game-4-wrong-768x1024-en.png` | Stage under the task (as the mock), so the game is below the fold at first load. Wide stage (702 px): much sand between the cards; Pong looks smallest here. "Next round" long label (canvas > 420). | 90 |
-| P2 lesson stage | 768×1024 | TH | `docs/plan/pictures/mock/t1-lesson.png` | `capture/shots/game-3-right-768x1024-th.png` | Same fold and wide sand as EN. Right: green card, tag above the title, coin right of Pong, result chip and line one line each. | 90 |
-| P2 lesson stage | 375×812 | EN | `docs/plan/pictures/mock/t1-lesson-phone.png` | `capture/shots/game-5-round3-375x812-en.png` | Fix 1: Pong, "Again" and the lock line all clear, no sticky line. The sticky foot bar cuts the trek card; "Pick an answer first" wraps in the foot bar (P1). Title chip hidden on purpose. | 90 |
-| P2 lesson stage | 375×812 | TH | `docs/plan/pictures/mock/t1-lesson-phone.png` | `capture/shots/game-3-right-375x812-th.png` | Board title "กระดานของ Yacht" on one line now; chips whole; +5 coin left of Pong, clear of card and Next; "ต่อไป" short Next clear. Pong's line on 2 lines. Foot bar cuts the trek card. | 90 |
+| P2 lesson stage | 1920×1080 | EN | `capture/shots/p2-target-1440x900-en.png` | `capture/shots/sheet-check-1920x1080-en.png` | Line box is now 2 rows (62 px) because the round-1 right line wraps; one-line lines sit with room under them (Look change 2). Pong small next to the target's Pong. Empty paper under the trace (P1 layout). Round 3 locked vs the target's open round. Confetti crosses the line for a moment. | 91 |
+| P2 lesson stage | 1920×1080 | TH | `capture/shots/p2-target-1440x900-th.png` | `capture/shots/sheet-check-1920x1080-th.png` | Every Thai line fits one row, so the box stays one row (35 px). Pong small, empty paper under the trace, round 3 locked, confetti for a moment. | 91 |
+| P2 lesson stage | 1440×900 | EN | `capture/shots/p2-target-1440x900-en.png` | `capture/shots/sheet-check-1440x900-en.png` | 2-row box; "Logbook first…" (walk) and the Check lines sit with a free row under them. Pong small. "More below" under the brief (P1 minor 1). Round 3 locked. | 91 |
+| P2 lesson stage | 1440×900 | TH | `capture/shots/p2-target-1440x900-th.png` | `capture/shots/sheet-check-1440x900-th.png` | As EN. Confetti over "เล่นอีกรอบ" for a moment on r3-check-right. Thai right line on 2 rows, inside. | 91 |
+| P2 lesson stage | 1366×768 | EN | `capture/shots/p2-target-1440x900-en.png` | `capture/shots/sheet-check-1366x768-en.png` | Brief only a sliver above "More below" (P1 minor 1). Short "Next" / "Again" (canvas ≤ 420). Pong small. Round 3 locked. | 90 |
+| P2 lesson stage | 1366×768 | TH | `capture/shots/p2-target-1440x900-th.png` | `capture/shots/sheet-check-1366x768-th.png` | As EN: brief sliver, short "ต่อไป" / "อีกรอบ", Pong small, round 3 locked. | 90 |
+| P2 lesson stage | 1280×700 | EN | `capture/shots/p2-target-1440x900-en.png` | `capture/shots/sheet-check-1280x700-en.png` | Stage zone scrolled at the Check (zone heading off-screen); "Saving" icon only; "More below" over the brief (P1 layout). Pong small. | 90 |
+| P2 lesson stage | 1280×700 | TH | `capture/shots/p2-target-1440x900-th.png` | `capture/shots/sheet-check-1280x700-th.png` | Same P1 items as EN. Thai lines on 1-2 rows inside the 2-row box. Pong small. | 90 |
+| P2 lesson stage | 768×1024 | EN | `docs/plan/pictures/mock/t1-lesson.png` | `capture/shots/sheet-check-768x1024-en.png` | Stage under the task (as the mock), so the game is below the fold at first load. Wide stage: much sand between the cards; Pong looks smallest here. Box one row (35 px), every line fits. | 90 |
+| P2 lesson stage | 768×1024 | TH | `docs/plan/pictures/mock/t1-lesson.png` | `capture/shots/sheet-check-768x1024-th.png` | Same fold and wide sand as EN. Thai lines one row each. | 90 |
+| P2 lesson stage | 375×812 | EN | `docs/plan/pictures/mock/t1-lesson-phone.png` | `capture/shots/sheet-check-375x812-en.png` | Sticky foot bar cuts the task prompt ("What does this code prin…") (P1). Title chip hidden on phone on purpose (game.css:21). Pong small. | 90 |
+| P2 lesson stage | 375×812 | TH | `docs/plan/pictures/mock/t1-lesson-phone.png` | `capture/shots/sheet-check-375x812-th.png` | Foot bar cuts the task prompt (P1). Title chip hidden on purpose. Chips whole; Thai lines inside the 2-row box. | 90 |
 
-Lowest view: 90 (no averaging; was EN 375 = 55 at Relief's round 2 gate). Code checks: critique.md (tsc clean; ui 205/205;
-posn pysteps + PyStepsPlayer 2383/2383).
+Lowest view: 90 (no averaging). Code checks (round 6): ui vitest 6 files 215/215; `tsc --noEmit` (platform) exit 0.
+
+## Look change (for the Old | New switch)
+1. No chip fold during a Check (round 5, kept).
+2. Reaction first, one fixed line box (round 5), now sized to **every** line of the round in all phases: at 1920 EN the box
+   is 2 rows (was 1 row in round 5) because the round-1 right line wraps there. At 1920 TH and 768 it stays 1 row.
 
 ## Not checked (named plainly)
-- **Fix 3 / 7 / 8 live** (Pong's Check reaction, the round line under the Check line, Show answer neutral, reopened step
-  plays nothing): a capture may not press Check or Show answer. Unit tests only (game.test, stageReact.test, stageSay.test).
-- **Fix 9 by a person** (a real double tap after Next / Play again): unit test + source check only.
-- Round and coins across a code step: every code step is locked until answers are given (`away: -1` in all 12 runs).
-- Round 3 **open** (the target's exact state): by probe only (`probe-r3.mjs`, numbers in critique.md).
-- Screen reader, keyboard-only run; motion (walk, cheer, look-again, coin pop, step aside): stills only.
+- Round 3 **open** (the target's exact state): kit page only (`kit-7-round3-open-*`); not measured live.
+- Rounds 1 -> 2 -> 3 as a moving sequence: round 1 and round 3 measured (same box); round 2 played through, not measured.
+- Back-to-step at 375, a held Enter / Space by a person: unit tests only.
+- Screen reader, keyboard-only run; motion (walk, cheer, look-again, coin pop, confetti): stills only.
 - Dark theme; 110% zoom; the admin laptop sizes (not an admin screen).
