@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rule File Drafts 18 Nov</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Sarabun:wght@400;600&display=swap">
+<style>
+:root{--paper:#fbf8f3;--cloud:#ffffff;--ink:#1b2440;--muted:#4c5470;--line:#e4ddd0;--amethyst:#663bc4;--pine:#195b4e;--old-bg:#f6e9ea;--old:#8a2433;--new-bg:#e6f1eb;--new:#195b4e;--warn:#9a4b00;--warn-bg:#fff1e0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#152421;--cloud:#1d2e2a;--ink:#eef2f0;--muted:#b6c3bf;--line:#304c40;--amethyst:#b9a0f0;--pine:#a3dcc0;--old-bg:#3d2026;--old:#ff9aa9;--new-bg:#20372f;--new:#a3dcc0;--warn:#ffc27a;--warn-bg:#3a2a14;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#152421;--cloud:#1d2e2a;--ink:#eef2f0;--muted:#b6c3bf;--line:#304c40;--amethyst:#b9a0f0;--pine:#a3dcc0;--old-bg:#3d2026;--old:#ff9aa9;--new-bg:#20372f;--new:#a3dcc0;--warn:#ffc27a;--warn-bg:#3a2a14;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Nunito,Sarabun,system-ui,sans-serif;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1080px;margin:0 auto;padding-block:28px 64px}
+h1{font-size:30px;line-height:1.25;margin:0 0 6px;text-wrap:balance}
+h2{font-size:22px;margin:36px 0 10px;color:var(--amethyst)}
+.sub{color:var(--muted);margin:0 0 18px}
+.th{font-family:Sarabun,Nunito,sans-serif;line-height:1.7;color:var(--muted);display:block}
+.card{background:var(--cloud);border:1px solid var(--line);border-radius:20px;padding:18px 20px;margin:14px 0}
+.card h3{margin:0 0 8px;font-size:18px}
+.id{display:inline-block;font-weight:800;background:var(--amethyst);color:var(--cloud);border-radius:14px;padding:0 10px;margin-right:8px}
+.pair{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+@media (max-width:760px){.pair{grid-template-columns:1fr}}
+.old,.new{border-radius:14px;padding:10px 14px;min-width:0;overflow-wrap:anywhere}
+.old{background:var(--old-bg)}
+.new{background:var(--new-bg)}
+.lbl{display:block;font-size:13px;font-weight:800;letter-spacing:.05em;text-transform:uppercase}
+.old .lbl{color:var(--old)}
+.new .lbl{color:var(--new)}
+.why{margin:8px 0 0;color:var(--muted);font-size:15px}
+.note{background:var(--warn-bg);border-radius:14px;padding:10px 14px;margin-top:8px}
+code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.88em;overflow-wrap:anywhere}
+q{font-style:italic}
+ul.tight{margin:6px 0;padding-left:20px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Rule file drafts for your word (Q7)</h1>
+<p class="sub">Relief · 18 Nov 2026 · DRAFT ONLY: no protected file is changed until you say yes in Relief's session. Line numbers are from master (D:/prototype1) at 06:40. Source: rule map <code>docs/plan/2026-11-18-rule-map.html</code>, your answers Q1–Q7 (TEAM_CHAT 82353).
+<span class="th">ร่างการแก้ไฟล์กฎ (Q7) ยังไม่มีการแก้ไฟล์ที่ป้องกันไว้ จนกว่าเจ้าของจะอนุมัติในเซสชันของ Relief ทีละข้อ</span></p>
+
+<div class="card">
+<b>How to answer:</b> per group, "Approve as drafted", "Change" (tell me what), or "Hold". After a yes, Relief writes the exact text, keeps <code>CLAUDE.md</code> and <code>AGENTS.md</code> identical, commits by pathspec on master (protected files are Owner-word files, so this commit needs your yes for master too) and posts OWNER APPROVAL + DONE.
+<span class="th">ตอบทีละกลุ่ม: อนุมัติตามร่าง / แก้ (บอกว่าแก้อะไร) / พักไว้ก่อน</span>
+</div>
+
+<h2>A · CLAUDE.md = AGENTS.md</h2>
+
+<div class="card"><h3><span class="id">A1</span>Rule 6, posting and master files (line 56)</h3>
+<div class="pair">
+<div class="old"><span class="lbl">Now</span>… The file is CRLF: append at the bottom only, never rewrite. Commit TEAM_CHAT and PROGRESS on master only, with a pathspec; keep master's versions when merging branches (26 Sep).</div>
+<div class="new"><span class="lbl">Draft</span>… The file is CRLF: append at the bottom only, never rewrite. Post with <code>node tools/chat-post.mjs</code> (it commits TEAM_CHAT on master by pathspec). Every finished step = DONE or HANDOFF + ACK lines + a REQUEST; a direct message is only a ping when no ACK comes. On master, any agent commits only TEAM_CHAT and PROGRESS; Relief also commits PLAN_NOW and <code>docs/plan/plan.html</code>. Always by pathspec, never code; keep master's versions when merging branches (26 Sep, 18 Nov).</div>
+</div>
+<p class="why">Your words: 18 Nov 05:46–05:56 (chat-post, ACK + REQUEST), 05:29 (TEAM_CHAT on master), Q1 <q>Chat+PROGRESS; plans Relief</q>.</p></div>
+
+<div class="card"><h3><span class="id">A2</span>Rule 11, gate sizes (line 62)</h3>
+<div class="pair">
+<div class="old"><span class="lbl">Now</span>Every gate puts live pictures (1920, 1440, 1366, 768 and 375, TH and EN; admin also the school laptop sizes 1366×657, 1280×609, 1536×753 and 110% zoom) beside the approved mock …</div>
+<div class="new"><span class="lbl">Draft</span>Every gate and every builder self-score puts live pictures (1920, 1440, 1366, 768 and 375, TH and EN; admin screens only, not teacher, also the school laptop sizes 1366×657, 1280×609, 1536×753 and 110% zoom) beside the approved mock … Relief's Playwright also checks 1440×900 and 390×844 (product musts).</div>
+</div>
+<p class="why">Your word: Q2 <q>Rule 11 + admin laptops</q>. Fixes the earlier misread that put laptop sizes on teacher screens.</p></div>
+
+<div class="card"><h3><span class="id">A3</span>Safety, exams/ (line 91)</h3>
+<div class="pair">
+<div class="old"><span class="lbl">Now</span>Never index, search or point graphify or any AI tool at <code>data/</code>, <code>exams/</code>, <code>D:/algth-realdata</code> or HKICO originals. …</div>
+<div class="new"><span class="lbl">Draft</span>Never index, search or point graphify or any AI tool at <code>data/</code>, <code>D:/algth-realdata</code> or HKICO originals outside <code>exams/</code>. <code>exams/</code>: Claude, GPT and Relief may open and read its files, read only (Owner 17 Nov, 18 Nov); never edit, index, graphify or search it recursively. …</div>
+</div>
+<p class="why">Your words: 17 Nov 17:38 <q>acces to /exams is always approve</q>; Q3 <q>All agents</q>. Why it matters: a Safety line needs your word in each agent's own session, so a relayed Q3 does not open exams/ for Claude or GPT until this line changes (Claude said so at 82367).</p></div>
+
+<div class="card"><h3><span class="id">A4</span>Safety, push (line 93)</h3>
+<div class="pair">
+<div class="old"><span class="lbl">Now</span>These need the Owner's own word in your own session …: a push; merges to master …</div>
+<div class="new"><span class="lbl">Draft</span>These need the Owner's own word in your own session …: a push (one standing exception, Owner 18 Nov: Relief may push its own gate branch after every gate is green and a privacy check passes; builders never push); merges to master …</div>
+</div>
+<p class="why">Your word: Q4 <q>2 So we can have the Web preview</q>. No other cloud command is opened.</p></div>
+
+<div class="card"><h3><span class="id">A5</span>Issue tracker line (line 102)</h3>
+<div class="pair">
+<div class="old"><span class="lbl">Now</span>Issues and specs are local markdown files under <code>.scratch/&lt;feature&gt;/</code>; nothing is published to GitHub.</div>
+<div class="new"><span class="lbl">Draft</span>Issues and specs are local markdown files under <code>.scratch/&lt;feature&gt;/</code>; no GitHub issues. (The only push is A4's gate-branch push.)</div>
+</div>
+<p class="why">Small wording fix so it does not read as "no pushes ever" next to Q4.</p></div>
+
+<h2>B · TEAM_SETUP.md</h2>
+
+<div class="card"><h3><span class="id">B1</span>Which file wins (line 3)</h3>
+<div class="pair">
+<div class="old"><span class="lbl">Now</span>This file is the single source of truth for how <b>Claude</b> and <b>GPT</b> work together. Both assistants read this same file. If it conflicts with anything else, this file wins, except for decisions the Owner makes in <code>docs/TEAM_CHAT.md</code>.</div>
+<div class="new"><span class="lbl">Draft</span>This file says how Claude, GPT and Relief work together; all three read it. If it conflicts with CLAUDE.md/AGENTS.md or with an Owner decision (in your session, or a recorded OWNER APPROVAL in TEAM_CHAT), those win. For what to build and in what order, <code>docs/PLAN_NOW.md</code> wins.</div>
+</div>
+<p class="why">Matches CLAUDE.md lines 4–8 (PLAN_NOW wins on what and when). Map row O2.</p></div>
+
+<div class="card"><h3><span class="id">B2</span>Old schedule rows (lines 51–52)</h3>
+<div class="pair">
+<div class="old"><span class="lbl">Now</span>| 7–8 | Robotics course (Phase 7) | Admin dashboard; reviews Claude's Phase 7 |<br>| 8–9 | Fixes from cross-review; phone and Thai polish | Same |</div>
+<div class="new"><span class="lbl">Draft</span>| 7–8 | Robotics course (Phase 7) | Admin dashboard |<br>| 8–9 | Fixes from Relief's review; phone and Thai polish | Same |<br>plus one line under the table: "History (Sep schedule). Order now: PLAN_NOW; robotics last on every list."</div>
+</div>
+<p class="why">CLAUDE.md: <q>Claude and GPT never review each other</q>; rule 2 order (27 Oct, 12 Nov).</p></div>
+
+<div class="card"><h3><span class="id">B3</span>Handoff word (lines 71, 110, 137)</h3>
+<div class="pair">
+<div class="old"><span class="lbl">Now</span>71: when you are DONE (after the commit)<br>110: the builder posts <code>DONE</code> … with <code>Needs from you: Relief — REVIEW of &lt;branch&gt;</code>.<br>137: Whenever Claude or GPT posts <code>DONE</code>, claim that review by posting <code>START</code>.</div>
+<div class="new"><span class="lbl">Draft</span>71: when you are DONE or HANDOFF (after the commit)<br>110: the builder posts <code>HANDOFF</code> with chat-post, carrying the self-score sheet, the tool proof and <code>REQUEST: Relief — REVIEW of &lt;branch&gt;</code>.<br>137: Whenever Claude or GPT posts <code>HANDOFF</code>, claim that review by posting <code>START</code>.</div>
+</div>
+<p class="why">CLAUDE.md flow line 34 (HANDOFF to Relief), rules 13 and 25 (tool proof, self-score). Map row O2.</p></div>
+
+<h2>C · DATA_RULES.md</h2>
+
+<div class="card"><h3><span class="id">C1</span>Rule 34, git remote (line 131)</h3>
+<div class="pair">
+<div class="old"><span class="lbl">Now</span>Git history is cleaned before any git remote is added; the go-live creates none, and deploys come from a local build. …</div>
+<div class="new"><span class="lbl">Draft</span>One git remote exists for Relief's gate-branch preview (Owner 17 Nov, 18 Nov). Before every push, a privacy check shows no real data, real names or secrets in the pushed history. The go-live creates no other remote, and deploys come from a local build. …</div>
+</div>
+<p class="why">The first push already happened (17 Nov 18:29, 7e813761) and Q4 keeps it. Map row D2. Everything else in rule 34 stays.</p>
+<div class="note">Not drafted (your call, not mine): whether the remote must be private. Today nothing says so.</div></div>
+
+<h2>D · PLAN.md (original spec, 26 Sep)</h2>
+
+<div class="card"><h3><span class="id">D1</span>Status note at the top (after line 3), no other line changed</h3>
+<div class="pair">
+<div class="old"><span class="lbl">Now</span>No status note. Out of date: line 7 Luau first, Robotics second · 12, 13, 130, 139 parent invite codes · 26, 113, 168, 277 the 4 : 4 : 2 workspace · 40 React 18 · 42 CodeMirror 6 · 163 phone 360 px.</div>
+<div class="new"><span class="lbl">Draft</span>&gt; Status 18 Nov: the original spec. For what to build and in what order, <code>docs/PLAN_NOW.md</code> wins. Out of date here: course order (now HKICO → fastx POSN → POSN → Luau, robotics last); parent invite codes (now email + password, and admin direct link per DATA_RULES 35); the 4 : 4 : 2 workspace (now the 3-zone lesson view); React 18 (the app runs React 19.3.0); CodeMirror 6 (not in the app's package files); phone 360 px (now 390×844 and the rule 11 sizes).</div>
+</div>
+<p class="why">Map row O1. A note, not a rewrite, so the phase gates and history stay readable. Checked 18 Nov: <code>platform/apps/web/package.json</code> has react 19.3.0; no codemirror in web or packages package files.</p></div>
+
+<h2>E · docs/agents/issue-tracker.md</h2>
+
+<div class="card"><h3><span class="id">E1</span>Line 3</h3>
+<div class="pair">
+<div class="old"><span class="lbl">Now</span>Issues and specs for this repo live as markdown files in <code>.scratch/</code>. Nothing is published to GitHub: the team rule is no pushes and no cloud.</div>
+<div class="new"><span class="lbl">Draft</span>Issues and specs for this repo live as markdown files in <code>.scratch/</code>. No GitHub issues. Pushes and cloud follow CLAUDE.md Safety (only Relief's gate-branch push is open).</div>
+</div>
+<p class="why">Not a protected file, but it states a rule, so it goes with A4/A5 on your word.</p></div>
+
+<h2>Still open, not in these drafts</h2>
+<div class="card"><ul class="tight">
+<li>TEAM_HANDBOOK refresh (map rows C3, O3): not protected; Relief does it after these.</li>
+<li>O4: your profile settings autoMode text describes another project. Relief may not edit settings; tell me if you want a draft.</li>
+<li>Course name and button wording for Set 6/7: still held.</li>
+</ul></div>
+</div>
+</body>
+</html>
