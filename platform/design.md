@@ -206,7 +206,7 @@ Grid layouts use fluid auto-fill cards (`minmax(240px, 1fr)`) with standard `16p
 
 ### Lesson workspace: three zones
 Every lesson uses three zones, side by side, with no left rail:
-- **Top bar:** `56px` tall, content no wider than `1680px` (centred at 1920 wide). Island and step progress, saved state, TH / EN, Next lesson.
+- **Top bar:** `56px` tall, content fills the screen width with `16px` side margins, like the zones (Owner 14 Nov: "Fill the screen"; was `1680px` max). Island and step progress, saved state, TH / EN, Next lesson.
 - **Zone 1 · Trace:** code lines in their own scroll with sticky line numbers and a live variable watch. In block lessons the block editor takes the place of the code lines here, and zone 1 grows wider; Back / Step / Reset stay under it.
 - **Zone 2 · Task:** Do · You have · Done when · Check · You'll learn, always open (no accordion).
 - **Zone 3 · Stage:** the 3D stage, `240–340px` tall, never squeezed, with the character card under it.
