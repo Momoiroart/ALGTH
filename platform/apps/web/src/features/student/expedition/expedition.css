@@ -1,57 +1,37 @@
-/* P2 + P10: the HKICO course page as Pong's expedition. Tokens only; text 16 px or more; Thai line height 1.5 or more;
-   targets 44 px, the main button 48 px; a state is a word and a picture as well as a colour; calm branches for motion. */
+/* MAP + P2 + P10: the HKICO course page. The desert map first (the kit frame, DesertMap), then the circled place's lessons,
+   then the badges. Tokens only; text 16 px or more; Thai line height 1.5 or more; targets 48 px; a state is a word and a
+   picture as well as a colour; calm branches for motion. */
 
-.exp { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "card" "route" "badges" "map"; gap: 24px; min-width: 0; color: var(--color-ink); font-family: var(--font-body); }
+.exp { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-areas: "map" "place" "badges"; gap: 24px; min-width: 0; color: var(--color-ink); font-family: var(--font-body); }
 .exp-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 .exp-title { margin: 0; font-family: var(--font-display); font-size: var(--type-h2); font-weight: 700; line-height: 1.5; }
-
-/* Where I am, what is next, one button. */
-.exp-card { grid-area: card; display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: 16px 24px; padding: 24px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--e2); }
-.exp-pong { width: 112px; height: 112px; object-fit: contain; border-radius: var(--radius-chip); background: var(--color-primary-soft); }
-.exp-card-body { display: grid; gap: 12px; min-width: 0; }
-.exp-where { display: grid; gap: 0; margin: 0; }
-.exp-where-stop { font-family: var(--font-display); font-size: var(--type-h2); font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
-.exp-where-lesson { color: var(--color-muted); font-size: var(--type-body); font-weight: 600; line-height: 1.5; }
-.exp-next { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; margin: 0; }
-.exp-next-label { padding: 0 12px; border-radius: var(--radius-chip); background: var(--color-primary-soft); color: var(--color-primary); font-size: var(--type-body); font-weight: 700; line-height: 1.5; }
-.exp-next-game { min-width: 0; font-size: 20px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+.exp-map-top { grid-area: map; min-width: 0; scroll-margin-top: calc(var(--topbar-height, 56px) + 8px); }
+/* The next lesson beside Set off: quieter than it (outlined), with the same height. */
+.exp .kit-map-bar .exp-main { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; text-decoration: none; }
 .exp-note { margin: 0; font-size: var(--type-body); line-height: var(--leading-body); }
-.exp-count { margin: 0; color: var(--color-muted); font-size: var(--type-body); font-weight: 600; line-height: 1.5; }
-.exp-main { justify-self: start; text-decoration: none; }
 
-/* The route: one stop per place, joined by a line that is solid where Pong has been and dashed ahead. */
-.exp-route { grid-area: route; display: grid; gap: 12px; min-width: 0; }
-.exp-stops { display: grid; gap: 0; margin: 0; padding: 0; list-style: none; }
-.exp-stop { position: relative; min-width: 0; padding-bottom: 12px; }
-.exp-stop::before { content: ""; position: absolute; top: 8px; bottom: -8px; left: 30px; width: 4px; border-radius: 2px; background: var(--color-primary); }
-.exp-stop:last-child::before { display: none; }
-.exp-stop[data-state=ahead]::before, .exp-stop[data-state=now]::before, .exp-stop[data-state=behind]::before { width: 0; background: none; border-style: dashed; border-width: 0 0 0 4px; border-color: var(--color-input-border); border-radius: 0; }
-.exp-stop-head { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto auto; align-items: center; gap: 8px 16px; min-height: 64px; padding: 8px 12px 8px 8px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); cursor: pointer; list-style: none; touch-action: manipulation; transition: background-color var(--duration-quick) var(--ease-out); }
-/* A stop scrolled to by ?unit= stops clear of a top bar (Relief 06:31 item 1). */
-.exp-stop-head { scroll-margin-top: calc(var(--topbar-height, 56px) + 16px); }
-.exp-stop-head::-webkit-details-marker { display: none; }
-.exp-stop-head:hover { background: var(--color-primary-soft); }
-.exp-stop-head:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
-.exp-stop[data-state=now] .exp-stop-head { border: 2px solid var(--color-primary); }
-.exp-stop-flag { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border: 2px dashed var(--color-input-border); border-radius: var(--radius-chip); background: var(--color-surface); color: var(--color-muted); }
-.exp-stop[data-state=done] .exp-stop-flag { border: 2px solid var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); }
-.exp-stop[data-state=now] .exp-stop-flag { border: 3px solid var(--color-primary); background: var(--color-primary-soft); color: var(--color-primary); }
-.exp-stop-text { display: grid; min-width: 0; }
-.exp-stop-name { font-size: 18px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
-.exp-stop-topic { color: var(--color-muted); font-size: var(--type-body); line-height: 1.5; overflow-wrap: anywhere; }
-/* P9: the stop's real HKICO paper questions, under its topic. */
-.exp-stop-paper { color: var(--color-ink); font-size: var(--type-body); font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+/* The circled place: its picture, name, topic and state, then its lessons. */
+.exp-place { grid-area: place; display: grid; gap: 16px; min-width: 0; padding: 20px 24px 24px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--e1); scroll-margin-top: calc(var(--topbar-height, 56px) + 16px); }
+.exp-place:focus { outline: none; }
+.exp-place:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+.exp-place[data-state=now] { border: 2px solid var(--color-primary); }
+.exp-place-head { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; }
+.exp-place-pic { width: 72px; height: 72px; object-fit: contain; border-radius: var(--radius-control); background: var(--island-desert-soft); }
+.exp-place-text { display: grid; min-width: 0; }
+.exp-place-kicker { margin: 0; color: var(--island-desert-ink); font-size: var(--type-body); font-weight: 700; line-height: 1.5; }
+.exp-place-topic { margin: 0; color: var(--color-muted); font-size: var(--type-body); font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
+/* P9: the place's real HKICO paper questions, under its topic. */
+.exp-stop-paper { margin: 0; color: var(--color-ink); font-size: var(--type-body); font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; }
 .exp-stop-state { display: grid; justify-items: end; gap: 4px; }
 .exp-stop-count { color: var(--color-muted); font-size: var(--type-body); line-height: 1.5; white-space: nowrap; }
 .exp-chip { display: inline-flex; align-items: center; gap: 4px; padding: 0 10px; border: 1px dashed var(--color-input-border); border-radius: var(--radius-chip); background: var(--color-surface); font-size: var(--type-body); font-weight: 700; line-height: 1.5; white-space: nowrap; }
 .exp-chip > span { display: inline-flex; }
 .exp-chip[data-state=done] { border: 1px solid var(--color-primary); background: var(--color-primary-soft); color: var(--color-ink); }
 .exp-chip[data-state=now] { border: 1px solid var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); }
-.exp-chevron { flex: none; color: var(--color-muted); transition: transform var(--duration-quick) var(--ease-out); }
-details[open] > summary .exp-chevron { transform: rotate(180deg); }
+.exp-back { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; }
 
-/* A stop's lessons: one row each, the whole row is the target. */
-.exp-lessons { display: grid; gap: 8px; margin: 12px 0 0 64px; padding: 0; list-style: none; }
+/* A place's lessons: one row each, the whole row is the target. */
+.exp-lessons { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .exp-lesson-row { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px 16px; min-height: 64px; padding: 12px 16px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); text-decoration: none; touch-action: manipulation; transition: background-color var(--duration-quick) var(--ease-out); }
 a.exp-lesson-row:hover { background: var(--color-primary-soft); }
 .exp-lesson-row:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
@@ -60,7 +40,7 @@ a.exp-lesson-row:hover { background: var(--color-primary-soft); }
 .exp-lesson-no { display: inline-flex; align-items: center; justify-content: center; min-width: 40px; height: 40px; border-radius: var(--radius-chip); background: var(--color-primary-soft); color: var(--color-ink); font-size: var(--type-body); font-weight: 700; line-height: 1.5; }
 .exp-lesson[data-state=current] .exp-lesson-no { background: var(--color-primary); color: var(--color-on-primary); }
 .exp-lesson-main { display: grid; gap: 2px; min-width: 0; }
-.exp-lesson-game { font-size: 18px; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+.exp-lesson-game { font-size: var(--type-h2); font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
 .exp-lesson-title { color: var(--color-muted); font-size: var(--type-body); line-height: 1.5; overflow-wrap: anywhere; }
 .exp-tags { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 4px; }
 .exp-tag { display: inline-flex; align-items: center; gap: 4px; color: var(--color-ink); font-size: var(--type-body); line-height: 1.5; }
@@ -76,42 +56,22 @@ a.exp-lesson-row:hover { background: var(--color-primary-soft); }
 .exp-badge-count { margin: 0; color: var(--color-muted); font-size: var(--type-body); font-weight: 700; line-height: 1.5; }
 .exp-badge-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; }
 
-/* The desert map, one tap away. */
-.exp-map { grid-area: map; min-width: 0; }
-.exp-map-summary { list-style: none; width: fit-content; }
-.exp-map-summary::-webkit-details-marker { display: none; }
-.exp-map[open] > .exp-map-summary { margin-bottom: 16px; }
-
-/* Wide screens: the route reads down the middle, the badges sit beside it. */
+/* Wide screens: the place's lessons read down the middle, the badges sit beside them. */
 @media (min-width: 1100px) {
-  .exp { grid-template-columns: minmax(0, 1fr) 320px; grid-template-areas: "card card" "route badges" "map map"; }
+  .exp { grid-template-columns: minmax(0, 1fr) 320px; grid-template-areas: "map map" "place badges"; }
   .exp-badge-list { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* Phones: a smaller Pong, the main button full width; a stop's state goes under its name. */
+/* Phones: the place's state goes under its name; a lesson's state under its game. */
 @media (max-width: 640px) {
-  .exp-card { grid-template-columns: auto minmax(0, 1fr); gap: 12px 16px; padding: 16px; }
-  .exp-pong { width: 72px; height: 72px; }
-  .exp-card-body { display: contents; }
-  .exp-where { grid-column: 2; align-self: center; }
-  .exp-next, .exp-note, .exp-card .pg-route, .exp-count, .exp-main { grid-column: 1 / -1; }
-  .exp-main { justify-self: stretch; }
-  .exp-card .pg-route { grid-auto-columns: minmax(max-content, 1fr); }
-  /* The phone meter names only the stop Pong is at; the others keep their picture, and their name and word for a screen
-     reader (the stop list below shows every name and word). A wrapped word would push the meter past the screen. */
-  .exp-card .pg-stop:not([data-state=now]) .pg-stop-name, .exp-card .pg-stop .pg-stop-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .exp-stop::before { left: 26px; }
-  .exp-stop-head { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "flag text chevron" "flag state state"; padding: 8px; }
-  .exp-stop-flag { grid-area: flag; width: 44px; height: 44px; }
-  .exp-stop-text { grid-area: text; }
-  .exp-stop-state { grid-area: state; display: flex; flex-wrap: wrap; align-items: center; justify-items: start; gap: 4px 12px; }
-  .exp-stop-head > .exp-chevron { grid-area: chevron; }
-  .exp-lessons { margin-left: 0; }
+  .exp-place { padding: 16px; }
+  .exp-place-head { grid-template-columns: auto minmax(0, 1fr); }
+  .exp-place-pic { width: 56px; height: 56px; }
+  .exp-stop-state { grid-column: 1 / -1; display: flex; flex-wrap: wrap; align-items: center; justify-items: start; gap: 4px 12px; }
+  .exp-back { justify-self: stretch; justify-content: center; }
   .exp-lesson-row { grid-template-columns: auto minmax(0, 1fr); padding: 12px; }
   .exp-lesson-state { grid-column: 2; text-align: start; }
 }
 
-@media (prefers-reduced-motion: reduce) {
-  .exp-stop-head, .exp-lesson-row, .exp-chevron { transition: none; }
-}
-:root[data-motion=calm] .exp-stop-head, :root[data-motion=calm] .exp-lesson-row, :root[data-motion=calm] .exp-chevron { transition: none; }
+@media (prefers-reduced-motion: reduce) { .exp-lesson-row { transition: none; } }
+:root[data-motion=calm] .exp-lesson-row { transition: none; }

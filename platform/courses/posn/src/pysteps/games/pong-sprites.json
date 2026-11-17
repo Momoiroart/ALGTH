@@ -1,0 +1,19 @@
+{
+  "fps": 12,
+  "clips": {
+    "idle": {
+      "frames": 1
+    },
+    "walk": {
+      "frames": 12
+    },
+    "cheer": {
+      "frames": 19
+    },
+    "look-again": {
+      "frames": 25
+    }
+  },
+  "width": 222,
+  "height": 312
+}

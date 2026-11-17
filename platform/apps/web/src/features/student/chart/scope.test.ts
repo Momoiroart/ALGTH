@@ -28,15 +28,20 @@ it('a class with locked access never inherits another class’s lesson action or
 it('a known open class keeps context on unit/lesson links; unknown class/unit query values are dropped', () => {
   expect(page('?class=A&unit=unit')).toContain('href="/learn/lesson/same-lesson?class=A&amp;course=course&amp;unit=unit"');
   const html = page('?class=unknown&unit=unknown');
-  expect(html).not.toContain('href="/learn/lesson/'); expect(html).not.toContain('class=unknown'); expect(html).not.toContain('unit=unknown');
+  expect(html).not.toContain('class=unknown'); expect(html).not.toContain('unit=unknown');
+  // MAP part 2: the sea map's Set sail bar offers the one next lesson; with the unknown class dropped it carries no class.
+  expect(html.match(/href="\/learn\/lesson\/[^"]*"/g)).toEqual(['href="/learn/lesson/same-lesson?course=course&amp;unit=unit"']);
 });
 it('shows courses, then module choices, then only the selected module lessons', () => {
+  const next: MapLesson = { ...open, id: 'next-lesson', moduleId: 'next-unit' };
   const data = { ...map, modules: [...map.modules, { ...map.modules[0]!, id: 'next-unit', title: { en: 'Next unit' } }],
-    lessons: [open, { ...open, id: 'next-lesson', moduleId: 'next-unit' }] };
+    lessons: [open, next], byClass: new Map([...map.byClass, ['A', [open, next]]]) };
   const courses = page('', data);
   // The approved cel look (the default since 13 Oct) chooses the course on the sea chart; each course is still one direct link.
   expect(courses).toContain('href="/learn/courses?course=course"');
-  expect(courses).toContain('class="island-chart course-chart"');
+  // MAP part 2: the sea map in the kit frame, on the sea ground.
+  expect(courses).toContain('class="course-sea"');
+  expect(courses).toContain('data-ground="sea"');
   expect(courses).not.toContain('data-module-id');
   // ?look=classic keeps the quest board, its picture and its counts.
   vi.stubGlobal('location', { search: '?look=classic' }); vi.stubGlobal('sessionStorage', { getItem: () => 'classic', setItem: () => {} });
@@ -47,9 +52,20 @@ it('shows courses, then module choices, then only the selected module lessons', 
   expect(courses).not.toContain('class="course-map-unit"');
   expect(courses).not.toContain('class="course-map-practice"');
   const overview = page('?course=course', data);
-  expect(overview).toContain('data-module-id="unit"');
-  expect(overview).toContain('data-module-id="next-unit"');
-  expect(overview).not.toContain('href="/learn/lesson/');
+  // SSR has the picture/cards before the lazy 3D scene is ready; interactive signs are covered by desertSigns.test.
+  expect(overview).toContain('class="kit-map-card-title">1 · Unit');
+  expect(overview).toContain('class="kit-map-card-title">2 · Next unit');
+  expect(overview).toContain('href="/learn/courses?course=course&amp;unit=unit"');
+  expect(overview).toContain('href="/learn/courses?course=course&amp;unit=next-unit"');
+  // The selected module offers its next lesson beside Set sail, not every module's lessons.
+  expect(overview.match(/href="\/learn\/lesson\/[^\"]*"/g)).toEqual(['href="/learn/lesson/same-lesson?course=course&amp;unit=unit"']);
+  const scoped = page('?class=A&course=course', data);
+  expect(scoped).toContain('href="/learn/courses?course=course&amp;unit=unit&amp;class=A"');
+  expect(scoped).toContain('href="/learn/courses?course=course&amp;unit=next-unit&amp;class=A"');
+  // The global overview may have a second module that class B cannot see; never borrow class A's module link.
+  const otherClass = page('?class=B&course=course', data);
+  expect(otherClass).not.toContain('unit=next-unit');
+  expect(otherClass).not.toContain('href="/learn/lesson/');
   expect(overview).toContain('<select');
   expect(overview).not.toContain('class="lesson-grid lesson-path"');
   expect(overview).not.toContain('id="unit-heading"');
@@ -81,8 +97,10 @@ it('offers only the chosen course modules and ignores explicit conflicting or in
     lessons: [...map.lessons, { ...open, id: 'other-lesson', moduleId: 'other-unit', courseId: 'other' }] };
   expect(page('', data)).toContain('href="/learn/courses?course=other"');
   const selected = page('?course=other', data);
-  expect(selected).toContain('data-module-id="other-unit"');
-  expect(selected).not.toContain('data-module-id="unit"');
+  expect(selected).toContain('class="kit-map-card-title">1 · Other unit');
+  expect(selected).not.toContain('class="kit-map-card-title">1 · Unit');
+  expect(selected).toContain('href="/learn/courses?course=other&amp;unit=other-unit"');
+  expect(selected).not.toContain('href="/learn/courses?course=course&amp;unit=unit"');
   const entered = page('?course=other&unit=other-unit', data);
   expect(entered).toContain('href="/learn/lesson/other-lesson?course=other&amp;unit=other-unit"');
   expect(entered).not.toContain('href="/learn/lesson/same-lesson?');

@@ -165,6 +165,16 @@ export const trekWhy = (locale: Locale, place: TrekPlace, arrived: boolean) => e
 export const trekHow = (locale: Locale) => (locale === 'th'
   ? 'ทำข้อไหนเสร็จ (ตอบถูก หรือดูเฉลยแล้ว) ป๋องเดินต่อ 1 ช่วง ถ้าตอบผิด แค่มีลมพัดทราย ป๋องรอเราอยู่'
   : 'Each step you finish (right, or with the answer shown) walks him one part. A wrong try only blows some sand; Pong waits for you.');
+/**
+ * Owner 14 Nov ("when win do not reveal the oasis"): once Pong is on his way, how far the place still is, and that each
+ * step finished shows more of it (the 3D desert grows a part of it in on each one; he reaches it when the lesson is done).
+ */
+export function trekLeft(locale: Locale, state: TrekState, place: TrekPlace): string {
+  const name = trekPlace(locale, place), left = Math.max(0, state.legs.length - state.walked), th = locale === 'th';
+  if (left >= 2) return th ? `อีก ${left} ข้อถึง${name} ทำเสร็จแต่ละข้อ จะเห็น${name}ชัดขึ้นอีกนิด` : `${left} more steps to ${name}. Each one you finish shows more of it.`;
+  if (left === 1) return th ? `ทำอีก 1 ข้อ ป๋องก็ถึง${name}แล้ว` : `Finish 1 more step and Pong reaches ${name}.`;
+  return th ? `ทำบทเรียนให้จบ ป๋องก็ถึง${name}` : `Finish the lesson and Pong reaches ${name}.`;
+}
 /** The short count beside the part meter, with the parts whose answer was shown (the meter marks them too). */
 export function trekCount(locale: Locale, state: TrekState): string {
   const total = state.legs.length, walked = Math.min(state.walked, total), shown = Math.min(state.shown, walked);

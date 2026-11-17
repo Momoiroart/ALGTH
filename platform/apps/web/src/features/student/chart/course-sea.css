@@ -1,0 +1,31 @@
+/* The all-courses sea map (CourseChart.tsx) inside the kit map frame (ground: sea). The 3D sea fills the stage; the 2D map
+   (lite, calm motion, a scene that fails) lays each course's own island picture on calm water with the kit's trail and
+   "you are here". The toolbar pills and the canvas share desert-map.css (they read the frame's ground). Tokens only. */
+
+.course-sea { margin: 8px 0 24px; }
+.course-sea-stage { position: absolute; inset: 0; }
+
+/* The 2D sea: light at the horizon, deeper towards the viewer, with two soft swells (no hard lines). */
+.course-sea-flat { position: absolute; inset: 0; z-index: 0; background:
+  radial-gradient(60% 34% at 22% 78%, color-mix(in oklab, var(--color-surface) 46%, transparent), transparent 70%),
+  radial-gradient(54% 30% at 78% 46%, color-mix(in oklab, var(--color-surface) 38%, transparent), transparent 70%),
+  radial-gradient(130% 80% at 50% 112%, color-mix(in oklab, var(--island-meadow) 26%, transparent), transparent 64%),
+  linear-gradient(180deg, var(--color-surface) 0%, var(--island-meadow-soft) 40%, var(--island-meadow-soft) 100%); }
+.course-sea-island { position: absolute; z-index: 1; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; user-select: none;
+  filter: drop-shadow(0 10px 8px color-mix(in oklab, var(--island-meadow-ink) 26%, transparent)); }
+/* A course still shut is paler, so the open ones read first. */
+.course-sea-island[data-state=locked] { opacity: .55; filter: grayscale(.6) drop-shadow(0 8px 6px color-mix(in oklab, var(--island-meadow-ink) 16%, transparent)); }
+.course-sea-flat .kit-map-here { z-index: 2; }
+/* Stage height belongs to MapFrame's viewport measurement, including on a phone. */
+
+/* Beside Set sail: the one next lesson, when the circled course holds it. */
+.course-sea .kit-map-bar .course-sea-next { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; text-decoration: none; }
+
+/* Under each course card: straight to its modules, without the voyage (a keyboard, a screen reader, a hurry). */
+.course-sea-open { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; padding: 0 14px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-primary); font-family: var(--font-body); font-size: var(--type-body); font-weight: 800; line-height: 1.5; text-decoration: none; touch-action: manipulation; transition: border-color var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out); }
+.course-sea-open:hover { border-color: var(--color-primary); box-shadow: var(--e1); }
+.course-sea-open:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.course-sea-open > svg { flex: none; }
+
+@media (prefers-reduced-motion: reduce) { .course-sea-open { transition: none; } }
+:root[data-motion=calm] .course-sea-open { transition: none; }

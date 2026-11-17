@@ -16,7 +16,7 @@ import { Eye } from 'lucide-react';
 import { cue } from '@algorithmics/course-sdk';
 import { RevisedFriendArt } from '@algorithmics/lantern-art/revised';
 import { fill, shownValue } from '../trace-core.ts';
-import { CodeBlock, debugNotes, runnerSays, useLineRunner } from '../components/LineRunner.tsx';
+import { CodeBlock, debugNotes, PlayPauseLabel, runnerSays, useLineRunner } from '../components/LineRunner.tsx';
 import { useScrollStop } from '../components/scrollStop.ts';
 import { PyRunLog, runLog } from '../components/PyRunLog.tsx';
 import { SceneBeat } from '../components/SceneBeat.tsx';
@@ -326,7 +326,10 @@ export function CodeTask(props: CodeTaskProps) {
   const firstExpected = ask.visibleCases[0]?.expected;
   const lessonId = id.slice('py-'.length, -stepId.length - 1);
   const runEnd: RunEnd = failed ? { crash: true, line: run.line } : run?.kind === 'timeout' ? { timeout: true } : null;
-  const runEv = run && firstExpected && run.kind !== 'unavailable' ? evidence(firstExpected, run.out, runEnd, t) : null;
+  // Relief 14 Nov P1 #1: the match sentence names the Check button as it reads on this screen, and once the step has
+  // passed (no Check button any more) it says the hidden tests passed instead of asking for a Check.
+  const runEv = run && firstExpected && run.kind !== 'unavailable'
+    ? evidence(firstExpected, run.out, runEnd, t, { button: props.flow?.check ?? t.check, done: passed }) : null;
   const plan = locale === 'th' && ask.skeletonTh ? ask.skeletonTh : ask.skeleton;
   const offerShow = !passed && props.canShow && wrong >= 3 && !!props.onRevealStep && !model;
 
@@ -542,7 +545,7 @@ export function CodeTask(props: CodeTaskProps) {
     : runner.playing ? 'watching' : evNow && runEv?.first === null ? 'cheering' : 'ready';
   const ribbon = engine.stageSays && !running ? (won ? 'pass' : checkedWrong ? 'notyet' : ran && runEv?.first === null ? 'run' : undefined) : undefined;
   // Relief 20:31 #3: a Scratch look's line under the stage is only the ribbon, in the mock's plain words (no comparison line).
-  const ribbonText = ribbon ? engine.stageSays!(ribbon, lessonId, stepId, locale, missFor(missed)) : runEv?.sentence;
+  const ribbonText = ribbon ? fill(engine.stageSays!(ribbon, lessonId, stepId, locale, missFor(missed)), { b: props.flow?.check ?? t.check }) : runEv?.sentence;
   const evLine = (engine.stageSays ? !!ribbon : !!runEv && !running) && <p id={`${id}-ev-line`} className="pc-ev-line" data-m={ribbon}
     data-match={runEv?.first === null || undefined} data-wait={(!evNow && ribbon !== 'pass' && ribbon !== 'notyet') || undefined}>
     {ribbon && <svg viewBox="0 0 24 24" aria-hidden="true">{RIBBON_ICON[ribbon]}</svg>}{ribbonText}</p>;
@@ -624,7 +627,7 @@ export function CodeTask(props: CodeTaskProps) {
     <span className="pc-replay" role="group" aria-label={t.replayTitle} onKeyDown={runner.onKeyDown}>
       {/* aria-disabled with a guard like Run and Check: focus stays on Back or Next at either end */}
       <button type="button" className="trace-btn" aria-disabled={runner.at === 0 || undefined} onClick={() => { if (runner.at > 0) runner.manual(runner.at - 1); }}>{t.back}</button>
-      {runner.last > 0 && <button type="button" className="trace-btn" onClick={runner.toggle}>{runner.playing ? t.pause : t.play}</button>}
+      {runner.last > 0 && <button type="button" className="trace-btn" onClick={runner.toggle}><PlayPauseLabel playing={runner.playing} t={t}/></button>}
       <button type="button" className="trace-btn" aria-disabled={atEnd || undefined} onClick={() => { if (!atEnd) runner.manual(runner.at + 1); }}>{t.forward}</button>
     </span>
     <p className="py-runner-now" role="status" aria-live={runner.playing ? 'off' : 'polite'}>{runnerSays(t, now.line, crashShown ? (run!.line ?? now.line) : 0)}</p>

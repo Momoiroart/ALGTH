@@ -1,0 +1,35 @@
+/* The HKICO desert map (DesertMap.tsx) inside the kit map frame. The 3D desert fills the stage; the 2D map (lite, calm
+   motion, a scene that fails) lays the places' own pictures on warm sand with the kit's trail and "you are here".
+   Tokens only. */
+
+.desert-map-stage { position: absolute; inset: 0; }
+.desert-map-canvas { cursor: grab; touch-action: none; }
+.desert-map-canvas[data-navigation=pan] { touch-action: pan-y; }
+.desert-map-canvas:active { cursor: grabbing; }
+
+/* The 2D map: sand that lightens towards the top like the mock's far dunes, with soft ripples. The far dunes take the
+   paper white (--surface), not the theme's surface: the sand is light in both themes, as the 3D desert is. */
+.desert-map-flat { position: absolute; inset: 0; z-index: 0; background:
+  radial-gradient(120% 70% at 50% 108%, color-mix(in oklab, var(--island-desert-ink) 14%, transparent), transparent 62%),
+  repeating-radial-gradient(160% 90% at 50% 120%, transparent 0 34px, color-mix(in oklab, var(--island-desert-ink) 7%, transparent) 34px 36px),
+  linear-gradient(180deg, var(--surface) 0%, var(--island-desert-soft) 46%, var(--island-desert-soft) 100%); }
+.desert-map-island { position: absolute; z-index: 1; height: auto; aspect-ratio: 1; transform: translate(-50%, -50%); pointer-events: none; user-select: none;
+  filter: drop-shadow(0 10px 8px color-mix(in oklab, var(--island-desert-ink) 28%, transparent)); }
+/* A place still shut is paler, so the open route reads first. */
+.desert-map-island[data-state=locked] { opacity: .55; filter: grayscale(.6) drop-shadow(0 8px 6px color-mix(in oklab, var(--island-desert-ink) 18%, transparent)); }
+.desert-map-flat .kit-map-here { z-index: 2; }
+
+/* The toolbar's pills: what the stage shows now (a button back to the whole map once Pong rides off) and Pause. */
+.desert-map-pill { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px; border: 1px solid var(--color-border); border-radius: var(--radius-chip); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; touch-action: manipulation; }
+/* The pills read the kit frame's ground (sand here, the sea on the all-courses map, which shares them). */
+.desert-map-pill[data-static] { min-height: 40px; border-color: transparent; background: var(--kit-map-ground, var(--island-desert-soft)); color: var(--kit-map-ground-ink, var(--island-desert-ink)); }
+button.desert-map-pill { cursor: pointer; transition: border-color var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out); }
+button.desert-map-pill:hover { border-color: var(--kit-map-ground-ink, var(--island-desert-ink)); box-shadow: var(--e1); }
+button.desert-map-pill[aria-pressed=true] { border-color: var(--color-primary); background: var(--color-primary-soft); }
+button.desert-map-pill:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.desert-map-hint { margin: 0; }
+/* A phone: the heading already says it is the whole map; the label pill would push Pause onto its own row. */
+@media (max-width: 480px) { .desert-map-pill[data-static] { display: none; } }
+
+@media (prefers-reduced-motion: reduce) { button.desert-map-pill { transition: none; } }
+:root[data-motion=calm] button.desert-map-pill { transition: none; }

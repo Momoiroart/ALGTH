@@ -4,7 +4,10 @@ import { readFileSync } from 'node:fs';
 import * as THREE from 'three';
 import type { RenderLoopOptions, Tier } from '@algorithmics/stage3d';
 import type { ChartView } from './model';
-import { mountChart } from './scene';
+import { mountChart, sceneInk } from './scene';
+
+const tokenCss = readFileSync(new URL('../../../../../../packages/ui/src/tokens.css', import.meta.url), 'utf8');
+const mapTokens = new Map([...tokenCss.matchAll(/(--[\w-]+):\s*(#[0-9a-f]{6});/gi)].map(match => [match[1]!, match[2]!]));
 
 const mocks = vi.hoisted(() => ({ options: null as RenderLoopOptions | null, tier: 'medium' as Tier,
   dispose: vi.fn(), modelsDispose: vi.fn(), rendererDispose: vi.fn(), contextDispose: vi.fn(), render: vi.fn(), idle: vi.fn(), animate: vi.fn(), wake: vi.fn(), probe: vi.fn(), load: vi.fn(), ready: vi.fn(), fail: vi.fn(),
@@ -29,6 +32,7 @@ const initial: ChartView = { units: ['u1', 'u2', 'u3', 'u4'].map(id => ({ id, to
 beforeEach(() => {
   vi.stubGlobal('addEventListener', vi.fn()); vi.stubGlobal('removeEventListener', vi.fn());
   vi.stubGlobal('matchMedia', () => ({ matches: false }));
+  vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: (token: string) => mapTokens.get(token) ?? '' }));
   vi.stubGlobal('location', { search: '?look=classic' });
   vi.stubGlobal('sessionStorage', { getItem: () => 'classic', setItem() {} });
   vi.useFakeTimers(); vi.clearAllMocks(); mocks.tier = 'medium'; mocks.options = null;
@@ -41,6 +45,14 @@ beforeEach(() => {
 });
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 const load = async () => { await Promise.resolve(); await Promise.resolve(); };
+it('reads the shared map palette and rejects missing CSS before allocating a renderer', () => {
+  expect(sceneInk(host, '--map-sand')).toBe(mapTokens.get('--map-sand'));
+  expect(() => sceneInk(host, '--missing-map-token')).toThrow('Missing map colour token');
+  vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: () => '' }));
+  expect(() => mountChart(host, 'wun', initial, mocks.ready, mocks.fail)).toThrow('Missing map colour token');
+  expect(host.appendChild).not.toHaveBeenCalled();
+  expect(mocks.load).not.toHaveBeenCalled();
+});
 it('retains all module positions, the real current marker and a valid initial camera without WebGL', async () => {
   const scene = mountChart(host, 'wun', initial, mocks.ready, mocks.fail); await load();
   expect(canvas.dataset.units).toBe('u1 u2 u3 u4'); expect(canvas.dataset.currentUnit).toBe('u2');
@@ -205,7 +217,7 @@ it('keeps the sea equal to the background independently of scene exposure',async
 
 const sands: ChartView = { units: ['camp', 'tent', 'oasis'].map((place, index) => ({ id: `d${index}`, total: 2, done: index === 0 ? 2 : 0, current: index === 1,
   state: index === 0 ? 'done' : 'open', cluster: [place as 'camp' | 'tent' | 'oasis'], ground: 'sand' as const })), selected: '', path: [] };
-it('crosses the HKICO desert on Pong\'s rider: sand equal to the background, mesas, no boat fetched', async () => {
+it('crosses the HKICO desert on Pong\'s rider: sand equal to the background, no edge mesas, no boat fetched', async () => {
   const scene = mountChart(host, 'wun', sands, mocks.ready, mocks.fail, undefined, undefined, { desert: true }); await load(); await load();
   expect(mocks.fail).not.toHaveBeenCalled();
   expect(mocks.load.mock.calls[0]![1]).not.toContain('boat');
@@ -215,7 +227,7 @@ it('crosses the HKICO desert on Pong\'s rider: sand equal to the background, mes
   const sand = world.getObjectByName('chart-sand') as THREE.Mesh<THREE.PlaneGeometry, THREE.MeshBasicMaterial>;
   expect(sand.material.color.equals(world.background as THREE.Color)).toBe(true);
   const mesas: THREE.Object3D[] = []; world.traverse(node => { if (node.name === 'chart-mesa') mesas.push(node); });
-  expect(mesas).toHaveLength(6);
+  expect(mesas).toHaveLength(0);
   const rider = world.getObjectByName('chart-rider')!; expect(rider.visible).toBe(true);
   expect(world.getObjectByName('chart-ship')).toBeUndefined();
   scene.dispose(); scene.dispose(); expect(desert.dispose).toHaveBeenCalledTimes(1);
@@ -230,6 +242,33 @@ it('puts grouped HKICO stops on one sand island beside sea islands, with both th
   expect(pads).toHaveLength(1);
   expect(world.getObjectByName('chart-rider')!.visible).toBe(true); expect(world.getObjectByName('chart-ship')!.visible).toBe(false);
   scene.dispose();
+});
+
+it.each([{ width: 1118, height: 405 }, { width: 546, height: 540 }])('frames every sea island and the shared HKICO ground inside $width x $height without shrinking grouped places', async ({ width, height }) => {
+  const mixed: ChartView = { units: [...posn.units.map(unit => ({ ...unit, current: false })), ...sands.units.map(unit => ({ ...unit, group: 'hkico' }))], selected: '', path: [] };
+  const anchors = vi.fn();
+  const runtime = mountChart(host, 'wun', mixed, mocks.ready, mocks.fail, anchors, undefined, { paper: false, freeNavigation: true, lift: true });
+  await load(); await load(); mocks.options!.resize!(width, height); mocks.options!.draw();
+  expect(mocks.fail).not.toHaveBeenCalled();
+  const world = mocks.render.mock.calls.at(-1)![0] as THREE.Scene;
+  const camera = mocks.render.mock.calls.at(-1)![1] as THREE.OrthographicCamera;
+  const islands = world.getObjectByName('chart-islands')!;
+  islands.updateMatrixWorld(true);
+  islands.children.filter(node => node.visible).forEach(node => {
+    const bounds = new THREE.Box3().setFromObject(node);
+    for (const x of [bounds.min.x, bounds.max.x]) for (const y of [bounds.min.y, bounds.max.y]) for (const z of [bounds.min.z, bounds.max.z]) {
+      const point = new THREE.Vector3(x, y, z).project(camera);
+      expect(Math.abs(point.x)).toBeLessThanOrEqual(.91);
+      expect(point.y).toBeGreaterThanOrEqual(-.91); expect(point.y).toBeLessThanOrEqual(.76);
+    }
+  });
+  const projected = anchors.mock.calls.at(-1)![0] as { id: string; x: number; w: number }[];
+  const grouped = projected.filter(point => point.id.startsWith('d'));
+  // Check usable CSS pixels, not a fixed percentage: 20% of a wide laptop stage is a different physical gap.
+  expect((grouped[1]!.x - grouped[0]!.x) * width / 100).toBeGreaterThan(120);
+  expect((grouped[2]!.x - grouped[1]!.x) * width / 100).toBeGreaterThan(120);
+  grouped.forEach(point => expect(point.w * width / 100).toBeGreaterThan(60));
+  runtime.dispose();
 });
 
 it('bounds manual exploration, keeps projected destinations current and resets exactly while paused',async()=>{

@@ -6,6 +6,8 @@ export const studentEn = {
   voyageOrbit: 'Drag to look around. Choose an island sign to travel.',
   seaMapHint: 'Tap an island to circle it on the map, then set sail.',
   setSail: 'Set sail',
+  // MAP: the row of course cards under the all-courses sea map.
+  seaRouteLabel: 'Your courses, island by island',
   // C10b: the HKICO desert map (Pong rides across the sand, so nobody sails).
   setOff: 'Set off',
   desertHint: 'Tap a place and Pong rides there.',
@@ -41,6 +43,11 @@ export const studentEn = {
     badgeExam: 'First exam', howExam: 'Finish one end-of-module exam.',
     badgeAllExams: 'Every exam', howAllExams: (exams: number) => `Finish all ${exams} end-of-module exams.`,
     mapShow: 'See the desert map',
+    mapTitle: 'Course map',
+    mapHint: 'Tap a place to circle it, then set off.',
+    mapOverview: 'Whole map',
+    lessonsAt: (place: string) => `Lessons at ${place}`,
+    backToMap: 'Back to the map',
   },
   seaMapCompass: 'Compass',
   voyageReset: 'Reset view',

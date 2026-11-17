@@ -59,18 +59,20 @@ describe('the HKICO expedition model', () => {
     expect(moduleTopic('HKICO Python · Loops')).toBe('Loops'); expect(moduleTopic('Loops')).toBe('Loops');
     expect(isExam({ slug: 'hkico-py3-final' })).toBe(true); expect(isExam({ slug: 'hkico-py3-l2' })).toBe(false);
   });
-  it('keeps the 3D map behind a button and gives the page one main action', () => {
+  it('opens on the desert map, with one next lesson beside Set off and the circled place\'s lessons under it', () => {
     const view = readFileSync(new URL('./HkicoExpedition.tsx', import.meta.url), 'utf8');
+    // MAP: the map comes first, in view on open; no map behind a button any more.
+    expect(view).toMatch(/<div className="exp-map-top" ref=\{top\}>\s*<DesertMap/);
+    expect(view).not.toMatch(/IslandChart|<details/);
     expect(view.match(/data-main-action=""/g)).toHaveLength(1);
-    // Relief 05:23 review 1: with a main button, ?unit= focuses it without scrolling the card away.
+    // Relief 05:23 review 1: with a main button, ?unit= focuses it without scrolling the map away.
     expect(view).toContain("if (main) { main.focus({ preventScroll: true }); return; }");
-    // Relief 06:31 item 1: with none, the stop comes into view, gliding only under full motion, then takes focus.
-    expect(view).toContain("stop.scrollIntoView?.({ block: 'start', behavior: glide ? 'smooth' : 'instant' })");
+    // Relief 06:31 item 1: with none, that place's lessons take focus; a glide only under full motion.
+    expect(view).toContain('panel.current?.focus({ preventScroll: true });');
     expect(view).toContain("(prefers-reduced-motion: no-preference)");
     expect(view).toContain("[data-motion=calm],[data-lite],[data-reduced]");
-    expect(view).toContain('stop.focus({ preventScroll: true })');
-    // Relief 06:31 low a: a stop the learner opened stays open across a re-render.
-    expect(view).toContain('open={opened[stop.module.id] ?? (');
-    expect(view).toMatch(/mapOpen && <IslandChart/);
+    expect(view).toContain("behavior: glide() ? 'smooth' : 'instant'");
+    // ?unit= circles that place; else the place where Pong is.
+    expect(view).toContain('unit && known(unit) ? unit : nowStop?.module.id');
   });
 });

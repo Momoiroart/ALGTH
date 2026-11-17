@@ -13,11 +13,30 @@ describe('A4: the lesson header in the app bar', () => {
   });
   it('puts only a step lesson\'s header there, from 1024 px, with the stepper\'s place in it', () => {
     const page = read('../student/LessonPage.tsx');
-    expect(page).toContain("{topbar && wide && saved.kind === 'trace' ? createPortal(header, topbar) : header}");
+    expect(page).toContain("{topbar && (wide || kitBar) && saved.kind === 'trace' ? createPortal(header, topbar) : header}");
     // One steps place, used by each of the three headers (the kit top bar, v2 and the classic one).
     expect(page.match(/<div className="lesson-steps" ref=\{setSteps\}\/>/g)).toHaveLength(1);
     expect(page.match(/steps=\{stepsSlot\}|\{stepsSlot\}/g)).toHaveLength(3);
     expect(page).toContain('topSlot={steps}/>');
+  });
+  it('puts the HKICO kit bar there at every width; on a phone it is the only bar and the language moves into More (Relief 14 Nov P1 #8)', () => {
+    const page = read('../student/LessonPage.tsx');
+    expect(page).toContain("const kitBar = saved.kind === 'trace' && HKICO_LESSON.test(saved.slug);");
+    expect(page).toContain('const more = <LessonMore language={kitBar}/>;');
+    const opening = read('../student/LessonOpening.tsx');
+    expect(opening).toContain('{language && languagePicker && <div className="lesson-more-language">{languagePicker}</div>}');
+    // The wait before the lesson (P1·B) holds the same single bar at every width, More and all (P1 re-gate #5).
+    expect(opening).toContain('{topbar ? createPortal(header, topbar) : header}');
+    expect(opening).toContain('end={<LessonMore language/>}');
+    const app = read('../../PlatformApp.tsx');
+    expect(app).toContain('<LanguagePicker.Provider value={languagePicker}>');
+    expect(app).toContain('<TourHelp/>{languagePicker}<AccountControls/>');
+    const css = read('../student/student.css');
+    expect(css).toContain('.kit-topbar .lesson-more-language{display:none}');
+    expect(css).toMatch(/@media\(max-width:767px\)\{\n\.app-topbar:has\(>\.topbar-page>\.kit-topbar\)\{padding-inline:0\}\n\.app-topbar:has\(>\.topbar-page>\.kit-topbar\)>\.topbar-right\{display:none\}\n\.kit-topbar \.lesson-more-language\{display:block;/);
+    expect(css).toContain('.kit-topbar .lesson-more-language select{min-height:48px;');
+    // The dev footer and main's foot padding leave a kit lesson: the dock is its foot (P1 #8 foot gap).
+    expect(css).toContain('.app-frame:has(.kit-workspace) .app-footer{display:none}');
   });
   it('hides the brand and the account while a page header is in the bar, and shows an empty place as nothing', () => {
     const css = read('../student/student.css');
@@ -25,5 +44,13 @@ describe('A4: the lesson header in the app bar', () => {
     expect(css).toContain('.app-topbar:has(>.topbar-page:not(:empty))>.brand,.app-topbar:has(>.topbar-page:not(:empty)) .account-controls{display:none}');
     // (0,3,0) over the v2 sticky header (html[data-look=v2] .lesson-header-v2, 0,2,1): in the bar it is in the row.
     expect(css).toMatch(/\.app-topbar>\.topbar-page>\.lesson-header\{position:static;flex-wrap:nowrap;/);
+  });
+  it('keeps a learner\'s app bar at 48 px targets and 16 px text on a phone (Relief 14 Nov P1 #3, #4)', () => {
+    const css = read('../student/student.css');
+    // Over the shell's phone rule (.account-signout{...min-width:44px}): Sign out was 46 wide at 375.
+    expect(css).toContain('.app-frame[data-learner-sound] .app-topbar .account-signout{min-width:48px;');
+    // (0,5,1) over the workspace frame's 14 px brand name (.app-frame.workspace .app-topbar .brand b, 0,4,1).
+    expect(css).toContain('.app-frame.workspace[data-learner-sound] .app-topbar .brand b{font-size:16px}');
+    expect(read('./platform-shell.css')).toContain('.app-frame.workspace .app-topbar .brand b{font-size:14px}');
   });
 });

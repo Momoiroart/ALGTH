@@ -257,7 +257,7 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
   it('the step comes from finishStep (courseMapModel.test.ts), in the picked class, whose links all keep it', () => {
     expect(page).toContain('const { next, classId, topic } = finishStep(map, doneAt, picked, saved.id);');
     // Back goes to the lesson's own topic list (backLink, courseMapModel.test.ts), from the map already in the cache.
-    expect(page).toContain("<Link to={backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') })}><ArrowLeft size={18}/>{t.myLessons}</Link>");
+    expect(page).toContain("<Link to={backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') })}><ArrowLeft size={18} strokeWidth={2.25}/>{t.myLessons}</Link>");
   });
   it('the "You did it" card after a finish, once: under the passed result of a player that shows finishSlot (POSN), else at the top; the state for a lesson finished before', () => {
     expect(page).toContain('const celebration = award ? <LessonCelebration award={award} t={t} name={auth.profile?.display_name} mastered={mastered} compact={!finishInResult} collapsed={folded} next={next} classId={classId} topic={topic} locale={auth.locale}/> : undefined;');
@@ -280,7 +280,7 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
     expect(page).toContain("const [spoken, setSpoken] = useState('');");
     expect(page.match(/setSpoken\(/g), 'one place fills it').toHaveLength(1);
     expect(complete).toContain('if(first){setDoneAt(Date.now());setMastered(!(saved.progress?.answer_revealed||evidence.answerRevealed));if(finishInResult)setSpoken(awardSpoken(response,t,auth.profile?.display_name));}');
-    expect(page).toContain('{topbar && wide && saved.kind === \'trace\' ? createPortal(header, topbar) : header}{burst}{finishInResult&&<p className="lesson-sr-only" role="status">{spoken}</p>}{award ?');
+    expect(page).toContain('{topbar && (wide || kitBar) && saved.kind === \'trace\' ? createPortal(header, topbar) : header}{burst}{finishInResult&&<p className="lesson-sr-only" role="status">{spoken}</p>}{award ?');
     expect(page.match(/role="status"/g), 'the save notice and this status').toHaveLength(2);
     const css = readFileSync(new URL('./student.css', import.meta.url), 'utf8');
     expect(css).toContain('.lesson-sr-only{position:absolute;width:1px;height:1px;padding:0;margin:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}');

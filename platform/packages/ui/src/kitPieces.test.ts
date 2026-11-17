@@ -12,7 +12,7 @@ import { DoorChoice, IslandSceneFrame, PauseMotionButton, ShowPasswordButton, Si
 import { createMotion, motionTokens, prefersCalm } from './motion';
 import type { GsapLike } from './motion';
 
-const read = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8');
+const read = (name: string) => readFileSync(new URL(`./${name}`, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 // Props stay loosely typed here so a test can pass children as the third argument; the components' own types are checked by tsc in the app.
 const make = createElement as unknown as (type: unknown, props: object, ...children: unknown[]) => ReactElement;
 const html = (type: unknown, props: object, ...children: unknown[]) => renderToStaticMarkup(make(type, props, ...children));
@@ -393,10 +393,10 @@ describe('the kit sheets', () => {
   it('keeps the plan timings in the sheets', () => {
     const loaders = read('loaders.css');
     expect(loaders).toContain('animation: kit-orbital 1400ms'); expect(loaders).toContain('animation-delay: 220ms'); expect(loaders).toContain('animation-delay: 440ms');
-    // Shimmer: a 1500 ms sweep then a 400 ms rest, so the sweep ends at 1500 / 1900 of the cycle.
-    expect(loaders).toContain('kit-shimmer 1900ms'); expect(loaders).toContain('linear-gradient(105deg');
+    // Shimmer: one 1500 ms cycle, the plan's time (Relief 14 Nov P1 #6 measured 1900); the light crosses, then rests.
+    expect(loaders).toContain('kit-shimmer 1500ms'); expect(loaders).not.toMatch(/kit-shimmer (?!1500ms)\d+ms/); expect(loaders).toContain('linear-gradient(105deg');
     const sweepEnd = Number(loaders.match(/@keyframes kit-shimmer \{[^@]*?([\d.]+)%, 100% \{ transform: translateX\(100%\)/)?.[1]);
-    expect(sweepEnd / 100 * 1900).toBeCloseTo(1500, 0);
+    expect(sweepEnd).toBeGreaterThan(50); expect(sweepEnd).toBeLessThan(100);
     expect(read('stage.css')).toContain('420ms cubic-bezier(.34, 1.56, .64, 1)');
   });
   it('sets code in JetBrains Mono through its token', () => {

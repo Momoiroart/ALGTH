@@ -188,6 +188,12 @@ p {
   color: #25334b;
   padding: 8px 12px;
 }
+/* Learner frames: the select is a 48 px target and its label reads at 16 px (design.md: learners 48). */
+/* The lesson's opening frame is a learner screen before the sign-in has said so, so it gets the same sizes (no jump). */
+.app-frame[data-learner-sound] .language-switch,
+.app-frame:has(.lesson-page[data-lesson-opening]) .language-switch { font-size: 16px; }
+.app-frame[data-learner-sound] .language-switch select,
+.app-frame:has(.lesson-page[data-lesson-opening]) .language-switch select { min-height: 48px; }
 main {
   max-width: 1280px;
   margin: auto;

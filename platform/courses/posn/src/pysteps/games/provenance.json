@@ -1,0 +1,10 @@
+{
+  "policy": "2D sprite strips of Pong for the in-lesson games (P2, 14 Nov 2026). Rendered with Blender MCP from the gated Pong (art/pong-cheer/pong-delivery.blend, the same rig and clips as art/safari-delivery/pong.glb), frames rendered by scripts/art/pong_sprite_frames.py (camera PicCam, EEVEE, transparent film, every second frame at 24 fps; the frames are committed in art/pong-cheer/sprite-src), then packed by scripts/art/pong_sprites.py (sprite-src -> this folder). pong-sprites.json is kept LF (.gitattributes here) so its hash is the same on every checkout. No outside asset is used. games.test.ts checks each file's sha256 against this list.",
+  "assets": [
+    { "file": "pong-idle.webp", "clip": "idle", "frames": 1, "from": "art/pong-cheer/pong-delivery.blend (rest pose)", "sha256": "9fc103c25b83d8d9443d16b7ba7c2fb87e3a4110ac4bf5b36e39352524a6ced5", "author": "Algorithmics Thailand art pipeline", "license": "project-owned" },
+    { "file": "pong-walk.webp", "clip": "walk", "frames": 12, "from": "art/pong-cheer/pong-delivery.blend (walk loop, turned to face right)", "sha256": "e7cfc43a94bbf5f0202bf304a82e5efcff6afe762304a7f7460b8c21026bd3e7", "author": "Algorithmics Thailand art pipeline", "license": "project-owned" },
+    { "file": "pong-cheer.webp", "clip": "cheer", "frames": 19, "from": "art/pong-cheer/pong-delivery.blend (cheer clip)", "sha256": "df4214ca5ef37c524dbdbfe86fb3c7e396a41c05db6c9ea9a1acbd189c44d2d0", "author": "Algorithmics Thailand art pipeline", "license": "project-owned" },
+    { "file": "pong-look-again.webp", "clip": "look-again", "frames": 25, "from": "art/pong-cheer/pong-delivery.blend (look-again clip)", "sha256": "fa1916d20082ec43de266d2a92f05b0caf0ae21c7185a43b25d7d81ae1b09a94", "author": "Algorithmics Thailand art pipeline", "license": "project-owned" },
+    { "file": "pong-sprites.json", "clip": "all", "from": "scripts/art/pong_sprites.py", "sha256": "a184d77573219aef5997443fb33d92bd182ef4999164266ee0e01e8136231578", "author": "Algorithmics Thailand art pipeline", "license": "project-owned" }
+  ]
+}

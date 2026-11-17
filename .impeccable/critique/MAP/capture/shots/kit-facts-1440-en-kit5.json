@@ -1,0 +1,53 @@
+{
+ "facts": {
+  "mapa": {
+   "height": 1473,
+   "stops": 5,
+   "overlaps": 0,
+   "compact": 0,
+   "brokenImages": 0,
+   "overflowX": 0
+  },
+  "mapb": {
+   "height": 852,
+   "stops": 4,
+   "overlaps": 0,
+   "compact": 0,
+   "brokenImages": 0,
+   "overflowX": 0
+  },
+  "mapc": {
+   "height": 947,
+   "stops": 0,
+   "overlaps": 0,
+   "compact": 0,
+   "brokenImages": 0,
+   "overflowX": 0
+  },
+  "mapd": {
+   "height": 655,
+   "stops": 0,
+   "overlaps": 0,
+   "compact": 0,
+   "brokenImages": 0,
+   "overflowX": 0
+  },
+  "mape": {
+   "height": 713,
+   "stops": 0,
+   "overlaps": 0,
+   "compact": 0,
+   "brokenImages": 0,
+   "overflowX": 0
+  },
+  "mapf": {
+   "height": 1772,
+   "stops": 5,
+   "overlaps": 0,
+   "compact": 5,
+   "brokenImages": 0,
+   "overflowX": 0
+  }
+ },
+ "errors": []
+}

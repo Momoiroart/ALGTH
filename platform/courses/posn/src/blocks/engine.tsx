@@ -6,7 +6,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import * as Blockly from 'blockly/core';
-import { Sparkles } from 'lucide-react';
+import { ChevronRight, Sparkles } from 'lucide-react';
 import { workspaceLines } from './run.ts';
 import { gateAt, notYetBlock } from './watch.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
@@ -95,19 +95,72 @@ export function toolboxFor(look: BlockLook, locale: Locale): Blockly.utils.toolb
 
 /** Where a loaded program sits: in the middle, or (P1, the lesson flow) from its first block when it is wider or taller than
  *  the editor, so a phone shows where the program starts and not its middle. */
-const FIT_FLOOR = 1.1;
+/** How small a program may get to fit its editor. On a PC (1024 px and up) whole lines matter more than the 16 px words:
+ *  Relief 14 Nov P1 #11 measured "with message" 79 px past the edge at 1440 and 111 px at 1366 at full size, and the
+ *  gate counts the editor's own field size as a note only. 0.75 is still larger than Scratch's own 0.675 start, and the
+ *  + button brings it back. A phone keeps full size and scrolls from the program's start instead (310 px over at 375). */
+const fitFloor = () => (window.innerWidth >= 1024 ? 0.75 : 1);
+/** Where the editor's zoom buttons go in the lesson flow: one row along its bottom edge, left of the bin, in the order
+ *  zoom out, zoom in, then (after a wider gap) back to the start. Blockly's own column runs up the right edge and, in a
+ *  short editor, reaches the first lines, where a program's longest line ends (Relief 14 Nov P1 re-gate #3: the recentre
+ *  button sat on the end of "with message" at 1366). A program starts at the top, so the bottom row stays clear of it.
+ *  Each button keeps Blockly's 32 px picture; the numbers are its own (zoom_controls). */
+export const ZOOM_ROW = { size: 32, small: 2, large: 11, margin: 20, gap: 16 } as const;
+export function zoomRow({ viewLeft, viewTop, viewWidth, viewHeight, bin, reset }: {
+  viewLeft: number; viewTop: number; viewWidth: number; viewHeight: number; bin: { top: number; bottom: number; left: number } | null; reset: boolean;
+}): { left: number; top: number; width: number; offsets: number[] } {
+  const { size, small, large, margin, gap } = ZOOM_ROW;
+  const offsets = [0, size + small]; if (reset) offsets.push(2 * size + small + large);
+  const width = offsets[offsets.length - 1] + size;
+  const right = bin ? bin.left - gap : viewLeft + viewWidth - margin;
+  const bottom = bin ? bin.bottom : viewTop + viewHeight - margin;
+  return { left: right - width, top: bottom - size, width, offsets };
+}
+type ZoomParts = {
+  zoomOutControl: { getGroup(): SVGGElement } | null; zoomInControl: { getGroup(): SVGGElement } | null; zoomResetControl: { getGroup(): SVGGElement } | null;
+  svgGroup: SVGGElement | null; left: number; top: number;
+  position(metrics: { viewMetrics: { width: number; height: number }; absoluteMetrics: { left: number; top: number } }, saved: Blockly.utils.Rect[]): void;
+  getBoundingRectangle(): Blockly.utils.Rect | null;
+};
+function rowZoom(workspace: Blockly.WorkspaceSvg): void {
+  const zoom = workspace.zoomControls_ as unknown as ZoomParts | null;
+  if (!zoom) return;
+  let width = 0;
+  zoom.position = (metrics) => {
+    const bin = workspace.trashcan?.getBoundingRectangle() ?? null;
+    const row = zoomRow({ viewLeft: metrics.absoluteMetrics.left, viewTop: metrics.absoluteMetrics.top, viewWidth: metrics.viewMetrics.width,
+      viewHeight: metrics.viewMetrics.height, bin, reset: !!zoom.zoomResetControl });
+    [zoom.zoomOutControl, zoom.zoomInControl, zoom.zoomResetControl].forEach((control, i) => control?.getGroup().setAttribute('transform', `translate(${row.offsets[i]}, 0)`));
+    zoom.left = row.left; zoom.top = row.top; width = row.width;
+    zoom.svgGroup?.setAttribute('transform', `translate(${row.left},${row.top})`);
+  };
+  zoom.getBoundingRectangle = () => new Blockly.utils.Rect(zoom.top, zoom.top + ZOOM_ROW.size, zoom.left, zoom.left + width);
+  workspace.resize();
+}
 function place(workspace: Blockly.WorkspaceSvg, box: HTMLElement): void {
   workspace.scrollCenter();
   if (!box.closest('[data-flow]')) return;
   const metrics = workspace.getMetricsManager(); let content = metrics.getContentMetrics(); let view = metrics.getViewMetrics();
-  // A program wider than the editor first gets smaller, down to 1.1 (block words stay 16 px), so a whole line shows
-  // (Relief 14 Nov P1 #11: "with message" ran past the edge at 1440 and 375). Past that it scrolls from its start.
-  if (content.width > view.width - 32 && workspace.scale > FIT_FLOOR) {
-    workspace.setScale(Math.max(FIT_FLOOR, workspace.scale * (view.width - 32) / content.width));
+  // A program wider than the editor first gets smaller, down to the floor above, so a whole line shows. Past that it
+  // scrolls from its start.
+  const floor = fitFloor();
+  if (content.width > view.width - 32 && workspace.scale > floor) {
+    workspace.setScale(Math.max(floor, workspace.scale * (view.width - 32) / content.width));
     workspace.scrollCenter(); content = metrics.getContentMetrics(); view = metrics.getViewMetrics();
   }
-  const wide = content.width > view.width - 32; const tall = content.height > view.height - 32;
-  if (wide || tall) workspace.scroll(wide ? 16 - content.left : workspace.scrollX, tall ? 16 - content.top : workspace.scrollY);
+  // A program reads from its top like code, so in the lesson flow it always starts 16 px under the editor's top edge
+  // (P1 re-check 14 Nov: centred, it left a third of the editor empty above the first block at 1440 and 768).
+  const wide = content.width > view.width - 32;
+  workspace.scroll(wide ? 16 - content.left : workspace.scrollX, 16 - content.top);
+  markMore(workspace, box);
+}
+/** Relief 14 Nov P1 #9 (375 EN, "prompt for" runs past the edge): a phone keeps blocks at full size, and a whole line of
+ *  this lesson would need 0.44 of it to fit, so the editor says where the program goes on instead. While blocks reach past
+ *  its right edge, the edge fades and an arrow shows (blocks.css); a drag sideways or the scrollbar brings the rest in. */
+function markMore(workspace: Blockly.WorkspaceSvg, box: HTMLElement): void {
+  const metrics = workspace.getMetricsManager(); const content = metrics.getContentMetrics(); const view = metrics.getViewMetrics();
+  const more = content.width > 0 && content.left + content.width > view.left + view.width + 4;
+  box.parentElement?.toggleAttribute('data-more-end', more);
 }
 
 /** The live workspace in the code step's editor slot (PythonEditor's props and handle): value is the program's JSON save. */
@@ -135,7 +188,9 @@ export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { 
       grid: { spacing: 24, length: 2, colour: '#d6dae3', snap: true },
     });
     space.current = workspace;
+    if (box.closest('[data-flow]')) rowZoom(workspace);
     const listen = (event: Blockly.Events.Abstract) => {
+      if (box.closest('[data-flow]')) markMore(workspace, box);
       if (event.isUiEvent) return;
       const saved = JSON.stringify(Blockly.serialization.workspaces.save(workspace));
       if (saved === held.current) return;
@@ -144,7 +199,7 @@ export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { 
     workspace.addChangeListener(listen);
     // A workspace loaded while hidden (a narrow screen's Task or Stage view) is centred once it shows. REWORK (Relief 31 Oct
     // 07:02 must 1): a box that had its width but no height yet (the flex column still settling) waits for both.
-    const watch = new ResizeObserver(() => { Blockly.svgResize(workspace); if (uncentred.current && box.offsetWidth && box.offsetHeight) { uncentred.current = false; place(workspace, box); } });
+    const watch = new ResizeObserver(() => { Blockly.svgResize(workspace); if (uncentred.current && box.offsetWidth && box.offsetHeight) { uncentred.current = false; place(workspace, box); } else if (box.closest('[data-flow]')) markMore(workspace, box); });
     watch.observe(box);
     return () => { watch.disconnect(); workspace.dispose(); space.current = null; held.current = ''; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- a language switch renames the categories below, keeping the blocks
@@ -182,6 +237,7 @@ export const BlockEditor = forwardRef<PythonEditorHandle, PythonEditorProps & { 
     <div className="block-editor" data-look={look} translate="no" lang="en" dir="ltr" aria-describedby={describedBy} inert={inert || undefined}
       onKeyDown={event => { if (event.key === 'Enter' && (event.ctrlKey || event.metaKey)) { event.preventDefault(); onRun?.(); } }}>
       <div ref={host} className="block-editor-space"/>
+      <span className="block-editor-more" aria-hidden="true"><ChevronRight size={20} strokeWidth={2.25}/></span>
       {/* Screen readers and the replay read the program as text lines (Blockly's own keyboard navigation edits it). */}
       <ol className="trace-sr" aria-label="Your blocks">{lines.map((line, i) => <li key={i} aria-current={lit === i + 1 || undefined}>{line}</li>)}</ol>
     </div>
@@ -256,7 +312,7 @@ export const blockCopy: Record<Locale, Partial<PyCopy>> = {
   },
   th: {
     fixTask: 'บล็อกชุดนี้มีบั๊ก กดรันดูก่อนว่าผิดตรงไหน แล้วแก้บล็อกให้ถูก',
-    writeTask: 'ต่อบล็อกเป็นโปรแกรม กดรัน แล้วกดตรวจ',
+    writeTask: 'ต่อบล็อกเป็นโปรแกรม ลองรัน แล้วส่งตรวจ',
     editorHelp: 'ลากบล็อกจากแถบบล็อกมาต่อกัน ลากบล็อกไปที่ถังขยะเพื่อลบ กด Ctrl+Enter (หรือ Cmd+Enter) เพื่อรัน',
     runWait: 'กดรัน แล้วบล็อกจะทำงานทีละบล็อกที่นี่',
     loading: 'กำลังเตรียมบล็อก…', loadingTask: 'กำลังเปิดพื้นที่ต่อบล็อก…',
@@ -299,7 +355,8 @@ const ribbonCopy: Record<Locale, Record<SpriteMiss | 'flies' | 'pass' | 'run' | 
     notyet: 'Not yet. The sprite does not end the way the test wants yet.',
     flies: 'Not yet. Some fireflies are still dark.',
     pass: 'Check passed. Every hidden test matches.',
-    run: 'Your screen matches the example. Press Check to try the hidden tests.',
+    // {b}: the Check button's words on this screen, filled by CodeTask (Relief 14 Nov P1 #1).
+    run: "Your screen matches the example. Press '{b}' to try the hidden tests.",
     right: 'Your sprite ends just where every test wants.',
   },
   th: {
@@ -309,7 +366,7 @@ const ribbonCopy: Record<Locale, Record<SpriteMiss | 'flies' | 'pass' | 'run' | 
     notyet: 'ยังไม่ผ่าน ตัวละครยังจบไม่ตรงกับที่แบบทดสอบต้องการ',
     flies: 'ยังไม่ผ่าน ยังมีหิ่งห้อยที่ไม่สว่าง',
     pass: 'ตรวจผ่าน แบบทดสอบที่ซ่อนอยู่ตรงทุกข้อ',
-    run: 'หน้าจอตรงกับตัวอย่างแล้ว กด ตรวจ เพื่อลองกับแบบทดสอบที่ซ่อนอยู่',
+    run: "หน้าจอตรงกับตัวอย่างแล้ว กด '{b}' เพื่อลองกับแบบทดสอบที่ซ่อนอยู่",
     right: 'ตัวละครไปจบตรงที่แบบทดสอบทุกข้อต้องการ',
   },
 };

@@ -13,6 +13,8 @@
   --type-display: clamp(32px, 3.6vw, 48px);
   --type-h1: clamp(26px, 2.8vw, 36px);
   --type-h2: clamp(20px, 2vw, 26px);
+  /* A card or panel title (wizard cards, the summary): between body and h2. */
+  --type-h3: 18px;
   --type-body: 16px;
   --type-small: 14px;
   --type-hud: 15px;
@@ -31,6 +33,8 @@
   --color-focus-offset: #ffffff;
   --color-tab-track: #f1ece4;
   --color-tag: #fff8e7;
+  /* Words on the cream tag: the fixed ink, because the tag stays cream in every theme (kit gate P4 fix 7). */
+  --color-on-tag: var(--ink);
   --color-fits: #166534;
   --color-fits-bg: #dcfce7;
   --color-look: #9a3412;
@@ -47,6 +51,19 @@
   --island-desert: #e2c28a;
   --island-desert-soft: #f4e3bc;
   --island-desert-ink: #8a5a2b;
+  /* Map art palette: shared by WebGL and the still sand texture. These are scene lighting/ground, not UI text pairs. */
+  --map-sand: #e8cf9c;
+  --map-sea: #92bfcb;
+  --map-sand-pad: #e2c48c;
+  --map-sea-lane: #e6f2e9;
+  --map-key-light: #fff0d1;
+  --map-fill-light: #c9e2ff;
+  --map-sky: #e3f0ff;
+  --map-ground-bounce: #68776a;
+  --map-lamp: #ffe8a6;
+  --map-stone-dark: #667f85;
+  --map-stone-open: #fff2d4;
+  --map-flag-pole: #6b4a2c;
   --color-danger: #9c263d;
   /* Soft fills mixed from palette colours, for chips that need a tinted ground under deep text. */
   --island-meadow-soft: color-mix(in oklab, var(--island-meadow) 16%, var(--color-surface));
@@ -71,6 +88,9 @@
   --duration-exit: 200ms;
   --duration-beat: 900ms;
   --duration-celebrate: 600ms;
+  /* The elastic landing (design.md: the stepper's 420 ms elastic curve): a step circle, a done badge. */
+  --ease-land: cubic-bezier(.34, 1.56, .64, 1);
+  --duration-land: 420ms;
   /* Component aliases; new HKICO/Python scenes consume these without POSN imports. */
   --card-shadow: var(--e2), var(--card-highlight);
   --control-border: var(--color-input-border);
@@ -89,6 +109,45 @@
   --color-tag: #fff8e7;
 }
 
+/* Staff screens (design.md "Forest Scholar Pine"; P4 kit): wrap a staff screen in `.kit-staff` and every kit piece inside
+   turns pine, because the pieces read only these --color-* names. The same values as the admin frame, plus a 3:1 input
+   edge and dark pairs for every pill tone and for danger (gate-P4 aa3525ae: dark pills 1.1:1, danger 1.8:1). */
+.kit-staff {
+  --color-background: #f3f6f4;
+  --color-surface: #ffffff;
+  --color-ink: #193c37;
+  --color-muted: #526b65;
+  --color-border: #ccdad3;
+  --color-input-border: #6b8580;
+  --color-primary: #195b4e;
+  --color-primary-soft: #ddece5;
+  --color-on-primary: #ffffff;
+  --color-primary-hover: #134a3f;
+  --color-focus: #216f60;
+  color: var(--color-ink);
+}
+:root[data-theme=dark] .kit-staff {
+  --color-background: #152421;
+  --color-surface: #1e302b;
+  --color-ink: #e6f1eb;
+  --color-muted: #b6c9bf;
+  --color-border: #4d665b;
+  --color-input-border: #8aa59b;
+  --color-primary: #a3dcc0;
+  --color-primary-soft: #304c40;
+  --color-on-primary: #15392b;
+  --color-primary-hover: #bfe8d3;
+  --color-focus: #a3dcc0;
+  --color-fits: #9fdcb0;
+  --color-fits-bg: #26402f;
+  --color-look: #f5b98a;
+  --color-look-bg: #45301f;
+  --color-saved: #d5dee6;
+  --color-saved-bg: #2b3a36;
+  --color-danger: #ffb3c1;
+  --color-danger-soft: #45262e;
+}
+
 /* Calm preserves depth, lite removes it. Neither setting changes sound. */
 :root[data-motion=calm] {
   --duration-press: .01ms;
@@ -97,6 +156,7 @@
   --duration-exit: .01ms;
   --duration-beat: .01ms;
   --duration-celebrate: .01ms;
+  --duration-land: .01ms;
 }
 :root[data-lite] {
   --e1: none;

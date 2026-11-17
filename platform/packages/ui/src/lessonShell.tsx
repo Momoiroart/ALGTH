@@ -115,7 +115,19 @@ export interface LessonWorkspaceProps {
  *  mock's order: trace, task, stage. Each zone scrolls in its own area, so the page never jumps when a step runs. */
 export function LessonWorkspace({ label, trace, task, stage, wideTrace }: LessonWorkspaceProps) {
   const hasTrace = trace !== undefined && trace !== null && trace !== false;
-  return <div className="kit-workspace" role="group" aria-label={label} data-wide-trace={wideTrace && hasTrace ? '' : undefined} data-no-trace={hasTrace ? undefined : ''}>
+  // Under 1280 the task zone's action bar is fixed at the screen's foot and its height changes with the step (one row of
+  // buttons, two, a status line). The workspace keeps exactly that height free under its last zone (--kit-dock-h), so the
+  // stage's foot never ends under the bar and no empty paper stands above it (Relief 14 Nov P1 #8: a fixed 112 + 16 left
+  // ~108 px blank over a 100 px bar at 768, and hid 34 px under a 147 px bar at 375 EN).
+  const box = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const workspace = box.current; const foot = workspace?.querySelector<HTMLElement>('.kit-workspace-zone[data-zone=task] .kit-zone-foot');
+    if (!workspace || !foot || typeof ResizeObserver === 'undefined') return;
+    const measure = () => workspace.style.setProperty('--kit-dock-h', `${Math.ceil(foot.getBoundingClientRect().height)}px`);
+    measure(); const watch = new ResizeObserver(measure); watch.observe(foot);
+    return () => { watch.disconnect(); workspace.style.removeProperty('--kit-dock-h'); };
+  }, []);
+  return <div ref={box} className="kit-workspace" role="group" aria-label={label} data-wide-trace={wideTrace && hasTrace ? '' : undefined} data-no-trace={hasTrace ? undefined : ''}>
     {hasTrace && <div className="kit-workspace-zone" data-zone="trace">{trace}</div>}
     <div className="kit-workspace-zone" data-zone="task">{task}</div>
     <div className="kit-workspace-zone" data-zone="stage">{stage}</div>
@@ -149,14 +161,38 @@ export function ZonePanel({ id, title, icon, meta, footer, more, children }: Zon
   </section>;
 }
 
+/** Does a zone body keep the room for its "More below" button? Only while its content, room left out, is taller than
+ *  the body was without the room, so adding the room never makes a body scroll (P1 self-score 14 Nov: a 72 px blank band
+ *  under "See it run" at 768). `bare` is the body's height when it last had no room, not its height now: in the stage
+ *  foot the room also grows the foot's flex share and shrinks the canvas, and measuring against that grown height turned
+ *  the room off again, which grew the canvas back, which turned it on: a 297/323 px flicker every frame at 1366 Thai (P2
+ *  self-score 14 Nov). A body that no longer scrolls even with the room drops it (the room is at most what it gave the
+ *  body, so the content still fits without it); that also covers a `bare` left over from before a resize. */
+export function keepsRoom({ scrollHeight, clientHeight, room, bare }: { scrollHeight: number; clientHeight: number; room: number; bare: number }): boolean {
+  const scrolling = scrollHeight - clientHeight > 1;
+  if (room > 0 && !scrolling) return false;
+  return scrollHeight - room - bare > 1;
+}
+
 /** The zone body with its "More below" button: the button shows only while the body can scroll further down. It is a
- *  real button (keyboard and screen reader) and leaves the tab order once the body is at its end. */
-function ZoneScroll({ more, children }: { more: string; children: ReactNode }) {
+ *  real button (keyboard and screen reader) and leaves the tab order once the body is at its end. The stage frame's foot
+ *  uses it too (`className` / `bodyClassName` name the wrapper and the scrolling box). */
+export function ZoneScroll({ more, children, className = 'kit-zone-scroll', bodyClassName = 'kit-zone-body' }: { more: string; children: ReactNode; className?: string; bodyClassName?: string }) {
   const body = useRef<HTMLDivElement>(null);
   const [below, setBelow] = useState(false);
+  const [scrolls, setScrolls] = useState(false);
   useEffect(() => {
     const el = body.current; if (!el) return;
-    const check = () => setBelow(el.scrollHeight - el.clientHeight - el.scrollTop > 24);
+    // The body's height the last time it had no room: in the stage foot the room also grows the foot's flex share, so the
+    // body's own height changes with it and cannot be the yardstick (see `keepsRoom`).
+    let bare = el.clientHeight;
+    const check = () => {
+      setBelow(el.scrollHeight - el.clientHeight - el.scrollTop > 24);
+      const on = el.hasAttribute('data-room');
+      const room = on ? parseFloat(getComputedStyle(el).paddingBottom) - parseFloat(getComputedStyle(el).paddingTop) : 0;
+      if (!on) bare = el.clientHeight;
+      setScrolls(keepsRoom({ scrollHeight: el.scrollHeight, clientHeight: el.clientHeight, room, bare }));
+    };
     check();
     el.addEventListener('scroll', check, { passive: true });
     const sizes = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(check);
@@ -170,8 +206,8 @@ function ZoneScroll({ more, children }: { more: string; children: ReactNode }) {
     const calm = document.documentElement.dataset.motion === 'calm' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
     el.scrollBy({ top: Math.round(el.clientHeight * 0.8), behavior: calm ? 'auto' : 'smooth' });
   };
-  return <div className="kit-zone-scroll" data-more={below ? '' : undefined}>
-    <div ref={body} className="kit-zone-body">{children}</div>
+  return <div className={className} data-more={below ? '' : undefined}>
+    <div ref={body} className={bodyClassName} data-room={scrolls ? '' : undefined}>{children}</div>
     <button type="button" className="kit-zone-more" onClick={go} hidden={!below}>
       <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false"><path d="M5 7.5l5 5 5-5"/></svg>
       <span>{more}</span>

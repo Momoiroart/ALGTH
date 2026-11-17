@@ -271,9 +271,11 @@ describe('HKICO presentation registry', () => {
     const island = hkicoIsland(id)!;
     const modes = codeModes(id);
     // Q7: `game` and `place` are presentation too (the trail's look and where it ends), never an assessment field.
-    const keys = Object.keys(island).filter(key => key !== 'game' && key !== 'place').sort();
+    // P2: `play` names the stage's game (its rounds and copy live in pysteps/games), presentation too.
+    const keys = Object.keys(island).filter(key => key !== 'game' && key !== 'place' && key !== 'play').sort();
     expect(keys).toEqual(modes.length ? ['code', 'learn', 'locked', 'mechanic', 'mission', 'title'] : ['learn', 'locked', 'mechanic', 'mission', 'title']);
     if (island.game !== undefined || island.place !== undefined) expect([island.game, typeof island.place]).toEqual(['trail', 'string']);
+    if (island.play !== undefined) expect(island.play).toBe('lookup');
     if (modes.length) expect(Object.keys(island.code!).sort()).toEqual(['fix', 'write']);
     for (const locale of ['en', 'th'] as const) {
       for (const key of ['title', 'mission', 'locked', 'learn'] as const) expect(island[key][locale].length).toBeGreaterThan(10);

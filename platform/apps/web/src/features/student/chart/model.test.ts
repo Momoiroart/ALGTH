@@ -220,19 +220,9 @@ describe('sea-map sign floor: no sign hides the grid letters (Relief 13 Nov 12:1
     const tall = spreadSigns(Array.from({ length: 6 }, (_, k) => ({ id: String(k), x: 50, y: 10 + k })), 18, 20, 82, floor).map(sign => sign.y);
     tall.slice(1).forEach((each, k) => expect(each - tall[k]!).toBeCloseTo((82 - floor) / 5, 9));
   });
-  it('the course chart passes the floor only on the sea map, to the spread and to every sign', () => {
-    const src = readFileSync(new URL('./CourseChart.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-    expect(src).toContain('const signFloor = seaMap ? seaSignFloor(signBox) : 0;');
-    // measured on the markers box itself, the box the signs' % tops are taken of
-    expect(src).toContain('<div className="module-voyage-markers" ref={measureSignBox}>');
-    expect(src).toContain('setSignBox(box.clientHeight);');
-    expect(src).toContain('return () => { watch.disconnect(); markers.current = null; };');
-    expect(src).toContain("return seaMap ? seaSignHeight(signTall[point.id], signBox, sized) : sized; }, signLimit, signFloor).map(point => {");
-    expect(src.split('data-sign-id={point.id}').length - 1).toBe(2);
-    expect(src).toContain("querySelectorAll<HTMLElement>('[data-sign-id]'))) { next[sign.dataset.signId ?? ''] = sign.offsetHeight;");
-    expect(src.split('style={signPlace(point, signLimit(point), signFloor)}').length - 1).toBe(2);
-    expect(src).not.toContain('style={signPlace(point)}');
-    // the letters sit where the band says: 20px down, 1rem, 1.4 line height
+  // MAP part 2 moved the course chart onto the kit map (its signs are kit MapStops); the old sea-map overlay that still
+  // draws the module chart's letter band keeps it here.
+  it('the sea-map letters sit where the band says: 20px down, 1rem, 1.4 line height', () => {
     const css = readFileSync(new URL('./sea-map.css', import.meta.url), 'utf8');
     expect(css).toContain('.sea-map-columns{left:0;right:0;top:20px}');
     expect(css).toContain('font-size:1rem;line-height:1.4;opacity:.75}');
@@ -282,14 +272,5 @@ describe('sea-map compass: no sign sits on it (Relief 13 Nov 12:53)', () => {
     const y = Object.fromEntries(out.map(sign => [sign.id, sign.y]));
     expect(y['c']).toBeCloseTo(50, 9); expect(y['b']).toBeCloseTo(38, 9); expect(y['a']).toBeCloseTo(13, 9);
     expect(y['c']! - y['b']!).toBeGreaterThanOrEqual(12 - 1e-9); expect(y['b']! - y['a']!).toBeGreaterThanOrEqual(12 - 1e-9);
-  });
-  it('the course chart measures the compass on the sea map and passes each sign its limit, 82 off the sea map', () => {
-    const src = readFileSync(new URL('./CourseChart.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
-    expect(src).toContain("const signLimit = (point: ChartAnchor) => seaMap ? seaSignLimit(point.x, signWide[point.id], signTall[point.id], { width: signBoxWide, height: signBox }, keepOut) : 82;");
-    expect(src).toContain("parentElement?.querySelector<SVGSVGElement>('.sea-map-compass')");
-    expect(src).toContain('seaCompassBox(markers.current.getBoundingClientRect(), dial.getBoundingClientRect(), parseFloat(getComputedStyle(dial).width))');
-    expect(src).toContain('wide[sign.dataset.signId ?? \'\'] = sign.offsetWidth;');
-    expect(src).toContain('setSignBox(box.clientHeight); setSignBoxWide(box.clientWidth);');
-    expect(src).not.toContain('}, 82, signFloor)');
   });
 });

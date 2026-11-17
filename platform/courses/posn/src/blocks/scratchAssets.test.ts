@@ -67,6 +67,8 @@ describe('the copies in desert-assets', () => {
   });
   it("has Pong's P2-b answer reactions: short one-shots that start and end on his rest pose", () => {
     const gestures = (JSON.parse(readFileSync(new URL('safari-delivery/manifest.json', art), 'utf8')) as { pong_gestures: Record<string, { seconds: number; one_shot: boolean; for: string }> }).pong_gestures;
+    // Relief 14 Nov P1 minor: the names themselves, so a swap (right looking again, wrong cheering) fails here.
+    expect(PONG_RIGHT).toBe('cheer'); expect(PONG_WRONG).toBe('look-again');
     expect(gestures[PONG_RIGHT]).toMatchObject({ one_shot: true, for: 'right answer' });
     expect(gestures[PONG_WRONG]).toMatchObject({ one_shot: true, for: 'wrong answer' });
     for (const file of ['pong.glb', 'pong-low.glb']) {

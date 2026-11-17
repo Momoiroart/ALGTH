@@ -8,25 +8,25 @@
     },
     "now": "ทาย",
     "counter": [],
-    "heading": "1ทายอยู่ตรงนี้ดูเสร็จแล้วลองเสร็จแล้ว4แก้ยังไม่ถึง5เขียนยังไ",
+    "heading": "1ทายอยู่ตรงนี้ดูเสร็จแล้วลองเสร็จแล้วแก้เสร็จแล้ว5เขียนยังไม",
     "choices": 5,
     "canvas": {
-      "x": 1308,
+      "x": 1310,
       "y": 122,
-      "w": 575,
-      "h": 619
+      "w": 577,
+      "h": 340
     },
     "gl": 1,
     "dock": {
-      "x": 630,
+      "x": 628,
       "y": 990,
-      "w": 661,
+      "w": 664,
       "h": 73
     },
     "stageFoot": [],
     "stepHead": "ข้อ 1 จาก 8 · ไม่คิดคะแนน ทายเล่น ๆทาย",
     "smallTargets": [],
-    "minText": 14.4
+    "minText": 14.6667
   },
   "1440x900-th-guess": {
     "doc": {
@@ -37,13 +37,13 @@
     },
     "now": "ทาย",
     "counter": [],
-    "heading": "1ทายอยู่ตรงนี้ดูเสร็จแล้วลองเสร็จแล้ว4แก้ยังไม่ถึง5เขียนยังไ",
+    "heading": "1ทายอยู่ตรงนี้ดูเสร็จแล้วลองเสร็จแล้วแก้เสร็จแล้ว5เขียนยังไม",
     "choices": 5,
     "canvas": {
       "x": 982,
       "y": 122,
       "w": 425,
-      "h": 413
+      "h": 340
     },
     "gl": 1,
     "dock": {
@@ -55,7 +55,7 @@
     "stageFoot": [],
     "stepHead": "ข้อ 1 จาก 8 · ไม่คิดคะแนน ทายเล่น ๆทาย",
     "smallTargets": [],
-    "minText": 14.4
+    "minText": 14.6667
   },
   "1366x768-th-guess": {
     "doc": {
@@ -66,13 +66,13 @@
     },
     "now": "ทาย",
     "counter": [],
-    "heading": "1ทายอยู่ตรงนี้ดูเสร็จแล้วลองเสร็จแล้ว4แก้ยังไม่ถึง5เขียนยังไ",
+    "heading": "1ทายอยู่ตรงนี้ดูเสร็จแล้วลองเสร็จแล้วแก้เสร็จแล้ว5เขียนยังไม",
     "choices": 5,
     "canvas": {
       "x": 932,
       "y": 122,
       "w": 401,
-      "h": 258
+      "h": 262
     },
     "gl": 1,
     "dock": {
@@ -84,40 +84,40 @@
     "stageFoot": [],
     "stepHead": "ข้อ 1 จาก 8 · ไม่คิดคะแนน ทายเล่น ๆทาย",
     "smallTargets": [],
-    "minText": 14.4
+    "minText": 14.6667
   },
   "768x1024-th-guess": {
     "doc": {
-      "scrollH": 2359,
+      "scrollH": 2400,
       "vh": 1024,
       "scrollW": 768,
       "vw": 768
     },
     "now": "ทาย",
     "counter": [],
-    "heading": "1ทายอยู่ตรงนี้ดูเสร็จแล้วลองเสร็จแล้ว4แก้ยังไม่ถึง5เขียนยังไ",
+    "heading": "1ทายอยู่ตรงนี้ดูเสร็จแล้วลองเสร็จแล้วแก้เสร็จแล้ว5เขียนยังไม",
     "choices": 5,
     "canvas": {
       "x": 33,
-      "y": 1506,
+      "y": 1508,
       "w": 702,
       "h": 323
     },
     "gl": 1,
     "dock": {
       "x": 0,
-      "y": 951,
+      "y": 959,
       "w": 768,
-      "h": 73
+      "h": 65
     },
     "stageFoot": [],
     "stepHead": "ข้อ 1 จาก 8 · ไม่คิดคะแนน ทายเล่น ๆทาย",
     "smallTargets": [],
-    "minText": 14.4
+    "minText": 14.6667
   },
   "375x812-th-guess": {
     "doc": {
-      "scrollH": 2313,
+      "scrollH": 2392,
       "vh": 812,
       "scrollW": 375,
       "vw": 375
@@ -126,25 +126,25 @@
     "counter": [
       "ขั้นที่ 1 จาก 6 · ทาย"
     ],
-    "heading": "1ทายอยู่ตรงนี้ดูเสร็จแล้วลองเสร็จแล้ว4แก้ยังไม่ถึง5เขียนยังไ",
+    "heading": "1ทายอยู่ตรงนี้ดูเสร็จแล้วลองเสร็จแล้วแก้เสร็จแล้ว5เขียนยังไม",
     "choices": 5,
     "canvas": {
       "x": 17,
-      "y": 1577,
+      "y": 1583,
       "w": 341,
       "h": 240
     },
     "gl": 1,
     "dock": {
       "x": 0,
-      "y": 755,
+      "y": 699,
       "w": 375,
-      "h": 57
+      "h": 113
     },
     "stageFoot": [],
     "stepHead": "ข้อ 1 จาก 8 · ไม่คิดคะแนน ทายเล่น ๆทาย",
     "smallTargets": [],
-    "minText": 14.4
+    "minText": 14.6667
   },
   "1920x1080-en-guess": {
     "doc": {
@@ -155,25 +155,25 @@
     },
     "now": "Guess",
     "counter": [],
-    "heading": "1Guessyou are hereWatchdoneTrydone4Fixnot yet5Writenot yet6S",
+    "heading": "1Guessyou are hereWatchdoneTrydoneFixdone5Writenot yet6StarH",
     "choices": 5,
     "canvas": {
-      "x": 1308,
+      "x": 1310,
       "y": 122,
-      "w": 575,
-      "h": 619
+      "w": 577,
+      "h": 340
     },
     "gl": 1,
     "dock": {
-      "x": 630,
+      "x": 628,
       "y": 991,
-      "w": 661,
+      "w": 664,
       "h": 72
     },
     "stageFoot": [],
     "stepHead": "Question 1 of 8 · no points, just a guessGuess",
     "smallTargets": [],
-    "minText": 14.4
+    "minText": 14.6667
   },
   "1440x900-en-guess": {
     "doc": {
@@ -184,13 +184,13 @@
     },
     "now": "Guess",
     "counter": [],
-    "heading": "1Guessyou are hereWatchdoneTrydone4Fixnot yet5Writenot yet6S",
+    "heading": "1Guessyou are hereWatchdoneTrydoneFixdone5Writenot yet6StarH",
     "choices": 5,
     "canvas": {
       "x": 982,
       "y": 122,
       "w": 425,
-      "h": 416
+      "h": 340
     },
     "gl": 1,
     "dock": {
@@ -202,7 +202,7 @@
     "stageFoot": [],
     "stepHead": "Question 1 of 8 · no points, just a guessGuess",
     "smallTargets": [],
-    "minText": 14.4
+    "minText": 14.6667
   },
   "1366x768-en-guess": {
     "doc": {
@@ -213,13 +213,13 @@
     },
     "now": "Guess",
     "counter": [],
-    "heading": "1Guessyou are hereWatchdoneTrydone4Fixnot yet5Writenot yet6S",
+    "heading": "1Guessyou are hereWatchdoneTrydoneFixdone5Writenot yet6StarH",
     "choices": 5,
     "canvas": {
       "x": 932,
       "y": 122,
       "w": 401,
-      "h": 258
+      "h": 254
     },
     "gl": 1,
     "dock": {
@@ -231,40 +231,40 @@
     "stageFoot": [],
     "stepHead": "Question 1 of 8 · no points, just a guessGuess",
     "smallTargets": [],
-    "minText": 14.4
+    "minText": 14.6667
   },
   "768x1024-en-guess": {
     "doc": {
-      "scrollH": 2385,
+      "scrollH": 2426,
       "vh": 1024,
       "scrollW": 768,
       "vw": 768
     },
     "now": "Guess",
     "counter": [],
-    "heading": "1Guessyou are hereWatchdoneTrydone4Fixnot yet5Writenot yet6S",
+    "heading": "1Guessyou are hereWatchdoneTrydoneFixdone5Writenot yet6StarH",
     "choices": 5,
     "canvas": {
       "x": 33,
-      "y": 1532,
+      "y": 1535,
       "w": 702,
       "h": 323
     },
     "gl": 1,
     "dock": {
       "x": 0,
-      "y": 952,
+      "y": 960,
       "w": 768,
-      "h": 72
+      "h": 64
     },
     "stageFoot": [],
     "stepHead": "Question 1 of 8 · no points, just a guessGuess",
     "smallTargets": [],
-    "minText": 14.4
+    "minText": 14.6667
   },
   "375x812-en-guess": {
     "doc": {
-      "scrollH": 2453,
+      "scrollH": 2532,
       "vh": 812,
       "scrollW": 375,
       "vw": 375
@@ -273,24 +273,24 @@
     "counter": [
       "Step 1 of 6 · Guess"
     ],
-    "heading": "1Guessyou are hereWatchdoneTrydone4Fixnot yet5Writenot yet6S",
+    "heading": "1Guessyou are hereWatchdoneTrydoneFixdone5Writenot yet6StarH",
     "choices": 5,
     "canvas": {
       "x": 17,
-      "y": 1717,
+      "y": 1723,
       "w": 341,
       "h": 240
     },
     "gl": 1,
     "dock": {
       "x": 0,
-      "y": 700,
+      "y": 694,
       "w": 375,
-      "h": 112
+      "h": 118
     },
     "stageFoot": [],
     "stepHead": "Question 1 of 8 · no points, just a guessGuess",
     "smallTargets": [],
-    "minText": 14.4
+    "minText": 14.6667
   }
 }

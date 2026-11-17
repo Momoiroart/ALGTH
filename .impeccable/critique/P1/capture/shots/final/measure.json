@@ -1,0 +1,792 @@
+{
+  "1920x1080-th": {
+    "scrollW": 1920,
+    "vw": 1920,
+    "scrollH": 1080,
+    "vh": 1080,
+    "appHeader": [
+      0,
+      0,
+      1920,
+      57
+    ],
+    "kitTopbar": [
+      0,
+      0,
+      1728,
+      56
+    ],
+    "now": "เขียน",
+    "counter": "ขั้นที่ 5 จาก 6 · เขียน",
+    "canvas": [
+      1399,
+      122,
+      488,
+      340
+    ],
+    "dock": [
+      838,
+      810,
+      542,
+      164
+    ],
+    "goal": [
+      49,
+      177,
+      755,
+      73
+    ],
+    "moreEnd": false,
+    "webgl": true,
+    "small": [],
+    "tiny": 0
+  },
+  "1920x1080-th-guess": {
+    "scrollW": 1920,
+    "vw": 1920,
+    "scrollH": 1080,
+    "vh": 1080,
+    "appHeader": [
+      0,
+      0,
+      1920,
+      57
+    ],
+    "kitTopbar": [
+      0,
+      0,
+      1728,
+      56
+    ],
+    "now": "ทาย",
+    "counter": "ขั้นที่ 1 จาก 6 · ทาย",
+    "canvas": [
+      1310,
+      122,
+      577,
+      340
+    ],
+    "dock": [
+      628,
+      990,
+      664,
+      73
+    ],
+    "goal": null,
+    "moreEnd": false,
+    "webgl": true,
+    "small": [],
+    "tiny": 0
+  },
+  "1920x1080-en": {
+    "scrollW": 1920,
+    "vw": 1920,
+    "scrollH": 1080,
+    "vh": 1080,
+    "appHeader": [
+      0,
+      0,
+      1920,
+      57
+    ],
+    "kitTopbar": [
+      0,
+      0,
+      1693,
+      56
+    ],
+    "now": "Write",
+    "counter": "Step 5 of 6 · Write",
+    "canvas": [
+      1399,
+      122,
+      488,
+      340
+    ],
+    "dock": [
+      838,
+      900,
+      542,
+      163
+    ],
+    "goal": [
+      49,
+      177,
+      755,
+      73
+    ],
+    "moreEnd": false,
+    "webgl": true,
+    "small": [],
+    "tiny": 0
+  },
+  "1920x1080-en-guess": {
+    "scrollW": 1920,
+    "vw": 1920,
+    "scrollH": 1080,
+    "vh": 1080,
+    "appHeader": [
+      0,
+      0,
+      1920,
+      57
+    ],
+    "kitTopbar": [
+      0,
+      0,
+      1693,
+      56
+    ],
+    "now": "Guess",
+    "counter": "Step 1 of 6 · Guess",
+    "canvas": [
+      1310,
+      122,
+      577,
+      340
+    ],
+    "dock": [
+      628,
+      991,
+      664,
+      72
+    ],
+    "goal": null,
+    "moreEnd": false,
+    "webgl": true,
+    "small": [],
+    "tiny": 0
+  },
+  "1440x900-th": {
+    "scrollW": 1440,
+    "vw": 1440,
+    "scrollH": 900,
+    "vh": 900,
+    "appHeader": [
+      0,
+      0,
+      1440,
+      57
+    ],
+    "kitTopbar": [
+      0,
+      0,
+      1248,
+      56
+    ],
+    "now": "เขียน",
+    "counter": "ขั้นที่ 5 จาก 6 · เขียน",
+    "canvas": [
+      1048,
+      122,
+      359,
+      340
+    ],
+    "dock": [
+      631,
+      719,
+      399,
+      164
+    ],
+    "goal": [
+      49,
+      177,
+      548,
+      73
+    ],
+    "moreEnd": false,
+    "webgl": true,
+    "small": [],
+    "tiny": 0
+  },
+  "1440x900-th-guess": {
+    "scrollW": 1440,
+    "vw": 1440,
+    "scrollH": 900,
+    "vh": 900,
+    "appHeader": [
+      0,
+      0,
+      1440,
+      57
+    ],
+    "kitTopbar": [
+      0,
+      0,
+      1248,
+      56
+    ],
+    "now": "ทาย",
+    "counter": "ขั้นที่ 1 จาก 6 · ทาย",
+    "canvas": [
+      982,
+      122,
+      425,
+      305
+    ],
+    "dock": [
+      476,
+      775,
+      489,
+      108
+    ],
+    "goal": null,
+    "moreEnd": false,
+    "webgl": true,
+    "small": [],
+    "tiny": 0
+  },
+  "1440x900-en": {
+    "scrollW": 1440,
+    "vw": 1440,
+    "scrollH": 900,
+    "vh": 900,
+    "appHeader": [
+      0,
+      0,
+      1440,
+      57
+    ],
+    "kitTopbar": [
+      0,
+      0,
+      1213,
+      56
+    ],
+    "now": "Write",
+    "counter": "Step 5 of 6 · Write",
+    "canvas": [
+      1048,
+      122,
+      359,
+      313
+    ],
+    "dock": [
+      631,
+      720,
+      399,
+      163
+    ],
+    "goal": [
+      49,
+      177,
+      548,
+      73
+    ],
+    "moreEnd": false,
+    "webgl": true,
+    "small": [],
+    "tiny": 0
+  },
+  "1440x900-en-guess": {
+    "scrollW": 1440,
+    "vw": 1440,
+    "scrollH": 900,
+    "vh": 900,
+    "appHeader": [
+      0,
+      0,
+      1440,
+      57
+    ],
+    "kitTopbar": [
+      0,
+      0,
+      1213,
+      56
+    ],
+    "now": "Guess",
+    "counter": "Step 1 of 6 · Guess",
+    "canvas": [
+      982,
+      122,
+      425,
+      296
+    ],
+    "dock": [
+      476,
+      776,
+      489,
+      107
+    ],
+    "goal": null,
+    "moreEnd": false,
+    "webgl": true,
+    "small": [],
+    "tiny": 0
+  },
+  "1366x768-th": {
+    "scrollW": 1366,
+    "vw": 1366,
+    "scrollH": 768,
+    "vh": 768,
+    "appHeader": [
+      0,
+      0,
+      1366,
+      57
+    ],
+    "kitTopbar": [
+      0,
+      0,
+      1182,
+      56
+    ],
+    "now": "เขียน",
+    "counter": "ขั้นที่ 5 จาก 6 · เขียน",
+    "canvas": [
+      994,
+      122,
+      339,
+      270
+    ],
+    "dock": [
+      599,
+      587,
+      377,
+      164
+    ],
+    "goal": [
+      49,
+      177,
+      516,
+      73
+    ],
+    "moreEnd": false,
+    "webgl": true,
+    "small": [],
+    "tiny": 0
+  },
+  "1366x768-th-guess": {
+    "scrollW": 1366,
+    "vw": 1366,
+    "scrollH": 768,
+    "vh": 768,
+    "appHeader": [
+      0,
+      0,
+      1366,
+      57
+    ],
+    "kitTopbar": [
+      0,
+      0,
+      1182,
+      56
+    ],
+    "now": "ทาย",
+    "counter": "ขั้นที่ 1 จาก 6 · ทาย",
+    "canvas": [
+      932,
+      122,
+      401,
+      244
+    ],
+    "dock": [
+      452,
+      643,
+      462,
+      108
+    ],
+    "goal": null,
+    "moreEnd": false,
+    "webgl": true,
+    "small": [],
+    "tiny": 0
+  },
+  "1366x768-en": {
+    "scrollW": 1366,
+    "vw": 1366,
+    "scrollH": 768,
+    "vh": 768,
+    "appHeader": [
+      0,
+      0,
+      1366,
+      57
+    ],
+    "kitTopbar": [
+      0,
+      0,
+      1147,
+      56
+    ],
+    "now": "Write",
+    "counter": "Step 5 of 6 · Write",
+    "canvas": [
+      994,
+      122,
+      339,
+      252
+    ],
+    "dock": [
+      599,
+      588,
+      377,
+      163
+    ],
+    "goal": [
+      49,
+      177,
+      516,
+      73
+    ],
+    "moreEnd": false,
+    "webgl": true,
+    "small": [],
+    "tiny": 0
+  },
+  "1366x768-en-guess": {
+    "scrollW": 1366,
+    "vw": 1366,
+    "scrollH": 768,
+    "vh": 768,
+    "appHeader": [
+      0,
+      0,
+      1366,
+      57
+    ],
+    "kitTopbar": [
+      0,
+      0,
+      1147,
+      56
+    ],
+    "now": "Guess",
+    "counter": "Step 1 of 6 · Guess",
+    "canvas": [
+      932,
+      122,
+      401,
+      240
+    ],
+    "dock": [
+      452,
+      644,
+      462,
+      107
+    ],
+    "goal": null,
+    "moreEnd": false,
+    "webgl": true,
+    "small": [],
+    "tiny": 0
+  },
+  "768x1024-th": {
+    "scrollW": 768,
+    "vw": 768,
+    "scrollH": 2187,
+    "vh": 1024,
+    "appHeader": [
+      0,
+      0,
+      768,
+      57
+    ],
+    "kitTopbar": [
+      0,
+      0,
+      576,
+      56
+    ],
+    "now": "เขียน",
+    "counter": "ขั้นที่ 5 จาก 6 · เขียน",
+    "canvas": [
+      33,
+      1454,
+      702,
+      323
+    ],
+    "dock": [
+      0,
+      924,
+      768,
+      100
+    ],
+    "goal": [
+      49,
+      267,
+      670,
+      73
+    ],
+    "moreEnd": false,
+    "webgl": true,
+    "small": [],
+    "tiny": 0
+  },
+  "768x1024-th-guess": {
+    "scrollW": 768,
+    "vw": 768,
+    "scrollH": 2135,
+    "vh": 1024,
+    "appHeader": [
+      0,
+      0,
+      768,
+      57
+    ],
+    "kitTopbar": [
+      0,
+      0,
+      576,
+      56
+    ],
+    "now": "ทาย",
+    "counter": "ขั้นที่ 1 จาก 6 · ทาย",
+    "canvas": [
+      33,
+      1316,
+      702,
+      323
+    ],
+    "dock": [
+      0,
+      959,
+      768,
+      65
+    ],
+    "goal": null,
+    "moreEnd": false,
+    "webgl": true,
+    "small": [],
+    "tiny": 0
+  },
+  "768x1024-en": {
+    "scrollW": 768,
+    "vw": 768,
+    "scrollH": 2209,
+    "vh": 1024,
+    "appHeader": [
+      0,
+      0,
+      768,
+      57
+    ],
+    "kitTopbar": [
+      0,
+      0,
+      541,
+      56
+    ],
+    "now": "Write",
+    "counter": "Step 5 of 6 · Write",
+    "canvas": [
+      33,
+      1477,
+      702,
+      323
+    ],
+    "dock": [
+      0,
+      925,
+      768,
+      99
+    ],
+    "goal": [
+      49,
+      267,
+      670,
+      73
+    ],
+    "moreEnd": false,
+    "webgl": true,
+    "small": [],
+    "tiny": 0
+  },
+  "768x1024-en-guess": {
+    "scrollW": 768,
+    "vw": 768,
+    "scrollH": 2186,
+    "vh": 1024,
+    "appHeader": [
+      0,
+      0,
+      768,
+      57
+    ],
+    "kitTopbar": [
+      0,
+      0,
+      541,
+      56
+    ],
+    "now": "Guess",
+    "counter": "Step 1 of 6 · Guess",
+    "canvas": [
+      33,
+      1370,
+      702,
+      323
+    ],
+    "dock": [
+      0,
+      960,
+      768,
+      64
+    ],
+    "goal": null,
+    "moreEnd": false,
+    "webgl": true,
+    "small": [],
+    "tiny": 0
+  },
+  "375x812-th": {
+    "scrollW": 375,
+    "vw": 375,
+    "scrollH": 2284,
+    "vh": 812,
+    "appHeader": [
+      0,
+      -1,
+      375,
+      60
+    ],
+    "kitTopbar": [
+      0,
+      -1,
+      375,
+      59
+    ],
+    "now": "เขียน",
+    "counter": "ขั้นที่ 5 จาก 6 · เขียน",
+    "canvas": [
+      17,
+      1520,
+      341,
+      240
+    ],
+    "dock": [
+      0,
+      699,
+      375,
+      113
+    ],
+    "goal": [
+      29,
+      280,
+      317,
+      104
+    ],
+    "moreEnd": true,
+    "webgl": true,
+    "small": [],
+    "tiny": 0
+  },
+  "375x812-th-guess": {
+    "scrollW": 375,
+    "vw": 375,
+    "scrollH": 2382,
+    "vh": 812,
+    "appHeader": [
+      0,
+      -1,
+      375,
+      60
+    ],
+    "kitTopbar": [
+      0,
+      -1,
+      375,
+      59
+    ],
+    "now": "ทาย",
+    "counter": "ขั้นที่ 1 จาก 6 · ทาย",
+    "canvas": [
+      17,
+      1521,
+      341,
+      240
+    ],
+    "dock": [
+      0,
+      699,
+      375,
+      113
+    ],
+    "goal": null,
+    "moreEnd": false,
+    "webgl": true,
+    "small": [],
+    "tiny": 0
+  },
+  "375x812-en": {
+    "scrollW": 375,
+    "vw": 375,
+    "scrollH": 2445,
+    "vh": 812,
+    "appHeader": [
+      0,
+      0,
+      375,
+      60
+    ],
+    "kitTopbar": [
+      0,
+      0,
+      375,
+      59
+    ],
+    "now": "Write",
+    "counter": "Step 5 of 6 · Write",
+    "canvas": [
+      17,
+      1650,
+      341,
+      240
+    ],
+    "dock": [
+      0,
+      694,
+      375,
+      118
+    ],
+    "goal": [
+      29,
+      365,
+      317,
+      104
+    ],
+    "moreEnd": true,
+    "webgl": true,
+    "small": [],
+    "tiny": 0
+  },
+  "375x812-en-guess": {
+    "scrollW": 375,
+    "vw": 375,
+    "scrollH": 2526,
+    "vh": 812,
+    "appHeader": [
+      0,
+      0,
+      375,
+      60
+    ],
+    "kitTopbar": [
+      0,
+      0,
+      375,
+      59
+    ],
+    "now": "Guess",
+    "counter": "Step 1 of 6 · Guess",
+    "canvas": [
+      17,
+      1662,
+      341,
+      240
+    ],
+    "dock": [
+      0,
+      694,
+      375,
+      118
+    ],
+    "goal": null,
+    "moreEnd": false,
+    "webgl": true,
+    "small": [],
+    "tiny": 0
+  }
+}

@@ -7,6 +7,7 @@ import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } 
 import { readFileSync } from 'node:fs';
 import { trekState } from './trek.ts';
 import { lessonLoadingCopy as copy } from '../components/lessonLoadingCopy.ts';
+import { LOADING_SLOW, resetLoadClock } from '../components/loadClock.ts';
 
 const stage = vi.hoisted(() => ({ props: null as null | { onDressed?: () => void } }));
 vi.mock('../blocks/scratch3d.ts', () => ({ want3d: () => true }));
@@ -14,7 +15,7 @@ vi.mock('../blocks/Stage3D.tsx', async () => {
   const { createElement: make } = await import('react');
   return { default: (props: { onDressed?: () => void }) => { stage.props = props; return make('canvas', { className: 'stand-in-3d' }); } };
 });
-const { TrailStage, TRAIL_3D_WAIT, resetTrailFallback, trailLabel } = await import('./TrailStage.tsx');
+const { TrailStage, TRAIL_3D_WAIT, SEEN_TICK, resetTrailFallback, trailLabel } = await import('./TrailStage.tsx');
 
 const steps = ['a', 'b', 'c', 'd'].map(id => ({ id }));
 let root: Root | null = null;
@@ -27,7 +28,7 @@ beforeAll(() => {
   Object.defineProperty(proto, 'getBoundingClientRect', { configurable: true, value: () => ({ left: 0, top: 0, width: 320, height: 240, right: 320, bottom: 240 }) });
 });
 beforeEach(() => {
-  vi.useFakeTimers(); stage.props = null; resetTrailFallback();
+  vi.useFakeTimers(); stage.props = null; resetTrailFallback(); resetLoadClock();
   Object.assign(window, { matchMedia: () => ({ matches: false, addEventListener: () => undefined, removeEventListener: () => undefined }) });
   root = createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);
 });
@@ -63,12 +64,39 @@ describe('P1·B: the 3D desert waits under the kit stage loading', () => {
     expect(vi.getTimerCount()).toBe(0);
   });
   it('gives up on a 3D desert that has not dressed Pong in 20 s and shows the flat trail instead', async () => {
-    await show(); await advance(TRAIL_3D_WAIT - 1);
+    await show(); await advance(TRAIL_3D_WAIT - SEEN_TICK);
     expect(cls('trek')?.getAttribute('data-trail')).toBe('3d');
-    await advance(1);
+    await advance(SEEN_TICK);
     expect(cls('trek')?.getAttribute('data-trail')).toBe('flat');
     expect(cls('trek-wait')).toBeNull();
     expect(cls('trek-flat')).toBeTruthy();
+  });
+  it('Relief 14 Nov P1 minor: after 15 s the desert wait says it is slow and what to do', async () => {
+    await show(); await advance(LOADING_SLOW - 1000);
+    expect(cls('trek-wait')?.textContent).toContain(copy.en.stage);
+    await advance(1000);
+    expect(cls('trek-wait')?.textContent).toContain(copy.en.slow);
+  });
+  it('Relief 14 Nov P1 fix 6: time in a hidden tab does not count toward the 20 s', async () => {
+    let state = 'visible';
+    Object.defineProperty(page, 'visibilityState', { configurable: true, get: () => state });
+    try {
+      await show(); await advance(TRAIL_3D_WAIT / 2);
+      state = 'hidden'; await advance(TRAIL_3D_WAIT * 3);
+      expect(cls('trek')?.getAttribute('data-trail')).toBe('3d');
+      state = 'visible'; await advance(TRAIL_3D_WAIT / 2 - SEEN_TICK);
+      expect(cls('trek')?.getAttribute('data-trail')).toBe('3d');
+      await advance(SEEN_TICK * 2);
+      expect(cls('trek')?.getAttribute('data-trail')).toBe('flat');
+    } finally { Reflect.deleteProperty(page, 'visibilityState'); }
+  });
+  it('Relief 14 Nov P1 fix 6: a slow load makes only that trail flat; the next trail tries the 3D desert again', async () => {
+    await show(); await advance(TRAIL_3D_WAIT + SEEN_TICK);
+    expect(cls('trek')?.getAttribute('data-trail')).toBe('flat');
+    await act(async () => root?.unmount());
+    root = createRoot(page.body.appendChild(page.createElement('div')) as unknown as HTMLElement);
+    await show(); await advance(0);
+    expect(cls('trek')?.getAttribute('data-trail')).toBe('3d');
   });
   it('fades out in 240 ms, takes no clicks once done, and goes at once in calm and reduced motion', () => {
     const css = readFileSync(new URL('./trek.css', import.meta.url), 'utf8');

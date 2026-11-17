@@ -3,6 +3,7 @@
   "purpose": "C10b HKICO desert map: five expedition places and Pong's sand-rider (Owner approval 10 Nov 2026 07:00, picks 15c-36a; notes 16/18/22)",
   "tool": "Blender 4 via Blender MCP, built from primitives by Claude; no Meshy, no paid or cloud generation, no downloaded third-party models",
   "owner": "project-owned original work",
+  "licence": "project-owned; no third-party material added",
   "creature": "Our own sand-rider design (rounded teal body, material pup_teal, short flippers, saddle with Pong seated in it). No Nintendo or Zelda name, shape, texture or art was used; design references were for ideas only.",
   "inputs": [
     {
@@ -20,7 +21,13 @@
     "apps/web/src/features/student/chart/assets/desert-map-r1/oasis.glb": "c8b92874c7299a898364af0664418c3245466d45ddfadaae0af54362df88c755",
     "apps/web/src/features/student/chart/assets/desert-map-r1/workshop.glb": "33746533dbb0369fc203c8dc96d4c21cffece2bdf60bd2c3e8c78c4bc957825a",
     "apps/web/src/features/student/chart/assets/desert-map-r1/yard.glb": "501ff477ebc7adef66d831ac235a08473ae4f4ecc2c34e580f105046f705ef57",
-    "apps/web/src/features/student/chart/assets/desert-map-r1/rider.glb": "86b3e8dcc90d71544f10dcc503529705f963bb48d2c0440a168db836fb5710e8"
+    "apps/web/src/features/student/chart/assets/desert-map-r1/rider.glb": "86b3e8dcc90d71544f10dcc503529705f963bb48d2c0440a168db836fb5710e8",
+    "apps/web/src/features/student/chart/assets/desert-map-r1/place-camp.webp": "6bde6dd248c52402a00380640da5b32e9c7a538f0a46e825b94ed49598a86dac",
+    "apps/web/src/features/student/chart/assets/desert-map-r1/place-tent.webp": "57990a82851886b686f842789099c13ea01f66f01b33bb0f7f59341e2d6d3fdf",
+    "apps/web/src/features/student/chart/assets/desert-map-r1/place-oasis.webp": "952c7610cb3f8b4295134e62089cb9ab0ba6b5f07db39150fb7bfd61336a2a1d",
+    "apps/web/src/features/student/chart/assets/desert-map-r1/place-workshop.webp": "1b536f68e6151e65d0aebe8d408b04e830b609a398f0e036a0886c96557cd045",
+    "apps/web/src/features/student/chart/assets/desert-map-r1/place-yard.webp": "6dbadf6cdfdae5cbc4e5c55ea53ce6469a7a545d9b2e9963753f074ff4f8e808"
   },
+  "renders": "MAP (15 Nov 2026): place-*.webp are Blender EEVEE renders of the five place .glb files above (orthographic 3/4 view, transparent, 512 px, cropped to 256 px webp) for the map's place cards, Set off bar and the 2D fallback map. Rendered in a throwaway scene via Blender MCP; nothing new modelled.",
   "budget": "apps/web/src/features/student/chart/desert.test.ts checks size, triangles, draw calls and textures"
 }

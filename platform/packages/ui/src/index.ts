@@ -18,3 +18,9 @@ export { DoorChoice, IslandSceneFrame, PauseMotionButton, ShowPasswordButton, Si
 export type { Door, DoorChoiceProps, IslandSceneFrameProps, PauseMotionButtonProps, SceneState, ShowPasswordButtonProps, SignInFieldProps } from './signIn';
 export { createMotion, motionTokens, prefersCalm } from './motion';
 export type { GsapLike, KitMotion } from './motion';
+export { LookupGame, lookedIn, lookupReactHold, lookupHold, lookupSide, lookupStand, lookupSwapGuard, lookupTapHeld, lookupTimeline, lookupTiming, lookupValue } from './game';
+export { MapFrame, MapStop, MapTrail, PlaceCard, PlaceCardRow, SetOffBar, YouAreHere, clearMarker, coversAny, nudgeClear, shortStops, stopAlign, trailDots, useShortStops } from './map';
+export type { KeepClear, MapFrameProps, MapPoint, MapSign, ShortStop, SignBox, MapStopProps, MapStopState, MapTrailProps, PlaceCardProps, PlaceCardRowProps, SetOffBarProps, TrailDot, YouAreHereProps } from './map';
+export type { LookupCard, LookupCopy, LookupGameProps, LookupPhase, LookupReact, LookupRound, LookupRow, LookupSide, SpriteClip, SpriteSheet } from './game';
+export { ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, CodeField, Confirmation, DateField, formatKitDate, ModeCard, PayPreview, StepRail, SummaryPanel, TextField, WizardButton, WizardFrame, WizardNav } from './wizard';
+export type { ChoiceCardProps, ChoiceChipProps, ChoiceGroupProps, ChoiceLayout, ClashWarningProps, CodeFieldProps, ConfirmationProps, DateFieldProps, KickerTone, TextFieldProps, ModeCardProps, PayLine, PayPreviewProps, ScheduleMode, StepRailProps, SummaryPanelProps, SummaryRow, WizardButtonProps, WizardButtonVariant, WizardFrameProps, WizardNavProps, WizardStep, WizardStepState } from './wizard';

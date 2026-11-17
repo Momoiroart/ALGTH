@@ -1,4 +1,9 @@
 .page-tour-help{display:inline-grid;place-items:center;width:44px;min-width:44px;height:44px;padding:0;border:2px solid var(--color-input-border,var(--color-border));border-radius:999px;background:var(--color-surface);color:var(--color-ink);font-weight:900;font-size:20px}
+/* Learners get 48 px targets (design.md: 48 learners, 44 staff): the help button in a learner frame and the learner tour's buttons. */
+.app-frame[data-learner-sound] .page-tour-help{width:48px;min-width:48px;height:48px}
+.page-tour[data-learner-sound] button{min-height:48px}
+/* Learner text is never under 16 px (ui-ux readable-font-size); the staff tour keeps its smaller size. */
+.page-tour[data-learner-sound],.page-tour[data-learner-sound] .page-tour-count{font-size:16px}
 .page-tour-help[aria-expanded=true]{background:var(--color-primary-soft);border-color:var(--color-primary)}
 .page-tour{position:fixed;z-index:1001;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;padding:18px;border:2px solid var(--color-primary);border-radius:20px;background:var(--color-surface,#fff);color:var(--color-ink,#1b2440);box-shadow:0 8px 24px #1b244033;font-family:var(--font-body,inherit);font-size:15px;line-height:1.6}
 .page-tour h2{font-size:20px;line-height:1.4;margin:4px 0 8px}.page-tour p{margin:0 0 12px}.page-tour .page-tour-count{font-size:13px;font-weight:800;color:var(--color-muted)}

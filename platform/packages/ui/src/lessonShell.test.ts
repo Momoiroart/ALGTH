@@ -2,11 +2,11 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { IslandBadge, LessonStepper, LessonTopBar, LessonWorkspace, SaveState, SideTray, ZonePanel } from './lessonShell';
+import { IslandBadge, keepsRoom, LessonStepper, LessonTopBar, LessonWorkspace, SaveState, SideTray, ZonePanel } from './lessonShell';
 import type { LessonStep } from './lessonShell';
 
-const css = readFileSync(new URL('./lesson-shell.css', import.meta.url), 'utf8');
-const source = readFileSync(new URL('./lessonShell.tsx', import.meta.url), 'utf8');
+const css = readFileSync(new URL('./lesson-shell.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+const source = readFileSync(new URL('./lessonShell.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const words = { done: 'done', now: 'you are here', next: 'not yet' };
 const steps: LessonStep[] = [
   { id: 'read', label: 'Read the code', state: 'done' },
@@ -117,18 +117,40 @@ describe('the lesson shell sheet', () => {
   it('uses tokens only: no raw colour and no gradient', () => {
     expect(css).not.toMatch(/#[0-9a-f]{3,8}\b/i); expect(css).not.toMatch(/rgba?\(|hsla?\(|gradient\(/);
   });
-  it('keeps the top bar 56 px and its inside as wide as the zones (at most 1680 px, the kit width; Relief 14 Nov P1 #4)', () => {
-    expect(rule('.kit-topbar')).toContain('height: 56px'); expect(rule('.kit-topbar-in')).toContain('max-width: 1680px');
-    expect(rule('.kit-workspace')).toContain('max-width: 1680px');
+  it('keeps the top bar 56 px, and its inside and the zones fill the screen (Owner 14 Nov: "it not expanded as my screen")', () => {
+    expect(rule('.kit-topbar')).toContain('height: 56px');
+    expect(rule('.kit-topbar-in')).not.toContain('max-width'); expect(rule('.kit-workspace')).not.toContain('max-width');
+    expect(rule('.kit-topbar-in')).toContain('padding: 0 16px'); expect(rule('.kit-workspace')).toContain('padding: 16px');
   });
   it('keeps the stage canvas in the 240-340 px band at every size (Relief 14 Nov P1 #3)', () => {
-    const stage = readFileSync(new URL('./stage.css', import.meta.url), 'utf8');
+    const stage = readFileSync(new URL('./stage.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
     const base = stage.slice(stage.indexOf('\n.kit-stage-canvas {'), stage.indexOf('}', stage.indexOf('\n.kit-stage-canvas {')));
     expect(base).toContain('min-height: 240px; max-height: 340px');
     // No later rule lifts the cap or lowers the floor (the old desktop rule had flex: 1 and min-height 300, the posn sheet 200).
     expect(stage).not.toMatch(/\.kit-stage-canvas \{[^}]*(flex: 1;|max-height: none|min-height: (?!240px))/);
-    const flow = readFileSync(new URL('../../../courses/posn/src/pysteps/lessonFlow.css', import.meta.url), 'utf8');
+    const flow = readFileSync(new URL('../../../courses/posn/src/pysteps/lessonFlow.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
     expect(flow).not.toMatch(/kit-stage-canvas \{[^}]*(min|max)-height/);
+  });
+  it('keeps the 375 dock, goal strip and block editor compact and signposted (Relief 14 Nov P1 #9)', () => {
+    // The dock status shares the main button's row instead of taking a row of its own (EN dock was 147 px).
+    expect(css).toContain('.kit-zone-foot > .lf-dock .lf-dock-status { order: 1; flex: 1 1 0; min-width: 112px; text-wrap: balance; }');
+    expect(css).not.toContain('flex: 1 1 160px');
+    // Each goal part stands as its name over its box, so Enter, Should show and Got share one row.
+    const flow = readFileSync(new URL('../../../courses/posn/src/pysteps/lessonFlow.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    expect(flow).toMatch(/@media \(max-width: 640px\) \{\s*\.py-player\[data-flow\]\[data-flow\]\[data-flow\] \.lesson-flow \.pc-goal \{[^}]*\}\s*\.py-player\[data-flow\]\[data-flow\]\[data-flow\] \.lesson-flow \.pc-goal > span \{ display: flex; flex-direction: column;/);
+    // Blocks past the editor's right edge fade the edge and show an arrow chip that takes no tap; tokens only.
+    const blocks = readFileSync(new URL('../../../courses/posn/src/blocks/blocks.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    expect(blocks).toMatch(/\.block-editor\[data-more-end\]::after\{[^}]*pointer-events:none\}/);
+    expect(blocks).toMatch(/\.block-editor\[data-more-end\]>\.block-editor-more\{[^}]*width:32px;height:32px;[^}]*pointer-events:none\}/);
+    const more = blocks.slice(blocks.indexOf('.block-editor[data-more-end]::after'), blocks.indexOf('}', blocks.indexOf('.block-editor[data-more-end]>.block-editor-more')));
+    expect(more).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+    const engine = readFileSync(new URL('../../../courses/posn/src/blocks/engine.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    expect(engine).toContain("box.parentElement?.toggleAttribute('data-more-end', more)");
+    expect(engine).toMatch(/<span className="block-editor-more" aria-hidden="true"><ChevronRight size=\{20\} strokeWidth=\{2\.25\}\/><\/span>/);
+  });
+  it('lets the 375 dock status keep its 2 lines beside a quiet worded button (P1 self-score 14 Nov, Guess EN)', () => {
+    const phone = css.slice(css.indexOf('.kit-zone-foot > .lf-dock .lf-dock-status { order: 1;'));
+    expect(phone.slice(0, phone.indexOf('\n}'))).toContain('.kit-zone-foot > .lf-dock:has(.lf-dock-status:not(:empty)) .lf-dock-side .lf-btn:not(:has(.lf-btn-icon)) { flex: 0 1 auto; }');
   });
   it('keeps whatever sits in a zone inside its scroll (the body is their containing block)', () => {
     expect(rule('.kit-zone-body')).toMatch(/position: relative;[^}]*overflow: auto/);
@@ -149,8 +171,29 @@ describe('the lesson shell sheet', () => {
     expect(css).toMatch(/@media \(min-width: 1280px\) \{\s*\.kit-workspace \{[^}]*grid-template-areas: "trace task stage"/);
     expect(rule('.kit-workspace')).toContain('grid-template-areas: "trace" "task" "stage"');
   });
+  it('sizes each side-by-side zone to its content, up to the screen, so no zone stands empty (Relief 14 Nov P1 #5)', () => {
+    const wide = css.slice(css.indexOf('@media (min-width: 1280px) {\n  .kit-workspace {') + 1);
+    expect(wide).toMatch(/^[^@]*\.kit-workspace \{[^}]*align-items: start;/);
+    expect(wide).toMatch(/^[^@]*\.kit-workspace-zone \{ max-height: 100%; \}/);
+    expect(wide).toMatch(/^[^@]*\.kit-workspace-zone > \.kit-zone \{ flex: 0 1 auto; \}/);
+    expect(css).not.toContain('.kit-workspace-zone > .kit-zone { flex: 1; }');
+  });
   it('pins the action bar inside the lowest 120 px wherever the page scrolls (below 1280 px)', () => {
     expect(css).toMatch(/@media \(max-width: 1279px\) \{[^@]*\.kit-workspace-zone\[data-zone=task\] \.kit-zone-foot \{ position: fixed;[^}]*bottom: 0;[^}]*max-height: 120px/);
+  });
+  it('keeps exactly the action bar\'s measured height free under the last zone (Relief 14 Nov P1 #8 foot gap)', () => {
+    expect(source).toContain(".kit-workspace-zone[data-zone=task] .kit-zone-foot");
+    expect(source).toMatch(/setProperty\('--kit-dock-h', `\$\{Math\.ceil\(foot\.getBoundingClientRect\(\)\.height\)\}px`\)/);
+    expect(source).toContain('new ResizeObserver(measure)'); expect(source).toContain("removeProperty('--kit-dock-h')");
+    expect(css).toContain('.kit-workspace { padding-bottom: calc(var(--kit-dock-h, var(--kit-dock-room, 112px)) + 16px); }');
+    expect(css).toContain('.kit-workspace { padding: 8px 8px calc(var(--kit-dock-h, var(--kit-dock-room, 112px)) + 8px); gap: 12px; }');
+  });
+  it('leaves Next lesson out of the bar below 1024 px, so no lock stands there without its word; the result tray carries it (Relief 14 Nov P1 #8)', () => {
+    expect(css).toMatch(/@media \(max-width: 1023px\) \{\s*\.kit-topbar \.kit-next \{ display: none; \}/);
+    // ... and the save ring keeps its size: the end of the bar never shrinks under its content there.
+    expect(css).toMatch(/@media \(max-width: 1023px\) \{[^@]*\.kit-topbar-end \{ min-width: max-content; \}\s*\.kit-topbar-end > \* \{ flex: none; \}/);
+    // No rule hides only the Next lesson word and keeps its lock.
+    expect(css).not.toMatch(/\.kit-next[^{]*\.lf-btn-label/);
   });
   it('stops every moving part, by device and by app setting', () => {
     const calm = css.slice(css.indexOf('@media (prefers-reduced-motion: reduce)'));
@@ -179,11 +222,36 @@ describe('the lesson shell sheet', () => {
     expect(rule('.kit-topbar-steps .kit-step-mark')).toContain('position: absolute');
     expect(css).toMatch(/@media \(max-width: 767px\) \{\s*\.kit-stepper-list \{ display: none; \}\s*\.kit-stepper-count, \.kit-stepper-bar \{ display: block; \}/);
   });
+  it('keeps the current step\'s name in a tight lesson bar (Relief 14 Nov P1 #7: 1366 Guess showed "1" only)', () => {
+    // (0,4,0), after the narrow rules that fold every name (0,1,0) and the old 480 px rule, which is gone.
+    expect(css).toContain('.kit-topbar-steps .kit-step[data-state=now] .kit-step-label { position: static; width: auto; height: auto; min-width: 0; clip-path: none; }');
+    expect(css.indexOf('.kit-topbar-steps .kit-step[data-state=now] .kit-step-label {')).toBeGreaterThan(css.indexOf('@container kit-steps (max-width: 600px) { .kit-step-label'));
+    expect(css).not.toMatch(/@container kit-steps \(max-width: 480px\) \{ \.kit-topbar-steps \.kit-step-label/);
+    // Room for it: shorter joining lines, and the Saved word folds to its tick from 1024 to 1365 px.
+    expect(css).toContain('@container kit-steps (max-width: 480px) { .kit-topbar-steps .kit-step + .kit-step::before { width: 8px; margin: 0 2px; } }');
+    expect(css).toMatch(/@media \(min-width: 1024px\) and \(max-width: 1365px\) \{\s*\.kit-topbar \.kit-save > span:last-child \{ position: absolute;/);
+  });
   it('slides the tray in over 340 ms and lights the Next lesson button once', () => {
     expect(rule('.kit-tray')).toContain('animation: kit-tray-in 340ms var(--ease-out) both');
     expect(rule('.kit-tray-action > *')).toContain('kit-tray-unlock var(--duration-celebrate) var(--ease-out) 340ms 1 both');
   });
   it('holds no copy of its own: every word is a prop', () => {
     expect(source.replace(/\/\/.*|\/\*\*[\s\S]*?\*\//g, '')).not.toMatch(/>[^<>{}\n]*[A-Za-z฀-๿]{3,}[^<>{}\n]*</);
+  });
+});
+
+describe('keepsRoom (the "More below" room under a zone body)', () => {
+  it('adds the room only while the body scrolls without it', () => {
+    expect(keepsRoom({ scrollHeight: 500, clientHeight: 300, room: 0, bare: 300 })).toBe(true);
+    expect(keepsRoom({ scrollHeight: 300, clientHeight: 300, room: 0, bare: 300 })).toBe(false);
+  });
+  it('keeps the room when the room itself shrank the body (P2 1366 TH: 297/323 px flicker)', () => {
+    // Without room the foot body was 120 px for 150 px of content; the room (72) grows the foot to 146 px, so measured
+    // against its own new height the content (222 - 72 = 150) would fit and the room would drop, every frame.
+    expect(keepsRoom({ scrollHeight: 222, clientHeight: 146, room: 72, bare: 120 })).toBe(true);
+  });
+  it('drops the room when the content fits the bare body, or the body no longer scrolls at all', () => {
+    expect(keepsRoom({ scrollHeight: 182, clientHeight: 120, room: 72, bare: 120 })).toBe(false);
+    expect(keepsRoom({ scrollHeight: 400, clientHeight: 400, room: 72, bare: 120 })).toBe(false);
   });
 });

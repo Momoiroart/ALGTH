@@ -3,7 +3,8 @@ import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-route
 import { Blocks, ClipboardList, Sun, FileClock, History, Import, Receipt, Coins, Inbox, ChevronDown, Ellipsis, BookOpen, CalendarDays, Globe2, GraduationCap, Heart, Home, KeyRound, LayoutDashboard, Map as MapIcon, Palette, UserRound, Users, Wallet, type LucideIcon } from 'lucide-react';
 import { liteCeiling } from '@algorithmics/stage3d';
 import { AuthProvider, STAFF_PASSWORD_PATH, heldWhileSaving, staffPasswordStep, staffReturn, useAuth, type Role } from './features/auth/AuthProvider';
-import { RoleGate } from './features/auth/RoleGate';
+import { AuthLoading, RoleGate } from './features/auth/RoleGate';
+import { LessonOpening } from './features/student/LessonOpening';
 import { LoginPage } from './features/auth/LoginPage';
 import { FirstPasswordPage } from './features/auth/FirstPasswordPage';
 import { StaffPasswordPage } from './features/auth/StaffPasswordPage';
@@ -14,7 +15,7 @@ import { AccountControls, AccountMenuLinks } from './features/shell/AccountContr
 import { usePhone } from './features/operations/admin-v2/usePhone';
 import { ScrollToTop } from './features/shell/ScrollToTop';
 import { ThemeSync } from './features/shell/ThemeSync';
-import { TopbarSlot } from './features/shell/TopbarSlot';
+import { LanguagePicker, TopbarSlot } from './features/shell/TopbarSlot';
 import { useHeadingFont } from './lib/headingFonts';
 import { Onboarding } from './features/student/Onboarding';
 import { DataState, StudentHome, StudentMe, StudentWorld } from './features/student/StudentHome';
@@ -192,7 +193,8 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   const navLinks = nav.map(({ icon: Icon, active, ...item }) => active === undefined
     ? <NavLink key={item.to} to={item.to} viewTransition={activeRole === 'student' && !calm(prefs)} end={item.end} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></NavLink>
     : <Link key={item.to} to={item.to} viewTransition={activeRole === 'student' && !calm(prefs)} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></Link>);
-  return <TopbarSlot.Provider value={topbarSlot}><AdminWorkspaceContext.Provider value={adminWorkspace}><PageTourProvider enabled={showNavigation} learner={activeRole === 'student'} userId={auth.session?.user.id}><div data-heading-font={headingUser ? headingFont.applied : undefined} data-learner-sound={activeRole === 'student' && !scenePage && !accountPage && auth.roles.includes('student') ? '' : undefined} className={`app-frame${workspace ? ' workspace' : ''}${scenePage ? ' scene-page' : ''}${schoolFrame ? ' admin-v2-frame' : ''}${adminWorkspace.enabled && showNavigation ? ' admin-v2-admin' : ''}`}><ThemeSync/><ScrollToTop/><a className="skip-link" href="#main-content">{t.skip}</a><header className="app-topbar"><NavLink to={brand.to} state={brand.state} className="brand" {...held}><span className="brand-symbol" aria-hidden="true"><Blocks size={24}/></span><span><b>Algorithmics</b><small>{t.country}</small></span></NavLink><div className="topbar-page" ref={setTopbarSlot}/><div className="topbar-right"><TourHelp/><label className="language-switch"><span>{t.language}</span><select aria-label={t.language} value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="th" lang="th">ไทย</option><option value="en" lang="en">English</option></select></label><AccountControls/></div></header><div className="app-body">{showNavigation && <nav ref={adminNav} className={`app-navigation${schoolFrame ? ' admin-v2-navigation' : ''}`} aria-label={t.nav.main} onKeyDown={event => { if (adminWorkspace.enabled && adminMenuOpen && event.key === 'Escape') { event.preventDefault(); setAdminMenuOpen(false); adminMenuButton.current?.focus(); } }}>{adminWorkspace.enabled ? <>
+  const languagePicker = <label className="language-switch"><span>{t.language}</span><select aria-label={t.language} value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="th" lang="th">ไทย</option><option value="en" lang="en">English</option></select></label>;
+  return <TopbarSlot.Provider value={topbarSlot}><LanguagePicker.Provider value={languagePicker}><AdminWorkspaceContext.Provider value={adminWorkspace}><PageTourProvider enabled={showNavigation} learner={activeRole === 'student'} userId={auth.session?.user.id}><div data-heading-font={headingUser ? headingFont.applied : undefined} data-learner-sound={activeRole === 'student' && !scenePage && !accountPage && auth.roles.includes('student') ? '' : undefined} className={`app-frame${workspace ? ' workspace' : ''}${scenePage ? ' scene-page' : ''}${schoolFrame ? ' admin-v2-frame' : ''}${adminWorkspace.enabled && showNavigation ? ' admin-v2-admin' : ''}`}><ThemeSync/><ScrollToTop/><a className="skip-link" href="#main-content">{t.skip}</a><header className="app-topbar"><NavLink to={brand.to} state={brand.state} className="brand" {...held}><span className="brand-symbol" aria-hidden="true"><Blocks size={24}/></span><span><b>Algorithmics</b><small>{t.country}</small></span></NavLink><div className="topbar-page" ref={setTopbarSlot}/><div className="topbar-right"><TourHelp/>{languagePicker}<AccountControls/></div></header><div className="app-body">{showNavigation && <nav ref={adminNav} className={`app-navigation${schoolFrame ? ' admin-v2-navigation' : ''}`} aria-label={t.nav.main} onKeyDown={event => { if (adminWorkspace.enabled && adminMenuOpen && event.key === 'Escape') { event.preventDefault(); setAdminMenuOpen(false); adminMenuButton.current?.focus(); } }}>{adminWorkspace.enabled ? <>
       <p className="admin-v2-school-title">{schoolCopy.title}</p>
       <div className="admin-v2-primary-links">{navLinks.slice(0, adminPhone ? 3 : 8)}</div>
       {adminPhone
@@ -208,7 +210,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     <Route path={TWO_STEP_PATH} element={<RoleGate roles={['admin']}><TwoStepPage/></RoleGate>}/>
     <Route path="/learn" element={<RoleGate roles={['student']}><StudentHome/></RoleGate>}/>
     <Route path="/learn/courses" element={<RoleGate roles={['student']}><StudentHome courseList/></RoleGate>}/>
-    <Route path="/learn/lesson/:lessonId" element={<RoleGate roles={['student']}><Suspense fallback={<DataState loading/>}><LessonPage/></Suspense></RoleGate>}/>
+    <Route path="/learn/lesson/:lessonId" element={<RoleGate roles={['student']} opening={<LessonOpening fallback={<AuthLoading/>}/>}><Suspense fallback={<LessonOpening fallback={<DataState loading/>}/>}><LessonPage/></Suspense></RoleGate>}/>
     <Route path="/learn/schedule" element={<RoleGate roles={['student']}><StudentSchedule/></RoleGate>}/>
     <Route path="/learn/world" element={<RoleGate roles={['student']}><StudentWorld/></RoleGate>}/>
     <Route path="/learn/me" element={<RoleGate roles={['student']}><StudentMe/></RoleGate>}/>
@@ -224,7 +226,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     <Route path="/admin/history" element={<RoleGate roles={['admin']}><AdminHistory/></RoleGate>}/>
     <Route path="/admin/*" element={<RoleGate roles={['admin']}><OperationsPage admin/></RoleGate>}/>
     <Route path="*" element={<Navigate to={homeFor(auth.roles)} replace/>}/>
-  </Routes></main></div>{import.meta.env.DEV && <footer className="app-footer"><div className="backend-status" data-testid="platform-health" data-state={health.status} aria-label={t.health}><span role="status">{t[health.status]}</span><button onClick={health.retry} disabled={health.checking}>{t.retry}</button></div></footer>}</div></PageTourProvider></AdminWorkspaceContext.Provider></TopbarSlot.Provider>;
+  </Routes></main></div>{import.meta.env.DEV && <footer className="app-footer"><div className="backend-status" data-testid="platform-health" data-state={health.status} aria-label={t.health}><span role="status">{t[health.status]}</span><button onClick={health.retry} disabled={health.checking}>{t.retry}</button></div></footer>}</div></PageTourProvider></AdminWorkspaceContext.Provider></LanguagePicker.Provider></TopbarSlot.Provider>;
 }
 export default function PlatformApp() {
   const [language, setLanguage] = useState<Language>(() => { try { return localStorage.getItem('algorithmics.language') === 'en' ? 'en' : 'th'; } catch { return 'th'; } });

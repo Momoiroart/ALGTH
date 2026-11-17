@@ -1,0 +1,362 @@
+{
+ "zoom": 1,
+ "facts": {
+  "p4a-1": {
+   "height": 1176,
+   "targets": 8,
+   "under": [],
+   "worstContrast": {
+    "ratio": 7.18,
+    "need": 4.5,
+    "text": "POSN",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0,
+   "tagRef": 14.45
+  },
+  "p4a-2": {
+   "height": 1438,
+   "targets": 19,
+   "under": [],
+   "worstContrast": {
+    "ratio": 7.18,
+    "need": 4.5,
+    "text": "เรียนตัวต่อตัว",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4a-2-missing": {
+   "height": 1496,
+   "targets": 19,
+   "under": [],
+   "worstContrast": {
+    "ratio": 7.18,
+    "need": 4.5,
+    "text": "เรียนตัวต่อตัว",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4a-3": {
+   "height": 1003,
+   "targets": 7,
+   "under": [],
+   "worstContrast": {
+    "ratio": 8,
+    "need": 4.5,
+    "text": "แสดงเฉพาะครูที่สอนคอร์สนี้",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4a-3-clash": {
+   "height": 1185,
+   "targets": 8,
+   "under": [],
+   "worstContrast": {
+    "ratio": 7.94,
+    "need": 4.5,
+    "text": "ครู B มีสอนเวลานั้นแล้ว",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4a-4": {
+   "height": 1593,
+   "targets": 11,
+   "under": [],
+   "worstContrast": {
+    "ratio": 6.07,
+    "need": 4.5,
+    "text": "ส.",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4a-4-busy": {
+   "height": 1593,
+   "targets": 11,
+   "under": [],
+   "worstContrast": {
+    "ratio": 6.07,
+    "need": 4.5,
+    "text": "ส.",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0,
+   "busyCheck": {
+    "railLive": 0,
+    "footerLive": 0,
+    "status": "กำลังสร้างคลาส…",
+    "bodyInert": true,
+    "focus": "กำลังสร้างคลาส…"
+   },
+   "stillBusy": 2
+  },
+  "p4a-done": {
+   "height": 984,
+   "targets": 3,
+   "under": [],
+   "worstContrast": {
+    "ratio": 8.21,
+    "need": 4.5,
+    "text": "เพิ่มนักเรียน",
+    "size": 18
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0,
+   "focused": "kit-wz-done-title"
+  },
+  "p4b": {
+   "height": 1072,
+   "targets": 13,
+   "under": [],
+   "worstContrast": {
+    "ratio": 7.18,
+    "need": 4.5,
+    "text": "POSN",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4c": {
+   "height": 891,
+   "targets": 4,
+   "under": [],
+   "worstContrast": {
+    "ratio": 7.18,
+    "need": 4.5,
+    "text": "เรียนตัวต่อตัว",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4d": {
+   "height": 817,
+   "targets": 5,
+   "under": [],
+   "worstContrast": {
+    "ratio": 8.21,
+    "need": 4.5,
+    "text": "ถัดไป: ครูผู้สอน",
+    "size": 18
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4e": {
+   "height": 715,
+   "targets": 5,
+   "under": [],
+   "worstContrast": {
+    "ratio": 6.07,
+    "need": 4.5,
+    "text": "ส.",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4f": {
+   "height": 540,
+   "targets": 1,
+   "under": [],
+   "worstContrast": {
+    "ratio": 8,
+    "need": 4.5,
+    "text": "ตัวเลขในหน้านี้เป็นตัวอย่าง ในระบบจริงจะ",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4g": {
+   "height": 903,
+   "targets": 3,
+   "under": [],
+   "worstContrast": {
+    "ratio": 7.94,
+    "need": 4.5,
+    "text": "ครู B มีสอนเวลานั้นแล้ว",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0,
+   "clashRoleOnLoad": null
+  },
+  "p4h": {
+   "height": 657,
+   "targets": 3,
+   "under": [],
+   "worstContrast": {
+    "ratio": 8.21,
+    "need": 4.5,
+    "text": "เพิ่มนักเรียน",
+    "size": 18
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4i": {
+   "height": 1024,
+   "targets": 6,
+   "under": [],
+   "worstContrast": {
+    "ratio": 8.21,
+    "need": 4.5,
+    "text": "ของเรา",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4i-empty-copied": {
+   "height": 1090,
+   "targets": 6,
+   "under": [],
+   "worstContrast": {
+    "ratio": 8.21,
+    "need": 4.5,
+    "text": "ของเรา",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0,
+   "said": "คัดลอกรหัสคลาสแล้ว",
+   "dateShown": "15 พ.ย. 2569",
+   "nameInvalid": "true"
+  },
+  "p4f-missing": {
+   "height": 499,
+   "targets": 1,
+   "under": [],
+   "worstContrast": {
+    "ratio": 7.19,
+    "need": 4.5,
+    "text": "ยังไม่มีกฎค่าสอนของครู A สำหรับคอร์สนี้ ",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4d-missing": {
+   "height": 817,
+   "targets": 5,
+   "under": [],
+   "worstContrast": {
+    "ratio": 8.21,
+    "need": 4.5,
+    "text": "ถัดไป: ครูผู้สอน",
+    "size": 18
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  }
+ },
+ "errors": []
+}

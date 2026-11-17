@@ -53,9 +53,11 @@ describe('the sea map (the Owner 13 Oct: "a sea map for kids to select where to 
 });
 
 describe('one tap sails (Owner 20 Oct e1: too many taps from the sea map to a lesson)', () => {
-  it('a tap on an island marker sails at once on the course and module charts; no circle-first step', async () => {
+  // The course chart moved to the kit map in MAP part 2 (Owner 13 Nov GO): a tap circles a course and the Set sail bar
+  // sails, like the desert map; each course card's link still opens its modules in one tap (desertSigns.test.ts).
+  it('a tap on an island marker sails at once on the module chart; no circle-first step', async () => {
     const { readFileSync } = await import('node:fs');
-    for (const file of ['./CourseChart.tsx', './IslandChart.tsx']) {
+    for (const file of ['./IslandChart.tsx']) {
       const source = readFileSync(new URL(file, import.meta.url), 'utf8');
       expect(source, file).toContain('const tap = choose;');
       expect(source, file).not.toContain('marked !== id ? setMarked(id)');
