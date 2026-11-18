@@ -481,3 +481,9 @@ verify_jwt = false
 # switch (slip_private.settings) is off (39g).
 [functions.payment-slip]
 verify_jwt = false
+
+# Restricted delivery verifies the bearer with Auth.getUser, then checks exact class/lesson
+# entitlement before each private JSON or media download. Gateway verification stays off
+# for this function, like the existing handlers; this does not make its content public.
+[functions.restricted-lesson]
+verify_jwt = false
