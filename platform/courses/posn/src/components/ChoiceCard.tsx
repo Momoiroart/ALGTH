@@ -99,7 +99,7 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
               {tag && <span id={tag} className="py-marked">{t.shownTab}</span>}
               {mark &&<span className="py-judged" aria-hidden="true">{mark === 'right' ? <Check size={16} strokeWidth={3}/> : <X size={16} strokeWidth={3}/>}</span>}
               <label>
-                <input data-testid={`choice-${option.id}`} type={many ? 'checkbox' : 'radio'} name={`${id}-choice`} checked={on} onChange={() => toggle(option.id)} aria-describedby={tag} onFocus={showCard}/>
+                <input type={many ? 'checkbox' : 'radio'} name={`${id}-choice`} checked={on} onChange={() => toggle(option.id)} aria-describedby={tag} data-testid={`choice-${option.id}`} onFocus={showCard}/>
                 {letters && <span className="py-option-letter" translate="no">{'ABCDE'[index]}</span>}
                 {option.media ? <span className="py-option-media">{option.text && <Prose text={option.text[locale]}/>}<img src={option.media.src} width={option.media.width} height={option.media.height} alt={option.media.alt[locale]} decoding="async"/><span>{option.media.description[locale]}</span></span>
                   : option.code ? <span className="py-option-program">{option.text && <span className="py-option-caption"><Prose text={option.text[locale]}/></span>}

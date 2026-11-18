@@ -25,8 +25,6 @@
 .py-box-value{padding:6px 8px;font-size:1.05rem}
 .py-tape ol{display:flex;gap:6px;margin:0;padding:0;list-style:none}
 .py-output pre,.py-run pre,.py-console-preview{margin:0;padding:8px 10px;min-height:2.6em;border-radius:10px;background:var(--color-ink);color:var(--paper);font:500 15px/1.5 var(--font-code);white-space:pre-wrap;overflow-wrap:anywhere}
-/* Dark theme: the output box keeps its dark card but its words stay light and crisp (Owner 11 Nov: the field was too dark). */
-[data-theme=dark] .py-output pre,[data-theme=dark] .py-run pre,[data-theme=dark] .py-console-preview{background:#25304a;color:#f8fafc}
 .py-runner-now{margin:0;font-weight:600}
 .py-runner-controls,.py-actions{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .py-runner-controls .trace-btn,.py-actions .trace-btn{min-height:48px}
@@ -40,8 +38,6 @@
 .py-note{margin:0;padding:0 12px 10px 40px;color:var(--color-ink);font-size:.95rem}
 .py-console{display:grid;gap:6px}
 .py-console textarea{width:100%;box-sizing:border-box;padding:8px 10px;border:2px solid var(--color-border);border-radius:10px;font:500 16px/1.5 var(--font-code);resize:vertical}
-/* Dark theme: the answer field keeps its dark card but its words stay light and crisp (Owner 11 Nov: the text was too dark). */
-[data-theme=dark] .py-console textarea{background:#25304a;color:#f8fafc}
 .py-console-spaces{display:flex;gap:6px;align-items:center;min-height:44px}
 .py-tape-line{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .py-verdict:empty{display:none}
@@ -930,3 +926,9 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-guess-switch[aria-checked=true] .py-guess-state{background:var(--color-primary);color:var(--color-on-primary)}
 @media (prefers-reduced-motion:no-preference){.py-guess{animation:py-guess-in var(--duration-enter,.2s) ease-out}}
 @keyframes py-guess-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* Moved here from the pinned top block (Relief 18 Nov 07:18 #5): the Owner 11 Nov dark-mode output box and answer field.
+   coderail.test.ts pins the top block byte for byte; the rules and their effect are unchanged. */
+/* Dark theme: the output box keeps its dark card but its words stay light and crisp (Owner 11 Nov: the field was too dark). */
+[data-theme=dark] .py-output pre,[data-theme=dark] .py-run pre,[data-theme=dark] .py-console-preview{background:#25304a;color:#f8fafc}
+/* Dark theme: the answer field keeps its dark card but its words stay light and crisp (Owner 11 Nov: the text was too dark). */
+[data-theme=dark] .py-console textarea{background:#25304a;color:#f8fafc}

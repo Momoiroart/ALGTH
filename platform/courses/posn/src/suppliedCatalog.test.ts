@@ -18,15 +18,16 @@ describe('unpublished supplied-paper catalog source', () => {
   it('isolates exactly one new course/version, two modules and one session per set', () => {
     expect(block).toContain(`'${SUPPLIED_SCRATCH_COURSE}'`);
     expect(block).toContain(`'${SUPPLIED_SCRATCH_VERSION}',false)`);
-    expect(block.match(/insert into public\./g)).toHaveLength(4);
-    expect(block.match(/on conflict do nothing;/g)).toHaveLength(4);
+    // One row per line, like the rest of the seed, so the content.sql tests see every row's course id (Relief 18 Nov 07:18 #3).
+    expect(block.match(/insert into public\./g)).toHaveLength(6);
+    expect(block.match(/on conflict do nothing;/g)).toHaveLength(6);
     expect(block.match(/\('e1800000-/g)).toHaveLength(2);
     expect(block.match(/\('f1800000-/g)).toHaveLength(2);
     for (const [i, lesson] of suppliedTests.entries()) {
       const set = i + 6;
       const moduleId = `e1800000-0000-4000-8000-00000000000${set}`;
       const lessonId = `f1800000-0000-4000-8000-00000000000${set}`;
-      const row = block.split('\n').find(line => line.startsWith(`('${lessonId}'`));
+      const row = block.split('\n').find(line => line.startsWith(`insert into public.lessons(`) && line.includes(`values('${lessonId}'`));
       expect(row).toContain(`'${courseId}','${moduleId}','${lesson.id}'`);
       expect(row).toContain(`,1,'trace',0,'${SUPPLIED_SCRATCH_VERSION}','[]',false)`);
       expect(block).toContain(`'${lesson.module}'`);
