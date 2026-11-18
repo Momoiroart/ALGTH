@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { IslandBadge, keepsRoom, LessonStepper, LessonTopBar, LessonWorkspace, SaveState, SideTray, ZonePanel } from './lessonShell';
+import { IslandBadge, keepsRoom, LessonStepper, LessonTopBar, LessonWorkspace, SaveState, SideTray, stepWindow, ZonePanel } from './lessonShell';
 import type { LessonStep } from './lessonShell';
 
 const css = readFileSync(new URL('./lesson-shell.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -67,6 +67,36 @@ describe('LessonStepper', () => {
   it('fills the bar by done steps when no step is current', () => {
     const allDone = steps.map(step => ({ ...step, state: 'done' as const }));
     expect(renderToStaticMarkup(createElement(LessonStepper, { label: 'Steps', steps: allDone, stateWords: words, counter: 'Done' }))).toContain('--kit-progress:1.000');
+  });
+  it('draws every step at first; a long test only folds after it measures the top bar (D1)', () => {
+    const many = Array.from({ length: 20 }, (_, i): LessonStep => ({ id: `q${i}`, label: `Q${i + 1}`, state: i < 11 ? 'done' : i === 11 ? 'now' : 'next' }));
+    const long = renderToStaticMarkup(createElement(LessonStepper, { label: 'Questions', steps: many, stateWords: words, counter: 'Question 12 of 20' }));
+    expect(long.match(/<li class="kit-step"/g)).toHaveLength(20);
+    expect(long).not.toContain('data-window');
+  });
+});
+
+describe('stepWindow (which steps a narrow top bar still shows)', () => {
+  it('keeps every step when they all fit', () => {
+    expect(stepWindow(4, 1, 7)).toEqual([0, 1, 2, 3]);
+    expect(stepWindow(7, 3, 7)).toEqual([0, 1, 2, 3, 4, 5, 6]);
+  });
+  it('keeps the first, the last and the current step, with a gap mark between', () => {
+    expect(stepWindow(20, 11, 7)).toEqual([0, 'gap', 10, 11, 12, 'gap', 19]);
+    expect(stepWindow(20, 11, 5)).toEqual([0, 'gap', 11, 'gap', 19]);
+  });
+  it('never puts a gap where only one step would hide, at either end', () => {
+    expect(stepWindow(20, 0, 7)).toEqual([0, 1, 2, 3, 4, 'gap', 19]);
+    expect(stepWindow(20, 19, 7)).toEqual([0, 'gap', 15, 16, 17, 18, 19]);
+    expect(stepWindow(16, 2, 7)).toEqual([0, 1, 2, 3, 4, 'gap', 15]);
+  });
+  it('always shows the same number of places, so the bar does not jump as the learner moves', () => {
+    for (let now = 0; now < 20; now++) {
+      expect(stepWindow(20, now, 7)).toHaveLength(7);
+      expect(stepWindow(20, now, 7)).toContain(now);
+      expect(stepWindow(20, now, 5)).toHaveLength(5);
+      expect(stepWindow(20, now, 5)).toContain(now);
+    }
   });
 });
 
@@ -230,6 +260,17 @@ describe('the lesson shell sheet', () => {
     // Room for it: shorter joining lines, and the Saved word folds to its tick from 1024 to 1365 px.
     expect(css).toContain('@container kit-steps (max-width: 480px) { .kit-topbar-steps .kit-step + .kit-step::before { width: 8px; margin: 0 2px; } }');
     expect(css).toMatch(/@media \(min-width: 1024px\) and \(max-width: 1365px\) \{\s*\.kit-topbar \.kit-save > span:last-child \{ position: absolute;/);
+  });
+  it('never lets a long stepper draw over the rest of the top bar (Relief 18 Nov D1: 16/20-question test)', () => {
+    // The middle cell clips what it cannot hold and lets its child shrink; the stepper folds to 7, then 5 places, then the counter.
+    expect(css).toContain('\n.kit-topbar-steps { overflow-x: clip; overflow-clip-margin: 8px; }');
+    expect(css).toContain('\n.kit-topbar-steps > * { min-width: 0; }');
+    expect(css).toMatch(/@media \(min-width: 768px\) \{\s*\.kit-stepper\[data-window=part\] \.kit-stepper-count \{ display: block; position: absolute;[^}]*clip-path: inset\(50%\)/);
+    expect(css).toContain('.kit-stepper[data-window=count] .kit-stepper-list { display: none; }');
+    expect(css).toContain('.kit-stepper[data-window=count] .kit-stepper-count, .kit-stepper[data-window=count] .kit-stepper-bar { display: block; }');
+    expect(source).toContain('const over = list.scrollWidth - room.clientWidth;');
+    expect(source).toContain('if (over > 1 && deeper) setFold({ key, level: fit + 1 });');
+    expect(source).toContain('className="kit-step kit-step-gap" aria-hidden="true"');
   });
   it('slides the tray in over 340 ms and lights the Next lesson button once', () => {
     expect(rule('.kit-tray')).toContain('animation: kit-tray-in 340ms var(--ease-out) both');

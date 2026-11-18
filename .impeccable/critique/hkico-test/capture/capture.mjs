@@ -1,0 +1,72 @@
+// Read-only capture of Claude's synthetic full-test harness (synthetic-hkico-test.html, invented content only) for the
+// D1-D5 self-score (Relief 18 Nov 11:27). Synthetic, not live: no login, backend, save or exam text.
+import { createRequire } from 'node:module';
+import fs from 'node:fs';
+const require = createRequire('D:/prototype1/platform/package.json');
+const { chromium } = require('@playwright/test');
+const OUT = process.env.OUT || 'D:/prototype1/.worktrees/claude-t1-map/.impeccable/critique/hkico-test/capture/shots';
+fs.mkdirSync(OUT, { recursive: true });
+const BASE = process.env.BASE || 'http://127.0.0.1:5188';
+const SIZES = process.env.SIZES ? process.env.SIZES.split(',').map(s => s.split('x').map(Number)) : [[1920, 1080], [1440, 900], [1366, 768], [768, 1024], [375, 812], [390, 844]];
+const VIEWS = SIZES.flatMap(([w, h]) => ['th', 'en'].map(lang => ({ name: `${w}x${h}-${lang}`, w, h, lang }))).filter(v => !process.env.ONLY || process.env.ONLY.split(',').includes(v.name));
+const STEP = Number(process.env.STEP || 1);
+const results = {};
+const browser = await chromium.launch();
+const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+
+const measure = () => page.evaluate(() => {
+  const R = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), b: Math.round(r.bottom), r: Math.round(r.right) }; };
+  const q = (s) => document.querySelector(s);
+  const vis = (e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== 'hidden' && s.display !== 'none'; };
+  const hit = (a, b) => a && b && a.x < b.r && b.x < a.r && a.y < b.b && b.y < a.b;
+  const stepper = R(q('.kit-stepper'));
+  const barItems = ['.kit-exit', '.kit-lesson-title', '.save-state, .kit-save', '.lesson-more > summary', '.kit-next', '.topbar-right'].map(s => [...document.querySelectorAll(s)].filter(vis)[0]).filter(Boolean);
+  const overlaps = barItems.filter(e => hit(stepper, R(e))).map(e => e.className || e.tagName);
+  // The task prompt: whole words in view, inside every clip box, above "More below" and the dock.
+  const prompt = [...document.querySelectorAll('[id$="-prompt"]')].filter(vis)[0];
+  let promptShown = null;
+  if (prompt) {
+    const box = prompt.getBoundingClientRect(); let top = Math.max(box.top, 0), bottom = Math.min(box.bottom, innerHeight);
+    for (let el = prompt.parentElement; el && el !== document.body; el = el.parentElement) { if (getComputedStyle(el).overflowY === 'visible') continue; const c = el.getBoundingClientRect(); top = Math.max(top, c.top); bottom = Math.min(bottom, c.bottom); }
+    const scroller = prompt.closest('.kit-zone-scroll'); const more = scroller?.querySelector(':scope > .kit-zone-more');
+    if (more && !more.hidden && vis(more)) bottom = Math.min(bottom, more.getBoundingClientRect().top);
+    const dock = q('.lf-dock'); if (dock && innerWidth < 1280) bottom = Math.min(bottom, dock.getBoundingClientRect().top);
+    promptShown = { px: Math.max(0, Math.round(bottom - top)), of: Math.round(box.height), top: Math.round(box.top) };
+  }
+  const lines = [...document.querySelectorAll('.prose-exam-line')].filter(vis).slice(0, 4).map(e => ({ lang: e.lang, ff: getComputedStyle(e).fontFamily.split(',')[0], lh: getComputedStyle(e).lineHeight, fs: getComputedStyle(e).fontSize, display: getComputedStyle(e).display }));
+  const choices = [...document.querySelectorAll('.lf-answer label, .lf-answer button')].filter(vis).slice(0, 5).map(e => getComputedStyle(e.querySelector('span, p') || e).fontFamily.split(',')[0]);
+  const dock = q('.lf-dock'); const held = q('[data-round="held"]');
+  const ctl = [...document.querySelectorAll('button, a[href], select, summary, input[type=radio]')].filter(vis);
+  const small = ctl.map(e => ({ t: (e.innerText || e.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 24), ...R(e) })).filter(c => c.h < 44 || c.w < 44);
+  return {
+    doc: { scrollW: document.documentElement.scrollWidth, vw: document.documentElement.clientWidth, scrollH: document.documentElement.scrollHeight, vh: innerHeight },
+    bar: R(q('.kit-topbar')), stepper, overlaps, stepNodes: [...document.querySelectorAll('.kit-step-node')].filter(vis).length,
+    zones: [...document.querySelectorAll('.kit-zone')].filter(vis).map(z => ({ t: z.querySelector('h2')?.textContent?.trim().slice(0, 18), ...R(z) })),
+    promptShown, lines, choices,
+    dock: R(dock), dockShare: dock ? +(dock.getBoundingClientRect().height / innerHeight).toFixed(2) : null, dockStatus: q('.lf-dock-status')?.textContent,
+    held: R(held), moreVisible: [...document.querySelectorAll('.kit-zone-more')].filter(e => !e.hidden && vis(e)).length,
+    small,
+  };
+});
+
+for (const v of VIEWS) {
+  await page.setViewportSize({ width: v.w, height: v.h });
+  await page.goto(`${BASE}/synthetic-hkico-test.html?lang=${v.lang}`);
+  await page.waitForTimeout(2500);
+  if (STEP > 1) { await page.locator('.kit-step-node').nth(STEP - 1).click().catch(() => undefined); await page.waitForTimeout(1200); }
+  const m = await measure();
+  await page.screenshot({ path: `${OUT}/${v.name}${STEP > 1 ? `-q${STEP}` : ''}.png` });
+  results[v.name] = m;
+  console.log(v.name, JSON.stringify({ doc: m.doc, overlaps: m.overlaps, stepper: m.stepper, nodes: m.stepNodes, prompt: m.promptShown, lines: m.lines.slice(0, 2), dock: m.dock?.h, share: m.dockShare, status: m.dockStatus, more: m.moreVisible, small: m.small.length }));
+}
+if (process.env.LOADING) {
+  for (const lang of ['th', 'en']) for (const [w, h] of [[1440, 900], [375, 812]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.goto(`${BASE}/synthetic-hkico-test.html?lang=${lang}&closed=1`); await page.waitForTimeout(2500);
+    const c = await page.evaluate(() => ({ card: !!document.querySelector('.restricted-card[data-state=closed]'), back: document.querySelector('.restricted-back')?.getBoundingClientRect().height, saved: !!document.querySelector('.save-state, .kit-save'), scrollW: document.documentElement.scrollWidth, vw: innerWidth }));
+    console.log(`closed ${w}x${h}-${lang}`, JSON.stringify(c));
+    await page.screenshot({ path: `${OUT}/${w}x${h}-${lang}-closed.png` });
+  }
+}
+fs.writeFileSync(`${OUT}/measure${STEP > 1 ? `-q${STEP}` : ''}.json`, JSON.stringify(results, null, 2));
+await browser.close();

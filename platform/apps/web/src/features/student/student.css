@@ -321,3 +321,13 @@
 /* Under 360 "Schedule" fills its whole tab, so the tabs sit 6px apart and its label keeps clear of "World" (Relief 13 Nov
    10:37: 7.9px, read as one phrase at 320). The other tabs give up the 4px each. */
 @media(max-width:359px){.app-frame>.app-body:has(>main[data-learner])>.app-navigation{gap:6px}}
+/* D5 (Relief 18 Nov 11:27): a full test that is loading or not open is a calm card, never bare text: the closed card says
+   what happened and leads back to the class (Back to class, the lesson's Exit address). */
+.restricted-card{box-sizing:border-box;display:grid;justify-items:center;gap:16px;width:min(560px,calc(100% - 32px));margin:clamp(24px,8vh,72px) auto;padding:32px 28px;border:1px solid var(--color-border);border-radius:var(--radius-card);background:var(--color-surface);color:var(--color-ink);box-shadow:var(--e1);text-align:center}
+.restricted-card[data-state=loading]{min-height:200px;align-content:center}
+.restricted-card-icon{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--color-primary-soft);color:var(--color-primary)}
+.restricted-card h2{margin:0;font-size:24px;line-height:1.35}
+.restricted-card p{margin:0;max-width:44ch;font-size:17px;line-height:1.6}
+.restricted-card p:lang(th),:lang(th) .restricted-card p{line-height:1.7;letter-spacing:normal}
+.restricted-card .restricted-back{margin-top:8px}
+@media(max-width:639px){.restricted-card{padding:28px 20px}.restricted-card .restricted-back{width:100%;justify-content:center}}
