@@ -9,7 +9,7 @@ const f=vi.hoisted(()=>({ actor:'synthetic-user', roles:['student'], load:vi.fn(
 vi.mock('../../auth/AuthProvider',()=>({useAuth:()=>({session:{user:{id:f.actor}},roles:f.roles})}));
 vi.mock('../copy',()=>({useStudentCopy:()=>({restrictedLoading:'Loading synthetic',restrictedUnavailable:'Unavailable synthetic',restrictedClosedTitle:'Closed synthetic',restrictedBack:'Back synthetic'})}));
 vi.mock('../LearnerLink',()=>({LearnerLink:({to,children,...rest}:{to:string;children?:unknown})=>createElement('a',{...rest,href:to},children as never)}));
-vi.mock('@algorithmics/ui',()=>({OrbitalLoader:({label}:{label:string})=>createElement('div',{role:'status'},label)}));
+vi.mock('@algorithmics/ui',()=>({OrbitalLoader:({label}:{label:string})=>createElement('div',{role:'status'},label),Phrases:({text}:{text:string})=>createElement('span',{className:'lf-phrase'},text)}));
 vi.mock('./restrictedLessonClient',()=>({loadRestrictedLesson:f.load}));
 vi.mock('@algorithmics/posn',async()=>({PyStepsPlayer:(props:unknown)=>{f.player(props); return createElement('div',{'data-testid':'protected-content'},'Synthetic content');}}));
 import { RestrictedTestPlayer } from './RestrictedTestPlayer';
@@ -66,6 +66,9 @@ describe('restricted player boundary',()=>{
   const back=find(el=>el.tagName.toLowerCase()==='a');
   expect(back?.getAttribute('href')).toBe('/learn/lessons?class=synthetic');expect(back?.textContent).toBe('Back synthetic');expect(String((back as unknown as {className?:string}).className ?? back?.getAttribute('class'))).toContain('lf-btn-main');
   expect(onReady).not.toHaveBeenCalledWith(true);
+  // R4 (Relief 18 Nov 12:48): the title, the reason and the button words wrap only between phrases (Phrases).
+  const phrase=(text:string)=>find(el=>String((el as unknown as {className?:string}).className ?? el.getAttribute('class')).includes('lf-phrase')&&el.textContent===text);
+  for (const text of ['Closed synthetic','Unavailable synthetic','Back synthetic']) expect(phrase(text)).toBeTruthy();
  });
  it('shows a loading card while the test loads, then reports ready only once it is on screen',async()=>{
   let resolve!:(v:{lesson:PyStepsLesson;dispose:()=>void})=>void;f.load.mockImplementationOnce(()=>new Promise(r=>{resolve=r;}));

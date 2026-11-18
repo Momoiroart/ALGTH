@@ -1,6 +1,6 @@
 import { useEffect, useId, useState } from 'react';
 import { ChevronLeft, LockKeyhole } from 'lucide-react';
-import { OrbitalLoader } from '@algorithmics/ui';
+import { OrbitalLoader, Phrases } from '@algorithmics/ui';
 import { PyStepsPlayer, type PyStepsLesson } from '@algorithmics/posn';
 import { useAuth } from '../../auth/AuthProvider';
 import { LearnerLink as Link } from '../LearnerLink';
@@ -33,12 +33,13 @@ export function RestrictedTestPlayer({ slug, locale, initialCode, onProgress, to
  useEffect(() => { onReady?.(ready); }, [onReady, ready]);
  // Never render the prior identity/class's payload while an effect cleanup is pending.
  if (!state || state.key !== key) return <section className="restricted-card" data-state="loading" aria-busy="true"><OrbitalLoader label={t.restrictedLoading}/></section>;
+ // R4 (Relief 18 Nov 12:48): its Thai lines wrap only between phrases (Phrases), never inside a word.
  // D5 (Relief 18 Nov 11:27): a closed test is a calm card that says what to do next and leads back to the class.
  if (state.error || !state.lesson) return <section className="restricted-card" data-state="closed" aria-labelledby={titleId}>
   <span className="restricted-card-icon" aria-hidden="true"><LockKeyhole size={28} strokeWidth={2.25}/></span>
-  <h2 id={titleId}>{t.restrictedClosedTitle}</h2>
-  <p role="alert">{t.restrictedUnavailable}</p>
-  {backTo && <Link className="lf-btn lf-btn-main restricted-back" data-cue="select" to={backTo}><span className="lf-btn-icon" aria-hidden="true"><ChevronLeft size={20} strokeWidth={2.25}/></span><span className="lf-btn-label">{t.restrictedBack}</span></Link>}
+  <h2 id={titleId}><Phrases text={t.restrictedClosedTitle}/></h2>
+  <p role="alert"><Phrases text={t.restrictedUnavailable}/></p>
+  {backTo && <Link className="lf-btn lf-btn-main restricted-back" data-cue="select" to={backTo}><span className="lf-btn-icon" aria-hidden="true"><ChevronLeft size={20} strokeWidth={2.25}/></span><span className="lf-btn-label"><Phrases text={t.restrictedBack}/></span></Link>}
  </section>;
  // No grading, completion, reveal, reward or execution callbacks cross this boundary.
  return <PyStepsPlayer key={key} lesson={state.lesson} locale={locale} initialCode={initialCode} onProgress={onProgress} topSlot={topSlot}/>;

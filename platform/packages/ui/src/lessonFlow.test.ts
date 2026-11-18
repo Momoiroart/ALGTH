@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { ActionDock, DockButton, StepHeading, TaskBrief } from './lessonFlow';
+import { ActionDock, DockButton, Phrases, StepHeading, TaskBrief, TaskParts } from './lessonFlow';
 
 const css = readFileSync(new URL('./lesson-flow.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const source = readFileSync(new URL('./lessonFlow.tsx', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -29,6 +29,21 @@ describe('TaskBrief', () => {
   it('is a region named by its label, with the extra line between the task and the parts', () => {
     expect(html).toContain('<section class="lf-brief" aria-labelledby="b-label"><p class="lf-brief-label" id="b-label">What to do</p>');
     expect(html.indexOf('Hard step')).toBeLessThan(html.indexOf('<dl'));
+  });
+  it('draws no empty list when a task has no other parts', () => {
+    expect(renderToStaticMarkup(createElement(TaskBrief, { id: 'b', label: 'What to do', task: 'Pick one.', parts: [] }))).not.toContain('<dl');
+  });
+});
+
+// R1 (Relief 18 Nov 12:48): a full test shows the same parts on their own, under its choices.
+describe('TaskParts', () => {
+  const parts = [{ label: 'You have', text: 'Five cards.' }, { label: 'Done when', text: 'One card is picked.' }];
+  const html = renderToStaticMarkup(createElement(TaskParts, { parts }));
+  it('is the same term-and-text list the brief holds, with nothing around it', () => {
+    expect(html).toBe('<dl class="lf-brief-parts"><div class="lf-brief-part"><dt>You have</dt><dd>Five cards.</dd></div><div class="lf-brief-part"><dt>Done when</dt><dd>One card is picked.</dd></div></dl>');
+  });
+  it('matches the list inside a TaskBrief exactly', () => {
+    expect(renderToStaticMarkup(createElement(TaskBrief, { id: 'b', label: 'What to do', task: 'Pick one.', parts }))).toContain(html);
   });
 });
 
@@ -59,6 +74,23 @@ describe('ActionDock and DockButton', () => {
   it('passes button props through and never submits a form', () => {
     const out = renderToStaticMarkup(createElement(DockButton, { main: true, 'data-testid': 'hkico-next-task', className: 'x' } as never, 'Go to the next step'));
     expect(out).toContain('type="button"'); expect(out).toContain('data-testid="hkico-next-task"'); expect(out).toContain('class="lf-btn lf-btn-main x"');
+  });
+});
+
+// R4 (Relief 18 Nov 12:48): a Thai line wraps only between its phrases, never inside a word. Invented words only.
+describe('Phrases', () => {
+  const render = (text: string) => renderToStaticMarkup(createElement(Phrases, { text }));
+  it('makes each phrase one unbroken run, with an ordinary space between runs', () => {
+    expect(render('บทเรียน นี้ ปิดอยู่')).toBe('<span class="lf-phrase">บทเรียน</span> <span class="lf-phrase">นี้</span> <span class="lf-phrase">ปิดอยู่</span>');
+  });
+  it('keeps a line with no space as one run', () => {
+    expect(render('ข้อสอบทดลอง')).toBe('<span class="lf-phrase">ข้อสอบทดลอง</span>');
+  });
+  it('keeps every word of the line, in order', () => {
+    expect(render('Go back to the map').replace(/<[^>]+>/g, '')).toBe('Go back to the map');
+  });
+  it('stops a break inside a run with the sheet', () => {
+    expect(css).toContain('.lf-phrase { white-space: nowrap; }');
   });
 });
 

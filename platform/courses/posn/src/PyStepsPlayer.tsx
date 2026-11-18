@@ -20,7 +20,7 @@ import { actorBeat, actorKey, SceneBeat, sceneBeat, signLabel } from './componen
 import { OutputConsole } from './components/OutputConsole.tsx';
 import { Prose, ProseContext } from './components/Prose.tsx';
 import { LessonMap } from './components/LessonMap.tsx';
-import { Check as CheckMark, ChevronLeft, ChevronRight, ClipboardList, CodeXml, Lightbulb, Lock, Play, RotateCcw, Star } from 'lucide-react';
+import { Check as CheckMark, ChevronLeft, ChevronRight, ClipboardList, CodeXml, ImageOff, Lightbulb, Lock, Play, RotateCcw, Star } from 'lucide-react';
 import { TRAY_ANCHOR, VerdictTray } from './components/VerdictTray.tsx';
 import { PartyPaper } from './components/PartyPaper.tsx';
 import { PyReview } from './components/PyReview.tsx';
@@ -65,7 +65,7 @@ import './lesson-rework.css';
 import './lesson-rework-motion.css';
 // C2: the island's heading rules for a code step's story line (HkicoStage itself stays lazy).
 import './pysteps/hkico-stage.css';
-import { ActionDock, DockButton, LessonStepper, LessonWorkspace, LookupGame, SideTray, Skeleton, StageFrame, StepHeading, TaskBrief, VariableWatch, ZonePanel } from '@algorithmics/ui';
+import { ActionDock, DockButton, LessonStepper, LessonWorkspace, LookupGame, Phrases, SideTray, Skeleton, StageFrame, StepHeading, TaskBrief, TaskParts, VariableWatch, ZonePanel } from '@algorithmics/ui';
 import { logbookCopy, logbookRounds, pongSprite } from './pysteps/games/logbookFirst.ts';
 import { heardCheck, nextCheck, noCheck, stageReact } from './pysteps/stageReact';
 import type { LastCheck } from './pysteps/stageReact';
@@ -1031,7 +1031,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     {!fullTest && step.assessment !== 'withheld' && !verdict?.correct && !shown && !isCode && !past && wrong >= 3 && canShow(step.phase) && props.onRevealStep && <DockButton aria-disabled={busy || undefined} onClick={() => { if (!busy) void showMe(); }}>{t.showMe}</DockButton>}
   </> : undefined;
   const dockStatus = !flowOn || !step ? undefined
-    : step.assessment === 'withheld' ? t.assessmentWithheldDock
+    : step.assessment === 'withheld' ? (locale === 'th' ? <Phrases text={t.assessmentWithheldDock}/> : t.assessmentWithheldDock)
     : !front ? navWhy
     : saving || saveError || pendingPass || blocked || solved ? navWhy
     : isCode || verdict ? undefined
@@ -1135,7 +1135,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     <ZonePanel id={`${id}-trace`} title={fullTest ? t.test.reference : flowCode && !flowProgram ? f.codeZone : f.traceZone} icon={<CodeXml size={20} strokeWidth={2.25}/>} meta={traceAtLine} more={f.moreBelow}
       footer={traceRuns || flowCode ? <div ref={setTraceFoot} className="lf-trace-foot"/> : undefined}>
       {flowMedia}
-      {fullTest && !flowMedia && <p>{t.test.noImage}</p>}
+      {/* R3 (Relief 18 Nov 12:48): a question with no picture shows a centred empty state that fills the zone, not one line
+          over an empty column. */}
+      {fullTest && !flowMedia && <div className="py-test-empty"><ImageOff size={32} strokeWidth={2.25} aria-hidden="true"/><p>{locale === 'th' ? <Phrases text={t.test.noImage}/> : t.test.noImage}</p></div>}
       {flowProgram}
       {flowCode}
     </ZonePanel>
@@ -1161,6 +1163,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       {blocked && !past && <p className="py-past" role="note" data-gates><span>{blocks ? t.gatesFirstBlocks : t.gatesFirst}</span>{openGates(saved.answers).map(each => goTo(lesson.steps.indexOf(each)))}</p>}
     </div>
   ) : null;
+  // R4 (Relief 18 Nov 12:48): a Thai brief line wraps only between its phrases, never inside a word.
+  const briefText = (text: string) => (locale === 'th' ? <Phrases text={text}/> : text);
+  const briefParts = [{ label: f.have, text: briefText(contract.have) }, { label: f.doneWhen, text: briefText(contract.doneWhen) }, { label: f.check, text: briefText(contract.check) }, { label: f.learn, text: briefText(contract.learn) }];
+  const heldNote = step?.assessment === 'withheld' && <p className="py-past" role="note" data-round="held"><span>{briefText(t.assessmentWithheld)}</span></p>;
   const taskZone = flowOn && step ? (
     <ZonePanel id={`${id}-task`} title={f.taskZone} icon={<ClipboardList size={20} strokeWidth={2.25}/>} more={f.moreBelow}
       footer={<>
@@ -1173,24 +1179,34 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       <section ref={stepRef} className="lf-step-body" aria-labelledby={`${id}-step`}>
         {/* The heading names the step as its dot in the lesson bar does (P1: "Predict" under a "Guess" dot), and a guess says
             it earns no points on the count line, as the old player did, not as a loose line under the story. */}
-        <StepHeading id={`${id}-step`} headingRef={headingRef} count={step.phase === 'predict' ? `${fill(t.task, { n: view + 1, total: lesson.steps.length })} · ${t.noPoints}` : fill(t.task, { n: view + 1, total: lesson.steps.length })} name={fullTest ? fill(t.test.question, { n: view + 1 }) : rework ? reworkCopy[locale].pill[step.phase] : t.phase[step.phase]}/>
-        {view === 0 && lesson.story[locale] && <p className="lf-story"><Prose text={keepMai(lesson.story[locale])}/></p>}
+        {/* R1 (Relief 18 Nov 12:48): a full test names its question number once, in the heading ("Question 6"); the bar's
+            stepper carries "of 20". The line over it is the test's one-line story on the first question, then what to do. */}
+        <StepHeading id={`${id}-step`} headingRef={headingRef}
+          count={fullTest ? keepMai(view === 0 && lesson.story[locale] ? lesson.story[locale] : t.test.kicker)
+            : step.phase === 'predict' ? `${fill(t.task, { n: view + 1, total: lesson.steps.length })} · ${t.noPoints}` : fill(t.task, { n: view + 1, total: lesson.steps.length })}
+          name={fullTest ? fill(t.test.question, { n: view + 1 }) : rework ? reworkCopy[locale].pill[step.phase] : t.phase[step.phase]}/>
+        {view === 0 && lesson.story[locale] && !fullTest && <p className="lf-story"><Prose text={keepMai(lesson.story[locale])}/></p>}
         {guess !== undefined && <p className="trace-sr">{guess ? t.sayGuessRight : t.sayGuessWrong}</p>}
         {welcomeBox}
         {review && <p ref={pastRef} className="py-past" role="note"><span>{t.lookingBack}</span><button type="button" className="trace-btn" onClick={() => show(at, false)}>{t.backToNow}</button></p>}
         {prevView && <p className="py-past" role="note" data-round="prev"><span>{t.prevNote}</span></p>}
         <TaskBrief id={`${id}-brief`} label={f.do} task={<span id={`${id}-prompt`}><Prose text={keepMai(contract.do)}/></span>}
-          parts={[{ label: f.have, text: contract.have }, { label: f.doneWhen, text: contract.doneWhen }, { label: f.check, text: contract.check }, { label: f.learn, text: contract.learn }]}>
+          parts={fullTest ? [] : briefParts}>
           {promptRest && <p className="py-prompt lf-brief-more"><Prose text={keepMai(promptRest)}/></p>}
           {step.task && step.task.steps.length > 0 && <details className="lf-brief-steps"><summary><ChevronRight className="lf-brief-steps-mark" size={20} strokeWidth={2.25} aria-hidden="true"/>{t.cardSteps}</summary><ol>{step.task.steps.map((each, i) => <li key={i}><Line text={each[locale]} rename={{ [t.check]: isCode ? f.checkCode2 : f.checkAnswer, [t.runCode]: f.runCode, [t.forward]: f.nextLine }}/></li>)}</ol>{codeDone && <p className="lf-brief-done"><CheckMark size={20} strokeWidth={2.25} aria-hidden="true"/>{f.stepsDone}</p>}</details>}
           {step.source && !fullTest && <p className="py-source trace-help"><span>{step.source[locale]}</span>{step.phase === 'challenge' && <span className="py-hard"><Star size={16} strokeWidth={2.25} aria-hidden="true"/>{t.hardest}</span>}</p>}
         </TaskBrief>
         {/* D2 (Relief 18 Nov 11:27): the whole "being checked" sentence reads at the card's width; the bar says it short.
             D4: it comes after the question, which reads first under the heading (mock t1-lesson.png). */}
-        {step.assessment === 'withheld' && <p className="py-past" role="note" data-round="held"><span>{t.assessmentWithheld}</span></p>}
+        {!fullTest && heldNote}
         {introCard}
         {introLine ? introLineBox : introAgain}
         {!pinAnswer && flowAnswer}
+        {/* R1 (Relief 18 Nov 12:48): in a full test the choices come straight after the question, so they start in the first
+            screen at 1440x900 and 1366x768; the "not marked yet" note reads after them. */}
+        {fullTest && heldNote}
+        {/* R1: a full test's parts (you have, done when, how to check) read under its choices, as one-line rows. */}
+        {fullTest && <TaskParts parts={briefParts}/>}
         {!ladderInPanel && ladder}
       </section>
     </ZonePanel>
@@ -1284,7 +1300,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
 
   return (
     <ProseContext.Provider value={prose}>
-      <div ref={playerRef} className="py-player trace-player" data-flow={flowOn || undefined} data-layout={layout} data-kind={done ? undefined : step?.ask.kind} data-done={done || undefined} data-program={(!done && !flowOn && (!!program || !!runnerSteps)) || undefined} data-paper={(!done && !flowOn && step?.ask.kind === 'choice' && paperCards(step.ask)) || undefined} data-blocks={blocks} data-pane={panes && !flowOn ? pane : undefined}>
+      <div ref={playerRef} className="py-player trace-player" data-flow={flowOn || undefined} data-test={(flowOn && fullTest) || undefined} data-layout={layout} data-kind={done ? undefined : step?.ask.kind} data-done={done || undefined} data-program={(!done && !flowOn && (!!program || !!runnerSteps)) || undefined} data-paper={(!done && !flowOn && step?.ask.kind === 'choice' && paperCards(step.ask)) || undefined} data-blocks={blocks} data-pane={panes && !flowOn ? pane : undefined}>
         <InSlot to={props.topSlot ?? null}>{flowOn ? <header ref={lessonTopRef} className="py-header lf-steps-head" data-steps={doneBar.length}>
           {flowSteps}
           {!fullTest && saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}

@@ -15,6 +15,8 @@
 .lf-brief-part { min-width: 0; }
 .lf-brief-part dt { font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; color: var(--color-muted); }
 .lf-brief-part dd { margin: 0; font-family: var(--font-body); font-size: var(--type-body); line-height: var(--leading-body); overflow-wrap: anywhere; }
+/* Phrases: one unbroken run per phrase; a line wraps only at the spaces between them (R4, Thai never splits a word). */
+.lf-phrase { white-space: nowrap; }
 
 /* Buttons: words always, a picture beside them at most.
    Press (P1-d): down to .93 in 100 ms; on release it springs back over 450 ms, passing about 1.06 on the way
