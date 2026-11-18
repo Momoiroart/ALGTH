@@ -8,8 +8,11 @@ import type { PyVisibleCase } from '../pycode/types.ts';
 /** The phases in lesson order (the Owner 16 Oct: lesson shape 1-6 + challenge). A step id never names another phase. */
 export type PyPhase = 'predict' | 'learn' | 'practise' | 'fix' | 'write' | 'challenge';
 
+/** A source image, not executable code. Description conveys the depicted input without solving the question. */
+export interface PyMedia { src: string; width: number; height: number; alt: Copy; description: Copy }
+
 /** One choice. Every option has a note (shown after it is judged), so the notes do not single out the right one. */
-export interface PyOption { id: string; text?: Copy; code?: string; note: Copy }
+export interface PyOption { id: string; text?: Copy; code?: string; media?: PyMedia; note: Copy }
 
 export type PyAsk =
   /** output: pick what it prints · true: tick every true statement · program: pick the program · tile: fill the blank. */
@@ -39,6 +42,12 @@ export interface PyStep {
   prompt: Copy;
   /** B1: the task card (absent: the prompt is shown as it was). */
   task?: PyTask;
+  /** Printed reference only; never fed to a runner or treated as a replay. */
+  media?: PyMedia;
+  /** Additional printed references (for example the scene beside a script), in source order. */
+  additionalMedia?: readonly PyMedia[];
+  /** Source/key needs reconciliation. No checking, reveal, completion or points may be sent for this step. */
+  assessment?: 'withheld';
   /** The program the step is about (programs.json key), shown as code (a tile step shows its display copy with a gap). */
   program?: string;
   /** Step through this program in the line runner before answering (its trace is public: never a graded answer). */
@@ -62,10 +71,13 @@ export interface PyStep {
 
 export interface PyStepsLesson {
   format: 'py-steps';
+  /** Supplied test: free question navigation; no challenge/star gate or lesson-completion award. */
+  navigation?: 'full-test';
   id: string;
   module: string;
   order: number;
-  time: number;
+  /** Estimated minutes when known; supplied papers have no verified duration. */
+  time?: number;
   language: 'python' | 'blockly' | 'scratch';
   title: Copy;
   /** Wun's job for the lesson (the story line under the title). */

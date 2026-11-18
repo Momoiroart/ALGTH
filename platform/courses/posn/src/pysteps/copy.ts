@@ -3,6 +3,9 @@
 // the child types, buttons in quotes, ช่อง ____ for the gap, การ์ด for tiles.
 export const pyCopy = {
   en: {
+    staticReference: 'Printed question image — not a running program', mediaDetails: 'Read the image description',
+    test: { question: 'Question {n}', reference: 'Question reference', noImage: 'This question has no printed script or scene. Read the question and the five choices beside it.', have: 'The printed question, five choices, and any source pictures.', heldCheck: 'You can choose an answer and move to any question. This question is not marked yet.', doneWhen: 'Choose an answer, or leave it unanswered and return later.', stageNote: 'Pong stays with you while you read. Choose any question; his trail does not mark or complete this test.', next: 'Go to the next question', summary: 'Review my test', summaryTitle: 'Your test answers', summaryNote: 'You can return to any question. This test is not submitted as a completed lesson and awards no points.', counts: '{answered} of {total} questions have a choice. {held} questions are not marked yet.' },
+    assessmentWithheld: 'This question is being checked. You can read it, but answers are not marked and no points are awarded.',
     // The bar shows the phases a lesson has, then Done (PyStepsPlayer barSteps).
     phase: { predict: 'Predict', learn: 'Learn', practise: 'Practise', fix: 'Fix', write: 'Write', challenge: 'Challenge' }, doneStep: 'Done',
     stepsLabel: 'Lesson steps', stepOf: 'Step {n} of {total} · {name}', notNeeded: 'not needed',
@@ -143,6 +146,9 @@ export const pyCopy = {
     },
   },
   th: {
+    staticReference: 'ภาพจากโจทย์ — ไม่ใช่โปรแกรมที่กำลังรัน', mediaDetails: 'อ่านคำอธิบายภาพ',
+    test: { question: 'ข้อที่ {n}', reference: 'ภาพประกอบโจทย์', noImage: 'ข้อนี้ไม่มีภาพสคริปต์หรือฉากประกอบ อ่านโจทย์และตัวเลือกทั้งห้าข้อที่อยู่ข้างกันได้เลย', have: 'โจทย์ ตัวเลือกห้าข้อ และภาพประกอบจากข้อสอบ (ถ้ามี)', heldCheck: 'เลือกคำตอบและไปข้อไหนก็ได้ ข้อนี้ยังไม่ตรวจคำตอบ', doneWhen: 'เลือกคำตอบ หรือเว้นไว้แล้วกลับมาทำทีหลังก็ได้', stageNote: 'ป๋องอยู่เป็นเพื่อนตอนอ่านโจทย์ เลือกไปข้อไหนก็ได้ ทางเดินของป๋องไม่ใช้ตรวจคำตอบหรือตัดสินว่าทำแบบทดสอบผ่านแล้ว', next: 'ไปข้อถัดไป', summary: 'ทบทวนคำตอบทั้งชุด', summaryTitle: 'คำตอบในแบบทดสอบของเรา', summaryNote: 'กลับไปดูหรือแก้คำตอบได้ทุกข้อ แบบทดสอบนี้ยังไม่ส่งเป็นบทเรียนที่ผ่านและไม่คิดคะแนน', counts: 'เลือกคำตอบแล้ว {answered} จาก {total} ข้อ มี {held} ข้อที่ยังไม่ตรวจคำตอบ' },
+    assessmentWithheld: 'ข้อนี้กำลังตรวจสอบความถูกต้อง อ่านโจทย์ได้ แต่ยังไม่ตรวจคำตอบและไม่คิดคะแนน',
     phase: { predict: 'ทายก่อน', learn: 'เรียนรู้', practise: 'ฝึก', fix: 'แก้บั๊ก', write: 'เขียนโปรแกรม', challenge: 'โจทย์ท้าทาย' }, doneStep: 'เสร็จ',
     stepsLabel: 'ขั้นตอนบทเรียน', stepOf: 'ขั้นที่ {n} จาก {total} · {name}', notNeeded: 'ไม่ต้องทำ',
     mapLabel: 'แผนที่บทเรียน', mapQuestions: '{n} ข้อ', hardest: 'ยากสุด', mapLine: 'ขั้น {n}/{total} · {name} · ข้อ {q} จาก {k}',
