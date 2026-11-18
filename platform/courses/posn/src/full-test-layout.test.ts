@@ -14,6 +14,8 @@ vi.mock('./components/useMedia.ts', () => ({
 
 const { PyStepsPlayer, PIN_ANSWER } = await import('./PyStepsPlayer.tsx');
 const { syntheticMediaLesson } = await import('./synthetic-media.test-fixture.ts');
+const { ChoiceCard } = await import('./components/ChoiceCard.tsx');
+const { pyCopy } = await import('./pysteps/copy.ts');
 type Lesson = typeof syntheticMediaLesson;
 
 const ask = 'Which synthetic sprite moves first? ตัวละครสมมุติตัวไหนขยับก่อน';
@@ -38,24 +40,24 @@ describe('a full test on a wide screen (D4)', () => {
     expect(page(false, 'en')).toContain('lf-answer-pin');
   });
   // R1 (Relief 18 Nov 12:48): the choices come straight after the question so they start in the first screen.
-  it('reads the question first, then the choices, then the "not marked yet" note', () => {
+  // Round 3 #1 (Relief 18 Nov 14:03): no "being checked" note on the card; the dock and the How to check row say it.
+  it('reads the question first, then the choices, with no extra "not marked yet" note on the card', () => {
     for (const locale of ['en', 'th'] as const) {
       const html = page(true, locale);
       const prompt = html.indexOf('-prompt"');
       const answer = html.indexOf('class="lf-answer');
-      const held = html.indexOf('data-round="held"');
       expect(prompt).toBeGreaterThan(-1);
       expect(answer).toBeGreaterThan(prompt);
-      expect(held).toBeGreaterThan(answer);
+      expect(html).not.toContain('data-round="held"');
     }
   });
-  // R1: a full test's task parts (you have, done when...) read after the choices and the note, never inside the brief.
-  it('puts the task parts after the choices and the note, outside the brief', () => {
+  // R1: a full test's task parts (you have, done when...) read after the choices, never inside the brief.
+  it('puts the task parts after the choices, outside the brief', () => {
     for (const locale of ['en', 'th'] as const) {
       const html = page(true, locale);
       const brief = html.slice(html.indexOf('class="lf-brief"'), html.indexOf('</section>', html.indexOf('class="lf-brief"')));
       expect(brief).not.toContain('lf-brief-parts');
-      expect(html.indexOf('class="lf-brief-parts"')).toBeGreaterThan(html.indexOf('data-round="held"'));
+      expect(html.indexOf('class="lf-brief-parts"')).toBeGreaterThan(html.indexOf('class="lf-answer'));
     }
   });
   it('a practice lesson keeps its parts inside the brief', () => {
@@ -87,6 +89,17 @@ describe('a full test question with no picture (R3)', () => {
       const html = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: noMedia(), locale }));
       expect(html).toContain('class="py-test-empty"');
     }
+  });
+});
+
+// N1 (Relief 18 Nov 14:03): a Thai gloss on one card (invented here) dropped the Thai set to one card per row.
+describe('a full test pairs its cards as the English cards do (N1)', () => {
+  const ask = { kind: 'choice' as const, mode: 'output' as const, options: ['A', 'B', 'C', 'D', 'E'].map(id => ({ id, note: { en: '', th: '' },
+    text: id === 'E' ? { en: 'Runtime Error', th: 'Runtime Error (ข้อความสมมุติที่ยาวกว่าสิบแปดตัว)' } : { en: `out ${id}`, th: `out ${id}` } })) };
+  const card = (test: boolean) => renderToStaticMarkup(createElement(ChoiceCard, { id: 'q', ask: ask as never, picked: new Set<string>(), onPick: () => {}, notes: new Set<string>(), locale: 'th', t: pyCopy.th, disabled: false, test }));
+  it('keeps two to a row in Thai in a full test, and a lesson keeps its own rule', () => {
+    expect(card(true)).toContain('data-pairs="true"');
+    expect(card(false)).not.toContain('data-pairs');
   });
 });
 
@@ -126,6 +139,21 @@ describe('the full test sheet (R1-R3)', () => {
     expect(narrow).toContain('.lf-dock-side .lf-btn:has(.lf-btn-icon){flex:none;min-width:48px');
     expect(narrow).toMatch(/\.lf-btn-label\{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset\(50%\)/);
     expect(block).toContain('.lf-dock .lf-dock-status{min-width:14ch}');
+  });
+  // Round 3 (Relief 18 Nov 14:03): #1 compact part rows, N1 an odd last card spans the row, #3 the picture fills its
+  // column, #4 the empty state's icon a fixed size, #5 the tablet footer one row (note left, button right).
+  it('round 3: compact rows, a spanning last card, a full-width picture, a fixed empty icon and a one-row tablet footer', () => {
+    expect(block).toContain('.py-player[data-test] .lf-brief-parts{grid-template-columns:max-content minmax(0,1fr)');
+    expect(block).toContain('.py-player[data-test] .py-choice[data-pairs] li:last-child:nth-child(odd){grid-column:1/-1}');
+    expect(block).toContain('.py-player[data-test] .py-question-media img{width:100%');
+    expect(block).toContain('.py-player[data-test] .py-test-empty svg{flex:none;width:32px;height:32px}');
+    const tablet = block.slice(block.indexOf('@media (min-width:641px) and (max-width:1279px)'));
+    expect(tablet).toMatch(/kit-zone-foot>\.lf-dock\{display:flex;flex-wrap:nowrap/);
+    expect(tablet).toMatch(/lf-dock-status\{order:0;flex:1 1 0/);
+    // #1 at 1366x768: the short-desktop block tightens the rows and spacing so all four rows fit with nothing to scroll.
+    const short = block.slice(block.indexOf('@media (min-width:1280px) and (max-height:820px)'));
+    expect(short).toContain('.py-player[data-test] .lf-brief-parts{gap:2px;padding-top:2px}');
+    expect(short).toContain('.py-player[data-test] .kit-zone-body{padding-block:12px}');
   });
   it('uses tokens only for colour', () => {
     expect(block).not.toMatch(/#[0-9a-f]{3,8}\b/i);
