@@ -82,7 +82,7 @@ describe('Shell 1-row: the phone "Account settings" button for the admin bar', (
     expect(css).toContain('.account-menu-toggle{display:none}');
     expect(css).toContain('.account-menu-wrap,.account-menu{display:contents}');
     expect(css).toMatch(/@media\(max-width:639px\)\{\s*\.account-menu-wrap\{display:block;position:relative\}/);
-    expect(css).not.toMatch(/[​-‍⁠﻿]/);
+    expect(css).not.toMatch(/[\u200B-\u200D\u2060\uFEFF]/);
     expect(css).toContain('.app-topbar .account-menu[data-open] .account-password.active{border-color:var(--color-primary);background:var(--color-primary-soft);color:var(--color-primary)}');
     expect(css).toMatch(/@media\(max-width:1100px\)\{\s*\.account-menu-wrap\[data-roles\]\{display:block;position:relative\}/);
     expect(css).toContain('.account-menu-roles{display:none}');
