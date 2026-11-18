@@ -939,3 +939,70 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 [data-theme=dark] .py-output pre,[data-theme=dark] .py-run pre,[data-theme=dark] .py-console-preview{background:#25304a;color:#f8fafc}
 /* Dark theme: the answer field keeps its dark card but its words stay light and crisp (Owner 11 Nov: the text was too dark). */
 [data-theme=dark] .py-console textarea{background:#25304a;color:#f8fafc}
+
+/* HKICO full test (Relief 18 Nov 12:48, R1-R3). Scoped to a full test (data-test), so lessons keep their gated look.
+   R1: the question and its first choices share the first screen at 1440x900 and 1366x768, as in mock t1-lesson.png. The
+   task card lies flat in its zone (no card in a card, no second edge), the question reads at the zone's full width, the
+   brief parts are compact one-line rows (a chip and its words), and the dock is one row. */
+.py-player[data-test] .lf-brief{gap:8px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.py-player[data-test] .lf-brief-do{max-width:none;font-size:var(--type-h3);text-wrap:pretty}
+.py-player[data-test] .lf-brief-parts{grid-template-columns:max-content minmax(0,1fr);gap:6px;padding-top:8px}
+.py-player[data-test] .lf-brief-part{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;column-gap:12px;padding:4px 12px 4px 4px;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-background)}
+.py-player[data-test] .lf-brief-part dt{justify-self:start;padding:2px 10px;border-radius:var(--radius-chip);background:var(--color-primary-soft);color:var(--color-primary);font-weight:700;white-space:nowrap}
+.py-player[data-test] .lf-brief-part dd{min-width:0}
+.py-player[data-test] .lf-brief-part:lang(th) dd,:lang(th) .py-player[data-test] .lf-brief-part dd{overflow-wrap:normal}
+/* R3: a question with no picture fills its zone with a calm empty state, centred, instead of one line over an empty column. */
+.py-player[data-test] .py-test-empty{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;height:100%;min-height:160px;margin:0;color:var(--color-muted);text-align:center}
+.py-player[data-test] .py-test-empty p{margin:0;max-width:34ch;font-size:var(--type-body);font-weight:700;line-height:var(--leading-body)}
+@media (min-width:1280px){
+  /* R1: the task zone is the widest, so the question wraps at its width and the choices start sooner. */
+  .py-player[data-test] .kit-workspace:not([data-wide-trace]):not([data-no-trace]){grid-template-columns:minmax(280px,.9fr) minmax(440px,1.5fr) minmax(280px,.85fr)}
+  /* R3: every zone is a full-height panel (mock left zone), not a short card over an empty column. */
+  .py-player[data-test] .kit-workspace{align-items:stretch}
+  .py-player[data-test] .kit-workspace-zone>.kit-zone{flex:1 1 auto}
+  /* R1: one dock row: the short status beside the main button, not a row of its own over it. */
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock .lf-dock-status{order:0;flex:1 1 0;min-width:0;text-align:start;text-wrap:balance}
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock :is(.trace-btn,.lf-btn)[data-main-action]{flex:0 0 auto}
+  /* Picture answers stand two to a row, so five of them take three rows, not five. */
+  .py-player[data-test] .py-choice:has(.py-option-media) ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media (max-width:1279px){
+  /* Below 1280 the zones stack; a question with no picture says so in one short row, not a tall empty box. */
+  .py-player[data-test] .py-test-empty{flex-direction:row;height:auto;min-height:0;padding:4px 0}
+}
+/* R2: one phone footer at 375 and 390, in both languages: the status line on its own row, centred, over Back and a
+   full-width main button (it sat beside the button at 390 and over it at 375 EN). */
+@media (max-width:640px){
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock .lf-dock-status{order:-1;flex:1 0 100%;min-width:0;text-align:center;text-wrap:balance}
+  .py-player[data-test] .lf-brief-parts{grid-template-columns:minmax(0,1fr)}
+  .py-player[data-test] .lf-brief-part{grid-template-columns:minmax(0,1fr);row-gap:2px;padding:6px 10px}
+}
+/* R1 at 1366x768: on a short laptop screen the "What to do" chip is read out but not drawn (the heading already says
+   "Question 1"), so the choices start in the first screen. */
+@media (min-width:1280px) and (max-height:820px){
+  .py-player[data-test] .lf-brief-label{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .py-player[data-test] .lf-step-body>*+*{margin-top:12px}
+}
+/* R1 dock with a side button (question 2 on, "Go back one step"): the side button takes only its words' width, so the
+   status keeps room for one or two lines beside it (it was squeezed to four one-word lines at 1440x900). */
+@media (min-width:1280px){
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock .lf-dock-side :is(.trace-btn,.lf-btn){flex:0 0 auto}
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock .lf-dock-status{min-width:14ch}
+}
+/* Up to 1599 px the task zone is too narrow for Back's words, the status and the main button on one row (1440x900 EN
+   wrapped the main button to a row of its own), so Back keeps its arrow and its name for screen readers, as it already
+   does at 1366x768 and on a phone. */
+@media (min-width:1280px) and (max-width:1599px){
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock .lf-dock-side .lf-btn:has(.lf-btn-icon){flex:none;min-width:48px;padding-inline:12px}
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock .lf-dock-side .lf-btn:has(.lf-btn-icon) .lf-btn-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+/* R3: the stage zone is a full-height panel too. From 1280 a lesson's stage is only as tall as its picture
+   (lessonFlow.css), so in a full test Pong's card ended near 640 px at 1366x768 while the other zones reached the foot. */
+@media (min-width:1280px){
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-workspace-zone[data-zone=stage]>.lf-stage{flex:1 1 auto}
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-workspace-zone[data-zone=stage]>.lf-stage>.kit-stage{flex:1 1 auto;height:auto}
+}
+/* R4: a picture choice puts its radio and letter on a top row and gives the picture and its words the card's full width.
+   The words sat in a column beside the radio, so a Thai line broke inside a compound word (1366x768 TH, question 4). */
+.py-player[data-test] .py-choice:has(.py-option-media) label{flex-wrap:wrap;align-items:center;row-gap:4px}
+.py-player[data-test] .py-choice label>.py-option-media{flex:1 0 100%;min-width:0}

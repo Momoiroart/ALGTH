@@ -1,6 +1,6 @@
 /** Shared visual primitives will be exported here as the platform develops. */
-export { ActionDock, DockButton, StepHeading, TaskBrief } from './lessonFlow';
-export type { ActionDockProps, DockButtonProps, StepHeadingProps, TaskBriefPart, TaskBriefProps } from './lessonFlow';
+export { ActionDock, DockButton, Phrases, StepHeading, TaskBrief, TaskParts } from './lessonFlow';
+export type { ActionDockProps, DockButtonProps, PhrasesProps, StepHeadingProps, TaskBriefPart, TaskBriefProps, TaskPartsProps } from './lessonFlow';
 export { BadgeTile, ProgressRoute } from './progress';
 export type { BadgeTileProps, ProgressRouteProps, RouteStop, StopState } from './progress';
 // Lantern Isles kit (PLAN_NOW sec 8): S + P1 pieces. Each piece imports its own sheet; tokens.css comes from the app.

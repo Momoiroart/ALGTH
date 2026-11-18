@@ -38,7 +38,30 @@ const measure = () => page.evaluate(() => {
   const dock = q('.lf-dock'); const held = q('[data-round="held"]');
   const ctl = [...document.querySelectorAll('button, a[href], select, summary, input[type=radio]')].filter(vis);
   const small = ctl.map(e => ({ t: (e.innerText || e.getAttribute('aria-label') || '').replace(/\s+/g, ' ').trim().slice(0, 24), ...R(e) })).filter(c => c.h < 44 || c.w < 44);
+  // R1 (Relief 12:48): the first choice card starts in the first screen, above every clip box, "More below" and the dock.
+  const first = [...document.querySelectorAll('.lf-answer .py-choice li, .lf-answer label')].filter(vis)[0];
+  let firstChoice = null;
+  if (first) {
+    const top = first.getBoundingClientRect().top; let limit = innerHeight;
+    for (let el = first.parentElement; el && el !== document.body; el = el.parentElement) { if (getComputedStyle(el).overflowY === 'visible') continue; limit = Math.min(limit, el.getBoundingClientRect().bottom); }
+    const more = first.closest('.kit-zone-scroll')?.querySelector(':scope > .kit-zone-more'); if (more && !more.hidden && vis(more)) limit = Math.min(limit, more.getBoundingClientRect().top);
+    if (dock) limit = Math.min(limit, dock.getBoundingClientRect().top);
+    firstChoice = { top: Math.round(top), limit: Math.round(limit), inFirstScreen: top + 24 < limit, choices: [...document.querySelectorAll('.lf-answer .py-choice li')].filter(vis).map(e => Math.round(e.getBoundingClientRect().bottom)) };
+  }
+  // R1: no box inside the task zone scrolls on its own (the zone body is the one scroller).
+  const taskZone = [...document.querySelectorAll('.kit-zone')].find(z => z.querySelector('.lf-brief'));
+  const nested = taskZone ? [...taskZone.querySelectorAll('*')].filter(e => { const s = getComputedStyle(e); return /auto|scroll/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 1; }).map(e => `${e.className}`.slice(0, 40)) : [];
+  // R2: dock rows (distinct tops of the status line and buttons).
+  const dockParts = dock ? [...dock.querySelectorAll('.lf-dock-status, button, a')].filter(vis).map(e => Math.round(e.getBoundingClientRect().top)) : [];
+  const dockRows = new Set(dockParts.map(t => Math.round(t / 12))).size;
+  // R4: no phrase run spills out of its line box (a run that would split is kept whole, so it must fit).
+  const spill = [...document.querySelectorAll('.lf-phrase')].filter(vis).filter(e => { const p = e.parentElement.getBoundingClientRect(); const r = e.getBoundingClientRect(); return r.right > p.right + 1 || r.left < p.left - 1; }).length;
+  // Picture options load (Set 7 EN 1920: empty edges).
+  const imgs = [...document.querySelectorAll('.py-option-media img')].map(i => i.complete && i.naturalWidth > 0);
   return {
+    firstChoice, nested, dockRows, spill, imgs,
+    // R3: the bottom edge of each workspace zone's panel (trace, task, stage); full height = all equal.
+    zoneBottoms: [...document.querySelectorAll('.kit-workspace-zone')].filter(vis).map(z => { const k = z.querySelector(':scope > .kit-zone, :scope > .lf-stage > .kit-stage'); return k ? Math.round(k.getBoundingClientRect().bottom) : null; }),
     doc: { scrollW: document.documentElement.scrollWidth, vw: document.documentElement.clientWidth, scrollH: document.documentElement.scrollHeight, vh: innerHeight },
     bar: R(q('.kit-topbar')), stepper, overlaps, stepNodes: [...document.querySelectorAll('.kit-step-node')].filter(vis).length,
     zones: [...document.querySelectorAll('.kit-zone')].filter(vis).map(z => ({ t: z.querySelector('h2')?.textContent?.trim().slice(0, 18), ...R(z) })),
@@ -53,11 +76,17 @@ for (const v of VIEWS) {
   await page.setViewportSize({ width: v.w, height: v.h });
   await page.goto(`${BASE}/synthetic-hkico-test.html?lang=${v.lang}`);
   await page.waitForTimeout(2500);
-  if (STEP > 1) { await page.locator('.kit-step-node').nth(STEP - 1).click().catch(() => undefined); await page.waitForTimeout(1200); }
+  if (STEP > 1) {
+    const node = page.locator('.kit-step-node').nth(STEP - 1);
+    if (await node.isVisible().catch(() => false)) await node.click();
+    // A phone shows no step nodes: walk forward with the main button instead.
+    else for (let i = 1; i < STEP; i++) { await page.locator('.lf-dock [data-main-action]').click(); await page.waitForTimeout(500); }
+    await page.waitForTimeout(1200);
+  }
   const m = await measure();
   await page.screenshot({ path: `${OUT}/${v.name}${STEP > 1 ? `-q${STEP}` : ''}.png` });
   results[v.name] = m;
-  console.log(v.name, JSON.stringify({ doc: m.doc, overlaps: m.overlaps, stepper: m.stepper, nodes: m.stepNodes, prompt: m.promptShown, lines: m.lines.slice(0, 2), dock: m.dock?.h, share: m.dockShare, status: m.dockStatus, more: m.moreVisible, small: m.small.length }));
+  console.log(v.name, JSON.stringify({ first: m.firstChoice && { top: m.firstChoice.top, limit: m.firstChoice.limit, ok: m.firstChoice.inFirstScreen }, nested: m.nested, rows: m.dockRows, spill: m.spill, imgs: m.imgs.length ? `${m.imgs.filter(Boolean).length}/${m.imgs.length}` : '-', zones: m.zones.map(z => z.h), zb: m.zoneBottoms, doc: m.doc, overlaps: m.overlaps, stepper: m.stepper, nodes: m.stepNodes, prompt: m.promptShown, lines: m.lines.slice(0, 2), dock: m.dock?.h, share: m.dockShare, status: m.dockStatus, more: m.moreVisible, small: m.small.length }));
 }
 if (process.env.LOADING) {
   for (const lang of ['th', 'en']) for (const [w, h] of [[1440, 900], [375, 812]]) {

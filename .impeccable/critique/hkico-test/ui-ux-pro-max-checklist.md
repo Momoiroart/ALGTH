@@ -1,19 +1,21 @@
-# UI/UX Pro Max checklist: HKICO full test after D1-D5 (synthetic, not live)
+# UI/UX Pro Max checklist: HKICO full test after R1-R4 (synthetic, not live)
 
-Source of numbers: `capture/shots/measure.json` (capture.mjs) unless marked "read off the picture" or "not checked".
+The numbers come from `capture/shots/measure.json` (question 1) and `measure-q4.json` (question 4), both written by
+capture.mjs, unless a row is marked "read off the picture" or "not checked".
 
 | Check | Result | Evidence |
 |---|---|---|
-| No horizontal scroll | PASS | scrollWidth = viewport width on all 12 views and the 4 closed views |
-| Fixed bars do not cover content | PASS | stepper overlaps 0 bar items on 12 views; dock 7-14% of the height |
-| Touch targets (48 px learners) | PASS with note | Back on closed card 48 px; 5 items under 44 px per view are native 13x13 radio dots inside choice labels (label is the target, about 58 px, read off the picture) |
-| Thai line height >= 1.5 (body 1.6-1.8) | PASS | Thai exam line 30.6 px on h3 size = 1.7 |
-| No tight Thai letter spacing, Thai not in mono | PASS | computed family = Nunito stack (Sarabun for Thai glyphs); exam-lines.test.ts |
-| i18n: no hard-coded strings | PASS | new copy in student.en.ts / student.th.ts and pysteps/copy.ts (EN + TH) |
-| Loading feedback | PASS | loading card with OrbitalLoader + Back; no "Saved" before ready (RestrictedTestPlayer.test.ts) |
-| Escape route | PASS | Back to class on closed and loading cards; exit chevron in the bar |
-| Content priority on phone | PASS with note | phone mock order (trace, task, stage); question one scroll below the picture |
-| Colour tokens only | PASS | no raw hex added in product CSS (harness SVG fills are capture-only, not committed to product) |
-| Contrast | not checked by tool this round | tokens unchanged from the gated kit |
-| Reduced motion | not changed | stepper fold adds no motion; existing kit motion rules stand |
-| Keyboard focus | not checked in browser | stepper nodes and Back are native buttons/links |
+| Content priority: choices in the first screen (R1) | PASS on desktop | First choice top / limit: 1920 402/929 (TH) and 402/990 (EN); 1440 461/749; 1366 413/617. Same at q4. |
+| Nested scroll regions (`scroll-behavior`) | PASS | No box scrolls on its own inside the task zone, on any view; the zone body is the one scroller. |
+| No horizontal scroll | PASS | scrollWidth = viewport width on all 12 views at q1 and q4, and on the 4 closed views. |
+| Consistent footer (R2) | PASS | Every phone view has the status line over the buttons; dock 91-92 px. The 375 TH q4 bucket count of 3 was checked on the picture: same footer. |
+| Full-height panels (R3) | PASS | Zone bottoms are equal: 1064 x3 at 1920, 884 x3 at 1440, 752 x3 at 1366. |
+| Thai wrapping, no mid-word break (R4) | PASS | `.lf-phrase` spill is 0 on every view. Closed TH 1440 and 375 pictures checked by eye: breaks only between phrases. |
+| Images load, space reserved | PASS | Picture options load 5/5 on every q4 view. |
+| Touch targets (48 px learners) | PASS with note | Back and main buttons are 48 px. The 5 items under 44 px are native radio dots inside full-card labels (the label is the target). |
+| Thai line height >= 1.5 | PASS | Thai exam line 30.6 px at 18 px = 1.7. |
+| i18n: no hard-coded strings | PASS | New copy is in pysteps/copy.ts (EN + TH). `lessonFlow.test` checks the kit holds no copy of its own. |
+| Colour tokens only | PASS | The full-test CSS block has no raw hex (full-test-layout.test); the lesson-flow sheet has no raw colour (lessonFlow.test). |
+| Focus states | PASS with note | Every control keeps its focus ring. The heading's programmatic-focus ring shows at load (see critique). |
+| Contrast | not checked by tool this round | Tokens are unchanged from the gated kit. |
+| Reduced motion | not changed | No motion was added this round. |
