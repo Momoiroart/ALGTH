@@ -6,9 +6,12 @@ import { syntheticMediaLesson } from '../../../../../../courses/posn/src/synthet
 const scope = { lessonId:'11111111-1111-4111-8111-111111111111', classId:'22222222-2222-4222-8222-222222222222', courseVersionId:'33333333-3333-4333-8333-333333333333' };
 const payload = () => {
  const lesson = structuredClone(syntheticMediaLesson); lesson.navigation='full-test';
- for (const step of lesson.steps) { step.assessment='withheld'; step.source={en:'Synthetic source',th:'Synthetic source'}; step.media!.src='m-1'; }
+ lesson.hints=[{en:'',th:''},{en:'',th:''}]; lesson.recap={en:'',th:''}; lesson.trap={...lesson.trap,trap:{en:'',th:''},rule:{en:'',th:''}};
+ for (const step of lesson.steps) { step.assessment='withheld'; step.source={en:'Synthetic source',th:'Synthetic source'}; step.media!.src='m-1'; if (step.ask.kind==='choice') for (const o of step.ask.options) o.note={en:'',th:''}; }
  return { schemaVersion:1, lesson };
 };
+type Payload = ReturnType<typeof payload>;
+const choiceOption = (v: Payload) => { const ask=v.lesson.steps[0]!.ask; if (ask.kind!=='choice') throw Error('fixture'); return ask.options[0]!; };
 const json = (value: unknown) => new Response(JSON.stringify(value), { headers:{'content-type':'application/json'} });
 const image = () => new Response(new Blob(['RIFF0000WEBPsynthetic'],{type:'image/webp'}),{headers:{'content-type':'image/webp'}});
 const urls = () => ({ createObjectURL:vi.fn(()=>'blob:synthetic'), revokeObjectURL:vi.fn() });
@@ -55,6 +58,19 @@ describe('restricted lesson transport',()=>{
   const v=payload(); v.lesson.steps[0]!.assessment=undefined; expect(()=>readRestrictedPayload(v,v.lesson.id)).toThrow();
   expect(()=>readRestrictedPayload(payload(),'other')).toThrow();
   expect(()=>readRestrictedPayload({...payload(),answerKey:'never'},v.lesson.id)).toThrow();
+ });
+ // Relief 82565 FIX 1: notes, hints, recap and trap explain answers; the server must never deliver them.
+ it('accepts the fixture only with every answer-explaining field empty',()=>{const v=payload(); expect(readRestrictedPayload(v,v.lesson.id).steps.length).toBe(v.lesson.steps.length);});
+ it.each<[string,(v:Payload)=>void]>([
+  ['option note EN',v=>{choiceOption(v).note={en:'Synthetic explanation',th:''};}],
+  ['option note TH',v=>{choiceOption(v).note={en:'',th:'คำอธิบายทดสอบ'};}],
+  ['first hint',v=>{v.lesson.hints=[{en:'Synthetic hint',th:''},v.lesson.hints[1]];}],
+  ['second hint',v=>{v.lesson.hints=[v.lesson.hints[0],{en:'',th:'คำใบ้ทดสอบ'}];}],
+  ['recap',v=>{v.lesson.recap={en:'Synthetic recap',th:''};}],
+  ['trap.trap',v=>{v.lesson.trap.trap={en:'Synthetic trap',th:''};}],
+  ['trap.rule',v=>{v.lesson.trap.rule={en:'',th:'กฎทดสอบ'};}],
+ ])('refuses a payload carrying a non-empty %s',(_name,mutate)=>{
+  const v=payload(); mutate(v); expect(()=>readRestrictedPayload(v,v.lesson.id)).toThrow('restricted_payload');
  });
  it('revokes blobs if cancellation happens at URL creation',async()=>{
   const value=payload(); const abort=new AbortController(); const u=urls(); u.createObjectURL.mockImplementation(()=>{abort.abort();return 'blob:synthetic';});
