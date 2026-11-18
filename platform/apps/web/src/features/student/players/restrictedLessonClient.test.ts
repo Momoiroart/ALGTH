@@ -30,9 +30,26 @@ describe('restricted lesson transport',()=>{
   const download=vi.fn(async request=>request.resource==='lesson'?json(value):request.mediaId==='m-1'?image():new Response(null,{status:403})); const u=urls();
   await expect(loadRestrictedLesson(scope,value.lesson.id,new AbortController().signal,download,u as unknown as typeof URL)).rejects.toThrow(); expect(u.revokeObjectURL).toHaveBeenCalledWith('blob:synthetic');
  });
- it.each([401,403,404,500])('does not process failed JSON HTTP %s',async status=>{
-  const download=vi.fn(async()=>new Response(null,{status}));
+ it.each([[401,'authentication_required'],[403,'lesson_unavailable'],[404,'not_found'],[500,'internal'],[503,'unavailable']])('does not process failed JSON HTTP %s (%s) or pass its detail on',async(status,code)=>{
+  const download=vi.fn(async()=>new Response(JSON.stringify({error:code,detail:'synthetic server detail'}),{status,headers:{'content-type':'application/json'}}));
+  const failure=await loadRestrictedLesson(scope,'synthetic',new AbortController().signal,download).then(()=>undefined,(e:Error)=>e);
+  expect(failure?.message).toBe('restricted_unavailable'); expect(download).toHaveBeenCalledTimes(1);
+ });
+ // Owner 18 Nov 10:06: a missing hosted function, storage object or scope fails closed (the player shows "not open yet").
+ it('fails closed with no hosted backend or scope, before any request',async()=>{
+  await expect(loadRestrictedLesson(scope,'synthetic',new AbortController().signal)).rejects.toThrow('restricted_unavailable');
+  const download=vi.fn(async()=>json(payload()));
+  await expect(loadRestrictedLesson({...scope,courseVersionId:''},'synthetic',new AbortController().signal,download)).rejects.toThrow('restricted_unavailable'); expect(download).not.toHaveBeenCalled();
+ });
+ it.each([['network failure',()=>Promise.reject(new TypeError('synthetic offline'))],['HTML fallback page',async()=>new Response('<html>synthetic</html>',{headers:{'content-type':'text/html'}})]])('fails closed when the hosted function is missing: %s',async(_name,reply)=>{
+  const download=vi.fn(reply as () => Promise<Response>);
   await expect(loadRestrictedLesson(scope,'synthetic',new AbortController().signal,download)).rejects.toThrow(); expect(download).toHaveBeenCalledTimes(1);
+ });
+ it.each([['missing object',()=>new Response(null,{status:404})],['wrong type',()=>new Response('synthetic',{headers:{'content-type':'text/plain'}})]])('fails closed and cleans up when hosted storage is missing: %s',async(_name,reply)=>{
+  const value=payload(); value.lesson.steps[1]!.media={...value.lesson.steps[1]!.media!,src:'m-2'};
+  const download=vi.fn(async(request)=>request.resource==='lesson'?json(value):request.mediaId==='m-1'?image():reply()); const u=urls();
+  await expect(loadRestrictedLesson(scope,value.lesson.id,new AbortController().signal,download,u as unknown as typeof URL)).rejects.toThrow('restricted_unavailable');
+  expect(u.revokeObjectURL).toHaveBeenCalledWith('blob:synthetic');
  });
  it('rejects grading/execution payload and wrong lesson identity',()=>{
   const v=payload(); v.lesson.steps[0]!.assessment=undefined; expect(()=>readRestrictedPayload(v,v.lesson.id)).toThrow();
