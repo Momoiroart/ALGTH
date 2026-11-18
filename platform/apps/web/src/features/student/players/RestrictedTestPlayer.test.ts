@@ -5,7 +5,8 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterAll, afterEach, describe, expect, it, vi } from 'vitest';
 import type { PlayerProps } from '../players';
 import type { PyStepsLesson } from '@algorithmics/posn';
-const f=vi.hoisted(()=>({ actor:'synthetic-user', roles:['student'], load:vi.fn(), player:vi.fn() }));
+const f=vi.hoisted(()=>({ actor:'synthetic-user', roles:['student'], load:vi.fn(), player:vi.fn(), marking:vi.fn((..._args:unknown[])=>Promise.reject(Error('restricted_unavailable'))) }));
+vi.mock('./restrictedTestMarking',()=>({loadTestMarking:f.marking}));
 vi.mock('../../auth/AuthProvider',()=>({useAuth:()=>({session:{user:{id:f.actor}},roles:f.roles})}));
 vi.mock('../copy',()=>({useStudentCopy:()=>({restrictedLoading:'Loading synthetic',restrictedUnavailable:'Unavailable synthetic',restrictedClosedTitle:'Closed synthetic',restrictedBack:'Back synthetic'})}));
 vi.mock('../LearnerLink',()=>({LearnerLink:({to,children,...rest}:{to:string;children?:unknown})=>createElement('a',{...rest,href:to},children as never)}));
@@ -94,6 +95,29 @@ describe('restricted player boundary',()=>{
   await render({...props(),restrictedContext:{lessonId:'f1800000-0000-4000-8000-000000000006',classId:'',pending:false}});
   expect((f.load.mock.lastCall![0] as {classId:string}).classId).toBe('');
   expect(find(el=>el.getAttribute('data-state')==='closed')).not.toBeNull();expect(find(el=>el.getAttribute('data-testid')==='protected-content')).toBeNull();
+ });
+ // Scored tests (OWNER APPROVAL 18 Nov 23:12): the marking passes through only when it covers every question.
+ it('passes the server marking when its question count matches the lesson, for this lesson and class',async()=>{
+  const twoSteps={steps:[{},{}]} as unknown as PyStepsLesson;
+  const marking={state:{round:1,finished:false,score:null,total:2,best:null,answers:[]},check:vi.fn(),finish:vi.fn(),restart:vi.fn()};
+  f.load.mockResolvedValueOnce({lesson:twoSteps,dispose:vi.fn()});f.marking.mockResolvedValueOnce(marking as never);await render(props());
+  expect(f.marking.mock.lastCall![0]).toEqual({lessonId:'f1800000-0000-4000-8000-000000000006',classId:'22222222-2222-4222-8222-222222222222'});
+  expect((f.player.mock.lastCall![0] as {marking?:unknown}).marking).toBe(marking);
+ });
+ it('opens unscored when the marking fails or covers a different number of questions',async()=>{
+  const twoSteps={steps:[{},{}]} as unknown as PyStepsLesson;
+  f.load.mockResolvedValueOnce({lesson:twoSteps,dispose:vi.fn()});await render(props());
+  expect(find(el=>el.getAttribute('data-testid')==='protected-content')).not.toBeNull();
+  expect((f.player.mock.lastCall![0] as {marking?:unknown}).marking).toBeUndefined();
+  await act(async()=>root?.unmount());root=undefined;
+  const short={state:{round:1,finished:false,score:null,total:3,best:null,answers:[]},check:vi.fn(),finish:vi.fn(),restart:vi.fn()};
+  f.load.mockResolvedValueOnce({lesson:twoSteps,dispose:vi.fn()});f.marking.mockResolvedValueOnce(short as never);await render(props());
+  expect((f.player.mock.lastCall![0] as {marking?:unknown}).marking).toBeUndefined();
+ });
+ it('never asks for marking for an adult or a pending class',async()=>{
+  f.roles=['teacher'];await render(props());
+  await render({...props(),restrictedContext:{lessonId:'f1800000-0000-4000-8000-000000000006',classId:'',pending:true}});
+  expect(f.marking).not.toHaveBeenCalled();
  });
  it('real TH+EN copy names the closed card and the way back',()=>{
   expect(studentEn.restrictedBack).toBe('Back to class');expect(studentTh.restrictedBack).toContain('ห้องเรียน');

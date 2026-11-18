@@ -54,9 +54,9 @@ export function parseKeyText(text) {
  return checkKeys(keys);
 }
 
-// PyMuPDF (pymupdf) text, read in memory only. -I keeps Python from loading code beside the paper.
+// PyMuPDF (pymupdf) text, read in memory only. -P -E keep Python from loading code beside the paper or from PYTHON* settings (-I would also drop the user site where pymupdf is installed).
 const PDF_TEXT = 'import sys,pymupdf\nd=pymupdf.open(sys.argv[1])\nsys.stdout.buffer.write("\\n".join(p.get_text() for p in d).encode("utf-8"))';
-export const pdfText = file => execFileSync('python', ['-I', '-c', PDF_TEXT, file], { maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }).toString('utf8');
+export const pdfText = file => execFileSync('python', ['-P', '-E', '-c', PDF_TEXT, file], { maxBuffer: 16 * 1024 * 1024, stdio: ['ignore', 'pipe', 'ignore'] }).toString('utf8');
 
 export async function readKeyFile(file, { extract = pdfText } = {}) {
  const kind = extname(file).toLowerCase();

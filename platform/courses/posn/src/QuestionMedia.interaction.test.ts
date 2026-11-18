@@ -10,7 +10,8 @@ vi.mock('./pycode/runtime/client.ts', () => ({ runPython: vi.fn() }));
 vi.mock('./blocks/engine.tsx', async () => {
   const { createElement } = await import('react');
   const editor = () => createElement('div', { 'data-testid': 'synthetic-editor' });
-  return { ScratchCodeTask: editor, BlocklyCodeTask: editor };
+  // A full test also offers the free Try-it playground (Owner 18 Nov 23:12); it is a stub here.
+  return { ScratchCodeTask: editor, BlocklyCodeTask: editor, BlockSandbox: () => createElement('div', { 'data-testid': 'synthetic-sandbox' }) };
 });
 import { PyStepsPlayer, type PyStepsPlayerProps, type StepVerdict } from './PyStepsPlayer.tsx';
 import { syntheticMediaLesson as hkicoScratchSet6Sample } from './synthetic-media.test-fixture.ts';
