@@ -155,6 +155,17 @@ describe('the full test sheet (R1-R3)', () => {
     expect(short).toContain('.py-player[data-test] .lf-brief-parts{gap:2px;padding-top:2px}');
     expect(short).toContain('.py-player[data-test] .kit-zone-body{padding-block:12px}');
   });
+  // Round 4 F1 (Relief 18 Nov 16:20): below 1280 a keyboard-focused choice card clears the fixed dock's measured height.
+  it('round 4 F1: a focused choice card keeps the fixed dock\'s measured height clear below it, below 1280 only', () => {
+    const below = block.slice(block.indexOf('@media (max-width:1279px)'));
+    const rule = '.py-player[data-test] .py-choice li{scroll-margin-top:calc(var(--py-bar-foot,0px) + 8px);scroll-margin-bottom:calc(var(--kit-dock-h,120px) + 12px)}';
+    expect(below.slice(0, below.indexOf('\n}'))).toContain(rule);
+    expect(below.slice(0, below.indexOf('\n}'))).toContain('.py-player[data-test] .py-choice :is(input,button){scroll-margin-bottom:calc(var(--kit-dock-h,120px) + 12px)}');
+    expect(block.indexOf(rule)).toBe(block.lastIndexOf(rule));
+    // showCard still brings the whole card (its li) into view, so the card's margin is the one that counts.
+    const choiceCard = readFileSync(new URL('./components/ChoiceCard.tsx', import.meta.url), 'utf8');
+    expect(choiceCard).toContain("event.currentTarget.closest?.('li')?.scrollIntoView?.({ block: 'nearest' })");
+  });
   it('uses tokens only for colour', () => {
     expect(block).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   });

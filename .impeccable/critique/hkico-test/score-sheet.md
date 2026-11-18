@@ -110,3 +110,30 @@ No row is under 90. Not captured this round: 1440x900 empty (the empty state is 
 - q4 desktop: picture choices C-E and the task rows sit below "More below".
 - 768 q4 capture lands on Q20 (harness quirk); picture choices are 1 column at 768.
 - Phone task rows wrap to 2 lines (64 px); fix 1 named 1366 and 1440 only.
+
+## Round 4 F1: focus not obscured by the fixed dock (Relief 18 Nov 16:20)
+
+What was wrong (written first): below 1280 a keyboard-focused choice card could end under the fixed dock (Relief: Set 6 Q1 EN 768x1024 choice E, Set 7 Q1 EN 390x844 choice B). The cause: `showCard` scrolls the card's `li` into view with `block: 'nearest'`, and nothing reserved the dock's height under it.
+Fix: below 1280 only, in a full test, each choice card (and its input) keeps `scroll-margin-bottom: var(--kit-dock-h) + 12px`, where `--kit-dock-h` is the dock's measured height (LessonWorkspace). The card's top margin matches the input's. No layout change.
+
+Check: `capture/focus.mjs` on the synthetic harness. Tab into the choices from the top of the page, ArrowDown A to E, then Shift+Tab back in from the dock; 800 ms settle after each move; card bottom <= dock top, and the points at the input centre and at the card's bottom edge both hit the card.
+
+| View | Mock | Live picture | What is wrong | Focus moves | Min clear | Score |
+|---|---|---|---|---|---|---|
+| 768x1024 TH q1 text | t1-lesson-phone.png | capture/r4/768x1024-th-q1-focus-last.png | nothing new | 6/6 clear | 347 px | 91 |
+| 768x1024 EN q1 text | t1-lesson-phone.png | capture/r4/768x1024-en-q1-focus-last.png | nothing new | 6/6 | 347 px | 91 |
+| 768x1024 TH q4 pictures | t1-lesson-phone.png | capture/r4/768x1024-th-q4-focus-last.png | picture choices 1 column (open, earlier) | 6/6 | 12 px | 90 |
+| 768x1024 EN q4 pictures | t1-lesson-phone.png | capture/r4/768x1024-en-q4-focus-last.png | as above | 6/6 | 12 px | 90 |
+| 390x844 TH q1 | t1-lesson-phone.png | capture/r4/390x844-th-q1-focus-last.png | nothing new | 6/6 | 121 px | 91 |
+| 390x844 EN q1 | t1-lesson-phone.png | capture/r4/390x844-en-q1-focus-last.png | nothing new | 6/6 | 121 px | 91 |
+| 390x844 TH q4 | t1-lesson-phone.png | capture/r4/390x844-th-q4-focus-last.png | nothing new | 6/6 | 12 px | 91 |
+| 390x844 EN q4 | t1-lesson-phone.png | capture/r4/390x844-en-q4-focus-last.png | nothing new | 6/6 | 12 px | 91 |
+| 375x812 TH q1 | t1-lesson-phone.png | capture/r4/375x812-th-q1-focus-last.png | nothing new | 6/6 | 105 px | 91 |
+| 375x812 EN q1 | t1-lesson-phone.png | capture/r4/375x812-en-q1-focus-last.png | nothing new | 6/6 | 105 px | 91 |
+| 375x812 TH q4 | t1-lesson-phone.png | capture/r4/375x812-th-q4-focus-last.png | nothing new | 6/6 | 12 px | 91 |
+| 375x812 EN q4 | t1-lesson-phone.png | capture/r4/375x812-en-q4-focus-last.png | nothing new | 6/6 | 12 px | 91 |
+
+- Thai gloss (`?gloss=1`, q1, the long option E) at 768/390/375 TH and EN: 6/6 clear on each view, min clear 76 px (capture/r4/gloss/).
+- The check catches the defect: with the margin switched off (`BASELINE=1`, capture/r4probe/, not committed) 12 moves fail on q4 at every size (card bottom 66 to 113 px under the dock top, bottom edge hits the dock).
+- No layout change: the static 768/390/375 TH+EN captures (capture/r4/static/measure.json) match round 3's zone bottoms, rows, first choice, dock and page size exactly.
+- Not checked here: the real Set 6/7 content on 5176 (Relief's live re-check).

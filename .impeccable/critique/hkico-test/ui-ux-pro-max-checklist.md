@@ -22,3 +22,4 @@ all written by capture.mjs, unless a row says "read off the picture" or "not che
 | Focus states | PASS with note | Heading programmatic-focus ring shows at load (unchanged). |
 | Contrast | not checked by tool this round | Tokens unchanged from the gated kit. |
 | Reduced motion | not changed | No motion added. |
+| Focus not obscured (round 4 F1, `focus-not-obscured`, `focus-not-obscured-enhanced`, `fixed-element-offset`) | PASS | capture/r4/focus.json: every focus move at 768x1024, 390x844, 375x812 TH+EN, q1 text and q4 pictures, plus the q1 Thai gloss: card bottom <= dock top (min 12 px) and the input centre and card bottom edge hit the card. Margin off: 12 fails. |
