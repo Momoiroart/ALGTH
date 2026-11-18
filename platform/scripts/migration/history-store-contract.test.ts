@@ -384,9 +384,13 @@ describe('history store migration, H0a (static contract, not DB evidence)', () =
     expect(pin, 'pin 2 of roster_pupil_purge.test.sql').toBeDefined();
     const pinned = [...(pin ?? '').matchAll(/'([^']+)'/g)].map(match => match[1]);
     const added = 'history_private.people(org_id,profile_id)';
-    // H0a adds one entry to the original 15; subsequent migrations add these six staff references.
+    // H0a adds one entry to the original 15; subsequent migrations add these fifteen staff references (the last nine
+    // are T2 P7/P11/P12: stars, meeting lock, payslips, pay questions and pay corrections).
     const later = ['class_setup_requests(actor_id)', 'classes(org_id,previous_teacher_id)', 'slip_private.slips(org_id,reviewed_by)',
-      'teaching_log_reviews(org_id,reviewer_id)', 'report_asks(org_id,asked_by)', 'class_setup_family_consents(actor_id)'];
+      'teaching_log_reviews(org_id,reviewer_id)', 'report_asks(org_id,asked_by)', 'class_setup_family_consents(actor_id)',
+      'homework_scores(scored_by)', 'sessions(org_id,locked_by)', 'payslips(org_id,teacher_id)', 'payslips(org_id,issued_by)',
+      'pay_disputes(org_id,teacher_id)', 'pay_disputes(org_id,reviewed_by)', 'pay_disputes(org_id,resolved_by)',
+      'pay_adjustments(org_id,teacher_id)', 'pay_adjustments(org_id,created_by)'];
     for (const entry of later) expect(pinned).toContain(entry);
     expect(pinned.filter(entry => entry !== added && !later.includes(entry))).toHaveLength(15);
     expect(new Set([...pinned, added]).size).toBe(16 + later.length);

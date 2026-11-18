@@ -527,7 +527,7 @@ select is((select coalesce(string_agg(x,',' order by x collate "C"),'') from (se
    'report_asks(org_id,asked_by)',
    -- O35 (20261028120000): the admin who recorded a family consent tick in a class setup.
    'class_setup_family_consents(actor_id)',
-   -- T2 P7/P11/P12 (20261114020000, 20261114110000, 20261114120000): the staff member who scored a pupil's stars, the
+   -- T2 P7/P11/P12 (20261114020000, 20261114110000, 20261114120000): the staff member who scored the stars of a pupil, the
    -- admin who locked a meeting, and the teacher and admins on a payslip, a pay question or a pay correction.
    'homework_scores(scored_by)','sessions(org_id,locked_by)','payslips(org_id,teacher_id)','payslips(org_id,issued_by)',
    'pay_disputes(org_id,teacher_id)','pay_disputes(org_id,reviewed_by)','pay_disputes(org_id,resolved_by)',
