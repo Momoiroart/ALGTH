@@ -1,0 +1,1250 @@
+{
+  "768x1024-th-q1": [
+    {
+      "how": "tab",
+      "letter": "on",
+      "card": [
+        451,
+        499
+      ],
+      "input": [
+        470,
+        483
+      ],
+      "dockTop": 958,
+      "clear": 459,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        451,
+        499
+      ],
+      "input": [
+        470,
+        483
+      ],
+      "dockTop": 958,
+      "clear": 459,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        507,
+        555
+      ],
+      "input": [
+        526,
+        539
+      ],
+      "dockTop": 958,
+      "clear": 403,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        507,
+        555
+      ],
+      "input": [
+        526,
+        539
+      ],
+      "dockTop": 958,
+      "clear": 403,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        563,
+        611
+      ],
+      "input": [
+        582,
+        595
+      ],
+      "dockTop": 958,
+      "clear": 347,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "shift-tab",
+      "letter": "on",
+      "card": [
+        451,
+        499
+      ],
+      "input": [
+        470,
+        483
+      ],
+      "dockTop": 958,
+      "clear": 459,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    }
+  ],
+  "768x1024-th-q4": [
+    {
+      "how": "tab",
+      "letter": "on",
+      "card": [
+        452,
+        861
+      ],
+      "input": [
+        470,
+        483
+      ],
+      "dockTop": 958,
+      "clear": 97,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        536,
+        945
+      ],
+      "input": [
+        555,
+        568
+      ],
+      "dockTop": 958,
+      "clear": 12,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        535,
+        945
+      ],
+      "input": [
+        554,
+        567
+      ],
+      "dockTop": 958,
+      "clear": 13,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        536,
+        945
+      ],
+      "input": [
+        554,
+        567
+      ],
+      "dockTop": 958,
+      "clear": 13,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        535,
+        945
+      ],
+      "input": [
+        554,
+        567
+      ],
+      "dockTop": 958,
+      "clear": 13,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "shift-tab",
+      "letter": "on",
+      "card": [
+        451,
+        861
+      ],
+      "input": [
+        470,
+        483
+      ],
+      "dockTop": 958,
+      "clear": 97,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    }
+  ],
+  "768x1024-en-q1": [
+    {
+      "how": "tab",
+      "letter": "on",
+      "card": [
+        452,
+        500
+      ],
+      "input": [
+        471,
+        484
+      ],
+      "dockTop": 959,
+      "clear": 459,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        452,
+        500
+      ],
+      "input": [
+        471,
+        484
+      ],
+      "dockTop": 959,
+      "clear": 459,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        508,
+        556
+      ],
+      "input": [
+        527,
+        540
+      ],
+      "dockTop": 959,
+      "clear": 403,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        508,
+        556
+      ],
+      "input": [
+        527,
+        540
+      ],
+      "dockTop": 959,
+      "clear": 403,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        564,
+        612
+      ],
+      "input": [
+        583,
+        596
+      ],
+      "dockTop": 959,
+      "clear": 347,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "shift-tab",
+      "letter": "on",
+      "card": [
+        452,
+        500
+      ],
+      "input": [
+        471,
+        484
+      ],
+      "dockTop": 959,
+      "clear": 459,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    }
+  ],
+  "768x1024-en-q4": [
+    {
+      "how": "tab",
+      "letter": "on",
+      "card": [
+        453,
+        862
+      ],
+      "input": [
+        471,
+        484
+      ],
+      "dockTop": 959,
+      "clear": 97,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        538,
+        947
+      ],
+      "input": [
+        557,
+        570
+      ],
+      "dockTop": 959,
+      "clear": 12,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        537,
+        947
+      ],
+      "input": [
+        556,
+        569
+      ],
+      "dockTop": 959,
+      "clear": 12,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        538,
+        947
+      ],
+      "input": [
+        556,
+        569
+      ],
+      "dockTop": 959,
+      "clear": 12,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        537,
+        947
+      ],
+      "input": [
+        556,
+        569
+      ],
+      "dockTop": 959,
+      "clear": 12,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "shift-tab",
+      "letter": "on",
+      "card": [
+        452,
+        862
+      ],
+      "input": [
+        471,
+        484
+      ],
+      "dockTop": 959,
+      "clear": 97,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    }
+  ],
+  "390x844-th-q1": [
+    {
+      "how": "tab",
+      "letter": "on",
+      "card": [
+        338,
+        386
+      ],
+      "input": [
+        357,
+        370
+      ],
+      "dockTop": 731,
+      "clear": 345,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        394,
+        442
+      ],
+      "input": [
+        413,
+        426
+      ],
+      "dockTop": 731,
+      "clear": 289,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        450,
+        498
+      ],
+      "input": [
+        469,
+        482
+      ],
+      "dockTop": 731,
+      "clear": 233,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        506,
+        554
+      ],
+      "input": [
+        525,
+        538
+      ],
+      "dockTop": 731,
+      "clear": 177,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        562,
+        610
+      ],
+      "input": [
+        581,
+        594
+      ],
+      "dockTop": 731,
+      "clear": 121,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "shift-tab",
+      "letter": "on",
+      "card": [
+        338,
+        386
+      ],
+      "input": [
+        357,
+        370
+      ],
+      "dockTop": 731,
+      "clear": 345,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    }
+  ],
+  "390x844-th-q4": [
+    {
+      "how": "tab",
+      "letter": "on",
+      "card": [
+        338,
+        579
+      ],
+      "input": [
+        357,
+        370
+      ],
+      "dockTop": 731,
+      "clear": 152,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        479,
+        719
+      ],
+      "input": [
+        497,
+        510
+      ],
+      "dockTop": 731,
+      "clear": 12,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        479,
+        719
+      ],
+      "input": [
+        498,
+        511
+      ],
+      "dockTop": 731,
+      "clear": 12,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        478,
+        719
+      ],
+      "input": [
+        497,
+        510
+      ],
+      "dockTop": 731,
+      "clear": 12,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        479,
+        719
+      ],
+      "input": [
+        497,
+        510
+      ],
+      "dockTop": 731,
+      "clear": 12,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "shift-tab",
+      "letter": "on",
+      "card": [
+        339,
+        579
+      ],
+      "input": [
+        357,
+        370
+      ],
+      "dockTop": 731,
+      "clear": 152,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    }
+  ],
+  "390x844-en-q1": [
+    {
+      "how": "tab",
+      "letter": "on",
+      "card": [
+        338,
+        386
+      ],
+      "input": [
+        357,
+        370
+      ],
+      "dockTop": 731,
+      "clear": 345,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        394,
+        442
+      ],
+      "input": [
+        413,
+        426
+      ],
+      "dockTop": 731,
+      "clear": 289,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        450,
+        498
+      ],
+      "input": [
+        469,
+        482
+      ],
+      "dockTop": 731,
+      "clear": 233,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        506,
+        554
+      ],
+      "input": [
+        525,
+        538
+      ],
+      "dockTop": 731,
+      "clear": 177,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        562,
+        610
+      ],
+      "input": [
+        581,
+        594
+      ],
+      "dockTop": 731,
+      "clear": 121,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "shift-tab",
+      "letter": "on",
+      "card": [
+        338,
+        386
+      ],
+      "input": [
+        357,
+        370
+      ],
+      "dockTop": 731,
+      "clear": 345,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    }
+  ],
+  "390x844-en-q4": [
+    {
+      "how": "tab",
+      "letter": "on",
+      "card": [
+        339,
+        579
+      ],
+      "input": [
+        357,
+        370
+      ],
+      "dockTop": 731,
+      "clear": 152,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        478,
+        719
+      ],
+      "input": [
+        497,
+        510
+      ],
+      "dockTop": 731,
+      "clear": 12,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        479,
+        719
+      ],
+      "input": [
+        497,
+        510
+      ],
+      "dockTop": 731,
+      "clear": 12,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        479,
+        719
+      ],
+      "input": [
+        498,
+        511
+      ],
+      "dockTop": 731,
+      "clear": 12,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        478,
+        719
+      ],
+      "input": [
+        497,
+        510
+      ],
+      "dockTop": 731,
+      "clear": 12,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "shift-tab",
+      "letter": "on",
+      "card": [
+        338,
+        579
+      ],
+      "input": [
+        357,
+        370
+      ],
+      "dockTop": 731,
+      "clear": 152,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    }
+  ],
+  "375x812-th-q1": [
+    {
+      "how": "tab",
+      "letter": "on",
+      "card": [
+        322,
+        370
+      ],
+      "input": [
+        341,
+        354
+      ],
+      "dockTop": 699,
+      "clear": 329,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        378,
+        426
+      ],
+      "input": [
+        397,
+        410
+      ],
+      "dockTop": 699,
+      "clear": 273,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        434,
+        482
+      ],
+      "input": [
+        453,
+        466
+      ],
+      "dockTop": 699,
+      "clear": 217,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        490,
+        538
+      ],
+      "input": [
+        509,
+        522
+      ],
+      "dockTop": 699,
+      "clear": 161,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        546,
+        594
+      ],
+      "input": [
+        565,
+        578
+      ],
+      "dockTop": 699,
+      "clear": 105,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "shift-tab",
+      "letter": "on",
+      "card": [
+        322,
+        370
+      ],
+      "input": [
+        341,
+        354
+      ],
+      "dockTop": 699,
+      "clear": 329,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    }
+  ],
+  "375x812-th-q4": [
+    {
+      "how": "tab",
+      "letter": "on",
+      "card": [
+        322,
+        555
+      ],
+      "input": [
+        341,
+        354
+      ],
+      "dockTop": 699,
+      "clear": 144,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        454,
+        687
+      ],
+      "input": [
+        472,
+        485
+      ],
+      "dockTop": 699,
+      "clear": 12,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        454,
+        687
+      ],
+      "input": [
+        472,
+        485
+      ],
+      "dockTop": 699,
+      "clear": 12,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        455,
+        687
+      ],
+      "input": [
+        473,
+        486
+      ],
+      "dockTop": 699,
+      "clear": 12,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        454,
+        687
+      ],
+      "input": [
+        473,
+        486
+      ],
+      "dockTop": 699,
+      "clear": 12,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "shift-tab",
+      "letter": "on",
+      "card": [
+        322,
+        555
+      ],
+      "input": [
+        341,
+        354
+      ],
+      "dockTop": 699,
+      "clear": 144,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    }
+  ],
+  "375x812-en-q1": [
+    {
+      "how": "tab",
+      "letter": "on",
+      "card": [
+        322,
+        370
+      ],
+      "input": [
+        341,
+        354
+      ],
+      "dockTop": 699,
+      "clear": 329,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        378,
+        426
+      ],
+      "input": [
+        397,
+        410
+      ],
+      "dockTop": 699,
+      "clear": 273,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        434,
+        482
+      ],
+      "input": [
+        453,
+        466
+      ],
+      "dockTop": 699,
+      "clear": 217,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        490,
+        538
+      ],
+      "input": [
+        509,
+        522
+      ],
+      "dockTop": 699,
+      "clear": 161,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        546,
+        594
+      ],
+      "input": [
+        565,
+        578
+      ],
+      "dockTop": 699,
+      "clear": 105,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "shift-tab",
+      "letter": "on",
+      "card": [
+        322,
+        370
+      ],
+      "input": [
+        341,
+        354
+      ],
+      "dockTop": 699,
+      "clear": 329,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    }
+  ],
+  "375x812-en-q4": [
+    {
+      "how": "tab",
+      "letter": "on",
+      "card": [
+        323,
+        555
+      ],
+      "input": [
+        341,
+        354
+      ],
+      "dockTop": 699,
+      "clear": 144,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        454,
+        687
+      ],
+      "input": [
+        473,
+        486
+      ],
+      "dockTop": 699,
+      "clear": 12,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        454,
+        687
+      ],
+      "input": [
+        473,
+        486
+      ],
+      "dockTop": 699,
+      "clear": 12,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        454,
+        687
+      ],
+      "input": [
+        473,
+        486
+      ],
+      "dockTop": 699,
+      "clear": 12,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "arrow",
+      "letter": "on",
+      "card": [
+        454,
+        687
+      ],
+      "input": [
+        473,
+        486
+      ],
+      "dockTop": 699,
+      "clear": 12,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    },
+    {
+      "how": "shift-tab",
+      "letter": "on",
+      "card": [
+        322,
+        555
+      ],
+      "input": [
+        341,
+        354
+      ],
+      "dockTop": 699,
+      "clear": 144,
+      "centre": "card",
+      "edge": "card",
+      "ok": true
+    }
+  ]
+}

@@ -987,6 +987,11 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
      (Relief 14:03): the icon stays centred over the words, as on desktop (beside the words it shrank to a dot in EN and
      to nothing in TH at 375 and 390). */
   .py-player[data-test] .py-test-empty{height:auto;min-height:0;padding:8px 0;gap:8px}
+  /* Round 4 F1 (Relief 16:20): the dock is fixed over the page's foot, so a choice card brought into view by the keyboard
+     (ChoiceCard's showCard) keeps the dock's measured height (--kit-dock-h, set by LessonWorkspace) plus a gap clear
+     under it, and the whole card shows above the dock (choice E sat under it at 768x1024, choice B at 390x844). */
+  .py-player[data-test] .py-choice li{scroll-margin-top:calc(var(--py-bar-foot,0px) + 8px);scroll-margin-bottom:calc(var(--kit-dock-h,120px) + 12px)}
+  .py-player[data-test] .py-choice :is(input,button){scroll-margin-bottom:calc(var(--kit-dock-h,120px) + 12px)}
 }
 /* R2: one phone footer at 375 and 390, in both languages: the status line on its own row, centred, over Back and a
    full-width main button (it sat beside the button at 390 and over it at 375 EN). */

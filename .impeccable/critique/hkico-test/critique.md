@@ -32,3 +32,7 @@
 3. Picture-choice questions (q4): C-E and the rows sit below "More below" on desktop; at 768 picture choices are 1 column.
 4. 768 empty: the last task row runs under the fixed dock until the page scrolls.
 5. Not checked: real Set 6/7 pictures and prompt lengths; Relief's 5176 re-capture covers them.
+
+## Round 4 F1 (Relief 18 Nov 16:20): focus under the fixed dock
+
+Fixed. Below 1280 a full test's choice card keeps the dock's measured height plus 12 px clear when the keyboard brings it into view. Synthetic focus walk (Tab, ArrowDown A-E, Shift+Tab from the dock; 800 ms settle): 72 + 36 gloss focus moves at 768/390/375 TH+EN all leave the whole card above the dock (min 12 px); the baseline with the margin off fails 12 moves. Static layout unchanged against round 3. Heuristic: WCAG 2.2 focus-not-obscured (AA) and the whole-card enhanced reading (AAA) both hold on the synthetic views.
