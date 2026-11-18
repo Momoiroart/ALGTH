@@ -11,6 +11,8 @@ vi.mock('../copy',()=>({useStudentCopy:()=>({restrictedLoading:'Loading syntheti
 vi.mock('./restrictedLessonClient',()=>({loadRestrictedLesson:f.load}));
 vi.mock('@algorithmics/posn',async()=>({PyStepsPlayer:(props:unknown)=>{f.player(props); return createElement('div',{'data-testid':'protected-content'},'Synthetic content');}}));
 import { RestrictedTestPlayer } from './RestrictedTestPlayer';
+import { studentEn } from '../../../i18n/student.en';
+import { studentTh } from '../../../i18n/student.th';
 const lesson={} as PyStepsLesson;
 const props=():PlayerProps=>({slug:'hkico-scratch-set6-final',locale:'en',initialCode:'saved picks',note:'',onNoteChange:vi.fn(),onPredict:vi.fn(),onHint:vi.fn(),onProgress:vi.fn(),topSlot:null,onComplete:vi.fn(),onRun:vi.fn(),onRevealStep:vi.fn(),restrictedContext:{lessonId:'f1800000-0000-4000-8000-000000000006',classId:'22222222-2222-4222-8222-222222222222'}});
 let root:Root|undefined;
@@ -38,6 +40,19 @@ describe('restricted player boundary',()=>{
   const dispose=vi.fn();f.load.mockResolvedValueOnce({lesson,dispose});await render(props());
   f.actor='another-synthetic-user';f.roles=['student','teacher'];await render(props());
   expect(dispose).toHaveBeenCalledTimes(1);expect(f.load).toHaveBeenCalledTimes(1);expect(find(el=>el.getAttribute('data-testid')==='protected-content')).toBeNull();
+ });
+ // Owner 18 Nov 10:06: a missing hosted function, auth, scope or storage shows only the calm "not open yet" copy.
+ it.each(['restricted_unavailable','authentication_required','lesson_unavailable','synthetic server detail 503','restricted_payload'])('shows only the not-open-yet copy, no detail, content or callbacks: %s',async reason=>{
+  f.load.mockRejectedValueOnce(Error(reason));const input=props();await render(input);
+  const alert=find(el=>el.getAttribute('role')==='alert');
+  expect(alert?.textContent).toBe('Unavailable synthetic');expect(page.body.textContent).not.toContain(reason);
+  expect(find(el=>el.getAttribute('data-testid')==='protected-content')).toBeNull();expect(f.player).not.toHaveBeenCalled();
+  for (const call of [input.onComplete,input.onRevealStep,input.onRun,input.onPredict,input.onHint,input.onProgress,input.onNoteChange]) expect(call).not.toHaveBeenCalled();
+ });
+ it('real TH+EN copy says not open yet, calmly, and keeps the saved-choices line',()=>{
+  expect(studentEn.restrictedUnavailable).toMatch(/not open yet/);expect(studentEn.restrictedUnavailable).toMatch(/saved choices are kept/);
+  expect(studentTh.restrictedUnavailable).toContain('ยังไม่เปิด');expect(studentTh.restrictedUnavailable).toContain('ตัวเลือกที่บันทึกไว้');
+  for (const text of [studentEn.restrictedUnavailable,studentTh.restrictedUnavailable]) expect(text).not.toMatch(/try again|error|could not|ลองอีกครั้ง|ผิดพลาด/i);
  });
  it('renders unavailable on rejected authorization and mismatched lesson tuple',async()=>{
   f.load.mockRejectedValueOnce(Error('denied'));await render(props());expect(page.body.textContent).toContain('Unavailable synthetic');

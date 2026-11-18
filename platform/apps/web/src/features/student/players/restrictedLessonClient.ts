@@ -21,6 +21,8 @@ export const downloadRestricted: RestrictedDownload = async (request, signal) =>
 };
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
 const copy = (v: unknown) => record(v) && Object.keys(v).every(k => k === 'en' || k === 'th') && typeof v.en === 'string' && typeof v.th === 'string';
+// Relief 82565 FIX 1: notes, hints, recap and trap explain answers, so a full test must carry them empty.
+const blank = (v: unknown) => copy(v) && (v as Record<string, unknown>).en === '' && (v as Record<string, unknown>).th === '';
 // Restricted payloads are a deliberately narrow, nonexecuting subset. Unknown fields are rejected.
 function keys(v: Record<string, unknown>, allowed: readonly string[]) { if (Object.keys(v).some(k => !allowed.includes(k))) throw Error('restricted_payload'); }
 export function readRestrictedPayload(value: unknown, slug: string): PyStepsLesson {
@@ -29,9 +31,9 @@ export function readRestrictedPayload(value: unknown, slug: string): PyStepsLess
  if (value.schemaVersion !== 1 || !record(value.lesson)) throw Error('restricted_payload');
  const l = value.lesson;
  keys(l, ['format','navigation','id','module','order','language','title','story','steps','hints','recap','notePrompt','trap']);
- if (l.id !== slug || l.format !== 'py-steps' || l.navigation !== 'full-test' || l.language !== 'scratch' || !Array.isArray(l.steps) || !l.steps.length || l.steps.length > 40 || !copy(l.title) || !copy(l.story) || !copy(l.recap) || !copy(l.notePrompt) || !Array.isArray(l.hints) || l.hints.length !== 2 || !l.hints.every(copy) || !record(l.trap) || typeof l.module !== 'string' || l.order !== 1) throw Error('restricted_payload');
+ if (l.id !== slug || l.format !== 'py-steps' || l.navigation !== 'full-test' || l.language !== 'scratch' || !Array.isArray(l.steps) || !l.steps.length || l.steps.length > 40 || !copy(l.title) || !copy(l.story) || !blank(l.recap) || !copy(l.notePrompt) || !Array.isArray(l.hints) || l.hints.length !== 2 || !l.hints.every(blank) || !record(l.trap) || typeof l.module !== 'string' || l.order !== 1) throw Error('restricted_payload');
  keys(l.trap,['line','code','habit','trap','rule']);
- if (l.trap.line !== null || l.trap.code !== '' || l.trap.habit !== null || !copy(l.trap.trap) || !copy(l.trap.rule)) throw Error('restricted_payload');
+ if (l.trap.line !== null || l.trap.code !== '' || l.trap.habit !== null || !blank(l.trap.trap) || !blank(l.trap.rule)) throw Error('restricted_payload');
  const seen = new Set<string>();
  const media = (m: unknown) => {
   if (!record(m)) throw Error('restricted_payload');
@@ -50,7 +52,7 @@ export function readRestrictedPayload(value: unknown, slug: string): PyStepsLess
   for (const [i,o] of s.ask.options.entries()) {
    if (!record(o)) throw Error('restricted_payload');
    keys(o,['id','text','media','note']);
-   if (o.id !== 'abcde'[i] || !copy(o.note) || (o.text !== undefined && !copy(o.text)) || (!o.text && !o.media)) throw Error('restricted_payload');
+   if (o.id !== 'abcde'[i] || !blank(o.note) || (o.text !== undefined && !copy(o.text)) || (!o.text && !o.media)) throw Error('restricted_payload');
    if (o.media) media(o.media);
   }
   if (s.media) media(s.media);

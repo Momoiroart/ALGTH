@@ -2,7 +2,7 @@ import type { StudentCopy } from './student.en';
 
 export const studentTh: StudentCopy = {
   restrictedLoading: 'กำลังเปิดแบบทดสอบของห้องเรียน…',
-  restrictedUnavailable: 'ยังเปิดแบบทดสอบนี้ไม่ได้ กลับไปหน้าบทเรียนของห้องแล้วลองอีกครั้ง ตัวเลือกที่บันทึกไว้ยังอยู่',
+  restrictedUnavailable: 'แบบทดสอบนี้ยังไม่เปิดนะ กลับไปทำบทเรียนของห้องก่อน ตัวเลือกที่บันทึกไว้ยังอยู่ครบ',
   mapControls: 'ควบคุมแผนที่', mapMove: 'เลื่อน', mapRotate: 'หมุน',
   mapPanHint: 'ลากแผนที่เพื่อสำรวจ เลือกหมุนเพื่อเปลี่ยนมุมมอง',
   mapRotateHint: 'ลากเพื่อหมุนและปรับมุม กดคืนมุมมองเพื่อกลับไปที่เกาะ',

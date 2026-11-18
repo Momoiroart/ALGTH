@@ -5,6 +5,7 @@ import { createHash } from 'node:crypto';
 import { resolve, dirname, basename, relative, isAbsolute, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
+const blank = () => ({ en: '', th: '' });
 const inside = (root, child) => { const rel = relative(root, child); return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel)); };
 export async function exportRestrictedLessons({ lessons, sourceRoot, outputRoot, repositoryRoot }) {
  const repo = await realpath(repositoryRoot);
@@ -40,10 +41,15 @@ export async function exportRestrictedLessons({ lessons, sourceRoot, outputRoot,
    if (!files.has(object_path)) { await writeFile(join(output, object_path), bytes, { flag: 'wx' }); files.add(object_path); }
    m.src = mediaId;
   }
+  // Relief 82565 FIX 1: answer-explaining text never leaves the authoring folder, even unseen.
+  if (Array.isArray(lesson.hints)) lesson.hints = lesson.hints.map(() => blank());
+  if ('recap' in lesson) lesson.recap = blank();
+  if (lesson.trap) { lesson.trap.trap = blank(); lesson.trap.rule = blank(); }
   for (const step of lesson.steps) {
    if (step.ask?.kind !== 'choice' || step.program || step.runner) throw Error('Restricted preview must be nonexecuting choices');
    step.assessment = 'withheld'; step.points = 0;
    delete step.intro; delete step.hint; delete step.nudge; delete step.passNote;
+   for (const option of step.ask.options) option.note = blank();
    if (step.task) step.task.done = { en: 'Choose one answer. Your selection is saved without grading.', th: 'เลือกคำตอบหนึ่งข้อ ระบบเก็บตัวเลือกไว้โดยยังไม่ตรวจคะแนน' };
    await media(step.media);
    for (const m of step.additionalMedia ?? []) await media(m);
