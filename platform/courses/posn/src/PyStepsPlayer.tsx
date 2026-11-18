@@ -1085,6 +1085,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // P1 lesson flow (the Owner's 13 Nov GO): an HKICO step is one reading line with Pong and the result beside it and a dock
   // at the foot. The dock holds ONE main button, in the same place on every step; mainKind says which one it is now.
   const flowOn = isHkico && !done && !!step && layout !== 'revise';
+  // A finished full test keeps the flow's top stepper and the test look, so its score page is the new design, not the old map page.
+  const testDone = isHkico && done && fullTest && layout !== 'revise';
   const f = t.flow;
   useLessonFlowMark(flowOn, layout);
   const flowLines = step && !step.task ? (step.prompt[locale] || step.prompt.en || '').split('\n').filter(Boolean) : [];
@@ -1113,7 +1115,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     : mainKind === 'check' ? <DockButton main data-testid="question-check" aria-disabled={busy || undefined} aria-describedby={!ready ? statusId : undefined} onClick={() => { if (busy) return; if (!ready) { taskRef.current?.focus(); return; } void check(); }}>{busy ? t.checking : f.checkAnswer}</DockButton>
     : null;
   const dockSide = flowOn && step ? <>
-    {scored && !frozen && <DockButton data-testid="question-check" aria-disabled={!ready || busy || undefined} aria-describedby={!ready ? statusId : undefined} onClick={() => { if (ready && !busy) void check(); }}>{busy ? t.checking : f.checkAnswer}</DockButton>}
+    {scored && !frozen && <DockButton data-testid="question-check" aria-disabled={!ready || busy || undefined} aria-describedby={!ready ? statusId : undefined} onClick={() => { if (ready && !busy) void check(); }}>{busy ? t.checking : t.test.checkShort}</DockButton>}
     {fullTest && !scored && step.assessment !== 'withheld' && !verdict?.correct && <DockButton data-testid="question-check" aria-disabled={!ready || busy || undefined} onClick={() => { if (ready && !busy) void check(); }}>{busy ? t.checking : f.checkAnswer}</DockButton>}
     {view > 0 && mainKind !== 'back' && <DockButton aria-disabled={busy || undefined} onClick={() => { if (!busy) show(view - 1); }} icon={<ChevronLeft size={20} strokeWidth={2.25}/>}>{f.backStep}</DockButton>}
     {review && !again && shownDraft.answers[step.id] && <DockButton onClick={answerAgain}>{t.answerAgain}</DockButton>}
@@ -1389,7 +1391,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // One question count per screen: the flow's step heading says "Question 6 of 8", so its stepper names the step only
   // (the map line's "question 1 of 1" counts inside the step and read as a second, different count on a phone).
   const flowCounter = done || final ? mapLine : fill(t.stepOf, { n: viewedPhase + 1, total: phases.length, name: mapItems[viewedPhase]?.name ?? t.phase[step!.phase] });
-  const flowSteps = flowOn ? <LessonStepper label={f.steps} counter={flowCounter} stateWords={{ done: f.stateDone, now: f.stateNow, next: f.stateNext }}
+  const flowSteps = flowOn || testDone ? <LessonStepper label={f.steps} counter={flowCounter} stateWords={{ done: f.stateDone, now: f.stateNow, next: f.stateNext }}
     steps={mapItems.map((item, i) => ({ id: String(i), label: item.name, state: i === (final ? view : viewedPhase) ? 'now' as const : item.done ? 'done' as const : 'next' as const, open: item.reach, mark: item.star ? t.hardest : undefined }))}
     onSelect={pick => { const i = Number(pick); if (final) show(i, false); else pickBar(i); }}/> : null;
 
@@ -1397,8 +1399,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
 
   return (
     <ProseContext.Provider value={prose}>
-      <div ref={playerRef} className="py-player trace-player" data-flow={flowOn || undefined} data-test={(flowOn && fullTest) || undefined} data-layout={layout} data-kind={done ? undefined : step?.ask.kind} data-done={done || undefined} data-program={(!done && !flowOn && (!!program || !!runnerSteps)) || undefined} data-paper={(!done && !flowOn && step?.ask.kind === 'choice' && paperCards(step.ask)) || undefined} data-blocks={blocks} data-pane={panes && !flowOn ? pane : undefined}>
-        <InSlot to={props.topSlot ?? null}>{flowOn ? <header ref={lessonTopRef} className="py-header lf-steps-head" data-steps={doneBar.length}>
+      <div ref={playerRef} className="py-player trace-player" data-flow={flowOn || undefined} data-test={((flowOn && fullTest) || testDone) || undefined} data-layout={layout} data-kind={done ? undefined : step?.ask.kind} data-done={done || undefined} data-program={(!done && !flowOn && (!!program || !!runnerSteps)) || undefined} data-paper={(!done && !flowOn && step?.ask.kind === 'choice' && paperCards(step.ask)) || undefined} data-blocks={blocks} data-pane={panes && !flowOn ? pane : undefined}>
+        <InSlot to={props.topSlot ?? null}>{flowOn || testDone ? <header ref={lessonTopRef} className="py-header lf-steps-head" data-steps={doneBar.length}>
           {flowSteps}
           {!fullTest && saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
         </header> : <header ref={lessonTopRef} className="py-header" data-steps={doneBar.length} data-done={done || undefined} data-pane={panes ? pane : undefined} style={{ ['--py-steps' as string]: doneBar.length }}>

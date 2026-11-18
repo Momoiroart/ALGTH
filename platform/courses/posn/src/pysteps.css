@@ -1052,6 +1052,8 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 /* The last page: the score first and large, then the best round, then one mark per question as a button back to it. */
 .py-player[data-test] .py-test-result{gap:16px;padding:24px;border-radius:var(--radius-card)}
 .py-player[data-test] .py-test-result>h2{font-size:var(--type-h2);line-height:1.35}
+/* The heading takes focus only so a screen reader starts at the score; it is not a control, so no ring. */
+.py-player[data-test] .py-test-result>h2:focus{outline:none}
 .py-player[data-test] .py-test-score{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin:0;padding:16px 20px;border-radius:var(--radius-card);background:var(--color-primary-soft);color:var(--color-ink)}
 .py-player[data-test] .py-test-score strong{font-size:clamp(2.75rem,2rem + 3vw,4.5rem);line-height:1;color:var(--color-primary);font-variant-numeric:tabular-nums;letter-spacing:0}
 .py-player[data-test] .py-test-score span{flex:1 1 18ch;min-width:0;font-size:var(--type-body);font-weight:700;line-height:var(--leading-body)}
@@ -1064,6 +1066,12 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-test] .py-test-marks [data-mark=blank] .trace-btn{border-style:dashed;background:var(--color-saved-bg);color:var(--color-saved)}
 .py-player[data-test] .py-test-marks [data-mark=open] .trace-btn{border-style:dashed;color:var(--color-muted)}
 .py-player[data-test] .py-test-result .py-actions .trace-btn{min-height:48px}
+/* From 1600 the lesson grid has three columns and pins the stage to column 2, under the score card: a finished test keeps
+   the two even columns it has from 1024, the score card left and the stage right. */
+@media (min-width:1600px){
+  .py-player[data-test][data-done]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .py-player[data-test][data-done] .py-done{grid-column:1}
+}
 @media (max-width:640px){
   .py-player[data-test] .py-test-result{padding:16px}
   .py-player[data-test] .py-test-marks{grid-template-columns:repeat(2,minmax(0,1fr))}
