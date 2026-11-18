@@ -227,6 +227,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // is step n; a locked choice comes back picked and marked, and can never be changed in this round.
   const marking = fullTest && props.marking && props.marking.state.total === lesson.steps.length ? props.marking : undefined;
   const scored = !!marking;
+  // A scored answer is locked, so Pong never invites another try at it.
+  const sayWrong = scored ? t.test.sayLocked : t.sayWrong;
   const programs = pyPrograms[lesson.id] ?? {}; const runners = pyRunners[lesson.id] ?? {};
   // E1: a visit opens where the child was (resumeAt), with that step as the draft left it.
   const [first] = useState(() => {
@@ -995,10 +997,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // On non-code steps (choice/predict/learn/practise), provide a clear reason to VerdictTray so it renders
   // the data-plain retractable sidebar view (white card, friend avatar in speech bubble, next at foot).
   const stepReason = blocks && verdict
-    ? (why ? (why[locale] ?? why.en) : (verdict.correct ? t.sayRight : ticks ? fill(t.rescueTicks, { x: ticks.right, y: ticks.wrongIds.length + ticks.missing }) : t.sayWrong))
+    ? (why ? (why[locale] ?? why.en) : (verdict.correct ? t.sayRight : ticks ? fill(t.rescueTicks, { x: ticks.right, y: ticks.wrongIds.length + ticks.missing }) : sayWrong))
     : undefined;
   // Wun's line in the scene column: what to do now, or how the check went.
-  const say = !step || isCode || done ? '' : shownTone ? t.sayShown : markedText !== undefined && !verdict ? markedLine : verdict ?(verdict.correct ? t.sayRight : t.sayWrong) : ready ? t.sayPicked : step.phase === 'challenge' ? t.sayHard
+  const say = !step || isCode || done ? '' : shownTone ? t.sayShown : markedText !== undefined && !verdict ? markedLine : verdict ?(verdict.correct ? t.sayRight : sayWrong) : ready ? t.sayPicked : step.phase === 'challenge' ? t.sayHard
     : `${guess === undefined ? '' : `${guess ? t.sayGuessRight : t.sayGuessWrong} `}${step.ask.kind === 'console' ? t.sayType : t.sayPick}`;
   // The mark on the card (round 2): a one-pick card is right or wrong with the verdict; ticked cards are all right on a right
   // Check, and on a wrong one only those the server names in its rescue are marked (it never says which tick is wrong before).
@@ -1330,7 +1332,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const gameOn = lookup && !isCode && !showBeat && !seenNow;
   const stageGame = lookup
     ? <LookupGame key={lesson.id} hidden={!gameOn} rounds={logbookRounds(locale, examOpen)} copy={logbookCopy(locale)} sprite={pongSprite}
-      react={stageReact(verdict, lastCheck, say, shownTone)} reactLines={[t.sayRight, t.sayWrong, t.sayShown]}/> : null;
+      react={stageReact(verdict, lastCheck, say, shownTone)} reactLines={[t.sayRight, sayWrong, t.sayShown]}/> : null;
   const stageZone = flowOn && step ? (
     <div className="lf-stage">
       <StageFrame label={f.stageZone} title={f.stageZone} more={f.moreBelow} footer={<>
@@ -1342,7 +1344,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         <div className="lf-result">
           {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} react={reactSize} statusRef={verdictRef} hide={t.trayHide} show={t.trayShow} words={{ bigger: t.trayBigger, smaller: t.traySmaller }} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : t.notYet) : undefined}
             problem={problem && <p role="alert">{problem}</p>}
-            reason={plain ? (why ? <Prose text={why[locale] ?? why.en}/> : verdict.correct ? t.sayRight : t.sayWrong) : stepReason}
+            reason={plain ? (why ? <Prose text={why[locale] ?? why.en}/> : verdict.correct ? t.sayRight : sayWrong) : stepReason}
             label={verdict && (shownTone ? <>{t.shownLine}{shownAward > 0 && <span> · {fill(t.shownPoints, { n: shownAward })}</span>}</>
               : plain ? (verdict.correct ? t.rightPlain : t.notYet)
               : blocks ? <>{verdict.correct ? t.rightPlain : t.notYet}{verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>
@@ -1372,7 +1374,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         <SideTray open={!!lessonLink} title={f.wellDone} action={lessonLink}>{f.lessonDone}</SideTray>
         {/* The trail card comes after the verdict and Next lesson, so the result shows right under Pong's line (Relief 14 Nov
             P1 #6: the verdict sat under the trail card, cut by "More below" at 1366 and 1440). */}
-        {trek && (fullTest ? <p>{t.test.stageNote}</p> : <TrailCard state={trek} place={trailPlace} locale={locale} beat={trekBeat(line)}/>)}
+        {trek && (fullTest ? <p>{scored ? t.test.scoredStageNote : t.test.stageNote}</p> : <TrailCard state={trek} place={trailPlace} locale={locale} beat={trekBeat(line)}/>)}
       </>}>
         {island ? <TaskBoundary key={`island-${replayView}`} fallback={<p role="status">{islandCopy[locale].unavailable}</p>}>
           <Suspense fallback={<p role="status">{islandCopy[locale].loading}</p>}>
@@ -1491,7 +1493,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                     {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} react={reactSize} statusRef={verdictRef} anchor={TRAY_ANCHOR} hide={t.trayHide} show={t.trayShow} words={{ bigger: t.trayBigger, smaller: t.traySmaller }} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : t.notYet) : undefined}
                       problem={problem && <p role="alert">{problem}</p>}
                       friend={verdict && !shownTone && <WunHelper step={cheer * 2 + verdict.tries} mood={look ? flatMood : verdict.correct ? 'glow' : 'lean'}/>}
-                      reason={plain ? (why ? <Prose text={why[locale] ?? why.en}/> :verdict.correct ? t.sayRight : t.sayWrong) : stepReason}
+                      reason={plain ? (why ? <Prose text={why[locale] ?? why.en}/> :verdict.correct ? t.sayRight : sayWrong) : stepReason}
                       next={plain ? (verdict.correct && !past && (step.phase !== 'challenge' || (roundPassed && !saving)) ? { label: lastStep ? t.finishTask : t.trayNext, onClick: nextStep } : undefined)
                         : blocks && verdict?.correct && navNext && navOpen ? { label: lastStep ? t.finishTask : t.trayNext, onClick: nextStep } : undefined}
                       lesson={lessonLink}

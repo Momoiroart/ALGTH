@@ -84,6 +84,10 @@ describe('scored full test: a checked answer is locked', () => {
     expect(mark()).toBe('wrong'); expect(page.body.textContent).toContain(pyCopy.en.test.wrong);
     expect(find(el => el.getAttribute('data-marked') === 'true')).toBeNull();
     expect(choicesLocked()).toBe(true);
+    // Pong never invites a retry of a locked answer, and the stage note says how marking works here.
+    expect(page.body.textContent).toContain(pyCopy.en.test.sayLocked); expect(page.body.textContent).not.toContain(pyCopy.en.sayWrong);
+    expect(page.body.textContent).toContain(pyCopy.en.test.scoredStageNote); expect(page.body.textContent).not.toContain(pyCopy.en.test.stageNote);
+    expect(page.body.textContent).toContain(pyCopy.en.test.scoredDoneWhen);
   });
   it('Next locks a picked choice too, and going back shows it locked', async () => {
     const marking = fakeMarking(); await mount({ marking });
@@ -153,9 +157,14 @@ describe('scored full test: the last page shows the score', () => {
   });
   it('TH says the score and the lock in Thai', async () => {
     const marking = fakeMarking(); await mount({ marking, locale: 'th' });
-    expect(page.body.textContent?.replace(/\s/g, '')).toContain(pyCopy.th.test.lockHint.replace(/\s/g, ''));
-    for (let i = 0; i < total; i++) { await pick('b'); await click('hkico-next-task'); }
-    expect(byTest('test-score')?.textContent).toContain(fill(pyCopy.th.test.score, { score: total, total }));
+    const text = () => page.body.textContent?.replace(/\s/g, '') ?? '';
+    expect(text()).toContain(pyCopy.th.test.lockHint.replace(/\s/g, ''));
+    expect(text()).toContain(pyCopy.th.test.scoredStageNote.replace(/\s/g, ''));
+    await pick('a'); await click('question-check');
+    expect(text()).toContain(pyCopy.th.test.sayLocked.replace(/\s/g, '')); expect(text()).not.toContain(pyCopy.th.sayWrong.replace(/\s/g, ''));
+    await click('hkico-next-task');
+    for (let i = 1; i < total; i++) { await pick('b'); await click('hkico-next-task'); }
+    expect(byTest('test-score')?.textContent).toContain(fill(pyCopy.th.test.score, { score: total - 1, total }));
   });
 });
 
