@@ -228,7 +228,10 @@ describe('the lesson top bar’s Next lesson (Relief 14 Nov 07:51 P1 #1)', () =>
   it('the HKICO top bar uses it', () => {
     const page = readFileSync(new URL('./LessonPage.tsx', import.meta.url), 'utf8');
     expect(page).toContain('const barState = topBarNext(!!(award || finishedAs), next);');
-    expect(page).toContain('end={<><SaveState');
+    // D5: the save mark waits for a full test's content (contentReady), then sits first at the bar's end.
+    expect(page).toContain('end={<>{contentReady && <SaveState');
+    expect(page).toContain('useState(() => !findRestrictedTest(saved.slug))');
+    expect(page).toContain('backTo={back} onReady={setContentReady}');
     expect(page).toMatch(/\{more\}\{barNext\}<\/>\}\/>/);
   });
 });

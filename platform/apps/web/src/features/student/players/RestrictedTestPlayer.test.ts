@@ -7,7 +7,9 @@ import type { PlayerProps } from '../players';
 import type { PyStepsLesson } from '@algorithmics/posn';
 const f=vi.hoisted(()=>({ actor:'synthetic-user', roles:['student'], load:vi.fn(), player:vi.fn() }));
 vi.mock('../../auth/AuthProvider',()=>({useAuth:()=>({session:{user:{id:f.actor}},roles:f.roles})}));
-vi.mock('../copy',()=>({useStudentCopy:()=>({restrictedLoading:'Loading synthetic',restrictedUnavailable:'Unavailable synthetic'})}));
+vi.mock('../copy',()=>({useStudentCopy:()=>({restrictedLoading:'Loading synthetic',restrictedUnavailable:'Unavailable synthetic',restrictedClosedTitle:'Closed synthetic',restrictedBack:'Back synthetic'})}));
+vi.mock('../LearnerLink',()=>({LearnerLink:({to,children,...rest}:{to:string;children?:unknown})=>createElement('a',{...rest,href:to},children as never)}));
+vi.mock('@algorithmics/ui',()=>({OrbitalLoader:({label}:{label:string})=>createElement('div',{role:'status'},label)}));
 vi.mock('./restrictedLessonClient',()=>({loadRestrictedLesson:f.load}));
 vi.mock('@algorithmics/posn',async()=>({PyStepsPlayer:(props:unknown)=>{f.player(props); return createElement('div',{'data-testid':'protected-content'},'Synthetic content');}}));
 import { RestrictedTestPlayer } from './RestrictedTestPlayer';
@@ -53,6 +55,29 @@ describe('restricted player boundary',()=>{
   expect(studentEn.restrictedUnavailable).toMatch(/not open yet/);expect(studentEn.restrictedUnavailable).toMatch(/saved choices are kept/);
   expect(studentTh.restrictedUnavailable).toContain('ยังไม่เปิด');expect(studentTh.restrictedUnavailable).toContain('ตัวเลือกที่บันทึกไว้');
   for (const text of [studentEn.restrictedUnavailable,studentTh.restrictedUnavailable]) expect(text).not.toMatch(/try again|error|could not|ลองอีกครั้ง|ผิดพลาด/i);
+ });
+ // D5 (Relief 18 Nov 11:27): a closed test is a card with a heading and Back to class, and the page is never told it is ready.
+ it('shows the closed card with Back to class and never reports ready',async()=>{
+  f.load.mockRejectedValueOnce(Error('synthetic'));const onReady=vi.fn();await render({...props(),backTo:'/learn/lessons?class=synthetic',onReady});
+  const card=find(el=>el.getAttribute('data-state')==='closed');
+  expect(card?.tagName.toLowerCase()).toBe('section');
+  expect(find(el=>el.tagName.toLowerCase()==='h2')?.textContent).toBe('Closed synthetic');
+  expect(find(el=>el.getAttribute('role')==='alert')?.textContent).toBe('Unavailable synthetic');
+  const back=find(el=>el.tagName.toLowerCase()==='a');
+  expect(back?.getAttribute('href')).toBe('/learn/lessons?class=synthetic');expect(back?.textContent).toBe('Back synthetic');expect(String((back as unknown as {className?:string}).className ?? back?.getAttribute('class'))).toContain('lf-btn-main');
+  expect(onReady).not.toHaveBeenCalledWith(true);
+ });
+ it('shows a loading card while the test loads, then reports ready only once it is on screen',async()=>{
+  let resolve!:(v:{lesson:PyStepsLesson;dispose:()=>void})=>void;f.load.mockImplementationOnce(()=>new Promise(r=>{resolve=r;}));
+  const onReady=vi.fn();await render({...props(),onReady});
+  const card=find(el=>el.getAttribute('data-state')==='loading');
+  expect(card?.getAttribute('aria-busy')).toBe('true');expect(card?.textContent).toBe('Loading synthetic');expect(onReady).not.toHaveBeenCalledWith(true);
+  await act(async()=>{resolve({lesson,dispose:vi.fn()});await settle();});
+  expect(onReady).toHaveBeenLastCalledWith(true);expect(find(el=>el.getAttribute('data-testid')==='protected-content')).not.toBeNull();
+ });
+ it('real TH+EN copy names the closed card and the way back',()=>{
+  expect(studentEn.restrictedBack).toBe('Back to class');expect(studentTh.restrictedBack).toContain('ห้องเรียน');
+  expect(studentEn.restrictedClosedTitle).toMatch(/not open yet/i);expect(studentTh.restrictedClosedTitle).toContain('ยังไม่เปิด');
  });
  it('renders unavailable on rejected authorization and mismatched lesson tuple',async()=>{
   f.load.mockRejectedValueOnce(Error('denied'));await render(props());expect(page.body.textContent).toContain('Unavailable synthetic');

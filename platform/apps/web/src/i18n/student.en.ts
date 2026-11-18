@@ -1,6 +1,8 @@
 export const studentEn = {
   restrictedLoading: 'Loading the test for your class…',
   restrictedUnavailable: 'This test is not open yet. Go back to your class lessons for now. Your saved choices are kept.',
+  restrictedClosedTitle: 'Not open yet',
+  restrictedBack: 'Back to class',
   mapControls: 'Map controls', mapMove: 'Move', mapRotate: 'Rotate',
   mapPanHint: 'Drag the map to explore. Switch to Rotate to turn the view.',
   mapRotateHint: 'Drag to turn and tilt. Reset view returns you to the islands.',

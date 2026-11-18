@@ -282,7 +282,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // What a past step shows: this round's answers, or the last round's.
   const shownDraft: Saved = prevView && saved.prev ? { ...emptyDraft(), answers: saved.prev.answers, code: saved.prev.code } : saved;
   const learner = (props.learnerName ?? '').trim();
-  const prose = useMemo(() => ({ locale, words: null, learner }), [locale, learner]);
+  const prose = useMemo(() => ({ locale, words: null, learner, exam: fullTest }), [locale, learner, fullTest]);
   const id = `py-${lesson.id}`;
   const verdictRef = useRef<HTMLDivElement>(null); const headingRef = useRef<HTMLHeadingElement>(null); const moved = useRef(false);
   // A verdict restored on opening is not news: focus stays put.
@@ -970,7 +970,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     {layout === 'revise' && <>{step.media && <QuestionMedia media={step.media} locale={locale}/>} {step.additionalMedia?.map(media => <QuestionMedia key={media.src} media={media} locale={locale}/>)}</>}
     {card ? <TaskCard key={`${step.id}-${review}`} task={card} locale={locale} t={t} folded={layout !== 'revise' && (past || !!verdict || (saved.wrong[step.id] ?? 0) > 0 || ranIds.has(step.id))} find={findLook} reveal={revealLook} goalId={`${id}-prompt`}/>
       : workPrompt !== undefined && <p className="py-prompt" id={rework && bandLine !== undefined ? `${id}-prompt-more` : `${id}-prompt`}><Prose text={keepMai(workPrompt)}/></p>}
-    {step.source && <p className="py-source trace-help"><span>{step.source[locale]}</span>{step.phase === 'challenge' && <span className="py-hard"><Star size={16} strokeWidth={2.25} aria-hidden="true"/>{t.hardest}</span>}</p>}
+    {step.source && !fullTest && <p className="py-source trace-help"><span>{step.source[locale]}</span>{step.phase === 'challenge' && <span className="py-hard"><Star size={16} strokeWidth={2.25} aria-hidden="true"/>{t.hardest}</span>}</p>}
   </>;
   // H1 P3 (Relief 16:50): on a wide code step the Welcome back line, the intro card and its reopen link open the Task tab,
   // so the rail reads Wun and the boxes, the step heading, the tab strip, then the open tab, all in view on a first visit.
@@ -1031,7 +1031,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     {!fullTest && step.assessment !== 'withheld' && !verdict?.correct && !shown && !isCode && !past && wrong >= 3 && canShow(step.phase) && props.onRevealStep && <DockButton aria-disabled={busy || undefined} onClick={() => { if (!busy) void showMe(); }}>{t.showMe}</DockButton>}
   </> : undefined;
   const dockStatus = !flowOn || !step ? undefined
-    : step.assessment === 'withheld' ? t.assessmentWithheld
+    : step.assessment === 'withheld' ? t.assessmentWithheldDock
     : !front ? navWhy
     : saving || saveError || pendingPass || blocked || solved ? navWhy
     : isCode || verdict ? undefined
@@ -1140,7 +1140,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       {flowCode}
     </ZonePanel>
   ) : null;
-  const pinAnswer = pinWide && !!step && step.ask.kind !== 'code';
+  // D4 (Relief 18 Nov 11:27): a full test's question is long and bilingual, so its choices flow under it instead of
+  // pinning to the zone's foot, where at 1366x768 they left the question no room at all (only "More below" showed).
+  const pinAnswer = pinWide && !!step && step.ask.kind !== 'code' && !fullTest;
   const flowAnswer = flowOn && step ? (
     <div className="lf-answer" ref={taskRef} tabIndex={-1}>
       {cardIsland && <section className={`hkico-island hkico-island-${step.ask.kind === 'code' ? 'code' : 'card'}`} aria-labelledby={`${id}-island-${step.id}`} data-mechanic={cardIsland.mechanic}>
@@ -1181,8 +1183,11 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           parts={[{ label: f.have, text: contract.have }, { label: f.doneWhen, text: contract.doneWhen }, { label: f.check, text: contract.check }, { label: f.learn, text: contract.learn }]}>
           {promptRest && <p className="py-prompt lf-brief-more"><Prose text={keepMai(promptRest)}/></p>}
           {step.task && step.task.steps.length > 0 && <details className="lf-brief-steps"><summary><ChevronRight className="lf-brief-steps-mark" size={20} strokeWidth={2.25} aria-hidden="true"/>{t.cardSteps}</summary><ol>{step.task.steps.map((each, i) => <li key={i}><Line text={each[locale]} rename={{ [t.check]: isCode ? f.checkCode2 : f.checkAnswer, [t.runCode]: f.runCode, [t.forward]: f.nextLine }}/></li>)}</ol>{codeDone && <p className="lf-brief-done"><CheckMark size={20} strokeWidth={2.25} aria-hidden="true"/>{f.stepsDone}</p>}</details>}
-          {step.source && <p className="py-source trace-help"><span>{step.source[locale]}</span>{step.phase === 'challenge' && <span className="py-hard"><Star size={16} strokeWidth={2.25} aria-hidden="true"/>{t.hardest}</span>}</p>}
+          {step.source && !fullTest && <p className="py-source trace-help"><span>{step.source[locale]}</span>{step.phase === 'challenge' && <span className="py-hard"><Star size={16} strokeWidth={2.25} aria-hidden="true"/>{t.hardest}</span>}</p>}
         </TaskBrief>
+        {/* D2 (Relief 18 Nov 11:27): the whole "being checked" sentence reads at the card's width; the bar says it short.
+            D4: it comes after the question, which reads first under the heading (mock t1-lesson.png). */}
+        {step.assessment === 'withheld' && <p className="py-past" role="note" data-round="held"><span>{t.assessmentWithheld}</span></p>}
         {introCard}
         {introLine ? introLineBox : introAgain}
         {!pinAnswer && flowAnswer}

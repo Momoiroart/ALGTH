@@ -13,7 +13,59 @@ import { traceCopy } from '../copy.ts';
 import { COMPOUND, hlText } from '../trace-core.ts';
 import type { CompiledTrace, Locale, TraceLesson } from '../types.ts';
 
-export const ProseContext = createContext<{ locale: Locale; words: RegExp | null; learner: string }>({ locale: 'en', words: null, learner: '' });
+// `exam` (a restricted full test, D3 of Relief's 18 Nov 11:27 review): the paper's text is a sentence, never code, so it
+// shows in the reading font, and an English line and its Thai line each get a line of their own (examLines).
+export const ProseContext = createContext<{ locale: Locale; words: RegExp | null; learner: string; exam?: boolean }>({ locale: 'en', words: null, learner: '' });
+
+export type ExamLine = { text: string; lang: Locale };
+const THAI = /[฀-๿]/;
+const LATIN = /[A-Za-z]/;
+const ENDS_SENTENCE = /[.?!:]["”')\]]*$/;
+const bare = (token: string) => token.toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, '');
+type Run = { kind: 'th' | 'en'; tokens: string[] };
+/**
+ * An exam line that holds an English sentence and its Thai one, split into one line per language (rule 18: a Thai line
+ * beside each English line). Only a whole English sentence at the start or the end of a line becomes its own line: an
+ * English word or code inside a Thai sentence stays in it, and English words after the English sentence's last full stop
+ * or question mark open the Thai line. A word repeated where the two sentences meet is shown once.
+ */
+export function examLines(text: string): ExamLine[] {
+  const out: ExamLine[] = [];
+  for (const line of text.split('\n')) {
+    const tokens = line.split(/\s+/).filter(Boolean);
+    if (!tokens.length) continue;
+    // Runs of one script; a token with neither (a number, a sign) joins the run after it, or the last run at the end.
+    const runs: Run[] = []; let pending: string[] = [];
+    for (const token of tokens) {
+      const kind = THAI.test(token) ? 'th' : LATIN.test(token) ? 'en' : null;
+      if (!kind) { pending.push(token); continue; }
+      const last = runs.at(-1);
+      if (last?.kind === kind) last.tokens.push(...pending, token);
+      else runs.push({ kind, tokens: [...pending, token] });
+      pending = [];
+    }
+    if (pending.length) { if (runs.length) runs.at(-1)!.tokens.push(...pending); else runs.push({ kind: 'en', tokens: pending }); }
+    const firstThai = runs.findIndex(run => run.kind === 'th');
+    if (firstThai < 0) { out.push({ text: tokens.join(' '), lang: 'en' }); continue; }
+    const lastThai = runs.length - 1 - [...runs].reverse().findIndex(run => run.kind === 'th');
+    const sentence = (run: Run) => run.tokens.filter(token => LATIN.test(token)).length >= 3 && run.tokens.some(token => ENDS_SENTENCE.test(token));
+    const lead = firstThai === 1 && sentence(runs[0]) ? runs[0].tokens : [];
+    const tail = lastThai === runs.length - 2 && sentence(runs[runs.length - 1]) ? runs[runs.length - 1].tokens : [];
+    let thai = runs.slice(lead.length ? 1 : 0, tail.length ? -1 : undefined).flatMap(run => run.tokens);
+    let english = lead;
+    if (english.length) {
+      // The English sentence ends at its last full stop; what follows belongs to the Thai sentence.
+      let end = english.length - 1; while (end >= 0 && !ENDS_SENTENCE.test(english[end])) end--;
+      thai = [...english.slice(end + 1), ...thai]; english = english.slice(0, end + 1);
+      const repeats = (word: string | undefined) => !!word && LATIN.test(thai[0]) && bare(word) === bare(thai[0]);
+      if (thai.length > 1 && (repeats(thai[1]) || repeats(english.at(-1)))) thai = thai.slice(1);
+      out.push({ text: english.join(' '), lang: 'en' });
+    }
+    out.push({ text: thai.join(' '), lang: 'th' });
+    if (tail.length) out.push({ text: tail.join(' '), lang: 'en' });
+  }
+  return out;
+}
 
 /**
  * Text with each □ (E17) drawn as the paper's box: an empty bordered box on screen, its name ("the box") for a screen
@@ -241,8 +293,13 @@ export function joinOperands(pieces: Piece[]): Piece[][] {
 }
 
 export function Prose({ text, whole = false }: { text: string; whole?: boolean }): ReactNode {
-  const { locale, words, learner } = useContext(ProseContext);
-  const one = (piece: Piece, i: number) => (piece.code ? <code key={i} translate="no" lang="en" dir="ltr"><Boxed text={piece.text} locale={locale}/></code>
+  const { locale, words, learner, exam } = useContext(ProseContext);
+  if (exam) {
+    const lines = examLines(withoutLearner(text));
+    if (lines.length < 2) return <Boxed text={text.includes('{learner}') ? withoutLearner(text) : text} locale={locale}/>;
+    return lines.map((line, i) => <span key={i} className="prose-exam-line" lang={line.lang}><Boxed text={line.text} locale={locale}/></span>);
+  }
+  const one =(piece: Piece, i: number) => (piece.code ? <code key={i} translate="no" lang="en" dir="ltr"><Boxed text={piece.text} locale={locale}/></code>
     : whole ? <Equations key={i} text={piece.text} locale={locale}/> : <Boxed key={i} text={piece.text} locale={locale}/>);
   const marked = (part: string) => {
     const pieces = locale === 'th' ? thaiPieces(part) : englishPieces(part, words);

@@ -542,6 +542,13 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 /* Slice 3: the real question's source as a chip, the hardest one's star and word beside it. */
 .py-source{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
 .py-source>span:first-child{padding:4px 10px;border-radius:8px;background:#ece9f3;color:var(--color-muted);font-weight:700;font-size:.9rem}
+/* D3 (Relief 18 Nov 11:27): a full test's English line and its Thai line, one under the other, in the reading font. */
+.prose-exam-line{display:block}
+.prose-exam-line+.prose-exam-line{margin-top:6px}
+.prose-exam-line:lang(th){line-height:1.7;letter-spacing:normal}
+/* D4: a test question is a paragraph to read, not a one-line task, so it reads at the card-title size, not the h2. */
+.lf-brief-do .prose-exam-line{font-size:var(--type-h3);line-height:1.55}
+.lf-brief-do .prose-exam-line:lang(th){line-height:1.7}
 .py-hard{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border:1.5px solid #8a5a00;border-radius:8px;background:#fff2cc;color:#8a5a00;font-weight:700;font-size:.9rem}
 /* The verdict tray (the Owner 21 Oct): on the actions, by Check, so the result is where the eyes are (on a phone or tablet the
    actions stay at the foot of the screen). Cap long feedback; folding leaves the mark and word as a chip. */
