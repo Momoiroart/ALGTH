@@ -1,10 +1,11 @@
 # Netlify Git build for the web preview (Relief deployment lane; Owner 18 Nov: "1", fix the build settings).
 # The app is the pnpm workspace in platform/; the repo-root package.json is an old app and must not be built.
-# The Owner sets VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY (TEST project, browser-safe keys only,
-# never a service-role or secret key) in the Netlify UI. No key belongs in this file.
+# The Netlify UI holds TEST_VITE_SUPABASE_URL and TEST_VITE_SUPABASE_PUBLISHABLE_KEY (TEST project, browser-safe
+# keys only). The command passes them on under the names the app reads, like cloud-build.mjs does for its target.
+# vite.config.ts refuses secret keys (assertSafeBrowserEnv). No key belongs in this file.
 [build]
   base = "platform"
-  command = "pnpm build"
+  command = "VITE_SUPABASE_URL=\"$TEST_VITE_SUPABASE_URL\" VITE_SUPABASE_PUBLISHABLE_KEY=\"$TEST_VITE_SUPABASE_PUBLISHABLE_KEY\" pnpm build"
   publish = "apps/web/dist"
 
 [build.environment]
