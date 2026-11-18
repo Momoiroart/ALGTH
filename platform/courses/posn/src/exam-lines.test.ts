@@ -78,11 +78,13 @@ describe('a full test in the player', () => {
     const held: PyStepsLesson = { ...lesson(true), steps: lesson(true).steps.map(step => ({ ...step, assessment: 'withheld' as const })) };
     for (const locale of ['en', 'th'] as const) {
       const html = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: held, locale }));
-      const status = /<p class="lf-dock-status"[^>]*>([^<]*)<\/p>/.exec(html)?.[1];
+      // R4 (Relief 12:48): Thai text is wrapped in <Phrases> spans, so read the status with its tags stripped.
+      const status = /<p class="lf-dock-status"[^>]*>(.*?)<\/p>/.exec(html)?.[1]?.replace(/<[^>]+>/g, '');
       expect(status).toBe(pyCopy[locale].assessmentWithheldDock);
       expect(status!.length).toBeLessThanOrEqual(32);
-      expect(html).toContain(`<p class="py-past" role="note" data-round="held"><span>${pyCopy[locale].assessmentWithheld}</span></p>`);
-      expect(html.split(pyCopy[locale].assessmentWithheld)).toHaveLength(2);
+      const note = /<p class="py-past" role="note" data-round="held"><span>(.*?)<\/span><\/p>/.exec(html)?.[1]?.replace(/<[^>]+>/g, '');
+      expect(note).toBe(pyCopy[locale].assessmentWithheld);
+      expect(html.replace(/<[^>]+>/g, '').split(pyCopy[locale].assessmentWithheld)).toHaveLength(2);
     }
   });
 });
