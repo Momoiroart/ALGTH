@@ -4,6 +4,7 @@ import { readFile, mkdir, writeFile, realpath } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve, dirname, basename, relative, isAbsolute, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { readKeyFile, checkKeyAlignment, writeKeys } from './restricted-test-keys.mjs';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const blank = () => ({ en: '', th: '' });
 const inside = (root, child) => { const rel = relative(root, child); return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel)); };
@@ -71,13 +72,29 @@ export async function exportRestrictedLessons({ lessons, sourceRoot, outputRoot,
  await writeFile(join(output, 'audit.private.json'), JSON.stringify({ schema: 1, text: fingerprints.map(({ label, text }) => ({ label, value: text })), files: mediaHashes.map(({ label, sha256 }) => ({ label, sha256 })) }, null, 2), { flag: 'wx' });
  return { lessons: lessons.length, resources: resources.length, uniqueMedia: files.size };
 }
+// "--key FILE" (PDF answer key, read only, or a private JSON of set -> choices) may sit anywhere in the arguments.
+export function parseArgs(argv) {
+ const rest = [...argv]; let key = null;
+ const at = rest.indexOf('--key');
+ if (at !== -1) { key = rest[at + 1]; if (!key || key.startsWith('--')) throw Error('--key needs a file'); rest.splice(at, 2); }
+ if (rest.includes('--key')) throw Error('--key given twice');
+ const [entry, outputRoot, ...extra] = rest;
+ if (!entry || !outputRoot || extra.length) throw Error('Usage: node --experimental-strip-types export-restricted-lessons.mjs PRIVATE_ENTRY.ts NEW_PRIVATE_OUTPUT [--key ANSWER_KEY.pdf|.json]');
+ return { entry, outputRoot, key };
+}
 if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
- const [entry, outputRoot] = process.argv.slice(2);
- if (!entry || !outputRoot) throw Error('Usage: node --experimental-strip-types export-restricted-lessons.mjs PRIVATE_ENTRY.ts NEW_PRIVATE_OUTPUT');
+ const { entry, outputRoot, key } = parseArgs(process.argv.slice(2));
  const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '../..');
  const absolute = await realpath(entry);
  if (inside(repositoryRoot, absolute)) throw Error('Authoring entry must be outside repository');
  const { suppliedTests } = await import(pathToFileURL(absolute).href);
+ // The key is read and checked before anything is written, so a bad key leaves no output behind.
+ const keys = key ? await readKeyFile(await realpath(key)) : null;
+ if (keys) checkKeyAlignment(suppliedTests, keys);
  const result = await exportRestrictedLessons({ lessons: suppliedTests, sourceRoot: dirname(absolute), outputRoot, repositoryRoot });
  console.log(`Offline export only: ${result.lessons} lessons, ${result.resources} descriptors, ${result.uniqueMedia} unique WebPs. No grants/uploads.`);
+ if (keys) {
+  const counts = await writeKeys({ keys, outputRoot });
+  console.log(`keys.private.sql written: ${Object.entries(counts).map(([set, n]) => `Set ${set} = ${n}`).join(', ')}. Letters not shown.`);
+ }
 }
