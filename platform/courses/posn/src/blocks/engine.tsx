@@ -435,7 +435,7 @@ export function BlockSandbox({ code, locale, look }: { code: string; locale: Loc
           <h2 id="block-sandbox-title">{c.title}</h2>
           <p id="block-sandbox-lead">{c.lead}</p>
           <button type="button" className="trace-btn" onClick={() => load(EMPTY)}>{c.empty}</button>
-          <button type="button" className="trace-btn" onClick={() => load(code)}>{c.mine}</button>
+          {code !== EMPTY && <button type="button" className="trace-btn" onClick={() => load(code)}>{c.mine}</button>}
           <button type="button" className="trace-btn" onClick={() => setOpen(false)}>{c.close}</button>
         </header>
         <div className="block-sandbox-body">

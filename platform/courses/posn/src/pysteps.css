@@ -973,7 +973,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player[data-test] .py-choice:has(.py-option-media) ul{grid-template-columns:repeat(2,minmax(0,1fr))}
   /* Round 3 #3 (Relief 14:03): the question's picture takes its zone's width, keeping its shape (it stood at its own
      160 px over an empty column), and no taller than most of the screen; its description reads under it. */
-  .py-player[data-test] .py-question-media img{width:100%;max-height:min(70dvh,720px);object-fit:contain;object-position:top center}
+  .py-player[data-test] .py-question-media img{width:auto;max-width:100%;max-height:min(70dvh,720px);margin-inline:auto;object-fit:contain}
 }
 /* Round 3 #5 (Relief 14:03): at 768 the dock is one row too, the short status at the start and the main button at the
    end, as on desktop (a phone keeps the status on its own row). */
@@ -1037,3 +1037,42 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
    The words sat in a column beside the radio, so a Thai line broke inside a compound word (1366x768 TH, question 4). */
 .py-player[data-test] .py-choice:has(.py-option-media) label{flex-wrap:wrap;align-items:center;row-gap:4px}
 .py-player[data-test] .py-choice label>.py-option-media{flex:1 0 100%;min-width:0}
+
+/* Scored full tests (OWNER APPROVAL 18 Nov 23:12): a checked answer is locked and says right or wrong; the last page
+   leads with the score ("Show the score not just Pong standing the middle"). Right = fits, wrong = look, as the lesson
+   checks; every mark also has its icon and its words, never colour alone. */
+.py-player[data-test] .py-test-mark{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:var(--radius-chip);font-weight:700;line-height:1.5}
+.py-player[data-test] .py-test-mark[data-mark=right]{background:var(--color-fits-bg);color:var(--color-fits)}
+.py-player[data-test] .py-test-mark[data-mark=wrong]{background:var(--color-look-bg);color:var(--color-look)}
+.py-player[data-test] .py-test-mark svg{flex:none}
+/* Try it: the normal lesson playground under the test picture; free play, never marked or saved. */
+.py-player[data-test] .py-test-try{display:grid;justify-items:start;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--color-border)}
+.py-player[data-test] .py-test-try>p{margin:0;color:var(--color-muted);font-size:var(--type-body);line-height:var(--leading-body);max-width:46ch}
+.py-player[data-test] .py-test-try .trace-btn{min-height:48px}
+/* The last page: the score first and large, then the best round, then one mark per question as a button back to it. */
+.py-player[data-test] .py-test-result{gap:16px;padding:24px;border-radius:var(--radius-card)}
+.py-player[data-test] .py-test-result>h2{font-size:var(--type-h2);line-height:1.35}
+/* The heading takes focus only so a screen reader starts at the score; it is not a control, so no ring. */
+.py-player[data-test] .py-test-result>h2:focus{outline:none}
+.py-player[data-test] .py-test-score{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin:0;padding:16px 20px;border-radius:var(--radius-card);background:var(--color-primary-soft);color:var(--color-ink)}
+.py-player[data-test] .py-test-score strong{font-size:clamp(2.75rem,2rem + 3vw,4.5rem);line-height:1;color:var(--color-primary);font-variant-numeric:tabular-nums;letter-spacing:0}
+.py-player[data-test] .py-test-score span{flex:1 1 18ch;min-width:0;font-size:var(--type-body);font-weight:700;line-height:var(--leading-body)}
+.py-player[data-test] .py-test-best{margin:0;color:var(--color-muted);font-weight:700;font-variant-numeric:tabular-nums}
+.py-player[data-test] .py-test-marks{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.py-player[data-test] .py-test-marks .trace-btn{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;min-height:48px;border-radius:var(--radius-control);font-variant-numeric:tabular-nums}
+.py-player[data-test] .py-test-marks svg{flex:none}
+.py-player[data-test] .py-test-marks [data-mark=right] .trace-btn{border-color:var(--color-fits);background:var(--color-fits-bg);color:var(--color-fits)}
+.py-player[data-test] .py-test-marks [data-mark=wrong] .trace-btn{border-color:var(--color-look);background:var(--color-look-bg);color:var(--color-look)}
+.py-player[data-test] .py-test-marks [data-mark=blank] .trace-btn{border-style:dashed;background:var(--color-saved-bg);color:var(--color-saved)}
+.py-player[data-test] .py-test-marks [data-mark=open] .trace-btn{border-style:dashed;color:var(--color-muted)}
+.py-player[data-test] .py-test-result .py-actions .trace-btn{min-height:48px}
+/* From 1600 the lesson grid has three columns and pins the stage to column 2, under the score card: a finished test keeps
+   the two even columns it has from 1024, the score card left and the stage right. */
+@media (min-width:1600px){
+  .py-player[data-test][data-done]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .py-player[data-test][data-done] .py-done{grid-column:1}
+}
+@media (max-width:640px){
+  .py-player[data-test] .py-test-result{padding:16px}
+  .py-player[data-test] .py-test-marks{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
