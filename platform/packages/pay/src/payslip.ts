@@ -6,7 +6,7 @@
  * Readers refuse the whole answer (null) when a part cannot be read or the tiles differ from the lines,
  * so a screen never shows a payslip that does not add up.
  */
-import { BANK_HEADERS, SCHEDULE_KINDS, toCents, type BankCell, type PayPeriodDates, type ScheduleKind } from './breakdown';
+import { BANK_HEADERS, SCHEDULE_KINDS, toCents, type BankCell, type PayPeriodDates, type ScheduleKind } from './breakdown.ts';
 
 export const PAYSLIP_BUCKETS = ['routine', 'camp', 'adjustment'] as const;
 export type PayslipBucket = typeof PAYSLIP_BUCKETS[number];

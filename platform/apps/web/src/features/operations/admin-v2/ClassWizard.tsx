@@ -49,12 +49,12 @@ const newIds = () => ({ request: crypto.randomUUID(), classId: crypto.randomUUID
 const store = (): Storage | null => { try { return window.localStorage; } catch { return null; } };
 const ICON = { size: 18, strokeWidth: 1.75, 'aria-hidden': true } as const;
 const ids = (...list: (string | false | undefined)[]) => list.filter(Boolean).join(' ') || undefined;
-/** The Next words. A narrow button breaks after "Next:" or at a break the i18n step name marks with ​ (Thai has no
+/** The Next words. A narrow button breaks after "Next:" or at a break the i18n step name marks with U+200B (Thai has no
  *  spaces: "ค่าสอน|และยืนยัน"), never inside a word such as "ครูผู้สอน" (gate b8e9dcd0 round 4, F-b). */
 function nextLabel(words: string, title: string): ReactNode {
   const at = words.lastIndexOf(title);
   if (at < 0) return words;
-  const pieces = title.split('​');
+  const pieces = title.split(String.fromCodePoint(0x200b));
   return <span>{words.slice(0, at)}<span className="cw-next-step">{pieces.map((piece, i) =>
     <Fragment key={i}>{i ? <wbr /> : null}<span className="cw-next-piece">{piece}</span></Fragment>)}</span>{words.slice(at + title.length)}</span>;
 }
