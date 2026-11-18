@@ -78,6 +78,23 @@ describe('restricted player boundary',()=>{
   await act(async()=>{resolve({lesson,dispose:vi.fn()});await settle();});
   expect(onReady).toHaveBeenLastCalledWith(true);expect(find(el=>el.getAttribute('data-testid')==='protected-content')).not.toBeNull();
  });
+ // One-class full test (OWNER APPROVAL 23:01): while the page still looks up the class, the loading card stays; no load, no closed card.
+ it('keeps the loading card and loads nothing while the class is pending, then loads once it is known',async()=>{
+  f.load.mockResolvedValue({lesson,dispose:vi.fn()});const onReady=vi.fn();
+  await render({...props(),onReady,restrictedContext:{lessonId:'f1800000-0000-4000-8000-000000000006',classId:'',pending:true}});
+  expect(find(el=>el.getAttribute('data-state')==='loading')?.getAttribute('aria-busy')).toBe('true');
+  expect(find(el=>el.getAttribute('data-state')==='closed')).toBeNull();expect(f.load).not.toHaveBeenCalled();expect(onReady).not.toHaveBeenCalledWith(true);
+  await render({...props(),onReady});
+  expect(f.load).toHaveBeenCalledTimes(1);expect((f.load.mock.lastCall![0] as {classId:string}).classId).toBe('22222222-2222-4222-8222-222222222222');
+  expect(find(el=>el.getAttribute('data-testid')==='protected-content')).not.toBeNull();expect(onReady).toHaveBeenLastCalledWith(true);
+ });
+ it('shows the closed card when the lookup ends with no class (none or two classes hold the test)',async()=>{
+  // The client refuses an empty class (validRestrictedScope); here the synthetic load refuses the same way.
+  f.load.mockRejectedValueOnce(Error('restricted_scope'));
+  await render({...props(),restrictedContext:{lessonId:'f1800000-0000-4000-8000-000000000006',classId:'',pending:false}});
+  expect((f.load.mock.lastCall![0] as {classId:string}).classId).toBe('');
+  expect(find(el=>el.getAttribute('data-state')==='closed')).not.toBeNull();expect(find(el=>el.getAttribute('data-testid')==='protected-content')).toBeNull();
+ });
  it('real TH+EN copy names the closed card and the way back',()=>{
   expect(studentEn.restrictedBack).toBe('Back to class');expect(studentTh.restrictedBack).toContain('ห้องเรียน');
   expect(studentEn.restrictedClosedTitle).toMatch(/not open yet/i);expect(studentTh.restrictedClosedTitle).toContain('ยังไม่เปิด');

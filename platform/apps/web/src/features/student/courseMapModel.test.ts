@@ -1,6 +1,6 @@
 import { QueryClient } from '@tanstack/react-query';
 import { describe, expect, test } from 'vitest';
-import { backLink, buildLessons, countLessons, courseMapKey, finishNext, finishScope, finishStep, finishedLessons, freshMap, isMastered, isPlayable, lessonLink, mapLink, nextLesson, upcomingPath, withClass, type LessonState, type MapLesson, type MapRow, type ProgressRow } from './courseMapModel';
+import { backLink, buildLessons, countLessons, courseMapKey, finishNext, finishScope, finishStep, finishedLessons, freshMap, isMastered, isPlayable, lessonLink, mapLink, nextLesson, restrictedClass, upcomingPath, withClass, type LessonState, type MapLesson, type MapRow, type ProgressRow } from './courseMapModel';
 import { practiceShare } from './practiceScorecard';
 import { collects } from './trapDeckModel';
 
@@ -224,6 +224,19 @@ describe('the next step after a finished lesson', () => {
     const narrow = { lessons: map.lessons, byClass: new Map([['class-a', map.byClass.get('class-a')!.filter(lesson => lesson.slug !== 'find-the-platform')]]) };
     expect(finishScope(narrow, 'class-a', 'lesson-find-the-platform')).toEqual({ lessons: map.lessons, classId: '' });
     expect(pick(map.lessons, 'lesson-find-the-platform')).toBe('lesson-use-a-variable');
+  });
+  // One-class full test (Relief 18 Nov 22:55, OWNER APPROVAL 23:01): a link with no ?class= uses the one class holding the lesson.
+  test('a full test without ?class= uses the one class on the map that holds the lesson, never a guess', () => {
+    const one = { byClass: new Map([['class-a', map.byClass.get('class-a')!]]) };
+    expect(restrictedClass('', 'lesson-find-the-platform', one)).toBe('class-a');
+    expect(restrictedClass('', 'lesson-use-a-variable', one)).toBe('class-a'); // a locked row still names its class; the server decides
+    expect(restrictedClass('', 'lesson-find-the-platform', map)).toBe(''); // two classes hold it: closed card
+    expect(restrictedClass('', 'lesson-not-on-map', one)).toBe(''); // no class holds it: closed card
+    expect(restrictedClass('', 'lesson-find-the-platform', { byClass: new Map() })).toBe(''); // no class at all
+    expect(restrictedClass('class-b', 'lesson-find-the-platform', one)).toBe('class-b'); // the link's class always wins
+    expect(restrictedClass('class-b', 'lesson-find-the-platform', undefined)).toBe('class-b');
+    expect(restrictedClass('', 'lesson-find-the-platform', undefined)).toBeUndefined(); // map still loading
+    expect(restrictedClass('', 'lesson-find-the-platform', undefined, true)).toBe(''); // map failed: closed card
   });
   test('links keep the picked class; without one they are the links the app used before', () => {
     expect(lessonLink('lesson-1')).toBe('/learn/lesson/lesson-1');
