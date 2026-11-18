@@ -78,8 +78,10 @@ const measure = () => page.evaluate(() => {
   const spill = [...document.querySelectorAll('.lf-phrase')].filter(vis).filter(e => { const p = e.parentElement.getBoundingClientRect(); const r = e.getBoundingClientRect(); return r.right > p.right + 1 || r.left < p.left - 1; }).length;
   // Picture options load (Set 7 EN 1920: empty edges).
   const imgs = [...document.querySelectorAll('.py-option-media img')].map(i => i.complete && i.naturalWidth > 0);
+  // Scored mode: the lock mark, the score page and the Try-it box.
+  const scored = { mark: q('.py-test-mark')?.getAttribute('data-mark') ?? null, locked: !!q('.lf-answer fieldset:disabled'), score: q('[data-testid=test-score]')?.textContent?.trim() ?? null, scoreBox: R(q('[data-testid=test-score]')), marks: [...document.querySelectorAll('.py-test-marks li')].map(e => e.getAttribute('data-mark')).join(''), try: R(q('[data-testid=test-try]')) };
   return {
-    firstChoice, nested, dockRows, spill, imgs, parts, cols, picture, empty,
+    scored, firstChoice, nested, dockRows, spill, imgs, parts, cols, picture, empty,
     // R3: the bottom edge of each workspace zone's panel (trace, task, stage); full height = all equal.
     zoneBottoms: [...document.querySelectorAll('.kit-workspace-zone')].filter(vis).map(z => { const k = z.querySelector(':scope > .kit-zone, :scope > .lf-stage > .kit-stage'); return k ? Math.round(k.getBoundingClientRect().bottom) : null; }),
     doc: { scrollW: document.documentElement.scrollWidth, vw: document.documentElement.clientWidth, scrollH: document.documentElement.scrollHeight, vh: innerHeight },
@@ -103,11 +105,13 @@ for (const v of VIEWS) {
     else for (let i = 1; i < STEP; i++) { await page.locator('.lf-dock [data-main-action]').click(); await page.waitForTimeout(500); }
     await page.waitForTimeout(1200);
   }
+  // TRY=1: bring the Try-it playground (under the picture) into view for its own picture.
+  if (process.env.TRY) { await page.locator('[data-testid=test-try]').scrollIntoViewIfNeeded().catch(() => undefined); await page.waitForTimeout(1500); }
   const m = await measure();
   const tag = `${STEP > 1 ? `-q${STEP}` : ''}${process.env.TAG ? `-${process.env.TAG}` : ''}`;
   await page.screenshot({ path: `${OUT}/${v.name}${tag}.png` });
   results[v.name] = m;
-  console.log(v.name, JSON.stringify({ parts: m.parts, cols: m.cols, picture: m.picture, empty: m.empty, first: m.firstChoice && { top: m.firstChoice.top, limit: m.firstChoice.limit, ok: m.firstChoice.inFirstScreen }, nested: m.nested, rows: m.dockRows, spill: m.spill, imgs: m.imgs.length ? `${m.imgs.filter(Boolean).length}/${m.imgs.length}` : '-', zones: m.zones.map(z => z.h), zb: m.zoneBottoms, doc: m.doc, overlaps: m.overlaps, stepper: m.stepper, nodes: m.stepNodes, prompt: m.promptShown, lines: m.lines.slice(0, 2), dock: m.dock?.h, share: m.dockShare, status: m.dockStatus, more: m.moreVisible, small: m.small.length }));
+  console.log(v.name, JSON.stringify({ scored: m.scored, parts: m.parts, cols: m.cols, picture: m.picture, empty: m.empty, first: m.firstChoice && { top: m.firstChoice.top, limit: m.firstChoice.limit, ok: m.firstChoice.inFirstScreen }, nested: m.nested, rows: m.dockRows, spill: m.spill, imgs: m.imgs.length ? `${m.imgs.filter(Boolean).length}/${m.imgs.length}` : '-', zones: m.zones.map(z => z.h), zb: m.zoneBottoms, doc: m.doc, overlaps: m.overlaps, stepper: m.stepper, nodes: m.stepNodes, prompt: m.promptShown, lines: m.lines.slice(0, 2), dock: m.dock?.h, share: m.dockShare, status: m.dockStatus, more: m.moreVisible, small: m.small.length }));
 }
 if (process.env.LOADING) {
   for (const lang of ['th', 'en']) for (const [w, h] of [[1440, 900], [375, 812]]) {
