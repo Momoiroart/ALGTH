@@ -88,6 +88,8 @@ describe('scored full test: a checked answer is locked', () => {
     expect(page.body.textContent).toContain(pyCopy.en.test.sayLocked); expect(page.body.textContent).not.toContain(pyCopy.en.sayWrong);
     expect(page.body.textContent).toContain(pyCopy.en.test.scoredStageNote); expect(page.body.textContent).not.toContain(pyCopy.en.test.stageNote);
     expect(page.body.textContent).toContain(pyCopy.en.test.scoredDoneWhen);
+    expect(page.body.textContent).toContain(pyCopy.en.test.notRight); expect(page.body.textContent).not.toContain(pyCopy.en.notYet);
+    expect(page.body.textContent).not.toContain(pyCopy.en.look);
   });
   it('Next locks a picked choice too, and going back shows it locked', async () => {
     const marking = fakeMarking(); await mount({ marking });
