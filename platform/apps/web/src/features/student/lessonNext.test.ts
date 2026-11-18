@@ -232,6 +232,10 @@ describe('the lesson top bar’s Next lesson (Relief 14 Nov 07:51 P1 #1)', () =>
     expect(page).toContain('end={<>{contentReady && <SaveState');
     expect(page).toContain('useState(() => !findRestrictedTest(saved.slug))');
     expect(page).toContain('backTo={back} onReady={setContentReady}');
+    // One-class full test (OWNER APPROVAL 23:01): with no ?class= the map names the class; loading until it is known.
+    expect(page).toContain('(fullTest && !picked)');
+    expect(page).toContain('restrictedClass(picked, saved.id, map.data, map.isError && !map.isFetching)');
+    expect(page).toContain("restrictedContext={{ lessonId: saved.id, classId: testClass ?? '', pending: testClass === undefined }}");
     expect(page).toMatch(/\{more\}\{barNext\}<\/>\}\/>/);
   });
 });
@@ -241,7 +245,8 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
   const complete = page.slice(page.indexOf('const complete = async'), page.indexOf('return <div className="lesson-page">'));
   it('asks for the course map only once the lesson is finished, on this visit or before (the options: courseMapQuery.test.ts)', () => {
     expect(page).toContain("const finishedAs = saved.progress?.status === 'completed' ? (isMastered(saved.progress) ? 'mastered' : 'completed') : null;");
-    expect(page).toContain("const map = useCourseMap({ enabled: !!award || !!finishedAs || !params.get('unit') });");
+    // ...and for a full test with no ?class= (OWNER APPROVAL 23:01), whose class the map names.
+    expect(page).toContain("const map = useCourseMap({ enabled: !!award || !!finishedAs || !params.get('unit') || (fullTest && !picked) });");
   });
   it('a first finish stamps doneAt and refreshes the map in the background; a repeat pass does neither, but a clean retry refreshes the map (P2 #3, P3 #4)', () => {
     expect(complete).toContain('const user=auth.session?.user.id; const first=!response.alreadyCompleted;');

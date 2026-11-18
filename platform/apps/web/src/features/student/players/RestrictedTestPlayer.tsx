@@ -16,18 +16,21 @@ export function RestrictedTestPlayer({ slug, locale, initialCode, onProgress, to
  const classId = restrictedContext?.classId ?? '';
  const lessonId = restrictedContext?.lessonId ?? '';
  const allowed = auth.roles.length === 1 && auth.roles[0] === 'student';
- const key = JSON.stringify([actor, classId, lessonId, slug, allowed]);
+ // While the page still looks up the class (a one-class student's link has no ?class=), keep the loading card.
+ const pending = restrictedContext?.pending === true;
+ const key = JSON.stringify([actor, classId, lessonId, slug, allowed, pending]);
  const [state, setState] = useState<{ key: string; lesson?: PyStepsLesson; error?: true }>();
  useEffect(() => {
   const controller = new AbortController(); let dispose: (() => void) | undefined;
   setState(undefined);
+  if (pending) return () => controller.abort();
   if (!test || !actor || !allowed || test.lessonId !== lessonId) { setState({ key, error: true }); return () => controller.abort(); }
   void loadRestrictedLesson({ lessonId, classId, courseVersionId: test.courseVersionId }, slug, controller.signal).then(result => {
    if (controller.signal.aborted) { result.dispose(); return; }
    dispose = result.dispose; setState({ key, lesson: result.lesson });
   }).catch(() => { if (!controller.signal.aborted) setState({ key, error: true }); });
   return () => { controller.abort(); dispose?.(); };
- }, [key, actor, allowed, classId, lessonId, slug, test]);
+ }, [key, actor, allowed, classId, lessonId, slug, test, pending]);
  // D5: the page shows its save mark only while the test itself is on screen.
  const ready = !!state && state.key === key && !state.error && !!state.lesson;
  useEffect(() => { onReady?.(ready); }, [onReady, ready]);

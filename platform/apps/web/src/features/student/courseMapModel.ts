@@ -186,6 +186,19 @@ export function finishScope(map: Pick<CourseMap, 'lessons' | 'byClass'>, classId
   return own?.some(lesson => lesson.id === finishedId) ? { lessons: own, classId } : { lessons: map.lessons, classId: '' };
 }
 
+/**
+ * The class a full test (restricted lesson) asks for (Relief 18 Nov 22:55, OWNER APPROVAL 23:01): the class in the link
+ * (?class=) when there is one; else the one class on the student's course map that holds this lesson, because a student
+ * with one class gets links with no ?class=. Two or more classes holding it, none, or a failed map: '' (the closed card),
+ * never a guess. undefined while the map is still loading. The server (authorize_restricted_lesson) stays the real check.
+ */
+export function restrictedClass(picked: string, lessonId: string, map: Pick<CourseMap, 'byClass'> | undefined, failed = false): string | undefined {
+  if (picked) return picked;
+  if (!map) return failed ? '' : undefined;
+  const holders = [...map.byClass].filter(([, lessons]) => lessons.some(lesson => lesson.id === lessonId)).map(([classId]) => classId);
+  return holders.length === 1 ? holders[0]! : '';
+}
+
 /** Links that keep the class picked on the course map, so a lesson's next step stays in that class. */
 /** A lesson's address; `from` (its course and topic) rides along so Back and a reload still know the lesson list (Owner 20 Oct e2). */
 export function lessonLink(lessonId: string, classId = '', from?: Pick<MapLesson, 'courseId' | 'moduleId'>) {

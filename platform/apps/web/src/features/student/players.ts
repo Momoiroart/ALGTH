@@ -9,7 +9,7 @@ export type Evidence = LearningEvidence<{ error: string | null }>;
 export interface PlayerProps {
   slug: string; locale: 'en' | 'th'; initialCode: string; initialHints?: number; initialAnswerRevealed?: boolean;
   /** Restricted content transport context; server independently authorizes the exact tuple. */
-  restrictedContext?: { lessonId: string; classId: string };
+  restrictedContext?: { lessonId: string; classId: string; /** The class is still being looked up (course map loading). */ pending?: boolean };
   /** D5 (Relief 18 Nov 11:27): the lesson's Exit address, for a player whose own closed screen offers Back to class. */
   backTo?: string;
   /** D5: a player that loads its content itself says when it is on screen, so the page claims no "Saved" before that. */
