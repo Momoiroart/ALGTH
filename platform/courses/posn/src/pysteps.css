@@ -946,14 +946,20 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
    brief parts are compact one-line rows (a chip and its words), and the dock is one row. */
 .py-player[data-test] .lf-brief{gap:8px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
 .py-player[data-test] .lf-brief-do{max-width:none;font-size:var(--type-h3);text-wrap:pretty}
-.py-player[data-test] .lf-brief-parts{grid-template-columns:max-content minmax(0,1fr);gap:6px;padding-top:8px}
-.py-player[data-test] .lf-brief-part{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;column-gap:12px;padding:4px 12px 4px 4px;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-background)}
-.py-player[data-test] .lf-brief-part dt{justify-self:start;padding:2px 10px;border-radius:var(--radius-chip);background:var(--color-primary-soft);color:var(--color-primary);font-weight:700;white-space:nowrap}
-.py-player[data-test] .lf-brief-part dd{min-width:0}
+/* Round 3 #1 (Relief 14:03): the rows are compact one-line rows, as in the mock (a 24 px chip and its words, 2 px inside
+   the edge), so all four show in the first screen at 1366x768 and 1440x900 under the choices. */
+.py-player[data-test] .lf-brief-parts{grid-template-columns:max-content minmax(0,1fr);gap:4px;padding-top:4px}
+.py-player[data-test] .lf-brief-part{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;column-gap:12px;padding:2px 12px 2px 2px;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-background)}
+.py-player[data-test] .lf-brief-part dt{justify-self:start;padding:0 10px;border-radius:var(--radius-chip);background:var(--color-primary-soft);color:var(--color-primary);font-weight:700;line-height:1.5;white-space:nowrap}
+.py-player[data-test] .lf-brief-part dd{min-width:0;line-height:1.5}
+/* N1 (Relief 14:03): five short cards stand two to a row in both languages; the fifth card, alone on its row, takes the
+   row's full width, so a Thai gloss on it reads on one line. */
+.py-player[data-test] .py-choice[data-pairs] li:last-child:nth-child(odd){grid-column:1/-1}
 .py-player[data-test] .lf-brief-part:lang(th) dd,:lang(th) .py-player[data-test] .lf-brief-part dd{overflow-wrap:normal}
 /* R3: a question with no picture fills its zone with a calm empty state, centred, instead of one line over an empty column. */
 .py-player[data-test] .py-test-empty{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;height:100%;min-height:160px;margin:0;color:var(--color-muted);text-align:center}
 .py-player[data-test] .py-test-empty p{margin:0;max-width:34ch;font-size:var(--type-body);font-weight:700;line-height:var(--leading-body)}
+.py-player[data-test] .py-test-empty svg{flex:none;width:32px;height:32px}
 @media (min-width:1280px){
   /* R1: the task zone is the widest, so the question wraps at its width and the choices start sooner. */
   .py-player[data-test] .kit-workspace:not([data-wide-trace]):not([data-no-trace]){grid-template-columns:minmax(280px,.9fr) minmax(440px,1.5fr) minmax(280px,.85fr)}
@@ -965,10 +971,22 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock :is(.trace-btn,.lf-btn)[data-main-action]{flex:0 0 auto}
   /* Picture answers stand two to a row, so five of them take three rows, not five. */
   .py-player[data-test] .py-choice:has(.py-option-media) ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* Round 3 #3 (Relief 14:03): the question's picture takes its zone's width, keeping its shape (it stood at its own
+     160 px over an empty column), and no taller than most of the screen; its description reads under it. */
+  .py-player[data-test] .py-question-media img{width:100%;max-height:min(70dvh,720px);object-fit:contain;object-position:top center}
+}
+/* Round 3 #5 (Relief 14:03): at 768 the dock is one row too, the short status at the start and the main button at the
+   end, as on desktop (a phone keeps the status on its own row). */
+@media (min-width:641px) and (max-width:1279px){
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock{display:flex;flex-wrap:nowrap;align-items:center;column-gap:16px}
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock .lf-dock-status{order:0;flex:1 1 0;min-width:0;text-align:start;text-wrap:balance}
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock>:is(.lf-dock-side,.lf-dock-main){flex:none}
 }
 @media (max-width:1279px){
-  /* Below 1280 the zones stack; a question with no picture says so in one short row, not a tall empty box. */
-  .py-player[data-test] .py-test-empty{flex-direction:row;height:auto;min-height:0;padding:4px 0}
+  /* Below 1280 the zones stack; a question with no picture says so in a short block, not a tall empty box. Round 3 #4
+     (Relief 14:03): the icon stays centred over the words, as on desktop (beside the words it shrank to a dot in EN and
+     to nothing in TH at 375 and 390). */
+  .py-player[data-test] .py-test-empty{height:auto;min-height:0;padding:8px 0;gap:8px}
 }
 /* R2: one phone footer at 375 and 390, in both languages: the status line on its own row, centred, over Back and a
    full-width main button (it sat beside the button at 390 and over it at 375 EN). */
@@ -981,7 +999,15 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
    "Question 1"), so the choices start in the first screen. */
 @media (min-width:1280px) and (max-height:820px){
   .py-player[data-test] .lf-brief-label{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  .py-player[data-test] .lf-step-body>*+*{margin-top:12px}
+  .py-player[data-test] .lf-step-body>*+*{margin-top:8px}
+  /* Round 3 #1 (Relief 14:03): the four part rows also show in that first screen. A one-answer set's "Choose 1" line is
+     read out (the fieldset's legend) but not drawn: round radios already say one answer. The rows sit 2 px apart. */
+  .py-player[data-test] .py-choice:has(input[type=radio])>.trace-help{display:none}
+  .py-player[data-test] .lf-brief-parts{gap:2px;padding-top:2px}
+  .py-player[data-test] .lf-brief-part{padding-block:1px}
+  .py-player[data-test] .kit-zone-body{padding-block:12px}
+  .py-player[data-test] .lf-step{gap:0}
+  .py-player[data-test] .lf-step-name{line-height:1.35}
 }
 /* R1 dock with a side button (question 2 on, "Go back one step"): the side button takes only its words' width, so the
    status keeps room for one or two lines beside it (it was squeezed to four one-word lines at 1440x900). */

@@ -1155,7 +1155,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       {isCode && past && cases && <p className="py-review-cases">{fill(t.reviewCases, { x: cases.passed, y: cases.total })}</p>}
       {isCode && prevView && (shownDraft.answers[step.id]?.awarded ?? 0) > 0 && <p className="py-review-cases">{fill(t.pointsPrev, { n: shownDraft.answers[step.id]!.awarded })}</p>}
       {step.ask.kind === 'choice'
-        ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={pickAnswer} notes={why ? NO_NOTES : notes} locale={locale} t={t} disabled={busy || (!fullTest && (!!verdict?.correct || pendingPass || (past && !again)))} order={order} judged={judged} marked={marked}/>
+        ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={pickAnswer} notes={why ? NO_NOTES : notes} locale={locale} t={t} disabled={busy || (!fullTest && (!!verdict?.correct || pendingPass || (past && !again)))} order={order} judged={judged} marked={marked} test={fullTest}/>
         : step.ask.kind === 'console' && <>{markedText !== undefined && <div className="py-marked-lines"><h3>{t.shownTab}</h3><pre translate="no" lang="en" dir="ltr">{markedText}</pre></div>}<OutputConsole id={`${id}-${step.id}`} value={typed} onChange={value => { setTyped(value); setVerdict(null); }} t={t} disabled={busy || !!verdict?.correct || (past && !again)}/></>}
       {!isCode && !past && !stuck && step.hint && !hintInPanel && <details className="py-step-hint"><summary><Lightbulb size={18} strokeWidth={2.25} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
       {!isCode && past && !stuck && step.hint && <details className="py-hints"><summary>{t.stepHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
@@ -1203,8 +1203,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         {introLine ? introLineBox : introAgain}
         {!pinAnswer && flowAnswer}
         {/* R1 (Relief 18 Nov 12:48): in a full test the choices come straight after the question, so they start in the first
-            screen at 1440x900 and 1366x768; the "not marked yet" note reads after them. */}
-        {fullTest && heldNote}
+            screen at 1440x900 and 1366x768. Round 3 #1 (Relief 14:03): a full test has no "being checked" note on the card:
+            the dock says "Not marked yet · no points" and the How to check row says it again, so the note only took a row. */}
         {/* R1: a full test's parts (you have, done when, how to check) read under its choices, as one-line rows. */}
         {fullTest && <TaskParts parts={briefParts}/>}
         {!ladderInPanel && ladder}
@@ -1387,7 +1387,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       </Suspense>
                     </TaskBoundary>
                   ) : step.ask.kind === 'choice'
-                    ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={pickAnswer} notes={why ? NO_NOTES : notes} locale={locale} t={t} disabled={busy || (!fullTest && (!!verdict?.correct || pendingPass || (past && !again)))} order={order} judged={judged} marked={marked}/>
+                    ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={pickAnswer} notes={why ? NO_NOTES : notes} locale={locale} t={t} disabled={busy || (!fullTest && (!!verdict?.correct || pendingPass || (past && !again)))} order={order} judged={judged} marked={marked} test={fullTest}/>
                     : <>{markedText !== undefined && <div className="py-marked-lines"><h3>{t.shownTab}</h3><pre translate="no" lang="en" dir="ltr">{markedText}</pre></div>}<OutputConsole id={`${id}-${step.id}`} value={typed} onChange={value => { setTyped(value); setVerdict(null); }} t={t} disabled={busy || !!verdict?.correct || (past && !again)}/></>}
                   {!(rework && blocks) && !isCode && !past && !stuck && step.hint && !hintInPanel && <details className="py-step-hint"><summary><Lightbulb size={18} strokeWidth={2.25} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
                   {!isCode && past && !stuck && step.hint && <details className="py-hints"><summary>{t.stepHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}

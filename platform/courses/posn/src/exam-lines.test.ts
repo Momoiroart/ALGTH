@@ -73,8 +73,9 @@ describe('a full test in the player', () => {
     expect(page(true, 'th')).not.toContain('>sprite</code>');
   });
   // D2 (Relief 11:27): the phone bar kept the whole "being checked" sentence as a narrow column beside Next. The bar now
-  // says it in a few words; the whole sentence reads once, on the task card, at the card's width.
-  it('a question being checked: a short line in the action bar, the whole sentence once on the card', () => {
+  // says it in a few words. Round 3 #1 (Relief 18 Nov 14:03): a full test says it twice, not three times: the bar's short
+  // line and the How to check row. The card's own note is gone, which frees a row for the task parts at 1366 and 1440.
+  it('a question being checked: a short line in the action bar and the How to check row, no extra note on the card', () => {
     const held: PyStepsLesson = { ...lesson(true), steps: lesson(true).steps.map(step => ({ ...step, assessment: 'withheld' as const })) };
     for (const locale of ['en', 'th'] as const) {
       const html = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson: held, locale }));
@@ -82,9 +83,10 @@ describe('a full test in the player', () => {
       const status = /<p class="lf-dock-status"[^>]*>(.*?)<\/p>/.exec(html)?.[1]?.replace(/<[^>]+>/g, '');
       expect(status).toBe(pyCopy[locale].assessmentWithheldDock);
       expect(status!.length).toBeLessThanOrEqual(32);
-      const note = /<p class="py-past" role="note" data-round="held"><span>(.*?)<\/span><\/p>/.exec(html)?.[1]?.replace(/<[^>]+>/g, '');
-      expect(note).toBe(pyCopy[locale].assessmentWithheld);
-      expect(html.replace(/<[^>]+>/g, '').split(pyCopy[locale].assessmentWithheld)).toHaveLength(2);
+      expect(html).not.toContain('data-round="held"');
+      const text = html.replace(/<[^>]+>/g, '');
+      expect(text).toContain(pyCopy[locale].test.heldCheck);
+      expect(text).not.toContain(pyCopy[locale].assessmentWithheld);
     }
   });
 });

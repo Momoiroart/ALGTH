@@ -1,6 +1,6 @@
-# Impeccable critique: HKICO full test (Set 6/7 shape), after R1-R4
+# Impeccable critique: HKICO full test (Set 6/7 shape), round 3 (Relief 14:03 fixes 1-5)
 
-**Synthetic, not live.** The pictures come from a capture-only harness with invented content.
+**Synthetic, not live.** The pictures come from a capture-only harness with invented content (`capture/r3/`).
 - **Mode:** Operate (a student completing a test).
 - **Design file:** `design.md` "Lantern Isles".
 - **Pass mark:** `docs/plan/pictures/mock/t1-lesson.png` and `t1-lesson-phone.png`.
@@ -9,40 +9,26 @@
 
 | Heuristic | Score | Note |
 |---|---|---|
-| Where am I / what next | 4 | The heading names the question once ("Question 4" / "ข้อที่ 4"). The choices come straight after the question, with one main button in a one-row dock. |
-| Visibility of status | 4 | "Not marked yet · no points" sits in the dock. Every phone view uses the same footer: the status line over the buttons. |
-| Match to the mock | 3 | Three full-height panels on desktop. Choices start in the first screen at 1440x900 and 1366x768. The task rows are flat one-line rows, not the mock's coloured boxes. |
-| Consistency (kit) | 4 | Kit pieces: ZonePanel, StepHeading, TaskBrief, TaskParts (new), ActionDock, LessonStepper, LessonTopBar, SaveState, Phrases (new) and StageFrame. No local copies. |
-| Error and dead-end recovery | 4 | The closed card keeps Back to class (48 px). A question with no picture shows a calm empty state. |
-| Readability (TH + EN) | 4 | Thai wraps only between phrases (Phrases + `.lf-phrase`). Picture choices give their words the card's full width. |
-| Restraint | 4 | No new decoration. The chip is hidden on short desktops to keep the choices in view. |
+| Where am I / what next | 4 | The heading names the question once. Question, choices, then the 4 task rows, all in the first screen at 1920, 1440 and 1366 with text choices. One main button in the dock. |
+| Visibility of status | 4 | "Not marked yet · no points" is said twice, not three times: the dock line and the How to check row. |
+| Match to the mock | 3 | Three full-height panels; the reference picture now fills its column. Task rows are compact one-line pills, as fix 1 asked. Picture-choice questions still push rows under "More below". |
+| Consistency (kit) | 4 | ZonePanel, StepHeading, TaskBrief, TaskParts, ActionDock, Phrases, LessonStepper, LessonTopBar, SaveState, StageFrame. No local copies. |
+| Error and dead-end recovery | 4 | Closed card keeps Back (48 px). The no-picture state reads true at every size and its icon is centred. |
+| Readability (TH + EN) | 4 | Thai keeps two choice columns like English; a long Thai gloss wraps inside a spanning card. Phrase spill 0. |
+| Restraint | 4 | No new decoration; a held note removed instead of added. |
 
 ## Findings by Relief item
 
-**R1: choices in the first screen.** Fixed.
-- A full test lays the brief flat, then the choices, then the held note, then the You have / Done when / Check / You learn rows as one-line rows.
-- The first choice starts at 461 of 749 px at 1440x900 and 413 of 617 px at 1366x768, at both question 1 and question 4.
-- No box scrolls on its own inside the task zone.
-- The question number shows once.
-- The picture options load 5 of 5 on every view.
-
-**R2: one phone footer.** Fixed.
-- At 640 px and under, the status line takes its own row above the buttons, at 375 and 390, in TH and EN.
-- The dock is 91-92 px on every phone view.
-
-**R3: Set 7 left column empty.** Fixed.
-- The reference, task and stage panels stretch to one bottom edge: 1064 at 1920, 884 at 1440 and 752 at 1366.
-- A question with no picture fills the reference panel with an empty state.
-
-**R4: Thai split mid-word.** Fixed.
-- Thai brief parts and the closed card text are phrase runs that do not break inside.
-- A picture choice puts its radio and letter on a top row and the picture and words at full width, so หน้าจอ no longer splits at 1366 TH.
-- The spill check finds 0 runs overflowing on every view.
+1. **Rows under the fade (1366, 1440).** Fixed. All 4 rows end above every limit: 774 / 809 at 1440, 657 / 677 at 1366, TH and EN; the card's duplicate note is gone.
+2. **N1, Thai one column.** Fixed. 2 columns at 1920, 1440, 1366 and 768 with the Thai gloss; E spans the row.
+3. **R3, small picture.** Fixed. 471 / 505 px at 1920, 338 / 372 at 1440, 318 / 352 at 1366; description below.
+4. **Empty-state wording and icon.** Fixed. New line with no "beside it"; 32 px icon centred above the text on all 10 captured views, TH and EN.
+5. **768 footer.** Fixed. One row, note left, button right (dock rows = 1).
 
 ## Open minor items (not blockers, listed for Relief)
 
-1. The heading takes programmatic focus on each question, so a dark ring shows at load. It is most visible at 768.
-2. At 1366 the picture choices are 1 column, so D and E need a scroll. With text choices, A-C are in view.
-3. At 1440 and 1920 the stage panel's lower half is empty paper under the guide note.
-4. On tablet and phone, the choices sit below the fold because the reference comes first, as in the phone mock.
-5. Not checked: real Set 6/7 pictures and prompt lengths. This round is synthetic only, and Relief's 5176 re-gate covers them.
+1. Heading focus ring at load on every question (kept for keyboard and screen-reader users).
+2. At 1366 the rows are tight (28 px) for Thai pill labels, and the visible "Choose 1" line is hidden (the legend keeps it).
+3. Picture-choice questions (q4): C-E and the rows sit below "More below" on desktop; at 768 picture choices are 1 column.
+4. 768 empty: the last task row runs under the fixed dock until the page scrolls.
+5. Not checked: real Set 6/7 pictures and prompt lengths; Relief's 5176 re-capture covers them.

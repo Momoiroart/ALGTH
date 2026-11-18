@@ -48,18 +48,38 @@ const measure = () => page.evaluate(() => {
     if (dock) limit = Math.min(limit, dock.getBoundingClientRect().top);
     firstChoice = { top: Math.round(top), limit: Math.round(limit), inFirstScreen: top + 24 < limit, choices: [...document.querySelectorAll('.lf-answer .py-choice li')].filter(vis).map(e => Math.round(e.getBoundingClientRect().bottom)) };
   }
+  // Round 3 #1 (Relief 14:03): every task part row sits above "More below", the dock and every clip box.
+  const partRows = [...document.querySelectorAll('.lf-brief-part')].filter(vis);
+  let parts = null;
+  if (partRows.length) {
+    let limit = innerHeight;
+    for (let el = partRows[0].parentElement; el && el !== document.body; el = el.parentElement) { if (getComputedStyle(el).overflowY === 'visible') continue; limit = Math.min(limit, el.getBoundingClientRect().bottom); }
+    const more = partRows[0].closest('.kit-zone-scroll')?.querySelector(':scope > .kit-zone-more'); if (more && !more.hidden && vis(more)) limit = Math.min(limit, more.getBoundingClientRect().top);
+    if (dock) limit = Math.min(limit, dock.getBoundingClientRect().top);
+    const bottoms = partRows.map(e => Math.round(e.getBoundingClientRect().bottom));
+    parts = { n: partRows.length, heights: partRows.map(e => Math.round(e.getBoundingClientRect().height)), last: bottoms.at(-1), limit: Math.round(limit), allShown: bottoms.every(b => b <= limit) };
+  }
+  // N1: choice columns (distinct left edges of the cards).
+  const cols = new Set([...document.querySelectorAll('.lf-answer .py-choice li')].filter(vis).map(e => Math.round(e.getBoundingClientRect().left))).size;
+  // R3: the question picture's width against its column.
+  const qimg = [...document.querySelectorAll('.py-question-media img')].filter(vis)[0];
+  const picture = qimg ? { w: Math.round(qimg.getBoundingClientRect().width), h: Math.round(qimg.getBoundingClientRect().height), col: Math.round(qimg.closest('.kit-zone, .kit-workspace-zone')?.getBoundingClientRect().width ?? 0) } : null;
+  const emptyBox = q('.py-test-empty'); const emptyIcon = emptyBox?.querySelector('svg');
+  const empty = emptyBox ? { box: R(emptyBox), icon: R(emptyIcon), centred: emptyIcon ? Math.abs((emptyIcon.getBoundingClientRect().left + emptyIcon.getBoundingClientRect().right) / 2 - (emptyBox.getBoundingClientRect().left + emptyBox.getBoundingClientRect().right) / 2) < 4 : false } : null;
   // R1: no box inside the task zone scrolls on its own (the zone body is the one scroller).
   const taskZone = [...document.querySelectorAll('.kit-zone')].find(z => z.querySelector('.lf-brief'));
   const nested = taskZone ? [...taskZone.querySelectorAll('*')].filter(e => { const s = getComputedStyle(e); return /auto|scroll/.test(s.overflowY) && e.scrollHeight > e.clientHeight + 1; }).map(e => `${e.className}`.slice(0, 40)) : [];
   // R2: dock rows (distinct tops of the status line and buttons).
   const dockParts = dock ? [...dock.querySelectorAll('.lf-dock-status, button, a')].filter(vis).map(e => Math.round(e.getBoundingClientRect().top)) : [];
-  const dockRows = new Set(dockParts.map(t => Math.round(t / 12))).size;
+  // Round 3 #5: rows by vertical centre (a status line centred beside a taller button is on the same row).
+  const dockCentres = dock ? [...dock.querySelectorAll('.lf-dock-status, button, a')].filter(vis).map(e => { const r = e.getBoundingClientRect(); return (r.top + r.bottom) / 2; }).sort((a, b) => a - b) : [];
+  const dockRows = dockCentres.reduce((rows, c, i) => rows + (i && c - dockCentres[i - 1] > 12 ? 1 : 0), dockCentres.length ? 1 : 0);
   // R4: no phrase run spills out of its line box (a run that would split is kept whole, so it must fit).
   const spill = [...document.querySelectorAll('.lf-phrase')].filter(vis).filter(e => { const p = e.parentElement.getBoundingClientRect(); const r = e.getBoundingClientRect(); return r.right > p.right + 1 || r.left < p.left - 1; }).length;
   // Picture options load (Set 7 EN 1920: empty edges).
   const imgs = [...document.querySelectorAll('.py-option-media img')].map(i => i.complete && i.naturalWidth > 0);
   return {
-    firstChoice, nested, dockRows, spill, imgs,
+    firstChoice, nested, dockRows, spill, imgs, parts, cols, picture, empty,
     // R3: the bottom edge of each workspace zone's panel (trace, task, stage); full height = all equal.
     zoneBottoms: [...document.querySelectorAll('.kit-workspace-zone')].filter(vis).map(z => { const k = z.querySelector(':scope > .kit-zone, :scope > .lf-stage > .kit-stage'); return k ? Math.round(k.getBoundingClientRect().bottom) : null; }),
     doc: { scrollW: document.documentElement.scrollWidth, vw: document.documentElement.clientWidth, scrollH: document.documentElement.scrollHeight, vh: innerHeight },
@@ -74,7 +94,7 @@ const measure = () => page.evaluate(() => {
 
 for (const v of VIEWS) {
   await page.setViewportSize({ width: v.w, height: v.h });
-  await page.goto(`${BASE}/synthetic-hkico-test.html?lang=${v.lang}`);
+  await page.goto(`${BASE}/synthetic-hkico-test.html?lang=${v.lang}${process.env.QUERY ? `&${process.env.QUERY}` : ''}`);
   await page.waitForTimeout(2500);
   if (STEP > 1) {
     const node = page.locator('.kit-step-node').nth(STEP - 1);
@@ -84,9 +104,10 @@ for (const v of VIEWS) {
     await page.waitForTimeout(1200);
   }
   const m = await measure();
-  await page.screenshot({ path: `${OUT}/${v.name}${STEP > 1 ? `-q${STEP}` : ''}.png` });
+  const tag = `${STEP > 1 ? `-q${STEP}` : ''}${process.env.TAG ? `-${process.env.TAG}` : ''}`;
+  await page.screenshot({ path: `${OUT}/${v.name}${tag}.png` });
   results[v.name] = m;
-  console.log(v.name, JSON.stringify({ first: m.firstChoice && { top: m.firstChoice.top, limit: m.firstChoice.limit, ok: m.firstChoice.inFirstScreen }, nested: m.nested, rows: m.dockRows, spill: m.spill, imgs: m.imgs.length ? `${m.imgs.filter(Boolean).length}/${m.imgs.length}` : '-', zones: m.zones.map(z => z.h), zb: m.zoneBottoms, doc: m.doc, overlaps: m.overlaps, stepper: m.stepper, nodes: m.stepNodes, prompt: m.promptShown, lines: m.lines.slice(0, 2), dock: m.dock?.h, share: m.dockShare, status: m.dockStatus, more: m.moreVisible, small: m.small.length }));
+  console.log(v.name, JSON.stringify({ parts: m.parts, cols: m.cols, picture: m.picture, empty: m.empty, first: m.firstChoice && { top: m.firstChoice.top, limit: m.firstChoice.limit, ok: m.firstChoice.inFirstScreen }, nested: m.nested, rows: m.dockRows, spill: m.spill, imgs: m.imgs.length ? `${m.imgs.filter(Boolean).length}/${m.imgs.length}` : '-', zones: m.zones.map(z => z.h), zb: m.zoneBottoms, doc: m.doc, overlaps: m.overlaps, stepper: m.stepper, nodes: m.stepNodes, prompt: m.promptShown, lines: m.lines.slice(0, 2), dock: m.dock?.h, share: m.dockShare, status: m.dockStatus, more: m.moreVisible, small: m.small.length }));
 }
 if (process.env.LOADING) {
   for (const lang of ['th', 'en']) for (const [w, h] of [[1440, 900], [375, 812]]) {
@@ -97,5 +118,5 @@ if (process.env.LOADING) {
     await page.screenshot({ path: `${OUT}/${w}x${h}-${lang}-closed.png` });
   }
 }
-fs.writeFileSync(`${OUT}/measure${STEP > 1 ? `-q${STEP}` : ''}.json`, JSON.stringify(results, null, 2));
+fs.writeFileSync(`${OUT}/measure${STEP > 1 ? `-q${STEP}` : ''}${process.env.TAG ? `-${process.env.TAG}` : ''}.json`, JSON.stringify(results, null, 2));
 await browser.close();

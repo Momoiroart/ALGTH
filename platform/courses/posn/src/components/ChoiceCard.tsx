@@ -70,12 +70,14 @@ export const differingLines = (codes: readonly string[]) => {
 /** `order`: whether a program option shows its Order lines (the player holds them back until a pick-the-program step is answered). */
 /** `judged`: the picked cards the verdict speaks for, right or wrong (round 2: the mark sits on the card, icon + colour + words). */
 /** `marked` (O14): the right options "Show me how" marked; the child still picks them and presses Check. */
-export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled, order = true, judged, marked }: {
-  id: string; ask: Choice; picked: ReadonlySet<string>; onPick: (next: Set<string>) => void; notes: ReadonlySet<string>; locale: Locale; t: PyCopy; disabled: boolean; order?: boolean; judged?: ReadonlyMap<string, 'right' | 'wrong'>; marked?: ReadonlySet<string>;
+/** `test`: an HKICO full test. Its cards pair up as the English cards do, so a Thai gloss on one card ("Runtime Error
+ * (เกิดข้อผิดพลาดตอนรัน)") wraps inside its card and never drops the Thai set to one card per row (Relief 18 Nov 14:03 N1). */
+export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled, order = true, judged, marked, test = false }: {
+  id: string; ask: Choice; picked: ReadonlySet<string>; onPick: (next: Set<string>) => void; notes: ReadonlySet<string>; locale: Locale; t: PyCopy; disabled: boolean; order?: boolean; judged?: ReadonlyMap<string, 'right' | 'wrong'>; marked?: ReadonlySet<string>; test?: boolean;
 }) {
   const many = !!ask.many;
   const howMany = many && ask.count ? fill(ask.mode === 'program' ? t.pickCountProgram : t.pickCount, { n: ask.count }) : many ? t.pickMany : t.pickOne;
-  const letters = paperCards(ask); const tiles = shortCards(ask); const pairs = pairCards(ask, locale);
+  const letters = paperCards(ask); const tiles = shortCards(ask); const pairs = pairCards(ask, test ? 'en' : locale);
   const differ = ask.mode === 'program' ? differingLines(ask.options.map(option => option.code ?? '')) : new Set<number>();
   const toggle = (option: string) => {
     if (!many) return onPick(new Set([option]));
