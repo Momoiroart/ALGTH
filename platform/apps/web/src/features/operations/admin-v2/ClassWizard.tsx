@@ -625,7 +625,9 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     {restored && !done ? <div className="cw-note" role="status"><RotateCcw {...ICON} /><p>{t.restored}</p>
       <WizardButton variant="quiet" onClick={reset}>{t.startOver}</WizardButton></div> : null}
 
-    {create.kind === 'done' ? <div className="cw-done">
+    {/* Keys: the done screen and the step frame never share DOM nodes, so the done buttons are never born from the busy
+        footer's disabled buttons (they showed disabled for ~240 ms after Create, P4 finish probe). */}
+    {create.kind === 'done' ? <div className="cw-done" key="done">
       {rail}
       <Confirmation icon={<CircleCheck size={32} strokeWidth={1.75} aria-hidden="true" />} title={t.done.title} line={t.done.line(create.name, create.count)}
         details={create.warnings.length ? <div className="cw-notes"><h3>{t.createIssue.notesTitle}</h3><ul>{create.warnings.map((w, i) => <li key={i}>
@@ -635,7 +637,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
           <WizardButton variant="outline" iconAfter={<ArrowRight {...ICON} />} onClick={() => onOpenClass(create.classId)}>{t.done.openClass}</WizardButton>
           <WizardButton variant="quiet" icon={<Plus {...ICON} />} onClick={reset}>{t.done.another}</WizardButton>
         </>} />
-    </div> : <WizardFrame busy={busy} rail={rail} nav={nav}>
+    </div> : <WizardFrame key="frame" busy={busy} rail={rail} nav={nav}>
       <div className="cw-body" ref={bodyRef}>
         {/* Where you are, for a screen reader: focused on each new step. The rail shows the same on screen. */}
         <h3 ref={headRef} tabIndex={-1} className="cw-sr">{t.stepTitle(step + 1, t.steps[step].title)}</h3>
