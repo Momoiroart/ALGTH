@@ -62,3 +62,53 @@ Lowest view 90, most views 92-93 (rows in `scored-score-sheet.md`). Code checks:
 ### Score
 Lowest view 90 (EN closed dock at 1366/1440), most 92-94 (`scored-score-sheet.md`, round 2). Code checks: tsc 0, build 0,
 focused vitest 7 files 173/174 with 1 load timeout, rerun alone 70/70; after the last CSS change 3 files 61/61.
+
+## Round 4 (Relief REVIEW 19 Nov 11:53 items 1-4, 12:17 items 5-7; pictures `capture/shots-r5`, `shots`, `shots-r6`)
+
+Mode: Operate. Target: `platform/courses/posn/src/PyStepsPlayer.tsx` + `pysteps.css`, `lesson-rework.css`, `trace.css`,
+`blocks/blocks.css`, `packages/ui` lesson shell. 118 views opened (rows in `scored-score-sheet.md` round 4). Detector:
+`impeccable detect` on the five CSS files = 6 findings, **0 on lines this branch added** (all older: raw hex in
+blocks.css lines 152-195, radius 8/12 px, and the kit stepper's elastic easing, which design.md asks for).
+
+### Design health (Nielsen, 0-4)
+| # | Heuristic | Score | Note |
+|---|---|---|---|
+| 1 | Visibility of system status | 4 | Lock, mark and score said in card, dock, Pong and overview chips at once. |
+| 2 | Match with the real world | 4 | "Question 3", "Not marked", "Start a new round"; Thai reads as a teacher's Thai. |
+| 3 | User control and freedom | 3 | Back one step, Close on Try it; a locked answer cannot be undone (the test rule). |
+| 4 | Consistency and standards | 4 | Same workspace, stepper, dock and card style as every lesson. |
+| 5 | Error prevention | 4 | Lock hint before the click; closed and not-ready cards stop cleanly. |
+| 6 | Recognition rather than recall | 4 | Overview chips under Pong show every answer's state from 1600x1000. |
+| 7 | Flexibility and efficiency | 3 | Chips jump to a question; no keyboard shortcut for Next (not asked for). |
+| 8 | Aesthetic and minimalist design | 3 | Wide screens filled; 2560 and the score/done pages still leave paper below. |
+| 9 | Error recovery | 4 | Lost reply keeps the pick; closed test says why and where to go. |
+| 10 | Help and documentation | 3 | Do / You have / Done when / Check rows on every question; no separate help. |
+| | **Total** | **36/40** | |
+
+### What works
+- **Wide screens no longer look empty.** From 1600x1000 Try it opens in place under the question picture and Pong's panel
+  carries the overview chips, so the left and right zones both work for the child instead of holding blank paper.
+- **The top bar decides by measuring, not by guessing a width.** At 1440 TH the six pills fold to counts; at 1600 and up the
+  names show; on phones the row scrolls inside its cell. Nothing in the bar is cut at any of the 8 sizes.
+- **The done page reads left to right:** recap cards, then the stage, from 1600; the stage never covers a card.
+- **Small fixes that read as care:** purple radio dots, even chip rows, the cast whole at 1366, phone sandbox buttons on one row.
+
+### Problems, by priority
+1. **P3, 2560 at 100%:** text and controls are px-sized, so on a 2560 monitor everything is small and content fills the top
+   ~40% (score, done, closed). Not a defect against the mock (it has no 2560 frame); a 2560 type step would be a new ask.
+2. **P3, focus box on the step heading in pictures:** a 3 px ink ring round "Question 1" / "You did it!" shows when the
+   page loads with focus there (harness). Measured: a mouse click on Next gives no ring; Enter does (kit `lesson-flow.css`
+   by design). Left as is.
+3. **P3, 1920 Q3 with a tall picture:** the inline Try it sits under "More below"; it is one scroll away.
+4. **P3, 1366/1440 EN not-marked dock line** takes 2 lines (dock stays one row).
+5. **Not checked:** a real lesson's done page with real hint text (the harness card "Rule and example" is empty), and a real
+   not-ready card picture (the harness has no not-ready state; the closed card was scored).
+
+### Persona red flags
+- **Grade 5 pupil, Thai, school laptop 1366x768:** sees the question, five choices, the lock hint and Next in the first
+  screen; Try it is a button. No red flag.
+- **Pupil on a 2560 home monitor:** small text (P3 1). Readable, not comfortable.
+- **Keyboard-only pupil:** ring on the heading after each Next, as intended; Try it inline is reached by Tab after the
+  picture. Not walked end to end with a keyboard in a browser.
+
+Questions skipped: this critique feeds Relief's gate; the open calls (2560 type step) are listed for Relief and the Owner.

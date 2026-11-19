@@ -82,6 +82,9 @@ export function stepWindow(total: number, now: number, slots: number): (number |
 
 /** How many places a stepper tries, widest first. 0 = the counter line alone (the bar is too tight for any dots). */
 const STEP_SLOTS = [Infinity, 7, 5, 0] as const;
+/** More steps than this never show every dot, however wide the bar (Relief 18 Nov D1; a 2560 screen had room for all 20
+ *  of a full test's dots again): they start at the 7-place window. */
+const ALL_DOTS_MAX = 9;
 
 /** Desktop: every step with its name. Tablet: numbered dots. Phone: the counter line over a 2 px bar. One counter only.
  *  A stepper that does not fit its place drops to a window around the current step (1 … 11 [12] 13 … 20), then to the
@@ -94,9 +97,13 @@ export function LessonStepper({ label, steps, stateWords, counter, onSelect }: L
   // How far the stepper has folded for this step and this width; a new step, a new number of steps or a new bar width
   // measures again from the widest (`key`).
   const [width, setWidth] = useState(0);
-  const key = `${steps.length}:${now}:${width}`;
+  // Measured again once the web fonts are in (Relief 19 Nov 12:17 item 7: at 1440 TH the bar was measured with the
+  // fallback font, Sarabun then made the names wider, and the centred dots were cut at both ends).
+  const [fonts, setFonts] = useState(0);
+  const key = `${steps.length}:${now}:${width}:${fonts}`;
   const [fold, setFold] = useState({ key, level: 0 });
-  const fit = fold.key === key ? fold.level : 0;
+  const least = steps.length > ALL_DOTS_MAX ? 1 : 0;
+  const fit = Math.max(least, fold.key === key ? fold.level : 0);
   const slots = STEP_SLOTS[fit];
   // Only in the lesson bar: its centre cell has a set width (the grid's 1fr), so folding never changes the room it
   // is measured against. Before paint, so a folding bar never shows its dots over the bar's other parts.
@@ -115,6 +122,15 @@ export function LessonStepper({ label, steps, stateWords, counter, onSelect }: L
     const watch = new ResizeObserver(() => setWidth(room.clientWidth));
     watch.observe(room);
     return () => watch.disconnect();
+  }, []);
+  useEffect(() => {
+    const faces = typeof document === 'undefined' ? undefined : document.fonts;
+    if (!faces?.addEventListener) return;
+    let live = true;
+    const again = () => { if (live) setFonts(n => n + 1); };
+    void faces.ready?.then(again);
+    faces.addEventListener('loadingdone', again);
+    return () => { live = false; faces.removeEventListener('loadingdone', again); };
   }, []);
   const places = slots === 0 ? [] : slots === Infinity ? steps.map((_, i) => i) : stepWindow(steps.length, now >= 0 ? now : done, slots);
   return <nav ref={nav} className="kit-stepper" aria-label={label} data-window={slots === Infinity ? undefined : slots === 0 ? 'count' : 'part'} style={{ '--kit-progress': progress.toFixed(3) } as CSSProperties}>

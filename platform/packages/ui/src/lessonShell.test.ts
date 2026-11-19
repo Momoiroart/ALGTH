@@ -68,11 +68,20 @@ describe('LessonStepper', () => {
     const allDone = steps.map(step => ({ ...step, state: 'done' as const }));
     expect(renderToStaticMarkup(createElement(LessonStepper, { label: 'Steps', steps: allDone, stateWords: words, counter: 'Done' }))).toContain('--kit-progress:1.000');
   });
-  it('draws every step at first; a long test only folds after it measures the top bar (D1)', () => {
+  it('up to 9 steps draws every one at first and only folds after it measures the top bar (D1)', () => {
+    const nine = Array.from({ length: 9 }, (_, i): LessonStep => ({ id: `q${i}`, label: `Q${i + 1}`, state: i < 4 ? 'done' : i === 4 ? 'now' : 'next' }));
+    const short = renderToStaticMarkup(createElement(LessonStepper, { label: 'Questions', steps: nine, stateWords: words, counter: 'Question 5 of 9' }));
+    expect(short.match(/<li class="kit-step"/g)).toHaveLength(9);
+    expect(short).not.toContain('data-window');
+  });
+  it('a long test (more than 9) never draws every dot, however wide the bar: it starts at the 7-place window (2560, 19 Nov)', () => {
     const many = Array.from({ length: 20 }, (_, i): LessonStep => ({ id: `q${i}`, label: `Q${i + 1}`, state: i < 11 ? 'done' : i === 11 ? 'now' : 'next' }));
     const long = renderToStaticMarkup(createElement(LessonStepper, { label: 'Questions', steps: many, stateWords: words, counter: 'Question 12 of 20' }));
-    expect(long.match(/<li class="kit-step"/g)).toHaveLength(20);
-    expect(long).not.toContain('data-window');
+    expect(long.match(/<li class="kit-step(?: kit-step-gap)?"/g)).toHaveLength(7);
+    expect(long).toContain('data-window="part"');
+    // The window around question 12: 1 … 11 12 13 … 20.
+    expect(long.match(/<li class="kit-step kit-step-gap"/g)).toHaveLength(2);
+    expect(long).toContain('aria-current="step"');
   });
 });
 
@@ -271,6 +280,12 @@ describe('the lesson shell sheet', () => {
     expect(source).toContain('const over = list.scrollWidth - room.clientWidth;');
     expect(source).toContain('if (over > 1 && deeper) setFold({ key, level: fit + 1 });');
     expect(source).toContain('className="kit-step kit-step-gap" aria-hidden="true"');
+  });
+  it('measures again once the web fonts are in, and never cuts the first step (Relief 19 Nov 12:17 item 7, 1440 TH)', () => {
+    expect(source).toContain('const key = `${steps.length}:${now}:${width}:${fonts}`;');
+    expect(source).toContain("faces.addEventListener('loadingdone', again);");
+    expect(source).toContain('void faces.ready?.then(again);');
+    expect(css).toContain('\n.kit-topbar-steps { justify-content: safe center; }');
   });
   it('slides the tray in over 340 ms and lights the Next lesson button once', () => {
     expect(rule('.kit-tray')).toContain('animation: kit-tray-in 340ms var(--ease-out) both');

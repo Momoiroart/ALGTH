@@ -1,0 +1,122 @@
+{
+  "1920x1080-th": {
+    "scored": {
+      "mark": null,
+      "locked": false,
+      "score": "4/18ข้อที่ตอบถูก",
+      "scoreBox": {
+        "x": 57,
+        "y": 149,
+        "w": 862,
+        "h": 104,
+        "b": 253,
+        "r": 919
+      },
+      "marks": "wrongrightrightwrongrightwrongwrongunmarkedunmarkedwrongwrongrightblankblankblankblankblankblankblankblank",
+      "try": null
+    },
+    "firstChoice": null,
+    "nested": [],
+    "dockRows": 0,
+    "spill": 0,
+    "imgs": [],
+    "parts": null,
+    "cols": 0,
+    "picture": null,
+    "empty": null,
+    "zoneBottoms": [],
+    "doc": {
+      "scrollW": 1920,
+      "vw": 1920,
+      "scrollH": 1080,
+      "vh": 1080
+    },
+    "bar": {
+      "x": 0,
+      "y": 0,
+      "w": 1740,
+      "h": 56,
+      "b": 56,
+      "r": 1740
+    },
+    "stepper": {
+      "x": 624,
+      "y": 4,
+      "w": 552,
+      "h": 48,
+      "b": 52,
+      "r": 1176
+    },
+    "overlaps": [],
+    "stepNodes": 6,
+    "zones": [],
+    "promptShown": null,
+    "lines": [],
+    "choices": [],
+    "dock": null,
+    "dockShare": null,
+    "held": null,
+    "moreVisible": 0,
+    "small": []
+  },
+  "1920x1080-en": {
+    "scored": {
+      "mark": null,
+      "locked": false,
+      "score": "4/18questions right",
+      "scoreBox": {
+        "x": 57,
+        "y": 149,
+        "w": 862,
+        "h": 104,
+        "b": 253,
+        "r": 919
+      },
+      "marks": "wrongrightrightwrongrightwrongwrongunmarkedunmarkedwrongwrongrightblankblankblankblankblankblankblankblank",
+      "try": null
+    },
+    "firstChoice": null,
+    "nested": [],
+    "dockRows": 0,
+    "spill": 0,
+    "imgs": [],
+    "parts": null,
+    "cols": 0,
+    "picture": null,
+    "empty": null,
+    "zoneBottoms": [],
+    "doc": {
+      "scrollW": 1920,
+      "vw": 1920,
+      "scrollH": 1080,
+      "vh": 1080
+    },
+    "bar": {
+      "x": 0,
+      "y": 0,
+      "w": 1705,
+      "h": 56,
+      "b": 56,
+      "r": 1705
+    },
+    "stepper": {
+      "x": 598,
+      "y": 4,
+      "w": 552,
+      "h": 48,
+      "b": 52,
+      "r": 1150
+    },
+    "overlaps": [],
+    "stepNodes": 6,
+    "zones": [],
+    "promptShown": null,
+    "lines": [],
+    "choices": [],
+    "dock": null,
+    "dockShare": null,
+    "held": null,
+    "moreVisible": 0,
+    "small": []
+  }
+}

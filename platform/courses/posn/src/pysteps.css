@@ -940,6 +940,30 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 /* Dark theme: the answer field keeps its dark card but its words stay light and crisp (Owner 11 Nov: the text was too dark). */
 [data-theme=dark] .py-console textarea{background:#25304a;color:#f8fafc}
 
+/* Every lesson's done page (Relief 19 Nov 12:17 item 5): from 1600 the lesson grid has three columns and a rework rule
+   pins the stage to column 2, so the stage sat on top of the done cards (cards 2-3 covered, "Rule and exampl" cut). The
+   done page keeps the 1440 layout: the cards left, the stage right on the cards' row, side gutters as the workspace has. */
+@media (max-width:1023px){.py-player[data-done]{padding-inline:16px}}
+@media (min-width:1024px){
+  .py-player[data-done]{padding-inline:32px}
+  /* Doubled attribute: the rework rule that pins the stage (.py-player:not([data-kind=code]):not([data-program]) .py-scene)
+     weighs four. */
+  .py-player[data-done][data-done]>.py-scene{grid-row:2/span 2;align-self:start}
+}
+@media (min-width:1600px){
+  .py-player[data-done]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .py-player[data-done]>.py-done{grid-column:1;grid-row:2/span 2}
+  .py-player[data-done][data-done]>.py-scene{grid-column:2}
+}
+/* The desert trek on a done page is the picture only: no meadow sky band above it or grass line under it, no 4:3 letterbox
+   (the full test had the same, 994f9918). */
+.py-player[data-done]>.py-scene:has(>.trek){padding:0;background:none;box-shadow:none;border-radius:var(--radius-stage)}
+.py-player[data-done]>.py-scene:has(>.trek)>.py-scene-flat{height:100%;min-height:0}
+.py-player[data-done]>.py-scene .trek .trek-3d{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.py-player[data-done]>.py-scene .trek .trek-3d>.sprite-stage{width:100%;height:100%;min-height:0}
+.py-player[data-done]>.py-scene .trek .trek-3d .stage3d-sizer{height:100%}
+.py-player[data-done]>.py-scene:has(>.trek) .stage3d-layer{border:0;border-radius:0}
+
 /* HKICO full test (Relief 18 Nov 12:48, R1-R3). Scoped to a full test (data-test), so lessons keep their gated look.
    R1: the question and its first choices share the first screen at 1440x900 and 1366x768, as in mock t1-lesson.png. The
    task card lies flat in its zone (no card in a card, no second edge), the question reads at the zone's full width, the
@@ -1074,6 +1098,28 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 /* An unmarked question: solid ink edge on the primary tint, and a second line "Not marked" under its number. */
 .py-player[data-test] .py-test-marks [data-mark=unmarked] .trace-btn{flex-wrap:wrap;row-gap:0;border-color:var(--color-ink);background:var(--color-primary-soft);color:var(--color-ink)}
 .py-player[data-test] .py-test-chip-note{flex-basis:100%;padding-inline-start:26px;text-align:start;font-size:var(--type-small);font-weight:700;line-height:1.5}
+/* Relief 19 Nov 11:53 item 4: every mark chip is as tall as the two-line "Not marked" chip, so the grid rows stay even. */
+.py-player[data-test] .py-test-marks:has([data-mark=unmarked]){grid-auto-rows:1fr}
+.py-player[data-test] .py-test-marks:has([data-mark=unmarked]) .trace-btn{height:100%}
+/* The test overview under Pong on a wide screen (Owner 19 Nov ~12:45): short chips, four a row, the question on screen
+   ringed. */
+.py-player[data-test] .py-test-overview{display:grid;gap:8px;margin-top:8px;padding-top:12px;border-top:1px solid var(--color-border)}
+.py-player[data-test] .py-test-overview>h3{margin:0;font-size:var(--type-body);font-weight:800;line-height:1.35}
+.py-player[data-test] .py-test-marks[data-overview]{grid-template-columns:repeat(auto-fill,minmax(5.25rem,1fr));grid-auto-rows:auto;gap:6px}
+.py-player[data-test] .py-test-marks[data-overview] .trace-btn{gap:4px;padding-inline:8px}
+.py-player[data-test] .py-test-marks[data-overview] [data-here] .trace-btn{outline:3px solid var(--color-primary);outline-offset:2px}
+/* One line per chip here: the slashed circle says "not marked" (and the chip's name says it in words to a screen reader);
+   the score page keeps the written line. */
+.py-player[data-test] .py-test-marks[data-overview] .py-test-chip-note{display:none}
+.py-player[data-test] .py-test-marks[data-overview] [data-mark=unmarked] .trace-btn{flex-wrap:nowrap}
+/* Same wide screens: the question and its choices one step larger, so the task fills its panel and reads from across a
+   classroom on a 2K screen. */
+@media (min-width:1600px) and (min-height:1000px){
+  .py-player[data-test] .py-prompt,.py-player[data-test] [id$="-prompt"]{font-size:1.2rem}
+  .py-player[data-test] .py-choice label{min-height:60px;font-size:1.1rem}
+}
+/* Item 3: a picked choice that is not locked yet shows the lesson's purple, not the browser's default blue dot. */
+.py-player[data-test] .py-choice input[type=radio]{accent-color:var(--color-primary)}
 .py-player[data-test] .py-test-closed{display:flex;align-items:flex-start;gap:8px;margin:0;padding:12px 16px;border-radius:var(--radius-control);background:var(--color-saved-bg);color:var(--color-saved);font-weight:700;line-height:var(--leading-body)}
 .py-player[data-test] .py-test-closed svg{flex:none;margin-top:2px}
 /* Below 1024 the finished test is one column; the score card and the stage under it keep a 16 px side gutter (at 768

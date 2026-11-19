@@ -12,7 +12,7 @@ vi.mock('./components/useMedia.ts', () => ({
   useMedia: (query: string) => query === '(min-width: 1280px) and (min-height: 700px)',
 }));
 
-const { PyStepsPlayer, PIN_ANSWER } = await import('./PyStepsPlayer.tsx');
+const { PyStepsPlayer, PIN_ANSWER, TRY_INLINE } = await import('./PyStepsPlayer.tsx');
 const { syntheticMediaLesson } = await import('./synthetic-media.test-fixture.ts');
 const { ChoiceCard } = await import('./components/ChoiceCard.tsx');
 const { pyCopy } = await import('./pysteps/copy.ts');
@@ -183,6 +183,30 @@ describe('the full test sheet (R1-R3)', () => {
     // Phone: the action row sticks to the lower edge of the screen.
     const phone = block.slice(block.lastIndexOf('@media (max-width:640px)'));
     expect(phone.slice(0, phone.indexOf('\n}'))).toMatch(/\.py-player\[data-test\] \.py-test-result \.py-actions\{position:sticky;bottom:0;/);
+  });
+  // Relief 19 Nov 12:17 #1 / Owner ~12:45 "Test overview in Pong's panel": a 2K or TV screen fills Pong's empty panel.
+  it('wide screens (1600x1000 and up): the overview chips stay one line and 48 px, and the task text is a size larger', () => {
+    expect(TRY_INLINE).toBe('(min-width: 1600px) and (min-height: 1000px)');
+    expect(block).toContain('.py-player[data-test] .py-test-marks[data-overview]{grid-template-columns:repeat(auto-fill,minmax(5.25rem,1fr))');
+    expect(block).toContain('.py-player[data-test] .py-test-marks[data-overview] .py-test-chip-note{display:none}');
+    expect(block).toContain('.py-player[data-test] .py-test-marks[data-overview] [data-here] .trace-btn{outline:3px solid var(--color-primary)');
+    const wide = block.slice(block.indexOf('@media (min-width:1600px) and (min-height:1000px){'));
+    expect(wide.slice(0, wide.indexOf('\n}'))).toContain('.py-player[data-test] .py-choice label{min-height:60px;font-size:1.1rem}');
+    // Radios in the test's brand colour; score chip rows even when one says "not marked".
+    expect(block).toContain('.py-player[data-test] .py-choice input[type=radio]{accent-color:var(--color-primary)}');
+    expect(block).toContain('.py-player[data-test] .py-test-marks:has([data-mark=unmarked]){grid-auto-rows:1fr}');
+    // Every chip fills its even row, so the gaps between rows stay even too.
+    expect(block).toContain('.py-player[data-test] .py-test-marks:has([data-mark=unmarked]) .trace-btn{height:100%}');
+  });
+  // Relief 19 Nov 12:17 #5: from 1600 any lesson's done page laid the stage over the done cards.
+  it('every lesson\'s done page: cards left, stage right on the cards\' row, two even columns from 1600', () => {
+    const done = css.slice(css.indexOf('/* Every lesson\'s done page'), css.indexOf('/* HKICO full test (Relief 18 Nov 12:48'));
+    expect(done).toContain('.py-player[data-done][data-done]>.py-scene{grid-row:2/span 2;align-self:start}');
+    const from1600 = done.slice(done.indexOf('@media (min-width:1600px){'));
+    expect(from1600).toContain('.py-player[data-done]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}');
+    expect(from1600).toContain('.py-player[data-done]>.py-done{grid-column:1;grid-row:2/span 2}');
+    expect(from1600).toContain('.py-player[data-done][data-done]>.py-scene{grid-column:2}');
+    expect(done).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   });
   it('uses tokens only for colour', () => {
     expect(block).not.toMatch(/#[0-9a-f]{3,8}\b/i);

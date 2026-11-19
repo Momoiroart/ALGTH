@@ -38,3 +38,28 @@ Synthetic pictures (`capture/scored/`), code at d0939ecb. Pass = measured or see
 
 Kit pieces used: the existing lesson workspace (`kit-stepper`, `kit-zone`, top bar, dock) and `BlockSandbox`; no new kit piece.
 Craft tool output: not applicable (no stills, video or sound in this job).
+
+## Round 4 (Relief items 1-7 + self-score fixes 8-10; 118 views, `scored-score-sheet.md` round 4)
+
+Searches run: `"chip collection reflow" --domain ux`, `"focus not obscured" --domain ux` (both returned the matching rule).
+
+| Rule | Result | Proof |
+|---|---|---|
+| horizontal-scroll | Pass | Page side scroll 0 in all 118 views (measure files). |
+| chip-collection-reflow | Pass | Overview and score chips wrap (auto-fill grid), labels never cut; every chip as tall as the 2-line "Not marked" chip. |
+| compact-label-overflow (top bar pills) | Pass | Names fold to counts only when measured too wide (`data-tight`, ResizeObserver + font load); each pill keeps its aria label. Phones: the row scrolls inside the bar cell, every pill reachable by swipe or Tab, none hidden. |
+| gesture-conflicts | Pass | The only sideways scroll is the pill row in the top bar, not the lesson content. |
+| color-not-only | Pass | Radio colour change (item 3) is decoration only; picked state is still the native radio + card edge. |
+| color-semantic (tokens) | Pass | New CSS uses `var(--color-primary)` etc.; detector 0 findings on added lines. |
+| touch-target-size (48) | Pass | Chips 48 px, pills at least 44 px wide on phones (`min-width:44px`; pill height not measured this round), sandbox buttons 48 px; small hits = 13 px radio dots inside 48 px cards only. |
+| primary-action | Pass | One filled main button per view (Next question / Start a new round / Back to class / Run in Try it). |
+| focus-states / focus-not-obscured | Pass (measured) | Heading ring shows after keyboard Next (`:focus-visible` true), none after a mouse click (false), 5188 harness. Dock never covers the focused choice (round 4 F1 rule, below 1280). |
+| content-priority (phone) | Pass | Picture, then task and choices; Try it and overview below; done page cards before the thought box. |
+| line-height / Thai | Pass | Thai wraps between phrases (item 2, `Phrases`), no mid-word break in Pong's line or the stage note. |
+| reduced-motion | Pass | No motion added. |
+| keyboard-nav | Not checked in a browser end to end | Native buttons, radios and links; inline Try it sits after the picture in DOM order. |
+| color-contrast | Pass (tokens) | Same token pairs as the gated lesson; not re-measured with a contrast tool. |
+
+Kit pieces used: lesson top bar, `LessonStepper` (20-dot window from 9 dots, `ALL_DOTS_MAX = 9`), `kit-zone`, dock,
+`BlockSandbox` (inline mode new in the posn course, not a kit piece), lesson map. No new kit piece.
+Craft tool output: not applicable (no stills, video or sound in this job).
