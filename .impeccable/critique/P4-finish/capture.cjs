@@ -72,7 +72,7 @@ async function measure(page) {
       boxEdgeMin: (() => { const boxes = [...root.querySelectorAll('.kit-wz-box')].filter(vis); if (!boxes.length) return null;
         return Math.round(Math.min(...boxes.map(el => { const fg = parse(getComputedStyle(el).borderTopColor); const bg = bgOf(el.parentElement); const [a, b] = [lum(fg) + 0.05, lum(bg) + 0.05]; return Math.max(a, b) / Math.min(a, b); })) * 100) / 100; })(),
       dateBoxes: [...document.querySelectorAll('.kit-wz-box[data-pick]')].map(el => el.value).join(' | '),
-      timeBoxes: [...document.querySelectorAll('.cw-body select[id$="-time"]')].map(el => el.selectedOptions[0]?.textContent.trim() ?? '').join(' | '),
+      timeBoxes: [...document.querySelectorAll('.cw-body select[name$="-time"]')].map(el => el.selectedOptions[0]?.textContent.trim() ?? '').join(' | '),
       foot: (() => {
         if (!foot) return null;
         const r = el => { const b = el.getBoundingClientRect(); return { l: Math.round(b.left), r: Math.round(b.right), t: Math.round(b.top), w: Math.round(b.width), h: Math.round(b.height) }; };
@@ -214,7 +214,7 @@ const dateNative = (page, i) => page.locator('input.kit-wz-date-native').nth(i);
       await mode(p, 1);
       await record(p, 'oneday', tag, name);
       await mode(p, 2); await perDay(p, 2);
-      await record(p, 'intensive', tag, name, { plan: await p.textContent('.cw-plan-count') });
+      await record(p, 'intensive', tag, name, { plan: await p.textContent('.cw-plan-line') });
       await mode(p, 3);
       await record(p, 'flexible', tag, name);
       if (EDGE_SIZES.has(name)) {
@@ -227,21 +227,21 @@ const dateNative = (page, i) => page.locator('input.kit-wz-date-native').nth(i);
         while (await p.locator('.cw-offs button').count()) { await p.locator('.cw-offs button').first().click(); await p.waitForTimeout(100); }
         // After midnight: intensive, 2 a day, first at 22:00.
         await mode(p, 2); await perDay(p, 2);
-        const was = await p.inputValue('select[id$="-time"]');
-        await p.selectOption('select[id$="-time"]', '22:00'); await p.waitForTimeout(250);
+        const was = await p.inputValue('select[name$="-time"]');
+        await p.selectOption('select[name$="-time"]', '22:00'); await p.waitForTimeout(250);
         await record(p, 'late', tag, name);
-        await p.selectOption('select[id$="-time"]', was);
+        await p.selectOption('select[name$="-time"]', was);
         // Past time: one day, today in Bangkok at 06:00, then Next. The time box is marked, not the date.
         // The page clock is held at 10:30 Bangkok today, so 06:00 has passed whenever the run starts (r7 ran at 00:30
         // and Next went on to step 3). Afterwards the clock is held at the real time for the rest of the run.
         await p.clock.setFixedTime(new Date(`${bangkok(0)}T10:30:00+07:00`));
         await mode(p, 1);
         await dateNative(p, 0).fill(bangkok(0), { force: true });
-        await p.selectOption('select[id$="-time"]', '06:00'); await p.waitForTimeout(150);
+        await p.selectOption('select[name$="-time"]', '06:00'); await p.waitForTimeout(150);
         await p.click(PRIMARY); await p.waitForTimeout(400);
         await record(p, 'pasttime', tag, name);
         await dateNative(p, 0).fill(bangkok(1), { force: true });
-        await p.selectOption('select[id$="-time"]', was); await p.waitForTimeout(150);
+        await p.selectOption('select[name$="-time"]', was); await p.waitForTimeout(150);
         await p.clock.setFixedTime(new Date());
       }
       await mode(p, 0);

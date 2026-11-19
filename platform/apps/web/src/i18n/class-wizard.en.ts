@@ -150,6 +150,9 @@ export const classWizardEn = {
   slotDay: 'Day', dayOffDate: 'Date with no class',
   perDayTimes: (times: string) => `Start times each day: ${times}`,
   planList: 'The meetings', planMore: (n: number) => `and ${n} more`,
+  planColumns: { day: 'Day', time: 'Starts', length: 'Length' },
+  // The − and + beside a count box are named for the box they change ("One fewer: Number of meetings").
+  countLess: (label: string) => `One fewer: ${label}`, countMore: (label: string) => `One more: ${label}`,
   createReady: 'Everything is checked. Press Create class.',
   createFailed: 'The class was not created. Nothing was saved. Check your internet, then press Create class again.',
   createPlanInvalid: 'Some days or times in this plan do not work. Nothing was saved. Go back to Schedule and check the days and times.',

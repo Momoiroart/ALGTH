@@ -9,9 +9,10 @@
  */
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
-import { AlertTriangle, ArrowLeft, ArrowRight, CalendarDays, Check, CircleCheck, Flame, Pencil, Plus, RotateCcw, Save, Sun, UserPlus, UserRound, Wallet, X } from 'lucide-react';
-import { ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, Confirmation, createMotion, DateField, ModeCard, OrbitalLoader, PayPreview, Skeleton, StepRail,
-  SummaryPanel, TextField, WizardButton, WizardFrame, WizardNav, type GsapLike, type KickerTone, type WizardStep as KitStep } from '@algorithmics/ui';
+import { AlertTriangle, ArrowLeft, ArrowRight, CalendarDays, Check, CircleCheck, Flame, Minus, Pencil, Plus, RotateCcw, Save, Sun, UserPlus, UserRound, Wallet, X } from 'lucide-react';
+import { ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, Confirmation, createMotion, DateField, formatKitTime, kitTimes, MeetingList, ModeCard, NumberField,
+  OrbitalLoader, PayPreview, SelectField, Skeleton, StepRail, SummaryPanel, TextField, WizardButton, WizardFrame, WizardNav, type GsapLike, type KickerTone,
+  type SelectOption, type WizardStep as KitStep } from '@algorithmics/ui';
 import { useAuth } from '../../auth/AuthProvider';
 import { classWizardEn } from '../../../i18n/class-wizard.en';
 import { classWizardTh } from '../../../i18n/class-wizard.th';
@@ -37,8 +38,6 @@ export const WIZARD_MODES: readonly WizardMode[] = ['weekly', 'oneDay', 'intensi
 const MODE_TONE: Record<WizardMode, KickerTone> = { weekly: 'fits', oneDay: 'saved', intensive: 'look', flexible: 'primary' };
 const LENGTHS = [45, 60, 90, 120, 150, 180];
 const GAPS = [0, 10, 15, 30, 45, 60];
-/** Start times offered: every 15 minutes from 06:00 to 22:00, 24-hour, the same in both languages (gate 5755dbf1 L6). */
-const TIMES = Array.from({ length: 65 }, (_, i) => `${String(6 + Math.floor(i / 4)).padStart(2, '0')}:${String((i % 4) * 15).padStart(2, '0')}`);
 const WEEKDAYS_MON_FRI = [1, 2, 3, 4, 5];
 /** Monday first, like the mock (weekday numbers stay 0 = Sunday). */
 const WEEK_ORDER = [1, 2, 3, 4, 5, 6, 0];
@@ -52,7 +51,6 @@ const newIds = () => ({ request: crypto.randomUUID(), classId: crypto.randomUUID
 const store = (): Storage | null => { try { return window.localStorage; } catch { return null; } };
 /** Staff icons: lucide stroke 1.75 (design.md). */
 const ICON = { size: 18, strokeWidth: 1.75, 'aria-hidden': true } as const;
-const ids = (...list: (string | false | undefined)[]) => list.filter(Boolean).join(' ') || undefined;
 /** The Next words. A narrow button breaks after "Next:" or at a break the i18n step name marks with U+200B (Thai has no
  *  spaces: "ค่าสอน|และยืนยัน"), never inside a word such as "ครูผู้สอน" (gate b8e9dcd0 round 4, F-b). */
 function nextLabel(words: string, title: string): ReactNode {
@@ -61,17 +59,6 @@ function nextLabel(words: string, title: string): ReactNode {
   const pieces = title.split(String.fromCodePoint(0x200b));
   return <span>{words.slice(0, at)}<span className="cw-next-step">{pieces.map((piece, i) =>
     <Fragment key={i}>{i ? <wbr /> : null}<span className="cw-next-piece">{piece}</span></Fragment>)}</span>{words.slice(at + title.length)}</span>;
-}
-
-/** A labelled box the kit has no piece for yet (a time list, a number): the kit's own field look, so it sits in line with
- *  TextField and DateField. Swap for the kit piece when Claude adds it (P4 finish REQUEST). */
-function KitBox({ id, label, help, error, children }: { id: string; label: string; help?: ReactNode; error?: ReactNode; children: ReactNode }) {
-  return <div className="kit-wz-field">
-    <label className="kit-wz-label" htmlFor={id}>{label}</label>
-    {children}
-    {help ? <p className="kit-wz-help" id={`${id}-help`}>{help}</p> : null}
-    {error}
-  </div>;
 }
 
 /** The kit's 420 ms elastic stepper on the circle that just became "now" (design.md motion). Calm devices: no movement. */
@@ -313,7 +300,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     const list = fieldProblems(field);
     return list.length ? <span className="cw-problem-parts">{list.map(p => <span key={p}>{words(p)}</span>)}</span> : undefined;
   };
-  /** The same words as a line of our own, for a box the kit has no piece for yet. */
+  /** A panel's problem line (the clash panel is no kit field): the warning picture, then the words. */
   const problemLine = (field: string) => {
     const said = problemWords(field);
     return said ? <p id={errId(field)} className="kit-wz-field-error"><AlertTriangle {...ICON} /><span>{said}</span></p> : null;
@@ -408,23 +395,25 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     placeholder={t.pickDay} min={today} help={validDay(s.startDate) ? t.dateWords(longDay(s.startDate), yearOf(s.startDate)) : undefined}
     error={problemWords('start') ?? (noMeetingsCause === 'start' ? t.problem.noMeetings : undefined)} errorIcon={warn}
     onChange={day => { touch('start'); sched({ startDate: day }); }} />;
-  // 24-hour times in steps of 15 minutes, read the same way in both languages ("10:00 น." / "10:00"); a kept time off the list stays.
-  const timeSelect = (id: string, value: string, onPick: (time: string) => void, wrong: boolean, describedBy?: string) =>
-    <select id={id} className="kit-wz-box" value={validTime(value) ? value : ''} onChange={e => onPick(e.target.value)} aria-invalid={wrong || undefined} aria-describedby={describedBy}>
-      {validTime(value) ? null : <option value="" disabled>{t.pickTime}</option>}
-      {[...new Set([...TIMES, ...(validTime(value) ? [value] : [])])].sort().map(x => <option key={x} value={x}>{t.clock(x)}</option>)}
-    </select>;
-  const timeField = <KitBox id={`${uid}-time`} label={t.time} error={problemLine('time')}>
-    {timeSelect(`${uid}-time`, s.time, time => sched({ time }), pastTimeShown || timeWrong,
-      ids(pastTimeShown && errId('time'), timeWrong && errId('schedule')))}
-  </KitBox>;
+  // Kit P4-j fields (KIT_GATE PASS 20 Nov 01:06). A schedule-level problem (no meetings: past midnight, a bad time, the
+  // count, the 60 cap) is said next to the box that caused it, and again in "The meetings".
+  const noMeetingWords = noMeetingsWhy === 'cap' ? t.scheduleCap : noMeetingsWhy === 'late' ? t.scheduleLate : t.problem.noMeetings;
+  // 06:00-22:00 every 15 minutes (kit kitTimes, "10:00 น." / "10:00"). A kept time off that list stays in it, so the kit
+  // SelectField takes the list rather than TimeField (TimeField's list is fixed).
+  const timeOptions = (value: string): SelectOption[] => {
+    const list = kitTimes(locale);
+    return validTime(value) && !list.some(o => o.value === value)
+      ? [...list, { value, label: formatKitTime(value, locale) }].sort((a, b) => a.value.localeCompare(b.value)) : list;
+  };
+  const timeField = <SelectField label={t.time} name={`${uid}-time`} value={validTime(s.time) ? s.time : ''} placeholder={t.pickTime}
+    options={timeOptions(s.time)} onChange={time => sched({ time })} errorIcon={warn}
+    error={problemWords('time') ?? (timeWrong ? noMeetingWords : undefined)} />;
   const countFrom = !touched.has('count') && s.mode === 'weekly' && !!draft.courseId;
-  const countField = (label: string) => <KitBox id={`${uid}-count`} label={label}
-    help={countFrom ? (from.from.count === 'pastClasses' ? t.from.count.pastClasses(from.pastRounds) : t.from.count.standard(s.count)) : undefined}>
-    <input id={`${uid}-count`} className="kit-wz-box" type="number" inputMode="numeric" min={1} max={COUNT_MAX[s.mode]} value={s.count || ''}
-      aria-invalid={countWrong || undefined} aria-describedby={ids(countFrom && `${uid}-count-help`, countWrong && errId('schedule'))}
-      onChange={e => { touch('count'); sched({ count: Math.min(COUNT_MAX[s.mode], Math.max(0, Math.floor(Number(e.target.value) || 0))) }); }} />
-  </KitBox>;
+  const countField = (label: string) => <NumberField label={label} name={`${uid}-count`} value={s.count || null} min={1} max={COUNT_MAX[s.mode]}
+    help={countFrom ? (from.from.count === 'pastClasses' ? t.from.count.pastClasses(from.pastRounds) : t.from.count.standard(s.count)) : undefined}
+    error={countWrong ? noMeetingWords : undefined} errorIcon={warn}
+    less={{ label: t.countLess(label), icon: <Minus {...ICON} /> }} more={{ label: t.countMore(label), icon: <Plus {...ICON} /> }}
+    onChange={n => { touch('count'); sched({ count: Math.min(COUNT_MAX[s.mode], Math.max(0, n ?? 0)) }); }} />;
   const weekdayChips = <ChoiceGroup legend={t.weekdays} name={`${uid}-days`} layout="chips" multiple tick={tick}
     invalid={noMeetingsCause === 'days'} problemId={noMeetingsCause === 'days' ? errId('schedule') : undefined}>
     {WEEK_ORDER.map(d => <ChoiceChip key={d} value={String(d)} label={t.weekdayShort[d]} fullLabel={t.weekdayLong[d]} checked={s.weekdays.includes(d)}
@@ -456,14 +445,13 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
         <legend className="kit-wz-legend">{t.slots}</legend>
         <p className="kit-wz-hint">{t.slotsHelp}</p>
         <ol className="cw-slots">{s.slots.map((slot, i) => <li key={i} className="cw-slot">
-          <KitBox id={`${uid}-slot-${i}-day`} label={t.slotDay}><select id={`${uid}-slot-${i}-day`} className="kit-wz-box" value={slot.weekday} onChange={e => setSlot(i, { weekday: Number(e.target.value) })}>
-            {WEEK_ORDER.map(d => <option key={d} value={d}>{t.weekdayLong[d]}</option>)}</select></KitBox>
-          <KitBox id={`${uid}-slot-${i}-time`} label={t.time} error={pastSlots[0] === i ? problemLine('time') : null}>
-            {timeSelect(`${uid}-slot-${i}-time`, slot.time, time => setSlot(i, { time }), pastSlots.includes(i) || (timeWrong && !validTime(slot.time)),
-              ids(pastSlots.includes(i) && errId('time'), timeWrong && !validTime(slot.time) && errId('schedule')))}
-          </KitBox>
-          <KitBox id={`${uid}-slot-${i}-len`} label={t.length}><select id={`${uid}-slot-${i}-len`} className="kit-wz-box" value={slot.minutes} onChange={e => setSlot(i, { minutes: Number(e.target.value) })}>
-            {[...new Set([...LENGTHS, slot.minutes])].sort((a, b) => a - b).map(n => <option key={n} value={n}>{n === 90 ? t.lengthUsual(t.minutes(n)) : t.minutes(n)}</option>)}</select></KitBox>
+          <SelectField label={t.slotDay} name={`${uid}-slot-${i}-day`} value={String(slot.weekday)} onChange={v => setSlot(i, { weekday: Number(v) })}
+            options={WEEK_ORDER.map(d => ({ value: String(d), label: t.weekdayLong[d] }))} />
+          <SelectField label={t.time} name={`${uid}-slot-${i}-time`} value={validTime(slot.time) ? slot.time : ''} placeholder={t.pickTime}
+            options={timeOptions(slot.time)} onChange={time => setSlot(i, { time })} errorIcon={warn}
+            error={pastSlots.includes(i) ? problemWords('time') : timeWrong && !validTime(slot.time) ? noMeetingWords : undefined} />
+          <SelectField label={t.length} name={`${uid}-slot-${i}-len`} value={String(slot.minutes)} onChange={v => setSlot(i, { minutes: Number(v) })}
+            options={[...new Set([...LENGTHS, slot.minutes])].sort((a, b) => a - b).map(n => ({ value: String(n), label: n === 90 ? t.lengthUsual(t.minutes(n)) : t.minutes(n) }))} />
           <button type="button" className="cw-icon-btn" aria-label={t.removeSlot(i + 1)} disabled={s.slots.length === 1}
             onClick={() => sched({ slots: s.slots.filter((_, j) => j !== i) })}><X {...ICON} /></button>
         </li>)}</ol>
@@ -485,17 +473,17 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
       <button type="button" className="cw-icon-btn cw-icon-small" aria-label={t.removeDayOff(dayLabel(d))} onClick={() => sched({ skipDates: s.skipDates.filter(x => x !== d) })}><X {...ICON} /></button>
     </li>)}</ul> : null}
   </fieldset>;
-  const plan = <aside className="cw-side" aria-labelledby={`${uid}-plan`}>
-    <h4 id={`${uid}-plan`}>{t.planList}</h4>
-    {meetings.length ? <>
-      <p className="cw-plan-count" aria-live="polite"><strong>{t.planCount(meetings.length)}</strong>
-        <span>{t.planRange(dayLabel(meetings[0].day), dayLabel(meetings[meetings.length - 1].day))}</span></p>
-      <ul className="cw-plan-list">{meetings.slice(0, 6).map((m, i) => <li key={`${m.day}-${m.time}-${i}`}>
-        <span>{dayLabel(m.day)}</span><span className="cw-num">{t.clock(m.time)}</span><span>{t.minutes(m.minutes)}</span></li>)}</ul>
-      {meetings.length > 6 ? <p className="kit-wz-help">{t.planMore(meetings.length - 6)}</p> : null}
-    </> : <p id={errId('schedule')} className={invalid('schedule') ? 'kit-wz-field-error' : 'kit-wz-help'} aria-live="polite">
-      {invalid('schedule') ? warn : null}<span>{noMeetingsWhy === 'cap' ? t.scheduleCap : noMeetingsWhy === 'late' ? t.scheduleLate : t.problem.noMeetings}</span></p>}
-  </aside>;
+  // "The meetings" is the kit MeetingList (P4-j): the count and dates, then day | time | length rows. With no meetings its
+  // line says why (the words the day chips and boxes point to), in the problem tone once it is a problem.
+  const plan = <div className="cw-plan">
+    <MeetingList title={t.planList} level={4} more={t.planMore} columns={t.planColumns}
+      line={meetings.length
+        ? <span className="cw-plan-line" aria-live="polite"><strong>{t.planCount(meetings.length)}</strong>
+          <span>{t.planRange(dayLabel(meetings[0].day), dayLabel(meetings[meetings.length - 1].day))}</span></span>
+        : <span id={errId('schedule')} className={invalid('schedule') ? 'kit-wz-field-error' : 'cw-plan-none'} aria-live="polite">
+          {invalid('schedule') ? warn : null}<span>{noMeetingWords}</span></span>}
+      rows={meetings.map((m, i) => ({ key: `${m.day}-${m.time}-${i}`, day: dayLabel(m.day), time: t.clock(m.time), length: t.minutes(m.minutes) }))} />
+  </div>;
   const modeIcon: Record<WizardMode, ReactNode> = { weekly: <CalendarDays {...ICON} />, oneDay: <Sun {...ICON} />, intensive: <Flame {...ICON} />, flexible: <UserRound {...ICON} /> };
   const scheduleStep = <>
     <ChoiceGroup legend={t.mode} name={`${uid}-mode`} layout="modes" tick={tick}>

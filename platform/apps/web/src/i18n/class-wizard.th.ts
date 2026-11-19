@@ -141,6 +141,8 @@ export const classWizardTh: typeof classWizardEn = {
   slotDay: 'วัน', dayOffDate: 'วันที่ไม่มีเรียน',
   perDayTimes: (times: string) => `เวลาเริ่มแต่ละรอบ: ${times}`,
   planList: 'วันเรียนทั้งหมด', planMore: (n: number) => `และอีก ${n} ครั้ง`,
+  planColumns: { day: 'วัน', time: 'เวลาเริ่ม', length: 'ครั้งละ' },
+  countLess: (label: string) => `ลดลง 1: ${label}`, countMore: (label: string) => `เพิ่มอีก 1: ${label}`,
   createReady: 'ตรวจครบแล้ว กด "สร้างคลาส" ได้เลย',
   createFailed: 'สร้างคลาสไม่สำเร็จ ยังไม่มีอะไรถูกบันทึก ตรวจอินเทอร์เน็ต แล้วกด "สร้างคลาส" อีกครั้ง',
   createPlanInvalid: 'วันหรือเวลาบางครั้งในตารางนี้ใช้ไม่ได้ ยังไม่มีอะไรถูกบันทึก กลับไปที่ขั้น "ตารางเรียน" แล้วเช็กวันและเวลาอีกครั้ง',

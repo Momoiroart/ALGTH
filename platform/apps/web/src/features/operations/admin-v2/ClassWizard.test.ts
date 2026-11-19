@@ -189,7 +189,9 @@ it('back to Weekly after trying Intensive and Flexible: the weekly day comes bac
   expect(last().schedule).toMatchObject({ mode: 'weekly', weekdays: [1], count: 4 });
 });
 
-const byId = (tag: string, end: string) => find(el => el.tagName === tag && (el.getAttribute('id') ?? '').endsWith(end));
+// The kit P4-j fields make their own ids; the wizard names them ("…-time", "…-count"), so a box is found by either.
+const byId = (tag: string, end: string) => find(el => el.tagName === tag
+  && ((el.getAttribute('id') ?? '').endsWith(end) || String(reactProps(el).name ?? '').endsWith(end)));
 async function type(el: PageElement | null | undefined, value: string) { expect(el).toBeTruthy(); await act(async () => { reactProps(el!).onChange({ target: { value } }); await settle(); }); }
 
 it('a typed count stays inside each mode and comes back with its own mode (gate 2dbc910e B)', async () => {
@@ -363,7 +365,7 @@ it('says Thai dates the Thai way, with the Buddhist year and the Western year be
   expect(startShown).toContain('พ.ย.');
   expect(startShown).toContain('2569');
   expect(byId('SELECT', '-time')?.textContent).toContain('10:00 น.');
-  const plan = find(el => el.tagName === 'UL' && el.getAttribute('class') === 'cw-plan-list');
+  const plan = find(el => el.tagName === 'TABLE' && el.getAttribute('class') === 'kit-wz-meet-table');
   expect(plan?.textContent).toContain('10:00 น.');
   // A long Thai name may break only at its marked word gap: "ค่าสอน | และยืนยัน", each piece whole (teacher-th-375 round 4).
   await press(button(classWizardTh.next(classWizardTh.steps[2].title)));

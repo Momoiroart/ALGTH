@@ -45,11 +45,12 @@
 /* A date box never cuts its date (110% zoom: "23 Nov 2026" needed 95 px, had 73): when its field is too narrow for a
    whole date beside Pick a date, the button wraps to its own full-width line under the box, as on phones.
    A plain wrap, not a container query: a :has()-switched container made the day-off field 0 px high after Add a day
-   off (Chromium, measured by probe-dayoff.cjs at 375-1440). Phones (480 px and under) keep the kit's own stack. */
+   off (Chromium, measured by probe-dayoff.cjs at 375-1440). Phones (480 px and under) keep the kit's own stack.
+   Date rows only ([data-stack]): the kit NumberField row (− box +) keeps its own narrow centred box. */
 @media (min-width: 481px) {
-  .admin-v2 .cw .kit-wz-field-row { flex-wrap: wrap; }
-  .admin-v2 .cw .kit-wz-field-row > .kit-wz-box { flex: 999 1 9.5rem; min-width: 0; }
-  .admin-v2 .cw .kit-wz-field-row > .kit-wz-btn { flex: 1 0 auto; }
+  .admin-v2 .cw .kit-wz-field-row[data-stack] { flex-wrap: wrap; }
+  .admin-v2 .cw .kit-wz-field-row[data-stack] > .kit-wz-box { flex: 999 1 9.5rem; min-width: 0; }
+  .admin-v2 .cw .kit-wz-field-row[data-stack] > .kit-wz-btn { flex: 1 0 auto; }
 }
 .admin-v2 .cw .kit-wz-title { margin: 0 0 8px; font-size: var(--type-h3); }
 .admin-v2 .cw .kit-wz-done-title { margin: 0; font-size: var(--type-h1); }
@@ -107,15 +108,16 @@
 .admin-v2 .cw:lang(th) .cw-side h4 { line-height: 1.5; }
 .admin-v2 .cw-side[data-state='clear'] { border-color: var(--color-fits); }
 .admin-v2 .cw-side-stack { display: grid; gap: 16px; align-content: start; min-width: 0; }
-.admin-v2 .cw-plan-count { display: grid; margin: 0; }
-.admin-v2 .cw-plan-count strong { font-size: var(--type-h2); line-height: 1.35; }
-.admin-v2 .cw-plan-count span { color: var(--color-muted); line-height: 1.7; }
-.admin-v2 .cw-plan-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.admin-v2 .cw-plan-list li {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; padding: 8px 12px; border-radius: var(--radius-control);
-  background: var(--color-surface); border: 1px solid var(--color-border); line-height: 1.7; font-variant-numeric: tabular-nums;
-}
-.admin-v2 .cw-plan-list li span:last-child { color: var(--color-muted); }
+/* "The meetings" = kit MeetingList (P4-j). Beside the schedule it is a side panel: the panel's paper, the full width of its
+   column, the count large and the dates under it, as before the swap. */
+.admin-v2 .cw-plan { min-width: 0; }
+.admin-v2 .cw-plan .kit-wz-meetings { max-width: none; padding: 18px; background: var(--color-background); }
+.admin-v2 .cw-plan .kit-wz-title { margin: 0 0 4px; }
+.admin-v2 .cw-plan-line { display: grid; }
+.admin-v2 .cw-plan-line strong { font-size: var(--type-h2); line-height: 1.35; }
+.admin-v2 .cw-plan-line > span { color: var(--color-muted); font-weight: 400; }
+.admin-v2 .cw-plan .kit-wz-meet-line .kit-wz-field-error { margin: 0; }
+.admin-v2 .cw-plan-none { color: var(--color-muted); font-weight: 400; }
 .admin-v2 .cw-clash-list { display: grid; gap: 4px; margin: 0; padding-inline-start: 18px; }
 
 /* Days off: the date field, then Add, on one row where it fits; each day off is a tag with its own remove button. */
@@ -178,7 +180,7 @@
 @media (min-width: 1100px) {
   .admin-v2 .cw-split { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); }
   .admin-v2 .cw-wide { grid-column: 1 / -1; }
-  .admin-v2 .cw-split > .cw-side { position: sticky; top: 16px; }
+  .admin-v2 .cw-split > :is(.cw-side, .cw-plan) { position: sticky; top: 16px; }
 }
 /* Phone: the admin tabs are fixed to the bottom (workspace.css: 68 px + 1 px border, padding max(6px, safe area)), so the
    kit footer sits just above them, and a focused field scrolls clear of both (gate 2dbc910e fix 1, item 14). Save keeps
