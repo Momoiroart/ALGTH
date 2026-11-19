@@ -137,14 +137,22 @@ export const classWizardEn = {
   /** Screen words (P4 screen). */
   loading: 'Loading courses and teachers…',
   catalogFailed: 'Could not load the courses. Check your internet, then try again.', retry: 'Try again',
-  stepsLabel: 'Setup steps', stepState: { done: 'done', now: 'you are here' },
+  stepsLabel: 'Setup steps', stepState: { done: 'done', now: 'you are here', ahead: 'not yet' },
+  /** Kit pieces (P4 finish): the picker button beside each date box, and the "Change" link's full name per summary row. */
+  pickDate: 'Pick a date', changeRow: (label: string) => `Change: ${label}`,
   stepTitle: (n: number, title: string) => `Step ${n} of 4: ${title}`,
   stepReady: 'All set for the next step.',
+  // Schedule step: the footer names the count and the first day, so a short laptop that hides the boxes still shows the
+  // plan. Short on purpose: a longer line pushed Back/Next to a second row (TH at 110%) and took 4 lines on a phone.
+  scheduleReady: (count: string, first: string, one: boolean) => one ? `All set: ${count}, ${first}` : `All set: ${count} from ${first}`,
   stepFix: (n: number) => n === 1 ? '1 thing to fix before you go on' : `${n} things to fix before you go on`,
   courseTeachers: { some: 'Only its own teachers', any: 'Any teacher can teach it' },
   slotDay: 'Day', dayOffDate: 'Date with no class',
   perDayTimes: (times: string) => `Start times each day: ${times}`,
   planList: 'The meetings', planMore: (n: number) => `and ${n} more`,
+  planColumns: { day: 'Day', time: 'Starts', length: 'Length' },
+  // The − and + beside a count box are named for the box they change ("One fewer: Number of meetings").
+  countLess: (label: string) => `One fewer: ${label}`, countMore: (label: string) => `One more: ${label}`,
   createReady: 'Everything is checked. Press Create class.',
   createFailed: 'The class was not created. Nothing was saved. Check your internet, then press Create class again.',
   createPlanInvalid: 'Some days or times in this plan do not work. Nothing was saved. Go back to Schedule and check the days and times.',
