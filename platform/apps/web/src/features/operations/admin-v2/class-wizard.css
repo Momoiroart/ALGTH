@@ -55,8 +55,9 @@
 .admin-v2 .cw .kit-wz-done-title { margin: 0; font-size: var(--type-h1); }
 .admin-v2 .cw-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .admin-v2 .cw-head h2 { margin: 0; font-size: var(--type-h1); line-height: 1.35; }
-/* Focus lands on the page title when the wizard opens (P4 fix 8): a script focus, so no ring (only a keyboard shows one). */
-.admin-v2 .cw-head h2:focus { outline: none; }
+/* Focus lands on the page title when the wizard opens (P4 fix 8): a script focus after a click draws no ring, because
+   the ring is on :focus-visible only (no ":focus { outline: none }": the theme ring-colour test lists every non-primary
+   ring, themeColors.test.ts). A keyboard user sees the primary ring. */
 .admin-v2 .cw-head h2:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); border-radius: var(--radius-control); }
 .admin-v2 .cw-sr {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
