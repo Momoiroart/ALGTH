@@ -149,6 +149,15 @@
 .admin-v2 .cw-icon-btn:hover:not(:disabled) { border-color: var(--color-look); color: var(--color-look); }
 .admin-v2 .cw-icon-btn:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
 .admin-v2 .cw-icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+/* The footer's problem count as a button that goes to the first problem: the status words' own look, underlined, a 44 px
+   target (gate 3fc9418e item 1). */
+.admin-v2 .cw .cw-fix-jump {
+  display: inline-flex; align-items: center; gap: 6px; min-height: var(--target-size); margin: 0; padding: 0 4px; border: 0;
+  border-radius: var(--radius-control); background: none; color: inherit; font: inherit; font-weight: 700; line-height: 1.5;
+  text-align: start; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.admin-v2 .cw .cw-fix-jump:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+.admin-v2 .cw .cw-fix-jump svg { flex: none; }
 .admin-v2 .cw-icon-small { border: 0; background: transparent; }
 
 /* Summary schedule lines and the pay source (two lines: the rule's date, then what it leaves out). */

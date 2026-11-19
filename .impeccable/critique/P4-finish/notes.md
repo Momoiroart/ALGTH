@@ -99,3 +99,9 @@ Format: state lang size | mock | what is wrong (first) | score
 - late th full 1440/z110/375 (r8): reason now ALSO under the 22:00 box (the cause) and in The meetings; footer "1 thing to fix". Critique A P1 item 3 closed further. | 92 / 91 / 91
 - pasttime en 1440/z110 (r8): time box marked, words under it, meetings table shows the 06:00 row. | 92 / 91
 - intensive th 1440/z110 (r8): count 5 with - / +, 10 meetings table. | 92 / 90
+## r9 (head 40bcc7e0) — Relief gate 3fc9418e item 1 (phones: problem under the sticky footer)
+- Fix: Next with a problem scrolls the marked box AND its words between the screen top and the footer and focuses the box (all steps, all sizes); with problems shown, the footer count is a 44 px underlined button doing the same.
+- probe-step2problem.cjs: late + pasttime, Next + count button, 375 / 390 / 1366x657 110% / 1440, TH+EN = 32/32. probe-problem.cjs (step 1) 14/14.
+- Capture: problem / late / pasttime pictured as seen after Next (no scroll to top); 390 added to the edge sizes so late / pasttime / dayoff-saved have 390 pictures.
+- Opened the 12 phone views (problem, late, pasttime x 390/375 x EN/TH): box/choice + words above the footer, count underlined, Next in view. | 91 each
+- r9: 240 views, 176 pictures, 0 flags, contrast min 5.29.
