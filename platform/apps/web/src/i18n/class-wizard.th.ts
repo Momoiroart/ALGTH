@@ -34,7 +34,7 @@ export const classWizardTh: typeof classWizardEn = {
   perDay: 'เรียนวันละกี่รอบ', gap: 'พักระหว่างรอบ', lengthUsual: (text: string) => `${text} (ปกติ)`,
   /** Thai dates carry the Buddhist year (พ.ศ.); the date box may show the Western year, so that year is said too. */
   dateWords: (day: string, year?: number) => year ? `ตรงกับ ${day} (ค.ศ. ${year})` : `ตรงกับ ${day}`,
-  pickDay: 'เลือกวันที่', pickTime: 'เลือกเวลา',
+  pickDay: 'ยังไม่ได้เลือกวันที่', pickTime: 'เลือกเวลา',
   clock: (time: string) => `${time} น.`,
   pastDate: 'วันที่เลือกผ่านไปแล้ว เลือกวันนี้หรือวันหลังจากนี้',
   pastTime: 'มีรอบเรียนวันนี้ที่เวลาเริ่มผ่านไปแล้ว เลือกเวลาที่ช้ากว่านี้หรือวันอื่น',

@@ -42,6 +42,13 @@
 .admin-v2 .cw .kit-wz-box:hover { border-color: var(--color-ink); }
 .admin-v2 .cw .kit-wz-box[readonly] { background: var(--color-background); }
 .admin-v2 .cw input.kit-wz-date-native { min-height: 0; }
+/* A date box never cuts its date (110% zoom: "23 Nov 2026" needed 95 px, had 73): when its field is too narrow for a
+   whole date beside Pick a date, the button goes full width under the box, as on phones. */
+.admin-v2 .cw .kit-wz-field:has(> .kit-wz-field-row) { container-type: inline-size; }
+@container (max-width: 290px) {
+  .admin-v2 .cw .kit-wz-field-row { flex-direction: column; }
+  .admin-v2 .cw .kit-wz-field-row > .kit-wz-btn { width: 100%; }
+}
 .admin-v2 .cw .kit-wz-title { margin: 0 0 8px; font-size: var(--type-h3); }
 .admin-v2 .cw .kit-wz-done-title { margin: 0; font-size: var(--type-h1); }
 .admin-v2 .cw-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
@@ -119,7 +126,7 @@
 }
 .admin-v2 .cw-slots { display: grid; gap: 12px; margin: 0 0 12px; padding: 0; list-style: none; container-type: inline-size; }
 .admin-v2 .cw-slot {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 12px; align-items: end; padding: 12px;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(13.5rem, 1.2fr) auto; gap: 12px; align-items: end; padding: 12px;
   border-radius: var(--radius-control); background: var(--color-surface); border: 1px solid var(--color-border);
 }
 /* A narrow panel (110% zoom on a school laptop): Length and the remove button take a second row. */
@@ -206,8 +213,9 @@
   .admin-v2 .cw .kit-wz-nav-side { width: 100%; }
   .admin-v2 .cw-slot { grid-template-columns: minmax(0, 1fr) auto; }
   .admin-v2 .cw-slot .kit-wz-field:nth-child(1), .admin-v2 .cw-slot .kit-wz-field:nth-child(2) { grid-column: 1 / -1; }
-  .admin-v2 .cw-slot .kit-wz-field:nth-child(3) { grid-column: 1 / 2; }
-  .admin-v2 .cw-slot > :last-child:not(.kit-wz-field) { grid-column: 2 / 3; justify-self: end; }
+  /* Length takes its own row so "90 minutes (usual)" is never cut (measured: needed 135 px, had 121 at 375). */
+  .admin-v2 .cw-slot .kit-wz-field:nth-child(3) { grid-column: 1 / -1; }
+  .admin-v2 .cw-slot > :last-child:not(.kit-wz-field) { grid-column: 1 / -1; justify-self: end; }
   .admin-v2 .cw-inline > .kit-wz-btn { margin-top: 0; width: 100%; }
 }
 /* Short school laptops (1366×657, 1280×609, 1536×753, 110% zoom): slimmer gaps leave room for the step itself. */
