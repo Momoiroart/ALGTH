@@ -149,7 +149,7 @@ button.kit-wz-step-go:disabled .kit-wz-dot { opacity: .6; }
 .kit-wz-sum-row:first-child { border-top: 0; }
 .kit-wz-sum-label { padding-top: 10px; color: var(--color-muted); font-size: var(--type-small); font-weight: 700; line-height: 1.5; }
 .kit-wz-sum-value { display: grid; gap: 4px; min-width: 0; margin: 0; padding-top: 8px; font-size: var(--type-body); font-weight: 600; line-height: var(--leading-body); overflow-wrap: anywhere; }
-.kit-wz-sum-note { display: block; color: var(--color-muted); font-size: var(--type-body); font-weight: 400; line-height: 1.7; }
+.kit-wz-sum-note { display: block; color: var(--color-muted); font-size: var(--type-body); font-weight: 400; line-height: 1.7; text-wrap: pretty; }
 .kit-wz-sum-edit { margin: 0; }
 .kit-wz-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .kit-wz-pills li { padding: 2px 12px; border-radius: var(--radius-chip); background: var(--color-primary-soft); color: var(--color-primary); font-size: var(--type-small); font-weight: 700; line-height: 1.5; }
@@ -164,9 +164,9 @@ button.kit-wz-step-go:disabled .kit-wz-dot { opacity: .6; }
 .kit-wz-amount { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kit-wz-pay-row[data-total] { border-top: 2px solid var(--color-ink); font-weight: 800; }
 .kit-wz-pay-row[data-total] .kit-wz-amount { color: var(--color-primary); font-size: var(--type-h2); font-weight: 800; line-height: 1.35; }
-.kit-wz-pay-source { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; color: var(--color-muted); font-size: var(--type-body); line-height: 1.7; }
+.kit-wz-pay-source { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; color: var(--color-muted); font-size: var(--type-body); line-height: 1.7; text-wrap: pretty; }
 .kit-wz-pay-missing svg { width: 20px; height: 20px; flex: none; margin-top: 3px; }
-.kit-wz-pay-missing { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 16px; border: 1px solid var(--color-look); border-radius: var(--radius-control); background: var(--color-look-bg); color: var(--color-look); font-size: var(--type-body); font-weight: 600; line-height: var(--leading-body); }
+.kit-wz-pay-missing { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 16px; border: 1px solid var(--color-look); border-radius: var(--radius-control); background: var(--color-look-bg); color: var(--color-look); font-size: var(--type-body); font-weight: 600; line-height: var(--leading-body); text-wrap: pretty; }
 
 /* ---------------------------------------------------------------- clash, beside its cause */
 .kit-wz-clash { display: flex; align-items: flex-start; gap: 12px; margin-top: 12px; padding: 14px 16px; border: 2px solid var(--color-danger); border-radius: var(--radius-control); background: var(--color-danger-soft); color: var(--color-ink); }

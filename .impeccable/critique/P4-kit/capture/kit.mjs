@@ -111,7 +111,7 @@ facts['p4a-1'].tagRef = await page.locator('#p4a .kp-tag-ref').first().evaluate(
 // P4-i: the name left empty (the problem line), then the code copied ("copied" line), then the date box's words.
 const fields = page.locator('#p4i');
 await fields.locator('.kp-controls .kit-wz-btn').click(); await page.waitForTimeout(250);
-await fields.locator('.kit-wz-field-row[data-stack] .kit-wz-btn').click(); await page.waitForTimeout(300);
+await fields.locator('.kit-wz-field-row[data-stack] .kit-wz-btn[aria-label]').click(); // Copy (the date row's button has visible words, no aria-label) await page.waitForTimeout(300);
 await shot('p4i-empty-copied', fields);
 facts['p4i-empty-copied'].said = await fields.locator('.kit-wz-field-said').textContent();
 facts['p4i-empty-copied'].dateShown = await fields.locator('input[data-pick]').inputValue();
