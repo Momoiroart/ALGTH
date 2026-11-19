@@ -91,13 +91,35 @@ describe('Relief 19 Nov 15:34 fix list', () => {
     expect(flow).toContain('html[data-lesson-layout=flow] .app-frame .app-topbar { position: sticky; top: 0; z-index: 50; }');
     expect(flow).toContain('html[data-lesson-layout=flow] { scroll-padding-top: 72px; }');
   });
-  it('D6: a lesson done page from 1440 gives the cards 3/5 and review cards at least 19rem (no thin Thai columns)', () => {
+  it('D6 + D8 (18:07): a lesson done page gives the stage a third below 1600, review cards 21rem+, "Remember" its own row; the stage is 3:4 and sticky', () => {
     const css = read('../pysteps.css');
-    const wide = css.slice(css.indexOf('@media (min-width:1440px){\n  .py-player[data-done]:not([data-test])'));
+    const wide = css.slice(css.indexOf('@media (min-width:1024px){\n  .py-player[data-done]:not([data-test])'));
     const block = wide.slice(0, wide.indexOf('\n}'));
-    expect(block).toContain('.py-player[data-done]:not([data-test]){grid-template-columns:minmax(0,3fr) minmax(0,2fr)}');
-    expect(block).toContain('.review-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}');
-    expect(css).toContain('@media (min-width:1440px) and (max-width:1734px){\n  .py-player[data-done]:not([data-test]) .review-cards>.review-card:last-child:nth-child(odd){grid-column:1/-1}');
+    expect(block).toContain('.py-player[data-done]:not([data-test]){grid-template-columns:minmax(0,2fr) minmax(0,1fr)}');
+    expect(block).toContain('>.py-scene{grid-column:2;position:sticky;top:16px;align-self:start;height:auto;aspect-ratio:3/4;max-height:calc(100dvh - 32px)}');
+    expect(block).toContain('.review-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr))}');
+    expect(css).toContain('@media (min-width:1600px){\n  .py-player[data-done]:not([data-test]){grid-template-columns:minmax(0,3fr) minmax(0,2fr)}');
+    const two = css.slice(css.indexOf('@media (min-width:1024px) and (max-width:1874px){'));
+    expect(two.slice(0, two.indexOf('\n}'))).toContain('.review-cards>.review-card:first-child{grid-column:1/-1}');
+    // The stage no longer stretches to the cards' height (at 1920 a long lesson framed sand).
+    expect(css).not.toContain('.py-player[data-done]:not([data-test])[data-done][data-done]>.py-scene{align-self:stretch');
+  });
+  it('D2b (18:07): the inline Try it puts Run in the reference zone\'s foot, in view at first paint', () => {
+    const engine = read('../blocks/engine.tsx');
+    expect(engine).toContain('{headSlot ? createPortal(head, headSlot) : head}');
+    expect(engine).toContain('{!open && runRow(runInline)}');
+    expect(read('../PyStepsPlayer.tsx')).toContain('tryHere ? <div ref={setTryFoot} className="py-test-try-foot"/> : undefined');
+    expect(read('../pysteps.css')).toContain('.py-player[data-test] .py-test-try-foot .trace-btn{padding-inline:12px}');
+  });
+  it('M1 (18:07): a header the player places at the top goes under the sticky bar, not behind it', () => {
+    const player = read('../PyStepsPlayer.tsx');
+    expect(player).toContain('export const barCover = () => {');
+    expect(player.match(/getBoundingClientRect\(\)\.top - 8 - barCover\(\)/g)).toHaveLength(2);
+  });
+  it('M3 (18:07): the closed and not-ready cards sit in the middle of a laptop or big screen, larger from 1600x1000', () => {
+    const student = read('../../../../apps/web/src/features/student/student.css');
+    expect(student).toContain('@media(min-width:1024px) and (min-height:700px){.restricted-card{position:relative;top:calc((100dvh - 57px) / 2);margin-block:0;transform:translateY(-50%)}}');
+    expect(student).toContain('.restricted-card{width:min(720px,calc(100% - 64px));gap:20px;padding:48px 44px}');
   });
   it('D4 and D3: from 1600x1000 the score card and its chips grow with the screen; from 2200x1200 the lesson type steps up', () => {
     const css = read('../pysteps.css');

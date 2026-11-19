@@ -177,11 +177,15 @@ html[data-lite] .sprite-stage-winstar{display:inline}
   .block-sandbox-side .sprite-stage svg{width:auto;max-width:100%;max-height:20dvh;margin:0 auto}
 }
 /* Inline (a scored full test on a wide screen, Owner 19 Nov 11:55): the same workspace open in the page under the question
-   picture: Start empty + Open full screen on top, the editor, then Run, the stage and the screen under it. */
+   picture: the editor, then the stage and the screen under it; Run, Start empty and Open full screen in the zone's foot. */
 .block-sandbox-inline{display:grid;gap:8px;width:100%;min-width:0}
 .block-sandbox-inline-head{display:flex;flex-wrap:wrap;gap:8px}
-.block-sandbox-inline .block-sandbox-open>svg{display:block;flex:none}
-.block-sandbox-inline .block-sandbox-open{display:inline-flex;align-items:center;gap:6px}
+/* D2b (Relief 19 Nov 18:07): the head row (Run first, at its own width) sits in the reference zone's foot, so Run is in
+   view at first paint whatever the picture's height. */
+.block-sandbox-inline-head{align-items:center}
+.block-sandbox-inline-head>.block-sandbox-run{flex:none}
+.block-sandbox-inline-head .block-sandbox-open>svg{display:block;flex:none}
+.block-sandbox-inline-head .block-sandbox-open{display:inline-flex;align-items:center;gap:6px}
 .block-sandbox-inline .block-sandbox-body{grid-template-columns:minmax(0,1fr);grid-template-rows:auto auto}
 .block-sandbox-inline .block-editor-space{height:clamp(300px,34vh,560px)}
 .block-sandbox-inline .block-sandbox-side .sprite-stage svg{width:auto;max-width:100%;max-height:clamp(160px,20vh,320px);margin:0 auto}

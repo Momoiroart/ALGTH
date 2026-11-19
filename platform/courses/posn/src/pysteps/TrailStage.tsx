@@ -34,6 +34,8 @@ const ICONS: Readonly<Record<TrekPlace, LucideIcon>> = { camp: Tent, tent: Packa
 export const TRAIL_3D_WAIT = 20000;
 /** How often the seen-time wait checks (ms). */
 export const SEEN_TICK = 500;
+/** The loading veil's fade-out (trek.css, 240 ms) and a frame: the stage says busy until it has ended. */
+export const VEIL_FADE_MS = 280;
 
 /**
  * Calls `done` once `wait` ms have passed while the page was shown and `el` was on screen (Relief 14 Nov P1 fix 6).
@@ -179,6 +181,14 @@ export function TrailStage({ state, place, locale, label, gust, beat, onAnchor }
   // P1-B: the 3D desert is ready once Pong himself is in it (Stage3D onDressed); until then the stage loading covers it.
   const [ready, setReady] = useState(false);
   const dressed = useCallback(() => setReady(true), []);
+  // Relief 19 Nov 18:07 M2: the veil fades for 240 ms (trek.css) after Pong is in, and a picture taken the moment the stage
+  // stopped saying busy caught it half gone. The stage stays busy until the fade has ended.
+  const [clear, setClear] = useState(false);
+  useEffect(() => {
+    if (!ready) { setClear(false); return; }
+    const t = setTimeout(() => setClear(true), VEIL_FADE_MS);
+    return () => clearTimeout(t);
+  }, [ready]);
   // Relief 14 Nov P1 fix 6: the wait counts only time the student could see it (tab shown, trail on screen), so a hidden
   // tab or a trail scrolled away never gives up on a desert that was still loading.
   useEffect(() => {
@@ -197,7 +207,7 @@ export function TrailStage({ state, place, locale, label, gust, beat, onAnchor }
     </>;
   }
   return (
-    <div ref={box} className="py-scene-flat trek" data-trail={live ? '3d' : 'flat'} data-place={place} aria-busy={live && !ready ? true : undefined}>
+    <div ref={box} className="py-scene-flat trek" data-trail={live ? '3d' : 'flat'} data-place={place} aria-busy={live && !clear ? true : undefined}>
       {shown}
       {gust > born && <span key={gust} className="trek-gust"/>}
     </div>

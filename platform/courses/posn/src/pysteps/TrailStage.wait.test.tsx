@@ -15,7 +15,7 @@ vi.mock('../blocks/Stage3D.tsx', async () => {
   const { createElement: make } = await import('react');
   return { default: (props: { onDressed?: () => void }) => { stage.props = props; return make('canvas', { className: 'stand-in-3d' }); } };
 });
-const { TrailStage, TRAIL_3D_WAIT, SEEN_TICK, resetTrailFallback, trailLabel } = await import('./TrailStage.tsx');
+const { TrailStage, TRAIL_3D_WAIT, SEEN_TICK, VEIL_FADE_MS, resetTrailFallback, trailLabel } = await import('./TrailStage.tsx');
 
 const steps = ['a', 'b', 'c', 'd'].map(id => ({ id }));
 let root: Root | null = null;
@@ -57,6 +57,9 @@ describe('P1·B: the 3D desert waits under the kit stage loading', () => {
     expect(wait?.textContent).toContain('0:02');
     await act(async () => stage.props!.onDressed!());
     expect(cls('trek-wait')?.getAttribute('data-done')).toBe('true');
+    // M2 (Relief 19 Nov 18:07): busy until the veil's 240 ms fade has ended, so nothing reads the stage half veiled.
+    expect(cls('trek')?.getAttribute('aria-busy')).toBe('true');
+    await advance(VEIL_FADE_MS);
     expect(cls('trek')?.getAttribute('aria-busy')).toBeNull();
     // Once the desert is dressed, it never drops to flat for being slow.
     await advance(TRAIL_3D_WAIT * 2);
