@@ -5,7 +5,7 @@ this round's commit). Answers Relief 19 Nov 21:58: "one sheet covering P4-a..i a
 Supersedes `score-sheet.md` (round 6) and `score-sheet-p4j.md` for the gate.
 
 The scorer (Claude) opened BOTH pictures of every row personally in this session: `t1-wizard.png`, `w11-wizard.png`
-and all 24 `sheet-*-r7.png`, captured AFTER the last code change (wizard.css `text-wrap: pretty`, kit-page.css
+and all 28 `sheet-*-r7.png` (24 at 23:00 19 Nov, plus 2560 and TV 3840 @200% TH+EN added 20 Nov 00:10, same head and code), captured AFTER the last code change (wizard.css `text-wrap: pretty`, kit-page.css
 P2-a fit). No helper looked at any picture.
 
 Pass marks (no new mock since round 6):
@@ -21,18 +21,18 @@ Capture: `capture/kit.mjs <w> <h> <en|th> 5191 r7 [zoom] [light|dark]`, then `ca
 `http://127.0.0.1:5191/kit.html?lang=en|th` (dev server of this worktree), no sign-in, no database. Fonts awaited.
 Dark = the app's `data-theme=dark`.
 
-## Measured (capture/shots/kit-facts-<size>-<lang>-r7.json; 24 views x 20 states = 480 states)
+## Measured (capture/shots/kit-facts-<size>-<lang>-r7.json; 28 views x 20 states = 560 states)
 
 | Check | Result |
 |---|---|
-| Console errors | 0 in all 24 views |
+| Console errors | 0 in all 28 views |
 | Targets under 44 px | 0 |
 | Text under 14 px | 0 |
 | Page overflow sideways | 0 states |
 | Native selects outside P4-j | 0 (P4-j SelectField is a native select by design, GPT REQUEST 21:04) |
 | Button labels past 2 lines / step names past 2 lines | 0 / 0 |
 | Rail step words hidden | 0 |
-| Busy (p4a-4-busy) | rail buttons live 0, footer buttons live 0, status "Making the class…" / "กำลังสร้างคลาส…", picture taken while still busy in all 24 views |
+| Busy (p4a-4-busy) | rail buttons live 0, footer buttons live 0, status "Making the class…" / "กำลังสร้างคลาส…", picture taken while still busy in all 28 views |
 | Worst text contrast, light | 5.29:1 (need 4.5): upcoming rail step sub-line ("Check and make" / "ตรวจแล้วสร้าง", "Pay & confirm" at 768 and phones), every light view |
 | Worst text contrast, dark | 6.07:1 (need 4.5): "Sat" / "ส." day chip in the summary, both dark views |
 | "Learned from" tag | 14.45:1 |
@@ -43,6 +43,10 @@ Dark = the app's `data-theme=dark`.
 
 | Screen | Size | Lang | Mock picture (path) | Live picture (path) | What is wrong (written before the score) | Score /100 |
 |---|---|---|---|---|---|---|
+| P4 kit | 3840×2160 TV @200% | EN | `docs/plan/pictures/mock/t1-wizard.png` | `.impeccable/critique/P4-kit/capture/shots/sheet-3840x2160z200-en-r7.png` | (Added 20 Nov 00:10.) Lays out at 1920×1080 CSS px with 2× pixels (PLAN_NOW 19 Nov TV rule), so the layout is the 1920 view; text and icons sharp at 2×, no blur. Same open items as 1920 (rail spread, busy rail not greyed). | 92 |
+| P4 kit | 3840×2160 TV @200% | TH | `docs/plan/pictures/mock/t1-wizard.png` | `.impeccable/critique/P4-kit/capture/shots/sheet-3840x2160z200-th-r7.png` | (Added 20 Nov 00:10.) As TV EN; Thai tone marks sharp, mode bodies 3 lines as at 1920. | 92 |
+| P4 kit | 2560×1440 | EN | `docs/plan/pictures/mock/t1-wizard.png` | `.impeccable/critique/P4-kit/capture/shots/sheet-2560x1440-en-r7.png` | (Added 20 Nov 00:10.) The kit page column caps each piece frame at about 1390 px (full shot `kit-p4a-2-2560x1440-en-r7.png` opened: 1392 px wide), so the piece looks like 1920; how wide the wizard runs on a 2K screen is the screen's choice (GPT's ClassWizard; not checked here). Mode cards, chips and footer at full size, no stretch. | 92 |
+| P4 kit | 2560×1440 | TH | `docs/plan/pictures/mock/t1-wizard.png` | `.impeccable/critique/P4-kit/capture/shots/sheet-2560x1440-th-r7.png` | (Added 20 Nov 00:10.) As 2560 EN; Thai mode bodies 3 lines in two cards; Thai rail sub-lines whole. | 92 |
 | P4 kit | 1920×1080 | EN | `docs/plan/pictures/mock/t1-wizard.png` | `.impeccable/critique/P4-kit/capture/shots/sheet-1920x1080-en-r7.png` | Pieces shown one by one (kit page, by design). Rail, four mode cards, summary with Change links, pay row, Back / Next match the mock's parts and order. Wide frame spreads the rail steps far apart. Busy rail is not greyed itself (buttons disabled, measured). P4-j table, number stepper and meeting row read cleanly. | 92 |
 | P4 kit | 1920×1080 | TH | `docs/plan/pictures/mock/t1-wizard.png` | `.impeccable/critique/P4-kit/capture/shots/sheet-1920x1080-th-r7.png` | As EN. Thai mode-card bodies 3 lines in two cards (cards stay even). P4-j Thai dates one line each. No clipped tone marks. | 92 |
 | P4 kit | 1536×753 | EN | `docs/plan/pictures/mock/t1-wizard.png` | `.impeccable/critique/P4-kit/capture/shots/sheet-1536x753-en-r7.png` | Fits as 1440. Summary step (p4a-4) is taller than 753, so Back / Make the class fold below it on a real screen (not checked here: the screen decides sticky nav). | 92 |
@@ -68,7 +72,7 @@ Dark = the app's `data-theme=dark`.
 | P4 kit | 375×812 | EN | `docs/plan/pictures/mock/w11-wizard.png` | `.impeccable/critique/P4-kit/capture/shots/sheet-375x812-en-r7.png` | As 390 with less room: P4-j Length drops under Day; date "Pick the first class day" button full width under the date. | 91 |
 | P4 kit | 375×812 | TH | `docs/plan/pictures/mock/w11-wizard.png` | `.impeccable/critique/P4-kit/capture/shots/sheet-375x812-th-r7.png` | As EN; Thai day chips 3 rows, buttons 48 px tall, warning 4 lines. | 90 |
 
-All 24 views 90 or more; no averaging. Code checks 100% (table above). Lowest rows (90) are Thai views where copy is
+All 28 views 90 or more; no averaging. Code checks 100% (table above). Lowest rows (90) are Thai views where copy is
 long (mode bodies 3 lines, the no-pay-rule warning 2 to 4 lines); kept because shorter Thai would lose meaning.
 
 ## UI/UX Pro Max checklist (priority 1-8)
