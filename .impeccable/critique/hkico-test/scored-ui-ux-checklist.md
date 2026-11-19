@@ -104,3 +104,10 @@ Searches reused from round 5 (focus-not-obscured, fixed-element-offset).
 
 Kit pieces used: `kit-zone` ZonePanel `footer` (the Run row's slot), `kit-stage`, lesson top bar (sticky under 1024). No new
 kit piece. Craft tool output: not applicable.
+
+## Round 7 (19 Nov 22:34): D9 + R1
+- Accessibility: closed state is one message (role=alert line unchanged); pills stay buttons, Tab scrolls them into view; the fade is a mask only, nothing hidden from screen readers. PASS.
+- Touch: pills 44 px, row swipes sideways (overscroll contained). PASS.
+- Layout: page overflow 0 at 360/375/390 TH+EN (measured). PASS.
+- Typography / copy: TH + EN through copy.ts, no hard-coded strings. PASS.
+- Motion: none added. n/a.

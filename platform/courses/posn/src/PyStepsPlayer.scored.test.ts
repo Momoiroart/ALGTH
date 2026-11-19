@@ -160,6 +160,20 @@ describe('scored full test: a checked answer is locked', () => {
     await click('hkico-next-task');
     expect(heading(2)).not.toBeNull(); expect(marking.check).toHaveBeenCalledTimes(1);
   });
+  // Relief re-gate 19 Nov 22:15 D9: once closed, nothing on the page still promises marking (stage note, How to check,
+  // Done when), in English and in Thai.
+  it.each(['en', 'th'] as const)('a closed test drops every "marked when you press Check" line (%s)', async locale => {
+    const marking = fakeMarking(); vi.mocked(marking.check).mockRejectedValue(Error('restricted_closed'));
+    await mount({ marking, locale });
+    const text = () => page.body.textContent?.replace(/\s/g, '') ?? '';
+    const say = (line: string) => line.replace(/\s/g, ''); const c = pyCopy[locale].test;
+    expect(text()).toContain(say(c.scoredStageNote)); expect(text()).toContain(say(c.scoredCheck));
+    await pick('b'); await click('question-check');
+    for (const gone of [c.scoredStageNote, c.scoredCheck, c.scoredDoneWhen]) expect(text()).not.toContain(say(gone));
+    for (const now of [c.closedStageNote, c.closedCheck, c.closedDoneWhen, c.closed]) expect(text()).toContain(say(now));
+    await click('hkico-next-task');
+    for (const gone of [c.scoredStageNote, c.scoredCheck, c.scoredDoneWhen]) expect(text()).not.toContain(say(gone));
+  });
   it('a reload that finds the test closed says so too', async () => {
     const marking = fakeMarking(); vi.mocked(marking.check).mockRejectedValue(Error('restricted_unavailable')); vi.mocked(marking.reload).mockRejectedValue(Error('restricted_closed'));
     await mount({ marking });

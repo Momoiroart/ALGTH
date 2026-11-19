@@ -773,3 +773,54 @@ TV Q1, Q2, Q3, Q8, Try it and closed pictures were taken before the phone-only f
 nothing it changes shows there); TV score and done were retaken after the flat-trail and heading fixes.
 
 Not run by me: e2e, pgTAP, db reset, the live 5176 walk. M2 checked on the 5188 harness only (the Set 7 summary on 5176 not opened).
+
+## Round 7: Relief REVIEW 22:15, D9 + R1 (19 Nov 22:34)
+
+**Fixed (Relief's list):**
+- D9: once the test is closed, nothing on the page still promises marking. Stage note: "Pong stays with you. This test is
+  closed, so answers are not marked any more." How to check: "The test is closed, so there is no Check now. You can still
+  read every question." Done when: "Nothing is marked now. Read on if you like, or go back to your class." Thai in a Thai
+  teacher's words (closedStageNote / closedCheck / closedDoneWhen in copy.ts). Unit test (EN + TH): before the close the
+  scored lines show; after it none of scoredStageNote / scoredCheck / scoredDoneWhen is on the page, all closed lines are,
+  also after Next.
+- R1: at 360-390 the lesson bar's six pills (274 px) do not fit the 204-234 px centre cell. The row keeps its sideways
+  scroll and now (a) scrolls the pill on screen into view, or on the done page the starred pill, (b) fades the side that
+  has more pills over 28 px (data-more-start / data-more-end), so a child sees there is more and can swipe or Tab to it.
+  Measured on the real app (own preview 5189, demo.student.ready, writes answered 204 in the browser, never sent): done
+  page Star pill whole at 360 / 375 / 390 TH+EN (was 294-338 past the 268-298 edge), the left side faded, page overflow 0.
+  Mid-lesson the phone bar shows "Question n of N" (no pills; harness open=1), unchanged.
+
+- **Pictures:** D9 on the 5188 harness (`?scored=1&shut=1`, pick A, press Check: the server refuses, the test closes),
+  `capture/shots-r11/<size>-<lang>-closed-after.png`, sheets `shots-r11/sheet-closed-after-1..4.png`. R1 bar pictures
+  from the real app: `capture/shots-r11/r1/bar-<w>-<lang>.png`, sheet `shots-r11/r1/sheet-r1.png`.
+- **How I opened them:** all four D9 sheets and the R1 sheet, in this session, on the final code.
+
+| View | Mock | Live picture | What is wrong (first) | Score |
+|---|---|---|---|---|
+| closed-after 2560x1440 EN | t1-lesson | shots-r11/2560x1440-en-closed-after.png | None of the old lines; small type at 2560 as before (round 6 note). | 93 |
+| closed-after 2560x1440 TH | t1-lesson | shots-r11/2560x1440-th-closed-after.png | As EN. | 93 |
+| closed-after 1920x1080 EN | t1-lesson | shots-r11/1920x1080-en-closed-after.png | None. | 94 |
+| closed-after 1920x1080 TH | t1-lesson | shots-r11/1920x1080-th-closed-after.png | None. | 94 |
+| closed-after 1600x1000 EN | t1-lesson | shots-r11/1600x1000-en-closed-after.png | How to check wraps to 2 lines. | 94 |
+| closed-after 1600x1000 TH | t1-lesson | shots-r11/1600x1000-th-closed-after.png | None. | 94 |
+| closed-after 1440x900 EN | t1-lesson | shots-r11/1440x900-en-closed-after.png | Rows below Done when sit under More below (one scroll), as round 6. | 93 |
+| closed-after 1440x900 TH | t1-lesson | shots-r11/1440x900-th-closed-after.png | None. | 94 |
+| closed-after 1366x768 EN | t1-lesson | shots-r11/1366x768-en-closed-after.png | Rows under More below (one scroll); closed line in the dock wraps to 3 lines. | 92 |
+| closed-after 1366x768 TH | t1-lesson | shots-r11/1366x768-th-closed-after.png | All four rows show; dock line 2 lines. | 93 |
+| closed-after 768x1024 EN | w11/t1 | shots-r11/768x1024-en-closed-after.png | None. | 94 |
+| closed-after 768x1024 TH | w11/t1 | shots-r11/768x1024-th-closed-after.png | None. | 94 |
+| closed-after 390x844 EN | t1-lesson | shots-r11/390x844-en-closed-after.png | Rows and stage note below the first screen (phone, one scroll); closed line in the dock. | 92 |
+| closed-after 390x844 TH | t1-lesson | shots-r11/390x844-th-closed-after.png | As EN. | 92 |
+| closed-after 375x812 EN | t1-lesson | shots-r11/375x812-en-closed-after.png | As 390; dock line 3 lines. | 91 |
+| closed-after 375x812 TH | t1-lesson | shots-r11/375x812-th-closed-after.png | As 390. | 92 |
+| closed-after 360x800 EN | t1-lesson | shots-r11/360x800-en-closed-after.png | As 375. | 91 |
+| closed-after 360x800 TH | t1-lesson | shots-r11/360x800-th-closed-after.png | As 390. | 92 |
+| lesson bar done 360 EN | t1-lesson | shots-r11/r1/bar-360-en.png | Two pills off to the left behind the fade (reachable by swipe / Tab). | 91 |
+| lesson bar done 360 TH | t1-lesson | shots-r11/r1/bar-360-th.png | As EN. | 91 |
+| lesson bar done 375 EN | t1-lesson | shots-r11/r1/bar-375-en.png | As 360. | 91 |
+| lesson bar done 375 TH | t1-lesson | shots-r11/r1/bar-375-th.png | As 360. | 91 |
+| lesson bar done 390 EN | t1-lesson | shots-r11/r1/bar-390-en.png | One pill behind the fade. | 92 |
+| lesson bar done 390 TH | t1-lesson | shots-r11/r1/bar-390-th.png | As EN. | 92 |
+
+Lowest 91. Try it at 1920/2560 (Relief's PageTour note): not recaptured by me; PageTour is its own branch.
+Not run by me: e2e, pgTAP, db reset, the live 5176 walk.

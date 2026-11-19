@@ -131,6 +131,20 @@ describe('Relief 19 Nov 15:34 fix list', () => {
     const player = read('../PyStepsPlayer.tsx');
     expect(player).toContain("heading.focus({ preventScroll: true });\n    if (typeof window.scrollTo === 'function') window.scrollTo({ top: 0, behavior: 'auto' });");
   });
+  it('R1 (Relief re-gate 19 Nov 22:15): a phone lesson bar shows there are more pills, and keeps the one on screen (or the star) in view', () => {
+    // Off the lesson bar there is nothing to mark: no edge words in the markup.
+    const html = renderToStaticMarkup(createElement(LessonMap, { items, current: 1, viewed: 1, q: 1, label: 'Steps', hardest: t.hardest ?? 'Star', questions: n => `${n} questions`, line: 'Step 2', onPick: () => {} }));
+    expect(html).not.toContain('data-more-');
+    const rework = read('../lesson-rework.css');
+    const phone = rework.slice(rework.indexOf('@media (max-width:1023px){\n  html[data-lesson-layout=rework] .py-map ol:not(#rw)'));
+    const block = phone.slice(0, phone.indexOf('\n}'));
+    expect(block).toContain('.kit-topbar-steps .py-map[data-more-end] ol:not(#rw){-webkit-mask-image:linear-gradient(to right,black calc(100% - 28px),transparent)');
+    expect(block).toContain('.kit-topbar-steps .py-map[data-more-start] ol:not(#rw){-webkit-mask-image:linear-gradient(to left,black calc(100% - 28px),transparent)');
+    expect(block).toContain('.kit-topbar-steps .py-map[data-more-start][data-more-end] ol:not(#rw)');
+    const map = read('./LessonMap.tsx');
+    expect(map).toContain("list.querySelector<HTMLElement>('li[data-now]') ?? list.querySelector<HTMLElement>('li[data-star]')");
+    expect(map).toContain('data-more-end={edges.end || undefined}');
+  });
   it('D4 and D3: from 1600x1000 the score card and its chips grow with the screen; from 2200x1200 the lesson type steps up', () => {
     const css = read('../pysteps.css');
     const d4 = css.slice(css.indexOf('@media (min-width:1600px) and (min-height:1000px){\n  .py-player[data-test][data-done]'));
