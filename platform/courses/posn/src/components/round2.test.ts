@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
@@ -29,6 +30,42 @@ describe('the lesson map', () => {
   it('only the steps done, the current one and those reached are buttons; aria-current on the one on screen', () => {
     expect(html.match(/<button/g)).toHaveLength(2);
     expect(html.match(/aria-current="step"/g)).toHaveLength(1);
+  });
+  // Relief 19 Nov 12:17 item 7: a six-phase done page at 1440 ran its last pill under "Saved".
+  it('starts with every name; in the lesson bar it folds to the counts only when the pills do not fit (measured)', () => {
+    expect(html).toContain('<nav class="py-map" aria-label=');
+    expect(html).not.toContain('data-tight');
+    const source = readFileSync(new URL('./LessonMap.tsx', import.meta.url), 'utf8');
+    expect(source).toContain("nav.current?.closest<HTMLElement>('.kit-topbar-steps')");
+    expect(source).toContain('if (!on && list.scrollWidth > room.clientWidth + 1) setTight(key);');
+    expect(source).toContain('const key = `${names}:${width}:${fonts}`;');
+    const rework = readFileSync(new URL('../lesson-rework.css', import.meta.url), 'utf8');
+    expect(rework).toContain('.lesson-steps .py-map:not([data-tight]) li:not([data-now]) .py-map-name:not(#rw){position:static');
+    expect(rework).not.toMatch(/\.lesson-steps \.py-map li:not\(\[data-now\]\) \.py-map-name:not\(#rw\)\{position:static/);
+  });
+  // Self-score 19 Nov: at 375 a six-phase done page ran its star pill past the top bar's clipped centre cell.
+  it('under 1024 the pill row may only be as wide as the top bar\'s centre cell, so it scrolls there', () => {
+    const rework = readFileSync(new URL('../lesson-rework.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    const phone = rework.slice(rework.indexOf('@media (max-width:1023px){\n  html[data-lesson-layout=rework] .py-map ol:not(#rw)'));
+    const block = phone.slice(0, phone.indexOf('\n}'));
+    expect(block).toContain('.py-map ol:not(#rw){gap:2px;margin-block:-3px;padding-block:3px;overflow-x:auto');
+    expect(block).toContain('.kit-topbar-steps .lesson-steps:not(#rw){flex:0 1 auto;min-width:0;max-width:100%}');
+    expect(block).toContain('.kit-topbar-steps .lesson-steps .py-header:not(#rw){min-width:0;max-width:100%}');
+    expect(block).toContain('.kit-topbar-steps .lesson-steps .py-map:not(#rw){min-width:0;max-width:100%}');
+  });
+});
+
+describe('the done page and the free workspace keep inside their boxes (self-score 19 Nov)', () => {
+  it('the friends in the Remember picture size to the picture\'s width (158 px at 1366 cut the last slime)', () => {
+    const trace = readFileSync(new URL('../trace.css', import.meta.url), 'utf8');
+    expect(trace).toContain('.review-picture[data-kind=cast]{container-type:inline-size}');
+    expect(trace).toContain('.review-picture[data-kind=cast] .flat-wun{height:min(124px,58%,30cqi)}');
+    expect(trace).toContain('.review-picture[data-kind=cast] .flat-slimes{height:min(62px,30%,14cqi)}');
+  });
+  it('on a phone the free workspace\'s title and lead take a line each, so its two buttons share a row', () => {
+    const blocks = readFileSync(new URL('../blocks/blocks.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+    const narrow = blocks.slice(blocks.indexOf('@media (max-width:767px),(orientation:portrait) and (max-width:1023px){'));
+    expect(narrow.slice(0, narrow.indexOf('\n}'))).toContain('.block-sandbox-head :is(h2,p){flex-basis:100%}');
   });
 });
 

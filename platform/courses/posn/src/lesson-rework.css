@@ -622,13 +622,19 @@ html[data-lesson-layout=rework] .py-player .py-heading>h2:focus:not(#rw){outline
 html[data-lesson-layout=rework] .py-map li>button:not(#rw){min-height:44px}
 html[data-lesson-layout=rework] .py-map li>span:not(#rw){min-height:44px}
 @media (min-width:1366px){
-  html[data-lesson-layout=rework] .lesson-steps .py-map li:not([data-now]) .py-map-name:not(#rw){position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none}
+  /* ...unless they would not fit the bar (data-tight, measured in LessonMap; Relief 19 Nov 12:17 item 7). */
+  html[data-lesson-layout=rework] .lesson-steps .py-map:not([data-tight]) li:not([data-now]) .py-map-name:not(#rw){position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none}
 }
 /* REVISE must 5 (Relief 31 Oct 09:04: the pills were 39 px wide at 390): each pill 44 px wide or more; a lesson with more
    pills than fit scrolls its row sideways instead of shrinking them (3 px kept above and below, so a focus ring is not cut). */
 @media (max-width:1023px){
   html[data-lesson-layout=rework] .py-map ol:not(#rw){gap:2px;margin-block:-3px;padding-block:3px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
   html[data-lesson-layout=rework] .py-map li:not(#rw){min-width:44px}
+  /* In the top bar the row may only be as wide as the bar's centre cell, so it scrolls there: a six-phase done page at
+     375 ran its star pill past the cell's clipped edge, out of sight and out of reach (self-score 19 Nov). */
+  html[data-lesson-layout=rework] .kit-topbar-steps .lesson-steps:not(#rw){flex:0 1 auto;min-width:0;max-width:100%}
+  html[data-lesson-layout=rework] .kit-topbar-steps .lesson-steps .py-header:not(#rw){min-width:0;max-width:100%}
+  html[data-lesson-layout=rework] .kit-topbar-steps .lesson-steps .py-map:not(#rw){min-width:0;max-width:100%}
 }
 
 /* ---------- The task card on a phone (REVISE must 5) ---------- */

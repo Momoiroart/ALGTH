@@ -3,7 +3,44 @@
 // with "question q of n", the steps done ticked and the hardest one starred with its word (never the star alone). On a
 // phone the chips keep only their counts and the line under them says where the child is.
 import { Check, Star } from 'lucide-react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import './lesson-map.css';
+
+/** In the lesson bar (from 1366 every pill shows its name) the pills must fit the bar's centre cell. Relief 19 Nov 12:17
+ *  item 7: a six-phase lesson's done page at 1440 ran its last pill under "Saved". When they do not fit, the map is
+ *  "tight": only the pill on screen keeps its name, as below 1366. Measured again for a new width, new pills or once the
+ *  web fonts are in (the fallback font is narrower). Outside the lesson bar it never folds. */
+function useTight(names: string) {
+  const nav = useRef<HTMLElement>(null);
+  const [width, setWidth] = useState(0);
+  const [fonts, setFonts] = useState(0);
+  const key = `${names}:${width}:${fonts}`;
+  const [tight, setTight] = useState<string | null>(null);
+  const on = tight === key;
+  useLayoutEffect(() => {
+    const list = nav.current?.querySelector('ol'); const room = nav.current?.closest<HTMLElement>('.kit-topbar-steps');
+    if (!list || !room || list.offsetParent === null) return;
+    if (room.clientWidth !== width) { setWidth(room.clientWidth); return; }
+    if (!on && list.scrollWidth > room.clientWidth + 1) setTight(key);
+  });
+  useEffect(() => {
+    const room = nav.current?.closest<HTMLElement>('.kit-topbar-steps');
+    if (!room || typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(() => setWidth(room.clientWidth));
+    watch.observe(room);
+    return () => watch.disconnect();
+  }, []);
+  useEffect(() => {
+    const faces = typeof document === 'undefined' ? undefined : document.fonts;
+    if (!faces?.addEventListener) return;
+    let live = true;
+    const again = () => { if (live) setFonts(n => n + 1); };
+    void faces.ready?.then(again);
+    faces.addEventListener('loadingdone', again);
+    return () => { live = false; faces.removeEventListener('loadingdone', again); };
+  }, []);
+  return { nav, tight: on };
+}
 
 export interface MapItem { name: string; count: number; done: boolean; reach: boolean; star: boolean }
 
@@ -12,8 +49,9 @@ export function LessonMap({ items, current, viewed, q, label, hardest, questions
   /** "{n} questions": the count's words for a screen reader. */
   questions: (n: number) => string; line: string; onPick: (i: number) => void;
 }) {
+  const { nav, tight } = useTight(items.map(item => `${item.name}${item.done ? '+' : ''}`).join('|') + `:${viewed}:${q}`);
   return (
-    <nav className="py-map" aria-label={label}>
+    <nav ref={nav} className="py-map" data-tight={tight || undefined} aria-label={label}>
       <ol>
         {items.map((item, i) => {
           const now = i === viewed;

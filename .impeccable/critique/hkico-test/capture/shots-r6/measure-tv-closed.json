@@ -1,0 +1,94 @@
+{
+  "1920x1080-th": {
+    "scored": {
+      "mark": null,
+      "locked": false,
+      "score": null,
+      "scoreBox": null,
+      "marks": "",
+      "try": null
+    },
+    "firstChoice": null,
+    "nested": [],
+    "dockRows": 0,
+    "spill": 0,
+    "imgs": [],
+    "parts": null,
+    "cols": 0,
+    "picture": null,
+    "empty": null,
+    "zoneBottoms": [],
+    "doc": {
+      "scrollW": 1920,
+      "vw": 1920,
+      "scrollH": 1080,
+      "vh": 1080
+    },
+    "bar": {
+      "x": 0,
+      "y": 0,
+      "w": 1728,
+      "h": 56,
+      "b": 56,
+      "r": 1728
+    },
+    "stepper": null,
+    "overlaps": [],
+    "stepNodes": 0,
+    "zones": [],
+    "promptShown": null,
+    "lines": [],
+    "choices": [],
+    "dock": null,
+    "dockShare": null,
+    "held": null,
+    "moreVisible": 0,
+    "small": []
+  },
+  "1920x1080-en": {
+    "scored": {
+      "mark": null,
+      "locked": false,
+      "score": null,
+      "scoreBox": null,
+      "marks": "",
+      "try": null
+    },
+    "firstChoice": null,
+    "nested": [],
+    "dockRows": 0,
+    "spill": 0,
+    "imgs": [],
+    "parts": null,
+    "cols": 0,
+    "picture": null,
+    "empty": null,
+    "zoneBottoms": [],
+    "doc": {
+      "scrollW": 1920,
+      "vw": 1920,
+      "scrollH": 1080,
+      "vh": 1080
+    },
+    "bar": {
+      "x": 0,
+      "y": 0,
+      "w": 1693,
+      "h": 56,
+      "b": 56,
+      "r": 1693
+    },
+    "stepper": null,
+    "overlaps": [],
+    "stepNodes": 0,
+    "zones": [],
+    "promptShown": null,
+    "lines": [],
+    "choices": [],
+    "dock": null,
+    "dockShare": null,
+    "held": null,
+    "moreVisible": 0,
+    "small": []
+  }
+}

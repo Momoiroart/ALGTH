@@ -13,7 +13,7 @@ vi.mock('./blocks/engine.tsx', async () => {
   const editor = () => createElement('div', { 'data-testid': 'synthetic-editor' });
   return { ScratchCodeTask: editor, BlocklyCodeTask: editor, BlockSandbox: (props: unknown) => { sandbox.props.push(props); return createElement('div', { 'data-testid': 'synthetic-sandbox' }); } };
 });
-import { PyStepsPlayer, type PyStepsPlayerProps } from './PyStepsPlayer.tsx';
+import { PyStepsPlayer, TRY_INLINE, type PyStepsPlayerProps } from './PyStepsPlayer.tsx';
 import { syntheticMediaLesson } from './synthetic-media.test-fixture.ts';
 import { pyCopy } from './pysteps/copy.ts';
 import type { PyStepsLesson, TestMarking, TestState } from './pysteps/types.ts';
@@ -267,7 +267,32 @@ describe('scored full test: Try it', () => {
     expect(byTest('test-try')).not.toBeNull(); expect(byTest('synthetic-sandbox')).not.toBeNull();
     // Only the code, the locale and the look go in: no callback, so nothing it does can reach the draft or the server.
     expect(sandbox.props.length).toBeGreaterThan(0);
-    for (const props of sandbox.props) expect(props).toEqual({ code: '{}', locale: 'en', look: 'scratch' });
+    // The stub matches every media query, so this is the wide screen: the playground opens in place (inline).
+    for (const props of sandbox.props) expect(props).toEqual({ code: '{}', locale: 'en', look: 'scratch', inline: true });
     expect(onProgress).not.toHaveBeenCalled(); expect(marking.check).not.toHaveBeenCalled();
+  });
+  it('below 1600x1000 it stays behind its button (inline false) and Pong shows no test overview', async () => {
+    Object.assign(window, { matchMedia: (q: string) => ({ matches: q !== TRY_INLINE, addEventListener() {}, removeEventListener() {} }) });
+    await mount({ marking: fakeMarking() });
+    expect(sandbox.props.length).toBeGreaterThan(0);
+    for (const props of sandbox.props) expect(props).toEqual({ code: '{}', locale: 'en', look: 'scratch', inline: false });
+    expect(find(el => el.tagName === 'SECTION' && String(el.getAttribute('class')).includes('py-test-overview'))).toBeFalsy();
+  });
+});
+
+describe('scored full test: overview in Pong\'s panel (wide screens)', () => {
+  it('shows one chip per question, marks the one on screen, and a chip jumps to its question', async () => {
+    const marking = fakeMarking({ answers: [{ step: 1, choice: 'b', correct: true }] }); await mount({ marking });
+    const overview = find(el => el.tagName === 'SECTION' && String(el.getAttribute('class')).includes('py-test-overview'));
+    expect(overview).toBeTruthy();
+    expect(overview?.textContent).toContain(pyCopy.en.test.overviewTitle);
+    const chips = every(el => el.tagName === 'LI' && el.hasAttribute('data-mark'));
+    expect(chips).toHaveLength(total);
+    expect(chips[0]?.getAttribute('data-mark')).toBe('right');
+    expect(chips.filter(li => li.hasAttribute('data-here'))).toHaveLength(1);
+    expect(chips[0]?.textContent).toContain(fill(pyCopy.en.test.short, { n: 1 }));
+    expect(chips[1]?.getAttribute('data-mark')).toBe('open');
+    await pressMark(2, pyCopy.en.test.notChecked);
+    expect(heading(2)).not.toBeNull();
   });
 });

@@ -84,6 +84,9 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
 .kit-step-gap { flex: none; }
 .kit-step-more { display: inline-grid; place-items: center; width: 24px; height: 48px; color: var(--color-muted); }
 .kit-topbar-steps { overflow-x: clip; overflow-clip-margin: 8px; }
+/* If the steps are ever wider than the centre cell (before the fold is measured), they start at the cell's start, so the
+   first step is never cut (centred, both ends were cut: Relief 19 Nov 12:17 item 7, 1440 TH). */
+.kit-topbar-steps { justify-content: safe center; }
 .kit-topbar-steps > * { min-width: 0; }
 @media (min-width: 768px) {
   .kit-stepper[data-window=part] .kit-stepper-count { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

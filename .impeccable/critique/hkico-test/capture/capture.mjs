@@ -12,7 +12,8 @@ const VIEWS = SIZES.flatMap(([w, h]) => ['th', 'en'].map(lang => ({ name: `${w}x
 const STEP = Number(process.env.STEP || 1);
 const results = {};
 const browser = await chromium.launch();
-const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 } })).newPage();
+// SCALE=2: a 3840x2160 TV at Windows display scale 200% (Owner 19 Nov ~12:45) = CSS 1920x1080 at device pixel ratio 2.
+const page = await (await browser.newContext({ viewport: { width: 1440, height: 900 }, deviceScaleFactor: Number(process.env.SCALE || 1) })).newPage();
 
 const measure = () => page.evaluate(() => {
   const R = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { x: Math.round(r.left), y: Math.round(r.top), w: Math.round(r.width), h: Math.round(r.height), b: Math.round(r.bottom), r: Math.round(r.right) }; };
@@ -108,6 +109,8 @@ for (const v of VIEWS) {
   }
   // TRY=1: bring the Try-it playground (under the picture) into view for its own picture.
   if (process.env.TRY) { await page.locator('[data-testid=test-try]').scrollIntoViewIfNeeded().catch(() => undefined); await page.waitForTimeout(1500); }
+  // TRYOPEN=1: press the playground's opener ("Try it freely", or "Open full screen" on a wide screen) for the dialog.
+  if (process.env.TRYOPEN) { await page.locator('[data-testid=test-try] .block-sandbox-open').first().click(); await page.waitForTimeout(2000); }
   // PICK=1: pick the first choice and press Check (the closed test: ?shut=1 refuses that check).
   if (process.env.PICK) {
     await page.locator('.lf-answer label:visible').first().click();

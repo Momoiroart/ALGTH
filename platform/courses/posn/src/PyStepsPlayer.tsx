@@ -95,6 +95,8 @@ export const CODE_SCENE = '(min-width: 1024px) and (min-height: 761px)';
  *  (Relief 14 Nov P1 re-gate #2: a looked-back Guess hid every card under "More below" at 1440 and the second row at
  *  1920). Shorter screens keep the cards in the scrolling body, so the step never shrinks to a sliver. */
 export const PIN_ANSWER = '(min-width: 1280px) and (min-height: 700px)';
+/** The full test's Try it playground opens in the page from here (narrower zones keep the "Try it freely" button). */
+export const TRY_INLINE = '(min-width: 1600px) and (min-height: 1000px)';
 const NO_NOTES: ReadonlySet<string> = new Set();
 // The editor and Pyodide: their own lazy chunk (scripts/check-lesson-chunks.mjs proves the trace chunk never reaches them).
 const CodeTask = lazy(() => import('./pycode/CodeTask.tsx').then(module => ({ default: module.CodeTask })));
@@ -1167,6 +1169,19 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // Scored tests: a checked question says right or wrong and that it is locked; an unchecked one says pick, then check.
   // One span per line: inside the inline-flex mark, loose Thai phrase runs would each become a flex item and never wrap.
   const scoredLine = (text: string) => <span className="py-test-line">{locale === 'th' ? <Phrases text={text}/> : text}</span>;
+  // One chip per question: the score page's marks, and (Owner 19 Nov ~12:45 "Test overview in Pong's panel") the overview
+  // under Pong on a wide screen while the test is open. A chip only says what is already locked; nothing before its lock.
+  const markChips = (state: TestState, overview = false) => <ol className="py-test-marks" data-overview={overview || undefined} aria-label={overview ? t.test.overviewLabel : t.test.marksLabel}>{lesson.steps.map((each, i) => {
+    // An unmarked question (OWNER APPROVAL 06:41) says so, locked or not: it is never open, right, wrong or blank.
+    const lock = locked.get(i + 1);
+    const mark = unmarked.has(i + 1) || lock?.correct === null ? 'unmarked' : lock ? (lock.correct ? 'right' : 'wrong') : state.finished ? 'blank' : 'open';
+    const said = mark === 'right' ? t.test.right : mark === 'wrong' ? t.test.wrong : mark === 'blank' ? t.test.blank : mark === 'unmarked' ? t.test.unmarkedMark : t.test.notChecked;
+    const here = overview && i === view;
+    return <li key={each.id} data-mark={mark} data-here={here || undefined}><button type="button" className="trace-btn" aria-current={here ? 'step' : undefined} aria-label={fill(t.test.markSay, { n: i + 1, mark: said })} onClick={() => show(i, false)}>
+      {mark === 'right' ? <CheckMark size={18} strokeWidth={2.25} aria-hidden="true"/> : mark === 'wrong' ? <X size={18} strokeWidth={2.25} aria-hidden="true"/> : mark === 'blank' ? <Minus size={18} strokeWidth={2.25} aria-hidden="true"/> : mark === 'unmarked' ? <CircleSlash size={18} strokeWidth={2.25} aria-hidden="true"/> : <CircleDashed size={18} strokeWidth={2.25} aria-hidden="true"/>}
+      <span>{fill(overview ? t.test.short : t.test.question, { n: i + 1 })}</span>{mark === 'unmarked' && <span className="py-test-chip-note">{t.test.unmarkedShort}</span>}
+    </button></li>;
+  })}</ol>;
   const dockStatus = !flowOn || !step ? undefined
     : scored ? (lockedNow ? <span className="py-test-mark" data-mark={lockedNow.correct === null ? 'unmarked' : lockedNow.correct ? 'right' : 'wrong'}>{lockedNow.correct === null ? <CircleSlash size={18} strokeWidth={2.25} aria-hidden="true"/> : lockedNow.correct ? <CheckMark size={18} strokeWidth={2.25} aria-hidden="true"/> : <X size={18} strokeWidth={2.25} aria-hidden="true"/>}{scoredLine(lockedNow.correct === null ? t.test.unmarked : lockedNow.correct ? t.test.right : t.test.wrong)}</span>
       : closed ? <span className="py-test-mark" data-mark="closed" role="alert"><Lock size={18} strokeWidth={2.25} aria-hidden="true"/>{scoredLine(t.test.closed)}</span>
@@ -1238,6 +1253,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   }, [flowOn, verdict, view]);
   const [traceFoot, setTraceFoot] = useState<HTMLDivElement | null>(null);
   const pinWide = useMedia(PIN_ANSWER);
+  // Owner 19 Nov 11:55 ("Open Try it under the picture"): on a wide, tall screen the full test's free block playground
+  // sits open under the question picture and fills the reference zone (at 1920x1080 it was over half empty).
+  const tryInline = useMedia(TRY_INLINE);
   // P1 rebuild (mock/t1-lesson.png, t1-lesson-phone.png): the step in three zones. Trace = the program and its line-by-line
   // run (a code step: the child's own editor), the controls at the zone's foot; Task = the step, the five-part card, the
   // answer and the dock with the one main button; Stage = Pong's scene with the result and Next lesson under it.
@@ -1280,7 +1298,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       {fullTest && !flowMedia && <div className="py-test-empty"><ImageOff size={32} strokeWidth={2.25} aria-hidden="true"/><p>{locale === 'th' ? <Phrases text={t.test.noImage}/> : t.test.noImage}</p></div>}
       {fullTest && (lesson.language === 'scratch' || lesson.language === 'blockly') && <div className="py-test-try" data-testid="test-try">
         <p>{locale === 'th' ? <Phrases text={t.test.tryIt}/> : t.test.tryIt}</p>
-        <Suspense fallback={null}><BlockSandbox code="{}" locale={locale} look={lesson.language}/></Suspense>
+        <Suspense fallback={null}><BlockSandbox code="{}" locale={locale} look={lesson.language} inline={tryInline}/></Suspense>
       </div>}
       {flowProgram}
       {flowCode}
@@ -1367,7 +1385,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   );
   // Pong's words sit in the stage foot, right under the canvas, not inside it: inside, the line took ~68 px of the 240-340
   // band and left 186 px of picture at 1366x768 (Relief 14 Nov P1 #2). The canvas now keeps its whole band for the scene.
-  const flowSay = say && <p className="py-say" data-mood={verdict && !shownTone ? (verdict.correct ? 'right' : 'look') : undefined}>{say}</p>;
+  const flowSay = say && <p className="py-say" data-mood={verdict && !shownTone ? (verdict.correct ? 'right' : 'look') : undefined}>{fullTest && locale === 'th' && typeof say === 'string' ? <Phrases text={say}/> : say}</p>;
   // P2 (Owner 14 Nov 07:20 "game need to be real"): an island that plays a game shows it in the stage zone on every
   // non-code step (a code step keeps the scene: its run acts there). The exam round opens only once the Challenge is
   // answered right or its answer shown, in this round or the last one, so the game never gives the exam answer away.
@@ -1422,7 +1440,12 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         <SideTray open={!!lessonLink} title={f.wellDone} action={lessonLink}>{f.lessonDone}</SideTray>
         {/* The trail card comes after the verdict and Next lesson, so the result shows right under Pong's line (Relief 14 Nov
             P1 #6: the verdict sat under the trail card, cut by "More below" at 1366 and 1440). */}
-        {trek && (fullTest ? <p>{scored ? t.test.scoredStageNote : t.test.stageNote}</p> : <TrailCard state={trek} place={trailPlace} locale={locale} beat={trekBeat(line)}/>)}
+        {/* Relief 19 Nov 11:53 item 2: Thai wraps between phrases only ("ถัดไป" split at 1920 TH). */}
+        {trek && (fullTest ? <p>{locale === 'th' ? <Phrases text={scored ? t.test.scoredStageNote : t.test.stageNote}/> : scored ? t.test.scoredStageNote : t.test.stageNote}</p> : <TrailCard state={trek} place={trailPlace} locale={locale} beat={trekBeat(line)}/>)}
+        {scored && testState && !done && tryInline && <section className="py-test-overview" aria-labelledby={`${id}-overview`}>
+          <h3 id={`${id}-overview`}>{scoredLine(t.test.overviewTitle)}</h3>
+          {markChips(testState, true)}
+        </section>}
       </>}>
         {island ? <TaskBoundary key={`island-${replayView}`} fallback={<p role="status">{islandCopy[locale].unavailable}</p>}>
           <Suspense fallback={<p role="status">{islandCopy[locale].loading}</p>}>
@@ -1610,16 +1633,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
             ? <p className="py-test-score" data-testid="test-score"><strong>{fill(t.test.score, { score: testState.score, total: testState.total })}</strong><span>{scoredLine(t.test.scoreNote)}</span></p>
             : <p>{scoredLine(fill(t.test.markNote, { open: lesson.steps.filter((_, i) => !locked.has(i + 1) && !unmarked.has(i + 1)).length }))}</p>}
           {testState.best !== null && <p className="py-test-best">{scoredLine(fill(t.test.best, { best: testState.best, total: testState.total }))}</p>}
-          <ol className="py-test-marks" aria-label={t.test.marksLabel}>{lesson.steps.map((each, i) => {
-            // An unmarked question (OWNER APPROVAL 06:41) says so, locked or not: it is never open, right, wrong or blank.
-            const lock = locked.get(i + 1);
-            const mark = unmarked.has(i + 1) || lock?.correct === null ? 'unmarked' : lock ? (lock.correct ? 'right' : 'wrong') : testState.finished ? 'blank' : 'open';
-            const said = mark === 'right' ? t.test.right : mark === 'wrong' ? t.test.wrong : mark === 'blank' ? t.test.blank : mark === 'unmarked' ? t.test.unmarkedMark : t.test.notChecked;
-            return <li key={each.id} data-mark={mark}><button type="button" className="trace-btn" aria-label={fill(t.test.markSay, { n: i + 1, mark: said })} onClick={() => show(i, false)}>
-              {mark === 'right' ? <CheckMark size={18} strokeWidth={2.25} aria-hidden="true"/> : mark === 'wrong' ? <X size={18} strokeWidth={2.25} aria-hidden="true"/> : mark === 'blank' ? <Minus size={18} strokeWidth={2.25} aria-hidden="true"/> : mark === 'unmarked' ? <CircleSlash size={18} strokeWidth={2.25} aria-hidden="true"/> : <CircleDashed size={18} strokeWidth={2.25} aria-hidden="true"/>}
-              <span>{fill(t.test.question, { n: i + 1 })}</span>{mark === 'unmarked' && <span className="py-test-chip-note">{t.test.unmarkedShort}</span>}
-            </button></li>;
-          })}</ol>
+          {markChips(testState)}
           {closed ? <p role="alert" className="py-test-closed"><Lock size={18} strokeWidth={2.25} aria-hidden="true"/>{scoredLine(t.test.closed)}</p> : problem && <p role="alert">{scoredLine(problem)}</p>}
           {!closed && <div className="py-actions">{testState.finished
             ? <button type="button" className="trace-btn primary" aria-disabled={busy || undefined} onClick={() => void newRound()}>{busy ? t.checking : t.test.newRound}</button>
