@@ -17,6 +17,8 @@
   line-height: var(--leading-body);
 }
 .admin-v2 .cw :is(input, select, textarea, button, a[href]) { scroll-margin-top: 16px; scroll-margin-bottom: var(--cw-foot-clear); }
+/* Problem words scrolled to after Next also keep clear of the footer (ClassWizard showProblems). */
+.admin-v2 .cw :is(.kit-wz-problem, .kit-wz-field-error, .kit-wz-clash) { scroll-margin-top: 16px; scroll-margin-bottom: var(--cw-foot-clear); }
 /* The footer's own buttons sit in the footer, so they need no room kept below them. */
 .admin-v2 .cw .kit-wz-nav :is(button, a[href]) { scroll-margin-bottom: 0; }
 /* Host reset: the operations page styles every button as a pill (operations.css `.ops-page button`: radius 999px, padding,

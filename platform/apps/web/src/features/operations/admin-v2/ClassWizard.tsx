@@ -261,7 +261,21 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
   };
   const showProblems = () => {
     setTried(prev => prev.map((v, i) => i === step ? true : v));
-    requestAnimationFrame(() => bodyRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-problem-focus]')?.focus());
+    // Focus the first problem. Its words must show above the sticky footer too (short school laptops, phones): when
+    // they sit under it, the choice nearest the words takes focus and the words scroll into view.
+    requestAnimationFrame(() => {
+      const first = bodyRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-problem-focus]');
+      if (!first) return;
+      first.focus();
+      const ids = (first.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
+      const words = ids.map(id => document.getElementById(id)).filter((el): el is HTMLElement => !!el).pop();
+      const footTop = rootRef.current?.querySelector('.kit-wz-nav')?.getBoundingClientRect().top ?? window.innerHeight;
+      if (!words || words.getBoundingClientRect().bottom <= footTop) return;
+      const group = first.closest('.kit-wz-group');
+      const near = group ? [...group.querySelectorAll<HTMLElement>('[aria-invalid="true"]')].pop() ?? first : first;
+      near.focus({ preventScroll: true });
+      words.scrollIntoView({ block: 'nearest' });
+    });
   };
   const next = () => { if (issuesNow(step).length) showProblems(); else goStep((step + 1) as WizardStep); };
 
@@ -301,6 +315,8 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     return said ? <p id={errId(field)} className="kit-wz-field-error"><AlertTriangle {...ICON} /><span>{said}</span></p> : null;
   };
   const warn = <AlertTriangle {...ICON} />;
+  /** A choice group's problem line: the picture first, then the words (kit ChoiceGroup `problem`; never colour alone). */
+  const groupProblem = (field: string): ReactNode => { const w = problemWords(field); return w ? <>{warn}{w}</> : undefined; };
   const tick = <Check size={18} strokeWidth={2.25} aria-hidden="true" />;
 
   const knownCampus = wiz.campuses.includes(draft.campus);
@@ -341,7 +357,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
   // ---- Step 1: Course & campus
   const courseStep = <>
     <p className="cw-from-all">{t.from.changeAny}</p>
-    <ChoiceGroup legend={t.campus} name={`${uid}-campus`} layout="chips" tick={tick} invalid={!!invalid('campus')} problem={problemWords('campus')}
+    <ChoiceGroup legend={t.campus} name={`${uid}-campus`} layout="chips" tick={tick} invalid={!!invalid('campus')} problem={groupProblem('campus')}
       hint={!touched.has('campus') && wiz.campuses.length ? t.from.campus[from.from.campus] : t.campusHelp}>
       {wiz.campuses.map(c => <ChoiceChip key={c} label={c} value={c} checked={!showOther && draft.campus === c}
         onChange={() => { touch('campus'); setOtherCampus(false); update({ campus: c }); }} />)}
@@ -350,7 +366,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     </ChoiceGroup>
     {showOther ? <TextField label={t.otherCampusName} value={draft.campus} maxLength={80} onChange={campus => update({ campus })} /> : null}
 
-    <ChoiceGroup legend={t.course} name={`${uid}-course`} layout="cards" tick={tick} invalid={!!invalid('course')} problem={problemWords('course')}
+    <ChoiceGroup legend={t.course} name={`${uid}-course`} layout="cards" tick={tick} invalid={!!invalid('course')} problem={groupProblem('course')}
       hint={<span className="cw-course-help">{t.courseHelp}</span>}>
       {wiz.loading ? <div className="cw-loading">
         <OrbitalLoader label={t.loading} size={40} />
@@ -506,7 +522,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
   </aside>;
   const teacherStep = <div className="cw-split">
     <div className="cw-main">
-      <ChoiceGroup legend={t.teacher} name={`${uid}-teacher`} layout="cards" tick={tick} invalid={!!invalid('teacher')} problem={problemWords('teacher')}
+      <ChoiceGroup legend={t.teacher} name={`${uid}-teacher`} layout="cards" tick={tick} invalid={!!invalid('teacher')} problem={groupProblem('teacher')}
         problemId={clashState === 'clash' ? clashId : undefined}
         hint={touched.has('teacher') && (teacherFrom === 'free' || (teacherFrom === 'adminFree' && pickedFree)) ? t.teacherHelp : t.from.teacher[teacherFrom]}>
         {!draft.courseId ? null : !wiz.teachers.length ? <p className="cw-empty">{t.noTeachers}</p>
