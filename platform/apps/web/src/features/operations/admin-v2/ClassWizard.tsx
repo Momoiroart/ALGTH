@@ -250,18 +250,25 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     setTried(prev => prev.map((v, i) => i === step ? true : v));
     // Focus the first problem. Its words must show above the sticky footer too (short school laptops, phones): when
     // they sit under it, the choice nearest the words takes focus and the words scroll into view.
+    // Both the box and its words are brought above the footer (and below the top bar) on every size; on a phone the
+    // browser's own focus scroll leaves them under the sticky footer (gate 3fc9418e item 1).
     requestAnimationFrame(() => {
       const first = bodyRef.current?.querySelector<HTMLElement>('[aria-invalid="true"], [data-problem-focus]');
       if (!first) return;
-      first.focus();
       const ids = (first.getAttribute('aria-describedby') ?? '').split(/\s+/).filter(Boolean);
       const words = ids.map(id => document.getElementById(id)).filter((el): el is HTMLElement => !!el).pop();
-      const footTop = rootRef.current?.querySelector('.kit-wz-nav')?.getBoundingClientRect().top ?? window.innerHeight;
-      if (!words || words.getBoundingClientRect().bottom <= footTop) return;
       const group = first.closest('.kit-wz-group');
-      const near = group ? [...group.querySelectorAll<HTMLElement>('[aria-invalid="true"]')].pop() ?? first : first;
+      const near = words && group ? [...group.querySelectorAll<HTMLElement>('[aria-invalid="true"]')].pop() ?? first : first;
       near.focus({ preventScroll: true });
-      words.scrollIntoView({ block: 'nearest' });
+      const footTop = rootRef.current?.querySelector('.kit-wz-nav')?.getBoundingClientRect().top ?? window.innerHeight;
+      const top = Math.min(near.getBoundingClientRect().top, words?.getBoundingClientRect().top ?? Infinity);
+      const bottom = Math.max(near.getBoundingClientRect().bottom, words?.getBoundingClientRect().bottom ?? -Infinity);
+      const room = footTop - 16;
+      // Fits between the top of the screen and the footer: scroll so the pair ends just above the footer, or starts at
+      // the top when it is above the screen. Taller than the room: its top goes to the top.
+      if (top >= 16 && bottom <= room) return;
+      const by = bottom - top > room - 16 || top < 16 ? top - 16 : bottom - room;
+      window.scrollBy({ top: by, behavior: 'auto' });
     });
   };
   const next = () => { if (issuesNow(step).length) showProblems(); else goStep((step + 1) as WizardStep); };
@@ -625,7 +632,11 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     onGo={done || locked ? undefined : key => goStep(Number(key) as WizardStep)} disabled={busy} />;
   const nav = <WizardNav sticky statusTone={statusTone}
     save={<WizardButton variant="outline" icon={isSaved ? <Check {...ICON} /> : <Save {...ICON} />} disabled={busy || locked} onClick={saveNow}>{isSaved ? t.saved : t.save}</WizardButton>}
-    status={status ? <>{busy ? null : statusTone === 'missing' ? warn : <CircleCheck {...ICON} />}<span>{status}</span></> : null}
+    // With problems shown, the count is a button: it takes the admin to the first problem (gate 3fc9418e item 1: on a phone
+    // the problem sat under the footer and only the count showed).
+    status={status ? fixing && !busy
+      ? <button type="button" className="cw-fix-jump" onClick={showProblems}>{warn}<span>{status}</span></button>
+      : <>{busy ? null : statusTone === 'missing' ? warn : <CircleCheck {...ICON} />}<span>{status}</span></> : null}
     back={step > 0 ? <WizardButton variant="outline" icon={<ArrowLeft {...ICON} />} disabled={locked || busy} onClick={() => goStep((step - 1) as WizardStep)}>{t.back}</WizardButton> : undefined}
     next={step < 3
       ? <WizardButton variant="primary" big iconAfter={<ArrowRight {...ICON} />} onClick={next}>{nextLabel(t.next(t.steps[step + 1].title), t.steps[step + 1].title)}</WizardButton>

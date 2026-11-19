@@ -16,7 +16,7 @@ const PHONE = name => name === '390' || name === '375';
 // Pictures: the main flow (step 1, weekly, teacher, confirm, done) at every size; the other modes and edge states at the
 // three sizes that stress them (PC 1440, phone 375, 110% laptop). Everything else is measured.
 const MAIN = new Set(['step1', 'weekly', 'teacher', 'confirm', 'done']);
-const EDGE_SIZES = new Set(['1440', '375', '1366x657z110']);
+const EDGE_SIZES = new Set(['1440', '390', '375', '1366x657z110']);
 const picture = (state, name) => MAIN.has(state) || EDGE_SIZES.has(name);
 const bangkok = n => new Date(Date.now() + 7 * 3_600_000 + n * 86_400_000).toISOString().slice(0, 10);
 const PRIMARY = '.kit-wz-nav-main .kit-wz-btn[data-variant=primary]';
@@ -154,8 +154,11 @@ const dateNative = (page, i) => page.locator('input.kit-wz-date-native').nth(i);
   // Pin the sticky footer to the card's end; on phones also pin the fixed bottom tab bar to the page end. The PC sidebar
   // is left alone (pinning it to the bottom drew it over the step in the first full-page pictures).
   const pin = '.admin-v2 .cw .kit-wz-nav { position: static !important; } @media (max-width: 639px) { html { position: relative !important; } .app-frame.admin-v2-admin .admin-v2-navigation { position: absolute !important; bottom: 0 !important; } }';
+  // States after a press of Next with a problem (problem, late, pasttime) are pictured where the page is, as the admin
+  // sees it after Next (gate 3fc9418e item 1); every other window picture starts at the top.
+  const AS_SEEN = new Set(['problem', 'late', 'pasttime']);
   const shot = async (page, file) => {
-    await page.evaluate(() => scrollTo(0, 0));
+    if (!AS_SEEN.has(file.split(/-(?:en|th)-/)[0])) await page.evaluate(() => scrollTo(0, 0));
     await page.waitForTimeout(200);
     await page.screenshot({ path: path.join(OUT, file) });
     const over = await page.evaluate(() => document.documentElement.scrollHeight > innerHeight + 4);
@@ -229,6 +232,8 @@ const dateNative = (page, i) => page.locator('input.kit-wz-date-native').nth(i);
         await mode(p, 2); await perDay(p, 2);
         const was = await p.inputValue('select[name$="-time"]');
         await p.selectOption('select[name$="-time"]', '22:00'); await p.waitForTimeout(250);
+        // Then Next, from the top of the page: the picture is what the admin sees after it (gate 3fc9418e item 1).
+        await p.evaluate(() => scrollTo(0, 0)); await p.click(PRIMARY); await p.waitForTimeout(400);
         await record(p, 'late', tag, name);
         await p.selectOption('select[name$="-time"]', was);
         // Past time: one day, today in Bangkok at 06:00, then Next. The time box is marked, not the date.
