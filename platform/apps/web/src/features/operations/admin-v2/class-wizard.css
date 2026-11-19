@@ -43,11 +43,13 @@
 .admin-v2 .cw .kit-wz-box[readonly] { background: var(--color-background); }
 .admin-v2 .cw input.kit-wz-date-native { min-height: 0; }
 /* A date box never cuts its date (110% zoom: "23 Nov 2026" needed 95 px, had 73): when its field is too narrow for a
-   whole date beside Pick a date, the button goes full width under the box, as on phones. */
-.admin-v2 .cw .kit-wz-field:has(> .kit-wz-field-row) { container-type: inline-size; }
-@container (max-width: 290px) {
-  .admin-v2 .cw .kit-wz-field-row { flex-direction: column; }
-  .admin-v2 .cw .kit-wz-field-row > .kit-wz-btn { width: 100%; }
+   whole date beside Pick a date, the button wraps to its own full-width line under the box, as on phones.
+   A plain wrap, not a container query: a :has()-switched container made the day-off field 0 px high after Add a day
+   off (Chromium, measured by probe-dayoff.cjs at 375-1440). Phones (480 px and under) keep the kit's own stack. */
+@media (min-width: 481px) {
+  .admin-v2 .cw .kit-wz-field-row { flex-wrap: wrap; }
+  .admin-v2 .cw .kit-wz-field-row > .kit-wz-box { flex: 999 1 9.5rem; min-width: 0; }
+  .admin-v2 .cw .kit-wz-field-row > .kit-wz-btn { flex: 1 0 auto; }
 }
 .admin-v2 .cw .kit-wz-title { margin: 0 0 8px; font-size: var(--type-h3); }
 .admin-v2 .cw .kit-wz-done-title { margin: 0; font-size: var(--type-h1); }
