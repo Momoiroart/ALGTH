@@ -1060,6 +1060,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     : undefined;
   // Wun's line in the scene column: what to do now, or how the check went.
   // A locked question that is not marked has no verdict, so Pong says it is locked instead of asking for Check.
+  // Relief re-gate 19 Nov 22:15 D9: once the test is closed, the stage note and the How to check / Done when rows say so
+  // too, so the child never reads "marked when you press Check" beside "no more answers can be marked".
+  const stageNote = scored && closed ? t.test.closedStageNote : scored ? t.test.scoredStageNote : t.test.stageNote;
   // A closed test (42501) has no Check any more, so Pong says it is closed instead of asking for Check.
   const say = !step || isCode || done ? '' : shownTone ? t.sayShown : lockedNow?.correct === null ? t.test.sayLocked : scored && closed && !lockedNow ? t.test.closed :markedText !== undefined && !verdict ? markedLine : verdict ?(verdict.correct ? t.sayRight : sayWrong) : ready ? t.sayPicked : step.phase === 'challenge' ? t.sayHard
     : `${guess === undefined ? '' : `${guess ? t.sayGuessRight : t.sayGuessWrong} `}${step.ask.kind === 'console' ? t.sayType : t.sayPick}`;
@@ -1104,13 +1107,13 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     const buttons: Record<string, string> = { [t.check]: kind === 'code' ? f.checkCode2 : f.checkAnswer, [t.runCode]: f.runCode, [t.forward]: f.nextLine };
     const own = (text?: string) => text?.replace(/\{learner\}/g, name).replace(/\[([^\]]+)\]/g, (_, key: string) => buttons[key] ?? key);
     const have = fullTest ? t.test.have : kind === 'code' ? f.haveCode : kind === 'console' ? f.haveType : step.runner ? f.haveRunner : f.haveChoice;
-    const check = scored ? t.test.scoredCheck : step.assessment === 'withheld' ? t.test.heldCheck : kind === 'code' ? (codeDone ? f.checkDone : f.checkCode) : kind === 'console' ? f.checkType : f.checkChoice;
+    const check = scored && closed ? t.test.closedCheck : scored ? t.test.scoredCheck : step.assessment === 'withheld' ? t.test.heldCheck : kind === 'code' ? (codeDone ? f.checkDone : f.checkCode) : kind === 'console' ? f.checkType : f.checkChoice;
     const task = step.task;
-    if (task) return { do: own(task.goal[locale]) ?? f.doFallback, have, doneWhen: scored ? t.test.scoredDoneWhen : fullTest ? t.test.doneWhen : own(task.done?.[locale]) ?? f.doneFallback, check, learn: task.why[locale] ?? f.learnFallback };
+    if (task) return { do: own(task.goal[locale]) ?? f.doFallback, have, doneWhen: scored && closed ? t.test.closedDoneWhen : scored ? t.test.scoredDoneWhen : fullTest ? t.test.doneWhen : own(task.done?.[locale]) ?? f.doneFallback, check, learn: task.why[locale] ?? f.learnFallback };
     const lines = (step.prompt[locale] || step.prompt.en || '').split('\n').filter(Boolean);
     if (lines.length >= 5) return { do: own(lines[0])!, have: own(lines[1])!, doneWhen: own(lines[2])!, check: own(lines[3])!, learn: own(lines[4])! };
     return { do: own(lines[0]) ?? f.doFallback, have, doneWhen: f.doneFallback, check, learn: f.learnFallback };
-  }, [step, locale, learner, t, codeDone, fullTest, scored]);
+  }, [step, locale, learner, t, codeDone, fullTest, scored, closed]);
 
   const taskText = step && <>
     {/* A scored test marks a withheld question on the server, so it never says "answers are not marked". */}
@@ -1459,7 +1462,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         {/* The trail card comes after the verdict and Next lesson, so the result shows right under Pong's line (Relief 14 Nov
             P1 #6: the verdict sat under the trail card, cut by "More below" at 1366 and 1440). */}
         {/* Relief 19 Nov 11:53 item 2: Thai wraps between phrases only ("ถัดไป" split at 1920 TH). */}
-        {trek && (fullTest ? <p>{locale === 'th' ? <Phrases text={scored ? t.test.scoredStageNote : t.test.stageNote}/> : scored ? t.test.scoredStageNote : t.test.stageNote}</p> : <TrailCard state={trek} place={trailPlace} locale={locale} beat={trekBeat(line)}/>)}
+        {trek && (fullTest ? <p>{locale === 'th' ? <Phrases text={stageNote}/> : stageNote}</p> : <TrailCard state={trek} place={trailPlace} locale={locale} beat={trekBeat(line)}/>)}
         {scored && testState && !done && tryInline && <section className="py-test-overview" aria-labelledby={`${id}-overview`}>
           <h3 id={`${id}-overview`}>{scoredLine(t.test.overviewTitle)}</h3>
           {markChips(testState, true)}

@@ -3,7 +3,7 @@
 // with "question q of n", the steps done ticked and the hardest one starred with its word (never the star alone). On a
 // phone the chips keep only their counts and the line under them says where the child is.
 import { Check, Star } from 'lucide-react';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import './lesson-map.css';
 
 /** In the lesson bar (from 1366 every pill shows its name) the pills must fit the bar's centre cell. Relief 19 Nov 12:17
@@ -42,6 +42,35 @@ function useTight(names: string) {
   return { nav, tight: on };
 }
 
+/** In the lesson bar on a phone the pills may be wider than the bar's centre cell (six 44 px pills, 274 px, in a 204-234 px
+ *  cell at 360-390). The row scrolls sideways there, so (Relief re-gate 19 Nov 22:15 R1): the pill on screen is always
+ *  scrolled into the row (on the done page the starred one), and a side with more pills fades out, so a child sees there is more and can swipe or Tab to it. */
+function useRowEdges(nav: RefObject<HTMLElement | null>, viewed: number) {
+  const [edges, setEdges] = useState({ start: false, end: false });
+  useEffect(() => {
+    const list = nav.current?.querySelector('ol');
+    if (!list || !nav.current?.closest('.kit-topbar-steps')) return;
+    const measure = () => {
+      const start = list.scrollLeft > 1, end = list.scrollLeft + list.clientWidth < list.scrollWidth - 1;
+      setEdges(old => old.start === start && old.end === end ? old : { start, end });
+    };
+    // The pill on screen; on the done page (none on screen) the starred one, the hardest step the child just finished.
+    const now = list.querySelector<HTMLElement>('li[data-now]') ?? list.querySelector<HTMLElement>('li[data-star]');
+    if (now && list.scrollWidth > list.clientWidth + 1) {
+      // 28 px of fade at each side: keep the pill on screen clear of it.
+      const room = 28, left = now.offsetLeft - list.offsetLeft, right = left + now.offsetWidth;
+      if (right > list.scrollLeft + list.clientWidth - room) list.scrollLeft = right - list.clientWidth + room;
+      else if (left < list.scrollLeft + room) list.scrollLeft = Math.max(0, left - room);
+    }
+    measure();
+    list.addEventListener('scroll', measure, { passive: true });
+    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(measure);
+    watch?.observe(list);
+    return () => { list.removeEventListener('scroll', measure); watch?.disconnect(); };
+  }, [nav, viewed]);
+  return edges;
+}
+
 export interface MapItem { name: string; count: number; done: boolean; reach: boolean; star: boolean }
 
 export function LessonMap({ items, current, viewed, q, label, hardest, questions, line, onPick }: {
@@ -50,8 +79,9 @@ export function LessonMap({ items, current, viewed, q, label, hardest, questions
   questions: (n: number) => string; line: string; onPick: (i: number) => void;
 }) {
   const { nav, tight } = useTight(items.map(item => `${item.name}${item.done ? '+' : ''}`).join('|') + `:${viewed}:${q}`);
+  const edges = useRowEdges(nav, viewed);
   return (
-    <nav ref={nav} className="py-map" data-tight={tight || undefined} aria-label={label}>
+    <nav ref={nav} className="py-map" data-tight={tight || undefined} data-more-start={edges.start || undefined} data-more-end={edges.end || undefined} aria-label={label}>
       <ol>
         {items.map((item, i) => {
           const now = i === viewed;

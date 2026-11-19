@@ -180,3 +180,8 @@ old and new, 2560 and TV score stages).
 - **Grade 5 pupil, 1600x1000 laptop, Try it open:** Run is in the zone foot beside the task's buttons. No red flag.
 - **Pupil on a 360 phone pressing Next:** the next question opens at its picture, nothing under the bar. No red flag.
 - **Pupil on a slow school laptop (flat desert):** Pong stands big on his path, not a speck at the edge. No red flag.
+
+## Round 7 (19 Nov 22:34): Relief REVIEW 22:15 D9 + R1
+- D9 fixes a contradiction (heuristic: consistency, error prevention): the closed page now says one thing everywhere. Copy is plain, child-level; Thai written as a Thai teacher would say it, not translated word for word.
+- R1 fixes recognition (a hidden step with no affordance): the fade shows there is more, the useful pill is always in view, swipe and Tab reach every pill (44 px). Remaining: on 360-375 two done pills are off to the left behind the fade; acceptable on the done page (all ticked).
+- Detector: not rerun (CSS mask + copy only; no new colours, sizes or motion).

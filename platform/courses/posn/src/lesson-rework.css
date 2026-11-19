@@ -635,6 +635,12 @@ html[data-lesson-layout=rework] .py-map li>span:not(#rw){min-height:44px}
   html[data-lesson-layout=rework] .kit-topbar-steps .lesson-steps:not(#rw){flex:0 1 auto;min-width:0;max-width:100%}
   html[data-lesson-layout=rework] .kit-topbar-steps .lesson-steps .py-header:not(#rw){min-width:0;max-width:100%}
   html[data-lesson-layout=rework] .kit-topbar-steps .lesson-steps .py-map:not(#rw){min-width:0;max-width:100%}
+  /* Relief re-gate 19 Nov 22:15 R1: at 360-390 the sixth pill (Star) sat past the cell's clipped edge with no sign it was
+     there. The row keeps its sideways scroll; LessonMap scrolls the pill on screen into it and marks a side with more
+     pills (data-more-start / -end), which fades out over 28 px so the cut pill reads as "more this way". */
+  html[data-lesson-layout=rework] .kit-topbar-steps .py-map[data-more-end] ol:not(#rw){-webkit-mask-image:linear-gradient(to right,black calc(100% - 28px),transparent);mask-image:linear-gradient(to right,black calc(100% - 28px),transparent)}
+  html[data-lesson-layout=rework] .kit-topbar-steps .py-map[data-more-start] ol:not(#rw){-webkit-mask-image:linear-gradient(to left,black calc(100% - 28px),transparent);mask-image:linear-gradient(to left,black calc(100% - 28px),transparent)}
+  html[data-lesson-layout=rework] .kit-topbar-steps .py-map[data-more-start][data-more-end] ol:not(#rw){-webkit-mask-image:linear-gradient(to right,transparent,black 28px,black calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,black 28px,black calc(100% - 28px),transparent)}
 }
 
 /* ---------- The task card on a phone (REVISE must 5) ---------- */
