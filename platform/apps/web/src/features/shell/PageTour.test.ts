@@ -44,6 +44,14 @@ afterEach(async () => { if (root) await act(async () => root!.unmount()); root =
 afterAll(removeDom);
 
 describe('rendered guided tour controls and focus', () => {
+  it('? inside the lesson … menu shuts the menu as it starts the tour (Relief 20 Nov 02:24 item 5)', async () => {
+    await show(false, 'menu-a');
+    const help = find(node => node.getAttribute('class') === 'page-tour-help');
+    const menu = { open: true };
+    await act(async () => { reactProps(help).onClick({ currentTarget: { closest: (selector: string) => selector === 'details' ? menu : null } }); });
+    expect(menu.open).toBe(false);
+    expect(guide()).not.toBeNull();
+  });
   it('skips an anchor hidden on resize without marking the whole introduction seen', async () => {
     await show(true, 'resize-a'); await wait();
     const first = anchor.get('[data-tour="game"]')![0];

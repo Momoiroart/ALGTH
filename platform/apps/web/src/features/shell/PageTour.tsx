@@ -11,7 +11,10 @@ const TourContext = createContext({ enabled: false, open: false, lesson: false, 
 export function TourHelp({ lesson = false }: { lesson?: boolean }) {
   const tour = useContext(TourContext), auth = useAuth(), t = pageTourCopy[auth.locale];
   if (!tour.enabled || lesson !== tour.lesson) return null;
-  return <button type="button" className="page-tour-help" aria-label={t.help} title={t.help} aria-expanded={tour.open} onClick={tour.start} data-cue="select"><span aria-hidden="true">?</span></button>;
+  // Inside a closed-able menu (the lesson's … menu on a phone) the menu shuts first, so it never sits over step 1's target
+  // (Relief 20 Nov 02:24, item 5).
+  const start = (event?: { currentTarget?: Element | null }) => { const menu = event?.currentTarget?.closest?.('details'); if (menu) (menu as HTMLDetailsElement).open = false; tour.start(); };
+  return <button type="button" className="page-tour-help" aria-label={t.help} title={t.help} aria-expanded={tour.open} onClick={start} data-cue="select"><span aria-hidden="true">?</span></button>;
 }
 type Selected = { steps: TourStep[]; index: number; scope: string; route: string; user: string; origin: HTMLElement | null; auto: boolean };
 export function visibleTourTarget(selector: string): HTMLElement | null {

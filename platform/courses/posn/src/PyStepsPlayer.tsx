@@ -1323,6 +1323,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       </div>}
       {flowProgram}
       {flowCode}
+      {/* T1 sweep 2 (Relief 20 Nov 02:11): a block lesson's program is short, so from 1280 (zones side by side) the lesson's
+          story reads under it here, filling the trace zone and leaving the task zone its question (pysteps.css). */}
+      {blocks && view === 0 && lesson.story[locale] && !fullTest && <p className="lf-story lf-story-side"><Prose text={keepMai(lesson.story[locale])}/></p>}
     </ZonePanel>
   ) : null;
   // D4 (Relief 18 Nov 11:27): a full test's question is long and bilingual, so its choices flow under it instead of
@@ -1368,7 +1371,6 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           count={fullTest ? keepMai(view === 0 && lesson.story[locale] ? lesson.story[locale] : t.test.kicker)
             : step.phase === 'predict' ? `${fill(t.task, { n: view + 1, total: lesson.steps.length })} · ${t.noPoints}` : fill(t.task, { n: view + 1, total: lesson.steps.length })}
           name={fullTest ? fill(t.test.question, { n: view + 1 }) : rework ? reworkCopy[locale].pill[step.phase] : t.phase[step.phase]}/>
-        {view === 0 && lesson.story[locale] && !fullTest && <p className="lf-story"><Prose text={keepMai(lesson.story[locale])}/></p>}
         {guess !== undefined && <p className="trace-sr">{guess ? t.sayGuessRight : t.sayGuessWrong}</p>}
         {welcomeBox}
         {review && <p ref={pastRef} className="py-past" role="note"><span>{t.lookingBack}</span><button type="button" className="trace-btn" onClick={() => show(at, false)}>{t.backToNow}</button></p>}
@@ -1379,6 +1381,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           {step.task && step.task.steps.length > 0 && <details className="lf-brief-steps"><summary><ChevronRight className="lf-brief-steps-mark" size={20} strokeWidth={2.25} aria-hidden="true"/>{t.cardSteps}</summary><ol>{step.task.steps.map((each, i) => <li key={i}><Line text={each[locale]} rename={{ [t.check]: isCode ? f.checkCode2 : f.checkAnswer, [t.runCode]: f.runCode, [t.forward]: f.nextLine }}/></li>)}</ol>{codeDone && <p className="lf-brief-done"><CheckMark size={20} strokeWidth={2.25} aria-hidden="true"/>{f.stepsDone}</p>}</details>}
           {step.source && !fullTest && <p className="py-source trace-help"><span>{step.source[locale]}</span>{step.phase === 'challenge' && <span className="py-hard"><Star size={16} strokeWidth={2.25} aria-hidden="true"/>{t.hardest}</span>}</p>}
         </TaskBrief>
+        {/* T1 sweep 1 (Relief 20 Nov 02:11): What to do first, under the heading, at every size; the lesson's story after it. */}
+        {view === 0 && lesson.story[locale] && !fullTest && <p className="lf-story" data-side={blocks ? '' : undefined}><Prose text={keepMai(lesson.story[locale])}/></p>}
         {/* D2 (Relief 18 Nov 11:27): the whole "being checked" sentence reads at the card's width; the bar says it short.
             D4: it comes after the question, which reads first under the heading (mock t1-lesson.png). */}
         {!fullTest && heldNote}
