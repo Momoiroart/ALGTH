@@ -105,6 +105,8 @@ describe('the focus ring in the theme’s primary', () => {
       'courses/posn/src/lesson-rework.css: html[data-lesson-layout=rework] .py-player .py-heading>h2:focus:not(#rw) → none',
       // Scored full test (Relief 19 Nov item 6): the result page's heading, focused when the summary opens (tabindex -1), not a control.
       'courses/posn/src/pysteps.css: .py-player[data-test] .py-test-result>h2:focus → none',
+      // Self-score 19 Nov round 6: a lesson's done heading, focused when the done page opens (tabindex -1), not a control.
+      'courses/posn/src/pysteps.css: .py-player .py-done>h2[tabindex="-1"]:focus → none',
       // Two staff views, which always show the light default theme.
       'apps/web/src/features/operations/extra-withdrawal.css: .extra-withdrawal [role="alert"]:focus-visible → var(--accent)',
       'apps/web/src/features/operations/reports.css: .report-review-context a:focus-visible → currentColor',

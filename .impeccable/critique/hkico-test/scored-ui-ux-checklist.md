@@ -83,3 +83,24 @@ Searches run: `"focus not obscured" --domain ux`, `"fixed element offset" --doma
 
 Kit pieces used: `kit-zone` / ZoneScroll (`lesson-shell.css`, `lessonShell.tsx`: the "More below" band), `kit-stage`
 (`stage.css`: foot band), lesson top bar (sticky under 1024). No new kit piece. Craft tool output: not applicable.
+
+## Round 6 (19 Nov 19:40): D2b, D6, D8, M1-M3 + self-score fixes
+
+Searches reused from round 5 (focus-not-obscured, fixed-element-offset).
+
+| Rule | Result | Proof |
+|---|---|---|
+| horizontal-scroll | Pass | Side scroll 0 in all 160 measured views (`capture/shots-r10` measure files). |
+| focus-not-obscured (M1, phone Next) | Pass (measured) | Placed headers subtract the sticky bar (`barCover()`): "Your score" at 80 px (768) / 74 px (390), bar 57. A full test's next question focuses its heading with `preventScroll` and starts at the top: zone head 74 px at 360/375/390 TH+EN (was 36 at 360 EN). |
+| fixed-element-offset (D2b) | Pass (measured) | Run row portalled into the reference zone's foot; Run 100% visible at 1600, 1920, 2560 and TV, TH and EN; one row; overlap 0. |
+| loading-states (M2) | Pass | `aria-busy` stays until `VEIL_FADE_MS` (280) after Pong is in; unit test advances the fade. |
+| line-length (D6) | Pass | Review cards at least 21rem from 1024; 1366 cards 818/402/402 (was 192 px x3). |
+| image-dimension (D8) | Pass | Done stage `aspect-ratio:3/4`, max `100dvh - 32px`, sticky: 1920 730x973. |
+| visual-hierarchy (M3) | Pass | Stop card centred from 1024x700, larger from 1600x1000 (32/40 px title). |
+| focus-states (done heading) | Pass (probed) | `.py-done>h2[tabindex="-1"]:focus` no outline on arrival; Tab to "Look back" shows the ring. |
+| responsive scaling (flat trail) | Pass | Flat trail sizes in `cqmin` of its stage (Pong `max(132px,34cqmin)`); stages up to ~390 px unchanged. |
+| color-semantic (tokens) | Pass | No new colour. |
+| reduced-motion | Pass | Run's scroll to the stage is instant under reduced motion; no new animation. |
+
+Kit pieces used: `kit-zone` ZonePanel `footer` (the Run row's slot), `kit-stage`, lesson top bar (sticky under 1024). No new
+kit piece. Craft tool output: not applicable.

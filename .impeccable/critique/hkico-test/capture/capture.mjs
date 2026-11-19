@@ -110,7 +110,7 @@ for (const v of VIEWS) {
   // TRY=1: bring the Try-it playground (under the picture) into view for its own picture.
   if (process.env.TRY) { await page.locator('[data-testid=test-try]').scrollIntoViewIfNeeded().catch(() => undefined); await page.waitForTimeout(1500); }
   // TRYOPEN=1: press the playground's opener ("Try it freely", or "Open full screen" on a wide screen) for the dialog.
-  if (process.env.TRYOPEN) { await page.locator('[data-testid=test-try] .block-sandbox-open').first().click(); await page.waitForTimeout(2000); }
+  if (process.env.TRYOPEN) { await page.locator('[data-testid=test-try] .block-sandbox-open, .py-test-try-foot .block-sandbox-open').first().click(); await page.waitForTimeout(2000); }
   // PICK=1: pick the first choice and press Check (the closed test: ?shut=1 refuses that check).
   if (process.env.PICK) {
     await page.locator('.lf-answer label:visible').first().click();
