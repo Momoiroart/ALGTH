@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../lib/backend-client', () => ({ backendConfig: null, getSupabaseClient: vi.fn() }));
 
-import { loadTestMarking, readTestAnswer, readTestState, supabaseRpc, timedSignal, type RpcClient } from './restrictedTestMarking';
+import { loadTestMarking, readTestAnswer, readTestState, supabaseRpc, type RpcClient } from './restrictedTestMarking';
 
 const scope = { lessonId: 'f1800000-0000-4000-8000-000000000006', classId: 'c1000000-0000-4000-8000-000000000002' };
 // 4 questions, question 4 unmarked: the score is out of 3.
@@ -116,16 +116,5 @@ describe('the Supabase transport', () => {
    stop.abort();
    await expect(pending).rejects.toThrow('restricted_unavailable');
   } finally { Object.assign(AbortSignal, keep); }
- });
- it('a caller signal already aborted stops at once, and a finished call clears its timer', () => {
-  vi.useFakeTimers();
-  try {
-   const gone = new AbortController(); gone.abort();
-   expect(timedSignal(gone.signal, 60_000).signal.aborted).toBe(true);
-   const timed = timedSignal(undefined, 1_000);
-   timed.done(); vi.advanceTimersByTime(2_000);
-   expect(timed.signal.aborted).toBe(false);
-   expect(vi.getTimerCount()).toBe(0);
-  } finally { vi.useRealTimers(); }
  });
 });

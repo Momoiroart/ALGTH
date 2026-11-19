@@ -3,6 +3,8 @@
 // Unmarked questions (OWNER APPROVAL 2026-11-19 06:41, Set 7 Q8 and Q9) lock like the others with correct = null.
 import type { TestAnswer, TestMarking, TestState } from '@algorithmics/posn';
 import { backendConfig, getSupabaseClient } from '../../../lib/backend-client';
+// Not AbortSignal.any / AbortSignal.timeout: older school browsers lack them, and every test showed "not ready".
+import { timedSignal } from '../../../lib/timedSignal';
 
 export type TestScope = { lessonId: string; classId: string };
 /** Rejects with Error('restricted_closed') when the server says the test is not open (42501), otherwise
@@ -58,19 +60,6 @@ export function readTestAnswer(value: unknown, step: number): TestAnswer {
 
 type RpcReply = { data: unknown; error: { code?: string } | null };
 export type RpcClient = { rpc(name: string, args: Record<string, unknown>): { abortSignal(signal: AbortSignal): PromiseLike<RpcReply> } };
-
-/** One signal that aborts when the caller's does or after the time limit. Built by hand: AbortSignal.any (Chrome 116,
- * Safari 17.4) and AbortSignal.timeout (Chrome 103, Safari 16) are missing on older school browsers, where calling them
- * threw and every test showed "not ready" (Relief 19 Nov 09:53, item 2). `done` clears the timer and the listener. */
-export function timedSignal(signal: AbortSignal | undefined, timeoutMs: number): { signal: AbortSignal; done(): void } {
- const controller = new AbortController();
- let timer: ReturnType<typeof setTimeout> | undefined;
- const abort = () => { clearTimeout(timer); controller.abort(); };
- timer = setTimeout(abort, timeoutMs);
- if (signal?.aborted) abort();
- else signal?.addEventListener('abort', abort, { once: true });
- return { signal: controller.signal, done: () => { clearTimeout(timer); signal?.removeEventListener('abort', abort); } };
-}
 
 /** The transport over a Supabase client: a time limit on every call, and the "not open" code kept apart. */
 export function supabaseRpc(client: () => Promise<RpcClient>, timeoutMs = RPC_TIMEOUT_MS): TestRpc {
