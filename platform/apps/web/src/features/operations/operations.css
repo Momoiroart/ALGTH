@@ -1,14 +1,21 @@
 .ops-page > header { margin-bottom: 18px; }
-.ops-page h1 { margin: 8px 0; }
-.ops-page h2 { margin: 28px 0 12px; font-size: 20px; }
-.ops-page h3 { margin: 22px 0 10px; font-size: 17px; }
+/* Page element defaults skip the shared kit's own elements (@algorithmics/ui, every one carries a kit-* class), so a kit
+   piece keeps its own look inside an operations page (GPT 19 Nov 21:43, Claude 21:49). Before this, `.ops-page button`
+   (0,1,1) and `.ops-page input:not([type])` (0,2,1) beat every kit class (0,1,0): kit buttons turned into pills and box
+   edges dropped under 3:1. The skip sits in :where, so every other ops element keeps exactly its old weight and look.
+   (Pure zero weight, :where(.ops-page), was tried first: the 20 Nov sweep measured 26 kinds of non-kit element changing,
+   e.g. band headings losing their 28/12 px margins and payroll tabs shrinking to 14 px, because rules written against
+   these defaults then won. Not taken.) */
+.ops-page h1:where(:not([class^='kit-'], [class*=' kit-'])) { margin: 8px 0; }
+.ops-page h2:where(:not([class^='kit-'], [class*=' kit-'])) { margin: 28px 0 12px; font-size: 20px; }
+.ops-page h3:where(:not([class^='kit-'], [class*=' kit-'])) { margin: 22px 0 10px; font-size: 17px; }
 .ops-muted { color: var(--color-muted); }
 .ops-staff-help { margin: 8px 0 0; line-height: 1.5; }
-.ops-page button, .ops-page select, .ops-page input, .ops-page textarea { min-height: 44px; font: inherit; line-height: 1.6; }
-.ops-page button { border-radius: 999px; padding: 8px 16px; border: 1px solid var(--color-border); background: var(--color-surface); color: inherit; cursor: pointer; }
+.ops-page :is(button, select, input, textarea):where(:not([class^='kit-'], [class*=' kit-'])) { min-height: 44px; font: inherit; line-height: 1.6; }
+.ops-page button:where(:not([class^='kit-'], [class*=' kit-'])) { border-radius: 999px; padding: 8px 16px; border: 1px solid var(--color-border); background: var(--color-surface); color: inherit; cursor: pointer; }
 .ops-page button.primary { background: var(--color-primary); border-color: var(--color-primary); color: #fff; }
-.ops-page select, .ops-page input:not([type='checkbox']), .ops-page textarea { border-radius: 14px; border: 1px solid var(--color-border); background: var(--color-surface); color: inherit; padding: 8px 12px; width: 100%; box-sizing: border-box; }
-.ops-page input[type='checkbox'] { width: 22px; height: 22px; min-height: 0; accent-color: var(--color-primary); }
+.ops-page select:where(:not([class^='kit-'], [class*=' kit-'])), .ops-page input:not([type='checkbox']):where(:not([class^='kit-'], [class*=' kit-'])), .ops-page textarea:where(:not([class^='kit-'], [class*=' kit-'])) { border-radius: 14px; border: 1px solid var(--color-border); background: var(--color-surface); color: inherit; padding: 8px 12px; width: 100%; box-sizing: border-box; }
+.ops-page input[type='checkbox']:where(:not([class^='kit-'], [class*=' kit-'])) { width: 22px; height: 22px; min-height: 0; accent-color: var(--color-primary); }
 
 .ops-tabs { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 16px; }
 @media (min-width:640px) and (max-width:1023px) { .ops-tabs { flex-wrap:wrap; } }
@@ -79,7 +86,7 @@
 
 @media (max-width: 639px) {
   .ops-class-save button { width: 100%; }
-  .ops-page h1 { font-size: 26px; }
+  .ops-page h1:where(:not([class^='kit-'], [class*=' kit-'])) { font-size: 26px; }
   .ops-inline { flex-direction: column; align-items: stretch; }
   .ops-inline > span, .ops-inline label { flex: none; }
   .ops-inline select { width: 100%; }
