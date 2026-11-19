@@ -73,6 +73,8 @@ describe('Relief 19 Nov 15:34 fix list', () => {
   const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
   it('D1: an overview chip keeps its number on one line ("ข้อ 10" wrapped at 1600 TH)', () => {
     expect(read('../pysteps.css')).toContain('.py-test-marks[data-overview] .trace-btn{gap:4px;padding-inline:8px;white-space:nowrap}');
+    // ...and every row fits under Pong at 1600x1000: his picture takes a quarter of the screen's height, at most 340 px.
+    expect(read('../pysteps.css')).toContain('.kit-stage:has(.py-test-overview)>.kit-stage-canvas{flex-basis:min(340px,25vh)}');
   });
   it('D2: "More below" sits in a band under the body, never on the body\'s controls (lesson zones and the stage foot)', () => {
     const shell = read('../../../../packages/ui/src/lesson-shell.css');
@@ -105,6 +107,7 @@ describe('Relief 19 Nov 15:34 fix list', () => {
     expect(d4block).toContain('.py-player[data-test][data-done]{box-sizing:border-box;min-height:calc(100dvh - 73px);padding-bottom:16px}');
     // D6 the same way: a lesson's done page fills the screen's height from 1600x1000.
     expect(css).toContain('.py-player[data-done]:not([data-test])>.py-done{align-self:stretch;align-content:start}');
+    expect(css).toContain('.py-done>.trace-notebook:last-child>textarea{flex:1 1 auto;min-height:6rem;resize:none}');
     expect(css).toContain('@media (min-width:2200px) and (min-height:1200px){\n  html[data-lesson-layout]:has(.py-player[data-done]:not([data-test])){font-size:125%;');
     const d3 = css.slice(css.lastIndexOf('@media (min-width:2200px) and (min-height:1200px){'));
     const block = d3.slice(0, d3.indexOf('\n}'));

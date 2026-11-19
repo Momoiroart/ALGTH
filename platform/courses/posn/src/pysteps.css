@@ -974,6 +974,10 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 @media (min-width:1600px) and (min-height:1000px){
   .py-player[data-done]:not([data-test]){box-sizing:border-box;min-height:calc(100dvh - 73px);padding-bottom:16px}
   .py-player[data-done]:not([data-test])>.py-done{align-self:stretch;align-content:start}
+  /* The panel's room below the cards goes to "A thought worth keeping": its writing box grows to the panel's foot. */
+  .py-player[data-done]:not([data-test])>.py-done{display:flex;flex-direction:column}
+  .py-player[data-done]:not([data-test])>.py-done>.trace-notebook:last-child{flex:1 1 auto;display:flex;flex-direction:column}
+  .py-player[data-done]:not([data-test])>.py-done>.trace-notebook:last-child>textarea{flex:1 1 auto;min-height:6rem;resize:none}
   .py-player[data-done]:not([data-test])[data-done][data-done]>.py-scene{align-self:stretch;height:auto;max-height:none}
 }
 @media (min-width:2200px) and (min-height:1200px){
@@ -1141,6 +1145,9 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 @media (min-width:1600px) and (min-height:1000px){
   .py-player[data-test] .py-prompt,.py-player[data-test] [id$="-prompt"]{font-size:1.2rem}
   .py-player[data-test] .py-choice label{min-height:60px;font-size:1.1rem}
+  /* D1 (Relief 19 Nov 15:34): Pong's picture gives up a little height (a quarter of the screen, at most 340 px), so all
+     five rows of the overview fit under him with no scroll at 1600x1000 and 1920x1080 (the last row sat under the band). */
+  .py-player[data-test] .kit-stage:has(.py-test-overview)>.kit-stage-canvas{flex-basis:min(340px,25vh)}
 }
 /* Item 3: a picked choice that is not locked yet shows the lesson's purple, not the browser's default blue dot. */
 .py-player[data-test] .py-choice input[type=radio]{accent-color:var(--color-primary)}

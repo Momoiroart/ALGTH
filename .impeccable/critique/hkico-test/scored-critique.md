@@ -112,3 +112,37 @@ blocks.css lines 152-195, radius 8/12 px, and the kit stepper's elastic easing, 
   picture. Not walked end to end with a keyboard in a browser.
 
 Questions skipped: this critique feeds Relief's gate; the open calls (2560 type step) are listed for Relief and the Owner.
+
+## Round 5 (19 Nov 17:00): Relief REVIEW 15:34 D1-D7, all 10 sizes
+
+Pictures: `capture/shots-r8` (2560, 1920, 1600x1000, 1440, 1366, 768, 390, 375, 360, TV = 1920 at scale 2), TH and EN,
+every one opened by me through contact sheets, with full-size crops of the 1600 overview panel and the Q8 stage.
+
+| # | Heuristic | Score | Note |
+|---|---|---|---|
+| 1 | Visibility of system status | 4 | Phone bar now stays at the top (D5); overview chips all in view at 1600 (D1); score card fills the screen (D4). |
+| 2 | Match with the real world | 4 | Unchanged: Thai phrases, "Not right / locked", score as questions right. |
+| 3 | User control and freedom | 3 | Unchanged: Back, Next question, Try it with Close. |
+| 4 | Consistency and standards | 4 | One "More below" band in every zone and the stage foot (D2). |
+| 5 | Error prevention | 4 | "More below" never covers Run or a choice any more (overlaps 0). |
+| 6 | Recognition rather than recall | 4 | Overview chips one line each in Thai. |
+| 7 | Flexibility and efficiency | 3 | 2560 type step (D3); TV unchanged by design. |
+| 8 | Aesthetic and minimalist design | 4 | Wide screens fill: score page and done page run to the foot, review cards 19rem+ from 1440 (D6). |
+| 9 | Error recovery | 3 | Unchanged. |
+| 10 | Help and documentation | 3 | Unchanged. |
+| | **Total** | **36/40** | Up from round 4 on 1, 5 and 8; 2560 at 100% no longer reads small. |
+
+### Problems left, by priority
+1. **P3, 1366 done page:** review cards 192 px, Thai lines short. Outside D6's 1440-1920 range; left as is so the thought
+   box stays in the first screen. Named in the HANDOFF for Relief's call.
+2. **P3, 1920/2560 question view:** some paper still free under the "You have" table (a fifth to a quarter of the centre
+   column). The 2560 choices now take 10% of the height; 1920 kept its sizes (Relief 15:47).
+3. **P3, 768 done page:** the stage sits below the fold (page 1361/1024), as in round 4.
+4. **P3, 360 EN Q2/Q8:** the reference card's head starts above the zone's top after focus moves; one scroll shows it.
+5. **P3, 2560 Try it opened and closed card:** Blockly labels and the stop card stay small (px sizes; a stop page).
+6. **Not checked:** the 5176 live walk, the staff password page on 5176 (D7 probed on 5188 by injection), keyboard end to end.
+
+### Persona red flags
+- **Grade 5 pupil, Thai, 1600x1000 laptop:** sees all 20 chips under Pong; nothing hides behind a fade. No red flag.
+- **Pupil on a phone:** the bar with Back and the save tick stays in reach after Check. No red flag.
+- **Pupil on a 2560 monitor:** type a quarter larger; readable at arm's length.
