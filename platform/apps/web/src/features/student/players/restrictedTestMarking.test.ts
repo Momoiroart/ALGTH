@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 vi.mock('../../../lib/backend-client', () => ({ backendConfig: null, getSupabaseClient: vi.fn() }));
 
-import { loadTestMarking, readTestAnswer, readTestState, supabaseRpc, type RpcClient } from './restrictedTestMarking';
+import { loadTestMarking, readTestAnswer, readTestState, supabaseRpc, timedSignal, type RpcClient } from './restrictedTestMarking';
 
 const scope = { lessonId: 'f1800000-0000-4000-8000-000000000006', classId: 'c1000000-0000-4000-8000-000000000002' };
 // 4 questions, question 4 unmarked: the score is out of 3.
@@ -102,5 +102,30 @@ describe('the Supabase transport', () => {
   const pending = supabaseRpc(slow.get, 60_000)('get_test_state', {}, stop.signal);
   stop.abort();
   await expect(pending).rejects.toThrow('restricted_unavailable');
+ });
+ // Relief 19 Nov 09:53 item 2: an older school browser has no AbortSignal.any or AbortSignal.timeout.
+ it('works on a browser without AbortSignal.any and AbortSignal.timeout', async () => {
+  const keep = { any: (AbortSignal as { any?: unknown }).any, timeout: (AbortSignal as { timeout?: unknown }).timeout };
+  Object.assign(AbortSignal, { any: undefined, timeout: undefined });
+  try {
+   expect(await supabaseRpc(client(async () => ({ data: empty, error: null })).get)('get_test_state', {}, new AbortController().signal)).toEqual(empty);
+   const slow = client(signal => new Promise((_, reject) => signal.addEventListener('abort', () => reject(Error('AbortError')))));
+   await expect(supabaseRpc(slow.get, 20)('check_test_answer', {})).rejects.toThrow('restricted_unavailable');
+   const stop = new AbortController();
+   const pending = supabaseRpc(slow.get, 60_000)('get_test_state', {}, stop.signal);
+   stop.abort();
+   await expect(pending).rejects.toThrow('restricted_unavailable');
+  } finally { Object.assign(AbortSignal, keep); }
+ });
+ it('a caller signal already aborted stops at once, and a finished call clears its timer', () => {
+  vi.useFakeTimers();
+  try {
+   const gone = new AbortController(); gone.abort();
+   expect(timedSignal(gone.signal, 60_000).signal.aborted).toBe(true);
+   const timed = timedSignal(undefined, 1_000);
+   timed.done(); vi.advanceTimersByTime(2_000);
+   expect(timed.signal.aborted).toBe(false);
+   expect(vi.getTimerCount()).toBe(0);
+  } finally { vi.useRealTimers(); }
  });
 });

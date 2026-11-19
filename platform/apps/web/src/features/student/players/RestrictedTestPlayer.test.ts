@@ -132,6 +132,13 @@ describe('restricted player boundary',()=>{
   expect(find(el=>el.getAttribute('data-state')==='closed')).not.toBeNull();expect(find(el=>el.getAttribute('data-state')==='not-ready')).toBeNull();
   expect(f.player).not.toHaveBeenCalled();expect(dispose).toHaveBeenCalledTimes(1);
  });
+ // Relief 19 Nov 09:53 item 1: a Thai phrase never breaks (Phrases), so each one must fit the card's text at 360 wide
+ // (270 px). Measured in Sarabun 17 px: 30 code units = 237 px; the old 50-unit phrase ran 401 px and pushed the page to 446.
+ it('every Thai phrase on the restricted cards is short enough to fit a 360 px phone',()=>{
+  const runs=Object.entries(studentTh).filter(([key])=>key.startsWith('restricted')).flatMap(([key,text])=>(text as string).split(' ').map(run=>[key,run] as const));
+  expect(runs.length).toBeGreaterThan(7);
+  expect(runs.filter(([,run])=>run.length>30)).toEqual([]);
+ });
  it('real TH+EN copy for the not-ready card says what happened and what to do',()=>{
   expect(studentEn.restrictedNotReadyTitle).toMatch(/not ready/i);expect(studentEn.restrictedNotReady).toMatch(/try again/i);expect(studentEn.restrictedRetry).toBe('Try again');
   expect(studentTh.restrictedNotReadyTitle).toContain('ตรวจคะแนน');expect(studentTh.restrictedNotReady).toContain('ลองใหม่');expect(studentTh.restrictedRetry).toBe('ลองใหม่');

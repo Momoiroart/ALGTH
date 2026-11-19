@@ -59,10 +59,26 @@ export function readTestAnswer(value: unknown, step: number): TestAnswer {
 type RpcReply = { data: unknown; error: { code?: string } | null };
 export type RpcClient = { rpc(name: string, args: Record<string, unknown>): { abortSignal(signal: AbortSignal): PromiseLike<RpcReply> } };
 
+/** One signal that aborts when the caller's does or after the time limit. Built by hand: AbortSignal.any (Chrome 116,
+ * Safari 17.4) and AbortSignal.timeout (Chrome 103, Safari 16) are missing on older school browsers, where calling them
+ * threw and every test showed "not ready" (Relief 19 Nov 09:53, item 2). `done` clears the timer and the listener. */
+export function timedSignal(signal: AbortSignal | undefined, timeoutMs: number): { signal: AbortSignal; done(): void } {
+ const controller = new AbortController();
+ let timer: ReturnType<typeof setTimeout> | undefined;
+ const abort = () => { clearTimeout(timer); controller.abort(); };
+ timer = setTimeout(abort, timeoutMs);
+ if (signal?.aborted) abort();
+ else signal?.addEventListener('abort', abort, { once: true });
+ return { signal: controller.signal, done: () => { clearTimeout(timer); signal?.removeEventListener('abort', abort); } };
+}
+
 /** The transport over a Supabase client: a time limit on every call, and the "not open" code kept apart. */
 export function supabaseRpc(client: () => Promise<RpcClient>, timeoutMs = RPC_TIMEOUT_MS): TestRpc {
  return async (name, args, signal) => {
-  const stop = signal ? AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs);
+  const timed = timedSignal(signal, timeoutMs);
+  try { return await call(name, args, timed.signal); } finally { timed.done(); }
+ };
+ async function call(name: string, args: Record<string, unknown>, stop: AbortSignal): Promise<unknown> {
   // The race does not rely on the client honouring the signal: an abort (time limit or caller) always ends the wait,
   // also when it came before the request started.
   const stopped = new Promise<never>((_, reject) => {
@@ -74,7 +90,7 @@ export function supabaseRpc(client: () => Promise<RpcClient>, timeoutMs = RPC_TI
   catch { throw Error('restricted_unavailable'); }
   if (reply.error) throw Error(reply.error.code === '42501' ? 'restricted_closed' : 'restricted_unavailable');
   return reply.data;
- };
+ }
 }
 
 const defaultRpc = supabaseRpc(async () => {
