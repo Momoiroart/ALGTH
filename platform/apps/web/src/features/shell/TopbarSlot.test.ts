@@ -38,6 +38,14 @@ describe('A4: the lesson header in the app bar', () => {
     // The dev footer and main's foot padding leave a kit lesson: the dock is its foot (P1 #8 foot gap).
     expect(css).toContain('.app-frame:has(.kit-workspace) .app-footer{display:none}');
   });
+  it('reserves the same loading frame for only the two new supplied-paper UUID routes', () => {
+    const opening = read('../student/LessonOpening.tsx');
+    const expression = opening.match(/export const HKICO_LESSON = (\/[^\n]+\/);/)?.[1];
+    expect(expression).toBeDefined();
+    const match = new RegExp(expression!.slice(1, -1));
+    for (const id of ['f1800000-0000-4000-8000-000000000006', 'f1800000-0000-4000-8000-000000000007', 'hkico-sc1-l1', 'f160-existing', 'f150-existing']) expect(match.test(id), id).toBe(true);
+    for (const id of ['f1800000-0000-4000-8000-000000000008', 'f1800000-0000-4000-8000-000000000006-extra', 'posn-py1-l1', 'luau-intro']) expect(match.test(id), id).toBe(false);
+  });
   it('hides the brand and the account while a page header is in the bar, and shows an empty place as nothing', () => {
     const css = read('../student/student.css');
     expect(css).toContain('.topbar-page:empty,.lesson-steps:empty{display:none}');

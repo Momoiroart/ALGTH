@@ -52,6 +52,8 @@ class FakeElement extends FakeNode {
   readonly style: Record<string, unknown> = { setProperty() {}, removeProperty() {} };
   namespaceURI = 'http://www.w3.org/1999/xhtml';
   value = '';
+  // Structural children only; this does not implement layout or browser measurement.
+  get children(): FakeElement[] { return this.childNodes.filter((child): child is FakeElement => child instanceof FakeElement); }
   // An input's caret (the scratch paper puts it after a paste; fix round 2).
   selectionStart: number | null = null;
   selectionEnd: number | null = null;

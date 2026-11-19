@@ -3,6 +3,7 @@
 import { useRef, type CSSProperties, type FocusEvent, type ReactNode } from 'react';
 import { Check, X } from 'lucide-react';
 import { Prose } from './Prose.tsx';
+import './question-media.css';
 import { OrderLines } from './OrderLines.tsx';
 import { useScrollStop } from './scrollStop.ts';
 import { fill } from '../trace-core.ts';
@@ -25,7 +26,7 @@ export const outcomeCard = (text?: { en: string; th: string }) => !!text && text
 /** Every option a short value in both languages (a number or a word, 6 characters at most), never code or a sentence:
  * REWORK sets them as tiles, all in one row from 600 px, 3 + 2 on a phone (Relief 31 Oct 07:02, lesson-rework.css). */
 export const shortCards = (ask: Choice) => (ask.mode === 'output' || ask.mode === 'tile') && ask.options.length > 1
-  && ask.options.every(option => !option.code && [option.text?.en, option.text?.th].every(text => !!text?.trim() && text.trim().length <= 6));
+  && ask.options.every(option => !option.code && !option.media && [option.text?.en, option.text?.th].every(text => !!text?.trim() && text.trim().length <= 6));
 
 /** A tile set's longest value in this language, in characters: from 600 px each tile is at least that wide, so a value is
  * never cut (Relief H8 item 1, 10 Nov 01:43, lesson-rework.css). */
@@ -43,7 +44,7 @@ export const multiLineCards = (ask: Choice) => paperCards(ask) && ask.mode === '
  * them two to a row where two fit, as the mock's answer cards stand (Relief 14 Nov P1 #6: card C cut under "More below"
  * at 1920 with the five cards one per row). Many-line sets keep their own layout. */
 export const pairCards = (ask: Choice, locale: Locale) => paperCards(ask) && !multiLineCards(ask)
-  && ask.options.every(option => { const text = (option.code ?? option.text?.[locale] ?? '').trim(); return !!text && !text.includes('\n') && [...text].length <= 18; });
+  && ask.options.every(option => { if (option.media) return false; const text = (option.code ?? option.text?.[locale] ?? '').trim(); return !!text && !text.includes('\n') && [...text].length <= 18; });
 
 /** The answer as the server hashes it: one id, or the ticked ids sorted and joined by commas. */
 export const choiceAnswer = (picked: ReadonlySet<string>) => [...picked].sort().join(',');
@@ -69,12 +70,14 @@ export const differingLines = (codes: readonly string[]) => {
 /** `order`: whether a program option shows its Order lines (the player holds them back until a pick-the-program step is answered). */
 /** `judged`: the picked cards the verdict speaks for, right or wrong (round 2: the mark sits on the card, icon + colour + words). */
 /** `marked` (O14): the right options "Show me how" marked; the child still picks them and presses Check. */
-export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled, order = true, judged, marked }: {
-  id: string; ask: Choice; picked: ReadonlySet<string>; onPick: (next: Set<string>) => void; notes: ReadonlySet<string>; locale: Locale; t: PyCopy; disabled: boolean; order?: boolean; judged?: ReadonlyMap<string, 'right' | 'wrong'>; marked?: ReadonlySet<string>;
+/** `test`: an HKICO full test. Its cards pair up as the English cards do, so a Thai gloss on one card ("Runtime Error
+ * (เกิดข้อผิดพลาดตอนรัน)") wraps inside its card and never drops the Thai set to one card per row (Relief 18 Nov 14:03 N1). */
+export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled, order = true, judged, marked, test = false }: {
+  id: string; ask: Choice; picked: ReadonlySet<string>; onPick: (next: Set<string>) => void; notes: ReadonlySet<string>; locale: Locale; t: PyCopy; disabled: boolean; order?: boolean; judged?: ReadonlyMap<string, 'right' | 'wrong'>; marked?: ReadonlySet<string>; test?: boolean;
 }) {
   const many = !!ask.many;
   const howMany = many && ask.count ? fill(ask.mode === 'program' ? t.pickCountProgram : t.pickCount, { n: ask.count }) : many ? t.pickMany : t.pickOne;
-  const letters = paperCards(ask); const tiles = shortCards(ask); const pairs = pairCards(ask, locale);
+  const letters = paperCards(ask); const tiles = shortCards(ask); const pairs = pairCards(ask, test ? 'en' : locale);
   const differ = ask.mode === 'program' ? differingLines(ask.options.map(option => option.code ?? '')) : new Set<number>();
   const toggle = (option: string) => {
     if (!many) return onPick(new Set([option]));
@@ -98,9 +101,10 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
               {tag && <span id={tag} className="py-marked">{t.shownTab}</span>}
               {mark &&<span className="py-judged" aria-hidden="true">{mark === 'right' ? <Check size={16} strokeWidth={3}/> : <X size={16} strokeWidth={3}/>}</span>}
               <label>
-                <input type={many ? 'checkbox' : 'radio'} name={`${id}-choice`} checked={on} onChange={() => toggle(option.id)} aria-describedby={tag} onFocus={showCard}/>
+                <input type={many ? 'checkbox' : 'radio'} name={`${id}-choice`} checked={on} onChange={() => toggle(option.id)} aria-describedby={tag} data-testid={`choice-${option.id}`} onFocus={showCard}/>
                 {letters && <span className="py-option-letter" translate="no">{'ABCDE'[index]}</span>}
-                {option.code ? <span className="py-option-program">{option.text && <span className="py-option-caption"><Prose text={option.text[locale]}/></span>}
+                {option.media ? <span className="py-option-media">{option.text && <Prose text={option.text[locale]}/>}<img src={option.media.src} width={option.media.width} height={option.media.height} alt={option.media.alt[locale]} decoding="async"/><span>{option.media.description[locale]}</span></span>
+                  : option.code ? <span className="py-option-program">{option.text && <span className="py-option-caption"><Prose text={option.text[locale]}/></span>}
                   <OptionCode text={option.code}>{codeLines(option.code).map((line, i) => <span key={i} className="py-code-line" data-differs={differ.has(i) || undefined}>{line || ' '}{differ.has(i) && <span className="trace-sr"> ({t.differs})</span>}{'\n'}</span>)}</OptionCode>{order && <OrderLines code={option.code} t={t} lines={false}/>}</span>
                   : letters && (plainCard(option.text?.en ?? '') || (ask.mode === 'output' && outcomeCard(option.text))) ? <span className="py-option-plain">{option.text?.[locale]}</span>
                   : ask.mode === 'tile' || (ask.mode === 'output' && !outcomeCard(option.text)) ? <OptionCode text={option.text?.[locale] ?? ''}>{option.text?.[locale]}</OptionCode>

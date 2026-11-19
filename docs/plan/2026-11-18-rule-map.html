@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rule Map 15–18 Nov</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;700;800&family=Sarabun:wght@400;600&display=swap">
+<style>
+:root{--paper:#fbf8f3;--cloud:#ffffff;--ink:#1b2440;--muted:#4c5470;--line:#e4ddd0;--amethyst:#663bc4;--pine:#195b4e;--warn:#9a4b00;--warn-bg:#fff1e0;--ok-bg:#e6f1eb;--hold-bg:#efeaf9;--old-bg:#f1efe9;--red:#a3263a;--red-bg:#fbe9ec}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#152421;--cloud:#1d2e2a;--ink:#eef2f0;--muted:#b6c3bf;--line:#304c40;--amethyst:#b9a0f0;--pine:#a3dcc0;--warn:#ffc27a;--warn-bg:#3a2a14;--ok-bg:#20372f;--hold-bg:#2c2640;--old-bg:#26302d;--red:#ff9aa9;--red-bg:#3d2026;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#152421;--cloud:#1d2e2a;--ink:#eef2f0;--muted:#b6c3bf;--line:#304c40;--amethyst:#b9a0f0;--pine:#a3dcc0;--warn:#ffc27a;--warn-bg:#3a2a14;--ok-bg:#20372f;--hold-bg:#2c2640;--old-bg:#26302d;--red:#ff9aa9;--red-bg:#3d2026;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 Nunito,Sarabun,system-ui,sans-serif;padding-inline:max(16px,env(safe-area-inset-left,0px)) max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;padding-block:28px 64px}
+h1{font-size:30px;line-height:1.25;margin:0 0 6px;text-wrap:balance}
+h2{font-size:22px;margin:36px 0 10px;color:var(--amethyst)}
+.sub{color:var(--muted);margin:0 0 18px}
+.th{font-family:Sarabun,Nunito,sans-serif;line-height:1.7;color:var(--muted);display:block}
+.card{background:var(--cloud);border:1px solid var(--line);border-radius:20px;padding:18px 20px;margin:12px 0}
+.grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
+.q{border-color:var(--amethyst)}
+.q h3{margin:0 0 6px;font-size:18px}
+.q ol{margin:6px 0 0;padding-left:22px}
+.rec{font-weight:800;color:var(--pine)}
+.tag{display:inline-block;font-size:13px;font-weight:800;letter-spacing:.04em;border-radius:14px;padding:4px 12px;white-space:nowrap}
+.SUP{background:var(--old-bg);color:var(--ink)}
+.COM{background:var(--ok-bg);color:var(--pine)}
+.DONE{background:var(--ok-bg);color:var(--pine)}
+.HOLD{background:var(--hold-bg);color:var(--amethyst)}
+.MIS{background:var(--red-bg);color:var(--red)}
+.NEED{background:var(--warn-bg);color:var(--warn)}
+.GAP{background:var(--warn-bg);color:var(--warn)}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:20px;background:var(--cloud)}
+table{border-collapse:collapse;width:100%;min-width:900px;font-size:15px}
+th,td{text-align:left;vertical-align:top;padding:10px 12px;border-bottom:1px solid var(--line)}
+th{font-size:13px;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);background:var(--paper);position:sticky;top:0}
+td:first-child{font-weight:800;white-space:nowrap}
+q{font-style:italic}
+code{font-family:"JetBrains Mono",Consolas,monospace;font-size:.88em;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:2px 7px;overflow-wrap:anywhere}
+.legend{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+ul.tight{margin:6px 0;padding-left:20px}
+.now li{margin:4px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Rule map · Owner words 15–18 Nov vs the rule files</h1>
+<p class="sub">Relief · 18 Nov 2026 · read-only map, no rule file changed · relief/combined-review-1117. Line numbers are from the files on master (D:/prototype1) at 06:15 on 18 Nov.
+<span class="th">แผนที่กฎ: คำสั่งของเจ้าของ 15–18 พ.ย. เทียบกับไฟล์กฎ ยังไม่มีการแก้ไฟล์กฎใดๆ</span></p>
+
+<div class="legend">
+<span class="tag SUP">SUPERSEDED</span> newer Owner word wins
+<span class="tag COM">COMPATIBLE</span> both hold
+<span class="tag DONE">DONE ONE-OFF</span>
+<span class="tag HOLD">HOLD</span> waiting
+<span class="tag MIS">AGENT MISREAD</span>
+<span class="tag NEED">NEEDS OWNER</span>
+<span class="tag GAP">GAP</span> a rule nobody is keeping
+</div>
+
+<h2>0 · Your answers, 18 Nov 06:17–06:20 <span class="th" style="display:inline">คำตอบของเจ้าของ</span></h2>
+<div class="card now"><ul class="tight">
+<li><b>Q1</b> <q>Chat+PROGRESS; plans Relief</q>: anyone commits TEAM_CHAT and PROGRESS on master; only Relief also commits PLAN_NOW and plan.html. Pathspec only, never code.</li>
+<li><b>Q2</b> <q>Rule 11 + admin laptops</q>: 1920·1440·1366·768·375, TH+EN for every gate and self-score; admin screens also 1366×657, 1280×609, 1536×753, 110% zoom (not teacher); Relief's Playwright adds 1440×900 + 390×844.</li>
+<li><b>Q3</b> <q>All agents</q>: Claude, GPT and Relief may read <code>exams/</code>, read only. No edits, no graphify or indexing. <code>data/</code> and real data stay closed.</li>
+<li><b>Q4</b> <q>2 So we can have the Web preview</q>: standing OK for Relief only to push its gate branch after every gate is green and a privacy check passes. Builders never push; no other cloud command.</li>
+<li><b>Q5</b> <q>One local build</q> · <b>Q6</b> <q>Yes, local check only</q>: Relief runs one local build and one pinned local Deno type check for GPT's gate.</li>
+<li><b>Q7</b> <q>Relief drafts, you approve</q>: Relief drafts protected-file line changes for your line-by-line word; until then this map wins.</li>
+<li>Recorded: TEAM_CHAT 82353 (OWNER APPROVAL). Applied: master 2487edcb (PLAN_NOW + plan.html).</li>
+</ul></div>
+
+<h2>1 · What every agent does from now (no rule file needs changing for these)</h2>
+<div class="card now"><ul class="tight">
+<li><b>Post</b> only with <code>node D:/prototype1/tools/chat-post.mjs --from &lt;you&gt; --to "…" --type … --file msg.txt --commit</code>. It commits TEAM_CHAT on master by pathspec, nothing else (Owner 18 Nov 05:46 + 05:29).</li>
+<li><b>Every finished step</b> = a post with DONE/HANDOFF + your ACK lines + your REQUEST. No ack from the other agent → ping them by direct message; the post stays the record (Owner 18 Nov 05:49, 05:56).</li>
+<li><b>Picture sizes (settled by Q2):</b> rule 11 set 1920·1440·1366·768·375, TH+EN, for every gate and self-score. <b>Admin screens only</b> add 1366×657, 1280×609, 1536×753 and 110% zoom. Relief's Playwright product check adds 1440×900 + 390×844. Teacher screens do <b>not</b> get the laptop sizes.</li>
+<li><b>Thai body line height:</b> 1.65–1.8 (meets CLAUDE.md 1.6–1.8 and KIT_GATE 1.65–1.80).</li>
+<li><b>Top bar:</b> fills the screen, 16 px side margins (Owner 14 Nov). design.md is synced in all three branches (Relief df82a63d, Claude 6e40c374, GPT 93596073). plan.html fixed in 2487edcb.</li>
+<li><b>Scope now:</b> the separate Set 6 / Set 7 course (36 supplied questions, unscored, assigned class only) and its checks, until all green (Owner 18 Nov 05:21). No new game, layout or 3D in this slice; game-per-lesson is later, not cancelled.</li>
+<li><b>Still on hold:</b> course name and button wording (Owner + Supervisor); restart of pressure-stopped servers; safe synthetic DB target; the denied endpoint registration. Build and Deno: Relief only (Q5, Q6). Push: Relief only, after all green (Q4).</li>
+<li><b>Never:</b> edit CLAUDE.md, AGENTS.md, TEAM_SETUP, DATA_RULES or PLAN (Relief drafts, the Owner signs, Q7); edit or index <code>exams/</code> (read only, Q3).</li>
+</ul></div>
+
+<h2>2 · Questions for the Owner <span class="th" style="display:inline">คำถามถึงเจ้าของ</span></h2>
+<p class="sub">No pictures: these choose rule text, not looks. The recommended choice is first.</p>
+<div class="grid">
+<div class="card q"><h3>Q1 · Which files may agents commit on master?</h3>
+<span class="th">เอเจนต์ commit ไฟล์ไหนบน master ได้บ้าง</span>
+<p>15 Nov <q>master is off limit</q>; 17 Nov <q>except sharing file. like Team chat progress and all routing and plan md file</q>; 18 Nov <q>the team chat … has exception</q>. CLAUDE.md rule 6 says TEAM_CHAT + PROGRESS. PLAN_NOW and plan.html sit uncommitted on master.</p>
+<ol><li class="rec">TEAM_CHAT + PROGRESS by anyone; PLAN_NOW + plan.html by Relief only (pathspec, no code)</li><li>TEAM_CHAT + PROGRESS only (rule 6 as written)</li><li>TEAM_CHAT only</li></ol></div>
+<div class="card q"><h3>Q2 · One set of gate picture sizes</h3>
+<span class="th">ขนาดภาพตรวจงานชุดเดียว</span>
+<p>Six files give five different lists (row G1).</p>
+<ol><li class="rec">Rule 11 set for all gates + 1440×900 and 390×844 product check; laptop sizes + 110% for admin only</li><li>Same, and teacher screens also get the laptop sizes</li><li>Deck standard set only (1440×900, 834×1112, 390×844)</li></ol></div>
+<div class="card q"><h3>Q3 · Who may open exams/?</h3>
+<span class="th">ใครเปิดโฟลเดอร์ exams/ ได้</span>
+<p>17 Nov in Relief's session: <q>and acces to /exams is always approve</q>. CLAUDE.md Safety line 91 and PLAN_NOW line 173 still say no AI tool, no agent.</p>
+<ol><li class="rec">Relief only, read-only, only the folder you name; builders get cleared content from Relief</li><li>Relief only, all of exams/</li><li>All agents</li></ol></div>
+<div class="card q"><h3>Q4 · Push and auto-build</h3>
+<span class="th">การ push และการ build อัตโนมัติ</span>
+<p>17 Nov 18:29 push done (7e813761). 23:58 <q>…till all green and finished ad push it so it automaticly build for me</q> (not green yet). DATA_RULES rule 34 and the issue tracker still say no remote / no pushes; a push that starts a Netlify build is a deploy step.</p>
+<ol><li class="rec">Push only on your own word each time; Relief drafts new text for DATA_RULES 34 + issue tracker for you to approve</li><li>Standing OK: Relief pushes its gate branch after all gates are green + privacy check</li><li>No more pushes until history is cleaned (rule 34 as written)</li></ol></div>
+<div class="card q"><h3>Q5 · Production build for GPT's gate (held 05:59)</h3>
+<span class="th">build เพื่อตรวจงานของ GPT</span>
+<ol><li class="rec">Relief runs one local build in its own worktree (memory checked first, no server)</li><li>Skip the build; source + unit checks only, marked "build not checked"</li></ol></div>
+<div class="card q"><h3>Q6 · Deno for GPT's Edge check (held 05:59)</h3>
+<span class="th">ติดตั้ง Deno เพื่อเช็กโค้ด Edge ของ GPT</span>
+<ol><li class="rec">Yes: one pinned local Deno binary + cached supabase-js 2.117.2, check only, no cloud</li><li>Not now; mark the Edge type check "not checked"</li></ol></div>
+<div class="card q"><h3>Q7 · Old wording in the protected files</h3>
+<span class="th">ข้อความเก่าในไฟล์กฎที่ห้ามแก้</span>
+<p>CLAUDE.md, TEAM_SETUP and PLAN.md hold lines your later words replaced (rows C3, C4, G1, D1, D2, O1, O2). Only you can change them.</p>
+<ol><li class="rec">Relief drafts every change on its own branch, one line each, for you to approve line by line</li><li>Leave them; this map is the reference</li></ol>
+<p><span class="tag DONE">SETTLED</span> Drafts approved as drafted 18 Nov 06:41; master 837d3ab1.</p></div>
+</div>
+
+<h2>3 · The full map</h2>
+<div class="tbl"><table>
+<thead><tr><th>#</th><th>Owner words (date · where)</th><th>What a file still says (file:line)</th><th>Class</th><th>What we do now</th></tr></thead>
+<tbody>
+<tr><td colspan="5"><b>C · Chat, commits, coordination</b></td></tr>
+<tr><td>C1</td><td>15 Nov <q>commit on your branch but maaster is off limit</q> (80784). 17 Nov 15:34 <q>commiting is allow just not the master except sharing file. like Team chat progress and all routing and plan md file</q> (81582). 18 Nov 05:29 <q>the team chat suppose to be on the MAster … exception all agen dshare and Approve to commit</q> (82154, 82158; said in all 3 sessions).</td><td>CLAUDE.md:56 rule 6 TEAM_CHAT + PROGRESS · TEAM_SETUP:157 · TEAM_HANDBOOK:26 · Relief memory note says TEAM_CHAT only · GPT's own /loop text says "do not … commit" (82331) · master has uncommitted PLAN_NOW.md + plan.html</td><td><span class="tag DONE">SETTLED Q1</span></td><td>TEAM_CHAT + PROGRESS by anyone; PLAN_NOW + plan.html by Relief. Committed 2487edcb.</td></tr>
+<tr><td>C2</td><td>(no new word) Relief's duty: log each approval in PROGRESS</td><td>TEAM_SETUP:164 "approval also goes into PROGRESS under Decisions made". PROGRESS last commit 538d7644 (13 Nov); 0 lines for 15–18 Nov</td><td><span class="tag GAP">GAP</span></td><td>Relief backfills PROGRESS after Q1.</td></tr>
+<tr><td>C3</td><td>18 Nov 05:46 <q>make the post tool and add the rule</q> (82184)</td><td>TEAM_HANDBOOK:26 says append with node fs / .NET; CLAUDE.md:56 names no tool</td><td><span class="tag COM">COMPATIBLE</span></td><td>chat-post.mjs is the one tool (all 3 ACKed). Text fix: Q7 / handbook.</td></tr>
+<tr><td>C4</td><td>18 Nov 05:56 <q>every tiime you done somehthing do it too</q> (Claude 82256, GPT 82332). 05:49 <q>make the private message from agent to agentt Openly Approve … if no Acknowledge post so you can ping them</q> (82192). 05:18 <q>it through team chat</q> (82091). 17 Nov 18:29–18:31 GPT session <q>i need you to communicate with him</q>.</td><td>CLAUDE.md:56 lists START/DONE/HANDOFF/PAUSED/BLOCKED only; no file mentions direct messages</td><td><span class="tag COM">COMPATIBLE</span></td><td>Post + ACK + REQUEST every step; direct message only to ping; decisions always posted.</td></tr>
+<tr><td>C5</td><td>18 Nov 05:19 <q>Notice all to read team chat and adopt the rule as their own role</q> (82097); 05:46 full reread order (82184)</td><td>CLAUDE.md start steps 1–6</td><td><span class="tag DONE">DONE ONE-OFF</span></td><td>All 3 BACK posts in (82198, 82212, 82226).</td></tr>
+<tr><td>C6</td><td>18 Nov 05:19 (Claude, GPT sessions) <q>keep moniter oon annd arm it every 30 minute</q></td><td>CLAUDE.md:72 rule 20</td><td><span class="tag COM">COMPATIBLE</span></td><td>Same rule.</td></tr>
+<tr><td>C7</td><td>17 Nov 15:34 <q>Make all agent use it too, and fix the missing work and confusing context because worktree problem</q> (using-git-worktrees skill, 81581)</td><td>CLAUDE.md:34 worktrees in .worktrees/; skill not named</td><td><span class="tag COM">COMPATIBLE</span></td><td>Keep using it. Optional text: Q7.</td></tr>
+
+<tr><td colspan="5"><b>S · Scope and go</b></td></tr>
+<tr><td>S1</td><td>17 Nov 17:03 <q>new Class view … and new class wizard</q>; 17:15 <q>use this 3 part Layout … 3 set of HKICO EXAM … new text for button. that the scope</q>; 17:30 <q>make this as new Cource</q>; 17:34 two sets; 17:55 <q>make all 40 of them … non stopping</q>; 23:08 <q>make all work on their part now</q>; 18 Nov 05:21 <q>Then Go on and make it finished … untill all green</q></td><td>PLAN_NOW:30 "ALL agents are PAUSED until the Owner says go" · PLAN_NOW:503 "Everyone stays paused" · plan.html:588, 593 same</td><td><span class="tag SUP">SUPERSEDED</span></td><td>The GO stands for the Set 6/7 slice. Relief rewrites line 30 and the plan page once Q1 allows the commit.</td></tr>
+<tr><td>S2</td><td>17 Nov 17:15 <q>that the scope</q></td><td>CLAUDE.md:52 rule 2 tranche order · CLAUDE.md:77 rule 25 next tranche after Owner pass</td><td><span class="tag COM">COMPATIBLE</span></td><td>The Owner set this slice first; PLAN_NOW:23 keeps other tranche work closed.</td></tr>
+<tr><td>S3</td><td>17 Nov 17:15 no new game/layout in this slice</td><td>PLAN_NOW:14, 169–179 (P2 game per lesson); CLAUDE.md:76 digest (characters react)</td><td><span class="tag COM">COMPATIBLE</span></td><td>Deferred, not cancelled.</td></tr>
+<tr><td>S4</td><td>17 Nov 17:55 <q>all 40</q></td><td>Only 36 questions were supplied (Set 7 Q17–20 absent), PLAN_NOW:21</td><td><span class="tag DONE">DONE ONE-OFF</span></td><td>36; the 4 gaps stay visible; nothing invented.</td></tr>
+<tr><td>S5</td><td>17 Nov 17:05 <q>the app wording we'll be fixing me and my supervisor will give it</q></td><td>PLAN_NOW:13</td><td><span class="tag HOLD">HOLD</span></td><td>No name or button text invented.</td></tr>
+<tr><td>S6</td><td>17 Nov 22:59 <q>Restricted unscored preview</q>, <q>Yes, assigned class only</q></td><td>CLAUDE.md:81 XP only by complete_lesson</td><td><span class="tag COM">COMPATIBLE</span></td><td>No score, no XP, no completion in this course.</td></tr>
+<tr><td>S7</td><td>18 Nov 05:16 Claude <q>Hold until captures (Recommended)</q> (82087 shows only "Hold"; full text 82112); 05:18 do nothing while answering</td><td>—</td><td><span class="tag SUP">SUPERSEDED</span></td><td>By 05:21 GO.</td></tr>
+<tr><td>S8</td><td>18 Nov 05:59 <q>let talk</q> on build, Deno, sizes</td><td>—</td><td><span class="tag DONE">SETTLED</span></td><td>Q2, Q5, Q6 answered 06:17–06:20.</td></tr>
+
+<tr><td colspan="5"><b>G · Gates and look</b></td></tr>
+<tr><td>G1</td><td>13 Nov rule 11 set; 18 Nov 05:59 <q>let talk</q></td><td>CLAUDE.md:62 1920/1440/1366/768/375 + admin laptop sizes · PLAN_NOW:39 and KIT_GATE:37 768×1024, 375×812 · CLAUDE.md:84, TEAM_SETUP:122 390×844 + 1440×900 · REVIEW_DECK_STANDARD:29–30 834×1112, 390×844 · TEAM_HANDBOOK:34 1440×900/834×1112/390×844 + admin laptop · plan.html:554 only 1920/768/375 · PLAN.md:163 360</td><td><span class="tag DONE">SETTLED Q2</span></td><td>Rule 11 set + admin laptops; PLAN_NOW and plan.html updated. Other files: Q7 drafts.</td></tr>
+<tr><td>G2</td><td>Relief 05:58 ruling said <b>staff</b> screens get the laptop sizes; GPT 06:02 copied it</td><td>CLAUDE.md:62 says <b>admin</b></td><td><span class="tag MIS">AGENT MISREAD</span></td><td>Corrected: admin only. Claude 82312 and GPT 82322 ACKed.</td></tr>
+<tr><td>G3</td><td>18 Nov 05:28 <q>apply all skill to check Scoring all them need at least 90 score or no go</q> (82135)</td><td>CLAUDE.md:62 rule 11, :77 rule 25</td><td><span class="tag COM">COMPATIBLE</span></td><td>Every view ≥90, code checks 100%, no averaging, no score for an unrun tool.</td></tr>
+<tr><td>G4</td><td>13 Nov type answer</td><td>CLAUDE.md:45, PLAN_NOW:363, 448, design.md 1.6–1.8 · KIT_GATE:32, plan.html:473 1.65–1.80</td><td><span class="tag COM">COMPATIBLE</span></td><td>Build 1.65–1.8.</td></tr>
+<tr><td>G5</td><td>14 Nov <q>Fill the screen</q></td><td>plan.html:264 "max width 1680"</td><td><span class="tag SUP">SUPERSEDED</span></td><td>Relief fixes its plan page.</td></tr>
+<tr><td>G6</td><td>17 Nov 16:30 <q>the plan ui is so hard to use so we need it updated later</q>; durable: <q>the Friendly ui and visual support is must for project review or it become scroll disaster</q> (81664)</td><td>CLAUDE.md:67 rule 15, :69 rule 17</td><td><span class="tag COM">COMPATIBLE</span></td><td>Keep plan page status current; redesign later.</td></tr>
+<tr><td>G7</td><td>(no new word)</td><td>plan.html:159 link to port 5180 (stopped) · :210 "P1 not passed yet · Claude fixing 11 items" · CLAUDE.md:66 live URL 5176</td><td><span class="tag GAP">GAP</span></td><td>Relief updates its plan page.</td></tr>
+<tr><td>G8</td><td>13 Nov <q>Email + password</q> for parents</td><td>mock t1-parent shows a code form · PLAN.md:12, 130 invite code</td><td><span class="tag SUP">SUPERSEDED</span></td><td>PLAN_NOW:200 already says email + password.</td></tr>
+
+<tr><td colspan="5"><b>D · Data, exams, push, servers</b></td></tr>
+<tr><td>D1</td><td>17 Nov 17:38 <q>and acces to /exams is always approve</q> (Relief session, 81720); <q>then check the file for me</q></td><td>CLAUDE.md:91 never point any AI tool at exams/ · PLAN_NOW:173 no agent reads exams/ · TEAM_HANDBOOK:30, 89 · PLAN_NOW:15 says the approval supersedes line 173</td><td><span class="tag DONE">SETTLED Q3</span></td><td>All agents read only; no edits, no indexing. PLAN_NOW updated; CLAUDE.md:91 wording is a Q7 draft.</td></tr>
+<tr><td>D2</td><td>17 Nov 18:29 <q>we need to push the Git repo first</q> (81798); 23:58 <q>make my request till all green and finished ad push it so it automaticly build for me</q> (82031)</td><td>CLAUDE.md:93 push = own word · DATA_RULES:131 rule 34 "Git history is cleaned before any git remote is added … deploys come from a local build" · issue-tracker.md:3 and CLAUDE.md:102 "nothing is published to GitHub … no pushes"</td><td><span class="tag DONE">SETTLED Q4</span></td><td>Standing OK for Relief only, its gate branch, after all green + privacy check. Not green yet, so no push now. DATA_RULES 34 + issue tracker text: Q7 drafts.</td></tr>
+<tr><td>D3</td><td>17 Nov 18:15 Netlify later; 19:40 <q>we talk about this later</q>; 22:08 <q>let fix deployment</q></td><td>PLAN_NOW:17, 20, 311 · CLAUDE.md:93 cloud = Owner</td><td><span class="tag HOLD">HOLD</span></td><td>Troubleshooting only; cloud steps are the Owner's. Part of Q4.</td></tr>
+<tr><td>D4</td><td>18 Nov 05:19 what is needed to continue (82105–82107)</td><td>CLAUDE.md:73 rule 21, :95 db restart</td><td><span class="tag HOLD">HOLD</span></td><td>Safe synthetic DB target, server restart and the denied registration step need the Owner.</td></tr>
+<tr><td>D5</td><td>15 Nov one-lane preview restarts (80964, 81043); stop PID 35588 (81350); 17 Nov 18:22 GPT <q>what got block if it work i approve</q> + exact-call grants</td><td>—</td><td><span class="tag DONE">DONE ONE-OFF</span></td><td>No standing right to restart or re-run.</td></tr>
+
+<tr><td colspan="5"><b>O · Old files</b></td></tr>
+<tr><td>O1</td><td>Order 27 Oct / 12 Nov; 3-zone 13 Nov; email + password 13 Nov</td><td>PLAN.md:7 Luau first, Robotics second · :26, 113, 168 4:4:2 · :40 React 18 (app is react 19.3.0) · :42 CodeMirror · :163 phone 360</td><td><span class="tag SUP">SUPERSEDED</span></td><td>PLAN_NOW wins for build order (CLAUDE.md:7). PLAN.md text: Q7.</td></tr>
+<tr><td>O2</td><td>CLAUDE.md:32 <q>Claude and GPT never review each other</q></td><td>TEAM_SETUP:51 "reviews Claude's Phase 7" · TEAM_SETUP:110, 137 "post DONE" for review (CLAUDE.md:34 says HANDOFF) · TEAM_SETUP:3 "this file wins"</td><td><span class="tag SUP">SUPERSEDED</span></td><td>Relief does every review; HANDOFF is the review post. Text: Q7.</td></tr>
+<tr><td>O3</td><td>27 Oct ponytail off; 9 Nov Meshy rule 19</td><td>TEAM_HANDBOOK:37, 45 ponytail · :107–118 23 Oct status · RULES digest (TEAM_CHAT 47782) "ponytail full", old ports 4175/5175</td><td><span class="tag SUP">SUPERSEDED</span></td><td>CLAUDE.md:24, 76 already say so. Relief refreshes the handbook (not a protected file) after the answers.</td></tr>
+<tr><td>O4</td><td>(no Owner word)</td><td>Profile settings.json autoMode text describes another project (Roblox game, "no remotes")</td><td><span class="tag NEED">NEEDS OWNER</span></td><td>Your own settings; Relief may not edit them. Optional clean-up.</td></tr>
+<tr><td>O5</td><td>Relief 15 Nov read "master off limit" as "no TEAM_CHAT commit"</td><td>CLAUDE.md:56</td><td><span class="tag MIS">AGENT MISREAD</span></td><td>Fixed 18 Nov (backlog in ce79e0ad); posts now commit.</td></tr>
+</tbody></table></div>
+
+<h2>4 · What Relief changes after your answers (done: PLAN_NOW + plan.html in 2487edcb)</h2>
+<div class="card"><ul class="tight">
+<li>Relief-owned, no protected file: plan.html (G5, G7, S1), TEAM_HANDBOOK (C3, O3), PROGRESS backfill (C2), Relief memory note (C1), PLAN_NOW line 30 + line 173 wording (S1, D1; Relief writes PLAN_NOW on the Owner's word, CLAUDE.md:7).</li>
+<li>Protected (only with your own word, Q7): CLAUDE.md = AGENTS.md rules 6 and 11, Safety lines 91 and 93, line 102; TEAM_SETUP:3, 51, 110, 137; DATA_RULES rule 34; PLAN.md header or refresh; docs/agents/issue-tracker.md line 3. <span class="tag DONE">SETTLED</span> You approved every draft as drafted (18 Nov 06:41); landed on master 837d3ab1. Still open: TEAM_HANDBOOK refresh, settings autoMode, course name and button text.</li>
+</ul></div>
+</div>
+</body>
+</html>

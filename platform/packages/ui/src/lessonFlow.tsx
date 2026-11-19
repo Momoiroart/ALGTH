@@ -1,8 +1,21 @@
 // The lesson flow kit (P1, the Owner's 13 Nov GO): the three pieces every step of a lesson screen shares.
 // One job per step: a heading that says where the learner is, a task card that says what to do, and a dock that holds
 // the one main button in the same place on every step. Every word comes in as a prop; the kit holds no copy.
-import type { ButtonHTMLAttributes, ReactNode, Ref } from 'react';
+import { Fragment, type ButtonHTMLAttributes, type ReactNode, type Ref } from 'react';
 import './lesson-flow.css';
+
+export interface PhrasesProps {
+  /** A line of words. Thai writes its phrases with a space between them, so each phrase stays whole on one line. */
+  text: string;
+}
+/** R4 (Relief 18 Nov 12:48): a Thai line wraps only at the spaces between its phrases, never inside a word ("บทเรียน"
+    split in two). Each phrase is one unbroken run; the spaces between them stay ordinary break points. The same idea as
+    the sign-in door titles, for any line of text. */
+export function Phrases({ text }: PhrasesProps) {
+  if (!text.includes(' ')) return <span className="lf-phrase">{text}</span>;
+  const all = text.split(' ');
+  return <>{all.map((phrase, index) => <Fragment key={index}><span className="lf-phrase">{phrase}</span>{index < all.length - 1 ? ' ' : null}</Fragment>)}</>;
+}
 
 export interface StepHeadingProps {
   id?: string;
@@ -37,10 +50,20 @@ export function TaskBrief({ id, label, task, parts, children }: TaskBriefProps) 
     <p className="lf-brief-label" id={`${id}-label`}>{label}</p>
     <div className="lf-brief-do">{task}</div>
     {children}
-    <dl className="lf-brief-parts">
-      {parts.map(part => <div className="lf-brief-part" key={part.label}><dt>{part.label}</dt><dd>{part.text}</dd></div>)}
-    </dl>
+    {parts.length > 0 && <TaskParts parts={parts}/>}
   </section>;
+}
+
+export interface TaskPartsProps {
+  /** The parts of a task (you have, done when, how to check, you learn), each a term and its text. */
+  parts: readonly TaskBriefPart[];
+}
+/** The task card's parts on their own. A full test (Relief 18 Nov 12:48, R1) shows its question, then the choices, then
+    these same parts, so the first choice starts in the first screen; a lesson keeps them inside its TaskBrief. */
+export function TaskParts({ parts }: TaskPartsProps) {
+  return <dl className="lf-brief-parts">
+    {parts.map(part => <div className="lf-brief-part" key={part.label}><dt>{part.label}</dt><dd>{part.text}</dd></div>)}
+  </dl>;
 }
 
 export interface DockButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {

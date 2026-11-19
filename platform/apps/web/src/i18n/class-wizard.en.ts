@@ -1,0 +1,160 @@
+import type { WizardCreateNote, WizardCreateReason } from '../features/operations/admin-v2/classWizardCreate';
+
+/** Class setup wizard (P4 + P4·B). Plain words only: no cadence, bootcamp, cohort, draft or generated code. */
+export const classWizardEn = {
+  title: 'Set up a new class',
+  stepOf: (n: number) => `Step ${n} of 4`,
+  steps: [
+    { title: 'Course & campus', sub: 'What and where' },
+    { title: 'Schedule', sub: 'Days and times' },
+    { title: 'Teacher', sub: 'Who teaches, room' },
+    { title: 'Pay & confirm', sub: 'Check, then create' },
+  ],
+  campus: 'Campus', campusHelp: 'Where the class meets.',
+  course: 'Course', courseHelp: 'Pick the course this class follows.', noCourses: 'No active courses yet. Add one in Courses first.',
+  courseKind: { algonova: 'Algonova course', local: 'Our course', custom: 'Special course' },
+  name: 'Class name', nameHelp: 'Teachers and parents see this name. Change it if you like.',
+  code: 'Class code (optional)', codeHelp: 'A short code for your own lists, for example sc-mon-10.',
+  platform: 'Where pupils learn', platformOurs: 'On our platform', platformOursLine: 'Pupils get their own sign-in.',
+  platformAlgonova: 'On Algonova', platformAlgonovaLine: 'Pupils are listed here but sign in on Algonova.',
+  mode: 'How often the class meets',
+  modes: {
+    weekly: { tag: 'Same time each week', title: 'Weekly', line: 'Same day and time each week. Holidays skipped.' },
+    oneDay: { tag: 'One date', title: 'One day', line: 'One meeting on one date.' },
+    intensive: { tag: 'Every day', title: 'Intensive (every day)', line: 'Several days in a row, up to 4 a day.' },
+    flexible: { tag: 'Own times', title: 'Flexible', line: 'A few fixed times each week.' },
+  },
+  startDate: 'First day', date: 'Date', weekdays: 'Days of the week', time: 'Start time', length: 'Length',
+  minutes: (n: number) => `${n} minutes`,
+  weeklyCount: 'Number of meetings', intensiveCount: 'Number of days', flexibleWeeks: 'Number of weeks',
+  perDay: 'Meetings each day', gap: 'Break between meetings', lengthUsual: (text: string) => `${text} (usual)`,
+  /** The date in words under each date box, with the weekday. */
+  dateWords: (day: string, _year?: number) => `That is ${day}`,
+  /** An empty date box, and a time box with no time yet. */
+  pickDay: 'Pick a day', pickTime: 'Pick a time',
+  /** A start time in the time boxes (24-hour). */
+  clock: (time: string) => time,
+  pastDate: 'This day has already passed. Pick today or a later day.',
+  pastTime: 'A meeting today starts at a time that has already passed. Pick a later time or another day.',
+  /** The footer button that keeps the unfinished setup (it also keeps itself as it changes). */
+  save: 'Save for later', saved: 'Saved',
+  /** The status line after "Save for later": kept in this browser for 7 days, or could not be kept. */
+  savedNote: 'Saved on this computer. You can come back to it within 7 days.',
+  saveFailed: 'Could not save on this computer. Keep this page open, or finish the class now.',
+  /** Why a schedule makes no meetings when it would make more than 60 (MAX_WIZARD_MEETINGS). */
+  scheduleCap: 'A class can have up to 60 meetings. Use fewer days, weeks or times.',
+  /** Why an intensive day makes no meetings: its last meeting would end after midnight. */
+  scheduleLate: 'The last meeting of the day would end after midnight. Pick an earlier start time, fewer meetings a day or a shorter break.',
+  timeLine: (time: string, minutes: number) => `Starts at ${time}, ${minutes} minutes each`,
+  onDays: (list: string) => `On ${list}`,
+  daysOffList: (list: string) => `Days off: ${list}`, noDaysOff: 'No days off',
+  dayOffHint: 'Pick a date first, then press Add a day off.',
+  weekdayShort: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+  weekdayLong: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
+  slots: 'Pupil times', slotsHelp: 'Add one line for each fixed time. Pupils who share a time share one line.',
+  addSlot: 'Add a time', removeSlot: (n: number) => `Remove time ${n}`,
+  daysOff: 'Days off (holidays)', addDayOff: 'Add a day off', removeDayOff: (day: string) => `Remove day off ${day}`,
+  planCount: (n: number) => n === 1 ? '1 meeting' : `${n} meetings`,
+  planRange: (first: string, last: string) => first === last ? `On ${first}` : `From ${first} to ${last}`,
+  teacher: 'Teacher', teacherHelp: 'Teachers with no clash are shown first.', noTeachers: 'No teacher can teach this course yet.',
+  teacherFree: 'Free at every meeting', teacherBusyCount: (n: number) => n === 1 ? 'Busy at 1 meeting' : `Busy at ${n} meetings`,
+  room: 'Room (optional)', noRoom: 'No room yet', roomBusy: 'In use at one or more meetings',
+  clash: {
+    checking: 'Checking timetables…', unavailable: 'Could not check timetables. Try again before you create.',
+    teacher: (day: string, time: string) => `The teacher already has a class on ${day} at ${time}.`,
+    room: (day: string, time: string) => `The room is already in use on ${day} at ${time}.`,
+    fix: 'Pick another teacher or room, or change the time.', retry: 'Check again',
+    changeTeacher: 'Change the teacher or room',
+    clear: 'No clashes. The teacher and room are free at every meeting.',
+  },
+  pay: {
+    title: 'Teacher pay (estimate)', each: (amount: string, minutes: number) => `${amount} for each ${minutes}-minute meeting`,
+    count: (n: number) => n === 1 ? '1 meeting' : `${n} meetings`, total: 'Total', rateFrom: (day: string) => `Confirmed rate from ${day}`,
+    bonusNote: 'Does not include attendance and English bonuses. Those depend on each day.',
+    noCourse: 'Pick a course to see the pay.', noPayKind: 'This course has no pay type yet. Set it in Courses, or ask the owner.',
+    noRate: 'No confirmed pay rate for these dates yet. You can still create the class.', noMeetings: 'Set the schedule to see the pay.',
+  },
+  summary: 'Check before you create', change: 'Change',
+  summaryRows: { course: 'Course', campus: 'Campus', name: 'Class name', code: 'Class code', platform: 'Pupils learn', schedule: 'Schedule', teacher: 'Teacher', room: 'Room', pay: 'Teacher pay' },
+  none: 'None',
+  back: 'Back', next: (step: string) => `Next: ${step}`, create: 'Create class', creating: 'Creating the class…',
+  done: { title: 'Class created', line: (name: string, n: number) => `${name} is ready with ${n === 1 ? '1 meeting' : `${n} meetings`}.`, addPupils: 'Add pupils', openClass: 'Open the class', another: 'Set up another class' },
+  restored: 'Your unfinished setup is back where you left it.', startOver: 'Start over',
+  problem: {
+    pickCourse: 'Pick a course.', pickCampus: 'Pick a campus.', nameMissing: 'Give the class a name (up to 100 letters).',
+    codeTooLong: 'Keep the class code to 40 letters or fewer.', noMeetings: 'This schedule makes no meetings. Check the days, time and length.',
+    pickTeacher: 'Pick a teacher.', teacherNotOnCourse: 'This teacher is not on this course. Pick another teacher.',
+    teacherClash: 'The teacher or the room is busy at some meetings. Change the teacher, the room or the time.',
+    timetableNotChecked: 'Wait until the timetable check is done. If it failed, press Check again.',
+  },
+  /** The small line under each filled-in answer, saying where it came from (classWizardDefaults `from`). */
+  from: {
+    changeAny: 'We filled in the usual answers. You can change any of them.',
+    campus: { mostUsed: 'Filled in: the campus most classes use now', none: 'Pick the campus for this class' },
+    schedule: (day: string, time: string, minutes: number) => `Filled in: weekly, from ${day} at ${time}, ${minutes} minutes`,
+    count: {
+      pastClasses: (rounds: number) => rounds === 1 ? 'Filled in: the same number of meetings as the last round of this course'
+        : `Filled in: the number of meetings most past rounds of this course used (${rounds} rounds)`,
+      standard: (n: number) => `Filled in: ${n} meetings. This course has no past classes yet.`,
+    },
+    teacher: {
+      free: 'Filled in: the first teacher who is free at every meeting',
+      checking: 'Checking who is free…',
+      notChecked: 'Could not check who is free. Pick a teacher yourself, then press Check again.',
+      adminFree: 'Only a teacher who is also an admin is free at every meeting. Pick them, or change the day or time.',
+      noneFree: 'No teacher is free at every meeting. Pick one, then change the day or time, or add a day off where it clashes.',
+      pickCourse: 'Pick a course first. Then we show the teachers who can teach it.',
+    },
+  },
+  /** Why Create made nothing (create_class_with_meetings created:false), and notes after it worked (warnings). */
+  createIssue: {
+    title: 'The class was not created. Nothing was saved.',
+    fixThen: 'Fix the lines below, then press Create class again.',
+    meeting: (n: number) => `Meeting ${n}`,
+    meetingLine: (n: number, text: string) => `Meeting ${n}: ${text}`,
+    reasons: {
+      'teacher-unavailable': 'This teacher cannot take classes right now. Pick another teacher.',
+      'teacher-ineligible': 'This teacher is not on this course. Pick another teacher.',
+      'course-unavailable': 'This course is closed now. Pick another course.',
+      'room-unavailable': 'This room is closed now. Pick another room, or no room.',
+      'code-taken': 'Another class already uses this code. Type a different code, or leave it empty.',
+      cutover: 'This meeting is before the date this system started keeping timetables. Pick a later first day.',
+      'pay-locked': "Teacher pay for this meeting's date is already closed. Pick a later first day, or ask the owner.",
+      'teacher-conflict': 'The teacher already has a class at this time. Pick another teacher, or change the day or time.',
+      'room-conflict': 'The room is already in use at this time. Pick another room or no room, or change the time.',
+      'batch-teacher': 'Two meetings in this plan overlap, so the teacher would be in both. Make the break between meetings longer, or change one of the times.',
+      'batch-room': 'Two meetings in this plan use the same room at the same time. Change one of the times, or pick no room.',
+      other: 'Something in this plan could not be saved. Check it and press Create class again. If it still fails, tell the owner.',
+    } satisfies Record<WizardCreateReason, string>,
+    notesTitle: 'Class created. Please note:',
+    notes: {
+      travel: 'The teacher has a class at another campus within 2 hours of this meeting and may not get there in time. Check with the teacher.',
+      'branch-unknown': "The teacher has another class near this time with no campus set, so we could not check travel time. Set that class's campus.",
+      other: 'Please check this meeting in the class.',
+    } satisfies Record<WizardCreateNote, string>,
+  },
+  otherCampus: 'Another campus', otherCampusName: 'Campus name',
+  /** Screen words (P4 screen). */
+  loading: 'Loading courses and teachers…',
+  catalogFailed: 'Could not load the courses. Check your internet, then try again.', retry: 'Try again',
+  stepsLabel: 'Setup steps', stepState: { done: 'done', now: 'you are here', ahead: 'not yet' },
+  /** Kit pieces (P4 finish): the picker button beside each date box, and the "Change" link's full name per summary row. */
+  pickDate: 'Pick a date', changeRow: (label: string) => `Change: ${label}`,
+  stepTitle: (n: number, title: string) => `Step ${n} of 4: ${title}`,
+  stepReady: 'All set for the next step.',
+  // Schedule step: the footer names the count and the first day, so a short laptop that hides the boxes still shows the
+  // plan. Short on purpose: a longer line pushed Back/Next to a second row (TH at 110%) and took 4 lines on a phone.
+  scheduleReady: (count: string, first: string, one: boolean) => one ? `All set: ${count}, ${first}` : `All set: ${count} from ${first}`,
+  stepFix: (n: number) => n === 1 ? '1 thing to fix before you go on' : `${n} things to fix before you go on`,
+  courseTeachers: { some: 'Only its own teachers', any: 'Any teacher can teach it' },
+  slotDay: 'Day', dayOffDate: 'Date with no class',
+  perDayTimes: (times: string) => `Start times each day: ${times}`,
+  planList: 'The meetings', planMore: (n: number) => `and ${n} more`,
+  planColumns: { day: 'Day', time: 'Starts', length: 'Length' },
+  // The − and + beside a count box are named for the box they change ("One fewer: Number of meetings").
+  countLess: (label: string) => `One fewer: ${label}`, countMore: (label: string) => `One more: ${label}`,
+  createReady: 'Everything is checked. Press Create class.',
+  createFailed: 'The class was not created. Nothing was saved. Check your internet, then press Create class again.',
+  createPlanInvalid: 'Some days or times in this plan do not work. Nothing was saved. Go back to Schedule and check the days and times.',
+  createUncertain: 'We could not confirm the class was created. Wait a moment, then press Create class again; it will not make a second class.',
+};

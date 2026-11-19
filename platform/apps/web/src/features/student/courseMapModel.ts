@@ -1,6 +1,6 @@
 // Pure course-map logic (no React, no network) so it can be unit tested.
 import { CONTENT_VERSION as luauVersion, lessonSlugs as luauSlugs } from '@algorithmics/luau/catalog';
-import { POSN_CONTENT_VERSION as posnVersion, lessonSlugs as posnSlugs } from '@algorithmics/posn/catalog';
+import { POSN_CONTENT_VERSION as posnVersion, lessonSlugs as posnSlugs, SUPPLIED_SCRATCH_COURSE, SUPPLIED_SCRATCH_VERSION, suppliedScratchSlugs } from '@algorithmics/posn/catalog';
 
 type Text = Record<string, string>;
 export type LessonState = 'mastered' | 'completed' | 'current' | 'ready' | 'locked';
@@ -57,6 +57,7 @@ const shipped: Record<string, { version: string; slugs: ReadonlySet<string> }> =
   'hkico-python': { version: posnVersion, slugs: posnSlugs },
   'hkico-blockly': { version: posnVersion, slugs: posnSlugs },
   'hkico-scratch': { version: posnVersion, slugs: posnSlugs },
+  [SUPPLIED_SCRATCH_COURSE]: { version: SUPPLIED_SCRATCH_VERSION, slugs: suppliedScratchSlugs },
 };
 export const isPlayable = (row: Pick<MapRow, 'course_slug' | 'slug' | 'content_version'>) => {
   const course = shipped[row.course_slug];
@@ -183,6 +184,19 @@ export function withClass(params: URLSearchParams, classId: string) {
 export function finishScope(map: Pick<CourseMap, 'lessons' | 'byClass'>, classId: string, finishedId: string) {
   const own = classId ? map.byClass.get(classId) : undefined;
   return own?.some(lesson => lesson.id === finishedId) ? { lessons: own, classId } : { lessons: map.lessons, classId: '' };
+}
+
+/**
+ * The class a full test (restricted lesson) asks for (Relief 18 Nov 22:55, OWNER APPROVAL 23:01): the class in the link
+ * (?class=) when there is one; else the one class on the student's course map that holds this lesson, because a student
+ * with one class gets links with no ?class=. Two or more classes holding it, none, or a failed map: '' (the closed card),
+ * never a guess. undefined while the map is still loading. The server (authorize_restricted_lesson) stays the real check.
+ */
+export function restrictedClass(picked: string, lessonId: string, map: Pick<CourseMap, 'byClass'> | undefined, failed = false): string | undefined {
+  if (picked) return picked;
+  if (!map) return failed ? '' : undefined;
+  const holders = [...map.byClass].filter(([, lessons]) => lessons.some(lesson => lesson.id === lessonId)).map(([classId]) => classId);
+  return holders.length === 1 ? holders[0]! : '';
 }
 
 /** Links that keep the class picked on the course map, so a lesson's next step stays in that class. */

@@ -7,7 +7,7 @@ import type { StepRescue } from '../PyStepsPlayer.tsx';
 
 export type DraftRun = { out: string; error: string | null };
 /** marked (O14): a pick or typed step's answer from "Show me how", marked on screen until the child picks it and Checks. */
-export type DraftAnswer = { answer: string; correct: boolean; awarded: number; run?: DraftRun; shown?: boolean; marked?: string; rescue?: StepRescue; cases?: { passed: number; total: number } };
+export type DraftAnswer = { answer: string; correct: boolean; awarded: number; unchecked?: true; run?: DraftRun; shown?: boolean; marked?: string; rescue?: StepRescue; cases?: { passed: number; total: number } };
 /** A code step's last Run (first example's input): how it ended, the screen, Python's error and its line; starter: a fix
  * step's starter as given (shown as "wrong first" again on a visit). */
 export type DraftLast = { kind: 'ok' | 'error' | 'stepCap' | 'timeout'; out: string; error: string | null; line: number | null; starter?: boolean };
@@ -44,6 +44,7 @@ const rescue = (value: unknown): StepRescue | undefined => {
 const answer = (value: unknown): DraftAnswer | undefined => {
   if (!record(value) || !str(value.answer) || typeof value.correct !== 'boolean') return undefined;
   const kept: DraftAnswer = { answer: value.answer, correct: value.correct, awarded: typeof value.awarded === 'number' && Number.isFinite(value.awarded) ? value.awarded : 0 };
+  if (value.unchecked === true) { kept.unchecked = true; kept.correct = false; kept.awarded = 0; return kept; }
   const ran = run(value.run); if (ran) kept.run = ran;
   if (value.shown === true) kept.shown = true;
   if (value.shown === true && str(value.marked)) kept.marked = cut(value.marked, OUT_MAX);

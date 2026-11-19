@@ -80,8 +80,15 @@ describe('the focus ring in the theme’s primary', () => {
       // Focus targets of the skip link and the page heading, not controls.
       'apps/web/src/app.css: main → none',
       'apps/web/src/features/shell/platform-shell.css: .app-content:focus → none',
+      // P3 /invite: the step heading takes programmatic focus (tabindex -1), not a control. The primary action and
+      // focusable Coming soon switch use Lantern Isles' shared ink-ring tokens, as lantern.css does above.
+      'apps/web/src/features/parent-invite/parent-invite.css: .pi-main .pi-title:focus → none',
+      'apps/web/src/features/parent-invite/parent-invite.css: .pi-primary:focus-visible → var(--focus-width) var(--color-focus)',
+      'apps/web/src/features/parent-invite/parent-invite.css: .pi-switch:focus-visible → var(--focus-width) var(--color-focus)',
       // The opened unit's heading, focused by the page when a unit opens (tabindex -1), not a control.
       'apps/web/src/features/student/chart/chart.css: .course-map-unit #unit-heading:focus → none',
+      // The staff password page's heading, focused on load and after Save (tabindex -1; Relief 19 Nov D7).
+      'apps/web/src/features/auth/auth.css: html body .staff-password-page h1[tabindex="-1"]:focus → none',
       // The registration page's heading, focused when the form turns into the thank-you or the closed notice (tabindex -1).
       'apps/web/src/features/registration/registration.css: .registration-page h1:focus → none',
       // The saved class setups' heading, focused after a setup is deleted (tabindex -1); :focus-visible keeps the primary ring.
@@ -96,6 +103,10 @@ describe('the focus ring in the theme’s primary', () => {
       'courses/posn/src/lesson-rework.css: html[data-lesson-layout=rework] .py-player:not(#rw) [data-look-ring] → #ea580c',
       // REWORK (Relief 31 Oct 07:02): the step's heading, focused when a step opens (tabindex -1), not a control.
       'courses/posn/src/lesson-rework.css: html[data-lesson-layout=rework] .py-player .py-heading>h2:focus:not(#rw) → none',
+      // Scored full test (Relief 19 Nov item 6): the result page's heading, focused when the summary opens (tabindex -1), not a control.
+      'courses/posn/src/pysteps.css: .py-player[data-test] .py-test-result>h2:focus → none',
+      // Self-score 19 Nov round 6: a lesson's done heading, focused when the done page opens (tabindex -1), not a control.
+      'courses/posn/src/pysteps.css: .py-player .py-done>h2[tabindex="-1"]:focus → none',
       // Two staff views, which always show the light default theme.
       'apps/web/src/features/operations/extra-withdrawal.css: .extra-withdrawal [role="alert"]:focus-visible → var(--accent)',
       'apps/web/src/features/operations/reports.css: .report-review-context a:focus-visible → currentColor',

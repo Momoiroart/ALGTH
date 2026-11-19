@@ -12,6 +12,7 @@ import { cue, type LearningEvidence } from '@algorithmics/course-sdk';
 import { POSN_CONTENT_VERSION } from './catalog.ts';
 import { fill } from './trace-core.ts';
 import { ChoiceCard, choiceAnswer, paperCards } from './components/ChoiceCard.tsx';
+import { QuestionMedia } from './components/QuestionMedia.tsx';
 import { IntroCard } from './components/IntroCard.tsx';
 import { CodeBlock, LineRunner, type LineRunnerHandle } from './components/LineRunner.tsx';
 import { OrderLines } from './components/OrderLines.tsx';
@@ -19,7 +20,7 @@ import { actorBeat, actorKey, SceneBeat, sceneBeat, signLabel } from './componen
 import { OutputConsole } from './components/OutputConsole.tsx';
 import { Prose, ProseContext } from './components/Prose.tsx';
 import { LessonMap } from './components/LessonMap.tsx';
-import { Check as CheckMark, ChevronLeft, ChevronRight, ClipboardList, CodeXml, Lightbulb, Lock, Play, RotateCcw, Star } from 'lucide-react';
+import { Check as CheckMark, ChevronLeft, ChevronRight, CircleDashed, CircleSlash, ClipboardList, CodeXml, ImageOff, Lightbulb, Lock, Minus, Play, RotateCcw, Star, X } from 'lucide-react';
 import { TRAY_ANCHOR, VerdictTray } from './components/VerdictTray.tsx';
 import { PartyPaper } from './components/PartyPaper.tsx';
 import { PyReview } from './components/PyReview.tsx';
@@ -43,7 +44,7 @@ import { trekBeat, trekLayout, type TrekAnchor } from './pysteps/trekBeat.ts';
 import { pyAnswerIntros } from './pysteps/intros.ts';
 import { pyCodeIntros } from './pycode/intros.ts';
 import { pyPrograms, pyRunners, type PyProgram } from './pysteps/lessons.ts';
-import type { PyLook, PyPhase, PyRunnerStep, PyStep, PyStepsLesson } from './pysteps/types.ts';
+import type { PyLook, PyPhase, PyRunnerStep, PyStep, PyStepsLesson, TestMarking, TestState } from './pysteps/types.ts';
 import type { SpriteRun } from './blocks/sprite.ts';
 import { worldOf } from './blocks/world.ts';
 import type { BlockProgram } from './blocks/run.ts';
@@ -64,9 +65,9 @@ import './lesson-rework.css';
 import './lesson-rework-motion.css';
 // C2: the island's heading rules for a code step's story line (HkicoStage itself stays lazy).
 import './pysteps/hkico-stage.css';
-import { ActionDock, DockButton, LessonStepper, LessonWorkspace, LookupGame, SideTray, Skeleton, StageFrame, StepHeading, TaskBrief, VariableWatch, ZonePanel } from '@algorithmics/ui';
+import { ActionDock, DockButton, LessonStepper, LessonWorkspace, LookupGame, Phrases, SideTray, Skeleton, StageFrame, StepHeading, TaskBrief, TaskParts, VariableWatch, ZonePanel } from '@algorithmics/ui';
 import { logbookCopy, logbookRounds, pongSprite } from './pysteps/games/logbookFirst.ts';
-import { nextCheck, noCheck, stageReact } from './pysteps/stageReact';
+import { heardCheck, nextCheck, noCheck, stageReact } from './pysteps/stageReact';
 import type { LastCheck } from './pysteps/stageReact';
 import '@algorithmics/ui/lesson-flow.css';
 import './pysteps/lessonFlow.css';
@@ -87,6 +88,13 @@ const HOLD_RUN_MS = 1500;
 /** F1: from here a code step puts the editor and the run in the centre and the task, hints and Wun in a side rail
  * (pysteps.css, the same width). */
 export const CODE_RAIL = '(min-width: 1024px)';
+/** Relief 19 Nov 18:07 M1: under 1024 the app's top bar sticks to the top (D5), so a header the player places at the top
+ * of the screen goes 8 px under the bar, not under the bar's cover ("Your score" was cut at 768). 0 when the bar scrolls. */
+export const barCover = () => {
+  const bar = typeof document === 'undefined' || typeof document.querySelector !== 'function' ? null : document.querySelector<HTMLElement>('.app-topbar');
+  if (!bar || typeof getComputedStyle !== 'function' || !/sticky|fixed/.test(getComputedStyle(bar).position)) return 0;
+  return Math.max(0, bar.getBoundingClientRect().bottom);
+};
 /** I1: from here a code step's game panel holds the 3D meadow (pysteps.css gives it the height; shorter keeps flat Wun). */
 export const CODE_SCENE = '(min-width: 1024px) and (min-height: 761px)';
 /** The lesson flow's three zones side by side (lesson-shell.css): from here a guess or answer step's cards sit in the
@@ -94,6 +102,8 @@ export const CODE_SCENE = '(min-width: 1024px) and (min-height: 761px)';
  *  (Relief 14 Nov P1 re-gate #2: a looked-back Guess hid every card under "More below" at 1440 and the second row at
  *  1920). Shorter screens keep the cards in the scrolling body, so the step never shrinks to a sliver. */
 export const PIN_ANSWER = '(min-width: 1280px) and (min-height: 700px)';
+/** The full test's Try it playground opens in the page from here (narrower zones keep the "Try it freely" button). */
+export const TRY_INLINE = '(min-width: 1600px) and (min-height: 1000px)';
 const NO_NOTES: ReadonlySet<string> = new Set();
 // The editor and Pyodide: their own lazy chunk (scripts/check-lesson-chunks.mjs proves the trace chunk never reaches them).
 const CodeTask = lazy(() => import('./pycode/CodeTask.tsx').then(module => ({ default: module.CodeTask })));
@@ -107,6 +117,8 @@ const savedBlocks = (code: string) => { try { return JSON.parse(code) as BlockPr
 // A Blockly lesson's blocks as a picture: Blockly is its own lazy chunk, so Python lessons never load it.
 const BlockView = lazy(() => import('./blocks/BlockView.tsx').then(module => ({ default: module.BlockView })));
 // A Scratch lesson's stage once its run is seen: where the sprite stopped and what its pen drew.
+// Scored tests (Owner 18 Nov): the lesson's own free workspace under the question's picture, to try the topic; it marks and saves nothing.
+const BlockSandbox = lazy(() => import('./blocks/engine.tsx').then(module => ({ default: module.BlockSandbox })));
 const SpriteStage = lazy(() => import('./blocks/SpriteStage.tsx').then(module => ({ default: module.SpriteStage })));
 const HkicoStage = lazy(() => import('./pysteps/HkicoStage.tsx').then(module => ({ default: module.HkicoStage })));
 /** A chunk that fails to load (offline) says so instead of blanking the lesson. */
@@ -124,9 +136,22 @@ const stepView = (step: PyStep | undefined, saved: Saved, past = false) => {
   const picked = new Set(was && step?.ask.kind === 'choice' ? was.answer.split(',').filter(Boolean) : []);
   const typed = was && step?.ask.kind === 'console' ? was.answer : '';
   // O14: an answer shown and not yet picked (answer '') has no verdict: the step waits for the child's Check.
-  const keep = !!was && !!step && !(was.marked !== undefined && !was.correct && !was.answer) && (past || (!(was.correct && step.phase === 'challenge') && (step.ask.kind !== 'code' || was.correct)));
+  const keep = !!was && !was.unchecked && !!step && step.assessment !== 'withheld' && !(was.marked !== undefined && !was.correct && !was.answer) && (past || (!(was.correct && step.phase === 'challenge') && (step.ask.kind !== 'code' || was.correct)));
   const verdict: StepVerdict | null = keep ? { correct: was.correct, awarded: was.correct ? was.awarded : 0, tries: wrong, run: was.run ?? null, rescue: past ? undefined : was.rescue } : null;
-  return { picked, typed, verdict, wrong, shown: !!was?.shown, runnerAt: 0 };
+  // Withheld questions retain the learner's pick, never a stale saved answer-reveal flag.
+  return { picked, typed, verdict, wrong, shown: step?.assessment !== 'withheld' && !!was?.shown, runnerAt: 0 };
+};
+/** A scored test's locked choices by question number (step index + 1), from the server's state. */
+/** `correct` null: the question is locked but not marked (OWNER APPROVAL 06:41, Set 7 Q8 and Q9): no right or wrong, no count. */
+type Locks = ReadonlyMap<number, { choice: string; correct: boolean | null }>;
+export const lockedOf = (state: TestState | undefined): Locks => new Map((state?.answers ?? []).map(each => [each.step, { choice: each.choice, correct: each.correct }]));
+/** Step `index` as a scored test shows it: a locked question comes back with its locked choice picked and marked (an
+ * unmarked one picked, with no verdict); in a marked round, a question never locked comes back blank (a pick left unchecked
+ * was not counted). */
+export const lockView = (index: number, view: ReturnType<typeof stepView>, locks: Locks, marked = false): ReturnType<typeof stepView> => {
+  const lock = locks.get(index + 1);
+  if (lock) return { ...view, picked: new Set([lock.choice]), verdict: lock.correct === null ? null : { correct: lock.correct, awarded: 0, tries: 1 } };
+  return marked ? { ...view, picked: new Set(), verdict: null } : view;
 };
 /** The phases this lesson has, in order: the bar shows these, then Done (a lesson without a Fix step shows no Fix). */
 export const lessonPhases = (lesson: PyStepsLesson) => PHASES.filter(phase => lesson.steps.some(step => step.phase === phase));
@@ -178,6 +203,9 @@ export interface PyStepsPlayerProps {
   onCaseInputs?: (step: string) => Promise<readonly PyCaseInput[]>;
   /** A code step's server check (LessonPage: check_code_cases with the step): every case's output, judged on the server. */
   onCheckCases?: (step: string, code: string, outputs: readonly PyCaseOutput[]) => Promise<PyCheckResult>;
+  /** Scored full tests (OWNER APPROVAL 18 Nov 23:12): the server's marking. A choice is locked and marked once checked
+   * (or on Next), and the last page marks the whole test and shows the score. Absent: the test stays unscored. */
+  marking?: TestMarking;
 }
 
 /** HKICO R2.1: a block step's height (px): the window under the player's top on the page, less the page's room below it. */
@@ -205,6 +233,15 @@ export const pyBelow = (player: Element) => {
 
 export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const { lesson, locale } = props; const t = pyCopy[locale];
+  const fullTest = lesson.navigation === 'full-test';
+  // Scored full tests (OWNER APPROVAL 18 Nov 23:12): the server's marking, only when it covers every question. Question n
+  // is step n; a locked choice comes back picked and marked, and can never be changed in this round.
+  // Relief 19 Nov item 1: a key may leave questions unmarked, so the question count (not the marked total) must match.
+  const marking = fullTest && props.marking && props.marking.state.questions === lesson.steps.length ? props.marking : undefined;
+  const scored = !!marking;
+  // A scored answer is locked, so Pong never invites another try at it.
+  const sayWrong = scored ? t.test.sayLocked : t.sayWrong;
+  const notYet = scored ? t.test.notRight : t.notYet;
   const programs = pyPrograms[lesson.id] ?? {}; const runners = pyRunners[lesson.id] ?? {};
   // E1: a visit opens where the child was (resumeAt), with that step as the draft left it.
   const [first] = useState(() => {
@@ -213,8 +250,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     // server, tells: retry_started_at stays set after a retry round is passed.
     const draft = readDraft(props.initialCode ?? '');
     const roundOpen = !!draft.prev && lesson.steps.some(each => each.phase === 'challenge' && !draft.answers[each.id]?.correct);
-    const index = props.initialCompleted && !roundOpen ? lesson.steps.length : resumeAt(lesson.steps, draft);
-    return { draft, index, view: stepView(lesson.steps[index], draft) };
+    const wanted = lesson.steps.findIndex(each => each.id === draft.at);
+    const index = fullTest ? (draft.at === `${lesson.id}:summary` || marking?.state.finished ? lesson.steps.length : Math.max(0, wanted)) : props.initialCompleted && !roundOpen ? lesson.steps.length : resumeAt(lesson.steps, draft);
+    return { draft, index, view: lockView(index, stepView(lesson.steps[index], draft), lockedOf(marking?.state), !!marking?.state.finished) };
   });
   const [saved, setSaved] = useState<Saved>(first.draft);
   // The latest draft and step, for saves that land after an await (a slow Run, a server check): they change what is there
@@ -234,6 +272,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [hints, setHints] = useState(props.initialHints ?? 0); const [revealed, setRevealed] = useState(!!props.initialAnswerRevealed);
   const [saving, setSaving] = useState(false); const [saveError, setSaveError] = useState(false);
   const [cheer, setCheer] = useState(0);
+  // A scored test: the server's round (its score once marked) and this round's locked choices (lockedRef: after an await).
+  const [testState, setTestState] = useState<TestState | undefined>(marking?.state);
+  const [locked, setLocked] = useState<Locks>(() => lockedOf(marking?.state)); const lockedRef = useRef(locked);
+  const setLocks = (next: Locks) => { lockedRef.current = next; setLocked(next); };
+  // The server said the test is not open any more (42501): nothing more can be locked or marked, and the screen says so.
+  const [closed, setClosedState] = useState(false); const closedRef = useRef(false);
+  const setClosed = (next: boolean) => { closedRef.current = next; setClosedState(next); };
+  const unmarked = new Set(testState?.unmarked ?? []);
   // Wrong tries on the step on screen (reset on a new step): from the 2nd, the nudge and the rescue (the Owner 10:48; §4).
   const [wrong, setWrong] = useState(first.view.wrong);
   // The answer was shown on this step ("Show me how").
@@ -274,11 +320,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // Where "See my last round" was turned on, so turning it off from the Done card comes back to Done.
   const roundFrom = useRef(0);
   const step = lesson.steps[view]; const done = view >= lesson.steps.length; const finished = at >= lesson.steps.length;
-  const past = prevView || (view < at && !live); const review = past && !prevView; const token = viewToken.current;
+  // A marked round is read-only: every question stays as it was (a blank one stays blank) until "Start a new round".
+  const roundDone = scored && !!testState?.finished;
+  const lockedNow = scored && !done ? locked.get(view + 1) : undefined; const frozen = !!lockedNow || roundDone;
+  const past = !fullTest && (prevView || (view < at && !live)); const review = past && !prevView; const token = viewToken.current;
   // What a past step shows: this round's answers, or the last round's.
   const shownDraft: Saved = prevView && saved.prev ? { ...emptyDraft(), answers: saved.prev.answers, code: saved.prev.code } : saved;
   const learner = (props.learnerName ?? '').trim();
-  const prose = useMemo(() => ({ locale, words: null, learner }), [locale, learner]);
+  const prose = useMemo(() => ({ locale, words: null, learner, exam: fullTest }), [locale, learner, fullTest]);
   const id = `py-${lesson.id}`;
   const verdictRef = useRef<HTMLDivElement>(null); const headingRef = useRef<HTMLHeadingElement>(null); const moved = useRef(false);
   // A verdict restored on opening is not news: focus stays put.
@@ -286,7 +335,15 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // A new step on screen (Next, Back, the bar, Back to where I was, Practise again) takes focus to its heading, so the
   // keyboard never falls back to the page (#9).
   // The last-round toggle also moves focus there, even on the same step (after the verdict effect, so it wins).
-  useEffect(() => { if (moved.current) headingRef.current?.focus(); moved.current = true; }, [view, prevView]);
+  // Self-score 19 Nov (round 6): in a full test the heading sits under the picture on a phone, and focusing it scrolled the
+  // page 38 px at 360, so the picture's zone head ran under the sticky bar. A new question starts at its top instead.
+  useEffect(() => {
+    if (!moved.current) { moved.current = true; return; }
+    const heading = headingRef.current; if (!heading) return;
+    if (!fullTest) { heading.focus(); return; }
+    heading.focus({ preventScroll: true });
+    if (typeof window.scrollTo === 'function') window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [view, prevView, fullTest]);
   const taskRef = useRef<HTMLDivElement>(null);
   // "Answer again" leaves the page, so focus goes to the task it opened.
   useEffect(() => { if (again) taskRef.current?.focus(); }, [again]);
@@ -313,13 +370,13 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const rework = layout === 'rework';
   // The lesson map (round 2): each phase with its question count, the one on screen outlined with "q/n", ★ on the Challenge.
   const viewedPhase = done ? -1 : phases.indexOf(step!.phase);
-  const final = lesson.id.endsWith('-final');
+  const final = fullTest || lesson.id.endsWith('-final');
   const mapItems = final
-    ? lesson.steps.map((each, i) => ({ name: fill(t.mapQ, { n: i + 1 }), count: 1, done: finished || (i < at && rightNow(each)), reach: i <= at || rightNow(each) || rightPrev(each), star: each.phase === 'challenge' }))
+    ? lesson.steps.map((each, i) => ({ name: fill(t.mapQ, { n: i + 1 }), count: 1, done: !fullTest && (finished || (i < at && rightNow(each))), reach: fullTest || i <= at || rightNow(each) || rightPrev(each), star: !fullTest && each.phase === 'challenge' }))
     : phases.map((phase, i) => ({ name: rework ? reworkCopy[locale].pill[phase] : t.phase[phase], count: lesson.steps.filter(each => each.phase === phase).length, done: doneBar[i]!, reach: reachBar[i]!, star: phase === 'challenge' }));
   // A phase's steps need not sit together (Learn, Practise, Learn): count this phase's steps up to the one on screen.
   const mapQ = done ? 0 : final ? 1 : lesson.steps.slice(0, view + 1).filter(each => each.phase === step!.phase).length;
-  const mapLine = done ? t.doneStep : final ? fill(t.mapLineFinal, { n: view + 1, total: lesson.steps.length })
+  const mapLine = done ? (fullTest ? t.test.summaryTitle : t.doneStep) : final ? fill(t.mapLineFinal, { n: view + 1, total: lesson.steps.length })
     : fill(t.mapLine, { n: viewedPhase + 1, total: phases.length, name: t.phase[step!.phase], q: mapQ, k: mapItems[viewedPhase]!.count });
   const isCode = step?.ask.kind === 'code';
   const StepTask = lesson.language === 'python' ? CodeTask : BlockCodeTask[lesson.language];
@@ -343,7 +400,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const blocks = lesson.language !== 'python' ? lesson.language : undefined;
   // HKICO R1: block lessons move by question. The first question not yet right in round 1 (-1: none, or another round),
   // and whether the question on screen is solved (a challenge once its pass is saved).
-  const frontier = blocks && !saved.prev ? lesson.steps.findIndex(each => !rightNow(each)) : -1;
+  const frontier = !fullTest && blocks && !saved.prev ? lesson.steps.findIndex(each => !rightNow(each)) : -1;
   const solved = step?.phase === 'challenge' ? roundPassed && !!saved.answers[step.id]?.correct : !!verdict?.correct;
   // REVISE (design brief 3): every step lesson's Check sits in the question nav, directly left of Next, so the pair never
   // moves (a Python lesson's too, Relief 21:35 #4: Next on screen at rest); CodeTask puts a code step's Check in the slot.
@@ -372,7 +429,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     // 8 px of air above the step bar. A scroll that leaves the way from where the page was to the last target is the
     // learner's (a scrollbar drag fires none of the events above); a smooth scroll on its way there is ours.
     let from = window.scrollY, to = from;
-    const place = () => { const gap = top.getBoundingClientRect().top - 8; if (user || Math.abs(gap) <= 1) return; from = window.scrollY; to = from + gap; window.scrollTo({ top: to, behavior }); };
+    const place = () => { const gap = top.getBoundingClientRect().top - 8 - barCover(); if (user || Math.abs(gap) <= 1) return; from = window.scrollY; to = from + gap; window.scrollTo({ top: to, behavior }); };
     const moved = () => { const y = window.scrollY; if (touring()) return; if (y < Math.min(from, to) - 1 || y > Math.max(from, to) + 1) user = true; };
     window.addEventListener('scroll', moved, { passive: true });
     place();
@@ -426,10 +483,16 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // Every save names the step on screen (`index`, the next one on Next), so a visit resumes there. A change given as a
   // function is applied to the latest draft (savedRef).
   const persist = (next: Saved | ((latest: Saved) => Saved), nextAttempts = attempts, index = atRef.current) => {
-    const value = { ...(typeof next === 'function' ? next(savedRef.current) : next), at: lesson.steps[index]?.id };
+    const value = { ...(typeof next === 'function' ? next(savedRef.current) : next), at: fullTest && index === lesson.steps.length ? `${lesson.id}:summary` : lesson.steps[index]?.id };
     savedRef.current = value; setSaved(value); props.onProgress?.({ code: serializeDraft(value), attempts: nextAttempts });
   };
   const answerOf = () => (step?.ask.kind === 'console' ? typed : choiceAnswer(picked));
+  const pickAnswer = (next: Set<string>) => {
+    // A locked choice stays (the Owner 18 Nov 23:12: no change after Check or Next); the server refuses a second one too.
+    if (frozen || busy) return;
+    setPicked(next); setVerdict(null);
+    if (fullTest && step) persist(latest => ({ ...latest, answers: { ...latest.answers, [step.id]: { answer: choiceAnswer(next), correct: false, awarded: 0, unchecked: true } } }), attempts, view);
+  };
   const ready = step && (step.ask.kind === 'console' ? typed.trim().length > 0 : picked.size > 0);
 
   const program = step?.program ? programs[step.program] : undefined;
@@ -470,7 +533,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   useEffect(() => {
     const top = lessonTopRef.current;
     if (!panes || !paneAt || !top || typeof window.scrollTo !== 'function' || typeof requestAnimationFrame !== 'function') return;
-    const frame = requestAnimationFrame(() => { const gap = top.getBoundingClientRect().top - 8; if (Math.abs(gap) > 1) window.scrollTo({ top: window.scrollY + gap, behavior: 'auto' }); });
+    const frame = requestAnimationFrame(() => { const gap = top.getBoundingClientRect().top - 8 - barCover(); if (Math.abs(gap) > 1) window.scrollTo({ top: window.scrollY + gap, behavior: 'auto' }); });
     return () => cancelAnimationFrame(frame);
   }, [pane]);
   // H8c m1 (Relief 10 Nov 05:08): on a short phone the folded verdict chip floats over the page's foot, where the "Looking
@@ -510,6 +573,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const withSeen = (...ids: (string | false | undefined)[]) => ({ ...saved, seen: [...seen, ...ids.filter((each): each is string => !!each && !seen.has(each))] });
 
   const pass = async (next: Saved, nextAttempts: number) => {
+    if (fullTest || lesson.steps.some(each => each.assessment === 'withheld')) { setProblem(t.assessmentWithheld); return; }
     const evidence: LearningEvidence<TraceResult> = {
       result: { error: null }, checks: [{ id: `${lesson.id}:challenge`, label: lesson.title, passed: true }], passed: true,
       contentVersion: POSN_CONTENT_VERSION, lessonId: lesson.id, code: serializeDraft({ ...next, at: step?.id }), attempts: nextAttempts, hintsUsed: hints, answerRevealed: revealed, prediction: null,
@@ -519,9 +583,88 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     catch { setSaveError(true); } finally { setSaving(false); }
   };
 
+  // A scored test: lock the pick on screen with the server, which marks it right or wrong (never naming the right choice).
+  // True once this question is locked. A late reply after the screen moved on is kept as a lock, never shown on another step.
+  // The lock on screen: a marked one says right or wrong; an unmarked one (OWNER APPROVAL 06:41) keeps the pick, no verdict.
+  const showLock = (lock: { choice: string; correct: boolean | null }) => {
+    setPicked(new Set([lock.choice]));
+    if (lock.correct === null) { cue('lock'); return; }
+    judge({ correct: lock.correct, awarded: 0, tries: 1 }); cue(lock.correct ? 'fits' : 'look');
+    if (lock.correct) setCheer(count => count + 1); else setWrong(count => count + 1);
+  };
+  // Relief 19 Nov items 3 and 5: after any marking error the screen reads the server's state again, so a lock saved before its
+  // reply was lost shows as locked, a round marked in another window shows as marked, and a closed test says so plainly. The
+  // state read again, or undefined when it could not be read (the test then says to wait and press once more).
+  const recover = async (error: unknown): Promise<TestState | undefined> => {
+    if (!marking) return undefined;
+    let isClosed = error instanceof Error && error.message === 'restricted_closed';
+    if (!isClosed) {
+      try { const state = await marking.reload(); setTestState(state); setLocks(lockedOf(state)); return state; }
+      catch (again) { isClosed = again instanceof Error && again.message === 'restricted_closed'; }
+    }
+    if (isClosed) setClosed(true);
+    return undefined;
+  };
+  const lockStep = async (): Promise<boolean> => {
+    if (!marking || !step || step.ask.kind !== 'choice' || roundDone || closed) return false;
+    const n = view + 1; if (lockedRef.current.has(n)) return true;
+    const choice = choiceAnswer(picked); if (!/^[a-e]$/.test(choice)) return false;
+    const mine = viewToken.current; setBusy(true); setProblem(''); setWelcome(false);
+    try {
+      const answer = await marking.check(n, choice);
+      const lock = { choice: answer.choice, correct: answer.correct };
+      setLocks(new Map(lockedRef.current).set(n, lock));
+      if (mine === viewToken.current) showLock(lock);
+      return true;
+    } catch (error) {
+      const state = await recover(error); const lock = state ? lockedOf(state).get(n) : undefined;
+      if (lock) { if (mine === viewToken.current) showLock(lock); return true; }
+      if (mine === viewToken.current) {
+        if (state?.finished) { openStep(lockView(view, stepView(step, savedRef.current), lockedRef.current, true)); setProblem(t.test.roundOver); }
+        else if (!closedRef.current) setProblem(t.test.markError);
+      }
+      return false;
+    } finally { setBusy(false); }
+  };
+  // The last page of a scored test: a pick not yet checked is locked first, then the server marks the whole round (a question
+  // with no pick counts as not right).
+  const markAll = async () => {
+    if (!marking || busy || testState?.finished || closed) return;
+    setBusy(true); setProblem('');
+    try {
+      for (const [i, each] of lesson.steps.entries()) {
+        const choice = savedRef.current.answers[each.id]?.answer;
+        if (lockedRef.current.has(i + 1) || !choice || !/^[a-e]$/.test(choice)) continue;
+        const answer = await marking.check(i + 1, choice);
+        setLocks(new Map(lockedRef.current).set(i + 1, { choice: answer.choice, correct: answer.correct }));
+      }
+      const state = await marking.finish(); setTestState(state); setLocks(lockedOf(state)); cue('win');
+    } catch (error) {
+      // Marked in another window: the reloaded state shows the score, so nothing more to say.
+      const state = await recover(error); if (!state?.finished && !closedRef.current) setProblem(t.test.markError);
+    } finally { setBusy(false); }
+  };
+  // "Start a new round": the server opens a new round (the best score stays); every choice is open again.
+  const startOver = (state: TestState) => {
+    setTestState(state); setLocks(lockedOf(state));
+    persist(latest => ({ ...latest, answers: {} }), attempts, 0);
+    atRef.current = 0; setAt(0); setView(0); openStep(lockView(0, stepView(lesson.steps[0], savedRef.current), lockedRef.current));
+  };
+  const newRound = async () => {
+    if (!marking || busy || closed) return;
+    setBusy(true); setProblem('');
+    try { startOver(await marking.restart()); } catch (error) {
+      // A new round opened before its reply was lost: the reloaded state is that open round, so start it.
+      const state = await recover(error);
+      if (state && !state.finished) startOver(state); else if (!closedRef.current) setProblem(t.test.markError);
+    } finally { setBusy(false); }
+  };
+
   const check = async () => {
     // A step looked back at is checked only after "Answer again" (Relief's condition 3, 02:11).
+    if (scored) { if (!busy && !frozen) await lockStep(); return; }
     if (!step || !ready || busy || (past && !again)) return;
+    if (step.assessment === 'withheld') { setProblem(t.assessmentWithheld); return; }
     setWelcome(false);
     // Checking before the runner reaches the end is not a try: it says what to do first.
     if (!runnerDone) { setProblem(t.runFirst); return; }
@@ -529,6 +672,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     setBusy(true); setProblem('');
     try {
       const answer = answerOf(); const result = await props.onCheckStep(step.id, answer);
+      if (fullTest && (!result || typeof result.correct !== 'boolean' || !Number.isSafeInteger(result.tries) || result.tries < 1 || result.awarded !== 0 || result.run || result.rescue)) throw new Error('Unexpected test verdict');
       // A shown answer picked and checked is neutral: no right-answer sound (Relief O14 review).
       if (!(result.correct && shown)) cue(result.correct ? 'fits' : 'look');
       // Answering again is practice: nothing is saved, no points are shown (the first award stands), no pass is sent again.
@@ -551,7 +695,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // 26 Oct 16:52): the answer is marked, not filled in; the step waits for the child to pick it (or type it) and Check.
   // shortcut: Next waits on the client only (the server already counts the step right), fine for practice steps.
   const showMe = async () => {
-    if (!step || !props.onRevealStep || busy || past) return;
+    if (fullTest || !step || step.assessment === 'withheld' || !props.onRevealStep || busy || past) return;
     setBusy(true); setProblem('');
     try {
       const result = await props.onRevealStep(step.id); const answer = [...result.answer];
@@ -566,6 +710,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // render it was pressed in). A late practice re-check is dropped; a late check of the current step is saved to that step
   // only, and shows when the child comes back to it (stash), never as a verdict on another step.
   const codeChecked = async (result: PyCheckResult, step: PyStep, fromPast: boolean, token: number) => {
+    if (step.assessment === 'withheld') return;
     setWelcome(false);
     if (fromPast) {
       if (token !== viewToken.current) return;
@@ -599,9 +744,22 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     if (!step || awarded <= 0) return;
     persist(latest => { const was = latest.answers[step.id]; return { ...latest, answers: { ...latest.answers, [step.id]: { ...was, answer: '', correct: !!was?.correct, awarded: (was?.awarded ?? 0) + awarded, shown: true } } }; });
   };
-  const openStep = (view: ReturnType<typeof stepView>) => { setVerdict(view.verdict); setPicked(view.picked); setTyped(view.typed); setWrong(view.wrong); setShown(view.shown); setRunnerAt(view.runnerAt); setHinted(false); setReopen(false); setProblem(''); setBlocked(false); viewToken.current += 1; };
+  const openStep = (view: ReturnType<typeof stepView>) => { setVerdict(view.verdict); setLastCheck(heardCheck); setPicked(view.picked); setTyped(view.typed); setWrong(view.wrong); setShown(view.shown); setRunnerAt(view.runnerAt); setHinted(false); setReopen(false); setProblem(''); setBlocked(false); viewToken.current += 1; };
   // Leaving a step counts its intro and reminder as met, even if 'Got it' was never pressed; the save names the next step.
   const nextStep = () => {
+    if (scored) {
+      if (busy) return;
+      // Next locks a picked choice first (the Owner: no change after Next); if the server cannot mark it, the step stays.
+      // The last Next ("Mark my whole test") goes to the last page, which marks the round.
+      void (async () => {
+        // A closed test (42501) still lets the child move through the questions; nothing is locked or marked any more.
+        if (step && !roundDone && !closedRef.current && picked.size > 0 && !lockedRef.current.has(view + 1) && !(await lockStep())) return;
+        show(view + 1, false);
+        if (view + 1 >= lesson.steps.length && !testState?.finished && !closedRef.current) await markAll();
+      })();
+      return;
+    }
+    if (fullTest) { show(view + 1, false); return; }
     if (past || view < at) { show(view + 1); return; }
     // HKICO R1: a block lesson's Next opens only once this question is solved (the nav's lock rows).
     if (blocks && !solved) return;
@@ -615,6 +773,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     if (frontier !== -1 && !prev && index < lesson.steps.length && index > frontier) index = frontier;
     if (busy || (index === view && prev === prevView)) return;
     setWelcome(false);
+    if (fullTest) {
+      index = Math.max(0, Math.min(index, lesson.steps.length));
+      persist(latest => latest, attempts, index);
+      atRef.current = index; setAt(index); setView(index);
+      setPrevView(false); setAgain(false); setLive(false);
+      openStep(lockView(index, stepView(lesson.steps[index], savedRef.current), scored ? lockedRef.current : new Map(), roundDone));
+      return;
+    }
     // A blocked right challenge comes back unchecked, so it can be checked again once the code steps are right.
     if (view === at && !prevView) stash.current = { picked, typed, verdict: blocked ? null : verdict, wrong, shown, runnerAt };
     // Relief 11:18: going straight to a later step (right in the last round) makes it the furthest step reached; the step
@@ -677,11 +843,13 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   useEffect(() => { if (want3d && !isCode) setRoomy((sceneRef.current?.clientWidth ?? 0) >= MEADOW_MIN_PX); }, [want3d, isCode]);
   // HKICO R1: a shown answer is neutral, not a win: no Right, no cheer pose. O14: every pick or typed step, once the child
   // has picked (or typed) the marked answer and Checked; until then the marks wait (`marked`).
-  const shownTone = shown && !!verdict?.correct && (step?.ask.kind === 'choice' || step?.ask.kind === 'console');
-  const markedText = !past && shown && !verdict?.correct && step ? saved.answers[step.id]?.marked : undefined;
+  const revealAllowed = !!step && step.assessment !== 'withheld';
+  const shownTone = revealAllowed && shown && !!verdict?.correct && (step.ask.kind === 'choice' || step.ask.kind === 'console');
+  const markedText = revealAllowed && !past && shown && !verdict?.correct ? saved.answers[step.id]?.marked : undefined;
   const marked = markedText !== undefined && step?.ask.kind === 'choice' ? new Set(markedText.split(',').filter(Boolean)) : undefined;
+  // Both render paths ignore persisted reveal markers and their awards on withheld questions.
   // Relief O14 review: the points of the round on screen (the last round's in See my last round); none on Answer again.
-  const shownAward = !step || again ? 0 : shownDraft.answers[step.id]?.awarded ?? 0;
+  const shownAward = !revealAllowed || again ? 0 : shownDraft.answers[step.id]?.awarded ?? 0;
   const markedLine = step?.ask.kind === 'console' ? (markedText?.includes('\n') ? t.typeMarked : t.typeMarkedOne) : step?.ask.kind === 'choice' && step.ask.many ? t.tickMarked : t.pickMarked;
   const mood = shownTone ? 'idle' : verdict ? (verdict.correct ? 'fits' : 'look') : 'idle';
   // Owner 19 Oct: the scene acts out each stepped line (SceneBeat over the scene); in a loop the focus moves to the next
@@ -813,7 +981,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // code Check that ends while the pupil looks back waits too). The right verdict on screen counts as seen at once, so
   // Pong walks in the same frame. Arrival is the lesson complete: a passed round, or a finished lesson opened again.
   const rightSeen = trail && step && !prevView && verdict?.correct && !seenRight.has(step.id) ? new Set([...seenRight, step.id]) : seenRight;
-  const trek = trail ? trekState(lesson.steps, saved.answers, roundPassed || (completed && finished), heldSteps(lesson.steps, saved.answers, rightSeen)) : undefined;
+  const trek = trail ? (fullTest ? trekState([], {}, false) : trekState(lesson.steps, saved.answers, roundPassed || (completed && finished), heldSteps(lesson.steps, saved.answers, rightSeen))) : undefined;
   // G1b (Relief 02:03 item 2): one gust per NEW wrong try on the step on screen (trek.ts nextGust); a reload or a return to
   // a step that was already wrong blows none. nextGust is idempotent for the same step and tries, so a repeated render
   // never blows twice.
@@ -839,14 +1007,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const nextLimit = prevView ? lesson.steps.length : at + 1;
   const front = !past && view >= at; const lastStep = view + 1 >= lesson.steps.length;
   // The Owner 30 Oct 20:23: on the last step of a finished lesson, the open tray also goes on to the next lesson.
-  const lessonLink = completed && lastStep ? props.nextLesson : undefined;
+  const lessonLink = !fullTest && completed && lastStep ? props.nextLesson : undefined;
   const navNext = front || view + 1 < nextLimit;
-  const navOpen = front ? solved && !saving && !saveError : navNext && (frontier === -1 || view + 1 <= frontier);
+  const navOpen = fullTest ? !busy : front ? solved && !saving && !saveError : navNext && (frontier === -1 || view + 1 <= frontier);
   // REVISE (brief 3): the bar shows a reason of a few words beside a locked Next; Next is still described by the full one.
-  const navReason = !reviseBar ? undefined : !front ? (navNext && !navOpen ? t.nextLockedShort : undefined)
+  const navReason = fullTest || !reviseBar ? undefined : !front ? (navNext && !navOpen ? t.nextLockedShort : undefined)
     : saving ? t.saving : saveError ? t.saveErrorShort : pendingPass ? t.saveErrorShort : blocked ? t.gatesFirstShort
     : solved ? undefined : markedText !== undefined ? t.pickMarkedShort : t.nextLockedShort;
-  const navWhy = !front ? (navNext && !navOpen ? t.nextLocked : undefined)
+  const navWhy = fullTest ? undefined : !front ? (navNext && !navOpen ? t.nextLocked : undefined)
     : saving ? t.saving : saveError ? t.saveError : pendingPass ? t.savePending : blocked ? (blocks ? t.gatesFirstBlocks : t.gatesFirst)
     : solved ? (lastStep ? t.finishOpen : shown ? t.nextShown : t.nextOpen) : markedText !== undefined ? markedLine : t.nextLocked;
 
@@ -888,10 +1056,15 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // On non-code steps (choice/predict/learn/practise), provide a clear reason to VerdictTray so it renders
   // the data-plain retractable sidebar view (white card, friend avatar in speech bubble, next at foot).
   const stepReason = blocks && verdict
-    ? (why ? (why[locale] ?? why.en) : (verdict.correct ? t.sayRight : ticks ? fill(t.rescueTicks, { x: ticks.right, y: ticks.wrongIds.length + ticks.missing }) : t.sayWrong))
+    ? (why ? (why[locale] ?? why.en) : (verdict.correct ? t.sayRight : ticks ? fill(t.rescueTicks, { x: ticks.right, y: ticks.wrongIds.length + ticks.missing }) : sayWrong))
     : undefined;
   // Wun's line in the scene column: what to do now, or how the check went.
-  const say = !step || isCode || done ? '' : shownTone ? t.sayShown : markedText !== undefined && !verdict ? markedLine : verdict ?(verdict.correct ? t.sayRight : t.sayWrong) : ready ? t.sayPicked : step.phase === 'challenge' ? t.sayHard
+  // A locked question that is not marked has no verdict, so Pong says it is locked instead of asking for Check.
+  // Relief re-gate 19 Nov 22:15 D9: once the test is closed, the stage note and the How to check / Done when rows say so
+  // too, so the child never reads "marked when you press Check" beside "no more answers can be marked".
+  const stageNote = scored && closed ? t.test.closedStageNote : scored ? t.test.scoredStageNote : t.test.stageNote;
+  // A closed test (42501) has no Check any more, so Pong says it is closed instead of asking for Check.
+  const say = !step || isCode || done ? '' : shownTone ? t.sayShown : lockedNow?.correct === null ? t.test.sayLocked : scored && closed && !lockedNow ? t.test.closed :markedText !== undefined && !verdict ? markedLine : verdict ?(verdict.correct ? t.sayRight : sayWrong) : ready ? t.sayPicked : step.phase === 'challenge' ? t.sayHard
     : `${guess === undefined ? '' : `${guess ? t.sayGuessRight : t.sayGuessWrong} `}${step.ask.kind === 'console' ? t.sayType : t.sayPick}`;
   // The mark on the card (round 2): a one-pick card is right or wrong with the verdict; ticked cards are all right on a right
   // Check, and on a wrong one only those the server names in its rescue are marked (it never says which tick is wrong before).
@@ -933,19 +1106,22 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     // like How to check ("pressed Check my answer", not "pressed [Check]"); the numbered steps show it as a chip instead.
     const buttons: Record<string, string> = { [t.check]: kind === 'code' ? f.checkCode2 : f.checkAnswer, [t.runCode]: f.runCode, [t.forward]: f.nextLine };
     const own = (text?: string) => text?.replace(/\{learner\}/g, name).replace(/\[([^\]]+)\]/g, (_, key: string) => buttons[key] ?? key);
-    const have = kind === 'code' ? f.haveCode : kind === 'console' ? f.haveType : step.runner ? f.haveRunner : f.haveChoice;
-    const check = kind === 'code' ? (codeDone ? f.checkDone : f.checkCode) : kind === 'console' ? f.checkType : f.checkChoice;
+    const have = fullTest ? t.test.have : kind === 'code' ? f.haveCode : kind === 'console' ? f.haveType : step.runner ? f.haveRunner : f.haveChoice;
+    const check = scored && closed ? t.test.closedCheck : scored ? t.test.scoredCheck : step.assessment === 'withheld' ? t.test.heldCheck : kind === 'code' ? (codeDone ? f.checkDone : f.checkCode) : kind === 'console' ? f.checkType : f.checkChoice;
     const task = step.task;
-    if (task) return { do: own(task.goal[locale]) ?? f.doFallback, have, doneWhen: own(task.done?.[locale]) ?? f.doneFallback, check, learn: task.why[locale] ?? f.learnFallback };
+    if (task) return { do: own(task.goal[locale]) ?? f.doFallback, have, doneWhen: scored && closed ? t.test.closedDoneWhen : scored ? t.test.scoredDoneWhen : fullTest ? t.test.doneWhen : own(task.done?.[locale]) ?? f.doneFallback, check, learn: task.why[locale] ?? f.learnFallback };
     const lines = (step.prompt[locale] || step.prompt.en || '').split('\n').filter(Boolean);
     if (lines.length >= 5) return { do: own(lines[0])!, have: own(lines[1])!, doneWhen: own(lines[2])!, check: own(lines[3])!, learn: own(lines[4])! };
     return { do: own(lines[0]) ?? f.doFallback, have, doneWhen: f.doneFallback, check, learn: f.learnFallback };
-  }, [step, locale, learner, t, codeDone]);
+  }, [step, locale, learner, t, codeDone, fullTest, scored, closed]);
 
   const taskText = step && <>
+    {/* A scored test marks a withheld question on the server, so it never says "answers are not marked". */}
+    {step.assessment === 'withheld' && !scored && <p role="note">{t.assessmentWithheld}</p>}
+    {layout === 'revise' && <>{step.media && <QuestionMedia media={step.media} locale={locale}/>} {step.additionalMedia?.map(media => <QuestionMedia key={media.src} media={media} locale={locale}/>)}</>}
     {card ? <TaskCard key={`${step.id}-${review}`} task={card} locale={locale} t={t} folded={layout !== 'revise' && (past || !!verdict || (saved.wrong[step.id] ?? 0) > 0 || ranIds.has(step.id))} find={findLook} reveal={revealLook} goalId={`${id}-prompt`}/>
       : workPrompt !== undefined && <p className="py-prompt" id={rework && bandLine !== undefined ? `${id}-prompt-more` : `${id}-prompt`}><Prose text={keepMai(workPrompt)}/></p>}
-    {step.source && <p className="py-source trace-help"><span>{step.source[locale]}</span>{step.phase === 'challenge' && <span className="py-hard"><Star size={16} strokeWidth={2.25} aria-hidden="true"/>{t.hardest}</span>}</p>}
+    {step.source && !fullTest && <p className="py-source trace-help"><span>{step.source[locale]}</span>{step.phase === 'challenge' && <span className="py-hard"><Star size={16} strokeWidth={2.25} aria-hidden="true"/>{t.hardest}</span>}</p>}
   </>;
   // H1 P3 (Relief 16:50): on a wide code step the Welcome back line, the intro card and its reopen link open the Task tab,
   // so the rail reads Wun and the boxes, the step heading, the tab strip, then the open tab, all in view on a first visit.
@@ -953,7 +1129,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const introCard = introFull && step && <IntroCard key={`${step.id}-${intro.id}`} intro={intro} locale={locale} t={t} focus={reopen} onDone={() => { markSeen(intro.id); setReopen(false); }}/>;
   const introAgain = intro && !introFull && !introLine && <button type="button" className="trace-btn py-intro-again" onClick={() => setReopen(true)}><span>{t.introAgain}</span></button>;
   // A choice or typed step's Try again / Check: in the actions row, or (REVISE) directly left of Next in the question nav.
-  const checkControls = step && <>
+  const checkControls = step && step.assessment !== 'withheld' && <>
     {verdict && !verdict.correct && !pendingPass && !isCode && (!past || again) && <button type="button" className="trace-btn primary" disabled={busy} onClick={() => { setVerdict(null); setProblem(''); taskRef.current?.focus(); }}>{t.tryAgain}</button>}
     {!verdict && !pendingPass && !isCode && (!past || again) && <>
       <button type="button" className="trace-btn primary" disabled={!ready || busy} aria-describedby={!ready ? `${id}-why` : undefined} onClick={() => void check()}>{busy ? t.checking : t.check}</button>
@@ -972,6 +1148,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // P1 lesson flow (the Owner's 13 Nov GO): an HKICO step is one reading line with Pong and the result beside it and a dock
   // at the foot. The dock holds ONE main button, in the same place on every step; mainKind says which one it is now.
   const flowOn = isHkico && !done && !!step && layout !== 'revise';
+  // A finished full test keeps the flow's top stepper and the test look, so its score page is the new design, not the old map page.
+  const testDone = isHkico && done && fullTest && layout !== 'revise';
   const f = t.flow;
   useLessonFlowMark(flowOn, layout);
   const flowLines = step && !step.task ? (step.prompt[locale] || step.prompt.en || '').split('\n').filter(Boolean) : [];
@@ -981,6 +1159,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // Nothing left to do on this step: go on, or back to where the learner was, or back a step.
   const onward = navNext ? 'next' : review ? 'now' : view > 0 ? 'back' : 'none';
   const mainKind = !flowOn ? 'none'
+    : fullTest ? 'next'
+    : step.assessment === 'withheld' ? 'none'
     : isCode ? (saveError || pendingPass ? 'save' : codePassed ? onward : 'none')
     : past && !again ? onward
     : saveError || pendingPass ? 'save'
@@ -989,20 +1169,42 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     : !runnerDone ? 'line'
     : 'check';
   // Check is never greyed out: with no answer yet it leads to the answer, and the line beside it says what to do first.
-  const mainButton = mainKind === 'next' ? <DockButton main buttonRef={mainRef} data-testid="hkico-next-task" aria-disabled={!navOpen || undefined} aria-describedby={!navOpen && navWhy ? statusId : undefined} onClick={navOpen ? nextStep : undefined} icon={navOpen ? undefined : <Lock size={20} strokeWidth={2.25}/>} iconEnd={navOpen ? <ChevronRight size={20} strokeWidth={2.25}/> : undefined}>{lastStep ? f.finish : f.nextStep}</DockButton>
+  const mainButton = mainKind === 'next' ? <DockButton main buttonRef={mainRef} data-testid="hkico-next-task" aria-disabled={!navOpen || undefined} aria-describedby={!navOpen && navWhy ? statusId : undefined} onClick={navOpen ? nextStep : undefined} icon={navOpen ? undefined : <Lock size={20} strokeWidth={2.25}/>} iconEnd={navOpen ? <ChevronRight size={20} strokeWidth={2.25}/> : undefined}>{fullTest ? (lastStep ? (scored && !roundDone ? t.test.markAll : t.test.summary) : t.test.next) : lastStep ? f.finish : f.nextStep}</DockButton>
     : mainKind === 'save' ? <DockButton main aria-disabled={saving || undefined} aria-describedby={statusId} onClick={() => { if (!saving) void pass(saved, attempts); }} icon={<RotateCcw size={20} strokeWidth={2.25}/>}>{f.saveAgain}</DockButton>
     : mainKind === 'now' ? <DockButton main onClick={() => show(at, false)}>{t.backToNow}</DockButton>
     : mainKind === 'back' ? <DockButton main onClick={() => show(view - 1)} icon={<ChevronLeft size={20} strokeWidth={2.25}/>}>{f.backStep}</DockButton>
     : mainKind === 'change' ? <DockButton main onClick={() => { setVerdict(null); setProblem(''); taskRef.current?.focus(); }}>{f.changeAnswer}</DockButton>
     : mainKind === 'line' ? <DockButton main onClick={() => runnerRef.current?.next()}>{f.nextLine}</DockButton>
-    : mainKind === 'check' ? <DockButton main aria-disabled={busy || undefined} aria-describedby={!ready ? statusId : undefined} onClick={() => { if (busy) return; if (!ready) { taskRef.current?.focus(); return; } void check(); }}>{busy ? t.checking : f.checkAnswer}</DockButton>
+    : mainKind === 'check' ? <DockButton main data-testid="question-check" aria-disabled={busy || undefined} aria-describedby={!ready ? statusId : undefined} onClick={() => { if (busy) return; if (!ready) { taskRef.current?.focus(); return; } void check(); }}>{busy ? t.checking : f.checkAnswer}</DockButton>
     : null;
   const dockSide = flowOn && step ? <>
+    {scored && !frozen && !closed && <DockButton data-testid="question-check" aria-disabled={!ready || busy || undefined} aria-describedby={!ready ? statusId : undefined} onClick={() => { if (ready && !busy) void check(); }}>{busy ? t.checking : t.test.checkShort}</DockButton>}
+    {fullTest && !scored && step.assessment !== 'withheld' && !verdict?.correct && <DockButton data-testid="question-check" aria-disabled={!ready || busy || undefined} onClick={() => { if (ready && !busy) void check(); }}>{busy ? t.checking : f.checkAnswer}</DockButton>}
     {view > 0 && mainKind !== 'back' && <DockButton aria-disabled={busy || undefined} onClick={() => { if (!busy) show(view - 1); }} icon={<ChevronLeft size={20} strokeWidth={2.25}/>}>{f.backStep}</DockButton>}
     {review && !again && shownDraft.answers[step.id] && <DockButton onClick={answerAgain}>{t.answerAgain}</DockButton>}
-    {!verdict?.correct && !shown && !isCode && !past && wrong >= 3 && canShow(step.phase) && props.onRevealStep && <DockButton aria-disabled={busy || undefined} onClick={() => { if (!busy) void showMe(); }}>{t.showMe}</DockButton>}
+    {!fullTest && step.assessment !== 'withheld' && !verdict?.correct && !shown && !isCode && !past && wrong >= 3 && canShow(step.phase) && props.onRevealStep && <DockButton aria-disabled={busy || undefined} onClick={() => { if (!busy) void showMe(); }}>{t.showMe}</DockButton>}
   </> : undefined;
+  // Scored tests: a checked question says right or wrong and that it is locked; an unchecked one says pick, then check.
+  // One span per line: inside the inline-flex mark, loose Thai phrase runs would each become a flex item and never wrap.
+  const scoredLine = (text: string) => <span className="py-test-line">{locale === 'th' ? <Phrases text={text}/> : text}</span>;
+  // One chip per question: the score page's marks, and (Owner 19 Nov ~12:45 "Test overview in Pong's panel") the overview
+  // under Pong on a wide screen while the test is open. A chip only says what is already locked; nothing before its lock.
+  const markChips = (state: TestState, overview = false) => <ol className="py-test-marks" data-overview={overview || undefined} aria-label={overview ? t.test.overviewLabel : t.test.marksLabel}>{lesson.steps.map((each, i) => {
+    // An unmarked question (OWNER APPROVAL 06:41) says so, locked or not: it is never open, right, wrong or blank.
+    const lock = locked.get(i + 1);
+    const mark = unmarked.has(i + 1) || lock?.correct === null ? 'unmarked' : lock ? (lock.correct ? 'right' : 'wrong') : state.finished ? 'blank' : 'open';
+    const said = mark === 'right' ? t.test.right : mark === 'wrong' ? t.test.wrong : mark === 'blank' ? t.test.blank : mark === 'unmarked' ? t.test.unmarkedMark : t.test.notChecked;
+    const here = overview && i === view;
+    return <li key={each.id} data-mark={mark} data-here={here || undefined}><button type="button" className="trace-btn" aria-current={here ? 'step' : undefined} aria-label={fill(t.test.markSay, { n: i + 1, mark: said })} onClick={() => show(i, false)}>
+      {mark === 'right' ? <CheckMark size={18} strokeWidth={2.25} aria-hidden="true"/> : mark === 'wrong' ? <X size={18} strokeWidth={2.25} aria-hidden="true"/> : mark === 'blank' ? <Minus size={18} strokeWidth={2.25} aria-hidden="true"/> : mark === 'unmarked' ? <CircleSlash size={18} strokeWidth={2.25} aria-hidden="true"/> : <CircleDashed size={18} strokeWidth={2.25} aria-hidden="true"/>}
+      <span>{fill(overview ? t.test.short : t.test.question, { n: i + 1 })}</span>{mark === 'unmarked' && <span className="py-test-chip-note">{t.test.unmarkedShort}</span>}
+    </button></li>;
+  })}</ol>;
   const dockStatus = !flowOn || !step ? undefined
+    : scored ? (lockedNow ? <span className="py-test-mark" data-mark={lockedNow.correct === null ? 'unmarked' : lockedNow.correct ? 'right' : 'wrong'}>{lockedNow.correct === null ? <CircleSlash size={18} strokeWidth={2.25} aria-hidden="true"/> : lockedNow.correct ? <CheckMark size={18} strokeWidth={2.25} aria-hidden="true"/> : <X size={18} strokeWidth={2.25} aria-hidden="true"/>}{scoredLine(lockedNow.correct === null ? t.test.unmarked : lockedNow.correct ? t.test.right : t.test.wrong)}</span>
+      : closed ? <span className="py-test-mark" data-mark="closed" role="alert"><Lock size={18} strokeWidth={2.25} aria-hidden="true"/>{scoredLine(t.test.closed)}</span>
+      : problem ? scoredLine(problem) : roundDone ? scoredLine(t.test.blank) : scoredLine(t.test.lockHint))
+    : step.assessment === 'withheld' ? (locale === 'th' ? <Phrases text={t.assessmentWithheldDock}/> : t.assessmentWithheldDock)
     : !front ? navWhy
     : saving || saveError || pendingPass || blocked || solved ? navWhy
     : isCode || verdict ? undefined
@@ -1069,6 +1271,12 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   }, [flowOn, verdict, view]);
   const [traceFoot, setTraceFoot] = useState<HTMLDivElement | null>(null);
   const pinWide = useMedia(PIN_ANSWER);
+  // Owner 19 Nov 11:55 ("Open Try it under the picture"): on a wide, tall screen the full test's free block playground
+  // sits open under the question picture and fills the reference zone (at 1920x1080 it was over half empty).
+  const tryInline = useMedia(TRY_INLINE);
+  // D2b (Relief 19 Nov 18:07): the inline Try it's Run row goes in the reference zone's foot, so it is in view at first paint.
+  const [tryFoot, setTryFoot] = useState<HTMLDivElement | null>(null);
+  const tryHere = fullTest && tryInline && (lesson.language === 'scratch' || lesson.language === 'blockly');
   // P1 rebuild (mock/t1-lesson.png, t1-lesson-phone.png): the step in three zones. Trace = the program and its line-by-line
   // run (a code step: the child's own editor), the controls at the zone's foot; Task = the step, the five-part card, the
   // answer and the dock with the one main button; Stage = Pong's scene with the result and Next lesson under it.
@@ -1082,7 +1290,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         : program && <>{seenNow ? <LineRunner key={`seen-${step.id}`} code={seenNow.code} steps={seenNow.steps} input={seenNow.input} t={t} onStep={setSeenAt} autoPlay runAll error={seenNow.stopped} kit={{ controls: traceFoot }}/> : !shownBlocks && <CodeBlock code={program.code} label={t.code}/>}{canSee && !seenNow && <button type="button" className="trace-btn py-see-run" aria-disabled={seeing || undefined} onClick={() => void seeItRun()}>{t.seeItRun}</button>}{canSee && !seenNow && <div className="lf-trace-wait"><p className="lf-trace-wait-say"><Play size={24} strokeWidth={2.25} aria-hidden="true"/><span>{fill(f.traceWait, { button: t.seeItRun })}</span></p><div className="lf-trace-preview"><VariableWatch title={t.boxes} vars={[]} empty={t.boxesEmpty}/><div className="py-output"><h3>{t.output}</h3><pre translate="no" lang="en" dir="ltr">{t.noOutput}</pre></div></div></div>}{order && !shownBlocks && <OrderLines code={program.code} t={t}/>}{program.input?.length ? <p className="py-tape-line">{t.input}: {program.input.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</p> : null}</>}
     </div>
   ) : null;
-  const flowCode = flowOn && step && step.ask.kind === 'code' ? (
+  const flowCode = flowOn && step && step.assessment !== 'withheld' && step.ask.kind === 'code' ? (
     <div className="lf-answer lf-code">
       {prevView ? (lesson.language === 'python' ? <CodeBlock code={shownDraft.code[step.id] ?? step.ask.starter} label={t.code}/>
         : <Suspense fallback={null}>{savedBlocks(shownDraft.code[step.id] ?? step.ask.starter) && <BlockView program={savedBlocks(shownDraft.code[step.id] ?? step.ask.starter)!} look={lesson.language} label={t.code}/>}</Suspense>)
@@ -1098,14 +1306,28 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         </TaskBoundary>}
     </div>
   ) : null;
-  const traceZone = flowOn && step && (flowProgram || flowCode) ? (
-    <ZonePanel id={`${id}-trace`} title={flowCode && !flowProgram ? f.codeZone : f.traceZone} icon={<CodeXml size={20} strokeWidth={2.25}/>} meta={traceAtLine} more={f.moreBelow}
-      footer={traceRuns || flowCode ? <div ref={setTraceFoot} className="lf-trace-foot"/> : undefined}>
+  const flowMedia = step && (step.media || step.additionalMedia?.length) ? <>
+    {step.media && <QuestionMedia media={step.media} locale={locale}/>}
+    {step.additionalMedia?.map(media => <QuestionMedia key={media.src} media={media} locale={locale}/>)}
+  </> : null;
+  const traceZone = flowOn && step && (flowProgram || flowCode || flowMedia || fullTest) ? (
+    <ZonePanel id={`${id}-trace`} title={fullTest ? t.test.reference : flowCode && !flowProgram ? f.codeZone : f.traceZone} icon={<CodeXml size={20} strokeWidth={2.25}/>} meta={traceAtLine} more={f.moreBelow}
+      footer={traceRuns || flowCode ? <div ref={setTraceFoot} className="lf-trace-foot"/> : tryHere ? <div ref={setTryFoot} className="py-test-try-foot"/> : undefined}>
+      {flowMedia}
+      {/* R3 (Relief 18 Nov 12:48): a question with no picture shows a centred empty state that fills the zone, not one line
+          over an empty column. */}
+      {fullTest && !flowMedia && <div className="py-test-empty"><ImageOff size={32} strokeWidth={2.25} aria-hidden="true"/><p>{locale === 'th' ? <Phrases text={t.test.noImage}/> : t.test.noImage}</p></div>}
+      {fullTest && (lesson.language === 'scratch' || lesson.language === 'blockly') && <div className="py-test-try" data-testid="test-try">
+        <p>{locale === 'th' ? <Phrases text={t.test.tryIt}/> : t.test.tryIt}</p>
+        <Suspense fallback={null}><BlockSandbox code="{}" locale={locale} look={lesson.language} inline={tryInline} headSlot={tryHere ? tryFoot : null}/></Suspense>
+      </div>}
       {flowProgram}
       {flowCode}
     </ZonePanel>
   ) : null;
-  const pinAnswer = pinWide && !!step && step.ask.kind !== 'code';
+  // D4 (Relief 18 Nov 11:27): a full test's question is long and bilingual, so its choices flow under it instead of
+  // pinning to the zone's foot, where at 1366x768 they left the question no room at all (only "More below" showed).
+  const pinAnswer = pinWide && !!step && step.ask.kind !== 'code' && !fullTest;
   const flowAnswer = flowOn && step ? (
     <div className="lf-answer" ref={taskRef} tabIndex={-1}>
       {cardIsland && <section className={`hkico-island hkico-island-${step.ask.kind === 'code' ? 'code' : 'card'}`} aria-labelledby={`${id}-island-${step.id}`} data-mechanic={cardIsland.mechanic}>
@@ -1116,7 +1338,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       {isCode && past && cases && <p className="py-review-cases">{fill(t.reviewCases, { x: cases.passed, y: cases.total })}</p>}
       {isCode && prevView && (shownDraft.answers[step.id]?.awarded ?? 0) > 0 && <p className="py-review-cases">{fill(t.pointsPrev, { n: shownDraft.answers[step.id]!.awarded })}</p>}
       {step.ask.kind === 'choice'
-        ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={next => { setPicked(next); setVerdict(null); }} notes={why ? NO_NOTES : notes} locale={locale} t={t} disabled={busy || !!verdict?.correct || pendingPass || (past && !again)} order={order} judged={judged} marked={marked}/>
+        ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={pickAnswer} notes={why ? NO_NOTES : notes} locale={locale} t={t} disabled={busy || frozen || (!fullTest && (!!verdict?.correct || pendingPass || (past && !again)))} order={order} judged={judged} marked={marked} test={fullTest}/>
         : step.ask.kind === 'console' && <>{markedText !== undefined && <div className="py-marked-lines"><h3>{t.shownTab}</h3><pre translate="no" lang="en" dir="ltr">{markedText}</pre></div>}<OutputConsole id={`${id}-${step.id}`} value={typed} onChange={value => { setTyped(value); setVerdict(null); }} t={t} disabled={busy || !!verdict?.correct || (past && !again)}/></>}
       {!isCode && !past && !stuck && step.hint && !hintInPanel && <details className="py-step-hint"><summary><Lightbulb size={18} strokeWidth={2.25} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
       {!isCode && past && !stuck && step.hint && <details className="py-hints"><summary>{t.stepHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
@@ -1124,6 +1346,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       {blocked && !past && <p className="py-past" role="note" data-gates><span>{blocks ? t.gatesFirstBlocks : t.gatesFirst}</span>{openGates(saved.answers).map(each => goTo(lesson.steps.indexOf(each)))}</p>}
     </div>
   ) : null;
+  // R4 (Relief 18 Nov 12:48): a Thai brief line wraps only between its phrases, never inside a word.
+  const briefText = (text: string) => (locale === 'th' ? <Phrases text={text}/> : text);
+  const briefParts = [{ label: f.have, text: briefText(contract.have) }, { label: f.doneWhen, text: briefText(contract.doneWhen) }, { label: f.check, text: briefText(contract.check) }, { label: f.learn, text: briefText(contract.learn) }];
+  const heldNote = step?.assessment === 'withheld' && !scored && <p className="py-past" role="note" data-round="held"><span>{briefText(t.assessmentWithheld)}</span></p>;
   const taskZone = flowOn && step ? (
     <ZonePanel id={`${id}-task`} title={f.taskZone} icon={<ClipboardList size={20} strokeWidth={2.25}/>} more={f.moreBelow}
       footer={<>
@@ -1136,21 +1362,34 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       <section ref={stepRef} className="lf-step-body" aria-labelledby={`${id}-step`}>
         {/* The heading names the step as its dot in the lesson bar does (P1: "Predict" under a "Guess" dot), and a guess says
             it earns no points on the count line, as the old player did, not as a loose line under the story. */}
-        <StepHeading id={`${id}-step`} headingRef={headingRef} count={step.phase === 'predict' ? `${fill(t.task, { n: view + 1, total: lesson.steps.length })} · ${t.noPoints}` : fill(t.task, { n: view + 1, total: lesson.steps.length })} name={rework ? reworkCopy[locale].pill[step.phase] : t.phase[step.phase]}/>
-        {view === 0 && lesson.story[locale] && <p className="lf-story"><Prose text={keepMai(lesson.story[locale])}/></p>}
+        {/* R1 (Relief 18 Nov 12:48): a full test names its question number once, in the heading ("Question 6"); the bar's
+            stepper carries "of 20". The line over it is the test's one-line story on the first question, then what to do. */}
+        <StepHeading id={`${id}-step`} headingRef={headingRef}
+          count={fullTest ? keepMai(view === 0 && lesson.story[locale] ? lesson.story[locale] : t.test.kicker)
+            : step.phase === 'predict' ? `${fill(t.task, { n: view + 1, total: lesson.steps.length })} · ${t.noPoints}` : fill(t.task, { n: view + 1, total: lesson.steps.length })}
+          name={fullTest ? fill(t.test.question, { n: view + 1 }) : rework ? reworkCopy[locale].pill[step.phase] : t.phase[step.phase]}/>
+        {view === 0 && lesson.story[locale] && !fullTest && <p className="lf-story"><Prose text={keepMai(lesson.story[locale])}/></p>}
         {guess !== undefined && <p className="trace-sr">{guess ? t.sayGuessRight : t.sayGuessWrong}</p>}
         {welcomeBox}
         {review && <p ref={pastRef} className="py-past" role="note"><span>{t.lookingBack}</span><button type="button" className="trace-btn" onClick={() => show(at, false)}>{t.backToNow}</button></p>}
         {prevView && <p className="py-past" role="note" data-round="prev"><span>{t.prevNote}</span></p>}
         <TaskBrief id={`${id}-brief`} label={f.do} task={<span id={`${id}-prompt`}><Prose text={keepMai(contract.do)}/></span>}
-          parts={[{ label: f.have, text: contract.have }, { label: f.doneWhen, text: contract.doneWhen }, { label: f.check, text: contract.check }, { label: f.learn, text: contract.learn }]}>
+          parts={fullTest ? [] : briefParts}>
           {promptRest && <p className="py-prompt lf-brief-more"><Prose text={keepMai(promptRest)}/></p>}
           {step.task && step.task.steps.length > 0 && <details className="lf-brief-steps"><summary><ChevronRight className="lf-brief-steps-mark" size={20} strokeWidth={2.25} aria-hidden="true"/>{t.cardSteps}</summary><ol>{step.task.steps.map((each, i) => <li key={i}><Line text={each[locale]} rename={{ [t.check]: isCode ? f.checkCode2 : f.checkAnswer, [t.runCode]: f.runCode, [t.forward]: f.nextLine }}/></li>)}</ol>{codeDone && <p className="lf-brief-done"><CheckMark size={20} strokeWidth={2.25} aria-hidden="true"/>{f.stepsDone}</p>}</details>}
-          {step.source && <p className="py-source trace-help"><span>{step.source[locale]}</span>{step.phase === 'challenge' && <span className="py-hard"><Star size={16} strokeWidth={2.25} aria-hidden="true"/>{t.hardest}</span>}</p>}
+          {step.source && !fullTest && <p className="py-source trace-help"><span>{step.source[locale]}</span>{step.phase === 'challenge' && <span className="py-hard"><Star size={16} strokeWidth={2.25} aria-hidden="true"/>{t.hardest}</span>}</p>}
         </TaskBrief>
+        {/* D2 (Relief 18 Nov 11:27): the whole "being checked" sentence reads at the card's width; the bar says it short.
+            D4: it comes after the question, which reads first under the heading (mock t1-lesson.png). */}
+        {!fullTest && heldNote}
         {introCard}
         {introLine ? introLineBox : introAgain}
         {!pinAnswer && flowAnswer}
+        {/* R1 (Relief 18 Nov 12:48): in a full test the choices come straight after the question, so they start in the first
+            screen at 1440x900 and 1366x768. Round 3 #1 (Relief 14:03): a full test has no "being checked" note on the card:
+            the dock says "Not marked yet · no points" and the How to check row says it again, so the note only took a row. */}
+        {/* R1: a full test's parts (you have, done when, how to check) read under its choices, as one-line rows. */}
+        {fullTest && <TaskParts parts={briefParts}/>}
         {!ladderInPanel && ladder}
       </section>
     </ZonePanel>
@@ -1167,7 +1406,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   );
   // Pong's words sit in the stage foot, right under the canvas, not inside it: inside, the line took ~68 px of the 240-340
   // band and left 186 px of picture at 1366x768 (Relief 14 Nov P1 #2). The canvas now keeps its whole band for the scene.
-  const flowSay = say && <p className="py-say" data-mood={verdict && !shownTone ? (verdict.correct ? 'right' : 'look') : undefined}>{say}</p>;
+  const flowSay = say && <p className="py-say" data-mood={verdict && !shownTone ? (verdict.correct ? 'right' : 'look') : undefined}>{fullTest && locale === 'th' && typeof say === 'string' ? <Phrases text={say}/> : say}</p>;
   // P2 (Owner 14 Nov 07:20 "game need to be real"): an island that plays a game shows it in the stage zone on every
   // non-code step (a code step keeps the scene: its run acts there). The exam round opens only once the Challenge is
   // answered right or its answer shown, in this round or the last one, so the game never gives the exam answer away.
@@ -1180,7 +1419,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const gameOn = lookup && !isCode && !showBeat && !seenNow;
   const stageGame = lookup
     ? <LookupGame key={lesson.id} hidden={!gameOn} rounds={logbookRounds(locale, examOpen)} copy={logbookCopy(locale)} sprite={pongSprite}
-      react={stageReact(verdict, lastCheck, say, shownTone)}/> : null;
+      react={stageReact(verdict, lastCheck, say, shownTone)} reactLines={[t.sayRight, sayWrong, t.sayShown]}/> : null;
   const stageZone = flowOn && step ? (
     <div className="lf-stage">
       <StageFrame label={f.stageZone} title={f.stageZone} more={f.moreBelow} footer={<>
@@ -1190,13 +1429,13 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         {island && replayError === replayView && <p role="status">{islandCopy[locale].replayFailed}</p>}
         {isCode && <div className="pc-game-slot" ref={setGameSlot}/>}
         <div className="lf-result">
-          {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} react={reactSize} statusRef={verdictRef} hide={t.trayHide} show={t.trayShow} words={{ bigger: t.trayBigger, smaller: t.traySmaller }} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : t.notYet) : undefined}
+          {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} react={reactSize} statusRef={verdictRef} hide={t.trayHide} show={t.trayShow} words={{ bigger: t.trayBigger, smaller: t.traySmaller }} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : notYet) : undefined}
             problem={problem && <p role="alert">{problem}</p>}
-            reason={plain ? (why ? <Prose text={why[locale] ?? why.en}/> : verdict.correct ? t.sayRight : t.sayWrong) : stepReason}
+            reason={plain ? (why ? <Prose text={why[locale] ?? why.en}/> : verdict.correct ? t.sayRight : sayWrong) : stepReason}
             label={verdict && (shownTone ? <>{t.shownLine}{shownAward > 0 && <span> · {fill(t.shownPoints, { n: shownAward })}</span>}</>
-              : plain ? (verdict.correct ? t.rightPlain : t.notYet)
-              : blocks ? <>{verdict.correct ? t.rightPlain : t.notYet}{verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>
-              : <>{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : <><strong>{t.notYet}</strong> {!why && t.look}</>}
+              : plain ? (verdict.correct ? t.rightPlain : notYet)
+              : blocks ? <>{verdict.correct ? t.rightPlain : notYet}{verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>
+              : <>{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : <><strong>{notYet}</strong> {!why && !scored && t.look}</>}
               {verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>)}
             detail={((!blocks && why) || plainPoints || (verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) || stuck || hintInPanel || ladderInPanel) && <>
                 {plainPoints && <p className="py-tray-more">{fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</p>}
@@ -1222,7 +1461,12 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         <SideTray open={!!lessonLink} title={f.wellDone} action={lessonLink}>{f.lessonDone}</SideTray>
         {/* The trail card comes after the verdict and Next lesson, so the result shows right under Pong's line (Relief 14 Nov
             P1 #6: the verdict sat under the trail card, cut by "More below" at 1366 and 1440). */}
-        {trek && <TrailCard state={trek} place={trailPlace} locale={locale} beat={trekBeat(line)}/>}
+        {/* Relief 19 Nov 11:53 item 2: Thai wraps between phrases only ("ถัดไป" split at 1920 TH). */}
+        {trek && (fullTest ? <p>{locale === 'th' ? <Phrases text={stageNote}/> : stageNote}</p> : <TrailCard state={trek} place={trailPlace} locale={locale} beat={trekBeat(line)}/>)}
+        {scored && testState && !done && tryInline && <section className="py-test-overview" aria-labelledby={`${id}-overview`}>
+          <h3 id={`${id}-overview`}>{scoredLine(t.test.overviewTitle)}</h3>
+          {markChips(testState, true)}
+        </section>}
       </>}>
         {island ? <TaskBoundary key={`island-${replayView}`} fallback={<p role="status">{islandCopy[locale].unavailable}</p>}>
           <Suspense fallback={<p role="status">{islandCopy[locale].loading}</p>}>
@@ -1236,7 +1480,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // One question count per screen: the flow's step heading says "Question 6 of 8", so its stepper names the step only
   // (the map line's "question 1 of 1" counts inside the step and read as a second, different count on a phone).
   const flowCounter = done || final ? mapLine : fill(t.stepOf, { n: viewedPhase + 1, total: phases.length, name: mapItems[viewedPhase]?.name ?? t.phase[step!.phase] });
-  const flowSteps = flowOn ? <LessonStepper label={f.steps} counter={flowCounter} stateWords={{ done: f.stateDone, now: f.stateNow, next: f.stateNext }}
+  const flowSteps = flowOn || testDone ? <LessonStepper label={f.steps} counter={flowCounter} stateWords={{ done: f.stateDone, now: f.stateNow, next: f.stateNext }}
     steps={mapItems.map((item, i) => ({ id: String(i), label: item.name, state: i === (final ? view : viewedPhase) ? 'now' as const : item.done ? 'done' as const : 'next' as const, open: item.reach, mark: item.star ? t.hardest : undefined }))}
     onSelect={pick => { const i = Number(pick); if (final) show(i, false); else pickBar(i); }}/> : null;
 
@@ -1244,14 +1488,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
 
   return (
     <ProseContext.Provider value={prose}>
-      <div ref={playerRef} className="py-player trace-player" data-flow={flowOn || undefined} data-layout={layout} data-kind={done ? undefined : step?.ask.kind} data-done={done || undefined} data-program={(!done && !flowOn && (!!program || !!runnerSteps)) || undefined} data-paper={(!done && !flowOn && step?.ask.kind === 'choice' && paperCards(step.ask)) || undefined} data-blocks={blocks} data-pane={panes && !flowOn ? pane : undefined}>
-        <InSlot to={props.topSlot ?? null}>{flowOn ? <header ref={lessonTopRef} className="py-header lf-steps-head" data-steps={doneBar.length}>
+      <div ref={playerRef} className="py-player trace-player" data-flow={flowOn || undefined} data-test={((flowOn && fullTest) || testDone) || undefined} data-layout={layout} data-kind={done ? undefined : step?.ask.kind} data-done={done || undefined} data-program={(!done && !flowOn && (!!program || !!runnerSteps)) || undefined} data-paper={(!done && !flowOn && step?.ask.kind === 'choice' && paperCards(step.ask)) || undefined} data-blocks={blocks} data-pane={panes && !flowOn ? pane : undefined}>
+        <InSlot to={props.topSlot ?? null}>{flowOn || testDone ? <header ref={lessonTopRef} className="py-header lf-steps-head" data-steps={doneBar.length}>
           {flowSteps}
-          {saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
+          {!fullTest && saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
         </header> : <header ref={lessonTopRef} className="py-header" data-steps={doneBar.length} data-done={done || undefined} data-pane={panes ? pane : undefined} style={{ ['--py-steps' as string]: doneBar.length }}>
           <LessonMap items={mapItems} current={final ? at : phaseAt} viewed={done ? -1 : final ? view : viewedPhase} q={mapQ} label={t.mapLabel} hardest={t.hardest} questions={n => fill(t.mapQuestions, { n })} line={mapLine} onPick={final ? (i => show(i, false)) : pickBar}/>
           <p className="py-story"><Prose text={keepMai(lesson.story[locale])}/></p>
-          {saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
+          {!fullTest && saved.prev && <button type="button" className="trace-btn py-round" aria-pressed={prevView} onClick={toggleRound}>{t.seePrev}</button>}
         </header>}</InSlot>
         {flowOn && step ? (
           <div className="lesson-flow" data-phase={step.phase}>
@@ -1282,7 +1526,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               <section ref={stepRef} className="py-step" aria-labelledby={`${id}-step`} data-phase={step.phase}>
                 <div className="py-top">
                   <div className="py-heading">
-                    <h2 id={`${id}-step`} ref={headingRef} tabIndex={-1}>{t.phase[step.phase]}</h2>
+                    <h2 id={`${id}-step`} ref={headingRef} tabIndex={-1}>{fullTest ? fill(t.test.question, { n: view + 1 }) : t.phase[step.phase]}</h2>
                     {blocks ? step.phase === 'predict' && <p className="py-count">{t.noPoints}</p>
                       : <p className="py-count">{fill(t.task, { n: view + 1, total: lesson.steps.length })}{step.phase === 'predict' && <> · {t.noPoints}</>}</p>}
                     {guess !== undefined && <p className="trace-sr">{guess ? t.sayGuessRight : t.sayGuessWrong}</p>}
@@ -1317,7 +1561,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                   {remind && <p className="py-remind" role="note"><span>{t.remind}</span><button type="button" className="trace-btn" onClick={() => markSeen('R')}>{t.introDone}</button></p>}
                   {isCode && past && cases && <p className="py-review-cases">{fill(t.reviewCases, { x: cases.passed, y: cases.total })}</p>}
                   {isCode && prevView && (shownDraft.answers[step.id]?.awarded ?? 0) > 0 && <p className="py-review-cases">{fill(t.pointsPrev, { n: shownDraft.answers[step.id]!.awarded })}</p>}
-                  {step.ask.kind === 'code' && prevView ? (lesson.language === 'python' ? <CodeBlock code={shownDraft.code[step.id] ?? step.ask.starter} label={t.code}/>
+                  {step.assessment === 'withheld' && step.ask.kind === 'code' ? null : step.ask.kind === 'code' && prevView ? (lesson.language === 'python' ? <CodeBlock code={shownDraft.code[step.id] ?? step.ask.starter} label={t.code}/>
                     : <Suspense fallback={null}>{savedBlocks(shownDraft.code[step.id] ?? step.ask.starter) && <BlockView program={savedBlocks(shownDraft.code[step.id] ?? step.ask.starter)!} look={lesson.language} label={t.code}/>}</Suspense>)
                     : step.ask.kind === 'code' ? (
                     <TaskBoundary fallback={<p role="alert">{t.taskUnavailable}</p>}>
@@ -1331,24 +1575,24 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       </Suspense>
                     </TaskBoundary>
                   ) : step.ask.kind === 'choice'
-                    ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={next => { setPicked(next); setVerdict(null); }} notes={why ? NO_NOTES : notes} locale={locale} t={t} disabled={busy || !!verdict?.correct || pendingPass || (past && !again)} order={order} judged={judged} marked={marked}/>
+                    ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={pickAnswer} notes={why ? NO_NOTES : notes} locale={locale} t={t} disabled={busy || frozen || (!fullTest && (!!verdict?.correct || pendingPass || (past && !again)))} order={order} judged={judged} marked={marked} test={fullTest}/>
                     : <>{markedText !== undefined && <div className="py-marked-lines"><h3>{t.shownTab}</h3><pre translate="no" lang="en" dir="ltr">{markedText}</pre></div>}<OutputConsole id={`${id}-${step.id}`} value={typed} onChange={value => { setTyped(value); setVerdict(null); }} t={t} disabled={busy || !!verdict?.correct || (past && !again)}/></>}
                   {!(rework && blocks) && !isCode && !past && !stuck && step.hint && !hintInPanel && <details className="py-step-hint"><summary><Lightbulb size={18} strokeWidth={2.25} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
                   {!isCode && past && !stuck && step.hint && <details className="py-hints"><summary>{t.stepHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
                   {again && <p className="py-again-note">{t.againNote}</p>}
                   {blocked && !past && <p className="py-past" role="note" data-gates><span>{blocks ? t.gatesFirstBlocks : t.gatesFirst}</span>{openGates(saved.answers).map(each => goTo(lesson.steps.indexOf(each)))}</p>}
                   <InSlot to={stepBar}><div className="py-actions">
-                    {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} react={reactSize} statusRef={verdictRef} anchor={TRAY_ANCHOR} hide={t.trayHide} show={t.trayShow} words={{ bigger: t.trayBigger, smaller: t.traySmaller }} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : t.notYet) : undefined}
+                    {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} react={reactSize} statusRef={verdictRef} anchor={TRAY_ANCHOR} hide={t.trayHide} show={t.trayShow} words={{ bigger: t.trayBigger, smaller: t.traySmaller }} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : notYet) : undefined}
                       problem={problem && <p role="alert">{problem}</p>}
                       friend={verdict && !shownTone && <WunHelper step={cheer * 2 + verdict.tries} mood={look ? flatMood : verdict.correct ? 'glow' : 'lean'}/>}
-                      reason={plain ? (why ? <Prose text={why[locale] ?? why.en}/> :verdict.correct ? t.sayRight : t.sayWrong) : stepReason}
+                      reason={plain ? (why ? <Prose text={why[locale] ?? why.en}/> :verdict.correct ? t.sayRight : sayWrong) : stepReason}
                       next={plain ? (verdict.correct && !past && (step.phase !== 'challenge' || (roundPassed && !saving)) ? { label: lastStep ? t.finishTask : t.trayNext, onClick: nextStep } : undefined)
                         : blocks && verdict?.correct && navNext && navOpen ? { label: lastStep ? t.finishTask : t.trayNext, onClick: nextStep } : undefined}
                       lesson={lessonLink}
                       label={verdict && (shownTone ? <>{t.shownLine}{shownAward > 0 && <span> · {fill(t.shownPoints, { n: shownAward })}</span>}</>
-                        : plain ? (verdict.correct ? t.rightPlain : t.notYet)
-                        : blocks ? <>{verdict.correct ? t.rightPlain : t.notYet}{verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>
-                        : <>{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : <><strong>{t.notYet}</strong> {!why && t.look}</>}
+                        : plain ? (verdict.correct ? t.rightPlain : notYet)
+                        : blocks ? <>{verdict.correct ? t.rightPlain : notYet}{verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>
+                        : <>{verdict.correct ? (learner ? fill(t.right, { learner }) : t.rightPlain) : <><strong>{notYet}</strong> {!why && !scored && t.look}</>}
                         {verdict.correct && verdict.awarded > 0 && <span> · {fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</span>}</>)}
                       detail={((!blocks && why) || plainPoints || (verdict?.run && (verdict.correct || revealed || step.phase !== 'predict')) || stuck || hintInPanel || ladderInPanel) && <>
                           {plainPoints && <p className="py-tray-more">{fill(prevView ? t.pointsPrev : t.points, { n: verdict.awarded })}</p>}
@@ -1373,7 +1617,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                     {!qnav && past && view + 1 < nextLimit && <button type="button" className="trace-btn primary py-next" disabled={busy} onClick={nextStep}>{t.next}</button>}
                     {pendingPass && <>{!qnav && <p>{t.savePending}</p>}<button type="button" className="trace-btn primary" disabled={saving} onClick={() => void pass(saved, attempts)}>{t.retrySave}</button></>}
                     {!reviseBar && checkControls}
-                    {!verdict?.correct && !shown && !isCode && !past && wrong >= 3 && canShow(step.phase) && props.onRevealStep &&<button type="button" className="trace-btn" disabled={busy} onClick={() => void showMe()}>{t.showMe}</button>}
+                    {!fullTest && !verdict?.correct && !shown && !isCode && !past && wrong >= 3 && canShow(step.phase) && props.onRevealStep &&<button type="button" className="trace-btn" disabled={busy} onClick={() => void showMe()}>{t.showMe}</button>}
                     {!isCode && !past && <p className={markedText !== undefined ? 'py-shown' : 'py-live'} role="status">{markedText !== undefined && <>{markedLine}{shownAward > 0 && <> · {fill(t.shownPoints, { n: shownAward })}</>}</>}</p>}
                     {shown && !shownTone && markedText === undefined && <p className="py-shown">{t.shownLine}{verdict && verdict.awarded > 0 && <> · {fill(t.shownPoints, { n: verdict.awarded })}</>}</p>}
                     {!qnav && !past && verdict?.correct && step.phase !== 'challenge' && <button type="button" className="trace-btn primary py-next" onClick={nextStep}>{t.next}</button>}
@@ -1391,7 +1635,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                       {checked ? <span className="py-checked"><CheckMark size={18} strokeWidth={2.25} aria-hidden="true"/>{t.checked}</span> : checkControls}
                       <span className="py-check-slot" ref={setCheckSlot}/>
                     </span>}
-                    {navNext && <button type="button" className="trace-btn primary py-tasknav-next" data-testid="hkico-next-task" aria-disabled={!navOpen || undefined} aria-describedby={navWhy ? `${id}-next-why` : undefined} onClick={navOpen ? nextStep : undefined}>{!navOpen && <Lock size={18} strokeWidth={2.25} aria-hidden="true"/>}<span>{!blocks ? t.next : lastStep ? t.finishTask : rework ? reworkCopy[locale].next : t.nextTask}</span>{navOpen && <ChevronRight size={20} strokeWidth={2.25} aria-hidden="true"/>}</button>}
+                    {navNext && <button type="button" className="trace-btn primary py-tasknav-next" data-testid="hkico-next-task" aria-disabled={!navOpen || undefined} aria-describedby={navWhy ? `${id}-next-why` : undefined} onClick={navOpen ? nextStep : undefined}>{!navOpen && <Lock size={18} strokeWidth={2.25} aria-hidden="true"/>}<span>{fullTest ? (lastStep ? t.test.summary : t.test.next) : !blocks ? t.next : lastStep ? t.finishTask : rework ? reworkCopy[locale].next : t.nextTask}</span>{navOpen && <ChevronRight size={20} strokeWidth={2.25} aria-hidden="true"/>}</button>}
                   </nav>}
                   </InSlot>
                   {!ladderInPanel && ladder}
@@ -1402,7 +1646,27 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           </>
         )}
 
-        {done && (
+        {/* Scored tests (Owner 18 Nov: "Show the score not just Pong standing the middle"): the last page leads with the score,
+            then each question's mark; before marking it says what is still open and offers Mark my test. */}
+        {done && scored && testState && <section className="py-done py-test-result" aria-labelledby={`${id}-test-summary`} data-testid="test-result">
+          <h2 id={`${id}-test-summary`} ref={headingRef} tabIndex={-1}>{scoredLine(testState.finished ? t.test.resultTitle : t.test.summaryTitle)}</h2>
+          {testState.finished && testState.score !== null
+            ? <p className="py-test-score" data-testid="test-score"><strong>{fill(t.test.score, { score: testState.score, total: testState.total })}</strong><span>{scoredLine(t.test.scoreNote)}</span></p>
+            : <p>{scoredLine(fill(t.test.markNote, { open: lesson.steps.filter((_, i) => !locked.has(i + 1) && !unmarked.has(i + 1)).length }))}</p>}
+          {testState.best !== null && <p className="py-test-best">{scoredLine(fill(t.test.best, { best: testState.best, total: testState.total }))}</p>}
+          {markChips(testState)}
+          {closed ? <p role="alert" className="py-test-closed"><Lock size={18} strokeWidth={2.25} aria-hidden="true"/>{scoredLine(t.test.closed)}</p> : problem && <p role="alert">{scoredLine(problem)}</p>}
+          {!closed && <div className="py-actions">{testState.finished
+            ? <button type="button" className="trace-btn primary" aria-disabled={busy || undefined} onClick={() => void newRound()}>{busy ? t.checking : t.test.newRound}</button>
+            : <button type="button" className="trace-btn primary" data-testid="test-mark-all" aria-disabled={busy || undefined} onClick={() => void markAll()}>{busy ? t.checking : t.test.markAll}</button>}</div>}
+        </section>}
+        {done && fullTest && !scored && <section className="py-done" aria-labelledby={`${id}-test-summary`}>
+          <h2 id={`${id}-test-summary`} ref={headingRef} tabIndex={-1}>{t.test.summaryTitle}</h2>
+          <p>{t.test.summaryNote}</p>
+          <p>{fill(t.test.counts, { answered: lesson.steps.filter(each => !!saved.answers[each.id]?.answer).length, total: lesson.steps.length, held: lesson.steps.filter(each => each.assessment === 'withheld').length })}</p>
+          <div className="py-actions">{lesson.steps.map((each, i) => <button key={each.id} type="button" className="trace-btn" onClick={() => show(i, false)}>{fill(t.test.question, { n: i + 1 })}</button>)}</div>
+        </section>}
+        {done && !fullTest && (
           <section className="py-done" aria-labelledby={`${id}-done`}>
             {/* The lesson-done card says it (R2); the heading stays as the focus target and for a screen reader. */}
             <h2 id={`${id}-done`} ref={headingRef} tabIndex={-1} className={props.finishSlot ? 'trace-sr' : undefined}>{t.doneTitle}</h2>

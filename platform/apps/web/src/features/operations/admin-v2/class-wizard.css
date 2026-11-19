@@ -1,0 +1,273 @@
+/* Class setup wizard (T1 P4 + P4·B). Targets: t1-wizard.png, w11-wizard.png.
+   P4 finish (19 Nov): the pieces are the P4 kit (@algorithmics/ui wizard.css: rail, frame, footer, chips, cards, mode
+   cards, fields, summary, pay, clash, done). This sheet only lays them out on the admin page, plus the few parts the kit
+   has no piece for yet (the meeting list beside the schedule, flexible-time rows, day-off tags, the page alerts).
+   Tokens only; reading copy at body size (16 px) and body leading (gate fab6bedc 3). */
+/* Very wide screens (2K at 100%): the wizard stops at 1480 px, like the approved card (w11), instead of stretching four
+   430 px course cards with one short line each across 1900 px. Up to 1920 it fills the page as before. */
+.admin-v2 .cw { max-width: 1480px; }
+.admin-v2 .cw {
+  /* How far a focused control keeps clear of the sticky footer (WCAG 2.2 focus not obscured). --cw-foot-h is the footer's
+     own height, measured by ClassWizard.tsx (it grows when the status line or the buttons wrap); phones add the tabs. */
+  --cw-foot-clear: calc(var(--cw-foot-h, 80px) + 16px);
+  display: grid;
+  gap: 16px;
+  color: var(--color-ink);
+  font-size: var(--type-body);
+  line-height: var(--leading-body);
+}
+.admin-v2 .cw :is(input, select, textarea, button, a[href]) { scroll-margin-top: 16px; scroll-margin-bottom: var(--cw-foot-clear); }
+/* Problem words scrolled to after Next also keep clear of the footer (ClassWizard showProblems). */
+.admin-v2 .cw :is(.kit-wz-problem, .kit-wz-field-error, .kit-wz-clash) { scroll-margin-top: 16px; scroll-margin-bottom: var(--cw-foot-clear); }
+/* The footer's own buttons sit in the footer, so they need no room kept below them. */
+.admin-v2 .cw .kit-wz-nav :is(button, a[href]) { scroll-margin-bottom: 0; }
+/* Host reset: the operations page styles every button as a pill (operations.css `.ops-page button`: radius 999px, padding,
+   border, background). That rule outranks the kit's own button rules, so inside the wizard the kit's values are put back,
+   with the kit's tokens: control radius 14 on buttons, flat rail cells. (Told to Claude: the kit could carry this itself.) */
+.admin-v2 .cw .kit-wz-btn { border-radius: var(--radius-control); padding: 0 20px; }
+.admin-v2 .cw .kit-wz-btn[data-big] { padding: 0 28px; }
+.admin-v2 .cw .kit-wz-btn[data-variant=quiet] { padding: 0 12px; }
+.admin-v2 .cw button.kit-wz-step-go { border: 0; border-radius: 0; background: transparent; padding: 14px 20px; }
+.admin-v2 .cw button.kit-wz-step-go:hover:not(:disabled) { background: var(--color-primary-soft); }
+.admin-v2 .cw .kit-wz-step:first-child button.kit-wz-step-go { border-start-start-radius: var(--radius-card); }
+@media (max-width: 1024px) {
+  .admin-v2 .cw button.kit-wz-step-go { padding: 12px 14px; }
+  .admin-v2 .cw .kit-wz-step:first-child button.kit-wz-step-go { border-radius: 0; }
+}
+@media (max-width: 760px) { .admin-v2 .cw button.kit-wz-step-go { padding: 10px 12px; } }
+@media (max-width: 560px) { .admin-v2 .cw .kit-wz-nav-main .kit-wz-btn { padding: 0 14px; } }
+/* operations.css also gives every input/select a light card edge (below the 3:1 a box edge needs) and every h2/h3 its own
+   size and margins: the kit's box edge, read-only fill and title sizes come back inside the wizard. */
+.admin-v2 .cw .kit-wz-box { border: 1px solid var(--color-input-border); padding: 0 14px; background: var(--color-surface); }
+.admin-v2 .cw .kit-wz-box:hover { border-color: var(--color-ink); }
+.admin-v2 .cw .kit-wz-box[readonly] { background: var(--color-background); }
+.admin-v2 .cw input.kit-wz-date-native { min-height: 0; }
+/* A date box never cuts its date (110% zoom: "23 Nov 2026" needed 95 px, had 73): when its field is too narrow for a
+   whole date beside Pick a date, the button wraps to its own full-width line under the box, as on phones.
+   A plain wrap, not a container query: a :has()-switched container made the day-off field 0 px high after Add a day
+   off (Chromium, measured by probe-dayoff.cjs at 375-1440). Phones (480 px and under) keep the kit's own stack.
+   Date rows only ([data-stack]): the kit NumberField row (− box +) keeps its own narrow centred box. */
+@media (min-width: 481px) {
+  .admin-v2 .cw .kit-wz-field-row[data-stack] { flex-wrap: wrap; }
+  .admin-v2 .cw .kit-wz-field-row[data-stack] > .kit-wz-box { flex: 999 1 9.5rem; min-width: 0; }
+  .admin-v2 .cw .kit-wz-field-row[data-stack] > .kit-wz-btn { flex: 1 0 auto; }
+}
+.admin-v2 .cw .kit-wz-title { margin: 0 0 8px; font-size: var(--type-h3); }
+.admin-v2 .cw .kit-wz-done-title { margin: 0; font-size: var(--type-h1); }
+.admin-v2 .cw-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
+.admin-v2 .cw-head h2 { margin: 0; font-size: var(--type-h1); line-height: 1.35; }
+/* Focus lands on the page title when the wizard opens (P4 fix 8): a script focus after a click draws no ring, because
+   the ring is on :focus-visible only (no ":focus { outline: none }": the theme ring-colour test lists every non-primary
+   ring, themeColors.test.ts). A keyboard user sees the primary ring. */
+.admin-v2 .cw-head h2:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); border-radius: var(--radius-control); }
+.admin-v2 .cw-sr {
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+  clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+.admin-v2 .cw-num { font-variant-numeric: tabular-nums; }
+
+/* Restored note */
+.admin-v2 .cw-note {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 8px 14px; padding: 8px 16px;
+  border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-primary-soft);
+}
+.admin-v2 .cw-note p { margin: 0; flex: 1 1 220px; }
+.admin-v2 .cw-note > svg { flex: none; color: var(--color-primary); }
+
+/* ---- Step body (inside the kit frame's own padded body) */
+.admin-v2 .cw-body { display: grid; gap: 24px; min-width: 0; }
+.admin-v2 .cw-from-all {
+  margin: 0; padding: 8px 14px; border-radius: var(--radius-control); background: var(--color-primary-soft);
+  color: var(--color-ink); font-size: var(--type-body); font-weight: 600; line-height: 1.7;
+}
+.admin-v2 .cw-empty { margin: 0; padding: 14px 16px; border: 1px dashed var(--color-input-border); border-radius: var(--radius-control); color: var(--color-muted); }
+.admin-v2 .cw-loading { display: grid; grid-column: 1 / -1; gap: 14px; justify-items: start; }
+.admin-v2 .cw-problem-parts { display: grid; gap: 2px; }
+.admin-v2 .cw-ok { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--color-fits); font-weight: 700; line-height: 1.7; }
+.admin-v2 .cw-ok svg { flex: none; margin-top: 3px; }
+/* A teacher card's line: free in the done green, busy in the look tone, both in words (never colour alone). */
+.admin-v2 .cw-card-line[data-tone='free'] { color: var(--color-fits); font-weight: 700; }
+.admin-v2 .cw-card-line[data-tone='busy'] { color: var(--color-look); font-weight: 700; }
+
+/* Fields side by side where they fit */
+.admin-v2 .cw-pair, .admin-v2 .cw-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; align-items: start; }
+/* A box the kit has no piece for yet (time list, count) wears the kit box; a select keeps its arrow. */
+.admin-v2 .cw select.kit-wz-box { padding-inline-end: 36px; }
+.admin-v2 .cw .kit-wz-box[aria-invalid='true'] { border: 2px solid var(--color-look); padding: 0 13px; }
+
+/* Schedule panel + the meeting list beside it; teacher + clash; summary + pay */
+.admin-v2 .cw-split { display: grid; gap: 20px; align-items: start; }
+.admin-v2 .cw-panel, .admin-v2 .cw-main { display: grid; gap: 24px; min-width: 0; }
+.admin-v2 .cw-panel { padding: clamp(14px, 1.8vw, 22px); border-radius: var(--radius-card); background: var(--color-background); border: 1px solid var(--color-border); }
+.admin-v2 .cw-side {
+  display: grid; gap: 10px; align-content: start; padding: 18px; border: 1px solid var(--color-border);
+  border-radius: var(--radius-card); background: var(--color-background);
+}
+.admin-v2 .cw-side h4 { margin: 0; font-size: var(--type-h3); font-weight: 800; line-height: 1.4; }
+/* Thai headings: the same leading as the kit's own titles (wizard.css :lang(th) 1.5), never tighter. */
+.admin-v2 .cw:lang(th) .cw-side h4 { line-height: 1.5; }
+.admin-v2 .cw-side[data-state='clear'] { border-color: var(--color-fits); }
+.admin-v2 .cw-side-stack { display: grid; gap: 16px; align-content: start; min-width: 0; }
+/* "The meetings" = kit MeetingList (P4-j). Beside the schedule it is a side panel: the panel's paper, the full width of its
+   column, the count large and the dates under it, as before the swap. */
+.admin-v2 .cw-plan { min-width: 0; }
+.admin-v2 .cw-plan .kit-wz-meetings { max-width: none; padding: 18px; background: var(--color-background); }
+.admin-v2 .cw-plan .kit-wz-title { margin: 0 0 4px; }
+/* Column names at body size: staff reading text is never under 16 px here (capture r8 found the kit's 14 px heads). */
+.admin-v2 .cw-plan .kit-wz-meet-table th { font-size: var(--type-body); }
+.admin-v2 .cw-plan-line { display: grid; }
+.admin-v2 .cw-plan-line strong { font-size: var(--type-h2); line-height: 1.35; }
+.admin-v2 .cw-plan-line > span { color: var(--color-muted); font-weight: 400; }
+.admin-v2 .cw-plan .kit-wz-meet-line .kit-wz-field-error { margin: 0; }
+.admin-v2 .cw-plan-none { color: var(--color-muted); font-weight: 400; }
+.admin-v2 .cw-clash-list { display: grid; gap: 4px; margin: 0; padding-inline-start: 18px; }
+
+/* Days off: the date field, then Add, on one row where it fits; each day off is a tag with its own remove button. */
+.admin-v2 .cw-inline { display: flex; flex-wrap: wrap; align-items: start; gap: 12px 16px; }
+.admin-v2 .cw-inline > .kit-wz-field { flex: 1 1 260px; }
+.admin-v2 .cw-inline > .kit-wz-btn { flex: none; margin-top: 30px; }
+.admin-v2 .cw-offs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
+.admin-v2 .cw-tag {
+  display: inline-flex; align-items: center; gap: 4px; padding-inline-start: 14px; border-radius: var(--radius-chip);
+  background: var(--color-tag); color: var(--color-on-tag, var(--color-ink)); border: 1px solid var(--color-border); font-weight: 700; line-height: 1.5;
+}
+.admin-v2 .cw-slots { display: grid; gap: 12px; margin: 0 0 12px; padding: 0; list-style: none; container-type: inline-size; }
+.admin-v2 .cw-slot {
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(13.5rem, 1.2fr) auto; gap: 12px; align-items: end; padding: 12px;
+  border-radius: var(--radius-control); background: var(--color-surface); border: 1px solid var(--color-border);
+}
+/* A narrow panel (110% zoom on a school laptop): Length and the remove button take a second row. */
+@container (max-width: 660px) {
+  .admin-v2 .cw-slot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  .admin-v2 .cw-slot .kit-wz-field:nth-child(3) { grid-column: 1 / 2; }
+  .admin-v2 .cw-slot > :last-child:not(.kit-wz-field) { justify-self: end; }
+}
+.admin-v2 .cw-icon-btn {
+  display: inline-grid; place-items: center; width: var(--target-size); height: var(--target-size); padding: 0;
+  border: 1px solid var(--color-input-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); cursor: pointer;
+}
+.admin-v2 .cw-icon-btn:hover:not(:disabled) { border-color: var(--color-look); color: var(--color-look); }
+.admin-v2 .cw-icon-btn:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+.admin-v2 .cw-icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+/* The footer's problem count as a button that goes to the first problem: the status words' own look, underlined, a 44 px
+   target (gate 3fc9418e item 1). */
+.admin-v2 .cw .cw-fix-jump {
+  display: inline-flex; align-items: center; gap: 6px; min-height: var(--target-size); margin: 0; padding: 0 4px; border: 0;
+  border-radius: var(--radius-control); background: none; color: inherit; font: inherit; font-weight: 700; line-height: 1.5;
+  text-align: start; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.admin-v2 .cw .cw-fix-jump:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+.admin-v2 .cw .cw-fix-jump svg { flex: none; }
+.admin-v2 .cw-icon-small { border: 0; background: transparent; }
+
+/* Summary schedule lines and the pay source (two lines: the rule's date, then what it leaves out). */
+.admin-v2 .cw-summary-lines { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.admin-v2 .cw-summary-lines li:first-child { font-weight: 800; }
+.admin-v2 .cw-summary-lines li:not(:first-child) { font-weight: 600; line-height: 1.7; }
+.admin-v2 .cw-summary-slot { display: flex; flex-wrap: wrap; gap: 0 10px; }
+.admin-v2 .cw-pay-source { display: grid; gap: 4px; }
+
+/* Page alerts (catalog failed, create replied): words + picture, look tone edge. */
+.admin-v2 .cw-alert {
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 12px; padding: 14px 16px; border-radius: var(--radius-control);
+  border: 2px solid var(--color-look); background: var(--color-look-bg); color: var(--color-ink); line-height: var(--leading-body);
+}
+.admin-v2 .cw-alert > svg { flex: none; margin-top: 3px; color: var(--color-look); }
+.admin-v2 .cw-alert > p, .admin-v2 .cw-alert > div, .admin-v2 .cw-alert > ul { flex: 1 1 240px; margin: 0; }
+.admin-v2 .cw-alert ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.admin-v2 .cw-alert li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+
+/* Each piece of the step name in Next stays whole while it fits a line, so Thai never breaks inside "ครูผู้สอน" (F-b). */
+.admin-v2 .cw-next-piece { display: inline-block; }
+
+/* Done: the rail (every step done) over the kit's done card. */
+.admin-v2 .cw-done { display: grid; gap: 0; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--card-shadow); }
+.admin-v2 .cw-done > .kit-wz-done { border: 0; border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.admin-v2 .cw-notes { width: min(100%, 640px); padding: 14px 16px; border-radius: var(--radius-control); background: var(--color-look-bg); color: var(--color-ink); }
+.admin-v2 .cw-notes h3 { margin: 0 0 6px; font-size: var(--type-body); line-height: 1.5; }
+.admin-v2 .cw-notes ul { margin: 0; padding-inline-start: 18px; }
+
+/* Wide: the meeting list, clash check and pay sit beside the step. */
+@media (min-width: 1100px) {
+  .admin-v2 .cw-split { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); }
+  .admin-v2 .cw-wide { grid-column: 1 / -1; }
+  .admin-v2 .cw-split > :is(.cw-side, .cw-plan) { position: sticky; top: 16px; }
+}
+/* Phone: the admin tabs are fixed to the bottom (workspace.css: 68 px + 1 px border, padding max(6px, safe area)), so the
+   kit footer sits just above them, and a focused field scrolls clear of both (gate 2dbc910e fix 1, item 14). Save keeps
+   its words and the status line stays on screen (gate fab6bedc 1). */
+/* Schedule step footer: laptops and up name the plan; phones keep the short ready words (the plan words made the phone
+   footer taller, probe-foot.cjs). The hidden one is display:none, so a screen reader hears only the shown words. */
+.admin-v2 .cw .cw-ready-short { display: none; }
+@media (max-width: 480px) {
+  .admin-v2 .cw .cw-ready-plan { display: none; }
+  .admin-v2 .cw .cw-ready-short { display: inline; }
+}
+@media (max-width: 639px) {
+  .admin-v2 .cw {
+    --cw-tabs: calc(69px + max(0px, env(safe-area-inset-bottom, 0px) - 6px));
+    --cw-foot-clear: calc(var(--cw-tabs) + var(--cw-foot-h, 120px) + 16px);
+    --kit-wz-nav-bottom: var(--cw-tabs);
+  }
+  .admin-v2 .cw-head h2 { font-size: var(--type-h2); }
+  /* The general "we filled in" note goes; each filled-in field keeps its own "Filled in: …" line. */
+  .admin-v2 .cw-from-all { display: none; }
+  /* First screen (gate 2dbc910e: the first card clears the footer): a two-row footer instead of four. Save and its status
+     share the first row (the status keeps its words, gate fab6bedc 1); Back and Next share the second, Next the wider one,
+     48 px high. A long Thai Next label wraps at its marked word gap, never inside a word. */
+  .admin-v2 .cw .kit-wz-nav { gap: 8px; padding: 8px 12px; }
+  .admin-v2 .cw .kit-wz-nav-side { flex-wrap: nowrap; align-items: center; gap: 10px; }
+  .admin-v2 .cw .kit-wz-nav-side > .kit-wz-btn { flex: none; padding: 0 12px; }
+  .admin-v2 .cw .kit-wz-status { flex: 1 1 0; min-width: 0; line-height: 1.5; }
+  .admin-v2 .cw .kit-wz-nav-main { grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+  .admin-v2 .cw .kit-wz-nav-main > .kit-wz-btn:only-child { grid-column: 1 / -1; }
+  .admin-v2 .cw .kit-wz-nav-main > .kit-wz-btn[data-variant=outline] { white-space: nowrap; }
+  .admin-v2 .cw .kit-wz-nav-main > .kit-wz-btn[data-big] { min-height: 48px; font-size: var(--type-body); text-wrap: balance; line-height: 1.5; }
+  .admin-v2 .cw .kit-wz-nav-main > .kit-wz-btn[data-big] { min-width: min-content; }
+  /* The course line repeats the "Course" legend: it leaves the screen here (screen readers still get it). */
+  .admin-v2 .cw .kit-wz-hint:has(.cw-course-help) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .admin-v2 .cw .kit-wz-chip { padding: 0 16px; }
+  .admin-v2 .cw-body { gap: 18px; }
+  /* 375×812: the step-1 card still sat 24 px under the footer. A tighter page gap, 48 px rail cells (the cell is the
+     button, still over 44) and a 16 px body top give that back. */
+  .admin-v2 .cw { gap: 8px; }
+  .admin-v2 .cw .kit-wz-step-go { min-height: 48px; padding-block: 6px; }
+  .admin-v2 .cw .kit-wz-body { padding-top: 16px; }
+  .admin-v2 .cw .kit-wz-nav-side { width: 100%; }
+  .admin-v2 .cw-slot { grid-template-columns: minmax(0, 1fr) auto; }
+  .admin-v2 .cw-slot .kit-wz-field:nth-child(1), .admin-v2 .cw-slot .kit-wz-field:nth-child(2) { grid-column: 1 / -1; }
+  /* Length takes its own row so "90 minutes (usual)" is never cut (measured: needed 135 px, had 121 at 375). */
+  .admin-v2 .cw-slot .kit-wz-field:nth-child(3) { grid-column: 1 / -1; }
+  .admin-v2 .cw-slot > :last-child:not(.kit-wz-field) { grid-column: 1 / -1; justify-self: end; }
+  .admin-v2 .cw-inline > .kit-wz-btn { margin-top: 0; width: 100%; }
+}
+/* Short school laptops (1366×657, 1280×609, 1536×753, 110% zoom): slimmer gaps leave room for the step itself. */
+@media (min-width: 761px) and (max-height: 800px) {
+  .admin-v2 .cw { gap: 10px; }
+  .admin-v2 .cw-head h2 { font-size: var(--type-h2); }
+  .admin-v2 .cw-note { padding: 4px 12px; }
+  .admin-v2 .cw .kit-wz-body { padding: 16px 20px; }
+  .admin-v2 .cw-body { gap: 18px; }
+  .admin-v2 .cw-from-all { display: none; }
+  .admin-v2 .cw .kit-wz-card { min-height: 0; padding-block: 14px; }
+  .admin-v2 .cw .kit-wz-step-go { min-height: 60px; padding-block: 8px; }
+  .admin-v2 .cw .kit-wz-nav { padding-block: 10px; }
+}
+/* Shortest laptops (1280×609, 1366×657 at 110%): the course help repeats the "Course" legend, so it leaves the screen
+   (screen readers still get it) and the whole first card shows. */
+@media (min-width: 761px) and (max-height: 680px) {
+  .admin-v2 .cw { gap: 6px; }
+  .admin-v2 .cw .kit-wz-body { padding-block: 12px; }
+  .admin-v2 .cw .kit-wz-hint:has(.cw-course-help) {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
+    clip-path: inset(50%); white-space: nowrap; border: 0;
+  }
+  /* The rail keeps the step names; each step's short sub-line leaves the screen (still read with the name). */
+  .admin-v2 .cw .kit-wz-step-sub { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .admin-v2 .cw .kit-wz-step-go { min-height: 52px; }
+  /* 110% zoom on the 1366×657 laptop: the step-1 card sat 10 px under the footer; tighter legend and hint margins. */
+  .admin-v2 .cw .kit-wz-legend { margin-bottom: 8px; }
+  .admin-v2 .cw .kit-wz-hint { margin-bottom: 8px; }
+}
+/* Tablet: a little less air between groups, so the first card clears the footer in Thai too. */
+@media (max-width: 1024px) and (min-width: 640px) { .admin-v2 .cw-body { gap: 18px; } }

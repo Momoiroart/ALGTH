@@ -77,6 +77,23 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
 .kit-topbar-steps .kit-step[data-state=now] .kit-step-node { min-width: 48px; padding: 0 14px 0 0; }
 @container kit-steps (max-width: 480px) { .kit-topbar-steps .kit-step + .kit-step::before { width: 8px; margin: 0 2px; } }
 @container kit-steps (max-width: 400px) { .kit-topbar-steps .kit-step + .kit-step::before { width: 4px; } }
+/* A long test (16-20 questions) folds to a window around the current question: 1 … 11 [12] 13 … 20, then, where even
+   that does not fit, to the counter line over the 2 px bar (Relief 18 Nov D1: 20 dots ran over Exit, Saved and Next
+   lesson, and the page grew 2-86 px wider than the screen). The left-out runs are a quiet "…" mark, hidden from screen
+   readers; the counter ("Question 12 of 20") stays in the tree for them. The centre cell never draws past its edges. */
+.kit-step-gap { flex: none; }
+.kit-step-more { display: inline-grid; place-items: center; width: 24px; height: 48px; color: var(--color-muted); }
+.kit-topbar-steps { overflow-x: clip; overflow-clip-margin: 8px; }
+/* If the steps are ever wider than the centre cell (before the fold is measured), they start at the cell's start, so the
+   first step is never cut (centred, both ends were cut: Relief 19 Nov 12:17 item 7, 1440 TH). */
+.kit-topbar-steps { justify-content: safe center; }
+.kit-topbar-steps > * { min-width: 0; }
+@media (min-width: 768px) {
+  .kit-stepper[data-window=part] .kit-stepper-count { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .kit-stepper[data-window=count] .kit-stepper-list { display: none; }
+  .kit-stepper[data-window=count] .kit-stepper-count, .kit-stepper[data-window=count] .kit-stepper-bar { display: block; }
+  .kit-stepper[data-window=count] .kit-stepper-count { overflow: hidden; text-overflow: ellipsis; }
+}
 @media (max-width: 767px) {
   .kit-stepper-list { display: none; }
   .kit-stepper-count, .kit-stepper-bar { display: block; }
@@ -186,14 +203,15 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
    #11). A body that scrolls ends with room for it (data-room), so the last line is never under the button once scrolled to
    the end; a body that fits keeps no blank band. */
 .kit-zone-scroll { position: relative; display: flex; flex: 1; flex-direction: column; min-height: 0; }
-.kit-zone-scroll > .kit-zone-body[data-room] { padding-bottom: 72px; }
+/* The room is a band under the body, not padding inside it, so the button sits in the band and never on the body's
+   content (Relief 19 Nov 15:34 D2: the pill covered the free workspace's Run at 1600 and its stage at 2560). */
+.kit-zone-scroll:has(> .kit-zone-body[data-room]) { padding-bottom: 72px; }
 .kit-zone-more { position: absolute; bottom: 12px; left: 50%; z-index: 2; display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 20px 0 16px; border: 2px solid var(--color-primary); border-radius: var(--radius-chip); background: var(--color-surface); color: var(--color-primary); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; box-shadow: var(--e2); transform: translateX(-50%); cursor: pointer; animation: kit-more-in var(--duration-enter) var(--ease-out) both; }
 .kit-zone-more[hidden] { display: none; }
-/* While there is more below, the body's last visible lines fade into the zone under the button, so the button never sits
-   on crisp text (P1 self-score 14 Nov: the pill covered the "Hint 2" tab and the end of a sentence at 1920). The band
-   stops short of the scrollbar and lets every pointer through. The soft top edge is the band's own blurred shadow: the
-   kit sheet carries no gradients (lessonShell.test "tokens only"). */
-.kit-zone-scroll[data-more]::after { content: ''; position: absolute; right: 14px; bottom: 0; left: 0; z-index: 1; height: 60px; background: var(--color-surface); box-shadow: 0 -20px 20px -8px var(--color-surface); pointer-events: none; }
+/* While there is more below, a hairline marks where the body is cut, at the top of the band, so the cut reads as "more"
+   and nothing is drawn over the body (P1 self-score 14 Nov: the pill covered the "Hint 2" tab; D2 19 Nov: it covered Run).
+   The line stops short of the scrollbar and lets every pointer through. */
+.kit-zone-scroll[data-more]:has(> .kit-zone-body[data-room])::after { content: ''; position: absolute; right: 14px; bottom: 72px; left: 0; z-index: 1; border-top: 1px solid var(--color-border); pointer-events: none; }
 .kit-zone-more svg { flex: none; fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
 .kit-zone-more:hover { background: var(--color-primary-soft); }
 .kit-zone-more:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }

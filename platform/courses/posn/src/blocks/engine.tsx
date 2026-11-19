@@ -326,16 +326,16 @@ export const blockCopy: Record<Locale, Partial<PyCopy>> = {
   },
 };
 
-type SandboxWords = Record<'open' | 'title' | 'lead' | 'close' | 'empty' | 'mine' | 'run' | 'fast' | 'input' | 'screen' | 'boxes' | 'stage' | 'wait' | 'nothing' | 'error', string>;
-const sandboxCopy: Record<Locale, SandboxWords> = {
+type SandboxWords = Record<'open' | 'bigger' | 'title' | 'lead' | 'close' | 'empty' | 'mine' | 'run' | 'fast' | 'input' | 'screen' | 'boxes' | 'stage' | 'wait' | 'nothing' | 'error', string>;
+export const sandboxCopy: Record<Locale, SandboxWords> = {
   en: {
-    open: 'Try it freely', title: 'Free workspace', lead: 'Nothing here is marked or saved. Build anything, then press Run.',
+    open: 'Try it freely', bigger: 'Open full screen', title: 'Free workspace', lead: 'Nothing here is marked or saved. Build anything, then press Run.',
     close: 'Close', empty: 'Start empty', mine: 'Copy my step’s blocks', run: 'Run', fast: 'Skip to the end',
     input: "Answers for the 'prompt' blocks, one per line", screen: 'Screen', boxes: 'Boxes', stage: 'The stage',
     wait: 'Press Run to watch your blocks work.', nothing: '(nothing on the screen)', error: 'The blocks stopped with an error',
   },
   th: {
-    open: 'ลองเล่นอิสระ', title: 'พื้นที่ลองเล่นอิสระ', lead: 'ที่นี่ไม่มีการให้คะแนนและไม่บันทึก ต่อบล็อกอะไรก็ได้ แล้วกดรัน',
+    open: 'ลองเล่นอิสระ', bigger: 'เปิดเต็มจอ', title: 'พื้นที่ลองเล่นอิสระ', lead: 'ที่นี่ไม่มีการให้คะแนนและไม่บันทึก ต่อบล็อกอะไรก็ได้ แล้วกดรัน',
     close: 'ปิด', empty: 'เริ่มจากว่าง', mine: 'คัดลอกบล็อกจากข้อนี้', run: 'รัน', fast: 'ข้ามไปตอนจบ',
     input: "คำตอบสำหรับบล็อก 'prompt' บรรทัดละหนึ่งคำตอบ", screen: 'หน้าจอ', boxes: 'กล่อง', stage: 'เวที',
     wait: 'กดรันเพื่อดูบล็อกทำงาน', nothing: '(ไม่มีอะไรขึ้นบนจอ)', error: 'บล็อกหยุดเพราะเกิดข้อผิดพลาด',
@@ -394,7 +394,14 @@ const stageWhyOf = (look: BlockLook): NonNullable<CodeEngine['stageWhy']> => (ri
 /** M3 (Owner 25 Oct: "we need a button for student to be able to open to test run the code freely"): a free workspace over
  * the code step, the whole screen. Nothing in it is marked or saved: the step's blocks are copied in, never back. Run plays
  * the blocks one by one (the stage moves, the boxes fill); the page behind is inert until Close or Escape. */
-export function BlockSandbox({ code, locale, look }: { code: string; locale: Locale; look: BlockLook }) {
+/** `inline` (a scored full test on a wide screen, Owner 19 Nov 11:55 "Open Try it under the picture"): the workspace sits
+ * open in the page under the question picture, and "Open full screen" moves the same blocks into the dialog. */
+export function BlockSandbox({ code, locale, look, inline = false, headSlot }: {
+  code: string; locale: Locale; look: BlockLook; inline?: boolean;
+  /** D2b (Relief 19 Nov 18:07): where the inline head row (Run, Start empty, Open full screen) goes: the reference zone's
+   * foot, so Run is in view at first paint. Without it the row sits on top of the workspace. */
+  headSlot?: HTMLElement | null;
+}) {
   const c = sandboxCopy[locale];
   const [open, setOpen] = useState(false);
   // null until the first open, which copies the step's blocks; a later open keeps what the child built here
@@ -426,30 +433,28 @@ export function BlockSandbox({ code, locale, look }: { code: string; locale: Loc
   const failed = !!result && ended && (result.kind === 'error' || result.kind === 'timeout');
   const screen = result ? (ended ? result.out : now?.out ?? '') : '';
   const vars = now ? Object.entries(now.vars) : [];
-  return <>
-    <button ref={opener} type="button" className="trace-btn block-sandbox-open" aria-haspopup="dialog" onClick={start}><Sparkles size={18} strokeWidth={2.4} aria-hidden="true"/><span>{c.open}</span></button>
-    {open && createPortal(
-      <div ref={box} className="block-sandbox" data-look={look} role="dialog" aria-modal="true" aria-labelledby="block-sandbox-title" aria-describedby="block-sandbox-lead" tabIndex={-1} lang={locale}
-        onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); setOpen(false); } }}>
-        <header className="block-sandbox-head">
-          <h2 id="block-sandbox-title">{c.title}</h2>
-          <p id="block-sandbox-lead">{c.lead}</p>
-          <button type="button" className="trace-btn" onClick={() => load(EMPTY)}>{c.empty}</button>
-          <button type="button" className="trace-btn" onClick={() => load(code)}>{c.mine}</button>
-          <button type="button" className="trace-btn" onClick={() => setOpen(false)}>{c.close}</button>
-        </header>
-        <div className="block-sandbox-body">
+  // Relief 19 Nov 18:07 D2b: in the page, Run sat under the workspace and the zone's foot cut it at 1600-1920. Inline, Run
+  // leads the head row, so it is in view at first paint whatever the picture's height; a run then brings the stage into view.
+  const side = useRef<HTMLElement>(null);
+  const runInline = () => {
+    doRun();
+    const calm = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    requestAnimationFrame(() => side.current?.scrollIntoView?.({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }));
+  };
+  const runRow = (onRun: () => void) => <div className="block-sandbox-run">
+    <button type="button" className="trace-btn" data-primary="" onClick={onRun}>{c.run}</button>
+    {result && !ended && <button type="button" className="trace-btn" onClick={runner.runAll}>{c.fast}</button>}
+  </div>;
+  // One workspace at a time: in the page (inline) or in the dialog, never both (one Blockly editor per program).
+  const body = <div className="block-sandbox-body">
           <BlockEditor value={program ?? EMPTY} locale={locale} look={look} onRun={doRun}
             onChange={value => { setProgram(value); setRun(null); }}
             debug={result && !ended && now ? { line: now.line, notes: NO_NOTES } : null} errorLine={failed ? result.line : null}/>
-          <section className="block-sandbox-side" aria-label={c.screen}>
+          <section ref={side} className="block-sandbox-side" aria-label={c.screen}>
             {look === 'blockly' && (program ?? '').includes('text_prompt') && <label className="block-sandbox-input">{c.input}
               <textarea value={answers} rows={2} translate="no" lang="en" dir="ltr" onChange={event => { setAnswers(event.target.value); setRun(null); }}/>
             </label>}
-            <div className="block-sandbox-run">
-              <button type="button" className="trace-btn" data-primary="" onClick={doRun}>{c.run}</button>
-              {result && !ended && <button type="button" className="trace-btn" onClick={runner.runAll}>{c.fast}</button>}
-            </div>
+            {(open || !inline) && runRow(doRun)}
             {look === 'scratch' && <ReplayStage run={result} at={ended ? Infinity : runner.at} label={c.stage}/>}
             <pre className="block-sandbox-screen" translate="no" lang="en" dir="ltr" aria-label={c.screen}>{result ? screen || c.nothing : c.wait}</pre>
             {failed && <p className="block-sandbox-error" role="alert">{result.kind === 'timeout' ? blockCopy[locale].timeout : `${c.error}: ${result.error}`}</p>}
@@ -458,7 +463,30 @@ export function BlockSandbox({ code, locale, look }: { code: string; locale: Loc
             </ul>}
             <p className="trace-sr" role="status">{result && ended ? `${c.screen}: ${result.out || c.nothing}` : ''}</p>
           </section>
+        </div>;
+  const head = <div className="block-sandbox-inline-head" data-look={look} lang={locale}>
+    {!open && runRow(runInline)}
+    <button type="button" className="trace-btn" onClick={() => load(EMPTY)}>{c.empty}</button>
+    <button ref={opener} type="button" className="trace-btn block-sandbox-open" aria-haspopup="dialog" onClick={start}><Sparkles size={18} strokeWidth={2.4} aria-hidden="true"/><span>{c.bigger}</span></button>
+  </div>;
+  return <>
+    {inline
+      ? <div className="block-sandbox-inline" data-look={look} lang={locale}>
+          {headSlot ? createPortal(head, headSlot) : head}
+          {!open && body}
         </div>
+      : <button ref={opener} type="button" className="trace-btn block-sandbox-open" aria-haspopup="dialog" onClick={start}><Sparkles size={18} strokeWidth={2.4} aria-hidden="true"/><span>{c.open}</span></button>}
+    {open && createPortal(
+      <div ref={box} className="block-sandbox" data-look={look} role="dialog" aria-modal="true" aria-labelledby="block-sandbox-title" aria-describedby="block-sandbox-lead" tabIndex={-1} lang={locale}
+        onKeyDown={event => { if (event.key === 'Escape' && !event.defaultPrevented) { event.preventDefault(); setOpen(false); } }}>
+        <header className="block-sandbox-head">
+          <h2 id="block-sandbox-title">{c.title}</h2>
+          <p id="block-sandbox-lead">{c.lead}</p>
+          <button type="button" className="trace-btn" onClick={() => load(EMPTY)}>{c.empty}</button>
+          {code !== EMPTY && <button type="button" className="trace-btn" onClick={() => load(code)}>{c.mine}</button>}
+          <button type="button" className="trace-btn" onClick={() => setOpen(false)}>{c.close}</button>
+        </header>
+        {body}
       </div>, document.body)}
   </>;
 }

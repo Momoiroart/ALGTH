@@ -39,6 +39,12 @@
   --color-fits-bg: #26402f;
   --color-look: #f5b98a;
   --color-look-bg: #45301f;
+  /* Same for danger, saved and tag (they too kept light values in dark mode); the class wizard used to set these itself (gate 2dbc910e G). */
+  --color-danger: #ffb4a8;
+  --color-danger-soft: #4a2a26;
+  --color-saved: #a9c8ff;
+  --color-saved-bg: #24344d;
+  --color-tag: #34483f;
 }
 .admin-v2-frame ::selection { background: var(--color-primary-soft); color: var(--color-ink); }
 .admin-v2-frame .ops-page button.primary,
@@ -52,7 +58,8 @@
 .admin-v2-school-title { margin: 0 12px 16px; font-size: 14px; line-height: 1.6; font-weight: 700; color: var(--color-ink); }
 .admin-v2-primary-links, .admin-v2-nav-links { display: flex; flex-direction: column; gap: 4px; }
 .admin-v2-nav-links[hidden] { display: none; }
-.admin-v2-frame .admin-v2-navigation a { font-size: 14px; line-height: 1.6; border-radius: 8px; font-weight: 600; padding: 10px 12px; gap: 10px; transition: background-color 160ms ease-out, color 160ms ease-out; }
+/* Gate classes-640 F1: the shell's short-screen rule (laptops under 850 px tall) sets 40 px links; staff links stay 44 px. */
+.admin-v2-frame .admin-v2-navigation a { min-height: 44px; font-size: 14px; line-height: 1.6; border-radius: 8px; font-weight: 600; padding: 10px 12px; gap: 10px; transition: background-color 160ms ease-out, color 160ms ease-out; }
 .admin-v2-frame .admin-v2-navigation a:hover { background: var(--school-hover); color: var(--color-ink); }
 .admin-v2-frame .admin-v2-navigation a.active { background: var(--color-primary-soft); color: var(--color-primary); }
 .admin-v2-menu-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 44px; margin-top: 16px; width: 100%; background: transparent; color: var(--color-muted); border: 1px solid var(--color-border); border-radius: 8px; padding: 8px 12px; font: inherit; font-size: 14px; text-align: start; }
@@ -91,7 +98,8 @@
   .app-frame.admin-v2-admin .app-topbar .brand { gap: 8px; min-height: 44px; }
   .app-frame.admin-v2-admin .app-topbar .brand-symbol { width: 32px; height: 32px; }
   .app-frame.admin-v2-admin .app-topbar .topbar-right { flex-wrap: nowrap; gap: 8px; }
-  .app-frame.admin-v2-admin .app-topbar .account-password, .app-frame.admin-v2-admin .app-topbar .admin-look-switch { display: none; }
+  /* Direct bar links live in More; do not hide links inside the shell's folded account menu. */
+  .app-frame.admin-v2-admin .app-topbar .account-controls > .account-password, .app-frame.admin-v2-admin .app-topbar .admin-look-switch { display: none; }
   .app-frame.admin-v2-admin .app-content { padding: 16px 16px calc(92px + env(safe-area-inset-bottom)); }
   .app-frame.admin-v2-admin .admin-v2-navigation { position: fixed; z-index: 30; inset: auto 0 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; min-height: 68px; padding: 6px 6px max(6px, env(safe-area-inset-bottom)); border: 0; border-top: 1px solid var(--color-border); background: var(--color-surface); }
   .app-frame.admin-v2-admin .admin-v2-school-title { display: none; }

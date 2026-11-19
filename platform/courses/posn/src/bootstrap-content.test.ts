@@ -35,7 +35,10 @@ describe('content.sql carries every POSN lesson from the seed', () => {
     expect(createHash('sha256').update(content).digest('hex')).toBe('c73fb0dc44620bd170004501a923275277827f615f80a08589396495a716ca37');
   });
   it('the seed inserts every shipped lesson once: content.sql’s 20, then the lessons the add-ons bring', () => {
-    const slugs = seedLines.filter(isTraceRow).map(line => /,'((?:posn|hkico)-[0-9a-z-]+)','\{/.exec(line)?.[1]);
+    // The supplied Scratch papers (course d1...08, Owner 17 Nov) are unpublished seed-only sessions, not shipped lessons;
+    // suppliedCatalog.test.ts holds their two rows.
+    const supplied = "'d1000000-0000-4000-8000-000000000008'";
+    const slugs = seedLines.filter(line => isTraceRow(line) && !line.includes(supplied)).map(line => /,'((?:posn|hkico)-[0-9a-z-]+)','\{/.exec(line)?.[1]);
     // fastx phase 1: the Python step lessons are trace rows too (lessons.kind 'trace', format py-steps).
     expect(slugs).toHaveLength(traceLessons.length + pyStepLessons.length);
     expect([...slugs].sort()).toEqual([...traceLessons, ...pyStepLessons].map(lesson => lesson.id).sort());

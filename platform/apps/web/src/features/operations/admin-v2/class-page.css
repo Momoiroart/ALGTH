@@ -1,8 +1,10 @@
 /* New admin Classes and class page (M1). Every rule is under .admin-v2: legacy admin and other roles are unchanged. */
 .admin-v2 .admin-classes { gap: 24px; }
 .admin-v2 .admin-classes-list[hidden], .admin-v2 .admin-class-panel[hidden] { display: none; }
-.admin-v2 .admin-classes-list { display: grid; gap: 24px; min-inline-size: 0; }
+.admin-v2 .admin-classes-list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 24px; min-inline-size: 0; }
 .admin-v2 .admin-classes-list .school-today-band { margin: 0; }
+/* Gate classes-640 L4 (measured): the "Go to" card lines were the last 13 px text on this page; 14 px like the table. */
+.admin-v2 .admin-classes-list .school-today-jumps small { font-size: 14px; }
 .admin-v2 .admin-classes-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .admin-v2 .admin-classes-head p { margin: 0; color: var(--color-muted); font-variant-numeric: tabular-nums; }
 .admin-v2 .admin-classes-primary,
@@ -15,6 +17,8 @@
 .admin-v2 .ops-class-area[data-area] { border-inline-start: 0; }
 .admin-v2 .admin-classes-back { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-bottom: 12px; color: var(--color-primary); font-weight: 600; text-decoration: none; }
 .admin-v2 .admin-classes-back:hover { text-decoration: underline; }
+/* In the class wizard the back link sits beside the page title on one row, so it keeps no gap below (gate 2dbc910e J). */
+.admin-v2 .cw-head .admin-classes-back { margin-bottom: 0; }
 .admin-v2 .ops-refresh-error { border-left-width: 1px; border-color: #b3261e; }
 
 /* Class page: header, facts, tabs. */
@@ -111,6 +115,10 @@
   .admin-v2 .admin-class-meetings li > a { margin-inline-start: 0; }
   .admin-v2 .admin-class-course, .admin-v2 .admin-class-add { padding: 16px; }
   .admin-v2 .admin-class-page .ops-class-heading h2 { font-size: 1.25rem; }
+  /* Gate classes-640 L5: on a phone every "classes need you" card has one layout, the fix full width under its text
+     (the shared band makes only the first card large; Today and Families keep that). */
+  .admin-v2 .class-attention-issues > li:not(:first-child) { grid-template-columns: minmax(0, 1fr); }
+  .admin-v2 .class-attention-issues > li > a, .admin-v2 .class-attention-issues > li > button { justify-self: stretch; justify-content: center; }
 }
 /* M6b: a question asked inside the row instead of a browser pop-up. */
 .admin-inline-ask { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 8px; padding: 12px 16px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-surface); font-weight: 400; }

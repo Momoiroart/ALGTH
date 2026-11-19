@@ -63,14 +63,81 @@ export interface LessonStepperProps {
 const star = <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="currentColor" strokeWidth="2.25" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.9l-5.2 2.7 1-5.8-4.3-4.1 5.9-.9z" /></svg>;
 const tick = <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" focusable="false"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
 
-/** Desktop: every step with its name. Tablet: numbered dots. Phone: the counter line over a 2 px bar. One counter only. */
+const more = <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" aria-hidden="true" focusable="false"><circle cx="5" cy="12" r="2" /><circle cx="12" cy="12" r="2" /><circle cx="19" cy="12" r="2" /></svg>;
+
+/** The places a long stepper shows: step indexes and 'gap' for a run of steps left out. Up to `slots` places, always
+ *  the first step, the last step and the current one (Relief 18 Nov D1: 16 and 20 question tests drew 16-20 dots over
+ *  the whole lesson bar). Middle: 1 … 11 [12] 13 … 20. Near an end the window runs on to that end with no gap. */
+export function stepWindow(total: number, now: number, slots: number): (number | 'gap')[] {
+  const all = Array.from({ length: total }, (_, i) => i);
+  if (total <= slots || slots < 5) return all;
+  const at = Math.min(Math.max(now, 0), total - 1);
+  const inner = slots - 4;
+  const start = at - Math.floor((inner - 1) / 2);
+  const end = start + inner - 1;
+  if (start <= 2) return [...all.slice(0, slots - 2), 'gap', total - 1];
+  if (end >= total - 3) return [0, 'gap', ...all.slice(total - (slots - 2))];
+  return [0, 'gap', ...all.slice(start, end + 1), 'gap', total - 1];
+}
+
+/** How many places a stepper tries, widest first. 0 = the counter line alone (the bar is too tight for any dots). */
+const STEP_SLOTS = [Infinity, 7, 5, 0] as const;
+/** More steps than this never show every dot, however wide the bar (Relief 18 Nov D1; a 2560 screen had room for all 20
+ *  of a full test's dots again): they start at the 7-place window. */
+const ALL_DOTS_MAX = 9;
+
+/** Desktop: every step with its name. Tablet: numbered dots. Phone: the counter line over a 2 px bar. One counter only.
+ *  A stepper that does not fit its place drops to a window around the current step (1 … 11 [12] 13 … 20), then to the
+ *  counter line; the window is measured, so a short lesson that fits keeps every dot. */
 export function LessonStepper({ label, steps, stateWords, counter, onSelect }: LessonStepperProps) {
   const now = steps.findIndex(step => step.state === 'now');
   const done = steps.filter(step => step.state === 'done').length;
   const progress = steps.length ? (now >= 0 ? now + 0.5 : done) / steps.length : 0;
-  return <nav className="kit-stepper" aria-label={label} style={{ '--kit-progress': progress.toFixed(3) } as CSSProperties}>
+  const nav = useRef<HTMLElement>(null);
+  // How far the stepper has folded for this step and this width; a new step, a new number of steps or a new bar width
+  // measures again from the widest (`key`).
+  const [width, setWidth] = useState(0);
+  // Measured again once the web fonts are in (Relief 19 Nov 12:17 item 7: at 1440 TH the bar was measured with the
+  // fallback font, Sarabun then made the names wider, and the centred dots were cut at both ends).
+  const [fonts, setFonts] = useState(0);
+  const key = `${steps.length}:${now}:${width}:${fonts}`;
+  const [fold, setFold] = useState({ key, level: 0 });
+  const least = steps.length > ALL_DOTS_MAX ? 1 : 0;
+  const fit = Math.max(least, fold.key === key ? fold.level : 0);
+  const slots = STEP_SLOTS[fit];
+  // Only in the lesson bar: its centre cell has a set width (the grid's 1fr), so folding never changes the room it
+  // is measured against. Before paint, so a folding bar never shows its dots over the bar's other parts.
+  useLayoutEffect(() => {
+    const box = nav.current; const list = box?.querySelector<HTMLElement>('.kit-stepper-list');
+    const room = box?.closest<HTMLElement>('.kit-topbar-steps');
+    if (!list || !room || list.offsetParent === null) return;
+    if (room.clientWidth !== width) { setWidth(room.clientWidth); return; }
+    const over = list.scrollWidth - room.clientWidth;
+    const deeper = fit + 1 < STEP_SLOTS.length;
+    if (over > 1 && deeper) setFold({ key, level: fit + 1 });
+  });
+  useEffect(() => {
+    const room = nav.current?.closest<HTMLElement>('.kit-topbar-steps');
+    if (!room || typeof ResizeObserver === 'undefined') return;
+    const watch = new ResizeObserver(() => setWidth(room.clientWidth));
+    watch.observe(room);
+    return () => watch.disconnect();
+  }, []);
+  useEffect(() => {
+    const faces = typeof document === 'undefined' ? undefined : document.fonts;
+    if (!faces?.addEventListener) return;
+    let live = true;
+    const again = () => { if (live) setFonts(n => n + 1); };
+    void faces.ready?.then(again);
+    faces.addEventListener('loadingdone', again);
+    return () => { live = false; faces.removeEventListener('loadingdone', again); };
+  }, []);
+  const places = slots === 0 ? [] : slots === Infinity ? steps.map((_, i) => i) : stepWindow(steps.length, now >= 0 ? now : done, slots);
+  return <nav ref={nav} className="kit-stepper" aria-label={label} data-window={slots === Infinity ? undefined : slots === 0 ? 'count' : 'part'} style={{ '--kit-progress': progress.toFixed(3) } as CSSProperties}>
     <ol className="kit-stepper-list">
-      {steps.map((step, index) => {
+      {places.map((index, place) => {
+        if (index === 'gap') return <li className="kit-step kit-step-gap" aria-hidden="true" key={`gap-${place}`}><span className="kit-step-more">{more}</span></li>;
+        const step = steps[index];
         const body = <>
           <span className="kit-step-dot" aria-hidden="true">{step.state === 'done' ? tick : index + 1}</span>
           <span className="kit-step-label">{step.label}</span>
@@ -191,7 +258,12 @@ export function ZoneScroll({ more, children, className = 'kit-zone-scroll', body
       const on = el.hasAttribute('data-room');
       const room = on ? parseFloat(getComputedStyle(el).paddingBottom) - parseFloat(getComputedStyle(el).paddingTop) : 0;
       if (!on) bare = el.clientHeight;
-      setScrolls(keepsRoom({ scrollHeight: el.scrollHeight, clientHeight: el.clientHeight, room, bare }));
+      // A lesson zone keeps its room as a band under the body (the wrapper's own padding), so the button and its band
+      // never sit on the body's content (Relief 19 Nov 15:34 D2: the pill covered Run). A band that leaves the body with
+      // nothing to scroll is dropped again, as the body's own room is above.
+      const band = on && el.parentElement ? parseFloat(getComputedStyle(el.parentElement).paddingBottom) || 0 : 0;
+      const scrolling = el.scrollHeight - el.clientHeight > 1;
+      setScrolls(keepsRoom({ scrollHeight: el.scrollHeight, clientHeight: el.clientHeight, room, bare }) && !(band > 0 && !scrolling));
     };
     check();
     el.addEventListener('scroll', check, { passive: true });

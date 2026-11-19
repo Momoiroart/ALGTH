@@ -46,10 +46,69 @@
   .app-topbar:has(.account-password):not(:has(.admin-look-switch)){padding:8px 12px;gap:8px}.app-topbar:has(.account-password):not(:has(.admin-look-switch)) .brand{gap:6px}.app-topbar:has(.account-password):not(:has(.admin-look-switch)) .brand-symbol{width:34px;height:34px}.app-topbar:has(.account-password):not(:has(.admin-look-switch)) .brand b{font-size:15px}.app-topbar:has(.account-password):not(:has(.admin-look-switch)) .language-switch select{min-width:74px;padding:8px 3px}}
 /* With the wrap allowed, the teacher bar's 12 px sides would push its account buttons to a second row at 390-399 px. */
 @media(max-width:399px){.app-topbar:has(.account-password):not(:has(.admin-look-switch)){padding-inline:8px}}
-@media(max-width:389px){.app-topbar:has(.account-password) .brand b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
+@media(max-width:389px){.app-topbar:has(.account-password) .brand b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.app-topbar:has(.account-password) .brand{min-width:44px;justify-content:center}}
 /* Card 15: the staff bar at 768-900 px stays one row (the English teacher bar took three); the lock and the language
    label go icon-only like the look switch, their names kept as the link title and the select's label. */
 @media(min-width:768px) and (max-width:900px){.app-topbar:has(.account-password) .account-password{padding:8px;font-size:0;gap:0;min-width:44px;justify-content:center}.app-topbar:has(.account-password) .account-password svg{width:20px;height:20px}.app-topbar:has(.account-password) .language-switch>span{display:none}}
+
+/* Approved shell one-row fixes; current Classes frame/body sizing and phone wrapping above remain intact. */
+@media(min-width:901px) and (max-width:1439px){.app-topbar:has(.account-password) .language-switch>span{display:none}}
+/* The account links fold below 640 px; multi-space accounts fold below 1101 px, where the bar's role links are hidden.
+   GPT's admin phone rule hides only direct account links, leaving this nested list and bottom More usable. */
+.account-menu-toggle{display:none}
+.account-menu-wrap,.account-menu{display:contents}
+.account-menu-roles{display:none}
+.account-menu-toggle svg{width:20px;height:20px}
+.account-menu-toggle[aria-expanded=true]{border-color:var(--color-primary);color:var(--color-primary);background:var(--color-primary-soft)}
+.account-menu-toggle:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
+.account-menu[data-open]{position:absolute;z-index:40;top:calc(100% + 8px);right:0;flex-direction:column;gap:4px;min-width:224px;max-width:calc(100vw - 24px);padding:8px;border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface);box-shadow:0 12px 28px color-mix(in srgb,var(--color-ink) 16%,transparent)}
+.account-menu-roles{flex-direction:column;gap:4px;padding-bottom:8px;margin-bottom:4px;border-bottom:1px solid var(--color-border)}
+.app-topbar .account-menu-roles a{display:flex;align-items:center;min-height:44px;padding:10px 12px;border:1px solid transparent;border-radius:var(--radius-control);background:transparent;color:inherit;font-size:15px;line-height:1.5;text-decoration:none;white-space:nowrap}
+.app-topbar .account-menu-roles a.active{background:var(--color-primary-soft);color:var(--color-primary);border-color:var(--color-primary)}
+.app-topbar .account-menu-roles a:hover,.app-topbar .account-menu-roles a:focus-visible{border-color:var(--color-primary)}
+.app-topbar .account-menu-roles a[aria-disabled=true]{opacity:.55;cursor:not-allowed}
+@media(max-width:1100px){
+  .account-menu-wrap[data-roles]{display:block;position:relative}
+  .account-menu-wrap[data-roles] .account-menu-toggle{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px;border:1px solid var(--line,var(--color-border));border-radius:14px;background:var(--color-surface);color:inherit;cursor:pointer}
+  .account-menu-wrap[data-roles] .account-menu{display:none}
+  .account-menu-wrap[data-roles] .account-menu[data-open],.account-menu-wrap[data-roles] .account-menu[data-open] .account-menu-roles{display:flex}
+  .app-topbar .account-menu-wrap[data-roles] .account-menu[data-open] .account-password{justify-content:flex-start;gap:10px;min-height:44px;width:100%;padding:10px 12px;font-size:15px;line-height:1.5;white-space:nowrap;border-color:transparent}
+  .app-topbar .account-menu-wrap[data-roles] .account-menu[data-open] .account-password.active{border-color:var(--color-primary);background:var(--color-primary-soft);color:var(--color-primary)}
+  .app-topbar .account-menu-wrap[data-roles] .account-menu[data-open] .account-password:hover,.app-topbar .account-menu-wrap[data-roles] .account-menu[data-open] .account-password:focus-visible{border-color:var(--color-primary)}
+}
+@media(max-width:639px){
+  .account-menu-wrap{display:block;position:relative}
+  .account-menu-toggle{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px;padding:8px;border:1px solid var(--line,var(--color-border));border-radius:14px;background:var(--color-surface);color:inherit;cursor:pointer}
+  .account-menu{display:none}
+  .account-menu[data-open]{display:flex}
+  .app-topbar .account-menu[data-open] .account-password{justify-content:flex-start;gap:10px;min-height:44px;width:100%;padding:10px 12px;font-size:15px;line-height:1.5;white-space:nowrap;border-color:transparent}
+  .app-topbar .account-menu[data-open] .account-password.active{border-color:var(--color-primary);background:var(--color-primary-soft);color:var(--color-primary)}
+  .app-topbar .account-menu[data-open] .account-password:hover,.app-topbar .account-menu[data-open] .account-password:focus-visible{border-color:var(--color-primary)}
+}
+/* The open-list entrance is scoped and reverted by AccountControls' GSAP media lifecycle. */
+.account-menu-toggle{gap:6px;font:inherit;font-size:14px;line-height:1.5;white-space:nowrap}
+.account-menu-toggle svg{flex-shrink:0}
+
+/* Expanded account links need a compact, non-wrapping control row just above the role fold.
+   Keep every action's words; shrink control padding/type, not the touch height. */
+@media(min-width:1101px) and (max-width:1439px){
+  .app-topbar .account-controls{flex-wrap:nowrap;font-size:14px}
+  .app-topbar .account-password,.app-topbar .account-signout,.app-topbar .account-controls .admin-look-switch{padding:8px 10px;white-space:nowrap;min-height:44px;line-height:1.5}
+  .app-topbar .topbar-right{gap:8px}
+}
+@media(min-width:1101px) and (max-width:1279px){
+  .app-topbar:has(.account-menu-wrap[data-roles]) .brand>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .app-topbar:has(.account-menu-wrap[data-roles]) .brand{min-width:44px;flex-shrink:0;gap:0}
+}
+/* Clip the wordmark's entire text wrapper, not only its bold child: the admin rule can
+   restore the child at phone sizes and otherwise paint stray letters over Help. */
+@media(max-width:639px){
+  .app-frame .app-topbar:has(.account-menu-toggle) .brand>span:last-child{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .app-frame .app-topbar:has(.account-menu-toggle) .brand{min-width:44px;flex-shrink:0;justify-content:center;gap:0}
+  .app-topbar .account-menu-toggle svg{display:none}
+  .app-topbar .account-menu-toggle{padding:4px 8px;white-space:normal}
+  .app-topbar .account-menu-toggle span{max-width:80px}
+}
 
 /* Short screens (1366x657, 1280x609): compact page shell so lesson content sits above the fold. The body fills what the
    top bar leaves (the frame is a flex column), so a bar taller than its min-height adds no page scroll (stage round 3). */

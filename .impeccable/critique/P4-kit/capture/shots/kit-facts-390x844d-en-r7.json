@@ -1,0 +1,380 @@
+{
+ "zoom": 1,
+ "facts": {
+  "p4a-1": {
+   "height": 2145,
+   "targets": 8,
+   "under": [],
+   "worstContrast": {
+    "ratio": 7.18,
+    "need": 4.5,
+    "text": "POSN",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0,
+   "tagRef": 14.45
+  },
+  "p4a-2": {
+   "height": 3079,
+   "targets": 19,
+   "under": [],
+   "worstContrast": {
+    "ratio": 7.18,
+    "need": 4.5,
+    "text": "One to one",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4a-2-missing": {
+   "height": 3135,
+   "targets": 19,
+   "under": [],
+   "worstContrast": {
+    "ratio": 7.18,
+    "need": 4.5,
+    "text": "One to one",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4a-3": {
+   "height": 1687,
+   "targets": 7,
+   "under": [],
+   "worstContrast": {
+    "ratio": 8,
+    "need": 4.5,
+    "text": "Only teachers of this course are here.",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4a-3-clash": {
+   "height": 1971,
+   "targets": 8,
+   "under": [],
+   "worstContrast": {
+    "ratio": 7.94,
+    "need": 4.5,
+    "text": "Teacher B already teaches then",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4a-4": {
+   "height": 2506,
+   "targets": 11,
+   "under": [],
+   "worstContrast": {
+    "ratio": 6.07,
+    "need": 4.5,
+    "text": "Sat",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4a-4-busy": {
+   "height": 2479,
+   "targets": 11,
+   "under": [],
+   "worstContrast": {
+    "ratio": 6.07,
+    "need": 4.5,
+    "text": "Sat",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0,
+   "busyCheck": {
+    "railLive": 0,
+    "footerLive": 0,
+    "status": "Making the class…",
+    "bodyInert": true,
+    "focus": "Making the class…"
+   },
+   "stillBusy": 2
+  },
+  "p4a-done": {
+   "height": 1531,
+   "targets": 3,
+   "under": [],
+   "worstContrast": {
+    "ratio": 8.21,
+    "need": 4.5,
+    "text": "Add pupils",
+    "size": 18
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0,
+   "focused": "kit-wz-done-title"
+  },
+  "p4b": {
+   "height": 1991,
+   "targets": 13,
+   "under": [],
+   "worstContrast": {
+    "ratio": 7.18,
+    "need": 4.5,
+    "text": "POSN",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4c": {
+   "height": 1770,
+   "targets": 4,
+   "under": [],
+   "worstContrast": {
+    "ratio": 7.18,
+    "need": 4.5,
+    "text": "One to one",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4d": {
+   "height": 1376,
+   "targets": 5,
+   "under": [],
+   "worstContrast": {
+    "ratio": 8.21,
+    "need": 4.5,
+    "text": "Next: Teacher",
+    "size": 18
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4e": {
+   "height": 1287,
+   "targets": 5,
+   "under": [],
+   "worstContrast": {
+    "ratio": 6.07,
+    "need": 4.5,
+    "text": "Sat",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4f": {
+   "height": 983,
+   "targets": 1,
+   "under": [],
+   "worstContrast": {
+    "ratio": 8,
+    "need": 4.5,
+    "text": "Sample numbers for this page. In the app",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4g": {
+   "height": 992,
+   "targets": 3,
+   "under": [],
+   "worstContrast": {
+    "ratio": 7.94,
+    "need": 4.5,
+    "text": "Teacher B already teaches then",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0,
+   "clashRoleOnLoad": null
+  },
+  "p4h": {
+   "height": 1114,
+   "targets": 3,
+   "under": [],
+   "worstContrast": {
+    "ratio": 8.21,
+    "need": 4.5,
+    "text": "Add pupils",
+    "size": 18
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4i": {
+   "height": 1570,
+   "targets": 6,
+   "under": [],
+   "worstContrast": {
+    "ratio": 8.21,
+    "need": 4.5,
+    "text": "Ours",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4j": {
+   "height": 1869,
+   "targets": 6,
+   "under": [],
+   "worstContrast": {
+    "ratio": 8,
+    "need": 4.5,
+    "text": "and 6 more",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 3
+  },
+  "p4i-empty-copied": {
+   "height": 1664,
+   "targets": 6,
+   "under": [],
+   "worstContrast": {
+    "ratio": 8.21,
+    "need": 4.5,
+    "text": "Ours",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0,
+   "said": "Class code copied",
+   "dateShown": "15 Nov 2026",
+   "nameInvalid": "true"
+  },
+  "p4f-missing": {
+   "height": 924,
+   "targets": 1,
+   "under": [],
+   "worstContrast": {
+    "ratio": 7.19,
+    "need": 4.5,
+    "text": "There is no pay rule for Teacher A on th",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4d-missing": {
+   "height": 1376,
+   "targets": 5,
+   "under": [],
+   "worstContrast": {
+    "ratio": 8.21,
+    "need": 4.5,
+    "text": "Next: Teacher",
+    "size": 18
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  }
+ },
+ "errors": []
+}

@@ -233,3 +233,9 @@
 /* The stage bubble is paper in both themes: the code in it keeps the bubble's colours (the dark theme gave it a dark chip). */
 .py-player[data-flow][data-flow][data-flow] .lf-stage .stage3d-bubble code { background: none; color: inherit; }
 .py-player[data-flow][data-flow][data-flow] .lesson-flow .beat-print { font-size: var(--type-body); }
+/* Relief 19 Nov 15:34 D5: under 1024 a flow lesson's top bar (question, steps, way out) stays at the top while the page
+   scrolls, as mock t1-lesson-phone keeps it; focus scrolls clear of it. The done page (rework layout) does the same. */
+@media (max-width: 1023px) {
+  html[data-lesson-layout=flow] .app-frame .app-topbar { position: sticky; top: 0; z-index: 50; }
+  html[data-lesson-layout=flow] { scroll-padding-top: 72px; }
+}

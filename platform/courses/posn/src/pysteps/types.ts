@@ -8,8 +8,11 @@ import type { PyVisibleCase } from '../pycode/types.ts';
 /** The phases in lesson order (the Owner 16 Oct: lesson shape 1-6 + challenge). A step id never names another phase. */
 export type PyPhase = 'predict' | 'learn' | 'practise' | 'fix' | 'write' | 'challenge';
 
+/** A source image, not executable code. Description conveys the depicted input without solving the question. */
+export interface PyMedia { src: string; width: number; height: number; alt: Copy; description: Copy }
+
 /** One choice. Every option has a note (shown after it is judged), so the notes do not single out the right one. */
-export interface PyOption { id: string; text?: Copy; code?: string; note: Copy }
+export interface PyOption { id: string; text?: Copy; code?: string; media?: PyMedia; note: Copy }
 
 export type PyAsk =
   /** output: pick what it prints · true: tick every true statement · program: pick the program · tile: fill the blank. */
@@ -39,6 +42,12 @@ export interface PyStep {
   prompt: Copy;
   /** B1: the task card (absent: the prompt is shown as it was). */
   task?: PyTask;
+  /** Printed reference only; never fed to a runner or treated as a replay. */
+  media?: PyMedia;
+  /** Additional printed references (for example the scene beside a script), in source order. */
+  additionalMedia?: readonly PyMedia[];
+  /** Source/key needs reconciliation. No checking, reveal, completion or points may be sent for this step. */
+  assessment?: 'withheld';
   /** The program the step is about (programs.json key), shown as code (a tile step shows its display copy with a gap). */
   program?: string;
   /** Step through this program in the line runner before answering (its trace is public: never a graded answer). */
@@ -62,10 +71,13 @@ export interface PyStep {
 
 export interface PyStepsLesson {
   format: 'py-steps';
+  /** Supplied test: free question navigation; no challenge/star gate or lesson-completion award. */
+  navigation?: 'full-test';
   id: string;
   module: string;
   order: number;
-  time: number;
+  /** Estimated minutes when known; supplied papers have no verified duration. */
+  time?: number;
   language: 'python' | 'blockly' | 'scratch';
   title: Copy;
   /** Wun's job for the lesson (the story line under the title). */
@@ -92,3 +104,30 @@ export interface PyIntro { id: string; kind: 'answer' | 'concept'; title: Copy; 
  * own Run also says which call runs the line (frame) and how many calls are open (depth); without them the run log treats
  * the program as one call (the recorded lesson programs have no functions); name is the call's code name (f_code.co_name). */
 export interface PyRunnerStep { line: number; vars: Readonly<Record<string, string>>; out: string; frame?: number; depth?: number; name?: string }
+
+/** Scored full tests (OWNER APPROVAL 18 Nov 23:12): the server marks each locked choice (check_test_answer). Question n is
+ * step n (1-based). The browser only ever learns right or wrong for a choice the server has already locked, never the key. */
+/** correct is null on an unmarked question (OWNER APPROVAL 19 Nov 06:41, Set 7 Q8 and Q9): locked like the others, never
+ * right or wrong, not in the total. */
+export interface TestAnswer { round: number; step: number; choice: string; correct: boolean | null }
+export interface TestState {
+  /** total = marked questions (the score is out of this); questions = every question the key covers, marked or not;
+   * unmarked = the question numbers that lock but are never marked. */
+  round: number; finished: boolean; score: number | null; total: number; questions: number; unmarked: readonly number[];
+  best: number | null;
+  answers: readonly { step: number; choice: string; correct: boolean | null }[];
+}
+/** Every call rejects with Error('restricted_closed') when the test is no longer open to this student, and with another
+ * error when it could not be reached; then the player reloads the state (reload) before anything else. */
+export interface TestMarking {
+  /** The state on opening (get_test_state). */
+  state: TestState;
+  /** The state now (get_test_state again), after a failed call. */
+  reload(): Promise<TestState>;
+  /** Locks the choice for this question in this round; the first locked choice wins (a later one returns the first). */
+  check(step: number, choice: string): Promise<TestAnswer>;
+  /** Ends the round: unanswered questions count as wrong. */
+  finish(): Promise<TestState>;
+  /** A new round, clean choices, best kept (only after the last round is finished). */
+  restart(): Promise<TestState>;
+}

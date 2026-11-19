@@ -1,4 +1,5 @@
 import { AlertTriangle, Archive, CheckCircle2, Clock } from 'lucide-react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { bangkokDay } from '../calendarModel';
 import { dateRange } from '../classFacts';
 import { classLife, type ClassLife } from '../classRegister';
@@ -30,6 +31,24 @@ export function nextMeetingText(dates: MeetingDates | undefined, meetings: Reado
 /** "5 Sep 2026 – 19 Dec 2026" from the first and last scheduled meeting; '' without any. */
 export const meetingSpanText = (dates: MeetingDates | undefined, locale: Locale) =>
   dates?.first_at ? dateRange(bangkokDay(dates.first_at), bangkokDay(dates.last_at ?? dates.first_at), locale, '') : '';
+
+/** A labelled sideways-scroll box that is a Tab stop only while its content is wider than the box, so keyboard users
+ *  can scroll it then and skip it otherwise (gate classes-640 L1). */
+export function ScrollRegion({ className, label, children }: { className: string; label: string; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const [scrolls, setScrolls] = useState(false);
+  useEffect(() => {
+    const node = box.current;
+    if (!node || typeof ResizeObserver === 'undefined') return;
+    const check = () => setScrolls(node.scrollWidth > node.clientWidth + 1);
+    const watch = new ResizeObserver(check);
+    watch.observe(node);
+    if (node.firstElementChild) watch.observe(node.firstElementChild);
+    check();
+    return () => watch.disconnect();
+  }, []);
+  return <div ref={box} className={className} role="region" aria-label={label} tabIndex={scrolls ? 0 : undefined}>{children}</div>;
+}
 
 /** Running (active) classes per teacher, for the count beside each teacher's name. */
 export function runningCounts(classes: readonly Row[], today: string) {

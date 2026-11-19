@@ -338,6 +338,11 @@
 .review-picture{position:relative;height:132px;border-radius:12px;overflow:hidden;background:var(--color-primary-soft)}
 .review-picture[data-kind=stage]{height:auto;background:none}
 .review-picture .sprite-stage{max-width:none}
+/* The friends also keep to the card's width: in a three-card row at 1366 (a 158 px picture) the cast ran 13 px past both
+   sides and the last slime was cut (self-score 19 Nov). */
+.review-picture[data-kind=cast]{container-type:inline-size}
+.review-picture[data-kind=cast] .flat-wun{height:min(124px,58%,30cqi)}
+.review-picture[data-kind=cast] .flat-slimes{height:min(62px,30%,14cqi)}
 /* Watch out: the trap tile on the mock's warm tint; the rule tile keeps its own. */
 .review-card[data-kind=trap] .trace-trap-tile[data-kind=trap]{background:#fdf0e6}
 [data-theme=dark] .review-card[data-kind=trap] .trace-trap-tile[data-kind=trap]{background:color-mix(in srgb,#a8490c 22%,var(--color-surface))}

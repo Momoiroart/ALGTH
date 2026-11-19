@@ -115,5 +115,8 @@ Each row links Relief's study note to the component that was built from it. Sour
 | P4-f pay preview | mock `w11-wizard.png` | `PayPreview` | `wizard.tsx`, `wizard.css` |
 | P4-g clash warning | `notes/gate-P4-aa3525ae.md`; mock `t1-wizard.png` | `ClashWarning` | `wizard.tsx`, `wizard.css` |
 | P4-h done screen | mock `w11-wizard.png` | `Confirmation` | `wizard.tsx`, `wizard.css` |
+| P4-i labelled name, date and class-code fields | approved mocks [`w11-wizard.png`](../plan/pictures/mock/w11-wizard.png), [`t1-wizard.png`](../plan/pictures/mock/t1-wizard.png); follow-ups [`gate-P4kit-bcb67faf-code.md`](notes/gate-P4kit-bcb67faf-code.md) | `TextField`, `DateField`, `CodeField` | `wizard.tsx`, `wizard.css` |
+
+P4-i adapts our mock fields into labelled native controls: help/error association, localized date display with one native calendar and visible picker words, read-only code with Copy outcome words, body-size prose and phone-stacked actions. No outside code, text or artwork copied. Session-duration choices reuse P4-b `ChoiceGroup` / `ChoiceChip`; no duplicate duration-field component.
 
 Also in the kit: the 3-zone layout (`LessonWorkspace`, `ZonePanel`, `useKeepInView` in `lessonShell.tsx`) and the shared timings in `motion.ts`. Unit tests: `kitPieces.test.ts`, `lessonShell.test.ts`.

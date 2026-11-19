@@ -213,7 +213,7 @@ reset role;
 -- The ops side stays visible to the family (design r2 section 4: can_view_class and session_read are unchanged): a
 -- verified parent sees the algonova class and its meeting, and still no course or lesson access for it.
 insert into public.guardian_links(org_id,guardian_id,student_id,verified_at) values('11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000006','00000000-0000-4000-8000-000000000951',now());
-insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at) values('5e000000-0000-4000-8000-000000000902','11111111-1111-4111-8111-111111111111','c0000000-0000-4000-8000-000000000902','00000000-0000-4000-8000-000000000002',now()+interval '2 days',now()+interval '2 days 1 hour');
+insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at) values('5e000000-0000-4000-8000-000000000902','11111111-1111-4111-8111-111111111111','c0000000-0000-4000-8000-000000000902','00000000-0000-4000-8000-000000000002','2099-01-04 20:00Z','2099-01-04 21:00Z'); -- fixed 03:00 Bangkok: seed 30's Saturday 10:30 class of this teacher never clashes
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000006',true);
 set local role authenticated;
 select is((select count(*) from public.classes where id='c0000000-0000-4000-8000-000000000902')+(select count(*) from public.sessions where class_id='c0000000-0000-4000-8000-000000000902'),2::bigint,

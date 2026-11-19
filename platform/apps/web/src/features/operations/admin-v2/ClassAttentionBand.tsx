@@ -29,8 +29,8 @@ export function ClassAttentionBand({ items, today, locale, id, onOpen }: {
   return <div className="school-today">
     {items.length ? <section className="school-today-band" data-state="issues" aria-labelledby={`${id}-band`}>
       <h2 id={`${id}-band`}>{pc.needYou(items.length)}</h2><p>{pc.reviewFirst}</p>
-      <ul className="school-today-issues">{items.slice(0, 4).map(issue)}</ul>
-      {items.length > 4 && <details><summary>{pc.more(items.length - 4)}</summary><ul className="school-today-issues">{items.slice(4).map(issue)}</ul></details>}
+      <ul className="school-today-issues class-attention-issues">{items.slice(0, 4).map(issue)}</ul>
+      {items.length > 4 && <details><summary>{pc.more(items.length - 4)}</summary><ul className="school-today-issues class-attention-issues">{items.slice(4).map(issue)}</ul></details>}
     </section> : <section className="school-today-band" data-state="clear" aria-labelledby={`${id}-band`}>
       <h2 id={`${id}-band`}><CheckCircle2 size={22} aria-hidden="true" />{pc.allClear}</h2><p>{pc.allClearHint}</p>
     </section>}

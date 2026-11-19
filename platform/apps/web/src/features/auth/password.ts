@@ -1,5 +1,6 @@
 import type { Session, SupabaseClient } from '@supabase/supabase-js';
 import { cancelableTokenCheck, signOutWithoutNetwork } from '../../lib/auth-token-check';
+import { timedSignal } from '../../lib/timedSignal';
 
 /**
  * One password rule for every role (students, parents, teachers, admins). Hosted Auth (GoTrue) has a
@@ -314,11 +315,13 @@ export async function changeOwnPassword(
   };
   const readFlag = async (): Promise<boolean | null> => {
     await stillHere();
+    // Not AbortSignal.timeout: older school browsers lack it, and the throw read as "cannot tell" (Relief 19 Nov 11:05).
+    const timed = timedSignal(undefined, OWN_PASSWORD_TIMEOUT_MS);
     try {
       const verified = await client.from('profiles').select('must_change_password').eq('id', user.id)
-        .abortSignal(AbortSignal.timeout(OWN_PASSWORD_TIMEOUT_MS)).maybeSingle();
+        .abortSignal(timed.signal).maybeSingle();
       return verified.error || typeof verified.data?.must_change_password !== 'boolean' ? null : verified.data.must_change_password;
-    } catch { return null; }
+    } catch { return null; } finally { timed.done(); }
   };
   // A probe client is disposed as soon as it is finished with, and FIRST: auth-js adds a window 'visibilitychange'
   // listener for every client, and only dispose() removes it, so a call that never answers (a sign-in, a handover, a

@@ -1,12 +1,20 @@
 .admin-class-table-view .class-browser-columns { display: none; }
-.admin-class-table-scroll { overflow-x: auto; max-width: 100%; scrollbar-color: var(--color-primary) var(--color-surface); }
+/* Gate classes-640 L3: the new view keeps only the search beside the campus row, so it takes the whole filter row
+   (it had the first of four columns and clipped its placeholder at 1024 px); 720 px keeps it a readable field. */
+.admin-class-table-view .class-browser-search { grid-column: 1 / -1; max-width: 720px; }
+/* The table turns into stacked rows whenever its own box is under 760 px (phone, 640-700 px windows and tablets), where the five columns would squeeze teacher names. */
+.admin-class-table-scroll { container-type: inline-size; overflow-x: auto; max-width: 100%; scrollbar-color: var(--color-primary) var(--color-surface); }
 .admin-class-table { border-collapse: collapse; width: 100%; min-width: 620px; text-align: start; font-variant-numeric: tabular-nums; }
 .admin-class-table th, .admin-class-table td { text-align: start; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--color-border); }
 .admin-class-table thead { background: var(--color-primary-soft); }
-.admin-class-table thead th { font-size: 13px; font-weight: 700; }
+/* Gate classes-640 L4: no text under 14 px in the table (head, small lines, stacked labels). */
+.admin-class-table thead th { font-size: 14px; font-weight: 700; }
 .admin-class-table tbody th { width: 34%; font-weight: 400; }
 .admin-class-table tbody th > span, .admin-class-table small, .admin-class-table td > span { display: block; }
-.admin-class-table small { margin-top: 4px; font-size: 13px; line-height: 1.6; }
+/* A status pill and a teacher chip keep the width of their words; the teacher name may wrap inside the chip, the count stays beside it. */
+.admin-class-table td > .ops-badge { display: inline-block; }
+.admin-v2 .admin-class-table .admin-course-chip { flex-wrap: nowrap; border-radius: var(--radius-control); }
+.admin-class-table small { margin-top: 4px; font-size: 14px; line-height: 1.6; }
 .admin-class-table th button { min-height: 44px; font-weight: 700; text-align: start; }
 .admin-class-table tbody tr[data-review="true"] { background: var(--color-primary-soft); }
 .admin-class-table tbody tr:hover { background: var(--color-primary-soft); }
@@ -16,11 +24,11 @@
 .admin-class-statuses strong { font-variant-numeric: tabular-nums; }
 @media (max-width: 639px) { .admin-class-statuses { padding: 16px 16px 0; } }
 
-@media (max-width: 639px) {
+@container (max-width: 759px) {
   .admin-class-table { min-width: 0; }
   .admin-class-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   .admin-class-table tbody, .admin-class-table tbody tr, .admin-class-table tbody th, .admin-class-table td { display: block; width: auto; }
   .admin-class-table tbody tr { padding-block: 12px; border-bottom: 1px solid var(--color-border); }
   .admin-class-table tbody th, .admin-class-table td { border: 0; padding: 6px 12px; overflow-wrap: anywhere; }
-  .admin-class-table td::before { content: attr(data-label); display: block; font-size: 13px; font-weight: 700; margin-bottom: 4px; }
+  .admin-class-table td::before { content: attr(data-label); display: block; font-size: 14px; font-weight: 700; margin-bottom: 4px; }
 }

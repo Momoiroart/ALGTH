@@ -133,10 +133,10 @@ describe('the course map keeps the picked class in the URL', () => {
     // Course first, then its module, then the lessons (R15): the class rides along through every step.
     const { html, hrefs } = page('/learn/courses?class=class-b');
     expect(html).toContain('<option value="class-b" selected="">');
-    // The sea's Set sail bar also offers the one next lesson (MAP r3), in the picked class too.
+    // MAP part 2 (030e0bac): the all-courses sea puts the chosen course's Next lesson button beside its Open link.
     expect(hrefs).toEqual(['/learn/lesson/lesson-2?class=class-b&course=luau&unit=unit-1', '/learn/courses?course=luau&class=class-b']);
-    // A course opens on its own map (MAP fix 4): back, its module card link and the bar's next lesson, all in class-b.
-    expect([...page('/learn/courses?course=luau&class=class-b').hrefs].sort()).toEqual(['/learn/courses?class=class-b', '/learn/courses?course=luau&unit=unit-1&class=class-b', '/learn/lesson/lesson-2?class=class-b&course=luau&unit=unit-1']);
+    // The chosen course's chart (MAP part 2) adds its Next lesson button and its unit link, each keeping the class.
+    expect(page('/learn/courses?course=luau&class=class-b').hrefs).toEqual(['/learn/courses?class=class-b', '/learn/lesson/lesson-2?class=class-b&course=luau&unit=unit-1', '/learn/courses?course=luau&unit=unit-1&class=class-b']);
     expect(unique('/learn/courses?course=luau&unit=unit-1&class=class-b')).toEqual(['/learn/courses?course=luau&class=class-b', '/learn/lesson/lesson-2?class=class-b&course=luau&unit=unit-1', '/learn/lesson/lesson-1?class=class-b&course=luau&unit=unit-1']);
   });
   it('Home keeps the picked class in next, path, recent and unit links, using only that class’s unlocks', () => {
@@ -153,10 +153,7 @@ describe('the course map keeps the picked class in the URL', () => {
   });
   it('no class in the links for every class, an unknown class, or a student with one class here', () => {
     for (const [query, classes] of [['', 2], ['&class=class-z', 2], ['&class=class-a', 1]] as const) {
-      // The course links, plus the Set sail bar's next lesson when there is one: no class in any of them.
-      const sea = page(`/learn/courses?x=1${query}`, classes).hrefs;
-      expect(sea.filter(href => href.startsWith('/learn/courses')), query).toEqual(['/learn/courses?course=luau']);
-      expect(sea.filter(href => href.startsWith('/learn/lesson/')).every(href => !href.includes('class=')), query).toBe(true);
+      expect(page(`/learn/courses?x=1${query}`, classes).hrefs, query).toEqual(['/learn/lesson/lesson-2?course=luau&unit=unit-1', '/learn/courses?course=luau']);
       expect(unique(`/learn/courses?course=luau&unit=unit-1${query}`, classes), query).toEqual(['/learn/courses?course=luau', '/learn/lesson/lesson-2?course=luau&unit=unit-1', '/learn/lesson/lesson-1?course=luau&unit=unit-1']);
     }
   });
@@ -231,7 +228,14 @@ describe('the lesson top bar’s Next lesson (Relief 14 Nov 07:51 P1 #1)', () =>
   it('the HKICO top bar uses it', () => {
     const page = readFileSync(new URL('./LessonPage.tsx', import.meta.url), 'utf8');
     expect(page).toContain('const barState = topBarNext(!!(award || finishedAs), next);');
-    expect(page).toContain('end={<><SaveState');
+    // D5: the save mark waits for a full test's content (contentReady), then sits first at the bar's end.
+    expect(page).toContain('end={<>{contentReady && <SaveState');
+    expect(page).toContain('useState(() => !findRestrictedTest(saved.slug))');
+    expect(page).toContain('backTo={back} onReady={setContentReady}');
+    // One-class full test (OWNER APPROVAL 23:01): with no ?class= the map names the class; loading until it is known.
+    expect(page).toContain('(fullTest && !picked)');
+    expect(page).toContain('restrictedClass(picked, saved.id, map.data, map.isError && !map.isFetching)');
+    expect(page).toContain("restrictedContext={{ lessonId: saved.id, classId: testClass ?? '', pending: testClass === undefined }}");
     expect(page).toMatch(/\{more\}\{barNext\}<\/>\}\/>/);
   });
 });
@@ -241,7 +245,8 @@ describe('wiring by source: the lesson page (it needs a browser and a backend to
   const complete = page.slice(page.indexOf('const complete = async'), page.indexOf('return <div className="lesson-page">'));
   it('asks for the course map only once the lesson is finished, on this visit or before (the options: courseMapQuery.test.ts)', () => {
     expect(page).toContain("const finishedAs = saved.progress?.status === 'completed' ? (isMastered(saved.progress) ? 'mastered' : 'completed') : null;");
-    expect(page).toContain("const map = useCourseMap({ enabled: !!award || !!finishedAs || !params.get('unit') });");
+    // ...and for a full test with no ?class= (OWNER APPROVAL 23:01), whose class the map names.
+    expect(page).toContain("const map = useCourseMap({ enabled: !!award || !!finishedAs || !params.get('unit') || (fullTest && !picked) });");
   });
   it('a first finish stamps doneAt and refreshes the map in the background; a repeat pass does neither, but a clean retry refreshes the map (P2 #3, P3 #4)', () => {
     expect(complete).toContain('const user=auth.session?.user.id; const first=!response.alreadyCompleted;');

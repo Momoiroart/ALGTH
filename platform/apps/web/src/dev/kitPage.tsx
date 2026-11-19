@@ -1,4 +1,4 @@
-// Kit page (KIT_GATE "Gallery page"): every S + P1 + P1·B piece from @algorithmics/ui, working, beside the study pictures
+// Kit page (KIT_GATE "Gallery page"): every S + P1 + P1·B + P2 piece from @algorithmics/ui, working, beside the study pictures
 // it learned from. Local dev server only: kit.html is not a build input, so the page and the study pictures never ship.
 import { useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
@@ -12,20 +12,22 @@ import '@fontsource/sarabun/thai-700.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
 import {
   ArrowLeft, ArrowRight, CalendarDays, Check, CircleAlert, CircleCheck, Copy, Eye, EyeOff, Flame, GraduationCap, Hourglass, Lightbulb, Lock, MapPin,
-  Pencil, Play, RotateCcw, Save, StepBack, StepForward, Sun, TriangleAlert, UserPlus, UserRound, Users, Wallet,
+  Minus, Pencil, Play, Plus, RotateCcw, Save, StepBack, StepForward, Sun, TriangleAlert, UserPlus, UserRound, Users, Wallet,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
   ActionDock, ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, CodeField, CodeLines, Confirmation, DateField, DockButton, DoorChoice, FaceCard,
-  IslandBadge, IslandSceneFrame, LessonSkeleton, LessonStepper, LessonTopBar, MapFrame, MapStop, MapTrail, ModeCard,
-  OrbitalLoader, PauseMotionButton, PayPreview, PlaceCard, PlaceCardRow, SaveState, SetOffBar, ShowPasswordButton, SideTray,
-  SignInField, StageFrame, SandBoatScene, StageLoading, StepRail, SummaryPanel, TaskCard, TextField, VariableWatch, WizardButton,
-  WizardFrame, WizardNav, YouAreHere, formatElapsed, stopAlign, useGuideReaction, useShortStops,
+  IslandBadge, IslandSceneFrame, LessonSkeleton, LessonStepper, LessonTopBar, LookupGame, MapFrame, MapStop, MapTrail, MeetingList, ModeCard, NumberField,
+  OrbitalLoader, PauseMotionButton, PayPreview, PlaceCard, PlaceCardRow, SaveState, SelectField, SetOffBar, ShowPasswordButton, SideTray,
+  SignInField, StageFrame, SandBoatScene, StageLoading, StepRail, SummaryPanel, TaskCard, TextField, TimeField, VariableWatch, WizardButton,
+  WizardFrame, WizardNav, YouAreHere, formatElapsed, formatKitTime, stopAlign, useGuideReaction, useShortStops,
 } from '@algorithmics/ui';
-import type { FaceMood, KickerTone, LessonStep, MapPoint, MapStopState, SaveStatus, ScheduleMode, StepState, TaskPartKind, WizardStep } from '@algorithmics/ui';
+import type { FaceMood, KickerTone, LessonStep, LookupReact, MapPoint, MapStopState, SaveStatus, ScheduleMode, StepState, TaskPartKind, WizardStep } from '@algorithmics/ui';
 import { PONG_PORTRAIT } from '@algorithmics/posn/expedition';
 import { FriendArt, IslandBackdrop } from '@algorithmics/lantern-art';
 import type { Pose } from '@algorithmics/lantern-art';
+import { logbookCopy, logbookRounds, pongSprite } from '../../../../courses/posn/src/pysteps/games/logbookFirst';
+import { pyCopy } from '../../../../courses/posn/src/pysteps/copy';
 import { kitEn, type KitCopy } from '../i18n/kit.en';
 import { kitTh } from '../i18n/kit.th';
 import './kit-page.css';
@@ -57,6 +59,7 @@ const learnedFrom: Record<PieceId, readonly string[]> = {
   p1ba: ['P1-mock-t1-lesson', 'ds-agent-at-work'],
   p1bb: ['rb-lattice-loader', 'rb-noise'],
   p1bc: ['P1-mock-t1-lesson'],
+  p2a: ['P1-mock-t1-lesson', 'ds-rubber-duck'],
   // MAP: no study picks were made for it; each piece was built to the approved desert map mock.
   mapa: ['mock:hk-map'], mapb: ['mock:hk-map'], mapc: ['mock:hk-map'], mapd: ['mock:hk-map'], mape: ['mock:hk-map'], mapf: ['mock:hk-map'],
   // P4: built to the two approved wizard mocks (w11: the rail as the card's header, chips, course cards, the footer;
@@ -64,20 +67,21 @@ const learnedFrom: Record<PieceId, readonly string[]> = {
   p4a: ['mock:w11-wizard', 'mock:t1-wizard'], p4b: ['mock:w11-wizard', 'mock:t1-wizard'], p4c: ['mock:t1-wizard'],
   p4d: ['mock:w11-wizard', 'mock:t1-wizard'], p4e: ['mock:w11-wizard'], p4f: ['mock:w11-wizard'], p4g: ['mock:t1-wizard'], p4h: ['mock:w11-wizard'],
   // w11: "Class Display Name" and "Generated Code"; t1: "Start date".
-  p4i: ['mock:w11-wizard', 'mock:t1-wizard'],
+  p4i: ['mock:w11-wizard', 'mock:t1-wizard'], p4j: ['mock:t1-wizard', 'mock:w11-wizard'],
 };
 const groups: { id: keyof KitCopy['groups']; pieces: readonly PieceId[] }[] = [
   { id: 's', pieces: ['s1', 's2', 's3', 's4', 's5', 's6'] },
   { id: 'p1', pieces: ['p1a', 'p1b', 'p1c', 'p1d', 'p1e', 'p1f'] },
   { id: 'p1b', pieces: ['p1ba', 'p1bb', 'p1bc'] },
+  { id: 'p2', pieces: ['p2a'] },
   { id: 'map', pieces: ['mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf'] },
-  { id: 'p4', pieces: ['p4a', 'p4b', 'p4c', 'p4d', 'p4e', 'p4f', 'p4g', 'p4h', 'p4i'] },
+  { id: 'p4', pieces: ['p4a', 'p4b', 'p4c', 'p4d', 'p4e', 'p4f', 'p4g', 'p4h', 'p4i', 'p4j'] },
 ];
 // Staff groups wear the pine look (design.md "Forest Scholar Pine"): every kit piece inside reads the .kit-staff tokens.
 const staffGroups: ReadonlySet<keyof KitCopy['groups']> = new Set(['p4']);
 const moodPose: Record<FaceMood, Pose> = { idle: 'idle', look: 'look', right: 'fits', wrong: 'retreat' };
 // Pieces that need the full row (they are page-wide in the app); their pictures sit underneath.
-const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1ba', 'p1bb', 'p1bc', 'mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf', 'p4a', 'p4b', 'p4c', 'p4d', 'p4g', 'p4i']);
+const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1ba', 'p1bb', 'p1bc', 'p2a', 'mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf', 'p4a', 'p4b', 'p4c', 'p4d', 'p4g', 'p4i', 'p4j']);
 const iconSize = 20;
 const stroke = 2.25;
 
@@ -697,7 +701,63 @@ function FieldsDemo({ t }: { t: KitCopy }) {
   </div>;
 }
 
-function demoFor(id: PieceId, t: KitCopy, paused: boolean, setPaused: (next: boolean) => void): ReactNode {
+/** P4-j: lists and numbers for GPT's P4·B schedule (REQUEST 19 Nov 21:04): a start time from the device list, a count with
+ * − / +, a flexible-time row with a day and a length side by side, and the meeting plan. */
+function ListsDemo({ t }: { t: KitCopy }) {
+  const l = t.demo.wizard.lists;
+  const [time, setTime] = useState('10:00');
+  const [count, setCount] = useState<number | null>(12);
+  const [day, setDay] = useState('');
+  const [length, setLength] = useState('90');
+  // The plan keeps the last good count while the box holds a problem, so it never says "0 classes".
+  const [planned, setPlanned] = useState(12);
+  const pick = (next: number | null) => { setCount(next); if (next !== null && next >= 1 && next <= 40) setPlanned(next); };
+  const bad = count === null || count < 1 || count > 40;
+  const rows = Array.from({ length: planned }, (_, i) => ({ key: `m${i}`, day: l.meetDay(i), time: formatKitTime(time, l.locale), length: l.lengths.find(([value]) => value === length)?.[1] ?? '' }));
+  return <div className="kp-stack">
+    <div className="kp-wz-fields">
+      <TimeField label={l.time} value={time} onChange={setTime} locale={l.locale} placeholder={l.timePlaceholder} help={l.timeHelp} />
+      <NumberField label={l.count} value={count} onChange={pick} min={1} max={40} unit={l.countUnit} help={l.countHelp}
+        error={bad ? l.countError : undefined} errorIcon={wzIcon(CircleAlert)} less={{ label: l.fewer, icon: wzIcon(Minus) }} more={{ label: l.more, icon: wzIcon(Plus) }} />
+      <fieldset className="kp-wz-row"><legend className="kit-wz-label">{l.row}</legend>
+        <SelectField label={l.day} value={day} onChange={setDay} compact placeholder={l.dayPlaceholder} options={l.days.map(([value, label]) => ({ value, label }))} />
+        <SelectField label={l.length} value={length} onChange={setLength} compact options={l.lengths.map(([value, label]) => ({ value, label }))} />
+      </fieldset>
+    </div>
+    <MeetingList title={l.plan} line={l.planLine(rows.length)} columns={l.columns} rows={rows} more={l.meetMore} />
+  </div>;
+}
+
+/** P2-a: the lesson's game, as HKICO Py5 L3's stage shows it, at the stage's height and at two phone widths. The Check
+ *  buttons send what the lesson's Check sends (stageReact): a new key each time, Pong's mood and the lesson's own line. */
+const gameBoxes = [['stage', 'stageBox'], ['phone', 'phoneBox'], ['small', 'smallPhoneBox']] as const;
+function GameDemo({ t, lang }: { t: KitCopy; lang: 'en' | 'th' }) {
+  const [open, setOpen] = useState(false);
+  // The Check is kept as its key and mood only; its line is read from the page's language at each render, so a switch
+  // to Thai mid-Check shows the Thai line (Relief P2 round 4 #3: the stored English text stayed).
+  const [checked, setChecked] = useState<{ key: number; mood: LookupReact['mood'] }>();
+  const say = pyCopy[lang];
+  const sayFor = (mood: LookupReact['mood']) => (mood === 'right' ? say.sayRight : mood === 'look' ? say.sayWrong : say.sayShown);
+  const react: LookupReact | undefined = checked && { ...checked, line: sayFor(checked.mood) };
+  const reactLines = [say.sayRight, say.sayWrong, say.sayShown];
+  const check = (mood: LookupReact['mood']) => setChecked(was => ({ key: (was?.key ?? 0) + 1, mood }));
+  return <div className="kp-stack">
+    <div className="kp-game-row">{gameBoxes.map(([size, label]) => <figure key={size} className="kp-game-figure">
+      <div className="kp-game-box" data-size={size}>
+        <LookupGame key={String(open)} rounds={logbookRounds(lang, open)} copy={logbookCopy(lang)} sprite={pongSprite} react={react} reactLines={reactLines} />
+      </div>
+      <figcaption>{t.demo[label]}</figcaption>
+    </figure>)}</div>
+    <div className="kp-controls">
+      <DockButton onClick={() => check('right')}>{t.demo.checkRight}</DockButton>
+      <DockButton onClick={() => check('look')}>{t.demo.checkWrong}</DockButton>
+      <DockButton onClick={() => check('shown')}>{t.demo.showAnswer}</DockButton>
+      <DockButton onClick={() => { setChecked(undefined); setOpen(value => !value); }}>{open ? t.demo.lockRound : t.demo.openRound}</DockButton>
+    </div>
+  </div>;
+}
+
+function demoFor(id: PieceId, t: KitCopy, lang: 'en' | 'th', paused: boolean, setPaused: (next: boolean) => void): ReactNode {
   switch (id) {
     case 's1': return <div className="kp-scene-box"><IslandSceneFrame label={t.demo.sceneLabel} state={paused ? 'paused' : 'live'}
       still={<IslandBackdrop island="meadow" label={t.demo.sceneLabel} />} scene={<IslandBackdrop island="meadow" label={t.demo.sceneLabel} />}
@@ -720,6 +780,7 @@ function demoFor(id: PieceId, t: KitCopy, paused: boolean, setPaused: (next: boo
       loading={{ trace: t.demo.loadingCode, task: t.demo.loadingTask, stage: t.demo.loadingStage }} /></div>;
     case 'p1bb': return <StageLoadingDemo t={t} />;
     case 'p1bc': return <SandBoatDemo t={t} />;
+    case 'p2a': return <GameDemo t={t} lang={lang} />;
     case 'mapa': return <MapDemo t={t} />;
     case 'mapb': return <MapSignDemo t={t} />;
     case 'mapc': return <MapTrailDemo t={t} />;
@@ -735,6 +796,7 @@ function demoFor(id: PieceId, t: KitCopy, paused: boolean, setPaused: (next: boo
     case 'p4g': return <ClashDemo t={t} />;
     case 'p4h': return <DoneDemo t={t} />;
     case 'p4i': return <FieldsDemo key={t.demo.wizard.fields.locale} t={t} />;
+    case 'p4j': return <ListsDemo key={t.demo.wizard.lists.locale} t={t} />;
   }
 }
 
@@ -764,7 +826,7 @@ function KitPage() {
     <main className="kp-main">
       {groups.map(group => <section className={staffGroups.has(group.id) ? 'kp-group kit-staff' : 'kp-group'} key={group.id} aria-labelledby={`group-${group.id}`}>
         <h2 id={`group-${group.id}`}>{t.groups[group.id]}</h2>
-        {group.pieces.map(id => <Piece key={id} id={id} t={t}>{demoFor(id, t, paused, setPaused)}</Piece>)}
+        {group.pieces.map(id => <Piece key={id} id={id} t={t}>{demoFor(id, t, lang, paused, setPaused)}</Piece>)}
       </section>)}
     </main>
   </>;

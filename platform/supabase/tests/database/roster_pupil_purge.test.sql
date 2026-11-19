@@ -153,7 +153,7 @@ discard plans;
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(73);
+select plan(77);
 -- W1 (20261004101500): operational_course_teachers(org_id,teacher_id) -> profiles is a staff column (Claude 776aaa0,
 -- K19). One base row, a synthetic course with demo teacher A on its list, gives the per-column refusal case a row to
 -- point at the pupil. It rolls back with the plan.
@@ -232,7 +232,7 @@ create function pg_temp.cascade_rows(p uuid) returns text language plpgsql as $t
 declare t text; n bigint; o text[]:='{}';
 begin
  o:=o||('profile='||coalesce((select status from public.profiles where id=p),'none'));
- foreach t in array array['student_profiles','user_roles','class_members','attendance','guardian_links','parent_invites'] loop
+ foreach t in array array['student_profiles','user_roles','class_members','attendance','homework_scores','guardian_links','parent_invites'] loop
   execute format('select count(*) from public.%I where %I=$1',t,case t when 'student_profiles' then 'user_id' when 'user_roles' then 'user_id' else 'student_id' end) into n using p;
   o:=o||(t||'='||n);
  end loop;
@@ -245,7 +245,7 @@ begin
  for r in select * from (values ('person_refs','person_id'),('teacher_notes','student_id'),('lesson_progress','student_id'),('predictions','student_id'),
   ('code_snapshots','student_id'),('notebook_entries','student_id'),('activity_events','student_id'),('xp_ledger','student_id'),('inventory','student_id'),
   ('world_placements','student_id'),('student_achievements','student_id'),('class_members','student_id'),('attendance','student_id'),
-  ('guardian_links','student_id'),('parent_invites','student_id'),('profiles','id'),('student_profiles','user_id'),('user_roles','user_id'),
+  ('homework_scores','student_id'),('guardian_links','student_id'),('parent_invites','student_id'),('profiles','id'),('student_profiles','user_id'),('user_roles','user_id'),
   ('sessions',null),('teaching_logs',null),('classes',null)) v(tbl,col) loop
   execute format('select md5(coalesce(string_agg(x::text,''|'' order by x::text),'''')) from (select to_jsonb(r) x from public.%I r %s) s',
    r.tbl,case when r.col is null then '' else format('where r.%I is distinct from $1',r.col) end) into h using p;
@@ -526,7 +526,12 @@ select is((select coalesce(string_agg(x,',' order by x collate "C"),'') from (se
    -- Card 13 (20261027100000): the admin who asked a teacher, in the app, to write missing reports.
    'report_asks(org_id,asked_by)',
    -- O35 (20261028120000): the admin who recorded a family consent tick in a class setup.
-   'class_setup_family_consents(actor_id)')),
+   'class_setup_family_consents(actor_id)',
+   -- T2 P7/P11/P12 (20261114020000, 20261114110000, 20261114120000): the staff member who scored the stars of a pupil, the
+   -- admin who locked a meeting, and the teacher and admins on a payslip, a pay question or a pay correction.
+   'homework_scores(scored_by)','sessions(org_id,locked_by)','payslips(org_id,teacher_id)','payslips(org_id,issued_by)',
+   'pay_disputes(org_id,teacher_id)','pay_disputes(org_id,reviewed_by)','pay_disputes(org_id,resolved_by)',
+   'pay_adjustments(org_id,teacher_id)','pay_adjustments(org_id,created_by)')),
  '','pin: no FK on profiles blocks a delete except the known staff columns');
 select is((select string_agg(c.conrelid::regclass::text||'->'||c.confrelid::regclass::text||'/'||c.confdeltype::text,',' order by c.conrelid::regclass::text collate "C")
   from pg_constraint c where c.contype='f' and (
@@ -566,8 +571,12 @@ select is((select coalesce(string_agg(tg.tgrelid::regclass::text||'.'||tg.tgname
   from pg_trigger tg where tg.tgrelid in (select pg_temp.e7_closure()) and not tg.tgisinternal and (tg.tgtype::integer & 8)<>0
    -- The roster archive (history gaps, 19 Oct) writes nothing for a pupil whose profile is gone, so in E7's cascade it is a no-op
    -- (the others fingerprint below proves nothing else changes).
-   and tg.tgrelid::regclass::text||'.'||tg.tgname <> 'class_members.archive_class_members'),'none',
- 'pin: no trigger fires on DELETE in E7''s cascade (but the no-op roster archive)');
+   -- The locked-meeting guard (ops_rules.sql, guard_locked_session_rows) lets a cascade delete through for a pupil
+   -- whose student profile is gone, and still refuses a direct delete in a locked meeting; both are proven below
+   -- (the locked-meeting pupil C1 through E7, and pupil 4's direct deletes).
+   and tg.tgrelid::regclass::text||'.'||tg.tgname not in ('class_members.archive_class_members',
+    'attendance.a0_guard_locked_session_rows','homework_scores.a0_guard_locked_session_rows')),'none',
+ 'pin: no trigger fires on DELETE in E7''s cascade (but the no-op roster archive and the locked-meeting guard''s cascade pass-through)');
 
 -- Fixtures (owner-level code, like record_people_without_login and add_class_members_by_ref would leave them).
 insert into auth.users(instance_id,id,aud,role,email,encrypted_password,email_confirmed_at,phone,banned_until,created_at,updated_at)
@@ -702,11 +711,49 @@ do $d$ begin
    values ('11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000001',repeat('c',64),repeat('c',16),'[{}]','1998-06-01','synthetic')$x$;
  end if;
 end $d$;
+-- T2 P7/P11/P12: one locked meeting of class A (locked_at and locked_by both set, so staff_refusals keeps
+-- sessions_lock_pair when it points locked_by at the pupil), with a sent report, C1 and pupil 4 marked present and
+-- one star mark each by teacher 2. C1 is the pupil E7 deletes below, so the full Auth chain runs through a locked
+-- meeting. The 5f/7f ids keep the 5e/7e report checks and the first-session picks above unchanged.
+insert into public.sessions(id,org_id,class_id,teacher_id,starts_at,ends_at,locked_at,locked_by) values
+ ('5f000000-0000-4000-8000-000000000c03','11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000002',
+  '1998-05-09 02:00Z','1998-05-09 03:00Z','1998-05-10 02:00Z','00000000-0000-4000-8000-000000000001');
+insert into public.teaching_logs(id,org_id,session_id,author_id,present,total,status,submitted_at,note) values
+ ('7f000000-0000-4000-8000-000000000c03','11111111-1111-4111-8111-111111111111','5f000000-0000-4000-8000-000000000c03','00000000-0000-4000-8000-000000000002',2,2,'submitted','1998-05-09 04:00Z','Synthetic locked note');
+-- Status is given: attendance_sync_status is off in replica mode.
+insert into public.attendance(org_id,log_id,student_id,status,present,comment) values
+ ('11111111-1111-4111-8111-111111111111','7f000000-0000-4000-8000-000000000c03','00000000-0000-4000-8000-000000000c01','present',true,''),
+ ('11111111-1111-4111-8111-111111111111','7f000000-0000-4000-8000-000000000c03','00000000-0000-4000-8000-000000000004','present',true,'');
+insert into public.homework_scores(org_id,session_id,student_id,task_key,stars,scored_by) values
+ ('11111111-1111-4111-8111-111111111111','5f000000-0000-4000-8000-000000000c03','00000000-0000-4000-8000-000000000c01','c56.task-1',2,'00000000-0000-4000-8000-000000000002'),
+ ('11111111-1111-4111-8111-111111111111','5f000000-0000-4000-8000-000000000c03','00000000-0000-4000-8000-000000000004','c56.task-1',3,'00000000-0000-4000-8000-000000000002');
+-- A zero payslip for teacher 2 in the 1998-05-01 pay period, issued by the admin; a pay question on it that was
+-- reviewed and resolved (both pairs set, so its CHECKs hold while staff_refusals points either at the pupil); and the
+-- pay correction it led to.
+insert into public.payslips(id,org_id,period_start,period_end,payday,teacher_id,issued_by) values
+ ('c6000000-0000-4000-8000-000000000c01','11111111-1111-4111-8111-111111111111','1998-05-01','1998-05-15','1998-05-20',
+  '00000000-0000-4000-8000-000000000002','00000000-0000-4000-8000-000000000001');
+insert into public.pay_disputes(id,org_id,payslip_id,teacher_id,kind,note,status,answer,reviewed_by,reviewed_at,resolved_by,resolved_at) values
+ ('c6000000-0000-4000-8000-000000000c02','11111111-1111-4111-8111-111111111111','c6000000-0000-4000-8000-000000000c01',
+  '00000000-0000-4000-8000-000000000002','other','Synthetic pay question','corrected','Synthetic answer',
+  '00000000-0000-4000-8000-000000000001','1998-05-21 02:00Z','00000000-0000-4000-8000-000000000001','1998-05-22 02:00Z');
+insert into public.pay_adjustments(id,org_id,teacher_id,dispute_id,from_payslip_id,session_id,amount,detail,created_by) values
+ ('c6000000-0000-4000-8000-000000000c03','11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000002',
+  'c6000000-0000-4000-8000-000000000c02','c6000000-0000-4000-8000-000000000c01','5f000000-0000-4000-8000-000000000c03',1,'{}',
+  '00000000-0000-4000-8000-000000000001');
 set local session_replication_role = origin;
 select is(pg_temp.purged_rows('00000000-0000-4000-8000-000000000c01')||' / '||pg_temp.cascade_rows('00000000-0000-4000-8000-000000000c01'),
  'person_refs=2,teacher_notes=3,lesson_progress=4,predictions=1,code_snapshots=1,notebook_entries=1,activity_events=1,xp_ledger=5,inventory=1,world_placements=1,student_achievements=1'||
- ' / profile=roster_only,student_profiles=1,user_roles=1,class_members=2,attendance=2,guardian_links=1,parent_invites=1',
- 'fixture: the pupil to purge has refs, notes, learning rows, memberships, attendance, a link and an invitation');
+ ' / profile=roster_only,student_profiles=1,user_roles=1,class_members=2,attendance=3,homework_scores=1,guardian_links=1,parent_invites=1',
+ 'fixture: the pupil to purge has refs, notes, learning rows, memberships, attendance (one in a locked meeting), a star mark, a link and an invitation');
+select is((select count(*) from public.sessions where id='5f000000-0000-4000-8000-000000000c03' and locked_at is not null and locked_by is not null)||
+  ' locked, attendance='||(select count(*) from public.attendance where log_id='7f000000-0000-4000-8000-000000000c03')||
+  ', stars='||(select count(*) from public.homework_scores where session_id='5f000000-0000-4000-8000-000000000c03')||
+  ', payslips='||(select count(*) from public.payslips where id='c6000000-0000-4000-8000-000000000c01')||
+  ', disputes='||(select count(*) from public.pay_disputes where id='c6000000-0000-4000-8000-000000000c02' and reviewed_at is not null and resolved_at is not null)||
+  ', adjustments='||(select count(*) from public.pay_adjustments where id='c6000000-0000-4000-8000-000000000c03'),
+ '1 locked, attendance=2, stars=2, payslips=1, disputes=1, adjustments=1',
+ 'fixture: one locked meeting (locked_at and locked_by) with marks and stars, and a payslip, a resolved pay question and a pay correction');
 insert into saved values ('others',pg_temp.others('00000000-0000-4000-8000-000000000c01')),
  ('c1',pg_temp.purged_rows('00000000-0000-4000-8000-000000000c01')||' / '||pg_temp.cascade_rows('00000000-0000-4000-8000-000000000c01')),
  ('c3',pg_temp.purged_rows('00000000-0000-4000-8000-000000000c03')||' / '||pg_temp.cascade_rows('00000000-0000-4000-8000-000000000c03')),
@@ -946,8 +993,8 @@ select is((select string_agg(l.id||'='||l.present||'/'||l.total||'/'||l.status,'
  '7e000000-0000-4000-8000-000000000c01=2/3/submitted,7e000000-0000-4000-8000-000000000c02=1/1/submitted sessions=2',
  'the class sessions and teaching logs stay, with their present/total counts');
 select is(pg_temp.cascade_rows('00000000-0000-4000-8000-000000000c01'),
- 'profile=roster_only,student_profiles=1,user_roles=1,class_members=2,attendance=2,guardian_links=1,parent_invites=1',
- 'the pupil record, memberships, attendance, link and invitation are left for E7''s cascade');
+ 'profile=roster_only,student_profiles=1,user_roles=1,class_members=2,attendance=3,homework_scores=1,guardian_links=1,parent_invites=1',
+ 'the pupil record, memberships, attendance (also in the locked meeting), star mark, link and invitation are left for E7''s cascade');
 select is(pg_temp.others('00000000-0000-4000-8000-000000000c01'),(select v from saved where label='others'),'nobody else''s rows changed (fingerprint of every reachable table)');
 
 -- One audit row, with the admin as actor, ids and counts, and no name or free text.
@@ -980,7 +1027,7 @@ select is(pg_temp.summary(current_setting('c56.second'))||', audit rows '||(sele
  'already_purged=true total=0 nonzero=0, audit rows 1',
  'a second call reports already_purged with zero counts and writes no audit row');
 select is(pg_temp.others('00000000-0000-4000-8000-000000000c01')||' # '||pg_temp.cascade_rows('00000000-0000-4000-8000-000000000c01'),
- (select v from saved where label='others')||' # profile=roster_only,student_profiles=1,user_roles=1,class_members=2,attendance=2,guardian_links=1,parent_invites=1',
+ (select v from saved where label='others')||' # profile=roster_only,student_profiles=1,user_roles=1,class_members=2,attendance=3,homework_scores=1,guardian_links=1,parent_invites=1',
  'a second call changes nothing');
 -- A note written after the purge and before E7's Auth delete (that delete then fails on it, and E7 retries): the
 -- next call deletes it, reports it and writes one audit row marked repeat; the call after that is a no-op again.
@@ -1003,14 +1050,27 @@ select throws_ok($$delete from auth.users where id='00000000-0000-4000-8000-0000
  'control: without the purge, notes and learning rows block the Auth delete (why K19 runs first)');
 select lives_ok($$delete from auth.users where id='00000000-0000-4000-8000-000000000c01'$$,'E7: the purged pupil''s Auth user is deleted, and no FK blocks it');
 select is((select count(*)::integer from auth.users where id='00000000-0000-4000-8000-000000000c01')||' / '||pg_temp.cascade_rows('00000000-0000-4000-8000-000000000c01'),
- '0 / profile=none,student_profiles=0,user_roles=0,class_members=0,attendance=0,guardian_links=0,parent_invites=0',
- 'the cascade removes the profile, memberships, attendance, guardian link and invitation');
+ '0 / profile=none,student_profiles=0,user_roles=0,class_members=0,attendance=0,homework_scores=0,guardian_links=0,parent_invites=0',
+ 'the cascade removes the profile, memberships, attendance (also the locked meeting''s), star mark, guardian link and invitation');
 select is((select string_agg(l.id||'='||l.present||'/'||l.total||'/'||l.status||'/'||(select count(*) from public.attendance a where a.log_id=l.id),',' order by l.id)
   from public.teaching_logs l where l.id::text like '7e000000-0000-4000-8000-000000000c%'),
  '7e000000-0000-4000-8000-000000000c01=2/3/submitted/2,7e000000-0000-4000-8000-000000000c02=1/1/submitted/0',
  'teaching logs keep their present/total counts after the pupil''s attendance rows are gone');
 select is(pg_temp.others('00000000-0000-4000-8000-000000000c01'),(select v from saved where label='others'),
  'after E7 nobody else''s rows changed (other pupils'' attendance, rosters, notes and learning rows; sessions; logs)');
+-- Locked meeting (Relief 82540-82546): C1 had a mark and a star in a locked meeting. The Auth cascade above removed
+-- them through the guard's cascade pass-through; the meeting stays locked, its log keeps its counts, pupil 4's rows
+-- stay, and a direct delete of a locked row (not part of a pupil's Auth cascade) is still refused.
+select is((select count(*) from public.sessions where id='5f000000-0000-4000-8000-000000000c03' and locked_at is not null and locked_by is not null)||
+  ' locked, log='||(select present||'/'||total||'/'||status from public.teaching_logs where id='7f000000-0000-4000-8000-000000000c03')||
+  ', attendance='||coalesce((select string_agg(student_id::text,',' order by student_id) from public.attendance where log_id='7f000000-0000-4000-8000-000000000c03'),'<none>')||
+  ', stars='||coalesce((select string_agg(student_id::text,',' order by student_id) from public.homework_scores where session_id='5f000000-0000-4000-8000-000000000c03'),'<none>'),
+ '1 locked, log=2/2/submitted, attendance=00000000-0000-4000-8000-000000000004, stars=00000000-0000-4000-8000-000000000004',
+ 'E7 on a pupil with marks in a locked meeting: the meeting stays locked, its log keeps 2/2, and only the other pupil''s mark and star remain');
+select throws_ok($$delete from public.attendance where log_id='7f000000-0000-4000-8000-000000000c03' and student_id='00000000-0000-4000-8000-000000000004'$$,
+ '55000','Meeting is locked','a direct delete of a mark in a locked meeting is still refused (the guard passes only a pupil''s own Auth cascade)');
+select throws_ok($$delete from public.homework_scores where session_id='5f000000-0000-4000-8000-000000000c03' and student_id='00000000-0000-4000-8000-000000000004'$$,
+ '55000','Meeting is locked','a direct delete of a star in a locked meeting is still refused (the guard passes only a pupil''s own Auth cascade)');
 
 -- Control for the school check: the other school's admin can purge that school's roster_only pupil.
 set local role service_role;
@@ -1031,8 +1091,8 @@ create function pg_temp.account_lock_held(p uuid) returns boolean language sql s
 insert into public.class_members(org_id,class_id,student_id,joined_at) values
  ('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000001','00000000-0000-4000-8000-000000000c05','1998-06-01 02:00Z');
 set local session_replication_role = replica;
-insert into public.attendance(org_id,log_id,student_id,present,comment) values
- ('11111111-1111-4111-8111-111111111111','7e000000-0000-4000-8000-000000000c02','00000000-0000-4000-8000-000000000c06',false,'');
+insert into public.attendance(org_id,log_id,student_id,status,present,comment) values
+ ('11111111-1111-4111-8111-111111111111','7e000000-0000-4000-8000-000000000c02','00000000-0000-4000-8000-000000000c06','absent',false,'');
 set local session_replication_role = origin;
 insert into saved values ('c5',pg_temp.purged_rows('00000000-0000-4000-8000-000000000c05')),('c6',pg_temp.purged_rows('00000000-0000-4000-8000-000000000c06')),
  ('lock4 before',pg_temp.account_lock_held('00000000-0000-4000-8000-000000000c04')::text);

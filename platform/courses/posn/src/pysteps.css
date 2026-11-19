@@ -309,13 +309,20 @@
 .py-choice li{position:relative}
 .py-choice li[data-judged=right]{border-color:#1f7a4d;background:#e3f4ea}
 .py-choice li[data-judged=wrong]{border-color:#a8490c;background:#fdf0e1}
+/* Dark theme: the judged cards keep their meaning but their words stay readable on the dark page (Owner 11 Nov: the check was too dark). */
+[data-theme=dark] .py-choice li[data-judged=right]{background:color-mix(in srgb,#22c55e 18%,var(--color-surface));border-color:#4ade80}
+[data-theme=dark] .py-choice li[data-judged=wrong]{background:color-mix(in srgb,#f97316 18%,var(--color-surface));border-color:#fb923c}
 .py-judged{position:absolute;top:-10px;inset-inline-end:-10px;display:grid;place-items:center;width:26px;height:26px;border-radius:50%;color:#fff;z-index:1}
 .py-choice li[data-judged=right] .py-judged{background:#1f7a4d}
 .py-choice li[data-judged=wrong] .py-judged{background:#a8490c}
 .py-verdict[data-verdict=right]{border:1.5px solid #1f7a4d}
 .py-verdict[data-verdict=look]{border:1.5px solid #a8490c}
+/* Dark theme: the verdict borders keep their meaning but stay visible on the dark page. */
+[data-theme=dark] .py-verdict[data-verdict=right]{border-color:#4ade80}
+[data-theme=dark] .py-verdict[data-verdict=look]{border-color:#fb923c}
 /* HKICO R1: a shown answer (block lessons) is neutral: no green, no spark. */
 .py-verdict[data-verdict=shown]{background:#eef1f8;border:1.5px solid #3d4a6b}
+[data-theme=dark] .py-verdict[data-verdict=shown]{background:color-mix(in srgb,#3d4a6b 20%,var(--color-surface));border-color:#8b9bc0}
 .py-verdict-line{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .py-verdict-mark{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;color:#fff;flex:none}
 .py-verdict[data-verdict=right] .py-verdict-mark{background:#1f7a4d}
@@ -323,6 +330,7 @@
 .py-verdict[data-verdict=shown] .py-verdict-mark{background:#3d4a6b}
 .py-verdict[data-verdict=look] .py-verdict-line strong{color:#a8490c}
 @media (prefers-reduced-motion:no-preference){html:not([data-motion=calm]):not([data-lite]) .py-judged,html:not([data-motion=calm]):not([data-lite]) .py-verdict-mark{animation:py-mark-pop .28s cubic-bezier(.2,.9,.3,1.3)}}
+[data-theme=dark] .py-verdict[data-verdict=look] .py-verdict-line strong{color:#fdba74}
 @keyframes py-mark-pop{from{transform:scale(.4);opacity:0}to{transform:scale(1);opacity:1}}
 /* O14: Show me how marks the answer in the neutral shown colours (a word tag, not colour alone); the child picks it. */
 /* Relief O14 review: theme tokens (dark mode); a picked marked card keeps the picked fill, with the dash and a ring. */
@@ -534,6 +542,13 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 /* Slice 3: the real question's source as a chip, the hardest one's star and word beside it. */
 .py-source{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:0}
 .py-source>span:first-child{padding:4px 10px;border-radius:8px;background:#ece9f3;color:var(--color-muted);font-weight:700;font-size:.9rem}
+/* D3 (Relief 18 Nov 11:27): a full test's English line and its Thai line, one under the other, in the reading font. */
+.prose-exam-line{display:block}
+.prose-exam-line+.prose-exam-line{margin-top:6px}
+.prose-exam-line:lang(th){line-height:1.7;letter-spacing:normal}
+/* D4: a test question is a paragraph to read, not a one-line task, so it reads at the card-title size, not the h2. */
+.lf-brief-do .prose-exam-line{font-size:var(--type-h3);line-height:1.55}
+.lf-brief-do .prose-exam-line:lang(th){line-height:1.7}
 .py-hard{display:inline-flex;align-items:center;gap:4px;padding:3px 10px;border:1.5px solid #8a5a00;border-radius:8px;background:#fff2cc;color:#8a5a00;font-weight:700;font-size:.9rem}
 /* The verdict tray (the Owner 21 Oct): on the actions, by Check, so the result is where the eyes are (on a phone or tablet the
    actions stay at the foot of the screen). Cap long feedback; folding leaves the mark and word as a chip. */
@@ -584,6 +599,10 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-tray[data-side][data-verdict=right] .py-verdict-line{color:#1f7a4d}
 .py-tray[data-side][data-verdict=look] .py-verdict-line{color:#a8490c}
 .py-tray[data-side][data-verdict=shown] .py-verdict-line{color:#3d4a6b}
+/* Dark theme: the verdict line keeps its colour meaning but stays readable on the dark page (Owner 11 Nov: the text was too dark). */
+[data-theme=dark] .py-tray[data-side][data-verdict=right] .py-verdict-line{color:#86efac}
+[data-theme=dark] .py-tray[data-side][data-verdict=look] .py-verdict-line{color:#fdba74}
+[data-theme=dark] .py-tray[data-side][data-verdict=shown] .py-verdict-line{color:#c3d0f0}
 .py-tray[data-side] .py-tray-body{font-size:1.05rem}
 .py-tray[data-side] .py-step-hint{justify-self:start}
 .py-tray[data-side] .py-step-hint summary{padding:0 14px;border-radius:12px;background:var(--color-surface);box-shadow:inset 0 0 0 2px var(--color-primary)}
@@ -598,6 +617,10 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-tray[data-side][data-folded][data-verdict=look] .py-verdict-mark{background:#a8490c}
 .py-tray[data-side][data-folded][data-verdict=shown] .py-tray-toggle{background:#eef1f8;color:#3d4a6b}
 .py-tray[data-side][data-folded][data-verdict=shown] .py-verdict-mark{background:#3d4a6b}
+/* Dark theme: the folded verdict tab keeps its meaning but stays readable on the dark page (Owner 11 Nov: the text was too dark). */
+[data-theme=dark] .py-tray[data-side][data-folded][data-verdict=right] .py-tray-toggle{background:color-mix(in srgb,#22c55e 18%,var(--color-surface));color:#86efac}
+[data-theme=dark] .py-tray[data-side][data-folded][data-verdict=look] .py-tray-toggle{background:color-mix(in srgb,#f97316 18%,var(--color-surface));color:#fdba74}
+[data-theme=dark] .py-tray[data-side][data-folded][data-verdict=shown] .py-tray-toggle{background:color-mix(in srgb,#3d4a6b 20%,var(--color-surface));color:#c3d0f0}
 @media (max-width:1023px){.py-bar .py-tray[data-side]>.py-verdict{max-height:calc(100dvh - var(--tray-top) - 96px)}}
 /* It slides in from the edge (a new verdict, or the tab pressed); the tab slides in when the panel is pulled back. */
 @media (prefers-reduced-motion:no-preference){
@@ -910,3 +933,299 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-guess-switch[aria-checked=true] .py-guess-state{background:var(--color-primary);color:var(--color-on-primary)}
 @media (prefers-reduced-motion:no-preference){.py-guess{animation:py-guess-in var(--duration-enter,.2s) ease-out}}
 @keyframes py-guess-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+/* Moved here from the pinned top block (Relief 18 Nov 07:18 #5): the Owner 11 Nov dark-mode output box and answer field.
+   coderail.test.ts pins the top block byte for byte; the rules and their effect are unchanged. */
+/* Dark theme: the output box keeps its dark card but its words stay light and crisp (Owner 11 Nov: the field was too dark). */
+[data-theme=dark] .py-output pre,[data-theme=dark] .py-run pre,[data-theme=dark] .py-console-preview{background:#25304a;color:#f8fafc}
+/* Dark theme: the answer field keeps its dark card but its words stay light and crisp (Owner 11 Nov: the text was too dark). */
+[data-theme=dark] .py-console textarea{background:#25304a;color:#f8fafc}
+
+/* Every lesson's done page (Relief 19 Nov 12:17 item 5): from 1600 the lesson grid has three columns and a rework rule
+   pins the stage to column 2, so the stage sat on top of the done cards (cards 2-3 covered, "Rule and exampl" cut). The
+   done page keeps the 1440 layout: the cards left, the stage right on the cards' row, side gutters as the workspace has. */
+@media (max-width:1023px){.py-player[data-done]{padding-inline:16px}}
+@media (min-width:1024px){
+  .py-player[data-done]{padding-inline:32px}
+  /* Doubled attribute: the rework rule that pins the stage (.py-player:not([data-kind=code]):not([data-program]) .py-scene)
+     weighs four. */
+  .py-player[data-done][data-done]>.py-scene{grid-row:2/span 2;align-self:start}
+}
+@media (min-width:1600px){
+  .py-player[data-done]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .py-player[data-done]>.py-done{grid-column:1;grid-row:2/span 2}
+  .py-player[data-done][data-done]>.py-scene{grid-column:2}
+}
+/* Relief 19 Nov 15:34 D6, then 18:07 D6 + D8. A lesson's done page (a finished test keeps its own columns): from 1600 the
+   cards take 3/5 and the stage 2/5; below 1600 the stage takes a third (1366 had three 190 px cards beside a half-width stage),
+   review cards are at least 21rem, and while they run two a row (to 1874) "Remember" spans the row, so its long Thai reads
+   in full lines; a last card alone on its row spans it too. The stage is 3:4, at most the screen's height, and stays in
+   view while the cards scroll (sticky): at 1920 it had stretched to the long cards' height and the camera framed sand. */
+@media (min-width:1024px){
+  .py-player[data-done]:not([data-test]){grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
+  .py-player[data-done]:not([data-test])>.py-done{grid-column:1;grid-row:2/span 2}
+  .py-player[data-done]:not([data-test])[data-done][data-done]>.py-scene{grid-column:2;position:sticky;top:16px;align-self:start;height:auto;aspect-ratio:3/4;max-height:calc(100dvh - 32px)}
+  .py-player[data-done]:not([data-test]) .review-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr))}
+}
+@media (min-width:1600px){
+  .py-player[data-done]:not([data-test]){grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+}
+@media (min-width:1024px) and (max-width:1874px){
+  .py-player[data-done]:not([data-test]) .review-cards>.review-card:first-child{grid-column:1/-1}
+  .py-player[data-done]:not([data-test]) .review-cards>.review-card:last-child:nth-child(even){grid-column:1/-1}
+}
+/* D6 at 1600x1000 and up: the cards' panel runs down to the screen's foot, as the question zones do (the page used the
+   top half at 2560); the cards stay at the top of their panel. From 2200x1200 the words step up a quarter, as in
+   the full test. */
+@media (min-width:1600px) and (min-height:1000px){
+  .py-player[data-done]:not([data-test]){box-sizing:border-box;min-height:calc(100dvh - 73px);padding-bottom:16px}
+  .py-player[data-done]:not([data-test])>.py-done{align-self:stretch;align-content:start}
+  /* The panel's room below the cards goes to "A thought worth keeping": its writing box grows to the panel's foot. */
+  .py-player[data-done]:not([data-test])>.py-done{display:flex;flex-direction:column}
+  .py-player[data-done]:not([data-test])>.py-done>.trace-notebook:last-child{flex:1 1 auto;display:flex;flex-direction:column}
+  .py-player[data-done]:not([data-test])>.py-done>.trace-notebook:last-child>textarea{flex:1 1 auto;min-height:6rem;resize:none}
+}
+@media (min-width:2200px) and (min-height:1200px){
+  html[data-lesson-layout]:has(.py-player[data-done]:not([data-test])){font-size:125%;--type-body:20px;--type-small:17px;--type-hud:19px;--type-h3:22px;--type-h2:32px;--type-h1:44px}
+}
+/* The desert trek on a done page is the picture only: no meadow sky band above it or grass line under it, no 4:3 letterbox
+   (the full test had the same, 994f9918). */
+.py-player[data-done]>.py-scene:has(>.trek){padding:0;background:none;box-shadow:none;border-radius:var(--radius-stage)}
+.py-player[data-done]>.py-scene:has(>.trek)>.py-scene-flat{height:100%;min-height:0}
+.py-player[data-done]>.py-scene .trek .trek-3d{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.py-player[data-done]>.py-scene .trek .trek-3d>.sprite-stage{width:100%;height:100%;min-height:0}
+.py-player[data-done]>.py-scene .trek .trek-3d .stage3d-sizer{height:100%}
+.py-player[data-done]>.py-scene:has(>.trek) .stage3d-layer{border:0;border-radius:0}
+/* Self-score 19 Nov (round 6): the done heading ("You did it!") takes focus only so a screen reader starts there; it is
+   not a control, so no ring (it drew a dark box on arrival), as the full test's score heading. */
+.py-player .py-done>h2[tabindex="-1"]:focus{outline:none;box-shadow:none}
+
+/* HKICO full test (Relief 18 Nov 12:48, R1-R3). Scoped to a full test (data-test), so lessons keep their gated look.
+   R1: the question and its first choices share the first screen at 1440x900 and 1366x768, as in mock t1-lesson.png. The
+   task card lies flat in its zone (no card in a card, no second edge), the question reads at the zone's full width, the
+   brief parts are compact one-line rows (a chip and its words), and the dock is one row. */
+.py-player[data-test] .lf-brief{gap:8px;padding:0;border:0;border-radius:0;background:none;box-shadow:none}
+.py-player[data-test] .lf-brief-do{max-width:none;font-size:var(--type-h3);text-wrap:pretty}
+/* Round 3 #1 (Relief 14:03): the rows are compact one-line rows, as in the mock (a 24 px chip and its words, 2 px inside
+   the edge), so all four show in the first screen at 1366x768 and 1440x900 under the choices. */
+.py-player[data-test] .lf-brief-parts{grid-template-columns:max-content minmax(0,1fr);gap:4px;padding-top:4px}
+.py-player[data-test] .lf-brief-part{display:grid;grid-column:1/-1;grid-template-columns:subgrid;align-items:center;column-gap:12px;padding:2px 12px 2px 2px;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-background)}
+.py-player[data-test] .lf-brief-part dt{justify-self:start;padding:0 10px;border-radius:var(--radius-chip);background:var(--color-primary-soft);color:var(--color-primary);font-weight:700;line-height:1.5;white-space:nowrap}
+.py-player[data-test] .lf-brief-part dd{min-width:0;line-height:1.5}
+/* N1 (Relief 14:03): five short cards stand two to a row in both languages; the fifth card, alone on its row, takes the
+   row's full width, so a Thai gloss on it reads on one line. */
+.py-player[data-test] .py-choice[data-pairs] li:last-child:nth-child(odd){grid-column:1/-1}
+.py-player[data-test] .lf-brief-part:lang(th) dd,:lang(th) .py-player[data-test] .lf-brief-part dd{overflow-wrap:normal}
+/* R3: a question with no picture fills its zone with a calm empty state, centred, instead of one line over an empty column. */
+.py-player[data-test] .py-test-empty{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;height:100%;min-height:160px;margin:0;color:var(--color-muted);text-align:center}
+.py-player[data-test] .py-test-empty p{margin:0;max-width:34ch;font-size:var(--type-body);font-weight:700;line-height:var(--leading-body)}
+.py-player[data-test] .py-test-empty svg{flex:none;width:32px;height:32px}
+@media (min-width:1280px){
+  /* R1: the task zone is the widest, so the question wraps at its width and the choices start sooner. */
+  .py-player[data-test] .kit-workspace:not([data-wide-trace]):not([data-no-trace]){grid-template-columns:minmax(280px,.9fr) minmax(440px,1.5fr) minmax(280px,.85fr)}
+  /* R3: every zone is a full-height panel (mock left zone), not a short card over an empty column. */
+  .py-player[data-test] .kit-workspace{align-items:stretch}
+  .py-player[data-test] .kit-workspace-zone>.kit-zone{flex:1 1 auto}
+  /* R1: one dock row: the short status beside the main button, not a row of its own over it. */
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock .lf-dock-status{order:0;flex:1 1 0;min-width:0;text-align:start;text-wrap:balance}
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock :is(.trace-btn,.lf-btn)[data-main-action]{flex:0 0 auto}
+  /* Picture answers stand two to a row, so five of them take three rows, not five. */
+  .py-player[data-test] .py-choice:has(.py-option-media) ul{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* Round 3 #3 (Relief 14:03): the question's picture takes its zone's width, keeping its shape (it stood at its own
+     160 px over an empty column), and no taller than most of the screen; its description reads under it. */
+  .py-player[data-test] .py-question-media img{width:auto;max-width:100%;max-height:min(70dvh,720px);margin-inline:auto;object-fit:contain}
+}
+/* Round 3 #5 (Relief 14:03): at 768 the dock is one row too, the short status at the start and the main button at the
+   end, as on desktop (a phone keeps the status on its own row). */
+@media (min-width:641px) and (max-width:1279px){
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock{display:flex;flex-wrap:nowrap;align-items:center;column-gap:16px}
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock .lf-dock-status{order:0;flex:1 1 0;min-width:0;text-align:start;text-wrap:balance}
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock>:is(.lf-dock-side,.lf-dock-main){flex:none}
+}
+@media (max-width:1279px){
+  /* Below 1280 the zones stack; a question with no picture says so in a short block, not a tall empty box. Round 3 #4
+     (Relief 14:03): the icon stays centred over the words, as on desktop (beside the words it shrank to a dot in EN and
+     to nothing in TH at 375 and 390). */
+  .py-player[data-test] .py-test-empty{height:auto;min-height:0;padding:8px 0;gap:8px}
+  /* Round 4 F1 (Relief 16:20): the dock is fixed over the page's foot, so a choice card brought into view by the keyboard
+     (ChoiceCard's showCard) keeps the dock's measured height (--kit-dock-h, set by LessonWorkspace) plus a gap clear
+     under it, and the whole card shows above the dock (choice E sat under it at 768x1024, choice B at 390x844). */
+  .py-player[data-test] .py-choice li{scroll-margin-top:calc(var(--py-bar-foot,0px) + 8px);scroll-margin-bottom:calc(var(--kit-dock-h,120px) + 12px)}
+  .py-player[data-test] .py-choice :is(input,button){scroll-margin-bottom:calc(var(--kit-dock-h,120px) + 12px)}
+}
+/* R2: one phone footer at 375 and 390, in both languages: the status line on its own row, centred, over Back and a
+   full-width main button (it sat beside the button at 390 and over it at 375 EN). */
+@media (max-width:640px){
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock .lf-dock-status{order:-1;flex:1 0 100%;min-width:0;text-align:center;text-wrap:balance}
+  .py-player[data-test] .lf-brief-parts{grid-template-columns:minmax(0,1fr)}
+  .py-player[data-test] .lf-brief-part{grid-template-columns:minmax(0,1fr);row-gap:2px;padding:6px 10px}
+}
+/* R1 at 1366x768: on a short laptop screen the "What to do" chip is read out but not drawn (the heading already says
+   "Question 1"), so the choices start in the first screen. */
+@media (min-width:1280px) and (max-height:820px){
+  .py-player[data-test] .lf-brief-label{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+  .py-player[data-test] .lf-step-body>*+*{margin-top:8px}
+  /* Round 3 #1 (Relief 14:03): the four part rows also show in that first screen. A one-answer set's "Choose 1" line is
+     read out (the fieldset's legend) but not drawn: round radios already say one answer. The rows sit 2 px apart. */
+  .py-player[data-test] .py-choice:has(input[type=radio])>.trace-help{display:none}
+  .py-player[data-test] .lf-brief-parts{gap:2px;padding-top:2px}
+  .py-player[data-test] .lf-brief-part{padding-block:1px}
+  .py-player[data-test] .kit-zone-body{padding-block:12px}
+  .py-player[data-test] .lf-step{gap:0}
+  .py-player[data-test] .lf-step-name{line-height:1.35}
+}
+/* R1 dock with a side button (question 2 on, "Go back one step"): the side button takes only its words' width, so the
+   status keeps room for one or two lines beside it (it was squeezed to four one-word lines at 1440x900). */
+@media (min-width:1280px){
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock .lf-dock-side :is(.trace-btn,.lf-btn){flex:0 0 auto}
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock .lf-dock-status{min-width:14ch}
+}
+/* Up to 1599 px the task zone is too narrow for Back's words, the status and the main button on one row (1440x900 EN
+   wrapped the main button to a row of its own), so Back keeps its arrow and its name for screen readers, as it already
+   does at 1366x768 and on a phone. */
+@media (min-width:1280px) and (max-width:1599px){
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock .lf-dock-side .lf-btn:has(.lf-btn-icon){flex:none;min-width:48px;padding-inline:12px}
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock .lf-dock-side .lf-btn:has(.lf-btn-icon) .lf-btn-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+}
+/* R3: the stage zone is a full-height panel too. From 1280 a lesson's stage is only as tall as its picture
+   (lessonFlow.css), so in a full test Pong's card ended near 640 px at 1366x768 while the other zones reached the foot. */
+@media (min-width:1280px){
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-workspace-zone[data-zone=stage]>.lf-stage{flex:1 1 auto}
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-workspace-zone[data-zone=stage]>.lf-stage>.kit-stage{flex:1 1 auto;height:auto}
+}
+/* R4: a picture choice puts its radio and letter on a top row and gives the picture and its words the card's full width.
+   The words sat in a column beside the radio, so a Thai line broke inside a compound word (1366x768 TH, question 4). */
+.py-player[data-test] .py-choice:has(.py-option-media) label{flex-wrap:wrap;align-items:center;row-gap:4px}
+.py-player[data-test] .py-choice label>.py-option-media{flex:1 0 100%;min-width:0}
+
+/* Scored full tests (OWNER APPROVAL 18 Nov 23:12): a checked answer is locked and says right or wrong; the last page
+   leads with the score ("Show the score not just Pong standing the middle"). Right = fits, wrong = look, as the lesson
+   checks; every mark also has its icon and its words, never colour alone. */
+.py-player[data-test] .py-test-mark{display:inline-flex;align-items:center;gap:6px;padding:4px 12px;border-radius:var(--radius-chip);font-weight:700;line-height:1.5}
+.py-player[data-test] .py-test-mark[data-mark=right]{background:var(--color-fits-bg);color:var(--color-fits)}
+.py-player[data-test] .py-test-mark[data-mark=wrong]{background:var(--color-look-bg);color:var(--color-look)}
+.py-player[data-test] .py-test-mark svg{flex:none}
+.py-player[data-test] .py-test-line{min-width:0}
+/* Relief 19 Nov item 1 (OWNER APPROVAL 06:41): a question with no key locks like the others but is never right or wrong,
+   so its mark is the calm primary tint with a slashed circle and its words, apart from right (fits) and wrong (look).
+   Item 3: a test closed while open says so in the saved tone with a lock. */
+.py-player[data-test] .py-test-mark[data-mark=unmarked]{background:var(--color-primary-soft);color:var(--color-ink)}
+.py-player[data-test] .py-test-mark[data-mark=closed]{background:var(--color-saved-bg);color:var(--color-saved)}
+/* Try it: the normal lesson playground under the test picture; free play, never marked or saved. */
+.py-player[data-test] .py-test-try{display:grid;justify-items:start;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--color-border)}
+.py-player[data-test] .py-test-try>p{margin:0;color:var(--color-muted);font-size:var(--type-body);line-height:var(--leading-body);max-width:46ch}
+.py-player[data-test] .py-test-try .trace-btn{min-height:48px}
+/* The last page: the score first and large, then the best round, then one mark per question as a button back to it. */
+.py-player[data-test] .py-test-result{gap:16px;padding:24px;border-radius:var(--radius-card)}
+.py-player[data-test] .py-test-result>h2{font-size:var(--type-h2);line-height:1.35}
+/* The heading takes focus only so a screen reader starts at the score; it is not a control, so no ring. */
+.py-player[data-test] .py-test-result>h2:focus{outline:none}
+.py-player[data-test] .py-test-score{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 16px;margin:0;padding:16px 20px;border-radius:var(--radius-card);background:var(--color-primary-soft);color:var(--color-ink)}
+.py-player[data-test] .py-test-score strong{font-size:clamp(2.75rem,2rem + 3vw,4.5rem);line-height:1;color:var(--color-primary);font-variant-numeric:tabular-nums;letter-spacing:0}
+.py-player[data-test] .py-test-score span{flex:1 1 18ch;min-width:0;font-size:var(--type-body);font-weight:700;line-height:var(--leading-body)}
+.py-player[data-test] .py-test-best{margin:0;color:var(--color-muted);font-weight:700;font-variant-numeric:tabular-nums}
+.py-player[data-test] .py-test-marks{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.py-player[data-test] .py-test-marks .trace-btn{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;min-height:48px;border-radius:var(--radius-control);font-variant-numeric:tabular-nums}
+.py-player[data-test] .py-test-marks svg{flex:none}
+.py-player[data-test] .py-test-marks [data-mark=right] .trace-btn{border-color:var(--color-fits);background:var(--color-fits-bg);color:var(--color-fits)}
+.py-player[data-test] .py-test-marks [data-mark=wrong] .trace-btn{border-color:var(--color-look);background:var(--color-look-bg);color:var(--color-look)}
+.py-player[data-test] .py-test-marks [data-mark=blank] .trace-btn{border-style:dashed;background:var(--color-saved-bg);color:var(--color-saved)}
+.py-player[data-test] .py-test-marks [data-mark=open] .trace-btn{border-style:dashed;color:var(--color-muted)}
+/* An unmarked question: solid ink edge on the primary tint, and a second line "Not marked" under its number. */
+.py-player[data-test] .py-test-marks [data-mark=unmarked] .trace-btn{flex-wrap:wrap;row-gap:0;border-color:var(--color-ink);background:var(--color-primary-soft);color:var(--color-ink)}
+.py-player[data-test] .py-test-chip-note{flex-basis:100%;padding-inline-start:26px;text-align:start;font-size:var(--type-small);font-weight:700;line-height:1.5}
+/* Relief 19 Nov 11:53 item 4: every mark chip is as tall as the two-line "Not marked" chip, so the grid rows stay even. */
+.py-player[data-test] .py-test-marks:has([data-mark=unmarked]){grid-auto-rows:1fr}
+.py-player[data-test] .py-test-marks:has([data-mark=unmarked]) .trace-btn{height:100%}
+/* The test overview under Pong on a wide screen (Owner 19 Nov ~12:45): short chips, four a row, the question on screen
+   ringed. */
+.py-player[data-test] .py-test-overview{display:grid;gap:8px;margin-top:8px;padding-top:12px;border-top:1px solid var(--color-border)}
+.py-player[data-test] .py-test-overview>h3{margin:0;font-size:var(--type-body);font-weight:800;line-height:1.35}
+.py-player[data-test] .py-test-marks[data-overview]{grid-template-columns:repeat(auto-fill,minmax(5.25rem,1fr));grid-auto-rows:auto;gap:6px}
+.py-player[data-test] .py-test-marks[data-overview] .trace-btn{gap:4px;padding-inline:8px;white-space:nowrap}
+.py-player[data-test] .py-test-marks[data-overview] [data-here] .trace-btn{outline:3px solid var(--color-primary);outline-offset:2px}
+/* One line per chip here: the slashed circle says "not marked" (and the chip's name says it in words to a screen reader);
+   the score page keeps the written line. */
+.py-player[data-test] .py-test-marks[data-overview] .py-test-chip-note{display:none}
+.py-player[data-test] .py-test-marks[data-overview] [data-mark=unmarked] .trace-btn{flex-wrap:nowrap}
+/* Same wide screens: the question and its choices one step larger, so the task fills its panel and reads from across a
+   classroom on a 2K screen. */
+@media (min-width:1600px) and (min-height:1000px){
+  .py-player[data-test] .py-prompt,.py-player[data-test] [id$="-prompt"]{font-size:1.2rem}
+  .py-player[data-test] .py-choice label{min-height:60px;font-size:1.1rem}
+  /* D1 (Relief 19 Nov 15:34): Pong's picture gives up a little height (a quarter of the screen, at most 340 px), so all
+     five rows of the overview fit under him with no scroll at 1600x1000 and 1920x1080 (the last row sat under the band). */
+  .py-player[data-test] .kit-stage:has(.py-test-overview)>.kit-stage-canvas{flex-basis:min(340px,25vh)}
+  /* D2b (Relief 19 Nov 18:07): Try it's Run, Start empty and Open full screen sit in the reference zone's foot, level with
+     the task zone's dock, on one row at 1600 (tighter padding; each button stays 48 px tall). */
+  .py-player[data-test] .kit-zone-foot:has(>.py-test-try-foot){padding:8px 12px}
+  .py-player[data-test] .py-test-try-foot .trace-btn{padding-inline:12px}
+}
+/* Item 3: a picked choice that is not locked yet shows the lesson's purple, not the browser's default blue dot. */
+.py-player[data-test] .py-choice input[type=radio]{accent-color:var(--color-primary)}
+.py-player[data-test] .py-test-closed{display:flex;align-items:flex-start;gap:8px;margin:0;padding:12px 16px;border-radius:var(--radius-control);background:var(--color-saved-bg);color:var(--color-saved);font-weight:700;line-height:var(--leading-body)}
+.py-player[data-test] .py-test-closed svg{flex:none;margin-top:2px}
+/* Below 1024 the finished test is one column; the score card and the stage under it keep a 16 px side gutter (at 768
+   both ran edge to edge). */
+@media (max-width:1023px){
+  .py-player[data-test][data-done]{padding-inline:16px}
+}
+/* From 1024 the two columns keep the 32 px side gutter the workspace has (at 1440 and 1920 the score card met the left
+   edge and the stage the right one). */
+@media (min-width:1024px){
+  .py-player[data-test][data-done]{padding-inline:32px}
+}
+/* The finished test's stage is the desert picture only. The Set 6/7 stage draws the desert trek inside the meadow scene frame,
+   whose sky padding and grass shadow (trace.css) showed as a 34 px blue band above the desert and a green line under it. */
+.py-player[data-test][data-done]>.py-scene{padding:0;background:none;box-shadow:none;border-radius:var(--radius-stage)}
+/* The picture fills the whole stage, as in the lesson stage (lessonFlow.css): the 4:3 box left paper bands above and under
+   the 3D desert (21 px each at 1440x900). One frame: the 3D layer drops its own edge and corners. */
+.py-player[data-test][data-done]>.py-scene>.py-scene-flat{height:100%;min-height:0}
+.py-player[data-test][data-done]>.py-scene .trek .trek-3d{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.py-player[data-test][data-done]>.py-scene .trek .trek-3d>.sprite-stage{width:100%;height:100%;min-height:0}
+.py-player[data-test][data-done]>.py-scene .trek .trek-3d .stage3d-sizer{height:100%}
+.py-player[data-test][data-done]>.py-scene .stage3d-layer{border:0;border-radius:0}
+/* From 1024 the stage starts on the score card's row (it sat one 16 px row gap lower, in row 3). Below 1600 the score card
+   takes 3/5 of the width: four chips a row at 1366, so "Start a new round" stays in the first screen at 1366x768 (with three
+   a row the 20 chips took 7 rows and the button ended at 774-780 px). The 1600 rule below keeps two even columns. */
+@media (min-width:1024px){
+  .py-player[data-test][data-done]{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  .py-player[data-test][data-done]>.py-scene{grid-row:2/span 2;align-self:start}
+}
+.py-player[data-test] .py-test-result .py-actions .trace-btn{min-height:48px}
+/* From 1600 the lesson grid has three columns and pins the stage to column 2, under the score card: a finished test keeps
+   the two even columns it has from 1024, the score card left and the stage right. */
+@media (min-width:1600px){
+  .py-player[data-test][data-done]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .py-player[data-test][data-done] .py-done{grid-column:1}
+}
+@media (max-width:640px){
+  .py-player[data-test] .py-test-result{padding:16px}
+  .py-player[data-test] .py-test-marks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* Two chips a row on a phone: a tighter inside edge keeps "Question 10" on one line at 375. */
+  .py-player[data-test] .py-test-marks .trace-btn{gap:6px;padding-inline:10px}
+  .py-player[data-test] .py-test-chip-note{padding-inline-start:24px}
+  /* The 20 marks take 10 rows on a phone, so the main button (Start a new round / Mark my test) stays in the lower edge of
+     the screen as the action bar does in the lesson (it sat ~400 px under the first screen at 375x812). */
+  .py-player[data-test] .py-test-result .py-actions{position:sticky;bottom:0;z-index:2;margin-inline:-16px;margin-bottom:-16px;padding:12px 16px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--color-border);border-end-start-radius:var(--radius-card);border-end-end-radius:var(--radius-card);background:var(--color-surface)}
+}
+/* Relief 19 Nov 15:34 D4: from 1600x1000 the score card and the stage beside it run down to the screen's foot, as the
+   question zones do, with Start again at the card's foot; each chip row takes 10% of the screen's height (56-150 px), its
+   words a size larger. 1366/1440 keep their rules. */
+@media (min-width:1600px) and (min-height:1000px){
+  .py-player[data-test][data-done]{box-sizing:border-box;min-height:calc(100dvh - 73px);padding-bottom:16px}
+  .py-player[data-test][data-done]>.py-test-result{align-self:stretch;grid-template-rows:auto auto auto auto 1fr}
+  .py-player[data-test] .py-test-result>.py-actions{align-self:end}
+  .py-player[data-test][data-done][data-done]>.py-scene{align-self:stretch;height:auto;max-height:none}
+  .py-player[data-test] .py-test-result>.py-test-marks:not([data-overview]){grid-auto-rows:clamp(56px,10vh,150px)}
+  .py-player[data-test] .py-test-result>.py-test-marks:not([data-overview]) .trace-btn{height:100%;font-size:var(--type-h3)}
+  .py-player[data-test] .py-test-score span{font-size:var(--type-h3)}
+}
+/* D3 and D4 (Relief agreed 15:47: inside the lesson only, tokens unchanged at every other size): on a 2560 or larger screen
+   at 100% the lesson's type steps up a quarter, so the task, the choices and the chips read at the size a 1920 screen
+   shows them and fill the zones. The TV (3840 at 200% = 1920 CSS) and 1366-1920 are untouched. */
+@media (min-width:2200px) and (min-height:1200px){
+  html[data-lesson-layout]:has(.py-player[data-test]){font-size:125%;--type-body:20px;--type-small:17px;--type-hud:19px;--type-h3:22px;--type-h2:32px;--type-h1:44px}
+  /* The centre column's choices take the screen's height too (it was half empty under the task at 2560). */
+  .py-player[data-test] .py-choice label{min-height:clamp(72px,10vh,160px);font-size:var(--type-h3)}
+  .py-player[data-test] .py-prompt,.py-player[data-test] [id$="-prompt"]{font-size:1.25rem}
+}

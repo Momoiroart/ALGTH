@@ -8,6 +8,12 @@ export type Prediction = 'pass' | 'more' | 'unsure';
 export type Evidence = LearningEvidence<{ error: string | null }>;
 export interface PlayerProps {
   slug: string; locale: 'en' | 'th'; initialCode: string; initialHints?: number; initialAnswerRevealed?: boolean;
+  /** Restricted content transport context; server independently authorizes the exact tuple. */
+  restrictedContext?: { lessonId: string; classId: string; /** The class is still being looked up (course map loading). */ pending?: boolean };
+  /** D5 (Relief 18 Nov 11:27): the lesson's Exit address, for a player whose own closed screen offers Back to class. */
+  backTo?: string;
+  /** D5: a player that loads its content itself says when it is on screen, so the page claims no "Saved" before that. */
+  onReady?: (ready: boolean) => void;
   initialAttempts?: number; initialCompleted?: boolean; initialPrediction?: Prediction | null;
   /** profiles.display_name, trimmed by the player; used only where a lesson addresses the learner. */
   learnerName?: string | null;

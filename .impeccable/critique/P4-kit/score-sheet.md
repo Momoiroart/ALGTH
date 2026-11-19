@@ -1,5 +1,9 @@
 # P4 + P4·B kit pieces · builder self-score, round 6 (Claude, 2026-11-15 14:07)
 
+> Current sheet: `score-sheet-r7.md` (round 7, P4-a..j, 19 Nov). This round 6 sheet is history.
+
+> SUPERSEDED for `claude/t1-p4-kit-followups` (base `5f4e6acc`). These scores belong to round 6, not the current typography/calendar repairs. No current final pictures have been captured or opened; all current views are UNSCORED and block HANDOFF. See `checks-followups.md`.
+
 Rule 11 / rule 25 gate 1 for the P4 kit pieces P4-a to P4-i (the Class wizard kit) on the kit page, after Relief's
 gate-P4kit-65702b18 fixes 1-11. The scorer (Claude) opened BOTH pictures of every row in this session: the two mocks and
 all 24 r6 sheets, on the final code.

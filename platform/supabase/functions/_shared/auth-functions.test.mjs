@@ -9,11 +9,13 @@ const request=(body={},headers={})=>new Request('http://localhost/function',{met
 // or a function of the args), deleteErrors fails deleteUser for those ids, and the ignore*Ban options drop the
 // GoTrue-style banned_until (microseconds, about 100 years ahead) from the createUser or updateUserById reply.
 const banUntil=new Date(Date.now()+876000*3600000).toISOString().replace('Z','456Z');
-function fixture({roles=['student'],status='active',authError=false,updateError=false,weakPassword=false,rpcError=false,createError=false,cleanupError=false,cleanupThrows=false,createdUserId=id,classStatus='active',classOrg=id,classTeacher=id,classNeedsReview=false,extraClasses=[],targetOrg=id,targetRoles=['student'],member=true,memberStudent='33333333-3333-4333-8333-333333333333',targetStatus='active',targetMissing=false,classPlatform='ours',auditError=false,createdUserIds=null,rpcResults={},deleteErrors=[],ignoreCreateBan=false,ignoreUpdateBan=false}={}) {
+function fixture({roles=['student'],status='active',authError=false,updateError=false,weakPassword=false,rpcError=false,createError=false,cleanupError=false,cleanupThrows=false,createdUserId=id,classStatus='active',classOrg=id,classTeacher=id,classNeedsReview=false,extraClasses=[],targetOrg=id,targetRoles=['student'],member=true,memberStudent='33333333-3333-4333-8333-333333333333',targetStatus='active',targetMissing=false,classPlatform='ours',auditError=false,createdUserIds=null,rpcResults={},deleteErrors=[],ignoreCreateBan=false,ignoreUpdateBan=false,invite=undefined,insertError=null}={}) {
  const calls=[];const target={status:targetStatus};let made=0;
  const classRecord={id,org_id:classOrg,status:classStatus,teacher_id:classTeacher,needs_admin_review:classNeedsReview,learning_platform:classPlatform};
  const client={auth:{getUser:async()=>authError?{error:{}}:{data:{user:{id,email:'parent@example.test',email_confirmed_at:'2026-01-01'}}},admin:{
  updateUserById:async(...args)=>{calls.push(['auth-update',...args]);if(weakPassword)return{data:null,error:{name:'AuthWeakPasswordError',code:'weak_password',message:'private_provider_message',reasons:['pwned','private_reason','pwned']}};return updateError?{error:{message:'private_provider_message'}}:{data:{user:{id,...(args[1]?.ban_duration==='876000h'&&!ignoreUpdateBan?{banned_until:banUntil}:{})}}}},
+ // P3: the invite email. `invite` is the reply (or a function that throws); the default is GoTrue's success shape.
+ inviteUserByEmail:async(...args)=>{calls.push(['auth-invite',...args]);return typeof invite==='function'?invite(...args):invite??{data:{user:{id:'44444444-4444-4444-8444-444444444444'}},error:null}},
  createUser:async(value)=>{calls.push(['create',value]);const user={id:createdUserIds?createdUserIds[made++]:createdUserId,...(value.ban_duration==='876000h'&&!ignoreCreateBan?{banned_until:banUntil}:{})};return createError?{error:{message:'private_duplicate_provider_message'},data:{user}}:{data:{user}}},deleteUser:async(user)=>{calls.push(['delete',user]);if(cleanupThrows)throw new Error('private_cleanup_provider_message');return cleanupError||deleteErrors.includes(user)?{error:{message:'private_cleanup_provider_message'}}:{data:{}}}}},
  rpc:async(name,args)=>{if(name==='class_teacher_access'){const reply=rpcResults[name];return typeof reply==='function'?reply(args):reply??{data:!rpcError&&roles.includes('teacher')&&classRecord.org_id===id&&classRecord.teacher_id===id&&!classRecord.needs_admin_review&&['active','paused'].includes(classRecord.status)}};calls.push(['rpc',name,args]);if(rpcError)return{error:{}};const reply=rpcResults[name];return typeof reply==='function'?reply(args):reply??{data:null}},
  from:table=>{let operation='select',selection='*',change;const filters=new Map();const query={select(columns='*'){selection=columns;return query},eq(key,value){filters.set(key,[value]);return query},in(key,values){filters.set(key,values);return query},update(value){operation='update';change=value;selection=null;calls.push([table,'update',value]);return query},insert(value){operation='insert';calls.push([table,'insert',value]);return query},single(){return Promise.resolve(queryResult(true))},maybeSingle(){return Promise.resolve(queryResult(true)).then(result=>result.error?{data:null}:result)},then(resolve,reject){return Promise.resolve(queryResult(false)).then(resolve,reject)}};
@@ -26,6 +28,7 @@ function fixture({roles=['student'],status='active',authError=false,updateError=
    return{data:selection&&(hit?[{id:one('id')}]:[])};
   }
   if(table==='audit_log'&&auditError)return{error:{message:'private_audit_provider_message'}};
+  if(table===insertError&&operation==='insert')return{error:{message:'private_insert_provider_message'}};
   if(operation!=='select')return{data:null};
   if(table==='profiles')return{data:one('id')===id?{id,org_id:id,status}:{id:one('id'),org_id:targetOrg,status:target.status}};
   if(table==='user_roles')return{data:(filters.get('user_id')?.[0]===id?roles:targetRoles).map(role=>({role}))};
@@ -211,6 +214,61 @@ test('paused class membership still permits scoped teacher password reset and pa
   } else {
    assert.equal(f.calls[0][0],'parent_invites');assert.equal(f.calls[0][2].created_by,id);assert.equal(f.calls[0][2].student_id,pauseStudent);
   }
+ }
+});
+// P3: the school's invite email. The parent gets a link to <the calling app>/invite?code=<token>; the email template
+// adds token_hash and type=invite, and the web turns that into a session (verifyOtp) and a "Set your password" step.
+const inviteBody={student_id:pauseStudent,email:'new.parent@example.test'};
+test('a parent invite emails the parent a link back to the calling app, after the invite row is saved',async()=>{
+ const f=fixture({roles:['teacher']});
+ const response=await createHandler('invite-parent',f.client,settings)(request(inviteBody,{origin:settings.origins}));
+ assert.equal(response.status,200);const body=await response.json();
+ assert.match(body.token,/^[a-f0-9]{48}$/);assert.equal(body.expires_in_seconds,72*3600);assert.equal(body.emailed,true);assert.equal(body.reason,undefined);
+ assert.deepEqual(f.calls.map(call=>call[0]),['parent_invites','auth-invite']);
+ assert.deepEqual(f.calls[1],['auth-invite','new.parent@example.test',{redirectTo:`${settings.origins}/invite?code=${body.token}`}]);
+});
+// Relief 00:22 #2: an existing account and a failed email answer the SAME reason, so the reply never tells a teacher
+// whether an address (of any school) has an account. The detail goes to the server log only, without the address.
+test('an existing account and a failed email both answer "not_emailed"; only the server log tells them apart',async()=>{
+ const cases=[
+  [{data:{user:null},error:{status:422,code:'email_exists',message:'private_provider_message'}},'invite-parent: email not sent (existing_account)'],
+  [{data:{user:null},error:{status:422,message:'private_provider_message'}},'invite-parent: email not sent (existing_account)'],
+  [{data:{user:null},error:{status:500,message:'private_provider_message'}},'invite-parent: email not sent (email_failed)'],
+  [()=>{throw new Error('private_network_message')},'invite-parent: email not sent (email_failed)'],
+ ];
+ for(const [invite,logged] of cases) {
+  const f=fixture({roles:['admin'],invite});const lines=[];
+  const response=await createHandler('invite-parent',f.client,{...settings,log:line=>lines.push(line)})(request(inviteBody,{origin:settings.origins}));
+  assert.equal(response.status,200);const body=await response.json();
+  assert.deepEqual(Object.keys(body).sort(),['emailed','expires_in_seconds','ok','reason','token']);
+  assert.equal(body.emailed,false);assert.equal(body.reason,'not_emailed');assert.match(body.token,/^[a-f0-9]{48}$/);
+  assert.doesNotMatch(JSON.stringify(body),/private|existing|exists|failed/);
+  assert.deepEqual(lines,[logged]);assert.doesNotMatch(lines.join(),/new\.parent|example\.test|private/);
+ }
+});
+test('a sent invite email writes no log line',async()=>{
+ const f=fixture({roles:['admin']});const lines=[];
+ await createHandler('invite-parent',f.client,{...settings,log:line=>lines.push(line)})(request(inviteBody,{origin:settings.origins}));
+ assert.deepEqual(lines,[]);
+});
+test('with no calling app (no Origin) there is no link to send, so no email',async()=>{
+ const f=fixture({roles:['teacher']});
+ const response=await createHandler('invite-parent',f.client,settings)(request(inviteBody));
+ assert.equal(response.status,200);const body=await response.json();
+ assert.equal(body.emailed,false);assert.equal(body.reason,'no_origin');assert.deepEqual(f.calls.map(call=>call[0]),['parent_invites']);
+});
+test('no email goes out when the invite row cannot be saved',async()=>{
+ const f=fixture({roles:['teacher'],insertError:'parent_invites'});
+ const response=await createHandler('invite-parent',f.client,settings)(request(inviteBody,{origin:settings.origins}));
+ assert.equal(response.status,409);assert.deepEqual(await response.json(),{error:'operation_failed'});
+ assert.equal(f.calls.filter(call=>call[0]==='auth-invite').length,0);
+});
+test('a parent invite to a student or no-login address is refused before any write or email',async()=>{
+ for(const address of [`kid@${settings.studentDomain}`,`kid@school.${settings.studentDomain}`,`kid@${NOLOGIN_EMAIL_DOMAIN}`,`KID@${NOLOGIN_EMAIL_DOMAIN.toUpperCase()}.`]) {
+  const f=fixture({roles:['admin']});
+  const response=await createHandler('invite-parent',f.client,settings)(request({...inviteBody,email:address},{origin:settings.origins}));
+  assert.equal(response.status,400,address);assert.deepEqual(await response.json(),{error:'invalid_request'});
+  assert.deepEqual(f.calls.filter(call=>call[0]==='parent_invites'||call[0]==='auth-invite'),[]);
  }
 });
 test('archived classes remain unavailable for teacher password reset and parent invite',async()=>{

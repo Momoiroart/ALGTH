@@ -622,13 +622,25 @@ html[data-lesson-layout=rework] .py-player .py-heading>h2:focus:not(#rw){outline
 html[data-lesson-layout=rework] .py-map li>button:not(#rw){min-height:44px}
 html[data-lesson-layout=rework] .py-map li>span:not(#rw){min-height:44px}
 @media (min-width:1366px){
-  html[data-lesson-layout=rework] .lesson-steps .py-map li:not([data-now]) .py-map-name:not(#rw){position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none}
+  /* ...unless they would not fit the bar (data-tight, measured in LessonMap; Relief 19 Nov 12:17 item 7). */
+  html[data-lesson-layout=rework] .lesson-steps .py-map:not([data-tight]) li:not([data-now]) .py-map-name:not(#rw){position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none}
 }
 /* REVISE must 5 (Relief 31 Oct 09:04: the pills were 39 px wide at 390): each pill 44 px wide or more; a lesson with more
    pills than fit scrolls its row sideways instead of shrinking them (3 px kept above and below, so a focus ring is not cut). */
 @media (max-width:1023px){
   html[data-lesson-layout=rework] .py-map ol:not(#rw){gap:2px;margin-block:-3px;padding-block:3px;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none}
   html[data-lesson-layout=rework] .py-map li:not(#rw){min-width:44px}
+  /* In the top bar the row may only be as wide as the bar's centre cell, so it scrolls there: a six-phase done page at
+     375 ran its star pill past the cell's clipped edge, out of sight and out of reach (self-score 19 Nov). */
+  html[data-lesson-layout=rework] .kit-topbar-steps .lesson-steps:not(#rw){flex:0 1 auto;min-width:0;max-width:100%}
+  html[data-lesson-layout=rework] .kit-topbar-steps .lesson-steps .py-header:not(#rw){min-width:0;max-width:100%}
+  html[data-lesson-layout=rework] .kit-topbar-steps .lesson-steps .py-map:not(#rw){min-width:0;max-width:100%}
+  /* Relief re-gate 19 Nov 22:15 R1: at 360-390 the sixth pill (Star) sat past the cell's clipped edge with no sign it was
+     there. The row keeps its sideways scroll; LessonMap scrolls the pill on screen into it and marks a side with more
+     pills (data-more-start / -end), which fades out over 28 px so the cut pill reads as "more this way". */
+  html[data-lesson-layout=rework] .kit-topbar-steps .py-map[data-more-end] ol:not(#rw){-webkit-mask-image:linear-gradient(to right,black calc(100% - 28px),transparent);mask-image:linear-gradient(to right,black calc(100% - 28px),transparent)}
+  html[data-lesson-layout=rework] .kit-topbar-steps .py-map[data-more-start] ol:not(#rw){-webkit-mask-image:linear-gradient(to left,black calc(100% - 28px),transparent);mask-image:linear-gradient(to left,black calc(100% - 28px),transparent)}
+  html[data-lesson-layout=rework] .kit-topbar-steps .py-map[data-more-start][data-more-end] ol:not(#rw){-webkit-mask-image:linear-gradient(to right,transparent,black 28px,black calc(100% - 28px),transparent);mask-image:linear-gradient(to right,transparent,black 28px,black calc(100% - 28px),transparent)}
 }
 
 /* ---------- The task card on a phone (REVISE must 5) ---------- */
@@ -838,3 +850,9 @@ html[data-lesson-layout=rework] .py-map li>span:not(#rw){min-height:44px}
 }
 /* P9: the guess question sits right under the line the runner is on (the controls, then the line, then the guess). */
 @media (min-width:1024px) and (max-width:1599px){html[data-lesson-layout=rework] .py-player:not([data-blocks]) .py-runner-side>.py-guess:not(#rw){order:2}}
+/* Relief 19 Nov 15:34 D5: under 1024 the lesson's top bar stays at the top while the page scrolls (mock t1-lesson-phone), so
+   after Check or on the score page the child still sees where they are and the way out; focus scrolls clear of it. */
+@media (max-width:1023px){
+  html[data-lesson-layout=rework] .app-frame .app-topbar:not(#rw){position:sticky;top:0;z-index:50}
+  html[data-lesson-layout=rework]:not(#rw){scroll-padding-top:72px}
+}

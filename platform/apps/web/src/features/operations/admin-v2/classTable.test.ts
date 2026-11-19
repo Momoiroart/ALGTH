@@ -7,6 +7,7 @@ import type { OpsData } from '../useOps';
 import { bangkokToday } from '../domain';
 import { registerPageEn } from './catalog-pages.i18n';
 import { classPageEn } from './class-page.i18n';
+import type { MeetingDates } from './classAttention';
 vi.mock('../../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en' }) }));
 vi.mock('../CourseCatalogWorkspace', () => ({ useCourseCopy: () => ({ courseSearch: 'Search', courseSearchPlaceholder: 'Search classes' }) }));
 // 'c' ended 10 days ago (a past group); 'b' ended long ago, so only the old list shows it.
@@ -15,9 +16,21 @@ const classes = [{ id:'a', code:'ALG-1', name:'Demo active', status:'active' },
   { id:'b', code:'ALG-2', name:'Demo archive', status:'archived', ends_on:'2025-10-01' },
   { id:'c', code:'ALG-3', name:'Demo ended', status:'active', ends_on:recent }];
 const data = { profiles:[], class_members:[], courses:[], class_courses:[] } as unknown as OpsData;
-const render = (preview: boolean) => renderToStaticMarkup(createElement(ClassBrowser, { preview, classes, data, filter:NO_BROWSER_FILTER,
-  onFilter:()=>{}, browsing:true, onOpen:()=>{}, searchRef:{current:null} }));
+const render = (preview: boolean, meetings?: ReadonlyMap<string, MeetingDates>) => renderToStaticMarkup(createElement(ClassBrowser, { preview, classes, data, filter:NO_BROWSER_FILTER,
+  onFilter:()=>{}, browsing:true, onOpen:()=>{}, searchRef:{current:null}, meetings }));
+const datesCell = (html: string) => html.match(new RegExp(`data-label="${registerPageEn.columns.dates}">([^<]*)</td>`))?.[1];
 describe('admin class table opt-in', () => {
+  // Gate classes-640 L1: the table box is a Tab stop only when it really scrolls sideways (measured in the browser).
+  it('does not make the table box a Tab stop before it overflows', () => {
+    const html = render(true);
+    expect(html).toContain('class="admin-class-table-scroll"');
+    expect(html).not.toContain('tabindex="0"');
+  });
+  // Gate classes-640 L2: a class with no meetings says so instead of an empty cell; nothing shows while dates load.
+  it('says no meetings are booked once the dates are loaded and there are none', () => {
+    expect(datesCell(render(true, new Map()))).toBe(classPageEn.noMeetings);
+    expect(datesCell(render(true))).toBe('');
+  });
   it('keeps archive groups and record targets in the native table', () => {
     const html = render(true);
     expect(html).toContain('<table');

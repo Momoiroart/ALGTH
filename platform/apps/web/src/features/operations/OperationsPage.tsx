@@ -105,7 +105,9 @@ export function OperationsPage({ admin = false }: { admin?: boolean }) {
 
   return (
     <section className={`ops-page${workspace.enabled ? ' admin-v2' : ''}`}>
-      <header className={workspace.enabled && tab === 'calendar' ? 'school-calendar-page-heading' : undefined}>
+      {/* The class setup view shows one page title, the wizard's own (P4 fix 10): the "Classes" h1 stays for screen readers only. */}
+      <header className={workspace.enabled && (tab === 'calendar' || (admin && tab === 'classes' && location.hash === '#class-setup'))
+        ? 'school-calendar-page-heading' : undefined}>
         {!schoolLook && <p className="eyebrow">{admin ? copy.eyebrowAdmin : copy.eyebrowTeacher}</p>}
         <h1>{schoolLook ? previewTitle : copy.title}</h1>
       </header>

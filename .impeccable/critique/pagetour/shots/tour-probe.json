@@ -1,0 +1,20 @@
+[
+  {
+    "size": "3840x2160",
+    "lang": "th",
+    "case": "still",
+    "tour": true,
+    "count": "ขั้นที่ 1 จาก 2",
+    "y": 0,
+    "busy": []
+  },
+  {
+    "size": "3840x2160",
+    "lang": "en",
+    "case": "still",
+    "tour": true,
+    "count": "Step 1 of 2",
+    "y": 0,
+    "busy": []
+  }
+]

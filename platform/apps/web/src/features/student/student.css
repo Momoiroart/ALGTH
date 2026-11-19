@@ -321,3 +321,31 @@
 /* Under 360 "Schedule" fills its whole tab, so the tabs sit 6px apart and its label keeps clear of "World" (Relief 13 Nov
    10:37: 7.9px, read as one phrase at 320). The other tabs give up the 4px each. */
 @media(max-width:359px){.app-frame>.app-body:has(>main[data-learner])>.app-navigation{gap:6px}}
+/* D5 (Relief 18 Nov 11:27): a full test that is loading or not open is a calm card, never bare text: the closed card says
+   what happened and leads back to the class (Back to class, the lesson's Exit address). */
+.restricted-card{box-sizing:border-box;display:grid;justify-items:center;gap:16px;width:min(560px,calc(100% - 32px));margin:clamp(24px,8vh,72px) auto;padding:32px 28px;border:1px solid var(--color-border);border-radius:var(--radius-card);background:var(--color-surface);color:var(--color-ink);box-shadow:var(--e1);text-align:center}
+.restricted-card[data-state=loading]{min-height:200px;align-content:center}
+.restricted-card-icon{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--color-primary-soft);color:var(--color-primary)}
+.restricted-card h2{margin:0;font-size:24px;line-height:1.35}
+.restricted-card p{margin:0;max-width:44ch;font-size:17px;line-height:1.6}
+.restricted-card p:lang(th),:lang(th) .restricted-card p{line-height:1.7;letter-spacing:normal}
+.restricted-card .restricted-back{margin-top:8px}
+.restricted-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:8px}
+.restricted-actions .restricted-back{margin-top:0}
+/* Relief 19 Nov 18:07 M3: on a laptop or a big screen the card sat small at the top of an empty page. It sits in the middle
+   of the screen under the bar (shifted, so the page does not grow), and from 1600x1000 it and its words are larger. */
+@media(min-width:1024px) and (min-height:700px){.restricted-card{position:relative;top:calc((100dvh - 57px) / 2);margin-block:0;transform:translateY(-50%)}}
+@media(min-width:1600px) and (min-height:1000px){
+  .restricted-card{width:min(720px,calc(100% - 64px));gap:20px;padding:48px 44px}
+  .restricted-card-icon{width:72px;height:72px}
+  .restricted-card-icon>svg{width:36px;height:36px}
+  .restricted-card h2{font-size:32px}
+  .restricted-card p{font-size:20px}
+}
+@media(min-width:2200px) and (min-height:1200px){
+  .restricted-card{width:min(880px,calc(100% - 64px))}
+  .restricted-card h2{font-size:40px}
+  .restricted-card p{font-size:24px}
+  .restricted-card .lf-btn{min-height:56px;padding-inline:24px;font-size:20px}
+}
+@media(max-width:639px){.restricted-card{padding:28px 20px}.restricted-card .restricted-back,.restricted-actions,.restricted-actions .lf-btn{width:100%;justify-content:center}.restricted-actions{flex-direction:column}}

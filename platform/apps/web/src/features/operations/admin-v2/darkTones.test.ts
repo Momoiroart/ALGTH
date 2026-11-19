@@ -14,4 +14,14 @@ describe('admin workspace dark tones', () => {
     for (const ground of ['--color-fits-bg', '--color-look-bg']) for (const text of ['--color-ink', '--color-muted'])
       expect(contrast(dark[text], dark[ground]), `${text} on ${ground}`).toBeGreaterThanOrEqual(4.5);
   });
+  it('danger and saved read on the page, the surface and their own soft panel; ink reads on the danger, saved and tag panels (gate 2dbc910e G)', () => {
+    for (const [tone, soft] of [['--color-danger', '--color-danger-soft'], ['--color-saved', '--color-saved-bg']])
+      for (const ground of ['--color-background', '--color-surface', soft])
+        expect(contrast(dark[tone], dark[ground]), `${tone} on ${ground}`).toBeGreaterThanOrEqual(4.5);
+    for (const ground of ['--color-danger-soft', '--color-saved-bg', '--color-tag'])
+      expect(contrast(dark['--color-ink'], dark[ground]), `ink on ${ground}`).toBeGreaterThanOrEqual(4.5);
+  });
+  it('the class wizard sheet sets no colours of its own', () => {
+    expect(readFileSync(new URL('./class-wizard.css', import.meta.url), 'utf8')).not.toMatch(/#[0-9a-f]{3,8}\b/i);
+  });
 });

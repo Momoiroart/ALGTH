@@ -42,7 +42,9 @@ export function auditActionSubject(action: string): string | undefined {
   const part = action.split('.')[0];
   if (part === 'lesson_access' || action === 'class.lesson_access_bulk_set') return 'lessons';
   if (payActions.includes(action)) return 'pay';
-  if (part === 'teaching_log' || part === 'report_reminder') return 'reports';
+  // attendance.locked is written on the report (entity teaching_logs), so the view files it under reports;
+  // attendance.changed is written on the mark (entity attendance) and falls to other, as in the view.
+  if (part === 'teaching_log' || part === 'report_reminder' || action === 'attendance.locked') return 'reports';
   if (['registration', 'parent', 'fee', 'payment_slip'].includes(part)) return 'families';
   if (['account', 'staff', 'person'].includes(part)) return 'accounts';
   if (classParts.includes(part)) return 'classes';

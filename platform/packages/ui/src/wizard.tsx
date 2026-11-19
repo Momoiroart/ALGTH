@@ -448,6 +448,10 @@ export function formatKitDate(iso: string, locale: string): string {
 interface FieldShellProps {
   id: string;
   label: string;
+  /** Read, not shown (a row whose column heading says it). */
+  labelHidden?: boolean;
+  /** As wide as its box, not the row (two side by side in a phone row). */
+  compact?: boolean;
   requiredLabel?: string;
   helpId: string;
   help?: ReactNode;
@@ -458,9 +462,9 @@ interface FieldShellProps {
   after?: ReactNode;
 }
 /** Label over the box, the help line under it, then the problem in words with a picture (never colour alone). */
-function FieldShell({ id, label, requiredLabel, helpId, help, errorId, error, errorIcon, children, after }: FieldShellProps) {
-  return <div className="kit-wz-field">
-    <label className="kit-wz-label" htmlFor={id}>{label}{requiredLabel && <span className="kit-wz-need">{requiredLabel}</span>}</label>
+function FieldShell({ id, label, labelHidden, compact, requiredLabel, helpId, help, errorId, error, errorIcon, children, after }: FieldShellProps) {
+  return <div className="kit-wz-field" data-compact={compact || undefined}>
+    <label className={labelHidden ? 'kit-sr' : 'kit-wz-label'} htmlFor={id}>{label}{requiredLabel && <span className="kit-wz-need">{requiredLabel}</span>}</label>
     {children}
     {help && <p className="kit-wz-help" id={helpId}>{help}</p>}
     {error && <p className="kit-wz-field-error" id={errorId}>{errorIcon && <span aria-hidden="true">{errorIcon}</span>}<span>{error}</span></p>}
@@ -507,7 +511,7 @@ export interface DateFieldProps {
   onChange: (iso: string) => void;
   /** The page language ("th" / "en"): the box shows the day the way that reader writes it. */
   locale: string;
-  /** The picker button's full name ("Pick the start date"). */
+  /** Visible localized words on the picker button ("Pick the start date"); also its accessible name. */
   pickLabel: string;
   /** The calendar picture on the picker button. */
   icon: ReactNode;
@@ -532,14 +536,12 @@ export function DateField({ label, value, onChange, locale, pickLabel, icon, pla
     try { picker.showPicker(); } catch { picker.focus(); picker.click(); }
   };
   return <FieldShell id={id} label={label} requiredLabel={requiredLabel} helpId={helpId} help={help} errorId={errorId} error={error} errorIcon={errorIcon}>
-    <div className="kit-wz-field-row">
+    <div className="kit-wz-field-row" data-stack="">
       <input className="kit-wz-box" id={id} type="text" readOnly data-pick="" value={formatKitDate(value, locale)} placeholder={placeholder}
         aria-required={requiredLabel ? true : undefined} aria-invalid={error ? true : undefined}
         aria-describedby={describe(helpId, help, errorId, error)} onClick={open}
         onKeyDown={event => { if (event.key === 'Enter' || event.key === ' ' || event.key === 'ArrowDown') { event.preventDefault(); open(); } }} />
-      <button type="button" className="kit-wz-icon-btn" aria-label={pickLabel} onClick={open}>
-        <span aria-hidden="true">{icon}</span>
-      </button>
+      <WizardButton variant="outline" icon={icon} onClick={open}>{pickLabel}</WizardButton>
       <input ref={native} className="kit-wz-date-native" type="date" tabIndex={-1} aria-hidden="true" value={value} min={min} max={max}
         onChange={event => onChange(event.target.value)} />
     </div>
@@ -589,4 +591,160 @@ export function CodeField({ label, value, help, copyLabel, copyName, copiedText,
       </button>
     </div>
   </FieldShell>;
+}
+
+/* ------------------------------------------------------------------ select, time, number, meetings (GPT REQUEST 19 Nov 21:04) */
+// A list too long for chips (65 start times) or a pick inside a narrow row (a flexible-time row's day and length) uses the
+// device's own list: on a phone it opens the system wheel, which is the easiest pick there is. Everything short stays a
+// ChoiceGroup of chips.
+
+export interface SelectOption {
+  value: string;
+  /** The words in the list ("10:00 น.", "Saturday"). */
+  label: string;
+}
+export interface SelectFieldProps {
+  /** "Start time". */
+  label: string;
+  /** The picked value, or "" for none yet. */
+  value: string;
+  onChange: (value: string) => void;
+  options: readonly SelectOption[];
+  /** Shown while nothing is picked ("Pick a time"); it cannot be picked back. */
+  placeholder?: string;
+  help?: ReactNode;
+  error?: ReactNode;
+  errorIcon?: ReactNode;
+  requiredLabel?: string;
+  name?: string;
+  disabled?: boolean;
+  /** compact: the box is only as wide as its words, so two sit side by side in a phone row (day + length). */
+  compact?: boolean;
+  /** The label is read but not shown, for a row whose column heading already says it on screen. */
+  labelHidden?: boolean;
+}
+/** A labelled pick from a list, with its help and problem: the device's own list in the kit box, with a drawn chevron. */
+export function SelectField({ label, value, onChange, options, placeholder, help, error, errorIcon, requiredLabel, name, disabled, compact, labelHidden }: SelectFieldProps) {
+  const id = useId(); const helpId = useId(); const errorId = useId();
+  return <FieldShell id={id} label={label} labelHidden={labelHidden} requiredLabel={requiredLabel} helpId={helpId} help={help} errorId={errorId} error={error} errorIcon={errorIcon} compact={compact}>
+    <span className="kit-wz-select">
+      <select className="kit-wz-box" id={id} name={name} value={value} disabled={disabled}
+        aria-required={requiredLabel ? true : undefined} aria-invalid={error ? true : undefined}
+        aria-describedby={describe(helpId, help, errorId, error)} onChange={event => onChange(event.target.value)}>
+        {placeholder !== undefined && <option value="" disabled>{placeholder}</option>}
+        {options.map(option => <option key={option.value} value={option.value}>{option.label}</option>)}
+      </select>
+    </span>
+  </FieldShell>;
+}
+
+/** "10:00" in the page language: "10:00 น." (th), "10:00" (en). Takes "HH:MM"; anything else gives "". */
+export function formatKitTime(time: string, locale: string): string {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) return '';
+  return locale.toLowerCase().startsWith('th') ? `${time} น.` : time;
+}
+/** Every start time from `from` to `to` (both "HH:MM", both kept) every `step` minutes, written for the reader. */
+export function kitTimes(locale: string, from = '06:00', to = '22:00', step = 15): SelectOption[] {
+  const minutes = (time: string) => Number(time.slice(0, 2)) * 60 + Number(time.slice(3, 5));
+  const out: SelectOption[] = [];
+  if (!formatKitTime(from, 'en') || !formatKitTime(to, 'en') || step <= 0) return out;
+  for (let at = minutes(from); at <= minutes(to); at += step) {
+    const value = `${String(Math.floor(at / 60)).padStart(2, '0')}:${String(at % 60).padStart(2, '0')}`;
+    out.push({ value, label: formatKitTime(value, locale) });
+  }
+  return out;
+}
+export interface TimeFieldProps extends Omit<SelectFieldProps, 'options'> {
+  /** The page language: Thai shows "10:00 น.". */
+  locale: string;
+  /** The first and last start time ("06:00", "22:00") and the minutes between (15). */
+  from?: string;
+  to?: string;
+  step?: number;
+}
+/** A start time (P4 schedule): 06:00 to 22:00 every 15 minutes by default, in the page language. */
+export function TimeField({ locale, from, to, step, ...select }: TimeFieldProps) {
+  return <SelectField {...select} options={kitTimes(locale, from, to, step)}/>;
+}
+
+export interface NumberFieldProps {
+  /** "Number of meetings". */
+  label: string;
+  /** The whole number, or null while the box is empty. */
+  value: number | null;
+  onChange: (value: number | null) => void;
+  min?: number;
+  max?: number;
+  /** The word after the box ("meetings"). */
+  unit?: string;
+  help?: ReactNode;
+  error?: ReactNode;
+  errorIcon?: ReactNode;
+  requiredLabel?: string;
+  name?: string;
+  /** Given: a 44 px − and + beside the box, one step each, never past min or max. The words are the buttons' names. */
+  less?: { label: string; icon: ReactNode };
+  more?: { label: string; icon: ReactNode };
+}
+/** A whole number in a box that takes only digits (a phone shows its number pad), with − / + for a finger. */
+export function NumberField({ label, value, onChange, min, max, unit, help, error, errorIcon, requiredLabel, name, less, more }: NumberFieldProps) {
+  const id = useId(); const helpId = useId(); const errorId = useId(); const unitId = useId();
+  const digits = max !== undefined ? String(Math.max(Math.abs(max), Math.abs(min ?? 0))).length : undefined;
+  const nudge = (by: number) => {
+    const next = (value ?? min ?? 0) + by;
+    onChange(Math.min(max ?? Infinity, Math.max(min ?? -Infinity, next)));
+  };
+  const described = [describe(helpId, help, errorId, error), unit ? unitId : ''].filter(Boolean).join(' ') || undefined;
+  return <FieldShell id={id} label={label} requiredLabel={requiredLabel} helpId={helpId} help={help} errorId={errorId} error={error} errorIcon={errorIcon}>
+    <div className="kit-wz-field-row" data-number="">
+      {less && <button type="button" className="kit-wz-btn kit-wz-step-btn" data-variant="outline" aria-label={less.label}
+        disabled={value !== null && min !== undefined && value <= min} onClick={() => nudge(-1)}><span className="kit-wz-btn-icon" aria-hidden="true">{less.icon}</span></button>}
+      <input className="kit-wz-box" id={id} type="text" inputMode="numeric" pattern="[0-9]*" name={name} autoComplete="off"
+        value={value === null ? '' : String(value)} maxLength={digits} data-number=""
+        aria-required={requiredLabel ? true : undefined} aria-invalid={error ? true : undefined} aria-describedby={described}
+        onChange={event => { const typed = event.target.value.replace(/\D/g, ''); onChange(typed === '' ? null : Number(typed)); }} />
+      {more && <button type="button" className="kit-wz-btn kit-wz-step-btn" data-variant="outline" aria-label={more.label}
+        disabled={value !== null && max !== undefined && value >= max} onClick={() => nudge(1)}><span className="kit-wz-btn-icon" aria-hidden="true">{more.icon}</span></button>}
+      {unit && <span className="kit-wz-unit" id={unitId}>{unit}</span>}
+    </div>
+  </FieldShell>;
+}
+
+export interface MeetingRow {
+  key: string;
+  /** "Sat 22 Nov". */
+  day: string;
+  /** "10:00 – 11:30". */
+  time: string;
+  /** "90 min". */
+  length: string;
+}
+export interface MeetingListProps {
+  /** "The meetings". */
+  title: string;
+  /** "12 meetings, 22 Nov 2026 to 7 Feb 2027". */
+  line: ReactNode;
+  /** The column names, read with each row and shown over the rows on a wide screen ("Day", "Time", "Length"). */
+  columns: { day: string; time: string; length: string };
+  rows: readonly MeetingRow[];
+  /** How many rows show (6). */
+  show?: number;
+  /** The words for the rest ("and 6 more"); given the count left. */
+  more: (left: number) => string;
+  level?: 2 | 3 | 4;
+}
+/** The plan beside the schedule: how many meetings and when, then the first few as day | time | length rows. */
+export function MeetingList({ title, line, columns, rows, show = 6, more, level = 3 }: MeetingListProps) {
+  const id = useId();
+  const Heading = `h${level}` as 'h3';
+  const left = Math.max(0, rows.length - show);
+  return <section className="kit-wz-meetings" aria-labelledby={id}>
+    <Heading className="kit-wz-title" id={id}>{title}</Heading>
+    <p className="kit-wz-meet-line">{line}</p>
+    {rows.length > 0 && <table className="kit-wz-meet-table">
+      <thead><tr><th scope="col">{columns.day}</th><th scope="col">{columns.time}</th><th scope="col">{columns.length}</th></tr></thead>
+      <tbody>{rows.slice(0, show).map(row => <tr key={row.key}><td>{row.day}</td><td>{row.time}</td><td>{row.length}</td></tr>)}</tbody>
+    </table>}
+    {left > 0 && <p className="kit-wz-meet-more">{more(left)}</p>}
+  </section>;
 }

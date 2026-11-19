@@ -151,7 +151,10 @@ describe('nullable class teacher migration (static contract, not DB evidence)', 
     const risky = [/teacher_id\s*(?:<>|!=)/, /(?:<>|!=)\s*[a-z_.]*teacher_id/, /not\s*\(\s*[a-z_]*\.?teacher_id\s*=/, /teacher_id\s+not\s+in\b/, /teacher_id\s+is\s+not\s+distinct/];
     // Known safe: teaching_log_evidence and save_operational_course's meeting check compare sessions' NOT NULL teacher;
     // save_operational_course's class check tests is not null first.
-    const allowed = ['s.teacher_id<>l.author_id', 'not (s.teacher_id=any(ids))', 'c.teacher_id is not null and not (c.teacher_id=any(ids))'];
+    // find_visitors (T2 P7) checks the meeting's NOT NULL teacher (s is a sessions row) after has_role('teacher'),
+    // so a missing auth.uid() already raised; it reads classes only to list other classes' pupils.
+    const allowed = ['s.teacher_id<>l.author_id', 'not (s.teacher_id=any(ids))', 'c.teacher_id is not null and not (c.teacher_id=any(ids))',
+      "not public.has_role('teacher') or not (s.teacher_id=auth.uid() or public.teaches_class(s.class_id))"];
     const hits = names.flatMap(name => {
       const body = latest(name);
       if (!/public\.classes\b/.test(body)) return [];

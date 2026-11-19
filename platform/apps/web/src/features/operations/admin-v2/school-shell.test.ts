@@ -65,7 +65,7 @@ for (const locale of ['en', 'th'] as const) it(`${locale}: admin phone has Today
 
 it('admin phone CSS: one 56 px top bar with the wordmark, account links moved to the sheet, a fixed 68 px tab bar', () => {
   const css = readFileSync(new URL('./workspace.css', import.meta.url), 'utf8');
-  for (const rule of ['.app-frame.admin-v2-admin .app-topbar { min-height: 56px;', '.app-frame.admin-v2-admin .app-topbar .account-password, .app-frame.admin-v2-admin .app-topbar .admin-look-switch { display: none; }',
+  for (const rule of ['.app-frame.admin-v2-admin .app-topbar { min-height: 56px;', '.app-frame.admin-v2-admin .app-topbar .account-controls > .account-password, .app-frame.admin-v2-admin .app-topbar .admin-look-switch { display: none; }',
     '.app-frame.admin-v2-admin .admin-v2-navigation { position: fixed;', 'grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; min-height: 68px;',
     '.app-frame.admin-v2-admin .app-content { padding: 16px 16px calc(92px + env(safe-area-inset-bottom)); }',
     '.app-frame.admin-v2-admin .app-topbar .brand b { position: static;',

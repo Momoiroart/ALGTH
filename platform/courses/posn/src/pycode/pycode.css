@@ -161,3 +161,10 @@
 .pc-goal-got{color:var(--color-muted);font-weight:500}
 .pc-goal-got code{border-color:var(--color-border);color:var(--color-ink)}
 .pc-goal[data-match=false] .pc-goal-got code{border-color:#a8490c;color:#a8490c}
+/* Moved here from the F1 block (Relief 18 Nov 07:18 #5): the Owner 11 Nov dark-mode console output and comparison line.
+   coderail.test.ts scopes every F1 rule to .py-player[data-kind=code]; the rules and their effect are unchanged. */
+/* Dark theme: the code step's output box keeps its dark card but its words stay light and crisp (Owner 11 Nov: the field was too dark). */
+[data-theme=dark] .py-player[data-kind=code] .pc-console pre{background:#25304a;color:#f8fafc}
+/* Dark theme: the comparison sentence keeps its meaning but its words stay readable on the dark page (Owner 11 Nov: the check was too dark). */
+[data-theme=dark] .py-player[data-kind=code] .pc-ev-line{border-color:#fb923c;background:color-mix(in srgb,#f97316 18%,var(--color-surface))}
+[data-theme=dark] .py-player[data-kind=code] .pc-ev-line[data-match]{border-color:#4ade80;background:color-mix(in srgb,#22c55e 18%,var(--color-surface))}
