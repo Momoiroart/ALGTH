@@ -89,6 +89,30 @@ describe('Relief 19 Nov 15:34 fix list', () => {
     expect(flow).toContain('html[data-lesson-layout=flow] .app-frame .app-topbar { position: sticky; top: 0; z-index: 50; }');
     expect(flow).toContain('html[data-lesson-layout=flow] { scroll-padding-top: 72px; }');
   });
+  it('D6: a lesson done page from 1440 gives the cards 3/5 and review cards at least 19rem (no thin Thai columns)', () => {
+    const css = read('../pysteps.css');
+    const wide = css.slice(css.indexOf('@media (min-width:1440px){\n  .py-player[data-done]:not([data-test])'));
+    const block = wide.slice(0, wide.indexOf('\n}'));
+    expect(block).toContain('.py-player[data-done]:not([data-test]){grid-template-columns:minmax(0,3fr) minmax(0,2fr)}');
+    expect(block).toContain('.review-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}');
+    expect(css).toContain('@media (min-width:1440px) and (max-width:1734px){\n  .py-player[data-done]:not([data-test]) .review-cards>.review-card:last-child:nth-child(odd){grid-column:1/-1}');
+  });
+  it('D4 and D3: from 1600x1000 the score card and its chips grow with the screen; from 2200x1200 the lesson type steps up', () => {
+    const css = read('../pysteps.css');
+    const d4 = css.slice(css.indexOf('@media (min-width:1600px) and (min-height:1000px){\n  .py-player[data-test][data-done]'));
+    const d4block = d4.slice(0, d4.indexOf('\n}'));
+    expect(d4block).toContain('.py-test-marks:not([data-overview]){grid-auto-rows:clamp(56px,10vh,150px)}');
+    expect(d4block).toContain('.py-player[data-test][data-done]{box-sizing:border-box;min-height:calc(100dvh - 73px);padding-bottom:16px}');
+    // D6 the same way: a lesson's done page fills the screen's height from 1600x1000.
+    expect(css).toContain('.py-player[data-done]:not([data-test])>.py-done{align-self:stretch;align-content:start}');
+    expect(css).toContain('@media (min-width:2200px) and (min-height:1200px){\n  html[data-lesson-layout]:has(.py-player[data-done]:not([data-test])){font-size:125%;');
+    const d3 = css.slice(css.lastIndexOf('@media (min-width:2200px) and (min-height:1200px){'));
+    const block = d3.slice(0, d3.indexOf('\n}'));
+    expect(block).toContain('html[data-lesson-layout]:has(.py-player[data-test]){font-size:125%;');
+    expect(block).toContain('.py-player[data-test] .py-choice label{min-height:clamp(72px,10vh,160px);font-size:var(--type-h3)}');
+    // Nothing below 1600 wide changes: 1366 and 1440 keep their sizes (Relief 15:47).
+    expect(css).not.toMatch(/@media \(min-width:(1[0-5]\d\d)px\)[^{]*\{\s*html\[data-lesson-layout\][^{]*\{font-size/);
+  });
   it('D7: the staff password heading takes focus without a ring', () => {
     expect(read('../../../../apps/web/src/features/auth/auth.css')).toContain('html body .staff-password-page h1[tabindex="-1"]:focus{outline:none;box-shadow:none}');
   });

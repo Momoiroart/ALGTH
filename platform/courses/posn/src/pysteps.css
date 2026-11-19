@@ -955,6 +955,30 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player[data-done]>.py-done{grid-column:1;grid-row:2/span 2}
   .py-player[data-done][data-done]>.py-scene{grid-column:2}
 }
+/* Relief 19 Nov 15:34 D6: on a lesson's done page from 1440 the cards take 3/5 of the width and the stage 2/5, and the
+   review cards are at least 19rem wide (two a row to 1734, three from 1735), so Thai no longer runs in thin columns
+   (the three cards were 205 px wide at 1440, 283 at 1920). A finished test keeps its own columns. */
+@media (min-width:1440px){
+  .py-player[data-done]:not([data-test]){grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  .py-player[data-done]:not([data-test])>.py-done{grid-column:1;grid-row:2/span 2}
+  .py-player[data-done]:not([data-test])[data-done]>.py-scene{grid-column:2}
+  .py-player[data-done]:not([data-test]) .review-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
+}
+/* Two a row (1440-1734): a last card alone on its row runs across it, so it is short and leaves no half-row gap. */
+@media (min-width:1440px) and (max-width:1734px){
+  .py-player[data-done]:not([data-test]) .review-cards>.review-card:last-child:nth-child(odd){grid-column:1/-1}
+}
+/* D6 at 1600x1000 and up: the cards' panel and the stage run down to the screen's foot, as the question zones do (the page
+   used the top half at 2560); the cards stay at the top of their panel. From 2200x1200 the words step up a quarter, as in
+   the full test. */
+@media (min-width:1600px) and (min-height:1000px){
+  .py-player[data-done]:not([data-test]){box-sizing:border-box;min-height:calc(100dvh - 73px);padding-bottom:16px}
+  .py-player[data-done]:not([data-test])>.py-done{align-self:stretch;align-content:start}
+  .py-player[data-done]:not([data-test])[data-done][data-done]>.py-scene{align-self:stretch;height:auto;max-height:none}
+}
+@media (min-width:2200px) and (min-height:1200px){
+  html[data-lesson-layout]:has(.py-player[data-done]:not([data-test])){font-size:125%;--type-body:20px;--type-small:17px;--type-hud:19px;--type-h3:22px;--type-h2:32px;--type-h1:44px}
+}
 /* The desert trek on a done page is the picture only: no meadow sky band above it or grass line under it, no 4:3 letterbox
    (the full test had the same, 994f9918). */
 .py-player[data-done]>.py-scene:has(>.trek){padding:0;background:none;box-shadow:none;border-radius:var(--radius-stage)}
@@ -1165,4 +1189,25 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   /* The 20 marks take 10 rows on a phone, so the main button (Start a new round / Mark my test) stays in the lower edge of
      the screen as the action bar does in the lesson (it sat ~400 px under the first screen at 375x812). */
   .py-player[data-test] .py-test-result .py-actions{position:sticky;bottom:0;z-index:2;margin-inline:-16px;margin-bottom:-16px;padding:12px 16px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--color-border);border-end-start-radius:var(--radius-card);border-end-end-radius:var(--radius-card);background:var(--color-surface)}
+}
+/* Relief 19 Nov 15:34 D4: from 1600x1000 the score card and the stage beside it run down to the screen's foot, as the
+   question zones do, with Start again at the card's foot; each chip row takes 10% of the screen's height (56-150 px), its
+   words a size larger. 1366/1440 keep their rules. */
+@media (min-width:1600px) and (min-height:1000px){
+  .py-player[data-test][data-done]{box-sizing:border-box;min-height:calc(100dvh - 73px);padding-bottom:16px}
+  .py-player[data-test][data-done]>.py-test-result{align-self:stretch;grid-template-rows:auto auto auto auto 1fr}
+  .py-player[data-test] .py-test-result>.py-actions{align-self:end}
+  .py-player[data-test][data-done][data-done]>.py-scene{align-self:stretch;height:auto;max-height:none}
+  .py-player[data-test] .py-test-result>.py-test-marks:not([data-overview]){grid-auto-rows:clamp(56px,10vh,150px)}
+  .py-player[data-test] .py-test-result>.py-test-marks:not([data-overview]) .trace-btn{height:100%;font-size:var(--type-h3)}
+  .py-player[data-test] .py-test-score span{font-size:var(--type-h3)}
+}
+/* D3 and D4 (Relief agreed 15:47: inside the lesson only, tokens unchanged at every other size): on a 2560 or larger screen
+   at 100% the lesson's type steps up a quarter, so the task, the choices and the chips read at the size a 1920 screen
+   shows them and fill the zones. The TV (3840 at 200% = 1920 CSS) and 1366-1920 are untouched. */
+@media (min-width:2200px) and (min-height:1200px){
+  html[data-lesson-layout]:has(.py-player[data-test]){font-size:125%;--type-body:20px;--type-small:17px;--type-hud:19px;--type-h3:22px;--type-h2:32px;--type-h1:44px}
+  /* The centre column's choices take the screen's height too (it was half empty under the task at 2560). */
+  .py-player[data-test] .py-choice label{min-height:clamp(72px,10vh,160px);font-size:var(--type-h3)}
+  .py-player[data-test] .py-prompt,.py-player[data-test] [id$="-prompt"]{font-size:1.25rem}
 }
