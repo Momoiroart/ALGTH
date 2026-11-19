@@ -85,13 +85,20 @@ const button = (text: string) => find(el => el.tagName === 'BUTTON' && el.textCo
 const radioIn = (text: string) => find(el => el.tagName === 'LABEL' && (el.textContent ?? '').includes(text))
   ?.childNodes.find(n => (n as PageElement).tagName === 'INPUT') as PageElement | undefined;
 async function press(el: PageElement | null | undefined) { expect(el).toBeTruthy(); await act(async () => { reactProps(el!).onClick(); await settle(); }); }
-async function pick(el: PageElement | null | undefined) { expect(el).toBeTruthy(); await act(async () => { reactProps(el!).onChange({ target: { checked: true } }); await settle(); }); }
+// The kit's choices read event.currentTarget (a real change event has both).
+async function pick(el: PageElement | null | undefined) { expect(el).toBeTruthy(); await act(async () => { reactProps(el!).onChange({ target: { checked: true }, currentTarget: { checked: true } }); await settle(); }); }
 const rail = () => elementsIn(dom.document.body).filter(el => el.tagName === 'LI' && el.getAttribute('data-state'));
+/** A kit chip by its group name and value (meetings a day, length...). */
+const chip = (group: string, value: string) => find(el => el.tagName === 'INPUT' && String(reactProps(el).name ?? '').endsWith(`-${group}`) && reactProps(el).value === value);
+/** The kit DateField's shown box (data-pick) and the browser date input behind it, in page order: the first day, then the day off. */
+// React sets name, value and type as properties; the synthetic page keeps them in the props, so read them there.
+const dateBoxes = () => elementsIn(dom.document.body).filter(el => el.tagName === 'INPUT' && reactProps(el)['data-pick'] !== undefined);
+const datePickers = () => elementsIn(dom.document.body).filter(el => el.tagName === 'INPUT' && reactProps(el).type === 'date');
 const last = () => seen.drafts[seen.drafts.length - 1];
 
 it('shows one connected 4-step rail, the current step marked, and never a drop-down for course or campus', async () => {
   await mount();
-  expect(rail().map(li => li.getAttribute('data-state'))).toEqual(['now', 'next', 'next', 'next']);
+  expect(rail().map(li => li.getAttribute('data-state'))).toEqual(['now', 'ahead', 'ahead', 'ahead']);
   expect(rail()[0].getAttribute('aria-current')).toBe('step');
   expect(elementsIn(dom.document.body).filter(el => el.tagName === 'SELECT')).toHaveLength(0);
   expect(reactProps(radioIn('Synthetic Campus') ?? null).type).toBe('radio');
@@ -106,7 +113,7 @@ it('weekly class with the defaults: pick a course, then Next, Next, Next, Create
   await pick(radioIn('Synthetic Python'));
   expect(last().name).toContain('Synthetic Python');
   await press(button(t.next(t.steps[1].title)));
-  expect(rail().map(li => li.getAttribute('data-state'))).toEqual(['done', 'now', 'next', 'next']);
+  expect(rail().map(li => li.getAttribute('data-state'))).toEqual(['done', 'now', 'ahead', 'ahead']);
   await press(button(t.next(t.steps[2].title)));
   expect(last().teacherId).toBe('teacher-a');
   await press(button(t.next(t.steps[3].title)));
@@ -141,8 +148,8 @@ it('four schedule modes: one date, a weekly repeat, and an intensive of 2 meetin
   for (const mode of ['weekly', 'oneDay', 'intensive', 'flexible'] as const) expect(radioIn(t.modes[mode].title)).toBeTruthy();
   await pick(radioIn(t.modes.intensive.title));
   expect(last().schedule).toMatchObject({ mode: 'intensive', weekdays: [1, 2, 3, 4, 5], count: 5 });
-  const perDay = find(el => el.tagName === 'SELECT' && (el.getAttribute('id') ?? '').endsWith('-per-day'));
-  await act(async () => { reactProps(perDay).onChange({ target: { value: '2' } }); await settle(); });
+  // Meetings a day are chips, never a drop-down (P4 finish: kit ChoiceGroup).
+  await pick(chip('perday', '2'));
   expect(last().schedule.perDay).toBe(2);
   expect(dom.document.body.textContent).toContain(t.planCount(10));
   await pick(radioIn(t.modes.oneDay.title));
@@ -180,15 +187,16 @@ it('One day shows no days off, keeps them in the setup, and gives them back to W
   await mount();
   await pick(radioIn('Synthetic Python'));
   await press(button(t.next(t.steps[1].title)));
-  await type(byId('INPUT', '-off-pick'), '2026-12-28');
+  expect(datePickers()).toHaveLength(2);
+  await type(datePickers()[1], '2026-12-28');
   await press(button(t.addDayOff));
   expect(last().schedule.skipDates).toEqual(['2026-12-28']);
   await pick(radioIn(t.modes.oneDay.title));
-  expect(byId('BUTTON', '-off')).toBeFalsy();
+  expect(dateBoxes()).toHaveLength(1);
   expect(dom.document.body.textContent).not.toContain(t.daysOff);
   expect(last().schedule.skipDates).toEqual(['2026-12-28']);
   await pick(radioIn(t.modes.weekly.title));
-  expect(byId('BUTTON', '-off')).toBeTruthy();
+  expect(dateBoxes()).toHaveLength(2);
   expect(last().schedule.skipDates).toEqual(['2026-12-28']);
 });
 
@@ -197,7 +205,7 @@ it('more than 60 meetings says the 60-meeting limit, not "no meetings" (gate 2db
   await pick(radioIn('Synthetic Python'));
   await press(button(t.next(t.steps[1].title)));
   await pick(radioIn(t.modes.intensive.title));
-  await type(byId('SELECT', '-per-day'), '4');
+  await pick(chip('perday', '4'));
   await type(byId('INPUT', '-count'), '16');
   expect(dom.document.body.textContent).toContain(t.scheduleCap);
   await press(button(t.next(t.steps[2].title)));
@@ -237,13 +245,13 @@ it('a meeting today at a time that has passed is flagged (gate b8e9dcd0 code 2)'
   await pick(radioIn('Synthetic Python'));
   await press(button(t.next(t.steps[1].title)));
   await pick(radioIn(t.modes.oneDay.title));
-  await type(byId('INPUT', '-start-pick'), '2026-11-16');
+  await type(datePickers()[0], '2026-11-16');
   await press(button(t.next(t.steps[2].title)));
   expect(last().step).toBe(1);
   expect(dom.document.body.textContent).toContain(t.pastTime);
   // The red outline sits on the time that passed, not on the first day (gate 5755dbf1 L3).
   expect(byId('SELECT', '-time')?.getAttribute('aria-invalid')).toBe('true');
-  expect(byId('BUTTON', '-start')?.getAttribute('aria-invalid')).not.toBe('true');
+  expect(dateBoxes()[0]?.getAttribute('aria-invalid')).not.toBe('true');
   await type(byId('SELECT', '-time'), '15:00');
   await press(button(t.next(t.steps[2].title)));
   expect(last().step).toBe(2);
@@ -255,7 +263,7 @@ it('Next reads the clock when pressed: a time that passed while the page stayed 
   await pick(radioIn('Synthetic Python'));
   await press(button(t.next(t.steps[1].title)));
   await pick(radioIn(t.modes.oneDay.title));
-  await type(byId('INPUT', '-start-pick'), '2026-11-16');
+  await type(datePickers()[0], '2026-11-16');
   expect(last().schedule).toMatchObject({ startDate: '2026-11-16', time: '10:00' });
   vi.setSystemTime(new Date('2026-11-16T03:30:00Z')); // 10:30 in Bangkok, no new render
   await press(button(t.next(t.steps[2].title)));
@@ -328,7 +336,7 @@ it('says Thai dates the Thai way, with the Buddhist year and the Western year be
   const nextStep = find(el => el.tagName === 'SPAN' && el.getAttribute('class') === 'cw-next-step');
   expect(nextStep?.textContent).toBe(classWizardTh.steps[2].title);
   // The date box itself shows the Thai date, never the browser's mm/dd/yyyy; times say "น." (gate 5755dbf1 L6).
-  const startShown = byId('SPAN', '-start-value')?.textContent ?? '';
+  const startShown = String(reactProps(dateBoxes()[0]).value ?? '');
   expect(startShown).toContain('พ.ย.');
   expect(startShown).toContain('2569');
   expect(byId('SELECT', '-time')?.textContent).toContain('10:00 น.');

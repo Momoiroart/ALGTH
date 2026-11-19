@@ -137,7 +137,9 @@ export const classWizardEn = {
   /** Screen words (P4 screen). */
   loading: 'Loading courses and teachers…',
   catalogFailed: 'Could not load the courses. Check your internet, then try again.', retry: 'Try again',
-  stepsLabel: 'Setup steps', stepState: { done: 'done', now: 'you are here' },
+  stepsLabel: 'Setup steps', stepState: { done: 'done', now: 'you are here', ahead: 'not yet' },
+  /** Kit pieces (P4 finish): the picker button beside each date box, and the "Change" link's full name per summary row. */
+  pickDate: 'Pick a date', changeRow: (label: string) => `Change: ${label}`,
   stepTitle: (n: number, title: string) => `Step ${n} of 4: ${title}`,
   stepReady: 'All set for the next step.',
   stepFix: (n: number) => n === 1 ? '1 thing to fix before you go on' : `${n} things to fix before you go on`,
