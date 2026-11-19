@@ -146,3 +146,42 @@ every one opened by me through contact sheets, with full-size crops of the 1600 
 - **Grade 5 pupil, Thai, 1600x1000 laptop:** sees all 20 chips under Pong; nothing hides behind a fade. No red flag.
 - **Pupil on a phone:** the bar with Back and the save tick stays in reach after Check. No red flag.
 - **Pupil on a 2560 monitor:** type a quarter larger; readable at arm's length.
+
+## Round 6 (19 Nov 19:40): Relief REVIEW 18:07 D2b, D6, D8, M1-M3, all 10 sizes
+
+Pictures: `capture/shots-r10` (2560, 1920, 1600x1000, 1440, 1366, 768, 390, 375, 360x800, TV = 1920 at scale 2), TH and EN,
+every one opened by me through contact sheets, full size where something looked off (768 done page, 1440 done heading
+old and new, 2560 and TV score stages).
+
+| # | Heuristic | Score | Note |
+|---|---|---|---|
+| 1 | Visibility of system status | 4 | The stage says busy until its veil has gone (M2); placed headers clear the sticky bar (M1). |
+| 2 | Match with the real world | 4 | Unchanged. |
+| 3 | User control and freedom | 3 | Unchanged: Back, Next question, Try it with Close. |
+| 4 | Consistency and standards | 4 | Run row sits in the zone foot, level with the task dock, like every other zone action (D2b). |
+| 5 | Error prevention | 4 | Run never cut (100% in view at 1600, 1920, 2560, TV); a new question on a phone starts at its top. |
+| 6 | Recognition rather than recall | 4 | Unchanged. |
+| 7 | Flexibility and efficiency | 3 | Unchanged. |
+| 8 | Aesthetic and minimalist design | 4 | Done page: stage a third below 1600, 3:4 and framed at 1920 (D6, D8); stop card centred (M3); a big flat desert now fills its stage. |
+| 9 | Error recovery | 3 | Unchanged. |
+| 10 | Help and documentation | 3 | Unchanged. |
+| | **Total** | **36/40** | Same total; the round 5 P3s at 1366 done and 360 EN Q2/Q8 are fixed. |
+
+### Problems left, by priority
+1. **P3, 2560 score page:** about a sixth of the card free under the chips (chip rows capped at 10% of the height).
+2. **P3, 2560 done page:** the 3:4 stage ends above the cards' foot (by D8: the stage no longer stretches).
+3. **P3, Q8 picture choices at 1600-2560:** C/D sit under "More below" until scrolled (the band says so).
+4. **P3, 768:** done stage below the fold; closed card near the top (centring starts at 1024x700).
+5. **Headless note:** the 3D desert on the 2560/TV score stage measured Lite in headless Chrome and went flat; on a real
+   GPU it may stay 3D. Both looks were opened.
+6. **Not checked:** the 5176 live walk, Set 7 summary on 5176 (M2 checked on 5188), keyboard end to end.
+
+### Persona red flags
+- **Grade 5 pupil, 1600x1000 laptop, Try it open:** Run is in the zone foot beside the task's buttons. No red flag.
+- **Pupil on a 360 phone pressing Next:** the next question opens at its picture, nothing under the bar. No red flag.
+- **Pupil on a slow school laptop (flat desert):** Pong stands big on his path, not a speck at the edge. No red flag.
+
+## Round 7 (19 Nov 22:34): Relief REVIEW 22:15 D9 + R1
+- D9 fixes a contradiction (heuristic: consistency, error prevention): the closed page now says one thing everywhere. Copy is plain, child-level; Thai written as a Thai teacher would say it, not translated word for word.
+- R1 fixes recognition (a hidden step with no affordance): the fade shows there is more, the useful pill is always in view, swipe and Tab reach every pill (44 px). Remaining: on 360-375 two done pills are off to the left behind the fade; acceptable on the done page (all ticked).
+- Detector: not rerun (CSS mask + copy only; no new colours, sizes or motion).

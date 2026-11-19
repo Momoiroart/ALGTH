@@ -955,21 +955,26 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player[data-done]>.py-done{grid-column:1;grid-row:2/span 2}
   .py-player[data-done][data-done]>.py-scene{grid-column:2}
 }
-/* Relief 19 Nov 15:34 D6: on a lesson's done page from 1440 the cards take 3/5 of the width and the stage 2/5, and the
-   review cards are at least 19rem wide (two a row to 1734, three from 1735), so Thai no longer runs in thin columns
-   (the three cards were 205 px wide at 1440, 283 at 1920). A finished test keeps its own columns. */
-@media (min-width:1440px){
-  .py-player[data-done]:not([data-test]){grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+/* Relief 19 Nov 15:34 D6, then 18:07 D6 + D8. A lesson's done page (a finished test keeps its own columns): from 1600 the
+   cards take 3/5 and the stage 2/5; below 1600 the stage takes a third (1366 had three 190 px cards beside a half-width stage),
+   review cards are at least 21rem, and while they run two a row (to 1874) "Remember" spans the row, so its long Thai reads
+   in full lines; a last card alone on its row spans it too. The stage is 3:4, at most the screen's height, and stays in
+   view while the cards scroll (sticky): at 1920 it had stretched to the long cards' height and the camera framed sand. */
+@media (min-width:1024px){
+  .py-player[data-done]:not([data-test]){grid-template-columns:minmax(0,2fr) minmax(0,1fr)}
   .py-player[data-done]:not([data-test])>.py-done{grid-column:1;grid-row:2/span 2}
-  .py-player[data-done]:not([data-test])[data-done]>.py-scene{grid-column:2}
-  .py-player[data-done]:not([data-test]) .review-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}
+  .py-player[data-done]:not([data-test])[data-done][data-done]>.py-scene{grid-column:2;position:sticky;top:16px;align-self:start;height:auto;aspect-ratio:3/4;max-height:calc(100dvh - 32px)}
+  .py-player[data-done]:not([data-test]) .review-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,21rem),1fr))}
 }
-/* Two a row (1440-1734): a last card alone on its row runs across it, so it is short and leaves no half-row gap. */
-@media (min-width:1440px) and (max-width:1734px){
-  .py-player[data-done]:not([data-test]) .review-cards>.review-card:last-child:nth-child(odd){grid-column:1/-1}
+@media (min-width:1600px){
+  .py-player[data-done]:not([data-test]){grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
 }
-/* D6 at 1600x1000 and up: the cards' panel and the stage run down to the screen's foot, as the question zones do (the page
-   used the top half at 2560); the cards stay at the top of their panel. From 2200x1200 the words step up a quarter, as in
+@media (min-width:1024px) and (max-width:1874px){
+  .py-player[data-done]:not([data-test]) .review-cards>.review-card:first-child{grid-column:1/-1}
+  .py-player[data-done]:not([data-test]) .review-cards>.review-card:last-child:nth-child(even){grid-column:1/-1}
+}
+/* D6 at 1600x1000 and up: the cards' panel runs down to the screen's foot, as the question zones do (the page used the
+   top half at 2560); the cards stay at the top of their panel. From 2200x1200 the words step up a quarter, as in
    the full test. */
 @media (min-width:1600px) and (min-height:1000px){
   .py-player[data-done]:not([data-test]){box-sizing:border-box;min-height:calc(100dvh - 73px);padding-bottom:16px}
@@ -978,7 +983,6 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player[data-done]:not([data-test])>.py-done{display:flex;flex-direction:column}
   .py-player[data-done]:not([data-test])>.py-done>.trace-notebook:last-child{flex:1 1 auto;display:flex;flex-direction:column}
   .py-player[data-done]:not([data-test])>.py-done>.trace-notebook:last-child>textarea{flex:1 1 auto;min-height:6rem;resize:none}
-  .py-player[data-done]:not([data-test])[data-done][data-done]>.py-scene{align-self:stretch;height:auto;max-height:none}
 }
 @media (min-width:2200px) and (min-height:1200px){
   html[data-lesson-layout]:has(.py-player[data-done]:not([data-test])){font-size:125%;--type-body:20px;--type-small:17px;--type-hud:19px;--type-h3:22px;--type-h2:32px;--type-h1:44px}
@@ -991,6 +995,9 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-done]>.py-scene .trek .trek-3d>.sprite-stage{width:100%;height:100%;min-height:0}
 .py-player[data-done]>.py-scene .trek .trek-3d .stage3d-sizer{height:100%}
 .py-player[data-done]>.py-scene:has(>.trek) .stage3d-layer{border:0;border-radius:0}
+/* Self-score 19 Nov (round 6): the done heading ("You did it!") takes focus only so a screen reader starts there; it is
+   not a control, so no ring (it drew a dark box on arrival), as the full test's score heading. */
+.py-player .py-done>h2[tabindex="-1"]:focus{outline:none;box-shadow:none}
 
 /* HKICO full test (Relief 18 Nov 12:48, R1-R3). Scoped to a full test (data-test), so lessons keep their gated look.
    R1: the question and its first choices share the first screen at 1440x900 and 1366x768, as in mock t1-lesson.png. The
@@ -1148,6 +1155,10 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   /* D1 (Relief 19 Nov 15:34): Pong's picture gives up a little height (a quarter of the screen, at most 340 px), so all
      five rows of the overview fit under him with no scroll at 1600x1000 and 1920x1080 (the last row sat under the band). */
   .py-player[data-test] .kit-stage:has(.py-test-overview)>.kit-stage-canvas{flex-basis:min(340px,25vh)}
+  /* D2b (Relief 19 Nov 18:07): Try it's Run, Start empty and Open full screen sit in the reference zone's foot, level with
+     the task zone's dock, on one row at 1600 (tighter padding; each button stays 48 px tall). */
+  .py-player[data-test] .kit-zone-foot:has(>.py-test-try-foot){padding:8px 12px}
+  .py-player[data-test] .py-test-try-foot .trace-btn{padding-inline:12px}
 }
 /* Item 3: a picked choice that is not locked yet shows the lesson's purple, not the browser's default blue dot. */
 .py-player[data-test] .py-choice input[type=radio]{accent-color:var(--color-primary)}

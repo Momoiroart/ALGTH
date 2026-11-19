@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it } from 'vitest';
-import { ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, CodeField, Confirmation, DateField, formatKitDate, ModeCard, PayPreview, StepRail, SummaryPanel, TextField, WizardButton, WizardFrame, WizardNav } from './wizard';
+import { ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, CodeField, Confirmation, DateField, formatKitDate, formatKitTime, kitTimes, MeetingList, ModeCard, NumberField, PayPreview, SelectField, StepRail, SummaryPanel, TextField, TimeField, WizardButton, WizardFrame, WizardNav } from './wizard';
 import type { ChoiceGroupProps } from './wizard';
 
 const css = readFileSync(new URL('./wizard.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
@@ -388,5 +388,64 @@ describe('the staff look (.kit-staff in tokens.css)', () => {
   });
   it('gives every pill tone and danger its own dark pair (gate-P4 aa3525ae: dark pills 1.1:1)', () => {
     for (const name of ['fits', 'fits-bg', 'look', 'look-bg', 'saved', 'saved-bg', 'danger', 'danger-soft', 'primary', 'primary-soft', 'on-primary', 'input-border']) expect(dark).toContain(`--color-${name}:`);
+  });
+});
+
+describe('select, time, number and meetings (GPT REQUEST 19 Nov 21:04)', () => {
+  const html = (node: ReturnType<typeof createElement>) => renderToStaticMarkup(node);
+  it('SelectField: a labelled device list in the kit box, a placeholder that cannot be picked back, help and problem read by the box', () => {
+    const out = html(createElement(SelectField, { label: 'Day', value: '', onChange: noop, placeholder: 'Pick a day', help: 'The day it meets', error: 'Pick a day first', errorIcon: pic('alert'), requiredLabel: '(needed)',
+      options: [{ value: 'sat', label: 'Saturday' }, { value: 'sun', label: 'Sunday' }] }));
+    expect(out).toMatch(/<label class="kit-wz-label" for="([^"]+)">Day<span class="kit-wz-need">\(needed\)<\/span><\/label><span class="kit-wz-select"><select class="kit-wz-box" id="\1"/);
+    expect(out).toContain('<option value="" disabled="" selected="">Pick a day</option><option value="sat">Saturday</option><option value="sun">Sunday</option>');
+    expect(out).toContain('aria-invalid="true"'); expect(out).toContain('aria-required="true"');
+    const [, described] = out.match(/aria-describedby="([^"]+)"/)!;
+    expect(described.split(' ')).toHaveLength(2);
+    expect(out).toContain('<p class="kit-wz-field-error"');
+  });
+  it('SelectField compact + labelHidden: as wide as its box, the label read but not shown (a phone row of day + length)', () => {
+    const out = html(createElement(SelectField, { label: 'Length', value: '90', onChange: noop, compact: true, labelHidden: true, options: [{ value: '90', label: '90 min' }] }));
+    expect(out).toContain('<div class="kit-wz-field" data-compact="true"><label class="kit-sr"');
+    expect(out).not.toContain('aria-invalid');
+  });
+  it('TimeField: 06:00 to 22:00 every 15 minutes (65 times), Thai "10:00 น.", English "10:00"', () => {
+    expect(kitTimes('en')).toHaveLength(65);
+    expect(kitTimes('en')[0]).toEqual({ value: '06:00', label: '06:00' });
+    expect(kitTimes('en').at(-1)).toEqual({ value: '22:00', label: '22:00' });
+    expect(kitTimes('th').find(time => time.value === '10:00')?.label).toBe('10:00 น.');
+    expect(kitTimes('en', '09:00', '10:00', 30).map(time => time.value)).toEqual(['09:00', '09:30', '10:00']);
+    expect(formatKitTime('24:00', 'en')).toBe(''); expect(kitTimes('en', 'x', '10:00')).toEqual([]);
+    const out = html(createElement(TimeField, { label: 'Start time', value: '10:00', onChange: noop, locale: 'th', placeholder: 'เลือกเวลา' }));
+    expect(out.match(/<option /g)).toHaveLength(66);
+    expect(out).toContain('<option value="10:00" selected="">10:00 น.</option>');
+  });
+  it('NumberField: digits only with the number pad, the unit read with the box, 44 px − / + named and stopped at min and max', () => {
+    const out = html(createElement(NumberField, { label: 'Meetings', value: 1, onChange: noop, min: 1, max: 40, unit: 'meetings',
+      less: { label: 'One fewer', icon: pic('minus') }, more: { label: 'One more', icon: pic('plus') } }));
+    expect(out).toContain('type="text" inputMode="numeric" pattern="[0-9]*"');
+    expect(out).toContain('maxLength="2"'); expect(out).toContain('value="1"');
+    expect(out).toMatch(/aria-label="One fewer" disabled=""/);
+    expect(out).toMatch(/aria-label="One more"><span/);
+    const [, described] = out.match(/<input[^>]*aria-describedby="([^"]+)"/)!;
+    expect(out).toContain(`<span class="kit-wz-unit" id="${described}">meetings</span>`);
+    expect(rule('.kit-wz-step-btn')).toContain('width: var(--target-size)');
+    expect(html(createElement(NumberField, { label: 'Meetings', value: null, onChange: noop }))).toContain('value=""');
+  });
+  it('MeetingList: the plan in words, then the first 6 meetings as day | time | length, then "and N more"', () => {
+    const rows = Array.from({ length: 12 }, (_, i) => ({ key: `m${i}`, day: `Sat ${i + 1} Nov`, time: '10:00 – 11:30', length: '90 min' }));
+    const out = html(createElement(MeetingList, { title: 'The meetings', line: '12 meetings, 1 Nov to 14 Feb', columns: { day: 'Day', time: 'Time', length: 'Length' }, rows, more: left => `and ${left} more` }));
+    expect(out).toContain('<th scope="col">Day</th><th scope="col">Time</th><th scope="col">Length</th>');
+    expect(out.match(/<tr>/g)).toHaveLength(7);
+    expect(out).toContain('<p class="kit-wz-meet-more">and 6 more</p>');
+    const few = html(createElement(MeetingList, { title: 'The meetings', line: '2 meetings', columns: { day: 'Day', time: 'Time', length: 'Length' }, rows: rows.slice(0, 2), more: left => `and ${left} more` }));
+    expect(few).not.toContain('kit-wz-meet-more');
+  });
+  it('draws the select chevron from borders (no icon in the kit) and keeps help-like lines at 16 px with 1.7 leading', () => {
+    expect(rule('.kit-wz-select::after')).toContain('border-right: 2px solid var(--color-ink)');
+    expect(rule('.kit-wz-select > .kit-wz-box')).toContain('appearance: none');
+    for (const selector of ['.kit-wz-unit', '.kit-wz-meet-line', '.kit-wz-meet-more']) {
+      expect(rule(selector), selector).toContain('font-size: var(--type-body);');
+      expect(rule(selector), selector).toContain('line-height: 1.7;');
+    }
   });
 });

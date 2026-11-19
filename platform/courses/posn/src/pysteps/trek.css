@@ -98,6 +98,16 @@ html[data-reduced] .trek-gust{animation:trek-gust-still .4s ease-out both}
 }
 @keyframes trek-drift{0%{opacity:0;translate:-24px 0}12%,78%{opacity:.75}100%{opacity:0;translate:calc(100cqw + 24px) -6px}}
 @keyframes trek-breathe{0%,100%{scale:1 1}50%{scale:1.015 1.03}}
+/* Self-score 19 Nov (round 6): a big flat stage (the score page at 2560, a slow device's 3D given up) showed a 132 px Pong
+   at its edge in an empty desert. The trail grows with the stage's smaller side (cqmin of .trek-flat); a stage up to
+   about 390 px keeps every size above. */
+.trek-flat{--trek-pad:max(clamp(18px,6%,40px),15cqmin)}
+.trek-sun{width:max(44px,8cqmin);height:max(44px,8cqmin)}
+.trek-pong-at{height:min(82%,max(132px,34cqmin))}
+.trek-dot[data-leg=ahead]{width:max(6px,1.1cqmin);height:max(6px,1.1cqmin)}
+.trek-dot[data-leg]:not([data-leg=ahead]){width:max(12px,2.2cqmin);height:max(12px,2.2cqmin)}
+.trek-place{width:max(28px,5cqmin);height:max(28px,5cqmin)}
+.trek-place>svg{width:58%;height:58%}
 
 /* P6: Pong's card under the stage: his face, who he is, why he walks, how it moves, and how far he is. */
 .trek-card{display:grid;grid-template-columns:64px minmax(0,1fr);grid-template-areas:"face text" "meter meter";align-items:start;gap:8px 12px;

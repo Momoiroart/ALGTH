@@ -88,6 +88,13 @@ const HOLD_RUN_MS = 1500;
 /** F1: from here a code step puts the editor and the run in the centre and the task, hints and Wun in a side rail
  * (pysteps.css, the same width). */
 export const CODE_RAIL = '(min-width: 1024px)';
+/** Relief 19 Nov 18:07 M1: under 1024 the app's top bar sticks to the top (D5), so a header the player places at the top
+ * of the screen goes 8 px under the bar, not under the bar's cover ("Your score" was cut at 768). 0 when the bar scrolls. */
+export const barCover = () => {
+  const bar = typeof document === 'undefined' || typeof document.querySelector !== 'function' ? null : document.querySelector<HTMLElement>('.app-topbar');
+  if (!bar || typeof getComputedStyle !== 'function' || !/sticky|fixed/.test(getComputedStyle(bar).position)) return 0;
+  return Math.max(0, bar.getBoundingClientRect().bottom);
+};
 /** I1: from here a code step's game panel holds the 3D meadow (pysteps.css gives it the height; shorter keeps flat Wun). */
 export const CODE_SCENE = '(min-width: 1024px) and (min-height: 761px)';
 /** The lesson flow's three zones side by side (lesson-shell.css): from here a guess or answer step's cards sit in the
@@ -328,7 +335,15 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // A new step on screen (Next, Back, the bar, Back to where I was, Practise again) takes focus to its heading, so the
   // keyboard never falls back to the page (#9).
   // The last-round toggle also moves focus there, even on the same step (after the verdict effect, so it wins).
-  useEffect(() => { if (moved.current) headingRef.current?.focus(); moved.current = true; }, [view, prevView]);
+  // Self-score 19 Nov (round 6): in a full test the heading sits under the picture on a phone, and focusing it scrolled the
+  // page 38 px at 360, so the picture's zone head ran under the sticky bar. A new question starts at its top instead.
+  useEffect(() => {
+    if (!moved.current) { moved.current = true; return; }
+    const heading = headingRef.current; if (!heading) return;
+    if (!fullTest) { heading.focus(); return; }
+    heading.focus({ preventScroll: true });
+    if (typeof window.scrollTo === 'function') window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [view, prevView, fullTest]);
   const taskRef = useRef<HTMLDivElement>(null);
   // "Answer again" leaves the page, so focus goes to the task it opened.
   useEffect(() => { if (again) taskRef.current?.focus(); }, [again]);
@@ -414,7 +429,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     // 8 px of air above the step bar. A scroll that leaves the way from where the page was to the last target is the
     // learner's (a scrollbar drag fires none of the events above); a smooth scroll on its way there is ours.
     let from = window.scrollY, to = from;
-    const place = () => { const gap = top.getBoundingClientRect().top - 8; if (user || Math.abs(gap) <= 1) return; from = window.scrollY; to = from + gap; window.scrollTo({ top: to, behavior }); };
+    const place = () => { const gap = top.getBoundingClientRect().top - 8 - barCover(); if (user || Math.abs(gap) <= 1) return; from = window.scrollY; to = from + gap; window.scrollTo({ top: to, behavior }); };
     const moved = () => { const y = window.scrollY; if (touring()) return; if (y < Math.min(from, to) - 1 || y > Math.max(from, to) + 1) user = true; };
     window.addEventListener('scroll', moved, { passive: true });
     place();
@@ -518,7 +533,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   useEffect(() => {
     const top = lessonTopRef.current;
     if (!panes || !paneAt || !top || typeof window.scrollTo !== 'function' || typeof requestAnimationFrame !== 'function') return;
-    const frame = requestAnimationFrame(() => { const gap = top.getBoundingClientRect().top - 8; if (Math.abs(gap) > 1) window.scrollTo({ top: window.scrollY + gap, behavior: 'auto' }); });
+    const frame = requestAnimationFrame(() => { const gap = top.getBoundingClientRect().top - 8 - barCover(); if (Math.abs(gap) > 1) window.scrollTo({ top: window.scrollY + gap, behavior: 'auto' }); });
     return () => cancelAnimationFrame(frame);
   }, [pane]);
   // H8c m1 (Relief 10 Nov 05:08): on a short phone the folded verdict chip floats over the page's foot, where the "Looking
@@ -1045,6 +1060,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     : undefined;
   // Wun's line in the scene column: what to do now, or how the check went.
   // A locked question that is not marked has no verdict, so Pong says it is locked instead of asking for Check.
+  // Relief re-gate 19 Nov 22:15 D9: once the test is closed, the stage note and the How to check / Done when rows say so
+  // too, so the child never reads "marked when you press Check" beside "no more answers can be marked".
+  const stageNote = scored && closed ? t.test.closedStageNote : scored ? t.test.scoredStageNote : t.test.stageNote;
   // A closed test (42501) has no Check any more, so Pong says it is closed instead of asking for Check.
   const say = !step || isCode || done ? '' : shownTone ? t.sayShown : lockedNow?.correct === null ? t.test.sayLocked : scored && closed && !lockedNow ? t.test.closed :markedText !== undefined && !verdict ? markedLine : verdict ?(verdict.correct ? t.sayRight : sayWrong) : ready ? t.sayPicked : step.phase === 'challenge' ? t.sayHard
     : `${guess === undefined ? '' : `${guess ? t.sayGuessRight : t.sayGuessWrong} `}${step.ask.kind === 'console' ? t.sayType : t.sayPick}`;
@@ -1089,13 +1107,13 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     const buttons: Record<string, string> = { [t.check]: kind === 'code' ? f.checkCode2 : f.checkAnswer, [t.runCode]: f.runCode, [t.forward]: f.nextLine };
     const own = (text?: string) => text?.replace(/\{learner\}/g, name).replace(/\[([^\]]+)\]/g, (_, key: string) => buttons[key] ?? key);
     const have = fullTest ? t.test.have : kind === 'code' ? f.haveCode : kind === 'console' ? f.haveType : step.runner ? f.haveRunner : f.haveChoice;
-    const check = scored ? t.test.scoredCheck : step.assessment === 'withheld' ? t.test.heldCheck : kind === 'code' ? (codeDone ? f.checkDone : f.checkCode) : kind === 'console' ? f.checkType : f.checkChoice;
+    const check = scored && closed ? t.test.closedCheck : scored ? t.test.scoredCheck : step.assessment === 'withheld' ? t.test.heldCheck : kind === 'code' ? (codeDone ? f.checkDone : f.checkCode) : kind === 'console' ? f.checkType : f.checkChoice;
     const task = step.task;
-    if (task) return { do: own(task.goal[locale]) ?? f.doFallback, have, doneWhen: scored ? t.test.scoredDoneWhen : fullTest ? t.test.doneWhen : own(task.done?.[locale]) ?? f.doneFallback, check, learn: task.why[locale] ?? f.learnFallback };
+    if (task) return { do: own(task.goal[locale]) ?? f.doFallback, have, doneWhen: scored && closed ? t.test.closedDoneWhen : scored ? t.test.scoredDoneWhen : fullTest ? t.test.doneWhen : own(task.done?.[locale]) ?? f.doneFallback, check, learn: task.why[locale] ?? f.learnFallback };
     const lines = (step.prompt[locale] || step.prompt.en || '').split('\n').filter(Boolean);
     if (lines.length >= 5) return { do: own(lines[0])!, have: own(lines[1])!, doneWhen: own(lines[2])!, check: own(lines[3])!, learn: own(lines[4])! };
     return { do: own(lines[0]) ?? f.doFallback, have, doneWhen: f.doneFallback, check, learn: f.learnFallback };
-  }, [step, locale, learner, t, codeDone, fullTest, scored]);
+  }, [step, locale, learner, t, codeDone, fullTest, scored, closed]);
 
   const taskText = step && <>
     {/* A scored test marks a withheld question on the server, so it never says "answers are not marked". */}
@@ -1256,6 +1274,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // Owner 19 Nov 11:55 ("Open Try it under the picture"): on a wide, tall screen the full test's free block playground
   // sits open under the question picture and fills the reference zone (at 1920x1080 it was over half empty).
   const tryInline = useMedia(TRY_INLINE);
+  // D2b (Relief 19 Nov 18:07): the inline Try it's Run row goes in the reference zone's foot, so it is in view at first paint.
+  const [tryFoot, setTryFoot] = useState<HTMLDivElement | null>(null);
+  const tryHere = fullTest && tryInline && (lesson.language === 'scratch' || lesson.language === 'blockly');
   // P1 rebuild (mock/t1-lesson.png, t1-lesson-phone.png): the step in three zones. Trace = the program and its line-by-line
   // run (a code step: the child's own editor), the controls at the zone's foot; Task = the step, the five-part card, the
   // answer and the dock with the one main button; Stage = Pong's scene with the result and Next lesson under it.
@@ -1291,14 +1312,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   </> : null;
   const traceZone = flowOn && step && (flowProgram || flowCode || flowMedia || fullTest) ? (
     <ZonePanel id={`${id}-trace`} title={fullTest ? t.test.reference : flowCode && !flowProgram ? f.codeZone : f.traceZone} icon={<CodeXml size={20} strokeWidth={2.25}/>} meta={traceAtLine} more={f.moreBelow}
-      footer={traceRuns || flowCode ? <div ref={setTraceFoot} className="lf-trace-foot"/> : undefined}>
+      footer={traceRuns || flowCode ? <div ref={setTraceFoot} className="lf-trace-foot"/> : tryHere ? <div ref={setTryFoot} className="py-test-try-foot"/> : undefined}>
       {flowMedia}
       {/* R3 (Relief 18 Nov 12:48): a question with no picture shows a centred empty state that fills the zone, not one line
           over an empty column. */}
       {fullTest && !flowMedia && <div className="py-test-empty"><ImageOff size={32} strokeWidth={2.25} aria-hidden="true"/><p>{locale === 'th' ? <Phrases text={t.test.noImage}/> : t.test.noImage}</p></div>}
       {fullTest && (lesson.language === 'scratch' || lesson.language === 'blockly') && <div className="py-test-try" data-testid="test-try">
         <p>{locale === 'th' ? <Phrases text={t.test.tryIt}/> : t.test.tryIt}</p>
-        <Suspense fallback={null}><BlockSandbox code="{}" locale={locale} look={lesson.language} inline={tryInline}/></Suspense>
+        <Suspense fallback={null}><BlockSandbox code="{}" locale={locale} look={lesson.language} inline={tryInline} headSlot={tryHere ? tryFoot : null}/></Suspense>
       </div>}
       {flowProgram}
       {flowCode}
@@ -1441,7 +1462,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         {/* The trail card comes after the verdict and Next lesson, so the result shows right under Pong's line (Relief 14 Nov
             P1 #6: the verdict sat under the trail card, cut by "More below" at 1366 and 1440). */}
         {/* Relief 19 Nov 11:53 item 2: Thai wraps between phrases only ("ถัดไป" split at 1920 TH). */}
-        {trek && (fullTest ? <p>{locale === 'th' ? <Phrases text={scored ? t.test.scoredStageNote : t.test.stageNote}/> : scored ? t.test.scoredStageNote : t.test.stageNote}</p> : <TrailCard state={trek} place={trailPlace} locale={locale} beat={trekBeat(line)}/>)}
+        {trek && (fullTest ? <p>{locale === 'th' ? <Phrases text={stageNote}/> : stageNote}</p> : <TrailCard state={trek} place={trailPlace} locale={locale} beat={trekBeat(line)}/>)}
         {scored && testState && !done && tryInline && <section className="py-test-overview" aria-labelledby={`${id}-overview`}>
           <h3 id={`${id}-overview`}>{scoredLine(t.test.overviewTitle)}</h3>
           {markChips(testState, true)}

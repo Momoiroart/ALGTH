@@ -149,7 +149,7 @@ button.kit-wz-step-go:disabled .kit-wz-dot { opacity: .6; }
 .kit-wz-sum-row:first-child { border-top: 0; }
 .kit-wz-sum-label { padding-top: 10px; color: var(--color-muted); font-size: var(--type-small); font-weight: 700; line-height: 1.5; }
 .kit-wz-sum-value { display: grid; gap: 4px; min-width: 0; margin: 0; padding-top: 8px; font-size: var(--type-body); font-weight: 600; line-height: var(--leading-body); overflow-wrap: anywhere; }
-.kit-wz-sum-note { display: block; color: var(--color-muted); font-size: var(--type-body); font-weight: 400; line-height: 1.7; }
+.kit-wz-sum-note { display: block; color: var(--color-muted); font-size: var(--type-body); font-weight: 400; line-height: 1.7; text-wrap: pretty; }
 .kit-wz-sum-edit { margin: 0; }
 .kit-wz-pills { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
 .kit-wz-pills li { padding: 2px 12px; border-radius: var(--radius-chip); background: var(--color-primary-soft); color: var(--color-primary); font-size: var(--type-small); font-weight: 700; line-height: 1.5; }
@@ -164,9 +164,9 @@ button.kit-wz-step-go:disabled .kit-wz-dot { opacity: .6; }
 .kit-wz-amount { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .kit-wz-pay-row[data-total] { border-top: 2px solid var(--color-ink); font-weight: 800; }
 .kit-wz-pay-row[data-total] .kit-wz-amount { color: var(--color-primary); font-size: var(--type-h2); font-weight: 800; line-height: 1.35; }
-.kit-wz-pay-source { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; color: var(--color-muted); font-size: var(--type-body); line-height: 1.7; }
+.kit-wz-pay-source { display: flex; align-items: center; gap: 6px; margin: 8px 0 0; color: var(--color-muted); font-size: var(--type-body); line-height: 1.7; text-wrap: pretty; }
 .kit-wz-pay-missing svg { width: 20px; height: 20px; flex: none; margin-top: 3px; }
-.kit-wz-pay-missing { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 16px; border: 1px solid var(--color-look); border-radius: var(--radius-control); background: var(--color-look-bg); color: var(--color-look); font-size: var(--type-body); font-weight: 600; line-height: var(--leading-body); }
+.kit-wz-pay-missing { display: flex; align-items: flex-start; gap: 10px; margin: 0; padding: 12px 16px; border: 1px solid var(--color-look); border-radius: var(--radius-control); background: var(--color-look-bg); color: var(--color-look); font-size: var(--type-body); font-weight: 600; line-height: var(--leading-body); text-wrap: pretty; }
 
 /* ---------------------------------------------------------------- clash, beside its cause */
 .kit-wz-clash { display: flex; align-items: flex-start; gap: 12px; margin-top: 12px; padding: 14px 16px; border: 2px solid var(--color-danger); border-radius: var(--radius-control); background: var(--color-danger-soft); color: var(--color-ink); }
@@ -226,6 +226,26 @@ button.kit-wz-step-go:disabled .kit-wz-dot { opacity: .6; }
   .kit-wz-field-row[data-stack] { flex-direction: column; }
   .kit-wz-field-row[data-stack] .kit-wz-btn { width: 100%; }
 }
+
+/* Select, time, number, meetings (GPT REQUEST 19 Nov 21:04): the device's own list in the kit box with a drawn chevron
+   (no icon set in the kit), a digits-only box with optional 44 px − / +, and the meeting plan as a three-column table. */
+.kit-wz-field[data-compact] { justify-self: start; width: fit-content; max-width: 100%; }
+.kit-wz-select { position: relative; display: flex; min-width: 0; }
+.kit-wz-select > .kit-wz-box { appearance: none; padding-right: 44px; cursor: pointer; }
+.kit-wz-select > .kit-wz-box[aria-invalid=true] { padding: 0 43px 0 13px; }
+.kit-wz-select > .kit-wz-box:disabled { opacity: .5; cursor: not-allowed; }
+.kit-wz-select::after { content: ""; position: absolute; top: 50%; right: 18px; width: 8px; height: 8px; border-right: 2px solid var(--color-ink); border-bottom: 2px solid var(--color-ink); transform: translateY(-70%) rotate(45deg); pointer-events: none; }
+.kit-wz-field-row[data-number] { align-items: center; }
+.kit-wz-box[data-number] { flex: 0 1 auto; width: 8ch; text-align: center; font-variant-numeric: tabular-nums; font-weight: 700; }
+.kit-wz-step-btn { width: var(--target-size); min-width: var(--target-size); padding: 0; }
+.kit-wz-unit { color: var(--color-ink); font-size: var(--type-body); line-height: 1.7; }
+.kit-wz-meetings { min-width: 0; max-width: 44rem; padding: 20px 24px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); }
+.kit-wz-meet-line { margin: 0 0 8px; font-size: var(--type-body); font-weight: 600; line-height: 1.7; }
+.kit-wz-meet-table { width: 100%; border-collapse: collapse; font-size: var(--type-body); line-height: var(--leading-body); font-variant-numeric: tabular-nums; }
+.kit-wz-meet-table th { padding: 6px 12px 6px 0; color: var(--color-muted); font-size: var(--type-small); font-weight: 700; text-align: start; }
+.kit-wz-meet-table td { padding: 10px 12px 10px 0; border-top: 1px solid var(--color-border); }
+.kit-wz-meet-more { margin: 8px 0 0; color: var(--color-muted); font-size: var(--type-body); line-height: 1.7; }
+@media (max-width: 560px) { .kit-wz-meetings { padding: 16px; } .kit-wz-meet-table th, .kit-wz-meet-table td { padding-right: 8px; } }
 
 /* Thai: the same sizes, never tighter; headings 1.35 or more, body 1.6 (design.md). */
 :lang(th) .kit-wz-legend, :lang(th) .kit-wz-card-title, :lang(th) .kit-wz-title, :lang(th) .kit-wz-done-title { line-height: 1.5; }
