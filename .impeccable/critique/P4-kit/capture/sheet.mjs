@@ -5,7 +5,7 @@ import { readdirSync, readFileSync } from 'node:fs';
 const require = createRequire('D:/prototype1/platform/package.json');
 const { chromium } = require('@playwright/test');
 const tag = process.argv[2] ?? 'r4';
-const DIR = 'D:/prototype1/.worktrees/claude-t1-map/.impeccable/critique/P4-kit/capture/shots';
+const DIR = new URL('./shots', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'); // this worktree's own shots folder
 const groups = {};
 for (const name of readdirSync(DIR)) {
   const m = name.match(new RegExp(`^kit-(.+)-(\\d+x\\d+(?:z\\d+)?d?)-(en|th)-${tag}\\.png$`));

@@ -81,6 +81,9 @@ body.kit-page { margin: 0; background: var(--color-background); color: var(--col
 /* Empty: kept in the page (a live region must be there before it speaks) but out of sight (kit gate P4 fix 3). */
 .kp-wz-said:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .kp-wz-fields { display: grid; gap: 24px; max-width: 560px; }
+/* P4-j: a flexible-time row, day and length side by side (wrapping on the narrowest phones). */
+.kp-wz-row { display: flex; flex-wrap: wrap; gap: 12px 16px; min-width: 0; margin: 0; padding: 0; border: 0; }
+.kp-wz-row > legend { flex-basis: 100%; padding: 0; margin-bottom: 6px; }
 
 @media (max-width: 1100px) {
   .kp-piece-body { grid-template-columns: minmax(0, 1fr); }

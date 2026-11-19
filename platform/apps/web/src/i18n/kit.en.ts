@@ -40,6 +40,7 @@ export const kitEn = {
     p4g: { name: 'P4-g · Clash warning', what: 'Sits right under the choice that causes it: what clashes, on which day, with which class, and one button out. Pick Teacher B to see it.' },
     p4h: { name: 'P4-h · Done screen', what: 'The class is made: a tick that lands, what was made, and the next step first: a big Add pupils button.' },
     p4i: { name: 'P4-i · Boxes to fill', what: 'A name to type, a day picked from the device calendar and shown the reader\'s way, and a code the system made with a Copy button that says it worked.' },
+    p4j: { name: 'P4-j · Lists and numbers', what: 'A start time from the device list in the page language, a whole number with − and + for a finger, a day and a length side by side in a phone row, and the meeting plan as day, time and length.' },
   },
   demo: {
     sceneLabel: 'A small boat sails to the island',
@@ -155,6 +156,20 @@ export const kitEn = {
         copy: 'Copy', copyName: 'Copy the class code', copied: 'Class code copied',
         failed: 'This device would not copy. The code is selected: press Ctrl+C to copy it.',
         showEmpty: 'Show: name left empty', showFilled: 'Show: name filled in',
+      },
+      // P4-j: lists and numbers for GPT's P4·B schedule (synthetic class).
+      lists: {
+        locale: 'en',
+        time: 'Start time', timePlaceholder: 'Pick a time', timeHelp: 'Every class starts at this time.',
+        count: 'Number of classes', countUnit: 'classes', countHelp: 'From 1 to 40.', fewer: 'One class fewer', more: 'One class more',
+        countError: 'Pick from 1 to 40 classes.',
+        row: 'Meeting 1', day: 'Day', dayPlaceholder: 'Pick a day', length: 'Length',
+        days: [['sat', 'Saturday'], ['sun', 'Sunday'], ['wed', 'Wednesday']] as [string, string][],
+        lengths: [['60', '60 min'], ['90', '90 min'], ['120', '120 min']] as [string, string][],
+        plan: 'The classes', planLine: (n: number) => `${n} classes, every Saturday from 22 Nov 2026`,
+        columns: { day: 'Day', time: 'Time', length: 'Length' },
+        meetDay: (i: number) => `Sat ${['22 Nov', '29 Nov', '6 Dec', '13 Dec', '20 Dec', '27 Dec', '3 Jan', '10 Jan', '17 Jan', '24 Jan', '31 Jan', '7 Feb'][i % 12]}`,
+        meetMore: (n: number) => `and ${n} more`,
       },
     },
   },

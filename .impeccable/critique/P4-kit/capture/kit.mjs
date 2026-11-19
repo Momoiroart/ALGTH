@@ -6,7 +6,7 @@ import { mkdirSync, writeFileSync } from 'node:fs';
 const require = createRequire('D:/prototype1/platform/package.json');
 const { chromium } = require('@playwright/test');
 const [w = '1440', h = '900', lang = 'en', port = '5175', tag = 'kit', zoom = '1', theme = 'light'] = process.argv.slice(2);
-const OUT = 'D:/prototype1/.worktrees/claude-t1-map/.impeccable/critique/P4-kit/capture/shots';
+const OUT = new URL('./shots', import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'); // this worktree's own shots folder
 mkdirSync(OUT, { recursive: true });
 const z = Number(zoom);
 // A zoomed run keeps its own names (1366x768z110), so it never writes over the plain run at the same size; dark adds "d".
@@ -97,7 +97,7 @@ await page.waitForTimeout(1200);
 await shot('p4a-done', wizard);
 facts['p4a-done'].focused = await page.evaluate(() => document.activeElement?.className ?? '');
 
-for (const id of ['p4b', 'p4c', 'p4d', 'p4e', 'p4f', 'p4g', 'p4h', 'p4i']) await shot(id, page.locator(`#${id}`));
+for (const id of ['p4b', 'p4c', 'p4d', 'p4e', 'p4f', 'p4g', 'p4h', 'p4i', 'p4j']) await shot(id, page.locator(`#${id}`));
 // Fix 5: the clash shown on load is not an alert; picking B again after A makes it one.
 facts.p4g.clashRoleOnLoad = await page.locator('#p4g .kit-wz-clash').getAttribute('role');
 // Fix 7: the cream "Learned from" tag's own contrast (the piece measure skips the kit page's own frame).
@@ -122,7 +122,7 @@ await page.locator('#p4d .kp-controls .kit-wz-btn').first().click(); await page.
 await shot('p4d-missing', page.locator('#p4d'));
 
 writeFileSync(`${OUT}/kit-facts-${size}-${lang}-${tag}.json`, JSON.stringify({ zoom: z, facts, errors }, null, 1));
-const bad = Object.entries(facts).filter(([, f]) => f.under.length || f.overflowX > 0 || f.selects || f.small.length || f.worstContrast.ratio < f.worstContrast.need
+const bad = Object.entries(facts).filter(([id, f]) => f.under.length || f.overflowX > 0 || (f.selects && !id.startsWith('p4j')) || f.small.length || f.worstContrast.ratio < f.worstContrast.need
   || f.railWords < f.railRead || f.tall.length || f.narrow.length);
 console.log(JSON.stringify({ size: `${w}x${h}@${z} ${theme}`, lang, errors, busy: facts['p4a-4-busy'].busyCheck, busyShot: facts['p4a-4-busy'].stillBusy, clashRoleOnLoad: facts.p4g.clashRoleOnLoad,
   tagRef: facts['p4a-1'].tagRef, fields: { said: facts['p4i-empty-copied'].said, date: facts['p4i-empty-copied'].dateShown, invalid: facts['p4i-empty-copied'].nameInvalid }, bad: bad.map(([id, f]) => ({ id, under: f.under, overflowX: f.overflowX, small: f.small, worst: f.worstContrast, rail: `${f.railWords}/${f.railRead}`, tall: f.tall, narrow: f.narrow })) }));
