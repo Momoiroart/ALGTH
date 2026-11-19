@@ -110,37 +110,39 @@ describe('the all-courses map signs (CourseChart on the kit map)', () => {
   }))));
   it.each(['en', 'th'] as const)('signs every course by state in words, names the HKICO places, and sets off or sets sail in %s', async locale => {
     const t = locale === 'en' ? studentEn : studentTh;
-    anchorsFor = ids => [{ id: ids[0]!, x: 20, y: 20, detailed: true, cx: 20, cy: 20, w: 14 }, ...close(ids.slice(1))];
+    // Each island keyed by its course, so the order on the sea (the Owner's: HKICO first) does not move them.
+    anchorsFor = () => [{ id: 'c-posn', x: 20, y: 20, detailed: true, cx: 20, cy: 20, w: 14 }, ...close(['c-sc', 'c-bl', 'c-py'])];
     await show(locale); await settle();
     // The 3D sea floats each island a little (scene option lift), on the sea ground of the kit frame.
     expect(mounts.at(-1)!.options.lift).toBe(true);
     expect(byClass(container, 'kit-map')[0]!.attributes['data-ground']).toBe('sea');
     const signs = byClass(container, 'kit-map-stop');
-    expect(signs.map(sign => sign.attributes['data-stop'])).toEqual(['c-posn', 'c-sc', 'c-bl', 'c-py']);
-    expect(signs.map(sign => sign.attributes['data-state'])).toEqual(['locked', 'done', 'now', 'locked']);
+    // The Owner's order (rule 2): HKICO Python, Blockly, Scratch, then POSN.
+    expect(signs.map(sign => sign.attributes['data-stop'])).toEqual(['c-py', 'c-bl', 'c-sc', 'c-posn']);
+    expect(signs.map(sign => sign.attributes['data-state'])).toEqual(['locked', 'now', 'done', 'locked']);
     // A course sign names the course, not an unrelated desert-place subtitle. Count and state are each said once.
     const details = (sign: FakeNode) => byClass(sign, 'kit-map-stop-detail').map(node => node.textContent);
-    expect(signs.map(sign => byClass(sign, 'kit-map-stop-place')[0]!.textContent)).toEqual(courses.map(course => course.title[locale]));
-    expect(signs.map(details)).toEqual([t.doneOf(0, 1), t.doneOf(1, 1), t.doneOf(0, 1), t.doneOf(0, 1)].map(count => [count]));
+    expect(signs.map(sign => byClass(sign, 'kit-map-stop-place')[0]!.textContent)).toEqual([...courses].reverse().map(course => course.title[locale]));
+    expect(signs.map(details)).toEqual([t.doneOf(0, 1), t.doneOf(0, 1), t.doneOf(1, 1), t.doneOf(0, 1)].map(count => [count]));
     // The sand island's front signs lean outward on their tails (left one left, right one right); the middle one and the
     // sea's own island keep the plain lean, so the stop at the back shows between them.
     const lean = (sign: FakeNode) => (sign as unknown as { style: Record<string, string> }).style['--kit-map-align'];
-    expect(signs.map(lean)).toEqual(['20%', '88%', '49%', '12%']);
+    expect(signs.map(lean)).toEqual(['12%', '49%', '88%', '20%']);
     // Their tails stand on their islands' outer shoulders (0.3 of the island's width out), widening the gap at the back.
     const left = (sign: FakeNode) => +parseFloat((sign as unknown as { style: Record<string, string> }).style.left).toFixed(2);
-    expect(signs.map(left)).toEqual([20, 39.8, 49, 58.2]);
+    expect(signs.map(left)).toEqual([58.2, 49, 39.8, 20]);
     // The state is said in words, not by colour alone; only the current course is "here".
-    expect(byClass(signs[2]!, 'kit-sr')[0]!.textContent).toBe(t.exp.stopNow);
-    expect(byClass(signs[0]!, 'kit-sr')[0]!.textContent).toContain(t.stateLocked);
+    expect(byClass(signs[1]!, 'kit-sr')[0]!.textContent).toBe(t.exp.stopNow);
+    expect(byClass(signs[3]!, 'kit-sr')[0]!.textContent).toContain(t.stateLocked);
     expect(signs.filter(sign => sign.attributes['aria-current'] === 'location')).toHaveLength(1);
     // Where Pong is comes circled first: an HKICO stop sets off; a circled sea island sets sail.
     expect(byClass(container, 'kit-map-go')[0]!.textContent).toContain(t.setOff);
-    await act(async () => { (reactProps(signs[0]!).onClick as () => void)(); });
+    await act(async () => { (reactProps(signs[3]!).onClick as () => void)(); });
     expect(byClass(container, 'kit-map-go')[0]!.textContent).toContain(t.setSail);
     expect(byClass(container, 'kit-map-go')[0]!.textContent).not.toContain(t.setOff);
     // Every course card is also one direct link to its modules, class kept.
     const links = byClass(container, 'course-sea-open');
-    expect(links.map(link => link.attributes.href)).toEqual(['c-posn', 'c-sc', 'c-bl', 'c-py'].map(id => `/learn/courses?course=${id}&class=class+B`));
+    expect(links.map(link => link.attributes.href)).toEqual(['c-py', 'c-bl', 'c-sc', 'c-posn'].map(id => `/learn/courses?course=${id}&class=class+B`));
   });
   it('leans a sign away from another course\'s islands just above it on the 3D sea (a 1366 laptop)', async () => {
     stageBox = { clientWidth: 1118, clientHeight: 405 };
@@ -150,11 +152,11 @@ describe('the all-courses map signs (CourseChart on the kit map)', () => {
     await show('en'); await settle();
     const lean = (sign: FakeNode) => (sign as unknown as { style: Record<string, string> }).style['--kit-map-align'];
     // HKICO Python leans right, off POSN's islands; Scratch leans left and Blockly right, as the sand island's front signs.
-    expect(byClass(container, 'kit-map-stop').map(lean)).toEqual(['27%', '88%', '12%', '12%']);
+    expect(byClass(container, 'kit-map-stop').map(lean)).toEqual(['12%', '12%', '88%', '27%']);
     // A sign that leans away moves its tail to its island's far shoulder (0.3 of the island's width), so it clears the
     // islands above whole (here all three sand signs have POSN's islands above them); POSN's own sign stays in the middle.
     const left = (sign: FakeNode) => parseFloat((sign as unknown as { style: Record<string, string> }).style.left);
-    expect(byClass(container, 'kit-map-stop').map(left).map(x => +x.toFixed(2))).toEqual([27, 23 - .3 * 14, 35 + .3 * 14, 29 + .3 * 14].map(x => +x.toFixed(2)));
+    expect(byClass(container, 'kit-map-stop').map(left).map(x => +x.toFixed(2))).toEqual([29 + .3 * 14, 35 + .3 * 14, 23 - .3 * 14, 27].map(x => +x.toFixed(2)));
   });
   it('shows the sea in 2D on a phone: no 3D scene, each course its own island picture and sign', async () => {
     stageBox = { clientWidth: 343, clientHeight: 525 };
@@ -163,7 +165,7 @@ describe('the all-courses map signs (CourseChart on the kit map)', () => {
     expect(mounts).toHaveLength(0);
     expect(byClass(container, 'course-sea-stage')[0]!.attributes['data-mode']).toBe('flat');
     expect(byClass(container, 'course-sea-island')).toHaveLength(4);
-    expect(byClass(container, 'kit-map-stop').map(sign => sign.attributes['data-stop'])).toEqual(['c-posn', 'c-sc', 'c-bl', 'c-py']);
+    expect(byClass(container, 'kit-map-stop').map(sign => sign.attributes['data-stop'])).toEqual(['c-py', 'c-bl', 'c-sc', 'c-posn']);
     // A tablet keeps the 3D sea.
     stageBox = { clientWidth: 546, clientHeight: 540 };
     await act(async () => root.unmount()); root = createRoot(container as unknown as HTMLElement);

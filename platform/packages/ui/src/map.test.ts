@@ -102,6 +102,19 @@ describe('MapStop', () => {
     // When two is the circled sign, it stands on top: three's post may pass behind it, so three lifts clear of its box.
     expect(shortStops([two, three], ['two'], { width: 400 }).get('three')).toEqual({ align: 50, lift: 108 });
   });
+  it('a crowded phone stage: no two signs end up meeting, even when both already stand short (MAP r3 375 sea)', () => {
+    // Six islands piled in a 343 x 282 stage, as the 375 sea: every full sign wider than half the stage.
+    const at = (id: string, tail: number, top: number) => ({ id, full: { left: tail - 100, right: tail + 100, top, bottom: top + 48 }, tail, align: 50, shortWidth: 160, shortHeight: 48 });
+    const signs = [at('a', 150, 10), at('b', 260, 110), at('c', 100, 160), at('d', 100, 110), at('e', 160, 130), at('f', 260, 210)];
+    const out = shortStops(signs, ['f'], { width: 343, height: 282 });
+    const boxes = signs.map(sign => {
+      const spot = out.get(sign.id); if (!spot) return sign.full;
+      const left = sign.tail - sign.shortWidth * spot.align / 100 + (spot.shiftX ?? 0);
+      return { left, right: left + sign.shortWidth, top: sign.full.bottom - sign.shortHeight - spot.lift, bottom: sign.full.bottom - spot.lift };
+    });
+    const meet = boxes.flatMap((p, i) => boxes.slice(i + 1).filter(q => p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom));
+    expect(meet).toEqual([]);
+  });
   it('lifts the middle sign of a row of three so the last keeps its name (the tablet: three islands in one row)', () => {
     // one stands full on the left; two leans clear of it (30) but leaves three no lean inside the 400 px stage, and three's
     // own lifts would run its post across two. Two, the neighbour in the way, stands one sign higher instead.
@@ -292,6 +305,9 @@ describe('SetOffBar', () => {
     const out = html(SetOffBar, { picture: 'P', place: '3 · Oasis', detail: 'Loops · 2/6', action: 'Set off', actionIcon: '→', onAction: () => undefined, extra: 'EXTRA' });
     expect(out).toBe('<div class="kit-map-bar"><span class="kit-map-bar-pic" aria-hidden="true">P</span><p class="kit-map-bar-text" aria-live="polite"><span class="kit-map-bar-place">3 · Oasis</span><span class="kit-map-bar-detail">Loops · 2/6</span></p><div class="kit-map-bar-actions">EXTRA<button type="button" class="kit-map-go">Set off<span class="kit-map-go-icon" aria-hidden="true">→</span></button></div></div>');
     expect(css).toMatch(/\.kit-map-go \{[^}]*min-height: 48px;/);
+  });
+  it('makes the caller\'s extra link or button a 48 px learner target too (MAP gate fix 6: lf-btn was 44)', () => {
+    expect(css).toContain('.kit-map-bar-actions > :is(a, button) { min-height: 48px; }');
   });
 });
 

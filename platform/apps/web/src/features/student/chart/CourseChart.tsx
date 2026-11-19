@@ -27,10 +27,26 @@ import './course-sea.css';
 
 type Theme = 'luau' | 'posn' | 'other';
 const themeOf = (slug: string): Theme => (slug === 'luau' || slug === 'posn' ? slug : 'other');
+/**
+ * Where a course stands on the sea: the Owner's order on every list (CLAUDE.md rule 2) - HKICO (Python first, Owner 13 Nov
+ * Q4, then Blockly, Scratch and any other HKICO course), fastx POSN (posn-python), POSN, Luau, any other course, robotics
+ * last. Only the map's order: which lesson Keep building opens is unchanged.
+ */
+export function courseRank(slug: string): number {
+  const key = slug.toLowerCase();
+  const fixed = ['hkico-python', 'hkico-blockly', 'hkico-scratch'].indexOf(key);
+  if (fixed >= 0) return fixed;
+  if (isDesertCourse(key)) return 3;
+  if (key === 'posn-python' || key.startsWith('fastx')) return 4;
+  if (key === 'posn' || key.startsWith('posn-')) return 5;
+  if (key === 'luau' || key.startsWith('luau-')) return 6;
+  return key.startsWith('robotics') ? 8 : 7;
+}
 /** Each course as an archipelago on the same 3D sea as its modules: POSN's three friends' islands, Luau's harbour and beacon. */
 export function courseUnits(courses: CourseMap['courses'], lessons: MapLesson[]): ChartUnit[] {
   const current = nextLesson(lessons)?.courseId;
-  return courses.map(course => {
+  const ordered = courses.map((course, index) => ({ course, index })).sort((a, b) => courseRank(a.course.slug) - courseRank(b.course.slug) || a.index - b.index).map(({ course }) => course);
+  return ordered.map(course => {
     const courseLessons = lessons.filter(lesson => lesson.courseId === course.id);
     const count = countLessons(courseLessons); const theme = themeOf(course.slug);
     const earned = [...new Set(courseLessons.map(lesson => lesson.moduleId))].flatMap(moduleId => {

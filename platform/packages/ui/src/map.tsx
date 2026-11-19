@@ -54,7 +54,11 @@ export function MapFrame({ title, hint, toolbar, stage, bar, navigationHint, too
     let last = '';
     const fit = () => {
       // The cards and the camera tools may fall under the fold; the heading, the stage and the Set off bar may not.
-      const below = [':scope > .kit-map-cards', ':scope > .kit-map-tools'].reduce((sum, part) => sum + (section.querySelector<HTMLElement>(part)?.offsetHeight ?? 0), 0);
+      let below = [':scope > .kit-map-cards', ':scope > .kit-map-tools'].reduce((sum, part) => sum + (section.querySelector<HTMLElement>(part)?.offsetHeight ?? 0), 0);
+      // On a phone the bar stacks Set off above the quieter extra (map.css): only Set off, the main button, must be in view,
+      // so the extra under it may fold too and the stage keeps that room (MAP r3: 375 HKICO stage was 180 px, signs piled up).
+      const bar = section.querySelector<HTMLElement>(':scope > .kit-map-bar'), go = bar?.querySelector<HTMLElement>('.kit-map-go');
+      if (bar && go) below += Math.max(0, Math.round(bar.getBoundingClientRect().bottom - go.getBoundingClientRect().bottom) - 16);
       // Reserve the actual fixed learner navigation (including its safe-area padding), not a guessed phone height.
       const viewport = window.visualViewport;
       let bottom = viewport ? viewport.height + viewport.offsetTop : window.innerHeight;
@@ -212,8 +216,11 @@ export function shortStops(signs: readonly MapSign[], order: readonly string[], 
         slots.push({ align: 50, lift: sign.full.bottom - bottom, shiftX: left + sign.shortWidth / 2 - sign.tail });
       }
     }
-    const freeSlot = slots.sort((a, b) => Math.hypot(a.shiftX ?? 0, a.lift) - Math.hypot(b.shiftX ?? 0, b.lift))
-      .find(spot => inside(pieces(sign, spot).box) && fits(sign, spot, others));
+    slots.sort((a, b) => Math.hypot(a.shiftX ?? 0, a.lift) - Math.hypot(b.shiftX ?? 0, b.lift));
+    // Last before giving up: a named slot that covers part of another island but no sign (a short phone stage, MAP r3 375:
+    // a sign over an island still reads; a sign over a sign does not).
+    const clearOfSigns = (spot: ShortStop) => inside(pieces(sign, spot).box) && others.every(other => !blocks(sign, spot, other));
+    const freeSlot = slots.find(spot => inside(pieces(sign, spot).box) && fits(sign, spot, others)) ?? slots.find(clearOfSigns);
     // An impossible stage must be enlarged by its caller; never hide the place to disguise that layout defect.
     short.set(sign.id, freeSlot ?? { align: sign.align, lift: 0 });
   };
@@ -222,12 +229,22 @@ export function shortStops(signs: readonly MapSign[], order: readonly string[], 
     // Every full sign past a stage edge stands short too: priority never permits clipping.
     if (!fits(sign, undefined, placed) || !inside(sign.full)) stand(sign, placed);
   });
+  // Two signs that still meet: the one standing full goes short first; when both are short already, the later one finds a
+  // new spot (up to 8 tries each, so the loop ends). MAP r3 375 sea: two short POSN signs met and neither moved.
+  const moves = new Map<string, number>();
   for (let changed = true; changed;) {
     changed = false;
     for (const [index, first] of ranked.entries()) for (const second of ranked.slice(index + 1)) {
       if (!hits(first, taken(first), second, taken(second))) continue;
-      const loser = [second, first].find(sign => !short.has(sign.id) && !order.includes(sign.id));
-      if (loser) { stand(loser, ranked); changed = true; }
+      const loser = [second, first].find(sign => !short.has(sign.id) && !order.includes(sign.id))
+        ?? [second, first].find(sign => !order.includes(sign.id) && (moves.get(sign.id) ?? 0) < 8);
+      if (!loser) continue;
+      moves.set(loser.id, (moves.get(loser.id) ?? 0) + 1);
+      const before = short.get(loser.id);
+      short.delete(loser.id);
+      stand(loser, ranked.filter(other => other !== loser));
+      const after = short.get(loser.id);
+      if (after && (after.align !== before?.align || after.lift !== before?.lift || after.shiftX !== before?.shiftX)) changed = true;
     }
   }
   return short;
