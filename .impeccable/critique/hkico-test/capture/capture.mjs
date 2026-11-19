@@ -97,7 +97,8 @@ const measure = () => page.evaluate(() => {
 for (const v of VIEWS) {
   await page.setViewportSize({ width: v.w, height: v.h });
   await page.goto(`${BASE}/synthetic-hkico-test.html?lang=${v.lang}${process.env.QUERY ? `&${process.env.QUERY}` : ''}`);
-  await page.waitForTimeout(2500);
+  // WAIT=ms: a longer settle for the 3D stage (headless WebGL can paint after 2.5 s at 1920).
+  await page.waitForTimeout(Number(process.env.WAIT || 2500));
   if (STEP > 1) {
     const node = page.locator('.kit-step-node').nth(STEP - 1);
     if (await node.isVisible().catch(() => false)) await node.click();
@@ -107,6 +108,12 @@ for (const v of VIEWS) {
   }
   // TRY=1: bring the Try-it playground (under the picture) into view for its own picture.
   if (process.env.TRY) { await page.locator('[data-testid=test-try]').scrollIntoViewIfNeeded().catch(() => undefined); await page.waitForTimeout(1500); }
+  // PICK=1: pick the first choice and press Check (the closed test: ?shut=1 refuses that check).
+  if (process.env.PICK) {
+    await page.locator('.lf-answer label:visible').first().click();
+    await page.locator('[data-testid=question-check]:visible').first().click(); await page.waitForTimeout(1200);
+    await page.locator('[data-mark=closed]').first().scrollIntoViewIfNeeded().catch(() => undefined); await page.waitForTimeout(400);
+  }
   const m = await measure();
   const tag = `${STEP > 1 ? `-q${STEP}` : ''}${process.env.TAG ? `-${process.env.TAG}` : ''}`;
   await page.screenshot({ path: `${OUT}/${v.name}${tag}.png` });

@@ -20,7 +20,7 @@ import { actorBeat, actorKey, SceneBeat, sceneBeat, signLabel } from './componen
 import { OutputConsole } from './components/OutputConsole.tsx';
 import { Prose, ProseContext } from './components/Prose.tsx';
 import { LessonMap } from './components/LessonMap.tsx';
-import { Check as CheckMark, ChevronLeft, ChevronRight, CircleDashed, ClipboardList, CodeXml, ImageOff, Lightbulb, Lock, Minus, Play, RotateCcw, Star, X } from 'lucide-react';
+import { Check as CheckMark, ChevronLeft, ChevronRight, CircleDashed, CircleSlash, ClipboardList, CodeXml, ImageOff, Lightbulb, Lock, Minus, Play, RotateCcw, Star, X } from 'lucide-react';
 import { TRAY_ANCHOR, VerdictTray } from './components/VerdictTray.tsx';
 import { PartyPaper } from './components/PartyPaper.tsx';
 import { PyReview } from './components/PyReview.tsx';
@@ -133,13 +133,15 @@ const stepView = (step: PyStep | undefined, saved: Saved, past = false) => {
   return { picked, typed, verdict, wrong, shown: step?.assessment !== 'withheld' && !!was?.shown, runnerAt: 0 };
 };
 /** A scored test's locked choices by question number (step index + 1), from the server's state. */
-type Locks = ReadonlyMap<number, { choice: string; correct: boolean }>;
+/** `correct` null: the question is locked but not marked (OWNER APPROVAL 06:41, Set 7 Q8 and Q9): no right or wrong, no count. */
+type Locks = ReadonlyMap<number, { choice: string; correct: boolean | null }>;
 export const lockedOf = (state: TestState | undefined): Locks => new Map((state?.answers ?? []).map(each => [each.step, { choice: each.choice, correct: each.correct }]));
-/** Step `index` as a scored test shows it: a locked question comes back with its locked choice picked and marked; in a
- * marked round, a question never locked comes back blank (a pick left unchecked was not counted). */
+/** Step `index` as a scored test shows it: a locked question comes back with its locked choice picked and marked (an
+ * unmarked one picked, with no verdict); in a marked round, a question never locked comes back blank (a pick left unchecked
+ * was not counted). */
 export const lockView = (index: number, view: ReturnType<typeof stepView>, locks: Locks, marked = false): ReturnType<typeof stepView> => {
   const lock = locks.get(index + 1);
-  if (lock) return { ...view, picked: new Set([lock.choice]), verdict: { correct: lock.correct, awarded: 0, tries: 1 } };
+  if (lock) return { ...view, picked: new Set([lock.choice]), verdict: lock.correct === null ? null : { correct: lock.correct, awarded: 0, tries: 1 } };
   return marked ? { ...view, picked: new Set(), verdict: null } : view;
 };
 /** The phases this lesson has, in order: the bar shows these, then Done (a lesson without a Fix step shows no Fix). */
@@ -225,7 +227,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const fullTest = lesson.navigation === 'full-test';
   // Scored full tests (OWNER APPROVAL 18 Nov 23:12): the server's marking, only when it covers every question. Question n
   // is step n; a locked choice comes back picked and marked, and can never be changed in this round.
-  const marking = fullTest && props.marking && props.marking.state.total === lesson.steps.length ? props.marking : undefined;
+  // Relief 19 Nov item 1: a key may leave questions unmarked, so the question count (not the marked total) must match.
+  const marking = fullTest && props.marking && props.marking.state.questions === lesson.steps.length ? props.marking : undefined;
   const scored = !!marking;
   // A scored answer is locked, so Pong never invites another try at it.
   const sayWrong = scored ? t.test.sayLocked : t.sayWrong;
@@ -264,6 +267,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [testState, setTestState] = useState<TestState | undefined>(marking?.state);
   const [locked, setLocked] = useState<Locks>(() => lockedOf(marking?.state)); const lockedRef = useRef(locked);
   const setLocks = (next: Locks) => { lockedRef.current = next; setLocked(next); };
+  // The server said the test is not open any more (42501): nothing more can be locked or marked, and the screen says so.
+  const [closed, setClosedState] = useState(false); const closedRef = useRef(false);
+  const setClosed = (next: boolean) => { closedRef.current = next; setClosedState(next); };
+  const unmarked = new Set(testState?.unmarked ?? []);
   // Wrong tries on the step on screen (reset on a new step): from the 2nd, the nudge and the rescue (the Owner 10:48; §4).
   const [wrong, setWrong] = useState(first.view.wrong);
   // The answer was shown on this step ("Show me how").
@@ -561,25 +568,51 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
 
   // A scored test: lock the pick on screen with the server, which marks it right or wrong (never naming the right choice).
   // True once this question is locked. A late reply after the screen moved on is kept as a lock, never shown on another step.
+  // The lock on screen: a marked one says right or wrong; an unmarked one (OWNER APPROVAL 06:41) keeps the pick, no verdict.
+  const showLock = (lock: { choice: string; correct: boolean | null }) => {
+    setPicked(new Set([lock.choice]));
+    if (lock.correct === null) { cue('lock'); return; }
+    judge({ correct: lock.correct, awarded: 0, tries: 1 }); cue(lock.correct ? 'fits' : 'look');
+    if (lock.correct) setCheer(count => count + 1); else setWrong(count => count + 1);
+  };
+  // Relief 19 Nov items 3 and 5: after any marking error the screen reads the server's state again, so a lock saved before its
+  // reply was lost shows as locked, a round marked in another window shows as marked, and a closed test says so plainly. The
+  // state read again, or undefined when it could not be read (the test then says to wait and press once more).
+  const recover = async (error: unknown): Promise<TestState | undefined> => {
+    if (!marking) return undefined;
+    let isClosed = error instanceof Error && error.message === 'restricted_closed';
+    if (!isClosed) {
+      try { const state = await marking.reload(); setTestState(state); setLocks(lockedOf(state)); return state; }
+      catch (again) { isClosed = again instanceof Error && again.message === 'restricted_closed'; }
+    }
+    if (isClosed) setClosed(true);
+    return undefined;
+  };
   const lockStep = async (): Promise<boolean> => {
-    if (!marking || !step || step.ask.kind !== 'choice' || roundDone) return false;
+    if (!marking || !step || step.ask.kind !== 'choice' || roundDone || closed) return false;
     const n = view + 1; if (lockedRef.current.has(n)) return true;
     const choice = choiceAnswer(picked); if (!/^[a-e]$/.test(choice)) return false;
     const mine = viewToken.current; setBusy(true); setProblem(''); setWelcome(false);
     try {
       const answer = await marking.check(n, choice);
-      setLocks(new Map(lockedRef.current).set(n, { choice: answer.choice, correct: answer.correct }));
-      if (mine === viewToken.current) {
-        setPicked(new Set([answer.choice])); judge({ correct: answer.correct, awarded: 0, tries: 1 }); cue(answer.correct ? 'fits' : 'look');
-        if (answer.correct) setCheer(count => count + 1); else setWrong(count => count + 1);
-      }
+      const lock = { choice: answer.choice, correct: answer.correct };
+      setLocks(new Map(lockedRef.current).set(n, lock));
+      if (mine === viewToken.current) showLock(lock);
       return true;
-    } catch { if (mine === viewToken.current) setProblem(t.test.markError); return false; } finally { setBusy(false); }
+    } catch (error) {
+      const state = await recover(error); const lock = state ? lockedOf(state).get(n) : undefined;
+      if (lock) { if (mine === viewToken.current) showLock(lock); return true; }
+      if (mine === viewToken.current) {
+        if (state?.finished) { openStep(lockView(view, stepView(step, savedRef.current), lockedRef.current, true)); setProblem(t.test.roundOver); }
+        else if (!closedRef.current) setProblem(t.test.markError);
+      }
+      return false;
+    } finally { setBusy(false); }
   };
   // The last page of a scored test: a pick not yet checked is locked first, then the server marks the whole round (a question
   // with no pick counts as not right).
   const markAll = async () => {
-    if (!marking || busy || testState?.finished) return;
+    if (!marking || busy || testState?.finished || closed) return;
     setBusy(true); setProblem('');
     try {
       for (const [i, each] of lesson.steps.entries()) {
@@ -589,18 +622,25 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         setLocks(new Map(lockedRef.current).set(i + 1, { choice: answer.choice, correct: answer.correct }));
       }
       const state = await marking.finish(); setTestState(state); setLocks(lockedOf(state)); cue('win');
-    }
-    catch { setProblem(t.test.markError); } finally { setBusy(false); }
+    } catch (error) {
+      // Marked in another window: the reloaded state shows the score, so nothing more to say.
+      const state = await recover(error); if (!state?.finished && !closedRef.current) setProblem(t.test.markError);
+    } finally { setBusy(false); }
   };
   // "Start a new round": the server opens a new round (the best score stays); every choice is open again.
+  const startOver = (state: TestState) => {
+    setTestState(state); setLocks(lockedOf(state));
+    persist(latest => ({ ...latest, answers: {} }), attempts, 0);
+    atRef.current = 0; setAt(0); setView(0); openStep(lockView(0, stepView(lesson.steps[0], savedRef.current), lockedRef.current));
+  };
   const newRound = async () => {
-    if (!marking || busy) return;
+    if (!marking || busy || closed) return;
     setBusy(true); setProblem('');
-    try {
-      const state = await marking.restart(); setTestState(state); setLocks(lockedOf(state));
-      persist(latest => ({ ...latest, answers: {} }), attempts, 0);
-      atRef.current = 0; setAt(0); setView(0); openStep(lockView(0, stepView(lesson.steps[0], savedRef.current), lockedRef.current));
-    } catch { setProblem(t.test.markError); } finally { setBusy(false); }
+    try { startOver(await marking.restart()); } catch (error) {
+      // A new round opened before its reply was lost: the reloaded state is that open round, so start it.
+      const state = await recover(error);
+      if (state && !state.finished) startOver(state); else if (!closedRef.current) setProblem(t.test.markError);
+    } finally { setBusy(false); }
   };
 
   const check = async () => {
@@ -695,9 +735,10 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       // Next locks a picked choice first (the Owner: no change after Next); if the server cannot mark it, the step stays.
       // The last Next ("Mark my whole test") goes to the last page, which marks the round.
       void (async () => {
-        if (step && !roundDone && picked.size > 0 && !lockedRef.current.has(view + 1) && !(await lockStep())) return;
+        // A closed test (42501) still lets the child move through the questions; nothing is locked or marked any more.
+        if (step && !roundDone && !closedRef.current && picked.size > 0 && !lockedRef.current.has(view + 1) && !(await lockStep())) return;
         show(view + 1, false);
-        if (view + 1 >= lesson.steps.length && !testState?.finished) await markAll();
+        if (view + 1 >= lesson.steps.length && !testState?.finished && !closedRef.current) await markAll();
       })();
       return;
     }
@@ -1001,7 +1042,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     ? (why ? (why[locale] ?? why.en) : (verdict.correct ? t.sayRight : ticks ? fill(t.rescueTicks, { x: ticks.right, y: ticks.wrongIds.length + ticks.missing }) : sayWrong))
     : undefined;
   // Wun's line in the scene column: what to do now, or how the check went.
-  const say = !step || isCode || done ? '' : shownTone ? t.sayShown : markedText !== undefined && !verdict ? markedLine : verdict ?(verdict.correct ? t.sayRight : sayWrong) : ready ? t.sayPicked : step.phase === 'challenge' ? t.sayHard
+  // A locked question that is not marked has no verdict, so Pong says it is locked instead of asking for Check.
+  // A closed test (42501) has no Check any more, so Pong says it is closed instead of asking for Check.
+  const say = !step || isCode || done ? '' : shownTone ? t.sayShown : lockedNow?.correct === null ? t.test.sayLocked : scored && closed && !lockedNow ? t.test.closed :markedText !== undefined && !verdict ? markedLine : verdict ?(verdict.correct ? t.sayRight : sayWrong) : ready ? t.sayPicked : step.phase === 'challenge' ? t.sayHard
     : `${guess === undefined ? '' : `${guess ? t.sayGuessRight : t.sayGuessWrong} `}${step.ask.kind === 'console' ? t.sayType : t.sayPick}`;
   // The mark on the card (round 2): a one-pick card is right or wrong with the verdict; ticked cards are all right on a right
   // Check, and on a wrong one only those the server names in its rescue are marked (it never says which tick is wrong before).
@@ -1115,17 +1158,19 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     : mainKind === 'check' ? <DockButton main data-testid="question-check" aria-disabled={busy || undefined} aria-describedby={!ready ? statusId : undefined} onClick={() => { if (busy) return; if (!ready) { taskRef.current?.focus(); return; } void check(); }}>{busy ? t.checking : f.checkAnswer}</DockButton>
     : null;
   const dockSide = flowOn && step ? <>
-    {scored && !frozen && <DockButton data-testid="question-check" aria-disabled={!ready || busy || undefined} aria-describedby={!ready ? statusId : undefined} onClick={() => { if (ready && !busy) void check(); }}>{busy ? t.checking : t.test.checkShort}</DockButton>}
+    {scored && !frozen && !closed && <DockButton data-testid="question-check" aria-disabled={!ready || busy || undefined} aria-describedby={!ready ? statusId : undefined} onClick={() => { if (ready && !busy) void check(); }}>{busy ? t.checking : t.test.checkShort}</DockButton>}
     {fullTest && !scored && step.assessment !== 'withheld' && !verdict?.correct && <DockButton data-testid="question-check" aria-disabled={!ready || busy || undefined} onClick={() => { if (ready && !busy) void check(); }}>{busy ? t.checking : f.checkAnswer}</DockButton>}
     {view > 0 && mainKind !== 'back' && <DockButton aria-disabled={busy || undefined} onClick={() => { if (!busy) show(view - 1); }} icon={<ChevronLeft size={20} strokeWidth={2.25}/>}>{f.backStep}</DockButton>}
     {review && !again && shownDraft.answers[step.id] && <DockButton onClick={answerAgain}>{t.answerAgain}</DockButton>}
     {!fullTest && step.assessment !== 'withheld' && !verdict?.correct && !shown && !isCode && !past && wrong >= 3 && canShow(step.phase) && props.onRevealStep && <DockButton aria-disabled={busy || undefined} onClick={() => { if (!busy) void showMe(); }}>{t.showMe}</DockButton>}
   </> : undefined;
   // Scored tests: a checked question says right or wrong and that it is locked; an unchecked one says pick, then check.
-  const scoredLine = (text: string) => locale === 'th' ? <Phrases text={text}/> : text;
+  // One span per line: inside the inline-flex mark, loose Thai phrase runs would each become a flex item and never wrap.
+  const scoredLine = (text: string) => <span className="py-test-line">{locale === 'th' ? <Phrases text={text}/> : text}</span>;
   const dockStatus = !flowOn || !step ? undefined
-    : scored ? (lockedNow ? <span className="py-test-mark" data-mark={lockedNow.correct ? 'right' : 'wrong'}>{lockedNow.correct ? <CheckMark size={18} strokeWidth={2.25} aria-hidden="true"/> : <X size={18} strokeWidth={2.25} aria-hidden="true"/>}{scoredLine(lockedNow.correct ? t.test.right : t.test.wrong)}</span>
-      : roundDone ? scoredLine(t.test.blank) : problem ? problem : scoredLine(t.test.lockHint))
+    : scored ? (lockedNow ? <span className="py-test-mark" data-mark={lockedNow.correct === null ? 'unmarked' : lockedNow.correct ? 'right' : 'wrong'}>{lockedNow.correct === null ? <CircleSlash size={18} strokeWidth={2.25} aria-hidden="true"/> : lockedNow.correct ? <CheckMark size={18} strokeWidth={2.25} aria-hidden="true"/> : <X size={18} strokeWidth={2.25} aria-hidden="true"/>}{scoredLine(lockedNow.correct === null ? t.test.unmarked : lockedNow.correct ? t.test.right : t.test.wrong)}</span>
+      : closed ? <span className="py-test-mark" data-mark="closed" role="alert"><Lock size={18} strokeWidth={2.25} aria-hidden="true"/>{scoredLine(t.test.closed)}</span>
+      : problem ? scoredLine(problem) : roundDone ? scoredLine(t.test.blank) : scoredLine(t.test.lockHint))
     : step.assessment === 'withheld' ? (locale === 'th' ? <Phrases text={t.assessmentWithheldDock}/> : t.assessmentWithheldDock)
     : !front ? navWhy
     : saving || saveError || pendingPass || blocked || solved ? navWhy
@@ -1558,24 +1603,27 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         )}
 
         {/* Scored tests (Owner 18 Nov: "Show the score not just Pong standing the middle"): the last page leads with the score,
-            then each question's mark; before marking it says what is still open and offers Mark my whole test. */}
+            then each question's mark; before marking it says what is still open and offers Mark my test. */}
         {done && scored && testState && <section className="py-done py-test-result" aria-labelledby={`${id}-test-summary`} data-testid="test-result">
-          <h2 id={`${id}-test-summary`} ref={headingRef} tabIndex={-1}>{testState.finished ? t.test.resultTitle : t.test.summaryTitle}</h2>
+          <h2 id={`${id}-test-summary`} ref={headingRef} tabIndex={-1}>{scoredLine(testState.finished ? t.test.resultTitle : t.test.summaryTitle)}</h2>
           {testState.finished && testState.score !== null
             ? <p className="py-test-score" data-testid="test-score"><strong>{fill(t.test.score, { score: testState.score, total: testState.total })}</strong><span>{scoredLine(t.test.scoreNote)}</span></p>
-            : <p>{scoredLine(fill(t.test.markNote, { open: lesson.steps.length - locked.size }))}</p>}
-          {testState.best !== null && <p className="py-test-best">{fill(t.test.best, { best: testState.best, total: testState.total })}</p>}
+            : <p>{scoredLine(fill(t.test.markNote, { open: lesson.steps.filter((_, i) => !locked.has(i + 1) && !unmarked.has(i + 1)).length }))}</p>}
+          {testState.best !== null && <p className="py-test-best">{scoredLine(fill(t.test.best, { best: testState.best, total: testState.total }))}</p>}
           <ol className="py-test-marks" aria-label={t.test.marksLabel}>{lesson.steps.map((each, i) => {
-            const lock = locked.get(i + 1); const mark = lock ? (lock.correct ? 'right' : 'wrong') : testState.finished ? 'blank' : 'open';
-            return <li key={each.id} data-mark={mark}><button type="button" className="trace-btn" onClick={() => show(i, false)}>
-              {mark === 'right' ? <CheckMark size={18} strokeWidth={2.25} aria-hidden="true"/> : mark === 'wrong' ? <X size={18} strokeWidth={2.25} aria-hidden="true"/> : mark === 'blank' ? <Minus size={18} strokeWidth={2.25} aria-hidden="true"/> : <CircleDashed size={18} strokeWidth={2.25} aria-hidden="true"/>}
-              <span>{fill(t.test.question, { n: i + 1 })}</span><span className="trace-sr">{`: ${mark === 'right' ? t.test.right : mark === 'wrong' ? t.test.wrong : mark === 'blank' ? t.test.blank : t.test.notChecked}`}</span>
+            // An unmarked question (OWNER APPROVAL 06:41) says so, locked or not: it is never open, right, wrong or blank.
+            const lock = locked.get(i + 1);
+            const mark = unmarked.has(i + 1) || lock?.correct === null ? 'unmarked' : lock ? (lock.correct ? 'right' : 'wrong') : testState.finished ? 'blank' : 'open';
+            const said = mark === 'right' ? t.test.right : mark === 'wrong' ? t.test.wrong : mark === 'blank' ? t.test.blank : mark === 'unmarked' ? t.test.unmarkedMark : t.test.notChecked;
+            return <li key={each.id} data-mark={mark}><button type="button" className="trace-btn" aria-label={fill(t.test.markSay, { n: i + 1, mark: said })} onClick={() => show(i, false)}>
+              {mark === 'right' ? <CheckMark size={18} strokeWidth={2.25} aria-hidden="true"/> : mark === 'wrong' ? <X size={18} strokeWidth={2.25} aria-hidden="true"/> : mark === 'blank' ? <Minus size={18} strokeWidth={2.25} aria-hidden="true"/> : mark === 'unmarked' ? <CircleSlash size={18} strokeWidth={2.25} aria-hidden="true"/> : <CircleDashed size={18} strokeWidth={2.25} aria-hidden="true"/>}
+              <span>{fill(t.test.question, { n: i + 1 })}</span>{mark === 'unmarked' && <span className="py-test-chip-note">{t.test.unmarkedShort}</span>}
             </button></li>;
           })}</ol>
-          {problem && <p role="alert">{problem}</p>}
-          <div className="py-actions">{testState.finished
+          {closed ? <p role="alert" className="py-test-closed"><Lock size={18} strokeWidth={2.25} aria-hidden="true"/>{scoredLine(t.test.closed)}</p> : problem && <p role="alert">{scoredLine(problem)}</p>}
+          {!closed && <div className="py-actions">{testState.finished
             ? <button type="button" className="trace-btn primary" aria-disabled={busy || undefined} onClick={() => void newRound()}>{busy ? t.checking : t.test.newRound}</button>
-            : <button type="button" className="trace-btn primary" data-testid="test-mark-all" aria-disabled={busy || undefined} onClick={() => void markAll()}>{busy ? t.checking : t.test.markAll}</button>}</div>
+            : <button type="button" className="trace-btn primary" data-testid="test-mark-all" aria-disabled={busy || undefined} onClick={() => void markAll()}>{busy ? t.checking : t.test.markAll}</button>}</div>}
         </section>}
         {done && fullTest && !scored && <section className="py-done" aria-labelledby={`${id}-test-summary`}>
           <h2 id={`${id}-test-summary`} ref={headingRef} tabIndex={-1}>{t.test.summaryTitle}</h2>

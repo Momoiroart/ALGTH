@@ -142,10 +142,12 @@ describe('the full test sheet (R1-R3)', () => {
   });
   // Round 3 (Relief 18 Nov 14:03): #1 compact part rows, N1 an odd last card spans the row, #3 the picture fills its
   // column, #4 the empty state's icon a fixed size, #5 the tablet footer one row (note left, button right).
-  it('round 3: compact rows, a spanning last card, a full-width picture, a fixed empty icon and a one-row tablet footer', () => {
+  it('round 3: compact rows, a spanning last card, a natural-size picture, a fixed empty icon and a one-row tablet footer', () => {
     expect(block).toContain('.py-player[data-test] .lf-brief-parts{grid-template-columns:max-content minmax(0,1fr)');
     expect(block).toContain('.py-player[data-test] .py-choice[data-pairs] li:last-child:nth-child(odd){grid-column:1/-1}');
-    expect(block).toContain('.py-player[data-test] .py-question-media img{width:100%');
+    // Relief 19 Nov: the picture keeps its natural size (never stretched past it), up to the column and 70dvh.
+    expect(block).toContain('.py-player[data-test] .py-question-media img{width:auto;max-width:100%;max-height:min(70dvh,720px)');
+    expect(block).not.toContain('.py-question-media img{width:100%');
     expect(block).toContain('.py-player[data-test] .py-test-empty svg{flex:none;width:32px;height:32px}');
     const tablet = block.slice(block.indexOf('@media (min-width:641px) and (max-width:1279px)'));
     expect(tablet).toMatch(/kit-zone-foot>\.lf-dock\{display:flex;flex-wrap:nowrap/);
@@ -165,6 +167,22 @@ describe('the full test sheet (R1-R3)', () => {
     // showCard still brings the whole card (its li) into view, so the card's margin is the one that counts.
     const choiceCard = readFileSync(new URL('./components/ChoiceCard.tsx', import.meta.url), 'utf8');
     expect(choiceCard).toContain("event.currentTarget.closest?.('li')?.scrollIntoView?.({ block: 'nearest' })");
+  });
+  // Self-score 19 Nov (fixes 1-8 round): the finished test's stage and its main button.
+  it('the score page: a clean desert stage on the card\'s row, 3:2 below 1600, and the main button in the phone\'s first screen', () => {
+    // No meadow sky band or grass line around the desert; the picture fills the stage as in the lesson stage.
+    expect(block).toContain('.py-player[data-test][data-done]>.py-scene{padding:0;background:none;box-shadow:none;border-radius:var(--radius-stage)}');
+    expect(block).toContain('.py-player[data-test][data-done]>.py-scene .trek .trek-3d>.sprite-stage{width:100%;height:100%;min-height:0}');
+    expect(block).toContain('.py-player[data-test][data-done]>.py-scene .trek .trek-3d .stage3d-sizer{height:100%}');
+    // From 1024: the stage starts on the score card's row, and the card is 3/5 wide (four chips a row at 1366).
+    const wide = block.slice(block.indexOf('.py-player[data-test][data-done]{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}'));
+    expect(block.slice(0, block.indexOf(wide)).trimEnd().endsWith('@media (min-width:1024px){')).toBe(true);
+    expect(wide.slice(0, wide.indexOf('\n}'))).toContain('.py-player[data-test][data-done]>.py-scene{grid-row:2/span 2;align-self:start}');
+    // 1600 and wider keep two even columns: that rule comes after the 3:2 one.
+    expect(block.indexOf('.py-player[data-test][data-done]{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}')).toBeGreaterThan(block.indexOf(wide));
+    // Phone: the action row sticks to the lower edge of the screen.
+    const phone = block.slice(block.lastIndexOf('@media (max-width:640px)'));
+    expect(phone.slice(0, phone.indexOf('\n}'))).toMatch(/\.py-player\[data-test\] \.py-test-result \.py-actions\{position:sticky;bottom:0;/);
   });
   it('uses tokens only for colour', () => {
     expect(block).not.toMatch(/#[0-9a-f]{3,8}\b/i);

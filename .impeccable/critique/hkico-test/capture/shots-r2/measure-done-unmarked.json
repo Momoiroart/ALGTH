@@ -1,0 +1,602 @@
+{
+  "1920x1080-th": {
+    "scored": {
+      "mark": null,
+      "locked": false,
+      "score": "4/18ข้อที่ตอบถูก",
+      "scoreBox": {
+        "x": 57,
+        "y": 149,
+        "w": 862,
+        "h": 104,
+        "b": 253,
+        "r": 919
+      },
+      "marks": "wrongrightrightwrongrightwrongwrongunmarkedunmarkedwrongwrongrightblankblankblankblankblankblankblankblank",
+      "try": null
+    },
+    "firstChoice": null,
+    "nested": [],
+    "dockRows": 0,
+    "spill": 0,
+    "imgs": [],
+    "parts": null,
+    "cols": 0,
+    "picture": null,
+    "empty": null,
+    "zoneBottoms": [],
+    "doc": {
+      "scrollW": 1920,
+      "vw": 1920,
+      "scrollH": 1080,
+      "vh": 1080
+    },
+    "bar": {
+      "x": 0,
+      "y": 0,
+      "w": 1740,
+      "h": 56,
+      "b": 56,
+      "r": 1740
+    },
+    "stepper": {
+      "x": 624,
+      "y": 4,
+      "w": 552,
+      "h": 48,
+      "b": 52,
+      "r": 1176
+    },
+    "overlaps": [],
+    "stepNodes": 6,
+    "zones": [],
+    "promptShown": null,
+    "lines": [],
+    "choices": [],
+    "dock": null,
+    "dockShare": null,
+    "held": null,
+    "moreVisible": 0,
+    "small": []
+  },
+  "1920x1080-en": {
+    "scored": {
+      "mark": null,
+      "locked": false,
+      "score": "4/18questions right",
+      "scoreBox": {
+        "x": 57,
+        "y": 149,
+        "w": 862,
+        "h": 104,
+        "b": 253,
+        "r": 919
+      },
+      "marks": "wrongrightrightwrongrightwrongwrongunmarkedunmarkedwrongwrongrightblankblankblankblankblankblankblankblank",
+      "try": null
+    },
+    "firstChoice": null,
+    "nested": [],
+    "dockRows": 0,
+    "spill": 0,
+    "imgs": [],
+    "parts": null,
+    "cols": 0,
+    "picture": null,
+    "empty": null,
+    "zoneBottoms": [],
+    "doc": {
+      "scrollW": 1920,
+      "vw": 1920,
+      "scrollH": 1080,
+      "vh": 1080
+    },
+    "bar": {
+      "x": 0,
+      "y": 0,
+      "w": 1705,
+      "h": 56,
+      "b": 56,
+      "r": 1705
+    },
+    "stepper": {
+      "x": 598,
+      "y": 4,
+      "w": 552,
+      "h": 48,
+      "b": 52,
+      "r": 1150
+    },
+    "overlaps": [],
+    "stepNodes": 6,
+    "zones": [],
+    "promptShown": null,
+    "lines": [],
+    "choices": [],
+    "dock": null,
+    "dockShare": null,
+    "held": null,
+    "moreVisible": 0,
+    "small": []
+  },
+  "1440x900-th": {
+    "scored": {
+      "mark": null,
+      "locked": false,
+      "score": "4/18ข้อที่ตอบถูก",
+      "scoreBox": {
+        "x": 57,
+        "y": 149,
+        "w": 761,
+        "h": 104,
+        "b": 253,
+        "r": 818
+      },
+      "marks": "wrongrightrightwrongrightwrongwrongunmarkedunmarkedwrongwrongrightblankblankblankblankblankblankblankblank",
+      "try": null
+    },
+    "firstChoice": null,
+    "nested": [],
+    "dockRows": 0,
+    "spill": 0,
+    "imgs": [],
+    "parts": null,
+    "cols": 0,
+    "picture": null,
+    "empty": null,
+    "zoneBottoms": [],
+    "doc": {
+      "scrollW": 1440,
+      "vw": 1440,
+      "scrollH": 900,
+      "vh": 900
+    },
+    "bar": {
+      "x": 0,
+      "y": 0,
+      "w": 1260,
+      "h": 56,
+      "b": 56,
+      "r": 1260
+    },
+    "stepper": {
+      "x": 393,
+      "y": 4,
+      "w": 533,
+      "h": 48,
+      "b": 52,
+      "r": 926
+    },
+    "overlaps": [],
+    "stepNodes": 6,
+    "zones": [],
+    "promptShown": null,
+    "lines": [],
+    "choices": [],
+    "dock": null,
+    "dockShare": null,
+    "held": null,
+    "moreVisible": 0,
+    "small": []
+  },
+  "1440x900-en": {
+    "scored": {
+      "mark": null,
+      "locked": false,
+      "score": "4/18questions right",
+      "scoreBox": {
+        "x": 57,
+        "y": 149,
+        "w": 761,
+        "h": 104,
+        "b": 253,
+        "r": 818
+      },
+      "marks": "wrongrightrightwrongrightwrongwrongunmarkedunmarkedwrongwrongrightblankblankblankblankblankblankblankblank",
+      "try": null
+    },
+    "firstChoice": null,
+    "nested": [],
+    "dockRows": 0,
+    "spill": 0,
+    "imgs": [],
+    "parts": null,
+    "cols": 0,
+    "picture": null,
+    "empty": null,
+    "zoneBottoms": [],
+    "doc": {
+      "scrollW": 1440,
+      "vw": 1440,
+      "scrollH": 900,
+      "vh": 900
+    },
+    "bar": {
+      "x": 0,
+      "y": 0,
+      "w": 1225,
+      "h": 56,
+      "b": 56,
+      "r": 1225
+    },
+    "stepper": {
+      "x": 368,
+      "y": 4,
+      "w": 533,
+      "h": 48,
+      "b": 52,
+      "r": 901
+    },
+    "overlaps": [],
+    "stepNodes": 6,
+    "zones": [],
+    "promptShown": null,
+    "lines": [],
+    "choices": [],
+    "dock": null,
+    "dockShare": null,
+    "held": null,
+    "moreVisible": 0,
+    "small": []
+  },
+  "1366x768-th": {
+    "scored": {
+      "mark": null,
+      "locked": false,
+      "score": "4/18ข้อที่ตอบถูก",
+      "scoreBox": {
+        "x": 57,
+        "y": 149,
+        "w": 717,
+        "h": 104,
+        "b": 253,
+        "r": 774
+      },
+      "marks": "wrongrightrightwrongrightwrongwrongunmarkedunmarkedwrongwrongrightblankblankblankblankblankblankblankblank",
+      "try": null
+    },
+    "firstChoice": null,
+    "nested": [],
+    "dockRows": 0,
+    "spill": 0,
+    "imgs": [],
+    "parts": null,
+    "cols": 0,
+    "picture": null,
+    "empty": null,
+    "zoneBottoms": [],
+    "doc": {
+      "scrollW": 1366,
+      "vw": 1366,
+      "scrollH": 768,
+      "vh": 768
+    },
+    "bar": {
+      "x": 0,
+      "y": 0,
+      "w": 1186,
+      "h": 56,
+      "b": 56,
+      "r": 1186
+    },
+    "stepper": {
+      "x": 407,
+      "y": 4,
+      "w": 432,
+      "h": 48,
+      "b": 52,
+      "r": 839
+    },
+    "overlaps": [],
+    "stepNodes": 6,
+    "zones": [],
+    "promptShown": null,
+    "lines": [],
+    "choices": [],
+    "dock": null,
+    "dockShare": null,
+    "held": null,
+    "moreVisible": 0,
+    "small": []
+  },
+  "1366x768-en": {
+    "scored": {
+      "mark": null,
+      "locked": false,
+      "score": "4/18questions right",
+      "scoreBox": {
+        "x": 57,
+        "y": 149,
+        "w": 717,
+        "h": 104,
+        "b": 253,
+        "r": 774
+      },
+      "marks": "wrongrightrightwrongrightwrongwrongunmarkedunmarkedwrongwrongrightblankblankblankblankblankblankblankblank",
+      "try": null
+    },
+    "firstChoice": null,
+    "nested": [],
+    "dockRows": 0,
+    "spill": 0,
+    "imgs": [],
+    "parts": null,
+    "cols": 0,
+    "picture": null,
+    "empty": null,
+    "zoneBottoms": [],
+    "doc": {
+      "scrollW": 1366,
+      "vw": 1366,
+      "scrollH": 768,
+      "vh": 768
+    },
+    "bar": {
+      "x": 0,
+      "y": 0,
+      "w": 1151,
+      "h": 56,
+      "b": 56,
+      "r": 1151
+    },
+    "stepper": {
+      "x": 381,
+      "y": 4,
+      "w": 432,
+      "h": 48,
+      "b": 52,
+      "r": 813
+    },
+    "overlaps": [],
+    "stepNodes": 6,
+    "zones": [],
+    "promptShown": null,
+    "lines": [],
+    "choices": [],
+    "dock": null,
+    "dockShare": null,
+    "held": null,
+    "moreVisible": 0,
+    "small": []
+  },
+  "768x1024-th": {
+    "scored": {
+      "mark": null,
+      "locked": false,
+      "score": "4/18ข้อที่ตอบถูก",
+      "scoreBox": {
+        "x": 41,
+        "y": 125,
+        "w": 686,
+        "h": 87,
+        "b": 212,
+        "r": 727
+      },
+      "marks": "wrongrightrightwrongrightwrongwrongunmarkedunmarkedwrongwrongrightblankblankblankblankblankblankblankblank",
+      "try": null
+    },
+    "firstChoice": null,
+    "nested": [],
+    "dockRows": 0,
+    "spill": 0,
+    "imgs": [],
+    "parts": null,
+    "cols": 0,
+    "picture": null,
+    "empty": null,
+    "zoneBottoms": [],
+    "doc": {
+      "scrollW": 768,
+      "vw": 768,
+      "scrollH": 1108,
+      "vh": 1024
+    },
+    "bar": {
+      "x": 0,
+      "y": 0,
+      "w": 588,
+      "h": 56,
+      "b": 56,
+      "r": 588
+    },
+    "stepper": {
+      "x": 100,
+      "y": 4,
+      "w": 360,
+      "h": 48,
+      "b": 52,
+      "r": 460
+    },
+    "overlaps": [],
+    "stepNodes": 6,
+    "zones": [],
+    "promptShown": null,
+    "lines": [],
+    "choices": [],
+    "dock": null,
+    "dockShare": null,
+    "held": null,
+    "moreVisible": 0,
+    "small": []
+  },
+  "768x1024-en": {
+    "scored": {
+      "mark": null,
+      "locked": false,
+      "score": "4/18questions right",
+      "scoreBox": {
+        "x": 41,
+        "y": 125,
+        "w": 686,
+        "h": 87,
+        "b": 212,
+        "r": 727
+      },
+      "marks": "wrongrightrightwrongrightwrongwrongunmarkedunmarkedwrongwrongrightblankblankblankblankblankblankblankblank",
+      "try": null
+    },
+    "firstChoice": null,
+    "nested": [],
+    "dockRows": 0,
+    "spill": 0,
+    "imgs": [],
+    "parts": null,
+    "cols": 0,
+    "picture": null,
+    "empty": null,
+    "zoneBottoms": [],
+    "doc": {
+      "scrollW": 768,
+      "vw": 768,
+      "scrollH": 1102,
+      "vh": 1024
+    },
+    "bar": {
+      "x": 0,
+      "y": 0,
+      "w": 553,
+      "h": 56,
+      "b": 56,
+      "r": 553
+    },
+    "stepper": {
+      "x": 83,
+      "y": 4,
+      "w": 360,
+      "h": 48,
+      "b": 52,
+      "r": 443
+    },
+    "overlaps": [],
+    "stepNodes": 6,
+    "zones": [],
+    "promptShown": null,
+    "lines": [],
+    "choices": [],
+    "dock": null,
+    "dockShare": null,
+    "held": null,
+    "moreVisible": 0,
+    "small": []
+  },
+  "375x812-th": {
+    "scored": {
+      "mark": null,
+      "locked": false,
+      "score": "4/18ข้อที่ตอบถูก",
+      "scoreBox": {
+        "x": 33,
+        "y": 117,
+        "w": 309,
+        "h": 110,
+        "b": 227,
+        "r": 342
+      },
+      "marks": "wrongrightrightwrongrightwrongwrongunmarkedunmarkedwrongwrongrightblankblankblankblankblankblankblankblank",
+      "try": null
+    },
+    "firstChoice": null,
+    "nested": [],
+    "dockRows": 0,
+    "spill": 0,
+    "imgs": [],
+    "parts": null,
+    "cols": 0,
+    "picture": null,
+    "empty": null,
+    "zoneBottoms": [],
+    "doc": {
+      "scrollW": 375,
+      "vw": 375,
+      "scrollH": 1235,
+      "vh": 812
+    },
+    "bar": {
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 56,
+      "b": 56,
+      "r": 375
+    },
+    "stepper": {
+      "x": 76,
+      "y": 16,
+      "w": 195,
+      "h": 24,
+      "b": 40,
+      "r": 271
+    },
+    "overlaps": [],
+    "stepNodes": 0,
+    "zones": [],
+    "promptShown": null,
+    "lines": [],
+    "choices": [],
+    "dock": null,
+    "dockShare": null,
+    "held": null,
+    "moreVisible": 0,
+    "small": []
+  },
+  "375x812-en": {
+    "scored": {
+      "mark": null,
+      "locked": false,
+      "score": "4/18questions right",
+      "scoreBox": {
+        "x": 33,
+        "y": 117,
+        "w": 309,
+        "h": 110,
+        "b": 227,
+        "r": 342
+      },
+      "marks": "wrongrightrightwrongrightwrongwrongunmarkedunmarkedwrongwrongrightblankblankblankblankblankblankblankblank",
+      "try": null
+    },
+    "firstChoice": null,
+    "nested": [],
+    "dockRows": 0,
+    "spill": 0,
+    "imgs": [],
+    "parts": null,
+    "cols": 0,
+    "picture": null,
+    "empty": null,
+    "zoneBottoms": [],
+    "doc": {
+      "scrollW": 375,
+      "vw": 375,
+      "scrollH": 1222,
+      "vh": 812
+    },
+    "bar": {
+      "x": 0,
+      "y": 0,
+      "w": 375,
+      "h": 56,
+      "b": 56,
+      "r": 375
+    },
+    "stepper": {
+      "x": 107,
+      "y": 16,
+      "w": 133,
+      "h": 24,
+      "b": 40,
+      "r": 240
+    },
+    "overlaps": [],
+    "stepNodes": 0,
+    "zones": [],
+    "promptShown": null,
+    "lines": [],
+    "choices": [],
+    "dock": null,
+    "dockShare": null,
+    "held": null,
+    "moreVisible": 0,
+    "small": []
+  }
+}

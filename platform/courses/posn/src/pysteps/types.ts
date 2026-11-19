@@ -107,14 +107,23 @@ export interface PyRunnerStep { line: number; vars: Readonly<Record<string, stri
 
 /** Scored full tests (OWNER APPROVAL 18 Nov 23:12): the server marks each locked choice (check_test_answer). Question n is
  * step n (1-based). The browser only ever learns right or wrong for a choice the server has already locked, never the key. */
-export interface TestAnswer { round: number; step: number; choice: string; correct: boolean }
+/** correct is null on an unmarked question (OWNER APPROVAL 19 Nov 06:41, Set 7 Q8 and Q9): locked like the others, never
+ * right or wrong, not in the total. */
+export interface TestAnswer { round: number; step: number; choice: string; correct: boolean | null }
 export interface TestState {
-  round: number; finished: boolean; score: number | null; total: number; best: number | null;
-  answers: readonly { step: number; choice: string; correct: boolean }[];
+  /** total = marked questions (the score is out of this); questions = every question the key covers, marked or not;
+   * unmarked = the question numbers that lock but are never marked. */
+  round: number; finished: boolean; score: number | null; total: number; questions: number; unmarked: readonly number[];
+  best: number | null;
+  answers: readonly { step: number; choice: string; correct: boolean | null }[];
 }
+/** Every call rejects with Error('restricted_closed') when the test is no longer open to this student, and with another
+ * error when it could not be reached; then the player reloads the state (reload) before anything else. */
 export interface TestMarking {
   /** The state on opening (get_test_state). */
   state: TestState;
+  /** The state now (get_test_state again), after a failed call. */
+  reload(): Promise<TestState>;
   /** Locks the choice for this question in this round; the first locked choice wins (a later one returns the first). */
   check(step: number, choice: string): Promise<TestAnswer>;
   /** Ends the round: unanswered questions count as wrong. */
