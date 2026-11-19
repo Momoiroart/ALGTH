@@ -16,6 +16,9 @@
 .staff-password-page{place-items:start center}
 .staff-password-layout{width:min(100%,520px);display:grid;gap:20px}
 .staff-password-page .staff-password-card{width:100%}
+/* Relief 19 Nov 15:34 D7: the page heading takes focus on load (and the saved heading after Save) so a screen reader starts
+   there; it is not a control, so no ring (it showed a 3 px box at 1440 TH and 390 EN). */
+html body .staff-password-page h1[tabindex="-1"]:focus{outline:none;box-shadow:none}
 .staff-password-tips{border:1px solid var(--color-border,var(--line,#e2e5ef));border-radius:24px;padding:22px 24px;background:var(--color-surface,#fff)}
 .staff-password-tips h2{font-size:17px;line-height:1.5;margin:0 0 10px}
 .staff-password-tips ul{margin:0;padding-left:20px;display:grid;gap:8px;font-size:15px;line-height:1.7;color:var(--color-muted,var(--muted,#5a657a))}

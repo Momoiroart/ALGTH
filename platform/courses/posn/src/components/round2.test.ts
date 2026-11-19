@@ -69,6 +69,31 @@ describe('the done page and the free workspace keep inside their boxes (self-sco
   });
 });
 
+describe('Relief 19 Nov 15:34 fix list', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  it('D1: an overview chip keeps its number on one line ("ข้อ 10" wrapped at 1600 TH)', () => {
+    expect(read('../pysteps.css')).toContain('.py-test-marks[data-overview] .trace-btn{gap:4px;padding-inline:8px;white-space:nowrap}');
+  });
+  it('D2: "More below" sits in a band under the body, never on the body\'s controls (lesson zones and the stage foot)', () => {
+    const shell = read('../../../../packages/ui/src/lesson-shell.css');
+    expect(shell).toContain('.kit-zone-scroll:has(> .kit-zone-body[data-room]) { padding-bottom: 72px; }');
+    expect(shell).not.toContain('.kit-zone-scroll > .kit-zone-body[data-room] { padding-bottom: 72px; }');
+    expect(shell).not.toMatch(/\.kit-zone-scroll\[data-more\][^{]*::after \{[^}]*background/);
+    const stage = read('../../../../packages/ui/src/stage.css');
+    expect(stage).toContain('.kit-stage-foot-scroll:has(> .kit-stage-foot[data-room]) { padding-bottom: 72px; }');
+    expect(read('../../../../packages/ui/src/lessonShell.tsx')).toContain('&& !(band > 0 && !scrolling)');
+  });
+  it('D5: under 1024 the lesson top bar stays at the top in both layouts, with focus scrolled clear of it', () => {
+    expect(read('../lesson-rework.css')).toContain('html[data-lesson-layout=rework] .app-frame .app-topbar:not(#rw){position:sticky;top:0;z-index:50}');
+    const flow = read('../pysteps/lessonFlow.css');
+    expect(flow).toContain('html[data-lesson-layout=flow] .app-frame .app-topbar { position: sticky; top: 0; z-index: 50; }');
+    expect(flow).toContain('html[data-lesson-layout=flow] { scroll-padding-top: 72px; }');
+  });
+  it('D7: the staff password heading takes focus without a ring', () => {
+    expect(read('../../../../apps/web/src/features/auth/auth.css')).toContain('html body .staff-password-page h1[tabindex="-1"]:focus{outline:none;box-shadow:none}');
+  });
+});
+
 describe('a final and its hardest question (slice 3)', () => {
   // q1-q4 answered right in this round: the final opens on its last question, the challenge.
   const draft = JSON.stringify({ v: 1, answers: Object.fromEntries(['q1', 'q2', 'q3', 'q4'].map(id => [id, { answer: 'a', correct: true, awarded: 0 }])) });

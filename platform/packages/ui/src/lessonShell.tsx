@@ -258,7 +258,12 @@ export function ZoneScroll({ more, children, className = 'kit-zone-scroll', body
       const on = el.hasAttribute('data-room');
       const room = on ? parseFloat(getComputedStyle(el).paddingBottom) - parseFloat(getComputedStyle(el).paddingTop) : 0;
       if (!on) bare = el.clientHeight;
-      setScrolls(keepsRoom({ scrollHeight: el.scrollHeight, clientHeight: el.clientHeight, room, bare }));
+      // A lesson zone keeps its room as a band under the body (the wrapper's own padding), so the button and its band
+      // never sit on the body's content (Relief 19 Nov 15:34 D2: the pill covered Run). A band that leaves the body with
+      // nothing to scroll is dropped again, as the body's own room is above.
+      const band = on && el.parentElement ? parseFloat(getComputedStyle(el.parentElement).paddingBottom) || 0 : 0;
+      const scrolling = el.scrollHeight - el.clientHeight > 1;
+      setScrolls(keepsRoom({ scrollHeight: el.scrollHeight, clientHeight: el.clientHeight, room, bare }) && !(band > 0 && !scrolling));
     };
     check();
     el.addEventListener('scroll', check, { passive: true });

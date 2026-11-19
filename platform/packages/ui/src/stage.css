@@ -19,7 +19,9 @@
   /* With a "More below" text the foot sits in the zone's scroll wrapper, which takes the foot's share of the zone; the
      foot ends with room for the button, as a zone body does. */
   .kit-stage-foot-scroll { flex: 1 1 auto; }
-  .kit-stage-foot-scroll > .kit-stage-foot[data-room] { padding-bottom: 72px; }
+  /* The room is a band under the foot, as under a zone body: the button never sits on the foot's chips (Relief 19 Nov D2). */
+  .kit-stage-foot-scroll:has(> .kit-stage-foot[data-room]) { padding-bottom: 72px; }
+  .kit-zone-scroll[data-more]:has(> .kit-stage-foot[data-room])::after { content: ''; position: absolute; right: 14px; bottom: 72px; left: 0; z-index: 1; border-top: 1px solid var(--color-border); pointer-events: none; }
 }
 /* Under 1280 the foot grows with its content and the page scrolls, so the wrapper steps out of the layout. */
 @media (max-width: 1279px) { .kit-stage-foot-scroll { display: contents; } }

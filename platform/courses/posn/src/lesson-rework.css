@@ -844,3 +844,9 @@ html[data-lesson-layout=rework] .py-map li>span:not(#rw){min-height:44px}
 }
 /* P9: the guess question sits right under the line the runner is on (the controls, then the line, then the guess). */
 @media (min-width:1024px) and (max-width:1599px){html[data-lesson-layout=rework] .py-player:not([data-blocks]) .py-runner-side>.py-guess:not(#rw){order:2}}
+/* Relief 19 Nov 15:34 D5: under 1024 the lesson's top bar stays at the top while the page scrolls (mock t1-lesson-phone), so
+   after Check or on the score page the child still sees where they are and the way out; focus scrolls clear of it. */
+@media (max-width:1023px){
+  html[data-lesson-layout=rework] .app-frame .app-topbar:not(#rw){position:sticky;top:0;z-index:50}
+  html[data-lesson-layout=rework]:not(#rw){scroll-padding-top:72px}
+}
