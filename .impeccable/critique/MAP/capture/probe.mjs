@@ -15,7 +15,7 @@ await page.route(/\/rest\/v1\/|\/functions\/v1\//, (route) => {
 await page.goto(`${BASE}/login`); await page.waitForTimeout(1500);
 const open = page.locator('[data-journey-sign-in]'); if (await open.isVisible().catch(() => false)) await open.click();
 const kind = page.locator('.auth-kind button'); if (await kind.count()) await kind.nth(0).click();
-await page.locator('#login-identifier').fill('demo.qa.c05');
+await page.locator('#login-identifier').fill(process.env.STUDENT || 'demo.student.b');
 await page.locator('#login-password').fill('LocalDemo!2026');
 await page.locator('form .auth-primary').click();
 await page.waitForURL('**/learn**', { timeout: 30000 });

@@ -3,7 +3,7 @@ import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { clearMarker, coversAny, nudgeClear, MapFrame, mapRoom, MapStop, MapTrail, PlaceCard, PlaceCardRow, SetOffBar, YouAreHere, shortStops, stopAlign, trailDots } from './map';
+import { clearMarker, coversAny, nudgeClear, MapFrame, mapRoom, MapStop, MapTrail, PlaceCard, PIN_STAGE, PlaceCardRow, SetOffBar, YouAreHere, shortStops, stopAlign, trailDots } from './map';
 
 const css = readFileSync(new URL('./map.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
 const make = createElement as unknown as (type: unknown, props: object, ...children: unknown[]) => ReactElement;
@@ -38,6 +38,10 @@ describe('MapFrame', () => {
 
 describe('MapStop', () => {
   const stop = (state: string, extra: object = {}) => html(MapStop, { x: 40, y: 60, number: 3, place: 'Oasis', topic: 'Loops', count: '2/6 done', state, stateLabel: `state ${state}`, mark: 'M', ...extra });
+  it('as a pin shows its number and the state mark beside it; the name, topic, count and state stay for screen readers', () => {
+    expect(stop('locked', { pin: true })).toBe('<button type="button" class="kit-map-stop" data-state="locked" data-pin="" aria-pressed="false" style="left:40%;top:60%;--kit-map-align:50%"><span class="kit-map-stop-mark" aria-hidden="true">3</span><span class="kit-map-stop-pin-state" aria-hidden="true">M</span><span class="kit-sr">Oasis. Loops. 2/6 done. state locked</span></button>');
+    expect(css).toMatch(/\.kit-map-stop\[data-pin\] \{[^}]*min-width: 48px;/);
+  });
   it('is a button standing at (x, y) with its number, place, topic and count, and its state in words', () => {
     expect(stop('ahead')).toBe('<button type="button" class="kit-map-stop" data-state="ahead" aria-pressed="false" style="left:40%;top:60%;--kit-map-align:50%"><span class="kit-map-stop-mark" aria-hidden="true">3</span><span class="kit-map-stop-text"><span class="kit-map-stop-place">Oasis</span><span class="kit-map-stop-detail">Loops</span><span class="kit-map-stop-detail">2/6 done</span></span><span class="kit-sr">state ahead</span></button>');
     expect(stop('ahead', { stopId: 'm3' })).toContain('data-stop="m3"');
@@ -102,6 +106,32 @@ describe('MapStop', () => {
     // When two is the circled sign, it stands on top: three's post may pass behind it, so three lifts clear of its box.
     expect(shortStops([two, three], ['two'], { width: 400 }).get('three')).toEqual({ align: 50, lift: 108 });
   });
+  it('a crowded phone stage: no two signs end up meeting, even when both already stand short (MAP r3 375 sea)', () => {
+    // Six islands piled in a 343 x 282 stage, as the 375 sea: every full sign wider than half the stage.
+    const at = (id: string, tail: number, top: number) => ({ id, full: { left: tail - 100, right: tail + 100, top, bottom: top + 48 }, tail, align: 50, shortWidth: 160, shortHeight: 48 });
+    const signs = [at('a', 150, 10), at('b', 260, 110), at('c', 100, 160), at('d', 100, 110), at('e', 160, 130), at('f', 260, 210)];
+    const out = shortStops(signs, ['f'], { width: 343, height: 282 });
+    const boxes = signs.map(sign => {
+      const spot = out.get(sign.id); if (!spot) return sign.full;
+      const left = sign.tail - sign.shortWidth * spot.align / 100 + (spot.shiftX ?? 0);
+      return { left, right: left + sign.shortWidth, top: sign.full.bottom - sign.shortHeight - spot.lift, bottom: sign.full.bottom - spot.lift };
+    });
+    const meet = boxes.flatMap((p, i) => boxes.slice(i + 1).filter(q => p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom));
+    expect(meet).toEqual([]);
+  });
+  it('a sign the caller lets pin stands as a pin only when it still meets another; never the circled one (Relief 02:30 A)', () => {
+    // Two islands on top of each other in a tiny stage: no named spot clears them.
+    const a = { id: 'a', full: { left: 0, right: 200, top: 40, bottom: 88 }, tail: 100, align: 50, shortWidth: 190, shortHeight: 48 };
+    const b = { id: 'b', full: { left: 10, right: 210, top: 44, bottom: 92 }, tail: 110, align: 50, shortWidth: 190, shortHeight: 48 };
+    const stage = { width: 220, height: 100 };
+    expect([...shortStops([a, b], ['a'], stage).values()].some(spot => spot.pin)).toBe(false);
+    const pinned = shortStops([a, b], ['a'], { ...stage, pins: ['a', 'b'] });
+    expect(pinned.get('a')?.pin).toBeUndefined();
+    expect(pinned.get('b')?.pin).toBe(true);
+    // Clear signs never pin, even when allowed.
+    const far = { ...b, id: 'far', full: { left: 300, right: 500, top: 44, bottom: 92 }, tail: 400 };
+    expect(shortStops([a, far], [], { width: 600, height: 100, pins: ['a', 'far'] }).size).toBe(0);
+  });
   it('lifts the middle sign of a row of three so the last keeps its name (the tablet: three islands in one row)', () => {
     // one stands full on the left; two leans clear of it (30) but leaves three no lean inside the 400 px stage, and three's
     // own lifts would run its post across two. Two, the neighbour in the way, stands one sign higher instead.
@@ -156,13 +186,14 @@ describe('MapStop', () => {
     expect(shortStops([front], [], { width: 400, keep: [{ ...keep[0]!, id: 'front' }] }).has('front')).toBe(false);
     expect(shortStops([front], ['front'], { width: 400, keep }).get('front')).toEqual(stood);
   });
-  it('legacy pin and displaced signs retain a visible place name, never a number-only target', () => {
-    const named = html(MapStop, { x: 40, y: 60, number: 2, place: 'Oasis', state: 'ahead', stateLabel: 'Ahead', pin: true, shiftX: 24, lift: -54 });
+  it('a displaced sign keeps its visible place name; a number-only pin is only what the caller asks for (Relief 20 Nov 02:30 A)', () => {
+    const named = html(MapStop, { x: 40, y: 60, number: 2, place: 'Oasis', state: 'ahead', stateLabel: 'Ahead', compact: true, shiftX: 24, lift: -54 });
     expect(named).toContain('data-compact="true" data-shifted=""');
     expect(named).toContain('<span class="kit-map-stop-place">Oasis</span>');
     expect(named).toContain('--kit-map-shift:24px'); expect(named).toContain('--kit-map-lift:-54px');
-    expect(css).not.toContain('[data-pin]');
     expect(css).toContain('.kit-map-stop[data-shifted]::after { display: none; }');
+    // shortStops pins only signs the caller lists (useShortStops: under PIN_STAGE px wide), see "a sign the caller lets pin".
+    expect(PIN_STAGE).toBe(400);
   });
   it('a lifted sign stands higher on a post down to its island', () => {
     const lifted = html(MapStop, { x: 40, y: 60, number: 2, place: 'Oasis', state: 'ahead', stateLabel: 'Ahead', lift: 54 });
@@ -292,6 +323,9 @@ describe('SetOffBar', () => {
     const out = html(SetOffBar, { picture: 'P', place: '3 · Oasis', detail: 'Loops · 2/6', action: 'Set off', actionIcon: '→', onAction: () => undefined, extra: 'EXTRA' });
     expect(out).toBe('<div class="kit-map-bar"><span class="kit-map-bar-pic" aria-hidden="true">P</span><p class="kit-map-bar-text" aria-live="polite"><span class="kit-map-bar-place">3 · Oasis</span><span class="kit-map-bar-detail">Loops · 2/6</span></p><div class="kit-map-bar-actions">EXTRA<button type="button" class="kit-map-go">Set off<span class="kit-map-go-icon" aria-hidden="true">→</span></button></div></div>');
     expect(css).toMatch(/\.kit-map-go \{[^}]*min-height: 48px;/);
+  });
+  it('makes the caller\'s extra link or button a 48 px learner target too (MAP gate fix 6: lf-btn was 44)', () => {
+    expect(css).toContain('.kit-map-bar-actions > :is(a, button) { min-height: 48px; }');
   });
 });
 

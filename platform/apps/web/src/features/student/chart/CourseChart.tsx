@@ -27,10 +27,26 @@ import './course-sea.css';
 
 type Theme = 'luau' | 'posn' | 'other';
 const themeOf = (slug: string): Theme => (slug === 'luau' || slug === 'posn' ? slug : 'other');
+/**
+ * Where a course stands on the sea: the Owner's order on every list (CLAUDE.md rule 2) - HKICO (Python first, Owner 13 Nov
+ * Q4, then Blockly, Scratch and any other HKICO course), fastx POSN (posn-python), POSN, Luau, any other course, robotics
+ * last. Only the map's order: which lesson Keep building opens is unchanged.
+ */
+export function courseRank(slug: string): number {
+  const key = slug.toLowerCase();
+  const fixed = ['hkico-python', 'hkico-blockly', 'hkico-scratch'].indexOf(key);
+  if (fixed >= 0) return fixed;
+  if (isDesertCourse(key)) return 3;
+  if (key === 'posn-python' || key.startsWith('fastx')) return 4;
+  if (key === 'posn' || key.startsWith('posn-')) return 5;
+  if (key === 'luau' || key.startsWith('luau-')) return 6;
+  return key.startsWith('robotics') ? 8 : 7;
+}
 /** Each course as an archipelago on the same 3D sea as its modules: POSN's three friends' islands, Luau's harbour and beacon. */
 export function courseUnits(courses: CourseMap['courses'], lessons: MapLesson[]): ChartUnit[] {
   const current = nextLesson(lessons)?.courseId;
-  return courses.map(course => {
+  const ordered = courses.map((course, index) => ({ course, index })).sort((a, b) => courseRank(a.course.slug) - courseRank(b.course.slug) || a.index - b.index).map(({ course }) => course);
+  return ordered.map(course => {
     const courseLessons = lessons.filter(lesson => lesson.courseId === course.id);
     const count = countLessons(courseLessons); const theme = themeOf(course.slug);
     const earned = [...new Set(courseLessons.map(lesson => lesson.moduleId))].flatMap(moduleId => {
@@ -186,7 +202,10 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
   });
   const signKey = JSON.stringify([box, chosen?.id, compact, locale,
     spots.map(({ unit, at }) => [unit.id, at, titleOf(unit.id), unit.done, unit.total, courseState(unit)]), keep]);
-  const short = useShortStops(stage, signKey, [chosen?.id ?? '', units[current]?.id ?? ''], showSigns, keep);
+  // Relief 20 Nov 02:30 (option A): on a phone stage a sign that still meets another may stand as a pin, never the circled
+  // or the current course and never an HKICO course (they keep their names); the card row shows each number with its name.
+  const pinnable = units.filter(unit => unit.ground !== 'sand' && !isDesertCourse(slugOf(unit.id))).map(unit => unit.id);
+  const short = useShortStops(stage, signKey, [chosen?.id ?? '', units[current]?.id ?? ''], showSigns, keep, pinnable);
   const picture = (unit: ChartUnit, size: number) => <img src={coursePicture(unit, slugOf(unit.id))} alt="" width={size} height={size}/>;
   // The one next lesson, beside Set sail, when the circled course holds it.
   const next = nextLesson(lessons);
@@ -206,7 +225,7 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
       return <MapStop key={unit.id} stopId={unit.id} x={stand.x} y={at.y} align={stood?.align ?? stand.align} lift={stood?.lift} shiftX={stood?.shiftX} number={index + 1} place={titleOf(unit.id)}
         count={count} state={state} stateLabel={stateWords(state)}
         mark={state === 'done' ? <Check strokeWidth={3}/> : state === 'locked' ? <Lock/> : undefined}
-        pressed={unit.id === chosen?.id} compact={compact || short?.has(unit.id)} onSelect={() => setCircled(unit.id)}/>;
+        pressed={unit.id === chosen?.id} compact={compact || short?.has(unit.id)} pin={stood?.pin} onSelect={() => setCircled(unit.id)}/>;
     })}
   </div>;
 
