@@ -121,6 +121,16 @@ describe('Relief 19 Nov 15:34 fix list', () => {
     expect(student).toContain('@media(min-width:1024px) and (min-height:700px){.restricted-card{position:relative;top:calc((100dvh - 57px) / 2);margin-block:0;transform:translateY(-50%)}}');
     expect(student).toContain('.restricted-card{width:min(720px,calc(100% - 64px));gap:20px;padding:48px 44px}');
   });
+  it('self-score round 6: a big flat trail grows with its stage, and the done heading takes focus without a ring', () => {
+    const trek = read('../pysteps/trek.css');
+    expect(trek).toContain('.trek-pong-at{height:min(82%,max(132px,34cqmin))}');
+    expect(trek).toContain('.trek-flat{--trek-pad:max(clamp(18px,6%,40px),15cqmin)}');
+    expect(trek).toContain('.trek-flat{container-type:size}');
+    expect(read('../pysteps.css')).toContain('.py-player .py-done>h2[tabindex="-1"]:focus{outline:none;box-shadow:none}');
+    // A full test's next question starts at its top: the heading takes focus without scrolling the page under the bar.
+    const player = read('../PyStepsPlayer.tsx');
+    expect(player).toContain("heading.focus({ preventScroll: true });\n    if (typeof window.scrollTo === 'function') window.scrollTo({ top: 0, behavior: 'auto' });");
+  });
   it('D4 and D3: from 1600x1000 the score card and its chips grow with the screen; from 2200x1200 the lesson type steps up', () => {
     const css = read('../pysteps.css');
     const d4 = css.slice(css.indexOf('@media (min-width:1600px) and (min-height:1000px){\n  .py-player[data-test][data-done]'));
