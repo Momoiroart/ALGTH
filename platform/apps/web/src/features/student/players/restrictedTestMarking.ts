@@ -3,6 +3,8 @@
 // Unmarked questions (OWNER APPROVAL 2026-11-19 06:41, Set 7 Q8 and Q9) lock like the others with correct = null.
 import type { TestAnswer, TestMarking, TestState } from '@algorithmics/posn';
 import { backendConfig, getSupabaseClient } from '../../../lib/backend-client';
+// Not AbortSignal.any / AbortSignal.timeout: older school browsers lack them, and every test showed "not ready".
+import { timedSignal } from '../../../lib/timedSignal';
 
 export type TestScope = { lessonId: string; classId: string };
 /** Rejects with Error('restricted_closed') when the server says the test is not open (42501), otherwise
@@ -62,7 +64,10 @@ export type RpcClient = { rpc(name: string, args: Record<string, unknown>): { ab
 /** The transport over a Supabase client: a time limit on every call, and the "not open" code kept apart. */
 export function supabaseRpc(client: () => Promise<RpcClient>, timeoutMs = RPC_TIMEOUT_MS): TestRpc {
  return async (name, args, signal) => {
-  const stop = signal ? AbortSignal.any([signal, AbortSignal.timeout(timeoutMs)]) : AbortSignal.timeout(timeoutMs);
+  const timed = timedSignal(signal, timeoutMs);
+  try { return await call(name, args, timed.signal); } finally { timed.done(); }
+ };
+ async function call(name: string, args: Record<string, unknown>, stop: AbortSignal): Promise<unknown> {
   // The race does not rely on the client honouring the signal: an abort (time limit or caller) always ends the wait,
   // also when it came before the request started.
   const stopped = new Promise<never>((_, reject) => {
@@ -74,7 +79,7 @@ export function supabaseRpc(client: () => Promise<RpcClient>, timeoutMs = RPC_TI
   catch { throw Error('restricted_unavailable'); }
   if (reply.error) throw Error(reply.error.code === '42501' ? 'restricted_closed' : 'restricted_unavailable');
   return reply.data;
- };
+ }
 }
 
 const defaultRpc = supabaseRpc(async () => {

@@ -6,7 +6,7 @@ export const studentTh: StudentCopy = {
   restrictedClosedTitle: 'ยังไม่เปิดนะ',
   restrictedBack: 'กลับไปที่ห้องเรียน',
   restrictedNotReadyTitle: 'ยังตรวจคะแนนไม่ได้',
-  restrictedNotReady: 'ตอนนี้ระบบยังเตรียมตรวจคำตอบของแบบทดสอบนี้ไม่เสร็จ เลยยังเปิดให้ทำไม่ได้นะ รอสักครู่แล้วลองใหม่ หรือกลับไปที่ห้องเรียนก่อน',
+  restrictedNotReady: 'ระบบยังเตรียมตรวจคำตอบไม่เสร็จ เลยยังเปิดแบบทดสอบนี้ไม่ได้นะ รอสักครู่แล้วลองใหม่ หรือกลับไปที่ห้องเรียนก่อน',
   restrictedRetry: 'ลองใหม่',
   mapControls: 'ควบคุมแผนที่', mapMove: 'เลื่อน', mapRotate: 'หมุน',
   mapPanHint: 'ลากแผนที่เพื่อสำรวจ เลือกหมุนเพื่อเปลี่ยนมุมมอง',

@@ -567,6 +567,14 @@ describe('the staff password change', () => {
     expect(fake.invoke.mock.calls[0]?.[1]).toMatchObject({ timeout: OWN_PASSWORD_TIMEOUT_MS });
     expect(fake.abortSignal).toHaveBeenCalledWith(expect.any(AbortSignal));
     expect(OWN_PASSWORD_TIMEOUT_MS).toBe(20000);
+    // Relief 19 Nov 11:05: the flag read works on a browser without AbortSignal.timeout (older school laptops).
+    const keep = (AbortSignal as { timeout?: unknown }).timeout;
+    Object.assign(AbortSignal, { timeout: undefined });
+    try {
+      fake = staffClient({ invokes: [ok()], flags: [flagIs(true), flagIs(false)] });
+      await expect(changeOwnPassword(fake.clients, user, card, later, { readBackFirst: true })).resolves.toEqual({ othersSignedOut: true, earlier: false });
+      expect(fake.abortSignal).toHaveBeenCalledWith(expect.any(AbortSignal));
+    } finally { Object.assign(AbortSignal, { timeout: keep }); }
     // A sign-in probe that never answers counts as "cannot tell" once the time is up: not confirmed, and no resend.
     vi.useFakeTimers();
     try {

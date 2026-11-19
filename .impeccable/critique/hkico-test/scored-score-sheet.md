@@ -186,3 +186,20 @@ real done page needs a finished lesson on the shared demo DB (Relief's window). 
 
 **Not run by me:** e2e, pgTAP, full vitest, db reset, key load, live 5176 walk. Superseded pictures kept, not used for
 scores: `capture/shots-r2/375x812-*-done-unmarked.png` and `390x844-*-done-unmarked.png` (before the phone bar).
+
+## Round 3: Relief REVIEW 19 Nov 09:53, fixes 1-2 (19 Nov 10:00)
+
+1. **Thai not-ready card at 390x844 ran to 446 px.** One Thai phrase of 50 code units (401 px) cannot break. The TH text now
+   reads "ระบบยังเตรียมตรวจคำตอบไม่เสร็จ เลยยังเปิดแบบทดสอบนี้ไม่ได้นะ รอสักครู่แล้วลองใหม่ หรือกลับไปที่ห้องเรียนก่อน"
+   (same meaning, phrases of 30/29/20/26 units). Width probe on the 5188 harness with the app fonts (the card markup
+   injected into the closed card, because the harness has no not-ready state): widest Thai phrase 237 px; text box 270 px
+   at 360, 285 at 375, 300 at 390; scrollWidth = viewport at 360, 375 and 390, TH and EN. A unit test now keeps every Thai
+   phrase on the restricted cards at 30 code units or fewer.
+   **Not scored:** the real not-ready card picture. The probe pictures are injected markup for measuring, not the live card.
+   Relief's walk (no key = not-ready) is the visual check; I claim no look score for it.
+2. **AbortSignal.any fallback:** the RPC transport no longer calls AbortSignal.any or AbortSignal.timeout; `timedSignal`
+   combines the caller's signal and a timer by hand and clears both when the call ends. Unit tests: works with both
+   missing (data, time limit, caller abort), an already-aborted caller stops at once, no timer left behind.
+
+Not touched in this round: any other view. Not run by me: e2e, pgTAP, full vitest, the live walk.
+Note (not changed, outside this fix): `platform/apps/web/src/lib/backend.ts:12` also uses AbortSignal.any (since 26 Sep).
