@@ -87,6 +87,8 @@ describe('the focus ring in the theme’s primary', () => {
       'apps/web/src/features/parent-invite/parent-invite.css: .pi-switch:focus-visible → var(--focus-width) var(--color-focus)',
       // The opened unit's heading, focused by the page when a unit opens (tabindex -1), not a control.
       'apps/web/src/features/student/chart/chart.css: .course-map-unit #unit-heading:focus → none',
+      // The staff password page's heading, focused on load and after Save (tabindex -1; Relief 19 Nov D7).
+      'apps/web/src/features/auth/auth.css: html body .staff-password-page h1[tabindex="-1"]:focus → none',
       // The registration page's heading, focused when the form turns into the thank-you or the closed notice (tabindex -1).
       'apps/web/src/features/registration/registration.css: .registration-page h1:focus → none',
       // The saved class setups' heading, focused after a setup is deleted (tabindex -1); :focus-visible keeps the primary ring.

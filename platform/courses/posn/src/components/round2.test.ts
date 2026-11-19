@@ -69,6 +69,58 @@ describe('the done page and the free workspace keep inside their boxes (self-sco
   });
 });
 
+describe('Relief 19 Nov 15:34 fix list', () => {
+  const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  it('D1: an overview chip keeps its number on one line ("ข้อ 10" wrapped at 1600 TH)', () => {
+    expect(read('../pysteps.css')).toContain('.py-test-marks[data-overview] .trace-btn{gap:4px;padding-inline:8px;white-space:nowrap}');
+    // ...and every row fits under Pong at 1600x1000: his picture takes a quarter of the screen's height, at most 340 px.
+    expect(read('../pysteps.css')).toContain('.kit-stage:has(.py-test-overview)>.kit-stage-canvas{flex-basis:min(340px,25vh)}');
+  });
+  it('D2: "More below" sits in a band under the body, never on the body\'s controls (lesson zones and the stage foot)', () => {
+    const shell = read('../../../../packages/ui/src/lesson-shell.css');
+    expect(shell).toContain('.kit-zone-scroll:has(> .kit-zone-body[data-room]) { padding-bottom: 72px; }');
+    expect(shell).not.toContain('.kit-zone-scroll > .kit-zone-body[data-room] { padding-bottom: 72px; }');
+    expect(shell).not.toMatch(/\.kit-zone-scroll\[data-more\][^{]*::after \{[^}]*background/);
+    const stage = read('../../../../packages/ui/src/stage.css');
+    expect(stage).toContain('.kit-stage-foot-scroll:has(> .kit-stage-foot[data-room]) { padding-bottom: 72px; }');
+    expect(read('../../../../packages/ui/src/lessonShell.tsx')).toContain('&& !(band > 0 && !scrolling)');
+  });
+  it('D5: under 1024 the lesson top bar stays at the top in both layouts, with focus scrolled clear of it', () => {
+    expect(read('../lesson-rework.css')).toContain('html[data-lesson-layout=rework] .app-frame .app-topbar:not(#rw){position:sticky;top:0;z-index:50}');
+    const flow = read('../pysteps/lessonFlow.css');
+    expect(flow).toContain('html[data-lesson-layout=flow] .app-frame .app-topbar { position: sticky; top: 0; z-index: 50; }');
+    expect(flow).toContain('html[data-lesson-layout=flow] { scroll-padding-top: 72px; }');
+  });
+  it('D6: a lesson done page from 1440 gives the cards 3/5 and review cards at least 19rem (no thin Thai columns)', () => {
+    const css = read('../pysteps.css');
+    const wide = css.slice(css.indexOf('@media (min-width:1440px){\n  .py-player[data-done]:not([data-test])'));
+    const block = wide.slice(0, wide.indexOf('\n}'));
+    expect(block).toContain('.py-player[data-done]:not([data-test]){grid-template-columns:minmax(0,3fr) minmax(0,2fr)}');
+    expect(block).toContain('.review-cards{grid-template-columns:repeat(auto-fit,minmax(min(100%,19rem),1fr))}');
+    expect(css).toContain('@media (min-width:1440px) and (max-width:1734px){\n  .py-player[data-done]:not([data-test]) .review-cards>.review-card:last-child:nth-child(odd){grid-column:1/-1}');
+  });
+  it('D4 and D3: from 1600x1000 the score card and its chips grow with the screen; from 2200x1200 the lesson type steps up', () => {
+    const css = read('../pysteps.css');
+    const d4 = css.slice(css.indexOf('@media (min-width:1600px) and (min-height:1000px){\n  .py-player[data-test][data-done]'));
+    const d4block = d4.slice(0, d4.indexOf('\n}'));
+    expect(d4block).toContain('.py-test-marks:not([data-overview]){grid-auto-rows:clamp(56px,10vh,150px)}');
+    expect(d4block).toContain('.py-player[data-test][data-done]{box-sizing:border-box;min-height:calc(100dvh - 73px);padding-bottom:16px}');
+    // D6 the same way: a lesson's done page fills the screen's height from 1600x1000.
+    expect(css).toContain('.py-player[data-done]:not([data-test])>.py-done{align-self:stretch;align-content:start}');
+    expect(css).toContain('.py-done>.trace-notebook:last-child>textarea{flex:1 1 auto;min-height:6rem;resize:none}');
+    expect(css).toContain('@media (min-width:2200px) and (min-height:1200px){\n  html[data-lesson-layout]:has(.py-player[data-done]:not([data-test])){font-size:125%;');
+    const d3 = css.slice(css.lastIndexOf('@media (min-width:2200px) and (min-height:1200px){'));
+    const block = d3.slice(0, d3.indexOf('\n}'));
+    expect(block).toContain('html[data-lesson-layout]:has(.py-player[data-test]){font-size:125%;');
+    expect(block).toContain('.py-player[data-test] .py-choice label{min-height:clamp(72px,10vh,160px);font-size:var(--type-h3)}');
+    // Nothing below 1600 wide changes: 1366 and 1440 keep their sizes (Relief 15:47).
+    expect(css).not.toMatch(/@media \(min-width:(1[0-5]\d\d)px\)[^{]*\{\s*html\[data-lesson-layout\][^{]*\{font-size/);
+  });
+  it('D7: the staff password heading takes focus without a ring', () => {
+    expect(read('../../../../apps/web/src/features/auth/auth.css')).toContain('html body .staff-password-page h1[tabindex="-1"]:focus{outline:none;box-shadow:none}');
+  });
+});
+
 describe('a final and its hardest question (slice 3)', () => {
   // q1-q4 answered right in this round: the final opens on its last question, the challenge.
   const draft = JSON.stringify({ v: 1, answers: Object.fromEntries(['q1', 'q2', 'q3', 'q4'].map(id => [id, { answer: 'a', correct: true, awarded: 0 }])) });

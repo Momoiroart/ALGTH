@@ -63,3 +63,23 @@ Searches run: `"chip collection reflow" --domain ux`, `"focus not obscured" --do
 Kit pieces used: lesson top bar, `LessonStepper` (20-dot window from 9 dots, `ALL_DOTS_MAX = 9`), `kit-zone`, dock,
 `BlockSandbox` (inline mode new in the posn course, not a kit piece), lesson map. No new kit piece.
 Craft tool output: not applicable (no stills, video or sound in this job).
+
+## Round 5 (19 Nov 17:00): D1-D7
+
+Searches run: `"focus not obscured" --domain ux`, `"fixed element offset" --domain ux` (round 4 results reused for the rest).
+
+| Rule | Result | Proof |
+|---|---|---|
+| horizontal-scroll | Pass | Side scroll 0 in every measured view of round 5 (measure files in `capture/shots-r8`). |
+| fixed-element-offset (D2, D5) | Pass | "More below" has its own 72 px band under the zone (`:has(> [data-room])`), never over a control (overlap probe 0 at 1600/1920/2560). Sticky phone bar with `scroll-padding-top: 72px`. |
+| focus-not-obscured (D5) | Pass (measured) | Bar sticky top 0 at 390/360/768 after scrolling; focus scroll padding clears it. |
+| chip-collection-reflow (D1) | Pass | Overview chips `nowrap`, auto-fill grid; all 5 rows in view at 1600x1000 TH and EN (picture opened full size). |
+| readable-font-size / line-height (D3) | Pass | 1366/1440 body 16 px unchanged; from 2200x1200 body 20 px. Thai body line height unchanged (1.6+). |
+| touch-target-size (48) | Pass | Score chips 56-150 px tall from 1600x1000; choices 72+ px from 2200; phones unchanged. |
+| line-length (D6) | Pass from 1440 | Review cards at least 19rem from 1440. 1366 cards 192 px (P3, see critique). |
+| focus-states (D7) | Pass (probed on 5188) | Staff password h1 `[tabindex=-1]:focus` has no outline or shadow on load; buttons keep their rings. |
+| color-semantic (tokens) | Pass | No new colour; detector 0 findings on added lines. |
+| reduced-motion | Pass | No motion added. |
+
+Kit pieces used: `kit-zone` / ZoneScroll (`lesson-shell.css`, `lessonShell.tsx`: the "More below" band), `kit-stage`
+(`stage.css`: foot band), lesson top bar (sticky under 1024). No new kit piece. Craft tool output: not applicable.
