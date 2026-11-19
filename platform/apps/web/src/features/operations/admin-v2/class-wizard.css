@@ -182,6 +182,13 @@
 /* Phone: the admin tabs are fixed to the bottom (workspace.css: 68 px + 1 px border, padding max(6px, safe area)), so the
    kit footer sits just above them, and a focused field scrolls clear of both (gate 2dbc910e fix 1, item 14). Save keeps
    its words and the status line stays on screen (gate fab6bedc 1). */
+/* Schedule step footer: laptops and up name the plan; phones keep the short ready words (the plan words made the phone
+   footer taller, probe-foot.cjs). The hidden one is display:none, so a screen reader hears only the shown words. */
+.admin-v2 .cw .cw-ready-short { display: none; }
+@media (max-width: 480px) {
+  .admin-v2 .cw .cw-ready-plan { display: none; }
+  .admin-v2 .cw .cw-ready-short { display: inline; }
+}
 @media (max-width: 639px) {
   .admin-v2 .cw {
     --cw-tabs: calc(69px + max(0px, env(safe-area-inset-bottom, 0px) - 6px));

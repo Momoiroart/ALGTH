@@ -162,9 +162,11 @@ it('the schedule step names its plan in the footer, and a plan past midnight sho
   await press(button(t.next(t.steps[1].title)));
   const plan = last();
   const text = () => dom.document.body.textContent ?? '';
-  // Weekly default: 4 meetings; the footer says so, not only "All set".
-  expect(text()).toContain('All set: 4 meetings, ');
-  expect(text()).not.toContain(t.stepReady);
+  // Weekly default: 4 meetings; the footer says so on laptops and up (CSS shows .cw-ready-plan), and keeps the short
+  // words for phones (.cw-ready-short) so the phone footer does not grow.
+  const span = (cls: string) => find(el => el.tagName === 'SPAN' && reactProps(el).className === cls);
+  expect(span('cw-ready-plan')?.textContent).toMatch(/^All set: 4 meetings from /);
+  expect(span('cw-ready-short')?.textContent).toBe(t.stepReady);
   await pick(radioIn(t.modes.intensive.title));
   await pick(chip('perday', '2'));
   await type(byId('SELECT', '-time'), '22:00');

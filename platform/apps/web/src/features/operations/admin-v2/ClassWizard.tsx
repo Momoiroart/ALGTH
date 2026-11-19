@@ -619,11 +619,13 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
   const replied = create.kind === 'issues' || create.kind === 'failed';
   const fixing = shownProblems.length > 0;
   const saveLine = !busy && !fixing && note ? (note.ok ? t.savedNote : t.saveFailed) : '';
-  // On the schedule step "All set" names the plan, so a short laptop that hides the boxes under the footer still shows
-  // what Next will take forward (P4 critique A, 1366×657 at 110%).
-  const readyWords = step === 1 && meetings.length
-    ? t.scheduleReady(t.planCount(meetings.length), dayLabel(meetings[0].day), dayLabel(meetings[meetings.length - 1].day)) : t.stepReady;
-  const status = busy ? t.creating : saveLine || (problems.length ? (fixing ? t.stepFix(shownProblems.length) : '')
+  // On the schedule step "All set" names the count and the first day, so a short laptop that hides the boxes under the
+  // footer still shows what Next will take forward (P4 critique A, 1366×657 at 110%); the full list stays in "The meetings".
+  // Phones keep the short words: there the plan words made the footer taller (probe-foot.cjs, 375 EN, 390/375 TH).
+  const readyWords: ReactNode = step === 1 && meetings.length
+    ? <><span className="cw-ready-plan">{t.scheduleReady(t.planCount(meetings.length), dayLabel(meetings[0].day), meetings.length === 1)}</span>
+      <span className="cw-ready-short">{t.stepReady}</span></> : t.stepReady;
+  const status: ReactNode = busy ? t.creating : saveLine || (problems.length ? (fixing ? t.stepFix(shownProblems.length) : '')
     : step === 3 ? (replied ? '' : t.createReady) : readyWords);
   const statusTone = busy ? 'busy' : fixing || (!!saveLine && !note?.ok) ? 'missing' : 'ok';
 

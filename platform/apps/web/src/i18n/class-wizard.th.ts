@@ -135,7 +135,7 @@ export const classWizardTh: typeof classWizardEn = {
   pickDate: 'เลือกวันที่', changeRow: (label: string) => `แก้ไข: ${label}`,
   stepTitle: (n: number, title: string) => `ขั้นที่ ${n} จาก 4: ${title}`,
   stepReady: 'พร้อมไปขั้นถัดไปแล้ว',
-  scheduleReady: (count: string, first: string, last: string) => first === last ? `พร้อมแล้ว: ${count} วันที่ ${first}` : `พร้อมแล้ว: ${count} ตั้งแต่ ${first} ถึง ${last}`,
+  scheduleReady: (count: string, first: string, one: boolean) => one ? `พร้อมแล้ว: ${count} วัน${first}` : `พร้อมแล้ว: ${count} เริ่ม${first}`,
   stepFix: (n: number) => `ยังต้องแก้อีก ${n} อย่างก่อนไปต่อ`,
   courseTeachers: { some: 'สอนได้เฉพาะครูของคอร์สนี้', any: 'ครูทุกคนสอนได้' },
   slotDay: 'วัน', dayOffDate: 'วันที่ไม่มีเรียน',
