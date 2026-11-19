@@ -202,7 +202,10 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
   });
   const signKey = JSON.stringify([box, chosen?.id, compact, locale,
     spots.map(({ unit, at }) => [unit.id, at, titleOf(unit.id), unit.done, unit.total, courseState(unit)]), keep]);
-  const short = useShortStops(stage, signKey, [chosen?.id ?? '', units[current]?.id ?? ''], showSigns, keep);
+  // Relief 20 Nov 02:30 (option A): on a phone stage a sign that still meets another may stand as a pin, never the circled
+  // or the current course and never an HKICO course (they keep their names); the card row shows each number with its name.
+  const pinnable = units.filter(unit => unit.ground !== 'sand' && !isDesertCourse(slugOf(unit.id))).map(unit => unit.id);
+  const short = useShortStops(stage, signKey, [chosen?.id ?? '', units[current]?.id ?? ''], showSigns, keep, pinnable);
   const picture = (unit: ChartUnit, size: number) => <img src={coursePicture(unit, slugOf(unit.id))} alt="" width={size} height={size}/>;
   // The one next lesson, beside Set sail, when the circled course holds it.
   const next = nextLesson(lessons);
@@ -222,7 +225,7 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
       return <MapStop key={unit.id} stopId={unit.id} x={stand.x} y={at.y} align={stood?.align ?? stand.align} lift={stood?.lift} shiftX={stood?.shiftX} number={index + 1} place={titleOf(unit.id)}
         count={count} state={state} stateLabel={stateWords(state)}
         mark={state === 'done' ? <Check strokeWidth={3}/> : state === 'locked' ? <Lock/> : undefined}
-        pressed={unit.id === chosen?.id} compact={compact || short?.has(unit.id)} onSelect={() => setCircled(unit.id)}/>;
+        pressed={unit.id === chosen?.id} compact={compact || short?.has(unit.id)} pin={stood?.pin} onSelect={() => setCircled(unit.id)}/>;
     })}
   </div>;
 

@@ -133,8 +133,10 @@ describe('the course map keeps the picked class in the URL', () => {
     // Course first, then its module, then the lessons (R15): the class rides along through every step.
     const { html, hrefs } = page('/learn/courses?class=class-b');
     expect(html).toContain('<option value="class-b" selected="">');
-    expect(hrefs).toEqual(['/learn/courses?course=luau&class=class-b']);
-    expect(page('/learn/courses?course=luau&class=class-b').hrefs).toEqual(['/learn/courses?class=class-b']);
+    // The sea's Set sail bar also offers the one next lesson (MAP r3), in the picked class too.
+    expect(hrefs).toEqual(['/learn/lesson/lesson-2?class=class-b&course=luau&unit=unit-1', '/learn/courses?course=luau&class=class-b']);
+    // A course opens on its own map (MAP fix 4): back, its module card link and the bar's next lesson, all in class-b.
+    expect([...page('/learn/courses?course=luau&class=class-b').hrefs].sort()).toEqual(['/learn/courses?class=class-b', '/learn/courses?course=luau&unit=unit-1&class=class-b', '/learn/lesson/lesson-2?class=class-b&course=luau&unit=unit-1']);
     expect(unique('/learn/courses?course=luau&unit=unit-1&class=class-b')).toEqual(['/learn/courses?course=luau&class=class-b', '/learn/lesson/lesson-2?class=class-b&course=luau&unit=unit-1', '/learn/lesson/lesson-1?class=class-b&course=luau&unit=unit-1']);
   });
   it('Home keeps the picked class in next, path, recent and unit links, using only that class’s unlocks', () => {
@@ -151,7 +153,10 @@ describe('the course map keeps the picked class in the URL', () => {
   });
   it('no class in the links for every class, an unknown class, or a student with one class here', () => {
     for (const [query, classes] of [['', 2], ['&class=class-z', 2], ['&class=class-a', 1]] as const) {
-      expect(page(`/learn/courses?x=1${query}`, classes).hrefs, query).toEqual(['/learn/courses?course=luau']);
+      // The course links, plus the Set sail bar's next lesson when there is one: no class in any of them.
+      const sea = page(`/learn/courses?x=1${query}`, classes).hrefs;
+      expect(sea.filter(href => href.startsWith('/learn/courses')), query).toEqual(['/learn/courses?course=luau']);
+      expect(sea.filter(href => href.startsWith('/learn/lesson/')).every(href => !href.includes('class=')), query).toBe(true);
       expect(unique(`/learn/courses?course=luau&unit=unit-1${query}`, classes), query).toEqual(['/learn/courses?course=luau', '/learn/lesson/lesson-2?course=luau&unit=unit-1', '/learn/lesson/lesson-1?course=luau&unit=unit-1']);
     }
   });

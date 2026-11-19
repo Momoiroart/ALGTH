@@ -50,6 +50,11 @@
 /* Compact (a phone, a crowded map): the circle and the place only. The circled place's detail is in the Set off bar, and
    where Pong is shows by the ring, so no sign grows over its neighbours. */
 .kit-map-stop[data-compact] { max-width: min(220px, 60%); padding: 5px 10px 5px 5px; gap: 6px; }
+/* A pin (a crowded phone stage): the number and its state mark, 48 px tall, at most PIN_WIDTH (map.tsx) wide. */
+.kit-map-stop[data-pin] { display: inline-flex; align-items: center; gap: 4px; min-width: 48px; max-width: 84px; padding: 7px 8px 7px 7px; }
+.kit-map-stop-pin-state { display: inline-grid; place-items: center; width: 22px; height: 22px; color: var(--kit-map-edge); }
+.kit-map-stop-pin-state > svg { width: 20px; height: 20px; }
+.kit-map-stop[data-state=done] .kit-map-stop-pin-state { color: var(--color-fits); }
 .kit-map-stop[data-compact] .kit-map-stop-detail { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 /* A displaced named sign keeps its number and place. Do not draw a tail pointing at the wrong island. */
 .kit-map-stop[data-shifted]::after { display: none; }
