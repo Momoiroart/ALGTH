@@ -249,3 +249,9 @@
   .py-player[data-flow][data-flow][data-flow][data-kind=choice] .kit-zone-foot > .lf-dock .lf-dock-status { flex: 1 1 auto; min-width: 0; text-align: start; }
   .py-player[data-flow][data-flow][data-flow][data-kind=choice] .kit-zone-foot > .lf-dock .lf-dock-main > .lf-btn-main { flex: 0 0 auto; min-width: 160px; }
 }
+/* T1 sweep 2 (Relief 20 Nov 02:11): a block lesson's story stands under its short program in the trace zone once the three
+   zones are side by side (1280+, lesson-shell.css); below that the zones stack and the story stays in the task card. */
+.lf-story-side{margin-top:16px;padding:12px 16px;border-radius:var(--radius-control);background:var(--color-tag);color:var(--color-ink);font-size:var(--type-body);line-height:var(--leading-body)}
+:lang(th) .lf-story-side{line-height:1.7}
+@media (max-width:1279px){.lf-story-side{display:none}}
+@media (min-width:1280px){.lf-step-body>.lf-story[data-side]{display:none}}

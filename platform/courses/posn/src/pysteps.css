@@ -1229,10 +1229,3 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player[data-test] .py-choice label{min-height:clamp(72px,10vh,160px);font-size:var(--type-h3)}
   .py-player[data-test] .py-prompt,.py-player[data-test] [id$="-prompt"]{font-size:1.25rem}
 }
-
-/* T1 sweep 2 (Relief 20 Nov 02:11): a block lesson's story stands under its short program in the trace zone once the three
-   zones are side by side (1280+, lesson-shell.css); below that the zones stack and the story stays in the task card. */
-.lf-story-side{margin-top:16px;padding:12px 16px;border-radius:var(--radius-control);background:var(--color-tag);color:var(--color-ink);font-size:var(--type-body);line-height:var(--leading-body)}
-:lang(th) .lf-story-side{line-height:1.7}
-@media (max-width:1279px){.lf-story-side{display:none}}
-@media (min-width:1280px){.lf-step-body>.lf-story[data-side]{display:none}}
