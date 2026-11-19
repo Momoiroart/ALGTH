@@ -1,0 +1,378 @@
+{
+  "1366x768-th": {
+    "scored": {
+      "mark": "right",
+      "locked": true,
+      "score": null,
+      "scoreBox": null,
+      "marks": "",
+      "try": {
+        "x": 49,
+        "y": 475,
+        "w": 318,
+        "h": 124,
+        "b": 600,
+        "r": 367
+      }
+    },
+    "firstChoice": {
+      "top": 368,
+      "limit": 677,
+      "inFirstScreen": true,
+      "choices": [
+        416,
+        416,
+        472,
+        472,
+        528
+      ]
+    },
+    "nested": [],
+    "dockRows": 1,
+    "spill": 0,
+    "imgs": [],
+    "parts": {
+      "n": 4,
+      "heights": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "last": 657,
+      "limit": 677,
+      "allShown": true
+    },
+    "cols": 2,
+    "picture": {
+      "w": 318,
+      "h": 238,
+      "col": 352
+    },
+    "empty": null,
+    "zoneBottoms": [
+      752,
+      752,
+      752
+    ],
+    "doc": {
+      "scrollW": 1366,
+      "vw": 1366,
+      "scrollH": 768,
+      "vh": 768
+    },
+    "bar": {
+      "x": 0,
+      "y": 0,
+      "w": 1182,
+      "h": 56,
+      "b": 56,
+      "r": 1182
+    },
+    "stepper": {
+      "x": 381,
+      "y": 4,
+      "w": 480,
+      "h": 48,
+      "b": 52,
+      "r": 861
+    },
+    "overlaps": [],
+    "stepNodes": 6,
+    "zones": [
+      {
+        "t": "ภาพประกอบโจทย์",
+        "x": 32,
+        "y": 73,
+        "w": 352,
+        "h": 679,
+        "b": 752,
+        "r": 384
+      },
+      {
+        "t": "โจทย์ของเรา",
+        "x": 400,
+        "y": 73,
+        "w": 586,
+        "h": 679,
+        "b": 752,
+        "r": 986
+      }
+    ],
+    "promptShown": {
+      "px": 151,
+      "of": 151,
+      "top": 209
+    },
+    "lines": [
+      {
+        "lang": "en",
+        "ff": "Nunito",
+        "lh": "27.9px",
+        "fs": "18px",
+        "display": "block"
+      },
+      {
+        "lang": "th",
+        "ff": "Nunito",
+        "lh": "30.6px",
+        "fs": "18px",
+        "display": "block"
+      }
+    ],
+    "choices": [
+      "Nunito",
+      "Nunito",
+      "Nunito",
+      "Nunito",
+      "Nunito"
+    ],
+    "dock": {
+      "x": 401,
+      "y": 678,
+      "w": 584,
+      "h": 73,
+      "b": 751,
+      "r": 985
+    },
+    "dockShare": 0.1,
+    "dockStatus": "ถูกต้อง! คำตอบข้อนี้ล็อกแล้ว",
+    "held": null,
+    "moreVisible": 0,
+    "small": [
+      {
+        "t": "",
+        "x": 434,
+        "y": 387,
+        "w": 13,
+        "h": 13,
+        "b": 400,
+        "r": 447
+      },
+      {
+        "t": "",
+        "x": 716,
+        "y": 387,
+        "w": 13,
+        "h": 13,
+        "b": 400,
+        "r": 729
+      },
+      {
+        "t": "",
+        "x": 434,
+        "y": 443,
+        "w": 13,
+        "h": 13,
+        "b": 456,
+        "r": 447
+      },
+      {
+        "t": "",
+        "x": 716,
+        "y": 443,
+        "w": 13,
+        "h": 13,
+        "b": 456,
+        "r": 729
+      },
+      {
+        "t": "",
+        "x": 434,
+        "y": 499,
+        "w": 13,
+        "h": 13,
+        "b": 512,
+        "r": 447
+      }
+    ]
+  },
+  "1366x768-en": {
+    "scored": {
+      "mark": "right",
+      "locked": true,
+      "score": null,
+      "scoreBox": null,
+      "marks": "",
+      "try": {
+        "x": 49,
+        "y": 501,
+        "w": 318,
+        "h": 124,
+        "b": 625,
+        "r": 367
+      }
+    },
+    "firstChoice": {
+      "top": 368,
+      "limit": 678,
+      "inFirstScreen": true,
+      "choices": [
+        416,
+        416,
+        472,
+        472,
+        528
+      ]
+    },
+    "nested": [],
+    "dockRows": 1,
+    "spill": 0,
+    "imgs": [],
+    "parts": {
+      "n": 4,
+      "heights": [
+        28,
+        28,
+        28,
+        28
+      ],
+      "last": 657,
+      "limit": 678,
+      "allShown": true
+    },
+    "cols": 2,
+    "picture": {
+      "w": 318,
+      "h": 238,
+      "col": 352
+    },
+    "empty": null,
+    "zoneBottoms": [
+      752,
+      752,
+      752
+    ],
+    "doc": {
+      "scrollW": 1366,
+      "vw": 1366,
+      "scrollH": 768,
+      "vh": 768
+    },
+    "bar": {
+      "x": 0,
+      "y": 0,
+      "w": 1147,
+      "h": 56,
+      "b": 56,
+      "r": 1147
+    },
+    "stepper": {
+      "x": 361,
+      "y": 4,
+      "w": 468,
+      "h": 48,
+      "b": 52,
+      "r": 830
+    },
+    "overlaps": [],
+    "stepNodes": 6,
+    "zones": [
+      {
+        "t": "Question reference",
+        "x": 32,
+        "y": 73,
+        "w": 352,
+        "h": 679,
+        "b": 752,
+        "r": 384
+      },
+      {
+        "t": "Your task",
+        "x": 400,
+        "y": 73,
+        "w": 586,
+        "h": 679,
+        "b": 752,
+        "r": 986
+      }
+    ],
+    "promptShown": {
+      "px": 151,
+      "of": 151,
+      "top": 209
+    },
+    "lines": [
+      {
+        "lang": "en",
+        "ff": "Nunito",
+        "lh": "27.9px",
+        "fs": "18px",
+        "display": "block"
+      },
+      {
+        "lang": "th",
+        "ff": "Nunito",
+        "lh": "30.6px",
+        "fs": "18px",
+        "display": "block"
+      }
+    ],
+    "choices": [
+      "Nunito",
+      "Nunito",
+      "Nunito",
+      "Nunito",
+      "Nunito"
+    ],
+    "dock": {
+      "x": 401,
+      "y": 679,
+      "w": 584,
+      "h": 72,
+      "b": 751,
+      "r": 985
+    },
+    "dockShare": 0.09,
+    "dockStatus": "Right! This answer is locked.",
+    "held": null,
+    "moreVisible": 0,
+    "small": [
+      {
+        "t": "",
+        "x": 434,
+        "y": 387,
+        "w": 13,
+        "h": 13,
+        "b": 400,
+        "r": 447
+      },
+      {
+        "t": "",
+        "x": 716,
+        "y": 387,
+        "w": 13,
+        "h": 13,
+        "b": 400,
+        "r": 729
+      },
+      {
+        "t": "",
+        "x": 434,
+        "y": 443,
+        "w": 13,
+        "h": 13,
+        "b": 456,
+        "r": 447
+      },
+      {
+        "t": "",
+        "x": 716,
+        "y": 443,
+        "w": 13,
+        "h": 13,
+        "b": 456,
+        "r": 729
+      },
+      {
+        "t": "",
+        "x": 434,
+        "y": 499,
+        "w": 13,
+        "h": 13,
+        "b": 512,
+        "r": 447
+      }
+    ]
+  }
+}

@@ -97,7 +97,8 @@ const measure = () => page.evaluate(() => {
 for (const v of VIEWS) {
   await page.setViewportSize({ width: v.w, height: v.h });
   await page.goto(`${BASE}/synthetic-hkico-test.html?lang=${v.lang}${process.env.QUERY ? `&${process.env.QUERY}` : ''}`);
-  await page.waitForTimeout(2500);
+  // WAIT=ms: a longer settle for the 3D stage (headless WebGL can paint after 2.5 s at 1920).
+  await page.waitForTimeout(Number(process.env.WAIT || 2500));
   if (STEP > 1) {
     const node = page.locator('.kit-step-node').nth(STEP - 1);
     if (await node.isVisible().catch(() => false)) await node.click();

@@ -1086,6 +1086,23 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 @media (min-width:1024px){
   .py-player[data-test][data-done]{padding-inline:32px}
 }
+/* The finished test's stage is the desert picture only. The Set 6/7 stage draws the desert trek inside the meadow scene frame,
+   whose sky padding and grass shadow (trace.css) showed as a 34 px blue band above the desert and a green line under it. */
+.py-player[data-test][data-done]>.py-scene{padding:0;background:none;box-shadow:none;border-radius:var(--radius-stage)}
+/* The picture fills the whole stage, as in the lesson stage (lessonFlow.css): the 4:3 box left paper bands above and under
+   the 3D desert (21 px each at 1440x900). One frame: the 3D layer drops its own edge and corners. */
+.py-player[data-test][data-done]>.py-scene>.py-scene-flat{height:100%;min-height:0}
+.py-player[data-test][data-done]>.py-scene .trek .trek-3d{grid-template:minmax(0,1fr)/minmax(0,1fr)}
+.py-player[data-test][data-done]>.py-scene .trek .trek-3d>.sprite-stage{width:100%;height:100%;min-height:0}
+.py-player[data-test][data-done]>.py-scene .trek .trek-3d .stage3d-sizer{height:100%}
+.py-player[data-test][data-done]>.py-scene .stage3d-layer{border:0;border-radius:0}
+/* From 1024 the stage starts on the score card's row (it sat one 16 px row gap lower, in row 3). Below 1600 the score card
+   takes 3/5 of the width: four chips a row at 1366, so "Start a new round" stays in the first screen at 1366x768 (with three
+   a row the 20 chips took 7 rows and the button ended at 774-780 px). The 1600 rule below keeps two even columns. */
+@media (min-width:1024px){
+  .py-player[data-test][data-done]{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  .py-player[data-test][data-done]>.py-scene{grid-row:2/span 2;align-self:start}
+}
 .py-player[data-test] .py-test-result .py-actions .trace-btn{min-height:48px}
 /* From 1600 the lesson grid has three columns and pins the stage to column 2, under the score card: a finished test keeps
    the two even columns it has from 1024, the score card left and the stage right. */
@@ -1099,4 +1116,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   /* Two chips a row on a phone: a tighter inside edge keeps "Question 10" on one line at 375. */
   .py-player[data-test] .py-test-marks .trace-btn{gap:6px;padding-inline:10px}
   .py-player[data-test] .py-test-chip-note{padding-inline-start:24px}
+  /* The 20 marks take 10 rows on a phone, so the main button (Start a new round / Mark my test) stays in the lower edge of
+     the screen as the action bar does in the lesson (it sat ~400 px under the first screen at 375x812). */
+  .py-player[data-test] .py-test-result .py-actions{position:sticky;bottom:0;z-index:2;margin-inline:-16px;margin-bottom:-16px;padding:12px 16px max(12px,env(safe-area-inset-bottom));border-top:1px solid var(--color-border);border-end-start-radius:var(--radius-card);border-end-end-radius:var(--radius-card);background:var(--color-surface)}
 }

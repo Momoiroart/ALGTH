@@ -120,3 +120,69 @@ Minor items left open (none blocks; listed for Relief):
 | 375x812-en | `docs/plan/pictures/mock/t1-lesson-phone.png` | `capture/scored/375x812-en-try.png` | "More below" fades over the Try-it text (by design, the zone scrolls). | no side scroll; bar overlaps 0; spill 0; mark none; locked false; dock 91 px, 2 row(s), 11%; Try box 317 wide; reference picture first, choices below (stacked layout, expected) | contact sheet (small) | 92 |
 | 390x844-th | `docs/plan/pictures/mock/t1-lesson-phone.png` | `capture/scored/390x844-th-try.png` | "More below" fades over the Try-it text (by design, the zone scrolls). | no side scroll; bar overlaps 0; spill 0; mark none; locked false; dock 92 px, 2 row(s), 11%; Try box 332 wide; reference picture first, choices below (stacked layout, expected) | contact sheet (small) | 92 |
 | 390x844-en | `docs/plan/pictures/mock/t1-lesson-phone.png` | `capture/scored/390x844-en-try.png` | "More below" fades over the Try-it text (by design, the zone scrolls). | no side scroll; bar overlaps 0; spill 0; mark none; locked false; dock 91 px, 2 row(s), 11%; Try box 332 wide; reference picture first, choices below (stacked layout, expected) | contact sheet (small) | 92 |
+
+
+## Round 2: Relief REVIEW 19 Nov 06:54, fixes 1-8 (self-score 19 Nov 08:45-09:10)
+
+- **Code:** branch `claude/set67-scored-1119`, WIP 8bd75b5a (fixes 1-8) plus the self-score fix commit on top (score page
+  stage and main button, below). Base 1ebe53cd.
+- **Live (synthetic) pictures:** `capture/shots-r2/`, only the views that changed in this round: done page with Set 7-style
+  unmarked questions 8 and 9 (`*-done-unmarked.png` desktop/tablet, `*-done-unmarked-phone.png` phones), Q2 right at 1366
+  (chip on one line), Q3 open on phones (dock rows), Q3 in a closed test, Q8 locked and not marked. Numbers in
+  `capture/shots-r2/measure-*.json`. The synthetic test has 20 questions with 8 and 9 unmarked, so its total is 18; the real
+  Set 7 is 16 questions, total 14 (Owner 06:41).
+- **How I opened them:** every picture below opened by me in this session. Desktop and tablet pictures through 60% copies
+  (the full-size file does not render in my viewer); phones at full size.
+- **Mock (pass mark):** `docs/plan/pictures/mock/t1-lesson.png` (desktop, tablet), `docs/plan/pictures/mock/t1-lesson-phone.png`
+  (phone). The score page has no mock of its own; it is held to the same workspace, stepper and card style.
+
+**Found and fixed during this self-score (not in Relief's list, all on the score page):**
+1. A 34 px blue band above the desert and a green line under it: the finished test drew the desert trek inside the meadow
+   scene frame (trace.css sky padding and grass shadow). Now the stage is the desert only, corners `--radius-stage`.
+2. The stage started 16 px lower than the score card (grid row 3 vs 2). Now both start at y 73 (measured 1920/1440/1366).
+3. The 3D picture was letterboxed in a 4:3 box (21 px paper bands at 1440x900). Now it fills the stage, as the lesson stage does.
+4. **Main button out of the first screen at 1366x768:** "Start a new round" ended at 774 (EN) / 780 (TH) px. Below 1600 the
+   score card now takes 3/5 of the width, four chips a row: the button ends at 676 / 689 px; page height 768 = no scroll.
+5. **Main button out of the first screen on phones:** it sat ~400 px below the fold. Now the action row sticks to the lower
+   edge: button 752-800 px at 375x812, 784-832 px at 390x844 (inside the lower 120 px), resting in the card at the end.
+
+**Result round 2: every view 90 or more, none below. Lowest: 90 (1366 and 1440 EN closed test: the closed line takes 3 lines
+in the dock, 104 px).**
+
+| View | Mock | Live | What is wrong (written first) | Measured | Opened | Score |
+|---|---|---|---|---|---|---|
+| done 1920x1080-th | `mock/t1-lesson.png` | `capture/shots-r2/1920x1080-th-done-unmarked.png` | Large empty paper under both columns (the page is short; nothing to fill it). | side 0; page 1080/1080; overlaps 0; spill 0; small 0; card and stage top 73; button bottom 689 | 60% copy | 92 |
+| done 1920x1080-en | `mock/t1-lesson.png` | `capture/shots-r2/1920x1080-en-done-unmarked.png` | Same empty paper under the columns. | side 0; page 1080/1080; overlaps 0; small 0; stage top = card top | 60% copy | 92 |
+| done 1440x900-th | `mock/t1-lesson.png` | `capture/shots-r2/1440x900-th-done-unmarked.png` | Nothing found. Stage narrower (2/5) than before; Pong whole. | side 0; page 900/900; small 0; 4 chips a row; button 689 | 60% copy | 94 |
+| done 1440x900-en | `mock/t1-lesson.png` | `capture/shots-r2/1440x900-en-done-unmarked.png` | Nothing found. | side 0; page 900/900; small 0; 4 chips a row | 60% copy | 94 |
+| done 1366x768-th | `mock/t1-lesson.png` | `capture/shots-r2/1366x768-th-done-unmarked.png` | Button close to the lower edge (79 px clear). | side 0; page 768/768; small 0; button bottom 689 | 60% copy | 93 |
+| done 1366x768-en | `mock/t1-lesson.png` | `capture/shots-r2/1366x768-en-done-unmarked.png` | Nothing found. | side 0; page 768/768; button bottom 676 | 60% copy | 94 |
+| done 768x1024-th | `mock/t1-lesson.png` | `capture/shots-r2/768x1024-th-done-unmarked.png` | Stage under the card is cut by the screen edge (it is below the card by design; page 1108). | side 0; 16 px gutters; button in first screen | 60% copy | 92 |
+| done 768x1024-en | `mock/t1-lesson.png` | `capture/shots-r2/768x1024-en-done-unmarked.png` | Same as TH. | side 0; page 1102/1024 | 60% copy | 92 |
+| done 375x812-th | `mock/t1-lesson-phone.png` | `capture/shots-r2/375x812-th-done-unmarked-phone.png` | The sticky bar covers half a chip row while scrolling (by design; the row scrolls clear). | side 0; button 752-800 of 812; small 0 | full size | 92 |
+| done 375x812-en | `mock/t1-lesson-phone.png` | `capture/shots-r2/375x812-en-done-unmarked-phone.png` | Same as TH. | side 0; button 752-800 of 812 | full size | 92 |
+| done 390x844-th | `mock/t1-lesson-phone.png` | `capture/shots-r2/390x844-th-done-unmarked-phone.png` | Same as 375. | side 0; button 784-832 of 844 | full size | 92 |
+| done 390x844-en | `mock/t1-lesson-phone.png` | `capture/shots-r2/390x844-en-done-unmarked-phone.png` | Same as 375. | side 0; button 784-832 of 844 | full size | 92 |
+| Q2 right 1366x768-th | `mock/t1-lesson.png` | `capture/shots-r2/1366x768-th-q2-right.png` | Nothing found; the right chip is one line (was 2 in EN round 1). | side 0; dock 73 px, 1 row; small 5 = radio dots inside 48 px cards | 60% copy | 93 |
+| Q2 right 1366x768-en | `mock/t1-lesson.png` | `capture/shots-r2/1366x768-en-q2-right.png` | Nothing found; "Right! This answer is locked." on one line. | dock 72 px, 1 row | 60% copy | 93 |
+| Q8 unmarked 1440x900-th | `mock/t1-lesson.png` | `capture/shots-r2/1440x900-th-q8-unmarked.png` | Choice C (the locked pick) is cut by "More below" until scrolled. | mark unmarked; locked; dock 73 px, 1 row; Pong: locked line, no right/wrong card | 60% copy | 92 |
+| Q8 unmarked 1440x900-en | `mock/t1-lesson.png` | `capture/shots-r2/1440x900-en-q8-unmarked.png` | Same; chip 2 lines. | dock 80 px, 1 row | 60% copy | 92 |
+| Q8 unmarked 390x844-th | `mock/t1-lesson-phone.png` | `capture/shots-r2/390x844-th-q8-unmarked.png` | Nothing found. | dock 99 px, 2 rows; icon + words | full size | 92 |
+| Q8 unmarked 390x844-en | `mock/t1-lesson-phone.png` | `capture/shots-r2/390x844-en-q8-unmarked.png` | Status takes 2 lines (dock 120 px, 14%). | dock 120 px, 2 rows | full size | 91 |
+| Q3 closed 1440x900-th | `mock/t1-lesson.png` | `capture/shots-r2/1440x900-th-q3-closed.png` | Closed line 2 lines in the dock. | mark closed; dock 80 px, 1 row; Pong closed line | 60% copy | 92 |
+| Q3 closed 1440x900-en | `mock/t1-lesson.png` | `capture/shots-r2/1440x900-en-q3-closed.png` | Closed line 3 lines in the dock (104 px). | dock 104 px, 1 row | 60% copy | 90 |
+| Q3 closed 1366x768-th | `mock/t1-lesson.png` | `capture/shots-r2/1366x768-th-q3-closed.png` | Closed line 3 lines; Pong shown as the flat desert (3D not painted at 2.5 s, capture timing). | dock 104 px, 1 row | 60% copy | 90 |
+| Q3 closed 1366x768-en | `mock/t1-lesson.png` | `capture/shots-r2/1366x768-en-q3-closed.png` | Closed line 3 lines (104 px, 13.5%). | dock 104 px, 1 row | 60% copy | 90 |
+| Q3 closed 390x844-th | `mock/t1-lesson-phone.png` | `capture/shots-r2/390x844-th-q3-closed.png` | Nothing found. | dock 121 px, 2 rows; lock icon + words | full size | 92 |
+| Q3 closed 390x844-en | `mock/t1-lesson-phone.png` | `capture/shots-r2/390x844-en-q3-closed.png` | Nothing found. | dock 120 px, 2 rows | full size | 92 |
+| Q3 open 375x812-th | `mock/t1-lesson-phone.png` | `capture/shots-r2/375x812-th-q3-open.png` | Nothing found. | dock 92 px, 2 rows (was 3 in EN round 1) | full size | 93 |
+| Q3 open 375x812-en | `mock/t1-lesson-phone.png` | `capture/shots-r2/375x812-en-q3-open.png` | Nothing found; hint, then Check / Back / Next on one row. | dock 91 px, 2 rows | full size | 93 |
+| Q3 open 390x844-th | `mock/t1-lesson-phone.png` | `capture/shots-r2/390x844-th-q3-open.png` | Nothing found. | dock 92 px, 2 rows | full size | 93 |
+| Q3 open 390x844-en | `mock/t1-lesson-phone.png` | `capture/shots-r2/390x844-en-q3-open.png` | Nothing found. | dock 91 px, 2 rows | full size | 93 |
+
+**Round 1 open notes, now closed:** 1 phone EN dock 3 rows -> 2 rows (91 px); 2 1366 EN chip wrap -> one line; 3 768 done
+gutter -> 16 px; 4 normal lesson done page at 1600+ -> **not checked**: the synthetic harness has no normal lesson, and a
+real done page needs a finished lesson on the shared demo DB (Relief's window). Asked in the HANDOFF.
+
+**Not run by me:** e2e, pgTAP, full vitest, db reset, key load, live 5176 walk. Superseded pictures kept, not used for
+scores: `capture/shots-r2/375x812-*-done-unmarked.png` and `390x844-*-done-unmarked.png` (before the phone bar).

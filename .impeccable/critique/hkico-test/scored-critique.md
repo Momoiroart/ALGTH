@@ -33,3 +33,32 @@ d0939ecb. Mode: Operate (a child doing a timed-feeling task); design file `desig
 
 ## Score
 Lowest view 90, most views 92-93 (rows in `scored-score-sheet.md`). Code checks: tsc 0, focused vitest 107/107, build 0.
+
+## Round 2 (Relief REVIEW 19 Nov 06:54 fixes 1-8; pictures `capture/shots-r2/`)
+
+### What works
+- **"Not marked" is said in words and an icon everywhere**, never colour alone: the score page chip "Question 8 / Not marked"
+  (ข้อที่ 8 / ไม่ตรวจ) with a slashed circle and an ink edge, the dock "Locked. This question is not marked, so it does not
+  count." and Pong's plain locked line with no right/wrong card. The total counts marked questions only (4/18 in the
+  synthetic 20-question set; Set 7 = 14).
+- **A closed test says so plainly** in the dock and on Pong's card ("This test is closed now, so no more answers can be
+  marked. Go back to your class."), with a lock icon; nothing stays stuck on "press once more".
+- **The score page now reads as one calm board:** desert stage on the same row as the card, no stray sky band or grass line,
+  four chips a row from 1024 to 1599, and the main button in the first screen at 1366x768 and on phones.
+
+### Problems, by priority
+1. **P3, closed line is long in English:** 3 lines in the dock at 1366 and 1440 (104 px). It fits on one control row. A
+   shorter EN line ("This test is closed. Go back to your class.") would save a line; the copy came from the fix list, so I
+   leave it for Relief's call.
+2. **P3, 1920 score page:** much empty paper under both columns (short content on a tall screen). No content to add without
+   inventing.
+3. **P3, phone sticky bar** covers half a chip row while scrolling; it clears at the end. Standard bottom-bar behaviour.
+4. **Not checked:** a normal lesson's done page at 1600+ (needs the demo DB).
+
+### Anti-patterns checked
+- Tokens only (layout test "uses tokens only for colour" passes); no new font, motion or hover-only action.
+- Sticky bar has a solid surface and a border, so chips never show through text.
+
+### Score
+Lowest view 90 (EN closed dock at 1366/1440), most 92-94 (`scored-score-sheet.md`, round 2). Code checks: tsc 0, build 0,
+focused vitest 7 files 173/174 with 1 load timeout, rerun alone 70/70; after the last CSS change 3 files 61/61.
