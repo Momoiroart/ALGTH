@@ -41,4 +41,6 @@ probe-clip.cjs and probe-done.cjs. "not checked" means not checked.
 
 | 31 | consistent kit controls | PASS after da6f2d5e: no home-made boxes left; time/day/length selects, counts and the meeting list are kit P4-j pieces (KIT_GATE PASS 01:06); counts have 44 px - / + named for their box | code + r8 pictures |
 
+| 32 | focus-not-obscured on step 2 (phones) + error summary link | PASS after 40bcc7e0: late / pasttime after Next and after the footer count button: box + words above the footer and focused, 32/32 (375, 390, 110%, 1440; TH+EN) | probe-step2problem.cjs |
+
 Open items for Relief: rows 5 (full keyboard walk), 22 (live reduced-motion), 26, 27 (text-only zoom), 28.

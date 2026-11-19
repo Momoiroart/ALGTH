@@ -16,3 +16,4 @@ Old = master's admin-v2 class wizard (home-made cw-* pieces). New = gpt/t1-p4-fi
 | 10 | A schedule that makes no meetings (e.g. 22:00, 2 a day) | silent until Next | reason in red, time box marked, "1 thing to fix" at once | 08302597 |
 | 11 | Schedule step footer (laptops) | "All set for the next step." | "All set: 4 meetings from Mon 23 Nov" (phones keep the short words) | 08302597, bd6bdf54 |
 | 12 | Start time, counts, flexible rows, The meetings | home-made boxes and a plain list | kit SelectField (chevron), NumberField with - / +, MeetingList table (Day / Starts / Length) | da6f2d5e, 46fb3cae |
+| 13 | Footer problem count + Next with a problem | plain words; Next focused the first problem, which could stay under the footer on phones | the count is an underlined button that goes to the first problem; Next brings the box and its words above the footer on every size | 40bcc7e0 |

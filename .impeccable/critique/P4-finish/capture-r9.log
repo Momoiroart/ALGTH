@@ -1,0 +1,3 @@
+POSTs reaching the server (read RPCs; Create and parent registrations are answered in the browser): ["POST /rest/v1/rpc/platform_health","POST /rest/v1/rpc/my_fee_access","POST /rest/v1/rpc/get_teaching_context","POST /rest/v1/rpc/staff_password_pending","POST /rest/v1/rpc/class_meeting_dates","POST /rest/v1/rpc/get_calendar_sessions"]
+done buttons disabled at 600 ms: none
+views 240 pictures 176
