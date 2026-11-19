@@ -113,6 +113,8 @@
 .admin-v2 .cw-plan { min-width: 0; }
 .admin-v2 .cw-plan .kit-wz-meetings { max-width: none; padding: 18px; background: var(--color-background); }
 .admin-v2 .cw-plan .kit-wz-title { margin: 0 0 4px; }
+/* Column names at body size: staff reading text is never under 16 px here (capture r8 found the kit's 14 px heads). */
+.admin-v2 .cw-plan .kit-wz-meet-table th { font-size: var(--type-body); }
 .admin-v2 .cw-plan-line { display: grid; }
 .admin-v2 .cw-plan-line strong { font-size: var(--type-h2); line-height: 1.35; }
 .admin-v2 .cw-plan-line > span { color: var(--color-muted); font-weight: 400; }
