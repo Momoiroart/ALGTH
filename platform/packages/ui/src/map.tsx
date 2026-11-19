@@ -268,6 +268,18 @@ export function shortStops(signs: readonly MapSign[], order: readonly string[], 
     slots.sort((p, q) => Math.hypot(p.shiftX ?? 0, p.lift) - Math.hypot(q.shiftX ?? 0, q.lift));
     short.set(sign.id, spots.find(clearOf) ?? slots.find(clearOf) ?? { align: sign.align, lift: 0, pin: true });
   }
+  // Last: a sign that still meets another (a crowded phone stage, seven courses at 360-375) takes the nearest spot anywhere
+  // on the stage that meets no sign, keeping its name (or its pin); its post is not drawn when moved (map.css data-shifted).
+  // Never the circled or current sign: they keep their place and the others move round them.
+  if (Number.isFinite(width) && Number.isFinite(height)) for (let round = 0; round < 2; round++) for (const sign of [...ranked].reverse()) {
+    if (order.includes(sign.id) || !ranked.some(other => other !== sign && hits(sign, taken(sign), other, taken(other)))) continue;
+    const pin = short.get(sign.id)?.pin, w = pin ? sign.pinWidth ?? PIN_WIDTH : sign.shortWidth, spots: ShortStop[] = [];
+    for (let bottom = sign.shortHeight; bottom <= height; bottom += 6) for (let left = 0; left + w <= width; left += 6)
+      spots.push({ align: 50, lift: sign.full.bottom - bottom, shiftX: left + w / 2 - sign.tail, ...(pin ? { pin } : {}) });
+    spots.sort((p, q) => Math.hypot(p.shiftX ?? 0, p.lift) - Math.hypot(q.shiftX ?? 0, q.lift));
+    const free = spots.find(spot => inside(pieces(sign, spot).box) && ranked.every(other => other === sign || !hits(sign, pieces(sign, spot), other, taken(other))));
+    if (free) short.set(sign.id, free);
+  }
   return short;
 }
 const rank = (order: readonly string[], id: string) => { const at = order.indexOf(id); return at < 0 ? order.length : at; };
