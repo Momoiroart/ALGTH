@@ -20,7 +20,7 @@ def judge(state, lang, size):
     if state in ('weekly', 'oneday', 'intensive', 'flexible'):
         if size in LAPTOP_SHORT: return ('window shows mode cards + footer; fields one scroll below; footer names count + first day (bd6bdf54)' + ('; mode titles wrap 2 lines' if th or size != '1366x657' else ''), 90)
         if wide: return ('whole step in the 1480 cap; small at 2560 100%', 91 if size == '2560' else 92)
-        if phone: return ('single column; footer keeps the plain ready words (bd6bdf54, probe-foot 16/16)' + ('; Flexible slot remove button alone on its row' if state == 'flexible' else ''), 90 if state == 'flexible' else 91)
+        if phone: return ('single column; footer keeps the plain ready words (probe-foot 16/16); kit SelectField/NumberField/MeetingList' + ('; Flexible slot remove button alone on its row' if state == 'flexible' else ''), 90 if state == 'flexible' else 91)
         if size == '768': return ('2x2 mode cards; long page', 91)
         return ('richer than T (4 modes, meeting list beside the fields); lower fields one scroll below at 1440/1366', 91 if size in ('1440', '1366') else 92)
     if state == 'dayoff-saved':
@@ -57,8 +57,8 @@ rows.sort(key=lambda x: (order.index(x[0]), x[2], x[1]))
 low = min(x[6] for x in rows)
 with open(os.path.join(HERE, 'score-sheet.md'), 'w', encoding='utf8') as f:
     f.write('# P4 + P4·B class setup wizard — GPT self-score sheet (rule 11 / rule 25 gate 1)\n\n')
-    f.write('Branch gpt/t1-p4-finish-1119 @ bd6bdf54. Pictures: capture r7 (shots/, 234 views measured, 162 pictured). Mocks: W = w11-wizard (step 1, problem), T = t1-wizard (steps 2-4, done). Both mocks opened.\n')
-    f.write('Opening: every state was opened as grids (grids/) on r3-r7; views whose code changed after they were opened were re-opened on r6/r7 (weekly, oneday, intensive, flexible, dayoff-saved, late, pasttime, teacher, confirm, done). r6 -> r7 pixel diff (changed-r7.txt): the only changes outside step 2 are hover looks under the capture pointer, the done badge motion and the pasttime date (clock), checked by side-by-side crops.\n')
+    f.write('Branch gpt/t1-p4-finish-1119 @ 46fb3cae (kit P4-j fields in). Pictures: capture r8 (shots/, 234 views measured, 162 pictured). Mocks: W = w11-wizard (step 1, problem), T = t1-wizard (steps 2-4, done). Both mocks opened.\n')
+    f.write('Opening: every state was opened as grids (grids/) on r3-r8 (step 2 states re-opened on r8 after the P4-j swap); views whose code changed after they were opened were re-opened on r6/r7 (weekly, oneday, intensive, flexible, dayoff-saved, late, pasttime, teacher, confirm, done). r6 -> r7 pixel diff (changed-r7.txt): the only changes outside step 2 are hover looks under the capture pointer, the done badge motion and the pasttime date (clock), checked by side-by-side crops.\n')
     f.write(f'Measured on all 234 views: sideways scroll 0, targets <44 px 0, text contrast min 5.29, box edge min 3.37, reading text <16 px 0, Thai low line height 0, rail visible 234/234. Lowest score {low}. No averaging.\n\n')
     f.write('| Screen | Size | Lang | Mock picture | Live picture | What is wrong (written first) | Score /100 |\n|---|---|---|---|---|---|---|\n')
     for x in rows: f.write(f'| {x[0]} | {x[1]} | {x[2]} | {x[3]} | {x[4]} | {x[5]} | {x[6]} |\n')

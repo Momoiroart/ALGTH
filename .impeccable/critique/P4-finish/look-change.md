@@ -15,3 +15,4 @@ Old = master's admin-v2 class wizard (home-made cw-* pieces). New = gpt/t1-p4-fi
 | 9 | Thai day-off placeholder | "เลือกวันที่" (same as its button) | "ยังไม่ได้เลือกวันที่" | 99d9415c |
 | 10 | A schedule that makes no meetings (e.g. 22:00, 2 a day) | silent until Next | reason in red, time box marked, "1 thing to fix" at once | 08302597 |
 | 11 | Schedule step footer (laptops) | "All set for the next step." | "All set: 4 meetings from Mon 23 Nov" (phones keep the short words) | 08302597, bd6bdf54 |
+| 12 | Start time, counts, flexible rows, The meetings | home-made boxes and a plain list | kit SelectField (chevron), NumberField with - / +, MeetingList table (Day / Starts / Length) | da6f2d5e, 46fb3cae |

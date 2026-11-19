@@ -91,3 +91,11 @@ Format: state lang size | mock | what is wrong (first) | score
 - confirm en+th all sizes incl. full + phone (r7): summary, pay, clash, Create; Thai schedule lines wrap clean. | 91-93
 - done en+th all sizes (r7): "Class created" + Add pupils primary + Open the class + Set up another class; all rail cells done; thin at wide sizes. | 90
 - r6 -> r7 diff (changed-r7.txt, 147 pictures): step 2 states = the footer words (expected); elsewhere hover under the pointer (Change button, card edge, room chip), the done badge motion, and pasttime (pinned clock, date 20 Nov); r6/r7 crops opened for confirm 375, dayoff th 375, teacher th 768.
+## r8 (head 46fb3cae) — kit P4-j fields in (Relief REQUEST 01:06)
+- Gate b0ecf2fd merged in (115e0595). Start time + flexible rows = kit SelectField, counts = kit NumberField (- / +), The meetings = kit MeetingList (Day | Starts | Length). Interim KitBox gone.
+- r8 first run: 108 views flagged reading text 14 px = the kit MeetingList column heads; set to body size in the wizard (46fb3cae); re-capture: 0 flags, contrast min 5.29, edge 3.37.
+- weekly en 3840tv/2560/1920/1440, th 1366/1366x657/1280x609/1536x753, en 390/375 (r8): number box with - / +, meetings table under the count line, footer plan words; nothing cut. | as r7 (90-93)
+- flexible en full 1440/z110/375 (r8): row selects with kit chevron; phone rows stack Day / Start time / Length then remove. | 90-92
+- late th full 1440/z110/375 (r8): reason now ALSO under the 22:00 box (the cause) and in The meetings; footer "1 thing to fix". Critique A P1 item 3 closed further. | 92 / 91 / 91
+- pasttime en 1440/z110 (r8): time box marked, words under it, meetings table shows the 06:00 row. | 92 / 91
+- intensive th 1440/z110 (r8): count 5 with - / +, 10 meetings table. | 92 / 90

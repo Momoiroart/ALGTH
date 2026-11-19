@@ -39,4 +39,6 @@ probe-clip.cjs and probe-done.cjs. "not checked" means not checked.
 | 29 | error-prevention / inline-validation (a plan that makes no meetings) | PASS after 08302597: 22:00 with 2 a day shows the reason in red, the marked time box and "1 thing to fix" at once, before Next (was silent until Next) | unit test + late pictures |
 | 30 | fixed-element-offset / content-priority (short laptops) | PASS after bd6bdf54: the schedule footer names count + first day on laptops ("All set: 4 meetings from Mon 23 Nov"), so 1366x657 at 110% shows the plan while the boxes sit below; the footer is never taller than step 3 (16/16 views, TH+EN, 375 to 1536x753); phones keep the plain ready words | probe-foot.cjs |
 
+| 31 | consistent kit controls | PASS after da6f2d5e: no home-made boxes left; time/day/length selects, counts and the meeting list are kit P4-j pieces (KIT_GATE PASS 01:06); counts have 44 px - / + named for their box | code + r8 pictures |
+
 Open items for Relief: rows 5 (full keyboard walk), 22 (live reduced-motion), 26, 27 (text-only zoom), 28.
