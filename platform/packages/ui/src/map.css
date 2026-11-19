@@ -15,6 +15,11 @@
 .kit-map-heading { display: grid; gap: 2px; min-width: 0; }
 .kit-map-title { margin: 0; font-family: var(--font-display); font-size: var(--type-h2); font-weight: 800; line-height: 1.35; }
 .kit-map-hint { margin: 0; color: var(--color-muted); font-family: var(--font-body); font-size: var(--type-body); font-weight: 600; line-height: 1.6; }
+/* A phone-wide map (under 400 px): the hint is read out but not shown, so the stage keeps its line or two. The Set off bar
+   still says what to do next (MAP, Relief 20 Nov 03:57: seven course signs on a 375 sea). */
+@container kit-map (max-width: 399px) {
+  .kit-map[data-size=fit] .kit-map-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 .kit-map-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-left: auto; font-family: var(--font-body); font-size: var(--type-body); line-height: 1.5; }
 
 /* The stage: the app's picture fills it (.kit-map-fill), the trail, the marker and the signs stand on it. */

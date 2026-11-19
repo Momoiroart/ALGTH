@@ -317,6 +317,9 @@
 .app-frame>.app-body:has(>main[data-learner])>.app-navigation a{padding:4px 0;gap:2px;min-width:min-content}
 .app-frame>.app-body:has(>main[data-learner])>.app-navigation a>span{max-width:100%;text-wrap:balance}
 .app-frame:not(.workspace)>.app-body>main[data-learner].app-content{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+/* The course map's page: its heading starts at the content's own top padding, so the map's stage keeps those 24px
+   (MAP, Relief 20 Nov 03:57: seven course signs on a 375 sea). */
+.student-home:has(.kit-map)>.section-heading:first-child{margin-top:0}
 }
 /* Under 360 "Schedule" fills its whole tab, so the tabs sit 6px apart and its label keeps clear of "World" (Relief 13 Nov
    10:37: 7.9px, read as one phrase at 320). The other tabs give up the 4px each. */
