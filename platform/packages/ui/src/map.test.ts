@@ -18,6 +18,8 @@ describe('MapFrame', () => {
     expect(html(MapFrame, { title: 'Map', stage: '', size: 'flow' })).toContain('data-size="flow"');
     expect(css).toContain('.kit-map[data-size=fit] > .kit-map-stage { flex: none; height: clamp(180px, var(--kit-map-room, 56dvh), 820px); }');
     expect(css).toContain('.kit-map[data-size=flow] > .kit-map-stage { flex: none; height: clamp(320px, 46vw, 560px); }');
+    // A phone-wide fit map reads its hint out but does not draw it: the stage keeps that room (MAP 20 Nov, seven signs at 375).
+    expect(css).toMatch(/@container kit-map \(max-width: 399px\) \{\s*\.kit-map\[data-size=fit\] \.kit-map-hint \{ position: absolute; width: 1px; height: 1px;[^}]*clip-path: inset\(50%\)/);
   });
   it('works out the room: screen, less where the frame starts, less its parts above the fold, less the gutter', () => {
     // 900 px screen, frame starts at 120, frame 1000 tall with a 500 stage and 200 of tools and cards, 24 gutter: 900-120-300-24.
@@ -118,6 +120,40 @@ describe('MapStop', () => {
     });
     const meet = boxes.flatMap((p, i) => boxes.slice(i + 1).filter(q => p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom));
     expect(meet).toEqual([]);
+    // And none touches the stage's top edge: the circled sign's ring sits outside its box (MAP 20 Nov, 390).
+    expect(boxes.every(box => box.top >= 6)).toBe(true);
+  });
+  it('packs a crowded phone stage again when one sign at a time leaves one with no room (MAP 20 Nov, 360 TH desert)', () => {
+    // Five named signs (the desert's widths at 360 TH) on a 328 x 243 stage, the first circled. Sign by sign, four of them
+    // met; packed again from an empty stage, none does, and the circled one keeps its place.
+    const tails = [[175, 121], [184, 121], [176, 192], [239, 121], [135, 206]], widths = [95, 134, 107, 104, 124];
+    const signs = tails.map(([tail, bottom], i) => ({ id: `s${i}`, full: { left: tail! - widths[i]! / 2 - 30, right: tail! + widths[i]! / 2 + 30, top: bottom! - 70, bottom: bottom! }, tail: tail!, align: 50, shortWidth: widths[i]!, shortHeight: 48 }));
+    const out = shortStops(signs, ['s0'], { width: 328, height: 243 });
+    const boxes = signs.map(sign => {
+      const spot = out.get(sign.id); if (!spot) return sign.full;
+      const left = sign.tail - sign.shortWidth * spot.align / 100 + (spot.shiftX ?? 0);
+      return { left, right: left + sign.shortWidth, top: sign.full.bottom - sign.shortHeight - spot.lift, bottom: sign.full.bottom - spot.lift };
+    });
+    expect(boxes.flatMap((p, i) => boxes.slice(i + 1).filter(q => p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom))).toEqual([]);
+    expect(boxes.every(box => box.left >= 0 && box.right <= 328 && box.top >= 6 && box.bottom <= 243)).toBe(true);
+    expect([...out.values()].some(spot => spot.pin)).toBe(false);
+  });
+  it('the circled and the current sign never stay on top of each other: the current one moves, the circled one stays', () => {
+    const at = (id: string, tail: number, top: number) => ({ id, full: { left: tail - 70, right: tail + 70, top, bottom: top + 48 }, tail, align: 50, shortWidth: 120, shortHeight: 48 });
+    // Both islands under one spot, and every other spot near them taken by islands no sign may cover.
+    const circled = at('circled', 160, 120), current = at('current', 170, 124);
+    const keep = [{ id: 'x', box: { left: 0, right: 328, top: 0, bottom: 110 } }];
+    const out = shortStops([circled, current], ['circled', 'current'], { width: 328, height: 250, keep });
+    const box = (sign: typeof circled) => { const spot = out.get(sign.id); if (!spot) return sign.full; const left = sign.tail - sign.shortWidth * spot.align / 100 + (spot.shiftX ?? 0); return { left, right: left + sign.shortWidth, top: sign.full.bottom - sign.shortHeight - spot.lift, bottom: sign.full.bottom - spot.lift }; };
+    const [p, q] = [box(circled), box(current)];
+    expect(p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom).toBe(false);
+    expect(out.get('circled')?.shiftX).toBeUndefined();
+  });
+  it('a sign against the top of a measured stage moves down clear of the edge, keeping its name', () => {
+    const top = { id: 'top', full: { left: 50, right: 250, top: 2, bottom: 50 }, tail: 150, align: 50, shortWidth: 160, shortHeight: 48 };
+    const spot = shortStops([top], [], { width: 343, height: 200 }).get('top')!;
+    expect(spot.pin).toBeUndefined();
+    expect(top.full.bottom - top.shortHeight - spot.lift).toBeGreaterThanOrEqual(6);
   });
   it('a sign the caller lets pin stands as a pin only when it still meets another; never the circled one (Relief 02:30 A)', () => {
     // Two islands on top of each other in a tiny stage: no named spot clears them.

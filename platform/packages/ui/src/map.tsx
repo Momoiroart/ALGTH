@@ -176,7 +176,8 @@ export function shortStops(signs: readonly MapSign[], order: readonly string[], 
   const hits = (one: MapSign, a: ReturnType<typeof pieces>, two: MapSign, b: ReturnType<typeof pieces>) => meets(a.box, b.box, gap)
     || (a.post !== undefined && !over(two, one) && meets(a.post, b.box, gap)) || (b.post !== undefined && !over(one, two) && meets(a.box, b.post, gap));
   const taken = (sign: MapSign) => pieces(sign, short.get(sign.id));
-  const inside = (box: SignBox) => box.left >= 0 && box.right <= width && box.top >= 0 && box.bottom <= height;
+  // `gap` px under the stage's top edge too: the circled sign's ring sits outside its box and was cut there (MAP 20 Nov, 390).
+  const inside = (box: SignBox) => box.left >= 0 && box.right <= width && box.top >= (Number.isFinite(height) ? gap : 0) && box.bottom <= height;
   const blocks = (sign: MapSign, spot: ShortStop | undefined, other: MapSign) => other !== sign && hits(sign, pieces(sign, spot), other, taken(other));
   // Selection changes priority, never permission to cover another island.
   const covers = (sign: MapSign, spot: ShortStop | undefined) =>
@@ -226,7 +227,11 @@ export function shortStops(signs: readonly MapSign[], order: readonly string[], 
     // Last before giving up: a named slot that covers part of another island but no sign (a short phone stage, MAP r3 375:
     // a sign over an island still reads; a sign over a sign does not).
     const clearOfSigns = (spot: ShortStop) => inside(pieces(sign, spot).box) && others.every(other => !blocks(sign, spot, other));
-    const freeSlot = slots.find(spot => inside(pieces(sign, spot).box) && fits(sign, spot, others)) ?? slots.find(clearOfSigns);
+    // A slot clear of every island wins only while it is about as near as one that covers part of an island: a name 400 px
+    // from its island (MAP 20 Nov, 768 sea: HKICO Blockly at the stage's foot) reads worse than one over a neighbour's edge.
+    const away = (spot?: ShortStop) => spot ? Math.hypot(spot.shiftX ?? 0, spot.lift) : Infinity;
+    const clearSlot = slots.find(spot => inside(pieces(sign, spot).box) && fits(sign, spot, others)), nearSlot = slots.find(clearOfSigns);
+    const freeSlot = away(clearSlot) <= away(nearSlot) + 2 * (sign.shortHeight + gap) ? clearSlot : nearSlot;
     // An impossible stage must be enlarged by its caller; never hide the place to disguise that layout defect.
     short.set(sign.id, freeSlot ?? { align: sign.align, lift: 0 });
   };
@@ -279,6 +284,32 @@ export function shortStops(signs: readonly MapSign[], order: readonly string[], 
     spots.sort((p, q) => Math.hypot(p.shiftX ?? 0, p.lift) - Math.hypot(q.shiftX ?? 0, q.lift));
     const free = spots.find(spot => inside(pieces(sign, spot).box) && ranked.every(other => other === sign || !hits(sign, pieces(sign, spot), other, taken(other))));
     if (free) short.set(sign.id, free);
+  }
+  // Still meeting: one sign at a time found no room because the others stand where they first landed (MAP 20 Nov, 360 TH
+  // desert: five named signs in a 328 x 243 stage, room for all of them packed, none for the last one). Pack again from an
+  // empty stage: the circled and current signs where they are, then every other sign, widest first, at its nearest free
+  // spot; failing that, rows from the top, each sign at the first free spot. The first packing where none meets wins.
+  const still = () => ranked.some((one, index) => ranked.slice(index + 1).some(two => hits(one, taken(one), two, taken(two))));
+  if (Number.isFinite(width) && Number.isFinite(height) && still()) {
+    const kept = new Map(short), fixed = ranked.filter(sign => order.includes(sign.id));
+    const wide = ranked.filter(sign => !order.includes(sign.id)).sort((a, b) => b.shortWidth - a.shortWidth);
+    const spotsFor = (sign: MapSign, nearest: boolean) => {
+      const pin = kept.get(sign.id)?.pin, w = pin ? sign.pinWidth ?? PIN_WIDTH : sign.shortWidth, spots: ShortStop[] = [];
+      for (let bottom = sign.shortHeight; bottom <= height; bottom += 6) for (let left = 0; left + w <= width; left += 6)
+        spots.push({ align: 50, lift: sign.full.bottom - bottom, shiftX: left + w / 2 - sign.tail, ...(pin ? { pin } : {}) });
+      return nearest ? spots.sort((p, q) => Math.hypot(p.shiftX ?? 0, p.lift) - Math.hypot(q.shiftX ?? 0, q.lift)) : spots;
+    };
+    for (const nearest of [true, false]) {
+      short.clear(); kept.forEach((spot, id) => short.set(id, spot));
+      const placed = [...fixed];
+      const packed = wide.every(sign => {
+        const free = spotsFor(sign, nearest).find(spot => inside(pieces(sign, spot).box) && placed.every(other => !hits(sign, pieces(sign, spot), other, taken(other))));
+        if (!free) return false;
+        short.set(sign.id, free); placed.push(sign); return true;
+      });
+      if (packed && !still()) return short;
+    }
+    short.clear(); kept.forEach((spot, id) => short.set(id, spot));
   }
   return short;
 }
