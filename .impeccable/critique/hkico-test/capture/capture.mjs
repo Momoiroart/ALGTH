@@ -107,6 +107,12 @@ for (const v of VIEWS) {
   }
   // TRY=1: bring the Try-it playground (under the picture) into view for its own picture.
   if (process.env.TRY) { await page.locator('[data-testid=test-try]').scrollIntoViewIfNeeded().catch(() => undefined); await page.waitForTimeout(1500); }
+  // PICK=1: pick the first choice and press Check (the closed test: ?shut=1 refuses that check).
+  if (process.env.PICK) {
+    await page.locator('.lf-answer label:visible').first().click();
+    await page.locator('[data-testid=question-check]:visible').first().click(); await page.waitForTimeout(1200);
+    await page.locator('[data-mark=closed]').first().scrollIntoViewIfNeeded().catch(() => undefined); await page.waitForTimeout(400);
+  }
   const m = await measure();
   const tag = `${STEP > 1 ? `-q${STEP}` : ''}${process.env.TAG ? `-${process.env.TAG}` : ''}`;
   await page.screenshot({ path: `${OUT}/${v.name}${tag}.png` });

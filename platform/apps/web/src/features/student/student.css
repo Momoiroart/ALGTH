@@ -330,4 +330,6 @@
 .restricted-card p{margin:0;max-width:44ch;font-size:17px;line-height:1.6}
 .restricted-card p:lang(th),:lang(th) .restricted-card p{line-height:1.7;letter-spacing:normal}
 .restricted-card .restricted-back{margin-top:8px}
-@media(max-width:639px){.restricted-card{padding:28px 20px}.restricted-card .restricted-back{width:100%;justify-content:center}}
+.restricted-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin-top:8px}
+.restricted-actions .restricted-back{margin-top:0}
+@media(max-width:639px){.restricted-card{padding:28px 20px}.restricted-card .restricted-back,.restricted-actions,.restricted-actions .lf-btn{width:100%;justify-content:center}.restricted-actions{flex-direction:column}}

@@ -10,7 +10,9 @@ create table public.restricted_test_keys (
  -- A key marks only the content it was written for; new content needs new keys.
  content_version text not null check(content_version ~ '^[A-Za-z0-9][A-Za-z0-9._-]{0,79}$'),
  step integer not null check(step between 1 and 100),
- right_id text not null check(right_id ~ '^[a-e]$'),
+ -- Null = the question is shown and locked like the others but never marked and not counted in the total
+ -- (OWNER APPROVAL 2026-11-19 06:41: Set 7 Q8 and Q9 "Leave unmarked").
+ right_id text check(right_id is null or right_id ~ '^[a-e]$'),
  primary key(lesson_id,content_version,step),
  foreign key(org_id,lesson_id) references public.lessons(org_id,id) on delete cascade
 );
@@ -37,7 +39,8 @@ create table public.restricted_test_answers (
  round integer not null,
  step integer not null check(step between 1 and 100),
  choice text not null check(choice ~ '^[a-e]$'),
- correct boolean not null,
+ -- Null on an unmarked question: the choice is locked, but it is neither right nor wrong.
+ correct boolean,
  answered_at timestamptz not null default now(),
  -- One answer per question per round: the first locked choice wins.
  primary key(student_id,lesson_id,round,step),
@@ -78,11 +81,23 @@ returns public.restricted_lesson_scopes language sql stable security definer set
 $$;
 revoke all on function public.restricted_test_scope(uuid,uuid) from public,anon,authenticated;
 
+-- The number of marked questions (a key row with a right choice): every round total counts only these.
+create function public.restricted_test_marked(p_lesson_id uuid,p_content_version text)
+returns integer language sql stable security definer set search_path=pg_catalog as $$
+ select count(*)::int from public.restricted_test_keys
+  where lesson_id=p_lesson_id and content_version=p_content_version and right_id is not null
+$$;
+revoke all on function public.restricted_test_marked(uuid,text) from public,anon,authenticated;
+
 -- Shared state shape. Never returns a right choice: only the student's own locked choices and right/wrong.
+-- total = marked questions; questions = every key row (marked or not); unmarked = the steps never marked.
 create function public.restricted_test_state(p_student uuid,p_lesson_id uuid,p_content_version text)
 returns jsonb language sql stable security definer set search_path=pg_catalog as $$
- with k as (select count(*)::int n from public.restricted_test_keys
-            where lesson_id=p_lesson_id and content_version=p_content_version),
+ with k as (select public.restricted_test_marked(p_lesson_id,p_content_version) n,
+             (select count(*)::int from public.restricted_test_keys
+              where lesson_id=p_lesson_id and content_version=p_content_version) q,
+             (select coalesce(jsonb_agg(step order by step),'[]'::jsonb) from public.restricted_test_keys
+              where lesson_id=p_lesson_id and content_version=p_content_version and right_id is null) u),
  r as (select * from public.restricted_test_rounds
        where student_id=p_student and lesson_id=p_lesson_id and content_version=p_content_version
        order by round desc limit 1)
@@ -91,6 +106,8 @@ returns jsonb language sql stable security definer set search_path=pg_catalog as
   'finished',coalesce((select finished_at is not null from r),false),
   'score',(select score from r),
   'total',coalesce((select total from r),(select n from k)),
+  'questions',(select q from k),
+  'unmarked',(select u from k),
   'best',(select max(score) from public.restricted_test_rounds
           where student_id=p_student and lesson_id=p_lesson_id and content_version=p_content_version
             and finished_at is not null),
@@ -114,6 +131,8 @@ declare s public.restricted_lesson_scopes;right_choice text;r public.restricted_
  s:=public.restricted_test_scope(p_class_id,p_lesson_id);
  if s.id is null then raise exception 'Test not open' using errcode='42501';end if;
  if p_choice is null or p_choice !~ '^[a-e]$' then raise exception 'Invalid choice' using errcode='22023';end if;
+ -- No key row = not a question of this test. A row with a null right choice is an unmarked question: it locks,
+ -- and its correct stays null.
  select k.right_id into right_choice from public.restricted_test_keys k
   where k.lesson_id=s.lesson_id and k.content_version=s.content_version and k.step=p_step;
  if not found then raise exception 'Unknown step' using errcode='22023';end if;
@@ -123,7 +142,7 @@ declare s public.restricted_lesson_scopes;right_choice text;r public.restricted_
   order by round desc limit 1;
  if not found then
   -- The first check opens round 1 (or the next number after rounds on older content).
-  select count(*)::int into n_keys from public.restricted_test_keys where lesson_id=s.lesson_id and content_version=s.content_version;
+  n_keys:=public.restricted_test_marked(s.lesson_id,s.content_version);
   insert into public.restricted_test_rounds(org_id,student_id,lesson_id,content_version,round,total)
    values(s.org_id,auth.uid(),s.lesson_id,s.content_version,
     coalesce((select max(x.round) from public.restricted_test_rounds x where x.student_id=auth.uid() and x.lesson_id=s.lesson_id),0)+1,n_keys)
@@ -131,7 +150,7 @@ declare s public.restricted_lesson_scopes;right_choice text;r public.restricted_
  end if;
  if r.finished_at is not null then raise exception 'Round finished' using errcode='22023';end if;
  insert into public.restricted_test_answers(student_id,lesson_id,round,step,choice,correct)
-  values(auth.uid(),s.lesson_id,r.round,p_step,p_choice,p_choice=right_choice)
+  values(auth.uid(),s.lesson_id,r.round,p_step,p_choice,case when right_choice is null then null else p_choice=right_choice end)
   on conflict(student_id,lesson_id,round,step) do nothing;
  select * into a from public.restricted_test_answers
   where student_id=auth.uid() and lesson_id=s.lesson_id and round=r.round and step=p_step;
@@ -144,7 +163,7 @@ returns jsonb language plpgsql security definer set search_path=pg_catalog as $$
 declare s public.restricted_lesson_scopes;r public.restricted_test_rounds;has_round boolean;n_keys int;begin
  s:=public.restricted_test_scope(p_class_id,p_lesson_id);
  if s.id is null then raise exception 'Test not open' using errcode='42501';end if;
- select count(*)::int into n_keys from public.restricted_test_keys where lesson_id=s.lesson_id and content_version=s.content_version;
+ n_keys:=public.restricted_test_marked(s.lesson_id,s.content_version);
  if n_keys=0 then raise exception 'Test not marked' using errcode='22023';end if;
  perform pg_advisory_xact_lock(hashtextextended(auth.uid()::text||':'||s.lesson_id::text,0));
  select * into r from public.restricted_test_rounds
@@ -178,7 +197,7 @@ declare s public.restricted_lesson_scopes;r public.restricted_test_rounds;n_keys
   order by round desc limit 1;
  -- A new round opens only after the last one is finished; an open round is returned as it is.
  if found and r.finished_at is not null then
-  select count(*)::int into n_keys from public.restricted_test_keys where lesson_id=s.lesson_id and content_version=s.content_version;
+  n_keys:=public.restricted_test_marked(s.lesson_id,s.content_version);
   insert into public.restricted_test_rounds(org_id,student_id,lesson_id,content_version,round,total)
    values(s.org_id,auth.uid(),s.lesson_id,s.content_version,
     (select max(x.round) from public.restricted_test_rounds x where x.student_id=auth.uid() and x.lesson_id=s.lesson_id)+1,n_keys);

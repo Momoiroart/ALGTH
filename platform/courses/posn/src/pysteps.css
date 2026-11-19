@@ -1045,6 +1045,12 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-test] .py-test-mark[data-mark=right]{background:var(--color-fits-bg);color:var(--color-fits)}
 .py-player[data-test] .py-test-mark[data-mark=wrong]{background:var(--color-look-bg);color:var(--color-look)}
 .py-player[data-test] .py-test-mark svg{flex:none}
+.py-player[data-test] .py-test-line{min-width:0}
+/* Relief 19 Nov item 1 (OWNER APPROVAL 06:41): a question with no key locks like the others but is never right or wrong,
+   so its mark is the calm primary tint with a slashed circle and its words, apart from right (fits) and wrong (look).
+   Item 3: a test closed while open says so in the saved tone with a lock. */
+.py-player[data-test] .py-test-mark[data-mark=unmarked]{background:var(--color-primary-soft);color:var(--color-ink)}
+.py-player[data-test] .py-test-mark[data-mark=closed]{background:var(--color-saved-bg);color:var(--color-saved)}
 /* Try it: the normal lesson playground under the test picture; free play, never marked or saved. */
 .py-player[data-test] .py-test-try{display:grid;justify-items:start;gap:8px;margin-top:16px;padding-top:16px;border-top:1px solid var(--color-border)}
 .py-player[data-test] .py-test-try>p{margin:0;color:var(--color-muted);font-size:var(--type-body);line-height:var(--leading-body);max-width:46ch}
@@ -1058,13 +1064,28 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-test] .py-test-score strong{font-size:clamp(2.75rem,2rem + 3vw,4.5rem);line-height:1;color:var(--color-primary);font-variant-numeric:tabular-nums;letter-spacing:0}
 .py-player[data-test] .py-test-score span{flex:1 1 18ch;min-width:0;font-size:var(--type-body);font-weight:700;line-height:var(--leading-body)}
 .py-player[data-test] .py-test-best{margin:0;color:var(--color-muted);font-weight:700;font-variant-numeric:tabular-nums}
-.py-player[data-test] .py-test-marks{display:grid;grid-template-columns:repeat(auto-fill,minmax(9.5rem,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.py-player[data-test] .py-test-marks{display:grid;grid-template-columns:repeat(auto-fill,minmax(10.5rem,1fr));gap:8px;margin:0;padding:0;list-style:none}
 .py-player[data-test] .py-test-marks .trace-btn{display:flex;align-items:center;justify-content:flex-start;gap:8px;width:100%;min-height:48px;border-radius:var(--radius-control);font-variant-numeric:tabular-nums}
 .py-player[data-test] .py-test-marks svg{flex:none}
 .py-player[data-test] .py-test-marks [data-mark=right] .trace-btn{border-color:var(--color-fits);background:var(--color-fits-bg);color:var(--color-fits)}
 .py-player[data-test] .py-test-marks [data-mark=wrong] .trace-btn{border-color:var(--color-look);background:var(--color-look-bg);color:var(--color-look)}
 .py-player[data-test] .py-test-marks [data-mark=blank] .trace-btn{border-style:dashed;background:var(--color-saved-bg);color:var(--color-saved)}
 .py-player[data-test] .py-test-marks [data-mark=open] .trace-btn{border-style:dashed;color:var(--color-muted)}
+/* An unmarked question: solid ink edge on the primary tint, and a second line "Not marked" under its number. */
+.py-player[data-test] .py-test-marks [data-mark=unmarked] .trace-btn{flex-wrap:wrap;row-gap:0;border-color:var(--color-ink);background:var(--color-primary-soft);color:var(--color-ink)}
+.py-player[data-test] .py-test-chip-note{flex-basis:100%;padding-inline-start:26px;text-align:start;font-size:var(--type-small);font-weight:700;line-height:1.5}
+.py-player[data-test] .py-test-closed{display:flex;align-items:flex-start;gap:8px;margin:0;padding:12px 16px;border-radius:var(--radius-control);background:var(--color-saved-bg);color:var(--color-saved);font-weight:700;line-height:var(--leading-body)}
+.py-player[data-test] .py-test-closed svg{flex:none;margin-top:2px}
+/* Below 1024 the finished test is one column; the score card and the stage under it keep a 16 px side gutter (at 768
+   both ran edge to edge). */
+@media (max-width:1023px){
+  .py-player[data-test][data-done]{padding-inline:16px}
+}
+/* From 1024 the two columns keep the 32 px side gutter the workspace has (at 1440 and 1920 the score card met the left
+   edge and the stage the right one). */
+@media (min-width:1024px){
+  .py-player[data-test][data-done]{padding-inline:32px}
+}
 .py-player[data-test] .py-test-result .py-actions .trace-btn{min-height:48px}
 /* From 1600 the lesson grid has three columns and pins the stage to column 2, under the score card: a finished test keeps
    the two even columns it has from 1024, the score card left and the stage right. */
@@ -1075,4 +1096,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 @media (max-width:640px){
   .py-player[data-test] .py-test-result{padding:16px}
   .py-player[data-test] .py-test-marks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  /* Two chips a row on a phone: a tighter inside edge keeps "Question 10" on one line at 375. */
+  .py-player[data-test] .py-test-marks .trace-btn{gap:6px;padding-inline:10px}
+  .py-player[data-test] .py-test-chip-note{padding-inline-start:24px}
 }

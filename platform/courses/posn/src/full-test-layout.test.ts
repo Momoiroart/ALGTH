@@ -142,10 +142,12 @@ describe('the full test sheet (R1-R3)', () => {
   });
   // Round 3 (Relief 18 Nov 14:03): #1 compact part rows, N1 an odd last card spans the row, #3 the picture fills its
   // column, #4 the empty state's icon a fixed size, #5 the tablet footer one row (note left, button right).
-  it('round 3: compact rows, a spanning last card, a full-width picture, a fixed empty icon and a one-row tablet footer', () => {
+  it('round 3: compact rows, a spanning last card, a natural-size picture, a fixed empty icon and a one-row tablet footer', () => {
     expect(block).toContain('.py-player[data-test] .lf-brief-parts{grid-template-columns:max-content minmax(0,1fr)');
     expect(block).toContain('.py-player[data-test] .py-choice[data-pairs] li:last-child:nth-child(odd){grid-column:1/-1}');
-    expect(block).toContain('.py-player[data-test] .py-question-media img{width:100%');
+    // Relief 19 Nov: the picture keeps its natural size (never stretched past it), up to the column and 70dvh.
+    expect(block).toContain('.py-player[data-test] .py-question-media img{width:auto;max-width:100%;max-height:min(70dvh,720px)');
+    expect(block).not.toContain('.py-question-media img{width:100%');
     expect(block).toContain('.py-player[data-test] .py-test-empty svg{flex:none;width:32px;height:32px}');
     const tablet = block.slice(block.indexOf('@media (min-width:641px) and (max-width:1279px)'));
     expect(tablet).toMatch(/kit-zone-foot>\.lf-dock\{display:flex;flex-wrap:nowrap/);

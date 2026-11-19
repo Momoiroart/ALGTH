@@ -23,20 +23,27 @@ import { fill } from './trace-core.ts';
 // Every restricted question is withheld (the server holds the key); 'b' is the fake marking's right choice for all three.
 const lesson: PyStepsLesson = { ...syntheticMediaLesson, navigation: 'full-test', steps: syntheticMediaLesson.steps.map((step, i) => ({ ...step, id: `synthetic-q${i + 1}`, assessment: 'withheld' as const })) };
 const total = lesson.steps.length;
+// start.unmarked lists questions with no key (OWNER APPROVAL 06:41): they lock with correct null and never count.
 const fakeMarking = (start: Partial<TestState> = {}) => {
-  let round = start.round ?? 1; let best = start.best ?? null;
-  const locks = new Map<number, { choice: string; correct: boolean }>((start.answers ?? []).map(each => [each.step, { choice: each.choice, correct: each.correct }]));
-  const state = (finished: boolean, score: number | null): TestState => ({ round, finished, score, total, best, answers: [...locks].map(([step, each]) => ({ step, ...each })) });
+  let round = start.round ?? 1; let best = start.best ?? null; const unmarked = start.unmarked ?? [];
+  const locks = new Map<number, { choice: string; correct: boolean | null }>((start.answers ?? []).map(each => [each.step, { choice: each.choice, correct: each.correct }]));
+  const state = (finished: boolean, score: number | null): TestState => ({ round, finished, score, total: total - unmarked.length, questions: total, unmarked, best, answers: [...locks].map(([step, each]) => ({ step, ...each })) });
+  let finishedNow = start.finished ?? false; let scoreNow = start.score ?? null;
   const marking: TestMarking = {
-    state: { ...state(start.finished ?? false, start.score ?? null) },
+    state: { ...state(finishedNow, scoreNow) },
+    reload: vi.fn(async () => state(finishedNow, scoreNow)),
     check: vi.fn(async (step: number, choice: string) => {
-      const first = locks.get(step) ?? { choice, correct: choice === 'b' }; locks.set(step, first);
+      const first = locks.get(step) ?? { choice, correct: unmarked.includes(step) ? null : choice === 'b' }; locks.set(step, first);
       return { round, step, ...first };
     }),
-    finish: vi.fn(async () => { const score = [...locks.values()].filter(each => each.correct).length; best = Math.max(best ?? 0, score); return state(true, score); }),
-    restart: vi.fn(async () => { round += 1; locks.clear(); return state(false, null); }),
+    finish: vi.fn(async () => { const score = [...locks.values()].filter(each => each.correct === true).length; best = Math.max(best ?? 0, score); finishedNow = true; scoreNow = score; return state(true, score); }),
+    restart: vi.fn(async () => { round += 1; locks.clear(); finishedNow = false; scoreNow = null; return state(false, null); }),
   };
-  return marking;
+  return Object.assign(marking, {
+    // A lock the server saved whose reply never came back, and a round marked in another window.
+    saveLock: (step: number, choice: string, correct: boolean | null) => locks.set(step, { choice, correct }),
+    finishElsewhere: () => { finishedNow = true; scoreNow = [...locks.values()].filter(each => each.correct === true).length; },
+  });
 };
 let root: Root | undefined;
 const mount = async (props: Partial<PyStepsPlayerProps> = {}) => {
@@ -52,6 +59,12 @@ const click = async (testId: string) => {
 const pressText = async (text: string) => {
   const button = find(el => el.tagName === 'BUTTON' && el.textContent === text);
   expect(button, text).not.toBeNull();
+  await act(async () => { reactProps(button).onClick(); await settle(); });
+};
+// A result chip is named "Question n: mark" for screen readers (markSay); its visible text is only the number.
+const pressMark = async (n: number, mark: string) => {
+  const button = find(el => el.tagName === 'BUTTON' && el.getAttribute('aria-label') === fill(pyCopy.en.test.markSay, { n, mark }));
+  expect(button, `${n} ${mark}`).not.toBeNull();
   await act(async () => { reactProps(button).onClick(); await settle(); });
 };
 const pick = async (id: string) => { await act(async () => { reactProps(byTest(`choice-${id}`)).onChange(); await settle(); }); };
@@ -103,14 +116,56 @@ describe('scored full test: a checked answer is locked', () => {
     await click('hkico-next-task');
     expect(marking.check).not.toHaveBeenCalled(); expect(heading(2)).not.toBeNull(); expect(choicesLocked()).toBe(false);
   });
-  it('when the server cannot mark, the question stays open and says so', async () => {
+  it('when the server cannot mark, it reads the state again; the question stays open and says so', async () => {
     const marking = fakeMarking(); vi.mocked(marking.check).mockRejectedValue(Error('synthetic outage'));
     await mount({ marking });
     await pick('b'); await click('question-check');
+    expect(marking.reload).toHaveBeenCalledTimes(1);
     expect(page.body.textContent).toContain(pyCopy.en.test.markError); expect(page.body.textContent).not.toContain('synthetic outage');
     expect(choicesLocked()).toBe(false); expect(mark()).toBeNull();
     await click('hkico-next-task');
     expect(heading(1)).not.toBeNull();
+  });
+  // Relief 19 Nov item 5: the server saved the lock but its reply was lost; the reload shows it locked, with no error.
+  it('a lock saved before its reply was lost shows locked after the reload, with no "press once more"', async () => {
+    const marking = fakeMarking();
+    vi.mocked(marking.check).mockImplementationOnce(async (step, choice) => { marking.saveLock(step, choice, false); throw Error('restricted_unavailable'); });
+    await mount({ marking });
+    await pick('a'); await click('question-check');
+    expect(marking.reload).toHaveBeenCalledTimes(1);
+    expect(choicesLocked()).toBe(true); expect(mark()).toBe('wrong'); expect(checked('a')).toBe(true);
+    expect(page.body.textContent).not.toContain(pyCopy.en.test.markError);
+  });
+  // Item 3: a round marked in another window ends the "press once more" loop: the question shows read-only and says why.
+  it('a round finished in another window says so and locks the question, not "press once more"', async () => {
+    const marking = fakeMarking();
+    vi.mocked(marking.check).mockImplementationOnce(async () => { marking.finishElsewhere(); throw Error('restricted_unavailable'); });
+    await mount({ marking });
+    await pick('b'); await click('question-check');
+    expect(page.body.textContent).toContain(pyCopy.en.test.roundOver); expect(page.body.textContent).not.toContain(pyCopy.en.test.markError);
+    expect(choicesLocked()).toBe(true); expect(byTest('question-check')).toBeNull();
+  });
+  // Item 3: a test closed while open (42501) says so plainly; Check goes, Next still moves through the questions.
+  it('a closed test says so plainly, hides Check and still lets Next move on', async () => {
+    const marking = fakeMarking(); vi.mocked(marking.check).mockRejectedValue(Error('restricted_closed'));
+    await mount({ marking });
+    await pick('b'); await click('question-check');
+    expect(marking.reload).not.toHaveBeenCalled();
+    const closed = find(el => el.getAttribute('data-mark') === 'closed');
+    expect(closed?.getAttribute('role')).toBe('alert'); expect(closed?.textContent).toContain(pyCopy.en.test.closed);
+    expect(page.body.textContent).not.toContain(pyCopy.en.test.markError);
+    expect(byTest('question-check')).toBeNull();
+    // Pong says the test is closed; it never asks for a Check that is gone.
+    expect(page.body.textContent?.split(pyCopy.en.test.closed).length).toBe(3); expect(page.body.textContent).not.toContain(pyCopy.en.sayPicked);
+    await click('hkico-next-task');
+    expect(heading(2)).not.toBeNull(); expect(marking.check).toHaveBeenCalledTimes(1);
+  });
+  it('a reload that finds the test closed says so too', async () => {
+    const marking = fakeMarking(); vi.mocked(marking.check).mockRejectedValue(Error('restricted_unavailable')); vi.mocked(marking.reload).mockRejectedValue(Error('restricted_closed'));
+    await mount({ marking });
+    await pick('b'); await click('question-check');
+    expect(find(el => el.getAttribute('data-mark') === 'closed')?.textContent).toContain(pyCopy.en.test.closed);
+    expect(page.body.textContent).not.toContain(pyCopy.en.test.markError);
   });
   it('a lock from the server comes back on reload, with its choice', async () => {
     const marking = fakeMarking({ answers: [{ step: 1, choice: 'e', correct: false }] });
@@ -127,7 +182,7 @@ describe('scored full test: a checked answer is locked', () => {
 });
 
 describe('scored full test: the last page shows the score', () => {
-  it('Mark my whole test locks the picks not yet checked, then leads with the score and a mark per question', async () => {
+  it('Mark my test locks the picks not yet checked, then leads with the score and a mark per question', async () => {
     const marking = fakeMarking();
     await mount({ marking, initialCode: serializeDraft({ ...emptyDraft(), at: 'synthetic-q3', answers: { 'synthetic-q1': { answer: 'a', correct: false, awarded: 0, unchecked: true } } }) });
     expect(byTest('hkico-next-task')?.textContent).toContain(pyCopy.en.test.markAll);
@@ -143,7 +198,7 @@ describe('scored full test: the last page shows the score', () => {
     const marking = fakeMarking({ finished: true, score: 2, best: 2, answers: [{ step: 1, choice: 'b', correct: true }, { step: 2, choice: 'b', correct: true }] });
     await mount({ marking });
     expect(byTest('test-score')?.textContent).toContain(fill(pyCopy.en.test.score, { score: 2, total }));
-    await pressText(fill(pyCopy.en.test.question, { n: 3 }) + `: ${pyCopy.en.test.blank}`);
+    await pressMark(3, pyCopy.en.test.blank);
     expect(heading(3)).not.toBeNull(); expect(choicesLocked()).toBe(true); expect(byTest('question-check')).toBeNull();
     expect(page.body.textContent).toContain(pyCopy.en.test.blank);
     await pick('b'); expect(checked('b')).toBe(false); expect(marking.check).not.toHaveBeenCalled();
@@ -167,6 +222,42 @@ describe('scored full test: the last page shows the score', () => {
     await click('hkico-next-task');
     for (let i = 1; i < total; i++) { await pick('b'); await click('hkico-next-task'); }
     expect(byTest('test-score')?.textContent).toContain(fill(pyCopy.th.test.score, { score: total - 1, total }));
+  });
+});
+
+// Relief 19 Nov item 1 (OWNER APPROVAL 06:41, Set 7 Q8 and Q9): a question with no key locks, says it is not marked, and
+// never counts: not right, not wrong, not open, not in the total.
+describe('scored full test: a question that is not marked', () => {
+  it('Check locks it and says "not marked", never right or wrong', async () => {
+    const marking = fakeMarking({ unmarked: [1] }); await mount({ marking });
+    await pick('b'); await click('question-check');
+    expect(marking.check).toHaveBeenCalledWith(1, 'b');
+    expect(mark()).toBe('unmarked'); expect(page.body.textContent).toContain(pyCopy.en.test.unmarked);
+    expect(page.body.textContent).not.toContain(pyCopy.en.test.right); expect(page.body.textContent).not.toContain(pyCopy.en.test.wrong);
+    expect(choicesLocked()).toBe(true); expect(byTest('question-check')).toBeNull();
+    // Pong says it is locked; it never asks for Check again on a locked question.
+    expect(page.body.textContent).toContain(pyCopy.en.test.sayLocked); expect(page.body.textContent).not.toContain(pyCopy.en.sayPicked);
+  });
+  it('the last page leaves it out of the open count and the total, and its chip says "Not marked"', async () => {
+    const marking = fakeMarking({ unmarked: [2] }); await mount({ marking, initialCode: serializeDraft({ ...emptyDraft(), at: `synthetic-q${total}` }) });
+    // Before marking: questions 1 and 3 are open; 2 is not marked, so it is not counted as open.
+    await click('hkico-next-task');
+    expect(marking.finish).toHaveBeenCalledTimes(1);
+    expect(byTest('test-score')?.textContent).toContain(fill(pyCopy.en.test.score, { score: 0, total: total - 1 }));
+    const chip = find(el => el.tagName === 'LI' && el.getAttribute('data-mark') === 'unmarked');
+    expect(chip?.textContent).toContain(pyCopy.en.test.unmarkedShort);
+    expect(every(el => el.tagName === 'LI' && el.hasAttribute('data-mark')).map(li => li.getAttribute('data-mark'))).toEqual(['blank', 'unmarked', 'blank']);
+    await pressMark(2, pyCopy.en.test.unmarkedMark);
+    expect(heading(2)).not.toBeNull();
+  });
+  it('before marking, the open count skips it', async () => {
+    const marking = fakeMarking({ unmarked: [2], answers: [{ step: 1, choice: 'b', correct: true }] });
+    vi.mocked(marking.finish).mockRejectedValue(Error('restricted_unavailable'));
+    await mount({ marking, initialCode: serializeDraft({ ...emptyDraft(), at: `synthetic-q${total}` }) });
+    await click('hkico-next-task');
+    // Marking failed, so the summary stays: 1 is locked, 2 is not marked, so only 3 is open (1, not 2).
+    expect(byTest('test-mark-all')).not.toBeNull();
+    expect(page.body.textContent).toContain(fill(pyCopy.en.test.markNote, { open: 1 }));
   });
 });
 

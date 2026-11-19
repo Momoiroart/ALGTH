@@ -4,7 +4,7 @@ import { readFile, mkdir, writeFile, realpath } from 'node:fs/promises';
 import { createHash } from 'node:crypto';
 import { resolve, dirname, basename, relative, isAbsolute, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { readKeyFile, checkKeyAlignment, writeKeys } from './restricted-test-keys.mjs';
+import { readKeyFile, checkKeyAlignment, writeKeys, describeKeyMap } from './restricted-test-keys.mjs';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
 const blank = () => ({ en: '', th: '' });
 const inside = (root, child) => { const rel = relative(root, child); return rel === '' || (!rel.startsWith('..') && !isAbsolute(rel)); };
@@ -89,12 +89,13 @@ if (process.argv[1] && resolve(process.argv[1]) === fileURLToPath(import.meta.ur
  if (inside(repositoryRoot, absolute)) throw Error('Authoring entry must be outside repository');
  const { suppliedTests } = await import(pathToFileURL(absolute).href);
  // The key is read and checked before anything is written, so a bad key leaves no output behind.
+ if (key) console.log(`Key map (numbers only):\n${describeKeyMap()}`);
  const keys = key ? await readKeyFile(await realpath(key)) : null;
  if (keys) checkKeyAlignment(suppliedTests, keys);
  const result = await exportRestrictedLessons({ lessons: suppliedTests, sourceRoot: dirname(absolute), outputRoot, repositoryRoot });
  console.log(`Offline export only: ${result.lessons} lessons, ${result.resources} descriptors, ${result.uniqueMedia} unique WebPs. No grants/uploads.`);
  if (keys) {
   const counts = await writeKeys({ keys, outputRoot });
-  console.log(`keys.private.sql written: ${Object.entries(counts).map(([set, n]) => `Set ${set} = ${n}`).join(', ')}. Letters not shown.`);
+  console.log(`keys.private.sql written: ${Object.entries(counts).map(([set, n]) => `Set ${set} = ${n.questions} questions, ${n.marked} marked`).join(', ')}. Letters not shown.`);
  }
 }
