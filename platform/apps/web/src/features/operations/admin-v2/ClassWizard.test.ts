@@ -156,6 +156,27 @@ it('four schedule modes: one date, a weekly repeat, and an intensive of 2 meetin
   expect(dom.document.body.textContent).toContain(t.planCount(1));
 });
 
+it('the schedule step names its plan in the footer, and a plan past midnight shows its problem before Next (P4 critique A)', async () => {
+  await mount();
+  await pick(radioIn('Synthetic Python'));
+  await press(button(t.next(t.steps[1].title)));
+  const plan = last();
+  const text = () => dom.document.body.textContent ?? '';
+  // Weekly default: 4 meetings; the footer says so, not only "All set".
+  expect(text()).toContain('All set: 4 meetings, ');
+  expect(text()).not.toContain(t.stepReady);
+  await pick(radioIn(t.modes.intensive.title));
+  await pick(chip('perday', '2'));
+  await type(byId('SELECT', '-time'), '22:00');
+  expect(last().schedule).toMatchObject({ mode: 'intensive', perDay: 2, time: '22:00' });
+  // Nothing pressed yet: the reason, the marked time box and the footer count are already there.
+  expect(last().step).toBe(1);
+  expect(text()).toContain(t.scheduleLate);
+  expect(text()).toContain(t.stepFix(1));
+  expect(byId('SELECT', '-time')?.getAttribute('aria-invalid')).toBe('true');
+  expect(plan.step).toBe(1);
+});
+
 it('back to Weekly after trying Intensive and Flexible: the weekly day comes back, not the five intensive days', async () => {
   await mount();
   await pick(radioIn('Synthetic Python'));

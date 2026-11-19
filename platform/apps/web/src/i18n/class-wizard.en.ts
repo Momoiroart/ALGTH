@@ -142,6 +142,8 @@ export const classWizardEn = {
   pickDate: 'Pick a date', changeRow: (label: string) => `Change: ${label}`,
   stepTitle: (n: number, title: string) => `Step ${n} of 4: ${title}`,
   stepReady: 'All set for the next step.',
+  // Schedule step: the footer names what will be made, so a short laptop that hides the boxes still shows the plan.
+  scheduleReady: (count: string, first: string, last: string) => first === last ? `All set: ${count} on ${first}` : `All set: ${count}, ${first} to ${last}`,
   stepFix: (n: number) => n === 1 ? '1 thing to fix before you go on' : `${n} things to fix before you go on`,
   courseTeachers: { some: 'Only its own teachers', any: 'Any teacher can teach it' },
   slotDay: 'Day', dayOffDate: 'Date with no class',

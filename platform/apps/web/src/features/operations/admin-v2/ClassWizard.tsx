@@ -300,8 +300,12 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     setCreate({ kind: 'failed', words: failureWordsKey(result) });
   };
 
-  // Problems sit next to their field, only after Next or Create was pressed on this step.
-  const fieldProblems = (field: string) => tried[step] ? problems.filter(p => PROBLEM_FIELD[p] === field) : [];
+  // Problems sit next to their field, only after Next or Create was pressed on this step. One exception: a schedule that
+  // makes no meetings comes from the admin's own picks (22:00 with 2 a day runs past midnight), so it shows at once rather
+  // than behind a ready-looking Next (P4 critique A, late state).
+  const shownNow = (p: Issue) => tried[step] || p === 'noMeetings';
+  const shownProblems = problems.filter(shownNow);
+  const fieldProblems = (field: string) => shownProblems.filter(p => PROBLEM_FIELD[p] === field);
   const invalid = (field: string) => fieldProblems(field).length > 0 || undefined;
   const errId = (field: string) => `${uid}-${field}-err`;
   /** The problem words for a field (the kit draws them with its own look), or nothing. */
@@ -489,8 +493,8 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
       <ul className="cw-plan-list">{meetings.slice(0, 6).map((m, i) => <li key={`${m.day}-${m.time}-${i}`}>
         <span>{dayLabel(m.day)}</span><span className="cw-num">{t.clock(m.time)}</span><span>{t.minutes(m.minutes)}</span></li>)}</ul>
       {meetings.length > 6 ? <p className="kit-wz-help">{t.planMore(meetings.length - 6)}</p> : null}
-    </> : <p id={errId('schedule')} className={tried[1] ? 'kit-wz-field-error' : 'kit-wz-help'} aria-live="polite">
-      {tried[1] ? warn : null}<span>{noMeetingsWhy === 'cap' ? t.scheduleCap : noMeetingsWhy === 'late' ? t.scheduleLate : t.problem.noMeetings}</span></p>}
+    </> : <p id={errId('schedule')} className={invalid('schedule') ? 'kit-wz-field-error' : 'kit-wz-help'} aria-live="polite">
+      {invalid('schedule') ? warn : null}<span>{noMeetingsWhy === 'cap' ? t.scheduleCap : noMeetingsWhy === 'late' ? t.scheduleLate : t.problem.noMeetings}</span></p>}
   </aside>;
   const modeIcon: Record<WizardMode, ReactNode> = { weekly: <CalendarDays {...ICON} />, oneDay: <Sun {...ICON} />, intensive: <Flame {...ICON} />, flexible: <UserRound {...ICON} /> };
   const scheduleStep = <>
@@ -613,10 +617,14 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
   const note = saveNote && saveNote.draft === draft ? saveNote : null;
 
   const replied = create.kind === 'issues' || create.kind === 'failed';
-  const fixing = problems.length > 0 && tried[step];
+  const fixing = shownProblems.length > 0;
   const saveLine = !busy && !fixing && note ? (note.ok ? t.savedNote : t.saveFailed) : '';
-  const status = busy ? t.creating : saveLine || (problems.length ? (tried[step] ? t.stepFix(problems.length) : '')
-    : step === 3 ? (replied ? '' : t.createReady) : t.stepReady);
+  // On the schedule step "All set" names the plan, so a short laptop that hides the boxes under the footer still shows
+  // what Next will take forward (P4 critique A, 1366×657 at 110%).
+  const readyWords = step === 1 && meetings.length
+    ? t.scheduleReady(t.planCount(meetings.length), dayLabel(meetings[0].day), dayLabel(meetings[meetings.length - 1].day)) : t.stepReady;
+  const status = busy ? t.creating : saveLine || (problems.length ? (fixing ? t.stepFix(shownProblems.length) : '')
+    : step === 3 ? (replied ? '' : t.createReady) : readyWords);
   const statusTone = busy ? 'busy' : fixing || (!!saveLine && !note?.ok) ? 'missing' : 'ok';
 
   const railSteps: KitStep[] = t.steps.map((x, i) => {
