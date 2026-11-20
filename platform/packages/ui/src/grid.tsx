@@ -1,0 +1,99 @@
+// Grid game kit (Coding Knight, Owner 20 Nov 11:24): GridBoard (the tiles and the knight on them), MoveDock (the arrow and
+// lightning buttons) and TaskTrail (the level's tasks as a trail of stops). Presentation only: the rules, the words and
+// the pictures come in as props, so the kit holds no lesson data. Tokens only; calm branch in grid.css.
+import { useEffect, useRef } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import './grid.css';
+
+export interface GridCell {
+  kind: 'sand' | 'lantern' | 'rock' | 'gap' | 'flag';
+  /** A lantern that is lit. */
+  lit?: boolean;
+  /** A path tile that has just appeared (a lit lantern showed it): it glows once. */
+  fresh?: boolean;
+}
+export interface GridBoardProps {
+  /** Rows of cells, top first. */
+  cells: GridCell[][];
+  /** Where the knight stands (column, row). */
+  at: { x: number; y: number };
+  /** The knight (e.g. Pong's sprite), drawn on its tile; it slides between tiles. */
+  knight: ReactNode;
+  /** Pictures for the tiles that have one. */
+  art: { lantern: string; flag: string; rock: string };
+  /** The board's name and a one-line reading of it for a screen reader ("Pong is on row 3, column 4; 1 of 2 lanterns lit"). */
+  label: string;
+  reading: string;
+  /** 'bump' shakes the knight's tile edge once (a tap that did nothing); 'win' glows the flag. Change `beat` to replay it. */
+  mood?: 'bump' | 'win';
+  beat?: number;
+}
+
+export function GridBoard({ cells, at, knight, art, label, reading, mood, beat }: GridBoardProps) {
+  const height = cells.length; const width = cells[0]?.length ?? 0;
+  return <div className="kit-grid-room"><div className="kit-grid" role="img" aria-label={`${label}. ${reading}`} data-mood={mood}
+    style={{ '--cols': width, '--rows': height } as CSSProperties}>
+    <div className="kit-grid-tiles" aria-hidden="true">
+      {cells.flatMap((row, y) => row.map((cell, x) => <span key={`${x}-${y}`} className="kit-grid-tile" data-kind={cell.kind} data-lit={cell.lit ? '' : undefined} data-fresh={cell.fresh ? '' : undefined}>
+        {cell.kind === 'lantern' && <img src={art.lantern} alt="" draggable={false} />}
+        {cell.kind === 'flag' && <img src={art.flag} alt="" draggable={false} />}
+        {cell.kind === 'rock' && <img src={art.rock} alt="" draggable={false} />}
+      </span>))}
+    </div>
+    <span key={mood === 'bump' ? `bump-${beat}` : 'knight'} className="kit-grid-knight" aria-hidden="true"
+      data-mood={mood} style={{ '--x': at.x, '--y': at.y } as CSSProperties}>{knight}</span>
+  </div></div>;
+}
+
+export type MoveKey = 'left' | 'right' | 'up' | 'down' | 'light';
+export interface MoveDockProps {
+  /** Each button's name (read out and shown as its tooltip) and icon. */
+  keys: Record<MoveKey, { name: string; icon: ReactNode }>;
+  onTap: (key: MoveKey) => void;
+  disabled?: boolean;
+  /** The buttons to show, in the dock's order (a stage that gives only some). All five by default. */
+  show?: readonly MoveKey[];
+}
+/** ← → ↑ ↓ and the lightning button, 56 px each (learners' targets are 48 px or more). */
+export function MoveDock({ keys, onTap, disabled, show }: MoveDockProps) {
+  const order = (['left', 'up', 'down', 'right', 'light'] as MoveKey[]).filter((k) => !show || show.includes(k));
+  return <div className="kit-move-dock" role="group">
+    {order.map((k) => <button key={k} type="button" className="kit-move-key" data-key={k} aria-label={keys[k].name} title={keys[k].name}
+      disabled={disabled} onClick={() => onTap(k)}>{keys[k].icon}</button>)}
+  </div>;
+}
+
+export interface TrailStop { id: string; label: string; state: 'done' | 'now' | 'open' | 'ahead'; stars?: number }
+export interface TaskTrailProps {
+  stops: TrailStop[];
+  /** The trail's name for a screen reader ("Level 1 tasks"). */
+  label: string;
+  /** Name of a stop's state and stars, for its button ("done, 3 stars", "locked"). */
+  stateName: (stop: TrailStop) => string;
+  onPick: (id: string) => void;
+}
+/** The level's tasks as a trail: done stops show their stars, the current one is ringed, an open one can be played,
+ *  stops further ahead are locked. */
+export function TaskTrail({ stops, label, stateName, onPick }: TaskTrailProps) {
+  // On a narrow screen the trail scrolls inside itself; it keeps the current stop in the middle of its view (only the
+  // trail scrolls, never the page).
+  const navRef = useRef<HTMLElement>(null);
+  const now = stops.findIndex((stop) => stop.state === 'now');
+  useEffect(() => {
+    const nav = navRef.current; const stop = nav?.querySelector<HTMLElement>('[aria-current=step]');
+    if (!nav || !stop || nav.scrollWidth <= nav.clientWidth) return;
+    nav.scrollLeft = stop.offsetLeft - (nav.clientWidth - stop.offsetWidth) / 2;
+  }, [now]);
+  return <nav ref={navRef} className="kit-trail" aria-label={label}>
+    <ol>
+      {stops.map((stop, i) => <li key={stop.id} data-state={stop.state}>
+        {i > 0 && <span className="kit-trail-path" aria-hidden="true" />}
+        <button type="button" className="kit-trail-stop" aria-current={stop.state === 'now' ? 'step' : undefined}
+          aria-label={`${stop.label}, ${stateName(stop)}`} disabled={stop.state === 'ahead'} onClick={() => onPick(stop.id)}>
+          <span className="kit-trail-num">{stop.label}</span>
+          {stop.state === 'done' && <span className="kit-trail-stars" aria-hidden="true">{'★'.repeat(stop.stars ?? 0)}{'☆'.repeat(3 - (stop.stars ?? 0))}</span>}
+        </button>
+      </li>)}
+    </ol>
+  </nav>;
+}
