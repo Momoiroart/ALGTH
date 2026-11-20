@@ -22,6 +22,8 @@ const seen = vi.hoisted(() => ({ drafts: [] as WizardDraft[] }));
 const fixture = vi.hoisted(() => ({
   teachers: [] as { id: string; name: string; busy: number | null; admin?: true }[],
   clashOnConfirm: false,
+  // P4·C: a lesson course with no course behind it (no pay or teachers yet) also shows on step 1.
+  notReady: false,
 }));
 vi.mock('./useClassWizardData', async () => {
   const model = await vi.importActual<typeof import('./classWizardModel')>('./classWizardModel');
@@ -31,12 +33,17 @@ vi.mock('./useClassWizardData', async () => {
       seen.drafts.push(draft);
       const meetings = model.wizardMeetings(draft.schedule);
       const course = courses.find(c => c.id === draft.courseId);
+      // P4·C step 1 cards are lesson courses; the sold course (pay, teachers) sits behind each one.
+      const lessonCourses = [{ id: 'lesson-a', slug: 'hkico-python', title: 'Synthetic Python', lessonCount: 12, sold: courses[0],
+        rate: { amount: 500, per_minutes: 90 }, teacherCount: 2 },
+        ...(fixture.notReady ? [{ id: 'lesson-b', slug: 'robotics', title: 'Synthetic Robotics', lessonCount: 3, sold: undefined, rate: undefined, teacherCount: 0 }] : [])];
+      const lessonCourse = lessonCourses.find(c => !!course && c.sold?.id === course.id);
       const clashes = fixture.clashOnConfirm && draft.step === 3 && meetings.length
         ? [{ day: meetings[0].day, time: meetings[0].time, teacher: true, room: false }] : [];
       return {
         loading: false, catalogFailed: false, catalogReady: true, retryCatalog: () => {}, retryTimetable: () => {}, timetableReady: true, timetableFailed: false,
         defaults: (today: string) => ({ draft: model.defaultWizardDraft(today, ['Synthetic Campus']), from: { campus: 'mostUsed', count: 'standard', teacher: 'free' }, pastRounds: 0 }),
-        campuses: ['Synthetic Campus', 'Online'], activeBranches: ['Synthetic Campus'], courses, course, meetings,
+        campuses: ['Synthetic Campus', 'Online'], activeBranches: ['Synthetic Campus'], courses, course, lessonCourses, lessonCourse, meetings,
         teachers: fixture.teachers, rooms: [{ id: 'room-a', name: 'Room 1', busy: false }],
         clash: { state: clashes.length ? 'clash' : 'clear', clashes },
         pay: course ? { state: 'ready', count: meetings.length, total: 500 * meetings.length, lines: [{ each: 500, minutes: 90, count: meetings.length }], rateFrom: '2026-01-01' }
@@ -55,7 +62,7 @@ let client: QueryClient | null = null;
 const kept = new Map<string, string>();
 const memoryStorage = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, String(v)); }, removeItem: (k: string) => { kept.delete(k); } };
 const win = () => (globalThis as unknown as { window: Record<string, unknown> }).window;
-beforeEach(() => { fixture.teachers = [{ id: 'teacher-a', name: 'Synthetic Teacher', busy: 0 }]; fixture.clashOnConfirm = false; });
+beforeEach(() => { fixture.teachers = [{ id: 'teacher-a', name: 'Synthetic Teacher', busy: 0 }]; fixture.clashOnConfirm = false; fixture.notReady = false; });
 afterEach(async () => {
   await act(async () => root?.unmount()); root = null; client?.clear(); client = null;
   resetDom(); create.calls = []; seen.drafts = []; auth.locale = 'en';
@@ -380,4 +387,18 @@ it('speaks Thai on the Thai screen', async () => {
   expect(text).toContain(classWizardTh.title);
   expect(text).toContain(classWizardTh.steps[0].title);
   expect(text).not.toContain(t.title);
+});
+
+it('P4·C step 1: one CourseCard per lesson course; one with no pay or teachers cannot be picked and holds its Set up button', async () => {
+  fixture.notReady = true;
+  await mount();
+  const labelOf = (text: string) => find(el => el.tagName === 'LABEL' && (el.textContent ?? '').includes(text));
+  expect(reactProps(radioIn('Synthetic Robotics') ?? null).disabled).toBe(true);
+  expect(labelOf('Synthetic Robotics')!.textContent).toContain(t.courseNotReady);
+  expect(find(el => el.tagName === 'A' && el.textContent === t.courseSetUp)?.getAttribute('href')).toBe('/admin/courses#lesson-setup');
+  // The ready card shows its lesson count, pay and teachers, and picks the sold course behind it.
+  expect(labelOf('Synthetic Python')!.textContent).toContain(t.courseLessons(12));
+  expect(labelOf('Synthetic Python')!.textContent).toContain('500');
+  await pick(radioIn('Synthetic Python'));
+  expect(last().courseId).toBe('course-a');
 });

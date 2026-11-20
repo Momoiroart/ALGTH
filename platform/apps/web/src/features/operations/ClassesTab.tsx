@@ -30,7 +30,8 @@ import { TeacherAccounts } from './TeacherAccounts';
 import { StaffCardView } from './StaffCard';
 import { canGiveNewCard, focusStillOnRetry, newCardReducer, NO_NEW_CARD, pendingRows, pendingView, runNewCard, runPendingRetry, saveLastDay } from './staffCards';
 import { DeclineClassDialog } from './DeclineClassDialog';
-import { ArrowLeft, ArrowRight, FileClock, Heart, KeyRound, Plus, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, FileClock, Heart, KeyRound, Pencil, Plus, Users } from 'lucide-react';
+import { WizardButton } from '@algorithmics/ui';
 import { classPageEn, classPageTh } from './admin-v2/class-page.i18n';
 import { classAttention } from './admin-v2/classAttention';
 import { ClassAttentionBand } from './admin-v2/ClassAttentionBand';
@@ -40,6 +41,8 @@ import { InlineAsk } from './admin-v2/InlineAsk';
 import { LessonAccessList, MeetingsList, slotText, usualSlot } from './admin-v2/ClassPageParts';
 import { CourseChip } from './admin-v2/ClassRowParts';
 import { ClassWizard } from './admin-v2/ClassWizard';
+import { ClassSetupBand, useClassSetup, type SetupTarget } from './admin-v2/ClassSetupBand';
+import { ClassOverview, type AddWay, type ClassEditor } from './admin-v2/ClassOverview';
 import { classRegisterEn } from '../../i18n/class-register.en';
 import { classRegisterTh } from '../../i18n/class-register.th';
 import { schoolShellEn, schoolShellTh } from './admin-v2/school-shell.i18n';
@@ -156,6 +159,18 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     if (!focusField) return;
     ({ pupil: pupilName, createName, createCode, manageCode, manageTeacher, manageSave, addExisting, courseSummary })[focusField.field].current?.focus();
   }, [focusField]);
+  // P4·C setup band: after Next switches the tab, the place that does the step takes focus (after the commit that shows it).
+  const [setupFocus, setSetupFocus] = useState<{ id: string; n: number } | null>(null);
+  // P4·C Overview: the open way to add pupils, the open Class details editor and the pupil the band's Next leads to.
+  const [adding, setAdding] = useState<AddWay | null>(null);
+  const [editing, setEditing] = useState<ClassEditor | null>(null);
+  const [highlightPupil, setHighlightPupil] = useState<string | undefined>(undefined);
+  useLayoutEffect(() => {
+    if (!setupFocus) return;
+    const target = document.getElementById(setupFocus.id);
+    target?.focus();
+    target?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, [setupFocus]);
   useEffect(() => {
     setClassId(previous => params.get('class') ?? (location.hash === '#accounts' ? previous : ''));
     setBrowsing(!params.get('class') && location.hash !== '#accounts');
@@ -175,7 +190,8 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const selected = visibleClasses.find((c) => c.id === classId)
     ?? (!admin || (!classId && location.hash === '#accounts') ? shownClasses[0] : undefined);
   // One-time codes, form notes and a started decline go when the class shown or the user changes (P3 #8).
-  useEffect(() => { setCards(NO_CARDS); setInvite(NO_INVITE); setDeclining(false); setDeclineError(''); setNote(null); setAsk(null); committedDecline.current = null; }, [selected?.id, auth.session?.user.id]);
+  useEffect(() => { setCards(NO_CARDS); setInvite(NO_INVITE); setDeclining(false); setDeclineError(''); setNote(null); setAsk(null); committedDecline.current = null;
+    setAdding(null); setEditing(null); setHighlightPupil(undefined); }, [selected?.id, auth.session?.user.id]);
   // Teachers' "Student accounts" link: keep the roster in view while the class page settles (fix request B).
   const rosterShown = !!selected;
   useEffect(() => {
@@ -375,6 +391,9 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const v2 = admin && preview;
   const view = location.hash === '#class-setup' ? 'setup' : location.hash === '#staff-accounts' ? 'accounts' : 'list';
   const attention = v2 ? classAttention(visibleClasses, data, today, meetings) : [];
+  // T1 P4·C: the class page's setup band (Lessons, Pupils, Parents, Class details) with one Next, for a live class.
+  const setupState = useClassSetup({ data, classId: selected?.id, algonova, teacherId: selected?.teacher_id, weeklyPattern: selected?.weekly_pattern,
+    active: v2 && !browsing && !!selected && !declined && !pendingReview && selected.status === 'active' });
   const backToList = <Link className="admin-classes-back" to={`${base}/classes`}><ArrowLeft size={18} aria-hidden="true" />{pc.back}</Link>;
   const jumps: [typeof Users, string, string, string][] = [
     [FileClock, (locale === 'en' ? classRegisterEn : classRegisterTh).tab, pc.tiles.register, `${base}/classes?view=register`],
@@ -767,12 +786,37 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     const act = (label: string, onClick: () => void) => <button type="button" className="admin-classes-primary" onClick={onClick}>{label}</button>;
     const reportToday = !admin && !declined && reportableSessions(data.sessions, data.teaching_logs, auth.session?.user.id)
       .some(s => s.class_id === current && bangkokDay(s.starts_at) === today);
+    // P4·C: the setup band owns the one Next while a setup step is open; a course or pay problem is more urgent, so then
+    // the head keeps its button and the band shows only the count (one main button on the page).
+    const urgent = problem === 'course' || problem === 'pay';
+    // The new Overview (P4·C) for a live class; a declined, waiting or paused class keeps the old Overview with its forms.
+    const ready = setupState && setupState !== 'loading' ? setupState : null;
+    const overviewCards = !!setupState;
+    const focus = (id: string) => setSetupFocus(old => ({ id, n: (old?.n ?? 0) + 1 }));
+    const giveLessons = has('lessons') ? () => { pick('lessons'); focus('lesson-access'); } : undefined;
+    const editClass = (editor: ClassEditor | null) => { setEditing(editor); if (editor) pick('overview'); };
+    const toSetup = (target: SetupTarget | null) => {
+      if (!target) return;
+      if (target.hash === '#lesson-access') { pick('lessons'); focus('lesson-access'); return; }
+      // Pupils: the Pupils and parents card with its add buttons. Parents: that pupil's row, ringed.
+      if (target.hash === '#accounts') { pick('overview'); setHighlightPupil(target.pupil); focus(target.pupil ? `pupil-${target.pupil}` : `${ids}-pupils`); return; }
+      // Class details: no teacher yet = the teacher editor; a teacher but no meetings = book them.
+      if (!selected.teacher_id) { editClass('teacher'); return; }
+      navigate(chosenDateBookingUrl(current));
+    };
+    const band = ready && <ClassSetupBand setup={ready.setup} locale={locale} quiet={urgent}
+      hasRoom={ready.hasRoom} hasWeekly={ready.hasWeekly}
+      onNext={() => toSetup(ready.targetOf(ready.setup.next))} />;
+    const bandOwnsNext = !!ready?.setup.next && !urgent;
     const action = !admin ? reportToday && go(`/teach/logs?class=${encodeURIComponent(current)}`, pc.writeToday)
-      : problem === 'teacher' ? act(pc.assign, () => { if (editDetails.current) editDetails.current.open = true; pick('overview'); focusAfter('manageTeacher'); })
+      : bandOwnsNext ? null
+      : problem === 'teacher' ? act(pc.assign, () => overviewCards ? editClass('teacher')
+        : (() => { if (editDetails.current) editDetails.current.open = true; pick('overview'); focusAfter('manageTeacher'); })())
       : problem === 'times' ? go(chosenDateBookingUrl(current), pc.setTimes)
-      : problem === 'course' ? act(pc.fixCourse, () => { if (changeCourse.current) changeCourse.current.open = true; pick('overview'); focusAfter('courseSummary'); })
+      : problem === 'course' ? act(pc.fixCourse, () => overviewCards ? editClass('course')
+        : (() => { if (changeCourse.current) changeCourse.current.open = true; pick('overview'); focusAfter('courseSummary'); })())
       : problem === 'pay' ? go('/admin/courses', pc.fixCourse)
-      : problem === 'pupils' ? act(pc.addPupils, () => pick('people'))
+      : problem === 'pupils' ? act(pc.addPupils, () => overviewCards ? toSetup({ hash: '#accounts' }) : pick('people'))
       : live && <Link className="admin-classes-primary" to={chosenDateBookingUrl(current)}><Plus size={18} aria-hidden="true" />{pc.bookMeetings}</Link>;
     // Meetings are booked but no weekly time is saved: offer the slot most of them use (needs the booked list).
     const slot = live && admin && Array.isArray(selected.weekly_pattern) && !selected.weekly_pattern.length
@@ -785,8 +829,36 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
         return (await getSupabaseClient()).from('classes').update({ weekly_pattern: [{ day, start, minutes, ...(room_id ? { room_id } : {}) }] })
           .eq('id', current).eq('org_id', auth.profile!.org_id).eq('weekly_pattern', '[]').select('id').single();
       }, pc.slotSaved)}>{pc.useSlot(slotLabel!)}</button></div>;
+    const lessonsGiven = lessons.filter(l => data.class_lesson_access.some(a => a.class_id === current && a.lesson_id === l.id && a.state === 'open')).length;
     const courseLessons = algonova ? copy.learnsOnAlgonova : data.class_courses.filter(c => c.class_id === current)
       .map(c => localized(data.courses.find(x => x.id === c.course_id)?.title, locale)).filter(Boolean).join(' · ') || pc.noLessons;
+    // P4·C: focused 1-field teacher picker (the full 10-field settings form stays under "Edit all class settings").
+    const teacherPickerForm = <form key={`${current}-${selected.teacher_id ?? ''}`} className="admin-class-teacher-form" onSubmit={e => {
+      e.preventDefault();
+      const chosen = String(new FormData(e.currentTarget).get('teacher') ?? '') || null;
+      void run(async () => (await getSupabaseClient()).from('classes').update(classTeacherEdit(selected, chosen))
+        .eq('id', current).eq('org_id', auth.profile!.org_id), copy.saved).then(ok => { if (ok) setEditing(null); });
+    }}>
+      <label className="ops-field">{t.assignedTeacher}<select name="teacher" defaultValue={selected.teacher_id ?? ''}>
+        <option value="">{(locale === 'en' ? classBrowserEn : classBrowserTh).noTeacher}</option>
+        {selected.teacher_id && !data.profiles.some(p => p.id === selected.teacher_id) && <option value={selected.teacher_id}>{detailCopy.teacherUnavailable}</option>}
+        {data.profiles.filter(p => p.id === selected.teacher_id || teachers.some(teacher => teacher.id === p.id))
+          .map(teacher => <option key={teacher.id} value={teacher.id}>{teacherOptionText(teacher, copy.frozen)}</option>)}
+      </select></label>
+      <p className="ops-muted admin-class-teacher-help">{detailCopy.clearTeacherHelp}</p>
+      <button className="primary">{pc.overview.saveTeacher}</button>
+    </form>;
+    // P4·C: one quiet meta line under the class title (branch, dates, meetings, code, reports/calendar links), without
+    // repeating teacher, weekly time or pupil count that already sit in the cards below.
+    const meetingCount = data.sessions.filter(s => s.class_id === current && s.status !== 'cancelled').length;
+    const metaLine = <div className="admin-class-meta">
+      {selected.branch && <span className="admin-branch-chip" data-branch={String(selected.branch).toLowerCase()}>{selected.branch}</span>}
+      {selected.code && <span><span className="ops-muted">{copy.classCode}</span> <strong>{selected.code}</strong></span>}
+      {dateRange(selected.starts_on, selected.ends_on, locale, copy.from) && <span>{dateRange(selected.starts_on, selected.ends_on, locale, copy.from)}</span>}
+      <span>{pc.overview.meetingsCount(meetingCount)}</span>
+      <Link to={`${base}/logs?class=${encodeURIComponent(current)}`}>{t.openReports}</Link>
+      <Link to={`${base}/calendar?class=${encodeURIComponent(current)}`}>{t.openCalendar}</Link>
+    </div>;
     const page = (
       <>
         {admin ? areas(true) : shownClasses.length <= TEACHER_CLASS_BUTTONS
@@ -804,38 +876,66 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
         <section key="manage" className="ops-class-manage admin-class-page" aria-label={selected.name}>
           {admin && crumb}
           <div className="admin-class-head">{heading}{action}</div>
-          {facts}
-          {hint}
+          {overviewCards && metaLine}
+          {band}
+          {!overviewCards && facts}
+          {!overviewCards && hint}
           {reviewBlock}
           {declinedBlock}
           {declineDialog}
+          {/* One-time codes (first passwords, parent invite) show above the tabs: seen wherever the action was pressed. */}
+          {overviewCards && cardsBlock}
+          {overviewCards && inviteBlock}
           <div role="tablist" aria-label={pc.sections} className="admin-class-tabs" onKeyDown={tabKeys}>
             {sections.map(([key, label]) => <button type="button" role="tab" key={key} id={`${ids}-tab-${key}`} aria-selected={section === key}
               aria-controls={`${ids}-panel-${key}`} tabIndex={section === key ? 0 : -1} onClick={() => pick(key)}>{label}</button>)}
           </div>
           <div {...panel('overview')}>
-            <section className="admin-class-course" aria-labelledby={`${ids}-course`}>
+            {setupState ? <ClassOverview data={data} row={selected} locale={locale} today={today} algonova={algonova} algonovaNote={algonovaNote}
+              state={setupState} pupilsId={`${ids}-pupils`} detailsId={`${ids}-details`} highlightPupil={highlightPupil}
+              addWays={modes} adding={adding} onAdd={setAdding} canManage={canManageAccounts}
+              addForm={adding === 'existing' ? addExistingForm : adding === 'accounts' ? createStudentsForm
+                : adding === 'noLogin' ? <><p className="ops-muted">{copy.addNoLoginHelp}</p>{noLoginForm}</> : null}
+              onNewPassword={resetPassword} onLinkParent={inviteParent} askView={askView}
+              lessons={lessons} lessonsGiven={lessonsGiven} onGiveLessons={giveLessons}
+              teacherName={selected.teacher_id ? name(selected.teacher_id) || detailCopy.teacherUnavailable : ''}
+              editing={editing} onEdit={editClass}
+              teacherForm={teacherPickerForm}
+              courseForm={<><ClassCoursePicker key={selected.id} data={data} classId={selected.id} admin={admin} />{assignCourseForm}</>}
+              settingsForm={<><p className="ops-muted">{t.assignmentHelp}</p>{manageForm}</>}
+              slotHint={hint}
+              onChangeTimes={() => navigate(chosenDateBookingUrl(current))} />
+            : <>
+            <section className="admin-class-course kit-staff" aria-labelledby={`${ids}-course`}>
               <h3 id={`${ids}-course`}>{pc.course}</h3>
               <dl>
                 <dt>{pc.course}</dt>
                 <dd>{admin ? <CourseChip data={data} classId={current} today={today} locale={locale} empty={pc.problems.course} />
                   : courseNameFor(data, current, locale) || pc.problems.course}</dd>
                 <dt>{pc.lessonsLabel}</dt><dd>{courseLessons}</dd>
+                {!algonova && lessons.length > 0 && <><dt>{pc.overview.lessonsTitle}</dt><dd>{pc.overview.given(lessonsGiven, lessons.length)}</dd></>}
               </dl>
               {algonovaNote}
-              {admin && <details ref={changeCourse} className="admin-class-edit"><summary ref={courseSummary}>{pc.changeCourse}</summary>
-                <ClassCoursePicker key={selected.id} data={data} classId={selected.id} admin={admin} />
-                {assignCourseForm}
-              </details>}
+              <div className="admin-class-course-actions">
+                {giveLessons && lessons.length > 0 && <WizardButton variant="outline" icon={<BookOpen size={20} strokeWidth={1.75} aria-hidden="true" />} onClick={giveLessons}>
+                  {pc.overview.giveOrChange}</WizardButton>}
+                {admin && <details ref={changeCourse} className="admin-class-edit"><summary ref={courseSummary} className="kit-wz-btn" data-variant="outline">
+                  <span className="kit-wz-btn-icon" aria-hidden="true"><Pencil size={20} strokeWidth={1.75} /></span><span>{pc.changeCourse}</span></summary>
+                  <ClassCoursePicker key={selected.id} data={data} classId={selected.id} admin={admin} />
+                  {assignCourseForm}
+                </details>}
+              </div>
             </section>
             {detailsPanel}
             {admin && !declined && <details ref={editDetails} className="ops-panel admin-class-edit"><summary>{pc.editClass}</summary><p className="ops-muted">{t.assignmentHelp}</p>{manageForm}</details>}
+            </>}
           </div>
           {has('people') && <div {...panel('people')}>
             {!admin && <><p className="ops-muted">{t.teacherRosterHelp}</p>
               {(canManageAccounts || eachLesson) && <div className="admin-roster-head"><p className="ops-muted">{canManageAccounts && (algonova ? copy.rosterAlgonovaHelp : t.rosterHelp)}</p>{eachLesson}</div>}</>}
-            {admin && <><section className="admin-class-add" aria-labelledby={`${ids}-add`}>
-              <h3 id={`${ids}-add`}><Plus size={18} aria-hidden="true" />{pc.addPupils}</h3>
+            {admin && overviewCards && <div className="admin-roster-head"><p className="ops-muted">{algonova ? copy.rosterAlgonovaHelp : t.rosterHelp}</p>{eachLesson}</div>}
+            {admin && !overviewCards && <><section className="admin-class-add" aria-labelledby={`${ids}-add`}>
+              <h3 id={`${ids}-add`} tabIndex={-1}><Plus size={18} aria-hidden="true" />{pc.addPupils}</h3>
               <fieldset className="admin-class-modes"><legend>{pc.addHow}</legend>
                 {modes.map((m) => <label key={m}><input type="radio" name={`${ids}-add-mode`} value={m} checked={mode === m} onChange={() => setAddMode(m)} />{pc.modes[m]}</label>)}
               </fieldset>
@@ -846,8 +946,8 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
             <div className="admin-roster-head"><p className="ops-muted">{algonova ? copy.rosterAlgonovaHelp : t.rosterHelp}</p>
               {eachLesson}</div></>}
             {rosterTable}
-            {cardsBlock}
-            {inviteBlock}
+            {!overviewCards && cardsBlock}
+            {!overviewCards && inviteBlock}
           </div>}
           {has('lessons') && <div {...panel('lessons')}>
             <h3 id="lesson-access" tabIndex={-1}>{copy.lessonAccess}</h3>
@@ -861,6 +961,8 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
           </div>}
           <div {...panel('meetings')}>
             {bookingLink}
+            {/* With the new Overview, the class's round, meetings and copy-schedule tools live here, with its meetings. */}
+            {overviewCards && detailsPanel}
             <MeetingsList data={data} classId={current} admin={admin} teacherId={auth.session?.user.id} locale={locale} />
           </div>
         </section>

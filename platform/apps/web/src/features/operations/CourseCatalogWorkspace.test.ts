@@ -227,3 +227,78 @@ describe('new admin view', () => {
     expect(dom.document.body.textContent).toContain(cp.noPay);
   });
 });
+
+describe('P4·C: each course names the lesson course it teaches', () => {
+  const labelled = (tag: string, label: string) => find(e => e.tagName === tag && reactProps(e)['aria-label'] === label);
+  const sold = (id: string, name: string, lesson: string | null, revision = 3) => ({ id, org_id: 'synthetic-org', name, kind: 'local', status: 'active', restrict_teachers: false, revision, lesson_course_id: lesson });
+  const lessonData = (courses: unknown[]) => ({ courses,
+    lessons: [{ id: 'a1', course_id: 'lc-luau' }, { id: 'b1', course_id: 'lc-hkico' }, { id: 'b2', course_id: 'lc-hkico' }, { id: 'd1', course_id: 'lc-draft' }],
+    lessonCourses: [{ id: 'lc-luau', slug: 'luau', published: true, title: { en: 'Synthetic Luau lessons', th: 'บทเรียนลูอาสังเคราะห์' } },
+      { id: 'lc-hkico', slug: 'hkico-python', published: true, title: { en: 'Synthetic HKICO lessons', th: 'บทเรียน HKICO สังเคราะห์' } },
+      { id: 'lc-draft', slug: 'hkico-scratch', published: false, title: { en: 'Unpublished lessons' } }] });
+  const radios = () => elementsIn(find(e => e.tagName === 'DIALOG')!).filter(e => e.tagName === 'INPUT' && reactProps(e).type === 'radio');
+  const submit = async () => { await act(async () => { await reactProps(find(e => e.tagName === 'FORM')).onSubmit({ preventDefault() {} }); await settle(); }); await act(settle); };
+
+  it('shows the linked lesson course in the Lessons column and lists unlinked lesson courses as not ready, in the Owner order', async () => {
+    await mount(true, 0, false, true, lessonData([sold('s1', 'Synthetic Pay Luau', 'lc-luau')]));
+    const text = dom.document.body.textContent;
+    expect(text).toContain(`Synthetic Luau lessons${cp.lessonCount(1)}`);
+    expect(text).toContain(cp.setupTitle(1));
+    expect(labelled('BUTTON', cp.setupAddNamed('Synthetic HKICO lessons'))).not.toBeNull();
+    // Unpublished lesson courses are never offered.
+    expect(text).not.toContain('Unpublished lessons');
+    expect(labelled('BUTTON', cp.lessonNamed(cp.lessonChange, 'Synthetic Pay Luau'))).not.toBeNull();
+  });
+
+  it('picks a lesson course for a course with one audited write, then says so', async () => {
+    await mount(true, 0, false, true, lessonData([sold('s1', 'Synthetic Pay', null)]));
+    const rpc = vi.fn(async () => ({ data: sold('s1', 'Synthetic Pay', 'lc-hkico', 4), error: null }));
+    backend.mockImplementation(async () => ({ rpc }) as never);
+    await act(async () => reactProps(labelled('BUTTON', cp.lessonNamed(cp.lessonPick, 'Synthetic Pay'))).onClick());
+    // Owner order: HKICO before Luau, then "No lesson course yet" last; nothing changed = Save stays off.
+    expect(radios().map(r => reactProps(r).value)).toEqual(['lc-hkico', 'lc-luau', '']);
+    expect(find(e => e.tagName === 'BUTTON' && e.textContent === copy.save)?.hasAttribute('disabled')).toBe(true);
+    await act(async () => reactProps(radios()[0]).onChange());
+    await submit();
+    expect(rpc).toHaveBeenCalledWith('set_operational_course_lesson', { p_course: 's1', p_revision: 3, p_lesson_course: 'lc-hkico' });
+    expect(find(e => e.tagName === 'DIALOG')).toBeNull();
+    expect(find(e => e.getAttribute('role') === 'status' && e.textContent === cp.lessonSaved('Synthetic Pay', 'Synthetic HKICO lessons'))).not.toBeNull();
+  });
+
+  it('keeps the box open and blocks a stale save when someone changed the course meanwhile', async () => {
+    await mount(true, 0, false, true, lessonData([sold('s1', 'Synthetic Pay', null)]));
+    backend.mockImplementation(async () => ({ rpc: async () => ({ data: null, error: { code: '40001' } }) }) as never);
+    await act(async () => reactProps(labelled('BUTTON', cp.lessonNamed(cp.lessonPick, 'Synthetic Pay'))).onClick());
+    await act(async () => reactProps(radios()[1]).onChange());
+    await submit();
+    expect(find(e => e.getAttribute('role') === 'alert' && e.textContent === cp.lessonChanged)).not.toBeNull();
+    expect(find(e => e.tagName === 'BUTTON' && e.textContent === copy.save)?.hasAttribute('disabled')).toBe(true);
+  });
+
+  it('"Add as a course" adds the course with the lesson title, then links its lessons', async () => {
+    await mount(true, 0, false, true, lessonData([]));
+    const added = sold('synthetic-new', 'Synthetic HKICO lessons', null, 1);
+    const rpc = vi.fn(async (name: string) => name === 'save_operational_course' ? { data: added, error: null } : { data: { ...added, lesson_course_id: 'lc-hkico', revision: 2 }, error: null });
+    backend.mockImplementation(async () => ({ rpc }) as never);
+    await act(async () => reactProps(labelled('BUTTON', cp.setupAddNamed('Synthetic HKICO lessons'))).onClick());
+    expect(reactProps(find(e => e.tagName === 'INPUT' && reactProps(e).list !== undefined)).value).toBe('Synthetic HKICO lessons');
+    await submit();
+    expect(rpc).toHaveBeenCalledWith('set_operational_course_lesson', { p_course: 'synthetic-new', p_revision: 1, p_lesson_course: 'lc-hkico' });
+    expect(dom.document.body.textContent).toContain(copy.saved);
+    expect(dom.document.body.textContent).not.toContain(cp.lessonAddFailed('Synthetic HKICO lessons'));
+  });
+
+  it('says the course was added but its lessons were not, when only the link fails', async () => {
+    await mount(true, 0, false, true, lessonData([]));
+    const added = sold('synthetic-new', 'Synthetic Luau lessons', null, 1);
+    backend.mockImplementation(async () => ({ rpc: async (name: string) => name === 'save_operational_course' ? { data: added, error: null } : { data: null, error: { code: '22023' } } }) as never);
+    await act(async () => reactProps(labelled('BUTTON', cp.setupAddNamed('Synthetic Luau lessons'))).onClick());
+    await submit();
+    expect(find(e => e.getAttribute('role') === 'alert' && e.textContent === cp.lessonAddFailed('Synthetic Luau lessons'))).not.toBeNull();
+  });
+
+  it('older backends with no lesson link column show no lesson button', async () => {
+    await mount(true, 1, false, true);
+    expect(find(e => e.tagName === 'BUTTON' && e.textContent === cp.lessonPick)).toBeNull();
+  });
+});
