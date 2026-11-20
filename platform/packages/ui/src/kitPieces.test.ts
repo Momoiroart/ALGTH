@@ -9,7 +9,7 @@ import type { TaskPart } from './taskCard';
 import { FaceCard, StageFrame, createReaction, reactionHold } from './stage';
 import { LessonSkeleton, OrbitalLoader, SandBoatScene, Skeleton, StageLoading, formatElapsed, toyDelay } from './loaders';
 import { DoorChoice, IslandSceneFrame, PauseMotionButton, ShowPasswordButton, SignInField } from './signIn';
-import { FocusToggle, ZoomViewer } from './lessonZoom';
+import { FocusToggle, ZoomViewer, containZoomTab } from './lessonZoom';
 import { LessonWorkspace } from './lessonShell';
 import { createMotion, motionTokens, prefersCalm } from './motion';
 import type { GsapLike } from './motion';
@@ -437,6 +437,17 @@ describe('FocusToggle, ZoomViewer and LessonWorkspace focused (C2)', () => {
     expect(out).toContain('<button type="button" class="kit-zoom-trigger" aria-label="Zoom">');
     expect(out).toContain('picture');
     expect(out).toContain('<span class="kit-zoom-badge" aria-hidden="true">z-icon<span>Zoom</span></span>');
+  });
+  it('ZoomViewer keeps Tab and Shift+Tab inside the open dialog', () => {
+    const close = { focus: vi.fn(), closest: () => null, getClientRects: () => [1] };
+    const dialog = { ownerDocument: { activeElement: close }, querySelectorAll: () => [close], contains: (el: unknown) => el === close, focus: vi.fn() };
+    const tab = { key: 'Tab', shiftKey: false, preventDefault: vi.fn() };
+    containZoomTab(tab, dialog as never);
+    expect(tab.preventDefault).toHaveBeenCalledOnce(); expect(close.focus).toHaveBeenCalledOnce();
+    const outside = { key: 'Tab', shiftKey: true, preventDefault: vi.fn() };
+    dialog.ownerDocument.activeElement = {} as never;
+    containZoomTab(outside, dialog as never);
+    expect(outside.preventDefault).toHaveBeenCalledOnce(); expect(close.focus).toHaveBeenCalledTimes(2);
   });
   it('LessonWorkspace focused hides the stage zone and marks data-focused', () => {
     const normal = html(LessonWorkspace, { label: 'WS', trace: 'TR', task: 'TK', stage: 'ST' });

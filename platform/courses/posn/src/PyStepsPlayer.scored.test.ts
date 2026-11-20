@@ -316,3 +316,30 @@ describe('scored full test: overview in Pong\'s panel (wide screens)', () => {
     expect(heading(2)).not.toBeNull();
   });
 });
+
+describe('scored full test: Pong FaceCard (G2 step 6, PLAN_NOW)', () => {
+  it('renders Pong FaceCard with reactive mood and step tick/cross marks reflecting test answers', async () => {
+    const marking = fakeMarking(); await mount({ marking });
+    const face = find(el => String(el.getAttribute('class')).includes('kit-face'));
+    expect(face).not.toBeNull();
+    expect(face?.getAttribute('data-mood')).toBe('idle');
+    const ticks = every(el => el.getAttribute('class') === 'kit-face-tick');
+    expect(ticks).toHaveLength(total);
+    expect(ticks.map(t => t.getAttribute('data-state'))).toEqual(['open', 'open', 'open']);
+
+    // Check question 1 with correct answer 'b'
+    await pick('b'); await click('question-check');
+    expect(face?.getAttribute('data-mood')).toBe('right');
+    const ticksAfterRight = every(el => el.getAttribute('class') === 'kit-face-tick');
+    expect(ticksAfterRight.map(t => t.getAttribute('data-state'))).toEqual(['right', 'open', 'open']);
+
+    // Navigate to question 2 and check with wrong answer 'a'
+    await click('hkico-next-task');
+    expect(heading(2)).not.toBeNull();
+    await pick('a'); await click('question-check');
+    expect(face?.getAttribute('data-mood')).toBe('wrong');
+    const ticksAfterWrong = every(el => el.getAttribute('class') === 'kit-face-tick');
+    expect(ticksAfterWrong.map(t => t.getAttribute('data-state'))).toEqual(['right', 'wrong', 'open']);
+  });
+});
+

@@ -1151,15 +1151,19 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // right under the card (no row over the field for it).
   const cardIntro = cardOwn && isCode;
 
-  // P1 lesson flow (the Owner's 13 Nov GO): an HKICO step is one reading line with Pong and the result beside it and a dock
-  // at the foot. The dock holds ONE main button, in the same place on every step; mainKind says which one it is now.
-  const flowOn = isHkico && !done && !!step && layout !== 'revise';
+  // P1 lesson flow (the Owner's 13 Nov GO, 20 Nov BASE template): every lesson in the step player
+  // (HKICO, POSN Python) uses the 3-zone flow with one main dock button under the default REWORK layout.
+  const flowOn = !done && !!step && layout !== 'revise';
   // A finished full test keeps the flow's top stepper and the test look, so its score page is the new design, not the old map page.
-  const testDone = isHkico && done && fullTest && layout !== 'revise';
+  const testDone = done && fullTest && layout !== 'revise';
   const f = t.flow;
   useLessonFlowMark(flowOn, layout);
-  const flowLines = step && !step.task ? (step.prompt[locale] || step.prompt.en || '').split('\n').filter(Boolean) : [];
-  const promptRest = flowLines.length > 1 && flowLines.length < 5 ? flowLines.slice(1).join('\n') : undefined;
+  const isPromptBoilerplate = (line: string) =>
+    /^(you['’]ll learn:|สิ่งที่จะได้เรียนรู้:|you['’]re done when|เสร็จเมื่อ|press ['’]check['’]|กด ['’]ตรวจคำตอบ['’]|you have |you’ve |บนจอมี|ในหน้านี้มี|สิ่งที่มีให้)/i.test(line.trim());
+  const flowLines = step && !step.task
+    ? (step.prompt[locale] || step.prompt.en || '').split('\n').filter(Boolean).filter(l => !isPromptBoilerplate(l))
+    : [];
+  const promptRest = flowLines.length > 1 ? flowLines.slice(1).join('\n') : undefined;
   const codePassed = review ? !again : !!verdict?.correct || pendingPass;
   const statusId = `${id}-dock-status`;
   // Nothing left to do on this step: go on, or back to where the learner was, or back a step.
@@ -1436,10 +1440,15 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     ? <LookupGame key={lesson.id} hidden={!gameOn} rounds={logbookRounds(locale, examOpen)} copy={logbookCopy(locale)} sprite={pongSprite}
       react={stageReact(verdict, lastCheck, say, shownTone)} reactLines={[t.sayRight, sayWrong, t.sayShown]}/> : null;
   // C2 T2 (Owner 20 Nov): Pong face card everywhere (small hints, right/wrong face, tick/cross per step).
-  const pongFaceMood = verdict?.correct ? 'right' as const : verdict ? 'wrong' as const : ready ? 'look' as const : 'idle' as const;
+  const pongFaceMood = verdict?.correct ? 'right' as const : verdict ? 'wrong' as const
+    : scored && lockedNow ? (lockedNow.correct === true ? 'right' as const : lockedNow.correct === false ? 'wrong' as const : 'idle' as const)
+    : ready ? 'look' as const : 'idle' as const;
   const pongTicks = lesson.steps.map((s, i) => {
     const a = saved.answers[s.id];
-    const state: 'right' | 'wrong' | 'open' = a?.correct ? 'right' : a ? 'wrong' : 'open';
+    const lock = scored ? locked.get(i + 1) : undefined;
+    const state: 'right' | 'wrong' | 'open' = scored
+      ? (lock ? (lock.correct === true ? 'right' : lock.correct === false ? 'wrong' : 'open') : 'open')
+      : (a?.correct ? 'right' : a ? 'wrong' : 'open');
     const label = fill(state === 'right' ? f.pongStepRight : state === 'wrong' ? f.pongStepWrong : f.pongStepOpen, { n: i + 1 });
     return { state, label };
   });
