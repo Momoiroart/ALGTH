@@ -18,7 +18,8 @@ describe('static source media in the existing lesson zones', () => {
     expect(html).toContain(`alt="${media.alt[locale]}"`);
     expect(html).toContain(`<details><summary>${pyCopy[locale].mediaDetails}</summary><p>${media.description[locale]}</p></details>`);
     expect(html).toContain(pyCopy[locale].staticReference);
-    expect(html).not.toContain('<button');
+    // C2 T5 (Owner 20 Nov): ZoomViewer wraps image with a button so tapping zooms
+    expect(html).toContain('class="kit-zoom-trigger"');
     expect(html).not.toContain('iframe');
   });
   it.each(['en', 'th'] as const)('populates the trace zone without a runner for a source-only question in %s', locale => {

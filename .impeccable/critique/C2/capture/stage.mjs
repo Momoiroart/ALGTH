@@ -51,6 +51,16 @@ for (const [w, h] of SIZES) for (const lang of ['th', 'en']) {
   await page.screenshot({ path: `${OUT}/${name}.png` });
   results[name] = await measure();
   console.log(name, JSON.stringify(results[name]));
+  if (w === 1440 && lang === 'en') {
+    const focusBtn = page.locator('.kit-focus-btn');
+    if (await focusBtn.count()) {
+      await focusBtn.click();
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `${OUT}/1440x900-en-focus-${tag}.png` });
+      await focusBtn.click();
+      await page.waitForTimeout(400);
+    }
+  }
 }
 fs.writeFileSync(`${OUT}/measure-${tag}.json`, JSON.stringify({ results, errors }, null, 1));
 console.log('errors', errors.length);

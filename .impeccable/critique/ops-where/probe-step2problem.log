@@ -1,0 +1,33 @@
+en 375 late Next OK  {"ok":true,"box":"447-491","words":"497-606 \"The last meeting of the day wo\"","foot":622,"focus":true}
+en 375 late count OK  {"ok":true,"box":"447-491","words":"497-606 \"The last meeting of the day wo\"","foot":622,"focus":true}
+en 375 pasttime Next OK  {"ok":true,"box":"474-518","words":"524-606 \"A meeting today starts at a ti\"","foot":622,"focus":true}
+en 375 pasttime count OK  {"ok":true,"box":"474-518","words":"524-606 \"A meeting today starts at a ti\"","foot":622,"focus":true}
+en 390 late Next OK  {"ok":true,"box":"479-523","words":"529-638 \"The last meeting of the day wo\"","foot":654,"focus":true}
+en 390 late count OK  {"ok":true,"box":"479-523","words":"529-638 \"The last meeting of the day wo\"","foot":654,"focus":true}
+en 390 pasttime Next OK  {"ok":true,"box":"506-550","words":"556-638 \"A meeting today starts at a ti\"","foot":654,"focus":true}
+en 390 pasttime count OK  {"ok":true,"box":"506-550","words":"556-638 \"A meeting today starts at a ti\"","foot":654,"focus":true}
+en 1366x657z110 late Next OK  {"ok":true,"box":"399-443","words":"449-504 \"The last meeting of the day wo\"","foot":520,"focus":true}
+en 1366x657z110 late count OK  {"ok":true,"box":"399-443","words":"449-504 \"The last meeting of the day wo\"","foot":520,"focus":true}
+en 1366x657z110 pasttime Next OK  {"ok":true,"box":"345-389","words":"395-504 \"A meeting today starts at a ti\"","foot":520,"focus":true}
+en 1366x657z110 pasttime count OK  {"ok":true,"box":"345-389","words":"395-504 \"A meeting today starts at a ti\"","foot":520,"focus":true}
+en 1440 late Next OK  {"ok":true,"box":"691-735","words":"741-795 \"The last meeting of the day wo\"","foot":811,"focus":true}
+en 1440 late count OK  {"ok":true,"box":"691-735","words":"741-795 \"The last meeting of the day wo\"","foot":811,"focus":true}
+en 1440 pasttime Next OK  {"ok":true,"box":"627-671","words":"677-759 \"A meeting today starts at a ti\"","foot":811,"focus":true}
+en 1440 pasttime count OK  {"ok":true,"box":"627-671","words":"677-759 \"A meeting today starts at a ti\"","foot":811,"focus":true}
+th 375 late Next OK  {"ok":true,"box":"474-518","words":"524-606 \"รอบสุดท้ายของวันจะเลิกเกินเที่\"","foot":622,"focus":true}
+th 375 late count OK  {"ok":true,"box":"474-518","words":"524-606 \"รอบสุดท้ายของวันจะเลิกเกินเที่\"","foot":622,"focus":true}
+th 375 pasttime Next OK  {"ok":true,"box":"501-545","words":"551-606 \"มีรอบเรียนวันนี้ที่เวลาเริ่มผ่\"","foot":622,"focus":true}
+th 375 pasttime count OK  {"ok":true,"box":"501-545","words":"551-606 \"มีรอบเรียนวันนี้ที่เวลาเริ่มผ่\"","foot":622,"focus":true}
+th 390 late Next OK  {"ok":true,"box":"506-550","words":"556-638 \"รอบสุดท้ายของวันจะเลิกเกินเที่\"","foot":654,"focus":true}
+th 390 late count OK  {"ok":true,"box":"506-550","words":"556-638 \"รอบสุดท้ายของวันจะเลิกเกินเที่\"","foot":654,"focus":true}
+th 390 pasttime Next OK  {"ok":true,"box":"533-577","words":"583-638 \"มีรอบเรียนวันนี้ที่เวลาเริ่มผ่\"","foot":654,"focus":true}
+th 390 pasttime count OK  {"ok":true,"box":"533-577","words":"583-638 \"มีรอบเรียนวันนี้ที่เวลาเริ่มผ่\"","foot":654,"focus":true}
+th 1366x657z110 late Next OK  {"ok":true,"box":"400-444","words":"450-504 \"รอบสุดท้ายของวันจะเลิกเกินเที่\"","foot":520,"focus":true}
+th 1366x657z110 late count OK  {"ok":true,"box":"400-444","words":"450-504 \"รอบสุดท้ายของวันจะเลิกเกินเที่\"","foot":520,"focus":true}
+th 1366x657z110 pasttime Next OK  {"ok":true,"box":"399-443","words":"449-504 \"มีรอบเรียนวันนี้ที่เวลาเริ่มผ่\"","foot":520,"focus":true}
+th 1366x657z110 pasttime count OK  {"ok":true,"box":"399-443","words":"449-504 \"มีรอบเรียนวันนี้ที่เวลาเริ่มผ่\"","foot":520,"focus":true}
+th 1440 late Next OK  {"ok":true,"box":"716-760","words":"766-795 \"รอบสุดท้ายของวันจะเลิกเกินเที่\"","foot":811,"focus":true}
+th 1440 late count OK  {"ok":true,"box":"716-760","words":"766-795 \"รอบสุดท้ายของวันจะเลิกเกินเที่\"","foot":811,"focus":true}
+th 1440 pasttime Next OK  {"ok":true,"box":"631-675","words":"681-735 \"มีรอบเรียนวันนี้ที่เวลาเริ่มผ่\"","foot":811,"focus":true}
+th 1440 pasttime count OK  {"ok":true,"box":"631-675","words":"681-735 \"มีรอบเรียนวันนี้ที่เวลาเริ่มผ่\"","foot":811,"focus":true}
+checks failed: 0

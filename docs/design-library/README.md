@@ -116,6 +116,13 @@ Each row links Relief's study note to the component that was built from it. Sour
 | P4-g clash warning | `notes/gate-P4-aa3525ae.md`; mock `t1-wizard.png` | `ClashWarning` | `wizard.tsx`, `wizard.css` |
 | P4-h done screen | mock `w11-wizard.png` | `Confirmation` | `wizard.tsx`, `wizard.css` |
 | P4-i labelled name, date and class-code fields | approved mocks [`w11-wizard.png`](../plan/pictures/mock/w11-wizard.png), [`t1-wizard.png`](../plan/pictures/mock/t1-wizard.png); follow-ups [`gate-P4kit-bcb67faf-code.md`](notes/gate-P4kit-bcb67faf-code.md) | `TextField`, `DateField`, `CodeField` | `wizard.tsx`, `wizard.css` |
+| P4-j start time, number with step buttons, compact select and meeting plan | mock `t1-wizard.png` | `SelectField`, `TimeField`, `NumberField`, `MeetingList` | `wizard.tsx`, `wizard.css` |
+| P4-k status band | target `P4C-target` | `StatusBand` | `classPage.tsx`, `classPage.css` |
+| P4-l section card | target `P4C-target` | `SectionCard` | `classPage.tsx`, `classPage.css` |
+| P4-m pupil row | target `P4C-target` | `PupilRow` | `classPage.tsx`, `classPage.css` |
+| P4-n detail row | target `P4C-target` | `DetailRow` | `classPage.tsx`, `classPage.css` |
+| P4-o course card (wizard step 1) | target `P4C-target` | `CourseCard` | `classPage.tsx`, `classPage.css` |
+| P1-g focus toggle and zoom viewer | week plan 20 Nov | `FocusToggle`, `ZoomViewer` | `lessonZoom.tsx`, `lessonZoom.css` |
 
 P4-i adapts our mock fields into labelled native controls: help/error association, localized date display with one native calendar and visible picker words, read-only code with Copy outcome words, body-size prose and phone-stacked actions. No outside code, text or artwork copied. Session-duration choices reuse P4-b `ChoiceGroup` / `ChoiceChip`; no duplicate duration-field component.
 

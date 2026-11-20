@@ -51,20 +51,14 @@ describe('a full test on a wide screen (D4)', () => {
       expect(html).not.toContain('data-round="held"');
     }
   });
-  // R1: a full test's task parts (you have, done when...) read after the choices, never inside the brief.
-  it('puts the task parts after the choices, outside the brief', () => {
+  // Owner 20 Nov (rule 18): 4-part task block (you have, done when...) dropped from full tests and practice lessons.
+  it('drops the 4-part task block from both full tests and practice lessons (rule 18, 20 Nov)', () => {
     for (const locale of ['en', 'th'] as const) {
       const html = page(true, locale);
-      const brief = html.slice(html.indexOf('class="lf-brief"'), html.indexOf('</section>', html.indexOf('class="lf-brief"')));
-      expect(brief).not.toContain('lf-brief-parts');
-      expect(html.indexOf('class="lf-brief-parts"')).toBeGreaterThan(html.indexOf('class="lf-answer'));
+      expect(html).not.toContain('class="lf-brief-parts"');
     }
-  });
-  it('a practice lesson keeps its parts inside the brief', () => {
-    const html = page(false, 'en');
-    const start = html.indexOf('class="lf-brief"');
-    const brief = html.slice(start, html.indexOf('</section>', start));
-    expect(brief).toContain('class="lf-brief-parts"');
+    const practice = page(false, 'en');
+    expect(practice).not.toContain('class="lf-brief-parts"');
   });
   it('a practice lesson keeps its note before the choices', () => {
     const html = page(false, 'en');

@@ -100,7 +100,7 @@ describe('scored full test: a checked answer is locked', () => {
     // Pong never invites a retry of a locked answer, and the stage note says how marking works here.
     expect(page.body.textContent).toContain(pyCopy.en.test.sayLocked); expect(page.body.textContent).not.toContain(pyCopy.en.sayWrong);
     expect(page.body.textContent).toContain(pyCopy.en.test.scoredStageNote); expect(page.body.textContent).not.toContain(pyCopy.en.test.stageNote);
-    expect(page.body.textContent).toContain(pyCopy.en.test.scoredDoneWhen);
+    // Owner 20 Nov (rule 18): 4-part card dropped; content + hint only
     expect(page.body.textContent).toContain(pyCopy.en.test.notRight); expect(page.body.textContent).not.toContain(pyCopy.en.notYet);
     expect(page.body.textContent).not.toContain(pyCopy.en.look);
   });
@@ -167,12 +167,12 @@ describe('scored full test: a checked answer is locked', () => {
     await mount({ marking, locale });
     const text = () => page.body.textContent?.replace(/\s/g, '') ?? '';
     const say = (line: string) => line.replace(/\s/g, ''); const c = pyCopy[locale].test;
-    expect(text()).toContain(say(c.scoredStageNote)); expect(text()).toContain(say(c.scoredCheck));
+    expect(text()).toContain(say(c.scoredStageNote));
     await pick('b'); await click('question-check');
-    for (const gone of [c.scoredStageNote, c.scoredCheck, c.scoredDoneWhen]) expect(text()).not.toContain(say(gone));
-    for (const now of [c.closedStageNote, c.closedCheck, c.closedDoneWhen, c.closed]) expect(text()).toContain(say(now));
+    expect(text()).not.toContain(say(c.scoredStageNote));
+    for (const now of [c.closedStageNote, c.closed]) expect(text()).toContain(say(now));
     await click('hkico-next-task');
-    for (const gone of [c.scoredStageNote, c.scoredCheck, c.scoredDoneWhen]) expect(text()).not.toContain(say(gone));
+    expect(text()).not.toContain(say(c.scoredStageNote));
   });
   it('a reload that finds the test closed says so too', async () => {
     const marking = fakeMarking(); vi.mocked(marking.check).mockRejectedValue(Error('restricted_unavailable')); vi.mocked(marking.reload).mockRejectedValue(Error('restricted_closed'));

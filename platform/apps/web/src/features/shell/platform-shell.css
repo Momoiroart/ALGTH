@@ -25,6 +25,9 @@
    390 px, with the 8 px gap between the two icon buttons kept (the room comes from the language select's padding;
    Relief's P3 #12); below 360 px the brand name is kept for screen readers but not drawn. */
 @media(max-width:389px){.app-topbar{padding:8px 12px;gap:8px}.app-topbar .brand{gap:8px}.app-topbar .brand b{font-size:16px}.app-topbar .account-controls{gap:8px}.app-topbar .language-switch select{min-width:74px;padding:8px 3px}}
+/* 360-374: the ? help, the language and Sign out keep one row beside the brand (MAP 20 Nov: at 360 Sign out wrapped
+   under the language, a 121px bar that took the map's room). */
+@media(max-width:374px){.app-topbar{padding-inline:8px}.app-topbar .topbar-right{gap:4px}}
 @media(max-width:359px){.app-topbar .brand b{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
 /* Menu icons never shrink when a label is long (the English "Student accounts" at 390 px squeezed its icon to 12 px). */
 .app-navigation a svg{flex-shrink:0}

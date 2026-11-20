@@ -11,16 +11,17 @@ import '@fontsource/sarabun/thai-400.css';
 import '@fontsource/sarabun/thai-700.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
 import {
-  ArrowLeft, ArrowRight, CalendarDays, Check, CircleAlert, CircleCheck, Copy, Eye, EyeOff, Flame, GraduationCap, Hourglass, Lightbulb, Lock, MapPin,
-  Pencil, Play, RotateCcw, Save, StepBack, StepForward, Sun, TriangleAlert, UserPlus, UserRound, Users, Wallet,
+  ArrowLeft, ArrowRight, CalendarDays, Check, CircleAlert, CircleCheck, Copy, Eye, EyeOff, Flame, GraduationCap, Hourglass, Lightbulb, Lock, MapPin, Maximize2, X,
+  Minus, Pencil, Play, Plus, RotateCcw, Save, StepBack, StepForward, Sun, TriangleAlert, UserPlus, UserRound, Users, Wallet,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
-  ActionDock, ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, CodeField, CodeLines, Confirmation, DateField, DockButton, DoorChoice, FaceCard,
-  IslandBadge, IslandSceneFrame, LessonSkeleton, LessonStepper, LessonTopBar, LookupGame, MapFrame, MapStop, MapTrail, ModeCard,
-  OrbitalLoader, PauseMotionButton, PayPreview, PlaceCard, PlaceCardRow, SaveState, SetOffBar, ShowPasswordButton, SideTray,
-  SignInField, StageFrame, SandBoatScene, StageLoading, StepRail, SummaryPanel, TaskCard, TextField, VariableWatch, WizardButton,
-  WizardFrame, WizardNav, YouAreHere, formatElapsed, stopAlign, useGuideReaction, useShortStops,
+  CourseCard, DetailRow, PupilRow, SectionCard, StatusBand,
+  ActionDock, ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, CodeField, CodeLines, Confirmation, DateField, DockButton, DoorChoice, FaceCard, FocusToggle,
+  IslandBadge, IslandSceneFrame, LessonSkeleton, LessonStepper, LessonTopBar, LookupGame, MapFrame, MapStop, MapTrail, MeetingList, ModeCard, NumberField,
+  OrbitalLoader, PauseMotionButton, PayPreview, PlaceCard, PlaceCardRow, SaveState, SelectField, SetOffBar, ShowPasswordButton, SideTray,
+  SignInField, StageFrame, SandBoatScene, StageLoading, StepRail, SummaryPanel, TaskCard, TextField, TimeField, VariableWatch, WizardButton,
+  WizardFrame, WizardNav, YouAreHere, ZoomViewer, formatElapsed, formatKitTime, stopAlign, useGuideReaction, useShortStops,
 } from '@algorithmics/ui';
 import type { FaceMood, KickerTone, LessonStep, LookupReact, MapPoint, MapStopState, SaveStatus, ScheduleMode, StepState, TaskPartKind, WizardStep } from '@algorithmics/ui';
 import { PONG_PORTRAIT } from '@algorithmics/posn/expedition';
@@ -56,6 +57,7 @@ const learnedFrom: Record<PieceId, readonly string[]> = {
   p1d: ['ds-skeuomorphic-toolbar'],
   p1e: ['P1-mock-t1-lesson', 'ds-rubber-duck'],
   p1f: ['ds-achievement-unlocked'],
+  p1g: ['plan:20nov'],
   p1ba: ['P1-mock-t1-lesson', 'ds-agent-at-work'],
   p1bb: ['rb-lattice-loader', 'rb-noise'],
   p1bc: ['P1-mock-t1-lesson'],
@@ -67,21 +69,23 @@ const learnedFrom: Record<PieceId, readonly string[]> = {
   p4a: ['mock:w11-wizard', 'mock:t1-wizard'], p4b: ['mock:w11-wizard', 'mock:t1-wizard'], p4c: ['mock:t1-wizard'],
   p4d: ['mock:w11-wizard', 'mock:t1-wizard'], p4e: ['mock:w11-wizard'], p4f: ['mock:w11-wizard'], p4g: ['mock:t1-wizard'], p4h: ['mock:w11-wizard'],
   // w11: "Class Display Name" and "Generated Code"; t1: "Start date".
-  p4i: ['mock:w11-wizard', 'mock:t1-wizard'],
+  p4i: ['mock:w11-wizard', 'mock:t1-wizard'], p4j: ['mock:t1-wizard', 'mock:w11-wizard'],
+  // P4·C: built to GPT's AUTO-APPROVED target picture (gpt/t1-seed-course-1120 @ f0a4a327, .impeccable/critique/P4C-target).
+  p4k: ['target:p4c'], p4l: ['target:p4c'], p4m: ['target:p4c'], p4n: ['target:p4c'], p4o: ['target:p4c'],
 };
 const groups: { id: keyof KitCopy['groups']; pieces: readonly PieceId[] }[] = [
   { id: 's', pieces: ['s1', 's2', 's3', 's4', 's5', 's6'] },
-  { id: 'p1', pieces: ['p1a', 'p1b', 'p1c', 'p1d', 'p1e', 'p1f'] },
+  { id: 'p1', pieces: ['p1a', 'p1b', 'p1c', 'p1d', 'p1e', 'p1f', 'p1g'] },
   { id: 'p1b', pieces: ['p1ba', 'p1bb', 'p1bc'] },
   { id: 'p2', pieces: ['p2a'] },
   { id: 'map', pieces: ['mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf'] },
-  { id: 'p4', pieces: ['p4a', 'p4b', 'p4c', 'p4d', 'p4e', 'p4f', 'p4g', 'p4h', 'p4i'] },
+  { id: 'p4', pieces: ['p4a', 'p4b', 'p4c', 'p4d', 'p4e', 'p4f', 'p4g', 'p4h', 'p4i', 'p4j', 'p4k', 'p4l', 'p4m', 'p4n', 'p4o'] },
 ];
 // Staff groups wear the pine look (design.md "Forest Scholar Pine"): every kit piece inside reads the .kit-staff tokens.
 const staffGroups: ReadonlySet<keyof KitCopy['groups']> = new Set(['p4']);
 const moodPose: Record<FaceMood, Pose> = { idle: 'idle', look: 'look', right: 'fits', wrong: 'retreat' };
 // Pieces that need the full row (they are page-wide in the app); their pictures sit underneath.
-const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1ba', 'p1bb', 'p1bc', 'p2a', 'mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf', 'p4a', 'p4b', 'p4c', 'p4d', 'p4g', 'p4i']);
+const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1g', 'p1ba', 'p1bb', 'p1bc', 'p2a', 'mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf', 'p4a', 'p4b', 'p4c', 'p4d', 'p4g', 'p4i', 'p4j', 'p4k', 'p4l', 'p4m', 'p4o']);
 const iconSize = 20;
 const stroke = 2.25;
 
@@ -238,6 +242,25 @@ function StageDemo({ t }: { t: KitCopy }) {
       <DockButton onClick={() => setLoading(value => !value)}>{loading ? t.demo.stopLoading : t.demo.loadStage}</DockButton>
       <DockButton onClick={() => react('right')}>{t.demo.rightButton}</DockButton>
       <DockButton onClick={() => react('wrong')}>{t.demo.wrongButton}</DockButton>
+    </div>
+  </div>;
+}
+
+function FocusZoomDemo() {
+  const [focused, setFocused] = useState(false);
+  return <div style={{ display: 'grid', gap: 16 }}>
+    <div>
+      <FocusToggle focused={focused} onToggle={() => setFocused(f => !f)} focusLabel="Focus" showGameLabel="Show game"
+        focusIcon={<EyeOff size={18} strokeWidth={2.25} />} showGameIcon={<Eye size={18} strokeWidth={2.25} />} />
+      <span style={{ marginInlineStart: 12, fontSize: 16, color: 'var(--color-muted)' }}>{focused ? 'Stage hidden (focus active)' : 'Stage shown'}</span>
+    </div>
+    <div style={{ maxWidth: 360 }}>
+      <ZoomViewer zoomLabel="Zoom" closeLabel="Close" title="Demo picture"
+        zoomIcon={<Maximize2 size={16} strokeWidth={2.25} />} closeIcon={<X size={20} strokeWidth={2.25} />}>
+        <div style={{ height: 160, background: 'var(--island-desert-soft)', borderRadius: 12, display: 'grid', placeItems: 'center', color: 'var(--color-ink)' }}>
+          <p style={{ margin: 0, fontWeight: 700 }}>Tap to zoom this picture</p>
+        </div>
+      </ZoomViewer>
     </div>
   </div>;
 }
@@ -701,6 +724,60 @@ function FieldsDemo({ t }: { t: KitCopy }) {
   </div>;
 }
 
+/** P4-k..o (P4·C, GPT's REQUEST 20 Nov 12:24): the class page after Create, as the target picture shows it. */
+function ClassPageDemo({ t, piece }: { t: KitCopy; piece: 'p4k' | 'p4l' | 'p4m' | 'p4n' | 'p4o' }) {
+  const c = t.demo.classPage;
+  const [course, setCourse] = useState('c0');
+  const steps = c.steps.map(([key, name, sub]) => ({ key, name, sub, state: key === 'parents' ? 'todo' as const : 'done' as const, stateLabel: key === 'parents' ? c.todo : c.done }));
+  const band = <StatusBand label={c.band} steps={steps} left={c.left} doneIcon={wzIcon(Check)} todoIcon={wzIcon(CircleAlert)}
+    next={<WizardButton variant="primary" big iconAfter={wzIcon(ArrowRight)}>{c.next}</WizardButton>} />;
+  const pupils = <>
+    <PupilRow initial="A" name="Demo Pupil A" usernameLabel={c.usernameLabel} username="demo.pupil.a" state={{ label: c.signedIn, tone: 'fits' }}
+      parent={{ label: c.parentLabel, linked: { name: 'Demo Parent A', email: 'parent.a@example.test', chipLabel: c.linked }, button: <WizardButton variant="outline">{c.changeParent}</WizardButton> }} />
+    <PupilRow initial="B" name="Demo Pupil B" usernameLabel={c.usernameLabel} username="demo.pupil.b" state={{ label: c.notUsed, tone: 'todo' }} highlight
+      action={<WizardButton variant="outline">{c.showPassword}</WizardButton>}
+      parent={{ label: c.parentLabel, missing: { text: c.missing, hint: c.missingHint }, button: <WizardButton variant="outline" iconAfter={wzIcon(ArrowRight)}>{c.linkParent}</WizardButton> }} />
+  </>;
+  const details = c.details.map(([label, value, change]) => <DetailRow key={label} label={label} value={value} button={<WizardButton variant="outline">{change}</WizardButton>} />);
+  if (piece === 'p4k') return band;
+  if (piece === 'p4l') return <SectionCard title={c.pupilsTitle} sub={c.pupilsSub} actions={<>
+    <WizardButton variant="outline" icon={wzIcon(Plus)}>{c.addPupil}</WizardButton><WizardButton variant="outline" icon={wzIcon(UserPlus)}>{c.newPupil}</WizardButton></>}>{pupils}</SectionCard>;
+  if (piece === 'p4m') return <div className="kp-stack">{pupils}</div>;
+  if (piece === 'p4n') return <SectionCard title={c.detailsTitle}>{details}</SectionCard>;
+  return <ChoiceGroup legend={c.courseLegend} name="kp-course-card" layout="cards" tick={wzIcon(Check)}>
+    {c.courses.map(([title, count, pay], i) => <CourseCard key={title} value={`c${i}`} checked={course === `c${i}`} onChange={() => setCourse(`c${i}`)} title={title} count={count}
+      ready={pay ? { text: pay, icon: wzIcon(Check) } : undefined}
+      missing={pay ? undefined : { text: c.notSetUp, button: <WizardButton variant="outline">{c.setUp}</WizardButton> }} />)}
+  </ChoiceGroup>;
+}
+
+/** P4-j: lists and numbers for GPT's P4·B schedule (REQUEST 19 Nov 21:04): a start time from the device list, a count with
+ * − / +, a flexible-time row with a day and a length side by side, and the meeting plan. */
+function ListsDemo({ t }: { t: KitCopy }) {
+  const l = t.demo.wizard.lists;
+  const [time, setTime] = useState('10:00');
+  const [count, setCount] = useState<number | null>(12);
+  const [day, setDay] = useState('');
+  const [length, setLength] = useState('90');
+  // The plan keeps the last good count while the box holds a problem, so it never says "0 classes".
+  const [planned, setPlanned] = useState(12);
+  const pick = (next: number | null) => { setCount(next); if (next !== null && next >= 1 && next <= 40) setPlanned(next); };
+  const bad = count === null || count < 1 || count > 40;
+  const rows = Array.from({ length: planned }, (_, i) => ({ key: `m${i}`, day: l.meetDay(i), time: formatKitTime(time, l.locale), length: l.lengths.find(([value]) => value === length)?.[1] ?? '' }));
+  return <div className="kp-stack">
+    <div className="kp-wz-fields">
+      <TimeField label={l.time} value={time} onChange={setTime} locale={l.locale} placeholder={l.timePlaceholder} help={l.timeHelp} />
+      <NumberField label={l.count} value={count} onChange={pick} min={1} max={40} unit={l.countUnit} help={l.countHelp}
+        error={bad ? l.countError : undefined} errorIcon={wzIcon(CircleAlert)} less={{ label: l.fewer, icon: wzIcon(Minus) }} more={{ label: l.more, icon: wzIcon(Plus) }} />
+      <fieldset className="kp-wz-row"><legend className="kit-wz-label">{l.row}</legend>
+        <SelectField label={l.day} value={day} onChange={setDay} compact placeholder={l.dayPlaceholder} options={l.days.map(([value, label]) => ({ value, label }))} />
+        <SelectField label={l.length} value={length} onChange={setLength} compact options={l.lengths.map(([value, label]) => ({ value, label }))} />
+      </fieldset>
+    </div>
+    <MeetingList title={l.plan} line={l.planLine(rows.length)} columns={l.columns} rows={rows} more={l.meetMore} />
+  </div>;
+}
+
 /** P2-a: the lesson's game, as HKICO Py5 L3's stage shows it, at the stage's height and at two phone widths. The Check
  *  buttons send what the lesson's Check sends (stageReact): a new key each time, Pong's mood and the lesson's own line. */
 const gameBoxes = [['stage', 'stageBox'], ['phone', 'phoneBox'], ['small', 'smallPhoneBox']] as const;
@@ -748,6 +825,7 @@ function demoFor(id: PieceId, t: KitCopy, lang: 'en' | 'th', paused: boolean, se
     case 'p1d': return <DockDemo t={t} />;
     case 'p1e': return <StageDemo t={t} />;
     case 'p1f': return <TrayDemo t={t} />;
+    case 'p1g': return <FocusZoomDemo />;
     case 'p1ba': return <div className="kp-skeleton-box"><LessonSkeleton label={t.demo.workspace}
       titles={{ trace: t.demo.code, task: t.demo.task, stage: t.demo.stage }}
       loading={{ trace: t.demo.loadingCode, task: t.demo.loadingTask, stage: t.demo.loadingStage }} /></div>;
@@ -769,6 +847,8 @@ function demoFor(id: PieceId, t: KitCopy, lang: 'en' | 'th', paused: boolean, se
     case 'p4g': return <ClashDemo t={t} />;
     case 'p4h': return <DoneDemo t={t} />;
     case 'p4i': return <FieldsDemo key={t.demo.wizard.fields.locale} t={t} />;
+    case 'p4j': return <ListsDemo key={t.demo.wizard.lists.locale} t={t} />;
+    case 'p4k': case 'p4l': case 'p4m': case 'p4n': case 'p4o': return <ClassPageDemo t={t} piece={id} />;
   }
 }
 

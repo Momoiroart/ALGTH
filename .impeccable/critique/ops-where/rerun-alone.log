@@ -1,0 +1,35 @@
+npm notice run algorithmics-thailand@0.0.0 npx
+npm notice run vitest run courses/posn/src/stage.test.ts courses/posn/src/PyStepsPlayer.test.ts courses/posn/src/order.test.ts courses/robotics/src/lib/goals.test.ts
+
+ RUN  v5.0.2 D:/prototype1/.worktrees/gpt-ops-where/platform
+
+ ❯ courses/posn/src/PyStepsPlayer.test.ts (70 tests | 1 failed) 22791ms
+   ❯ the Python step player (14)
+     × under 1024 the 3D scene is as tall as the flat one, so the step card does not jump when the meadow draws (Relief 27 Oct 19:26) 13942ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  courses/posn/src/PyStepsPlayer.test.ts > the Python step player > under 1024 the 3D scene is as tall as the flat one, so the step card does not jump when the meadow draws (Relief 27 Oct 19:26)
+Error: Hook timed out in 10000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ courses/posn/src/PyStepsPlayer.test.ts:346:1
+    344|   root = createRoot(page as unknown as HTMLElement);
+    345| });
+    346| afterEach(async () => { await act(async () => { root?.unmount(); }); r…
+       | ^
+    347|
+    348| const mount = async (props: Partial<Parameters<typeof PyStepsPlayer>[0…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 3 passed (4)
+      Tests  1 failed | 153 passed (154)
+   Start at  06:30:42
+   Duration  44.73s (tests 66%, transform 29%, import 4%)
+
+  Transform  transforming modules took 33.48s · 29% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+
+exit 1

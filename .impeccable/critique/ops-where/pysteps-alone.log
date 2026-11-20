@@ -1,0 +1,15 @@
+npm notice run algorithmics-thailand@0.0.0 npx
+npm notice run vitest run courses/posn/src/PyStepsPlayer.test.ts
+
+ RUN  v5.0.2 D:/prototype1/.worktrees/gpt-ops-where/platform
+
+
+ Test Files  1 passed (1)
+      Tests  70 passed (70)
+   Start at  08:52:06
+   Duration  20.22s (tests 61%, transform 30%, import 9%)
+
+  Transform  transforming modules took 5.42s · 30% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+

@@ -120,6 +120,27 @@
     { "id": "P4-i", "name": "Labelled name, date and class-code fields", "components": ["TextField", "DateField", "CodeField"], "file": "src/wizard.tsx, src/wizard.css",
       "learnedFrom": ["P4-mock-w11-wizard", "P4-mock-t1-wizard"],
       "studyNote": "docs/design-library/notes/gate-P4kit-bcb67faf-code.md",
-      "changed": "Our mock name, date and class-code boxes rebuilt as labelled native controls at the control radius with staff target minima. Help/errors attach through aria-describedby; reading and outcome words use the 16 px body token with 1.7 leading. The date is displayed in the caller's locale (Thai Buddhist year) with one native calendar, opened by the date display or a visibly labelled localized button. Code stays read-only in JetBrains Mono, with Copy and success/failure words. Date and code actions stack on phones. Duration choices reuse P4-b ChoiceGroup/ChoiceChip, not a new field. Own implementation; no outside code, text or artwork copied." }
+      "changed": "Our mock name, date and class-code boxes rebuilt as labelled native controls at the control radius with staff target minima. Help/errors attach through aria-describedby; reading and outcome words use the 16 px body token with 1.7 leading. The date is displayed in the caller's locale (Thai Buddhist year) with one native calendar, opened by the date display or a visibly labelled localized button. Code stays read-only in JetBrains Mono, with Copy and success/failure words. Date and code actions stack on phones. Duration choices reuse P4-b ChoiceGroup/ChoiceChip, not a new field. Own implementation; no outside code, text or artwork copied." },
+    { "id": "P4-j", "name": "Start time, number with step buttons, compact select and meeting plan", "components": ["SelectField", "TimeField", "NumberField", "MeetingList"], "file": "src/wizard.tsx, src/wizard.css",
+      "learnedFrom": ["P4-mock-t1-wizard", "P4-mock-w11-wizard"],
+      "changed": "Asked for by GPT for the P4 schedule (REQUEST 19 Nov 21:04). Long lists (65 start times) and narrow-row picks use the device's own select inside the kit box with a drawn chevron; Thai times read 10:00 น. A whole-number box takes digits only (phone number pad) with 44 px minus/plus buttons that stop at min and max; the unit is read with the box. Compact selects sit side by side in a phone row. The meeting plan is a real table (column headers) showing the first 6 rows and an and-N-more line, at the 16 px body token with 1.7 leading. Own implementation; no outside code, text or artwork copied." },
+    { "id": "P4-k", "name": "Status band", "components": ["StatusBand"], "file": "src/classPage.tsx, src/classPage.css",
+      "learnedFrom": ["P4C-target"],
+      "changed": "The class's four parts in one row (tick when done, amber mark when to do), ONE next button. Phones: one part per row, full-width button. Left line supports amber 'todo' or green 'done' (GPT REQUEST 20:53)." },
+    { "id": "P4-l", "name": "Section card", "components": ["SectionCard"], "file": "src/classPage.tsx, src/classPage.css",
+      "learnedFrom": ["P4C-target"],
+      "changed": "Staff section card at --type-section (20-22 px) with sub line and its own labelled action buttons (no plain-text commands)." },
+    { "id": "P4-m", "name": "Pupil row", "components": ["PupilRow"], "file": "src/classPage.tsx, src/classPage.css",
+      "learnedFrom": ["P4C-target"],
+      "changed": "Pupil badge, name (--type-h3), username, account state pill, and its own action button; linked parent or missing-parent amber box with 2 px primary ringed Link button. Email optional (GPT REQUEST 20:32)." },
+    { "id": "P4-n", "name": "Detail row", "components": ["DetailRow"], "file": "src/classPage.tsx, src/classPage.css",
+      "learnedFrom": ["P4C-target"],
+      "changed": "Label over value with its own Change button, rows separated by 1 px border." },
+    { "id": "P4-o", "name": "Course card (wizard step 1)", "components": ["CourseCard"], "file": "src/classPage.tsx, src/classPage.css",
+      "learnedFrom": ["P4C-target"],
+      "changed": "Wizard step 1 choice card showing lesson count, ready state with tick, or missing pay/teacher warning with a Set up button." },
+    { "id": "P1-g", "name": "Focus toggle and Zoom viewer", "components": ["FocusToggle", "ZoomViewer"], "file": "src/lessonZoom.tsx, src/lessonZoom.css",
+      "learnedFrom": ["C2-plan-20nov"],
+      "changed": "FocusToggle hides the game zone so content and choices fill the page, with a clear way back. ZoomViewer wraps any picture or code block so tapping it opens a full-screen viewer with Esc, backdrop or Close to return focus. 48 px learner targets, tokens only." }
   ]
 }

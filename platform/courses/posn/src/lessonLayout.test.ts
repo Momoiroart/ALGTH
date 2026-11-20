@@ -155,3 +155,15 @@ describe('the lesson layout switch (the Owner 30 Oct 20:42)', () => {
     expect(player).toContain("cue?.observe(scroller!, { attributes: true, attributeFilter: ['data-more'] });");
   });
 });
+
+describe('block lessons balance their zones from 1280 (Relief 20 Nov 02:11 item 2)', () => {
+  const css = readFileSync(new URL('./pysteps/lessonFlow.css', import.meta.url), 'utf8');
+  const player = readFileSync(new URL('./PyStepsPlayer.tsx', import.meta.url), 'utf8');
+  it('the camp board card reads under the blocks, and the 4-part task card is dropped (rule 18, 20 Nov)', () => {
+    expect(player).toContain("const sideIsland = !!cardIsland && !!blocks && !!step && step.ask.kind !== 'code' && !fullTest;");
+    // Owner 20 Nov (rule 18): TaskParts dropped; lesson content + hint only
+    expect(player).not.toContain('<TaskParts');
+    expect(css).toContain('@media (max-width:1279px){.lf-island-side{display:none}}');
+    expect(css).toContain('@media (min-width:1280px){.lf-answer .hkico-island[data-side]{display:none}}');
+  });
+});
