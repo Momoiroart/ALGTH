@@ -56,6 +56,18 @@ typography:
     fontWeight: 700
     lineHeight: 1.4
     letterSpacing: "normal"
+  section:
+    fontFamily: "Nunito, Sarabun, sans-serif"
+    fontSize: "clamp(20px, 1.6vw, 22px)"
+    fontWeight: 800
+    lineHeight: 1.35
+    letterSpacing: "normal"
+  h3:
+    fontFamily: "Nunito, Sarabun, sans-serif"
+    fontSize: "18px"
+    fontWeight: 800
+    lineHeight: 1.4
+    letterSpacing: "normal"
   body:
     fontFamily: "Nunito, Sarabun, sans-serif"
     fontSize: "16px"
@@ -204,13 +216,16 @@ On intermediate tablet viewports (`768px – 1024px`), secondary sidebars fold i
 
 Grid layouts use fluid auto-fill cards (`minmax(240px, 1fr)`) with standard `16px` gutters.
 
-### Lesson workspace: three zones
-Every lesson uses three zones, side by side, with no left rail:
-- **Top bar:** `56px` tall, content fills the screen width with `16px` side margins, like the zones (Owner 14 Nov: "Fill the screen"; was `1680px` max). Island and step progress, saved state, TH / EN, Next lesson.
-- **Zone 1 · Trace:** code lines in their own scroll with sticky line numbers and a live variable watch. In block lessons the block editor takes the place of the code lines here, and zone 1 grows wider; Back / Step / Reset stay under it.
-- **Zone 2 · Task:** Do · You have · Done when · Check · You'll learn, always open (no accordion).
-- **Zone 3 · Stage:** the 3D stage, `240–340px` tall, never squeezed, with the character card under it.
-- **Sizes:** Trace | Task | Stage side by side at `1440px` and wider. Tablet stacks Trace and Task first, then the Stage. Phone follows the approved phone mock's zone order, with the lesson actions in the lower `120px` (Safe-Thumb Anchor Rule).
+### Lesson workspace: two templates (Owner 20 Nov)
+- **Base template (3-zone lesson — Python, Blockly, Scratch, POSN, Luau):** three zones side by side at `1440px` and wider, with no left rail; its button placement stays (one home per button).
+  - **Top bar:** `56px` tall, content fills the screen width with `16px` side margins, like the zones (Owner 14 Nov: "Fill the screen"; was `1680px` max). Island and step progress, saved state, TH / EN, Focus / full-screen toggle, Next lesson.
+  - **Zone 1 · Trace:** code lines in their own scroll with sticky line numbers and a live variable watch. In block lessons the block editor takes the place of the code lines here, and zone 1 grows wider; Back / Step / Reset stay under it.
+  - **Zone 2 · Task:** **lesson content + a hint only** (the 5-part Do / You have / Done when / Check / You'll learn card is dropped everywhere, Owner 20 Nov).
+  - **Zone 3 · Stage:** the game fills the whole stage zone (`240–340px` tall, never squeezed); story/description text leaves the stage and goes to Pong's face card or the task side. **Pong's face card** sits under the game everywhere (including the Set 6/7 test adaptation): talks with small hints, reacts to right/wrong, and shows tick/cross marks per step. The game zone reacts and tells a story tied to the lesson idea.
+  - **Focus & Zoom (all lessons):** a Focus / full-screen button hides the game zone so lesson content and choices fill the page (with a clear way back); tapping a picture or code block opens a zoom viewer.
+  - **Sizes:** Trace | Task | Stage side by side at `1440px` and wider. Tablet stacks Trace and Task first, then the Stage. Phone follows the approved phone mock's zone order, with the lesson actions in the lower `120px` (Safe-Thumb Anchor Rule).
+- **Game-zone template (Coding Knight, Mars Academy):** the game area is the main zone — one fixed game area with a living, interactive 2D background (same size on every stage and lesson; only the board inside changes, scaled to fit), button panel at the very bottom of the game area, stage card on the right, Pong sidekick face card, and each module's own theme colour and story progression.
+- **3D loading & performance (Owner 20 Nov):** each 3D scene shows a designed Blender poster while loading (live 3D fades in only when fully drawn; the same poster replaces the still-picture grid on slow PCs). Island/lesson scenes use baked lighting and KTX2 textures; game-zone boards use pre-rendered sprites; auto sharpness and draw-only-on-change keep frame rate ≥ 30 fps.
 
 ### Named Rules
 **The Safe-Thumb Anchor Rule.** On mobile viewports under 640px, all primary lesson progress actions, run triggers, and main navigation destinations must anchor within the lower 120px thumb zone.
