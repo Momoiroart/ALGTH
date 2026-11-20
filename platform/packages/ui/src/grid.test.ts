@@ -33,7 +33,7 @@ describe('grid kit', () => {
     expect(html).toMatch(/disabled=""[^>]*aria-label="3, ahead"|aria-label="3, ahead"[^>]*disabled=""/);
   });
   it('keeps learners\' 48 px targets and a calm branch', () => {
-    expect(css).toMatch(/\.kit-move-key \{[^}]*width: 60px; height: 56px/);
+    expect(css).toMatch(/\.kit-move-key \{[^}]*min-width: 48px; max-width: 60px; height: 56px/);
     expect(css).toMatch(/\.kit-trail-stop \{[^}]*width: 48px; height: 48px/);
     expect(css).toMatch(/prefers-reduced-motion: reduce/);
     expect(css).toMatch(/:root\[data-motion=calm\] \.kit-grid-knight/);

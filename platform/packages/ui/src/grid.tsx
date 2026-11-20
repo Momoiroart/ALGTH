@@ -1,6 +1,7 @@
 // Grid game kit (Coding Knight, Owner 20 Nov 11:24): GridBoard (the tiles and the knight on them), MoveDock (the arrow and
 // lightning buttons) and TaskTrail (the level's tasks as a trail of stops). Presentation only: the rules, the words and
 // the pictures come in as props, so the kit holds no lesson data. Tokens only; calm branch in grid.css.
+import { useEffect, useRef } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import './grid.css';
 
@@ -70,7 +71,16 @@ export interface TaskTrailProps {
 /** The level's tasks as a trail: done stops show their stars, the current one is ringed, an open one can be played,
  *  stops further ahead are locked. */
 export function TaskTrail({ stops, label, stateName, onPick }: TaskTrailProps) {
-  return <nav className="kit-trail" aria-label={label}>
+  // On a narrow screen the trail scrolls inside itself; it keeps the current stop in the middle of its view (only the
+  // trail scrolls, never the page).
+  const navRef = useRef<HTMLElement>(null);
+  const now = stops.findIndex((stop) => stop.state === 'now');
+  useEffect(() => {
+    const nav = navRef.current; const stop = nav?.querySelector<HTMLElement>('[aria-current=step]');
+    if (!nav || !stop || nav.scrollWidth <= nav.clientWidth) return;
+    nav.scrollLeft = stop.offsetLeft - (nav.clientWidth - stop.offsetWidth) / 2;
+  }, [now]);
+  return <nav ref={navRef} className="kit-trail" aria-label={label}>
     <ol>
       {stops.map((stop, i) => <li key={stop.id} data-state={stop.state}>
         {i > 0 && <span className="kit-trail-path" aria-hidden="true" />}

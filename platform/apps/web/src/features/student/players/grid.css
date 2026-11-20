@@ -1,13 +1,13 @@
 /* Coding Knight player layout. Tokens only. From 1024 px: the board (with Pong's line and the buttons) beside the task
    card; under 1024 one column with the board first. The board, its line and the buttons stay in view together at
    1366x768 (the board's tiles shrink with the room: kit grid.css). */
-.ck { display: grid; gap: 12px; color: var(--color-ink); font-family: var(--font-body); }
-.ck-head { display: grid; justify-items: center; gap: 2px; }
+.ck { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; color: var(--color-ink); font-family: var(--font-body); }
+.ck-head { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2px; min-width: 0; }
 .ck-level { margin: 0; font-family: var(--font-display); font-size: var(--type-h3); font-weight: 800; line-height: 1.4; }
-.ck-main { display: grid; gap: 16px; align-items: start; }
+.ck-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
 @media (min-width: 1024px) { .ck-main { grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); } }
 
-.ck-stage { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-stage); background: var(--color-surface); box-shadow: var(--e1); }
+.ck-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-stage); background: var(--color-surface); box-shadow: var(--e1); }
 .ck-say { margin: 0; min-height: calc(2 * 1.6em + 16px); padding: 8px 14px; border: 2px solid var(--color-primary); border-radius: var(--radius-control); font-weight: 700; line-height: 1.6; }
 .ck-say[data-mood=right] { border-color: var(--color-fits); background: var(--color-fits-bg); }
 .ck-say[data-mood=look] { border-style: dashed; }
