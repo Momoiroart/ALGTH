@@ -39,7 +39,8 @@ export async function loadCourseCatalog(client: Awaited<ReturnType<typeof getSup
     // Lessons and future meetings only feed the counts and problems on this page.
     readAllRows<Row>(() => client.from('class_courses').select('org_id,class_id,course_id'), uuidKeys('org_id', 'class_id', 'course_id')),
     readAllRows<Row>(() => client.from('lessons').select('id,course_id'), uuidKeys('id')),
-    readAllRows<Row>(() => client.from('courses').select('id,title,slug'), uuidKeys('id')),
+    // published: the class wizard offers only published lesson courses with lessons (Claude's read contract, 20 Nov 07:19).
+    readAllRows<Row>(() => client.from('courses').select('id,title,slug,published'), uuidKeys('id')),
     readAllRows<Row>(() => client.from('sessions').select('id,class_id,pay_kind,course_levels').eq('status', 'scheduled').gte('starts_at', new Date().toISOString()), uuidKeys('id')),
     readAllRows<Row>(() => client.from('classes').select('id,status,declined_at'), uuidKeys('id')),
   ]);

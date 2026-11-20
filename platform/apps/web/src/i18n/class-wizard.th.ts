@@ -138,6 +138,13 @@ export const classWizardTh: typeof classWizardEn = {
   scheduleReady: (count: string, first: string, one: boolean) => one ? `พร้อมแล้ว: ${count} วัน${first}` : `พร้อมแล้ว: ${count} เริ่ม${first}`,
   stepFix: (n: number) => `ยังต้องแก้อีก ${n} อย่างก่อนไปต่อ`,
   courseTeachers: { some: 'สอนได้เฉพาะครูของคอร์สนี้', any: 'ครูทุกคนสอนได้' },
+  // P4·C step 1: one "คอร์ส" = คอร์สที่มีบทเรียน ค่าสอนและครูมากับคอร์ส
+  courseLessonHelp: 'เลือกคอร์สที่คลาสนี้จะเรียน ค่าสอนและครูที่สอนได้จะมากับคอร์สเอง',
+  courseLessons: (n: number) => `${n} บท`,
+  courseNotReady: 'ยังไม่ได้ตั้งค่าสอนและครูที่สอนได้',
+  courseSetUp: 'ตั้งค่าสอนและครู',
+  courseNotReadyList: (names: string) => `ยังเลือกไม่ได้: ${names}`,
+  noLessonCourses: 'ยังไม่มีคอร์สที่มีบทเรียน ต้องเปิดคอร์สก่อน',
   slotDay: 'วัน', dayOffDate: 'วันที่ไม่มีเรียน',
   perDayTimes: (times: string) => `เวลาเริ่มแต่ละรอบ: ${times}`,
   planList: 'วันเรียนทั้งหมด', planMore: (n: number) => `และอีก ${n} ครั้ง`,
