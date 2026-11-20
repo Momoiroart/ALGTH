@@ -18,7 +18,7 @@ Playful, story-driven coding lessons for students, plus clear school workflows f
 
 ## Positioning
 
-Algorithmics Thailand's own courses (HKICO past-paper preparation, fastx POSN, POSN, Luau, robotics) taught as a world of story islands, with an original cast that reacts to what the student does. The lessons and the school operations (classes, attendance, teacher pay) live in one platform.
+Algorithmics Thailand's own courses (HKICO past-paper preparation, Coding Knight, Mars Academy, fastx POSN, POSN, Luau, robotics) taught as a world of story islands, with an original cast that reacts to what the student does. The lessons and the school operations (classes, attendance, teacher pay) live in one platform.
 
 ## Operating Context
 
@@ -31,8 +31,8 @@ Algorithmics Thailand's own courses (HKICO past-paper preparation, fastx POSN, P
 ## Capabilities and Constraints
 
 - Student lessons, progress, XP and rewards; parent progress views; teacher class-day tools (attendance, homework scores, class reports); admin class setup, scheduling and teacher pay.
-- **The plan is `docs/PLAN_NOW.md`** (the Owner approved it on 13 Nov 2026). It covers four tranches:
-  - **T1:** sign-in, the student lesson, loading states, the HKICO past-paper lessons, the course maps, parent sign-in and invite, the class setup wizard and schedule modes.
+- **The plan is `docs/PLAN_NOW.md`** (approved 13 Nov 2026; week plan GO 20 Nov 2026). It covers four tranches:
+  - **T1 + Week plan (20 Nov):** sign-in, the base 3-zone lesson template (Pong face card with hints/reactions/ticks everywhere incl. Set 6/7 test, Focus button, tap-to-zoom, lesson content + hint only), the Coding Knight game-zone template + Modules 1–3, Mars Academy Module 1 (Scratch core), loading posters + better 3D at the same PC load, the HKICO past-paper lessons + moving existing HKICO/POSN lessons onto the base template, the course maps, parent sign-in and invite, the class setup wizard (one "Course" word), schedule modes, and the class page after Create (P4·C).
   - **T2:** HKICO depth, Classroom Today, teacher pay.
   - **T3:** the full HKICO course, the journey map, admin operations, payroll.
   - **T4:** the My World hub, automatic parent reports (email, LINE, PDF), one top bar for everyone.
@@ -46,7 +46,8 @@ Algorithmics Thailand's own courses (HKICO past-paper preparation, fastx POSN, P
 
 - Keep the Algorithmics Thailand identity.
 - The cast is original, cute and stylised. Each character has a story and a reason to be in the lesson, and reacts to right and wrong answers.
-  - **Pong the Sand Seal:** the yellow sand seal with a scarf. Pong is the HKICO guide and is never shown as a blue ball or other placeholder.
+  - **Pong the Sand Seal:** the yellow sand seal with a scarf. Pong is the HKICO guide and Coding Knight sidekick (never shown as a blue ball or other placeholder).
+  - **Kit the Knight & Princess Dao:** the Coding Knight hero (round armour, lantern-purple plume/cape/shield) on the quest to bring Princess Dao home from the Star Tower.
   - **Mok the fog spirit:** the guide on the sign-in island.
 - **Worlds:** HKICO is the desert island map. All other courses keep the original sea of islands, redesigned richer and never removed or replaced by a list.
 - Keep the world visible during introductions, and keep the motion. Users can pause it, and it calms down when the device asks for less motion.
@@ -62,7 +63,7 @@ Algorithmics Thailand's own courses (HKICO past-paper preparation, fastx POSN, P
 - **Current status:** `docs/TEAM_CHAT.md`.
 - **Reference library:** `docs/design-library/`.
 - Older plans, mocks and designs were moved to `D:/algth-archive/2026-11-13-old-designs/`. They are history, not evidence.
-- HKICO exam content comes only from the Owner or Relief; no agent reads the exam originals.
+- `exams/` is read-only for all agents (Owner 17–18 Nov); never edit, index or publish exam originals.
 - Demo accounts are synthetic only.
 - Do not invent testimonials, customers, results or acceptance claims.
 

@@ -1,0 +1,780 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-11-20T15:03:42Z",
+  "title": "Design System: Algorithmics Thailand Lantern Isles",
+  "extensions": {
+    "colorMeta": {
+      "primary": {
+        "role": "primary",
+        "displayName": "Royal Lantern Amethyst",
+        "canonical": "#663bc4",
+        "tonalRamp": [
+          "#251152",
+          "#3b1c82",
+          "#5229b0",
+          "#663bc4",
+          "#845ed4",
+          "#aa8ce6",
+          "#cdbbf5",
+          "#eee7fb"
+        ]
+      },
+      "primary-soft": {
+        "role": "primary",
+        "displayName": "Soft Lantern Glow",
+        "canonical": "#eee7fb",
+        "tonalRamp": [
+          "#5229b0",
+          "#663bc4",
+          "#845ed4",
+          "#aa8ce6",
+          "#cdbbf5",
+          "#dfd3f8",
+          "#eee7fb",
+          "#f8f4fe"
+        ]
+      },
+      "paper": {
+        "role": "neutral",
+        "displayName": "Warm Sunlit Paper",
+        "canonical": "#fbf8f3",
+        "tonalRamp": [
+          "#615a4e",
+          "#8c8273",
+          "#b8ad9b",
+          "#d6ccbc",
+          "#e8e1d5",
+          "#f2ede5",
+          "#fbf8f3",
+          "#ffffff"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Pure Cloud Surface",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#475569",
+          "#64748b",
+          "#94a3b8",
+          "#cbd5e1",
+          "#e2e8f0",
+          "#f1f5f9",
+          "#f8fafc",
+          "#ffffff"
+        ]
+      },
+      "ink": {
+        "role": "neutral",
+        "displayName": "Midnight Ink",
+        "canonical": "#1b2440",
+        "tonalRamp": [
+          "#0b101e",
+          "#131a30",
+          "#1b2440",
+          "#2d3a63",
+          "#45568f",
+          "#6b7cbe",
+          "#9bb0eb",
+          "#d6e0fc"
+        ]
+      },
+      "ink-muted": {
+        "role": "neutral",
+        "displayName": "Slate Mist",
+        "canonical": "#5b6275",
+        "tonalRamp": [
+          "#232630",
+          "#3a3f4e",
+          "#5b6275",
+          "#777e93",
+          "#989fb2",
+          "#bac0d0",
+          "#dce0ec",
+          "#f0f2f8"
+        ]
+      },
+      "edge-card": {
+        "role": "neutral",
+        "displayName": "Sandstone Card Edge",
+        "canonical": "#cbbfae",
+        "tonalRamp": [
+          "#544c40",
+          "#786d5e",
+          "#9e9180",
+          "#b8ab9a",
+          "#cbbfae",
+          "#ddd5c9",
+          "#ede8e1",
+          "#f9f7f4"
+        ]
+      },
+      "edge-input": {
+        "role": "neutral",
+        "displayName": "Earth Clay Input Edge",
+        "canonical": "#8c8576",
+        "tonalRamp": [
+          "#36322a",
+          "#524d42",
+          "#6e675a",
+          "#8c8576",
+          "#a69f91",
+          "#c2bcaf",
+          "#dedacf",
+          "#f3f1ec"
+        ]
+      },
+      "meadow": {
+        "role": "secondary",
+        "displayName": "Lush Meadow Teal",
+        "canonical": "#2ba59a",
+        "tonalRamp": [
+          "#0b4540",
+          "#126860",
+          "#1e8a80",
+          "#2ba59a",
+          "#4fc3b8",
+          "#7be0d7",
+          "#aff2eb",
+          "#e0faf7"
+        ]
+      },
+      "meadow-deep": {
+        "role": "secondary",
+        "displayName": "Deep Meadow Teal",
+        "canonical": "#0f766e",
+        "tonalRamp": [
+          "#042f2c",
+          "#084e49",
+          "#0f766e",
+          "#14968c",
+          "#1ebbb0",
+          "#45d5cb",
+          "#85ece4",
+          "#cbf8f4"
+        ]
+      },
+      "garden": {
+        "role": "secondary",
+        "displayName": "Orchard Garden Green",
+        "canonical": "#5a9e3a",
+        "tonalRamp": [
+          "#1e440f",
+          "#32661c",
+          "#47872c",
+          "#5a9e3a",
+          "#7ec25e",
+          "#a3dc87",
+          "#ccf2b8",
+          "#edfae6"
+        ]
+      },
+      "garden-deep": {
+        "role": "secondary",
+        "displayName": "Deep Orchard Green",
+        "canonical": "#3f7a25",
+        "tonalRamp": [
+          "#14300a",
+          "#244f14",
+          "#3f7a25",
+          "#569e35",
+          "#74be50",
+          "#98dd76",
+          "#c3f3ab",
+          "#eafbe1"
+        ]
+      },
+      "train": {
+        "role": "secondary",
+        "displayName": "Steam Train Ochre",
+        "canonical": "#e2a33a",
+        "tonalRamp": [
+          "#54380a",
+          "#7e5512",
+          "#ad781f",
+          "#d1952e",
+          "#e2a33a",
+          "#edbd68",
+          "#f5d79b",
+          "#fcf0d4"
+        ]
+      },
+      "train-deep": {
+        "role": "secondary",
+        "displayName": "Deep Train Ochre",
+        "canonical": "#8a5a12",
+        "tonalRamp": [
+          "#2e1c03",
+          "#4d3007",
+          "#6e450b",
+          "#8a5a12",
+          "#b37920",
+          "#d69838",
+          "#f0bd6a",
+          "#fbe4b7"
+        ]
+      },
+      "dark-bg": {
+        "role": "neutral",
+        "displayName": "Deep Abyssal Slate",
+        "canonical": "#151b2b",
+        "tonalRamp": [
+          "#0a0d15",
+          "#101522",
+          "#151b2b",
+          "#222c44",
+          "#334061",
+          "#4b5c88",
+          "#7184b7",
+          "#a6b6e4"
+        ]
+      },
+      "dark-surface": {
+        "role": "neutral",
+        "displayName": "Obsidian Vault Surface",
+        "canonical": "#20283b",
+        "tonalRamp": [
+          "#0d111a",
+          "#161c2a",
+          "#20283b",
+          "#303b54",
+          "#435273",
+          "#5e719c",
+          "#8497c4",
+          "#b6c4e8"
+        ]
+      },
+      "dark-ink": {
+        "role": "neutral",
+        "displayName": "Starlit Pearl Ink",
+        "canonical": "#ecf0fb",
+        "tonalRamp": [
+          "#424d6d",
+          "#5e6c94",
+          "#8191bc",
+          "#a8b6df",
+          "#cbd4f2",
+          "#ecf0fb",
+          "#f4f7fe",
+          "#ffffff"
+        ]
+      },
+      "dark-border": {
+        "role": "neutral",
+        "displayName": "Deep Harbor Border",
+        "canonical": "#404b64",
+        "tonalRamp": [
+          "#181e2b",
+          "#273042",
+          "#353f54",
+          "#404b64",
+          "#566483",
+          "#7482a5",
+          "#9aa7c8",
+          "#c8d1e8"
+        ]
+      },
+      "school-primary": {
+        "role": "tertiary",
+        "displayName": "Forest Scholar Pine",
+        "canonical": "#195b4e",
+        "tonalRamp": [
+          "#082620",
+          "#0f3e35",
+          "#195b4e",
+          "#247a69",
+          "#349c87",
+          "#52bca7",
+          "#84d9c7",
+          "#c5f2e8"
+        ]
+      },
+      "school-soft": {
+        "role": "tertiary",
+        "displayName": "Soft Scholar Mist",
+        "canonical": "#ddece5",
+        "tonalRamp": [
+          "#375b4f",
+          "#4f7c6d",
+          "#70a091",
+          "#98c4b6",
+          "#bcded2",
+          "#ddece5",
+          "#eef6f2",
+          "#ffffff"
+        ]
+      },
+      "school-ink": {
+        "role": "tertiary",
+        "displayName": "Scholar Midnight Ink",
+        "canonical": "#193c37",
+        "tonalRamp": [
+          "#071614",
+          "#0e2623",
+          "#193c37",
+          "#275952",
+          "#397970",
+          "#529f94",
+          "#77c4b9",
+          "#b3e6df"
+        ]
+      },
+      "school-bg": {
+        "role": "tertiary",
+        "displayName": "Calm Scholar Paper",
+        "canonical": "#f3f6f4",
+        "tonalRamp": [
+          "#5a6e67",
+          "#7a9189",
+          "#9db2ab",
+          "#c0d1cb",
+          "#dbe5e1",
+          "#edf2f0",
+          "#f3f6f4",
+          "#ffffff"
+        ]
+      },
+      "status-solved": {
+        "role": "secondary",
+        "displayName": "Evergreen Solved",
+        "canonical": "#166534",
+        "tonalRamp": [
+          "#052e16",
+          "#0c4a23",
+          "#166534",
+          "#15803d",
+          "#22c55e",
+          "#4ade80",
+          "#86efac",
+          "#dcfce7"
+        ]
+      },
+      "status-solved-soft": {
+        "role": "secondary",
+        "displayName": "Soft Solved Green",
+        "canonical": "#dcfce7",
+        "tonalRamp": [
+          "#166534",
+          "#15803d",
+          "#22c55e",
+          "#4ade80",
+          "#86efac",
+          "#bbf7d0",
+          "#dcfce7",
+          "#f0fdf4"
+        ]
+      },
+      "status-warn": {
+        "role": "secondary",
+        "displayName": "Desert Amber Warning",
+        "canonical": "#9a3412",
+        "tonalRamp": [
+          "#451a03",
+          "#7c2d12",
+          "#9a3412",
+          "#c2410c",
+          "#ea580c",
+          "#f97316",
+          "#fdba74",
+          "#ffedd5"
+        ]
+      },
+      "status-warn-soft": {
+        "role": "secondary",
+        "displayName": "Soft Warning Amber",
+        "canonical": "#ffedd5",
+        "tonalRamp": [
+          "#9a3412",
+          "#c2410c",
+          "#ea580c",
+          "#f97316",
+          "#fb923c",
+          "#fed7aa",
+          "#ffedd5",
+          "#fff7ed"
+        ]
+      },
+      "status-danger": {
+        "role": "secondary",
+        "displayName": "Crimson Danger Alert",
+        "canonical": "#9c263d",
+        "tonalRamp": [
+          "#4a0d19",
+          "#701628",
+          "#9c263d",
+          "#c43752",
+          "#e35b74",
+          "#f2879c",
+          "#fbbecb",
+          "#ffe6ec"
+        ]
+      },
+      "status-saved": {
+        "role": "neutral",
+        "displayName": "Granite Muted Saved",
+        "canonical": "#334155",
+        "tonalRamp": [
+          "#0f172a",
+          "#1e293b",
+          "#334155",
+          "#475569",
+          "#64748b",
+          "#94a3b8",
+          "#cbd5e1",
+          "#f1f5f9"
+        ]
+      },
+      "desert": {
+        "role": "secondary",
+        "displayName": "Desert Dune Sand",
+        "canonical": "#e2c28a",
+        "tonalRamp": [
+          "#54380a",
+          "#8a5a2b",
+          "#b37d3e",
+          "#e2c28a",
+          "#ebd2a4",
+          "#f4e3bc",
+          "#faf0d8",
+          "#fdf8ec"
+        ]
+      },
+      "desert-soft": {
+        "role": "secondary",
+        "displayName": "Soft Desert Sand",
+        "canonical": "#f4e3bc",
+        "tonalRamp": [
+          "#8a5a2b",
+          "#b37d3e",
+          "#d1a664",
+          "#e2c28a",
+          "#ebd2a4",
+          "#f4e3bc",
+          "#faf0d8",
+          "#fdf8ec"
+        ]
+      },
+      "desert-deep": {
+        "role": "secondary",
+        "displayName": "Deep Desert Ochre",
+        "canonical": "#8a5a2b",
+        "tonalRamp": [
+          "#2e1c06",
+          "#4d300d",
+          "#6e4518",
+          "#8a5a2b",
+          "#b37d3e",
+          "#d1a664",
+          "#ebd2a4",
+          "#f4e3bc"
+        ]
+      },
+      "school-dark-primary": {
+        "role": "tertiary",
+        "displayName": "Dark School Emerald",
+        "canonical": "#a3dcc0",
+        "tonalRamp": [
+          "#152421",
+          "#213832",
+          "#304c40",
+          "#4a7563",
+          "#6ea38d",
+          "#8bc4a8",
+          "#a3dcc0",
+          "#e6f1eb"
+        ]
+      },
+      "school-dark-soft": {
+        "role": "tertiary",
+        "displayName": "Dark School Mist",
+        "canonical": "#304c40",
+        "tonalRamp": [
+          "#0d1715",
+          "#152421",
+          "#213832",
+          "#304c40",
+          "#4a7563",
+          "#6ea38d",
+          "#a3dcc0",
+          "#e6f1eb"
+        ]
+      },
+      "school-dark-ink": {
+        "role": "tertiary",
+        "displayName": "Dark School Pearl",
+        "canonical": "#e6f1eb",
+        "tonalRamp": [
+          "#304c40",
+          "#4a7563",
+          "#6ea38d",
+          "#8bc4a8",
+          "#a3dcc0",
+          "#c5ebd8",
+          "#e6f1eb",
+          "#ffffff"
+        ]
+      },
+      "school-dark-bg": {
+        "role": "tertiary",
+        "displayName": "Dark School Slate",
+        "canonical": "#152421",
+        "tonalRamp": [
+          "#0a1210",
+          "#101c19",
+          "#152421",
+          "#213832",
+          "#304c40",
+          "#4a7563",
+          "#6ea38d",
+          "#a3dcc0"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display ExtraBold",
+        "purpose": "Island hero welcomes, milestone celebrations, and primary stage banners."
+      },
+      "headline": {
+        "displayName": "Headline Bold",
+        "purpose": "Section headings, course family banners, and modal dialog titles."
+      },
+      "title": {
+        "displayName": "Title Bold",
+        "purpose": "Lesson challenge titles, card headings, and wizard step labels."
+      },
+      "body": {
+        "displayName": "Body Regular",
+        "purpose": "Story instructions, challenge briefings, teacher guidance, and long-form feedback."
+      },
+      "label": {
+        "displayName": "Label SemiBold",
+        "purpose": "Interactive buttons, navigation links, form input labels, and status badges."
+      },
+      "section": {
+        "displayName": "Section Bold",
+        "purpose": "Staff page section card headings (class page cards)."
+      },
+      "h3": {
+        "displayName": "Card Title Bold",
+        "purpose": "Pupil row names, wizard cards, and summary headings."
+      }
+    },
+    "shadows": [
+      {
+        "name": "e1",
+        "value": "0 1px 2px rgb(27 36 64 / 0.08)",
+        "purpose": "Subtle rest for chips, badges, and segmented toggles."
+      },
+      {
+        "name": "e2",
+        "value": "0 4px 12px -2px rgb(27 36 64 / 0.12)",
+        "purpose": "Standard tactile elevation for resting lesson cards and content panels."
+      },
+      {
+        "name": "e3",
+        "value": "0 16px 40px -12px rgb(27 36 64 / 0.25)",
+        "purpose": "Celebratory completion dialogs, level-up overlays, and active popovers."
+      },
+      {
+        "name": "card-highlight",
+        "value": "inset 0 1px 0 rgb(255 255 255 / 0.53)",
+        "purpose": "Signature inset top highlight creating a tactile chamfered card rim."
+      },
+      {
+        "name": "card-shadow",
+        "value": "0 4px 12px -2px rgb(27 36 64 / 0.12), inset 0 1px 0 rgb(255 255 255 / 0.53)",
+        "purpose": "Composite tactile card elevation combining ambient shadow and rim highlight."
+      }
+    ],
+    "motion": [
+      {
+        "name": "press",
+        "value": "120ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Tactile button press feedback and down-scale."
+      },
+      {
+        "name": "quick",
+        "value": "150ms ease-out",
+        "purpose": "Chip selection and tooltip reveal."
+      },
+      {
+        "name": "enter",
+        "value": "300ms cubic-bezier(0.16, 1, 0.3, 1)",
+        "purpose": "Card entrance and slide-in drawer transition."
+      },
+      {
+        "name": "exit",
+        "value": "200ms cubic-bezier(0.7, 0, 0.2, 1)",
+        "purpose": "Responsive modal dismissal."
+      },
+      {
+        "name": "celebrate",
+        "value": "600ms ease-in-out",
+        "purpose": "Lesson completion confetti toss and star burst animation."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "phone",
+        "value": "640px"
+      },
+      {
+        "name": "tablet",
+        "value": "1024px"
+      },
+      {
+        "name": "desktop",
+        "value": "1100px"
+      },
+      {
+        "name": "wide",
+        "value": "1440px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary action button with chunky 14px radius and tactile press feedback.",
+      "html": "<button class=\"ds-btn-primary\"><svg class=\"ds-btn-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"5 3 19 12 5 21 5 3\"/></svg>RUN CODE</button>",
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 14px; background: #663bc4; color: #ffffff; font-family: Nunito, Sarabun, sans-serif; font-size: 15px; font-weight: 800; border: none; cursor: pointer; transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, box-shadow 150ms ease; box-shadow: 0 2px 6px rgba(102, 59, 196, 0.25); } .ds-btn-primary:hover { background: #552eb0; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(102, 59, 196, 0.35); } .ds-btn-primary:active { transform: scale(0.98); background: #482499; } .ds-btn-primary:focus-visible { outline: 3px solid #1b2440; outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; } .ds-btn-icon { width: 16px; height: 16px; }"
+    },
+    {
+      "name": "Soft Step Button",
+      "kind": "button",
+      "refersTo": "button-soft",
+      "description": "Secondary soft button for stepper actions, code traces, and navigational steps.",
+      "html": "<button class=\"ds-btn-soft\"><svg class=\"ds-btn-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"9 18 15 12 9 6\"/></svg>STEP FORWARD</button>",
+      "css": ".ds-btn-soft { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 16px; border-radius: 14px; background: #eee7fb; color: #663bc4; font-family: Nunito, Sarabun, sans-serif; font-size: 14px; font-weight: 800; border: 1px solid transparent; cursor: pointer; transition: all 120ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-soft:hover { border-color: #663bc4; background: #e3d7fa; } .ds-btn-soft:active { background: #ffffff; transform: scale(0.98); } .ds-btn-soft:focus-visible { outline: 3px solid #1b2440; outline-offset: 2px; } .ds-btn-soft:disabled { opacity: 0.5; cursor: not-allowed; } .ds-btn-icon { width: 16px; height: 16px; }"
+    },
+    {
+      "name": "Island Lesson Card",
+      "kind": "card",
+      "refersTo": "card-island",
+      "description": "Tactile lesson journey card featuring warm surface elevation and inset white highlight.",
+      "html": "<article class=\"ds-card-island\"><div class=\"ds-card-header\"><span class=\"ds-chip-meadow\">MEADOW • STEP 03</span><span class=\"ds-badge-xp\">+50 XP</span></div><h3 class=\"ds-card-title\">Looping with Forest Sprites</h3><p class=\"ds-card-desc\">Learn how to collect golden fireflies using a simple count loop in Python.</p><div class=\"ds-card-footer\"><button class=\"ds-btn-soft\">START CHALLENGE</button></div></article>",
+      "css": ".ds-card-island { display: flex; flex-direction: column; gap: 12px; background: #ffffff; border: 1px solid #cbbfae; border-radius: 20px; padding: 20px; box-shadow: 0 4px 12px -2px rgba(27, 36, 64, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.53); font-family: Nunito, Sarabun, sans-serif; transition: transform 0.2s ease, box-shadow 0.2s ease; } .ds-card-island:hover { transform: translateY(-4px); box-shadow: 0 12px 24px -4px rgba(35, 20, 56, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.6); } .ds-card-header { display: flex; justify-content: space-between; align-items: center; } .ds-chip-meadow { font-size: 12px; font-weight: 800; color: #0f766e; background: #e0faf7; padding: 3px 8px; border-radius: 999px; } .ds-badge-xp { font-size: 12px; font-weight: 800; color: #8a5a12; background: #fcf0d4; padding: 3px 8px; border-radius: 999px; } .ds-card-title { margin: 0; font-size: 18px; font-weight: 700; color: #1b2440; line-height: 1.35; } .ds-card-desc { margin: 0; font-size: 14px; color: #5b6275; line-height: 1.6; } .ds-card-footer { margin-top: 8px; display: flex; justify-content: flex-end; }"
+    },
+    {
+      "name": "Tactile Input Field",
+      "kind": "input",
+      "refersTo": "input-field",
+      "description": "Standard form text input with Earth Clay border and high-contrast 3px focus ring.",
+      "html": "<div class=\"ds-input-group\"><label class=\"ds-input-label\">STUDENT USERNAME</label><div class=\"ds-input-wrapper\"><input type=\"text\" class=\"ds-input-field\" placeholder=\"e.g. alex_lantern\" value=\"\"/><svg class=\"ds-input-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/></svg></div><span class=\"ds-input-helper\">Use the username provided by your school teacher.</span></div>",
+      "css": ".ds-input-group { display: flex; flex-direction: column; gap: 6px; font-family: Nunito, Sarabun, sans-serif; } .ds-input-label { font-size: 13px; font-weight: 700; color: #1b2440; letter-spacing: 0.02em; } .ds-input-wrapper { position: relative; display: flex; align-items: center; } .ds-input-field { width: 100%; min-height: 48px; padding: 11px 40px 11px 14px; border-radius: 14px; background: #ffffff; border: 1px solid #8c8576; color: #1b2440; font-family: inherit; font-size: 15px; box-sizing: border-box; transition: border-color 0.15s ease, box-shadow 0.15s ease; } .ds-input-field:focus { outline: none; border-color: #1b2440; box-shadow: 0 0 0 2px #ffffff, 0 0 0 5px #1b2440; } .ds-input-field::placeholder { color: #8c8576; } .ds-input-icon { position: absolute; right: 12px; width: 18px; height: 18px; color: #5b6275; pointer-events: none; } .ds-input-helper { font-size: 12px; color: #5b6275; line-height: 1.4; }"
+    },
+    {
+      "name": "Status Pill Chip",
+      "kind": "chip",
+      "refersTo": "chip-status",
+      "description": "Multi-state status badge with 999px rounded pill geometry.",
+      "html": "<div style=\"display:flex;gap:8px;align-items:center;\"><span class=\"ds-chip ds-chip-solved\"><svg class=\"ds-chip-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"20 6 9 17 4 12\"/></svg>COMPLETED</span><span class=\"ds-chip ds-chip-warn\">IN REVIEW</span><span class=\"ds-chip ds-chip-muted\">LOCKED</span></div>",
+      "css": ".ds-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 28px; padding: 2px 10px; border-radius: 999px; font-family: Nunito, Sarabun, sans-serif; font-size: 12px; font-weight: 700; line-height: 1; border: 1px solid transparent; } .ds-chip-solved { background: #dcfce7; color: #166534; border-color: #bbf7d0; } .ds-chip-warn { background: #ffedd5; color: #9a3412; border-color: #fed7aa; } .ds-chip-muted { background: #f1f5f9; color: #5b6275; border-color: #cbbfae; } .ds-chip-icon { width: 12px; height: 12px; }"
+    },
+    {
+      "name": "Navigation Rail Item",
+      "kind": "nav",
+      "refersTo": "nav-item",
+      "description": "Left sidebar navigation link with 15px radius and Soft Lantern Glow active highlight.",
+      "html": "<nav style=\"display:flex;flex-direction:column;gap:6px;width:206px;\"><a class=\"ds-nav-item ds-nav-active\"><svg class=\"ds-nav-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z\"/><polyline points=\"9 22 9 12 15 12 15 22\"/></svg><span>Learn / เกาะบทเรียน</span></a><a class=\"ds-nav-item\"><svg class=\"ds-nav-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><circle cx=\"12\" cy=\"8\" r=\"7\"/><polyline points=\"8.21 13.89 7 23 12 20 17 23 15.79 13.88\"/></svg><span>Badges / ตราความสำเร็จ</span></a></nav>",
+      "css": ".ds-nav-item { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 10px 16px; border-radius: 15px; font-family: Nunito, Sarabun, sans-serif; font-size: 15px; font-weight: 800; color: #5b6275; text-decoration: none; cursor: pointer; transition: all 120ms ease; } .ds-nav-item:hover { background: #f2ede5; color: #1b2440; } .ds-nav-active { background: #eee7fb !important; color: #663bc4 !important; } .ds-nav-icon { width: 20px; height: 20px; flex-shrink: 0; }"
+    },
+    {
+      "name": "Contextual Stepper Top Bar",
+      "kind": "custom",
+      "refersTo": "topbar-stepper",
+      "description": "Responsive top bar stepper spanning lesson nodes with bilingual language toggle.",
+      "html": "<header class=\"ds-stepper-bar\"><div class=\"ds-stepper-left\"><button class=\"ds-stepper-back\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><polyline points=\"15 18 9 12 15 6\"/></svg></button><span class=\"ds-island-tag\">HKICO L3 • Loop Matrix</span></div><div class=\"ds-stepper-track\"><div class=\"ds-step-node ds-step-done\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><polyline points=\"20 6 9 17 4 12\"/></svg></div><div class=\"ds-step-line ds-line-done\"></div><div class=\"ds-step-node ds-step-active\">2</div><div class=\"ds-step-line\"></div><div class=\"ds-step-node ds-step-locked\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/></svg></div></div><div class=\"ds-stepper-right\"><button class=\"ds-lang-toggle\">TH / EN</button></div></header>",
+      "css": ".ds-stepper-bar { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 16px; background: #ffffff; border-bottom: 1px solid #cbbfae; border-radius: 16px; font-family: Nunito, Sarabun, sans-serif; box-shadow: 0 2px 6px rgba(27, 36, 64, 0.06); } .ds-stepper-left { display: flex; align-items: center; gap: 8px; } .ds-stepper-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; border: 1px solid #cbbfae; background: #fbf8f3; color: #1b2440; cursor: pointer; } .ds-island-tag { font-size: 14px; font-weight: 800; color: #1b2440; } .ds-stepper-track { display: flex; align-items: center; gap: 6px; } .ds-step-node { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; font-size: 13px; font-weight: 800; } .ds-step-done { background: #dcfce7; color: #166534; } .ds-step-active { background: #663bc4; color: #ffffff; box-shadow: 0 0 0 3px #eee7fb; } .ds-step-locked { background: #f1f5f9; color: #8c8576; } .ds-step-line { width: 20px; height: 3px; background: #e2e8f0; border-radius: 2px; } .ds-line-done { background: #22c55e; } .ds-stepper-right { display: flex; align-items: center; } .ds-lang-toggle { min-height: 32px; padding: 4px 10px; border-radius: 8px; border: 1px solid #cbbfae; background: #fbf8f3; font-size: 12px; font-weight: 700; color: #1b2440; cursor: pointer; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Lantern Archipelago & Expedition Compass",
+    "overview": "The visual world of Algorithmics Thailand is an archipelago of playful discovery and warm tactile guidance. Learners do not navigate cold data tables; they set sail across distinct educational islands — from the verdant Meadow of introductory logic to the Orchard Garden of sequential programming, the Desert Dunes of algorithmic problem-solving, and the industrial Steam Train line of data structures. Each island module tells its own vibrant visual story with dedicated character companions, authentic challenges, and thematic motifs, all united by the comforting glow of the Lantern expedition compass.\n\nThe interface balances tactile delight for young learners with calm clarity for staff and parents. Layered paper surfaces (#fbf8f3), chunky rounded geometries (14px controls, 20px cards), and warm physical card shadows with crisp inset highlights establish a physical, touchable presence. When administrators and teachers step into school operations, the platform transitions gracefully into a scholarly Forest Pine environment (#195b4e), preserving cognitive focus and professional ergonomics while retaining familiar navigational rhythms.\n\nConfirmed visual anti-references: Reject cold, clinical wireframe aesthetics, sterile gray-on-gray SaaS dashboards, razor-sharp rectangular corners, and unanchored dark voids. Avoid tiny touch targets that frustrate developing motor skills or rushed classroom teachers.",
+    "keyCharacteristics": [
+      "Warm sunlit physical surfaces layered over cream paper with inset-highlighted cards.",
+      "Chunky, tactile, and confident controls with minimum 44px (and 48px learner) hit targets.",
+      "Distinct module-based storytelling accents (Meadow, Garden, Desert, Train) guided by the central Royal Lantern Amethyst.",
+      "Bilingual typographic harmony between rounded Latin type (Nunito) and looped/loopless Thai scripts (Sarabun) with generous line heights.",
+      "Purposeful adaptive environments: vibrant archipelago for students, focused pine workspace for educators."
+    ],
+    "rules": [
+      {
+        "name": "The 4.6 Contrast Guard Rule",
+        "body": "Any runtime theme adaptation or user-selected accent color must dynamically verify at least a 4.6:1 contrast ratio against its background. If contrast falls short, the engine automatically steps the hue toward midnight ink in light mode or pure pearl in dark mode until safe.",
+        "section": "colors"
+      },
+      {
+        "name": "The Two-Mode Canvas Rule",
+        "body": "Light mode rests strictly upon warm paper (#fbf8f3), never pure #ffffff or cool gray. Dark mode rests strictly upon deep abyssal slate (#151b2b), never pitch black.",
+        "section": "colors"
+      },
+      {
+        "name": "The Island Motif Rule",
+        "body": "Module-specific accent colors (Meadow, Garden, Train) are reserved for course progress, island markers, and curriculum badges; they never displace Royal Lantern Amethyst on core system-level destructive or authentication buttons.",
+        "section": "colors"
+      },
+      {
+        "name": "The Thai Tone Clearance Rule",
+        "body": "Thai typography strictly mandates a line-height of at least 1.35 for headings and 1.6 to 1.8 for body text. Negative letter-spacing (letter-spacing: -0.0Xem) is completely prohibited on Thai text to prevent vertical clipping of upper/lower tone marks (ไม้เอก, ไม้โท, สระอิ, สระอุ).",
+        "section": "typography"
+      },
+      {
+        "name": "The Code-Prose Separation Rule",
+        "body": "Code blocks, variable tokens, and execution traces must strictly render in JetBrains Mono (falling back to ui-monospace) with explicit horizontal scroll containers; code syntax must never wrap or share inline styling with narrative story prose.",
+        "section": "typography"
+      },
+      {
+        "name": "The Safe-Thumb Anchor Rule",
+        "body": "On mobile viewports under 640px, all primary lesson progress actions, run triggers, and main navigation destinations must anchor within the lower 120px thumb zone.",
+        "section": "layout"
+      },
+      {
+        "name": "The No-Horizontal-Bleed Rule",
+        "body": "All layout containers must strictly enforce zero horizontal page scrolling at all responsive breakpoints. Code traces, tables, and stepper bars must handle internal overflow gracefully via localized scroll containers.",
+        "section": "layout"
+      },
+      {
+        "name": "The Tactile Bevel Rule",
+        "body": "Every elevated surface card in light mode must pair an ambient drop shadow (--e2) with an inset white highlight (--card-highlight) to simulate a clean chamfered card edge.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Lite Mode Demotion Rule",
+        "body": "When the user or system activates data-lite mode, all box shadows, 3D render planes, and backdrop blurs demote immediately to crisp 1px solid borders (--edge-card), ensuring optimal rendering on entry-level classroom tablets.",
+        "section": "elevation"
+      },
+      {
+        "name": "The Touch Floor Rule",
+        "body": "All interactive tap targets (buttons, links, toggles, checkboxes) must measure at least 44×44px in bounding area, expanding to 48×48px on learner mobile interfaces.",
+        "section": "shapes"
+      },
+      {
+        "name": "The Friendly Silhouette Rule",
+        "body": "No primary interactive element or content card may use a corner radius below 12px. Sharp corners are restricted solely to monospaced code line gutters.",
+        "section": "shapes"
+      }
+    ],
+    "dos": [
+      "Do anchor all light mode layouts to warm sunlit paper (#fbf8f3) with elevated pure white cards (#ffffff).",
+      "Do provide generous vertical line height (at least 1.35 for headings, 1.6–1.8 for body) and letter-spacing: normal for all Thai text to prevent tone mark truncation.",
+      "Do maintain a strict 44×44px minimum touch target across all interactive buttons, links, and switches, expanding to 48px on learner surfaces.",
+      "Do combine ambient box-shadow (--e2) with the inset white border highlight (--card-highlight) for tactile cards.",
+      "Do verify at least a 4.6:1 contrast ratio whenever dynamic accent colors are customized or shifted.",
+      "Do preserve the focused Forest Scholar Pine theme (#195b4e) for teachers and administrators while keeping students in the vibrant Lantern Amethyst world.",
+      "Do support instant demotion to crisp 1px borders in data-lite mode for classroom tablet performance."
+    ],
+    "donts": [
+      "Don't use generic cold blue or sterile gray wireframe aesthetics that make the platform feel like a corporate tool.",
+      "Don't apply negative letter spacing (letter-spacing: -0.0Xem) or tight line heights to Thai script.",
+      "Don't use sharp 90-degree rectangle corners on cards, buttons, or dialogs.",
+      "Don't eliminate focus rings or replace them with subtle unnoticeable opacity shifts; maintain high-visibility keyboard navigation rings.",
+      "Don't trap users in full-screen unclosable modal dialogs; always provide clear escape routes and breadcrumbs.",
+      "Don't hardcode raw hex codes directly into component styles; always reference centralized CSS custom properties.",
+      "Don't use emoji characters as functional interface icons; use crisp, accessible SVG icon assets."
+    ]
+  }
+}
