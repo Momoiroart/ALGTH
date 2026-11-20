@@ -43,6 +43,16 @@ select o,k,l,a,m,'2020-01-01',adm,now() from (values
  ('regular','python-start',600,90),('regular','python-pro',600,90),('regular','front-end',600,90),('IL','',300,60),('CUD','',900,90)) r(k,l,a,m)
 cross join (values ('11111111-1111-4111-8111-111111111111'::uuid,'00000000-0000-4000-8000-000000000001'::uuid),('22222222-2222-4222-8222-222222222222'::uuid,'00000000-0000-4000-8000-000000000008'::uuid)) o(o,adm)
 on conflict do nothing;
+-- T1 test course (made up, Owner 20 Nov 05:36 "Yes, add it"): one sold course so the class setup wizard's real Create
+-- can be pressed locally. It teaches the published HKICO Python lesson course (seed 20), its pay is the confirmed
+-- coding-knight rule above (500 per 90 minutes; no new rate) and only Demo Teacher A and Demo Teacher First may teach it.
+insert into public.operational_courses(id,org_id,name,kind,status,restrict_teachers,default_pay_kind,default_course_levels,lesson_course_id)
+values ('0c100000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','HKICO Python (demo test)','local','active',true,
+ 'regular','{coding-knight}','d1000000-0000-4000-8000-000000000005') on conflict do nothing;
+insert into public.operational_course_teachers(org_id,course_id,teacher_id)
+select p.org_id,'0c100000-0000-4000-8000-000000000001',p.id from public.profiles p
+where p.org_id='11111111-1111-4111-8111-111111111111' and p.display_name in ('Demo Teacher A','Demo Teacher First')
+on conflict do nothing;
 -- Demo Class A: Saturdays 10:30 Bangkok, 90 minutes, three weeks back and three ahead.
 insert into public.sessions(id,org_id,class_id,room_id,teacher_id,starts_at,ends_at,course_levels)
 select ('5e100000-0000-4000-8000-'||lpad(w::text,12,'0'))::uuid,'11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000001','b1000000-0000-4000-8000-000000000003','00000000-0000-4000-8000-000000000002',
