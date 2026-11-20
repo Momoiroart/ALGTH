@@ -377,7 +377,9 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
       // P4·C: ONE course = the course with the lessons (Owner order), on Claude's CourseCard kit piece (P4-o). Picking
       // it picks the sold course behind it (pay, teachers); an unready one carries its own Set up button inside the card.
       : wiz.lessonCourses.map(c => {
-        const payText = c.rate ? t.courseReadyPay(baht.format(Number(c.rate.amount)), Number(c.rate.per_minutes), c.teacherCount)
+        const amount = c.rate ? Number(c.rate.amount) : 0;
+        const payAmount = Number.isInteger(amount) ? baht.format(amount).replace(/\.00$/, '') : baht.format(amount);
+        const payText = c.rate ? t.courseReadyPay(payAmount, Number(c.rate.per_minutes), c.teacherCount)
           : c.sold ? (c.teacherCount ? t.courseReadyTeachers(c.teacherCount) : c.sold.restrict_teachers ? t.courseTeachers.some : t.courseTeachers.any) : '';
         return <CourseCard key={c.id} value={c.id} disabled={!c.sold}
           checked={!!c.sold && draft.courseId === c.sold.id} onChange={() => { if (c.sold) pickCourse(c.sold.id); }}
