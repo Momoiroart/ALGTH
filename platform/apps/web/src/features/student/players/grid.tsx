@@ -160,7 +160,6 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
     up: { name: t.keys.up, icon: icon(ArrowUp) }, down: { name: t.keys.down, icon: icon(ArrowDown) }, light: { name: t.keys.light, icon: icon(Zap) },
   };
   const last = index === knightTasks.length - 1;
-  const nextOpen = state.won && !last;
 
   return <section className="ck" lang={locale}>
     <header className="ck-head">
@@ -174,7 +173,13 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
           reading={t.reading(state.at.y + 1, state.at.x + 1, state.lit.length, board.lanterns.length)}
           knight={<Pong sprite={pongSprite} clip={clip} face="right" key={`${clip}-${beat}`} />} />
         <p className="ck-say" role="status" data-mood={line.mood}>{line.text}</p>
-        <MoveDock keys={dockKeys} show={board.keys} onTap={play} disabled={state.won} />
+        {state.won
+          ? <div className="ck-after">
+            {!last && <button type="button" className="ck-btn ck-btn-big" data-main="" onClick={() => open(index + 1)}>{t.nextTask}<ArrowRight aria-hidden strokeWidth={2.25} /></button>}
+            {last && allDone && saving !== 'done' && <button type="button" className="ck-btn ck-btn-big" data-main="" disabled={saving === 'busy'} onClick={() => void finish()}>{saving === 'busy' ? t.say.saving : t.finish}</button>}
+            <button type="button" className="ck-btn" onClick={() => open(index)}><RotateCcw aria-hidden strokeWidth={2.25} />{t.replay}</button>
+          </div>
+          : <MoveDock keys={dockKeys} show={board.keys} onTap={play} />}
         <p className="ck-keys">{t.keysHint}</p>
       </div>
       <aside className="ck-card" aria-labelledby="ck-task-title">
@@ -192,11 +197,9 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
           <div><dt>{t.parts.check}</dt><dd>{t.partText.check}</dd></div>
           <div><dt>{t.parts.learn}</dt><dd>{t.partText.learn}</dd></div>
         </dl>
-        <div className="ck-actions">
-          {nextOpen && <button type="button" className="ck-btn" data-main="" onClick={() => open(index + 1)}>{t.nextTask}</button>}
-          {last && allDone && saving !== 'done' && <button type="button" className="ck-btn" data-main="" disabled={saving === 'busy'} onClick={() => void finish()}>{saving === 'busy' ? t.say.saving : t.finish}</button>}
-          <button type="button" className="ck-btn" onClick={() => open(index)}><RotateCcw aria-hidden strokeWidth={2.25} />{state.won ? t.replay : t.reset}</button>
-        </div>
+        {!state.won && <div className="ck-actions">
+          <button type="button" className="ck-btn" onClick={() => open(index)}><RotateCcw aria-hidden strokeWidth={2.25} />{t.reset}</button>
+        </div>}
       </aside>
     </div>
   </section>;
