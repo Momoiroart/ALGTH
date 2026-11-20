@@ -1,0 +1,39 @@
+== problem
+  log: [
+    '  - navigating to "http://127.0.0.1:5189/admin/classes#class-setup", waiting until "networkidle"'
+  ],
+  name: 'TimeoutError'
+}
+== step2problem
+th 1440 late Next OK  {"ok":true,"box":"716-760","words":"766-795 \"รอบสุดท้ายของวันจะเลิกเกินเที่\"","foot":811,"focus":true}
+th 1440 late count OK  {"ok":true,"box":"716-760","words":"766-795 \"รอบสุดท้ายของวันจะเลิกเกินเที่\"","foot":811,"focus":true}
+th 1440 pasttime Next OK  {"ok":true,"box":"631-675","words":"681-735 \"มีรอบเรียนวันนี้ที่เวลาเริ่มผ่\"","foot":811,"focus":true}
+th 1440 pasttime count OK  {"ok":true,"box":"631-675","words":"681-735 \"มีรอบเรียนวันนี้ที่เวลาเริ่มผ่\"","foot":811,"focus":true}
+checks failed: 0
+== clip
+th 1366x657 date fields 321R,321R,496R
+th 1440 date fields 354R,354R,562R
+th 768 date fields 312R,312R,478R
+th 375 date fields 279S,279R,279S
+views with cut text: 0
+== dayoff
+th 375 | before field 279x159 display=grid flex=1 1 260px ctype=normal row=279x96 inline=279 | typed field 279x186 display=grid flex=1 1 260px ctype=normal row=279x96 inline=279 | after field 279x159 display=grid flex=1 1 260px ctype=normal row=279x96 inline=279
+th 390 | before field 294x159 display=grid flex=1 1 260px ctype=normal row=294x96 inline=294 | typed field 294x186 display=grid flex=1 1 260px ctype=normal row=294x96 inline=294 | after field 294x159 display=grid flex=1 1 260px ctype=normal row=294x96 inline=294
+th 768 | before field 478x107 display=grid flex=1 1 260px ctype=normal row=478x44 inline=640 | typed field 478x107 display=grid flex=1 1 260px ctype=normal row=478x44 inline=640 | after field 478x107 display=grid flex=1 1 260px ctype=normal row=478x44 inline=640
+th 1440 | before field 562x107 display=grid flex=1 1 260px ctype=normal row=562x44 inline=724 | typed field 562x107 display=grid flex=1 1 260px ctype=normal row=562x44 inline=724 | after field 562x107 display=grid flex=1 1 260px ctype=normal row=562x44 inline=724
+views where the day-off box shrank or went: 0
+== foot
+th 1440 OK  step2 89px 1L "พร้อมแล้ว: เรียน 4 ครั้ง เริ่มจันทร์ 23 พ.ย.พร้อมไปขั้นถัดไปแล้ว" | step3 89px 1L
+th 768 OK  step2 145px 1L "พร้อมแล้ว: เรียน 4 ครั้ง เริ่มจันทร์ 23 พ.ย.พร้อมไปขั้นถัดไปแล้ว" | step3 145px 1L
+th 390 OK  step2 117px 1L "พร้อมแล้ว: เรียน 4 ครั้ง เริ่มจันทร์ 23 พ.ย.พร้อมไปขั้นถัดไปแล้ว" | step3 119px 1L
+th 375 OK  step2 117px 1L "พร้อมแล้ว: เรียน 4 ครั้ง เริ่มจันทร์ 23 พ.ย.พร้อมไปขั้นถัดไปแล้ว" | step3 119px 1L
+views where the step-2 footer is taller: 0
+== titlering
+  log: [
+    '  - navigating to "http://127.0.0.1:5189/admin/classes#class-setup", waiting until "networkidle"'
+  ],
+  name: 'TimeoutError'
+}
+== done
+[65,"1","background-color, transform","0.15s, 0.12s",false,false,null]
+last [1508,"1","background-color, transform","0.15s, 0.12s",false,false,null]

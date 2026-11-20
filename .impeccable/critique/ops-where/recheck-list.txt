@@ -1,0 +1,16 @@
+admin-en-768-admin_classes_class-setup
+admin-en-1366x657-admin_classes_class-setup
+admin-en-1366x657-admin
+admin-th-1536x753-admin_class-database
+admin-classic-th-768-admin_registrations
+admin-th-1366x657z110-admin_classes_class-setup
+admin-classic-th-375-admin_calendar
+admin-th-1366x657z110-admin_queue
+admin-th-1366x657z110-admin_imports
+admin-th-1366x657-admin_classes_class-setup
+admin-th-1280x609-admin_logs
+admin-classic-th-1440-admin_pay
+admin-th-1366x657-admin_classes
+admin-th-1366x657z110-admin_classes
+admin-th-1366x657z110-admin_calendar
+admin-classic-th-3840tv-admin_imports

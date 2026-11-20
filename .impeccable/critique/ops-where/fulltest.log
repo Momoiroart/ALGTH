@@ -1,0 +1,94 @@
+
+> algorithmics-thailand@0.0.0 test D:\prototype1\.worktrees\gpt-ops-where\platform
+> vitest run && pnpm --filter @algorithmics/luau --filter @algorithmics/robotics test
+
+
+ RUN  v5.0.2 D:/prototype1/.worktrees/gpt-ops-where/platform
+
+ ❯ courses/posn/src/stage.test.ts (56 tests | 2 failed) 31361ms
+   ❯ which columns get a check: from the code alone (Relief 11:37, P1 2) (4)
+     × every recipe of every lesson gives the real run’s own cell in every row (proved here, never at run time) 5010ms
+     × no carry or row-start check in an event-row or chained table; nothing inside an if or an inner loop; no guide, no recipe 5045ms
+ ❯ courses/posn/src/PyStepsPlayer.test.ts (70 tests | 1 failed) 71619ms
+   ❯ the clarity pass (10)
+     × the bar shows the furthest phase reached: a second Learn step after Practise keeps Practise, with the step counter 55577ms
+ ❯ courses/posn/src/order.test.ts (15 tests | 1 failed) 97209ms
+   ❯ the Order lines in the lessons (2)
+     × CPython prints the same with the Order lines in place (every shown program) 96602ms
+ ❯ courses/robotics/src/lib/goals.test.ts (13 tests | 1 failed) 23990ms
+   ❯ robotics Try goals (13)
+     × the starter alone meets no lesson's goal 7054ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 5 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  courses/posn/src/order.test.ts > the Order lines in the lessons > CPython prints the same with the Order lines in place (every shown program)
+Error: Test timed out in 60000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ courses/posn/src/order.test.ts:125:21
+    123|   });
+    124|   const python = spawnSync(process.env.PYTHON ?? 'python', ['-I', '-c'…
+    125|   it.skipIf(!python)('CPython prints the same with the Order lines in …
+       |                     ^
+    126|     const run = (code: string, input?: readonly string[]) => {
+    127|       const out = spawnSync(process.env.PYTHON ?? 'python', ['-I', '-c…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/5]⎯
+
+ FAIL  courses/posn/src/PyStepsPlayer.test.ts > the clarity pass > the bar shows the furthest phase reached: a second Learn step after Practise keeps Practise, with the step counter
+Error: Hook timed out in 10000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ courses/posn/src/PyStepsPlayer.test.ts:346:1
+    344|   root = createRoot(page as unknown as HTMLElement);
+    345| });
+    346| afterEach(async () => { await act(async () => { root?.unmount(); }); r…
+       | ^
+    347|
+    348| const mount = async (props: Partial<Parameters<typeof PyStepsPlayer>[0…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/5]⎯
+
+ FAIL  courses/posn/src/stage.test.ts > which columns get a check: from the code alone (Relief 11:37, P1 2) > every recipe of every lesson gives the real run’s own cell in every row (proved here, never at run time)
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ courses/posn/src/stage.test.ts:78:3
+     76|
+     77| describe('which columns get a check: from the code alone (Relief 11:37…
+     78|   it('every recipe of every lesson gives the real run’s own cell in ev…
+       |   ^
+     79|     let checked = 0;
+     80|     for (const raw of traceLessons) {
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[3/5]⎯
+
+ FAIL  courses/posn/src/stage.test.ts > which columns get a check: from the code alone (Relief 11:37, P1 2) > no carry or row-start check in an event-row or chained table; nothing inside an if or an inner loop; no guide, no recipe
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ courses/posn/src/stage.test.ts:90:3
+     88|     expect(checked).toBeGreaterThanOrEqual(40);
+     89|   });
+     90|   it('no carry or row-start check in an event-row or chained table; no…
+       |   ^
+     91|     for (const raw of traceLessons) {
+     92|       const s = await setup(raw); const { table } = s.lesson;
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[4/5]⎯
+
+ FAIL  courses/robotics/src/lib/goals.test.ts > robotics Try goals > the starter alone meets no lesson's goal
+Error: Test timed out in 5000ms.
+If this is a long-running test, pass a timeout value as the last argument or configure it globally with "testTimeout".
+ ❯ courses/robotics/src/lib/goals.test.ts:65:2
+
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[5/5]⎯
+
+
+ Test Files  4 failed | 561 passed | 1 skipped (566)
+      Tests  5 failed | 12064 passed | 2 skipped (12071)
+   Start at  06:18:14
+   Duration  720.23s (import 48%, tests 46%, transform 5%, worker 1%)
+
+    Isolate  566 workers spawned · ~1.65s startup each (spawn + environment, per file)
+             at least ~131.99s faster with isolate: false — reuses workers across files instead of one per file
+
+ ELIFECYCLE  Test failed. See above for more details.
+exit 1
