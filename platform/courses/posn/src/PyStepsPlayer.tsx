@@ -896,6 +896,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // The card's one line; a look back (past or the last round) keeps the island's name only, not the call to act.
   // C4 fix (Relief 20:06 C4-2): a code line belongs to its own Fix or Write step. A code step in another phase (a
   // Challenge that writes a program) is a different task, so it keeps the island's name only.
+  // A block lesson's choice step also shows the card in the trace zone (read there from 1280; lessonFlow.css).
+  const sideIsland = !!cardIsland && !!blocks && !!step && step.ask.kind !== 'code' && !fullTest;
   const cardLine = !cardIsland || !step || prevView || (past && !again) ? undefined
     : step.ask.kind === 'code' ? step.phase === step.ask.mode ? cardIsland.code?.[step.ask.mode] : undefined
     : runnerSteps ? cardIsland.learn
@@ -1310,6 +1312,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     {step.media && <QuestionMedia media={step.media} locale={locale}/>}
     {step.additionalMedia?.map(media => <QuestionMedia key={media.src} media={media} locale={locale}/>)}
   </> : null;
+  // R4 (Relief 18 Nov 12:48): a Thai brief line wraps only between its phrases, never inside a word.
+  const briefText = (text: string) => (locale === 'th' ? <Phrases text={text}/> : text);
+  const briefParts = [{ label: f.have, text: briefText(contract.have) }, { label: f.doneWhen, text: briefText(contract.doneWhen) }, { label: f.check, text: briefText(contract.check) }, { label: f.learn, text: briefText(contract.learn) }];
   const traceZone = flowOn && step && (flowProgram || flowCode || flowMedia || fullTest) ? (
     <ZonePanel id={`${id}-trace`} title={fullTest ? t.test.reference : flowCode && !flowProgram ? f.codeZone : f.traceZone} icon={<CodeXml size={20} strokeWidth={2.25}/>} meta={traceAtLine} more={f.moreBelow}
       footer={traceRuns || flowCode ? <div ref={setTraceFoot} className="lf-trace-foot"/> : tryHere ? <div ref={setTryFoot} className="py-test-try-foot"/> : undefined}>
@@ -1326,6 +1331,15 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       {/* T1 sweep 2 (Relief 20 Nov 02:11): a block lesson's program is short, so from 1280 (zones side by side) the lesson's
           story reads under it here, filling the trace zone and leaving the task zone its question (pysteps.css). */}
       {blocks && view === 0 && lesson.story[locale] && !fullTest && <p className="lf-story lf-story-side"><Prose text={keepMai(lesson.story[locale])}/></p>}
+      {/* Item 2 (Relief 02:11): the camp board's card says how to read these blocks, so from 1280 it reads here, under them,
+          and the task zone keeps its question without an inner scroll (the copy in the answer is hidden then, lessonFlow.css). */}
+      {sideIsland && cardIsland && step && <section className="hkico-island hkico-island-card lf-island-side" aria-labelledby={`${id}-island-side-${step.id}`} data-mechanic={cardIsland.mechanic}>
+        <h3 id={`${id}-island-side-${step.id}`}>{cardIsland.title[locale]}</h3>
+        {cardLine && <p>{cardLine[locale]}</p>}
+      </section>}
+      {/* The task's parts (you have, done when, how to check, you learn) read here too from 1280; What to do stays at the top
+          of the task card (item 1), and the card hides its own copy then (lessonFlow.css). */}
+      {sideIsland && <div className="lf-parts-side"><TaskParts parts={briefParts}/></div>}
     </ZonePanel>
   ) : null;
   // D4 (Relief 18 Nov 11:27): a full test's question is long and bilingual, so its choices flow under it instead of
@@ -1333,7 +1347,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const pinAnswer = pinWide && !!step && step.ask.kind !== 'code' && !fullTest;
   const flowAnswer = flowOn && step ? (
     <div className="lf-answer" ref={taskRef} tabIndex={-1}>
-      {cardIsland && <section className={`hkico-island hkico-island-${step.ask.kind === 'code' ? 'code' : 'card'}`} aria-labelledby={`${id}-island-${step.id}`} data-mechanic={cardIsland.mechanic}>
+      {cardIsland && <section className={`hkico-island hkico-island-${step.ask.kind === 'code' ? 'code' : 'card'}`} aria-labelledby={`${id}-island-${step.id}`} data-mechanic={cardIsland.mechanic} data-side={sideIsland ? '' : undefined}>
         <h3 id={`${id}-island-${step.id}`}>{cardIsland.title[locale]}</h3>
         {cardLine && <p>{cardLine[locale]}</p>}
       </section>}
@@ -1349,9 +1363,6 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       {blocked && !past && <p className="py-past" role="note" data-gates><span>{blocks ? t.gatesFirstBlocks : t.gatesFirst}</span>{openGates(saved.answers).map(each => goTo(lesson.steps.indexOf(each)))}</p>}
     </div>
   ) : null;
-  // R4 (Relief 18 Nov 12:48): a Thai brief line wraps only between its phrases, never inside a word.
-  const briefText = (text: string) => (locale === 'th' ? <Phrases text={text}/> : text);
-  const briefParts = [{ label: f.have, text: briefText(contract.have) }, { label: f.doneWhen, text: briefText(contract.doneWhen) }, { label: f.check, text: briefText(contract.check) }, { label: f.learn, text: briefText(contract.learn) }];
   const heldNote = step?.assessment === 'withheld' && !scored && <p className="py-past" role="note" data-round="held"><span>{briefText(t.assessmentWithheld)}</span></p>;
   const taskZone = flowOn && step ? (
     <ZonePanel id={`${id}-task`} title={f.taskZone} icon={<ClipboardList size={20} strokeWidth={2.25}/>} more={f.moreBelow}
@@ -1362,7 +1373,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           {mainButton}
         </ActionDock>
       </>}>
-      <section ref={stepRef} className="lf-step-body" aria-labelledby={`${id}-step`}>
+      <section ref={stepRef} className="lf-step-body" aria-labelledby={`${id}-step`} data-parts-side={sideIsland ? '' : undefined}>
         {/* The heading names the step as its dot in the lesson bar does (P1: "Predict" under a "Guess" dot), and a guess says
             it earns no points on the count line, as the old player did, not as a loose line under the story. */}
         {/* R1 (Relief 18 Nov 12:48): a full test names its question number once, in the heading ("Question 6"); the bar's

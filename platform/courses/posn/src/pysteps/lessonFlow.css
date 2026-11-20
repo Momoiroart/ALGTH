@@ -254,4 +254,14 @@
 .lf-story-side{margin-top:16px;padding:12px 16px;border-radius:var(--radius-control);background:var(--color-tag);color:var(--color-ink);font-size:var(--type-body);line-height:var(--leading-body)}
 :lang(th) .lf-story-side{line-height:1.7}
 @media (max-width:1279px){.lf-story-side{display:none}}
+/* Item 2 (Relief 20 Nov 02:11): a block lesson's camp board card reads under the blocks from 1280 (zones side by side), so
+   zone 1 is not blank paper and the task zone keeps its question without an inner scroll; under 1280 it stays in the answer. */
+.lf-island-side{margin:16px 0 0;padding:12px 16px;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-surface)}
+@media (max-width:1279px){.lf-island-side{display:none}}
+@media (min-width:1280px){.lf-answer .hkico-island[data-side]{display:none}}
+/* The task's parts beside the blocks too (same reason); the task card keeps What to do and its steps. */
+.lf-parts-side{margin-top:16px;padding:12px 16px;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-surface)}
+.lf-parts-side .lf-brief-parts{margin:0}
+@media (max-width:1279px){.lf-parts-side{display:none}}
+@media (min-width:1280px){.lf-step-body[data-parts-side] .lf-brief .lf-brief-parts{display:none}}
 @media (min-width:1280px){.lf-step-body>.lf-story[data-side]{display:none}}
