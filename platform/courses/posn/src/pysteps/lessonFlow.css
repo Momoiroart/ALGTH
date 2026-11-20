@@ -162,6 +162,9 @@
 /* In the task zone's foot the short cards pair up from 192 px, so five cards take three rows, not five, and the step above
    keeps its room at 1366 and 1440 (P1 re-gate #2). */
 .py-player[data-flow][data-flow][data-flow] .lesson-flow .lf-answer-pin .py-choice[data-pairs] ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(192px, calc((100% - 12px) / 2))), 1fr)); }
+/* T1 sweep 1 (Relief 20 Nov 02:11): short cards stand three to a row where each keeps 128 px, so five cards take two rows
+   and What to do stays in view above them at 1366x768 and 1440x900. */
+.py-player[data-flow][data-flow][data-flow] .lesson-flow .lf-answer-pin .py-choice[data-pairs] ul:has(> li:nth-child(5)) { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(128px, calc((100% - 24px) / 3))), 1fr)); }
 
 /* The task, kept in view in the dock while its card is scrolled away. */
 .lf-dock-task { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-align: start; }
@@ -239,3 +242,26 @@
   html[data-lesson-layout=flow] .app-frame .app-topbar { position: sticky; top: 0; z-index: 50; }
   html[data-lesson-layout=flow] { scroll-padding-top: 72px; }
 }
+/* T1 sweep 1 (Relief 20 Nov 02:11): on a choice step with the zones side by side, the dock's status and Check share one row
+   (Check sized to its words, at least 160 px), so the task zone keeps that row for What to do at 1366x768. */
+@media (min-width: 1280px) {
+  .py-player[data-flow][data-flow][data-flow][data-kind=choice] .kit-zone-foot > .lf-dock { flex-wrap: nowrap; align-items: center; }
+  .py-player[data-flow][data-flow][data-flow][data-kind=choice] .kit-zone-foot > .lf-dock .lf-dock-status { flex: 1 1 auto; min-width: 0; text-align: start; }
+  .py-player[data-flow][data-flow][data-flow][data-kind=choice] .kit-zone-foot > .lf-dock .lf-dock-main > .lf-btn-main { flex: 0 0 auto; min-width: 160px; }
+}
+/* T1 sweep 2 (Relief 20 Nov 02:11): a block lesson's story stands under its short program in the trace zone once the three
+   zones are side by side (1280+, lesson-shell.css); below that the zones stack and the story stays in the task card. */
+.lf-story-side{margin-top:16px;padding:12px 16px;border-radius:var(--radius-control);background:var(--color-tag);color:var(--color-ink);font-size:var(--type-body);line-height:var(--leading-body)}
+:lang(th) .lf-story-side{line-height:1.7}
+@media (max-width:1279px){.lf-story-side{display:none}}
+/* Item 2 (Relief 20 Nov 02:11): a block lesson's camp board card reads under the blocks from 1280 (zones side by side), so
+   zone 1 is not blank paper and the task zone keeps its question without an inner scroll; under 1280 it stays in the answer. */
+.lf-island-side{margin:16px 0 0;padding:12px 16px;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-surface)}
+@media (max-width:1279px){.lf-island-side{display:none}}
+@media (min-width:1280px){.lf-answer .hkico-island[data-side]{display:none}}
+/* The task's parts beside the blocks too (same reason); the task card keeps What to do and its steps. */
+.lf-parts-side{margin-top:16px;padding:12px 16px;border:1px solid var(--color-border);border-radius:var(--radius-control);background:var(--color-surface)}
+.lf-parts-side .lf-brief-parts{margin:0}
+@media (max-width:1279px){.lf-parts-side{display:none}}
+@media (min-width:1280px){.lf-step-body[data-parts-side] .lf-brief .lf-brief-parts{display:none}}
+@media (min-width:1280px){.lf-step-body>.lf-story[data-side]{display:none}}

@@ -2,8 +2,11 @@
 import { Prose } from './Prose.tsx';
 import type { Hint, Locale } from '../types.ts';
 
-/** Thai 'ๆ' stays on the line of the word before it (clarity list §5). */
-export const keepMai = (text: string) => text.replace(/ ๆ/g, ' ๆ');
+/** Thai 'ๆ' stays on the line of the word before it (clarity list §5). A silent final (a consonant under ์, as in the
+ *  loanwords แคมป์, ซอฟต์แวร์) stays on the line of the letter before it: a word joiner goes between them, so a line never
+ *  starts with 'ป์' (Relief 20 Nov 02:11 item 3: 'ที่แคม / ป์' at 375 TH). */
+const SILENT_FINAL = /([ก-๋])(?=[ก-ฮ][ัิ-ฺ็-๋]*์)/g;
+export const keepMai = (text: string) => text.replace(/ ๆ/g, ' ๆ').replace(SILENT_FINAL, '$1⁠');
 
 // A hint's maths lines (fix 9, clarity list §2 L5 step 6): each run of code or maths ('y = y ** (1/2)', 's = 1/1² + …')
 // is one chip that never breaks inside, so 'y = y' or 's = 1/1' is never split from the rest; words stay prose.

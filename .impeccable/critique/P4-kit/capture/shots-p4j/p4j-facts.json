@@ -1,0 +1,1520 @@
+[
+ {
+  "size": "1920x1080",
+  "lang": "en",
+  "targets": [
+   [
+    560,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    146,
+    44
+   ],
+   [
+    120,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.6
+   ],
+   [
+    "TD",
+    "16px",
+    1.6
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "12 classes, every Saturday from 22 Nov 2026",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ },
+ {
+  "size": "1920x1080",
+  "lang": "th",
+  "targets": [
+   [
+    560,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    125,
+    44
+   ],
+   [
+    122,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.7
+   ],
+   [
+    "TD",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "เรียน 12 ครั้ง ทุกวันเสาร์ ตั้งแต่ 22 พ.ย. 2569",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ },
+ {
+  "size": "1536x753",
+  "lang": "en",
+  "targets": [
+   [
+    560,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    146,
+    44
+   ],
+   [
+    120,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.6
+   ],
+   [
+    "TD",
+    "16px",
+    1.6
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "12 classes, every Saturday from 22 Nov 2026",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ },
+ {
+  "size": "1536x753",
+  "lang": "th",
+  "targets": [
+   [
+    560,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    125,
+    44
+   ],
+   [
+    122,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.7
+   ],
+   [
+    "TD",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "เรียน 12 ครั้ง ทุกวันเสาร์ ตั้งแต่ 22 พ.ย. 2569",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ },
+ {
+  "size": "1440x900",
+  "lang": "en",
+  "targets": [
+   [
+    560,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    146,
+    44
+   ],
+   [
+    120,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.6
+   ],
+   [
+    "TD",
+    "16px",
+    1.6
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "12 classes, every Saturday from 22 Nov 2026",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ },
+ {
+  "size": "1440x900",
+  "lang": "th",
+  "targets": [
+   [
+    560,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    125,
+    44
+   ],
+   [
+    122,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.7
+   ],
+   [
+    "TD",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "เรียน 12 ครั้ง ทุกวันเสาร์ ตั้งแต่ 22 พ.ย. 2569",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ },
+ {
+  "size": "1366x657",
+  "lang": "en",
+  "targets": [
+   [
+    560,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    146,
+    44
+   ],
+   [
+    120,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.6
+   ],
+   [
+    "TD",
+    "16px",
+    1.6
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "12 classes, every Saturday from 22 Nov 2026",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ },
+ {
+  "size": "1366x657",
+  "lang": "th",
+  "targets": [
+   [
+    560,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    125,
+    44
+   ],
+   [
+    122,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.7
+   ],
+   [
+    "TD",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "เรียน 12 ครั้ง ทุกวันเสาร์ ตั้งแต่ 22 พ.ย. 2569",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ },
+ {
+  "size": "1366x657z110",
+  "lang": "en",
+  "targets": [
+   [
+    560,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    146,
+    44
+   ],
+   [
+    120,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.6
+   ],
+   [
+    "TD",
+    "16px",
+    1.6
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "12 classes, every Saturday from 22 Nov 2026",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ },
+ {
+  "size": "1366x657z110",
+  "lang": "th",
+  "targets": [
+   [
+    560,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    125,
+    44
+   ],
+   [
+    122,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.7
+   ],
+   [
+    "TD",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "เรียน 12 ครั้ง ทุกวันเสาร์ ตั้งแต่ 22 พ.ย. 2569",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ },
+ {
+  "size": "1280x609",
+  "lang": "en",
+  "targets": [
+   [
+    560,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    146,
+    44
+   ],
+   [
+    120,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.6
+   ],
+   [
+    "TD",
+    "16px",
+    1.6
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "12 classes, every Saturday from 22 Nov 2026",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ },
+ {
+  "size": "1280x609",
+  "lang": "th",
+  "targets": [
+   [
+    560,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    125,
+    44
+   ],
+   [
+    122,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.7
+   ],
+   [
+    "TD",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "เรียน 12 ครั้ง ทุกวันเสาร์ ตั้งแต่ 22 พ.ย. 2569",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ },
+ {
+  "size": "768x1024",
+  "lang": "en",
+  "targets": [
+   [
+    560,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    146,
+    44
+   ],
+   [
+    120,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.6
+   ],
+   [
+    "TD",
+    "16px",
+    1.6
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "12 classes, every Saturday from 22 Nov 2026",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ },
+ {
+  "size": "768x1024",
+  "lang": "th",
+  "targets": [
+   [
+    560,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    125,
+    44
+   ],
+   [
+    122,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.7
+   ],
+   [
+    "TD",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "เรียน 12 ครั้ง ทุกวันเสาร์ ตั้งแต่ 22 พ.ย. 2569",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ },
+ {
+  "size": "390x844",
+  "lang": "en",
+  "targets": [
+   [
+    292,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    146,
+    44
+   ],
+   [
+    120,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.6
+   ],
+   [
+    "TD",
+    "16px",
+    1.6
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "12 classes, every Saturday from 22 Nov 2026",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ },
+ {
+  "size": "390x844",
+  "lang": "th",
+  "targets": [
+   [
+    292,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    125,
+    44
+   ],
+   [
+    122,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.7
+   ],
+   [
+    "TD",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "เรียน 12 ครั้ง ทุกวันเสาร์ ตั้งแต่ 22 พ.ย. 2569",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ },
+ {
+  "size": "375x812",
+  "lang": "en",
+  "targets": [
+   [
+    277,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    146,
+    44
+   ],
+   [
+    120,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.6
+   ],
+   [
+    "TD",
+    "16px",
+    1.6
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "12 classes, every Saturday from 22 Nov 2026",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ },
+ {
+  "size": "375x812",
+  "lang": "th",
+  "targets": [
+   [
+    277,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    125,
+    44
+   ],
+   [
+    122,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.7
+   ],
+   [
+    "TD",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "เรียน 12 ครั้ง ทุกวันเสาร์ ตั้งแต่ 22 พ.ย. 2569",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ },
+ {
+  "size": "1440x900d",
+  "lang": "en",
+  "targets": [
+   [
+    560,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    146,
+    44
+   ],
+   [
+    120,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.6
+   ],
+   [
+    "TD",
+    "16px",
+    1.6
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "12 classes, every Saturday from 22 Nov 2026",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ },
+ {
+  "size": "1440x900d",
+  "lang": "th",
+  "targets": [
+   [
+    560,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    125,
+    44
+   ],
+   [
+    122,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.7
+   ],
+   [
+    "TD",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "เรียน 12 ครั้ง ทุกวันเสาร์ ตั้งแต่ 22 พ.ย. 2569",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ },
+ {
+  "size": "390x844d",
+  "lang": "en",
+  "targets": [
+   [
+    292,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    146,
+    44
+   ],
+   [
+    120,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.6
+   ],
+   [
+    "TD",
+    "16px",
+    1.6
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "12 classes, every Saturday from 22 Nov 2026",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ },
+ {
+  "size": "390x844d",
+  "lang": "th",
+  "targets": [
+   [
+    292,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    77,
+    44
+   ],
+   [
+    44,
+    44
+   ],
+   [
+    125,
+    44
+   ],
+   [
+    122,
+    44
+   ]
+  ],
+  "reading": [
+   [
+    "kit-wz-help",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-unit",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-line",
+    "16px",
+    1.7
+   ],
+   [
+    "TH",
+    "14px",
+    1.7
+   ],
+   [
+    "TD",
+    "16px",
+    1.7
+   ],
+   [
+    "kit-wz-meet-more",
+    "16px",
+    1.7
+   ]
+  ],
+  "outside": [],
+  "error45": 1,
+  "plan45": "เรียน 12 ครั้ง ทุกวันเสาร์ ตั้งแต่ 22 พ.ย. 2569",
+  "moreOff40": true,
+  "lessFrom40": "39",
+  "focusRing": "solid 3px",
+  "errors": []
+ }
+]

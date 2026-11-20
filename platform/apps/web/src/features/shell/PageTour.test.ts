@@ -44,6 +44,14 @@ afterEach(async () => { if (root) await act(async () => root!.unmount()); root =
 afterAll(removeDom);
 
 describe('rendered guided tour controls and focus', () => {
+  it('? inside the lesson … menu shuts the menu as it starts the tour (Relief 20 Nov 02:24 item 5)', async () => {
+    await show(false, 'menu-a');
+    const help = find(node => node.getAttribute('class') === 'page-tour-help');
+    const menu = { open: true };
+    await act(async () => { reactProps(help).onClick({ currentTarget: { closest: (selector: string) => selector === 'details' ? menu : null } }); });
+    expect(menu.open).toBe(false);
+    expect(guide()).not.toBeNull();
+  });
   it('skips an anchor hidden on resize without marking the whole introduction seen', async () => {
     await show(true, 'resize-a'); await wait();
     const first = anchor.get('[data-tour="game"]')![0];
@@ -109,6 +117,38 @@ describe('rendered guided tour controls and focus', () => {
     await show(true, 'busy-frame'); await wait(); await wait(); expect(guide()).toBeNull();
     anchor.delete(TOUR_WAITS_FOR); await act(async () => { pageChanged!(); }); await wait();
     expect(guide()?.textContent).toContain('Step 1 of 5');
+  });
+  // Relief REVIEW 18 Nov 17:30 (PageTour busy / scroll / touch), items 1-3.
+  const below = { top: 1200, bottom: 1500, left: 12, right: 312, width: 300, height: 300 };
+  it('item 1: a loading region below the screen (the desert stage under 1280 px) does not hold the introduction back', async () => {
+    const stage = target(TOUR_WAITS_FOR, 'DIV'); Object.assign(stage, { getBoundingClientRect: () => below });
+    await show(true, 'busy-below'); await wait();
+    expect(guide()?.textContent).toContain('Step 1 of 5');
+  });
+  it.each(['wheel', 'touchstart'])('item 2: a %s on the page counts as reading, so the introduction does not open later', async type => {
+    target(TOUR_WAITS_FOR, 'DIV');
+    await show(true, `using-${type}`); await act(async () => { dom.document.dispatchEvent(dom.event(type)); });
+    anchor.delete(TOUR_WAITS_FOR); await act(async () => { pageChanged!(); }); await wait();
+    expect(guide()).toBeNull(); await click(button('?')); expect(guide()).not.toBeNull();
+  });
+  it('item 3: an introduction that opens by itself never scrolls and leaves out anchors below the screen; the ? help still brings them into view', async () => {
+    const scrolled: unknown[] = [];
+    Object.assign(dom.FakeElement.prototype, { scrollIntoView(this: unknown) { scrolled.push(this); } });
+    try {
+      const answer = anchor.get('[data-tour="answer"]')![0]; Object.assign(answer, { getBoundingClientRect: () => below });
+      await show(true, 'auto-still'); await wait();
+      expect(guide()?.textContent).toContain('Step 1 of 4');
+      await click(button('Next')); await click(button('Next')); await click(button('Next'));
+      expect(scrolled).toHaveLength(0);
+      await click(button('Ready to try')); await wait(); expect(guide()).toBeNull();
+      await click(button('?')); expect(guide()?.textContent).toContain('Step 1 of 5');
+      expect(scrolled.length).toBeGreaterThan(0);
+    } finally { Object.assign(dom.FakeElement.prototype, { scrollIntoView() {} }); }
+  });
+  it('item 3: with fewer than three lesson anchors on screen it waits for the ? help instead of a thin introduction', async () => {
+    for (const key of ['table', 'tools', 'answer']) Object.assign(anchor.get(`[data-tour="${key}"]`)![0], { getBoundingClientRect: () => below });
+    await show(true, 'thin'); await wait(); expect(guide()).toBeNull();
+    await click(button('?')); expect(guide()?.textContent).toContain('Step 1 of 5');
   });
   it('does not interrupt someone already using the page while the auto-introduction waits', async () => {
     await show(true, 'already-working'); await act(async () => { dom.document.dispatchEvent(dom.event('pointerdown')); }); await wait();

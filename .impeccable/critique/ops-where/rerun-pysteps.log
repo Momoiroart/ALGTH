@@ -1,0 +1,31 @@
+npm notice run algorithmics-thailand@0.0.0 npx
+npm notice run vitest run courses/posn/src/PyStepsPlayer.test.ts
+
+ RUN  v5.0.2 D:/prototype1/.worktrees/gpt-ops-where/platform
+
+ ❯ courses/posn/src/PyStepsPlayer.test.ts (70 tests | 1 failed) 20820ms
+   ❯ O14 Show me how on a Python typed step (3)
+     × typed and checked: the neutral shown tray with the half points, and Next 13288ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  courses/posn/src/PyStepsPlayer.test.ts > O14 Show me how on a Python typed step > typed and checked: the neutral shown tray with the half points, and Next
+Error: Hook timed out in 10000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ courses/posn/src/PyStepsPlayer.test.ts:346:1
+    344|   root = createRoot(page as unknown as HTMLElement);
+    345| });
+    346| afterEach(async () => { await act(async () => { root?.unmount(); }); r…
+       | ^
+    347|
+    348| const mount = async (props: Partial<Parameters<typeof PyStepsPlayer>[0…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 69 passed (70)
+   Start at  06:31:52
+   Duration  28.08s (tests 76%, transform 19%, import 5%)
+
+exit 1

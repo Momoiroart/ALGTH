@@ -11,9 +11,12 @@ const TourContext = createContext({ enabled: false, open: false, lesson: false, 
 export function TourHelp({ lesson = false }: { lesson?: boolean }) {
   const tour = useContext(TourContext), auth = useAuth(), t = pageTourCopy[auth.locale];
   if (!tour.enabled || lesson !== tour.lesson) return null;
-  return <button type="button" className="page-tour-help" aria-label={t.help} title={t.help} aria-expanded={tour.open} onClick={tour.start} data-cue="select"><span aria-hidden="true">?</span></button>;
+  // Inside a closed-able menu (the lesson's … menu on a phone) the menu shuts first, so it never sits over step 1's target
+  // (Relief 20 Nov 02:24, item 5).
+  const start = (event?: { currentTarget?: Element | null }) => { const menu = event?.currentTarget?.closest?.('details'); if (menu) (menu as HTMLDetailsElement).open = false; tour.start(); };
+  return <button type="button" className="page-tour-help" aria-label={t.help} title={t.help} aria-expanded={tour.open} onClick={start} data-cue="select"><span aria-hidden="true">?</span></button>;
 }
-type Selected = { steps: TourStep[]; index: number; scope: string; route: string; user: string; origin: HTMLElement | null };
+type Selected = { steps: TourStep[]; index: number; scope: string; route: string; user: string; origin: HTMLElement | null; auto: boolean };
 export function visibleTourTarget(selector: string): HTMLElement | null {
   return Array.from(document.querySelectorAll<HTMLElement>(selector)).find(node => !node.closest('[hidden],[inert],[aria-hidden="true"]')
     && getComputedStyle(node).visibility !== 'hidden' && node.getClientRects().length > 0) ?? null;
@@ -21,11 +24,22 @@ export function visibleTourTarget(selector: string): HTMLElement | null {
 /** A page still loading (the P1·B lesson frame says aria-busy) has no real anchors yet: the automatic introduction waits for
  *  it to land, so it never points at a shimmer bar. */
 export const TOUR_WAITS_FOR = '[aria-busy="true"]';
+/** Is any part of `node` inside the screen the learner sees now? */
+export function onScreen(node: Element) {
+  const rect = node.getBoundingClientRect(), view = window.visualViewport;
+  const width = view?.width ?? window.innerWidth, height = view?.height ?? window.innerHeight;
+  return rect.width > 0 && rect.height > 0 && rect.bottom > 0 && rect.right > 0 && rect.top < height && rect.left < width;
+}
+/** Relief 18 Nov 17:30 item 1: only a loading region on screen holds the introduction back. Below 1280 px the desert stage
+ *  (TrailStage) is busy below the fold until it is scrolled near, which kept the tour waiting until the learner scrolled. */
+export const tourWaits = () => Array.from(document.querySelectorAll(TOUR_WAITS_FOR)).some(onScreen);
 const moduleScope = () => document.querySelector('[data-tour-module]')?.getAttribute('data-tour-module')
   ?? document.querySelector('[data-tour-course]')?.getAttribute('data-tour-course');
-function availableSteps(lesson: boolean) {
+/** `auto`: the introduction opened by itself, so it shows only the anchors already on screen (item 3: it never scrolls). */
+function availableSteps(lesson: boolean, auto = false) {
   const owned = lesson ? LESSON_TOUR.filter(step => visibleTourTarget(step.selector)) : [];
-  return { steps: owned.length ? owned : PAGE_TOUR.filter(step => visibleTourTarget(step.selector)), specialised: owned.length > 0 };
+  const steps = owned.length ? owned : PAGE_TOUR.filter(step => visibleTourTarget(step.selector));
+  return { steps: auto ? steps.filter(step => onScreen(visibleTourTarget(step.selector)!)) : steps, specialised: owned.length > 0 };
 }
 export function tourReturnFocus(origin: HTMLElement | null, lesson: boolean) {
   const first = lesson ? visibleTourTarget('[data-tour-first-empty]:not(:disabled):not([readonly])') : null;
@@ -51,10 +65,10 @@ export function PageTourProvider({ children, enabled, learner, userId }: { child
       if (!document.activeElement || document.activeElement === document.body || !document.activeElement.isConnected) tourReturnFocus(origin, lesson);
     });
   };
-  const start = (scope?: string) => {
-    const { steps } = availableSteps(lesson);
+  const start = (scope?: string, auto = false) => {
+    const { steps } = availableSteps(lesson, auto);
     if (!steps.length) return;
-    setSelected({ steps, index: 0, scope: scope ?? (lesson ? moduleScope() ?? 'lesson' : location.pathname === '/learn' ? 'home' : location.pathname), route, user: userId ?? '', origin: document.activeElement instanceof HTMLElement ? document.activeElement : null });
+    setSelected({ steps, index: 0, scope: scope ?? (lesson ? moduleScope() ?? 'lesson' : location.pathname === '/learn' ? 'home' : location.pathname), route, user: userId ?? '', origin: document.activeElement instanceof HTMLElement ? document.activeElement : null, auto });
   };
   useEffect(() => { setSelected(null); setGeometry(null); setSpotlight(null); }, [route, userId, enabled]);
   useEffect(() => {
@@ -63,15 +77,18 @@ export function PageTourProvider({ children, enabled, learner, userId }: { child
     const touch = () => { touched = true; };
     const check = () => {
       const scope = lesson ? moduleScope() : 'home';
-      if (!scope || touched || memory.seen(userId, scope) || attempted.current.has(`${userId}:${scope}`) || document.querySelector(TOUR_WAITS_FOR)) return;
-      const { steps, specialised } = availableSteps(lesson);
+      if (!scope || touched || memory.seen(userId, scope) || attempted.current.has(`${userId}:${scope}`) || tourWaits()) return;
+      const { steps, specialised } = availableSteps(lesson, true);
       if ((specialised && steps.length < 3) || !steps.length) return;
-      attempted.current.add(`${userId}:${scope}`); start(scope);
+      attempted.current.add(`${userId}:${scope}`); start(scope, true);
     };
+    // Item 2: a wheel or a finger on the page means the learner has started reading, as a click or a key does, so the
+    // introduction never opens over them later. (A plain page scroll is not counted: code steps place their own header.)
+    const using = ['pointerdown', 'keydown', 'wheel', 'touchstart'] as const;
     const schedule = () => { clearTimeout(timer); timer = setTimeout(check, 200); };
     const observer = new MutationObserver(schedule); observer.observe(document.getElementById('main-content') ?? document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-tour-module', 'data-tour-course', 'aria-busy'] });
-    document.addEventListener('pointerdown', touch, true); document.addEventListener('keydown', touch, true); schedule();
-    return () => { clearTimeout(timer); observer.disconnect(); document.removeEventListener('pointerdown', touch, true); document.removeEventListener('keydown', touch, true); };
+    using.forEach(name => document.addEventListener(name, touch, { capture: true, passive: true })); schedule();
+    return () => { clearTimeout(timer); observer.disconnect(); using.forEach(name => document.removeEventListener(name, touch, true)); };
   }, [route, userId, enabled, learner]);
   useLayoutEffect(() => {
     if (!current) return;
@@ -82,7 +99,10 @@ export function PageTourProvider({ children, enabled, learner, userId }: { child
       return steps.length ? { ...value, steps, index: Math.min(value.index, steps.length - 1) } : null;
     }); };
     if (!target) { skipMissing(); return; }
-    target.scrollIntoView({ block: 'center', behavior: 'instant' }); next.current?.focus({ preventScroll: true });
+    // Item 3: only a tour the learner asked for (the ? help) brings its target into view; one that opened by itself never
+    // moves the page (a late one jumped a wheel scroll from 480 to 240 at 768).
+    if (!current.auto) target.scrollIntoView({ block: 'center', behavior: 'instant' });
+    next.current?.focus({ preventScroll: true });
     const measure = () => {
       if (!target.isConnected || !target.getClientRects().length) { skipMissing(); return; }
       const rect = target.getBoundingClientRect(), view = window.visualViewport;
