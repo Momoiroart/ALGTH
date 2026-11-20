@@ -49,5 +49,7 @@ describe('the Coding Knight grid player', () => {
     expect(html).toContain('kit-game-pong');
     for (const part of ['สิ่งที่ต้องทำ', 'สิ่งที่มีให้', 'เสร็จเมื่อ', 'ตรวจ', 'สิ่งที่จะได้เรียนรู้']) expect(html).toContain(part);
     expect(html).toContain('ด่านย่อยที่ 1 จาก 12');
+    // Stage 1 gives no lightning button, so 'You have' does not name it.
+    expect(html).not.toContain('สายฟ้า');
   });
 });

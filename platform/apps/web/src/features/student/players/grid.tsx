@@ -183,7 +183,7 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
         </ul>
         <dl className="ck-parts">
           <div><dt>{t.parts.do}</dt><dd>{task.idea[locale]}</dd></div>
-          <div><dt>{t.parts.have}</dt><dd>{t.have(board.keys.map((k) => t.keys[k]))}</dd></div>
+          <div><dt>{t.parts.have}</dt><dd>{t.have(board.keys.map((k) => t.keys[k]), board.keys.includes('light'))}</dd></div>
           <div><dt>{t.parts.done}</dt><dd>{t.partText.done}</dd></div>
           <div><dt>{t.parts.check}</dt><dd>{t.partText.check}</dd></div>
           <div><dt>{t.parts.learn}</dt><dd>{t.partText.learn}</dd></div>

@@ -12,7 +12,7 @@ export interface KnightCopy {
   parts: { do: string; have: string; done: string; check: string; learn: string };
   partText: { done: string; check: string; learn: string };
   /** You have: the stage's own buttons, named. */
-  have: (keys: string[]) => string;
+  have: (keys: string[], light: boolean) => string;
   keys: { left: string; right: string; up: string; down: string; light: string };
   board: string;
   reading: (row: number, col: number, lit: number, total: number) => string;
@@ -47,7 +47,7 @@ export const knightCopy: Record<Locale, KnightCopy> = {
       check: 'Pong tells you after every tap. A lit lantern shows a hidden path.',
       learn: 'To plan a program one step at a time: each tap is one command.',
     },
-    have: (keys) => `${keys.join(', ')}. Each tap is one step; lightning lights the lantern Pong stands on.`,
+    have: (keys, light) => `${keys.join(', ')}. Each tap is one step${light ? '; lightning lights the lantern Pong stands on' : ''}.`,
     keys: { left: 'Move left', right: 'Move right', up: 'Move up', down: 'Move down', light: 'Light the lantern' },
     board: 'The camp board',
     reading: (row, col, lit, total) => `Pong is on row ${row}, column ${col}. ${lit} of ${total} lanterns lit.`,
@@ -84,7 +84,7 @@ export const knightCopy: Record<Locale, KnightCopy> = {
       check: `${pongTh}จะบอกทุกครั้งที่กด ตะเกียงที่ติดไฟจะทำให้ทางที่ซ่อนอยู่ปรากฏ`,
       learn: 'การวางแผนโปรแกรมทีละขั้น กดหนึ่งครั้งคือคำสั่งหนึ่งคำสั่ง',
     },
-    have: (keys) => `${keys.join(' ')} กดหนึ่งครั้งเดินหนึ่งช่อง ปุ่มสายฟ้าจุดตะเกียงที่${pongTh}ยืนอยู่`,
+    have: (keys, light) => `${keys.join(' ')} กดหนึ่งครั้งเดินหนึ่งช่อง${light ? ` ปุ่มสายฟ้าจุดตะเกียงที่${pongTh}ยืนอยู่` : ''}`,
     keys: { left: 'เดินไปทางซ้าย', right: 'เดินไปทางขวา', up: 'เดินขึ้น', down: 'เดินลง', light: 'จุดตะเกียง' },
     board: 'กระดานแคมป์',
     reading: (row, col, lit, total) => `${pongTh}อยู่แถวที่ ${row} ช่องที่ ${col} ตะเกียงติดแล้ว ${lit} จาก ${total} ดวง`,
