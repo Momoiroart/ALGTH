@@ -392,7 +392,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const view = location.hash === '#class-setup' ? 'setup' : location.hash === '#staff-accounts' ? 'accounts' : 'list';
   const attention = v2 ? classAttention(visibleClasses, data, today, meetings) : [];
   // T1 P4·C: the class page's setup band (Lessons, Pupils, Parents, Class details) with one Next, for a live class.
-  const setupState = useClassSetup({ data, classId: selected?.id, algonova, teacherId: selected?.teacher_id,
+  const setupState = useClassSetup({ data, classId: selected?.id, algonova, teacherId: selected?.teacher_id, weeklyPattern: selected?.weekly_pattern,
     active: v2 && !browsing && !!selected && !declined && !pendingReview && selected.status === 'active' });
   const backToList = <Link className="admin-classes-back" to={`${base}/classes`}><ArrowLeft size={18} aria-hidden="true" />{pc.back}</Link>;
   const jumps: [typeof Users, string, string, string][] = [
@@ -805,6 +805,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
       navigate(chosenDateBookingUrl(current));
     };
     const band = ready && <ClassSetupBand setup={ready.setup} locale={locale} quiet={urgent}
+      hasRoom={ready.hasRoom} hasWeekly={ready.hasWeekly}
       onNext={() => toSetup(ready.targetOf(ready.setup.next))} />;
     const bandOwnsNext = !!ready?.setup.next && !urgent;
     const action = !admin ? reportToday && go(`/teach/logs?class=${encodeURIComponent(current)}`, pc.writeToday)
@@ -831,6 +832,33 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     const lessonsGiven = lessons.filter(l => data.class_lesson_access.some(a => a.class_id === current && a.lesson_id === l.id && a.state === 'open')).length;
     const courseLessons = algonova ? copy.learnsOnAlgonova : data.class_courses.filter(c => c.class_id === current)
       .map(c => localized(data.courses.find(x => x.id === c.course_id)?.title, locale)).filter(Boolean).join(' · ') || pc.noLessons;
+    // P4·C: focused 1-field teacher picker (the full 10-field settings form stays under "Edit all class settings").
+    const teacherPickerForm = <form key={`${current}-${selected.teacher_id ?? ''}`} className="admin-class-teacher-form" onSubmit={e => {
+      e.preventDefault();
+      const chosen = String(new FormData(e.currentTarget).get('teacher') ?? '') || null;
+      void run(async () => (await getSupabaseClient()).from('classes').update(classTeacherEdit(selected, chosen))
+        .eq('id', current).eq('org_id', auth.profile!.org_id), copy.saved).then(ok => { if (ok) setEditing(null); });
+    }}>
+      <label className="ops-field">{t.assignedTeacher}<select name="teacher" defaultValue={selected.teacher_id ?? ''}>
+        <option value="">{(locale === 'en' ? classBrowserEn : classBrowserTh).noTeacher}</option>
+        {selected.teacher_id && !data.profiles.some(p => p.id === selected.teacher_id) && <option value={selected.teacher_id}>{detailCopy.teacherUnavailable}</option>}
+        {data.profiles.filter(p => p.id === selected.teacher_id || teachers.some(teacher => teacher.id === p.id))
+          .map(teacher => <option key={teacher.id} value={teacher.id}>{teacherOptionText(teacher, copy.frozen)}</option>)}
+      </select></label>
+      <p className="ops-muted admin-class-teacher-help">{detailCopy.clearTeacherHelp}</p>
+      <button className="primary">{pc.overview.saveTeacher}</button>
+    </form>;
+    // P4·C: one quiet meta line under the class title (branch, dates, meetings, code, reports/calendar links), without
+    // repeating teacher, weekly time or pupil count that already sit in the cards below.
+    const meetingCount = data.sessions.filter(s => s.class_id === current && s.status !== 'cancelled').length;
+    const metaLine = <div className="admin-class-meta">
+      {selected.branch && <span className="admin-branch-chip" data-branch={String(selected.branch).toLowerCase()}>{selected.branch}</span>}
+      {selected.code && <span><span className="ops-muted">{copy.classCode}</span> <strong>{selected.code}</strong></span>}
+      {dateRange(selected.starts_on, selected.ends_on, locale, copy.from) && <span>{dateRange(selected.starts_on, selected.ends_on, locale, copy.from)}</span>}
+      <span>{pc.overview.meetingsCount(meetingCount)}</span>
+      <Link to={`${base}/logs?class=${encodeURIComponent(current)}`}>{t.openReports}</Link>
+      <Link to={`${base}/calendar?class=${encodeURIComponent(current)}`}>{t.openCalendar}</Link>
+    </div>;
     const page = (
       <>
         {admin ? areas(true) : shownClasses.length <= TEACHER_CLASS_BUTTONS
@@ -848,9 +876,10 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
         <section key="manage" className="ops-class-manage admin-class-page" aria-label={selected.name}>
           {admin && crumb}
           <div className="admin-class-head">{heading}{action}</div>
+          {overviewCards && metaLine}
           {band}
-          {facts}
-          {hint}
+          {!overviewCards && facts}
+          {!overviewCards && hint}
           {reviewBlock}
           {declinedBlock}
           {declineDialog}
@@ -871,8 +900,10 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
               lessons={lessons} lessonsGiven={lessonsGiven} onGiveLessons={giveLessons}
               teacherName={selected.teacher_id ? name(selected.teacher_id) || detailCopy.teacherUnavailable : ''}
               editing={editing} onEdit={editClass}
-              teacherForm={<><p className="ops-muted">{t.assignmentHelp}</p>{manageForm}</>}
+              teacherForm={teacherPickerForm}
               courseForm={<><ClassCoursePicker key={selected.id} data={data} classId={selected.id} admin={admin} />{assignCourseForm}</>}
+              settingsForm={<><p className="ops-muted">{t.assignmentHelp}</p>{manageForm}</>}
+              slotHint={hint}
               onChangeTimes={() => navigate(chosenDateBookingUrl(current))} />
             : <>
             <section className="admin-class-course kit-staff" aria-labelledby={`${ids}-course`}>

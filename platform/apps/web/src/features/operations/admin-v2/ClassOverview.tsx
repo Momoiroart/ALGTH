@@ -23,7 +23,7 @@ import { canHaveParent, type SetupPupil } from './classSetupModel';
 import type { ClassSetupState } from './ClassSetupBand';
 
 export type AddWay = 'existing' | 'noLogin' | 'accounts';
-export type ClassEditor = 'teacher' | 'room' | 'course';
+export type ClassEditor = 'teacher' | 'room' | 'course' | 'settings';
 
 const i = (Icon: typeof Plus) => <Icon size={20} strokeWidth={1.75} aria-hidden="true" />;
 // The badge letter: the first letter of the name, past a Thai leading vowel (เ แ โ ใ ไ) so the badge never shows a lone vowel.
@@ -47,7 +47,8 @@ export interface ClassOverviewProps {
   lessons: readonly Row[]; lessonsGiven: number; onGiveLessons?: () => void;
   teacherName: string;
   editing: ClassEditor | null; onEdit: (editor: ClassEditor | null) => void;
-  teacherForm: ReactNode; courseForm: ReactNode;
+  teacherForm: ReactNode; courseForm: ReactNode; settingsForm: ReactNode;
+  slotHint?: ReactNode;
   onChangeTimes: () => void;
 }
 
@@ -84,7 +85,7 @@ function AddPanel({ title, close, onClose, children }: { title: string; close: s
   return <section className="admin-class-panel-box" aria-label={title}>
     <h4 ref={heading} tabIndex={-1}>{title}</h4>
     {children}
-    <WizardButton variant="quiet" icon={i(Check)} onClick={onClose}>{close}</WizardButton>
+    <WizardButton variant="quiet" icon={i(X)} onClick={onClose}>{close}</WizardButton>
   </section>;
 }
 
@@ -118,14 +119,15 @@ function LessonsCard({ data, row, locale, today, algonova, algonovaNote, lessons
     {pay?.rate ? <p className="admin-class-pay" data-tone="fits">{i(Check)}{o.pay(bahtFormatter(locale).format(Number(pay.rate.amount)), Number(pay.rate.per_minutes))}</p>
       : pay ? <p className="admin-class-pay" data-tone="todo">{pc.problems.pay}</p> : null}
     {algonova ? algonovaNote : total > 0 ? <>
-      <p className="admin-class-given" data-done={lessonsGiven === total || undefined}>{o.given(lessonsGiven, total)}</p>
+      {/* Same rule as the band's Lessons part: any lesson given = done (pine); none given = to do (amber). */}
+      <p className="admin-class-given" data-done={lessonsGiven > 0 || undefined}>{o.given(lessonsGiven, total)}</p>
       <span className="admin-class-meter" aria-hidden="true"><span style={{ inlineSize: `${Math.round(lessonsGiven / total * 100)}%` }} /></span>
       {onGiveLessons && <WizardButton variant="outline" icon={i(BookOpen)} onClick={onGiveLessons}>{o.giveOrChange}</WizardButton>}
     </> : <p className="admin-class-note">{o.noLessons}</p>}
   </SectionCard>;
 }
 
-function DetailsCard({ data, row, locale, detailsId, teacherName, canManage, editing, onEdit, teacherForm, courseForm, onChangeTimes }: ClassOverviewProps) {
+function DetailsCard({ data, row, locale, detailsId, teacherName, canManage, editing, onEdit, teacherForm, courseForm, settingsForm, slotHint, onChangeTimes }: ClassOverviewProps) {
   const auth = useAuth(), client = useQueryClient(), pc = locale === 'en' ? classPageEn : classPageTh, o = pc.overview;
   // The same read and cache key as ClassDetailsPanel, so the room shown here and there is one value.
   const key = ['class-details', auth.profile?.org_id, auth.session?.user.id, row.id];
@@ -135,7 +137,7 @@ function DetailsCard({ data, row, locale, detailsId, teacherName, canManage, edi
   const room = roomId ? data.rooms.find(r => r.id === roomId) : undefined;
   const change = (label: string, editor: ClassEditor | 'times') => canManage
     ? <WizardButton variant="outline" icon={i(Pencil)} onClick={() => editor === 'times' ? onChangeTimes() : onEdit(editor)}>{label}</WizardButton> : undefined;
-  const title = editing === 'teacher' ? o.editTeacher : editing === 'room' ? o.editRoom : o.editCourse;
+  const title = editing === 'teacher' ? o.editTeacher : editing === 'room' ? o.editRoom : editing === 'course' ? o.editCourse : o.editSettings;
   return <div id={detailsId} tabIndex={-1}>
     <SectionCard level={3} title={o.detailsTitle}>
       <div className="admin-class-details">
@@ -146,8 +148,12 @@ function DetailsCard({ data, row, locale, detailsId, teacherName, canManage, edi
         <DetailRow label={o.course} value={courseNameFor(data, row.id, locale) || pc.problems.course}
           button={change(o.changeCourse, 'course')} />
       </div>
+      {slotHint}
+      {canManage && editing !== 'settings' && <div className="admin-class-details-more">
+        <WizardButton variant="quiet" icon={i(Pencil)} onClick={() => onEdit('settings')}>{o.editSettings}</WizardButton>
+      </div>}
       {editing && <EditorBox title={title} close={o.close} onClose={() => onEdit(null)}>
-        {editing === 'teacher' ? teacherForm : editing === 'course' ? courseForm
+        {editing === 'teacher' ? teacherForm : editing === 'course' ? courseForm : editing === 'settings' ? settingsForm
           : <ClassDetailsEditor key={row.id} classId={row.id} details={details.data?.details ?? null} rooms={data.rooms} onClose={() => onEdit(null)}
             onSaved={value => { client.setQueryData(key, { available: true, details: value }); onEdit(null); }}
             onReload={async () => { const fresh = await details.refetch(); if (fresh.isError || !fresh.data?.available) throw new Error('reload'); return fresh.data.details; }} />}

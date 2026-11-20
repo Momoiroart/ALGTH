@@ -141,6 +141,8 @@ export const classWizardTh: typeof classWizardEn = {
   // P4·C step 1: one "คอร์ส" = คอร์สที่มีบทเรียน ค่าสอนและครูมากับคอร์ส
   courseLessonHelp: 'เลือกคอร์สที่คลาสนี้จะเรียน ค่าสอนและครูที่สอนได้จะมากับคอร์สเอง',
   courseLessons: (n: number) => `${n} บท`,
+  courseReadyPay: (amount: string, minutes: number, teachers: number) => `ค่าสอน ${amount} / ${minutes} นาที · ครู ${teachers} คน`,
+  courseReadyTeachers: (teachers: number) => `ครู ${teachers} คน`,
   courseNotReady: 'ยังไม่ได้ตั้งค่าสอนและครูที่สอนได้',
   courseSetUp: 'ตั้งค่าสอนและครู',
   courseNotReadyList: (names: string) => `ยังเลือกไม่ได้: ${names}`,

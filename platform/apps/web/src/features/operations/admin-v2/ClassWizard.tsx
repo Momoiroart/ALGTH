@@ -10,7 +10,7 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, ArrowLeft, ArrowRight, CalendarDays, Check, CircleCheck, Flame, Minus, Pencil, Plus, RotateCcw, Save, Sun, UserPlus, UserRound, Wallet, X } from 'lucide-react';
-import { ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, Confirmation, createMotion, DateField, formatKitTime, kitTimes, MeetingList, ModeCard, NumberField,
+import { ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, Confirmation, CourseCard, createMotion, DateField, formatKitTime, kitTimes, MeetingList, ModeCard, NumberField,
   OrbitalLoader, PayPreview, SelectField, Skeleton, StepRail, SummaryPanel, TextField, WizardButton, WizardFrame, WizardNav, type GsapLike, type KickerTone,
   type SelectOption, type WizardStep as KitStep } from '@algorithmics/ui';
 import { useAuth } from '../../auth/AuthProvider';
@@ -374,17 +374,20 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
       </div> : wiz.catalogFailed ? <div className="cw-alert" role="alert">{warn}<p>{t.catalogFailed}</p>
         <WizardButton variant="outline" icon={<RotateCcw {...ICON} />} onClick={wiz.retryCatalog}>{t.retry}</WizardButton></div>
       : !wiz.lessonCourses.length ? <p className="cw-empty">{t.noLessonCourses}</p>
-      // P4·C: ONE course = the course with the lessons (Owner order). Picking it picks the sold course behind it (pay,
-      // teachers); a course with none behind it cannot be picked yet and the set-up button below says how.
-      : wiz.lessonCourses.map(c => <ChoiceCard key={c.id} value={c.id} disabled={!c.sold}
-        checked={!!c.sold && draft.courseId === c.sold.id} onChange={() => { if (c.sold) pickCourse(c.sold.id); }}
-        kicker={t.courseLessons(c.lessonCount)} kickerTone={c.sold ? 'primary' : 'look'} title={c.title}
-        line={!c.sold ? t.courseNotReady : c.sold.restrict_teachers ? t.courseTeachers.some : t.courseTeachers.any} />)}
+      // P4·C: ONE course = the course with the lessons (Owner order), on Claude's CourseCard kit piece (P4-o). Picking
+      // it picks the sold course behind it (pay, teachers); an unready one carries its own Set up button inside the card.
+      : wiz.lessonCourses.map(c => {
+        const amount = c.rate ? Number(c.rate.amount) : 0;
+        const payAmount = Number.isInteger(amount) ? baht.format(amount).replace(/\.00$/, '') : baht.format(amount);
+        const payText = c.rate ? t.courseReadyPay(payAmount, Number(c.rate.per_minutes), c.teacherCount)
+          : c.sold ? (c.teacherCount ? t.courseReadyTeachers(c.teacherCount) : c.sold.restrict_teachers ? t.courseTeachers.some : t.courseTeachers.any) : '';
+        return <CourseCard key={c.id} value={c.id} disabled={!c.sold}
+          checked={!!c.sold && draft.courseId === c.sold.id} onChange={() => { if (c.sold) pickCourse(c.sold.id); }}
+          title={c.title} count={t.courseLessons(c.lessonCount)}
+          ready={c.sold ? { icon: <Check size={16} strokeWidth={2.25} aria-hidden="true" />, text: payText } : undefined}
+          missing={!c.sold ? { text: t.courseNotReady, button: <WizardButton variant="outline" href="/admin/courses#lesson-setup">{t.courseSetUp}</WizardButton> } : undefined} />;
+      })}
     </ChoiceGroup>
-    {!wiz.loading && !wiz.catalogFailed && wiz.lessonCourses.some(c => !c.sold) ? <div className="cw-note cw-course-setup">
-      <p>{t.courseNotReadyList(wiz.lessonCourses.filter(c => !c.sold).map(c => c.title).join(', '))}</p>
-      <WizardButton variant="outline" href="/admin/courses#lesson-setup">{t.courseSetUp}</WizardButton>
-    </div> : null}
 
     <div className="cw-pair">
       <TextField label={t.name} value={draft.name} maxLength={MAX_NAME} help={t.nameHelp} error={problemWords('name')} errorIcon={warn}

@@ -233,6 +233,8 @@
   .admin-v2 .cw-body { gap: 18px; }
   .admin-v2 .cw-from-all { display: none; }
   .admin-v2 .cw .kit-wz-card { min-height: 0; padding-block: 14px; }
+  /* Unready course cards hold their Set up button inside the card: keep the bottom room so the button never overlaps the text. */
+  .admin-v2 .cw .kit-cp-course[data-missing] > .kit-wz-card { padding-bottom: 84px; }
   .admin-v2 .cw .kit-wz-step-go { min-height: 60px; padding-block: 8px; }
   .admin-v2 .cw .kit-wz-nav { padding-block: 10px; }
   /* One footer row on short laptops: Save and its status take the room Back and Next leave, and a long status ("Saved on

@@ -22,12 +22,12 @@ const data = {
 } as unknown as OpsData;
 const props = (extra: Partial<ClassOverviewProps> = {}): ClassOverviewProps => ({
   data, row: { id: 'c1', weekly_pattern: [] }, locale: 'en', today: '2026-11-20', algonova: false,
-  state: { setup: { steps: [], next: 'parents', left: 1 }, pupils, targetOf: () => null },
+  state: { setup: { steps: [], next: 'parents', left: 1 }, pupils, hasRoom: false, hasWeekly: false, targetOf: () => null },
   pupilsId: 'pupils', detailsId: 'details', highlightPupil: 'b',
   addWays: ['existing', 'noLogin', 'accounts'], adding: null, onAdd: () => {}, addForm: null, canManage: true,
   onNewPassword: () => {}, onLinkParent: () => {}, askView: () => null,
   lessons: [{ id: 'l1' }, { id: 'l2' }], lessonsGiven: 1, onGiveLessons: () => {},
-  teacherName: 'Demo Teacher A', editing: null, onEdit: () => {}, teacherForm: null, courseForm: null, onChangeTimes: () => {},
+  teacherName: 'Demo Teacher A', editing: null, onEdit: () => {}, teacherForm: null, courseForm: null, settingsForm: null, onChangeTimes: () => {},
   ...extra,
 });
 const render = (extra: Partial<ClassOverviewProps> = {}) => renderToStaticMarkup(createElement(QueryClientProvider,
@@ -88,16 +88,18 @@ describe('class Overview (T1 P4·C, target P4C-target class page)', () => {
     expect(html).not.toContain('Demo Pupil A');
   });
 
-  it('an open add way shows its form with a Done button; an open editor shows its title and Close', () => {
-    expect(render({ adding: 'existing', addForm: createElement('p', null, 'ADD-FORM') })).toMatch(/Add a pupil at the school[\s\S]*ADD-FORM[\s\S]*Done adding/);
-    expect(render({ editing: 'teacher', teacherForm: createElement('p', null, 'TEACHER-FORM') })).toMatch(/Change the teacher and class details[\s\S]*TEACHER-FORM[\s\S]*Close/);
+  it('an open add way shows its form with a Close button; an open editor shows its title and Close', () => {
+    expect(render({ adding: 'existing', addForm: createElement('p', null, 'ADD-FORM') })).toMatch(/Add a pupil at the school[\s\S]*ADD-FORM[\s\S]*Close/);
+    expect(render({ editing: 'teacher', teacherForm: createElement('p', null, 'TEACHER-FORM') })).toMatch(/Change teacher[\s\S]*TEACHER-FORM[\s\S]*Close/);
+    expect(render({ editing: 'settings', settingsForm: createElement('p', null, 'SETTINGS-FORM') })).toMatch(/Edit all class settings[\s\S]*SETTINGS-FORM[\s\S]*Close/);
   });
 
-  it('Thai words come from the Thai file', () => {
+  it('Thai words come from the Thai file and match the target', () => {
     const html = render({ locale: 'th' });
     expect(html).toContain('นักเรียนและผู้ปกครอง');
     expect(html).toContain('เชื่อมผู้ปกครอง');
-    expect(html).toContain('ให้แล้ว 1 จาก 2 บทเรียน');
+    expect(html).toContain('เปิดให้แล้ว 1 จาก 2 บท');
+    expect(html).toContain('ข้อมูลคลาส');
   });
 
   it('badge letter skips a Thai leading vowel', () => {

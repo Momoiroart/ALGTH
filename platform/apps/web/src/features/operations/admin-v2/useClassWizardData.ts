@@ -14,6 +14,8 @@ import { meetingClashes, payPreview, stepProblems, wizardMeetings, type WizardDr
 import { allowedTeachers, campusChoices, courseChoices, roomChoices, roomUseDays, teacherChoices } from './classWizardChoices';
 import type { SetupRoomUse } from './guidedSetupScheduleModel';
 import { wizardDefaults } from './classWizardDefaults';
+import { confirmedCourseRate, coursePayDraft } from '../coursePayDefaults';
+import { bangkokToday } from './feeModel';
 import { lessonCourseChoices } from './lessonCourseChoices';
 
 export type ClassWizardData = ReturnType<typeof useClassWizardData>;
@@ -33,7 +35,15 @@ export function useClassWizardData(data: Pick<OpsData, 'classes' | 'rooms' | 'se
     const courses = courseChoices(catalog.data?.courses ?? null);
     const course = courses.find(c => c.id === draft.courseId);
     // P4·C step 1: the cards are lesson courses; draft.courseId stays the sold course behind the picked card.
-    const lessonCourses = lessonCourseChoices(catalog.data?.lessonCourses ?? [], catalog.data?.lessons ?? [], courses, auth.locale);
+    const today = bangkokToday();
+    const lessonCourses = lessonCourseChoices(catalog.data?.lessonCourses ?? [], catalog.data?.lessons ?? [], courses, auth.locale)
+      .map(choice => {
+        if (!choice.sold) return { ...choice, rate: undefined, teacherCount: 0 };
+        const rate = confirmedCourseRate(coursePayDraft(choice.sold), catalog.data?.rates ?? [], today);
+        const allow = allowedTeachers(choice.sold, catalog.data?.links ?? []);
+        const teacherCount = (catalog.data?.teachers ?? []).filter(t => t.available === true && (!allow || allow.includes(String(t.id)))).length;
+        return { ...choice, rate, teacherCount };
+      });
     const lessonCourse = lessonCourses.find(c => !!course && c.sold?.id === course.id);
     const allowed = allowedTeachers(course, catalog.data?.links ?? []);
     const clash = meetingClashes(uses, meetings, draft.teacherId, draft.roomId, ready, failed);
