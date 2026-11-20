@@ -1,0 +1,41 @@
+import { readFileSync } from 'node:fs';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it, vi } from 'vitest';
+import { GridBoard, MoveDock, TaskTrail } from './grid';
+
+const css = readFileSync(new URL('./grid.css', import.meta.url), 'utf8');
+const art = { lantern: 'l.webp', flag: 'f.webp', rock: 'r.webp' };
+
+describe('grid kit', () => {
+  it('GridBoard draws every tile, the lit lantern, and one reading for a screen reader', () => {
+    const html = renderToStaticMarkup(createElement(GridBoard, {
+      cells: [[{ kind: 'sand' }, { kind: 'lantern', lit: true }], [{ kind: 'rock' }, { kind: 'flag' }]],
+      at: { x: 1, y: 0 }, knight: createElement('i', null, 'P'), art, label: 'Camp', reading: 'Pong is on row 1, column 2.',
+    }));
+    expect(html).toContain('role="img" aria-label="Camp. Pong is on row 1, column 2."');
+    expect(html.match(/class="kit-grid-tile"/g)).toHaveLength(4);
+    expect(html).toContain('data-kind="lantern" data-lit=""');
+    expect(html).toContain('--x:1;--y:0');
+  });
+  it('MoveDock names each of its five buttons', () => {
+    const keys = Object.fromEntries(['left', 'right', 'up', 'down', 'light'].map((k) => [k, { name: `go ${k}`, icon: 'i' }]));
+    const html = renderToStaticMarkup(createElement(MoveDock, { keys: keys as never, onTap: vi.fn() }));
+    for (const k of ['left', 'right', 'up', 'down', 'light']) expect(html).toContain(`aria-label="go ${k}"`);
+  });
+  it('TaskTrail rings the current stop, shows stars on done stops and locks stops ahead', () => {
+    const html = renderToStaticMarkup(createElement(TaskTrail, {
+      label: 'Tasks', onPick: vi.fn(), stateName: (s: { state: string }) => s.state,
+      stops: [{ id: 'a', label: '1', state: 'done', stars: 2 }, { id: 'b', label: '2', state: 'now' }, { id: 'c', label: '3', state: 'ahead' }],
+    }));
+    expect(html).toContain('★★☆');
+    expect(html).toContain('aria-current="step"');
+    expect(html).toMatch(/disabled=""[^>]*aria-label="3, ahead"|aria-label="3, ahead"[^>]*disabled=""/);
+  });
+  it('keeps learners\' 48 px targets and a calm branch', () => {
+    expect(css).toMatch(/\.kit-move-key \{[^}]*width: 60px; height: 56px/);
+    expect(css).toMatch(/\.kit-trail-stop \{[^}]*width: 48px; height: 48px/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce/);
+    expect(css).toMatch(/:root\[data-motion=calm\] \.kit-grid-knight/);
+  });
+});

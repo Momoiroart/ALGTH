@@ -1,0 +1,52 @@
+/* Grid game kit: GridBoard, MoveDock, TaskTrail. Tokens only. Calm branch: no slide, no shake, no pop. */
+
+/* The board: square tiles, at most 72 px each, as wide as the room allows. The knight is one tile, moved with a transform. */
+.kit-grid-room { container-type: inline-size; width: 100%; }
+.kit-grid { --tile: min(72px, calc((100cqw - 20px - (var(--cols) - 1) * 6px) / var(--cols))); position: relative; width: fit-content; margin-inline: auto; padding: 10px; border-radius: var(--radius-stage); background: var(--island-desert-soft); box-shadow: inset 0 0 0 1px var(--edge-card); }
+.kit-grid-tiles { display: grid; grid-template-columns: repeat(var(--cols), var(--tile)); grid-auto-rows: var(--tile); gap: 6px; }
+.kit-grid-tile { display: grid; place-items: center; border-radius: var(--radius-control); background: var(--color-surface); box-shadow: 0 2px 0 var(--edge-card); }
+.kit-grid-tile img { width: 78%; height: 78%; object-fit: contain; pointer-events: none; }
+.kit-grid-tile[data-kind=gap] { background: transparent; box-shadow: none; }
+.kit-grid-tile[data-kind=rock] { background: var(--map-sand-pad, var(--color-surface)); }
+.kit-grid-tile[data-kind=lantern] img { filter: grayscale(.85) brightness(.85); transition: filter var(--duration-enter) var(--ease-out); }
+.kit-grid-tile[data-kind=lantern] { box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--island-desert); }
+.kit-grid-tile[data-lit] { background: var(--color-fits-bg); box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--color-fits); }
+.kit-grid-tile[data-lit] img { filter: drop-shadow(0 0 8px var(--map-lamp)); }
+.kit-grid-tile[data-kind=flag] { box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--color-primary); }
+.kit-grid[data-mood=win] .kit-grid-tile[data-kind=flag] { background: var(--color-primary-soft); }
+
+.kit-grid-knight { position: absolute; top: 10px; left: 10px; display: grid; place-items: end center; width: var(--tile); height: var(--tile); pointer-events: none;
+  transform: translate(calc(var(--x) * (var(--tile) + 6px)), calc(var(--y) * (var(--tile) + 6px))); transition: transform 180ms var(--ease-out); }
+.kit-grid-knight > * { height: 112%; margin-bottom: 4%; }
+.kit-grid-knight[data-mood=bump] { animation: kit-grid-bump 260ms var(--ease-out) 1; }
+@keyframes kit-grid-bump { 25% { translate: -5px 0; } 50% { translate: 5px 0; } 75% { translate: -3px 0; } }
+
+/* The dock: five big buttons in one row. */
+.kit-move-dock { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; }
+.kit-move-key { display: grid; place-items: center; width: 60px; height: 56px; border: 0; border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-on-primary); box-shadow: 0 3px 0 var(--color-primary-hover); cursor: pointer; touch-action: manipulation; transition: transform var(--duration-press) var(--ease-out); }
+.kit-move-key[data-key=light] { background: var(--island-desert); color: var(--color-ink); box-shadow: 0 3px 0 var(--island-desert-ink); width: 72px; }
+.kit-move-key:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+.kit-move-key:disabled { opacity: .45; cursor: default; }
+.kit-move-key:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.kit-move-key svg { width: 28px; height: 28px; }
+
+/* The trail: numbered stops joined by a dotted path; it scrolls sideways on a narrow screen, never the page. */
+.kit-trail { overflow-x: auto; overscroll-behavior-x: contain; }
+.kit-trail ol { display: flex; align-items: center; margin: 0; padding: 14px 4px 4px; list-style: none; width: max-content; margin-inline: auto; }
+.kit-trail li { display: flex; align-items: center; }
+.kit-trail-path { width: 22px; border-top: 3px dotted var(--edge-strong); }
+.kit-trail li[data-state=done] .kit-trail-path, .kit-trail li[data-state=now] .kit-trail-path { border-top-color: var(--color-fits); }
+.kit-trail-stop { position: relative; display: grid; place-items: center; width: 48px; height: 48px; border: 2px solid var(--edge-strong); border-radius: 50%; background: var(--color-surface); color: var(--color-ink); font-family: var(--font-display); font-size: var(--type-body); font-weight: 800; line-height: 1; cursor: pointer; }
+.kit-trail li[data-state=done] .kit-trail-stop { border-color: var(--color-fits); background: var(--color-fits-bg); }
+.kit-trail li[data-state=now] .kit-trail-stop { border-color: var(--color-primary); box-shadow: 0 0 0 4px var(--color-primary-soft); }
+.kit-trail-stop:disabled { color: var(--color-muted); border-style: dashed; cursor: default; }
+.kit-trail-stop:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.kit-trail-stars { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); color: var(--island-desert-ink); font-size: var(--type-small); line-height: 1; letter-spacing: -1px; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-grid-knight { transition: none; }
+  .kit-grid-knight[data-mood=bump] { animation: none; }
+  .kit-move-key { transition: none; }
+}
+:root[data-motion=calm] .kit-grid-knight { transition: none; }
+:root[data-motion=calm] .kit-grid-knight[data-mood=bump] { animation: none; }

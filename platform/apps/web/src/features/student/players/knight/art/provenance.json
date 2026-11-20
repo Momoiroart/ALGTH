@@ -1,0 +1,29 @@
+{
+ "policy": "Coding Knight Level 1 board tiles (20 Nov 2026). Modelled in Blender MCP; no outside asset. Pong is the shared sprite from courses/posn (its own provenance).",
+ "assets": [
+  {
+   "file": "lantern.webp",
+   "what": "lantern tile (unlit / lit by CSS)",
+   "from": "art/knight/knight-props.blend (collection lantern); Blender MCP model, blender-asset-qa render profile pass; packed by scripts/art/knight_art.py",
+   "sha256": "e4ce0d90f27fe0a7f72b19896173c359cc5afea12cc99d9f77114755b2be1db7",
+   "author": "Algorithmics Thailand art pipeline",
+   "license": "project-owned"
+  },
+  {
+   "file": "flag.webp",
+   "what": "camp flag tile",
+   "from": "art/knight/knight-props.blend (collection flag); Blender MCP model, blender-asset-qa render profile pass; packed by scripts/art/knight_art.py",
+   "sha256": "eea98e820e781f9608453ca58701a35e07d9446794cce049a70f5e3554023517",
+   "author": "Algorithmics Thailand art pipeline",
+   "license": "project-owned"
+  },
+  {
+   "file": "rock.webp",
+   "what": "rock tile (blocked)",
+   "from": "art/knight/knight-props.blend (collection rock); Blender MCP model, blender-asset-qa render profile pass; packed by scripts/art/knight_art.py",
+   "sha256": "aed56ad9addd03348cc91addff2a45b191c0d458f1c222b2b0d35ef2c8869720",
+   "author": "Algorithmics Thailand art pipeline",
+   "license": "project-owned"
+  }
+ ]
+}

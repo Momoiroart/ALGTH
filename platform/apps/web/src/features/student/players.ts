@@ -68,4 +68,6 @@ export const players: Readonly<Record<string, () => Promise<PlayerModule>>> = {
   trace: () => import('./players/trace').then(module => module.player),
   // Robotics in v2 (RB1): the robot frame, the CodeMirror editor and its own Pyodide worker (the web simulator).
   robotics: () => import('./players/robotics').then(module => module.player),
+  // Coding Knight (Owner 20 Nov 11:24): a grid of tiles, Pong moves one tile per tap and lights the lanterns.
+  grid: () => import('./players/grid').then(module => module.player),
 };

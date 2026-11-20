@@ -124,7 +124,8 @@ export function lookedIn(card: LookupSide, phase: LookupPhase, side: LookupSide)
   return side === 'shared' && (phase === 'shared' || phase === 'done');
 }
 
-function Pong({ sprite, clip, face }: { sprite: SpriteSheet; clip: SpriteClip; face: 'left' | 'right' }) {
+/** Pong's sprite strip, one clip at a time (also the knight on the Coding Knight board). */
+export function Pong({ sprite, clip, face }: { sprite: SpriteSheet; clip: SpriteClip; face: 'left' | 'right' }) {
   const frames = sprite.meta.clips[clip].frames;
   const style = {
     backgroundImage: `url(${sprite.urls[clip]})`,
