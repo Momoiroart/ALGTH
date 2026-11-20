@@ -53,6 +53,12 @@ describe('PupilRow', () => {
     expect(out).toContain('data-tone="fits">Linked');
     expect(out).not.toContain('data-missing');
   });
+  it('shows a linked parent by name alone when the email is not known (no trailing dot)', () => {
+    const out = html(PupilRow, { ...base, state: { label: 'Signed in', tone: 'fits' },
+      parent: { label: 'Parent', linked: { name: 'Demo Parent A', chipLabel: 'Linked' } } });
+    expect(out).toContain('class="kit-cp-parent-who">Demo Parent A</p>');
+    expect(out).not.toContain(' · ');
+  });
   it('shows a missing parent in amber with what it means and the Link button, ringed when the band points to it', () => {
     const out = html(PupilRow, { ...base, highlight: true, state: { label: 'First password not used yet', tone: 'todo' }, action: button('Show first password'),
       parent: { label: 'Parent', missing: { text: 'No parent linked yet.', hint: 'Find or make the parent account' }, button: button('Link a parent') } });

@@ -113,7 +113,7 @@ export interface PupilRowProps {
   parent: {
     label: string;
     /** A linked parent: their name and email, and a pill ("Linked"). */
-    linked?: { name: string; email: string; chipLabel: string };
+    linked?: { name: string; email?: string; chipLabel: string };
     /** No parent yet: what that means and what to do (amber). */
     missing?: { text: string; hint?: string };
     /** "Change parent" / "Link a parent". */
@@ -139,7 +139,7 @@ export function PupilRow({ initial, name, usernameLabel, username, state, action
       <div className="kit-cp-parent-text">
         <p className="kit-cp-parent-label">{parent.label}</p>
         {parent.linked && <>
-          <p className="kit-cp-parent-who">{parent.linked.name} · {parent.linked.email}</p>
+          <p className="kit-cp-parent-who">{parent.linked.email ? `${parent.linked.name} · ${parent.linked.email}` : parent.linked.name}</p>
           <span className="kit-cp-pill" data-tone="fits">{parent.linked.chipLabel}</span>
         </>}
         {parent.missing && <>
