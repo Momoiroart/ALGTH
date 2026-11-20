@@ -34,8 +34,9 @@ vi.mock('./useClassWizardData', async () => {
       const meetings = model.wizardMeetings(draft.schedule);
       const course = courses.find(c => c.id === draft.courseId);
       // P4·C step 1 cards are lesson courses; the sold course (pay, teachers) sits behind each one.
-      const lessonCourses = [{ id: 'lesson-a', slug: 'hkico-python', title: 'Synthetic Python', lessonCount: 12, sold: courses[0] },
-        ...(fixture.notReady ? [{ id: 'lesson-b', slug: 'robotics', title: 'Synthetic Robotics', lessonCount: 3, sold: undefined }] : [])];
+      const lessonCourses = [{ id: 'lesson-a', slug: 'hkico-python', title: 'Synthetic Python', lessonCount: 12, sold: courses[0],
+        rate: { amount: 500, per_minutes: 90 }, teacherCount: 2 },
+        ...(fixture.notReady ? [{ id: 'lesson-b', slug: 'robotics', title: 'Synthetic Robotics', lessonCount: 3, sold: undefined, rate: undefined, teacherCount: 0 }] : [])];
       const lessonCourse = lessonCourses.find(c => !!course && c.sold?.id === course.id);
       const clashes = fixture.clashOnConfirm && draft.step === 3 && meetings.length
         ? [{ day: meetings[0].day, time: meetings[0].time, teacher: true, room: false }] : [];
@@ -388,16 +389,16 @@ it('speaks Thai on the Thai screen', async () => {
   expect(text).not.toContain(t.title);
 });
 
-it('P4·C step 1: one card per lesson course; one with no pay or teachers cannot be picked and points to Courses', async () => {
+it('P4·C step 1: one CourseCard per lesson course; one with no pay or teachers cannot be picked and holds its Set up button', async () => {
   fixture.notReady = true;
   await mount();
   const labelOf = (text: string) => find(el => el.tagName === 'LABEL' && (el.textContent ?? '').includes(text));
   expect(reactProps(radioIn('Synthetic Robotics') ?? null).disabled).toBe(true);
   expect(labelOf('Synthetic Robotics')!.textContent).toContain(t.courseNotReady);
-  expect(dom.document.body.textContent).toContain(t.courseNotReadyList('Synthetic Robotics'));
   expect(find(el => el.tagName === 'A' && el.textContent === t.courseSetUp)?.getAttribute('href')).toBe('/admin/courses#lesson-setup');
-  // The ready card shows its lesson count and picks the sold course behind it.
+  // The ready card shows its lesson count, pay and teachers, and picks the sold course behind it.
   expect(labelOf('Synthetic Python')!.textContent).toContain(t.courseLessons(12));
+  expect(labelOf('Synthetic Python')!.textContent).toContain('500');
   await pick(radioIn('Synthetic Python'));
   expect(last().courseId).toBe('course-a');
 });

@@ -150,6 +150,9 @@ export const classWizardEn = {
   // P4·C step 1: one "Course" = the course with the lessons; its pay and teachers come with it.
   courseLessonHelp: 'Pick the course whose lessons this class will learn. Its pay and teachers come with it.',
   courseLessons: (n: number) => n === 1 ? '1 lesson' : `${n} lessons`,
+  courseReadyPay: (amount: string, minutes: number, teachers: number) =>
+    `Pay: ${amount} / ${minutes} min · ${teachers === 1 ? '1 teacher' : `${teachers} teachers`}`,
+  courseReadyTeachers: (teachers: number) => teachers === 1 ? '1 teacher' : `${teachers} teachers`,
   courseNotReady: 'Pay and teachers not set up yet',
   courseSetUp: 'Set up pay and teachers',
   courseNotReadyList: (names: string) => `Not ready to pick yet: ${names}.`,
