@@ -57,3 +57,15 @@ export function classSetupFacts(classId: string, input: {
     teacher: !!input.teacher, meetings: input.meetings,
   };
 }
+
+/**
+ * Where the one Next button goes: the class page section that does the step (the same hashes the page already
+ * deep-links: #lesson-access, #accounts), and for parents the first pupil with none linked, so the admin lands on it.
+ */
+export function setupTarget(next: SetupStepKey | null, pupils: readonly SetupPupil[]): { hash: string; pupil?: string } | null {
+  if (next === 'lessons') return { hash: '#lesson-access' };
+  if (next === 'pupils') return { hash: '#accounts' };
+  if (next === 'parents') { const pupil = pupils.find(p => !p.parents.length); return pupil ? { hash: '#accounts', pupil: pupil.id } : { hash: '#accounts' }; }
+  if (next === 'details') return { hash: '#class-details' };
+  return null;
+}

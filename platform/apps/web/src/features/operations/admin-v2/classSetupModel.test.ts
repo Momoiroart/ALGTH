@@ -59,3 +59,15 @@ describe('pupil rows', () => {
       .toEqual({ algonova: false, lessons: 3, lessonsOpen: 1, pupils: 3, pupilsWithParent: 1, teacher: true, meetings: 4 });
   });
 });
+
+describe('the one Next button', () => {
+  it('goes to the section that does the step; parents land on the first pupil with none', async () => {
+    const { setupTarget } = await import('./classSetupModel');
+    const pupils = [{ id: 'a', name: 'A', username: 'a', login: 'signedIn' as const, parents: ['P'] }, { id: 'b', name: 'B', username: 'b', login: 'firstPassword' as const, parents: [] }];
+    expect(setupTarget('lessons', pupils)).toEqual({ hash: '#lesson-access' });
+    expect(setupTarget('pupils', [])).toEqual({ hash: '#accounts' });
+    expect(setupTarget('parents', pupils)).toEqual({ hash: '#accounts', pupil: 'b' });
+    expect(setupTarget('details', pupils)).toEqual({ hash: '#class-details' });
+    expect(setupTarget(null, pupils)).toBeNull();
+  });
+});
