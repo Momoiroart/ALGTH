@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { classSetup, classSetupFacts, setupPupils, type ClassSetupFacts } from './classSetupModel';
 
 const facts = (extra: Partial<ClassSetupFacts> = {}): ClassSetupFacts =>
-  ({ algonova: false, lessons: 12, lessonsOpen: 12, pupils: 2, pupilsWithParent: 2, teacher: true, meetings: 4, ...extra });
+  ({ algonova: false, lessons: 12, lessonsOpen: 12, pupils: 2, pupilsWithLogin: 2, pupilsWithParent: 2, teacher: true, meetings: 4, ...extra });
 
 describe('class page status band (P4·C)', () => {
   it('names the four steps in order; all done = nothing next', () => {
@@ -18,10 +18,20 @@ describe('class page status band (P4·C)', () => {
   });
 
   it('just after Create: lessons not given yet, no pupils; parents wait for pupils and are never the Next step', () => {
-    const setup = classSetup(facts({ lessonsOpen: 0, pupils: 0, pupilsWithParent: 0 }));
+    const setup = classSetup(facts({ lessonsOpen: 0, pupils: 0, pupilsWithLogin: 0, pupilsWithParent: 0 }));
     expect(setup.steps.map(s => s.state)).toEqual(['todo', 'todo', 'waiting', 'done']);
     expect(setup).toMatchObject({ next: 'lessons', left: 3 });
-    expect(classSetup(facts({ pupils: 0, pupilsWithParent: 0 })).next).toBe('pupils');
+    expect(classSetup(facts({ pupils: 0, pupilsWithLogin: 0, pupilsWithParent: 0 })).next).toBe('pupils');
+  });
+
+  it('parents count only pupils who sign in: a no-login or paused pupil never blocks "ready"', () => {
+    // 3 pupils, 2 sign in, both linked: done although the third has no parent.
+    expect(classSetup(facts({ pupils: 3, pupilsWithLogin: 2, pupilsWithParent: 2 }))).toMatchObject({ next: null, left: 0 });
+    expect(classSetup(facts({ pupils: 3, pupilsWithLogin: 2, pupilsWithParent: 1 })).steps.find(s => s.key === 'parents'))
+      .toEqual({ key: 'parents', state: 'todo', done: 1, total: 2 });
+    // Nobody signs in here (e.g. pupils without a login): no parent to link, the step is done and says why.
+    expect(classSetup(facts({ pupils: 2, pupilsWithLogin: 0, pupilsWithParent: 0 })).steps.find(s => s.key === 'parents'))
+      .toEqual({ key: 'parents', state: 'done', done: 0, total: 0, note: 'noLogin' });
   });
 
   it('an Algonova class has no Lessons step', () => {
@@ -36,10 +46,13 @@ describe('class page status band (P4·C)', () => {
 
 describe('pupil rows', () => {
   const rows = {
-    class_members: [{ class_id: 'c1', student_id: 'b' }, { class_id: 'c1', student_id: 'a' }, { class_id: 'c1', student_id: 'r' }, { class_id: 'c2', student_id: 'x' }],
-    student_profiles: [{ user_id: 'a', username: 'demo.pupil.a', must_change_password: false }, { user_id: 'b', username: 'demo.pupil.b', must_change_password: true }],
+    class_members: [{ class_id: 'c1', student_id: 'b' }, { class_id: 'c1', student_id: 'a' }, { class_id: 'c1', student_id: 'r' },
+      { class_id: 'c1', student_id: 'z' }, { class_id: 'c2', student_id: 'x' }],
+    student_profiles: [{ user_id: 'a', username: 'demo.pupil.a', must_change_password: false }, { user_id: 'b', username: 'demo.pupil.b', must_change_password: true },
+      { user_id: 'z', username: 'demo.pupil.z', must_change_password: false }],
     profiles: [{ id: 'a', display_name: 'Demo Pupil A', status: 'active' }, { id: 'b', display_name: 'Demo Pupil B', status: 'active' },
-      { id: 'r', display_name: 'Demo Pupil C', status: 'roster_only' }, { id: 'p', display_name: 'Demo Parent A', status: 'active' }],
+      { id: 'r', display_name: 'Demo Pupil C', status: 'roster_only' }, { id: 'z', display_name: 'Demo Pupil D', status: 'frozen' },
+      { id: 'p', display_name: 'Demo Parent A', status: 'active' }],
   };
   const links = [{ guardian_id: 'p', student_id: 'a' }];
 
@@ -48,15 +61,16 @@ describe('pupil rows', () => {
       { id: 'a', name: 'Demo Pupil A', username: 'demo.pupil.a', login: 'signedIn', parents: ['Demo Parent A'] },
       { id: 'b', name: 'Demo Pupil B', username: 'demo.pupil.b', login: 'firstPassword', parents: [] },
       { id: 'r', name: 'Demo Pupil C', username: null, login: 'noLogin', parents: [] },
+      { id: 'z', name: 'Demo Pupil D', username: 'demo.pupil.z', login: 'paused', parents: [] },
     ]);
   });
 
-  it('counts open lessons of this class only and pupils with a parent', () => {
+  it('counts open lessons of this class only, and parents among pupils who sign in', () => {
     const pupils = setupPupils('c1', rows, links);
     const lessons = [{ id: 'l1' }, { id: 'l2' }, { id: 'l3' }];
     const access = [{ class_id: 'c1', lesson_id: 'l1', state: 'open' }, { class_id: 'c1', lesson_id: 'l2', state: 'locked' }, { class_id: 'c2', lesson_id: 'l3', state: 'open' }];
     expect(classSetupFacts('c1', { algonova: false, lessons, access, pupils, teacher: 't', meetings: 4 }))
-      .toEqual({ algonova: false, lessons: 3, lessonsOpen: 1, pupils: 3, pupilsWithParent: 1, teacher: true, meetings: 4 });
+      .toEqual({ algonova: false, lessons: 3, lessonsOpen: 1, pupils: 4, pupilsWithLogin: 2, pupilsWithParent: 1, teacher: true, meetings: 4 });
   });
 });
 
@@ -67,6 +81,9 @@ describe('the one Next button', () => {
     expect(setupTarget('lessons', pupils)).toEqual({ hash: '#lesson-access' });
     expect(setupTarget('pupils', [])).toEqual({ hash: '#accounts' });
     expect(setupTarget('parents', pupils)).toEqual({ hash: '#accounts', pupil: 'b' });
+    // A pupil with no login can never get a parent: Next skips them.
+    expect(setupTarget('parents', [{ id: 'r', name: 'R', username: null, login: 'noLogin' as const, parents: [] }, ...pupils]))
+      .toEqual({ hash: '#accounts', pupil: 'b' });
     expect(setupTarget('details', pupils)).toEqual({ hash: '#class-details' });
     expect(setupTarget(null, pupils)).toBeNull();
   });

@@ -13,6 +13,8 @@
   --type-display: clamp(32px, 3.6vw, 48px);
   --type-h1: clamp(26px, 2.8vw, 36px);
   --type-h2: clamp(20px, 2vw, 26px);
+  /* A page section title on a staff page (class page cards): between h3 and h2. */
+  --type-section: clamp(20px, 1.6vw, 22px);
   /* A card or panel title (wizard cards, the summary): between body and h2. */
   --type-h3: 18px;
   --type-body: 16px;
