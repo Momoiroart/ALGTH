@@ -40,7 +40,7 @@ export const kitEn = {
     p4g: { name: 'P4-g · Clash warning', what: 'Sits right under the choice that causes it: what clashes, on which day, with which class, and one button out. Pick Teacher B to see it.' },
     p4h: { name: 'P4-h · Done screen', what: 'The class is made: a tick that lands, what was made, and the next step first: a big Add pupils button.' },
     p4i: { name: 'P4-i · Boxes to fill', what: 'A name to type, a day picked from the device calendar and shown the reader\'s way, and a code the system made with a Copy button that says it worked.' },
-    p4k: { name: 'P4-k · Status band', what: 'The class\'s four parts in one row: a tick when done, an amber mark when something is still to do (never red), a short line under each, how many things are left, and ONE main button to the next thing. Phones: two by two and a full-width button.' },
+    p4k: { name: 'P4-k · Status band', what: 'The class\'s four parts in one row: a tick when done, an amber mark when something is still to do (never red), a short line under each, how many things are left, and ONE main button to the next thing. Tablets: two by two; phones: one part per row; both with a full-width button.' },
     p4l: { name: 'P4-l · Section card', what: 'A big card with its heading, a short line and its own labelled buttons, then its content. No plain-text actions.' },
     p4m: { name: 'P4-m · Pupil row', what: 'One pupil: a letter badge, name, username, account state and its own button; under a line, the parent: linked (name, email, Linked) or missing in amber with what it means and a Link a parent button. The row the band points to is ringed.' },
     p4n: { name: 'P4-n · Detail row', what: 'A label over its value with that row\'s own Change button; rows split by a line.' },

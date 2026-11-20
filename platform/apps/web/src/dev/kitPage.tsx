@@ -704,8 +704,6 @@ function FieldsDemo({ t }: { t: KitCopy }) {
   </div>;
 }
 
-/** P4-j: lists and numbers for GPT's P4·B schedule (REQUEST 19 Nov 21:04): a start time from the device list, a count with
- * − / +, a flexible-time row with a day and a length side by side, and the meeting plan. */
 /** P4-k..o (P4·C, GPT's REQUEST 20 Nov 12:24): the class page after Create, as the target picture shows it. */
 function ClassPageDemo({ t, piece }: { t: KitCopy; piece: 'p4k' | 'p4l' | 'p4m' | 'p4n' | 'p4o' }) {
   const c = t.demo.classPage;
@@ -733,6 +731,8 @@ function ClassPageDemo({ t, piece }: { t: KitCopy; piece: 'p4k' | 'p4l' | 'p4m' 
   </ChoiceGroup>;
 }
 
+/** P4-j: lists and numbers for GPT's P4·B schedule (REQUEST 19 Nov 21:04): a start time from the device list, a count with
+ * − / +, a flexible-time row with a day and a length side by side, and the meeting plan. */
 function ListsDemo({ t }: { t: KitCopy }) {
   const l = t.demo.wizard.lists;
   const [time, setTime] = useState('10:00');
