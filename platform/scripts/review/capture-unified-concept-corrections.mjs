@@ -3,7 +3,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import {pathToFileURL} from 'node:url';
 import {chromium,expect} from '@playwright/test';
-const root='D:/prototype1';
+const root='C:/prototype1';
 const out=path.join(root,'review/2026-11-12_0830_unified-owner-review');
 const targets=[
  {id:'p2',source:'2026-11-10-hkico-desert-island-map-mock.html',selector:'#map',setup:"document.querySelector('button[data-lang=\"'+locale+'\"]').click();document.querySelector('button[data-vp=\"'+device+'\"]').click();"},

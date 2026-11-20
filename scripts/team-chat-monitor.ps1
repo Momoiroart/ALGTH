@@ -1,6 +1,6 @@
 param(
   [ValidateSet('Start','Status','Stop','Pause','Resume','Retry')][string]$Action = 'Status',
-  [string]$Root = 'D:\prototype1',
+  [string]$Root = 'C:\prototype1',
   [string]$Thread
 )
 $ErrorActionPreference = 'Stop'

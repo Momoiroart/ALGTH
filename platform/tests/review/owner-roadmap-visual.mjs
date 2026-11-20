@@ -1,5 +1,5 @@
 // Visual Owner roadmap (answerable): node tests/review/owner-roadmap-visual.mjs [roadmap-data.json] [decisions.json] [out.html]
-// With no args it reads tests/review/owner-roadmap-data/*.json and writes D:\prototype1\docs\proposals\2026-11-09-owner-roadmap-visual.html.
+// With no args it reads tests/review/owner-roadmap-data/*.json and writes C:\prototype1\docs\proposals\2026-11-09-owner-roadmap-visual.html.
 // Renders the whole page from the two JSON files. Pictures are inlined as webp (max 1400 px wide). No external scripts or fonts.
 // Answer-flow contract kept from v1: #p6, article.dec#dN[data-n], radios name=dN + data-label, textarea[data-note=N], .state,
 // .zoom + dialog#big, #done-count "X of N answered", #copy, #clear (two-press), #copy-msg, textarea#out, localStorage key below.
@@ -15,7 +15,7 @@ import { loadLooks, looksSection } from './owner-roadmap-visual-looks.mjs';
 import { fileURLToPath } from 'node:url';
 const here = f => fileURLToPath(new URL(f, import.meta.url));
 const [, , DATA = here('./owner-roadmap-data/roadmap-data.json'), DEC = here('./owner-roadmap-data/decisions.json'),
-  OUT = 'D:\\prototype1\\docs\\proposals\\2026-11-09-owner-roadmap-visual.html'] = process.argv;
+  OUT = 'C:\\prototype1\\docs\\proposals\\2026-11-09-owner-roadmap-visual.html'] = process.argv;
 const R = JSON.parse(readFileSync(DATA, 'utf8'));
 const D = JSON.parse(readFileSync(DEC, 'utf8')).sort((a, b) => a.decision - b.decision);
 const N = D.length;

@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const PACK_ID = '2026-10-21_1915_admin-workload-33abd8fe';
-const PACK_DIR = path.resolve('D:/prototype1/review', PACK_ID);
+const PACK_DIR = path.resolve('C:/prototype1/review', PACK_ID);
 const PORT = 5187;
 const BASE_URL = `http://127.0.0.1:${PORT}`;
 
@@ -66,7 +66,7 @@ async function run() {
   const manifest = [];
   const verificationData = {
     pack: PACK_ID,
-    candidate: { head: '33abd8fe', branch: 'gpt/admin-workload-indicator', worktree: 'D:/prototype1/.worktrees/gpt-admin-workload-indicator' },
+    candidate: { head: '33abd8fe', branch: 'gpt/admin-workload-indicator', worktree: 'C:/prototype1/.worktrees/gpt-admin-workload-indicator' },
     server: { url: BASE_URL, port: PORT },
     captures: []
   };
@@ -212,7 +212,7 @@ async function run() {
 <main>
   <p><a href="index.html">← Back to pack review index</a> · <a href="../index.html">All review packs</a> · <a href="verification.json">verification.json</a></p>
   <h1>Candidate accounts &amp; role availability</h1>
-  <p class="meta">Pack <code>review/${PACK_ID}</code> · Candidate <code>gpt/admin-workload-indicator</code> at exact head <code>33abd8fe</code> · Worktree <code>D:/prototype1/.worktrees/gpt-admin-workload-indicator</code></p>
+  <p class="meta">Pack <code>review/${PACK_ID}</code> · Candidate <code>gpt/admin-workload-indicator</code> at exact head <code>33abd8fe</code> · Worktree <code>C:/prototype1/.worktrees/gpt-admin-workload-indicator</code></p>
   <div class="banner"><strong>Live candidate:</strong> <a href="${BASE_URL}/admin/calendar" target="_blank">${BASE_URL}/admin/calendar</a> (Vite dev on port ${PORT}, worktree <code>.worktrees/gpt-admin-workload-indicator</code>). Authenticated admin console connected to local Supabase <code>127.0.0.1:54321</code>.</div>
   <h2>Public synthetic local accounts</h2>
   <div style="overflow-x:auto"><table>
@@ -284,7 +284,7 @@ async function run() {
   fs.writeFileSync(path.join(PACK_DIR, 'index.html'), indexHtml);
 
   // Link into root review/index.html
-  const rootIndex = path.resolve('D:/prototype1/review/index.html');
+  const rootIndex = path.resolve('C:/prototype1/review/index.html');
   if (fs.existsSync(rootIndex)) {
     let rootHtml = fs.readFileSync(rootIndex, 'utf8');
     if (!rootHtml.includes(PACK_ID)) {

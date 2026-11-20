@@ -1,7 +1,7 @@
 'use strict';
 const assert=require('node:assert/strict'),fs=require('node:fs');
 const {describe}=require('./weekend-tour-evidence-1117.cjs');
-const out='D:/prototype1/.worktrees/relief-ops-gate/review/2026-11-17_weekend-tour';
+const out='C:/prototype1/.worktrees/relief-ops-gate/review/2026-11-17_weekend-tour';
 const inv=JSON.parse(fs.readFileSync(out+'/inventory.json','utf8'));
 for(const [file,expected] of [
  ['th-375x812-1-current.png',{width:375,lang:'th',device:'phone',type:'image'}],
@@ -16,7 +16,7 @@ assert.equal(describe({pack:'game',file:'en-375x812-4-wrong.png'}).subject,'Wron
 assert.equal(describe({pack:'map',file:'hkico-375x812-th-sea.png'}).subject,'HKICO desert / ทะเลทราย HKICO');
 assert.equal(inv.media.length,1520);for(const m of inv.media)assert(inv.packs.some(p=>p.id===m.pack));
 console.log('Metadata classification: 23 assertions passed; original inventory 1520 unchanged.');
-const {chromium}=require(require.resolve('@playwright/test',{paths:['D:/prototype1/.worktrees/relief-ops-gate/platform']}));
+const {chromium}=require(require.resolve('@playwright/test',{paths:['C:/prototype1/.worktrees/relief-ops-gate/platform']}));
 (async()=>{const browser=await chromium.launch({headless:true});const facts={capturedAt:new Date().toISOString(),sourceSha256:require('node:crypto').createHash('sha256').update(fs.readFileSync(__dirname+'/weekend-tour-evidence-1117.cjs')).digest('hex'),checks:[],views:[],errors:[],blocked:[]};let context;
 try{context=await browser.newContext({viewport:{width:1440,height:900},serviceWorkers:'block'});await context.route('**/*',r=>{const u=new URL(r.request().url());if(u.origin==='http://127.0.0.1:5180'||['data:','blob:'].includes(u.protocol))return r.continue();facts.blocked.push(u.origin+u.pathname);return r.abort();});const p=await context.newPage();p.on('pageerror',e=>facts.errors.push(e.message));p.on('console',m=>{if(m.type()==='error')facts.errors.push(m.text());});await p.goto('http://127.0.0.1:5180/#evidence');await p.locator('.evidence-choice').first().waitFor();assert((await p.locator('#archive button').count())<=12);facts.checks.push('Default lesson screen: 12 thumbnails maximum');
 await p.selectOption('#screen','game');await p.selectOption('#subject','Wrong answer / ตอบผิด');await p.selectOption('#device','phone');await p.selectOption('#language','th');assert.match(await p.locator('#count').innerText(),/files match/);assert(await p.locator('#archive button').count()>0);await p.locator('#archive button').first().click();assert.equal(await p.evaluate(()=>document.activeElement.id),'viewer-title');assert.equal(await p.locator('#viewer-media').getAttribute('data-device'),'phone');assert((await p.locator('#viewer-media').boundingBox()).width<=352);assert.match(await p.locator('#viewer-status').innerText(),/995dfb81/);const first=await p.locator('#original').getAttribute('href');assert(await p.locator('#capture-next').isDisabled());await p.selectOption('#language','all');await p.locator('#archive button').first().click();assert(!(await p.locator('#capture-next').isDisabled()));const beforeNext=await p.locator('#original').getAttribute('href');await p.click('#capture-next');assert.notEqual(await p.locator('#original').getAttribute('href'),beforeNext);await p.selectOption('#fit','read');assert(await p.locator('#scroll-hint').isVisible());await p.selectOption('#fit','fit');assert(await p.locator('#scroll-hint').isHidden());facts.checks.push('Game + wrong + phone + Thai filter; compact phone; original link; next; keyboard focus');

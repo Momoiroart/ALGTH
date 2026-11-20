@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 
 const PACK_ID = '2026-10-21_1930_nav-p3-258cfad9';
-const PACK_DIR = path.resolve('D:/prototype1/review', PACK_ID);
+const PACK_DIR = path.resolve('C:/prototype1/review', PACK_ID);
 const PORT = 5180;
 const BASE_URL = 'http://127.0.0.1:' + PORT;
 
@@ -14,7 +14,7 @@ const verificationData = {
   candidate: {
     head: '258cfad9',
     branch: 'claude/nav-p3',
-    worktree: 'D:/prototype1/.worktrees/relief-nav-chromium'
+    worktree: 'C:/prototype1/.worktrees/relief-nav-chromium'
   },
   server: {
     url: BASE_URL,
@@ -126,7 +126,7 @@ const accountsHtml = `<!doctype html>
 <main>
   <p><a href="index.html">← Back to pack review index</a> · <a href="../index.html">All review packs</a> · <a href="verification.json">verification.json</a></p>
   <h1>Candidate accounts &amp; role availability</h1>
-  <p class="meta">Pack <code>review/${PACK_ID}</code> · Candidate <code>claude/nav-p3</code> at exact head <code>258cfad9</code> · Worktree <code>D:/prototype1/.worktrees/relief-nav-chromium</code></p>
+  <p class="meta">Pack <code>review/${PACK_ID}</code> · Candidate <code>claude/nav-p3</code> at exact head <code>258cfad9</code> · Worktree <code>C:/prototype1/.worktrees/relief-nav-chromium</code></p>
   <div class="banner"><strong>Live candidate:</strong> <a href="${BASE_URL}/learn/courses?course=d1000000-0000-4000-8000-0000000004&unit=e1400000-0000-4000-8000-000000000001" target="_blank">${BASE_URL}/learn/courses</a> (Vite dev on port ${PORT}). Authenticated Student console connected to local Supabase <code>127.0.0.1:54321</code>.</div>
   <h2>Public synthetic local accounts</h2>
   <div style="overflow-x:auto"><table>
@@ -199,7 +199,7 @@ const indexHtml = `<!doctype html>
 fs.writeFileSync(path.join(PACK_DIR, 'index.html'), indexHtml);
 
 // Link into root review/index.html
-const rootIndex = path.resolve('D:/prototype1/review/index.html');
+const rootIndex = path.resolve('C:/prototype1/review/index.html');
 if (fs.existsSync(rootIndex)) {
   let rootHtml = fs.readFileSync(rootIndex, 'utf8');
   if (!rootHtml.includes(PACK_ID)) {

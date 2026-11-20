@@ -1,12 +1,12 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),http=require('node:http');
-const root='D:/prototype1/.worktrees/relief-ops-gate/review/2026-11-17_weekend-tour';
+const root='C:/prototype1/.worktrees/relief-ops-gate/review/2026-11-17_weekend-tour';
 const inv=JSON.parse(fs.readFileSync(root+'/inventory.json','utf8'));
 const allowed=new Map();
-for(const m of inv.media){const p=inv.packs.find(p=>p.id===m.pack);allowed.set('/evidence/'+m.pack+'/'+m.file,path.join('D:/prototype1/review',p.folder,m.file));}
+for(const m of inv.media){const p=inv.packs.find(p=>p.id===m.pack);allowed.set('/evidence/'+m.pack+'/'+m.file,path.join('C:/prototype1/review',p.folder,m.file));}
 for(const name of ['index.html','inventory.json','slides.json','build-status.json','weekend-tour.pptx','weekend-tour.deckcraft','fonts.css'])allowed.set('/'+name,path.join(root,name));
 for(const name of fs.readdirSync(root+'/slides').filter(n=>/^slide-\d+\.png$/.test(n)))allowed.set('/slides/'+name,path.join(root,'slides',name));
-const web='D:/prototype1/.worktrees/relief-ops-gate/platform/apps/web';
+const web='C:/prototype1/.worktrees/relief-ops-gate/platform/apps/web';
 let css='';for(const [family,subset,weight] of [['sarabun','thai',400],['sarabun','thai',700],['sarabun','latin',400],['sarabun','latin',700],['nunito','latin',400],['nunito','latin',700]]){
 const source=require.resolve(`@fontsource/${family}/${subset}-${weight}.css`,{paths:[web]});let text=fs.readFileSync(source,'utf8');text=text.replace(/url\((?:['"])?\.\/files\/([^)'"\s]+)(?:['"])?\)/g,(_,name)=>{allowed.set('/fonts/'+name,path.join(path.dirname(source),'files',name));return 'url(/fonts/'+name+')';});css+=text+'\n';}
 fs.writeFileSync(root+'/fonts.css',css);

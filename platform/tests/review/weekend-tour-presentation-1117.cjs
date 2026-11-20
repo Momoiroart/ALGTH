@@ -1,6 +1,6 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),cp=require('node:child_process');
-const out='D:/prototype1/.worktrees/relief-ops-gate/review/2026-11-17_weekend-tour';fs.mkdirSync(out,{recursive:true});
+const out='C:/prototype1/.worktrees/relief-ops-gate/review/2026-11-17_weekend-tour';fs.mkdirSync(out,{recursive:true});
 const packs=[
 {id:'signin',folder:'2026-11-14_s-regate3',title:'Sign-in / เข้าสู่ระบบ',pin:'35a779e4',date:'14 Nov 2026',status:'Historical scoped approval / ผ่านในขอบเขตเดิม',hero:'shots/th-1920x1080-live-2-student.png',text:'Two clear doors; students use a username. Parents and staff use email + password. / แยกทางเข้าสำหรับนักเรียน และผู้ปกครองหรือเจ้าหน้าที่อย่างชัดเจน'},
 {id:'lesson',folder:'2026-11-14_p1-regate-1faf3a1e',title:'Lesson workspace / พื้นที่บทเรียน',pin:'1faf3a1e',date:'14 Nov 2026',status:'Historical scoped approval / ผ่านในขอบเขตเดิม',hero:'th-1920x1080-1-current.png',text:'Code, task and stage share one workspace. / โค้ด โจทย์ และเวทีอยู่ในพื้นที่เดียวกัน ดูว่าต้องทำอะไรและตรวจผลตรงไหน'},
@@ -14,7 +14,7 @@ const packs=[
 {id:'smoke',folder:'2026-11-15_classes-shell-9afb24a0-smoke',title:'Combined smoke checkpoint / จุดตรวจรวมที่ยังไม่ผ่าน',pin:'9afb24a0',latest:'79bda741',date:'15 Nov 2026',status:'Failed partial EN390 smoke; NOT fixed-build evidence / รอบตรวจ EN390 ไม่ผ่าน ไม่ใช่หลักฐานของรุ่นแก้',hero:'classes-en-390-view.png',text:'Kept to show the integration problem honestly. / เก็บไว้ให้เห็นปัญหารอบรวมอย่างตรงไปตรงมา ยังไม่มีภาพยืนยันหลังแก้'}
 ];
 const media=[];function walk(dir,base,pack){for(const e of fs.readdirSync(dir,{withFileTypes:true})){const f=path.join(dir,e.name);if(e.isDirectory())walk(f,base,pack);else if(/\.(png|jpe?g|webp|webm)$/i.test(e.name))media.push({pack:pack.id,file:path.relative(base,f).replaceAll('\\','/'),bytes:fs.statSync(f).size});}}
-for(const p of packs){const base='D:/prototype1/review/'+p.folder;walk(base,base,p);}
+for(const p of packs){const base='C:/prototype1/review/'+p.folder;walk(base,base,p);}
 fs.writeFileSync(out+'/inventory.json',JSON.stringify({created:new Date().toISOString(),note:'Historical synthetic media inventory, not a new gate. P3 exact temporary picture folder absent.',packs,media},null,2));
 const commands=[],push=(id,v)=>commands.push(id+(v===undefined?'':'='+JSON.stringify(v)));
 const C={paper:'#fbf8f3',ink:'#1b2440',purple:'#663bc4',pine:'#195b4e',muted:'#5b6275',white:'#ffffff',sand:'#f4e3bc'};
@@ -25,9 +25,9 @@ slide('งานที่สร้างร่วมกัน / Weekend build to
 text('จากข้อเสนอแนะ\nสู่หน้าที่ใช้งานจริง',[40,145,345,120],34,C.purple,true);
 text('Code · Task · Stage\nFour-step class setup\nDesert + sea course maps',[40,280,340,105],21,C.ink,true);
 text('ภาพเดิมบอกว่าทำอะไรแล้ว\nรุ่นรวมต้องตรวจใหม่ก่อนผ่าน\nHistorical pictures ≠ current-build acceptance',[40,424,350,76],16,C.muted);
-push('insert.picture',{path:'D:/prototype1/review/'+packs[1].folder+'/'+packs[1].hero,rect:[410,140,510,287]});
+push('insert.picture',{path:'C:/prototype1/review/'+packs[1].folder+'/'+packs[1].hero,rect:[410,140,510,287]});
 text('Open the app, then use the numbered tour.\nเปิดแอป แล้วดูตามลำดับในหน้านำเสนอ',[414,444,500,60],17,C.pine,true);
-for(const p of packs.filter(x=>x.hero&&x.id!=='smoke')){slide(p.title,`${p.date} • pictured build ${p.pin} • ${p.status}`);push('insert.picture',{path:'D:/prototype1/review/'+p.folder+'/'+p.hero,rect:[30,110,610,343]});const [en,th]=p.text.split(' / ');text(en,[665,120,265,130],16);text(th.replaceAll(' ', '​ ').replaceAll('และ','\nและ').replaceAll('ภาพเดิม','\nภาพเดิม').replaceAll('ไม่ใช่','\nไม่ใช่'),[665,265,265,175],15);if(p.latest)text('Later source '+p.latest+' · Final rendered gate pending / ยังต้องตรวจภาพรุ่นแก้',[35,477,890,46],14,C.purple,true);}
+for(const p of packs.filter(x=>x.hero&&x.id!=='smoke')){slide(p.title,`${p.date} • pictured build ${p.pin} • ${p.status}`);push('insert.picture',{path:'C:/prototype1/review/'+p.folder+'/'+p.hero,rect:[30,110,610,343]});const [en,th]=p.text.split(' / ');text(en,[665,120,265,130],16);text(th.replaceAll(' ', '​ ').replaceAll('และ','\nและ').replaceAll('ภาพเดิม','\nภาพเดิม').replaceAll('ไม่ใช่','\nไม่ใช่'),[665,265,265,175],15);if(p.latest)text('Later source '+p.latest+' · Final rendered gate pending / ยังต้องตรวจภาพรุ่นแก้',[35,477,890,46],14,C.purple,true);}
 slide('Parent invite / เชื่อมบัญชีผู้ปกครอง','P3 73fbc3a6 • historical scoped approval; media gap explicitly retained');
 text('มีโค้ดรุ่นล่าสุด\nแต่ภาพชุดเดิมหายจากที่เก็บชั่วคราว',[44,142,865,95],30,C.purple,true);
 text('The source candidate exists. Its recorded 22-view capture folder is absent.\nDo not substitute unrelated pictures or label the current combined flow passed.\n\nมีซอร์สของหน้ารับคำเชิญ แต่ยังไม่พบภาพ 22 มุมมองในที่เก็บเดิม\nต้องตรวจรุ่นรวมใหม่ รวมถึงอีเมล ตั้งรหัสผ่าน และรหัสเชิญจริง',[45,263,860,180],21);

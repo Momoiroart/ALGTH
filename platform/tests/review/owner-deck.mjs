@@ -6,7 +6,7 @@ import { chromium } from '@playwright/test';
 import { readFileSync, writeFileSync, existsSync, statSync } from 'node:fs';
 import { join, resolve, dirname, extname, basename } from 'node:path';
 
-const REVIEW = process.argv[2] || 'D:/prototype1/review';
+const REVIEW = process.argv[2] || 'C:/prototype1/review';
 const DECK = '2026-10-30_owner-tonight';
 const OUT = join(REVIEW, DECK);
 const PLAN = join(REVIEW, '2026-10-30_1450_lesson-3d-plan');

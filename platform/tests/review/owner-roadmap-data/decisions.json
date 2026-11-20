@@ -57,10 +57,10 @@
     ],
     "source_refs": [
       "git 9f96929f:docs/proposals/2026-11-09-a2b-o47-contract.md section 7 card 1 (lines 237-241), section 3.3 (lines 115-134), section 4 (lines 136-150)",
-      "D:/prototype1/docs/TEAM_CHAT.md:52827 (O47 option b settled)",
-      "D:/prototype1/docs/TEAM_CHAT.md:68923 (Relief Amend 2: linked / pending / closed states)",
-      "D:/prototype1/docs/TEAM_CHAT.md:69245 (card 1 'stay at ten' dropped)",
-      "D:/prototype1/.worktrees/relief-sleep1109/platform/tests/review/sleep1109-a2a-fees.review.ts:139-188"
+      "C:/prototype1/docs/TEAM_CHAT.md:52827 (O47 option b settled)",
+      "C:/prototype1/docs/TEAM_CHAT.md:68923 (Relief Amend 2: linked / pending / closed states)",
+      "C:/prototype1/docs/TEAM_CHAT.md:69245 (card 1 'stay at ten' dropped)",
+      "C:/prototype1/.worktrees/relief-sleep1109/platform/tests/review/sleep1109-a2a-fees.review.ts:139-188"
     ],
     "why_en": "Card 1 (O47 replacement lessons). Part 1: a pupil's lesson is cancelled and the replacement date is not booked yet. May finance raise the ten-meeting round charge now, or must it wait until the replacement is booked? Part 2: if the school cancels a lesson that will never be replaced (teacher ill, holiday), may an admin close it without a replacement, and who? A closed lesson does not count, so the round counts nine and needs a nine-meeting price; with no such price the charge is refused ('No price'). Once a round charge is raised after a closure, the closure is final. 'Charge ten for nine' is not offered because it would change the agreed O47 rule.",
     "answered": {
@@ -119,8 +119,8 @@
     ],
     "source_refs": [
       "git 9f96929f:docs/proposals/2026-11-09-a2b-o47-contract.md section 7 card 2 (lines 242-243), section 3.1 (line 80)",
-      "D:/prototype1/docs/TEAM_CHAT.md:68925 (Relief accepts cards 1-3 as written)",
-      "D:/prototype1/.worktrees/relief-sleep1109/platform/tests/review/sleep1109-a2a-fees.review.ts:139-156"
+      "C:/prototype1/docs/TEAM_CHAT.md:68925 (Relief accepts cards 1-3 as written)",
+      "C:/prototype1/.worktrees/relief-sleep1109/platform/tests/review/sleep1109-a2a-fees.review.ts:139-156"
     ],
     "why_en": "Card 2. One pupil misses a group meeting that still goes ahead for everyone else. Is the replacement owed to that pupil only, and may it be taught in another class or group? Cancelling the whole group's meeting to stand in for one pupil's leave is not allowed. The proposed first build leaves this case out until its design is agreed.",
     "answered": {
@@ -180,8 +180,8 @@
     ],
     "source_refs": [
       "git 9f96929f:docs/proposals/2026-11-09-a2b-o47-contract.md section 7 card 3 (lines 244-245), section 3.2 (lines 94-113)",
-      "D:/prototype1/docs/TEAM_CHAT.md:68921 (kind='makeup' alone never implies billable; unclassified fails closed)",
-      "D:/prototype1/docs/TEAM_CHAT.md:68925 (cards 1-3 accepted as written)"
+      "C:/prototype1/docs/TEAM_CHAT.md:68921 (kind='makeup' alone never implies billable; unclassified fails closed)",
+      "C:/prototype1/docs/TEAM_CHAT.md:68925 (cards 1-3 accepted as written)"
     ],
     "why_en": "Card 3. Who confirms that a makeup is extra paid work, billed separately, rather than the replacement already included in the round? Older makeup rows have no such record. The proposed default is that they are never billed automatically. The confirmation must not add unapproved fee fields or be shown to teachers.",
     "answered": {
@@ -245,9 +245,9 @@
     ],
     "source_refs": [
       "git 9f96929f:docs/proposals/2026-11-09-a2b-o47-contract.md section 7 card 4 (lines 246-247), section 3.2 note on teacher-unscheduled row (lines 104-109)",
-      "D:/prototype1/docs/TEAM_CHAT.md:68922 (Relief Amend 1: interim fail-closed hold)",
-      "D:/prototype1/docs/TEAM_CHAT.md:68925 (Relief adds card 4, EN+TH wording)",
-      "D:/prototype1/.worktrees/relief-sleep1109/platform/tests/review/sleep1109-a2a-fees.review.ts:156"
+      "C:/prototype1/docs/TEAM_CHAT.md:68922 (Relief Amend 1: interim fail-closed hold)",
+      "C:/prototype1/docs/TEAM_CHAT.md:68925 (Relief adds card 4, EN+TH wording)",
+      "C:/prototype1/.worktrees/relief-sleep1109/platform/tests/review/sleep1109-a2a-fees.review.ts:156"
     ],
     "why_en": "Card 4. A teacher adds an urgent private or intro meeting that is not on the timetable (recorded as unscheduled). Is it (a) included in the round at no extra charge, (b) charged as a separate meeting, or (c) decided by the finance admin each time? Until this is answered the system holds it: the fee screen does not offer it, and the server will refuse it once A2b lands. Teaching, pay and reports are not affected.",
     "answered": {
@@ -587,19 +587,19 @@
     ],
     "evidence": [
       {
-        "image_path": "D:/prototype1/BetterBeREviewPack/screenshots/loader-bee.jpg",
+        "image_path": "C:/prototype1/BetterBeREviewPack/screenshots/loader-bee.jpg",
         "caption_en": "BeBetter loading screen: a small mascot follows a dotted path, with 'getting the page ready…', a thin progress bar, a 'did you know' tag and one tip (you can stop and come back later).",
         "caption_th": "หน้ารอโหลดของ BeBetter: ตัวการ์ตูนเล็ก ๆ บินตามเส้นประ มีข้อความว่ากำลังเตรียมหน้า แถบความคืบหน้าเส้นบาง ป้าย 'รู้ไหม' และเคล็ดลับหนึ่งข้อ (หยุดไว้แล้วกลับมาทำต่อได้)",
         "what_it_shows": "Pattern M2 (a loading screen that teaches) from the recommended first set. Desktop capture at about 1400 px from the Owner's pack. No names or account details are visible."
       },
       {
-        "image_path": "D:/prototype1/BetterBeREviewPack/screenshots/quiz-q48-selected.jpg",
+        "image_path": "C:/prototype1/BetterBeREviewPack/screenshots/quiz-q48-selected.jpg",
         "caption_en": "BeBetter quiz screen: a green 'saved 13:47' label with a tick at top right, a step bar of 8 rounds (done rounds ticked, current round yellow, a trophy at the end), an 'answered 48, skipped 0' count, and the chosen answer filled with a tick and a dark letter tile.",
         "caption_th": "หน้าข้อสอบของ BeBetter: ป้ายสีเขียว 'บันทึกแล้ว 13:47' พร้อมเครื่องหมายถูกที่มุมขวาบน แถบขั้นตอน 8 ช่วง (ช่วงที่เสร็จมีเครื่องหมายถูก ช่วงปัจจุบันเป็นสีเหลือง และมีถ้วยรางวัลรออยู่ท้ายแถบ) ตัวนับ 'ตอบแล้ว 48 ข้อ ข้ามไว้ 0 ข้อ' และคำตอบที่เลือกมีพื้นสีเต็ม เครื่องหมายถูก และตัวอักษรบนพื้นสีเข้ม",
         "what_it_shows": "Patterns M3 (the 'Saved' label) and M4 (goal at the end of the step bar plus a live count) from the recommended first set, and M5 (a choice shown by more than colour alone). Desktop capture at about 1400 px. The pack was made in a signed-in session, but this frame shows no name."
       },
       {
-        "image_path": "D:/prototype1/BetterBeREviewPack/screenshots/home-hero.jpg",
+        "image_path": "C:/prototype1/BetterBeREviewPack/screenshots/home-hero.jpg",
         "caption_en": "BeBetter public home page: a small demo window plays the learning route by itself, with pause and restart buttons, four numbered step labels and a dark 'try it yourself' button. A line underneath says it is a sample playing and you can take over at any time.",
         "caption_th": "หน้าแรกสาธารณะของ BeBetter: หน้าต่างตัวอย่างเล็ก ๆ เล่นเส้นทางการเรียนให้ดูเอง มีปุ่มหยุดชั่วคราวและปุ่มเริ่มใหม่ ป้ายขั้นตอนมีหมายเลข 4 ขั้น และปุ่มสีเข้ม 'ลองเอง' ด้านล่างมีข้อความว่ากำลังเล่นตัวอย่าง และกดลองเองได้ทุกเมื่อ",
         "what_it_shows": "Pattern M1 ('watch, then try it yourself'), which Claude ranks first for learning value. Public home page at https://bebetter.education/, desktop about 1400 px."
@@ -613,15 +613,15 @@
       "4. 'Done' card / next lesson: in any HKICO lesson, answer a step and press Check. The result sidebar is where the 'next lesson' and 'stop here' buttons would go at the end of a module final or an island.",
       "5. 'Start here first' summary: open http://127.0.0.1:5178/learn/courses (course and island map). That is where one square per step and the 'go here next' arrow would go.",
       "6. BeBetter public page (look only; do not sign up, log in or start a trial): https://bebetter.education/. The home page demo shows watch-then-try with pause and restart. The loader appears while the page loads. https://bebetter.education/about-diagnostic shows the 'start here first' results wording.",
-      "7. Owner's pack: open D:/prototype1/BetterBeREviewPack/deck-preview.html (slide 08 demo, slides 14-16 quiz/finish/results) and the screenshots folder.",
-      "8. Full study: git -C D:/prototype1/.worktrees/relief-sleep1109 show c52e5f87:docs/proposals/2026-11-09-bebetter-study-student.md (section 3 ranking, section 4 what NOT to borrow, section 5 questions)."
+      "7. Owner's pack: open C:/prototype1/BetterBeREviewPack/deck-preview.html (slide 08 demo, slides 14-16 quiz/finish/results) and the screenshots folder.",
+      "8. Full study: git -C C:/prototype1/.worktrees/relief-sleep1109 show c52e5f87:docs/proposals/2026-11-09-bebetter-study-student.md (section 3 ranking, section 4 what NOT to borrow, section 5 questions)."
     ],
     "source_refs": [
       "git c52e5f87:docs/proposals/2026-11-09-bebetter-study-student.md (sections 2, 3 'Suggested first slice: M2 + M3 + M4', 4, 5)",
       "docs/TEAM_CHAT.md 2026-11-09 21:00 Relief OWNER DIRECTIVE (study BeBetter, docs only, no build)",
       "docs/TEAM_CHAT.md 2026-11-09 21:08 Claude HANDOFF c52e5f87 (first slice only on the Owner's go)",
-      "D:/prototype1/BetterBeREviewPack/README.txt, DESIGN.md, deck-preview.html, deck-slides/08-demo.html, 14-shot-q.html, 15-shot-finish.html",
-      "D:/prototype1/BetterBeREviewPack/screenshots/loader-bee.jpg, quiz-q48-selected.jpg, home-hero.jpg, quiz-round1-trophy.jpg",
+      "C:/prototype1/BetterBeREviewPack/README.txt, DESIGN.md, deck-preview.html, deck-slides/08-demo.html, 14-shot-q.html, 15-shot-finish.html",
+      "C:/prototype1/BetterBeREviewPack/screenshots/loader-bee.jpg, quiz-q48-selected.jpg, home-hero.jpg, quiz-round1-trophy.jpg",
       "platform/tests/review/sleep1109-hkico.review.ts lines 28-31 (demo.qa.all, L1 f1700000-...0101, PY1 f1500000-...0101, route /learn/lesson/<id>)",
       "platform/tests/review/course-map-navigation.review.ts line 25 (/learn/courses)"
     ],
@@ -911,7 +911,7 @@
     ],
     "source_refs": [
       "git a89877a0:docs/proposals/2026-11-10-a2b-cards-addendum.md lines 87, 89, 92, 245 (open item E2, per-pupil hold)",
-      "D:/prototype1/docs/TEAM_CHAT.md Relief 00:53 review of a89877a0 (card 2b)",
+      "C:/prototype1/docs/TEAM_CHAT.md Relief 00:53 review of a89877a0 (card 2b)",
       "owner-roadmap-data/decisions.json decision 2 (answered 2c at 00:14)"
     ],
     "why_en": "You chose 2c (per-pupil make-up, may join another group). The build now needs one more rule: while that pupil's make-up is not booked, does their round charge wait, and if the make-up never happens, is the price lowered? GPT builds cards 1a, 3a and 4c now; card 2 waits for this answer.",

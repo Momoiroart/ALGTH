@@ -1,4 +1,4 @@
-import * as THREE from '/@fs/D:/prototype1/.worktrees/claude-garden/platform/node_modules/.pnpm/node_modules/three/build/three.module.js';
+import * as THREE from '/@fs/C:/prototype1/.worktrees/claude-garden/platform/node_modules/.pnpm/node_modules/three/build/three.module.js';
 const canvas = document.getElementById('c') as HTMLCanvasElement;
 const r = new THREE.WebGLRenderer({ canvas, antialias: true }); r.outputColorSpace = THREE.SRGBColorSpace;
 const scene = new THREE.Scene(); scene.background = new THREE.Color(0xffffff);

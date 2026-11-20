@@ -1,5 +1,5 @@
 'use strict';
-const fs=require('node:fs');const out='D:/prototype1/.worktrees/relief-ops-gate/review/2026-11-17_weekend-tour';const inv=JSON.parse(fs.readFileSync(out+'/inventory.json','utf8'));const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fs=require('node:fs');const out='C:/prototype1/.worktrees/relief-ops-gate/review/2026-11-17_weekend-tour';const inv=JSON.parse(fs.readFileSync(out+'/inventory.json','utf8'));const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const evidence=require('./weekend-tour-evidence-1117.cjs');
 const html=`<!doctype html><html lang="th"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Lantern Weekend Tour</title><meta name="claude:viewport-fit-sides" content="cover"><link rel="stylesheet" href="fonts.css"><link rel="icon" href="/evidence/lesson/th-1920x1080-1-current.png"><style>
 /* Image-led review journal: one route tour, then dated evidence and full inline archive. */

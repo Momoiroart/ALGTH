@@ -11,7 +11,7 @@ import { MigrationError } from './errors.ts';
  * tests pass stand-ins.
  */
 export type Places = { originals: string; realData: string; repo: string; synthetic: readonly string[] };
-export const PLACES: Places = { originals: 'D:/prototype1/data', realData: 'D:/algth-realdata', repo: 'D:/prototype1', synthetic: [tmpdir()] };
+export const PLACES: Places = { originals: 'D:/prototype1/data', realData: 'D:/algth-realdata', repo: 'C:/prototype1', synthetic: [tmpdir()] };
 
 /** Whole-file SHA-256, which logs and chat may carry (rule 23). */
 export async function sha256File(path: string): Promise<string> {
