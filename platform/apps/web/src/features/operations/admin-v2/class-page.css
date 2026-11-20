@@ -94,8 +94,6 @@
 .admin-v2 .admin-class-setup { margin-top: 16px; }
 .admin-v2 .admin-class-overview { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; gap: 20px; }
 .admin-v2 .admin-class-overview-main, .admin-v2 .admin-class-overview-side { display: grid; gap: 20px; min-width: 0; }
-.admin-v2 .admin-class-overview [tabindex="-1"]:focus { outline: none; }
-.admin-v2 .admin-class-overview [tabindex="-1"]:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 4px; border-radius: var(--radius-card); }
 .admin-v2 .admin-class-pupils { display: grid; gap: 14px; }
 .admin-v2 .admin-class-pupil-slot { display: grid; gap: 8px; border-radius: var(--radius-card); }
 .admin-v2 .admin-class-lessons { display: grid; gap: 2px; margin: 0; }
