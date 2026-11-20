@@ -12,10 +12,12 @@ import { classLessons } from '../lessonChipsModel';
 import type { OpsData } from '../useOps';
 import { useClassParentLinks } from './useClassParentLinks';
 
-export function ClassSetupBand({ setup, locale, onGo, onNext }: {
+export function ClassSetupBand({ setup, locale, onGo, onNext, quiet = false }: {
   setup: ClassSetup; locale: 'en' | 'th';
   onGo?: (key: SetupStepKey) => void;
   onNext?: () => void;
+  /** The page head already shows a more urgent main button (course or pay problem): keep one main button, the rail only. */
+  quiet?: boolean;
 }) {
   const pc = locale === 'en' ? classPageEn : classPageTh, s = pc.setup;
   const subOf = (key: SetupStepKey, done: number, total: number) => {
@@ -31,7 +33,7 @@ export function ClassSetupBand({ setup, locale, onGo, onNext }: {
     state: step.state === 'done' ? 'done' : step.key === setup.next ? 'now' : 'ahead',
     stateLabel: s.state[step.state],
   }));
-  return <div className="admin-class-setup-band" role="region" aria-label={s.label}>
+  return <div className="admin-class-setup-band kit-staff" role="region" aria-label={s.label}>
     <div className="admin-class-setup-rail">
       <StepRail label={s.label} steps={steps} count={s.left(setup.left)}
         doneIcon={<Check size={16} strokeWidth={2.25} aria-hidden="true" />}
@@ -39,29 +41,32 @@ export function ClassSetupBand({ setup, locale, onGo, onNext }: {
     </div>
     <div className="admin-class-setup-next">
       {setup.next ? <>
-        <span className="admin-class-setup-count">{s.left(setup.left)}</span>
-        <WizardButton variant="primary" big iconAfter={<ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />} onClick={onNext}>
+        {!quiet && <WizardButton variant="primary" big iconAfter={<ArrowRight size={18} strokeWidth={1.75} aria-hidden="true" />} onClick={onNext}>
           {s.next[setup.next]}
-        </WizardButton>
+        </WizardButton>}
       </> : <p className="admin-class-setup-ready" role="status"><Check size={20} strokeWidth={1.75} aria-hidden="true" />{s.allDone}</p>}
     </div>
   </div>;
 }
 
-/** The band for one class: reads its pupils' parent links, counts the steps from the page's rows, and says where Next goes. */
-export function ClassSetupStatus({ data, classId, algonova, teacherId, locale, onTarget }: {
+export type SetupTarget = NonNullable<ReturnType<typeof setupTarget>>;
+
+/**
+ * The setup state of one class: reads its pupils' parent links and counts the steps from the page's rows. Returns
+ * null while it must not be shown (off, or the parent links are still being read: the Parents step must never claim
+ * "0 linked" before they are in). A hook, so the class page calls it before its early return.
+ */
+export function useClassSetup({ data, classId, algonova, teacherId, active }: {
   data: Pick<OpsData, 'class_members' | 'student_profiles' | 'profiles' | 'lessons' | 'class_courses' | 'courses' | 'modules' | 'class_lesson_access' | 'sessions'>;
-  classId: string; algonova: boolean; teacherId: unknown; locale: 'en' | 'th';
-  onTarget: (target: NonNullable<ReturnType<typeof setupTarget>>) => void;
-}) {
-  const members = data.class_members.filter(m => m.class_id === classId).map(m => String(m.student_id));
-  const links = useClassParentLinks(classId, members);
+  classId: string | undefined; algonova: boolean; teacherId: unknown; active: boolean;
+}): { setup: ClassSetup; targetOf: (key: SetupStepKey | null) => SetupTarget | null } | null {
+  const members = classId ? data.class_members.filter(m => m.class_id === classId).map(m => String(m.student_id)) : [];
+  const links = useClassParentLinks(classId, members, active);
+  if (!active || !classId) return null;
+  if (members.length && !links.data && !links.isError) return null;
   const pupils = setupPupils(classId, data, links.data ?? []);
   const lessons = algonova ? [] : classLessons(data as OpsData, classId);
   const meetings = data.sessions.filter(s => s.class_id === classId && s.status !== 'cancelled').length;
   const setup = classSetup(classSetupFacts(classId, { algonova, lessons, access: data.class_lesson_access, pupils, teacher: teacherId, meetings }));
-  // Until the parent links are read, the Parents step must not claim "0 linked": show the band once they are in.
-  if (members.length && !links.data && !links.isError) return null;
-  const go = (key: SetupStepKey | null) => { const target = setupTarget(key, pupils); if (target) onTarget(target); };
-  return <ClassSetupBand setup={setup} locale={locale} onGo={go} onNext={() => go(setup.next)} />;
+  return { setup, targetOf: key => setupTarget(key, pupils) };
 }

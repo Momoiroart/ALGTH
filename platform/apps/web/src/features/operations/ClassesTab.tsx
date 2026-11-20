@@ -40,6 +40,7 @@ import { InlineAsk } from './admin-v2/InlineAsk';
 import { LessonAccessList, MeetingsList, slotText, usualSlot } from './admin-v2/ClassPageParts';
 import { CourseChip } from './admin-v2/ClassRowParts';
 import { ClassWizard } from './admin-v2/ClassWizard';
+import { ClassSetupBand, useClassSetup, type SetupTarget } from './admin-v2/ClassSetupBand';
 import { classRegisterEn } from '../../i18n/class-register.en';
 import { classRegisterTh } from '../../i18n/class-register.th';
 import { schoolShellEn, schoolShellTh } from './admin-v2/school-shell.i18n';
@@ -156,6 +157,14 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     if (!focusField) return;
     ({ pupil: pupilName, createName, createCode, manageCode, manageTeacher, manageSave, addExisting, courseSummary })[focusField.field].current?.focus();
   }, [focusField]);
+  // P4·C setup band: after Next switches the tab, the place that does the step takes focus (after the commit that shows it).
+  const [setupFocus, setSetupFocus] = useState<{ id: string; n: number } | null>(null);
+  useLayoutEffect(() => {
+    if (!setupFocus) return;
+    const target = document.getElementById(setupFocus.id);
+    target?.focus();
+    target?.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  }, [setupFocus]);
   useEffect(() => {
     setClassId(previous => params.get('class') ?? (location.hash === '#accounts' ? previous : ''));
     setBrowsing(!params.get('class') && location.hash !== '#accounts');
@@ -375,6 +384,9 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const v2 = admin && preview;
   const view = location.hash === '#class-setup' ? 'setup' : location.hash === '#staff-accounts' ? 'accounts' : 'list';
   const attention = v2 ? classAttention(visibleClasses, data, today, meetings) : [];
+  // T1 P4·C: the class page's setup band (Lessons, Pupils, Parents, Class details) with one Next, for a live class.
+  const setupState = useClassSetup({ data, classId: selected?.id, algonova, teacherId: selected?.teacher_id,
+    active: v2 && !browsing && !!selected && !declined && !pendingReview && selected.status === 'active' });
   const backToList = <Link className="admin-classes-back" to={`${base}/classes`}><ArrowLeft size={18} aria-hidden="true" />{pc.back}</Link>;
   const jumps: [typeof Users, string, string, string][] = [
     [FileClock, (locale === 'en' ? classRegisterEn : classRegisterTh).tab, pc.tiles.register, `${base}/classes?view=register`],
@@ -767,7 +779,23 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     const act = (label: string, onClick: () => void) => <button type="button" className="admin-classes-primary" onClick={onClick}>{label}</button>;
     const reportToday = !admin && !declined && reportableSessions(data.sessions, data.teaching_logs, auth.session?.user.id)
       .some(s => s.class_id === current && bangkokDay(s.starts_at) === today);
+    // P4·C: the setup band owns the one Next while a setup step is open; a course or pay problem is more urgent, so then
+    // the head keeps its button and the band shows only the count (one main button on the page).
+    const urgent = problem === 'course' || problem === 'pay';
+    const toSetup = (target: SetupTarget | null) => {
+      if (!target) return;
+      const focus = (id: string) => setSetupFocus(old => ({ id, n: (old?.n ?? 0) + 1 }));
+      if (target.hash === '#lesson-access') { pick('lessons'); focus('lesson-access'); return; }
+      if (target.hash === '#accounts') { pick('people'); focus(target.pupil ? `account-${target.pupil}` : `${ids}-add`); return; }
+      // Class details: no teacher yet = the teacher field; a teacher but no meetings = book them.
+      if (!selected.teacher_id) { if (editDetails.current) editDetails.current.open = true; pick('overview'); focusAfter('manageTeacher'); return; }
+      navigate(chosenDateBookingUrl(current));
+    };
+    const band = setupState && <ClassSetupBand setup={setupState.setup} locale={locale} quiet={urgent}
+      onGo={key => toSetup(setupState.targetOf(key))} onNext={() => toSetup(setupState.targetOf(setupState.setup.next))} />;
+    const bandOwnsNext = !!setupState?.setup.next && !urgent;
     const action = !admin ? reportToday && go(`/teach/logs?class=${encodeURIComponent(current)}`, pc.writeToday)
+      : bandOwnsNext ? null
       : problem === 'teacher' ? act(pc.assign, () => { if (editDetails.current) editDetails.current.open = true; pick('overview'); focusAfter('manageTeacher'); })
       : problem === 'times' ? go(chosenDateBookingUrl(current), pc.setTimes)
       : problem === 'course' ? act(pc.fixCourse, () => { if (changeCourse.current) changeCourse.current.open = true; pick('overview'); focusAfter('courseSummary'); })
@@ -804,6 +832,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
         <section key="manage" className="ops-class-manage admin-class-page" aria-label={selected.name}>
           {admin && crumb}
           <div className="admin-class-head">{heading}{action}</div>
+          {band}
           {facts}
           {hint}
           {reviewBlock}
@@ -835,7 +864,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
             {!admin && <><p className="ops-muted">{t.teacherRosterHelp}</p>
               {(canManageAccounts || eachLesson) && <div className="admin-roster-head"><p className="ops-muted">{canManageAccounts && (algonova ? copy.rosterAlgonovaHelp : t.rosterHelp)}</p>{eachLesson}</div>}</>}
             {admin && <><section className="admin-class-add" aria-labelledby={`${ids}-add`}>
-              <h3 id={`${ids}-add`}><Plus size={18} aria-hidden="true" />{pc.addPupils}</h3>
+              <h3 id={`${ids}-add`} tabIndex={-1}><Plus size={18} aria-hidden="true" />{pc.addPupils}</h3>
               <fieldset className="admin-class-modes"><legend>{pc.addHow}</legend>
                 {modes.map((m) => <label key={m}><input type="radio" name={`${ids}-add-mode`} value={m} checked={mode === m} onChange={() => setAddMode(m)} />{pc.modes[m]}</label>)}
               </fieldset>
