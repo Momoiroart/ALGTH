@@ -2555,6 +2555,15 @@ insert into public.lesson_step_keys(lesson_id,step,answer_hash,points,gate,runs,
 on conflict(lesson_id,step) do update set answer_hash=excluded.answer_hash,points=excluded.points,gate=excluded.gate,runs=excluded.runs,right_ids=excluded.right_ids,right_lines=excluded.right_lines;
 -- end py-step keys posn-py10-final
 
+-- Coding Knight Level 1 (Owner 20 Nov 11:24, 13:04): one grid lesson (kind 'grid', apps/web players/grid.tsx), twelve
+-- stages; its checks are the twelve stage ids (players/knight/tasks.ts). Open for Demo Class A. Idempotent.
+insert into public.courses(id,org_id,slug,title,published) values('d1000000-0000-4000-8000-000000000009','11111111-1111-4111-8111-111111111111','coding-knight','{"en":"Coding Knight","th":"อัศวินนักโค้ด"}',true) on conflict do nothing;
+insert into public.course_versions(id,org_id,course_id,version,published) values('d1000000-0000-4000-8000-000000000109','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000009','ck-2026-11-v1',true) on conflict do nothing;
+insert into public.modules(id,org_id,course_id,slug,title,sort_order) values('e1900000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000009','ck-level-1','{"en":"Level 1","th":"ด่านที่ 1"}',1) on conflict do nothing;
+insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids,completion_enabled) values('f1900000-0000-4000-8000-000000000101','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000009','e1900000-0000-4000-8000-000000000001','ck-l1','{"en":"Level 1 · Light the camp","th":"ด่านที่ 1 · จุดไฟให้แคมป์"}',1,'grid',50,'ck-l1-2026-11-v2','["ck-t1","ck-t2","ck-t3","ck-t4","ck-t5","ck-t6","ck-t7","ck-t8","ck-t9","ck-t10","ck-t11","ck-t12"]',true) on conflict do nothing;
+insert into public.class_courses(org_id,class_id,course_id,version_id) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000009','d1000000-0000-4000-8000-000000000109') on conflict do nothing;
+insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000009','f1900000-0000-4000-8000-000000000101','open') on conflict do nothing;
+
 -- Initial cosmetic catalog: data-only simple shapes rendered by the platform.
 insert into public.items(id,name,kind,rarity,price,asset)
 select 'decoration-'||lpad(n::text,2,'0'),jsonb_build_object('en','World treasure '||n,'th','ของตกแต่งโลก '||n),'decoration',case when n%5=0 then 'rare' else 'common' end,0,jsonb_build_object('shape',(array['tree','star','crystal','flower','flag'])[1+((n-1)%5)],'color',(array['#7652C8','#2D9D8F','#EBAE3D','#DE6C94','#4C89D9'])[1+((n-1)%5)]) from generate_series(1,20)n on conflict do nothing;
@@ -2575,12 +2584,3 @@ insert into public.compliments(id,message) values
 ('keep-exploring','{"en":"Your next idea is worth trying.","th":"ลองไอเดียต่อไปกัน"}'),
 ('debugging','{"en":"Every fix teaches you something.","th":"ทุกการแก้ไขช่วยให้ได้เรียนรู้"}'),
 ('creative','{"en":"You are building something of your own.","th":"กำลังสร้างสิ่งใหม่ในแบบของตัวเอง"}') on conflict do nothing;
-
--- Coding Knight Level 1 (Owner 20 Nov 11:24, 13:04): one grid lesson (kind 'grid', apps/web players/grid.tsx), twelve
--- stages; its checks are the twelve stage ids (players/knight/tasks.ts). Open for Demo Class A. Idempotent.
-insert into public.courses(id,org_id,slug,title,published) values('d1000000-0000-4000-8000-000000000009','11111111-1111-4111-8111-111111111111','coding-knight','{"en":"Coding Knight","th":"อัศวินนักโค้ด"}',true) on conflict do nothing;
-insert into public.course_versions(id,org_id,course_id,version,published) values('d1000000-0000-4000-8000-000000000109','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000009','ck-2026-11-v1',true) on conflict do nothing;
-insert into public.modules(id,org_id,course_id,slug,title,sort_order) values('e1900000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000009','ck-level-1','{"en":"Level 1","th":"ด่านที่ 1"}',1) on conflict do nothing;
-insert into public.lessons(id,org_id,course_id,module_id,slug,title,sort_order,kind,xp_reward,content_version,check_ids,completion_enabled) values('f1900000-0000-4000-8000-000000000101','11111111-1111-4111-8111-111111111111','d1000000-0000-4000-8000-000000000009','e1900000-0000-4000-8000-000000000001','ck-l1','{"en":"Level 1 · Light the camp","th":"ด่านที่ 1 · จุดไฟให้แคมป์"}',1,'grid',50,'ck-l1-2026-11-v2','["ck-t1","ck-t2","ck-t3","ck-t4","ck-t5","ck-t6","ck-t7","ck-t8","ck-t9","ck-t10","ck-t11","ck-t12"]',true) on conflict do nothing;
-insert into public.class_courses(org_id,class_id,course_id,version_id) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000009','d1000000-0000-4000-8000-000000000109') on conflict do nothing;
-insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state) values('11111111-1111-4111-8111-111111111111','c1000000-0000-4000-8000-000000000002','d1000000-0000-4000-8000-000000000009','f1900000-0000-4000-8000-000000000101','open') on conflict do nothing;

@@ -33,7 +33,7 @@
 .kit-move-key[data-key=light] { background: var(--island-desert); color: var(--color-ink); box-shadow: 0 3px 0 var(--island-desert-ink); max-width: 72px; }
 .kit-move-key:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
 .kit-move-key:disabled { opacity: .45; cursor: default; }
-.kit-move-key:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.kit-move-key:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
 .kit-move-key svg { width: 28px; height: 28px; }
 
 /* The trail: numbered stops joined by a dotted path; it scrolls sideways on a narrow screen, never the page. */
@@ -46,7 +46,7 @@
 .kit-trail li[data-state=done] .kit-trail-stop { border-color: var(--color-fits); background: var(--color-fits-bg); }
 .kit-trail li[data-state=now] .kit-trail-stop { border-color: var(--color-primary); box-shadow: 0 0 0 4px var(--color-primary-soft); }
 .kit-trail-stop:disabled { color: var(--color-muted); border-style: dashed; cursor: default; }
-.kit-trail-stop:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.kit-trail-stop:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
 .kit-trail-stars { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); color: var(--island-desert-ink); font-size: var(--type-small); line-height: 1; letter-spacing: -1px; white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {

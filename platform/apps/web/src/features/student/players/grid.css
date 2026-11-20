@@ -28,5 +28,5 @@
 .ck-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px; border: 2px solid var(--color-primary); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-primary); font: inherit; font-weight: 800; cursor: pointer; }
 .ck-btn[data-main] { background: var(--color-primary); color: var(--color-on-primary); }
 .ck-btn:disabled { opacity: .6; cursor: default; }
-.ck-btn:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.ck-btn:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
 .ck-btn svg { width: 20px; height: 20px; }
