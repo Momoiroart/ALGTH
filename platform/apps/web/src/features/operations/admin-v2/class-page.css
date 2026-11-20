@@ -112,8 +112,16 @@
 .admin-v2 .admin-class-panel-box { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-control, 14px); background: var(--color-background); }
 .admin-v2 .admin-class-panel-box > h4 { margin: 0; font-family: var(--font-display); font-size: var(--type-body, 1rem); font-weight: 800; line-height: 1.4; }
 .admin-v2 .admin-class-panel-box > .kit-wz-btn { justify-self: start; }
+/* A Change button that wraps under its value keeps to the end, like the others (self-score D1, TH 1280×609 / 110%). */
+.admin-v2 .admin-class-overview .kit-cp-detail-button { margin-inline-start: auto; }
 @media (max-width: 1099px) {
   .admin-v2 .admin-class-overview { grid-template-columns: minmax(0, 1fr); }
+}
+/* Below 1400 px the four parts need the full width (Thai broke mid-word beside Next, self-score D2): Next and its
+   count go on their own row under the parts, at the end. Phones keep the kit's own stacking (≤899 px). */
+@media (min-width: 900px) and (max-width: 1399px) {
+  .admin-v2 .admin-class-setup .kit-cp-band { grid-template-columns: minmax(0, 1fr); }
+  .admin-v2 .admin-class-setup .kit-cp-band-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; }
 }
 
 /* Lessons: one list, one Save. */
