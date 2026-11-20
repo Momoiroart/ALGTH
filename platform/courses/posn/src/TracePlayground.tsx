@@ -712,7 +712,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
           </header>
           <div className="trace-code" data-tour="code">
             <h3 className="trace-sr">{t.codeLabel}</h3>
-            <CodeView lines={code} firstLine={lesson.firstLine} active={active?.line ?? 0} hl={active?.hl} label={t.codeLabel} currentLabel={t.currentLine} labelLang={locale}/>
+            <CodeView lines={code} firstLine={lesson.firstLine} active={active?.line ?? 0} hl={active?.hl} label={t.codeLabel} currentLabel={t.currentLine} labelLang={locale}
+              zoom zoomLabels={{ zoom: t.zoom, close: t.zoomClose }}/>
             {/* E18: the code stays as printed; a misprint the program reads differently is said under it. */}
             {misprintNotes(locale, trace.misprints).map(note => <p key={note} className="trace-help trace-misprint" role="note"><Prose text={note}/></p>)}
             {/* Wide (Relief 07:33: the game must be the biggest block): What the code does sits under the code, every line,
