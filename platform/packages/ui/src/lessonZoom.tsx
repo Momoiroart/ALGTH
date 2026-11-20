@@ -1,0 +1,80 @@
+// Focus toggle + tap-to-zoom viewer (C2, Owner 20 Nov): shared kit pieces for every lesson template.
+// Focus hides the game zone so content and choices fill the page, with a clear way back ("Show the game").
+// ZoomViewer opens a picture or code block full-screen on tap/click, closes on Esc, backdrop tap or Close button,
+// and returns focus to the trigger. Every word comes in as a prop; the kit holds no copy.
+import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import './lessonZoom.css';
+
+export interface FocusToggleProps {
+  focused: boolean;
+  onToggle: () => void;
+  /** Label when the game is shown ("Focus" / "โฟกัส"). */
+  focusLabel: string;
+  /** Label when the game is hidden ("Show the game" / "แสดงเกม"). */
+  showGameLabel: string;
+  focusIcon?: ReactNode;
+  showGameIcon?: ReactNode;
+}
+/** One labelled 48 px button that hides or brings back the game zone. */
+export function FocusToggle({ focused, onToggle, focusLabel, showGameLabel, focusIcon, showGameIcon }: FocusToggleProps) {
+  return <button type="button" className="kit-focus-btn" aria-pressed={focused} onClick={onToggle}>
+    <span className="kit-focus-icon" aria-hidden="true">{focused ? showGameIcon : focusIcon}</span>
+    <span className="kit-focus-label">{focused ? showGameLabel : focusLabel}</span>
+  </button>;
+}
+
+export interface ZoomViewerProps {
+  /** Accessible name of the trigger button ("Zoom picture" / "ขยายรูป"). */
+  zoomLabel: string;
+  /** Accessible name of the close button ("Close" / "ปิด"). */
+  closeLabel: string;
+  /** Optional title shown at the top of the zoomed view. */
+  title?: ReactNode;
+  /** Optional icon inside the small zoom badge on the trigger. */
+  zoomIcon?: ReactNode;
+  closeIcon?: ReactNode;
+  /** The content shown inline and inside the zoomed dialog (or pass `zoomed` for a larger/unclipped copy). */
+  children: ReactNode;
+  zoomed?: ReactNode;
+}
+/** Wraps a picture or code block so tapping it opens a full-screen viewer; Esc, backdrop or Close returns focus. */
+export function ZoomViewer({ zoomLabel, closeLabel, title, zoomIcon, closeIcon, children, zoomed }: ZoomViewerProps) {
+  const [open, setOpen] = useState(false);
+  const titleId = useId();
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  const closeRef = useRef<HTMLButtonElement>(null);
+  const wasOpen = useRef(false);
+
+  useEffect(() => {
+    if (open) {
+      wasOpen.current = true;
+      closeRef.current?.focus();
+      const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); setOpen(false); } };
+      window.addEventListener('keydown', onKey);
+      return () => window.removeEventListener('keydown', onKey);
+    }
+    if (wasOpen.current) { wasOpen.current = false; triggerRef.current?.focus(); }
+  }, [open]);
+
+  return <>
+    <div className="kit-zoom-wrap">
+      <button ref={triggerRef} type="button" className="kit-zoom-trigger" aria-label={zoomLabel} onClick={() => setOpen(true)}>
+        {children}
+        <span className="kit-zoom-badge" aria-hidden="true">{zoomIcon}<span>{zoomLabel}</span></span>
+      </button>
+    </div>
+    {open && <div className="kit-zoom-backdrop" role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined} aria-label={title ? undefined : zoomLabel}
+      onClick={e => { if (e.target === e.currentTarget) setOpen(false); }}>
+      <div className="kit-zoom-sheet">
+        <header className="kit-zoom-head">
+          {title ? <h2 id={titleId} className="kit-zoom-title">{title}</h2> : <span />}
+          <button ref={closeRef} type="button" className="kit-zoom-close" aria-label={closeLabel} onClick={() => setOpen(false)}>
+            {closeIcon && <span aria-hidden="true">{closeIcon}</span>}
+            <span>{closeLabel}</span>
+          </button>
+        </header>
+        <div className="kit-zoom-body">{zoomed ?? children}</div>
+      </div>
+    </div>}
+  </>;
+}

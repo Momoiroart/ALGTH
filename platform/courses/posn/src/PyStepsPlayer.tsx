@@ -65,7 +65,7 @@ import './lesson-rework.css';
 import './lesson-rework-motion.css';
 // C2: the island's heading rules for a code step's story line (HkicoStage itself stays lazy).
 import './pysteps/hkico-stage.css';
-import { ActionDock, DockButton, LessonStepper, LessonWorkspace, LookupGame, Phrases, SideTray, Skeleton, StageFrame, StepHeading, TaskBrief, TaskParts, VariableWatch, ZonePanel } from '@algorithmics/ui';
+import { ActionDock, DockButton, LessonStepper, LessonWorkspace, LookupGame, Phrases, SideTray, Skeleton, StageFrame, StepHeading, TaskBrief, VariableWatch, ZonePanel } from '@algorithmics/ui';
 import { logbookCopy, logbookRounds, pongSprite } from './pysteps/games/logbookFirst.ts';
 import { heardCheck, nextCheck, noCheck, stageReact } from './pysteps/stageReact';
 import type { LastCheck } from './pysteps/stageReact';
@@ -1348,7 +1348,6 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   ) : null;
   // R4 (Relief 18 Nov 12:48): a Thai brief line wraps only between its phrases, never inside a word.
   const briefText = (text: string) => (locale === 'th' ? <Phrases text={text}/> : text);
-  const briefParts = [{ label: f.have, text: briefText(contract.have) }, { label: f.doneWhen, text: briefText(contract.doneWhen) }, { label: f.check, text: briefText(contract.check) }, { label: f.learn, text: briefText(contract.learn) }];
   const heldNote = step?.assessment === 'withheld' && !scored && <p className="py-past" role="note" data-round="held"><span>{briefText(t.assessmentWithheld)}</span></p>;
   const taskZone = flowOn && step ? (
     <ZonePanel id={`${id}-task`} title={f.taskZone} icon={<ClipboardList size={20} strokeWidth={2.25}/>} more={f.moreBelow}
@@ -1374,7 +1373,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         {review && <p ref={pastRef} className="py-past" role="note"><span>{t.lookingBack}</span><button type="button" className="trace-btn" onClick={() => show(at, false)}>{t.backToNow}</button></p>}
         {prevView && <p className="py-past" role="note" data-round="prev"><span>{t.prevNote}</span></p>}
         <TaskBrief id={`${id}-brief`} label={f.do} task={<span id={`${id}-prompt`}><Prose text={keepMai(contract.do)}/></span>}
-          parts={fullTest ? [] : briefParts}>
+          parts={[]}>
           {promptRest && <p className="py-prompt lf-brief-more"><Prose text={keepMai(promptRest)}/></p>}
           {step.task && step.task.steps.length > 0 && <details className="lf-brief-steps"><summary><ChevronRight className="lf-brief-steps-mark" size={20} strokeWidth={2.25} aria-hidden="true"/>{t.cardSteps}</summary><ol>{step.task.steps.map((each, i) => <li key={i}><Line text={each[locale]} rename={{ [t.check]: isCode ? f.checkCode2 : f.checkAnswer, [t.runCode]: f.runCode, [t.forward]: f.nextLine }}/></li>)}</ol>{codeDone && <p className="lf-brief-done"><CheckMark size={20} strokeWidth={2.25} aria-hidden="true"/>{f.stepsDone}</p>}</details>}
           {step.source && !fullTest && <p className="py-source trace-help"><span>{step.source[locale]}</span>{step.phase === 'challenge' && <span className="py-hard"><Star size={16} strokeWidth={2.25} aria-hidden="true"/>{t.hardest}</span>}</p>}
@@ -1388,8 +1387,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         {/* R1 (Relief 18 Nov 12:48): in a full test the choices come straight after the question, so they start in the first
             screen at 1440x900 and 1366x768. Round 3 #1 (Relief 14:03): a full test has no "being checked" note on the card:
             the dock says "Not marked yet · no points" and the How to check row says it again, so the note only took a row. */}
-        {/* R1: a full test's parts (you have, done when, how to check) read under its choices, as one-line rows. */}
-        {fullTest && <TaskParts parts={briefParts}/>}
+        {/* C2 T3 (Owner 20 Nov, rule 18): the task is the lesson content + a hint; the You have / Done when / Check /
+            You'll learn rows are gone from every step and from the full test. */}
         {!ladderInPanel && ladder}
       </section>
     </ZonePanel>

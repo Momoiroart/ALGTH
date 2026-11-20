@@ -145,6 +145,9 @@ export const pyCopy = {
       moreBelow: 'More below',
       traceAt: 'Trace {n} of {total}', reset: 'Start again', changed: 'changed', runsNow: 'runs now', errorHere: 'the program stopped here',
       wellDone: 'Well done!', steps: 'Steps in this lesson', stateDone: 'done', stateNow: 'you are here', stateNext: 'not yet', traceControls: 'Trace controls',
+      focus: 'Focus', showGame: 'Show the game', zoom: 'Zoom', zoomClose: 'Close',
+      pongName: 'Pong the sand seal', pongTicks: 'Steps so far', pongHint: 'Hint: {hint}',
+      pongStepRight: 'Step {n}: right', pongStepWrong: 'Step {n}: try again', pongStepOpen: 'Step {n}: not checked yet',
     },
   },
   th: {
@@ -260,6 +263,9 @@ export const pyCopy = {
       moreBelow: 'เลื่อนลงดูต่อ',
       traceAt: 'ไล่ครั้งที่ {n} จาก {total}', reset: 'เริ่มใหม่', changed: 'เปลี่ยนแล้ว', runsNow: 'กำลังทำงาน', errorHere: 'โปรแกรมหยุดตรงนี้',
       wellDone: 'เก่งมาก!', steps: 'ขั้นในบทนี้', stateDone: 'เสร็จแล้ว', stateNow: 'อยู่ตรงนี้', stateNext: 'ยังไม่ถึง', traceControls: 'ปุ่มไล่โค้ด',
+      focus: 'โฟกัส', showGame: 'แสดงเกม', zoom: 'ขยายดู', zoomClose: 'ปิด',
+      pongName: 'ป๋อง แมวน้ำทราย', pongTicks: 'ความคืบหน้าแต่ละขั้น', pongHint: 'คำใบ้: {hint}',
+      pongStepRight: 'ขั้นที่ {n}: ถูกแล้ว', pongStepWrong: 'ขั้นที่ {n}: ลองใหม่นะ', pongStepOpen: 'ขั้นที่ {n}: ยังไม่ตรวจ',
     },
   },
 };
