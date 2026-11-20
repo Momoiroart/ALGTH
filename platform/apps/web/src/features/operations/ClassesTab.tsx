@@ -30,7 +30,8 @@ import { TeacherAccounts } from './TeacherAccounts';
 import { StaffCardView } from './StaffCard';
 import { canGiveNewCard, focusStillOnRetry, newCardReducer, NO_NEW_CARD, pendingRows, pendingView, runNewCard, runPendingRetry, saveLastDay } from './staffCards';
 import { DeclineClassDialog } from './DeclineClassDialog';
-import { ArrowLeft, ArrowRight, FileClock, Heart, KeyRound, Plus, Users } from 'lucide-react';
+import { ArrowLeft, ArrowRight, BookOpen, FileClock, Heart, KeyRound, Pencil, Plus, Users } from 'lucide-react';
+import { WizardButton } from '@algorithmics/ui';
 import { classPageEn, classPageTh } from './admin-v2/class-page.i18n';
 import { classAttention } from './admin-v2/classAttention';
 import { ClassAttentionBand } from './admin-v2/ClassAttentionBand';
@@ -813,6 +814,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
         return (await getSupabaseClient()).from('classes').update({ weekly_pattern: [{ day, start, minutes, ...(room_id ? { room_id } : {}) }] })
           .eq('id', current).eq('org_id', auth.profile!.org_id).eq('weekly_pattern', '[]').select('id').single();
       }, pc.slotSaved)}>{pc.useSlot(slotLabel!)}</button></div>;
+    const lessonsGiven = lessons.filter(l => data.class_lesson_access.some(a => a.class_id === current && a.lesson_id === l.id && a.state === 'open')).length;
     const courseLessons = algonova ? copy.learnsOnAlgonova : data.class_courses.filter(c => c.class_id === current)
       .map(c => localized(data.courses.find(x => x.id === c.course_id)?.title, locale)).filter(Boolean).join(' · ') || pc.noLessons;
     const page = (
@@ -843,19 +845,28 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
               aria-controls={`${ids}-panel-${key}`} tabIndex={section === key ? 0 : -1} onClick={() => pick(key)}>{label}</button>)}
           </div>
           <div {...panel('overview')}>
-            <section className="admin-class-course" aria-labelledby={`${ids}-course`}>
-              <h3 id={`${ids}-course`}>{pc.course}</h3>
+            {/* P4·C lessons card: the course, its lessons and how many are given, with bold labelled buttons (kit look). */}
+            <section className="admin-class-course kit-staff" aria-labelledby={`${ids}-course`}>
+              <h3 id={`${ids}-course`}>{pc.lessonsCard.title}</h3>
               <dl>
                 <dt>{pc.course}</dt>
                 <dd>{admin ? <CourseChip data={data} classId={current} today={today} locale={locale} empty={pc.problems.course} />
                   : courseNameFor(data, current, locale) || pc.problems.course}</dd>
                 <dt>{pc.lessonsLabel}</dt><dd>{courseLessons}</dd>
+                {!algonova && lessons.length > 0 && <><dt>{pc.lessonsCard.given}</dt><dd>{pc.setup.lessons(lessonsGiven, lessons.length)}</dd></>}
               </dl>
               {algonovaNote}
-              {admin && <details ref={changeCourse} className="admin-class-edit"><summary ref={courseSummary}>{pc.changeCourse}</summary>
-                <ClassCoursePicker key={selected.id} data={data} classId={selected.id} admin={admin} />
-                {assignCourseForm}
-              </details>}
+              {!algonova && !lessons.length && admin && <p className="ops-muted">{pc.lessonsCard.noCourse}</p>}
+              <div className="admin-class-course-actions">
+                {has('lessons') && lessons.length > 0 && <WizardButton variant="outline" icon={<BookOpen size={20} strokeWidth={1.75} />}
+                  onClick={() => { pick('lessons'); setSetupFocus(old => ({ id: 'lesson-access', n: (old?.n ?? 0) + 1 })); }}>
+                  {lessonsGiven ? pc.lessonsCard.change : pc.lessonsCard.give}</WizardButton>}
+                {admin && <details ref={changeCourse} className="admin-class-edit"><summary ref={courseSummary} className="kit-wz-btn" data-variant="outline">
+                  <span className="kit-wz-btn-icon" aria-hidden="true"><Pencil size={20} strokeWidth={1.75} /></span><span>{pc.changeCourse}</span></summary>
+                  <ClassCoursePicker key={selected.id} data={data} classId={selected.id} admin={admin} />
+                  {assignCourseForm}
+                </details>}
+              </div>
             </section>
             {detailsPanel}
             {admin && !declined && <details ref={editDetails} className="ops-panel admin-class-edit"><summary>{pc.editClass}</summary><p className="ops-muted">{t.assignmentHelp}</p>{manageForm}</details>}

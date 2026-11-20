@@ -60,6 +60,14 @@ export const classPageEn = {
     next: { lessons: 'Next: give lessons', pupils: 'Next: add pupils', parents: 'Next: link a parent', details: 'Next: set teacher and times' },
     state: { done: 'done', todo: 'to do', waiting: 'not yet' },
   },
+  // P4·C lessons card (Overview): the course with lessons, how many are given, and bold labelled buttons (never plain text).
+  lessonsCard: {
+    title: 'Course and lessons',
+    given: 'Lessons given',
+    give: 'Give lessons',
+    change: 'Change lessons',
+    noCourse: 'Pick the course first, then give its lessons.',
+  },
 };
 export const classPageTh: typeof classPageEn = {
   listLine: (classes, need) => `${classes} ชั้นเรียน · ${need ? `${need} รายการรอคุณ` : 'ไม่มีรายการรอ'}`,
@@ -120,5 +128,12 @@ export const classPageTh: typeof classPageEn = {
     allDone: 'ชั้นเรียนพร้อมแล้ว',
     next: { lessons: 'ถัดไป: ให้บทเรียน', pupils: 'ถัดไป: เพิ่มนักเรียน', parents: 'ถัดไป: เชื่อมผู้ปกครอง', details: 'ถัดไป: ตั้งครูและเวลาเรียน' },
     state: { done: 'เสร็จแล้ว', todo: 'ต้องทำ', waiting: 'ยังไม่ถึง' },
+  },
+  lessonsCard: {
+    title: 'หลักสูตรและบทเรียน',
+    given: 'บทเรียนที่ให้แล้ว',
+    give: 'ให้บทเรียน',
+    change: 'เปลี่ยนบทเรียน',
+    noCourse: 'เลือกหลักสูตรก่อน แล้วจึงให้บทเรียนของหลักสูตรนั้น',
   },
 };
