@@ -1,0 +1,37 @@
+
+> algorithmics-thailand@0.0.0 test D:\prototype1\.worktrees\gpt-ops-where\platform
+> vitest run && pnpm --filter @algorithmics/luau --filter @algorithmics/robotics test
+
+
+ RUN  v5.0.2 D:/prototype1/.worktrees/gpt-ops-where/platform
+
+ ❯ courses/posn/src/PyStepsPlayer.test.ts (70 tests | 1 failed) 26842ms
+   ❯ the Python step player (14)
+     × card 8: a Scratch lesson's Remember carries its stage (the still loads lazily, so the server sends the frame) 16906ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  courses/posn/src/PyStepsPlayer.test.ts > the Python step player > card 8: a Scratch lesson's Remember carries its stage (the still loads lazily, so the server sends the frame)
+Error: Hook timed out in 10000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ courses/posn/src/PyStepsPlayer.test.ts:346:1
+    344|   root = createRoot(page as unknown as HTMLElement);
+    345| });
+    346| afterEach(async () => { await act(async () => { root?.unmount(); }); r…
+       | ^
+    347|
+    348| const mount = async (props: Partial<Parameters<typeof PyStepsPlayer>[0…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 564 passed | 1 skipped (566)
+      Tests  1 failed | 12068 passed | 2 skipped (12071)
+   Start at  08:45:24
+   Duration  299.62s (tests 65%, import 32%, transform 3%)
+
+    Isolate  566 workers spawned · ~480ms startup each (spawn + environment, per file)
+             at least ~38.34s faster with isolate: false — reuses workers across files instead of one per file
+
+ ELIFECYCLE  Test failed. See above for more details.
+exit 1

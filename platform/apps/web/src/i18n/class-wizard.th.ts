@@ -143,7 +143,9 @@ export const classWizardTh: typeof classWizardEn = {
   planList: 'วันเรียนทั้งหมด', planMore: (n: number) => `และอีก ${n} ครั้ง`,
   planColumns: { day: 'วัน', time: 'เวลาเริ่ม', length: 'ครั้งละ' },
   countLess: (label: string) => `ลดลง 1: ${label}`, countMore: (label: string) => `เพิ่มอีก 1: ${label}`,
-  createReady: 'ตรวจครบแล้ว กด "สร้างคลาส" ได้เลย',
+  // A word joiner (U+2060) keeps the button's name whole: the browser's Thai word breaker may split "สร้าง|คลาส" when the
+  // phone footer is tight (390 px, ops style fix 20 Nov), and the admin must read the same words as on the button.
+  createReady: `ตรวจครบแล้ว กด "สร้าง${String.fromCodePoint(0x2060)}คลาส" ได้เลย`,
   createFailed: 'สร้างคลาสไม่สำเร็จ ยังไม่มีอะไรถูกบันทึก ตรวจอินเทอร์เน็ต แล้วกด "สร้างคลาส" อีกครั้ง',
   createPlanInvalid: 'วันหรือเวลาบางครั้งในตารางนี้ใช้ไม่ได้ ยังไม่มีอะไรถูกบันทึก กลับไปที่ขั้น "ตารางเรียน" แล้วเช็กวันและเวลาอีกครั้ง',
   createUncertain: 'ยังยืนยันไม่ได้ว่าสร้างคลาสแล้ว รอสักครู่แล้วกดสร้างคลาสอีกครั้ง ระบบจะไม่สร้างซ้ำ',

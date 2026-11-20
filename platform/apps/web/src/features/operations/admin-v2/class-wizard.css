@@ -21,27 +21,10 @@
 .admin-v2 .cw :is(.kit-wz-problem, .kit-wz-field-error, .kit-wz-clash) { scroll-margin-top: 16px; scroll-margin-bottom: var(--cw-foot-clear); }
 /* The footer's own buttons sit in the footer, so they need no room kept below them. */
 .admin-v2 .cw .kit-wz-nav :is(button, a[href]) { scroll-margin-bottom: 0; }
-/* Host reset: the operations page styles every button as a pill (operations.css `.ops-page button`: radius 999px, padding,
-   border, background). That rule outranks the kit's own button rules, so inside the wizard the kit's values are put back,
-   with the kit's tokens: control radius 14 on buttons, flat rail cells. (Told to Claude: the kit could carry this itself.) */
-.admin-v2 .cw .kit-wz-btn { border-radius: var(--radius-control); padding: 0 20px; }
-.admin-v2 .cw .kit-wz-btn[data-big] { padding: 0 28px; }
-.admin-v2 .cw .kit-wz-btn[data-variant=quiet] { padding: 0 12px; }
-.admin-v2 .cw button.kit-wz-step-go { border: 0; border-radius: 0; background: transparent; padding: 14px 20px; }
-.admin-v2 .cw button.kit-wz-step-go:hover:not(:disabled) { background: var(--color-primary-soft); }
-.admin-v2 .cw .kit-wz-step:first-child button.kit-wz-step-go { border-start-start-radius: var(--radius-card); }
-@media (max-width: 1024px) {
-  .admin-v2 .cw button.kit-wz-step-go { padding: 12px 14px; }
-  .admin-v2 .cw .kit-wz-step:first-child button.kit-wz-step-go { border-radius: 0; }
-}
-@media (max-width: 760px) { .admin-v2 .cw button.kit-wz-step-go { padding: 10px 12px; } }
+/* No host reset any more: operations.css's page element defaults skip kit elements (ops style fix, 20 Nov), so the kit's
+   own buttons, rail cells, boxes and titles show as on the kit page. Phones: Next and Back keep a little less side room,
+   so long Thai labels stay on one line. */
 @media (max-width: 560px) { .admin-v2 .cw .kit-wz-nav-main .kit-wz-btn { padding: 0 14px; } }
-/* operations.css also gives every input/select a light card edge (below the 3:1 a box edge needs) and every h2/h3 its own
-   size and margins: the kit's box edge, read-only fill and title sizes come back inside the wizard. */
-.admin-v2 .cw .kit-wz-box { border: 1px solid var(--color-input-border); padding: 0 14px; background: var(--color-surface); }
-.admin-v2 .cw .kit-wz-box:hover { border-color: var(--color-ink); }
-.admin-v2 .cw .kit-wz-box[readonly] { background: var(--color-background); }
-.admin-v2 .cw input.kit-wz-date-native { min-height: 0; }
 /* A date box never cuts its date (110% zoom: "23 Nov 2026" needed 95 px, had 73): when its field is too narrow for a
    whole date beside Pick a date, the button wraps to its own full-width line under the box, as on phones.
    A plain wrap, not a container query: a :has()-switched container made the day-off field 0 px high after Add a day
@@ -52,8 +35,6 @@
   .admin-v2 .cw .kit-wz-field-row[data-stack] > .kit-wz-box { flex: 999 1 9.5rem; min-width: 0; }
   .admin-v2 .cw .kit-wz-field-row[data-stack] > .kit-wz-btn { flex: 1 0 auto; }
 }
-.admin-v2 .cw .kit-wz-title { margin: 0 0 8px; font-size: var(--type-h3); }
-.admin-v2 .cw .kit-wz-done-title { margin: 0; font-size: var(--type-h1); }
 .admin-v2 .cw-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .admin-v2 .cw-head h2 { margin: 0; font-size: var(--type-h1); line-height: 1.35; }
 /* Focus lands on the page title when the wizard opens (P4 fix 8): a script focus after a click draws no ring, because
@@ -216,8 +197,10 @@
      share the first row (the status keeps its words, gate fab6bedc 1); Back and Next share the second, Next the wider one,
      48 px high. A long Thai Next label wraps at its marked word gap, never inside a word. */
   .admin-v2 .cw .kit-wz-nav { gap: 8px; padding: 8px 12px; }
-  .admin-v2 .cw .kit-wz-nav-side { flex-wrap: nowrap; align-items: center; gap: 10px; }
-  .admin-v2 .cw .kit-wz-nav-side > .kit-wz-btn { flex: none; padding: 0 12px; }
+  /* Save is bold now (the kit's own button, ops style fix 20 Nov), so it and the gap give 6 px back: the problem count
+     "2 things to fix before you go on" stays on two lines at 375 (was three, footer 121 -> 145 px). */
+  .admin-v2 .cw .kit-wz-nav-side { flex-wrap: nowrap; align-items: center; gap: 8px; }
+  .admin-v2 .cw .kit-wz-nav-side > .kit-wz-btn { flex: none; padding: 0 10px; }
   .admin-v2 .cw .kit-wz-status { flex: 1 1 0; min-width: 0; line-height: 1.5; }
   .admin-v2 .cw .kit-wz-nav-main { grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
   .admin-v2 .cw .kit-wz-nav-main > .kit-wz-btn:only-child { grid-column: 1 / -1; }
@@ -252,6 +235,12 @@
   .admin-v2 .cw .kit-wz-card { min-height: 0; padding-block: 14px; }
   .admin-v2 .cw .kit-wz-step-go { min-height: 60px; padding-block: 8px; }
   .admin-v2 .cw .kit-wz-nav { padding-block: 10px; }
+  /* One footer row on short laptops: Save and its status take the room Back and Next leave, and a long status ("Saved on
+     this computer…") wraps inside it instead of pushing Back and Next to a second row (110% zoom after Save: 77 -> 133 px
+     once the kit's bold buttons came back, ops style fix 20 Nov). Two status lines (2 x 27 px) stay under the 56 px Next. */
+  .admin-v2 .cw .kit-wz-nav-side { flex: 1 1 16rem; flex-wrap: nowrap; min-width: 0; }
+  .admin-v2 .cw .kit-wz-nav-side > .kit-wz-btn { flex: none; }
+  .admin-v2 .cw .kit-wz-status { min-width: 0; }
 }
 /* Shortest laptops (1280×609, 1366×657 at 110%): the course help repeats the "Course" legend, so it leaves the screen
    (screen readers still get it) and the whole first card shows. */

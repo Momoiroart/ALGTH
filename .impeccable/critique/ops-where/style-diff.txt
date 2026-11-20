@@ -1,0 +1,12 @@
+input.kit-wz-input[radio] | in kit-wz-chip < kit-wz-options < kit-wz-group | line-height: 25.6px -> 24px; border-top-color: rgb(25, 60, 55) -> rgb(0, 0, 0); background-color: rgb(255, 255, 255) -> rgba(0, 0, 0, 0); color: rgb(25, 60, 55) -> rgb(0, 0, 0); min-height: 44px -> 0px
+   "" @ admin 1440 /admin/classes, admin 1440 /admin/classes#class-setup, admin 390 /admin/classes, admin 390 /admin/classes#class-setup
+input.kit-wz-box[text] | in kit-wz-field < cw-pair < cw-body | line-height: 25.6px -> 24px
+   "" @ admin 1440 /admin/classes, admin 1440 /admin/classes#class-setup, admin 390 /admin/classes, admin 390 /admin/classes#class-setup
+input.kit-wz-input[radio] | in kit-wz-card < kit-wz-options < kit-wz-group | border-top-color: rgb(25, 60, 55) -> rgb(0, 0, 0); background-color: rgb(255, 255, 255) -> rgba(0, 0, 0, 0); color: rgb(25, 60, 55) -> rgb(0, 0, 0); min-height: 44px -> 0px
+   "" @ admin 1440 /admin/classes, admin 1440 /admin/classes#class-setup, admin 390 /admin/classes, admin 390 /admin/classes#class-setup
+button.kit-wz-btn[button] | in kit-wz-nav-side < kit-wz-nav < kit-wz-frame | line-height: 25.6px -> 24px; font-weight: 500 -> 700
+   "Save for later" @ admin 1440 /admin/classes, admin 1440 /admin/classes#class-setup, admin 390 /admin/classes, admin 390 /admin/classes#class-setup
+button.kit-wz-btn[button] | in kit-wz-nav-main < kit-wz-nav < kit-wz-frame | line-height: 28.8px -> 27px; font-weight: 500 -> 700
+   "Next: Schedule" @ admin 1440 /admin/classes, admin 1440 /admin/classes#class-setup
+button.kit-wz-btn[button] | in kit-wz-nav-main < kit-wz-nav < kit-wz-frame | font-weight: 500 -> 700
+   "Next: Schedule" @ admin 390 /admin/classes, admin 390 /admin/classes#class-setup

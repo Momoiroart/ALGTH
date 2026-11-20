@@ -1,0 +1,1732 @@
+[
+  {
+    "view": "problem th-390",
+    "file": "problem-th-390.png",
+    "step": "0",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "now,ahead,ahead,ahead",
+    "mainBtn": {
+      "top": 719,
+      "bottom": 767,
+      "h": 48,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": 0,
+    "selects": 0,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกไว้ก่อน",
+      "shown": true
+    },
+    "status": "ยังต้องแก้อีก 2 อย่างก่อนไปต่อ",
+    "statusShown": true,
+    "hasPay": false,
+    "clash": null,
+    "focused": "INPUT.kit-wz-input",
+    "firstCard": {
+      "bottom": 607,
+      "footTop": 654,
+      "inView": true
+    },
+    "addPupils": null,
+    "invalid": 5,
+    "mainRadius": "14px",
+    "railCellRadius": null,
+    "boxEdgeMin": 3.66,
+    "dateBoxes": "",
+    "timeBoxes": "",
+    "foot": {
+      "h": 121,
+      "top": 654,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 665,
+          "l": 29,
+          "r": 166,
+          "w": 137,
+          "h": 44
+        },
+        {
+          "t": 663,
+          "l": 174,
+          "r": 361,
+          "w": 187,
+          "h": 48
+        },
+        {
+          "t": 719,
+          "l": 29,
+          "r": 361,
+          "w": 332,
+          "h": 48
+        }
+      ]
+    }
+  },
+  {
+    "view": "step1 th-390",
+    "file": "step1-th-390.png",
+    "step": "0",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "now,ahead,ahead,ahead",
+    "mainBtn": {
+      "top": 719,
+      "bottom": 767,
+      "h": 48,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": 0,
+    "selects": 0,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกไว้ก่อน",
+      "shown": true
+    },
+    "status": "พร้อมไปขั้นถัดไปแล้ว",
+    "statusShown": true,
+    "hasPay": false,
+    "clash": null,
+    "focused": "INPUT.kit-wz-input",
+    "firstCard": {
+      "bottom": 607,
+      "footTop": 658,
+      "inView": true
+    },
+    "addPupils": null,
+    "invalid": 0,
+    "mainRadius": "14px",
+    "railCellRadius": null,
+    "boxEdgeMin": 3.66,
+    "dateBoxes": "",
+    "timeBoxes": "",
+    "foot": {
+      "h": 117,
+      "top": 658,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 667,
+          "l": 29,
+          "r": 166,
+          "w": 137,
+          "h": 44
+        },
+        {
+          "t": 719,
+          "l": 29,
+          "r": 361,
+          "w": 332,
+          "h": 48
+        }
+      ]
+    }
+  },
+  {
+    "view": "weekly th-390",
+    "file": "weekly-th-390.png",
+    "step": "1",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "done,now,ahead,ahead",
+    "mainBtn": {
+      "top": 719,
+      "bottom": 767,
+      "h": 48,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": null,
+    "selects": 1,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกไว้ก่อน",
+      "shown": true
+    },
+    "status": "พร้อมแล้ว: เรียน 4 ครั้ง เริ่มจันทร์ 23 พ.ย.พร้อมไปขั้นถัดไปแล้ว",
+    "statusShown": true,
+    "hasPay": false,
+    "clash": null,
+    "focused": "H3.cw-sr",
+    "firstCard": {
+      "bottom": 521,
+      "footTop": 658,
+      "inView": true
+    },
+    "addPupils": null,
+    "invalid": 0,
+    "mainRadius": "14px",
+    "railCellRadius": "0px",
+    "boxEdgeMin": 3.37,
+    "dateBoxes": "23 พ.ย. 2569 | ",
+    "timeBoxes": "10:00 น.",
+    "foot": {
+      "h": 117,
+      "top": 658,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 667,
+          "l": 29,
+          "r": 166,
+          "w": 137,
+          "h": 44
+        },
+        {
+          "t": 721,
+          "l": 29,
+          "r": 146,
+          "w": 117,
+          "h": 44
+        },
+        {
+          "t": 719,
+          "l": 154,
+          "r": 361,
+          "w": 207,
+          "h": 48
+        }
+      ]
+    }
+  },
+  {
+    "view": "oneday th-390",
+    "file": "oneday-th-390.png",
+    "step": "1",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "done,now,ahead,ahead",
+    "mainBtn": {
+      "top": 719,
+      "bottom": 767,
+      "h": 48,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": null,
+    "selects": 1,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกไว้ก่อน",
+      "shown": true
+    },
+    "status": "พร้อมแล้ว: เรียน 1 ครั้ง วันจันทร์ 23 พ.ย.พร้อมไปขั้นถัดไปแล้ว",
+    "statusShown": true,
+    "hasPay": false,
+    "clash": null,
+    "focused": "INPUT.kit-wz-input",
+    "firstCard": {
+      "bottom": 521,
+      "footTop": 658,
+      "inView": true
+    },
+    "addPupils": null,
+    "invalid": 0,
+    "mainRadius": "14px",
+    "railCellRadius": "0px",
+    "boxEdgeMin": 3.37,
+    "dateBoxes": "23 พ.ย. 2569",
+    "timeBoxes": "10:00 น.",
+    "foot": {
+      "h": 117,
+      "top": 658,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 667,
+          "l": 29,
+          "r": 166,
+          "w": 137,
+          "h": 44
+        },
+        {
+          "t": 721,
+          "l": 29,
+          "r": 146,
+          "w": 117,
+          "h": 44
+        },
+        {
+          "t": 719,
+          "l": 154,
+          "r": 361,
+          "w": 207,
+          "h": 48
+        }
+      ]
+    }
+  },
+  {
+    "view": "intensive th-390",
+    "file": "intensive-th-390.png",
+    "step": "1",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "done,now,ahead,ahead",
+    "mainBtn": {
+      "top": 719,
+      "bottom": 767,
+      "h": 48,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": null,
+    "selects": 1,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกไว้ก่อน",
+      "shown": true
+    },
+    "status": "พร้อมแล้ว: เรียน 10 ครั้ง เริ่มจันทร์ 23 พ.ย.พร้อมไปขั้นถัดไปแล้ว",
+    "statusShown": true,
+    "hasPay": false,
+    "clash": null,
+    "focused": "INPUT.kit-wz-input",
+    "firstCard": {
+      "bottom": 521,
+      "footTop": 658,
+      "inView": true
+    },
+    "addPupils": null,
+    "invalid": 0,
+    "mainRadius": "14px",
+    "railCellRadius": "0px",
+    "boxEdgeMin": 3.37,
+    "dateBoxes": "23 พ.ย. 2569 | ",
+    "timeBoxes": "10:00 น.",
+    "foot": {
+      "h": 117,
+      "top": 658,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 667,
+          "l": 29,
+          "r": 166,
+          "w": 137,
+          "h": 44
+        },
+        {
+          "t": 721,
+          "l": 29,
+          "r": 146,
+          "w": 117,
+          "h": 44
+        },
+        {
+          "t": 719,
+          "l": 154,
+          "r": 361,
+          "w": 207,
+          "h": 48
+        }
+      ]
+    },
+    "plan": "เรียน 10 ครั้งตั้งแต่ จันทร์ 23 พ.ย. ถึง ศุกร์ 27 พ.ย."
+  },
+  {
+    "view": "flexible th-390",
+    "file": "flexible-th-390.png",
+    "step": "1",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "done,now,ahead,ahead",
+    "mainBtn": {
+      "top": 719,
+      "bottom": 767,
+      "h": 48,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": null,
+    "selects": 3,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกไว้ก่อน",
+      "shown": true
+    },
+    "status": "พร้อมแล้ว: เรียน 4 ครั้ง เริ่มจันทร์ 23 พ.ย.พร้อมไปขั้นถัดไปแล้ว",
+    "statusShown": true,
+    "hasPay": false,
+    "clash": null,
+    "focused": "INPUT.kit-wz-input",
+    "firstCard": {
+      "bottom": 521,
+      "footTop": 658,
+      "inView": true
+    },
+    "addPupils": null,
+    "invalid": 0,
+    "mainRadius": "14px",
+    "railCellRadius": "0px",
+    "boxEdgeMin": 3.37,
+    "dateBoxes": "23 พ.ย. 2569 | ",
+    "timeBoxes": "10:00 น.",
+    "foot": {
+      "h": 117,
+      "top": 658,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 667,
+          "l": 29,
+          "r": 166,
+          "w": 137,
+          "h": 44
+        },
+        {
+          "t": 721,
+          "l": 29,
+          "r": 146,
+          "w": 117,
+          "h": 44
+        },
+        {
+          "t": 719,
+          "l": 154,
+          "r": 361,
+          "w": 207,
+          "h": 48
+        }
+      ]
+    }
+  },
+  {
+    "view": "dayoff-saved th-390",
+    "file": "dayoff-saved-th-390.png",
+    "step": "1",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "done,now,ahead,ahead",
+    "mainBtn": {
+      "top": 719,
+      "bottom": 767,
+      "h": 48,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": null,
+    "selects": 1,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกแล้ว",
+      "shown": true
+    },
+    "status": "บันทึกไว้ในเครื่องนี้แล้ว กลับมาทำต่อได้ภายใน 7 วัน",
+    "statusShown": true,
+    "hasPay": false,
+    "clash": null,
+    "focused": "BUTTON.kit-wz-btn",
+    "firstCard": {
+      "bottom": 521,
+      "footTop": 630,
+      "inView": true
+    },
+    "addPupils": null,
+    "invalid": 0,
+    "mainRadius": "14px",
+    "railCellRadius": "0px",
+    "boxEdgeMin": 3.37,
+    "dateBoxes": "23 พ.ย. 2569 | ",
+    "timeBoxes": "10:00 น.",
+    "foot": {
+      "h": 145,
+      "top": 630,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 653,
+          "l": 29,
+          "r": 148,
+          "w": 119,
+          "h": 44
+        },
+        {
+          "t": 721,
+          "l": 29,
+          "r": 146,
+          "w": 117,
+          "h": 44
+        },
+        {
+          "t": 719,
+          "l": 154,
+          "r": 361,
+          "w": 207,
+          "h": 48
+        }
+      ]
+    }
+  },
+  {
+    "view": "late th-390",
+    "file": "late-th-390.png",
+    "step": "1",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "done,now,ahead,ahead",
+    "mainBtn": {
+      "top": 719,
+      "bottom": 767,
+      "h": 48,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": null,
+    "selects": 1,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกไว้ก่อน",
+      "shown": true
+    },
+    "status": "ยังต้องแก้อีก 1 อย่างก่อนไปต่อ",
+    "statusShown": true,
+    "hasPay": false,
+    "clash": null,
+    "focused": "SELECT.kit-wz-box",
+    "firstCard": {
+      "bottom": 521,
+      "footTop": 654,
+      "inView": true
+    },
+    "addPupils": null,
+    "invalid": 1,
+    "mainRadius": "14px",
+    "railCellRadius": "0px",
+    "boxEdgeMin": 3.37,
+    "dateBoxes": "23 พ.ย. 2569 | ",
+    "timeBoxes": "22:00 น.",
+    "foot": {
+      "h": 121,
+      "top": 654,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 665,
+          "l": 29,
+          "r": 166,
+          "w": 137,
+          "h": 44
+        },
+        {
+          "t": 663,
+          "l": 174,
+          "r": 361,
+          "w": 187,
+          "h": 48
+        },
+        {
+          "t": 721,
+          "l": 29,
+          "r": 146,
+          "w": 117,
+          "h": 44
+        },
+        {
+          "t": 719,
+          "l": 154,
+          "r": 361,
+          "w": 207,
+          "h": 48
+        }
+      ]
+    }
+  },
+  {
+    "view": "pasttime th-390",
+    "file": "pasttime-th-390.png",
+    "step": "1",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "done,now,ahead,ahead",
+    "mainBtn": {
+      "top": 719,
+      "bottom": 767,
+      "h": 48,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": null,
+    "selects": 1,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกไว้ก่อน",
+      "shown": true
+    },
+    "status": "ยังต้องแก้อีก 1 อย่างก่อนไปต่อ",
+    "statusShown": true,
+    "hasPay": false,
+    "clash": null,
+    "focused": "SELECT.kit-wz-box",
+    "firstCard": {
+      "bottom": 521,
+      "footTop": 654,
+      "inView": true
+    },
+    "addPupils": null,
+    "invalid": 1,
+    "mainRadius": "14px",
+    "railCellRadius": "0px",
+    "boxEdgeMin": 3.37,
+    "dateBoxes": "20 พ.ย. 2569",
+    "timeBoxes": "06:00 น.",
+    "foot": {
+      "h": 121,
+      "top": 654,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 665,
+          "l": 29,
+          "r": 166,
+          "w": 137,
+          "h": 44
+        },
+        {
+          "t": 663,
+          "l": 174,
+          "r": 361,
+          "w": 187,
+          "h": 48
+        },
+        {
+          "t": 721,
+          "l": 29,
+          "r": 146,
+          "w": 117,
+          "h": 44
+        },
+        {
+          "t": 719,
+          "l": 154,
+          "r": 361,
+          "w": 207,
+          "h": 48
+        }
+      ]
+    }
+  },
+  {
+    "view": "teacher th-390",
+    "file": "teacher-th-390.png",
+    "step": "2",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "done,done,now,ahead",
+    "mainBtn": {
+      "top": 717,
+      "bottom": 767,
+      "h": 50,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": null,
+    "selects": 0,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกไว้ก่อน",
+      "shown": true
+    },
+    "status": "พร้อมไปขั้นถัดไปแล้ว",
+    "statusShown": true,
+    "hasPay": false,
+    "clash": "clear",
+    "focused": "H3.cw-sr",
+    "firstCard": {
+      "bottom": 482,
+      "footTop": 656,
+      "inView": true
+    },
+    "addPupils": null,
+    "invalid": 0,
+    "mainRadius": "14px",
+    "railCellRadius": "0px",
+    "boxEdgeMin": null,
+    "dateBoxes": "",
+    "timeBoxes": "",
+    "foot": {
+      "h": 119,
+      "top": 656,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 665,
+          "l": 29,
+          "r": 166,
+          "w": 137,
+          "h": 44
+        },
+        {
+          "t": 720,
+          "l": 29,
+          "r": 146,
+          "w": 117,
+          "h": 44
+        },
+        {
+          "t": 717,
+          "l": 154,
+          "r": 361,
+          "w": 207,
+          "h": 50
+        }
+      ]
+    }
+  },
+  {
+    "view": "confirm th-390",
+    "file": "confirm-th-390.png",
+    "step": "3",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "done,done,done,now",
+    "mainBtn": {
+      "top": 719,
+      "bottom": 767,
+      "h": 48,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": null,
+    "selects": 0,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกไว้ก่อน",
+      "shown": true
+    },
+    "status": "ตรวจครบแล้ว กด \"สร้าง⁠คลาส\" ได้เลย",
+    "statusShown": true,
+    "hasPay": true,
+    "clash": "clear",
+    "focused": "H3.cw-sr",
+    "firstCard": null,
+    "addPupils": null,
+    "invalid": 0,
+    "mainRadius": "14px",
+    "railCellRadius": "0px",
+    "boxEdgeMin": null,
+    "dateBoxes": "",
+    "timeBoxes": "",
+    "foot": {
+      "h": 121,
+      "top": 654,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 665,
+          "l": 29,
+          "r": 166,
+          "w": 137,
+          "h": 44
+        },
+        {
+          "t": 721,
+          "l": 29,
+          "r": 146,
+          "w": 117,
+          "h": 44
+        },
+        {
+          "t": 719,
+          "l": 154,
+          "r": 361,
+          "w": 207,
+          "h": 48
+        }
+      ]
+    }
+  },
+  {
+    "view": "done th-390",
+    "file": "done-th-390.png",
+    "step": "3",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "done,done,done,done",
+    "mainBtn": null,
+    "step0Selects": null,
+    "selects": 0,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": null,
+    "status": "",
+    "statusShown": false,
+    "hasPay": false,
+    "clash": null,
+    "focused": "H2.kit-wz-done-title",
+    "firstCard": null,
+    "addPupils": {
+      "bottom": 541,
+      "inView": true
+    },
+    "invalid": 0,
+    "mainRadius": null,
+    "railCellRadius": null,
+    "boxEdgeMin": null,
+    "dateBoxes": "",
+    "timeBoxes": "",
+    "foot": null
+  },
+  {
+    "view": "problem th-375",
+    "file": "problem-th-375.png",
+    "step": "0",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "now,ahead,ahead,ahead",
+    "mainBtn": {
+      "top": 687,
+      "bottom": 735,
+      "h": 48,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": 0,
+    "selects": 0,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกไว้ก่อน",
+      "shown": true
+    },
+    "status": "ยังต้องแก้อีก 2 อย่างก่อนไปต่อ",
+    "statusShown": true,
+    "hasPay": false,
+    "clash": null,
+    "focused": "INPUT.kit-wz-input",
+    "firstCard": {
+      "bottom": 607,
+      "footTop": 622,
+      "inView": true
+    },
+    "addPupils": null,
+    "invalid": 5,
+    "mainRadius": "14px",
+    "railCellRadius": null,
+    "boxEdgeMin": 3.66,
+    "dateBoxes": "",
+    "timeBoxes": "",
+    "foot": {
+      "h": 121,
+      "top": 622,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 633,
+          "l": 29,
+          "r": 166,
+          "w": 137,
+          "h": 44
+        },
+        {
+          "t": 631,
+          "l": 174,
+          "r": 346,
+          "w": 172,
+          "h": 48
+        },
+        {
+          "t": 687,
+          "l": 29,
+          "r": 346,
+          "w": 317,
+          "h": 48
+        }
+      ]
+    }
+  },
+  {
+    "view": "step1 th-375",
+    "file": "step1-th-375.png",
+    "step": "0",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "now,ahead,ahead,ahead",
+    "mainBtn": {
+      "top": 687,
+      "bottom": 735,
+      "h": 48,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": 0,
+    "selects": 0,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกไว้ก่อน",
+      "shown": true
+    },
+    "status": "พร้อมไปขั้นถัดไปแล้ว",
+    "statusShown": true,
+    "hasPay": false,
+    "clash": null,
+    "focused": "INPUT.kit-wz-input",
+    "firstCard": {
+      "bottom": 607,
+      "footTop": 626,
+      "inView": true
+    },
+    "addPupils": null,
+    "invalid": 0,
+    "mainRadius": "14px",
+    "railCellRadius": null,
+    "boxEdgeMin": 3.66,
+    "dateBoxes": "",
+    "timeBoxes": "",
+    "foot": {
+      "h": 117,
+      "top": 626,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 635,
+          "l": 29,
+          "r": 166,
+          "w": 137,
+          "h": 44
+        },
+        {
+          "t": 687,
+          "l": 29,
+          "r": 346,
+          "w": 317,
+          "h": 48
+        }
+      ]
+    }
+  },
+  {
+    "view": "weekly th-375",
+    "file": "weekly-th-375.png",
+    "step": "1",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "done,now,ahead,ahead",
+    "mainBtn": {
+      "top": 687,
+      "bottom": 735,
+      "h": 48,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": null,
+    "selects": 1,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกไว้ก่อน",
+      "shown": true
+    },
+    "status": "พร้อมแล้ว: เรียน 4 ครั้ง เริ่มจันทร์ 23 พ.ย.พร้อมไปขั้นถัดไปแล้ว",
+    "statusShown": true,
+    "hasPay": false,
+    "clash": null,
+    "focused": "H3.cw-sr",
+    "firstCard": {
+      "bottom": 521,
+      "footTop": 626,
+      "inView": true
+    },
+    "addPupils": null,
+    "invalid": 0,
+    "mainRadius": "14px",
+    "railCellRadius": "0px",
+    "boxEdgeMin": 3.37,
+    "dateBoxes": "23 พ.ย. 2569 | ",
+    "timeBoxes": "10:00 น.",
+    "foot": {
+      "h": 117,
+      "top": 626,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 635,
+          "l": 29,
+          "r": 166,
+          "w": 137,
+          "h": 44
+        },
+        {
+          "t": 689,
+          "l": 29,
+          "r": 146,
+          "w": 117,
+          "h": 44
+        },
+        {
+          "t": 687,
+          "l": 154,
+          "r": 346,
+          "w": 192,
+          "h": 48
+        }
+      ]
+    }
+  },
+  {
+    "view": "oneday th-375",
+    "file": "oneday-th-375.png",
+    "step": "1",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "done,now,ahead,ahead",
+    "mainBtn": {
+      "top": 687,
+      "bottom": 735,
+      "h": 48,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": null,
+    "selects": 1,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกไว้ก่อน",
+      "shown": true
+    },
+    "status": "พร้อมแล้ว: เรียน 1 ครั้ง วันจันทร์ 23 พ.ย.พร้อมไปขั้นถัดไปแล้ว",
+    "statusShown": true,
+    "hasPay": false,
+    "clash": null,
+    "focused": "INPUT.kit-wz-input",
+    "firstCard": {
+      "bottom": 521,
+      "footTop": 626,
+      "inView": true
+    },
+    "addPupils": null,
+    "invalid": 0,
+    "mainRadius": "14px",
+    "railCellRadius": "0px",
+    "boxEdgeMin": 3.37,
+    "dateBoxes": "23 พ.ย. 2569",
+    "timeBoxes": "10:00 น.",
+    "foot": {
+      "h": 117,
+      "top": 626,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 635,
+          "l": 29,
+          "r": 166,
+          "w": 137,
+          "h": 44
+        },
+        {
+          "t": 689,
+          "l": 29,
+          "r": 146,
+          "w": 117,
+          "h": 44
+        },
+        {
+          "t": 687,
+          "l": 154,
+          "r": 346,
+          "w": 192,
+          "h": 48
+        }
+      ]
+    }
+  },
+  {
+    "view": "intensive th-375",
+    "file": "intensive-th-375.png",
+    "step": "1",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "done,now,ahead,ahead",
+    "mainBtn": {
+      "top": 687,
+      "bottom": 735,
+      "h": 48,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": null,
+    "selects": 1,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกไว้ก่อน",
+      "shown": true
+    },
+    "status": "พร้อมแล้ว: เรียน 10 ครั้ง เริ่มจันทร์ 23 พ.ย.พร้อมไปขั้นถัดไปแล้ว",
+    "statusShown": true,
+    "hasPay": false,
+    "clash": null,
+    "focused": "INPUT.kit-wz-input",
+    "firstCard": {
+      "bottom": 521,
+      "footTop": 626,
+      "inView": true
+    },
+    "addPupils": null,
+    "invalid": 0,
+    "mainRadius": "14px",
+    "railCellRadius": "0px",
+    "boxEdgeMin": 3.37,
+    "dateBoxes": "23 พ.ย. 2569 | ",
+    "timeBoxes": "10:00 น.",
+    "foot": {
+      "h": 117,
+      "top": 626,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 635,
+          "l": 29,
+          "r": 166,
+          "w": 137,
+          "h": 44
+        },
+        {
+          "t": 689,
+          "l": 29,
+          "r": 146,
+          "w": 117,
+          "h": 44
+        },
+        {
+          "t": 687,
+          "l": 154,
+          "r": 346,
+          "w": 192,
+          "h": 48
+        }
+      ]
+    },
+    "plan": "เรียน 10 ครั้งตั้งแต่ จันทร์ 23 พ.ย. ถึง ศุกร์ 27 พ.ย."
+  },
+  {
+    "view": "flexible th-375",
+    "file": "flexible-th-375.png",
+    "step": "1",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "done,now,ahead,ahead",
+    "mainBtn": {
+      "top": 687,
+      "bottom": 735,
+      "h": 48,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": null,
+    "selects": 3,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกไว้ก่อน",
+      "shown": true
+    },
+    "status": "พร้อมแล้ว: เรียน 4 ครั้ง เริ่มจันทร์ 23 พ.ย.พร้อมไปขั้นถัดไปแล้ว",
+    "statusShown": true,
+    "hasPay": false,
+    "clash": null,
+    "focused": "INPUT.kit-wz-input",
+    "firstCard": {
+      "bottom": 521,
+      "footTop": 626,
+      "inView": true
+    },
+    "addPupils": null,
+    "invalid": 0,
+    "mainRadius": "14px",
+    "railCellRadius": "0px",
+    "boxEdgeMin": 3.37,
+    "dateBoxes": "23 พ.ย. 2569 | ",
+    "timeBoxes": "10:00 น.",
+    "foot": {
+      "h": 117,
+      "top": 626,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 635,
+          "l": 29,
+          "r": 166,
+          "w": 137,
+          "h": 44
+        },
+        {
+          "t": 689,
+          "l": 29,
+          "r": 146,
+          "w": 117,
+          "h": 44
+        },
+        {
+          "t": 687,
+          "l": 154,
+          "r": 346,
+          "w": 192,
+          "h": 48
+        }
+      ]
+    }
+  },
+  {
+    "view": "dayoff-saved th-375",
+    "file": "dayoff-saved-th-375.png",
+    "step": "1",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "done,now,ahead,ahead",
+    "mainBtn": {
+      "top": 687,
+      "bottom": 735,
+      "h": 48,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": null,
+    "selects": 1,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกแล้ว",
+      "shown": true
+    },
+    "status": "บันทึกไว้ในเครื่องนี้แล้ว กลับมาทำต่อได้ภายใน 7 วัน",
+    "statusShown": true,
+    "hasPay": false,
+    "clash": null,
+    "focused": "BUTTON.kit-wz-btn",
+    "firstCard": {
+      "bottom": 521,
+      "footTop": 598,
+      "inView": true
+    },
+    "addPupils": null,
+    "invalid": 0,
+    "mainRadius": "14px",
+    "railCellRadius": "0px",
+    "boxEdgeMin": 3.37,
+    "dateBoxes": "23 พ.ย. 2569 | ",
+    "timeBoxes": "10:00 น.",
+    "foot": {
+      "h": 145,
+      "top": 598,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 621,
+          "l": 29,
+          "r": 148,
+          "w": 119,
+          "h": 44
+        },
+        {
+          "t": 689,
+          "l": 29,
+          "r": 146,
+          "w": 117,
+          "h": 44
+        },
+        {
+          "t": 687,
+          "l": 154,
+          "r": 346,
+          "w": 192,
+          "h": 48
+        }
+      ]
+    }
+  },
+  {
+    "view": "late th-375",
+    "file": "late-th-375.png",
+    "step": "1",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "done,now,ahead,ahead",
+    "mainBtn": {
+      "top": 687,
+      "bottom": 735,
+      "h": 48,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": null,
+    "selects": 1,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกไว้ก่อน",
+      "shown": true
+    },
+    "status": "ยังต้องแก้อีก 1 อย่างก่อนไปต่อ",
+    "statusShown": true,
+    "hasPay": false,
+    "clash": null,
+    "focused": "SELECT.kit-wz-box",
+    "firstCard": {
+      "bottom": 521,
+      "footTop": 622,
+      "inView": true
+    },
+    "addPupils": null,
+    "invalid": 1,
+    "mainRadius": "14px",
+    "railCellRadius": "0px",
+    "boxEdgeMin": 3.37,
+    "dateBoxes": "23 พ.ย. 2569 | ",
+    "timeBoxes": "22:00 น.",
+    "foot": {
+      "h": 121,
+      "top": 622,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 633,
+          "l": 29,
+          "r": 166,
+          "w": 137,
+          "h": 44
+        },
+        {
+          "t": 631,
+          "l": 174,
+          "r": 346,
+          "w": 172,
+          "h": 48
+        },
+        {
+          "t": 689,
+          "l": 29,
+          "r": 146,
+          "w": 117,
+          "h": 44
+        },
+        {
+          "t": 687,
+          "l": 154,
+          "r": 346,
+          "w": 192,
+          "h": 48
+        }
+      ]
+    }
+  },
+  {
+    "view": "pasttime th-375",
+    "file": "pasttime-th-375.png",
+    "step": "1",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "done,now,ahead,ahead",
+    "mainBtn": {
+      "top": 687,
+      "bottom": 735,
+      "h": 48,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": null,
+    "selects": 1,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกไว้ก่อน",
+      "shown": true
+    },
+    "status": "ยังต้องแก้อีก 1 อย่างก่อนไปต่อ",
+    "statusShown": true,
+    "hasPay": false,
+    "clash": null,
+    "focused": "SELECT.kit-wz-box",
+    "firstCard": {
+      "bottom": 521,
+      "footTop": 622,
+      "inView": true
+    },
+    "addPupils": null,
+    "invalid": 1,
+    "mainRadius": "14px",
+    "railCellRadius": "0px",
+    "boxEdgeMin": 3.37,
+    "dateBoxes": "20 พ.ย. 2569",
+    "timeBoxes": "06:00 น.",
+    "foot": {
+      "h": 121,
+      "top": 622,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 633,
+          "l": 29,
+          "r": 166,
+          "w": 137,
+          "h": 44
+        },
+        {
+          "t": 631,
+          "l": 174,
+          "r": 346,
+          "w": 172,
+          "h": 48
+        },
+        {
+          "t": 689,
+          "l": 29,
+          "r": 146,
+          "w": 117,
+          "h": 44
+        },
+        {
+          "t": 687,
+          "l": 154,
+          "r": 346,
+          "w": 192,
+          "h": 48
+        }
+      ]
+    }
+  },
+  {
+    "view": "teacher th-375",
+    "file": "teacher-th-375.png",
+    "step": "2",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "done,done,now,ahead",
+    "mainBtn": {
+      "top": 685,
+      "bottom": 735,
+      "h": 50,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": null,
+    "selects": 0,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกไว้ก่อน",
+      "shown": true
+    },
+    "status": "พร้อมไปขั้นถัดไปแล้ว",
+    "statusShown": true,
+    "hasPay": false,
+    "clash": "clear",
+    "focused": "H3.cw-sr",
+    "firstCard": {
+      "bottom": 482,
+      "footTop": 624,
+      "inView": true
+    },
+    "addPupils": null,
+    "invalid": 0,
+    "mainRadius": "14px",
+    "railCellRadius": "0px",
+    "boxEdgeMin": null,
+    "dateBoxes": "",
+    "timeBoxes": "",
+    "foot": {
+      "h": 119,
+      "top": 624,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 633,
+          "l": 29,
+          "r": 166,
+          "w": 137,
+          "h": 44
+        },
+        {
+          "t": 688,
+          "l": 29,
+          "r": 146,
+          "w": 117,
+          "h": 44
+        },
+        {
+          "t": 685,
+          "l": 154,
+          "r": 346,
+          "w": 192,
+          "h": 50
+        }
+      ]
+    }
+  },
+  {
+    "view": "confirm th-375",
+    "file": "confirm-th-375.png",
+    "step": "3",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "done,done,done,now",
+    "mainBtn": {
+      "top": 687,
+      "bottom": 735,
+      "h": 48,
+      "inView": true,
+      "onTop": true
+    },
+    "step0Selects": null,
+    "selects": 0,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": {
+      "text": "บันทึกไว้ก่อน",
+      "shown": true
+    },
+    "status": "ตรวจครบแล้ว กด \"สร้าง⁠คลาส\" ได้เลย",
+    "statusShown": true,
+    "hasPay": true,
+    "clash": "clear",
+    "focused": "H3.cw-sr",
+    "firstCard": null,
+    "addPupils": null,
+    "invalid": 0,
+    "mainRadius": "14px",
+    "railCellRadius": "0px",
+    "boxEdgeMin": null,
+    "dateBoxes": "",
+    "timeBoxes": "",
+    "foot": {
+      "h": 121,
+      "top": 622,
+      "inView": true,
+      "inside": true,
+      "overlap": false,
+      "btns": [
+        {
+          "t": 633,
+          "l": 29,
+          "r": 166,
+          "w": 137,
+          "h": 44
+        },
+        {
+          "t": 689,
+          "l": 29,
+          "r": 146,
+          "w": 117,
+          "h": 44
+        },
+        {
+          "t": 687,
+          "l": 154,
+          "r": 346,
+          "w": 192,
+          "h": 48
+        }
+      ]
+    }
+  },
+  {
+    "view": "done th-375",
+    "file": "done-th-375.png",
+    "step": "3",
+    "lang": "th",
+    "overflowX": false,
+    "railVisible": true,
+    "railStates": "done,done,done,done",
+    "mainBtn": null,
+    "step0Selects": null,
+    "selects": 0,
+    "small": [],
+    "lowContrast": [],
+    "minContrast": 5.29,
+    "minReadingFont": 16,
+    "smallReading": [],
+    "thaiLowBody": [],
+    "saveWords": null,
+    "status": "",
+    "statusShown": false,
+    "hasPay": false,
+    "clash": null,
+    "focused": "H2.kit-wz-done-title",
+    "firstCard": null,
+    "addPupils": {
+      "bottom": 541,
+      "inView": true
+    },
+    "invalid": 0,
+    "mainRadius": null,
+    "railCellRadius": null,
+    "boxEdgeMin": null,
+    "dateBoxes": "",
+    "timeBoxes": "",
+    "foot": null
+  }
+]

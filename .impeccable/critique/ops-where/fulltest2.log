@@ -1,0 +1,45 @@
+
+> algorithmics-thailand@0.0.0 test D:\prototype1\.worktrees\gpt-ops-where\platform
+> vitest run && pnpm --filter @algorithmics/luau --filter @algorithmics/robotics test
+
+
+ RUN  v5.0.2 D:/prototype1/.worktrees/gpt-ops-where/platform
+
+ ❯ scripts/migration/hidden-characters.test.ts (1 test | 1 failed) 969ms
+   ❯ web source has no hidden characters (1)
+     × no zero width space, joiner, non-joiner, word joiner or soft hyphen in apps/web/src 967ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  scripts/migration/hidden-characters.test.ts > web source has no hidden characters > no zero width space, joiner, non-joiner, word joiner or soft hyphen in apps/web/src
+AssertionError: expected [ 'i18n/class-wizard.th.ts:148' ] to deeply equal []
+
+- Expected
++ Received
+
+- []
++ [
++   "i18n/class-wizard.th.ts:148",
++ ]
+
+ ❯ scripts/migration/hidden-characters.test.ts:18:19
+     16|     const found = files.flatMap(file => readFileSync(file, 'utf8').spl…
+     17|       HIDDEN.test(line) ? [`${file.pathname.split('/apps/web/src/')[1]…
+     18|     expect(found).toEqual([]);
+       |                   ^
+     19|   }, 30_000); // reads about 630 files: 1.4 s alone, over the 5 s defa…
+     20| });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 564 passed | 1 skipped (566)
+      Tests  1 failed | 12068 passed | 2 skipped (12071)
+   Start at  08:38:21
+   Duration  241.24s (tests 64%, import 33%, transform 3%, worker 1%)
+
+    Isolate  566 workers spawned · ~437ms startup each (spawn + environment, per file)
+             at least ~34.92s faster with isolate: false — reuses workers across files instead of one per file
+
+ ELIFECYCLE  Test failed. See above for more details.
+exit 1
