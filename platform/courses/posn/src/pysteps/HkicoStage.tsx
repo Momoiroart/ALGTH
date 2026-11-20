@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { DesertStage } from '../blocks/Stage3DSlot.tsx';
 import { SpriteStage } from '../blocks/SpriteStage.tsx';
-import type { BlockRunResult } from '../blocks/program.ts';
+import type { BlockRunResult, StageFrame } from '../blocks/program.ts';
 import type { BlockProgram } from '../blocks/run.ts';
 import { stage3dOf, worldOf } from '../blocks/world.ts';
 import { shown } from '../blocks/scratch3d.ts';
@@ -21,7 +21,14 @@ export interface IslandReplay {
 
 /** Only receives public Learn programs or an explicitly opened, authorized replay.
  * No answer, goal, check callback or independent playback clock belongs here. */
-export function HkicoStage({ lesson, locale, replay }: { lesson: string; locale: Locale; replay?: IslandReplay }) {
+/** Before any replay the stage shows the empty desert with the sprite home at the centre (x 0, y 0, facing right):
+ * no program, no answer, nothing of the step. */
+const home: StageFrame = { sprite: { x: 0, y: 0, direction: 90, saying: '' }, strokes: [], walks: [] };
+
+/** `bare` (C2, Owner 20 Nov): inside the lesson's stage zone the game is the whole zone. No heading or story text over it
+ * (the story is Pong's line in the stage foot), the desert shows before a replay too, and the readings are one slim row
+ * under the picture, inside the frame, never over it. Without `bare` (the stacked phone/card flow) it is unchanged. */
+export function HkicoStage({ lesson, locale, replay, bare }: { lesson: string; locale: Locale; replay?: IslandReplay; bare?: boolean }) {
   // C4: a 'board' island (Blockly) has no sprite to draw; its runner is the board, so it never runs or draws a stage here.
   const found = hkicoIsland(lesson);
   const island = found?.mechanic === 'board' ? undefined : found;
@@ -50,6 +57,20 @@ export function HkicoStage({ lesson, locale, replay }: { lesson: string; locale:
   const ended = !!frame && replay!.steps[replay!.at].line === 0;
   // C3: only a lesson with a 3D world (sc1-l1, and sc1-l2 from Q5) gets the desert; the others keep their own 2D world, as their code steps do.
   const Stage = stage3dOf(lesson) ? DesertStage : SpriteStage;
+  if (bare) {
+    const reading = frame && <dl className="hkico-bare-reading" lang={locale}>
+      <div><dt>{t.position}</dt><dd translate="no">x: {shown(frame.sprite.x)}, y: {shown(frame.sprite.y)}</dd></div>
+      {island.mechanic !== 'coordinates' && <div><dt>{t.direction}</dt><dd translate="no">{shown(frame.sprite.direction)}</dd></div>}
+      {previous && <div><dt>{t.change}</dt><dd translate="no">x: {shown(frame.sprite.x - previous.sprite.x)}, y: {shown(frame.sprite.y - previous.sprite.y)}</dd></div>}
+    </dl>;
+    return <div className="hkico-bare" data-fit="" aria-label={island.title[locale]} data-mechanic={island.mechanic} data-replay={frame ? '' : undefined}>
+      <div className="hkico-bare-game">
+        <Stage run={frame ?? home} label={island.title[locale]} world={worldOf(lesson)} locale={locale} ended={ended} vars={frame ? replay?.steps?.[replay.at]?.vars : undefined}/>
+      </div>
+      {reading}
+      {replay && !frame && <p className="trace-sr" role="status">{supplied || current ? t.unavailable : t.loading}</p>}
+    </div>;
+  }
   return <section className="hkico-island" aria-label={island.title[locale]} data-mechanic={island.mechanic}>
     <h3>{island.title[locale]}</h3>
     <p>{replay ? island.mission[locale] : island.locked[locale]}</p>

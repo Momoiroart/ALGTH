@@ -8,14 +8,13 @@ const css = readFileSync(new URL('./lessonFlow.css', import.meta.url), 'utf8').r
 
 describe('the stage keeps its whole canvas for the picture', () => {
   it('the flow scene has no say line inside it; the foot opens with it', () => {
-    const scene = player.slice(player.indexOf('const flowScene = ('), player.indexOf('const flowSay ='));
+    const scene = player.slice(player.indexOf('const flowScene = ('), player.indexOf('const stageGame = lookup'));
     expect(scene.length).toBeGreaterThan(0);
     expect(scene).not.toMatch(/py-say/);
     const foot = player.slice(player.indexOf('<StageFrame label={f.stageZone}'), player.indexOf('</StageFrame>'));
-    // P2: with the game in the stage Pong says every line in the game, Check reactions too (Relief 14 Nov P2 #2).
-    const say = '{!island && !gameOn && flowSay}';
-    expect(foot.indexOf(say)).toBeGreaterThan(-1);
-    expect(foot.indexOf(say)).toBeLessThan(foot.indexOf('<div className="lf-result">'));
+    // C2 T2 (Owner 20 Nov): Pong face card opens the foot with hints, reactions and step ticks
+    expect(foot.indexOf('{pongCard}')).toBeGreaterThan(-1);
+    expect(foot.indexOf('{pongCard}')).toBeLessThan(foot.indexOf('<div className="lf-result">'));
   });
 
   it('keeps the lookup game mounted on every step, hidden where the scene acts, so its round and coins wait (Relief 14 Nov P2 #6)', () => {

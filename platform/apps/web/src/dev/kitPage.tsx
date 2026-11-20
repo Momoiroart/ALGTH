@@ -11,17 +11,17 @@ import '@fontsource/sarabun/thai-400.css';
 import '@fontsource/sarabun/thai-700.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
 import {
-  ArrowLeft, ArrowRight, CalendarDays, Check, CircleAlert, CircleCheck, Copy, Eye, EyeOff, Flame, GraduationCap, Hourglass, Lightbulb, Lock, MapPin,
+  ArrowLeft, ArrowRight, CalendarDays, Check, CircleAlert, CircleCheck, Copy, Eye, EyeOff, Flame, GraduationCap, Hourglass, Lightbulb, Lock, MapPin, Maximize2, X,
   Minus, Pencil, Play, Plus, RotateCcw, Save, StepBack, StepForward, Sun, TriangleAlert, UserPlus, UserRound, Users, Wallet,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
   CourseCard, DetailRow, PupilRow, SectionCard, StatusBand,
-  ActionDock, ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, CodeField, CodeLines, Confirmation, DateField, DockButton, DoorChoice, FaceCard,
+  ActionDock, ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, CodeField, CodeLines, Confirmation, DateField, DockButton, DoorChoice, FaceCard, FocusToggle,
   IslandBadge, IslandSceneFrame, LessonSkeleton, LessonStepper, LessonTopBar, LookupGame, MapFrame, MapStop, MapTrail, MeetingList, ModeCard, NumberField,
   OrbitalLoader, PauseMotionButton, PayPreview, PlaceCard, PlaceCardRow, SaveState, SelectField, SetOffBar, ShowPasswordButton, SideTray,
   SignInField, StageFrame, SandBoatScene, StageLoading, StepRail, SummaryPanel, TaskCard, TextField, TimeField, VariableWatch, WizardButton,
-  WizardFrame, WizardNav, YouAreHere, formatElapsed, formatKitTime, stopAlign, useGuideReaction, useShortStops,
+  WizardFrame, WizardNav, YouAreHere, ZoomViewer, formatElapsed, formatKitTime, stopAlign, useGuideReaction, useShortStops,
 } from '@algorithmics/ui';
 import type { FaceMood, KickerTone, LessonStep, LookupReact, MapPoint, MapStopState, SaveStatus, ScheduleMode, StepState, TaskPartKind, WizardStep } from '@algorithmics/ui';
 import { PONG_PORTRAIT } from '@algorithmics/posn/expedition';
@@ -57,6 +57,7 @@ const learnedFrom: Record<PieceId, readonly string[]> = {
   p1d: ['ds-skeuomorphic-toolbar'],
   p1e: ['P1-mock-t1-lesson', 'ds-rubber-duck'],
   p1f: ['ds-achievement-unlocked'],
+  p1g: ['plan:20nov'],
   p1ba: ['P1-mock-t1-lesson', 'ds-agent-at-work'],
   p1bb: ['rb-lattice-loader', 'rb-noise'],
   p1bc: ['P1-mock-t1-lesson'],
@@ -74,7 +75,7 @@ const learnedFrom: Record<PieceId, readonly string[]> = {
 };
 const groups: { id: keyof KitCopy['groups']; pieces: readonly PieceId[] }[] = [
   { id: 's', pieces: ['s1', 's2', 's3', 's4', 's5', 's6'] },
-  { id: 'p1', pieces: ['p1a', 'p1b', 'p1c', 'p1d', 'p1e', 'p1f'] },
+  { id: 'p1', pieces: ['p1a', 'p1b', 'p1c', 'p1d', 'p1e', 'p1f', 'p1g'] },
   { id: 'p1b', pieces: ['p1ba', 'p1bb', 'p1bc'] },
   { id: 'p2', pieces: ['p2a'] },
   { id: 'map', pieces: ['mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf'] },
@@ -84,7 +85,7 @@ const groups: { id: keyof KitCopy['groups']; pieces: readonly PieceId[] }[] = [
 const staffGroups: ReadonlySet<keyof KitCopy['groups']> = new Set(['p4']);
 const moodPose: Record<FaceMood, Pose> = { idle: 'idle', look: 'look', right: 'fits', wrong: 'retreat' };
 // Pieces that need the full row (they are page-wide in the app); their pictures sit underneath.
-const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1ba', 'p1bb', 'p1bc', 'p2a', 'mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf', 'p4a', 'p4b', 'p4c', 'p4d', 'p4g', 'p4i', 'p4j', 'p4k', 'p4l', 'p4m', 'p4o']);
+const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1g', 'p1ba', 'p1bb', 'p1bc', 'p2a', 'mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf', 'p4a', 'p4b', 'p4c', 'p4d', 'p4g', 'p4i', 'p4j', 'p4k', 'p4l', 'p4m', 'p4o']);
 const iconSize = 20;
 const stroke = 2.25;
 
@@ -241,6 +242,25 @@ function StageDemo({ t }: { t: KitCopy }) {
       <DockButton onClick={() => setLoading(value => !value)}>{loading ? t.demo.stopLoading : t.demo.loadStage}</DockButton>
       <DockButton onClick={() => react('right')}>{t.demo.rightButton}</DockButton>
       <DockButton onClick={() => react('wrong')}>{t.demo.wrongButton}</DockButton>
+    </div>
+  </div>;
+}
+
+function FocusZoomDemo() {
+  const [focused, setFocused] = useState(false);
+  return <div style={{ display: 'grid', gap: 16 }}>
+    <div>
+      <FocusToggle focused={focused} onToggle={() => setFocused(f => !f)} focusLabel="Focus" showGameLabel="Show game"
+        focusIcon={<EyeOff size={18} strokeWidth={2.25} />} showGameIcon={<Eye size={18} strokeWidth={2.25} />} />
+      <span style={{ marginInlineStart: 12, fontSize: 16, color: 'var(--color-muted)' }}>{focused ? 'Stage hidden (focus active)' : 'Stage shown'}</span>
+    </div>
+    <div style={{ maxWidth: 360 }}>
+      <ZoomViewer zoomLabel="Zoom" closeLabel="Close" title="Demo picture"
+        zoomIcon={<Maximize2 size={16} strokeWidth={2.25} />} closeIcon={<X size={20} strokeWidth={2.25} />}>
+        <div style={{ height: 160, background: 'var(--island-desert-soft)', borderRadius: 12, display: 'grid', placeItems: 'center', color: 'var(--color-ink)' }}>
+          <p style={{ margin: 0, fontWeight: 700 }}>Tap to zoom this picture</p>
+        </div>
+      </ZoomViewer>
     </div>
   </div>;
 }
@@ -805,6 +825,7 @@ function demoFor(id: PieceId, t: KitCopy, lang: 'en' | 'th', paused: boolean, se
     case 'p1d': return <DockDemo t={t} />;
     case 'p1e': return <StageDemo t={t} />;
     case 'p1f': return <TrayDemo t={t} />;
+    case 'p1g': return <FocusZoomDemo />;
     case 'p1ba': return <div className="kp-skeleton-box"><LessonSkeleton label={t.demo.workspace}
       titles={{ trace: t.demo.code, task: t.demo.task, stage: t.demo.stage }}
       loading={{ trace: t.demo.loadingCode, task: t.demo.loadingTask, stage: t.demo.loadingStage }} /></div>;

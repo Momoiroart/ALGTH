@@ -174,9 +174,13 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
 .kit-workspace-zone[data-zone=trace] .kit-zone-body { max-height: min(60dvh, 520px); }
 /* No program on this step: the phone order is task, stage. */
 .kit-workspace[data-no-trace] { grid-template-areas: "task" "stage"; }
+.kit-workspace[data-focused] { grid-template-areas: "trace" "task"; }
+.kit-workspace[data-focused][data-no-trace] { grid-template-areas: "task"; }
 @media (min-width: 1024px) {
   .kit-workspace { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-areas: "trace task" "stage stage"; }
   .kit-workspace[data-no-trace] { grid-template-areas: "task stage"; }
+  .kit-workspace[data-focused] { grid-template-areas: "trace task"; }
+  .kit-workspace[data-focused][data-no-trace] { grid-template-columns: minmax(0, 1fr); grid-template-areas: "task"; }
 }
 /* From 1280 the three zones stand side by side under the top bar. Each zone is as tall as its content, up to the screen's
    height, and scrolls on its own past that (Relief 14 Nov P1 #5: zones stretched to the screen stood ~280 px empty at
@@ -185,6 +189,10 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
   .kit-workspace { grid-template-columns: minmax(300px, 1fr) minmax(360px, 1.15fr) minmax(320px, 1fr); grid-template-areas: "trace task stage"; align-items: start; height: calc(100dvh - var(--kit-topbar-height, 56px)); min-height: 560px; }
   .kit-workspace[data-wide-trace] { grid-template-columns: minmax(440px, 1.45fr) minmax(340px, 1fr) minmax(300px, .9fr); }
   .kit-workspace[data-no-trace] { grid-template-columns: minmax(400px, 1fr) minmax(360px, 1.1fr); grid-template-areas: "task stage"; }
+  /* Focus mode (C2, Owner 20 Nov): the game stage is hidden, so trace + task (or task alone) fill the screen. */
+  .kit-workspace[data-focused] { grid-template-columns: minmax(360px, 1fr) minmax(420px, 1.2fr); grid-template-areas: "trace task"; }
+  .kit-workspace[data-focused][data-wide-trace] { grid-template-columns: minmax(480px, 1.35fr) minmax(380px, 1fr); }
+  .kit-workspace[data-focused][data-no-trace] { grid-template-columns: minmax(0, 920px); grid-template-areas: "task"; justify-content: center; }
   .kit-workspace-zone { max-height: 100%; }
   .kit-workspace-zone[data-zone=trace] .kit-zone-body { max-height: none; }
   .kit-workspace-zone > .kit-zone { flex: 0 1 auto; }

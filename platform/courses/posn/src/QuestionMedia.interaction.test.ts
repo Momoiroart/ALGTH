@@ -111,7 +111,7 @@ describe('full-test navigation (synthetic handlers only)', () => {
     await mountLesson(fullTest, { onComplete, onCheckStep });
     expect(page.body.textContent).toContain(pyCopy.en.test.reference);
     expect(page.body.textContent).toContain(pyCopy.en.test.stageNote);
-    expect(page.body.textContent).toContain(pyCopy.en.test.doneWhen);
+    // Owner 20 Nov (rule 18): 4-part card (doneWhen) dropped; content + hint only
     expect(find(el => el.getAttribute('class') === 'trek-card')).toBeNull();
     expect(find(el => el.getAttribute('class') === 'trek-dot' && el.getAttribute('data-leg') === 'ahead')).toBeNull();
     for (let i = 0; i < fullTest.steps.length; i++) await click('hkico-next-task');

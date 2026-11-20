@@ -21,6 +21,7 @@ export const kitEn = {
     p1d: { name: 'P1-d · Action bar', what: 'One bar of big buttons under the task. The main button is filled; a press squeezes it and it springs back.' },
     p1e: { name: 'P1-e · Stage frame and guide', what: 'The stage keeps its size while it loads; the guide card sits beside it and reacts.' },
     p1f: { name: 'P1-f · Side tray', what: 'A tray slides in from the side for a reward or a hint, and never covers the work.' },
+    p1g: { name: 'P1-g · Focus and Zoom', what: 'Focus hides the game zone so text and choices fill the page, with a clear way back. Tapping a picture or code block opens a full-screen zoom viewer; Esc or Close returns focus.' },
     p1ba: { name: 'P1-B a · Lesson skeleton', what: 'The real three-zone frame with shimmer bars inside: a 1500 ms sweep, then a 400 ms rest. Nothing moves when the lesson lands.' },
     p1bb: { name: 'P1-B b · Stage loading', what: 'The loader over the still island scene. The waiting toy comes only after 1200 ms. Calm: no toy, a tip card with a Next tip button.' },
      p1bc: { name: 'P1-B c · Desert sand-boat scene', what: 'Pong rides a sand boat across our own desert dunes behind the loader, until the 3D desert has him. Calm and reduced motion: the boat stands still at the left third.' },

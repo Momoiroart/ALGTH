@@ -28,6 +28,8 @@ export interface StatusBandProps {
   steps: readonly BandStep[];
   /** "1 thing left" / "All done"; shown over the next button. */
   left?: string;
+  /** Tone of the left line: amber 'todo' (default) or green 'done' (GPT REQUEST 20:53). */
+  leftTone?: 'todo' | 'done';
   /** The ONE main action of the page: a WizardButton (primary, big). */
   next?: ReactNode;
   /** The tick drawn in a done cell and the mark in a to-do cell. */
@@ -36,7 +38,7 @@ export interface StatusBandProps {
 }
 /** The class's parts in one row (tick or amber mark, name, sub line) and one next button. Phones: 2 x 2 and a full-width
  *  button under them. */
-export function StatusBand({ label, steps, left, next, doneIcon, todoIcon }: StatusBandProps) {
+export function StatusBand({ label, steps, left, leftTone, next, doneIcon, todoIcon }: StatusBandProps) {
   return <section className="kit-cp-band" aria-label={label}>
     <ol className="kit-cp-band-steps">
       {steps.map((step) => <li key={step.key} className="kit-cp-band-step" data-state={step.state}>
@@ -48,7 +50,7 @@ export function StatusBand({ label, steps, left, next, doneIcon, todoIcon }: Sta
       </li>)}
     </ol>
     {(left || next) && <div className="kit-cp-band-next">
-      {left && <p className="kit-cp-band-left">{left}</p>}
+      {left && <p className="kit-cp-band-left" data-tone={leftTone}>{left}</p>}
       {next}
     </div>}
   </section>;
