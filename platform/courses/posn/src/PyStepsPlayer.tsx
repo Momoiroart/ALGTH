@@ -1440,10 +1440,15 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     ? <LookupGame key={lesson.id} hidden={!gameOn} rounds={logbookRounds(locale, examOpen)} copy={logbookCopy(locale)} sprite={pongSprite}
       react={stageReact(verdict, lastCheck, say, shownTone)} reactLines={[t.sayRight, sayWrong, t.sayShown]}/> : null;
   // C2 T2 (Owner 20 Nov): Pong face card everywhere (small hints, right/wrong face, tick/cross per step).
-  const pongFaceMood = verdict?.correct ? 'right' as const : verdict ? 'wrong' as const : ready ? 'look' as const : 'idle' as const;
+  const pongFaceMood = verdict?.correct ? 'right' as const : verdict ? 'wrong' as const
+    : scored && lockedNow ? (lockedNow.correct === true ? 'right' as const : lockedNow.correct === false ? 'wrong' as const : 'idle' as const)
+    : ready ? 'look' as const : 'idle' as const;
   const pongTicks = lesson.steps.map((s, i) => {
     const a = saved.answers[s.id];
-    const state: 'right' | 'wrong' | 'open' = a?.correct ? 'right' : a ? 'wrong' : 'open';
+    const lock = scored ? locked.get(i + 1) : undefined;
+    const state: 'right' | 'wrong' | 'open' = scored
+      ? (lock ? (lock.correct === true ? 'right' : lock.correct === false ? 'wrong' : 'open') : 'open')
+      : (a?.correct ? 'right' : a ? 'wrong' : 'open');
     const label = fill(state === 'right' ? f.pongStepRight : state === 'wrong' ? f.pongStepWrong : f.pongStepOpen, { n: i + 1 });
     return { state, label };
   });
