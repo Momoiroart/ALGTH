@@ -1,0 +1,380 @@
+{
+ "zoom": 1,
+ "facts": {
+  "p4a-1": {
+   "height": 1182,
+   "targets": 8,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.29,
+    "need": 4.5,
+    "text": "ตรวจแล้วสร้าง",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0,
+   "tagRef": 14.45
+  },
+  "p4a-2": {
+   "height": 1454,
+   "targets": 19,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.29,
+    "need": 4.5,
+    "text": "ตรวจแล้วสร้าง",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4a-2-missing": {
+   "height": 1512,
+   "targets": 19,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.29,
+    "need": 4.5,
+    "text": "ตรวจแล้วสร้าง",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4a-3": {
+   "height": 982,
+   "targets": 7,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.29,
+    "need": 4.5,
+    "text": "ตรวจแล้วสร้าง",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4a-3-clash": {
+   "height": 1164,
+   "targets": 8,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.29,
+    "need": 4.5,
+    "text": "ตรวจแล้วสร้าง",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4a-4": {
+   "height": 1578,
+   "targets": 11,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.29,
+    "need": 4.5,
+    "text": "ใครสอน",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4a-4-busy": {
+   "height": 1578,
+   "targets": 11,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.75,
+    "need": 4.5,
+    "text": "ตรวจแล้วสร้าง",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 4,
+   "railRead": 4,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0,
+   "busyCheck": {
+    "railLive": 0,
+    "footerLive": 0,
+    "status": "กำลังสร้างคลาส…",
+    "bodyInert": true,
+    "focus": "กำลังสร้างคลาส…"
+   },
+   "stillBusy": 2
+  },
+  "p4a-done": {
+   "height": 959,
+   "targets": 3,
+   "under": [],
+   "worstContrast": {
+    "ratio": 7.93,
+    "need": 4.5,
+    "text": "ของเรา",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0,
+   "focused": "kit-wz-done-title"
+  },
+  "p4b": {
+   "height": 1054,
+   "targets": 13,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.29,
+    "need": 4.5,
+    "text": "เลือกทุกวันที่มีเรียน",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4c": {
+   "height": 904,
+   "targets": 4,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.75,
+    "need": 4.5,
+    "text": "เลือกวันที่ เวลาเริ่ม และเรียนนานเท่าไร",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4d": {
+   "height": 793,
+   "targets": 5,
+   "under": [],
+   "worstContrast": {
+    "ratio": 6.55,
+    "need": 4.5,
+    "text": "ขั้นที่ 2 กรอกครบแล้ว",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4e": {
+   "height": 717,
+   "targets": 5,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.75,
+    "need": 4.5,
+    "text": "คอร์ส",
+    "size": 14
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4f": {
+   "height": 546,
+   "targets": 1,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.75,
+    "need": 4.5,
+    "text": "ตัวเลขตัวอย่าง",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4g": {
+   "height": 882,
+   "targets": 3,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.29,
+    "need": 4.5,
+    "text": "แสดงเฉพาะครูที่สอนคอร์สนี้",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0,
+   "clashRoleOnLoad": null
+  },
+  "p4h": {
+   "height": 656,
+   "targets": 3,
+   "under": [],
+   "worstContrast": {
+    "ratio": 7.93,
+    "need": 4.5,
+    "text": "ของเรา",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4i": {
+   "height": 1010,
+   "targets": 6,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.29,
+    "need": 4.5,
+    "text": "ระบบสร้างรหัสนี้ให้ ครูใช้รหัสนี้หาคลาส",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4j": {
+   "height": 1469,
+   "targets": 6,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.29,
+    "need": 4.5,
+    "text": "ได้ตั้งแต่ 1 ถึง 40 ครั้ง",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 3
+  },
+  "p4i-empty-copied": {
+   "height": 1078,
+   "targets": 6,
+   "under": [],
+   "worstContrast": {
+    "ratio": 5.29,
+    "need": 4.5,
+    "text": "ระบบสร้างรหัสนี้ให้ ครูใช้รหัสนี้หาคลาส",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0,
+   "said": "คัดลอกรหัสคลาสแล้ว",
+   "dateShown": "15 พ.ย. 2569",
+   "nameInvalid": "true"
+  },
+  "p4f-missing": {
+   "height": 474,
+   "targets": 1,
+   "under": [],
+   "worstContrast": {
+    "ratio": 6.38,
+    "need": 4.5,
+    "text": "ยังไม่มีกฎค่าสอนของครู A สำหรับคอร์สนี้ ",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  },
+  "p4d-missing": {
+   "height": 793,
+   "targets": 5,
+   "under": [],
+   "worstContrast": {
+    "ratio": 6.72,
+    "need": 4.5,
+    "text": "เลือกอย่างน้อยหนึ่งวัน",
+    "size": 16
+   },
+   "small": [],
+   "railWords": 0,
+   "railRead": 0,
+   "tall": [],
+   "narrow": [],
+   "overflowX": 0,
+   "selects": 0
+  }
+ },
+ "errors": []
+}

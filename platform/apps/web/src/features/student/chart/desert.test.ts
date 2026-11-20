@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { atlasPositions, GROUP_SCALE, unitPositions } from './model';
 import { DESERT_MODELS, desertCoursePlace, desertPlace, isDesertCourse, isDesertModel } from './desertPlaces';
 import { DESERT_FLAGS, desertLook } from './islandLooks';
-import { courseUnits } from './CourseChart';
+import { courseRank, courseUnits } from './CourseChart';
 import type { CourseMap, MapLesson } from '../courseMapModel';
 
 // C10b (Owner 10 Nov 07:00, 15c-36a): only HKICO crosses the desert, and the all-courses map puts its courses on one island.
@@ -57,10 +57,18 @@ describe('the all-courses map', () => {
     const courses = [{ id: 'c1', slug: 'posn' }, { id: 'c2', slug: 'hkico-scratch' }, { id: 'c3', slug: 'hkico-blockly' }, { id: 'c4', slug: 'hkico-python' }] as CourseMap['courses'];
     const lesson = (id: string, courseId: string, state: MapLesson['state']) => ({ id, slug: id, moduleId: `m-${courseId}`, courseId, state, sortOrder: 0, title: { en: id } }) as MapLesson;
     const units = courseUnits(courses, [lesson('a', 'c2', 'completed'), lesson('b', 'c3', 'current'), lesson('c', 'c4', 'locked')]);
-    expect(units.map(unit => [unit.group, unit.ground])).toEqual([[undefined, undefined], ['hkico', 'sand'], ['hkico', 'sand'], ['hkico', 'sand']]);
-    expect(units.slice(1).map(unit => unit.cluster)).toEqual([['camp'], ['oasis'], ['workshop']]);
-    expect(units[1]!.flag).toBe(DESERT_FLAGS.done); expect(units[2]!.flag).toBe(DESERT_FLAGS.current); expect(units[3]!.flag).toBe(DESERT_FLAGS.ahead);
-    expect(new Set(unitPositions(units).slice(1).map(spot => spot.slot)).size).toBe(1);
+    // The Owner's order (rule 2): HKICO first (Python, Blockly, Scratch), then POSN.
+    expect(units.map(unit => unit.id)).toEqual(['c4', 'c3', 'c2', 'c1']);
+    expect(units.map(unit => [unit.group, unit.ground])).toEqual([['hkico', 'sand'], ['hkico', 'sand'], ['hkico', 'sand'], [undefined, undefined]]);
+    expect(units.slice(0, 3).map(unit => unit.cluster)).toEqual([['workshop'], ['oasis'], ['camp']]);
+    expect(units[0]!.flag).toBe(DESERT_FLAGS.ahead); expect(units[1]!.flag).toBe(DESERT_FLAGS.current); expect(units[2]!.flag).toBe(DESERT_FLAGS.done);
+    expect(new Set(unitPositions(units).slice(0, 3).map(spot => spot.slot)).size).toBe(1);
+  });
+  it('stands the courses in the Owner\'s order: HKICO, fastx POSN, POSN, Luau, others, robotics last', () => {
+    const slugs = ['robotics-1', 'luau', 'other-course', 'posn', 'posn-python', 'hkico-scratch', 'hkico-set67', 'hkico-blockly', 'hkico-python'];
+    const courses = slugs.map(slug => ({ id: slug, slug })) as CourseMap['courses'];
+    expect(courseUnits(courses, []).map(unit => unit.id)).toEqual(['hkico-python', 'hkico-blockly', 'hkico-scratch', 'hkico-set67', 'posn-python', 'posn', 'luau', 'other-course', 'robotics-1']);
+    expect(courseRank('HKICO-Python')).toBe(0);
   });
 });
 

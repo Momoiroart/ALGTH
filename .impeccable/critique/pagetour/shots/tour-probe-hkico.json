@@ -1,0 +1,390 @@
+[
+  {
+    "size": "768x1024",
+    "lang": "th",
+    "case": "wheel",
+    "tourAtWheel": true,
+    "yAfterWheel": 480,
+    "yLater": 480,
+    "moved": false,
+    "tourLater": true,
+    "openedLate": false,
+    "busy": [
+      1211
+    ]
+  },
+  {
+    "size": "768x1024",
+    "lang": "th",
+    "case": "still",
+    "tour": true,
+    "count": "ขั้นที่ 1 จาก 2",
+    "y": 0,
+    "busy": [
+      1691
+    ]
+  },
+  {
+    "size": "768x1024",
+    "lang": "th",
+    "case": "touch",
+    "autoBefore": true,
+    "help": "48x48",
+    "tour": true,
+    "count": "ขั้นที่ 1 จาก 2"
+  },
+  {
+    "size": "768x1024",
+    "lang": "th",
+    "case": "keys",
+    "auto": true,
+    "focus": "ถัดไป",
+    "afterEnter": "ขั้นที่ 2 จาก 2",
+    "afterEscape": false,
+    "focusAfter": "ข้ามไปยังเนื้อหาAlgorith"
+  },
+  {
+    "size": "768x1024",
+    "lang": "en",
+    "case": "wheel",
+    "tourAtWheel": false,
+    "yAfterWheel": 0,
+    "yLater": 0,
+    "moved": false,
+    "tourLater": false,
+    "openedLate": false,
+    "busy": [
+      1762
+    ]
+  },
+  {
+    "size": "768x1024",
+    "lang": "en",
+    "case": "still",
+    "tour": true,
+    "count": "Step 1 of 2",
+    "y": 0,
+    "busy": [
+      1762
+    ]
+  },
+  {
+    "size": "768x1024",
+    "lang": "en",
+    "case": "touch",
+    "autoBefore": true,
+    "help": "48x48",
+    "tour": true,
+    "count": "Step 1 of 2"
+  },
+  {
+    "size": "768x1024",
+    "lang": "en",
+    "case": "keys",
+    "auto": true,
+    "focus": "Next",
+    "afterEnter": "Step 2 of 2",
+    "afterEscape": false,
+    "focusAfter": "Skip to contentAlgorithm"
+  },
+  {
+    "size": "390x844",
+    "lang": "th",
+    "case": "wheel",
+    "tourAtWheel": true,
+    "yAfterWheel": 0,
+    "yLater": 0,
+    "moved": false,
+    "tourLater": true,
+    "openedLate": false,
+    "busy": [
+      2546
+    ]
+  },
+  {
+    "size": "390x844",
+    "lang": "th",
+    "case": "still",
+    "tour": true,
+    "count": "ขั้นที่ 1 จาก 2",
+    "y": 0,
+    "busy": [
+      2546
+    ]
+  },
+  {
+    "size": "390x844",
+    "lang": "th",
+    "case": "touch",
+    "autoBefore": true,
+    "help": "48x48",
+    "tour": true,
+    "count": "ขั้นที่ 1 จาก 2"
+  },
+  {
+    "size": "390x844",
+    "lang": "th",
+    "case": "keys",
+    "auto": true,
+    "focus": "ถัดไป",
+    "afterEnter": "ขั้นที่ 2 จาก 2",
+    "afterEscape": false,
+    "focusAfter": "ข้ามไปยังเนื้อหาAlgorith"
+  },
+  {
+    "size": "390x844",
+    "lang": "en",
+    "case": "wheel",
+    "tourAtWheel": true,
+    "yAfterWheel": 0,
+    "yLater": 0,
+    "moved": false,
+    "tourLater": true,
+    "openedLate": false,
+    "busy": [
+      2560
+    ]
+  },
+  {
+    "size": "390x844",
+    "lang": "en",
+    "case": "still",
+    "tour": true,
+    "count": "Step 1 of 2",
+    "y": 0,
+    "busy": [
+      2560
+    ]
+  },
+  {
+    "size": "390x844",
+    "lang": "en",
+    "case": "touch",
+    "autoBefore": true,
+    "help": "48x48",
+    "tour": true,
+    "count": "Step 1 of 2"
+  },
+  {
+    "size": "390x844",
+    "lang": "en",
+    "case": "keys",
+    "auto": true,
+    "focus": "Next",
+    "afterEnter": "Step 2 of 2",
+    "afterEscape": false,
+    "focusAfter": "Skip to contentAlgorithm"
+  },
+  {
+    "size": "375x812",
+    "lang": "th",
+    "case": "wheel",
+    "tourAtWheel": true,
+    "yAfterWheel": 0,
+    "yLater": 0,
+    "moved": false,
+    "tourLater": true,
+    "openedLate": false,
+    "busy": [
+      2546
+    ]
+  },
+  {
+    "size": "375x812",
+    "lang": "th",
+    "case": "still",
+    "tour": true,
+    "count": "ขั้นที่ 1 จาก 2",
+    "y": 0,
+    "busy": [
+      2546
+    ]
+  },
+  {
+    "size": "375x812",
+    "lang": "th",
+    "case": "touch",
+    "autoBefore": true,
+    "help": "48x48",
+    "tour": true,
+    "count": "ขั้นที่ 1 จาก 2"
+  },
+  {
+    "size": "375x812",
+    "lang": "th",
+    "case": "keys",
+    "auto": true,
+    "focus": "ถัดไป",
+    "afterEnter": "ขั้นที่ 2 จาก 2",
+    "afterEscape": false,
+    "focusAfter": "ข้ามไปยังเนื้อหาAlgorith"
+  },
+  {
+    "size": "375x812",
+    "lang": "en",
+    "case": "wheel",
+    "tourAtWheel": true,
+    "yAfterWheel": 0,
+    "yLater": 0,
+    "moved": false,
+    "tourLater": true,
+    "openedLate": false,
+    "busy": [
+      2560
+    ]
+  },
+  {
+    "size": "375x812",
+    "lang": "en",
+    "case": "still",
+    "tour": true,
+    "count": "Step 1 of 2",
+    "y": 0,
+    "busy": [
+      2560
+    ]
+  },
+  {
+    "size": "375x812",
+    "lang": "en",
+    "case": "touch",
+    "autoBefore": true,
+    "help": "48x48",
+    "tour": true,
+    "count": "Step 1 of 2"
+  },
+  {
+    "size": "375x812",
+    "lang": "en",
+    "case": "keys",
+    "auto": true,
+    "focus": "Next",
+    "afterEnter": "Step 2 of 2",
+    "afterEscape": false,
+    "focusAfter": "Skip to contentAlgorithm"
+  },
+  {
+    "size": "1366x768",
+    "lang": "th",
+    "case": "wheel",
+    "tourAtWheel": false,
+    "yAfterWheel": 480,
+    "yLater": 480,
+    "moved": false,
+    "tourLater": false,
+    "openedLate": false,
+    "busy": []
+  },
+  {
+    "size": "1366x768",
+    "lang": "th",
+    "case": "still",
+    "tour": true,
+    "count": "ขั้นที่ 1 จาก 2",
+    "y": 0,
+    "busy": []
+  },
+  {
+    "size": "1366x768",
+    "lang": "th",
+    "case": "keys",
+    "auto": true,
+    "focus": "ถัดไป",
+    "afterEnter": "ขั้นที่ 2 จาก 2",
+    "afterEscape": false,
+    "focusAfter": "ข้ามไปยังเนื้อหาAlgorith"
+  },
+  {
+    "size": "1366x768",
+    "lang": "en",
+    "case": "wheel",
+    "tourAtWheel": false,
+    "yAfterWheel": 480,
+    "yLater": 480,
+    "moved": false,
+    "tourLater": false,
+    "openedLate": false,
+    "busy": []
+  },
+  {
+    "size": "1366x768",
+    "lang": "en",
+    "case": "still",
+    "tour": true,
+    "count": "Step 1 of 2",
+    "y": 0,
+    "busy": []
+  },
+  {
+    "size": "1366x768",
+    "lang": "en",
+    "case": "keys",
+    "auto": true,
+    "focus": "Next",
+    "afterEnter": "Step 2 of 2",
+    "afterEscape": false,
+    "focusAfter": "Skip to contentAlgorithm"
+  },
+  {
+    "size": "1920x1080",
+    "lang": "th",
+    "case": "wheel",
+    "tourAtWheel": false,
+    "yAfterWheel": 436,
+    "yLater": 436,
+    "moved": false,
+    "tourLater": false,
+    "openedLate": false,
+    "busy": []
+  },
+  {
+    "size": "1920x1080",
+    "lang": "th",
+    "case": "still",
+    "tour": true,
+    "count": "ขั้นที่ 1 จาก 2",
+    "y": 0,
+    "busy": []
+  },
+  {
+    "size": "1920x1080",
+    "lang": "th",
+    "case": "keys",
+    "auto": true,
+    "focus": "ถัดไป",
+    "afterEnter": "ขั้นที่ 2 จาก 2",
+    "afterEscape": false,
+    "focusAfter": "ข้ามไปยังเนื้อหาAlgorith"
+  },
+  {
+    "size": "1920x1080",
+    "lang": "en",
+    "case": "wheel",
+    "tourAtWheel": false,
+    "yAfterWheel": 480,
+    "yLater": 480,
+    "moved": false,
+    "tourLater": false,
+    "openedLate": false,
+    "busy": []
+  },
+  {
+    "size": "1920x1080",
+    "lang": "en",
+    "case": "still",
+    "tour": true,
+    "count": "Step 1 of 2",
+    "y": 0,
+    "busy": []
+  },
+  {
+    "size": "1920x1080",
+    "lang": "en",
+    "case": "keys",
+    "auto": true,
+    "focus": "Next",
+    "afterEnter": "Step 2 of 2",
+    "afterEscape": false,
+    "focusAfter": "Skip to contentAlgorithm"
+  }
+]

@@ -32,6 +32,12 @@ export type JourneyScene = { wake: () => void; retryStop: () => void; dispose: (
 // Verified against the real scene graph, including three simultaneous pointer ripples.
 export const ROUTE_TRIANGLE_RESERVE = 4_500;
 
+/** The drawing size a page's second look settled on (1 = full); kept per page quality, so a remount does not probe again at full size. */
+const drawScale = new WeakMap<object, number>();
+/** The second look's drawing size: at most half the pixels across, and on a big screen no more pixels than a half-size
+ *  1366 laptop draws (about 240 000), never under 0.3 across. */
+export const SECOND_LOOK = .5, LOOK_PIXELS = 240_000;
+export const secondLook = (width: number, height: number, ratio: number) => Math.max(.3, Math.min(SECOND_LOOK, Math.sqrt(LOOK_PIXELS / Math.max(1, width * height * ratio * ratio))));
 export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCallbacks, quality = new JourneyQuality(), requestAssets = createJourneyAssets): JourneyScene {
   const canvas = document.createElement('canvas');
   const antialias = antialiasFor(quality);
@@ -182,7 +188,7 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
   const nav = navigator as Navigator & { deviceMemory?: number };
   tier = quality.tier ?? (coarse ? 'low' : 'medium');
   let viewportWidth = 1;
-  const resize = () => { if (disposed) return; const { width, height } = host.getBoundingClientRect(); viewportWidth = width; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP[tier])); renderer.setSize(Math.max(1, width), Math.max(1, height), false); camera.aspect = Math.max(1, width) / Math.max(1, height); if (!cb.read().signIn && (cb.read().sheet && width <= 900 || camera.aspect < .8)) camera.setViewOffset(width, height, 0, height * (cb.read().sheet && width <= 900 ? .16 : .18), width, height);
+  const resize = () => { if (disposed) return; const { width, height } = host.getBoundingClientRect(); viewportWidth = width; renderer.setPixelRatio(Math.min(devicePixelRatio || 1, DPR_CAP[tier]) * (drawScale.get(quality) ?? 1)); renderer.setSize(Math.max(1, width), Math.max(1, height), false); camera.aspect = Math.max(1, width) / Math.max(1, height); if (!cb.read().signIn && (cb.read().sheet && width <= 900 || camera.aspect < .8)) camera.setViewOffset(width, height, 0, height * (cb.read().sheet && width <= 900 ? .16 : .18), width, height);
     else camera.clearViewOffset();
     camera.updateProjectionMatrix(); dirty = true; wake(); };
   const cancel = () => { cancelAnimationFrame(raf); raf = 0; clearTimeout(timer); timer = undefined; last = 0; previousActive = false; };
@@ -292,7 +298,14 @@ export function mountJourney(host: HTMLElement, rail: JourneyRail, cb: SceneCall
       }
       if (assetsReady && probing && frames.length < 60) {
         frames.push(gap); probeFrames = frames.length;
-        if (frames.length === 60) { tier = probeTier(frames, coarse, nav.hardwareConcurrency, nav.deviceMemory); probing = false; if (tier === 'lite') { fail(); return; } quality.limit(tier); quality.probeFrames = probeFrames; frames = []; resize(); ready(); }
+        // A slow first look (a laptop's weak graphics, a large screen) gets one second chance at half the drawing size before
+        // Lite: the island stays live, a little softer (P1/S item 4: 1366 fell to the still grid, 1440 flickered between).
+        // 20 frames over 100 ms already say Lite at full size, so the second look starts without waiting for 60.
+        const hopeless = frames.length === 20 && [...frames].sort((a, b) => a - b)[10]! > 100;
+        if (!coarse && !drawScale.has(quality) && (hopeless || frames.length === 60 && probeTier(frames, coarse, nav.hardwareConcurrency, nav.deviceMemory) === 'lite')) {
+          const { width, height } = host.getBoundingClientRect();
+          drawScale.set(quality, secondLook(width, height, Math.min(devicePixelRatio || 1, DPR_CAP[tier]))); frames = []; probeFrames = 0; resize();
+        } else if (frames.length === 60) { tier = probeTier(frames, coarse, nav.hardwareConcurrency, nav.deviceMemory); probing = false; if (tier === 'lite') { fail(); return; } if ((drawScale.get(quality) ?? 1) < 1) tier = 'low'; quality.limit(tier); quality.probeFrames = probeFrames; frames = []; resize(); ready(); }
       } else if (previousActive && !calm && !view.sheet) {
         // Preserve actual busy samples across short rests, without measuring the idle scheduler.
         if (quality.recordBusy(gap)) { tier = quality.tier!; resize(); }
