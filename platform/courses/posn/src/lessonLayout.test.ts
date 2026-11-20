@@ -155,3 +155,16 @@ describe('the lesson layout switch (the Owner 30 Oct 20:42)', () => {
     expect(player).toContain("cue?.observe(scroller!, { attributes: true, attributeFilter: ['data-more'] });");
   });
 });
+
+describe('block lessons balance their zones from 1280 (Relief 20 Nov 02:11 item 2)', () => {
+  const css = readFileSync(new URL('./pysteps/lessonFlow.css', import.meta.url), 'utf8');
+  const player = readFileSync(new URL('./PyStepsPlayer.tsx', import.meta.url), 'utf8');
+  it('the camp board card and the task parts read under the blocks, and the task card hides its own copies then', () => {
+    expect(player).toContain("const sideIsland = !!cardIsland && !!blocks && !!step && step.ask.kind !== 'code' && !fullTest;");
+    expect(player).toContain('{sideIsland && <div className="lf-parts-side"><TaskParts parts={briefParts}/></div>}');
+    expect(css).toContain('@media (max-width:1279px){.lf-island-side{display:none}}');
+    expect(css).toContain('@media (min-width:1280px){.lf-answer .hkico-island[data-side]{display:none}}');
+    expect(css).toContain('@media (max-width:1279px){.lf-parts-side{display:none}}');
+    expect(css).toContain('@media (min-width:1280px){.lf-step-body[data-parts-side] .lf-brief .lf-brief-parts{display:none}}');
+  });
+});
