@@ -88,17 +88,20 @@
 .admin-v2 .admin-class-course dt { min-inline-size: 11ch; color: var(--color-muted); font-size: 14px; }
 .admin-v2 .admin-class-course dd { margin: 0; min-inline-size: 0; overflow-wrap: anywhere; }
 
-/* T1 P4·C: the setup band (kit StatusBand) under the class head, then the Overview (target P4C-target "class page"):
-   Pupils and parents on the left, Lessons and Class details on the right; one column below 1100 px. Kit pieces in
-   .kit-staff; the page adds only the layout, the lessons meter and the box an editor or an add form opens in. */
-.admin-v2 .admin-class-setup { margin-top: 16px; }
+/* T1 P4·C: the quiet meta line under the class title, the setup band (kit StatusBand), then the Overview (target
+   P4C-target "class page"): Pupils and parents on the left, Lessons and Class details on the right; one column below
+   1100 px. Kit pieces in .kit-staff; the page adds only the layout, the lessons meter and the box an editor opens in. */
+.admin-v2 .admin-class-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; margin-top: 6px; color: var(--color-muted); font-size: var(--type-small, 14px); line-height: 1.5; }
+.admin-v2 .admin-class-meta a { display: inline-flex; align-items: center; min-height: 44px; padding: 0 12px; border: 1px solid var(--color-border); border-radius: 999px; color: var(--color-ink); font-weight: 600; text-decoration: none; }
+.admin-v2 .admin-class-meta a:hover { background: var(--color-primary-soft); }
+.admin-v2 .admin-class-setup { margin-top: 14px; }
 .admin-v2 .admin-class-overview { display: grid; grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr); align-items: start; gap: 20px; }
 .admin-v2 .admin-class-overview-main, .admin-v2 .admin-class-overview-side { display: grid; gap: 20px; min-width: 0; }
 .admin-v2 .admin-class-pupils { display: grid; gap: 14px; }
 .admin-v2 .admin-class-pupil-slot { display: grid; gap: 8px; border-radius: var(--radius-card); }
 .admin-v2 .admin-class-lessons { display: grid; gap: 2px; margin: 0; }
 .admin-v2 .admin-class-lessons dt { color: var(--color-muted); font-size: var(--type-small, 14px); line-height: 1.5; }
-.admin-v2 .admin-class-lessons dd { margin: 0; font-family: var(--font-display); font-size: var(--type-h3, 1.25rem); font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
+.admin-v2 .admin-class-lessons dd { margin: 0; font-family: var(--font-display); font-size: var(--type-h3, 1.25rem); font-weight: 800; line-height: 1.5; overflow-wrap: anywhere; }
 .admin-v2 .admin-class-pay { display: flex; align-items: center; gap: 6px; margin: 0; font-size: var(--type-small, 14px); font-weight: 700; line-height: 1.5; }
 .admin-v2 .admin-class-pay[data-tone=fits] { color: var(--color-fits); }
 .admin-v2 .admin-class-pay[data-tone=todo] { color: var(--color-look); }
@@ -109,9 +112,20 @@
 .admin-v2 .admin-class-meter > span { display: block; block-size: 100%; border-radius: inherit; background: var(--color-primary); }
 .admin-v2 .admin-class-overview .kit-cp-card > .kit-wz-btn { justify-content: center; }
 .admin-v2 .admin-class-note { margin: 0; color: var(--color-muted); line-height: 1.6; }
+.admin-v2 .admin-class-details-more { display: flex; justify-content: flex-start; padding-top: 4px; }
+.admin-v2 .admin-class-overview .admin-class-hint { margin-top: 4px; border: 1px solid var(--color-border); border-inline-start-width: 1px; border-radius: var(--radius-control, 14px); }
 .admin-v2 .admin-class-panel-box { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-control, 14px); background: var(--color-background); }
-.admin-v2 .admin-class-panel-box > h4 { margin: 0; font-family: var(--font-display); font-size: var(--type-body, 1rem); font-weight: 800; line-height: 1.4; }
+.admin-v2 .admin-class-panel-box > h4 { margin: 0; font-family: var(--font-display); font-size: var(--type-body, 1rem); font-weight: 800; line-height: 1.5; }
 .admin-v2 .admin-class-panel-box > .kit-wz-btn { justify-self: start; }
+.admin-v2 .admin-class-teacher-form { display: grid; gap: 10px; }
+.admin-v2 .admin-class-teacher-help { margin: 0; font-size: var(--type-small, 14px); line-height: 1.6; }
+/* The class status pill beside the class name ("Active") reads at the staff small size (was 13 px). */
+.admin-v2 .admin-class-page .ops-class-badges .ops-badge { font-size: var(--type-small, 14px); line-height: 1.5; }
+/* The reviewed forms that open in the box (add pupils, teacher, class settings, course) read at staff size: fields
+   44 px with the control corner, helper lines 14 px, and the form's submit button clearly the panel's main action. */
+.admin-v2 .admin-class-panel-box :is(input:not([type=radio]):not([type=checkbox]), select, textarea) { min-height: 44px; border-radius: var(--radius-control, 14px); }
+.admin-v2 .admin-class-panel-box :is(small, .ops-teacher-help) { font-size: var(--type-small, 14px); line-height: 1.6; }
+.admin-v2 .admin-class-panel-box form button:not(.kit-wz-btn):not([type=button]) { border-color: var(--color-primary); border-radius: var(--radius-control, 14px); background: var(--color-primary); color: var(--color-on-primary); font-weight: 700; }
 /* A Change button that wraps under its value keeps to the end, like the others (self-score D1, TH 1280×609 / 110%). */
 .admin-v2 .admin-class-overview .kit-cp-detail-button { margin-inline-start: auto; }
 @media (max-width: 1099px) {

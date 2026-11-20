@@ -7,7 +7,8 @@ import { classSetup } from './classSetupModel';
 const base = { algonova: false, lessons: 4, teacher: true, meetings: 4, pupils: 2, pupilsWithLogin: 2 };
 const open = classSetup({ ...base, lessonsOpen: 0, pupilsWithParent: 1 });
 const ready = classSetup({ ...base, lessonsOpen: 4, pupilsWithParent: 2 });
-const render = (setup = open, locale: 'en' | 'th' = 'en', quiet = false) => renderToStaticMarkup(createElement(ClassSetupBand, { setup, locale, quiet }));
+const render = (setup = open, locale: 'en' | 'th' = 'en', quiet = false, hasRoom = true, hasWeekly = true) =>
+  renderToStaticMarkup(createElement(ClassSetupBand, { setup, locale, quiet, hasRoom, hasWeekly }));
 
 describe('ClassSetupBand on the kit StatusBand (T1 P4·C class page)', () => {
   it('shows the four parts and ONE Next button named after the first open part', () => {
@@ -53,5 +54,12 @@ describe('ClassSetupBand on the kit StatusBand (T1 P4·C class page)', () => {
 
   it('Thai Next reads as Thai', () => {
     expect(render(open, 'th')).toContain('ถัดไป: ให้บทเรียน');
+  });
+
+  it('Class details sub-line never claims room or times when missing', () => {
+    const partial = render(open, 'en', false, false, false);
+    expect(partial).toContain('Teacher · 4 meetings');
+    expect(partial).not.toContain('Teacher, room, times');
+    expect(render(open, 'th', false, false, false)).toContain('ครู · 4 คาบ');
   });
 });
