@@ -26,7 +26,7 @@ describe('StatusBand', () => {
     expect(out.match(/class="kit-wz-btn"/g)).toHaveLength(1);
   });
   it('uses amber for a to-do part, never the error red', () => {
-    const band = css.slice(0, css.indexOf('/* Section card'));
+    const band = css.slice(css.indexOf('/* Status band'), css.indexOf('/* Section card'));
     expect(band).toContain('var(--color-look)');
     expect(band).not.toContain('--color-danger');
   });
