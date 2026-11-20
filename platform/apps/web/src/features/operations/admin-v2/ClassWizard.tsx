@@ -383,7 +383,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     </ChoiceGroup>
     {!wiz.loading && !wiz.catalogFailed && wiz.lessonCourses.some(c => !c.sold) ? <div className="cw-note cw-course-setup">
       <p>{t.courseNotReadyList(wiz.lessonCourses.filter(c => !c.sold).map(c => c.title).join(', '))}</p>
-      <WizardButton variant="outline" href="/admin/courses">{t.courseSetUp}</WizardButton>
+      <WizardButton variant="outline" href="/admin/courses#lesson-setup">{t.courseSetUp}</WizardButton>
     </div> : null}
 
     <div className="cw-pair">
