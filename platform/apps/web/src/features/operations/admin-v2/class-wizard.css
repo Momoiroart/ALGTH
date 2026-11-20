@@ -1,5 +1,11 @@
-/* Class setup wizard (T1 P4 + P4·B). Lantern Isles staff tokens only (pine via .admin-v2-frame). Targets: t1-wizard.png, w11-wizard.png.
-   One page title, then one card: its header IS the rail ("Step N of 4" sits in it), then the step's fields, then the footer (P4 fix 10). */
+/* Class setup wizard (T1 P4 + P4·B). Targets: t1-wizard.png, w11-wizard.png.
+   P4 finish (19 Nov): the pieces are the P4 kit (@algorithmics/ui wizard.css: rail, frame, footer, chips, cards, mode
+   cards, fields, summary, pay, clash, done). This sheet only lays them out on the admin page, plus the few parts the kit
+   has no piece for yet (the meeting list beside the schedule, flexible-time rows, day-off tags, the page alerts).
+   Tokens only; reading copy at body size (16 px) and body leading (gate fab6bedc 3). */
+/* Very wide screens (2K at 100%): the wizard stops at 1480 px, like the approved card (w11), instead of stretching four
+   430 px course cards with one short line each across 1900 px. Up to 1920 it fills the page as before. */
+.admin-v2 .cw { max-width: 1480px; }
 .admin-v2 .cw {
   /* How far a focused control keeps clear of the sticky footer (WCAG 2.2 focus not obscured). --cw-foot-h is the footer's
      own height, measured by ClassWizard.tsx (it grows when the status line or the buttons wrap); phones add the tabs. */
@@ -11,21 +17,34 @@
   line-height: var(--leading-body);
 }
 .admin-v2 .cw :is(input, select, textarea, button, a[href]) { scroll-margin-top: 16px; scroll-margin-bottom: var(--cw-foot-clear); }
+/* Problem words scrolled to after Next also keep clear of the footer (ClassWizard showProblems). */
+.admin-v2 .cw :is(.kit-wz-problem, .kit-wz-field-error, .kit-wz-clash) { scroll-margin-top: 16px; scroll-margin-bottom: var(--cw-foot-clear); }
 /* The footer's own buttons sit in the footer, so they need no room kept below them. */
-.admin-v2 .cw-foot :is(button, a[href]) { scroll-margin-bottom: 0; }
-/* Dark mode: the staff frame (workspace.css) sets the dark danger, saved and tag tones; this sheet holds no colours of its own. */
+.admin-v2 .cw .kit-wz-nav :is(button, a[href]) { scroll-margin-bottom: 0; }
+/* No host reset any more: operations.css's page element defaults skip kit elements (ops style fix, 20 Nov), so the kit's
+   own buttons, rail cells, boxes and titles show as on the kit page. Phones: Next and Back keep a little less side room,
+   so long Thai labels stay on one line. */
+@media (max-width: 560px) { .admin-v2 .cw .kit-wz-nav-main .kit-wz-btn { padding: 0 14px; } }
+/* A date box never cuts its date (110% zoom: "23 Nov 2026" needed 95 px, had 73): when its field is too narrow for a
+   whole date beside Pick a date, the button wraps to its own full-width line under the box, as on phones.
+   A plain wrap, not a container query: a :has()-switched container made the day-off field 0 px high after Add a day
+   off (Chromium, measured by probe-dayoff.cjs at 375-1440). Phones (480 px and under) keep the kit's own stack.
+   Date rows only ([data-stack]): the kit NumberField row (− box +) keeps its own narrow centred box. */
+@media (min-width: 481px) {
+  .admin-v2 .cw .kit-wz-field-row[data-stack] { flex-wrap: wrap; }
+  .admin-v2 .cw .kit-wz-field-row[data-stack] > .kit-wz-box { flex: 999 1 9.5rem; min-width: 0; }
+  .admin-v2 .cw .kit-wz-field-row[data-stack] > .kit-wz-btn { flex: 1 0 auto; }
+}
 .admin-v2 .cw-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }
 .admin-v2 .cw-head h2 { margin: 0; font-size: var(--type-h1); line-height: 1.35; }
-/* Focus lands on these headings when the wizard opens, on each new step and after Create: a plain primary ring, like every admin control. */
-.admin-v2 .cw-head h2:focus-visible, .admin-v2 .cw-rail-head:focus-visible, .admin-v2 .cw-done h3:focus-visible {
-  outline-width: var(--focus-width); outline-style: solid; outline-color: var(--color-primary); outline-offset: var(--focus-offset); border-radius: var(--radius-control);
-}
-.admin-v2 .cw-kicker { margin: 0; color: var(--color-primary); font-size: var(--type-small); font-weight: 800; letter-spacing: 0.02em; line-height: 1.5; white-space: nowrap; }
+/* Focus lands on the page title when the wizard opens (P4 fix 8): a script focus after a click draws no ring, because
+   the ring is on :focus-visible only (no ":focus { outline: none }": the theme ring-colour test lists every non-primary
+   ring, themeColors.test.ts). A keyboard user sees the primary ring. */
+.admin-v2 .cw-head h2:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); border-radius: var(--radius-control); }
 .admin-v2 .cw-sr {
   position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
-  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  clip-path: inset(50%); white-space: nowrap; border: 0;
 }
-.admin-v2 .cw-mono { font-family: var(--font-code); }
 .admin-v2 .cw-num { font-variant-numeric: tabular-nums; }
 
 /* Restored note */
@@ -34,417 +53,210 @@
   border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-primary-soft);
 }
 .admin-v2 .cw-note p { margin: 0; flex: 1 1 220px; }
+.admin-v2 .cw-note > svg { flex: none; color: var(--color-primary); }
 
-/* ---- The card: rail header, step body, footer */
-.admin-v2 .cw-shell {
-  display: grid; min-width: 0; border: 1px solid var(--color-border); border-radius: var(--radius-card);
-  background: var(--color-surface); box-shadow: var(--e1);
-}
-
-/* ---- The rail: circles joined by lines, done = tick, now = filled pine */
-.admin-v2 .cw-rail-wrap {
-  display: grid; gap: 6px; padding: 14px 20px; border-bottom: 1px solid var(--color-border);
-  border-radius: var(--radius-card) var(--radius-card) 0 0; background: var(--color-background);
-}
-.admin-v2 .cw-rail-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; margin: 0; font-size: inherit; }
-/* The step's own title shows under the circles only on small screens, where the rail shows circles alone. */
-.admin-v2 .cw-rail-now {
-  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
-  clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-}
-.admin-v2 .cw-rail { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 0; padding: 0; list-style: none; }
-/* Each step = circle, words, then the line to the next circle. The line starts after the words, so it never runs
-   under them, and the circles stay on one row when the words wrap. */
-.admin-v2 .cw-rail li { position: relative; display: flex; align-items: flex-start; min-width: 0; }
-.admin-v2 .cw-rail li:not(:last-child)::after {
-  content: ''; flex: 1 1 16px; min-width: 16px; height: 3px; margin: 22px 12px 0 4px;
-  border-radius: 999px; background: var(--color-border);
-}
-.admin-v2 .cw-rail li[data-state='done']::after { background: var(--color-primary); }
-.admin-v2 .cw-rail-item {
-  display: flex; flex: 0 1 auto; align-items: flex-start; gap: 12px; min-width: 0; min-height: var(--target-size); padding: 0 4px 0 0;
-  border: 0; border-radius: var(--radius-control); background: none; color: inherit; font: inherit; text-align: start;
-}
-.admin-v2 button.cw-rail-item { cursor: pointer; }
-.admin-v2 button.cw-rail-item:hover .cw-rail-text strong { text-decoration: underline; text-underline-offset: 3px; }
-.admin-v2 .cw-dot {
-  flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 999px;
-  border: 2px solid var(--color-input-border); background: var(--color-surface); color: var(--color-muted);
-  font-weight: 800; font-size: var(--type-body);
-  transition: background var(--duration-quick) var(--ease-out), border-color var(--duration-quick) var(--ease-out);
-}
-.admin-v2 .cw-rail li[data-state='done'] .cw-dot { border-color: var(--color-primary); background: var(--color-primary-soft); color: var(--color-primary); }
-.admin-v2 .cw-rail li[data-state='now'] .cw-dot {
-  border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary);
-  box-shadow: 0 0 0 5px var(--color-primary-soft);
-}
-.admin-v2 .cw-rail-text { display: grid; min-width: 0; padding-top: 1px; line-height: 1.5; }
-.admin-v2 .cw-rail-text strong { font-size: var(--type-body); overflow-wrap: anywhere; }
-.admin-v2 .cw-rail-text small { color: var(--color-muted); font-size: var(--type-body); line-height: 1.7; overflow-wrap: anywhere; }
-.admin-v2 .cw-rail li[data-state='now'] .cw-rail-text strong { color: var(--color-primary); }
-
-/* ---- Step body */
-.admin-v2 .cw-body { display: grid; gap: 20px; min-width: 0; padding: clamp(16px, 2vw, 28px); }
+/* ---- Step body (inside the kit frame's own padded body) */
+.admin-v2 .cw-body { display: grid; gap: 24px; min-width: 0; }
 .admin-v2 .cw-from-all {
   margin: 0; padding: 8px 14px; border-radius: var(--radius-control); background: var(--color-primary-soft);
   color: var(--color-ink); font-size: var(--type-body); font-weight: 600; line-height: 1.7;
 }
-.admin-v2 .cw-group { display: grid; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
-.admin-v2 .cw-group legend { padding: 0; margin-bottom: 4px; font-weight: 800; font-size: var(--type-body); line-height: 1.5; }
-.admin-v2 .cw-group-tight legend { font-size: var(--type-body); }
-.admin-v2 .cw-help { margin: 0; color: var(--color-muted); font-size: var(--type-body); line-height: 1.7; }
 .admin-v2 .cw-empty { margin: 0; padding: 14px 16px; border: 1px dashed var(--color-input-border); border-radius: var(--radius-control); color: var(--color-muted); }
-.admin-v2 .cw-strong { margin: 0; font-weight: 700; }
-
-/* Chips (campus, room, weekdays) */
-.admin-v2 .cw-chips { display: flex; flex-wrap: wrap; gap: 10px; margin: 0; padding: 0; list-style: none; }
-.admin-v2 .cw-chip {
-  position: relative; display: inline-flex; align-items: center; min-height: var(--target-size); padding: 0 18px;
-  border: 1.5px solid var(--color-input-border); border-radius: var(--radius-chip); background: var(--color-surface);
-  font-weight: 700; cursor: pointer;
-  transition: background var(--duration-quick) var(--ease-out), border-color var(--duration-quick) var(--ease-out), color var(--duration-quick) var(--ease-out);
-}
-.admin-v2 .cw-chip span { display: inline-flex; align-items: center; gap: 6px; }
-.admin-v2 .cw-chip-note { margin-inline-start: 6px; font-weight: 600; font-size: var(--type-body); line-height: 1.7; color: var(--color-look); }
-.admin-v2 .cw-chip:hover { border-color: var(--color-primary); background: var(--school-hover, var(--color-primary-soft)); }
-.admin-v2 .cw-chip:has(input:checked) { border-color: var(--color-primary); background: var(--color-primary); color: var(--color-on-primary); }
-.admin-v2 .cw-chip:has(input:checked) .cw-chip-note { color: var(--color-on-primary); }
-.admin-v2 .cw-day { justify-content: center; min-width: 58px; padding: 0 12px; font-size: var(--type-body); }
-.admin-v2 .cw-chip input, .admin-v2 .cw-card input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
-.admin-v2 .cw-chip:has(input:focus-visible), .admin-v2 .cw-card:has(input:focus-visible) {
-  outline-width: var(--focus-width); outline-style: solid; outline-color: var(--color-primary); outline-offset: var(--focus-offset);
-}
-.admin-v2 .cw-chip:has(input[aria-invalid='true']), .admin-v2 .cw-card:has(input[aria-invalid='true']) { border-color: var(--color-danger); }
-
-/* Cards (course, platform, mode, teacher) */
-/* auto-fit: a short list (two courses, two platforms) fills the row instead of leaving empty slots on the right (gate 2dbc910e fix 5). */
-.admin-v2 .cw-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; }
-.admin-v2 .cw-cards-two { grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); }
-/* auto-fit: the four modes always share the whole row (as in the mock), with no empty slot on the right. */
-.admin-v2 .cw-modes { grid-template-columns: repeat(auto-fit, minmax(min(100%, 210px), 1fr)); }
-.admin-v2 .cw-card {
-  position: relative; display: grid; align-content: start; gap: 4px; min-height: 96px; padding: 14px 44px 14px 18px;
-  border: 1.5px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface);
-  box-shadow: var(--e1); cursor: pointer;
-  transition: border-color var(--duration-quick) var(--ease-out), background var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out);
-}
-.admin-v2 .cw-card:hover { border-color: var(--color-primary); box-shadow: var(--e2); }
-.admin-v2 .cw-card:has(input:checked) { border: 2px solid var(--color-primary); background: var(--color-primary-soft); padding: 13.5px 43.5px 13.5px 17.5px; }
-.admin-v2 .cw-card-kicker { color: var(--color-primary); font-size: var(--type-small); font-weight: 800; letter-spacing: 0.02em; line-height: 1.5; }
-.admin-v2 .cw-card-title { font-size: var(--type-body); line-height: 1.5; overflow-wrap: anywhere; }
-.admin-v2 .cw-card-line { color: var(--color-muted); font-size: var(--type-body); line-height: 1.7; }
+.admin-v2 .cw-loading { display: grid; grid-column: 1 / -1; gap: 14px; justify-items: start; }
+.admin-v2 .cw-problem-parts { display: grid; gap: 2px; }
+.admin-v2 .cw-ok { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--color-fits); font-weight: 700; line-height: 1.7; }
+.admin-v2 .cw-ok svg { flex: none; margin-top: 3px; }
+/* A teacher card's line: free in the done green, busy in the look tone, both in words (never colour alone). */
 .admin-v2 .cw-card-line[data-tone='free'] { color: var(--color-fits); font-weight: 700; }
 .admin-v2 .cw-card-line[data-tone='busy'] { color: var(--color-look); font-weight: 700; }
-.admin-v2 .cw-card-tick { position: absolute; top: 14px; right: 14px; color: var(--color-primary); opacity: 0; transition: opacity var(--duration-quick) var(--ease-out); }
-.admin-v2 .cw-card:has(input:checked) .cw-card-tick { opacity: 1; }
-.admin-v2 .cw-pill {
-  justify-self: start; max-width: 100%; padding: 2px 10px; border-radius: var(--radius-chip); font-size: var(--type-small); font-weight: 800; line-height: 1.6;
-  white-space: normal; overflow-wrap: anywhere; background: var(--color-tag); color: var(--color-ink);
-}
-.admin-v2 .cw-pill[data-tone='fits'] { background: var(--color-fits-bg); color: var(--color-fits); }
-.admin-v2 .cw-pill[data-tone='saved'] { background: var(--color-saved-bg); color: var(--color-saved); }
-.admin-v2 .cw-pill[data-tone='look'] { background: var(--color-look-bg); color: var(--color-look); }
-.admin-v2 .cw-loading { display: grid; gap: 14px; justify-items: start; }
-.admin-v2 .cw-loading .cw-cards { width: 100%; }
 
-/* Fields */
-.admin-v2 .cw-pair, .admin-v2 .cw-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 14px 16px; align-items: start; }
-.admin-v2 .cw-field { display: grid; gap: 6px; min-width: 0; }
-.admin-v2 .cw-field label { font-weight: 700; line-height: 1.5; }
-.admin-v2 .cw-field small { color: var(--color-muted); font-size: var(--type-body); line-height: 1.7; }
-.admin-v2 .cw input:not([type='radio']):not([type='checkbox']), .admin-v2 .cw select {
-  width: 100%; min-width: 0; min-height: var(--target-size); padding: 0 14px; border: 1.5px solid var(--color-input-border);
-  border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); font: inherit;
-}
-.admin-v2 .cw input:not([type='radio']):not([type='checkbox']):focus-visible, .admin-v2 .cw select:focus-visible {
-  outline-width: var(--focus-width); outline-style: solid; outline-color: var(--color-primary); outline-offset: var(--focus-offset); border-color: var(--color-primary);
-}
-.admin-v2 .cw input[aria-invalid='true'], .admin-v2 .cw select[aria-invalid='true'], .admin-v2 .cw-day:has(input[aria-invalid='true']) { border-color: var(--color-danger); }
-/* Date box (gate 5755dbf1 L6): looks like the other boxes, shows the day in the page's language, opens the browser's calendar.
-   The real date input sits under it, invisible and out of the tab order, so the calendar opens where the box is. */
-.admin-v2 .cw-date { position: relative; min-width: 0; }
-.admin-v2 .cw-date-box {
-  display: flex; align-items: center; justify-content: space-between; gap: 10px; width: 100%; min-height: var(--target-size); padding: 0 14px;
-  border: 1.5px solid var(--color-input-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink);
-  font: inherit; text-align: start; cursor: pointer; position: relative; z-index: 1;
-}
-.admin-v2 .cw-date-box:hover { border-color: var(--color-primary); }
-.admin-v2 .cw-date-box:focus-visible {
-  outline-width: var(--focus-width); outline-style: solid; outline-color: var(--color-primary); outline-offset: var(--focus-offset); border-color: var(--color-primary);
-}
-.admin-v2 .cw-date-box[aria-invalid='true'] { border-color: var(--color-danger); }
-.admin-v2 .cw-date-box[data-empty] .cw-date-value { color: var(--color-muted); }
-.admin-v2 .cw-date-box svg { flex: none; color: var(--color-primary); }
-.admin-v2 .cw-date-value { min-width: 0; font-variant-numeric: tabular-nums; }
-.admin-v2 .cw .cw-date input.cw-date-pick[type='date'] { position: absolute; inset: 0; width: 100%; height: 100%; min-height: 0; padding: 0; border: 0; opacity: 0; pointer-events: none; }
-.admin-v2 .cw-problem {
-  display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--color-danger); font-size: var(--type-body); font-weight: 700; line-height: 1.7;
-}
-.admin-v2 .cw-problem > span { display: grid; gap: 2px; }
-.admin-v2 .cw-problem svg, .admin-v2 .cw-ok svg { flex: none; margin-top: 2px; }
-.admin-v2 .cw-ok { display: flex; align-items: flex-start; gap: 8px; margin: 0; color: var(--color-fits); font-weight: 700; }
+/* Fields side by side where they fit */
+.admin-v2 .cw-pair, .admin-v2 .cw-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; align-items: start; }
+/* A box the kit has no piece for yet (time list, count) wears the kit box; a select keeps its arrow. */
+.admin-v2 .cw select.kit-wz-box { padding-inline-end: 36px; }
+.admin-v2 .cw .kit-wz-box[aria-invalid='true'] { border: 2px solid var(--color-look); padding: 0 13px; }
 
-/* Schedule panel + plan aside */
-.admin-v2 .cw-split { display: grid; gap: 18px; align-items: start; }
-.admin-v2 .cw-panel, .admin-v2 .cw-main { display: grid; gap: 18px; min-width: 0; }
+/* Schedule panel + the meeting list beside it; teacher + clash; summary + pay */
+.admin-v2 .cw-split { display: grid; gap: 20px; align-items: start; }
+.admin-v2 .cw-panel, .admin-v2 .cw-main { display: grid; gap: 24px; min-width: 0; }
 .admin-v2 .cw-panel { padding: clamp(14px, 1.8vw, 22px); border-radius: var(--radius-card); background: var(--color-background); border: 1px solid var(--color-border); }
 .admin-v2 .cw-side {
   display: grid; gap: 10px; align-content: start; padding: 18px; border: 1px solid var(--color-border);
   border-radius: var(--radius-card); background: var(--color-background);
 }
-.admin-v2 .cw-side h4, .admin-v2 .cw-sub { margin: 0; font-size: var(--type-body); line-height: 1.5; }
-.admin-v2 .cw-side[data-state='clash'], .admin-v2 .cw-side[data-state='unavailable'] { border-color: var(--color-danger); background: var(--color-danger-soft); }
+.admin-v2 .cw-side h4 { margin: 0; font-size: var(--type-h3); font-weight: 800; line-height: 1.4; }
+/* Thai headings: the same leading as the kit's own titles (wizard.css :lang(th) 1.5), never tighter. */
+.admin-v2 .cw:lang(th) .cw-side h4 { line-height: 1.5; }
 .admin-v2 .cw-side[data-state='clear'] { border-color: var(--color-fits); }
-.admin-v2 .cw-side-stack { display: grid; gap: 14px; align-content: start; min-width: 0; }
-.admin-v2 .cw-plan-count { display: grid; margin: 0; }
-.admin-v2 .cw-plan-count strong { font-size: var(--type-h2); line-height: 1.35; }
-.admin-v2 .cw-plan-count span { color: var(--color-muted); font-size: var(--type-body); line-height: 1.7; }
-.admin-v2 .cw-plan-list { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.admin-v2 .cw-plan-list li {
-  display: grid; grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; padding: 8px 12px; border-radius: var(--radius-control);
-  background: var(--color-surface); border: 1px solid var(--color-border); font-size: var(--type-body); line-height: 1.7; font-variant-numeric: tabular-nums;
-}
-.admin-v2 .cw-plan-list li span:last-child { color: var(--color-muted); }
-.admin-v2 .cw-inline { display: flex; flex-wrap: wrap; align-items: start; gap: 12px; }
-.admin-v2 .cw-inline .cw-field { flex: 1 1 200px; }
-/* "Add a day off" is a real outline button (P4 fix 16); it waits for a date, and the hint under the date box says so. */
-.admin-v2 .cw-add-off { flex: none; }
-.admin-v2 .cw-btn.cw-add-off:disabled { opacity: 1; border-color: var(--color-input-border); color: var(--color-muted); background: var(--color-surface); }
+.admin-v2 .cw-side-stack { display: grid; gap: 16px; align-content: start; min-width: 0; }
+/* "The meetings" = kit MeetingList (P4-j). Beside the schedule it is a side panel: the panel's paper, the full width of its
+   column, the count large and the dates under it, as before the swap. */
+.admin-v2 .cw-plan { min-width: 0; }
+.admin-v2 .cw-plan .kit-wz-meetings { max-width: none; padding: 18px; background: var(--color-background); }
+.admin-v2 .cw-plan .kit-wz-title { margin: 0 0 4px; }
+/* Column names at body size: staff reading text is never under 16 px here (capture r8 found the kit's 14 px heads). */
+.admin-v2 .cw-plan .kit-wz-meet-table th { font-size: var(--type-body); }
+.admin-v2 .cw-plan-line { display: grid; }
+.admin-v2 .cw-plan-line strong { font-size: var(--type-h2); line-height: 1.35; }
+.admin-v2 .cw-plan-line > span { color: var(--color-muted); font-weight: 400; }
+.admin-v2 .cw-plan .kit-wz-meet-line .kit-wz-field-error { margin: 0; }
+.admin-v2 .cw-plan-none { color: var(--color-muted); font-weight: 400; }
+.admin-v2 .cw-clash-list { display: grid; gap: 4px; margin: 0; padding-inline-start: 18px; }
+
+/* Days off: the date field, then Add, on one row where it fits; each day off is a tag with its own remove button. */
+.admin-v2 .cw-inline { display: flex; flex-wrap: wrap; align-items: start; gap: 12px 16px; }
+.admin-v2 .cw-inline > .kit-wz-field { flex: 1 1 260px; }
+.admin-v2 .cw-inline > .kit-wz-btn { flex: none; margin-top: 30px; }
+.admin-v2 .cw-offs { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 0; padding: 0; list-style: none; }
 .admin-v2 .cw-tag {
   display: inline-flex; align-items: center; gap: 4px; padding-inline-start: 14px; border-radius: var(--radius-chip);
-  background: var(--color-tag); color: var(--color-ink); border: 1px solid var(--color-border); font-weight: 700; font-size: var(--type-small);
+  background: var(--color-tag); color: var(--color-on-tag, var(--color-ink)); border: 1px solid var(--color-border); font-weight: 700; line-height: 1.5;
 }
-.admin-v2 .cw-slots { display: grid; gap: 12px; margin: 0; padding: 0; list-style: none; container-type: inline-size; }
+.admin-v2 .cw-slots { display: grid; gap: 12px; margin: 0 0 12px; padding: 0; list-style: none; container-type: inline-size; }
 .admin-v2 .cw-slot {
-  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)) auto; gap: 12px; align-items: end; padding: 12px;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(13.5rem, 1.2fr) auto; gap: 12px; align-items: end; padding: 12px;
   border-radius: var(--radius-control); background: var(--color-surface); border: 1px solid var(--color-border);
 }
-/* A narrow panel (110% zoom on a school laptop) cut the Length box to "90 minutes (u": Length and the remove button
-   take a second row there, so each box shows its whole choice. Phone rules below still win at their sizes. */
+/* A narrow panel (110% zoom on a school laptop): Length and the remove button take a second row. */
 @container (max-width: 660px) {
   .admin-v2 .cw-slot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .admin-v2 .cw-slot .cw-field:nth-child(3) { grid-column: 1 / 2; }
-  .admin-v2 .cw-slot > :last-child:not(.cw-field) { justify-self: end; }
+  .admin-v2 .cw-slot .kit-wz-field:nth-child(3) { grid-column: 1 / 2; }
+  .admin-v2 .cw-slot > :last-child:not(.kit-wz-field) { justify-self: end; }
 }
-.admin-v2 .cw-clash ul, .admin-v2 .cw-alert ul, .admin-v2 .cw-clash-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
-.admin-v2 .cw-clash li { display: flex; gap: 8px; color: var(--color-danger); font-weight: 700; font-size: var(--type-body); line-height: 1.7; }
-.admin-v2 .cw-clash li svg { flex: none; margin-top: 2px; }
-
-/* Summary + pay */
-.admin-v2 .cw-summary { display: grid; margin: 0; border: 1px solid var(--color-border); border-radius: var(--radius-card); overflow: hidden; }
-.admin-v2 .cw-summary-row {
-  display: grid; grid-template-columns: minmax(110px, 0.35fr) minmax(0, 1fr) auto; gap: 12px; align-items: center;
-  padding: 8px 8px 8px 16px; border-top: 1px solid var(--color-border);
-}
-.admin-v2 .cw-summary-row:first-child { border-top: 0; }
-.admin-v2 .cw-summary-row:nth-child(odd) { background: var(--color-background); }
-.admin-v2 .cw-summary dt { color: var(--color-muted); font-weight: 700; font-size: var(--type-small); }
-.admin-v2 .cw-summary dd { margin: 0; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
-.admin-v2 .cw-summary-lines { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
-.admin-v2 .cw-summary-lines li:first-child { font-weight: 800; }
-.admin-v2 .cw-summary-lines li:not(:first-child) { font-weight: 600; font-size: var(--type-body); line-height: 1.7; }
-.admin-v2 .cw-summary-slot { display: flex; flex-wrap: wrap; gap: 0 10px; }
-.admin-v2 .cw-pay { background: var(--color-surface); box-shadow: var(--e1); }
-.admin-v2 .cw-pay-lines { display: grid; gap: 6px; margin: 0; padding: 0; list-style: none; font-size: var(--type-body); line-height: 1.7; }
-.admin-v2 .cw-pay-lines li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 12px; }
-.admin-v2 .cw-pay-total {
-  display: flex; justify-content: space-between; align-items: baseline; gap: 12px; margin: 0; padding-top: 10px;
-  border-top: 1px solid var(--color-border); font-weight: 700;
-}
-.admin-v2 .cw-pay-total strong { font-size: var(--type-h2); line-height: 1.35; color: var(--color-primary); }
-.admin-v2 .cw-alert {
-  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 12px; padding: 14px 16px; border-radius: var(--radius-control);
-  border: 1px solid var(--color-danger); background: var(--color-danger-soft); color: var(--color-ink);
-}
-.admin-v2 .cw-alert > svg { flex: none; margin-top: 3px; color: var(--color-danger); }
-.admin-v2 .cw-alert > p, .admin-v2 .cw-alert > div, .admin-v2 .cw-alert > ul { flex: 1 1 240px; margin: 0; }
-.admin-v2 .cw-alert li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
-
-/* Buttons */
-.admin-v2 .cw-btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: var(--target-size); padding: 0 20px;
-  border-radius: var(--radius-control); border: 1.5px solid transparent; font: inherit; font-weight: 800; cursor: pointer;
-  transition: background var(--duration-press) var(--ease-out), border-color var(--duration-press) var(--ease-out), transform var(--duration-press) var(--ease-out);
-}
-.admin-v2 .cw-btn:active:not(:disabled) { transform: scale(0.98); }
-.admin-v2 .cw-btn:focus-visible, .admin-v2 .cw-link:focus-visible, .admin-v2 .cw-icon-btn:focus-visible, .admin-v2 button.cw-rail-item:focus-visible {
-  outline-width: var(--focus-width); outline-style: solid; outline-color: var(--color-primary); outline-offset: var(--focus-offset);
-}
-.admin-v2 .cw-btn:disabled { opacity: 0.5; cursor: not-allowed; }
-.admin-v2 .cw-btn-primary { background: var(--color-primary); color: var(--color-on-primary); box-shadow: var(--e2); }
-.admin-v2 .cw-btn-primary:hover:not(:disabled) { background: var(--school-focus, var(--color-primary)); }
-.admin-v2 .cw-btn-outline { background: var(--color-surface); border-color: var(--color-primary); color: var(--color-primary); }
-.admin-v2 .cw-btn-outline:hover:not(:disabled) { background: var(--school-hover, var(--color-primary-soft)); }
-.admin-v2 .cw-btn-quiet { background: transparent; color: var(--color-primary); text-decoration: underline; text-underline-offset: 3px; }
-.admin-v2 .cw-btn-big { min-height: 56px; padding: 0 32px; font-size: var(--type-body); }
-.admin-v2 .cw-link {
-  min-height: var(--target-size); padding: 0 12px; border: 0; border-radius: var(--radius-control); background: none;
-  color: var(--color-primary); font: inherit; font-weight: 800; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
-}
-.admin-v2 .cw-link:hover:not(:disabled) { background: var(--school-hover, var(--color-primary-soft)); }
-.admin-v2 .cw-link:disabled { color: var(--color-muted); cursor: not-allowed; }
 .admin-v2 .cw-icon-btn {
   display: inline-grid; place-items: center; width: var(--target-size); height: var(--target-size); padding: 0;
-  border: 1.5px solid var(--color-input-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); cursor: pointer;
+  border: 1px solid var(--color-input-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); cursor: pointer;
 }
-.admin-v2 .cw-icon-btn:hover:not(:disabled) { border-color: var(--color-danger); color: var(--color-danger); }
+.admin-v2 .cw-icon-btn:hover:not(:disabled) { border-color: var(--color-look); color: var(--color-look); }
+.admin-v2 .cw-icon-btn:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
 .admin-v2 .cw-icon-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+/* The footer's problem count as a button that goes to the first problem: the status words' own look, underlined, a 44 px
+   target (gate 3fc9418e item 1). */
+.admin-v2 .cw .cw-fix-jump {
+  display: inline-flex; align-items: center; gap: 6px; min-height: var(--target-size); margin: 0; padding: 0 4px; border: 0;
+  border-radius: var(--radius-control); background: none; color: inherit; font: inherit; font-weight: 700; line-height: 1.5;
+  text-align: start; text-decoration: underline; text-underline-offset: 3px; cursor: pointer;
+}
+.admin-v2 .cw .cw-fix-jump:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+.admin-v2 .cw .cw-fix-jump svg { flex: none; }
 .admin-v2 .cw-icon-small { border: 0; background: transparent; }
 
-/* Footer: the card's own bottom edge; it stays in view and always shows the next step. */
-.admin-v2 .cw-foot {
-  position: sticky; bottom: 0; z-index: 5; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px;
-  padding: 12px 20px; border-top: 1px solid var(--color-border); border-radius: 0 0 var(--radius-card) var(--radius-card);
-  background: var(--color-surface); box-shadow: var(--e3);
-}
-/* Left of the footer, as in w11-wizard.png: "Save for later", then the step's status line (gate b8e9dcd0 V3). */
-.admin-v2 .cw-foot-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; min-width: 0; }
-.admin-v2 .cw-save { border-color: var(--color-input-border); color: var(--color-ink); }
-.admin-v2 .cw-save[data-saved] { color: var(--color-fits); }
-.admin-v2 .cw-status { display: flex; align-items: center; gap: 8px; margin: 0; min-height: 24px; color: var(--color-fits); font-weight: 700; line-height: 1.7; }
-.admin-v2 .cw-status[data-tone='fix'] { color: var(--color-danger); }
-.admin-v2 .cw-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-inline-start: auto; }
-.admin-v2 .cw-actions .cw-btn-primary { min-height: 52px; padding: 0 28px; font-size: var(--type-body); }
-/* Each piece of the step name in Next stays whole while it fits a line, so Thai never breaks inside "ครูผู้สอน" (F-b);
-   a long name breaks only where the i18n marks it. The arrow never shrinks to make room. */
-.admin-v2 .cw-next-piece { display: inline-block; }
-.admin-v2 .cw-btn > svg { flex: none; }
+/* Summary schedule lines and the pay source (two lines: the rule's date, then what it leaves out). */
+.admin-v2 .cw-summary-lines { display: grid; gap: 2px; margin: 0; padding: 0; list-style: none; }
+.admin-v2 .cw-summary-lines li:first-child { font-weight: 800; }
+.admin-v2 .cw-summary-lines li:not(:first-child) { font-weight: 600; line-height: 1.7; }
+.admin-v2 .cw-summary-slot { display: flex; flex-wrap: wrap; gap: 0 10px; }
+.admin-v2 .cw-pay-source { display: grid; gap: 4px; }
 
-/* Done: a short head, so "Add pupils" is in view on the smallest school laptop (P4 fix 12). */
-.admin-v2 .cw-done { display: grid; justify-items: start; gap: 16px; padding: clamp(18px, 2.4vw, 28px); }
-.admin-v2 .cw-done-head { display: flex; align-items: center; gap: 16px; }
-.admin-v2 .cw-done-badge { flex: none; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 999px; background: var(--color-fits-bg); color: var(--color-fits); }
-.admin-v2 .cw-done h3 { margin: 0; font-size: var(--type-h2); line-height: 1.35; }
-.admin-v2 .cw-done-line { margin: 0; max-width: 60ch; color: var(--color-muted); }
-.admin-v2 .cw-done-acts { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
-.admin-v2 .cw-notes { width: min(100%, 640px); padding: 14px 16px; border-radius: var(--radius-control); background: var(--color-look-bg); }
-.admin-v2 .cw-notes h4 { margin: 0 0 6px; font-size: var(--type-body); line-height: 1.5; }
+/* Page alerts (catalog failed, create replied): words + picture, look tone edge. */
+.admin-v2 .cw-alert {
+  display: flex; flex-wrap: wrap; align-items: flex-start; gap: 10px 12px; padding: 14px 16px; border-radius: var(--radius-control);
+  border: 2px solid var(--color-look); background: var(--color-look-bg); color: var(--color-ink); line-height: var(--leading-body);
+}
+.admin-v2 .cw-alert > svg { flex: none; margin-top: 3px; color: var(--color-look); }
+.admin-v2 .cw-alert > p, .admin-v2 .cw-alert > div, .admin-v2 .cw-alert > ul { flex: 1 1 240px; margin: 0; }
+.admin-v2 .cw-alert ul { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.admin-v2 .cw-alert li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+
+/* Each piece of the step name in Next stays whole while it fits a line, so Thai never breaks inside "ครูผู้สอน" (F-b). */
+.admin-v2 .cw-next-piece { display: inline-block; }
+
+/* Done: the rail (every step done) over the kit's done card. */
+.admin-v2 .cw-done { display: grid; gap: 0; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--card-shadow); }
+.admin-v2 .cw-done > .kit-wz-done { border: 0; border-radius: 0 0 var(--radius-card) var(--radius-card); }
+.admin-v2 .cw-notes { width: min(100%, 640px); padding: 14px 16px; border-radius: var(--radius-control); background: var(--color-look-bg); color: var(--color-ink); }
+.admin-v2 .cw-notes h3 { margin: 0 0 6px; font-size: var(--type-body); line-height: 1.5; }
 .admin-v2 .cw-notes ul { margin: 0; padding-inline-start: 18px; }
 
-/* Wide: "Step N of 4" sits to the left of the rail on one row; the plan, clash check and pay sit beside the step. */
+/* Wide: the meeting list, clash check and pay sit beside the step. */
 @media (min-width: 1100px) {
-  .admin-v2 .cw-rail-wrap { grid-template-columns: max-content minmax(0, 1fr); align-items: center; column-gap: 28px; }
-  /* Steps size to their words, so a long name ("Course & campus") stays on one line at 110% zoom
-     and only wraps when the card is truly too narrow. */
-  .admin-v2 .cw-rail { grid-template-columns: repeat(4, auto); }
-  /* Done view has no "Step N of 4", so the rail takes the whole row. */
-  .admin-v2 .cw-rail-wrap > .cw-rail:first-child { grid-column: 1 / -1; }
-  .admin-v2 .cw-split { grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); }
+  .admin-v2 .cw-split { grid-template-columns: minmax(0, 1fr) minmax(300px, 360px); }
   .admin-v2 .cw-wide { grid-column: 1 / -1; }
-  .admin-v2 .cw-split > .cw-side { position: sticky; top: 16px; }
-}
-/* One page scroll everywhere (gate b8e9dcd0 V1): the card grows with its step, so every field of a step shows as in
-   t1-wizard.png, and the sticky footer above rides over the page's bottom edge, never inside a second scroll box. */
-/* Tablet: the rail keeps the step names only (no sub-line), and the four modes sit two by two (P4 fix 13). */
-@media (max-width: 1024px) {
-  .admin-v2 .cw-rail-text small { display: none; }
-  .admin-v2 .cw-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-}
-
-/* Small: rail keeps all four circles; the step's name shows once, beside "Step N of 4" (P4 fix 2, 14). */
-@media (max-width: 760px) {
-  .admin-v2 .cw-rail-wrap { padding: 12px 14px; }
-  .admin-v2 .cw-rail-now { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip: auto; white-space: normal; font-weight: 800; color: var(--color-ink); line-height: 1.5; }
-  .admin-v2 .cw-rail li { justify-content: center; }
-  .admin-v2 .cw-rail li:not(:last-child)::after { display: none; }
-  .admin-v2 .cw-rail-item { justify-content: center; padding: 0; width: auto; }
-  /* The words stay for screen readers; only the eye sees circles alone. */
-  .admin-v2 .cw-rail-text {
-    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
-    clip: rect(0 0 0 0); white-space: nowrap; border: 0;
-  }
-  /* Only circles here: the line joins the previous circle to this one. */
-  .admin-v2 .cw-rail li + li::before {
-    content: ''; position: absolute; top: 21px; left: calc(-50% + 30px); width: calc(100% - 60px); height: 3px;
-    border-radius: 999px; background: var(--color-border);
-  }
-  .admin-v2 .cw-rail li[data-state='done'] + li::before { background: var(--color-primary); }
-  .admin-v2 .cw-body { gap: 18px; }
-  .admin-v2 .cw-slot { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
-  .admin-v2 .cw-slot .cw-field:nth-child(3) { grid-column: 1 / 2; }
-  .admin-v2 .cw-summary-row { grid-template-columns: minmax(0, 1fr) auto; }
-  .admin-v2 .cw-summary-row dt { grid-column: 1 / -1; }
-  /* The buttons share one row: [Save] [Back] [Next ...]; the status line sits above them on its own row. */
-  .admin-v2 .cw-foot { padding: 10px 14px; gap: 8px; display: grid; grid-template-columns: auto minmax(0, 1fr); }
-  .admin-v2 .cw-foot-left { display: contents; }
-  .admin-v2 .cw-foot .cw-status { grid-column: 1 / -1; order: -1; }
-  .admin-v2 .cw-actions { width: 100%; }
-  .admin-v2 .cw-actions .cw-btn { flex: 1 1 auto; }
-  .admin-v2 .cw-actions .cw-btn-primary { min-height: 48px; }
-  /* Save is as tall as the main button beside it, even when that wraps to two lines (gate 5755dbf1 L8). */
-  .admin-v2 .cw-foot .cw-save { align-self: stretch; min-height: 48px; }
+  .admin-v2 .cw-split > :is(.cw-side, .cw-plan) { position: sticky; top: 16px; }
 }
 /* Phone: the admin tabs are fixed to the bottom (workspace.css: 68 px + 1 px border, padding max(6px, safe area)), so the
-   labelled footer sits just above them, and a focused field scrolls clear of both (gate 2dbc910e fix 1, item 14). */
+   kit footer sits just above them, and a focused field scrolls clear of both (gate 2dbc910e fix 1, item 14). Save keeps
+   its words and the status line stays on screen (gate fab6bedc 1). */
+/* Schedule step footer: laptops and up name the plan; phones keep the short ready words (the plan words made the phone
+   footer taller, probe-foot.cjs). The hidden one is display:none, so a screen reader hears only the shown words. */
+.admin-v2 .cw .cw-ready-short { display: none; }
+@media (max-width: 480px) {
+  .admin-v2 .cw .cw-ready-plan { display: none; }
+  .admin-v2 .cw .cw-ready-short { display: inline; }
+}
 @media (max-width: 639px) {
   .admin-v2 .cw {
     --cw-tabs: calc(69px + max(0px, env(safe-area-inset-bottom, 0px) - 6px));
-    --cw-foot-clear: calc(var(--cw-tabs) + var(--cw-foot-h, 72px) + 16px);
+    --cw-foot-clear: calc(var(--cw-tabs) + var(--cw-foot-h, 120px) + 16px);
+    --kit-wz-nav-bottom: var(--cw-tabs);
   }
-  /* Keep the meaning visible: Save and its result above Back/Next, rather than an unexplained icon (round 6 fix 1).
-     The footer's ResizeObserver keeps focused fields clear of the extra row and the fixed admin tabs. */
-  .admin-v2 .cw-foot { bottom: var(--cw-tabs); padding: 8px 12px; grid-template-columns: minmax(0, 1fr); }
-  .admin-v2 .cw-foot-left { display: flex; flex-wrap: wrap; gap: 6px 10px; }
-  .admin-v2 .cw-save { flex: none; min-width: 48px; padding-inline: 12px; }
-  .admin-v2 .cw-foot .cw-status { flex: 1 1 140px; min-width: 0; order: 0; }
-  .admin-v2 .cw-actions { grid-column: 1 / -1; }
-  /* The first card must clear the footer in the first screen (EN step 1 was 31 px under it): a smaller title, and the
-     general "we filled in" note goes, as on short laptops; each filled-in field keeps its own "Filled in: …" line. */
   .admin-v2 .cw-head h2 { font-size: var(--type-h2); }
+  /* The general "we filled in" note goes; each filled-in field keeps its own "Filled in: …" line. */
   .admin-v2 .cw-from-all { display: none; }
-  .admin-v2 .cw-actions { flex-wrap: nowrap; gap: 8px; }
-  .admin-v2 .cw-actions .cw-btn { min-width: 0; padding-inline: 14px; }
-  /* TH 375 broke "ย้อนกลับ" in the middle of the word: Back keeps its one word on one line and never shrinks; the main
-     button takes the rest of the row, and a long Thai label wraps at a word gap in two even lines. */
-  .admin-v2 .cw-actions .cw-btn:not(.cw-btn-primary) { flex: none; white-space: nowrap; padding-inline: 10px; gap: 6px; }
-  .admin-v2 .cw-actions .cw-btn-primary { flex: 1 1 0; text-wrap: balance; line-height: 1.5; padding-inline: 10px; gap: 6px; }
-  /* Never narrower than its widest unbreakable piece ("ตารางเรียน", "Pay & confirm"), so no word breaks inside (L9). */
-  .admin-v2 .cw-actions .cw-btn-primary { min-width: min-content; }
-}
-/* Narrow phone: one mode per row, and one pupil-time line stacks Day, Start time and Length. */
-@media (max-width: 480px) {
-  .admin-v2 .cw-modes { grid-template-columns: minmax(0, 1fr); }
-  .admin-v2 .cw-modes .cw-card { min-height: 0; }
-  /* Day and Start time take a full row each; Length shares its row with the remove button (gate b8e9dcd0 V5),
-     so the × is next to the line it removes, not alone on a row of its own. */
+  /* First screen (gate 2dbc910e: the first card clears the footer): a two-row footer instead of four. Save and its status
+     share the first row (the status keeps its words, gate fab6bedc 1); Back and Next share the second, Next the wider one,
+     48 px high. A long Thai Next label wraps at its marked word gap, never inside a word. */
+  .admin-v2 .cw .kit-wz-nav { gap: 8px; padding: 8px 12px; }
+  /* Save is bold now (the kit's own button, ops style fix 20 Nov), so it and the gap give 6 px back: the problem count
+     "2 things to fix before you go on" stays on two lines at 375 (was three, footer 121 -> 145 px). */
+  .admin-v2 .cw .kit-wz-nav-side { flex-wrap: nowrap; align-items: center; gap: 8px; }
+  .admin-v2 .cw .kit-wz-nav-side > .kit-wz-btn { flex: none; padding: 0 10px; }
+  .admin-v2 .cw .kit-wz-status { flex: 1 1 0; min-width: 0; line-height: 1.5; }
+  .admin-v2 .cw .kit-wz-nav-main { grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
+  .admin-v2 .cw .kit-wz-nav-main > .kit-wz-btn:only-child { grid-column: 1 / -1; }
+  .admin-v2 .cw .kit-wz-nav-main > .kit-wz-btn[data-variant=outline] { white-space: nowrap; }
+  .admin-v2 .cw .kit-wz-nav-main > .kit-wz-btn[data-big] { min-height: 48px; font-size: var(--type-body); text-wrap: balance; line-height: 1.5; }
+  .admin-v2 .cw .kit-wz-nav-main > .kit-wz-btn[data-big] { min-width: min-content; }
+  /* The course line repeats the "Course" legend: it leaves the screen here (screen readers still get it). */
+  .admin-v2 .cw .kit-wz-hint:has(.cw-course-help) { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .admin-v2 .cw .kit-wz-chip { padding: 0 16px; }
+  .admin-v2 .cw-body { gap: 18px; }
+  /* 375×812: the step-1 card still sat 24 px under the footer. A tighter page gap, 48 px rail cells (the cell is the
+     button, still over 44) and a 16 px body top give that back. */
+  .admin-v2 .cw { gap: 8px; }
+  .admin-v2 .cw .kit-wz-step-go { min-height: 48px; padding-block: 6px; }
+  .admin-v2 .cw .kit-wz-body { padding-top: 16px; }
+  .admin-v2 .cw .kit-wz-nav-side { width: 100%; }
   .admin-v2 .cw-slot { grid-template-columns: minmax(0, 1fr) auto; }
-  .admin-v2 .cw-slot .cw-field:nth-child(1), .admin-v2 .cw-slot .cw-field:nth-child(2) { grid-column: 1 / -1; }
-  .admin-v2 .cw-slot .cw-field:nth-child(3) { grid-column: 1 / 2; }
-  .admin-v2 .cw-slot > :last-child:not(.cw-field) { grid-column: 2 / 3; justify-self: end; }
+  .admin-v2 .cw-slot .kit-wz-field:nth-child(1), .admin-v2 .cw-slot .kit-wz-field:nth-child(2) { grid-column: 1 / -1; }
+  /* Length takes its own row so "90 minutes (usual)" is never cut (measured: needed 135 px, had 121 at 375). */
+  .admin-v2 .cw-slot .kit-wz-field:nth-child(3) { grid-column: 1 / -1; }
+  .admin-v2 .cw-slot > :last-child:not(.kit-wz-field) { grid-column: 1 / -1; justify-self: end; }
+  .admin-v2 .cw-inline > .kit-wz-btn { margin-top: 0; width: 100%; }
 }
-/* Short school laptops (1366×657, 1280×609, 1536×753, 110% zoom): a slim title, rail and footer leave room for the step itself. */
+/* Short school laptops (1366×657, 1280×609, 1536×753, 110% zoom): slimmer gaps leave room for the step itself. */
 @media (min-width: 761px) and (max-height: 800px) {
   .admin-v2 .cw { gap: 10px; }
   .admin-v2 .cw-head h2 { font-size: var(--type-h2); }
   .admin-v2 .cw-note { padding: 4px 12px; }
-  .admin-v2 .cw-rail-wrap { padding: 8px 16px; }
-  .admin-v2 .cw-body { gap: 14px; padding: 14px 20px 16px; }
-  /* Each filled-in field keeps its own "Filled in: …" line, so the general note can go here to free a row. */
+  .admin-v2 .cw .kit-wz-body { padding: 16px 20px; }
+  .admin-v2 .cw-body { gap: 18px; }
   .admin-v2 .cw-from-all { display: none; }
-  .admin-v2 .cw-group { gap: 4px; }
-  .admin-v2 .cw-group > .cw-chips, .admin-v2 .cw-group > .cw-cards { margin-top: 4px; }
-  .admin-v2 .cw-group legend { margin-bottom: 0; }
-  .admin-v2 .cw-card { min-height: 0; padding-block: 10px; }
-  .admin-v2 .cw-card:has(input:checked) { padding-block: 9.5px; }
-  /* Four modes in one row ran to four lines each here; two by two, each mode keeps its line short (gate 2dbc910e fix 6). */
-  .admin-v2 .cw-modes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .admin-v2 .cw-foot { padding: 8px 16px; }
-  .admin-v2 .cw-actions .cw-btn-primary { min-height: 48px; }
-  .admin-v2 .cw-done { gap: 12px; padding: 16px 20px; }
+  .admin-v2 .cw .kit-wz-card { min-height: 0; padding-block: 14px; }
+  .admin-v2 .cw .kit-wz-step-go { min-height: 60px; padding-block: 8px; }
+  .admin-v2 .cw .kit-wz-nav { padding-block: 10px; }
+  /* One footer row on short laptops: Save and its status take the room Back and Next leave, and a long status ("Saved on
+     this computer…") wraps inside it instead of pushing Back and Next to a second row (110% zoom after Save: 77 -> 133 px
+     once the kit's bold buttons came back, ops style fix 20 Nov). Two status lines (2 x 27 px) stay under the 56 px Next. */
+  .admin-v2 .cw .kit-wz-nav-side { flex: 1 1 16rem; flex-wrap: nowrap; min-width: 0; }
+  .admin-v2 .cw .kit-wz-nav-side > .kit-wz-btn { flex: none; }
+  .admin-v2 .cw .kit-wz-status { min-width: 0; }
 }
-/* Shortest laptops (1280×609, 1366×657 at 110%): the EN top bar can take two rows, which cut the first course card under
-   the footer. The course line only repeats the "Course" label, so it leaves the screen (screen readers still get it)
-   and the rail and body sit a little tighter, so the whole first card shows. */
+/* Shortest laptops (1280×609, 1366×657 at 110%): the course help repeats the "Course" legend, so it leaves the screen
+   (screen readers still get it) and the whole first card shows. */
 @media (min-width: 761px) and (max-height: 680px) {
   .admin-v2 .cw { gap: 6px; }
-  .admin-v2 .cw-rail-wrap { padding-block: 6px; }
-  .admin-v2 .cw-body { padding-top: 10px; }
-  .admin-v2 .cw-course-help {
+  .admin-v2 .cw .kit-wz-body { padding-block: 12px; }
+  .admin-v2 .cw .kit-wz-hint:has(.cw-course-help) {
     position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden;
-    clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    clip-path: inset(50%); white-space: nowrap; border: 0;
   }
+  /* The rail keeps the step names; each step's short sub-line leaves the screen (still read with the name). */
+  .admin-v2 .cw .kit-wz-step-sub { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .admin-v2 .cw .kit-wz-step-go { min-height: 52px; }
+  /* 110% zoom on the 1366×657 laptop: the step-1 card sat 10 px under the footer; tighter legend and hint margins. */
+  .admin-v2 .cw .kit-wz-legend { margin-bottom: 8px; }
+  .admin-v2 .cw .kit-wz-hint { margin-bottom: 8px; }
 }
-
-@media (prefers-reduced-motion: reduce) {
-  .admin-v2 .cw-btn:active:not(:disabled) { transform: none; }
-}
+/* Tablet: a little less air between groups, so the first card clears the footer in Thai too. */
+@media (max-width: 1024px) and (min-width: 640px) { .admin-v2 .cw-body { gap: 18px; } }

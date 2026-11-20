@@ -15,6 +15,11 @@
 .kit-map-heading { display: grid; gap: 2px; min-width: 0; }
 .kit-map-title { margin: 0; font-family: var(--font-display); font-size: var(--type-h2); font-weight: 800; line-height: 1.35; }
 .kit-map-hint { margin: 0; color: var(--color-muted); font-family: var(--font-body); font-size: var(--type-body); font-weight: 600; line-height: 1.6; }
+/* A phone-wide map (under 400 px): the hint is read out but not shown, so the stage keeps its line or two. The Set off bar
+   still says what to do next (MAP, Relief 20 Nov 03:57: seven course signs on a 375 sea). */
+@container kit-map (max-width: 399px) {
+  .kit-map[data-size=fit] .kit-map-hint { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 .kit-map-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin-left: auto; font-family: var(--font-body); font-size: var(--type-body); line-height: 1.5; }
 
 /* The stage: the app's picture fills it (.kit-map-fill), the trail, the marker and the signs stand on it. */
@@ -50,6 +55,11 @@
 /* Compact (a phone, a crowded map): the circle and the place only. The circled place's detail is in the Set off bar, and
    where Pong is shows by the ring, so no sign grows over its neighbours. */
 .kit-map-stop[data-compact] { max-width: min(220px, 60%); padding: 5px 10px 5px 5px; gap: 6px; }
+/* A pin (a crowded phone stage): the number and its state mark, 48 px tall, at most PIN_WIDTH (map.tsx) wide. */
+.kit-map-stop[data-pin] { display: inline-flex; align-items: center; gap: 4px; min-width: 48px; max-width: 84px; padding: 7px 8px 7px 7px; }
+.kit-map-stop-pin-state { display: inline-grid; place-items: center; width: 22px; height: 22px; color: var(--kit-map-edge); }
+.kit-map-stop-pin-state > svg { width: 20px; height: 20px; }
+.kit-map-stop[data-state=done] .kit-map-stop-pin-state { color: var(--color-fits); }
 .kit-map-stop[data-compact] .kit-map-stop-detail { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 /* A displaced named sign keeps its number and place. Do not draw a tail pointing at the wrong island. */
 .kit-map-stop[data-shifted]::after { display: none; }
@@ -79,6 +89,8 @@
 .kit-map-bar-place { font-size: var(--type-body); font-weight: 800; line-height: 1.5; }
 .kit-map-bar-detail { color: var(--color-muted); font-size: var(--type-body); font-weight: 600; line-height: 1.5; }
 .kit-map-bar-actions { display: flex; flex: 0 1 auto; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 12px; margin-left: auto; }
+/* The map is a learner page: whatever the caller puts beside Set off (a Next lesson link, a lesson-dock button) is 48 px tall too. */
+.kit-map-bar-actions > :is(a, button) { min-height: 48px; }
 .kit-map-go { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 48px; min-height: 48px; padding: 0 22px; border: 0; border-radius: var(--radius-chip); background: var(--color-primary); color: var(--color-on-primary); box-shadow: var(--e2); font-family: var(--font-body); font-size: var(--type-body); font-weight: 800; line-height: 1.5; cursor: pointer; touch-action: manipulation; transition: background-color var(--duration-quick) var(--ease-out), transform var(--duration-press) var(--ease-out); }
 .kit-map-go:hover { background: color-mix(in oklab, var(--color-primary) 86%, var(--color-ink)); }
 .kit-map-go:active { transform: scale(.97); }
@@ -120,9 +132,16 @@
   /* Fit keeps the measured room on phones too; only flow maps choose a content-led height. */
   .kit-map[data-size=flow] > .kit-map-stage { height: clamp(320px, 100vw, 560px); }
   .kit-map-tools { padding: 8px 16px 4px; }
+  /* A short sign says only its place: on a phone stage it may run wider so the name stays on one line (a two-line sign
+     needs room the five places do not have at 375; MAP r3, 375 EN "Sand-boat yard" over "Workshop"). */
+  .kit-map-stop[data-compact] { max-width: min(220px, 75%); }
   .kit-map-bar { margin: 10px 12px 0; }
-  .kit-map-bar-actions { flex: 1 1 100%; justify-content: stretch; }
-  .kit-map-bar-actions > * { flex: 1 1 auto; }
+  /* The place picture beside its words, not on a row of its own: the map keeps that room. */
+  .kit-map-bar-text { flex: 1 1 0; }
+  /* Set off first, full width, the quieter extra under it: the main button stays in view and the stage keeps the room
+     (MapFrame lets the extra fold). Visual order only; the bar is short, so the tab order (extra, then Set off) stays close. */
+  .kit-map-bar-actions { flex: 1 1 100%; flex-direction: column-reverse; align-items: stretch; justify-content: flex-start; }
+  .kit-map-bar-actions > * { flex: none; }
   .kit-map-cards { grid-auto-columns: min(78%, 260px); padding: 8px 12px 14px; overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: 12px; }
   .kit-map-card-item { scroll-snap-align: start; }
 }

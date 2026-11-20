@@ -1,0 +1,96 @@
+{
+ "facts": {
+  "mapa": {
+   "height": 1613,
+   "stops": 5,
+   "overlaps": 0,
+   "compact": 5,
+   "lifted": 0,
+   "pins": 0,
+   "brokenImages": 0,
+   "overflowX": 0,
+   "under48": [],
+   "small": [],
+   "brokenWords": []
+  },
+  "mapb": {
+   "height": 1241,
+   "stops": 4,
+   "overlaps": 0,
+   "compact": 0,
+   "lifted": 0,
+   "pins": 0,
+   "brokenImages": 0,
+   "overflowX": 0,
+   "under48": [],
+   "small": [],
+   "brokenWords": []
+  },
+  "mapb-crowded": {
+   "height": 1241,
+   "stops": 4,
+   "overlaps": 0,
+   "compact": 4,
+   "lifted": 1,
+   "pins": 0,
+   "brokenImages": 0,
+   "overflowX": 0,
+   "under48": [],
+   "small": [],
+   "brokenWords": []
+  },
+  "mapc": {
+   "height": 1026,
+   "stops": 0,
+   "overlaps": 0,
+   "compact": 0,
+   "lifted": 0,
+   "pins": 0,
+   "brokenImages": 0,
+   "overflowX": 0,
+   "under48": [],
+   "small": [],
+   "brokenWords": []
+  },
+  "mapd": {
+   "height": 849,
+   "stops": 0,
+   "overlaps": 0,
+   "compact": 0,
+   "lifted": 0,
+   "pins": 0,
+   "brokenImages": 0,
+   "overflowX": 0,
+   "under48": [],
+   "small": [],
+   "brokenWords": []
+  },
+  "mape": {
+   "height": 802,
+   "stops": 0,
+   "overlaps": 0,
+   "compact": 0,
+   "lifted": 0,
+   "pins": 0,
+   "brokenImages": 0,
+   "overflowX": 0,
+   "under48": [],
+   "small": [],
+   "brokenWords": []
+  },
+  "mapf": {
+   "height": 1586,
+   "stops": 5,
+   "overlaps": 0,
+   "compact": 5,
+   "lifted": 0,
+   "pins": 0,
+   "brokenImages": 0,
+   "overflowX": 0,
+   "under48": [],
+   "small": [],
+   "brokenWords": []
+  }
+ },
+ "errors": []
+}

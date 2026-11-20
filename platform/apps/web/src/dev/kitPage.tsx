@@ -12,15 +12,15 @@ import '@fontsource/sarabun/thai-700.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
 import {
   ArrowLeft, ArrowRight, CalendarDays, Check, CircleAlert, CircleCheck, Copy, Eye, EyeOff, Flame, GraduationCap, Hourglass, Lightbulb, Lock, MapPin,
-  Pencil, Play, RotateCcw, Save, StepBack, StepForward, Sun, TriangleAlert, UserPlus, UserRound, Users, Wallet,
+  Minus, Pencil, Play, Plus, RotateCcw, Save, StepBack, StepForward, Sun, TriangleAlert, UserPlus, UserRound, Users, Wallet,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
   ActionDock, ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, CodeField, CodeLines, Confirmation, DateField, DockButton, DoorChoice, FaceCard,
-  IslandBadge, IslandSceneFrame, LessonSkeleton, LessonStepper, LessonTopBar, LookupGame, MapFrame, MapStop, MapTrail, ModeCard,
-  OrbitalLoader, PauseMotionButton, PayPreview, PlaceCard, PlaceCardRow, SaveState, SetOffBar, ShowPasswordButton, SideTray,
-  SignInField, StageFrame, SandBoatScene, StageLoading, StepRail, SummaryPanel, TaskCard, TextField, VariableWatch, WizardButton,
-  WizardFrame, WizardNav, YouAreHere, formatElapsed, stopAlign, useGuideReaction, useShortStops,
+  IslandBadge, IslandSceneFrame, LessonSkeleton, LessonStepper, LessonTopBar, LookupGame, MapFrame, MapStop, MapTrail, MeetingList, ModeCard, NumberField,
+  OrbitalLoader, PauseMotionButton, PayPreview, PlaceCard, PlaceCardRow, SaveState, SelectField, SetOffBar, ShowPasswordButton, SideTray,
+  SignInField, StageFrame, SandBoatScene, StageLoading, StepRail, SummaryPanel, TaskCard, TextField, TimeField, VariableWatch, WizardButton,
+  WizardFrame, WizardNav, YouAreHere, formatElapsed, formatKitTime, stopAlign, useGuideReaction, useShortStops,
 } from '@algorithmics/ui';
 import type { FaceMood, KickerTone, LessonStep, LookupReact, MapPoint, MapStopState, SaveStatus, ScheduleMode, StepState, TaskPartKind, WizardStep } from '@algorithmics/ui';
 import { PONG_PORTRAIT } from '@algorithmics/posn/expedition';
@@ -67,7 +67,7 @@ const learnedFrom: Record<PieceId, readonly string[]> = {
   p4a: ['mock:w11-wizard', 'mock:t1-wizard'], p4b: ['mock:w11-wizard', 'mock:t1-wizard'], p4c: ['mock:t1-wizard'],
   p4d: ['mock:w11-wizard', 'mock:t1-wizard'], p4e: ['mock:w11-wizard'], p4f: ['mock:w11-wizard'], p4g: ['mock:t1-wizard'], p4h: ['mock:w11-wizard'],
   // w11: "Class Display Name" and "Generated Code"; t1: "Start date".
-  p4i: ['mock:w11-wizard', 'mock:t1-wizard'],
+  p4i: ['mock:w11-wizard', 'mock:t1-wizard'], p4j: ['mock:t1-wizard', 'mock:w11-wizard'],
 };
 const groups: { id: keyof KitCopy['groups']; pieces: readonly PieceId[] }[] = [
   { id: 's', pieces: ['s1', 's2', 's3', 's4', 's5', 's6'] },
@@ -75,13 +75,13 @@ const groups: { id: keyof KitCopy['groups']; pieces: readonly PieceId[] }[] = [
   { id: 'p1b', pieces: ['p1ba', 'p1bb', 'p1bc'] },
   { id: 'p2', pieces: ['p2a'] },
   { id: 'map', pieces: ['mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf'] },
-  { id: 'p4', pieces: ['p4a', 'p4b', 'p4c', 'p4d', 'p4e', 'p4f', 'p4g', 'p4h', 'p4i'] },
+  { id: 'p4', pieces: ['p4a', 'p4b', 'p4c', 'p4d', 'p4e', 'p4f', 'p4g', 'p4h', 'p4i', 'p4j'] },
 ];
 // Staff groups wear the pine look (design.md "Forest Scholar Pine"): every kit piece inside reads the .kit-staff tokens.
 const staffGroups: ReadonlySet<keyof KitCopy['groups']> = new Set(['p4']);
 const moodPose: Record<FaceMood, Pose> = { idle: 'idle', look: 'look', right: 'fits', wrong: 'retreat' };
 // Pieces that need the full row (they are page-wide in the app); their pictures sit underneath.
-const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1ba', 'p1bb', 'p1bc', 'p2a', 'mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf', 'p4a', 'p4b', 'p4c', 'p4d', 'p4g', 'p4i']);
+const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1ba', 'p1bb', 'p1bc', 'p2a', 'mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf', 'p4a', 'p4b', 'p4c', 'p4d', 'p4g', 'p4i', 'p4j']);
 const iconSize = 20;
 const stroke = 2.25;
 
@@ -701,6 +701,33 @@ function FieldsDemo({ t }: { t: KitCopy }) {
   </div>;
 }
 
+/** P4-j: lists and numbers for GPT's P4·B schedule (REQUEST 19 Nov 21:04): a start time from the device list, a count with
+ * − / +, a flexible-time row with a day and a length side by side, and the meeting plan. */
+function ListsDemo({ t }: { t: KitCopy }) {
+  const l = t.demo.wizard.lists;
+  const [time, setTime] = useState('10:00');
+  const [count, setCount] = useState<number | null>(12);
+  const [day, setDay] = useState('');
+  const [length, setLength] = useState('90');
+  // The plan keeps the last good count while the box holds a problem, so it never says "0 classes".
+  const [planned, setPlanned] = useState(12);
+  const pick = (next: number | null) => { setCount(next); if (next !== null && next >= 1 && next <= 40) setPlanned(next); };
+  const bad = count === null || count < 1 || count > 40;
+  const rows = Array.from({ length: planned }, (_, i) => ({ key: `m${i}`, day: l.meetDay(i), time: formatKitTime(time, l.locale), length: l.lengths.find(([value]) => value === length)?.[1] ?? '' }));
+  return <div className="kp-stack">
+    <div className="kp-wz-fields">
+      <TimeField label={l.time} value={time} onChange={setTime} locale={l.locale} placeholder={l.timePlaceholder} help={l.timeHelp} />
+      <NumberField label={l.count} value={count} onChange={pick} min={1} max={40} unit={l.countUnit} help={l.countHelp}
+        error={bad ? l.countError : undefined} errorIcon={wzIcon(CircleAlert)} less={{ label: l.fewer, icon: wzIcon(Minus) }} more={{ label: l.more, icon: wzIcon(Plus) }} />
+      <fieldset className="kp-wz-row"><legend className="kit-wz-label">{l.row}</legend>
+        <SelectField label={l.day} value={day} onChange={setDay} compact placeholder={l.dayPlaceholder} options={l.days.map(([value, label]) => ({ value, label }))} />
+        <SelectField label={l.length} value={length} onChange={setLength} compact options={l.lengths.map(([value, label]) => ({ value, label }))} />
+      </fieldset>
+    </div>
+    <MeetingList title={l.plan} line={l.planLine(rows.length)} columns={l.columns} rows={rows} more={l.meetMore} />
+  </div>;
+}
+
 /** P2-a: the lesson's game, as HKICO Py5 L3's stage shows it, at the stage's height and at two phone widths. The Check
  *  buttons send what the lesson's Check sends (stageReact): a new key each time, Pong's mood and the lesson's own line. */
 const gameBoxes = [['stage', 'stageBox'], ['phone', 'phoneBox'], ['small', 'smallPhoneBox']] as const;
@@ -769,6 +796,7 @@ function demoFor(id: PieceId, t: KitCopy, lang: 'en' | 'th', paused: boolean, se
     case 'p4g': return <ClashDemo t={t} />;
     case 'p4h': return <DoneDemo t={t} />;
     case 'p4i': return <FieldsDemo key={t.demo.wizard.fields.locale} t={t} />;
+    case 'p4j': return <ListsDemo key={t.demo.wizard.lists.locale} t={t} />;
   }
 }
 

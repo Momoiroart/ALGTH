@@ -4,7 +4,7 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import type * as Three from 'three';
 import { JourneyQuality, JourneyRail } from './rail';
-import { EVENING_EXPOSURE, mountJourney, ROUTE_TRIANGLE_RESERVE, type JourneyScene, type JourneyView } from './scene';
+import { EVENING_EXPOSURE, mountJourney, ROUTE_TRIANGLE_RESERVE, secondLook, type JourneyScene, type JourneyView } from './scene';
 import { STOP_MODELS, type StopAssets, type StopIndex } from './assetManager';
 import { disposeModels, MODEL_NAMES, type JourneyModels } from './models';
 import { MEADOW_SLIME_SPOTS } from './stationLife';
@@ -368,5 +368,19 @@ describe('journey scene scheduling and disposal with a renderer double', () => {
       peak = Math.max(peak, Math.abs(samples[j]![1] - samples[i]![1]) / ((samples[j]![0] - samples[i]![0]) / 1000) * 180 / Math.PI);
     }
     expect(peak).toBeGreaterThan(1); expect(peak).toBeLessThanOrEqual(90);
+  });
+});
+
+describe('the second look before Lite (P1/S item 4: a slow first look kept 1366 on the still grid)', () => {
+  it('draws at most half size, no more pixels than a half-size laptop, never under 0.3 across', () => {
+    expect(secondLook(1366, 692, 1)).toBe(.5);
+    expect(secondLook(1920, 1004, 1)).toBeCloseTo(Math.sqrt(240_000 / (1920 * 1004)), 6);
+    expect(secondLook(3840, 2000, 1.25)).toBe(.3);
+    expect(secondLook(0, 0, 1)).toBe(.5);
+  });
+  it('the probe asks for it only once per page, on a fine pointer, before failing to Lite', () => {
+    const source = readFileSync(new URL('./scene.ts', import.meta.url), 'utf8');
+    expect(source).toMatch(/if \(!coarse && !drawScale\.has\(quality\) && \(hopeless \|\| frames\.length === 60 && probeTier\([^)]*\) === 'lite'\)\)/);
+    expect(source).toContain("if ((drawScale.get(quality) ?? 1) < 1) tier = 'low';");
   });
 });

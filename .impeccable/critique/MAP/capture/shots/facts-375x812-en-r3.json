@@ -1,0 +1,70 @@
+{
+ "facts": {
+  "courses": {
+   "under48": [],
+   "small": [],
+   "barInView": true,
+   "goInView": true,
+   "bar": [
+    571,
+    759
+   ],
+   "scrollH": 1066,
+   "overflowX": 0,
+   "map": [
+    168,
+    930
+   ],
+   "stage": [
+    279,
+    561,
+    282
+   ],
+   "viewH": 812,
+   "wide": [],
+   "clipped": [],
+   "overlaps": [],
+   "signs": [
+    "1:short @30% [70,288,235,336]",
+    "2:short lift -83px @50% [184,388,351,436]",
+    "3:short lift -103px @50% [17,442,185,490]",
+    "4:pin lift 45px @50% [254,328,329,376]",
+    "5:pin lift 23px @50% [86,384,161,432]",
+    "6:short lift -55px @50% [203,496,327,544]"
+   ]
+  },
+  "hkico": {
+   "under48": [],
+   "small": [],
+   "barInView": true,
+   "goInView": true,
+   "bar": [
+    547,
+    759
+   ],
+   "scrollH": 4035,
+   "overflowX": 0,
+   "map": [
+    228,
+    900
+   ],
+   "stage": [
+    305,
+    537,
+    232
+   ],
+   "viewH": 812,
+   "wide": [],
+   "clipped": [],
+   "overlaps": [],
+   "signs": [
+    "1:short lift 54px @12% [46,325,145,373]",
+    "✓:short lift 22px @50% [160,307,304,355]",
+    "✓:short lift -89px @50% [138,468,235,516]",
+    "✓:short lift -32px @50% [184,361,317,409]",
+    "✓:short lift -35px @50% [147,414,320,462]"
+   ]
+  }
+ },
+ "blocked": []
+}

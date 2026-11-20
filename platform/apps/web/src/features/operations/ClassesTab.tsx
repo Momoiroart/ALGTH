@@ -397,7 +397,9 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     <section id="class-setup" className="ops-class-area" data-area="new" aria-labelledby={`${ids}-area-new`} hidden={view !== 'setup'}>
       <ClassWizard key={auth.session?.user.id} data={data} locale={locale} headingId={`${ids}-area-new`} onOpenClass={openClass}
         back={backToList} active={!hidden && view === 'setup'}
-        onCreated={() => void run(async () => ({ error: null }), '')} /></section>
+        // A quiet reload: run() would set the page busy and disable its fieldset, which greyed out "Add pupils" on the
+        // done screen for ~250 ms right after Create (P4 finish probe). The wizard already refreshes calendar and meetings.
+        onCreated={() => void queryClient.invalidateQueries({ queryKey: ['operations'] })} /></section>
     <section id="staff-accounts" className="ops-class-area" data-area="accounts" aria-labelledby={`${ids}-area-accounts`} hidden={view !== 'accounts'}>
       {backToList}<h2 id={`${ids}-area-accounts`}><KeyRound size={20} aria-hidden="true" />{t.areaAccounts}</h2><p className="ops-muted">{t.areaAccountsHelp}</p>
       <TeacherAccounts onCreated={() => { void pending.refetch(); return run(async () => ({ error: null })); }} />{staffPanel}</section>

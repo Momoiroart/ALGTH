@@ -54,7 +54,11 @@ export function MapFrame({ title, hint, toolbar, stage, bar, navigationHint, too
     let last = '';
     const fit = () => {
       // The cards and the camera tools may fall under the fold; the heading, the stage and the Set off bar may not.
-      const below = [':scope > .kit-map-cards', ':scope > .kit-map-tools'].reduce((sum, part) => sum + (section.querySelector<HTMLElement>(part)?.offsetHeight ?? 0), 0);
+      let below = [':scope > .kit-map-cards', ':scope > .kit-map-tools'].reduce((sum, part) => sum + (section.querySelector<HTMLElement>(part)?.offsetHeight ?? 0), 0);
+      // On a phone the bar stacks Set off above the quieter extra (map.css): only Set off, the main button, must be in view,
+      // so the extra under it may fold too and the stage keeps that room (MAP r3: 375 HKICO stage was 180 px, signs piled up).
+      const bar = section.querySelector<HTMLElement>(':scope > .kit-map-bar'), go = bar?.querySelector<HTMLElement>('.kit-map-go');
+      if (bar && go) below += Math.max(0, Math.round(bar.getBoundingClientRect().bottom - go.getBoundingClientRect().bottom) - 16);
       // Reserve the actual fixed learner navigation (including its safe-area padding), not a guessed phone height.
       const viewport = window.visualViewport;
       let bottom = viewport ? viewport.height + viewport.offsetTop : window.innerHeight;
@@ -115,7 +119,8 @@ export interface MapStopProps extends MapPoint {
   lift?: number;
   /** Last-resort sideways displacement, in px; the place name is never removed. */
   shiftX?: number;
-  /** @deprecated Kept for older callers; renders a named compact sign, never a number-only pin. */
+  /** A pin: the number and a state mark only, the name for screen readers (useShortStops `pinnable`, a phone stage). The
+   *  caller must show the same number beside the full name nearby (the card row). */
   pin?: boolean;
   /** The stop's id, so useShortStops can find its sign on the stage. */
   stopId?: string;
@@ -129,12 +134,17 @@ export function stopAlign(x: number): number {
 /** A box on the stage in px. */
 export interface SignBox { left: number; top: number; right: number; bottom: number }
 /** A sign as measured on the stage: its full box, where its tail points (px across) and its short form's size. */
-export interface MapSign { id: string; full: SignBox; tail: number; align: number; shortWidth: number; shortHeight: number }
+export interface MapSign { id: string; full: SignBox; tail: number; align: number; shortWidth: number; shortHeight: number; /** Width of its number-only pin (default PIN_WIDTH). */ pinWidth?: number }
+/** A pin's width: the number, a state mark beside it, padding and border (map.css .kit-map-stop[data-pin]). */
+export const PIN_WIDTH = 84;
+/** Pins are only for a stage narrower than this (a phone); wider stages keep every name on the map. */
+export const PIN_STAGE = 400;
 /** A sign standing short: where its tail sits (align, 0-100) and how many px higher it stands on a longer post (lift). */
-export interface ShortStop { align: number; lift: number; /** Last-resort named sign, shifted sideways from its island's tail. */ shiftX?: number }
+export interface ShortStop { align: number; lift: number; /** Last-resort named sign, shifted sideways from its island's tail. */ shiftX?: number;
+  /** Stands as a pin (number + state mark; the name stays in the card row and for screen readers): only for a sign in the
+   *  caller's `pins` list that still meets another (a phone under 400 px wide; Relief 20 Nov 02:30, option A). */ pin?: boolean }
 const meets = (a: SignBox, b: SignBox, gap: number) => a.left < b.right + gap && b.left < a.right + gap && a.top < b.bottom + gap && b.top < a.bottom + gap;
-const shortBox = (sign: MapSign, align: number, lift = 0): SignBox => {
-  const width = sign.shortWidth;
+const shortBox = (sign: MapSign, align: number, lift = 0, width = sign.shortWidth): SignBox => {
   return { left: sign.tail - width * align / 100, right: sign.tail + width * (1 - align / 100), top: sign.full.bottom - sign.shortHeight - lift, bottom: sign.full.bottom - lift };
 };
 /** The leans a short sign tries, its own first: the middle, then further and further over its tail. */
@@ -152,21 +162,22 @@ const LEANS = [50, 30, 70, 12, 88];
  */
 /** A place on the stage no other sign may cover (an island behind the signs), in px; its own sign (`id`) may stand over it. */
 export interface KeepClear { id: string; box: SignBox }
-export function shortStops(signs: readonly MapSign[], order: readonly string[], { gap = 6, width = Infinity, height = Infinity, keep = [] }: { gap?: number; width?: number; height?: number; keep?: readonly KeepClear[] } = {}): Map<string, ShortStop> {
+export function shortStops(signs: readonly MapSign[], order: readonly string[], { gap = 6, width = Infinity, height = Infinity, keep = [], pins = [] }: { gap?: number; width?: number; height?: number; keep?: readonly KeepClear[]; pins?: readonly string[] } = {}): Map<string, ShortStop> {
   const short = new Map<string, ShortStop>();
   const ranked = [...signs].sort((a, b) => rank(order, a.id) - rank(order, b.id));
   // What a sign covers standing at `spot` (full when there is none): its box and, when lifted, its post down to its island
   // (map.css data-lift), so no sign stands across another's post either. Two posts may pass each other, and a post may pass
   // behind a sign in `order` ranked before its own (map.css: the circled sign, then the one Pong is at, stand on top).
   const pieces = (sign: MapSign, spot?: ShortStop): { box: SignBox; post?: SignBox } => spot === undefined ? { box: sign.full } : {
-    box: (() => { const box = shortBox(sign, spot.align, spot.lift); return { ...box, left: box.left + (spot.shiftX ?? 0), right: box.right + (spot.shiftX ?? 0) }; })(),
+    box: (() => { const box = shortBox(sign, spot.align, spot.lift, spot.pin ? sign.pinWidth ?? PIN_WIDTH : sign.shortWidth); return { ...box, left: box.left + (spot.shiftX ?? 0), right: box.right + (spot.shiftX ?? 0) }; })(),
     post: spot.lift > 0 && !spot.shiftX ? { left: sign.tail - 2, right: sign.tail + 2, top: sign.full.bottom - spot.lift, bottom: sign.full.bottom } : undefined,
   };
   const over = (front: MapSign, back: MapSign) => order.includes(front.id) && rank(order, front.id) < rank(order, back.id);
   const hits = (one: MapSign, a: ReturnType<typeof pieces>, two: MapSign, b: ReturnType<typeof pieces>) => meets(a.box, b.box, gap)
     || (a.post !== undefined && !over(two, one) && meets(a.post, b.box, gap)) || (b.post !== undefined && !over(one, two) && meets(a.box, b.post, gap));
   const taken = (sign: MapSign) => pieces(sign, short.get(sign.id));
-  const inside = (box: SignBox) => box.left >= 0 && box.right <= width && box.top >= 0 && box.bottom <= height;
+  // `gap` px under the stage's top edge too: the circled sign's ring sits outside its box and was cut there (MAP 20 Nov, 390).
+  const inside = (box: SignBox) => box.left >= 0 && box.right <= width && box.top >= (Number.isFinite(height) ? gap : 0) && box.bottom <= height;
   const blocks = (sign: MapSign, spot: ShortStop | undefined, other: MapSign) => other !== sign && hits(sign, pieces(sign, spot), other, taken(other));
   // Selection changes priority, never permission to cover another island.
   const covers = (sign: MapSign, spot: ShortStop | undefined) =>
@@ -212,8 +223,15 @@ export function shortStops(signs: readonly MapSign[], order: readonly string[], 
         slots.push({ align: 50, lift: sign.full.bottom - bottom, shiftX: left + sign.shortWidth / 2 - sign.tail });
       }
     }
-    const freeSlot = slots.sort((a, b) => Math.hypot(a.shiftX ?? 0, a.lift) - Math.hypot(b.shiftX ?? 0, b.lift))
-      .find(spot => inside(pieces(sign, spot).box) && fits(sign, spot, others));
+    slots.sort((a, b) => Math.hypot(a.shiftX ?? 0, a.lift) - Math.hypot(b.shiftX ?? 0, b.lift));
+    // Last before giving up: a named slot that covers part of another island but no sign (a short phone stage, MAP r3 375:
+    // a sign over an island still reads; a sign over a sign does not).
+    const clearOfSigns = (spot: ShortStop) => inside(pieces(sign, spot).box) && others.every(other => !blocks(sign, spot, other));
+    // A slot clear of every island wins only while it is about as near as one that covers part of an island: a name 400 px
+    // from its island (MAP 20 Nov, 768 sea: HKICO Blockly at the stage's foot) reads worse than one over a neighbour's edge.
+    const away = (spot?: ShortStop) => spot ? Math.hypot(spot.shiftX ?? 0, spot.lift) : Infinity;
+    const clearSlot = slots.find(spot => inside(pieces(sign, spot).box) && fits(sign, spot, others)), nearSlot = slots.find(clearOfSigns);
+    const freeSlot = away(clearSlot) <= away(nearSlot) + 2 * (sign.shortHeight + gap) ? clearSlot : nearSlot;
     // An impossible stage must be enlarged by its caller; never hide the place to disguise that layout defect.
     short.set(sign.id, freeSlot ?? { align: sign.align, lift: 0 });
   };
@@ -222,13 +240,76 @@ export function shortStops(signs: readonly MapSign[], order: readonly string[], 
     // Every full sign past a stage edge stands short too: priority never permits clipping.
     if (!fits(sign, undefined, placed) || !inside(sign.full)) stand(sign, placed);
   });
+  // Two signs that still meet: the one standing full goes short first; when both are short already, the later one finds a
+  // new spot (up to 8 tries each, so the loop ends). MAP r3 375 sea: two short POSN signs met and neither moved.
+  const moves = new Map<string, number>();
   for (let changed = true; changed;) {
     changed = false;
     for (const [index, first] of ranked.entries()) for (const second of ranked.slice(index + 1)) {
       if (!hits(first, taken(first), second, taken(second))) continue;
-      const loser = [second, first].find(sign => !short.has(sign.id) && !order.includes(sign.id));
-      if (loser) { stand(loser, ranked); changed = true; }
+      const loser = [second, first].find(sign => !short.has(sign.id) && !order.includes(sign.id))
+        ?? [second, first].find(sign => !order.includes(sign.id) && (moves.get(sign.id) ?? 0) < 8);
+      if (!loser) continue;
+      moves.set(loser.id, (moves.get(loser.id) ?? 0) + 1);
+      const before = short.get(loser.id);
+      short.delete(loser.id);
+      stand(loser, ranked.filter(other => other !== loser));
+      const after = short.get(loser.id);
+      if (after && (after.align !== before?.align || after.lift !== before?.lift || after.shiftX !== before?.shiftX)) changed = true;
     }
+  }
+  // Still meeting after all that: a sign the caller lets stand as a pin does (never one in `order`: the circled and the
+  // current one keep their names). A pin tries its own tail first, then the leans and longer posts.
+  for (const sign of ranked) {
+    if (!pins.includes(sign.id) || order.includes(sign.id)) continue;
+    if (!ranked.some(other => other !== sign && hits(sign, taken(sign), other, taken(other)))) continue;
+    const spots = [0, 1, 2, 3].flatMap(step => [sign.align, ...LEANS].map(align => ({ align, lift: step * (sign.shortHeight + gap), pin: true })));
+    const clearOf = (spot: ShortStop) => inside(pieces(sign, spot).box) && ranked.every(other => other === sign || !hits(sign, pieces(sign, spot), other, taken(other)));
+    // Then any free spot on the stage, nearest first (a small pin finds room a named sign cannot; its post is not drawn
+    // when shifted, map.css data-shifted).
+    const pinWidth = sign.pinWidth ?? PIN_WIDTH, slots: ShortStop[] = [];
+    if (Number.isFinite(width) && Number.isFinite(height)) for (let bottom = sign.shortHeight; bottom <= height; bottom += 8)
+      for (let left = 0; left + pinWidth <= width; left += 8) slots.push({ align: 50, lift: sign.full.bottom - bottom, shiftX: left + pinWidth / 2 - sign.tail, pin: true });
+    slots.sort((p, q) => Math.hypot(p.shiftX ?? 0, p.lift) - Math.hypot(q.shiftX ?? 0, q.lift));
+    short.set(sign.id, spots.find(clearOf) ?? slots.find(clearOf) ?? { align: sign.align, lift: 0, pin: true });
+  }
+  // Last: a sign that still meets another (a crowded phone stage, seven courses at 360-375) takes the nearest spot anywhere
+  // on the stage that meets no sign, keeping its name (or its pin); its post is not drawn when moved (map.css data-shifted).
+  // Never the circled or current sign: they keep their place and the others move round them.
+  if (Number.isFinite(width) && Number.isFinite(height)) for (let round = 0; round < 2; round++) for (const sign of [...ranked].reverse()) {
+    if (order.includes(sign.id) || !ranked.some(other => other !== sign && hits(sign, taken(sign), other, taken(other)))) continue;
+    const pin = short.get(sign.id)?.pin, w = pin ? sign.pinWidth ?? PIN_WIDTH : sign.shortWidth, spots: ShortStop[] = [];
+    for (let bottom = sign.shortHeight; bottom <= height; bottom += 6) for (let left = 0; left + w <= width; left += 6)
+      spots.push({ align: 50, lift: sign.full.bottom - bottom, shiftX: left + w / 2 - sign.tail, ...(pin ? { pin } : {}) });
+    spots.sort((p, q) => Math.hypot(p.shiftX ?? 0, p.lift) - Math.hypot(q.shiftX ?? 0, q.lift));
+    const free = spots.find(spot => inside(pieces(sign, spot).box) && ranked.every(other => other === sign || !hits(sign, pieces(sign, spot), other, taken(other))));
+    if (free) short.set(sign.id, free);
+  }
+  // Still meeting: one sign at a time found no room because the others stand where they first landed (MAP 20 Nov, 360 TH
+  // desert: five named signs in a 328 x 243 stage, room for all of them packed, none for the last one). Pack again from an
+  // empty stage: the circled and current signs where they are, then every other sign, widest first, at its nearest free
+  // spot; failing that, rows from the top, each sign at the first free spot. The first packing where none meets wins.
+  const still = () => ranked.some((one, index) => ranked.slice(index + 1).some(two => hits(one, taken(one), two, taken(two))));
+  if (Number.isFinite(width) && Number.isFinite(height) && still()) {
+    const kept = new Map(short), fixed = ranked.filter(sign => order.includes(sign.id));
+    const wide = ranked.filter(sign => !order.includes(sign.id)).sort((a, b) => b.shortWidth - a.shortWidth);
+    const spotsFor = (sign: MapSign, nearest: boolean) => {
+      const pin = kept.get(sign.id)?.pin, w = pin ? sign.pinWidth ?? PIN_WIDTH : sign.shortWidth, spots: ShortStop[] = [];
+      for (let bottom = sign.shortHeight; bottom <= height; bottom += 6) for (let left = 0; left + w <= width; left += 6)
+        spots.push({ align: 50, lift: sign.full.bottom - bottom, shiftX: left + w / 2 - sign.tail, ...(pin ? { pin } : {}) });
+      return nearest ? spots.sort((p, q) => Math.hypot(p.shiftX ?? 0, p.lift) - Math.hypot(q.shiftX ?? 0, q.lift)) : spots;
+    };
+    for (const nearest of [true, false]) {
+      short.clear(); kept.forEach((spot, id) => short.set(id, spot));
+      const placed = [...fixed];
+      const packed = wide.every(sign => {
+        const free = spotsFor(sign, nearest).find(spot => inside(pieces(sign, spot).box) && placed.every(other => !hits(sign, pieces(sign, spot), other, taken(other))));
+        if (!free) return false;
+        short.set(sign.id, free); placed.push(sign); return true;
+      });
+      if (packed && !still()) return short;
+    }
+    short.clear(); kept.forEach((spot, id) => short.set(id, spot));
   }
   return short;
 }
@@ -242,7 +323,9 @@ const rank = (order: readonly string[], id: string) => { const at = order.indexO
  */
 export function useShortStops(stage: { readonly current: HTMLElement | null }, key: string, order: readonly string[], enabled = true,
   /** Places no other sign may cover, in % of the stage (shortStops `keep`); put them in `key` too. */
-  keep: readonly KeepClear[] = []): ReadonlyMap<string, ShortStop> | undefined {
+  keep: readonly KeepClear[] = [],
+  /** Signs that may stand as a pin when nothing else clears them, on a stage under PIN_STAGE px wide only; put them in `key` too. */
+  pinnable: readonly string[] = []): ReadonlyMap<string, ShortStop> | undefined {
   const [fontRevision, fontsChanged] = useReducer((value: number) => value + 1, 0);
   useEffect(() => {
     const fonts = document.fonts;
@@ -272,7 +355,8 @@ export function useShortStops(stage: { readonly current: HTMLElement | null }, k
     });
     node.removeAttribute('data-measuring');
     const px = keep.map(({ id, box }) => ({ id, box: { left: box.left * origin.width / 100, right: box.right * origin.width / 100, top: box.top * origin.height / 100, bottom: box.bottom * origin.height / 100 } }));
-    setFound({ key: layoutKey, ids: shortStops(signs, orderKey ? orderKey.split('|') : [], { width: origin.width || Infinity, height: origin.height || Infinity, keep: px }) });
+    const pins = origin.width > 0 && origin.width < PIN_STAGE ? pinnable : [];
+    setFound({ key: layoutKey, ids: shortStops(signs, orderKey ? orderKey.split('|') : [], { width: origin.width || Infinity, height: origin.height || Infinity, keep: px, pins }) });
   });
   return current;
 }
@@ -281,11 +365,22 @@ export function useShortStops(stage: { readonly current: HTMLElement | null }, k
 export function MapStop({ x, y, number, place, topic, count, state, stateLabel, mark, pressed = false, compact = false, pin = false, align = 50, lift = 0, shiftX = 0, stopId, onSelect }: MapStopProps) {
   const showsMark = (state === 'done' || state === 'locked') && mark;
   // Details remain available to a screen reader when a compact sign hides them visually.
-  const detailClass = compact || pin ? 'kit-map-stop-detail kit-sr' : 'kit-map-stop-detail';
+  const detailClass = compact ? 'kit-map-stop-detail kit-sr' : 'kit-map-stop-detail';
   const detail = <>{topic && <span className={detailClass}>{topic}</span>}{count && <span className={detailClass}>{count}</span>}</>;
   const raised = Math.round(lift);
   const style = { ...at({ x, y }), '--kit-map-align': `${Math.min(100, Math.max(0, align))}%`, ...(raised ? { '--kit-map-lift': `${raised}px` } : {}), ...(shiftX ? { '--kit-map-shift': `${shiftX}px` } : {}) } as CSSProperties;
-  return <button type="button" className="kit-map-stop" data-state={state} data-compact={compact || pin || undefined} data-shifted={shiftX ? '' : undefined} data-lift={raised > 0 && !shiftX ? '' : undefined} data-stop={stopId} aria-pressed={pressed}
+  if (pin) {
+    // A pin: its number and, beside it, the state mark (a tick or a lock; the shape says it, not the colour). The place,
+    // topic and count stay for screen readers; the card row under the map shows the same number with the full name.
+    const style = { ...at({ x, y }), '--kit-map-align': `${Math.min(100, Math.max(0, align))}%`, ...(Math.round(lift) ? { '--kit-map-lift': `${Math.round(lift)}px` } : {}), ...(shiftX ? { '--kit-map-shift': `${shiftX}px` } : {}) } as CSSProperties;
+    return <button type="button" className="kit-map-stop" data-state={state} data-pin="" data-shifted={shiftX ? '' : undefined} data-lift={Math.round(lift) > 0 && !shiftX ? '' : undefined} data-stop={stopId} aria-pressed={pressed}
+      aria-current={state === 'now' ? 'location' : undefined} style={style} onClick={onSelect}>
+      <span className="kit-map-stop-mark" aria-hidden="true">{number}</span>
+      {mark && <span className="kit-map-stop-pin-state" aria-hidden="true">{mark}</span>}
+      <span className="kit-sr">{place}{topic && <>. {topic}</>}{count && <>. {count}</>}. {stateLabel}</span>
+    </button>;
+  }
+  return <button type="button" className="kit-map-stop" data-state={state} data-compact={compact || undefined} data-shifted={shiftX ? '' : undefined} data-lift={raised > 0 && !shiftX ? '' : undefined} data-stop={stopId} aria-pressed={pressed}
     aria-current={state === 'now' ? 'location' : undefined} style={style} onClick={onSelect}>
     <span className="kit-map-stop-mark" aria-hidden="true">{showsMark ? mark : number}</span>
     <span className="kit-map-stop-text"><span className="kit-map-stop-place">{place}</span>{detail}</span>
