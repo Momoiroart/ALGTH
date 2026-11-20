@@ -201,8 +201,10 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
 
   const named = (next: WizardDraft): WizardDraft => {
     if (touched.has('name')) return next;
+    // P4·C: the suggested name uses the lesson course's title (the one "Course" the admin picked), not the sold name.
     const c = wiz.courses.find(x => x.id === next.courseId);
-    return c ? { ...next, name: suggestedClassName(c.name, next.schedule, t.weekdayShort) } : next;
+    const title = wiz.lessonCourses.find(x => !!c && x.sold?.id === c.id)?.title ?? c?.name;
+    return c && title ? { ...next, name: suggestedClassName(title, next.schedule, t.weekdayShort) } : next;
   };
   const update = (patch: Partial<WizardDraft>) => setDraft(d => named({ ...d, ...patch }));
   const sched = (patch: Partial<WizardSchedule>) => setDraft(d => named({ ...d, schedule: { ...d.schedule, ...patch } }));
@@ -365,16 +367,24 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     {showOther ? <TextField label={t.otherCampusName} value={draft.campus} maxLength={80} onChange={campus => update({ campus })} /> : null}
 
     <ChoiceGroup legend={t.course} name={`${uid}-course`} layout="cards" tick={tick} invalid={!!invalid('course')} problem={groupProblem('course')}
-      hint={<span className="cw-course-help">{t.courseHelp}</span>}>
+      hint={<span className="cw-course-help">{t.courseLessonHelp}</span>}>
       {wiz.loading ? <div className="cw-loading">
         <OrbitalLoader label={t.loading} size={40} />
         <Skeleton shape="card" label={t.loading} /><Skeleton shape="card" label={t.loading} />
       </div> : wiz.catalogFailed ? <div className="cw-alert" role="alert">{warn}<p>{t.catalogFailed}</p>
         <WizardButton variant="outline" icon={<RotateCcw {...ICON} />} onClick={wiz.retryCatalog}>{t.retry}</WizardButton></div>
-      : !wiz.courses.length ? <p className="cw-empty">{t.noCourses}</p>
-      : wiz.courses.map(c => <ChoiceCard key={c.id} value={c.id} checked={draft.courseId === c.id} onChange={() => pickCourse(c.id)}
-        kicker={t.courseKind[c.kind]} title={c.name} line={c.restrict_teachers ? t.courseTeachers.some : t.courseTeachers.any} />)}
+      : !wiz.lessonCourses.length ? <p className="cw-empty">{t.noLessonCourses}</p>
+      // P4·C: ONE course = the course with the lessons (Owner order). Picking it picks the sold course behind it (pay,
+      // teachers); a course with none behind it cannot be picked yet and the set-up button below says how.
+      : wiz.lessonCourses.map(c => <ChoiceCard key={c.id} value={c.id} disabled={!c.sold}
+        checked={!!c.sold && draft.courseId === c.sold.id} onChange={() => { if (c.sold) pickCourse(c.sold.id); }}
+        kicker={t.courseLessons(c.lessonCount)} kickerTone={c.sold ? 'primary' : 'look'} title={c.title}
+        line={!c.sold ? t.courseNotReady : c.sold.restrict_teachers ? t.courseTeachers.some : t.courseTeachers.any} />)}
     </ChoiceGroup>
+    {!wiz.loading && !wiz.catalogFailed && wiz.lessonCourses.some(c => !c.sold) ? <div className="cw-note cw-course-setup">
+      <p>{t.courseNotReadyList(wiz.lessonCourses.filter(c => !c.sold).map(c => c.title).join(', '))}</p>
+      <WizardButton variant="outline" href="/admin/courses#lesson-setup">{t.courseSetUp}</WizardButton>
+    </div> : null}
 
     <div className="cw-pair">
       <TextField label={t.name} value={draft.name} maxLength={MAX_NAME} help={t.nameHelp} error={problemWords('name')} errorIcon={warn}
@@ -554,7 +564,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
   const pay = wiz.pay;
   const canEdit = !locked && !busy;
   const rows: [string, string, ReactNode, WizardStep][] = [
-    ['course', t.summaryRows.course, wiz.course?.name ?? t.none, 0], ['campus', t.summaryRows.campus, draft.campus || t.none, 0],
+    ['course', t.summaryRows.course, wiz.lessonCourse?.title ?? wiz.course?.name ?? t.none, 0], ['campus', t.summaryRows.campus, draft.campus || t.none, 0],
     ['name', t.summaryRows.name, draft.name || t.none, 0], ['code', t.summaryRows.code, draft.code.trim().toLowerCase() || t.none, 0],
     ['platform', t.summaryRows.platform, draft.platform === 'ours' ? t.platformOurs : t.platformAlgonova, 0],
     ['schedule', t.summaryRows.schedule, scheduleWords, 1], ['teacher', t.summaryRows.teacher, teacherName || t.none, 2], ['room', t.summaryRows.room, roomName || t.noRoom, 2],

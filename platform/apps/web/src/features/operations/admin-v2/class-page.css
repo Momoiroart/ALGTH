@@ -82,6 +82,12 @@
 .admin-v2 .admin-class-course dt { min-inline-size: 11ch; color: var(--color-muted); font-size: 14px; }
 .admin-v2 .admin-class-course dd { margin: 0; min-inline-size: 0; overflow-wrap: anywhere; }
 
+/* T1 P4·C setup band: the 4 setup steps (kit StepRail) and the one Next, under the class head. */
+.admin-v2 .admin-class-setup-band { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 24px; margin-top: 16px; padding: 16px 20px; border: 1px solid var(--color-border); border-radius: 20px; background: var(--color-surface); }
+.admin-v2 .admin-class-setup-rail { flex: 1 1 520px; min-inline-size: 0; }
+.admin-v2 .admin-class-setup-next { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 8px 16px; margin-inline-start: auto; }
+.admin-v2 .admin-class-setup-ready { display: inline-flex; align-items: center; gap: 8px; margin: 0; color: var(--color-primary); font-weight: 700; }
+
 /* Lessons: one list, one Save. */
 .admin-v2 .admin-lesson-bulk { display: flex; flex-wrap: wrap; align-items: end; gap: 12px; margin-bottom: 12px; }
 .admin-v2 .admin-lesson-bulk label { display: grid; gap: 4px; }
@@ -113,7 +119,9 @@
   .admin-v2 .admin-classes-primary { justify-content: center; inline-size: 100%; }
   .admin-v2 .admin-class-hint button, .admin-v2 .admin-lesson-save { inline-size: 100%; margin-inline-start: 0; }
   .admin-v2 .admin-class-meetings li > a { margin-inline-start: 0; }
-  .admin-v2 .admin-class-course, .admin-v2 .admin-class-add { padding: 16px; }
+  .admin-v2 .admin-class-course, .admin-v2 .admin-class-add, .admin-v2 .admin-class-setup-band { padding: 16px; }
+  .admin-v2 .admin-class-setup-next { inline-size: 100%; justify-content: stretch; }
+  .admin-v2 .admin-class-setup-next > * { flex: 1 1 100%; }
   .admin-v2 .admin-class-page .ops-class-heading h2 { font-size: 1.25rem; }
   /* Gate classes-640 L5: on a phone every "classes need you" card has one layout, the fix full width under its text
      (the shared band makes only the first card large; Today and Families keep that). */

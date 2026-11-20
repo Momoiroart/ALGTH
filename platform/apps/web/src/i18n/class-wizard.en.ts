@@ -147,6 +147,13 @@ export const classWizardEn = {
   scheduleReady: (count: string, first: string, one: boolean) => one ? `All set: ${count}, ${first}` : `All set: ${count} from ${first}`,
   stepFix: (n: number) => n === 1 ? '1 thing to fix before you go on' : `${n} things to fix before you go on`,
   courseTeachers: { some: 'Only its own teachers', any: 'Any teacher can teach it' },
+  // P4·C step 1: one "Course" = the course with the lessons; its pay and teachers come with it.
+  courseLessonHelp: 'Pick the course whose lessons this class will learn. Its pay and teachers come with it.',
+  courseLessons: (n: number) => n === 1 ? '1 lesson' : `${n} lessons`,
+  courseNotReady: 'Pay and teachers not set up yet',
+  courseSetUp: 'Set up pay and teachers',
+  courseNotReadyList: (names: string) => `Not ready to pick yet: ${names}.`,
+  noLessonCourses: 'No course with lessons yet. Ask for a published course first.',
   slotDay: 'Day', dayOffDate: 'Date with no class',
   perDayTimes: (times: string) => `Start times each day: ${times}`,
   planList: 'The meetings', planMore: (n: number) => `and ${n} more`,

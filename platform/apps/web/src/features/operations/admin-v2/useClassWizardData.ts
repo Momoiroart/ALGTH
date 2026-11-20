@@ -14,6 +14,7 @@ import { meetingClashes, payPreview, stepProblems, wizardMeetings, type WizardDr
 import { allowedTeachers, campusChoices, courseChoices, roomChoices, roomUseDays, teacherChoices } from './classWizardChoices';
 import type { SetupRoomUse } from './guidedSetupScheduleModel';
 import { wizardDefaults } from './classWizardDefaults';
+import { lessonCourseChoices } from './lessonCourseChoices';
 
 export type ClassWizardData = ReturnType<typeof useClassWizardData>;
 
@@ -31,6 +32,9 @@ export function useClassWizardData(data: Pick<OpsData, 'classes' | 'rooms' | 'se
   return useMemo(() => {
     const courses = courseChoices(catalog.data?.courses ?? null);
     const course = courses.find(c => c.id === draft.courseId);
+    // P4·C step 1: the cards are lesson courses; draft.courseId stays the sold course behind the picked card.
+    const lessonCourses = lessonCourseChoices(catalog.data?.lessonCourses ?? [], catalog.data?.lessons ?? [], courses, auth.locale);
+    const lessonCourse = lessonCourses.find(c => !!course && c.sold?.id === course.id);
     const allowed = allowedTeachers(course, catalog.data?.links ?? []);
     const clash = meetingClashes(uses, meetings, draft.teacherId, draft.roomId, ready, failed);
     const clashCount = clash.clashes.length, checked = clash.state === 'clear' || clash.state === 'clash';
@@ -41,12 +45,12 @@ export function useClassWizardData(data: Pick<OpsData, 'classes' | 'rooms' | 'se
       defaults: (today: string, forCourse?: typeof course) => wizardDefaults({ today, classes: data.classes,
         classCourses: data.class_operational_courses ?? [], sessions: data.sessions ?? [], course: forCourse,
         courseLinks: catalog.data?.links ?? [], teachers: catalog.data?.teachers ?? [], uses, ready, failed }),
-      ...campusChoices(data.classes), courses, course, meetings,
+      ...campusChoices(data.classes), courses, course, lessonCourses, lessonCourse, meetings,
       teachers: teacherChoices(catalog.data?.teachers ?? [], allowed, uses, meetings, ready, failed),
       rooms: roomChoices(data.rooms, uses, meetings, ready),
       clash, pay: payPreview(course, catalog.data?.rates ?? [], meetings),
       /** Create stays blocked until the timetable check is done and clear. */
       problems: (step: WizardDraft['step']) => stepProblems(draft, step, { allowedTeachers: allowed, clashCount, checked }),
     };
-  }, [catalog.data, catalog.isLoading, catalog.isError, catalog.isSuccess, data.classes, data.rooms, data.sessions, data.class_operational_courses, draft, meetings, uses, ready, failed]);
+  }, [catalog.data, catalog.isLoading, catalog.isError, catalog.isSuccess, data.classes, data.rooms, data.sessions, data.class_operational_courses, draft, meetings, uses, ready, failed, auth.locale]);
 }
