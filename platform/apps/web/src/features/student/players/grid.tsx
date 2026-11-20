@@ -29,11 +29,12 @@ type Stars = Record<string, number>;
 export function readDraft(code: string): Stars {
   try {
     const value = JSON.parse(code) as { v?: number; stars?: Record<string, unknown> };
-    if (value?.v !== 1 || !value.stars) return {};
+    // v1 drafts were the 7-task layout: their stars do not belong to the 12 stages, so they start fresh.
+    if (value?.v !== 2 || !value.stars) return {};
     return Object.fromEntries(Object.entries(value.stars).filter(([id, n]) => knightTasks.some((t) => t.id === id) && typeof n === 'number' && n >= 1 && n <= 3)) as Stars;
   } catch { return {}; }
 }
-export const writeDraft = (stars: Stars) => JSON.stringify({ v: 1, stars });
+export const writeDraft = (stars: Stars) => JSON.stringify({ v: 2, stars });
 /** The first task not finished yet (or the last one when all are). */
 export function firstOpen(stars: Stars): number {
   const i = knightTasks.findIndex((t) => !stars[t.id]);
@@ -49,18 +50,17 @@ export function stopState(stars: Stars, i: number, current: number): TrailStop['
 
 /** The evidence of a finished level: one check per task, passed when it has stars. */
 export function levelEvidence(stars: Stars, attempts: number, prediction: Evidence['prediction']): Evidence {
-  const checks = knightTasks.map((task, i) => ({ id: task.id, label: { en: `Task ${i + 1}`, th: `ภารกิจที่ ${i + 1}` }, passed: !!stars[task.id] }));
+  const checks = knightTasks.map((task, i) => ({ id: task.id, label: { en: `Stage ${i + 1}`, th: `ด่านย่อยที่ ${i + 1}` }, passed: !!stars[task.id] }));
   return { result: { error: null }, checks, passed: checks.every((c) => c.passed), contentVersion: KNIGHT_VERSION, lessonId: LESSON.slug,
     code: writeDraft(stars), attempts, hintsUsed: 0, answerRevealed: false, prediction };
 }
 
-function sayFor(outcome: Outcome, t: (typeof knightCopy)['en'], lit: number, total: number): string | null {
+function sayFor(outcome: Outcome, t: (typeof knightCopy)['en']): string | null {
   switch (outcome.kind) {
     case 'blocked': return outcome.by === 'rock' ? t.say.rock : outcome.by === 'gap' ? t.say.gap : t.say.edge;
     case 'no-lantern': return t.say.noLantern;
     case 'already-lit': return t.say.already;
-    case 'lit': return outcome.won ? null : t.say.lit(lit, total);
-    case 'flag-early': return t.say.early(outcome.left);
+    case 'lit': return t.say.lit(outcome.shown);
     default: return null;
   }
 }
@@ -94,8 +94,7 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
     const { state: next, outcome } = tap(board, state, what);
     setState(next);
     clearTimeout(clipTimer.current);
-    const lit = next.lit.length; const total = board.lanterns.length;
-    if ('won' in outcome && outcome.won) {
+    if (outcome.kind === 'moved' && outcome.won) {
       {
         const got = starsFor(next.taps, task.fewest);
         const best = { ...stars, [task.id]: Math.max(stars[task.id] ?? 0, got) };
@@ -107,8 +106,8 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
         return;
       }
     }
-    const say = sayFor(outcome, t, lit, total);
-    if (outcome.kind === 'blocked' || outcome.kind === 'no-lantern' || outcome.kind === 'flag-early' || outcome.kind === 'already-lit') {
+    const say = sayFor(outcome, t);
+    if (outcome.kind === 'blocked' || outcome.kind === 'no-lantern' || outcome.kind === 'already-lit') {
       setMood('bump'); setBeat((b) => b + 1); setClip('look-again'); cue('look');
     } else if (outcome.kind === 'lit') {
       setMood(undefined); setClip('cheer'); cue('right');
@@ -136,16 +135,18 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
     const onKey = (event: KeyboardEvent) => {
       const what = keys[event.key];
       const el = event.target as HTMLElement | null;
-      if (!what || event.altKey || event.ctrlKey || event.metaKey || el?.closest('input, textarea, select, [contenteditable=true]')) return;
+      if (!what || !board.keys.includes(what) || event.altKey || event.ctrlKey || event.metaKey || el?.closest('input, textarea, select, [contenteditable=true]')) return;
       if (what === 'light' && el?.closest('button, a')) return;
       event.preventDefault(); play(what);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [play]);
+  }, [board, play]);
 
   const cells: GridCell[][] = Array.from({ length: board.height }, (_, y) => Array.from({ length: board.width }, (_, x) => {
+    // A hidden path tile is nothing until its lantern is lit, then sand that glows once as it appears.
     const kind = board.tile({ x, y });
+    if (kind === 'hidden') return board.open({ x, y }, state.lit) ? { kind: 'sand', fresh: true } : { kind: 'gap' };
     return { kind, lit: kind === 'lantern' && state.lit.includes(`${x},${y}`) };
   }));
   const stops: TrailStop[] = knightTasks.map((x, i) => ({ id: x.id, label: String(i + 1), stars: stars[x.id], state: stopState(stars, i, index) }));
@@ -169,20 +170,20 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
           reading={t.reading(state.at.y + 1, state.at.x + 1, state.lit.length, board.lanterns.length)}
           knight={<Pong sprite={pongSprite} clip={clip} face="right" key={`${clip}-${beat}`} />} />
         <p className="ck-say" role="status" data-mood={line.mood}>{line.text}</p>
-        <MoveDock keys={dockKeys} onTap={play} disabled={state.won} />
+        <MoveDock keys={dockKeys} show={board.keys} onTap={play} disabled={state.won} />
         <p className="ck-keys">{t.keysHint}</p>
       </div>
       <aside className="ck-card" aria-labelledby="ck-task-title">
         <p className="ck-chip">{t.taskOf(index + 1, knightTasks.length)}</p>
         <h2 id="ck-task-title" className="ck-idea">{task.idea[locale]}</h2>
         <ul className="ck-meters">
-          <li>{t.lanterns(state.lit.length, board.lanterns.length)}</li>
+          {board.lanterns.length > 0 && <li>{t.lanterns(state.lit.length, board.lanterns.length)}</li>}
           <li>{t.taps(state.taps)}</li>
           <li>{t.fewest(task.fewest)}</li>
         </ul>
         <dl className="ck-parts">
           <div><dt>{t.parts.do}</dt><dd>{task.idea[locale]}</dd></div>
-          <div><dt>{t.parts.have}</dt><dd>{t.partText.have}</dd></div>
+          <div><dt>{t.parts.have}</dt><dd>{t.have(board.keys.map((k) => t.keys[k]))}</dd></div>
           <div><dt>{t.parts.done}</dt><dd>{t.partText.done}</dd></div>
           <div><dt>{t.parts.check}</dt><dd>{t.partText.check}</dd></div>
           <div><dt>{t.parts.learn}</dt><dd>{t.partText.learn}</dd></div>

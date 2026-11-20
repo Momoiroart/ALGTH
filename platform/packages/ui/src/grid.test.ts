@@ -23,6 +23,15 @@ describe('grid kit', () => {
     const html = renderToStaticMarkup(createElement(MoveDock, { keys: keys as never, onTap: vi.fn() }));
     for (const k of ['left', 'right', 'up', 'down', 'light']) expect(html).toContain(`aria-label="go ${k}"`);
   });
+  it('MoveDock shows only the buttons a stage gives', () => {
+    const keys = Object.fromEntries(['left', 'right', 'up', 'down', 'light'].map((k) => [k, { name: `go ${k}`, icon: 'i' }]));
+    const html = renderToStaticMarkup(createElement(MoveDock, { keys: keys as never, onTap: vi.fn(), show: ['right'] }));
+    expect(html.match(/class="kit-move-key"/g)).toHaveLength(1);
+  });
+  it('GridBoard glows a path tile that has just appeared', () => {
+    const html = renderToStaticMarkup(createElement(GridBoard, { cells: [[{ kind: 'sand', fresh: true }]], at: { x: 0, y: 0 }, knight: 'P', art, label: 'b', reading: 'r' }));
+    expect(html).toContain('data-fresh=""');
+  });
   it('TaskTrail rings the current stop, shows stars on done stops and locks stops ahead', () => {
     const html = renderToStaticMarkup(createElement(TaskTrail, {
       label: 'Tasks', onPick: vi.fn(), stateName: (s: { state: string }) => s.state,

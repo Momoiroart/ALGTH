@@ -1,35 +1,44 @@
-// Coding Knight Level 1 (Owner 20 Nov 11:24): the rules of one grid task, as plain data and pure functions, so the board,
-// the tests and the fewest-taps proof all read the same rules.
-// A task is rows of characters, one per tile:
-//   .  sand tile (Pong can stand here)     L  a lantern tile (stand on it and press the lightning button to light it)
-//   R  a rock (in the way)                 #  no tile (a gap)       P  where Pong starts       F  the camp flag
-// The task is done when Pong stands on the flag and every lantern is lit.
+// Coding Knight Level 1 (Owner 20 Nov 11:24 and 13:04): the rules of one grid stage, as plain data and pure functions, so
+// the board, the tests and the fewest-taps proof all read the same rules.
+// A stage is rows of characters, one per tile:
+//   .  sand (Pong can stand here)      R  a rock (in the way)       #  nothing (no floor)
+//   P  where Pong starts               F  the camp flag
+//   A B C D  a lantern: stand on it and press the lightning button to light it
+//   a b c d  a hidden path tile: it appears when the lantern with the same letter is lit (the bridge)
+// The stage is done when Pong stands on the flag. Each stage gives its own buttons (stage 1: only the right arrow).
 
 export type Move = 'left' | 'right' | 'up' | 'down';
 export type Tap = Move | 'light';
-export type Tile = 'sand' | 'lantern' | 'rock' | 'gap' | 'flag';
+export type Tile = 'sand' | 'lantern' | 'rock' | 'gap' | 'flag' | 'hidden';
 export interface Point { x: number; y: number }
 export interface Task {
   id: string;
   /** Rows of the layout, top first; every row the same length. */
   rows: readonly string[];
+  /** The buttons this stage gives. */
+  keys: readonly Tap[];
 }
 export interface Board {
   width: number;
   height: number;
+  /** The tile as laid out ('hidden' for a path tile that waits for its lantern). */
   tile: (p: Point) => Tile;
+  /** The tile Pong meets now: a hidden tile is sand once its lantern is lit, else nothing. */
+  open: (p: Point, lit: readonly string[]) => boolean;
   start: Point;
   flag: Point;
   lanterns: Point[];
+  /** How many hidden tiles a lantern shows. */
+  shows: (lantern: Point) => number;
+  keys: readonly Tap[];
 }
-/** What one tap did: Pong moved, a lantern lit, or why nothing happened. `won` once the task is done. */
+/** What one tap did: Pong moved, a lantern lit (and how many path tiles it showed), or why nothing happened. */
 export type Outcome =
   | { kind: 'moved'; won: boolean }
-  | { kind: 'lit'; won: boolean }
+  | { kind: 'lit'; shown: number }
   | { kind: 'blocked'; by: 'rock' | 'gap' | 'edge' }
   | { kind: 'no-lantern' }
-  | { kind: 'already-lit' }
-  | { kind: 'flag-early'; left: number };
+  | { kind: 'already-lit' };
 export interface State { at: Point; lit: readonly string[]; taps: number; bumps: number; won: boolean }
 
 const key = (p: Point) => `${p.x},${p.y}`;
@@ -40,80 +49,80 @@ export function readBoard(task: Task): Board {
   const height = task.rows.length;
   const width = task.rows[0]?.length ?? 0;
   if (!height || task.rows.some((row) => row.length !== width)) throw new Error(`${task.id}: rows must be one length`);
-  const find = (ch: string) => {
+  const char = (p: Point) => task.rows[p.y]?.[p.x];
+  const find = (test: (c: string) => boolean) => {
     const out: Point[] = [];
-    task.rows.forEach((row, y) => [...row].forEach((c, x) => { if (c === ch) out.push({ x, y }); }));
+    task.rows.forEach((row, y) => [...row].forEach((c, x) => { if (test(c)) out.push({ x, y }); }));
     return out;
   };
-  const [start] = find('P'); const [flag] = find('F');
-  if (!start || !flag || find('P').length > 1 || find('F').length > 1) throw new Error(`${task.id}: one P and one F`);
+  const [start] = find((c) => c === 'P'); const [flag] = find((c) => c === 'F');
+  if (!start || !flag || find((c) => c === 'P').length > 1 || find((c) => c === 'F').length > 1) throw new Error(`${task.id}: one P and one F`);
+  const lanterns = find((c) => /[A-D]/.test(c));
   const tile = (p: Point): Tile => {
-    const c = task.rows[p.y]?.[p.x];
+    const c = char(p);
     if (c === undefined || c === '#') return 'gap';
     if (c === 'R') return 'rock';
-    if (c === 'L') return 'lantern';
+    if (/[A-D]/.test(c)) return 'lantern';
+    if (/[a-d]/.test(c)) return 'hidden';
     if (c === 'F') return 'flag';
     return 'sand';
   };
-  return { width, height, tile, start, flag, lanterns: find('L') };
+  const letterLit = (letter: string, lit: readonly string[]) => lanterns.some((l) => char(l) === letter.toUpperCase() && lit.includes(key(l)));
+  const open = (p: Point, lit: readonly string[]) => {
+    const t = tile(p);
+    if (t === 'gap' || t === 'rock') return false;
+    return t !== 'hidden' || letterLit(char(p)!, lit);
+  };
+  const shows = (lantern: Point) => find((c) => c === char(lantern)?.toLowerCase()).length;
+  return { width, height, tile, open, start, flag, lanterns, shows, keys: task.keys };
 }
 
 export function startState(board: Board): State {
   return { at: board.start, lit: [], taps: 0, bumps: 0, won: false };
 }
 
-/** One tap: the new state and what happened. A won task takes no more taps. */
+/** One tap: the new state and what happened. A won stage, or a button the stage does not give, takes no tap. */
 export function tap(board: Board, state: State, what: Tap): { state: State; outcome: Outcome } {
-  if (state.won) return { state, outcome: { kind: 'moved', won: true } };
+  if (state.won || !board.keys.includes(what)) return { state, outcome: { kind: 'moved', won: state.won } };
   const taps = state.taps + 1;
-  const done = (at: Point, lit: readonly string[]) => key(at) === key(board.flag) && lit.length === board.lanterns.length;
   if (what === 'light') {
     if (board.tile(state.at) !== 'lantern') return { state: { ...state, taps, bumps: state.bumps + 1 }, outcome: { kind: 'no-lantern' } };
     if (state.lit.includes(key(state.at))) return { state: { ...state, taps }, outcome: { kind: 'already-lit' } };
-    const lit = [...state.lit, key(state.at)];
-    const won = done(state.at, lit);
-    return { state: { ...state, lit, taps, won }, outcome: { kind: 'lit', won } };
+    return { state: { ...state, lit: [...state.lit, key(state.at)], taps }, outcome: { kind: 'lit', shown: board.shows(state.at) } };
   }
   const step = steps[what];
   const to = { x: state.at.x + step.x, y: state.at.y + step.y };
   const inside = to.x >= 0 && to.y >= 0 && to.x < board.width && to.y < board.height;
-  const there = inside ? board.tile(to) : 'gap';
-  if (!inside || there === 'rock' || there === 'gap') {
-    return { state: { ...state, taps, bumps: state.bumps + 1 }, outcome: { kind: 'blocked', by: !inside ? 'edge' : there === 'rock' ? 'rock' : 'gap' } };
+  if (!inside || !board.open(to, state.lit)) {
+    const by = !inside ? 'edge' : board.tile(to) === 'rock' ? 'rock' : 'gap';
+    return { state: { ...state, taps, bumps: state.bumps + 1 }, outcome: { kind: 'blocked', by } };
   }
-  const won = done(to, state.lit);
-  const next = { ...state, at: to, taps, won };
-  if (there === 'flag' && !won) return { state: next, outcome: { kind: 'flag-early', left: board.lanterns.length - state.lit.length } };
-  return { state: next, outcome: { kind: 'moved', won } };
+  const won = key(to) === key(board.flag);
+  return { state: { ...state, at: to, taps, won }, outcome: { kind: 'moved', won } };
 }
 
-/** The fewest taps (moves and lights) that finish the task, or null when it cannot be finished. */
+/** The fewest taps (moves and lights, with the stage's own buttons) that reach the flag, or null when none do. */
 export function fewestTaps(board: Board): number | null {
-  const index = new Map(board.lanterns.map((p, i) => [key(p), i] as const));
-  const full = (1 << board.lanterns.length) - 1;
   const seen = new Set<string>();
-  let wave: [Point, number][] = [[board.start, 0]];
-  seen.add(`${key(board.start)}|0`);
+  let wave: State[] = [startState(board)];
+  seen.add(`${key(board.start)}|`);
   for (let depth = 0; wave.length; depth++) {
-    const next: [Point, number][] = [];
-    for (const [p, mask] of wave) {
-      if (key(p) === key(board.flag) && mask === full) return depth;
-      const i = index.get(key(p));
-      const go: [Point, number][] = [];
-      if (i !== undefined && !(mask >> i & 1)) go.push([p, mask | 1 << i]);
-      for (const s of Object.values(steps)) {
-        const to = { x: p.x + s.x, y: p.y + s.y };
-        const t = to.x >= 0 && to.y >= 0 && to.x < board.width && to.y < board.height ? board.tile(to) : 'gap';
-        if (t !== 'rock' && t !== 'gap') go.push([to, mask]);
+    const next: State[] = [];
+    for (const s of wave) {
+      if (key(s.at) === key(board.flag)) return depth;
+      for (const what of board.keys) {
+        const { state, outcome } = tap(board, s, what);
+        if (outcome.kind !== 'moved' && outcome.kind !== 'lit') continue;
+        const id = `${key(state.at)}|${[...state.lit].sort().join(';')}`;
+        if (!seen.has(id)) { seen.add(id); next.push(state); }
       }
-      for (const [q, m] of go) { const id = `${key(q)}|${m}`; if (!seen.has(id)) { seen.add(id); next.push([q, m]); } }
     }
     wave = next;
   }
   return null;
 }
 
-/** Stars for a finished task: 3 at the fewest taps (+2 to spare), 2 within half again, else 1. Game stars, never XP. */
+/** Stars for a finished stage: 3 at the fewest taps (+2 to spare), 2 within half again, else 1. Game stars, never XP. */
 export function starsFor(taps: number, fewest: number): 1 | 2 | 3 {
   if (taps <= fewest + 2) return 3;
   if (taps <= Math.ceil(fewest * 1.5) + 2) return 2;

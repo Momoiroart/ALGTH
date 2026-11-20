@@ -14,6 +14,8 @@
 .kit-grid-tile[data-kind=lantern] { box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--island-desert); }
 .kit-grid-tile[data-lit] { background: var(--color-fits-bg); box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--color-fits); }
 .kit-grid-tile[data-lit] img { filter: drop-shadow(0 0 8px var(--map-lamp)); }
+.kit-grid-tile[data-fresh] { box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--map-lamp); animation: kit-grid-appear 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
+@keyframes kit-grid-appear { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
 .kit-grid-tile[data-kind=flag] { box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--color-primary); }
 .kit-grid[data-mood=win] .kit-grid-tile[data-kind=flag] { background: var(--color-primary-soft); }
 
@@ -48,7 +50,8 @@
 @media (prefers-reduced-motion: reduce) {
   .kit-grid-knight { transition: none; }
   .kit-grid-knight[data-mood=bump] { animation: none; }
+  .kit-grid-tile[data-fresh] { animation: none; }
   .kit-move-key { transition: none; }
 }
 :root[data-motion=calm] .kit-grid-knight { transition: none; }
-:root[data-motion=calm] .kit-grid-knight[data-mood=bump] { animation: none; }
+:root[data-motion=calm] .kit-grid-knight[data-mood=bump], :root[data-motion=calm] .kit-grid-tile[data-fresh] { animation: none; }

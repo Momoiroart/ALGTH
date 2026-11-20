@@ -57,17 +57,21 @@ const go = async () => {
 };
 await go();
 await shot('1-open');
-await tap('right');                       // the edge: a bump, Pong looks again
-await shot('2-bump');
-for (const k of ['left', 'left', 'up', 'light', 'up', 'left']) await tap(k);   // fewest route: 6 taps, 3 stars
+for (let i = 0; i < 6; i++) await tap('right');   // stage 1: six rights to the flag, 3 stars
 await page.waitForTimeout(1200);
-await shot('3-won');
-// The big boards: tasks 1-6 done, so the level opens on task 7 (narrow paths, 3 lanterns).
-draft = JSON.stringify({ v: 1, stars: { 'ck-t1': 3, 'ck-t2': 3, 'ck-t3': 2, 'ck-t4': 3, 'ck-t5': 1, 'ck-t6': 2 } });
+await shot('2-won');
+// Stage 2 (left + right): a right tap from the start hits the edge, so Pong looks again.
+await page.locator('.ck-btn[data-main]').click(); await page.waitForTimeout(400);
+await tap('right');
+await shot('3-bump');
+// The big boards: stages 1-11 done, so the level opens on stage 12 (choose the lanterns that build the bridge).
+draft = JSON.stringify({ v: 2, stars: Object.fromEntries(Array.from({ length: 11 }, (_, i) => [`ck-t${i + 1}`, 1 + (i % 3)])) });
 await go();
-await shot('4-task7');
+await shot('4-stage12');
+// Stage 6: walk to the first lantern and light it, so the hidden path shows.
 await page.locator('.kit-trail-stop').nth(5).click(); await page.waitForTimeout(400);
-await shot('5-task6');
+for (const k of ['right', 'down', 'down', 'right', 'right', 'light']) await tap(k);
+await shot('5-lit');
 writeFileSync(`${OUT}/facts-${size}-${lang}-${tag}.json`, JSON.stringify({ facts, blocked }, null, 1));
 console.log(size, lang, 'writes held', blocked.length, JSON.stringify(Object.fromEntries(Object.entries(facts).map(([k, v]) => [k, v.ck ? `board ${v.board} tile ${v.tile?.[2]} dockIn ${v.dockInView} x${v.overX} sm${v.small} t${v.under48}` : 'NO PLAYER']))));
 await b.close();

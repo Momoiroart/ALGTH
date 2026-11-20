@@ -9,6 +9,8 @@ export interface GridCell {
   kind: 'sand' | 'lantern' | 'rock' | 'gap' | 'flag';
   /** A lantern that is lit. */
   lit?: boolean;
+  /** A path tile that has just appeared (a lit lantern showed it): it glows once. */
+  fresh?: boolean;
 }
 export interface GridBoardProps {
   /** Rows of cells, top first. */
@@ -32,7 +34,7 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat }
   return <div className="kit-grid-room"><div className="kit-grid" role="img" aria-label={`${label}. ${reading}`} data-mood={mood}
     style={{ '--cols': width, '--rows': height } as CSSProperties}>
     <div className="kit-grid-tiles" aria-hidden="true">
-      {cells.flatMap((row, y) => row.map((cell, x) => <span key={`${x}-${y}`} className="kit-grid-tile" data-kind={cell.kind} data-lit={cell.lit ? '' : undefined}>
+      {cells.flatMap((row, y) => row.map((cell, x) => <span key={`${x}-${y}`} className="kit-grid-tile" data-kind={cell.kind} data-lit={cell.lit ? '' : undefined} data-fresh={cell.fresh ? '' : undefined}>
         {cell.kind === 'lantern' && <img src={art.lantern} alt="" draggable={false} />}
         {cell.kind === 'flag' && <img src={art.flag} alt="" draggable={false} />}
         {cell.kind === 'rock' && <img src={art.rock} alt="" draggable={false} />}
@@ -49,10 +51,12 @@ export interface MoveDockProps {
   keys: Record<MoveKey, { name: string; icon: ReactNode }>;
   onTap: (key: MoveKey) => void;
   disabled?: boolean;
+  /** The buttons to show, in the dock's order (a stage that gives only some). All five by default. */
+  show?: readonly MoveKey[];
 }
 /** ← → ↑ ↓ and the lightning button, 56 px each (learners' targets are 48 px or more). */
-export function MoveDock({ keys, onTap, disabled }: MoveDockProps) {
-  const order: MoveKey[] = ['left', 'up', 'down', 'right', 'light'];
+export function MoveDock({ keys, onTap, disabled, show }: MoveDockProps) {
+  const order = (['left', 'up', 'down', 'right', 'light'] as MoveKey[]).filter((k) => !show || show.includes(k));
   return <div className="kit-move-dock" role="group">
     {order.map((k) => <button key={k} type="button" className="kit-move-key" data-key={k} aria-label={keys[k].name} title={keys[k].name}
       disabled={disabled} onClick={() => onTap(k)}>{keys[k].icon}</button>)}
