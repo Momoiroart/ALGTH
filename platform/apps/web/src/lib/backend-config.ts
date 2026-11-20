@@ -70,6 +70,7 @@ export function assertSafeBrowserEnv(env: Record<string, unknown>): void {
   const allowed = new Set([
     "VITE_SUPABASE_URL",
     "VITE_SUPABASE_PUBLISHABLE_KEY",
+    "VITE_DEVBLOG_URL",
   ]);
   for (const name of Object.keys(env)) {
     if (!allowed.has(name))

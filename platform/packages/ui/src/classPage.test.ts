@@ -30,6 +30,10 @@ describe('StatusBand', () => {
     expect(band).toContain('var(--color-look)');
     expect(band).not.toContain('--color-danger');
   });
+  it('supports a done tone for left when the class is ready (GPT REQUEST 20:53)', () => {
+    const out = html(StatusBand, { label: 'This class', steps, left: 'Class is ready', leftTone: 'done', doneIcon: 'v', todoIcon: '!' });
+    expect(out).toContain('<p class="kit-cp-band-left" data-tone="done">Class is ready</p>');
+  });
 });
 
 describe('SectionCard and DetailRow', () => {

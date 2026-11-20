@@ -177,10 +177,12 @@ export interface LessonWorkspaceProps {
   stage: ReactNode;
   /** Block lessons: the block editor sits in the trace zone, so the trace zone grows wider (Owner 13 Nov, Q5). */
   wideTrace?: boolean;
+  /** Focus mode (C2, Owner 20 Nov): hides the game stage so content and choices fill the page. */
+  focused?: boolean;
 }
 /** Trace | Task | Stage side by side from 1280 px; Trace + Task over the Stage from 1024; one column below, in the phone
  *  mock's order: trace, task, stage. Each zone scrolls in its own area, so the page never jumps when a step runs. */
-export function LessonWorkspace({ label, trace, task, stage, wideTrace }: LessonWorkspaceProps) {
+export function LessonWorkspace({ label, trace, task, stage, wideTrace, focused }: LessonWorkspaceProps) {
   const hasTrace = trace !== undefined && trace !== null && trace !== false;
   // Under 1280 the task zone's action bar is fixed at the screen's foot and its height changes with the step (one row of
   // buttons, two, a status line). The workspace keeps exactly that height free under its last zone (--kit-dock-h), so the
@@ -194,10 +196,10 @@ export function LessonWorkspace({ label, trace, task, stage, wideTrace }: Lesson
     measure(); const watch = new ResizeObserver(measure); watch.observe(foot);
     return () => { watch.disconnect(); workspace.style.removeProperty('--kit-dock-h'); };
   }, []);
-  return <div ref={box} className="kit-workspace" role="group" aria-label={label} data-wide-trace={wideTrace && hasTrace ? '' : undefined} data-no-trace={hasTrace ? undefined : ''}>
+  return <div ref={box} className="kit-workspace" role="group" aria-label={label} data-wide-trace={wideTrace && hasTrace ? '' : undefined} data-no-trace={hasTrace ? undefined : ''} data-focused={focused ? '' : undefined}>
     {hasTrace && <div className="kit-workspace-zone" data-zone="trace">{trace}</div>}
     <div className="kit-workspace-zone" data-zone="task">{task}</div>
-    <div className="kit-workspace-zone" data-zone="stage">{stage}</div>
+    {!focused && <div className="kit-workspace-zone" data-zone="stage">{stage}</div>}
   </div>;
 }
 

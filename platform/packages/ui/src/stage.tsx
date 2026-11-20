@@ -42,6 +42,7 @@ export function StageFrame({ label, title, status, footer, children, loading, lo
 
 /** idle; look = paying attention (a field has focus, the child is typing); right; wrong = a calm "hmm". */
 export type FaceMood = 'idle' | 'look' | 'right' | 'wrong';
+export type FaceTick = 'right' | 'wrong' | 'open';
 export interface FaceCardProps {
   /** The guide's face: a picture or a small live render. */
   face: ReactNode;
@@ -51,14 +52,26 @@ export interface FaceCardProps {
   /** Changes whenever the line changes (a step id, a try count), so the new line fades in. */
   lineKey?: string | number;
   mood?: FaceMood;
+  /** Optional small hint under the main line (C2, Owner 20 Nov: Pong talks with small hints). */
+  hint?: ReactNode;
+  /** Optional tick/cross per step (C2, Owner 20 Nov: tick/cross marks show which step is right). */
+  ticks?: readonly { state: FaceTick; label: string }[];
+  /** Accessible name for the tick strip ("Steps so far"). */
+  ticksLabel?: string;
 }
 /** The guide reacts to every answer (RULES digest): a lift on right, a thinking tilt on wrong, words for both. */
-export function FaceCard({ face, name, line, lineKey, mood = 'idle' }: FaceCardProps) {
+export function FaceCard({ face, name, line, lineKey, mood = 'idle', hint, ticks, ticksLabel }: FaceCardProps) {
   return <figure className="kit-face" data-mood={mood}>
     <span className="kit-face-pic" aria-hidden="true">{face}</span>
     <figcaption className="kit-face-words">
       <span className="kit-face-name">{name}</span>
       <span className="kit-face-line" aria-live="polite"><span className="kit-face-say" key={lineKey}>{line}</span></span>
+      {hint && <span className="kit-face-hint">{hint}</span>}
+      {ticks && ticks.length > 0 && <ol className="kit-face-ticks" aria-label={ticksLabel}>
+        {ticks.map((t, i) => <li key={i} className="kit-face-tick" data-state={t.state} aria-label={t.label}>
+          <span aria-hidden="true">{t.state === 'right' ? '✓' : t.state === 'wrong' ? '✗' : ''}</span>
+        </li>)}
+      </ol>}
     </figcaption>
   </figure>;
 }

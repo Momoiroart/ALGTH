@@ -9,6 +9,8 @@ import type { TaskPart } from './taskCard';
 import { FaceCard, StageFrame, createReaction, reactionHold } from './stage';
 import { LessonSkeleton, OrbitalLoader, SandBoatScene, Skeleton, StageLoading, formatElapsed, toyDelay } from './loaders';
 import { DoorChoice, IslandSceneFrame, PauseMotionButton, ShowPasswordButton, SignInField } from './signIn';
+import { FocusToggle, ZoomViewer } from './lessonZoom';
+import { LessonWorkspace } from './lessonShell';
 import { createMotion, motionTokens, prefersCalm } from './motion';
 import type { GsapLike } from './motion';
 
@@ -104,6 +106,15 @@ describe('StageFrame and FaceCard', () => {
   });
   it('lets the guide react, and reads the new line out from a live region that stays put', () => {
     expect(html(FaceCard, { face: 'pic', name: 'Beep', line: 'Nice one!', lineKey: 3, mood: 'right' })).toBe('<figure class="kit-face" data-mood="right"><span class="kit-face-pic" aria-hidden="true">pic</span><figcaption class="kit-face-words"><span class="kit-face-name">Beep</span><span class="kit-face-line" aria-live="polite"><span class="kit-face-say">Nice one!</span></span></figcaption></figure>');
+  });
+  it('renders a small hint and a tick/cross strip per step when passed (C2, Owner 20 Nov)', () => {
+    const ticks = [{ state: 'right' as const, label: 'Step 1: right' }, { state: 'wrong' as const, label: 'Step 2: try again' }, { state: 'open' as const, label: 'Step 3: open' }];
+    const out = html(FaceCard, { face: 'pic', name: 'Pong', line: 'Follow the sand', hint: 'Look at the loop', ticks, ticksLabel: 'Steps so far' });
+    expect(out).toContain('<span class="kit-face-hint">Look at the loop</span>');
+    expect(out).toContain('<ol class="kit-face-ticks" aria-label="Steps so far">');
+    expect(out).toContain('<li class="kit-face-tick" data-state="right" aria-label="Step 1: right"><span aria-hidden="true">✓</span></li>');
+    expect(out).toContain('<li class="kit-face-tick" data-state="wrong" aria-label="Step 2: try again"><span aria-hidden="true">✗</span></li>');
+    expect(out).toContain('<li class="kit-face-tick" data-state="open" aria-label="Step 3: open"><span aria-hidden="true"></span></li>');
   });
   it('thinks on a wrong answer: a tilt, never a shake, and a look while the child types', () => {
     const css = read('stage.css');
@@ -408,5 +419,32 @@ describe('the kit sheets', () => {
   });
   it.each([...sources, 'motion.ts'])('%s never imports from the design reference library', name => {
     expect(read(name)).not.toMatch(/design-library|reference\//);
+  });
+});
+
+describe('FocusToggle, ZoomViewer and LessonWorkspace focused (C2)', () => {
+  it('FocusToggle is a labelled 48 px button with aria-pressed', () => {
+    const off = html(FocusToggle, { focused: false, onToggle: () => undefined, focusLabel: 'Focus', showGameLabel: 'Show game', focusIcon: 'f-icon', showGameIcon: 's-icon' });
+    expect(off).toBe('<button type="button" class="kit-focus-btn" aria-pressed="false"><span class="kit-focus-icon" aria-hidden="true">f-icon</span><span class="kit-focus-label">Focus</span></button>');
+    const on = html(FocusToggle, { focused: true, onToggle: () => undefined, focusLabel: 'Focus', showGameLabel: 'Show game', focusIcon: 'f-icon', showGameIcon: 's-icon' });
+    expect(on).toContain('aria-pressed="true"');
+    expect(on).toContain('s-icon');
+    expect(on).toContain('Show game');
+  });
+  it('ZoomViewer wraps content with a zoom trigger button and a badge', () => {
+    const out = html(ZoomViewer, { zoomLabel: 'Zoom', closeLabel: 'Close', zoomIcon: 'z-icon' }, 'picture');
+    expect(out).toContain('<div class="kit-zoom-wrap">');
+    expect(out).toContain('<button type="button" class="kit-zoom-trigger" aria-label="Zoom">');
+    expect(out).toContain('picture');
+    expect(out).toContain('<span class="kit-zoom-badge" aria-hidden="true">z-icon<span>Zoom</span></span>');
+  });
+  it('LessonWorkspace focused hides the stage zone and marks data-focused', () => {
+    const normal = html(LessonWorkspace, { label: 'WS', trace: 'TR', task: 'TK', stage: 'ST' });
+    expect(normal).toContain('data-zone="stage">ST</div>');
+    expect(normal).not.toContain('data-focused');
+    const focused = html(LessonWorkspace, { label: 'WS', trace: 'TR', task: 'TK', stage: 'ST', focused: true });
+    expect(focused).toContain('data-focused=""');
+    expect(focused).not.toContain('data-zone="stage"');
+    expect(focused).toContain('data-zone="task">TK</div>');
   });
 });

@@ -1,0 +1,49 @@
+{
+ "results": {
+  "1440x900-th-s1-b0": {
+   "stage": {
+    "x": 981,
+    "y": 73,
+    "w": 427,
+    "h": 806
+   },
+   "canvas": {
+    "x": 982,
+    "y": 122,
+    "w": 425,
+    "h": 340
+   },
+   "game": null,
+   "widthShare": null,
+   "cut": null,
+   "texts": [
+    "ป๋องออกสำรวจทะเลทราย",
+    "คาดเดาจากบล็อกแล้วกดตรวจคำตอบ เมื่อเปิดด"
+   ],
+   "overflowX": 0
+  },
+  "1440x900-en-s1-b0": {
+   "stage": {
+    "x": 981,
+    "y": 73,
+    "w": 427,
+    "h": 811
+   },
+   "canvas": {
+    "x": 982,
+    "y": 122,
+    "w": 425,
+    "h": 299
+   },
+   "game": null,
+   "widthShare": null,
+   "cut": null,
+   "texts": [
+    "Pong’s desert expedition",
+    "Predict from the blocks, then Check. Ope"
+   ],
+   "overflowX": 0
+  }
+ },
+ "errors": []
+}

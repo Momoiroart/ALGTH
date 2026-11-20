@@ -85,7 +85,7 @@ describe('a full test in the player', () => {
       expect(status!.length).toBeLessThanOrEqual(32);
       expect(html).not.toContain('data-round="held"');
       const text = html.replace(/<[^>]+>/g, '');
-      expect(text).toContain(pyCopy[locale].test.heldCheck);
+      // Owner 20 Nov (rule 18): 4-part task block (heldCheck) dropped; dock says it short
       expect(text).not.toContain(pyCopy[locale].assessmentWithheld);
     }
   });

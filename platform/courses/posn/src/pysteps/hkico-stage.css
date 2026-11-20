@@ -6,4 +6,14 @@
 .hkico-island-reading dl{display:flex;flex-wrap:wrap;gap:.75rem 1.25rem;margin:0}
 .hkico-island-reading dl>div{min-width:0}
 .hkico-island-reading dt{font-weight:600;line-height:1.6}
+/* C2 bare stage (Owner 20 Nov): the game takes the whole width of the stage zone at its own 4:3 shape, so nothing of it is
+   cut; the readings are one slim row under it, inside the frame. The canvas grows to hold both (kit stage.css :has rule). */
+.hkico-bare{display:grid;grid-template-rows:auto auto;width:100%;color:var(--color-ink)}
+.hkico-bare-game{position:relative;width:100%;aspect-ratio:4/3;overflow:hidden}
+.hkico-bare-game>*{position:absolute;inset:0;width:100%;height:100%;max-width:none;margin:0}
+.hkico-bare-game>.sprite-stage svg{width:100%;height:100%;border:0;border-radius:0}
+.hkico-bare-reading{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0;padding:6px 12px;background:var(--color-surface);border-top:1px solid var(--color-border)}
+.hkico-bare-reading>div{display:flex;gap:6px;min-width:0}
+.hkico-bare-reading dt{color:var(--color-muted);font-weight:700;line-height:1.5}
+.hkico-bare-reading dd{margin:0;font-family:var(--font-code);font-variant-numeric:tabular-nums;line-height:1.5}
 .hkico-island-reading dd{margin:0;font-variant-numeric:tabular-nums;line-height:1.6;overflow-wrap:anywhere}
