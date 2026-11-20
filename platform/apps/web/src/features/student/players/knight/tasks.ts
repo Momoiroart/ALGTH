@@ -18,7 +18,7 @@ const all: Tap[] = [...arrows, 'light'];
 
 export const knightTasks: readonly KnightTask[] = [
   { id: 'ck-t1', fewest: 6, keys: ['right'], rows: ['P.....F'],
-    idea: { en: 'One button: the right arrow. Walk Pong to the flag.', th: 'มีปุ่มเดียวคือลูกศรขวา พาป๋⁠อ⁠งเดินไปที่ธง' } },
+    idea: { en: 'One button: the right arrow. Walk Pong to the flag.', th: 'มีปุ่มเดียวคือลูกศรขวา พาป๋องเดินไปที่ธง' } },
   { id: 'ck-t2', fewest: 8, keys: ['left', 'right'], rows: ['#.#..#.##', 'F.......P', '##.#..#.#'],
     idea: { en: 'Now left too. The flag is on the other side.', th: 'มีลูกศรซ้ายเพิ่มแล้ว ธงอยู่อีกฝั่ง' } },
   { id: 'ck-t3', fewest: 7, keys: ['left', 'right', 'up'], rows: ['#F...#', '#.#R.#', '#..#.#', '##...#', 'P..###'],

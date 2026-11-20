@@ -212,7 +212,8 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   const [doneAt, setDoneAt] = useState(0);
   const finishedAs = saved.progress?.status === 'completed' ? (isMastered(saved.progress) ? 'mastered' : 'completed') : null;
   // Also when the lesson's link carries no topic (a bare URL): Back then still finds its lesson list (Relief 01:58 P3).
-  const kitBar = saved.kind === 'trace' && HKICO_LESSON.test(saved.slug);
+  // The kit top bar (48 px learner targets): HKICO lessons and the Coding Knight grid lessons (Relief 20 Nov 14:33 #5).
+  const kitBar = (saved.kind === 'trace' && HKICO_LESSON.test(saved.slug)) || saved.kind === 'grid';
   // D5 (Relief 18 Nov 11:27): a full test loads its content itself; until it is on screen the bar claims no "Saved".
   const [contentReady, setContentReady] = useState(() => !findRestrictedTest(saved.slug));
   const picked = params.get('class') ?? '';

@@ -1,7 +1,7 @@
 // Coding Knight Level 1 words, TH + EN. Plain, warm, child-level; the Thai reads like a Thai teacher. Pong is written
-// ป๋⁠อ⁠ง (word joiners) so the Thai line breaker never splits the name.
+// ป๋อง (word joiners) so the Thai line breaker never splits the name.
 type Locale = 'en' | 'th';
-const pongTh = 'ป๋⁠อ⁠ง';
+const pongTh = 'ป๋อง';
 
 export interface KnightCopy {
   title: string;

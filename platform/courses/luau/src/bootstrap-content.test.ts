@@ -121,8 +121,9 @@ describe('content.sql shared structure', () => {
       // its own add-on, posn-python-course.sql and hkico-python-course.sql. The HKICO Blockly and Scratch courses (25 Oct)
       // have theirs too, hkico-blockly-course.sql and hkico-scratch-course.sql (31 Oct). Robotics in v2 (RB1, 24 Oct) is local-only.
       // The supplied Scratch papers course (d1...08, Owner 17 Nov) is unpublished and seed-only; it is not in content.sql.
+      // Coding Knight (d1...09, Owner 20 Nov) came after content.sql too; its hosted rows wait for its own add-on.
       ...seedLines.filter(line => /^insert into public\.(courses|course_versions|modules|lessons)\(/.test(line) && !posnUnitOrLesson(line)
-        && !['2', '4', '5', '6', '7', '8'].some(n => line.includes(`'d1000000-0000-4000-8000-00000000000${n}'`))).map(reorg),
+        && !['2', '4', '5', '6', '7', '8', '9'].some(n => line.includes(`'d1000000-0000-4000-8000-00000000000${n}'`))).map(reorg),
       " insert into public.courses(id,org_id,slug,title,published) values('d1000000-0000-4000-8000-000000000001',v_org,'luau','{\"en\":\"Luau Lab\",\"th\":\"Luau Lab\"}',true) on conflict do nothing;",
     ];
     expect(orgRows).toHaveLength(27);
