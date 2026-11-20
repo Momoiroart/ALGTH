@@ -1,0 +1,91 @@
+/* The class page kit (P4·C). Tokens only; wrap a staff screen in .kit-staff (tokens.css) and the pieces turn pine.
+   Amber (--color-look) for what is still to do; red (--color-danger) only for an error. Staff targets 44 px. */
+
+/* Status band: the four parts in one row, then the one next button. */
+.kit-cp-band { display: grid; grid-template-columns: minmax(0, 1fr) max-content; align-items: center; gap: 16px; padding: 16px 20px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--e1); }
+.kit-cp-band-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); margin: 0; padding: 0; list-style: none; }
+.kit-cp-band-step { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 6px 16px; }
+.kit-cp-band-step + .kit-cp-band-step { border-inline-start: 1px solid var(--color-border); }
+.kit-cp-band-mark { display: grid; place-items: center; flex: none; width: 34px; height: 34px; border-radius: 50%; background: var(--color-fits-bg); color: var(--color-fits); }
+.kit-cp-band-mark svg { width: 18px; height: 18px; }
+.kit-cp-band-step[data-state=todo] .kit-cp-band-mark, .kit-cp-band-step[data-state=now] .kit-cp-band-mark { background: var(--color-look-bg); color: var(--color-look); }
+.kit-cp-band-step[data-state=now] .kit-cp-band-mark { box-shadow: 0 0 0 3px var(--color-look); }
+.kit-cp-band-text { display: grid; min-width: 0; }
+.kit-cp-band-name { font-family: var(--font-display); font-size: var(--type-body); font-weight: 800; line-height: 1.4; }
+.kit-cp-band-step:not([data-state=done]) .kit-cp-band-name, .kit-cp-band-step:not([data-state=done]) .kit-cp-band-sub { color: var(--color-look); }
+.kit-cp-band-sub { color: var(--color-muted); font-size: var(--type-small); line-height: 1.5; }
+.kit-cp-band-next { display: grid; justify-items: end; gap: 4px; }
+.kit-cp-band-left { margin: 0; color: var(--color-look); font-size: var(--type-small); font-weight: 700; line-height: 1.5; }
+@media (max-width: 899px) {
+  .kit-cp-band { grid-template-columns: minmax(0, 1fr); }
+  .kit-cp-band-steps { grid-template-columns: 1fr 1fr; row-gap: 6px; }
+  .kit-cp-band-step + .kit-cp-band-step { border-inline-start: 0; }
+  .kit-cp-band-step { padding-inline: 4px; }
+  .kit-cp-band-next { justify-items: stretch; }
+  .kit-cp-band-next > .kit-wz-btn { width: 100%; justify-content: center; }
+  .kit-cp-band-left { text-align: end; }
+}
+/* Phones: one part per row, so a part's name and line never break word by word (Thai "รายละเอียดคลาส" stays whole). */
+@media (max-width: 599px) {
+  .kit-cp-band { padding: 14px; gap: 12px; }
+  .kit-cp-band-steps { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+  .kit-cp-band-step { padding: 6px 2px; }
+  .kit-cp-band-next > .kit-wz-btn { padding-inline: 14px; }
+}
+
+/* Section card. */
+.kit-cp-card { display: grid; align-content: start; gap: 14px; padding: 22px 24px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--e1); }
+.kit-cp-card-head { display: grid; gap: 2px; }
+.kit-cp-card-title { margin: 0; font-family: var(--font-display); font-size: var(--type-section); font-weight: 800; line-height: 1.35; }
+.kit-cp-card-sub { margin: 0; color: var(--color-muted); line-height: 1.6; }
+.kit-cp-card-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+@media (max-width: 599px) { .kit-cp-card { padding: 16px; } }
+
+/* Detail row. */
+.kit-cp-detail { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-block: 10px; }
+.kit-cp-detail + .kit-cp-detail { border-top: 1px solid var(--color-border); }
+.kit-cp-detail-text { display: grid; margin: 0; min-width: 0; }
+.kit-cp-detail-text dt { color: var(--color-muted); font-size: var(--type-small); line-height: 1.5; }
+.kit-cp-detail-text dd { margin: 0; font-weight: 700; line-height: 1.5; overflow-wrap: anywhere; }
+.kit-cp-detail-button { flex: none; }
+
+/* Pupil row. */
+.kit-cp-pupil { display: grid; gap: 12px; padding: 16px 20px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-background); }
+.kit-cp-pupil[data-highlight] { border: 2px solid var(--color-primary); background: var(--color-surface); }
+.kit-cp-pupil-head { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px; }
+.kit-cp-pupil-badge { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border-radius: 50%; background: var(--color-primary-soft); color: var(--color-primary); font-family: var(--font-display); font-weight: 800; }
+.kit-cp-pupil-who { display: grid; flex: 1 1 180px; min-width: 0; }
+.kit-cp-pupil-name { font-family: var(--font-display); font-size: var(--type-h3); font-weight: 800; line-height: 1.4; }
+.kit-cp-pupil-user { color: var(--color-muted); font-size: var(--type-small); line-height: 1.5; }
+.kit-cp-pupil-username { font-family: var(--font-code); }
+.kit-cp-pupil-action { flex: none; }
+.kit-cp-pill { flex: none; padding: 2px 10px; border-radius: var(--radius-chip); background: var(--color-fits-bg); color: var(--color-fits); font-size: var(--type-small); font-weight: 700; line-height: 1.5; }
+.kit-cp-pill[data-tone=todo] { background: var(--color-look-bg); color: var(--color-look); }
+.kit-cp-pupil-parent { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; padding-top: 12px; border-top: 1px solid var(--color-border); }
+.kit-cp-parent-text { display: grid; justify-items: start; gap: 2px; flex: 1 1 260px; min-width: 0; }
+.kit-cp-parent-text p { margin: 0; }
+.kit-cp-parent-label { color: var(--color-muted); font-size: var(--type-small); font-weight: 700; line-height: 1.5; }
+.kit-cp-parent-who { line-height: 1.6; overflow-wrap: anywhere; }
+.kit-cp-parent-missing { color: var(--color-look); font-weight: 700; line-height: 1.6; }
+.kit-cp-parent-hint { color: var(--color-muted); font-size: var(--type-small); line-height: 1.5; }
+.kit-cp-parent-button { flex: none; }
+/* The one missing parent link: the button the status band's Next leads to, so it stands out (soft fill, 2 px edge). */
+.kit-cp-pupil[data-missing] .kit-cp-parent-button .kit-wz-btn { border: 2px solid var(--color-primary); background: var(--color-primary-soft); }
+@media (max-width: 599px) {
+  .kit-cp-pupil { padding: 14px; }
+  .kit-cp-parent-button, .kit-cp-pupil-action { flex-basis: 100%; }
+  .kit-cp-parent-button .kit-wz-btn, .kit-cp-pupil-action .kit-wz-btn { width: 100%; justify-content: center; }
+}
+
+/* Course card (wizard step 1): the ChoiceCard, its count, a line, then pay and teachers or what is missing. */
+.kit-cp-course { position: relative; display: grid; }
+.kit-cp-course > .kit-wz-card { height: 100%; }
+.kit-cp-course[data-missing] > .kit-wz-card { padding-bottom: 84px; }
+.kit-cp-course .kit-wz-card-line { display: grid; gap: 8px; width: 100%; }
+.kit-cp-course-count { color: var(--color-muted); line-height: 1.5; }
+.kit-cp-course-rule { display: block; border-top: 1px solid var(--color-border); }
+.kit-cp-course-ready { display: inline-flex; align-items: center; gap: 6px; color: var(--color-fits); font-size: var(--type-small); font-weight: 700; line-height: 1.5; }
+.kit-cp-course-ready svg { width: 16px; height: 16px; flex: none; }
+.kit-cp-course-missing { color: var(--color-look); font-size: var(--type-small); font-weight: 700; line-height: 1.5; }
+.kit-cp-course-button { position: absolute; inset: auto 20px 20px; display: grid; }
+.kit-cp-course-button .kit-wz-btn { justify-content: center; }
