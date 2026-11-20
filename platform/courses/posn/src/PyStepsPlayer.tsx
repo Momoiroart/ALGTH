@@ -1426,6 +1426,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         {/* With the game in the stage, Pong speaks in the game's own line, Check reactions included (P2 self-score: a foot
             line under the game repeated the dock's status). */}
         {!island && !gameOn && flowSay}
+        {/* C2 (Owner 20 Nov): the island's story left the stage picture; Pong says it here, under the game. */}
+        {island && <p className="py-say py-say-story">{islandReplay ? island.mission[locale] : island.locked[locale]}</p>}
         {island && replayError === replayView && <p role="status">{islandCopy[locale].replayFailed}</p>}
         {isCode && <div className="pc-game-slot" ref={setGameSlot}/>}
         <div className="lf-result">
@@ -1470,7 +1472,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       </>}>
         {island ? <TaskBoundary key={`island-${replayView}`} fallback={<p role="status">{islandCopy[locale].unavailable}</p>}>
           <Suspense fallback={<p role="status">{islandCopy[locale].loading}</p>}>
-            <HkicoStage lesson={lesson.id} locale={locale} replay={islandReplay}/>
+            <HkicoStage lesson={lesson.id} locale={locale} replay={islandReplay} bare/>
           </Suspense>
         </TaskBoundary> : <>{!gameOn && flowScene}{stageGame}</>}
       </StageFrame>

@@ -9,6 +9,10 @@
 /* A stage game (LookupGame) needs the whole band on a phone too: the top of the 240-340 range, never past it. */
 .kit-stage-canvas:has(> .kit-game:not([hidden])) { height: 340px; }
 .kit-stage-canvas > canvas, .kit-stage-canvas > :first-child:not(.kit-game) { display: block; width: 100%; height: 100%; }
+/* C2 (Owner 20 Nov "game zone not fully shown"): a stage that sizes itself by its own shape ([data-fit]) gets the whole
+   width, and the canvas takes the game's height, so the picture is never squeezed into the band or cut at its foot. */
+.kit-stage-canvas:has(> [data-fit]) { height: auto; max-height: none; min-height: 0; flex: none; }
+.kit-stage-canvas > [data-fit] { height: auto; }
 @media (min-width: 1280px) {
   /* Desktop: 340 px, giving way to 240 px on a short screen; the result under it takes the rest of the zone and scrolls
      there, so a long answer never pushes the stage away. */
