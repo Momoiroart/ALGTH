@@ -1,0 +1,199 @@
+{
+ "facts": {
+  "1-open": {
+   "ck": true,
+   "board": [
+    104,
+    254,
+    560,
+    92
+   ],
+   "tile": [
+    114,
+    264,
+    72,
+    72
+   ],
+   "dock": [
+    29,
+    434,
+    710,
+    56
+   ],
+   "say": [
+    29,
+    356,
+    710,
+    67
+   ],
+   "card": [
+    16,
+    550,
+    736,
+    477
+   ],
+   "dockInView": true,
+   "boardInView": true,
+   "overX": 0,
+   "small": 0,
+   "under48": 0
+  },
+  "2-won": {
+   "ck": true,
+   "board": [
+    104,
+    254,
+    560,
+    92
+   ],
+   "tile": [
+    114,
+    264,
+    72,
+    72
+   ],
+   "dock": [
+    29,
+    434,
+    710,
+    56
+   ],
+   "say": [
+    29,
+    356,
+    710,
+    67
+   ],
+   "card": [
+    16,
+    550,
+    736,
+    477
+   ],
+   "dockInView": true,
+   "boardInView": true,
+   "overX": 0,
+   "small": 0,
+   "under48": 0
+  },
+  "3-bump": {
+   "ck": true,
+   "board": [
+    29,
+    254,
+    710,
+    246
+   ],
+   "tile": [
+    39,
+    264,
+    71,
+    71
+   ],
+   "dock": [
+    29,
+    588,
+    710,
+    56
+   ],
+   "say": [
+    29,
+    510,
+    710,
+    67
+   ],
+   "card": [
+    16,
+    704,
+    736,
+    477
+   ],
+   "dockInView": true,
+   "boardInView": true,
+   "overX": 0,
+   "small": 0,
+   "under48": 0
+  },
+  "4-stage12": {
+   "ck": true,
+   "board": [
+    29,
+    254,
+    710,
+    401
+   ],
+   "tile": [
+    39,
+    264,
+    71,
+    71
+   ],
+   "dock": [
+    29,
+    742,
+    710,
+    56
+   ],
+   "say": [
+    29,
+    665,
+    710,
+    67
+   ],
+   "card": [
+    16,
+    858,
+    736,
+    503
+   ],
+   "dockInView": true,
+   "boardInView": true,
+   "overX": 0,
+   "small": 0,
+   "under48": 0
+  },
+  "5-lit": {
+   "ck": true,
+   "board": [
+    104,
+    254,
+    560,
+    248
+   ],
+   "tile": [
+    114,
+    264,
+    72,
+    72
+   ],
+   "dock": [
+    29,
+    590,
+    710,
+    56
+   ],
+   "say": [
+    29,
+    512,
+    710,
+    67
+   ],
+   "card": [
+    16,
+    706,
+    736,
+    503
+   ],
+   "dockInView": true,
+   "boardInView": true,
+   "overX": 0,
+   "small": 0,
+   "under48": 0
+  }
+ },
+ "blocked": [
+  "/rest/v1/rpc/save_lesson_draft",
+  "/rest/v1/rpc/save_lesson_draft",
+  "/rest/v1/rpc/save_lesson_draft"
+ ]
+}
