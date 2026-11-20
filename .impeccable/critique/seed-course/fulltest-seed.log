@@ -1,0 +1,37 @@
+
+> algorithmics-thailand@0.0.0 test D:\prototype1\.worktrees\gpt-seed-course\platform
+> vitest run && pnpm --filter @algorithmics/luau --filter @algorithmics/robotics test
+
+
+ RUN  v5.0.2 D:/prototype1/.worktrees/gpt-seed-course/platform
+
+ ❯ courses/posn/src/PyStepsPlayer.test.ts (70 tests | 1 failed) 61371ms
+   ❯ the clarity pass (10)
+     × the bar shows the furthest phase reached: a second Learn step after Practise keeps Practise, with the step counter 52483ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  courses/posn/src/PyStepsPlayer.test.ts > the clarity pass > the bar shows the furthest phase reached: a second Learn step after Practise keeps Practise, with the step counter
+Error: Hook timed out in 10000ms.
+If this is a long-running hook, pass a timeout value as the last argument or configure it globally with "hookTimeout".
+ ❯ courses/posn/src/PyStepsPlayer.test.ts:346:1
+    344|   root = createRoot(page as unknown as HTMLElement);
+    345| });
+    346| afterEach(async () => { await act(async () => { root?.unmount(); }); r…
+       | ^
+    347|
+    348| const mount = async (props: Partial<Parameters<typeof PyStepsPlayer>[0…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 563 passed | 1 skipped (565)
+      Tests  1 failed | 12073 passed | 2 skipped (12076)
+   Start at  12:03:43
+   Duration  356.37s (tests 52%, import 41%, transform 5%, worker 1%, environment 1%)
+
+    Isolate  565 workers spawned · ~690ms startup each (spawn + environment, per file)
+             at least ~55.03s faster with isolate: false — reuses workers across files instead of one per file
+
+ ELIFECYCLE  Test failed. See above for more details.
+exit 1
