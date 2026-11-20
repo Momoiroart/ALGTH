@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
+  CourseCard, DetailRow, PupilRow, SectionCard, StatusBand,
   ActionDock, ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, CodeField, CodeLines, Confirmation, DateField, DockButton, DoorChoice, FaceCard,
   IslandBadge, IslandSceneFrame, LessonSkeleton, LessonStepper, LessonTopBar, LookupGame, MapFrame, MapStop, MapTrail, MeetingList, ModeCard, NumberField,
   OrbitalLoader, PauseMotionButton, PayPreview, PlaceCard, PlaceCardRow, SaveState, SelectField, SetOffBar, ShowPasswordButton, SideTray,
@@ -68,6 +69,8 @@ const learnedFrom: Record<PieceId, readonly string[]> = {
   p4d: ['mock:w11-wizard', 'mock:t1-wizard'], p4e: ['mock:w11-wizard'], p4f: ['mock:w11-wizard'], p4g: ['mock:t1-wizard'], p4h: ['mock:w11-wizard'],
   // w11: "Class Display Name" and "Generated Code"; t1: "Start date".
   p4i: ['mock:w11-wizard', 'mock:t1-wizard'], p4j: ['mock:t1-wizard', 'mock:w11-wizard'],
+  // P4·C: built to GPT's AUTO-APPROVED target picture (gpt/t1-seed-course-1120 @ f0a4a327, .impeccable/critique/P4C-target).
+  p4k: ['target:p4c'], p4l: ['target:p4c'], p4m: ['target:p4c'], p4n: ['target:p4c'], p4o: ['target:p4c'],
 };
 const groups: { id: keyof KitCopy['groups']; pieces: readonly PieceId[] }[] = [
   { id: 's', pieces: ['s1', 's2', 's3', 's4', 's5', 's6'] },
@@ -75,13 +78,13 @@ const groups: { id: keyof KitCopy['groups']; pieces: readonly PieceId[] }[] = [
   { id: 'p1b', pieces: ['p1ba', 'p1bb', 'p1bc'] },
   { id: 'p2', pieces: ['p2a'] },
   { id: 'map', pieces: ['mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf'] },
-  { id: 'p4', pieces: ['p4a', 'p4b', 'p4c', 'p4d', 'p4e', 'p4f', 'p4g', 'p4h', 'p4i', 'p4j'] },
+  { id: 'p4', pieces: ['p4a', 'p4b', 'p4c', 'p4d', 'p4e', 'p4f', 'p4g', 'p4h', 'p4i', 'p4j', 'p4k', 'p4l', 'p4m', 'p4n', 'p4o'] },
 ];
 // Staff groups wear the pine look (design.md "Forest Scholar Pine"): every kit piece inside reads the .kit-staff tokens.
 const staffGroups: ReadonlySet<keyof KitCopy['groups']> = new Set(['p4']);
 const moodPose: Record<FaceMood, Pose> = { idle: 'idle', look: 'look', right: 'fits', wrong: 'retreat' };
 // Pieces that need the full row (they are page-wide in the app); their pictures sit underneath.
-const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1ba', 'p1bb', 'p1bc', 'p2a', 'mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf', 'p4a', 'p4b', 'p4c', 'p4d', 'p4g', 'p4i', 'p4j']);
+const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1ba', 'p1bb', 'p1bc', 'p2a', 'mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf', 'p4a', 'p4b', 'p4c', 'p4d', 'p4g', 'p4i', 'p4j', 'p4k', 'p4l', 'p4m', 'p4o']);
 const iconSize = 20;
 const stroke = 2.25;
 
@@ -701,6 +704,33 @@ function FieldsDemo({ t }: { t: KitCopy }) {
   </div>;
 }
 
+/** P4-k..o (P4·C, GPT's REQUEST 20 Nov 12:24): the class page after Create, as the target picture shows it. */
+function ClassPageDemo({ t, piece }: { t: KitCopy; piece: 'p4k' | 'p4l' | 'p4m' | 'p4n' | 'p4o' }) {
+  const c = t.demo.classPage;
+  const [course, setCourse] = useState('c0');
+  const steps = c.steps.map(([key, name, sub]) => ({ key, name, sub, state: key === 'parents' ? 'todo' as const : 'done' as const, stateLabel: key === 'parents' ? c.todo : c.done }));
+  const band = <StatusBand label={c.band} steps={steps} left={c.left} doneIcon={wzIcon(Check)} todoIcon={wzIcon(CircleAlert)}
+    next={<WizardButton variant="primary" big iconAfter={wzIcon(ArrowRight)}>{c.next}</WizardButton>} />;
+  const pupils = <>
+    <PupilRow initial="A" name="Demo Pupil A" usernameLabel={c.usernameLabel} username="demo.pupil.a" state={{ label: c.signedIn, tone: 'fits' }}
+      parent={{ label: c.parentLabel, linked: { name: 'Demo Parent A', email: 'parent.a@example.test', chipLabel: c.linked }, button: <WizardButton variant="outline">{c.changeParent}</WizardButton> }} />
+    <PupilRow initial="B" name="Demo Pupil B" usernameLabel={c.usernameLabel} username="demo.pupil.b" state={{ label: c.notUsed, tone: 'todo' }} highlight
+      action={<WizardButton variant="outline">{c.showPassword}</WizardButton>}
+      parent={{ label: c.parentLabel, missing: { text: c.missing, hint: c.missingHint }, button: <WizardButton variant="outline" iconAfter={wzIcon(ArrowRight)}>{c.linkParent}</WizardButton> }} />
+  </>;
+  const details = c.details.map(([label, value, change]) => <DetailRow key={label} label={label} value={value} button={<WizardButton variant="outline">{change}</WizardButton>} />);
+  if (piece === 'p4k') return band;
+  if (piece === 'p4l') return <SectionCard title={c.pupilsTitle} sub={c.pupilsSub} actions={<>
+    <WizardButton variant="outline" icon={wzIcon(Plus)}>{c.addPupil}</WizardButton><WizardButton variant="outline" icon={wzIcon(UserPlus)}>{c.newPupil}</WizardButton></>}>{pupils}</SectionCard>;
+  if (piece === 'p4m') return <div className="kp-stack">{pupils}</div>;
+  if (piece === 'p4n') return <SectionCard title={c.detailsTitle}>{details}</SectionCard>;
+  return <ChoiceGroup legend={c.courseLegend} name="kp-course-card" layout="cards" tick={wzIcon(Check)}>
+    {c.courses.map(([title, count, pay], i) => <CourseCard key={title} value={`c${i}`} checked={course === `c${i}`} onChange={() => setCourse(`c${i}`)} title={title} count={count}
+      ready={pay ? { text: pay, icon: wzIcon(Check) } : undefined}
+      missing={pay ? undefined : { text: c.notSetUp, button: <WizardButton variant="outline">{c.setUp}</WizardButton> }} />)}
+  </ChoiceGroup>;
+}
+
 /** P4-j: lists and numbers for GPT's P4·B schedule (REQUEST 19 Nov 21:04): a start time from the device list, a count with
  * − / +, a flexible-time row with a day and a length side by side, and the meeting plan. */
 function ListsDemo({ t }: { t: KitCopy }) {
@@ -797,6 +827,7 @@ function demoFor(id: PieceId, t: KitCopy, lang: 'en' | 'th', paused: boolean, se
     case 'p4h': return <DoneDemo t={t} />;
     case 'p4i': return <FieldsDemo key={t.demo.wizard.fields.locale} t={t} />;
     case 'p4j': return <ListsDemo key={t.demo.wizard.lists.locale} t={t} />;
+    case 'p4k': case 'p4l': case 'p4m': case 'p4n': case 'p4o': return <ClassPageDemo t={t} piece={id} />;
   }
 }
 
