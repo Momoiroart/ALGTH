@@ -21,7 +21,7 @@ export const knightTasks: readonly KnightTask[] = [
     idea: { en: 'One button: the right arrow. Walk Pong to the flag.', th: 'มีปุ่มเดียวคือลูกศรขวา พาป๋⁠อ⁠งเดินไปที่ธง' } },
   { id: 'ck-t2', fewest: 8, keys: ['left', 'right'], rows: ['#.#..#.##', 'F.......P', '##.#..#.#'],
     idea: { en: 'Now left too. The flag is on the other side.', th: 'มีลูกศรซ้ายเพิ่มแล้ว ธงอยู่อีกฝั่ง' } },
-  { id: 'ck-t3', fewest: 7, keys: ['left', 'right', 'up'], rows: ['#F...#', '#.#R.#', '#..#.#', '##...#', 'P..#..'],
+  { id: 'ck-t3', fewest: 7, keys: ['left', 'right', 'up'], rows: ['#F...#', '#.#R.#', '#..#.#', '##...#', 'P..###'],
     idea: { en: 'The up arrow is new. Climb to the flag.', th: 'มีลูกศรขึ้นเพิ่มมา ปีนขึ้นไปหาธง' } },
   { id: 'ck-t4', fewest: 8, keys: arrows, rows: ['P.R...', '..R.R.', '#...R.', '##R..F'],
     idea: { en: 'The down arrow is new. Go round the rocks.', th: 'มีลูกศรลงเพิ่มมา เดินอ้อมกองหิน' } },
@@ -39,7 +39,7 @@ export const knightTasks: readonly KnightTask[] = [
     idea: { en: 'A maze with no lanterns. Find the one way through.', th: 'ทางวกวนที่ไม่มีตะเกียง หาทางที่ผ่านไปได้' } },
   { id: 'ck-t11', fewest: 20, keys: all, rows: ['P.A#####F', '##a###Ddd', '##aaB#c##', '####b#c##', '####bbC##'],
     idea: { en: 'Four lanterns, one after another. The last one leads home.', th: 'ตะเกียงสี่ดวงต่อกัน ดวงสุดท้ายพากลับแคมป์' } },
-  { id: 'ck-t12', fewest: 13, keys: all, rows: ['P.A.##dF#', '#.a.B#d##', 'C.a.bbD##', 'c.a#b##..', 'cccab##..'],
+  { id: 'ck-t12', fewest: 13, keys: all, rows: ['P.A.##dF#', '#.a.B#d##', 'C.a.bbD##', 'c.a#b####', 'cccab####'],
     idea: { en: 'Four lanterns, but only some build the bridge to the flag. Which ones?', th: 'ตะเกียงสี่ดวง แต่มีแค่บางดวงที่สร้างสะพานไปถึงธง ดวงไหนบ้าง' } },
 ];
 

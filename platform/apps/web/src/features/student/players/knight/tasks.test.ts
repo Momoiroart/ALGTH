@@ -68,3 +68,28 @@ describe('the rules', () => {
     expect(starsFor(12, 6)).toBe(1);
   });
 });
+
+describe('every tile can be reached', () => {
+  it('has no tile Pong can never stand on (an island would only confuse)', () => {
+    for (const task of knightTasks) {
+      const board = readBoard(task);
+      const all: Tap[] = ['left', 'right', 'up', 'down', 'light'];
+      const full = { ...task, keys: all };
+      const b = readBoard(full);
+      const seen = new Set<string>(); const lit = b.lanterns.map((p) => `${p.x},${p.y}`);
+      // With every lantern lit and every button, flood from the start: every open tile must be reached.
+      const queue = [b.start]; seen.add(`${b.start.x},${b.start.y}`);
+      while (queue.length) {
+        const p = queue.shift()!;
+        for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+          const q = { x: p.x + dx, y: p.y + dy }; const k = `${q.x},${q.y}`;
+          if (q.x < 0 || q.y < 0 || q.x >= b.width || q.y >= b.height || seen.has(k) || !b.open(q, lit)) continue;
+          seen.add(k); queue.push(q);
+        }
+      }
+      for (let y = 0; y < board.height; y++) for (let x = 0; x < board.width; x++) {
+        if (b.open({ x, y }, lit)) expect(seen.has(`${x},${y}`), `${task.id} tile ${x},${y}`).toBe(true);
+      }
+    }
+  });
+});
