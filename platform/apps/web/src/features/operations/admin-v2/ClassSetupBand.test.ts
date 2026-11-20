@@ -37,7 +37,9 @@ describe('ClassSetupBand on the kit StatusBand (T1 P4·C class page)', () => {
     expect(html).not.toContain('<button');
   });
 
-  it('says the class is ready when nothing is left, in Thai too', () => {
+  it('says the class is ready when nothing is left (status line, never in the to-do amber), in Thai too', () => {
+    expect(render(ready)).not.toContain('kit-cp-band-left');
+    expect(render(ready)).toMatch(/role="status"[^>]*>Class is ready/);
     expect(render(ready)).toContain('Class is ready');
     expect(render(ready, 'th')).toContain('ชั้นเรียนพร้อมแล้ว');
     expect(render(ready)).not.toContain('<button');

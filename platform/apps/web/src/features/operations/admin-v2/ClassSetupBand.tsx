@@ -36,7 +36,10 @@ export function ClassSetupBand({ setup, locale, onNext, quiet = false }: {
     stateLabel: s.state[step.state],
   }));
   return <div className="admin-class-setup kit-staff">
-    <StatusBand label={s.label} steps={steps} left={setup.next ? s.left(setup.left) : s.allDone}
+    {/* The kit draws `left` in the to-do amber, so "Class is ready" is not passed there (REQUEST to Claude for a done
+        tone); when all is done the four ticks say it, and a screen reader hears it from the status line. */}
+    {!setup.next && <p className="kit-sr" role="status">{s.allDone}</p>}
+    <StatusBand label={s.label} steps={steps} left={setup.next ? s.left(setup.left) : undefined}
       doneIcon={icon(Check)} todoIcon={icon(CircleAlert)}
       next={setup.next && !quiet ? <WizardButton variant="primary" big iconAfter={<ArrowRight size={20} strokeWidth={1.75} aria-hidden="true" />} onClick={onNext}>
         {s.next[setup.next]}

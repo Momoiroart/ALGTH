@@ -118,7 +118,8 @@ function LessonsCard({ data, row, locale, today, algonova, algonovaNote, lessons
     {pay?.rate ? <p className="admin-class-pay" data-tone="fits">{i(Check)}{o.pay(bahtFormatter(locale).format(Number(pay.rate.amount)), Number(pay.rate.per_minutes))}</p>
       : pay ? <p className="admin-class-pay" data-tone="todo">{pc.problems.pay}</p> : null}
     {algonova ? algonovaNote : total > 0 ? <>
-      <p className="admin-class-given" data-done={lessonsGiven === total || undefined}>{o.given(lessonsGiven, total)}</p>
+      {/* Same rule as the band's Lessons part: any lesson given = done (pine); none given = to do (amber). */}
+      <p className="admin-class-given" data-done={lessonsGiven > 0 || undefined}>{o.given(lessonsGiven, total)}</p>
       <span className="admin-class-meter" aria-hidden="true"><span style={{ inlineSize: `${Math.round(lessonsGiven / total * 100)}%` }} /></span>
       {onGiveLessons && <WizardButton variant="outline" icon={i(BookOpen)} onClick={onGiveLessons}>{o.giveOrChange}</WizardButton>}
     </> : <p className="admin-class-note">{o.noLessons}</p>}
