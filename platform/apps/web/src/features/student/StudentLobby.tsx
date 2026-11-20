@@ -416,6 +416,15 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
         </div>
       </section>
 
+      {/* Dev blog link (tester site only, VITE_DEVBLOG_URL; Relief REQUEST 21:00) */}
+      {(import.meta as { env?: Record<string, string> }).env?.VITE_DEVBLOG_URL && (
+        <footer className="lobby-devblog">
+          <a className="kit-devblog-link" href={(import.meta as { env?: Record<string, string> }).env?.VITE_DEVBLOG_URL} target="_blank" rel="noopener noreferrer">
+            {auth.locale === 'th' ? 'บันทึกงาน · Dev blog ↗' : 'Dev blog · Updates ↗'}
+          </a>
+        </footer>
+      )}
+
       {/* Floating on phones and tablets, so it comes after the page in the tab order (WCAG 2.4.3, Relief 30 Oct 12:59). */}
       {!wide && sideQuestToggle}
 

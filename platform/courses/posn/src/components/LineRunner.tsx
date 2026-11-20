@@ -4,11 +4,11 @@
 // Nothing here evaluates Python.
 import { useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState, type KeyboardEvent, type Ref } from 'react';
 import { createPortal } from 'react-dom';
-import { CodeLines, VariableWatch, useKeepInView } from '@algorithmics/ui';
+import { CodeLines, VariableWatch, ZoomViewer, useKeepInView } from '@algorithmics/ui';
 import { fill, shownValue } from '../trace-core.ts';
 import { PyRunLog, runLog, type LogRow } from './PyRunLog.tsx';
 import { useScrollStop } from './scrollStop.ts';
-import { Check, X } from 'lucide-react';
+import { Check, Maximize2, X } from 'lucide-react';
 import { guessFirstSaved, lineGuess, saveGuessFirst } from './guessFirst.ts';
 import type { PyCopy } from '../pysteps/copy.ts';
 import type { PyRunnerStep } from '../pysteps/types.ts';
@@ -21,7 +21,11 @@ import type { PyRunnerStep } from '../pysteps/types.ts';
 export function PlayPauseLabel({ playing, t }: { playing: boolean; t: Pick<PyCopy, 'play' | 'pause'> }) {
   return <span className="trace-swap"><span data-on={playing || undefined} aria-hidden={!playing || undefined}>{t.pause}</span><span data-on={!playing || undefined} aria-hidden={playing || undefined}>{t.play}</span></span>;
 }
-export function CodeBlock({ code, current, errorLine, label }: { code: string; current?: number; errorLine?: number; label: string }) {
+export function CodeBlock({ code, current, errorLine, label, zoom, zoomLabels }: {
+  code: string; current?: number; errorLine?: number; label: string;
+  /** C2 T5: wraps with ZoomViewer when true. */
+  zoom?: boolean; zoomLabels?: { zoom: string; close: string };
+}) {
   const lines = code.replace(/\n$/, '').split('\n');
   const box = useRef<HTMLElement>(null);
   // F1: a code step caps the replay's height; the current line stays in view inside the box only (scrollIntoView would
@@ -36,13 +40,19 @@ export function CodeBlock({ code, current, errorLine, label }: { code: string; c
     else if (top + row.offsetHeight > el.scrollTop + el.clientHeight) el.scrollTop = top + row.offsetHeight - el.clientHeight;
   }, [current]);
   const scrolls = useScrollStop(box, code);
-  return (
+  const figure = (
     <figure ref={box} className="py-code" aria-label={label} tabIndex={scrolls ? 0 : undefined}>
       <ol translate="no" lang="en" dir="ltr">
         {lines.map((text, i) => <li key={i} aria-current={current === i + 1 ? 'step' : undefined} data-error={errorLine === i + 1 || undefined}><code>{text || ' '}</code></li>)}
       </ol>
     </figure>
   );
+  if (!zoom) return figure;
+  return <ZoomViewer zoomLabel={zoomLabels?.zoom ?? 'Zoom'} closeLabel={zoomLabels?.close ?? 'Close'} title={label}
+    zoomIcon={<Maximize2 size={16} strokeWidth={2.25} aria-hidden="true"/>}
+    closeIcon={<X size={20} strokeWidth={2.25} aria-hidden="true"/>}>
+    {figure}
+  </ZoomViewer>;
 }
 
 /** A Run that stopped with an error: shown on the last step, text in a child's words, detail = Python's own message,
