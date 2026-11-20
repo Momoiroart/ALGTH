@@ -46,6 +46,20 @@ export const classPageEn = {
   eachLesson: 'Show each lesson',
   manage: 'Manage',
   askCancel: 'Cancel', inviteOk: 'Make the invite',
+  // P4·C status band: four steps, one Next button (classSetupModel). "Parents" waits until the class has pupils.
+  setup: {
+    label: 'Class set-up',
+    steps: { lessons: 'Lessons', pupils: 'Pupils', parents: 'Parents', details: 'Class details' },
+    lessons: (open: number, total: number) => !total ? 'No lessons yet' : open === 0 ? 'None given yet' : open === total
+      ? (total === 1 ? '1 lesson given' : `${total} lessons given`) : `${open} of ${total} given`,
+    pupils: (n: number) => n === 0 ? 'No pupils yet' : n === 1 ? '1 pupil' : `${n} pupils`,
+    parents: (linked: number, pupils: number) => pupils === 0 ? 'After pupils join' : `${linked} of ${pupils} linked`,
+    details: 'Teacher, room, times', detailsMissing: 'Teacher or times missing',
+    left: (n: number) => n === 1 ? '1 thing left' : `${n} things left`,
+    allDone: 'Class is ready',
+    next: { lessons: 'Next: give lessons', pupils: 'Next: add pupils', parents: 'Next: link a parent', details: 'Next: set teacher and times' },
+    state: { done: 'done', todo: 'to do', waiting: 'not yet' },
+  },
 };
 export const classPageTh: typeof classPageEn = {
   listLine: (classes, need) => `${classes} ชั้นเรียน · ${need ? `${need} รายการรอคุณ` : 'ไม่มีรายการรอ'}`,
@@ -95,4 +109,16 @@ export const classPageTh: typeof classPageEn = {
   eachLesson: 'แสดงทีละบทเรียน',
   manage: 'จัดการ',
   askCancel: 'ยกเลิก', inviteOk: 'สร้างคำเชิญ',
+  setup: {
+    label: 'การตั้งค่าชั้นเรียน',
+    steps: { lessons: 'บทเรียน', pupils: 'นักเรียน', parents: 'ผู้ปกครอง', details: 'รายละเอียดชั้นเรียน' },
+    lessons: (open, total) => !total ? 'ยังไม่มีบทเรียน' : open === 0 ? 'ยังไม่ได้ให้บทเรียน' : open === total ? `ให้แล้ว ${total} บทเรียน` : `ให้แล้ว ${open} จาก ${total} บท`,
+    pupils: (n) => n === 0 ? 'ยังไม่มีนักเรียน' : `นักเรียน ${n} คน`,
+    parents: (linked, pupils) => pupils === 0 ? 'หลังจากมีนักเรียนแล้ว' : `เชื่อมแล้ว ${linked} จาก ${pupils} คน`,
+    details: 'ครู ห้อง เวลาเรียน', detailsMissing: 'ยังไม่มีครูหรือเวลาเรียน',
+    left: (n) => `เหลืออีก ${n} อย่าง`,
+    allDone: 'ชั้นเรียนพร้อมแล้ว',
+    next: { lessons: 'ถัดไป: ให้บทเรียน', pupils: 'ถัดไป: เพิ่มนักเรียน', parents: 'ถัดไป: เชื่อมผู้ปกครอง', details: 'ถัดไป: ตั้งครูและเวลาเรียน' },
+    state: { done: 'เสร็จแล้ว', todo: 'ต้องทำ', waiting: 'ยังไม่ถึง' },
+  },
 };
