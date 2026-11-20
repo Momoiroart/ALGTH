@@ -6,6 +6,9 @@ export type CourseKind = 'algonova' | 'local' | 'custom';
 export interface OperationalCourse extends Record<string, unknown> {
   id: string; org_id: string; name: string; kind: CourseKind; status: 'active' | 'archived';
   restrict_teachers: boolean; revision: number;
+  /** The published lesson course (public.courses.id) this sold course teaches (20261120090000); absent on older backends,
+   *  null on catalog rows made before it. The class setup wizard (P4·C) offers this lesson course, not the sold name. */
+  lesson_course_id?: string | null;
 }
 export interface OperationalLabels {
   // null = this older backend has no catalog migration. Other failures throw.
