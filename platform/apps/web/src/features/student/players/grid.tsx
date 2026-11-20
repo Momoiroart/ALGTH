@@ -9,7 +9,7 @@ import type { ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, RotateCcw, Zap } from 'lucide-react';
 import { GridBoard, MoveDock, Pong, TaskTrail } from '@algorithmics/ui';
 import type { GridCell, MoveKey, SpriteClip, TrailStop } from '@algorithmics/ui';
-import { cue } from '@algorithmics/course-sdk';
+import { cue, isCalm } from '@algorithmics/course-sdk';
 import { pongSprite } from '@algorithmics/posn/pong';
 import type { Evidence, PlayerModule, PlayerProps } from '../players';
 import { readBoard, startState, starsFor, tap } from './knight/rules';
@@ -79,12 +79,16 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
   const [attempts, setAttempts] = useState(initialAttempts);
   const [saving, setSaving] = useState<'idle' | 'busy' | 'failed' | 'done'>(initialCompleted ? 'done' : 'idle');
   const clipTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const stageRef = useRef<HTMLDivElement>(null);
   useEffect(() => () => clearTimeout(clipTimer.current), []);
   const allDone = knightTasks.every((x) => stars[x.id]);
 
   const open = useCallback((i: number) => {
     const next = knightTasks[i];
     setIndex(i); setState(startState(readBoard(next))); setLine({ text: next.idea[locale], mood: 'idle' }); setMood(undefined); setClip('idle');
+    // On a phone the Next stage button is under the board: bring the new board back into view (self-score 390/375/360).
+    const stage = stageRef.current;
+    if (stage && stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: 'start', behavior: isCalm() ? 'auto' : 'smooth' });
   }, [locale]);
   // A language switch rewrites the idle line in the new language.
   useEffect(() => { setLine((was) => (was.mood === 'idle' ? { text: task.idea[locale], mood: 'idle' } : was)); }, [locale, task]);
@@ -165,7 +169,7 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
         onPick={(id) => { const i = knightTasks.findIndex((x) => x.id === id); if (i >= 0) open(i); }} />
     </header>
     <div className="ck-main">
-      <div className="ck-stage">
+      <div ref={stageRef} className="ck-stage">
         <GridBoard cells={cells} at={state.at} art={art} label={t.board} mood={mood} beat={beat}
           reading={t.reading(state.at.y + 1, state.at.x + 1, state.lit.length, board.lanterns.length)}
           knight={<Pong sprite={pongSprite} clip={clip} face="right" key={`${clip}-${beat}`} />} />

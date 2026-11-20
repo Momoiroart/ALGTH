@@ -71,6 +71,7 @@ await shot('4-stage12');
 // Stage 6: walk to the first lantern and light it, so the hidden path shows.
 await page.locator('.kit-trail-stop').nth(5).click(); await page.waitForTimeout(400);
 for (const k of ['right', 'down', 'down', 'right', 'right', 'light']) await tap(k);
+await page.waitForTimeout(600);
 await shot('5-lit');
 writeFileSync(`${OUT}/facts-${size}-${lang}-${tag}.json`, JSON.stringify({ facts, blocked }, null, 1));
 console.log(size, lang, 'writes held', blocked.length, JSON.stringify(Object.fromEntries(Object.entries(facts).map(([k, v]) => [k, v.ck ? `board ${v.board} tile ${v.tile?.[2]} dockIn ${v.dockInView} x${v.overX} sm${v.small} t${v.under48}` : 'NO PLAYER']))));
