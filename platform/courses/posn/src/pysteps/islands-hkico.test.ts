@@ -275,7 +275,7 @@ describe('HKICO presentation registry', () => {
     const keys = Object.keys(island).filter(key => key !== 'game' && key !== 'place' && key !== 'play').sort();
     expect(keys).toEqual(modes.length ? ['code', 'learn', 'locked', 'mechanic', 'mission', 'title'] : ['learn', 'locked', 'mechanic', 'mission', 'title']);
     if (island.game !== undefined || island.place !== undefined) expect([island.game, typeof island.place]).toEqual(['trail', 'string']);
-    if (island.play !== undefined) expect(['lookup', 'jugs', 'lantern', 'lamps', 'sign', 'flags', 'desk', 'crates', 'sorter', 'bundles', 'shelf']).toContain(island.play);
+    if (island.play !== undefined) expect(['lookup', 'jugs', 'lantern', 'lamps', 'sign', 'flags', 'desk', 'crates', 'sorter', 'bundles', 'shelf', 'tentExam', 'range', 'tally', 'signals', 'dawn']).toContain(island.play);
     if (modes.length) expect(Object.keys(island.code!).sort()).toEqual(['fix', 'write']);
     for (const locale of ['en', 'th'] as const) {
       for (const key of ['title', 'mission', 'locked', 'learn'] as const) expect(island[key][locale].length).toBeGreaterThan(10);

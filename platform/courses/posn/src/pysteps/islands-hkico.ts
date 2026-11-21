@@ -4,6 +4,7 @@ import type { PyRunnerStep } from './types.ts';
 import type { TrekPlace } from './trek.ts';
 import type { CampGame } from './games/camp.ts';
 import type { TentGame } from './games/tent.ts';
+import type { OasisGame } from './games/oasis.ts';
 
 /** Presentation only: no answers, target coordinates, grading or progress rules. */
 export interface HkicoIsland {
@@ -27,8 +28,9 @@ export interface HkicoIsland {
   /** P2 (Owner 14 Nov 07:20 "game need to be real"): the stage zone plays a real game instead of the run picture.
    * lookup: "Logbook first" (pysteps/games/logbookFirst.ts, kit LookupGame), the instance-then-class lookup.
    * jugs, lantern, lamps, sign, flags: the camp games of module 1 (pysteps/games/camp.ts, kit PlayGame).
-   * desk, crates, sorter, bundles, shelf: the supply tent games (pysteps/games/tent.ts, kit PlayGame). */
-  play?: 'lookup' | CampGame | TentGame;
+   * desk, crates, sorter, bundles, shelf: the supply tent games (pysteps/games/tent.ts, kit PlayGame).
+   * tentExam, range, tally, signals, dawn: the oasis night watch games (pysteps/games/oasis.ts, kit PlayGame). */
+  play?: 'lookup' | CampGame | TentGame | OasisGame;
 }
 const islands: Readonly<Record<string, HkicoIsland>> = {
   'hkico-sc1-l1': {
@@ -515,7 +517,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-final': {
     mechanic: 'board',
-    game: 'trail', place: 'tent',
+    game: 'trail', place: 'tent', play: 'tentExam',
     title: { en: 'Exam day at the supply tent', th: 'วันสอบที่เต็นท์เสบียง' },
     mission: {
       en: 'Everything learned at the supply tent comes together in this lesson: lists, tuples, sets and dictionaries. Pong reads each question line by line before choosing.',
@@ -534,7 +536,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   // (functions as little machines). Same board card as C5: the line runner and its boxes, no stage.
   'hkico-py3-l1': {
     mechanic: 'board',
-    game: 'trail', place: 'oasis',
+    game: 'trail', place: 'oasis', play: 'range',
     title: { en: 'Night watch rounds at the oasis', th: 'รอบเฝ้ายามกลางคืนที่โอเอซิส' },
     mission: {
       en: 'On night watch at the oasis, Pong flashes a lantern in rounds, and range counts the rounds for the loop. Follow the run one line at a time and watch the round box change.',
@@ -561,7 +563,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py3-l2': {
     mechanic: 'board',
-    game: 'trail', place: 'oasis',
+    game: 'trail', place: 'oasis', play: 'tally',
     title: { en: 'The watch that lasts all night at the oasis', th: 'การเฝ้ายามทั้งคืนที่โอเอซิส' },
     mission: {
       en: 'Pong keeps watch at the oasis while the night lasts: a while loop checks its condition before every round and keeps a running total. Follow the run one line at a time.',
@@ -588,7 +590,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py3-l3': {
     mechanic: 'board',
-    game: 'trail', place: 'oasis',
+    game: 'trail', place: 'oasis', play: 'signals',
     title: { en: 'Caravans and dust on the watch at the oasis', th: 'กองคาราวานกับฝุ่นระหว่างเฝ้ายามที่โอเอซิส' },
     mission: {
       en: 'Pong watches the dunes from the oasis: break ends the watch at once, and continue skips one round and goes on. Follow the run one line at a time.',
@@ -615,7 +617,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py3-l4': {
     mechanic: 'board',
-    game: 'trail', place: 'oasis',
+    game: 'trail', place: 'oasis', play: 'dawn',
     title: { en: 'The dawn report at the oasis', th: 'รายงานตอนเช้าที่โอเอซิส' },
     mission: {
       en: 'At dawn Pong writes the watch report at the oasis: if the watch ended early with break, the report says so; if the whole loop ran, the else line runs. Follow the run one line at a time.',
