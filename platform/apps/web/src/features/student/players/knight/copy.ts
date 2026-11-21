@@ -24,6 +24,9 @@ export interface KnightCopy {
   finish: string;
   replay: string;
   keysHint: string;
+  pongName: string;
+  pongTicks: string;
+  hint: (stage: number) => string;
   say: {
     edge: string; rock: string; gap: string; noLantern: string; already: string;
     lit: (shown: number) => string;
@@ -59,6 +62,9 @@ export const knightCopy: Record<Locale, KnightCopy> = {
     finish: 'Finish Level 1',
     replay: 'Play again for more stars',
     keysHint: 'Keyboard: arrow keys move, Space lights.',
+    pongName: 'Pong the sand seal',
+    pongTicks: 'Stages so far',
+    hint: (stage: number) => (stage === 6 ? 'Stand on the lantern, then light it.' : stage === 12 ? 'Pick the right lanterns to make a bridge.' : 'Walk to the purple flag.'),
     say: {
       edge: "That's the edge of the camp. Try another way.",
       rock: 'Bonk! A rock is in the way. Go around it.',
@@ -96,6 +102,9 @@ export const knightCopy: Record<Locale, KnightCopy> = {
     finish: 'จบด่านที่ 1',
     replay: 'เล่นอีกครั้งเพื่อเก็บดาว',
     keysHint: 'คีย์บอร์ด: ปุ่มลูกศรเดิน ปุ่ม Space จุดไฟ',
+    pongName: 'ป๋อง แมวน้ำทราย',
+    pongTicks: 'ความคืบหน้าแต่ละด่านย่อย',
+    hint: (stage: number) => (stage === 6 ? 'ยืนบนโคมไฟแล้วกดจุดโคม' : stage === 12 ? 'เลือกจุดโคมที่ถูกเพื่อต่อสะพาน' : 'เดินไปให้ถึงธงสีม่วงนะ'),
     say: {
       edge: 'สุดขอบแคมป์แล้ว ลองไปทางอื่นนะ',
       rock: 'โป๊ก! มีหินขวางอยู่ เดินอ้อมไปนะ',

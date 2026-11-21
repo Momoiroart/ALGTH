@@ -11,24 +11,28 @@ import '@fontsource/sarabun/thai-400.css';
 import '@fontsource/sarabun/thai-700.css';
 import '@fontsource/jetbrains-mono/latin-400.css';
 import {
-  ArrowLeft, ArrowRight, CalendarDays, Check, CircleAlert, CircleCheck, Copy, Eye, EyeOff, Flame, GraduationCap, Hourglass, Lightbulb, Lock, MapPin, Maximize2, X,
+  ArrowDown, ArrowUp, Zap, ArrowLeft, ArrowRight, CalendarDays, Check, CircleAlert, CircleCheck, Copy, Eye, EyeOff, Flame, GraduationCap, Hourglass, Lightbulb, Lock, MapPin, Maximize2, X,
   Minus, Pencil, Play, Plus, RotateCcw, Save, StepBack, StepForward, Sun, TriangleAlert, UserPlus, UserRound, Users, Wallet,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import {
   CourseCard, DetailRow, PupilRow, SectionCard, StatusBand,
-  ActionDock, ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, CodeField, CodeLines, Confirmation, DateField, DockButton, DoorChoice, FaceCard, FocusToggle,
+  ActionDock, ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, CodeField, CodeLines, Confirmation, DateField, DockButton, DoorChoice, FaceCard, FocusToggle, GameZone,
   IslandBadge, IslandSceneFrame, LessonSkeleton, LessonStepper, LessonTopBar, LookupGame, MapFrame, MapStop, MapTrail, MeetingList, ModeCard, NumberField,
   OrbitalLoader, PauseMotionButton, PayPreview, PlaceCard, PlaceCardRow, SaveState, SelectField, SetOffBar, ShowPasswordButton, SideTray,
-  SignInField, StageFrame, SandBoatScene, StageLoading, StepRail, SummaryPanel, TaskCard, TextField, TimeField, VariableWatch, WizardButton,
+  GridBoard, MoveDock, Pong, SignInField, StageFrame, SandBoatScene, StageLoading, StepRail, SummaryPanel, TaskCard, TextField, TimeField, VariableWatch, WizardButton,
   WizardFrame, WizardNav, YouAreHere, ZoomViewer, formatElapsed, formatKitTime, stopAlign, useGuideReaction, useShortStops,
 } from '@algorithmics/ui';
-import type { FaceMood, KickerTone, LessonStep, LookupReact, MapPoint, MapStopState, SaveStatus, ScheduleMode, StepState, TaskPartKind, WizardStep } from '@algorithmics/ui';
+import type { GridCell, MoveKey, FaceMood, KickerTone, LessonStep, LookupReact, MapPoint, MapStopState, SaveStatus, ScheduleMode, StepState, TaskPartKind, WizardStep } from '@algorithmics/ui';
 import { PONG_PORTRAIT } from '@algorithmics/posn/expedition';
 import { FriendArt, IslandBackdrop } from '@algorithmics/lantern-art';
 import type { Pose } from '@algorithmics/lantern-art';
 import { logbookCopy, logbookRounds, pongSprite } from '../../../../courses/posn/src/pysteps/games/logbookFirst';
 import { pyCopy } from '../../../../courses/posn/src/pysteps/copy';
+import { pongSprite as knightSprite } from '@algorithmics/posn/pong';
+import lanternArt from '../features/student/players/knight/art/lantern.webp';
+import flagArt from '../features/student/players/knight/art/flag.webp';
+import rockArt from '../features/student/players/knight/art/rock.webp';
 import { kitEn, type KitCopy } from '../i18n/kit.en';
 import { kitTh } from '../i18n/kit.th';
 import './kit-page.css';
@@ -71,7 +75,7 @@ const learnedFrom: Record<PieceId, readonly string[]> = {
   // w11: "Class Display Name" and "Generated Code"; t1: "Start date".
   p4i: ['mock:w11-wizard', 'mock:t1-wizard'], p4j: ['mock:t1-wizard', 'mock:w11-wizard'],
   // P4·C: built to GPT's AUTO-APPROVED target picture (gpt/t1-seed-course-1120 @ f0a4a327, .impeccable/critique/P4C-target).
-  p4k: ['target:p4c'], p4l: ['target:p4c'], p4m: ['target:p4c'], p4n: ['target:p4c'], p4o: ['target:p4c'],
+  p4k: ['target:p4c'], p4l: ['target:p4c'], p4m: ['target:p4c'], p4n: ['target:p4c'], p4o: ['target:p4c'], c3a: ['plan:20nov'],
 };
 const groups: { id: keyof KitCopy['groups']; pieces: readonly PieceId[] }[] = [
   { id: 's', pieces: ['s1', 's2', 's3', 's4', 's5', 's6'] },
@@ -80,12 +84,13 @@ const groups: { id: keyof KitCopy['groups']; pieces: readonly PieceId[] }[] = [
   { id: 'p2', pieces: ['p2a'] },
   { id: 'map', pieces: ['mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf'] },
   { id: 'p4', pieces: ['p4a', 'p4b', 'p4c', 'p4d', 'p4e', 'p4f', 'p4g', 'p4h', 'p4i', 'p4j', 'p4k', 'p4l', 'p4m', 'p4n', 'p4o'] },
+  { id: 'c3', pieces: ['c3a'] },
 ];
 // Staff groups wear the pine look (design.md "Forest Scholar Pine"): every kit piece inside reads the .kit-staff tokens.
 const staffGroups: ReadonlySet<keyof KitCopy['groups']> = new Set(['p4']);
 const moodPose: Record<FaceMood, Pose> = { idle: 'idle', look: 'look', right: 'fits', wrong: 'retreat' };
 // Pieces that need the full row (they are page-wide in the app); their pictures sit underneath.
-const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1g', 'p1ba', 'p1bb', 'p1bc', 'p2a', 'mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf', 'p4a', 'p4b', 'p4c', 'p4d', 'p4g', 'p4i', 'p4j', 'p4k', 'p4l', 'p4m', 'p4o']);
+const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1g', 'p1ba', 'p1bb', 'p1bc', 'p2a', 'mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf', 'p4a', 'p4b', 'p4c', 'p4d', 'p4g', 'p4i', 'p4j', 'p4k', 'p4l', 'p4m', 'p4o', 'c3a']);
 const iconSize = 20;
 const stroke = 2.25;
 
@@ -243,6 +248,47 @@ function StageDemo({ t }: { t: KitCopy }) {
       <DockButton onClick={() => react('right')}>{t.demo.rightButton}</DockButton>
       <DockButton onClick={() => react('wrong')}>{t.demo.wrongButton}</DockButton>
     </div>
+  </div>;
+}
+
+/** C3-a: a small playable stage on the real kit pieces (GameZone + GridBoard + MoveDock). Demo rules only: walk on sand,
+ *  rocks and gaps block, Light lights a lantern you stand on, the flag wins once the lantern is lit. */
+const GZ_MAP = ['..r..F', '.r..#.', 'S.L...'];
+const GZ_ART = { lantern: lanternArt, flag: flagArt, rock: rockArt };
+const GZ_START = { x: 0, y: 2 };
+function GameZoneDemo({ t }: { t: KitCopy }) {
+  const g = t.demo.gameZone;
+  const [at, setAt] = useState(GZ_START);
+  const [lit, setLit] = useState(false);
+  const [won, setWon] = useState(false);
+  const [beat, setBeat] = useState(0);
+  const [bump, setBump] = useState(false);
+  const cell = (x: number, y: number) => GZ_MAP[y]?.[x];
+  const cells: GridCell[][] = GZ_MAP.map(row => [...row].map(ch => ch === 'r' ? { kind: 'rock' } : ch === '#' ? { kind: 'gap' } : ch === 'F' ? { kind: 'flag' } : ch === 'L' ? { kind: 'lantern', lit } : { kind: 'sand' }));
+  const tap = (k: MoveKey) => {
+    if (won) return;
+    if (k === 'light') { if (cell(at.x, at.y) === 'L' && !lit) { setLit(true); setBump(false); } else { setBump(true); setBeat(b => b + 1); } return; }
+    const next = { x: at.x + (k === 'right' ? 1 : k === 'left' ? -1 : 0), y: at.y + (k === 'down' ? 1 : k === 'up' ? -1 : 0) };
+    const c = cell(next.x, next.y);
+    if (!c || c === 'r' || c === '#') { setBump(true); setBeat(b => b + 1); return; }
+    setBump(false); setAt(next);
+    if (c === 'F' && lit) setWon(true);
+  };
+  const restart = () => { setAt(GZ_START); setLit(false); setWon(false); setBump(false); };
+  const icon = (Icon: LucideIcon) => <Icon aria-hidden strokeWidth={2.25} />;
+  const keys = { left: { name: g.keys.left, icon: icon(ArrowLeft) }, right: { name: g.keys.right, icon: icon(ArrowRight) }, up: { name: g.keys.up, icon: icon(ArrowUp) }, down: { name: g.keys.down, icon: icon(ArrowDown) }, light: { name: g.keys.light, icon: icon(Zap) } };
+  const width = GZ_MAP[0].length - 1, height = GZ_MAP.length - 1;
+  return <div className="kp-gz">
+    <p className="kp-gz-hint">{g.hint}</p>
+    <GameZone label={g.label} theme="desert" position={{ x: at.x / width, y: at.y / height }}
+      dock={<MoveDock keys={keys} onTap={tap} disabled={won} />}
+      overlay={won ? <div className="kp-gz-win" role="group" aria-label={g.won}>
+        <p>{g.won}</p>
+        <button type="button" className="kp-gz-again" autoFocus onClick={restart}>{icon(RotateCcw)}{g.again}</button>
+      </div> : undefined}>
+      <GridBoard cells={cells} at={at} art={GZ_ART} label={g.label} reading={g.reading(at.y + 1, at.x + 1, lit ? 1 : 0, 1)}
+        mood={won ? 'win' : bump ? 'bump' : undefined} beat={beat} knight={<Pong sprite={knightSprite} clip={won ? 'cheer' : 'idle'} face="right" />} />
+    </GameZone>
   </div>;
 }
 
@@ -835,6 +881,7 @@ function demoFor(id: PieceId, t: KitCopy, lang: 'en' | 'th', paused: boolean, se
     case 'p1e': return <StageDemo t={t} />;
     case 'p1f': return <TrayDemo t={t} />;
     case 'p1g': return <FocusZoomDemo t={t} />;
+    case 'c3a': return <GameZoneDemo t={t} />;
     case 'p1ba': return <div className="kp-skeleton-box"><LessonSkeleton label={t.demo.workspace}
       titles={{ trace: t.demo.code, task: t.demo.task, stage: t.demo.stage }}
       loading={{ trace: t.demo.loadingCode, task: t.demo.loadingTask, stage: t.demo.loadingStage }} /></div>;

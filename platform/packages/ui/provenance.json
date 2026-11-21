@@ -141,6 +141,9 @@
       "changed": "Wizard step 1 choice card showing lesson count, ready state with tick, or missing pay/teacher warning with a Set up button." },
     { "id": "P1-g", "name": "Focus toggle and Zoom viewer", "components": ["FocusToggle", "ZoomViewer"], "file": "src/lessonZoom.tsx, src/lessonZoom.css",
       "learnedFrom": ["C2-plan-20nov"],
-      "changed": "FocusToggle hides the game zone so content and choices fill the page, with a clear way back. ZoomViewer wraps any picture or code block so tapping it opens a full-screen viewer with Esc, backdrop or Close to return focus. 48 px learner targets, tokens only." }
+      "changed": "FocusToggle hides the game zone so content and choices fill the page, with a clear way back. ZoomViewer wraps any picture or code block so tapping it opens a full-screen viewer with Esc, backdrop or Close to return focus. 48 px learner targets, tokens only." },
+    { "id": "C3-a", "name": "Game-zone template", "components": ["GameZone"], "file": "src/gameZone.tsx, src/gameZone.css",
+      "learnedFrom": ["C3-plan-20nov", "Owner-feedback-20nov"],
+      "changed": "Our own game area: scene height follows the viewport (clamp 270-560 px; 300 px on phones), never the stage's board or a win. Our own SVG landscape (sky, sun, clouds, dunes, palms, tower, lantern) in tokens, three depth layers that shift by GSAP when the player moves (no polling; still in calm motion). Board slot scales the grid's tiles to the slot's width and height. Optional overlay card over the board (e.g. stage clear); the bottom dock keeps the same buttons and size. 48 px learner targets, tokens only." }
   ]
 }

@@ -8,7 +8,7 @@ body.kit-page { margin: 0; background: var(--color-background); color: var(--col
 :root[data-theme=dark] body.kit-page { --color-background: #151b2b; --color-surface: #20283b; --color-ink: #ecf0fb; --color-border: #404b64; --color-muted: #b7c3dc; color-scheme: dark; }
 
 .kp-header { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 24px; align-items: start; max-width: 1440px; margin: 0 auto; padding: 32px 24px 16px; }
-.kp-title h1 { margin: 0 0 8px; font-family: var(--font-display); font-size: var(--type-h1); font-weight: 800; line-height: 1.35; text-wrap: balance; }
+.kp-title h1 { margin: 0 0 8px; font-family: var(--font-display); font-size: var(--type-h1); font-weight: 800; line-height: 1.35; }
 .kp-title p { max-width: 70ch; margin: 0; color: var(--color-muted); }
 .kp-header-controls { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
 .kp-language { display: flex; gap: 4px; margin: 0; padding: 4px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); }
@@ -21,10 +21,10 @@ body.kit-page { margin: 0; background: var(--color-background); color: var(--col
 
 .kp-main { display: grid; gap: 48px; max-width: 1440px; margin: 0 auto; padding: 16px 24px 96px; }
 .kp-group { display: grid; gap: 24px; }
-.kp-group > h2 { margin: 0; padding-bottom: 8px; border-bottom: 2px solid var(--color-primary); font-family: var(--font-display); font-size: var(--type-h2); font-weight: 800; line-height: 1.35; text-wrap: balance; }
+.kp-group > h2 { margin: 0; padding-bottom: 8px; border-bottom: 2px solid var(--color-primary); font-family: var(--font-display); font-size: var(--type-h2); font-weight: 800; line-height: 1.35; }
 
 .kp-piece { display: grid; gap: 16px; padding: 24px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--card-shadow); scroll-margin-top: 16px; }
-.kp-piece-head h3 { margin: 0 0 4px; font-family: var(--font-display); font-size: var(--type-h2); font-weight: 800; line-height: 1.35; text-wrap: balance; }
+.kp-piece-head h3 { margin: 0 0 4px; font-family: var(--font-display); font-size: var(--type-h2); font-weight: 800; line-height: 1.35; }
 .kp-piece-head p { max-width: 62ch; margin: 0; text-wrap: pretty; color: var(--color-muted); }
 .kp-piece-body { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 24px; align-items: start; }
 .kp-piece-body[data-wide] { grid-template-columns: minmax(0, 1fr); }
@@ -100,3 +100,12 @@ body.kit-page { margin: 0; background: var(--color-background); color: var(--col
   .kp-piece { padding: 16px; }
   .kp-scene-box .kit-scene { min-height: 600px; }
 }
+
+/* C3-a demo: the game zone at the width a lesson gives it; the win card is the kit overlay. */
+.kp-gz { display: grid; gap: 10px; width: 100%; max-width: 880px; }
+.kp-gz-hint { margin: 0; color: var(--color-muted); font-size: var(--type-body); line-height: 1.6; }
+.kp-gz-win { display: grid; justify-items: center; gap: 12px; width: min(400px, 100%); padding: 18px 20px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--e3); text-align: center; }
+.kp-gz-win p { margin: 0; font: 800 var(--type-h3)/1.4 var(--font-display); }
+.kp-gz-again { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 18px; border: 2px solid var(--color-primary); border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-on-primary); font: 800 var(--type-body)/1.5 var(--font-body); cursor: pointer; touch-action: manipulation; }
+.kp-gz-again svg { width: 20px; height: 20px; }
+.kp-gz-again:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
