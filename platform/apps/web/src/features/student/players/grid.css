@@ -20,10 +20,10 @@
 .ck-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .ck-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px; border: 2px solid var(--color-primary); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-primary); font: inherit; font-weight: 800; cursor: pointer; touch-action: manipulation; }
 .ck-btn[data-main] { background: var(--color-primary); color: var(--color-on-primary); }
-/* After a win: the way on takes the move dock's place, where the child is already looking (Relief 14:33 #4). */
-/* The win card sits over the board (GameZone overlay); the dock below keeps its buttons. */
+/* After a win (C3): the way on is a card over the board, where the child is already looking; the win title wraps by
+   words only (text-wrap: balance split Thai mid-word, 'ป๋อ / งไปถึง', C3 self-check 375 TH). The win card sits over the board (GameZone overlay); the dock below keeps its buttons. */
 .ck-after { display: grid; justify-items: center; gap: 14px; width: min(440px, 100%); padding: 20px 22px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--e3); text-align: center; }
-.ck-after-title { margin: 0; font: 800 var(--type-h3)/1.4 var(--font-display); text-wrap: balance; }
+.ck-after-title { margin: 0; font: 800 var(--type-h3)/1.4 var(--font-display); }
 .ck-after-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .ck-btn-big { min-height: 56px; padding: 0 24px; font-size: var(--type-h3); }
 .ck-btn-big svg { width: 24px; height: 24px; }
