@@ -311,3 +311,13 @@ describe('keepsRoom (the "More below" room under a zone body)', () => {
     expect(keepsRoom({ scrollHeight: 400, clientHeight: 400, room: 72, bare: 120 })).toBe(false);
   });
 });
+
+// Relief C2 gate 21 Nov #3: at 768x1024 EN Back's words wrapped the dock to three rows and pushed Check my code off screen.
+describe('the lesson dock on a tablet (641-1279)', () => {
+  it('shows Back as its arrow only (name kept for screen readers), as on a phone and a short laptop', () => {
+    const tablet = css.slice(css.indexOf('@media (min-width: 641px) and (max-width: 1279px) {'));
+    const block = tablet.slice(0, tablet.indexOf('\n}'));
+    expect(block).toContain('.kit-zone-foot > .lf-dock .lf-dock-side .lf-btn:has(.lf-btn-icon) { flex: none; min-width: 48px; padding-inline: 12px; }');
+    expect(block).toContain('.lf-btn:has(.lf-btn-icon) .lf-btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);');
+  });
+});

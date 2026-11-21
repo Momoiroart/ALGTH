@@ -169,8 +169,10 @@
 /* The task, kept in view in the dock while its card is scrolled away. */
 .lf-dock-task { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-align: start; }
 .lf-dock-task strong { color: var(--color-primary); font-weight: 700; }
+/* On a phone there is no room for two whole lines beside the buttons, and a cut line ('Make the sprite say 50. Now i…')
+   is worse than none (Relief C2 gate 21 Nov #4). It is a visual repeat only (aria-hidden): the task card keeps the task. */
 @media (max-width: 640px) {
-  .lf-dock-task strong { display: none; }
+  .lf-dock-status:has(> .lf-dock-task) { display: none; }
 }
 
 /* Words in the flow are 16 px or more (the older sheets go smaller for code, tabs, help lines and the boxes). */
