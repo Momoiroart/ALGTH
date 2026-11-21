@@ -50,6 +50,12 @@ import './trace.css';
 import './components/liteMotion.css';
 import { focusPlan, TraceFocus } from './components/TraceFocus.tsx';
 import { focusText } from './focus-copy.ts';
+import { FaceCard, FocusToggle, LessonWorkspace, StageFrame, ZonePanel } from '@algorithmics/ui';
+import { ClipboardList, CodeXml, Eye, EyeOff } from 'lucide-react';
+import { createPortal } from 'react-dom';
+import { PONG_PORTRAIT } from './expedition.ts';
+import { pyCopy } from './pysteps/copy.ts';
+import './trace-workspace.css';
 
 export type { Prediction };
 /** Two sets of rows hold the same text in every cell. */
@@ -175,6 +181,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   const learner = cleanName(props.learnerName);
 
   const [sheet, setSheet] = useState<Worksheet>(() => parseWorksheet(props.initialCode ?? lesson.starter, table));
+  // The shared lesson kit's words (zone names, Focus, Pong) live with the Python step player's copy.
+  const py = pyCopy[locale]; const f = py.flow;
   // This player is keyed by lesson; only the main/pinned presentation shares this plain snapshot.
   const [predictionRequest, setPredictionRequest] = useState(0);
   const [focusRequest, setFocusRequest] = useState<{ row: number; col: number } | null>(null);
@@ -243,29 +251,14 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     const target = (where ? box.querySelector<HTMLElement>(`button[data-choice="${where}"]:not(:disabled)`) : null) ?? box;
     target.focus();
   }, [wide]);
-  // A wide page fits the sheet to the screen (the Owner 20:40: one screen, no scroll): its columns scroll on their own,
-  // the game stays on top of the table and the answer stays in view. A screen too short for it keeps the natural page.
-  const sheetRef = useRef<HTMLElement>(null);
-  useLayoutEffect(() => {
-    const sheet = sheetRef.current;
-    if (!wide || !sheet) return;
-    const fit = () => {
-      const top = sheet.getBoundingClientRect().top + window.scrollY;
-      const height = Math.floor(window.innerHeight - top - 12);
-      if (height >= 440) { sheet.style.setProperty('--trace-fit', `${height}px`); sheet.dataset.fit = ''; }
-      else { sheet.style.removeProperty('--trace-fit'); delete sheet.dataset.fit; }
-    };
-    fit();
-    window.addEventListener('resize', fit);
-    const watch = typeof ResizeObserver === 'function' ? new ResizeObserver(fit) : null;
-    watch?.observe(document.body);
-    return () => { window.removeEventListener('resize', fit); watch?.disconnect(); sheet.style.removeProperty('--trace-fit'); delete sheet.dataset.fit; };
-  }, [wide]);
+  // The lesson workspace (kit LessonWorkspace, G2 item 1) sizes the zones and scrolls each on its own, so the sheet no longer
+  // fits itself to the screen. Focus (kit FocusToggle) hides the stage zone: the game and Pong's card leave the page.
+  const [focused, setFocused] = useState(false);
   // Phone and tablet: is the real game scrolled out of view? Then a box with focus pins a small copy of it (trace.css).
-  const workRef = useRef<HTMLDivElement>(null); const [gameOut, setGameOut] = useState(false);
+  const arenaRef = useRef<HTMLDivElement>(null); const [gameOut, setGameOut] = useState(false);
   useEffect(() => {
-    const game = workRef.current?.querySelector(':scope > .trace-arena > .trace-game');
-    if (wide || !game || typeof IntersectionObserver !== 'function') return;
+    const game = arenaRef.current?.querySelector(':scope > .trace-game');
+    if (wide || focused || !game || typeof IntersectionObserver !== 'function') { setGameOut(false); return; }
     // Out of view once less than GAME_SEEN_PX of the game shows (a tablet keeps its round dots in view while the scene above
     // them is gone; Relief 19:33 P2 1), and back only past GAME_BACK_PX: the pin swaps the main scene's 3D for its flat
     // version, whose height differs, so one cut-off could pin and unpin in a loop (Relief 19:59 P2 1). Not only through the
@@ -276,8 +269,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
     }, { threshold: Array.from({ length: 21 }, (_, k) => k / 20) });
     watch.observe(game);
     return () => watch.disconnect();
-  }, [wide]);
-  const pinned = !wide && focusColumn !== null && gameOut;
+  }, [wide, focused]);
+  const pinned = !wide && !focused && focusColumn !== null && gameOut;
   const trainOwnership = useMemo(() => ({ snapshot: trainPlayback, pinned }), [trainPlayback, pinned]);
   // The pinned game takes the top of the screen after the box was scrolled into view, so bring the typed box back above the
   // keyboard once the pin is up (Relief 11:36: a phone with the keyboard up kept its last pixels under the keyboard).
@@ -653,51 +646,83 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   ];
   // The open tab: the one chosen, else the result once there is one, else the hints.
   const deckOpen: ToolKey = tool && tools.some(each => each.key === tool) ? tool : resultCard ? 'result' : 'hints';
-  // Wun leans in while the child has Hints open (never on her own: the deck's default tab does not count).
+  // Wun leans in while the child has Hints open (never on her own: the deck's default tab does not count). She stays the
+  // step bar's decorative helper (the Owner's 11 Oct yes); Pong's face card under the game is the lesson's one guide card.
   const wun = <WunHelper step={done.filter(Boolean).length} won={finished} mood={traceFriendState({ glow: wunGlow, hintsOpen: tool === 'hints' && (!phone || sheetOpen), failedSend: afterFail && handInFeedback?.cue === 'fail', revealed, look: newLook() })}/>;
   const steps = <StepBar t={t} done={done} fixNotNeeded={passed && attempts <= 1} helper={wun}/>;
   const predictCard = <PredictCard t={t} question={lesson.predict[locale]} prediction={prediction} locked={attempts > 0} compact={wide} firstRef={predictRef}
     boxRef={predictBox} onFocusChange={where => { predictFocus.current = where; }} onPredict={predict}/>;
 
-  // One DOM order at every width (= tab order). Narrow: steps, Predict, the sheet (code, working space, the tools, then
-  // the panel below). Wide (about 1200 px of player): code with the tools under it | the game over the working space |
-  // a side panel with Predict, the answer box and the result, so the task fits in one screen (the Owner 20:40).
-  return (
-    <ProseContext.Provider value={{ locale, words, learner }}>
-      {/* data-entry: a table box has focus, so a phone hides its bottom bar and sheet (brief 3.1, check 4). */}
-      {/* data-tour*: the guided tour's anchors (GPT S7): five parts, the module for per-learner, per-module memory. */}
-      <div className="trace-player" lang={locale} data-wide={wide || undefined} data-phone={phone || undefined} data-entry={focusColumn !== null || undefined} data-game-out={(!wide && gameOut) || undefined} data-tour-module={lesson.module || undefined}>
-        {!focus && <a className="trace-skip" href={`#${id}-answer`} onClick={event => { event.preventDefault(); answerRef.current?.focus(); }}>{t.skipToAnswer}</a>}
-        {/* Wide: the steps sit in the sheet's top row (one screen); narrower, above everything. */}
-        {focus ? <TraceFocus ctx={ctx} rows={sheet.rows} focusRequest={focusRequest} onEdit={editCell} onAdd={addRound} predicted={!!prediction} submitted={!!sheet.last} prediction={predictCard}
-          answer={<AnswerBox ctx={ctx} answer={sheet.answer} answerRef={answerRef} notice={notice} error={error} saving={saving} changed={changedSince}
-            onAnswer={value => { update({ ...sheet, answer: value.slice(0, 2000) }); if (notice === 'empty' && value.trim()) setNotice(''); }} onHandIn={skip => void handIn(skip)} onChoosePrediction={() => { setPredictionRequest(n => n + 1); requestAnimationFrame(() => predictRef.current?.focus()); }}/>}
+  // Pong's face card (kit FaceCard, G2 item 1): the one guide under the game. It reacts to what is really marked: a saved
+  // pass or a clean run is right, a failed hand-in or a run that stops at a look again is a calm "hmm", a box in focus or
+  // the open hints make him look. Its ticks are the hand-in's own checks, from the last hand-in only (a prediction is a
+  // guess, never marked, so it ticks nothing).
+  const failedNow = afterFail && handInFeedback?.cue === 'fail';
+  const pongMood = run?.stop === 'look' || failedNow ? 'wrong' as const
+    : finished || runClean ? 'right' as const
+    : focusColumn !== null || (tool === 'hints' && (!phone || sheetOpen)) ? 'look' as const : 'idle' as const;
+  const pongLine = run ? runSay : finished ? f.wellDone : failedNow ? py.sayWrong : t.hintsEmptyState;
+  const pongTicks = checks.map((check, i) => {
+    const state = lastMarks ? (lastMarks[i] ? 'right' as const : 'wrong' as const) : 'open' as const;
+    return { state, label: `${checkLabel(lesson, check)[locale]} · ${state === 'right' ? py.judgedRight : state === 'wrong' ? py.judgedWrong : py.test.notChecked}` };
+  });
+  const pongCard = <FaceCard face={<img src={PONG_PORTRAIT} alt="" width={64} height={64}/>} name={f.pongName} line={pongLine}
+    lineKey={run ? `run-${run.at}-${run.done}` : `${attempts}-${finished}-${failedNow}`} mood={pongMood} ticks={pongTicks} ticksLabel={f.pongTicks}/>;
+  const focusToggle = <FocusToggle focused={focused} onToggle={() => setFocused(on => !on)} focusLabel={f.focus} showGameLabel={f.showGame}
+    focusIcon={<EyeOff size={18} strokeWidth={2.25}/>} showGameIcon={<Eye size={18} strokeWidth={2.25}/>}/>;
+  // The new look's card hands its game to the stage frame through this slot (a portal), so its own aside never draws one.
+  const [stageSlot, setStageSlot] = useState<HTMLDivElement | null>(null);
+  const crackLink = <a className="trace-link trace-crack-link" href={`#${id}-crack`} onClick={event => { event.preventDefault(); openCrack(); }}><ChartColumnIncreasing size={18} aria-hidden="true"/>{t.crackLink}<ArrowDown size={16} aria-hidden="true"/></a>;
+  const misprints = misprintNotes(locale, trace.misprints).map(note => <p key={note} className="trace-help trace-misprint" role="note"><Prose text={note}/></p>);
+  // After the work: Explain (after a pass), the notebook and the source, at the foot of the task zone.
+  const after = <>
+    {passed && <Explain ctx={ctx} facts={facts} same={same} card={card} headingRef={explainRef} onWatch={() => openReplay(0)} onPractise={() => { if (!saving) askConfirm('practise'); }} practiseWaits={saving}/>}
+    <Notebook ctx={ctx} note={note} onNote={changeNote}/>
+    <p className="trace-source"><strong>{t.source}:</strong> <Prose text={lesson.source[locale]}/></p>
+  </>;
+  const answerBox = (choose: () => void) => <AnswerBox ctx={ctx} answer={sheet.answer} answerRef={answerRef} notice={notice} error={error} saving={saving} changed={changedSince}
+    onAnswer={value => { update({ ...sheet, answer: value.slice(0, 2000) }); if (notice === 'empty' && value.trim()) setNotice(''); }} onHandIn={skip => void handIn(skip)} onChoosePrediction={choose}/>;
+
+  // Zone 1 · Trace (default look): the code as printed, its misprint notes and What the code does, scrolling on their own.
+  const traceZone = focus ? null : (
+    <ZonePanel id={`${id}-trace`} title={f.traceZone} icon={<CodeXml size={20} strokeWidth={2.25}/>} more={f.moreBelow}>
+      <div className="trace-code" data-tour="code">
+        <CodeView lines={code} firstLine={lesson.firstLine} active={active?.line ?? 0} hl={active?.hl} label={t.codeLabel} currentLabel={t.currentLine} labelLang={locale}
+          zoom zoomLabels={{ zoom: t.zoom, close: t.zoomClose }}/>
+        {/* E18: the code stays as printed; a misprint the program reads differently is said under it. */}
+        {misprints}
+        <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} focus={stageFocus}
+          chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell}/>
+      </div>
+    </ZonePanel>
+  );
+  // Zone 2 · Task: the question, the steps, Predict, the working table, the tools, the answer and Hand in. One DOM order at
+  // every width (= tab order). The new look's same-frame card holds its own code, round boxes and answer, so it is the task.
+  const taskZone = (
+    <ZonePanel id={`${id}-task`} title={f.taskZone} icon={<ClipboardList size={20} strokeWidth={2.25}/>} meta={focusToggle} more={f.moreBelow}>
+      {focus ? <>
+        <TraceFocus ctx={ctx} rows={sheet.rows} focusRequest={focusRequest} onEdit={editCell} onAdd={addRound} predicted={!!prediction} submitted={!!sheet.last} prediction={predictCard}
+          answer={answerBox(() => { setPredictionRequest(n => n + 1); requestAnimationFrame(() => predictRef.current?.focus()); })}
           onFocusColumn={column => { setFocusColumn(column); setTyping(null); }} toolsOpen={!!tool} predictionRequest={predictionRequest}
           looks={(row, view) => rowViews({ ...recipe, sent: view.sent }, family, view.rows, row, charNames, charColumns).flatMap((cell, c) => (cell?.mark === 'look' ? [c] : []))}
-          topLink={<a className="trace-link trace-crack-link" href={`#${id}-crack`} onClick={event => { event.preventDefault(); openCrack(); }}><ChartColumnIncreasing size={18} aria-hidden="true"/>{t.crackLink}<ArrowDown size={16} aria-hidden="true"/></a>}
+          topLink={crackLink}
           result={resultCard} tools={<ToolsTray id={id} title={t.toolsTitle} open={tool} onOpen={openTool} tools={tools.filter(item => item.key !== 'result')}/>} toolsLabel={tools.filter(item => item.key !== 'result').map(item => item.label).join(' · ')}
-          stage={(row, _checked, explanation, view) => <><GameStage id={id} finished={finished} locale={locale} t={ctx.t} example={table.example}
+          stage={(row, _checked, explanation, view) => (stageSlot ? createPortal(<><GameStage id={id} finished={finished} locale={locale} t={ctx.t} example={table.example}
             recipe={{ ...recipe, sent: view.sent }} family={family}
             rows={view.rows} row={row} col={view.col} chars={charNames} charTargets={charColumns} settled={column => !(typing && typing.row === row && typing.col === column)} onPick={(r, c) => { if (r >= table.example && r < rounds.rows.length) workOut(r + 1, c, ''); }} onChoose={(r, c) => { if (r >= table.example && r < rounds.rows.length) workOut(r + 1, c, ''); }}
             module={lesson.module} code={code} explorer={props.explorer} run={runButton} say={run ? runSay : explanation || focusText(locale, table).watch}/>
-            {explanation && <p className="trace-focus-stage-change" role="status">{explanation}</p>}</>}/>
-        : <>
-        {!wide && steps}
-        {!wide && predictCard}
-        {/* A line longer than 44 characters (2566m Q5) stacks the code above the work on iPad portrait (trace.css). */}
-        <section ref={sheetRef} className="trace-sheet" aria-labelledby={`${id}-question`} data-long-code={longCode(code) || undefined}>
+            {explanation && <p className="trace-focus-stage-change" role="status">{explanation}</p>}</>, stageSlot) : null)}/>
+        {misprints.length > 0 && <div className="trace-code">{misprints}</div>}
+      </> : <>
+        <section className="trace-sheet" aria-labelledby={`${id}-question`} data-long-code={longCode(code) || undefined}>
           <header>
             <div className="trace-sheet-label">
               <p>{fill(t.sheet, { paper: lesson.paper.name[locale], number: lesson.number, questions: lesson.paper.questions })}</p>
               <span className="trace-chip">{points}</span>
               {/* The way in to Crack the pattern, at the top of every lesson (Owner, 9 Oct 05:17: "i cant even find where it is"). */}
-              <a className="trace-link trace-crack-link" href={`#${id}-crack`} onClick={event => { event.preventDefault(); openCrack(); }}>
-                <ChartColumnIncreasing size={18} aria-hidden="true"/>{t.crackLink}<ArrowDown size={16} aria-hidden="true"/>
-              </a>
-              {wide && steps}
+              {crackLink}
             </div>
-            {/* Prose: a prompt may name code or sets (2566m Q4's "set A"), which Thai shows as code. */}
-            {/* The points show once, in the chip above (audit P2-14). */}
+            {/* Prose: a prompt may name code or sets (2566m Q4's "set A"), which Thai shows as code. The points show once, in the chip. */}
             <h2 id={`${id}-question`}>{lesson.number}. <Prose text={lesson.prompt[locale]}/></h2>
             {/* E21: the output the question gives, as the compiled program prints it. */}
             {lesson.answer?.kind === 'boxes' && (
@@ -706,61 +731,56 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
                 <pre className="trace-output" translate="no" lang="en" dir="ltr">{trace.stdout.replace(/\n$/, '')}</pre>
               </figure>
             )}
-            {/* The guided tour ("?", GPT S7) now introduces the page (the Owner, 10 Oct 16:43: keep the new tour only); the
-                question's own instruction stays in view: here on a phone or tablet, above the arena on a wide page (card 6 M3). */}
-            {!wide && <p className="trace-instruction">{t.instruction}</p>}
+            <p className="trace-instruction">{t.instruction}</p>
           </header>
-          <div className="trace-code" data-tour="code">
-            <h3 className="trace-sr">{t.codeLabel}</h3>
-            <CodeView lines={code} firstLine={lesson.firstLine} active={active?.line ?? 0} hl={active?.hl} label={t.codeLabel} currentLabel={t.currentLine} labelLang={locale}/>
-            {/* E18: the code stays as printed; a misprint the program reads differently is said under it. */}
-            {misprintNotes(locale, trace.misprints).map(note => <p key={note} className="trace-help trace-misprint" role="note"><Prose text={note}/></p>)}
-            {/* Wide (Relief 07:33: the game must be the biggest block): What the code does sits under the code, every line,
-                scrolling on its own, so the game takes the whole middle column. */}
-            {wide && <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} focus={stageFocus}
-              chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell}/>}
-          </div>
-          <TrainPlaybackContext.Provider value={trainOwnership}>
-          <div ref={workRef} className="trace-work" data-pinned={pinned || undefined} data-tuck={tucking || undefined}>
-            {/* Phone and tablet: the pinned copy of the game (visual only and inert; the stage's live region says the marks). */}
-            {/* Always there on a narrow page (an empty 0-height pin), so the column's gaps never change; its game only while pinned. */}
-            {!wide && <div className="trace-game-pin" aria-hidden="true" inert>
-              {pinned && <GameStage id={`${id}-pin`} replay={runRound} finale={finale} finished={finished} runCheer={runCheer} failedSend={handInFeedback?.cue === 'fail' ? handInFeedback.attempt : 0} failedFriend={afterFail} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
-                col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code} quiet/>}
-            </div>}
-            {/* The arena (the Owner 06:43): the game, big, with the clear "What the code does" view beside it on a wide page
-                (under it narrower); a fixed size, so the table under it never moves (Relief 01:02 P2 7). */}
-            {wide && <p className="trace-instruction trace-arena-task">{t.instruction}</p>}
-            <div className="trace-arena" data-tour="game">
-            <GameStage id={id} replay={runRound} finale={finale} finished={finished} runCheer={runCheer} failedSend={handInFeedback?.cue === 'fail' ? handInFeedback.attempt : 0} failedFriend={afterFail} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
-              col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code}
-              run={runButton} say={run ? runSay : undefined} explorer={props.explorer}/>
-            {/* The run's end, said once (where it stopped, never a value); its steps are visual. */}
-            <p className="trace-sr trace-run-say" aria-live="polite">{run?.done ? runSay : ''}</p>
-            {/* What the code does under the game on a phone or tablet; a wide page has it in the code column (below). */}
-            {!wide && <CodeStage id={id} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} focus={stageFocus}
-              chars={charNames} charTargets={charColumns} settled={settled} onPick={pickCell}/>}
-            </div>
-            <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} runRow={runStep?.row ?? null} canAdd={canAdd} canRemove={canRemove}
-              onEdit={editCell} onFocusColumn={column => { setFocusColumn(column); if (column === null) setTyping(null); }} onLeaveCell={() => setTyping(null)} onFocusCell={(row, col) => setStageCell({ row, col })} stripNote={stripNote} stripLabel={stripLabel}
-              onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound} colours={columnColours}/>
-          </div>
-          </TrainPlaybackContext.Provider>
-          <div className="trace-panel">
-            {wide && predictCard}
-            {/* The deck: the result, the hints and the tools as tabs, one open at a time, beside the game and the table
-                (the Owner 06:43); the answer and Hand in stay pinned under it. */}
-            <ToolsTray id={id} title={t.toolsTitle} open={phone && !sheetOpen ? null : deckOpen} onOpen={openTool} tools={tools}
-              sheet={phone ? { closeLabel: t.sheetClose, onClose: () => setSheetOpen(false) } : undefined}/>
-            <AnswerBox ctx={ctx} answer={sheet.answer} answerRef={answerRef} notice={notice} error={error} saving={saving} changed={changedSince}
-              onAnswer={value => { update({ ...sheet, answer: value.slice(0, 2000) }); if (notice === 'empty' && value.trim()) setNotice(''); }}
-              onHandIn={skip => void handIn(skip)} onChoosePrediction={() => predictRef.current?.focus()}/>
-          </div>
+          {steps}
+          {predictCard}
         </section>
-        </>}
-        {passed && <Explain ctx={ctx} facts={facts} same={same} card={card} headingRef={explainRef} onWatch={() => openReplay(0)} onPractise={() => { if (!saving) askConfirm('practise'); }} practiseWaits={saving}/>}
-        <Notebook ctx={ctx} note={note} onNote={changeNote}/>
-        <p className="trace-source"><strong>{t.source}:</strong> <Prose text={lesson.source[locale]}/></p>
+        <div className="trace-work" data-pinned={pinned || undefined} data-tuck={tucking || undefined}>
+          {/* Phone and tablet: the pinned copy of the game (visual only and inert; the stage's live region says the marks). */}
+          {/* Always there on a narrow page (an empty 0-height pin), so the column's gaps never change; its game only while pinned. */}
+          {!wide && <div className="trace-game-pin" aria-hidden="true" inert>
+            {pinned && <GameStage id={`${id}-pin`} replay={runRound} finale={finale} finished={finished} runCheer={runCheer} failedSend={handInFeedback?.cue === 'fail' ? handInFeedback.attempt : 0} failedFriend={afterFail} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
+              col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code} quiet/>}
+          </div>}
+          <ScratchTable ctx={ctx} rows={sheet.rows} flag={flag} focusColumn={focusColumn} runRow={runStep?.row ?? null} canAdd={canAdd} canRemove={canRemove}
+            onEdit={editCell} onFocusColumn={column => { setFocusColumn(column); if (column === null) setTyping(null); }} onLeaveCell={() => setTyping(null)} onFocusCell={(row, col) => setStageCell({ row, col })} stripNote={stripNote} stripLabel={stripLabel}
+            onWatchExample={() => openReplay(0)} onAdd={addRound} onRemove={removeRound} colours={columnColours}/>
+        </div>
+        <div className="trace-panel">
+          {/* The deck: the result, the hints and the tools as tabs, one open at a time (the Owner 06:43); the answer and Hand in under it. */}
+          <ToolsTray id={id} title={t.toolsTitle} open={phone && !sheetOpen ? null : deckOpen} onOpen={openTool} tools={tools}
+            sheet={phone ? { closeLabel: t.sheetClose, onClose: () => setSheetOpen(false) } : undefined}/>
+          {answerBox(() => predictRef.current?.focus())}
+        </div>
+      </>}
+      {after}
+    </ZonePanel>
+  );
+  // Zone 3 · Stage: the module's own game (slimes, garden or letter train) in the kit's frame, Pong's card under it.
+  const stageZone = (
+    <StageFrame label={t.gameTitle} title={t.gameTitle} more={f.moreBelow} footer={pongCard}>
+      {focus ? <div ref={setStageSlot} className="trace-arena" data-fit="" data-tour="game"/> : (
+        <div ref={arenaRef} className="trace-arena" data-fit="" data-tour="game">
+          <GameStage id={id} replay={runRound} finale={finale} finished={finished} runCheer={runCheer} failedSend={handInFeedback?.cue === 'fail' ? handInFeedback.attempt : 0} failedFriend={afterFail} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
+            col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code}
+            run={runButton} say={run ? runSay : undefined} explorer={props.explorer}/>
+          {/* The run's end, said once (where it stopped, never a value); its steps are visual. */}
+          <p className="trace-sr trace-run-say" aria-live="polite">{run?.done ? runSay : ''}</p>
+        </div>
+      )}
+    </StageFrame>
+  );
+
+  return (
+    <ProseContext.Provider value={{ locale, words, learner }}>
+      {/* data-entry: a table box has focus, so a phone hides its bottom bar and sheet (brief 3.1, check 4). */}
+      {/* data-tour*: the guided tour's anchors (GPT S7): five parts, the module for per-learner, per-module memory. */}
+      <div className="trace-player" lang={locale} data-workspace="" data-wide={wide || undefined} data-phone={phone || undefined} data-entry={focusColumn !== null || undefined} data-game-out={(!wide && gameOut) || undefined} data-tour-module={lesson.module || undefined}>
+        {!focus && <a className="trace-skip" href={`#${id}-answer`} onClick={event => { event.preventDefault(); answerRef.current?.focus(); }}>{t.skipToAnswer}</a>}
+        <TrainPlaybackContext.Provider value={trainOwnership}>
+          <LessonWorkspace label={f.workspace} trace={traceZone} task={taskZone} stage={stageZone} focused={focused}/>
+        </TrainPlaybackContext.Provider>
         {replay && (
           <ReplayDialog ctx={ctx} gate={gate} start={replay.at} open={!opened && !revealed} trap={sheet.trap} mine={mine}
             flag={pause && (pause.kind === 'wrong' || pause.kind === 'empty') ? { round: pause.round, col: pause.col } : null}

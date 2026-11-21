@@ -82,3 +82,21 @@
 }
 @media (max-width: 1199px) { .admin-v2 .register-split[data-open] .register-directory { display: none; } }
 @media (max-width: 1023px) { .admin-v2 .register-columns { display: none; } }
+/* P4·C: the lesson course each course teaches, and lesson courses no course teaches yet (the class wizard cannot offer them). */
+.admin-v2 .admin-course-lesson strong, .admin-v2 .admin-course-lesson small { display: block; overflow-wrap: anywhere; }
+.admin-v2 .admin-course-lesson small { margin-top: 4px; font-size: 13px; color: var(--color-muted); }
+.admin-v2 .admin-course-setup { display: grid; gap: 8px; padding: 20px; border: 1px solid var(--color-border); border-radius: 20px; background: var(--color-surface); scroll-margin-top: 96px; }
+.ops-page.admin-v2 .admin-course-setup h2 { margin: 0; font-size: 18px; line-height: 1.4; }
+.admin-v2 .admin-course-setup p { margin: 0; color: var(--color-muted); }
+.admin-v2 .admin-course-setup ul { display: grid; gap: 8px; margin: 8px 0 0; padding: 0; list-style: none; }
+.admin-v2 .admin-course-setup li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding: 10px 14px; border: 1px solid var(--color-border); border-radius: 14px; }
+.admin-v2 .admin-course-setup li span { min-inline-size: 0; overflow-wrap: anywhere; }
+.admin-v2 .admin-course-setup li small { display: block; font-size: 13px; color: var(--color-muted); }
+.admin-v2 .admin-course-setup li button { min-height: 44px; }
+.course-lesson-dialog .course-lesson-list { display: grid; gap: 8px; border: 0; padding: 0; margin: 12px 0 0; }
+.course-lesson-dialog .course-lesson-option { display: flex; align-items: flex-start; gap: 12px; min-height: 44px; padding: 10px 12px; border: 1px solid var(--color-border); border-radius: 14px; cursor: pointer; }
+.course-lesson-dialog .course-lesson-option:has(input:checked) { border-color: var(--color-primary); background: var(--color-primary-soft); }
+/* Beats the .ops-page text-box default (width 100%, padding, border) that would stretch the radio. */
+.course-lesson-dialog .course-lesson-option input[type='radio'] { flex: none; inline-size: 22px; block-size: 22px; min-height: 0; margin: 2px 0 0; padding: 0; border: 0; background: none; accent-color: var(--color-primary); }
+.course-lesson-dialog .course-lesson-option strong, .course-lesson-dialog .course-lesson-option small { display: block; overflow-wrap: anywhere; }
+.course-lesson-dialog .course-lesson-option small { margin-top: 2px; font-size: 13px; color: var(--color-muted); }

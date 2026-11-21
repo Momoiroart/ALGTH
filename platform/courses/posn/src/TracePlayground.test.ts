@@ -51,8 +51,8 @@ describe('first open (EN)', () => {
     expect(tag(html, 'posn-2560-q1-r1-c1')).toContain('placeholder="x*2"');
     expect(tag(html, 'posn-2560-q1-r2-c1')).not.toContain('placeholder');
   });
-  it('narrow by default (server render): Predict first, then the sheet with code, working space, and the panel: the deck (hints among its tabs), then the answer', () => {
-    const order = ['class="trace-predict"', 'class="trace-sheet"', 'class="trace-code"', 'class="trace-work"', 'class="trace-panel"', 'class="trace-tools"', 'class="trace-hints"', 'id="posn-2560-q1-answer"'].map(part => html.indexOf(part));
+  it('narrow by default (server render): the workspace zones in order: the code (trace), then the task (the sheet with Predict, working space, the deck with hints among its tabs, the answer)', () => {
+    const order = ['data-zone="trace"', 'class="trace-code"', 'data-zone="task"', 'class="trace-sheet"', 'class="trace-predict"', 'class="trace-work"', 'class="trace-panel"', 'class="trace-tools"', 'class="trace-hints"', 'id="posn-2560-q1-answer"', 'data-zone="stage"'].map(part => html.indexOf(part));
     expect(order.every(at => at > 0)).toBe(true);
     expect([...order].sort((a, b) => a - b)).toEqual(order);
     expect(html).not.toContain('data-wide');

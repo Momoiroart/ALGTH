@@ -10,7 +10,7 @@
 import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { AlertTriangle, ArrowLeft, ArrowRight, CalendarDays, Check, CircleCheck, Flame, Minus, Pencil, Plus, RotateCcw, Save, Sun, UserPlus, UserRound, Wallet, X } from 'lucide-react';
-import { ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, Confirmation, createMotion, DateField, formatKitTime, kitTimes, MeetingList, ModeCard, NumberField,
+import { ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, Confirmation, CourseCard, createMotion, DateField, formatKitTime, kitTimes, MeetingList, ModeCard, NumberField,
   OrbitalLoader, PayPreview, SelectField, Skeleton, StepRail, SummaryPanel, TextField, WizardButton, WizardFrame, WizardNav, type GsapLike, type KickerTone,
   type SelectOption, type WizardStep as KitStep } from '@algorithmics/ui';
 import { useAuth } from '../../auth/AuthProvider';
@@ -201,8 +201,10 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
 
   const named = (next: WizardDraft): WizardDraft => {
     if (touched.has('name')) return next;
+    // P4·C: the suggested name uses the lesson course's title (the one "Course" the admin picked), not the sold name.
     const c = wiz.courses.find(x => x.id === next.courseId);
-    return c ? { ...next, name: suggestedClassName(c.name, next.schedule, t.weekdayShort) } : next;
+    const title = wiz.lessonCourses.find(x => !!c && x.sold?.id === c.id)?.title ?? c?.name;
+    return c && title ? { ...next, name: suggestedClassName(title, next.schedule, t.weekdayShort) } : next;
   };
   const update = (patch: Partial<WizardDraft>) => setDraft(d => named({ ...d, ...patch }));
   const sched = (patch: Partial<WizardSchedule>) => setDraft(d => named({ ...d, schedule: { ...d.schedule, ...patch } }));
@@ -365,15 +367,26 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
     {showOther ? <TextField label={t.otherCampusName} value={draft.campus} maxLength={80} onChange={campus => update({ campus })} /> : null}
 
     <ChoiceGroup legend={t.course} name={`${uid}-course`} layout="cards" tick={tick} invalid={!!invalid('course')} problem={groupProblem('course')}
-      hint={<span className="cw-course-help">{t.courseHelp}</span>}>
+      hint={<span className="cw-course-help">{t.courseLessonHelp}</span>}>
       {wiz.loading ? <div className="cw-loading">
         <OrbitalLoader label={t.loading} size={40} />
         <Skeleton shape="card" label={t.loading} /><Skeleton shape="card" label={t.loading} />
       </div> : wiz.catalogFailed ? <div className="cw-alert" role="alert">{warn}<p>{t.catalogFailed}</p>
         <WizardButton variant="outline" icon={<RotateCcw {...ICON} />} onClick={wiz.retryCatalog}>{t.retry}</WizardButton></div>
-      : !wiz.courses.length ? <p className="cw-empty">{t.noCourses}</p>
-      : wiz.courses.map(c => <ChoiceCard key={c.id} value={c.id} checked={draft.courseId === c.id} onChange={() => pickCourse(c.id)}
-        kicker={t.courseKind[c.kind]} title={c.name} line={c.restrict_teachers ? t.courseTeachers.some : t.courseTeachers.any} />)}
+      : !wiz.lessonCourses.length ? <p className="cw-empty">{t.noLessonCourses}</p>
+      // P4·C: ONE course = the course with the lessons (Owner order), on Claude's CourseCard kit piece (P4-o). Picking
+      // it picks the sold course behind it (pay, teachers); an unready one carries its own Set up button inside the card.
+      : wiz.lessonCourses.map(c => {
+        const amount = c.rate ? Number(c.rate.amount) : 0;
+        const payAmount = Number.isInteger(amount) ? baht.format(amount).replace(/\.00$/, '') : baht.format(amount);
+        const payText = c.rate ? t.courseReadyPay(payAmount, Number(c.rate.per_minutes), c.teacherCount)
+          : c.sold ? (c.teacherCount ? t.courseReadyTeachers(c.teacherCount) : c.sold.restrict_teachers ? t.courseTeachers.some : t.courseTeachers.any) : '';
+        return <CourseCard key={c.id} value={c.id} disabled={!c.sold}
+          checked={!!c.sold && draft.courseId === c.sold.id} onChange={() => { if (c.sold) pickCourse(c.sold.id); }}
+          title={c.title} count={t.courseLessons(c.lessonCount)}
+          ready={c.sold ? { icon: <Check size={16} strokeWidth={2.25} aria-hidden="true" />, text: payText } : undefined}
+          missing={!c.sold ? { text: t.courseNotReady, button: <WizardButton variant="outline" href="/admin/courses#lesson-setup">{t.courseSetUp}</WizardButton> } : undefined} />;
+      })}
     </ChoiceGroup>
 
     <div className="cw-pair">
@@ -554,7 +567,7 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
   const pay = wiz.pay;
   const canEdit = !locked && !busy;
   const rows: [string, string, ReactNode, WizardStep][] = [
-    ['course', t.summaryRows.course, wiz.course?.name ?? t.none, 0], ['campus', t.summaryRows.campus, draft.campus || t.none, 0],
+    ['course', t.summaryRows.course, wiz.lessonCourse?.title ?? wiz.course?.name ?? t.none, 0], ['campus', t.summaryRows.campus, draft.campus || t.none, 0],
     ['name', t.summaryRows.name, draft.name || t.none, 0], ['code', t.summaryRows.code, draft.code.trim().toLowerCase() || t.none, 0],
     ['platform', t.summaryRows.platform, draft.platform === 'ours' ? t.platformOurs : t.platformAlgonova, 0],
     ['schedule', t.summaryRows.schedule, scheduleWords, 1], ['teacher', t.summaryRows.teacher, teacherName || t.none, 2], ['room', t.summaryRows.room, roomName || t.noRoom, 2],

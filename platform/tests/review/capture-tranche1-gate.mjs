@@ -30,9 +30,9 @@ async function run() {
   ];
 
   // MOCK URLs
-  const mockP1 = 'file:///D:/prototype1/docs/proposals/2026-11-10-claude-q9-first-slice-mock.html';
-  const mockP2 = 'file:///D:/prototype1/docs/proposals/2026-11-10-hkico-desert-island-map-mock.html';
-  const mockP3P4 = 'file:///D:/prototype1/docs/proposals/2026-11-11-tranche1-parent-class-wizard-mockup.html';
+  const mockP1 = 'file:///C:/prototype1/docs/proposals/2026-11-10-claude-q9-first-slice-mock.html';
+  const mockP2 = 'file:///C:/prototype1/docs/proposals/2026-11-10-hkico-desert-island-map-mock.html';
+  const mockP3P4 = 'file:///C:/prototype1/docs/proposals/2026-11-11-tranche1-parent-class-wizard-mockup.html';
 
   for (const vp of viewports) {
     console.log(`Capturing ${vp.name} (${vp.width}x${vp.height})...`);

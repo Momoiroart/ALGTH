@@ -75,7 +75,7 @@ describe('B1: the task cards', () => {
     const css = readFileSync(new URL('../pysteps.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
     const b1 = css.slice(css.indexOf('/* B1 (the 30 Oct lesson plan, section 6)'));
     expect(css.indexOf('/* B1 (the 30 Oct lesson plan, section 6)')).toBeGreaterThan(css.indexOf('/* A5 (the 30 Oct lesson plan'));
-    expect(b1).toMatch(/\.py-task-card-why>summary\{[^}]*min-height:40px/);
+    expect(b1).toMatch(/\.py-task-card-why>summary\{[^}]*min-height:48px/);
     expect(b1).toContain('.py-player [data-look-ring]{outline:4px solid #ea580c;');
   });
   it('rings only what Look here marks: no rule styles data-look, the blocks look (Relief 18:46 B-1)', () => {

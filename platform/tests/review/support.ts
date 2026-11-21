@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import type { Page, TestInfo } from '@playwright/test';
 
 // Owner review packs: screenshots of what changed, with what to look for, in one folder
-// (D:/prototype1/review/<pack>/). playwright.review.config.ts sets REVIEW_DIR for the run.
+// (C:/prototype1/review/<pack>/). playwright.review.config.ts sets REVIEW_DIR for the run.
 export type Shot = {
   /** Sort key and file name, e.g. "04-dashboard". */
   id: string;

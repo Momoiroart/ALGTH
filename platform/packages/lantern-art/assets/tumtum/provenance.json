@@ -40,7 +40,7 @@
   "raw": {
     "bytes": 2019140,
     "sha256": "b39fcd43e716a8757db29ff28c6aa70795629e2f2d964e3b126bf2dbc739c073",
-    "preserved": "D:/prototype1/tmp/tumtum-g1/raw.glb"
+    "preserved": "C:/prototype1/tmp/tumtum-g1/raw.glb"
   },
   "finalSource": {
     "method": "Original Blender primitives from approved SVG; no generated geometry used",

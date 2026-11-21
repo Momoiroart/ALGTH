@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import {execFileSync} from 'node:child_process';
 
 // Only named, synthetic review packs. No discovery outside this allow-list.
-const root='D:/prototype1';
+const root='C:/prototype1';
 const out=path.join(root,'review/2026-11-12_0830_unified-owner-review');
 const packs={t1:'2026-11-12_0100_tranche1-master-gate',t2:'2026-11-12_0200_tranche2-master-gate',t3:'2026-11-12_0330_tranche3-master-gate',before:'2026-11-12_0350_tranche3-live-before',after:'2026-11-12_0410_tranche3-live-after',teacher:'2026-11-12_0420_teacher-focused-correction'};
 const h=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');

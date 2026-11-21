@@ -38,7 +38,7 @@ import { useScrollStop } from './components/scrollStop.ts';
 import type { MeadowLayout } from './components/scenes/meadow3d.ts';
 import { pyCopy } from './pysteps/copy.ts';
 import { hkicoIsland, islandCopy } from './pysteps/islands-hkico.ts';
-import { TrailCard, TrailStage, trailLabel } from './pysteps/TrailStage.tsx';
+import { TrailStage, trailLabel } from './pysteps/TrailStage.tsx';
 import { heldSteps, nextGust, trekLine, trekState, type GustTrack } from './pysteps/trek.ts';
 import { trekBeat, trekLayout, type TrekAnchor } from './pysteps/trekBeat.ts';
 import { pyAnswerIntros } from './pysteps/intros.ts';
@@ -1001,7 +1001,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   useEffect(() => { if (!on3d) setReady3d(false); }, [on3d]);
   // Q7 G2: on the trail the beats hang on Pong (his head for the print bubble, his paws for the box sign), once the trail has
   // told where he stands; the meadow keeps its own heads.
-  const beatLayout = trek ? (trailAnchor ? trekLayout(trailAnchor) : undefined) : on3d && ready3d ? layout3d : undefined;
+  const placedBeat = trek ? (trailAnchor ? trekLayout(trailAnchor) : undefined) : on3d && ready3d ? layout3d : undefined;
+  // G2 item 5: on the lesson-flow stage (the same test as flowOn below) the sign has room, so it names the box whole.
+  const beatLayout = placedBeat && !done && !!step && layout !== 'revise' ? { ...placedBeat, whole: true } : placedBeat;
 
   // A code step looked back at: how many tests its right Check passed.
   const cases = step ? shownDraft.answers[step.id]?.cases : undefined;
@@ -1151,15 +1153,19 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // right under the card (no row over the field for it).
   const cardIntro = cardOwn && isCode;
 
-  // P1 lesson flow (the Owner's 13 Nov GO): an HKICO step is one reading line with Pong and the result beside it and a dock
-  // at the foot. The dock holds ONE main button, in the same place on every step; mainKind says which one it is now.
-  const flowOn = isHkico && !done && !!step && layout !== 'revise';
+  // P1 lesson flow (the Owner's 13 Nov GO, 20 Nov BASE template): every lesson in the step player
+  // (HKICO, POSN Python) uses the 3-zone flow with one main dock button under the default REWORK layout.
+  const flowOn = !done && !!step && layout !== 'revise';
   // A finished full test keeps the flow's top stepper and the test look, so its score page is the new design, not the old map page.
-  const testDone = isHkico && done && fullTest && layout !== 'revise';
+  const testDone = done && fullTest && layout !== 'revise';
   const f = t.flow;
   useLessonFlowMark(flowOn, layout);
-  const flowLines = step && !step.task ? (step.prompt[locale] || step.prompt.en || '').split('\n').filter(Boolean) : [];
-  const promptRest = flowLines.length > 1 && flowLines.length < 5 ? flowLines.slice(1).join('\n') : undefined;
+  const isPromptBoilerplate = (line: string) =>
+    /^(you['’]ll learn:|สิ่งที่จะได้เรียนรู้:|you['’]re done when|เสร็จเมื่อ|press ['’]check['’]|กด ['’]ตรวจคำตอบ['’]|you have |you’ve |บนจอมี|ในหน้านี้มี|สิ่งที่มีให้)/i.test(line.trim());
+  const flowLines = step && !step.task
+    ? (step.prompt[locale] || step.prompt.en || '').split('\n').filter(Boolean).filter(l => !isPromptBoilerplate(l))
+    : [];
+  const promptRest = flowLines.length > 1 ? flowLines.slice(1).join('\n') : undefined;
   const codePassed = review ? !again : !!verdict?.correct || pendingPass;
   const statusId = `${id}-dock-status`;
   // Nothing left to do on this step: go on, or back to where the learner was, or back a step.
@@ -1294,7 +1300,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const traceRuns = !!(runnerSteps && runnerProgram) || !!seenNow;
   const flowProgram = flowOn && step && ((runnerSteps && runnerProgram) || program) ? (
     <div className="py-program lf-program" tabIndex={0} role="region" aria-label={t.code}>
-      {shownBlocks && <Suspense fallback={null}><BlockView program={shownBlocks} look={lesson.language === 'scratch' ? 'scratch' : 'blockly'} label={t.code}/>{!island && seenNow?.stage && <SpriteStage run={seenNow.stage} label={t.stage} world={worldOf(lesson.id)} locale={locale}/>}</Suspense>}
+      {shownBlocks && <Suspense fallback={null}><BlockView program={shownBlocks} look={lesson.language === 'scratch' ? 'scratch' : 'blockly'} label={t.code} zoom zoomLabels={{ zoom: f.zoom, close: f.zoomClose }}/>{!island && seenNow?.stage && <SpriteStage run={seenNow.stage} label={t.stage} world={worldOf(lesson.id)} locale={locale}/>}</Suspense>}
       {runnerSteps && runnerProgram ? <><LineRunner key={runnerKey} handle={runnerRef} quiet startAtEnd={past} startAt={runnerAt} code={runnerProgram.code} steps={runnerSteps} input={runnerProgram.input} t={t} onStep={next => { setRunnerAt(next); setRunnerFrame({ runner: runnerKey, at: next }); setProblem(''); }} runAll guess kit={{ controls: traceFoot }}/>{order && !shownBlocks && <OrderLines code={runnerProgram.code} t={t}/>}</>
         : program && <>{seenNow ? <LineRunner key={`seen-${step.id}`} code={seenNow.code} steps={seenNow.steps} input={seenNow.input} t={t} onStep={setSeenAt} autoPlay runAll error={seenNow.stopped} kit={{ controls: traceFoot }}/> : !shownBlocks && <CodeBlock code={program.code} label={t.code} zoom zoomLabels={{ zoom: f.zoom, close: f.zoomClose }}/>}{canSee && !seenNow && <button type="button" className="trace-btn py-see-run" aria-disabled={seeing || undefined} onClick={() => void seeItRun()}>{t.seeItRun}</button>}{canSee && !seenNow && <div className="lf-trace-wait"><p className="lf-trace-wait-say"><Play size={24} strokeWidth={2.25} aria-hidden="true"/><span>{fill(f.traceWait, { button: t.seeItRun })}</span></p><div className="lf-trace-preview"><VariableWatch title={t.boxes} vars={[]} empty={t.boxesEmpty}/><div className="py-output"><h3>{t.output}</h3><pre translate="no" lang="en" dir="ltr">{t.noOutput}</pre></div></div></div>}{order && !shownBlocks && <OrderLines code={program.code} t={t}/>}{program.input?.length ? <p className="py-tape-line">{t.input}: {program.input.map((value, i) => <kbd key={i} translate="no" lang="en">{value}</kbd>)}</p> : null}</>}
     </div>
@@ -1436,15 +1442,20 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     ? <LookupGame key={lesson.id} hidden={!gameOn} rounds={logbookRounds(locale, examOpen)} copy={logbookCopy(locale)} sprite={pongSprite}
       react={stageReact(verdict, lastCheck, say, shownTone)} reactLines={[t.sayRight, sayWrong, t.sayShown]}/> : null;
   // C2 T2 (Owner 20 Nov): Pong face card everywhere (small hints, right/wrong face, tick/cross per step).
-  const pongFaceMood = verdict?.correct ? 'right' as const : verdict ? 'wrong' as const : ready ? 'look' as const : 'idle' as const;
+  const pongFaceMood = verdict?.correct ? 'right' as const : verdict ? 'wrong' as const
+    : scored && lockedNow ? (lockedNow.correct === true ? 'right' as const : lockedNow.correct === false ? 'wrong' as const : 'idle' as const)
+    : ready ? 'look' as const : 'idle' as const;
   const pongTicks = lesson.steps.map((s, i) => {
     const a = saved.answers[s.id];
-    const state: 'right' | 'wrong' | 'open' = a?.correct ? 'right' : a ? 'wrong' : 'open';
+    const lock = scored ? locked.get(i + 1) : undefined;
+    const state: 'right' | 'wrong' | 'open' = scored
+      ? (lock ? (lock.correct === true ? 'right' : lock.correct === false ? 'wrong' : 'open') : 'open')
+      : (a?.correct ? 'right' : a ? 'wrong' : 'open');
     const label = fill(state === 'right' ? f.pongStepRight : state === 'wrong' ? f.pongStepWrong : f.pongStepOpen, { n: i + 1 });
     return { state, label };
   });
   const pongLine = (say && (fullTest && locale === 'th' && typeof say === 'string' ? <Phrases text={say}/> : say))
-    || (island ? (islandReplay ? island.mission[locale] : island.locked[locale]) : stageNote);
+    || (island ? (islandReplay ? island.mission[locale] : island.locked[locale]) : fullTest ? stageNote : f.pongIdle);
   const pongHint = step?.hint ? (typeof step.hint === 'object' && 'content' in step.hint ? fill(f.pongHint, { hint: (step.hint as { content: Record<Locale, string> }).content[locale] }) : undefined) : undefined;
   const pongCard = <FaceCard face={<img src={PONG_PORTRAIT} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }}/>}
     name={f.pongName} line={pongLine} lineKey={verdict ? (verdict.correct ? 'r' : 'w') : view}
@@ -1453,9 +1464,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const stageZone = flowOn && step ? (
     <div className="lf-stage">
       <StageFrame label={f.stageZone} title={f.stageZone} more={f.moreBelow} footer={<>
+        {isCode && <div className="pc-game-slot" ref={setGameSlot}/>}
         {pongCard}
         {island && replayError === replayView && <p role="status">{islandCopy[locale].replayFailed}</p>}
-        {isCode && <div className="pc-game-slot" ref={setGameSlot}/>}
         <div className="lf-result">
           {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} react={reactSize} statusRef={verdictRef} hide={t.trayHide} show={t.trayShow} words={{ bigger: t.trayBigger, smaller: t.traySmaller }} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : notYet) : undefined}
             problem={problem && <p role="alert">{problem}</p>}
@@ -1487,10 +1498,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           {isCode && <div className="lf-result-code" ref={setResultSlot}/>}
         </div>
         <SideTray open={!!lessonLink} title={f.wellDone} action={lessonLink}>{f.lessonDone}</SideTray>
-        {/* The trail card comes after the verdict and Next lesson, so the result shows right under Pong's line (Relief 14 Nov
-            P1 #6: the verdict sat under the trail card, cut by "More below" at 1366 and 1440). */}
-        {/* Relief 19 Nov 11:53 item 2: Thai wraps between phrases only ("ถัดไป" split at 1920 TH). */}
-        {trek && (fullTest ? <p>{locale === 'th' ? <Phrases text={stageNote}/> : stageNote}</p> : <TrailCard state={trek} place={trailPlace} locale={locale} beat={trekBeat(line)}/>)}
+        {/* G2 review #2: pongCard above is the only Pong card (the trail's own card is gone). A full test keeps its one stage
+            note; Thai wraps between phrases only (Relief 19 Nov 11:53 item 2). */}
+        {trek && fullTest && <p>{locale === 'th' ? <Phrases text={stageNote}/> : stageNote}</p>}
         {scored && testState && !done && tryInline && <section className="py-test-overview" aria-labelledby={`${id}-overview`}>
           <h3 id={`${id}-overview`}>{scoredLine(t.test.overviewTitle)}</h3>
           {markChips(testState, true)}
@@ -1570,7 +1580,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
                 </div>
                 {(runnerSteps && runnerProgram) || program ? (
                   <div className="py-program" {...(layout === 'revise' && !isCode ? { tabIndex: 0, role: 'region', 'aria-label': t.code } : {})}>
-                    {shownBlocks && <Suspense fallback={null}><BlockView program={shownBlocks} look={lesson.language === 'scratch' ? 'scratch' : 'blockly'} label={t.code}/>{!island && seenNow?.stage && <SpriteStage run={seenNow.stage} label={t.stage} world={worldOf(lesson.id)} locale={locale}/>}</Suspense>}
+                    {shownBlocks && <Suspense fallback={null}><BlockView program={shownBlocks} look={lesson.language === 'scratch' ? 'scratch' : 'blockly'} label={t.code} zoom zoomLabels={{ zoom: f.zoom, close: f.zoomClose }}/>{!island && seenNow?.stage && <SpriteStage run={seenNow.stage} label={t.stage} world={worldOf(lesson.id)} locale={locale}/>}</Suspense>}
                     {island && <TaskBoundary key={`island-${replayView}`} fallback={<p role="status">{islandCopy[locale].unavailable}</p>}>
                       <Suspense fallback={<p role="status">{islandCopy[locale].loading}</p>}>
                         <HkicoStage lesson={lesson.id} locale={locale} replay={islandReplay}/>

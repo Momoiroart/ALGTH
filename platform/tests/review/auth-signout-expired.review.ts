@@ -9,7 +9,7 @@ import { workflowTh } from '../../apps/web/src/i18n/workflow.th';
 import { capture } from './support';
 
 // QA defect evidence for d4b1c29's offline Sign out notice (not an Owner deck). From platform/, PowerShell:
-//   $env:REVIEW_TOPIC = 'auth-signout-expired-token'; $env:REVIEW_DIR = 'D:/prototype1/review/qa/<YYYY-MM-DD_HHMM>_auth-signout-expired-token'
+//   $env:REVIEW_TOPIC = 'auth-signout-expired-token'; $env:REVIEW_DIR = 'C:/prototype1/review/qa/<YYYY-MM-DD_HHMM>_auth-signout-expired-token'
 //   pnpm review auth-signout-expired.review.ts --project=desktop
 // Case: Sign out while the server cannot be reached AND this device's access token has already expired (a laptop that
 // slept past the token's hour, or an outage longer than it). Real local demo teacher sign-in; the unreachable server is

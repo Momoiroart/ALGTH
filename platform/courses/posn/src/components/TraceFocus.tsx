@@ -134,10 +134,10 @@ export function TraceFocus({ ctx, rows, onEdit, onAdd, prediction, predicted, an
         <h2 id={`${id}-focus-title`}>{lesson.title[locale]}</h2>
         <p className="trace-instruction"><Prose text={lesson.prompt[locale]}/></p>
         <div hidden={phase !== 0}>{prediction}</div>
-        {phase === 0 ? <><CodeView lines={code} firstLine={lesson.firstLine} active={0} label={ctx.t.codeLabel} currentLabel={ctx.t.currentLine} labelLang={locale}/><button className="trace-btn primary" onClick={() => pick(1)}>{t.trace}</button></> : phase === 2 ? null : <>
+        {phase === 0 ? <><CodeView lines={code} firstLine={lesson.firstLine} active={0} label={ctx.t.codeLabel} currentLabel={ctx.t.currentLine} labelLang={locale} zoom zoomLabels={{ zoom: ctx.t.zoom, close: ctx.t.zoomClose }}/><button className="trace-btn primary" onClick={() => pick(1)}>{t.trace}</button></> : phase === 2 ? null : <>
           <p>{fill(t.prompt, { round: locale === 'en' ? roundName(row).toLowerCase() : roundName(row) })}</p>
           <div className="trace-focus-work" data-tour="table">
-            <div data-tour="code"><CodeView lines={code} firstLine={lesson.firstLine} active={explanation?.line ?? 0} label={ctx.t.codeLabel} currentLabel={ctx.t.currentLine} labelLang={locale}/></div>
+            <div data-tour="code"><CodeView lines={code} firstLine={lesson.firstLine} active={explanation?.line ?? 0} label={ctx.t.codeLabel} currentLabel={ctx.t.currentLine} labelLang={locale} zoom zoomLabels={{ zoom: ctx.t.zoom, close: ctx.t.zoomClose }}/></div>
             <div>
               {rounds.rows.slice(0, row).map((round, r) => {
                 const given = r < table.example; const previous = rows[r - table.example]; const record = checks[r];

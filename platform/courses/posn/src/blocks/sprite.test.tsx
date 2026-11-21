@@ -149,7 +149,7 @@ it('desert C0 by source: quiet until the child runs (c0b), 44 px view buttons on
   const css = readFileSync(new URL('./stage3d.css', import.meta.url), 'utf8');
   expect(task).toContain('notYet: checkedWrong, quiet: !ran && !won };');
   expect(stage3d).toContain("const bubble = notYet || quiet ? '' : sprite.saying.slice(0, 40);");
-  expect(css).toContain('@media (pointer:coarse),(max-width:1023px){.stage3d-views button{min-height:44px}}');
+  expect(css).toContain('@media (pointer:coarse),(max-width:1023px){.stage3d-views button{min-height:48px}}');
   expect(engine).toContain('const Stage = stage3dOf(lesson) ? DesertStage : SpriteStage;');
   expect(engine).toContain('compact={compact} quiet={quiet}/>');
   // The small copy is aria-hidden and shows no view toggle.

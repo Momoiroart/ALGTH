@@ -41,7 +41,7 @@ describe('the lesson layout switch (the Owner 30 Oct 20:42)', () => {
     const drawer = '.py-player[data-kind]:not([data-done]) .py-tray[data-drawer]';
     expect(css).toContain(`${drawer}:not([data-folded]):not(#rw):not(#rw){top:var(--tray-top);right:0;bottom:calc(100dvh - var(--tray-foot,100dvh));`);
     expect(css).toMatch(/\.py-tray\[data-drawer\]:not\(\[data-folded\]\):not\(#rw\):not\(#rw\)\{[^}]*width:var\(--rw-drawer\);[^}]*border-left:4px solid var\(--rw-tone\)/);
-    expect(css).toMatch(/\.py-tray\[data-drawer\]:not\(\[data-folded\]\) \.py-tray-toggle:not\(#rw\):not\(#rw\)\{position:absolute;top:24px;right:auto;left:-48px;[^}]*width:44px;height:72px/);
+    expect(css).toMatch(/\.py-tray\[data-drawer\]:not\(\[data-folded\]\) \.py-tray-toggle:not\(#rw\):not\(#rw\)\{position:absolute;top:24px;right:auto;left:-48px;[^}]*width:48px;height:72px/);
     expect(css).toContain(`${drawer}[data-folded]:not(#rw):not(#rw){top:calc(var(--tray-top) + 24px);right:0;bottom:auto;width:auto}`);
     // Its word shows on the folded tab at every width (the older tab hid it under 1440).
     expect(css).toContain(`${drawer}[data-folded] .py-tray-toggle>span:not(.py-tray-sr):not(#rw):not(#rw){position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;`);

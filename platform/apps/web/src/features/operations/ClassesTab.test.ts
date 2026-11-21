@@ -280,7 +280,10 @@ describe('ops-first class screen (R9, MIGRATION_PLAN 7.6)', () => {
     expect(html).not.toContain('class="ops-class-jump"');
     expect(selectedTab(render(true, '/admin/classes?class=ours#accounts', 'en', true))).toBe('People (1)');
     expect(selectedTab(render(true, '/admin/classes?class=ours#lesson-access', 'en', true))).toBe('Lessons');
-    for (const kept of [opsEn.assignCourse, opsEn.createHelp, opsEn.lessonAccess]) expect(html).toContain(kept);
+    expect(html).toContain(opsEn.lessonAccess);
+    // P4·C: the course form and the new-accounts form open from labelled buttons on the Overview (nothing lost, no plain text).
+    for (const button of [classPageEn.overview.changeCourse, classPageEn.overview.newAccounts, classPageEn.overview.addExisting])
+      expect(html).toMatch(new RegExp(`<button[^>]*>(<span[^>]*>[\\s\\S]*?</span>)?<span>${button}</span>`));
   });
   it('keeps the same pupil actions behind a Manage menu, and no Lessons tab or new accounts for Algonova', () => {
     const html = render(true, '/admin/classes?class=algo', 'en', true);

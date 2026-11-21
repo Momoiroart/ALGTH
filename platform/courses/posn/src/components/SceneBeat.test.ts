@@ -209,3 +209,25 @@ describe('attribute sets act (Relief 18:14 P3: HKICO M5 lines that set an attrib
     expect(actorBeat(init, inner, 2)).toMatchObject({ kind: 'var', name: 'self.n', value: '4' });
   });
 });
+
+// G2 item 5 (no cut text): the lesson-flow stage's sign has room (up to 220 px, it wraps), so it shows the box's whole name
+// and up to 20 characters of its value; the meadow's 120 px tag keeps the 14-character sign above. HKICO Scratch read
+// "x posi… = …" at 1366-3840 before this.
+describe('the sign on the lesson-flow stage keeps whole words', () => {
+  it('a long name shows whole, a value up to 20 characters shows whole, a longer one keeps its end', () => {
+    expect(signLabel('x position', '100', undefined, true)).toBe('x position = 100');
+    expect(signLabel('total_score', '123456789', undefined, true)).toBe('total_score = 123456789');
+    expect(signLabel('sampleList', '[1, 2, 3, 4, 5, 6, 7, 8, 9]', undefined, true)).toBe('sampleList = …, 4, 5, 6, 7, 8, 9]');
+    // The meadow sign is unchanged.
+    expect(signLabel('x position', '100')).toBe('x posi… = 100');
+  });
+  it('SceneBeat draws the whole sign when its layout says the stage has room', () => {
+    const long = 'x_position = 1\n';
+    const run: PyRunnerStep[] = [{ line: 1, vars: {}, out: '' }, { line: 0, vars: { x_position: '100' }, out: '' }];
+    const layout = { slimes: [{ x: 40, y: 120 }], whole: true };
+    // Only the sign (the chips under it always name the box whole).
+    const sign = (whole: boolean) => /<p class="beat-sign"[^>]*>([\s\S]*?)<\/p>/.exec(renderToStaticMarkup(createElement(SceneBeat, { code: long, steps: run, at: 1, t: pyCopy.en, layout: { ...layout, whole } })))?.[1] ?? '';
+    expect(sign(true)).toContain('x_position = 100');
+    expect(sign(false)).toContain('x_posi… = 100');
+  });
+});

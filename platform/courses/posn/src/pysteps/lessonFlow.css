@@ -87,18 +87,30 @@
 .py-player[data-flow][data-flow][data-flow] .lf-stage .trek .trek-3d .stage3d-sizer { height: 100%; }
 /* Pong's line is the first thing in the foot, right under the picture (it used to sit inside the canvas and cost the scene
    ~68 px: 186 px of picture at 1366x768, under the 240 floor). */
-.py-player[data-flow][data-flow][data-flow] .lf-stage .kit-stage-foot > .py-say { position: static; inset: auto; flex: none; margin: 0; max-width: none; box-shadow: none; font-size: var(--type-body); line-height: var(--leading-body); }.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot { position: static; grid-column: auto; grid-row: auto; margin: 0; min-width: 0; min-height: 0; }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .kit-stage-foot > .py-say { position: static; inset: auto; flex: none; margin: 0; max-width: none; box-shadow: none; font-size: var(--type-body); line-height: var(--leading-body); }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot { position: static; grid-column: auto; grid-row: auto; margin: 0 0 8px 0; min-width: 0; min-height: 0; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot:empty { display: none; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot:not(:empty) { display: flex; flex-direction: column; gap: 8px; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot .py-runner-now { margin: 0; font-size: var(--type-body); line-height: var(--leading-body); }
-/* The run's result over the boxes: the note on its own row at its own height (the older sheets give it a fixed row, so a
-   two-line note ran over the boxes), then "Boxes" and the boxes side by side, then the gate. */
+/* The run's result over the boxes: the note on its own row at its own height, then the monitors cleanly above Pong */
 .py-player[data-flow][data-flow][data-flow] .lf-stage .kit-stage-foot > *,
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > * { flex-shrink: 0; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; height: auto; min-height: 0; }
+/* G2 item 5 / C2 1-2: the rework rule makes .pc-game a size container (with :not(#rw)), whose auto height is 0, so the
+   readings centred on that line spilled 40 px up behind the canvas and down over Pong's title. In the foot it is a plain box
+   that takes their height; :not(#lf) only matches that rule's weight. */
+.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game:not(#lf) { container-type: normal; height: auto; min-height: 0; }
+/* The foot's own copy of the sprite stage is 0 px tall (the canvas draws the real one, in .trek-3d); only its loose pins
+   showed, as a stray dot beside the readings. */
+.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game > .sprite-stage { display: none; }
+/* G2 item 5: the box sign over the scene names the box whole (SceneBeat layout.whole) and wraps up to 220 px instead of
+   being clipped with "…"; it stays 110 px in from each canvas edge so its first letters are never off the canvas. */
+.py-player[data-flow][data-flow][data-flow] .lf-stage .beat-in .beat-sign:not(#lf) { left: clamp(110px, var(--x), calc(100% - 110px)); width: max-content; max-width: 220px; }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .beat-in .beat-sign code { overflow: visible; text-overflow: clip; white-space: pre-wrap; overflow-wrap: anywhere; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game > .pc-ev-line { order: -1; flex: 1 0 100%; box-sizing: border-box; width: auto; height: auto; min-height: 0; max-height: none; overflow: visible; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game > h3 { flex: none; margin: 0; }
-.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game > :is(ul, .trace-help) { flex: 1 1 0; min-width: 0; }
+/* G2 review #3: the readings are in normal flow above Pong's card; older Scratch stage rules may not lift them over his ticks. */
+.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game > :is(ul, .trace-help) { position: static; inset: auto; z-index: auto; flex: 1 1 0; min-width: 0; margin: 0; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game > .block-gate { flex: 1 0 100%; }
 /* The replay's three buttons share one row across the stage's width (Thai "หยุดชั่วคราว" wrapped the third onto a second
    row at 1440 and pushed the run line out of the foot). */
@@ -164,7 +176,9 @@
 .py-player[data-flow][data-flow][data-flow] .lesson-flow .lf-answer-pin .py-choice[data-pairs] ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(192px, calc((100% - 12px) / 2))), 1fr)); }
 /* T1 sweep 1 (Relief 20 Nov 02:11): short cards stand three to a row where each keeps 128 px, so five cards take two rows
    and What to do stays in view above them at 1366x768 and 1440x900. */
-.py-player[data-flow][data-flow][data-flow] .lesson-flow .lf-answer-pin .py-choice[data-pairs] ul:has(> li:nth-child(5)) { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(128px, calc((100% - 24px) / 3))), 1fr)); }
+.py-player[data-flow][data-flow][data-flow] .lesson-flow .lf-answer-pin .py-choice[data-pairs] ul:has(> li:nth-child(5)) { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(128px, calc(var(--pair-ch, 6) * 10px + 96px), calc((100% - 24px) / 3))), 1fr)); }
+/* G2 item 6: --pair-ch (ChoiceCard) is the longest value; 10 px a character of the code font plus the card's radio, letter,
+   gaps and padding (96 px), so "3.5 3.5 1" never scrolls out of sight inside a three-to-a-row card. */
 
 /* The task, kept in view in the dock while its card is scrolled away. */
 .lf-dock-task { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-align: start; }
@@ -238,6 +252,8 @@
 /* The stage bubble is paper in both themes: the code in it keeps the bubble's colours (the dark theme gave it a dark chip). */
 .py-player[data-flow][data-flow][data-flow] .lf-stage .stage3d-bubble code { background: none; color: inherit; }
 .py-player[data-flow][data-flow][data-flow] .lesson-flow .beat-print { font-size: var(--type-body); }
+/* G2 item 6: what the program printed wraps in Pong's speech (spaces kept) instead of being cut with "…". */
+.py-player[data-flow][data-flow][data-flow] .lf-stage .beat-in .beat-print:not(#lf) span { overflow: visible; text-overflow: clip; white-space: pre-wrap; overflow-wrap: anywhere; }
 /* Relief 19 Nov 15:34 D5: under 1024 a flow lesson's top bar (question, steps, way out) stays at the top while the page
    scrolls, as mock t1-lesson-phone keeps it; focus scrolls clear of it. The done page (rework layout) does the same. */
 @media (max-width: 1023px) {

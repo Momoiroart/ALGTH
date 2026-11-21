@@ -33,12 +33,12 @@
 .py-choice[data-mode=output] ul,.py-choice[data-mode=tile] ul{grid-template-columns:repeat(auto-fit,minmax(140px,1fr))}
 .py-choice li{border:2px solid var(--color-border);border-radius:12px;background:var(--color-surface)}
 .py-choice li[data-picked]{border-color:var(--color-primary,#7652c8);background:var(--color-primary-soft)}
-.py-choice label{display:flex;gap:10px;align-items:center;min-height:44px;padding:8px 12px;cursor:pointer}
+.py-choice label{display:flex;gap:10px;align-items:center;min-height:48px;padding:8px 12px;cursor:pointer}
 .py-choice code{background:none;border:0;padding:0;font-size:1.05rem;white-space:pre-wrap}
 .py-note{margin:0;padding:0 12px 10px 40px;color:var(--color-ink);font-size:.95rem}
 .py-console{display:grid;gap:6px}
 .py-console textarea{width:100%;box-sizing:border-box;padding:8px 10px;border:2px solid var(--color-border);border-radius:10px;font:500 16px/1.5 var(--font-code);resize:vertical}
-.py-console-spaces{display:flex;gap:6px;align-items:center;min-height:44px}
+.py-console-spaces{display:flex;gap:6px;align-items:center;min-height:48px}
 .py-tape-line{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .py-verdict:empty{display:none}
 .py-verdict{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:8px 12px;padding:10px 12px;border-radius:12px}
@@ -58,7 +58,7 @@
 .py-run-error .py-error-detail{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;max-height:20em;overflow:auto}
 /* E3: the run log, one button per line that ran, its own scroll; the current step marked like the code's current line. */
 .py-log ol{position:relative;display:grid;gap:2px;margin:0;padding:6px;max-height:15rem;overflow-y:auto;list-style:none;border:1px solid var(--color-border);border-radius:12px;background:color-mix(in srgb,var(--color-primary-soft) 35%,var(--color-surface))}
-.py-log button{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;width:100%;min-height:44px;padding:6px 10px;border:0;border-radius:8px;background:none;color:var(--color-ink);font:inherit;font-size:.95rem;text-align:start;cursor:pointer}
+.py-log button{display:flex;flex-wrap:wrap;gap:2px 8px;align-items:baseline;width:100%;min-height:48px;padding:6px 10px;border:0;border-radius:8px;background:none;color:var(--color-ink);font:inherit;font-size:.95rem;text-align:start;cursor:pointer}
 .py-log button:hover{background:var(--color-primary-soft)}
 .py-log button[aria-current=step]{background:var(--color-primary-soft);box-shadow:inset 3px 0 0 var(--color-primary)}
 .py-log button[aria-current=step] .py-log-line::before{content:'▶ ';color:var(--color-primary)}
@@ -80,7 +80,7 @@
   .py-log ol{max-height:11rem}
 }
 .py-hints{display:grid;gap:8px}
-.py-hints summary{cursor:pointer;font-weight:700;min-height:44px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;list-style:none}
+.py-hints summary{cursor:pointer;font-weight:700;min-height:48px;display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;list-style:none}
 /* display:flex drops the native marker, so a chevron shows the fold opens (it turns down when open). */
 .py-hints summary::-webkit-details-marker{display:none}
 .py-hints summary::before{content:"";flex:none;width:.5em;height:.5em;margin-inline:2px 2px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(-45deg);transition:transform .15s ease}
@@ -105,7 +105,7 @@
 .py-top,.py-program,.py-task{display:grid;gap:12px;min-width:0;align-content:start}
 .py-heading{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px}
 .py-count{margin:0;color:var(--color-muted);font-weight:700}
-.py-intro-again{margin-inline-start:auto;min-height:36px;padding:4px 12px;font-size:.9rem}
+.py-intro-again{margin-inline-start:auto;min-height:48px;padding:4px 12px;font-size:.9rem}
 /* 'Check' and 'Next line' in the primary colour: trace.css styles .trace-btn.primary with data-primary since A1 (30 Oct). */
 .py-check-why{color:var(--color-muted);font-size:.95rem}
 .py-intro{display:grid;gap:10px;padding:12px 14px;border:2px solid var(--color-primary);border-radius:16px;background:var(--color-primary-soft)}
@@ -123,7 +123,7 @@
 .py-intro-count{margin-inline-end:auto;color:var(--color-muted);font-size:.9rem}
 .py-intro-line,.py-remind{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;padding:6px 12px;border-radius:12px;background:var(--color-primary-soft)}
 .py-intro-line>span,.py-remind span{flex:1 1 12em;font-weight:600}
-.py-intro-line .trace-btn,.py-remind .trace-btn{min-height:36px;padding:4px 12px}
+.py-intro-line .trace-btn,.py-remind .trace-btn{min-height:48px;padding:4px 12px}
 .py-rescue{grid-column:2;display:grid;gap:6px;padding:8px 12px;border:1px solid #e6b98a;background:color-mix(in srgb,#d9822b 9%,var(--color-surface));border-radius:8px}
 .py-rescue h3,.py-rescue h4{margin:0;font-size:.95rem}.py-rescue p{margin:0}
 .py-player .py-rescue h4{line-height:1.7}
@@ -199,9 +199,9 @@
 /* E2: looking back at a step done (a note with "Back to where I was"), the last round (read only), answering again. */
 .py-past{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0;padding:6px 12px;border:1px solid var(--color-primary);border-radius:12px;background:var(--color-primary-soft)}
 .py-past span{flex:1 1 12em;font-weight:700}
-.py-past .trace-btn{min-height:44px;padding:4px 12px;background:var(--color-surface)}
+.py-past .trace-btn{min-height:48px;padding:4px 12px;background:var(--color-surface)}
 .py-past[data-round=prev]{border-style:dashed}
-.py-round{justify-self:start;min-height:44px}
+.py-round{justify-self:start;min-height:48px}
 .py-again-note,.py-review-cases{margin:0;color:var(--color-muted);font-weight:600}
 
 /* F1 + H1 (the Owner 17 Oct, TEAM_CHAT 05:55 and 14:54): a code step (fix the bug, write the program) is the editor and the
@@ -413,7 +413,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player[data-kind=code][data-blocks]{--stage-h:308px}
   .py-player[data-kind=code][data-blocks=scratch]{--stage-h:336px}
 }
-.py-player[data-kind=code][data-blocks] .pc-game-slot:not(:empty){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(44px,auto);align-items:center;gap:8px}
+.py-player[data-kind=code][data-blocks] .pc-game-slot:not(:empty){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(48px,auto);align-items:center;gap:8px}
 /* R3.2 (Relief R3.1 P1-1): under 1024 the game shows in the Screen pane only; one class more than the grid above. */
 .py-player[data-kind=code][data-blocks][data-pane]:not([data-pane=stage]) .pc-game-slot{display:none}
 .py-player[data-kind=code][data-blocks=blockly] .pc-game-slot{margin-top:-8px}
@@ -442,7 +442,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-kind=code][data-blocks][data-pane=stage] .py-step{min-height:0}
 /* Under 1024 the game keeps its own height and Blockly's Wun gives way to it in the Screen pane (never under 120 px). */
 @media (max-width:1023px){
-  .py-player[data-kind=code][data-blocks] .pc-game-slot:not(:empty){grid-template-rows:auto minmax(44px,auto)}
+  .py-player[data-kind=code][data-blocks] .pc-game-slot:not(:empty){grid-template-rows:auto minmax(48px,auto)}
   .py-player[data-kind=code][data-blocks] .pc-game-slot>.pc-game{min-height:auto}
   /* The slot does not shrink, so it need not scroll; drawn whole, the replay's focus rings are not clipped (R3.2). */
   .py-player[data-kind=code][data-blocks][data-pane=stage] .pc-game-slot{flex-shrink:0;overflow:visible}
@@ -452,7 +452,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 /* Blockly's Thai replay buttons leave its line about 60 px beside them in a narrow PC column, so it goes under them; R3.2
    (Relief R3.1 P3): its row is kept before the first Run too, so a Run does not take room from Wun. */
 @media (min-width:1024px) and (max-width:1279px){
-  .py-player[data-kind=code][data-blocks=blockly]:lang(th) .pc-game-slot:not(:empty){grid-template-rows:minmax(0,1fr) minmax(44px,auto) minmax(27px,auto)}
+  .py-player[data-kind=code][data-blocks=blockly]:lang(th) .pc-game-slot:not(:empty){grid-template-rows:minmax(0,1fr) minmax(48px,auto) minmax(27px,auto)}
   .py-player[data-kind=code][data-blocks=blockly]:lang(th) .pc-game-slot .py-runner-now{grid-row:3;grid-column:1/-1;text-align:start}
 }
 @media (min-width:1024px){
@@ -517,7 +517,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 /* R3.5 (Relief R3.4 P3-1): wide and short, two lines of the sentence (74.6 px at 2560x720); after both rules above. */
 @media (min-width:2200px) and (max-height:800px){.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game{grid-template-rows:auto minmax(0,1fr) minmax(4.75rem,auto)}}
 /* R3.2 (Relief R3.1 P2-3): on a phone or tablet the folded tray's tab is one touch target tall, so it fits under the runner line. */
-.py-player[data-kind=code][data-pane] .py-tray[data-side][data-folded] .py-tray-toggle{min-height:44px;padding-block:4px}
+.py-player[data-kind=code][data-pane] .py-tray[data-side][data-folded] .py-tray-toggle{min-height:48px;padding-block:4px}
 /* R3.3 (Relief R3.2 P2-A): on the panes the open panel ends 16 px above the Run row (--tray-foot, set by VerdictTray), so
    it never covers Run; one attribute more than the side tray's rule (R2). P2-C: a folded verdict given focus rings its tab;
    R3.5 (Relief R3.4 P2-1): on every step of a block lesson, as choice and predict steps fold too. */
@@ -562,7 +562,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-tray-body>*{grid-column:1/-1}
 .py-tray[data-folded]>.py-verdict{justify-self:start;grid-template-columns:minmax(0,1fr);padding:4px 14px 4px 6px;border-radius:999px}
 .py-tray[data-folded]>.py-verdict>*{grid-column:1}
-.py-tray-toggle{display:inline-flex;align-items:center;gap:4px;min-height:44px;padding:4px 10px;font-size:.95rem}
+.py-tray-toggle{display:inline-flex;align-items:center;gap:4px;min-height:48px;padding:4px 10px;font-size:.95rem}
 .py-tray-toggle svg{flex:none}
 .py-tray:not([data-folded]):not([data-side]) .py-tray-toggle svg{transform:rotate(180deg)}
 @media (max-width:479px){.py-tray{grid-template-columns:minmax(0,1fr)}.py-tray-toggle{justify-self:end}}
@@ -607,7 +607,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-tray[data-side] .py-step-hint{justify-self:start}
 .py-tray[data-side] .py-step-hint summary{padding:0 14px;border-radius:12px;background:var(--color-surface);box-shadow:inset 0 0 0 2px var(--color-primary)}
 .py-tray[data-side] .py-step-hint[open]{justify-self:stretch}
-.py-tray[data-side]:not([data-folded]) .py-tray-toggle{position:absolute;right:100%;top:20px;flex-direction:column;justify-content:center;gap:2px;width:46px;min-height:76px;padding:6px 2px;border:2px solid currentColor;border-right:0;border-radius:14px 0 0 14px;background:var(--color-surface);color:var(--color-ink);font-size:13px;font-weight:800}
+.py-tray[data-side]:not([data-folded]) .py-tray-toggle{position:absolute;right:100%;top:20px;flex-direction:column;justify-content:center;gap:2px;width:48px;min-height:76px;padding:6px 2px;border:2px solid currentColor;border-right:0;border-radius:14px 0 0 14px;background:var(--color-surface);color:var(--color-ink);font-size:13px;font-weight:800}
 .py-tray[data-side][data-folded]{width:auto}
 .py-tray[data-side][data-folded]>.py-verdict,.py-tray-sr{position:absolute;width:1px;height:1px;padding:0;margin:0;border:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .py-tray[data-side][data-folded] .py-tray-toggle{gap:8px;min-height:56px;padding:8px 16px 8px 10px;border:2px solid currentColor;border-right:0;border-radius:16px 0 0 16px;font-size:1.05rem;font-weight:800;box-shadow:-8px 8px 24px rgb(27 36 64 / .2)}
@@ -651,8 +651,8 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=side][data-folded] .py-tray-toggle>span:not(.py-tray-sr){writing-mode:vertical-rl}
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]{top:auto;left:0;right:0;bottom:calc(100dvh - var(--tray-foot,100dvh));width:auto;max-height:calc(var(--tray-foot,100dvh) - var(--tray-top));display:grid;grid-template-columns:minmax(0,1fr) auto auto;grid-template-rows:auto minmax(0,1fr);gap:0 8px;padding:4px 8px 0;border-top:2px solid var(--color-ink);border-radius:20px 20px 0 0;background:var(--color-surface);box-shadow:0 -12px 32px rgb(27 36 64 / .22)}
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet][data-big]{top:var(--tray-top)}
-.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]>.py-tray-toggle{grid-row:1;grid-column:2;position:static;flex-direction:row;width:auto;min-height:44px;padding:4px 12px;border:0;border-radius:12px;font-size:1rem;box-shadow:none}
-.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]>.py-tray-grow{grid-row:1;grid-column:3;display:inline-flex;align-items:center;gap:4px;min-height:44px}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]>.py-tray-toggle{grid-row:1;grid-column:2;position:static;flex-direction:row;width:auto;min-height:48px;padding:4px 12px;border:0;border-radius:12px;font-size:1rem;box-shadow:none}
+.py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]>.py-tray-grow{grid-row:1;grid-column:3;display:inline-flex;align-items:center;gap:4px;min-height:48px}
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet]:not([data-folded])>.py-verdict{grid-row:2;grid-column:1/-1;min-height:0;max-height:none;padding:8px 10px 12px;border-width:0;border-radius:0;box-shadow:none}
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet][data-folded]>.py-tray-toggle{grid-column:1/-1;justify-content:flex-start;gap:8px;margin-bottom:4px}
 .py-player[data-kind]:not([data-done]) .py-tray[data-place=sheet][data-folded]>.py-tray-toggle>svg:last-child{margin-inline-start:auto}
@@ -761,7 +761,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
    one fixed 44px and the ribbon's two lines, so a pass (Done, or a longer runner line) moves nothing. */
 @media (min-width:1024px){
   .py-player[data-kind=code][data-blocks=scratch]{row-gap:8px}
-  .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot:not(:empty){grid-template-rows:minmax(0,1fr) 44px;row-gap:8px}
+  .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot:not(:empty){grid-template-rows:minmax(0,1fr) 48px;row-gap:8px}
   .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game{padding:0;border:0;border-radius:0;background:none;--st-w:min(100cqw,calc((100cqh - 4rem) * 4 / 3));grid-template-rows:auto 3.5rem}
   .py-player[data-kind=code][data-blocks=scratch] .pc-game .pc-ev-line[data-m]{min-height:0;height:3.5rem;box-sizing:border-box;line-height:1.3;overflow:hidden}
   .py-player[data-kind=code][data-blocks=scratch] .pc-game-slot .py-runner-now{font-size:.875rem;line-height:1.3}
@@ -784,7 +784,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-kind=code] .pc-editor>.pc-sheet[data-shut]{display:none}
 .py-player[data-kind=code] .pc-sheet>.trace-tool-panel:not([hidden]){flex:1 1 auto;min-height:0;display:grid;align-content:start;gap:8px;padding:8px 16px 16px;overflow-y:auto;overscroll-behavior:contain}
 .py-player[data-kind=code] .pc-sheet>.trace-tool-panel:focus-visible{outline-offset:-3px}
-.py-player[data-kind=code] .pc-sheet .trace-sheet-close{display:inline-flex;align-items:center;gap:6px;justify-self:end;min-height:44px}
+.py-player[data-kind=code] .pc-sheet .trace-sheet-close{display:inline-flex;align-items:center;gap:6px;justify-self:end;min-height:48px}
 /* The small live stage (Q-ST-3 a): in the Code view only, in the blocks' top corner (Blockly's bin and zoom keep the
    bottom one), the whole picture one button that opens the Stage view. */
 .py-player[data-kind=code] .pc-mini{display:none}
@@ -793,7 +793,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player[data-kind=code][data-pane=code] .pc-editor>.pc-mini{display:block;position:absolute;top:10px;right:10px;z-index:4;width:220px;border:2px solid #fff;border-radius:10px;background:var(--color-surface);box-shadow:0 4px 14px rgb(0 0 0 / .28)}
   .py-player[data-kind=code] .pc-mini .sprite-stage{max-width:none}
   .py-player[data-kind=code] .pc-mini .sprite-stage svg{display:block;border:0;border-radius:8px}
-  .py-player[data-kind=code] .pc-mini>button{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;width:100%;min-height:44px;margin:0;padding:4px 6px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:.75rem;font-weight:700;line-height:1.25;text-align:center;cursor:pointer;touch-action:manipulation}
+  .py-player[data-kind=code] .pc-mini>button{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:flex-end;width:100%;min-height:48px;margin:0;padding:4px 6px;border:0;border-radius:8px;background:transparent;color:#fff;font-size:.75rem;font-weight:700;line-height:1.25;text-align:center;cursor:pointer;touch-action:manipulation}
   .py-player[data-kind=code] .pc-mini>button>span{display:block;margin:0 -6px -4px;padding:3px 6px;border-radius:0 0 8px 8px;background:rgb(31 36 48 / .82)}
   .py-player[data-kind=code] .pc-mini>button:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
 }
@@ -831,7 +831,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-kind=code] .pc-goal-card{display:grid;gap:8px;padding:12px 14px;border:1.5px solid var(--color-border,#d6dae3);border-radius:14px;background:var(--color-surface)}
 .py-player[data-kind=code] .pc-goal-card-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .py-player[data-kind=code] .pc-chip,.py-player .py-task-card .pc-chip{display:inline-flex;align-items:center;min-height:28px;padding:2px 12px;border-radius:14px;background:var(--color-primary-soft);color:var(--color-ink);font-size:14px;font-weight:700}
-.py-player[data-kind=code] .pc-look,.py-player .py-task-card .pc-look{display:inline-flex;align-items:center;gap:6px;min-height:40px;padding:4px 14px;border:1.5px solid #c2410c;border-radius:20px;background:color-mix(in srgb,#ea580c 10%,var(--color-surface));color:var(--color-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
+.py-player[data-kind=code] .pc-look,.py-player .py-task-card .pc-look{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:4px 14px;border:1.5px solid #c2410c;border-radius:20px;background:color-mix(in srgb,#ea580c 10%,var(--color-surface));color:var(--color-ink);font:inherit;font-size:14px;font-weight:700;cursor:pointer}
 .py-player[data-kind=code] .pc-look:hover,.py-player .py-task-card .pc-look:hover{background:color-mix(in srgb,#ea580c 18%,var(--color-surface))}
 .py-player[data-kind=code] .pc-look:focus-visible,.py-player .py-task-card .pc-look:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
 .py-player[data-kind=code] .pc-task-more{margin-inline-start:auto}
@@ -854,7 +854,7 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player .py-task-card-done{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .py-player .py-task-card-done>span:first-child{color:var(--color-muted);font-size:14px;font-weight:700}
 .py-player .py-task-card-done>.pc-goal{flex:1 1 auto}
-.py-player .py-task-card-why>summary{display:inline-flex;align-items:center;gap:6px;min-height:40px;list-style:none;color:var(--color-muted);font-weight:700;cursor:pointer}
+.py-player .py-task-card-why>summary{display:inline-flex;align-items:center;gap:6px;min-height:48px;list-style:none;color:var(--color-muted);font-weight:700;cursor:pointer}
 .py-player .py-task-card-why>p{margin:0;max-width:65ch;color:var(--color-ink);line-height:1.5}
 .py-player .py-task-card-open{justify-self:start}
 .py-player .py-task-card-why>summary::-webkit-details-marker{display:none}
@@ -922,13 +922,13 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-guess-ask{font-weight:700}
 .py-guess:lang(th) :is(.py-guess-ask,.py-guess-say){line-height:1.6}
 .py-guess-options{display:flex;flex-wrap:wrap;gap:8px}
-.py-guess-option.trace-btn{display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:64px;justify-content:center;font-size:var(--type-body,1rem)}
+.py-guess-option.trace-btn{display:inline-flex;align-items:center;gap:6px;min-height:48px;min-width:64px;justify-content:center;font-size:var(--type-body,1rem)}
 .py-guess-option code{font:600 1rem/1.4 var(--font-code);overflow-wrap:anywhere}
 .py-guess-option[data-mark=right]{background:var(--color-fits-bg);color:var(--color-fits);border-color:var(--color-fits)}
 .py-guess-option[data-mark=wrong]{background:var(--color-look-bg);color:var(--color-look);border-color:var(--color-look)}
 .py-guess-option[aria-disabled=true]{opacity:.6}
 .py-guess-option:focus-visible,.py-guess-switch:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
-.py-guess-switch.trace-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:var(--type-body,1rem)}
+.py-guess-switch.trace-btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;font-size:var(--type-body,1rem)}
 .py-guess-state{padding:2px 8px;border-radius:999px;background:var(--color-tab-track,var(--color-border));color:var(--color-ink);font-weight:700}
 .py-guess-switch[aria-checked=true] .py-guess-state{background:var(--color-primary);color:var(--color-on-primary)}
 @media (prefers-reduced-motion:no-preference){.py-guess{animation:py-guess-in var(--duration-enter,.2s) ease-out}}

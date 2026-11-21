@@ -423,6 +423,9 @@ describe('the math under each hint (the Owner, 3 Oct)', () => {
       'courses/posn/src/pycode/pycode.css: .py-player[data-kind=code] .pc-hint-tab .py-code code',
       // HKICO round 2: the goal line's expected and got output (pre-wrap): spaces as printed, the server compares them.
       'courses/posn/src/pycode/pycode.css: .pc-goal code',
+      // G2 item 5: the box sign over the lesson-flow scene wraps (pre-wrap) instead of being cut with "…"; spaces in a shown
+      // value stay as the program holds them.
+      'courses/posn/src/pysteps/lessonFlow.css: .py-player[data-flow][data-flow][data-flow] .lf-stage .beat-in .beat-sign code',
       // The meadow story's code line (R12) is pre-wrap: it keeps every space as written, the opposite of collapsing them.
       'courses/posn/src/components/scenes/meadowStory.css: .meadow-story code',
       'courses/robotics/src/course.css: .robot-course-guide pre,.robot-course-guide code',

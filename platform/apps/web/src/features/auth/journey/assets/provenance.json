@@ -19,7 +19,7 @@
       "input": "sources/wun-master.png",
       "status": "SUCCEEDED",
       "visibility": "private API; no Community publication",
-      "rawMilestone": "D:\\prototype1\\tmp\\journey-p2-raw\\wun.glb",
+      "rawMilestone": "C:\\prototype1\\tmp\\journey-p2-raw\\wun.glb",
       "rawSha256": "83e7a40c346c230c4cce66bdbaec014a84b82689ac624cbbb132db7306e3309e",
       "disposition": "Rejected: repeated face and fused/misplaced basket. Original local replacement in characters/wun.glb."
     },
@@ -31,7 +31,7 @@
       "input": "parent Wun task",
       "status": "SUCCEEDED",
       "visibility": "private API; no Community publication",
-      "rawMilestone": "D:\\prototype1\\tmp\\journey-p2-raw\\wun-rig.glb",
+      "rawMilestone": "C:\\prototype1\\tmp\\journey-p2-raw\\wun-rig.glb",
       "rawSha256": "425b628157e14f05b81136f413b3d8e3e17e1a462345d35c4aeacd59bec464c8",
       "disposition": "Feasibility test only:24 humanoid bones. Not adopted for the replacement jelly; no paid animations."
     },
@@ -43,7 +43,7 @@
       "input": "sources/tao-master.png",
       "status": "SUCCEEDED",
       "visibility": "private API; no Community publication",
-      "rawMilestone": "D:\\prototype1\\tmp\\journey-p2-raw\\tao.glb",
+      "rawMilestone": "C:\\prototype1\\tmp\\journey-p2-raw\\tao.glb",
       "rawSha256": "2a5d42bedc353fce926fa96aa7f26294918f579c2fb7ec36b8a22c55329f2a16",
       "disposition": "Rejected: near-flat relief, depth0.128/height1. Original local replacement in characters/tao.glb."
     },
@@ -55,7 +55,7 @@
       "input": "sources/young-master.png",
       "status": "SUCCEEDED",
       "visibility": "private API; no Community publication",
-      "rawMilestone": "D:\\prototype1\\tmp\\journey-p2-raw\\young.glb",
+      "rawMilestone": "C:\\prototype1\\tmp\\journey-p2-raw\\young.glb",
       "rawSha256": "1ef2d0b380140293515c4781e6f5816a5d702add35b9e3d5c5d25ce25e42bc8a",
       "disposition": "Accepted volume. Local1-bone rig and512pxJPEG textures in characters/young.glb."
     }

@@ -1,5 +1,5 @@
 .py-map ol{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:0;padding:0;list-style:none}
-.py-map li>button,.py-map li>span{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:4px 8px 4px 14px;border:1.5px solid transparent;border-radius:22px;background:#ece9f3;color:var(--color-muted);font:inherit;font-size:15px;line-height:1.3}
+.py-map li>button,.py-map li>span{display:inline-flex;align-items:center;gap:6px;min-height:48px;padding:4px 8px 4px 14px;border:1.5px solid transparent;border-radius:22px;background:#ece9f3;color:var(--color-muted);font:inherit;font-size:15px;line-height:1.3}
 .py-map li>button{cursor:pointer}
 .py-map li[data-done]>*{background:#e3f4ea;color:#1f7a4d}
 .py-map li[data-star]>*{border-color:#8a5a00;color:#8a5a00;background:#fff2cc}
@@ -19,7 +19,7 @@
 /* A4 (Relief 30 Oct 18:45 #2, the brief's "labelled stepper"): in the lesson header's row (from 1024 px) the stepper is one
    line; only the phase on screen keeps its name (the others keep it for a screen reader, as on a phone), each its count. */
 .lesson-steps .py-map ol{flex-wrap:nowrap;gap:4px}
-.lesson-steps .py-map li>button,.lesson-steps .py-map li>span{min-height:44px;padding:2px 6px 2px 10px;font-size:14px;white-space:nowrap}
+.lesson-steps .py-map li>button,.lesson-steps .py-map li>span{min-height:48px;padding:2px 6px 2px 10px;font-size:14px;white-space:nowrap}
 .lesson-steps .py-map li:not([data-now]) .py-map-name,.lesson-steps .py-map-star{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .lesson-steps .py-map-line{position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* HOTFIX-D (Relief 1 Nov 10:49): the stepper's pills in dark mode, each tint mixed into the dark surface, so the names and

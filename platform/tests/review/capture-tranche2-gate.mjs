@@ -29,7 +29,7 @@ async function run() {
     { name: 'phone', width: 390, height: 844, dir: PHONE_DIR }
   ];
 
-  const showcaseUrl = 'file:///D:/prototype1/docs/proposals/2026-11-12-tranche2-showcase-mockup.html';
+  const showcaseUrl = 'file:///C:/prototype1/docs/proposals/2026-11-12-tranche2-showcase-mockup.html';
 
   for (const vp of viewports) {
     console.log(`Capturing ${vp.name} (${vp.width}x${vp.height})...`);

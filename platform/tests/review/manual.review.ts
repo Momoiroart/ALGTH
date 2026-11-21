@@ -25,15 +25,15 @@ test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
 //
 // RUN (about 40 minutes) only inside a DB/browser window posted in docs/TEAM_CHAT.md: the tests add synthetic
 // fixtures to the demo DB and remove them after each test.
-//   1. Bring W4 into this branch (relief/review-manual):  git -C D:/prototype1/.worktrees/relief-review merge master
-//   2. Install packages offline, in D:/prototype1/.worktrees/relief-review/platform:
+//   1. Bring W4 into this branch (relief/review-manual):  git -C C:/prototype1/.worktrees/relief-review merge master
+//   2. Install packages offline, in C:/prototype1/.worktrees/relief-review/platform:
 //        pnpm install --offline --frozen-lockfile
 //   3. Run only this file, from the same folder:
 //        Git Bash:    REVIEW_TOPIC=current-build pnpm review manual.review.ts
 //        PowerShell:  $env:REVIEW_TOPIC='current-build'; pnpm review manual.review.ts; Remove-Item Env:REVIEW_TOPIC
 // The file name at the end is the filter. Without it every *.review.ts pack runs into the same folder, and the
 // showcase's 01-login pictures would overwrite these. The tests also skip unless REVIEW_TOPIC is current-build, so the
-// pack always lands in D:/prototype1/review/<date>_<time>_current-build/.
+// pack always lands in C:/prototype1/review/<date>_<time>_current-build/.
 //
 // PICTURES: <pack>/<desktop|phone>/<id>-<th|en>.png, exactly one file per id, language and device (the phone picture
 // is the screen that holds the function, never a stitched page), listed in the pack's index.html with what to check.

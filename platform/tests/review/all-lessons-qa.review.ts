@@ -6,7 +6,7 @@ import { readLocalSql } from '../support/local-db';
 import { capture } from './support';
 
 // Owner QC prep 29 Oct (Relief): every lesson in the demo org opens for the local QA student demo.qa.all, whose class
-// has all courses with every lesson open (D:/prototype1/tools/qa-all-lessons.sql, local only, rerun after db:reset).
+// has all courses with every lesson open (C:/prototype1/tools/qa-all-lessons.sql, local only, rerun after db:reset).
 // Read-only: each lesson is opened, settled and pictured at PC size in English; nothing is answered or saved.
 // Per lesson, checks.jsonl records whether the player opened, the app's "not open" text, error cards and page errors,
 // and retriedAfter when a stalled tab was replaced and the lesson opened again in a fresh one.

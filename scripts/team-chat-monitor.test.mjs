@@ -115,7 +115,7 @@ test('coalesces posts, permits only one outstanding batch, and enforces cooldown
 });
 
 test('wake message retains ownership, approval and QA limits; never pastes team body into prompt', () => {
-  const state = initialState('', 'D:\\prototype1', thread);
+  const state = initialState('', 'C:\\prototype1', thread);
   ingest(state, message('Relief', 'DONE', 'What: arbitrary body not included'));
   const prompt = notification(nextBatch(state, Date.now(), 1000), state.root, script);
   for (const text of [' ack --root ', 'already-approved GPT-owned', 'Relief-only QA', 'Do not merge', 'Do not create another monitor']) {

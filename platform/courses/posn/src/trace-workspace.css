@@ -1,0 +1,58 @@
+/* G2 item 1: the POSN trace player on the shared lesson kit (LessonWorkspace + ZonePanel + StageFrame + FaceCard).
+   The kit sizes the zones and scrolls each on its own; these rules only undo the old one-sheet layout (trace.css) inside the
+   workspace, so the sheet's parts flow in their zone. Scoped to [data-workspace]; tokens only, no raw colours. */
+
+/* The workspace fills the lesson page (Owner 14 Nov "Fill the screen"); the old 1760 px sheet cap and its grid gap go. */
+.trace-player[data-workspace]{max-width:none;margin:0;display:block}
+
+/* The sheet is no longer one card with code | work | panel columns: inside the task zone (itself the card) its header,
+   steps and Predict stack in one column, with no second card edge (no nested cards). */
+.trace-player[data-workspace] .trace-sheet.trace-sheet{display:grid;grid-template-columns:minmax(0,1fr);grid-template-areas:none;gap:12px;padding:0;border:0;border-radius:0;background:none}
+.trace-player[data-workspace] .trace-sheet.trace-sheet>header{grid-area:auto;grid-template-columns:minmax(0,1fr);grid-template-areas:none;row-gap:8px}
+.trace-player[data-workspace] .trace-sheet.trace-sheet>header :is(h2,.trace-goal,.trace-sheet-label){grid-area:auto}
+.trace-player[data-workspace] .trace-sheet>header h2{font-size:var(--type-section,20px);line-height:1.45}
+
+/* The step bar follows the task zone, not the viewport (trace.css puts "Step n of 5" beside the steps from 760 px, which
+   left about 60 px per step in a 450 px zone and broke "Predict" mid-word): "Step n of 5" goes under the steps, and each
+   step stacks its dot over its name, centred, so every name keeps whole words. */
+.trace-player[data-workspace] .trace-steps.trace-steps{display:grid;grid-template-columns:minmax(0,1fr);row-gap:8px;margin-inline-start:0}
+.trace-player[data-workspace] .trace-steps ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.trace-player[data-workspace] .trace-steps li{flex-direction:column;gap:4px;text-align:center;overflow-wrap:normal;line-height:1.4}
+
+/* The tool tabs stay equal shares, because the selected tab's animated outline (trace.css ::before) is an equal share of
+   the bar; their labels wrap between words so a long one ("Scratch paper") fits its tab (G2 item 6, measured at 1920:
+   label-sized tabs put the outline ~32 px left of Hints, over "Scratch paper"). */
+.trace-player[data-workspace] .trace-tools-bar .trace-tool.trace-tool{flex:1 1 0;min-width:48px;white-space:normal}
+
+/* The task zone's parts, in reading order, with the card rhythm of the kit (16 px between groups). */
+.trace-player[data-workspace] [data-zone=task] .kit-zone-body{display:grid;align-content:start;gap:16px}
+.trace-player[data-workspace] .trace-work.trace-work,
+.trace-player[data-workspace] .trace-panel.trace-panel{grid-area:auto;position:static;max-height:none;margin:0;padding:0;overflow:visible}
+/* The working table may be wider than the zone: it scrolls sideways on its own (the 6 px keeps focus rings inside). */
+.trace-player[data-workspace] .trace-work .trace-scratch{overflow-x:auto;overscroll-behavior-x:contain;padding:6px;margin:-6px}
+
+/* Zone 1: the code is no longer sticky inside a page column; the zone itself scrolls. */
+.trace-player[data-workspace] .trace-code.trace-code{grid-area:auto;position:static;max-height:none;overflow:visible;display:grid;gap:12px;align-content:start}
+.trace-player[data-workspace] .trace-code>.trace-stage{height:auto;min-height:0}
+
+/* The answer and Hand in stay in view at the foot of the task zone's scroll while the work above it scrolls. */
+.trace-player[data-workspace] [data-zone=task] .trace-hand-in-row{position:sticky;bottom:0;z-index:2;padding-block:8px;background:var(--color-surface)}
+
+/* Zone 3: the module's own game fills the stage frame's canvas; Pong's card sits under it (the frame's foot). */
+.trace-player[data-workspace] .kit-stage-canvas>.trace-arena{display:flex;flex-direction:column;gap:8px;min-width:0;min-height:100%;height:auto;overflow:visible}
+.trace-player[data-workspace] .kit-stage-canvas>.trace-arena>.trace-game{flex:1 1 auto;min-height:240px}
+.trace-player[data-workspace] .kit-face-pic>img{display:block;width:100%;height:100%;object-fit:cover}
+
+/* The new look's same-frame card: one column in the task zone. Its own game aside (Wun and an empty game slot) never
+   shows: the game is portalled into the stage frame above, and Pong's card is the one guide. */
+.trace-player[data-workspace] .trace-focus-layout{grid-template-columns:minmax(0,1fr)}
+.trace-player[data-workspace] .trace-focus-stage{display:none}
+.trace-player[data-workspace] .trace-focus-card{padding:0;border:0;border-radius:0;background:none}
+
+/* The Focus toggle sits on the task zone's title row: it keeps the learner's 48 px target. */
+.trace-player[data-workspace] .kit-zone-meta>.kit-focus-btn{min-height:48px}
+
+@media(max-width:639px){
+  /* Phone: the zone bodies keep the kit's 12 px; the sticky Hand in clears the safe area. */
+  .trace-player[data-workspace] [data-zone=task] .trace-hand-in-row{padding-bottom:calc(8px + env(safe-area-inset-bottom))}
+}

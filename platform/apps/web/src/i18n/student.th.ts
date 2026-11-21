@@ -118,7 +118,7 @@ export const studentTh: StudentCopy = {
   stateMastered: 'ทำได้เองแล้ว', stateCompleted: 'ทำเสร็จแล้ว', stateCurrent: 'เรียนต่อ', stateReady: 'พร้อมเริ่ม', stateLocked: 'ล็อกอยู่',
   lockedHint: 'คุณครูจะเปิดให้เร็ว ๆ นี้', keepBuilding: 'สร้างต่อกันเลย', allDone: 'เรียนครบทุกบทที่เปิดแล้ว!', nextLesson: 'บทเรียนถัดไป', nextLessonNamed: 'บทเรียนถัดไป: {title}', topicLessons: 'บทเรียนทั้งหมดในหัวข้อนี้', nextWaiting: 'บทเรียนต่อไปในคอร์สนี้จะเปิดเมื่อคุณครูพร้อม', courseDone: 'เรียนครบทุกบทที่เปิดในคอร์สนี้แล้ว!',
   worldTitle: 'โลกของฉัน', worldBody: 'โลกนี้เติบโตตาม XP ที่สะสม ทุกที่ที่ปลดล็อกจะปรากฏในโลกของบทเรียน Luau', backToLessons: 'กลับไปที่บทเรียนของฉัน',
-  notOpen: 'บทเรียนนี้ยังไม่เปิดสำหรับชั้นเรียน', lessonMore: 'เพิ่มเติม', lessonBar: 'บทเรียน', exitLesson: 'ออกจากบทเรียน', nextLocked: 'ทำบทนี้ให้เสร็จก่อน แล้วบทต่อไปจะเปิดให้', notSaved: 'ยังไม่บันทึก งานยังอยู่ในเครื่องนี้', saved: 'บันทึกแล้ว',
+  notOpen: 'บทเรียนนี้ยังไม่เปิดสำหรับชั้นเรียน', lessonMore: 'เพิ่มเติม', lessonBar: 'บทเรียน', exitLesson: 'ออกจากบทเรียน', nextLocked: 'ทำบทนี้ให้เสร็จก่อน แล้วบทต่อไปจะเปิดให้', notSaved: 'ยังไม่บันทึก งานยังอยู่ในเครื่องนี้', notSavedShort: 'ยังไม่บันทึก', saved: 'บันทึกแล้ว',
   trySaveAgain: 'ลองบันทึกอีกครั้ง', didIt: 'ทำได้แล้ว {learner}!', alreadyInStory: 'บันทึกในเรื่องราวการเรียนรู้แล้ว', level: 'เลเวล', visitWorld: 'ไปที่โลกของฉัน',
   xpEarned: 'XP ที่ได้', xpLesson: 'เรียนจบบทนี้', xpNoHints: 'ไม่ใช้คำใบ้', xpPrediction: 'ทายผลถูก', lanternLit: 'โคมบนเกาะสว่างแล้ว',
   levelToNext: (level: number, xp: number, next: number) => `เลเวล ${level} · อีก ${xp} XP ถึงเลเวล ${next}`,

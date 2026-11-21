@@ -46,7 +46,7 @@ export const AUDIT_ACTION_KEYS = [
   'staff.last_day_set',
   'teaching_log.approved', 'teaching_log.mixed_pay_allocated', 'teaching_log.pay_recalculated', 'teaching_log.rejected', 'teaching_log.submitted',
   // Pay-course writes whose keys have no dot (operational_courses trigger and set_class_operational_course).
-  'create_operational_course', 'update_operational_course', 'set_class_operational_course',
+  'create_operational_course', 'update_operational_course', 'set_class_operational_course', 'set_operational_course_lesson',
 ] as const;
 
 /** Keys only older rows carry: nothing writes them now, so they are named but not offered in the Action filter. */
@@ -204,6 +204,7 @@ export const auditActionNamesEn: Record<string, string> = {
   create_operational_course: 'Pay course created',
   update_operational_course: 'Pay course details changed',
   set_class_operational_course: 'Pay course choice saved',
+  set_operational_course_lesson: 'Lessons of a pay course chosen',
 };
 
 export const auditActionNamesTh: Record<string, string> = {
@@ -358,6 +359,7 @@ export const auditActionNamesTh: Record<string, string> = {
   create_operational_course: 'สร้างหลักสูตรค่าสอน',
   update_operational_course: 'แก้ไขหลักสูตรค่าสอน',
   set_class_operational_course: 'บันทึกการเลือกหลักสูตรค่าสอน',
+  set_operational_course_lesson: 'เลือกบทเรียนของหลักสูตรค่าสอน',
 };
 
 export const auditEntityNamesEn: Record<string, string> = {
