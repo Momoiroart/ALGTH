@@ -246,20 +246,29 @@ function StageDemo({ t }: { t: KitCopy }) {
   </div>;
 }
 
-function FocusZoomDemo() {
+const ZOOM_DEMO_CODE = Array.from({ length: 14 }, (_, i) => `total = total + numbers[${i}]  # add item ${i + 1} to the running total`).join('\n');
+function FocusZoomDemo({ t }: { t: KitCopy }) {
   const [focused, setFocused] = useState(false);
+  const d = t.demo;
+  const codeBox = (tall: boolean) => <pre tabIndex={tall ? 0 : undefined} aria-label={d.zoomCodeTitle} translate="no" lang="en" dir="ltr"
+    style={{ margin: 0, maxHeight: tall ? 132 : undefined, overflow: tall ? 'auto' : 'visible', width: tall ? undefined : 'max-content', minWidth: '100%', boxSizing: 'border-box', padding: '8px 12px', border: '1px solid var(--color-border)', borderRadius: 'var(--radius-control)', background: 'var(--color-background)', fontFamily: 'var(--font-code)', fontSize: 15, lineHeight: 1.6 }}>{ZOOM_DEMO_CODE}</pre>;
   return <div style={{ display: 'grid', gap: 16 }}>
     <div>
-      <FocusToggle focused={focused} onToggle={() => setFocused(f => !f)} focusLabel="Focus" showGameLabel="Show game"
+      <FocusToggle focused={focused} onToggle={() => setFocused(f => !f)} focusLabel={d.focus} showGameLabel={d.showGame}
         focusIcon={<EyeOff size={18} strokeWidth={2.25} />} showGameIcon={<Eye size={18} strokeWidth={2.25} />} />
-      <span style={{ marginInlineStart: 12, fontSize: 16, color: 'var(--color-muted)' }}>{focused ? 'Stage hidden (focus active)' : 'Stage shown'}</span>
+      <span style={{ marginInlineStart: 12, fontSize: 16, color: 'var(--color-muted)' }}>{focused ? d.stageHidden : d.stageShown}</span>
     </div>
-    <div style={{ maxWidth: 360 }}>
-      <ZoomViewer zoomLabel="Zoom" closeLabel="Close" title="Demo picture"
+    <div style={{ display: 'grid', gap: 16, gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 300px), 1fr))', alignItems: 'start' }}>
+      <ZoomViewer zoomLabel={d.zoom} closeLabel={d.zoomClose} title={d.zoomPictureTitle}
         zoomIcon={<Maximize2 size={16} strokeWidth={2.25} />} closeIcon={<X size={20} strokeWidth={2.25} />}>
-        <div style={{ height: 160, background: 'var(--island-desert-soft)', borderRadius: 12, display: 'grid', placeItems: 'center', color: 'var(--color-ink)' }}>
-          <p style={{ margin: 0, fontWeight: 700 }}>Tap to zoom this picture</p>
+        <div style={{ height: 160, background: 'var(--island-desert-soft)', borderRadius: 'var(--radius-control)', display: 'grid', placeItems: 'center', color: 'var(--color-ink)' }}>
+          <p style={{ margin: 0, fontWeight: 700 }}>{d.zoomPictureText}</p>
         </div>
+      </ZoomViewer>
+      {/* trigger="button": the long code box keeps its own keyboard scroll stop; Zoom is a separate button. */}
+      <ZoomViewer trigger="button" zoomLabel={d.zoom} closeLabel={d.zoomClose} title={d.zoomCodeTitle}
+        zoomIcon={<Maximize2 size={20} strokeWidth={2.25} />} closeIcon={<X size={20} strokeWidth={2.25} />} zoomed={codeBox(false)}>
+        {codeBox(true)}
       </ZoomViewer>
     </div>
   </div>;
@@ -825,7 +834,7 @@ function demoFor(id: PieceId, t: KitCopy, lang: 'en' | 'th', paused: boolean, se
     case 'p1d': return <DockDemo t={t} />;
     case 'p1e': return <StageDemo t={t} />;
     case 'p1f': return <TrayDemo t={t} />;
-    case 'p1g': return <FocusZoomDemo />;
+    case 'p1g': return <FocusZoomDemo t={t} />;
     case 'p1ba': return <div className="kp-skeleton-box"><LessonSkeleton label={t.demo.workspace}
       titles={{ trace: t.demo.code, task: t.demo.task, stage: t.demo.stage }}
       loading={{ trace: t.demo.loadingCode, task: t.demo.loadingTask, stage: t.demo.loadingStage }} /></div>;

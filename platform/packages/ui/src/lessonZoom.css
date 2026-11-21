@@ -16,6 +16,12 @@
 .kit-zoom-trigger:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
 .kit-zoom-badge { position: absolute; right: 8px; bottom: 8px; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 2px 10px; border: 1px solid var(--color-border); border-radius: var(--radius-chip); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; box-shadow: var(--e1); pointer-events: none; }
 .kit-zoom-trigger:hover .kit-zoom-badge { border-color: var(--color-primary); color: var(--color-primary); }
+/* trigger="button": content keeps its own focus/scroll; the Zoom button sits under it, end-aligned. */
+.kit-zoom-wrap[data-trigger=button] { display: grid; gap: 8px; min-width: 0; }
+.kit-zoom-open { justify-self: end; display: inline-flex; align-items: center; gap: 6px; min-width: 48px; min-height: 48px; padding: 0 14px; border: 1.5px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; cursor: zoom-in; touch-action: manipulation; transition: background-color var(--duration-quick) var(--ease-out), border-color var(--duration-quick) var(--ease-out); }
+.kit-zoom-open:hover { background: var(--color-primary-soft); border-color: var(--color-primary); color: var(--color-primary); }
+.kit-zoom-open:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
+.kit-zoom-open-icon { display: inline-flex; flex: none; }
 
 .kit-zoom-backdrop { position: fixed; inset: 0; z-index: 80; display: grid; place-items: center; padding: 16px; background: color-mix(in oklab, var(--color-ink) 68%, transparent); animation: kit-zoom-fade var(--duration-quick) var(--ease-out) both; }
 .kit-zoom-sheet { display: flex; flex-direction: column; width: min(1120px, 100%); max-height: calc(100dvh - 32px); border: 1px solid var(--color-border); border-radius: var(--radius-stage); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--e3); overflow: hidden; animation: kit-zoom-in var(--duration-enter) var(--ease-out) both; }
@@ -25,6 +31,7 @@
 .kit-zoom-close:hover { background: var(--color-primary-soft); border-color: var(--color-primary); color: var(--color-primary); }
 .kit-zoom-close:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
 .kit-zoom-body { flex: 1; min-height: 0; padding: 20px; overflow: auto; overscroll-behavior: contain; }
+.kit-zoom-body:focus-visible { outline: 3px solid var(--color-primary); outline-offset: -3px; }
 .kit-zoom-body img { display: block; max-width: 100%; height: auto; margin-inline: auto; }
 .kit-zoom-body pre, .kit-zoom-body .kit-code { font-size: clamp(16px, 1.4vw, 20px); }
 
@@ -32,7 +39,7 @@
 @keyframes kit-zoom-in { from { opacity: 0; transform: scale(.96); } to { opacity: 1; transform: none; } }
 @media (prefers-reduced-motion: reduce) {
   .kit-zoom-backdrop, .kit-zoom-sheet { animation: none; }
-  .kit-focus-btn, .kit-zoom-trigger { transition: none; }
+  .kit-focus-btn, .kit-zoom-trigger, .kit-zoom-open { transition: none; }
 }
 :root[data-motion=calm] .kit-zoom-backdrop, :root[data-motion=calm] .kit-zoom-sheet { animation: none; }
-:root[data-motion=calm] .kit-focus-btn, :root[data-motion=calm] .kit-zoom-trigger { transition: none; }
+:root[data-motion=calm] .kit-focus-btn, :root[data-motion=calm] .kit-zoom-trigger, :root[data-motion=calm] .kit-zoom-open { transition: none; }
