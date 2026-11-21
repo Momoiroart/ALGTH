@@ -10,8 +10,8 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, RotateCcw, Zap } from 'lucid
 import { FaceCard, GameZone, GridBoard, MoveDock, Pong, TaskTrail } from '@algorithmics/ui';
 import type { GridCell, MoveKey, SpriteClip, TrailStop } from '@algorithmics/ui';
 import { cue, isCalm, loadMotion } from '@algorithmics/course-sdk';
-import { pongSprite } from '@algorithmics/posn/pong';
 import { PONG_PORTRAIT } from '@algorithmics/posn/expedition';
+import { kitFaces, kitMood, kitSprite } from './knight/kitSprite';
 import type { Evidence, PlayerModule, PlayerProps } from '../players';
 import { readBoard, startState, starsFor, tap } from './knight/rules';
 import type { Outcome, State, Tap } from './knight/rules';
@@ -77,6 +77,8 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
   const [clip, setClip] = useState<SpriteClip>('idle');
   const [beat, setBeat] = useState(0);
   const [mood, setMood] = useState<'bump' | 'win' | undefined>();
+  // Kit faces the way he last walked (his strips face right; left mirrors them).
+  const [facing, setFacing] = useState<'left' | 'right'>('right');
   const [attempts, setAttempts] = useState(initialAttempts);
   const [saving, setSaving] = useState<'idle' | 'busy' | 'failed' | 'done'>(initialCompleted ? 'done' : 'idle');
   const clipTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
@@ -96,7 +98,7 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
 
   const open = useCallback((i: number) => {
     const next = knightTasks[i];
-    setIndex(i); setState(startState(readBoard(next))); setLine({ text: next.idea[locale], mood: 'idle' }); setMood(undefined); setClip('idle');
+    setIndex(i); setState(startState(readBoard(next))); setLine({ text: next.idea[locale], mood: 'idle' }); setMood(undefined); setClip('idle'); setFacing('right');
     // On a phone the Next stage button is under the board: bring the new board back into view (self-score 390/375/360).
     const stage = stageRef.current;
     if (stage && stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: 'start', behavior: isCalm() ? 'auto' : 'smooth' });
@@ -106,6 +108,7 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
 
   const play = useCallback((what: Tap) => {
     if (state.won) return;
+    if (what === 'left' || what === 'right') setFacing(what);
     const { state: next, outcome } = tap(board, state, what);
     setState(next);
     clearTimeout(clipTimer.current);
@@ -171,6 +174,7 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
     up: { name: t.keys.up, icon: icon(ArrowUp) }, down: { name: t.keys.down, icon: icon(ArrowDown) }, light: { name: t.keys.light, icon: icon(Zap) },
   };
   const last = index === knightTasks.length - 1;
+  const kitNow = kitMood({ won: state.won, taps: state.taps, bump: mood === 'bump', cheered: clip === 'cheer' });
 
   // One tick per stage: a finished stage is right, the rest still open (a stage has no wrong state; a bump is a look).
   const ticks = knightTasks.map((tk, i) => ({
@@ -208,11 +212,14 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
           position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
           <GridBoard cells={cells} at={state.at} art={art} label={t.board} mood={mood} beat={beat}
             reading={t.reading(state.at.y + 1, state.at.x + 1, state.lit.length, board.lanterns.length)}
-            knight={<Pong sprite={pongSprite} clip={clip} face="right" key={`${clip}-${beat}`} />} />
+            knight={<Pong sprite={kitSprite} clip={clip} face={facing} key={`${clip}-${beat}`} />} />
         </GameZone>
       </div>
       <aside className="ck-card" aria-labelledby="ck-task-title">
-        <p className="ck-chip">{t.taskOf(index + 1, knightTasks.length)}</p>
+        <div className="ck-card-head">
+          <img className="ck-kit-face" data-mood={kitNow} src={kitFaces[kitNow]} alt="" width={64} height={64} />
+          <p className="ck-chip">{t.taskOf(index + 1, knightTasks.length)}</p>
+        </div>
         <h2 id="ck-task-title" className="ck-idea">{task.idea[locale]}</h2>
         <ul className="ck-meters">
           {board.lanterns.length > 0 && <li>{t.lanterns(state.lit.length, board.lanterns.length)}</li>}

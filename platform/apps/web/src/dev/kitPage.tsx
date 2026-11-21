@@ -29,7 +29,7 @@ import { FriendArt, IslandBackdrop } from '@algorithmics/lantern-art';
 import type { Pose } from '@algorithmics/lantern-art';
 import { logbookCopy, logbookRounds, pongSprite } from '../../../../courses/posn/src/pysteps/games/logbookFirst';
 import { pyCopy } from '../../../../courses/posn/src/pysteps/copy';
-import { pongSprite as knightSprite } from '@algorithmics/posn/pong';
+import { kitSprite as knightSprite } from '../features/student/players/knight/kitSprite';
 import lanternArt from '../features/student/players/knight/art/lantern.webp';
 import flagArt from '../features/student/players/knight/art/flag.webp';
 import rockArt from '../features/student/players/knight/art/rock.webp';

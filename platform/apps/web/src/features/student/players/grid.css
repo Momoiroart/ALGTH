@@ -13,6 +13,11 @@
 @media (pointer: coarse) { .ck-keys { display: none; } }
 
 .ck-card { display: grid; gap: 14px; padding: 18px 20px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--e1); }
+/* Kit's reaction face (C1 sheet: ready, idle, happy, oops) beside the stage chip; it changes with every tap's result. */
+.ck-card-head { display: flex; align-items: center; gap: 12px; }
+.ck-kit-face { flex: none; width: 64px; height: 64px; border-radius: var(--radius-control); background: var(--island-desert-soft); box-shadow: inset 0 0 0 2px var(--edge-card); object-fit: cover; }
+.ck-kit-face[data-mood=happy] { box-shadow: inset 0 0 0 2px var(--color-fits); }
+.ck-kit-face[data-mood=oops] { box-shadow: inset 0 0 0 2px var(--color-look); }
 .ck-chip { justify-self: start; margin: 0; padding: 2px 10px; border: 1.5px solid var(--color-ink); border-radius: var(--radius-chip); font-weight: 700; line-height: 1.5; }
 .ck-idea { margin: 0; font-family: var(--font-display); font-size: var(--type-h3); font-weight: 800; line-height: 1.4; }
 .ck-meters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
