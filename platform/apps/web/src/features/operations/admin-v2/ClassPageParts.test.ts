@@ -84,9 +84,10 @@ describe('class page empty states (G9)', () => {
     for (const [locale, pc, copy] of [['en', classPageEn, opsEn], ['th', classPageTh, opsTh]] as const) {
       const out = html(createElement(LessonAccessList, { lessons, access, locale, copy, title: 'Lessons', save: async () => true }));
       expect(out).not.toContain('<select');
-      // One "open up to" button per lesson count, each named in words.
+      // The stepper number field + an explicit "Open lessons 1 to N" action button (Relief review item 2).
       expect(out).toContain(`>${pc.openFirst(1)}</button>`);
-      expect(out).toContain(`>${pc.openFirst(2)}</button>`);
+      expect(out).toContain(`aria-label="${pc.lessLessons}"`);
+      expect(out).toContain(`aria-label="${pc.moreLessons}"`);
       // Each lesson: a labelled group with Hidden / Locked / Open, the saved state pressed.
       expect(out.match(/role="group"/g)?.length).toBeGreaterThanOrEqual(2);
       for (const state of ['hidden', 'locked', 'open'] as const) expect(out).toContain(`>${copy.accessStates[state]}</button>`);
