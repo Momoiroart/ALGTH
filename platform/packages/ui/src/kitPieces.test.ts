@@ -464,7 +464,7 @@ describe('FocusToggle, ZoomViewer and LessonWorkspace focused (C2)', () => {
     expect(focused).not.toContain('data-zone="stage"');
     expect(focused).toContain('data-zone="task">TK</div>');
   });
-  it('GameZone provides a fixed 16:10 area with living background and pinned bottom dock (C3)', () => {
+  it('GameZone holds a scene (landscape + board slot) and a bottom dock (C3)', () => {
     const out = html(GameZone, { label: 'Game area', dock: make('div', { className: 'my-dock' }, 'buttons') }, 'board');
     expect(out).toContain('class="kit-gamezone"');
     expect(out).toContain('role="region" aria-label="Game area"');
@@ -472,5 +472,20 @@ describe('FocusToggle, ZoomViewer and LessonWorkspace focused (C2)', () => {
     expect(out).toContain('class="kit-gamezone-scene"');
     expect(out).toContain('class="kit-gamezone-board-slot">board</div>');
     expect(out).toContain('class="kit-gamezone-dock"><div class="my-dock">buttons</div></div>');
+    expect(out).not.toContain('kit-gamezone-overlay');
+  });
+  it('GameZone overlay sits inside the scene and leaves the dock as it was (C3)', () => {
+    const dock = make('div', { className: 'my-dock' }, 'buttons');
+    const plain = html(GameZone, { label: 'Game area', dock }, 'board');
+    const won = html(GameZone, { label: 'Game area', dock, overlay: 'Stage clear' }, 'board');
+    expect(won).toContain('class="kit-gamezone-board-slot">board</div><div class="kit-gamezone-overlay">Stage clear</div></div><div class="kit-gamezone-dock">');
+    const dockOf = (s: string) => s.slice(s.indexOf('class="kit-gamezone-dock"'));
+    expect(dockOf(won)).toBe(dockOf(plain));
+  });
+  it('GameZone scene height follows the viewport, not the board, and parallax stops in calm motion (C3)', () => {
+    const css = readFileSync(new URL('./gameZone.css', import.meta.url), 'utf8');
+    expect(css).toMatch(/\.kit-gamezone-scene \{[^}]*height:clamp\(270px, calc\(100svh - 350px\), 560px\)/);
+    expect(css).toMatch(/:root\[data-motion=calm\] \.kit-gamezone-bg \[data-depth\] \{ transform:none!important; \}/);
+    expect(css).toMatch(/prefers-reduced-motion:reduce\) \{ \.kit-gamezone-bg \[data-depth\] \{ transform:none!important; \}/);
   });
 });

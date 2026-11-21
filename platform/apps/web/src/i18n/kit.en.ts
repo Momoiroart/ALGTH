@@ -7,7 +7,7 @@ export const kitEn = {
   ours: 'Ours', learnedFrom: 'Learned from', studyNote: 'Study picture, not ours. Never ships.',
   mockNote: 'The approved mock: the target this piece was built to.',
   pause: 'Pause motion',
-  groups: { s: 'S · Sign-in', p1: 'P1 · Lesson, three zones', p1b: 'P1·B · Lesson loading', p2: 'P2 · The lesson game', map: 'MAP · Course map', p4: 'P4 · Make a class (teachers and admins)' },
+  groups: { s: 'S · Sign-in', p1: 'P1 · Lesson, three zones', p1b: 'P1·B · Lesson loading', p2: 'P2 · The lesson game', map: 'MAP · Course map', p4: 'P4 · Make a class (teachers and admins)', c3: 'C3 · Coding Knight game zone' },
   pieces: {
     s1: { name: 'S1 · Island scene frame', what: 'The sign-in panel floats over our island with a soft grain on top. Paused or calm: one still picture.' },
     s2: { name: 'S2 · The guide reacts', what: 'The guide looks at the field you are in, cheers a right answer and calmly says "look again" for a wrong one, then settles in 600 ms.' },
@@ -47,9 +47,14 @@ export const kitEn = {
     p4n: { name: 'P4-n · Detail row', what: 'A label over its value with that row\'s own Change button; rows split by a line.' },
     p4o: { name: 'P4-o · Course card', what: 'The wizard\'s course card: the lesson count and, under a line, its pay and teachers with a tick, or what is missing in amber with a Set up pay and teachers button that never picks the course.' },
     p4j: { name: 'P4-j · Lists and numbers', what: 'A start time from the device list in the page language, a whole number with − and + for a finger, a day and a length side by side in a phone row, and the meeting plan as day, time and length.' },
-    c3a: { name: 'C3-a · Game-zone template', what: 'One fixed game area (16:10) with living 2D background, board scaled inside, and buttons pinned at the very bottom.' },
+    c3a: { name: 'C3-a · Game-zone template', what: 'One game area whose height follows the screen, never the stage: a living 2D landscape that shifts as Pong moves, the board scaled to fit inside, a win card over the board, and the move buttons always in the same dock at the bottom.' },
   },
   demo: {
+    gameZone: {
+      label: 'Demo game zone', keys: { left: 'Left', right: 'Right', up: 'Up', down: 'Down', light: 'Light' },
+      reading: (row: number, col: number, lit: number, all: number) => `Pong is on row ${row}, column ${col}; ${lit} of ${all} lanterns lit`,
+      won: 'Stage clear! Pong reached the flag.', again: 'Play again', hint: 'Light the lantern, then walk to the flag.',
+    },
     classPage: {
       band: 'This class', left: '1 thing left', next: 'Next: link a parent', done: 'done', todo: 'still to do',
       steps: [['lessons', 'Lessons', '12 lessons given'], ['pupils', 'Pupils', '2 pupils'], ['parents', 'Parents', '1 of 2 linked'], ['details', 'Class details', 'Teacher, room, times']],

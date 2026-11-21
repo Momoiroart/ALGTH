@@ -53,6 +53,12 @@ describe('the Coding Knight grid player', () => {
     expect(html).toContain('class="kit-face"');
     expect(html).toContain('ด่านย่อยที่ 1 จาก 12');
   });
+  it('keeps one MoveDock in the dock while playing and after a win; the win card goes over the board (C3)', () => {
+    const source = readFileSync(new URL('./grid.tsx', import.meta.url), 'utf8');
+    expect(source.match(/<MoveDock /g)).toHaveLength(1);
+    expect(source).toContain('<MoveDock keys={dockKeys} show={board.keys} onTap={play} disabled={state.won} />');
+    expect(source).toContain('overlay={winCard}');
+  });
   it('proves every one of the 12 stages in Level 1 is mechanically solvable via BFS (C3 GZ4)', () => {
     for (const [i, task] of knightTasks.entries()) {
       const board = readBoard(task);

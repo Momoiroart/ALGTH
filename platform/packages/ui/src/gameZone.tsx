@@ -13,8 +13,10 @@ export interface GameZoneProps {
   /** Normalized player position: scene layers respond to moves, never to a polling clock. */
   position?: { x: number; y: number };
   motion?: GsapLike | null;
+  /** Shown over the board (e.g. "Stage clear" + Next / Play again). The dock stays mounted and the same size. */
+  overlay?: ReactNode;
 }
-export function GameZone({ children, dock, theme = 'desert', background, label, companion, position, motion }: GameZoneProps) {
+export function GameZone({ children, dock, theme = 'desert', background, label, companion, position, motion, overlay }: GameZoneProps) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const layers = root.current?.querySelectorAll<SVGElement>('[data-depth]');
@@ -34,6 +36,7 @@ export function GameZone({ children, dock, theme = 'desert', background, label, 
       {background ?? <Landscape theme={theme}/>}
       <div className="kit-gamezone-board-slot">{children}</div>
       {companion && <div className="kit-gamezone-companion">{companion}</div>}
+      {overlay && <div className="kit-gamezone-overlay">{overlay}</div>}
     </div>
     <div className="kit-gamezone-dock">{dock}</div>
   </div>;

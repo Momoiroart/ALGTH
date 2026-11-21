@@ -12,11 +12,15 @@
 .kit-gamezone-board-slot .kit-grid { --gap:clamp(2px, .7cqw, 6px); --tile:min(72px, calc((100cqw - 20px - (var(--cols) - 1)*var(--gap))/var(--cols)), calc((100cqh - 20px - (var(--rows) - 1)*var(--gap))/var(--rows))); padding:10px; background:color-mix(in oklab,var(--color-surface) 24%,transparent); box-shadow:var(--e2); }
 .kit-gamezone-board-slot .kit-grid-knight { top:10px; left:10px; }
 .kit-gamezone-companion { position:absolute; inset-inline-start:16px; bottom:12px; z-index:2; }
+/* A win (or any pause) sits over the board as a card; the board stays visible, dimmed, so the scene never changes size. */
+.kit-gamezone-overlay { position:absolute; inset:0; z-index:3; display:grid; place-items:center; padding:16px; background:color-mix(in oklab, var(--ink) 34%, transparent); animation:kit-gz-in var(--duration-enter) var(--ease-out) both; }
+@keyframes kit-gz-in { from { opacity:0; } to { opacity:1; } }
 .kit-gamezone-dock { display:flex; justify-content:center; align-items:center; min-height:104px; padding:12px 16px; border-top:1px solid var(--color-border); background:var(--ink); color:var(--surface); }
 .kit-gamezone-dock .kit-move-dock { width:100%; min-height:56px; align-items:center; }
 .kit-gamezone-dock .kit-move-key[data-key=light] { display:flex; gap:6px; max-width:none; flex:0 1 auto; padding-inline:16px; }
 .kit-move-action-word { font:700 var(--type-body)/1.6 var(--font-body); }
 .kit-gamezone-dock .kit-move-key:focus-visible { outline-color:var(--surface); }
 @media(max-width:640px) { .kit-gamezone-scene { height:300px; }.kit-gamezone-board-slot { inset:16px; }.kit-gamezone-dock { min-height:128px; padding:10px 8px; }.kit-gamezone-dock .kit-move-dock { flex-wrap:wrap; }.kit-gamezone-dock .kit-move-key { flex:0 0 48px; height:48px; }.kit-gamezone-dock .kit-move-key[data-key=light] { flex-basis:auto; } }
-@media(prefers-reduced-motion:reduce) { .kit-gamezone-bg [data-depth] { transform:none!important; } }
+@media(prefers-reduced-motion:reduce) { .kit-gamezone-bg [data-depth] { transform:none!important; }.kit-gamezone-overlay { animation:none; } }
 :root[data-motion=calm] .kit-gamezone-bg [data-depth] { transform:none!important; }
+:root[data-motion=calm] .kit-gamezone-overlay { animation:none; }
