@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { Check } from 'lucide-react';
+import { ChoiceChip, ChoiceGroup } from '@algorithmics/ui';
 import { useAuth } from '../auth/AuthProvider';
 import { localized, type OpsData } from './useOps';
 import { bulkAccessEn, type BulkAccessCopy } from '../../i18n/bulk-access.en';
@@ -30,10 +32,15 @@ export function BulkLessonAccessPanel({ data, classId, onApply, onReload, onBusy
   return <section className="ops-panel ops-bulk-access" aria-labelledby={`${id}-title`}>
     <h4 id={`${id}-title`}>{copy.title}</h4>
     {courses.length === 0 ? <p>{copy.noCourses}</p> : <>
-      <label className="ops-field">{copy.course}<select value={selected ? choice : ''} disabled={busy} onChange={e => setChoice(e.target.value)}>
-        <option value="">{copy.chooseCourse}</option>{courses.map(c => <option key={c.courseId} value={`${c.courseId}:${c.versionId}`}>
-          {localized(c.title, auth.locale)} · {c.version}</option>)}
-      </select></label>
+      {/* P4·C (Relief 14:34): the course is a kit choice chip, never a drop-down; busy keeps every chip still. */}
+      <div className="kit-staff ops-bulk-course">
+        <ChoiceGroup legend={copy.course} name={`${id}-course`} layout="chips" hint={copy.chooseCourse}
+          tick={<Check size={16} strokeWidth={2.25} aria-hidden="true" />}>
+          {courses.map(c => { const value = `${c.courseId}:${c.versionId}`;
+            return <ChoiceChip key={c.courseId} value={value} checked={!!selected && choice === value} disabled={busy}
+              label={`${localized(c.title, auth.locale)} · ${c.version}`} onChange={(v, on) => { if (on) setChoice(v); }} />; })}
+        </ChoiceGroup>
+      </div>
       {choice && !selected && <p role="alert">{copy.courseChanged}</p>}
       {selected && <CourseSelection key={`${classId}:${choice}:${auth.session?.user.id}`} course={selected} data={data} classId={classId}
         copy={copy} locale={auth.locale} onApply={onApply} onReload={onReload} onBusy={changeBusy} />}
