@@ -39,6 +39,8 @@ export interface ClassOverviewProps {
   highlightPupil?: string;
   /** Ways to add pupils this class allows (no new accounts for an Algonova class), the open one and its form. */
   addWays: readonly AddWay[]; adding: AddWay | null; onAdd: (way: AddWay | null) => void; addForm: ReactNode;
+  /** What the add form made that must stay in view (new pupils' one-time login cards), shown under it even after it closes. */
+  addResult?: ReactNode;
   canManage: boolean;
   onNewPassword: (pupil: string, username: string) => void;
   onLinkParent: (pupil: string) => void;
@@ -66,6 +68,7 @@ export function ClassOverview(p: ClassOverviewProps) {
         </> : undefined}>
         {p.adding && <AddPanel title={p.adding === 'existing' ? o.addExisting : p.adding === 'accounts' ? o.newAccounts : o.addNoLogin}
           close={o.closeAdd} onClose={() => p.onAdd(null)}>{p.addForm}</AddPanel>}
+        {p.addResult}
         {pupils && <div className="admin-class-pupils">{pupils.map(pupil => <div key={pupil.id} id={`pupil-${pupil.id}`} tabIndex={-1} className="admin-class-pupil-slot">
           <PupilRowFor pupil={pupil} {...p} />
           {p.askView(pupil.id)}

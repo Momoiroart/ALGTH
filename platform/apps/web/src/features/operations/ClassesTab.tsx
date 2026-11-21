@@ -67,7 +67,9 @@ type AddMode = keyof typeof classPageEn.modes;
 type Card = { username: string; temporary_password: string };
 /** A form's own error or confirmation, shown next to its button (Claude 02:18 R9 P3 #6). */
 type FormNote = { form: 'create' | 'manage' | 'pupil'; kind: 'error' | 'ok'; text: string; field?: 'code' | 'name' | 'teacher' };
-const NO_CARDS = { classId: '', list: [] as Card[] }, NO_INVITE = { classId: '', token: '' };
+// P4·C review 4-5: each one-time code keeps where it was made ('add' = the add-pupils form, else the pupil's id), so the new
+// Overview shows it there instead of at the top of the page.
+const NO_CARDS = { classId: '', list: [] as Card[], at: '' }, NO_INVITE = { classId: '', token: '', at: '' };
 type Run = (fn: () => PromiseLike<{ error: { code?: string; message?: string } | null }>, success?: string, options?: ActionOptions) => Promise<boolean>;
 
 export function ClassesTab({ data, run, admin, preview = false }: { data: OpsData; run: Run; admin: boolean; preview?: boolean }) {
@@ -452,7 +454,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     if (!canManageAccounts) return;
     askFirst(studentId, copy.resetConfirm, copy.resetPassword, () => void run(async () => {
       const r = await edge('reset-student-password', { student_id: studentId });
-      setCards({ classId: current, list: [{ username, temporary_password: r.temporary_password }] });
+      setCards({ classId: current, list: [{ username, temporary_password: r.temporary_password }], at: studentId });
       return { error: null };
     }));
   };
@@ -462,7 +464,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
       if (!email) return;
       void run(async () => {
         const r = await edge('invite-parent', { student_id: studentId, email });
-        setInvite({ classId: current, token: r.token });
+        setInvite({ classId: current, token: r.token, at: studentId });
         return { error: null };
       });
     }, true);
@@ -688,16 +690,17 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const createStudentsForm = <form
       onSubmit={(e) => {
         e.preventDefault();
-        const text = String(new FormData(e.currentTarget).get('students'));
+        const form = e.currentTarget, text = String(new FormData(form).get('students'));
         const students = text.split(/\r?\n/).filter((line) => line.trim()).map((line) => {
           const [username, ...names] = line.split(',');
           return { username: username.trim(), display_name: names.join(',').trim() };
         });
         void run(async () => {
           const r = await edge('provision-students', { class_id: current, students });
-          setCards({ classId: current, list: r.cards });
+          setCards({ classId: current, list: r.cards, at: 'add' });
           return { error: null };
-        });
+        // Made: the box empties, so a second press cannot ask for the same accounts again (P4·C review 5).
+        }).then(ok => { if (ok) form.reset(); });
       }}
     >
       <label className="ops-field">{copy.createHelp}<textarea name="students" required rows={5} maxLength={5000} /></label>
@@ -890,8 +893,6 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
           {declinedBlock}
           {declineDialog}
           {/* One-time codes (first passwords, parent invite) show above the tabs: seen wherever the action was pressed. */}
-          {overviewCards && cardsBlock}
-          {overviewCards && inviteBlock}
           <div role="tablist" aria-label={pc.sections} className="admin-class-tabs" onKeyDown={tabKeys}>
             {sections.map(([key, label]) => <button type="button" role="tab" key={key} id={`${ids}-tab-${key}`} aria-selected={section === key}
               aria-controls={`${ids}-panel-${key}`} tabIndex={section === key ? 0 : -1} onClick={() => pick(key)}>{label}</button>)}
@@ -902,7 +903,9 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
               addWays={modes} adding={addingNow} onAdd={setAdding} canManage={canManageAccounts}
               addForm={addingNow === 'existing' ? addExistingForm : addingNow === 'accounts' ? createStudentsForm
                 : addingNow === 'noLogin' ? <><p className="ops-muted">{copy.addNoLoginHelp}</p>{noLoginForm}</> : null}
-              onNewPassword={resetPassword} onLinkParent={inviteParent} askView={askView}
+              onNewPassword={resetPassword} onLinkParent={inviteParent}
+              askView={id => <>{askView(id)}{cards.at === id && cardsBlock}{invite.at === id && inviteBlock}</>}
+              addResult={cards.at === 'add' && cardsBlock}
               lessons={lessons} lessonsGiven={lessonsGiven} onGiveLessons={giveLessons}
               teacherName={selected.teacher_id ? name(selected.teacher_id) || detailCopy.teacherUnavailable : ''}
               editing={editing} onEdit={editClass}
