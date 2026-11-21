@@ -33,6 +33,9 @@ export const classPageEn = {
   // P4·C review 2 (Relief 10:52): buttons, never drop-downs.
   openUpTo: 'Open up to lesson',
   openFirst: (n: number) => n === 1 ? 'Open lesson 1' : `Open lessons 1 to ${n}`,
+  lessLessons: 'One fewer lesson',
+  moreLessons: 'One more lesson',
+  lessonUnit: (total: number) => `of ${total} lessons`,
   save: (n: number) => n === 0 ? 'Save' : n === 1 ? 'Save 1 change' : `Save ${n} changes`,
   changed: 'Changed',
   lessonN: (n: number) => `Lesson ${n}`,
@@ -145,6 +148,9 @@ export const classPageTh: typeof classPageEn = {
   // P4·C review 2 (Relief 10:52): buttons, never drop-downs.
   openUpTo: 'เปิดถึงบทที่',
   openFirst: (n: number) => n === 1 ? 'เปิดบทที่ 1' : `เปิดบทที่ 1 ถึง ${n}`,
+  lessLessons: 'ลดลงหนึ่งบท',
+  moreLessons: 'เพิ่มขึ้นหนึ่งบท',
+  lessonUnit: (total: number) => `จากทั้งหมด ${total} บท`,
   save: (n) => n ? `บันทึก ${n} รายการ` : 'บันทึก',
   changed: 'เปลี่ยนแล้ว',
   lessonN: (n) => `บทที่ ${n}`,
