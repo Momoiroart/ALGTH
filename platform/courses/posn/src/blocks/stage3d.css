@@ -41,11 +41,11 @@
 
 /* The 3D / bird's-eye toggle, top right. */
 .stage3d-views{position:absolute;right:8px;top:8px;display:flex;gap:2px;padding:2px;border-radius:10px;background:rgba(43,35,32,.72)}
-.stage3d-views button{min-height:32px;min-width:44px;padding:0 .7em;border:0;border-radius:8px;background:transparent;color:#fff;
+.stage3d-views button{min-height:48px;min-width:48px;padding:0 .7em;border:0;border-radius:8px;background:transparent;color:#fff;
   font:inherit;font-size:clamp(11px,2.8cqw,14px);font-weight:700;cursor:pointer}
 .stage3d-views button[aria-pressed=true]{background:#fffdf7;color:#2b2320}
 /* Tablet and phone: 44 px tall (Owner 31 Oct c0c). */
-@media (pointer:coarse),(max-width:1023px){.stage3d-views button{min-height:44px}}
+@media (pointer:coarse),(max-width:1023px){.stage3d-views button{min-height:48px}}
 /* FIX-V (Relief 1 Nov 02:15 item 1): a stage 200 to 399 px wide (the tablet's 275) holds a narrower toggle at its edge,
    the buttons still 44 px tall: tighter padding and "Bird's-eye" in two lines (105 px in English, 94 in Thai, not 127
    and 97), so it keeps its corner clear of the monitors' stack whatever x they show ("-200" included). */

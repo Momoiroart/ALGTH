@@ -21,8 +21,8 @@ describe('A4: the lesson header in the app bar', () => {
   });
   it('puts the HKICO kit bar there at every width; on a phone it is the only bar and the language moves into More (Relief 14 Nov P1 #8)', () => {
     const page = read('../student/LessonPage.tsx');
-    // HKICO trace lessons and the Coding Knight grid lessons get the kit bar (Relief 20 Nov 14:33 #5: 48 px targets).
-    expect(page).toContain("const kitBar = (saved.kind === 'trace' && HKICO_LESSON.test(saved.slug)) || saved.kind === 'grid';");
+    // All trace lessons and the Coding Knight grid lessons get the kit bar (48 px targets).
+    expect(page).toContain("const kitBar = saved.kind === 'trace' || saved.kind === 'grid';");
     expect(page).toContain('const more = <LessonMore language={kitBar}/>;');
     const opening = read('../student/LessonOpening.tsx');
     expect(opening).toContain('{language && languagePicker && <div className="lesson-more-language">{languagePicker}</div>}');

@@ -230,6 +230,14 @@ describe('the lesson top bar’s Next lesson (Relief 14 Nov 07:51 P1 #1)', () =>
     expect(page).toContain('const barState = topBarNext(!!(award || finishedAs), next);');
     // D5: the save mark waits for a full test's content (contentReady), then sits first at the bar's end.
     expect(page).toContain('end={<>{contentReady && <SaveState');
+    expect(page).toContain("const kitBar = saved.kind === 'trace' || saved.kind === 'grid';");
+    expect(page).toContain("{error ? t.notSavedShort : saving || pending ? t.saving : t.saved}</SaveState>");
+    expect(page).toContain('className={kitBar ? \'lf-btn kit-save-again\' : undefined}');
+    // G2 item 6 (seen at 375/390): on a phone "Try saving again" left the step slot 58 px ("Step 1 c"). The button keeps
+    // its words for screen readers and shows a 48 px icon on phones.
+    expect(page).toContain('<RotateCw size={20} strokeWidth={2.25} aria-hidden="true"/><span className="kit-save-again-label">{t.trySaveAgain}</span>');
+    const css = readFileSync(new URL('./student.css', import.meta.url), 'utf8');
+    expect(css).toContain('@media (max-width:640px){.kit-save-again.kit-save-again{width:48px;min-width:48px;padding:0;justify-content:center}.kit-save-again .kit-save-again-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}');
     expect(page).toContain('useState(() => !findRestrictedTest(saved.slug))');
     expect(page).toContain('backTo={back} onReady={setContentReady}');
     // One-class full test (OWNER APPROVAL 23:01): with no ?class= the map names the class; loading until it is known.

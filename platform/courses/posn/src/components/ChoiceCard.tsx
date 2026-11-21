@@ -91,7 +91,8 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
     <fieldset className="py-choice" data-mode={ask.mode} data-paper={letters || undefined} data-tiles={tiles || undefined} data-tile-wide={(tiles && tileWidth(ask, locale) >= 3) || undefined} data-lines={multiLineCards(ask) || undefined} data-pairs={pairs || undefined} disabled={disabled}>
       <legend className="trace-sr">{howMany}</legend>
       <p className="trace-help" aria-hidden="true">{howMany}</p>
-      <ul style={tiles ? { '--tile-ch': tileWidth(ask, locale) } as CSSProperties : undefined}>
+      {/* G2 item 6: paired cards carry their longest value, so a card is never narrower than its value needs (lessonFlow.css). */}
+      <ul style={tiles ? { '--tile-ch': tileWidth(ask, locale) } as CSSProperties : pairs ? { '--pair-ch': Math.max(...ask.options.map(option => [...(option.code ?? option.text?.[test ? 'en' : locale] ?? '').trim()].length)) } as CSSProperties : undefined}>
         {ask.options.map((option, index) => {
           const on = picked.has(option.id); const mark = judged?.get(option.id);
           // Relief O14 review: the input points at the tag, so a screen reader hears which card is the answer.

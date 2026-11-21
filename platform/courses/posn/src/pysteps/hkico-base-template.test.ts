@@ -28,6 +28,14 @@ describe('HKICO lessons on the base template (G2 steps 4 & 5)', () => {
     }
   });
 
+  it('shows exactly one Pong guide card in every HKICO stage foot', () => {
+    for (const lesson of [...hkicoPython, ...hkicoBlockly, ...hkicoScratch]) {
+      const html = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en' }));
+      expect(html.match(/class="kit-face"/g), `${lesson.id} face cards`).toHaveLength(1);
+      expect(html, `${lesson.id} duplicate trail guide`).not.toContain('class="trek-card"');
+    }
+  });
+
   it('renders all 4 HKICO Blockly lessons on the base template', () => {
     for (const lesson of hkicoBlockly) {
       const html = renderToStaticMarkup(createElement(PyStepsPlayer, { lesson, locale: 'en' }));

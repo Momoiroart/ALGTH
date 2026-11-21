@@ -32,7 +32,7 @@ html[data-lesson-layout=rework][lang=th] .lesson-page:has(.py-player[data-blocks
    and keeps its place, it is the bar's spacer). */
 html[data-lesson-layout=rework]:has(.py-player[data-blocks]>.lesson-card) .lesson-header h1{clip-path:inset(50%)}
 /* Sound is its level bars alone under 1280, so no bar label wraps at 1024 (the word stays its name). */
-@media (max-width:1279px){html[data-lesson-layout=rework]:has(.lesson-card) .lesson-sound-toggle{box-sizing:border-box;width:44px;min-width:44px;padding:0;gap:0;font-size:0}}
+@media (max-width:1279px){html[data-lesson-layout=rework]:has(.lesson-card) .lesson-sound-toggle{box-sizing:border-box;width:48px;min-width:48px;padding:0;gap:0;font-size:0}}
 
 /* ---------- The task card (a block lesson's, over the work): always open, nothing in it cut ---------- */
 /* Relief n1 (10 Nov 00:17, en/th-02 at 1440x900): 180px cut the third step and Done when ("เสร็จเมื่อ…" in half). The card
@@ -65,7 +65,7 @@ html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-card .py-key:not
 /* Must 1: on a code step the intro's reopen button sits in the card, after the task, so no row of its own goes over the field. */
 html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card:not(#rw){display:flex;flex-wrap:wrap;align-items:flex-start;gap:4px 24px}
 html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card>.lesson-band-task:not(#rw){flex:1 1 240px}
-html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card>.py-intro-again:not(#rw){flex:none;margin:0;min-height:44px}
+html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card>.py-intro-again:not(#rw){flex:none;margin:0;min-height:48px}
 html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .lesson-card>.py-intro-line:not(#rw){flex:1 1 240px;margin:0}
 @media (min-width:1024px) and (max-width:1365px){
   html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-card-topic:not(#rw){font-size:20px}
@@ -188,7 +188,7 @@ html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-tra
 @media (max-width:1439px){html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-tray[data-place=side][data-folded] .py-tray-toggle>span:not(.py-tray-sr):not(#rw){position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%)}}
 html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-tray[data-place=side]:not([data-folded]):not(#rw){bottom:auto;max-height:calc(100dvh - var(--tray-top) - 24px);width:min(360px,var(--tray-w))}
 html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-tray[data-place=side]:not([data-folded])>.py-verdict:not(#rw){padding:16px 48px 16px 16px;border-radius:12px;box-shadow:0 12px 32px rgb(27 36 64 / .18)}
-html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-tray[data-place=side]:not([data-folded]) .py-tray-toggle:not(#rw){top:8px;right:8px;left:auto;width:44px;height:44px;min-height:44px;border-radius:12px;box-shadow:none}
+html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-tray[data-place=side]:not([data-folded]) .py-tray-toggle:not(#rw){top:8px;right:8px;left:auto;width:48px;height:48px;min-height:48px;border-radius:12px;box-shadow:none}
 /* The tray's own Next is the outline: the row's Next is the one solid button. */
 html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-tray .py-tray-next:not(#rw){border:2px solid var(--color-primary);background:var(--color-surface);color:var(--color-primary);box-shadow:none}
 /* Wun's line keeps clear of the open card. */
@@ -207,7 +207,7 @@ html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[
 html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer]:not([data-folded]):not(#rw):not(#rw){top:var(--tray-top);right:0;bottom:calc(100dvh - var(--tray-foot,100dvh));display:flex;flex-direction:column;gap:12px;box-sizing:border-box;width:var(--rw-drawer);max-height:none;padding:20px 20px 20px 24px;border:0;border-left:4px solid var(--rw-tone);border-radius:20px 0 0 20px;background:var(--color-surface);box-shadow:-16px 0 40px rgb(27 36 64 / .22)}
 html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer]:not([data-folded])>.py-verdict:not(#rw):not(#rw){flex:0 1 auto;align-content:start;min-height:0;max-height:none;overflow-y:auto;overscroll-behavior:contain;box-shadow:none}
 html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer]:not([data-plain]):not([data-folded])>.py-verdict:not(#rw):not(#rw){padding:16px;border-width:2px;border-radius:12px}
-html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer]:not([data-folded]) .py-tray-toggle:not(#rw):not(#rw){position:absolute;top:24px;right:auto;left:-48px;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;width:44px;height:72px;min-height:72px;padding:0;border:2px solid var(--rw-tone);border-right:0;border-radius:16px 0 0 16px;background:var(--color-surface);color:var(--rw-tone);box-shadow:-8px 8px 24px rgb(27 36 64 / .18)}
+html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer]:not([data-folded]) .py-tray-toggle:not(#rw):not(#rw){position:absolute;top:24px;right:auto;left:-48px;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;box-sizing:border-box;width:48px;height:72px;min-height:72px;padding:0;border:2px solid var(--rw-tone);border-right:0;border-radius:16px 0 0 16px;background:var(--color-surface);color:var(--rw-tone);box-shadow:-8px 8px 24px rgb(27 36 64 / .18)}
 html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer][data-folded]:not(#rw):not(#rw){top:calc(var(--tray-top) + 24px);right:0;bottom:auto;width:auto}
 html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer][data-folded] .py-tray-toggle:not(#rw):not(#rw){display:flex;flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;box-sizing:border-box;width:auto;height:auto;min-height:56px;padding:8px 16px 8px 12px;border:2px solid currentColor;border-right:0;border-radius:16px 0 0 16px;font-size:1.05rem;font-weight:800;box-shadow:-8px 8px 24px rgb(27 36 64 / .2)}
 html[data-lesson-layout=rework] .py-player[data-kind]:not([data-done]) .py-tray[data-drawer][data-folded] .py-tray-toggle>span:not(.py-tray-sr):not(#rw):not(#rw){position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none;writing-mode:horizontal-tb;white-space:nowrap}
@@ -291,7 +291,7 @@ html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .pc-gam
   html[data-lesson-layout=rework] .py-player[data-blocks=blockly][data-kind=code]:not([data-done]) .pc-game-slot:not(#rw){overflow:auto}
   /* Scratch: the stage takes its column's height at 4:3, the ribbon under it. */
   /* REVISE should (Relief 31 Oct 09:04: the figure 557 x 418 in a 738 x 566 column): 8 px round the stage, not 16 x 24. */
-  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot:not(:empty):not(#rw){display:grid;grid-template-rows:minmax(0,1fr) 44px;row-gap:8px;padding:8px}
+  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot:not(:empty):not(#rw){display:grid;grid-template-rows:minmax(0,1fr) 48px;row-gap:8px;padding:8px}
   html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot>.pc-game:not(#rw){container-type:size;--st-w:min(100cqw,calc((100cqh - 4rem) * 4 / 3));height:auto;min-height:0}
   /* A step with no verdict yet: the work keeps 24 px from the seam. */
   html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]):not([data-kind=code]) .py-step:not(#rw){padding:24px}
@@ -394,10 +394,10 @@ html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .pc-gam
   html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .pc-editor .block-editor:not(#rw){min-height:280px}
   html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .pc-editor .block-editor-space:not(#rw){min-height:280px}
   html[data-lesson-layout=rework] .py-player[data-blocks]:not([data-done]) .py-bar.lesson-band:not(#rw){padding:8px 8px calc(8px + env(safe-area-inset-bottom,0px))}
-  html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-band .trace-btn:not(#rw){min-height:44px;height:44px;padding:0 12px}
-  html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-band .py-tasknav-prev:not(#rw){width:44px;padding:0}
+  html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-band .trace-btn:not(#rw){min-height:48px;height:48px;padding:0 12px}
+  html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-band .py-tasknav-prev:not(#rw){width:48px;padding:0}
   html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-band .lesson-hint-btn>span:not(#rw){position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
-  html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-band .lesson-hint-btn:not(#rw){width:44px;padding:0}
+  html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-band .lesson-hint-btn:not(#rw){width:48px;padding:0}
   html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-band .pc-run-row>.trace-btn:not([aria-haspopup]):not(#rw){min-width:88px}
   html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-band .py-tasknav-check .trace-btn:not(#rw){min-width:110px;height:48px;min-height:48px}
   html[data-lesson-layout=rework] .py-player[data-blocks] .lesson-band .py-check-slot .trace-btn:not(#rw){min-width:110px;height:48px;min-height:48px}
@@ -519,13 +519,13 @@ html[data-lesson-layout=rework] .py-player:not([data-blocks]):not([data-kind=cod
 html[data-lesson-layout=rework] .stage3d-tag:not(#rw){font-size:13px}
 html[data-lesson-layout=rework] .stage3d-chip:not(#rw){font-size:13px}
 html[data-lesson-layout=rework] .stage3d-gap:not(#rw){font-size:clamp(13px,3.6cqw,18px)}
-html[data-lesson-layout=rework] .stage3d-views button:not(#rw){min-height:44px;font-size:clamp(13px,2.8cqw,14px)}
+html[data-lesson-layout=rework] .stage3d-views button:not(#rw){min-height:48px;font-size:clamp(13px,2.8cqw,14px)}
 html[data-lesson-layout=rework] .stage3d-bubble:not(#rw){font-size:clamp(13px,3.3cqw,16px)}
 /* Welcome back is a one-line toast under the top bar (48 px at most) that fades after 6 s (lesson-rework-motion.css); the work
    keeps its place under it. */
 html[data-lesson-layout=rework] .py-player .py-past[data-welcome]:not(#rw){position:fixed;top:64px;left:50%;z-index:60;display:flex;flex-wrap:nowrap;align-items:center;gap:8px;box-sizing:border-box;width:max-content;max-width:min(720px,calc(100vw - 32px));max-height:48px;margin:0;padding:2px 2px 2px 16px;border:0;border-radius:24px;background:#1b2440;color:#fff;box-shadow:0 8px 24px rgb(27 36 64 / .24);translate:-50% 0}
 html[data-lesson-layout=rework] .py-player .py-past[data-welcome]>span:not(#rw){flex:0 1 auto;min-width:0;overflow:hidden;font-size:16px;font-weight:700;line-height:1.3;text-overflow:ellipsis;white-space:nowrap}
-html[data-lesson-layout=rework] .py-player .py-past[data-welcome]>.trace-btn:not(#rw){flex:none;min-height:44px;padding:0 16px;border:0;border-radius:22px;background:#fff;color:#1b2440;font-size:15px;font-weight:700;white-space:nowrap}
+html[data-lesson-layout=rework] .py-player .py-past[data-welcome]>.trace-btn:not(#rw){flex:none;min-height:48px;padding:0 16px;border:0;border-radius:22px;background:#fff;color:#1b2440;font-size:15px;font-weight:700;white-space:nowrap}
 /* The developer's server line is not for a child: no footer on a lesson. */
 html[data-lesson-layout=rework]:has(.py-player) .app-footer{display:none}
 /* Short answers are tiles: all in one row from 600 px, 3 + 2 on a phone, the value in 26 px. */
@@ -614,12 +614,12 @@ html[data-lesson-layout=rework] .py-player .py-box-name:not(#rw){font-size:16px}
 html[data-lesson-layout=rework] .py-player .py-log-line:not(#rw){font-size:16px}
 html[data-lesson-layout=rework] .py-player .py-log-part:not(#rw){font-size:16px}
 html[data-lesson-layout=rework] .py-player .py-runner-now:not(#rw){font-size:16px}
-html[data-lesson-layout=rework] .py-player .py-runner-controls .trace-btn:not(#rw){min-height:44px;font-size:16px}
+html[data-lesson-layout=rework] .py-player .py-runner-controls .trace-btn:not(#rw){min-height:48px;font-size:16px}
 html[data-lesson-layout=rework] .py-player .py-log li[data-ahead]:not(#rw){display:none}
 html[data-lesson-layout=rework] .py-player .py-heading>h2:focus:not(#rw){outline:none}
 /* Progress pills: each 44 px tall, its short name (Guess, Watch, Try, Fix, Star) on every pill from 1366 (below that the one on
    screen keeps its name in the header row, the rest their counts). */
-html[data-lesson-layout=rework] .py-map li>button:not(#rw){min-height:44px}
+html[data-lesson-layout=rework] .py-map li>button:not(#rw){min-height:48px}
 html[data-lesson-layout=rework] .py-map li>span:not(#rw){min-height:44px}
 @media (min-width:1366px){
   /* ...unless they would not fit the bar (data-tight, measured in LessonMap; Relief 19 Nov 12:17 item 7). */
@@ -667,9 +667,9 @@ html[data-lesson-layout=rework] .py-map li>span:not(#rw){min-height:44px}
   /* The intro's reopen button: a 44 px "?" in the corner (its words stay its name); the goal's line keeps clear of it. */
   html[data-lesson-layout=rework] .py-player:not([data-done])>.lesson-card:has(>.py-intro-again) .lesson-card-head:not(#rw):not(#rw){padding-inline-end:48px}
   html[data-lesson-layout=rework] .py-player:not([data-done])>.lesson-card:has(>.py-intro-line) .lesson-card-head:not(#rw):not(#rw){padding-inline-end:48px}
-  html[data-lesson-layout=rework] .py-player:not([data-done])>.lesson-card>.py-intro-again:not(#rw):not(#rw){position:absolute;top:4px;right:4px;justify-content:center;box-sizing:border-box;width:44px;min-width:44px;height:44px;min-height:44px;margin:0;padding:0;border-radius:999px}
+  html[data-lesson-layout=rework] .py-player:not([data-done])>.lesson-card>.py-intro-again:not(#rw):not(#rw){position:absolute;top:4px;right:4px;justify-content:center;box-sizing:border-box;width:48px;min-width:48px;height:48px;min-height:48px;margin:0;padding:0;border-radius:999px}
   html[data-lesson-layout=rework] .py-player:not([data-done])>.lesson-card>.py-intro-line:not(#rw):not(#rw){position:absolute;top:4px;right:4px;margin:0;padding:0;background:none}
-  html[data-lesson-layout=rework] .py-player:not([data-done])>.lesson-card>.py-intro-line>.trace-btn:not(#rw):not(#rw){justify-content:center;box-sizing:border-box;width:44px;min-width:44px;height:44px;min-height:44px;padding:0;border-radius:999px}
+  html[data-lesson-layout=rework] .py-player:not([data-done])>.lesson-card>.py-intro-line>.trace-btn:not(#rw):not(#rw){justify-content:center;box-sizing:border-box;width:48px;min-width:48px;height:48px;min-height:48px;padding:0;border-radius:999px}
   html[data-lesson-layout=rework] .py-player:not([data-done])>.lesson-card>.py-intro-line>span:not(#rw):not(#rw){position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   html[data-lesson-layout=rework] .py-player:not([data-done])>.lesson-card>.py-intro-again>span:not(#rw):not(#rw){position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   html[data-lesson-layout=rework] .py-player:not([data-done])>.lesson-card>.py-intro-line>.trace-btn>span:not(#rw):not(#rw){position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
@@ -688,7 +688,7 @@ html[data-lesson-layout=rework] .py-map li>span:not(#rw){min-height:44px}
 @media (max-width:599px){
   html[data-lesson-layout=rework] .lesson-page:has(.py-player:not([data-paper]))>.lesson-header{flex-wrap:wrap;justify-content:flex-start;gap:4px 8px;min-height:0;padding:2px 8px}
   html[data-lesson-layout=rework] .lesson-page:has(.py-player:not([data-paper]))>.lesson-header>*{order:2}
-  html[data-lesson-layout=rework] .lesson-page:has(.py-player:not([data-paper]))>.lesson-header>a{order:0;flex:none;justify-content:center;box-sizing:border-box;width:44px;min-width:44px;padding:0;font-size:0}
+  html[data-lesson-layout=rework] .lesson-page:has(.py-player:not([data-paper]))>.lesson-header>a{order:0;flex:none;justify-content:center;box-sizing:border-box;width:48px;min-width:48px;padding:0;font-size:0}
   html[data-lesson-layout=rework] .lesson-page:has(.py-player:not([data-paper]))>.lesson-header>h1{order:1;margin:0}
   html[data-lesson-layout=rework] .lesson-page:has(.py-player:not([data-paper]))>.lesson-header>.lesson-steps{order:4;flex:1 1 100%;min-width:0}
 }
@@ -737,7 +737,7 @@ html[data-lesson-layout=rework] .py-map li>span:not(#rw){min-height:44px}
   html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done])>.lesson-card:not(#rw):not(#rw){padding:6px 12px}
   html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot:not(:empty):not(#rw){row-gap:4px;padding:4px 8px}
   html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot>.pc-game:not(#rw){--st-w:calc(96px * 4 / 3);padding:4px 8px}
-  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot>.pc-replay .trace-btn:not(#rw){min-height:44px;height:44px}
+  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot>.pc-replay .trace-btn:not(#rw){min-height:48px;height:48px}
   html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot>.py-runner-now:not(#rw){grid-row:2;grid-column:2;align-self:center;margin:0;line-height:1.3;text-align:start}
   html[data-lesson-layout=rework] .py-player[data-blocks][data-kind=code]:not([data-done]) .py-bar.lesson-band:not(#rw){padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
 }
@@ -757,7 +757,7 @@ html[data-lesson-layout=rework] .py-map li>span:not(#rw){min-height:44px}
    beside it. */
 @media (max-width:599px){
   html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .lesson-band::after{display:none}
-  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .lesson-band .pc-run-row>.block-sandbox-open:not(#rw){display:inline-flex;align-items:center;justify-content:center;width:44px;min-width:44px;padding:0}
+  html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .lesson-band .pc-run-row>.block-sandbox-open:not(#rw){display:inline-flex;align-items:center;justify-content:center;width:48px;min-width:48px;padding:0}
   html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .lesson-band .pc-run-row>.block-sandbox-open>svg:not(#rw){display:block;flex:none}
   html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .lesson-band .pc-run-row>.block-sandbox-open>span:not(#rw){position:absolute;width:1px;height:1px;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
   html[data-lesson-layout=rework] .py-player[data-blocks=scratch][data-kind=code]:not([data-done]) .pc-game-slot:not(:empty):not(#rw){grid-template-rows:auto;grid-auto-rows:auto}
@@ -838,7 +838,7 @@ html[data-lesson-layout=rework] .py-map li>span:not(#rw){min-height:44px}
 /* Minor 4: from 1024 to 1279 the lesson's name gets the top bar's room: the back link shows its arrow only (its words stay
    its name) and the language picker drops its "Language" word (the picker keeps it as its label), as under 900. */
 @media (min-width:1024px) and (max-width:1279px){
-  html[data-lesson-layout=rework] .app-topbar>.topbar-page>.lesson-header>a:not(#rw){flex:none;justify-content:center;box-sizing:border-box;width:44px;min-width:44px;padding:0;font-size:0}
+  html[data-lesson-layout=rework] .app-topbar>.topbar-page>.lesson-header>a:not(#rw){flex:none;justify-content:center;box-sizing:border-box;width:48px;min-width:48px;padding:0;font-size:0}
   html[data-lesson-layout=rework] .app-topbar:has(>.topbar-page>.lesson-header) .language-switch>span:not(#rw){display:none}
 }
 

@@ -1,5 +1,7 @@
 /* POSN written-test player. Theme tokens only (light and dark come from the platform tokens + ThemeSync);
    the one fixed colour pair is the replay "screen" (#e8f0ff on #10131c, about 15:1). */
+/* Learner targets are 48 px (design.md); the kit's --target-size is the 44 px staff size, so both players set their own. */
+.trace-player,.py-player{--target-size:48px}
 .trace-player{--trace-on-primary:var(--color-on-primary,var(--color-surface));max-width:1760px;margin:0 auto;display:grid;gap:16px;color:var(--color-ink);font-size:16px;overflow-wrap:break-word}
 .trace-player p,.trace-player li,.trace-player dd{line-height:1.7}
 .trace-player :where(h2,h3,h4){margin:0;letter-spacing:normal;line-height:1.5}
@@ -57,7 +59,7 @@
 @media(max-width:639px){.trace-steps li{flex-direction:column;gap:2px;text-align:center;font-size:14px;line-height:1.4}.trace-step-name small{display:block}}
 /* E2 (StepBar onPick, the Python player): a step done or the current one is a button over its dot and name; the bar's own
    current step keeps the filled dot (data-at), the step on screen when looking back gets a thin border and tint. */
-.trace-step-pick{display:flex;flex-direction:inherit;align-items:center;gap:inherit;min-width:0;width:100%;min-height:44px;margin:0;padding:2px 4px;border:1px solid transparent;border-radius:10px;background:none;color:inherit;font:inherit;line-height:inherit;text-align:inherit;cursor:pointer;touch-action:manipulation}
+.trace-step-pick{display:flex;flex-direction:inherit;align-items:center;gap:inherit;min-width:0;width:100%;min-height:48px;margin:0;padding:2px 4px;border:1px solid transparent;border-radius:10px;background:none;color:inherit;font:inherit;line-height:inherit;text-align:inherit;cursor:pointer;touch-action:manipulation}
 .trace-step-pick:hover{border-color:var(--color-primary)}
 .trace-steps li[data-at]{color:var(--color-ink)}
 .trace-steps li[data-at] .trace-step-dot{background:var(--color-primary);border-color:var(--color-primary);color:var(--trace-on-primary)}
@@ -143,11 +145,15 @@
 /* The round column never gets narrower than "Round 10" (a percentage alone breaks the word on a narrow working space). */
 .trace-col-round{width:max(16%,58px)}
 .trace-col-head{display:grid;justify-items:center;gap:2px;line-height:1.3}
+/* G2 item 6: Thai heads keep the Thai line height (design.md, never under 1.5); English keeps 1.3. */
+.trace-col-head:lang(th),.trace-table tbody th:lang(th){line-height:1.5}
+/* G2 item 6: code shows each character as typed ("<=" never drawn as one sign by the code font). */
+:is(.trace-player,.py-player) :is(code,pre,kbd,samp,.trace-code-lines,.kit-code-line,.cm-content){font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 .trace-col-head small{font-weight:600;color:var(--color-muted)}
 /* No label under 13 px, Thai under 14 px (brief B12): the table's small words were 11.7 px. */
 .trace-table small{font-size:13px}.trace-table small:lang(th){font-size:14px}
 .trace-col-head code{background:none;border:0;padding:0}
-.trace-table input{width:100%;min-height:44px;font:16px/1.2 var(--font-code);text-align:center;border:1px solid var(--color-muted);border-radius:8px;background:var(--color-surface);color:var(--color-ink);padding:0 2px}
+.trace-table input{width:100%;min-height:48px;font:16px/1.2 var(--font-code);text-align:center;border:1px solid var(--color-muted);border-radius:8px;background:var(--color-surface);color:var(--color-ink);padding:0 2px}
 .trace-table input::placeholder{color:var(--color-muted);opacity:1;font-size:14px}
 .trace-table [data-flag] input{border:3px dashed var(--color-ink)}
 .trace-flag,.trace-yours{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:2px;font-size:14px;font-weight:800;line-height:1.3;margin-top:2px}
@@ -177,7 +183,7 @@
    inputs line up and never narrow while the learner types; a long result wraps inside it. */
 .trace-calc-lines li{display:grid;grid-template-columns:2.5ch minmax(0,1fr) min(14rem,38%);gap:8px;align-items:center;min-width:0}
 .trace-calc-n{font:14px/1 var(--font-code);color:var(--color-muted);text-align:end}
-.trace-calc input{width:100%;min-width:0;min-height:44px;font:16px/1.2 var(--font-code);text-align:start;border:1px solid var(--color-muted);border-radius:8px;background:var(--color-surface);color:var(--color-ink);padding:0 8px}
+.trace-calc input{width:100%;min-width:0;min-height:48px;font:16px/1.2 var(--font-code);text-align:start;border:1px solid var(--color-muted);border-radius:8px;background:var(--color-surface);color:var(--color-ink);padding:0 8px}
 .trace-calc-out{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;min-width:0;font-weight:700;line-height:1.4;color:var(--color-ink)}
 /* A value breaks only when it is longer than the column (a 60-digit product). */
 .trace-calc-out>[translate]{font-family:var(--font-code);overflow-wrap:anywhere}
@@ -436,7 +442,7 @@
 .trace-narration{font-weight:700}
 .trace-pause,.trace-quiz-done{font-weight:600}
 .trace-quiz{display:grid;gap:8px;padding:12px;border:2px dashed var(--color-primary);border-radius:var(--radius-control)}
-.trace-quiz input{width:8em;min-height:44px;font:18px/1.2 var(--font-code);text-align:center;border:2px solid var(--color-ink);border-radius:10px;background:var(--color-surface);color:var(--color-ink)}
+.trace-quiz input{width:8em;min-height:48px;font:18px/1.2 var(--font-code);text-align:center;border:2px solid var(--color-ink);border-radius:10px;background:var(--color-surface);color:var(--color-ink)}
 .trace-quiz label{font-weight:800}
 .trace-computer summary{display:list-item;padding:10px 0;line-height:24px;font-weight:800;cursor:pointer}
 .trace-computer caption{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -526,7 +532,7 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-stage-lines{list-style:none;margin:0;padding:0;display:grid;gap:6px;min-width:0}
 .trace-stage-lines>li{display:grid;grid-template-columns:minmax(0,1fr);gap:4px;padding:4px;border-radius:12px;min-width:0}
 .trace-stage-lines>li[data-now]{background:var(--color-primary-soft);outline:2px solid var(--color-primary)}
-.trace-player .trace-stage-line{display:flex;align-items:center;gap:8px;min-height:44px;min-width:0;width:100%;padding:6px 8px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface);color:var(--color-ink);text-align:start;font:inherit;cursor:pointer}
+.trace-player .trace-stage-line{display:flex;align-items:center;gap:8px;min-height:48px;min-width:0;width:100%;padding:6px 8px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface);color:var(--color-ink);text-align:start;font:inherit;cursor:pointer}
 .trace-player .trace-stage-line:disabled{cursor:default;opacity:1}
 .trace-player .trace-stage-line:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
 .trace-stage-line code{font-size:15px;overflow-wrap:anywhere;min-width:0}
@@ -554,7 +560,7 @@ details.trace-computer,.trace-worked{min-width:0}
 /* On a phone the help can take two lines: keep both, so changing box never moves the table. */
 @media(max-width:759px){.trace-stage-why{min-height:3.5em;min-height:2lh}}
 .trace-stage-why[data-shown]{visibility:visible}
-.trace-player .trace-stage-from{min-height:44px;padding:4px 10px;border:1px dashed var(--color-primary);border-radius:10px;background:var(--color-surface);color:var(--color-primary);font:inherit;font-weight:700;cursor:pointer;text-align:start}
+.trace-player .trace-stage-from{min-height:48px;padding:4px 10px;border:1px dashed var(--color-primary);border-radius:10px;background:var(--color-surface);color:var(--color-primary);font:inherit;font-weight:700;cursor:pointer;text-align:start}
 .trace-player .trace-stage-from:focus-visible{outline:3px solid var(--color-primary);outline-offset:2px}
 .trace-stage-when{color:var(--color-muted);font-weight:700}
 .trace-stage-check{margin:0;padding-top:8px;border-top:1px dashed var(--color-border)}
@@ -583,7 +589,7 @@ details.trace-computer,.trace-worked{min-width:0}
   .trace-stage>.trace-help:first-of-type{display:none}
   .trace-stage-lines{display:flex;flex-wrap:wrap;gap:6px}
   .trace-stage-lines>li:not([data-now]){padding:0}
-  .trace-stage-lines>li:not([data-now]) .trace-stage-line{min-width:44px;width:auto;justify-content:center;padding:6px 10px}
+  .trace-stage-lines>li:not([data-now]) .trace-stage-line{min-width:48px;width:auto;justify-content:center;padding:6px 10px}
   .trace-stage-lines>li:not([data-now]) .trace-stage-line>code,.trace-stage-lines>li:not([data-now]) .trace-stage-effect{display:none}
   .trace-stage-lines>li:not([data-now]) .trace-stage-to{display:inline}
   /* The strip's numbers go on their own line under the code, so a long for line never strands a dot. */
@@ -601,7 +607,7 @@ details.trace-computer,.trace-worked{min-width:0}
    (the slime of the chosen cell, its change, a thrown number, the leader on the path), never with reduced motion; every
    mark keeps its word. */
 .trace-stage-tabs{display:flex;gap:8px;flex-wrap:wrap}
-.trace-player .trace-stage-tabs button{min-height:44px;min-width:96px;padding:6px 14px;border-radius:12px;border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-ink);font:inherit;font-weight:800;cursor:pointer}
+.trace-player .trace-stage-tabs button{min-height:48px;min-width:96px;padding:6px 14px;border-radius:12px;border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-ink);font:inherit;font-weight:800;cursor:pointer}
 .trace-player .trace-stage-tabs button[aria-pressed=true]{background:var(--color-primary);border-color:var(--color-primary);color:var(--trace-on-primary)}
 .trace-stage-panes{display:grid;gap:12px;min-width:0}
 .trace-stage-panes[data-pane=clear]>.trace-game,.trace-stage-panes[data-pane=game]>.trace-stage-clear{display:none}
@@ -620,7 +626,7 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-game-round{font:800 14px var(--font-code);color:#f6c35b;border:1px solid #f6c35b;border-radius:999px;padding:1px 10px}
 .trace-game-check{margin-inline-start:auto;display:block;min-width:0;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;text-align:end;font-variant-numeric:tabular-nums;font:700 14px var(--font-code);color:#c3cbe0}
 .trace-game-scene{display:grid;grid-template-columns:repeat(var(--trace-slots),minmax(0,1fr));gap:4px;align-items:end;min-height:150px;padding:34px 4px 6px;border-radius:12px;background:#182036;box-shadow:inset 0 -18px 0 #1e2740}
-.trace-player .trace-game-slot{position:relative;display:grid;justify-items:center;align-content:end;gap:2px;min-width:0;min-height:44px;padding:0;border:0;border-radius:12px;background:none;color:inherit;font:inherit;cursor:pointer}
+.trace-player .trace-game-slot{position:relative;display:grid;justify-items:center;align-content:end;gap:2px;min-width:48px;min-height:48px;padding:0;border:0;border-radius:12px;background:none;color:inherit;font:inherit;cursor:pointer}
 .trace-player .trace-game-slot:disabled{cursor:default}
 .trace-player .trace-game .trace-game-tag{font:800 17px var(--font-code);padding:0 8px;border-radius:8px;background:#0d1424;border:1px solid #3a4768;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 .trace-player .trace-game .trace-game-slot[data-target] .trace-game-tag{border:2px dashed #4fd1c5;color:#4fd1c5}
@@ -665,9 +671,9 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-jump-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .trace-jump-row label{display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
 .trace-jump-pick{display:inline-flex;flex-wrap:wrap;gap:6px}
-.trace-player .trace-jump-btn{min-height:44px;min-width:44px;padding:4px 10px;border-radius:10px;border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-ink);font:inherit;font-weight:700;cursor:pointer}
+.trace-player .trace-jump-btn{min-height:48px;min-width:48px;padding:4px 10px;border-radius:10px;border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-ink);font:inherit;font-weight:700;cursor:pointer}
 .trace-player .trace-jump-btn[aria-pressed=true]{border:2px solid var(--color-primary);background:var(--color-primary-soft)}
-.trace-jump-input{min-height:44px;inline-size:6.5em;padding:4px 8px;border-radius:10px;border:1px solid var(--color-muted);font:700 17px var(--font-code)}
+.trace-jump-input{min-height:48px;inline-size:6.5em;padding:4px 8px;border-radius:10px;border:1px solid var(--color-muted);font:700 17px var(--font-code)}
 .trace-jump-rule{font-weight:700}
 .trace-jump-from{color:var(--color-muted);font-weight:600}
 .trace-jump-sum code{font-weight:800;padding:2px 8px;border-radius:8px;background:var(--color-background);border:1px solid var(--color-border)}
@@ -710,7 +716,7 @@ details.trace-computer,.trace-worked{min-width:0}
 /* A1 (30 Oct): the tabs are the new look's segmented switch (newLook.css .device-segmented): the open tab is the surface
    with a 2 px primary edge, primary and bold, so it never depends on colour alone. */
 .trace-tools-bar{display:flex;gap:4px;padding:4px;border-radius:16px;background:var(--color-tab-track,#f1ece4)}
-.trace-player .trace-tools-bar .trace-tool{flex:1 1 0;flex-direction:column;min-width:44px;min-height:44px;padding:4px 2px;gap:2px;border:2px solid transparent;border-radius:12px;background:none;box-shadow:none;color:var(--color-ink);font-size:13px;line-height:1.2;font-weight:600;text-align:center}
+.trace-player .trace-tools-bar .trace-tool{flex:1 1 0;flex-direction:column;min-width:48px;min-height:48px;padding:4px 2px;gap:2px;border:2px solid transparent;border-radius:12px;background:none;box-shadow:none;color:var(--color-ink);font-size:13px;line-height:1.2;font-weight:600;text-align:center}
 .trace-player .trace-tools-bar .trace-tool:lang(th){font-size:14px}
 .trace-player .trace-tools-bar .trace-tool:hover{background:color-mix(in srgb,var(--color-surface) 55%,transparent)}
 .trace-player .trace-tools-bar .trace-tool[aria-selected=true]{background:var(--color-surface);border-color:var(--color-primary);color:var(--color-primary);font-weight:800}
@@ -789,7 +795,7 @@ details.trace-computer,.trace-worked{min-width:0}
 .trace-player .trace-stage{height:104px;overflow:hidden;align-content:start}
 .trace-player .trace-stage-panes,.trace-player .trace-stage-clear{min-width:0}
 .trace-player .trace-stage-lines>li{grid-template-columns:minmax(0,1fr);gap:2px;padding:2px;outline-width:1px}
-.trace-player .trace-stage-line{min-height:40px;padding:4px 8px}
+.trace-player .trace-stage-line{min-height:48px;padding:4px 8px}
 .trace-player .trace-stage-line code{text-wrap-mode:nowrap;overflow-wrap:normal}
 .trace-player .trace-stage-effect{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;min-height:44px}
 .trace-player .trace-stage-lines>li .trace-stage-mark-word{position:static;width:auto;height:auto;margin:0;overflow:visible;clip-path:none}
@@ -971,7 +977,7 @@ html[data-lite] .trace-game-scene[data-spot] .trace-game-slot:not([data-target])
    44 px stones (the one round tracker), a plain dashed next stone, the fog with Mok at its edge, the goal at the far end. */
 .scene-track{position:relative;flex:none;display:flex;align-items:flex-end;gap:6px;padding:26px 8px 6px;min-height:76px}
 .scene-earlier{align-self:center;padding:0 2px;font:700 16px var(--font-code);color:#4a5570}
-.trace-player .scene-stone{position:relative;z-index:0;flex:none;display:grid;place-items:end center;width:44px;height:44px;padding:0 0 3px;border:0;border-radius:12px;background:none;color:#1b2440;font:700 14px var(--font-code);cursor:pointer}
+.trace-player .scene-stone{position:relative;z-index:0;flex:none;display:grid;place-items:end center;width:48px;height:48px;padding:0 0 3px;border:0;border-radius:12px;background:none;color:#1b2440;font:700 14px var(--font-code);cursor:pointer}
 .scene-stone::before{content:"";position:absolute;z-index:-1;left:4px;right:4px;bottom:0;height:22px;border-radius:50%;background:#e8e2d4;border:2px solid #b9ad93;box-sizing:border-box}
 .scene-stone[data-state=walked]::before{background:#bfe8c6;border-color:#3f9d55}
 .scene-stone[data-state=look]::before{background:#fff4e5;border:2px dashed #b45309}
@@ -992,7 +998,7 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
 .scene-grid{display:flex;flex-direction:column;gap:6px}
 .scene-bed{display:flex;flex-wrap:wrap;align-items:center;gap:4px}
 .scene-bed-key{min-width:2.5em;font:700 14px var(--font-code);color:#1b2440}
-.trace-player .scene-plot{display:grid;place-items:center;min-width:44px;min-height:44px;border-radius:12px;border:2px solid #b9ad93;background:#efe6d2;color:#1b2440;cursor:pointer}
+.trace-player .scene-plot{display:grid;place-items:center;min-width:48px;min-height:48px;border-radius:12px;border:2px solid #b9ad93;background:#efe6d2;color:#1b2440;cursor:pointer}
 .scene-plot[data-state=walked]{border-color:#3f9d55;background:#dff3e2}
 .scene-plot[data-state=look]{border-style:dashed;border-color:#b45309;background:#fff4e5}
 .scene-plot[data-next]{border-style:dashed;border-color:#8c8576;background:none}
@@ -1001,7 +1007,7 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
 .scene-pointer{display:flex;flex-wrap:wrap;gap:4px}
 .scene-pointer-stop{border:3px solid transparent;border-radius:10px}
 .scene-pointer-stop[data-lit]{border-color:#b45309}
-.trace-player .scene-holder{display:grid;justify-items:center;align-content:end;gap:2px;min-width:44px;min-height:44px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
+.trace-player .scene-holder{display:grid;justify-items:center;align-content:end;gap:2px;min-width:48px;min-height:48px;padding:0;border:0;background:none;color:inherit;cursor:pointer}
 .trace-player .scene-holder:disabled{cursor:default}
 .scene-holder-art{line-height:0;transform:scale(calc(.8 + .5 * var(--size,.5)));transform-origin:50% 100%}
 .scene-holder-tag{font:800 15px var(--font-code);color:#1b2440}
@@ -1070,9 +1076,9 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
   .trace-player[data-wide] .trace-panel .trace-answer-story{display:none}
   .trace-player[data-wide] .trace-panel .trace-answer-tools{flex-wrap:nowrap;gap:10px;font-size:13px}
   .trace-player[data-wide] .trace-panel .trace-answer-tools:lang(th){font-size:14px}
-  .trace-player[data-wide] .trace-panel .trace-answer-tools>*{min-height:32px}
+  .trace-player[data-wide] .trace-panel .trace-answer-tools>*{min-height:48px}
   .trace-player[data-wide] .trace-panel .trace-answer-tools .trace-marking summary{padding:4px 0}
-  .trace-player[data-wide] .trace-panel .trace-predict .trace-btn{min-height:36px;padding:4px 6px;font-size:14px}
+  .trace-player[data-wide] .trace-panel .trace-predict .trace-btn{min-height:48px;padding:4px 6px;font-size:14px}
   .trace-player[data-wide] .trace-panel .trace-predict>p:not(.trace-help){font-size:14px;line-height:1.4}
 }
 @media (max-height:820px){
@@ -1095,7 +1101,7 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
   .trace-player[data-phone][data-entry] .trace-tools{display:none}
 }
 /* "Run my answers": the button at the end of the game's top bar; the round on show lights in the table with a ▸. */
-.trace-player .trace-game-top .trace-run{margin-inline-start:auto;min-height:44px;padding:4px 12px;font-size:14px}
+.trace-player .trace-game-top .trace-run{margin-inline-start:auto;min-height:48px;padding:4px 12px;font-size:14px}
 .trace-game-top .trace-game-check+.trace-run{margin-inline-start:8px}
 .trace-run-label{display:inline-grid}.trace-run-label>span{grid-area:1/1}.trace-run-label>span:not([data-on]){visibility:hidden}
 .trace-table tr[data-running]>*{background:color-mix(in srgb,#f6c35b 26%,var(--color-surface,#fff))}
@@ -1129,7 +1135,7 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
 .garden-tower{position:absolute;right:10px;bottom:0}
 .garden-lanterns{position:absolute;right:46px;bottom:6px;display:flex;gap:10px}
 .garden-packets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.trace-player .garden-packet{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:4px 10px;border:1px solid #cbbfae;border-top:6px solid var(--band,#8c8576);border-radius:10px;background:#fffaf0;color:#1b2440;cursor:pointer}
+.trace-player .garden-packet{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:48px;min-width:48px;padding:4px 10px;border:1px solid #cbbfae;border-top:6px solid var(--band,#8c8576);border-radius:10px;background:#fffaf0;color:#1b2440;cursor:pointer}
 .trace-player .garden-packet:disabled{cursor:default}
 .trace-player .garden-packet[data-target]{border-left:2px dashed #1b2440;border-right:2px dashed #1b2440;border-bottom:2px dashed #1b2440}
 .trace-player .garden-packet[data-mood=fits]{border-left-color:#2f7d45;border-right-color:#2f7d45;border-bottom-color:#2f7d45;border-left-style:solid;border-right-style:solid;border-bottom-style:solid}
@@ -1143,7 +1149,7 @@ html[data-lite] .scene-fog{background:none;border-left:2px dashed #8c8576;border
 .trace-player .trace-game .garden-stake{flex:none;min-width:4.5em;padding:2px 6px;border:1px solid #8a6440;border-radius:6px;background:#fff7e6;color:#1b2440;font:700 14px var(--font-code);text-align:center}
 .garden-furrow{flex:1 1 auto;display:flex;align-items:flex-end;gap:6px;min-width:0;min-height:52px;padding:6px 7px;border:2px solid #8a6440;border-radius:8px;background:#b5875a;overflow-x:auto;overscroll-behavior-x:contain}
 .garden-bed[data-next] .garden-furrow{border-style:dashed;background:#c79a6b}
-.trace-player .garden-plot{display:grid;justify-items:center;align-content:end;gap:1px;min-width:44px;min-height:48px;padding:0 2px 2px;border:2px solid transparent;border-radius:8px;background:none;color:#1b2440;cursor:pointer}
+.trace-player .garden-plot{display:grid;justify-items:center;align-content:end;gap:1px;min-width:48px;min-height:48px;padding:0 2px 2px;border:2px solid transparent;border-radius:8px;background:none;color:#1b2440;cursor:pointer}
 .trace-player .garden-plot[data-now]{border-color:#1b2440;background:#d9b48a}
 .trace-player .garden-plot[data-next]{border:2px dashed #5b4026}
 .trace-player .garden-plot[data-next][data-now]{border:2px solid #1b2440}
@@ -1185,7 +1191,7 @@ html[data-lite] .garden-fog{background:none;border-left:2px dashed #8c8576}
 /* The variable tags the letter train uses (TrainScene; GPT's S9 restyles the train): kept as they were. */
 .trace-game .trace-garden-tag:focus-visible{outline:3px solid #1b2440;outline-offset:2px}
 .trace-garden-tags{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
-.trace-player .trace-garden-tag{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:44px;min-width:44px;padding:4px 10px;border-radius:12px;border:1px solid #3a4768;background:#0d1424;color:#e8ecf7;font:inherit;cursor:pointer}
+.trace-player .trace-garden-tag{position:relative;display:inline-flex;align-items:center;gap:6px;min-height:48px;min-width:48px;padding:4px 10px;border-radius:12px;border:1px solid #3a4768;background:#0d1424;color:#e8ecf7;font:inherit;cursor:pointer}
 .trace-player .trace-garden-tag:disabled{cursor:default}
 .trace-player .trace-garden-tag[data-target]{border:2px dashed #4fd1c5}
 .trace-player .trace-garden-tag[data-mood=fits]{border-style:solid;border-color:#7ee2a0}
@@ -1330,7 +1336,7 @@ html[data-lite] .garden-firefly{box-shadow:none}
 }
 .garden-anchor{position:absolute;transform:translate(-50%,-50%)}
 /* Square 44 px hit areas centred on their 3D plots (spaced so neighbours never meet); the child's tag sits beside, not under. */
-.trace-player .garden-overlay .garden-plot{width:44px;min-width:44px;height:44px;min-height:44px;padding:0;background:none;border-color:transparent;border-radius:50%}
+.trace-player .garden-overlay .garden-plot{width:48px;min-width:48px;height:48px;min-height:48px;padding:0;background:none;border-color:transparent;border-radius:50%}
 .trace-player .trace-game .garden-overlay .garden-plot>.garden-tag{position:absolute;left:calc(100% - 4px);top:50%;transform:translateY(-50%)}
 /* A stake stands at its bed's left end: its right edge on the anchor, so stakes never stack over the plots. */
 .garden-overlay .garden-stake[data-edge]{transform:translate(4px,-50%)}
@@ -1524,3 +1530,5 @@ html[data-lite] .garden-firefly{box-shadow:none}
 :root[data-theme=dark] .trace-runlog-lines>li[data-mark=look]{border-color:#fb923c;background:color-mix(in srgb,#f97316 18%,var(--color-surface))}
 :root[data-theme=dark] .trace-runlog-lines>li[data-mark=fits] .trace-runlog-mark{color:#86efac}
 :root[data-theme=dark] .trace-runlog-lines>li[data-mark=look] .trace-runlog-mark{color:#fdba74}
+/* G2 item 6 (final shots-r3): the Thai tool tabs and round chip keep the Thai line height (were 1.2, phones 1.15). */
+.trace-player .trace-tools-bar .trace-tool:lang(th):lang(th),.trace-player .trace-game-round:lang(th){line-height:1.4}

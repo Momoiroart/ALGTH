@@ -61,13 +61,13 @@ html[data-lesson-layout=revise] .py-player[data-layout]:has(.py-task-card) .py-h
    from 768 two columns, the chip, Look here, the goal and Done when on the left, the steps on the right, so it stays near
    the brief's 200 / 160 / 140 px. The goal is the largest text in the work (brief 5). Why opens over the page. */
 html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card{gap:8px;padding:12px 16px}
-html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card .pc-look{min-height:44px}
+html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card .pc-look{min-height:48px}
 html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-goal{max-width:none;font-size:20px;font-weight:800;line-height:1.35;text-wrap:pretty}
 html[data-lesson-layout=revise][lang=th] .py-player[data-layout] .py-task-card-goal{font-weight:700;line-height:1.45}
 html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-steps{gap:4px;max-width:none}
 html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-open{display:none}
 html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-why{position:relative}
-html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-why>summary{min-height:44px}
+html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-why>summary{min-height:48px}
 html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card-why>p{position:absolute;top:100%;inset-inline-end:0;z-index:6;width:min(44ch,80vw);padding:12px 16px;border:1px solid var(--color-border);border-radius:12px;background:var(--color-surface);box-shadow:0 8px 24px rgb(31 27 46 / .14)}
 @media (min-width:768px){
   html[data-lesson-layout=revise] .py-player[data-layout] .py-task-card{grid-template-columns:minmax(0,11fr) minmax(0,10fr);grid-template-areas:"top steps" "goal steps" "done why";align-items:start;column-gap:24px}
@@ -156,7 +156,7 @@ html[data-lesson-layout=revise] .py-player[data-layout][data-kind]:not([data-don
 html[data-lesson-layout=revise] .py-player[data-layout][data-blocks]:not([data-done]) .py-tray[data-side]:not([data-folded])>.py-verdict{border-width:2px;border-radius:16px;box-shadow:0 8px 24px rgb(31 27 46 / .14)}
 html[data-lesson-layout=revise] .py-player[data-layout][data-kind]:not([data-done]) .py-tray[data-place=side] .py-verdict-line{padding-inline-end:52px}
 html[data-lesson-layout=revise] .py-player[data-layout][data-kind]:not([data-done]) .py-tray[data-plain][data-place=side]:not([data-folded]){padding:16px;box-shadow:0 8px 24px rgb(31 27 46 / .14)}
-html[data-lesson-layout=revise] .py-player[data-layout][data-kind]:not([data-done]) .py-tray[data-place=side]:not([data-folded]) .py-tray-toggle{top:12px;right:12px;left:auto;width:44px;height:44px;min-height:44px;border-width:2px;border-radius:12px;box-shadow:none}
+html[data-lesson-layout=revise] .py-player[data-layout][data-kind]:not([data-done]) .py-tray[data-place=side]:not([data-folded]) .py-tray-toggle{top:12px;right:12px;left:auto;width:48px;height:48px;min-height:48px;border-width:2px;border-radius:12px;box-shadow:none}
 html[data-lesson-layout=revise] .py-player[data-layout][data-kind]:not([data-done]) .py-tray[data-place=side][data-folded]{width:min(340px,var(--tray-w))}
 html[data-lesson-layout=revise] .py-player[data-layout][data-kind]:not([data-done]) .py-tray[data-place=side][data-folded] .py-tray-toggle{flex-direction:row;align-items:center;justify-content:flex-start;gap:8px;min-height:48px;padding:0 12px;border-radius:12px;box-shadow:0 8px 24px rgb(31 27 46 / .14)}
 html[data-lesson-layout=revise] .py-player[data-layout][data-kind]:not([data-done]) .py-tray[data-place=side][data-folded] .py-tray-toggle>span:not(.py-tray-sr){writing-mode:horizontal-tb}

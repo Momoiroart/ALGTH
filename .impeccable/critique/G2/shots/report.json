@@ -1,0 +1,3542 @@
+{
+  "report": [
+    {
+      "view": "posn-py en-3840tv",
+      "file": "posn-py-en-3840tv.png",
+      "lesson": "POSN Python (posn-py1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 9,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 577,
+        "h": 340
+      },
+      "small": [
+        {
+          "t": 825,
+          "b": 838,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 825,
+          "b": 838,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 825,
+          "b": 838,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 825,
+          "b": 838,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 14.4,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-sc en-3840tv",
+      "file": "hkico-sc-en-3840tv.png",
+      "lesson": "HKICO Scratch (hkico-sc1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 8,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 488,
+        "h": 340
+      },
+      "small": [],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 12,
+      "cut": [
+        "x posi… = 70",
+        "Boxes"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-py en-3840tv",
+      "file": "hkico-py-en-3840tv.png",
+      "lesson": "HKICO Python (hkico-py1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 7,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 577,
+        "h": 340
+      },
+      "small": [
+        {
+          "t": 702,
+          "b": 715,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 702,
+          "b": 715,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 702,
+          "b": 715,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 770,
+          "b": 783,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 770,
+          "b": 783,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 16,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-trace en-3840tv",
+      "file": "posn-trace-en-3840tv.png",
+      "lesson": "POSN C Trace (posn-2560-q1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": false,
+      "hasFaceCard": false,
+      "faceMood": null,
+      "faceTicks": 0,
+      "hasFocusToggle": false,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 958,
+        "h": 552
+      },
+      "small": [
+        {
+          "t": 87,
+          "b": 88,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": 624,
+          "b": 664,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 733,
+          "b": 773,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 826,
+          "b": 866,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 919,
+          "b": 959,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 471,
+          "b": 515,
+          "w": 29,
+          "h": 44
+        },
+        {
+          "t": 471,
+          "b": 515,
+          "w": 27,
+          "h": 44
+        },
+        {
+          "t": 471,
+          "b": 515,
+          "w": 27,
+          "h": 44
+        },
+        {
+          "t": 949,
+          "b": 971,
+          "w": 22,
+          "h": 22
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 13,
+      "cut": [
+        "Skip to the answer box",
+        "Predict",
+        "Try",
+        "Fix",
+        "Explain",
+        "Done",
+        "Working space",
+        "Optional, like the spare space",
+        "Final answer"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-py en-2560",
+      "file": "posn-py-en-2560.png",
+      "lesson": "POSN Python (posn-py1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 9,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 780,
+        "h": 340
+      },
+      "small": [
+        {
+          "t": 803,
+          "b": 816,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 803,
+          "b": 816,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 803,
+          "b": 816,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 803,
+          "b": 816,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 14.4,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-sc en-2560",
+      "file": "hkico-sc-en-2560.png",
+      "lesson": "HKICO Scratch (hkico-sc1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 8,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 660,
+        "h": 340
+      },
+      "small": [],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 12,
+      "cut": [
+        "x posi… = 100",
+        "Boxes"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-py en-2560",
+      "file": "hkico-py-en-2560.png",
+      "lesson": "HKICO Python (hkico-py1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 7,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 780,
+        "h": 340
+      },
+      "small": [
+        {
+          "t": 702,
+          "b": 715,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 702,
+          "b": 715,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 702,
+          "b": 715,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 770,
+          "b": 783,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 770,
+          "b": 783,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 16,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-trace en-2560",
+      "file": "posn-trace-en-2560.png",
+      "lesson": "POSN C Trace (posn-2560-q1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": false,
+      "hasFaceCard": false,
+      "faceMood": null,
+      "faceTicks": 0,
+      "hasFocusToggle": false,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 958,
+        "h": 782
+      },
+      "small": [
+        {
+          "t": 87,
+          "b": 88,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": 624,
+          "b": 664,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 733,
+          "b": 773,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 826,
+          "b": 866,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 919,
+          "b": 959,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 571,
+          "b": 615,
+          "w": 29,
+          "h": 44
+        },
+        {
+          "t": 571,
+          "b": 615,
+          "w": 27,
+          "h": 44
+        },
+        {
+          "t": 571,
+          "b": 615,
+          "w": 27,
+          "h": 44
+        },
+        {
+          "t": 1309,
+          "b": 1331,
+          "w": 22,
+          "h": 22
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 13,
+      "cut": [
+        "Skip to the answer box",
+        "Predict",
+        "Try",
+        "Fix",
+        "Explain",
+        "Done",
+        "Working space",
+        "Optional, like the spare space",
+        "Final answer"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-py en-1920",
+      "file": "posn-py-en-1920.png",
+      "lesson": "POSN Python (posn-py1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 9,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 577,
+        "h": 340
+      },
+      "small": [
+        {
+          "t": 825,
+          "b": 838,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 825,
+          "b": 838,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 825,
+          "b": 838,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 825,
+          "b": 838,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 14.4,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-sc en-1920",
+      "file": "hkico-sc-en-1920.png",
+      "lesson": "HKICO Scratch (hkico-sc1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 8,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 488,
+        "h": 340
+      },
+      "small": [],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 12,
+      "cut": [
+        "x posi… = 100",
+        "Boxes"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-py en-1920",
+      "file": "hkico-py-en-1920.png",
+      "lesson": "HKICO Python (hkico-py1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 7,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 577,
+        "h": 340
+      },
+      "small": [
+        {
+          "t": 702,
+          "b": 715,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 702,
+          "b": 715,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 702,
+          "b": 715,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 770,
+          "b": 783,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 770,
+          "b": 783,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 16,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-trace en-1920",
+      "file": "posn-trace-en-1920.png",
+      "lesson": "POSN C Trace (posn-2560-q1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": false,
+      "hasFaceCard": false,
+      "faceMood": null,
+      "faceTicks": 0,
+      "hasFocusToggle": false,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 958,
+        "h": 552
+      },
+      "small": [
+        {
+          "t": 87,
+          "b": 88,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": 624,
+          "b": 664,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 733,
+          "b": 773,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 826,
+          "b": 866,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 919,
+          "b": 959,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 471,
+          "b": 515,
+          "w": 29,
+          "h": 44
+        },
+        {
+          "t": 471,
+          "b": 515,
+          "w": 27,
+          "h": 44
+        },
+        {
+          "t": 471,
+          "b": 515,
+          "w": 27,
+          "h": 44
+        },
+        {
+          "t": 949,
+          "b": 971,
+          "w": 22,
+          "h": 22
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 13,
+      "cut": [
+        "Skip to the answer box",
+        "Predict",
+        "Try",
+        "Fix",
+        "Explain",
+        "Done",
+        "Working space",
+        "Optional, like the spare space",
+        "Final answer"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-py en-1440",
+      "file": "posn-py-en-1440.png",
+      "lesson": "POSN Python (posn-py1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 9,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 425,
+        "h": 340
+      },
+      "small": [
+        {
+          "t": 856,
+          "b": 869,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 856,
+          "b": 869,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 856,
+          "b": 869,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 912,
+          "b": 925,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 14.4,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-py-focus en-1440",
+      "file": "posn-py-focus-en-1440.png",
+      "lesson": "POSN Python (posn-py1-l1) (Focused)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": false,
+      "faceMood": null,
+      "faceTicks": 0,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": null,
+      "small": [
+        {
+          "t": 778,
+          "b": 791,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 778,
+          "b": 791,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 778,
+          "b": 791,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 778,
+          "b": 791,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 14.4,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-sc en-1440",
+      "file": "hkico-sc-en-1440.png",
+      "lesson": "HKICO Scratch (hkico-sc1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 8,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 359,
+        "h": 296
+      },
+      "small": [],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 12,
+      "cut": [
+        "x posi… = 100",
+        "Boxes"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-py en-1440",
+      "file": "hkico-py-en-1440.png",
+      "lesson": "HKICO Python (hkico-py1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 7,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 425,
+        "h": 340
+      },
+      "small": [
+        {
+          "t": 722,
+          "b": 735,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 722,
+          "b": 735,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 722,
+          "b": 735,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 778,
+          "b": 791,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 778,
+          "b": 791,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 15,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-trace en-1440",
+      "file": "posn-trace-en-1440.png",
+      "lesson": "POSN C Trace (posn-2560-q1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": false,
+      "hasFaceCard": false,
+      "faceMood": null,
+      "faceTicks": 0,
+      "hasFocusToggle": false,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 715,
+        "h": 523
+      },
+      "small": [
+        {
+          "t": 87,
+          "b": 88,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": 664,
+          "b": 704,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 773,
+          "b": 813,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 866,
+          "b": 906,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 959,
+          "b": 999,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 504,
+          "b": 548,
+          "w": 29,
+          "h": 44
+        },
+        {
+          "t": 504,
+          "b": 548,
+          "w": 27,
+          "h": 44
+        },
+        {
+          "t": 504,
+          "b": 548,
+          "w": 27,
+          "h": 44
+        },
+        {
+          "t": 311,
+          "b": 347,
+          "w": 96,
+          "h": 36
+        },
+        {
+          "t": 775,
+          "b": 797,
+          "w": 22,
+          "h": 22
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 13,
+      "cut": [
+        "Skip to the answer box",
+        "Predict",
+        "Try",
+        "Fix",
+        "Explain",
+        "Done",
+        "Working space",
+        "Optional, like the spare space",
+        "Final answer"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-py en-1366",
+      "file": "posn-py-en-1366.png",
+      "lesson": "POSN Python (posn-py1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 9,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 401,
+        "h": 340
+      },
+      "small": [
+        {
+          "t": 706,
+          "b": 719,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 706,
+          "b": 719,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 762,
+          "b": 775,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 762,
+          "b": 775,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 14.4,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-sc en-1366",
+      "file": "hkico-sc-en-1366.png",
+      "lesson": "HKICO Scratch (hkico-sc1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 8,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 339,
+        "h": 240
+      },
+      "small": [],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 12,
+      "cut": [
+        "Go back one step",
+        "x posi… = 100",
+        "Boxes"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-py en-1366",
+      "file": "hkico-py-en-1366.png",
+      "lesson": "HKICO Python (hkico-py1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 7,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 401,
+        "h": 261
+      },
+      "small": [
+        {
+          "t": 585,
+          "b": 598,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 585,
+          "b": 598,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 585,
+          "b": 598,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 641,
+          "b": 654,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 641,
+          "b": 654,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 15,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-trace en-1366",
+      "file": "posn-trace-en-1366.png",
+      "lesson": "POSN C Trace (posn-2560-q1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": false,
+      "hasFaceCard": false,
+      "faceMood": null,
+      "faceTicks": 0,
+      "hasFocusToggle": false,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 652,
+        "h": 523
+      },
+      "small": [
+        {
+          "t": 72,
+          "b": 73,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": 637,
+          "b": 677,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 745,
+          "b": 785,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 838,
+          "b": 878,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 931,
+          "b": 971,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 491,
+          "b": 535,
+          "w": 29,
+          "h": 44
+        },
+        {
+          "t": 491,
+          "b": 535,
+          "w": 27,
+          "h": 44
+        },
+        {
+          "t": 491,
+          "b": 535,
+          "w": 27,
+          "h": 44
+        },
+        {
+          "t": 643,
+          "b": 665,
+          "w": 22,
+          "h": 22
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 13,
+      "cut": [
+        "Skip to the answer box",
+        "Predict",
+        "Try",
+        "Fix",
+        "Explain",
+        "Done",
+        "Working space",
+        "Optional, like the spare space",
+        "Final answer",
+        "Write exactly what it prints: "
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-py en-768",
+      "file": "posn-py-en-768.png",
+      "lesson": "POSN Python (posn-py1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 9,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 702,
+        "h": 323
+      },
+      "small": [
+        {
+          "t": 1162,
+          "b": 1175,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1162,
+          "b": 1175,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1162,
+          "b": 1175,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1162,
+          "b": 1175,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 14.4,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-sc en-768",
+      "file": "hkico-sc-en-768.png",
+      "lesson": "HKICO Scratch (hkico-sc1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 8,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 702,
+        "h": 323
+      },
+      "small": [],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 12,
+      "cut": [
+        "Boxes"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-py en-768",
+      "file": "hkico-py-en-768.png",
+      "lesson": "HKICO Python (hkico-py1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 7,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 702,
+        "h": 323
+      },
+      "small": [
+        {
+          "t": 804,
+          "b": 817,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 804,
+          "b": 817,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 860,
+          "b": 873,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 860,
+          "b": 873,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 916,
+          "b": 929,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 15,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-trace en-768",
+      "file": "posn-trace-en-768.png",
+      "lesson": "POSN C Trace (posn-2560-q1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": false,
+      "hasFaceCard": false,
+      "faceMood": null,
+      "faceTicks": 0,
+      "hasFocusToggle": false,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 390,
+        "h": 493
+      },
+      "small": [
+        {
+          "t": 191,
+          "b": 192,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": 1166,
+          "b": 1206,
+          "w": 372,
+          "h": 40
+        },
+        {
+          "t": 2687,
+          "b": 2709,
+          "w": 22,
+          "h": 22
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 13,
+      "cut": [
+        "Skip to the answer box",
+        "What the code doesRound 2"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-py en-390",
+      "file": "posn-py-en-390.png",
+      "lesson": "POSN Python (posn-py1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 9,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 356,
+        "h": 240
+      },
+      "small": [
+        {
+          "t": 1321,
+          "b": 1334,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1321,
+          "b": 1334,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1377,
+          "b": 1390,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1377,
+          "b": 1390,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 14.4,
+      "cut": [
+        "Focus"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-sc en-390",
+      "file": "hkico-sc-en-390.png",
+      "lesson": "HKICO Scratch (hkico-sc1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 8,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 356,
+        "h": 240
+      },
+      "small": [],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 11,
+      "cut": [
+        "Go back one step",
+        "Focus",
+        "Boxes"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-py en-390",
+      "file": "hkico-py-en-390.png",
+      "lesson": "HKICO Python (hkico-py1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 7,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 356,
+        "h": 240
+      },
+      "small": [
+        {
+          "t": 883,
+          "b": 896,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 939,
+          "b": 952,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 995,
+          "b": 1008,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1051,
+          "b": 1064,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1107,
+          "b": 1120,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 15,
+      "cut": [
+        "Focus"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-trace en-390",
+      "file": "posn-trace-en-390.png",
+      "lesson": "POSN C Trace (posn-2560-q1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": false,
+      "hasFaceCard": false,
+      "faceMood": null,
+      "faceTicks": 0,
+      "hasFocusToggle": false,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 348,
+        "h": 497
+      },
+      "small": [
+        {
+          "t": 315,
+          "b": 316,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": 1992,
+          "b": 2032,
+          "w": 330,
+          "h": 40
+        },
+        {
+          "t": 3103,
+          "b": 3125,
+          "w": 22,
+          "h": 22
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 13,
+      "cut": [
+        "Skip to the answer box",
+        "What the code doesRound 2"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-py en-375",
+      "file": "posn-py-en-375.png",
+      "lesson": "POSN Python (posn-py1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 9,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 341,
+        "h": 240
+      },
+      "small": [
+        {
+          "t": 1345,
+          "b": 1358,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1345,
+          "b": 1358,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1401,
+          "b": 1414,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1401,
+          "b": 1414,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 14.4,
+      "cut": [
+        "Focus"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-sc en-375",
+      "file": "hkico-sc-en-375.png",
+      "lesson": "HKICO Scratch (hkico-sc1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 8,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 341,
+        "h": 240
+      },
+      "small": [],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 11,
+      "cut": [
+        "Go back one step",
+        "Focus",
+        "Boxes"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-py en-375",
+      "file": "hkico-py-en-375.png",
+      "lesson": "HKICO Python (hkico-py1-l1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 7,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 341,
+        "h": 240
+      },
+      "small": [
+        {
+          "t": 910,
+          "b": 923,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 966,
+          "b": 979,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1022,
+          "b": 1035,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1078,
+          "b": 1091,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1134,
+          "b": 1147,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 15,
+      "cut": [
+        "Focus"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-trace en-375",
+      "file": "posn-trace-en-375.png",
+      "lesson": "POSN C Trace (posn-2560-q1)",
+      "lang": "en",
+      "overflowX": false,
+      "hasWorkspace": false,
+      "hasFaceCard": false,
+      "faceMood": null,
+      "faceTicks": 0,
+      "hasFocusToggle": false,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 333,
+        "h": 497
+      },
+      "small": [
+        {
+          "t": 315,
+          "b": 316,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": 2019,
+          "b": 2059,
+          "w": 315,
+          "h": 40
+        },
+        {
+          "t": 3130,
+          "b": 3152,
+          "w": 22,
+          "h": 22
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 13,
+      "cut": [
+        "Skip to the answer box",
+        "What the code doesRound 2"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-py th-3840tv",
+      "file": "posn-py-th-3840tv.png",
+      "lesson": "POSN Python (posn-py1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 9,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 577,
+        "h": 340
+      },
+      "small": [
+        {
+          "t": 796,
+          "b": 809,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 796,
+          "b": 809,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 796,
+          "b": 809,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 804,
+          "b": 817,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 14.4,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-sc th-3840tv",
+      "file": "hkico-sc-th-3840tv.png",
+      "lesson": "HKICO Scratch (hkico-sc1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 8,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 488,
+        "h": 340
+      },
+      "small": [],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 12,
+      "cut": [
+        "x posi… = 100",
+        "กล่อง"
+      ],
+      "thaiLow": [
+        "100:1.2",
+        "0:1.2",
+        "-30:1.2",
+        "x position:1.2",
+        "say:1.2",
+        "change x by:1.2",
+        "go to x::1.2",
+        "y::1.2"
+      ]
+    },
+    {
+      "view": "hkico-py th-3840tv",
+      "file": "hkico-py-th-3840tv.png",
+      "lesson": "HKICO Python (hkico-py1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 7,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 577,
+        "h": 340
+      },
+      "small": [
+        {
+          "t": 705,
+          "b": 718,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 705,
+          "b": 718,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 705,
+          "b": 718,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 773,
+          "b": 786,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 773,
+          "b": 786,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 16,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-trace th-3840tv",
+      "file": "posn-trace-th-3840tv.png",
+      "lesson": "POSN C Trace (posn-2560-q1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": false,
+      "hasFaceCard": false,
+      "faceMood": null,
+      "faceTicks": 0,
+      "hasFocusToggle": false,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 958,
+        "h": 552
+      },
+      "small": [
+        {
+          "t": 87,
+          "b": 88,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": 672,
+          "b": 712,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 781,
+          "b": 821,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 874,
+          "b": 914,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 967,
+          "b": 1007,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 471,
+          "b": 515,
+          "w": 29,
+          "h": 44
+        },
+        {
+          "t": 471,
+          "b": 515,
+          "w": 27,
+          "h": 44
+        },
+        {
+          "t": 471,
+          "b": 515,
+          "w": 27,
+          "h": 44
+        },
+        {
+          "t": 949,
+          "b": 971,
+          "w": 22,
+          "h": 22
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 13,
+      "cut": [
+        "ข้ามไปที่ช่องคำตอบ",
+        "ทายก่อน",
+        "ลองทำ",
+        "แก้ไข",
+        "อธิบาย",
+        "เสร็จ",
+        "พื้นที่ทด",
+        "ไม่บังคับ เหมือนพื้นที่ว่างในก",
+        "คำตอบสุดท้าย"
+      ],
+      "thaiLow": [
+        "รอบ 2:1.2",
+        "?:1.2",
+        "x:1.2",
+        "1:1.2",
+        "y:1.2",
+        "0:1.2",
+        "sum:1.2",
+        "x<=10:1.2"
+      ]
+    },
+    {
+      "view": "posn-py th-2560",
+      "file": "posn-py-th-2560.png",
+      "lesson": "POSN Python (posn-py1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 9,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 780,
+        "h": 340
+      },
+      "small": [
+        {
+          "t": 803,
+          "b": 816,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 803,
+          "b": 816,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 803,
+          "b": 816,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 803,
+          "b": 816,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 14.4,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-sc th-2560",
+      "file": "hkico-sc-th-2560.png",
+      "lesson": "HKICO Scratch (hkico-sc1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 8,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 660,
+        "h": 340
+      },
+      "small": [],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 12,
+      "cut": [
+        "x posi… = 100",
+        "กล่อง"
+      ],
+      "thaiLow": [
+        "100:1.2",
+        "0:1.2",
+        "-30:1.2",
+        "x position:1.2",
+        "say:1.2",
+        "change x by:1.2",
+        "go to x::1.2",
+        "y::1.2"
+      ]
+    },
+    {
+      "view": "hkico-py th-2560",
+      "file": "hkico-py-th-2560.png",
+      "lesson": "HKICO Python (hkico-py1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 7,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 780,
+        "h": 340
+      },
+      "small": [
+        {
+          "t": 678,
+          "b": 691,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 678,
+          "b": 691,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 678,
+          "b": 691,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 746,
+          "b": 759,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 746,
+          "b": 759,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 16,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-trace th-2560",
+      "file": "posn-trace-th-2560.png",
+      "lesson": "POSN C Trace (posn-2560-q1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": false,
+      "hasFaceCard": false,
+      "faceMood": null,
+      "faceTicks": 0,
+      "hasFocusToggle": false,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 958,
+        "h": 782
+      },
+      "small": [
+        {
+          "t": 87,
+          "b": 88,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": 672,
+          "b": 712,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 781,
+          "b": 821,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 874,
+          "b": 914,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 967,
+          "b": 1007,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 571,
+          "b": 615,
+          "w": 29,
+          "h": 44
+        },
+        {
+          "t": 571,
+          "b": 615,
+          "w": 27,
+          "h": 44
+        },
+        {
+          "t": 571,
+          "b": 615,
+          "w": 27,
+          "h": 44
+        },
+        {
+          "t": 1309,
+          "b": 1331,
+          "w": 22,
+          "h": 22
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 13,
+      "cut": [
+        "ข้ามไปที่ช่องคำตอบ",
+        "ทายก่อน",
+        "ลองทำ",
+        "แก้ไข",
+        "อธิบาย",
+        "เสร็จ",
+        "พื้นที่ทด",
+        "ไม่บังคับ เหมือนพื้นที่ว่างในก",
+        "คำตอบสุดท้าย"
+      ],
+      "thaiLow": [
+        "รอบ 2:1.2",
+        "?:1.2",
+        "x:1.2",
+        "1:1.2",
+        "y:1.2",
+        "0:1.2",
+        "sum:1.2",
+        "x<=10:1.2"
+      ]
+    },
+    {
+      "view": "posn-py th-1920",
+      "file": "posn-py-th-1920.png",
+      "lesson": "POSN Python (posn-py1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 9,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 577,
+        "h": 340
+      },
+      "small": [
+        {
+          "t": 796,
+          "b": 809,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 796,
+          "b": 809,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 796,
+          "b": 809,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 804,
+          "b": 817,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 14.4,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-sc th-1920",
+      "file": "hkico-sc-th-1920.png",
+      "lesson": "HKICO Scratch (hkico-sc1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 8,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 488,
+        "h": 340
+      },
+      "small": [],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 12,
+      "cut": [
+        "x posi… = 100",
+        "กล่อง"
+      ],
+      "thaiLow": [
+        "100:1.2",
+        "0:1.2",
+        "-30:1.2",
+        "x position:1.2",
+        "say:1.2",
+        "change x by:1.2",
+        "go to x::1.2",
+        "y::1.2"
+      ]
+    },
+    {
+      "view": "hkico-py th-1920",
+      "file": "hkico-py-th-1920.png",
+      "lesson": "HKICO Python (hkico-py1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 7,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 577,
+        "h": 340
+      },
+      "small": [
+        {
+          "t": 705,
+          "b": 718,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 705,
+          "b": 718,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 705,
+          "b": 718,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 773,
+          "b": 786,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 773,
+          "b": 786,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 16,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-trace th-1920",
+      "file": "posn-trace-th-1920.png",
+      "lesson": "POSN C Trace (posn-2560-q1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": false,
+      "hasFaceCard": false,
+      "faceMood": null,
+      "faceTicks": 0,
+      "hasFocusToggle": false,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 958,
+        "h": 552
+      },
+      "small": [
+        {
+          "t": 87,
+          "b": 88,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": 672,
+          "b": 712,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 781,
+          "b": 821,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 874,
+          "b": 914,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 967,
+          "b": 1007,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 471,
+          "b": 515,
+          "w": 29,
+          "h": 44
+        },
+        {
+          "t": 471,
+          "b": 515,
+          "w": 27,
+          "h": 44
+        },
+        {
+          "t": 471,
+          "b": 515,
+          "w": 27,
+          "h": 44
+        },
+        {
+          "t": 949,
+          "b": 971,
+          "w": 22,
+          "h": 22
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 13,
+      "cut": [
+        "ข้ามไปที่ช่องคำตอบ",
+        "ทายก่อน",
+        "ลองทำ",
+        "แก้ไข",
+        "อธิบาย",
+        "เสร็จ",
+        "พื้นที่ทด",
+        "ไม่บังคับ เหมือนพื้นที่ว่างในก",
+        "คำตอบสุดท้าย"
+      ],
+      "thaiLow": [
+        "รอบ 2:1.2",
+        "?:1.2",
+        "x:1.2",
+        "1:1.2",
+        "y:1.2",
+        "0:1.2",
+        "sum:1.2",
+        "x<=10:1.2"
+      ]
+    },
+    {
+      "view": "posn-py th-1440",
+      "file": "posn-py-th-1440.png",
+      "lesson": "POSN Python (posn-py1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 9,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 425,
+        "h": 340
+      },
+      "small": [
+        {
+          "t": 765,
+          "b": 778,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 765,
+          "b": 778,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 765,
+          "b": 778,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 834,
+          "b": 847,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 14.4,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-py-focus th-1440",
+      "file": "posn-py-focus-th-1440.png",
+      "lesson": "POSN Python (posn-py1-l1) (Focused)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": false,
+      "faceMood": null,
+      "faceTicks": 0,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": null,
+      "small": [
+        {
+          "t": 806,
+          "b": 819,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 806,
+          "b": 819,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 806,
+          "b": 819,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 806,
+          "b": 819,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 14.4,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-sc th-1440",
+      "file": "hkico-sc-th-1440.png",
+      "lesson": "HKICO Scratch (hkico-sc1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 8,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 359,
+        "h": 306
+      },
+      "small": [],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 12,
+      "cut": [
+        "x posi… = 70",
+        "กล่อง"
+      ],
+      "thaiLow": [
+        "100:1.2",
+        "0:1.2",
+        "-30:1.2",
+        "x position:1.2",
+        "say:1.2",
+        "change x by:1.2",
+        "go to x::1.2",
+        "y::1.2"
+      ]
+    },
+    {
+      "view": "hkico-py th-1440",
+      "file": "hkico-py-th-1440.png",
+      "lesson": "HKICO Python (hkico-py1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 7,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 425,
+        "h": 340
+      },
+      "small": [
+        {
+          "t": 699,
+          "b": 712,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 699,
+          "b": 712,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 699,
+          "b": 712,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 755,
+          "b": 768,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 755,
+          "b": 768,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 15,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-trace th-1440",
+      "file": "posn-trace-th-1440.png",
+      "lesson": "POSN C Trace (posn-2560-q1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": false,
+      "hasFaceCard": false,
+      "faceMood": null,
+      "faceTicks": 0,
+      "hasFocusToggle": false,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 715,
+        "h": 510
+      },
+      "small": [
+        {
+          "t": 87,
+          "b": 88,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": 672,
+          "b": 712,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 781,
+          "b": 821,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 874,
+          "b": 914,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 967,
+          "b": 1007,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 451,
+          "b": 495,
+          "w": 29,
+          "h": 44
+        },
+        {
+          "t": 451,
+          "b": 495,
+          "w": 27,
+          "h": 44
+        },
+        {
+          "t": 451,
+          "b": 495,
+          "w": 27,
+          "h": 44
+        },
+        {
+          "t": 276,
+          "b": 312,
+          "w": 96,
+          "h": 36
+        },
+        {
+          "t": 775,
+          "b": 797,
+          "w": 22,
+          "h": 22
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 13,
+      "cut": [
+        "ข้ามไปที่ช่องคำตอบ",
+        "ทายก่อน",
+        "ลองทำ",
+        "แก้ไข",
+        "อธิบาย",
+        "เสร็จ",
+        "พื้นที่ทด",
+        "ไม่บังคับ เหมือนพื้นที่ว่างในก",
+        "คำตอบสุดท้าย"
+      ],
+      "thaiLow": [
+        "รอบ 2:1.2",
+        "?:1.2",
+        "x:1.2",
+        "1:1.2",
+        "y:1.2",
+        "0:1.2",
+        "sum:1.2",
+        "x<=10:1.2"
+      ]
+    },
+    {
+      "view": "posn-py th-1366",
+      "file": "posn-py-th-1366.png",
+      "lesson": "POSN Python (posn-py1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 9,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 401,
+        "h": 340
+      },
+      "small": [
+        {
+          "t": 653,
+          "b": 666,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 653,
+          "b": 666,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 709,
+          "b": 722,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 709,
+          "b": 722,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 14.4,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-sc th-1366",
+      "file": "hkico-sc-th-1366.png",
+      "lesson": "HKICO Scratch (hkico-sc1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 8,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 339,
+        "h": 240
+      },
+      "small": [],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 12,
+      "cut": [
+        "ย้อนไปข้อก่อนหน้า",
+        "x posi… = 100",
+        "กล่อง"
+      ],
+      "thaiLow": [
+        "100:1.2",
+        "0:1.2",
+        "-30:1.2",
+        "x position:1.2",
+        "say:1.2",
+        "change x by:1.2",
+        "go to x::1.2",
+        "y::1.2"
+      ]
+    },
+    {
+      "view": "hkico-py th-1366",
+      "file": "hkico-py-th-1366.png",
+      "lesson": "HKICO Python (hkico-py1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 7,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 401,
+        "h": 271
+      },
+      "small": [
+        {
+          "t": 589,
+          "b": 602,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 589,
+          "b": 602,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 589,
+          "b": 602,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 645,
+          "b": 658,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 645,
+          "b": 658,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 15,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-trace th-1366",
+      "file": "posn-trace-th-1366.png",
+      "lesson": "POSN C Trace (posn-2560-q1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": false,
+      "hasFaceCard": false,
+      "faceMood": null,
+      "faceTicks": 0,
+      "hasFocusToggle": false,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 652,
+        "h": 523
+      },
+      "small": [
+        {
+          "t": 72,
+          "b": 73,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": 637,
+          "b": 677,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 745,
+          "b": 785,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 838,
+          "b": 878,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 931,
+          "b": 971,
+          "w": 262,
+          "h": 40
+        },
+        {
+          "t": 491,
+          "b": 535,
+          "w": 29,
+          "h": 44
+        },
+        {
+          "t": 491,
+          "b": 535,
+          "w": 27,
+          "h": 44
+        },
+        {
+          "t": 491,
+          "b": 535,
+          "w": 27,
+          "h": 44
+        },
+        {
+          "t": 301,
+          "b": 337,
+          "w": 93,
+          "h": 36
+        },
+        {
+          "t": 643,
+          "b": 665,
+          "w": 22,
+          "h": 22
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 13,
+      "cut": [
+        "ข้ามไปที่ช่องคำตอบ",
+        "ทายก่อน",
+        "ลองทำ",
+        "แก้ไข",
+        "อธิบาย",
+        "เสร็จ",
+        "พื้นที่ทด",
+        "ไม่บังคับ เหมือนพื้นที่ว่างในก",
+        "คำตอบสุดท้าย",
+        "เขียนให้ตรงกับที่พิมพ์ออกมาทุก"
+      ],
+      "thaiLow": [
+        "รอบ 2:1.2",
+        "?:1.2",
+        "x:1.2",
+        "1:1.2",
+        "y:1.2",
+        "0:1.2",
+        "sum:1.2",
+        "x<=10:1.2"
+      ]
+    },
+    {
+      "view": "posn-py th-768",
+      "file": "posn-py-th-768.png",
+      "lesson": "POSN Python (posn-py1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 9,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 702,
+        "h": 323
+      },
+      "small": [
+        {
+          "t": 1162,
+          "b": 1175,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1162,
+          "b": 1175,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1162,
+          "b": 1175,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1162,
+          "b": 1175,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 14.4,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-sc th-768",
+      "file": "hkico-sc-th-768.png",
+      "lesson": "HKICO Scratch (hkico-sc1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 8,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 702,
+        "h": 323
+      },
+      "small": [],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 12,
+      "cut": [
+        "กล่อง"
+      ],
+      "thaiLow": [
+        "100:1.2",
+        "0:1.2",
+        "-30:1.2",
+        "x position:1.2",
+        "say:1.2",
+        "change x by:1.2",
+        "go to x::1.2",
+        "y::1.2"
+      ]
+    },
+    {
+      "view": "hkico-py th-768",
+      "file": "hkico-py-th-768.png",
+      "lesson": "HKICO Python (hkico-py1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 7,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 702,
+        "h": 323
+      },
+      "small": [
+        {
+          "t": 807,
+          "b": 820,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 807,
+          "b": 820,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 863,
+          "b": 876,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 863,
+          "b": 876,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 919,
+          "b": 932,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 15,
+      "cut": [],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-trace th-768",
+      "file": "posn-trace-th-768.png",
+      "lesson": "POSN C Trace (posn-2560-q1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": false,
+      "hasFaceCard": false,
+      "faceMood": null,
+      "faceTicks": 0,
+      "hasFocusToggle": false,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 390,
+        "h": 493
+      },
+      "small": [
+        {
+          "t": 192,
+          "b": 193,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": 1178,
+          "b": 1218,
+          "w": 372,
+          "h": 40
+        },
+        {
+          "t": 2722,
+          "b": 2744,
+          "w": 22,
+          "h": 22
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 13.3,
+      "cut": [
+        "ข้ามไปที่ช่องคำตอบ",
+        "โค้ดทำอะไรรอบที่ 2"
+      ],
+      "thaiLow": [
+        "รอบ 2:1.2",
+        "?:1.2",
+        "x:1.2",
+        "1:1.2",
+        "y:1.2",
+        "0:1.2",
+        "sum:1.2",
+        "x<=10:1.2"
+      ]
+    },
+    {
+      "view": "posn-py th-390",
+      "file": "posn-py-th-390.png",
+      "lesson": "POSN Python (posn-py1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 9,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 356,
+        "h": 240
+      },
+      "small": [
+        {
+          "t": 1339,
+          "b": 1352,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1339,
+          "b": 1352,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1395,
+          "b": 1408,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1395,
+          "b": 1408,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 14.4,
+      "cut": [
+        "โฟกัส"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-sc th-390",
+      "file": "hkico-sc-th-390.png",
+      "lesson": "HKICO Scratch (hkico-sc1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 8,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 356,
+        "h": 240
+      },
+      "small": [],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 11,
+      "cut": [
+        "ย้อนไปข้อก่อนหน้า",
+        "โฟกัส",
+        "กล่อง"
+      ],
+      "thaiLow": [
+        "100:1.2",
+        "0:1.2",
+        "-30:1.2",
+        "x position:1.2",
+        "say:1.2",
+        "change x by:1.2",
+        "go to x::1.2",
+        "y::1.2"
+      ]
+    },
+    {
+      "view": "hkico-py th-390",
+      "file": "hkico-py-th-390.png",
+      "lesson": "HKICO Python (hkico-py1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 7,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 356,
+        "h": 240
+      },
+      "small": [
+        {
+          "t": 828,
+          "b": 841,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 884,
+          "b": 897,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 940,
+          "b": 953,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 996,
+          "b": 1009,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1052,
+          "b": 1065,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 15,
+      "cut": [
+        "โฟกัส"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-trace th-390",
+      "file": "posn-trace-th-390.png",
+      "lesson": "POSN C Trace (posn-2560-q1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": false,
+      "hasFaceCard": false,
+      "faceMood": null,
+      "faceTicks": 0,
+      "hasFocusToggle": false,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 348,
+        "h": 509
+      },
+      "small": [
+        {
+          "t": 283,
+          "b": 284,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": 1959,
+          "b": 1999,
+          "w": 330,
+          "h": 40
+        },
+        {
+          "t": 2980,
+          "b": 3002,
+          "w": 22,
+          "h": 22
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 13,
+      "cut": [
+        "ข้ามไปที่ช่องคำตอบ",
+        "โค้ดทำอะไรรอบที่ 2"
+      ],
+      "thaiLow": [
+        "รอบ 2:1.2",
+        "?:1.2",
+        "x:1.2",
+        "1:1.2",
+        "y:1.2",
+        "0:1.2",
+        "sum:1.2",
+        "x<=10:1.2"
+      ]
+    },
+    {
+      "view": "posn-py th-375",
+      "file": "posn-py-th-375.png",
+      "lesson": "POSN Python (posn-py1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 9,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 341,
+        "h": 240
+      },
+      "small": [
+        {
+          "t": 1339,
+          "b": 1352,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1339,
+          "b": 1352,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1395,
+          "b": 1408,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1408,
+          "b": 1421,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 14.4,
+      "cut": [
+        "โฟกัส"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "hkico-sc th-375",
+      "file": "hkico-sc-th-375.png",
+      "lesson": "HKICO Scratch (hkico-sc1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 8,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 341,
+        "h": 240
+      },
+      "small": [],
+      "lowContrast": [],
+      "minContrast": 4.69,
+      "minFont": 11,
+      "cut": [
+        "ย้อนไปข้อก่อนหน้า",
+        "โฟกัส",
+        "กล่อง"
+      ],
+      "thaiLow": [
+        "100:1.2",
+        "0:1.2",
+        "-30:1.2",
+        "x position:1.2",
+        "say:1.2",
+        "change x by:1.2",
+        "go to x::1.2",
+        "y::1.2"
+      ]
+    },
+    {
+      "view": "hkico-py th-375",
+      "file": "hkico-py-th-375.png",
+      "lesson": "HKICO Python (hkico-py1-l1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": true,
+      "hasFaceCard": true,
+      "faceMood": "idle",
+      "faceTicks": 7,
+      "hasFocusToggle": true,
+      "hasZoomTrigger": true,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 341,
+        "h": 240
+      },
+      "small": [
+        {
+          "t": 828,
+          "b": 841,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 884,
+          "b": 897,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 940,
+          "b": 953,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 996,
+          "b": 1009,
+          "w": 13,
+          "h": 13
+        },
+        {
+          "t": 1052,
+          "b": 1065,
+          "w": 13,
+          "h": 13
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 15,
+      "cut": [
+        "โฟกัส"
+      ],
+      "thaiLow": []
+    },
+    {
+      "view": "posn-trace th-375",
+      "file": "posn-trace-th-375.png",
+      "lesson": "POSN C Trace (posn-2560-q1)",
+      "lang": "th",
+      "overflowX": false,
+      "hasWorkspace": false,
+      "hasFaceCard": false,
+      "faceMood": null,
+      "faceTicks": 0,
+      "hasFocusToggle": false,
+      "hasZoomTrigger": false,
+      "hasLegacyCard": false,
+      "stage": {
+        "w": 333,
+        "h": 509
+      },
+      "small": [
+        {
+          "t": 283,
+          "b": 284,
+          "w": 1,
+          "h": 1
+        },
+        {
+          "t": 1959,
+          "b": 1999,
+          "w": 315,
+          "h": 40
+        },
+        {
+          "t": 2981,
+          "b": 3003,
+          "w": 22,
+          "h": 22
+        }
+      ],
+      "lowContrast": [],
+      "minContrast": 4.74,
+      "minFont": 13,
+      "cut": [
+        "ข้ามไปที่ช่องคำตอบ",
+        "โค้ดทำอะไรรอบที่ 2"
+      ],
+      "thaiLow": [
+        "รอบ 2:1.2",
+        "?:1.2",
+        "x:1.2",
+        "1:1.2",
+        "y:1.2",
+        "0:1.2",
+        "sum:1.2",
+        "x<=10:1.2"
+      ]
+    }
+  ]
+}

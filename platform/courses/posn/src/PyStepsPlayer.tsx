@@ -38,7 +38,7 @@ import { useScrollStop } from './components/scrollStop.ts';
 import type { MeadowLayout } from './components/scenes/meadow3d.ts';
 import { pyCopy } from './pysteps/copy.ts';
 import { hkicoIsland, islandCopy } from './pysteps/islands-hkico.ts';
-import { TrailCard, TrailStage, trailLabel } from './pysteps/TrailStage.tsx';
+import { TrailStage, trailLabel } from './pysteps/TrailStage.tsx';
 import { heldSteps, nextGust, trekLine, trekState, type GustTrack } from './pysteps/trek.ts';
 import { trekBeat, trekLayout, type TrekAnchor } from './pysteps/trekBeat.ts';
 import { pyAnswerIntros } from './pysteps/intros.ts';
@@ -1001,7 +1001,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   useEffect(() => { if (!on3d) setReady3d(false); }, [on3d]);
   // Q7 G2: on the trail the beats hang on Pong (his head for the print bubble, his paws for the box sign), once the trail has
   // told where he stands; the meadow keeps its own heads.
-  const beatLayout = trek ? (trailAnchor ? trekLayout(trailAnchor) : undefined) : on3d && ready3d ? layout3d : undefined;
+  const placedBeat = trek ? (trailAnchor ? trekLayout(trailAnchor) : undefined) : on3d && ready3d ? layout3d : undefined;
+  // G2 item 5: on the lesson-flow stage (the same test as flowOn below) the sign has room, so it names the box whole.
+  const beatLayout = placedBeat && !done && !!step && layout !== 'revise' ? { ...placedBeat, whole: true } : placedBeat;
 
   // A code step looked back at: how many tests its right Check passed.
   const cases = step ? shownDraft.answers[step.id]?.cases : undefined;
@@ -1453,7 +1455,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     return { state, label };
   });
   const pongLine = (say && (fullTest && locale === 'th' && typeof say === 'string' ? <Phrases text={say}/> : say))
-    || (island ? (islandReplay ? island.mission[locale] : island.locked[locale]) : stageNote);
+    || (island ? (islandReplay ? island.mission[locale] : island.locked[locale]) : fullTest ? stageNote : f.pongIdle);
   const pongHint = step?.hint ? (typeof step.hint === 'object' && 'content' in step.hint ? fill(f.pongHint, { hint: (step.hint as { content: Record<Locale, string> }).content[locale] }) : undefined) : undefined;
   const pongCard = <FaceCard face={<img src={PONG_PORTRAIT} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }}/>}
     name={f.pongName} line={pongLine} lineKey={verdict ? (verdict.correct ? 'r' : 'w') : view}
@@ -1462,9 +1464,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const stageZone = flowOn && step ? (
     <div className="lf-stage">
       <StageFrame label={f.stageZone} title={f.stageZone} more={f.moreBelow} footer={<>
+        {isCode && <div className="pc-game-slot" ref={setGameSlot}/>}
         {pongCard}
         {island && replayError === replayView && <p role="status">{islandCopy[locale].replayFailed}</p>}
-        {isCode && <div className="pc-game-slot" ref={setGameSlot}/>}
         <div className="lf-result">
           {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} react={reactSize} statusRef={verdictRef} hide={t.trayHide} show={t.trayShow} words={{ bigger: t.trayBigger, smaller: t.traySmaller }} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : notYet) : undefined}
             problem={problem && <p role="alert">{problem}</p>}
@@ -1496,10 +1498,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           {isCode && <div className="lf-result-code" ref={setResultSlot}/>}
         </div>
         <SideTray open={!!lessonLink} title={f.wellDone} action={lessonLink}>{f.lessonDone}</SideTray>
-        {/* The trail card comes after the verdict and Next lesson, so the result shows right under Pong's line (Relief 14 Nov
-            P1 #6: the verdict sat under the trail card, cut by "More below" at 1366 and 1440). */}
-        {/* Relief 19 Nov 11:53 item 2: Thai wraps between phrases only ("ถัดไป" split at 1920 TH). */}
-        {trek && (fullTest ? <p>{locale === 'th' ? <Phrases text={stageNote}/> : stageNote}</p> : <TrailCard state={trek} place={trailPlace} locale={locale} beat={trekBeat(line)}/>)}
+        {/* G2 review #2: pongCard above is the only Pong card (the trail's own card is gone). A full test keeps its one stage
+            note; Thai wraps between phrases only (Relief 19 Nov 11:53 item 2). */}
+        {trek && fullTest && <p>{locale === 'th' ? <Phrases text={stageNote}/> : stageNote}</p>}
         {scored && testState && !done && tryInline && <section className="py-test-overview" aria-labelledby={`${id}-overview`}>
           <h3 id={`${id}-overview`}>{scoredLine(t.test.overviewTitle)}</h3>
           {markChips(testState, true)}
