@@ -176,7 +176,9 @@
 .py-player[data-flow][data-flow][data-flow] .lesson-flow .lf-answer-pin .py-choice[data-pairs] ul { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(192px, calc((100% - 12px) / 2))), 1fr)); }
 /* T1 sweep 1 (Relief 20 Nov 02:11): short cards stand three to a row where each keeps 128 px, so five cards take two rows
    and What to do stays in view above them at 1366x768 and 1440x900. */
-.py-player[data-flow][data-flow][data-flow] .lesson-flow .lf-answer-pin .py-choice[data-pairs] ul:has(> li:nth-child(5)) { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(128px, calc((100% - 24px) / 3))), 1fr)); }
+.py-player[data-flow][data-flow][data-flow] .lesson-flow .lf-answer-pin .py-choice[data-pairs] ul:has(> li:nth-child(5)) { grid-template-columns: repeat(auto-fill, minmax(min(100%, max(128px, calc(var(--pair-ch, 6) * 10px + 96px), calc((100% - 24px) / 3))), 1fr)); }
+/* G2 item 6: --pair-ch (ChoiceCard) is the longest value; 10 px a character of the code font plus the card's radio, letter,
+   gaps and padding (96 px), so "3.5 3.5 1" never scrolls out of sight inside a three-to-a-row card. */
 
 /* The task, kept in view in the dock while its card is scrolled away. */
 .lf-dock-task { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; text-align: start; }

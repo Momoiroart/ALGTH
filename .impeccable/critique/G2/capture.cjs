@@ -61,7 +61,9 @@ async function measure(page) {
       const [a, b] = [lum(fg) + 0.05, lum(bg) + 0.05], ratio = Math.max(a, b) / Math.min(a, b);
       const size = parseFloat(cs.fontSize), bold = Number(cs.fontWeight) >= 700, need = size >= 24 || (size >= 18.66 && bold) ? 3 : 4.5;
       const lh = cs.lineHeight === 'normal' ? 1.2 : parseFloat(cs.lineHeight) / size;
-      const cut = (el.scrollWidth > el.clientWidth + 1 && ['hidden', 'clip'].includes(cs.overflowX)) || (cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1);
+      // An answer card's value that scrolls sideways inside its card is out of sight too (hkico-py "3.5 3." at 1440).
+      const cut = (el.scrollWidth > el.clientWidth + 1 && ['hidden', 'clip'].includes(cs.overflowX)) || (cs.textOverflow === 'ellipsis' && el.scrollWidth > el.clientWidth + 1)
+        || (!!el.closest('.py-choice') && el.scrollWidth > el.clientWidth + 1 && ['auto', 'scroll'].includes(cs.overflowX));
       return { text: el.textContent.trim().slice(0, 30), ratio: Math.round(ratio * 100) / 100, need, size, lh: Math.round(lh * 100) / 100, block: cs.display !== 'inline', cut };
     });
 
