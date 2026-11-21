@@ -1,0 +1,94 @@
+[
+  {
+    "tag": "en-1440",
+    "nestedFocusInButtons": 0,
+    "codeTabIndex": "0",
+    "btnBox": {
+      "x": 1277.09375,
+      "y": 496.390625,
+      "width": 97.90625,
+      "height": 48
+    },
+    "btnText": "Zoom",
+    "codeScrollTopAfterArrows": 120,
+    "tabFromCodeLandsOnZoom": true,
+    "focusOnOpen": "kit-zoom-close",
+    "tabStopsInDialog": [
+      "kit-zoom-body",
+      "kit-zoom-close",
+      "kit-zoom-body",
+      "kit-zoom-close"
+    ],
+    "focusAfterEsc": "kit-zoom-open",
+    "horizontalOverflow": 0
+  },
+  {
+    "tag": "th-1440",
+    "nestedFocusInButtons": 0,
+    "codeTabIndex": "0",
+    "btnBox": {
+      "x": 1272.109375,
+      "y": 495.609375,
+      "width": 102.890625,
+      "height": 48
+    },
+    "btnText": "ขยายดู",
+    "codeScrollTopAfterArrows": 120,
+    "tabFromCodeLandsOnZoom": true,
+    "focusOnOpen": "kit-zoom-close",
+    "tabStopsInDialog": [
+      "kit-zoom-body",
+      "kit-zoom-close",
+      "kit-zoom-body",
+      "kit-zoom-close"
+    ],
+    "focusAfterEsc": "kit-zoom-open",
+    "horizontalOverflow": 0
+  },
+  {
+    "tag": "en-375",
+    "nestedFocusInButtons": 0,
+    "codeTabIndex": "0",
+    "btnBox": {
+      "x": 228.09375,
+      "y": 451.671875,
+      "width": 97.90625,
+      "height": 48
+    },
+    "btnText": "Zoom",
+    "codeScrollTopAfterArrows": 120,
+    "tabFromCodeLandsOnZoom": true,
+    "focusOnOpen": "kit-zoom-close",
+    "tabStopsInDialog": [
+      "kit-zoom-body",
+      "kit-zoom-close",
+      "kit-zoom-body",
+      "kit-zoom-close"
+    ],
+    "focusAfterEsc": "kit-zoom-open",
+    "horizontalOverflow": 0
+  },
+  {
+    "tag": "th-375",
+    "nestedFocusInButtons": 0,
+    "codeTabIndex": "0",
+    "btnBox": {
+      "x": 223.109375,
+      "y": 452.125,
+      "width": 102.890625,
+      "height": 48
+    },
+    "btnText": "ขยายดู",
+    "codeScrollTopAfterArrows": 120,
+    "tabFromCodeLandsOnZoom": true,
+    "focusOnOpen": "kit-zoom-close",
+    "tabStopsInDialog": [
+      "kit-zoom-body",
+      "kit-zoom-close",
+      "kit-zoom-body",
+      "kit-zoom-close"
+    ],
+    "focusAfterEsc": "kit-zoom-open",
+    "horizontalOverflow": 0
+  }
+]
