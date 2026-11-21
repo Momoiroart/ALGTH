@@ -22,3 +22,12 @@ describe('G2 item 5: the trace step bar never cuts a step name in the task zone'
     expect(li).toMatch(/overflow-wrap:\s*normal/);
   });
 });
+
+// G2 item 6 (measured TH 375-3840): the working table's column heads and row names were 14 px at line-height 1.3, under the
+// Thai floor (design.md: never under 1.5 for body text). Thai gets 1.5; English keeps its tighter heads.
+describe('G2 item 6: Thai working-table heads keep the Thai line height', () => {
+  it('sets line-height 1.5 for Thai column heads and row names', () => {
+    const trace = readFileSync(new URL('./trace.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(trace).toMatch(/\.trace-col-head:lang\(th\),\.trace-table tbody th:lang\(th\)\{line-height:1\.5\}/);
+  });
+});

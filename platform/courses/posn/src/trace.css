@@ -145,6 +145,10 @@
 /* The round column never gets narrower than "Round 10" (a percentage alone breaks the word on a narrow working space). */
 .trace-col-round{width:max(16%,58px)}
 .trace-col-head{display:grid;justify-items:center;gap:2px;line-height:1.3}
+/* G2 item 6: Thai heads keep the Thai line height (design.md, never under 1.5); English keeps 1.3. */
+.trace-col-head:lang(th),.trace-table tbody th:lang(th){line-height:1.5}
+/* G2 item 6: code shows each character as typed ("<=" never drawn as one sign by the code font). */
+:is(.trace-player,.py-player) :is(code,pre,kbd,samp,.trace-code-lines,.kit-code-line,.cm-content){font-variant-ligatures:none;font-feature-settings:"liga" 0,"calt" 0}
 .trace-col-head small{font-weight:600;color:var(--color-muted)}
 /* No label under 13 px, Thai under 14 px (brief B12): the table's small words were 11.7 px. */
 .trace-table small{font-size:13px}.trace-table small:lang(th){font-size:14px}

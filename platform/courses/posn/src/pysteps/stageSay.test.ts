@@ -32,6 +32,9 @@ describe('the stage keeps its whole canvas for the picture', () => {
     // ellipsis, and stays 110 px in from each canvas edge so its first letters are not off the canvas (it read "x posi… = …").
     expect(css).toMatch(/\.lf-stage \.beat-in \.beat-sign:not\(#lf\) \{[^}]*left: clamp\(110px, var\(--x\), calc\(100% - 110px\)\);[^}]*max-width: 220px;/);
     expect(css).toMatch(/\.lf-stage \.beat-in \.beat-sign code \{[^}]*overflow: visible;[^}]*text-overflow: clip;[^}]*white-space: pre-wrap;/);
+    // G2 item 6 (seen at 2560 TH): what the program printed ("70 ↵ x: 70, y: 0, direc…") was cut with "…" in Pong's
+    // speech; on the flow stage it wraps (pre-wrap keeps the printed spaces) instead.
+    expect(css).toMatch(/\.lf-stage \.beat-in \.beat-print:not\(#lf\) span \{[^}]*overflow: visible;[^}]*text-overflow: clip;[^}]*white-space: pre-wrap;/);
     // The canvas keeps its sprite stage.
     expect(css).toContain('.lf-stage .trek .trek-3d > .sprite-stage { width: 100%; height: 100%; min-height: 0; }');
   });

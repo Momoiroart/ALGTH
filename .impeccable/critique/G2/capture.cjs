@@ -76,7 +76,8 @@ async function measure(page) {
       faceMood: document.querySelector('.kit-face')?.getAttribute('data-mood') ?? null,
       faceTicks: document.querySelectorAll('.kit-face-tick').length,
       hasFocusToggle: !!document.querySelector('.kit-focus-btn'),
-      hasZoomTrigger: !!document.querySelector('.kit-zoom-trigger'),
+      // The kit's wrap mode (.kit-zoom-trigger) or button mode (.kit-zoom-open, code: 5d012003).
+      hasZoomTrigger: !!document.querySelector('.kit-zoom-trigger, .kit-zoom-open'),
       hasLegacyCard: !!document.querySelector('.lesson-card:not([hidden])'),
       stage: stageBox ? { w: Math.round(stageBox.width), h: Math.round(stageBox.height) } : null,
       small,
