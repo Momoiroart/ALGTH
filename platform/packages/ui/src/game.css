@@ -84,7 +84,8 @@
 .kit-game[data-phase=done] .kit-game-runner { transform: translateX(calc(-50% + var(--stand, 0px))); }
 .kit-game-pong { display: block; height: 100%; background-repeat: no-repeat; background-size: calc(var(--frames) * 100%) 100%; background-position: 0 0; }
 .kit-game-pong[data-face=left] { transform: scaleX(-1); }
-.kit-game-pong[data-clip=walk] { animation: kit-game-strip var(--clip-time) steps(var(--frames), jump-none) infinite; }
+/* A many-frame idle (Kit's breathing idle) loops; a one-frame idle (Pong's) is data-still below. */
+.kit-game-pong[data-clip=walk], .kit-game-pong[data-clip=idle] { animation: kit-game-strip var(--clip-time) steps(var(--frames), jump-none) infinite; }
 .kit-game-pong[data-clip=cheer], .kit-game-pong[data-clip=look-again] { animation: kit-game-strip var(--clip-time) steps(var(--frames), jump-none) 1 both; }
 .kit-game-pong[data-still] { animation: none; }
 @keyframes kit-game-strip { from { background-position-x: 0%; } to { background-position-x: 100%; } }

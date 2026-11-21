@@ -1,19 +1,27 @@
-# C3 game zone: Impeccable / UI-UX Pro Max check (Claude, self)
+# C3 game zone + Kit: Impeccable / UI-UX Pro Max check (Claude, self)
 
-Mode: Experience (a child plays inside the game). Target: approved C1 sheets. Head 64b8edac.
+Mode: Experience (a child plays inside the game). Head 5c1751dc.
 
-Works (measured, report.json): fixed scene per viewport, never per stage; board scales to width and height (9x5 down to
-32 px tiles on a phone); dock always the same buttons and size, 56/48 px learner targets; win card over the board with
-focus moved to it and back; arrow keys + Space; parallax on move, no polling, calm branch; TH + EN from i18n; tokens only
-(no raw colours in GameZone, its CSS or the kit demo); 0 overflow, 0 page errors.
+Impeccable critique run on grid.tsx (two isolated assessments, 21 Nov ~14:50):
+- B (detector): `impeccable detect` on grid.tsx, players/knight/, packages/ui gameZone.tsx: 0 findings each; grid.css and
+  game.css: no raw hex/rgb/hsl.
+- A (design review, 13 pictures opened by the reviewer): Nielsen visibility 3, real world 3, control 3, consistency 2,
+  recognition 3, flexibility 3, minimalism 2, help 3. Priority issues and what happened:
+  1. Win card hides the hero on phones -> Owner pick: compact bottom strip, light shade (done, guard test).
+  2. Pong repeats the heading -> Pong opens with a start nudge, TH/EN (done).
+  3. Kit portrait unnamed -> name under the face (done).
+  4. Kit ~20 px on a phone board -> 150% of a tile on phones (done).
+  5. Pong placement vs sheet-m1 -> Owner pick: keep in the stage card.
+  Also flagged and left: duplicated meters/ticks wrap, "Fewest: N" wording, card below the board on narrow widths.
 
-UI/UX Pro Max checklist (what I checked, not a blanket pass):
-- touch-target-size: C3 controls 48-56 px: checked. Shell header items 44 px: outside C3.
-- keyboard-nav / focus-states: dock keys ring = surface colour on Midnight Ink (recorded in the ring test); win focus: checked.
-- reduced-motion: CSS rule + test; not captured with calm mode on.
-- layout-shift-avoid: scene/dock sizes equal before/after win: checked (kit, 4 views).
+UI/UX Pro Max checklist (checked, not a blanket pass):
+- touch-target-size: move keys 56/48 px; win buttons 48+ px: checked.
+- keyboard-nav / focus-states: focus to Play again on win, Enter restarts (kit, 4 views): checked.
+- reduced-motion: calm/reduced rules for parallax, overlay and sprite strips present (tests): code-checked, not captured.
+- layout-shift-avoid: dock and scene same size before/after win: checked.
 - color-contrast: not measured with a contrast tool this round.
-- no-emoji-icons: lucide icons only: checked in source.
+- no-emoji-icons: lucide only: checked in source.
+- i18n: every new string TH + EN in knight/copy.ts and kit.*.ts: checked.
 
-Open (looks): hero is Pong, not Kit (GZ4b); landscape simpler than the sheet (C4 art); one still face for every mood.
-Self-score: lowest 84 (score-sheet.md). Not a look pass.
+Checks on 5c1751dc: tsc 0; full `pnpm test` 570 files passed / 1 skipped, 12127 tests passed / 2 skipped, exit 0
+(full-test-5c1751dc.log); `vite build` 0.

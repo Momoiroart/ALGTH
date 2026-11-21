@@ -25,6 +25,9 @@
 .kit-move-action-word { font:700 var(--type-body)/1.6 var(--font-body); }
 .kit-gamezone-dock .kit-move-key:focus-visible { outline-color:var(--surface); }
 @media(max-width:640px) { .kit-gamezone-scene { height:300px; }.kit-gamezone-board-slot { inset:16px; }.kit-gamezone-dock { min-height:128px; padding:10px 8px; }.kit-gamezone-dock .kit-move-dock { flex-wrap:wrap; }.kit-gamezone-dock .kit-move-key { flex:0 0 48px; height:48px; }.kit-gamezone-dock .kit-move-key[data-key=light] { flex-basis:auto; } }
+/* Phones (Owner 21 Nov: "Smaller card, Kit visible"): the overlay drops to a compact strip at the bottom of the scene with
+   a light shade, so the hero's cheer on the board stays visible above it. */
+@media(max-width:640px) { .kit-gamezone-overlay { place-items:end stretch; padding:8px; background:color-mix(in oklab, var(--ink) 12%, transparent); } }
 @media(prefers-reduced-motion:reduce) { .kit-gamezone-bg [data-depth] { transform:none!important; }.kit-gamezone-overlay { animation:none; } }
 :root[data-motion=calm] .kit-gamezone-bg [data-depth] { transform:none!important; }
 :root[data-motion=calm] .kit-gamezone-overlay { animation:none; }

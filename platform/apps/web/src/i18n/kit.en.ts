@@ -53,7 +53,7 @@ export const kitEn = {
     gameZone: {
       label: 'Demo game zone', keys: { left: 'Left', right: 'Right', up: 'Up', down: 'Down', light: 'Light' },
       reading: (row: number, col: number, lit: number, all: number) => `Pong is on row ${row}, column ${col}; ${lit} of ${all} lanterns lit`,
-      won: 'Stage clear! Pong reached the flag.', again: 'Play again', hint: 'Light the lantern, then walk to the flag.',
+      won: 'Stage clear! Kit reached the flag.', again: 'Play again', hint: 'Light the lantern, then walk to the flag.',
     },
     classPage: {
       band: 'This class', left: '1 thing left', next: 'Next: link a parent', done: 'done', todo: 'still to do',

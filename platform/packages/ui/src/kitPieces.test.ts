@@ -488,4 +488,8 @@ describe('FocusToggle, ZoomViewer and LessonWorkspace focused (C2)', () => {
     expect(css).toMatch(/:root\[data-motion=calm\] \.kit-gamezone-bg \[data-depth\] \{ transform:none!important; \}/);
     expect(css).toMatch(/prefers-reduced-motion:reduce\) \{ \.kit-gamezone-bg \[data-depth\] \{ transform:none!important; \}/);
   });
+  it('on phones the overlay is a compact bottom strip with a light shade, so the hero stays visible (Owner 21 Nov)', () => {
+    const css = readFileSync(new URL('./gameZone.css', import.meta.url), 'utf8');
+    expect(css).toMatch(/@media\(max-width:640px\) \{ \.kit-gamezone-overlay \{ place-items:end stretch;[^}]*color-mix\(in oklab, var\(--ink\) 12%, transparent\)/);
+  });
 });
