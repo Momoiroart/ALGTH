@@ -81,7 +81,7 @@
 /* a4-classpage: the heading with the one thing the class needs next, and the usual-slot hint. */
 .admin-v2 .admin-class-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 24px; }
 .admin-v2 .admin-class-head .ops-class-heading { flex: 1 1 30ch; }
-.admin-v2 .admin-class-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 16px; padding: 12px 16px; border-inline-start: 6px solid var(--color-primary); border-radius: 8px; background: var(--color-primary-soft); }
+.admin-v2 .admin-class-hint { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; margin-top: 16px; padding: 12px 16px; border: 1px solid var(--color-border); border-radius: var(--radius-control, 14px); background: var(--color-primary-soft); }
 .admin-v2 .admin-class-hint p { flex: 1 1 30ch; margin: 0; }
 .admin-v2 .admin-class-hint button { min-height: 44px; padding: 0 16px; border: 1px solid var(--color-primary); border-radius: 8px; background: var(--color-surface); color: var(--color-primary); font: inherit; font-weight: 600; cursor: pointer; }
 .admin-v2 .admin-class-course dl { display: grid; grid-template-columns: max-content 1fr; gap: 8px 16px; margin: 0; }
@@ -113,7 +113,7 @@
 .admin-v2 .admin-class-overview .kit-cp-card > .kit-wz-btn { justify-content: center; }
 .admin-v2 .admin-class-note { margin: 0; color: var(--color-muted); line-height: 1.6; }
 .admin-v2 .admin-class-details-more { display: flex; justify-content: flex-start; padding-top: 4px; }
-.admin-v2 .admin-class-overview .admin-class-hint { margin-top: 4px; border: 1px solid var(--color-border); border-inline-start-width: 1px; border-radius: var(--radius-control, 14px); }
+.admin-v2 .admin-class-overview .admin-class-hint { margin-top: 4px; }
 .admin-v2 .admin-class-panel-box { display: grid; gap: 12px; padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-control, 14px); background: var(--color-background); }
 .admin-v2 .admin-class-panel-box > h4 { margin: 0; font-family: var(--font-display); font-size: var(--type-body, 1rem); font-weight: 800; line-height: 1.5; }
 .admin-v2 .admin-class-panel-box > .kit-wz-btn { justify-self: start; }
