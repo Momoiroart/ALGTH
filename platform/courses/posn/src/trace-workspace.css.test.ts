@@ -37,3 +37,11 @@ describe('G2 item 6: Thai working-table heads keep the Thai line height', () => 
     expect(trace.trimEnd().endsWith(rule)).toBe(true);
   });
 });
+
+// G2 item 6 (seen at 1920 and 3840 EN): six equal tool tabs (flex 1 1 0) left "Scratch paper" wider than its tab, under the
+// selected Hints tab's outline. In the task zone each tab takes its label's width and the label wraps between words.
+describe('G2 item 6: the tool tabs never overlap', () => {
+  it('sizes each tab by its label and lets the label wrap', () => {
+    expect(rule('.trace-player[data-workspace] .trace-tools-bar .trace-tool.trace-tool')).toMatch(/flex:\s*1 1 auto;\s*white-space:\s*normal/);
+  });
+});

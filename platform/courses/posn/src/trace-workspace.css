@@ -19,6 +19,10 @@
 .trace-player[data-workspace] .trace-steps ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
 .trace-player[data-workspace] .trace-steps li{flex-direction:column;gap:4px;text-align:center;overflow-wrap:normal;line-height:1.4}
 
+/* The tool tabs take their label's width and wrap the label between words: six equal tabs left "Scratch paper" under the
+   selected Hints tab's outline at 1920 and 3840 (G2 item 6). */
+.trace-player[data-workspace] .trace-tools-bar .trace-tool.trace-tool{flex:1 1 auto;white-space:normal;min-width:48px}
+
 /* The task zone's parts, in reading order, with the card rhythm of the kit (16 px between groups). */
 .trace-player[data-workspace] [data-zone=task] .kit-zone-body{display:grid;align-content:start;gap:16px}
 .trace-player[data-workspace] .trace-work.trace-work,
