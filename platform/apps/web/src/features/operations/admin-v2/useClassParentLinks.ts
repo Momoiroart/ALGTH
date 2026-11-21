@@ -21,6 +21,29 @@ export async function loadParentLinks(client: Client, org: string, studentIds: r
   return rows;
 }
 
+/**
+ * P4·C review 4: the pupils who have a parent invite that is still open (not accepted, not expired), so the row can say
+ * "invite sent, waiting" after a reload. Reads only the columns admins are granted (no email, no token hash).
+ */
+export async function loadOpenInvites(client: Client, org: string, studentIds: readonly string[], now: Date): Promise<string[]> {
+  const ids = [...new Set(studentIds)].sort(), open = new Set<string>();
+  for (let at = 0; at < ids.length; at += 100) {
+    const rows = await readAllRows<Row>(() => client.from('parent_invites').select('id,student_id,expires_at,accepted_at')
+      .eq('org_id', org).in('student_id', ids.slice(at, at + 100)), uuidKeys('id'));
+    for (const r of rows) if (!r.accepted_at && Date.parse(String(r.expires_at)) > now.getTime()) open.add(String(r.student_id));
+  }
+  return [...open].sort();
+}
+
+/** Keyed like the links; an invite made on this page invalidates ['class-parent-invites'] so the row reads again. */
+export function useClassOpenInvites(classId: string | undefined, studentIds: readonly string[], active = true) {
+  const auth = useAuth(), org = auth.profile?.org_id;
+  const ids = [...new Set(studentIds)].sort();
+  return useQuery({ queryKey: ['class-parent-invites', auth.session?.user.id, org, classId, ids.join(',')],
+    enabled: active && !!org && !!classId && ids.length > 0 && auth.roles.includes('admin'), retry: false,
+    queryFn: async () => loadOpenInvites(await getSupabaseClient(), org!, ids, new Date()) });
+}
+
 /** Keyed by the class and its pupils, so adding a pupil or linking a parent (invalidate ['class-parent-links']) reads again. */
 export function useClassParentLinks(classId: string | undefined, studentIds: readonly string[], active = true) {
   const auth = useAuth(), org = auth.profile?.org_id;

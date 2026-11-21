@@ -41,7 +41,10 @@ describe('G2 item 6: Thai working-table heads keep the Thai line height', () => 
 // G2 item 6 (seen at 1920 and 3840 EN): six equal tool tabs (flex 1 1 0) left "Scratch paper" wider than its tab, under the
 // selected Hints tab's outline. In the task zone each tab takes its label's width and the label wraps between words.
 describe('G2 item 6: the tool tabs never overlap', () => {
-  it('sizes each tab by its label and lets the label wrap', () => {
-    expect(rule('.trace-player[data-workspace] .trace-tools-bar .trace-tool.trace-tool')).toMatch(/flex:\s*1 1 auto;\s*white-space:\s*normal/);
+  // Measured at 1920 (8f603818): with tabs sized by their labels (77-141 px), the selected tab's animated outline
+  // (trace.css ::before: an equal sixth of the bar) sat about 32 px left of Hints, over "Scratch paper". Equal tabs whose
+  // labels wrap keep that outline on its own tab.
+  it('keeps every tab an equal share (the selected outline is an equal share) and lets the labels wrap', () => {
+    expect(rule('.trace-player[data-workspace] .trace-tools-bar .trace-tool.trace-tool')).toMatch(/flex:\s*1 1 0;\s*min-width:\s*48px;\s*white-space:\s*normal/);
   });
 });
