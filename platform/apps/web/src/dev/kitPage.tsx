@@ -17,7 +17,7 @@ import {
 import type { LucideIcon } from 'lucide-react';
 import {
   CourseCard, DetailRow, PupilRow, SectionCard, StatusBand,
-  ActionDock, ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, CodeField, CodeLines, Confirmation, DateField, DockButton, DoorChoice, FaceCard, FocusToggle,
+  ActionDock, ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, CodeField, CodeLines, Confirmation, DateField, DockButton, DoorChoice, FaceCard, FocusToggle, GameZone,
   IslandBadge, IslandSceneFrame, LessonSkeleton, LessonStepper, LessonTopBar, LookupGame, MapFrame, MapStop, MapTrail, MeetingList, ModeCard, NumberField,
   OrbitalLoader, PauseMotionButton, PayPreview, PlaceCard, PlaceCardRow, SaveState, SelectField, SetOffBar, ShowPasswordButton, SideTray,
   SignInField, StageFrame, SandBoatScene, StageLoading, StepRail, SummaryPanel, TaskCard, TextField, TimeField, VariableWatch, WizardButton,
@@ -71,7 +71,7 @@ const learnedFrom: Record<PieceId, readonly string[]> = {
   // w11: "Class Display Name" and "Generated Code"; t1: "Start date".
   p4i: ['mock:w11-wizard', 'mock:t1-wizard'], p4j: ['mock:t1-wizard', 'mock:w11-wizard'],
   // P4·C: built to GPT's AUTO-APPROVED target picture (gpt/t1-seed-course-1120 @ f0a4a327, .impeccable/critique/P4C-target).
-  p4k: ['target:p4c'], p4l: ['target:p4c'], p4m: ['target:p4c'], p4n: ['target:p4c'], p4o: ['target:p4c'],
+  p4k: ['target:p4c'], p4l: ['target:p4c'], p4m: ['target:p4c'], p4n: ['target:p4c'], p4o: ['target:p4c'], c3a: ['plan:20nov'],
 };
 const groups: { id: keyof KitCopy['groups']; pieces: readonly PieceId[] }[] = [
   { id: 's', pieces: ['s1', 's2', 's3', 's4', 's5', 's6'] },
@@ -79,7 +79,7 @@ const groups: { id: keyof KitCopy['groups']; pieces: readonly PieceId[] }[] = [
   { id: 'p1b', pieces: ['p1ba', 'p1bb', 'p1bc'] },
   { id: 'p2', pieces: ['p2a'] },
   { id: 'map', pieces: ['mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf'] },
-  { id: 'p4', pieces: ['p4a', 'p4b', 'p4c', 'p4d', 'p4e', 'p4f', 'p4g', 'p4h', 'p4i', 'p4j', 'p4k', 'p4l', 'p4m', 'p4n', 'p4o'] },
+  { id: 'p4', pieces: ['p4a', 'p4b', 'p4c', 'p4d', 'p4e', 'p4f', 'p4g', 'p4h', 'p4i', 'p4j', 'p4k', 'p4l', 'p4m', 'p4n', 'p4o', 'c3a'] },
 ];
 // Staff groups wear the pine look (design.md "Forest Scholar Pine"): every kit piece inside reads the .kit-staff tokens.
 const staffGroups: ReadonlySet<keyof KitCopy['groups']> = new Set(['p4']);
@@ -243,6 +243,16 @@ function StageDemo({ t }: { t: KitCopy }) {
       <DockButton onClick={() => react('right')}>{t.demo.rightButton}</DockButton>
       <DockButton onClick={() => react('wrong')}>{t.demo.wrongButton}</DockButton>
     </div>
+  </div>;
+}
+
+function GameZoneDemo() {
+  return <div style={{ width: '100%', maxWidth: 720 }}>
+    <GameZone label="Demo game zone" theme="desert" dock={<div style={{ color: '#fff', fontWeight: 800 }}>← ↑ ↓ → [✦ Light]</div>}>
+      <div style={{ padding: 24, borderRadius: 16, background: 'rgba(255,255,255,.6)', fontWeight: 800 }}>
+        Centered Board Space (scales inside fixed 16:10 frame)
+      </div>
+    </GameZone>
   </div>;
 }
 
@@ -826,6 +836,7 @@ function demoFor(id: PieceId, t: KitCopy, lang: 'en' | 'th', paused: boolean, se
     case 'p1e': return <StageDemo t={t} />;
     case 'p1f': return <TrayDemo t={t} />;
     case 'p1g': return <FocusZoomDemo />;
+    case 'c3a': return <GameZoneDemo />;
     case 'p1ba': return <div className="kp-skeleton-box"><LessonSkeleton label={t.demo.workspace}
       titles={{ trace: t.demo.code, task: t.demo.task, stage: t.demo.stage }}
       loading={{ trace: t.demo.loadingCode, task: t.demo.loadingTask, stage: t.demo.loadingStage }} /></div>;

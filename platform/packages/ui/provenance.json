@@ -141,6 +141,9 @@
       "changed": "Wizard step 1 choice card showing lesson count, ready state with tick, or missing pay/teacher warning with a Set up button." },
     { "id": "P1-g", "name": "Focus toggle and Zoom viewer", "components": ["FocusToggle", "ZoomViewer"], "file": "src/lessonZoom.tsx, src/lessonZoom.css",
       "learnedFrom": ["C2-plan-20nov"],
-      "changed": "FocusToggle hides the game zone so content and choices fill the page, with a clear way back. ZoomViewer wraps any picture or code block so tapping it opens a full-screen viewer with Esc, backdrop or Close to return focus. 48 px learner targets, tokens only." }
+      "changed": "FocusToggle hides the game zone so content and choices fill the page, with a clear way back. ZoomViewer wraps any picture or code block so tapping it opens a full-screen viewer with Esc, backdrop or Close to return focus. 48 px learner targets, tokens only." },
+    { "id": "C3-a", "name": "Game-zone template", "components": ["GameZone"], "file": "src/gameZone.tsx, src/gameZone.css",
+      "learnedFrom": ["C3-plan-20nov", "Owner-feedback-20nov"],
+      "changed": "One fixed game area (16:10 aspect ratio) with living interactive 2D background (parallax desert dunes, frost peaks, star night), centered board slot that scales inside, and button dock pinned at the very bottom. 48 px learner targets, tokens only, calm motion branch." }
   ]
 }

@@ -7,10 +7,11 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, RotateCcw, Zap } from 'lucide-react';
-import { GridBoard, MoveDock, Pong, TaskTrail } from '@algorithmics/ui';
+import { FaceCard, GameZone, GridBoard, MoveDock, Pong, TaskTrail } from '@algorithmics/ui';
 import type { GridCell, MoveKey, SpriteClip, TrailStop } from '@algorithmics/ui';
-import { cue, isCalm } from '@algorithmics/course-sdk';
+import { cue, isCalm, loadMotion } from '@algorithmics/course-sdk';
 import { pongSprite } from '@algorithmics/posn/pong';
+import { PONG_PORTRAIT } from '@algorithmics/posn/expedition';
 import type { Evidence, PlayerModule, PlayerProps } from '../players';
 import { readBoard, startState, starsFor, tap } from './knight/rules';
 import type { Outcome, State, Tap } from './knight/rules';
@@ -80,6 +81,8 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
   const [saving, setSaving] = useState<'idle' | 'busy' | 'failed' | 'done'>(initialCompleted ? 'done' : 'idle');
   const clipTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const stageRef = useRef<HTMLDivElement>(null);
+  const [motion, setMotion] = useState<Awaited<ReturnType<typeof loadMotion>>>(null);
+  useEffect(() => { let live = true; void loadMotion().then(gsap => { if (live) setMotion(gsap); }); return () => { live = false; }; }, []);
   useEffect(() => () => clearTimeout(clipTimer.current), []);
   const allDone = knightTasks.every((x) => stars[x.id]);
 
@@ -161,6 +164,24 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
   };
   const last = index === knightTasks.length - 1;
 
+  const ticks = knightTasks.map((tk, i) => ({
+    state: stars[tk.id] ? ('right' as const) : i === index ? ('open' as const) : ('open' as const),
+    label: t.taskOf(i + 1, knightTasks.length),
+  }));
+
+  const dockContent = (
+    <div className="ck-dock-wrap">
+      {state.won
+        ? <div className="ck-after">
+            {!last && <button type="button" className="ck-btn ck-btn-big" data-main="" onClick={() => open(index + 1)}>{t.nextTask}<ArrowRight aria-hidden strokeWidth={2.25} /></button>}
+            {last && allDone && saving !== 'done' && <button type="button" className="ck-btn ck-btn-big" data-main="" disabled={saving === 'busy'} onClick={() => void finish()}>{saving === 'busy' ? t.say.saving : t.finish}</button>}
+            <button type="button" className="ck-btn" onClick={() => open(index)}><RotateCcw aria-hidden strokeWidth={2.25} />{t.replay}</button>
+          </div>
+        : <MoveDock keys={dockKeys} show={board.keys} onTap={play} />}
+      <p className="ck-keys">{t.keysHint}</p>
+    </div>
+  );
+
   return <section className="ck" lang={locale}>
     <header className="ck-head">
       <p className="ck-level">{t.level}</p>
@@ -168,19 +189,13 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
         onPick={(id) => { const i = knightTasks.findIndex((x) => x.id === id); if (i >= 0) open(i); }} />
     </header>
     <div className="ck-main">
-      <div ref={stageRef} className="ck-stage">
-        <GridBoard cells={cells} at={state.at} art={art} label={t.board} mood={mood} beat={beat}
-          reading={t.reading(state.at.y + 1, state.at.x + 1, state.lit.length, board.lanterns.length)}
-          knight={<Pong sprite={pongSprite} clip={clip} face="right" key={`${clip}-${beat}`} />} />
-        <p className="ck-say" role="status" data-mood={line.mood}>{line.text}</p>
-        {state.won
-          ? <div className="ck-after">
-            {!last && <button type="button" className="ck-btn ck-btn-big" data-main="" onClick={() => open(index + 1)}>{t.nextTask}<ArrowRight aria-hidden strokeWidth={2.25} /></button>}
-            {last && allDone && saving !== 'done' && <button type="button" className="ck-btn ck-btn-big" data-main="" disabled={saving === 'busy'} onClick={() => void finish()}>{saving === 'busy' ? t.say.saving : t.finish}</button>}
-            <button type="button" className="ck-btn" onClick={() => open(index)}><RotateCcw aria-hidden strokeWidth={2.25} />{t.replay}</button>
-          </div>
-          : <MoveDock keys={dockKeys} show={board.keys} onTap={play} />}
-        <p className="ck-keys">{t.keysHint}</p>
+      <div ref={stageRef} className="ck-stage-wrap">
+        <GameZone label={t.board} theme="desert" dock={dockContent} motion={motion}
+          position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
+          <GridBoard cells={cells} at={state.at} art={art} label={t.board} mood={mood} beat={beat}
+            reading={t.reading(state.at.y + 1, state.at.x + 1, state.lit.length, board.lanterns.length)}
+            knight={<Pong sprite={pongSprite} clip={clip} face="right" key={`${clip}-${beat}`} />} />
+        </GameZone>
       </div>
       <aside className="ck-card" aria-labelledby="ck-task-title">
         <p className="ck-chip">{t.taskOf(index + 1, knightTasks.length)}</p>
@@ -190,13 +205,16 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
           <li>{t.taps(state.taps)}</li>
           <li>{t.fewest(task.fewest)}</li>
         </ul>
-        <dl className="ck-parts">
-          <div><dt>{t.parts.do}</dt><dd>{task.idea[locale]}</dd></div>
-          <div><dt>{t.parts.have}</dt><dd>{t.have(board.keys.map((k) => t.keys[k]), board.keys.includes('light'))}</dd></div>
-          <div><dt>{t.parts.done}</dt><dd>{t.partText.done}</dd></div>
-          <div><dt>{t.parts.check}</dt><dd>{t.partText.check}</dd></div>
-          <div><dt>{t.parts.learn}</dt><dd>{t.partText.learn}</dd></div>
-        </dl>
+        <FaceCard
+          face={<img src={PONG_PORTRAIT} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+          name={t.pongName}
+          line={line.text}
+          lineKey={`${index}-${beat}`}
+          mood={state.won ? 'right' : mood === 'bump' ? 'wrong' : line.mood === 'right' ? 'right' : 'idle'}
+          hint={t.hint(index + 1)}
+          ticks={ticks}
+          ticksLabel={t.pongTicks}
+        />
         {!state.won && <div className="ck-actions">
           <button type="button" className="ck-btn" onClick={() => open(index)}><RotateCcw aria-hidden strokeWidth={2.25} />{t.reset}</button>
         </div>}

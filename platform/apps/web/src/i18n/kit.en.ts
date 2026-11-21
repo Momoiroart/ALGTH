@@ -47,6 +47,7 @@ export const kitEn = {
     p4n: { name: 'P4-n · Detail row', what: 'A label over its value with that row\'s own Change button; rows split by a line.' },
     p4o: { name: 'P4-o · Course card', what: 'The wizard\'s course card: the lesson count and, under a line, its pay and teachers with a tick, or what is missing in amber with a Set up pay and teachers button that never picks the course.' },
     p4j: { name: 'P4-j · Lists and numbers', what: 'A start time from the device list in the page language, a whole number with − and + for a finger, a day and a length side by side in a phone row, and the meeting plan as day, time and length.' },
+    c3a: { name: 'C3-a · Game-zone template', what: 'One fixed game area (16:10) with living 2D background, board scaled inside, and buttons pinned at the very bottom.' },
   },
   demo: {
     classPage: {

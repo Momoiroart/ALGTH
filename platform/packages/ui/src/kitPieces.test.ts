@@ -10,6 +10,7 @@ import { FaceCard, StageFrame, createReaction, reactionHold } from './stage';
 import { LessonSkeleton, OrbitalLoader, SandBoatScene, Skeleton, StageLoading, formatElapsed, toyDelay } from './loaders';
 import { DoorChoice, IslandSceneFrame, PauseMotionButton, ShowPasswordButton, SignInField } from './signIn';
 import { FocusToggle, ZoomViewer } from './lessonZoom';
+import { GameZone } from './gameZone';
 import { LessonWorkspace } from './lessonShell';
 import { createMotion, motionTokens, prefersCalm } from './motion';
 import type { GsapLike } from './motion';
@@ -446,5 +447,14 @@ describe('FocusToggle, ZoomViewer and LessonWorkspace focused (C2)', () => {
     expect(focused).toContain('data-focused=""');
     expect(focused).not.toContain('data-zone="stage"');
     expect(focused).toContain('data-zone="task">TK</div>');
+  });
+  it('GameZone provides a fixed 16:10 area with living background and pinned bottom dock (C3)', () => {
+    const out = html(GameZone, { label: 'Game area', dock: make('div', { className: 'my-dock' }, 'buttons') }, 'board');
+    expect(out).toContain('class="kit-gamezone"');
+    expect(out).toContain('role="region" aria-label="Game area"');
+    expect(out).toContain('data-world="desert"');
+    expect(out).toContain('class="kit-gamezone-scene"');
+    expect(out).toContain('class="kit-gamezone-board-slot">board</div>');
+    expect(out).toContain('class="kit-gamezone-dock"><div class="my-dock">buttons</div></div>');
   });
 });

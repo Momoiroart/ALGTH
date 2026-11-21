@@ -1,31 +1,24 @@
 /* Coding Knight player layout. Tokens only. From 1024 px: the board (with Pong's line and the buttons) beside the task
    card; under 1024 one column with the board first. The board, its line and the buttons stay in view together at
    1366x768 (the board's tiles shrink with the room: kit grid.css). */
-.ck { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; color: var(--color-ink); font-family: var(--font-body); }
-.ck-head { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 2px; min-width: 0; }
+.ck { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; color: var(--color-ink); font-family: var(--font-body); }
+.ck-head { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 4px; min-width: 0; }
 .ck-level { margin: 0; font-family: var(--font-display); font-size: var(--type-h3); font-weight: 800; line-height: 1.4; }
 .ck-main { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: start; }
-@media (min-width: 1024px) { .ck-main { grid-template-columns: minmax(0, 1fr) minmax(280px, 360px); } }
+@media (min-width: 1024px) { .ck-main { grid-template-columns: minmax(0, 1.35fr) minmax(320px, 380px); } }
 
-.ck-stage { display: grid; grid-template-columns: minmax(0, 1fr); align-content: center; gap: 10px; min-width: 0; padding: 12px; border: 1px solid var(--color-border); border-radius: var(--radius-stage); background: var(--color-surface); box-shadow: var(--e1); }
-.ck-say { margin: 0; min-height: calc(2 * 1.6em + 16px); padding: 8px 14px; border: 2px solid var(--color-primary); border-radius: var(--radius-control); font-weight: 700; line-height: 1.6; }
-.ck-say[data-mood=right] { border-color: var(--color-fits); background: var(--color-fits-bg); }
-.ck-say[data-mood=look] { border-style: dashed; }
-.ck-keys { margin: 0; text-align: center; color: var(--color-muted); font-size: var(--type-small); line-height: 1.5; }
+.ck-stage-wrap { display: flex; flex-direction: column; width: 100%; min-width: 0; }
+.ck-dock-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
+.ck-keys { margin: 0; text-align: center; color: var(--color-surface); opacity: 0.8; font-size: var(--type-small); line-height: 1.5; }
 @media (pointer: coarse) { .ck-keys { display: none; } }
 
-.ck-card { display: grid; gap: 10px; padding: 16px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--e1); }
-.ck-chip { justify-self: start; margin: 0; padding: 2px 10px; border: 1px solid var(--color-ink); border-radius: var(--radius-chip); font-weight: 700; line-height: 1.5; }
+.ck-card { display: grid; gap: 14px; padding: 18px 20px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--e1); }
+.ck-chip { justify-self: start; margin: 0; padding: 2px 10px; border: 1.5px solid var(--color-ink); border-radius: var(--radius-chip); font-weight: 700; line-height: 1.5; }
 .ck-idea { margin: 0; font-family: var(--font-display); font-size: var(--type-h3); font-weight: 800; line-height: 1.4; }
 .ck-meters { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
-.ck-meters li { padding: 2px 10px; border-radius: var(--radius-chip); background: var(--island-desert-soft); font-weight: 700; line-height: 1.5; }
-.ck-parts { display: grid; gap: 6px; margin: 0; }
-.ck-parts div { display: grid; gap: 0; }
-.ck-parts dt { font-weight: 800; line-height: 1.5; }
-.ck-parts dd { margin: 0; line-height: 1.6; }
-.ck:lang(th) .ck-parts dd, .ck:lang(th) .ck-say { line-height: 1.7; }
-.ck-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.ck-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px; border: 2px solid var(--color-primary); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-primary); font: inherit; font-weight: 800; cursor: pointer; }
+.ck-meters li { padding: 3px 12px; border-radius: var(--radius-chip); background: var(--island-desert-soft); font-weight: 700; font-size: var(--type-small); line-height: 1.5; }
+.ck-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+.ck-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px; border: 2px solid var(--color-primary); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-primary); font: inherit; font-weight: 800; cursor: pointer; touch-action: manipulation; }
 .ck-btn[data-main] { background: var(--color-primary); color: var(--color-on-primary); }
 /* After a win: the way on takes the move dock's place, where the child is already looking (Relief 14:33 #4). */
 .ck-after { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }

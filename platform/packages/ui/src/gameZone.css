@@ -1,0 +1,22 @@
+/* C3 scene dimensions depend on the viewport, never the stage's board dimensions or victory state. */
+.kit-gamezone { --gz-sky: var(--map-key-light); --gz-far: var(--island-desert); --gz-mid: var(--map-sand-pad); --gz-near: var(--island-desert-soft); --gz-ink: var(--island-desert-ink); width:100%; min-width:0; border:1px solid var(--color-border); border-radius:var(--radius-stage); background:var(--gz-sky); overflow:hidden; box-shadow:var(--card-shadow); }
+.kit-gamezone[data-world=frost] { --gz-sky:var(--map-sky); --gz-far:var(--map-sea); --gz-mid:var(--map-fill-light); --gz-near:var(--color-surface); --gz-ink:var(--map-stone-dark); }
+.kit-gamezone[data-world=star] { --gz-sky:var(--ink); --gz-far:var(--color-primary); --gz-mid:var(--color-primary-hover, var(--color-primary)); --gz-near:var(--ink); --gz-ink:var(--map-stone-dark); }
+.kit-gamezone-scene { position:relative; isolation:isolate; display:grid; place-items:center; height:clamp(270px, calc(100svh - 350px), 560px); overflow:hidden; }
+.kit-gamezone-bg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+.gz-sky { fill:var(--gz-sky); }.gz-sun { fill:var(--map-lamp); }.gz-cloud { fill:var(--color-surface); opacity:.65; }.gz-far { fill:var(--gz-far); }.gz-mid { fill:var(--gz-mid); }.gz-near { fill:var(--gz-near); }
+.gz-tower,.gz-trunk { fill:var(--gz-ink); stroke:var(--gz-ink); }.gz-door { fill:var(--map-flag-pole); }.gz-contour { stroke:var(--gz-ink); opacity:.16; }.gz-leaves { fill:var(--island-garden); }.gz-rock { fill:var(--map-stone-dark); opacity:.65; }.gz-pebble { fill:var(--gz-ink); opacity:.32; }.gz-lantern,.gz-star { fill:var(--map-lamp); }.gz-peaks { fill:var(--color-surface); opacity:.6; }
+.kit-gamezone-board-slot { position:absolute; inset:24px; z-index:1; display:grid; place-items:center; min-width:0; min-height:0; container-type:size; }
+/* The board has a stable 72px design tile, then its tiles uniformly shrink to the slot's width AND height. */
+.kit-gamezone-board-slot .kit-grid-room { width:100%; height:100%; container-type:size; display:grid; place-items:center; }
+.kit-gamezone-board-slot .kit-grid { --gap:clamp(2px, .7cqw, 6px); --tile:min(72px, calc((100cqw - 20px - (var(--cols) - 1)*var(--gap))/var(--cols)), calc((100cqh - 20px - (var(--rows) - 1)*var(--gap))/var(--rows))); padding:10px; background:color-mix(in oklab,var(--color-surface) 24%,transparent); box-shadow:var(--e2); }
+.kit-gamezone-board-slot .kit-grid-knight { top:10px; left:10px; }
+.kit-gamezone-companion { position:absolute; inset-inline-start:16px; bottom:12px; z-index:2; }
+.kit-gamezone-dock { display:flex; justify-content:center; align-items:center; min-height:104px; padding:12px 16px; border-top:1px solid var(--color-border); background:var(--ink); color:var(--surface); }
+.kit-gamezone-dock .kit-move-dock { width:100%; min-height:56px; align-items:center; }
+.kit-gamezone-dock .kit-move-key[data-key=light] { display:flex; gap:6px; max-width:none; flex:0 1 auto; padding-inline:16px; }
+.kit-move-action-word { font:700 var(--type-body)/1.6 var(--font-body); }
+.kit-gamezone-dock .kit-move-key:focus-visible { outline-color:var(--surface); }
+@media(max-width:640px) { .kit-gamezone-scene { height:300px; }.kit-gamezone-board-slot { inset:16px; }.kit-gamezone-dock { min-height:128px; padding:10px 8px; }.kit-gamezone-dock .kit-move-dock { flex-wrap:wrap; }.kit-gamezone-dock .kit-move-key { flex:0 0 48px; height:48px; }.kit-gamezone-dock .kit-move-key[data-key=light] { flex-basis:auto; } }
+@media(prefers-reduced-motion:reduce) { .kit-gamezone-bg [data-depth] { transform:none!important; } }
+:root[data-motion=calm] .kit-gamezone-bg [data-depth] { transform:none!important; }
