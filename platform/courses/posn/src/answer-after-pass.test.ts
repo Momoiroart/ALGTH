@@ -33,6 +33,9 @@ class Node {
   setAttribute(name: string, value: unknown) { this.attributes[name] = String(value); }
   removeAttribute(name: string) { delete this.attributes[name]; }
   getAttribute(name: string) { return this.attributes[name] ?? null; }
+  // The lesson kit's zone scroll (ZonePanel "More below", G2 item 1) reads these two on mount.
+  hasAttribute(name: string) { return name in this.attributes; }
+  get children() { return this.childNodes.filter(child => child.nodeType === 1); }
   addEventListener() {} removeEventListener() {} focus() {} blur() {} scrollIntoView() {}
   showModal() { this.open = true; } close() { this.open = false; }
   querySelector() { return null; } closest() { return null; }

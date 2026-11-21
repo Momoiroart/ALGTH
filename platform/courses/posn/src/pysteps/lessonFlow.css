@@ -87,18 +87,19 @@
 .py-player[data-flow][data-flow][data-flow] .lf-stage .trek .trek-3d .stage3d-sizer { height: 100%; }
 /* Pong's line is the first thing in the foot, right under the picture (it used to sit inside the canvas and cost the scene
    ~68 px: 186 px of picture at 1366x768, under the 240 floor). */
-.py-player[data-flow][data-flow][data-flow] .lf-stage .kit-stage-foot > .py-say { position: static; inset: auto; flex: none; margin: 0; max-width: none; box-shadow: none; font-size: var(--type-body); line-height: var(--leading-body); }.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot { position: static; grid-column: auto; grid-row: auto; margin: 0; min-width: 0; min-height: 0; }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .kit-stage-foot > .py-say { position: static; inset: auto; flex: none; margin: 0; max-width: none; box-shadow: none; font-size: var(--type-body); line-height: var(--leading-body); }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot { position: static; grid-column: auto; grid-row: auto; margin: 0 0 8px 0; min-width: 0; min-height: 0; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot:empty { display: none; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot:not(:empty) { display: flex; flex-direction: column; gap: 8px; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot .py-runner-now { margin: 0; font-size: var(--type-body); line-height: var(--leading-body); }
-/* The run's result over the boxes: the note on its own row at its own height (the older sheets give it a fixed row, so a
-   two-line note ran over the boxes), then "Boxes" and the boxes side by side, then the gate. */
+/* The run's result over the boxes: the note on its own row at its own height, then the monitors cleanly above Pong */
 .py-player[data-flow][data-flow][data-flow] .lf-stage .kit-stage-foot > *,
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > * { flex-shrink: 0; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; height: auto; min-height: 0; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game > .pc-ev-line { order: -1; flex: 1 0 100%; box-sizing: border-box; width: auto; height: auto; min-height: 0; max-height: none; overflow: visible; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game > h3 { flex: none; margin: 0; }
-.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game > :is(ul, .trace-help) { flex: 1 1 0; min-width: 0; }
+/* G2 review #3: the readings are in normal flow above Pong's card; older Scratch stage rules may not lift them over his ticks. */
+.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game > :is(ul, .trace-help) { position: static; inset: auto; z-index: auto; flex: 1 1 0; min-width: 0; margin: 0; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game > .block-gate { flex: 1 0 100%; }
 /* The replay's three buttons share one row across the stage's width (Thai "หยุดชั่วคราว" wrapped the third onto a second
    row at 1440 and pushed the run line out of the foot). */

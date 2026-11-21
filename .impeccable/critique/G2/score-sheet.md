@@ -1,4 +1,8 @@
-# G2 HKICO & POSN Lessons on Base Template — Self-Score Sheet
+# WITHDRAWN — G2 generated self-score sheet
+
+**Correction:** The scores below were assigned by viewport defaults in `make-sheet.py`, not individual visual review. Only eight representative images were opened in the recorded session. Do not use any score or “every picture opened” statement below as verification. Captures are retained as historical evidence. Relief found missing trace-template pieces, duplicate guides, overlapping readings, clipped header content and small targets. G2 NEEDS WORK; replacement review is pending.
+
+## Original report (invalid claims retained for audit)
 
 Scored against the Base 3-zone lesson template (design.md & PLAN_NOW.md, C2 base template @ 58b62c38).
 Rule 11: every view >= 90/100, no averaging, what is wrong/verified written first, every picture opened.

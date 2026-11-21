@@ -38,7 +38,7 @@ import { useScrollStop } from './components/scrollStop.ts';
 import type { MeadowLayout } from './components/scenes/meadow3d.ts';
 import { pyCopy } from './pysteps/copy.ts';
 import { hkicoIsland, islandCopy } from './pysteps/islands-hkico.ts';
-import { TrailCard, TrailStage, trailLabel } from './pysteps/TrailStage.tsx';
+import { TrailStage, trailLabel } from './pysteps/TrailStage.tsx';
 import { heldSteps, nextGust, trekLine, trekState, type GustTrack } from './pysteps/trek.ts';
 import { trekBeat, trekLayout, type TrekAnchor } from './pysteps/trekBeat.ts';
 import { pyAnswerIntros } from './pysteps/intros.ts';
@@ -1462,9 +1462,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const stageZone = flowOn && step ? (
     <div className="lf-stage">
       <StageFrame label={f.stageZone} title={f.stageZone} more={f.moreBelow} footer={<>
+        {isCode && <div className="pc-game-slot" ref={setGameSlot}/>}
         {pongCard}
         {island && replayError === replayView && <p role="status">{islandCopy[locale].replayFailed}</p>}
-        {isCode && <div className="pc-game-slot" ref={setGameSlot}/>}
         <div className="lf-result">
           {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} react={reactSize} statusRef={verdictRef} hide={t.trayHide} show={t.trayShow} words={{ bigger: t.trayBigger, smaller: t.traySmaller }} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : notYet) : undefined}
             problem={problem && <p role="alert">{problem}</p>}
@@ -1496,10 +1496,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           {isCode && <div className="lf-result-code" ref={setResultSlot}/>}
         </div>
         <SideTray open={!!lessonLink} title={f.wellDone} action={lessonLink}>{f.lessonDone}</SideTray>
-        {/* The trail card comes after the verdict and Next lesson, so the result shows right under Pong's line (Relief 14 Nov
-            P1 #6: the verdict sat under the trail card, cut by "More below" at 1366 and 1440). */}
-        {/* Relief 19 Nov 11:53 item 2: Thai wraps between phrases only ("ถัดไป" split at 1920 TH). */}
-        {trek && (fullTest ? <p>{locale === 'th' ? <Phrases text={stageNote}/> : stageNote}</p> : <TrailCard state={trek} place={trailPlace} locale={locale} beat={trekBeat(line)}/>)}
+        {/* G2 review #2: pongCard above is the only Pong card (the trail's own card is gone). A full test keeps its one stage
+            note; Thai wraps between phrases only (Relief 19 Nov 11:53 item 2). */}
+        {trek && fullTest && <p>{locale === 'th' ? <Phrases text={stageNote}/> : stageNote}</p>}
         {scored && testState && !done && tryInline && <section className="py-test-overview" aria-labelledby={`${id}-overview`}>
           <h3 id={`${id}-overview`}>{scoredLine(t.test.overviewTitle)}</h3>
           {markChips(testState, true)}

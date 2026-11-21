@@ -212,8 +212,8 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   const [doneAt, setDoneAt] = useState(0);
   const finishedAs = saved.progress?.status === 'completed' ? (isMastered(saved.progress) ? 'mastered' : 'completed') : null;
   // Also when the lesson's link carries no topic (a bare URL): Back then still finds its lesson list (Relief 01:58 P3).
-  // The kit top bar (48 px learner targets): HKICO lessons and the Coding Knight grid lessons (Relief 20 Nov 14:33 #5).
-  const kitBar = (saved.kind === 'trace' && HKICO_LESSON.test(saved.slug)) || saved.kind === 'grid';
+  // The kit top bar (48 px learner targets): all trace lessons and the Coding Knight grid lessons.
+  const kitBar = saved.kind === 'trace' || saved.kind === 'grid';
   // D5 (Relief 18 Nov 11:27): a full test loads its content itself; until it is on screen the bar claims no "Saved".
   const [contentReady, setContentReady] = useState(() => !findRestrictedTest(saved.slug));
   const picked = params.get('class') ?? '';
@@ -341,7 +341,7 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   // Student v2 P1: back, title, a quiet save mark (its words shown only when not saved) and More holding sound and the tour.
   const quiet = look && !error;
   const saveNotice = <span className="save-notice" role="status" data-state={error ? 'error' : saving || pending ? 'saving' : 'saved'}>{quiet && <CloudCheck size={22} strokeWidth={2.25} aria-hidden="true"/>}<span className={quiet ? 'lesson-sr-only' : undefined}>{error ? t.notSaved : saving || pending ? t.saving : t.saved}</span></span>;
-  const saveAgain = error&&<button onClick={()=>{pendingCode.current=lastCode.current;void flush();}}>{t.trySaveAgain}</button>;
+  const saveAgain = error&&<button type="button" className={kitBar ? 'lf-btn kit-save-again' : undefined} onClick={()=>{pendingCode.current=lastCode.current;void flush();}}>{t.trySaveAgain}</button>;
   const back = backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') });
   // One place for the lesson's steps (the player portals its stepper into it), in whichever header this lesson has.
   const stepsSlot = <div className="lesson-steps" ref={setSteps}/>;
@@ -360,7 +360,7 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
     ? <LessonTopBar label={t.lessonBar}
       start={<><Link className="kit-exit" to={back}><ChevronLeft size={22} strokeWidth={2.25} aria-hidden="true"/><span className="kit-exit-label">{t.exitLesson}</span></Link><h1 className="kit-lesson-title"><IslandBadge island="desert">{lesson.title[auth.locale]}</IslandBadge></h1></>}
       steps={stepsSlot}
-      end={<>{contentReady && <SaveState status={error ? 'error' : saving || pending ? 'saving' : 'saved'}>{error ? t.notSaved : saving || pending ? t.saving : t.saved}</SaveState>}{contentReady && saveAgain}{more}{barNext}</>}/>
+      end={<>{contentReady && <SaveState status={error ? 'error' : saving || pending ? 'saving' : 'saved'}>{error ? t.notSavedShort : saving || pending ? t.saving : t.saved}</SaveState>}{contentReady && saveAgain}{more}{barNext}</>}/>
     : look
     ? <header className="lesson-header lesson-header-v2"><Link to={backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') })} aria-label={t.myLessons}><ChevronLeft size={24} strokeWidth={2.25} aria-hidden="true"/></Link><h1>{lesson.title[auth.locale]}</h1>{stepsSlot}{saveNotice}{saveAgain}<details className="lesson-more"><summary aria-label={t.lessonMore} data-cue="select"><Ellipsis size={22} strokeWidth={2.25} aria-hidden="true"/></summary><div><LessonSoundToggle/><TourHelp lesson/></div></details></header>
     : <header className="lesson-header"><Link to={backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') })}><ArrowLeft size={18} strokeWidth={2.25}/>{t.myLessons}</Link><h1>{lesson.title[auth.locale]}</h1>{stepsSlot}<LessonSoundToggle/><TourHelp lesson/>{saveNotice}{saveAgain}</header>;

@@ -230,6 +230,9 @@ describe('the lesson top bar’s Next lesson (Relief 14 Nov 07:51 P1 #1)', () =>
     expect(page).toContain('const barState = topBarNext(!!(award || finishedAs), next);');
     // D5: the save mark waits for a full test's content (contentReady), then sits first at the bar's end.
     expect(page).toContain('end={<>{contentReady && <SaveState');
+    expect(page).toContain("const kitBar = saved.kind === 'trace' || saved.kind === 'grid';");
+    expect(page).toContain("{error ? t.notSavedShort : saving || pending ? t.saving : t.saved}</SaveState>");
+    expect(page).toContain('className={kitBar ? \'lf-btn kit-save-again\' : undefined}');
     expect(page).toContain('useState(() => !findRestrictedTest(saved.slug))');
     expect(page).toContain('backTo={back} onReady={setContentReady}');
     // One-class full test (OWNER APPROVAL 23:01): with no ?class= the map names the class; loading until it is known.

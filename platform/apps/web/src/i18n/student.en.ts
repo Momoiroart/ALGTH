@@ -122,7 +122,7 @@ export const studentEn = {
   stateMastered: 'Mastered', stateCompleted: 'Completed', stateCurrent: 'Keep going', stateReady: 'Ready to start', stateLocked: 'Locked',
   lockedHint: 'Your teacher will open this soon.', keepBuilding: 'Keep building', allDone: 'You finished every open lesson!', nextLesson: 'Next lesson', nextLessonNamed: 'Next lesson: {title}', topicLessons: 'All lessons in this topic', nextWaiting: 'More lessons in this course open when your teacher is ready.', courseDone: 'You finished every open lesson in this course!',
   worldTitle: 'My world', worldBody: 'Your world grows with the XP you earn. Every place you unlock appears in the world of your Luau lessons.', backToLessons: 'Back to my lessons',
-  notOpen: 'This lesson is not open for your class yet.', notSaved: 'Not saved yet — your work is kept on this device.', saved: 'Saved', lessonMore: 'More', lessonBar: 'Lesson', exitLesson: 'Exit lesson', nextLocked: 'Finish this lesson to open the next one.',
+  notOpen: 'This lesson is not open for your class yet.', notSaved: 'Not saved yet — your work is kept on this device.', notSavedShort: 'Not saved', saved: 'Saved', lessonMore: 'More', lessonBar: 'Lesson', exitLesson: 'Exit lesson', nextLocked: 'Finish this lesson to open the next one.',
   trySaveAgain: 'Try saving again', didIt: 'You did it!', alreadyInStory: 'Already in your learning story', level: 'Level', visitWorld: 'Visit my world',
   // The "You did it" card (LessonCelebration): the XP parts complete_lesson gives, the level line and a new level.
   xpEarned: 'XP earned', xpLesson: 'Lesson finished', xpNoHints: 'No hints used', xpPrediction: 'Prediction right', lanternLit: 'Your lantern on the island is lit',

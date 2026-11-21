@@ -15,6 +15,9 @@ describe('the stage keeps its whole canvas for the picture', () => {
     // C2 T2 (Owner 20 Nov): Pong face card opens the foot with hints, reactions and step ticks
     expect(foot.indexOf('{pongCard}')).toBeGreaterThan(-1);
     expect(foot.indexOf('{pongCard}')).toBeLessThan(foot.indexOf('<div className="lf-result">'));
+    // G2 review #3: a code run's readings stay above Pong's ticks, never in the same foot space.
+    expect(foot.indexOf('className="pc-game-slot"')).toBeLessThan(foot.indexOf('{pongCard}'));
+    expect(css).toContain('.lf-stage .pc-game-slot > .pc-game > :is(ul, .trace-help) { position: static; inset: auto; z-index: auto;');
   });
 
   it('keeps the lookup game mounted on every step, hidden where the scene acts, so its round and coins wait (Relief 14 Nov P2 #6)', () => {

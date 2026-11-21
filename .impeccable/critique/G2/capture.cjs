@@ -25,7 +25,9 @@ const STUDENT = { username: 'demo.student.ready', password: 'LocalDemo!2026' };
 const LESSONS = [
   { id: 'posn-py', url: '/learn/lesson/f1310000-0000-4000-8000-000000000101', name: 'POSN Python (posn-py1-l1)', slug: 'posn-py1-l1', uuid: 'f1310000-0000-4000-8000-000000000101' },
   { id: 'hkico-sc', url: '/learn/lesson/f1700000-0000-4000-8000-000000000101?course=d1000000-0000-4000-8000-000000000007&unit=e1700000-0000-4000-8000-000000000001', name: 'HKICO Scratch (hkico-sc1-l1)', slug: 'hkico-sc1-l1', uuid: 'f1700000-0000-4000-8000-000000000101' },
-  { id: 'hkico-py', url: '/learn/lesson/f1500000-0000-4000-8000-000000000101', name: 'HKICO Python (hkico-py1-l1)', slug: 'hkico-py1-l1', uuid: 'f1500000-0000-4000-8000-000000000101' },
+  { id: 'hkico-bl', url: '/learn/lesson/f1600000-0000-4000-8000-000000000101?course=d1000000-0000-4000-8000-000000000006&unit=e1600000-0000-4000-8000-000000000001', name: 'HKICO Blockly (hkico-bl1-l1)', slug: 'hkico-bl1-l1', uuid: 'f1600000-0000-4000-8000-000000000101' },
+  { id: 'set6', url: '/learn/lesson/f1800000-0000-4000-8000-000000000006?class=c1000000-0000-4000-8000-000000000002', name: 'Set 6 restricted test', slug: 'hkico-scratch-set6-final', uuid: 'f1800000-0000-4000-8000-000000000006', live: true },
+  { id: 'hkico-py', url:'/learn/lesson/f1500000-0000-4000-8000-000000000101', name: 'HKICO Python (hkico-py1-l1)', slug: 'hkico-py1-l1', uuid: 'f1500000-0000-4000-8000-000000000101' },
   { id: 'posn-trace', url: '/learn/lesson/f1300000-0000-4000-8000-000025600001', name: 'POSN C Trace (posn-2560-q1)', slug: 'posn-2560-q1', uuid: 'f1300000-0000-4000-8000-000025600001' },
 ];
 
@@ -109,7 +111,7 @@ async function measure(page) {
 
     // Stubs for reading locked lessons
     for (const les of LESSONS) {
-      if (les.id === 'hkico-sc') continue; // already open
+      if (les.id === 'hkico-sc' || les.id === 'hkico-bl' || les.live) continue; // seeded open, or restricted server path
       await ctx.route(`**/rest/v1/lessons?*id=eq.${les.uuid}*`, route => {
         route.fulfill({
           status: 200,
@@ -148,6 +150,13 @@ async function measure(page) {
     const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, locale: lang === 'th' ? 'th-TH' : 'en-GB' });
     await guard(ctx);
     await ctx.addInitScript(l => { try { localStorage.setItem('algorithmics.language', l); } catch {} }, lang);
+    // Read-only captures may not have a page tour obscure the lesson. This marks only the local seen bit for the synthetic user.
+    await ctx.addInitScript(() => {
+      const user = '00000000-0000-4000-8000-000000000005';
+      for (const scope of ['trace', 'posn-loops']) {
+        try { localStorage.setItem(`algth.tour.v1:${encodeURIComponent(user)}:${encodeURIComponent(scope)}`, '1'); } catch {}
+      }
+    });
     const page = await ctx.newPage();
 
     // Login as student

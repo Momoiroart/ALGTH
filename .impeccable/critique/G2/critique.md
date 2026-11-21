@@ -1,4 +1,8 @@
-# Impeccable Critique: G2 HKICO & POSN Lessons on Base Template
+# WITHDRAWN — G2 critique
+
+**Correction:** The 39/40 score and complete-template claims below were unsupported. TracePlayground was not migrated, eight representative pictures—not all 66—were opened, and the capture report contained small targets and cut elements. This is not a passed Impeccable review. No replacement score is assigned until the defects are fixed and every claimed view is actually inspected.
+
+## Original report (invalid claims retained for audit)
 
 Surface: Student learning flow (/learn/lesson/:id)
 Target: Base 3-zone lesson template (design.md & PLAN_NOW.md, C2 base template @ 58b62c38)
