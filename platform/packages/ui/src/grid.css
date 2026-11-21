@@ -21,6 +21,11 @@
 .kit-grid-tile[data-kind=flag] { box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--color-primary); }
 .kit-grid[data-mood=win] .kit-grid-tile[data-kind=flag] { background: var(--color-primary-soft); }
 
+/* Level 2: Seed bed tiles (dry mound unplanted, lush green/flowers/water once planted) */
+.kit-grid-tile[data-kind=bed] { box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--island-desert-deep, #8a5a2b); background: var(--island-desert-soft); }
+.kit-grid-tile[data-kind=bed][data-planted] { background: var(--color-fits-bg); box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--color-fits); }
+.kit-grid-tile[data-kind=bed][data-planted] img { animation: kit-grid-appear 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
+
 .kit-grid-knight { position: absolute; top: 10px; left: 10px; display: grid; place-items: end center; width: var(--tile); height: var(--tile); pointer-events: none;
   transform: translate(calc(var(--x) * (var(--tile) + var(--gap))), calc(var(--y) * (var(--tile) + var(--gap)))); transition: transform 180ms var(--ease-out); }
 .kit-grid-knight > * { height: 112%; margin-bottom: 4%; }
@@ -29,8 +34,11 @@
 
 /* The dock: five big buttons, always one row: each shares the width, 48 to 60 px (lightning to 72). */
 .kit-move-dock { display: flex; justify-content: center; gap: 8px; }
-.kit-move-key { display: grid; place-items: center; flex: 1 1 0; min-width: 48px; max-width: 60px; height: 56px; border: 0; border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-on-primary); box-shadow: 0 3px 0 var(--color-primary-hover); cursor: pointer; touch-action: manipulation; transition: transform var(--duration-press) var(--ease-out); }
-.kit-move-key[data-key=light] { background: var(--island-desert); color: var(--color-ink); box-shadow: 0 3px 0 var(--island-desert-ink); max-width: 72px; }
+.kit-move-key { display: grid; place-items: center; align-content: center; flex: 1 1 0; min-width: 48px; max-width: 60px; height: 56px; border: 0; border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-on-primary); box-shadow: 0 3px 0 var(--color-primary-hover); cursor: pointer; touch-action: manipulation; transition: transform var(--duration-press) var(--ease-out); }
+.kit-move-key[data-key=light] { background: var(--island-desert); color: var(--color-ink); box-shadow: 0 3px 0 var(--island-desert-ink); min-width: 64px; max-width: 80px; }
+.kit-move-key[data-key=plant] { background: var(--color-fits); color: var(--color-on-primary, #ffffff); box-shadow: 0 3px 0 var(--color-primary-deep, #15803d); min-width: 64px; max-width: 80px; }
+.kit-move-key:has(.kit-move-action-word) svg { width: 22px; height: 22px; }
+.kit-move-action-word { font-size: 11px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
 .kit-move-key:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
 .kit-move-key:disabled { opacity: .45; cursor: default; }
 .kit-move-key:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }

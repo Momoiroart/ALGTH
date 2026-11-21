@@ -41,6 +41,26 @@ describe('grid kit', () => {
     expect(html).toContain('aria-current="step"');
     expect(html).toMatch(/disabled=""[^>]*aria-label="3, ahead"|aria-label="3, ahead"[^>]*disabled=""/);
   });
+  it('MoveDock supports plant action button alongside directional arrows', () => {
+    const keys = Object.fromEntries(['left', 'right', 'up', 'down', 'light', 'plant'].map((k) => [k, { name: `action ${k}`, icon: 'i' }]));
+    const html = renderToStaticMarkup(createElement(MoveDock, { keys: keys as never, onTap: vi.fn(), show: ['right', 'plant'] }));
+    expect(html).toContain('data-key="plant"');
+    expect(html).toContain('aria-label="action plant"');
+  });
+  it('GridBoard draws seed beds with unplanted and planted states', () => {
+    const fullArt = { ...art, palm: 'p.webp', flower: 'fl.webp', well: 'w.webp', seed: 's.webp' };
+    const html = renderToStaticMarkup(createElement(GridBoard, {
+      cells: [
+        [{ kind: 'bed', bedKind: 'palm', planted: false }, { kind: 'bed', bedKind: 'palm', planted: true }],
+        [{ kind: 'bed', bedKind: 'flower', planted: true }, { kind: 'bed', bedKind: 'well', planted: true }],
+      ],
+      at: { x: 0, y: 0 }, knight: 'K', art: fullArt, label: 'Oasis', reading: '0 of 4 planted',
+    }));
+    expect(html).toContain('data-kind="bed" data-bed="palm"');
+    expect(html).toContain('data-kind="bed" data-bed="palm" data-planted=""');
+    expect(html).toContain('data-bed="flower" data-planted=""');
+    expect(html).toContain('data-bed="well" data-planted=""');
+  });
   it('keeps learners\' 48 px targets and a calm branch', () => {
     expect(css).toMatch(/\.kit-move-key \{[^}]*min-width: 48px; max-width: 60px; height: 56px/);
     expect(css).toMatch(/\.kit-trail-stop \{[^}]*width: 48px; height: 48px/);

@@ -30,6 +30,7 @@ import type { Pose } from '@algorithmics/lantern-art';
 import { logbookCopy, logbookRounds, pongSprite } from '../../../../courses/posn/src/pysteps/games/logbookFirst';
 import { pyCopy } from '../../../../courses/posn/src/pysteps/copy';
 import { kitSprite as knightSprite } from '../features/student/players/knight/kitSprite';
+import { player as gridPlayer } from '../features/student/players/grid';
 import lanternArt from '../features/student/players/knight/art/lantern.webp';
 import flagArt from '../features/student/players/knight/art/flag.webp';
 import rockArt from '../features/student/players/knight/art/rock.webp';
@@ -75,7 +76,7 @@ const learnedFrom: Record<PieceId, readonly string[]> = {
   // w11: "Class Display Name" and "Generated Code"; t1: "Start date".
   p4i: ['mock:w11-wizard', 'mock:t1-wizard'], p4j: ['mock:t1-wizard', 'mock:w11-wizard'],
   // P4·C: built to GPT's AUTO-APPROVED target picture (gpt/t1-seed-course-1120 @ f0a4a327, .impeccable/critique/P4C-target).
-  p4k: ['target:p4c'], p4l: ['target:p4c'], p4m: ['target:p4c'], p4n: ['target:p4c'], p4o: ['target:p4c'], c3a: ['plan:20nov'],
+  p4k: ['target:p4c'], p4l: ['target:p4c'], p4m: ['target:p4c'], p4n: ['target:p4c'], p4o: ['target:p4c'], c3a: ['plan:20nov'], c4a: ['plan:20nov'],
 };
 const groups: { id: keyof KitCopy['groups']; pieces: readonly PieceId[] }[] = [
   { id: 's', pieces: ['s1', 's2', 's3', 's4', 's5', 's6'] },
@@ -84,13 +85,13 @@ const groups: { id: keyof KitCopy['groups']; pieces: readonly PieceId[] }[] = [
   { id: 'p2', pieces: ['p2a'] },
   { id: 'map', pieces: ['mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf'] },
   { id: 'p4', pieces: ['p4a', 'p4b', 'p4c', 'p4d', 'p4e', 'p4f', 'p4g', 'p4h', 'p4i', 'p4j', 'p4k', 'p4l', 'p4m', 'p4n', 'p4o'] },
-  { id: 'c3', pieces: ['c3a'] },
+  { id: 'c3', pieces: ['c3a', 'c4a'] },
 ];
 // Staff groups wear the pine look (design.md "Forest Scholar Pine"): every kit piece inside reads the .kit-staff tokens.
 const staffGroups: ReadonlySet<keyof KitCopy['groups']> = new Set(['p4']);
 const moodPose: Record<FaceMood, Pose> = { idle: 'idle', look: 'look', right: 'fits', wrong: 'retreat' };
 // Pieces that need the full row (they are page-wide in the app); their pictures sit underneath.
-const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1g', 'p1ba', 'p1bb', 'p1bc', 'p2a', 'mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf', 'p4a', 'p4b', 'p4c', 'p4d', 'p4g', 'p4i', 'p4j', 'p4k', 'p4l', 'p4m', 'p4o', 'c3a']);
+const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1g', 'p1ba', 'p1bb', 'p1bc', 'p2a', 'mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf', 'p4a', 'p4b', 'p4c', 'p4d', 'p4g', 'p4i', 'p4j', 'p4k', 'p4l', 'p4m', 'p4o', 'c3a', 'c4a']);
 const iconSize = 20;
 const stroke = 2.25;
 
@@ -882,6 +883,7 @@ function demoFor(id: PieceId, t: KitCopy, lang: 'en' | 'th', paused: boolean, se
     case 'p1f': return <TrayDemo t={t} />;
     case 'p1g': return <FocusZoomDemo t={t} />;
     case 'c3a': return <GameZoneDemo t={t} />;
+    case 'c4a': return <div className="kp-gz"><gridPlayer.Player slug="ck-l2" locale={lang} initialCode="" note="" onNoteChange={() => {}} onPredict={() => {}} onHint={() => {}} onProgress={() => {}} onRun={async () => ({} as never)} onComplete={async () => ({} as never)} /></div>;
     case 'p1ba': return <div className="kp-skeleton-box"><LessonSkeleton label={t.demo.workspace}
       titles={{ trace: t.demo.code, task: t.demo.task, stage: t.demo.stage }}
       loading={{ trace: t.demo.loadingCode, task: t.demo.loadingTask, stage: t.demo.loadingStage }} /></div>;

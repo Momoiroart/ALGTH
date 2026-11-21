@@ -1,0 +1,170 @@
+[
+  {
+    "tag": "ck2-en-1440x900",
+    "hasZone": true,
+    "stopsCount": 12,
+    "hasPlantKey": true,
+    "hasBedTile": true,
+    "gridInsideSlot": true,
+    "pageOverflowX": 0,
+    "scene": {
+      "x": 66,
+      "y": -939,
+      "w": 878,
+      "h": 510
+    },
+    "dock": {
+      "x": 82,
+      "y": -405,
+      "w": 846,
+      "h": 56
+    }
+  },
+  {
+    "tag": "ck2-th-1440x900",
+    "hasZone": true,
+    "stopsCount": 12,
+    "hasPlantKey": true,
+    "hasBedTile": true,
+    "gridInsideSlot": true,
+    "pageOverflowX": 0,
+    "scene": {
+      "x": 66,
+      "y": -944,
+      "w": 878,
+      "h": 510
+    },
+    "dock": {
+      "x": 82,
+      "y": -410,
+      "w": 846,
+      "h": 56
+    }
+  },
+  {
+    "tag": "ck2-en-1366x768",
+    "hasZone": true,
+    "stopsCount": 12,
+    "hasPlantKey": true,
+    "hasBedTile": true,
+    "gridInsideSlot": true,
+    "pageOverflowX": 0,
+    "scene": {
+      "x": 66,
+      "y": -816,
+      "w": 878,
+      "h": 378
+    },
+    "dock": {
+      "x": 82,
+      "y": -414,
+      "w": 846,
+      "h": 56
+    }
+  },
+  {
+    "tag": "ck2-th-1366x768",
+    "hasZone": true,
+    "stopsCount": 12,
+    "hasPlantKey": true,
+    "hasBedTile": true,
+    "gridInsideSlot": true,
+    "pageOverflowX": 0,
+    "scene": {
+      "x": 66,
+      "y": -812,
+      "w": 878,
+      "h": 378
+    },
+    "dock": {
+      "x": 82,
+      "y": -409,
+      "w": 846,
+      "h": 56
+    }
+  },
+  {
+    "tag": "ck2-en-390x844",
+    "hasZone": true,
+    "stopsCount": 12,
+    "hasPlantKey": true,
+    "hasBedTile": true,
+    "gridInsideSlot": true,
+    "pageOverflowX": 0,
+    "scene": {
+      "x": 50,
+      "y": -981,
+      "w": 290,
+      "h": 300
+    },
+    "dock": {
+      "x": 58,
+      "y": -669,
+      "w": 274,
+      "h": 104
+    }
+  },
+  {
+    "tag": "ck2-th-390x844",
+    "hasZone": true,
+    "stopsCount": 12,
+    "hasPlantKey": true,
+    "hasBedTile": true,
+    "gridInsideSlot": true,
+    "pageOverflowX": 0,
+    "scene": {
+      "x": 50,
+      "y": -993,
+      "w": 290,
+      "h": 300
+    },
+    "dock": {
+      "x": 58,
+      "y": -681,
+      "w": 274,
+      "h": 104
+    }
+  },
+  {
+    "tag": "ck2-en-375x812",
+    "hasZone": true,
+    "stopsCount": 12,
+    "hasPlantKey": true,
+    "hasBedTile": true,
+    "gridInsideSlot": true,
+    "pageOverflowX": 0,
+    "scene": {
+      "x": 50,
+      "y": -1013,
+      "w": 275,
+      "h": 300
+    },
+    "dock": {
+      "x": 58,
+      "y": -700,
+      "w": 259,
+      "h": 104
+    }
+  },
+  {
+    "tag": "ck2-th-375x812",
+    "hasZone": true,
+    "stopsCount": 12,
+    "hasPlantKey": true,
+    "hasBedTile": true,
+    "gridInsideSlot": true,
+    "pageOverflowX": 0,
+    "scene": {
+      "x": 50,
+      "y": -1024,
+      "w": 275,
+      "h": 300
+    },
+    "dock": {
+      "x": 58,
+      "y": -712,
+      "w": 259,
+      "h": 104
+    }
+  }
+]

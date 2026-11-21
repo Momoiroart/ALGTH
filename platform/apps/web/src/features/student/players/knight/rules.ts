@@ -8,8 +8,11 @@
 // The stage is done when Pong stands on the flag. Each stage gives its own buttons (stage 1: only the right arrow).
 
 export type Move = 'left' | 'right' | 'up' | 'down';
-export type Tap = Move | 'light';
-export type Tile = 'sand' | 'lantern' | 'rock' | 'gap' | 'flag' | 'hidden';
+// Level 2 (Bring the oasis back) adds seed beds:  S a palm bed   Y a flower bed   W the well (fills last, once every other
+// bed is planted). Kit stands on a bed and presses Plant. With beds on the board, the flag only counts once all are planted.
+export type Tap = Move | 'light' | 'plant';
+export type Tile = 'sand' | 'lantern' | 'rock' | 'gap' | 'flag' | 'hidden' | 'bed';
+export type BedKind = 'palm' | 'flower' | 'well';
 export interface Point { x: number; y: number }
 export interface Task {
   id: string;
@@ -31,15 +34,23 @@ export interface Board {
   /** How many hidden tiles a lantern shows. */
   shows: (lantern: Point) => number;
   keys: readonly Tap[];
+  /** Seed beds, in reading order, and what each grows. */
+  beds: Point[];
+  bedKind: (p: Point) => BedKind | undefined;
 }
 /** What one tap did: Pong moved, a lantern lit (and how many path tiles it showed), or why nothing happened. */
 export type Outcome =
-  | { kind: 'moved'; won: boolean }
+  | { kind: 'moved'; won: true }
+  | { kind: 'moved'; won: false; bedsLeft?: number }
+  | { kind: 'planted'; grew: BedKind; left: number }
+  | { kind: 'no-bed' }
+  | { kind: 'already-planted' }
+  | { kind: 'well-early'; left: number }
   | { kind: 'lit'; shown: number }
   | { kind: 'blocked'; by: 'rock' | 'gap' | 'edge' }
   | { kind: 'no-lantern' }
   | { kind: 'already-lit' };
-export interface State { at: Point; lit: readonly string[]; taps: number; bumps: number; won: boolean }
+export interface State { at: Point; lit: readonly string[]; planted: readonly string[]; taps: number; bumps: number; won: boolean }
 
 const key = (p: Point) => `${p.x},${p.y}`;
 export const pointKey = key;
@@ -58,12 +69,16 @@ export function readBoard(task: Task): Board {
   const [start] = find((c) => c === 'P'); const [flag] = find((c) => c === 'F');
   if (!start || !flag || find((c) => c === 'P').length > 1 || find((c) => c === 'F').length > 1) throw new Error(`${task.id}: one P and one F`);
   const lanterns = find((c) => /[A-D]/.test(c));
+  const BEDS: Record<string, BedKind> = { S: 'palm', Y: 'flower', W: 'well' };
+  const beds = find((c) => c in BEDS);
+  const bedKind = (p: Point): BedKind | undefined => BEDS[char(p) ?? ''];
   const tile = (p: Point): Tile => {
     const c = char(p);
     if (c === undefined || c === '#') return 'gap';
     if (c === 'R') return 'rock';
     if (/[A-D]/.test(c)) return 'lantern';
     if (/[a-d]/.test(c)) return 'hidden';
+    if (c in BEDS) return 'bed';
     if (c === 'F') return 'flag';
     return 'sand';
   };
@@ -74,21 +89,32 @@ export function readBoard(task: Task): Board {
     return t !== 'hidden' || letterLit(char(p)!, lit);
   };
   const shows = (lantern: Point) => find((c) => c === char(lantern)?.toLowerCase()).length;
-  return { width, height, tile, open, start, flag, lanterns, shows, keys: task.keys };
+  return { width, height, tile, open, start, flag, lanterns, shows, keys: task.keys, beds, bedKind };
 }
 
 export function startState(board: Board): State {
-  return { at: board.start, lit: [], taps: 0, bumps: 0, won: false };
+  return { at: board.start, lit: [], planted: [], taps: 0, bumps: 0, won: false };
 }
 
 /** One tap: the new state and what happened. A won stage, or a button the stage does not give, takes no tap. */
 export function tap(board: Board, state: State, what: Tap): { state: State; outcome: Outcome } {
-  if (state.won || !board.keys.includes(what)) return { state, outcome: { kind: 'moved', won: state.won } };
+  if (state.won || !board.keys.includes(what)) {
+    const out: Outcome = state.won ? { kind: 'moved', won: true } : { kind: 'moved', won: false };
+    return { state, outcome: out };
+  }
   const taps = state.taps + 1;
   if (what === 'light') {
     if (board.tile(state.at) !== 'lantern') return { state: { ...state, taps, bumps: state.bumps + 1 }, outcome: { kind: 'no-lantern' } };
     if (state.lit.includes(key(state.at))) return { state: { ...state, taps }, outcome: { kind: 'already-lit' } };
     return { state: { ...state, lit: [...state.lit, key(state.at)], taps }, outcome: { kind: 'lit', shown: board.shows(state.at) } };
+  }
+  if (what === 'plant') {
+    const grew = board.bedKind(state.at);
+    if (!grew) return { state: { ...state, taps, bumps: state.bumps + 1 }, outcome: { kind: 'no-bed' } };
+    if (state.planted.includes(key(state.at))) return { state: { ...state, taps }, outcome: { kind: 'already-planted' } };
+    const left = board.beds.filter((b) => !state.planted.includes(key(b))).length - 1;
+    if (grew === 'well' && left > 0) return { state: { ...state, taps }, outcome: { kind: 'well-early', left } };
+    return { state: { ...state, planted: [...state.planted, key(state.at)], taps }, outcome: { kind: 'planted', grew, left } };
   }
   const step = steps[what];
   const to = { x: state.at.x + step.x, y: state.at.y + step.y };
@@ -97,23 +123,26 @@ export function tap(board: Board, state: State, what: Tap): { state: State; outc
     const by = !inside ? 'edge' : board.tile(to) === 'rock' ? 'rock' : 'gap';
     return { state: { ...state, taps, bumps: state.bumps + 1 }, outcome: { kind: 'blocked', by } };
   }
-  const won = key(to) === key(board.flag);
-  return { state: { ...state, at: to, taps, won }, outcome: { kind: 'moved', won } };
+  if (key(to) !== key(board.flag)) return { state: { ...state, at: to, taps }, outcome: { kind: 'moved', won: false } };
+  // The flag: with seed beds on the board it only counts once every bed is planted.
+  const left = board.beds.filter((b) => !state.planted.includes(key(b))).length;
+  if (left > 0) return { state: { ...state, at: to, taps }, outcome: { kind: 'moved', won: false, bedsLeft: left } };
+  return { state: { ...state, at: to, taps, won: true }, outcome: { kind: 'moved', won: true } };
 }
 
 /** The fewest taps (moves and lights, with the stage's own buttons) that reach the flag, or null when none do. */
 export function fewestTaps(board: Board): number | null {
   const seen = new Set<string>();
   let wave: State[] = [startState(board)];
-  seen.add(`${key(board.start)}|`);
+  seen.add(`${key(board.start)}||`);
   for (let depth = 0; wave.length; depth++) {
     const next: State[] = [];
     for (const s of wave) {
-      if (key(s.at) === key(board.flag)) return depth;
+      if (s.won) return depth;
       for (const what of board.keys) {
         const { state, outcome } = tap(board, s, what);
-        if (outcome.kind !== 'moved' && outcome.kind !== 'lit') continue;
-        const id = `${key(state.at)}|${[...state.lit].sort().join(';')}`;
+        if (outcome.kind !== 'moved' && outcome.kind !== 'lit' && outcome.kind !== 'planted') continue;
+        const id = `${key(state.at)}|${[...state.lit].sort().join(';')}|${[...state.planted].sort().join(';')}`;
         if (!seen.has(id)) { seen.add(id); next.push(state); }
       }
     }
