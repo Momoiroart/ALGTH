@@ -37,7 +37,8 @@
 .ck-after-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .ck-btn-big { min-height: 56px; padding: 0 24px; font-size: var(--type-h3); }
 .ck-btn-big svg { width: 24px; height: 24px; }
-@media (max-width: 599px) { .ck-after { padding: 14px; gap: 10px; } .ck-after-actions > .ck-btn { flex: 1 1 100%; justify-content: center; } .ck-btn-big { min-height: 48px; font-size: var(--type-body); } }
+/* Phones: a compact strip (title, then the two buttons side by side) so Kit stays visible on the board above it. */
+@media (max-width: 640px) { .ck-after { width: 100%; padding: 10px 12px; gap: 8px; } .ck-after-title { font-size: var(--type-body); line-height: 1.5; } .ck-after-actions { flex-wrap: nowrap; width: 100%; } .ck-after-actions > .ck-btn { flex: 1 1 0; justify-content: center; } .ck-btn-big { min-height: 48px; padding: 0 12px; font-size: var(--type-body); } }
 .ck-btn:disabled { opacity: .6; cursor: default; }
 .ck-btn:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
 .ck-btn svg { width: 20px; height: 20px; }
