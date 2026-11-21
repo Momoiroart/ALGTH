@@ -39,7 +39,11 @@ const mount = async () => {
   apply.mockImplementation(async (request: BulkRequest) => successful(request));
   reload.mockImplementation(async () => source);
   await render();
-  await act(async () => { reactProps(find(e => e.tagName === 'SELECT')).onChange({ target: { value: 'course:v1' } }); await settle(); });
+  // P4·C (Relief 14:34): the course is a labelled chip (kit ChoiceGroup), never a drop-down.
+  expect(find(e => e.tagName === 'SELECT')).toBeFalsy();
+  const chip = find(e => e.tagName === 'INPUT' && reactProps(e).type === 'radio' && reactProps(e).value === 'course:v1');
+  expect(chip).toBeTruthy();
+  await act(async () => { reactProps(chip).onChange({ currentTarget: { checked: true }, target: { checked: true, value: 'course:v1' } }); await settle(); });
 };
 const text = () => dom.document.body.textContent;
 afterEach(async () => { if (root) await act(async () => root!.unmount()); root = undefined; apply.mockReset(); reload.mockReset(); busy.mockReset(); resetDom(); });
@@ -123,11 +127,11 @@ describe('bulk access isolated React interactions (not browser acceptance)', () 
   it('keeps course switching disabled and warns before leaving a class with an uncertain request', async () => {
     await mount(); apply.mockRejectedValueOnce(new Error('lost reply'));
     await pickAll(); await click(copy.open); await click(copy.confirm);
-    expect(reactProps(find(e => e.tagName === 'SELECT')).disabled).toBe(true);
+    expect(reactProps(find(e => e.tagName === 'INPUT' && reactProps(e).value === 'course:v1')).disabled).toBe(true);
     expect(text()).toContain('Retry before leaving this class or page. Leaving discards the retry');
     expect(busy).toHaveBeenLastCalledWith(true);
     await click(copy.retry);
-    expect(reactProps(find(e => e.tagName === 'SELECT')).disabled).toBe(false);
+    expect(reactProps(find(e => e.tagName === 'INPUT' && reactProps(e).value === 'course:v1')).disabled).toBe(false);
   });
   it('keeps the original retry through refreshed review, and cannot replace it with latest values', async () => {
     await mount(); apply.mockRejectedValueOnce(new Error('lost reply'));
@@ -160,7 +164,7 @@ describe('bulk access isolated React interactions (not browser acceptance)', () 
     await pickAll(); await click(copy.hide); await click(copy.confirm); await click(copy.reload);
     const original = apply.mock.calls[0][0];
     expect(text()).toContain(copy.retry);
-    expect(reactProps(find(e => e.tagName === 'SELECT')).disabled).toBe(true);
+    expect(reactProps(find(e => e.tagName === 'INPUT' && reactProps(e).value === 'course:v1')).disabled).toBe(true);
     await click(copy.retry); expect(apply.mock.calls[1][0]).toBe(original);
   });
   it('uses singular English when one lesson or opening date is selected', () => {

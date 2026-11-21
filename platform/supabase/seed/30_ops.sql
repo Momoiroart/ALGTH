@@ -46,6 +46,8 @@ on conflict do nothing;
 -- T1 test course (made up, Owner 20 Nov 05:36 "Yes, add it"): one sold course so the class setup wizard's real Create
 -- can be pressed locally. It teaches the published HKICO Python lesson course (seed 20), its pay is the confirmed
 -- coding-knight rule above (500 per 90 minutes; no new rate) and only Demo Teacher A and Demo Teacher First may teach it.
+-- 'coding-knight' here is a borrowed pay-rate key, not the course's name or level: there is no HKICO pay key, so a booking
+-- of this course lists coding-knight as its pay level (P4·C item 7; Owner 21 Nov ~14:20 "Keep Coding Knight").
 insert into public.operational_courses(id,org_id,name,kind,status,restrict_teachers,default_pay_kind,default_course_levels,lesson_course_id)
 values ('0c100000-0000-4000-8000-000000000001','11111111-1111-4111-8111-111111111111','HKICO Python (demo test)','local','active',true,
  'regular','{coding-knight}','d1000000-0000-4000-8000-000000000005') on conflict do nothing;

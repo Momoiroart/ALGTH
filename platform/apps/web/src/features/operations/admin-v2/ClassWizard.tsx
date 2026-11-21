@@ -356,7 +356,9 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
 
   // ---- Step 1: Course & campus
   const courseStep = <>
-    <p className="cw-from-all">{t.from.changeAny}</p>
+    {/* Only when this step filled something in: it holds the campus and the course, and the course is never picked for
+        the admin (P4·C review 6: the line showed with no campus on record). */}
+    {from.from.campus === 'mostUsed' && draft.campus ? <p className="cw-from-all">{t.from.changeAny}</p> : null}
     <ChoiceGroup legend={t.campus} name={`${uid}-campus`} layout="chips" tick={tick} invalid={!!invalid('campus')} problem={groupProblem('campus')}
       hint={!touched.has('campus') && wiz.campuses.length ? t.from.campus[from.from.campus] : t.campusHelp}>
       {wiz.campuses.map(c => <ChoiceChip key={c} label={c} value={c} checked={!showOther && draft.campus === c}

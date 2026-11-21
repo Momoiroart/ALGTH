@@ -102,6 +102,20 @@ describe('class Overview (T1 P4·C, target P4C-target class page)', () => {
     expect(html).toContain('ข้อมูลคลาส');
   });
 
+  // P4·C review 4 (Relief 10:52): after a reload the pupil said "No parent linked yet" with no sign an invite was sent.
+  it('a pupil with an open invite says the invite is waiting and offers a new one (EN + TH)', () => {
+    const invited = [{ ...pupils[1], invited: true as const }, pupils[0], pupils[2]];
+    const state = { setup: { steps: [], next: 'parents' as const, left: 1 }, pupils: invited, hasRoom: false, hasWeekly: false, targetOf: () => null };
+    const html = render({ state });
+    expect(html).toContain('Invite sent. Waiting for the parent to accept it.');
+    expect(html).not.toContain('No parent linked yet');
+    expect(buttons(html)).toContain('Send a new invite');
+    expect(buttons(html)).not.toContain('Link a parent');
+    const th = render({ state, locale: 'th' });
+    expect(th).toContain('ส่งคำเชิญแล้ว รอผู้ปกครองตอบรับ');
+    expect(buttons(th)).toContain('ส่งคำเชิญใหม่');
+  });
+
   it('badge letter skips a Thai leading vowel', () => {
     expect(initialOf('demo')).toBe('D');
     expect(initialOf('เด็กชาย')).toBe('ด');

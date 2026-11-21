@@ -67,7 +67,9 @@ type AddMode = keyof typeof classPageEn.modes;
 type Card = { username: string; temporary_password: string };
 /** A form's own error or confirmation, shown next to its button (Claude 02:18 R9 P3 #6). */
 type FormNote = { form: 'create' | 'manage' | 'pupil'; kind: 'error' | 'ok'; text: string; field?: 'code' | 'name' | 'teacher' };
-const NO_CARDS = { classId: '', list: [] as Card[] }, NO_INVITE = { classId: '', token: '' };
+// P4·C review 4-5: each one-time code keeps where it was made ('add' = the add-pupils form, else the pupil's id), so the new
+// Overview shows it there instead of at the top of the page.
+const NO_CARDS = { classId: '', list: [] as Card[], at: '' }, NO_INVITE = { classId: '', token: '', at: '', emailed: false };
 type Run = (fn: () => PromiseLike<{ error: { code?: string; message?: string } | null }>, success?: string, options?: ActionOptions) => Promise<boolean>;
 
 export function ClassesTab({ data, run, admin, preview = false }: { data: OpsData; run: Run; admin: boolean; preview?: boolean }) {
@@ -162,7 +164,8 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   // P4·C setup band: after Next switches the tab, the place that does the step takes focus (after the commit that shows it).
   const [setupFocus, setSetupFocus] = useState<{ id: string; n: number } | null>(null);
   // P4·C Overview: the open way to add pupils, the open Class details editor and the pupil the band's Next leads to.
-  const [adding, setAdding] = useState<AddWay | null>(null);
+  // undefined = not chosen yet: a class opened at #accounts (the wizard's Add pupils) opens its add form by itself.
+  const [adding, setAdding] = useState<AddWay | null | undefined>(undefined);
   const [editing, setEditing] = useState<ClassEditor | null>(null);
   const [highlightPupil, setHighlightPupil] = useState<string | undefined>(undefined);
   useLayoutEffect(() => {
@@ -191,7 +194,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     ?? (!admin || (!classId && location.hash === '#accounts') ? shownClasses[0] : undefined);
   // One-time codes, form notes and a started decline go when the class shown or the user changes (P3 #8).
   useEffect(() => { setCards(NO_CARDS); setInvite(NO_INVITE); setDeclining(false); setDeclineError(''); setNote(null); setAsk(null); committedDecline.current = null;
-    setAdding(null); setEditing(null); setHighlightPupil(undefined); }, [selected?.id, auth.session?.user.id]);
+    setAdding(undefined); setEditing(null); setHighlightPupil(undefined); }, [selected?.id, auth.session?.user.id]);
   // Teachers' "Student accounts" link: keep the roster in view while the class page settles (fix request B).
   const rosterShown = !!selected;
   useEffect(() => {
@@ -451,7 +454,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     if (!canManageAccounts) return;
     askFirst(studentId, copy.resetConfirm, copy.resetPassword, () => void run(async () => {
       const r = await edge('reset-student-password', { student_id: studentId });
-      setCards({ classId: current, list: [{ username, temporary_password: r.temporary_password }] });
+      setCards({ classId: current, list: [{ username, temporary_password: r.temporary_password }], at: studentId });
       return { error: null };
     }));
   };
@@ -461,7 +464,8 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
       if (!email) return;
       void run(async () => {
         const r = await edge('invite-parent', { student_id: studentId, email });
-        setInvite({ classId: current, token: r.token });
+        setInvite({ classId: current, token: r.token, at: studentId, emailed: r.emailed === true });
+        void queryClient.invalidateQueries({ queryKey: ['class-parent-invites'] });
         return { error: null };
       });
     }, true);
@@ -687,16 +691,17 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const createStudentsForm = <form
       onSubmit={(e) => {
         e.preventDefault();
-        const text = String(new FormData(e.currentTarget).get('students'));
+        const form = e.currentTarget, text = String(new FormData(form).get('students'));
         const students = text.split(/\r?\n/).filter((line) => line.trim()).map((line) => {
           const [username, ...names] = line.split(',');
           return { username: username.trim(), display_name: names.join(',').trim() };
         });
         void run(async () => {
           const r = await edge('provision-students', { class_id: current, students });
-          setCards({ classId: current, list: r.cards });
+          setCards({ classId: current, list: r.cards, at: 'add' });
           return { error: null };
-        });
+        // Made: the box empties, so a second press cannot ask for the same accounts again (P4·C review 5).
+        }).then(ok => { if (ok) form.reset(); });
       }}
     >
       <label className="ops-field">{copy.createHelp}<textarea name="students" required rows={5} maxLength={5000} /></label>
@@ -718,6 +723,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   );
   const inviteBlock = invite.classId === current && invite.token && (
     <aside className="ops-cards" aria-live="polite">
+      <p>{invite.emailed ? copy.inviteEmailed : copy.inviteNotEmailed}</p>
       <p>{copy.inviteHelp}</p>
       <code>{invite.token}</code>
       <button type="button" onClick={() => void navigator.clipboard.writeText(invite.token)}>{copy.copyCode}</button>
@@ -764,7 +770,9 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     const sections: [string, string][] = [['overview', pc.tabs.overview], ...(!declined ? [['people', `${pc.tabs.people} (${roster.length})`] as [string, string]] : []),
       ...(!declined && canManageAccounts && !algonova ? [['lessons', pc.tabs.lessons] as [string, string]] : []), ['meetings', pc.tabs.meetings]];
     const has = (key: string) => sections.some(([k]) => k === key);
-    const fromHash = location.hash === '#lesson-access' && has('lessons') ? 'lessons' : location.hash === '#accounts' && has('people') ? 'people' : 'overview';
+    // P4·C item 1: on the new admin class page the add buttons are on Overview, so #accounts lands there. Teachers, and an
+    // audit link to one pupil (?account=), keep People, where that pupil's row is.
+    const fromHash = location.hash === '#lesson-access' && has('lessons') ? 'lessons' : location.hash === '#accounts' && has('people') && !(admin && setupState && !accountTarget) ? 'people' : 'overview';
     const section = picked && picked.classId === current && picked.hash === location.hash && has(picked.section) ? picked.section : fromHash;
     const pick = (key: string) => setPicked({ classId: current, hash: location.hash, section: key });
     const tabKeys = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -779,6 +787,9 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     const panel = (key: string) => ({ role: 'tabpanel', id: `${ids}-panel-${key}`, 'aria-labelledby': `${ids}-tab-${key}`, hidden: section !== key, className: 'admin-class-panel' });
     const modes: AddMode[] = ['existing', 'noLogin', ...(!algonova ? ['accounts' as const] : [])];
     const mode = modes.includes(addMode) ? addMode : 'existing';
+    // P4·C item 1: arriving at #accounts opens Make a new pupil account (Add a pupil at the school when the class makes no accounts).
+    const addingNow: AddWay | null = adding !== undefined ? adding
+      : admin && setupState && !accountTarget && location.hash === '#accounts' ? (modes.includes('accounts') ? 'accounts' : 'existing') : null;
     const live = !declined && !pendingReview && selected.status === 'active';
     // The one thing the class needs next (the Classes list's first problem), else Book meetings; a teacher writes today's report.
     const problem = live && admin ? attention.find(a => a.row.id === current)?.problems[0] : undefined;
@@ -884,8 +895,6 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
           {declinedBlock}
           {declineDialog}
           {/* One-time codes (first passwords, parent invite) show above the tabs: seen wherever the action was pressed. */}
-          {overviewCards && cardsBlock}
-          {overviewCards && inviteBlock}
           <div role="tablist" aria-label={pc.sections} className="admin-class-tabs" onKeyDown={tabKeys}>
             {sections.map(([key, label]) => <button type="button" role="tab" key={key} id={`${ids}-tab-${key}`} aria-selected={section === key}
               aria-controls={`${ids}-panel-${key}`} tabIndex={section === key ? 0 : -1} onClick={() => pick(key)}>{label}</button>)}
@@ -893,10 +902,12 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
           <div {...panel('overview')}>
             {setupState ? <ClassOverview data={data} row={selected} locale={locale} today={today} algonova={algonova} algonovaNote={algonovaNote}
               state={setupState} pupilsId={`${ids}-pupils`} detailsId={`${ids}-details`} highlightPupil={highlightPupil}
-              addWays={modes} adding={adding} onAdd={setAdding} canManage={canManageAccounts}
-              addForm={adding === 'existing' ? addExistingForm : adding === 'accounts' ? createStudentsForm
-                : adding === 'noLogin' ? <><p className="ops-muted">{copy.addNoLoginHelp}</p>{noLoginForm}</> : null}
-              onNewPassword={resetPassword} onLinkParent={inviteParent} askView={askView}
+              addWays={modes} adding={addingNow} onAdd={setAdding} canManage={canManageAccounts}
+              addForm={addingNow === 'existing' ? addExistingForm : addingNow === 'accounts' ? createStudentsForm
+                : addingNow === 'noLogin' ? <><p className="ops-muted">{copy.addNoLoginHelp}</p>{noLoginForm}</> : null}
+              onNewPassword={resetPassword} onLinkParent={inviteParent}
+              askView={id => <>{askView(id)}{cards.at === id && cardsBlock}{invite.at === id && inviteBlock}</>}
+              addResult={cards.at === 'add' && cardsBlock}
               lessons={lessons} lessonsGiven={lessonsGiven} onGiveLessons={giveLessons}
               teacherName={selected.teacher_id ? name(selected.teacher_id) || detailCopy.teacherUnavailable : ''}
               editing={editing} onEdit={editClass}

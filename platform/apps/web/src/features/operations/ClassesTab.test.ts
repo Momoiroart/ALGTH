@@ -270,7 +270,20 @@ describe('ops-first class screen (R9, MIGRATION_PLAN 7.6)', () => {
   };
   const selectedTab = (html: string) => html.match(/role="tab"[^>]*aria-selected="true"[^>]*>([^<]*)</)?.[1];
 
-  it('splits the new admin class page into Overview, People and Lessons, opening People from #accounts', () => {
+  // P4·C review item 1 (Relief 10:52): the wizard's done-screen "Add pupils" opens the class at #accounts. On the new
+  // class page the add buttons live on Overview (People only lists), so #accounts lands on Overview with the
+  // "Make a new pupil account" form already open, not on an empty People table with no add button.
+  it('an admin landing on #accounts (wizard Add pupils) sees Overview with the new-account form open', () => {
+    const html = render(true, '/admin/classes?class=ours#accounts', 'en', true);
+    expect(selectedTab(html)).toBe('Overview');
+    const overview = html.slice(html.indexOf('role="tabpanel"'));
+    expect(overview).toMatch(new RegExp(`aria-label="${classPageEn.overview.newAccounts}"[\\s\\S]*?<textarea name="students"`));
+    // Without #accounts nothing opens by itself.
+    expect(render(true, '/admin/classes?class=ours', 'en', true)).not.toContain('<textarea name="students"');
+    // An Algonova class makes no new accounts: it opens "Add a pupil at the school" instead.
+    expect(render(true, '/admin/classes?class=algo#accounts', 'en', true)).toContain(`aria-label="${classPageEn.overview.addExisting}"`);
+  });
+  it('splits the new admin class page into Overview, People and Lessons (an admin\'s #accounts opens Overview: item 1)', () => {
     const html = render(true, '/admin/classes?class=ours', 'en', true);
     expect(html).toContain('role="tablist"');
     expect(selectedTab(html)).toBe('Overview');
@@ -278,7 +291,8 @@ describe('ops-first class screen (R9, MIGRATION_PLAN 7.6)', () => {
     expect(html).toContain('>Lessons</button>');
     expect(html).toContain('>Meetings</button>');
     expect(html).not.toContain('class="ops-class-jump"');
-    expect(selectedTab(render(true, '/admin/classes?class=ours#accounts', 'en', true))).toBe('People (1)');
+    // P4·C item 1: an admin's #accounts lands on Overview, where the add buttons are (tested above).
+    expect(selectedTab(render(true, '/admin/classes?class=ours#accounts', 'en', true))).toBe('Overview');
     expect(selectedTab(render(true, '/admin/classes?class=ours#lesson-access', 'en', true))).toBe('Lessons');
     expect(html).toContain(opsEn.lessonAccess);
     // P4·C: the course form and the new-accounts form open from labelled buttons on the Overview (nothing lost, no plain text).

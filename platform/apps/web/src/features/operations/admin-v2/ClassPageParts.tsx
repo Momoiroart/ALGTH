@@ -96,7 +96,7 @@ export function LessonAccessList({ lessons, access, locale, copy, title, save }:
   save: (rows: { lesson: Row; state: AccessState; open_at: string | null }[]) => Promise<boolean>;
 }) {
   const pc = locale === 'en' ? classPageEn : classPageTh, id = useId();
-  const [draft, setDraft] = useState<ReadonlyMap<string, AccessState>>(new Map()), [upTo, setUpTo] = useState(''), [busy, setBusy] = useState(false);
+  const [draft, setDraft] = useState<ReadonlyMap<string, AccessState>>(new Map()), [busy, setBusy] = useState(false);
   const row = (lessonId: string) => access.find(a => a.lesson_id === lessonId);
   const saved = (lessonId: string): AccessState => row(lessonId)?.state ?? 'locked';
   const shown = (lessonId: string) => draft.get(lessonId) ?? saved(lessonId);
@@ -105,17 +105,13 @@ export function LessonAccessList({ lessons, access, locale, copy, title, save }:
   // G9: a class with no course lessons said nothing (an empty picker, an empty list and a dead Save); say so instead.
   if (!lessons.length) return <p className="ops-muted admin-lesson-empty">{pc.noLessons}</p>;
   return <div className="admin-lesson-list">
+    {/* P4·C review 2 (Relief 10:52): labelled buttons, never drop-downs. One button per lesson count opens lessons 1 to N
+        in the draft; Save writes them. */}
     <div className="admin-lesson-bulk">
-      <label>{pc.openUpTo}
-        <select value={upTo} onChange={e => setUpTo(e.target.value)}>
-          <option value="">–</option>
-          {lessons.map((l, n) => <option key={l.id} value={l.id}>{pc.lessonN(n + 1)} · {localized(l.title, locale)}</option>)}
-        </select>
-      </label>
-      <button type="button" disabled={!upTo} onClick={() => {
-        const last = lessons.findIndex(l => l.id === upTo);
-        set(lessons.slice(0, last + 1).map(l => [l.id, 'open']));
-      }}>{pc.apply}</button>
+      <div className="admin-lesson-upto" role="group" aria-label={pc.openUpTo}>
+        {lessons.map((l, n) => <button type="button" key={l.id} onClick={() => set(lessons.slice(0, n + 1).map(x => [x.id, 'open']))}>
+          {pc.openFirst(n + 1)}</button>)}
+      </div>
       <button type="button" className="primary admin-lesson-save" aria-disabled={busy || !changed.length || undefined} onClick={() => {
         if (busy || !changed.length) return;
         setBusy(true);
@@ -129,10 +125,11 @@ export function LessonAccessList({ lessons, access, locale, copy, title, save }:
         return <li key={l.id}>
           <span className="admin-lesson-name" id={`${id}-${l.id}`}>{name}</span>
           {changed.includes(l.id) && <span className="admin-lesson-changed">{pc.changed}</span>}
-          <select className="admin-lesson-state" data-s={shown(l.id)} aria-labelledby={`${id}-${l.id}`} value={shown(l.id)}
-            onChange={e => set([[l.id, e.target.value as AccessState]])}>
-            {(['hidden', 'locked', 'open'] as const).map(s => <option key={s} value={s}>{copy.accessStates[s]}</option>)}
-          </select>
+          {/* Hidden / Locked / Open as three labelled buttons; the shown state is pressed (and not by colour alone). */}
+          <div className="admin-lesson-states" role="group" aria-labelledby={`${id}-${l.id}`}>
+            {(['hidden', 'locked', 'open'] as const).map(s => <button type="button" key={s} aria-pressed={shown(l.id) === s} data-s={s}
+              onClick={() => set([[l.id, s]])}>{copy.accessStates[s]}</button>)}
+          </div>
         </li>;
       })}
     </ul>
