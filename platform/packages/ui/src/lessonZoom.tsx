@@ -3,6 +3,20 @@
 // ZoomViewer opens a picture or code block full-screen on tap/click, closes on Esc, backdrop tap or Close button,
 // and returns focus to the trigger. Every word comes in as a prop; the kit holds no copy.
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+
+/** Keep Tab inside the modal, including a view whose contents have no interactive controls. */
+export function containZoomTab(event: Pick<KeyboardEvent, 'key' | 'shiftKey' | 'preventDefault'>, dialog: HTMLElement) {
+  if (event.key !== 'Tab') return;
+  const controls = Array.from(dialog.querySelectorAll<HTMLElement>('button:not([disabled]), a[href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+    .filter(el => !el.closest('[hidden], [inert]') && el.getClientRects().length > 0);
+  const first = controls[0]; const last = controls.at(-1);
+  const active = dialog.ownerDocument.activeElement;
+  if (!first) { event.preventDefault(); dialog.focus(); }
+  else if (!dialog.contains(active) || active === dialog || (event.shiftKey ? active === first : active === last)) {
+    event.preventDefault(); (event.shiftKey ? last : first)?.focus();
+  }
+}
 import './lessonZoom.css';
 
 export interface FocusToggleProps {
@@ -36,34 +50,63 @@ export interface ZoomViewerProps {
   /** The content shown inline and inside the zoomed dialog (or pass `zoomed` for a larger/unclipped copy). */
   children: ReactNode;
   zoomed?: ReactNode;
+  /** 'wrap' (default): the whole picture is the button. 'button': content stays outside the button (use for content
+   * that is itself focusable or scrollable, e.g. a long code block) and a separate labelled 48 px Zoom button opens it. */
+  trigger?: 'wrap' | 'button';
 }
 /** Wraps a picture or code block so tapping it opens a full-screen viewer; Esc, backdrop or Close returns focus. */
-export function ZoomViewer({ zoomLabel, closeLabel, title, zoomIcon, closeIcon, children, zoomed }: ZoomViewerProps) {
+export function ZoomViewer({ zoomLabel, closeLabel, title, zoomIcon, closeIcon, children, zoomed, trigger = 'wrap' }: ZoomViewerProps) {
   const [open, setOpen] = useState(false);
   const titleId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
   const wasOpen = useRef(false);
 
   useEffect(() => {
     if (open) {
       wasOpen.current = true;
       closeRef.current?.focus();
-      const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.preventDefault(); setOpen(false); } };
-      window.addEventListener('keydown', onKey);
-      return () => window.removeEventListener('keydown', onKey);
+      const dialog = dialogRef.current;
+      if (!dialog) return;
+      const doc = dialog.ownerDocument;
+      const onKey = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') { e.preventDefault(); setOpen(false); }
+        else containZoomTab(e, dialog);
+      };
+      const onFocus = (e: FocusEvent) => { if (!dialog.contains(e.target as Node)) closeRef.current?.focus(); };
+      const siblings = Array.from(doc.body.children).filter(el => el !== dialog) as HTMLElement[];
+      const previous = siblings.map(el => ({ el, inert: el.inert }));
+      previous.forEach(({ el }) => { el.inert = true; });
+      const overflow = doc.body.style.overflow;
+      doc.body.style.overflow = 'hidden';
+      doc.addEventListener('keydown', onKey);
+      doc.addEventListener('focusin', onFocus);
+      return () => {
+        doc.removeEventListener('keydown', onKey);
+        doc.removeEventListener('focusin', onFocus);
+        previous.forEach(({ el, inert }) => { el.inert = inert; });
+        doc.body.style.overflow = overflow;
+      };
     }
     if (wasOpen.current) { wasOpen.current = false; triggerRef.current?.focus(); }
   }, [open]);
 
   return <>
-    <div className="kit-zoom-wrap">
-      <button ref={triggerRef} type="button" className="kit-zoom-trigger" aria-label={zoomLabel} onClick={() => setOpen(true)}>
+    {trigger === 'button'
+      ? <div className="kit-zoom-wrap" data-trigger="button">
         {children}
-        <span className="kit-zoom-badge" aria-hidden="true">{zoomIcon}<span>{zoomLabel}</span></span>
-      </button>
-    </div>
-    {open && <div className="kit-zoom-backdrop" role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined} aria-label={title ? undefined : zoomLabel}
+        <button ref={triggerRef} type="button" className="kit-zoom-open" onClick={() => setOpen(true)}>
+          {zoomIcon && <span className="kit-zoom-open-icon" aria-hidden="true">{zoomIcon}</span>}<span>{zoomLabel}</span>
+        </button>
+      </div>
+      : <div className="kit-zoom-wrap">
+        <button ref={triggerRef} type="button" className="kit-zoom-trigger" aria-label={zoomLabel} onClick={() => setOpen(true)}>
+          {children}
+          <span className="kit-zoom-badge" aria-hidden="true">{zoomIcon}<span>{zoomLabel}</span></span>
+        </button>
+      </div>}
+    {open && createPortal(<div ref={dialogRef} tabIndex={-1} className="kit-zoom-backdrop" role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined} aria-label={title ? undefined : zoomLabel}
       onClick={e => { if (e.target === e.currentTarget) setOpen(false); }}>
       <div className="kit-zoom-sheet">
         <header className="kit-zoom-head">
@@ -73,8 +116,9 @@ export function ZoomViewer({ zoomLabel, closeLabel, title, zoomIcon, closeIcon, 
             <span>{closeLabel}</span>
           </button>
         </header>
-        <div className="kit-zoom-body">{zoomed ?? children}</div>
+        {/* A tab stop so a keyboard can scroll a long picture or code block with the arrow keys. */}
+        <div className="kit-zoom-body" tabIndex={0} role="region" aria-labelledby={title ? titleId : undefined} aria-label={title ? undefined : zoomLabel}>{zoomed ?? children}</div>
       </div>
-    </div>}
+    </div>, document.body)}
   </>;
 }
