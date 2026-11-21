@@ -65,6 +65,14 @@ describe('pupil rows', () => {
     ]);
   });
 
+  // P4·C review 4: a pupil with an open parent invite is marked, so the row says the invite is waiting after a reload.
+  it('marks the pupils of this class who have an open parent invite, and no one else', () => {
+    const pupils = setupPupils('c1', rows, links, ['b', 'x']);
+    expect(pupils.find(p => p.id === 'b')).toMatchObject({ invited: true, parents: [] });
+    expect(pupils.filter(p => p.invited).map(p => p.id)).toEqual(['b']);
+    expect(setupPupils('c1', rows, links).some(p => p.invited)).toBe(false);
+  });
+
   it('counts open lessons of this class only, and parents among pupils who sign in', () => {
     const pupils = setupPupils('c1', rows, links);
     const lessons = [{ id: 'l1' }, { id: 'l2' }, { id: 'l3' }];

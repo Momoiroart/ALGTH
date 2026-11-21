@@ -13,7 +13,7 @@ import { classPageEn, classPageTh } from './class-page.i18n';
 import { classSetup, classSetupFacts, setupPupils, setupTarget, type ClassSetup, type SetupPupil, type SetupStep, type SetupStepKey } from './classSetupModel';
 import { classLessons } from '../lessonChipsModel';
 import type { OpsData } from '../useOps';
-import { useClassParentLinks } from './useClassParentLinks';
+import { useClassOpenInvites, useClassParentLinks } from './useClassParentLinks';
 
 const icon = (Icon: typeof Check) => <Icon size={18} strokeWidth={2.25} aria-hidden="true" />;
 
@@ -75,13 +75,14 @@ export function useClassSetup({ data, classId, algonova, teacherId, weeklyPatter
   const auth = useAuth();
   const members = classId ? data.class_members.filter(m => m.class_id === classId).map(m => String(m.student_id)) : [];
   const links = useClassParentLinks(classId, members, active);
+  const invites = useClassOpenInvites(classId, members, active);
   // Same cache key as DetailsCard / ClassDetailsPanel, so no extra read.
   const details = useQuery({ queryKey: ['class-details', auth.profile?.org_id, auth.session?.user.id, classId],
     enabled: active && !!classId && !!auth.session?.user.id, retry: false,
     queryFn: async () => loadClassDetails(await getSupabaseClient(), classId!) });
   if (!active || !classId) return null;
   if (members.length && !links.data && !links.isError) return 'loading';
-  const pupils = setupPupils(classId, data, links.data ?? []);
+  const pupils = setupPupils(classId, data, links.data ?? [], invites.data ?? []);
   const lessons = algonova ? [] : classLessons(data as OpsData, classId);
   const meetings = data.sessions.filter(s => s.class_id === classId && s.status !== 'cancelled').length;
   const setup = classSetup(classSetupFacts(classId, { algonova, lessons, access: data.class_lesson_access, pupils, teacher: teacherId, meetings }));

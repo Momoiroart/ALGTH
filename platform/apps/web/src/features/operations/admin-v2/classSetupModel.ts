@@ -35,12 +35,15 @@ export function classSetup(f: ClassSetupFacts): ClassSetup {
 }
 
 export type PupilLogin = 'signedIn' | 'firstPassword' | 'noLogin' | 'paused';
-export interface SetupPupil { id: string; name: string; username: string | null; login: PupilLogin; parents: string[] }
+export interface SetupPupil { id: string; name: string; username: string | null; login: PupilLogin; parents: string[];
+  /** P4·C review 4: a parent invite for this pupil is still open (sent, not yet accepted). Set only when true. */
+  invited?: true }
 /** A parent can be linked (invite-parent) only for a pupil who signs in here and is not paused. */
 export const canHaveParent = (p: SetupPupil) => p.login === 'signedIn' || p.login === 'firstPassword';
 
 /** The class's pupils by name (Thai order), each with its sign-in state and linked parents' names. */
-export function setupPupils(classId: string, rows: { class_members: Row[]; student_profiles: Row[]; profiles: Row[] }, links: readonly Row[]): SetupPupil[] {
+export function setupPupils(classId: string, rows: { class_members: Row[]; student_profiles: Row[]; profiles: Row[] }, links: readonly Row[],
+  openInvites: readonly string[] = []): SetupPupil[] {
   const name = (id: unknown) => String(rows.profiles.find(p => p.id === id)?.display_name ?? '');
   return rows.class_members.filter(m => m.class_id === classId).map(m => {
     const student = rows.student_profiles.find(s => s.user_id === m.student_id);
@@ -49,7 +52,8 @@ export function setupPupils(classId: string, rows: { class_members: Row[]; stude
     const login: PupilLogin = !student || profile?.status === 'roster_only' ? 'noLogin' : profile?.status === 'frozen' ? 'paused'
       : student.must_change_password ? 'firstPassword' : 'signedIn';
     const parents = links.filter(l => l.student_id === m.student_id).map(l => name(l.guardian_id)).filter(Boolean).sort((a, b) => a.localeCompare(b, 'th'));
-    return { id: String(m.student_id), name: name(m.student_id), username: student ? String(student.username) : null, login, parents };
+    const id = String(m.student_id);
+    return { id, name: name(m.student_id), username: student ? String(student.username) : null, login, parents, ...(openInvites.includes(id) ? { invited: true as const } : {}) };
   }).sort((a, b) => a.name.localeCompare(b.name, 'th') || a.id.localeCompare(b.id));
 }
 

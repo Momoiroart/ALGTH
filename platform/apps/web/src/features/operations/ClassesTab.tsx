@@ -69,7 +69,7 @@ type Card = { username: string; temporary_password: string };
 type FormNote = { form: 'create' | 'manage' | 'pupil'; kind: 'error' | 'ok'; text: string; field?: 'code' | 'name' | 'teacher' };
 // P4·C review 4-5: each one-time code keeps where it was made ('add' = the add-pupils form, else the pupil's id), so the new
 // Overview shows it there instead of at the top of the page.
-const NO_CARDS = { classId: '', list: [] as Card[], at: '' }, NO_INVITE = { classId: '', token: '', at: '' };
+const NO_CARDS = { classId: '', list: [] as Card[], at: '' }, NO_INVITE = { classId: '', token: '', at: '', emailed: false };
 type Run = (fn: () => PromiseLike<{ error: { code?: string; message?: string } | null }>, success?: string, options?: ActionOptions) => Promise<boolean>;
 
 export function ClassesTab({ data, run, admin, preview = false }: { data: OpsData; run: Run; admin: boolean; preview?: boolean }) {
@@ -464,7 +464,8 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
       if (!email) return;
       void run(async () => {
         const r = await edge('invite-parent', { student_id: studentId, email });
-        setInvite({ classId: current, token: r.token, at: studentId });
+        setInvite({ classId: current, token: r.token, at: studentId, emailed: r.emailed === true });
+        void queryClient.invalidateQueries({ queryKey: ['class-parent-invites'] });
         return { error: null };
       });
     }, true);
@@ -722,6 +723,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   );
   const inviteBlock = invite.classId === current && invite.token && (
     <aside className="ops-cards" aria-live="polite">
+      <p>{invite.emailed ? copy.inviteEmailed : copy.inviteNotEmailed}</p>
       <p>{copy.inviteHelp}</p>
       <code>{invite.token}</code>
       <button type="button" onClick={() => void navigator.clipboard.writeText(invite.token)}>{copy.copyCode}</button>
