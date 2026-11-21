@@ -43,7 +43,7 @@ describe('H8b major 2: on a short phone the trail band is not pinned over the an
 describe('H8b minor 4: from 1024 to 1279 the lesson name gets the top bar\'s room', () => {
   it('the back link shows its arrow only and the language word drops', () => {
     for (const rule of [
-      'html[data-lesson-layout=rework] .app-topbar>.topbar-page>.lesson-header>a:not(#rw){flex:none;justify-content:center;box-sizing:border-box;width:44px;min-width:44px;padding:0;font-size:0}',
+      'html[data-lesson-layout=rework] .app-topbar>.topbar-page>.lesson-header>a:not(#rw){flex:none;justify-content:center;box-sizing:border-box;width:48px;min-width:48px;padding:0;font-size:0}',
       'html[data-lesson-layout=rework] .app-topbar:has(>.topbar-page>.lesson-header) .language-switch>span:not(#rw){display:none}',
     ]) expect(mediaOf(rule)).toBe('@media (min-width:1024px) and (max-width:1279px){');
   });

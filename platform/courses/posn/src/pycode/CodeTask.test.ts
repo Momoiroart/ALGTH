@@ -1178,7 +1178,7 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
       '.py-player[data-kind=code][data-blocks]{--stage-h:308px}',
       '.py-player[data-kind=code][data-blocks=scratch]{--stage-h:336px}',
       // R3.1 (Relief R3 P2-1 to P2-3): the strip is a row of the game, under the art; the replay's row is kept before a Run.
-      '.py-player[data-kind=code][data-blocks] .pc-game-slot:not(:empty){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(44px,auto);',
+      '.py-player[data-kind=code][data-blocks] .pc-game-slot:not(:empty){display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:minmax(0,1fr) minmax(48px,auto);',
       '.py-player[data-kind=code][data-blocks=blockly] .pc-game{grid-template-rows:minmax(40px,auto) auto}',
       '.py-player[data-kind=code][data-blocks=blockly] .pc-game>.pc-ev-line{grid-row:1}',
       '.py-player[data-kind=code][data-blocks=scratch] .pc-game{height:var(--stage-h);grid-template-rows:minmax(0,1fr) minmax(40px,auto) auto}',
@@ -1206,9 +1206,9 @@ describe('HKICO R2: the block step\'s run row, replay and panes', () => {
       '.py-player[data-kind][data-blocks] .py-tray[data-side][data-folded]:has(>.py-verdict:focus-visible) .py-tray-toggle{outline:3px solid var(--color-primary);outline-offset:2px}',
       '.py-player[data-kind=code][data-blocks=scratch] .pc-game-slot>.pc-game{grid-template-rows:auto minmax(0,1fr) minmax(4.75rem,auto)}',
       // R3.2 (P3): Blockly's Thai runner row is kept before a Run; the Screen pane's slot does not clip the replay's focus.
-      '.py-player[data-kind=code][data-blocks=blockly]:lang(th) .pc-game-slot:not(:empty){grid-template-rows:minmax(0,1fr) minmax(44px,auto) minmax(27px,auto)}',
+      '.py-player[data-kind=code][data-blocks=blockly]:lang(th) .pc-game-slot:not(:empty){grid-template-rows:minmax(0,1fr) minmax(48px,auto) minmax(27px,auto)}',
       '.py-player[data-kind=code][data-blocks][data-pane=stage] .pc-game-slot{flex-shrink:0;overflow:visible}',
-      '.py-player[data-kind=code][data-pane] .py-tray[data-side][data-folded] .py-tray-toggle{min-height:44px;',
+      '.py-player[data-kind=code][data-pane] .py-tray[data-side][data-folded] .py-tray-toggle{min-height:48px;',
       '.py-player[data-kind=code][data-pane] .py-step{position:relative}',
       // Under 1024 the game keeps its height and Blockly's Wun gives way to it; Blockly's Thai line goes under its replay.
       '.py-player[data-kind=code][data-blocks] .pc-game-slot>.pc-game{min-height:auto}',

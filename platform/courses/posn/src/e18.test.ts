@@ -67,7 +67,12 @@ describe('E18 the player: a note under the code says how the program reads a mis
     const trace = await lesson.trace();
     for (const [locale, note] of [['en', 'Misprint on the paper: lines 10 and 12 print “= =”'], ['th', 'ข้อสอบพิมพ์ผิด: บรรทัด 10 และ 12 พิมพ์ว่า “= =”']] as const) {
       const html = renderToStaticMarkup(createElement(TracePlayground, { lesson, locale, trace }));
-      const code = html.match(/<div class="trace-code"[^>]*>[\s\S]*?<\/div>/)?.[0] ?? '';
+      // The code block holds nested markup (the zoom wrapper), so read from it up to the task zone, not to its first </div>.
+      const start = html.indexOf('<div class="trace-code"');
+      const end = html.indexOf('data-zone="task"', start);
+      expect(start, locale).toBeGreaterThan(-1);
+      expect(end, locale).toBeGreaterThan(start);
+      const code = html.slice(start, end);
       expect(code).toContain('<p class="trace-help trace-misprint" role="note">');
       expect(text(code)).toContain(note);
     }

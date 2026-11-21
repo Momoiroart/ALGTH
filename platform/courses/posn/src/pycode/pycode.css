@@ -3,7 +3,7 @@
 .pc-editor{display:grid;gap:8px;min-width:0}
 .pc-editor .python-editor{border-radius:12px;overflow:hidden;min-width:0}
 .pc-editor .editor-symbols{display:flex;flex-wrap:wrap;gap:6px}
-.pc-editor .editor-symbols button{min-width:44px;min-height:44px;padding:6px 10px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface);color:var(--color-ink);font:600 16px/1 var(--font-code);cursor:pointer}
+.pc-editor .editor-symbols button{min-width:48px;min-height:48px;padding:6px 10px;border:1px solid var(--color-border);border-radius:10px;background:var(--color-surface);color:var(--color-ink);font:600 16px/1 var(--font-code);cursor:pointer}
 .pc-editor .editor-symbols button:disabled{opacity:.5;cursor:default}
 .pc-run:empty{display:none}
 .pc-cases ul{display:grid;gap:4px;margin:0;padding:0;list-style:none}
@@ -54,7 +54,7 @@
    never jumps when a tab or a replay step changes, and scrolls inside itself. */
 .py-player[data-kind=code] .pc-console{gap:0;border:1px solid var(--color-border);border-radius:14px;background:var(--color-surface);overflow:hidden}
 .py-player[data-kind=code] .pc-console .trace-tools-bar{border-radius:0}
-.py-player[data-kind=code] .pc-console .trace-tools-bar .trace-tool{flex-direction:row;gap:6px;min-height:44px;font-size:14px}
+.py-player[data-kind=code] .pc-console .trace-tools-bar .trace-tool{flex-direction:row;gap:6px;min-height:48px;font-size:14px}
 .py-player[data-kind=code] .trace-tools-bar .trace-tool[aria-disabled=true]{color:var(--color-muted);font-weight:500;cursor:default}
 .py-player[data-kind=code] .pc-console .trace-tool-panel:not([hidden]){display:flex;flex-direction:column;gap:6px;padding:10px 12px;height:10rem;box-sizing:border-box;overflow:auto;overscroll-behavior:contain}
 /* the screen fills the panel like a terminal, so a short output never leaves a white gap under it */
@@ -68,7 +68,7 @@
 /* one scroll box: the panel, not the traceback inside it */
 .py-player[data-kind=code] .pc-console .py-run-error .py-error-detail{max-height:none;overflow:visible}
 .py-player[data-kind=code] .pc-console .py-log ol{max-height:none;padding:0;border:0;background:none;overscroll-behavior:contain}
-.py-player[data-kind=code] .pc-console .py-log button{min-height:36px;padding:4px 8px}
+.py-player[data-kind=code] .pc-console .py-log button{min-height:48px;padding:4px 8px}
 /* The comparison in one sentence, always under the console (the full table: the Compare tab). */
 .py-player[data-kind=code] .pc-ev-line{padding:8px 12px;border:1px solid #c2410c;border-radius:12px;background:color-mix(in srgb,#d9822b 9%,var(--color-surface))}
 .py-player[data-kind=code] .pc-ev-line[data-match]{border-color:var(--color-success,#1f7a4d);background:color-mix(in srgb,var(--color-success,#1f7a4d) 10%,var(--color-surface))}
@@ -106,7 +106,7 @@
   .py-player[data-kind=code] .pc-editor{grid-template-columns:auto minmax(0,1fr);align-items:center;column-gap:12px}
   .py-player[data-kind=code] .pc-editor .python-editor{grid-column:1/-1}
   .py-player[data-kind=code] .pc-replay{padding-inline-start:10px;border-inline-start:1px solid var(--color-border)}
-  .py-player[data-kind=code] .pc-editor .editor-symbols button{min-height:36px}
+  .py-player[data-kind=code] .pc-editor .editor-symbols button{min-height:48px}
   /* Keep the helper below the symbol keys: the docked panel can leave no readable second column. */
   .py-player[data-kind=code] .pc-editor-help{grid-column:1/-1;min-width:0;font-size:.9rem}
   .py-player[data-kind=code] .pc-editor .cm-scroller{min-height:150px;height:clamp(150px,calc(100dvh - var(--pc-rest) - var(--pc-con)),900px);max-height:none}
@@ -125,7 +125,7 @@
   .py-player[data-kind=code]{--pc-con:8.25rem;--pc-rest:312px}
   .py-player[data-kind=code] .pc-task-body{gap:8px}
   .py-player[data-kind=code] .pc-editor .cm-scroller{line-height:1.5}
-  .py-player[data-kind=code] .pc-console .trace-tools-bar .trace-tool{min-height:44px}
+  .py-player[data-kind=code] .pc-console .trace-tools-bar .trace-tool{min-height:48px}
   .py-player[data-kind=code] .pc-editor-help{font-size:.85rem;line-height:1.25}
   .py-player[data-kind=code] .pc-console .trace-tool-panel:not([hidden]){padding:4px 12px;gap:4px}
   .py-player[data-kind=code] .pc-enter{line-height:1.4}

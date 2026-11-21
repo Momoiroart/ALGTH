@@ -29,9 +29,10 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
     // the button's look; was 797661c7ba26…)
     // and, both files, for the code font and colour tokens (13 Nov, Owner run-now fixes: ui-monospace stacks to
     // var(--font-code) = JetBrains Mono, and pysteps' fixed paper and ink to var(--paper) / var(--color-ink); no layout
-    // change; pysteps was fd6d6468d8c1…, pycode 92de4d889374…)
-    expect(sha(split(steps).before)).toBe('e6f4fa8db9c65bdc20884019e146f3acbf7386a32eb03ac08f9e34b4c67ac876');
-    expect(sha(split(code).before)).toBe('bc13611956b386d168d4ea81ba99d34c4a84e9cc5f533c7a8709e3717ba414a9');
+    // change; pysteps was fd6d6468d8c1…, pycode 92de4d889374…), and for the 48 px learner targets (G2 item 5, 21 Nov:
+    // min-heights and grid rows of 36/40/44 px controls to 48 px; pysteps was e6f4fa8db9c6…, pycode bc13611956b3…)
+    expect(sha(split(steps).before)).toBe('394d8c1086dd180f87fe0f6135855a33fe29a76465d1bbea42f04b626b34d28b');
+    expect(sha(split(code).before)).toBe('dc026b7a8ba7e348fe293074256379c1e4b8eeb6eabcc3aa5215c7f36ade4037');
   });
   it('scopes every new rule to a code step (H1: the one-column phone rules too)', () => {
     for (const f1 of [split(steps).f1, split(code).f1]) {
@@ -72,7 +73,7 @@ describe('F1 + H1: the code-step layout (CSS)', () => {
   it('A5 (30 Oct plan): the goal card over the blocks and Look here\'s orange ring round the stage', () => {
     const a5 = steps.slice(steps.indexOf('/* A5 (the 30 Oct lesson plan'));
     expect(a5).toContain('.py-player[data-kind=code] .pc-goal-card{display:grid;');
-    expect(a5).toMatch(/\.py-player\[data-kind=code\] \.pc-look,\.py-player \.py-task-card \.pc-look\{[^}]*min-height:40px/);
+    expect(a5).toMatch(/\.py-player\[data-kind=code\] \.pc-look,\.py-player \.py-task-card \.pc-look\{[^}]*min-height:48px/);
     expect(a5).toContain('.py-player[data-kind=code] .pc-game-slot[data-look-ring]{outline:4px solid #ea580c;');
   });
   it('M3b follow-up: Python half sheets fill the measured region without changing folded or block sheets', () => {

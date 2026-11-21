@@ -254,8 +254,8 @@ describe('on the lesson page', () => {
     expect(html).toMatch(/data-mark="look"><svg[^>]*aria-hidden="true"[^>]*>[\s\S]*?<\/svg><span class="trace-stage-mark-word">Look again<\/span><\/span>/);
     expect(html).toContain('class="trace-sr trace-stage-say" aria-live="polite"');
     const css = readFileSync(new URL('./trace.css', import.meta.url), 'utf8');
-    expect(css).toMatch(/\.trace-player \.trace-stage-line\{[^}]*min-height:44px/);
-    expect(css).toMatch(/\.trace-player \.trace-stage-from\{[^}]*min-height:44px/);
+    expect(css).toMatch(/\.trace-player \.trace-stage-line\{[^}]*min-height:48px/);
+    expect(css).toMatch(/\.trace-player \.trace-stage-from\{[^}]*min-height:48px/);
     expect(css).toMatch(/@media \(prefers-reduced-motion:no-preference\)\{\s*\.trace-stage-lines>li\[data-now\] \.trace-stage-value/);
     // At every width the strip keeps its place, focused or not (Relief 12:39 P2 5), with its note row always there.
     expect(css).toMatch(/@media\(min-width:760px\)\{\s*\.trace-focus-line\{display:flex;[^}]*position:sticky;top:0/);
@@ -300,8 +300,8 @@ describe('the game view’s loop check: the check with the child’s values, nev
     const running = stage(s, paperRows(s.rounds, posn2560q1.table, [['1', '2', '2', '3']]), { row: 1, col: 0 });
     expect(running).toMatch(/class="trace-game-check"><code[^>]*>1&lt;=10<\/code><\/span>/);
     expect(running).not.toMatch(/class="trace-game-check"[^>]*data-holds|<b>(?:True|False)<\/b>/);
-    // Run my answers beside it keeps a 44 px target (Relief 20:17).
-    expect(readFileSync(new URL('./trace.css', import.meta.url), 'utf8')).toContain('.trace-player .trace-game-top .trace-run{margin-inline-start:auto;min-height:44px;');
+    // Run my answers beside it keeps a 48 px learner target (Relief 20:17; G2 item 5).
+    expect(readFileSync(new URL('./trace.css', import.meta.url), 'utf8')).toContain('.trace-player .trace-game-top .trace-run{margin-inline-start:auto;min-height:48px;');
     // The real end: a round after the child's x = 10, starting with x = 11 (Relief 14:19 P2 5 and 7).
     const end = s.real.length;
     const over = stage(s, paperRows(s.rounds, posn2560q1.table, [...s.real.slice(1), ['11', '', '', '']]), { row: end, col: 0 });

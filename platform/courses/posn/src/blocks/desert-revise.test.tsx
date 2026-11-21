@@ -427,8 +427,8 @@ describe('FIX-V hold 2 (Relief 1 Nov 02:15): the 768 toggle keeps its corner, th
     const css = readFileSync(new URL('./stage3d.css', import.meta.url), 'utf8');
     for (const rule of ['@container (min-width:200px) and (max-width:399px){', '.stage3d-views{right:4px}',
       '.stage3d-views button{padding:0 .35em;line-height:1.1;overflow-wrap:anywhere}', '.stage3d-views [data-stage-view=top]{max-width:4.2em}',
-      // The tablet's 44 px buttons, and the phone's stage still leaves the toggle out.
-      '@media (pointer:coarse),(max-width:1023px){.stage3d-views button{min-height:44px}}', '.stage3d-views{display:none}']) expect(css).toContain(rule);
+      // The tablet's 48 px buttons, and the phone's stage still leaves the toggle out.
+      '@media (pointer:coarse),(max-width:1023px){.stage3d-views button{min-height:48px}}', '.stage3d-views{display:none}']) expect(css).toContain(rule);
   });
 
   it('item 2: shows every ruler number on the 768 x 1024 stage after a Run (-200, 0, 50, 100), none on the cross or Pong', () => {

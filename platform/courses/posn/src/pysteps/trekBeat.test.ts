@@ -77,7 +77,9 @@ describe('the beats hang on Pong', () => {
     const stage = read('../blocks/Stage3D.tsx');
     expect(stage).toContain('if (frame.settled && frame.anchors.pong.on) pongAt.current?.(frame.anchors.pong, frame.boxes.pong, canvas);');
     const player = read('../PyStepsPlayer.tsx');
-    expect(player).toContain('const beatLayout = trek ? (trailAnchor ? trekLayout(trailAnchor) : undefined) : on3d && ready3d ? layout3d : undefined;');
+    // G2 item 5: the placed layout is the same; on the lesson-flow stage it also says the sign has room (whole names).
+    expect(player).toContain('const placedBeat = trek ? (trailAnchor ? trekLayout(trailAnchor) : undefined) : on3d && ready3d ? layout3d : undefined;');
+    expect(player).toContain("const beatLayout = placedBeat && !done && !!step && layout !== 'revise' ? { ...placedBeat, whole: true } : placedBeat;");
     expect(player).toContain('beat={trekBeat(line)} onAnchor={setTrailAnchor}');
   });
 
