@@ -50,9 +50,12 @@ export interface ZoomViewerProps {
   /** The content shown inline and inside the zoomed dialog (or pass `zoomed` for a larger/unclipped copy). */
   children: ReactNode;
   zoomed?: ReactNode;
+  /** 'wrap' (default): the whole picture is the button. 'button': content stays outside the button (use for content
+   * that is itself focusable or scrollable, e.g. a long code block) and a separate labelled 48 px Zoom button opens it. */
+  trigger?: 'wrap' | 'button';
 }
 /** Wraps a picture or code block so tapping it opens a full-screen viewer; Esc, backdrop or Close returns focus. */
-export function ZoomViewer({ zoomLabel, closeLabel, title, zoomIcon, closeIcon, children, zoomed }: ZoomViewerProps) {
+export function ZoomViewer({ zoomLabel, closeLabel, title, zoomIcon, closeIcon, children, zoomed, trigger = 'wrap' }: ZoomViewerProps) {
   const [open, setOpen] = useState(false);
   const titleId = useId();
   const triggerRef = useRef<HTMLButtonElement>(null);
@@ -90,12 +93,19 @@ export function ZoomViewer({ zoomLabel, closeLabel, title, zoomIcon, closeIcon, 
   }, [open]);
 
   return <>
-    <div className="kit-zoom-wrap">
-      <button ref={triggerRef} type="button" className="kit-zoom-trigger" aria-label={zoomLabel} onClick={() => setOpen(true)}>
+    {trigger === 'button'
+      ? <div className="kit-zoom-wrap" data-trigger="button">
         {children}
-        <span className="kit-zoom-badge" aria-hidden="true">{zoomIcon}<span>{zoomLabel}</span></span>
-      </button>
-    </div>
+        <button ref={triggerRef} type="button" className="kit-zoom-open" onClick={() => setOpen(true)}>
+          {zoomIcon && <span className="kit-zoom-open-icon" aria-hidden="true">{zoomIcon}</span>}<span>{zoomLabel}</span>
+        </button>
+      </div>
+      : <div className="kit-zoom-wrap">
+        <button ref={triggerRef} type="button" className="kit-zoom-trigger" aria-label={zoomLabel} onClick={() => setOpen(true)}>
+          {children}
+          <span className="kit-zoom-badge" aria-hidden="true">{zoomIcon}<span>{zoomLabel}</span></span>
+        </button>
+      </div>}
     {open && createPortal(<div ref={dialogRef} tabIndex={-1} className="kit-zoom-backdrop" role="dialog" aria-modal="true" aria-labelledby={title ? titleId : undefined} aria-label={title ? undefined : zoomLabel}
       onClick={e => { if (e.target === e.currentTarget) setOpen(false); }}>
       <div className="kit-zoom-sheet">
@@ -106,7 +116,8 @@ export function ZoomViewer({ zoomLabel, closeLabel, title, zoomIcon, closeIcon, 
             <span>{closeLabel}</span>
           </button>
         </header>
-        <div className="kit-zoom-body">{zoomed ?? children}</div>
+        {/* A tab stop so a keyboard can scroll a long picture or code block with the arrow keys. */}
+        <div className="kit-zoom-body" tabIndex={0} role="region" aria-labelledby={title ? titleId : undefined} aria-label={title ? undefined : zoomLabel}>{zoomed ?? children}</div>
       </div>
     </div>, document.body)}
   </>;
