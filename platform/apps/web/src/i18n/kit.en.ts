@@ -49,6 +49,7 @@ export const kitEn = {
     p4j: { name: 'P4-j · Lists and numbers', what: 'A start time from the device list in the page language, a whole number with − and + for a finger, a day and a length side by side in a phone row, and the meeting plan as day, time and length.' },
     c3a: { name: 'C3-a · Game-zone template', what: 'One game area whose height follows the screen, never the stage: a living 2D landscape that shifts as Pong moves, the board scaled to fit inside, a win card over the board, and the move buttons always in the same dock at the bottom.' },
     c4a: { name: 'C4-a · Bring the oasis back (Level 2)', what: 'Coding Knight Level 2: marked seed beds, plant action, palms, flowers, and the oasis well.' },
+    c4b: { name: 'C4-b · The crab cave (Level 3)', what: 'Coding Knight Level 3: the torch scares cave crabs away, dark pits send Kit back to the start, lanterns light the finale.' },
   },
   demo: {
     gameZone: {

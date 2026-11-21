@@ -5,6 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { firstOpen, levelEvidence, player, readDraft, stopState, writeDraft } from './grid';
 import { KNIGHT_VERSION, knightTasks } from './knight/tasks';
 import { OASIS_VERSION, oasisTasks } from './knight/tasks-oasis';
+import { CAVE_VERSION, caveTasks } from './knight/tasks-cave';
 import { fewestTaps, readBoard } from './knight/rules';
 import { players } from '../players';
 
@@ -80,6 +81,25 @@ describe('the Coding Knight grid player', () => {
       expect(html).toContain('data-kind="bed" data-bed="palm"');
       expect(html).toContain(locale === 'th' ? 'ด่านที่ 2 · ชุบชีวิตโอเอซิส' : 'Level 2 · Bring the oasis back');
     }
+  });
+  it('renders Level 3 (ck-l3) with 11 stops, a crab and the Torch button, in TH and EN', () => {
+    expect(player.find('ck-l3')?.title.th).toMatch(/ถ้ำปู/);
+    for (const locale of ['en', 'th'] as const) {
+      const props = { slug: 'ck-l3', locale, initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() };
+      const html = renderToStaticMarkup(createElement(player.Player, props as never));
+      expect(html.match(/class="kit-trail-stop"/g)).toHaveLength(11);
+      expect(html).toContain('data-key="torch"');
+      expect(html).toContain('data-kind="crab"');
+      expect(html).toContain(locale === 'th' ? 'ด่านที่ 3 · ถ้ำปู' : 'Level 3 · The crab cave');
+    }
+  });
+  it('records Level 3 evidence matching the seeded ck-l3 row', () => {
+    const row = seed.split(/\r?\n/).find((line) => line.includes("'ck-l3'") && line.startsWith('insert into public.lessons'))!;
+    expect(row).toContain(`'${CAVE_VERSION}'`);
+    expect(row).toContain(`'${JSON.stringify(caveTasks.map((t) => t.id))}'`);
+    const done = levelEvidence(Object.fromEntries(caveTasks.map((t) => [t.id, 3])), 3, null, CAVE_VERSION, caveTasks, 'ck-l3');
+    expect(done.passed).toBe(true);
+    expect(done.lessonId).toBe('ck-l3');
   });
   it('records Level 2 evidence with OASIS_VERSION and all 12 ck2-t* check ids matching the seed', () => {
     const row = seed.split(/\r?\n/).find((line) => line.includes("'ck-l2'") && line.startsWith('insert into public.lessons'))!;

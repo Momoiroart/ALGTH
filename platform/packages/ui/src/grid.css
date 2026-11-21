@@ -26,6 +26,15 @@
 .kit-grid-tile[data-kind=bed][data-planted] { background: var(--color-fits-bg); box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--color-fits); }
 .kit-grid-tile[data-kind=bed][data-planted] img { animation: kit-grid-appear 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
 
+/* Level 3: a crab blocks its tile until the torch scares it; it then scuttles off the board. A pit is a dark hollow. */
+.kit-grid-tile[data-kind=crab] { box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--color-look); }
+.kit-grid-tile[data-kind=crab][data-scared] { box-shadow: 0 2px 0 var(--edge-card); }
+.kit-grid-tile[data-kind=crab][data-scared] img { animation: kit-grid-scuttle 520ms var(--ease-out) both; }
+@keyframes kit-grid-scuttle { 0% { transform: none; opacity: 1; } 30% { transform: translateX(-12%) rotate(-8deg); } 100% { transform: translateX(140%) rotate(6deg); opacity: 0; } }
+.kit-grid-tile[data-kind=pit] { background: var(--color-ink); box-shadow: inset 0 4px 10px var(--color-ink), 0 2px 0 var(--edge-card); }
+@media (prefers-reduced-motion: reduce) { .kit-grid-tile[data-kind=crab][data-scared] img { animation: none; opacity: 0; } }
+:root[data-motion=calm] .kit-grid-tile[data-kind=crab][data-scared] img { animation: none; opacity: 0; }
+
 .kit-grid-knight { position: absolute; top: 10px; left: 10px; display: grid; place-items: end center; width: var(--tile); height: var(--tile); pointer-events: none;
   transform: translate(calc(var(--x) * (var(--tile) + var(--gap))), calc(var(--y) * (var(--tile) + var(--gap)))); transition: transform 180ms var(--ease-out); }
 .kit-grid-knight > * { height: 112%; margin-bottom: 4%; }
@@ -37,6 +46,7 @@
 .kit-move-key { display: grid; place-items: center; align-content: center; flex: 1 1 0; min-width: 48px; max-width: 60px; height: 56px; border: 0; border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-on-primary); box-shadow: 0 3px 0 var(--color-primary-hover); cursor: pointer; touch-action: manipulation; transition: transform var(--duration-press) var(--ease-out); }
 .kit-move-key[data-key=light] { background: var(--island-desert); color: var(--color-ink); box-shadow: 0 3px 0 var(--island-desert-ink); min-width: 64px; max-width: 80px; }
 .kit-move-key[data-key=plant] { background: var(--color-fits); color: var(--color-on-primary, #ffffff); box-shadow: 0 3px 0 var(--color-primary-deep, #15803d); min-width: 64px; max-width: 80px; }
+.kit-move-key[data-key=torch] { background: var(--color-look); color: var(--color-on-primary); box-shadow: 0 3px 0 var(--color-ink); min-width: 64px; max-width: 80px; }
 .kit-move-key:has(.kit-move-action-word) svg { width: 22px; height: 22px; }
 .kit-move-action-word { font-size: 11px; font-weight: 800; line-height: 1.1; white-space: nowrap; }
 .kit-move-key:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }

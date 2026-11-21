@@ -61,6 +61,24 @@ describe('grid kit', () => {
     expect(html).toContain('data-bed="flower" data-planted=""');
     expect(html).toContain('data-bed="well" data-planted=""');
   });
+  it('MoveDock shows the torch button with its word', () => {
+    const keys = Object.fromEntries(['left', 'right', 'torch'].map((k) => [k, { name: `do ${k}`, icon: 'i' }]));
+    const html = renderToStaticMarkup(createElement(MoveDock, { keys: keys as never, onTap: vi.fn(), show: ['right', 'torch'] }));
+    expect(html).toContain('data-key="torch"');
+    expect(html).toContain('<span class="kit-move-action-word">do torch</span>');
+  });
+  it('GridBoard draws a crab (scared or not) and a dark pit', () => {
+    const fullArt = { ...art, crab: 'c.webp', pit: 'o.webp' };
+    const html = renderToStaticMarkup(createElement(GridBoard, {
+      cells: [[{ kind: 'crab' }, { kind: 'crab', scared: true }, { kind: 'pit' }]],
+      at: { x: 0, y: 0 }, knight: 'K', art: fullArt, label: 'Cave', reading: 'r',
+    }));
+    expect(html).toContain('data-kind="crab"');
+    expect(html).toContain('data-kind="crab" data-scared=""');
+    expect(html).toContain('data-kind="pit"');
+    expect(html).toContain('src="c.webp"');
+    expect(html).toContain('src="o.webp"');
+  });
   it('keeps learners\' 48 px targets and a calm branch', () => {
     expect(css).toMatch(/\.kit-move-key \{[^}]*min-width: 48px; max-width: 60px; height: 56px/);
     expect(css).toMatch(/\.kit-trail-stop \{[^}]*width: 48px; height: 48px/);

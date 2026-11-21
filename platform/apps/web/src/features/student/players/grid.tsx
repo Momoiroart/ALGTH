@@ -6,7 +6,7 @@
 // there. Stars are the game's own.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, RotateCcw, Sprout, Zap } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Flame, RotateCcw, Sprout, Zap } from 'lucide-react';
 import { FaceCard, GameZone, GridBoard, MoveDock, Pong, TaskTrail } from '@algorithmics/ui';
 import type { GridCell, MoveKey, SpriteClip, TrailStop } from '@algorithmics/ui';
 import { cue, isCalm, loadMotion } from '@algorithmics/course-sdk';
@@ -19,6 +19,10 @@ import { KNIGHT_VERSION, knightTasks } from './knight/tasks';
 import { knightCopy, type KnightCopy } from './knight/copy';
 import { OASIS_VERSION, oasisTasks } from './knight/tasks-oasis';
 import { oasisCopy, type OasisCopy } from './knight/copy-oasis';
+import { CAVE_VERSION, caveTasks } from './knight/tasks-cave';
+import { caveCopy, type CaveCopy } from './knight/copy-cave';
+import crabArt from './knight/art/crab.webp';
+import pitArt from './knight/art/pit.webp';
 import lanternArt from './knight/art/lantern.webp';
 import flagArt from './knight/art/flag.webp';
 import rockArt from './knight/art/rock.webp';
@@ -33,9 +37,10 @@ interface LessonConfig {
   version: string;
   title: Record<'en' | 'th', string>;
   tasks: readonly TaskTask[];
-  copy: Record<'en' | 'th', KnightCopy | OasisCopy>;
-  art: { lantern?: string; flag: string; rock: string; seed?: string; palm?: string; flower?: string; well?: string };
+  copy: Record<'en' | 'th', AnyCopy>;
+  art: { lantern?: string; flag: string; rock: string; seed?: string; palm?: string; flower?: string; well?: string; crab?: string; pit?: string };
 }
+type AnyCopy = KnightCopy | OasisCopy | CaveCopy;
 type TaskTask = Task & { idea: { en: string; th: string }; fewest: number };
 
 const LESSONS: Record<string, LessonConfig> = {
@@ -54,6 +59,14 @@ const LESSONS: Record<string, LessonConfig> = {
     tasks: oasisTasks,
     copy: oasisCopy,
     art: { flag: flagArt, rock: rockArt, seed: seedArt, palm: palmArt, flower: flowerArt, well: wellArt },
+  },
+  'ck-l3': {
+    slug: 'ck-l3',
+    version: CAVE_VERSION,
+    title: { en: 'Coding Knight · Level 3 · The crab cave', th: 'อัศวินนักโค้ด · ด่านที่ 3 · ถ้ำปู' },
+    tasks: caveTasks,
+    copy: caveCopy,
+    art: { lantern: lanternArt, flag: flagArt, rock: rockArt, crab: crabArt, pit: pitArt },
   },
 };
 const DEFAULT_LESSON = LESSONS['ck-l1']!;
@@ -88,9 +101,12 @@ export function levelEvidence(stars: Stars, attempts: number, prediction: Eviden
     code: writeDraft(stars), attempts, hintsUsed: 0, answerRevealed: false, prediction };
 }
 
-function sayFor(outcome: Outcome, t: KnightCopy | OasisCopy): string | null {
+function sayFor(outcome: Outcome, t: AnyCopy): string | null {
   switch (outcome.kind) {
-    case 'blocked': return outcome.by === 'rock' ? t.say.rock : outcome.by === 'gap' ? t.say.gap : t.say.edge;
+    case 'blocked': return outcome.by === 'crab' ? ('crab' in t.say ? t.say.crab : t.say.rock) : outcome.by === 'rock' ? t.say.rock : outcome.by === 'gap' ? t.say.gap : t.say.edge;
+    case 'scared-crab': return 'scared' in t.say ? t.say.scared(outcome.left) : null;
+    case 'no-crab': return 'noCrab' in t.say ? t.say.noCrab : null;
+    case 'pit-trap': return 'pit' in t.say ? t.say.pit : null;
     case 'no-lantern': return 'noLantern' in t.say ? t.say.noLantern : null;
     case 'already-lit': return 'already' in t.say ? t.say.already : null;
     case 'lit': return 'lit' in t.say ? t.say.lit(outcome.shown) : null;
@@ -164,15 +180,15 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       }
     }
     const say = sayFor(outcome, t);
-    if (outcome.kind === 'blocked' || outcome.kind === 'no-lantern' || outcome.kind === 'already-lit' || outcome.kind === 'no-bed' || outcome.kind === 'already-planted' || outcome.kind === 'well-early') {
+    if (outcome.kind === 'blocked' || outcome.kind === 'no-lantern' || outcome.kind === 'already-lit' || outcome.kind === 'no-bed' || outcome.kind === 'already-planted' || outcome.kind === 'well-early' || outcome.kind === 'no-crab' || outcome.kind === 'pit-trap') {
       setMood('bump'); setBeat((b) => b + 1); setClip('look-again'); cue('look');
-    } else if (outcome.kind === 'lit' || outcome.kind === 'planted') {
+    } else if (outcome.kind === 'lit' || outcome.kind === 'planted' || outcome.kind === 'scared-crab') {
       setMood(undefined); setClip('cheer'); cue('right');
     } else {
       setMood(undefined); setClip('walk'); cue('tap');
       clipTimer.current = setTimeout(() => setClip('idle'), 260);
     }
-    if (say) setLine({ text: say, mood: (outcome.kind === 'lit' || outcome.kind === 'planted') ? 'right' : 'look' });
+    if (say) setLine({ text: say, mood: (outcome.kind === 'lit' || outcome.kind === 'planted' || outcome.kind === 'scared-crab') ? 'right' : 'look' });
   }, [attempts, board, onProgress, stars, state, t, task]);
 
   const finish = async () => {
@@ -188,13 +204,15 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
 
   // Arrow keys move and Space triggers the stage's action (light or plant), unless a text field or button has focus.
   useEffect(() => {
-    const actionKey: Tap = board.keys.includes('plant') ? 'plant' : 'light';
+    // Space is the stage's own action: plant (Level 2), torch (Level 3), else light. A cave finale with both light and
+    // torch keeps Space on the torch; the lantern stays on its button.
+    const actionKey: Tap = board.keys.includes('plant') ? 'plant' : board.keys.includes('torch') ? 'torch' : 'light';
     const keys: Record<string, Tap> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', ' ': actionKey };
     const onKey = (event: KeyboardEvent) => {
       const what = keys[event.key];
       const el = event.target as HTMLElement | null;
       if (!what || !board.keys.includes(what) || event.altKey || event.ctrlKey || event.metaKey || el?.closest('input, textarea, select, [contenteditable=true]')) return;
-      if ((what === 'light' || what === 'plant') && el?.closest('button, a')) return;
+      if ((what === 'light' || what === 'plant' || what === 'torch') && el?.closest('button, a')) return;
       event.preventDefault(); play(what);
     };
     window.addEventListener('keydown', onKey);
@@ -206,6 +224,8 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     const kind = board.tile({ x, y });
     if (kind === 'hidden') return board.open({ x, y }, state.lit) ? { kind: 'sand', fresh: true } : { kind: 'gap' };
     if (kind === 'bed') return { kind: 'bed', bedKind: board.bedKind({ x, y }), planted: state.planted.includes(`${x},${y}`) };
+    if (kind === 'crab') return { kind: 'crab', scared: state.scared.includes(`${x},${y}`) };
+    if (kind === 'pit') return { kind: 'pit' };
     return { kind, lit: kind === 'lantern' && state.lit.includes(`${x},${y}`) };
   }));
   const stops: TrailStop[] = tasks.map((x, i) => ({ id: x.id, label: String(i + 1), stars: stars[x.id], state: stopState(stars, i, index, tasks) }));
@@ -214,6 +234,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     left: { name: t.keys.left, icon: icon(ArrowLeft) }, right: { name: t.keys.right, icon: icon(ArrowRight) },
     up: { name: t.keys.up, icon: icon(ArrowUp) }, down: { name: t.keys.down, icon: icon(ArrowDown) },
     light: { name: 'light' in t.keys ? t.keys.light : '', icon: icon(Zap) },
+    torch: { name: 'torch' in t.keys ? t.keys.torch : '', icon: icon(Flame) },
     plant: { name: 'plant' in t.keys ? t.keys.plant : '', icon: icon(Sprout) },
   };
   const last = index === tasks.length - 1;
@@ -254,7 +275,9 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
         <GameZone label={t.board} theme="desert" dock={dockContent} motion={motion} overlay={winCard}
           position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
           <GridBoard cells={cells} at={state.at} art={cfg.art} label={t.board} mood={mood} beat={beat}
-            reading={'beds' in t ? (t as OasisCopy).reading(state.at.y + 1, state.at.x + 1, state.planted.length, board.beds.length) : (t as KnightCopy).reading(state.at.y + 1, state.at.x + 1, state.lit.length, board.lanterns.length)}
+            reading={'crabs' in t ? (t as CaveCopy).reading(state.at.y + 1, state.at.x + 1, state.scared.length, board.crabs.length)
+              : 'beds' in t ? (t as OasisCopy).reading(state.at.y + 1, state.at.x + 1, state.planted.length, board.beds.length)
+              : (t as KnightCopy).reading(state.at.y + 1, state.at.x + 1, state.lit.length, board.lanterns.length)}
             knight={<Pong sprite={kitSprite} clip={clip} face={facing} key={`${clip}-${beat}`} />} />
         </GameZone>
       </div>
@@ -265,8 +288,9 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
         </div>
         <h2 id="ck-task-title" className="ck-idea">{task.idea[locale]}</h2>
         <ul className="ck-meters">
-          {board.lanterns.length > 0 && 'lanterns' in t && <li>{(t as KnightCopy).lanterns(state.lit.length, board.lanterns.length)}</li>}
+          {board.lanterns.length > 0 && 'lanterns' in t && <li>{(t as KnightCopy | CaveCopy).lanterns(state.lit.length, board.lanterns.length)}</li>}
           {board.beds.length > 0 && 'beds' in t && <li>{(t as OasisCopy).beds(state.planted.length, board.beds.length)}</li>}
+          {board.crabs.length > 0 && 'crabs' in t && <li>{(t as CaveCopy).crabs(state.scared.length, board.crabs.length)}</li>}
           <li>{t.taps(state.taps)}</li>
           <li>{t.fewest(task.fewest)}</li>
         </ul>
