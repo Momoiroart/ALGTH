@@ -438,6 +438,11 @@ describe('FocusToggle, ZoomViewer and LessonWorkspace focused (C2)', () => {
     expect(out).toContain('picture');
     expect(out).toContain('<span class="kit-zoom-badge" aria-hidden="true">z-icon<span>Zoom</span></span>');
   });
+  it('ZoomViewer trigger="button" keeps focusable content outside the button (no nested focus)', () => {
+    const out = html(ZoomViewer, { zoomLabel: 'Zoom', closeLabel: 'Close', zoomIcon: 'z-icon', trigger: 'button' }, createElement('figure', { tabIndex: 0 }, 'code'));
+    expect(out).toBe('<div class="kit-zoom-wrap" data-trigger="button"><figure tabindex="0">code</figure><button type="button" class="kit-zoom-open"><span class="kit-zoom-open-icon" aria-hidden="true">z-icon</span><span>Zoom</span></button></div>');
+    expect(out).not.toContain('kit-zoom-trigger');
+  });
   it('ZoomViewer keeps Tab and Shift+Tab inside the open dialog', () => {
     const close = { focus: vi.fn(), closest: () => null, getClientRects: () => [1] };
     const dialog = { ownerDocument: { activeElement: close }, querySelectorAll: () => [close], contains: (el: unknown) => el === close, focus: vi.fn() };
