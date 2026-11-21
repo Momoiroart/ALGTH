@@ -1,6 +1,7 @@
-import { CalendarDays, CircleCheck, Clock, FileClock, Minus, RotateCcw, type LucideIcon } from 'lucide-react';
+import { CalendarDays, CircleCheck, Clock, FileClock, Minus, Plus, RotateCcw, type LucideIcon } from 'lucide-react';
 import { useId, useState } from 'react';
 import { Link } from 'react-router';
+import { NumberField } from '@algorithmics/ui';
 import { reportsEn } from '../../../i18n/reports.en';
 import { reportsTh } from '../../../i18n/reports.th';
 import type { OpsCopy } from '../../../i18n/ops.en';
@@ -97,6 +98,7 @@ export function LessonAccessList({ lessons, access, locale, copy, title, save }:
 }) {
   const pc = locale === 'en' ? classPageEn : classPageTh, id = useId();
   const [draft, setDraft] = useState<ReadonlyMap<string, AccessState>>(new Map()), [busy, setBusy] = useState(false);
+  const [upto, setUpto] = useState<number | null>(() => Math.min(lessons.length, Math.max(1, access.filter(a => a.state === 'open').length || 1)));
   const row = (lessonId: string) => access.find(a => a.lesson_id === lessonId);
   const saved = (lessonId: string): AccessState => row(lessonId)?.state ?? 'locked';
   const shown = (lessonId: string) => draft.get(lessonId) ?? saved(lessonId);
@@ -105,12 +107,17 @@ export function LessonAccessList({ lessons, access, locale, copy, title, save }:
   // G9: a class with no course lessons said nothing (an empty picker, an empty list and a dead Save); say so instead.
   if (!lessons.length) return <p className="ops-muted admin-lesson-empty">{pc.noLessons}</p>;
   return <div className="admin-lesson-list">
-    {/* P4·C review 2 (Relief 10:52): labelled buttons, never drop-downs. One button per lesson count opens lessons 1 to N
-        in the draft; Save writes them. */}
+    {/* P4·C review 2 (Relief 10:52): labelled controls, never drop-downs. The kit NumberField lets the admin pick how
+        many lessons to open, and the labelled button opens lessons 1 to N in the draft; Save writes them. */}
     <div className="admin-lesson-bulk">
-      <div className="admin-lesson-upto" role="group" aria-label={pc.openUpTo}>
-        {lessons.map((l, n) => <button type="button" key={l.id} onClick={() => set(lessons.slice(0, n + 1).map(x => [x.id, 'open']))}>
-          {pc.openFirst(n + 1)}</button>)}
+      <div className="admin-lesson-stepper">
+        <NumberField label={pc.openUpTo} value={upto} onChange={v => setUpto(v === null ? null : Math.max(1, Math.min(lessons.length, v)))}
+          min={1} max={lessons.length} unit={pc.lessonUnit(lessons.length)}
+          less={{ label: pc.lessLessons, icon: <Minus size={16} strokeWidth={2.25} aria-hidden="true" /> }}
+          more={{ label: pc.moreLessons, icon: <Plus size={16} strokeWidth={2.25} aria-hidden="true" /> }} />
+        <button type="button" className="kit-wz-btn" data-variant="outline" disabled={upto === null} onClick={() => {
+          if (upto !== null) set(lessons.slice(0, upto).map(x => [x.id, 'open']));
+        }}>{pc.openFirst(upto ?? 1)}</button>
       </div>
       <button type="button" className="primary admin-lesson-save" aria-disabled={busy || !changed.length || undefined} onClick={() => {
         if (busy || !changed.length) return;

@@ -153,10 +153,58 @@ async function measure(page, rootSel = '.admin-class-page') {
         await teacher.click(); await p.waitForTimeout(500);
         report.push({ view: `teacher ${tag}`, file: await shot(p, `teacher-${tag}.png`, false), ...(await measure(p)) });
       }
+      // P4·C items 2 and 4 + the bulk chip fix (21 Nov): the Lessons tab (Open lessons 1 to N, Hidden/Locked/Open buttons),
+      // the bulk course chips with one course picked (a choice only; Open/Hide are never pressed), and the People tab.
+      await open();
+      const tabOf = key => p.locator(`[role=tab][id$="-tab-${key}"]`);
+      if (await tabOf('lessons').count()) {
+        await tabOf('lessons').click(); await p.waitForTimeout(700);
+        report.push({ view: `lessons ${tag}`, file: await shot(p, `lessons-${tag}.png`), ...(await measure(p)) });
+        const summary = p.locator('details.admin-class-edit summary').first();
+        if (await summary.count()) {
+          await summary.click(); await p.waitForTimeout(500);
+          const chip = p.locator('.ops-bulk-course label').first();
+          if (await chip.isVisible()) {
+            await chip.click(); await p.waitForTimeout(600);
+            report.push({ view: `bulk ${tag}`, file: await shot(p, `bulk-${tag}.png`, false), ...(await measure(p)) });
+          } else report.push({ view: `bulk ${tag}`, file: null, missing: true });
+        } else report.push({ view: `bulk ${tag}`, file: null, missing: true });
+      } else report.push({ view: `lessons ${tag}`, file: null, missing: true });
+      if (await tabOf('people').count()) {
+        await tabOf('people').click(); await p.waitForTimeout(700);
+        report.push({ view: `people ${tag}`, file: await shot(p, `people-${tag}.png`), ...(await measure(p)) });
+      } else report.push({ view: `people ${tag}`, file: null, missing: true });
       // Wizard step 1 (P4·C CourseCard): one "Course" = the lesson courses, with pay/teachers or Set up inside the card.
       await p.goto(`${BASE}/admin/classes#class-setup`, { waitUntil: 'networkidle' });
       await p.waitForSelector('.cw .kit-cp-course', { timeout: 20000 }); await p.waitForTimeout(500);
       report.push({ view: `wizard1 ${tag}`, file: await shot(p, `wizard1-${tag}.png`), ...(await measure(p, '.cw')) });
+      if (EDGE.has(name)) {
+        // Mock create RPC so advancing to done writes zero rows
+        await c.route('**/rest/v1/rpc/create_class_with_meetings', route => {
+          const body = route.request().postDataJSON();
+          return route.fulfill({ status: 200, contentType: 'application/json', json: {
+            created: true, class_id: body.p_class,
+            session_ids: (body.p_meetings || []).map((_, i) => '00000000-0000-4000-8000-' + String(i + 1).padStart(12, '0')),
+            count: (body.p_meetings || []).length, warnings: []
+          }});
+        });
+        const campusChip = p.locator('.cw .kit-wz-chip').first();
+        if (await campusChip.count()) await campusChip.click();
+        await p.locator('.cw .kit-cp-course label').first().click();
+        const nameInput = p.locator('.cw input[type=text]').first();
+        await nameInput.fill(lang === 'th' ? 'คลาสสังเคราะห์สำหรับทดสอบ' : 'Synthetic Class for Review');
+        const next = () => p.locator('.cw .kit-wz-nav button[data-variant=primary]').last();
+        await next().click(); await p.waitForTimeout(500);
+        report.push({ view: `wizard2 ${tag}`, file: await shot(p, `wizard2-${tag}.png`), ...(await measure(p, '.cw')) });
+        await next().click(); await p.waitForTimeout(500);
+        const teacherCard = p.locator('.cw .kit-wz-card label, .cw .kit-wz-card, .cw label:has(input[type=radio])').first();
+        if (await teacherCard.count()) await teacherCard.click();
+        report.push({ view: `wizard3 ${tag}`, file: await shot(p, `wizard3-${tag}.png`), ...(await measure(p, '.cw')) });
+        await next().click(); await p.waitForTimeout(500);
+        report.push({ view: `wizard4 ${tag}`, file: await shot(p, `wizard4-${tag}.png`), ...(await measure(p, '.cw')) });
+        await next().click(); await p.waitForTimeout(600);
+        report.push({ view: `wizard-done ${tag}`, file: await shot(p, `wizard-done-${tag}.png`), ...(await measure(p, '.cw')) });
+      }
       await c.close();
     }
   }
