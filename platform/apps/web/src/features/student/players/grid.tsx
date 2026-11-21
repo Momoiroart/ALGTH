@@ -73,7 +73,7 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
   const task = knightTasks[index];
   const board = useMemo(() => readBoard(task), [task]);
   const [state, setState] = useState<State>(() => startState(board));
-  const [line, setLine] = useState<{ text: string; mood: 'right' | 'look' | 'idle' }>({ text: task.idea[locale], mood: 'idle' });
+  const [line, setLine] = useState<{ text: string; mood: 'right' | 'look' | 'idle' }>({ text: t.say.start, mood: 'idle' });
   const [clip, setClip] = useState<SpriteClip>('idle');
   const [beat, setBeat] = useState(0);
   const [mood, setMood] = useState<'bump' | 'win' | undefined>();
@@ -98,13 +98,13 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
 
   const open = useCallback((i: number) => {
     const next = knightTasks[i];
-    setIndex(i); setState(startState(readBoard(next))); setLine({ text: next.idea[locale], mood: 'idle' }); setMood(undefined); setClip('idle'); setFacing('right');
+    setIndex(i); setState(startState(readBoard(next))); setLine({ text: t.say.start, mood: 'idle' }); setMood(undefined); setClip('idle'); setFacing('right');
     // On a phone the Next stage button is under the board: bring the new board back into view (self-score 390/375/360).
     const stage = stageRef.current;
     if (stage && stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: 'start', behavior: isCalm() ? 'auto' : 'smooth' });
   }, [locale]);
   // A language switch rewrites the idle line in the new language.
-  useEffect(() => { setLine((was) => (was.mood === 'idle' ? { text: task.idea[locale], mood: 'idle' } : was)); }, [locale, task]);
+  useEffect(() => { setLine((was) => (was.mood === 'idle' ? { text: t.say.start, mood: 'idle' } : was)); }, [t]);
 
   const play = useCallback((what: Tap) => {
     if (state.won) return;
@@ -217,7 +217,7 @@ function GridPlayer({ locale, initialCode, initialAttempts = 0, initialCompleted
       </div>
       <aside className="ck-card" aria-labelledby="ck-task-title">
         <div className="ck-card-head">
-          <img className="ck-kit-face" data-mood={kitNow} src={kitFaces[kitNow]} alt="" width={64} height={64} />
+          <figure className="ck-kit"><img className="ck-kit-face" data-mood={kitNow} src={kitFaces[kitNow]} alt="" width={64} height={64} /><figcaption className="ck-kit-name">{t.kitName}</figcaption></figure>
           <p className="ck-chip">{t.taskOf(index + 1, knightTasks.length)}</p>
         </div>
         <h2 id="ck-task-title" className="ck-idea">{task.idea[locale]}</h2>
