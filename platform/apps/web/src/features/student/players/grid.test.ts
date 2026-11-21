@@ -4,6 +4,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { firstOpen, levelEvidence, player, readDraft, stopState, writeDraft } from './grid';
 import { KNIGHT_VERSION, knightTasks } from './knight/tasks';
+import { fewestTaps, readBoard } from './knight/rules';
 import { players } from '../players';
 
 const seed = readFileSync(new URL('../../../../../../supabase/seed/20_learning.sql', import.meta.url), 'utf8');
@@ -47,9 +48,23 @@ describe('the Coding Knight grid player', () => {
     expect(html).toContain('data-key="right"');
     expect(html.match(/class="kit-grid-tile"/g)).toHaveLength(7);
     expect(html).toContain('kit-game-pong');
-    for (const part of ['สิ่งที่ต้องทำ', 'สิ่งที่มีให้', 'เสร็จเมื่อ', 'ตรวจ', 'สิ่งที่จะได้เรียนรู้']) expect(html).toContain(part);
+    // Owner 20 Nov (rule 18): 5-part card dropped; GameZone + Pong FaceCard render instead
+    expect(html).toContain('class="kit-gamezone"');
+    expect(html).toContain('class="kit-face"');
     expect(html).toContain('ด่านย่อยที่ 1 จาก 12');
-    // Stage 1 gives no lightning button, so 'You have' does not name it.
-    expect(html).not.toContain('สายฟ้า');
+  });
+  it('keeps one MoveDock in the dock while playing and after a win; the win card goes over the board (C3)', () => {
+    const source = readFileSync(new URL('./grid.tsx', import.meta.url), 'utf8');
+    expect(source.match(/<MoveDock /g)).toHaveLength(1);
+    expect(source).toContain('<MoveDock keys={dockKeys} show={board.keys} onTap={play} disabled={state.won} />');
+    expect(source).toContain('overlay={winCard}');
+  });
+  it('proves every one of the 12 stages in Level 1 is mechanically solvable via BFS (C3 GZ4)', () => {
+    for (const [i, task] of knightTasks.entries()) {
+      const board = readBoard(task);
+      const shortest = fewestTaps(board);
+      expect(shortest, `Stage ${i + 1} (${task.id}) must have a valid solution`).not.toBeNull();
+      expect(shortest).toBe(task.fewest);
+    }
   });
 });

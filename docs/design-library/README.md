@@ -123,6 +123,7 @@ Each row links Relief's study note to the component that was built from it. Sour
 | P4-n detail row | target `P4C-target` | `DetailRow` | `classPage.tsx`, `classPage.css` |
 | P4-o course card (wizard step 1) | target `P4C-target` | `CourseCard` | `classPage.tsx`, `classPage.css` |
 | P1-g focus toggle and zoom viewer | week plan 20 Nov | `FocusToggle`, `ZoomViewer` | `lessonZoom.tsx`, `lessonZoom.css` |
+| C3-a game-zone template | week plan 20 Nov | `GameZone` | `gameZone.tsx`, `gameZone.css` |
 
 P4-i adapts our mock fields into labelled native controls: help/error association, localized date display with one native calendar and visible picker words, read-only code with Copy outcome words, body-size prose and phone-stacked actions. No outside code, text or artwork copied. Session-duration choices reuse P4-b `ChoiceGroup` / `ChoiceChip`; no duplicate duration-field component.
 

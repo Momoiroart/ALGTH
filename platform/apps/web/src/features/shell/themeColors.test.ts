@@ -136,6 +136,9 @@ describe('the focus ring in the theme’s primary', () => {
       'apps/web/src/features/student/chart/desert-map.css: button.desert-map-pill:focus-visible → var(--focus-width) var(--color-focus)',
       'packages/ui/src/game.css: .kit-game-card:focus-visible → var(--focus-width) var(--color-focus)',
       'packages/ui/src/game.css: .kit-game-next:focus-visible → var(--focus-width) var(--color-focus)',
+      // C3 game zone: the move keys sit on the Midnight Ink dock, where a purple ring would barely show; the ring is the
+      // light surface colour there (the keys themselves are the primary).
+      'packages/ui/src/gameZone.css: .kit-gamezone-dock .kit-move-key:focus-visible → var(--surface)',
       // The game's missed row: a dashed edge drawn inside the row (offset -2px) beside its words, not a focus ring.
       'packages/ui/src/game.css: .kit-game-row[data-state=miss] → var(--edge-strong)',
       // The expedition's places: no ring on a mouse click only; :focus-visible keeps the house ring.

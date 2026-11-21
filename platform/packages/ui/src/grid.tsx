@@ -59,7 +59,7 @@ export function MoveDock({ keys, onTap, disabled, show }: MoveDockProps) {
   const order = (['left', 'up', 'down', 'right', 'light'] as MoveKey[]).filter((k) => !show || show.includes(k));
   return <div className="kit-move-dock" role="group">
     {order.map((k) => <button key={k} type="button" className="kit-move-key" data-key={k} aria-label={keys[k].name} title={keys[k].name}
-      disabled={disabled} onClick={() => onTap(k)}>{keys[k].icon}</button>)}
+      disabled={disabled} onClick={() => onTap(k)}>{keys[k].icon}{k === 'light' && <span className="kit-move-action-word">{keys[k].name}</span>}</button>)}
   </div>;
 }
 
