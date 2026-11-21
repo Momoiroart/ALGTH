@@ -3,6 +3,7 @@ import type { StageFrame } from '../blocks/program.ts';
 import type { PyRunnerStep } from './types.ts';
 import type { TrekPlace } from './trek.ts';
 import type { CampGame } from './games/camp.ts';
+import type { TentGame } from './games/tent.ts';
 
 /** Presentation only: no answers, target coordinates, grading or progress rules. */
 export interface HkicoIsland {
@@ -25,8 +26,9 @@ export interface HkicoIsland {
   place?: TrekPlace;
   /** P2 (Owner 14 Nov 07:20 "game need to be real"): the stage zone plays a real game instead of the run picture.
    * lookup: "Logbook first" (pysteps/games/logbookFirst.ts, kit LookupGame), the instance-then-class lookup.
-   * jugs, lantern, lamps, sign, flags: the camp games of module 1 (pysteps/games/camp.ts, kit PlayGame). */
-  play?: 'lookup' | CampGame;
+   * jugs, lantern, lamps, sign, flags: the camp games of module 1 (pysteps/games/camp.ts, kit PlayGame).
+   * desk, crates, sorter, bundles, shelf: the supply tent games (pysteps/games/tent.ts, kit PlayGame). */
+  play?: 'lookup' | CampGame | TentGame;
 }
 const islands: Readonly<Record<string, HkicoIsland>> = {
   'hkico-sc1-l1': {
@@ -388,7 +390,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py1-final': {
     mechanic: 'board',
-    game: 'trail', place: 'camp',
+    game: 'trail', place: 'camp', play: 'desk',
     title: { en: 'Exam day at camp', th: 'วันสอบที่แคมป์' },
     mission: {
       en: 'Everything learned at camp comes together in this lesson: division, checks, lamps, signal words and flags. Pong reads each question line by line before choosing.',
@@ -405,7 +407,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-l1': {
     mechanic: 'board',
-    game: 'trail', place: 'tent',
+    game: 'trail', place: 'tent', play: 'crates',
     title: { en: 'Loading crates at the supply tent', th: 'ขนลังที่เต็นท์เสบียง' },
     mission: {
       en: 'Pong loads crates at the supply tent. The crates stand in a row, each with a place numbered from zero. Watch how each list method changes the row, one line at a time.',
@@ -432,7 +434,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-l2': {
     mechanic: 'board',
-    game: 'trail', place: 'tent',
+    game: 'trail', place: 'tent', play: 'sorter',
     title: { en: 'Two helpers, one list at the supply tent', th: 'ผู้ช่วยสองคนกับลิสต์เดียวที่เต็นท์เสบียง' },
     mission: {
       en: 'Two workers at the supply tent share one supply list. When one changes it, the other sees the change too. Watch which names show the same list, one line at a time.',
@@ -459,7 +461,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-l3': {
     mechanic: 'board',
-    game: 'trail', place: 'tent',
+    game: 'trail', place: 'tent', play: 'bundles',
     title: { en: 'Sealed crates and the tally board at the supply tent', th: 'ลังปิดผนึกกับกระดานนับของที่เต็นท์เสบียง' },
     mission: {
       en: 'At the supply tent, some crates are sealed like a tuple, and the tally board is a set that lists each kind of crate once. Follow the run one line at a time.',
@@ -486,7 +488,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-l4': {
     mechanic: 'board',
-    game: 'trail', place: 'tent',
+    game: 'trail', place: 'tent', play: 'shelf',
     title: { en: 'Crate labels and counts at the supply tent', th: 'ป้ายลังกับจำนวนลังที่เต็นท์เสบียง' },
     mission: {
       en: 'Every crate at the supply tent gets a label: the label is the key and the number of crates is the value. Watch each key get its value, one line at a time.',

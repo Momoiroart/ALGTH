@@ -16,7 +16,7 @@ describe('the camp games (HKICO Python module 1)', () => {
   it('gives each lesson of module 1 its own game, and no two lessons the same one', () => {
     for (const game of campGames) expect(hkicoIsland(lessonOf[game])?.play, game).toBe(game);
     expect(new Set(Object.values(lessonOf)).size).toBe(campGames.length);
-    expect(hkicoIsland('hkico-py1-final')?.play).toBeUndefined();
+    expect(campGames).not.toContain(hkicoIsland('hkico-py1-final')?.play);
   });
 
   for (const game of campGames) {
