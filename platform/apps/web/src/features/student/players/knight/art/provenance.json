@@ -1,29 +1,10 @@
 {
- "policy": "Coding Knight Level 1 board tiles (20 Nov 2026). Modelled in Blender MCP; no outside asset. Pong is the shared sprite from courses/posn (its own provenance).",
+ "policy": "Coding Knight board art. Tiles: Blender MCP models, no outside asset (20 Nov 2026). Kit the Knight sprites and faces: generated with the Owner's Meshy account from Owner-approved concepts (21 Nov 2026); licence/terms review with Relief/Owner before release. Pong stays the shared sprite from courses/posn (its own provenance) in the hint card.",
  "assets": [
-  {
-   "file": "lantern.webp",
-   "what": "lantern tile (unlit / lit by CSS)",
-   "from": "art/knight/knight-props.blend (collection lantern); Blender MCP model, blender-asset-qa render profile pass; packed by scripts/art/knight_art.py",
-   "sha256": "e4ce0d90f27fe0a7f72b19896173c359cc5afea12cc99d9f77114755b2be1db7",
-   "author": "Algorithmics Thailand art pipeline",
-   "license": "project-owned"
-  },
-  {
-   "file": "flag.webp",
-   "what": "camp flag tile",
-   "from": "art/knight/knight-props.blend (collection flag); Blender MCP model, blender-asset-qa render profile pass; packed by scripts/art/knight_art.py",
-   "sha256": "eea98e820e781f9608453ca58701a35e07d9446794cce049a70f5e3554023517",
-   "author": "Algorithmics Thailand art pipeline",
-   "license": "project-owned"
-  },
-  {
-   "file": "rock.webp",
-   "what": "rock tile (blocked)",
-   "from": "art/knight/knight-props.blend (collection rock); Blender MCP model, blender-asset-qa render profile pass; packed by scripts/art/knight_art.py",
-   "sha256": "aed56ad9addd03348cc91addff2a45b191c0d458f1c222b2b0d35ef2c8869720",
-   "author": "Algorithmics Thailand art pipeline",
-   "license": "project-owned"
-  }
+  { "file": "lantern.webp", "what": "lantern tile (unlit / lit by CSS)", "from": "art/knight/knight-props.blend (collection lantern); Blender MCP model, blender-asset-qa render profile pass; packed by scripts/art/knight_art.py", "sha256": "e4ce0d90f27fe0a7f72b19896173c359cc5afea12cc99d9f77114755b2be1db7", "author": "Algorithmics Thailand art pipeline", "license": "project-owned" },
+  { "file": "flag.webp", "what": "camp flag tile", "from": "art/knight/knight-props.blend (collection flag); Blender MCP model, blender-asset-qa render profile pass; packed by scripts/art/knight_art.py", "sha256": "eea98e820e781f9608453ca58701a35e07d9446794cce049a70f5e3554023517", "author": "Algorithmics Thailand art pipeline", "license": "project-owned" },
+  { "file": "rock.webp", "what": "rock tile (blocked)", "from": "art/knight/knight-props.blend (collection rock); Blender MCP model, blender-asset-qa render profile pass; packed by scripts/art/knight_art.py", "sha256": "aed56ad9addd03348cc91addff2a45b191c0d458f1c222b2b0d35ef2c8869720", "author": "Algorithmics Thailand art pipeline", "license": "project-owned" },
+  { "file": "kit-idle.webp, kit-walk.webp, kit-cheer.webp, kit-look-again.webp", "what": "Kit the Knight board sprite strips, 222x312 frames, 12 fps (24/12/24/24 frames)", "from": "branch claude/c3-ck-design-hero art/knight/hero/meshy-sprites (Meshy 7.1 model 01a1fcd8-40cc, rig 01a1fcdb-5c4e, clips 01a1fcdd-60d5 + 01a1fcf9-9568); rendered by scripts/art/kit_meshy_sprites.py, packed by scripts/art/pack_kit_sprites.py", "author": "Algorithmics Thailand art pipeline (Claude)", "license": "generated (Meshy); review pending" },
+  { "file": "kit-face-idle.webp, kit-face-happy.webp, kit-face-oops.webp, kit-face-ready.webp", "what": "Kit face portraits for the stage card, 256 px", "from": "branch claude/c3-ck-design-hero art/knight/concepts/kit-face-*.png (Meshy image-to-image nano-banana-pro 01a1fd05-8bf9 / -93de / -9d05 / -a480 from the approved Kit concept)", "author": "Algorithmics Thailand art pipeline (Claude)", "license": "generated (Meshy); review pending" }
  ]
 }
