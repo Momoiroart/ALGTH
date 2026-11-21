@@ -33,10 +33,11 @@ for (const [w, h] of SIZES) for (const lang of ['en', 'th']) {
     const clipped = task ? task.scrollHeight > task.clientHeight + 1 : null;
     const belowScreen = buttons.filter(b => b.b > innerHeight + 1).map(b => b.t);
     const cutText = [...foot.querySelectorAll('*')].filter(el => el.children.length === 0 && el.textContent.trim() && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1) && getComputedStyle(el).overflow !== 'visible').map(el => el.textContent.trim().slice(0, 30));
-    return { foot: R(foot), buttonRows: rows, buttons, taskClipped: clipped, taskText: task?.textContent.trim(), belowScreen, cutText, small: buttons.filter(b => b.h < 48 || b.w < 48).map(b => b.t) };
+    const pill = document.querySelector('[data-zone=trace] .kit-zone-more:not([hidden])');
+    return { pill: pill ? R(pill) : null, pillOverDock: pill ? Math.max(0, Math.round(pill.getBoundingClientRect().bottom - foot.getBoundingClientRect().top)) : null, foot: R(foot), buttonRows: rows, buttons, taskClipped: clipped, taskText: task?.textContent.trim(), belowScreen, cutText, small: buttons.filter(b => b.h < 48 || b.w < 48).map(b => b.t) };
   });
   await page.screenshot({ path: `${OUT}${name}.png` });
-  console.log(name, JSON.stringify({ foot: out[name].foot, rows: out[name].buttonRows, clipped: out[name].taskClipped, below: out[name].belowScreen, cut: out[name].cutText, small: out[name].small }));
+  console.log(name, JSON.stringify({ pill: out[name].pill, pillOverDock: out[name].pillOverDock, foot: out[name].foot, rows: out[name].buttonRows, clipped: out[name].taskClipped, below: out[name].belowScreen, cut: out[name].cutText, small: out[name].small }));
 }
 fs.writeFileSync(`${OUT}measure-${tag}.json`, JSON.stringify(out, null, 1));
 await browser.close();

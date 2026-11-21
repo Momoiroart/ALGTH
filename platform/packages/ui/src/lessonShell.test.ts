@@ -321,3 +321,10 @@ describe('the lesson dock on a tablet (641-1279)', () => {
     expect(block).toContain('.lf-btn:has(.lf-btn-icon) .lf-btn-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);');
   });
 });
+
+// Relief C2 gate 21 Nov #6: at 1024x768 the code zone's "More below" pill sat half under the fixed dock.
+describe('the code zone on a short tablet or small laptop', () => {
+  it('caps the code body at 50dvh from 641 to 1279 px wide when the screen is 820 px tall or less', () => {
+    expect(css).toContain('@media (min-width: 641px) and (max-width: 1279px) and (max-height: 820px) {\n  .kit-workspace-zone[data-zone=trace] .kit-zone-body { max-height: min(50dvh, 520px); }\n}');
+  });
+});
