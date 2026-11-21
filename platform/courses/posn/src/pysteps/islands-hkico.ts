@@ -5,6 +5,7 @@ import type { TrekPlace } from './trek.ts';
 import type { CampGame } from './games/camp.ts';
 import type { TentGame } from './games/tent.ts';
 import type { OasisGame } from './games/oasis.ts';
+import type { WorkshopGame } from './games/workshop.ts';
 
 /** Presentation only: no answers, target coordinates, grading or progress rules. */
 export interface HkicoIsland {
@@ -29,8 +30,9 @@ export interface HkicoIsland {
    * lookup: "Logbook first" (pysteps/games/logbookFirst.ts, kit LookupGame), the instance-then-class lookup.
    * jugs, lantern, lamps, sign, flags: the camp games of module 1 (pysteps/games/camp.ts, kit PlayGame).
    * desk, crates, sorter, bundles, shelf: the supply tent games (pysteps/games/tent.ts, kit PlayGame).
-   * tentExam, range, tally, signals, dawn: the oasis night watch games (pysteps/games/oasis.ts, kit PlayGame). */
-  play?: 'lookup' | CampGame | TentGame | OasisGame;
+   * tentExam, range, tally, signals, dawn: the oasis night watch games (pysteps/games/oasis.ts, kit PlayGame).
+   * tower, loopExam, recipes, knobs, drawers: the workshop and loop games (pysteps/games/workshop.ts, kit PlayGame). */
+  play?: 'lookup' | CampGame | TentGame | OasisGame | WorkshopGame;
 }
 const islands: Readonly<Record<string, HkicoIsland>> = {
   'hkico-sc1-l1': {
@@ -644,7 +646,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py3-l5': {
     mechanic: 'board',
-    game: 'trail', place: 'oasis',
+    game: 'trail', place: 'oasis', play: 'tower',
     title: { en: 'Floor by floor up the stone tower at the oasis', th: 'ไล่ขึ้นหอคอยหินที่โอเอซิสทีละชั้น' },
     mission: {
       en: 'The stone tower at the oasis has floors, and every floor has windows. Pong checks floor by floor and, on each floor, every window: a loop inside a loop. Follow the run one line at a time.',
@@ -671,7 +673,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py3-final': {
     mechanic: 'board',
-    game: 'trail', place: 'oasis',
+    game: 'trail', place: 'oasis', play: 'loopExam',
     title: { en: 'Loop exam at the oasis', th: 'สอบเรื่องลูปที่โอเอซิส' },
     mission: {
       en: 'Every loop learned on the night watch at the oasis comes together in this lesson: for, while, break, continue, else and loops inside loops. Pong reads each question line by line before choosing.',
@@ -688,7 +690,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-l1': {
     mechanic: 'board',
-    game: 'trail', place: 'nana',
+    game: 'trail', place: 'nana', play: 'recipes',
     title: { en: 'Recipe cards in Nana’s workshop', th: 'การ์ดสูตรในโรงช่างของนานา' },
     mission: {
       en: 'In Nana’s workshop, Pong writes a recipe card for a little machine with def. The machine works only when it is called, and return hands its result back. Follow the run one line at a time.',
@@ -715,7 +717,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-l2': {
     mechanic: 'board',
-    game: 'trail', place: 'nana',
+    game: 'trail', place: 'nana', play: 'knobs',
     title: { en: 'Knobs on the machines in Nana’s workshop', th: 'ปุ่มหมุนบนเครื่องในโรงช่างของนานา' },
     mission: {
       en: 'In Nana’s workshop each machine has knobs with a usual setting, its default. Pong turns a knob by its name only when needed, and some machines hand back two parts at once. Follow the run one line at a time.',
@@ -742,7 +744,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-l3': {
     mechanic: 'board',
-    game: 'trail', place: 'nana',
+    game: 'trail', place: 'nana', play: 'drawers',
     title: { en: 'Drawers and shared lists in Nana’s workshop', th: 'ลิ้นชักกับลิสต์ที่ใช้ร่วมกันในโรงช่างของนานา' },
     mission: {
       en: 'In Nana’s workshop each machine has its own drawer of names. A name made inside a machine stays in its drawer, but a list handed to a machine is the same list, so the machine can change it. Follow the run one line at a time.',
