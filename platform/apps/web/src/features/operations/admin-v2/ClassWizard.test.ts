@@ -24,6 +24,8 @@ const fixture = vi.hoisted(() => ({
   clashOnConfirm: false,
   // P4·C: a lesson course with no course behind it (no pay or teachers yet) also shows on step 1.
   notReady: false,
+  // P4·C review 6: a school with no campus on record yet.
+  noCampus: false,
 }));
 vi.mock('./useClassWizardData', async () => {
   const model = await vi.importActual<typeof import('./classWizardModel')>('./classWizardModel');
@@ -42,8 +44,8 @@ vi.mock('./useClassWizardData', async () => {
         ? [{ day: meetings[0].day, time: meetings[0].time, teacher: true, room: false }] : [];
       return {
         loading: false, catalogFailed: false, catalogReady: true, retryCatalog: () => {}, retryTimetable: () => {}, timetableReady: true, timetableFailed: false,
-        defaults: (today: string) => ({ draft: model.defaultWizardDraft(today, ['Synthetic Campus']), from: { campus: 'mostUsed', count: 'standard', teacher: 'free' }, pastRounds: 0 }),
-        campuses: ['Synthetic Campus', 'Online'], activeBranches: ['Synthetic Campus'], courses, course, lessonCourses, lessonCourse, meetings,
+        defaults: (today: string) => ({ draft: model.defaultWizardDraft(today, fixture.noCampus ? [] : ['Synthetic Campus']), from: { campus: fixture.noCampus ? 'none' : 'mostUsed', count: 'standard', teacher: 'free' }, pastRounds: 0 }),
+        campuses: fixture.noCampus ? [] : ['Synthetic Campus', 'Online'], activeBranches: fixture.noCampus ? [] : ['Synthetic Campus'], courses, course, lessonCourses, lessonCourse, meetings,
         teachers: fixture.teachers, rooms: [{ id: 'room-a', name: 'Room 1', busy: false }],
         clash: { state: clashes.length ? 'clash' : 'clear', clashes },
         pay: course ? { state: 'ready', count: meetings.length, total: 500 * meetings.length, lines: [{ each: 500, minutes: 90, count: meetings.length }], rateFrom: '2026-01-01' }
@@ -62,7 +64,7 @@ let client: QueryClient | null = null;
 const kept = new Map<string, string>();
 const memoryStorage = { getItem: (k: string) => kept.get(k) ?? null, setItem: (k: string, v: string) => { kept.set(k, String(v)); }, removeItem: (k: string) => { kept.delete(k); } };
 const win = () => (globalThis as unknown as { window: Record<string, unknown> }).window;
-beforeEach(() => { fixture.teachers = [{ id: 'teacher-a', name: 'Synthetic Teacher', busy: 0 }]; fixture.clashOnConfirm = false; fixture.notReady = false; });
+beforeEach(() => { fixture.teachers = [{ id: 'teacher-a', name: 'Synthetic Teacher', busy: 0 }]; fixture.clashOnConfirm = false; fixture.notReady = false; fixture.noCampus = false; });
 afterEach(async () => {
   await act(async () => root?.unmount()); root = null; client?.clear(); client = null;
   resetDom(); create.calls = []; seen.drafts = []; auth.locale = 'en';
@@ -401,4 +403,20 @@ it('P4·C step 1: one CourseCard per lesson course; one with no pay or teachers 
   expect(labelOf('Synthetic Python')!.textContent).toContain('500');
   await pick(radioIn('Synthetic Python'));
   expect(last().courseId).toBe('course-a');
+});
+
+// P4·C review 6 (Relief 10:52): 'We filled in the usual answers' showed on step 1 with no campus picked. Step 1 holds
+// only the campus and the course, so the line shows only when the campus was filled in for the admin.
+it('step 1 says it filled in the usual answers only when it filled in the campus', async () => {
+  await mount();
+  expect(dom.document.body.textContent).toContain(t.from.changeAny);
+  await act(async () => root?.unmount()); root = null;
+  // No campus on record: no classes to take one from, and none offered.
+  fixture.noCampus = true;
+  const classes = data.classes; (data as { classes: unknown[] }).classes = [];
+  try {
+    await mount();
+    expect(last().campus).toBe('');
+    expect(dom.document.body.textContent).not.toContain(t.from.changeAny);
+  } finally { (data as { classes: unknown[] }).classes = classes; }
 });
