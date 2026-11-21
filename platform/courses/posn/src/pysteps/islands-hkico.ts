@@ -2,6 +2,12 @@ import type { Copy } from '../types.ts';
 import type { StageFrame } from '../blocks/program.ts';
 import type { PyRunnerStep } from './types.ts';
 import type { TrekPlace } from './trek.ts';
+import type { CampGame } from './games/camp.ts';
+import type { TentGame } from './games/tent.ts';
+import type { OasisGame } from './games/oasis.ts';
+import type { WorkshopGame } from './games/workshop.ts';
+import type { ShipyardGame } from './games/shipyard.ts';
+import type { YardGame } from './games/yard.ts';
 
 /** Presentation only: no answers, target coordinates, grading or progress rules. */
 export interface HkicoIsland {
@@ -23,8 +29,14 @@ export interface HkicoIsland {
   game?: 'trail';
   place?: TrekPlace;
   /** P2 (Owner 14 Nov 07:20 "game need to be real"): the stage zone plays a real game instead of the run picture.
-   * lookup: "Logbook first" (pysteps/games/logbookFirst.ts, kit LookupGame), the instance-then-class lookup. */
-  play?: 'lookup';
+   * lookup: "Logbook first" (pysteps/games/logbookFirst.ts, kit LookupGame), the instance-then-class lookup.
+   * jugs, lantern, lamps, sign, flags: the camp games of module 1 (pysteps/games/camp.ts, kit PlayGame).
+   * desk, crates, sorter, bundles, shelf: the supply tent games (pysteps/games/tent.ts, kit PlayGame).
+   * tentExam, range, tally, signals, dawn: the oasis night watch games (pysteps/games/oasis.ts, kit PlayGame).
+   * tower, loopExam, recipes, knobs, drawers: the workshop and loop games (pysteps/games/workshop.ts, kit PlayGame).
+   * belt, nested, funExam, blueprints, fleet: the shipyard and function games (pysteps/games/shipyard.ts, kit PlayGame).
+   * special, ferry, yardExam: the sand-boat yard games (pysteps/games/yard.ts, kit PlayGame). */
+  play?: 'lookup' | CampGame | TentGame | OasisGame | WorkshopGame | ShipyardGame | YardGame;
 }
 const islands: Readonly<Record<string, HkicoIsland>> = {
   'hkico-sc1-l1': {
@@ -251,7 +263,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   // A module final has no code step, so its card has no code lines.
   'hkico-py1-l1': {
     mechanic: 'board',
-    game: 'trail', place: 'camp',
+    game: 'trail', place: 'camp', play: 'jugs',
     title: { en: 'Counting water at camp', th: 'นับน้ำที่แคมป์' },
     mission: {
       en: 'Pong counts water bottles with Nana at camp: ‘/’ shares out exactly, ‘//’ counts whole groups and ‘%’ keeps what is left. Follow the run one line at a time.',
@@ -278,7 +290,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py1-l2': {
     mechanic: 'board',
-    game: 'trail', place: 'camp',
+    game: 'trail', place: 'camp', play: 'lantern',
     title: { en: 'When the lantern lights at camp', th: 'ตะเกียงที่แคมป์จะติดเมื่อไร' },
     mission: {
       en: 'The lantern at camp lights only when Nana’s checks say True. Pong reads each check aloud: watch what each comparison gives, one line at a time.',
@@ -305,7 +317,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py1-l3': {
     mechanic: 'board',
-    game: 'trail', place: 'camp',
+    game: 'trail', place: 'camp', play: 'lamps',
     title: { en: 'Signal lamps in a row at camp', th: 'แถวตะเกียงสัญญาณที่แคมป์' },
     mission: {
       en: 'At camp, Nana sends a signal as a row of lamps, each on or off: a number in base two. Pong reads the lamps and flips them with ‘^’. Follow the run one line at a time.',
@@ -332,7 +344,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py1-l4': {
     mechanic: 'board',
-    game: 'trail', place: 'camp',
+    game: 'trail', place: 'camp', play: 'sign',
     title: { en: 'Signal words on the camp sign', th: 'คำสัญญาณบนป้ายที่แคมป์' },
     mission: {
       en: 'Nana paints signal words on a sign at camp. Pong watches ‘+’ join words, ‘*’ repeat them and input() hand over text. Follow the run one line at a time.',
@@ -359,7 +371,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py1-l5': {
     mechanic: 'board',
-    game: 'trail', place: 'camp',
+    game: 'trail', place: 'camp', play: 'flags',
     title: { en: 'Flags on the pole at camp', th: 'ธงบนเสาที่แคมป์' },
     mission: {
       en: 'Signal flags hang in a row on the pole at camp, numbered from zero. Pong picks one flag, a run of flags and every second flag. Follow the run one line at a time.',
@@ -386,7 +398,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py1-final': {
     mechanic: 'board',
-    game: 'trail', place: 'camp',
+    game: 'trail', place: 'camp', play: 'desk',
     title: { en: 'Exam day at camp', th: 'วันสอบที่แคมป์' },
     mission: {
       en: 'Everything learned at camp comes together in this lesson: division, checks, lamps, signal words and flags. Pong reads each question line by line before choosing.',
@@ -403,7 +415,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-l1': {
     mechanic: 'board',
-    game: 'trail', place: 'tent',
+    game: 'trail', place: 'tent', play: 'crates',
     title: { en: 'Loading crates at the supply tent', th: 'ขนลังที่เต็นท์เสบียง' },
     mission: {
       en: 'Pong loads crates at the supply tent. The crates stand in a row, each with a place numbered from zero. Watch how each list method changes the row, one line at a time.',
@@ -430,7 +442,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-l2': {
     mechanic: 'board',
-    game: 'trail', place: 'tent',
+    game: 'trail', place: 'tent', play: 'sorter',
     title: { en: 'Two helpers, one list at the supply tent', th: 'ผู้ช่วยสองคนกับลิสต์เดียวที่เต็นท์เสบียง' },
     mission: {
       en: 'Two workers at the supply tent share one supply list. When one changes it, the other sees the change too. Watch which names show the same list, one line at a time.',
@@ -457,7 +469,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-l3': {
     mechanic: 'board',
-    game: 'trail', place: 'tent',
+    game: 'trail', place: 'tent', play: 'bundles',
     title: { en: 'Sealed crates and the tally board at the supply tent', th: 'ลังปิดผนึกกับกระดานนับของที่เต็นท์เสบียง' },
     mission: {
       en: 'At the supply tent, some crates are sealed like a tuple, and the tally board is a set that lists each kind of crate once. Follow the run one line at a time.',
@@ -484,7 +496,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-l4': {
     mechanic: 'board',
-    game: 'trail', place: 'tent',
+    game: 'trail', place: 'tent', play: 'shelf',
     title: { en: 'Crate labels and counts at the supply tent', th: 'ป้ายลังกับจำนวนลังที่เต็นท์เสบียง' },
     mission: {
       en: 'Every crate at the supply tent gets a label: the label is the key and the number of crates is the value. Watch each key get its value, one line at a time.',
@@ -511,7 +523,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py2-final': {
     mechanic: 'board',
-    game: 'trail', place: 'tent',
+    game: 'trail', place: 'tent', play: 'tentExam',
     title: { en: 'Exam day at the supply tent', th: 'วันสอบที่เต็นท์เสบียง' },
     mission: {
       en: 'Everything learned at the supply tent comes together in this lesson: lists, tuples, sets and dictionaries. Pong reads each question line by line before choosing.',
@@ -530,7 +542,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   // (functions as little machines). Same board card as C5: the line runner and its boxes, no stage.
   'hkico-py3-l1': {
     mechanic: 'board',
-    game: 'trail', place: 'oasis',
+    game: 'trail', place: 'oasis', play: 'range',
     title: { en: 'Night watch rounds at the oasis', th: 'รอบเฝ้ายามกลางคืนที่โอเอซิส' },
     mission: {
       en: 'On night watch at the oasis, Pong flashes a lantern in rounds, and range counts the rounds for the loop. Follow the run one line at a time and watch the round box change.',
@@ -557,7 +569,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py3-l2': {
     mechanic: 'board',
-    game: 'trail', place: 'oasis',
+    game: 'trail', place: 'oasis', play: 'tally',
     title: { en: 'The watch that lasts all night at the oasis', th: 'การเฝ้ายามทั้งคืนที่โอเอซิส' },
     mission: {
       en: 'Pong keeps watch at the oasis while the night lasts: a while loop checks its condition before every round and keeps a running total. Follow the run one line at a time.',
@@ -584,7 +596,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py3-l3': {
     mechanic: 'board',
-    game: 'trail', place: 'oasis',
+    game: 'trail', place: 'oasis', play: 'signals',
     title: { en: 'Caravans and dust on the watch at the oasis', th: 'กองคาราวานกับฝุ่นระหว่างเฝ้ายามที่โอเอซิส' },
     mission: {
       en: 'Pong watches the dunes from the oasis: break ends the watch at once, and continue skips one round and goes on. Follow the run one line at a time.',
@@ -611,7 +623,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py3-l4': {
     mechanic: 'board',
-    game: 'trail', place: 'oasis',
+    game: 'trail', place: 'oasis', play: 'dawn',
     title: { en: 'The dawn report at the oasis', th: 'รายงานตอนเช้าที่โอเอซิส' },
     mission: {
       en: 'At dawn Pong writes the watch report at the oasis: if the watch ended early with break, the report says so; if the whole loop ran, the else line runs. Follow the run one line at a time.',
@@ -638,7 +650,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py3-l5': {
     mechanic: 'board',
-    game: 'trail', place: 'oasis',
+    game: 'trail', place: 'oasis', play: 'tower',
     title: { en: 'Floor by floor up the stone tower at the oasis', th: 'ไล่ขึ้นหอคอยหินที่โอเอซิสทีละชั้น' },
     mission: {
       en: 'The stone tower at the oasis has floors, and every floor has windows. Pong checks floor by floor and, on each floor, every window: a loop inside a loop. Follow the run one line at a time.',
@@ -665,7 +677,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py3-final': {
     mechanic: 'board',
-    game: 'trail', place: 'oasis',
+    game: 'trail', place: 'oasis', play: 'loopExam',
     title: { en: 'Loop exam at the oasis', th: 'สอบเรื่องลูปที่โอเอซิส' },
     mission: {
       en: 'Every loop learned on the night watch at the oasis comes together in this lesson: for, while, break, continue, else and loops inside loops. Pong reads each question line by line before choosing.',
@@ -682,7 +694,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-l1': {
     mechanic: 'board',
-    game: 'trail', place: 'nana',
+    game: 'trail', place: 'nana', play: 'recipes',
     title: { en: 'Recipe cards in Nana’s workshop', th: 'การ์ดสูตรในโรงช่างของนานา' },
     mission: {
       en: 'In Nana’s workshop, Pong writes a recipe card for a little machine with def. The machine works only when it is called, and return hands its result back. Follow the run one line at a time.',
@@ -709,7 +721,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-l2': {
     mechanic: 'board',
-    game: 'trail', place: 'nana',
+    game: 'trail', place: 'nana', play: 'knobs',
     title: { en: 'Knobs on the machines in Nana’s workshop', th: 'ปุ่มหมุนบนเครื่องในโรงช่างของนานา' },
     mission: {
       en: 'In Nana’s workshop each machine has knobs with a usual setting, its default. Pong turns a knob by its name only when needed, and some machines hand back two parts at once. Follow the run one line at a time.',
@@ -736,7 +748,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-l3': {
     mechanic: 'board',
-    game: 'trail', place: 'nana',
+    game: 'trail', place: 'nana', play: 'drawers',
     title: { en: 'Drawers and shared lists in Nana’s workshop', th: 'ลิ้นชักกับลิสต์ที่ใช้ร่วมกันในโรงช่างของนานา' },
     mission: {
       en: 'In Nana’s workshop each machine has its own drawer of names. A name made inside a machine stays in its drawer, but a list handed to a machine is the same list, so the machine can change it. Follow the run one line at a time.',
@@ -763,7 +775,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-l4': {
     mechanic: 'board',
-    game: 'trail', place: 'nana',
+    game: 'trail', place: 'nana', play: 'belt',
     title: { en: 'The conveyor belt in Nana’s workshop', th: 'สายพานในโรงช่างของนานา' },
     mission: {
       en: 'On the belt in Nana’s workshop, a lambda is a tiny tool with no name: map uses it on every part, filter keeps the parts it says yes to, and sorted lines them up by its measure. Follow the run one line at a time.',
@@ -790,7 +802,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-l5': {
     mechanic: 'board',
-    game: 'trail', place: 'nana',
+    game: 'trail', place: 'nana', play: 'nested',
     title: { en: 'Crates inside crates in Nana’s workshop', th: 'ลังซ้อนลังในโรงช่างของนานา' },
     mission: {
       en: 'In Nana’s workshop the crates are nested. To count them, Pong opens one and asks the same question about the smaller crate inside, until the last crate is empty: a function that calls itself. Follow the run one line at a time.',
@@ -817,7 +829,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-final': {
     mechanic: 'board',
-    game: 'trail', place: 'nana',
+    game: 'trail', place: 'nana', play: 'funExam',
     title: { en: 'Function exam in Nana’s workshop', th: 'สอบเรื่องฟังก์ชันในโรงช่างของนานา' },
     mission: {
       en: 'Every machine built in Nana’s workshop comes together in this lesson: def and return, defaults, scope, lambda and recursion. Pong reads each question line by line before choosing.',
@@ -836,7 +848,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   // object with its own boxes. Same board card as C5 and C6: the line runner and its boxes, no stage.
   'hkico-py5-l1': {
     mechanic: 'board',
-    game: 'trail', place: 'yard',
+    game: 'trail', place: 'yard', play: 'blueprints',
     title: { en: 'Boat plans at the sand-boat yard', th: 'แบบเรือที่อู่เรือทราย' },
     mission: {
       en: 'At the sand-boat yard, a class is the plan for a boat. Each boat built from it is an object, and __init__ gives it its own name and other values. Follow the run one line at a time.',
@@ -863,7 +875,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py5-l2': {
     mechanic: 'board',
-    game: 'trail', place: 'yard',
+    game: 'trail', place: 'yard', play: 'fleet',
     title: { en: 'The fleet list at the sand-boat yard', th: 'ลิสต์กองเรือที่อู่เรือทราย' },
     mission: {
       en: 'At the sand-boat yard, a method is something a boat can do, and it works on that boat through self. Many boats can wait in one list, the fleet. Follow the run one line at a time.',
@@ -917,7 +929,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py5-l4': {
     mechanic: 'board',
-    game: 'trail', place: 'yard',
+    game: 'trail', place: 'yard', play: 'special',
     title: { en: 'Name plates and matching parts at the sand-boat yard', th: 'ป้ายชื่อกับชิ้นส่วนที่เข้าคู่กันที่อู่เรือทราย' },
     mission: {
       en: 'At the sand-boat yard, special methods teach an object how to act: __str__ writes its name plate for print, and __eq__ decides when two objects count as equal. Follow the run one line at a time.',
@@ -944,7 +956,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py5-l5': {
     mechanic: 'board',
-    game: 'trail', place: 'yard',
+    game: 'trail', place: 'yard', play: 'ferry',
     title: { en: 'Passenger boats built from boat plans at the sand-boat yard (Ferry in the code)', th: 'เรือโดยสารที่ต่อจากแบบเรือที่อู่เรือทราย (Ferry ในโค้ด)' },
     mission: {
       en: 'At the sand-boat yard, a passenger boat is a boat with seats: the child class takes everything from its parent plan, and super() lets the parent set up its part first. Follow the run one line at a time.',
@@ -971,7 +983,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py5-final': {
     mechanic: 'board',
-    game: 'trail', place: 'yard',
+    game: 'trail', place: 'yard', play: 'yardExam',
     title: { en: 'Class exam at the sand-boat yard', th: 'สอบเรื่องคลาสที่อู่เรือทราย' },
     mission: {
       en: 'Every plan learned at the sand-boat yard comes together in this lesson: classes, methods, shared boxes, special methods and inheritance. Pong reads each question line by line before choosing.',
