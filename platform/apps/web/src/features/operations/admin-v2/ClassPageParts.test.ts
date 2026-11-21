@@ -75,6 +75,25 @@ describe('class page empty states (G9)', () => {
       expect(out).not.toContain('<button');
     }
   });
+  // P4·C review 2 (Relief 10:52): "Open up to lesson" and every lesson's Locked/Open were drop-downs; the plan says big
+  // labelled buttons, never drop-downs. Each lesson has three pressed-state buttons, and one button per lesson count
+  // opens lessons 1 to N. Thai and English words come from the copy files.
+  it('gives lessons with labelled buttons, never a drop-down (EN + TH)', () => {
+    const lessons = [{ id: 'l1', title: { en: 'Synthetic one', th: 'บทสังเคราะห์หนึ่ง' } }, { id: 'l2', title: { en: 'Synthetic two', th: 'บทสังเคราะห์สอง' } }];
+    const access = [{ lesson_id: 'l1', state: 'open' }];
+    for (const [locale, pc, copy] of [['en', classPageEn, opsEn], ['th', classPageTh, opsTh]] as const) {
+      const out = html(createElement(LessonAccessList, { lessons, access, locale, copy, title: 'Lessons', save: async () => true }));
+      expect(out).not.toContain('<select');
+      // One "open up to" button per lesson count, each named in words.
+      expect(out).toContain(`>${pc.openFirst(1)}</button>`);
+      expect(out).toContain(`>${pc.openFirst(2)}</button>`);
+      // Each lesson: a labelled group with Hidden / Locked / Open, the saved state pressed.
+      expect(out.match(/role="group"/g)?.length).toBeGreaterThanOrEqual(2);
+      for (const state of ['hidden', 'locked', 'open'] as const) expect(out).toContain(`>${copy.accessStates[state]}</button>`);
+      expect(out).toMatch(new RegExp(`aria-pressed="true"[^>]*data-s="open"[^>]*>${copy.accessStates.open}</button>`));
+      expect(out).toMatch(new RegExp(`aria-pressed="true"[^>]*data-s="locked"[^>]*>${copy.accessStates.locked}</button>`));
+    }
+  });
   it('still lists lessons with one Save when the course has them', () => {
     const out = html(createElement(LessonAccessList, { lessons: [{ id: 'l1', title: { en: 'Synthetic lesson', th: 'บทเรียนสังเคราะห์' } }], access: [], locale: 'en', copy: opsEn, title: 'Lessons', save: async () => true }));
     expect(out).not.toContain(classPageEn.noLessons);

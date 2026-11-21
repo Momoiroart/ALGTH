@@ -30,7 +30,9 @@ export const classPageEn = {
   useSlot: (slot: string) => `Use ${slot}`,
   slotSaved: 'Weekly time saved',
   course: 'Course', lessonsLabel: 'Lessons', changeCourse: 'Change course', noLessons: 'No lessons yet',
-  openUpTo: 'Open up to lesson', apply: 'Apply',
+  // P4·C review 2 (Relief 10:52): buttons, never drop-downs.
+  openUpTo: 'Open up to lesson',
+  openFirst: (n: number) => n === 1 ? 'Open lesson 1' : `Open lessons 1 to ${n}`,
   save: (n: number) => n === 0 ? 'Save' : n === 1 ? 'Save 1 change' : `Save ${n} changes`,
   changed: 'Changed',
   lessonN: (n: number) => `Lesson ${n}`,
@@ -140,7 +142,9 @@ export const classPageTh: typeof classPageEn = {
   useSlot: (slot) => `ใช้ ${slot}`,
   slotSaved: 'บันทึกเวลาเรียนประจำสัปดาห์แล้ว',
   course: 'หลักสูตร', lessonsLabel: 'บทเรียน', changeCourse: 'เปลี่ยนหลักสูตร', noLessons: 'ยังไม่มีบทเรียน',
-  openUpTo: 'เปิดถึงบทที่', apply: 'ใช้',
+  // P4·C review 2 (Relief 10:52): buttons, never drop-downs.
+  openUpTo: 'เปิดถึงบทที่',
+  openFirst: (n: number) => n === 1 ? 'เปิดบทที่ 1' : `เปิดบทที่ 1 ถึง ${n}`,
   save: (n) => n ? `บันทึก ${n} รายการ` : 'บันทึก',
   changed: 'เปลี่ยนแล้ว',
   lessonN: (n) => `บทที่ ${n}`,
