@@ -271,6 +271,19 @@
    zones are side by side (1280+, lesson-shell.css); below that the zones stack and the story stays in the task card. */
 .lf-story-side{margin-top:16px;padding:12px 16px;border-radius:var(--radius-control);background:var(--color-tag);color:var(--color-ink);font-size:var(--type-body);line-height:var(--leading-body)}
 :lang(th) .lf-story-side{line-height:1.7}
+
+/* C2.8 (Owner 21 Nov 15:27, 16:55): Python hint tabs under Pong's card in the stage column. */
+.lf-stage-hints { display: flex; flex-direction: column; min-width: 0; width: 100%; margin-top: 12px; }
+.lf-stage-hints .trace-tools-bar { display: flex; flex-wrap: wrap; gap: 8px; border-radius: var(--radius-control); background: var(--color-surface); padding: 4px; box-shadow: var(--e1); border: 1px solid var(--color-border); }
+.lf-stage-hints .trace-tools-bar .trace-tool { flex: 1 1 auto; min-height: var(--target-size, 48px); font-size: var(--type-body); font-weight: 700; border-radius: var(--radius-control); }
+.lf-stage-hints .trace-tool-panel:not([hidden]) { margin-top: 8px; border-radius: var(--radius-control); background: var(--color-surface); box-shadow: var(--e1); border: 1px solid var(--color-border); padding: 12px 16px; max-height: min(260px, 32dvh); overflow-y: auto; overscroll-behavior: contain; }
+.lf-stage-hints .trace-tool-panel h3 { margin: 0 0 6px; font-size: var(--type-body); font-weight: 800; font-family: var(--font-display); }
+.lf-stage-hints .trace-tool-panel .trace-help { margin: 0 0 8px; font-size: var(--type-small); color: var(--color-muted); }
+.lf-stage-hints .trace-tool-panel p { margin: 0; line-height: var(--leading-body); }
+.lf-stage-hints .pc-compare-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.lf-stage-hints .pc-compare-cols h4 { margin: 0 0 4px; font-size: var(--type-small); font-weight: 700; color: var(--color-muted); }
+.lf-stage-hints .pc-compare-cols pre { margin: 0; padding: 6px 8px; border-radius: var(--radius-control); background: var(--island-desert-soft); font-family: var(--font-code); font-size: var(--type-small); line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+
 @media (max-width:1279px){.lf-story-side{display:none}}
 /* Item 2 (Relief 20 Nov 02:11): a block lesson's camp board card reads under the blocks from 1280 (zones side by side), so
    zone 1 is not blank paper and the task zone keeps its question without an inner scroll; under 1280 it stays in the answer. */
