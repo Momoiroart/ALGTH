@@ -27,6 +27,7 @@ const measure = page => page.evaluate(() => {
   return { scene: box(scene), slot: s, grid: g, dock: box(dock), tile, knight, keys,
     gridInsideSlot: !!(s && g && g.x >= s.x - 1 && g.y >= s.y - 1 && g.x + g.w <= s.x + s.w + 1 && g.y + g.h <= s.y + s.h + 1),
     knightOnGrid: !!(g && knight && knight.x >= g.x - 1 && knight.x + knight.w <= g.x + g.w + 1),
+    dockBottomInView: dock ? Math.round(dock.getBoundingClientRect().bottom + scrollY) : null, viewportH: innerHeight, zoneTopDoc: scene ? Math.round(scene.getBoundingClientRect().top + scrollY) : null,
     pageOverflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth, cut, small };
 });
 const resize = (page, cols, rows) => page.evaluate(([c, r]) => {
@@ -47,6 +48,10 @@ for (const lang of LANGS) for (const [w, h] of SIZES) {
   await page.locator('#login-identifier').fill('demo.student.ready'); await page.locator('#login-password').fill('LocalDemo!2026');
   await page.locator('form .auth-primary').click(); await page.waitForURL('**/learn**', { timeout: 30000 });
   await page.goto(`${BASE}${LESSON}`); await page.waitForTimeout(4000);
+  if (await page.locator('section.page-tour').isVisible().catch(() => false)) { await page.keyboard.press('Escape'); await page.waitForTimeout(500); }
+  const skip = page.getByRole('button', { name: /Skip tour|à¸‚à¹‰à¸²à¸¡à¸„à¸³à¹à¸™à¸°à¸™à¸³/ });
+  if (await skip.isVisible().catch(() => false)) { await skip.click(); await page.waitForTimeout(400); }
+  await page.evaluate(() => window.scrollTo(0, 0));
   const tag = `${lang}-${w}x${h}`;
   const r = { tag, url: page.url(), hasZone: await page.locator('.kit-gamezone').count() };
   if (r.hasZone) {
@@ -80,7 +85,8 @@ for (const [w, h] of [[1440, 900], [375, 812]]) for (const lang of LANGS) {
   r.won = await page.locator('.kp-gz-win').count();
   r.win = await measure(page);
   r.focusOnWin = await page.evaluate(() => document.activeElement?.className);
-  r.dockSame = JSON.stringify(r.play.dock) === JSON.stringify(r.win.dock) && JSON.stringify(r.play.scene) === JSON.stringify(r.win.scene);
+  // sizes only: focusing the win card's button may scroll the page
+  r.dockSame = r.play.dock.w === r.win.dock.w && r.play.dock.h === r.win.dock.h && r.play.scene.w === r.win.scene.w && r.play.scene.h === r.win.scene.h;
   await zone.screenshot({ path: `${OUT}${tag}-win.png` });
   await page.keyboard.press('Enter'); await page.waitForTimeout(300);
   r.restarted = (await page.locator('.kp-gz-win').count()) === 0;

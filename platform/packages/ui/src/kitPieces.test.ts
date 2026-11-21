@@ -484,7 +484,7 @@ describe('FocusToggle, ZoomViewer and LessonWorkspace focused (C2)', () => {
   });
   it('GameZone scene height follows the viewport, not the board, and parallax stops in calm motion (C3)', () => {
     const css = readFileSync(new URL('./gameZone.css', import.meta.url), 'utf8');
-    expect(css).toMatch(/\.kit-gamezone-scene \{[^}]*height:clamp\(270px, calc\(100svh - 350px\), 560px\)/);
+    expect(css).toMatch(/\.kit-gamezone-scene \{[^}]*height:clamp\(270px, calc\(100svh - 390px\), 560px\)/);
     expect(css).toMatch(/:root\[data-motion=calm\] \.kit-gamezone-bg \[data-depth\] \{ transform:none!important; \}/);
     expect(css).toMatch(/prefers-reduced-motion:reduce\) \{ \.kit-gamezone-bg \[data-depth\] \{ transform:none!important; \}/);
   });
