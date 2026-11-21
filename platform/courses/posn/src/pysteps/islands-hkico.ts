@@ -7,6 +7,7 @@ import type { TentGame } from './games/tent.ts';
 import type { OasisGame } from './games/oasis.ts';
 import type { WorkshopGame } from './games/workshop.ts';
 import type { ShipyardGame } from './games/shipyard.ts';
+import type { YardGame } from './games/yard.ts';
 
 /** Presentation only: no answers, target coordinates, grading or progress rules. */
 export interface HkicoIsland {
@@ -33,8 +34,9 @@ export interface HkicoIsland {
    * desk, crates, sorter, bundles, shelf: the supply tent games (pysteps/games/tent.ts, kit PlayGame).
    * tentExam, range, tally, signals, dawn: the oasis night watch games (pysteps/games/oasis.ts, kit PlayGame).
    * tower, loopExam, recipes, knobs, drawers: the workshop and loop games (pysteps/games/workshop.ts, kit PlayGame).
-   * belt, nested, funExam, blueprints, fleet: the shipyard and function games (pysteps/games/shipyard.ts, kit PlayGame). */
-  play?: 'lookup' | CampGame | TentGame | OasisGame | WorkshopGame | ShipyardGame;
+   * belt, nested, funExam, blueprints, fleet: the shipyard and function games (pysteps/games/shipyard.ts, kit PlayGame).
+   * special, ferry, yardExam: the sand-boat yard games (pysteps/games/yard.ts, kit PlayGame). */
+  play?: 'lookup' | CampGame | TentGame | OasisGame | WorkshopGame | ShipyardGame | YardGame;
 }
 const islands: Readonly<Record<string, HkicoIsland>> = {
   'hkico-sc1-l1': {
@@ -927,7 +929,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py5-l4': {
     mechanic: 'board',
-    game: 'trail', place: 'yard',
+    game: 'trail', place: 'yard', play: 'special',
     title: { en: 'Name plates and matching parts at the sand-boat yard', th: 'ป้ายชื่อกับชิ้นส่วนที่เข้าคู่กันที่อู่เรือทราย' },
     mission: {
       en: 'At the sand-boat yard, special methods teach an object how to act: __str__ writes its name plate for print, and __eq__ decides when two objects count as equal. Follow the run one line at a time.',
@@ -954,7 +956,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py5-l5': {
     mechanic: 'board',
-    game: 'trail', place: 'yard',
+    game: 'trail', place: 'yard', play: 'ferry',
     title: { en: 'Passenger boats built from boat plans at the sand-boat yard (Ferry in the code)', th: 'เรือโดยสารที่ต่อจากแบบเรือที่อู่เรือทราย (Ferry ในโค้ด)' },
     mission: {
       en: 'At the sand-boat yard, a passenger boat is a boat with seats: the child class takes everything from its parent plan, and super() lets the parent set up its part first. Follow the run one line at a time.',
@@ -981,7 +983,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py5-final': {
     mechanic: 'board',
-    game: 'trail', place: 'yard',
+    game: 'trail', place: 'yard', play: 'yardExam',
     title: { en: 'Class exam at the sand-boat yard', th: 'สอบเรื่องคลาสที่อู่เรือทราย' },
     mission: {
       en: 'Every plan learned at the sand-boat yard comes together in this lesson: classes, methods, shared boxes, special methods and inheritance. Pong reads each question line by line before choosing.',
