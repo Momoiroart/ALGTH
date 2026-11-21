@@ -30,8 +30,9 @@ grant select,insert on p4c_wp to authenticated;
 select pg_temp.as_user('00000000-0000-4000-8000-000000000001');
 -- Weekly: three Mondays 10:00 for 90 minutes (2027-11-01, -08, -15 are Mondays).
 insert into p4c_wp values ('weekly',pg_temp.mk(1,'weekly',jsonb_build_array(pg_temp.at('2027-11-01','10:00',90),pg_temp.at('2027-11-08','10:00',90),pg_temp.at('2027-11-15','10:00',90))));
--- Flexible: two pupils' own times, Monday 10:00 and Wednesday 16:30 (2027-11-03 is a Wednesday).
-insert into p4c_wp values ('flexible',pg_temp.mk(2,'flexible',jsonb_build_array(pg_temp.at('2027-11-01','10:00',60),pg_temp.at('2027-11-03','16:30',60))));
+-- Flexible: two pupils' own times, Monday 10:00 and Wednesday 16:30, in December (2027-12-06 Mon, 2027-12-08 Wed), so the
+-- same teacher is not already booked by the weekly class above (Relief 15:0x: 11-01 10:00 gave teacher-conflict).
+insert into p4c_wp values ('flexible',pg_temp.mk(2,'flexible',jsonb_build_array(pg_temp.at('2027-12-06','10:00',60),pg_temp.at('2027-12-08','16:30',60))));
 insert into p4c_wp values ('oneDay',pg_temp.mk(3,'oneDay',jsonb_build_array(pg_temp.at('2027-11-22','10:00',90))));
 reset role;
 
