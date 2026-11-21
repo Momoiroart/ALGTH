@@ -44,7 +44,7 @@ describe('the stage keeps its whole canvas for the picture', () => {
     expect(player).toMatch(/<LookupGame key=\{lesson\.id\} hidden=\{!gameOn\}/);
     // The scene comes first (the canvas sizes its first child), the game after it, always in the same place in the tree.
     expect(player).toContain(': <>{!gameOn && flowScene}{stageGame}</>}');
-    expect(player).toMatch(/const gameOn = (lookup|\(lookup \|\| !!camp\)|\(lookup \|\| !!camp \|\| !!tent\)|\(lookup \|\| !!camp \|\| !!tent \|\| !!oasis\)|\(lookup \|\| !!camp \|\| !!tent \|\| !!oasis \|\| !!workshop\)) && !isCode && !showBeat && !seenNow;/);
+    expect(player).toMatch(/const gameOn = (lookup|\(lookup \|\| !!camp\)|\(lookup \|\| !!camp \|\| !!tent\)|\(lookup \|\| !!camp \|\| !!tent \|\| !!oasis\)|\(lookup \|\| !!camp \|\| !!tent \|\| !!oasis \|\| !!workshop\)|\(lookup \|\| !!camp \|\| !!tent \|\| !!oasis \|\| !!workshop \|\| !!shipyard\)) && !isCode && !showBeat && !seenNow;/);
   });
 
   it('lets Pong play the Check in the game, and only a Check: every Check goes through judge, numbered (Relief 14 Nov P2 #2, r2 #8)', () => {

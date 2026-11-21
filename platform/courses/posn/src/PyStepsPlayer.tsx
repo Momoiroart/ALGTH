@@ -73,6 +73,7 @@ import { campCopy, campPicture, campRounds, isCampGame } from './pysteps/games/c
 import { isTentGame, tentCopy, tentPicture, tentRounds } from './pysteps/games/tent.ts';
 import { isOasisGame, oasisCopy, oasisPicture, oasisRounds } from './pysteps/games/oasis.ts';
 import { isWorkshopGame, workshopCopy, workshopPicture, workshopRounds } from './pysteps/games/workshop.ts';
+import { isShipyardGame, shipyardCopy, shipyardPicture, shipyardRounds } from './pysteps/games/shipyard.ts';
 import { heardCheck, nextCheck, noCheck, stageReact } from './pysteps/stageReact';
 import type { LastCheck } from './pysteps/stageReact';
 import '@algorithmics/ui/lesson-flow.css';
@@ -1445,7 +1446,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const tent = isTentGame(cardIsland?.play) ? cardIsland.play : undefined;
   const oasis = isOasisGame(cardIsland?.play) ? cardIsland.play : undefined;
   const workshop = isWorkshopGame(cardIsland?.play) ? cardIsland.play : undefined;
-  const gameOn = (lookup || !!camp || !!tent || !!oasis || !!workshop) && !isCode && !showBeat && !seenNow;
+  const shipyard = isShipyardGame(cardIsland?.play) ? cardIsland.play : undefined;
+  const gameOn = (lookup || !!camp || !!tent || !!oasis || !!workshop || !!shipyard) && !isCode && !showBeat && !seenNow;
   const stageGame = lookup
     ? <LookupGame key={lesson.id} hidden={!gameOn} rounds={logbookRounds(locale, examOpen)} copy={logbookCopy(locale)} sprite={pongSprite}
       react={stageReact(verdict, lastCheck, say, shownTone)} reactLines={[t.sayRight, sayWrong, t.sayShown]}/>
@@ -1456,6 +1458,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     : oasis ? <PlayGame key={lesson.id} game={oasis} hidden={!gameOn} rounds={oasisRounds(oasis, locale, examOpen)} copy={oasisCopy(oasis, locale)} sprite={pongSprite} picture={oasisPicture(oasis)}
       react={stageReact(verdict, lastCheck, say, shownTone)} reactLines={[t.sayRight, sayWrong, t.sayShown]}/>
     : workshop ? <PlayGame key={lesson.id} game={workshop} hidden={!gameOn} rounds={workshopRounds(workshop, locale, examOpen)} copy={workshopCopy(workshop, locale)} sprite={pongSprite} picture={workshopPicture(workshop)}
+      react={stageReact(verdict, lastCheck, say, shownTone)} reactLines={[t.sayRight, sayWrong, t.sayShown]}/>
+    : shipyard ? <PlayGame key={lesson.id} game={shipyard} hidden={!gameOn} rounds={shipyardRounds(shipyard, locale, examOpen)} copy={shipyardCopy(shipyard, locale)} sprite={pongSprite} picture={shipyardPicture(shipyard)}
       react={stageReact(verdict, lastCheck, say, shownTone)} reactLines={[t.sayRight, sayWrong, t.sayShown]}/> : null;
   // C2 T2 (Owner 20 Nov): Pong face card everywhere (small hints, right/wrong face, tick/cross per step).
   const pongFaceMood = verdict?.correct ? 'right' as const : verdict ? 'wrong' as const

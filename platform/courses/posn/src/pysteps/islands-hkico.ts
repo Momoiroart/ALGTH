@@ -6,6 +6,7 @@ import type { CampGame } from './games/camp.ts';
 import type { TentGame } from './games/tent.ts';
 import type { OasisGame } from './games/oasis.ts';
 import type { WorkshopGame } from './games/workshop.ts';
+import type { ShipyardGame } from './games/shipyard.ts';
 
 /** Presentation only: no answers, target coordinates, grading or progress rules. */
 export interface HkicoIsland {
@@ -31,8 +32,9 @@ export interface HkicoIsland {
    * jugs, lantern, lamps, sign, flags: the camp games of module 1 (pysteps/games/camp.ts, kit PlayGame).
    * desk, crates, sorter, bundles, shelf: the supply tent games (pysteps/games/tent.ts, kit PlayGame).
    * tentExam, range, tally, signals, dawn: the oasis night watch games (pysteps/games/oasis.ts, kit PlayGame).
-   * tower, loopExam, recipes, knobs, drawers: the workshop and loop games (pysteps/games/workshop.ts, kit PlayGame). */
-  play?: 'lookup' | CampGame | TentGame | OasisGame | WorkshopGame;
+   * tower, loopExam, recipes, knobs, drawers: the workshop and loop games (pysteps/games/workshop.ts, kit PlayGame).
+   * belt, nested, funExam, blueprints, fleet: the shipyard and function games (pysteps/games/shipyard.ts, kit PlayGame). */
+  play?: 'lookup' | CampGame | TentGame | OasisGame | WorkshopGame | ShipyardGame;
 }
 const islands: Readonly<Record<string, HkicoIsland>> = {
   'hkico-sc1-l1': {
@@ -771,7 +773,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-l4': {
     mechanic: 'board',
-    game: 'trail', place: 'nana',
+    game: 'trail', place: 'nana', play: 'belt',
     title: { en: 'The conveyor belt in Nana’s workshop', th: 'สายพานในโรงช่างของนานา' },
     mission: {
       en: 'On the belt in Nana’s workshop, a lambda is a tiny tool with no name: map uses it on every part, filter keeps the parts it says yes to, and sorted lines them up by its measure. Follow the run one line at a time.',
@@ -798,7 +800,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-l5': {
     mechanic: 'board',
-    game: 'trail', place: 'nana',
+    game: 'trail', place: 'nana', play: 'nested',
     title: { en: 'Crates inside crates in Nana’s workshop', th: 'ลังซ้อนลังในโรงช่างของนานา' },
     mission: {
       en: 'In Nana’s workshop the crates are nested. To count them, Pong opens one and asks the same question about the smaller crate inside, until the last crate is empty: a function that calls itself. Follow the run one line at a time.',
@@ -825,7 +827,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py4-final': {
     mechanic: 'board',
-    game: 'trail', place: 'nana',
+    game: 'trail', place: 'nana', play: 'funExam',
     title: { en: 'Function exam in Nana’s workshop', th: 'สอบเรื่องฟังก์ชันในโรงช่างของนานา' },
     mission: {
       en: 'Every machine built in Nana’s workshop comes together in this lesson: def and return, defaults, scope, lambda and recursion. Pong reads each question line by line before choosing.',
@@ -844,7 +846,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   // object with its own boxes. Same board card as C5 and C6: the line runner and its boxes, no stage.
   'hkico-py5-l1': {
     mechanic: 'board',
-    game: 'trail', place: 'yard',
+    game: 'trail', place: 'yard', play: 'blueprints',
     title: { en: 'Boat plans at the sand-boat yard', th: 'แบบเรือที่อู่เรือทราย' },
     mission: {
       en: 'At the sand-boat yard, a class is the plan for a boat. Each boat built from it is an object, and __init__ gives it its own name and other values. Follow the run one line at a time.',
@@ -871,7 +873,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py5-l2': {
     mechanic: 'board',
-    game: 'trail', place: 'yard',
+    game: 'trail', place: 'yard', play: 'fleet',
     title: { en: 'The fleet list at the sand-boat yard', th: 'ลิสต์กองเรือที่อู่เรือทราย' },
     mission: {
       en: 'At the sand-boat yard, a method is something a boat can do, and it works on that boat through self. Many boats can wait in one list, the fleet. Follow the run one line at a time.',
