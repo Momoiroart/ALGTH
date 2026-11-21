@@ -162,7 +162,8 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   // P4·C setup band: after Next switches the tab, the place that does the step takes focus (after the commit that shows it).
   const [setupFocus, setSetupFocus] = useState<{ id: string; n: number } | null>(null);
   // P4·C Overview: the open way to add pupils, the open Class details editor and the pupil the band's Next leads to.
-  const [adding, setAdding] = useState<AddWay | null>(null);
+  // undefined = not chosen yet: a class opened at #accounts (the wizard's Add pupils) opens its add form by itself.
+  const [adding, setAdding] = useState<AddWay | null | undefined>(undefined);
   const [editing, setEditing] = useState<ClassEditor | null>(null);
   const [highlightPupil, setHighlightPupil] = useState<string | undefined>(undefined);
   useLayoutEffect(() => {
@@ -191,7 +192,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     ?? (!admin || (!classId && location.hash === '#accounts') ? shownClasses[0] : undefined);
   // One-time codes, form notes and a started decline go when the class shown or the user changes (P3 #8).
   useEffect(() => { setCards(NO_CARDS); setInvite(NO_INVITE); setDeclining(false); setDeclineError(''); setNote(null); setAsk(null); committedDecline.current = null;
-    setAdding(null); setEditing(null); setHighlightPupil(undefined); }, [selected?.id, auth.session?.user.id]);
+    setAdding(undefined); setEditing(null); setHighlightPupil(undefined); }, [selected?.id, auth.session?.user.id]);
   // Teachers' "Student accounts" link: keep the roster in view while the class page settles (fix request B).
   const rosterShown = !!selected;
   useEffect(() => {
@@ -764,7 +765,9 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     const sections: [string, string][] = [['overview', pc.tabs.overview], ...(!declined ? [['people', `${pc.tabs.people} (${roster.length})`] as [string, string]] : []),
       ...(!declined && canManageAccounts && !algonova ? [['lessons', pc.tabs.lessons] as [string, string]] : []), ['meetings', pc.tabs.meetings]];
     const has = (key: string) => sections.some(([k]) => k === key);
-    const fromHash = location.hash === '#lesson-access' && has('lessons') ? 'lessons' : location.hash === '#accounts' && has('people') ? 'people' : 'overview';
+    // P4·C item 1: on the new admin class page the add buttons are on Overview, so #accounts lands there. Teachers, and an
+    // audit link to one pupil (?account=), keep People, where that pupil's row is.
+    const fromHash = location.hash === '#lesson-access' && has('lessons') ? 'lessons' : location.hash === '#accounts' && has('people') && !(admin && setupState && !accountTarget) ? 'people' : 'overview';
     const section = picked && picked.classId === current && picked.hash === location.hash && has(picked.section) ? picked.section : fromHash;
     const pick = (key: string) => setPicked({ classId: current, hash: location.hash, section: key });
     const tabKeys = (e: KeyboardEvent<HTMLDivElement>) => {
@@ -779,6 +782,9 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     const panel = (key: string) => ({ role: 'tabpanel', id: `${ids}-panel-${key}`, 'aria-labelledby': `${ids}-tab-${key}`, hidden: section !== key, className: 'admin-class-panel' });
     const modes: AddMode[] = ['existing', 'noLogin', ...(!algonova ? ['accounts' as const] : [])];
     const mode = modes.includes(addMode) ? addMode : 'existing';
+    // P4·C item 1: arriving at #accounts opens Make a new pupil account (Add a pupil at the school when the class makes no accounts).
+    const addingNow: AddWay | null = adding !== undefined ? adding
+      : admin && setupState && !accountTarget && location.hash === '#accounts' ? (modes.includes('accounts') ? 'accounts' : 'existing') : null;
     const live = !declined && !pendingReview && selected.status === 'active';
     // The one thing the class needs next (the Classes list's first problem), else Book meetings; a teacher writes today's report.
     const problem = live && admin ? attention.find(a => a.row.id === current)?.problems[0] : undefined;
@@ -893,9 +899,9 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
           <div {...panel('overview')}>
             {setupState ? <ClassOverview data={data} row={selected} locale={locale} today={today} algonova={algonova} algonovaNote={algonovaNote}
               state={setupState} pupilsId={`${ids}-pupils`} detailsId={`${ids}-details`} highlightPupil={highlightPupil}
-              addWays={modes} adding={adding} onAdd={setAdding} canManage={canManageAccounts}
-              addForm={adding === 'existing' ? addExistingForm : adding === 'accounts' ? createStudentsForm
-                : adding === 'noLogin' ? <><p className="ops-muted">{copy.addNoLoginHelp}</p>{noLoginForm}</> : null}
+              addWays={modes} adding={addingNow} onAdd={setAdding} canManage={canManageAccounts}
+              addForm={addingNow === 'existing' ? addExistingForm : addingNow === 'accounts' ? createStudentsForm
+                : addingNow === 'noLogin' ? <><p className="ops-muted">{copy.addNoLoginHelp}</p>{noLoginForm}</> : null}
               onNewPassword={resetPassword} onLinkParent={inviteParent} askView={askView}
               lessons={lessons} lessonsGiven={lessonsGiven} onGiveLessons={giveLessons}
               teacherName={selected.teacher_id ? name(selected.teacher_id) || detailCopy.teacherUnavailable : ''}
