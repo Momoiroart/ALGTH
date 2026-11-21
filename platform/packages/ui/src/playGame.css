@@ -1,0 +1,140 @@
+/* Game kit: PlayGame, the frame of the HKICO lesson games after "Logbook first". It fills the stage canvas (340 px while a
+   game shows, stage.css): the round chips, the board (the line of code over the tiles), and the foot: Pong, his line
+   and the Go / Next button. The chips (.kit-game-chip), Pong's sprite (.kit-game-pong), his line (.kit-game-line, one
+   height for the whole round) and the button (.kit-game-next) are LookupGame's own pieces from game.css. Tokens only.
+   Calm branch: no clip, no pop, no stagger; the end state shows at once. */
+
+.kit-play { --pong: clamp(72px, 30cqh, 112px); container-type: size; position: relative; height: 100%; background: var(--island-desert-soft); color: var(--color-ink); font-family: var(--font-body); }
+.kit-play[hidden] { display: none; }
+/* One grid for the whole game: chips over the board, and Pong, his line and the button at the foot. On a phone-wide
+   stage the button goes up beside the chips, so Pong's line gets the width (a 148 px line was 5 rows: self-score 375). */
+.kit-play-grid { display: grid; grid-template-columns: max-content minmax(0, 1fr) max-content; grid-template-rows: max-content minmax(0, 1fr) max-content;
+  grid-template-areas: "chips chips chips" "board board board" "pong line act"; gap: 6px 8px; height: 100%; padding: 8px 12px; overflow: auto; }
+.kit-play-grid > .kit-game-chips { grid-area: chips; }
+.kit-play-board { grid-area: board; }
+.kit-play-foot { display: contents; }
+.kit-play-pong { grid-area: pong; align-self: end; }
+.kit-play-line { grid-area: line; }
+.kit-play-act { grid-area: act; align-self: end; }
+
+/* The board: the code line, a built row (order mode) and the tiles, centred in the room the chips and foot leave. */
+.kit-play-board { display: grid; align-content: center; justify-items: center; gap: 8px; min-height: 0; }
+/* The scene and its result share one cell, so the result takes the code's place without moving the tiles. */
+.kit-play-scene { display: grid; max-width: 100%; padding: 2px 12px; border-radius: var(--radius-control); background: var(--color-ink); color: var(--color-surface); font-family: var(--font-code); font-size: var(--type-body); font-weight: 700; line-height: 1.5; text-align: center; }
+.kit-play-scene-say { grid-area: 1 / 1; visibility: hidden; overflow-wrap: anywhere; }
+.kit-play-scene-say[data-show] { visibility: visible; animation: kit-game-in var(--duration-enter) var(--ease-out) both; }
+
+.kit-play-tiles { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px 8px; padding-top: 4px; max-width: 100%; }
+.kit-play-tile { position: relative; display: grid; justify-items: center; align-content: center; gap: 0; min-width: 48px; min-height: 48px; padding: 4px 12px; border: 2px solid var(--edge-strong); border-radius: var(--radius-control); background: var(--color-surface); box-shadow: var(--e1); color: var(--color-ink); font: inherit; font-family: var(--font-code); font-weight: 700; line-height: 1.5; cursor: pointer; touch-action: manipulation; transition: border-color var(--duration-quick) var(--ease-out), background-color var(--duration-quick) var(--ease-out), transform var(--duration-quick) var(--ease-out), box-shadow var(--duration-quick) var(--ease-out); }
+.kit-play-tile:not([aria-disabled]):hover { border-color: var(--color-primary); transform: translateY(-2px); box-shadow: var(--e2); }
+.kit-play-tile:not([aria-disabled]):active { transform: scale(.95); }
+.kit-play-tile[aria-disabled] { cursor: default; }
+.kit-play-tile:focus-visible, .kit-play-bin:focus-visible, .kit-play-undo:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.kit-play-tile[data-on] { border-color: var(--color-primary); background: var(--color-primary-soft); color: var(--color-primary); }
+.kit-play-art { display: block; width: 24px; height: 24px; object-fit: contain; pointer-events: none; }
+.kit-play-label, .kit-play-expr { white-space: nowrap; }
+/* What Python made of a tile, on its top edge once played (ink chip, as the result). The tile rows keep 14 px between
+   them for it, so it never covers the row above. */
+.kit-play-after { position: absolute; top: -12px; left: 50%; z-index: 1; padding: 0 8px; border-radius: var(--radius-chip); box-shadow: 0 0 0 2px var(--island-desert-soft); background: var(--color-ink); color: var(--color-surface); font-family: var(--font-code); font-size: var(--type-small); font-weight: 700; line-height: 1.5; white-space: nowrap; transform: translateX(-50%); animation: kit-game-in var(--duration-enter) var(--ease-out) both; }
+/* sort: what each bin means, once, over the items (the pictures alone did not say it: self-score 1440). */
+.kit-play-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 14px; margin: 0; font-size: var(--type-body); font-weight: 700; line-height: 1.5; }
+.kit-play-key-item { display: inline-flex; align-items: center; gap: 4px; }
+.kit-play-key-item img { width: 24px; height: 24px; object-fit: contain; }
+.kit-play-note { font-family: var(--font-body); font-size: var(--type-small); font-weight: 700; line-height: 1.2; color: var(--color-muted); }
+.kit-play-tile:has(.kit-play-art) { padding: 2px 8px; }
+.kit-play-tile:has(.kit-play-art) .kit-play-label { line-height: 1.3; }
+.kit-play-tile:has(.kit-play-art) .kit-play-art { width: 20px; height: 20px; }
+/* numbered order: the tile's place in the row, a badge on its top edge. */
+.kit-play-place { position: absolute; top: -12px; inset-inline-end: -8px; display: grid; place-items: center; min-width: 26px; height: 26px; border-radius: 13px; background: var(--color-primary); color: var(--color-on-primary); font-family: var(--font-display); font-size: var(--type-small); font-weight: 800; line-height: 1; animation: kit-play-pop var(--duration-quick) cubic-bezier(.34, 1.56, .64, 1) both; }
+
+/* The game's prop (lantern, paint pot) beside the tiles: it glows warm when the round is won. */
+.kit-play-picture { display: block; flex: none; align-self: center; width: 64px; height: 64px; object-fit: contain; pointer-events: none; transition: filter var(--duration-enter) var(--ease-out); }
+.kit-play[data-right=yes] .kit-play-picture { filter: drop-shadow(0 0 10px var(--map-lamp)); }
+@container (max-width: 520px) { .kit-play-picture { width: 48px; height: 48px; } }
+
+/* After Go: right (green, solid), wrong (red, dashed), missed (where the answer was: ink, dashed). Never colour alone:
+   the edge style differs and Pong's line says it. */
+.kit-play [data-mark=right] { border-color: var(--color-fits); box-shadow: 0 0 0 3px var(--color-fits-bg); }
+.kit-play [data-mark=wrong] { border-color: var(--color-danger); border-style: dashed; }
+.kit-play [data-mark=missed] { border-color: var(--color-ink); border-style: dashed; }
+
+/* order: the row the child builds, with Undo at its end. It keeps one height (one tile row) and wraps when it grows. */
+.kit-play-built { display: flex; align-items: center; gap: 6px; width: min(100%, 560px); min-height: 52px; padding: 4px 4px 4px 8px; border: 2px dashed var(--edge-strong); border-radius: var(--radius-control); background: var(--color-surface); }
+.kit-play-row { display: flex; flex: 1; flex-wrap: wrap; align-items: center; gap: 4px; min-width: 0; }
+.kit-play-piece { padding: 0 8px; border: 2px solid var(--edge-card); border-radius: 8px; background: var(--island-desert-soft); font-family: var(--font-code); font-weight: 700; line-height: 1.5; animation: kit-play-pop var(--duration-quick) cubic-bezier(.34, 1.56, .64, 1) both; }
+.kit-play-undo { flex: none; min-width: 48px; min-height: 48px; padding: 0 10px; border: 2px solid var(--edge-strong); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); font: inherit; font-weight: 700; cursor: pointer; }
+.kit-play-undo:disabled { opacity: .5; cursor: default; }
+
+/* sort: each item with its bins under it. */
+.kit-play-item { position: relative; display: grid; justify-items: center; gap: 4px; padding: 6px 8px; border: 2px solid var(--edge-card); border-radius: var(--radius-control); background: var(--color-surface); box-shadow: var(--e1); }
+.kit-play-expr { font-family: var(--font-code); font-weight: 700; line-height: 1.5; }
+.kit-play-bins { display: flex; gap: 4px; }
+.kit-play-bin { display: grid; place-items: center; width: 48px; height: 48px; padding: 4px; border: 2px solid var(--edge-strong); border-radius: var(--radius-control); background: var(--color-surface); cursor: pointer; touch-action: manipulation; transition: border-color var(--duration-quick) var(--ease-out), background-color var(--duration-quick) var(--ease-out); }
+.kit-play-bin img { width: 34px; height: 34px; object-fit: contain; pointer-events: none; }
+.kit-play-bin[aria-pressed=true] { border-color: var(--color-primary); background: var(--color-primary-soft); box-shadow: 0 0 0 2px var(--color-primary-soft); }
+.kit-play-bin[data-answer] { border-color: var(--color-ink); border-style: dashed; }
+.kit-play-bin[aria-disabled] { cursor: default; }
+
+/* A locked round: three blank tiles, nothing about the answer. */
+.kit-play-closed { display: flex; gap: 8px; }
+.kit-play-closed span { width: 64px; height: 48px; border: 2px dashed var(--edge-strong); border-radius: var(--radius-control); background: var(--color-surface); }
+
+/* The foot: Pong, his line, the button. The button keeps one width from Go to Next, so the line never re-wraps. */
+.kit-play-pong { position: relative; display: block; height: var(--pong); width: calc(var(--pong) * var(--aspect, .71)); }
+.kit-play-line { align-self: stretch; align-content: center; }
+.kit-play-act { min-width: 112px; justify-content: center; }
+span.kit-play-act { display: block; }
+.kit-play-act[aria-disabled] { opacity: .5; cursor: default; }
+.kit-play-coin { position: absolute; top: -10px; left: 60%; padding: 0 8px; border: 2px solid var(--island-desert); border-radius: var(--radius-chip); background: var(--color-surface); color: var(--island-desert-ink); font-family: var(--font-display); font-weight: 800; line-height: 1.5; animation: kit-game-coin var(--duration-celebrate) cubic-bezier(.34, 1.56, .64, 1) both; }
+.kit-play[data-phase=done] .kit-play-line { border-color: var(--color-ink); }
+.kit-play[data-locked] .kit-play-line { border-style: dashed; }
+.kit-play[data-react=right] .kit-play-line { border-color: var(--color-fits); border-style: solid; }
+
+/* Show the work: what the child picked pops in turn (140 ms apart, one overshoot, back to rest). */
+@keyframes kit-play-pop { 0% { transform: scale(.7); opacity: 0; } 70% { transform: scale(1.08); opacity: 1; } 100% { transform: none; opacity: 1; } }
+@keyframes kit-play-nudge { 0% { transform: none; } 45% { transform: translateY(-6px) scale(1.06); } 100% { transform: none; } }
+.kit-play[data-phase=show] .kit-play-tile[data-on], .kit-play[data-phase=show] .kit-play-item, .kit-play[data-phase=show] .kit-play-piece { animation: kit-play-nudge 360ms var(--ease-out) both; animation-delay: calc(var(--i, 0) * 140ms); }
+
+@container (max-height: 360px) {
+  .kit-play-grid { gap: 4px; padding-block: 4px 6px; }
+  .kit-play-board { gap: 6px; }
+  .kit-play .kit-game-line { padding-block: 2px; }
+}
+@container (max-width: 520px) {
+  /* The container is .kit-play, so its own --pong is set on the grid inside it. */
+  .kit-play-grid { --pong: 64px; grid-template-areas: "chips chips act" "board board board" "pong line line"; padding-inline: 8px; }
+  .kit-play-act { align-self: center; }
+  /* sort: one item a row (its value, then its bins), so three items fit the phone's board. */
+  .kit-play[data-mode=sort] .kit-play-tiles { display: grid; gap: 4px; width: 100%; }
+  .kit-play-item { grid-template-columns: minmax(0, 1fr) max-content max-content; align-items: center; justify-items: start; gap: 6px; padding: 0 0 0 10px; border-width: 1px; box-shadow: none; }
+  .kit-play-item .kit-play-after { position: static; transform: none; }
+  /* sort on a phone: each row shows its own code and, once played, its value, so the code line steps aside for the
+     rows; the bin key keeps one line. */
+  .kit-play[data-mode=sort] .kit-play-scene { display: none; }
+  /* The code line at 14 px on a phone: a long line (bool() x4, 'James Bond' slice) keeps to one row more often. */
+  .kit-play-scene { padding-inline: 8px; font-size: var(--type-small); }
+  .kit-play-key { font-size: var(--type-small); }
+  .kit-play-key-item img { width: 20px; height: 20px; }
+  .kit-play-tiles { gap: 14px 6px; }
+  .kit-play-tile { padding-inline: 8px; }
+  .kit-play-act { min-width: 80px; padding: 0 10px; }
+  .kit-play .kit-game-next-long { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .kit-play .kit-game-next-short { display: inline; }
+  .kit-play .kit-game-line { padding: 2px 8px; }
+}
+/* A stage 400-520 px wide (the lesson's stage at 1366-1920, a tablet): Pong stands tall on the left, beside the board
+   and his line, so he is big again without taking the board's height (self-score: 64 px in the foot read too small). */
+@container (min-width: 400px) and (max-width: 520px) {
+  .kit-play-grid { --pong: 132px; grid-template-areas: "chips chips act" "pong board board" "pong line line"; }
+  .kit-play-pong { align-self: end; }
+  /* Room for the code line at body size again (14 px drew ~~~~~~~6 as a smudge). */
+  .kit-play-scene { font-size: var(--type-body); }
+}
+@container (max-width: 360px) { .kit-play .kit-game-chip[data-kind=title] { display: none; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .kit-play-tile, .kit-play-bin { transition: none; }
+  .kit-play-piece, .kit-play-coin, .kit-play-after, .kit-play-scene-say[data-show], .kit-play[data-phase] .kit-play-tile, .kit-play[data-phase] .kit-play-item, .kit-play[data-phase] .kit-play-piece { animation: none; }
+}
+:root[data-motion=calm] .kit-play-tile, :root[data-motion=calm] .kit-play-bin { transition: none; }
+:root[data-motion=calm] .kit-play-piece, :root[data-motion=calm] .kit-play-coin, :root[data-motion=calm] .kit-play-after, :root[data-motion=calm] .kit-play-scene-say[data-show], :root[data-motion=calm] .kit-play[data-phase] .kit-play-tile, :root[data-motion=calm] .kit-play[data-phase] .kit-play-item, :root[data-motion=calm] .kit-play[data-phase] .kit-play-piece { animation: none; }

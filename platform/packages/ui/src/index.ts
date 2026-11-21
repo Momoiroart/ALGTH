@@ -25,6 +25,8 @@ export type { GridBoardProps, GridCell, MoveDockProps, MoveKey, TaskTrailProps, 
 export { GameZone } from './gameZone';
 export type { GameZoneProps } from './gameZone';
 export { LookupGame, Pong, lookedIn, lookupReactHold, lookupHold, lookupSide, lookupStand, lookupSwapGuard, lookupTapHeld, lookupTimeline, lookupTiming, lookupValue } from './game';
+export { PlayGame, playMark, playReady, playRight, playShowTime, playStart } from './playGame';
+export type { PlayBin, PlayCopy, PlayGameProps, PlayMark, PlayMode, PlayRound, PlayTile } from './playGame';
 export { MapFrame, MapStop, MapTrail, PIN_STAGE, PIN_WIDTH, PlaceCard, PlaceCardRow, SetOffBar, YouAreHere, clearMarker, coversAny, nudgeClear, shortStops, stopAlign, trailDots, useShortStops } from './map';
 export type { KeepClear, MapFrameProps, MapPoint, MapSign, ShortStop, SignBox, MapStopProps, MapStopState, MapTrailProps, PlaceCardProps, PlaceCardRowProps, SetOffBarProps, TrailDot, YouAreHereProps } from './map';
 export type { LookupCard, LookupCopy, LookupGameProps, LookupPhase, LookupReact, LookupRound, LookupRow, LookupSide, SpriteClip, SpriteSheet } from './game';

@@ -65,10 +65,11 @@ import './lesson-rework.css';
 import './lesson-rework-motion.css';
 // C2: the island's heading rules for a code step's story line (HkicoStage itself stays lazy).
 import './pysteps/hkico-stage.css';
-import { ActionDock, DockButton, FaceCard, FocusToggle, LessonStepper, LessonWorkspace, LookupGame, Phrases, SideTray, Skeleton, StageFrame, StepHeading, TaskBrief, VariableWatch, ZonePanel } from '@algorithmics/ui';
+import { ActionDock, DockButton, FaceCard, FocusToggle, LessonStepper, LessonWorkspace, LookupGame, Phrases, PlayGame, SideTray, Skeleton, StageFrame, StepHeading, TaskBrief, VariableWatch, ZonePanel } from '@algorithmics/ui';
 import { Eye, EyeOff } from 'lucide-react';
 import { PONG_PORTRAIT } from './expedition.ts';
 import { logbookCopy, logbookRounds, pongSprite } from './pysteps/games/logbookFirst.ts';
+import { campCopy, campPicture, campRounds, isCampGame } from './pysteps/games/camp.ts';
 import { heardCheck, nextCheck, noCheck, stageReact } from './pysteps/stageReact';
 import type { LastCheck } from './pysteps/stageReact';
 import '@algorithmics/ui/lesson-flow.css';
@@ -1437,9 +1438,12 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // the scene, whose beats act there; the game stays mounted (hidden) so its round and coins wait (Relief 14 Nov P2 #6).
   // Pong plays the step's Check in the game: he cheers or looks again and says the verdict line (P2 #2; RULES digest).
   const lookup = cardIsland?.play === 'lookup';
-  const gameOn = lookup && !isCode && !showBeat && !seenNow;
+  const camp = isCampGame(cardIsland?.play) ? cardIsland.play : undefined;
+  const gameOn = (lookup || !!camp) && !isCode && !showBeat && !seenNow;
   const stageGame = lookup
     ? <LookupGame key={lesson.id} hidden={!gameOn} rounds={logbookRounds(locale, examOpen)} copy={logbookCopy(locale)} sprite={pongSprite}
+      react={stageReact(verdict, lastCheck, say, shownTone)} reactLines={[t.sayRight, sayWrong, t.sayShown]}/>
+    : camp ? <PlayGame key={lesson.id} game={camp} hidden={!gameOn} rounds={campRounds(camp, locale, examOpen)} copy={campCopy(camp, locale)} sprite={pongSprite} picture={campPicture(camp)}
       react={stageReact(verdict, lastCheck, say, shownTone)} reactLines={[t.sayRight, sayWrong, t.sayShown]}/> : null;
   // C2 T2 (Owner 20 Nov): Pong face card everywhere (small hints, right/wrong face, tick/cross per step).
   const pongFaceMood = verdict?.correct ? 'right' as const : verdict ? 'wrong' as const

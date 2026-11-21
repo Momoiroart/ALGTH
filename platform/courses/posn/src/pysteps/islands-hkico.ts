@@ -2,6 +2,7 @@ import type { Copy } from '../types.ts';
 import type { StageFrame } from '../blocks/program.ts';
 import type { PyRunnerStep } from './types.ts';
 import type { TrekPlace } from './trek.ts';
+import type { CampGame } from './games/camp.ts';
 
 /** Presentation only: no answers, target coordinates, grading or progress rules. */
 export interface HkicoIsland {
@@ -23,8 +24,9 @@ export interface HkicoIsland {
   game?: 'trail';
   place?: TrekPlace;
   /** P2 (Owner 14 Nov 07:20 "game need to be real"): the stage zone plays a real game instead of the run picture.
-   * lookup: "Logbook first" (pysteps/games/logbookFirst.ts, kit LookupGame), the instance-then-class lookup. */
-  play?: 'lookup';
+   * lookup: "Logbook first" (pysteps/games/logbookFirst.ts, kit LookupGame), the instance-then-class lookup.
+   * jugs, lantern, lamps, sign, flags: the camp games of module 1 (pysteps/games/camp.ts, kit PlayGame). */
+  play?: 'lookup' | CampGame;
 }
 const islands: Readonly<Record<string, HkicoIsland>> = {
   'hkico-sc1-l1': {
@@ -251,7 +253,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   // A module final has no code step, so its card has no code lines.
   'hkico-py1-l1': {
     mechanic: 'board',
-    game: 'trail', place: 'camp',
+    game: 'trail', place: 'camp', play: 'jugs',
     title: { en: 'Counting water at camp', th: 'นับน้ำที่แคมป์' },
     mission: {
       en: 'Pong counts water bottles with Nana at camp: ‘/’ shares out exactly, ‘//’ counts whole groups and ‘%’ keeps what is left. Follow the run one line at a time.',
@@ -278,7 +280,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py1-l2': {
     mechanic: 'board',
-    game: 'trail', place: 'camp',
+    game: 'trail', place: 'camp', play: 'lantern',
     title: { en: 'When the lantern lights at camp', th: 'ตะเกียงที่แคมป์จะติดเมื่อไร' },
     mission: {
       en: 'The lantern at camp lights only when Nana’s checks say True. Pong reads each check aloud: watch what each comparison gives, one line at a time.',
@@ -305,7 +307,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py1-l3': {
     mechanic: 'board',
-    game: 'trail', place: 'camp',
+    game: 'trail', place: 'camp', play: 'lamps',
     title: { en: 'Signal lamps in a row at camp', th: 'แถวตะเกียงสัญญาณที่แคมป์' },
     mission: {
       en: 'At camp, Nana sends a signal as a row of lamps, each on or off: a number in base two. Pong reads the lamps and flips them with ‘^’. Follow the run one line at a time.',
@@ -332,7 +334,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py1-l4': {
     mechanic: 'board',
-    game: 'trail', place: 'camp',
+    game: 'trail', place: 'camp', play: 'sign',
     title: { en: 'Signal words on the camp sign', th: 'คำสัญญาณบนป้ายที่แคมป์' },
     mission: {
       en: 'Nana paints signal words on a sign at camp. Pong watches ‘+’ join words, ‘*’ repeat them and input() hand over text. Follow the run one line at a time.',
@@ -359,7 +361,7 @@ const islands: Readonly<Record<string, HkicoIsland>> = {
   },
   'hkico-py1-l5': {
     mechanic: 'board',
-    game: 'trail', place: 'camp',
+    game: 'trail', place: 'camp', play: 'flags',
     title: { en: 'Flags on the pole at camp', th: 'ธงบนเสาที่แคมป์' },
     mission: {
       en: 'Signal flags hang in a row on the pole at camp, numbered from zero. Pong picks one flag, a run of flags and every second flag. Follow the run one line at a time.',
