@@ -1530,3 +1530,5 @@ html[data-lite] .garden-firefly{box-shadow:none}
 :root[data-theme=dark] .trace-runlog-lines>li[data-mark=look]{border-color:#fb923c;background:color-mix(in srgb,#f97316 18%,var(--color-surface))}
 :root[data-theme=dark] .trace-runlog-lines>li[data-mark=fits] .trace-runlog-mark{color:#86efac}
 :root[data-theme=dark] .trace-runlog-lines>li[data-mark=look] .trace-runlog-mark{color:#fdba74}
+/* G2 item 6 (final shots-r3): the Thai tool tabs and round chip keep the Thai line height (were 1.2, phones 1.15). */
+.trace-player .trace-tools-bar .trace-tool:lang(th):lang(th),.trace-player .trace-game-round:lang(th){line-height:1.4}

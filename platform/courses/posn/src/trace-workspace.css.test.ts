@@ -30,4 +30,10 @@ describe('G2 item 6: Thai working-table heads keep the Thai line height', () => 
     const trace = readFileSync(new URL('./trace.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
     expect(trace).toMatch(/\.trace-col-head:lang\(th\),\.trace-table tbody th:lang\(th\)\{line-height:1\.5\}/);
   });
+  it('gives the Thai tool tabs and the round chip at least 1.35 (they were 1.2, and 1.15 on phones; final shots-r3)', () => {
+    const trace = readFileSync(new URL('./trace.css', import.meta.url), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    // Last in the file, so it wins over the wide (1.2) and phone (1.15) rules of the same weight.
+    const rule = '.trace-player .trace-tools-bar .trace-tool:lang(th):lang(th),.trace-player .trace-game-round:lang(th){line-height:1.4}';
+    expect(trace.trimEnd().endsWith(rule)).toBe(true);
+  });
 });

@@ -100,7 +100,7 @@ async function measure(page) {
         return out;
       })(),
       stageClipped: (() => { const s = document.querySelector('.kit-stage-canvas'); return s ? { client: s.clientHeight, scroll: s.scrollHeight, overflow: getComputedStyle(s).overflowY } : null; })(),
-      thaiLow: doc.lang === 'th' ? rows.filter(r => r.block && r.size <= 18 && r.lh < 1.35).map(r => `${r.text}:${r.lh}`).slice(0, 8) : [],
+      thaiLow: doc.lang === 'th' ? rows.filter(r => r.block && r.size <= 18 && r.lh < 1.35 && /[฀-๿]/.test(r.text)).map(r => `${r.text}:${r.lh}`).slice(0, 8) : [],
     };
   });
 }
