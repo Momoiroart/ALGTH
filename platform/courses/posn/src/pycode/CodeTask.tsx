@@ -594,7 +594,7 @@ export function CodeTask(props: CodeTaskProps) {
     ...(firstExpected ? [{ key: 'compare' as const, label: t.tabCompare, content: runEv && !running ? <EvidencePanel ev={runEv} id={id} t={t}/> : <p className="trace-help">{t.compareWait}</p> }] : []),
   ];
   const overBlocks = !!props.rail && !!engine.stageSays;
-  const railPick = railTab && railTools.some(tool => tool.key === railTab) ? railTab : railTools[0]?.key ?? null;
+  const railPick = railTab && railTools.some(tool => tool.key === railTab) ? railTab : (props.flow ? null : railTools[0]?.key ?? null);
   const railOpen = overBlocks && railShut ? null : railPick;
   // A hint open by default was read too (Relief 27 Oct 13:16), so Not yet's hint button skips it; onHintOpen stays for a chosen tab.
   useEffect(() => { if (railOpen === 'hint1' || railOpen === 'hint2') setHintsSeen(seen => seen.includes(railOpen) ? seen : [...seen, railOpen]); }, [railOpen]);
@@ -616,7 +616,11 @@ export function CodeTask(props: CodeTaskProps) {
     <section className="pc-tabs trace-tools" aria-label={t.railTabs} data-over={overBlocks || undefined} data-shut={(overBlocks && !railOpen) || undefined}
       onKeyDown={overBlocks ? event => { if (event.key === 'Escape' && railOpen) { event.preventDefault(); setRailShut(true); } } : undefined}>
       <ToolsBar id={railId} title={t.railTabs} open={railOpen} tools={railTools}
-        onOpen={key => { if (!key) return; if (overBlocks && key === railOpen) { setRailShut(true); return; } setRailShut(false); setRailTab(key as RailKey); }}/>
+        onOpen={key => {
+          if (!key || (props.flow && key === railTab)) { setRailShut(true); setRailTab(null); return; }
+          if (overBlocks && key === railOpen) { setRailShut(true); return; }
+          setRailShut(false); setRailTab(key as RailKey);
+        }}/>
       {!overBlocks && panels}
     </section>
   );

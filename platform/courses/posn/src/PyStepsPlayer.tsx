@@ -75,7 +75,8 @@ import '@algorithmics/ui/lesson-flow.css';
 import './pysteps/lessonFlow.css';
 import { useLessonFlowMark, useLessonLayout } from './lessonLayout.ts';
 import { reworkCopy } from './lessonReworkCopy.ts';
-export { mathPieces } from './components/HintBody.tsx';
+import { ToolPanels, ToolsBar, type Tool, type ToolKey } from './components/ToolsTray.tsx';
+export { mathPieces, HintBody } from './components/HintBody.tsx';
 
 /** The server's rescue on a 2nd or later wrong try (check_lesson_step): a tick-many step counts the child's own ticks,
  * a console step names the first line that differs. Never a right option id. */
@@ -1316,7 +1317,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
               onCode={value => (again ? setAgainCode(value) : persist(latest => { const { [step.id]: _ran, ...last } = latest.last; return { ...latest, code: { ...latest.code, [step.id]: value }, last }; }))}
               onRun={(summary: DraftLast) => { if (!summary.starter) { setWelcome(false); if (!ranIds.has(step.id)) setRanIds(ids => new Set(ids).add(step.id)); } if (!again) persist(latest => ({ ...latest, last: { ...latest.last, [step.id]: summary } })); }}
               wrong={review ? 0 : saved.wrong[step.id] ?? 0} passed={review ? !again : !!verdict?.correct || pendingPass} canShow={!past && canShow(step.phase)} nudge={step.nudge} passNote={step.passNote} hint={step.hint}
-              rail={null} game={gameSlot} bar={taskBar} beat={beatSlot} beatLayout={beatLayout} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning} onHintOpen={() => setHinted(true)} react={reactSize} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} chip={step.task?.chip[locale] ?? t.phase[step.phase]} flow={{ run: f.runCode, check: f.checkCode2, result: resultSlot, replay: traceFoot }}/>
+              rail={!blocks ? rail : null} game={gameSlot} bar={taskBar} beat={beatSlot} beatLayout={beatLayout} holdAutoRun={on3d && !ready3d && !holdOver} onReplayStep={setCodeReplay} onRunning={onCodeRunning} onHintOpen={() => setHinted(true)} react={reactSize} onCaseInputs={props.onCaseInputs} onCheckCases={props.onCheckCases} onRevealStep={props.onRevealStep} onChecked={result => codeChecked(result, step, past, token)} onShown={codeShown} chip={step.task?.chip[locale] ?? t.phase[step.phase]} flow={{ run: f.runCode, check: f.checkCode2, result: resultSlot, replay: traceFoot }}/>
           </Suspense>
         </TaskBoundary>}
     </div>
@@ -1366,7 +1367,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
       {step.ask.kind === 'choice'
         ? <ChoiceCard id={`${id}-${step.id}`} ask={step.ask} picked={picked} onPick={pickAnswer} notes={why ? NO_NOTES : notes} locale={locale} t={t} disabled={busy || frozen || (!fullTest && (!!verdict?.correct || pendingPass || (past && !again)))} order={order} judged={judged} marked={marked} test={fullTest}/>
         : step.ask.kind === 'console' && <>{markedText !== undefined && <div className="py-marked-lines"><h3>{t.shownTab}</h3><pre translate="no" lang="en" dir="ltr">{markedText}</pre></div>}<OutputConsole id={`${id}-${step.id}`} value={typed} onChange={value => { setTyped(value); setVerdict(null); }} t={t} disabled={busy || !!verdict?.correct || (past && !again)}/></>}
-      {!isCode && !past && !stuck && step.hint && !hintInPanel && <details className="py-step-hint"><summary><Lightbulb size={18} strokeWidth={2.25} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
+      {blocks && !isCode && !past && !stuck && step.hint && !hintInPanel && <details className="py-step-hint"><summary><Lightbulb size={18} strokeWidth={2.25} aria-hidden="true"/>{t.needHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
       {!isCode && past && !stuck && step.hint && <details className="py-hints"><summary>{t.stepHint}</summary><HintBody hint={step.hint} locale={locale}/></details>}
       {again && <p className="py-again-note">{t.againNote}</p>}
       {blocked && !past && <p className="py-past" role="note" data-gates><span>{blocks ? t.gatesFirstBlocks : t.gatesFirst}</span>{openGates(saved.answers).map(each => goTo(lesson.steps.indexOf(each)))}</p>}
@@ -1461,11 +1462,58 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     name={f.pongName} line={pongLine} lineKey={verdict ? (verdict.correct ? 'r' : 'w') : view}
     mood={pongFaceMood} hint={pongHint} ticks={pongTicks} ticksLabel={f.pongTicks}/>;
 
+  // C2.8 (Owner 21 Nov 15:27, 16:55): Python hint tabs under Pong's card in the stage column.
+  const [stepHintOpen, setStepHintOpen] = useState<ToolKey | null>(null);
+  useEffect(() => { setStepHintOpen(null); }, [view]);
+
+  const stepHintContent = useMemo(() => {
+    if (blocks || isCode || !step || fullTest) return null;
+    const body = step.hint;
+    if (body) {
+      return typeof body === 'object' && 'content' in body ? (
+        <HintBody hint={body} locale={locale}/>
+      ) : typeof body === 'string' ? (
+        <p className="pc-hint-text"><Prose text={body}/></p>
+      ) : (
+        <HintBody hint={body} locale={locale}/>
+      );
+    }
+    const nudge = step.nudge?.[locale] ?? (step.phase === 'predict' ? t.nudge.output : t.nudge[step.ask.kind === 'choice' ? (step.ask.mode ?? 'output') : 'console']);
+    if (nudge) return <p className="pc-hint-text"><Prose text={nudge}/></p>;
+    return null;
+  }, [blocks, isCode, step, fullTest, locale, t]);
+
+  const nonCodeTools: Tool[] = useMemo(() => {
+    if (blocks || isCode || !step || fullTest || !stepHintContent) return [];
+    return [
+      {
+        key: 'hint1' as const,
+        label: t.tabHint1,
+        content: (
+          <div className="pc-hint-tab">
+            <h3>{t.tabHint1}</h3>
+            <p className="trace-help">{t.hintsFree}</p>
+            {stepHintContent}
+          </div>
+        ),
+      },
+    ];
+  }, [blocks, isCode, step, fullTest, stepHintContent, t]);
+
   const stageZone = flowOn && step ? (
     <div className="lf-stage">
       <StageFrame label={f.stageZone} title={f.stageZone} more={f.moreBelow} footer={<>
         {isCode && <div className="pc-game-slot" ref={setGameSlot}/>}
         {pongCard}
+        {/* C2.8: For Python lessons, place hint tabs under Pong's card in the stage column */}
+        {!blocks && isCode && <div className="pc-rail lf-stage-hints" ref={setRail}/>}
+        {!blocks && !isCode && nonCodeTools.length > 0 && (
+          <section className="pc-tabs trace-tools lf-stage-hints" aria-label={t.railTabs}>
+            <ToolsBar id={`${id}-step-hints`} title={t.railTabs} open={stepHintOpen} tools={nonCodeTools}
+              onOpen={key => setStepHintOpen(open => open === key ? null : key)}/>
+            {stepHintOpen && <ToolPanels id={`${id}-step-hints`} open={stepHintOpen} tools={nonCodeTools}/>}
+          </section>
+        )}
         {island && replayError === replayView && <p role="status">{islandCopy[locale].replayFailed}</p>}
         <div className="lf-result">
           {!isCode && <VerdictTray id={`${id}-tray`} tone={verdict ? (shownTone ? 'shown' : verdict.correct ? 'right' : 'look') : undefined} verdictKey={verdict} react={reactSize} statusRef={verdictRef} hide={t.trayHide} show={t.trayShow} words={{ bigger: t.trayBigger, smaller: t.traySmaller }} tab={verdict ? (shownTone ? t.shownTab : verdict.correct ? t.rightPlain : notYet) : undefined}
