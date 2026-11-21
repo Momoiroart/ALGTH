@@ -2,8 +2,8 @@
 // ป๋อง (word joiners) so the Thai line breaker never splits the name.
 type Locale = 'en' | 'th';
 const pongTh = 'ป๋อง';
-// Kit the Knight walks the board (C1); Pong gives the hints. อัศวิน⁠คิด keeps a word joiner so the name never splits.
-const kitTh = 'อัศวิน⁠คิด';
+// Kit the Knight walks the board (C1); Pong gives the hints. อัศวิน\u2060คิด keeps a word joiner so the name never splits.
+const kitTh = 'อัศวิน\u2060คิด';
 
 export interface KnightCopy {
   title: string;
