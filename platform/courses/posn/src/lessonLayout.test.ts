@@ -167,3 +167,12 @@ describe('block lessons balance their zones from 1280 (Relief 20 Nov 02:11 item 
     expect(css).toContain('@media (min-width:1280px){.lf-answer .hkico-island[data-side]{display:none}}');
   });
 });
+
+// Relief C2 gate 21 Nov #4: the dock's task line read 'Make the sprite say 50. Now i…' at 375/390. On a phone it is left
+// out (it is a visual repeat, aria-hidden; the task card keeps the task) instead of being cut.
+describe('the dock task line on a phone', () => {
+  const css = readFileSync(new URL('./pysteps/lessonFlow.css', import.meta.url), 'utf8').replace(/\r\n/g, '\n');
+  it('is hidden at 640 px and below, never clamped to a cut line there', () => {
+    expect(css).toMatch(/@media \(max-width: 640px\) \{\n  \.lf-dock-status:has\(> \.lf-dock-task\) \{ display: none; \}\n\}/);
+  });
+});
