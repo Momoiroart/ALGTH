@@ -38,6 +38,20 @@ describe('G2 item 6: Thai working-table heads keep the Thai line height', () => 
   });
 });
 
+// G2 fix round 2 (Relief 15:09, measured TH 1920 / 3840 on 4ad183be): the Thai Jump tab 'กระโดดไปรอบไกล' was the one tool
+// label that broke onto two lines (tab 71 px, bar 80 px; EN and the other Thai tabs are one line, bar 60 px), so the bar grew
+// 20 px and the task zone's first fold (y991) cut the selected Hints outline (bottom y997). Every Thai tool label stays one
+// line: none is longer than 'ถอดรหัสรูปแบบ', the longest one measured on one line in a 101 px tab.
+describe('G2 fix round 2: every Thai tool tab label fits one line', () => {
+  it('keeps each Thai tool label no longer than the longest one-line label', async () => {
+    const { traceCopy } = await import('./copy.ts');
+    const th = traceCopy.th;
+    const labels = [th.resultTab, th.runLogTab, th.toolJump, th.crackTitle, th.calcTitle, th.hintsTitle];
+    const longest = [...'ถอดรหัสรูปแบบ'].length;
+    for (const label of labels) expect([...label].length, label).toBeLessThanOrEqual(longest);
+  });
+});
+
 // G2 item 6 (seen at 1920 and 3840 EN): six equal tool tabs (flex 1 1 0) left "Scratch paper" wider than its tab, under the
 // selected Hints tab's outline. In the task zone each tab takes its label's width and the label wraps between words.
 describe('G2 item 6: the tool tabs never overlap', () => {
