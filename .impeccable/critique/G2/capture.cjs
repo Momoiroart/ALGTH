@@ -230,6 +230,33 @@ async function measure(page) {
           const root = document.querySelector(sel); if (root) walk(root, 0);
           return out.join('\n');
         }, process.env.DUMP));
+        // PROBE=tabs: where the selected trace tool tab sits against every clipping box above it (G2 fix round 2).
+        if (process.env.PROBE === 'tabs' && les.id === 'posn-trace') console.log(les.id, tag, await p.evaluate(() => {
+          const tab = document.querySelector('.trace-tools-bar .trace-tool[aria-selected="true"], .trace-tools-bar .trace-tool.is-active, .trace-tools-bar [aria-pressed="true"]');
+          const bar = document.querySelector('.trace-tools-bar');
+          if (!bar) return 'no bar';
+          const r = e => { const b = e.getBoundingClientRect(); return `y${Math.round(b.top)}-${Math.round(b.bottom)}`; };
+          const pill = getComputedStyle(bar, '::before');
+          const out = [`bar ${r(bar)} pill top:${pill.top} bottom:${pill.bottom} h:${pill.height}`, `tab ${tab ? r(tab) + ' ' + tab.textContent.trim() : 'none'}`];
+          for (let e = bar.parentElement; e; e = e.parentElement) {
+            const cs = getComputedStyle(e);
+            if (cs.overflow !== 'visible' || cs.contain !== 'none') out.push(`${e.tagName.toLowerCase()}.${String(e.className).split(' ')[0]} ${r(e)} ov:${cs.overflow} contain:${cs.contain} scrollTop:${e.scrollTop} sh:${e.scrollHeight} ch:${e.clientHeight}`);
+          }
+          return out.join('\n  ');
+        }));
+        // PROBE=zoom: open the code zone's Zoom (kit button) and keep a picture of the dialog, then close it.
+        if (process.env.PROBE === 'zoom') {
+          const open = p.locator('[data-zone] .kit-zoom-open').first();
+          if (await open.count()) {
+            await open.click(); await p.waitForTimeout(800);
+            const dlg = p.locator('.kit-zoom-backdrop');
+            const box = await dlg.locator('.block-view-picture, .trace-code-lines, pre').first().boundingBox().catch(() => null);
+            console.log(les.id, tag, 'zoom dialog', await dlg.count(), box ? `picture ${Math.round(box.width)}x${Math.round(box.height)}` : 'no picture');
+            await shot(p, `${les.id}-${tag}-zoom.png`);
+            await p.keyboard.press('Escape'); await p.waitForTimeout(300);
+            console.log(les.id, tag, 'after Escape dialog', await dlg.count(), 'focus on', await p.evaluate(() => document.activeElement?.className));
+          } else console.log(les.id, tag, 'NO zoom button');
+        }
         const data = await measure(p);
         const fileName = `${les.id}-${tag}.png`;
         report.push({ view: `${les.id} ${tag}`, file: await shot(p, fileName), lesson: les.name, ...data });
