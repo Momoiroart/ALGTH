@@ -22,7 +22,7 @@ describe('the games art', () => {
 describe('Logbook first (hkico-py5-l3)', () => {
   it('is the game on the class attributes lesson, and only there', () => {
     expect(hkicoIsland('hkico-py5-l3')?.play).toBe('lookup');
-    for (const id of ['hkico-py5-l1', 'hkico-py5-l2', 'hkico-py5-l4', 'hkico-py5-l5']) expect(hkicoIsland(id)?.play).toBeUndefined();
+    for (const id of ['hkico-py5-l1', 'hkico-py5-l2', 'hkico-py5-l4', 'hkico-py5-l5']) expect(hkicoIsland(id)?.play).not.toBe('lookup');
   });
   it('asks one name from the logbook, one from the board, then the exam question from the board', () => {
     const rounds = logbookRounds('en', true);

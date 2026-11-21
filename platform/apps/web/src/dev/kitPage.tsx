@@ -19,7 +19,7 @@ import {
   CourseCard, DetailRow, PupilRow, SectionCard, StatusBand,
   ActionDock, ChoiceCard, ChoiceChip, ChoiceGroup, ClashWarning, CodeField, CodeLines, Confirmation, DateField, DockButton, DoorChoice, FaceCard, FocusToggle, GameZone,
   IslandBadge, IslandSceneFrame, LessonSkeleton, LessonStepper, LessonTopBar, LookupGame, MapFrame, MapStop, MapTrail, MeetingList, ModeCard, NumberField,
-  OrbitalLoader, PauseMotionButton, PayPreview, PlaceCard, PlaceCardRow, SaveState, SelectField, SetOffBar, ShowPasswordButton, SideTray,
+  OrbitalLoader, PauseMotionButton, PayPreview, PlaceCard, PlaceCardRow, PlayGame, SaveState, SelectField, SetOffBar, ShowPasswordButton, SideTray,
   GridBoard, MoveDock, Pong, SignInField, StageFrame, SandBoatScene, StageLoading, StepRail, SummaryPanel, TaskCard, TextField, TimeField, VariableWatch, WizardButton,
   WizardFrame, WizardNav, YouAreHere, ZoomViewer, formatElapsed, formatKitTime, stopAlign, useGuideReaction, useShortStops,
 } from '@algorithmics/ui';
@@ -28,6 +28,8 @@ import { PONG_PORTRAIT } from '@algorithmics/posn/expedition';
 import { FriendArt, IslandBackdrop } from '@algorithmics/lantern-art';
 import type { Pose } from '@algorithmics/lantern-art';
 import { logbookCopy, logbookRounds, pongSprite } from '../../../../courses/posn/src/pysteps/games/logbookFirst';
+import { campCopy, campGames, campPicture, campRounds } from '../../../../courses/posn/src/pysteps/games/camp';
+import type { CampGame } from '../../../../courses/posn/src/pysteps/games/camp';
 import { pyCopy } from '../../../../courses/posn/src/pysteps/copy';
 import { kitSprite as knightSprite } from '../features/student/players/knight/kitSprite';
 import lanternArt from '../features/student/players/knight/art/lantern.webp';
@@ -66,6 +68,7 @@ const learnedFrom: Record<PieceId, readonly string[]> = {
   p1bb: ['rb-lattice-loader', 'rb-noise'],
   p1bc: ['P1-mock-t1-lesson'],
   p2a: ['P1-mock-t1-lesson', 'ds-rubber-duck'],
+  p2b: ['P1-mock-t1-lesson', 'ds-rubber-duck', 'rb-animated-list'],
   // MAP: no study picks were made for it; each piece was built to the approved desert map mock.
   mapa: ['mock:hk-map'], mapb: ['mock:hk-map'], mapc: ['mock:hk-map'], mapd: ['mock:hk-map'], mape: ['mock:hk-map'], mapf: ['mock:hk-map'],
   // P4: built to the two approved wizard mocks (w11: the rail as the card's header, chips, course cards, the footer;
@@ -81,7 +84,7 @@ const groups: { id: keyof KitCopy['groups']; pieces: readonly PieceId[] }[] = [
   { id: 's', pieces: ['s1', 's2', 's3', 's4', 's5', 's6'] },
   { id: 'p1', pieces: ['p1a', 'p1b', 'p1c', 'p1d', 'p1e', 'p1f', 'p1g'] },
   { id: 'p1b', pieces: ['p1ba', 'p1bb', 'p1bc'] },
-  { id: 'p2', pieces: ['p2a'] },
+  { id: 'p2', pieces: ['p2a', 'p2b'] },
   { id: 'map', pieces: ['mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf'] },
   { id: 'p4', pieces: ['p4a', 'p4b', 'p4c', 'p4d', 'p4e', 'p4f', 'p4g', 'p4h', 'p4i', 'p4j', 'p4k', 'p4l', 'p4m', 'p4n', 'p4o'] },
   { id: 'c3', pieces: ['c3a'] },
@@ -90,7 +93,7 @@ const groups: { id: keyof KitCopy['groups']; pieces: readonly PieceId[] }[] = [
 const staffGroups: ReadonlySet<keyof KitCopy['groups']> = new Set(['p4']);
 const moodPose: Record<FaceMood, Pose> = { idle: 'idle', look: 'look', right: 'fits', wrong: 'retreat' };
 // Pieces that need the full row (they are page-wide in the app); their pictures sit underneath.
-const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1g', 'p1ba', 'p1bb', 'p1bc', 'p2a', 'mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf', 'p4a', 'p4b', 'p4c', 'p4d', 'p4g', 'p4i', 'p4j', 'p4k', 'p4l', 'p4m', 'p4o', 'c3a']);
+const wide: ReadonlySet<PieceId> = new Set(['s1', 'p1a', 'p1b', 'p1e', 'p1g', 'p1ba', 'p1bb', 'p1bc', 'p2a', 'p2b', 'mapa', 'mapb', 'mapc', 'mapd', 'mape', 'mapf', 'p4a', 'p4b', 'p4c', 'p4d', 'p4g', 'p4i', 'p4j', 'p4k', 'p4l', 'p4m', 'p4o', 'c3a']);
 const iconSize = 20;
 const stroke = 2.25;
 
@@ -862,6 +865,35 @@ function GameDemo({ t, lang }: { t: KitCopy; lang: 'en' | 'th' }) {
   </div>;
 }
 
+/**
+ * P2-b: the play game frame with the five camp games of HKICO Python module 1.
+ */
+function PlayDemo({ t, lang }: { t: KitCopy; lang: 'en' | 'th' }) {
+  const [game, setGame] = useState<CampGame>('jugs');
+  const [open, setOpen] = useState(false);
+  const [checked, setChecked] = useState<{ key: number; mood: LookupReact['mood'] }>();
+  const say = pyCopy[lang];
+  const sayFor = (mood: LookupReact['mood']) => (mood === 'right' ? say.sayRight : mood === 'look' ? say.sayWrong : say.sayShown);
+  const react: LookupReact | undefined = checked && { ...checked, line: sayFor(checked.mood) };
+  const check = (mood: LookupReact['mood']) => setChecked(was => ({ key: (was?.key ?? 0) + 1, mood }));
+  return <div className="kp-stack">
+    <div className="kp-controls">{campGames.map(each => <DockButton key={each} aria-pressed={each === game} onClick={() => { setChecked(undefined); setGame(each); }}>{campCopy(each, lang).title}</DockButton>)}</div>
+    <div className="kp-game-row">{gameBoxes.map(([size, label]) => <figure key={size} className="kp-game-figure">
+      <div className="kp-game-box" data-size={size}>
+        <PlayGame key={game + '-' + String(open)} game={game} rounds={campRounds(game, lang, open)} copy={campCopy(game, lang)} sprite={pongSprite} picture={campPicture(game)}
+          react={react} reactLines={[say.sayRight, say.sayWrong, say.sayShown]} />
+      </div>
+      <figcaption>{t.demo[label]}</figcaption>
+    </figure>)}</div>
+    <div className="kp-controls">
+      <DockButton onClick={() => check('right')}>{t.demo.checkRight}</DockButton>
+      <DockButton onClick={() => check('look')}>{t.demo.checkWrong}</DockButton>
+      <DockButton onClick={() => check('shown')}>{t.demo.showAnswer}</DockButton>
+      <DockButton onClick={() => { setChecked(undefined); setOpen(value => !value); }}>{open ? t.demo.lockRound : t.demo.openRound}</DockButton>
+    </div>
+  </div>;
+}
+
 function demoFor(id: PieceId, t: KitCopy, lang: 'en' | 'th', paused: boolean, setPaused: (next: boolean) => void): ReactNode {
   switch (id) {
     case 's1': return <div className="kp-scene-box"><IslandSceneFrame label={t.demo.sceneLabel} state={paused ? 'paused' : 'live'}
@@ -888,6 +920,7 @@ function demoFor(id: PieceId, t: KitCopy, lang: 'en' | 'th', paused: boolean, se
     case 'p1bb': return <StageLoadingDemo t={t} />;
     case 'p1bc': return <SandBoatDemo t={t} />;
     case 'p2a': return <GameDemo t={t} lang={lang} />;
+    case 'p2b': return <PlayDemo t={t} lang={lang} />;
     case 'mapa': return <MapDemo t={t} />;
     case 'mapb': return <MapSignDemo t={t} />;
     case 'mapc': return <MapTrailDemo t={t} />;
