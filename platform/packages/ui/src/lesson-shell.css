@@ -249,6 +249,11 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
 }
 /* Tablet (641 to 1279): the task line takes the bar's whole width above the buttons. Squeezed between Back and three
    buttons it kept about 90 px and read "What to do Add..." at 768 EN (P1 self-score 14 Nov). Two rows fit the 120 px bar. */
+/* A short tablet or small laptop (1024x768): the code zone and its "More below" band end above the fixed dock. At 60dvh the
+   band ran to y 743 under a dock starting at 703, so the pill sat half under it (Relief C2 gate 21 Nov #6). */
+@media (min-width: 641px) and (max-width: 1279px) and (max-height: 820px) {
+  .kit-workspace-zone[data-zone=trace] .kit-zone-body { max-height: min(50dvh, 520px); }
+}
 @media (min-width: 641px) and (max-width: 1279px) {
   .kit-zone-foot > .lf-dock { grid-template-columns: auto minmax(0, 1fr); row-gap: 8px; padding-block: 8px; padding-bottom: max(8px, env(safe-area-inset-bottom)); }
   .kit-zone-foot > .lf-dock .lf-dock-status { order: -1; grid-column: 1 / -1; text-align: start; }
