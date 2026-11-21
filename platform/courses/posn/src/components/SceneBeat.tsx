@@ -138,7 +138,11 @@ export function signText(value: string, before?: string, room = 9) {
 /** Round 7 P3 (Relief 18:14): the whole sign fits its tag (14 characters: about 120 px of 12 px mono, the flat tag; the 3D
  * sign is 140 px), so it is cut once, here, never again by the tag's width; a name over 7 characters ends in "…". */
 export const SIGN_CHARS = 14;
-export const signLabel = (name: string, value: string, before?: string) => {
+/** G2 item 5: the lesson-flow stage's sign has room (it wraps, up to 220 px), so the name shows whole and the value keeps
+ * up to 20 characters (a longer list still shows its end, where it grows). */
+export const WHOLE_VALUE_CHARS = 20;
+export const signLabel = (name: string, value: string, before?: string, whole = false) => {
+  if (whole) return `${name} = ${signText(value, before, WHOLE_VALUE_CHARS)}`;
   const shown = name.length > 7 ? `${name.slice(0, 6)}…` : name;
   return `${shown} = ${signText(value, before, Math.max(3, SIGN_CHARS - 3 - shown.length))}`;
 };
@@ -189,7 +193,7 @@ const MAX_DOTS = 12;
  * to her (Relief 06:28 P1); the line's box sign hangs at its own slime, kept inside the scene and below the chips
  * (Relief 12:58 P2 1). Without it (the flat cast) the bubble sits beside the flat Wun and the flat slime holds its tag.
  * error: the run stopped, so its last step is the error beat. */
-export function SceneBeat({ code, steps, at, t, layout, error = false }: { code: string; steps: readonly PyRunnerStep[]; at: number; t: PyCopy; layout?: { wun?: { x: number; y: number }; slimes: readonly { x: number; y: number }[] }; error?: boolean }) {
+export function SceneBeat({ code, steps, at, t, layout, error = false }: { code: string; steps: readonly PyRunnerStep[]; at: number; t: PyCopy; layout?: { wun?: { x: number; y: number }; slimes: readonly { x: number; y: number }[]; whole?: boolean }; error?: boolean }) {
   const wun = layout?.wun;
   const actor = layout ? actorBeat(code, steps, at, error) : null;
   const signed = actor && (actor.kind === 'var' || actor.kind === 'error') && actor.name !== undefined && actor.value !== undefined && actor.slime !== undefined ? actor : null;
@@ -205,7 +209,7 @@ export function SceneBeat({ code, steps, at, t, layout, error = false }: { code:
           {round.of <= MAX_DOTS && <span className="beat-dots">{Array.from({ length: round.of }, (_, k) => <i key={k} data-on={k < round.n || undefined} data-new={k === round.n - 1 || undefined}/>)}</span>}
           <span className="beat-of" translate="no" lang="en">{round.n}/{round.of}</span></p>}
         {printed !== undefined && <p className="beat-print" key={`p${at}`} data-wun={wun ? '3d' : 'flat'} style={wun ? { left: `${Math.round(wun.x + 24)}px`, top: `${Math.max(4, Math.round(wun.y - 52))}px`, right: 'auto' } : undefined}><span translate="no" lang="en" dir="ltr">{printed || t.logPrintedEmpty}</span></p>}
-        {signed && spot && spot.x > -900 && <p className="beat-sign" key={`s${at}`} style={{ ['--x' as string]: `${Math.round(spot.x)}px`, ['--y' as string]: `${Math.round(spot.y)}px` }}><code translate="no" lang="en" dir="ltr">{signLabel(signed.name!, signed.value!, signed.kind === 'var' ? signed.before : undefined)}</code></p>}
+        {signed && spot && spot.x > -900 && <p className="beat-sign" key={`s${at}`} style={{ ['--x' as string]: `${Math.round(spot.x)}px`, ['--y' as string]: `${Math.round(spot.y)}px` }}><code translate="no" lang="en" dir="ltr">{signLabel(signed.name!, signed.value!, signed.kind === 'var' ? signed.before : undefined, layout?.whole)}</code></p>}
         <div className="beat-row">
           {test && <p className="beat-test" key={`t${test.code}-${test.ok}`} data-ok={test.ok}><b>{test.ok ? '✓' : '✗'}</b><code translate="no" lang="en" dir="ltr">{test.code}</code><span translate="no" lang="en">{test.ok ? 'True' : 'False'}</span></p>}
           {changes.slice(0, 3).map(each => <p className="beat-var" key={`v${each.name}=${each.value}`}><code translate="no" lang="en" dir="ltr">{each.name} = {each.value}</code></p>)}

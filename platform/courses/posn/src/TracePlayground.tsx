@@ -760,8 +760,8 @@ function Sheet(props: TracePlaygroundProps & { trace: CompiledTrace }) {
   // Zone 3 · Stage: the module's own game (slimes, garden or letter train) in the kit's frame, Pong's card under it.
   const stageZone = (
     <StageFrame label={t.gameTitle} title={t.gameTitle} more={f.moreBelow} footer={pongCard}>
-      {focus ? <div ref={setStageSlot} className="trace-arena" data-tour="game"/> : (
-        <div ref={arenaRef} className="trace-arena" data-tour="game">
+      {focus ? <div ref={setStageSlot} className="trace-arena" data-fit="" data-tour="game"/> : (
+        <div ref={arenaRef} className="trace-arena" data-fit="" data-tour="game">
           <GameStage id={id} replay={runRound} finale={finale} finished={finished} runCheer={runCheer} failedSend={handInFeedback?.cue === 'fail' ? handInFeedback.attempt : 0} failedFriend={afterFail} locale={locale} t={ctx.t} example={table.example} recipe={recipe} family={family} rows={mine} row={Math.min(stageFocus.row, mine.length - 1)}
             col={stageFocus.col} chars={charNames} charTargets={charColumns} settled={settled} jump={jump} onPick={pickCell} onChoose={chooseCell} module={lesson.module} code={code}
             run={runButton} say={run ? runSay : undefined} explorer={props.explorer}/>

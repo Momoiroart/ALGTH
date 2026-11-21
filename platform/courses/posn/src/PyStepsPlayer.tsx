@@ -1001,7 +1001,9 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   useEffect(() => { if (!on3d) setReady3d(false); }, [on3d]);
   // Q7 G2: on the trail the beats hang on Pong (his head for the print bubble, his paws for the box sign), once the trail has
   // told where he stands; the meadow keeps its own heads.
-  const beatLayout = trek ? (trailAnchor ? trekLayout(trailAnchor) : undefined) : on3d && ready3d ? layout3d : undefined;
+  const placedBeat = trek ? (trailAnchor ? trekLayout(trailAnchor) : undefined) : on3d && ready3d ? layout3d : undefined;
+  // G2 item 5: on the lesson-flow stage (the same test as flowOn below) the sign has room, so it names the box whole.
+  const beatLayout = placedBeat && !done && !!step && layout !== 'revise' ? { ...placedBeat, whole: true } : placedBeat;
 
   // A code step looked back at: how many tests its right Check passed.
   const cases = step ? shownDraft.answers[step.id]?.cases : undefined;

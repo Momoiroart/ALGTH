@@ -12,6 +12,13 @@
 .trace-player[data-workspace] .trace-sheet.trace-sheet>header :is(h2,.trace-goal,.trace-sheet-label){grid-area:auto}
 .trace-player[data-workspace] .trace-sheet>header h2{font-size:var(--type-section,20px);line-height:1.45}
 
+/* The step bar follows the task zone, not the viewport (trace.css puts "Step n of 5" beside the steps from 760 px, which
+   left about 60 px per step in a 450 px zone and broke "Predict" mid-word): "Step n of 5" goes under the steps, and each
+   step stacks its dot over its name, centred, so every name keeps whole words. */
+.trace-player[data-workspace] .trace-steps.trace-steps{display:grid;grid-template-columns:minmax(0,1fr);row-gap:8px;margin-inline-start:0}
+.trace-player[data-workspace] .trace-steps ol{display:grid;grid-template-columns:repeat(5,minmax(0,1fr))}
+.trace-player[data-workspace] .trace-steps li{flex-direction:column;gap:4px;text-align:center;overflow-wrap:normal;line-height:1.4}
+
 /* The task zone's parts, in reading order, with the card rhythm of the kit (16 px between groups). */
 .trace-player[data-workspace] [data-zone=task] .kit-zone-body{display:grid;align-content:start;gap:16px}
 .trace-player[data-workspace] .trace-work.trace-work,

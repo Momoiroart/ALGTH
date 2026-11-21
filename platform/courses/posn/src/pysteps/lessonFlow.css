@@ -96,6 +96,17 @@
 .py-player[data-flow][data-flow][data-flow] .lf-stage .kit-stage-foot > *,
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > * { flex-shrink: 0; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; height: auto; min-height: 0; }
+/* G2 item 5 / C2 1-2: the rework rule makes .pc-game a size container (with :not(#rw)), whose auto height is 0, so the
+   readings centred on that line spilled 40 px up behind the canvas and down over Pong's title. In the foot it is a plain box
+   that takes their height; :not(#lf) only matches that rule's weight. */
+.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game:not(#lf) { container-type: normal; height: auto; min-height: 0; }
+/* The foot's own copy of the sprite stage is 0 px tall (the canvas draws the real one, in .trek-3d); only its loose pins
+   showed, as a stray dot beside the readings. */
+.py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game > .sprite-stage { display: none; }
+/* G2 item 5: the box sign over the scene names the box whole (SceneBeat layout.whole) and wraps up to 220 px instead of
+   being clipped with "…"; it stays 110 px in from each canvas edge so its first letters are never off the canvas. */
+.py-player[data-flow][data-flow][data-flow] .lf-stage .beat-in .beat-sign:not(#lf) { left: clamp(110px, var(--x), calc(100% - 110px)); width: max-content; max-width: 220px; }
+.py-player[data-flow][data-flow][data-flow] .lf-stage .beat-in .beat-sign code { overflow: visible; text-overflow: clip; white-space: pre-wrap; overflow-wrap: anywhere; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game > .pc-ev-line { order: -1; flex: 1 0 100%; box-sizing: border-box; width: auto; height: auto; min-height: 0; max-height: none; overflow: visible; }
 .py-player[data-flow][data-flow][data-flow] .lf-stage .pc-game-slot > .pc-game > h3 { flex: none; margin: 0; }
 /* G2 review #3: the readings are in normal flow above Pong's card; older Scratch stage rules may not lift them over his ticks. */

@@ -121,7 +121,7 @@ export interface CodeTaskProps {
   /** The player's slot over the scene: the replay's beats (what each stepped line did) are acted out there. */
   beat?: HTMLElement | null;
   /** The 3D scene's projected heads, for the print bubble and the box sign (SceneBeat). */
-  beatLayout?: { wun?: { x: number; y: number }; slimes: readonly { x: number; y: number }[] };
+  beatLayout?: { wun?: { x: number; y: number }; slimes: readonly { x: number; y: number }[]; whole?: boolean };
   /** Wait with the fix step's first run until the 3D scene is ready, so its replay acts on screen (Relief 12:58 P2 2). */
   holdAutoRun?: boolean;
   /** The replay step on screen (Run, Back/Next, its auto replay; null when there is none), so the player's cast acts it out. */

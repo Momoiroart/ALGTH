@@ -176,4 +176,16 @@ describe('the workspace in a live page', () => {
     expect(all(hasClass('kit-face'))).toHaveLength(1);
     expect(all(hasClass('kit-focus-btn'))).toHaveLength(1);
   });
+
+  // G2 item 5 (cut): the kit's canvas is 340 px with overflow hidden, and the module's game with its top bar and record line
+  // is taller (476 px measured at 1440), so its last row was cut off. data-fit is the kit's way to let the canvas take the
+  // height of what it holds (packages/ui stage.css).
+  for (const newLook of [false, true]) it(`the game's arena fits the stage canvas instead of being cut (${newLook ? 'new' : 'default'} look)`, async () => {
+    look(newLook);
+    await mount({ initialPrediction: 'pass' });
+    const arena = find(hasClass('trace-arena'));
+    expect(arena).not.toBeNull();
+    expect(inside(arena!, 'kit-stage-canvas')).toBe(true);
+    expect(arena!.getAttribute('data-fit')).not.toBeNull();
+  });
 });
