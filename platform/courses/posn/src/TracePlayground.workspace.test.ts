@@ -57,7 +57,7 @@ describe('every trace lesson on the shared workspace', () => {
           expect(count(html, 'data-zone="task"'), where).toBe(1);
           expect(duplicates(ids(html)), where).toEqual([]);
           // One zoomable code view: no second copy of the code's controls anywhere.
-          expect(count(html, 'class="kit-zoom-trigger"'), where).toBe(1);
+          expect(count(html, 'class="kit-zoom-open"'), where).toBe(1);
           // The misprint notes under the code stay on both paths.
           const notes = misprintNotes(locale, itemTrace.misprints);
           expect(count(html, 'trace-misprint'), where).toBe(notes.length);
@@ -70,8 +70,8 @@ describe('every trace lesson on the shared workspace', () => {
             expect(count(html, 'data-zone="trace"'), where).toBe(1);
             const traceAt = html.indexOf('data-zone="trace"'); const taskAt = html.indexOf('data-zone="task"');
             // The code and its zoom sit in the trace zone, the game in the stage zone, exactly once.
-            expect(html.indexOf('class="kit-zoom-trigger"'), where).toBeGreaterThan(traceAt);
-            expect(html.indexOf('class="kit-zoom-trigger"'), where).toBeLessThan(taskAt);
+            expect(html.indexOf('class="kit-zoom-open"'), where).toBeGreaterThan(traceAt);
+            expect(html.indexOf('class="kit-zoom-open"'), where).toBeLessThan(taskAt);
             expect(count(html, 'class="trace-game"'), where).toBe(1);
             expect(html.indexOf('class="trace-game"'), where).toBeGreaterThan(stageAt);
           }

@@ -14,9 +14,11 @@ export function CodeView({ lines, firstLine = 1, active, hl, label, currentLabel
   active: number; hl?: [number, number] | null; label: string; currentLabel: string; labelLang: Locale;
   /** Show only this many lines either side of the active line (phone replay). */
   around?: number;
-  /** C2 T5 / G2: wraps with ZoomViewer when true. */
-  zoom?: boolean; zoomLabels?: { zoom: string; close: string };
-}) {
+} & (
+  /** C2 T5 / G2: zoom adds the kit's separate Zoom button under the code (ZoomViewer trigger="button"), as CodeBlock does;
+   *  its words come from the caller, never an English fallback. */
+  { zoom?: false; zoomLabels?: undefined } | { zoom: true; zoomLabels: { zoom: string; close: string } }
+)) {
   const top = Math.max(firstLine, 1);
   const first = around === undefined || !active ? top : Math.max(top, active - around);
   const last = around === undefined || !active ? lines.length : Math.min(lines.length, active + around);
@@ -59,7 +61,7 @@ export function CodeView({ lines, firstLine = 1, active, hl, label, currentLabel
     </ol>
   );
   if (!zoom) return listEl;
-  return <ZoomViewer zoomLabel={zoomLabels?.zoom ?? 'Zoom'} closeLabel={zoomLabels?.close ?? 'Close'} title={label}
+  return <ZoomViewer trigger="button" zoomLabel={zoomLabels.zoom} closeLabel={zoomLabels.close} title={label}
     zoomIcon={<Maximize2 size={16} strokeWidth={2.25} aria-hidden="true"/>}
     closeIcon={<X size={20} strokeWidth={2.25} aria-hidden="true"/>}>
     {listEl}
