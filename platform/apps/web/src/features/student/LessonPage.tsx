@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useParams, useSearchParams } from 'react-router';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, ChevronLeft, ChevronRight, CloudCheck, Ellipsis, Lock } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, CloudCheck, Ellipsis, Lock, RotateCw } from 'lucide-react';
 import { IslandBadge, LessonTopBar, SaveState } from '@algorithmics/ui';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { getSupabaseClient } from '../../lib/backend-client';
@@ -341,7 +341,7 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   // Student v2 P1: back, title, a quiet save mark (its words shown only when not saved) and More holding sound and the tour.
   const quiet = look && !error;
   const saveNotice = <span className="save-notice" role="status" data-state={error ? 'error' : saving || pending ? 'saving' : 'saved'}>{quiet && <CloudCheck size={22} strokeWidth={2.25} aria-hidden="true"/>}<span className={quiet ? 'lesson-sr-only' : undefined}>{error ? t.notSaved : saving || pending ? t.saving : t.saved}</span></span>;
-  const saveAgain = error&&<button type="button" className={kitBar ? 'lf-btn kit-save-again' : undefined} onClick={()=>{pendingCode.current=lastCode.current;void flush();}}>{t.trySaveAgain}</button>;
+  const saveAgain = error&&<button type="button" className={kitBar ? 'lf-btn kit-save-again' : undefined} onClick={()=>{pendingCode.current=lastCode.current;void flush();}}><RotateCw size={20} strokeWidth={2.25} aria-hidden="true"/><span className="kit-save-again-label">{t.trySaveAgain}</span></button>;
   const back = backLink(map.data, picked, saved.id, { course: params.get('course'), unit: params.get('unit') });
   // One place for the lesson's steps (the player portals its stepper into it), in whichever header this lesson has.
   const stepsSlot = <div className="lesson-steps" ref={setSteps}/>;

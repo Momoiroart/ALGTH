@@ -352,3 +352,5 @@
   .restricted-card .lf-btn{min-height:56px;padding-inline:24px;font-size:20px}
 }
 @media(max-width:639px){.restricted-card{padding:28px 20px}.restricted-card .restricted-back,.restricted-actions,.restricted-actions .lf-btn{width:100%;justify-content:center}.restricted-actions{flex-direction:column}}
+/* G2 item 6: on a phone the lesson bar's Try saving again is a 48 px icon (its words stay for screen readers), so the step name is not cut. */
+@media (max-width:640px){.kit-save-again.kit-save-again{width:48px;min-width:48px;padding:0;justify-content:center}.kit-save-again .kit-save-again-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}}
