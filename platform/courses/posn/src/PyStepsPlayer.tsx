@@ -1455,7 +1455,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     return { state, label };
   });
   const pongLine = (say && (fullTest && locale === 'th' && typeof say === 'string' ? <Phrases text={say}/> : say))
-    || (island ? (islandReplay ? island.mission[locale] : island.locked[locale]) : stageNote);
+    || (island ? (islandReplay ? island.mission[locale] : island.locked[locale]) : fullTest ? stageNote : f.pongIdle);
   const pongHint = step?.hint ? (typeof step.hint === 'object' && 'content' in step.hint ? fill(f.pongHint, { hint: (step.hint as { content: Record<Locale, string> }).content[locale] }) : undefined) : undefined;
   const pongCard = <FaceCard face={<img src={PONG_PORTRAIT} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }}/>}
     name={f.pongName} line={pongLine} lineKey={verdict ? (verdict.correct ? 'r' : 'w') : view}

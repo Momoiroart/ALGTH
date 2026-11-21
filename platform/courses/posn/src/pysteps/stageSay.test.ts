@@ -63,3 +63,16 @@ describe('the stage keeps its whole canvas for the picture', () => {
     expect(rule).not.toMatch(/#[0-9a-f]{3,8}\b/i);
   });
 });
+
+// G2 item 6 (seen in hkico-sc 1440/1366): in a normal lesson Pong's card said "his trail does not mark or complete this
+// test" (the full test's note was the fallback). A lesson has its own warm line; only a full test keeps the test note.
+describe("Pong's line names a test only in a test", () => {
+  it('falls back to the lesson line outside a full test (EN + TH)', async () => {
+    expect(player).toContain('(island ? (islandReplay ? island.mission[locale] : island.locked[locale]) : fullTest ? stageNote : f.pongIdle)');
+    const { pyCopy } = await import('./copy.ts');
+    const flow = (locale: 'en' | 'th') => (pyCopy[locale] as unknown as { flow: Record<string, string> }).flow;
+    expect(flow('en').pongIdle).toBe('Run your code and watch the stage. I cheer for every step you get right.');
+    expect(flow('th').pongIdle).toBe('ลองรันโค้ดแล้วดูบนเวทีนะ ป๋องจะเชียร์ทุกขั้นที่ทำถูก');
+    expect(flow('en').pongIdle).not.toMatch(/test/i);
+  });
+});
