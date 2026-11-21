@@ -4,7 +4,7 @@
 // Usage: node camp-shot.mjs <w> <h> <en|th> <tag> [scale]   env PORT (5196)
 import { createRequire } from 'node:module';
 import { mkdirSync, writeFileSync } from 'node:fs';
-const { chromium } = createRequire('D:/prototype1/platform/package.json')('@playwright/test');
+const { chromium } = createRequire('C:/prototype1/.worktrees/gpt-g4/platform/package.json')('@playwright/test');
 const [w, h, lang, tag, scale = '1'] = process.argv.slice(2); const z = +scale;
 const PORT = process.env.PORT || '5196';
 const OUT = new URL('./shots/', import.meta.url).pathname.replace(/^\/(\w:)/, '$1'); mkdirSync(OUT, { recursive: true });
@@ -21,15 +21,19 @@ const b = await chromium.launch({ args: ['--enable-gpu', '--ignore-gpu-blocklist
 const ctx = await b.newContext({ viewport: { width: Math.round(+w / z), height: Math.round(+h / z) }, deviceScaleFactor: z });
 const page = await ctx.newPage(); const blocked = [];
 await page.route(/\/rest\/v1\/|\/functions\/v1\//, r => { const q = r.request(); if (['GET', 'HEAD', 'OPTIONS'].includes(q.method()) || /rpc\/(get_|platform_health)/.test(q.url())) return r.continue(); blocked.push(new URL(q.url()).pathname); return r.fulfill({ status: 204, body: '' }); });
-// Lessons 2-5 are not open for the demo class (only l1 is). Opening them would be a DB write, so the capture answers the
-// one read that says "not open" (GET lessons?id=eq.<id>, empty under RLS) in the browser with the lesson's own seed row
-// (supabase/seed/20_learning.sql). Nothing is written; progress reads stay real (empty: each opens on step 1, exam locked).
+// Synthetic browser fixture for all five lesson access reads, not proof of real class access. The shared demo access
+// can change during Relief's gate. Do not open lessons in the DB: answer the lesson READ with its seed row here.
+// Progress is explicitly empty in this browser fixture, so every capture starts on step 1 with the exam game locked.
 const seed = n => ({ id: `f1500000-0000-4000-8000-00000000010${n}`, slug: `hkico-py1-l${n}`, kind: 'trace', content_version: 'posn-2026-09-v1', xp_reward: 50 });
-await page.route(/\/rest\/v1\/lessons\?.*id=eq\.f1500000-0000-4000-8000-00000000010[2-5]/, r => {
+await page.route(/\/rest\/v1\/lessons\?.*id=eq\.f1500000-0000-4000-8000-00000000010[1-5]/, r => {
   if (r.request().method() !== 'GET' || !/select=id%2Cslug%2Ckind|select=id,slug,kind/.test(r.request().url())) return r.continue();
-  const row = seed(r.request().url().match(/10([2-5])/)[1]);
+  const row = seed(r.request().url().match(/10([1-5])/)[1]);
   const one = /pgrst\.object/.test(r.request().headers().accept || '');
   return r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(one ? row : [row]) });
+});
+await page.route(/\/rest\/v1\/lesson_progress\?.*lesson_id=eq\.f1500000-0000-4000-8000-00000000010[1-5]/, r => {
+  if (r.request().method() !== 'GET') return r.fulfill({ status: 204, body: '' });
+  return r.fulfill({ status: 200, contentType: 'application/json', json: [] });
 });
 await page.addInitScript(() => { try { for (const k of Object.keys(localStorage)) if (/tour/i.test(k)) localStorage.removeItem(k); } catch {} });
 await page.goto(`http://127.0.0.1:${PORT}/login`); await page.waitForTimeout(1500);
@@ -45,7 +49,7 @@ const measure = () => page.evaluate(() => {
   const small = [...g.querySelectorAll('*')].filter(e => e.childNodes.length && [...e.childNodes].some(n => n.nodeType === 3 && n.textContent.trim()) && parseFloat(getComputedStyle(e).fontSize) < 14 && e.getBoundingClientRect().width > 0).length;
   const targets = [...g.querySelectorAll('button')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.width < 47.5 || r.height < 47.5); }).map(e => e.className + ' ' + Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height));
   const out = [...g.querySelectorAll('.kit-play-board *, .kit-play-line, .kit-play-pong, .kit-play-act')].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.right > gb.right + 1 || r.left < gb.left - 1 || r.bottom > gb.bottom + 1); }).length;
-  return { game: true, box: [Math.round(gb.width), Math.round(gb.height)], gridOver: grid.scrollHeight - grid.clientHeight, outside: out, small, under48: targets, pageOverX: document.documentElement.scrollWidth - innerWidth };
+  return { game: true, phase: g.dataset.phase, right: g.dataset.right ?? null, locked: g.hasAttribute('data-locked'), box: [Math.round(gb.width), Math.round(gb.height)], gridOver: grid.scrollHeight - grid.clientHeight, outside: out, small, under48: targets, pageOverX: document.documentElement.scrollWidth - innerWidth };
 });
 const act = async (step) => {
   const g = page.locator('.kit-play:not([hidden])');
@@ -69,7 +73,8 @@ for (const [game, plan] of Object.entries(games)) {
   // round 3 (the exam) is open: it is played too (the locked state is on the kit page and in camp.test.ts).
   if (!(await page.locator('.kit-play:not([hidden])').count())) {
     const node = page.locator('button.kit-step-node:visible').first();
-    if (await node.count()) await node.click(); else await page.getByRole('button', { name: /Look back|ย้อนดู|ดูย้อน/ }).first().click();
+    const back = page.getByRole('button', { name: /Look back|ย้อนดู|ดูย้อน/ }).first();
+    if (await node.count()) await node.click(); else if (await back.count()) await back.click();
     await page.waitForTimeout(1200);
   }
   if (!(await page.locator('.kit-play:not([hidden])').count())) { facts[game] = { game: false }; await page.screenshot({ path: `${OUT}/page-${game}-${size}-${lang}-nogame-${tag}.png` }); continue; }
@@ -77,12 +82,15 @@ for (const [game, plan] of Object.entries(games)) {
   await page.screenshot({ path: `${OUT}/page-${game}-${size}-${lang}-${tag}.png` });
   await shoot(game, '1-ask');
   for (const s of plan.r1) await act(s);
-  await page.waitForTimeout(1800); await shoot(game, '2-right');
+  await page.locator('.kit-play:not([hidden])[data-phase="done"][data-right="yes"]').waitFor({ timeout: 10000 });
+  await shoot(game, '2-right');
   await page.locator('.kit-play:not([hidden]) .kit-play-act').click(); await page.waitForTimeout(500);
   await shoot(game, '3-ask2');
   for (const s of plan.r2) await act(s);
-  await page.waitForTimeout(1800); await shoot(game, '4-wrong');
+  await page.locator('.kit-play:not([hidden])[data-phase="done"][data-right="no"]').waitFor({ timeout: 10000 });
+  await shoot(game, '4-wrong');
   await page.locator('.kit-play:not([hidden]) .kit-play-act').click(); await page.waitForTimeout(500);
+  await page.locator('.kit-play:not([hidden])[data-locked]').waitFor({ timeout: 10000 });
   await shoot(game, '5-exam');
 }
 writeFileSync(`${OUT}/facts-${size}-${lang}-${tag}.json`, JSON.stringify({ facts, blocked }, null, 1));

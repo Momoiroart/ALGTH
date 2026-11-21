@@ -125,7 +125,7 @@ function recipes(th: boolean, examOpen: boolean): PlayRound[] {
     },
     {
       id: 'no-return-none', mode: 'one',
-      scene: 'def shout(msg):\n    print(msg)\n\nres = shout("Hi")\nprint(res)', result: 'None',
+      scene: 'def shout(msg):\n    print(msg)\n\nres = shout("Hi")\nprint(res)', result: 'Hi\nNone',
       tiles: [tile('a', 'None'), tile('b', 'Hi'), tile('c', '""'), tile('d', 'Error')],
       answer: ['a'],
       ask: th ? 'ฟังก์ชันที่ไม่มีคำสั่ง return จะส่งค่าอะไรกลับมา' : 'What does a function with no return statement evaluate to?',

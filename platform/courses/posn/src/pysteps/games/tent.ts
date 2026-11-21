@@ -120,7 +120,7 @@ function sorter(th: boolean, examOpen: boolean): PlayRound[] {
   return [
     {
       id: 'sort-vs-sorted', mode: 'sort', bins,
-      scene: 'print(p.sort(), sorted(q))', result: 'None [1, 2, 3]',
+      scene: 'p = [3, 1, 2]\nq = [2, 3, 1]\nprint(p.sort(), sorted(q))', result: 'None [1, 2, 3]',
       tiles: [tile('a', 'p.sort()'), tile('b', 'sorted(q)'), tile('c', 'p.reverse()')],
       answer: ['inplace', 'newlist', 'inplace'],
       ask: th ? 'แยกแต่ละคำสั่งว่าเปลี่ยนค่าในลิสต์เดิม (ได้ None) หรือสร้างลิสต์ใหม่' : 'Sort each into in-place change (returns None) vs new list.',
@@ -159,12 +159,12 @@ function bundles(th: boolean, examOpen: boolean): PlayRound[] {
   return [
     {
       id: 'types', mode: 'sort', bins,
-      scene: 'print(type(t), type(s))', result: 'tuple set',
+      scene: 't = (1, 2, 3)\ns = {1, 2, 3}\nprint(type(t).__name__, type(s).__name__)', result: 'tuple set',
       tiles: [tile('a', '(1, 2, 3)'), tile('b', '{1, 2, 3}'), tile('c', 'set("noon")'), tile('d', '(42,)')],
       answer: ['tuple', 'set', 'set', 'tuple'],
       ask: th ? 'แยกว่าค่าไหนคือทูเพิล และค่าไหนคือเซต' : 'Sort each value into tuple vs set.',
-      right: th ? 'แยกถูกหมด! วงเล็บกลม () สร้างทูเพิล วงเล็บปีกกา {} หรือ set() สร้างเซต' : 'All sorted! Round brackets () make tuples, curly {} or set() make sets.',
-      wrong: th ? 'ดูวงเล็บให้ดี: () คือทูเพิล, {} คือเซต, และ (x,) มีจุลภาคคือทูเพิล' : 'Check brackets: () is a tuple, {} is a set, and (x,) with a comma is a tuple.',
+      right: th ? 'แยกถูกหมด! จุลภาคทำให้ (1, 2, 3) กับ (42,) เป็นทูเพิล ส่วน {1, 2, 3} กับ set("noon") เป็นเซต' : 'All sorted! Commas make (1, 2, 3) and (42,) tuples. {1, 2, 3} and set("noon") are sets.',
+      wrong: th ? 'ดูจุลภาคให้ดี: (42,) เป็นทูเพิล แต่ (42) เป็นจำนวนเต็ม และ {} ที่ว่างเป็นดิกชันนารี ไม่ใช่เซต' : 'Watch the comma: (42,) is a tuple, but (42) is an int. Empty {} is a dictionary, not a set.',
     },
     {
       id: 'comma-trap', mode: 'one',
