@@ -42,9 +42,15 @@
 .kit-grid-tile[data-kind=crate] { background:var(--map-sand-pad); box-shadow:0 3px 0 var(--island-desert-ink), inset 0 0 0 2px var(--island-desert-ink); }
 .kit-grid-tile[data-kind=crate] img { width:88%; height:88%; filter:drop-shadow(0 2px 1px color-mix(in oklab,var(--ink) 25%,transparent)); }
 .kit-grid-tile[data-kind=guardian][data-guardian-state=intact] { background:color-mix(in oklab,var(--map-stone-dark) 14%,var(--color-surface)); box-shadow:0 4px 0 var(--map-stone-dark),inset 0 0 0 3px var(--map-stone-dark),inset 0 -5px 0 color-mix(in oklab,var(--map-stone-dark) 32%,transparent); }
-.kit-grid-tile[data-kind=guardian][data-guardian-state=intact] img { width:86%; height:86%; filter:drop-shadow(0 3px 1px color-mix(in oklab,var(--ink) 38%,transparent)); }
+.kit-grid-tile[data-kind=guardian][data-guardian-state=intact] .kit-guardian-art { width:86%; height:86%; overflow:visible; filter:drop-shadow(0 3px 1px color-mix(in oklab,var(--ink) 38%,transparent)); }
+.kit-guardian-stone { fill:var(--map-stone-dark); stroke:var(--ink); stroke-width:3; stroke-linejoin:round; }
+.kit-guardian-face { fill:var(--map-stone-open); stroke:var(--ink); stroke-width:2; stroke-linejoin:round; }
+.kit-guardian-mouth { fill:var(--ink); }
+.kit-guardian-crack { fill:none; stroke:var(--map-stone-open); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
 .kit-grid-tile[data-kind=rubble][data-guardian-state=rubble] { background:color-mix(in oklab,var(--map-stone-open) 30%,var(--color-surface)); box-shadow:inset 0 0 0 2px var(--map-stone-open); outline:1px dotted var(--map-stone-dark); outline-offset:-4px; }
-.kit-grid-tile[data-kind=rubble][data-guardian-state=rubble] img { width:76%; height:58%; align-self:end; filter:grayscale(.55) brightness(1.12) drop-shadow(0 1px 0 var(--edge-card)); transform:translateY(9%); }
+.kit-grid-tile[data-kind=rubble][data-guardian-state=rubble] .kit-rubble-art { width:78%; height:64%; align-self:end; overflow:visible; transform:translateY(7%); }
+.kit-rubble-stone { fill:var(--map-stone-open); stroke:var(--map-stone-dark); stroke-width:3; stroke-linejoin:round; }
+.kit-rubble-crack { fill:none; stroke:var(--map-stone-dark); stroke-width:3; stroke-linecap:round; stroke-linejoin:round; }
 @media (prefers-reduced-motion:reduce) { .kit-grid-tile[data-kind=guardian], .kit-grid-tile[data-kind=rubble] { transition:none; animation:none; } }
 @media (prefers-reduced-motion: reduce) { .kit-grid-tile[data-kind=crab][data-scared] img { animation: none; opacity: 0; } }
 :root[data-motion=calm] .kit-grid-tile[data-kind=crab][data-scared] img { animation: none; opacity: 0; }

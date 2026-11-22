@@ -38,7 +38,7 @@ describe('grid kit', () => {
     expect(css).toMatch(/\[data-kind=guardian\]\[data-guardian-state=intact\][^{]*\{[^}]*0 4px 0 var\(--map-stone-dark\)/);
     expect(css).toMatch(/\[data-kind=guardian\]\[data-guardian-state=intact\][^{]*\{[^}]*inset 0 0 0 3px var\(--map-stone-dark\)/);
     expect(css).toMatch(/\[data-kind=rubble\]\[data-guardian-state=rubble\][^{]*\{[^}]*outline:1px dotted var\(--map-stone-dark\)/);
-    expect(css).toMatch(/\[data-kind=rubble\]\[data-guardian-state=rubble\] img \{[^}]*height:58%/);
+    expect(css).toMatch(/\[data-kind=rubble\]\[data-guardian-state=rubble\] \.kit-rubble-art \{[^}]*height:64%/);
     const guardianRules = css.slice(css.indexOf('.kit-grid-tile[data-kind=guardian][data-guardian-state=intact]'));
     expect(guardianRules.slice(0, guardianRules.indexOf('@media (prefers-reduced-motion:reduce)'))).not.toMatch(/#(?:[0-9a-fA-F]{3}){1,2}\b/);
   });
@@ -111,7 +111,12 @@ describe('grid kit', () => {
     }));
     expect(html).toContain('data-kind="guardian" data-guardian-state="intact"');
     expect(html).toContain('data-kind="rubble" data-guardian-state="rubble"');
-    expect(html.match(/src="stone.webp"/g)).toHaveLength(2);
+    expect(html).toContain('class="kit-guardian-art"');
+    expect(html).toContain('class="kit-rubble-art"');
+    expect(html).toContain('class="kit-guardian-stone"');
+    expect(html).toContain('class="kit-guardian-face"');
+    expect(html).toContain('class="kit-rubble-stone"');
+    expect(html).not.toContain('src="stone.webp"');
   });
   it('GridBoard renders a Level 4 crate with its authored prop image', () => {
     const html = renderToStaticMarkup(createElement(GridBoard, {

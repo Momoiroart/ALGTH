@@ -65,8 +65,16 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, 
         {cell.kind === 'crab' && art.crab && <img src={art.crab} alt="" draggable={false} />}
         {cell.kind === 'pit' && art.pit && <img src={art.pit} alt="" draggable={false} />}
         {cell.kind === 'crate' && art.crate && <img src={art.crate} alt="" draggable={false} />}
-        {cell.kind === 'guardian' && <img src={art.guardian ?? art.rock} alt="" draggable={false} />}
-        {cell.kind === 'rubble' && <img src={art.rubble ?? art.rock} alt="" draggable={false} />}
+        {cell.kind === 'guardian' && <svg className="kit-guardian-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+          <path className="kit-guardian-stone" d="M18 78 15 40 25 31 23 19 38 24 49 14 60 24 77 19 75 33 85 41 81 78 70 87 30 87Z" />
+          <path className="kit-guardian-face" d="M31 45 43 43 42 54 31 55ZM57 43 69 45 69 55 58 54Z" />
+          <path className="kit-guardian-mouth" d="M38 67 48 61 53 61 63 67 59 72 42 72Z" />
+          <path className="kit-guardian-crack" d="m50 25-5 14 8 5-7 14 8 5-5 15" />
+        </svg>}
+        {cell.kind === 'rubble' && <svg className="kit-rubble-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+          <path className="kit-rubble-stone" d="m12 75 8-17 17-3 9 10-5 18-21 3ZM40 78l8-22 17-8 15 10 5 23-24 6ZM28 52l8-17 13-7 10 14-6 12-16 4ZM63 45l5-18 14 6 6 17-10 9Z" />
+          <path className="kit-rubble-crack" d="m36 39-5 9 8 4m24 4 7 8-5 8" />
+        </svg>}
       </span>))}
     </div>
     {effect && <span key={`effect-${effect.beat}`} className="kit-grid-effect" data-effect={effect.kind}
