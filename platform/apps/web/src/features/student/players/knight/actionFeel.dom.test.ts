@@ -113,6 +113,26 @@ describe('the plant beat lands with the knee', () => {
   });
 });
 
+describe('Level 4 queues a plan and only runs it on Play', () => {
+  it('keeps Kit still while queueing, then plays the push-bridge program in order', async () => {
+    const l4 = { ...propsFor('ck-l4'), onRun: vi.fn(async () => undefined), onComplete: vi.fn(async () => ({ cleanRetry: false })) };
+    root = createRoot(page.body.appendChild(page.createElement('div')) as never);
+    await act(async () => { root!.render(createElement(player.Player, l4)); });
+    const boardLabel = () => find((el) => el.getAttribute('class') === 'kit-grid')?.getAttribute('aria-label') ?? '';
+    expect(boardLabel()).toContain('column 1');
+    await press('right'); await press('push');
+    await press('right'); await press('right'); await press('right');
+    expect(boardLabel()).toContain('column 1');
+    const run = find((el) => el.getAttribute('aria-label') === 'Play');
+    await act(async () => { reactProps(run).onClick(); });
+    await wait(6 * 360);
+    expect(page.body.textContent).toContain('Gate reached!');
+    expect(l4.onRun).not.toHaveBeenCalled();
+    expect(l4.onComplete).not.toHaveBeenCalled();
+    expect(page.body.textContent).toContain('Stage 1 of 1');
+  });
+});
+
 describe('the torch and the pit land with the body', () => {
   const text = () => page.body.textContent ?? '';
   const crabGone = () => find((el) => el.getAttribute('data-kind') === 'crab' && el.getAttribute('data-scared') === '') !== null;
@@ -135,7 +155,7 @@ describe('the torch and the pit land with the body', () => {
 
   it('falls into the pit where Kit stepped, then climbs back to the start', async () => {
     await mount('ck-l3');
-    // ck3-t4: P.O..# / #...XF — the pit is two steps right of the start.
+    // ck3-t4: P.O..# / #...XF — move once to x=1, then try to enter pit O at x=2.
     const stop = find((el) => el.getAttribute('aria-label')?.startsWith('4,') ?? false);
     await act(async () => { reactProps(stop).onClick(); });
     await press('right'); await press('right');

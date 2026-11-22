@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { GridBoard, MoveDock, TaskTrail } from './grid';
+import { GridBoard, MoveDock, ProgramStrip, TaskTrail } from './grid';
 
 const css = readFileSync(new URL('./grid.css', import.meta.url), 'utf8');
 const art = { lantern: 'l.webp', flag: 'f.webp', rock: 'r.webp' };
@@ -90,6 +90,14 @@ describe('grid kit', () => {
     expect(html).toContain('data-key="torch"');
     expect(html).toContain('<span class="kit-move-action-word">do torch</span>');
   });
+  it('GridBoard renders a Level 4 crate with its authored prop image', () => {
+    const html = renderToStaticMarkup(createElement(GridBoard, {
+      cells: [[{ kind: 'crate' }]], at: { x: 0, y: 0 }, knight: 'K',
+      art: { ...art, crate: 'crate.webp' }, label: 'Plan', reading: 'r',
+    }));
+    expect(html).toContain('data-kind="crate"');
+    expect(html).toContain('src="crate.webp"');
+  });
   it('GridBoard draws a crab (scared or not) and a dark pit', () => {
     const fullArt = { ...art, crab: 'c.webp', pit: 'o.webp' };
     const html = renderToStaticMarkup(createElement(GridBoard, {
@@ -101,6 +109,17 @@ describe('grid kit', () => {
     expect(html).toContain('data-kind="pit"');
     expect(html).toContain('src="c.webp"');
     expect(html).toContain('src="o.webp"');
+  });
+  it('renders queued steps and Play/Clear controls from the program-strip kit', () => {
+    const html = renderToStaticMarkup(createElement(ProgramStrip, {
+      steps: [{ id: '1', label: '→', key: 'right' }, { id: '2', label: 'Push crate', key: 'push' }, { id: '3', label: '→', key: 'right' }],
+      active: 1, playing: true, label: 'Program', playLabel: 'Play', clearLabel: 'Clear',
+      onPlay: vi.fn(), onClear: vi.fn(), onRemove: vi.fn(),
+    }));
+    expect(html).toContain('class="kit-program-strip"');
+    expect(html).toContain('data-step="active"');
+    expect(html).toContain('Play');
+    expect(html).toContain('Clear');
   });
   it('keeps learners\' 48 px targets and a calm branch', () => {
     expect(css).toMatch(/\.kit-move-key \{[^}]*min-width: 48px; max-width: 60px; height: 56px/);

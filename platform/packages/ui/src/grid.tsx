@@ -6,7 +6,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import './grid.css';
 
 export interface GridCell {
-  kind: 'sand' | 'lantern' | 'rock' | 'gap' | 'flag' | 'bed' | 'crab' | 'pit';
+  kind: 'sand' | 'lantern' | 'rock' | 'gap' | 'flag' | 'bed' | 'crab' | 'pit' | 'crate';
   /** Level 3: a crab the torch has scared away (it scuttles off; the tile is open). */
   scared?: boolean;
   /** A lantern that is lit. */
@@ -34,7 +34,7 @@ export interface GridBoardProps {
   art: {
     lantern?: string; flag?: string; rock?: string;
     palm?: string; flower?: string; well?: string; seed?: string;
-    crab?: string; pit?: string;
+    crab?: string; pit?: string; crate?: string;
   };
   /** The board's name and a one-line reading of it for a screen reader ("Pong is on row 3, column 4; 1 of 2 lanterns lit"). */
   label: string;
@@ -61,6 +61,7 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, 
         {cell.kind === 'bed' && cell.planted && cell.growth !== 'sprout' && cell.bedKind === 'well' && art.well && <img src={art.well} alt="" draggable={false} />}
         {cell.kind === 'crab' && art.crab && <img src={art.crab} alt="" draggable={false} />}
         {cell.kind === 'pit' && art.pit && <img src={art.pit} alt="" draggable={false} />}
+        {cell.kind === 'crate' && art.crate && <img src={art.crate} alt="" draggable={false} />}
       </span>))}
     </div>
     {effect && <span key={`effect-${effect.beat}`} className="kit-grid-effect" data-effect={effect.kind}
@@ -71,7 +72,37 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, 
   </div></div>;
 }
 
-export type MoveKey = 'left' | 'right' | 'up' | 'down' | 'light' | 'plant' | 'torch';
+export interface ProgramStep { id: string; label: string; key: string }
+export interface ProgramStripProps {
+  steps: readonly ProgramStep[];
+  active?: number;
+  failed?: number;
+  playing?: boolean;
+  label: string;
+  playLabel: string;
+  clearLabel: string;
+  onPlay: () => void;
+  onClear: () => void;
+  onRemove: (index: number) => void;
+}
+/** A visible queued program; execution state is controlled by the lesson player. */
+export function ProgramStrip({ steps, active = -1, failed = -1, playing = false, label, playLabel, clearLabel, onPlay, onClear, onRemove }: ProgramStripProps) {
+  return <section className="kit-program" aria-label={label}>
+    <ol className="kit-program-strip" aria-label={label}>
+      {steps.map((step, index) => <li key={step.id} data-step={failed === index ? 'wrong' : active === index ? 'active' : playing && index < active ? 'done' : 'queued'}>
+        <span>{step.label}</span>
+        {!playing && <button type="button" aria-label={`${clearLabel} ${index + 1}`} onClick={() => onRemove(index)}>×</button>}
+      </li>)}
+      {steps.length === 0 && <li data-step="empty">{label}</li>}
+    </ol>
+    <div className="kit-program-controls">
+      <button type="button" className="kit-program-play" aria-label={playLabel} disabled={!steps.length || playing} onClick={onPlay}>{playLabel}</button>
+      <button type="button" className="kit-program-clear" aria-label={clearLabel} disabled={!steps.length || playing} onClick={onClear}>{clearLabel}</button>
+    </div>
+  </section>;
+}
+
+export type MoveKey = 'left' | 'right' | 'up' | 'down' | 'light' | 'plant' | 'torch' | 'push';
 export interface MoveDockProps {
   /** Each button's name (read out and shown as its tooltip) and icon. */
   keys: Partial<Record<MoveKey, { name: string; icon: ReactNode }>>;
@@ -82,7 +113,7 @@ export interface MoveDockProps {
 }
 /** ← → ↑ ↓, lightning and plant action buttons, 56 px each (learners' targets are 48 px or more). */
 export function MoveDock({ keys, onTap, disabled, show }: MoveDockProps) {
-  const order = (['left', 'up', 'down', 'right', 'light', 'plant', 'torch'] as MoveKey[]).filter((k) => keys[k] && (!show || show.includes(k)));
+  const order = (['left', 'up', 'down', 'right', 'light', 'plant', 'torch', 'push'] as MoveKey[]).filter((k) => keys[k] && (!show || show.includes(k)));
   return <div className="kit-move-dock" role="group">
     {order.map((k) => {
       const item = keys[k];

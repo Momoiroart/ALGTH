@@ -6,6 +6,7 @@ import { firstOpen, levelEvidence, player, readDraft, stopState, writeDraft } fr
 import { KNIGHT_VERSION, knightTasks } from './knight/tasks';
 import { OASIS_VERSION, oasisTasks } from './knight/tasks-oasis';
 import { CAVE_VERSION, caveTasks } from './knight/tasks-cave';
+import { planTasks } from './knight/tasks-plan';
 import { fewestTaps, readBoard } from './knight/rules';
 import { players } from '../players';
 
@@ -13,10 +14,12 @@ const seed = readFileSync(new URL('../../../../../../supabase/seed/20_learning.s
 const all = Object.fromEntries(knightTasks.map((t) => [t.id, 3]));
 
 describe('the Coding Knight grid player', () => {
-  it('is the player for lessons of kind grid, and ships seeded lessons ck-l1 and ck-l2', () => {
+  it('is the player for lessons of kind grid, and ships seeded lessons ck-l1 to ck-l4', () => {
     expect(Object.keys(players)).toContain('grid');
     expect(player.find('ck-l1')?.title.th).toMatch(/อัศวินนักโค้ด/);
     expect(player.find('ck-l2')?.title.th).toMatch(/ชุบชีวิตโอเอซิส/);
+    expect(player.find('ck-l4')?.title.th).toMatch(/วางแผนแล้วลุย/);
+    expect(planTasks).toHaveLength(1); // bounded stage-1 foundation; the 12-stage progression is not yet built.
     expect(player.find('nope')).toBeUndefined();
   });
   it('records evidence the server accepts: the seeded check ids and content version, all passed only when all 12 are done', () => {
@@ -58,9 +61,10 @@ describe('the Coding Knight grid player', () => {
   });
   it('keeps one MoveDock in the dock while playing and after a win; the win card goes over the board (C3)', () => {
     const source = readFileSync(new URL('./grid.tsx', import.meta.url), 'utf8');
-    expect(source.match(/<MoveDock /g)).toHaveLength(1);
-    expect(source).toContain('<MoveDock keys={dockKeys} show={board.keys} onTap={play} disabled={state.won} />');
-    expect(source).toContain('overlay={winCard}');
+    const gridPlayer = source.slice(source.indexOf('function GridPlayer('), source.indexOf('function PlanPlayer('));
+    expect(gridPlayer.match(/<MoveDock /g)).toHaveLength(1);
+    expect(gridPlayer).toContain('<MoveDock keys={dockKeys} show={board.keys} onTap={play} disabled={state.won} />');
+    expect(gridPlayer).toContain('overlay={winCard}');
   });
   it('proves every one of the 12 stages in Level 1 is mechanically solvable via BFS (C3 GZ4)', () => {
     for (const [i, task] of knightTasks.entries()) {
@@ -81,6 +85,16 @@ describe('the Coding Knight grid player', () => {
       expect(html).toContain('data-kind="bed" data-bed="palm"');
       expect(html).toContain(locale === 'th' ? 'ด่านที่ 2 · ชุบชีวิตโอเอซิส' : 'Level 2 · Bring the oasis back');
     }
+  });
+  it('renders Level 4 with a program strip and crate push control', () => {
+    const props = { slug: 'ck-l4', locale: 'en', initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() };
+    const html = renderToStaticMarkup(createElement(player.Player, props as never));
+    expect(html).toContain('class="kit-program"');
+    expect(html).toContain('aria-label="Play"');
+    expect(html).toContain('data-key="push"');
+    expect(html).toContain('data-kind="crate"');
+    expect(html).toContain('Plan then go');
+    expect(html).toContain('push the crate into the gap');
   });
   it('renders Level 3 (ck-l3) with 11 stops, a crab and the Torch button, in TH and EN', () => {
     expect(player.find('ck-l3')?.title.th).toMatch(/ถ้ำปู/);
