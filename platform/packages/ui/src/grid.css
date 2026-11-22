@@ -24,6 +24,9 @@
 /* Level 2: Seed bed tiles (dry mound unplanted, lush green/flowers/water once planted) */
 .kit-grid-tile[data-kind=bed] { box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--island-desert-deep, #8a5a2b); background: var(--island-desert-soft); }
 .kit-grid-tile[data-kind=bed][data-planted] { background: var(--color-fits-bg); box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--color-fits); }
+.kit-grid-tile[data-kind=bed][data-growth=sprout] { box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--color-fits); background: var(--color-fits-bg); }
+.kit-grid-tile[data-kind=bed][data-growth=sprout] img { filter: drop-shadow(0 0 8px var(--color-fits)); animation: kit-grid-sprout 420ms var(--ease-land) both; }
+@keyframes kit-grid-sprout { 0% { transform:scale(.25) translateY(25%); opacity:.35; } 65% { transform:scale(1.18) translateY(-10%); opacity:1; } 100% { transform:scale(1) translateY(0); opacity:1; } }
 .kit-grid-tile[data-kind=bed][data-planted] img { animation: kit-grid-appear 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
 
 /* Level 3: a crab blocks its tile until the torch scares it; it then scuttles off the board. A pit is a dark hollow. */

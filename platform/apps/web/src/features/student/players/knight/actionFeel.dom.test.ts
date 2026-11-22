@@ -7,6 +7,7 @@ import { createRoot, type Root } from 'react-dom/client';
 import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { player } from '../grid';
 import { actionCommitAt, actionHoldFor } from './actionFeel';
+import { oasisBloom } from './growth';
 
 const propsFor = (slug: string) => ({ slug, locale: 'en' as const, initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() });
 let root: Root | undefined;
@@ -49,6 +50,25 @@ describe('the plant beat lands with the knee', () => {
     expect(clip()).toBe('idle');
   });
 
+  it('shows the sprout beat before the final palm picture', async () => {
+    await mount();
+    await press('right'); await press('right'); await press('plant');
+    await wait(actionCommitAt('plant', false));
+    expect(find((el) => el.getAttribute('data-growth') === 'sprout')).not.toBeNull();
+    await wait(419);
+    expect(find((el) => el.getAttribute('data-growth') === 'sprout')).not.toBeNull();
+    await wait(1);
+    expect(find((el) => el.getAttribute('data-growth') === 'sprout')).toBeNull();
+    expect(find((el) => el.getAttribute('data-kind') === 'bed' && el.getAttribute('data-planted') === '')).not.toBeNull();
+  });
+  it('blooms the whole oasis only after the well is full and all beds are planted', async () => {
+    await mount();
+    const gameZone = () => find((el) => el.getAttribute('class') === 'kit-gamezone');
+    expect(gameZone()?.getAttribute('data-bloom')).toBeNull();
+    // Unit-level contract for the same condition used by GridPlayer.
+    expect(oasisBloom({ beds: 4, planted: 3, well: false })).toBe(false);
+    expect(oasisBloom({ beds: 4, planted: 4, well: true })).toBe(true);
+  });
   it('a tap during the strip replaces it: the old timer never snaps the new clip short', async () => {
     await mount();
     await press('right'); await press('right');

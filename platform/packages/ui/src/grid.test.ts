@@ -47,6 +47,16 @@ describe('grid kit', () => {
     expect(html).toContain('data-key="plant"');
     expect(html).toContain('aria-label="action plant"');
   });
+  it('GridBoard renders the intermediate growing sprout state', () => {
+    const fullArt = { ...art, seed: 'seed.webp', palm: 'palm.webp' };
+    const html = renderToStaticMarkup(createElement(GridBoard, {
+      cells: [[{ kind: 'bed', bedKind: 'palm', planted: true, growth: 'sprout' }]],
+      at: { x: 0, y: 0 }, knight: 'K', art: fullArt, label: 'Oasis', reading: 'r',
+    }));
+    expect(html).toContain('data-growth="sprout"');
+    expect(html).toContain('class="kit-bed-sprout" src="seed.webp"');
+    expect(html).not.toContain('src="palm.webp"');
+  });
   it('GridBoard draws seed beds with unplanted and planted states', () => {
     const fullArt = { ...art, palm: 'p.webp', flower: 'fl.webp', well: 'w.webp', seed: 's.webp' };
     const html = renderToStaticMarkup(createElement(GridBoard, {

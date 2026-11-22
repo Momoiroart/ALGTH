@@ -17,6 +17,8 @@ export interface GridCell {
   bedKind?: 'palm' | 'flower' | 'well';
   /** Level 2: Whether this seed bed has sprouted/bloomed/filled. */
   planted?: boolean;
+  /** Transient visual growth beat: seed → sprout → final plant. */
+  growth?: 'seed' | 'sprout' | 'grown';
 }
 export interface GridBoardProps {
   /** Rows of cells, top first. */
@@ -46,14 +48,14 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat }
     <div className="kit-grid-tiles" aria-hidden="true">
       {cells.flatMap((row, y) => row.map((cell, x) => <span key={`${x}-${y}`} className="kit-grid-tile" data-kind={cell.kind}
         data-lit={cell.lit ? '' : undefined} data-fresh={cell.fresh ? '' : undefined}
-        data-scared={cell.scared ? '' : undefined} data-bed={cell.bedKind} data-planted={cell.planted ? '' : undefined}>
+        data-scared={cell.scared ? '' : undefined} data-bed={cell.bedKind} data-planted={cell.planted ? '' : undefined} data-growth={cell.growth}>
         {cell.kind === 'lantern' && art.lantern && <img src={art.lantern} alt="" draggable={false} />}
         {cell.kind === 'flag' && art.flag && <img src={art.flag} alt="" draggable={false} />}
         {cell.kind === 'rock' && art.rock && <img src={art.rock} alt="" draggable={false} />}
-        {cell.kind === 'bed' && !cell.planted && art.seed && <img src={art.seed} alt="" draggable={false} />}
-        {cell.kind === 'bed' && cell.planted && cell.bedKind === 'palm' && art.palm && <img src={art.palm} alt="" draggable={false} />}
-        {cell.kind === 'bed' && cell.planted && cell.bedKind === 'flower' && art.flower && <img src={art.flower} alt="" draggable={false} />}
-        {cell.kind === 'bed' && cell.planted && cell.bedKind === 'well' && art.well && <img src={art.well} alt="" draggable={false} />}
+        {cell.kind === 'bed' && (!cell.planted || cell.growth === 'sprout') && art.seed && <img className={cell.growth === 'sprout' ? 'kit-bed-sprout' : undefined} src={art.seed} alt="" draggable={false} />}
+        {cell.kind === 'bed' && cell.planted && cell.growth !== 'sprout' && cell.bedKind === 'palm' && art.palm && <img src={art.palm} alt="" draggable={false} />}
+        {cell.kind === 'bed' && cell.planted && cell.growth !== 'sprout' && cell.bedKind === 'flower' && art.flower && <img src={art.flower} alt="" draggable={false} />}
+        {cell.kind === 'bed' && cell.planted && cell.growth !== 'sprout' && cell.bedKind === 'well' && art.well && <img src={art.well} alt="" draggable={false} />}
         {cell.kind === 'crab' && art.crab && <img src={art.crab} alt="" draggable={false} />}
         {cell.kind === 'pit' && art.pit && <img src={art.pit} alt="" draggable={false} />}
       </span>))}

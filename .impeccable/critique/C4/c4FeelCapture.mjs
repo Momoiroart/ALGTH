@@ -28,9 +28,11 @@ for (const lang of ['en', 'th']) {
       // Press Plant button!
       const pBtn = l2.locator('.kit-move-key[data-key="plant"]');
       await pBtn.click();
-      await page.waitForTimeout(200); // capture during planting animation!
-      const nameL2 = `feel-l2-plant-${lang}-${w}x${h}`;
+      await page.waitForTimeout(800); // action contact (667ms) + sprout frame
+      const nameL2 = `feel-l2-sprout-${lang}-${w}x${h}`;
       await l2.screenshot({ path: `${OUT}${nameL2}.png` });
+      await page.waitForTimeout(450); // sprout resolves to full palm/flower/well
+      await l2.screenshot({ path: `${OUT}feel-l2-grown-${lang}-${w}x${h}.png` });
       console.log(nameL2, 'captured');
     }
 
