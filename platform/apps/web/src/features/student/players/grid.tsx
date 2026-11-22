@@ -47,7 +47,7 @@ interface LessonConfig {
   art: { lantern?: string; flag: string; rock: string; seed?: string; palm?: string; flower?: string; well?: string; crab?: string; pit?: string; crate?: string };
 }
 type AnyCopy = KnightCopy | OasisCopy | CaveCopy | PlanCopy;
-type TaskTask = Task & { idea: { en: string; th: string }; fewest: number };
+type TaskTask = Task & { idea: { en: string; th: string }; fewest: number; solution?: readonly Tap[] };
 const icon = (node: typeof ArrowLeft) => { const Icon = node; return <Icon aria-hidden strokeWidth={2.25} />; };
 
 const LESSONS: Record<string, LessonConfig> = {
@@ -432,9 +432,9 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
 function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, onProgress, onRun, onComplete }: PlayerProps) {
   const cfg = LESSONS[slug] ?? LESSONS['ck-l4']!;
   const t = cfg.copy[locale] as PlanCopy;
-  const tasks = cfg.tasks;
+  const tasks: readonly PlanTask[] = planTasks;
   const [draft, setDraft] = useState(() => readPlanDraft(initialCode, tasks));
-  const index = Math.min(draft.complete.length, tasks.length - 1);
+  const [index, setIndex] = useState(() => Math.min(readPlanDraft(initialCode, tasks).complete.length, tasks.length - 1));
   const task = tasks[index];
   const board = useMemo(() => readBoard(task), [task]);
   const [state, setState] = useState(() => startState(board));
@@ -517,6 +517,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, onProgress
         // Level 4 contains the approved 12-stage arc. Do not complete the lesson from a partial task-plan.
         if (completed.length === 12 && tasks.length === 12) {
           const evidence = levelEvidence(best, count, null, PLAN_VERSION, tasks, slug);
+          setSaving('busy');
           void onRun(evidence).then(() => onComplete(evidence)).then(() => setSaving('done')).catch(() => setSaving('failed'));
         }
         return;
@@ -545,7 +546,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, onProgress
   };
   const last = index === tasks.length - 1;
   const winCard = state.won ? <div className="ck-after" role="group" aria-label={t.nextTask}>
-    {!last && <button type="button" className="ck-btn ck-btn-big" data-main="" ref={mainAfter} onClick={() => { const next = tasks[index + 1]; setState(startState(readBoard(next))); setQueue([]); setFailed(-1); setLine(t.say.start); }}>{t.nextTask}</button>}
+    {!last && <button type="button" className="ck-btn ck-btn-big" data-main="" ref={mainAfter} onClick={() => { const nextIndex = index + 1; const next = tasks[nextIndex]; setIndex(nextIndex); setState(startState(readBoard(next))); setQueue([]); setFailed(-1); setActive(-1); setLine(t.say.start); setClip('idle'); }}>{t.nextTask}</button>}
     {last && <button type="button" className="ck-btn ck-btn-big" data-main="" ref={mainAfter} onClick={() => void finish()}>{saving === 'busy' ? t.say.saving : t.finish}</button>}
     <button type="button" className="ck-btn" onClick={resetStage}>{t.replay}</button>
   </div> : undefined;

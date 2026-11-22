@@ -10,9 +10,19 @@ import { planTasks } from './tasks-plan';
 const go: Tap[] = ['left', 'right', 'up', 'down', 'push'];
 
 describe('program execution & crate pushing (Level 4: Plan then go)', () => {
-  it('declares a fewest value equal to the BFS-proved minimum', () => {
-    const task = { ...planTasks[0], keys: go };
-    expect(fewestTaps(readBoard(task))).toBe(task.fewest);
+  it('contains the twelve stages in four grouped mechanics arcs', () => {
+    expect(planTasks.map(task => task.id)).toEqual(Array.from({ length: 12 }, (_, i) => `ck4-t${i + 1}`));
+    expect(planTasks.slice(0, 3).every(task => !task.rows.join('').includes('M'))).toBe(true);
+    expect(planTasks.slice(3, 6).every(task => task.rows.join('').includes('M') && !task.rows.join('').includes('MM'))).toBe(true);
+    expect(planTasks.slice(6, 9).every(task => task.solution.length >= 8 && !task.rows.join('').includes('M'))).toBe(true);
+    expect(planTasks.slice(9, 12).every(task => [...task.rows.join('')].filter(c => c === 'M').length === 2)).toBe(true);
+  });
+  it('proves every authored solution reaches the flag in its declared fewest taps', () => {
+    for (const task of planTasks) {
+      expect(task.solution).toHaveLength(task.fewest);
+      expect(executeProgram(readBoard(task), task.solution).won, task.id).toBe(true);
+      expect(fewestTaps(readBoard(task))).toBe(task.fewest);
+    }
   });
   it('reads crates from the layout', () => {
     const board = readBoard({ id: 't', rows: ['P.M.#.F'], keys: go });

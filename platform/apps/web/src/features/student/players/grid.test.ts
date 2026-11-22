@@ -6,7 +6,7 @@ import { firstOpen, levelEvidence, player, readDraft, stopState, writeDraft } fr
 import { KNIGHT_VERSION, knightTasks } from './knight/tasks';
 import { OASIS_VERSION, oasisTasks } from './knight/tasks-oasis';
 import { CAVE_VERSION, caveTasks } from './knight/tasks-cave';
-import { planTasks } from './knight/tasks-plan';
+import { PLAN_VERSION, planTasks } from './knight/tasks-plan';
 import { fewestTaps, readBoard } from './knight/rules';
 import { players } from '../players';
 
@@ -19,7 +19,7 @@ describe('the Coding Knight grid player', () => {
     expect(player.find('ck-l1')?.title.th).toMatch(/อัศวินนักโค้ด/);
     expect(player.find('ck-l2')?.title.th).toMatch(/ชุบชีวิตโอเอซิส/);
     expect(player.find('ck-l4')?.title.th).toMatch(/วางแผนแล้วลุย/);
-    expect(planTasks).toHaveLength(1); // bounded stage-1 foundation; the 12-stage progression is not yet built.
+    expect(planTasks).toHaveLength(12);
     expect(player.find('nope')).toBeUndefined();
   });
   it('records evidence the server accepts: the seeded check ids and content version, all passed only when all 12 are done', () => {
@@ -86,15 +86,24 @@ describe('the Coding Knight grid player', () => {
       expect(html).toContain(locale === 'th' ? 'ด่านที่ 2 · ชุบชีวิตโอเอซิส' : 'Level 2 · Bring the oasis back');
     }
   });
+  it('requires all twelve Level 4 checks before evidence can pass', () => {
+    expect(planTasks).toHaveLength(12);
+    const partial = levelEvidence(Object.fromEntries(planTasks.slice(0, 11).map(task => [task.id, 1])), 12, null, PLAN_VERSION, planTasks, 'ck-l4');
+    expect(partial.passed).toBe(false);
+    expect(partial.checks.map(check => check.id)).toEqual(planTasks.map(task => task.id));
+    const complete = levelEvidence(Object.fromEntries(planTasks.map(task => [task.id, 1])), 12, null, PLAN_VERSION, planTasks, 'ck-l4');
+    expect(complete.passed).toBe(true);
+  });
   it('renders Level 4 with a program strip and crate push control', () => {
     const props = { slug: 'ck-l4', locale: 'en', initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() };
     const html = renderToStaticMarkup(createElement(player.Player, props as never));
     expect(html).toContain('class="kit-program"');
+    expect(html.match(/class="kit-trail-stop"/g)).toHaveLength(12);
     expect(html).toContain('aria-label="Play"');
     expect(html).toContain('data-key="push"');
-    expect(html).toContain('data-kind="crate"');
     expect(html).toContain('Plan then go');
-    expect(html).toContain('push the crate into the gap');
+    expect(html).toContain('Queue three steps to the gate');
+    expect(html).toContain('Fewest: 3');
   });
   it('renders Level 3 (ck-l3) with 11 stops, a crab and the Torch button, in TH and EN', () => {
     expect(player.find('ck-l3')?.title.th).toMatch(/ถ้ำปู/);

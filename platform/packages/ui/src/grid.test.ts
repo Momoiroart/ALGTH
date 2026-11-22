@@ -23,6 +23,12 @@ describe('grid kit', () => {
     const html = renderToStaticMarkup(createElement(MoveDock, { keys: keys as never, onTap: vi.fn() }));
     for (const k of ['left', 'right', 'up', 'down', 'light']) expect(html).toContain(`aria-label="go ${k}"`);
   });
+  it('MoveDock does not render Push when the stage omits it from the key set', () => {
+    const keys = { right: { name: 'Right', icon: '→' }, push: { name: 'Push', icon: 'P' } };
+    const html = renderToStaticMarkup(createElement(MoveDock, { keys: keys as never, onTap: vi.fn(), show: ['right'] }));
+    expect(html).toContain('data-key="right"');
+    expect(html).not.toContain('data-key="push"');
+  });
   it('MoveDock shows only the buttons a stage gives', () => {
     const keys = Object.fromEntries(['left', 'right', 'up', 'down', 'light'].map((k) => [k, { name: `go ${k}`, icon: 'i' }]));
     const html = renderToStaticMarkup(createElement(MoveDock, { keys: keys as never, onTap: vi.fn(), show: ['right'] }));
