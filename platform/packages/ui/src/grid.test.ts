@@ -96,6 +96,16 @@ describe('grid kit', () => {
     expect(html).toContain('data-key="torch"');
     expect(html).toContain('<span class="kit-move-action-word">do torch</span>');
   });
+  it('GridBoard renders a stone guardian and cleared rubble separately', () => {
+    const html = renderToStaticMarkup(createElement(GridBoard, {
+      cells: [[{ kind: 'guardian' }, { kind: 'rubble' }]], at: { x: 0, y: 0 }, knight: 'K',
+      art: { ...art, guardian: 'guardian.webp', rubble: 'rubble.webp' }, label: 'Guardians', reading: 'r',
+    }));
+    expect(html).toContain('data-kind="guardian"');
+    expect(html).toContain('data-kind="rubble"');
+    expect(html).toContain('src="guardian.webp"');
+    expect(html).toContain('src="rubble.webp"');
+  });
   it('GridBoard renders a Level 4 crate with its authored prop image', () => {
     const html = renderToStaticMarkup(createElement(GridBoard, {
       cells: [[{ kind: 'crate' }]], at: { x: 0, y: 0 }, knight: 'K',

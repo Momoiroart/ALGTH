@@ -7,7 +7,7 @@ export interface PlanCopy {
   parts: { do: string; have: string; done: string; check: string; learn: string };
   partText: { done: string; check: string; learn: string };
   have: (keys: string[], push: boolean) => string;
-  keys: { left: string; right: string; up: string; down: string; push: string };
+  keys: { left: string; right: string; up: string; down: string; push: string; sword?: string };
   board: string; reading: (row: number, col: number) => string;
   taps: (n: number) => string; queued: (n: number) => string; fewest: (n: number) => string;
   reset: string; nextTask: string; finish: string; replay: string; keysHint: string;
@@ -17,6 +17,7 @@ export interface PlanCopy {
     start: string; edge: string; rock: string; gap: string; blockedCrate: string; noCrate: string;
     pushed: string; bridge: string; won: (stars: number, taps: number, fewest: number) => string;
     allDone: string; saving: string; saveFailed: string;
+    guardianCleared?: (count: number) => string; noGuardian?: string; gateClosed?: (left: number) => string;
   };
 }
 

@@ -24,6 +24,8 @@ import { CAVE_VERSION, caveTasks } from './knight/tasks-cave';
 import { caveCopy, type CaveCopy } from './knight/copy-cave';
 import { planCopy, type PlanCopy } from './knight/copy-plan';
 import { PLAN_VERSION, planTasks, type PlanTask } from './knight/tasks-plan';
+import { guardianCopy } from './knight/copy-guardians';
+import { GUARDIAN_VERSION, guardianTasks } from './knight/tasks-guardians';
 import crateArt from './knight/art/crate.webp';
 import { oasisBloom } from './knight/growth';
 import crabArt from './knight/art/crab.webp';
@@ -44,7 +46,7 @@ interface LessonConfig {
   tasks: readonly TaskTask[];
   copy: Record<'en' | 'th', AnyCopy>;
   theme?: 'desert' | 'frost' | 'star' | 'cave';
-  art: { lantern?: string; flag: string; rock: string; seed?: string; palm?: string; flower?: string; well?: string; crab?: string; pit?: string; crate?: string };
+  art: { lantern?: string; flag: string; rock: string; seed?: string; palm?: string; flower?: string; well?: string; crab?: string; pit?: string; crate?: string; guardian?: string; rubble?: string };
 }
 type AnyCopy = KnightCopy | OasisCopy | CaveCopy | PlanCopy;
 type TaskTask = Task & { idea: { en: string; th: string }; fewest: number; solution?: readonly Tap[] };
@@ -86,6 +88,15 @@ const LESSONS: Record<string, LessonConfig> = {
     copy: planCopy,
     theme: 'cave',
     art: { flag: flagArt, rock: rockArt, crate: crateArt },
+  },
+  'ck-l5': {
+    slug: 'ck-l5',
+    version: GUARDIAN_VERSION,
+    title: { en: 'Coding Knight · Level 5 · Stone guardians', th: 'อัศวินนักโค้ด · ด่านที่ 5 · ผู้พิทักษ์หิน' },
+    tasks: guardianTasks,
+    copy: guardianCopy,
+    theme: 'cave',
+    art: { flag: flagArt, rock: rockArt, crate: crateArt, guardian: rockArt, rubble: rockArt },
   },
 };
 const DEFAULT_LESSON = LESSONS['ck-l1']!;
@@ -138,9 +149,9 @@ function sayFor(outcome: Outcome, t: AnyCopy): string | null {
   }
 }
 
-type PlanTap = 'left' | 'right' | 'up' | 'down' | 'push';
+type PlanTap = 'left' | 'right' | 'up' | 'down' | 'push' | 'sword';
 type PlanDraft = { version: 1; complete: string[]; queue: PlanTap[] };
-const PLAN_TAPS: readonly PlanTap[] = ['left', 'right', 'up', 'down', 'push'];
+const PLAN_TAPS: readonly PlanTap[] = ['left', 'right', 'up', 'down', 'push', 'sword'];
 function readPlanDraft(raw: string, tasks: readonly PlanTask[]): PlanDraft {
   try {
     const parsed = JSON.parse(raw) as PlanDraft;
@@ -340,6 +351,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     }
     if (kind === 'crab') return { kind: 'crab', scared: shown.scared.includes(`${x},${y}`) };
     if (kind === 'pit') return { kind: 'pit' };
+    if (kind === 'guardian') return state.clearedGuardians.includes(`${x},${y}`) ? { kind: 'rubble' } : { kind: 'guardian' };
     return { kind, lit: kind === 'lantern' && state.lit.includes(`${x},${y}`) };
   }));
   const stops: TrailStop[] = tasks.map((x, i) => ({ id: x.id, label: String(i + 1), stars: stars[x.id], state: stopState(stars, i, index, tasks) }));
@@ -350,6 +362,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     torch: { name: 'torch' in t.keys ? t.keys.torch : '', icon: icon(Flame) },
     plant: { name: 'plant' in t.keys ? t.keys.plant : '', icon: icon(Sprout) },
     push: { name: 'push' in t.keys ? t.keys.push : '', icon: 'P' },
+    sword: { name: 'sword' in t.keys ? String(t.keys.sword) : '', icon: '⚔' },
   };
   const last = index === tasks.length - 1;
   const kitNow = kitMood({ won: shown.won, taps: shown.taps, bump: mood === 'bump', cheered: clip === 'cheer' });
@@ -432,7 +445,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
 function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, onProgress, onRun, onComplete }: PlayerProps) {
   const cfg = LESSONS[slug] ?? LESSONS['ck-l4']!;
   const t = cfg.copy[locale] as PlanCopy;
-  const tasks: readonly PlanTask[] = planTasks;
+  const tasks = slug === 'ck-l5' ? guardianTasks : planTasks;
   const [draft, setDraft] = useState(() => readPlanDraft(initialCode, tasks));
   const [index, setIndex] = useState(() => Math.min(readPlanDraft(initialCode, tasks).complete.length, tasks.length - 1));
   const task = tasks[index];
@@ -462,6 +475,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, onProgress
     if (board.tile(p) === 'gap' && state.filledGaps.includes(`${x},${y}`)) return { kind: 'sand', fresh: true };
     const kind = board.tile(p);
     if (kind === 'pit') return { kind: 'pit' };
+    if (kind === 'guardian') return state.clearedGuardians.includes(`${x},${y}`) ? { kind: 'rubble' } : { kind: 'guardian' };
     return { kind: kind === 'hidden' ? 'gap' : kind };
   }));
 
@@ -516,7 +530,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, onProgress
         onProgress({ code, attempts: count });
         // Level 4 contains the approved 12-stage arc. Do not complete the lesson from a partial task-plan.
         if (completed.length === 12 && tasks.length === 12) {
-          const evidence = levelEvidence(best, count, null, PLAN_VERSION, tasks, slug);
+          const evidence = levelEvidence(best, count, null, cfg.version, tasks, slug);
           setSaving('busy');
           void onRun(evidence).then(() => onComplete(evidence)).then(() => setSaving('done')).catch(() => setSaving('failed'));
         }
@@ -528,11 +542,17 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, onProgress
       const result = tap(board, current, what);
       current = result.state;
       setState(current);
-      if (result.outcome.kind === 'blocked' || result.outcome.kind === 'pit-trap' || result.outcome.kind === 'no-crate') {
-        setPlaying(false); setFailed(i); setActive(-1); setClip('look-again'); setLine(result.outcome.kind === 'blocked' && result.outcome.by === 'rock' ? t.say.rock : result.outcome.kind === 'no-crate' ? t.say.noCrate : t.say.gap); return;
+      if (result.outcome.kind === 'blocked' || result.outcome.kind === 'pit-trap' || result.outcome.kind === 'no-crate' || result.outcome.kind === 'no-guardian' || result.outcome.kind === 'gate-closed') {
+        setPlaying(false); setFailed(i); setActive(-1); setClip('look-again');
+        setLine(result.outcome.kind === 'blocked' && result.outcome.by === 'rock' ? t.say.rock
+          : result.outcome.kind === 'no-crate' ? t.say.noCrate
+            : result.outcome.kind === 'no-guardian' ? (t.say.noGuardian ?? t.say.start)
+              : result.outcome.kind === 'gate-closed' ? (t.say.gateClosed?.(result.outcome.guardiansLeft) ?? t.say.start) : t.say.gap);
+        return;
       }
-      setClip(what === 'push' ? 'cheer' : 'walk');
+      setClip(what === 'push' || what === 'sword' ? 'cheer' : 'walk');
       if (result.outcome.kind === 'pushed-crate') setLine(result.outcome.filled ? t.say.bridge : t.say.pushed);
+      if (result.outcome.kind === 'guardian-cleared') setLine(t.say.guardianCleared?.(result.outcome.cleared) ?? t.say.start);
       playTimer.current = setTimeout(() => { setClip('idle'); runStep(i + 1); }, isCalm() ? 0 : 360);
     };
     runStep(0);
@@ -541,7 +561,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, onProgress
     if (saving === 'busy') return;
     setSaving('busy');
     const stars = Object.fromEntries(draft.complete.map(id => [id, 3]));
-    try { const evidence = levelEvidence(stars, Math.max(1, attempts), null, PLAN_VERSION, tasks, slug); await onRun(evidence); await onComplete(evidence); setSaving('done'); }
+    try { const evidence = levelEvidence(stars, Math.max(1, attempts), null, cfg.version, tasks, slug); await onRun(evidence); await onComplete(evidence); setSaving('done'); }
     catch { setSaving('failed'); }
   };
   const last = index === tasks.length - 1;
@@ -550,11 +570,11 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, onProgress
     {last && <button type="button" className="ck-btn ck-btn-big" data-main="" ref={mainAfter} onClick={() => void finish()}>{saving === 'busy' ? t.say.saving : t.finish}</button>}
     <button type="button" className="ck-btn" onClick={resetStage}>{t.replay}</button>
   </div> : undefined;
-  const dockKeys: Partial<Record<MoveKey, { name: string; icon: ReactNode }>> = { left: { name: t.keys.left, icon: icon(ArrowLeft) }, right: { name: t.keys.right, icon: icon(ArrowRight) }, up: { name: t.keys.up, icon: icon(ArrowUp) }, down: { name: t.keys.down, icon: icon(ArrowDown) }, push: { name: t.keys.push, icon: 'P' } };
+  const dockKeys: Partial<Record<MoveKey, { name: string; icon: ReactNode }>> = { left: { name: t.keys.left, icon: icon(ArrowLeft) }, right: { name: t.keys.right, icon: icon(ArrowRight) }, up: { name: t.keys.up, icon: icon(ArrowUp) }, down: { name: t.keys.down, icon: icon(ArrowDown) }, push: { name: t.keys.push, icon: 'P' }, ...(t.keys.sword ? { sword: { name: t.keys.sword, icon: '⚔' } } : {}) };
   return <section className="ck" lang={locale}>
     <header className="ck-head"><p className="ck-level">{t.level}</p><TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)} onPick={() => undefined} /></header>
     <div className="ck-main"><div ref={stageRef} className="ck-stage-wrap">
-      <ProgramStrip label={t.program} steps={queue.map((key, i) => ({ id: `${i}-${key}`, key, label: key === 'push' ? t.keys.push : t.keys[key] }))} active={active} failed={failed} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} onRemove={remove} />
+      <ProgramStrip label={t.program} steps={queue.map((key, i) => ({ id: `${i}-${key}`, key, label: key === 'push' ? t.keys.push : key === 'sword' ? (t.keys.sword ?? 'Sword') : t.keys[key] }))} active={active} failed={failed} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} onRemove={remove} />
       <GameZone label={t.board} theme="cave" dock={<div className="ck-dock-wrap"><MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing} /><p className="ck-keys">{t.keysHint}</p></div>} motion={motion} overlay={winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
         <GridBoard cells={cells} at={state.at} art={cfg.art} label={t.board} reading={t.reading(state.at.y + 1, state.at.x + 1)} knight={<Pong sprite={kitSprite} clip={clip} face={facing} />} />
       </GameZone>
@@ -567,7 +587,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, onProgress
 }
 
 function CodingKnightPlayer(props: PlayerProps) {
-  return props.slug === 'ck-l4' ? <PlanPlayer {...props} /> : <GridPlayer {...props} />;
+  return props.slug === 'ck-l4' || props.slug === 'ck-l5' ? <PlanPlayer {...props} /> : <GridPlayer {...props} />;
 }
 export const player: PlayerModule = {
   find: (slug) => {

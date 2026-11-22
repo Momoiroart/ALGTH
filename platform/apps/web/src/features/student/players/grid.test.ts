@@ -7,6 +7,7 @@ import { KNIGHT_VERSION, knightTasks } from './knight/tasks';
 import { OASIS_VERSION, oasisTasks } from './knight/tasks-oasis';
 import { CAVE_VERSION, caveTasks } from './knight/tasks-cave';
 import { PLAN_VERSION, planTasks } from './knight/tasks-plan';
+import { GUARDIAN_VERSION, guardianTasks } from './knight/tasks-guardians';
 import { fewestTaps, readBoard } from './knight/rules';
 import { players } from '../players';
 
@@ -14,12 +15,14 @@ const seed = readFileSync(new URL('../../../../../../supabase/seed/20_learning.s
 const all = Object.fromEntries(knightTasks.map((t) => [t.id, 3]));
 
 describe('the Coding Knight grid player', () => {
-  it('is the player for lessons of kind grid, and ships seeded lessons ck-l1 to ck-l4', () => {
+  it('is the player for lessons of kind grid, and ships seeded lessons ck-l1 to ck-l5', () => {
     expect(Object.keys(players)).toContain('grid');
     expect(player.find('ck-l1')?.title.th).toMatch(/อัศวินนักโค้ด/);
     expect(player.find('ck-l2')?.title.th).toMatch(/ชุบชีวิตโอเอซิส/);
     expect(player.find('ck-l4')?.title.th).toMatch(/วางแผนแล้วลุย/);
+    expect(player.find('ck-l5')?.title.th).toMatch(/ผู้พิทักษ์หิน/);
     expect(planTasks).toHaveLength(12);
+    expect(guardianTasks).toHaveLength(12);
     expect(player.find('nope')).toBeUndefined();
   });
   it('records evidence the server accepts: the seeded check ids and content version, all passed only when all 12 are done', () => {
@@ -86,6 +89,25 @@ describe('the Coding Knight grid player', () => {
       expect(html).toContain(locale === 'th' ? 'ด่านที่ 2 · ชุบชีวิตโอเอซิส' : 'Level 2 · Bring the oasis back');
     }
   });
+  it('matches Level 4 seed version and check ids to the authored plan', () => {
+    const row = seed.split(/\r?\n/).find(line => line.includes("'ck-l4'") && line.startsWith('insert into public.lessons'))!;
+    expect(row).toContain(`'${PLAN_VERSION}'`);
+    expect(row).toContain(`'${JSON.stringify(planTasks.map(task => task.id))}'`);
+    expect(row).toContain("'grid'");
+  });
+  it('matches Level 5 seed version and check IDs to the guardian tasks', () => {
+    const row = seed.split(/\r?\n/).find(line => line.includes("'ck-l5'") && line.startsWith('insert into public.lessons'))!;
+    expect(row).toContain(`'${GUARDIAN_VERSION}'`);
+    expect(row).toContain(`'${JSON.stringify(guardianTasks.map(task => task.id))}'`);
+    expect(row).toContain("'grid'");
+  });
+  it('requires all twelve Level 5 checks before evidence can pass', () => {
+    expect(guardianTasks).toHaveLength(12);
+    const partial = levelEvidence(Object.fromEntries(guardianTasks.slice(0, 11).map(task => [task.id, 1])), 12, null, GUARDIAN_VERSION, guardianTasks, 'ck-l5');
+    expect(partial.passed).toBe(false);
+    const complete = levelEvidence(Object.fromEntries(guardianTasks.map(task => [task.id, 1])), 12, null, GUARDIAN_VERSION, guardianTasks, 'ck-l5');
+    expect(complete.passed).toBe(true);
+  });
   it('requires all twelve Level 4 checks before evidence can pass', () => {
     expect(planTasks).toHaveLength(12);
     const partial = levelEvidence(Object.fromEntries(planTasks.slice(0, 11).map(task => [task.id, 1])), 12, null, PLAN_VERSION, planTasks, 'ck-l4');
@@ -104,6 +126,16 @@ describe('the Coding Knight grid player', () => {
     expect(html).toContain('Plan then go');
     expect(html).toContain('Queue three steps to the gate');
     expect(html).toContain('Fewest: 3');
+  });
+  it('renders Level 5 with a program strip, sword button, and guardian tiles in TH and EN', () => {
+    for (const locale of ['en', 'th'] as const) {
+      const props = { slug: 'ck-l5', locale, initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() };
+      const html = renderToStaticMarkup(createElement(player.Player, props as never));
+      expect(html.match(/class="kit-trail-stop"/g)).toHaveLength(12);
+      expect(html).toContain('data-key="sword"');
+      expect(html).toContain('data-kind="guardian"');
+      expect(html).toContain(locale === 'th' ? 'ผู้พิทักษ์หิน' : 'Stone guardians');
+    }
   });
   it('renders Level 3 (ck-l3) with 11 stops, a crab and the Torch button, in TH and EN', () => {
     expect(player.find('ck-l3')?.title.th).toMatch(/ถ้ำปู/);
