@@ -7,6 +7,8 @@ import './grid.css';
 
 export interface GridCell {
   kind: 'sand' | 'lantern' | 'rock' | 'gap' | 'flag' | 'bed' | 'crab' | 'pit' | 'crate' | 'guardian' | 'rubble';
+  /** Stone-guardian state is explicit for visuals and assistive tooling: intact blocks, rubble is walkable. */
+  guardianState?: 'intact' | 'rubble';
   /** Level 3: a crab the torch has scared away (it scuttles off; the tile is open). */
   scared?: boolean;
   /** A lantern that is lit. */
@@ -51,7 +53,8 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, 
     <div className="kit-grid-tiles" aria-hidden="true">
       {cells.flatMap((row, y) => row.map((cell, x) => <span key={`${x}-${y}`} className="kit-grid-tile" data-kind={cell.kind}
         data-lit={cell.lit ? '' : undefined} data-fresh={cell.fresh ? '' : undefined}
-        data-scared={cell.scared ? '' : undefined} data-bed={cell.bedKind} data-planted={cell.planted ? '' : undefined} data-growth={cell.growth}>
+        data-scared={cell.scared ? '' : undefined} data-bed={cell.bedKind} data-planted={cell.planted ? '' : undefined} data-growth={cell.growth}
+        data-guardian-state={cell.guardianState}>
         {cell.kind === 'lantern' && art.lantern && <img src={art.lantern} alt="" draggable={false} />}
         {cell.kind === 'flag' && art.flag && <img src={art.flag} alt="" draggable={false} />}
         {cell.kind === 'rock' && art.rock && <img src={art.rock} alt="" draggable={false} />}
@@ -62,8 +65,8 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, 
         {cell.kind === 'crab' && art.crab && <img src={art.crab} alt="" draggable={false} />}
         {cell.kind === 'pit' && art.pit && <img src={art.pit} alt="" draggable={false} />}
         {cell.kind === 'crate' && art.crate && <img src={art.crate} alt="" draggable={false} />}
-        {cell.kind === 'guardian' && art.guardian && <img src={art.guardian} alt="" draggable={false} />}
-        {cell.kind === 'rubble' && art.rubble && <img src={art.rubble} alt="" draggable={false} />}
+        {cell.kind === 'guardian' && <img src={art.guardian ?? art.rock} alt="" draggable={false} />}
+        {cell.kind === 'rubble' && <img src={art.rubble ?? art.rock} alt="" draggable={false} />}
       </span>))}
     </div>
     {effect && <span key={`effect-${effect.beat}`} className="kit-grid-effect" data-effect={effect.kind}

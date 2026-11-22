@@ -127,6 +127,13 @@ describe('the Coding Knight grid player', () => {
     expect(html).toContain('Queue three steps to the gate');
     expect(html).toContain('Fewest: 3');
   });
+  it('keeps the Level 5 Thai Space hint aligned with the shared program key mapping', () => {
+    const copy = readFileSync(new URL('./knight/copy-guardians.ts', import.meta.url), 'utf8');
+    const source = readFileSync(new URL('./grid.tsx', import.meta.url), 'utf8');
+    expect(copy).toContain("keysHint: 'ปุ่มลูกศรใช้เข้าคิว Space ใช้เข้าคิวผลัก กดเล่นเพื่อเริ่มโปรแกรม'");
+    expect(source).toMatch(/const keys: Record<string, PlanTap> = \{[^}]*' ': 'push'/s);
+    expect(copy).not.toContain('Space ใช้เข้าคิวดาบ');
+  });
   it('renders Level 5 with a program strip, sword button, and guardian tiles in TH and EN', () => {
     for (const locale of ['en', 'th'] as const) {
       const props = { slug: 'ck-l5', locale, initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() };

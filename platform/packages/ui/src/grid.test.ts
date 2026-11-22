@@ -34,6 +34,14 @@ describe('grid kit', () => {
     const html = renderToStaticMarkup(createElement(MoveDock, { keys: keys as never, onTap: vi.fn(), show: ['right'] }));
     expect(html.match(/class="kit-move-key"/g)).toHaveLength(1);
   });
+  it('distinguishes intact guardian depth from low rubble shape with token-driven states', () => {
+    expect(css).toMatch(/\[data-kind=guardian\]\[data-guardian-state=intact\][^{]*\{[^}]*0 4px 0 var\(--map-stone-dark\)/);
+    expect(css).toMatch(/\[data-kind=guardian\]\[data-guardian-state=intact\][^{]*\{[^}]*inset 0 0 0 3px var\(--map-stone-dark\)/);
+    expect(css).toMatch(/\[data-kind=rubble\]\[data-guardian-state=rubble\][^{]*\{[^}]*outline:1px dotted var\(--map-stone-dark\)/);
+    expect(css).toMatch(/\[data-kind=rubble\]\[data-guardian-state=rubble\] img \{[^}]*height:58%/);
+    const guardianRules = css.slice(css.indexOf('.kit-grid-tile[data-kind=guardian][data-guardian-state=intact]'));
+    expect(guardianRules.slice(0, guardianRules.indexOf('@media (prefers-reduced-motion:reduce)'))).not.toMatch(/#(?:[0-9a-fA-F]{3}){1,2}\b/);
+  });
   it('uses 620ms crab scuttle and tile-level bed spring FX', () => {
     expect(css).toMatch(/kit-grid-scuttle 620ms/);
     expect(css).toContain('kit-bed-spring');
@@ -96,15 +104,14 @@ describe('grid kit', () => {
     expect(html).toContain('data-key="torch"');
     expect(html).toContain('<span class="kit-move-action-word">do torch</span>');
   });
-  it('GridBoard renders a stone guardian and cleared rubble separately', () => {
+  it('GridBoard exposes intact guardian versus friendly rubble as distinct visual states', () => {
     const html = renderToStaticMarkup(createElement(GridBoard, {
-      cells: [[{ kind: 'guardian' }, { kind: 'rubble' }]], at: { x: 0, y: 0 }, knight: 'K',
-      art: { ...art, guardian: 'guardian.webp', rubble: 'rubble.webp' }, label: 'Guardians', reading: 'r',
+      cells: [[{ kind: 'guardian', guardianState: 'intact' }, { kind: 'rubble', guardianState: 'rubble' }]], at: { x: 0, y: 0 }, knight: 'K',
+      art: { ...art, rock: 'stone.webp' }, label: 'Guardians', reading: 'r',
     }));
-    expect(html).toContain('data-kind="guardian"');
-    expect(html).toContain('data-kind="rubble"');
-    expect(html).toContain('src="guardian.webp"');
-    expect(html).toContain('src="rubble.webp"');
+    expect(html).toContain('data-kind="guardian" data-guardian-state="intact"');
+    expect(html).toContain('data-kind="rubble" data-guardian-state="rubble"');
+    expect(html.match(/src="stone.webp"/g)).toHaveLength(2);
   });
   it('GridBoard renders a Level 4 crate with its authored prop image', () => {
     const html = renderToStaticMarkup(createElement(GridBoard, {

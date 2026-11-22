@@ -96,7 +96,7 @@ const LESSONS: Record<string, LessonConfig> = {
     tasks: guardianTasks,
     copy: guardianCopy,
     theme: 'cave',
-    art: { flag: flagArt, rock: rockArt, crate: crateArt, guardian: rockArt, rubble: rockArt },
+    art: { flag: flagArt, rock: rockArt, crate: crateArt },
   },
 };
 const DEFAULT_LESSON = LESSONS['ck-l1']!;
@@ -351,7 +351,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     }
     if (kind === 'crab') return { kind: 'crab', scared: shown.scared.includes(`${x},${y}`) };
     if (kind === 'pit') return { kind: 'pit' };
-    if (kind === 'guardian') return state.clearedGuardians.includes(`${x},${y}`) ? { kind: 'rubble' } : { kind: 'guardian' };
+    if (kind === 'guardian') return state.clearedGuardians.includes(`${x},${y}`) ? { kind: 'rubble', guardianState: 'rubble' } : { kind: 'guardian', guardianState: 'intact' };
     return { kind, lit: kind === 'lantern' && state.lit.includes(`${x},${y}`) };
   }));
   const stops: TrailStop[] = tasks.map((x, i) => ({ id: x.id, label: String(i + 1), stars: stars[x.id], state: stopState(stars, i, index, tasks) }));
@@ -475,7 +475,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, onProgress
     if (board.tile(p) === 'gap' && state.filledGaps.includes(`${x},${y}`)) return { kind: 'sand', fresh: true };
     const kind = board.tile(p);
     if (kind === 'pit') return { kind: 'pit' };
-    if (kind === 'guardian') return state.clearedGuardians.includes(`${x},${y}`) ? { kind: 'rubble' } : { kind: 'guardian' };
+    if (kind === 'guardian') return state.clearedGuardians.includes(`${x},${y}`) ? { kind: 'rubble', guardianState: 'rubble' } : { kind: 'guardian', guardianState: 'intact' };
     return { kind: kind === 'hidden' ? 'gap' : kind };
   }));
 
