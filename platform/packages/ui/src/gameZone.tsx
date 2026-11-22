@@ -3,7 +3,6 @@ import { useEffect, useRef, type ReactNode } from 'react';
 import { prefersCalm, type GsapLike } from './motion';
 import './gameZone.css';
 
-export type GameZoneEffect = 'seed' | 'water' | 'torch' | 'pit';
 export interface GameZoneProps {
   children: ReactNode;
   dock: ReactNode;
@@ -16,12 +15,10 @@ export interface GameZoneProps {
   motion?: GsapLike | null;
   /** Shown over the board (e.g. "Stage clear" + Next / Play again). The dock stays mounted and the same size. */
   overlay?: ReactNode;
-  /** A one-shot visual cue tied to a real action outcome; never changes the game rules. */
-  effect?: { kind: GameZoneEffect; beat: number };
   /** Whole oasis blooms only after its beds and well are all complete. */
   bloom?: boolean;
 }
-export function GameZone({ children, dock, theme = 'desert', background, label, companion, position, motion, overlay, effect, bloom }: GameZoneProps) {
+export function GameZone({ children, dock, theme = 'desert', background, label, companion, position, motion, overlay, bloom }: GameZoneProps) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const layers = root.current?.querySelectorAll<SVGElement>('[data-depth]');
@@ -40,7 +37,6 @@ export function GameZone({ children, dock, theme = 'desert', background, label, 
     <div className="kit-gamezone-scene">
       {background ?? <Landscape theme={theme}/>}
       <div className="kit-gamezone-board-slot">{children}</div>
-      {effect && <div key={effect.beat} className="kit-gamezone-effect" data-effect={effect.kind} aria-hidden="true" />}
       {companion && <div className="kit-gamezone-companion">{companion}</div>}
       {overlay && <div className="kit-gamezone-overlay">{overlay}</div>}
     </div>

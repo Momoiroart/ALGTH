@@ -18,6 +18,9 @@ const press = async (keyName: string) => {
 const planted = () => find((el) => el.getAttribute('data-kind') === 'bed' && el.getAttribute('data-planted') === '') !== null;
 const clip = () => find((el) => el.getAttribute('class')?.includes('kit-game-pong') ?? false)?.getAttribute('data-clip');
 const boardLabel = () => find((el) => el.getAttribute('class') === 'kit-grid')?.getAttribute('aria-label') ?? '';
+const meterText = () => find((el) => el.getAttribute('class') === 'ck-meters')?.textContent ?? '';
+const faceLine = () => find((el) => el.getAttribute('class') === 'kit-face-line')?.textContent ?? '';
+const effect = () => find((el) => el.getAttribute('class') === 'kit-grid-effect');
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -34,6 +37,17 @@ const wait = async (ms: number) => { await act(async () => { vi.advanceTimersByT
 afterAll(removeDom);
 
 describe('the plant beat lands with the knee', () => {
+  it('keeps meters and Pong feedback at the pre-plant state until knee contact', async () => {
+    await mount(); await press('right'); await press('right'); await press('plant');
+    expect(meterText()).toContain('Gardens 0/1');
+    expect(faceLine()).toContain('Bring life to the oasis!');
+    await wait(actionCommitAt('plant', false) - 1);
+    expect(meterText()).toContain('Gardens 0/1');
+    expect(faceLine()).toContain('Bring life to the oasis!');
+    await wait(1);
+    expect(meterText()).toContain('Gardens 1/1');
+    expect(faceLine()).toContain('A tall palm sprouted!');
+  });
   it('keeps the bed bare until the kneeling frame, then plants, and holds the whole strip', async () => {
     await mount();
     await press('right'); await press('right');
@@ -44,6 +58,8 @@ describe('the plant beat lands with the knee', () => {
     await wait(1);
     expect(planted()).toBe(true);
     expect(clip()).toBe('plant');
+    expect(effect()?.getAttribute('data-effect-x')).toBe('2');
+    expect(effect()?.getAttribute('data-effect-y')).toBe('0');
     await wait(actionHoldFor('plant', false) - actionCommitAt('plant', false) - 1);
     expect(clip()).toBe('plant');
     await wait(1);
@@ -84,15 +100,20 @@ describe('the torch and the pit land with the body', () => {
   const text = () => page.body.textContent ?? '';
   const crabGone = () => find((el) => el.getAttribute('data-kind') === 'crab' && el.getAttribute('data-scared') === '') !== null;
 
-  it('keeps the crab until the torch thrusts forward, then it scuttles', async () => {
+  it('keeps the crab and Pong instruction until torch contact, then clears both together', async () => {
     await mount('ck-l3');
-    await press('right');
+    const stop = find((el) => el.getAttribute('aria-label')?.startsWith('2,') ?? false);
+    await act(async () => { reactProps(stop).onClick(); });
+    await press('left'); await press('left'); await press('left');
     await press('torch');
     expect(crabGone()).toBe(false);
+    expect(faceLine()).toContain('The cave is dark.');
     await wait(actionCommitAt('torch', false) - 1);
     expect(crabGone()).toBe(false);
+    expect(faceLine()).toContain('The cave is dark.');
     await wait(1);
     expect(crabGone()).toBe(true);
+    expect(faceLine()).toContain('scuttles away');
   });
 
   it('falls into the pit where Kit stepped, then climbs back to the start', async () => {

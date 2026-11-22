@@ -24,6 +24,10 @@
 /* Level 2: Seed bed tiles (dry mound unplanted, lush green/flowers/water once planted) */
 .kit-grid-tile[data-kind=bed] { box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--island-desert-deep, #8a5a2b); background: var(--island-desert-soft); }
 .kit-grid-tile[data-kind=bed][data-planted] { background: var(--color-fits-bg); box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--color-fits); }
+.kit-grid-tile[data-kind=bed][data-growth=sprout] { animation: kit-bed-spring 540ms var(--ease-land) both; }
+@keyframes kit-bed-spring { 0% { transform:scale(1); } 30% { transform:scale(1.18,.82); } 65% { transform:scale(.92,1.08); } 100% { transform:scale(1); } }
+@media (prefers-reduced-motion:reduce) { .kit-grid-tile[data-kind=bed][data-growth=sprout] { animation:none; } }
+:root[data-motion=calm] .kit-grid-tile[data-kind=bed][data-growth=sprout] { animation:none; }
 .kit-grid-tile[data-kind=bed][data-growth=sprout] { box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--color-fits); background: var(--color-fits-bg); }
 .kit-grid-tile[data-kind=bed][data-growth=sprout] img { filter: drop-shadow(0 0 8px var(--color-fits)); animation: kit-grid-sprout 420ms var(--ease-land) both; }
 @keyframes kit-grid-sprout { 0% { transform:scale(.25) translateY(25%); opacity:.35; } 65% { transform:scale(1.18) translateY(-10%); opacity:1; } 100% { transform:scale(1) translateY(0); opacity:1; } }
@@ -32,11 +36,24 @@
 /* Level 3: a crab blocks its tile until the torch scares it; it then scuttles off the board. A pit is a dark hollow. */
 .kit-grid-tile[data-kind=crab] { box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--color-look); }
 .kit-grid-tile[data-kind=crab][data-scared] { box-shadow: 0 2px 0 var(--edge-card); }
-.kit-grid-tile[data-kind=crab][data-scared] img { animation: kit-grid-scuttle 520ms var(--ease-out) both; }
+.kit-grid-tile[data-kind=crab][data-scared] img { animation: kit-grid-scuttle 620ms var(--ease-out) both; }
 @keyframes kit-grid-scuttle { 0% { transform: none; opacity: 1; } 30% { transform: translateX(-12%) rotate(-8deg); } 100% { transform: translateX(140%) rotate(6deg); opacity: 0; } }
 .kit-grid-tile[data-kind=pit] { background: var(--color-ink); box-shadow: inset 0 4px 10px var(--color-ink), 0 2px 0 var(--edge-card); }
 @media (prefers-reduced-motion: reduce) { .kit-grid-tile[data-kind=crab][data-scared] img { animation: none; opacity: 0; } }
 :root[data-motion=calm] .kit-grid-tile[data-kind=crab][data-scared] img { animation: none; opacity: 0; }
+
+/* Action effect originates at its actual target tile, over the board but below Kit. */
+.kit-grid-effect { position:absolute; z-index:1; top:10px; left:10px; width:var(--tile); height:var(--tile); border-radius:var(--radius-control); pointer-events:none; transform:translate(calc(var(--x) * (var(--tile) + var(--gap))),calc(var(--y) * (var(--tile) + var(--gap)))); }
+.kit-grid-effect[data-effect=seed] { animation:kit-effect-seed 650ms var(--ease-land) both; }
+.kit-grid-effect[data-effect=water] { animation:kit-effect-water 700ms var(--ease-out) both; }
+.kit-grid-effect[data-effect=torch] { animation:kit-effect-torch 520ms var(--ease-out) both; }
+.kit-grid-effect[data-effect=pit] { animation:kit-effect-pit 450ms var(--ease-io) both; }
+@keyframes kit-effect-seed { 0% { box-shadow:0 0 0 0 var(--island-garden); } 35% { box-shadow:0 0 0 8px transparent,0 -12px 8px -3px var(--island-garden); } 100% { box-shadow:0 0 0 2px transparent,0 -18px 10px -8px transparent; } }
+@keyframes kit-effect-water { 0% { box-shadow:inset 0 0 0 0 var(--map-sea); } 35% { box-shadow:inset 0 0 0 8px var(--map-sea),0 0 16px 4px var(--map-sea); } 100% { box-shadow:inset 0 0 0 18px transparent,0 0 24px 8px transparent; } }
+@keyframes kit-effect-torch { 0% { background:transparent; } 18% { background:radial-gradient(circle,var(--map-lamp),var(--color-look) 35%,transparent 70%); filter:brightness(1.4); } 100% { background:transparent; filter:none; } }
+@keyframes kit-effect-pit { 0% { box-shadow:inset 0 0 0 0 var(--map-stone-dark); } 35% { box-shadow:inset 0 0 12px 8px var(--map-stone-dark); } 100% { box-shadow:inset 0 0 0 18px transparent; } }
+@media (prefers-reduced-motion:reduce) { .kit-grid-effect { animation:none; } }
+:root[data-motion=calm] .kit-grid-effect { animation:none; }
 
 .kit-grid-knight { position: absolute; top: 10px; left: 10px; display: grid; place-items: end center; width: var(--tile); height: var(--tile); pointer-events: none;
   transform: translate(calc(var(--x) * (var(--tile) + var(--gap))), calc(var(--y) * (var(--tile) + var(--gap)))); transition: transform 180ms var(--ease-out); }

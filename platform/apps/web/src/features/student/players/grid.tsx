@@ -135,10 +135,11 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const board = useMemo(() => readBoard(task), [task]);
   const [state, setState] = useState<State>(() => startState(board));
   const [line, setLine] = useState<{ text: string; mood: 'right' | 'look' | 'idle' }>({ text: t.say.start, mood: 'idle' });
+  const [shownLine, setShownLine] = useState<{ text: string; mood: 'right' | 'look' | 'idle' }>({ text: t.say.start, mood: 'idle' });
   const [clip, setClip] = useState<SpriteClip>('idle');
   const [beat, setBeat] = useState(0);
   const [mood, setMood] = useState<'bump' | 'win' | undefined>();
-  const [zoneEffect, setZoneEffect] = useState<{ kind: 'seed' | 'water' | 'torch' | 'pit'; beat: number } | undefined>();
+  const [tileEffect, setTileEffect] = useState<{ kind: 'seed' | 'water' | 'torch' | 'pit'; beat: number; at: { x: number; y: number } } | undefined>();
   const effectBeat = useRef(0);
   // Kit faces the way he last walked (his strips face right; left mirrors them).
   const [facing, setFacing] = useState<'left' | 'right'>('right');
@@ -170,19 +171,25 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const open = useCallback((i: number) => {
     const next = tasks[i];
     const fresh = startState(readBoard(next));
-    clearTimeout(commitTimer.current);
-    setIndex(i); setState(fresh); setShown(fresh); setLine({ text: t.say.start, mood: 'idle' }); setMood(undefined); setClip('idle'); setFacing('right');
+    clearTimeout(commitTimer.current); clearTimeout(growthTimer.current);
+    setIndex(i); setState(fresh); setShown(fresh); setLine({ text: t.say.start, mood: 'idle' }); setShownLine({ text: t.say.start, mood: 'idle' }); setMood(undefined); setClip('idle'); setFacing('right');
     // On a phone the Next stage button is under the board: bring the new board back into view (self-score 390/375/360).
     const stage = stageRef.current;
     if (stage && stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: 'start', behavior: isCalm() ? 'auto' : 'smooth' });
   }, [locale, tasks, t.say.start]);
   // A language switch rewrites the idle line in the new language.
-  useEffect(() => { setLine((was) => (was.mood === 'idle' ? { text: t.say.start, mood: 'idle' } : was)); }, [t]);
+  useEffect(() => {
+    setLine((was) => (was.mood === 'idle' ? { text: t.say.start, mood: 'idle' } : was));
+    setShownLine((was) => (was.mood === 'idle' ? { text: t.say.start, mood: 'idle' } : was));
+  }, [t]);
 
   const play = useCallback((what: Tap) => {
     if (state.won) return;
     if (what === 'left' || what === 'right') setFacing(what);
     const { state: next, outcome } = tap(board, state, what);
+    const say = sayFor(outcome, t);
+    const actionFeedback = outcome.kind === 'planted' || outcome.kind === 'scared-crab';
+    const feedback = say ? { text: say, mood: (outcome.kind === 'lit' || actionFeedback) ? 'right' as const : 'look' as const } : null;
     setState(next);
     clearTimeout(clipTimer.current);
     clearTimeout(commitTimer.current);
@@ -196,12 +203,14 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       // Show Kit on the pit tile he stepped onto, then climb him back to the start after the fall.
       const step = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[what as 'left' | 'right' | 'up' | 'down'];
       setShown({ ...next, at: { x: state.at.x + step[0], y: state.at.y + step[1] } });
+      if (feedback) setShownLine(feedback);
       commitTimer.current = setTimeout(() => setShown(next), PIT_FALL);
     } else if (outcome.kind === 'planted' && !calm) {
       const plantedAt = actionCommitAt('plant', false);
       commitTimer.current = setTimeout(() => {
-        // First show a sprout on the freshly planted bed. The final palm/flower/well arrives after this beat.
+        // Plant and its success feedback land together at the measured kneeling contact frame.
         setShown(next);
+        if (feedback) setShownLine(feedback);
         setVisualGrowth({ [`${state.at.x},${state.at.y}`]: 'sprout' });
         growthTimer.current = setTimeout(() => {
           setVisualGrowth({});
@@ -209,10 +218,14 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
         }, 420);
       }, plantedAt);
     } else if (commitClip && !calm) {
-      commitTimer.current = setTimeout(() => setShown(next), actionCommitAt(commitClip, calm));
+      commitTimer.current = setTimeout(() => {
+        setShown(next);
+        if (feedback) setShownLine(feedback);
+      }, actionCommitAt(commitClip, calm));
     } else {
       // A plain step (or any calm page) shows at once, so the next tap starts from the right place.
       setShown(next);
+      if (feedback) setShownLine(feedback);
     }
     if (outcome.kind === 'moved' && outcome.won) {
       {
@@ -226,11 +239,12 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
         return;
       }
     }
-    const say = sayFor(outcome, t);
+    if (feedback && !actionFeedback) setShownLine(feedback);
     const effectKind = outcome.kind === 'planted' ? outcome.grew === 'well' ? 'water' : 'seed'
       : outcome.kind === 'scared-crab' ? 'torch'
         : outcome.kind === 'pit-trap' ? 'pit' : null;
-    if (effectKind) setZoneEffect({ kind: effectKind, beat: ++effectBeat.current });
+    const effectPoint = outcome.kind === 'planted' ? state.at : outcome.kind === 'scared-crab' ? outcome.at : { x: state.at.x + (what === 'right' ? 1 : what === 'left' ? -1 : 0), y: state.at.y + (what === 'down' ? 1 : what === 'up' ? -1 : 0) };
+    if (effectKind) setTileEffect({ kind: effectKind, beat: ++effectBeat.current, at: effectPoint });
     if (outcome.kind === 'pit-trap') {
       setMood('bump'); setBeat((b) => b + 1); setClip('look-again'); cue('look');
       clipTimer.current = setTimeout(() => { setMood(undefined); setClip('idle'); }, 700);
@@ -251,7 +265,12 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       setMood(undefined); setClip('walk'); cue('step');
       clipTimer.current = setTimeout(() => setClip('idle'), 260);
     }
-    if (say) setLine({ text: say, mood: (outcome.kind === 'lit' || outcome.kind === 'planted' || outcome.kind === 'scared-crab') ? 'right' : 'look' });
+    if (say) {
+      const immediate = { text: say, mood: (outcome.kind === 'lit' || outcome.kind === 'planted' || outcome.kind === 'scared-crab') ? 'right' as const : 'look' as const };
+      const pending = actionFeedback ? { text: t.say.start, mood: 'idle' as const } : immediate;
+      setLine(pending);
+      if (!actionFeedback) setShownLine(immediate);
+    }
   }, [attempts, board, onProgress, stars, state, t, task]);
 
   const finish = async () => {
@@ -304,7 +323,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     plant: { name: 'plant' in t.keys ? t.keys.plant : '', icon: icon(Sprout) },
   };
   const last = index === tasks.length - 1;
-  const kitNow = kitMood({ won: state.won, taps: state.taps, bump: mood === 'bump', cheered: clip === 'cheer' });
+  const kitNow = kitMood({ won: shown.won, taps: shown.taps, bump: mood === 'bump', cheered: clip === 'cheer' });
   const bloom = 'beds' in t && oasisBloom({ beds: board.beds.length, planted: shown.planted.length, well: shown.planted.some(id => board.beds.some(b => `${b.x},${b.y}` === id && board.bedKind(b) === 'well')) });
 
   // One tick per stage: a finished stage is right, the rest still open (a stage has no wrong state; a bump is a look).
@@ -339,9 +358,9 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     </header>
     <div className="ck-main">
       <div ref={stageRef} className="ck-stage-wrap">
-        <GameZone label={t.board} theme={cfg.theme ?? 'desert'} dock={dockContent} motion={motion} overlay={winCard} effect={zoneEffect} bloom={bloom}
+        <GameZone label={t.board} theme={cfg.theme ?? 'desert'} dock={dockContent} motion={motion} overlay={winCard} bloom={bloom}
           position={{ x: shown.at.x / Math.max(1, board.width - 1), y: shown.at.y / Math.max(1, board.height - 1) }}>
-          <GridBoard cells={cells} at={shown.at} art={cfg.art} label={t.board} mood={mood} beat={beat}
+          <GridBoard cells={cells} at={shown.at} art={cfg.art} label={t.board} mood={mood} beat={beat} effect={tileEffect}
             reading={'crabs' in t ? (t as CaveCopy).reading(shown.at.y + 1, shown.at.x + 1, shown.scared.length, board.crabs.length)
               : 'beds' in t ? (t as OasisCopy).reading(shown.at.y + 1, shown.at.x + 1, shown.planted.length, board.beds.length)
               : (t as KnightCopy).reading(shown.at.y + 1, shown.at.x + 1, shown.lit.length, board.lanterns.length)}
@@ -355,18 +374,18 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
         </div>
         <h2 id="ck-task-title" className="ck-idea">{task.idea[locale]}</h2>
         <ul className="ck-meters">
-          {board.lanterns.length > 0 && 'lanterns' in t && <li>{(t as KnightCopy | CaveCopy).lanterns(state.lit.length, board.lanterns.length)}</li>}
-          {board.beds.length > 0 && 'beds' in t && <li>{(t as OasisCopy).beds(state.planted.length, board.beds.length)}</li>}
-          {board.crabs.length > 0 && 'crabs' in t && <li>{(t as CaveCopy).crabs(state.scared.length, board.crabs.length)}</li>}
-          <li>{t.taps(state.taps)}</li>
+          {board.lanterns.length > 0 && 'lanterns' in t && <li>{(t as KnightCopy | CaveCopy).lanterns(shown.lit.length, board.lanterns.length)}</li>}
+          {board.beds.length > 0 && 'beds' in t && <li>{(t as OasisCopy).beds(shown.planted.length, board.beds.length)}</li>}
+          {board.crabs.length > 0 && 'crabs' in t && <li>{(t as CaveCopy).crabs(shown.scared.length, board.crabs.length)}</li>}
+          <li>{t.taps(shown.taps)}</li>
           <li>{t.fewest(task.fewest)}</li>
         </ul>
         <FaceCard
           face={<img src={PONG_PORTRAIT} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
           name={t.pongName}
-          line={line.text}
-          lineKey={`${index}-${beat}`}
-          mood={state.won ? 'right' : mood === 'bump' ? 'wrong' : line.mood === 'right' ? 'right' : 'idle'}
+          line={shownLine.text}
+          lineKey={`${index}-${beat}-${shown.planted.length}-${shown.scared.length}-${shown.lit.length}`}
+          mood={state.won ? 'right' : mood === 'bump' ? 'wrong' : shownLine.mood === 'right' ? 'right' : 'idle'}
           hint={t.hint(index + 1)}
           ticks={ticks}
           ticksLabel={t.pongTicks}

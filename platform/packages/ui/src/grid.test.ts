@@ -28,6 +28,19 @@ describe('grid kit', () => {
     const html = renderToStaticMarkup(createElement(MoveDock, { keys: keys as never, onTap: vi.fn(), show: ['right'] }));
     expect(html.match(/class="kit-move-key"/g)).toHaveLength(1);
   });
+  it('uses 620ms crab scuttle and tile-level bed spring FX', () => {
+    expect(css).toMatch(/kit-grid-scuttle 620ms/);
+    expect(css).toContain('kit-bed-spring');
+    expect(css).toContain('data-growth=sprout');
+  });
+  it('anchors an action effect to the specified grid tile', () => {
+    const html = renderToStaticMarkup(createElement(GridBoard, {
+      cells: [[{ kind: 'sand' }, { kind: 'bed', bedKind: 'palm', planted: true }]],
+      at: { x: 0, y: 0 }, knight: 'K', art: { ...art, seed: 's.webp' }, label: 'Oasis', reading: 'r',
+      effect: { kind: 'seed', at: { x: 1, y: 0 }, beat: 2 },
+    }));
+    expect(html).toContain('class="kit-grid-effect" data-effect="seed" data-effect-x="1" data-effect-y="0"');
+  });
   it('GridBoard glows a path tile that has just appeared', () => {
     const html = renderToStaticMarkup(createElement(GridBoard, { cells: [[{ kind: 'sand', fresh: true }]], at: { x: 0, y: 0 }, knight: 'P', art, label: 'b', reading: 'r' }));
     expect(html).toContain('data-fresh=""');
@@ -92,6 +105,9 @@ describe('grid kit', () => {
   it('keeps learners\' 48 px targets and a calm branch', () => {
     expect(css).toMatch(/\.kit-move-key \{[^}]*min-width: 48px; max-width: 60px; height: 56px/);
     expect(css).toMatch(/\.kit-trail-stop \{[^}]*width: 48px; height: 48px/);
+    expect(css).toContain('kit-bed-spring');
+    expect(css).toMatch(/kit-grid-effect\[data-effect=seed\]/);
+    expect(css).toMatch(/kit-grid-scuttle 620ms/);
     expect(css).toMatch(/prefers-reduced-motion: reduce/);
     expect(css).toMatch(/:root\[data-motion=calm\] \.kit-grid-knight/);
   });

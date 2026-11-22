@@ -20,7 +20,10 @@ export interface GridCell {
   /** Transient visual growth beat: seed → sprout → final plant. */
   growth?: 'seed' | 'sprout' | 'grown';
 }
+export interface GridEffect { kind: 'seed' | 'water' | 'torch' | 'pit'; at: { x: number; y: number }; beat: number }
 export interface GridBoardProps {
+  /** One-shot effect tied to the acted-on tile, not the middle of the scene. */
+  effect?: GridEffect;
   /** Rows of cells, top first. */
   cells: GridCell[][];
   /** Where the knight stands (column, row). */
@@ -41,7 +44,7 @@ export interface GridBoardProps {
   beat?: number;
 }
 
-export function GridBoard({ cells, at, knight, art, label, reading, mood, beat }: GridBoardProps) {
+export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, effect }: GridBoardProps) {
   const height = cells.length; const width = cells[0]?.length ?? 0;
   return <div className="kit-grid-room"><div className="kit-grid" role="img" aria-label={`${label}. ${reading}`} data-mood={mood}
     style={{ '--cols': width, '--rows': height } as CSSProperties}>
@@ -60,6 +63,9 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat }
         {cell.kind === 'pit' && art.pit && <img src={art.pit} alt="" draggable={false} />}
       </span>))}
     </div>
+    {effect && <span key={`effect-${effect.beat}`} className="kit-grid-effect" data-effect={effect.kind}
+      data-effect-x={effect.at.x} data-effect-y={effect.at.y} aria-hidden="true"
+      style={{ '--x': effect.at.x, '--y': effect.at.y } as CSSProperties} />}
     <span key={mood === 'bump' ? `bump-${beat}` : 'knight'} className="kit-grid-knight" aria-hidden="true"
       data-mood={mood} style={{ '--x': at.x, '--y': at.y } as CSSProperties}>{knight}</span>
   </div></div>;
