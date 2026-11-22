@@ -28,6 +28,19 @@ describe('grid kit', () => {
     const html = renderToStaticMarkup(createElement(MoveDock, { keys: keys as never, onTap: vi.fn(), show: ['right'] }));
     expect(html.match(/class="kit-move-key"/g)).toHaveLength(1);
   });
+  it('uses 620ms crab scuttle and tile-level bed spring FX', () => {
+    expect(css).toMatch(/kit-grid-scuttle 620ms/);
+    expect(css).toContain('kit-bed-spring');
+    expect(css).toContain('data-growth=sprout');
+  });
+  it('anchors an action effect to the specified grid tile', () => {
+    const html = renderToStaticMarkup(createElement(GridBoard, {
+      cells: [[{ kind: 'sand' }, { kind: 'bed', bedKind: 'palm', planted: true }]],
+      at: { x: 0, y: 0 }, knight: 'K', art: { ...art, seed: 's.webp' }, label: 'Oasis', reading: 'r',
+      effect: { kind: 'seed', at: { x: 1, y: 0 }, beat: 2 },
+    }));
+    expect(html).toContain('class="kit-grid-effect" data-effect="seed" data-effect-x="1" data-effect-y="0"');
+  });
   it('GridBoard glows a path tile that has just appeared', () => {
     const html = renderToStaticMarkup(createElement(GridBoard, { cells: [[{ kind: 'sand', fresh: true }]], at: { x: 0, y: 0 }, knight: 'P', art, label: 'b', reading: 'r' }));
     expect(html).toContain('data-fresh=""');
@@ -41,9 +54,60 @@ describe('grid kit', () => {
     expect(html).toContain('aria-current="step"');
     expect(html).toMatch(/disabled=""[^>]*aria-label="3, ahead"|aria-label="3, ahead"[^>]*disabled=""/);
   });
+  it('MoveDock supports plant action button alongside directional arrows', () => {
+    const keys = Object.fromEntries(['left', 'right', 'up', 'down', 'light', 'plant'].map((k) => [k, { name: `action ${k}`, icon: 'i' }]));
+    const html = renderToStaticMarkup(createElement(MoveDock, { keys: keys as never, onTap: vi.fn(), show: ['right', 'plant'] }));
+    expect(html).toContain('data-key="plant"');
+    expect(html).toContain('aria-label="action plant"');
+  });
+  it('GridBoard renders the intermediate growing sprout state', () => {
+    const fullArt = { ...art, seed: 'seed.webp', palm: 'palm.webp' };
+    const html = renderToStaticMarkup(createElement(GridBoard, {
+      cells: [[{ kind: 'bed', bedKind: 'palm', planted: true, growth: 'sprout' }]],
+      at: { x: 0, y: 0 }, knight: 'K', art: fullArt, label: 'Oasis', reading: 'r',
+    }));
+    expect(html).toContain('data-growth="sprout"');
+    expect(html).toContain('class="kit-bed-sprout" src="seed.webp"');
+    expect(html).not.toContain('src="palm.webp"');
+  });
+  it('GridBoard draws seed beds with unplanted and planted states', () => {
+    const fullArt = { ...art, palm: 'p.webp', flower: 'fl.webp', well: 'w.webp', seed: 's.webp' };
+    const html = renderToStaticMarkup(createElement(GridBoard, {
+      cells: [
+        [{ kind: 'bed', bedKind: 'palm', planted: false }, { kind: 'bed', bedKind: 'palm', planted: true }],
+        [{ kind: 'bed', bedKind: 'flower', planted: true }, { kind: 'bed', bedKind: 'well', planted: true }],
+      ],
+      at: { x: 0, y: 0 }, knight: 'K', art: fullArt, label: 'Oasis', reading: '0 of 4 planted',
+    }));
+    expect(html).toContain('data-kind="bed" data-bed="palm"');
+    expect(html).toContain('data-kind="bed" data-bed="palm" data-planted=""');
+    expect(html).toContain('data-bed="flower" data-planted=""');
+    expect(html).toContain('data-bed="well" data-planted=""');
+  });
+  it('MoveDock shows the torch button with its word', () => {
+    const keys = Object.fromEntries(['left', 'right', 'torch'].map((k) => [k, { name: `do ${k}`, icon: 'i' }]));
+    const html = renderToStaticMarkup(createElement(MoveDock, { keys: keys as never, onTap: vi.fn(), show: ['right', 'torch'] }));
+    expect(html).toContain('data-key="torch"');
+    expect(html).toContain('<span class="kit-move-action-word">do torch</span>');
+  });
+  it('GridBoard draws a crab (scared or not) and a dark pit', () => {
+    const fullArt = { ...art, crab: 'c.webp', pit: 'o.webp' };
+    const html = renderToStaticMarkup(createElement(GridBoard, {
+      cells: [[{ kind: 'crab' }, { kind: 'crab', scared: true }, { kind: 'pit' }]],
+      at: { x: 0, y: 0 }, knight: 'K', art: fullArt, label: 'Cave', reading: 'r',
+    }));
+    expect(html).toContain('data-kind="crab"');
+    expect(html).toContain('data-kind="crab" data-scared=""');
+    expect(html).toContain('data-kind="pit"');
+    expect(html).toContain('src="c.webp"');
+    expect(html).toContain('src="o.webp"');
+  });
   it('keeps learners\' 48 px targets and a calm branch', () => {
     expect(css).toMatch(/\.kit-move-key \{[^}]*min-width: 48px; max-width: 60px; height: 56px/);
     expect(css).toMatch(/\.kit-trail-stop \{[^}]*width: 48px; height: 48px/);
+    expect(css).toContain('kit-bed-spring');
+    expect(css).toMatch(/kit-grid-effect\[data-effect=seed\]/);
+    expect(css).toMatch(/kit-grid-scuttle 620ms/);
     expect(css).toMatch(/prefers-reduced-motion: reduce/);
     expect(css).toMatch(/:root\[data-motion=calm\] \.kit-grid-knight/);
   });

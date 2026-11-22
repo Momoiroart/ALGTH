@@ -4,6 +4,8 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
 import { firstOpen, levelEvidence, player, readDraft, stopState, writeDraft } from './grid';
 import { KNIGHT_VERSION, knightTasks } from './knight/tasks';
+import { OASIS_VERSION, oasisTasks } from './knight/tasks-oasis';
+import { CAVE_VERSION, caveTasks } from './knight/tasks-cave';
 import { fewestTaps, readBoard } from './knight/rules';
 import { players } from '../players';
 
@@ -11,9 +13,10 @@ const seed = readFileSync(new URL('../../../../../../supabase/seed/20_learning.s
 const all = Object.fromEntries(knightTasks.map((t) => [t.id, 3]));
 
 describe('the Coding Knight grid player', () => {
-  it('is the player for lessons of kind grid, and ships the seeded lesson ck-l1', () => {
+  it('is the player for lessons of kind grid, and ships seeded lessons ck-l1 and ck-l2', () => {
     expect(Object.keys(players)).toContain('grid');
     expect(player.find('ck-l1')?.title.th).toMatch(/อัศวินนักโค้ด/);
+    expect(player.find('ck-l2')?.title.th).toMatch(/ชุบชีวิตโอเอซิส/);
     expect(player.find('nope')).toBeUndefined();
   });
   it('records evidence the server accepts: the seeded check ids and content version, all passed only when all 12 are done', () => {
@@ -66,5 +69,48 @@ describe('the Coding Knight grid player', () => {
       expect(shortest, `Stage ${i + 1} (${task.id}) must have a valid solution`).not.toBeNull();
       expect(shortest).toBe(task.fewest);
     }
+  });
+  it('renders Level 2 (ck-l2) with 12 trail stops, seed bed tile, and Plant button in TH and EN', () => {
+    for (const locale of ['en', 'th'] as const) {
+      const props = { slug: 'ck-l2', locale, initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() };
+      const html = renderToStaticMarkup(createElement(player.Player, props as never));
+      expect(html.match(/class="kit-trail-stop"/g)).toHaveLength(12);
+      expect(html.match(/class="kit-move-key"/g)).toHaveLength(2);
+      expect(html).toContain('data-key="right"');
+      expect(html).toContain('data-key="plant"');
+      expect(html).toContain('data-kind="bed" data-bed="palm"');
+      expect(html).toContain(locale === 'th' ? 'ด่านที่ 2 · ชุบชีวิตโอเอซิส' : 'Level 2 · Bring the oasis back');
+    }
+  });
+  it('renders Level 3 (ck-l3) with 11 stops, a crab and the Torch button, in TH and EN', () => {
+    expect(player.find('ck-l3')?.title.th).toMatch(/ถ้ำปู/);
+    for (const locale of ['en', 'th'] as const) {
+      const props = { slug: 'ck-l3', locale, initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() };
+      const html = renderToStaticMarkup(createElement(player.Player, props as never));
+      expect(html.match(/class="kit-trail-stop"/g)).toHaveLength(11);
+      expect(html).toContain('data-key="torch"');
+      expect(html).toContain('data-kind="crab"');
+      expect(html).toContain(locale === 'th' ? 'ด่านที่ 3 · ถ้ำปู' : 'Level 3 · The crab cave');
+    }
+  });
+  it('records Level 3 evidence matching the seeded ck-l3 row', () => {
+    const row = seed.split(/\r?\n/).find((line) => line.includes("'ck-l3'") && line.startsWith('insert into public.lessons'))!;
+    expect(row).toContain(`'${CAVE_VERSION}'`);
+    expect(row).toContain(`'${JSON.stringify(caveTasks.map((t) => t.id))}'`);
+    const done = levelEvidence(Object.fromEntries(caveTasks.map((t) => [t.id, 3])), 3, null, CAVE_VERSION, caveTasks, 'ck-l3');
+    expect(done.passed).toBe(true);
+    expect(done.lessonId).toBe('ck-l3');
+  });
+  it('records Level 2 evidence with OASIS_VERSION and all 12 ck2-t* check ids matching the seed', () => {
+    const row = seed.split(/\r?\n/).find((line) => line.includes("'ck-l2'") && line.startsWith('insert into public.lessons'))!;
+    expect(row).toContain(`'${OASIS_VERSION}'`);
+    expect(row).toContain(`'${JSON.stringify(oasisTasks.map((t) => t.id))}'`);
+    expect(row).toContain("'grid'");
+    const allOasis = Object.fromEntries(oasisTasks.map((t) => [t.id, 3]));
+    const done = levelEvidence(allOasis, 4, null, OASIS_VERSION, oasisTasks, 'ck-l2');
+    expect(done.passed).toBe(true);
+    expect(done.lessonId).toBe('ck-l2');
+    expect(done.contentVersion).toBe(OASIS_VERSION);
+    expect(done.checks.map((c) => c.id)).toEqual(oasisTasks.map((t) => t.id));
   });
 });

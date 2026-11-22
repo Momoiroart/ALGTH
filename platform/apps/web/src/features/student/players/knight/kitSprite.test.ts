@@ -11,8 +11,8 @@ function webpWidth(path: string): number {
 }
 
 describe('Kit the Knight sprite strips', () => {
-  it.each(['idle', 'walk', 'cheer', 'look-again'] as const)('%s strip width = frames x frame width', (clip) => {
-    expect(webpWidth(`./art/kit-${clip}.webp`)).toBe(kitSpriteMeta.clips[clip].frames * kitSpriteMeta.width);
+  it.each(['idle', 'walk', 'cheer', 'look-again', 'plant', 'torch'] as const)('%s strip width = frames x frame width', (clip) => {
+    expect(webpWidth(`./art/kit-${clip}.webp`)).toBe(kitSpriteMeta.clips[clip]!.frames * kitSpriteMeta.width);
   });
   it('reacts: ready before the first tap, happy on a win or a lit lantern, oops on a bump, else idle', () => {
     expect(kitMood({ won: false, taps: 0, bump: false, cheered: false })).toBe('ready');

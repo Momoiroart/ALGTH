@@ -34,12 +34,17 @@ export interface LookupRound {
   lockLine?: ReactNode;
 }
 export type LookupSide = 'own' | 'shared';
-export type SpriteClip = 'idle' | 'walk' | 'cheer' | 'look-again';
+export type SpriteClip = 'idle' | 'walk' | 'cheer' | 'look-again' | 'plant' | 'torch';
 export interface SpriteSheet {
   /** One strip per clip, frames side by side. */
-  urls: Record<SpriteClip, string>;
+  urls: Partial<Record<SpriteClip, string>> & Record<'idle' | 'walk' | 'cheer' | 'look-again', string>;
   /** pong-sprites.json: frame size, frames per clip, frames per second. */
-  meta: { fps: number; width: number; height: number; clips: Record<SpriteClip, { frames: number }> };
+  meta: {
+    fps: number;
+    width: number;
+    height: number;
+    clips: Partial<Record<SpriteClip, { frames: number }>> & Record<'idle' | 'walk' | 'cheer' | 'look-again', { frames: number }>;
+  };
 }
 export interface LookupCopy {
   /** The game's name for a screen reader and its title chip ("Logbook first"). */
@@ -126,15 +131,17 @@ export function lookedIn(card: LookupSide, phase: LookupPhase, side: LookupSide)
 
 /** Pong's sprite strip, one clip at a time (also the knight on the Coding Knight board). */
 export function Pong({ sprite, clip, face }: { sprite: SpriteSheet; clip: SpriteClip; face: 'left' | 'right' }) {
-  const frames = sprite.meta.clips[clip].frames;
+  const activeClip = sprite.urls[clip] && sprite.meta.clips[clip] ? clip : 'idle';
+  const frames = sprite.meta.clips[activeClip]?.frames ?? 1;
+  const url = sprite.urls[activeClip] ?? sprite.urls.idle;
   const style = {
-    backgroundImage: `url(${sprite.urls[clip]})`,
+    backgroundImage: `url(${url})`,
     aspectRatio: `${sprite.meta.width} / ${sprite.meta.height}`,
     '--aspect': sprite.meta.width / sprite.meta.height,
     '--frames': frames,
     '--clip-time': `${Math.round((frames / sprite.meta.fps) * 1000)}ms`,
   } as CSSProperties;
-  return <span className="kit-game-pong" data-clip={clip} data-face={face} data-still={frames < 2 ? '' : undefined} style={style} />;
+  return <span className="kit-game-pong" data-clip={activeClip} data-face={face} data-still={frames < 2 ? '' : undefined} style={style} />;
 }
 
 /** The lookup game. It sits in the stage canvas (240-340 px high) and fills it. */

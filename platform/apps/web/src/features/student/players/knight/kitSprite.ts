@@ -7,6 +7,8 @@ import idle from './art/kit-idle.webp';
 import walk from './art/kit-walk.webp';
 import cheer from './art/kit-cheer.webp';
 import lookAgain from './art/kit-look-again.webp';
+import plant from './art/kit-plant.webp';
+import torch from './art/kit-torch.webp';
 import faceIdle from './art/kit-face-idle.webp';
 import faceHappy from './art/kit-face-happy.webp';
 import faceOops from './art/kit-face-oops.webp';
@@ -15,9 +17,19 @@ import faceReady from './art/kit-face-ready.webp';
 /** Frame table from pack_kit_sprites.py (kitSprite.test.ts checks it against each strip's real width). */
 export const kitSpriteMeta: SpriteSheet['meta'] = {
   fps: 12, width: 222, height: 312,
-  clips: { idle: { frames: 24 }, walk: { frames: 12 }, cheer: { frames: 24 }, 'look-again': { frames: 24 } },
+  clips: {
+    idle: { frames: 24 },
+    walk: { frames: 12 },
+    cheer: { frames: 24 },
+    'look-again': { frames: 24 },
+    plant: { frames: 24 },
+    torch: { frames: 24 },
+  },
 };
-export const kitSprite: SpriteSheet = { urls: { idle, walk, cheer, 'look-again': lookAgain }, meta: kitSpriteMeta };
+export const kitSprite: SpriteSheet = {
+  urls: { idle, walk, cheer, 'look-again': lookAgain, plant, torch },
+  meta: kitSpriteMeta,
+};
 
 export type KitMood = 'idle' | 'happy' | 'oops' | 'ready';
 export const kitFaces: Record<KitMood, string> = { idle: faceIdle, happy: faceHappy, oops: faceOops, ready: faceReady };

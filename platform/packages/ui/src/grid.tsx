@@ -6,13 +6,24 @@ import type { CSSProperties, ReactNode } from 'react';
 import './grid.css';
 
 export interface GridCell {
-  kind: 'sand' | 'lantern' | 'rock' | 'gap' | 'flag';
+  kind: 'sand' | 'lantern' | 'rock' | 'gap' | 'flag' | 'bed' | 'crab' | 'pit';
+  /** Level 3: a crab the torch has scared away (it scuttles off; the tile is open). */
+  scared?: boolean;
   /** A lantern that is lit. */
   lit?: boolean;
   /** A path tile that has just appeared (a lit lantern showed it): it glows once. */
   fresh?: boolean;
+  /** Level 2: Seed bed variant (palm, flower, or well). */
+  bedKind?: 'palm' | 'flower' | 'well';
+  /** Level 2: Whether this seed bed has sprouted/bloomed/filled. */
+  planted?: boolean;
+  /** Transient visual growth beat: seed → sprout → final plant. */
+  growth?: 'seed' | 'sprout' | 'grown';
 }
+export interface GridEffect { kind: 'seed' | 'water' | 'torch' | 'pit'; at: { x: number; y: number }; beat: number }
 export interface GridBoardProps {
+  /** One-shot effect tied to the acted-on tile, not the middle of the scene. */
+  effect?: GridEffect;
   /** Rows of cells, top first. */
   cells: GridCell[][];
   /** Where the knight stands (column, row). */
@@ -20,7 +31,11 @@ export interface GridBoardProps {
   /** The knight (e.g. Pong's sprite), drawn on its tile; it slides between tiles. */
   knight: ReactNode;
   /** Pictures for the tiles that have one. */
-  art: { lantern: string; flag: string; rock: string };
+  art: {
+    lantern?: string; flag?: string; rock?: string;
+    palm?: string; flower?: string; well?: string; seed?: string;
+    crab?: string; pit?: string;
+  };
   /** The board's name and a one-line reading of it for a screen reader ("Pong is on row 3, column 4; 1 of 2 lanterns lit"). */
   label: string;
   reading: string;
@@ -29,37 +44,52 @@ export interface GridBoardProps {
   beat?: number;
 }
 
-export function GridBoard({ cells, at, knight, art, label, reading, mood, beat }: GridBoardProps) {
+export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, effect }: GridBoardProps) {
   const height = cells.length; const width = cells[0]?.length ?? 0;
   return <div className="kit-grid-room"><div className="kit-grid" role="img" aria-label={`${label}. ${reading}`} data-mood={mood}
     style={{ '--cols': width, '--rows': height } as CSSProperties}>
     <div className="kit-grid-tiles" aria-hidden="true">
-      {cells.flatMap((row, y) => row.map((cell, x) => <span key={`${x}-${y}`} className="kit-grid-tile" data-kind={cell.kind} data-lit={cell.lit ? '' : undefined} data-fresh={cell.fresh ? '' : undefined}>
-        {cell.kind === 'lantern' && <img src={art.lantern} alt="" draggable={false} />}
-        {cell.kind === 'flag' && <img src={art.flag} alt="" draggable={false} />}
-        {cell.kind === 'rock' && <img src={art.rock} alt="" draggable={false} />}
+      {cells.flatMap((row, y) => row.map((cell, x) => <span key={`${x}-${y}`} className="kit-grid-tile" data-kind={cell.kind}
+        data-lit={cell.lit ? '' : undefined} data-fresh={cell.fresh ? '' : undefined}
+        data-scared={cell.scared ? '' : undefined} data-bed={cell.bedKind} data-planted={cell.planted ? '' : undefined} data-growth={cell.growth}>
+        {cell.kind === 'lantern' && art.lantern && <img src={art.lantern} alt="" draggable={false} />}
+        {cell.kind === 'flag' && art.flag && <img src={art.flag} alt="" draggable={false} />}
+        {cell.kind === 'rock' && art.rock && <img src={art.rock} alt="" draggable={false} />}
+        {cell.kind === 'bed' && (!cell.planted || cell.growth === 'sprout') && art.seed && <img className={cell.growth === 'sprout' ? 'kit-bed-sprout' : undefined} src={art.seed} alt="" draggable={false} />}
+        {cell.kind === 'bed' && cell.planted && cell.growth !== 'sprout' && cell.bedKind === 'palm' && art.palm && <img src={art.palm} alt="" draggable={false} />}
+        {cell.kind === 'bed' && cell.planted && cell.growth !== 'sprout' && cell.bedKind === 'flower' && art.flower && <img src={art.flower} alt="" draggable={false} />}
+        {cell.kind === 'bed' && cell.planted && cell.growth !== 'sprout' && cell.bedKind === 'well' && art.well && <img src={art.well} alt="" draggable={false} />}
+        {cell.kind === 'crab' && art.crab && <img src={art.crab} alt="" draggable={false} />}
+        {cell.kind === 'pit' && art.pit && <img src={art.pit} alt="" draggable={false} />}
       </span>))}
     </div>
+    {effect && <span key={`effect-${effect.beat}`} className="kit-grid-effect" data-effect={effect.kind}
+      data-effect-x={effect.at.x} data-effect-y={effect.at.y} aria-hidden="true"
+      style={{ '--x': effect.at.x, '--y': effect.at.y } as CSSProperties} />}
     <span key={mood === 'bump' ? `bump-${beat}` : 'knight'} className="kit-grid-knight" aria-hidden="true"
       data-mood={mood} style={{ '--x': at.x, '--y': at.y } as CSSProperties}>{knight}</span>
   </div></div>;
 }
 
-export type MoveKey = 'left' | 'right' | 'up' | 'down' | 'light';
+export type MoveKey = 'left' | 'right' | 'up' | 'down' | 'light' | 'plant' | 'torch';
 export interface MoveDockProps {
   /** Each button's name (read out and shown as its tooltip) and icon. */
-  keys: Record<MoveKey, { name: string; icon: ReactNode }>;
+  keys: Partial<Record<MoveKey, { name: string; icon: ReactNode }>>;
   onTap: (key: MoveKey) => void;
   disabled?: boolean;
-  /** The buttons to show, in the dock's order (a stage that gives only some). All five by default. */
+  /** The buttons to show, in the dock's order (a stage that gives only some). All by default. */
   show?: readonly MoveKey[];
 }
-/** ← → ↑ ↓ and the lightning button, 56 px each (learners' targets are 48 px or more). */
+/** ← → ↑ ↓, lightning and plant action buttons, 56 px each (learners' targets are 48 px or more). */
 export function MoveDock({ keys, onTap, disabled, show }: MoveDockProps) {
-  const order = (['left', 'up', 'down', 'right', 'light'] as MoveKey[]).filter((k) => !show || show.includes(k));
+  const order = (['left', 'up', 'down', 'right', 'light', 'plant', 'torch'] as MoveKey[]).filter((k) => keys[k] && (!show || show.includes(k)));
   return <div className="kit-move-dock" role="group">
-    {order.map((k) => <button key={k} type="button" className="kit-move-key" data-key={k} aria-label={keys[k].name} title={keys[k].name}
-      disabled={disabled} onClick={() => onTap(k)}>{keys[k].icon}{k === 'light' && <span className="kit-move-action-word">{keys[k].name}</span>}</button>)}
+    {order.map((k) => {
+      const item = keys[k];
+      if (!item) return null;
+      return <button key={k} type="button" className="kit-move-key" data-key={k} aria-label={item.name} title={item.name}
+        disabled={disabled} onClick={() => onTap(k)}>{item.icon}{(k === 'light' || k === 'plant' || k === 'torch') && <span className="kit-move-action-word">{item.name}</span>}</button>;
+    })}
   </div>;
 }
 

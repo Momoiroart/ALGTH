@@ -6,7 +6,7 @@ import './gameZone.css';
 export interface GameZoneProps {
   children: ReactNode;
   dock: ReactNode;
-  theme?: 'desert' | 'frost' | 'star' | 'custom';
+  theme?: 'desert' | 'frost' | 'star' | 'cave' | 'custom';
   background?: ReactNode;
   label: string;
   companion?: ReactNode;
@@ -15,8 +15,10 @@ export interface GameZoneProps {
   motion?: GsapLike | null;
   /** Shown over the board (e.g. "Stage clear" + Next / Play again). The dock stays mounted and the same size. */
   overlay?: ReactNode;
+  /** Whole oasis blooms only after its beds and well are all complete. */
+  bloom?: boolean;
 }
-export function GameZone({ children, dock, theme = 'desert', background, label, companion, position, motion, overlay }: GameZoneProps) {
+export function GameZone({ children, dock, theme = 'desert', background, label, companion, position, motion, overlay, bloom }: GameZoneProps) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const layers = root.current?.querySelectorAll<SVGElement>('[data-depth]');
@@ -31,7 +33,7 @@ export function GameZone({ children, dock, theme = 'desert', background, label, 
     });
     return () => layers.forEach(layer => motion.killTweensOf(layer));
   }, [motion, position?.x, position?.y]);
-  return <div ref={root} className="kit-gamezone" role="region" aria-label={label} data-world={theme}>
+  return <div ref={root} className="kit-gamezone" role="region" aria-label={label} data-world={theme} data-bloom={bloom ? '' : undefined}>
     <div className="kit-gamezone-scene">
       {background ?? <Landscape theme={theme}/>}
       <div className="kit-gamezone-board-slot">{children}</div>
@@ -57,8 +59,10 @@ function Landscape({ theme }: { theme: NonNullable<GameZoneProps['theme']> }) {
     </g>
     <g data-depth="18">
       <path d="M-40 330 Q130 170 315 307 T670 275 T1040 310 V650 H-40Z" className="gz-far"/>
-      <path d="M650 280 V190 h18 v-24 h20 v24 h22 v-24 h20 v24 h18 v90 M666 190 v-55 h14 v-18 h13 v18 h13 v55" className="gz-tower"/>
-      <path d="M680 282 v-37 a13 13 0 0 1 26 0 v37" className="gz-door"/>
+      {theme === 'cave'
+        ? <path d="M0 290 L42 220 72 290 140 184 192 290 250 232 305 290 392 158 455 290 525 212 604 290 690 168 745 290 808 206 866 290 932 174 1000 285 V650 H0Z" className="gz-tower"/>
+        : <><path d="M650 280 V190 h18 v-24 h20 v24 h22 v-24 h20 v24 h18 v90 M666 190 v-55 h14 v-18 h13 v18 h13 v55" className="gz-tower"/><path d="M680 282 v-37 a13 13 0 0 1 26 0 v37" className="gz-door"/></>}
+      {theme === 'cave' && <path d="M42 0 L70 104 92 0 M240 0 L267 140 293 0 M505 0 L532 96 555 0 M780 0 L808 132 834 0" className="gz-tower"/>}
       {theme === 'frost' && <path d="M-20 290 L135 98 280 290 500 130 730 320 870 100 1040 325 V600 H-20Z" className="gz-peaks"/>}
     </g>
     <g data-depth="28">
