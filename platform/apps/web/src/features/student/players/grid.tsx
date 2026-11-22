@@ -10,6 +10,7 @@ import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Flame, RotateCcw, Sprout, Za
 import { FaceCard, GameZone, GridBoard, MoveDock, Pong, TaskTrail } from '@algorithmics/ui';
 import type { GridCell, MoveKey, SpriteClip, TrailStop } from '@algorithmics/ui';
 import { cue, isCalm, loadMotion } from '@algorithmics/course-sdk';
+import { actionCommitAt, actionHoldFor } from './knight/actionFeel';
 import { PONG_PORTRAIT } from '@algorithmics/posn/expedition';
 import { kitFaces, kitMood, kitSprite } from './knight/kitSprite';
 import type { Evidence, PlayerModule, PlayerProps } from '../players';
@@ -141,6 +142,12 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const [attempts, setAttempts] = useState(initialAttempts);
   const [saving, setSaving] = useState<'idle' | 'busy' | 'failed' | 'done'>(initialCompleted ? 'done' : 'idle');
   const clipTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  // A plant or torch changes the world at the contact frame, not at the tap, so the shown board lags the rules.
+  const [shown, setShown] = useState<State>(() => startState(board));
+  const commitTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(commitTimer.current), []);
+  /** How long Kit stays shown on a pit tile before he climbs back to the start (the kit-pit-fall beat). */
+  const PIT_FALL = 450;
   const stageRef = useRef<HTMLDivElement>(null);
   const [motion, setMotion] = useState<Awaited<ReturnType<typeof loadMotion>>>(null);
   useEffect(() => { let live = true; void loadMotion().then(gsap => { if (live) setMotion(gsap); }); return () => { live = false; }; }, []);
@@ -157,7 +164,9 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
 
   const open = useCallback((i: number) => {
     const next = tasks[i];
-    setIndex(i); setState(startState(readBoard(next))); setLine({ text: t.say.start, mood: 'idle' }); setMood(undefined); setClip('idle'); setFacing('right');
+    const fresh = startState(readBoard(next));
+    clearTimeout(commitTimer.current);
+    setIndex(i); setState(fresh); setShown(fresh); setLine({ text: t.say.start, mood: 'idle' }); setMood(undefined); setClip('idle'); setFacing('right');
     // On a phone the Next stage button is under the board: bring the new board back into view (self-score 390/375/360).
     const stage = stageRef.current;
     if (stage && stage.getBoundingClientRect().top < 0) stage.scrollIntoView({ block: 'start', behavior: isCalm() ? 'auto' : 'smooth' });
@@ -171,6 +180,22 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     const { state: next, outcome } = tap(board, state, what);
     setState(next);
     clearTimeout(clipTimer.current);
+    clearTimeout(commitTimer.current);
+    // The rules move at once (so the next tap is answered straight away); the picture waits for Kit's body.
+    // A pit sends Kit back to the start at once in the rules, but the picture falls where he stepped first.
+    const calm = isCalm();
+    const commitClip: SpriteClip | null = outcome.kind === 'planted' ? 'plant' : outcome.kind === 'scared-crab' ? 'torch' : null;
+    if (outcome.kind === 'pit-trap' && !calm) {
+      // Show Kit on the pit tile he stepped onto, then climb him back to the start after the fall.
+      const step = { left: [-1, 0], right: [1, 0], up: [0, -1], down: [0, 1] }[what as 'left' | 'right' | 'up' | 'down'];
+      setShown({ ...next, at: { x: state.at.x + step[0], y: state.at.y + step[1] } });
+      commitTimer.current = setTimeout(() => setShown(next), PIT_FALL);
+    } else if (commitClip && !calm) {
+      commitTimer.current = setTimeout(() => setShown(next), actionCommitAt(commitClip, calm));
+    } else {
+      // A plain step (or any calm page) shows at once, so the next tap starts from the right place.
+      setShown(next);
+    }
     if (outcome.kind === 'moved' && outcome.won) {
       {
         const got = starsFor(next.taps, task.fewest);
@@ -192,11 +217,11 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     } else if (outcome.kind === 'planted') {
       setMood(undefined); setClip('plant');
       cue(outcome.grew === 'well' ? 'row' : 'seed');
-      clipTimer.current = setTimeout(() => setClip('idle'), 1600);
+      clipTimer.current = setTimeout(() => setClip('idle'), actionHoldFor('plant', isCalm()));
     } else if (outcome.kind === 'scared-crab') {
       setMood(undefined); setClip('torch');
       cue('place');
-      clipTimer.current = setTimeout(() => setClip('idle'), 1500);
+      clipTimer.current = setTimeout(() => setClip('idle'), actionHoldFor('torch', isCalm()));
     } else if (outcome.kind === 'lit') {
       setMood(undefined); setClip('cheer'); cue('point');
       clipTimer.current = setTimeout(() => setClip('idle'), 1800);
@@ -239,8 +264,8 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     // A hidden path tile is nothing until its lantern is lit, then sand that glows once as it appears.
     const kind = board.tile({ x, y });
     if (kind === 'hidden') return board.open({ x, y }, state.lit) ? { kind: 'sand', fresh: true } : { kind: 'gap' };
-    if (kind === 'bed') return { kind: 'bed', bedKind: board.bedKind({ x, y }), planted: state.planted.includes(`${x},${y}`) };
-    if (kind === 'crab') return { kind: 'crab', scared: state.scared.includes(`${x},${y}`) };
+    if (kind === 'bed') return { kind: 'bed', bedKind: board.bedKind({ x, y }), planted: shown.planted.includes(`${x},${y}`) };
+    if (kind === 'crab') return { kind: 'crab', scared: shown.scared.includes(`${x},${y}`) };
     if (kind === 'pit') return { kind: 'pit' };
     return { kind, lit: kind === 'lantern' && state.lit.includes(`${x},${y}`) };
   }));
@@ -289,11 +314,11 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     <div className="ck-main">
       <div ref={stageRef} className="ck-stage-wrap">
         <GameZone label={t.board} theme={cfg.theme ?? 'desert'} dock={dockContent} motion={motion} overlay={winCard}
-          position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
-          <GridBoard cells={cells} at={state.at} art={cfg.art} label={t.board} mood={mood} beat={beat}
-            reading={'crabs' in t ? (t as CaveCopy).reading(state.at.y + 1, state.at.x + 1, state.scared.length, board.crabs.length)
-              : 'beds' in t ? (t as OasisCopy).reading(state.at.y + 1, state.at.x + 1, state.planted.length, board.beds.length)
-              : (t as KnightCopy).reading(state.at.y + 1, state.at.x + 1, state.lit.length, board.lanterns.length)}
+          position={{ x: shown.at.x / Math.max(1, board.width - 1), y: shown.at.y / Math.max(1, board.height - 1) }}>
+          <GridBoard cells={cells} at={shown.at} art={cfg.art} label={t.board} mood={mood} beat={beat}
+            reading={'crabs' in t ? (t as CaveCopy).reading(shown.at.y + 1, shown.at.x + 1, shown.scared.length, board.crabs.length)
+              : 'beds' in t ? (t as OasisCopy).reading(shown.at.y + 1, shown.at.x + 1, shown.planted.length, board.beds.length)
+              : (t as KnightCopy).reading(shown.at.y + 1, shown.at.x + 1, shown.lit.length, board.lanterns.length)}
             knight={<Pong sprite={kitSprite} clip={clip} face={facing} key={`${clip}-${beat}`} />} />
         </GameZone>
       </div>

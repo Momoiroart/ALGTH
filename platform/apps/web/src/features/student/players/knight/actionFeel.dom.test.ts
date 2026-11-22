@@ -1,0 +1,92 @@
+// The action the child sees must land when Kit's body does. Pressing Plant changes the bed at the kneeling frame
+// (actionCommitAt), not at the tap; the strip plays out its full length; a second tap during the strip replaces it
+// rather than leaving a stale timer to snap Kit back; calm motion changes the world at once.
+import { document as page, resetDom, removeDom, find, reactProps } from '../../../../../../../courses/posn/src/scratch-dom.test-helper';
+import { act, createElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { player } from '../grid';
+import { actionCommitAt, actionHoldFor } from './actionFeel';
+
+const propsFor = (slug: string) => ({ slug, locale: 'en' as const, initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() });
+let root: Root | undefined;
+const press = async (keyName: string) => {
+  const button = find((el) => el.getAttribute('data-key') === keyName);
+  await act(async () => { reactProps(button).onClick(); });
+};
+const planted = () => find((el) => el.getAttribute('data-kind') === 'bed' && el.getAttribute('data-planted') === '') !== null;
+const clip = () => find((el) => el.getAttribute('class')?.includes('kit-game-pong') ?? false)?.getAttribute('data-clip');
+const boardLabel = () => find((el) => el.getAttribute('class') === 'kit-grid')?.getAttribute('aria-label') ?? '';
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  // The fake page has no styling, and isCalm() reads that as a calm page. Give it one so the strips play.
+  (globalThis as { getComputedStyle?: unknown }).getComputedStyle ??= () => ({});
+});
+afterEach(async () => { await act(async () => root?.unmount()); root = undefined; resetDom(); vi.useRealTimers(); });
+/** Mount, then move the clock by hand. act() flushes React; the clock only moves when this says so. */
+const mount = async (slug = 'ck-l2') => {
+  root = createRoot(page.body.appendChild(page.createElement('div')) as never);
+  await act(async () => { root!.render(createElement(player.Player, propsFor(slug))); });
+};
+const wait = async (ms: number) => { await act(async () => { vi.advanceTimersByTime(ms); }); };
+afterAll(removeDom);
+
+describe('the plant beat lands with the knee', () => {
+  it('keeps the bed bare until the kneeling frame, then plants, and holds the whole strip', async () => {
+    await mount();
+    await press('right'); await press('right');
+    await press('plant');
+    expect(planted()).toBe(false);
+    await wait(actionCommitAt('plant', false) - 1);
+    expect(planted()).toBe(false);
+    await wait(1);
+    expect(planted()).toBe(true);
+    expect(clip()).toBe('plant');
+    await wait(actionHoldFor('plant', false) - actionCommitAt('plant', false) - 1);
+    expect(clip()).toBe('plant');
+    await wait(1);
+    expect(clip()).toBe('idle');
+  });
+
+  it('a tap during the strip replaces it: the old timer never snaps the new clip short', async () => {
+    await mount();
+    await press('right'); await press('right');
+    await press('plant');
+    await wait(actionCommitAt('plant', false) + 100);
+    await press('right');
+    await wait(actionHoldFor('plant', false));
+    expect(clip()).toBe('idle');
+  });
+});
+
+describe('the torch and the pit land with the body', () => {
+  const text = () => page.body.textContent ?? '';
+  const crabGone = () => find((el) => el.getAttribute('data-kind') === 'crab' && el.getAttribute('data-scared') === '') !== null;
+
+  it('keeps the crab until the torch thrusts forward, then it scuttles', async () => {
+    await mount('ck-l3');
+    await press('right');
+    await press('torch');
+    expect(crabGone()).toBe(false);
+    await wait(actionCommitAt('torch', false) - 1);
+    expect(crabGone()).toBe(false);
+    await wait(1);
+    expect(crabGone()).toBe(true);
+  });
+
+  it('falls into the pit where Kit stepped, then climbs back to the start', async () => {
+    await mount('ck-l3');
+    // ck3-t4: P.O..# / #...XF — the pit is two steps right of the start.
+    const stop = find((el) => el.getAttribute('aria-label')?.startsWith('4,') ?? false);
+    await act(async () => { reactProps(stop).onClick(); });
+    await press('right'); await press('right');
+    // The board's screen-reader label names where Kit is shown (the fake page drops CSS variables).
+    expect(text()).toContain('dark pit');
+    expect(boardLabel()).toContain('column 3');
+    await wait(449);
+    expect(boardLabel()).toContain('column 3');
+    await wait(1);
+    expect(boardLabel()).toContain('column 1');
+  });
+});
