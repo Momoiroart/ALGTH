@@ -372,7 +372,9 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
           <figure className="ck-kit"><img className="ck-kit-face" data-mood={kitNow} src={kitFaces[kitNow]} alt="" width={64} height={64} /><figcaption className="ck-kit-name">{t.kitName}</figcaption></figure>
           <p className="ck-chip">{t.taskOf(index + 1, tasks.length)}</p>
         </div>
-        <h2 id="ck-task-title" className="ck-idea">{task.idea[locale]}</h2>
+        <h2 id="ck-task-title" className="ck-idea">{'taskComplete' in t && shown.planted.length > 0
+          ? shown.planted.length === board.beds.length ? t.taskComplete : t.taskNext(board.beds.length - shown.planted.length)
+          : task.idea[locale]}</h2>
         <ul className="ck-meters">
           {board.lanterns.length > 0 && 'lanterns' in t && <li>{(t as KnightCopy | CaveCopy).lanterns(shown.lit.length, board.lanterns.length)}</li>}
           {board.beds.length > 0 && 'beds' in t && <li>{(t as OasisCopy).beds(shown.planted.length, board.beds.length)}</li>}

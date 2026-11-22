@@ -14,6 +14,8 @@ export interface OasisCopy {
   parts: { do: string; have: string; done: string; check: string; learn: string };
   partText: { done: string; check: string; learn: string };
   have: (keys: string[], plant: boolean) => string;
+  taskComplete: string;
+  taskNext: (left: number) => string;
   keys: { left: string; right: string; up: string; down: string; plant: string };
   board: string;
   reading: (row: number, col: number, planted: number, total: number) => string;
@@ -60,6 +62,8 @@ export const oasisCopy: Record<Locale, OasisCopy> = {
       learn: 'To visit every goal on the way to the flag: order and path planning.',
     },
     have: (keys, plant) => `${keys.join(', ')}. Each tap is one step${plant ? '; the sprout button plants seeds and fills the well' : ''}.`,
+    taskComplete: 'All gardens are planted. Walk to the purple flag!',
+    taskNext: (left) => `Keep planting: ${left} ${left === 1 ? 'garden' : 'gardens'} left.`,
     keys: { left: 'Move left', right: 'Move right', up: 'Move up', down: 'Move down', plant: 'Plant' },
     board: 'The oasis board',
     reading: (row, col, planted, total) => `Kit is on row ${row}, column ${col}. ${planted} of ${total} seed beds planted.`,
@@ -108,6 +112,8 @@ export const oasisCopy: Record<Locale, OasisCopy> = {
       learn: 'การวางแผนเส้นทางเพื่อแวะจุดสำคัญทุกจุดก่อนไปถึงเป้าหมาย',
     },
     have: (keys, plant) => `${keys.join(', ')} กดหนึ่งครั้งคือเดินหนึ่งช่อง${plant ? ' ปุ่มต้นกล้าใช้ปลูกพืชและเติมน้ำในบ่อ' : ''}`,
+    taskComplete: 'ปลูกครบทุกแปลงแล้ว เดินไปที่ธงสีม่วงได้เลยนะ',
+    taskNext: (left) => `ปลูกต่ออีก ${left} แปลงนะ`,
     keys: { left: 'เดินซ้าย', right: 'เดินขวา', up: 'เดินขึ้น', down: 'เดินลง', plant: 'ปลูก' },
     board: 'กระดานโอเอซิส',
     reading: (row, col, planted, total) => `${kitTh}อยู่แถวที่ ${row} ช่องที่ ${col} ปลูกแล้ว ${planted} จาก ${total} แปลง`,

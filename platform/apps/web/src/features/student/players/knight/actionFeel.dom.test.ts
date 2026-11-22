@@ -20,6 +20,7 @@ const clip = () => find((el) => el.getAttribute('class')?.includes('kit-game-pon
 const boardLabel = () => find((el) => el.getAttribute('class') === 'kit-grid')?.getAttribute('aria-label') ?? '';
 const meterText = () => find((el) => el.getAttribute('class') === 'ck-meters')?.textContent ?? '';
 const faceLine = () => find((el) => el.getAttribute('class') === 'kit-face-line')?.textContent ?? '';
+const taskHeading = () => find((el) => el.getAttribute('class') === 'ck-idea')?.textContent ?? '';
 const effect = () => find((el) => el.getAttribute('class') === 'kit-grid-effect');
 
 beforeEach(() => {
@@ -27,7 +28,12 @@ beforeEach(() => {
   // The fake page has no styling, and isCalm() reads that as a calm page. Give it one so the strips play.
   (globalThis as { getComputedStyle?: unknown }).getComputedStyle ??= () => ({});
 });
-afterEach(async () => { await act(async () => root?.unmount()); root = undefined; resetDom(); vi.useRealTimers(); });
+afterEach(async () => {
+  await act(async () => root?.unmount());
+  root = undefined;
+  delete (page.documentElement as unknown as { dataset?: Record<string, string> }).dataset;
+  resetDom(); vi.useRealTimers();
+});
 /** Mount, then move the clock by hand. act() flushes React; the clock only moves when this says so. */
 const mount = async (slug = 'ck-l2') => {
   root = createRoot(page.body.appendChild(page.createElement('div')) as never);
@@ -47,6 +53,8 @@ describe('the plant beat lands with the knee', () => {
     await wait(1);
     expect(meterText()).toContain('Gardens 1/1');
     expect(faceLine()).toContain('A tall palm sprouted!');
+    expect(taskHeading()).not.toContain('press Plant');
+    expect(taskHeading()).toContain('flag');
   });
   it('keeps the bed bare until the kneeling frame, then plants, and holds the whole strip', async () => {
     await mount();
@@ -85,6 +93,15 @@ describe('the plant beat lands with the knee', () => {
     expect(oasisBloom({ beds: 4, planted: 3, well: false })).toBe(false);
     expect(oasisBloom({ beds: 4, planted: 4, well: true })).toBe(true);
   });
+  it('completes the plant state immediately on a calm page', async () => {
+    Object.assign(page.documentElement as unknown as { dataset: Record<string, string> }, { dataset: { motion: 'calm' } });
+    await mount(); await press('right'); await press('right'); await press('plant');
+    expect(planted()).toBe(true);
+    expect(meterText()).toContain('Gardens 1/1');
+    expect(taskHeading()).toContain('purple flag');
+    expect(faceLine()).toContain('A tall palm sprouted!');
+  });
+
   it('a tap during the strip replaces it: the old timer never snaps the new clip short', async () => {
     await mount();
     await press('right'); await press('right');
