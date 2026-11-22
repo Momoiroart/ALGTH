@@ -6,7 +6,7 @@ import './gameZone.css';
 export interface GameZoneProps {
   children: ReactNode;
   dock: ReactNode;
-  theme?: 'desert' | 'frost' | 'star' | 'custom';
+  theme?: 'desert' | 'frost' | 'star' | 'cave' | 'custom';
   background?: ReactNode;
   label: string;
   companion?: ReactNode;

@@ -38,6 +38,7 @@ interface LessonConfig {
   title: Record<'en' | 'th', string>;
   tasks: readonly TaskTask[];
   copy: Record<'en' | 'th', AnyCopy>;
+  theme?: 'desert' | 'frost' | 'star' | 'cave';
   art: { lantern?: string; flag: string; rock: string; seed?: string; palm?: string; flower?: string; well?: string; crab?: string; pit?: string };
 }
 type AnyCopy = KnightCopy | OasisCopy | CaveCopy;
@@ -50,6 +51,7 @@ const LESSONS: Record<string, LessonConfig> = {
     title: { en: 'Coding Knight · Level 1', th: 'อัศวินนักโค้ด · ด่านที่ 1' },
     tasks: knightTasks,
     copy: knightCopy,
+    theme: 'desert',
     art: { lantern: lanternArt, flag: flagArt, rock: rockArt },
   },
   'ck-l2': {
@@ -58,6 +60,7 @@ const LESSONS: Record<string, LessonConfig> = {
     title: { en: 'Coding Knight · Level 2 · Bring the oasis back', th: 'อัศวินนักโค้ด · ด่านที่ 2 · ชุบชีวิตโอเอซิส' },
     tasks: oasisTasks,
     copy: oasisCopy,
+    theme: 'desert',
     art: { flag: flagArt, rock: rockArt, seed: seedArt, palm: palmArt, flower: flowerArt, well: wellArt },
   },
   'ck-l3': {
@@ -66,6 +69,7 @@ const LESSONS: Record<string, LessonConfig> = {
     title: { en: 'Coding Knight · Level 3 · The crab cave', th: 'อัศวินนักโค้ด · ด่านที่ 3 · ถ้ำปู' },
     tasks: caveTasks,
     copy: caveCopy,
+    theme: 'cave',
     art: { lantern: lanternArt, flag: flagArt, rock: rockArt, crab: crabArt, pit: pitArt },
   },
 };
@@ -180,12 +184,24 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       }
     }
     const say = sayFor(outcome, t);
-    if (outcome.kind === 'blocked' || outcome.kind === 'no-lantern' || outcome.kind === 'already-lit' || outcome.kind === 'no-bed' || outcome.kind === 'already-planted' || outcome.kind === 'well-early' || outcome.kind === 'no-crab' || outcome.kind === 'pit-trap') {
+    if (outcome.kind === 'pit-trap') {
       setMood('bump'); setBeat((b) => b + 1); setClip('look-again'); cue('look');
-    } else if (outcome.kind === 'lit' || outcome.kind === 'planted' || outcome.kind === 'scared-crab') {
-      setMood(undefined); setClip('cheer'); cue('right');
+      clipTimer.current = setTimeout(() => { setMood(undefined); setClip('idle'); }, 700);
+    } else if (outcome.kind === 'blocked' || outcome.kind === 'no-lantern' || outcome.kind === 'already-lit' || outcome.kind === 'no-bed' || outcome.kind === 'already-planted' || outcome.kind === 'well-early' || outcome.kind === 'no-crab') {
+      setMood('bump'); setBeat((b) => b + 1); setClip('look-again'); cue('look');
+    } else if (outcome.kind === 'planted') {
+      setMood(undefined); setClip('plant');
+      cue(outcome.grew === 'well' ? 'row' : 'seed');
+      clipTimer.current = setTimeout(() => setClip('idle'), 1600);
+    } else if (outcome.kind === 'scared-crab') {
+      setMood(undefined); setClip('torch');
+      cue('place');
+      clipTimer.current = setTimeout(() => setClip('idle'), 1500);
+    } else if (outcome.kind === 'lit') {
+      setMood(undefined); setClip('cheer'); cue('point');
+      clipTimer.current = setTimeout(() => setClip('idle'), 1800);
     } else {
-      setMood(undefined); setClip('walk'); cue('tap');
+      setMood(undefined); setClip('walk'); cue('step');
       clipTimer.current = setTimeout(() => setClip('idle'), 260);
     }
     if (say) setLine({ text: say, mood: (outcome.kind === 'lit' || outcome.kind === 'planted' || outcome.kind === 'scared-crab') ? 'right' : 'look' });
@@ -272,7 +288,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     </header>
     <div className="ck-main">
       <div ref={stageRef} className="ck-stage-wrap">
-        <GameZone label={t.board} theme="desert" dock={dockContent} motion={motion} overlay={winCard}
+        <GameZone label={t.board} theme={cfg.theme ?? 'desert'} dock={dockContent} motion={motion} overlay={winCard}
           position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
           <GridBoard cells={cells} at={state.at} art={cfg.art} label={t.board} mood={mood} beat={beat}
             reading={'crabs' in t ? (t as CaveCopy).reading(state.at.y + 1, state.at.x + 1, state.scared.length, board.crabs.length)
