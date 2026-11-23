@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Flame, RotateCcw, Sprout, Zap } from 'lucide-react';
-import { FaceCard, GameZone, GridBoard, MoveDock, Pong, TaskTrail } from '@algorithmics/ui';
+import { FaceCard, GameZone, GridBoard, MoveDock, Pong, ProgramStrip, TaskTrail } from '@algorithmics/ui';
 import type { GridCell, MoveKey, SpriteClip, TrailStop } from '@algorithmics/ui';
 import { cue, isCalm, loadMotion } from '@algorithmics/course-sdk';
 import { actionCommitAt, actionHoldFor } from './knight/actionFeel';
@@ -22,6 +22,11 @@ import { OASIS_VERSION, oasisTasks } from './knight/tasks-oasis';
 import { oasisCopy, type OasisCopy } from './knight/copy-oasis';
 import { CAVE_VERSION, caveTasks } from './knight/tasks-cave';
 import { caveCopy, type CaveCopy } from './knight/copy-cave';
+import { planCopy, type PlanCopy } from './knight/copy-plan';
+import { PLAN_VERSION, planTasks, type PlanTask } from './knight/tasks-plan';
+import { guardianCopy } from './knight/copy-guardians';
+import { GUARDIAN_VERSION, guardianTasks } from './knight/tasks-guardians';
+import crateArt from './knight/art/crate.webp';
 import { oasisBloom } from './knight/growth';
 import crabArt from './knight/art/crab.webp';
 import pitArt from './knight/art/pit.webp';
@@ -40,11 +45,13 @@ interface LessonConfig {
   title: Record<'en' | 'th', string>;
   tasks: readonly TaskTask[];
   copy: Record<'en' | 'th', AnyCopy>;
-  theme?: 'desert' | 'frost' | 'star' | 'cave';
-  art: { lantern?: string; flag: string; rock: string; seed?: string; palm?: string; flower?: string; well?: string; crab?: string; pit?: string };
+  theme: 'desert' | 'frost' | 'star';
+  obstacle?: 'cave';
+  art: { lantern?: string; flag: string; rock: string; seed?: string; palm?: string; flower?: string; well?: string; crab?: string; pit?: string; crate?: string; guardian?: string; rubble?: string };
 }
-type AnyCopy = KnightCopy | OasisCopy | CaveCopy;
-type TaskTask = Task & { idea: { en: string; th: string }; fewest: number };
+type AnyCopy = KnightCopy | OasisCopy | CaveCopy | PlanCopy;
+type TaskTask = Task & { idea: { en: string; th: string }; fewest: number; solution?: readonly Tap[] };
+const icon = (node: typeof ArrowLeft) => { const Icon = node; return <Icon aria-hidden strokeWidth={2.25} />; };
 
 const LESSONS: Record<string, LessonConfig> = {
   'ck-l1': {
@@ -71,8 +78,29 @@ const LESSONS: Record<string, LessonConfig> = {
     title: { en: 'Coding Knight · Level 3 · The crab cave', th: 'อัศวินนักโค้ด · ด่านที่ 3 · ถ้ำปู' },
     tasks: caveTasks,
     copy: caveCopy,
-    theme: 'cave',
+    theme: 'desert',
+    obstacle: 'cave',
     art: { lantern: lanternArt, flag: flagArt, rock: rockArt, crab: crabArt, pit: pitArt },
+  },
+  'ck-l4': {
+    slug: 'ck-l4',
+    version: PLAN_VERSION,
+    title: { en: 'Coding Knight · Level 4 · Plan then go', th: 'อัศวินนักโค้ด · ด่านที่ 4 · วางแผนแล้วลุย' },
+    tasks: planTasks,
+    copy: planCopy,
+    theme: 'desert',
+    obstacle: 'cave',
+    art: { flag: flagArt, rock: rockArt, crate: crateArt },
+  },
+  'ck-l5': {
+    slug: 'ck-l5',
+    version: GUARDIAN_VERSION,
+    title: { en: 'Coding Knight · Level 5 · Stone guardians', th: 'อัศวินนักโค้ด · ด่านที่ 5 · ผู้พิทักษ์หิน' },
+    tasks: guardianTasks,
+    copy: guardianCopy,
+    theme: 'desert',
+    obstacle: 'cave',
+    art: { flag: flagArt, rock: rockArt, crate: crateArt },
   },
 };
 const DEFAULT_LESSON = LESSONS['ck-l1']!;
@@ -124,6 +152,22 @@ function sayFor(outcome: Outcome, t: AnyCopy): string | null {
     default: return null;
   }
 }
+
+type PlanTap = 'left' | 'right' | 'up' | 'down' | 'push' | 'sword';
+type PlanDraft = { version: 1; complete: string[]; queue: PlanTap[] };
+const PLAN_TAPS: readonly PlanTap[] = ['left', 'right', 'up', 'down', 'push', 'sword'];
+function readPlanDraft(raw: string, tasks: readonly PlanTask[]): PlanDraft {
+  try {
+    const parsed = JSON.parse(raw) as PlanDraft;
+    if (parsed.version !== 1 || !Array.isArray(parsed.complete) || !Array.isArray(parsed.queue)) return { version: 1, complete: [], queue: [] };
+    return {
+      version: 1,
+      complete: parsed.complete.filter((id): id is string => typeof id === 'string' && tasks.some(task => task.id === id)),
+      queue: parsed.queue.filter((tap): tap is PlanTap => PLAN_TAPS.includes(tap as PlanTap)),
+    };
+  } catch { return { version: 1, complete: [], queue: [] }; }
+}
+const writePlanDraft = (draft: PlanDraft) => JSON.stringify(draft);
 
 function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCompleted, initialPrediction, onProgress, onRun, onComplete }: PlayerProps) {
   const cfg = LESSONS[slug] ?? DEFAULT_LESSON;
@@ -311,16 +355,18 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     }
     if (kind === 'crab') return { kind: 'crab', scared: shown.scared.includes(`${x},${y}`) };
     if (kind === 'pit') return { kind: 'pit' };
+    if (kind === 'guardian') return state.clearedGuardians.includes(`${x},${y}`) ? { kind: 'rubble', guardianState: 'rubble' } : { kind: 'guardian', guardianState: 'intact' };
     return { kind, lit: kind === 'lantern' && state.lit.includes(`${x},${y}`) };
   }));
   const stops: TrailStop[] = tasks.map((x, i) => ({ id: x.id, label: String(i + 1), stars: stars[x.id], state: stopState(stars, i, index, tasks) }));
-  const icon = (node: typeof ArrowLeft) => { const Icon = node; return <Icon aria-hidden strokeWidth={2.25} />; };
   const dockKeys: Record<MoveKey, { name: string; icon: ReactNode }> = {
     left: { name: t.keys.left, icon: icon(ArrowLeft) }, right: { name: t.keys.right, icon: icon(ArrowRight) },
     up: { name: t.keys.up, icon: icon(ArrowUp) }, down: { name: t.keys.down, icon: icon(ArrowDown) },
     light: { name: 'light' in t.keys ? t.keys.light : '', icon: icon(Zap) },
     torch: { name: 'torch' in t.keys ? t.keys.torch : '', icon: icon(Flame) },
     plant: { name: 'plant' in t.keys ? t.keys.plant : '', icon: icon(Sprout) },
+    push: { name: 'push' in t.keys ? t.keys.push : '', icon: 'P' },
+    sword: { name: 'sword' in t.keys ? String(t.keys.sword) : '', icon: '⚔' },
   };
   const last = index === tasks.length - 1;
   const kitNow = kitMood({ won: shown.won, taps: shown.taps, bump: mood === 'bump', cheered: clip === 'cheer' });
@@ -336,7 +382,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const dockContent = (
     <div className="ck-dock-wrap">
       <MoveDock keys={dockKeys} show={board.keys} onTap={play} disabled={state.won} />
-      <p className="ck-keys">{t.keysHint}</p>
+      <p className="ck-keys">{typeof t.keysHint === 'function' ? t.keysHint() : t.keysHint}</p>
     </div>
   );
   const winCard = state.won ? (
@@ -354,11 +400,12 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     <header className="ck-head">
       <p className="ck-level">{t.level}</p>
       <TaskTrail stops={stops} label={t.trail} stateName={(s) => t.stopState(s.state, s.stars)}
+        previousLabel={'trailPrevious' in t ? t.trailPrevious : undefined} nextLabel={'trailNext' in t ? t.trailNext : undefined}
         onPick={(id) => { const i = tasks.findIndex((x) => x.id === id); if (i >= 0) open(i); }} />
     </header>
     <div className="ck-main">
       <div ref={stageRef} className="ck-stage-wrap">
-        <GameZone label={t.board} theme={cfg.theme ?? 'desert'} dock={dockContent} motion={motion} overlay={winCard} bloom={bloom}
+        <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} dock={dockContent} motion={motion} overlay={winCard} bloom={bloom}
           position={{ x: shown.at.x / Math.max(1, board.width - 1), y: shown.at.y / Math.max(1, board.height - 1) }}>
           <GridBoard cells={cells} at={shown.at} art={cfg.art} label={t.board} mood={mood} beat={beat} effect={tileEffect}
             reading={'crabs' in t ? (t as CaveCopy).reading(shown.at.y + 1, shown.at.x + 1, shown.scared.length, board.crabs.length)
@@ -400,10 +447,157 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   </section>;
 }
 
+function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, onProgress, onRun, onComplete }: PlayerProps) {
+  const cfg = LESSONS[slug] ?? LESSONS['ck-l4']!;
+  const t = cfg.copy[locale] as PlanCopy;
+  const tasks = slug === 'ck-l5' ? guardianTasks : planTasks;
+  const [draft, setDraft] = useState(() => readPlanDraft(initialCode, tasks));
+  const [index, setIndex] = useState(() => Math.min(readPlanDraft(initialCode, tasks).complete.length, tasks.length - 1));
+  const task = tasks[index];
+  const board = useMemo(() => readBoard(task), [task]);
+  const [state, setState] = useState(() => startState(board));
+  const [queue, setQueue] = useState<PlanTap[]>(draft.queue);
+  const [playing, setPlaying] = useState(false);
+  const [active, setActive] = useState(-1);
+  const [failed, setFailed] = useState(-1);
+  const [line, setLine] = useState(t.say.start);
+  const [clip, setClip] = useState<SpriteClip>('idle');
+  const [facing, setFacing] = useState<'left' | 'right'>('right');
+  const playTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const [saving, setSaving] = useState<'idle' | 'busy' | 'failed' | 'done'>('idle');
+  const [attempts, setAttempts] = useState(initialAttempts);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const mainAfter = useRef<HTMLButtonElement>(null);
+  const [motion, setMotion] = useState<Awaited<ReturnType<typeof loadMotion>>>(null);
+  useEffect(() => { let live = true; void loadMotion().then(gsap => { if (live) setMotion(gsap); }); return () => { live = false; }; }, []);
+  useEffect(() => () => clearTimeout(playTimer.current), []);
+  const stops: TrailStop[] = tasks.map((item, i) => ({ id: item.id, label: String(i + 1), state: i < draft.complete.length ? 'done' : i === index ? 'now' : 'ahead' }));
+  const cells: GridCell[][] = Array.from({ length: board.height }, (_, y) => Array.from({ length: board.width }, (_, x) => {
+    const p = { x, y };
+    const crateHere = !!state.crates[`${x},${y}`];
+    if (crateHere) return { kind: 'crate' };
+    if (board.tile(p) === 'crate') return { kind: 'sand' };
+    if (board.tile(p) === 'gap' && state.filledGaps.includes(`${x},${y}`)) return { kind: 'sand', fresh: true };
+    const kind = board.tile(p);
+    if (kind === 'pit') return { kind: 'pit' };
+    if (kind === 'guardian') return state.clearedGuardians.includes(`${x},${y}`) ? { kind: 'rubble', guardianState: 'rubble' } : { kind: 'guardian', guardianState: 'intact' };
+    return { kind: kind === 'hidden' ? 'gap' : kind };
+  }));
+
+  const persist = (complete: string[], nextQueue: PlanTap[], count: number) => {
+    const code = writePlanDraft({ version: 1, complete, queue: nextQueue });
+    onProgress({ code, attempts: count });
+  };
+  const enqueue = useCallback((tap: MoveKey) => {
+    if (playing || !PLAN_TAPS.includes(tap as PlanTap)) return;
+    const next: PlanTap[] = [...queue, tap as PlanTap];
+    setQueue(next); persist(draft.complete, next, attempts);
+  }, [playing, queue, draft.complete, attempts]);
+  const shortcut = board.keys.includes('sword') ? 'sword' : board.keys.includes('push') ? 'push' : undefined;
+  useEffect(() => {
+    const keys: Record<string, PlanTap> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
+    const onKey = (event: KeyboardEvent) => {
+      const what = event.key === ' ' ? shortcut : keys[event.key];
+      const target = event.target as HTMLElement | null;
+      if (!what || event.altKey || event.ctrlKey || event.metaKey || target?.closest('input,textarea,select,[contenteditable=true],button,a')) return;
+      event.preventDefault(); enqueue(what);
+    };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [enqueue, shortcut]);
+  const remove = (at: number) => {
+    if (playing) return;
+    const next = queue.filter((_, i) => i !== at);
+    setQueue(next); persist(draft.complete, next, attempts);
+  };
+  const clear = () => {
+    if (playing) return;
+    setQueue([]); setFailed(-1); setActive(-1); setLine(t.say.start); persist(draft.complete, [], attempts);
+  };
+  const resetStage = () => {
+    clearTimeout(playTimer.current); setPlaying(false); setQueue([]); setFailed(-1); setActive(-1); setState(startState(board)); setClip('idle'); setLine(t.say.start); setSaving('idle'); persist(draft.complete, [], attempts);
+  };
+  const play = () => {
+    if (!queue.length || playing) return;
+    setPlaying(true); setFailed(-1); setLine(t.say.start);
+    let current = startState(board);
+    const program = [...queue];
+    const count = attempts + 1;
+    setAttempts(count);
+    const runStep = (i: number) => {
+      if (i >= program.length) {
+        setPlaying(false); setActive(-1); setState(current); setQueue([]);
+        if (!current.won) { setLine(t.say.start); persist(draft.complete, [], count); return; }
+        const completed = [...draft.complete, task.id];
+        const best = { ...Object.fromEntries(completed.map(id => [id, 1])), ...Object.fromEntries(draft.complete.map(id => [id, 3])) };
+        const code = writePlanDraft({ version: 1, complete: completed, queue: [] });
+        setDraft({ version: 1, complete: completed, queue: [] });
+        setQueue([]); setLine(t.say.won(starsFor(current.taps, task.fewest), current.taps, task.fewest));
+        onProgress({ code, attempts: count });
+        // Level 4 contains the approved 12-stage arc. Do not complete the lesson from a partial task-plan.
+        if (completed.length === 12 && tasks.length === 12) {
+          const evidence = levelEvidence(best, count, null, cfg.version, tasks, slug);
+          setSaving('busy');
+          void onRun(evidence).then(() => onComplete(evidence)).then(() => setSaving('done')).catch(() => setSaving('failed'));
+        }
+        return;
+      }
+      const what = program[i];
+      setActive(i);
+      if (what === 'left' || what === 'right') setFacing(what);
+      const result = tap(board, current, what);
+      current = result.state;
+      setState(current);
+      if (result.outcome.kind === 'blocked' || result.outcome.kind === 'pit-trap' || result.outcome.kind === 'no-crate' || result.outcome.kind === 'no-guardian' || result.outcome.kind === 'gate-closed') {
+        setPlaying(false); setFailed(i); setActive(-1); setClip('look-again');
+        setLine(result.outcome.kind === 'blocked' && result.outcome.by === 'rock' ? t.say.rock
+          : result.outcome.kind === 'no-crate' ? t.say.noCrate
+            : result.outcome.kind === 'no-guardian' ? (t.say.noGuardian ?? t.say.start)
+              : result.outcome.kind === 'gate-closed' ? (t.say.gateClosed?.(result.outcome.guardiansLeft) ?? t.say.start) : t.say.gap);
+        return;
+      }
+      setClip(what === 'push' || what === 'sword' ? 'cheer' : 'walk');
+      if (result.outcome.kind === 'pushed-crate') setLine(result.outcome.filled ? t.say.bridge : t.say.pushed);
+      if (result.outcome.kind === 'guardian-cleared') setLine(t.say.guardianCleared?.(result.outcome.cleared) ?? t.say.start);
+      playTimer.current = setTimeout(() => { setClip('idle'); runStep(i + 1); }, isCalm() ? 0 : 360);
+    };
+    runStep(0);
+  };
+  const finish = async () => {
+    if (saving === 'busy') return;
+    setSaving('busy');
+    const stars = Object.fromEntries(draft.complete.map(id => [id, 3]));
+    try { const evidence = levelEvidence(stars, Math.max(1, attempts), null, cfg.version, tasks, slug); await onRun(evidence); await onComplete(evidence); setSaving('done'); }
+    catch { setSaving('failed'); }
+  };
+  const last = index === tasks.length - 1;
+  const winCard = state.won ? <div className="ck-after" role="group" aria-label={t.nextTask}>
+    {!last && <button type="button" className="ck-btn ck-btn-big" data-main="" ref={mainAfter} onClick={() => { const nextIndex = index + 1; const next = tasks[nextIndex]; setIndex(nextIndex); setState(startState(readBoard(next))); setQueue([]); setFailed(-1); setActive(-1); setLine(t.say.start); setClip('idle'); }}>{t.nextTask}</button>}
+    {last && <button type="button" className="ck-btn ck-btn-big" data-main="" ref={mainAfter} onClick={() => void finish()}>{saving === 'busy' ? t.say.saving : t.finish}</button>}
+    <button type="button" className="ck-btn" onClick={resetStage}>{t.replay}</button>
+  </div> : undefined;
+  const dockKeys: Partial<Record<MoveKey, { name: string; icon: ReactNode }>> = { left: { name: t.keys.left, icon: icon(ArrowLeft) }, right: { name: t.keys.right, icon: icon(ArrowRight) }, up: { name: t.keys.up, icon: icon(ArrowUp) }, down: { name: t.keys.down, icon: icon(ArrowDown) }, push: { name: t.keys.push, icon: 'P' }, ...(t.keys.sword ? { sword: { name: t.keys.sword, icon: '⚔' } } : {}) };
+  return <section className="ck" lang={locale}>
+    <header className="ck-head"><p className="ck-level">{t.level}</p><TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)} overflowHint={t.overflowHint} previousLabel={t.trailPrevious} nextLabel={t.trailNext} onPick={() => undefined} /></header>
+    <div className="ck-main"><div ref={stageRef} className="ck-stage-wrap">
+      <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} header={<ProgramStrip label={t.program} steps={queue.map((key, i) => ({ id: `${i}-${key}`, key, label: key === 'push' ? t.keys.push : key === 'sword' ? (t.keys.sword ?? 'Sword') : t.keys[key] }))} active={active} failed={failed} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} onRemove={remove} />} dock={<div className="ck-dock-wrap"><MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing} /><p className="ck-keys">{t.keysHint(shortcut ? t.keys[shortcut] : undefined)}</p></div>} motion={motion} overlay={winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
+        <GridBoard cells={cells} at={state.at} art={cfg.art} label={t.board} reading={t.reading(state.at.y + 1, state.at.x + 1)} knight={<Pong sprite={kitSprite} clip={clip} face={facing} />} />
+      </GameZone>
+    </div><aside className="ck-card"><div className="ck-card-head"><figure className="ck-kit"><img className="ck-kit-face" src={kitFaces[kitMood({ won: state.won, taps: state.taps, bump: failed >= 0, cheered: clip === 'cheer' })]} alt="" width={64} height={64}/><figcaption className="ck-kit-name">{t.kitName}</figcaption></figure><p className="ck-chip">{t.taskOf(index + 1, tasks.length)}</p></div>
+      <h2 className="ck-idea">{task.idea[locale]}</h2><ul className="ck-meters"><li>{t.queued(queue.length)}</li><li>{t.fewest(task.fewest)}</li></ul>
+      <FaceCard face={<img src={PONG_PORTRAIT} alt="" style={{ width:'100%',height:'100%',objectFit:'cover' }}/>} name={t.pongName} line={line} lineKey={`${index}-${state.taps}-${active}-${failed}`} mood={failed >= 0 ? 'wrong' : state.won ? 'right' : 'idle'} hint={t.hint(index + 1)} ticks={[]} ticksLabel={t.pongTicks}/>
+      {!state.won && <div className="ck-actions"><button type="button" className="ck-btn" onClick={resetStage}>{t.reset}</button></div>}
+    </aside></div>
+  </section>;
+}
+
+function CodingKnightPlayer(props: PlayerProps) {
+  return props.slug === 'ck-l4' || props.slug === 'ck-l5' ? <PlanPlayer {...props} /> : <GridPlayer {...props} />;
+}
 export const player: PlayerModule = {
   find: (slug) => {
     const cfg = LESSONS[slug];
     return cfg ? { title: { ...cfg.title }, starter: '' } : undefined;
   },
-  Player: GridPlayer,
+  Player: CodingKnightPlayer,
 };

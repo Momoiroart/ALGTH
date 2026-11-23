@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { GridBoard, MoveDock, TaskTrail } from './grid';
+import { GridBoard, MoveDock, ProgramStrip, TaskTrail } from './grid';
 
 const css = readFileSync(new URL('./grid.css', import.meta.url), 'utf8');
 const art = { lantern: 'l.webp', flag: 'f.webp', rock: 'r.webp' };
@@ -23,10 +23,34 @@ describe('grid kit', () => {
     const html = renderToStaticMarkup(createElement(MoveDock, { keys: keys as never, onTap: vi.fn() }));
     for (const k of ['left', 'right', 'up', 'down', 'light']) expect(html).toContain(`aria-label="go ${k}"`);
   });
+  it('renders Push and Sword as clearly labelled, accessible action controls', () => {
+    const keys = { right: { name: 'Right', icon: '→' }, push: { name: 'Push crate', icon: 'P' }, sword: { name: 'Sword', icon: '⚔' } };
+    const html = renderToStaticMarkup(createElement(MoveDock, { keys: keys as never, onTap: vi.fn(), show: ['right', 'push', 'sword'] }));
+    expect(html).toContain('aria-label="Push crate"');
+    expect(html).toContain('aria-label="Sword"');
+    expect(html).toContain('<span class="kit-move-action-word">Push crate</span>');
+    expect(html).toContain('<span class="kit-move-action-word">Sword</span>');
+    expect(css).toContain('.kit-move-action-word { min-width:0; font-size:16px; font-weight:800; line-height:1.25; white-space:nowrap; text-align:center; }');
+    expect(css).toContain('@media (max-width:420px) { .kit-move-dock { flex-wrap:wrap; } .kit-move-key[data-key=push], .kit-move-key[data-key=sword] { flex:1 0 100%; max-width:none; height:48px; } }');
+  });
+  it('MoveDock does not render Push when the stage omits it from the key set', () => {
+    const keys = { right: { name: 'Right', icon: '→' }, push: { name: 'Push', icon: 'P' } };
+    const html = renderToStaticMarkup(createElement(MoveDock, { keys: keys as never, onTap: vi.fn(), show: ['right'] }));
+    expect(html).toContain('data-key="right"');
+    expect(html).not.toContain('data-key="push"');
+  });
   it('MoveDock shows only the buttons a stage gives', () => {
     const keys = Object.fromEntries(['left', 'right', 'up', 'down', 'light'].map((k) => [k, { name: `go ${k}`, icon: 'i' }]));
     const html = renderToStaticMarkup(createElement(MoveDock, { keys: keys as never, onTap: vi.fn(), show: ['right'] }));
     expect(html.match(/class="kit-move-key"/g)).toHaveLength(1);
+  });
+  it('distinguishes intact guardian depth from low rubble shape with token-driven states', () => {
+    expect(css).toMatch(/\[data-kind=guardian\]\[data-guardian-state=intact\][^{]*\{[^}]*0 4px 0 var\(--map-stone-dark\)/);
+    expect(css).toMatch(/\[data-kind=guardian\]\[data-guardian-state=intact\][^{]*\{[^}]*inset 0 0 0 3px var\(--map-stone-dark\)/);
+    expect(css).toMatch(/\[data-kind=rubble\]\[data-guardian-state=rubble\][^{]*\{[^}]*outline:1px dotted var\(--map-stone-dark\)/);
+    expect(css).toMatch(/\[data-kind=rubble\]\[data-guardian-state=rubble\] \.kit-rubble-art \{[^}]*height:64%/);
+    const guardianRules = css.slice(css.indexOf('.kit-grid-tile[data-kind=guardian][data-guardian-state=intact]'));
+    expect(guardianRules.slice(0, guardianRules.indexOf('@media (prefers-reduced-motion:reduce)'))).not.toMatch(/#(?:[0-9a-fA-F]{3}){1,2}\b/);
   });
   it('uses 620ms crab scuttle and tile-level bed spring FX', () => {
     expect(css).toMatch(/kit-grid-scuttle 620ms/);
@@ -41,9 +65,22 @@ describe('grid kit', () => {
     }));
     expect(html).toContain('class="kit-grid-effect" data-effect="seed" data-effect-x="1" data-effect-y="0"');
   });
-  it('GridBoard glows a path tile that has just appeared', () => {
-    const html = renderToStaticMarkup(createElement(GridBoard, { cells: [[{ kind: 'sand', fresh: true }]], at: { x: 0, y: 0 }, knight: 'P', art, label: 'b', reading: 'r' }));
+  it('renders a full spanning stone-plank bridge only on a freshly filled gap', () => {
+    const html = renderToStaticMarkup(createElement(GridBoard, { cells: [[{ kind: 'sand', fresh: true }, { kind: 'sand' }]], at: { x: 0, y: 0 }, knight: 'P', art, label: 'b', reading: 'r' }));
     expect(html).toContain('data-fresh=""');
+    expect(html).toContain('class="kit-grid-bridge-mark"');
+    expect(html).toContain('class="kit-grid-bridge-support"');
+    expect(html.match(/class="kit-grid-bridge-plank"/g)).toHaveLength(3);
+    expect(html.match(/class="kit-grid-bridge-support"/g)).toHaveLength(2);
+    expect(html.match(/class="kit-grid-bridge-mark"/g)).toHaveLength(1);
+    expect(html.match(/kit-grid-bridge-mark/g)).toHaveLength(1);
+    expect(css).toContain('left:4%; right:4%; bottom:8%; height:30%');
+    expect(css).toContain('.kit-grid-bridge-support { flex:0 0 12%;');
+    expect(css).toContain('var(--map-stone-dark)');
+  });
+  it('styles the trail overflow cue without blocking scroll interaction', () => {
+    expect(css).toContain('.kit-trail[data-overflow]::after');
+    expect(css).toMatch(/\.kit-trail-overflow-hint \{[^}]*pointer-events:none/);
   });
   it('TaskTrail rings the current stop, shows stars on done stops and locks stops ahead', () => {
     const html = renderToStaticMarkup(createElement(TaskTrail, {
@@ -68,7 +105,8 @@ describe('grid kit', () => {
     }));
     expect(html).toContain('data-growth="sprout"');
     expect(html).toContain('class="kit-bed-sprout" src="seed.webp"');
-    expect(html).not.toContain('src="palm.webp"');
+    expect(html).toContain('class="kit-grid-growth-overlay" data-growing="" aria-hidden="true"');
+    expect(html).toContain('src="palm.webp"');
   });
   it('GridBoard draws seed beds with unplanted and planted states', () => {
     const fullArt = { ...art, palm: 'p.webp', flower: 'fl.webp', well: 'w.webp', seed: 's.webp' };
@@ -90,6 +128,28 @@ describe('grid kit', () => {
     expect(html).toContain('data-key="torch"');
     expect(html).toContain('<span class="kit-move-action-word">do torch</span>');
   });
+  it('GridBoard exposes intact guardian versus friendly rubble as distinct visual states', () => {
+    const html = renderToStaticMarkup(createElement(GridBoard, {
+      cells: [[{ kind: 'guardian', guardianState: 'intact' }, { kind: 'rubble', guardianState: 'rubble' }]], at: { x: 0, y: 0 }, knight: 'K',
+      art: { ...art, rock: 'stone.webp' }, label: 'Guardians', reading: 'r',
+    }));
+    expect(html).toContain('data-kind="guardian" data-guardian-state="intact"');
+    expect(html).toContain('data-kind="rubble" data-guardian-state="rubble"');
+    expect(html).toContain('class="kit-guardian-art"');
+    expect(html).toContain('class="kit-rubble-art"');
+    expect(html).toContain('class="kit-guardian-stone"');
+    expect(html).toContain('class="kit-guardian-face"');
+    expect(html).toContain('class="kit-rubble-stone"');
+    expect(html).not.toContain('src="stone.webp"');
+  });
+  it('GridBoard renders a Level 4 crate with its authored prop image', () => {
+    const html = renderToStaticMarkup(createElement(GridBoard, {
+      cells: [[{ kind: 'crate' }]], at: { x: 0, y: 0 }, knight: 'K',
+      art: { ...art, crate: 'crate.webp' }, label: 'Plan', reading: 'r',
+    }));
+    expect(html).toContain('data-kind="crate"');
+    expect(html).toContain('src="crate.webp"');
+  });
   it('GridBoard draws a crab (scared or not) and a dark pit', () => {
     const fullArt = { ...art, crab: 'c.webp', pit: 'o.webp' };
     const html = renderToStaticMarkup(createElement(GridBoard, {
@@ -102,9 +162,20 @@ describe('grid kit', () => {
     expect(html).toContain('src="c.webp"');
     expect(html).toContain('src="o.webp"');
   });
+  it('renders queued steps and Play/Clear controls from the program-strip kit', () => {
+    const html = renderToStaticMarkup(createElement(ProgramStrip, {
+      steps: [{ id: '1', label: '→', key: 'right' }, { id: '2', label: 'Push crate', key: 'push' }, { id: '3', label: '→', key: 'right' }],
+      active: 1, playing: true, label: 'Program', playLabel: 'Play', clearLabel: 'Clear',
+      onPlay: vi.fn(), onClear: vi.fn(), onRemove: vi.fn(),
+    }));
+    expect(html).toContain('class="kit-program-strip"');
+    expect(html).toContain('data-step="active"');
+    expect(html).toContain('Play');
+    expect(html).toContain('Clear');
+  });
   it('keeps learners\' 48 px targets and a calm branch', () => {
-    expect(css).toMatch(/\.kit-move-key \{[^}]*min-width: 48px; max-width: 60px; height: 56px/);
-    expect(css).toMatch(/\.kit-trail-stop \{[^}]*width: 48px; height: 48px/);
+    expect(css).toMatch(/\.kit-move-key \{[^}]*min-width:48px; max-width:60px; height:56px/);
+    expect(css).toMatch(/\.kit-trail-stop \{[^}]*width:48px; height:48px/);
     expect(css).toContain('kit-bed-spring');
     expect(css).toMatch(/kit-grid-effect\[data-effect=seed\]/);
     expect(css).toMatch(/kit-grid-scuttle 620ms/);

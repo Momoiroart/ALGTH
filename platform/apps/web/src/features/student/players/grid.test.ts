@@ -6,6 +6,8 @@ import { firstOpen, levelEvidence, player, readDraft, stopState, writeDraft } fr
 import { KNIGHT_VERSION, knightTasks } from './knight/tasks';
 import { OASIS_VERSION, oasisTasks } from './knight/tasks-oasis';
 import { CAVE_VERSION, caveTasks } from './knight/tasks-cave';
+import { PLAN_VERSION, planTasks } from './knight/tasks-plan';
+import { GUARDIAN_VERSION, guardianTasks } from './knight/tasks-guardians';
 import { fewestTaps, readBoard } from './knight/rules';
 import { players } from '../players';
 
@@ -13,10 +15,14 @@ const seed = readFileSync(new URL('../../../../../../supabase/seed/20_learning.s
 const all = Object.fromEntries(knightTasks.map((t) => [t.id, 3]));
 
 describe('the Coding Knight grid player', () => {
-  it('is the player for lessons of kind grid, and ships seeded lessons ck-l1 and ck-l2', () => {
+  it('is the player for lessons of kind grid, and ships seeded lessons ck-l1 to ck-l5', () => {
     expect(Object.keys(players)).toContain('grid');
     expect(player.find('ck-l1')?.title.th).toMatch(/อัศวินนักโค้ด/);
     expect(player.find('ck-l2')?.title.th).toMatch(/ชุบชีวิตโอเอซิส/);
+    expect(player.find('ck-l4')?.title.th).toMatch(/วางแผนแล้วลุย/);
+    expect(player.find('ck-l5')?.title.th).toMatch(/ผู้พิทักษ์หิน/);
+    expect(planTasks).toHaveLength(12);
+    expect(guardianTasks).toHaveLength(12);
     expect(player.find('nope')).toBeUndefined();
   });
   it('records evidence the server accepts: the seeded check ids and content version, all passed only when all 12 are done', () => {
@@ -58,9 +64,10 @@ describe('the Coding Knight grid player', () => {
   });
   it('keeps one MoveDock in the dock while playing and after a win; the win card goes over the board (C3)', () => {
     const source = readFileSync(new URL('./grid.tsx', import.meta.url), 'utf8');
-    expect(source.match(/<MoveDock /g)).toHaveLength(1);
-    expect(source).toContain('<MoveDock keys={dockKeys} show={board.keys} onTap={play} disabled={state.won} />');
-    expect(source).toContain('overlay={winCard}');
+    const gridPlayer = source.slice(source.indexOf('function GridPlayer('), source.indexOf('function PlanPlayer('));
+    expect(gridPlayer.match(/<MoveDock /g)).toHaveLength(1);
+    expect(gridPlayer).toContain('<MoveDock keys={dockKeys} show={board.keys} onTap={play} disabled={state.won} />');
+    expect(gridPlayer).toContain('overlay={winCard}');
   });
   it('proves every one of the 12 stages in Level 1 is mechanically solvable via BFS (C3 GZ4)', () => {
     for (const [i, task] of knightTasks.entries()) {
@@ -80,6 +87,83 @@ describe('the Coding Knight grid player', () => {
       expect(html).toContain('data-key="plant"');
       expect(html).toContain('data-kind="bed" data-bed="palm"');
       expect(html).toContain(locale === 'th' ? 'ด่านที่ 2 · ชุบชีวิตโอเอซิส' : 'Level 2 · Bring the oasis back');
+    }
+  });
+  it('matches Level 4 seed version and check ids to the authored plan', () => {
+    const row = seed.split(/\r?\n/).find(line => line.includes("'ck-l4'") && line.startsWith('insert into public.lessons'))!;
+    expect(row).toContain(`'${PLAN_VERSION}'`);
+    expect(row).toContain(`'${JSON.stringify(planTasks.map(task => task.id))}'`);
+    expect(row).toContain("'grid'");
+  });
+  it('keeps Coding Knight Levels 1 to 5 inside the approved desert world and differentiates cave obstacles', () => {
+    const source = readFileSync(new URL('./grid.tsx', import.meta.url), 'utf8');
+    expect(source.match(/slug: 'ck-l[1-5]'[\s\S]*?theme: 'desert'/g)).toHaveLength(5);
+    expect(source).toContain("'ck-l3': {");
+    expect(source).toContain("'ck-l4': {");
+    expect(source).toContain("'ck-l5': {");
+    expect(source.match(/obstacle: 'cave'/g)).toHaveLength(3);
+    expect(source).toContain('<GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle}');
+  });
+  it('matches Level 5 seed version and check IDs to the guardian tasks', () => {
+    const row = seed.split(/\r?\n/).find(line => line.includes("'ck-l5'") && line.startsWith('insert into public.lessons'))!;
+    expect(row).toContain(`'${GUARDIAN_VERSION}'`);
+    expect(row).toContain(`'${JSON.stringify(guardianTasks.map(task => task.id))}'`);
+    expect(row).toContain("'grid'");
+  });
+  it('requires all twelve Level 5 checks before evidence can pass', () => {
+    expect(guardianTasks).toHaveLength(12);
+    const partial = levelEvidence(Object.fromEntries(guardianTasks.slice(0, 11).map(task => [task.id, 1])), 12, null, GUARDIAN_VERSION, guardianTasks, 'ck-l5');
+    expect(partial.passed).toBe(false);
+    const complete = levelEvidence(Object.fromEntries(guardianTasks.map(task => [task.id, 1])), 12, null, GUARDIAN_VERSION, guardianTasks, 'ck-l5');
+    expect(complete.passed).toBe(true);
+  });
+  it('requires all twelve Level 4 checks before evidence can pass', () => {
+    expect(planTasks).toHaveLength(12);
+    const partial = levelEvidence(Object.fromEntries(planTasks.slice(0, 11).map(task => [task.id, 1])), 12, null, PLAN_VERSION, planTasks, 'ck-l4');
+    expect(partial.passed).toBe(false);
+    expect(partial.checks.map(check => check.id)).toEqual(planTasks.map(task => task.id));
+    const complete = levelEvidence(Object.fromEntries(planTasks.map(task => [task.id, 1])), 12, null, PLAN_VERSION, planTasks, 'ck-l4');
+    expect(complete.passed).toBe(true);
+  });
+  it('renders Level 4 with a program strip and crate push control', () => {
+    const props = { slug: 'ck-l4', locale: 'en', initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() };
+    const html = renderToStaticMarkup(createElement(player.Player, props as never));
+    expect(html).toContain('class="kit-program"');
+    expect(html.match(/class="kit-trail-stop"/g)).toHaveLength(12);
+    expect(html).toContain('aria-label="Play"');
+    expect(html).toContain('data-key="push"');
+    expect(html).toContain('Plan then go');
+    expect(html).toContain('Queue three steps to the gate');
+    expect(html).toContain('Fewest: 3');
+  });
+  it('keeps the Level 5 Thai Space hint aligned with the shared program key mapping', () => {
+    for (const locale of ['en', 'th'] as const) {
+      const props = { slug: 'ck-l5', locale, initialCode: '', onProgress: vi.fn() };
+      const html = renderToStaticMarkup(createElement(player.Player, props as never));
+      expect(html).toContain(locale === 'en' ? 'Space queues Sword' : 'Space เพิ่มคำสั่งดาบ');
+    }
+  });
+  it('renders L4 and L5 without persistence through the kit demo player in TH and EN', () => {
+    for (const slug of ['ck-l4', 'ck-l5'] as const) {
+      for (const locale of ['en', 'th'] as const) {
+        const props = { slug, locale, initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() };
+        const html = renderToStaticMarkup(createElement(player.Player, props as never));
+        expect(html).toContain(slug === 'ck-l4' ? (locale === 'en' ? 'Level 4 · Plan then go' : 'ด่านที่ 4 · วางแผนแล้วลุย') : (locale === 'en' ? 'Level 5 · Stone guardians' : 'ด่านที่ 5 · ผู้พิทักษ์หิน'));
+        expect(html).toContain('class="kit-program"');
+        expect(html).toContain('class="kit-gamezone"');
+        expect(html).toContain('data-world="desert"');
+        expect(html).toContain('data-obstacle="cave"');
+      }
+    }
+  });
+  it('renders Level 5 with a program strip, sword button, and guardian tiles in TH and EN', () => {
+    for (const locale of ['en', 'th'] as const) {
+      const props = { slug: 'ck-l5', locale, initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() };
+      const html = renderToStaticMarkup(createElement(player.Player, props as never));
+      expect(html.match(/class="kit-trail-stop"/g)).toHaveLength(12);
+      expect(html).toContain('data-key="sword"');
+      expect(html).toContain('data-kind="guardian"');
+      expect(html).toContain(locale === 'th' ? 'ผู้พิทักษ์หิน' : 'Stone guardians');
     }
   });
   it('renders Level 3 (ck-l3) with 11 stops, a crab and the Torch button, in TH and EN', () => {

@@ -1,12 +1,14 @@
 // Grid game kit (Coding Knight, Owner 20 Nov 11:24): GridBoard (the tiles and the knight on them), MoveDock (the arrow and
 // lightning buttons) and TaskTrail (the level's tasks as a trail of stops). Presentation only: the rules, the words and
 // the pictures come in as props, so the kit holds no lesson data. Tokens only; calm branch in grid.css.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import './grid.css';
 
 export interface GridCell {
-  kind: 'sand' | 'lantern' | 'rock' | 'gap' | 'flag' | 'bed' | 'crab' | 'pit';
+  kind: 'sand' | 'lantern' | 'rock' | 'gap' | 'flag' | 'bed' | 'crab' | 'pit' | 'crate' | 'guardian' | 'rubble';
+  /** Stone-guardian state is explicit for visuals and assistive tooling: intact blocks, rubble is walkable. */
+  guardianState?: 'intact' | 'rubble';
   /** Level 3: a crab the torch has scared away (it scuttles off; the tile is open). */
   scared?: boolean;
   /** A lantern that is lit. */
@@ -28,18 +30,18 @@ export interface GridBoardProps {
   cells: GridCell[][];
   /** Where the knight stands (column, row). */
   at: { x: number; y: number };
-  /** The knight (e.g. Pong's sprite), drawn on its tile; it slides between tiles. */
+  /** The knight (e.g., Pong's sprite), drawn on its tile; it slides between tiles. */
   knight: ReactNode;
   /** Pictures for the tiles that have one. */
   art: {
     lantern?: string; flag?: string; rock?: string;
     palm?: string; flower?: string; well?: string; seed?: string;
-    crab?: string; pit?: string;
+    crab?: string; pit?: string; crate?: string; guardian?: string; rubble?: string;
   };
-  /** The board's name and a one-line reading of it for a screen reader ("Pong is on row 3, column 4; 1 of 2 lanterns lit"). */
+  /** The board's name and a one-line reading for a screen reader. */
   label: string;
   reading: string;
-  /** 'bump' shakes the knight's tile edge once (a tap that did nothing); 'win' glows the flag. Change `beat` to replay it. */
+  /** 'bump' shakes the knight's tile edge once; 'win' glows the flag. Change beat to replay it. */
   mood?: 'bump' | 'win';
   beat?: number;
 }
@@ -51,16 +53,34 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, 
     <div className="kit-grid-tiles" aria-hidden="true">
       {cells.flatMap((row, y) => row.map((cell, x) => <span key={`${x}-${y}`} className="kit-grid-tile" data-kind={cell.kind}
         data-lit={cell.lit ? '' : undefined} data-fresh={cell.fresh ? '' : undefined}
-        data-scared={cell.scared ? '' : undefined} data-bed={cell.bedKind} data-planted={cell.planted ? '' : undefined} data-growth={cell.growth}>
+        data-scared={cell.scared ? '' : undefined} data-bed={cell.bedKind} data-planted={cell.planted ? '' : undefined} data-growth={cell.growth}
+        data-guardian-state={cell.guardianState}>
         {cell.kind === 'lantern' && art.lantern && <img src={art.lantern} alt="" draggable={false} />}
         {cell.kind === 'flag' && art.flag && <img src={art.flag} alt="" draggable={false} />}
         {cell.kind === 'rock' && art.rock && <img src={art.rock} alt="" draggable={false} />}
+        {cell.fresh && <span className="kit-grid-bridge-mark" aria-hidden="true">
+          <span className="kit-grid-bridge-support" />
+          <span className="kit-grid-bridge-planks"><span className="kit-grid-bridge-plank" /><span className="kit-grid-bridge-plank" /><span className="kit-grid-bridge-plank" /></span>
+          <span className="kit-grid-bridge-support" />
+        </span>}
         {cell.kind === 'bed' && (!cell.planted || cell.growth === 'sprout') && art.seed && <img className={cell.growth === 'sprout' ? 'kit-bed-sprout' : undefined} src={art.seed} alt="" draggable={false} />}
         {cell.kind === 'bed' && cell.planted && cell.growth !== 'sprout' && cell.bedKind === 'palm' && art.palm && <img src={art.palm} alt="" draggable={false} />}
         {cell.kind === 'bed' && cell.planted && cell.growth !== 'sprout' && cell.bedKind === 'flower' && art.flower && <img src={art.flower} alt="" draggable={false} />}
         {cell.kind === 'bed' && cell.planted && cell.growth !== 'sprout' && cell.bedKind === 'well' && art.well && <img src={art.well} alt="" draggable={false} />}
         {cell.kind === 'crab' && art.crab && <img src={art.crab} alt="" draggable={false} />}
         {cell.kind === 'pit' && art.pit && <img src={art.pit} alt="" draggable={false} />}
+        {cell.kind === 'crate' && art.crate && <img src={art.crate} alt="" draggable={false} />}
+        {cell.kind === 'guardian' && <svg className="kit-guardian-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+          <path className="kit-guardian-stone" d="M18 78 15 40 25 31 23 19 38 24 49 14 60 24 77 19 75 33 85 41 81 78 70 87 30 87Z" />
+          <path className="kit-guardian-face" d="M31 45 43 43 42 54 31 55ZM57 43 69 45 69 55 58 54Z" />
+          <path className="kit-guardian-mouth" d="M38 67 48 61 53 61 63 67 59 72 42 72Z" />
+          <path className="kit-guardian-crack" d="m50 25-5 14 8 5-7 14 8 5-5 15" />
+        </svg>}
+        {cell.kind === 'rubble' && <svg className="kit-rubble-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+          <path className="kit-rubble-stone" d="m12 75 8-17 17-3 9 10-5 18-21 3ZM40 78l8-22 17-8 15 10 5 23-24 6ZM28 52l8-17 13-7 10 14-6 12-16 4ZM63 45l5-18 14 6 6 17-10 9Z" />
+          <path className="kit-rubble-crack" d="m36 39-5 9 8 4m24 4 7 8-5 8" />
+        </svg>}
+        {cell.kind === 'bed' && cell.planted && (cell.bedKind === 'palm' ? art.palm : cell.bedKind === 'flower' ? art.flower : art.well) && <span className="kit-grid-growth-overlay" data-growing={cell.growth && cell.growth !== 'grown' ? '' : undefined} aria-hidden="true"><img src={cell.bedKind === 'palm' ? art.palm : cell.bedKind === 'flower' ? art.flower : art.well} alt="" draggable={false}/></span>}
       </span>))}
     </div>
     {effect && <span key={`effect-${effect.beat}`} className="kit-grid-effect" data-effect={effect.kind}
@@ -71,7 +91,37 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, 
   </div></div>;
 }
 
-export type MoveKey = 'left' | 'right' | 'up' | 'down' | 'light' | 'plant' | 'torch';
+export interface ProgramStep { id: string; label: string; key: string }
+export interface ProgramStripProps {
+  steps: readonly ProgramStep[];
+  active?: number;
+  failed?: number;
+  playing?: boolean;
+  label: string;
+  playLabel: string;
+  clearLabel: string;
+  onPlay: () => void;
+  onClear: () => void;
+  onRemove: (index: number) => void;
+}
+/** A visible queued program; execution state is controlled by the lesson player. */
+export function ProgramStrip({ steps, active = -1, failed = -1, playing = false, label, playLabel, clearLabel, onPlay, onClear, onRemove }: ProgramStripProps) {
+  return <section className="kit-program" aria-label={label}>
+    <ol className="kit-program-strip" aria-label={label}>
+      {steps.map((step, index) => <li key={step.id} data-step={failed === index ? 'wrong' : active === index ? 'active' : playing && index < active ? 'done' : 'queued'}>
+        <span>{step.label}</span>
+        {!playing && <button type="button" aria-label={`${clearLabel} ${index + 1}`} onClick={() => onRemove(index)}>×</button>}
+      </li>)}
+      {steps.length === 0 && <li data-step="empty">{label}</li>}
+    </ol>
+    <div className="kit-program-controls">
+      <button type="button" className="kit-program-play" aria-label={playLabel} disabled={!steps.length || playing} onClick={onPlay}>{playLabel}</button>
+      <button type="button" className="kit-program-clear" aria-label={clearLabel} disabled={!steps.length || playing} onClick={onClear}>{clearLabel}</button>
+    </div>
+  </section>;
+}
+
+export type MoveKey = 'left' | 'right' | 'up' | 'down' | 'light' | 'plant' | 'torch' | 'push' | 'sword';
 export interface MoveDockProps {
   /** Each button's name (read out and shown as its tooltip) and icon. */
   keys: Partial<Record<MoveKey, { name: string; icon: ReactNode }>>;
@@ -80,15 +130,15 @@ export interface MoveDockProps {
   /** The buttons to show, in the dock's order (a stage that gives only some). All by default. */
   show?: readonly MoveKey[];
 }
-/** ← → ↑ ↓, lightning and plant action buttons, 56 px each (learners' targets are 48 px or more). */
+/** ← → ↑ ↓ and action buttons. */
 export function MoveDock({ keys, onTap, disabled, show }: MoveDockProps) {
-  const order = (['left', 'up', 'down', 'right', 'light', 'plant', 'torch'] as MoveKey[]).filter((k) => keys[k] && (!show || show.includes(k)));
+  const order = (['left', 'up', 'down', 'right', 'light', 'plant', 'torch', 'push', 'sword'] as MoveKey[]).filter((k) => keys[k] && (!show || show.includes(k)));
   return <div className="kit-move-dock" role="group">
     {order.map((k) => {
       const item = keys[k];
       if (!item) return null;
       return <button key={k} type="button" className="kit-move-key" data-key={k} aria-label={item.name} title={item.name}
-        disabled={disabled} onClick={() => onTap(k)}>{item.icon}{(k === 'light' || k === 'plant' || k === 'torch') && <span className="kit-move-action-word">{item.name}</span>}</button>;
+        disabled={disabled} onClick={() => onTap(k)}>{item.icon}{(k === 'light' || k === 'plant' || k === 'torch' || k === 'push' || k === 'sword') && <span className="kit-move-action-word">{item.name}</span>}</button>;
     })}
   </div>;
 }
@@ -96,34 +146,70 @@ export function MoveDock({ keys, onTap, disabled, show }: MoveDockProps) {
 export interface TrailStop { id: string; label: string; state: 'done' | 'now' | 'open' | 'ahead'; stars?: number }
 export interface TaskTrailProps {
   stops: TrailStop[];
-  /** The trail's name for a screen reader ("Level 1 tasks"). */
+  /** The trail's name for a screen reader (e.g., "Level 1 tasks"). */
   label: string;
-  /** Name of a stop's state and stars, for its button ("done, 3 stars", "locked"). */
+  /** Name of a stop's state and stars, for its button. */
   stateName: (stop: TrailStop) => string;
+  overflowHint?: string;
+  previousLabel?: string;
+  nextLabel?: string;
   onPick: (id: string) => void;
 }
-/** The level's tasks as a trail: done stops show their stars, the current one is ringed, an open one can be played,
- *  stops further ahead are locked. */
-export function TaskTrail({ stops, label, stateName, onPick }: TaskTrailProps) {
-  // On a narrow screen the trail scrolls inside itself; it keeps the current stop in the middle of its view (only the
-  // trail scrolls, never the page).
+/** The level's tasks as a trail: completed stops show their stars, the current one is ringed, and future stops stay locked. */
+export function TaskTrail({ stops, label, stateName, overflowHint, previousLabel, nextLabel, onPick }: TaskTrailProps) {
   const navRef = useRef<HTMLElement>(null);
+  const [overflow, setOverflow] = useState(false);
+  const [canScrollBackward, setCanScrollBackward] = useState(false);
+  const [canScrollForward, setCanScrollForward] = useState(false);
   const now = stops.findIndex((stop) => stop.state === 'now');
+  useEffect(() => {
+    const nav = navRef.current; if (!nav) return;
+    const measure = () => {
+      const hasOverflow = nav.scrollWidth > nav.clientWidth;
+      setOverflow(hasOverflow);
+      setCanScrollBackward(nav.scrollLeft > 0);
+      setCanScrollForward(nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, [stops.length]);
   useEffect(() => {
     const nav = navRef.current; const stop = nav?.querySelector<HTMLElement>('[aria-current=step]');
     if (!nav || !stop || nav.scrollWidth <= nav.clientWidth) return;
+    if (now === 0) { nav.scrollLeft = 0; return; }
     nav.scrollLeft = stop.offsetLeft - (nav.clientWidth - stop.offsetWidth) / 2;
   }, [now]);
-  return <nav ref={navRef} className="kit-trail" aria-label={label}>
-    <ol>
-      {stops.map((stop, i) => <li key={stop.id} data-state={stop.state}>
+  const scrollByPage = (direction: -1 | 1) => {
+    const nav = navRef.current; if (!nav) return;
+    const reduceMotion = typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const maxScroll = Math.max(0, nav.scrollWidth - nav.clientWidth);
+    const target = Math.max(0, Math.min(maxScroll, nav.scrollLeft + direction * Math.max(48, nav.clientWidth * .75)));
+    nav.scrollLeft = target;
+    if (!reduceMotion && typeof nav.scrollTo === 'function') nav.scrollTo({ left: target, behavior: 'smooth' });
+    setCanScrollBackward(target > 0);
+    setCanScrollForward(target < maxScroll);
+    requestAnimationFrame(() => {
+      if (!navRef.current) return;
+      const current = navRef.current; setCanScrollBackward(current.scrollLeft > 0); setCanScrollForward(current.scrollLeft + current.clientWidth < current.scrollWidth - 1);
+    });
+  };
+  return <div className="kit-trail-shell" data-overflow={overflow ? '' : undefined}>
+    {overflow && previousLabel && <button type="button" className="kit-trail-nav kit-trail-previous" aria-label={previousLabel} disabled={!canScrollBackward} onClick={() => scrollByPage(-1)}>‹</button>}
+    <nav ref={navRef} className="kit-trail" aria-label={label} data-overflow={overflow ? '' : undefined} onScroll={() => {
+      const nav = navRef.current; if (!nav) return;
+      setCanScrollBackward(nav.scrollLeft > 0); setCanScrollForward(nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1);
+    }}>
+      <ol>{stops.map((stop, i) => <li key={stop.id} data-state={stop.state}>
         {i > 0 && <span className="kit-trail-path" aria-hidden="true" />}
-        <button type="button" className="kit-trail-stop" aria-current={stop.state === 'now' ? 'step' : undefined}
-          aria-label={`${stop.label}, ${stateName(stop)}`} disabled={stop.state === 'ahead'} onClick={() => onPick(stop.id)}>
-          <span className="kit-trail-num">{stop.label}</span>
-          {stop.state === 'done' && <span className="kit-trail-stars" aria-hidden="true">{'★'.repeat(stop.stars ?? 0)}{'☆'.repeat(3 - (stop.stars ?? 0))}</span>}
+        <button type="button" className="kit-trail-stop" aria-current={stop.state === 'now' ? 'step' : undefined} aria-label={`${stop.label}, ${stateName(stop)}`} disabled={stop.state === 'ahead'} onClick={() => onPick(stop.id)}>
+          <span className="kit-trail-num">{stop.label}</span>{stop.state === 'done' && <span className="kit-trail-stars" aria-hidden="true">{'★'.repeat(stop.stars ?? 0)}{'☆'.repeat(3 - (stop.stars ?? 0))}</span>}
         </button>
-      </li>)}
-    </ol>
-  </nav>;
+      </li>)}</ol>
+      {overflow && overflowHint && <span className="kit-trail-overflow-hint" aria-hidden="true">{overflowHint}</span>}
+    </nav>
+    {overflow && nextLabel && <button type="button" className="kit-trail-nav kit-trail-next" aria-label={nextLabel} disabled={!canScrollForward} onClick={() => scrollByPage(1)}>›</button>}
+  </div>;
 }

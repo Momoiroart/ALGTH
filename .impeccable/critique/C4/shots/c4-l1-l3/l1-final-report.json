@@ -1,0 +1,1054 @@
+[
+  {
+    "tag": "c4l1-en-1440",
+    "lang": "en",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "world": "desert",
+    "initial": "Kit the Knight\n\nStage 1 of 12\n\nOne button: the right arrow. Walk Kit to the flag.\n0 taps\nFewest: 6\nPong the sand seal\nYour turn! Tap an arrow and Kit takes one step.\nWalk to the purple flag.\nStart this stage again",
+    "actions": [
+      {
+        "stage": 1,
+        "route": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "winText": "Made it to the flag! ★★★ in 6 taps (fewest is 6).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 1, column 7. 0 of 0 lanterns lit."
+      },
+      {
+        "stage": 2,
+        "route": [
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left"
+        ],
+        "winText": "Made it to the flag! ★★★ in 8 taps (fewest is 8).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 2, column 1. 0 of 0 lanterns lit."
+      },
+      {
+        "stage": 3,
+        "route": [
+          "right",
+          "right",
+          "up",
+          "up",
+          "left",
+          "up",
+          "up"
+        ],
+        "winText": "Made it to the flag! ★★★ in 7 taps (fewest is 7).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 1, column 2. 0 of 0 lanterns lit."
+      },
+      {
+        "stage": 4,
+        "route": [
+          "right",
+          "down",
+          "down",
+          "right",
+          "right",
+          "down",
+          "right",
+          "right"
+        ],
+        "winText": "Made it to the flag! ★★★ in 8 taps (fewest is 8).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 4, column 6. 0 of 0 lanterns lit."
+      },
+      {
+        "stage": 5,
+        "route": [
+          "up",
+          "up",
+          "right",
+          "right",
+          "down",
+          "down",
+          "right",
+          "right",
+          "up",
+          "up",
+          "right",
+          "right",
+          "down",
+          "down",
+          "down",
+          "down",
+          "left",
+          "left",
+          "left"
+        ],
+        "winText": "Made it to the flag! ★★★ in 19 taps (fewest is 19).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 5, column 4. 0 of 0 lanterns lit."
+      },
+      {
+        "stage": 6,
+        "route": [
+          "right",
+          "down",
+          "down",
+          "right",
+          "right",
+          "light",
+          "right",
+          "up",
+          "up",
+          "right",
+          "right"
+        ],
+        "winText": "Made it to the flag! ★★★ in 11 taps (fewest is 11).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 1, column 7. 1 of 1 lanterns lit."
+      },
+      {
+        "stage": 7,
+        "route": [
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "right",
+          "right"
+        ],
+        "winText": "Made it to the flag! ★★★ in 12 taps (fewest is 12).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 5, column 7. 2 of 2 lanterns lit."
+      },
+      {
+        "stage": 8,
+        "route": [
+          "right",
+          "right",
+          "down",
+          "down",
+          "left",
+          "left",
+          "down",
+          "down",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "up",
+          "up",
+          "left",
+          "up",
+          "up",
+          "right",
+          "right",
+          "right",
+          "right",
+          "down",
+          "down",
+          "down",
+          "down"
+        ],
+        "winText": "Made it to the flag! ★★★ in 26 taps (fewest is 26).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 5, column 9. 0 of 0 lanterns lit."
+      },
+      {
+        "stage": 9,
+        "route": [
+          "right",
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "right",
+          "right",
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "left",
+          "left",
+          "left",
+          "light",
+          "left",
+          "left",
+          "left",
+          "left"
+        ],
+        "winText": "Made it to the flag! ★★★ in 21 taps (fewest is 21).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 5, column 1. 3 of 3 lanterns lit."
+      },
+      {
+        "stage": 10,
+        "route": [
+          "right",
+          "down",
+          "right",
+          "right",
+          "up",
+          "right",
+          "right",
+          "right",
+          "right",
+          "down",
+          "down",
+          "down",
+          "right",
+          "down"
+        ],
+        "winText": "Made it to the flag! ★★★ in 14 taps (fewest is 14).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 5, column 9. 0 of 0 lanterns lit."
+      },
+      {
+        "stage": 11,
+        "route": [
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "right",
+          "right",
+          "light",
+          "up",
+          "up",
+          "up",
+          "light",
+          "right",
+          "right",
+          "up"
+        ],
+        "winText": "Made it to the flag! ★★★ in 20 taps (fewest is 20).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 1, column 9. 4 of 4 lanterns lit."
+      },
+      {
+        "stage": 12,
+        "route": [
+          "right",
+          "right",
+          "right",
+          "down",
+          "right",
+          "light",
+          "down",
+          "right",
+          "right",
+          "light",
+          "up",
+          "up",
+          "right"
+        ],
+        "winText": "Made it to the flag! ★★★ in 13 taps (fewest is 13).\n\nFinish Level 1\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 1, column 8. 2 of 4 lanterns lit."
+      }
+    ],
+    "errors": [],
+    "scope": "actual ck-l1 GridPlayer; isolated no-save kit gallery; no-op callbacks"
+  },
+  {
+    "tag": "c4l1-en-390",
+    "lang": "en",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "world": "desert",
+    "initial": "Kit the Knight\n\nStage 1 of 12\n\nOne button: the right arrow. Walk Kit to the flag.\n0 taps\nFewest: 6\nPong the sand seal\nYour turn! Tap an arrow and Kit takes one step.\nWalk to the purple flag.\nStart this stage again",
+    "actions": [
+      {
+        "stage": 1,
+        "route": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "winText": "Made it to the flag! ★★★ in 6 taps (fewest is 6).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 1, column 7. 0 of 0 lanterns lit."
+      },
+      {
+        "stage": 2,
+        "route": [
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left"
+        ],
+        "winText": "Made it to the flag! ★★★ in 8 taps (fewest is 8).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 2, column 1. 0 of 0 lanterns lit."
+      },
+      {
+        "stage": 3,
+        "route": [
+          "right",
+          "right",
+          "up",
+          "up",
+          "left",
+          "up",
+          "up"
+        ],
+        "winText": "Made it to the flag! ★★★ in 7 taps (fewest is 7).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 1, column 2. 0 of 0 lanterns lit."
+      },
+      {
+        "stage": 4,
+        "route": [
+          "right",
+          "down",
+          "down",
+          "right",
+          "right",
+          "down",
+          "right",
+          "right"
+        ],
+        "winText": "Made it to the flag! ★★★ in 8 taps (fewest is 8).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 4, column 6. 0 of 0 lanterns lit."
+      },
+      {
+        "stage": 5,
+        "route": [
+          "up",
+          "up",
+          "right",
+          "right",
+          "down",
+          "down",
+          "right",
+          "right",
+          "up",
+          "up",
+          "right",
+          "right",
+          "down",
+          "down",
+          "down",
+          "down",
+          "left",
+          "left",
+          "left"
+        ],
+        "winText": "Made it to the flag! ★★★ in 19 taps (fewest is 19).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 5, column 4. 0 of 0 lanterns lit."
+      },
+      {
+        "stage": 6,
+        "route": [
+          "right",
+          "down",
+          "down",
+          "right",
+          "right",
+          "light",
+          "right",
+          "up",
+          "up",
+          "right",
+          "right"
+        ],
+        "winText": "Made it to the flag! ★★★ in 11 taps (fewest is 11).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 1, column 7. 1 of 1 lanterns lit."
+      },
+      {
+        "stage": 7,
+        "route": [
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "right",
+          "right"
+        ],
+        "winText": "Made it to the flag! ★★★ in 12 taps (fewest is 12).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 5, column 7. 2 of 2 lanterns lit."
+      },
+      {
+        "stage": 8,
+        "route": [
+          "right",
+          "right",
+          "down",
+          "down",
+          "left",
+          "left",
+          "down",
+          "down",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "up",
+          "up",
+          "left",
+          "up",
+          "up",
+          "right",
+          "right",
+          "right",
+          "right",
+          "down",
+          "down",
+          "down",
+          "down"
+        ],
+        "winText": "Made it to the flag! ★★★ in 26 taps (fewest is 26).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 5, column 9. 0 of 0 lanterns lit."
+      },
+      {
+        "stage": 9,
+        "route": [
+          "right",
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "right",
+          "right",
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "left",
+          "left",
+          "left",
+          "light",
+          "left",
+          "left",
+          "left",
+          "left"
+        ],
+        "winText": "Made it to the flag! ★★★ in 21 taps (fewest is 21).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 5, column 1. 3 of 3 lanterns lit."
+      },
+      {
+        "stage": 10,
+        "route": [
+          "right",
+          "down",
+          "right",
+          "right",
+          "up",
+          "right",
+          "right",
+          "right",
+          "right",
+          "down",
+          "down",
+          "down",
+          "right",
+          "down"
+        ],
+        "winText": "Made it to the flag! ★★★ in 14 taps (fewest is 14).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 5, column 9. 0 of 0 lanterns lit."
+      },
+      {
+        "stage": 11,
+        "route": [
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "right",
+          "right",
+          "light",
+          "up",
+          "up",
+          "up",
+          "light",
+          "right",
+          "right",
+          "up"
+        ],
+        "winText": "Made it to the flag! ★★★ in 20 taps (fewest is 20).\n\nNext stage\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 1, column 9. 4 of 4 lanterns lit."
+      },
+      {
+        "stage": 12,
+        "route": [
+          "right",
+          "right",
+          "right",
+          "down",
+          "right",
+          "light",
+          "down",
+          "right",
+          "right",
+          "light",
+          "up",
+          "up",
+          "right"
+        ],
+        "winText": "Made it to the flag! ★★★ in 13 taps (fewest is 13).\n\nFinish Level 1\nPlay again for more stars",
+        "board": "The camp board. Kit is on row 1, column 8. 2 of 4 lanterns lit."
+      }
+    ],
+    "errors": [],
+    "scope": "actual ck-l1 GridPlayer; isolated no-save kit gallery; no-op callbacks"
+  },
+  {
+    "tag": "c4l1-th-1440",
+    "lang": "th",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "world": "desert",
+    "initial": "อัศวิน⁠คิด\n\nด่านย่อยที่ 1 จาก 12\n\nมีปุ่มเดียวคือลูกศรขวา พาอัศวิน⁠คิดเดินไปที่ธง\nกดไป 0 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nถึงตาเราแล้ว! กดลูกศร อัศวิน⁠คิดจะเดินหนึ่งช่อง\nเดินไปให้ถึงธงสีม่วงนะ\nเริ่มด่านย่อยนี้ใหม่",
+    "actions": [
+      {
+        "stage": 1,
+        "route": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 6 ครั้ง (น้อยที่สุดคือ 6)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 7 ตะเกียงติดแล้ว 0 จาก 0 ดวง"
+      },
+      {
+        "stage": 2,
+        "route": [
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 8 ครั้ง (น้อยที่สุดคือ 8)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 2 ช่องที่ 1 ตะเกียงติดแล้ว 0 จาก 0 ดวง"
+      },
+      {
+        "stage": 3,
+        "route": [
+          "right",
+          "right",
+          "up",
+          "up",
+          "left",
+          "up",
+          "up"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 7 ครั้ง (น้อยที่สุดคือ 7)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 2 ตะเกียงติดแล้ว 0 จาก 0 ดวง"
+      },
+      {
+        "stage": 4,
+        "route": [
+          "right",
+          "down",
+          "down",
+          "right",
+          "right",
+          "down",
+          "right",
+          "right"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 8 ครั้ง (น้อยที่สุดคือ 8)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 4 ช่องที่ 6 ตะเกียงติดแล้ว 0 จาก 0 ดวง"
+      },
+      {
+        "stage": 5,
+        "route": [
+          "up",
+          "up",
+          "right",
+          "right",
+          "down",
+          "down",
+          "right",
+          "right",
+          "up",
+          "up",
+          "right",
+          "right",
+          "down",
+          "down",
+          "down",
+          "down",
+          "left",
+          "left",
+          "left"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 19 ครั้ง (น้อยที่สุดคือ 19)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 5 ช่องที่ 4 ตะเกียงติดแล้ว 0 จาก 0 ดวง"
+      },
+      {
+        "stage": 6,
+        "route": [
+          "right",
+          "down",
+          "down",
+          "right",
+          "right",
+          "light",
+          "right",
+          "up",
+          "up",
+          "right",
+          "right"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 11 ครั้ง (น้อยที่สุดคือ 11)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 7 ตะเกียงติดแล้ว 1 จาก 1 ดวง"
+      },
+      {
+        "stage": 7,
+        "route": [
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "right",
+          "right"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 12 ครั้ง (น้อยที่สุดคือ 12)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 5 ช่องที่ 7 ตะเกียงติดแล้ว 2 จาก 2 ดวง"
+      },
+      {
+        "stage": 8,
+        "route": [
+          "right",
+          "right",
+          "down",
+          "down",
+          "left",
+          "left",
+          "down",
+          "down",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "up",
+          "up",
+          "left",
+          "up",
+          "up",
+          "right",
+          "right",
+          "right",
+          "right",
+          "down",
+          "down",
+          "down",
+          "down"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 26 ครั้ง (น้อยที่สุดคือ 26)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 5 ช่องที่ 9 ตะเกียงติดแล้ว 0 จาก 0 ดวง"
+      },
+      {
+        "stage": 9,
+        "route": [
+          "right",
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "right",
+          "right",
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "left",
+          "left",
+          "left",
+          "light",
+          "left",
+          "left",
+          "left",
+          "left"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 21 ครั้ง (น้อยที่สุดคือ 21)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 5 ช่องที่ 1 ตะเกียงติดแล้ว 3 จาก 3 ดวง"
+      },
+      {
+        "stage": 10,
+        "route": [
+          "right",
+          "down",
+          "right",
+          "right",
+          "up",
+          "right",
+          "right",
+          "right",
+          "right",
+          "down",
+          "down",
+          "down",
+          "right",
+          "down"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 14 ครั้ง (น้อยที่สุดคือ 14)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 5 ช่องที่ 9 ตะเกียงติดแล้ว 0 จาก 0 ดวง"
+      },
+      {
+        "stage": 11,
+        "route": [
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "right",
+          "right",
+          "light",
+          "up",
+          "up",
+          "up",
+          "light",
+          "right",
+          "right",
+          "up"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 20 ครั้ง (น้อยที่สุดคือ 20)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 9 ตะเกียงติดแล้ว 4 จาก 4 ดวง"
+      },
+      {
+        "stage": 12,
+        "route": [
+          "right",
+          "right",
+          "right",
+          "down",
+          "right",
+          "light",
+          "down",
+          "right",
+          "right",
+          "light",
+          "up",
+          "up",
+          "right"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 13 ครั้ง (น้อยที่สุดคือ 13)\n\nจบด่านที่ 1\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 8 ตะเกียงติดแล้ว 2 จาก 4 ดวง"
+      }
+    ],
+    "errors": [],
+    "scope": "actual ck-l1 GridPlayer; isolated no-save kit gallery; no-op callbacks"
+  },
+  {
+    "tag": "c4l1-th-390",
+    "lang": "th",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "world": "desert",
+    "initial": "อัศวิน⁠คิด\n\nด่านย่อยที่ 1 จาก 12\n\nมีปุ่มเดียวคือลูกศรขวา พาอัศวิน⁠คิดเดินไปที่ธง\nกดไป 0 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nถึงตาเราแล้ว! กดลูกศร อัศวิน⁠คิดจะเดินหนึ่งช่อง\nเดินไปให้ถึงธงสีม่วงนะ\nเริ่มด่านย่อยนี้ใหม่",
+    "actions": [
+      {
+        "stage": 1,
+        "route": [
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 6 ครั้ง (น้อยที่สุดคือ 6)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 7 ตะเกียงติดแล้ว 0 จาก 0 ดวง"
+      },
+      {
+        "stage": 2,
+        "route": [
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left",
+          "left"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 8 ครั้ง (น้อยที่สุดคือ 8)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 2 ช่องที่ 1 ตะเกียงติดแล้ว 0 จาก 0 ดวง"
+      },
+      {
+        "stage": 3,
+        "route": [
+          "right",
+          "right",
+          "up",
+          "up",
+          "left",
+          "up",
+          "up"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 7 ครั้ง (น้อยที่สุดคือ 7)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 2 ตะเกียงติดแล้ว 0 จาก 0 ดวง"
+      },
+      {
+        "stage": 4,
+        "route": [
+          "right",
+          "down",
+          "down",
+          "right",
+          "right",
+          "down",
+          "right",
+          "right"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 8 ครั้ง (น้อยที่สุดคือ 8)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 4 ช่องที่ 6 ตะเกียงติดแล้ว 0 จาก 0 ดวง"
+      },
+      {
+        "stage": 5,
+        "route": [
+          "up",
+          "up",
+          "right",
+          "right",
+          "down",
+          "down",
+          "right",
+          "right",
+          "up",
+          "up",
+          "right",
+          "right",
+          "down",
+          "down",
+          "down",
+          "down",
+          "left",
+          "left",
+          "left"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 19 ครั้ง (น้อยที่สุดคือ 19)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 5 ช่องที่ 4 ตะเกียงติดแล้ว 0 จาก 0 ดวง"
+      },
+      {
+        "stage": 6,
+        "route": [
+          "right",
+          "down",
+          "down",
+          "right",
+          "right",
+          "light",
+          "right",
+          "up",
+          "up",
+          "right",
+          "right"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 11 ครั้ง (น้อยที่สุดคือ 11)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 7 ตะเกียงติดแล้ว 1 จาก 1 ดวง"
+      },
+      {
+        "stage": 7,
+        "route": [
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "right",
+          "right"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 12 ครั้ง (น้อยที่สุดคือ 12)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 5 ช่องที่ 7 ตะเกียงติดแล้ว 2 จาก 2 ดวง"
+      },
+      {
+        "stage": 8,
+        "route": [
+          "right",
+          "right",
+          "down",
+          "down",
+          "left",
+          "left",
+          "down",
+          "down",
+          "right",
+          "right",
+          "right",
+          "right",
+          "right",
+          "up",
+          "up",
+          "left",
+          "up",
+          "up",
+          "right",
+          "right",
+          "right",
+          "right",
+          "down",
+          "down",
+          "down",
+          "down"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 26 ครั้ง (น้อยที่สุดคือ 26)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 5 ช่องที่ 9 ตะเกียงติดแล้ว 0 จาก 0 ดวง"
+      },
+      {
+        "stage": 9,
+        "route": [
+          "right",
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "right",
+          "right",
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "left",
+          "left",
+          "left",
+          "light",
+          "left",
+          "left",
+          "left",
+          "left"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 21 ครั้ง (น้อยที่สุดคือ 21)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 5 ช่องที่ 1 ตะเกียงติดแล้ว 3 จาก 3 ดวง"
+      },
+      {
+        "stage": 10,
+        "route": [
+          "right",
+          "down",
+          "right",
+          "right",
+          "up",
+          "right",
+          "right",
+          "right",
+          "right",
+          "down",
+          "down",
+          "down",
+          "right",
+          "down"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 14 ครั้ง (น้อยที่สุดคือ 14)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 5 ช่องที่ 9 ตะเกียงติดแล้ว 0 จาก 0 ดวง"
+      },
+      {
+        "stage": 11,
+        "route": [
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "right",
+          "right",
+          "light",
+          "down",
+          "down",
+          "right",
+          "right",
+          "light",
+          "up",
+          "up",
+          "up",
+          "light",
+          "right",
+          "right",
+          "up"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 20 ครั้ง (น้อยที่สุดคือ 20)\n\nด่านย่อยถัดไป\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 9 ตะเกียงติดแล้ว 4 จาก 4 ดวง"
+      },
+      {
+        "stage": 12,
+        "route": [
+          "right",
+          "right",
+          "right",
+          "down",
+          "right",
+          "light",
+          "down",
+          "right",
+          "right",
+          "light",
+          "up",
+          "up",
+          "right"
+        ],
+        "winText": "ถึงธงแล้ว! ★★★ กดไป 13 ครั้ง (น้อยที่สุดคือ 13)\n\nจบด่านที่ 1\nเล่นอีกครั้งเพื่อเก็บดาว",
+        "board": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 8 ตะเกียงติดแล้ว 2 จาก 4 ดวง"
+      }
+    ],
+    "errors": [],
+    "scope": "actual ck-l1 GridPlayer; isolated no-save kit gallery; no-op callbacks"
+  }
+]

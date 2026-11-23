@@ -1,0 +1,178 @@
+[
+  {
+    "tag": "en-1440-normal",
+    "lang": "en",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "motion": "normal",
+    "l1": {
+      "before": "The camp board. Kit is on row 3, column 4. 0 of 1 lanterns lit.",
+      "after": "The camp board. Kit is on row 3, column 4. 1 of 1 lanterns lit.",
+      "settled": "The camp board. Kit is on row 1, column 7. 1 of 1 lanterns lit.",
+      "line": "den path appears.\nLanterns 1/1\n6 taps\nFewest: 11\nPong the sand seal\nIt's lit! 4 hidden tiles appear.\nStand on the lantern, then light it.\n✓\n✓\n✓\n✓\n✓\nStart this stage again"
+    },
+    "l3": {
+      "wrong": "s Torch.\nCrabs 0/1\n1 tap\nFewest: 6\nPong the sand seal\nNo crab next to Kit. Walk right up to a crab first.\nStand next to the crab, then press Torch.\nStart this stage again",
+      "adjacent": "The crab cave. Kit is on row 1, column 2. 0 of 1 crabs scared away.",
+      "success": "and press Torch.\nCrabs 1/1\n2 taps\nFewest: 6\nPong the sand seal\nThe crab scuttles away! The path is clear.\nStand next to the crab, then press Torch.\nStart this stage again",
+      "board": "The crab cave. Kit is on row 1, column 2. 1 of 1 crabs scared away."
+    },
+    "errors": []
+  },
+  {
+    "tag": "en-1440-reduce",
+    "lang": "en",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "motion": "reduce",
+    "l1": {
+      "before": "The camp board. Kit is on row 3, column 4. 0 of 1 lanterns lit.",
+      "after": "The camp board. Kit is on row 3, column 4. 1 of 1 lanterns lit.",
+      "settled": "The camp board. Kit is on row 1, column 7. 1 of 1 lanterns lit.",
+      "line": "den path appears.\nLanterns 1/1\n6 taps\nFewest: 11\nPong the sand seal\nIt's lit! 4 hidden tiles appear.\nStand on the lantern, then light it.\n✓\n✓\n✓\n✓\n✓\nStart this stage again"
+    },
+    "l3": {
+      "wrong": "s Torch.\nCrabs 0/1\n1 tap\nFewest: 6\nPong the sand seal\nNo crab next to Kit. Walk right up to a crab first.\nStand next to the crab, then press Torch.\nStart this stage again",
+      "adjacent": "The crab cave. Kit is on row 1, column 2. 0 of 1 crabs scared away.",
+      "success": "and press Torch.\nCrabs 1/1\n2 taps\nFewest: 6\nPong the sand seal\nThe crab scuttles away! The path is clear.\nStand next to the crab, then press Torch.\nStart this stage again",
+      "board": "The crab cave. Kit is on row 1, column 2. 1 of 1 crabs scared away."
+    },
+    "errors": []
+  },
+  {
+    "tag": "en-390-normal",
+    "lang": "en",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "motion": "normal",
+    "l1": {
+      "before": "The camp board. Kit is on row 3, column 4. 0 of 1 lanterns lit.",
+      "after": "The camp board. Kit is on row 3, column 4. 1 of 1 lanterns lit.",
+      "settled": "The camp board. Kit is on row 1, column 7. 1 of 1 lanterns lit.",
+      "line": "den path appears.\nLanterns 1/1\n6 taps\nFewest: 11\nPong the sand seal\nIt's lit! 4 hidden tiles appear.\nStand on the lantern, then light it.\n✓\n✓\n✓\n✓\n✓\nStart this stage again"
+    },
+    "l3": {
+      "wrong": "s Torch.\nCrabs 0/1\n1 tap\nFewest: 6\nPong the sand seal\nNo crab next to Kit. Walk right up to a crab first.\nStand next to the crab, then press Torch.\nStart this stage again",
+      "adjacent": "The crab cave. Kit is on row 1, column 2. 0 of 1 crabs scared away.",
+      "success": "and press Torch.\nCrabs 1/1\n2 taps\nFewest: 6\nPong the sand seal\nThe crab scuttles away! The path is clear.\nStand next to the crab, then press Torch.\nStart this stage again",
+      "board": "The crab cave. Kit is on row 1, column 2. 1 of 1 crabs scared away."
+    },
+    "errors": []
+  },
+  {
+    "tag": "en-390-reduce",
+    "lang": "en",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "motion": "reduce",
+    "l1": {
+      "before": "The camp board. Kit is on row 3, column 4. 0 of 1 lanterns lit.",
+      "after": "The camp board. Kit is on row 3, column 4. 1 of 1 lanterns lit.",
+      "settled": "The camp board. Kit is on row 1, column 7. 1 of 1 lanterns lit.",
+      "line": "den path appears.\nLanterns 1/1\n6 taps\nFewest: 11\nPong the sand seal\nIt's lit! 4 hidden tiles appear.\nStand on the lantern, then light it.\n✓\n✓\n✓\n✓\n✓\nStart this stage again"
+    },
+    "l3": {
+      "wrong": "s Torch.\nCrabs 0/1\n1 tap\nFewest: 6\nPong the sand seal\nNo crab next to Kit. Walk right up to a crab first.\nStand next to the crab, then press Torch.\nStart this stage again",
+      "adjacent": "The crab cave. Kit is on row 1, column 2. 0 of 1 crabs scared away.",
+      "success": "and press Torch.\nCrabs 1/1\n2 taps\nFewest: 6\nPong the sand seal\nThe crab scuttles away! The path is clear.\nStand next to the crab, then press Torch.\nStart this stage again",
+      "board": "The crab cave. Kit is on row 1, column 2. 1 of 1 crabs scared away."
+    },
+    "errors": []
+  },
+  {
+    "tag": "th-1440-normal",
+    "lang": "th",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "motion": "normal",
+    "l1": {
+      "before": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 3 ช่องที่ 4 ตะเกียงติดแล้ว 0 จาก 1 ดวง",
+      "after": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 3 ช่องที่ 4 ตะเกียงติดแล้ว 1 จาก 1 ดวง",
+      "settled": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 7 ตะเกียงติดแล้ว 1 จาก 1 ดวง",
+      "line": "า ทางที่ซ่อนอยู่จะปรากฏ\nตะเกียง 1/1\nกดไป 6 ครั้ง\nน้อยที่สุด 11\nป๋อง แมวน้ำทราย\nไฟติดแล้ว! ทางที่ซ่อนอยู่ปรากฏ 4 ช่อง\nยืนบนโคมไฟแล้วกดจุดโคม\n✓\n✓\n✓\n✓\n✓\nเริ่มด่านย่อยนี้ใหม่"
+    },
+    "l3": {
+      "wrong": "ืนข้างมันแล้วกดปุ่มคบ⁠เพลิง\nปู 0/1\nกดไป 1 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nข้างอัศวิน⁠คิดไม่มีปู เดินไปยืนข้างปูก่อนนะ\nยืนข้างปู แล้วกดปุ่มคบ⁠เพลิง\nเริ่มด่านย่อยนี้ใหม่",
+      "adjacent": "ถ้ำปู. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 2 ไล่ปูไปแล้ว 0 จาก 1 ตัว",
+      "success": "ูขวางทางในถ้ำ ยืนข้างมันแล้วกดปุ่มคบ⁠เพลิง\nปู 1/1\nกดไป 2 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nปูวิ่งหนีไปแล้ว! ทางโล่งแล้ว\nยืนข้างปู แล้วกดปุ่มคบ⁠เพลิง\nเริ่มด่านย่อยนี้ใหม่",
+      "board": "ถ้ำปู. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 2 ไล่ปูไปแล้ว 1 จาก 1 ตัว"
+    },
+    "errors": []
+  },
+  {
+    "tag": "th-1440-reduce",
+    "lang": "th",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "motion": "reduce",
+    "l1": {
+      "before": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 3 ช่องที่ 4 ตะเกียงติดแล้ว 0 จาก 1 ดวง",
+      "after": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 3 ช่องที่ 4 ตะเกียงติดแล้ว 1 จาก 1 ดวง",
+      "settled": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 7 ตะเกียงติดแล้ว 1 จาก 1 ดวง",
+      "line": "า ทางที่ซ่อนอยู่จะปรากฏ\nตะเกียง 1/1\nกดไป 6 ครั้ง\nน้อยที่สุด 11\nป๋อง แมวน้ำทราย\nไฟติดแล้ว! ทางที่ซ่อนอยู่ปรากฏ 4 ช่อง\nยืนบนโคมไฟแล้วกดจุดโคม\n✓\n✓\n✓\n✓\n✓\nเริ่มด่านย่อยนี้ใหม่"
+    },
+    "l3": {
+      "wrong": "ืนข้างมันแล้วกดปุ่มคบ⁠เพลิง\nปู 0/1\nกดไป 1 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nข้างอัศวิน⁠คิดไม่มีปู เดินไปยืนข้างปูก่อนนะ\nยืนข้างปู แล้วกดปุ่มคบ⁠เพลิง\nเริ่มด่านย่อยนี้ใหม่",
+      "adjacent": "ถ้ำปู. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 2 ไล่ปูไปแล้ว 0 จาก 1 ตัว",
+      "success": "ูขวางทางในถ้ำ ยืนข้างมันแล้วกดปุ่มคบ⁠เพลิง\nปู 1/1\nกดไป 2 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nปูวิ่งหนีไปแล้ว! ทางโล่งแล้ว\nยืนข้างปู แล้วกดปุ่มคบ⁠เพลิง\nเริ่มด่านย่อยนี้ใหม่",
+      "board": "ถ้ำปู. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 2 ไล่ปูไปแล้ว 1 จาก 1 ตัว"
+    },
+    "errors": []
+  },
+  {
+    "tag": "th-390-normal",
+    "lang": "th",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "motion": "normal",
+    "l1": {
+      "before": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 3 ช่องที่ 4 ตะเกียงติดแล้ว 0 จาก 1 ดวง",
+      "after": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 3 ช่องที่ 4 ตะเกียงติดแล้ว 1 จาก 1 ดวง",
+      "settled": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 7 ตะเกียงติดแล้ว 1 จาก 1 ดวง",
+      "line": "า ทางที่ซ่อนอยู่จะปรากฏ\nตะเกียง 1/1\nกดไป 6 ครั้ง\nน้อยที่สุด 11\nป๋อง แมวน้ำทราย\nไฟติดแล้ว! ทางที่ซ่อนอยู่ปรากฏ 4 ช่อง\nยืนบนโคมไฟแล้วกดจุดโคม\n✓\n✓\n✓\n✓\n✓\nเริ่มด่านย่อยนี้ใหม่"
+    },
+    "l3": {
+      "wrong": "ืนข้างมันแล้วกดปุ่มคบ⁠เพลิง\nปู 0/1\nกดไป 1 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nข้างอัศวิน⁠คิดไม่มีปู เดินไปยืนข้างปูก่อนนะ\nยืนข้างปู แล้วกดปุ่มคบ⁠เพลิง\nเริ่มด่านย่อยนี้ใหม่",
+      "adjacent": "ถ้ำปู. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 2 ไล่ปูไปแล้ว 0 จาก 1 ตัว",
+      "success": "ูขวางทางในถ้ำ ยืนข้างมันแล้วกดปุ่มคบ⁠เพลิง\nปู 1/1\nกดไป 2 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nปูวิ่งหนีไปแล้ว! ทางโล่งแล้ว\nยืนข้างปู แล้วกดปุ่มคบ⁠เพลิง\nเริ่มด่านย่อยนี้ใหม่",
+      "board": "ถ้ำปู. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 2 ไล่ปูไปแล้ว 1 จาก 1 ตัว"
+    },
+    "errors": []
+  },
+  {
+    "tag": "th-390-reduce",
+    "lang": "th",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "motion": "reduce",
+    "l1": {
+      "before": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 3 ช่องที่ 4 ตะเกียงติดแล้ว 0 จาก 1 ดวง",
+      "after": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 3 ช่องที่ 4 ตะเกียงติดแล้ว 1 จาก 1 ดวง",
+      "settled": "กระดานแคมป์. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 7 ตะเกียงติดแล้ว 1 จาก 1 ดวง",
+      "line": "า ทางที่ซ่อนอยู่จะปรากฏ\nตะเกียง 1/1\nกดไป 6 ครั้ง\nน้อยที่สุด 11\nป๋อง แมวน้ำทราย\nไฟติดแล้ว! ทางที่ซ่อนอยู่ปรากฏ 4 ช่อง\nยืนบนโคมไฟแล้วกดจุดโคม\n✓\n✓\n✓\n✓\n✓\nเริ่มด่านย่อยนี้ใหม่"
+    },
+    "l3": {
+      "wrong": "ืนข้างมันแล้วกดปุ่มคบ⁠เพลิง\nปู 0/1\nกดไป 1 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nข้างอัศวิน⁠คิดไม่มีปู เดินไปยืนข้างปูก่อนนะ\nยืนข้างปู แล้วกดปุ่มคบ⁠เพลิง\nเริ่มด่านย่อยนี้ใหม่",
+      "adjacent": "ถ้ำปู. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 2 ไล่ปูไปแล้ว 0 จาก 1 ตัว",
+      "success": "ูขวางทางในถ้ำ ยืนข้างมันแล้วกดปุ่มคบ⁠เพลิง\nปู 1/1\nกดไป 2 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nปูวิ่งหนีไปแล้ว! ทางโล่งแล้ว\nยืนข้างปู แล้วกดปุ่มคบ⁠เพลิง\nเริ่มด่านย่อยนี้ใหม่",
+      "board": "ถ้ำปู. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 2 ไล่ปูไปแล้ว 1 จาก 1 ตัว"
+    },
+    "errors": []
+  }
+]
