@@ -10,7 +10,7 @@ export interface PlanCopy {
   keys: { left: string; right: string; up: string; down: string; push: string; sword?: string };
   board: string; reading: (row: number, col: number) => string;
   taps: (n: number) => string; queued: (n: number) => string; fewest: (n: number) => string;
-  reset: string; nextTask: string; finish: string; replay: string; keysHint: string;
+  reset: string; nextTask: string; finish: string; replay: string; keysHint: (action?: string) => string;
   pongName: string; kitName: string; pongTicks: string; hint: (stage: number) => string;
   program: string; play: string; clear: string; removeStep: (n: number) => string;
   say: {
@@ -33,7 +33,7 @@ export const planCopy: Record<Locale, PlanCopy> = {
     board: 'Cave board', reading: (row, col) => `Kit is on row ${row}, column ${col}.`,
     taps: n => `${n} steps run`, queued: n => `${n} queued`, fewest: n => `Fewest: ${n}`,
     reset: 'Reset stage', nextTask: 'Next stage', finish: 'Finish level', replay: 'Play stage again',
-    keysHint: 'Arrow keys queue moves. Space queues Push. Press Play to run the program.',
+    keysHint: action => `Arrow keys queue moves.${action ? ` Space queues ${action}.` : ''} Press Play to run the program.`,
     pongName: 'Pong the sand seal', kitName: 'Kit the Knight', pongTicks: 'Program steps',
     hint: stage => stage <= 3 ? 'Count the steps, queue them, then press Play.' : stage <= 6 ? 'Stand beside the crate and push it toward the gap.' : 'Check the whole route before pressing Play.',
     program: 'Queued program', play: 'Play', clear: 'Clear', removeStep: n => `Remove step ${n}`,
@@ -57,7 +57,7 @@ export const planCopy: Record<Locale, PlanCopy> = {
     board: 'กระดานถ้ำ', reading: (row, col) => `คิดอยู่แถว ${row} คอลัมน์ ${col}`,
     taps: n => `เล่นแล้ว ${n} ขั้น`, queued: n => `เข้าคิว ${n} ขั้น`, fewest: n => `น้อยที่สุด ${n}`,
     reset: 'เริ่มด่านนี้ใหม่', nextTask: 'ด่านถัดไป', finish: 'จบด่าน', replay: 'เล่นด่านนี้อีกครั้ง',
-    keysHint: 'ปุ่มลูกศรใช้เข้าคิว Space ใช้เข้าคิวผลัก กดเล่นเพื่อเริ่มโปรแกรม',
+    keysHint: action => `ใช้ปุ่มลูกศรเพิ่มคำสั่งเดิน${action ? ` ใช้ Space เพิ่มคำสั่ง${action}` : ''} แล้วกดเล่นเพื่อเริ่มโปรแกรม`,
     pongName: 'ป๋อง แมวน้ำทราย', kitName: 'อัศวินคิด', pongTicks: 'ขั้นโปรแกรม',
     hint: stage => stage <= 3 ? 'นับขั้นตอน เข้าคิว แล้วกดเล่นนะ' : stage <= 6 ? 'ยืนข้างลังแล้วผลักไปทางช่องว่าง' : 'ตรวจเส้นทางทั้งหมดก่อนกดเล่นนะ',
     program: 'คิวโปรแกรม', play: 'เล่น', clear: 'ล้าง', removeStep: n => `ลบขั้นที่ ${n}`,
