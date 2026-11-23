@@ -382,7 +382,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const dockContent = (
     <div className="ck-dock-wrap">
       <MoveDock keys={dockKeys} show={board.keys} onTap={play} disabled={state.won} />
-      <p className="ck-keys">{t.keysHint}</p>
+      <p className="ck-keys">{typeof t.keysHint === 'function' ? t.keysHint() : t.keysHint}</p>
     </div>
   );
   const winCard = state.won ? (
@@ -532,7 +532,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, onProgress
         const best = { ...Object.fromEntries(completed.map(id => [id, 1])), ...Object.fromEntries(draft.complete.map(id => [id, 3])) };
         const code = writePlanDraft({ version: 1, complete: completed, queue: [] });
         setDraft({ version: 1, complete: completed, queue: [] });
-        setQueue([]); setLine(t.say.won(1, count, task.fewest));
+        setQueue([]); setLine(t.say.won(starsFor(current.taps, task.fewest), current.taps, task.fewest));
         onProgress({ code, attempts: count });
         // Level 4 contains the approved 12-stage arc. Do not complete the lesson from a partial task-plan.
         if (completed.length === 12 && tasks.length === 12) {
@@ -580,8 +580,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, onProgress
   return <section className="ck" lang={locale}>
     <header className="ck-head"><p className="ck-level">{t.level}</p><TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)} overflowHint={t.overflowHint} previousLabel={t.trailPrevious} nextLabel={t.trailNext} onPick={() => undefined} /></header>
     <div className="ck-main"><div ref={stageRef} className="ck-stage-wrap">
-      <ProgramStrip label={t.program} steps={queue.map((key, i) => ({ id: `${i}-${key}`, key, label: key === 'push' ? t.keys.push : key === 'sword' ? (t.keys.sword ?? 'Sword') : t.keys[key] }))} active={active} failed={failed} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} onRemove={remove} />
-      <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} sceneSize="program" dock={<div className="ck-dock-wrap"><MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing} /><p className="ck-keys">{t.keysHint(shortcut ? t.keys[shortcut] : undefined)}</p></div>} motion={motion} overlay={winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
+      <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} header={<ProgramStrip label={t.program} steps={queue.map((key, i) => ({ id: `${i}-${key}`, key, label: key === 'push' ? t.keys.push : key === 'sword' ? (t.keys.sword ?? 'Sword') : t.keys[key] }))} active={active} failed={failed} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} onRemove={remove} />} dock={<div className="ck-dock-wrap"><MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing} /><p className="ck-keys">{t.keysHint(shortcut ? t.keys[shortcut] : undefined)}</p></div>} motion={motion} overlay={winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
         <GridBoard cells={cells} at={state.at} art={cfg.art} label={t.board} reading={t.reading(state.at.y + 1, state.at.x + 1)} knight={<Pong sprite={kitSprite} clip={clip} face={facing} />} />
       </GameZone>
     </div><aside className="ck-card"><div className="ck-card-head"><figure className="ck-kit"><img className="ck-kit-face" src={kitFaces[kitMood({ won: state.won, taps: state.taps, bump: failed >= 0, cheered: clip === 'cheer' })]} alt="" width={64} height={64}/><figcaption className="ck-kit-name">{t.kitName}</figcaption></figure><p className="ck-chip">{t.taskOf(index + 1, tasks.length)}</p></div>
