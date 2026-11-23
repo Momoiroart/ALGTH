@@ -1,0 +1,42 @@
+[
+  {
+    "tag": "c4b-en-1440",
+    "world": "desert",
+    "obstacle": "cave",
+    "wrong": "the sand seal\nNo crab next to Kit. Walk right up to a crab first.\nStand next to the crab, then press Torch.\nStart this stage again",
+    "success": "bs 1/1\n2 taps\nFewest: 6\nPong the sand seal\nThe crab scuttles away! The path is clear.\nStand next to the crab, then press Torch.\nStart this stage again",
+    "board": "The crab cave. Kit is on row 1, column 2. 1 of 1 crabs scared away.",
+    "errors": [],
+    "scope": "isolated no-save kit demo"
+  },
+  {
+    "tag": "c4b-en-390",
+    "world": "desert",
+    "obstacle": "cave",
+    "wrong": "the sand seal\nNo crab next to Kit. Walk right up to a crab first.\nStand next to the crab, then press Torch.\nStart this stage again",
+    "success": "bs 1/1\n2 taps\nFewest: 6\nPong the sand seal\nThe crab scuttles away! The path is clear.\nStand next to the crab, then press Torch.\nStart this stage again",
+    "board": "The crab cave. Kit is on row 1, column 2. 1 of 1 crabs scared away.",
+    "errors": [],
+    "scope": "isolated no-save kit demo"
+  },
+  {
+    "tag": "c4b-th-1440",
+    "world": "desert",
+    "obstacle": "cave",
+    "wrong": "1 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nข้างอัศวิน⁠คิดไม่มีปู เดินไปยืนข้างปูก่อนนะ\nยืนข้างปู แล้วกดปุ่มคบ⁠เพลิง\nเริ่มด่านย่อยนี้ใหม่",
+    "success": "งมันแล้วกดปุ่มคบ⁠เพลิง\nปู 1/1\nกดไป 2 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nปูวิ่งหนีไปแล้ว! ทางโล่งแล้ว\nยืนข้างปู แล้วกดปุ่มคบ⁠เพลิง\nเริ่มด่านย่อยนี้ใหม่",
+    "board": "ถ้ำปู. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 2 ไล่ปูไปแล้ว 1 จาก 1 ตัว",
+    "errors": [],
+    "scope": "isolated no-save kit demo"
+  },
+  {
+    "tag": "c4b-th-390",
+    "world": "desert",
+    "obstacle": "cave",
+    "wrong": "1 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nข้างอัศวิน⁠คิดไม่มีปู เดินไปยืนข้างปูก่อนนะ\nยืนข้างปู แล้วกดปุ่มคบ⁠เพลิง\nเริ่มด่านย่อยนี้ใหม่",
+    "success": "งมันแล้วกดปุ่มคบ⁠เพลิง\nปู 1/1\nกดไป 2 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nปูวิ่งหนีไปแล้ว! ทางโล่งแล้ว\nยืนข้างปู แล้วกดปุ่มคบ⁠เพลิง\nเริ่มด่านย่อยนี้ใหม่",
+    "board": "ถ้ำปู. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 2 ไล่ปูไปแล้ว 1 จาก 1 ตัว",
+    "errors": [],
+    "scope": "isolated no-save kit demo"
+  }
+]

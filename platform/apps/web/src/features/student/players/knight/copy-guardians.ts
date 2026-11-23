@@ -2,7 +2,7 @@ import type { PlanCopy } from './copy-plan';
 type Locale = 'en' | 'th';
 export const guardianCopy: Record<Locale, PlanCopy> = {
   en: {
-    title: 'Coding Knight · Level 5 · Stone guardians', level: 'Level 5 · Stone guardians', trail: 'Guardian stages', overflowHint: 'Swipe for more stages',
+    title: 'Coding Knight · Level 5 · Stone guardians', level: 'Level 5 · Stone guardians', trail: 'Guardian stages', overflowHint: 'Swipe for more stages', trailPrevious: 'Previous stages', trailNext: 'Next stages',
     taskOf: (n, total) => `Stage ${n} of ${total}`,
     stopState: (state, stars = 0) => state === 'done' ? `done, ${stars} stars` : state === 'now' ? 'current' : state === 'ahead' ? 'locked' : 'open',
     parts: { do: 'Plan', have: 'Tools', done: 'Run', check: 'Check', learn: 'Learn' },
@@ -27,7 +27,7 @@ export const guardianCopy: Record<Locale, PlanCopy> = {
     },
   },
   th: {
-    title: 'อัศวินนักโค้ด · ด่านที่ 5 · ผู้พิทักษ์หิน', level: 'ด่านที่ 5 · ผู้พิทักษ์หิน', trail: 'ด่านผู้พิทักษ์', overflowHint: 'เลื่อนดูด่านถัดไป',
+    title: 'อัศวินนักโค้ด · ด่านที่ 5 · ผู้พิทักษ์หิน', level: 'ด่านที่ 5 · ผู้พิทักษ์หิน', trail: 'ด่านผู้พิทักษ์', overflowHint: 'เลื่อนดูด่านถัดไป', trailPrevious: 'เลื่อนดูด่านก่อนหน้า', trailNext: 'เลื่อนดูด่านถัดไป',
     taskOf: (n, total) => `ด่านย่อยที่ ${n} จาก ${total}`,
     stopState: (state, stars = 0) => state === 'done' ? `ผ่านแล้ว ${stars} ดาว` : state === 'now' ? 'ด่านปัจจุบัน' : state === 'ahead' ? 'ล็อกอยู่' : 'เปิดแล้ว',
     parts: { do: 'วางแผน', have: 'เครื่องมือ', done: 'เล่น', check: 'ตรวจสอบ', learn: 'เรียนรู้' },

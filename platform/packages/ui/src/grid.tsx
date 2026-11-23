@@ -30,7 +30,7 @@ export interface GridBoardProps {
   cells: GridCell[][];
   /** Where the knight stands (column, row). */
   at: { x: number; y: number };
-  /** The knight (e.g. Pong's sprite), drawn on its tile; it slides between tiles. */
+  /** The knight (e.g., Pong's sprite), drawn on its tile; it slides between tiles. */
   knight: ReactNode;
   /** Pictures for the tiles that have one. */
   art: {
@@ -38,10 +38,10 @@ export interface GridBoardProps {
     palm?: string; flower?: string; well?: string; seed?: string;
     crab?: string; pit?: string; crate?: string; guardian?: string; rubble?: string;
   };
-  /** The board's name and a one-line reading of it for a screen reader ("Pong is on row 3, column 4; 1 of 2 lanterns lit"). */
+  /** The board's name and a one-line reading for a screen reader. */
   label: string;
   reading: string;
-  /** 'bump' shakes the knight's tile edge once (a tap that did nothing); 'win' glows the flag. Change `beat` to replay it. */
+  /** 'bump' shakes the knight's tile edge once; 'win' glows the flag. Change beat to replay it. */
   mood?: 'bump' | 'win';
   beat?: number;
 }
@@ -129,15 +129,14 @@ export interface MoveDockProps {
   /** The buttons to show, in the dock's order (a stage that gives only some). All by default. */
   show?: readonly MoveKey[];
 }
-/** ← → ↑ ↓, lightning and plant action buttons, 56 px each (learners' targets are 48 px or more). */
+/** ← → ↑ ↓ and action buttons. */
 export function MoveDock({ keys, onTap, disabled, show }: MoveDockProps) {
   const order = (['left', 'up', 'down', 'right', 'light', 'plant', 'torch', 'push', 'sword'] as MoveKey[]).filter((k) => keys[k] && (!show || show.includes(k)));
   return <div className="kit-move-dock" role="group">
-    {order.map((k) => {
-      const item = keys[k];
-      if (!item) return null;
-      return <button key={k} type="button" className="kit-move-key" data-key={k} aria-label={item.name} title={item.name}
-        disabled={disabled} onClick={() => onTap(k)}>{item.icon}{(k === 'light' || k === 'plant' || k === 'torch' || k === 'push' || k === 'sword') && <span className="kit-move-action-word">{item.name}</span>}</button>;
+    {order.map((k) => { const item = keys[k]; if (!item) return null;
+      return <button key={k} type="button" className="kit-move-key" data-key={k} aria-label={item.name} title={item.name} disabled={disabled} onClick={() => onTap(k)}>
+        {item.icon}{(k === 'light' || k === 'plant' || k === 'torch' || k === 'push' || k === 'sword') && <span className="kit-move-action-word">{item.name}</span>}
+      </button>;
     })}
   </div>;
 }
@@ -145,24 +144,30 @@ export function MoveDock({ keys, onTap, disabled, show }: MoveDockProps) {
 export interface TrailStop { id: string; label: string; state: 'done' | 'now' | 'open' | 'ahead'; stars?: number }
 export interface TaskTrailProps {
   stops: TrailStop[];
-  /** The trail's name for a screen reader ("Level 1 tasks"). */
+  /** The trail's name for a screen reader. */
   label: string;
-  /** Name of a stop's state and stars, for its button ("done, 3 stars", "locked"). */
+  /** Name of a stop's state and stars, for its button. */
   stateName: (stop: TrailStop) => string;
   overflowHint?: string;
+  previousLabel?: string;
+  nextLabel?: string;
   onPick: (id: string) => void;
 }
-/** The level's tasks as a trail: done stops show their stars, the current one is ringed, an open one can be played,
- *  stops further ahead are locked. */
-export function TaskTrail({ stops, label, stateName, overflowHint, onPick }: TaskTrailProps) {
-  // On a narrow screen the trail scrolls inside itself; it keeps the current stop in view without moving the page.
+/** The level's tasks as a trail: completed stops show their stars, the current one is ringed, and future stops stay locked. */
+export function TaskTrail({ stops, label, stateName, overflowHint, previousLabel, nextLabel, onPick }: TaskTrailProps) {
   const navRef = useRef<HTMLElement>(null);
   const [overflow, setOverflow] = useState(false);
+  const [canScrollBackward, setCanScrollBackward] = useState(false);
+  const [canScrollForward, setCanScrollForward] = useState(false);
   const now = stops.findIndex((stop) => stop.state === 'now');
   useEffect(() => {
-    const nav = navRef.current;
-    if (!nav) return;
-    const measure = () => setOverflow(nav.scrollWidth > nav.clientWidth);
+    const nav = navRef.current; if (!nav) return;
+    const measure = () => {
+      const hasOverflow = nav.scrollWidth > nav.clientWidth;
+      setOverflow(hasOverflow);
+      setCanScrollBackward(nav.scrollLeft > 0);
+      setCanScrollForward(nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1);
+    };
     measure();
     if (typeof ResizeObserver === 'undefined') return;
     const observer = new ResizeObserver(measure);
@@ -175,17 +180,34 @@ export function TaskTrail({ stops, label, stateName, overflowHint, onPick }: Tas
     if (now === 0) { nav.scrollLeft = 0; return; }
     nav.scrollLeft = stop.offsetLeft - (nav.clientWidth - stop.offsetWidth) / 2;
   }, [now]);
-  return <nav ref={navRef} className="kit-trail" aria-label={label} data-overflow={overflow ? '' : undefined}>
-    <ol>
-      {stops.map((stop, i) => <li key={stop.id} data-state={stop.state}>
+  const scrollByPage = (direction: -1 | 1) => {
+    const nav = navRef.current; if (!nav) return;
+    const reduceMotion = typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const maxScroll = Math.max(0, nav.scrollWidth - nav.clientWidth);
+    const target = Math.max(0, Math.min(maxScroll, nav.scrollLeft + direction * Math.max(48, nav.clientWidth * .75)));
+    nav.scrollLeft = target;
+    if (!reduceMotion && typeof nav.scrollTo === 'function') nav.scrollTo({ left: target, behavior: 'smooth' });
+    setCanScrollBackward(target > 0);
+    setCanScrollForward(target < maxScroll);
+    requestAnimationFrame(() => {
+      if (!navRef.current) return;
+      const current = navRef.current; setCanScrollBackward(current.scrollLeft > 0); setCanScrollForward(current.scrollLeft + current.clientWidth < current.scrollWidth - 1);
+    });
+  };
+  return <div className="kit-trail-shell" data-overflow={overflow ? '' : undefined}>
+    {overflow && previousLabel && <button type="button" className="kit-trail-nav kit-trail-previous" aria-label={previousLabel} disabled={!canScrollBackward} onClick={() => scrollByPage(-1)}>‹</button>}
+    <nav ref={navRef} className="kit-trail" aria-label={label} data-overflow={overflow ? '' : undefined} onScroll={() => {
+      const nav = navRef.current; if (!nav) return;
+      setCanScrollBackward(nav.scrollLeft > 0); setCanScrollForward(nav.scrollLeft + nav.clientWidth < nav.scrollWidth - 1);
+    }}>
+      <ol>{stops.map((stop, i) => <li key={stop.id} data-state={stop.state}>
         {i > 0 && <span className="kit-trail-path" aria-hidden="true" />}
-        <button type="button" className="kit-trail-stop" aria-current={stop.state === 'now' ? 'step' : undefined}
-          aria-label={`${stop.label}, ${stateName(stop)}`} disabled={stop.state === 'ahead'} onClick={() => onPick(stop.id)}>
-          <span className="kit-trail-num">{stop.label}</span>
-          {stop.state === 'done' && <span className="kit-trail-stars" aria-hidden="true">{'★'.repeat(stop.stars ?? 0)}{'☆'.repeat(3 - (stop.stars ?? 0))}</span>}
+        <button type="button" className="kit-trail-stop" aria-current={stop.state === 'now' ? 'step' : undefined} aria-label={`${stop.label}, ${stateName(stop)}`} disabled={stop.state === 'ahead'} onClick={() => onPick(stop.id)}>
+          <span className="kit-trail-num">{stop.label}</span>{stop.state === 'done' && <span className="kit-trail-stars" aria-hidden="true">{'★'.repeat(stop.stars ?? 0)}{'☆'.repeat(3 - (stop.stars ?? 0))}</span>}
         </button>
-      </li>)}
-    </ol>
-    {overflow && overflowHint && <span className="kit-trail-overflow-hint" aria-hidden="true">{overflowHint}</span>}
-  </nav>;
+      </li>)}</ol>
+      {overflow && overflowHint && <span className="kit-trail-overflow-hint" aria-hidden="true">{overflowHint}</span>}
+    </nav>
+    {overflow && nextLabel && <button type="button" className="kit-trail-nav kit-trail-next" aria-label={nextLabel} disabled={!canScrollForward} onClick={() => scrollByPage(1)}>›</button>}
+  </div>;
 }

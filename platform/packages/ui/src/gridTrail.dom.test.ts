@@ -30,6 +30,28 @@ describe('TaskTrail horizontal start and focus', () => {
     expect(mount.querySelector('.kit-trail-overflow-hint')).toBeNull();
     await act(async()=>root2.unmount());
   });
+  it('provides operable previous and next controls that advance the visible trail window', async () => {
+    originals.set('clientWidth', Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'clientWidth'));
+    originals.set('scrollWidth', Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollWidth'));
+    Object.defineProperties(HTMLElement.prototype, { clientWidth:{configurable:true,get:()=>200}, scrollWidth:{configurable:true,get:()=>500} });
+    let left = 0;
+    originals.set('scrollLeft', Object.getOwnPropertyDescriptor(HTMLElement.prototype, 'scrollLeft'));
+    Object.defineProperty(HTMLElement.prototype,'scrollLeft',{configurable:true,get(){return left},set(value:number){left=value}});
+    for (const name of ['scrollBy','scrollTo']) originals.set(name,Object.getOwnPropertyDescriptor(HTMLElement.prototype,name));
+    HTMLElement.prototype.scrollBy=function(optionsOrX?:ScrollToOptions|number,_y?:number){left=typeof optionsOrX==='number'?optionsOrX:(optionsOrX?.left??left)};
+    HTMLElement.prototype.scrollTo=function(optionsOrX?:ScrollToOptions|number,_y?:number){left=typeof optionsOrX==='number'?optionsOrX:(optionsOrX?.left??left)};
+    const mount=document.createElement('div');document.body.appendChild(mount);const root=createRoot(mount);
+    const stops=Array.from({length:12},(_,i)=>({id:String(i),label:String(i+1),state:i===0?'now' as const:'ahead' as const}));
+    await act(async()=>root.render(createElement(TaskTrail,{stops,label:'Tasks',overflowHint:'Swipe for more',previousLabel:'Previous stages',nextLabel:'Next stages',onPick:vi.fn(),stateName:s=>s.state})));
+    expect((mount.querySelector<HTMLButtonElement>('[aria-label="Next stages"]')!).disabled).toBe(false);
+    expect((mount.querySelector<HTMLButtonElement>('[aria-label="Previous stages"]')!).disabled).toBe(true);
+    await act(async()=>mount.querySelector<HTMLButtonElement>('[aria-label="Next stages"]')!.click());
+    expect(left).toBeGreaterThan(0);
+    await act(async()=>mount.querySelector<HTMLButtonElement>('[aria-label="Next stages"]')!.click());
+    expect((mount.querySelector<HTMLButtonElement>('[aria-label="Previous stages"]')!).disabled).toBe(false);
+    expect((mount.querySelector<HTMLButtonElement>('[aria-label="Next stages"]')!).disabled).toBe(true);
+    await act(async()=>root.unmount());
+  });
   it('keeps stop one flush left and centers later selected stops', async () => {
     for (const name of ['clientWidth', 'scrollWidth', 'offsetWidth', 'offsetLeft']) originals.set(name, Object.getOwnPropertyDescriptor(HTMLElement.prototype, name));
     Object.defineProperties(HTMLElement.prototype, {

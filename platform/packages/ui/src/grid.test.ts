@@ -173,8 +173,8 @@ describe('grid kit', () => {
     expect(html).toContain('Clear');
   });
   it('keeps learners\' 48 px targets and a calm branch', () => {
-    expect(css).toMatch(/\.kit-move-key \{[^}]*min-width: 48px; max-width: 60px; height: 56px/);
-    expect(css).toMatch(/\.kit-trail-stop \{[^}]*width: 48px; height: 48px/);
+    expect(css).toMatch(/\.kit-move-key \{[^}]*min-width:48px; max-width:60px; height:56px/);
+    expect(css).toMatch(/\.kit-trail-stop \{[^}]*width:48px; height:48px/);
     expect(css).toContain('kit-bed-spring');
     expect(css).toMatch(/kit-grid-effect\[data-effect=seed\]/);
     expect(css).toMatch(/kit-grid-scuttle 620ms/);

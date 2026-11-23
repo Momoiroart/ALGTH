@@ -1,0 +1,31 @@
+import fs from 'node:fs';
+import {createRequire} from 'node:module';
+const {chromium}=createRequire('C:/prototype1/.worktrees/claude-ck-template/platform/package.json')('@playwright/test');
+const base='http://127.0.0.1:5198';
+const out='.impeccable/critique/C4/shots/c4-l1-l3';
+const browser=await chromium.launch();
+const results=[];
+for(const lang of ['en','th']) for(const viewport of [{width:1440,height:900},{width:390,height:844}]) {
+ const page=await browser.newPage({viewport}); const errors=[]; page.on('pageerror',e=>errors.push(e.message));
+ await page.goto(`${base}/kit.html?p=c4b&lang=${lang}`);
+ const article=page.locator('article#c4b'),root=article.locator('.ck');
+ await article.locator('.ck-level').waitFor({timeout:60000});
+ const tag=`c4b-${lang}-${viewport.width}`;
+ const world=await root.locator('.kit-gamezone').getAttribute('data-world');
+ const obstacle=await root.locator('.kit-gamezone').getAttribute('data-obstacle');
+ await root.screenshot({path:`${out}/${tag}-initial-final.png`,animations:'disabled'});
+ await root.locator('.kit-move-key[data-key=torch]').click(); await page.waitForTimeout(100);
+ const wrong=(await article.locator('.ck-card').innerText()).slice(-130);
+ await root.screenshot({path:`${out}/${tag}-wrong-final.png`,animations:'disabled'});
+ await root.locator('.ck-btn').filter({hasText:/Again|Start|เริ่ม/}).click(); await page.waitForTimeout(250);
+ await root.locator('.kit-move-key[data-key=right]').click(); await page.waitForTimeout(500);
+ await root.locator('.kit-move-key[data-key=torch]').click(); await page.waitForTimeout(850);
+ const success=(await article.locator('.ck-card').innerText()).slice(-150);
+ const board=await root.locator('.kit-grid').getAttribute('aria-label');
+ await root.screenshot({path:`${out}/${tag}-success-final.png`,animations:'disabled'});
+ await page.emulateMedia({reducedMotion:'reduce'});
+ await root.screenshot({path:`${out}/${tag}-success-calm-final.png`,animations:'disabled'});
+ results.push({tag,world,obstacle,wrong,success,board,errors,scope:'isolated no-save kit demo'});
+ await page.close();
+}
+await browser.close(); fs.writeFileSync(`${out}/l3-final-results.json`,JSON.stringify(results,null,2)); console.log(JSON.stringify(results,null,2));

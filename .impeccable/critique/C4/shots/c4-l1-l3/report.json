@@ -1,0 +1,502 @@
+[
+  {
+    "slug": "ck-l2",
+    "lang": "en",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "before": {
+      "title": "Level 2 · Bring the oasis back",
+      "world": "desert",
+      "scene": {
+        "w": 482,
+        "h": 510
+      },
+      "board": {
+        "w": 434,
+        "h": 462
+      },
+      "dock": {
+        "w": 482,
+        "h": 108
+      },
+      "task": {
+        "w": 380,
+        "h": 506
+      },
+      "stops": 12,
+      "rail": {
+        "client": 826,
+        "scroll": 826,
+        "left": 0
+      },
+      "pageOverflow": 0,
+      "actions": [
+        {
+          "key": "right",
+          "w": 60,
+          "h": 56
+        },
+        {
+          "key": "plant",
+          "w": 80,
+          "h": 56
+        }
+      ]
+    },
+    "action": "right",
+    "after": {
+      "kitMood": "idle",
+      "pongMood": "idle",
+      "line": "Bring life to the oasis! Stand on each seed bed and plant it.",
+      "clip": "walk",
+      "world": "desert"
+    },
+    "reducedMotionAnimationNames": [
+      "none",
+      "none",
+      "none"
+    ],
+    "consoleErrors": [],
+    "scope": "isolated kit demonstration; callbacks do not persist progress/run/completion"
+  },
+  {
+    "slug": "ck-l2",
+    "lang": "en",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "before": {
+      "title": "Level 2 · Bring the oasis back",
+      "world": "desert",
+      "scene": {
+        "w": 290,
+        "h": 300
+      },
+      "board": {
+        "w": 258,
+        "h": 268
+      },
+      "dock": {
+        "w": 290,
+        "h": 128
+      },
+      "task": {
+        "w": 292,
+        "h": 567
+      },
+      "stops": 12,
+      "rail": {
+        "client": 292,
+        "scroll": 826,
+        "left": 0
+      },
+      "pageOverflow": 0,
+      "actions": [
+        {
+          "key": "right",
+          "w": 48,
+          "h": 48
+        },
+        {
+          "key": "plant",
+          "w": 64,
+          "h": 48
+        }
+      ]
+    },
+    "action": "right",
+    "after": {
+      "kitMood": "idle",
+      "pongMood": "idle",
+      "line": "Bring life to the oasis! Stand on each seed bed and plant it.",
+      "clip": "walk",
+      "world": "desert"
+    },
+    "reducedMotionAnimationNames": [
+      "none",
+      "none",
+      "none"
+    ],
+    "consoleErrors": [],
+    "scope": "isolated kit demonstration; callbacks do not persist progress/run/completion"
+  },
+  {
+    "slug": "ck-l2",
+    "lang": "th",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "before": {
+      "title": "ด่านที่ 2 · ชุบชีวิตโอเอซิส",
+      "world": "desert",
+      "scene": {
+        "w": 482,
+        "h": 510
+      },
+      "board": {
+        "w": 434,
+        "h": 462
+      },
+      "dock": {
+        "w": 482,
+        "h": 111
+      },
+      "task": {
+        "w": 380,
+        "h": 469
+      },
+      "stops": 12,
+      "rail": {
+        "client": 826,
+        "scroll": 826,
+        "left": 0
+      },
+      "pageOverflow": 0,
+      "actions": [
+        {
+          "key": "right",
+          "w": 60,
+          "h": 56
+        },
+        {
+          "key": "plant",
+          "w": 80,
+          "h": 56
+        }
+      ]
+    },
+    "action": "right",
+    "after": {
+      "kitMood": "idle",
+      "pongMood": "idle",
+      "line": "มาชุบชีวิตโอเอซิสกัน! เดินไปที่แปลงดินแล้วกดปลูกนะ",
+      "clip": "walk",
+      "world": "desert"
+    },
+    "reducedMotionAnimationNames": [
+      "none",
+      "none",
+      "none"
+    ],
+    "consoleErrors": [],
+    "scope": "isolated kit demonstration; callbacks do not persist progress/run/completion"
+  },
+  {
+    "slug": "ck-l2",
+    "lang": "th",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "before": {
+      "title": "ด่านที่ 2 · ชุบชีวิตโอเอซิส",
+      "world": "desert",
+      "scene": {
+        "w": 290,
+        "h": 300
+      },
+      "board": {
+        "w": 258,
+        "h": 268
+      },
+      "dock": {
+        "w": 290,
+        "h": 128
+      },
+      "task": {
+        "w": 292,
+        "h": 590
+      },
+      "stops": 12,
+      "rail": {
+        "client": 292,
+        "scroll": 826,
+        "left": 0
+      },
+      "pageOverflow": 0,
+      "actions": [
+        {
+          "key": "right",
+          "w": 48,
+          "h": 48
+        },
+        {
+          "key": "plant",
+          "w": 64,
+          "h": 48
+        }
+      ]
+    },
+    "action": "right",
+    "after": {
+      "kitMood": "idle",
+      "pongMood": "idle",
+      "line": "มาชุบชีวิตโอเอซิสกัน! เดินไปที่แปลงดินแล้วกดปลูกนะ",
+      "clip": "walk",
+      "world": "desert"
+    },
+    "reducedMotionAnimationNames": [
+      "none",
+      "none",
+      "none"
+    ],
+    "consoleErrors": [],
+    "scope": "isolated kit demonstration; callbacks do not persist progress/run/completion"
+  },
+  {
+    "slug": "ck-l3",
+    "lang": "en",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "before": {
+      "title": "Level 3 · The crab cave",
+      "world": "desert",
+      "obstacle": "cave",
+      "scene": {
+        "w": 482,
+        "h": 510
+      },
+      "board": {
+        "w": 434,
+        "h": 462
+      },
+      "dock": {
+        "w": 482,
+        "h": 108
+      },
+      "task": {
+        "w": 380,
+        "h": 506
+      },
+      "stops": 11,
+      "rail": {
+        "client": 756,
+        "scroll": 756,
+        "left": 0
+      },
+      "pageOverflow": 0,
+      "actions": [
+        {
+          "key": "right",
+          "w": 60,
+          "h": 56
+        },
+        {
+          "key": "torch",
+          "w": 80,
+          "h": 56
+        }
+      ]
+    },
+    "action": "right",
+    "after": {
+      "kitMood": "idle",
+      "pongMood": "idle",
+      "line": "The cave is dark. Tap an arrow and Kit takes one step.",
+      "clip": "walk",
+      "world": "desert"
+    },
+    "reducedMotionAnimationNames": [
+      "none",
+      "none",
+      "none"
+    ],
+    "consoleErrors": [],
+    "scope": "isolated kit demonstration; callbacks do not persist progress/run/completion"
+  },
+  {
+    "slug": "ck-l3",
+    "lang": "en",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "before": {
+      "title": "Level 3 · The crab cave",
+      "world": "desert",
+      "obstacle": "cave",
+      "scene": {
+        "w": 290,
+        "h": 300
+      },
+      "board": {
+        "w": 258,
+        "h": 268
+      },
+      "dock": {
+        "w": 290,
+        "h": 128
+      },
+      "task": {
+        "w": 292,
+        "h": 559
+      },
+      "stops": 11,
+      "rail": {
+        "client": 292,
+        "scroll": 756,
+        "left": 0
+      },
+      "pageOverflow": 0,
+      "actions": [
+        {
+          "key": "right",
+          "w": 48,
+          "h": 48
+        },
+        {
+          "key": "torch",
+          "w": 64,
+          "h": 48
+        }
+      ]
+    },
+    "action": "right",
+    "after": {
+      "kitMood": "idle",
+      "pongMood": "idle",
+      "line": "The cave is dark. Tap an arrow and Kit takes one step.",
+      "clip": "walk",
+      "world": "desert"
+    },
+    "reducedMotionAnimationNames": [
+      "none",
+      "none",
+      "none"
+    ],
+    "consoleErrors": [],
+    "scope": "isolated kit demonstration; callbacks do not persist progress/run/completion"
+  },
+  {
+    "slug": "ck-l3",
+    "lang": "th",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "before": {
+      "title": "ด่านที่ 3 · ถ้ำปู",
+      "world": "desert",
+      "obstacle": "cave",
+      "scene": {
+        "w": 482,
+        "h": 510
+      },
+      "board": {
+        "w": 434,
+        "h": 462
+      },
+      "dock": {
+        "w": 482,
+        "h": 111
+      },
+      "task": {
+        "w": 380,
+        "h": 500
+      },
+      "stops": 11,
+      "rail": {
+        "client": 756,
+        "scroll": 756,
+        "left": 0
+      },
+      "pageOverflow": 0,
+      "actions": [
+        {
+          "key": "right",
+          "w": 60,
+          "h": 56
+        },
+        {
+          "key": "torch",
+          "w": 80,
+          "h": 56
+        }
+      ]
+    },
+    "action": "right",
+    "after": {
+      "kitMood": "idle",
+      "pongMood": "idle",
+      "line": "ในถ้ำมืดมาก กดลูกศร แล้วอัศวิน⁠คิดจะเดินหนึ่งช่อง",
+      "clip": "walk",
+      "world": "desert"
+    },
+    "reducedMotionAnimationNames": [
+      "none",
+      "none",
+      "none"
+    ],
+    "consoleErrors": [],
+    "scope": "isolated kit demonstration; callbacks do not persist progress/run/completion"
+  },
+  {
+    "slug": "ck-l3",
+    "lang": "th",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "before": {
+      "title": "ด่านที่ 3 · ถ้ำปู",
+      "world": "desert",
+      "obstacle": "cave",
+      "scene": {
+        "w": 290,
+        "h": 300
+      },
+      "board": {
+        "w": 258,
+        "h": 268
+      },
+      "dock": {
+        "w": 290,
+        "h": 128
+      },
+      "task": {
+        "w": 292,
+        "h": 535
+      },
+      "stops": 11,
+      "rail": {
+        "client": 292,
+        "scroll": 756,
+        "left": 0
+      },
+      "pageOverflow": 0,
+      "actions": [
+        {
+          "key": "right",
+          "w": 48,
+          "h": 48
+        },
+        {
+          "key": "torch",
+          "w": 64,
+          "h": 48
+        }
+      ]
+    },
+    "action": "right",
+    "after": {
+      "kitMood": "idle",
+      "pongMood": "idle",
+      "line": "ในถ้ำมืดมาก กดลูกศร แล้วอัศวิน⁠คิดจะเดินหนึ่งช่อง",
+      "clip": "walk",
+      "world": "desert"
+    },
+    "reducedMotionAnimationNames": [
+      "none",
+      "none",
+      "none"
+    ],
+    "consoleErrors": [],
+    "scope": "isolated kit demonstration; callbacks do not persist progress/run/completion"
+  }
+]

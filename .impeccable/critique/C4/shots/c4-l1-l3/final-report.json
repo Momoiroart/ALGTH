@@ -1,0 +1,130 @@
+[
+  {
+    "tag": "c4a-en-1440",
+    "piece": "c4a",
+    "lang": "en",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "world": "desert",
+    "obstacle": null,
+    "wrong": "\n1 tap\nFewest: 6\nPong the sand seal\nNo seed bed here. Stand on a bed to plant.\nStand on the seed bed and press Plant.\nStart this stage again",
+    "success": "the purple flag!\nGardens 1/1\n3 taps\nFewest: 6\nPong the sand seal\nA tall palm sprouted! All beds are planted!\nStand on the seed bed and press Plant.\nStart this stage again",
+    "board": "The oasis board. Kit is on row 1, column 3. 1 of 1 seed beds planted.",
+    "errors": [],
+    "scope": "isolated no-save kit demo; no-op lesson persistence callbacks"
+  },
+  {
+    "tag": "c4b-en-1440",
+    "piece": "c4b",
+    "lang": "en",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "world": "desert",
+    "obstacle": "cave",
+    "wrong": "t: 6\nPong the sand seal\nNo crab next to Kit. Walk right up to a crab first.\nStand next to the crab, then press Torch.\nStart this stage again",
+    "success": "and press Torch.\nCrabs 1/1\n2 taps\nFewest: 6\nPong the sand seal\nThe crab scuttles away! The path is clear.\nStand next to the crab, then press Torch.\nStart this stage again",
+    "board": "The crab cave. Kit is on row 1, column 2. 1 of 1 crabs scared away.",
+    "errors": [],
+    "scope": "isolated no-save kit demo; no-op lesson persistence callbacks"
+  },
+  {
+    "tag": "c4a-en-390",
+    "piece": "c4a",
+    "lang": "en",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "world": "desert",
+    "obstacle": null,
+    "wrong": "\n1 tap\nFewest: 6\nPong the sand seal\nNo seed bed here. Stand on a bed to plant.\nStand on the seed bed and press Plant.\nStart this stage again",
+    "success": "the purple flag!\nGardens 1/1\n3 taps\nFewest: 6\nPong the sand seal\nA tall palm sprouted! All beds are planted!\nStand on the seed bed and press Plant.\nStart this stage again",
+    "board": "The oasis board. Kit is on row 1, column 3. 1 of 1 seed beds planted.",
+    "errors": [],
+    "scope": "isolated no-save kit demo; no-op lesson persistence callbacks"
+  },
+  {
+    "tag": "c4b-en-390",
+    "piece": "c4b",
+    "lang": "en",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "world": "desert",
+    "obstacle": "cave",
+    "wrong": "t: 6\nPong the sand seal\nNo crab next to Kit. Walk right up to a crab first.\nStand next to the crab, then press Torch.\nStart this stage again",
+    "success": "and press Torch.\nCrabs 1/1\n2 taps\nFewest: 6\nPong the sand seal\nThe crab scuttles away! The path is clear.\nStand next to the crab, then press Torch.\nStart this stage again",
+    "board": "The crab cave. Kit is on row 1, column 2. 1 of 1 crabs scared away.",
+    "errors": [],
+    "scope": "isolated no-save kit demo; no-op lesson persistence callbacks"
+  },
+  {
+    "tag": "c4a-th-1440",
+    "piece": "c4a",
+    "lang": "th",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "world": "desert",
+    "obstacle": null,
+    "wrong": "ไป 1 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nตรงนี้ไม่มีแปลงปลูก ต้องยืนบนแปลงก่อนแล้วกดปลูกนะ\nยืนบนแปลงดินแล้วกดปุ่มปลูกเลย\nเริ่มด่านย่อยนี้ใหม่",
+    "success": "เดินไปที่ธงสีม่วงได้เลยนะ\nแปลงพืช 1/1\nกดไป 3 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nต้นตาลสูงใหญ่โตแล้ว! ปลูกครบทุกแปลงแล้ว\nยืนบนแปลงดินแล้วกดปุ่มปลูกเลย\nเริ่มด่านย่อยนี้ใหม่",
+    "board": "กระดานโอเอซิส. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 3 ปลูกแล้ว 1 จาก 1 แปลง",
+    "errors": [],
+    "scope": "isolated no-save kit demo; no-op lesson persistence callbacks"
+  },
+  {
+    "tag": "c4b-th-1440",
+    "piece": "c4b",
+    "lang": "th",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "world": "desert",
+    "obstacle": "cave",
+    "wrong": " 0/1\nกดไป 1 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nข้างอัศวิน⁠คิดไม่มีปู เดินไปยืนข้างปูก่อนนะ\nยืนข้างปู แล้วกดปุ่มคบ⁠เพลิง\nเริ่มด่านย่อยนี้ใหม่",
+    "success": "ูขวางทางในถ้ำ ยืนข้างมันแล้วกดปุ่มคบ⁠เพลิง\nปู 1/1\nกดไป 2 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nปูวิ่งหนีไปแล้ว! ทางโล่งแล้ว\nยืนข้างปู แล้วกดปุ่มคบ⁠เพลิง\nเริ่มด่านย่อยนี้ใหม่",
+    "board": "ถ้ำปู. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 2 ไล่ปูไปแล้ว 1 จาก 1 ตัว",
+    "errors": [],
+    "scope": "isolated no-save kit demo; no-op lesson persistence callbacks"
+  },
+  {
+    "tag": "c4a-th-390",
+    "piece": "c4a",
+    "lang": "th",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "world": "desert",
+    "obstacle": null,
+    "wrong": "ไป 1 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nตรงนี้ไม่มีแปลงปลูก ต้องยืนบนแปลงก่อนแล้วกดปลูกนะ\nยืนบนแปลงดินแล้วกดปุ่มปลูกเลย\nเริ่มด่านย่อยนี้ใหม่",
+    "success": "เดินไปที่ธงสีม่วงได้เลยนะ\nแปลงพืช 1/1\nกดไป 3 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nต้นตาลสูงใหญ่โตแล้ว! ปลูกครบทุกแปลงแล้ว\nยืนบนแปลงดินแล้วกดปุ่มปลูกเลย\nเริ่มด่านย่อยนี้ใหม่",
+    "board": "กระดานโอเอซิส. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 3 ปลูกแล้ว 1 จาก 1 แปลง",
+    "errors": [],
+    "scope": "isolated no-save kit demo; no-op lesson persistence callbacks"
+  },
+  {
+    "tag": "c4b-th-390",
+    "piece": "c4b",
+    "lang": "th",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "world": "desert",
+    "obstacle": "cave",
+    "wrong": " 0/1\nกดไป 1 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nข้างอัศวิน⁠คิดไม่มีปู เดินไปยืนข้างปูก่อนนะ\nยืนข้างปู แล้วกดปุ่มคบ⁠เพลิง\nเริ่มด่านย่อยนี้ใหม่",
+    "success": "ูขวางทางในถ้ำ ยืนข้างมันแล้วกดปุ่มคบ⁠เพลิง\nปู 1/1\nกดไป 2 ครั้ง\nน้อยที่สุด 6\nป๋อง แมวน้ำทราย\nปูวิ่งหนีไปแล้ว! ทางโล่งแล้ว\nยืนข้างปู แล้วกดปุ่มคบ⁠เพลิง\nเริ่มด่านย่อยนี้ใหม่",
+    "board": "ถ้ำปู. อัศวิน⁠คิดอยู่แถวที่ 1 ช่องที่ 2 ไล่ปูไปแล้ว 1 จาก 1 ตัว",
+    "errors": [],
+    "scope": "isolated no-save kit demo; no-op lesson persistence callbacks"
+  }
+]

@@ -45,7 +45,8 @@ interface LessonConfig {
   title: Record<'en' | 'th', string>;
   tasks: readonly TaskTask[];
   copy: Record<'en' | 'th', AnyCopy>;
-  theme?: 'desert' | 'frost' | 'star' | 'cave';
+  theme: 'desert' | 'frost' | 'star';
+  obstacle?: 'cave';
   art: { lantern?: string; flag: string; rock: string; seed?: string; palm?: string; flower?: string; well?: string; crab?: string; pit?: string; crate?: string; guardian?: string; rubble?: string };
 }
 type AnyCopy = KnightCopy | OasisCopy | CaveCopy | PlanCopy;
@@ -77,7 +78,8 @@ const LESSONS: Record<string, LessonConfig> = {
     title: { en: 'Coding Knight · Level 3 · The crab cave', th: 'อัศวินนักโค้ด · ด่านที่ 3 · ถ้ำปู' },
     tasks: caveTasks,
     copy: caveCopy,
-    theme: 'cave',
+    theme: 'desert',
+    obstacle: 'cave',
     art: { lantern: lanternArt, flag: flagArt, rock: rockArt, crab: crabArt, pit: pitArt },
   },
   'ck-l4': {
@@ -86,7 +88,8 @@ const LESSONS: Record<string, LessonConfig> = {
     title: { en: 'Coding Knight · Level 4 · Plan then go', th: 'อัศวินนักโค้ด · ด่านที่ 4 · วางแผนแล้วลุย' },
     tasks: planTasks,
     copy: planCopy,
-    theme: 'cave',
+    theme: 'desert',
+    obstacle: 'cave',
     art: { flag: flagArt, rock: rockArt, crate: crateArt },
   },
   'ck-l5': {
@@ -95,7 +98,8 @@ const LESSONS: Record<string, LessonConfig> = {
     title: { en: 'Coding Knight · Level 5 · Stone guardians', th: 'อัศวินนักโค้ด · ด่านที่ 5 · ผู้พิทักษ์หิน' },
     tasks: guardianTasks,
     copy: guardianCopy,
-    theme: 'cave',
+    theme: 'desert',
+    obstacle: 'cave',
     art: { flag: flagArt, rock: rockArt, crate: crateArt },
   },
 };
@@ -396,11 +400,12 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     <header className="ck-head">
       <p className="ck-level">{t.level}</p>
       <TaskTrail stops={stops} label={t.trail} stateName={(s) => t.stopState(s.state, s.stars)}
+        previousLabel={'trailPrevious' in t ? t.trailPrevious : undefined} nextLabel={'trailNext' in t ? t.trailNext : undefined}
         onPick={(id) => { const i = tasks.findIndex((x) => x.id === id); if (i >= 0) open(i); }} />
     </header>
     <div className="ck-main">
       <div ref={stageRef} className="ck-stage-wrap">
-        <GameZone label={t.board} theme={cfg.theme ?? 'desert'} dock={dockContent} motion={motion} overlay={winCard} bloom={bloom}
+        <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} dock={dockContent} motion={motion} overlay={winCard} bloom={bloom}
           position={{ x: shown.at.x / Math.max(1, board.width - 1), y: shown.at.y / Math.max(1, board.height - 1) }}>
           <GridBoard cells={cells} at={shown.at} art={cfg.art} label={t.board} mood={mood} beat={beat} effect={tileEffect}
             reading={'crabs' in t ? (t as CaveCopy).reading(shown.at.y + 1, shown.at.x + 1, shown.scared.length, board.crabs.length)
@@ -572,10 +577,10 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, onProgress
   </div> : undefined;
   const dockKeys: Partial<Record<MoveKey, { name: string; icon: ReactNode }>> = { left: { name: t.keys.left, icon: icon(ArrowLeft) }, right: { name: t.keys.right, icon: icon(ArrowRight) }, up: { name: t.keys.up, icon: icon(ArrowUp) }, down: { name: t.keys.down, icon: icon(ArrowDown) }, push: { name: t.keys.push, icon: 'P' }, ...(t.keys.sword ? { sword: { name: t.keys.sword, icon: '⚔' } } : {}) };
   return <section className="ck" lang={locale}>
-    <header className="ck-head"><p className="ck-level">{t.level}</p><TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)} overflowHint={t.overflowHint} onPick={() => undefined} /></header>
+    <header className="ck-head"><p className="ck-level">{t.level}</p><TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)} overflowHint={t.overflowHint} previousLabel={t.trailPrevious} nextLabel={t.trailNext} onPick={() => undefined} /></header>
     <div className="ck-main"><div ref={stageRef} className="ck-stage-wrap">
       <ProgramStrip label={t.program} steps={queue.map((key, i) => ({ id: `${i}-${key}`, key, label: key === 'push' ? t.keys.push : key === 'sword' ? (t.keys.sword ?? 'Sword') : t.keys[key] }))} active={active} failed={failed} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} onRemove={remove} />
-      <GameZone label={t.board} theme="cave" dock={<div className="ck-dock-wrap"><MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing} /><p className="ck-keys">{t.keysHint}</p></div>} motion={motion} overlay={winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
+      <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} dock={<div className="ck-dock-wrap"><MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing} /><p className="ck-keys">{t.keysHint}</p></div>} motion={motion} overlay={winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
         <GridBoard cells={cells} at={state.at} art={cfg.art} label={t.board} reading={t.reading(state.at.y + 1, state.at.x + 1)} knight={<Pong sprite={kitSprite} clip={clip} face={facing} />} />
       </GameZone>
     </div><aside className="ck-card"><div className="ck-card-head"><figure className="ck-kit"><img className="ck-kit-face" src={kitFaces[kitMood({ won: state.won, taps: state.taps, bump: failed >= 0, cheered: clip === 'cheer' })]} alt="" width={64} height={64}/><figcaption className="ck-kit-name">{t.kitName}</figcaption></figure><p className="ck-chip">{t.taskOf(index + 1, tasks.length)}</p></div>

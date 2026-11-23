@@ -95,6 +95,15 @@ describe('the Coding Knight grid player', () => {
     expect(row).toContain(`'${JSON.stringify(planTasks.map(task => task.id))}'`);
     expect(row).toContain("'grid'");
   });
+  it('keeps Coding Knight Levels 1 to 5 inside the approved desert world and differentiates cave obstacles', () => {
+    const source = readFileSync(new URL('./grid.tsx', import.meta.url), 'utf8');
+    expect(source.match(/slug: 'ck-l[1-5]'[\s\S]*?theme: 'desert'/g)).toHaveLength(5);
+    expect(source).toContain("'ck-l3': {");
+    expect(source).toContain("'ck-l4': {");
+    expect(source).toContain("'ck-l5': {");
+    expect(source.match(/obstacle: 'cave'/g)).toHaveLength(3);
+    expect(source).toContain('<GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle}');
+  });
   it('matches Level 5 seed version and check IDs to the guardian tasks', () => {
     const row = seed.split(/\r?\n/).find(line => line.includes("'ck-l5'") && line.startsWith('insert into public.lessons'))!;
     expect(row).toContain(`'${GUARDIAN_VERSION}'`);
@@ -142,6 +151,8 @@ describe('the Coding Knight grid player', () => {
         expect(html).toContain(slug === 'ck-l4' ? (locale === 'en' ? 'Level 4 · Plan then go' : 'ด่านที่ 4 · วางแผนแล้วลุย') : (locale === 'en' ? 'Level 5 · Stone guardians' : 'ด่านที่ 5 · ผู้พิทักษ์หิน'));
         expect(html).toContain('class="kit-program"');
         expect(html).toContain('class="kit-gamezone"');
+        expect(html).toContain('data-world="desert"');
+        expect(html).toContain('data-obstacle="cave"');
       }
     }
   });

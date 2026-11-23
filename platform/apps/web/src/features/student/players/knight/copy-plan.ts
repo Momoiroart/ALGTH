@@ -1,7 +1,7 @@
 type Locale = 'en' | 'th';
 
 export interface PlanCopy {
-  title: string; level: string; trail: string; overflowHint: string;
+  title: string; level: string; trail: string; overflowHint: string; trailPrevious: string; trailNext: string;
   taskOf: (n: number, total: number) => string;
   stopState: (state: 'done' | 'now' | 'open' | 'ahead', stars?: number) => string;
   parts: { do: string; have: string; done: string; check: string; learn: string };
@@ -23,7 +23,7 @@ export interface PlanCopy {
 
 export const planCopy: Record<Locale, PlanCopy> = {
   en: {
-    title: 'Coding Knight · Level 4 · Plan then go', level: 'Level 4 · Plan then go', trail: 'Program stages', overflowHint: 'Swipe for more stages',
+    title: 'Coding Knight · Level 4 · Plan then go', level: 'Level 4 · Plan then go', trail: 'Program stages', overflowHint: 'Swipe for more stages', trailPrevious: 'Previous stages', trailNext: 'Next stages',
     taskOf: (n, total) => `Stage ${n} of ${total}`,
     stopState: (state, stars = 0) => state === 'done' ? `done, ${stars} stars` : state === 'now' ? 'current' : state === 'ahead' ? 'locked' : 'open',
     parts: { do: 'Plan', have: 'Tools', done: 'Run', check: 'Check', learn: 'Learn' },
@@ -47,7 +47,7 @@ export const planCopy: Record<Locale, PlanCopy> = {
     },
   },
   th: {
-    title: 'อัศวินนักโค้ด · ด่านที่ 4 · วางแผนแล้วลุย', level: 'ด่านที่ 4 · วางแผนแล้วลุย', trail: 'ด่านวางแผน', overflowHint: 'เลื่อนดูด่านถัดไป',
+    title: 'อัศวินนักโค้ด · ด่านที่ 4 · วางแผนแล้วลุย', level: 'ด่านที่ 4 · วางแผนแล้วลุย', trail: 'ด่านวางแผน', overflowHint: 'เลื่อนดูด่านถัดไป', trailPrevious: 'เลื่อนดูด่านก่อนหน้า', trailNext: 'เลื่อนดูด่านถัดไป',
     taskOf: (n, total) => `ด่านย่อยที่ ${n} จาก ${total}`,
     stopState: (state, stars = 0) => state === 'done' ? `ผ่านแล้ว ${stars} ดาว` : state === 'now' ? 'ด่านปัจจุบัน' : state === 'ahead' ? 'ล็อกอยู่' : 'เปิดแล้ว',
     parts: { do: 'วางแผน', have: 'เครื่องมือ', done: 'เล่น', check: 'ตรวจสอบ', learn: 'เรียนรู้' },
