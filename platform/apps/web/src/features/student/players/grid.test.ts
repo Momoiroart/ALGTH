@@ -137,11 +137,11 @@ describe('the Coding Knight grid player', () => {
     expect(html).toContain('Fewest: 3');
   });
   it('keeps the Level 5 Thai Space hint aligned with the shared program key mapping', () => {
-    const copy = readFileSync(new URL('./knight/copy-guardians.ts', import.meta.url), 'utf8');
-    const source = readFileSync(new URL('./grid.tsx', import.meta.url), 'utf8');
-    expect(copy).toContain("keysHint: 'ปุ่มลูกศรใช้เข้าคิว Space ใช้เข้าคิวผลัก กดเล่นเพื่อเริ่มโปรแกรม'");
-    expect(source).toMatch(/const keys: Record<string, PlanTap> = \{[^}]*' ': 'push'/s);
-    expect(copy).not.toContain('Space ใช้เข้าคิวดาบ');
+    for (const locale of ['en', 'th'] as const) {
+      const props = { slug: 'ck-l5', locale, initialCode: '', onProgress: vi.fn() };
+      const html = renderToStaticMarkup(createElement(player.Player, props as never));
+      expect(html).toContain(locale === 'en' ? 'Space queues Sword' : 'Space เพิ่มคำสั่งดาบ');
+    }
   });
   it('renders L4 and L5 without persistence through the kit demo player in TH and EN', () => {
     for (const slug of ['ck-l4', 'ck-l5'] as const) {

@@ -3,8 +3,12 @@
 .kit-gamezone[data-world=frost] { --gz-sky:var(--map-sky); --gz-far:var(--map-sea); --gz-mid:var(--map-fill-light); --gz-near:var(--color-surface); --gz-ink:var(--map-stone-dark); }
 .kit-gamezone[data-world=star] { --gz-sky:var(--ink); --gz-far:var(--color-primary); --gz-mid:var(--color-primary-hover, var(--color-primary)); --gz-near:var(--ink); --gz-ink:var(--map-stone-dark); }
 .kit-gamezone-scene { position:relative; isolation:isolate; display:grid; place-items:center; height:clamp(270px, calc(100svh - 390px), 560px); overflow:hidden; }
-/* PlanPlayer adds a queued program surface above the world. Reserve its height so the bottom dock remains visible. */
-.kit-gamezone[data-scene-size=program] .kit-gamezone-scene { height:clamp(210px, calc(100svh - 550px), 520px); }
+/* A header (PlanPlayer's queued program) lives inside the same fixed scene: the game area and dock never move between lessons; only the board's share of the scene shrinks. */
+.kit-gamezone-scene[data-header] { display:flex; flex-direction:column; align-items:stretch; }
+.kit-gamezone-header { position:relative; z-index:2; display:flex; justify-content:center; min-width:0; padding:12px 16px 0; }
+.kit-gamezone-header .kit-program { grid-template-columns:minmax(0, auto) auto; align-items:center; padding:8px 12px; background:color-mix(in oklab, var(--color-surface) 88%, transparent); box-shadow:var(--e2); }
+.kit-gamezone-header .kit-program-strip { padding-bottom:0; }
+.kit-gamezone-scene[data-header] > .kit-gamezone-board-slot { position:relative; inset:auto; flex:1 1 0; margin:12px 24px 24px; }
 .kit-gamezone-bg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .gz-sky { fill:var(--gz-sky); }.gz-sun { fill:var(--map-lamp); }.gz-cloud { fill:var(--color-surface); opacity:.65; }.gz-far { fill:var(--gz-far); }.gz-mid { fill:var(--gz-mid); }.gz-near { fill:var(--gz-near); }
 .gz-tower,.gz-trunk { fill:var(--gz-ink); stroke:var(--gz-ink); }.gz-door { fill:var(--map-flag-pole); }.gz-contour { stroke:var(--gz-ink); opacity:.16; }.gz-leaves { fill:var(--island-garden); }.gz-rock { fill:var(--map-stone-dark); opacity:.65; }.gz-pebble { fill:var(--gz-ink); opacity:.32; }.gz-lantern,.gz-star { fill:var(--map-lamp); }.gz-peaks { fill:var(--color-surface); opacity:.6; }
@@ -69,6 +73,7 @@
 .kit-move-action-word { font:700 var(--type-body)/1.6 var(--font-body); }
 .kit-gamezone-dock .kit-move-key:focus-visible { outline-color:var(--surface); }
 @media(max-width:640px) { .kit-gamezone-scene { height:300px; }.kit-gamezone-board-slot { inset:16px; }.kit-gamezone-dock { min-height:128px; padding:10px 8px; }.kit-gamezone-dock .kit-move-dock { flex-wrap:wrap; }.kit-gamezone-dock .kit-move-key { flex:0 0 48px; height:48px; }.kit-gamezone-dock .kit-move-key[data-key=light] { flex-basis:auto; } }
+@media(max-width:640px) { .kit-gamezone-header { padding:8px 8px 0; }.kit-gamezone-header .kit-program { grid-template-columns:minmax(0, 1fr); width:100%; padding:8px; }.kit-gamezone-scene[data-header] > .kit-gamezone-board-slot { margin:8px 16px 16px; } }
 @media(max-width:640px) { .kit-gamezone-overlay { place-items:end stretch; padding:8px; background:color-mix(in oklab, var(--ink) 12%, transparent); } }
 @media(prefers-reduced-motion:reduce) { .kit-gamezone-bg [data-depth] { transform:none!important; }.kit-gamezone-overlay { animation:none; } }
 :root[data-motion=calm] .kit-gamezone-bg [data-depth] { transform:none!important; }
