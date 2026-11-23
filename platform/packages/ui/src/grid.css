@@ -34,7 +34,7 @@
 .kit-grid-tile[data-kind=bed]:has(.kit-grid-growth-overlay) > .kit-bed-sprout { display:none; }
 .kit-grid-tile[data-kind=bed] { position:relative; }
 .kit-grid-knight { z-index:1; }
-.kit-grid-growth-overlay { position:absolute; z-index:2; inset-inline:-20%; bottom:64%; width:140%; height:140%; display:grid; place-items:end center; pointer-events:none; }
+.kit-grid-growth-overlay { position:absolute; z-index:2; inset-inline:-8%; bottom:94%; width:116%; height:116%; display:grid; place-items:end center; pointer-events:none; }
 .kit-grid-growth-overlay img { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 0 10px var(--color-fits)); }
 .kit-grid-growth-overlay[data-growing] img { animation:kit-grid-growth-rise 720ms var(--ease-land) both; }
 @keyframes kit-grid-growth-rise { from { transform:translateY(14%) scale(.9); opacity:.45; } 45% { opacity:1; } to { transform:translateY(0) scale(1); opacity:1; } }
