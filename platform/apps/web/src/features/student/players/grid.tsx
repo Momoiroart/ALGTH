@@ -493,17 +493,18 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, onProgress
     const next: PlanTap[] = [...queue, tap as PlanTap];
     setQueue(next); persist(draft.complete, next, attempts);
   }, [playing, queue, draft.complete, attempts]);
+  const shortcut = board.keys.includes('sword') ? 'sword' : board.keys.includes('push') ? 'push' : undefined;
   useEffect(() => {
-    const keys: Record<string, PlanTap> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', ' ': 'push' };
+    const keys: Record<string, PlanTap> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
     const onKey = (event: KeyboardEvent) => {
-      const what = keys[event.key];
+      const what = event.key === ' ' ? shortcut : keys[event.key];
       const target = event.target as HTMLElement | null;
       if (!what || event.altKey || event.ctrlKey || event.metaKey || target?.closest('input,textarea,select,[contenteditable=true],button,a')) return;
       event.preventDefault(); enqueue(what);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [enqueue]);
+  }, [enqueue, shortcut]);
   const remove = (at: number) => {
     if (playing) return;
     const next = queue.filter((_, i) => i !== at);
@@ -580,7 +581,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, onProgress
     <header className="ck-head"><p className="ck-level">{t.level}</p><TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)} overflowHint={t.overflowHint} previousLabel={t.trailPrevious} nextLabel={t.trailNext} onPick={() => undefined} /></header>
     <div className="ck-main"><div ref={stageRef} className="ck-stage-wrap">
       <ProgramStrip label={t.program} steps={queue.map((key, i) => ({ id: `${i}-${key}`, key, label: key === 'push' ? t.keys.push : key === 'sword' ? (t.keys.sword ?? 'Sword') : t.keys[key] }))} active={active} failed={failed} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} onRemove={remove} />
-      <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} sceneSize="program" dock={<div className="ck-dock-wrap"><MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing} /><p className="ck-keys">{t.keysHint}</p></div>} motion={motion} overlay={winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
+      <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} sceneSize="program" dock={<div className="ck-dock-wrap"><MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing} /><p className="ck-keys">{t.keysHint(shortcut ? t.keys[shortcut] : undefined)}</p></div>} motion={motion} overlay={winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
         <GridBoard cells={cells} at={state.at} art={cfg.art} label={t.board} reading={t.reading(state.at.y + 1, state.at.x + 1)} knight={<Pong sprite={kitSprite} clip={clip} face={facing} />} />
       </GameZone>
     </div><aside className="ck-card"><div className="ck-card-head"><figure className="ck-kit"><img className="ck-kit-face" src={kitFaces[kitMood({ won: state.won, taps: state.taps, bump: failed >= 0, cheered: clip === 'cheer' })]} alt="" width={64} height={64}/><figcaption className="ck-kit-name">{t.kitName}</figcaption></figure><p className="ck-chip">{t.taskOf(index + 1, tasks.length)}</p></div>
