@@ -50,6 +50,8 @@ export const kitEn = {
     c3a: { name: 'C3-a · Game-zone template', what: 'One game area whose height follows the screen, never the stage: a living 2D landscape that shifts as Pong moves, the board scaled to fit inside, a win card over the board, and the move buttons always in the same dock at the bottom.' },
     c4a: { name: 'C4-a · Bring the oasis back (Level 2)', what: 'Coding Knight Level 2: marked seed beds, plant action, palms, flowers, and the oasis well.' },
     c4b: { name: 'C4-b · The crab cave (Level 3)', what: 'Coding Knight Level 3: the torch scares cave crabs away, dark pits send Kit back to the start, lanterns light the finale.' },
+    c4c: { name: 'C4-c · Plan then go (Level 4)', what: 'Coding Knight Level 4: queue the route, push crates into gaps, then press Play to cross.' },
+    c4d: { name: 'C4-d · Stone guardians (Level 5)', what: 'Coding Knight Level 5: stand beside a guardian, use Sword, see it become rubble, then reach the pass.' },
   },
   demo: {
     gameZone: {

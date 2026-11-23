@@ -572,7 +572,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, onProgress
   </div> : undefined;
   const dockKeys: Partial<Record<MoveKey, { name: string; icon: ReactNode }>> = { left: { name: t.keys.left, icon: icon(ArrowLeft) }, right: { name: t.keys.right, icon: icon(ArrowRight) }, up: { name: t.keys.up, icon: icon(ArrowUp) }, down: { name: t.keys.down, icon: icon(ArrowDown) }, push: { name: t.keys.push, icon: 'P' }, ...(t.keys.sword ? { sword: { name: t.keys.sword, icon: '⚔' } } : {}) };
   return <section className="ck" lang={locale}>
-    <header className="ck-head"><p className="ck-level">{t.level}</p><TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)} onPick={() => undefined} /></header>
+    <header className="ck-head"><p className="ck-level">{t.level}</p><TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)} overflowHint={t.overflowHint} onPick={() => undefined} /></header>
     <div className="ck-main"><div ref={stageRef} className="ck-stage-wrap">
       <ProgramStrip label={t.program} steps={queue.map((key, i) => ({ id: `${i}-${key}`, key, label: key === 'push' ? t.keys.push : key === 'sword' ? (t.keys.sword ?? 'Sword') : t.keys[key] }))} active={active} failed={failed} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} onRemove={remove} />
       <GameZone label={t.board} theme="cave" dock={<div className="ck-dock-wrap"><MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing} /><p className="ck-keys">{t.keysHint}</p></div>} motion={motion} overlay={winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>

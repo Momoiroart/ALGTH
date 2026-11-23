@@ -134,6 +134,17 @@ describe('the Coding Knight grid player', () => {
     expect(source).toMatch(/const keys: Record<string, PlanTap> = \{[^}]*' ': 'push'/s);
     expect(copy).not.toContain('Space ใช้เข้าคิวดาบ');
   });
+  it('renders L4 and L5 without persistence through the kit demo player in TH and EN', () => {
+    for (const slug of ['ck-l4', 'ck-l5'] as const) {
+      for (const locale of ['en', 'th'] as const) {
+        const props = { slug, locale, initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() };
+        const html = renderToStaticMarkup(createElement(player.Player, props as never));
+        expect(html).toContain(slug === 'ck-l4' ? (locale === 'en' ? 'Level 4 · Plan then go' : 'ด่านที่ 4 · วางแผนแล้วลุย') : (locale === 'en' ? 'Level 5 · Stone guardians' : 'ด่านที่ 5 · ผู้พิทักษ์หิน'));
+        expect(html).toContain('class="kit-program"');
+        expect(html).toContain('class="kit-gamezone"');
+      }
+    }
+  });
   it('renders Level 5 with a program strip, sword button, and guardian tiles in TH and EN', () => {
     for (const locale of ['en', 'th'] as const) {
       const props = { slug: 'ck-l5', locale, initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() };

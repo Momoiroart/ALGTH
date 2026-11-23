@@ -1,7 +1,7 @@
 // Grid game kit (Coding Knight, Owner 20 Nov 11:24): GridBoard (the tiles and the knight on them), MoveDock (the arrow and
 // lightning buttons) and TaskTrail (the level's tasks as a trail of stops). Presentation only: the rules, the words and
 // the pictures come in as props, so the kit holds no lesson data. Tokens only; calm branch in grid.css.
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import './grid.css';
 
@@ -58,6 +58,11 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, 
         {cell.kind === 'lantern' && art.lantern && <img src={art.lantern} alt="" draggable={false} />}
         {cell.kind === 'flag' && art.flag && <img src={art.flag} alt="" draggable={false} />}
         {cell.kind === 'rock' && art.rock && <img src={art.rock} alt="" draggable={false} />}
+        {cell.fresh && <span className="kit-grid-bridge-mark" aria-hidden="true">
+          <span className="kit-grid-bridge-support" />
+          <span className="kit-grid-bridge-planks"><span className="kit-grid-bridge-plank" /><span className="kit-grid-bridge-plank" /><span className="kit-grid-bridge-plank" /></span>
+          <span className="kit-grid-bridge-support" />
+        </span>}
         {cell.kind === 'bed' && (!cell.planted || cell.growth === 'sprout') && art.seed && <img className={cell.growth === 'sprout' ? 'kit-bed-sprout' : undefined} src={art.seed} alt="" draggable={false} />}
         {cell.kind === 'bed' && cell.planted && cell.growth !== 'sprout' && cell.bedKind === 'palm' && art.palm && <img src={art.palm} alt="" draggable={false} />}
         {cell.kind === 'bed' && cell.planted && cell.growth !== 'sprout' && cell.bedKind === 'flower' && art.flower && <img src={art.flower} alt="" draggable={false} />}
@@ -144,21 +149,33 @@ export interface TaskTrailProps {
   label: string;
   /** Name of a stop's state and stars, for its button ("done, 3 stars", "locked"). */
   stateName: (stop: TrailStop) => string;
+  overflowHint?: string;
   onPick: (id: string) => void;
 }
 /** The level's tasks as a trail: done stops show their stars, the current one is ringed, an open one can be played,
  *  stops further ahead are locked. */
-export function TaskTrail({ stops, label, stateName, onPick }: TaskTrailProps) {
-  // On a narrow screen the trail scrolls inside itself; it keeps the current stop in the middle of its view (only the
-  // trail scrolls, never the page).
+export function TaskTrail({ stops, label, stateName, overflowHint, onPick }: TaskTrailProps) {
+  // On a narrow screen the trail scrolls inside itself; it keeps the current stop in view without moving the page.
   const navRef = useRef<HTMLElement>(null);
+  const [overflow, setOverflow] = useState(false);
   const now = stops.findIndex((stop) => stop.state === 'now');
+  useEffect(() => {
+    const nav = navRef.current;
+    if (!nav) return;
+    const measure = () => setOverflow(nav.scrollWidth > nav.clientWidth);
+    measure();
+    if (typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(nav);
+    return () => observer.disconnect();
+  }, [stops.length]);
   useEffect(() => {
     const nav = navRef.current; const stop = nav?.querySelector<HTMLElement>('[aria-current=step]');
     if (!nav || !stop || nav.scrollWidth <= nav.clientWidth) return;
+    if (now === 0) { nav.scrollLeft = 0; return; }
     nav.scrollLeft = stop.offsetLeft - (nav.clientWidth - stop.offsetWidth) / 2;
   }, [now]);
-  return <nav ref={navRef} className="kit-trail" aria-label={label}>
+  return <nav ref={navRef} className="kit-trail" aria-label={label} data-overflow={overflow ? '' : undefined}>
     <ol>
       {stops.map((stop, i) => <li key={stop.id} data-state={stop.state}>
         {i > 0 && <span className="kit-trail-path" aria-hidden="true" />}
@@ -169,5 +186,6 @@ export function TaskTrail({ stops, label, stateName, onPick }: TaskTrailProps) {
         </button>
       </li>)}
     </ol>
+    {overflow && overflowHint && <span className="kit-trail-overflow-hint" aria-hidden="true">{overflowHint}</span>}
   </nav>;
 }

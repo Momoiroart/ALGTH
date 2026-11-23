@@ -23,6 +23,16 @@ describe('grid kit', () => {
     const html = renderToStaticMarkup(createElement(MoveDock, { keys: keys as never, onTap: vi.fn() }));
     for (const k of ['left', 'right', 'up', 'down', 'light']) expect(html).toContain(`aria-label="go ${k}"`);
   });
+  it('renders Push and Sword as clearly labelled, accessible action controls', () => {
+    const keys = { right: { name: 'Right', icon: '→' }, push: { name: 'Push crate', icon: 'P' }, sword: { name: 'Sword', icon: '⚔' } };
+    const html = renderToStaticMarkup(createElement(MoveDock, { keys: keys as never, onTap: vi.fn(), show: ['right', 'push', 'sword'] }));
+    expect(html).toContain('aria-label="Push crate"');
+    expect(html).toContain('aria-label="Sword"');
+    expect(html).toContain('<span class="kit-move-action-word">Push crate</span>');
+    expect(html).toContain('<span class="kit-move-action-word">Sword</span>');
+    expect(css).toContain('.kit-move-action-word { min-width:0; font-size:16px; font-weight:800; line-height:1.25; white-space:nowrap; text-align:center; }');
+    expect(css).toContain('@media (max-width:420px) { .kit-move-dock { flex-wrap:wrap; } .kit-move-key[data-key=push], .kit-move-key[data-key=sword] { flex:1 0 100%; max-width:none; height:48px; } }');
+  });
   it('MoveDock does not render Push when the stage omits it from the key set', () => {
     const keys = { right: { name: 'Right', icon: '→' }, push: { name: 'Push', icon: 'P' } };
     const html = renderToStaticMarkup(createElement(MoveDock, { keys: keys as never, onTap: vi.fn(), show: ['right'] }));
@@ -55,9 +65,22 @@ describe('grid kit', () => {
     }));
     expect(html).toContain('class="kit-grid-effect" data-effect="seed" data-effect-x="1" data-effect-y="0"');
   });
-  it('GridBoard glows a path tile that has just appeared', () => {
-    const html = renderToStaticMarkup(createElement(GridBoard, { cells: [[{ kind: 'sand', fresh: true }]], at: { x: 0, y: 0 }, knight: 'P', art, label: 'b', reading: 'r' }));
+  it('renders a full spanning stone-plank bridge only on a freshly filled gap', () => {
+    const html = renderToStaticMarkup(createElement(GridBoard, { cells: [[{ kind: 'sand', fresh: true }, { kind: 'sand' }]], at: { x: 0, y: 0 }, knight: 'P', art, label: 'b', reading: 'r' }));
     expect(html).toContain('data-fresh=""');
+    expect(html).toContain('class="kit-grid-bridge-mark"');
+    expect(html).toContain('class="kit-grid-bridge-support"');
+    expect(html.match(/class="kit-grid-bridge-plank"/g)).toHaveLength(3);
+    expect(html.match(/class="kit-grid-bridge-support"/g)).toHaveLength(2);
+    expect(html.match(/class="kit-grid-bridge-mark"/g)).toHaveLength(1);
+    expect(html.match(/kit-grid-bridge-mark/g)).toHaveLength(1);
+    expect(css).toContain('left:4%; right:4%; bottom:8%; height:30%');
+    expect(css).toContain('.kit-grid-bridge-support { flex:0 0 12%;');
+    expect(css).toContain('var(--map-stone-dark)');
+  });
+  it('styles the trail overflow cue without blocking scroll interaction', () => {
+    expect(css).toContain('.kit-trail[data-overflow]::after');
+    expect(css).toMatch(/\.kit-trail-overflow-hint \{[^}]*pointer-events:none/);
   });
   it('TaskTrail rings the current stop, shows stars on done stops and locks stops ahead', () => {
     const html = renderToStaticMarkup(createElement(TaskTrail, {
