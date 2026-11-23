@@ -3,6 +3,8 @@
 .kit-gamezone[data-world=frost] { --gz-sky:var(--map-sky); --gz-far:var(--map-sea); --gz-mid:var(--map-fill-light); --gz-near:var(--color-surface); --gz-ink:var(--map-stone-dark); }
 .kit-gamezone[data-world=star] { --gz-sky:var(--ink); --gz-far:var(--color-primary); --gz-mid:var(--color-primary-hover, var(--color-primary)); --gz-near:var(--ink); --gz-ink:var(--map-stone-dark); }
 .kit-gamezone-scene { position:relative; isolation:isolate; display:grid; place-items:center; height:clamp(270px, calc(100svh - 390px), 560px); overflow:hidden; }
+/* PlanPlayer adds a queued program surface above the world. Reserve its height so the bottom dock remains visible. */
+.kit-gamezone[data-scene-size=program] .kit-gamezone-scene { height:clamp(210px, calc(100svh - 550px), 520px); }
 .kit-gamezone-bg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
 .gz-sky { fill:var(--gz-sky); }.gz-sun { fill:var(--map-lamp); }.gz-cloud { fill:var(--color-surface); opacity:.65; }.gz-far { fill:var(--gz-far); }.gz-mid { fill:var(--gz-mid); }.gz-near { fill:var(--gz-near); }
 .gz-tower,.gz-trunk { fill:var(--gz-ink); stroke:var(--gz-ink); }.gz-door { fill:var(--map-flag-pole); }.gz-contour { stroke:var(--gz-ink); opacity:.16; }.gz-leaves { fill:var(--island-garden); }.gz-rock { fill:var(--map-stone-dark); opacity:.65; }.gz-pebble { fill:var(--gz-ink); opacity:.32; }.gz-lantern,.gz-star { fill:var(--map-lamp); }.gz-peaks { fill:var(--color-surface); opacity:.6; }

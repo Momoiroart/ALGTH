@@ -9,6 +9,8 @@ export interface GameZoneProps {
   theme?: 'desert' | 'frost' | 'star' | 'custom';
   /** A localized landmark/obstacle palette that leaves the course's world and sky intact. */
   obstacle?: 'cave';
+  /** Additional viewport budget for a queued-program surface above the scene. */
+  sceneSize?: 'program';
   background?: ReactNode;
   label: string;
   companion?: ReactNode;
@@ -20,7 +22,7 @@ export interface GameZoneProps {
   /** Whole oasis blooms only after its beds and well are all complete. */
   bloom?: boolean;
 }
-export function GameZone({ children, dock, theme = 'desert', obstacle, background, label, companion, position, motion, overlay, bloom }: GameZoneProps) {
+export function GameZone({ children, dock, theme = 'desert', obstacle, sceneSize, background, label, companion, position, motion, overlay, bloom }: GameZoneProps) {
   const root = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const layers = root.current?.querySelectorAll<SVGElement>('[data-depth]');
@@ -35,7 +37,7 @@ export function GameZone({ children, dock, theme = 'desert', obstacle, backgroun
     });
     return () => layers.forEach(layer => motion.killTweensOf(layer));
   }, [motion, position?.x, position?.y]);
-  return <div ref={root} className="kit-gamezone" role="region" aria-label={label} data-world={theme} data-obstacle={obstacle} data-bloom={bloom ? '' : undefined}>
+  return <div ref={root} className="kit-gamezone" role="region" aria-label={label} data-world={theme} data-obstacle={obstacle} data-scene-size={sceneSize} data-bloom={bloom ? '' : undefined}>
     <div className="kit-gamezone-scene">
       {background ?? <Landscape theme={theme}/>}
       <div className="kit-gamezone-board-slot">{children}</div>

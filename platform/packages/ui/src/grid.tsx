@@ -80,6 +80,7 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, 
           <path className="kit-rubble-stone" d="m12 75 8-17 17-3 9 10-5 18-21 3ZM40 78l8-22 17-8 15 10 5 23-24 6ZM28 52l8-17 13-7 10 14-6 12-16 4ZM63 45l5-18 14 6 6 17-10 9Z" />
           <path className="kit-rubble-crack" d="m36 39-5 9 8 4m24 4 7 8-5 8" />
         </svg>}
+        {cell.kind === 'bed' && cell.planted && (cell.bedKind === 'palm' ? art.palm : cell.bedKind === 'flower' ? art.flower : art.well) && <span className="kit-grid-growth-overlay" data-growing={cell.growth && cell.growth !== 'grown' ? '' : undefined} aria-hidden="true"><img src={cell.bedKind === 'palm' ? art.palm : cell.bedKind === 'flower' ? art.flower : art.well} alt="" draggable={false}/></span>}
       </span>))}
     </div>
     {effect && <span key={`effect-${effect.beat}`} className="kit-grid-effect" data-effect={effect.kind}
@@ -133,10 +134,11 @@ export interface MoveDockProps {
 export function MoveDock({ keys, onTap, disabled, show }: MoveDockProps) {
   const order = (['left', 'up', 'down', 'right', 'light', 'plant', 'torch', 'push', 'sword'] as MoveKey[]).filter((k) => keys[k] && (!show || show.includes(k)));
   return <div className="kit-move-dock" role="group">
-    {order.map((k) => { const item = keys[k]; if (!item) return null;
-      return <button key={k} type="button" className="kit-move-key" data-key={k} aria-label={item.name} title={item.name} disabled={disabled} onClick={() => onTap(k)}>
-        {item.icon}{(k === 'light' || k === 'plant' || k === 'torch' || k === 'push' || k === 'sword') && <span className="kit-move-action-word">{item.name}</span>}
-      </button>;
+    {order.map((k) => {
+      const item = keys[k];
+      if (!item) return null;
+      return <button key={k} type="button" className="kit-move-key" data-key={k} aria-label={item.name} title={item.name}
+        disabled={disabled} onClick={() => onTap(k)}>{item.icon}{(k === 'light' || k === 'plant' || k === 'torch' || k === 'push' || k === 'sword') && <span className="kit-move-action-word">{item.name}</span>}</button>;
     })}
   </div>;
 }
@@ -144,7 +146,7 @@ export function MoveDock({ keys, onTap, disabled, show }: MoveDockProps) {
 export interface TrailStop { id: string; label: string; state: 'done' | 'now' | 'open' | 'ahead'; stars?: number }
 export interface TaskTrailProps {
   stops: TrailStop[];
-  /** The trail's name for a screen reader. */
+  /** The trail's name for a screen reader (e.g., "Level 1 tasks"). */
   label: string;
   /** Name of a stop's state and stars, for its button. */
   stateName: (stop: TrailStop) => string;

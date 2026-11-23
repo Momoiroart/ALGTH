@@ -105,7 +105,8 @@ describe('grid kit', () => {
     }));
     expect(html).toContain('data-growth="sprout"');
     expect(html).toContain('class="kit-bed-sprout" src="seed.webp"');
-    expect(html).not.toContain('src="palm.webp"');
+    expect(html).toContain('class="kit-grid-growth-overlay" data-growing="" aria-hidden="true"');
+    expect(html).toContain('src="palm.webp"');
   });
   it('GridBoard draws seed beds with unplanted and planted states', () => {
     const fullArt = { ...art, palm: 'p.webp', flower: 'fl.webp', well: 'w.webp', seed: 's.webp' };

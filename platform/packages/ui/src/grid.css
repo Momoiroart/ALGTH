@@ -29,6 +29,17 @@
 :root[data-motion=calm] .kit-grid-tile[data-kind=bed][data-growth=sprout] { animation:none; }
 .kit-grid-tile[data-kind=bed][data-growth=sprout] { box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--color-fits); background: var(--color-fits-bg); }
 .kit-grid-tile[data-kind=bed][data-growth=sprout] img { filter: drop-shadow(0 0 8px var(--color-fits)); animation: kit-grid-sprout 420ms var(--ease-land) both; }
+/* Kit stands on the bed during contact; lift the growing prop into the foreground for a visible payoff. */
+.kit-grid-knight { z-index: 1; }
+.kit-grid-tile[data-kind=bed]:has(.kit-grid-growth-overlay) > .kit-bed-sprout { display:none; }
+.kit-grid-tile[data-kind=bed] { position:relative; }
+.kit-grid-knight { z-index:1; }
+.kit-grid-growth-overlay { position:absolute; z-index:2; inset-inline:-20%; bottom:64%; width:140%; height:140%; display:grid; place-items:end center; pointer-events:none; }
+.kit-grid-growth-overlay img { width:100%; height:100%; object-fit:contain; filter:drop-shadow(0 0 10px var(--color-fits)); }
+.kit-grid-growth-overlay[data-growing] img { animation:kit-grid-growth-rise 720ms var(--ease-land) both; }
+@keyframes kit-grid-growth-rise { from { transform:translateY(14%) scale(.9); opacity:.45; } 45% { opacity:1; } to { transform:translateY(0) scale(1); opacity:1; } }
+@media (prefers-reduced-motion: reduce) { .kit-grid-growth-overlay[data-growing] img { animation:none; } }
+:root[data-motion=calm] .kit-grid-growth-overlay[data-growing] img { animation:none; }
 @keyframes kit-grid-sprout { 0% { transform:scale(.25) translateY(25%); opacity:.35; } 65% { transform:scale(1.18) translateY(-10%); opacity:1; } 100% { transform:scale(1) translateY(0); opacity:1; } }
 .kit-grid-tile[data-kind=bed][data-planted] img { animation: kit-grid-appear 420ms cubic-bezier(.34, 1.56, .64, 1) both; }
 .kit-grid-tile[data-kind=crab] { box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--color-look); }
@@ -66,15 +77,15 @@
 .kit-grid-knight > * { height: 112%; margin-bottom: 4%; }
 .kit-grid-knight[data-mood=bump] { animation: kit-grid-bump 260ms var(--ease-out) 1; }
 @keyframes kit-grid-bump { 25% { translate: -5px 0; } 50% { translate: 5px 0; } 75% { translate: -3px 0; } }
-.kit-program { display:grid; gap:10px; min-width:0; padding:12px; border:1px solid var(--color-border); border-radius:var(--radius-card); background:var(--color-surface); }
-.kit-program-strip { display:flex; gap:8px; min-height:56px; margin:0; padding:0 0 6px; overflow-x:auto; list-style:none; overscroll-behavior-x:contain; }
+.kit-program { display:inline-grid; width:max-content; max-width:100%; gap:10px; min-width:0; padding:12px; border:1px solid var(--color-border); border-radius:var(--radius-card); background:var(--color-surface); }
+.kit-program-strip { display:flex; gap:8px; min-height:56px; max-width:100%; margin:0; padding:0 0 6px; overflow-x:auto; list-style:none; overscroll-behavior-x:contain; }
+.kit-program-controls { display:flex; flex-wrap:wrap; gap:8px; width:max-content; max-width:100%; }
 .kit-program-strip li { display:flex; flex:0 0 auto; align-items:center; gap:4px; min-height:48px; padding:4px 6px 4px 12px; border:1px solid var(--color-border); border-radius:var(--radius-control); background:var(--color-tag); color:var(--color-ink); font-weight:700; }
 .kit-program-strip li[data-step=active] { outline:3px solid var(--color-primary); outline-offset:1px; }
 .kit-program-strip li[data-step=wrong] { background:var(--color-danger-soft); box-shadow:inset 0 0 0 2px var(--color-danger); }
 .kit-program-strip li[data-step=done] { background:var(--color-fits-bg); }
 .kit-program-strip li[data-step=empty] { color:var(--color-muted); }
 .kit-program-strip li button { min-width:44px; min-height:44px; border:0; border-radius:var(--radius-control); background:transparent; color:var(--color-muted); font:inherit; cursor:pointer; touch-action:manipulation; }
-.kit-program-controls { display:flex; flex-wrap:wrap; gap:8px; }
 .kit-program-controls button { min-height:48px; padding-inline:16px; border:0; border-radius:var(--radius-control); font:inherit; font-weight:800; cursor:pointer; touch-action:manipulation; }
 .kit-program-play { background:var(--color-primary); color:var(--color-on-primary); }
 .kit-program-clear { background:var(--color-tag); color:var(--color-ink); }
