@@ -6,7 +6,9 @@ import type { CSSProperties, ReactNode } from 'react';
 import './grid.css';
 
 export interface GridCell {
-  kind: 'sand' | 'lantern' | 'rock' | 'gap' | 'flag' | 'bed' | 'crab' | 'pit' | 'crate' | 'guardian' | 'rubble';
+  kind: 'sand' | 'lantern' | 'rock' | 'gap' | 'flag' | 'bed' | 'crab' | 'pit' | 'crate' | 'guardian' | 'rubble' | 'key' | 'lock';
+  /** Optional decorative artwork for a lesson-specific tile. */
+  marker?: ReactNode;
   /** Stone-guardian state is explicit for visuals and assistive tooling: intact blocks, rubble is walkable. */
   guardianState?: 'intact' | 'rubble';
   /** Level 3: a crab the torch has scared away (it scuttles off; the tile is open). */
@@ -36,7 +38,7 @@ export interface GridBoardProps {
   art: {
     lantern?: string; flag?: string; rock?: string;
     palm?: string; flower?: string; well?: string; seed?: string;
-    crab?: string; pit?: string; crate?: string; guardian?: string; rubble?: string;
+    crab?: string; pit?: string; crate?: string; guardian?: string; rubble?: string; key?: string; lock?: string;
   };
   /** The board's name and a one-line reading for a screen reader. */
   label: string;
@@ -56,6 +58,7 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, 
         data-scared={cell.scared ? '' : undefined} data-bed={cell.bedKind} data-planted={cell.planted ? '' : undefined} data-growth={cell.growth}
         data-guardian-state={cell.guardianState}>
         {cell.kind === 'lantern' && art.lantern && <img src={art.lantern} alt="" draggable={false} />}
+        {cell.marker}
         {cell.kind === 'flag' && art.flag && <img src={art.flag} alt="" draggable={false} />}
         {cell.kind === 'rock' && art.rock && <img src={art.rock} alt="" draggable={false} />}
         {cell.fresh && <span className="kit-grid-bridge-mark" aria-hidden="true">
@@ -67,10 +70,13 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, 
         {cell.kind === 'bed' && cell.planted && cell.growth !== 'sprout' && cell.bedKind === 'palm' && art.palm && <img src={art.palm} alt="" draggable={false} />}
         {cell.kind === 'bed' && cell.planted && cell.growth !== 'sprout' && cell.bedKind === 'flower' && art.flower && <img src={art.flower} alt="" draggable={false} />}
         {cell.kind === 'bed' && cell.planted && cell.growth !== 'sprout' && cell.bedKind === 'well' && art.well && <img src={art.well} alt="" draggable={false} />}
-        {cell.kind === 'crab' && art.crab && <img src={art.crab} alt="" draggable={false} />}
+        {cell.kind === 'crab' && !cell.marker && art.crab && <img src={art.crab} alt="" draggable={false} />}
         {cell.kind === 'pit' && art.pit && <img src={art.pit} alt="" draggable={false} />}
         {cell.kind === 'crate' && art.crate && <img src={art.crate} alt="" draggable={false} />}
-        {cell.kind === 'guardian' && <svg className="kit-guardian-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
+        {cell.kind === 'key' && art.key && <img src={art.key} alt="" draggable={false} />}
+        {cell.kind === 'lock' && art.lock && <img src={art.lock} alt="" draggable={false} />}
+        {cell.kind === 'guardian' && art.guardian && <img src={art.guardian} alt="" draggable={false} />}
+        {cell.kind === 'guardian' && !art.guardian && <svg className="kit-guardian-art" viewBox="0 0 100 100" aria-hidden="true" focusable="false">
           <path className="kit-guardian-stone" d="M18 78 15 40 25 31 23 19 38 24 49 14 60 24 77 19 75 33 85 41 81 78 70 87 30 87Z" />
           <path className="kit-guardian-face" d="M31 45 43 43 42 54 31 55ZM57 43 69 45 69 55 58 54Z" />
           <path className="kit-guardian-mouth" d="M38 67 48 61 53 61 63 67 59 72 42 72Z" />

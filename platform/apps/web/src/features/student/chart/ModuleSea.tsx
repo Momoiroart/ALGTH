@@ -17,7 +17,10 @@ export function ModuleSea({ modules, lessons, classId, courseId, learner, locale
     const { models, tint, flag } = moduleLook(unit.scene, unit.id, index);
     return { ...unit, cluster: models, tint, flag };
   }), [modules, lessons]);
-  const destinations = useMemo(() => modules.map(module => ({ id: module.id, slug: '', title: module.title })), [modules]);
+  const destinations = useMemo(() => {
+    const knightModules = new Set(units.filter(unit => unit.scene === 'knight').map(unit => unit.id));
+    return modules.map(module => ({ id: module.id, slug: knightModules.has(module.id) ? 'coding-knight' : '', title: module.title }));
+  }, [modules, units]);
   return <>
     <CourseChart courses={destinations} lessons={lessons} classId={classId} locale={locale} t={t} kind={kind}
       moduleMap={{ units, courseId, friend }}/>

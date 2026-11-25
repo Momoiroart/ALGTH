@@ -46,6 +46,22 @@ export function learnsElsewhere(map: Pick<CourseMap, 'classes' | 'elsewhere' | '
   return !map.lessons.length && !map.classes.length && map.elsewhere.length > 0;
 }
 
+// Coding Knight (Owner 24 Nov): Lessons 1-12 across Modules 1, 2 & 3.
+const codingKnightVersions: ReadonlyMap<string, string> = new Map([
+  ['ck-l1', 'ck-l1-2026-11-v2'],
+  ['ck-l2', 'ck-l2-2026-11-v1'],
+  ['ck-l3', 'ck-l3-2026-11-v1'],
+  ['ck-l4', 'coding-knight-plan-v1'],
+  ['ck-l5', 'coding-knight-guardians-v1'],
+  ['ck-l6', 'ck-l6-2026-11-v1'],
+  ['ck-l7', 'ck-l7-2026-11-v1'],
+  ['ck-l8', 'ck-l8-2026-11-v1'],
+  ['ck-l9', 'ck-ws-2026-11-v1'],
+  ['ck-l10', 'ck-ws-2026-11-v1'],
+  ['ck-l11', 'ck-ws-2026-11-v1'],
+  ['ck-l12', 'ck-ws-2026-11-v1'],
+]);
+
 // Course content ships with the app build. Only lessons whose content this build carries are
 // offered; other rows (placeholder records, another course version) are not shown. Keys are courses.slug.
 const shipped: Record<string, { version: string; slugs: ReadonlySet<string> }> = {
@@ -60,6 +76,9 @@ const shipped: Record<string, { version: string; slugs: ReadonlySet<string> }> =
   [SUPPLIED_SCRATCH_COURSE]: { version: SUPPLIED_SCRATCH_VERSION, slugs: suppliedScratchSlugs },
 };
 export const isPlayable = (row: Pick<MapRow, 'course_slug' | 'slug' | 'content_version'>) => {
+  if (row.course_slug === 'coding-knight') {
+    return codingKnightVersions.get(row.slug) === row.content_version;
+  }
   const course = shipped[row.course_slug];
   return !!course && course.version === row.content_version && course.slugs.has(row.slug);
 };

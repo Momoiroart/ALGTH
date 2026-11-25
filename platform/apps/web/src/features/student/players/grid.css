@@ -9,12 +9,18 @@
 
 .ck-stage-wrap { display: flex; flex-direction: column; width: 100%; min-width: 0; }
 .ck-dock-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
-.ck-keys { margin: 0; text-align: center; color: var(--color-surface); opacity: 0.8; font-size: var(--type-small); line-height: 1.5; }
+.ck-repeat-edits { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 100%; }
+.ck-dock-wrap label:has(> select) { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; color: var(--surface); font-size: var(--type-small); }
+.ck-dock-wrap select { min-width: 48px; min-height: 48px; padding-inline: 8px; border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); font: inherit; }
+.ck-keys { margin: 0; text-align: center; color: var(--surface); opacity: 0.8; font-size: var(--type-small); line-height: 1.5; }
 @media (pointer: coarse) { .ck-keys { display: none; } }
 
 .ck-card { display: grid; gap: 14px; padding: 18px 20px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--e1); }
 /* Kit's reaction face (C1 sheet: ready, idle, happy, oops) beside the stage chip; it changes with every tap's result. */
-.ck-card-head { display: flex; align-items: center; gap: 12px; }
+.ck-card-head { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 10px; border-radius: var(--radius-control); background: color-mix(in oklab, var(--color-primary) 9%, var(--color-surface)); }
+.ck-card .kit-face { border-radius: var(--radius-control); }
+/* Success is already announced by the feedback copy; keep it readable in either theme. */
+.ck-card .kit-face[data-mood=right] .kit-face-line { color: var(--color-ink); }
 .ck-kit { display: grid; justify-items: center; gap: 2px; margin: 0; }
 .ck-kit-name { font-size: var(--type-small); font-weight: 700; line-height: 1.5; color: var(--color-ink); white-space: nowrap; }
 /* Kit stands taller than his tile (feet on the tile, head above it), so the hero reads on a phone board. */

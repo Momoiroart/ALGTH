@@ -5,6 +5,7 @@
 //   P  where Pong starts               F  the camp flag
 //   A B C D  a lantern: stand on it and press the lightning button to light it
 //   a b c d  a hidden path tile: it appears when the lantern with the same letter is lit (the bridge)
+//   K  a key (picked up on entry)        L  a lock (uses one key on first entry)
 // The stage is done when Pong stands on the flag. Each stage gives its own buttons (stage 1: only the right arrow).
 
 export type Move = 'left' | 'right' | 'up' | 'down';
@@ -12,7 +13,7 @@ export type Move = 'left' | 'right' | 'up' | 'down';
 // Level 3 (The crab cave) adds cave crabs (X, scared with 'torch' tap) and dark pits (O, reset trap).
 // Level 4 (Plan then go) adds stone crates (M, pushed forward with 'push' tap into gaps # or pits O to fill them).
 export type Tap = Move | 'light' | 'plant' | 'torch' | 'push' | 'sword';
-export type Tile = 'sand' | 'lantern' | 'rock' | 'gap' | 'flag' | 'hidden' | 'bed' | 'crab' | 'pit' | 'crate' | 'guardian' | 'rubble';
+export type Tile = 'sand' | 'lantern' | 'rock' | 'gap' | 'flag' | 'hidden' | 'bed' | 'crab' | 'pit' | 'crate' | 'guardian' | 'rubble' | 'key' | 'lock';
 export type BedKind = 'palm' | 'flower' | 'well';
 export interface Point { x: number; y: number }
 export interface Task {
@@ -21,14 +22,17 @@ export interface Task {
   rows: readonly string[];
   /** The buttons this stage gives. */
   keys: readonly Tap[];
+  /** The finale flag stays locked until every torch target is cleared. */
+  requiresTorchTargets?: boolean;
 }
 export interface Board {
+  requiresTorchTargets?: boolean;
   width: number;
   height: number;
   /** The tile as laid out ('hidden' for a path tile that waits for its lantern). */
   tile: (p: Point) => Tile;
   /** The tile Pong meets now: a hidden tile is sand once its lantern is lit, else nothing. */
-  open: (p: Point, lit: readonly string[], scared?: readonly string[], filled?: readonly string[], cleared?: readonly string[]) => boolean;
+  open: (p: Point, lit: readonly string[], scared?: readonly string[], filled?: readonly string[], cleared?: readonly string[], unlocked?: readonly string[]) => boolean;
   start: Point;
   flag: Point;
   lanterns: Point[];
@@ -63,7 +67,7 @@ export type Outcome =
   | { kind: 'gate-closed'; guardiansLeft: number }
   | { kind: 'no-guardian' }
   | { kind: 'lit'; shown: number }
-  | { kind: 'blocked'; by: 'rock' | 'gap' | 'edge' | 'crab' | 'crate' | 'guardian' }
+  | { kind: 'blocked'; by: 'rock' | 'gap' | 'edge' | 'crab' | 'crate' | 'guardian' | 'lock' }
   | { kind: 'no-lantern' }
   | { kind: 'already-lit' };
 export interface State {
@@ -74,6 +78,8 @@ export interface State {
   crates: Record<string, Point>;
   filledGaps: readonly string[];
   clearedGuardians: readonly string[];
+  collectedKeys: readonly string[];
+  openedLocks: readonly string[];
   taps: number;
   bumps: number;
   won: boolean;
@@ -111,6 +117,8 @@ export function readBoard(task: Task): Board {
     if (c === 'O') return 'pit';
     if (c === 'M') return 'crate';
     if (c === 'G') return 'guardian';
+    if (c === 'K') return 'key';
+    if (c === 'L') return 'lock';
     if (/[A-D]/.test(c)) return 'lantern';
     if (/[a-d]/.test(c)) return 'hidden';
     if (c in BEDS) return 'bed';
@@ -118,11 +126,12 @@ export function readBoard(task: Task): Board {
     return 'sand';
   };
   const letterLit = (letter: string, lit: readonly string[]) => lanterns.some((l) => char(l) === letter.toUpperCase() && lit.includes(key(l)));
-  const open = (p: Point, lit: readonly string[], scared: readonly string[] = [], filled: readonly string[] = [], cleared: readonly string[] = []) => {
+  const open = (p: Point, lit: readonly string[], scared: readonly string[] = [], filled: readonly string[] = [], cleared: readonly string[] = [], unlocked: readonly string[] = []) => {
     const t = tile(p);
     if (t === 'gap') return filled.includes(key(p));
     if (t === 'rock' || t === 'crate') return false;
     if (t === 'guardian') return cleared.includes(key(p));
+    if (t === 'lock') return unlocked.includes(key(p));
     if (t === 'crab') return scared.includes(key(p));
     // A player can step into an unfilled pit (the tap handler turns that into a gentle reset).
     // Crates can also be pushed into it; once filled it becomes ordinary walkable floor.
@@ -130,13 +139,13 @@ export function readBoard(task: Task): Board {
     return t !== 'hidden' || letterLit(char(p)!, lit);
   };
   const shows = (lantern: Point) => find((c) => c === char(lantern)?.toLowerCase()).length;
-  return { width, height, tile, open, start, flag, lanterns, shows, keys: task.keys, beds, bedKind, crabs, pits, crates, guardians };
+  return { width, height, tile, open, start, flag, lanterns, shows, keys: task.keys, beds, bedKind, crabs, pits, crates, guardians, requiresTorchTargets: task.requiresTorchTargets };
 }
 
 export function startState(board: Board): State {
   const crates: Record<string, Point> = {};
   board.crates.forEach((p) => { crates[key(p)] = p; });
-  return { at: board.start, lit: [], planted: [], scared: [], crates, filledGaps: [], clearedGuardians: [], taps: 0, bumps: 0, won: false };
+  return { at: board.start, lit: [], planted: [], scared: [], crates, filledGaps: [], clearedGuardians: [], collectedKeys: [], openedLocks: [], taps: 0, bumps: 0, won: false };
 }
 
 /** One tap: the new state and what happened. A won stage, or a button the stage does not give, takes no tap. */
@@ -187,6 +196,7 @@ export function tap(board: Board, state: State, what: Tap): { state: State; outc
     if (!inside) return { state: { ...state, taps, bumps: state.bumps + 1 }, outcome: { kind: 'blocked', by: 'edge' } };
     const t = board.tile(to);
     if (t === 'rock' || state.crates[key(to)]) return { state: { ...state, taps, bumps: state.bumps + 1 }, outcome: { kind: 'blocked', by: 'rock' } };
+    if (t === 'lock' && !state.openedLocks.includes(key(to))) return { state: { ...state, taps, bumps: state.bumps + 1 }, outcome: { kind: 'blocked', by: 'lock' } };
     if (t === 'crab' && !state.scared.includes(key(to))) return { state: { ...state, taps, bumps: state.bumps + 1 }, outcome: { kind: 'blocked', by: 'crab' } };
 
     // Check if pushed into a gap or pit:
@@ -218,9 +228,14 @@ export function tap(board: Board, state: State, what: Tap): { state: State; outc
     const outcome: Outcome = board.guardians.length === 3 ? { kind: 'gate-closed', guardiansLeft } : { kind: 'blocked', by: 'guardian' };
     return { state: { ...state, taps, bumps: state.bumps + 1 }, outcome };
   }
-  const tileOpen = inside && board.tile(to) === 'crate'
-    ? !state.crates[key(to)]
-    : inside && board.open(to, state.lit, state.scared, state.filledGaps, state.clearedGuardians);
+  const destination = board.tile(to);
+  const toKey = key(to);
+  const needsKey = inside && destination === 'lock' && !state.openedLocks.includes(toKey);
+  if (needsKey && state.collectedKeys.length <= state.openedLocks.length) {
+    return { state: { ...state, taps, bumps: state.bumps + 1 }, outcome: { kind: 'blocked', by: 'lock' } };
+  }
+  const tileOpen = inside && (destination === 'crate' || needsKey ||
+    board.open(to, state.lit, state.scared, state.filledGaps, state.clearedGuardians, state.openedLocks));
   if (!inside || !tileOpen) {
     const by = !inside ? 'edge' : board.tile(to) === 'rock' ? 'rock' : 'gap';
     return { state: { ...state, taps, bumps: state.bumps + 1 }, outcome: { kind: 'blocked', by } };
@@ -228,7 +243,15 @@ export function tap(board: Board, state: State, what: Tap): { state: State; outc
   if (board.tile(to) === 'pit' && !state.filledGaps.includes(key(to))) {
     return { state: { ...state, at: board.start, taps, bumps: state.bumps + 1 }, outcome: { kind: 'pit-trap' } };
   }
-  if (key(to) !== key(board.flag)) return { state: { ...state, at: to, taps }, outcome: { kind: 'moved', won: false } };
+  if (toKey !== key(board.flag)) {
+    const next = { ...state, at: to, taps };
+    if (needsKey) next.openedLocks = [...state.openedLocks, toKey];
+    if (destination === 'key' && !state.collectedKeys.includes(toKey)) next.collectedKeys = [...state.collectedKeys, toKey];
+    return { state: next, outcome: { kind: 'moved', won: false } };
+  }
+  if (board.requiresTorchTargets && board.crabs.some(target => !state.scared.includes(key(target)))) {
+    return { state: { ...state, taps, bumps: state.bumps + 1 }, outcome: { kind: 'blocked', by: 'crab' } };
+  }
   // The flag: with seed beds on the board it only counts once every bed is planted.
   const left = board.beds.filter((b) => !state.planted.includes(key(b))).length;
   if (left > 0) return { state: { ...state, at: to, taps }, outcome: { kind: 'moved', won: false, bedsLeft: left } };
@@ -280,9 +303,12 @@ export function executeProgram(board: Board, program: readonly Tap[]): ProgramRu
 
 /** The fewest taps (moves, lights, plants, torches, and pushes) that reach the flag, or null when none do. */
 export function fewestTaps(board: Board): number | null {
-  const seen = new Set<string>();
+  const stateId = (s: State) => [key(s.at), ...[
+    s.lit, s.planted, s.scared, Object.keys(s.crates), s.filledGaps, s.clearedGuardians,
+    s.collectedKeys, s.openedLocks,
+  ].map((points) => [...points].sort().join(';'))].join('|');
   let wave: State[] = [startState(board)];
-  seen.add(`${key(board.start)}|||||`);
+  const seen = new Set([stateId(wave[0])]);
   for (let depth = 0; wave.length; depth++) {
     const next: State[] = [];
     for (const s of wave) {
@@ -290,10 +316,7 @@ export function fewestTaps(board: Board): number | null {
       for (const what of board.keys) {
         const { state, outcome } = tap(board, s, what);
         if (outcome.kind !== 'moved' && outcome.kind !== 'lit' && outcome.kind !== 'planted' && outcome.kind !== 'scared-crab' && outcome.kind !== 'pushed-crate' && outcome.kind !== 'guardian-cleared') continue;
-        const crateStr = Object.keys(state.crates).sort().join(';');
-        const filledStr = [...state.filledGaps].sort().join(';');
-        const guardiansStr = [...state.clearedGuardians].sort().join(';');
-        const id = `${key(state.at)}|${[...state.lit].sort().join(';')}|${[...state.planted].sort().join(';')}|${[...state.scared].sort().join(';')}|${crateStr}|${filledStr}|${guardiansStr}`;
+        const id = stateId(state);
         if (!seen.has(id)) { seen.add(id); next.push(state); }
       }
     }

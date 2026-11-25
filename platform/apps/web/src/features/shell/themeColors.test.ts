@@ -139,6 +139,9 @@ describe('the focus ring in the theme’s primary', () => {
       // C3 game zone: the move keys sit on the Midnight Ink dock, where a purple ring would barely show; the ring is the
       // light surface colour there (the keys themselves are the primary).
       'packages/ui/src/gameZone.css: .kit-gamezone-dock .kit-move-key:focus-visible → var(--surface)',
+      // Rubble uses a decorative outline; PlayGame uses the shared focus token.
+      'packages/ui/src/grid.css: .kit-grid-tile[data-kind=rubble][data-guardian-state=rubble] → var(--map-stone-dark)',
+      'packages/ui/src/playGame.css: .kit-play-tile:focus-visible, .kit-play-bin:focus-visible, .kit-play-undo:focus-visible → var(--focus-width) var(--color-focus)',
       // The game's missed row: a dashed edge drawn inside the row (offset -2px) beside its words, not a focus ring.
       'packages/ui/src/game.css: .kit-game-row[data-state=miss] → var(--edge-strong)',
       // The expedition's places: no ring on a mouse click only; :focus-visible keeps the house ring.
@@ -216,7 +219,16 @@ describe('the focus ring in the theme’s primary', () => {
   test('the backdrop gradients’ colours, read from every sheet in any form (Relief’s 3 Oct 13:38 P3 #3)', () => {
     expect([[...ends.light], [...ends.dark]]).toEqual([['#fff4d6'], ['#3a2f14']]);
     expect([[...shades.light], [...shades.dark]]).toEqual([['#1b2440@0.16'], ['#1b2440@0.16']]);
-    expect(unknown).toEqual([]);
+    // Exact decorative board gradients; these do not serve as text backdrops.
+    expect(unknown.sort()).toEqual([
+      'packages/ui/src/gameZone.css: .kit-gamezone[data-world=desert][data-bloom]::after color-mix(in oklab, var(--island-garden) 35%, transparent)',
+      'packages/ui/src/grid.css: .kit-grid-bridge-support var(--map-stone-open)',
+      'packages/ui/src/grid.css: .kit-grid-bridge-support var(--map-stone-dark)',
+      'packages/ui/src/grid.css: .kit-grid-bridge-plank var(--map-stone-open)',
+      'packages/ui/src/grid.css: .kit-grid-bridge-plank color-mix(in oklab,var(--map-stone-open) 45%,var(--map-stone-dark))',
+      'packages/ui/src/grid.css: 18% var(--map-lamp)',
+      'packages/ui/src/grid.css: 18% var(--color-look)',
+    ].sort());
     expect(gradients.filter(({ selector }) => FILLS.includes(selector)).map(({ selector }) => selector)).toEqual(expect.arrayContaining(FILLS));
     expect(gradients.filter(({ selector }) => MAP_GROUNDS.includes(selector)).map(({ selector }) => selector)).toEqual(expect.arrayContaining(MAP_GROUNDS));
   });

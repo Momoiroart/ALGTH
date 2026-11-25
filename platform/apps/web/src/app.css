@@ -200,6 +200,11 @@ main {
   padding: 28px 42px 20px;
   outline: none;
 }
+/* Let Coding Knight use the available shell width without widening prose lessons. */
+main:has(.lesson-page .ck) {
+  max-width: min(2600px, 100%);
+  padding-inline: clamp(12px, 2.5vw, 48px);
+}
 .preview-notice {
   font-size: 12px;
   color: var(--muted);

@@ -47,4 +47,4 @@ export function expeditionLesson(slug: string): ExpeditionLesson | undefined {
 }
 
 /** Pong, the sand seal in the green scarf (the trail stage's own portrait, project-owned, 256 px, transparent). */
-export const PONG_PORTRAIT = new URL('./pysteps/pong-trail.webp', import.meta.url).href;
+export const PONG_PORTRAIT = new URL('./pysteps/pong-cute-trail.webp', import.meta.url).href;

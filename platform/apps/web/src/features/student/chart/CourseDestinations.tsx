@@ -22,14 +22,14 @@ export function CourseDestinations({ courses, modules, lessons, classId, locale,
     </header>
     <ul className="course-destinations-grid">
       {courses.map(course => {
-        const theme = course.slug === 'luau' || course.slug === 'posn' ? course.slug : 'other';
+        const theme = course.slug === 'luau' || course.slug === 'posn' ? course.slug : course.slug === 'coding-knight' ? 'knight' : 'other';
         const source = lessons.filter(lesson => lesson.courseId === course.id);
         const counts = countLessons(source);
         const moduleCount = modules.filter(module => module.courseId === course.id && source.some(lesson => lesson.moduleId === module.id)).length;
         const title = course.title[locale] ?? course.title.en;
         const art = courseStoryArt(theme);
         return <li key={course.id}>
-          <MapLink className="course-destination" data-tone={theme === 'posn' ? 'harbour' : 'garden'} to={mapLink(classId, '', course.id)}>
+          <MapLink className="course-destination" data-tone={theme === 'posn' ? 'harbour' : theme === 'knight' ? 'lantern' : 'garden'} to={mapLink(classId, '', course.id)}>
             <span className="quest-pin" aria-hidden="true"/>
             <span className="quest-stamp">{t.questNotice}</span>
             <span className="course-destination-scene" data-course-scene={theme} aria-hidden="true">

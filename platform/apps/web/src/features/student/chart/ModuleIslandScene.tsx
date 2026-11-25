@@ -10,21 +10,23 @@ import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
 import './chart.css';
 
 /** The same authored island as the map, framed for meeting its resident. No access state is written here. */
-export function ModuleIslandScene({ lessons, art, title, t }: {
-  lessons: MapLesson[]; art: string | undefined; title: string; t: StudentCopy;
+export function ModuleIslandScene({ lessons, art, title, t, activeSlug, posterOnly = false }: {
+  lessons: MapLesson[]; art: string | undefined; title: string; t: StudentCopy; activeSlug?: string; posterOnly?: boolean;
 }) {
   const prefs = useDevicePrefs();
   const host = useRef<HTMLDivElement>(null), runtime = useRef<ChartScene | null>(null);
   const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [paused, setPaused] = useState(false);
-  const fallback = prefs.lite || prefs.reducedMotion || failed;
+  const fallback = posterOnly || prefs.lite || prefs.reducedMotion || failed;
   const view = useMemo<ChartView>(() => {
     const id = lessons[0]?.moduleId ?? '';
     const done = lessons.filter(lesson => lesson.state === 'completed' || lesson.state === 'mastered').length;
-    return { selected: id, path: [], units: id ? [{ id, total: lessons.length, done,
+    const scene = moduleScene(lessons.map(lesson => lesson.slug));
+    const cluster = scene === 'knight' ? ([activeSlug === 'ck-l2' ? 'oasis' : activeSlug === 'ck-l4' ? 'workshop' : activeSlug === 'ck-l5' ? 'yard' : activeSlug === 'ck-l3' ? 'tent' : 'camp'] as const) : undefined;
+    return { selected: id, path: [], units: id ? [{ id, total: lessons.length, done, cluster,
       state: lessons.every(lesson => lesson.state === 'locked') ? 'locked' : done === lessons.length ? 'done' : 'open',
-      current: true, scene: moduleScene(lessons.map(lesson => lesson.slug)),
+      current: true, scene,
     }] : [] };
-  }, [lessons]);
+  }, [lessons, activeSlug]);
   const currentView = useRef(view); currentView.current = view;
   const drag = useVoyageDrag(runtime);
   useEffect(() => {

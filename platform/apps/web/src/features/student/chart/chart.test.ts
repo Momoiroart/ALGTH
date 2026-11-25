@@ -6,7 +6,19 @@ import { FakeDocument, FakeNode, reactProps } from '../../auth/fake-dom';
 import { studentEn } from '../../../i18n/student.en';
 import { studentTh } from '../../../i18n/student.th';
 import { IslandChart, LessonPath } from './IslandChart';
-import { lessonWaypointKey, moduleNarrativeKey, moduleStoryKey } from './storyArt';
+import { lessonWaypointArt, lessonWaypointKey, moduleNarrativeKey, moduleStoryArt, moduleStoryKey } from './storyArt';
+import { lessonPlate } from './learningArt';
+
+it.each([[2, 'ck-l6', 'knightFrost'], [3, 'ck-l9', 'knightWorksheets']] as const)('module %i uses its own hero and story', (number, slug, narrative) => {
+  const id = `e1900000-0000-4000-8000-00000000000${number}`;
+  expect(moduleStoryKey(id, [])).toBe(`module-knight-${number}`);
+  expect(moduleNarrativeKey(id, [slug])).toBe(narrative);
+  const art = moduleStoryArt(id, [slug]);
+  expect(art).toBeTruthy();
+  expect(art).not.toBe(lessonPlate('ck-l1'));
+  // Verify M2 resolves to module-knight-2, M3 resolves to module-knight-3
+  expect(art).toContain(`module-knight-${number}`);
+});
 import type { MapLesson, LessonState } from '../courseMapModel';
 
 vi.mock('../../../lib/devicePrefs', () => ({ useDevicePrefs: () => ({ lite: false, reducedMotion: true }) }));
@@ -59,6 +71,9 @@ describe('illustrated destinations and the story journey', () => {
     expect(lessonWaypointKey('module-tools')).toBe('tools');
     expect(lessonWaypointKey('save-score')).toBe('save');
     expect(lessonWaypointKey('future-course-lesson')).toBeUndefined();
+    expect(lessonWaypointArt('ck-l6')).toContain('prop-ice-block');
+    expect(lessonWaypointArt('ck-l7')).toContain('prop-gold-key');
+    expect(lessonWaypointArt('ck-l8')).toContain('prop-baby-dragon');
   });
   it.each(['en', 'th'] as const)('selects an island before entering its unchanged lesson journey in %s', async locale => {
     await show(locale);

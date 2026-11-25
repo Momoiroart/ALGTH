@@ -23,6 +23,7 @@ const COURSES: readonly { match: RegExp; look: IslandLook }[] = [
   { match: /hkico|scratch|blockly/, look: { models: ['meadow', 'beacon', 'dock'], tint: '#f4b26a', flag: '#f08c3a' } },
   { match: /python|fastxpson/, look: { models: ['garden', 'dock'], tint: '#7fb2ee', flag: '#3b6fd8' } },
   { match: /posn|olymp|สอวน/, look: { models: ['meadow', 'garden', 'train'], flag: '#d9a441' } },
+  { match: /coding-knight|knight/, look: { models: ['beacon', 'meadow'], tint: '#9366ea', flag: '#663bc4' } },
   { match: /luau|roblox/, look: { models: ['dock', 'beacon'], flag: '#3f8fd4' } },
 ];
 /** Colours and islands a course or module without its own look picks from. */

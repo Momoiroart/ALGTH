@@ -40,7 +40,7 @@ describe('the HKICO expedition, lesson by lesson', () => {
     expect(expeditionLesson('posn-py1-l1')).toBeUndefined(); expect(expeditionLesson('nope')).toBeUndefined();
   });
   it('points at Pong\'s own portrait and stays a light entry: no player, no 3D', () => {
-    expect(PONG_PORTRAIT).toMatch(/pong-trail\.webp/);
+    expect(PONG_PORTRAIT).toMatch(/pong-cute-trail\.webp/);
     const source = readFileSync(new URL('./expedition.ts', import.meta.url), 'utf8');
     expect(source).not.toMatch(/from 'three'|PyStepsPlayer|from 'react'/);
   });

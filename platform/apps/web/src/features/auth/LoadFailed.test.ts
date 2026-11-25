@@ -382,6 +382,9 @@ describe('Try again’s colours', () => {
       'courses/posn/src/blocks/blocks.css: .block-sandbox :where(button,textarea):focus-visible',
       // The Code view's small stage (Stage FIX, Relief 27 Oct 20:31 #2): app.css's 3px primary ring, 2px out, scoped to it.
       'courses/posn/src/pysteps.css: .py-player[data-kind=code] .pc-mini>button:focus-visible',
+      // Coding Knight program controls are scoped to the board, not the recovery button.
+      'packages/ui/src/grid.css: .kit-program-controls button:focus-visible',
+      'packages/ui/src/grid.css: .kit-program-strip li button:focus-visible',
       // B1 (30 Oct lesson plan): the task card's Look here ring, set only on what it points at inside the lesson player.
       'courses/posn/src/pysteps.css: .py-player [data-look-ring]',
       // REWORK (Owner 30 Oct 20:42): the same Look here ring, drawn inside its target so the page's clip never cuts it.

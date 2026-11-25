@@ -11,7 +11,10 @@ import { FaceCard, GameZone, GridBoard, MoveDock, Pong, ProgramStrip, TaskTrail 
 import type { GridCell, MoveKey, SpriteClip, TrailStop } from '@algorithmics/ui';
 import { cue, isCalm, loadMotion } from '@algorithmics/course-sdk';
 import { actionCommitAt, actionHoldFor } from './knight/actionFeel';
-import { PONG_PORTRAIT } from '@algorithmics/posn/expedition';
+import pongIdle from './knight/art/pong-face-idle.webp';
+import pongHappy from './knight/art/pong-face-happy.webp';
+import pongOops from './knight/art/pong-face-oops.webp';
+import pongLook from './knight/art/pong-face-look.webp';
 import { kitFaces, kitMood, kitSprite } from './knight/kitSprite';
 import type { Evidence, PlayerModule, PlayerProps } from '../players';
 import { readBoard, startState, starsFor, tap } from './knight/rules';
@@ -23,9 +26,14 @@ import { oasisCopy, type OasisCopy } from './knight/copy-oasis';
 import { CAVE_VERSION, caveTasks } from './knight/tasks-cave';
 import { caveCopy, type CaveCopy } from './knight/copy-cave';
 import { planCopy, type PlanCopy } from './knight/copy-plan';
-import { PLAN_VERSION, planTasks, type PlanTask } from './knight/tasks-plan';
+import { PLAN_VERSION, planTasks } from './knight/tasks-plan';
 import { guardianCopy } from './knight/copy-guardians';
 import { GUARDIAN_VERSION, guardianTasks } from './knight/tasks-guardians';
+import { FROST_VERSION, frostTasks } from './knight/tasks-frost';
+import { CASTLE_VERSION, castleTasks } from './knight/tasks-castle';
+import { DRAGON_VERSION, dragonTasks } from './knight/tasks-dragon';
+import { WorksheetPlayer } from './knight/WorksheetPlayer';
+import { worksheetLessons } from './knight/tasks-worksheets';
 import crateArt from './knight/art/crate.webp';
 import { oasisBloom } from './knight/growth';
 import crabArt from './knight/art/crab.webp';
@@ -37,6 +45,11 @@ import seedArt from './knight/art/seed.webp';
 import palmArt from './knight/art/palm.webp';
 import flowerArt from './knight/art/flower.webp';
 import wellArt from './knight/art/well.webp';
+import iceArt from './knight/art/prop-ice-block.webp';
+import keyArt from './knight/art/prop-gold-key.webp';
+import gateArt from './knight/art/prop-castle-gate.webp';
+import dragonArt from './knight/art/prop-baby-dragon.webp';
+import guardianArt from './knight/art/prop-guardian.webp';
 import './grid.css';
 
 interface LessonConfig {
@@ -47,7 +60,7 @@ interface LessonConfig {
   copy: Record<'en' | 'th', AnyCopy>;
   theme: 'desert' | 'frost' | 'star';
   obstacle?: 'cave';
-  art: { lantern?: string; flag: string; rock: string; seed?: string; palm?: string; flower?: string; well?: string; crab?: string; pit?: string; crate?: string; guardian?: string; rubble?: string };
+  art: { lantern?: string; flag: string; rock: string; seed?: string; palm?: string; flower?: string; well?: string; crab?: string; pit?: string; crate?: string; guardian?: string; rubble?: string; key?: string; lock?: string };
 }
 type AnyCopy = KnightCopy | OasisCopy | CaveCopy | PlanCopy;
 type TaskTask = Task & { idea: { en: string; th: string }; fewest: number; solution?: readonly Tap[] };
@@ -100,7 +113,34 @@ const LESSONS: Record<string, LessonConfig> = {
     copy: guardianCopy,
     theme: 'desert',
     obstacle: 'cave',
-    art: { flag: flagArt, rock: rockArt, crate: crateArt },
+    art: { flag: flagArt, rock: rockArt, crate: crateArt, guardian: guardianArt },
+  },
+  'ck-l6': {
+    slug: 'ck-l6',
+    version: FROST_VERSION,
+    title: { en: 'Coding Knight · Level 6 · Snowy peaks', th: 'อัศวินนักโค้ด · ด่านที่ 6 · ยอดเขาหิมะ' },
+    tasks: frostTasks,
+    copy: guardianCopy,
+    theme: 'frost',
+    art: { flag: flagArt, rock: rockArt, guardian: iceArt },
+  },
+  'ck-l7': {
+    slug: 'ck-l7',
+    version: CASTLE_VERSION,
+    title: { en: 'Coding Knight · Level 7 · The castle of keys', th: 'อัศวินนักโค้ด · ด่านที่ 7 · ปราสาทแห่งกุญแจ' },
+    tasks: castleTasks,
+    copy: guardianCopy,
+    theme: 'frost',
+    art: { flag: flagArt, rock: rockArt, key: keyArt, lock: gateArt },
+  },
+  'ck-l8': {
+    slug: 'ck-l8',
+    version: DRAGON_VERSION,
+    title: { en: 'Coding Knight · Level 8 · The dragon tower', th: 'อัศวินนักโค้ด · ด่านที่ 8 · หอคอยมังกร' },
+    tasks: dragonTasks,
+    copy: guardianCopy,
+    theme: 'star',
+    art: { flag: flagArt, rock: rockArt, crab: crabArt },
   },
 };
 const DEFAULT_LESSON = LESSONS['ck-l1']!;
@@ -153,17 +193,25 @@ function sayFor(outcome: Outcome, t: AnyCopy): string | null {
   }
 }
 
-type PlanTap = 'left' | 'right' | 'up' | 'down' | 'push' | 'sword';
-type PlanDraft = { version: 1; complete: string[]; queue: PlanTap[] };
-const PLAN_TAPS: readonly PlanTap[] = ['left', 'right', 'up', 'down', 'push', 'sword'];
-function readPlanDraft(raw: string, tasks: readonly PlanTask[]): PlanDraft {
+type PlanTap = 'left' | 'right' | 'up' | 'down' | 'push' | 'sword' | 'torch';
+type PlanItem = PlanTap | { tap: PlanTap; times: number };
+type PlanDraft = { version: 1; complete: string[]; queue: PlanItem[]; stars?: Stars };
+const PLAN_TAPS: readonly PlanTap[] = ['left', 'right', 'up', 'down', 'push', 'sword', 'torch'];
+function readPlanDraft(raw: string, tasks: readonly Task[], supportsRepeat: boolean): PlanDraft {
   try {
     const parsed = JSON.parse(raw) as PlanDraft;
     if (parsed.version !== 1 || !Array.isArray(parsed.complete) || !Array.isArray(parsed.queue)) return { version: 1, complete: [], queue: [] };
+    const complete = [...new Set(parsed.complete.filter(id => typeof id === 'string' && tasks.some(task => task.id === id)))];
+    const stageKeys = tasks[Math.min(complete.length, tasks.length - 1)]?.keys ?? [];
+    const allowed = (action: PlanTap) => PLAN_TAPS.includes(action) && stageKeys.includes(action);
     return {
       version: 1,
-      complete: parsed.complete.filter((id): id is string => typeof id === 'string' && tasks.some(task => task.id === id)),
-      queue: parsed.queue.filter((tap): tap is PlanTap => PLAN_TAPS.includes(tap as PlanTap)),
+      complete,
+      stars: Object.fromEntries(tasks.flatMap(({ id }) => {
+        const value = parsed.stars?.[id];
+        return typeof value === 'number' && Number.isInteger(value) && value >= 1 && value <= 3 ? [[id, value]] : [];
+      })),
+      queue: parsed.queue.filter(item => typeof item === 'string' ? allowed(item) : supportsRepeat && item && allowed(item.tap) && Number.isInteger(item.times) && item.times >= 2 && item.times <= 12),
     };
   } catch { return { version: 1, complete: [], queue: [] }; }
 }
@@ -430,7 +478,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
           <li>{t.fewest(task.fewest)}</li>
         </ul>
         <FaceCard
-          face={<img src={PONG_PORTRAIT} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
+          face={<img src={state.won || shownLine.mood === 'right' ? pongHappy : mood === 'bump' ? pongOops : pongIdle} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
           name={t.pongName}
           line={shownLine.text}
           lineKey={`${index}-${beat}-${shown.planted.length}-${shown.scared.length}-${shown.lit.length}`}
@@ -447,31 +495,43 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   </section>;
 }
 
-function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, onProgress, onRun, onComplete }: PlayerProps) {
+function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCompleted, onProgress, onRun, onComplete }: PlayerProps) {
   const cfg = LESSONS[slug] ?? LESSONS['ck-l4']!;
   const t = cfg.copy[locale] as PlanCopy;
-  const tasks = slug === 'ck-l5' ? guardianTasks : planTasks;
-  const [draft, setDraft] = useState(() => readPlanDraft(initialCode, tasks));
-  const [index, setIndex] = useState(() => Math.min(readPlanDraft(initialCode, tasks).complete.length, tasks.length - 1));
+  const tasks = cfg.tasks;
+  const supportsRepeat = ['ck-l6', 'ck-l7', 'ck-l8'].includes(slug);
+  const [draft, setDraft] = useState(() => readPlanDraft(initialCode, tasks, supportsRepeat));
+  const [index, setIndex] = useState(() => Math.min(draft.complete.length, tasks.length - 1));
   const task = tasks[index];
   const board = useMemo(() => readBoard(task), [task]);
   const [state, setState] = useState(() => startState(board));
-  const [queue, setQueue] = useState<PlanTap[]>(draft.queue);
+  const [queue, setQueue] = useState<PlanItem[]>(draft.queue);
+  const [repeatCount, setRepeatCount] = useState(1);
   const [playing, setPlaying] = useState(false);
   const [active, setActive] = useState(-1);
   const [failed, setFailed] = useState(-1);
-  const [line, setLine] = useState(t.say.start);
+  const startLine = supportsRepeat
+    ? (locale === 'th' ? 'เลือกจำนวนครั้งและคำสั่ง แล้วกดเล่นเพื่อดูผล' : 'Choose a repeat count and an action, then press Play to see what happens.')
+    : t.say.start;
+  const [line, setLine] = useState(startLine);
   const [clip, setClip] = useState<SpriteClip>('idle');
   const [facing, setFacing] = useState<'left' | 'right'>('right');
   const playTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const [saving, setSaving] = useState<'idle' | 'busy' | 'failed' | 'done'>('idle');
+  const [saving, setSaving] = useState<'idle' | 'busy' | 'failed' | 'done'>(initialCompleted ? 'done' : 'idle');
+  const finishInFlight = useRef(false);
+  const runRecorded = useRef(false);
   const [attempts, setAttempts] = useState(initialAttempts);
   const stageRef = useRef<HTMLDivElement>(null);
   const mainAfter = useRef<HTMLButtonElement>(null);
   const [motion, setMotion] = useState<Awaited<ReturnType<typeof loadMotion>>>(null);
   useEffect(() => { let live = true; void loadMotion().then(gsap => { if (live) setMotion(gsap); }); return () => { live = false; }; }, []);
   useEffect(() => () => clearTimeout(playTimer.current), []);
-  const stops: TrailStop[] = tasks.map((item, i) => ({ id: item.id, label: String(i + 1), state: i < draft.complete.length ? 'done' : i === index ? 'now' : 'ahead' }));
+  const stops: TrailStop[] = tasks.map((item, i) => ({
+    id: item.id,
+    label: String(i + 1),
+    stars: draft.stars?.[item.id],
+    state: i < draft.complete.length ? 'done' : i === index ? 'now' : 'ahead',
+  }));
   const cells: GridCell[][] = Array.from({ length: board.height }, (_, y) => Array.from({ length: board.width }, (_, x) => {
     const p = { x, y };
     const crateHere = !!state.crates[`${x},${y}`];
@@ -479,21 +539,33 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, onProgress
     if (board.tile(p) === 'crate') return { kind: 'sand' };
     if (board.tile(p) === 'gap' && state.filledGaps.includes(`${x},${y}`)) return { kind: 'sand', fresh: true };
     const kind = board.tile(p);
+    const cellId = `${x},${y}`;
+    if (kind === 'crab') {
+      const cleared = state.scared.includes(cellId);
+      if (task.id === 'ck8-t12') return { kind: cleared ? 'sand' : 'crab', marker: <img src={dragonArt} alt="" draggable={false} /> };
+      // Torch clears an obstacle; unlike a pushed crate it does not build a bridge.
+      if (cleared) return { kind: 'sand' };
+    }
+    if (kind === 'key') return state.collectedKeys.includes(cellId) ? { kind: 'sand' } : { kind };
+    if (kind === 'lock') return state.openedLocks.includes(cellId) ? { kind: 'sand' } : { kind };
+    if (slug === 'ck-l6' && kind === 'guardian' && state.clearedGuardians.includes(cellId)) return { kind: 'sand' };
     if (kind === 'pit') return { kind: 'pit' };
     if (kind === 'guardian') return state.clearedGuardians.includes(`${x},${y}`) ? { kind: 'rubble', guardianState: 'rubble' } : { kind: 'guardian', guardianState: 'intact' };
     return { kind: kind === 'hidden' ? 'gap' : kind };
   }));
 
-  const persist = (complete: string[], nextQueue: PlanTap[], count: number) => {
-    const code = writePlanDraft({ version: 1, complete, queue: nextQueue });
+  const persist = (complete: string[], nextQueue: PlanItem[], count: number) => {
+    const code = writePlanDraft({ version: 1, complete, queue: nextQueue, stars: draft.stars });
     onProgress({ code, attempts: count });
   };
   const enqueue = useCallback((tap: MoveKey) => {
-    if (playing || !PLAN_TAPS.includes(tap as PlanTap)) return;
-    const next: PlanTap[] = [...queue, tap as PlanTap];
+    if (playing || state.won || !PLAN_TAPS.includes(tap as PlanTap)) return;
+    if (!board.keys.includes(tap as PlanTap)) return;
+    const action = tap as PlanTap;
+    const next: PlanItem[] = [...queue, supportsRepeat && repeatCount > 1 ? { tap: action, times: repeatCount } : action];
     setQueue(next); persist(draft.complete, next, attempts);
-  }, [playing, queue, draft.complete, attempts]);
-  const shortcut = board.keys.includes('sword') ? 'sword' : board.keys.includes('push') ? 'push' : undefined;
+  }, [playing, state.won, queue, draft.complete, attempts, board, repeatCount, supportsRepeat]);
+  const shortcut = board.keys.includes('sword') ? 'sword' : board.keys.includes('push') ? 'push' : board.keys.includes('torch') ? 'torch' : undefined;
   useEffect(() => {
     const keys: Record<string, PlanTap> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
     const onKey = (event: KeyboardEvent) => {
@@ -512,90 +584,126 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, onProgress
   };
   const clear = () => {
     if (playing) return;
-    setQueue([]); setFailed(-1); setActive(-1); setLine(t.say.start); persist(draft.complete, [], attempts);
+    setQueue([]); setFailed(-1); setActive(-1); setLine(startLine); persist(draft.complete, [], attempts);
   };
   const resetStage = () => {
-    clearTimeout(playTimer.current); setPlaying(false); setQueue([]); setFailed(-1); setActive(-1); setState(startState(board)); setClip('idle'); setLine(t.say.start); setSaving('idle'); persist(draft.complete, [], attempts);
+    clearTimeout(playTimer.current); setPlaying(false); setQueue([]); setFailed(-1); setActive(-1); setState(startState(board)); setClip('idle'); setLine(startLine); persist(draft.complete, [], attempts);
   };
   const play = () => {
     if (!queue.length || playing) return;
-    setPlaying(true); setFailed(-1); setLine(t.say.start);
+    setPlaying(true); setFailed(-1); setLine(startLine);
     let current = startState(board);
-    const program = [...queue];
+    const program = queue.flatMap((item, block) => typeof item === 'string' ? [{ tap: item, block, iteration: 1, total: 1 }] : Array.from({ length: item.times }, (_, iteration) => ({ tap: item.tap, block, iteration: iteration + 1, total: item.times })));
     const count = attempts + 1;
     setAttempts(count);
     const runStep = (i: number) => {
       if (i >= program.length) {
-        setPlaying(false); setActive(-1); setState(current); setQueue([]);
-        if (!current.won) { setLine(t.say.start); persist(draft.complete, [], count); return; }
-        const completed = [...draft.complete, task.id];
-        const best = { ...Object.fromEntries(completed.map(id => [id, 1])), ...Object.fromEntries(draft.complete.map(id => [id, 3])) };
-        const code = writePlanDraft({ version: 1, complete: completed, queue: [] });
-        setDraft({ version: 1, complete: completed, queue: [] });
+        setPlaying(false); setActive(-1); setState(current);
+        if (!current.won) {
+          setLine(locale === 'th' ? 'ยังไม่ถึงธง ลองเพิ่มหรือแก้คำสั่ง แล้วกดเล่นอีกครั้ง' : 'Not at the flag yet. Add or edit commands, then press Play again.');
+          persist(draft.complete, queue, count);
+          return;
+        }
+        const completed = [...new Set([...draft.complete, task.id])];
+        const stars = { ...draft.stars, [task.id]: Math.max(draft.stars?.[task.id] ?? 0, starsFor(current.taps, task.fewest)) };
+        const saved: PlanDraft = { version: 1, complete: completed, queue: [], stars };
+        const code = writePlanDraft(saved);
+        setDraft(saved);
         setQueue([]); setLine(t.say.won(starsFor(current.taps, task.fewest), current.taps, task.fewest));
         onProgress({ code, attempts: count });
-        // Level 4 contains the approved 12-stage arc. Do not complete the lesson from a partial task-plan.
-        if (completed.length === 12 && tasks.length === 12) {
-          const evidence = levelEvidence(best, count, null, cfg.version, tasks, slug);
-          setSaving('busy');
-          void onRun(evidence).then(() => onComplete(evidence)).then(() => setSaving('done')).catch(() => setSaving('failed'));
-        }
         return;
       }
-      const what = program[i];
-      setActive(i);
+      const { tap: what, block, iteration, total } = program[i];
+      const repeatProgress = total > 1 ? ` (${iteration}/${total})` : '';
+      setActive(block);
+      if (repeatProgress) setLine(`${locale === 'th' ? 'กำลังทำซ้ำ' : 'Repeating'}${repeatProgress}`);
       if (what === 'left' || what === 'right') setFacing(what);
       const result = tap(board, current, what);
+      const pickedUpKey = result.state.collectedKeys.length > current.collectedKeys.length;
+      const openedGate = result.state.openedLocks.length > current.openedLocks.length;
       current = result.state;
       setState(current);
-      if (result.outcome.kind === 'blocked' || result.outcome.kind === 'pit-trap' || result.outcome.kind === 'no-crate' || result.outcome.kind === 'no-guardian' || result.outcome.kind === 'gate-closed') {
-        setPlaying(false); setFailed(i); setActive(-1); setClip('look-again');
-        setLine(result.outcome.kind === 'blocked' && result.outcome.by === 'rock' ? t.say.rock
+      if (openedGate) setLine(locale === 'th' ? 'ใช้กุญแจเปิดประตูแล้ว!' : 'The key opened the gate!');
+      else if (pickedUpKey) setLine(locale === 'th' ? 'เก็บกุญแจแล้ว ใช้เปิดประตูได้เลย!' : 'Key collected! Use it to open the gate.');
+      if (result.outcome.kind === 'blocked' || result.outcome.kind === 'pit-trap' || result.outcome.kind === 'no-crate' || result.outcome.kind === 'no-guardian' || result.outcome.kind === 'no-crab' || result.outcome.kind === 'gate-closed') {
+        setPlaying(false); setFailed(block); setActive(-1); setClip('look-again');
+        persist(draft.complete, queue, count);
+        const failureLine = task.requiresTorchTargets && result.outcome.kind === 'blocked' && result.outcome.by === 'crab'
+          ? (locale === 'th' ? 'จุดเตาผิงมังกรด้วยคบเพลิงก่อน แล้วค่อยไปที่ธงนะ' : 'Light the Dragon Hearth with the torch before heading to the flag.')
+          : result.outcome.kind === 'blocked' && result.outcome.by === 'lock'
+          ? (locale === 'th' ? 'ประตูล็อกอยู่ เก็บกุญแจก่อนนะ' : 'The gate is locked. Pick up a key first.')
+          : result.outcome.kind === 'no-crab'
+            ? (locale === 'th' ? 'ต้องยืนข้างจุดที่จะใช้คบเพลิงนะ' : 'Move beside the obstacle before using the torch.')
+            : result.outcome.kind === 'blocked' && result.outcome.by === 'rock' ? t.say.rock
           : result.outcome.kind === 'no-crate' ? t.say.noCrate
             : result.outcome.kind === 'no-guardian' ? (t.say.noGuardian ?? t.say.start)
-              : result.outcome.kind === 'gate-closed' ? (t.say.gateClosed?.(result.outcome.guardiansLeft) ?? t.say.start) : t.say.gap);
+              : result.outcome.kind === 'gate-closed' ? (t.say.gateClosed?.(result.outcome.guardiansLeft) ?? t.say.start) : t.say.gap;
+        setLine(`${failureLine}${repeatProgress}`);
         return;
       }
-      setClip(what === 'push' || what === 'sword' ? 'cheer' : 'walk');
+      setClip(what === 'torch' ? 'torch' : what === 'push' || what === 'sword' ? 'cheer' : 'walk');
+      if (result.outcome.kind === 'scared-crab') setLine(task.id === 'ck8-t12'
+        ? (locale === 'th' ? 'เตาผิงมังกรสว่างแล้ว ไปที่ธงได้เลย!' : 'The Dragon Hearth is lit. Now head to the flag!')
+        : (locale === 'th' ? 'แสงคบเพลิงเปิดทางแล้ว!' : 'The torch cleared the way!'));
       if (result.outcome.kind === 'pushed-crate') setLine(result.outcome.filled ? t.say.bridge : t.say.pushed);
-      if (result.outcome.kind === 'guardian-cleared') setLine(t.say.guardianCleared?.(result.outcome.cleared) ?? t.say.start);
+      if (result.outcome.kind === 'guardian-cleared') setLine(slug === 'ck-l6'
+        ? (locale === 'th' ? 'น้ำแข็งแตกแล้ว ทางเปิดแล้ว!' : 'The ice broke. The path is clear!')
+        : t.say.guardianCleared?.(result.outcome.cleared) ?? t.say.start);
       playTimer.current = setTimeout(() => { setClip('idle'); runStep(i + 1); }, isCalm() ? 0 : 360);
     };
     runStep(0);
   };
   const finish = async () => {
-    if (saving === 'busy') return;
+    if (finishInFlight.current || playing || saving === 'done' || !tasks.every(item => draft.complete.includes(item.id))) return;
+    finishInFlight.current = true;
     setSaving('busy');
-    const stars = Object.fromEntries(draft.complete.map(id => [id, 3]));
-    try { const evidence = levelEvidence(stars, Math.max(1, attempts), null, cfg.version, tasks, slug); await onRun(evidence); await onComplete(evidence); setSaving('done'); }
+    const stars = Object.fromEntries(draft.complete.map(id => [id, draft.stars?.[id] ?? 1]));
+    try { const evidence = { ...levelEvidence(stars, Math.max(1, attempts), null, cfg.version, tasks, slug), code: writePlanDraft({ ...draft, queue: [] }) }; if (!runRecorded.current) { await onRun(evidence); runRecorded.current = true; } await onComplete(evidence); setSaving('done'); }
     catch { setSaving('failed'); }
+    finally { finishInFlight.current = false; }
   };
   const last = index === tasks.length - 1;
-  const winCard = state.won ? <div className="ck-after" role="group" aria-label={t.nextTask}>
-    {!last && <button type="button" className="ck-btn ck-btn-big" data-main="" ref={mainAfter} onClick={() => { const nextIndex = index + 1; const next = tasks[nextIndex]; setIndex(nextIndex); setState(startState(readBoard(next))); setQueue([]); setFailed(-1); setActive(-1); setLine(t.say.start); setClip('idle'); }}>{t.nextTask}</button>}
-    {last && <button type="button" className="ck-btn ck-btn-big" data-main="" ref={mainAfter} onClick={() => void finish()}>{saving === 'busy' ? t.say.saving : t.finish}</button>}
-    <button type="button" className="ck-btn" onClick={resetStage}>{t.replay}</button>
+  const readyToFinish = last && saving !== 'done' && !playing && tasks.every(item => draft.complete.includes(item.id));
+  const winCard = state.won || readyToFinish ? <div className="ck-after" role="group" aria-label={readyToFinish ? t.finish : t.nextTask}>
+    {!last && <button type="button" className="ck-btn ck-btn-big" data-main="" ref={mainAfter} onClick={() => { const nextIndex = index + 1; const next = tasks[nextIndex]; setIndex(nextIndex); setState(startState(readBoard(next))); setQueue([]); setFailed(-1); setActive(-1); setLine(startLine); setClip('idle'); }}>{t.nextTask}</button>}
+    {last && saving !== 'done' && <button type="button" className="ck-btn ck-btn-big" data-main="" ref={mainAfter} disabled={saving === 'busy'} onClick={() => void finish()}>{saving === 'busy' ? t.say.saving : t.finish}</button>}
+    {last && saving === 'failed' && <p role="status">{t.say.saveFailed}</p>}
+    <button type="button" className="ck-btn" disabled={saving === 'busy'} onClick={resetStage}>{t.replay}</button>
   </div> : undefined;
-  const dockKeys: Partial<Record<MoveKey, { name: string; icon: ReactNode }>> = { left: { name: t.keys.left, icon: icon(ArrowLeft) }, right: { name: t.keys.right, icon: icon(ArrowRight) }, up: { name: t.keys.up, icon: icon(ArrowUp) }, down: { name: t.keys.down, icon: icon(ArrowDown) }, push: { name: t.keys.push, icon: 'P' }, ...(t.keys.sword ? { sword: { name: t.keys.sword, icon: '⚔' } } : {}) };
+  const dockKeys: Partial<Record<MoveKey, { name: string; icon: ReactNode }>> = { left: { name: t.keys.left, icon: icon(ArrowLeft) }, right: { name: t.keys.right, icon: icon(ArrowRight) }, up: { name: t.keys.up, icon: icon(ArrowUp) }, down: { name: t.keys.down, icon: icon(ArrowDown) }, push: { name: t.keys.push, icon: 'P' }, torch: { name: locale === 'th' ? 'คบเพลิง' : 'Torch', icon: icon(Flame) }, ...(t.keys.sword ? { sword: { name: t.keys.sword, icon: '⚔' } } : {}) };
   return <section className="ck" lang={locale}>
-    <header className="ck-head"><p className="ck-level">{t.level}</p><TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)} overflowHint={t.overflowHint} previousLabel={t.trailPrevious} nextLabel={t.trailNext} onPick={() => undefined} /></header>
+    <header className="ck-head"><p className="ck-level">{supportsRepeat ? cfg.title[locale] : t.level}</p><TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)} overflowHint={t.overflowHint} previousLabel={t.trailPrevious} nextLabel={t.trailNext} onPick={() => undefined} /></header>
     <div className="ck-main"><div ref={stageRef} className="ck-stage-wrap">
-      <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} header={<ProgramStrip label={t.program} steps={queue.map((key, i) => ({ id: `${i}-${key}`, key, label: key === 'push' ? t.keys.push : key === 'sword' ? (t.keys.sword ?? 'Sword') : t.keys[key] }))} active={active} failed={failed} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} onRemove={remove} />} dock={<div className="ck-dock-wrap"><MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing} /><p className="ck-keys">{t.keysHint(shortcut ? t.keys[shortcut] : undefined)}</p></div>} motion={motion} overlay={winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
+      <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} header={<ProgramStrip label={t.program} steps={queue.map((item, i) => {
+        const key = typeof item === 'string' ? item : item.tap;
+        const action = key === 'torch' ? (locale === 'th' ? 'คบเพลิง' : 'Torch') : t.keys[key] ?? key;
+        return { id: `${i}-${key}`, key, label: typeof item === 'string' ? action : `${locale === 'th' ? 'ทำซ้ำ' : 'Repeat'} ${item.times} × ${action}` };
+      })} active={active} failed={failed} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} onRemove={remove} />} dock={<div className="ck-dock-wrap">{supportsRepeat && <label>{locale === 'th' ? 'จำนวนครั้งก่อนเลือกคำสั่ง' : 'Repeat count for the next action'}{' '}<select value={repeatCount} disabled={playing || state.won} onChange={event => setRepeatCount(Number(event.target.value))}>{Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}</select></label>}{supportsRepeat && queue.some(item => typeof item !== 'string') && <div className="ck-repeat-edits">{queue.map((item, index) => typeof item !== 'string' && <label key={index}>{locale === 'th' ? `ทำซ้ำบล็อก ${index + 1}` : `Repeat block ${index + 1}`}{' '}<select value={item.times} disabled={playing || state.won} onChange={event => {
+        const times = Number(event.target.value);
+        const next = queue.map((entry, i) => i === index ? (times === 1 ? item.tap : { ...item, times }) : entry);
+        setQueue(next); setFailed(-1); persist(draft.complete, next, attempts);
+      }}>{Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}</select></label>)}</div>}<MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing || state.won} /><p className="ck-keys">{t.keysHint(shortcut ? dockKeys[shortcut]?.name : undefined)}</p></div>} motion={motion} overlay={winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
         <GridBoard cells={cells} at={state.at} art={cfg.art} label={t.board} reading={t.reading(state.at.y + 1, state.at.x + 1)} knight={<Pong sprite={kitSprite} clip={clip} face={facing} />} />
       </GameZone>
     </div><aside className="ck-card"><div className="ck-card-head"><figure className="ck-kit"><img className="ck-kit-face" src={kitFaces[kitMood({ won: state.won, taps: state.taps, bump: failed >= 0, cheered: clip === 'cheer' })]} alt="" width={64} height={64}/><figcaption className="ck-kit-name">{t.kitName}</figcaption></figure><p className="ck-chip">{t.taskOf(index + 1, tasks.length)}</p></div>
       <h2 className="ck-idea">{task.idea[locale]}</h2><ul className="ck-meters"><li>{t.queued(queue.length)}</li><li>{t.fewest(task.fewest)}</li></ul>
-      <FaceCard face={<img src={PONG_PORTRAIT} alt="" style={{ width:'100%',height:'100%',objectFit:'cover' }}/>} name={t.pongName} line={line} lineKey={`${index}-${state.taps}-${active}-${failed}`} mood={failed >= 0 ? 'wrong' : state.won ? 'right' : 'idle'} hint={t.hint(index + 1)} ticks={[]} ticksLabel={t.pongTicks}/>
+      <FaceCard face={<img src={failed >= 0 ? pongOops : state.won ? pongHappy : playing ? pongLook : pongIdle} alt="" style={{ width:'100%',height:'100%',objectFit:'cover' }}/>} name={t.pongName} line={line} lineKey={`${index}-${state.taps}-${active}-${failed}`} mood={failed >= 0 ? 'wrong' : state.won ? 'right' : 'idle'} hint={supportsRepeat ? task.idea[locale] : t.hint(index + 1)} ticks={[]} ticksLabel={t.pongTicks}/>
       {!state.won && <div className="ck-actions"><button type="button" className="ck-btn" onClick={resetStage}>{t.reset}</button></div>}
     </aside></div>
   </section>;
 }
 
 function CodingKnightPlayer(props: PlayerProps) {
-  return props.slug === 'ck-l4' || props.slug === 'ck-l5' ? <PlanPlayer {...props} /> : <GridPlayer {...props} />;
+  if (['ck-l9', 'ck-l10', 'ck-l11', 'ck-l12'].includes(props.slug)) {
+    return <WorksheetPlayer key={props.slug} {...props} />;
+  }
+  const isPlan = ['ck-l4', 'ck-l5', 'ck-l6', 'ck-l7', 'ck-l8'].includes(props.slug);
+  return isPlan ? <PlanPlayer key={props.slug} {...props} /> : <GridPlayer key={props.slug} {...props} />;
 }
 export const player: PlayerModule = {
   find: (slug) => {
+    const ws = worksheetLessons[slug as keyof typeof worksheetLessons];
+    if (ws) return { title: { ...ws.title }, starter: '' };
     const cfg = LESSONS[slug];
     return cfg ? { title: { ...cfg.title }, starter: '' } : undefined;
   },

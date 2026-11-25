@@ -124,6 +124,12 @@ describe('POSN written-test lessons', () => {
   });
 });
 
+test('Coding Knight accepts only the content version for the specific lesson', () => {
+  const row = { course_slug: 'coding-knight', slug: 'ck-l1', content_version: 'ck-l1-2026-11-v2' };
+  expect(isPlayable(row)).toBe(true);
+  expect(isPlayable({ ...row, content_version: 'ck-l2-2026-11-v1' })).toBe(false);
+});
+
 // The finish banner's next step (the Owner's finding on the preview, 2 Oct; Relief 10:46, GPT 10:48 acceptance notes).
 describe('the next step after a finished lesson', () => {
   // Lessons in course order, as buildLessons returns them: course, then unit, then lesson.

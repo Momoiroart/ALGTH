@@ -8,7 +8,9 @@ import { Avatar } from './Avatar';
 import { LearnerLink as Link } from './LearnerLink';
 import { LearnerText } from './LearnerText';
 import { ModuleIslandScene } from './chart/ModuleIslandScene';
-import { moduleNarrativeKey, moduleStoryArt } from './chart/storyArt';
+import { placePicture } from './chart/DesertMap';
+import { desertPlace, isDesertCourse } from './chart/desertPlaces';
+import { lessonWaypointArt, moduleNarrativeKey, moduleStoryArt } from './chart/storyArt';
 import './chart/lesson-journey.css';
 import { dockFriend, playerKind } from './dock/model';
 import { highlightLines } from './dock/speech';
@@ -56,12 +58,13 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
 
   // Next open lesson and module
   const next = nextLesson(map.lessons);
-  const course = map.courses.find(item => item.id === next?.courseId);
   const activeModule = map.modules.find(item => item.id === next?.moduleId) ?? map.modules[0];
+  const course = map.courses.find(item => item.id === (next?.courseId ?? activeModule?.courseId));
   const moduleLessons = activeModule ? map.lessons.filter(l => l.moduleId === activeModule.id) : [];
   const homeFriend = dockFriend(course?.slug, next?.moduleId ?? activeModule?.id);
 
   const moduleSlugs = moduleLessons.map(lesson => lesson.slug);
+  const desertPreview = course && isDesertCourse(course.slug) ? placePicture(desertPlace(moduleSlugs)) : undefined;
 
   // Each course with its units' lesson counts, in map order; a course or unit with no lessons here is left out.
   const courseCards = map.courses.map(item => {
@@ -305,7 +308,7 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
       {/* CENTER 3D DOCK STAGE */}
       <div className="lobby-stage">
         {/* The learner's current island, live: the same authored scene and resident as the course map (Owner 22:59). */}
-        {activeModule && <ModuleIslandScene key={activeModule.id} lessons={moduleLessons} art={moduleStoryArt(activeModule.id, moduleSlugs)}
+        {activeModule && <ModuleIslandScene key={`${activeModule.id}:${next?.slug ?? ''}`} activeSlug={next?.slug} posterOnly={!!desertPreview} lessons={moduleLessons} art={desertPreview ?? (next?.slug.startsWith('ck-') ? lessonWaypointArt(next.slug) : undefined) ?? moduleStoryArt(activeModule.id, moduleSlugs)}
           title={t.moduleStories[moduleNarrativeKey(activeModule.id, moduleSlugs)].title} t={t}/>}
         <div className="lobby-stage-callout">
           {auth.student?.world_name && <span className="lobby-world-badge">{auth.student.world_name}</span>}

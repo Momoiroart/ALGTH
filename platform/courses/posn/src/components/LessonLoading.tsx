@@ -13,10 +13,8 @@ import { LessonSkeleton, OrbitalLoader, SandBoatScene, StageLoading, formatElaps
 import type { Locale } from '../types.ts';
 import { lessonLoadingCopy } from './lessonLoadingCopy.ts';
 import { LOADING_SLOW, useLoadSeconds } from './loadClock.ts';
+import { PONG_PORTRAIT as PONG } from '../expedition.ts';
 import './lessonLoading.css';
-
-/** Pong's own still (the real seal from desert-assets/pong.glb), the same picture the trail uses. */
-const PONG = new URL('../pysteps/pong-trail.webp', import.meta.url).href;
 /** No loader before this (ms): a quick load shows nothing. */
 export const LOADING_DELAY = 200;
 export { LOADING_SLOW };

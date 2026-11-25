@@ -81,7 +81,7 @@ describe('P1·B lesson loading (fake DOM; the look is checked on the gate pictur
     expect(heads[0].textContent).toBe(copy.en.loadingTrace);
     expect(all(body, n => n.getAttribute?.('class') === 'kit-zone-icon')).toHaveLength(2);
     expect(text()).toContain(copy.en.stage);
-    const rider = find(node => node.tagName?.toLowerCase() === 'image' && /pong-trail[^/]*\.webp/.test(node.getAttribute?.('href') ?? ''));
+    const rider = find(node => node.tagName?.toLowerCase() === 'image' && /pong-cute-trail[^/]*\.webp/.test(node.getAttribute?.('href') ?? ''));
     expect(rider).toBeTruthy();
     await advance(LOADING_SLOW);
     expect(text()).toContain(copy.en.slow);
