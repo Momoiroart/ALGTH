@@ -24,6 +24,21 @@
 - Wrong route or fallback cannot stand in for the reported screen: Task 3 pins exact journeys and references.
 - Missing proof or a dirty build cannot be signed off: Task 3 records exact candidate identity and preserves the reopened gate.
 
+## Checkout triage (read-only snapshot)
+
+12 checkouts: master, active Relief, and 10 older checkouts. Counts below are `git status --porcelain` entries, not counts of individual files inside untracked directories. Clean does not mean redundant or safe to remove.
+
+| Disposition for inspection | Checkouts and status entries |
+|---|---|
+| Keep; do not clean | `prototype1` (master, 31); `relief-tester` (4: one tracked `journey.css` edit plus three local directories) |
+| Review for current CK recovery first | `claude-ck-design` (10), `claude-ck` (385), `claude-ck-template` (8) |
+| Clean; candidates for retirement after ref and session checks | `claude-base`, `gpt-ck-admin`, `gpt-g2`, `gpt-p4c` (0 each) |
+| Deferred; preserve before considering retirement | `claude-p2-b1` (9), `claude-p4c-kit` (7), `gpt-g4` (6), `relief-ops-gate` (7) |
+
+For the three CK checkouts, prioritize approved comps, original model/rig/animation sources and stills, provenance, and regressions including completion/XP-once. Match the actual paths and file content against Relief; use `git cherry` as a lead, not proof for squashed changes or untracked assets. Do not bring expired assignments, caches, duplicate binaries, or private credentials into Relief.
+
+Retirement proof per checkout: record HEAD and retain its branch ref; preserve staged and unstaged changes and unique untracked files (explicitly inspect ignored material for unique sources); keep sensitive files only in appropriate private storage, never in Git. Verify the archive or referenced source can be restored, including a binary checksum and a patch recovery check where applicable. Confirm no session is still using the checkout and refresh status just before approval. For a dirty checkout, keep it in place unless a separately approved safe removal procedure is available. Do not use force removal. Do not delete refs or archives.
+
 ### Task 1: Establish the Relief checkpoint
 
 - [ ] In `docs/SUPERVISOR_UPDATE.md`, record the current head, the uncommitted Rule 11 retraction and `journey.css` change, and the current Tester deployment separately. Do not mix unverified CSS into the workflow checkpoint.
