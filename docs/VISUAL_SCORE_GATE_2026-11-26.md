@@ -1,4 +1,6 @@
-# Rule 11 Visual Scoring Gate & Design Evaluation
+# Rule 11 Visual Scoring Gate & Design Evaluation — PASS RETRACTED
+
+**Status: OPEN — not a valid Rule 11 gate.** The scores and pass claims below are retained only as a historical record and must not be used for deployment or sign-off. Captures did not cover the required size/language/theme matrix, were not all compared against approved mocks, and did not establish required design-tool proof or exact-build code verification. Owner testing reproduced unresolved banner/map and character issues; automated checks did not verify the live signed-in flow or Tumtum's full animation in context.
 
 **Date:** 2026-11-26  
 **Candidate:** `relief/tester-1120` @ `5fa3de51`  

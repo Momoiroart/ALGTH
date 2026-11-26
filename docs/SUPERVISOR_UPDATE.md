@@ -14,7 +14,9 @@ Owner tested live on `https://tester--algth-tester.netlify.app` with 6 photograp
 
 Full feedback and ranked fix list logged in `docs/FEEDBACK_2026-11-26.md`.
 
-## Rule 11 Visual Score Gate — PASSED (All 10 views ≥ 90/100, Average 97.3)
+## Rule 11 Visual Score Gate — PASS RETRACTED
+
+The claims in this historical section are not valid sign-off evidence. See `VISUAL_SCORE_GATE_2026-11-26.md` for the retraction. The Tester deploy was a build for Owner testing, not a verified visual release.
 All 4 defect areas fixed, visually captured across Desktop (1440×900) and Phone (390×844) in both Light Mode and Dark Mode, and evaluated against the Rule 11 visual scoring rubric:
 - **Issue A (Background Seam):** Eliminated horizontal cut line at y=350 via alpha-masked midground (`yuva420p`). Score: **98/100**.
 - **Issue B1 (3D Loading):** `TEXTURE_LIMIT` raised to 27 MiB in `assetManager.ts`; Stop 2 and Stop 4 tested with real GLBs.
