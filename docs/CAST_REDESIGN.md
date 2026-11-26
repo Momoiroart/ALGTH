@@ -29,18 +29,23 @@ Meshy character budget at the time: **178 of 180 credits spent**.
 
 ## The redesign models
 
-| File | Replaces | Size | Triangles | Skins | Clips | Look |
+| Raw source (Meshy) | Optimized | Replaces | Raw size / tris | Optimized size / tris | Skins | Clips |
 |---|---|---|---|---|---|---|
-| `tumtum-new.glb` | tumtum | **87.5 MB** | 2,993,400 | 0 | 0 | upright brown bear in a straw sunhat — much more detailed |
-| `mok-new.glb` | mok | **18.4 MB** | 562,130 | 0 | 0 | purple fluffy creature, fluffier and more detailed |
+| `tumtum-new.glb` | **`tumtum-redesign.glb`** | tumtum | 87.5 MB / 2,993,400 | **1.80 MB / 30,000** | 0 | 0 |
+| `mok-new.glb` | **`mok-redesign.glb`** | mok | 18.4 MB / 562,130 | **1.18 MB / 30,000** | 0 | 0 |
 
-Both are raw Meshy exports: **unrigged, unanimated, and 40–175× too heavy to ship.** They are
-referenced by neither `manifest.json` nor the app.
+**Optimization is DONE (2026-11-26).** Offline meshoptimizer pass
+(`scripts/art/stage-meshy-glbs.mjs`), seam-aware, weighted by UV and normals. No service call, no
+credits. Tumtum is **48.5× smaller / 100× fewer triangles**; Mok **15.6× smaller / 19× fewer**.
+Both were rendered in Blender after decimation and the detail survived — Tumtum keeps his hat,
+apron and tool; Mok still reads as fluffy. The raw Meshy exports are kept as the source of record.
+
+The optimized files are **still not shippable**: they have no rig and no animation, and are
+referenced by neither `manifest.json` nor the app. The r2 cast stays live.
 
 ## What must happen before either model can ship
 
-1. **Optimize to a web budget.** Target roughly the r2 numbers: under ~2 MB and under ~30k triangles.
-   The earlier offline pass reached ≈30k tris / ≈2 MB, but that output is **static** — no skins, no clips.
+1. ~~**Optimize to a web budget.**~~ **DONE** — see above. Targets met: under 2 MB, 30k triangles.
 2. **Rig** — Meshy rig (5 cr each) or Blender. Decide per character.
 3. **Animate** — Meshy clips (3 cr each) or locally authored in Blender.
 4. **Mok needs a design decision first:** the r2 Mok is deliberately **not** humanoid-rigged; it
@@ -48,6 +53,13 @@ referenced by neither `manifest.json` nor the app.
 5. **Keep the look consistent** with Kit the Knight and the Toybox 3D house style (Owner 2026-11-26).
 6. **Re-provenance on ship**, and update `manifest.json` in the same change.
 7. **Gate:** render A/B against the live r2 cast, TH+EN, desktop and phone, then Relief, then the Owner.
+
+## What was NOT optimized, and why
+
+The live r2 cast (wun 0.25 MB, tao 0.47 MB, tumtum 0.5 MB, mok 0.16 MB) is **already at a healthy
+web budget** — and it is rigged and animated. Running the offline optimizer over it would strip the
+rigs, so it must not be used on those files.
+
 
 ## Hard rules for this work
 

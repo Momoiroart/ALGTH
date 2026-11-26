@@ -247,7 +247,7 @@
  },
  "redesignCandidates": {
   "note": "Old cast redesign pass, 2026-11-25. Higher-detail Meshy models intended to replace the r2 cast. NOT yet rigged, NOT yet optimized, NOT referenced by manifest.json. The r2 cast stays live until this pass is finished and gated.",
-  "status": "draft - not shipped, not rigged, not optimized",
+  "status": "optimized - still needs rig + animation + gate before it can ship",
   "created": "2026-11-25",
   "models": [
    {
@@ -273,11 +273,20 @@
     "look": "Upright brown bear in a straw sunhat - far more detailed than the r2 cloud-bear.",
     "replaces": "tumtum.glb",
     "workNeeded": [
-     "retopologise / decimate to a web budget (r2 is 0.5 MB / 14.8k tris; this is 87.5 MB / 3.0M tris)",
+     "rig + animate the optimized file (this is the remaining blocker)",
      "rig (Meshy rig or Blender)",
      "animate",
-     "re-provenance on ship"
-    ]
+     "re-provenance on ship",
+     "gate against the live r2 cast, then update manifest.json"
+    ],
+    "optimized": {
+     "file": "tumtum-redesign.glb",
+     "sha256": "8632ed9f9758fb9edc3120a7f01dce1243e0e557c7b1387cab417f0ffdcbefde",
+     "bytes": 1891796,
+     "triangles": 30000,
+     "reduction": "48.5x smaller, 100x fewer triangles",
+     "visualCheck": "rendered in Blender after decimation - detail preserved"
+    }
    },
    {
     "name": "mok",
@@ -301,11 +310,37 @@
     "look": "Purple fluffy creature, fluffier and more detailed than the r2 Mok.",
     "replaces": "mok.glb",
     "workNeeded": [
-     "decimate to a web budget (r2 is 0.2 MB / 9.2k tris; this is 18.4 MB / 562k tris)",
+     "rig + animate the optimized file (this is the remaining blocker)",
      "animation: r2 Mok is deliberately NOT humanoid-rigged (runtime group float only) - decide whether the redesign keeps that decision",
-     "re-provenance on ship"
-    ]
+     "re-provenance on ship",
+     "gate against the live r2 cast, then update manifest.json"
+    ],
+    "optimized": {
+     "file": "mok-redesign.glb",
+     "sha256": "faa1afb78c8887b0cdf541f5737d35ebaeda06102f7f2480f4232bfa96554d5f",
+     "bytes": 1234656,
+     "triangles": 30000,
+     "reduction": "15.6x smaller, 19x fewer triangles",
+     "visualCheck": "rendered in Blender after decimation - detail preserved"
+    }
    }
-  ]
+  ],
+  "optimized": {
+   "note": "Offline meshoptimizer pass (scripts/art/stage-meshy-glbs.mjs), 2026-11-26. Seam-aware simplification weighted by UV and normals. Visually checked in Blender after decimation: hat, apron and tool detail preserved on Tumtum; Mok still reads as fluffy. No service call, no credits.",
+   "outputs": [
+    {
+     "file": "tumtum-redesign.glb",
+     "sha256": "8632ed9f9758fb9edc3120a7f01dce1243e0e557c7b1387cab417f0ffdcbefde",
+     "bytes": 1891796,
+     "triangles": 30000
+    },
+    {
+     "file": "mok-redesign.glb",
+     "sha256": "faa1afb78c8887b0cdf541f5737d35ebaeda06102f7f2480f4232bfa96554d5f",
+     "bytes": 1234656,
+     "triangles": 30000
+    }
+   ]
+  }
  }
 }
