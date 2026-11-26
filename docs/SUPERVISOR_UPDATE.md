@@ -9,7 +9,7 @@
 - Preview Supabase: **all 12 `ck-l*` lessons live** (verified by read query). No pending migrations; nothing was deleted.
 
 **Not done — needs the Owner:**
-1. **Tester app deploy — held.** The deploy guard stopped it because the L6–L12 access scope is still unresolved. Read-only count on Preview: **96 open CK grants across 8 classes**. The tester site already carries these lessons from the earlier push, so this is not caused by this run; it is the pre-existing spread that needs an explicit decision.
+1. **Tester app deploy — held.** The deploy guard stopped it because the L6–L12 access scope is unresolved. Read-only evidence gathered afterwards: Preview carries **96 open CK grants across 8 classes**, and **all eight carry test/preview-style names and `learning_platform = 'ours'`**; none matches the seeded real-school class naming pattern. The names are deliberately not recorded here. That is not the same as "tester class only", so the deploy still waits for one word from the Owner; the risk is low and bounded to the preview database.
 2. **Grants correction — parked.** Removing access rows is destructive shared-data work. It needs the Owner to confirm the exact tester class and approve the before-list. Nothing in this run touched those rows.
 3. **Devlog entry — not published** (same access question; the entry text is ready).
 

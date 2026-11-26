@@ -174,7 +174,7 @@ Expected: file updated with this run's evidence.
 
 ### Task 6: Deploy Tester (Netlify) — HELD (deploy guard, unresolved access scope)
 
-**Status 2026-11-26: not executed.** The deploy was stopped by the auto-mode guard because the L6–L12 access scope is unresolved, and that is a correct reading. Preview carries **96 open CK grants across 8 classes** (read-only count, 2026-11-26); the tester site already hosts these lessons from the earlier push, so the spread predates this run, but deploying over an open access question without the Owner awake is not appropriate. Everything needed is built and verified; the command is one line once the access decision is made.
+**Status 2026-11-26: not executed.** The deploy was stopped by the auto-mode guard because the L6–L12 access scope is unresolved. Read-only evidence gathered afterwards: **96 open CK grants across 8 classes, all with test/preview-style names and `learning_platform='ours'`** (names deliberately not recorded). No class matching the seeded real-school naming pattern holds a Coding Knight grant. That is not "tester class only", so the deploy still waits for the Owner's word — but the exposure risk is low and confined to the preview database.
 
 **To run it (after the access decision):**
 `cd platform && npx netlify deploy --dir=apps/web/dist --site=919b5c25-b78f-4b51-8246-b506ccd92325 --alias=tester`
