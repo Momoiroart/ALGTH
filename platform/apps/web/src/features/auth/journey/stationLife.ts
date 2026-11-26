@@ -175,7 +175,7 @@ function meadowLife(models: Extract<StopAssets, {index: 1}>['models'], scope: Re
 }
 function gardenLife(models: Extract<StopAssets, {index: 2}>['models'], scope: ReturnType<typeof lifeScope>): StopLife {
   const actor = scope.addActor(models.tumtum, 2.1, -.7, 1.7); actor.name = 'tumtum-friend';
-  const gardener = new CharacterMotion(actor.children[0]!, tumtumMotionClips(models.tumtum.animations)); gardener.play('idle', {fade: 0});
+  const gardener = new CharacterMotion(actor.children[0]!, tumtumMotionClips(models.tumtum.animations, 2.5)); gardener.play('idle', {fade: 0});
   const {ownGeometry, ownMaterial} = scope;
   // The same authored leaf/stem/bud as the lesson, extracted without rebuilding its geometry.
   models.sprout.scene.updateMatrixWorld(true);

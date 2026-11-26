@@ -34,6 +34,13 @@ Meshy character budget at the time: **178 of 180 credits spent**.
 | `tumtum-new.glb` | **`tumtum-redesign.glb`** | tumtum | 87.5 MB / 2,993,400 | **1.80 MB / 30,000** | 0 | 0 |
 | `mok-new.glb` | **`mok-redesign.glb`** | mok | 18.4 MB / 562,130 | **1.18 MB / 30,000** | 0 | 0 |
 
+**Tumtum wiring is DONE (2026-11-26).** `models.ts` now loads `tumtum-redesign.glb`:
+1.53 MB, 27,360 triangles, one skeleton, and clips `idle`, `wave`, `fits`, `plant`, `look`,
+`celebrate`, and `walk`. The free walk clip was retargeted by matching all 24 bone names. The
+runtime plant contact is measured at 2.5 seconds and passed through `tumtumMotionClips(clips, 2.5)`.
+The original `tumtum.glb` remains in the folder as rollback. Journey model, asset, scene, and motion
+tests pass. A browser visual review is still owed.
+
 **Optimization is DONE (2026-11-26).** Offline meshoptimizer pass
 (`scripts/art/stage-meshy-glbs.mjs`), seam-aware, weighted by UV and normals. No service call, no
 credits. Tumtum is **48.5× smaller / 100× fewer triangles**; Mok **15.6× smaller / 19× fewer**.

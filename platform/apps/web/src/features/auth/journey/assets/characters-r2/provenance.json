@@ -273,9 +273,8 @@
     "look": "Upright brown bear in a straw sunhat - far more detailed than the r2 cloud-bear.",
     "replaces": "tumtum.glb",
     "workNeeded": [
-     "retarget the free walk clip onto this rig",
-     "gate against live r2 Tumtum",
-     "update manifest.json only after the gate"
+     "browser visual and animation review",
+     "manifest entry after review"
     ],
     "optimized": {
      "file": "tumtum-redesign.glb",
@@ -302,6 +301,24 @@
      "source": "Meshy remesh 01a2160e, rig 01a21610, animation 01a21616",
      "credits": 28,
      "note": "Clips renamed to the runtime contract. Walk was generated free but uses a different rest pose, so it was not spliced in and still needs retargeting."
+    },
+    "wired": {
+     "file": "tumtum-redesign.glb",
+     "sha256": "b5d992b433316e76ef62dcea39d5ba4a9e3b2c6a812f0978a70fdb45c8a17ddb",
+     "bytes": 1600500,
+     "triangles": 27360,
+     "clips": [
+      "idle",
+      "wave",
+      "fits",
+      "plant",
+      "look",
+      "celebrate",
+      "walk"
+     ],
+     "loader": "models.ts MODEL_FILES.tumtum",
+     "motion": "tumtumMotionClips(animations, 2.5)",
+     "note": "Walk retargeted by matching 24 bone names. Packed with local ffmpeg WebP and npm gltfpack meshopt. Live tumtum.glb retained as rollback."
     }
    },
    {

@@ -33,11 +33,11 @@ function retime(clip: THREE.AnimationClip, duration: number, sourceAt: (seconds:
  * One readable dip, a contact hold, then the same joints recover to their initial pose.
  * The source's later sideways pickup and repeated jumps do not belong to planting a seed.
  */
-export function tumtumMotionClips(clips: THREE.AnimationClip[]) {
+export function tumtumMotionClips(clips: THREE.AnimationClip[], contactAt = 2) {
   return clips.map(clip => clip.name === 'plant' ? retime(clip, 2.4, time => {
-    if (time < 1.1) return .2 + 1.8 * smooth(time / 1.1);
-    if (time < 1.3) return 2;
-    return 2 - 1.8 * smooth((time - 1.3) / 1.1);
+    if (time < 1.1) return contactAt - 1.8 + 1.8 * smooth(time / 1.1);
+    if (time < 1.3) return contactAt;
+    return contactAt - 1.8 * smooth((time - 1.3) / 1.1);
   }) : clip.name === 'fits' ? retime(clip, 1.7, time => Math.min(time, 1.35), .35) : clip);
 }
 
