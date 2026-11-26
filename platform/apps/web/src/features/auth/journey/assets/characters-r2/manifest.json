@@ -64,20 +64,20 @@
       }
     },
     {
-      "file": "tumtum.glb",
-      "sha256": "63917547f84dc28fb228eff5b1131f98adae44970edb1cb35225951598a4e320",
-      "bytes": 511988,
+      "file": "tumtum-redesign.glb",
+      "sha256": "b5d992b433316e76ef62dcea39d5ba4a9e3b2c6a812f0978a70fdb45c8a17ddb",
+      "bytes": 1600500,
       "sourceSha256": "981eb74f51968fe72883667b718b1d57a881c0100e71081103ba8001ec0f49dc",
-      "triangles": 14775,
+      "triangles": 27360,
       "primitives": 1,
       "clips": [
+        "idle",
         "wave",
         "fits",
         "plant",
-        "idle",
         "look",
-        "walk",
-        "celebrate"
+        "celebrate",
+        "walk"
       ],
       "flags": [
         "-cc",
@@ -115,11 +115,11 @@
       }
     },
     {
-      "file": "mok.glb",
-      "sha256": "883e66d25bc4a1efd87ddd04df05381ae07521d4e77012fda6370e2b074f57b4",
-      "bytes": 161444,
+      "file": "mok-redesign.glb",
+      "sha256": "faa1afb78c8887b0cdf541f5737d35ebaeda06102f7f2480f4232bfa96554d5f",
+      "bytes": 1234656,
       "sourceSha256": "c16724bc8e4793aca21593f33518ef8885f5d18890ea58993e12fdf2996dc3dd",
-      "triangles": 9174,
+      "triangles": 30000,
       "primitives": 1,
       "clips": [
         "idle",

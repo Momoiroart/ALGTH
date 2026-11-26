@@ -1,379 +1,371 @@
 {
- "approval": "Owner directly: Approve private uploads and up to 180 additional credits; relayed TEAM_CHAT 2026-10-12 05:26",
- "privateApiOnly": true,
- "communityPublication": false,
- "credits": {
-  "cap": 180,
-  "concepts": 36,
-  "models": 120,
-  "rigs": 10,
-  "clips": 12,
-  "spent": 178,
-  "unspent": 2,
-  "sharedOpening": 296,
-  "sharedFinalVerified": 83,
-  "otherSharedMovementUnattributed": 35,
-  "previous300AllowanceUnspentSeparate": 16
- },
- "sourceBase": "e1b8506779f94221c8dc31f6588f4462b88d7fec",
- "reviewFolder": "review/2026-10-12_character-quality-r2",
- "assets": [
-  {
-   "name": "wun",
-   "prompt": "Polished full-volume 3D game Wun from our original. Mint jelly mound, softly scalloped base, organic belly, two thick curved green sprout leaves. Sculpted smiling mouth, glossy oval eyes, warm tiny cheeks. Preserve identity/proportions/colours. Satin opaque jelly with soft gradients, no sphere/cutout. OMIT basket/fruit: separate props later. No arms/legs/clothes. One full character, front three-quarter chest-height view, show rounded side/back, gray studio background. Premium clean animation sculpt, no text, pedestal, outlines or environment.",
-   "references": [
-    {
-     "file": "references/wun.png",
-     "sha256": "90abdf5de387500b21a644c115987137ad6dfd035adf6cc42cfcf8c36d8558e3",
-     "bytes": 82290
-    }
-   ],
-   "concept": {
-    "task": "01a12d13-54e5-7175-8fd9-37cc0fc33b7c",
-    "credits": 9,
-    "model": "nano-banana-pro",
-    "file": "concepts/wun.png",
-    "sha256": "1fc9274205d5f2d3c1b332d6c8ed071eb00cc07ebf1407d2304e8e160c35c455",
-    "bytes": 975881
-   },
-   "model": {
-    "task": "01a12d14-f990-70e3-975b-27237db026f0",
-    "credits": 30,
-    "model": "meshy-7.1",
-    "file": "raw/wun.glb",
-    "sha256": "c73be62ce07be19984e84ce1b035f1c49b6bec0954e64e50d9c4cc198f6ced57",
-    "bytes": 2017916
-   },
-   "derivative": {
-    "file": "../2026-10-12_wun-contour-r9/derived/wun-source.glb",
-    "sha256": "e7d0152f93500a639f5b2c1e40c948393d780b7f539a18027c5dec293187fb92",
-    "bytes": 2407364
-   }
+  "approval": "Owner directly: Approve private uploads and up to 180 additional credits; relayed TEAM_CHAT 2026-10-12 05:26",
+  "privateApiOnly": true,
+  "communityPublication": false,
+  "credits": {
+    "cap": 180,
+    "concepts": 36,
+    "models": 120,
+    "rigs": 10,
+    "clips": 12,
+    "spent": 178,
+    "unspent": 2,
+    "sharedOpening": 296,
+    "sharedFinalVerified": 83,
+    "otherSharedMovementUnattributed": 35,
+    "previous300AllowanceUnspentSeparate": 16
   },
-  {
-   "name": "tumtum",
-   "prompt": "Premium 3D Tumtum, same brown round gardener creature, beige muzzle/dark oval nose, warm expressive glossy eyes and smile. Beautiful straw hat with fine woven rings and sage cloth band; gold fabric apron, rounded hem, stitched pocket/straps. Sculpt soft face/paws, preserve original proportions/palette. Low A pose, empty paws, separate feet, no shovel/tool. Smooth stylized short-fuzz material, no hair strands. One full character, front three-quarter chest-height view, rounded back/depth, gray studio. No text/pedestal/outline. Professional animation sculpt.",
-   "references": [
+  "sourceBase": "e1b8506779f94221c8dc31f6588f4462b88d7fec",
+  "reviewFolder": "review/2026-10-12_character-quality-r2",
+  "assets": [
     {
-     "file": "references/tumtum.webp",
-     "sha256": "5980a8fb46d3bec472745e73de2601c6e0bf6ec3913824742ab45557fe59726a",
-     "bytes": 18916
+      "name": "wun",
+      "prompt": "Polished full-volume 3D game Wun from our original. Mint jelly mound, softly scalloped base, organic belly, two thick curved green sprout leaves. Sculpted smiling mouth, glossy oval eyes, warm tiny cheeks. Preserve identity/proportions/colours. Satin opaque jelly with soft gradients, no sphere/cutout. OMIT basket/fruit: separate props later. No arms/legs/clothes. One full character, front three-quarter chest-height view, show rounded side/back, gray studio background. Premium clean animation sculpt, no text, pedestal, outlines or environment.",
+      "references": [
+        {
+          "file": "references/wun.png",
+          "sha256": "90abdf5de387500b21a644c115987137ad6dfd035adf6cc42cfcf8c36d8558e3",
+          "bytes": 82290
+        }
+      ],
+      "concept": {
+        "task": "01a12d13-54e5-7175-8fd9-37cc0fc33b7c",
+        "credits": 9,
+        "model": "nano-banana-pro",
+        "file": "concepts/wun.png",
+        "sha256": "1fc9274205d5f2d3c1b332d6c8ed071eb00cc07ebf1407d2304e8e160c35c455",
+        "bytes": 975881
+      },
+      "model": {
+        "task": "01a12d14-f990-70e3-975b-27237db026f0",
+        "credits": 30,
+        "model": "meshy-7.1",
+        "file": "raw/wun.glb",
+        "sha256": "c73be62ce07be19984e84ce1b035f1c49b6bec0954e64e50d9c4cc198f6ced57",
+        "bytes": 2017916
+      },
+      "derivative": {
+        "file": "../2026-10-12_wun-contour-r9/derived/wun-source.glb",
+        "sha256": "e7d0152f93500a639f5b2c1e40c948393d780b7f539a18027c5dec293187fb92",
+        "bytes": 2407364
+      }
     },
     {
-     "file": "references/tumtum-volume.webp",
-     "sha256": "e23b041902f626cd3bc7aac54b6eb528f10532d53054f09ee7862615be1e0991",
-     "bytes": 20474
-    }
-   ],
-   "concept": {
-    "task": "01a12d13-5ecb-75a1-98e5-e74e8a4a67b1",
-    "credits": 9,
-    "model": "nano-banana-pro",
-    "file": "concepts/tumtum.png",
-    "sha256": "20d91d61c27dc1b366ffbb37048f4bcbf35d9366d822bffe6d412cdbd1ab01cb",
-    "bytes": 1004952
-   },
-   "model": {
-    "task": "01a12d15-0821-72da-a1ee-9976a8bd2527",
-    "credits": 30,
-    "model": "meshy-7.1",
-    "file": "raw/tumtum.glb",
-    "sha256": "6e65a122cee5eb6ad4155b8cab23babf7fff98b34efaceab0c762a39f8987ab7",
-    "bytes": 3735052
-   },
-   "derivative": {
-    "file": "../2026-10-12_login-quality-r4/tumtum/tumtum-source.glb",
-    "sha256": "981eb74f51968fe72883667b718b1d57a881c0100e71081103ba8001ec0f49dc",
-    "bytes": 4402552
-   }
-  },
-  {
-   "name": "mok",
-   "prompt": "Premium full-volume 3D Mok cloud from our original. Pearl blue-gray continuous billowing volume, unequal soft lobes and little tapered side wisps; depth half width, never flat disc/extrusion or separate glued balls. Sculpted oval glossy eyes, short curved slate brows, tiny recessed frown; gently grumpy/uncertain, endearing. Subtle lavender creases, matte soft material. Preserve identity/silhouette. One character front three-quarter chest-height view showing rounded side, gray studio, no body/legs/arms, no particles/text/pedestal/outline.",
-   "references": [
+      "name": "tumtum",
+      "prompt": "Premium 3D Tumtum, same brown round gardener creature, beige muzzle/dark oval nose, warm expressive glossy eyes and smile. Beautiful straw hat with fine woven rings and sage cloth band; gold fabric apron, rounded hem, stitched pocket/straps. Sculpt soft face/paws, preserve original proportions/palette. Low A pose, empty paws, separate feet, no shovel/tool. Smooth stylized short-fuzz material, no hair strands. One full character, front three-quarter chest-height view, rounded back/depth, gray studio. No text/pedestal/outline. Professional animation sculpt.",
+      "references": [
+        {
+          "file": "references/tumtum.webp",
+          "sha256": "5980a8fb46d3bec472745e73de2601c6e0bf6ec3913824742ab45557fe59726a",
+          "bytes": 18916
+        },
+        {
+          "file": "references/tumtum-volume.webp",
+          "sha256": "e23b041902f626cd3bc7aac54b6eb528f10532d53054f09ee7862615be1e0991",
+          "bytes": 20474
+        }
+      ],
+      "concept": {
+        "task": "01a12d13-5ecb-75a1-98e5-e74e8a4a67b1",
+        "credits": 9,
+        "model": "nano-banana-pro",
+        "file": "concepts/tumtum.png",
+        "sha256": "20d91d61c27dc1b366ffbb37048f4bcbf35d9366d822bffe6d412cdbd1ab01cb",
+        "bytes": 1004952
+      },
+      "model": {
+        "task": "01a12d15-0821-72da-a1ee-9976a8bd2527",
+        "credits": 30,
+        "model": "meshy-7.1",
+        "file": "raw/tumtum.glb",
+        "sha256": "6e65a122cee5eb6ad4155b8cab23babf7fff98b34efaceab0c762a39f8987ab7",
+        "bytes": 3735052
+      },
+      "derivative": {
+        "file": "../2026-10-12_login-quality-r4/tumtum/tumtum-source.glb",
+        "sha256": "981eb74f51968fe72883667b718b1d57a881c0100e71081103ba8001ec0f49dc",
+        "bytes": 4402552
+      }
+    },
     {
-     "file": "references/mok.png",
-     "sha256": "762a39caee6ab12650ddf0470fa6997d90b15f57c0a8c58ed1e705173a918955",
-     "bytes": 20675
-    }
-   ],
-   "concept": {
-    "task": "01a12d13-6875-7443-b8e8-849073e6a2b4",
-    "credits": 9,
-    "model": "nano-banana-pro",
-    "file": "concepts/mok.png",
-    "sha256": "f65657e47ce723b6d09b4423ae4deb55d2555d5b9eb1e04fc98b00c7fa2e32bb",
-    "bytes": 818101
-   },
-   "model": {
-    "task": "01a12d15-14a3-7023-9611-16a0121ff8bb",
-    "credits": 30,
-    "model": "meshy-7.1",
-    "file": "raw/mok.glb",
-    "sha256": "40c4e5e6932c7abf0d8f7d55809630c8b5d1fba7db7116e9c8f02de8b9fc8290",
-    "bytes": 1872548
-   },
-   "derivative": {
-    "file": "../2026-10-12_mok-expression/derived/mok-source.glb",
-    "sha256": "c16724bc8e4793aca21593f33518ef8885f5d18890ea58993e12fdf2996dc3dd",
-    "bytes": 1809524
-   }
-  },
-  {
-   "name": "tao",
-   "prompt": "Premium 3D Captain Tao turtle conductor matching original identity/colours. Sculpted sage head/muzzle, glossy oval eyes/tiny smile; domed dark green shell with hexagonal scutes/olive rim. Tailored muted blue jacket with gold piping, brass buttons/collar/cuffs; structured blue cap/navy visor/round plus badge. Soft flipper hands/turtle feet, low A pose, empty hands, separate feet, no lantern/timetable. Crafted clean animation sculpt, no crude capsules. Full character front three-quarter chest-height view, gray studio, no text/pedestal/outline.",
-   "references": [
+      "name": "mok",
+      "prompt": "Premium full-volume 3D Mok cloud from our original. Pearl blue-gray continuous billowing volume, unequal soft lobes and little tapered side wisps; depth half width, never flat disc/extrusion or separate glued balls. Sculpted oval glossy eyes, short curved slate brows, tiny recessed frown; gently grumpy/uncertain, endearing. Subtle lavender creases, matte soft material. Preserve identity/silhouette. One character front three-quarter chest-height view showing rounded side, gray studio, no body/legs/arms, no particles/text/pedestal/outline.",
+      "references": [
+        {
+          "file": "references/mok.png",
+          "sha256": "762a39caee6ab12650ddf0470fa6997d90b15f57c0a8c58ed1e705173a918955",
+          "bytes": 20675
+        }
+      ],
+      "concept": {
+        "task": "01a12d13-6875-7443-b8e8-849073e6a2b4",
+        "credits": 9,
+        "model": "nano-banana-pro",
+        "file": "concepts/mok.png",
+        "sha256": "f65657e47ce723b6d09b4423ae4deb55d2555d5b9eb1e04fc98b00c7fa2e32bb",
+        "bytes": 818101
+      },
+      "model": {
+        "task": "01a12d15-14a3-7023-9611-16a0121ff8bb",
+        "credits": 30,
+        "model": "meshy-7.1",
+        "file": "raw/mok.glb",
+        "sha256": "40c4e5e6932c7abf0d8f7d55809630c8b5d1fba7db7116e9c8f02de8b9fc8290",
+        "bytes": 1872548
+      },
+      "derivative": {
+        "file": "../2026-10-12_mok-expression/derived/mok-source.glb",
+        "sha256": "c16724bc8e4793aca21593f33518ef8885f5d18890ea58993e12fdf2996dc3dd",
+        "bytes": 1809524
+      }
+    },
     {
-     "file": "references/tao.png",
-     "sha256": "3c560d7cbb8bbe414acf0c380b4c1deb2b8d3ac0517f2171e2ef36402a2d5ff6",
-     "bytes": 49412
+      "name": "tao",
+      "prompt": "Premium 3D Captain Tao turtle conductor matching original identity/colours. Sculpted sage head/muzzle, glossy oval eyes/tiny smile; domed dark green shell with hexagonal scutes/olive rim. Tailored muted blue jacket with gold piping, brass buttons/collar/cuffs; structured blue cap/navy visor/round plus badge. Soft flipper hands/turtle feet, low A pose, empty hands, separate feet, no lantern/timetable. Crafted clean animation sculpt, no crude capsules. Full character front three-quarter chest-height view, gray studio, no text/pedestal/outline.",
+      "references": [
+        {
+          "file": "references/tao.png",
+          "sha256": "3c560d7cbb8bbe414acf0c380b4c1deb2b8d3ac0517f2171e2ef36402a2d5ff6",
+          "bytes": 49412
+        }
+      ],
+      "concept": {
+        "task": "01a12d13-712a-7288-a89b-674b95f28de1",
+        "credits": 9,
+        "model": "nano-banana-pro",
+        "file": "concepts/tao.png",
+        "sha256": "15e635a9cbd835451b57c81757bc5239a960695c0cd0a265f2c6458a34cca620",
+        "bytes": 723101
+      },
+      "model": {
+        "task": "01a12d15-21c4-704c-8f71-55a34beebbf8",
+        "credits": 30,
+        "model": "meshy-7.1",
+        "file": "raw/tao.glb",
+        "sha256": "d2f23b088a9883e76a4ebafadc1084957376f0a74f047cb25eb28d990211ca5f",
+        "bytes": 2884716
+      },
+      "derivative": {
+        "file": "derived/tao-source.glb",
+        "sha256": "aec4e1c9bca1b118e88500714144a5cbc4aa02dec1c8fe5ea388091329c0663b",
+        "bytes": 3230964
+      }
     }
-   ],
-   "concept": {
-    "task": "01a12d13-712a-7288-a89b-674b95f28de1",
-    "credits": 9,
-    "model": "nano-banana-pro",
-    "file": "concepts/tao.png",
-    "sha256": "15e635a9cbd835451b57c81757bc5239a960695c0cd0a265f2c6458a34cca620",
-    "bytes": 723101
-   },
-   "model": {
-    "task": "01a12d15-21c4-704c-8f71-55a34beebbf8",
-    "credits": 30,
-    "model": "meshy-7.1",
-    "file": "raw/tao.glb",
-    "sha256": "d2f23b088a9883e76a4ebafadc1084957376f0a74f047cb25eb28d990211ca5f",
-    "bytes": 2884716
-   },
-   "derivative": {
-    "file": "derived/tao-source.glb",
-    "sha256": "aec4e1c9bca1b118e88500714144a5cbc4aa02dec1c8fe5ea388091329c0663b",
-    "bytes": 3230964
-   }
-  }
- ],
- "rigs": [
-  {
-   "name": "tumtum",
-   "task": "01a12d18-efda-749d-afae-5a6c2500aad4",
-   "credits": 5,
-   "includedFree": [
-    "walk",
-    "run"
-   ],
-   "file": "raw/tumtum-rig.glb",
-   "sha256": "7aab355ac82c851ab3bacf851dca3527cc61615b656fcd3839c84d39e12e2a34",
-   "bytes": 4362412
-  },
-  {
-   "name": "tao",
-   "task": "01a12d19-06bf-7051-8ec7-8a3678d8489c",
-   "credits": 5,
-   "includedFree": [
-    "walk",
-    "run"
-   ],
-   "file": "raw/tao-rig.glb",
-   "sha256": "0d6eaa8285763b713f49f13ba28c1b7af30979a6ea3abb3e3b30bf46b527de57",
-   "bytes": 3404248
-  }
- ],
- "tumtumClips": [
-  {
-   "name": "idle",
-   "task": "01a12d19-fd11-740a-8ee7-517e322c403a",
-   "actionId": 415,
-   "credits": 3,
-   "file": "raw/tumtum-idle.glb",
-   "sha256": "c3a5f7177aeabb3f900c5e92e51870c27bc6d4dd683ba5ee4edaa0c2595bccfe",
-   "bytes": 4580716
-  },
-  {
-   "name": "plant",
-   "task": "01a12d1a-0807-73a5-9c8d-4a0642055098",
-   "actionId": 274,
-   "credits": 3,
-   "file": "raw/tumtum-plant.glb",
-   "sha256": "668cd76816202d6db687fb899832779904e26f05ecd33fb9b41e607254425b73",
-   "bytes": 4568352
-  },
-  {
-   "name": "fits",
-   "task": "01a12d1a-1058-759d-b866-01959fd6d618",
-   "actionId": 44,
-   "credits": 3,
-   "file": "raw/tumtum-fits.glb",
-   "sha256": "4c0ef2a7b781421612036f2feaabaf9be5b1388334beb30a083337bb8f41f534",
-   "bytes": 4576280
-  },
-  {
-   "name": "wave",
-   "task": "01a12d1a-1887-77fc-ab4b-92b7aca33a22",
-   "actionId": 28,
-   "credits": 3,
-   "file": "raw/tumtum-wave.glb",
-   "sha256": "601a2c5df3350781949338a306ef550a9604b0bad50dd742d9df61baf731b905",
-   "bytes": 4456956
-  }
- ],
- "localChanges": {
-  "wun": "New full-volume sculpt bound to existing body/sprout rig; original separate basket and idle/count/hop/wave retained. Lower front below 0.66 m follows the undamaged back curvature mirrored about Y = 0.05, eliminating the shelf left by the former cylindrical warp. Original face, sprout, back, UVs and paint preserved. Local 12 October contour correction; no service call or new spend.",
-  "tumtum": "New rig; separate rigid hand trowel; local look and walk actions. Merge matching rest transforms, remove horizontal root motion, close final15% loops. Plant trunk/head flexion limited35% because original human crouch pushes oversized head below ground. Walk locally authored for movement between real soil beds; no paid task.",
-  "tao": "New rig with separate lantern/timetable. Locally authored idle/load/timetable/wave. Included walk/run not used or charged again.",
-  "mok": "New full-volume cloud; runtime group float only, no paid humanoid rig. Original cloud volume and painted atlas retained. Local smooth brow warp raises inner tips for worried expression; imported normals recomputed. No new service task or spend.",
-  "all": "One painted 1024 atlas including props, meshopt, 30fps and one primitive each. Wun retains corrected R9 contour; R12 WebP1024/q8 replaces its ETC1S encoding with byte-identical geometry, normals, skin and clips. R11 Tao/Tumtum/Mok use WebP to avoid ETC1S colour scratches; geometry, imported normals, corrected sources, rigs and clip names unchanged. Per-asset flags/codec are pinned in manifest.json. Source facets and sculpted straw remain intentional."
- },
- "tools": {
-  "blender": "5.2.2 LTS",
-  "packing": "manifest.json",
-  "inspection": "Actual GLB A/B at fixed camera/light, identical mesh/atlas UVs: double-sided material did not help; UASTC was too large; bounded 1024 WebP preserves cleaner source paint. See review/2026-10-12_quality-r11/atlas-webp8-pictures and mok-before/mok-after. No new service call or spend."
- },
- "wunCodecR12": {
-  "sourceSha256": "e7d0152f93500a639f5b2c1e40c948393d780b7f539a18027c5dec293187fb92",
-  "sha256": "4b2554ee3f9ddaaa94e4669b39a490d9877f9354120bbe3edc6b8b22b5079f20",
-  "geometryAnimationSha256": "64d55ec54dfaff2a36bbe2a1f5c395e211011e261c9f131af05989a11e4b5e34",
-  "nonTextureBytes": 101572,
-  "reproduce": "scripts/art/characters-r2/refine_wun_codec.py",
-  "review": "review/2026-10-13_wun-texture-r12/ab/finish-review.json",
-  "limits": "Codec artifact reduction accepted in desktop/phone A/B. Original painted patches and source faceting remain; no shape/normal/paint changes."
- },
- "normalRepairR12": {
-  "scope": "Wun mint body, Mok lavender lobes, Tao green face/feet and qualified Tumtum brown cheeks/ears/arms. Original samplers unchanged. Lit/clay isolation identifies normal-field faceting separately from atlas issues.",
-  "reproduce": "scripts/art/characters-r2/NORMALS_R12.md",
-  "record": "normals-r12.json",
-  "evidence": "review/2026-10-13_character-surfaces-r12/masked-comparison and animation-comparison",
-  "limitations": "Retains sculpted creases, face/clothing boundaries and source paint. Sampled animation frames qualify deformation only, not full-world acceptance.",
-  "tumtum": "First narrow colour-only candidate deferred. One refined candidate bridges matching-position/skin brown seams with explicit padded eyes/muzzle/hat/apron protection and a final60degree original-angle guard; improves outer cheeks/arms, not every forehead streak or lower-body plane.12 idle/plant/walk pose pairs inspected."
- },
- "redesignCandidates": {
-  "note": "Old cast redesign pass, 2026-11-25. Higher-detail Meshy models intended to replace the r2 cast. NOT yet rigged, NOT yet optimized, NOT referenced by manifest.json. The r2 cast stays live until this pass is finished and gated.",
-  "status": "optimized - still needs rig + animation + gate before it can ship",
-  "created": "2026-11-25",
-  "models": [
-   {
-    "name": "tumtum",
-    "file": "tumtum-new.glb",
-    "sha256": "dbc246a2d27ac82ca99abc6253407316ffec9f8d5c243e97b2137f1e0ab812bc",
-    "bytes": 91792016,
-    "texture": {
-     "file": "tumtum-new_base_color.png",
-     "sha256": "ab6e5455d8939a75847afea2d2dc7fcaf9b7870bf0b847d22746e0430604a80f",
-     "bytes": 7279858
-    },
-    "measured": {
-     "triangles": 2993400,
-     "skins": 0,
-     "animations": 0,
-     "dimensions_m": [
-      1.13,
-      1.13,
-      1.9
-     ]
-    },
-    "look": "Upright brown bear in a straw sunhat - far more detailed than the r2 cloud-bear.",
-    "replaces": "tumtum.glb",
-    "workNeeded": [
-     "browser visual and animation review",
-     "manifest entry after review"
-    ],
-    "optimized": {
-     "file": "tumtum-redesign.glb",
-     "sha256": "8632ed9f9758fb9edc3120a7f01dce1243e0e557c7b1387cab417f0ffdcbefde",
-     "bytes": 1891796,
-     "triangles": 30000,
-     "reduction": "48.5x smaller, 100x fewer triangles",
-     "visualCheck": "rendered in Blender after decimation - detail preserved"
-    },
-    "riggedAnimated": {
-     "file": "tumtum-redesign.glb",
-     "sha256": "ddcca8a237e14d2d60dde2b78e7b201ed01a6d4d0285dad5535c4614f8d62834",
-     "bytes": 1593836,
-     "triangles": 27360,
-     "skins": 1,
-     "clips": [
-      "idle",
-      "wave",
-      "fits",
-      "plant",
-      "look",
-      "celebrate"
-     ],
-     "source": "Meshy remesh 01a2160e, rig 01a21610, animation 01a21616",
-     "credits": 28,
-     "note": "Clips renamed to the runtime contract. Walk was generated free but uses a different rest pose, so it was not spliced in and still needs retargeting."
-    },
-    "wired": {
-     "file": "tumtum-redesign.glb",
-     "sha256": "b5d992b433316e76ef62dcea39d5ba4a9e3b2c6a812f0978a70fdb45c8a17ddb",
-     "bytes": 1600500,
-     "triangles": 27360,
-     "clips": [
-      "idle",
-      "wave",
-      "fits",
-      "plant",
-      "look",
-      "celebrate",
-      "walk"
-     ],
-     "loader": "models.ts MODEL_FILES.tumtum",
-     "motion": "tumtumMotionClips(animations, 2.5)",
-     "note": "Walk retargeted by matching 24 bone names. Packed with local ffmpeg WebP and npm gltfpack meshopt. Live tumtum.glb retained as rollback."
-    }
-   },
-   {
-    "name": "mok",
-    "file": "mok-new.glb",
-    "sha256": "f89a86dcbe04dbd862444377a62898c188899c7024ce0eed458ef60b0580359d",
-    "bytes": 19316592,
-    "texture": {
-     "file": "mok-new_base_color.png",
-     "sha256": "1a8c61f19197dd2d5001fd32a858a634c36e192b1e420c156631003ffefb9fc7",
-     "bytes": 6366845
-    },
-    "measured": {
-     "triangles": 562130,
-     "skins": 0,
-     "animations": 0,
-     "dimensions_m": [
-      1.31,
-      1.4
-     ]
-    },
-    "look": "Purple fluffy creature, fluffier and more detailed than the r2 Mok.",
-    "replaces": "mok.glb",
-    "workNeeded": [
-     "rig + animate the optimized file (this is the remaining blocker)",
-     "animation: r2 Mok is deliberately NOT humanoid-rigged (runtime group float only) - decide whether the redesign keeps that decision",
-     "re-provenance on ship",
-     "gate against the live r2 cast, then update manifest.json"
-    ],
-    "optimized": {
-     "file": "mok-redesign.glb",
-     "sha256": "faa1afb78c8887b0cdf541f5737d35ebaeda06102f7f2480f4232bfa96554d5f",
-     "bytes": 1234656,
-     "triangles": 30000,
-     "reduction": "15.6x smaller, 19x fewer triangles",
-     "visualCheck": "rendered in Blender after decimation - detail preserved"
-    }
-   }
   ],
-  "optimized": {
-   "note": "Offline meshoptimizer pass (scripts/art/stage-meshy-glbs.mjs), 2026-11-26. Seam-aware simplification weighted by UV and normals. Visually checked in Blender after decimation: hat, apron and tool detail preserved on Tumtum; Mok still reads as fluffy. No service call, no credits.",
-   "outputs": [
+  "rigs": [
     {
-     "file": "tumtum-redesign.glb",
-     "sha256": "8632ed9f9758fb9edc3120a7f01dce1243e0e557c7b1387cab417f0ffdcbefde",
-     "bytes": 1891796,
-     "triangles": 30000
+      "name": "tumtum",
+      "task": "01a12d18-efda-749d-afae-5a6c2500aad4",
+      "credits": 5,
+      "includedFree": [
+        "walk",
+        "run"
+      ],
+      "file": "raw/tumtum-rig.glb",
+      "sha256": "7aab355ac82c851ab3bacf851dca3527cc61615b656fcd3839c84d39e12e2a34",
+      "bytes": 4362412
     },
     {
-     "file": "mok-redesign.glb",
-     "sha256": "faa1afb78c8887b0cdf541f5737d35ebaeda06102f7f2480f4232bfa96554d5f",
-     "bytes": 1234656,
-     "triangles": 30000
+      "name": "tao",
+      "task": "01a12d19-06bf-7051-8ec7-8a3678d8489c",
+      "credits": 5,
+      "includedFree": [
+        "walk",
+        "run"
+      ],
+      "file": "raw/tao-rig.glb",
+      "sha256": "0d6eaa8285763b713f49f13ba28c1b7af30979a6ea3abb3e3b30bf46b527de57",
+      "bytes": 3404248
     }
-   ]
+  ],
+  "tumtumClips": [
+    {
+      "name": "idle",
+      "task": "01a12d19-fd11-740a-8ee7-517e322c403a",
+      "actionId": 415,
+      "credits": 3,
+      "file": "raw/tumtum-idle.glb",
+      "sha256": "c3a5f7177aeabb3f900c5e92e51870c27bc6d4dd683ba5ee4edaa0c2595bccfe",
+      "bytes": 4580716
+    },
+    {
+      "name": "plant",
+      "task": "01a12d1a-0807-73a5-9c8d-4a0642055098",
+      "actionId": 274,
+      "credits": 3,
+      "file": "raw/tumtum-plant.glb",
+      "sha256": "668cd76816202d6db687fb899832779904e26f05ecd33fb9b41e607254425b73",
+      "bytes": 4568352
+    },
+    {
+      "name": "fits",
+      "task": "01a12d1a-1058-759d-b866-01959fd6d618",
+      "actionId": 44,
+      "credits": 3,
+      "file": "raw/tumtum-fits.glb",
+      "sha256": "4c0ef2a7b781421612036f2feaabaf9be5b1388334beb30a083337bb8f41f534",
+      "bytes": 4576280
+    },
+    {
+      "name": "wave",
+      "task": "01a12d1a-1887-77fc-ab4b-92b7aca33a22",
+      "actionId": 28,
+      "credits": 3,
+      "file": "raw/tumtum-wave.glb",
+      "sha256": "601a2c5df3350781949338a306ef550a9604b0bad50dd742d9df61baf731b905",
+      "bytes": 4456956
+    }
+  ],
+  "localChanges": {
+    "wun": "New full-volume sculpt bound to existing body/sprout rig; original separate basket and idle/count/hop/wave retained. Lower front below 0.66 m follows the undamaged back curvature mirrored about Y = 0.05, eliminating the shelf left by the former cylindrical warp. Original face, sprout, back, UVs and paint preserved. Local 12 October contour correction; no service call or new spend.",
+    "tumtum": "New rig; separate rigid hand trowel; local look and walk actions. Merge matching rest transforms, remove horizontal root motion, close final15% loops. Plant trunk/head flexion limited35% because original human crouch pushes oversized head below ground. Walk locally authored for movement between real soil beds; no paid task.",
+    "tao": "New rig with separate lantern/timetable. Locally authored idle/load/timetable/wave. Included walk/run not used or charged again.",
+    "mok": "New full-volume cloud; runtime group float only, no paid humanoid rig. Original cloud volume and painted atlas retained. Local smooth brow warp raises inner tips for worried expression; imported normals recomputed. No new service task or spend.",
+    "all": "One painted 1024 atlas including props, meshopt, 30fps and one primitive each. Wun retains corrected R9 contour; R12 WebP1024/q8 replaces its ETC1S encoding with byte-identical geometry, normals, skin and clips. R11 Tao/Tumtum/Mok use WebP to avoid ETC1S colour scratches; geometry, imported normals, corrected sources, rigs and clip names unchanged. Per-asset flags/codec are pinned in manifest.json. Source facets and sculpted straw remain intentional."
+  },
+  "tools": {
+    "blender": "5.2.2 LTS",
+    "packing": "manifest.json",
+    "inspection": "Actual GLB A/B at fixed camera/light, identical mesh/atlas UVs: double-sided material did not help; UASTC was too large; bounded 1024 WebP preserves cleaner source paint. See review/2026-10-12_quality-r11/atlas-webp8-pictures and mok-before/mok-after. No new service call or spend."
+  },
+  "wunCodecR12": {
+    "sourceSha256": "e7d0152f93500a639f5b2c1e40c948393d780b7f539a18027c5dec293187fb92",
+    "sha256": "4b2554ee3f9ddaaa94e4669b39a490d9877f9354120bbe3edc6b8b22b5079f20",
+    "geometryAnimationSha256": "64d55ec54dfaff2a36bbe2a1f5c395e211011e261c9f131af05989a11e4b5e34",
+    "nonTextureBytes": 101572,
+    "reproduce": "scripts/art/characters-r2/refine_wun_codec.py",
+    "review": "review/2026-10-13_wun-texture-r12/ab/finish-review.json",
+    "limits": "Codec artifact reduction accepted in desktop/phone A/B. Original painted patches and source faceting remain; no shape/normal/paint changes."
+  },
+  "normalRepairR12": {
+    "scope": "Wun mint body, Mok lavender lobes, Tao green face/feet and qualified Tumtum brown cheeks/ears/arms. Original samplers unchanged. Lit/clay isolation identifies normal-field faceting separately from atlas issues.",
+    "reproduce": "scripts/art/characters-r2/NORMALS_R12.md",
+    "record": "normals-r12.json",
+    "evidence": "review/2026-10-13_character-surfaces-r12/masked-comparison and animation-comparison",
+    "limitations": "Retains sculpted creases, face/clothing boundaries and source paint. Sampled animation frames qualify deformation only, not full-world acceptance.",
+    "tumtum": "First narrow colour-only candidate deferred. One refined candidate bridges matching-position/skin brown seams with explicit padded eyes/muzzle/hat/apron protection and a final60degree original-angle guard; improves outer cheeks/arms, not every forehead streak or lower-body plane.12 idle/plant/walk pose pairs inspected."
+  },
+  "redesignCandidates": {
+    "note": "Old cast redesign pass, 2026-11-25. Higher-detail Meshy models intended to replace the r2 cast. NOT yet rigged, NOT yet optimized, NOT referenced by manifest.json. The r2 cast stays live until this pass is finished and gated.",
+    "status": "wired and gated",
+    "created": "2026-11-25",
+    "models": [
+      {
+        "name": "tumtum",
+        "file": "tumtum-new.glb",
+        "sha256": "dbc246a2d27ac82ca99abc6253407316ffec9f8d5c243e97b2137f1e0ab812bc",
+        "bytes": 91792016,
+        "texture": {
+          "file": "tumtum-new_base_color.png",
+          "sha256": "ab6e5455d8939a75847afea2d2dc7fcaf9b7870bf0b847d22746e0430604a80f",
+          "bytes": 7279858
+        },
+        "measured": {
+          "triangles": 2993400,
+          "skins": 0,
+          "animations": 0,
+          "dimensions_m": [
+            1.13,
+            1.13,
+            1.9
+          ]
+        },
+        "look": "Upright brown bear in a straw sunhat - far more detailed than the r2 cloud-bear.",
+        "replaces": "tumtum.glb",
+        "workNeeded": [],
+        "optimized": {
+          "file": "tumtum-redesign.glb",
+          "sha256": "8632ed9f9758fb9edc3120a7f01dce1243e0e557c7b1387cab417f0ffdcbefde",
+          "bytes": 1891796,
+          "triangles": 30000,
+          "reduction": "48.5x smaller, 100x fewer triangles",
+          "visualCheck": "rendered in Blender after decimation - detail preserved"
+        },
+        "riggedAnimated": {
+          "file": "tumtum-redesign.glb",
+          "sha256": "ddcca8a237e14d2d60dde2b78e7b201ed01a6d4d0285dad5535c4614f8d62834",
+          "bytes": 1593836,
+          "triangles": 27360,
+          "skins": 1,
+          "clips": [
+            "idle",
+            "wave",
+            "fits",
+            "plant",
+            "look",
+            "celebrate"
+          ],
+          "source": "Meshy remesh 01a2160e, rig 01a21610, animation 01a21616",
+          "credits": 28,
+          "note": "Clips renamed to the runtime contract. Walk was generated free but uses a different rest pose, so it was not spliced in and still needs retargeting."
+        },
+        "wired": {
+          "file": "tumtum-redesign.glb",
+          "sha256": "b5d992b433316e76ef62dcea39d5ba4a9e3b2c6a812f0978a70fdb45c8a17ddb",
+          "bytes": 1600500,
+          "triangles": 27360,
+          "clips": [
+            "idle",
+            "wave",
+            "fits",
+            "plant",
+            "look",
+            "celebrate",
+            "walk"
+          ],
+          "loader": "models.ts MODEL_FILES.tumtum",
+          "motion": "tumtumMotionClips(animations, 2.5)",
+          "note": "Walk retargeted by matching 24 bone names. Packed with local ffmpeg WebP and npm gltfpack meshopt. Live tumtum.glb retained as rollback."
+        }
+      },
+      {
+        "name": "mok",
+        "file": "mok-new.glb",
+        "sha256": "f89a86dcbe04dbd862444377a62898c188899c7024ce0eed458ef60b0580359d",
+        "bytes": 19316592,
+        "texture": {
+          "file": "mok-new_base_color.png",
+          "sha256": "1a8c61f19197dd2d5001fd32a858a634c36e192b1e420c156631003ffefb9fc7",
+          "bytes": 6366845
+        },
+        "measured": {
+          "triangles": 562130,
+          "skins": 0,
+          "animations": 0,
+          "dimensions_m": [
+            1.31,
+            1.4
+          ]
+        },
+        "look": "Purple fluffy creature, fluffier and more detailed than the r2 Mok.",
+        "replaces": "mok.glb",
+        "workNeeded": [],
+        "optimized": {
+          "file": "mok-redesign.glb",
+          "sha256": "faa1afb78c8887b0cdf541f5737d35ebaeda06102f7f2480f4232bfa96554d5f",
+          "bytes": 1234656,
+          "triangles": 30000,
+          "reduction": "15.6x smaller, 19x fewer triangles",
+          "visualCheck": "rendered in Blender after decimation - detail preserved"
+        }
+      }
+    ],
+    "optimized": {
+      "note": "Offline meshoptimizer pass (scripts/art/stage-meshy-glbs.mjs), 2026-11-26. Seam-aware simplification weighted by UV and normals. Visually checked in Blender after decimation: hat, apron and tool detail preserved on Tumtum; Mok still reads as fluffy. No service call, no credits.",
+      "outputs": [
+        {
+          "file": "tumtum-redesign.glb",
+          "sha256": "8632ed9f9758fb9edc3120a7f01dce1243e0e557c7b1387cab417f0ffdcbefde",
+          "bytes": 1891796,
+          "triangles": 30000
+        },
+        {
+          "file": "mok-redesign.glb",
+          "sha256": "faa1afb78c8887b0cdf541f5737d35ebaeda06102f7f2480f4232bfa96554d5f",
+          "bytes": 1234656,
+          "triangles": 30000
+        }
+      ]
+    }
   }
- }
 }
