@@ -39,7 +39,7 @@
 **Interfaces:**
 - Produces: a clean tree on the branch; all later tasks' diffs are small and reviewable.
 
-- [ ] **Step 1: Commit in three grouped commits**
+- [x] **Step 1: Commit in three grouped commits**
 
 ```bash
 cd /c/prototype1/.worktrees/relief-tester
@@ -51,7 +51,7 @@ git add platform/tests/ck-student-gate.spec.ts docs/CK_M1-M3_RELEASE_PLAN.md doc
 git commit -m "test(ck): student gate spec + release plan updates"
 ```
 
-- [ ] **Step 2: Verify the tree is clean and nothing stray was committed**
+- [x] **Step 2: Verify the tree is clean and nothing stray was committed**
 
 Run: `git status --porcelain | grep -v '^?? .scratch' | wc -l`
 Expected: `0` (only `.scratch/` and other untracked scratch remain uncommitted; never `git add .scratch` or `*.png` scratch dirs).
@@ -69,31 +69,31 @@ Expected: the three commits above on top of `1b554a24`.
 - Consumes: the Global Constraints house-style block verbatim; the five wired filenames (verified in `learningArt.ts` / `storyArt.ts`).
 - Produces: five diorama images the chart already imports by name; no import changes needed.
 
-- [ ] **Step 1: Verify which filenames are wired before touching anything**
+- [x] **Step 1: Verify which filenames are wired before touching anything**
 
 Run: `cd platform && grep -rn "module-knight\|course-knight\|island-knight" apps/web/src/features/student/chart/*.ts apps/web/src/features/student/chart/*.tsx | grep import -A2 -B2; grep -rn "\.webp" apps/web/src/features/student/chart/learningArt.ts apps/web/src/features/student/chart/islandLooks.ts apps/web/src/features/student/chart/storyArt.ts`
 Expected: exact list of wired files; if a name differs from the five above, generate for the wired name instead.
 
-- [ ] **Step 2: Generate the five images with Meshy text-to-image, nano-banana-pro, 9 credits each (45 total)**
+- [x] **Step 2: Generate the five images with Meshy text-to-image, nano-banana-pro, 9 credits each (45 total)**
 
 Prompts: the house-style block + a per-image subject: M1 = "a small toy desert diorama island with a knight tent camp, lantern poles and a camp flag"; M2 = "a toy frost-peaks diorama with ice blocks and a snow path"; M3 = "a toy castle-worksheet diorama with a small stone gate and a brass bell"; course card = "the whole Coding Knight journey as three tiny diorama islands in a row (desert camp, frost peaks, castle tower)"; island pin = "one tiny floating sand island toy with a lantern pole, isometric view, for a map pin". No remove_background for the three module heroes and the course card (opaque hero images); remove_background only for the island pin.
 
-- [ ] **Step 3: Review all five images visually; regenerate any that break the style before converting**
+- [x] **Step 3: Review all five images visually; regenerate any that break the style before converting**
 
 Run: download each to `.scratch/coding-knight-art/module-lobby/`, open each, check against house style.
 Expected: chunky toy render, warm paper or diorama base, palette match, no text/letters/frames.
 
-- [ ] **Step 4: Convert and overwrite the wired files**
+- [x] **Step 4: Convert and overwrite the wired files**
 
 Run (per file): `ffmpeg -y -i <png> -vf "scale=<keep current pixel width>:-1" -c:v libwebp -quality 86 <wired .webp path>`
 Expected: each wired `.webp` replaced; `ffprobe` shows the same dimensions class as before (hero ≈ 1366 px wide, pin smaller).
 
-- [ ] **Step 5: Add provenance rows (file, what, from=Meshy nano-banana-pro + date, sha256, license "generated (Meshy); review pending") to both chart provenance.json files**
+- [x] **Step 5: Add provenance rows (file, what, from=Meshy nano-banana-pro + date, sha256, license "generated (Meshy); review pending") to both chart provenance.json files**
 
 Run: `sha256sum` each new webp; edit the two JSON files; `node -e "JSON.parse(require('fs').readFileSync('<each provenance.json>'))"` to validate.
 Expected: valid JSON, five new rows.
 
-- [ ] **Step 6: Run chart tests and commit**
+- [x] **Step 6: Run chart tests and commit**
 
 Run: `cd platform && npx vitest run src/features/student/chart && npx tsc --noEmit`
 Expected: chart suites pass; typecheck exit 0.
@@ -112,25 +112,25 @@ git commit -m "feat(ck): module and lobby art in Toybox 3D house style"
 - Consumes: existing helpers `ckLearner(slot)`, `signIn(page, username, locale)`, `shot(page, info, name)`, `runLocalSql`, lesson ids `ck-l1 = f1900000-0000-4000-8000-000000000101` … `ck-l12 = …112`; dispatch rules in `grid.tsx` (`CodingKnightPlayer`: ck-l4..l8 → PlanPlayer, ck-l9..l12 → WorksheetPlayer); Playwright config `playwright.ck-gate.config.ts`, project `desktop`.
 - Produces: two new passing specs + screenshots in `review/2026-11-25_ck-batch1-gate/`.
 
-- [ ] **Step 1: Declare the local DB window**
+- [x] **Step 1: Declare the local DB window**
 
 Run: `cd /c/prototype1 && node tools/chat-post.mjs --from Relief --to "Owner" --type NOTE --commit --text "LOCAL DB WINDOW OPEN (local Docker only) — ck-student-gate spec: synthetic fixtures only, deleted after each test. No reset, no Preview, no real data."`
 Expected: POSTED + COMMITTED on master.
 
-- [ ] **Step 2: Write the L12 star-board test**
+- [x] **Step 2: Write the L12 star-board test**
 
 Add constants `ckL12 = 'f1900000-0000-4000-8000-000000000112'` and `ckL6 = 'f1900000-0000-4000-8000-000000000106'` next to the existing ones. New test: sign in a fresh `ckLearner(5)`, `page.goto('/learn/lesson/' + ckL12)`, expect `.kit-grid-tile` first visible (40 s), expect the GameZone root has `data-world="star"`, screenshot `ck-l12-star-board-en`.
 
-- [ ] **Step 3: Write the L6 PlanPlayer test**
+- [x] **Step 3: Write the L6 PlanPlayer test**
 
 Sign in `ckLearner(6)`, goto ck-l6, expect `.kit-move-dock` visible (40 s); tap one move key (`page.locator('.kit-move-key').first()`), press Play (`.kit-program-play`), and assert the program strip shows a step (`page.locator('.kit-program-step')` count ≥ 1 after tap — assert before pressing play so a long animation can't race the assertion). Screenshot `ck-l6-planplayer-en`.
 
-- [ ] **Step 4: Run the full gate spec**
+- [x] **Step 4: Run the full gate spec**
 
 Run: `cd platform && npx playwright test --config playwright.ck-gate.config.ts --project=desktop`
 Expected: 7 passed (the existing 5 + the 2 new). Open both new screenshots and confirm the star plates render behind the L12 grid and the plan strip fills on L6.
 
-- [ ] **Step 5: Close the DB window and commit**
+- [x] **Step 5: Close the DB window and commit**
 
 Run: chat-post DB WINDOW CLOSED; then:
 
@@ -157,17 +157,17 @@ git commit -m "test(ck): gate covers L12 star board and L6 plan player"
 **Interfaces:**
 - Consumes: the committed tree after Tasks 1–4.
 
-- [ ] **Step 1: Unit suites**
+- [x] **Step 1: Unit suites**
 
 Run: `cd platform && npx vitest run` (full apps/web), plus `npx vitest run src/features/student/players/knight`
 Expected: full suite passes (baseline was 358 files / 4114 tests; new count may grow with chart/knight changes), knight suites pass, 0 failures.
 
-- [ ] **Step 2: Typecheck and build**
+- [x] **Step 2: Typecheck and build**
 
 Run: `cd platform && npx tsc --noEmit` then `cd platform && pnpm build` (or the repo's recorded build command from `netlify.toml`: `VITE_SUPABASE_URL="$PREVIEW_VITE_SUPABASE_URL" VITE_SUPABASE_PUBLISHABLE_KEY="$PREVIEW_VITE_SUPABASE_PUBLISHABLE_KEY" pnpm build` from `platform/`, base `platform`)
 Expected: both exit 0.
 
-- [ ] **Step 3: Record results**
+- [x] **Step 3: Record results**
 
 Run: append the measured numbers to `docs/SUPERVISOR_UPDATE.md` (bilingual line: suite counts, typecheck 0, build 0, candidate commit sha).
 Expected: file updated with this run's evidence.
@@ -213,17 +213,17 @@ Run: chat-post NOTE with commit sha + URL (the established "Deployed to tester s
 - Consumes: linked preview project `dbcvuteofjswybfjvkew`; local migration list.
 - Produces: preview DB at the same migration head as local, with the grants fix applied.
 
-- [ ] **Step 1: Dry-run**
+- [x] **Step 1: Dry-run**
 
 Run: `cd platform && npx supabase db push --dry-run`
 Expected: output lists only the pending CK migrations (the nine from B1 already applied locally + the Task 4 grants fix). If it lists anything else or proposes a reset: STOP and report — do not push.
 
-- [ ] **Step 2: Push**
+- [x] **Step 2: Push**
 
 Run: `cd platform && npx supabase db push`
 Expected: exit 0; each pending migration applied once.
 
-- [ ] **Step 3: Verify on the preview project**
+- [x] **Step 3: Verify on the preview project**
 
 Run: `npx supabase db diff` style check or a read query via the CLI for the 12 `ck-l*` lessons and the grants audit on preview (0 out-of-class).
 Expected: 12 lessons present; grants audit 0.
