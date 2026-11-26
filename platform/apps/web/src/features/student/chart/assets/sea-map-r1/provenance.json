@@ -1,0 +1,14 @@
+{
+  "mode": "Meshy nano-banana-pro",
+  "date": "2026-11-26",
+  "purpose": "Original course map pin art. Not a live 3D quality claim.",
+  "assets": [
+    {
+      "file": "island-knight.webp",
+      "prompt": "Cute toybox 3D render, chunky stylised toy proportions, soft studio lighting from the upper left, gentle contact shadow, three-quarter camera angle. Cohesive palette: lantern amethyst purple, warm sand, moss green, polished gold. No text, no letters, no frame, no border. Subject: one tiny floating sand island with a stone lantern pole and a small purple flag, isolated with a transparent background, isometric three-quarter view.",
+      "tool": "Meshy nano-banana-pro text-to-image",
+      "date": "2026-11-26",
+      "license": "generated (Meshy); review pending"
+    }
+  ]
+}

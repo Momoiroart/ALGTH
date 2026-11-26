@@ -27,6 +27,30 @@
       "file": "course-luau.png",
       "prompt": "Use case: illustration-story. Original COURSE COVER for Luau Lab, a children's learn-to-code world-building adventure, landscape 16:10. Beautiful coastal maker's workshop opening onto a chain of small islands. On a lovingly crafted workbench is a miniature model world in progress: a curved timber bridge with one gap being fitted, a little colored gate, a flower garden, a pond, and a lookout lighthouse. A small rounded purple-clad young explorer seen from three-quarter back uses a wooden tool to fit the last bridge plank, clearly creating an actionable world. The character is a student avatar, not a bear/turtle/slime mascot. Nearby a notebook contains only elegant abstract diagrams, no legible text or code. Little brass parts trays, paint jars in teal/coral/cream, coils of rope, compass and folded map are thoughtfully arranged. A real completed bridge outside the workshop connects sunlit grassy coastal cliffs in the background, showing the creation coming alive. Polished original storybook animated-film concept art, sculptural rounded forms and exceptionally appealing details, clean soft textures, luminous turquoise sea, warm ivory sunlight, honey wood and gentle purple accent. Strong course-specific storytelling, readable at small course-card size. Not a game screenshot, not generic coding symbols, no screens, no text, no logo, no watermark, no hard faceted low-poly shapes, no random assets, no noise scratches.",
       "outputHint": "Generated images are saved to C:\\Users\\wee__\\.codex\\generated_images\\01a0d740-02b6-7a92-93a2-8fd8f6f0d202 as C:\\Users\\wee__\\.codex\\generated_images\\01a0d740-02b6-7a92-93a2-8fd8f6f0d202\\exec-e567ae92-26d0-4261-abe1-242a4ae4483e.png by default.\nIf you need to use a generated image at another path, copy it and leave the original in place unless the user explicitly asks you to delete it.\nThe generated image is already displayed to the user. There is no need to render it in the final response as a Markdown image or file link."
+    },
+    {
+      "file": "module-knight-1-clean.webp",
+      "prompt": "Cute toybox 3D render, chunky stylised toy proportions, soft studio lighting from the upper left, gentle contact shadow, three-quarter camera angle. Cohesive palette: lantern amethyst purple, warm sand, moss green, polished gold. No text, no letters, no frame, no border. Subject: a small toy desert camp diorama on a round sandy base - a little knight tent, three stone lantern poles with glowing purple glass, a purple camp flag, dry grass tufts.",
+      "tool": "Meshy nano-banana-pro text-to-image",
+      "date": "2026-11-26",
+      "license": "generated (Meshy); review pending",
+      "note": "House style Toybox 3D (Owner 2026-11-26). Replaced the earlier painterly 2D hero."
+    },
+    {
+      "file": "module-knight-2.webp",
+      "prompt": "Cute toybox 3D render, chunky stylised toy proportions, soft studio lighting from the upper left, gentle contact shadow, three-quarter camera angle. Cohesive palette: lantern amethyst purple, warm sand, moss green, polished gold. No text, no letters, no frame, no border. Subject: a small toy frost-peaks diorama on a snowy round base - icy blue crystal blocks, a snow path winding up to a little stone tower, small pine trees, one purple banner.",
+      "tool": "Meshy nano-banana-pro text-to-image",
+      "date": "2026-11-26",
+      "license": "generated (Meshy); review pending",
+      "note": "House style Toybox 3D (Owner 2026-11-26). Replaced the earlier painterly 2D hero."
+    },
+    {
+      "file": "module-knight-3.webp",
+      "prompt": "Cute toybox 3D render, chunky stylised toy proportions, soft studio lighting from the upper left, gentle contact shadow, three-quarter camera angle. Cohesive palette: lantern amethyst purple, warm sand, moss green, polished gold. No text, no letters, no frame, no border. Subject: a small toy castle-workshop diorama on a round stone base - a small stone gate with a wooden door, a brass bell hanging from a wooden frame, glowing stacked blocks and a little brass telescope.",
+      "tool": "Meshy nano-banana-pro text-to-image",
+      "date": "2026-11-26",
+      "license": "generated (Meshy); review pending",
+      "note": "House style Toybox 3D (Owner 2026-11-26). Replaced the earlier painterly 2D hero."
     }
   ]
 }
