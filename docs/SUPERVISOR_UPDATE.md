@@ -9,11 +9,13 @@
 - Preview Supabase: **all 12 `ck-l*` lessons live** (verified by read query). No pending migrations; nothing was deleted.
 
 **Not done — needs the Owner:**
-1. **Tester app deploy — held.** The deploy guard stopped it because the L6–L12 access scope is unresolved. Read-only evidence gathered afterwards: Preview carries **96 open CK grants across 8 classes**, and **all eight carry test/preview-style names and `learning_platform = 'ours'`**; none matches the seeded real-school class naming pattern. The names are deliberately not recorded here. That is not the same as "tester class only", so the deploy still waits for one word from the Owner; the risk is low and bounded to the preview database.
-2. **Grants correction — parked.** Removing access rows is destructive shared-data work. It needs the Owner to confirm the exact tester class and approve the before-list. Nothing in this run touched those rows.
-3. **Devlog entry — not published** (same access question; the entry text is ready).
+1. **Tester app deploy — DONE.** Owner gave the word in session (OWNER APPROVAL, TEAM_CHAT 87014), and the deploy went live: **https://tester--algth-tester.netlify.app** (deploy `6b0799d0`, commit `15952fa9`, 71 files, alias deploy = 0 credits). Smoke check: `/` and `/login` both HTTP 200, and the served AuthProvider chunk resolves to the preview Supabase project (`dbcvuteofjswybfjvkew`), so the app talks to the right database. Note: the repo's `netlify.toml` carries a Windows-path build command, so the deploy needs `--no-build` against a locally built `dist`.
+   - Access evidence behind the decision: 96 open CK grants on 8 classes, all with test/preview-style names and `learning_platform='ours'`; no class matching the seeded real-school naming pattern. Names deliberately not recorded.
+2. **Grants correction — still parked.** Removing access rows is destructive shared-data work; nothing in this run touched a row. The Owner asked for an explanation of this item rather than execution. Needs the exact tester class confirmed and the before-list approved.
+3. **Devlog entry — DONE.** Three entries published at **https://blog--algth-devblog.netlify.app** (deploy `6b079c0e`): all 7 gate checks pass (TH+EN, 3 screenshots, a "try it" link), live on the tester, and the art-direction change. Verified live: HTTP 200, updated timestamp `09:40 · 26/11`, all three images 200, and every heading present in both languages.
+   - **Known gap:** the page's progress rings (54% built / 53% checked / 1 in progress / 5 done) were **not** recomputed — the piece list behind them was not available in this session, so they are stale rather than wrong-by-intent. The next Relief session should recompute them.
 
-**Not verified:** phone-width re-shoot of the rebuilt art, and modules 2/3 driven end-to-end on the deployed site (the local gate covers them, the tester deploy does not exist yet).
+**Not verified:** phone-width re-shoot of the rebuilt art on the live site; a real signed-in learner run against the deployed tester URL (the local gate covers the same flow).
 
 ## Finale art checkpoint
 Reserved the baby-dragon artwork for L8’s finale rather than using it on every Torch obstacle. The finale renders one dragon before and after the hearth opens; a focused regression checks both states and the no-Torch failure. Typecheck and 34 focused tests passed. This is still the shared Torch mechanic, not a separately modeled hearth encounter.

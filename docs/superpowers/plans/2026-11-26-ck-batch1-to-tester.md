@@ -172,33 +172,34 @@ Expected: both exit 0.
 Run: append the measured numbers to `docs/SUPERVISOR_UPDATE.md` (bilingual line: suite counts, typecheck 0, build 0, candidate commit sha).
 Expected: file updated with this run's evidence.
 
-### Task 6: Deploy Tester (Netlify) — HELD (deploy guard, unresolved access scope)
+### Task 6: Deploy Tester (Netlify) — DONE 2026-11-26
 
-**Status 2026-11-26: not executed.** The deploy was stopped by the auto-mode guard because the L6–L12 access scope is unresolved. Read-only evidence gathered afterwards: **96 open CK grants across 8 classes, all with test/preview-style names and `learning_platform='ours'`** (names deliberately not recorded). No class matching the seeded real-school naming pattern holds a Coding Knight grant. That is not "tester class only", so the deploy still waits for the Owner's word — but the exposure risk is low and confined to the preview database.
+**Result:** live at **https://tester--algth-tester.netlify.app** (deploy `6b0799d0`, commit `15952fa9`, 71 files, alias deploy = 0 credits). Smoke check: `/` and `/login` both HTTP 200; the served AuthProvider chunk resolves to the preview Supabase project `dbcvuteofjswybfjvkew`.
 
-**To run it (after the access decision):**
-`cd platform && npx netlify deploy --dir=apps/web/dist --site=919b5c25-b78f-4b51-8246-b506ccd92325 --alias=tester`
+**Owner word:** given in session (OWNER APPROVAL, TEAM_CHAT 87014). Access evidence behind it: 96 open CK grants on 8 classes, all test/preview-named, none matching the real-school naming pattern (names deliberately not recorded).
+
+**Gotcha for the next run:** the repo's `netlify.toml` carries a Windows-path build command, so `netlify deploy` tries to run a build and fails. Use `--no-build` against a locally built `apps/web/dist`.
 
 **Files:**
 - None (deploy only; uses `apps/web/dist` from Task 5)
 
 **Interfaces:**
-- Consumes: site id `919b5c25-b78f-4b51-8246-b506ccd92325`, alias `tester` (established pattern: `https://tester--algth-tester.netlify.app`, alias deploys cost 0 and leave the prod URL untouched).
+- Consumes: site id `919b5c25-b78f-4b51-8246-b506ccd92325`, alias `tester` (`https://tester--algth-tester.netlify.app`).
 - Produces: the candidate live at the tester alias.
 
-- [ ] **Step 1: Deploy the built dist to the tester alias**
+- [x] **Step 1: Deploy the built dist to the tester alias**
 
-Run: `cd platform && npx netlify deploy --dir=apps/web/dist --site=919b5c25-b78f-4b51-8246-b506ccd92325 --alias=tester`
+Run: `cd platform && npx netlify deploy --no-build --dir=apps/web/dist --site=919b5c25-b78f-4b51-8246-b506ccd92325 --alias=tester`
 Expected: exit 0; output prints the `https://tester--algth-tester.netlify.app` URL.
 
-- [ ] **Step 2: Smoke-check the live URL**
+- [x] **Step 2: Smoke-check the live URL**
 
-Run: `curl -s -o /dev/null -w "%{http_code}" https://tester--algth-tester.netlify.app/` and a Playwright or curl load of `/login`.
+Run: `curl -s -o /dev/null -w "%{http_code}" https://tester--algth-tester.netlify.app/` and the same for `/login`.
 Expected: 200; the page HTML loads.
 
-- [ ] **Step 3: Post the deploy**
+- [x] **Step 3: Post the deploy**
 
-Run: chat-post NOTE with commit sha + URL (the established "Deployed to tester site @ <sha>" format).
+Run: chat-post NOTE with commit sha + URL (the established "Deployed to tester site @ <sha>" format). Done: TEAM_CHAT 87020.
 
 ### Task 7: Preview Supabase push — DONE (verified, nothing was pending)
 
@@ -228,13 +229,15 @@ Expected: exit 0; each pending migration applied once.
 Run: `npx supabase db diff` style check or a read query via the CLI for the 12 `ck-l*` lessons and the grants audit on preview (0 out-of-class).
 Expected: 12 lessons present; grants audit 0.
 
-### Task 8: Devlog entry + supervisor update + Owner handoff — PARTIAL
+### Task 8: Devlog entry + supervisor update + Owner handoff — DONE 2026-11-26
 
-**Done 2026-11-26:** `docs/SUPERVISOR_UPDATE.md` carries the overnight checkpoint with the measured numbers and the three holds; TEAM_CHAT DONE posted (line 87002) with the same.
+**Devlog published.** Three entries live at **https://blog--algth-devblog.netlify.app** (deploy `6b079c0e`, alias `blog`): (1) all 7 gate checks pass — TH+EN, three screenshots, a "try it" link; (2) live on the tester; (3) the art-direction change. Verified live: HTTP 200, updated timestamp `09:40 · 26/11`, all three images 200, and every heading present in both languages.
 
-**Not done — devlog.** The entry would announce a Tester deploy that has not happened, so publishing it now would be inaccurate. Write and publish it in the same step as Task 6.
+**Known gap:** the devlog's progress rings (54% built / 53% checked / 1 in progress / 5 done) were **not** recomputed — the piece list behind them was not available this session. They are stale, not deliberately wrong. The next Relief session should recompute.
 
-**Owner handoff (for the morning):** three decisions — (1) approve the Tester deploy, (2) approve or reject the L6–L12 grants correction with its before-list, (3) sign off the tranche and say whether the student preview may follow. Nothing needs re-building; the code, tests, art, provenance and Preview DB are all in place.
+**Supervisor update written** to `docs/SUPERVISOR_UPDATE.md` with the measured numbers and the remaining hold.
+
+**Owner handoff:** two decisions remain — (1) approve or reject the L6–L12 grants correction with its before-list (nothing deleted); (2) tranche sign-off, and whether the student preview may follow. Task 4 is the only unfinished plan task.
 
 **Files:**
 - Modify: `.tester-dist/devblog/index.html` (main checkout `C:\prototype1`), `docs/SUPERVISOR_UPDATE.md`
@@ -243,16 +246,16 @@ Expected: 12 lessons present; grants audit 0.
 - Consumes: devblog site id `1472f46b-b340-444c-ac9e-3e8437317899`, alias `blog` (`https://blog--algth-devblog.netlify.app`); screenshots from Tasks 2 and 3 (`review/2026-11-25_ck-batch1-gate/`); Owner's devlog format (plain TH then EN, one picture, a "try it" link, TH+EN toggle markup matching existing entries).
 - Produces: a live devlog entry for this batch; the supervisor update; the TEAM_CHAT handoff.
 
-- [ ] **Step 1: Write the devlog entry**
+- [x] **Step 1: Write the devlog entry**
 
 Insert a new `<section>` at the top of `.tester-dist/devblog/index.html` matching the existing entry markup (bilingual `lang="th"`/`lang="en"` spans, a screenshot under `img/`, a link to `https://tester--algth-tester.netlify.app`). Content: Batch 1 student side green — tiles rebuilt, L10/L11 worksheets, star backdrop, save/reload/XP gate proof, tester URL, commit sha.
 
-- [ ] **Step 2: Copy the entry's screenshots into `.tester-dist/devblog/img/` and deploy the blog**
+- [x] **Step 2: Copy the entry's screenshots into `.tester-dist/devblog/img/` and deploy the blog**
 
 Run: `npx netlify deploy --dir=.tester-dist/devblog --site=1472f46b-b340-444c-ac9e-3e8437317899 --alias=blog`
 Expected: exit 0; `curl` the blog alias URL → 200 and the new entry's heading string present in the HTML.
 
-- [ ] **Step 3: Finalize the supervisor update and post the handoff**
+- [x] **Step 3: Finalize the supervisor update and post the handoff**
 
 Update `docs/SUPERVISOR_UPDATE.md` (built/checked %, candidate sha, deploy URLs, DB state) and post the TEAM_CHAT DONE with: what shipped, the evidence list (screenshots, suite counts, audit 0, preview lessons 12), the solo-mode disclaimer (no independent review this session), and the explicit Owner asks (tranche sign-off; student preview word).
 
