@@ -12,8 +12,11 @@ import { readBoard, startState, tap } from '../apps/web/src/features/student/pla
 const ckCourse = 'd1000000-0000-4000-8000-000000000009';
 const ckVersion = 'd1000000-0000-4000-8000-000000000109';
 const ckL1 = 'f1900000-0000-4000-8000-000000000101';
+const ckL6 = 'f1900000-0000-4000-8000-000000000106';
+const ckL8 = 'f1900000-0000-4000-8000-000000000108';
 const ckL10 = 'f1900000-0000-4000-8000-000000000110';
 const ckL11 = 'f1900000-0000-4000-8000-000000000111';
+const ckL12 = 'f1900000-0000-4000-8000-000000000112';
 const teacher = '00000000-0000-4000-8000-000000000003';
 
 function ckLearner(slot: number) {
@@ -110,6 +113,36 @@ test('the later board shows the rebuilt board tiles', async ({ page }, info) => 
     await page.goto(`/learn/lesson/${ckL1}`);
     await expect(page.locator('.kit-grid-tile').first()).toBeVisible({ timeout: 40_000 });
     await shot(page, info, 'ck-l1-stage12-tiles-en');
+  } finally { learner.remove(); }
+});
+
+test('the L8 Dragon Tower board draws the star plates behind the grid', async ({ page }, info) => {
+  test.setTimeout(180_000);
+  const learner = ckLearner(5);
+  try {
+    await signIn(page, learner.username, 'en');
+    await page.goto(`/learn/lesson/${ckL8}`);
+    await expect(page.locator('.kit-grid-tile').first()).toBeVisible({ timeout: 40_000 });
+    // The star theme paints two backdrop plates; the grid must stay on top of them.
+    await expect(page.locator('[data-world="star"]')).toHaveCount(1);
+    await expect(page.locator('[data-world="star"] .kit-gamezone-bg image')).toHaveCount(2);
+    await expect(page.locator('.kit-grid-tile').first()).toBeVisible();
+    await shot(page, info, 'ck-l8-star-board-en');
+  } finally { learner.remove(); }
+});
+
+test('the L6 Frost Peaks board queues a program step from the dock', async ({ page }, info) => {
+  test.setTimeout(180_000);
+  const learner = ckLearner(6);
+  try {
+    await signIn(page, learner.username, 'en');
+    await page.goto(`/learn/lesson/${ckL6}`);
+    await expect(page.locator('.kit-move-dock')).toBeVisible({ timeout: 40_000 });
+    // PlanPlayer: a dock tap enqueues one program step before Play is pressed.
+    await page.locator('.kit-move-key').first().click();
+    await expect(page.locator('.kit-program-strip li[data-step="queued"]')).toHaveCount(1);
+    await expect(page.locator('.kit-program-play')).toBeEnabled();
+    await shot(page, info, 'ck-l6-planplayer-en');
   } finally { learner.remove(); }
 });
 
