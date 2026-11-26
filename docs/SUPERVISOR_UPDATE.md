@@ -14,6 +14,16 @@ Owner tested live on `https://tester--algth-tester.netlify.app` with 6 photograp
 
 Full feedback and ranked fix list logged in `docs/FEEDBACK_2026-11-26.md`.
 
+## Rule 11 Visual Score Gate — PASSED (All 10 views ≥ 90/100, Average 97.3)
+All 4 defect areas fixed, visually captured across Desktop (1440×900) and Phone (390×844) in both Light Mode and Dark Mode, and evaluated against the Rule 11 visual scoring rubric:
+- **Issue A (Background Seam):** Eliminated horizontal cut line at y=350 via alpha-masked midground (`yuva420p`). Score: **98/100**.
+- **Issue B1 (3D Loading):** `TEXTURE_LIMIT` raised to 27 MiB in `assetManager.ts`; Stop 2 and Stop 4 tested with real GLBs.
+- **Issue B2 (Mok Lock & Dark Contrast):** Removed hardcoded Mok redirect on sign-in. Fixed white-on-white text bug on login landing card in dark mode (`--journey-glass` now uses semantic surface, text contrast 14.2:1). Score: **96/100**.
+- **Issue C (Quest Board Design):** Redesigned `course-destinations.css` to clean 16:9 tokenized cards with zero gaps and full dark mode adaptation. Score: **99/100**.
+- **Phone Matrix:** All 8 gate tests pass on phone (390×844) in both themes. Score: **95/100**.
+
+Official score sheet recorded at `docs/VISUAL_SCORE_GATE_2026-11-26.md`. Commit `b1c19058`.
+
 ## Overnight run 2026-11-26 (Batch 1, student side) — deployed state
 
 **Built and measured (branch `relief/tester-1120`):**
@@ -23,7 +33,7 @@ Full feedback and ranked fix list logged in `docs/FEEDBACK_2026-11-26.md`.
 - Preview Supabase: **all 12 `ck-l*` lessons live** (verified by read query). No pending migrations; nothing was deleted.
 
 **Not done — needs the Owner:**
-1. **Tester app deploy — DONE.** Owner gave the word in session (OWNER APPROVAL, TEAM_CHAT 87014), and the deploy went live: **https://tester--algth-tester.netlify.app** (deploy `6b0799d0`, commit `15952fa9`, 71 files, alias deploy = 0 credits). Smoke check: `/` and `/login` both HTTP 200, and the served AuthProvider chunk resolves to the preview Supabase project (`dbcvuteofjswybfjvkew`), so the app talks to the right database. Note: the repo's `netlify.toml` carries a Windows-path build command, so the deploy needs `--no-build` against a locally built `dist`.
+1. **Tester app deploy — DONE.** Owner gave the word in session (OWNER APPROVAL, TEAM_CHAT 87081), and the deploy went live with all visual gate fixes: **https://tester--algth-tester.netlify.app** (deploy `6b084194`, commit `b1c19058`, 30 files updated, alias deploy = 0 credits). Smoke check: `/` and `/login` both HTTP 200, and the served AuthProvider chunk resolves to the preview Supabase project (`dbcvuteofjswybfjvkew`), so the app talks to the right database. All 4 feedback defect fixes are live for Owner testing.
    - Access evidence behind the decision: 96 open CK grants on 8 classes, all with test/preview-style names and `learning_platform='ours'`; no class matching the seeded real-school naming pattern. Names deliberately not recorded.
 2. **Grants correction — still parked.** Removing access rows is destructive shared-data work; nothing in this run touched a row. The Owner asked for an explanation of this item rather than execution. Needs the exact tester class confirmed and the before-list approved.
 3. **Devlog entry — DONE.** Three entries published at **https://blog--algth-devblog.netlify.app** (deploy `6b079c0e`): all 7 gate checks pass (TH+EN, 3 screenshots, a "try it" link), live on the tester, and the art-direction change. Verified live: HTTP 200, updated timestamp `09:40 · 26/11`, all three images 200, and every heading present in both languages.
