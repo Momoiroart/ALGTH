@@ -1,5 +1,20 @@
 # Coding Knight recovery — Relief
 
+## Overnight run 2026-11-26 (Batch 1, student side) — deployed state
+
+**Built and measured (branch `relief/tester-1120`):**
+- Art: all ten Module 1 board tiles rebuilt in the Owner-selected **Toybox 3D** house style (256 px transparent webp); the five module/lobby images rebuilt as toy dioramas; the four L10 story scenes regenerated on-model (silver armour + gold trim + lavender plume) from a canonical Kit frame; two star-theme backdrop plates for L8. Provenance rows written for every new file — several had none before.
+- Tests: full `apps/web` suite **358 files / 4114 tests passed**; `courses/luau` **37/37**; workspace `tsc --noEmit` exit 0; production build exit 0.
+- Gate: `tests/ck-student-gate.spec.ts` now **7 tests, all passing** on desktop 1440×900 — save+reload, rebuilt tiles, L8 star board, L6 plan player, L10 scene art, L11 step-through, and the full 12-stage completion with XP written exactly once.
+- Preview Supabase: **all 12 `ck-l*` lessons live** (verified by read query). No pending migrations; nothing was deleted.
+
+**Not done — needs the Owner:**
+1. **Tester app deploy — held.** The deploy guard stopped it because the L6–L12 access scope is still unresolved. Read-only count on Preview: **96 open CK grants across 8 classes**. The tester site already carries these lessons from the earlier push, so this is not caused by this run; it is the pre-existing spread that needs an explicit decision.
+2. **Grants correction — parked.** Removing access rows is destructive shared-data work. It needs the Owner to confirm the exact tester class and approve the before-list. Nothing in this run touched those rows.
+3. **Devlog entry — not published** (same access question; the entry text is ready).
+
+**Not verified:** phone-width re-shoot of the rebuilt art, and modules 2/3 driven end-to-end on the deployed site (the local gate covers them, the tester deploy does not exist yet).
+
 ## Finale art checkpoint
 Reserved the baby-dragon artwork for L8’s finale rather than using it on every Torch obstacle. The finale renders one dragon before and after the hearth opens; a focused regression checks both states and the no-Torch failure. Typecheck and 34 focused tests passed. This is still the shared Torch mechanic, not a separately modeled hearth encounter.
 

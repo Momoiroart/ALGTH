@@ -172,7 +172,12 @@ Expected: both exit 0.
 Run: append the measured numbers to `docs/SUPERVISOR_UPDATE.md` (bilingual line: suite counts, typecheck 0, build 0, candidate commit sha).
 Expected: file updated with this run's evidence.
 
-### Task 6: Deploy Tester (Netlify)
+### Task 6: Deploy Tester (Netlify) — HELD (deploy guard, unresolved access scope)
+
+**Status 2026-11-26: not executed.** The deploy was stopped by the auto-mode guard because the L6–L12 access scope is unresolved, and that is a correct reading. Preview carries **96 open CK grants across 8 classes** (read-only count, 2026-11-26); the tester site already hosts these lessons from the earlier push, so the spread predates this run, but deploying over an open access question without the Owner awake is not appropriate. Everything needed is built and verified; the command is one line once the access decision is made.
+
+**To run it (after the access decision):**
+`cd platform && npx netlify deploy --dir=apps/web/dist --site=919b5c25-b78f-4b51-8246-b506ccd92325 --alias=tester`
 
 **Files:**
 - None (deploy only; uses `apps/web/dist` from Task 5)
@@ -195,7 +200,11 @@ Expected: 200; the page HTML loads.
 
 Run: chat-post NOTE with commit sha + URL (the established "Deployed to tester site @ <sha>" format).
 
-### Task 7: Preview Supabase push
+### Task 7: Preview Supabase push — DONE (verified, nothing was pending)
+
+**Result 2026-11-26:** `supabase db push --dry-run` reported `upToDate: true` with zero pending migrations; a read query then confirmed **12 `ck-l*` lessons live** on the preview project (`dbcvuteofjswybfjvkew`). The earlier push had already covered the CK migrations. Nothing was deleted.
+
+`
 
 **Files:**
 - None (migrations already committed in Tasks 1 and 4)
@@ -219,7 +228,13 @@ Expected: exit 0; each pending migration applied once.
 Run: `npx supabase db diff` style check or a read query via the CLI for the 12 `ck-l*` lessons and the grants audit on preview (0 out-of-class).
 Expected: 12 lessons present; grants audit 0.
 
-### Task 8: Devlog entry + supervisor update + Owner handoff
+### Task 8: Devlog entry + supervisor update + Owner handoff — PARTIAL
+
+**Done 2026-11-26:** `docs/SUPERVISOR_UPDATE.md` carries the overnight checkpoint with the measured numbers and the three holds; TEAM_CHAT DONE posted (line 87002) with the same.
+
+**Not done — devlog.** The entry would announce a Tester deploy that has not happened, so publishing it now would be inaccurate. Write and publish it in the same step as Task 6.
+
+**Owner handoff (for the morning):** three decisions — (1) approve the Tester deploy, (2) approve or reject the L6–L12 grants correction with its before-list, (3) sign off the tranche and say whether the student preview may follow. Nothing needs re-building; the code, tests, art, provenance and Preview DB are all in place.
 
 **Files:**
 - Modify: `.tester-dist/devblog/index.html` (main checkout `C:\prototype1`), `docs/SUPERVISOR_UPDATE.md`
