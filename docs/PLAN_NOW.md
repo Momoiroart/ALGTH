@@ -5,7 +5,16 @@
 > This file lives at `docs/PLAN_NOW.md`. Every link below is relative to `docs/`. Pictures: `plan/pictures/mock/` (the target) and `plan/pictures/built/` (what was built). Mock pages: `plan/mocks/`. The design file: [../design.md](../design.md).
 > All times are Bangkok time (UTC+7).
 
-## Read this first (5 lines)
+## Current work — Relief only (Owner direction, 26 Nov 2026)
+
+This section is the **only active queue and status record**. Older assignments, pause notices, and plan files are reference or execution detail, not competing queues. TEAM_CHAT is the append-only transition log; SUPERVISOR_UPDATE reports evidence, not priorities.
+
+1. **Active: consolidate in `relief/tester-1120`.** Preserve pending changes and inventory old checkouts. Bring across only missing, reviewed Coding Knight work and its provenance/tests; archive before retiring anything. No wholesale merges or forced removals. [Cleanup steps](superpowers/plans/2026-11-26-relief-only-consolidation.md).
+2. **Next: reopen and re-run the Coding Knight gate.** The earlier 97.3 score is retracted. Reproduce the reported journey/companion, Tumtum motion, default map/banner, stage layering and dark-mode issues. [Recovery steps](superpowers/plans/2026-11-26-ck-visual-recovery.md).
+3. **Before UI edits:** verify the worktree hook actually runs against Lantern Isles; use approved comps, the shared kit and asset library before buying more art. Keep Toybox 3D for Coding Knight. Rules 9, 11 and 13, per-view 90, language/theme coverage, and real browser evidence still apply. Separate Relief’s build and review passes; label self-review honestly and retain Owner sign-off.
+4. **At each boundary:** update this section, post START/HANDOFF/REVIEW/BLOCKED as applicable, and update the supervisor evidence. Branch checkpoint commits are allowed and do not imply a pass or deploy. No admin work, DB grant deletion, or product merge to master.
+
+## Original plan overview (historical where superseded above)
 
 1. **What we build:** the Algorithmics Thailand learning platform: student lessons on story islands (HKICO first), plus parent, teacher and admin screens.
 2. **Who uses it:** Grade 5–9 students, and adult admins and teachers who find new tools hard, hate learning them, hate hunting for the next step and do not want back-seat help.
