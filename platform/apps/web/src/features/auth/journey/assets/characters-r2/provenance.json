@@ -273,11 +273,9 @@
     "look": "Upright brown bear in a straw sunhat - far more detailed than the r2 cloud-bear.",
     "replaces": "tumtum.glb",
     "workNeeded": [
-     "rig + animate the optimized file (this is the remaining blocker)",
-     "rig (Meshy rig or Blender)",
-     "animate",
-     "re-provenance on ship",
-     "gate against the live r2 cast, then update manifest.json"
+     "retarget the free walk clip onto this rig",
+     "gate against live r2 Tumtum",
+     "update manifest.json only after the gate"
     ],
     "optimized": {
      "file": "tumtum-redesign.glb",
@@ -286,6 +284,24 @@
      "triangles": 30000,
      "reduction": "48.5x smaller, 100x fewer triangles",
      "visualCheck": "rendered in Blender after decimation - detail preserved"
+    },
+    "riggedAnimated": {
+     "file": "tumtum-redesign.glb",
+     "sha256": "ddcca8a237e14d2d60dde2b78e7b201ed01a6d4d0285dad5535c4614f8d62834",
+     "bytes": 1593836,
+     "triangles": 27360,
+     "skins": 1,
+     "clips": [
+      "idle",
+      "wave",
+      "fits",
+      "plant",
+      "look",
+      "celebrate"
+     ],
+     "source": "Meshy remesh 01a2160e, rig 01a21610, animation 01a21616",
+     "credits": 28,
+     "note": "Clips renamed to the runtime contract. Walk was generated free but uses a different rest pose, so it was not spliced in and still needs retargeting."
     }
    },
    {
