@@ -1,5 +1,19 @@
 # Coding Knight recovery — Relief
 
+## Owner Live Testing Feedback & Defect Intake (2026-11-26)
+Owner tested live on `https://tester--algth-tester.netlify.app` with 6 photographic captures and identified critical visual and UX defects:
+1. **In-stage gameplay background broken:** `desertBgFar` and `desertBgMid` are sliced with a razor-sharp horizontal cut across the center of the screen at y=350. Two clashing backgrounds pasted together instead of a seamless multi-level parallax game background.
+2. **Login screen island / companion loading & navigation:**
+   - Tumtum and Mok 3D islands fail to load ("กำลังเตรียมท่าเรือ..."), getting stuck on loading spinner due to asset budget/residency limits.
+   - Login forcibly sails to Mok (Station 4) for both student and adult doors instead of respecting user selection.
+   - 2D fallback still displays old companion art.
+3. **Map island preview & quest banner lack design craft:**
+   - Map preview images have visible gaps and awkward borders.
+   - Quest board banner looks like paper arbitrarily stuck on a board without intentional UI/UX design craft or living animation/parallax.
+4. **Mandate on testing:** Owner explicitly confirmed **testing with synthetic tester accounts on the tester site is permitted and required**. We must visually inspect real screens, not rely on mock passes.
+
+Full feedback and ranked fix list logged in `docs/FEEDBACK_2026-11-26.md`.
+
 ## Overnight run 2026-11-26 (Batch 1, student side) — deployed state
 
 **Built and measured (branch `relief/tester-1120`):**
