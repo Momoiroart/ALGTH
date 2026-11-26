@@ -139,7 +139,14 @@ git add platform/tests/ck-student-gate.spec.ts
 git commit -m "test(ck): gate covers L12 star board and L6 plan player"
 ```
 
-### Task 4: Out-of-class grants correction — PARKED (needs the Owner's explicit approval)
+### Task 4: Out-of-class grants correction — DROPPED (Owner decision 2026-11-26)
+
+**Owner: "drop the DB deletation. it's ok."** The grants tidy-up is cancelled. No access row is deleted, now or later, unless the Owner reopens it.
+
+**Why it was safe to drop:** the tester accounts already have full access (their class `b5558dc7` holds 12 open CK grants, verified), and the 7 other classes holding grants are all test/preview-named — none matches the real-school naming pattern. The spread is broader than the original intent but carries no real-school exposure.
+
+**Recorded for the future:** if a later tranche wants "tester class only", the before-list is 96 open grants across 8 classes; the fix is one idempotent migration that keeps the tester class and revokes the rest.
+
 
 **Status: not executed in this run.** The fix would remove `class_lesson_access` rows, which is a destructive change to shared data. The auto-mode guard declined it twice, correctly: a general "Preview Supabase update" approval is not explicit approval to delete access rows, and the Owner is asleep.
 
