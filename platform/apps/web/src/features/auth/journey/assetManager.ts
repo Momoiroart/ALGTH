@@ -7,7 +7,8 @@ export type StopIndex = 0 | 1 | 2 | 3 | 4 | 5;
 export type CoreModels = Pick<JourneyModels, 'boat' | 'traveller' | 'route'>;
 export type StopAssets = { [I in StopIndex]: { index: I; models: Pick<JourneyModels, typeof STOP_MODELS[I][number]> } }[StopIndex];
 const MIB = 1024 * 1024;
-export const PREFETCH_LIMIT = 2 * MIB, TEXTURE_LIMIT = 24 * MIB, DECODED_LIMIT = 32 * MIB;
+// Core + redesigned garden is the largest texture load measured here (26.94 MiB including FX).
+export const PREFETCH_LIMIT = 2 * MIB, TEXTURE_LIMIT = 27 * MIB, DECODED_LIMIT = 32 * MIB;
 const FX_TEXTURE_RESERVE = 256 * 1024;
 export class AssetCancelled extends Error { constructor() { super('journey-request-superseded'); } }
 export interface AssetTransport {

@@ -4,7 +4,7 @@
 Owner tested live on `https://tester--algth-tester.netlify.app` with 6 photographic captures and identified critical visual and UX defects:
 1. **In-stage gameplay background broken:** `desertBgFar` and `desertBgMid` are sliced with a razor-sharp horizontal cut across the center of the screen at y=350. Two clashing backgrounds pasted together instead of a seamless multi-level parallax game background.
 2. **Login screen island / companion loading & navigation:**
-   - Tumtum and Mok 3D islands fail to load ("กำลังเตรียมท่าเรือ..."), getting stuck on loading spinner due to asset budget/residency limits.
+   - Tumtum and Mok 3D islands fail to load ("กำลังเตรียมท่าเรือ..."), getting stuck on the loading spinner. Asset budget or residency rejection is a lead, not yet verified on Tester.
    - Login forcibly sails to Mok (Station 4) for both student and adult doors instead of respecting user selection.
    - 2D fallback still displays old companion art.
 3. **Map island preview & quest banner lack design craft:**

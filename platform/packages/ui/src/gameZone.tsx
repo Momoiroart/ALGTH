@@ -66,10 +66,14 @@ function Landscape({ theme }: { theme: NonNullable<GameZoneProps['theme']> }) {
       : theme === 'star' ? [starBgFar, starBgMid] : undefined;
   if (plates) return <svg className="kit-gamezone-bg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
     <rect width="1000" height="600" className="gz-sky" />
+    {/* Far layer: full landscape scene (depth 10) */}
     <image href={plates[0]} x="-40" y="-20" width="1080" height="640" preserveAspectRatio="xMidYMid slice" data-depth="10" />
     {/* The Dragon Tower night keeps its own twinkling stars over the painted plates. */}
     {theme === 'star' && <g data-depth="16">{Array.from({ length: 26 }, (_, i) => <circle key={i} cx={(i * 137 + 31) % 1000} cy={(i * 71 + 25) % 260} r={i % 3 + 1} className="gz-star" style={{ animationDelay: `${(i % 7) * 0.6}s` }} />)}</g>}
-    <image href={plates[1]} x="-40" y="350" width="1080" height="270" preserveAspectRatio="xMidYMax slice" data-depth="28" />
+    {/* Mid layer: foreground terrain with transparent alpha above the horizon, seamlessly overlaying the far layer (depth 28) */}
+    {theme === 'star'
+      ? <image href={plates[1]} x="-40" y="140" width="1080" height="480" preserveAspectRatio="xMidYMax slice" data-depth="28" />
+      : <image href={plates[1]} x="-40" y="-20" width="1080" height="640" preserveAspectRatio="xMidYMid slice" data-depth="28" />}
   </svg>;
   return <svg className="kit-gamezone-bg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
     <rect width="1000" height="600" className="gz-sky"/>

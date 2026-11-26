@@ -11,7 +11,7 @@ export const MODEL_FILES = {
   dock: 'island-world-r12/dock.glb', meadow: 'island-world-r12/meadow.glb', garden: 'island-world-r12/garden.glb',
   train: 'island-world-r12/train.glb', fog: 'island-world-r12/fog.glb', beacon: 'island-world-r12/beacon.glb',
   boat: 'runtime/boat.glb', sprout: 'island-world-r12/sprout.glb', engine: 'shared/engine.glb', carriage: 'shared/cart.glb',
-  wun: 'characters-r2/wun.glb', tumtum: 'characters-r2/tumtum-redesign.glb', tao: 'characters-r2/tao.glb', mok: 'characters-r2/mok.glb',
+  wun: 'characters-r2/wun.glb', tumtum: 'characters-r2/tumtum-redesign.glb', tao: 'characters-r2/tao.glb', mok: 'characters-r2/mok-redesign.glb',
   young: 'slime-r2/young.glb', traveller: 'shared/explorer.glb', route: 'island-world-r12/route.glb',
 } satisfies Record<ModelName, string>;
 // A4's narrow glob (only what MODEL_FILES selects is bundled); the engine, cart and explorer come from the shared package (A3).

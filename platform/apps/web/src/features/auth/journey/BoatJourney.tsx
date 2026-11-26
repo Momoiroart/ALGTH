@@ -70,17 +70,10 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
     if (!t.friends[index] && typeof document !== 'undefined' && document.activeElement && (document.activeElement === target.current || document.activeElement === captionMeet.current)) returnFromHiddenMeet.current = true;
     setStation(index);
   };
-  // Mok is the one sign-in guide for both doors (PLAN_NOW S, gate S #5): the form visits Mok's island live, and
-  // leaving it any way (Back, browser Back, Escape) puts the learner back where they were, without storage. Switching
-  // doors inside the form stays with Mok. Calm turning off mid-form sails to the same island the still plate showed.
+  // Sign-in respects the learner's active station rather than forcing navigation away to station 4.
   useEffect(() => {
-    if (!signingIn) {
-      const back = beforeSignIn.current; beforeSignIn.current = null;
-      if (back !== null) { rail.current.go(back, true); setStation(back); }
-      return;
-    }
+    if (!signingIn) return;
     rail.current.cancel();
-    if (!calm) { if (beforeSignIn.current === null) beforeSignIn.current = station; rail.current.go(signInFriend, true); setStation(signInFriend); }
   }, [signingIn, calm]);
   useEffect(() => { if (adult) { setPanel('login'); setHeld(false); } }, [adult]);
   // The sign-in effect sails to Mok; this one only opens the form.
@@ -251,10 +244,13 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
       else step(event.key === 'ArrowUp' || event.key === 'PageUp' ? -1 : 1);
     }
   };
-  // Calm and Lite: the still plate of Mok in the mist, the same guide for both doors.
-  const signInArt = (compact = false) => <figure className={`journey-signin-island${compact ? ' journey-signin-island-compact' : ''}`} data-friend={signInFriend}>
-    <img src={signInPlates[`./assets/signin-islands/${friends[signInFriend]}.webp`]} width={1800} height={1600} alt=""/>
-    <figcaption><small>{t.signInVisit}</small><strong>{t.friends[signInFriend]}</strong><span>{t.stations[signInFriend]}</span></figcaption>
+  // Calm and Lite: the still plate of the active island friend, or Mok as default.
+  const activeFriendIndex = friends[station] ? station : signInFriend;
+  const activeFriend = friends[activeFriendIndex] ?? 'mok';
+  const activePlate = signInPlates[`./assets/signin-islands/${activeFriend}.webp`] ?? stationStills[station] ?? stationStills[0];
+  const signInArt = (compact = false) => <figure className={`journey-signin-island${compact ? ' journey-signin-island-compact' : ''}`} data-friend={activeFriendIndex}>
+    <img src={activePlate} width={1800} height={1600} alt=""/>
+    <figcaption><small>{t.signInVisit}</small><strong>{t.friends[activeFriendIndex]}</strong><span>{t.stations[activeFriendIndex]}</span></figcaption>
   </figure>;
   const character = t.friends[station], stageText = `${t.stations[station]} · ${t.concepts[station]}`;
   const stopUnavailable = !lite && !prefs.reducedMotion && (stopLoading.index !== station || stopLoading.status !== 'ready');
