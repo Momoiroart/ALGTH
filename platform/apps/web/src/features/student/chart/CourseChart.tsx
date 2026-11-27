@@ -162,7 +162,10 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
   // On a tall map (two columns of islands) Pong stands on the island's outer half: the neighbours' signs lean in towards the
   // middle, and the phone map put Pong against sign 5. (On a wide map the kit's pill shows its face only if it meets a sign.)
   const stood = (fallback || !ready) && current >= 0 ? herePoint(flat, current, { island, height: box.height }) : undefined;
-  const outward = stood && aspect < 1.3 && box.width ? Math.sign(stood.x - 50) * (island * .2 / box.width) * 100 : 0;
+  // One course alone in the middle (Part 2 fix 4): Pong waits on the water to its left, clear of the island's edge (its
+  // visible half-width is .36 of the picture, the pill about 24 px), instead of pressing against it.
+  const alone = units.length === 1;
+  const outward = stood && aspect < 1.3 && box.width ? (alone ? -(island * .36 + 40) : Math.sign(stood.x - 50) * island * .2) / box.width * 100 : 0;
   const here = stood && { x: Math.min(94, Math.max(6, stood.x + outward)), y: stood.y };
   const spots = units.map((unit, index) => ({ unit, at: signAt(unit, index) }));
   // The HKICO courses share one sand island with a full row of destinations. Seed the outer signs with outward leans;

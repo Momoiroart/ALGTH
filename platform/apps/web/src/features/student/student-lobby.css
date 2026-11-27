@@ -230,7 +230,8 @@ html[data-motion="calm"] .student-home > .student-lobby {
 .voyage-chain {
   display: flex;
   align-items: center;
-  justify-content: center;
+  /* safe: when the stops are wider than the rail, start at the first one instead of cutting it off. */
+  justify-content: safe center;
   gap: 8px;
   width: 100%;
   max-width: 680px;
@@ -330,6 +331,64 @@ html[data-motion="calm"] .student-home > .student-lobby {
   --story-scene-height: clamp(460px, 62vh, 680px);
   height: var(--story-scene-height);
   border-radius: 28px;
+}
+
+/* Part 2 fix 1 (Relief self-review 27 Nov): a Knight still is drawn whole, on the first screen and clear of the Next
+   quest card. The stage is only as tall as the room under the HUD and the voyage ribbon (about 470 px down the page on a
+   school laptop), the square picture is contained a little left of centre (the card sits bottom right), and a soft
+   blurred copy of the same picture fills the rest of the stage, so each waypoint keeps its own night around it. */
+.lobby-stage:has(> .module-story-world[data-still='knight']) {
+  min-height: 0;
+}
+
+.lobby-stage .module-story-world[data-still='knight'] {
+  --story-scene-height: clamp(300px, calc(100dvh - 500px), 640px);
+  position: relative;
+  /* Its own stacking: the picture's layers never rise over the friend's words or the quest card. */
+  isolation: isolate;
+  overflow: hidden;
+}
+
+.lobby-stage .module-story-world[data-still='knight'] .module-story-illustration {
+  position: absolute;
+  inset: 0;
+  /* Block, not the shared grid: a grid row sized by its content leaves the picture's 100% height undefined. */
+  display: block;
+  min-height: 0;
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+/* The square picture itself, as tall as the stage, 45% across; its edges fade into the blurred copy (no seam). */
+.lobby-stage .module-story-world[data-still='knight'] .module-story-illustration > img {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 45%;
+  width: auto;
+  max-width: 100%;
+  height: 100%;
+  aspect-ratio: 1;
+  object-fit: contain;
+  transform: translateX(-45%);
+  -webkit-mask-image: radial-gradient(closest-side, #000 78%, transparent 100%);
+  mask-image: radial-gradient(closest-side, #000 78%, transparent 100%);
+}
+
+.lobby-stage .module-story-world[data-still='knight'] .module-story-illustration > .module-story-backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  object-fit: cover;
+  object-position: center;
+  width: 100%;
+  max-width: none;
+  aspect-ratio: auto;
+  left: 0;
+  transform: scale(1.25);
+  filter: blur(36px) saturate(1.05) brightness(.8);
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 /* chart.css puts the tools in a bar below the canvas; here they float over the island instead. */
@@ -933,6 +992,11 @@ html[data-motion="calm"] .student-home > .student-lobby {
     --story-scene-height: clamp(320px, 52vh, 460px);
   }
 
+  /* Tablet: the Knight still ends on the first screen too (the quest card follows under the stage). */
+  .lobby-stage .module-story-world[data-still='knight'] {
+    --story-scene-height: clamp(300px, calc(100dvh - 640px), 460px);
+  }
+
   .lobby-primary-quest {
     position: static;
     width: 100%;
@@ -952,17 +1016,140 @@ html[data-motion="calm"] .student-home > .student-lobby {
   }
 }
 
-/* Phones: the student nav is a bottom bar (90 px in Thai, 74 px in English), so the button floats above it. */
+/* Phones (Part 2 fix 3, Relief self-review 27 Nov). Floating above the bottom bar, the Side quests button covered the
+   friend's words and then the Continue button, so on a phone it sits in the greeting row as a round button: the sparkle
+   and the count show, its name is read out (aria-label). The next quest comes first in the stage, before the friend's
+   words and the picture, so Continue is on the first screen above the bottom bar (90 px in Thai, 74 px in English). */
 @media (max-width: 639px) {
-  .side-quest-toggle {
-    bottom: calc(102px + env(safe-area-inset-bottom));
-    right: 12px;
+  .lobby-hud-explorer .side-quest-toggle {
+    /* Not floating: clear the floating offsets (bottom/right) the tablet rules set, or they shift it as a relative box. */
+    position: relative;
+    inset: auto;
+    flex: none;
+    width: 48px;
+    min-width: 48px;
+    height: 48px;
+    min-height: 48px;
+    padding: 0;
+    justify-content: center;
+    border-radius: 50%;
+  }
+
+  .lobby-hud-explorer .side-quest-toggle-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .lobby-hud-explorer .side-quest-toggle-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    min-width: 22px;
+    height: 22px;
+    font-size: 0.8125rem;
+  }
+
+  .lobby-hud-explorer {
+    gap: 10px;
+  }
+
+  /* The greeting on one line beside the avatar and the round button (Thai heading line height 1.35). Two classes: the
+     shell's ":is(.app-content, .platform-main) h1" outranks one. */
+  .lobby-hud-explorer .lobby-greeting {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin: 0;
+    font-size: 1.3rem;
+    line-height: 1.35;
+  }
+
+  /* The page frame already keeps 16 px each side on a phone: the lobby adds only 4 more, so the greeting and the tiles
+     keep their one line. */
+  .student-lobby {
+    gap: 10px;
+    padding: 8px 4px 32px;
+  }
+
+  .lobby-hud {
+    gap: 8px;
+  }
+
+  /* The quest card's hardest-step chip and step dots are still the concept's placeholders (StudentLobby.tsx): on a phone
+     the room goes to Continue instead. */
+  .lobby-primary-quest .quest-chips {
+    display: none;
+  }
+
+  .lobby-stage {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-height: 0;
+  }
+
+  .lobby-stage > .lobby-primary-quest {
+    order: -1;
+    margin-top: 8px;
+    padding: 14px 16px;
+  }
+
+  .lobby-primary-quest .quest-scroll-body {
+    gap: 6px;
+  }
+
+  .lobby-primary-quest .quest-continue-btn {
+    margin-top: 4px;
+  }
+
+  .lobby-stage > .module-story-world {
+    order: 1;
+  }
+
+  .lobby-stage-callout {
+    position: static;
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    max-width: none;
+  }
+
+  .lobby-stage .module-story-world[data-still='knight'] {
+    --story-scene-height: clamp(240px, 82vw, 360px);
+  }
+
+  /* The voyage ribbon: every stop inside the rail at 375 (it was centred in a scrolling row, which cut off the first). */
+  .lobby-voyage-ribbon {
+    padding: 10px 12px 8px;
+    gap: 6px;
+  }
+
+  .voyage-chain,
+  .voyage-stop-wrapper {
+    gap: 4px;
+  }
+
+  .voyage-chain-link {
+    width: 10px;
+  }
+
+  .voyage-stop {
+    width: 34px;
+    height: 34px;
+  }
+
+  .voyage-stop[data-state='current'] {
+    width: 42px;
+    height: 42px;
   }
 }
 
 @media (max-width: 600px) {
   .lobby-hud {
-    padding: 10px 14px;
+    padding: 10px 12px;
   }
 
   .lobby-tiles {
@@ -970,6 +1157,7 @@ html[data-motion="calm"] .student-home > .student-lobby {
   }
 
   .lobby-tile {
+    gap: 4px;
     padding: 10px 12px;
   }
 

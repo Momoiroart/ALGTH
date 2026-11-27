@@ -233,6 +233,126 @@ test('a Coding Knight learner sees whole Knight art on the default Learn pages',
   } finally { learner.remove(); }
 });
 
+// Part 2 score-sheet fixes 1-4 (Relief self-review 27 Nov, score-sheet.md): measured on the real signed-in pages.
+// 1 the whole Knight lantern on /learn; 2 dark mode set the way a learner sets it (their saved theme), every card readable;
+// 3 phone /learn: every rail stop inside the rail, Side quests clear of the stage, Continue above the bottom bar on open;
+// 4 phone /learn/courses: one course's island centred, Pong clear of it, Next lesson above the bottom bar on open.
+test('Part 2 fix list: whole Knight art, readable dark cards, phone lobby and phone map fit the first screen', async ({ page }) => {
+  test.setTimeout(420_000);
+  const learner = ckLearner(10);
+  const settle = async (path: string) => {
+    await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2200);
+    const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300);
+  };
+  const setPrefs = (lang: 'en' | 'th', lite: boolean) => page.evaluate(([l, on]) => {
+    localStorage.setItem('algorithmics.language', l as string); localStorage.setItem('algth.tour.done', '1');
+    if (on) localStorage.setItem('algth.lite', '1'); else localStorage.removeItem('algth.lite');
+  }, [lang, lite] as const);
+  try {
+    await signIn(page, learner.username, 'en');
+    // 1: the lobby stage shows the whole Knight picture (no part cut away by object-fit: cover).
+    for (const lite of [false, true]) for (const lang of ['en', 'th'] as const) for (const [w, h] of [[2560, 1440], [1920, 1080], [1440, 900], [1366, 768], [768, 1024]] as const) {
+      if (lite && w !== 1440) continue;
+      await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, lite); await settle('/learn');
+      const art = await page.evaluate(() => {
+        const img = document.querySelector<HTMLImageElement>('.lobby-stage .module-story-illustration img:not(.module-story-backdrop)'); if (!img) return null;
+        const r = img.getBoundingClientRect(), fit = getComputedStyle(img).objectFit;
+        const s = fit === 'cover' ? Math.max(r.width / img.naturalWidth, r.height / img.naturalHeight) : Math.min(r.width / img.naturalWidth, r.height / img.naturalHeight);
+        // Where the picture is drawn, and its subject (the lantern and its stones fill the middle 60% of the square art).
+        const [px, py] = getComputedStyle(img).objectPosition.split(' ').map(v => parseFloat(v) / 100);
+        const cw = img.naturalWidth * s, ch = img.naturalHeight * s, cl = r.left + (r.width - cw) * (px ?? .5), ct = r.top + (r.height - ch) * (py ?? .5);
+        // The share of the drawn picture left after the box and the stage (overflow hidden) clip it.
+        const clip = img.closest('.module-story-world')!.getBoundingClientRect();
+        const vw = Math.max(0, Math.min(cl + cw, r.right, clip.right) - Math.max(cl, r.left, clip.left)), vh = Math.max(0, Math.min(ct + ch, r.bottom, clip.bottom) - Math.max(ct, r.top, clip.top));
+        const shown = (vw * vh) / (cw * ch);
+        const subject = { left: cl + cw * .2, right: cl + cw * .8, top: ct + ch * .18, bottom: ct + ch * .8 };
+        const card = document.querySelector('.lobby-primary-quest')?.getBoundingClientRect();
+        const underCard = !!card && subject.left < card.right && card.left < subject.right && subject.top < card.bottom && card.top < subject.bottom;
+        const dbg = [img.closest('.module-story-world'), img.parentElement, img].map(n => { const c = getComputedStyle(n!), b = n!.getBoundingClientRect(); return `${n!.className}|${(n as HTMLElement).dataset?.still ?? ''}|${c.position}|${c.height}|${Math.round(b.top)},${Math.round(b.height)}`; });
+        // The friend's words stay on top of the picture: the point at the middle of the bubble's text is the bubble.
+        const speech = document.querySelector('.lobby-stage-speech'), sr = speech?.getBoundingClientRect();
+        // (The callout ignores the pointer, so hit-test it with pointer events on for this one read.)
+        const callout = speech?.closest<HTMLElement>('.lobby-stage-callout'); callout?.style.setProperty('pointer-events', 'auto');
+        const hit = sr && document.elementFromPoint(sr.left + sr.width * .6, sr.top + sr.height / 2);
+        callout?.style.removeProperty('pointer-events');
+        const speechOnTop = !speech || !!(hit && speech.contains(hit));
+        return { speechOnTop, dbg, src: img.currentSrc.split('/').pop(), fit, shown, inView: subject.top >= 0 && subject.bottom <= innerHeight, underCard,
+          subject: [Math.round(subject.top), Math.round(subject.bottom), Math.round(subject.left), Math.round(subject.right)], card: card && [Math.round(card.top), Math.round(card.left)] };
+      });
+      const where = `${w}x${h} ${lang}${lite ? ' lite' : ''}`;
+      if (process.env.CK_FIXSHOT) console.log('ART', where, JSON.stringify(art?.dbg));
+      if (process.env.CK_FIXSHOT) await page.screenshot({ path: `${process.env.CK_FIXSHOT}/stage-${where.replace(/ /g, '-')}.png` });
+      expect.soft(art?.src, `${where}: Knight waypoint art on the stage`).toMatch(/waypoint-knight/);
+      expect.soft(art?.shown ?? 0, `${where}: share of the Knight picture drawn (${art?.fit})`).toBeGreaterThanOrEqual(0.98);
+      expect.soft(art?.speechOnTop, `${where}: the friend's words over the picture, not under it`).toBe(true);
+      expect.soft(art?.inView, `${where}: the whole lantern on the first screen (subject ${art?.subject})`).toBe(true);
+      expect.soft(art?.underCard, `${where}: the lantern clear of the Next quest card (subject ${art?.subject}, card ${art?.card})`).toBe(false);
+    }
+    // 2: dark mode the learner's own way (their saved theme), then every lobby card's words read at AA (4.5:1) or more.
+    runLocalSql(`update public.student_profiles set theme_mode='dark' where user_id='${learner.id}';`);
+    for (const [w, h] of [[1440, 900], [390, 844]] as const) for (const lang of ['en', 'th'] as const) {
+      await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle('/learn');
+      const ratios = await page.evaluate(() => {
+        const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number);
+        const lum = ([r, g, b]: number[]) => [r, g, b].map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i]!, 0);
+        const ground = (el: Element | null): number[] => { for (let n = el; n; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length >= 3 && (c[3] ?? 1) > 0.5) return c; } return [255, 255, 255]; };
+        const ratio = (sel: string) => { const el = document.querySelector(sel); if (!el) return null; const a = lum(rgb(getComputedStyle(el).color)), b = lum(ground(el)); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+        return { theme: document.documentElement.dataset.theme, world: ratio('.lobby-tile-world .lobby-tile-value'), worldNote: ratio('.lobby-tile-world .lobby-tile-note'),
+          course: ratio('.lobby-course-name'), courseCount: ratio('.lobby-course-count'), courseHere: ratio('.lobby-course-here'), nav: ratio('.app-navigation a.active') };
+      });
+      console.log('dark contrast', w, lang, JSON.stringify(ratios));
+      expect.soft(ratios.theme, `${w} ${lang}: the saved dark theme is on`).toBe('dark');
+      for (const [part, value] of Object.entries(ratios)) if (part !== 'theme' && value !== null) expect.soft(value as number, `${w} ${lang} dark: ${part} contrast`).toBeGreaterThanOrEqual(4.5);
+    }
+    runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+    // 3 and 4: the phone pages, EN and TH, default look and Lite.
+    for (const lite of [false, true]) for (const lang of ['en', 'th'] as const) for (const [w, h] of [[390, 844], [375, 812]] as const) {
+      if (lite && w !== 390) continue;
+      const tag = `${w}x${h} ${lang}${lite ? ' lite' : ''}`;
+      await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, lite); await settle('/learn');
+      const lobby = await page.evaluate(() => {
+        const box = (el: Element | null) => el && el.getBoundingClientRect();
+        const meets = (a: DOMRect | null, b: DOMRect | null) => !!a && !!b && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const chain = box(document.querySelector('.voyage-chain'));
+        const stops = [...document.querySelectorAll('.voyage-stop')].map(s => s.getBoundingClientRect());
+        const outside = stops.filter(s => !chain || s.left < chain.left - 0.5 || s.right > chain.right + 0.5).length;
+        const toggle = box(document.querySelector('.side-quest-toggle'));
+        const covered = ['.lobby-stage-speech', '.lobby-world-badge', '.voyage-chain', '.quest-continue-btn', '.lobby-tile-world'].filter(sel => meets(toggle, box(document.querySelector(sel))));
+        const nav = box(document.querySelector('.app-navigation'));
+        const go = box(document.querySelector('.quest-continue-btn'));
+        const g = document.querySelector('.lobby-greeting'); const gs = g && getComputedStyle(g);
+        return { greet: gs && `${gs.fontSize}/${gs.lineHeight}/${Math.round(g!.getBoundingClientRect().width)}x${Math.round(g!.getBoundingClientRect().height)}`, outside, stops: stops.length, covered, goBottom: go?.bottom ?? 9999, navTop: nav?.top ?? innerHeight };
+      });
+      if (process.env.CK_FIXSHOT) console.log('LOBBY', tag, JSON.stringify(lobby));
+      if (process.env.CK_FIXSHOT) await page.screenshot({ path: `${process.env.CK_FIXSHOT}/lobby-${tag.replace(/ /g, '-')}.png` });
+      expect.soft(lobby.outside, `${tag} /learn: rail stops cut off (of ${lobby.stops})`).toBe(0);
+      expect.soft(lobby.covered, `${tag} /learn: parts under the Side quests button`).toEqual([]);
+      expect.soft(lobby.goBottom, `${tag} /learn: Continue quest above the bottom bar on open`).toBeLessThanOrEqual(lobby.navTop);
+      await settle('/learn/courses');
+      const map = await page.evaluate(() => {
+        const stage = document.querySelector('.course-sea-stage')!.getBoundingClientRect();
+        const islands = [...document.querySelectorAll('.course-sea-island')].map(i => i.getBoundingClientRect());
+        const pong = document.querySelector('.kit-map-here-pill')?.getBoundingClientRect() ?? null;
+        const nav = document.querySelector('.app-navigation')!.getBoundingClientRect();
+        const next = document.querySelector('.course-sea-next')?.getBoundingClientRect() ?? null;
+        const isle = islands[0];
+        // The picture's visible island sits in its middle 72% (transparent padding around it).
+        // Pong keeps at least 8 px of water from it, so the marker never reads as sitting on the island's edge.
+        const solid = isle && { left: isle.left + isle.width * .14 - 8, right: isle.right - isle.width * .14 + 8, top: isle.top + isle.height * .14 - 8, bottom: isle.bottom - isle.height * .14 + 8 };
+        const meets = !!pong && !!solid && pong.left < solid.right && solid.left < pong.right && pong.top < solid.bottom && solid.top < pong.bottom;
+        return { count: islands.length, offCentre: isle ? Math.abs((isle.left + isle.right) / 2 - (stage.left + stage.right) / 2) / stage.width : 1,
+          pongOnIsland: meets, pong: !!pong, nextBottom: next?.bottom ?? 9999, navTop: nav.top };
+      });
+      if (process.env.CK_FIXSHOT) await page.screenshot({ path: `${process.env.CK_FIXSHOT}/courses-${tag.replace(/ /g, '-')}.png` });
+      if (map.count === 1) expect.soft(map.offCentre, `${tag} /learn/courses: one course's island off the map's centre (share of width)`).toBeLessThanOrEqual(0.04);
+      expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
+      expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+      expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
+    }
+  } finally { learner.remove(); }
+});
+
 // Part 2 Rule 11 captures (CK_CAPTURE=<dir>): default look and the Lite 2D fallback, every gate size, TH/EN, light/dark.
 test('Part 2 capture matrix for the default Learn pages', async ({ page }) => {
   const dir = process.env.CK_CAPTURE; test.skip(!dir, 'capture run only');
@@ -246,15 +366,19 @@ test('Part 2 capture matrix for the default Learn pages', async ({ page }) => {
       if (lite && !['1440x900', '390x844'].includes(name)) continue;
       await page.setViewportSize({ width: w, height: h });
       await page.evaluate(([on, l]) => { localStorage.setItem('algorithmics.language', l as string); if (on) localStorage.setItem('algth.lite', '1'); else localStorage.removeItem('algth.lite'); }, [lite, lang] as const);
-      for (const path of ['/learn', '/learn/courses']) {
-        await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2200);
-        const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
-        for (const theme of ['light', 'dark']) {
-          await page.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme); await page.waitForTimeout(250);
+      // Dark is the learner's own saved theme (ThemeSync then sets the matching primary and soft tints). Forcing only the
+      // data-theme attribute left the light tints on, a page no learner sees (the 6ff61d40 sheet's dark-card item 2).
+      for (const theme of ['light', 'dark']) {
+        runLocalSql(`update public.student_profiles set theme_mode='${theme}' where user_id='${learner.id}';`);
+        for (const path of ['/learn', '/learn/courses']) {
+          await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2200);
+          const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
+          await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(250);
+          expect(await page.evaluate(() => document.documentElement.dataset.theme), `${path} ${name} ${lang} theme`).toBe(theme);
           await page.screenshot({ path: `${dir}/${path === '/learn' ? 'lobby' : 'courses'}-${name}-${lang}-${theme}${lite ? '-lite' : ''}.png` });
         }
-        await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
       }
+      runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
     }
     // Classic is checked separately and never counts as the default (Owner 27 Nov).
     await page.setViewportSize({ width: 1440, height: 900 });

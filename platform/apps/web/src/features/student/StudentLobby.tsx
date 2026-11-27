@@ -27,6 +27,10 @@ import { questMeta } from './questMeta';
 import './student-lobby.css';
 
 const WIDE = '(min-width: 901px)';
+// Phones put the Side quests button back in the greeting row (student-lobby.css, 639px): floating, it covered the stage.
+const PHONE = '(max-width: 639px)';
+const inGreetingRow = () => typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+  && (window.matchMedia(WIDE).matches || window.matchMedia(PHONE).matches);
 
 interface StudentLobbyProps {
   map: CourseMap;
@@ -163,11 +167,13 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
   const friendLines = highlightLines(map, highlights, auth.locale, t);
 
   // One Side quests button; where it sits in the page follows the floating breakpoint (student-lobby.css, 900px).
-  const [wide, setWide] = useState(() => typeof window !== 'undefined' && typeof window.matchMedia === 'function' && window.matchMedia(WIDE).matches);
+  // In the greeting row on a wide screen and on a phone (a round button there, Part 2 fix 3); floating only on a tablet.
+  const [wide, setWide] = useState(inGreetingRow);
   useEffect(() => {
     if (typeof window.matchMedia !== 'function') return;
-    const media = window.matchMedia(WIDE), update = () => setWide(media.matches);
-    update(); media.addEventListener('change', update); return () => media.removeEventListener('change', update);
+    const medias = [window.matchMedia(WIDE), window.matchMedia(PHONE)], update = () => setWide(inGreetingRow());
+    update(); medias.forEach(media => media.addEventListener('change', update));
+    return () => medias.forEach(media => media.removeEventListener('change', update));
   }, []);
   const sideQuestToggle = (
     <button
@@ -203,7 +209,7 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
             <LearnerText text={t.hello(LEARNER_SLOT)} name={auth.profile?.display_name} max={Infinity} />
           </h1>
           {/* Side quests sit in the greeting row on a wide screen (Relief 30 Oct 12:08: floating, it covered the My world
-              tile's corner); phones and tablets keep it floating at the bottom, last in the tab order (below). */}
+              tile's corner), and on a phone as a round button (Part 2 fix 3); a tablet keeps it floating, last in the tab order. */}
           {wide && sideQuestToggle}
         </div>
 
@@ -432,7 +438,7 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
         </footer>
       )}
 
-      {/* Floating on phones and tablets, so it comes after the page in the tab order (WCAG 2.4.3, Relief 30 Oct 12:59). */}
+      {/* Floating on a tablet, so it comes after the page in the tab order (WCAG 2.4.3, Relief 30 Oct 12:59). */}
       {!wide && sideQuestToggle}
 
       {/* RETRACTABLE SIDE QUEST TRAY (CONCEPT B) */}

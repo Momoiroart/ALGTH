@@ -50,7 +50,8 @@ export function fallbackPoints(count: number, aspect: number, foot = 10, top = 2
     return Array.from({ length: count }, (_, index) => ({ x: count > 1 ? 12 + gap * index : 50, y: index % 2 ? 50 : 72 }));
   }
   const gap = count > 1 ? (Math.min(90, 100 - foot) - top) / (count - 1) : 0;
-  return Array.from({ length: count }, (_, index) => ({ x: index % 2 ? 70 : 30, y: count > 1 ? top + gap * index : 56 }));
+  // One stop has no zigzag to keep: it stands in the middle (Part 2 fix 4: one course's island sat at 30% on the phone).
+  return Array.from({ length: count }, (_, index) => ({ x: count === 1 ? 50 : index % 2 ? 70 : 30, y: count > 1 ? top + gap * index : 56 }));
 }
 
 /**

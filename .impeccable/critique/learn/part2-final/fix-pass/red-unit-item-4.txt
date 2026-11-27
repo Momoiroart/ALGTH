@@ -1,0 +1,8 @@
+RED (unit, before the DesertMap.tsx edit), run 27 Nov 17:58 from platform/apps/web:
+npx vitest run src/features/student/chart/part2KnightArt.test.ts
+  part2KnightArt.test.ts:36  expect(fallbackPoints(1, aspect)[0]!.x).toBe(50)
+  - 50
+  + 30
+  Test Files  1 failed (1)
+  Tests  3 failed | 19 passed (22)      (aspects .46, .6 and 1 failed; 1.8 already centred)
+GREEN after the edit: navLabels + part2KnightArt 34/34 (19:04).

@@ -28,6 +28,18 @@ describe('54dd2030: every course card on /learn can show a cover picture', () =>
   });
 });
 
+// Part 2 fix 4 (Relief self-review 27 Nov): a learner with one course saw its island at 30% across the phone map, with
+// Pong pressed against its left edge. One island stands in the middle of the map, wide or tall.
+import { fallbackPoints } from './DesertMap';
+describe('Part 2 fix 4: one course stands in the middle of the 2D sea', () => {
+  it.each([.46, .6, 1, 1.8])('aspect %s: the only island is centred across the map', aspect => {
+    expect(fallbackPoints(1, aspect)[0]!.x).toBe(50);
+  });
+  it('two or more courses keep their zigzag on a tall map', () => {
+    expect(fallbackPoints(2, .6).map(point => point.x)).toEqual([30, 70]);
+  });
+});
+
 // bca20099: on /learn/courses the Knight island read as a small floating stone because its picture was a different asset
 // (512px, island filling 47% of the frame) beside five 256px cel islands that fill about 97%. Same canvas, same fill.
 import { execFileSync } from 'node:child_process';

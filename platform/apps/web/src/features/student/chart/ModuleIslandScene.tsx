@@ -51,9 +51,12 @@ export function ModuleIslandScene({ lessons, art, title, t, activeSlug, posterOn
   }, [fallback]);
   useEffect(() => { runtime.current?.update(view); }, [view]);
   useEffect(() => { runtime.current?.setPaused(paused); }, [paused, ready]);
-  return <div className="module-story-world" data-mode={fallback ? 'fallback' : '3d'} data-ready={ready} role="group" aria-label={title}>
+  // A Knight still is drawn whole (Part 2 fix 1): the square picture sits on a soft, blurred copy of itself, so the
+  // stage's other width reads as the same night and no edge of the lantern is cut away.
+  return <div className="module-story-world" data-mode={fallback ? 'fallback' : '3d'} data-ready={ready} data-still={knightStill ? 'knight' : undefined} role="group" aria-label={title}>
     {!fallback && <div ref={host} className="module-story-canvas" aria-hidden="true" {...drag}/>}
     {(!ready || fallback) && <div className="module-story-illustration" aria-hidden="true">
+      {art && knightStill && <img className="module-story-backdrop" src={art} alt="" width={1024} height={1024}/>}
       {art ? <img src={art} alt="" width={1200} height={900} fetchPriority="high"/> : <Compass size={100} strokeWidth={1}/>}
     </div>}
     {ready && !fallback && <div className="module-story-tools">

@@ -1,0 +1,43 @@
+npm notice run @algorithmics/web@0.0.0 npx
+npm notice run vitest run src/features/student src/features/auth src/features/shell
+
+ RUN  v5.0.2 C:/prototype1/.worktrees/relief-tester/platform/apps/web
+
+ ❯ src/features/student/navLabels.test.ts (12 tests | 1 failed) 53ms
+   ❯ side-quest button and course list at 16px (6)
+     × phones: the side-quest button floats above the bottom bar, out of a transformed lobby (Claude 13 Nov 09:33) 25ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/student/navLabels.test.ts > side-quest button and course list at 16px > phones: the side-quest button floats above the bottom bar, out of a transformed lobby (Claude 13 Nov 09:33)
+AssertionError: expected '\n    animation: none !important;\n  …' to contain 'bottom: calc(102px + env(safe-area-in…'
+
+- Expected
++ Received
+
+- bottom: calc(102px + env(safe-area-inset-bottom));
++
++     animation: none !important;
++     transition: none !important;
++   
+
+ ❯ src/features/student/navLabels.test.ts:62:59
+     60|     const phone = css.slice(css.indexOf('@media (max-width: 639px) {')…
+     61|     expect(phone).not.toBe(css);
+     62|     expect(ruleFor(phone, '.side-quest-toggle')[0]?.body).toContain('b…
+       |                                                           ^
+     63|     const floating = css.slice(css.indexOf('@media (max-width: 900px)'…
+     64|     expect(ruleFor(floating.slice(0, floating.indexOf('\n}\n') + 3), '…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed | 119 passed (120)
+      Tests  1 failed | 1295 passed (1296)
+   Start at  19:01:14
+   Duration  85.25s (transform 44%, import 30%, environment 15%, tests 11%)
+
+  Transform  transforming modules took 187.96s · 44% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+

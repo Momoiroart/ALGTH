@@ -1,0 +1,718 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:240:1 › Part 2 fix list: whole Knight art, readable dark cards, phone lobby and phone map fit the first screen
+[desktop] › tests\ck-student-gate.spec.ts:240:1 › Part 2 fix list: whole Knight art, readable dark cards, phone lobby and phone map fit the first screen
+dark contrast 1440 en {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+dark contrast 1440 th {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+dark contrast 390 en {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+dark contrast 390 th {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+  1) [desktop] › tests\ck-student-gate.spec.ts:240:1 › Part 2 fix list: whole Knight art, readable dark cards, phone lobby and phone map fit the first screen 
+
+    Error: 2560x1440: the whole lantern on the first screen (subject 892,2296,703,2063)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      273 |       expect.soft(art?.src, `${where}: Knight waypoint art on the stage`).toMatch(/waypoint-knight/);
+      274 |       expect.soft(art?.shown ?? 0, `${where}: share of the Knight picture drawn (${art?.fit})`).toBeGreaterThanOrEqual(0.98);
+    > 275 |       expect.soft(art?.inView, `${where}: the whole lantern on the first screen (subject ${art?.subject})`).toBe(true);
+          |                                                                                                             ^
+      276 |       expect.soft(art?.underCard, `${where}: the lantern clear of the Next quest card (subject ${art?.subject}, card ${art?.card})`).toBe(false);
+      277 |     }
+      278 |     // 2: dark mode the learner's own way (their saved theme), then every lobby card's words read at AA (4.5:1) or more.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:275:109
+
+    Error: 2560x1440: the lantern clear of the Next quest card (subject 892,2296,703,2063, card 915,2052)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      274 |       expect.soft(art?.shown ?? 0, `${where}: share of the Knight picture drawn (${art?.fit})`).toBeGreaterThanOrEqual(0.98);
+      275 |       expect.soft(art?.inView, `${where}: the whole lantern on the first screen (subject ${art?.subject})`).toBe(true);
+    > 276 |       expect.soft(art?.underCard, `${where}: the lantern clear of the Next quest card (subject ${art?.subject}, card ${art?.card})`).toBe(false);
+          |                                                                                                                                      ^
+      277 |     }
+      278 |     // 2: dark mode the learner's own way (their saved theme), then every lobby card's words read at AA (4.5:1) or more.
+      279 |     runLocalSql(`update public.student_profiles set theme_mode='dark' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:276:134
+
+    Error: 1920x1080: the whole lantern on the first screen (subject 776,1784,575,1551)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      273 |       expect.soft(art?.src, `${where}: Knight waypoint art on the stage`).toMatch(/waypoint-knight/);
+      274 |       expect.soft(art?.shown ?? 0, `${where}: share of the Knight picture drawn (${art?.fit})`).toBeGreaterThanOrEqual(0.98);
+    > 275 |       expect.soft(art?.inView, `${where}: the whole lantern on the first screen (subject ${art?.subject})`).toBe(true);
+          |                                                                                                             ^
+      276 |       expect.soft(art?.underCard, `${where}: the lantern clear of the Next quest card (subject ${art?.subject}, card ${art?.card})`).toBe(false);
+      277 |     }
+      278 |     // 2: dark mode the learner's own way (their saved theme), then every lobby card's words read at AA (4.5:1) or more.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:275:109
+
+    Error: 1920x1080: the lantern clear of the Next quest card (subject 776,1784,575,1551, card 905,1412)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      274 |       expect.soft(art?.shown ?? 0, `${where}: share of the Knight picture drawn (${art?.fit})`).toBeGreaterThanOrEqual(0.98);
+      275 |       expect.soft(art?.inView, `${where}: the whole lantern on the first screen (subject ${art?.subject})`).toBe(true);
+    > 276 |       expect.soft(art?.underCard, `${where}: the lantern clear of the Next quest card (subject ${art?.subject}, card ${art?.card})`).toBe(false);
+          |                                                                                                                                      ^
+      277 |     }
+      278 |     // 2: dark mode the learner's own way (their saved theme), then every lobby card's words read at AA (4.5:1) or more.
+      279 |     runLocalSql(`update public.student_profiles set theme_mode='dark' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:276:134
+
+    Error: 1440x900: the whole lantern on the first screen (subject 690,1400,479,1167)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      273 |       expect.soft(art?.src, `${where}: Knight waypoint art on the stage`).toMatch(/waypoint-knight/);
+      274 |       expect.soft(art?.shown ?? 0, `${where}: share of the Knight picture drawn (${art?.fit})`).toBeGreaterThanOrEqual(0.98);
+    > 275 |       expect.soft(art?.inView, `${where}: the whole lantern on the first screen (subject ${art?.subject})`).toBe(true);
+          |                                                                                                             ^
+      276 |       expect.soft(art?.underCard, `${where}: the lantern clear of the Next quest card (subject ${art?.subject}, card ${art?.card})`).toBe(false);
+      277 |     }
+      278 |     // 2: dark mode the learner's own way (their saved theme), then every lobby card's words read at AA (4.5:1) or more.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:275:109
+
+    Error: 1440x900: the lantern clear of the Next quest card (subject 690,1400,479,1167, card 793,932)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      274 |       expect.soft(art?.shown ?? 0, `${where}: share of the Knight picture drawn (${art?.fit})`).toBeGreaterThanOrEqual(0.98);
+      275 |       expect.soft(art?.inView, `${where}: the whole lantern on the first screen (subject ${art?.subject})`).toBe(true);
+    > 276 |       expect.soft(art?.underCard, `${where}: the lantern clear of the Next quest card (subject ${art?.subject}, card ${art?.card})`).toBe(false);
+          |                                                                                                                                      ^
+      277 |     }
+      278 |     // 2: dark mode the learner's own way (their saved theme), then every lobby card's words read at AA (4.5:1) or more.
+      279 |     runLocalSql(`update public.student_profiles set theme_mode='dark' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:276:134
+
+    Error: 1366x768: the whole lantern on the first screen (subject 648,1322,460,1112)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      273 |       expect.soft(art?.src, `${where}: Knight waypoint art on the stage`).toMatch(/waypoint-knight/);
+      274 |       expect.soft(art?.shown ?? 0, `${where}: share of the Knight picture drawn (${art?.fit})`).toBeGreaterThanOrEqual(0.98);
+    > 275 |       expect.soft(art?.inView, `${where}: the whole lantern on the first screen (subject ${art?.subject})`).toBe(true);
+          |                                                                                                             ^
+      276 |       expect.soft(art?.underCard, `${where}: the lantern clear of the Next quest card (subject ${art?.subject}, card ${art?.card})`).toBe(false);
+      277 |     }
+      278 |     // 2: dark mode the learner's own way (their saved theme), then every lobby card's words read at AA (4.5:1) or more.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:275:109
+
+    Error: 1366x768: the lantern clear of the Next quest card (subject 648,1322,460,1112, card 679,866)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      274 |       expect.soft(art?.shown ?? 0, `${where}: share of the Knight picture drawn (${art?.fit})`).toBeGreaterThanOrEqual(0.98);
+      275 |       expect.soft(art?.inView, `${where}: the whole lantern on the first screen (subject ${art?.subject})`).toBe(true);
+    > 276 |       expect.soft(art?.underCard, `${where}: the lantern clear of the Next quest card (subject ${art?.subject}, card ${art?.card})`).toBe(false);
+          |                                                                                                                                      ^
+      277 |     }
+      278 |     // 2: dark mode the learner's own way (their saved theme), then every lobby card's words read at AA (4.5:1) or more.
+      279 |     runLocalSql(`update public.student_profiles set theme_mode='dark' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:276:134
+
+    Error: 768x1024: the whole lantern on the first screen (subject 707,1025,318,626)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      273 |       expect.soft(art?.src, `${where}: Knight waypoint art on the stage`).toMatch(/waypoint-knight/);
+      274 |       expect.soft(art?.shown ?? 0, `${where}: share of the Knight picture drawn (${art?.fit})`).toBeGreaterThanOrEqual(0.98);
+    > 275 |       expect.soft(art?.inView, `${where}: the whole lantern on the first screen (subject ${art?.subject})`).toBe(true);
+          |                                                                                                             ^
+      276 |       expect.soft(art?.underCard, `${where}: the lantern clear of the Next quest card (subject ${art?.subject}, card ${art?.card})`).toBe(false);
+      277 |     }
+      278 |     // 2: dark mode the learner's own way (their saved theme), then every lobby card's words read at AA (4.5:1) or more.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:275:109
+
+    Error: 1440x900 lite: the whole lantern on the first screen (subject 690,1400,479,1167)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      273 |       expect.soft(art?.src, `${where}: Knight waypoint art on the stage`).toMatch(/waypoint-knight/);
+      274 |       expect.soft(art?.shown ?? 0, `${where}: share of the Knight picture drawn (${art?.fit})`).toBeGreaterThanOrEqual(0.98);
+    > 275 |       expect.soft(art?.inView, `${where}: the whole lantern on the first screen (subject ${art?.subject})`).toBe(true);
+          |                                                                                                             ^
+      276 |       expect.soft(art?.underCard, `${where}: the lantern clear of the Next quest card (subject ${art?.subject}, card ${art?.card})`).toBe(false);
+      277 |     }
+      278 |     // 2: dark mode the learner's own way (their saved theme), then every lobby card's words read at AA (4.5:1) or more.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:275:109
+
+    Error: 1440x900 lite: the lantern clear of the Next quest card (subject 690,1400,479,1167, card 793,932)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      274 |       expect.soft(art?.shown ?? 0, `${where}: share of the Knight picture drawn (${art?.fit})`).toBeGreaterThanOrEqual(0.98);
+      275 |       expect.soft(art?.inView, `${where}: the whole lantern on the first screen (subject ${art?.subject})`).toBe(true);
+    > 276 |       expect.soft(art?.underCard, `${where}: the lantern clear of the Next quest card (subject ${art?.subject}, card ${art?.card})`).toBe(false);
+          |                                                                                                                                      ^
+      277 |     }
+      278 |     // 2: dark mode the learner's own way (their saved theme), then every lobby card's words read at AA (4.5:1) or more.
+      279 |     runLocalSql(`update public.student_profiles set theme_mode='dark' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:276:134
+
+    Error: 390x844 en /learn: rail stops cut off (of 5)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 2
+
+      310 |         return { outside, stops: stops.length, covered, goBottom: go?.bottom ?? 9999, navTop: nav?.top ?? innerHeight };
+      311 |       });
+    > 312 |       expect.soft(lobby.outside, `${tag} /learn: rail stops cut off (of ${lobby.stops})`).toBe(0);
+          |                                                                                           ^
+      313 |       expect.soft(lobby.covered, `${tag} /learn: parts under the Side quests button`).toEqual([]);
+      314 |       expect.soft(lobby.goBottom, `${tag} /learn: Continue quest above the bottom bar on open`).toBeLessThanOrEqual(lobby.navTop);
+      315 |       await settle('/learn/courses');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:312:91
+
+    Error: 390x844 en /learn: parts under the Side quests button
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   ".lobby-stage-speech",
+    + ]
+
+      311 |       });
+      312 |       expect.soft(lobby.outside, `${tag} /learn: rail stops cut off (of ${lobby.stops})`).toBe(0);
+    > 313 |       expect.soft(lobby.covered, `${tag} /learn: parts under the Side quests button`).toEqual([]);
+          |                                                                                       ^
+      314 |       expect.soft(lobby.goBottom, `${tag} /learn: Continue quest above the bottom bar on open`).toBeLessThanOrEqual(lobby.navTop);
+      315 |       await settle('/learn/courses');
+      316 |       const map = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:313:87
+
+    Error: 390x844 en /learn: Continue quest above the bottom bar on open
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 770
+    Received:    1249.25
+
+      312 |       expect.soft(lobby.outside, `${tag} /learn: rail stops cut off (of ${lobby.stops})`).toBe(0);
+      313 |       expect.soft(lobby.covered, `${tag} /learn: parts under the Side quests button`).toEqual([]);
+    > 314 |       expect.soft(lobby.goBottom, `${tag} /learn: Continue quest above the bottom bar on open`).toBeLessThanOrEqual(lobby.navTop);
+          |                                                                                                 ^
+      315 |       await settle('/learn/courses');
+      316 |       const map = await page.evaluate(() => {
+      317 |         const stage = document.querySelector('.course-sea-stage')!.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:314:97
+
+    Error: 390x844 en /learn/courses: one course's island off the map's centre (share of width)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 0.04
+    Received:    0.20000877808988765
+
+      327 |           pongOnIsland: meets, pong: !!pong, nextBottom: next?.bottom ?? 9999, navTop: nav.top };
+      328 |       });
+    > 329 |       if (map.count === 1) expect.soft(map.offCentre, `${tag} /learn/courses: one course's island off the map's centre (share of width)`).toBeLessThanOrEqual(0.04);
+          |                                                                                                                                           ^
+      330 |       expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
+      331 |       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+      332 |       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:329:139
+
+    Error: 390x844 en /learn/courses: Next lesson above the bottom bar on open
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 770
+    Received:    778.796875
+
+      330 |       expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
+      331 |       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+    > 332 |       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
+          |                                                                                                      ^
+      333 |     }
+      334 |   } finally { learner.remove(); }
+      335 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:332:102
+
+    Error: 375x812 en /learn: rail stops cut off (of 5)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 2
+
+      310 |         return { outside, stops: stops.length, covered, goBottom: go?.bottom ?? 9999, navTop: nav?.top ?? innerHeight };
+      311 |       });
+    > 312 |       expect.soft(lobby.outside, `${tag} /learn: rail stops cut off (of ${lobby.stops})`).toBe(0);
+          |                                                                                           ^
+      313 |       expect.soft(lobby.covered, `${tag} /learn: parts under the Side quests button`).toEqual([]);
+      314 |       expect.soft(lobby.goBottom, `${tag} /learn: Continue quest above the bottom bar on open`).toBeLessThanOrEqual(lobby.navTop);
+      315 |       await settle('/learn/courses');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:312:91
+
+    Error: 375x812 en /learn: parts under the Side quests button
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   ".lobby-stage-speech",
+    + ]
+
+      311 |       });
+      312 |       expect.soft(lobby.outside, `${tag} /learn: rail stops cut off (of ${lobby.stops})`).toBe(0);
+    > 313 |       expect.soft(lobby.covered, `${tag} /learn: parts under the Side quests button`).toEqual([]);
+          |                                                                                       ^
+      314 |       expect.soft(lobby.goBottom, `${tag} /learn: Continue quest above the bottom bar on open`).toBeLessThanOrEqual(lobby.navTop);
+      315 |       await settle('/learn/courses');
+      316 |       const map = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:313:87
+
+    Error: 375x812 en /learn: Continue quest above the bottom bar on open
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 738
+    Received:    1275.15625
+
+      312 |       expect.soft(lobby.outside, `${tag} /learn: rail stops cut off (of ${lobby.stops})`).toBe(0);
+      313 |       expect.soft(lobby.covered, `${tag} /learn: parts under the Side quests button`).toEqual([]);
+    > 314 |       expect.soft(lobby.goBottom, `${tag} /learn: Continue quest above the bottom bar on open`).toBeLessThanOrEqual(lobby.navTop);
+          |                                                                                                 ^
+      315 |       await settle('/learn/courses');
+      316 |       const map = await page.evaluate(() => {
+      317 |         const stage = document.querySelector('.course-sea-stage')!.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:314:97
+
+    Error: 375x812 en /learn/courses: one course's island off the map's centre (share of width)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 0.04
+    Received:    0.2000091642228739
+
+      327 |           pongOnIsland: meets, pong: !!pong, nextBottom: next?.bottom ?? 9999, navTop: nav.top };
+      328 |       });
+    > 329 |       if (map.count === 1) expect.soft(map.offCentre, `${tag} /learn/courses: one course's island off the map's centre (share of width)`).toBeLessThanOrEqual(0.04);
+          |                                                                                                                                           ^
+      330 |       expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
+      331 |       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+      332 |       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:329:139
+
+    Error: 375x812 en /learn/courses: Next lesson above the bottom bar on open
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 738
+    Received:    746.796875
+
+      330 |       expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
+      331 |       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+    > 332 |       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
+          |                                                                                                      ^
+      333 |     }
+      334 |   } finally { learner.remove(); }
+      335 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:332:102
+
+    Error: 390x844 th /learn: rail stops cut off (of 5)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 2
+
+      310 |         return { outside, stops: stops.length, covered, goBottom: go?.bottom ?? 9999, navTop: nav?.top ?? innerHeight };
+      311 |       });
+    > 312 |       expect.soft(lobby.outside, `${tag} /learn: rail stops cut off (of ${lobby.stops})`).toBe(0);
+          |                                                                                           ^
+      313 |       expect.soft(lobby.covered, `${tag} /learn: parts under the Side quests button`).toEqual([]);
+      314 |       expect.soft(lobby.goBottom, `${tag} /learn: Continue quest above the bottom bar on open`).toBeLessThanOrEqual(lobby.navTop);
+      315 |       await settle('/learn/courses');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:312:91
+
+    Error: 390x844 th /learn: parts under the Side quests button
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   ".lobby-stage-speech",
+    + ]
+
+      311 |       });
+      312 |       expect.soft(lobby.outside, `${tag} /learn: rail stops cut off (of ${lobby.stops})`).toBe(0);
+    > 313 |       expect.soft(lobby.covered, `${tag} /learn: parts under the Side quests button`).toEqual([]);
+          |                                                                                       ^
+      314 |       expect.soft(lobby.goBottom, `${tag} /learn: Continue quest above the bottom bar on open`).toBeLessThanOrEqual(lobby.navTop);
+      315 |       await settle('/learn/courses');
+      316 |       const map = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:313:87
+
+    Error: 390x844 th /learn: Continue quest above the bottom bar on open
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 770
+    Received:    1251.234375
+
+      312 |       expect.soft(lobby.outside, `${tag} /learn: rail stops cut off (of ${lobby.stops})`).toBe(0);
+      313 |       expect.soft(lobby.covered, `${tag} /learn: parts under the Side quests button`).toEqual([]);
+    > 314 |       expect.soft(lobby.goBottom, `${tag} /learn: Continue quest above the bottom bar on open`).toBeLessThanOrEqual(lobby.navTop);
+          |                                                                                                 ^
+      315 |       await settle('/learn/courses');
+      316 |       const map = await page.evaluate(() => {
+      317 |         const stage = document.querySelector('.course-sea-stage')!.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:314:97
+
+    Error: 390x844 th /learn/courses: one course's island off the map's centre (share of width)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 0.04
+    Received:    0.20000877808988765
+
+      327 |           pongOnIsland: meets, pong: !!pong, nextBottom: next?.bottom ?? 9999, navTop: nav.top };
+      328 |       });
+    > 329 |       if (map.count === 1) expect.soft(map.offCentre, `${tag} /learn/courses: one course's island off the map's centre (share of width)`).toBeLessThanOrEqual(0.04);
+          |                                                                                                                                           ^
+      330 |       expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
+      331 |       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+      332 |       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:329:139
+
+    Error: 390x844 th /learn/courses: Next lesson above the bottom bar on open
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 770
+    Received:    778.59375
+
+      330 |       expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
+      331 |       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+    > 332 |       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
+          |                                                                                                      ^
+      333 |     }
+      334 |   } finally { learner.remove(); }
+      335 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:332:102
+
+    Error: 375x812 th /learn: rail stops cut off (of 5)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 2
+
+      310 |         return { outside, stops: stops.length, covered, goBottom: go?.bottom ?? 9999, navTop: nav?.top ?? innerHeight };
+      311 |       });
+    > 312 |       expect.soft(lobby.outside, `${tag} /learn: rail stops cut off (of ${lobby.stops})`).toBe(0);
+          |                                                                                           ^
+      313 |       expect.soft(lobby.covered, `${tag} /learn: parts under the Side quests button`).toEqual([]);
+      314 |       expect.soft(lobby.goBottom, `${tag} /learn: Continue quest above the bottom bar on open`).toBeLessThanOrEqual(lobby.navTop);
+      315 |       await settle('/learn/courses');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:312:91
+
+    Error: 375x812 th /learn: parts under the Side quests button
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   ".lobby-stage-speech",
+    + ]
+
+      311 |       });
+      312 |       expect.soft(lobby.outside, `${tag} /learn: rail stops cut off (of ${lobby.stops})`).toBe(0);
+    > 313 |       expect.soft(lobby.covered, `${tag} /learn: parts under the Side quests button`).toEqual([]);
+          |                                                                                       ^
+      314 |       expect.soft(lobby.goBottom, `${tag} /learn: Continue quest above the bottom bar on open`).toBeLessThanOrEqual(lobby.navTop);
+      315 |       await settle('/learn/courses');
+      316 |       const map = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:313:87
+
+    Error: 375x812 th /learn: Continue quest above the bottom bar on open
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 722.21875
+    Received:    1234.59375
+
+      312 |       expect.soft(lobby.outside, `${tag} /learn: rail stops cut off (of ${lobby.stops})`).toBe(0);
+      313 |       expect.soft(lobby.covered, `${tag} /learn: parts under the Side quests button`).toEqual([]);
+    > 314 |       expect.soft(lobby.goBottom, `${tag} /learn: Continue quest above the bottom bar on open`).toBeLessThanOrEqual(lobby.navTop);
+          |                                                                                                 ^
+      315 |       await settle('/learn/courses');
+      316 |       const map = await page.evaluate(() => {
+      317 |         const stage = document.querySelector('.course-sea-stage')!.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:314:97
+
+    Error: 375x812 th /learn/courses: one course's island off the map's centre (share of width)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 0.04
+    Received:    0.2000091642228739
+
+      327 |           pongOnIsland: meets, pong: !!pong, nextBottom: next?.bottom ?? 9999, navTop: nav.top };
+      328 |       });
+    > 329 |       if (map.count === 1) expect.soft(map.offCentre, `${tag} /learn/courses: one course's island off the map's centre (share of width)`).toBeLessThanOrEqual(0.04);
+          |                                                                                                                                           ^
+      330 |       expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
+      331 |       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+      332 |       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:329:139
+
+    Error: 375x812 th /learn/courses: Next lesson above the bottom bar on open
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 722.21875
+    Received:    731.59375
+
+      330 |       expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
+      331 |       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+    > 332 |       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
+          |                                                                                                      ^
+      333 |     }
+      334 |   } finally { learner.remove(); }
+      335 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:332:102
+
+    Error: 390x844 en lite /learn: rail stops cut off (of 5)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 2
+
+      310 |         return { outside, stops: stops.length, covered, goBottom: go?.bottom ?? 9999, navTop: nav?.top ?? innerHeight };
+      311 |       });
+    > 312 |       expect.soft(lobby.outside, `${tag} /learn: rail stops cut off (of ${lobby.stops})`).toBe(0);
+          |                                                                                           ^
+      313 |       expect.soft(lobby.covered, `${tag} /learn: parts under the Side quests button`).toEqual([]);
+      314 |       expect.soft(lobby.goBottom, `${tag} /learn: Continue quest above the bottom bar on open`).toBeLessThanOrEqual(lobby.navTop);
+      315 |       await settle('/learn/courses');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:312:91
+
+    Error: 390x844 en lite /learn: parts under the Side quests button
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   ".lobby-stage-speech",
+    + ]
+
+      311 |       });
+      312 |       expect.soft(lobby.outside, `${tag} /learn: rail stops cut off (of ${lobby.stops})`).toBe(0);
+    > 313 |       expect.soft(lobby.covered, `${tag} /learn: parts under the Side quests button`).toEqual([]);
+          |                                                                                       ^
+      314 |       expect.soft(lobby.goBottom, `${tag} /learn: Continue quest above the bottom bar on open`).toBeLessThanOrEqual(lobby.navTop);
+      315 |       await settle('/learn/courses');
+      316 |       const map = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:313:87
+
+    Error: 390x844 en lite /learn: Continue quest above the bottom bar on open
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 770
+    Received:    1249.25
+
+      312 |       expect.soft(lobby.outside, `${tag} /learn: rail stops cut off (of ${lobby.stops})`).toBe(0);
+      313 |       expect.soft(lobby.covered, `${tag} /learn: parts under the Side quests button`).toEqual([]);
+    > 314 |       expect.soft(lobby.goBottom, `${tag} /learn: Continue quest above the bottom bar on open`).toBeLessThanOrEqual(lobby.navTop);
+          |                                                                                                 ^
+      315 |       await settle('/learn/courses');
+      316 |       const map = await page.evaluate(() => {
+      317 |         const stage = document.querySelector('.course-sea-stage')!.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:314:97
+
+    Error: 390x844 en lite /learn/courses: one course's island off the map's centre (share of width)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 0.04
+    Received:    0.20000877808988765
+
+      327 |           pongOnIsland: meets, pong: !!pong, nextBottom: next?.bottom ?? 9999, navTop: nav.top };
+      328 |       });
+    > 329 |       if (map.count === 1) expect.soft(map.offCentre, `${tag} /learn/courses: one course's island off the map's centre (share of width)`).toBeLessThanOrEqual(0.04);
+          |                                                                                                                                           ^
+      330 |       expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
+      331 |       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+      332 |       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:329:139
+
+    Error: 390x844 en lite /learn/courses: Next lesson above the bottom bar on open
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 770
+    Received:    792.796875
+
+      330 |       expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
+      331 |       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+    > 332 |       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
+          |                                                                                                      ^
+      333 |     }
+      334 |   } finally { learner.remove(); }
+      335 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:332:102
+
+    Error: 390x844 th lite /learn: rail stops cut off (of 5)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 2
+
+      310 |         return { outside, stops: stops.length, covered, goBottom: go?.bottom ?? 9999, navTop: nav?.top ?? innerHeight };
+      311 |       });
+    > 312 |       expect.soft(lobby.outside, `${tag} /learn: rail stops cut off (of ${lobby.stops})`).toBe(0);
+          |                                                                                           ^
+      313 |       expect.soft(lobby.covered, `${tag} /learn: parts under the Side quests button`).toEqual([]);
+      314 |       expect.soft(lobby.goBottom, `${tag} /learn: Continue quest above the bottom bar on open`).toBeLessThanOrEqual(lobby.navTop);
+      315 |       await settle('/learn/courses');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:312:91
+
+    Error: 390x844 th lite /learn: parts under the Side quests button
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   ".lobby-stage-speech",
+    + ]
+
+      311 |       });
+      312 |       expect.soft(lobby.outside, `${tag} /learn: rail stops cut off (of ${lobby.stops})`).toBe(0);
+    > 313 |       expect.soft(lobby.covered, `${tag} /learn: parts under the Side quests button`).toEqual([]);
+          |                                                                                       ^
+      314 |       expect.soft(lobby.goBottom, `${tag} /learn: Continue quest above the bottom bar on open`).toBeLessThanOrEqual(lobby.navTop);
+      315 |       await settle('/learn/courses');
+      316 |       const map = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:313:87
+
+    Error: 390x844 th lite /learn: Continue quest above the bottom bar on open
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 770
+    Received:    1251.234375
+
+      312 |       expect.soft(lobby.outside, `${tag} /learn: rail stops cut off (of ${lobby.stops})`).toBe(0);
+      313 |       expect.soft(lobby.covered, `${tag} /learn: parts under the Side quests button`).toEqual([]);
+    > 314 |       expect.soft(lobby.goBottom, `${tag} /learn: Continue quest above the bottom bar on open`).toBeLessThanOrEqual(lobby.navTop);
+          |                                                                                                 ^
+      315 |       await settle('/learn/courses');
+      316 |       const map = await page.evaluate(() => {
+      317 |         const stage = document.querySelector('.course-sea-stage')!.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:314:97
+
+    Error: 390x844 th lite /learn/courses: one course's island off the map's centre (share of width)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 0.04
+    Received:    0.20000877808988765
+
+      327 |           pongOnIsland: meets, pong: !!pong, nextBottom: next?.bottom ?? 9999, navTop: nav.top };
+      328 |       });
+    > 329 |       if (map.count === 1) expect.soft(map.offCentre, `${tag} /learn/courses: one course's island off the map's centre (share of width)`).toBeLessThanOrEqual(0.04);
+          |                                                                                                                                           ^
+      330 |       expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
+      331 |       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+      332 |       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:329:139
+
+    Error: 390x844 th lite /learn/courses: Next lesson above the bottom bar on open
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 770
+    Received:    792.59375
+
+      330 |       expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
+      331 |       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+    > 332 |       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
+          |                                                                                                      ^
+      333 |     }
+      334 |   } finally { learner.remove(); }
+      335 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:332:102
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-9a1ce-ne-map-fit-the-first-screen-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\platform\ck-student-gate-Part-2-fix-9a1ce-ne-map-fit-the-first-screen-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-9a1ce-ne-map-fit-the-first-screen-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\platform\ck-student-gate-Part-2-fix-9a1ce-ne-map-fit-the-first-screen-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:240:1 › Part 2 fix list: whole Knight art, readable dark cards, phone lobby and phone map fit the first screen 
