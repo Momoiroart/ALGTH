@@ -40,3 +40,26 @@ describe('the living world (the Owner 13 Oct: "it look empty in bg just blue")',
     expect(checked).toBeGreaterThan(10);
   });
 });
+
+describe('the overhead sea chart (Part 2 fix pass 7, Impeccable A r10: green lily pads cut at the edges, over the letters)', () => {
+  it('keeps every islet inside the middle of the view, clear of the chart margins', () => {
+    const camera = new THREE.PerspectiveCamera(38, 1.6, 0.1, 240); camera.position.set(0, 30, 6); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
+    const world = livingWorld({ centre: new THREE.Vector3(0, 0, 0), radius: 10, tier: 'high', camera, sea: -0.3, overhead: true, keepClear: (x, z) => Math.hypot(x, z) < 4 });
+    const isles = world.group.children.find(child => (child as THREE.Mesh).isMesh && (child as THREE.Mesh).geometry.boundingBox !== undefined && child.name === 'world-isles') as THREE.Mesh | undefined;
+    expect(isles, 'the islets mesh is named').toBeTruthy();
+    const position = isles!.geometry.getAttribute('position'); const point = new THREE.Vector3();
+    let outside = 0;
+    for (let i = 0; i < position.count; i += 7) { point.fromBufferAttribute(position, i).project(camera); if (Math.abs(point.x) > 0.84 || Math.abs(point.y) > 0.8) outside++; }
+    expect(outside, 'islet vertices in the chart margins').toBe(0);
+    world.dispose();
+  });
+});
+
+describe('an overhead view with no room for islets (Part 2 fix pass 7 regression)', () => {
+  it('builds the world without islets instead of failing', () => {
+    const camera = new THREE.PerspectiveCamera(38, 1.6, 0.1, 240); camera.position.set(0, 30, 6); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
+    const world = livingWorld({ centre: new THREE.Vector3(0, 0, 0), radius: 10, tier: 'high', camera, sea: -0.3, overhead: true, keepClear: () => true });
+    expect(world.group.getObjectByName('world-isles')).toBeUndefined();
+    world.dispose();
+  });
+});

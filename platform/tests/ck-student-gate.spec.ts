@@ -658,11 +658,16 @@ test('Part 2 fix pass 6: tools in the map, phone instruction, wide lobby composi
         const tools = document.querySelector('.course-sea .voyage-camera-controls')?.getBoundingClientRect();
         const stage = document.querySelector('.course-sea .kit-map-stage')?.getBoundingClientRect();
         const hint = document.querySelector('.course-sea .kit-map-hint'); const hr = hint?.getBoundingClientRect();
-        return { tools: tools && tools.width ? { inMap: !!stage && tools.top >= stage.top && tools.bottom <= stage.bottom + 1, shown: tools.bottom <= innerHeight } : null,
+        const meets = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const labels = [...document.querySelectorAll('.course-sea .sea-map-rows span, .course-sea .sea-map-columns span')].map(e => e.getBoundingClientRect());
+        const box = document.querySelector('.course-sea .course-sea-tools')?.getBoundingClientRect();
+        const coverLabel = !!box && box.width > 0 && labels.some(l => meets(box, l));
+        return { coverLabel, tools: tools && tools.width ? { inMap: !!stage && tools.top >= stage.top && tools.bottom <= stage.bottom + 1, shown: tools.bottom <= innerHeight } : null,
           hint: !!hr && hr.width > 0 && hr.height > 0 };
       });
       if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+      expect.soft(map.coverLabel, `${tag}: camera tools over a grid letter or number`).toBe(false);
       await settle('/learn');
       const lobby = await page.evaluate(() => {
         const card = document.querySelector('.lobby-primary-quest')?.getBoundingClientRect(), stage = document.querySelector('.lobby-stage')?.getBoundingClientRect();

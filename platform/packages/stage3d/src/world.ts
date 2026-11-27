@@ -67,9 +67,9 @@ export function livingWorld(options: WorldOptions): LivingWorld {
   const heading = Math.atan2(facing.x, -facing.z);
   /** Overhead: a random point of the sea the camera sees (off keepClear), or null. */
   const seaPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), -(options.sea ?? 0)); const viewRay = new THREE.Raycaster();
-  const inView = (): THREE.Vector3 | null => {
+  const inView = (reach = 0.95): THREE.Vector3 | null => {
     for (let tries = 0; tries < 40; tries++) {
-      viewRay.setFromCamera(new THREE.Vector2(rand() * 1.9 - 0.95, rand() * 1.9 - 0.95), camera);
+      viewRay.setFromCamera(new THREE.Vector2((rand() * 2 - 1) * reach, (rand() * 2 - 1) * reach), camera);
       const hit = viewRay.ray.intersectPlane(seaPlane, new THREE.Vector3()); if (hit && !options.keepClear?.(hit.x, hit.z)) return hit;
     }
     return null;
@@ -90,9 +90,14 @@ export function livingWorld(options: WorldOptions): LivingWorld {
   for (let i = 0; i < count; i++) {
     const turn = heading + (i / count - 0.5) * Math.PI * 1.5 + (rand() - 0.5) * 0.25; const far = radius * 2.4 + rand() * radius * 2.2;
     // Overhead the islets sit in the sea the map shows, between the lesson islands.
-    const spot = overhead ? inView() : null; if (overhead && !spot) continue;
-    const x = spot ? spot.x : centre.x + Math.sin(turn) * far, z = spot ? spot.z : centre.z - Math.cos(turn) * far;
-    const size = overhead ? 0.45 + rand() * 0.55 : 2.5 + rand() * 4.5; const height = size * (0.35 + rand() * 0.4); const base = options.sea ?? 0;
+    // Overhead (the sea chart, Part 2 fix pass 7) an islet stands well inside the view, its whole rim clear of the chart's
+    // margins (grid letters, compass, edges), and stays small beside the course islands.
+    const size = overhead ? 0.4 + rand() * 0.35 : 2.5 + rand() * 4.5;
+    const spot = overhead ? (() => { for (let k = 0; k < 12; k++) { const hit = inView(0.6); if (!hit) continue;
+      const rimFits = [[1, 0], [-1, 0], [0, 1], [0, -1]].every(([dx, dz]) => { const p = new THREE.Vector3(hit.x + dx! * size * 1.6, 0, hit.z + dz! * size * 1.6).project(camera); return Math.abs(p.x) <= 0.8 && Math.abs(p.y) <= 0.76; });
+      if (rimFits) return hit; } return null; })() : null;
+    if (overhead && !spot) continue;
+    const x = spot ? spot.x : centre.x + Math.sin(turn) * far, z = spot ? spot.z : centre.z - Math.cos(turn) * far; const height = size * (0.35 + rand() * 0.4); const base = options.sea ?? 0;
     isles.push(painted(at(new THREE.CylinderGeometry(size * 1.08, size * 1.18, 0.5, 18), x, base + 0.05, z), SAND));
     isles.push(painted(at(new THREE.SphereGeometry(1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), x, base + 0.25, z, size, height, size * (0.75 + rand() * 0.3)), rand() < 0.5 ? GRASS : GRASS_DARK));
     // Trees stand on the dome's surface (its height where they stand), a few per island.
@@ -103,8 +108,9 @@ export function livingWorld(options: WorldOptions): LivingWorld {
       isles.push(painted(at(new THREE.IcosahedronGeometry(0.8, 1), tx, ty + 1.55 * s, tz, s, s * 1.1, s), LEAVES));
     }
   }
-  const isleGeometry = own(mergeGeometries(isles)!); isles.forEach(each => each.dispose());
-  group.add(new THREE.Mesh(isleGeometry, lit));
+  // No islet fits the view (a tiny or odd camera): the world simply has none, it never fails.
+  const isleGeometry = isles.length ? own(mergeGeometries(isles)!) : null; isles.forEach(each => each.dispose());
+  if (isleGeometry) { const isleMesh = new THREE.Mesh(isleGeometry, lit); isleMesh.name = 'world-isles'; group.add(isleMesh); }
 
   // Clouds: puffs of a few balls each, instanced, drifting slowly sideways and wrapping round.
   const puff = own(mergeGeometries([0, 1, 2, 3, 4].map(k => painted(at(new THREE.IcosahedronGeometry(1, 2), (k - 2) * 1.1, k % 2 ? 0.35 : 0, (k % 3) * 0.3, k === 2 ? 1.5 : 1.05), CLOUD)))!);

@@ -1,0 +1,4 @@
+     × the paper wash carries at least 70% of the picture 4ms
+     × grid lines are brown ink, not grey 3ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 28 passed (30)

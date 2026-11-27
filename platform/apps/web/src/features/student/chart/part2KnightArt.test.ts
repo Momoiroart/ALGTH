@@ -106,3 +106,16 @@ describe('fix pass 6: lobby landmarks and colours', () => {
     expect(sheet.match(/rgba\(/g) ?? []).toEqual([]);
   });
 });
+
+// Part 2 fix pass 7 (Impeccable A r10): the 3D sea chart reads as the target's parchment (s-courses-sea-old.png), not a teal
+// sea under a grey wash: the paper wash carries at least 70% of each pixel and the grid is drawn in brown ink.
+describe('fix pass 7: the 3D chart is parchment', () => {
+  const pass = readFileSync(fileURLToPath(new URL('./seaChartPass.ts', import.meta.url)), 'utf8');
+  it('the paper wash carries at least 70% of the picture', () => {
+    const share = Number(pass.match(/mix\(c, mix\(land, water, sea\), ([\d.]+)\)/)?.[1] ?? 0);
+    expect(share).toBeGreaterThanOrEqual(0.7);
+  });
+  it('grid lines are brown ink, not grey', () => {
+    expect(pass).toMatch(/gridInk = vec3\(0\.4\d*, 0\.2\d*, 0\.1\d*\)/);
+  });
+});

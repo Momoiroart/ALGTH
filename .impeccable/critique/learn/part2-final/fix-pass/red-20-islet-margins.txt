@@ -1,0 +1,4 @@
+     × keeps every islet inside the middle of the view, clear of the chart margins 24ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: islet vertices in the chart margins: expected 1286 to be +0 // Object.is equality
+      Tests  1 failed | 3 passed (4)

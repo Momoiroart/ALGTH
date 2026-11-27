@@ -1,0 +1,177 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:643:1 › Part 2 fix pass 6: tools in the map, phone instruction, wide lobby composition, one-line greeting
+[WebServer] 4:56:35 AM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 4:56:58 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 4:56:58 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 4:57:09 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 4:57:10 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 4:57:21 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 4:57:21 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 4:57:32 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 4:57:32 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 4:57:42 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 4:57:43 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 4:57:43 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 4:57:54 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 4:57:54 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+  1) [desktop] › tests\ck-student-gate.spec.ts:643:1 › Part 2 fix pass 6: tools in the map, phone instruction, wide lobby composition, one-line greeting 
+
+    Error: 1920 en: camera tools over a grid letter or number
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      668 |       if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+      669 |       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+    > 670 |       expect.soft(map.coverLabel, `${tag}: camera tools over a grid letter or number`).toBe(false);
+          |                                                                                        ^
+      671 |       await settle('/learn');
+      672 |       const lobby = await page.evaluate(() => {
+      673 |         const card = document.querySelector('.lobby-primary-quest')?.getBoundingClientRect(), stage = document.querySelector('.lobby-stage')?.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:670:88
+
+    Error: 1920 th: camera tools over a grid letter or number
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      668 |       if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+      669 |       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+    > 670 |       expect.soft(map.coverLabel, `${tag}: camera tools over a grid letter or number`).toBe(false);
+          |                                                                                        ^
+      671 |       await settle('/learn');
+      672 |       const lobby = await page.evaluate(() => {
+      673 |         const card = document.querySelector('.lobby-primary-quest')?.getBoundingClientRect(), stage = document.querySelector('.lobby-stage')?.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:670:88
+
+    Error: 1366 en: camera tools over a grid letter or number
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      668 |       if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+      669 |       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+    > 670 |       expect.soft(map.coverLabel, `${tag}: camera tools over a grid letter or number`).toBe(false);
+          |                                                                                        ^
+      671 |       await settle('/learn');
+      672 |       const lobby = await page.evaluate(() => {
+      673 |         const card = document.querySelector('.lobby-primary-quest')?.getBoundingClientRect(), stage = document.querySelector('.lobby-stage')?.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:670:88
+
+    Error: 1366 th: camera tools over a grid letter or number
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      668 |       if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+      669 |       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+    > 670 |       expect.soft(map.coverLabel, `${tag}: camera tools over a grid letter or number`).toBe(false);
+          |                                                                                        ^
+      671 |       await settle('/learn');
+      672 |       const lobby = await page.evaluate(() => {
+      673 |         const card = document.querySelector('.lobby-primary-quest')?.getBoundingClientRect(), stage = document.querySelector('.lobby-stage')?.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:670:88
+
+    Error: 768 en: camera tools over a grid letter or number
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      668 |       if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+      669 |       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+    > 670 |       expect.soft(map.coverLabel, `${tag}: camera tools over a grid letter or number`).toBe(false);
+          |                                                                                        ^
+      671 |       await settle('/learn');
+      672 |       const lobby = await page.evaluate(() => {
+      673 |         const card = document.querySelector('.lobby-primary-quest')?.getBoundingClientRect(), stage = document.querySelector('.lobby-stage')?.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:670:88
+
+    Error: 768 th: camera tools over a grid letter or number
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      668 |       if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+      669 |       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+    > 670 |       expect.soft(map.coverLabel, `${tag}: camera tools over a grid letter or number`).toBe(false);
+          |                                                                                        ^
+      671 |       await settle('/learn');
+      672 |       const lobby = await page.evaluate(() => {
+      673 |         const card = document.querySelector('.lobby-primary-quest')?.getBoundingClientRect(), stage = document.querySelector('.lobby-stage')?.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:670:88
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-d6e27-mposition-one-line-greeting-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\platform\ck-student-gate-Part-2-fix-d6e27-mposition-one-line-greeting-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-d6e27-mposition-one-line-greeting-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\platform\ck-student-gate-Part-2-fix-d6e27-mposition-one-line-greeting-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:643:1 › Part 2 fix pass 6: tools in the map, phone instruction, wide lobby composition, one-line greeting 

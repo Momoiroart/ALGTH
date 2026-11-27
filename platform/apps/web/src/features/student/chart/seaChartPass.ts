@@ -40,13 +40,15 @@ export function seaChartPass(): ShaderPass {
         vec3 water = mix(paper, vec3(0.55, 0.77, 0.8), 0.62 + 0.12 * fbm(vUv * 9.0));
         // Part 2 fix pass 3: the islands keep half their own colour under the wash, so the 3D chart and the 2D chart (and
         // each course's coloured Toybox island) read as one map; the grid, the ink and the burnt edge stay full.
-        vec3 chart = mix(c, mix(land, water, sea), 0.55);
+        // Fix pass 7 (Impeccable A r10): at 0.55 the chart read as a teal sea under a grey wash; the paper carries 72% now.
+        vec3 chart = mix(c, mix(land, water, sea), 0.72);
         // The grid, thin ink lines on the 6 x 4 cells.
         vec2 cells = vec2(${CHART_GRID.columns.toFixed(1)}, ${CHART_GRID.rows.toFixed(1)});
         vec2 toLine = abs(fract(vUv * cells + 0.5) - 0.5) / cells * resolution;
         // The lines belong to the chart's north-up frame: they go (with their letters) while the map is turned.
         float line = 1.0 - smoothstep(0.4, 1.4, min(toLine.x, toLine.y));
-        chart = mix(chart, vec3(0.42, 0.3, 0.2), line * 0.28 * grid);
+        vec3 gridInk = vec3(0.45, 0.28, 0.14);
+        chart = mix(chart, gridInk, line * 0.4 * grid);
         chart = mix(chart, vec3(0.24, 0.16, 0.1), ink * 0.85);
         // A burnt, uneven edge.
         vec2 d = vUv - 0.5; float edge = smoothstep(0.78, 0.38, length(d * vec2(1.0, 1.15)) + 0.09 * fbm(vUv * 6.0));
