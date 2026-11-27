@@ -1,0 +1,184 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:240:1 › Part 2 fix list: whole Knight art, readable dark cards, phone lobby and phone map fit the first screen
+[desktop] › tests\ck-student-gate.spec.ts:240:1 › Part 2 fix list: whole Knight art, readable dark cards, phone lobby and phone map fit the first screen
+dark contrast 1440 en {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+dark contrast 1440 th {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+dark contrast 390 en {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+dark contrast 390 th {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+[WebServer] 7:29:11 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 7:29:22 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+  1) [desktop] › tests\ck-student-gate.spec.ts:240:1 › Part 2 fix list: whole Knight art, readable dark cards, phone lobby and phone map fit the first screen 
+
+    Error: 1440x900 en lite /learn/courses: Pong stands on the island picture
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      316 |         return pong.left < s.right && s.left < pong.right && pong.top < s.bottom && s.top < pong.bottom;
+      317 |       });
+    > 318 |       expect.soft(wideMeets, `1440x900 ${lang} lite /learn/courses: Pong stands on the island picture`).toBe(false);
+          |                                                                                                         ^
+      319 |     }
+      320 |     // 3 and 4: the phone pages, EN and TH, default look and Lite.
+      321 |     for (const lite of [false, true]) for (const lang of ['en', 'th'] as const) for (const [w, h] of [[390, 844], [375, 812]] as const) {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:318:105
+
+    Error: 1440x900 th lite /learn/courses: Pong stands on the island picture
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      316 |         return pong.left < s.right && s.left < pong.right && pong.top < s.bottom && s.top < pong.bottom;
+      317 |       });
+    > 318 |       expect.soft(wideMeets, `1440x900 ${lang} lite /learn/courses: Pong stands on the island picture`).toBe(false);
+          |                                                                                                         ^
+      319 |     }
+      320 |     // 3 and 4: the phone pages, EN and TH, default look and Lite.
+      321 |     for (const lite of [false, true]) for (const lang of ['en', 'th'] as const) for (const [w, h] of [[390, 844], [375, 812]] as const) {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:318:105
+
+    Error: 390x844 en /learn/courses: Pong stands on the island picture
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      359 |       if (map.count === 1) expect.soft(map.offCentre, `${tag} /learn/courses: one course's island off the map's centre (share of width)`).toBeLessThanOrEqual(0.04);
+      360 |       expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
+    > 361 |       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+          |                                                                                                 ^
+      362 |       expect.soft(map.nextHeight, `${tag} /learn/courses: Next lesson on one line`).toBeLessThanOrEqual(52);
+      363 |       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
+      364 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:361:97
+
+    Error: 375x812 en /learn/courses: Pong stands on the island picture
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      359 |       if (map.count === 1) expect.soft(map.offCentre, `${tag} /learn/courses: one course's island off the map's centre (share of width)`).toBeLessThanOrEqual(0.04);
+      360 |       expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
+    > 361 |       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+          |                                                                                                 ^
+      362 |       expect.soft(map.nextHeight, `${tag} /learn/courses: Next lesson on one line`).toBeLessThanOrEqual(52);
+      363 |       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
+      364 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:361:97
+
+    Error: 390x844 th /learn/courses: Pong stands on the island picture
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      359 |       if (map.count === 1) expect.soft(map.offCentre, `${tag} /learn/courses: one course's island off the map's centre (share of width)`).toBeLessThanOrEqual(0.04);
+      360 |       expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
+    > 361 |       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+          |                                                                                                 ^
+      362 |       expect.soft(map.nextHeight, `${tag} /learn/courses: Next lesson on one line`).toBeLessThanOrEqual(52);
+      363 |       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
+      364 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:361:97
+
+    Error: 375x812 th /learn/courses: Pong stands on the island picture
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      359 |       if (map.count === 1) expect.soft(map.offCentre, `${tag} /learn/courses: one course's island off the map's centre (share of width)`).toBeLessThanOrEqual(0.04);
+      360 |       expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
+    > 361 |       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+          |                                                                                                 ^
+      362 |       expect.soft(map.nextHeight, `${tag} /learn/courses: Next lesson on one line`).toBeLessThanOrEqual(52);
+      363 |       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
+      364 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:361:97
+
+    Error: 375x812 th /learn/courses: Next lesson on one line
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 52
+    Received:    66
+
+      360 |       expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
+      361 |       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+    > 362 |       expect.soft(map.nextHeight, `${tag} /learn/courses: Next lesson on one line`).toBeLessThanOrEqual(52);
+          |                                                                                     ^
+      363 |       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
+      364 |     }
+      365 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:362:85
+
+    Error: 390x844 en lite /learn/courses: Pong stands on the island picture
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      359 |       if (map.count === 1) expect.soft(map.offCentre, `${tag} /learn/courses: one course's island off the map's centre (share of width)`).toBeLessThanOrEqual(0.04);
+      360 |       expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
+    > 361 |       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+          |                                                                                                 ^
+      362 |       expect.soft(map.nextHeight, `${tag} /learn/courses: Next lesson on one line`).toBeLessThanOrEqual(52);
+      363 |       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
+      364 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:361:97
+
+    Error: 390x844 th lite /learn/courses: Pong stands on the island picture
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      359 |       if (map.count === 1) expect.soft(map.offCentre, `${tag} /learn/courses: one course's island off the map's centre (share of width)`).toBeLessThanOrEqual(0.04);
+      360 |       expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
+    > 361 |       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+          |                                                                                                 ^
+      362 |       expect.soft(map.nextHeight, `${tag} /learn/courses: Next lesson on one line`).toBeLessThanOrEqual(52);
+      363 |       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
+      364 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:361:97
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-9a1ce-ne-map-fit-the-first-screen-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\platform\ck-student-gate-Part-2-fix-9a1ce-ne-map-fit-the-first-screen-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-9a1ce-ne-map-fit-the-first-screen-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\platform\ck-student-gate-Part-2-fix-9a1ce-ne-map-fit-the-first-screen-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:240:1 › Part 2 fix list: whole Knight art, readable dark cards, phone lobby and phone map fit the first screen 

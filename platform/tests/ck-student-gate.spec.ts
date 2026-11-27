@@ -306,6 +306,17 @@ test('Part 2 fix list: whole Knight art, readable dark cards, phone lobby and ph
       for (const [part, value] of Object.entries(ratios)) if (part !== 'theme' && value !== null) expect.soft(value as number, `${w} ${lang} dark: ${part} contrast`).toBeGreaterThanOrEqual(4.5);
     }
     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+    // 4 on a wide Lite map too: Pong on the water beside the lone island, not on its base.
+    for (const lang of ['en', 'th'] as const) {
+      await page.setViewportSize({ width: 1440, height: 900 }); await setPrefs(lang, true); await settle('/learn/courses');
+      const wideMeets = await page.evaluate(() => {
+        const isle = document.querySelector('.course-sea-island')?.getBoundingClientRect(), pong = document.querySelector('.kit-map-here-pill')?.getBoundingClientRect();
+        if (!isle || !pong) return null;
+        const s = { left: isle.left + isle.width * .03 - 8, right: isle.right - isle.width * .03 + 8, top: isle.top + isle.height * .03 - 8, bottom: isle.bottom - isle.height * .03 + 8 };
+        return pong.left < s.right && s.left < pong.right && pong.top < s.bottom && s.top < pong.bottom;
+      });
+      expect.soft(wideMeets, `1440x900 ${lang} lite /learn/courses: Pong stands on the island picture`).toBe(false);
+    }
     // 3 and 4: the phone pages, EN and TH, default look and Lite.
     for (const lite of [false, true]) for (const lang of ['en', 'th'] as const) for (const [w, h] of [[390, 844], [375, 812]] as const) {
       if (lite && w !== 390) continue;
@@ -337,17 +348,18 @@ test('Part 2 fix list: whole Knight art, readable dark cards, phone lobby and ph
         const nav = document.querySelector('.app-navigation')!.getBoundingClientRect();
         const next = document.querySelector('.course-sea-next')?.getBoundingClientRect() ?? null;
         const isle = islands[0];
-        // The picture's visible island sits in its middle 72% (transparent padding around it).
+        // The Knight island picture fills 97% of its square (bca20099 recut): measure from 3% in.
         // Pong keeps at least 8 px of water from it, so the marker never reads as sitting on the island's edge.
-        const solid = isle && { left: isle.left + isle.width * .14 - 8, right: isle.right - isle.width * .14 + 8, top: isle.top + isle.height * .14 - 8, bottom: isle.bottom - isle.height * .14 + 8 };
+        const solid = isle && { left: isle.left + isle.width * .03 - 8, right: isle.right - isle.width * .03 + 8, top: isle.top + isle.height * .03 - 8, bottom: isle.bottom - isle.height * .03 + 8 };
         const meets = !!pong && !!solid && pong.left < solid.right && solid.left < pong.right && pong.top < solid.bottom && solid.top < pong.bottom;
         return { count: islands.length, offCentre: isle ? Math.abs((isle.left + isle.right) / 2 - (stage.left + stage.right) / 2) / stage.width : 1,
-          pongOnIsland: meets, pong: !!pong, nextBottom: next?.bottom ?? 9999, navTop: nav.top };
+          pongOnIsland: meets, pong: !!pong, nextBottom: next?.bottom ?? 9999, nextHeight: next?.height ?? 0, navTop: nav.top };
       });
       if (process.env.CK_FIXSHOT) await page.screenshot({ path: `${process.env.CK_FIXSHOT}/courses-${tag.replace(/ /g, '-')}.png` });
       if (map.count === 1) expect.soft(map.offCentre, `${tag} /learn/courses: one course's island off the map's centre (share of width)`).toBeLessThanOrEqual(0.04);
       expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+      expect.soft(map.nextHeight, `${tag} /learn/courses: Next lesson on one line`).toBeLessThanOrEqual(52);
       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
     }
   } finally { learner.remove(); }

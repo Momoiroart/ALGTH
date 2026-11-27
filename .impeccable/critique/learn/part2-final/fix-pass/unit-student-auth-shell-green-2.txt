@@ -1,0 +1,15 @@
+npm notice run @algorithmics/web@0.0.0 npx
+npm notice run vitest run src/features/student src/features/auth src/features/shell
+
+ RUN  v5.0.2 C:/prototype1/.worktrees/relief-tester/platform/apps/web
+
+
+ Test Files  120 passed (120)
+      Tests  1296 passed (1296)
+   Start at  19:58:28
+   Duration  57.74s (transform 42%, import 29%, environment 16%, tests 13%, worker 1%)
+
+  Transform  transforming modules took 122.95s · 42% of tracked time, re-done on every run
+             persist transforms across runs with fsModuleCache: true
+             learn more: https://vitest.dev/guide/improving-performance#caching-between-reruns
+

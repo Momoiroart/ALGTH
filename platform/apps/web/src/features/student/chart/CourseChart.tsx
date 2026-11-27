@@ -161,11 +161,13 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
   // trail lands on the neighbour's sign (the flat 1920 map put "Pong is here" over sign 3).
   // On a tall map (two columns of islands) Pong stands on the island's outer half: the neighbours' signs lean in towards the
   // middle, and the phone map put Pong against sign 5. (On a wide map the kit's pill shows its face only if it meets a sign.)
-  const stood = (fallback || !ready) && current >= 0 ? herePoint(flat, current, { island, height: box.height }) : undefined;
-  // One course alone in the middle (Part 2 fix 4): Pong waits on the water to its left, clear of the island's edge (its
-  // visible half-width is .36 of the picture, the pill about 24 px), instead of pressing against it.
+  // One course alone in the middle (Part 2 fix 4): Pong waits on the water to its left, level with the island and clear of
+  // its edge (the recut picture fills 97% of its square; the pill is about 48 px wide), on a wide map as on a tall one.
   const alone = units.length === 1;
-  const outward = stood && aspect < 1.3 && box.width ? (alone ? -(island * .36 + 40) : Math.sign(stood.x - 50) * island * .2) / box.width * 100 : 0;
+  const stood = (fallback || !ready) && current >= 0
+    ? alone ? flat[current] : herePoint(flat, current, { island, height: box.height }) : undefined;
+  const outward = !stood || !box.width ? 0 : alone ? -(island * .5 + 44) / box.width * 100
+    : aspect < 1.3 ? Math.sign(stood.x - 50) * island * .2 / box.width * 100 : 0;
   const here = stood && { x: Math.min(94, Math.max(6, stood.x + outward)), y: stood.y };
   const spots = units.map((unit, index) => ({ unit, at: signAt(unit, index) }));
   // The HKICO courses share one sand island with a full row of destinations. Seed the outer signs with outward leans;
@@ -220,7 +222,7 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
       <MapTrail points={flat} walked={walked} aspect={aspect}/>
       {units.map((unit, index) => <img key={unit.id} className="course-sea-island" data-state={courseState(unit)} src={coursePicture(unit, slugOf(unit.id))} alt=""
         width={256} height={256} draggable={false} style={{ left: `${flat[index]!.x}%`, top: `${flat[index]!.y}%`, width: `${island}px` }}/>)}
-      {here && <YouAreHere x={here.x} y={here.y} label={t.pongHere} compact={compact} keep={keep} picture={<img src={PONG_PORTRAIT} alt="" width={40} height={40}/>}/>}
+      {here && <YouAreHere x={here.x} y={here.y} label={t.pongHere} compact={compact || alone} keep={keep} picture={<img src={PONG_PORTRAIT} alt="" width={40} height={40}/>}/>}
     </div>}
     {showSigns && spots.map(({ unit, at }, index) => {
       if (!at) return null;

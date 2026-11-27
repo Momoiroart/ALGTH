@@ -25,7 +25,7 @@
    lesson, then Set sail) and the map frame keeps both above the bottom bar on open. */
 @media (max-width: 720px) {
   .course-sea .kit-map-bar-actions { flex-direction: row; flex-wrap: nowrap; }
-  .course-sea .kit-map-bar-actions > * { flex: 1 1 0; min-width: 0; padding-inline: 12px; }
+  .course-sea .kit-map-bar-actions > * { flex: 1 1 auto; min-width: 0; padding-inline: 10px; gap: 6px; white-space: nowrap; }
 }
 
 /* Under each course card: straight to its modules, without the voyage (a keyboard, a screen reader, a hurry). */
