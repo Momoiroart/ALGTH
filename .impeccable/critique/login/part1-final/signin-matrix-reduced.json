@@ -1,0 +1,58 @@
+[
+  {
+    "label": "student-en-reduced",
+    "door": "student",
+    "locale": "en",
+    "mode": "reduced",
+    "account": "demo.student.ready",
+    "stillSrc": "/assets/garden-BSzZKEHz.webp",
+    "stopMs": 1918,
+    "station": "2",
+    "sheet": "A little stop with Tumtum Moon Garden",
+    "landed": "/learn",
+    "afterReload": "/learn",
+    "pass": true
+  },
+  {
+    "label": "student-th-reduced",
+    "door": "student",
+    "locale": "th",
+    "mode": "reduced",
+    "account": "demo.student.ready",
+    "stillSrc": "/assets/garden-BSzZKEHz.webp",
+    "stopMs": 993,
+    "station": "2",
+    "sheet": "แวะพักกับเพื่อน ตั้มตั้ม สวนพระจันทร์",
+    "landed": "/learn",
+    "afterReload": "/learn",
+    "pass": true
+  },
+  {
+    "label": "adult-en-reduced",
+    "door": "adult",
+    "locale": "en",
+    "mode": "reduced",
+    "account": "demo.admin.a@…",
+    "stillSrc": "/assets/fog-B5HU2S6u.webp",
+    "stopMs": 994,
+    "station": "4",
+    "sheet": "A little stop with Mok Mok’s fog",
+    "landed": "/admin/today",
+    "afterReload": "/admin/today",
+    "pass": true
+  },
+  {
+    "label": "adult-th-reduced",
+    "door": "adult",
+    "locale": "th",
+    "mode": "reduced",
+    "account": "demo.parent.a@…",
+    "stillSrc": "/assets/fog-B5HU2S6u.webp",
+    "stopMs": 692,
+    "station": "4",
+    "sheet": "แวะพักกับเพื่อน หมอก อ่าวหมอก",
+    "landed": "/family",
+    "afterReload": "/family",
+    "pass": true
+  }
+]

@@ -176,7 +176,7 @@
 /* The pause switch keeps a readable label on tablets and phones (the small journey-bottom size is for the map controls). */
 .journey-bottom .kit-pause{font-size:var(--type-body)}
 /* Phone sign-in first view: Sign in sits in view at 375x812 without scrolling (screen check 1). A shorter island strip that keeps only the place name, no intro line, tighter spacing. */
-@media(max-width:639px){.boat-journey[data-live-login]{--signin-scene-height:clamp(120px,17dvh,240px)}.boat-journey[data-live-login] .journey-login-place{top:8px;left:12px;padding:4px 10px}.boat-journey[data-live-login] .journey-login-place span,.boat-journey[data-live-login] .journey-login-place small{display:none}.boat-journey[data-panel=login] .journey-sheet .auth-card{padding-top:4px}.boat-journey[data-panel=login] .auth-card h1{margin:6px 0 4px}.boat-journey[data-panel=login] .auth-card>h1+p{display:none}.boat-journey[data-panel=login] .auth-kind{margin:12px 0 10px}.boat-journey[data-panel=login] .auth-card form{gap:6px}.boat-journey[data-panel=login] .journey-signin-island-compact{height:84px;margin:10px auto 0}}
+@media(max-width:639px){.boat-journey[data-live-login]{--signin-scene-height:clamp(104px,14dvh,200px)}.boat-journey[data-live-login] .journey-login-place{top:8px;left:12px;padding:4px 10px}.boat-journey[data-live-login] .journey-login-place span,.boat-journey[data-live-login] .journey-login-place small{display:none}.boat-journey[data-panel=login] .journey-sheet .auth-card{padding-top:4px}.boat-journey[data-panel=login] .auth-card h1{margin:6px 0 4px}.boat-journey[data-panel=login] .auth-card>h1+p{display:none}.boat-journey[data-panel=login] .auth-kind{margin:12px 0 10px}.boat-journey[data-panel=login] .auth-card form{gap:6px}.boat-journey[data-panel=login] .journey-signin-island-compact{height:84px;margin:10px auto 0}}
 /* Gate S fixes (Relief 13 Nov 23:50). The kit IslandSceneFrame fills the stage behind every panel (#3). */
 .journey-scene{position:absolute;inset:0}
 /* #14: on the sign-in page the logo and the language select are 48 px learner targets. */
@@ -218,9 +218,12 @@
 /* Phones (gate S #1/#2 at 375): Back stays on one line; Pause keeps its word (re-gate #3) and the bar wraps to a second
    row only if Thai needs it; the Student pill takes its own width so the adult pill wraps once. */
 @media(max-width:639px){
- .journey-sheet-bar{flex-wrap:wrap}
- .journey-sheet-bar .journey-close{white-space:nowrap}
- .journey-sheet-bar .kit-pause{padding-inline:12px}
+ /* 27 Nov: Back and Pause fit one row at 375 in Thai and English (tighter padding and gaps, same 48px targets and
+    visible words); the wrap stays only as a fallback for larger text settings. */
+ .boat-journey[data-panel=login] .journey-sheet{padding-inline:16px}
+ .journey-sheet-bar{flex-wrap:wrap;gap:6px}
+ .journey-sheet-bar .journey-close{white-space:nowrap;padding-inline:8px;gap:6px}
+ .journey-sheet-bar .kit-pause{padding-inline:8px;gap:6px}
  .journey-sheet .auth-kind .kit-doors-row{grid-template-columns:auto minmax(0,1fr);gap:8px}
  .journey-sheet .auth-kind .kit-door{padding:8px 12px}
 }
@@ -242,3 +245,6 @@
 .journey-world-ui:has(.journey-board) .journey-still[data-loading]{bottom:var(--journey-board-space,310px);justify-content:center}
 .journey-still[data-loading]>.journey-still-picture{min-height:0;flex-shrink:1}
 .journey-still[data-loading] .kit-orbital{flex-shrink:0}
+/* 2K PCs at 100% scale (Owner 19 Nov: 2560x1440 is gated): the 460px form read small in the wide sheet. Scale the
+   whole sheet, words and targets together; the 1920 CSS-px TV layout is unchanged. */
+@media(min-width:2200px){.boat-journey[data-panel=login] .journey-sheet>*{zoom:1.3}}

@@ -145,6 +145,47 @@ test('dark live sign-in keeps the place name readable over the bright scene', as
   expect(onPanel || lum(ink) < .2, `place ink ${ink} on ${panel}`).toBe(true);
 });
 
+// Rule 12 check 1: the main button is in view without scrolling at 375x812 (and the product phone 390x844),
+// through both doors, in Thai and English. Found 27 Nov: English adult door at 375 put Sign in 15 px below the fold.
+test('phone sign-in keeps the Sign in button on the first screen for both doors', async ({browser}) => {
+  test.skip(test.info().project.name !== 'desktop');
+  for (const [width, height] of [[375, 812], [390, 844]]) for (const lang of ['en', 'th']) for (const door of ['student', 'adult']) {
+    const context = await browser.newContext({ viewport: { width, height }, isMobile: true, hasTouch: true });
+    await context.addInitScript(l => localStorage.setItem('algorithmics.language', l), lang);
+    const page = await context.newPage();
+    await page.route('**/*', r => /\/(auth|rest|functions|storage)\/v1\//.test(r.request().url()) ? r.abort() : r.continue());
+    await page.goto(base + '/login');
+    const board = page.locator('.journey-board .journey-primary'); if (await board.isVisible()) await board.click();
+    await page.locator(door === 'student' ? '[data-journey-sign-in]' : '.journey-doors .journey-door:not([data-journey-sign-in])').click();
+    await expect(page.locator('#login-identifier')).toBeVisible();
+    const box = await page.locator('form .auth-primary').boundingBox();
+    expect(box!.y + box!.height, `${width}x${height} ${lang} ${door}: Sign in bottom within the first screen`).toBeLessThanOrEqual(height);
+    // Back and Pause share one row (27 Nov gate: a stacked bar pushed the form down and scored under 90).
+    const [back, pause] = await page.locator('.journey-sheet-bar > *').evaluateAll(list => list.map(e => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, height: r.height }; }));
+    expect(Math.abs(back.top - pause.top), `${width}x${height} ${lang}: Back and Pause on one row`).toBeLessThan(4);
+    expect(Math.min(back.height, pause.height), `${width} ${lang}: bar buttons keep 48px targets`).toBeGreaterThanOrEqual(48);
+    await context.close();
+  }
+});
+
+// 27 Nov gate: at 2560x1440 (Owner's 2K PC, 100% scale) the 460px form floated small in a wide empty panel (scored 89).
+test('2K sign-in sheet scales the form up so it is not lost in the panel', async ({browser}) => {
+  test.skip(test.info().project.name !== 'desktop');
+  const context = await browser.newContext({ viewport: { width: 2560, height: 1440 } });
+  const page = await context.newPage();
+  await page.route('**/*', r => /\/(auth|rest|functions|storage)\/v1\//.test(r.request().url()) ? r.abort() : r.continue());
+  await page.goto(base + '/login');
+  const board = page.locator('.journey-board .journey-primary'); if (await board.isVisible()) await board.click();
+  await page.locator('[data-journey-sign-in]').click();
+  await expect(page.locator('#login-identifier')).toBeVisible();
+  const card = await page.locator('.journey-sheet .auth-card').boundingBox();
+  const primary = await page.locator('form .auth-primary').boundingBox();
+  expect(card!.width, 'form width at 2K').toBeGreaterThanOrEqual(560);
+  expect(primary!.height, 'Sign in height at 2K').toBeGreaterThanOrEqual(58);
+  expect(primary!.y + primary!.height, 'Sign in still on the first screen').toBeLessThanOrEqual(1440);
+  await context.close();
+});
+
 test('phone landing keeps both doors in one row so the island is not squeezed', async ({page}) => {
   test.skip(test.info().project.name !== 'desktop');
   for (const lang of ['th', 'en']) {
