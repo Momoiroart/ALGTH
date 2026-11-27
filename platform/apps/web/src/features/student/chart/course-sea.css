@@ -68,3 +68,7 @@
 /* One course (fix pass 3): the bar's Open course is the direct link; the voyage button it replaces is hidden. */
 .course-sea[data-single] .kit-map-bar-actions > button.kit-map-go { display: none; }
 .course-sea[data-single] .course-sea-direct { text-decoration: none; }
+/* Fix pass 3: the map's camera arrows read in both themes (dark showed a cream box with light arrows, 1.08:1). */
+.course-sea .voyage-camera-controls { background: var(--color-surface); border: 1px solid var(--color-input-border); }
+.course-sea .voyage-camera-controls button { color: var(--color-ink); }
+.course-sea .voyage-camera-controls button:hover { background: var(--color-primary-soft); }

@@ -493,8 +493,10 @@ test('Part 2 fix pass 3: one chart in every mode, compass clear, one listing, pl
   const HARD = /island motion|Switch to Rotate|Hard step|Hardest|ยากสุด|ขั้นที่ยาก|8 questions|8 ข้อ|หยุดภาพเคลื่อนไหวของเกาะ/i;
   try {
     await signIn(page, learner.username, 'en');
-    for (const lite of [false, true]) for (const [w, h] of [[1440, 900], [1366, 768], [768, 1024], [390, 844]] as const) for (const lang of ['en', 'th'] as const) {
+    for (const theme of ['light', 'dark'] as const) for (const lite of [false, true]) for (const [w, h] of [[1440, 900], [1366, 768], [768, 1024], [390, 844]] as const) for (const lang of ['en', 'th'] as const) {
       if (lite && w !== 1440 && w !== 390) continue;
+      if (theme === 'dark' && (lite || lang === 'th')) continue;
+      runLocalSql(`update public.student_profiles set theme_mode='${theme}' where user_id='${learner.id}';`);
       const tag = `${w} ${lang}${lite ? ' lite' : ''}`;
       await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, lite); await settle('/learn/courses');
       const map = await page.evaluate(() => {
@@ -514,6 +516,16 @@ test('Part 2 fix pass 3: one chart in every mode, compass clear, one listing, pl
       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      // The camera arrows keep 3:1 against their own box in light and dark (r7: a blank white box in dark).
+      const arrows = await page.evaluate(() => {
+        const box = document.querySelector('.course-sea .voyage-camera-controls'), btn = box?.querySelector('button svg');
+        if (!box || !btn) return 99;
+        const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number);
+        const lum = (c: number[]) => [c[0]!, c[1]!, c[2]!].map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((t, v, i) => t + v * [.2126, .7152, .0722][i]!, 0);
+        const a = lum(rgb(getComputedStyle(btn).color)), b = lum(rgb(getComputedStyle(box).backgroundColor));
+        return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+      });
+      expect.soft(arrows, `${tag} ${theme}: map arrows against their box`).toBeGreaterThanOrEqual(3);
       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
       await settle('/learn');
       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,

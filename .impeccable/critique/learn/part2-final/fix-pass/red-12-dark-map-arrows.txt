@@ -1,0 +1,117 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:481:1 › Part 2 fix pass 3: one chart in every mode, compass clear, one listing, plain words, body-size pill
+[WebServer] 1:26:32 AM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 1:26:33 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:26:47 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:26:48 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:27:06 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:27:27 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:27:43 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:27:58 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:29:30 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:29:44 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:29:57 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+  1) [desktop] › tests\ck-student-gate.spec.ts:481:1 › Part 2 fix pass 3: one chart in every mode, compass clear, one listing, plain words, body-size pill 
+
+    Error: 1440 en dark: map arrows against their box
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    1.0777254327993104
+
+      526 |         return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+      527 |       });
+    > 528 |       expect.soft(arrows, `${tag} ${theme}: map arrows against their box`).toBeGreaterThanOrEqual(3);
+          |                                                                            ^
+      529 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      530 |       await settle('/learn');
+      531 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:528:76
+
+    Error: 1366 en dark: map arrows against their box
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    1.0777254327993104
+
+      526 |         return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+      527 |       });
+    > 528 |       expect.soft(arrows, `${tag} ${theme}: map arrows against their box`).toBeGreaterThanOrEqual(3);
+          |                                                                            ^
+      529 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      530 |       await settle('/learn');
+      531 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:528:76
+
+    Error: 768 en dark: map arrows against their box
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    1.0777254327993104
+
+      526 |         return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+      527 |       });
+    > 528 |       expect.soft(arrows, `${tag} ${theme}: map arrows against their box`).toBeGreaterThanOrEqual(3);
+          |                                                                            ^
+      529 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      530 |       await settle('/learn');
+      531 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:528:76
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-63ffa--plain-words-body-size-pill-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\platform\ck-student-gate-Part-2-fix-63ffa--plain-words-body-size-pill-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-63ffa--plain-words-body-size-pill-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\platform\ck-student-gate-Part-2-fix-63ffa--plain-words-body-size-pill-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:481:1 › Part 2 fix pass 3: one chart in every mode, compass clear, one listing, plain words, body-size pill 
