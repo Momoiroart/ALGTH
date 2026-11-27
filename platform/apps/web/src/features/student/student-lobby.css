@@ -35,7 +35,7 @@ html[data-motion="calm"] .student-home > .student-lobby {
   border-radius: 28px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  box-shadow: 0 4px 16px rgba(35, 20, 56, 0.04);
+  box-shadow: 0 4px 16px color-mix(in oklab, var(--color-ink) 4%, transparent);
 }
 
 .lobby-hud-explorer {
@@ -54,7 +54,7 @@ html[data-motion="calm"] .student-home > .student-lobby {
   border: 3px solid var(--island-train-ink);
   background: var(--color-primary-soft);
   flex-shrink: 0;
-  box-shadow: 0 2px 8px rgba(184, 134, 11, 0.2);
+  box-shadow: 0 2px 8px color-mix(in oklab, var(--island-train-ink) 20%, transparent);
 }
 
 /* The tiles' frame, not the HUD, is the query container: a container contains layout, and the side quests button in
@@ -225,7 +225,7 @@ html[data-motion="calm"] .student-home > .student-lobby {
   border-radius: 28px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
-  box-shadow: 0 4px 16px rgba(35, 20, 56, 0.03);
+  box-shadow: 0 4px 16px color-mix(in oklab, var(--color-ink) 3%, transparent);
 }
 
 .voyage-chain {
@@ -283,7 +283,7 @@ html[data-motion="calm"] .student-home > .student-lobby {
   background: var(--color-primary-soft);
   border: 3px solid var(--color-primary);
   color: var(--color-primary);
-  box-shadow: 0 0 0 4px rgba(106, 68, 194, 0.15);
+  box-shadow: 0 0 0 4px color-mix(in oklab, var(--color-primary) 15%, transparent);
   transform: scale(1.08);
 }
 
@@ -423,7 +423,7 @@ html[data-motion="calm"] .student-home > .student-lobby {
   padding: 8px 14px 8px 8px;
   border-radius: 18px;
   background: color-mix(in srgb, var(--color-surface) 92%, transparent);
-  box-shadow: 0 6px 18px rgba(35, 20, 56, 0.14);
+  box-shadow: 0 6px 18px color-mix(in oklab, var(--color-ink) 14%, transparent);
   color: var(--color-ink);
   font-weight: 700;
   line-height: 1.45;
@@ -441,7 +441,7 @@ html[data-motion="calm"] .student-home > .student-lobby {
   /* Dark gold: 5.8:1 on the cream badge (var(--island-train-ink) was 3:1). */
   color: var(--island-train-ink);
   background: var(--color-tag);
-  border: 1px solid rgba(184, 134, 11, 0.3);
+  border: 1px solid color-mix(in oklab, var(--island-train-ink) 30%, transparent);
   padding: 4px 12px;
   border-radius: 12px;
 }
@@ -458,7 +458,7 @@ html[data-motion="calm"] .student-home > .student-lobby {
   background: var(--color-surface);
   border: 2px solid var(--island-train-ink);
   border-radius: 24px;
-  box-shadow: 0 12px 32px rgba(35, 20, 56, 0.12), 0 2px 8px rgba(184, 134, 11, 0.15);
+  box-shadow: 0 12px 32px color-mix(in oklab, var(--color-ink) 12%, transparent), 0 2px 8px color-mix(in oklab, var(--island-train-ink) 15%, transparent);
   backdrop-filter: blur(12px);
   z-index: 10;
   padding: 20px 24px 22px;
@@ -478,7 +478,7 @@ html[data-motion="calm"] .student-home > .student-lobby {
   color: var(--surface);
   font-size: 0.875rem;
   font-weight: 800;
-  box-shadow: 0 2px 8px rgba(184, 134, 11, 0.3);
+  box-shadow: 0 2px 8px color-mix(in oklab, var(--island-train-ink) 30%, transparent);
 }
 
 .quest-scroll-body {
@@ -516,7 +516,7 @@ html[data-motion="calm"] .student-home > .student-lobby {
   padding: 3px 10px;
   border-radius: 12px;
   background: var(--color-tag);
-  border: 1px solid rgba(245, 158, 11, 0.4);
+  border: 1px solid color-mix(in oklab, var(--island-train) 40%, transparent);
   color: var(--island-train-ink);
   font-size: var(--type-small);
   font-weight: 800;
@@ -554,14 +554,14 @@ html[data-motion="calm"] .student-home > .student-lobby {
   text-decoration: none;
   font-weight: 800;
   font-size: 1.05rem;
-  box-shadow: 0 4px 14px rgba(106, 68, 194, 0.35);
+  box-shadow: 0 4px 14px color-mix(in oklab, var(--color-primary) 35%, transparent);
   transition: all 0.15s ease;
 }
 
 .quest-continue-btn:hover {
   background: color-mix(in oklab, var(--color-primary) 86%, var(--color-ink));
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(106, 68, 194, 0.45);
+  box-shadow: 0 6px 20px color-mix(in oklab, var(--color-primary) 45%, transparent);
 }
 
 /* --------------------------------------------------------------------------
@@ -587,14 +587,14 @@ html[data-motion="calm"] .student-home > .student-lobby {
   font-size: 1rem;
   line-height: 1.4;
   cursor: pointer;
-  box-shadow: 0 6px 20px rgba(106, 68, 194, 0.2);
+  box-shadow: 0 6px 20px color-mix(in oklab, var(--color-primary) 20%, transparent);
   z-index: 40;
   transition: transform 0.2s var(--ease-out, cubic-bezier(0.16, 1, 0.3, 1)), box-shadow 0.2s ease;
 }
 
 .side-quest-toggle:hover {
   transform: translateY(-2px) scale(1.02);
-  box-shadow: 0 8px 24px rgba(106, 68, 194, 0.3);
+  box-shadow: 0 8px 24px color-mix(in oklab, var(--color-primary) 30%, transparent);
 }
 
 .side-quest-toggle-icon {
@@ -622,7 +622,7 @@ html[data-motion="calm"] .student-home > .student-lobby {
 .side-quest-scrim {
   position: fixed;
   inset: 0;
-  background: rgba(23, 21, 31, 0.4);
+  background: color-mix(in oklab, var(--color-ink) 40%, transparent);
   backdrop-filter: blur(4px);
   z-index: 45;
   animation: scrim-fade-in 0.2s ease-out;
@@ -642,7 +642,7 @@ html[data-motion="calm"] .student-home > .student-lobby {
   max-width: 90vw;
   background: var(--color-surface);
   border-left: 2px solid var(--color-border);
-  box-shadow: -10px 0 36px rgba(35, 20, 56, 0.16);
+  box-shadow: -10px 0 36px color-mix(in oklab, var(--color-ink) 16%, transparent);
   z-index: 50;
   display: flex;
   flex-direction: column;
@@ -983,7 +983,7 @@ html[data-motion="calm"] .student-home > .student-lobby {
   min-height: 48px;
   color: inherit;
   text-decoration: none;
-  border-bottom: 2px dotted var(--color-border);
+  border-bottom: 0;
 }
 
 .voyage-caption-link:hover {
@@ -1226,4 +1226,17 @@ html[data-lite] .lobby-stage .module-story-world[data-still='knight'] .module-st
 
 html[data-lite] .lobby-stage .module-story-world[data-still='knight'] .module-story-illustration {
   background: var(--ink);
+}
+
+/* Fix pass 6 (Impeccable A r10): on a wide screen the stage stops at 520 px and the next lesson stands beside the
+   lantern, not pinned far right; the art sits a little left of centre so the pair reads as one group. */
+@media (min-width: 901px) {
+  .lobby-stage .module-story-world[data-still='knight'] { --story-scene-height: clamp(300px, calc(100dvh - 500px), 520px); }
+  .lobby-stage:has(> .module-story-world[data-still='knight']) > .lobby-primary-quest { right: auto; left: calc(50% + 40px); bottom: 50%; transform: translateY(50%); }
+  .lobby-stage:has(> .module-story-world[data-still='knight']) > .lobby-primary-quest:hover { transform: translateY(calc(50% - 2px)); }
+  .lobby-stage .module-story-world[data-still='knight'] .module-story-illustration > img:not(.module-story-backdrop) { left: 34%; transform: translateX(-50%); }
+}
+/* A tablet greeting keeps one line beside the avatar and Side quests. */
+@media (min-width: 640px) and (max-width: 900px) {
+  .lobby-hud-explorer .lobby-greeting { flex: 1 1 auto; min-width: 0; font-size: 1.5rem; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 }

@@ -1,0 +1,4 @@
+     × no hard-coded English aria-label and no second banner landmark 7ms
+     × no raw rgba() colour in student-lobby.css 4ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 26 passed (28)

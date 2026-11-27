@@ -1,0 +1,565 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:643:1 › Part 2 fix pass 6: tools in the map, phone instruction, wide lobby composition, one-line greeting
+[WebServer] 4:08:37 AM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 4:09:02 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 4:09:02 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 4:09:17 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 4:09:30 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 4:09:30 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 4:09:30 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 4:09:44 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 4:09:58 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 4:09:59 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 4:10:11 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+  1) [desktop] › tests\ck-student-gate.spec.ts:643:1 › Part 2 fix pass 6: tools in the map, phone instruction, wide lobby composition, one-line greeting 
+
+    Error: 2560 en: camera tools inside the map
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      662 |           hint: !!hr && hr.width > 0 && hr.height > 0 };
+      663 |       });
+    > 664 |       if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+          |                                                                                            ^
+      665 |       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+      666 |       await settle('/learn');
+      667 |       const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:664:92
+
+    Error: 2560 en: next-lesson card far from the art (px between)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 220
+    Received:    430
+
+      672 |         return { gap: card && art ? Math.round(card.left - art.right) : 0, stageH: stage?.height ?? 0, lines, dotted: !!st && /dotted|dashed/.test(st.borderBottomStyle) };
+      673 |       });
+    > 674 |       if (w > 900) expect.soft(lobby.gap, `${tag}: next-lesson card far from the art (px between)`).toBeLessThanOrEqual(220);
+          |                                                                                                     ^
+      675 |       if (w > 900) expect.soft(lobby.stageH, `${tag}: lobby stage height`).toBeLessThanOrEqual(560);
+      676 |       expect.soft(lobby.lines, `${tag}: greeting on one line`).toBe(1);
+      677 |       expect.soft(lobby.dotted, `${tag}: progress caption underlined like a link`).toBe(false);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:674:101
+
+    Error: 2560 en: lobby stage height
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 560
+    Received:    640
+
+      673 |       });
+      674 |       if (w > 900) expect.soft(lobby.gap, `${tag}: next-lesson card far from the art (px between)`).toBeLessThanOrEqual(220);
+    > 675 |       if (w > 900) expect.soft(lobby.stageH, `${tag}: lobby stage height`).toBeLessThanOrEqual(560);
+          |                                                                            ^
+      676 |       expect.soft(lobby.lines, `${tag}: greeting on one line`).toBe(1);
+      677 |       expect.soft(lobby.dotted, `${tag}: progress caption underlined like a link`).toBe(false);
+      678 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:675:76
+
+    Error: 2560 en: progress caption underlined like a link
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      675 |       if (w > 900) expect.soft(lobby.stageH, `${tag}: lobby stage height`).toBeLessThanOrEqual(560);
+      676 |       expect.soft(lobby.lines, `${tag}: greeting on one line`).toBe(1);
+    > 677 |       expect.soft(lobby.dotted, `${tag}: progress caption underlined like a link`).toBe(false);
+          |                                                                                    ^
+      678 |     }
+      679 |   } finally { learner.remove(); }
+      680 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:677:84
+
+    Error: 2560 th: camera tools inside the map
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      662 |           hint: !!hr && hr.width > 0 && hr.height > 0 };
+      663 |       });
+    > 664 |       if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+          |                                                                                            ^
+      665 |       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+      666 |       await settle('/learn');
+      667 |       const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:664:92
+
+    Error: 2560 th: next-lesson card far from the art (px between)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 220
+    Received:    430
+
+      672 |         return { gap: card && art ? Math.round(card.left - art.right) : 0, stageH: stage?.height ?? 0, lines, dotted: !!st && /dotted|dashed/.test(st.borderBottomStyle) };
+      673 |       });
+    > 674 |       if (w > 900) expect.soft(lobby.gap, `${tag}: next-lesson card far from the art (px between)`).toBeLessThanOrEqual(220);
+          |                                                                                                     ^
+      675 |       if (w > 900) expect.soft(lobby.stageH, `${tag}: lobby stage height`).toBeLessThanOrEqual(560);
+      676 |       expect.soft(lobby.lines, `${tag}: greeting on one line`).toBe(1);
+      677 |       expect.soft(lobby.dotted, `${tag}: progress caption underlined like a link`).toBe(false);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:674:101
+
+    Error: 2560 th: lobby stage height
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 560
+    Received:    640
+
+      673 |       });
+      674 |       if (w > 900) expect.soft(lobby.gap, `${tag}: next-lesson card far from the art (px between)`).toBeLessThanOrEqual(220);
+    > 675 |       if (w > 900) expect.soft(lobby.stageH, `${tag}: lobby stage height`).toBeLessThanOrEqual(560);
+          |                                                                            ^
+      676 |       expect.soft(lobby.lines, `${tag}: greeting on one line`).toBe(1);
+      677 |       expect.soft(lobby.dotted, `${tag}: progress caption underlined like a link`).toBe(false);
+      678 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:675:76
+
+    Error: 2560 th: progress caption underlined like a link
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      675 |       if (w > 900) expect.soft(lobby.stageH, `${tag}: lobby stage height`).toBeLessThanOrEqual(560);
+      676 |       expect.soft(lobby.lines, `${tag}: greeting on one line`).toBe(1);
+    > 677 |       expect.soft(lobby.dotted, `${tag}: progress caption underlined like a link`).toBe(false);
+          |                                                                                    ^
+      678 |     }
+      679 |   } finally { learner.remove(); }
+      680 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:677:84
+
+    Error: 1920 en: camera tools inside the map
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      662 |           hint: !!hr && hr.width > 0 && hr.height > 0 };
+      663 |       });
+    > 664 |       if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+          |                                                                                            ^
+      665 |       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+      666 |       await settle('/learn');
+      667 |       const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:664:92
+
+    Error: 1920 en: camera tools on the first screen
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      662 |           hint: !!hr && hr.width > 0 && hr.height > 0 };
+      663 |       });
+    > 664 |       if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+          |                                                                                                                                                                                 ^
+      665 |       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+      666 |       await settle('/learn');
+      667 |       const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:664:177
+
+    Error: 1920 en: lobby stage height
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 560
+    Received:    580
+
+      673 |       });
+      674 |       if (w > 900) expect.soft(lobby.gap, `${tag}: next-lesson card far from the art (px between)`).toBeLessThanOrEqual(220);
+    > 675 |       if (w > 900) expect.soft(lobby.stageH, `${tag}: lobby stage height`).toBeLessThanOrEqual(560);
+          |                                                                            ^
+      676 |       expect.soft(lobby.lines, `${tag}: greeting on one line`).toBe(1);
+      677 |       expect.soft(lobby.dotted, `${tag}: progress caption underlined like a link`).toBe(false);
+      678 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:675:76
+
+    Error: 1920 en: progress caption underlined like a link
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      675 |       if (w > 900) expect.soft(lobby.stageH, `${tag}: lobby stage height`).toBeLessThanOrEqual(560);
+      676 |       expect.soft(lobby.lines, `${tag}: greeting on one line`).toBe(1);
+    > 677 |       expect.soft(lobby.dotted, `${tag}: progress caption underlined like a link`).toBe(false);
+          |                                                                                    ^
+      678 |     }
+      679 |   } finally { learner.remove(); }
+      680 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:677:84
+
+    Error: 1920 th: camera tools inside the map
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      662 |           hint: !!hr && hr.width > 0 && hr.height > 0 };
+      663 |       });
+    > 664 |       if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+          |                                                                                            ^
+      665 |       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+      666 |       await settle('/learn');
+      667 |       const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:664:92
+
+    Error: 1920 th: camera tools on the first screen
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      662 |           hint: !!hr && hr.width > 0 && hr.height > 0 };
+      663 |       });
+    > 664 |       if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+          |                                                                                                                                                                                 ^
+      665 |       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+      666 |       await settle('/learn');
+      667 |       const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:664:177
+
+    Error: 1920 th: lobby stage height
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 560
+    Received:    580
+
+      673 |       });
+      674 |       if (w > 900) expect.soft(lobby.gap, `${tag}: next-lesson card far from the art (px between)`).toBeLessThanOrEqual(220);
+    > 675 |       if (w > 900) expect.soft(lobby.stageH, `${tag}: lobby stage height`).toBeLessThanOrEqual(560);
+          |                                                                            ^
+      676 |       expect.soft(lobby.lines, `${tag}: greeting on one line`).toBe(1);
+      677 |       expect.soft(lobby.dotted, `${tag}: progress caption underlined like a link`).toBe(false);
+      678 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:675:76
+
+    Error: 1920 th: progress caption underlined like a link
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      675 |       if (w > 900) expect.soft(lobby.stageH, `${tag}: lobby stage height`).toBeLessThanOrEqual(560);
+      676 |       expect.soft(lobby.lines, `${tag}: greeting on one line`).toBe(1);
+    > 677 |       expect.soft(lobby.dotted, `${tag}: progress caption underlined like a link`).toBe(false);
+          |                                                                                    ^
+      678 |     }
+      679 |   } finally { learner.remove(); }
+      680 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:677:84
+
+    Error: 1366 en: camera tools inside the map
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      662 |           hint: !!hr && hr.width > 0 && hr.height > 0 };
+      663 |       });
+    > 664 |       if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+          |                                                                                            ^
+      665 |       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+      666 |       await settle('/learn');
+      667 |       const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:664:92
+
+    Error: 1366 en: camera tools on the first screen
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      662 |           hint: !!hr && hr.width > 0 && hr.height > 0 };
+      663 |       });
+    > 664 |       if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+          |                                                                                                                                                                                 ^
+      665 |       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+      666 |       await settle('/learn');
+      667 |       const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:664:177
+
+    Error: 1366 en: progress caption underlined like a link
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      675 |       if (w > 900) expect.soft(lobby.stageH, `${tag}: lobby stage height`).toBeLessThanOrEqual(560);
+      676 |       expect.soft(lobby.lines, `${tag}: greeting on one line`).toBe(1);
+    > 677 |       expect.soft(lobby.dotted, `${tag}: progress caption underlined like a link`).toBe(false);
+          |                                                                                    ^
+      678 |     }
+      679 |   } finally { learner.remove(); }
+      680 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:677:84
+
+    Error: 1366 th: camera tools inside the map
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      662 |           hint: !!hr && hr.width > 0 && hr.height > 0 };
+      663 |       });
+    > 664 |       if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+          |                                                                                            ^
+      665 |       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+      666 |       await settle('/learn');
+      667 |       const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:664:92
+
+    Error: 1366 th: camera tools on the first screen
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      662 |           hint: !!hr && hr.width > 0 && hr.height > 0 };
+      663 |       });
+    > 664 |       if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+          |                                                                                                                                                                                 ^
+      665 |       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+      666 |       await settle('/learn');
+      667 |       const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:664:177
+
+    Error: 1366 th: progress caption underlined like a link
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      675 |       if (w > 900) expect.soft(lobby.stageH, `${tag}: lobby stage height`).toBeLessThanOrEqual(560);
+      676 |       expect.soft(lobby.lines, `${tag}: greeting on one line`).toBe(1);
+    > 677 |       expect.soft(lobby.dotted, `${tag}: progress caption underlined like a link`).toBe(false);
+          |                                                                                    ^
+      678 |     }
+      679 |   } finally { learner.remove(); }
+      680 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:677:84
+
+    Error: 768 en: camera tools inside the map
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      662 |           hint: !!hr && hr.width > 0 && hr.height > 0 };
+      663 |       });
+    > 664 |       if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+          |                                                                                            ^
+      665 |       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+      666 |       await settle('/learn');
+      667 |       const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:664:92
+
+    Error: 768 en: camera tools on the first screen
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      662 |           hint: !!hr && hr.width > 0 && hr.height > 0 };
+      663 |       });
+    > 664 |       if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+          |                                                                                                                                                                                 ^
+      665 |       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+      666 |       await settle('/learn');
+      667 |       const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:664:177
+
+    Error: 768 en: greeting on one line
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      674 |       if (w > 900) expect.soft(lobby.gap, `${tag}: next-lesson card far from the art (px between)`).toBeLessThanOrEqual(220);
+      675 |       if (w > 900) expect.soft(lobby.stageH, `${tag}: lobby stage height`).toBeLessThanOrEqual(560);
+    > 676 |       expect.soft(lobby.lines, `${tag}: greeting on one line`).toBe(1);
+          |                                                                ^
+      677 |       expect.soft(lobby.dotted, `${tag}: progress caption underlined like a link`).toBe(false);
+      678 |     }
+      679 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:676:64
+
+    Error: 768 en: progress caption underlined like a link
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      675 |       if (w > 900) expect.soft(lobby.stageH, `${tag}: lobby stage height`).toBeLessThanOrEqual(560);
+      676 |       expect.soft(lobby.lines, `${tag}: greeting on one line`).toBe(1);
+    > 677 |       expect.soft(lobby.dotted, `${tag}: progress caption underlined like a link`).toBe(false);
+          |                                                                                    ^
+      678 |     }
+      679 |   } finally { learner.remove(); }
+      680 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:677:84
+
+    Error: 768 th: camera tools inside the map
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      662 |           hint: !!hr && hr.width > 0 && hr.height > 0 };
+      663 |       });
+    > 664 |       if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+          |                                                                                            ^
+      665 |       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+      666 |       await settle('/learn');
+      667 |       const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:664:92
+
+    Error: 768 th: camera tools on the first screen
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      662 |           hint: !!hr && hr.width > 0 && hr.height > 0 };
+      663 |       });
+    > 664 |       if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+          |                                                                                                                                                                                 ^
+      665 |       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+      666 |       await settle('/learn');
+      667 |       const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:664:177
+
+    Error: 768 th: progress caption underlined like a link
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      675 |       if (w > 900) expect.soft(lobby.stageH, `${tag}: lobby stage height`).toBeLessThanOrEqual(560);
+      676 |       expect.soft(lobby.lines, `${tag}: greeting on one line`).toBe(1);
+    > 677 |       expect.soft(lobby.dotted, `${tag}: progress caption underlined like a link`).toBe(false);
+          |                                                                                    ^
+      678 |     }
+      679 |   } finally { learner.remove(); }
+      680 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:677:84
+
+    Error: 390 en: progress caption underlined like a link
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      675 |       if (w > 900) expect.soft(lobby.stageH, `${tag}: lobby stage height`).toBeLessThanOrEqual(560);
+      676 |       expect.soft(lobby.lines, `${tag}: greeting on one line`).toBe(1);
+    > 677 |       expect.soft(lobby.dotted, `${tag}: progress caption underlined like a link`).toBe(false);
+          |                                                                                    ^
+      678 |     }
+      679 |   } finally { learner.remove(); }
+      680 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:677:84
+
+    Error: 390 th: progress caption underlined like a link
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      675 |       if (w > 900) expect.soft(lobby.stageH, `${tag}: lobby stage height`).toBeLessThanOrEqual(560);
+      676 |       expect.soft(lobby.lines, `${tag}: greeting on one line`).toBe(1);
+    > 677 |       expect.soft(lobby.dotted, `${tag}: progress caption underlined like a link`).toBe(false);
+          |                                                                                    ^
+      678 |     }
+      679 |   } finally { learner.remove(); }
+      680 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:677:84
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-d6e27-mposition-one-line-greeting-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\platform\ck-student-gate-Part-2-fix-d6e27-mposition-one-line-greeting-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-d6e27-mposition-one-line-greeting-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\platform\ck-student-gate-Part-2-fix-d6e27-mposition-one-line-greeting-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:643:1 › Part 2 fix pass 6: tools in the map, phone instruction, wide lobby composition, one-line greeting 

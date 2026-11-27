@@ -637,6 +637,48 @@ test('Part 2 fix pass 5: honest hint everywhere, whole sign lines, lesson named 
   } finally { learner.remove(); }
 });
 
+// Part 2 fix pass 6 (Impeccable A/B r10): the map's camera tools sit inside the map on the first screen; the phone map keeps
+// its instruction line; the wide lobby keeps the next lesson beside the art (not pinned far right) and its stage no
+// taller than the first screen allows; the 768 greeting keeps one line; the progress caption is no fake link.
+test('Part 2 fix pass 6: tools in the map, phone instruction, wide lobby composition, one-line greeting', async ({ page }) => {
+  test.setTimeout(600_000);
+  const learner = ckLearner(10);
+  const settle = async (path: string) => {
+    await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2600);
+    const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300);
+  };
+  const setPrefs = (lang: 'en' | 'th') => page.evaluate(l => { localStorage.setItem('algorithmics.language', l); localStorage.setItem('algth.tour.done', '1'); localStorage.removeItem('algth.lite'); }, lang);
+  try {
+    await signIn(page, learner.username, 'en');
+    for (const [w, h] of [[2560, 1440], [1920, 1080], [1366, 768], [768, 1024], [390, 844]] as const) for (const lang of ['en', 'th'] as const) {
+      const tag = `${w} ${lang}`;
+      await page.setViewportSize({ width: w, height: h }); await setPrefs(lang); await settle('/learn/courses');
+      const map = await page.evaluate(() => {
+        const tools = document.querySelector('.course-sea .voyage-camera-controls')?.getBoundingClientRect();
+        const stage = document.querySelector('.course-sea .kit-map-stage')?.getBoundingClientRect();
+        const hint = document.querySelector('.course-sea .kit-map-hint'); const hr = hint?.getBoundingClientRect();
+        return { tools: tools && tools.width ? { inMap: !!stage && tools.top >= stage.top && tools.bottom <= stage.bottom + 1, shown: tools.bottom <= innerHeight } : null,
+          hint: !!hr && hr.width > 0 && hr.height > 0 };
+      });
+      if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+      expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
+      await settle('/learn');
+      const lobby = await page.evaluate(() => {
+        const card = document.querySelector('.lobby-primary-quest')?.getBoundingClientRect(), stage = document.querySelector('.lobby-stage')?.getBoundingClientRect();
+        const art = document.querySelector('.lobby-stage .module-story-illustration img:not(.module-story-backdrop)')?.getBoundingClientRect();
+        const greet = document.querySelector('.lobby-greeting'); const lines = (() => { if (!greet) return 1; const r = document.createRange(); r.selectNodeContents(greet); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size; })();
+        const cap = document.querySelector('.voyage-caption-link'); const st = cap && getComputedStyle(cap);
+        return { gap: card && art ? Math.round(card.left - art.right) : 0, stageH: stage?.height ?? 0, lines, dotted: !!st && /dotted|dashed/.test(st.borderBottomStyle) };
+      });
+      if (w > 900) expect.soft(lobby.gap, `${tag}: next-lesson card far from the art (px between)`).toBeLessThanOrEqual(220);
+      if (w > 900) expect.soft(lobby.stageH, `${tag}: lobby stage height`).toBeLessThanOrEqual(560);
+      expect.soft(lobby.lines, `${tag}: greeting on one line`).toBe(1);
+      expect.soft(lobby.dotted, `${tag}: progress caption underlined like a link`).toBe(false);
+    }
+  } finally { learner.remove(); }
+});
+
 // Part 2 Rule 11 captures (CK_CAPTURE=<dir>): default look and the Lite 2D fallback, every gate size, TH/EN, light/dark.
 test('Part 2 capture matrix for the default Learn pages', async ({ page }) => {
   const dir = process.env.CK_CAPTURE; test.skip(!dir, 'capture run only');

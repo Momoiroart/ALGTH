@@ -261,6 +261,12 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
         mark={state === 'done' ? <Check strokeWidth={3}/> : state === 'locked' ? <Lock/> : undefined}
         pressed={unit.id === chosen?.id} compact={(compact && units.length > 2) || short?.has(unit.id)} pin={stood?.pin} plaque={!moduleMap} onSelect={() => setCircled(unit.id)}/>;
     })}
+    {/* Fix pass 6: the camera tools sit in the chart's own corner (below the map they fell under the first screen at
+        1366-1920, Impeccable A r10). */}
+    {!fallback && ready && <div className="course-map-tools course-sea-tools"><div className="course-map-modes" role="group" aria-label={t.mapControls}>
+      <button type="button" aria-pressed={cameraMode === 'pan'} onClick={() => setCameraMode('pan')}><Hand size={18} aria-hidden="true"/>{t.mapMove}</button>
+      <button type="button" aria-pressed={cameraMode === 'rotate'} onClick={() => setCameraMode('rotate')}><Orbit size={18} aria-hidden="true"/>{t.mapRotate}</button>
+    </div><VoyageCameraControls runtime={runtime} t={t} mode={cameraMode}/></div>}
   </div>;
 
   return <div className="course-sea" data-single={single || undefined}>
@@ -286,12 +292,6 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
               voyage button it stands in for is hidden (course-sea.css). */}
           {single && <MapLink className="kit-map-go course-sea-direct" to={destination(chosen.id)}>{t.openCourse}<ArrowRight size={20} aria-hidden="true"/></MapLink>}</>}/>}
       navigationHint={!fallback && ready ? <p className="desert-map-hint">{cameraMode === 'pan' ? t.mapPanHint : t.mapRotateHint}</p> : undefined}
-      tools={!fallback && ready ? <>
-        <div className="course-map-tools"><div className="course-map-modes" role="group" aria-label={t.mapControls}>
-          <button type="button" aria-pressed={cameraMode === 'pan'} onClick={() => setCameraMode('pan')}><Hand size={18} aria-hidden="true"/>{t.mapMove}</button>
-          <button type="button" aria-pressed={cameraMode === 'rotate'} onClick={() => setCameraMode('rotate')}><Orbit size={18} aria-hidden="true"/>{t.mapRotate}</button>
-        </div><VoyageCameraControls runtime={runtime} t={t} mode={cameraMode}/></div>
-      </> : undefined}
       // One course is said once: the bar above already names it and opens it (Impeccable A r6: listed twice).
       cards={!single && <PlaceCardRow label={moduleMap ? t.unitsNav : t.seaRouteLabel}>{units.map((unit, index) => {
         const state = courseState(unit);

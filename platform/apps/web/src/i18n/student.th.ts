@@ -113,7 +113,7 @@ export const studentTh: StudentCopy = {
   dockPause: 'หยุดภาพเคลื่อนไหวและเรื่องเล่า', dockPlay: 'เล่นภาพเคลื่อนไหวและเรื่องเล่า', dockNext: 'เรื่องถัดไป',
   dockPauseShort: 'หยุดชั่วคราว', dockPlayShort: 'เล่นต่อ',
   loading: 'กำลังเปิดพื้นที่เรียนรู้…', loadError: 'ยังเปิดข้อมูลไม่ได้ ลองอีกครั้งนะ', tryAgain: 'ลองอีกครั้ง',
-  explorer: 'นักสำรวจของฉัน', nextDiscovery: 'การค้นพบครั้งต่อไป', hello: (name: string) => (name ? `สวัสดี ${name}` : 'สวัสดี'),
+  explorer: 'นักสำรวจของฉัน', lobbyStatus: 'ความก้าวหน้าของฉัน', lobbyPath: 'บทเรียนในชุดนี้', nextDiscovery: 'การค้นพบครั้งต่อไป', hello: (name: string) => (name ? `สวัสดี ${name}` : 'สวัสดี'),
   letsLearn: 'ไปเรียนกัน', myWorld: 'โลกของฉัน', myLessons: 'บทเรียนของฉัน', explore: 'เริ่มสำรวจ',
   noLessons: 'คุณครูจะเปิดบทเรียนให้ชั้นเรียนเร็ว ๆ นี้', makeItYours: 'ออกแบบในสไตล์ของตัวเอง',
   onboardingTitles: ['เลือกนักสำรวจ', 'หน้าตาและศีรษะ', 'เลือกชุด', 'สีโปรด', 'ตั้งชื่อโลก'],

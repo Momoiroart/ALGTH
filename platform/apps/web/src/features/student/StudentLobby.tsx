@@ -186,7 +186,7 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
       <LobbyParticles ref={particlesRef} />
 
       {/* TOP HUD BAR */}
-      <header className="lobby-hud" role="banner" aria-label="Explorer status">
+      <section className="lobby-hud" aria-label={t.lobbyStatus}>
         <div className="lobby-hud-explorer">
           <span className="lobby-hud-avatar-ring">
             <Avatar value={auth.student?.avatar} size={44} label={t.explorer} />
@@ -231,11 +231,11 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
             </Link>
           </div>
         </div>
-      </header>
+      </section>
 
       {/* VOYAGE RIBBON (CONCEPT C) */}
       {moduleLessons.length > 0 && (
-        <section className="lobby-voyage-ribbon" aria-label="Voyage ribbon">
+        <section className="lobby-voyage-ribbon" aria-label={t.lobbyPath}>
           <div className="voyage-chain">
             {moduleLessons.slice(0, 6).map((lesson, index) => {
               const isCurrent = lesson.id === next?.id;

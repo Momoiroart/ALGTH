@@ -92,3 +92,17 @@ describe('fix pass 3: lobby sheet tokens and sizes', () => {
     expect(small).toEqual([]);
   });
 });
+
+// Part 2 fix pass 6 (Impeccable B r10 P1/P2): the lobby's landmarks are named through i18n, there is one banner, and the
+// sheet keeps its shadows and scrims on token colours (no raw rgba that stays light-mode in dark).
+describe('fix pass 6: lobby landmarks and colours', () => {
+  const src = readFileSync(fileURLToPath(new URL('../StudentLobby.tsx', import.meta.url)), 'utf8');
+  const sheet = readFileSync(fileURLToPath(new URL('../student-lobby.css', import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  it('no hard-coded English aria-label and no second banner landmark', () => {
+    expect(src).not.toMatch(/aria-label="[A-Z][a-z]+ [a-z]+"/);
+    expect(src).not.toContain('role="banner"');
+  });
+  it('no raw rgba() colour in student-lobby.css', () => {
+    expect(sheet.match(/rgba\(/g) ?? []).toEqual([]);
+  });
+});
