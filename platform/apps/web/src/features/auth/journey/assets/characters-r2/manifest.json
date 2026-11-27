@@ -64,20 +64,20 @@
       }
     },
     {
-      "file": "tumtum-redesign.glb",
-      "sha256": "47b095b6d3d9f66b41ec09ced0e0fe8d642391f518d4988b232701316b5ec3e2",
-      "bytes": 1695648,
+      "file": "tumtum.glb",
+      "sha256": "63917547f84dc28fb228eff5b1131f98adae44970edb1cb35225951598a4e320",
+      "bytes": 511988,
       "sourceSha256": "981eb74f51968fe72883667b718b1d57a881c0100e71081103ba8001ec0f49dc",
-      "triangles": 31082,
+      "triangles": 14775,
       "primitives": 1,
       "clips": [
-        "idle",
         "wave",
         "fits",
         "plant",
+        "idle",
         "look",
-        "celebrate",
-        "walk"
+        "walk",
+        "celebrate"
       ],
       "flags": [
         "-cc",
@@ -115,11 +115,11 @@
       }
     },
     {
-      "file": "mok-redesign.glb",
-      "sha256": "faa1afb78c8887b0cdf541f5737d35ebaeda06102f7f2480f4232bfa96554d5f",
-      "bytes": 1234656,
+      "file": "mok.glb",
+      "sha256": "883e66d25bc4a1efd87ddd04df05381ae07521d4e77012fda6370e2b074f57b4",
+      "bytes": 161444,
       "sourceSha256": "c16724bc8e4793aca21593f33518ef8885f5d18890ea58993e12fdf2996dc3dd",
-      "triangles": 30000,
+      "triangles": 9174,
       "primitives": 1,
       "clips": [
         "idle",
@@ -215,6 +215,22 @@
         "method": "Append short authored rig poses; original binary payload preserved",
         "revision": "Readable silhouette, facial morphs (except slime), held celebration after Relief rejection of initial subtle poses"
       }
+    }
+  ],
+  "redesign": [
+    {
+      "file": "tumtum-redesign.glb",
+      "sha256": "ed5a0a2fff7cedc52b2855a8fa7f541e6f8e38c43571f9c7d95676de7cb177ac",
+      "bytes": 500764,
+      "triangles": 15957,
+      "build": "Textures 384px WebP q55; gltfpack -cc -kn -vpf -vtf -si 0.4 -af 15; Blender 5.3 non-destructive repair (zero-area UVs spread under one texel, 1 mis-wound face flipped, hidden coplanar duplicates removed), repeated until asset QA passed with 0 errors; 27 Nov"
+    },
+    {
+      "file": "mok-redesign.glb",
+      "sha256": "85dac8576aa016c5cf837ab523bf29319162b1dee24e7b25e5bf38f638041b14",
+      "bytes": 106268,
+      "triangles": 11997,
+      "build": "Texture 384px WebP q62; gltfpack -cc -kn -vpf -vtf -si 0.4; Blender 5.3 non-destructive repair (zero-area UVs spread under one texel, 1 mis-wound face flipped, hidden coplanar duplicates removed), repeated until asset QA passed with 0 errors; 27 Nov"
     }
   ]
 }

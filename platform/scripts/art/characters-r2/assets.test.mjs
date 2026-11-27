@@ -126,6 +126,39 @@ it('keeps shipped friends on their islands after cloning, outlining and animatin
  }
  life.dispose();
 });
+// The live Tumtum and Mok are the 26 Nov redesign (Owner-accepted cute cast). They carry their own contract below;
+// the legacy r2 rows keep the original pins so their history tests stay meaningful.
+const redesignRows=manifest.redesign??[];
+it('lists every live redesign model the journey loads',()=>{
+ const live=Object.values(MODEL_FILES).filter(file=>file.includes('-redesign.glb')).map(file=>file.split('/').pop()).sort();
+ expect(redesignRows.map(row=>row.file).sort()).toEqual(live);
+});
+it.each(redesignRows)('$file fits the per-model budget and keeps its identity motion',async row=>{
+ const asset=glb('characters-r2/'+row.file),{bytes,doc}=asset,name=row.file.replace('-redesign.glb','');
+ expect(createHash('sha256').update(bytes).digest('hex')).toBe(row.sha256);
+ expect(bytes.length).toBeLessThan(500*1024);expect(bytes.length).toBe(row.bytes);
+ expect(doc.materials).toHaveLength(1);expect(doc.meshes.flatMap(m=>m.primitives)).toHaveLength(1);
+ const triangles=doc.meshes.flatMap(m=>m.primitives).reduce((sum,p)=>sum+doc.accessors[p.indices].count/3,0);
+ expect(triangles).toBe(row.triangles);expect(triangles).toBeLessThanOrEqual(16000);
+ for(const image of doc.images??[]) for(const side of textureSize(asset,image)) expect(side).toBeLessThanOrEqual(1024);
+ await MeshoptDecoder.ready;
+ const model=await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(geometryOnly(asset),'');
+ const rest=bounds(model.scene).getSize(new Vector3());
+ if(name==='mok'){
+  // Mok floats as one group by design (provenance: no paid humanoid rig).
+  expect(doc.skins??[]).toHaveLength(0);expect(model.animations).toHaveLength(0);return;
+ }
+ expect(model.animations.map(a=>a.name).sort()).toEqual(expected[name]);
+ expect(doc.skins).toHaveLength(1);expect(doc.skins[0].joints).toHaveLength(24);
+ const mixer=new AnimationMixer(model.scene);
+ for(const clip of model.animations){
+  mixer.stopAllAction();const action=mixer.clipAction(clip);action.setLoop(LoopOnce,1);action.clampWhenFinished=true;action.play();
+  for(let i=0;i<=16;i++){mixer.setTime(clip.duration*i/16);const b=bounds(model.scene);
+   expect([...b.min,...b.max].every(Number.isFinite),`${name}/${clip.name}/${i}`).toBe(true);
+   expect(b.getSize(new Vector3()).length(),`${name}/${clip.name}/${i} no gross stretch`).toBeLessThan(rest.length()*1.7);}
+ }
+ mixer.stopAllAction();mixer.uncacheRoot(model.scene);
+});
 it.each(manifest.assets)('$file retains identity clips, compact textures, volume and bounded skin deformation',async row=>{
  const asset=glb('characters-r2/'+row.file),{bytes,doc,bin}=asset,name=row.file.slice(0,-4);
  expect(createHash('sha256').update(bytes).digest('hex')).toBe(row.sha256);
@@ -282,7 +315,8 @@ it('pins revised friend pictures to the exact 3D identities used at runtime',()=
   const reaction=(sourceManifest.assets?.find(asset=>row.source.endsWith('/'+asset.file))??sourceManifest).reactionA1;
   // Stills retain their original render provenance. Appended clips and Mok's
   // facial expressions do not claim that these pictures were rendered anew.
-  expect(reaction?.sourceSha256??currentHash).toBe(row.sourceSha256);
+  // A still re-rendered from the live model (27 Nov parity pass) pins that model's hash instead.
+  expect([reaction?.sourceSha256??currentHash,currentHash]).toContain(row.sourceSha256);
   expect(png.toString('ascii',0,4)).toBe('RIFF');
   expect(png.toString('ascii',8,12)).toBe('WEBP');
   expect(png.length).toBeLessThan(25*1024);

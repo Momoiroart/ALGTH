@@ -14,11 +14,11 @@
     },
     {
       "file": "tumtum.webp",
-      "sha256": "3274cbde62afcf13a310706dce686e3a744d4069419a4a81d524407987d0835d",
-      "bytes": 10718,
+      "sha256": "d0598af5f1b8db1a8be185bd4222f5fc3168afcc868a0448533ed8abf8c17aa5",
+      "bytes": 10560,
       "source": "characters-r2/tumtum-redesign.glb",
-      "sourceSha256": "47b095b6d3d9f66b41ec09ced0e0fe8d642391f518d4988b232701316b5ec3e2",
-      "renderSha256": "0b230ae21e55f99404a9f706bcb523205f85386c1620d5ff9615b7f698c832e1",
+      "sourceSha256": "ed5a0a2fff7cedc52b2855a8fa7f541e6f8e38c43571f9c7d95676de7cb177ac",
+      "renderSha256": "8395395c2341a310319cc737d9f0c0b6aae732f8b22ac74f81e8214f9a4aae64",
       "width": 384,
       "height": 384
     },
@@ -34,11 +34,11 @@
     },
     {
       "file": "mok.webp",
-      "sha256": "084083522cacaf353fc1d38a91cc33f4cca5aee54f004f07a78488ffe9b9a638",
-      "bytes": 14534,
+      "sha256": "87da23d2d9d7749a7e0700ec98b567e7fbe27a256e56e7088f25aad3c6fadb8c",
+      "bytes": 12898,
       "source": "characters-r2/mok-redesign.glb",
-      "sourceSha256": "faa1afb78c8887b0cdf541f5737d35ebaeda06102f7f2480f4232bfa96554d5f",
-      "renderSha256": "8021266124433cfe93bd30031134b78f3eb7546523e3535c67fffabf41cb6bc0",
+      "sourceSha256": "85dac8576aa016c5cf837ab523bf29319162b1dee24e7b25e5bf38f638041b14",
+      "renderSha256": "5f59bb05864994d9edd12da3326e9ad5a15235fd30eaf918149bf1d83c383e37",
       "width": 384,
       "height": 384
     },
