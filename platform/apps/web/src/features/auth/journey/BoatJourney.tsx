@@ -22,8 +22,6 @@ import dockStill from './assets/island-world-r12/dock.webp?url';
 import trainStill from './assets/island-world-r12/train.webp?url';
 const stationStills = [dockStill, meadowStill, gardenStill, trainStill, fogStill, beaconStill];
 const signInPlates = import.meta.glob('./assets/signin-islands/*.webp', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
-/** Mok is the one fixed sign-in guide (PLAN_NOW S): the adult door always visits Mok's island. */
-const SIGN_IN_FRIEND = 4;
 /** Thai labels break only at their spaces, never inside a word ("หรือผู้/ดูแล"); the text stays the same. */
 const keepWords = (label: string) => label.split(' ').flatMap((word, i) => [i ? ' ' : '', <span key={i} className="journey-word">{word}</span>]);
 const friends: (Friend | undefined)[] = [undefined, 'wun', 'tumtum', 'tao', 'mok'];
@@ -44,7 +42,6 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
   const mapButtons = useRef<(HTMLButtonElement | null)[]>([]), opener = useRef<HTMLElement | null>(null);
   const [station, setStation] = useState(0), [boarded, setBoarded] = useState(false), [paused, setPaused] = useState(false);
   const [panel, setPanel] = useState<'login' | 'friend' | null>(showSignIn || kind === 'adult' ? 'login' : null), [focus, setFocus] = useState<number | null>(null);
-  const signInFriend = SIGN_IN_FRIEND;
   const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [attempt, setAttempt] = useState(0);
   const [stopLoading, setStopLoading] = useState<StopLoading>({index: 0, status: 'loading', arrived: true});
   const [held, setHeld] = useState(false), [fogClear, setFogClear] = useState(false), [coarse, setCoarse] = useState(false);
@@ -61,7 +58,6 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
   // Both doors sign in beside the same live island; Lite and reduced motion keep the still plate.
   const signingIn = panel === 'login';
   const liveSignIn = signingIn && !lite && !prefs.reducedMotion;
-  const beforeSignIn = useRef<number | null>(null);
   const view = useRef<JourneyView>({ calm, paused, sheet: !!panel, focus, held: held || fogClear });
   // The island moves while you wait, before you board (run-now S): only Pause or calm stops it.
   // On sign-in Mok's mist stays (PLAN_NOW S keeps the fog; gate S #5): Mok stands in it beside the form.
@@ -244,13 +240,13 @@ export function BoatJourney({ locale, kind, onAdult, onStudent, showSignIn = fal
       else step(event.key === 'ArrowUp' || event.key === 'PageUp' ? -1 : 1);
     }
   };
-  // Calm and Lite: the still plate of the active island friend, or Mok as default.
-  const activeFriendIndex = friends[station] ? station : signInFriend;
-  const activeFriend = friends[activeFriendIndex] ?? 'mok';
-  const activePlate = signInPlates[`./assets/signin-islands/${activeFriend}.webp`] ?? stationStills[station] ?? stationStills[0];
+  // Calm and Lite preserve the selected stop, including stops without friends.
+  const activeFriendIndex = station;
+  const activeFriend = friends[station];
+  const activePlate = (activeFriend && signInPlates[`./assets/signin-islands/${activeFriend}.webp`]) || stationStills[station] || dockStill;
   const signInArt = (compact = false) => <figure className={`journey-signin-island${compact ? ' journey-signin-island-compact' : ''}`} data-friend={activeFriendIndex}>
     <img src={activePlate} width={1800} height={1600} alt=""/>
-    <figcaption><small>{t.signInVisit}</small><strong>{t.friends[activeFriendIndex]}</strong><span>{t.stations[activeFriendIndex]}</span></figcaption>
+    <figcaption>{activeFriend && <small>{t.signInVisit}</small>}<strong>{activeFriend ? t.friends[station] : t.stations[station]}</strong>{activeFriend && <span>{t.stations[station]}</span>}</figcaption>
   </figure>;
   const character = t.friends[station], stageText = `${t.stations[station]} · ${t.concepts[station]}`;
   const stopUnavailable = !lite && !prefs.reducedMotion && (stopLoading.index !== station || stopLoading.status !== 'ready');

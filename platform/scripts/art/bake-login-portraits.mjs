@@ -41,6 +41,16 @@ try {
   if (only && only !== name) continue;
   await page.locator('.journey-map button').nth(i + 1).click();
   await page.locator(`.journey-canvas[data-active-stop="${i + 1}"][data-stop-status="ready"]`).waitFor({ timeout: 30000 });
+  // Mok's plate is the only picture of Mok in calm and Lite: hold the lantern so the fog clears off the friend.
+  // The mist only eases while motion runs, so resume, hold until clear, then pause again before the capture.
+  if (name === 'mok') {
+   const pause = page.getByRole('button', { name: 'Pause motion', exact: true });
+   if (await pause.getAttribute('aria-pressed') === 'true') await pause.click();
+   await page.locator('.journey-character').focus(); await page.keyboard.down('Space');
+   await page.locator('.journey-caption [data-fog-clear]').waitFor({ timeout: 15000 });
+   await page.waitForTimeout(1600);
+   await pause.click();
+  }
   await page.waitForTimeout(1000);
   await page.addStyleTag({ content: '.journey-top,.journey-world-ui,.journey-sheet {visibility:hidden!important}' });
   try {
@@ -53,7 +63,7 @@ try {
   const environment = {wun:'island-world-r12/meadow.glb',tumtum:'island-world-r12/garden.glb',tao:'island-world-r12/train.glb',mok:'island-world-r12/fog.glb'}[name];
   await Promise.all(pendingResponses);
   const extras = name === 'wun' ? ['slime-r2/young.glb'] : name === 'tao' ? ['shared/engine.glb', 'shared/cart.glb'] : [];
-  const assets = [environment, `characters-r2/${name}.glb`, 'runtime/boat.glb', 'shared/explorer.glb', 'island-world-r12/route.glb', ...extras].map(file => ({file, sha256:sha(readFileSync(file.startsWith('shared/') ? 'packages/lantern-art/assets/models/'+file.slice(7) : 'apps/web/src/features/auth/journey/assets/'+file))}));
+  const assets = [environment, `characters-r2/${name}${name === 'tumtum' || name === 'mok' ? '-redesign' : ''}.glb`, 'runtime/boat.glb', 'shared/explorer.glb', 'island-world-r12/route.glb', ...extras].map(file => ({file, sha256:sha(readFileSync(file.startsWith('shared/') ? 'packages/lantern-art/assets/models/'+file.slice(7) : 'apps/web/src/features/auth/journey/assets/'+file))}));
   for (const asset of assets) assert(modelResponses.some(row => row.sha256 === asset.sha256), `Built response must equal current source: ${asset.file}`);
   records.push({ friend: name, environment: assets[0], character: assets[1], assets, renderSha256: sha(readFileSync(join(out, name + '.png'))), modelResponses: [...modelResponses], renderer: await page.locator('.journey-canvas canvas').evaluate(c => ({ width: c.width, height: c.height, ...c.dataset })) });
   await page.addStyleTag({ content: '.journey-top,.journey-world-ui,.journey-sheet {visibility:visible!important}' });

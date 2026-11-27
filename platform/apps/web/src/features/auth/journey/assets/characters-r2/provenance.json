@@ -301,9 +301,9 @@
         },
         "wired": {
           "file": "tumtum-redesign.glb",
-          "sha256": "b5d992b433316e76ef62dcea39d5ba4a9e3b2c6a812f0978a70fdb45c8a17ddb",
-          "bytes": 1600500,
-          "triangles": 27360,
+          "sha256": "47b095b6d3d9f66b41ec09ced0e0fe8d642391f518d4988b232701316b5ec3e2",
+          "bytes": 1695648,
+          "triangles": 31082,
           "clips": [
             "idle",
             "wave",

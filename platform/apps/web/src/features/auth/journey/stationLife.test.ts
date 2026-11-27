@@ -52,7 +52,8 @@ it('walks to both soil beds, finishes planting, celebrates once, freezes on paus
     demo = { ...demo, completed: step };
     for (let frame = 0; frame < 26; frame++) life.tick(frame / 10, .1, 2, false, 2, demo, []);
     expect(actor.position.x).toBeCloseTo(-.95 + step % 3 * 1.2);
-    expect(actor.position.z).toBeCloseTo(.3 - Math.floor(step / 3) * 1.2);
+    // Stand on the camera-facing side of each seed rather than behind its raised bed.
+    expect(actor.position.z).toBeCloseTo(1.60 - Math.floor(step / 3) * 1.2);
   }
   demo = { ...demo, completed: 6, running: false };
   const lastPlant = actor.position.clone();

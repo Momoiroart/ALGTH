@@ -1,0 +1,125 @@
+### accessible authentication password manager|ux
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** accessible authentication password manager
+**Source:** ux-guidelines.csv | **Found:** 2 results
+
+### Result 1
+- **Category:** Security / Accessibility
+- **Issue:** Accessible Authentication (Minimum)
+- **Platform:** All
+- **Description:** WCAG 2.2 AA says authentication must not depend only on a cognitive function test unless an exception applies
+- **Do:** Allow password managers and paste; offer passkeys OAuth or another non-cognitive method
+- **Don't:** Block paste or require manual OTP transcription with no alternative
+- **Code Example Good:** autocomplete="current-password" and paste allowed
+- **Code Example Bad:** onpaste preventDefault
+- **Severity:** Critical
+
+### Result 2
+- **Category:** Forms
+- **Issue:** Password Visibility
+- **Platform:** All
+- **Description:** Let users see password while typing
+- **Do:** Toggle to show/hide password
+- **Don't:** No visibility toggle
+- **Code Example Good:** Show/hide password button
+- **Code Example Bad:** Password always hidden
+### focus not obscured|ux
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** focus not obscured
+**Source:** ux-guidelines.csv | **Found:** 2 results
+
+### Result 1
+- **Category:** Accessibility
+- **Issue:** Focus Not Obscured (Enhanced)
+- **Platform:** Web
+- **Description:** WCAG 2.2 AAA requires keyboard focus to remain fully visible
+- **Do:** Keep the entire focused component unobscured by author-created content
+- **Don't:** Present this enhanced AAA criterion as an AA requirement or allow persistent UI to hide any part of focus
+- **Code Example Good:** close persistent overlay before focus moves behind it
+- **Code Example Bad:** sticky footer covers half the focused button
+- **Severity:** Medium
+
+### Result 2
+- **Category:** Accessibility
+- **Issue:** Focus Not Obscured (Minimum)
+- **Platform:** Web
+- **Description:** WCAG 2.2 AA requires keyboard focus to remain at least partially visible
+- **Do:** Offset sticky UI with scroll-padding and dismiss or move persistent overlays
+- **Don't:** Let headers footers banners or chat widgets fully cover focus
+- **Code Example Good:** scroll-padding-top: var(--header-height)
+- **Code Example Bad:** fixed overlay covers :focus
+### dark mode contrast pairs|ux
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** dark mode contrast pairs
+**Source:** ux-guidelines.csv | **Found:** 2 results
+
+### Result 1
+- **Category:** Typography
+- **Issue:** Contrast Readability
+- **Platform:** All
+- **Description:** Body text needs good contrast
+- **Do:** Use darker text on light backgrounds
+- **Don't:** Gray text on gray background
+- **Code Example Good:** text-gray-900 on white
+- **Code Example Bad:** text-gray-400 on gray-100
+- **Severity:** High
+
+### Result 2
+- **Category:** Accessibility
+- **Issue:** Color Contrast
+- **Platform:** All
+- **Description:** Text must be readable against background
+- **Do:** Minimum 4.5:1 ratio for normal text
+- **Don't:** Low contrast text
+- **Code Example Good:** #333 on white (7:1)
+- **Code Example Bad:** #999 on white (2.8:1)
+### reduced motion parallax|ux
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** reduced motion parallax
+**Source:** ux-guidelines.csv | **Found:** 2 results
+
+### Result 1
+- **Category:** Animation
+- **Issue:** Reduced Motion
+- **Platform:** All
+- **Description:** Respect user's motion preferences
+- **Do:** Check prefers-reduced-motion media query
+- **Don't:** Ignore accessibility motion settings
+- **Code Example Good:** @media (prefers-reduced-motion: reduce)
+- **Code Example Bad:** No motion query check
+- **Severity:** High
+
+### Result 2
+- **Category:** Accessibility
+- **Issue:** Motion Sensitivity
+- **Platform:** All
+- **Description:** Parallax/Scroll-jacking causes nausea
+- **Do:** Honor prefers-reduced-motion and present the final readable state without parallax or scroll-jacking
+- **Don't:** Force scroll effects
+- **Code Example Good:** @media (prefers-reduced-motion)
+- **Code Example Bad:** ScrollTrigger.create()
+### form labels error placement|ux
+## UI Pro Max Search Results
+**Domain:** ux | **Query:** form labels error placement
+**Source:** ux-guidelines.csv | **Found:** 2 results
+
+### Result 1
+- **Category:** Accessibility
+- **Issue:** Form Labels
+- **Platform:** All
+- **Description:** Inputs must have associated labels
+- **Do:** Use label with for attribute or wrap input
+- **Don't:** Placeholder-only inputs
+- **Code Example Good:** <label for='email'>
+- **Code Example Bad:** placeholder='Email' only
+- **Severity:** High
+
+### Result 2
+- **Category:** Forms
+- **Issue:** Error Placement
+- **Platform:** All
+- **Description:** Each invalid field needs an inline error connected to that field
+- **Do:** Show a specific error below the input and reference it with aria-describedby
+- **Don't:** Show only a top-level error without identifying each invalid field
+- **Code Example Good:** <input aria-describedby="email-error"><p id="email-error">Enter an email address</p>
+- **Code Example Bad:** Red border or summary only

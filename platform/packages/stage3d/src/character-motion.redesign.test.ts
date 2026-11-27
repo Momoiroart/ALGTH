@@ -54,6 +54,10 @@ it('uses the redesigned Tumtum rig: reaches soil, holds contact, fully recovers,
   mixer.clipAction(plant).setLoop(THREE.LoopOnce, 1).play();
   const resting = height(0), contact = height(1.2);
   expect(contact).toBeLessThan(resting - .4);
+  const hips = gltf.scene.getObjectByName('Hips')!;
+  const head = gltf.scene.getObjectByName('Head')!;
+  const torso = () => head.getWorldPosition(new THREE.Vector3()).sub(hips.getWorldPosition(new THREE.Vector3())).normalize().y;
+  expect(torso()).toBeGreaterThan(.65);
   expect(height(1.1)).toBeCloseTo(contact, 3);
   expect(height(1.3)).toBeCloseTo(contact, 3);
   expect(height(2.39)).toBeCloseTo(resting, 2);

@@ -8,7 +8,8 @@
 //     renamed or created in the meantime is a refusal;
 //   - the database container must be the demo stack's (supabase_db_<project_id>) and publish Postgres only on
 //     loopback at the demo DB port; an API URL, when the caller uses one, must be loopback at the demo API port;
-//   - no other local Supabase stack may be running (rule 3: one local stack at a time);
+//   - other local Supabase stacks are refused except the explicitly approved TripManager services,
+//     after validating their published ports, network and mounts (DATA_RULES rule 3);
 //   - no .env file the Supabase CLI reads (in platform/ or platform/supabase/) may set a SUPABASE_ variable, because
 //     the CLI would take its project id, ports or workdir from it while this guard reads config.toml.
 // Scripts that launch the Supabase CLI pass supabaseCliArgs() and supabaseCliEnv(), so the CLI's target also comes
@@ -129,11 +130,30 @@ function defaultCliEnvFiles() {
   return texts;
 }
 
-/** Rule 3: every running supabase_* container belongs to the demo stack. */
-export function checkOtherStacks(names, config) {
+/** Rule 3: fail closed except for the explicitly approved, isolated sibling services. */
+export function checkOtherStacks(names, config, inspect) {
   if (!Array.isArray(names)) refuse('the running Docker containers could not be listed.');
-  if (names.some(name => /^supabase_/i.test(name) && !name.endsWith(`_${config.projectId}`)))
-    refuse('another local Supabase stack is running. Only one local stack runs at a time (DATA_RULES rule 3); stop it first.');
+  const others = names.filter(name => /^supabase_/i.test(name) && !name.endsWith(`_${config.projectId}`));
+  if (!others.length) return;
+  const reject = () => refuse('another local Supabase stack is running or its isolation could not be verified (DATA_RULES rule 3).');
+  if (config.projectId !== 'algorithmics-thailand' || config.apiPort !== 54321 || config.dbPort !== 54322 ||
+      !inspect || !others.every(name => /^supabase_(db|kong|auth|rest|edge_runtime)_tripmanager-local$/.test(name))) reject();
+  let rows;
+  try { rows = inspect(others); } catch { reject(); }
+  if (!Array.isArray(rows) || rows.length !== others.length) reject();
+  for (const name of others) {
+    const matches = rows.filter(row => row?.Name === `/${name}`);
+    if (matches.length !== 1) reject();
+    const { NetworkSettings, Mounts } = matches[0];
+    const ports = NetworkSettings?.Ports;
+    if (Object.keys(NetworkSettings?.Networks ?? {}).join() !== 'supabase_network_tripmanager-local' ||
+        !ports || typeof ports !== 'object' || Array.isArray(ports) ||
+        !Object.values(ports).every(bindings => bindings === null || Array.isArray(bindings) && bindings.every(binding => /^5532[0-9]$/.test(binding?.HostPort))) ||
+        !Array.isArray(Mounts) || !Mounts.every(mount => (mount?.Type === 'volume' && mount.Name === name) ||
+          (name === 'supabase_edge_runtime_tripmanager-local' && mount?.Type === 'bind' && mount.RW === false && mount.Mode === 'ro' &&
+            mount.Source === '/run/desktop/mnt/host/d/TripManager/app/supabase/functions' &&
+            mount.Destination === '/TripManager/app/supabase/functions'))) reject();
+  }
 }
 
 function defaultDocker() {
@@ -182,7 +202,7 @@ export function createDemoGuards({
     let names;
     try { names = String(docker(['ps', '--format', '{{.Names}}'])).split(/\r?\n/).map(name => name.trim()).filter(Boolean); }
     catch { refuse('the running Docker containers could not be listed.'); }
-    checkOtherStacks(names, config);
+    checkOtherStacks(names, config, others => JSON.parse(docker(['inspect', '--type', 'container', ...others])));
   };
   const psql = (config, database, sql) =>
     String(docker(['exec', '-i', config.container, 'psql', '-U', 'postgres', '-d', database, '-X', '-q', '-At', '-v', 'ON_ERROR_STOP=1'], sql)).trim();

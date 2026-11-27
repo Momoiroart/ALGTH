@@ -93,7 +93,7 @@ describe('P1 DOM journey shell (no native browser or GPU claims)', () => {
     expect(find(container, n => n.attributes.id === 'login-identifier')).not.toBeNull();
     expect(dispose).toHaveBeenCalledOnce();
   });
-  it('names Mok once in Thai and English still fallback, whichever stop the learner left', async () => {
+  it('names the selected companionless stop in Thai and English still fallback', async () => {
     device.lite = true;
     for (const [locale, t] of [['en', journeyEn], ['th', journeyTh]] as const) {
       await act(async () => root.render(createElement(BoatJourney, {kind: 'student', locale, onAdult: vi.fn(), onStudent: vi.fn(), children: null})));
@@ -103,7 +103,7 @@ describe('P1 DOM journey shell (no native browser or GPU claims)', () => {
         if (key === 'Home') await click(button(t.studentDoor));
         const stop = key === 'Home' ? 0 : 5;
         const art = find(container, n => n.attributes.class === 'journey-signin-island')!;
-        expect(find(art, n => n.nodeName === 'FIGCAPTION')!.textContent).toBe(`${t.signInVisit}${t.friends[4]}${t.stations[4]}`);
+        expect(find(art, n => n.nodeName === 'FIGCAPTION')!.textContent).toBe(t.stations[stop]);
         await click(button(t.back)); expect(shell().attributes['data-station']).toBe(String(stop));
       }
     }
@@ -179,7 +179,7 @@ describe('P1 DOM journey shell (no native browser or GPU claims)', () => {
       vi.spyOn(Math, 'random').mockReturnValue(0); await show('adult');
       const shell = find(container, n => n.attributes.class === 'boat-journey')!;
       expect(shell.attributes['data-live-login']).toBeUndefined(); expect(shell.attributes['data-station']).toBe('0');
-      expect(find(container, n => n.attributes.class === 'journey-signin-island')!.attributes['data-friend']).toBe('4');
+      expect(find(container, n => n.attributes.class === 'journey-signin-island')!.attributes['data-friend']).toBe('0');
       await act(async () => root.unmount()); root = createRoot(container as unknown as HTMLElement);
     }
   });

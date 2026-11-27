@@ -377,6 +377,10 @@ describe('the kit sheets', () => {
     for (const part of ['.kit-door', '.kit-field-input', '.kit-show', '.kit-pause']) expect(css).toContain(`${part}:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }`);
     expect(css).not.toMatch(/outline:\s*(none|0)/);
   });
+  it('gives the Pause switch track a visible edge in both themes (WCAG 1.4.11 non-text contrast)', () => {
+    // The track fill is within 1.2:1 of the surface in both themes, so its outline carries the 3:1 edge.
+    expect(read('sign-in.css')).toMatch(/\.kit-pause-track \{[^}]*box-shadow: inset 0 0 0 1px var\(--color-input-border\)/);
+  });
   it('makes every learner control at least 48 px', () => {
     const css = read('sign-in.css');
     expect(css).toMatch(/\.kit-field-input \{[^}]*min-height: 48px/); expect(css).toMatch(/\.kit-pause \{[^}]*min-height: 48px/);

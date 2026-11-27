@@ -254,6 +254,33 @@ describe('only one local stack runs at a time (DATA_RULES rule 3)', () => {
     expect(calls.map(call => call.args[0])).toEqual(['ps']);
   });
 
+  it('allows only verified isolated TripManager services alongside the real demo config', () => {
+    const config = { projectId: 'algorithmics-thailand', apiPort: 54321, dbPort: 54322 };
+    const name = 'supabase_db_tripmanager-local';
+    const inspect = [{ Name: `/${name}`, NetworkSettings: { Networks: { 'supabase_network_tripmanager-local': {} }, Ports: { '5432/tcp': [{ HostPort: '55322' }] } }, Mounts: [{ Type: 'volume', Name: name }] }];
+    expect(() => demo.checkOtherStacks([name], config, () => inspect)).not.toThrow();
+    expect(() => demo.checkOtherStacks([name], config)).toThrow();
+    for (const mutate of [
+      row => { row.NetworkSettings.Ports['5432/tcp'][0].HostPort = '54322'; },
+      row => { row.NetworkSettings.Networks.shared = {}; },
+      row => { row.Mounts[0].Name = 'supabase_db_algorithmics-thailand'; },
+    ]) {
+      const bad = structuredClone(inspect); mutate(bad[0]);
+      expect(() => demo.checkOtherStacks([name], config, () => bad)).toThrow();
+    }
+    expect(() => demo.checkOtherStacks(['supabase_unknown_tripmanager-local'], config, () => inspect)).toThrow();
+  });
+
+  it('allows the known read-only TripManager edge functions mount, but not a writable or different bind', () => {
+    const config = { projectId: 'algorithmics-thailand', apiPort: 54321, dbPort: 54322 };
+    const name = 'supabase_edge_runtime_tripmanager-local';
+    const bind = { Type: 'bind', Source: '/run/desktop/mnt/host/d/TripManager/app/supabase/functions', Destination: '/TripManager/app/supabase/functions', Mode: 'ro', RW: false };
+    const check = mount => demo.checkOtherStacks([name], config, () => [{ Name: `/${name}`, NetworkSettings: { Networks: { 'supabase_network_tripmanager-local': {} }, Ports: {} }, Mounts: [mount] }]);
+    expect(() => check(bind)).not.toThrow();
+    expect(() => check({ ...bind, RW: true })).toThrow();
+    expect(() => check({ ...bind, Source: '/other/functions' })).toThrow();
+  });
+
   it('refuses when the running containers cannot be listed', () => {
     const { assert } = guard({ psFails: true });
     const error = refusal(() => assert());

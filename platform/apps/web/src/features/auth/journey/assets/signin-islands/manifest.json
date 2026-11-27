@@ -7,26 +7,26 @@
       "friend": "wun",
       "width": 1800,
       "height": 1600,
-      "bytes": 99736,
-      "sha256": "38b86976ae86731ba915a29b46dcff6ed5994a22f47e7bf7e01ed6012605bbfd",
-      "renderSha256": "f56f4392fe747bcb819e18b22c80cebc5b1a6e72fcdc686dd4bc9f043d15a943",
-      "servedIndexSha256": "4c25fcb91777668caa79b5113c83692e70211d2f4317c270eece5a315f08d545",
+      "bytes": 90844,
+      "sha256": "2148c5aec7042e58104bd2541d56f6d6cf27ff738aa43ab18ac65755c9176122",
+      "renderSha256": "a27a88d497d4e3d1b145b25d26738cb44e9625458429a8a04605b0cbe06401da",
+      "servedIndexSha256": "831ecb3b6e5cd2816498971df4c12528d923262a548a14fb2c2af84120196551",
       "capturedAssets": [
         {
           "file": "island-world-r12/meadow.glb",
-          "sha256": "395abc76f366cd8881f5f8b2cf46f12eea1f113452c4a9f9bffcae760e0f2cca"
+          "sha256": "adfab64930056612cb1156a6daf37caa5a9b0af0a3504bfdc553911a2a26aa50"
         },
         {
           "file": "characters-r2/wun.glb",
-          "sha256": "30045af87f134c91cba34b0ab4904de320a2ca5eeb0644ced4c4f8f964863e59"
+          "sha256": "eba2066a240bc2f2e147b546d84e3960e7ce508cde84d2e23b22eff4a0f8f224"
         },
         {
           "file": "runtime/boat.glb",
-          "sha256": "61ebda5423bc28704de66c2d9684bdb76295392a6d1e0638b0fe6525b648bd48"
+          "sha256": "56c36c9baf04ebd382a3a63279141ae0a7988f5e82b389410d05353b8ed6da96"
         },
         {
-          "file": "traveller/traveller.glb",
-          "sha256": "586e2a0de4cfcc5773593911442bf018ff93c3b485e214716352ab290dbef188"
+          "file": "shared/explorer.glb",
+          "sha256": "0f5934951efe3d7dca5c5c06c78a9335f06402f982235ba57fe6352ba2f43f1b"
         },
         {
           "file": "island-world-r12/route.glb",
@@ -34,38 +34,38 @@
         },
         {
           "file": "slime-r2/young.glb",
-          "sha256": "4a79645a9e63312c742f46ed8a4a0d56ac488739cbfaac91dd31bc0940439864"
+          "sha256": "6fdf67b3c48deffae5e6af783d9d2e2947df6d06795f9f466f753fd4b2130a39"
         }
       ],
       "environmentSource": "island-world-r12/meadow.glb",
-      "environmentSha256": "395abc76f366cd8881f5f8b2cf46f12eea1f113452c4a9f9bffcae760e0f2cca",
+      "environmentSha256": "adfab64930056612cb1156a6daf37caa5a9b0af0a3504bfdc553911a2a26aa50",
       "characterSource": "characters-r2/wun.glb",
-      "characterSha256": "30045af87f134c91cba34b0ab4904de320a2ca5eeb0644ced4c4f8f964863e59"
+      "characterSha256": "eba2066a240bc2f2e147b546d84e3960e7ce508cde84d2e23b22eff4a0f8f224"
     },
     {
       "friend": "tumtum",
       "width": 1800,
       "height": 1600,
-      "bytes": 137304,
-      "sha256": "5f3d3d02468dcedb19daf5688c2ce1895c77b845e6a5626e7f3107ab404268e3",
-      "renderSha256": "caf318d905dfcb09df35807b23b6cdaa9cd40f2949b12c8162df2814bc07d580",
-      "servedIndexSha256": "27cce88f56f9be7e1b43d60cf53471637d9854ea65cb7be8f7eba66ebe0125e0",
+      "bytes": 115318,
+      "sha256": "dbcb8d8c6b508e8c2c000d870290219e272767f73997b4ce01ccb05a3bcdb694",
+      "renderSha256": "32c0bda9c7b6b9d453d49bf11c2514aab4898e0220157e1683dbbe10f00036b5",
+      "servedIndexSha256": "831ecb3b6e5cd2816498971df4c12528d923262a548a14fb2c2af84120196551",
       "capturedAssets": [
         {
           "file": "island-world-r12/garden.glb",
-          "sha256": "b1abd18280d49caa1333eeddffe641d830bd0fbcf2b9b6bbe61b6d8ffbaf4615"
+          "sha256": "7627d88526776d30599a2fa776ba625fc76f9d8de6f6cced1f838e2f21aacd3c"
         },
         {
-          "file": "characters-r2/tumtum.glb",
-          "sha256": "0d1435e55f221c7f494558fc2ed52bfbb6be815862a796f59bc01aa5895b4998"
+          "file": "characters-r2/tumtum-redesign.glb",
+          "sha256": "47b095b6d3d9f66b41ec09ced0e0fe8d642391f518d4988b232701316b5ec3e2"
         },
         {
           "file": "runtime/boat.glb",
-          "sha256": "61ebda5423bc28704de66c2d9684bdb76295392a6d1e0638b0fe6525b648bd48"
+          "sha256": "56c36c9baf04ebd382a3a63279141ae0a7988f5e82b389410d05353b8ed6da96"
         },
         {
-          "file": "traveller/traveller.glb",
-          "sha256": "586e2a0de4cfcc5773593911442bf018ff93c3b485e214716352ab290dbef188"
+          "file": "shared/explorer.glb",
+          "sha256": "0f5934951efe3d7dca5c5c06c78a9335f06402f982235ba57fe6352ba2f43f1b"
         },
         {
           "file": "island-world-r12/route.glb",
@@ -73,77 +73,77 @@
         }
       ],
       "environmentSource": "island-world-r12/garden.glb",
-      "environmentSha256": "b1abd18280d49caa1333eeddffe641d830bd0fbcf2b9b6bbe61b6d8ffbaf4615",
+      "environmentSha256": "7627d88526776d30599a2fa776ba625fc76f9d8de6f6cced1f838e2f21aacd3c",
       "characterSource": "characters-r2/tumtum.glb",
-      "characterSha256": "0d1435e55f221c7f494558fc2ed52bfbb6be815862a796f59bc01aa5895b4998"
+      "characterSha256": "63917547f84dc28fb228eff5b1131f98adae44970edb1cb35225951598a4e320"
     },
     {
       "friend": "tao",
       "width": 1800,
       "height": 1600,
-      "bytes": 123538,
-      "sha256": "3f058a25bc711626a8f683d4f6b9cab0b62ebfe0548424bfb5259953fa4bee74",
-      "renderSha256": "42901c32690bdf5a67f666733226a53f85f4428033e19964d6864948b519fde4",
-      "servedIndexSha256": "4c25fcb91777668caa79b5113c83692e70211d2f4317c270eece5a315f08d545",
+      "bytes": 116674,
+      "sha256": "5e82383a327fde66b504a3e3dca3db7d8fcc1f90cc7849ea6702f2fb229ded37",
+      "renderSha256": "ecd2971982b4274f0682b80a3bdec3d60db572297bfe44ef1e269d0b73803afd",
+      "servedIndexSha256": "831ecb3b6e5cd2816498971df4c12528d923262a548a14fb2c2af84120196551",
       "capturedAssets": [
         {
           "file": "island-world-r12/train.glb",
-          "sha256": "433c684c7c333be27ee13f1a7782bdd8bead07555ab8d21721920768156bc13b"
+          "sha256": "1be548464719c6d5cc43bd20538a2ac311d2ef5ea31b0a69027ba56db5897db2"
         },
         {
           "file": "characters-r2/tao.glb",
-          "sha256": "b80f3d1d230a1afe6e158aeb7442a250e503403ff283a30c1fdb34eda5d13c00"
+          "sha256": "6add65cf09e21d64c205a98f8a3143fac1daacd1bd70dc0b4e045b5a37507ac3"
         },
         {
           "file": "runtime/boat.glb",
-          "sha256": "61ebda5423bc28704de66c2d9684bdb76295392a6d1e0638b0fe6525b648bd48"
+          "sha256": "56c36c9baf04ebd382a3a63279141ae0a7988f5e82b389410d05353b8ed6da96"
         },
         {
-          "file": "traveller/traveller.glb",
-          "sha256": "586e2a0de4cfcc5773593911442bf018ff93c3b485e214716352ab290dbef188"
+          "file": "shared/explorer.glb",
+          "sha256": "0f5934951efe3d7dca5c5c06c78a9335f06402f982235ba57fe6352ba2f43f1b"
         },
         {
           "file": "island-world-r12/route.glb",
           "sha256": "cec4744dab349de80555b321dddf25ce3b171101ebb22de3f9103b4547c867a7"
         },
         {
-          "file": "train-r2/engine.glb",
-          "sha256": "d821be61195b40cfff81d7adb10a0954860f419b514281a9e5272ad37e59c0cd"
+          "file": "shared/engine.glb",
+          "sha256": "e86ec3683c714393ab67f6238bb56590b35dda8e0391adb3cdcc1916bf9bb489"
         },
         {
-          "file": "train-r2/cart.glb",
-          "sha256": "4e0ef7ffc046a3a5fd136bd585dd6462cca39169363d4065acc5993a71d43efe"
+          "file": "shared/cart.glb",
+          "sha256": "90268f3a8054a38ab19118fe74a4c5f86f39eedd28170fb00d614edb17a5a647"
         }
       ],
       "environmentSource": "island-world-r12/train.glb",
-      "environmentSha256": "433c684c7c333be27ee13f1a7782bdd8bead07555ab8d21721920768156bc13b",
+      "environmentSha256": "1be548464719c6d5cc43bd20538a2ac311d2ef5ea31b0a69027ba56db5897db2",
       "characterSource": "characters-r2/tao.glb",
-      "characterSha256": "b80f3d1d230a1afe6e158aeb7442a250e503403ff283a30c1fdb34eda5d13c00"
+      "characterSha256": "6add65cf09e21d64c205a98f8a3143fac1daacd1bd70dc0b4e045b5a37507ac3"
     },
     {
       "friend": "mok",
       "width": 1800,
       "height": 1600,
-      "bytes": 77926,
-      "sha256": "bfc4890da1f03ad7bb888eca63743ea78a999020b0f45ac6fa6cf6b7438a811b",
-      "renderSha256": "e154428a14bfd1b48e208e521d0c8ba6c3ae3115e549b5df299d7230d9145f79",
-      "servedIndexSha256": "cc486e7d058c37f46589c3dc6ebccfc664ec627085e9a32e5c4ea0c7502b4f5d",
+      "bytes": 66212,
+      "sha256": "436dcdb99e7995a31acba03d417f586c9949de73f8152bf9b4b285609aa68642",
+      "renderSha256": "f94c50ad3fee47df338718773da0896e7e2ac5e9a50eeae4feaa6c8a1615df90",
+      "servedIndexSha256": "831ecb3b6e5cd2816498971df4c12528d923262a548a14fb2c2af84120196551",
       "capturedAssets": [
         {
           "file": "island-world-r12/fog.glb",
           "sha256": "a8ffcd05d3d88ead2a1ce1b3fcf5bdd4da3c1bd7bcf5a69f1c5680e02213bc64"
         },
         {
-          "file": "characters-r2/mok.glb",
-          "sha256": "d8c023d8f1c2059e083e2196af048d5a194f81cc55bcdc50996ad6b11a703bbe"
+          "file": "characters-r2/mok-redesign.glb",
+          "sha256": "faa1afb78c8887b0cdf541f5737d35ebaeda06102f7f2480f4232bfa96554d5f"
         },
         {
           "file": "runtime/boat.glb",
-          "sha256": "61ebda5423bc28704de66c2d9684bdb76295392a6d1e0638b0fe6525b648bd48"
+          "sha256": "56c36c9baf04ebd382a3a63279141ae0a7988f5e82b389410d05353b8ed6da96"
         },
         {
-          "file": "traveller/traveller.glb",
-          "sha256": "586e2a0de4cfcc5773593911442bf018ff93c3b485e214716352ab290dbef188"
+          "file": "shared/explorer.glb",
+          "sha256": "0f5934951efe3d7dca5c5c06c78a9335f06402f982235ba57fe6352ba2f43f1b"
         },
         {
           "file": "island-world-r12/route.glb",
@@ -153,7 +153,7 @@
       "environmentSource": "island-world-r12/fog.glb",
       "environmentSha256": "a8ffcd05d3d88ead2a1ce1b3fcf5bdd4da3c1bd7bcf5a69f1c5680e02213bc64",
       "characterSource": "characters-r2/mok.glb",
-      "characterSha256": "d8c023d8f1c2059e083e2196af048d5a194f81cc55bcdc50996ad6b11a703bbe"
+      "characterSha256": "883e66d25bc4a1efd87ddd04df05381ae07521d4e77012fda6370e2b074f57b4"
     }
   ]
 }

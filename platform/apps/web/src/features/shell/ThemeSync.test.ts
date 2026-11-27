@@ -25,6 +25,11 @@ describe('ThemeSync keeps the signed-in person’s theme through a load', () => 
   afterEach(async () => { await act(async () => { root?.unmount(); }); root = undefined; vi.restoreAllMocks(); vi.unstubAllGlobals(); });
   /** Shows the auth state, as the provider's context change would. */
   const show = async (state: Partial<Auth>) => { now = state; await act(async () => { root!.render(createElement(ThemeSync)); }); };
+  it('follows OS dark preference on signed-out login', async () => {
+    vi.spyOn(window, 'matchMedia').mockReturnValue({ matches: true, addEventListener() {}, removeEventListener() {} } as unknown as MediaQueryList);
+    await show({ session: null, student: null, status: 'ready' });
+    expect(page.dataset.theme).toBe('dark');
+  });
   const session = (user: string) => ({ user: { id: user } }) as Auth['session'];
   const dark = { theme: 'dark', primary: themeColors('#126b83', true).primary };
   const light = { theme: 'light', primary: themeColors('#663bc4', false).primary };
@@ -54,14 +59,14 @@ describe('ThemeSync keeps the signed-in person’s theme through a load', () => 
     await show({ session: session('synthetic-a'), student: null, status: 'error' });
     expect(seen(), 'a failed reload after that').toEqual(light);
   });
-  it('Relief 08:53 P3 (GPT 09:10): on a dark device an adult follows it, a student keeps a saved light theme, signed out stays light', async () => {
+  it('Relief 08:53 P3 (GPT 09:10): on a dark device an adult follows it, a student keeps a saved light theme, signed out follows the device', async () => {
     vi.stubGlobal('window', { event: undefined, HTMLIFrameElement: class {}, addEventListener: () => {}, removeEventListener: () => {}, matchMedia: () => ({ matches: true, addEventListener: () => {}, removeEventListener: () => {} }) });
     await show({ session: session('synthetic-staff'), student: null, status: 'ready' });
     expect(seen().theme, 'staff on a dark device').toBe('dark');
     await show({ session: session('synthetic-a'), student: student('synthetic-a', 'light', '#663bc4'), status: 'ready' });
     expect(seen().theme, 'a student who chose light').toBe('light');
     await show({ session: null, student: null, status: 'ready' });
-    expect(seen().theme, 'signed out').toBe('light');
+    expect(seen().theme, 'signed out on a dark device').toBe('dark');
   });
   it('Relief 09:48 P3: a reload starts in the theme this device last showed the same person, so a dark adult sees no light flash', async () => {
     const store: Record<string, string> = {};

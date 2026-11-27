@@ -202,7 +202,7 @@ function gardenLife(models: Extract<StopAssets, {index: 2}>['models'], scope: Re
     if (gardening && (newStep || !wasGardening)) {
       celebrating = false; gardenReturning = false;
       gardenFrom.copy(actor.position); gardenAge = 0;
-      gardenTo.copy(seedAt(step, demo.count)); gardenTo.y = .27; gardenTo.x += .25; gardenTo.z -= .65;
+      gardenTo.copy(seedAt(step, demo.count)); gardenTo.y = .27; gardenTo.x += .25; gardenTo.z += .65;
     }
     if (!frozen && gardenDone && wasGardening) { celebrating = true; celebrationAge = 0; }
     if (celebrating && !frozen) celebrationAge += delta;

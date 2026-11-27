@@ -3,6 +3,8 @@
 /* Sign-in page: the interactive scene fills the whole window, behind a see-through header. */
 .app-frame.scene-page{position:relative;isolation:isolate;background:transparent}
 .app-frame.scene-page .app-topbar{position:relative;z-index:1;background:color-mix(in srgb,var(--color-surface) 72%,transparent);backdrop-filter:blur(8px);border-bottom-color:transparent}
+/* Two-Mode Canvas Rule: the bright sky must not wash the dark bar to grey. */
+:root[data-theme=dark] .app-frame.scene-page .app-topbar{background:var(--color-surface)}
 .app-frame.scene-page .app-content{max-width:none;padding:0}
 /* Taps pass through the transparent page layers to the scene; the card and scene controls take them. */
 .app-frame.scene-page .app-body{pointer-events:none}

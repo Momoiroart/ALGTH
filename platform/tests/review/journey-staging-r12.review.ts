@@ -29,8 +29,8 @@ for (const locale of ['en','th']) test(`authored garden and staged tour ${locale
  try {
   await page.addInitScript(language=>localStorage.setItem('algorithmics.language',language),locale);
   const entry=await page.goto(base+'/login');await expect(page.locator('.language-switch select')).toHaveValue(locale);
-  record.servedIndexSha256=createHash('sha256').update(await entry!.body()).digest('hex');record.builtIndexSha256=createHash('sha256').update(readFileSync('apps/web/dist/index.html')).digest('hex');expect(record.servedIndexSha256).toBe(record.builtIndexSha256);
-  await ready(page,0);const initial=models.filter(url=>!url.includes('boat')&&!url.includes('traveller')&&!url.includes('dock')&&!url.includes('route'));expect(initial).toEqual([]);
+  record.servedIndexSha256=createHash('sha256').update(await entry!.body()).digest('hex');record.builtIndexSha256=createHash('sha256').update(readFileSync(process.env.GATE_INDEX_PATH || 'apps/web/dist/index.html')).digest('hex');expect(record.servedIndexSha256).toBe(record.builtIndexSha256);
+  await ready(page,0);const initial=models.filter(url=>!url.includes('boat')&&!url.includes('traveller')&&!/\/explorer(?:-[^/]+)?\.glb$/.test(new URL(url).pathname)&&!url.includes('dock')&&!url.includes('route'));expect(initial).toEqual([]);
   const board=page.locator('.journey-board .journey-primary');if(await board.isVisible())await board.click();
   if (authoredWorld) await shot(page,info,locale,'11-dock','Authored harbor landing','Inspect the shaped shore, pier, supported lifebuoy, rounded tree crowns and clear boat berth. The later island environments are qualified separately.');
   if (authoredMeadow) {
@@ -108,17 +108,85 @@ for (const locale of ['en','th']) test(`authored garden and staged tour ${locale
   await Promise.all(pendingResponses);record.responses=responses;
   if(authoredWorld) {
    const inventory=readFileSync('apps/web/src/features/auth/journey/models.ts','utf8').split('export const MODEL_FILES = {')[1].split('} satisfies')[0];
-   const assets=[...inventory.matchAll(/(\w+): '([^']+\.glb)'/g)].map(([,name,file])=>({name,file,sha256:createHash('sha256').update(readFileSync('apps/web/src/features/auth/journey/assets/'+file)).digest('hex')}));
-   expect(assets).toHaveLength(16);expect(assets.some(asset=>asset.name==='beacon')).toBe(true);
+   const assets=[...inventory.matchAll(/(\w+): '([^']+\.glb)'/g)].map(([,name,file])=>({name,file,sha256:createHash('sha256').update(readFileSync(file.startsWith('shared/') ? 'packages/lantern-art/assets/models/'+file.slice('shared/'.length) : 'apps/web/src/features/auth/journey/assets/'+file)).digest('hex')}));
+   expect(assets).toHaveLength(17);expect(assets.some(asset=>asset.name==='beacon')).toBe(true);
    for(const asset of assets)expect(responses.some(row=>row.sha256===asset.sha256),asset.file+' served source hash').toBe(true);
    record.assets=assets;
   }
   expect(errors).toEqual([]);record.passed=true;
  } finally {writeFileSync(join(dir,info.project.name,`verification-${locale}.json`),JSON.stringify(record,null,2));const video=page.video();await page.close();if(video)await video.saveAs(join(dir,info.project.name,`walkthrough-${locale}.webm`));}
 });
-test('failed island retries locally and navigation survives',async({page},info)=>{
+test('reduced-motion sign-in at the dock keeps the dock artwork', async ({page}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(base + '/login');
+  await page.locator('.language-switch select').selectOption('en');
+  await page.locator('[data-journey-sign-in]').click();
+  await expect(page.locator('#login-identifier')).toBeVisible();
+  await expect(page.locator('.boat-journey')).toHaveAttribute('data-station', '0');
+  await expect(page.getByRole('dialog').locator('.journey-signin-island figcaption')).toContainText('The Dock');
+});
+
+test('dark live sign-in keeps the place name readable over the bright scene', async ({page}) => {
+  test.skip(test.info().project.name !== 'desktop');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.route('**/*', r => /\/(auth|rest|functions|storage)\/v1\//.test(r.request().url()) ? r.abort() : r.continue());
+  await page.goto(base + '/login');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  const board = page.locator('.journey-board .journey-primary'); if (await board.isVisible()) await board.click();
+  await page.locator('[data-journey-sign-in]').click();
+  await expect(page.locator('#login-identifier')).toBeVisible();
+  const place = page.locator('.journey-login-place strong');
+  await expect(place).toBeVisible();
+  // Text is drawn on the sky, which stays bright in both themes; dark ink is required there.
+  const ink = await place.evaluate(e => getComputedStyle(e).color);
+  const panel = await page.locator('.journey-login-place').evaluate(e => getComputedStyle(e).backgroundColor);
+  const lum = (c: string) => c.match(/[\d.]+/g)!.slice(0, 3).map(Number).map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, i) => a + v * [.2126, .7152, .0722][i], 0);
+  const onPanel = !/rgba\(.*,\s*0\)$/.test(panel) && panel !== 'transparent';
+  expect(onPanel || lum(ink) < .2, `place ink ${ink} on ${panel}`).toBe(true);
+});
+
+test('phone landing keeps both doors in one row so the island is not squeezed', async ({page}) => {
+  test.skip(test.info().project.name !== 'desktop');
+  for (const lang of ['th', 'en']) {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.addInitScript(l => localStorage.setItem('algorithmics.language', l), lang);
+    await page.goto(base + '/login');
+    await expect(page.locator('#journey-doors-lead')).toBeAttached();
+    const doors = page.locator('.journey-top .journey-door');
+    await expect(doors).toHaveCount(2);
+    // Same row: their vertical extents overlap (the longer adult label may make its door taller).
+    const [a, b] = await doors.evaluateAll(list => list.map(e => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; }));
+    expect(Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top), `${lang}: doors share a row`).toBeGreaterThan(24);
+    // The lead stays the group's accessible name but no longer takes a whole row above the doors.
+    const lead = await page.locator('#journey-doors-lead').boundingBox();
+    expect(lead === null || lead.height <= 1, `${lang}: lead takes no visual row`).toBe(true);
+  }
+});
+
+test('dark sign-in topbar sits on the dark surface, not a grey wash over the sky', async ({page}) => {
+  test.skip(test.info().project.name !== 'desktop');
+  await page.emulateMedia({ colorScheme: 'dark' });
+  await page.goto(base + '/login');
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.locator('.journey-canvas[data-stop-status="ready"]').waitFor({ timeout: 30000 }).catch(() => {});
+  const bar = page.locator('.app-topbar');
+  const box = (await bar.boundingBox())!;
+  // Sample the rendered bar away from the brand and language controls.
+  const shot = await page.screenshot({ clip: { x: box.x + box.width * .35, y: box.y + 4, width: box.width * .3, height: box.height - 8 } });
+  const mean = await page.evaluate(async b64 => {
+    const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const x = c.getContext('2d')!; x.drawImage(img, 0, 0);
+    const d = x.getImageData(0, 0, c.width, c.height).data; let sum = 0, n = 0;
+    for (let i = 0; i < d.length; i += 4) { sum += [d[i]!, d[i + 1]!, d[i + 2]!].map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((a, v, k) => a + v * [.2126, .7152, .0722][k]!, 0); n++; }
+    return sum / n;
+  }, shot.toString('base64'));
+  // Dark surface #20283b has relative luminance ~0.021; the grey wash measured ~0.12.
+  expect(mean).toBeLessThan(.05);
+});
+
+ test('failed island retries locally and navigation survives',async({page},info)=>{
  test.skip(info.project.name!=='desktop');test.setTimeout(90000);const dir=process.env.REVIEW_DIR!;let fail=true;
- await page.route('**/*',route=>{const url=route.request().url();if(/\/(auth|rest|functions|storage)\/v1\//.test(url))return route.abort();if(fail&&/garden-[^/]+\.glb/.test(url))return route.fulfill({status:503,body:'Synthetic unavailable asset'});return route.continue();});
+ await page.route('**/*',route=>{const url=route.request().url();if(/\/(auth|rest|functions|storage)\/v1\//.test(url))return route.abort();if(fail&&/\/garden(?:-[^/]+)?\.glb$/.test(new URL(url).pathname))return route.fulfill({status:503,body:'Synthetic unavailable asset'});return route.continue();});
  await page.goto(base+'/login');await page.locator('.language-switch select').selectOption('en');await ready(page,0);
  const board=page.locator('.journey-board .journey-primary');if(await board.isVisible())await board.click();
  await page.locator('.journey-map button').nth(2).click();await expect(page.locator('.journey-canvas')).toHaveAttribute('data-stop-status','failed',{timeout:30000});

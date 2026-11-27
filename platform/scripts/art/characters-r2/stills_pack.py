@@ -7,7 +7,7 @@ assets=Path(__file__).resolve().parents[3]/'apps/web/src/features/auth/journey/a
 prior=json.loads((out/'manifest.json').read_text()) if a.only else None
 rows=[]
 for name in ([a.only] if a.only else ['wun','tumtum','tao','mok','young']):
- source=assets/('slime-r2' if name=='young' else 'characters-r2')/(name+'.glb');picture=out/(name+'.webp')
+ source=assets/('slime-r2' if name=='young' else 'characters-r2')/(name+('-redesign' if name in ('tumtum','mok') else '')+'.glb');picture=out/(name+'.webp')
  render=a.renders/(name+'.png');image=Image.open(render)
  image.save(picture,format='WEBP',quality=88,method=6)
  rows.append({'file':picture.name,'sha256':hashlib.sha256(picture.read_bytes()).hexdigest(),'bytes':picture.stat().st_size,'source':source.relative_to(assets).as_posix(),'sourceSha256':hashlib.sha256(source.read_bytes()).hexdigest(),'renderSha256':hashlib.sha256(render.read_bytes()).hexdigest(),'width':image.width,'height':image.height})

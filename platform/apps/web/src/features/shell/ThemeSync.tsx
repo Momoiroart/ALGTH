@@ -23,9 +23,8 @@ export function ThemeSync() {
   }, [user, student, auth.status]);
   const theme = student ? { color: student.theme_color, mode: student.theme_mode } : kept && kept.user === user && auth.status !== 'ready' ? kept : null;
   const themeColor = theme?.color; const themeMode = theme?.mode;
-  // Staff and parents (signed in, loaded, no student profile) have no saved theme: they follow the device's light or dark
-  // (Relief 08:53 P3 via GPT 09:10: staff dark never came on). A student's own choice and the signed-out pages stay as before.
-  const followDevice = !theme && !!user && auth.status === 'ready';
+  // Without a saved student theme, use the device preference on signed-out pages and for loaded non-student roles.
+  const followDevice = !theme && (!user || auth.status === 'ready');
   // Still loading with nothing kept yet (a fresh page load): this device's last theme for the same person, if any.
   const loading = !theme && !!user && auth.status !== 'ready' ? user : null;
   useEffect(() => {
