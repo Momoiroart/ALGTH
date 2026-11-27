@@ -1,0 +1,2021 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:372:1 › Part 2 fix pass 2: readable, 48 px, sea chart with the Knight island, plain words
+[WebServer] 8:42:54 PM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 8:42:54 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:42:55 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:43:06 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:43:18 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:43:18 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:43:31 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:43:35 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:44:13 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:44:31 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:44:45 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:45:00 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:45:04 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:45:32 PM [vite] (client) [console.error] THREE.GLTFLoader: Couldn't load texture blob:http://127.0.0.1:5241/10f38387-cade-4425-b5db-74f953e49884
+
+[WebServer] 8:46:01 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:46:01 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:46:07 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:46:11 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+  1) [desktop] › tests\ck-student-gate.spec.ts:372:1 › Part 2 fix pass 2: readable, 48 px, sea chart with the Knight island, plain words 
+
+    Error: /learn 1440 en light: words under AA (BUG-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "side-quest-toggle-badge:\"4\" 2.15",
+    +   "lobby-stage-speech:\"Your first discovery is \" 1.36",
+    + ]
+
+      413 |         await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(path);
+      414 |         const found = await audit();
+    > 415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+          |                                                                    ^
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:415:68
+
+    Error: /learn 1440 en light: learner controls under 48 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "side-quest-toggle:194x46",
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-caption-link:196x21",
+    + ]
+
+      414 |         const found = await audit();
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+    > 416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+          |                                                                          ^
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+      419 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:416:74
+
+    Error: /learn 1440 en light: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Island 1",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn/courses 1440 en light: words under AA (BUG-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "desert-map-pill:\"World overview\" 3.83",
+    + ]
+
+      413 |         await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(path);
+      414 |         const found = await audit();
+    > 415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+          |                                                                    ^
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:415:68
+
+    Error: /learn/courses 1440 en light: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "set sail",
+    +   "Set sail",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn 1440 th light: words under AA (BUG-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "side-quest-toggle-badge:\"4\" 2.15",
+    +   "lobby-stage-speech:\"การค้นพบแรกรออยู่!\" 1.36",
+    + ]
+
+      413 |         await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(path);
+      414 |         const found = await audit();
+    > 415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+          |                                                                    ^
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:415:68
+
+    Error: /learn 1440 th light: learner controls under 48 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "side-quest-toggle:184x46",
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-caption-link:181x21",
+    + ]
+
+      414 |         const found = await audit();
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+    > 416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+          |                                                                          ^
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+      419 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:416:74
+
+    Error: /learn 1440 th light: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "เกาะ 1",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn/courses 1440 th light: words under AA (BUG-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "desert-map-pill:\"แผนที่หมู่เกาะ\" 3.83",
+    + ]
+
+      413 |         await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(path);
+      414 |         const found = await audit();
+    > 415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+          |                                                                    ^
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:415:68
+
+    Error: /learn/courses 1440 th light: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "ออกเรือ",
+    +   "ออกเรือ",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn 768 en light: words under AA (BUG-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "lobby-stage-speech:\"Your first discovery is \" 1.36",
+    +   "side-quest-toggle-badge:\"4\" 2.15",
+    + ]
+
+      413 |         await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(path);
+      414 |         const found = await audit();
+    > 415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+          |                                                                    ^
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:415:68
+
+    Error: /learn 768 en light: learner controls under 48 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-caption-link:196x21",
+    +   "side-quest-toggle:194x46",
+    + ]
+
+      414 |         const found = await audit();
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+    > 416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+          |                                                                          ^
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+      419 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:416:74
+
+    Error: /learn 768 en light: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Island 1",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn/courses 768 en light: words under AA (BUG-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "desert-map-pill:\"World overview\" 3.83",
+    + ]
+
+      413 |         await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(path);
+      414 |         const found = await audit();
+    > 415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+          |                                                                    ^
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:415:68
+
+    Error: /learn/courses 768 en light: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "set sail",
+    +   "Set sail",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn 768 th light: words under AA (BUG-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "lobby-stage-speech:\"การค้นพบแรกรออยู่!\" 1.36",
+    +   "side-quest-toggle-badge:\"4\" 2.15",
+    + ]
+
+      413 |         await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(path);
+      414 |         const found = await audit();
+    > 415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+          |                                                                    ^
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:415:68
+
+    Error: /learn 768 th light: learner controls under 48 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-caption-link:181x21",
+    +   "side-quest-toggle:184x46",
+    + ]
+
+      414 |         const found = await audit();
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+    > 416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+          |                                                                          ^
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+      419 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:416:74
+
+    Error: /learn 768 th light: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "เกาะ 1",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn/courses 768 th light: words under AA (BUG-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "desert-map-pill:\"แผนที่หมู่เกาะ\" 3.83",
+    + ]
+
+      413 |         await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(path);
+      414 |         const found = await audit();
+    > 415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+          |                                                                    ^
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:415:68
+
+    Error: /learn/courses 768 th light: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "ออกเรือ",
+    +   "ออกเรือ",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn 390 en light: words under AA (BUG-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "side-quest-toggle-badge:\"4\" 2.15",
+    +   "lobby-stage-speech:\"Your first discovery is \" 1.36",
+    + ]
+
+      413 |         await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(path);
+      414 |         const found = await audit();
+    > 415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+          |                                                                    ^
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:415:68
+
+    Error: /learn 390 en light: learner controls under 48 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "voyage-stop:45x45",
+    +   "voyage-stop:34x34",
+    +   "voyage-stop:34x34",
+    +   "voyage-stop:34x34",
+    +   "voyage-stop:34x34",
+    +   "voyage-caption-link:196x21",
+    + ]
+
+      414 |         const found = await audit();
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+    > 416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+          |                                                                          ^
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+      419 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:416:74
+
+    Error: /learn 390 en light: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Island 1",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn/courses 390 en light: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "set sail",
+    +   "Set sail",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn 390 th light: words under AA (BUG-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "side-quest-toggle-badge:\"4\" 2.15",
+    +   "lobby-stage-speech:\"การค้นพบแรกรออยู่!\" 1.36",
+    + ]
+
+      413 |         await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(path);
+      414 |         const found = await audit();
+    > 415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+          |                                                                    ^
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:415:68
+
+    Error: /learn 390 th light: learner controls under 48 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "voyage-stop:45x45",
+    +   "voyage-stop:34x34",
+    +   "voyage-stop:34x34",
+    +   "voyage-stop:34x34",
+    +   "voyage-stop:34x34",
+    +   "voyage-caption-link:181x21",
+    + ]
+
+      414 |         const found = await audit();
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+    > 416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+          |                                                                          ^
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+      419 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:416:74
+
+    Error: /learn 390 th light: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "เกาะ 1",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn/courses 390 th light: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "ออกเรือ",
+    +   "ออกเรือ",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn 1440 en dark: words under AA (BUG-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "side-quest-toggle-badge:\"4\" 2.15",
+    + ]
+
+      413 |         await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(path);
+      414 |         const found = await audit();
+    > 415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+          |                                                                    ^
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:415:68
+
+    Error: /learn 1440 en dark: learner controls under 48 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "side-quest-toggle:194x46",
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-caption-link:196x21",
+    + ]
+
+      414 |         const found = await audit();
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+    > 416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+          |                                                                          ^
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+      419 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:416:74
+
+    Error: /learn 1440 en dark: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Island 1",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn/courses 1440 en dark: words under AA (BUG-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "desert-map-pill:\"World overview\" 1.00",
+    + ]
+
+      413 |         await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(path);
+      414 |         const found = await audit();
+    > 415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+          |                                                                    ^
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:415:68
+
+    Error: /learn/courses 1440 en dark: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "set sail",
+    +   "Set sail",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn 1440 th dark: words under AA (BUG-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "side-quest-toggle-badge:\"4\" 2.15",
+    + ]
+
+      413 |         await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(path);
+      414 |         const found = await audit();
+    > 415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+          |                                                                    ^
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:415:68
+
+    Error: /learn 1440 th dark: learner controls under 48 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "side-quest-toggle:184x46",
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-caption-link:181x21",
+    + ]
+
+      414 |         const found = await audit();
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+    > 416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+          |                                                                          ^
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+      419 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:416:74
+
+    Error: /learn 1440 th dark: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "เกาะ 1",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn/courses 1440 th dark: words under AA (BUG-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "desert-map-pill:\"แผนที่หมู่เกาะ\" 1.00",
+    + ]
+
+      413 |         await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(path);
+      414 |         const found = await audit();
+    > 415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+          |                                                                    ^
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:415:68
+
+    Error: /learn/courses 1440 th dark: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "ออกเรือ",
+    +   "ออกเรือ",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn 768 en dark: words under AA (BUG-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "side-quest-toggle-badge:\"4\" 2.15",
+    + ]
+
+      413 |         await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(path);
+      414 |         const found = await audit();
+    > 415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+          |                                                                    ^
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:415:68
+
+    Error: /learn 768 en dark: learner controls under 48 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-caption-link:196x21",
+    +   "side-quest-toggle:194x46",
+    + ]
+
+      414 |         const found = await audit();
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+    > 416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+          |                                                                          ^
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+      419 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:416:74
+
+    Error: /learn 768 en dark: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Island 1",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn/courses 768 en dark: words under AA (BUG-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "desert-map-pill:\"World overview\" 1.00",
+    + ]
+
+      413 |         await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(path);
+      414 |         const found = await audit();
+    > 415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+          |                                                                    ^
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:415:68
+
+    Error: /learn/courses 768 en dark: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "set sail",
+    +   "Set sail",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn 768 th dark: words under AA (BUG-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "side-quest-toggle-badge:\"4\" 2.15",
+    + ]
+
+      413 |         await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(path);
+      414 |         const found = await audit();
+    > 415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+          |                                                                    ^
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:415:68
+
+    Error: /learn 768 th dark: learner controls under 48 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-stop:38x38",
+    +   "voyage-caption-link:181x21",
+    +   "side-quest-toggle:184x46",
+    + ]
+
+      414 |         const found = await audit();
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+    > 416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+          |                                                                          ^
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+      419 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:416:74
+
+    Error: /learn 768 th dark: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "เกาะ 1",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn/courses 768 th dark: words under AA (BUG-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "desert-map-pill:\"แผนที่หมู่เกาะ\" 1.00",
+    + ]
+
+      413 |         await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(path);
+      414 |         const found = await audit();
+    > 415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+          |                                                                    ^
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:415:68
+
+    Error: /learn/courses 768 th dark: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "ออกเรือ",
+    +   "ออกเรือ",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn 390 en dark: words under AA (BUG-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "side-quest-toggle-badge:\"4\" 2.15",
+    + ]
+
+      413 |         await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(path);
+      414 |         const found = await audit();
+    > 415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+          |                                                                    ^
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:415:68
+
+    Error: /learn 390 en dark: learner controls under 48 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "voyage-stop:45x45",
+    +   "voyage-stop:34x34",
+    +   "voyage-stop:34x34",
+    +   "voyage-stop:34x34",
+    +   "voyage-stop:34x34",
+    +   "voyage-caption-link:196x21",
+    + ]
+
+      414 |         const found = await audit();
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+    > 416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+          |                                                                          ^
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+      419 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:416:74
+
+    Error: /learn 390 en dark: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "Island 1",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn/courses 390 en dark: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "set sail",
+    +   "Set sail",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn 390 th dark: words under AA (BUG-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "side-quest-toggle-badge:\"4\" 2.15",
+    + ]
+
+      413 |         await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(path);
+      414 |         const found = await audit();
+    > 415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+          |                                                                    ^
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:415:68
+
+    Error: /learn 390 th dark: learner controls under 48 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "voyage-stop:45x45",
+    +   "voyage-stop:34x34",
+    +   "voyage-stop:34x34",
+    +   "voyage-stop:34x34",
+    +   "voyage-stop:34x34",
+    +   "voyage-caption-link:181x21",
+    + ]
+
+      414 |         const found = await audit();
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+    > 416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+          |                                                                          ^
+      417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      418 |       }
+      419 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:416:74
+
+    Error: /learn 390 th dark: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "เกาะ 1",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: /learn/courses 390 th dark: sailing / stage / island-number words (IMP-001)
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "ออกเรือ",
+    +   "ออกเรือ",
+    + ]
+
+      415 |         expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+      416 |         expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+    > 417 |         expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+          |                                                                                               ^
+      418 |       }
+      419 |     }
+      420 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:417:95
+
+    Error: 1440 en lite: Next lesson badge keeps a solid fill
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0.9
+    Received:   0
+
+      423 |       await page.setViewportSize({ width: 1440, height: 900 }); await setPrefs(lang, true); await settle('/learn');
+      424 |       const badge = await page.evaluate(() => { const b = document.querySelector('.quest-scroll-badge'); const c = b && getComputedStyle(b).backgroundColor; return c && +((c.match(/[\d.]+/g) ?? [])[3] ?? 1); });
+    > 425 |       expect.soft(badge, `1440 ${lang} lite: Next lesson badge keeps a solid fill`).toBeGreaterThan(.9);
+          |                                                                                     ^
+      426 |     }
+      427 |     // D: tablet - Side quests in the greeting row, Continue on the first screen.
+      428 |     for (const lang of ['en', 'th'] as const) {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:425:85
+
+    Error: 1440 th lite: Next lesson badge keeps a solid fill
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0.9
+    Received:   0
+
+      423 |       await page.setViewportSize({ width: 1440, height: 900 }); await setPrefs(lang, true); await settle('/learn');
+      424 |       const badge = await page.evaluate(() => { const b = document.querySelector('.quest-scroll-badge'); const c = b && getComputedStyle(b).backgroundColor; return c && +((c.match(/[\d.]+/g) ?? [])[3] ?? 1); });
+    > 425 |       expect.soft(badge, `1440 ${lang} lite: Next lesson badge keeps a solid fill`).toBeGreaterThan(.9);
+          |                                                                                     ^
+      426 |     }
+      427 |     // D: tablet - Side quests in the greeting row, Continue on the first screen.
+      428 |     for (const lang of ['en', 'th'] as const) {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:425:85
+
+    Error: 768 en: Side quests in the greeting row
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      429 |       await page.setViewportSize({ width: 768, height: 1024 }); await setPrefs(lang, false); await settle('/learn');
+      430 |       const tab = await page.evaluate(() => ({ inRow: !!document.querySelector('.lobby-hud .side-quest-toggle'), go: document.querySelector('.quest-continue-btn')?.getBoundingClientRect().bottom ?? 9999 }));
+    > 431 |       expect.soft(tab.inRow, `768 ${lang}: Side quests in the greeting row`).toBe(true);
+          |                                                                              ^
+      432 |       expect.soft(tab.go, `768 ${lang}: Continue on the first screen`).toBeLessThanOrEqual(1024);
+      433 |     }
+      434 |     // E: the course map is the target's sea chart, default 3D and the 2D (Lite, phone).
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:431:78
+
+    Error: 768 en: Continue on the first screen
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1024
+    Received:    1207.734375
+
+      430 |       const tab = await page.evaluate(() => ({ inRow: !!document.querySelector('.lobby-hud .side-quest-toggle'), go: document.querySelector('.quest-continue-btn')?.getBoundingClientRect().bottom ?? 9999 }));
+      431 |       expect.soft(tab.inRow, `768 ${lang}: Side quests in the greeting row`).toBe(true);
+    > 432 |       expect.soft(tab.go, `768 ${lang}: Continue on the first screen`).toBeLessThanOrEqual(1024);
+          |                                                                        ^
+      433 |     }
+      434 |     // E: the course map is the target's sea chart, default 3D and the 2D (Lite, phone).
+      435 |     for (const lite of [false, true]) for (const [w, h] of [[1440, 900], [390, 844]] as const) for (const lang of ['en', 'th'] as const) {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:432:72
+
+    Error: 768 th: Side quests in the greeting row
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      429 |       await page.setViewportSize({ width: 768, height: 1024 }); await setPrefs(lang, false); await settle('/learn');
+      430 |       const tab = await page.evaluate(() => ({ inRow: !!document.querySelector('.lobby-hud .side-quest-toggle'), go: document.querySelector('.quest-continue-btn')?.getBoundingClientRect().bottom ?? 9999 }));
+    > 431 |       expect.soft(tab.inRow, `768 ${lang}: Side quests in the greeting row`).toBe(true);
+          |                                                                              ^
+      432 |       expect.soft(tab.go, `768 ${lang}: Continue on the first screen`).toBeLessThanOrEqual(1024);
+      433 |     }
+      434 |     // E: the course map is the target's sea chart, default 3D and the 2D (Lite, phone).
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:431:78
+
+    Error: 768 th: Continue on the first screen
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1024
+    Received:    1212.734375
+
+      430 |       const tab = await page.evaluate(() => ({ inRow: !!document.querySelector('.lobby-hud .side-quest-toggle'), go: document.querySelector('.quest-continue-btn')?.getBoundingClientRect().bottom ?? 9999 }));
+      431 |       expect.soft(tab.inRow, `768 ${lang}: Side quests in the greeting row`).toBe(true);
+    > 432 |       expect.soft(tab.go, `768 ${lang}: Continue on the first screen`).toBeLessThanOrEqual(1024);
+          |                                                                        ^
+      433 |     }
+      434 |     // E: the course map is the target's sea chart, default 3D and the 2D (Lite, phone).
+      435 |     for (const lite of [false, true]) for (const [w, h] of [[1440, 900], [390, 844]] as const) for (const lang of ['en', 'th'] as const) {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:432:72
+
+    Error: 1440 en: grid letters A-F
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 6
+    Received: 0
+
+      448 |           isle: isle?.currentSrc.split('/').pop() ?? '', gap: ir && stop ? Math.round((ir.top + ir.height * .03) - stop.bottom) : null };
+      449 |       });
+    > 450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+          |                                                              ^
+      451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+      452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      453 |       if (chart.mode === '3d') {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:450:62
+
+    Error: 1440 en: compass rose
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      449 |       });
+      450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+    > 451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+          |                                                          ^
+      452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      453 |       if (chart.mode === '3d') {
+      454 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:451:58
+
+    Error: 1440 en: course plaque
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+      451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+    > 452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+          |                                                          ^
+      453 |       if (chart.mode === '3d') {
+      454 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+      455 |         expect.soft(chart.stills, `${tag}: the Knight's own Toybox island in 3D`).toContain('knight');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:452:58
+
+    Error: 1440 en: the overview drawn as the sea chart
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "true"
+    Received: ""
+
+      452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      453 |       if (chart.mode === '3d') {
+    > 454 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+          |                                                                                 ^
+      455 |         expect.soft(chart.stills, `${tag}: the Knight's own Toybox island in 3D`).toContain('knight');
+      456 |       } else {
+      457 |         expect.soft(chart.route, `${tag}: Pong's route to the island`).toBe(1);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:454:81
+
+    Error: 1440 en: the Knight's own Toybox island in 3D
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "knight"
+    Received string:    ""
+
+      453 |       if (chart.mode === '3d') {
+      454 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+    > 455 |         expect.soft(chart.stills, `${tag}: the Knight's own Toybox island in 3D`).toContain('knight');
+          |                                                                                   ^
+      456 |       } else {
+      457 |         expect.soft(chart.route, `${tag}: Pong's route to the island`).toBe(1);
+      458 |         expect.soft(chart.isle, `${tag}: the Knight island picture (bca20099)`).toMatch(/island-knight/);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:455:83
+
+    Error: 1440 th: grid letters A-F
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 6
+    Received: 0
+
+      448 |           isle: isle?.currentSrc.split('/').pop() ?? '', gap: ir && stop ? Math.round((ir.top + ir.height * .03) - stop.bottom) : null };
+      449 |       });
+    > 450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+          |                                                              ^
+      451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+      452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      453 |       if (chart.mode === '3d') {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:450:62
+
+    Error: 1440 th: compass rose
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      449 |       });
+      450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+    > 451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+          |                                                          ^
+      452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      453 |       if (chart.mode === '3d') {
+      454 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:451:58
+
+    Error: 1440 th: course plaque
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+      451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+    > 452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+          |                                                          ^
+      453 |       if (chart.mode === '3d') {
+      454 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+      455 |         expect.soft(chart.stills, `${tag}: the Knight's own Toybox island in 3D`).toContain('knight');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:452:58
+
+    Error: 1440 th: the overview drawn as the sea chart
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "true"
+    Received: ""
+
+      452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      453 |       if (chart.mode === '3d') {
+    > 454 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+          |                                                                                 ^
+      455 |         expect.soft(chart.stills, `${tag}: the Knight's own Toybox island in 3D`).toContain('knight');
+      456 |       } else {
+      457 |         expect.soft(chart.route, `${tag}: Pong's route to the island`).toBe(1);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:454:81
+
+    Error: 1440 th: the Knight's own Toybox island in 3D
+
+    expect(received).toContain(expected) // indexOf
+
+    Expected substring: "knight"
+    Received string:    ""
+
+      453 |       if (chart.mode === '3d') {
+      454 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+    > 455 |         expect.soft(chart.stills, `${tag}: the Knight's own Toybox island in 3D`).toContain('knight');
+          |                                                                                   ^
+      456 |       } else {
+      457 |         expect.soft(chart.route, `${tag}: Pong's route to the island`).toBe(1);
+      458 |         expect.soft(chart.isle, `${tag}: the Knight island picture (bca20099)`).toMatch(/island-knight/);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:455:83
+
+    Error: 390 en: grid letters A-F
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 6
+    Received: 0
+
+      448 |           isle: isle?.currentSrc.split('/').pop() ?? '', gap: ir && stop ? Math.round((ir.top + ir.height * .03) - stop.bottom) : null };
+      449 |       });
+    > 450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+          |                                                              ^
+      451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+      452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      453 |       if (chart.mode === '3d') {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:450:62
+
+    Error: 390 en: compass rose
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      449 |       });
+      450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+    > 451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+          |                                                          ^
+      452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      453 |       if (chart.mode === '3d') {
+      454 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:451:58
+
+    Error: 390 en: course plaque
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+      451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+    > 452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+          |                                                          ^
+      453 |       if (chart.mode === '3d') {
+      454 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+      455 |         expect.soft(chart.stills, `${tag}: the Knight's own Toybox island in 3D`).toContain('knight');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:452:58
+
+    Error: 390 en: Pong's route to the island
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      455 |         expect.soft(chart.stills, `${tag}: the Knight's own Toybox island in 3D`).toContain('knight');
+      456 |       } else {
+    > 457 |         expect.soft(chart.route, `${tag}: Pong's route to the island`).toBe(1);
+          |                                                                        ^
+      458 |         expect.soft(chart.isle, `${tag}: the Knight island picture (bca20099)`).toMatch(/island-knight/);
+      459 |         expect.soft(chart.gap ?? 99, `${tag}: the plaque's tail on the island (px above it)`).toBeLessThanOrEqual(14);
+      460 |         expect.soft(chart.gap ?? -99, `${tag}: the plaque's tail not inside the island`).toBeGreaterThanOrEqual(-6);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:457:72
+
+    Error: 390 th: grid letters A-F
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 6
+    Received: 0
+
+      448 |           isle: isle?.currentSrc.split('/').pop() ?? '', gap: ir && stop ? Math.round((ir.top + ir.height * .03) - stop.bottom) : null };
+      449 |       });
+    > 450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+          |                                                              ^
+      451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+      452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      453 |       if (chart.mode === '3d') {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:450:62
+
+    Error: 390 th: compass rose
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      449 |       });
+      450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+    > 451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+          |                                                          ^
+      452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      453 |       if (chart.mode === '3d') {
+      454 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:451:58
+
+    Error: 390 th: course plaque
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+      451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+    > 452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+          |                                                          ^
+      453 |       if (chart.mode === '3d') {
+      454 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+      455 |         expect.soft(chart.stills, `${tag}: the Knight's own Toybox island in 3D`).toContain('knight');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:452:58
+
+    Error: 390 th: Pong's route to the island
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      455 |         expect.soft(chart.stills, `${tag}: the Knight's own Toybox island in 3D`).toContain('knight');
+      456 |       } else {
+    > 457 |         expect.soft(chart.route, `${tag}: Pong's route to the island`).toBe(1);
+          |                                                                        ^
+      458 |         expect.soft(chart.isle, `${tag}: the Knight island picture (bca20099)`).toMatch(/island-knight/);
+      459 |         expect.soft(chart.gap ?? 99, `${tag}: the plaque's tail on the island (px above it)`).toBeLessThanOrEqual(14);
+      460 |         expect.soft(chart.gap ?? -99, `${tag}: the plaque's tail not inside the island`).toBeGreaterThanOrEqual(-6);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:457:72
+
+    Error: 1440 en lite: grid letters A-F
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 6
+    Received: 0
+
+      448 |           isle: isle?.currentSrc.split('/').pop() ?? '', gap: ir && stop ? Math.round((ir.top + ir.height * .03) - stop.bottom) : null };
+      449 |       });
+    > 450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+          |                                                              ^
+      451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+      452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      453 |       if (chart.mode === '3d') {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:450:62
+
+    Error: 1440 en lite: compass rose
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      449 |       });
+      450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+    > 451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+          |                                                          ^
+      452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      453 |       if (chart.mode === '3d') {
+      454 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:451:58
+
+    Error: 1440 en lite: course plaque
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+      451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+    > 452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+          |                                                          ^
+      453 |       if (chart.mode === '3d') {
+      454 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+      455 |         expect.soft(chart.stills, `${tag}: the Knight's own Toybox island in 3D`).toContain('knight');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:452:58
+
+    Error: 1440 en lite: Pong's route to the island
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      455 |         expect.soft(chart.stills, `${tag}: the Knight's own Toybox island in 3D`).toContain('knight');
+      456 |       } else {
+    > 457 |         expect.soft(chart.route, `${tag}: Pong's route to the island`).toBe(1);
+          |                                                                        ^
+      458 |         expect.soft(chart.isle, `${tag}: the Knight island picture (bca20099)`).toMatch(/island-knight/);
+      459 |         expect.soft(chart.gap ?? 99, `${tag}: the plaque's tail on the island (px above it)`).toBeLessThanOrEqual(14);
+      460 |         expect.soft(chart.gap ?? -99, `${tag}: the plaque's tail not inside the island`).toBeGreaterThanOrEqual(-6);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:457:72
+
+    Error: 1440 en lite: the plaque's tail not inside the island
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= -6
+    Received:    -12
+
+      458 |         expect.soft(chart.isle, `${tag}: the Knight island picture (bca20099)`).toMatch(/island-knight/);
+      459 |         expect.soft(chart.gap ?? 99, `${tag}: the plaque's tail on the island (px above it)`).toBeLessThanOrEqual(14);
+    > 460 |         expect.soft(chart.gap ?? -99, `${tag}: the plaque's tail not inside the island`).toBeGreaterThanOrEqual(-6);
+          |                                                                                          ^
+      461 |       }
+      462 |     }
+      463 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:460:90
+
+    Error: 1440 th lite: grid letters A-F
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 6
+    Received: 0
+
+      448 |           isle: isle?.currentSrc.split('/').pop() ?? '', gap: ir && stop ? Math.round((ir.top + ir.height * .03) - stop.bottom) : null };
+      449 |       });
+    > 450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+          |                                                              ^
+      451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+      452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      453 |       if (chart.mode === '3d') {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:450:62
+
+    Error: 1440 th lite: compass rose
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      449 |       });
+      450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+    > 451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+          |                                                          ^
+      452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      453 |       if (chart.mode === '3d') {
+      454 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:451:58
+
+    Error: 1440 th lite: course plaque
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+      451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+    > 452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+          |                                                          ^
+      453 |       if (chart.mode === '3d') {
+      454 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+      455 |         expect.soft(chart.stills, `${tag}: the Knight's own Toybox island in 3D`).toContain('knight');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:452:58
+
+    Error: 1440 th lite: Pong's route to the island
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      455 |         expect.soft(chart.stills, `${tag}: the Knight's own Toybox island in 3D`).toContain('knight');
+      456 |       } else {
+    > 457 |         expect.soft(chart.route, `${tag}: Pong's route to the island`).toBe(1);
+          |                                                                        ^
+      458 |         expect.soft(chart.isle, `${tag}: the Knight island picture (bca20099)`).toMatch(/island-knight/);
+      459 |         expect.soft(chart.gap ?? 99, `${tag}: the plaque's tail on the island (px above it)`).toBeLessThanOrEqual(14);
+      460 |         expect.soft(chart.gap ?? -99, `${tag}: the plaque's tail not inside the island`).toBeGreaterThanOrEqual(-6);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:457:72
+
+    Error: 1440 th lite: the plaque's tail not inside the island
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= -6
+    Received:    -12
+
+      458 |         expect.soft(chart.isle, `${tag}: the Knight island picture (bca20099)`).toMatch(/island-knight/);
+      459 |         expect.soft(chart.gap ?? 99, `${tag}: the plaque's tail on the island (px above it)`).toBeLessThanOrEqual(14);
+    > 460 |         expect.soft(chart.gap ?? -99, `${tag}: the plaque's tail not inside the island`).toBeGreaterThanOrEqual(-6);
+          |                                                                                          ^
+      461 |       }
+      462 |     }
+      463 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:460:90
+
+    Error: 390 en lite: grid letters A-F
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 6
+    Received: 0
+
+      448 |           isle: isle?.currentSrc.split('/').pop() ?? '', gap: ir && stop ? Math.round((ir.top + ir.height * .03) - stop.bottom) : null };
+      449 |       });
+    > 450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+          |                                                              ^
+      451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+      452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      453 |       if (chart.mode === '3d') {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:450:62
+
+    Error: 390 en lite: compass rose
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      449 |       });
+      450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+    > 451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+          |                                                          ^
+      452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      453 |       if (chart.mode === '3d') {
+      454 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:451:58
+
+    Error: 390 en lite: course plaque
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+      451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+    > 452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+          |                                                          ^
+      453 |       if (chart.mode === '3d') {
+      454 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+      455 |         expect.soft(chart.stills, `${tag}: the Knight's own Toybox island in 3D`).toContain('knight');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:452:58
+
+    Error: 390 en lite: Pong's route to the island
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      455 |         expect.soft(chart.stills, `${tag}: the Knight's own Toybox island in 3D`).toContain('knight');
+      456 |       } else {
+    > 457 |         expect.soft(chart.route, `${tag}: Pong's route to the island`).toBe(1);
+          |                                                                        ^
+      458 |         expect.soft(chart.isle, `${tag}: the Knight island picture (bca20099)`).toMatch(/island-knight/);
+      459 |         expect.soft(chart.gap ?? 99, `${tag}: the plaque's tail on the island (px above it)`).toBeLessThanOrEqual(14);
+      460 |         expect.soft(chart.gap ?? -99, `${tag}: the plaque's tail not inside the island`).toBeGreaterThanOrEqual(-6);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:457:72
+
+    Error: 390 th lite: grid letters A-F
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 6
+    Received: 0
+
+      448 |           isle: isle?.currentSrc.split('/').pop() ?? '', gap: ir && stop ? Math.round((ir.top + ir.height * .03) - stop.bottom) : null };
+      449 |       });
+    > 450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+          |                                                              ^
+      451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+      452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      453 |       if (chart.mode === '3d') {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:450:62
+
+    Error: 390 th lite: compass rose
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      449 |       });
+      450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+    > 451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+          |                                                          ^
+      452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      453 |       if (chart.mode === '3d') {
+      454 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:451:58
+
+    Error: 390 th lite: course plaque
+
+    expect(received).toBeGreaterThan(expected)
+
+    Expected: > 0
+    Received:   0
+
+      450 |       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+      451 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+    > 452 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+          |                                                          ^
+      453 |       if (chart.mode === '3d') {
+      454 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+      455 |         expect.soft(chart.stills, `${tag}: the Knight's own Toybox island in 3D`).toContain('knight');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:452:58
+
+    Error: 390 th lite: Pong's route to the island
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 0
+
+      455 |         expect.soft(chart.stills, `${tag}: the Knight's own Toybox island in 3D`).toContain('knight');
+      456 |       } else {
+    > 457 |         expect.soft(chart.route, `${tag}: Pong's route to the island`).toBe(1);
+          |                                                                        ^
+      458 |         expect.soft(chart.isle, `${tag}: the Knight island picture (bca20099)`).toMatch(/island-knight/);
+      459 |         expect.soft(chart.gap ?? 99, `${tag}: the plaque's tail on the island (px above it)`).toBeLessThanOrEqual(14);
+      460 |         expect.soft(chart.gap ?? -99, `${tag}: the plaque's tail not inside the island`).toBeGreaterThanOrEqual(-6);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:457:72
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-c43be-e-Knight-island-plain-words-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\platform\ck-student-gate-Part-2-fix-c43be-e-Knight-island-plain-words-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-c43be-e-Knight-island-plain-words-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\platform\ck-student-gate-Part-2-fix-c43be-e-Knight-island-plain-words-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:372:1 › Part 2 fix pass 2: readable, 48 px, sea chart with the Knight island, plain words 

@@ -157,7 +157,8 @@ describe('the focus ring in the theme’s primary', () => {
   const DARK = ':root[data-theme=dark] ';
   const FILLS = ['.theme-custom-swatch', '.xp-bar span', ".pay-visual [data-kind='waiting'], .pay-visual [data-kind='submitted']", ".pay-visual [data-kind='rejected']", ".pay-visual [data-kind='cancelled-history']", '.trace-code-lines',
     // The lobby C+B's XP fill, its quest card's label badge and the dashed voyage connector: fills with no control inside (21 Oct lobby).
-    '.lobby-xp-fill', '.quest-scroll-badge', '.voyage-chain-link',
+    // (.quest-scroll-badge left this list in Part 2 fix pass 2: it is one solid token fill now, white on it 5.8:1.)
+    '.lobby-xp-fill', '.voyage-chain-link',
     // Q7 G1 Pong's desert trail (pysteps/trek.css): the wrong-verdict gust over the sand. The trail draws no control (the 3D
     // stage's view buttons are left out in trail mode; Pong, the bubbles and the gust take no pointer or focus). Since P6 the
     // sand band itself is a flat sky colour with drawn layers, no gradient, so it is no longer named here.

@@ -125,7 +125,19 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     let material = flagMats.get(colour); if (!material) { material = new THREE.MeshBasicMaterial({ color: colour, side: THREE.DoubleSide }); flagMats.set(colour, material); }
     const flag = new THREE.Group(); flag.add(new THREE.Mesh(poleGeo, poleMat)); const pennant = new THREE.Mesh(pennantGeo, material); flag.add(pennant); pennants.push(pennant); return flag;
   };
+  // Part 2 fix pass 2: a course's own approved Toybox island picture (sea-map-r1, provenance.json), laid flat on the sea
+  // like the chart's drawn islands (the overview looks down on it); one texture per picture.
+  const stillGeo = new THREE.PlaneGeometry(5.6, 5.6).rotateX(-Math.PI / 2), stillMats = new Map<string, THREE.MeshBasicMaterial>();
+  const stillIsland = (url: string) => {
+    let material = stillMats.get(url);
+    if (!material) {
+      const texture = new THREE.TextureLoader().load(url); texture.colorSpace = THREE.SRGBColorSpace;
+      material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, alphaTest: .04, depthWrite: false }); stillMats.set(url, material);
+    }
+    const mesh = new THREE.Mesh(stillGeo, material); mesh.position.y = .3; mesh.renderOrder = 2; mesh.name = 'chart-still-island'; return mesh;
+  };
   const freeGeometry = () => {
+    stillGeo.dispose(); stillMats.forEach(each => { each.map?.dispose(); each.dispose(); });
     tintMaterials.forEach(each => each.dispose()); flagMats.forEach(each => each.dispose()); poleGeo.dispose(); poleMat.dispose(); pennantGeo.dispose();
     for (const item of [waterGeo, waterMat, markerGeo, stoneGeo, route.geometry, routeMat, lit, dark, open, padGeo, padMat, dotGeo, dotMat]) item.dispose();
     dots?.dispose();
@@ -293,13 +305,15 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
         // POSN scenes follow the same module topic as the player. Luau/unknown modules
         // use the neutral dock rather than claiming they contain a garden or train.
         // A course's archipelago puts each of its islands around the stop; a module is one island.
-        const members = unit.cluster ?? [islandName(unit)];
+        const members = unit.still ? [] : unit.cluster ?? [islandName(unit)];
+        if (unit.still) group.add(stillIsland(unit.still));
         members.forEach((name, k) => {
           const spot = clusterSpot(members.length, k), holder = new THREE.Group();
           holder.position.set(spot.x, 0, spot.z); holder.scale.setScalar(spot.scale); holder.add(islandModel(name, unit.tint).clone(true)); group.add(holder);
         });
         const lamp = new THREE.Mesh(markerGeo, unit.done > 0 ? lit : dark); lamp.position.set(1.1, 1.05, 0); group.add(lamp);
-        if (unit.flag) { const flag = flagFor(unit.flag); flag.position.set(-1.7, 0, -1.2); group.add(flag); }
+        // A still picture carries its own flag; a second pole would stand the plaque above the drawn island (fix pass 2).
+        if (unit.flag && !unit.still) { const flag = flagFor(unit.flag); flag.position.set(-1.7, 0, -1.2); group.add(flag); }
         if (view.changed?.completed.includes(unit.id) || view.changed?.opened.includes(unit.id)) lamps.push(lamp);
       }
       points.push(new THREE.Vector3(x, .03, z + 1.9 * scale));
@@ -345,6 +359,8 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
       shownDots.forEach((dot, k) => { place.makeTranslation(dot.x, -.24, dot.z); dots.setMatrixAt(k, place); });
       dots.count = shownDots.length; dots.instanceMatrix.needsUpdate = true; dots.visible = !view.selected || settledSelection !== view.selected;
     }
+    canvas.dataset.stills = view.units.filter(unit => unit.still).map(unit => /island-(\w+)/.exec(unit.still!)?.[1] ?? 'still').join(' ');
+    canvas.dataset.paper = String(!!chart);
     canvas.dataset.units = view.units.map(unit => unit.id).join(' '); canvas.dataset.currentUnit = view.units.find(unit => unit.current)?.id || '';
     canvas.dataset.view = view.selected ? 'island' : 'world';
     canvas.dataset.guide = [...guides].filter(([,guide])=>!!view.selected && actor.visible && guide.root.visible).map(([name])=>name).join(' ');

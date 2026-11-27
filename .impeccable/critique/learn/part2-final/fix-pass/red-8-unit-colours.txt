@@ -1,0 +1,1 @@
+RED (unit, old student-lobby.css from HEAD 6c16bebc) 27 Nov: part2KnightArt "fix pass 2 A" 2 failed | 22 passed (done stop #10b981 on #e6f4ea; badge gradient). GREEN with the new CSS: 24/24.

@@ -11,8 +11,11 @@ export const studentEn = {
   mapRotateHint: 'Drag to turn and tilt. Reset view returns you to the islands.',
   mapMoveLeft: 'Move map left', mapMoveRight: 'Move map right', mapMoveUp: 'Move map up', mapMoveDown: 'Move map down',
   voyageOrbit: 'Drag to look around. Choose an island sign to travel.',
-  seaMapHint: 'Tap an island to circle it on the map, then set sail.',
-  setSail: 'Set sail',
+  seaMapHint: 'Tap a course on the map, then press Open course.',
+  setSail: 'Open',
+  // Part 2 fix pass 2: the course map's two buttons say two different things (IMP-001, card/CTA review).
+  openCourse: 'Open course', playNextLesson: 'Play next lesson',
+  courseStop: (stop: number, place: string) => `Course ${stop} · ${place}`,
   // MAP: the row of course cards under the all-courses sea map.
   seaRouteLabel: 'Your courses, island by island',
   // C10b: the HKICO desert map (Pong rides across the sand, so nobody sails).
@@ -63,8 +66,8 @@ export const studentEn = {
   voyageUp: 'Look up',
   voyageDown: 'Look down',
   voyageVisit: 'Visit island',
-  voyageGuide: 'Choose an island, sail closer and meet the friend who will guide your lessons.',
-  voyageArriving: 'Sailing to your island…',
+  voyageGuide: 'Pick a part of the course to see its lessons and meet the friend who helps you.',
+  voyageArriving: 'Opening your lessons…',
   moduleStories: {
     meadow: { title: 'Follow the trail with Wun', purpose: 'Trace changing values and work out what each loop does.', story: 'Wun is gathering longans for his island friends, but the trail is full of changing clues. Help him follow the values one step at a time. Predict where each loop will take him, then run the trace to check your route together.' },
     garden: { title: 'Grow the garden with Tumtum and Mok', purpose: 'Follow nested loops, one row and one planting step at a time.', story: 'Tumtum has a garden to plant, while Mok watches over the mist. Follow the outer loop through the rows and the inner loop through each planting step. Check the final values to clear the mist.' },
@@ -98,7 +101,7 @@ export const studentEn = {
   courseDestinationLessons: (count: number) => `${count} ${count === 1 ? 'lesson' : 'lessons'}`,
   // The course quest board's stamp on each notice (R15).
   questNotice: 'Quest',
-  courseDestinationOpen: 'Explore modules',
+  courseDestinationOpen: 'See lessons',
   journeyGuide: 'Follow the dotted route. Choose a stop to open its lesson.',
   journeyEnd: 'End of this module',
   courseName: 'Course', chooseCourse: 'Choose a course', chooseCourseGuide: 'Choose your course, then a module to see its lessons.',
@@ -106,7 +109,7 @@ export const studentEn = {
   backToCourses: 'Back to courses', backToIslands: 'Back to the island map',
   wardrobeSections: 'Explorer settings', wardrobeNote: 'Try any section. Your preview changes now; Save keeps all your choices together.', wardrobeSave: 'Save my changes', wardrobeReset: 'Undo unsaved changes',
   newDiscoveries: (badges: number, places: number) => [badges > 0 ? `${badges} new ${badges === 1 ? 'badge' : 'badges'}` : '', places > 0 ? `${places} newly opened ${places === 1 ? 'place' : 'places'}` : ''].filter(Boolean).join(' and '),
-  chartOverview: 'World overview', chartExplore: 'Explore lessons',
+  chartOverview: 'All courses', chartExplore: 'Explore lessons',
   chartTitle: 'Choose your next adventure', chartGuide: 'Each module has a story to explore. Choose an island to see its lesson journey.',
   chartBoat: 'Next open lesson', chartFriend: 'Your friend waits at the next open lesson.', chartPause: 'Pause the island motion', chartPlay: 'Play the island motion',
   chartWhyLocked: 'Why is this locked?', chartCompleted: (count: number) => `${count} ${count === 1 ? 'lesson finished' : 'lessons finished'}. Your route is updated.`,
@@ -195,7 +198,7 @@ export const studentEn = {
     kinds: { weekly: 'Weekly class', group: 'Group class', private: 'Private lesson', intensive: 'Intensive class', intro: 'Intro class', makeup: 'Make-up class', catchup: 'Catch-up class' } as Record<string, string>,
   },
   // Lobby Concept C+B
-  nextQuest: 'Next quest',
+  nextQuest: 'Next lesson',
   continueQuest: 'Continue',
   sideQuests: 'Side quests',
   sideQuestsToggle: 'Toggle side quests',
@@ -209,8 +212,8 @@ export const studentEn = {
   tryFullSet: 'Try the full set',
   friendsGrownTitle: (grown: number, total: number) => `Friends grown ${grown}/${total}`,
   growFriendsHint: 'Finish a module to grow one',
-  voyageProgress: (island: number, unit: string, lesson: number, total: number) => `Island ${island} · ${unit} · lesson ${lesson} of ${total}`,
-  hardestStep: (n: number) => `Hardest ${n}`,
+  voyageProgress: (_island: number, unit: string, lesson: number, total: number) => `Lesson ${lesson} of ${total} · ${unit}`,
+  hardestStep: (n: number) => `Hard step: ${n}`,
   thisWeek: 'This week',
   // The lobby's three tiles and course cards (Owner pick B, 23 Oct 22:36).
   xpToLevel: (xp: number, level: number) => `${xp} XP to Level ${level}`,

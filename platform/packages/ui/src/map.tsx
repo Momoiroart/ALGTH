@@ -122,6 +122,8 @@ export interface MapStopProps extends MapPoint {
   /** A pin: the number and a state mark only, the name for screen readers (useShortStops `pinnable`, a phone stage). The
    *  caller must show the same number beside the full name nearby (the card row). */
   pin?: boolean;
+  /** A sea-chart plaque (the all-courses sea chart, s-courses-sea-old.png): an ink-edged parchment label. */
+  plaque?: boolean;
   /** The stop's id, so useShortStops can find its sign on the stage. */
   stopId?: string;
   onSelect?: () => void;
@@ -362,7 +364,7 @@ export function useShortStops(stage: { readonly current: HTMLElement | null }, k
 }
 /** A sign on a post: it stands above (x, y), the island it names, with its tail pointing down at it. Done: a solid edge
  *  and a tick; now: a thick ring; ahead: a dashed edge; locked: dashed, muted, a lock. Circled: it lifts and grows. */
-export function MapStop({ x, y, number, place, topic, count, state, stateLabel, mark, pressed = false, compact = false, pin = false, align = 50, lift = 0, shiftX = 0, stopId, onSelect }: MapStopProps) {
+export function MapStop({ x, y, number, place, topic, count, state, stateLabel, mark, pressed = false, compact = false, pin = false, plaque = false, align = 50, lift = 0, shiftX = 0, stopId, onSelect }: MapStopProps) {
   const showsMark = (state === 'done' || state === 'locked') && mark;
   // Details remain available to a screen reader when a compact sign hides them visually.
   const detailClass = compact ? 'kit-map-stop-detail kit-sr' : 'kit-map-stop-detail';
@@ -373,14 +375,14 @@ export function MapStop({ x, y, number, place, topic, count, state, stateLabel, 
     // A pin: its number and, beside it, the state mark (a tick or a lock; the shape says it, not the colour). The place,
     // topic and count stay for screen readers; the card row under the map shows the same number with the full name.
     const style = { ...at({ x, y }), '--kit-map-align': `${Math.min(100, Math.max(0, align))}%`, ...(Math.round(lift) ? { '--kit-map-lift': `${Math.round(lift)}px` } : {}), ...(shiftX ? { '--kit-map-shift': `${shiftX}px` } : {}) } as CSSProperties;
-    return <button type="button" className="kit-map-stop" data-state={state} data-pin="" data-shifted={shiftX ? '' : undefined} data-lift={Math.round(lift) > 0 && !shiftX ? '' : undefined} data-stop={stopId} aria-pressed={pressed}
+    return <button type="button" className="kit-map-stop" data-plaque={plaque ? '' : undefined} data-state={state} data-pin="" data-shifted={shiftX ? '' : undefined} data-lift={Math.round(lift) > 0 && !shiftX ? '' : undefined} data-stop={stopId} aria-pressed={pressed}
       aria-current={state === 'now' ? 'location' : undefined} style={style} onClick={onSelect}>
       <span className="kit-map-stop-mark" aria-hidden="true">{number}</span>
       {mark && <span className="kit-map-stop-pin-state" aria-hidden="true">{mark}</span>}
       <span className="kit-sr">{place}{topic && <>. {topic}</>}{count && <>. {count}</>}. {stateLabel}</span>
     </button>;
   }
-  return <button type="button" className="kit-map-stop" data-state={state} data-compact={compact || undefined} data-shifted={shiftX ? '' : undefined} data-lift={raised > 0 && !shiftX ? '' : undefined} data-stop={stopId} aria-pressed={pressed}
+  return <button type="button" className="kit-map-stop" data-plaque={plaque ? '' : undefined} data-state={state} data-compact={compact || undefined} data-shifted={shiftX ? '' : undefined} data-lift={raised > 0 && !shiftX ? '' : undefined} data-stop={stopId} aria-pressed={pressed}
     aria-current={state === 'now' ? 'location' : undefined} style={style} onClick={onSelect}>
     <span className="kit-map-stop-mark" aria-hidden="true">{showsMark ? mark : number}</span>
     <span className="kit-map-stop-text"><span className="kit-map-stop-place">{place}</span>{detail}</span>

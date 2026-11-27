@@ -52,30 +52,30 @@ describe('side-quest button and course list at 16px', () => {
     expect(badge).toContain('font-size: 1rem;');
     expect(badge).toContain('min-width: 26px;');
   });
-  it('tablets: the side-quest button floats, out of a transformed lobby (Claude 13 Nov 09:33); phones: in the greeting row', () => {
+  it('the side-quest button never floats over the lobby: in the greeting row on every screen, round on a phone', () => {
     const css = read('./student-lobby.css');
-    // The page rise must not leave a transform on the lobby, or every fixed part (button, scrim, tray) is boxed in it.
+    // The page rise must not leave a transform on the lobby, or every fixed part (scrim, tray) is boxed in it.
     expect(ruleFor(css, '.student-home > .student-lobby')[0]?.body).toContain('animation-fill-mode: backwards;');
     expect(ruleFor(css, 'html[data-motion="calm"] .student-home > .student-lobby')[0]?.body).toContain('animation: none !important;');
-    const floating = css.slice(css.indexOf('@media (max-width: 900px)'));
-    const tablet = floating.slice(0, floating.indexOf('\n}\n') + 3);
-    expect(ruleFor(tablet, '.side-quest-toggle')[0]?.body).toContain('position: fixed;');
-    expect(ruleFor(tablet, '.student-lobby')[0]?.body).toContain('padding-bottom: 96px;');
-    // Part 2 fix 3 (Relief self-review 27 Nov): floating on a phone it covered the friend's words and then Continue, so a
-    // phone keeps it in the greeting row as a 48 px round button, with no floating offsets left on it.
+    // Part 2 fix 3 and fix pass 2 (Relief self-review 27 Nov): floating, it covered the friend's words and then Continue
+    // on a phone, and the stage on a tablet. No screen floats it now.
+    expect(css).not.toMatch(/\.side-quest-toggle\s*\{[^}]*position:\s*fixed/);
+    const src = read('./StudentLobby.tsx');
+    expect(src.match(/\{sideQuestToggle\}/g)?.length, 'rendered once, in the greeting row').toBe(1);
+    expect(src).toMatch(/lobby-greeting[\s\S]{0,600}\{sideQuestToggle\}/);
     const phone = css.slice(css.indexOf('@media (max-width: 639px) {'));
     expect(phone).not.toBe(css);
     const round = ruleFor(phone, '.lobby-hud-explorer .side-quest-toggle')[0]?.body ?? '';
-    for (const line of ['position: relative;', 'inset: auto;', 'width: 48px;', 'height: 48px;']) expect(round).toContain(line);
+    for (const line of ['position: relative;', 'width: 48px;', 'height: 48px;']) expect(round).toContain(line);
   });
-  it('every line in the side-quest tray is 1rem, and its links are 44px tall (Relief 10:37)', () => {
+  it('every line in the side-quest tray is 1rem, and its links are 48px tall (Relief 10:37; learner target, Part 2 fix pass 2)', () => {
     const css = read('./student-lobby.css');
     for (const selector of ['.side-quest-card-copy p', '.side-quest-note', '.side-quest-growth-header p', '.side-quest-link']) {
       const body = ruleFor(css, selector)[0]?.body ?? '';
       expect(body, selector).toContain('font-size: 1rem;');
       expect(body, selector).toContain('line-height: 1.4;');
     }
-    expect(ruleFor(css, '.side-quest-link')[0]?.body).toContain('min-height: 44px;');
+    expect(ruleFor(css, '.side-quest-link')[0]?.body).toContain('min-height: 48px;');
   });
   it('the course map hint and toolbar are 1rem, the hint keeps half the shoreline, the phone strip holds it', () => {
     const css = read('./chart/chart.css');

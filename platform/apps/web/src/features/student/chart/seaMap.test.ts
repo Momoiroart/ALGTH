@@ -23,11 +23,11 @@ describe('the sea map (the Owner 13 Oct: "a sea map for kids to select where to 
     expect(html).not.toContain('sea-map-ring'); expect(html).not.toContain('sea-map-sail');
   });
 
-  it('circles the marked island where it is, and offers Set sail as a real button', () => {
+  it('circles the marked island where it is, and offers Open as a real button (IMP-001: no Set sail)', () => {
     const html = render('posn');
     expect(html).toMatch(/class="sea-map-ring"[^>]*style="left:70%;top:40%;width:25\.92/);
     expect(html).toContain('<button type="button" class="sea-map-sail"');
-    expect(html).toContain('Set sail'); expect(html).toContain('POSN');
+    expect(html).toContain('>Open<'); expect(html).not.toMatch(/Set sail/i); expect(html).toContain('POSN');
   });
 
   it('keeps Set sail on one line and inside the map, even by the edge (Relief C10b LOW, 390 EN)', async () => {
@@ -47,7 +47,7 @@ describe('the sea map (the Owner 13 Oct: "a sea map for kids to select where to 
   });
 
   it('speaks Thai without a pronoun', () => {
-    expect(studentTh.setSail).toBe('ออกเรือ');
+    expect(studentTh.setSail).toBe('เปิด'); // IMP-001: plain words, not ออกเรือ
     expect(studentTh.seaMapHint).not.toMatch(/คุณ|เธอ|หนู/);
   });
 });

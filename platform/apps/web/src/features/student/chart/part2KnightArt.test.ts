@@ -57,3 +57,25 @@ describe('bca20099: every sea-map island picture is drawn at the same scale', ()
     expect(fill, `${file} fill`).toBeGreaterThanOrEqual(0.9);
   });
 });
+
+// Part 2 fix pass 2 (score-sheet-r3 A): the done stop and the Next lesson badge read at AA, from solid token pairs.
+import { readFileSync } from 'node:fs';
+import { contrast } from '../../shell/themeColors';
+describe('fix pass 2 A: lobby colours a child can read', () => {
+  const css = readFileSync(fileURLToPath(new URL('../student-lobby.css', import.meta.url)), 'utf8');
+  const tokens = readFileSync(fileURLToPath(new URL('../../../../../../packages/ui/src/tokens.css', import.meta.url)), 'utf8');
+  const token = (name: string) => tokens.match(new RegExp(`--${name}:\\s*(#[0-9a-f]{6})`, 'i'))![1]!;
+  const rule = (selector: string) => css.slice(css.indexOf(`${selector} {`), css.indexOf('}', css.indexOf(`${selector} {`)));
+  it('a done stop: the kit fits pair, 4.5:1 or more (was #10b981 on #e6f4ea, 2.4:1)', () => {
+    const done = rule(".voyage-stop[data-state='done']");
+    expect(done).toContain('var(--color-fits-bg)'); expect(done).toContain('color: var(--color-fits)');
+    expect(contrast(token('color-fits'), token('color-fits-bg'))).toBeGreaterThanOrEqual(4.5);
+  });
+  it('the Next lesson badge and the Side quests count: white on one solid deep gold, 4.5:1 or more, kept in Lite', () => {
+    for (const selector of ['.quest-scroll-badge', '.side-quest-toggle-badge']) {
+      const body = rule(selector);
+      expect(body, selector).toContain('background: var(--island-train-ink);'); expect(body, selector).not.toMatch(/gradient/);
+    }
+    expect(contrast('#ffffff', token('island-train-ink'))).toBeGreaterThanOrEqual(4.5);
+  });
+});

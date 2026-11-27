@@ -21,6 +21,7 @@ import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
 import { courseLook, desertLook } from './islandLooks';
 import { desertCoursePlace, isDesertCourse } from './desertPlaces';
 import { fallbackPoints, herePoint, placePicture } from './DesertMap';
+import { SeaMapOverlay } from './SeaMapOverlay';
 import './chart.css';
 import './desert-map.css';
 import './course-sea.css';
@@ -58,7 +59,9 @@ export function courseUnits(courses: CourseMap['courses'], lessons: MapLesson[])
     const desert = isDesertCourse(course.slug)
       ? (({ models, flag }) => ({ cluster: models, flag, group: 'hkico', ground: 'sand' as const }))(desertLook(desertCoursePlace(course.slug), { done: state === 'done', current: course.id === current }))
       : null;
+    const still = desert ? undefined : coursePicture({}, course.slug);
     return { id: course.id, earned, total: count.total, done: count.completed, current: course.id === current,
+      ...(course.slug === 'coding-knight' && still ? { still } : {}),
       scene: theme === 'posn' ? 'garden' : theme === 'luau' ? 'bridge' : 'unknown',
       // Its exam family's archipelago, or a look of its own for any new course (islandLooks.ts).
       ...(desert ?? (({ models, tint, flag }) => ({ cluster: models, tint, flag }))(courseLook(course.slug, course.id))),
@@ -113,7 +116,9 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
   const { host, runtime, fallback, ready, anchors, riding, paused, setPaused, go, overview } = useChartScene({
     // Before ResizeObserver's first read, use the viewport to avoid loading and immediately disposing the phone's 3D sea.
     off: prefs.lite || prefs.reducedMotion || narrow || (box.width === 0 && typeof window !== 'undefined' && window.innerWidth < 500),
-    friend: moduleMap?.friend ?? 'wun', units, options: { paper: false, freeNavigation: true, lift: true },
+    // Part 2 fix pass 2: the all-courses overview is the target's sea chart again (s-courses-sea-old.png: parchment, ink
+    // outlines, the 6 x 4 grid); a course's module map stays the live sea.
+    friend: moduleMap?.friend ?? 'wun', units, options: { paper: !moduleMap, freeNavigation: true, lift: true },
     onArrive: id => navigate(destination(id)),
   });
   const drag = useVoyageDrag(runtime, cameraMode);
@@ -138,7 +143,7 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
   const island = Math.min(200, column, Math.max(96, box.width * (aspect >= 1.3 ? .17 : .3)));
   // On a tall map the first island stands just under its sign (the signs' headroom + the sign's rise above its island), not
   // at a quarter of the stage: six courses need the room (MAP round 2: on the phone each sign stood over the island before it).
-  const firstAt = box.height && aspect < 1.3 ? Math.min(26, ((66 + island * .36 + 6) / box.height) * 100) : 26;
+  const firstAt = box.height && aspect < 1.3 ? Math.min(26, ((66 + island * .45 + 6) / box.height) * 100) : 26;
   const flat = fallbackPoints(units.length, aspect, box.height ? ((island / 2 + 6) / box.height) * 100 : 10, firstAt);
   // Short signs (number and course; the Set sail bar says the circled one's count) on a phone or a tablet. On a wider map
   // every sign starts full and the kit's measure (useShortStops) shortens and leans only the ones that would cover another.
@@ -148,12 +153,15 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
   const signAt = (unit: ChartUnit, index: number): MapPoint | undefined => {
     if (fallback || !ready) {
       const point = flat[index]!;
-      return { x: point.x, y: Math.max(headroom, box.height ? point.y - (island * .36 / box.height) * 100 : point.y - 12) };
+      // The plaque's tail on the island's top (Part 2 fix pass 2: the recut pictures fill 97% of their square, so the top
+      // is .47 of the picture above its centre; the tail ends just above it).
+      return { x: point.x, y: Math.max(headroom, box.height ? point.y - (island * .45 / box.height) * 100 : point.y - 12) };
     }
     const anchor = anchors.find(each => each.id === unit.id);
     if (!anchor) return undefined;
     const cx = anchor.cx ?? anchor.x, cy = anchor.cy ?? anchor.y;
-    const top = Math.max(4, 2 * cy - (anchor.y - 3));
+    // A still picture's drawn tower starts a little inside its square: the plaque's tail comes down onto it (fix pass 2).
+    const top = Math.max(4, 2 * cy - (anchor.y - 3) + (unit.still ? (anchor.y - 3 - cy) * 2 * .07 : 0));
     if (cx < 2 || cx > 98 || top > 96) return undefined;
     return { x: cx, y: Math.max(headroom, top) };
   };
@@ -193,12 +201,12 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
     if (sandMiddle === undefined || unit.ground !== 'sand' || Math.abs(at.x - sandMiddle) < 1) return { x: at.x, align: stopAlign(at.x) };
     return shoulder(unit, at, at.x < sandMiddle ? 88 : 12);
   };
-  // Protect every island, not only the back HKICO stop. Flat pictures include transparent padding: their visible centre
-  // occupies the middle 72%; live anchors already bound the model itself.
+  // Protect every island, not only the back HKICO stop. The recut flat pictures fill 97% of their square (bca20099);
+  // live anchors already bound the model itself.
   const keep: KeepClear[] = units.flatMap((unit, index) => {
     if (fallback || !ready) {
       if (!box.width || !box.height) return [];
-      const at = flat[index]!, dx = island * .36 / box.width * 100, dy = island * .36 / box.height * 100;
+      const at = flat[index]!, dx = island * .47 / box.width * 100, dy = island * .47 / box.height * 100;
       return [{ id: unit.id, box: { left: at.x - dx, right: at.x + dx, top: at.y - dy, bottom: at.y + dy } }];
     }
     const anchor = anchors.find(each => each.id === unit.id);
@@ -216,14 +224,21 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
   // The one next lesson, beside Set sail, when the circled course holds it.
   const next = nextLesson(lessons);
 
-  const stageBody = <div className="course-sea-stage" ref={stage} data-mode={fallback ? 'flat' : '3d'} data-ready={ready || undefined}>
+  // Part 2 fix pass 2: Pong's route to the one course, a dashed ink line on the 2D chart (the target's dotted routes).
+  const route = alone && here && flat[current] ? `M ${here.x} ${here.y} Q ${(here.x + flat[current]!.x) / 2} ${here.y + 6} ${flat[current]!.x - (island * .3 / (box.width || 1)) * 100} ${flat[current]!.y}` : '';
+  const stageBody = <div className="course-sea-stage" ref={stage} data-mode={fallback ? 'flat' : '3d'} data-ready={ready || undefined} data-chart={!moduleMap || undefined}>
     {!fallback && <div ref={host} className="kit-map-fill desert-map-canvas" data-navigation={cameraMode} aria-hidden="true" {...drag}/>}
     {(fallback || !ready) && <div className="course-sea-flat" aria-hidden="true">
+      {/* The chart's 6 x 4 ink grid (the letters name it). Lines, not a background picture: Lite drops background images. */}
+      {!moduleMap && <svg className="course-sea-grid" viewBox="0 0 6 4" preserveAspectRatio="none">{[1, 2, 3, 4, 5].map(k => <line key={`c${k}`} x1={k} x2={k} y1={0} y2={4}/>)}{[1, 2, 3].map(k => <line key={`r${k}`} x1={0} x2={6} y1={k} y2={k}/>)}</svg>}
       <MapTrail points={flat} walked={walked} aspect={aspect}/>
+      {route && <svg className="course-sea-route" viewBox="0 0 100 100" preserveAspectRatio="none"><path d={route} vectorEffect="non-scaling-stroke"/></svg>}
       {units.map((unit, index) => <img key={unit.id} className="course-sea-island" data-state={courseState(unit)} src={coursePicture(unit, slugOf(unit.id))} alt=""
         width={256} height={256} draggable={false} style={{ left: `${flat[index]!.x}%`, top: `${flat[index]!.y}%`, width: `${island}px` }}/>)}
       {here && <YouAreHere x={here.x} y={here.y} label={t.pongHere} compact={compact || alone} keep={keep} picture={<img src={PONG_PORTRAIT} alt="" width={40} height={40}/>}/>}
     </div>}
+    {/* The target's chart ink over both the 3D and the 2D sea: grid letters and numbers, and the compass rose. */}
+    {!moduleMap && <SeaMapOverlay anchors={[]} marked="" title="" onSail={() => {}} sail="" compass={t.seaMapCompass}/>}
     {showSigns && spots.map(({ unit, at }, index) => {
       if (!at) return null;
       const state = courseState(unit), count = t.doneOf(unit.done, unit.total);
@@ -231,7 +246,7 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
       return <MapStop key={unit.id} stopId={unit.id} x={stand.x} y={at.y} align={stood?.align ?? stand.align} lift={stood?.lift} shiftX={stood?.shiftX} number={index + 1} place={titleOf(unit.id)}
         count={count} state={state} stateLabel={stateWords(state)}
         mark={state === 'done' ? <Check strokeWidth={3}/> : state === 'locked' ? <Lock/> : undefined}
-        pressed={unit.id === chosen?.id} compact={compact || short?.has(unit.id)} pin={stood?.pin} onSelect={() => setCircled(unit.id)}/>;
+        pressed={unit.id === chosen?.id} compact={compact || short?.has(unit.id)} pin={stood?.pin} plaque={!moduleMap} onSelect={() => setCircled(unit.id)}/>;
     })}
   </div>;
 
@@ -248,11 +263,11 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
       </>}
       stage={stageBody}
       bar={chosen && <SetOffBar picture={picture(chosen, 48)}
-        place={e.stopName(chosenIndex + 1, titleOf(chosen.id))}
+        place={moduleMap ? e.stopName(chosenIndex + 1, titleOf(chosen.id)) : t.courseStop(chosenIndex + 1, titleOf(chosen.id))}
         detail={t.doneOf(chosen.done, chosen.total)}
-        action={sand ? t.setOff : t.setSail} actionIcon={<ArrowRight/>} onAction={setOff}
+        action={sand ? t.setOff : moduleMap ? t.setSail : t.openCourse} actionIcon={<ArrowRight/>} onAction={setOff}
         extra={next && (moduleMap ? next.moduleId === chosen.id : next.courseId === chosen.id) ? <LearnerLink className="lf-btn course-sea-next" data-main-action="" to={lessonLink(next.id, classId, next)} lessonKind={kind?.(next.courseId)}>
-          <Play size={18} aria-hidden="true"/>{t.nextLesson}
+          <Play size={18} aria-hidden="true"/>{t.playNextLesson}
         </LearnerLink> : undefined}/>}
       navigationHint={!fallback && ready ? <p className="desert-map-hint">{cameraMode === 'pan' ? t.mapPanHint : t.mapRotateHint}</p> : undefined}
       tools={!fallback && ready ? <>

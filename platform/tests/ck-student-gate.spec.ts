@@ -286,7 +286,8 @@ test('Part 2 fix list: whole Knight art, readable dark cards, phone lobby and ph
       expect.soft(art?.src, `${where}: Knight waypoint art on the stage`).toMatch(/waypoint-knight/);
       expect.soft(art?.shown ?? 0, `${where}: share of the Knight picture drawn (${art?.fit})`).toBeGreaterThanOrEqual(0.98);
       expect.soft(art?.speechOnTop, `${where}: the friend's words over the picture, not under it`).toBe(true);
-      expect.soft(art?.inView, `${where}: the whole lantern on the first screen (subject ${art?.subject})`).toBe(true);
+      // Under 900 px the next lesson comes first and the lantern follows it (fix pass 2: Continue on the first screen wins).
+      if (w > 900) expect.soft(art?.inView, `${where}: the whole lantern on the first screen (subject ${art?.subject})`).toBe(true);
       expect.soft(art?.underCard, `${where}: the lantern clear of the Next quest card (subject ${art?.subject}, card ${art?.card})`).toBe(false);
     }
     // 2: dark mode the learner's own way (their saved theme), then every lobby card's words read at AA (4.5:1) or more.
@@ -361,6 +362,109 @@ test('Part 2 fix list: whole Knight art, readable dark cards, phone lobby and ph
       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
       expect.soft(map.nextHeight, `${tag} /learn/courses: Next lesson on one line`).toBeLessThanOrEqual(52);
       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
+    }
+  } finally { learner.remove(); }
+});
+
+// Part 2 fix pass 2 (Phase 0 operational review, 27 Nov; score-sheet-r3 A-F + AppSheet BUG-001, IMP-001, bca20099):
+// every visible word on the Learn pages reads at AA in light and dark (the learner's own saved theme), every learner
+// control is 48 px, Lite keeps the Next lesson badge, the tablet keeps Continue on the first screen, the course map is the
+// target's sea chart (grid letters, compass, route, plaques) with the Knight's own Toybox island, and no sailing words.
+test('Part 2 fix pass 2: readable, 48 px, sea chart with the Knight island, plain words', async ({ page }) => {
+  test.setTimeout(900_000);
+  const learner = ckLearner(10);
+  const settle = async (path: string) => {
+    await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2600);
+    const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300);
+  };
+  const setPrefs = (lang: 'en' | 'th', lite: boolean) => page.evaluate(([l, on]) => {
+    localStorage.setItem('algorithmics.language', l as string); localStorage.setItem('algth.tour.done', '1');
+    if (on) localStorage.setItem('algth.lite', '1'); else localStorage.removeItem('algth.lite');
+  }, [lang, lite] as const);
+  // Words whose colour and ground are both solid, below 4.5:1 (3:1 for large text); controls under 48 px.
+  const audit = () => page.evaluate(() => {
+    // rgb()/rgba() in 0-255; color(srgb r g b / a) in 0-1 (color-mix results); other spaces (oklab) are not read.
+    const rgb = (c: string) => { const n = (c.match(/[\d.]+/g) ?? []).map(Number); if (c.startsWith('color(srgb')) return [n[0]! * 255, n[1]! * 255, n[2]! * 255, n[3] ?? 1]; return c.startsWith('rgb') ? n : []; };
+    const lum = ([r, g, b]: number[]) => [r!, g!, b!].map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i]!, 0);
+    const ground = (el: Element | null): number[] | null => { for (let n = el; n; n = n.parentElement) { const st = getComputedStyle(n); if (st.backgroundImage !== 'none') return null; const raw = st.backgroundColor, c = rgb(raw); if (!c.length && raw !== 'rgba(0, 0, 0, 0)' && raw !== 'transparent') return null; if (c.length >= 3 && (c[3] ?? 1) > 0.5) return c; } return null; };
+    const main = document.querySelector('main') ?? document.body;
+    const low: string[] = [];
+    for (const el of main.querySelectorAll('*')) {
+      if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim())) continue;
+      const r = el.getBoundingClientRect(), st = getComputedStyle(el);
+      if (r.width < 2 || r.height < 2 || st.visibility === 'hidden' || +st.opacity < .5) continue;
+      // Words over the map picture (chart letters, compass) have a painted ground: checked by eye on the captures.
+      if (el.closest('.course-sea-stage') && !el.closest('.kit-map-stop, .kit-map-here')) continue;
+      const fg = rgb(st.color); if (fg.length < 3) continue;
+      const g = ground(el); if (!g) continue;
+      const a = lum(fg), b = lum(g), ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+      const size = parseFloat(st.fontSize), large = size >= 24 || (size >= 18.66 && +st.fontWeight >= 700);
+      if (ratio < (large ? 3 : 4.5)) low.push(`${String(el.className) || el.tagName}:"${el.textContent!.trim().slice(0, 24)}" ${ratio.toFixed(2)}`);
+    }
+    const small = [...main.querySelectorAll('a, button, [role=button], select')].filter(el => {
+      const r = el.getBoundingClientRect(); if (!r.width || !r.height || el.closest('[hidden]')) return false;
+      return Math.min(r.width, r.height) < 47.5;
+    }).map(el => `${String(el.className) || el.tagName}:${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)}`);
+    const words = (main as HTMLElement).innerText;
+    return { low, small, sailing: (words.match(/set sail|\bsail\b|ออกเรือ|\bstage\b|Island \d|เกาะ \d/gi) ?? []) };
+  });
+  try {
+    await signIn(page, learner.username, 'en');
+    for (const theme of ['light', 'dark'] as const) {
+      runLocalSql(`update public.student_profiles set theme_mode='${theme}' where user_id='${learner.id}';`);
+      for (const [w, h] of [[1440, 900], [768, 1024], [390, 844]] as const) for (const lang of ['en', 'th'] as const) for (const path of ['/learn', '/learn/courses']) {
+        const tag = `${path} ${w} ${lang} ${theme}`;
+        await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(path);
+        const found = await audit();
+        expect.soft(found.low, `${tag}: words under AA (BUG-001)`).toEqual([]);
+        expect.soft(found.small, `${tag}: learner controls under 48 px`).toEqual([]);
+        expect.soft(found.sailing, `${tag}: sailing / stage / island-number words (IMP-001)`).toEqual([]);
+      }
+    }
+    runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+    // C: Lite keeps the badge's own fill (it lost its gradient and read white on white).
+    for (const lang of ['en', 'th'] as const) {
+      await page.setViewportSize({ width: 1440, height: 900 }); await setPrefs(lang, true); await settle('/learn');
+      const badge = await page.evaluate(() => { const b = document.querySelector('.quest-scroll-badge'); const c = b && getComputedStyle(b).backgroundColor; return c && +((c.match(/[\d.]+/g) ?? [])[3] ?? 1); });
+      expect.soft(badge, `1440 ${lang} lite: Next lesson badge keeps a solid fill`).toBeGreaterThan(.9);
+    }
+    // D: tablet - Side quests in the greeting row, Continue on the first screen.
+    for (const lang of ['en', 'th'] as const) {
+      await page.setViewportSize({ width: 768, height: 1024 }); await setPrefs(lang, false); await settle('/learn');
+      const tab = await page.evaluate(() => ({ inRow: !!document.querySelector('.lobby-hud .side-quest-toggle'), go: document.querySelector('.quest-continue-btn')?.getBoundingClientRect().bottom ?? 9999 }));
+      expect.soft(tab.inRow, `768 ${lang}: Side quests in the greeting row`).toBe(true);
+      expect.soft(tab.go, `768 ${lang}: Continue on the first screen`).toBeLessThanOrEqual(1024);
+    }
+    // E: the course map is the target's sea chart, default 3D and the 2D (Lite, phone).
+    for (const lite of [false, true]) for (const [w, h] of [[1440, 900], [390, 844]] as const) for (const lang of ['en', 'th'] as const) {
+      const tag = `${w} ${lang}${lite ? ' lite' : ''}`;
+      await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, lite); await settle('/learn/courses');
+      if (process.env.CK_FIXSHOT) await page.screenshot({ path: `${process.env.CK_FIXSHOT}/p2-courses-${tag.replace(/ /g, '-')}.png` });
+      const chart = await page.evaluate(() => {
+        const shown = (sel: string) => [...document.querySelectorAll(sel)].filter(e => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('[hidden]'); });
+        const canvas = document.querySelector<HTMLCanvasElement>('.course-sea canvas');
+        const isle = document.querySelector<HTMLImageElement>('.course-sea-island');
+        const stop = document.querySelector('.kit-map-stop')?.getBoundingClientRect();
+        const ir = isle?.getBoundingClientRect();
+        return { letters: shown('.course-sea .sea-map-columns span').length, compass: shown('.course-sea .sea-map-compass').length,
+          grid: shown('.course-sea .course-sea-grid').length ? document.querySelectorAll('.course-sea .course-sea-grid line').length : 0, route: shown('.course-sea .course-sea-route').length, plaque: shown('.course-sea .kit-map-stop[data-plaque]').length,
+          mode: document.querySelector('.course-sea-stage')?.getAttribute('data-mode'), stills: canvas?.dataset.stills ?? '', paper: canvas?.dataset.paper ?? '',
+          isle: isle?.currentSrc.split('/').pop() ?? '', gap: ir && stop ? Math.round((ir.top + ir.height * .03) - stop.bottom) : null };
+      });
+      expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
+      expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+      expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      if (chart.mode === '3d') {
+        expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+        expect.soft(chart.stills, `${tag}: the Knight's own Toybox island in 3D`).toContain('knight');
+      } else {
+        expect.soft(chart.grid, `${tag}: the chart's 6 x 4 grid lines, kept in Lite`).toBe(8);
+        expect.soft(chart.route, `${tag}: Pong's route to the island`).toBe(1);
+        expect.soft(chart.isle, `${tag}: the Knight island picture (bca20099)`).toMatch(/island-knight/);
+        expect.soft(chart.gap ?? 99, `${tag}: the plaque's tail on the island (px above it)`).toBeLessThanOrEqual(14);
+        expect.soft(chart.gap ?? -99, `${tag}: the plaque's tail not inside the island`).toBeGreaterThanOrEqual(-6);
+      }
     }
   } finally { learner.remove(); }
 });

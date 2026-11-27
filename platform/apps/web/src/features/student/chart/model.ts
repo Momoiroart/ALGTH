@@ -10,7 +10,10 @@ export type ChartUnit = { id: string; total: number; done: number; state: 'locke
   /** C10b: a desert stop (HKICO): Pong rides the sand creature there instead of the boat. */
   ground?: 'sand';
   /** C10b 20a: stops with the same group share one island (the three HKICO courses on one desert island). */
-  group?: string };
+  group?: string;
+  /** Part 2 fix pass 2: a course with its own approved Toybox island picture (sea-map-r1, provenance.json) and no 3D model
+   *  of its own (Coding Knight): the chart lays that picture on the sea instead of borrowing other courses' islands. */
+  still?: string };
 /** Where each island of a cluster sits around the stop, and its scale (a cluster stays about one island's footprint and a half). */
 export function clusterSpot(count: number, index: number) {
   if (count <= 1) return { x: 0, z: 0, scale: 1 };

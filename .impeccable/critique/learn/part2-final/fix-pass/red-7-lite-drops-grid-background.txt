@@ -1,0 +1,86 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:372:1 › Part 2 fix pass 2: readable, 48 px, sea chart with the Knight island, plain words
+[WebServer] 9:30:26 PM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 9:30:26 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:30:27 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:30:38 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:30:50 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:31:03 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:31:06 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:31:31 PM [vite] (client) [console.error] THREE.GLTFLoader: Couldn't load texture blob:http://127.0.0.1:5241/1b8b673a-8ec9-4da8-b274-c2b76039329d
+
+[WebServer] 9:31:40 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:31:52 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:32:05 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:32:19 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:32:22 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:33:17 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[desktop] › tests\ck-student-gate.spec.ts:372:1 › Part 2 fix pass 2: readable, 48 px, sea chart with the Knight island, plain words
+DBG 1440 en none
+
+[WebServer] 9:33:23 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+DBG 1440 th none
+
+[WebServer] 9:33:27 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+DBG 390 en linear-gradient(90deg, oklab(0.510718 0.0405811 0.0789999 / 0.3) 1px, rgba(0, 0, 0, 0) 1px), linear-gradient(oklab(0.510718 0.0405811 0.0789999 / 0.3) 1px, rgba | <div class="course-sea-stage" data-mode="flat" data-chart="true"><div class="course-sea-flat" aria-hidden="true"><div class="kit-map-trail" aria-hidden="true"><
+
+DBG 390 th linear-gradient(90deg, oklab(0.510718 0.0405811 0.0789999 / 0.3) 1px, rgba(0, 0, 0, 0) 1px), linear-gradient(oklab(0.510718 0.0405811 0.0789999 / 0.3) 1px, rgba | <div class="course-sea-stage" data-mode="flat" data-chart="true"><div class="course-sea-flat" aria-hidden="true"><div class="kit-map-trail" aria-hidden="true"><
+
+DBG 1440 en lite none | <div class="course-sea-stage" data-mode="flat" data-chart="true"><div class="course-sea-flat" aria-hidden="true"><div class="kit-map-trail" aria-hidden="true"><
+
+DBG 1440 th lite none | <div class="course-sea-stage" data-mode="flat" data-chart="true"><div class="course-sea-flat" aria-hidden="true"><div class="kit-map-trail" aria-hidden="true"><
+
+DBG 390 en lite none | <div class="course-sea-stage" data-mode="flat" data-chart="true"><div class="course-sea-flat" aria-hidden="true"><div class="kit-map-trail" aria-hidden="true"><
+
+DBG 390 th lite none | <div class="course-sea-stage" data-mode="flat" data-chart="true"><div class="course-sea-flat" aria-hidden="true"><div class="kit-map-trail" aria-hidden="true"><
+
+  1 passed (4.2m)
