@@ -354,12 +354,14 @@ test('Part 2 fix list: whole Knight art, readable dark cards, phone lobby and ph
         const solid = isle && { left: isle.left + isle.width * .03 - 8, right: isle.right - isle.width * .03 + 8, top: isle.top + isle.height * .03 - 8, bottom: isle.bottom - isle.height * .03 + 8 };
         const meets = !!pong && !!solid && pong.left < solid.right && solid.left < pong.right && pong.top < solid.bottom && solid.top < pong.bottom;
         return { count: islands.length, offCentre: isle ? Math.abs((isle.left + isle.right) / 2 - (stage.left + stage.right) / 2) / stage.width : 1,
-          pongOnIsland: meets, pong: !!pong, nextBottom: next?.bottom ?? 9999, nextHeight: next?.height ?? 0, navTop: nav.top };
+          pongOnIsland: meets, pong: !!pong, nextBottom: next?.bottom ?? 9999, nextHeight: next?.height ?? 0, navTop: nav.top,
+          overflow: (() => { const bar = document.querySelector('.kit-map-bar')?.getBoundingClientRect(); return bar ? [...document.querySelectorAll('.kit-map-bar-actions > *')].filter(b => b.getBoundingClientRect().right > bar.right - 1 || b.getBoundingClientRect().left < bar.left + 1).length : 0; })() };
       });
       if (process.env.CK_FIXSHOT) await page.screenshot({ path: `${process.env.CK_FIXSHOT}/courses-${tag.replace(/ /g, '-')}.png` });
       if (map.count === 1) expect.soft(map.offCentre, `${tag} /learn/courses: one course's island off the map's centre (share of width)`).toBeLessThanOrEqual(0.04);
       expect.soft(map.pong, `${tag} /learn/courses: Pong shown`).toBe(true);
       expect.soft(map.pongOnIsland, `${tag} /learn/courses: Pong stands on the island picture`).toBe(false);
+      expect.soft(map.overflow, `${tag} /learn/courses: bar buttons inside their card`).toBe(0);
       expect.soft(map.nextHeight, `${tag} /learn/courses: Next lesson on one line`).toBeLessThanOrEqual(52);
       expect.soft(map.nextBottom, `${tag} /learn/courses: Next lesson above the bottom bar on open`).toBeLessThanOrEqual(map.navTop);
     }

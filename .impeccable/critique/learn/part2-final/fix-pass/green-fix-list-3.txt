@@ -1,0 +1,50 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:240:1 › Part 2 fix list: whole Knight art, readable dark cards, phone lobby and phone map fit the first screen
+[desktop] › tests\ck-student-gate.spec.ts:240:1 › Part 2 fix list: whole Knight art, readable dark cards, phone lobby and phone map fit the first screen
+ART 2560x1440 en ["module-story-world|knight|relative|640px|509,640","module-story-illustration||absolute|640px|509,640","||absolute|640px|509,640"]
+
+ART 1920x1080 en ["module-story-world|knight|relative|580px|509,580","module-story-illustration||absolute|580px|509,580","||absolute|580px|509,580"]
+
+ART 1440x900 en ["module-story-world|knight|relative|400px|509,400","module-story-illustration||absolute|400px|509,400","||absolute|400px|509,400"]
+
+ART 1366x768 en ["module-story-world|knight|relative|300px|477,300","module-story-illustration||absolute|300px|477,300","||absolute|300px|477,300"]
+
+ART 768x1024 en ["module-story-world|knight|relative|384px|967,384","module-story-illustration||absolute|384px|967,384","||absolute|384px|967,384"]
+
+ART 2560x1440 th ["module-story-world|knight|relative|640px|519,640","module-story-illustration||absolute|640px|519,640","||absolute|640px|519,640"]
+
+ART 1920x1080 th ["module-story-world|knight|relative|580px|519,580","module-story-illustration||absolute|580px|519,580","||absolute|580px|519,580"]
+
+ART 1440x900 th ["module-story-world|knight|relative|400px|519,400","module-story-illustration||absolute|400px|519,400","||absolute|400px|519,400"]
+
+ART 1366x768 th ["module-story-world|knight|relative|300px|487,300","module-story-illustration||absolute|300px|487,300","||absolute|300px|487,300"]
+
+ART 768x1024 th ["module-story-world|knight|relative|384px|953,384","module-story-illustration||absolute|384px|953,384","||absolute|384px|953,384"]
+
+ART 1440x900 en lite ["module-story-world|knight|relative|400px|509,400","module-story-illustration||absolute|400px|509,400","||absolute|400px|509,400"]
+
+ART 1440x900 th lite ["module-story-world|knight|relative|400px|519,400","module-story-illustration||absolute|400px|519,400","||absolute|400px|519,400"]
+
+dark contrast 1440 en {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+dark contrast 1440 th {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+dark contrast 390 en {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+dark contrast 390 th {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+LOBBY 390x844 en {"greet":"20.8px/28.08px/208x28","outside":0,"stops":5,"covered":[],"goBottom":694.625,"navTop":770}
+
+LOBBY 375x812 en {"greet":"20.8px/28.08px/193x28","outside":0,"stops":5,"covered":[],"goBottom":694.625,"navTop":738}
+
+LOBBY 390x844 th {"greet":"20.8px/28.08px/208x28","outside":0,"stops":5,"covered":[],"goBottom":699.625,"navTop":770}
+
+LOBBY 375x812 th {"greet":"20.8px/28.08px/193x28","outside":0,"stops":5,"covered":[],"goBottom":721.375,"navTop":722.21875}
+
+LOBBY 390x844 en lite {"greet":"20.8px/28.08px/208x28","outside":0,"stops":5,"covered":[],"goBottom":694.625,"navTop":770}
+
+LOBBY 390x844 th lite {"greet":"20.8px/28.08px/208x28","outside":0,"stops":5,"covered":[],"goBottom":699.625,"navTop":770}
+
+  1 passed (3.0m)
