@@ -198,3 +198,67 @@ test('the course destinations quest board renders cleanly in light and dark mode
     await shot(page, info, 'quest-destinations-board');
   } finally { learner.remove(); }
 });
+
+// Phase 0 Part 2 (tester feedback bca20099, 096da4b4, 54dd2030): a Coding Knight learner on the DEFAULT look, not ?look=classic.
+// Every visible picture must decode and fill its box; the Knight island, the next-adventure art and a Knight course picture
+// must all be present on /learn and /learn/courses.
+test('a Coding Knight learner sees whole Knight art on the default Learn pages', async ({ page }, info) => {
+  test.setTimeout(240_000);
+  const learner = ckLearner(8);
+  try {
+    await signIn(page, learner.username, 'en');
+    const diag = process.env.CK_DIAG;
+    for (const lite of diag ? [false, true] : [false]) for (const path of ['/learn', '/learn/courses']) {
+      await page.evaluate(on => { if (on) localStorage.setItem('algth.lite', '1'); else localStorage.removeItem('algth.lite'); }, lite);
+      await page.goto(path);
+      await page.waitForLoadState('networkidle').catch(() => {});
+      await page.waitForTimeout(2500);
+      await shot(page, info, `ck-default-${path === '/learn' ? 'lobby' : 'courses'}${lite ? '-lite' : ''}`);
+      if (diag) { await page.screenshot({ path: `${diag}/${path === '/learn' ? 'lobby' : 'courses'}${lite ? '-lite' : ''}-full.png`, fullPage: true });
+        console.log(path, lite, JSON.stringify(await page.evaluate(() => [...document.images].filter(i => i.getBoundingClientRect().width > 8).map(i => [i.currentSrc.split('/').pop(), i.naturalWidth, Math.round(i.getBoundingClientRect().width), Math.round(i.getBoundingClientRect().height)])))); continue; }
+      const pictures = await page.evaluate(() => [...document.images].filter(i => i.getBoundingClientRect().width > 8).map(i => {
+        const r = i.getBoundingClientRect();
+        return { src: i.currentSrc.split('/').pop()!, ok: i.complete && i.naturalWidth > 0, w: r.width, h: r.height };
+      }));
+      for (const p of pictures) expect(p.ok, `${path}: ${p.src} decodes`).toBe(true);
+      if (path === '/learn') {
+        expect(pictures.some(p => /waypoint-knight/.test(p.src) && p.w > 200), '/learn: next-adventure Knight art (096da4b4)').toBe(true);
+        expect(await page.locator('.lobby-stage canvas').count(), '/learn: no HKICO desert 3D island for a Knight learner').toBe(0);
+        expect(pictures.some(p => /course-knight/.test(p.src) && p.w > 100), '/learn: Knight course cover on its card (54dd2030)').toBe(true);
+      } else {
+        const island = pictures.filter(p => /island-knight/.test(p.src));
+        expect(island.length, '/learn/courses: Knight island shown (bca20099)').toBeGreaterThan(0);
+      }
+    }
+  } finally { learner.remove(); }
+});
+
+// Part 2 Rule 11 captures (CK_CAPTURE=<dir>): default look and the Lite 2D fallback, every gate size, TH/EN, light/dark.
+test('Part 2 capture matrix for the default Learn pages', async ({ page }) => {
+  const dir = process.env.CK_CAPTURE; test.skip(!dir, 'capture run only');
+  test.setTimeout(1_800_000);
+  const learner = ckLearner(9);
+  const sizes: [string, number, number][] = [['2560x1440', 2560, 1440], ['1920x1080', 1920, 1080], ['1440x900', 1440, 900], ['1366x768', 1366, 768], ['768x1024', 768, 1024], ['390x844', 390, 844], ['375x812', 375, 812]];
+  try {
+    await signIn(page, learner.username, 'en');
+    await page.evaluate(() => { localStorage.setItem('algth.tour.done', '1'); });
+    for (const lite of [false, true]) for (const lang of ['en', 'th'] as const) for (const [name, w, h] of sizes) {
+      if (lite && !['1440x900', '390x844'].includes(name)) continue;
+      await page.setViewportSize({ width: w, height: h });
+      await page.evaluate(([on, l]) => { localStorage.setItem('algorithmics.language', l as string); if (on) localStorage.setItem('algth.lite', '1'); else localStorage.removeItem('algth.lite'); }, [lite, lang] as const);
+      for (const path of ['/learn', '/learn/courses']) {
+        await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2200);
+        const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
+        for (const theme of ['light', 'dark']) {
+          await page.evaluate(t => document.documentElement.setAttribute('data-theme', t), theme); await page.waitForTimeout(250);
+          await page.screenshot({ path: `${dir}/${path === '/learn' ? 'lobby' : 'courses'}-${name}-${lang}-${theme}${lite ? '-lite' : ''}.png` });
+        }
+        await page.evaluate(() => document.documentElement.setAttribute('data-theme', 'light'));
+      }
+    }
+    // Classic is checked separately and never counts as the default (Owner 27 Nov).
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.goto('/learn/courses?look=classic'); await page.waitForTimeout(2000);
+    await page.screenshot({ path: `${dir}/classic-courses-1440x900-en.png` });
+  } finally { learner.remove(); }
+});

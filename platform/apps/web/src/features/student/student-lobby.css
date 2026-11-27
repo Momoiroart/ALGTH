@@ -839,6 +839,21 @@ html[data-motion="calm"] .student-home > .student-lobby {
   transform: translateY(-1px);
 }
 
+/* 54dd2030: a course with its own cover shows it as a band at the top of the card. */
+.lobby-course-card[data-cover] {
+  padding-top: 0;
+  overflow: hidden;
+}
+.lobby-course-cover {
+  display: block;
+  width: calc(100% + 32px);
+  margin: 0 -16px 4px;
+  aspect-ratio: 16 / 7;
+  height: auto;
+  object-fit: cover;
+  background: var(--color-primary-soft);
+}
+
 .lobby-course-card[data-here] {
   border: 2px solid var(--color-primary);
   background: var(--color-primary-soft);

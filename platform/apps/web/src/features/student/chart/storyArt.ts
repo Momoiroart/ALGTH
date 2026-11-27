@@ -5,6 +5,9 @@ const sources = import.meta.glob<string>('./assets/story-r12/*.webp', { eager: t
 const illustration = (name: string) => sources[`./assets/story-r12/${name}.webp`];
 const questSources = import.meta.glob<string>('./assets/quest-r16/*.webp', { eager: true, query: '?url', import: 'default' });
 export const courseStoryArt = (course: 'luau' | 'posn' | 'other' | 'knight') => questSources[`./assets/quest-r16/course-${course}.webp`];
+/** The course's own cover picture by slug (54dd2030: the /learn course cards had none). Undefined when no cover exists. */
+export const courseCoverArt = (slug: string) =>
+  courseStoryArt(slug === 'coding-knight' ? 'knight' : slug === 'posn' || slug === 'luau' ? slug : 'other');
 export function moduleStoryKey(moduleId: string, slugs: string[]) {
   const knightModule = /^e1900000-0000-4000-8000-00000000000([1-3])$/.exec(moduleId);
   if (knightModule) return `module-knight-${knightModule[1]}`;

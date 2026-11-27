@@ -10,7 +10,7 @@ import { LearnerText } from './LearnerText';
 import { ModuleIslandScene } from './chart/ModuleIslandScene';
 import { placePicture } from './chart/DesertMap';
 import { desertPlace, isDesertCourse } from './chart/desertPlaces';
-import { lessonWaypointArt, moduleNarrativeKey, moduleStoryArt } from './chart/storyArt';
+import { courseCoverArt, lessonWaypointArt, moduleNarrativeKey, moduleStoryArt } from './chart/storyArt';
 import './chart/lesson-journey.css';
 import { dockFriend, playerKind } from './dock/model';
 import { highlightLines } from './dock/speech';
@@ -384,6 +384,7 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
         <div className="lobby-course-cards">
           {courseCards.map(card => {
             const here = card.course.id === next?.courseId;
+            const cover = courseCoverArt(card.course.slug);
             return (
               <Link
                 key={card.course.id}
@@ -392,7 +393,10 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
                 data-cue="select"
                 data-here={here || undefined}
                 data-state={card.counts.completed === card.counts.total ? 'done' : undefined}
+                data-cover={cover ? '' : undefined}
               >
+                {/* 54dd2030: the course's own cover, when it has one; decorative because the name follows. */}
+                {cover && <img className="lobby-course-cover" src={cover} alt="" width={400} height={224} loading="lazy" decoding="async"/>}
                 <span className="lobby-course-name">
                   {card.course.title[auth.locale] || card.course.slug}
                   <ChevronRight size={20} aria-hidden="true" />

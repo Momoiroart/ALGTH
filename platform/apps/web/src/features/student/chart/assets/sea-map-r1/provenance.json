@@ -8,7 +8,8 @@
       "prompt": "Cute toybox 3D render, chunky stylised toy proportions, soft studio lighting from the upper left, gentle contact shadow, three-quarter camera angle. Cohesive palette: lantern amethyst purple, warm sand, moss green, polished gold. No text, no letters, no frame, no border. Subject: one tiny floating sand island with a stone lantern pole and a small purple flag, isolated with a transparent background, isometric three-quarter view.",
       "tool": "Meshy nano-banana-pro text-to-image",
       "date": "2026-11-26",
-      "license": "generated (Meshy); review pending"
+      "license": "generated (Meshy); review pending",
+      "recut_2026_11_27": "Re-framed the same Toybox render (no regeneration, no Meshy): trimmed to the island alpha bounds, centred on a 256x256 canvas, longer side 97%, so it matches the five cel islands on /learn/courses (tester feedback bca20099)."
     }
   ]
 }

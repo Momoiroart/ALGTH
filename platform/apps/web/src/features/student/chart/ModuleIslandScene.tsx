@@ -9,6 +9,14 @@ import type { ChartScene } from './scene';
 import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
 import './chart.css';
 
+/** Which island the lobby stage shows. Coding Knight has no authored 3D island here: its earlier mapping borrowed the HKICO
+ *  desert models (camp, tent, oasis...), so a Knight learner saw the HKICO camp (tester feedback 096da4b4). Knight shows its
+ *  own Toybox waypoint picture instead, the same art Lite already showed. */
+export function lobbyIslandFallback(slugs: string[], activeSlug?: string): { posterOnly: boolean; cluster?: undefined } {
+  const knight = moduleScene(slugs) === 'knight' || /^ck-l\d+$/.test(activeSlug ?? '');
+  return { posterOnly: knight };
+}
+
 /** The same authored island as the map, framed for meeting its resident. No access state is written here. */
 export function ModuleIslandScene({ lessons, art, title, t, activeSlug, posterOnly = false }: {
   lessons: MapLesson[]; art: string | undefined; title: string; t: StudentCopy; activeSlug?: string; posterOnly?: boolean;
@@ -16,12 +24,13 @@ export function ModuleIslandScene({ lessons, art, title, t, activeSlug, posterOn
   const prefs = useDevicePrefs();
   const host = useRef<HTMLDivElement>(null), runtime = useRef<ChartScene | null>(null);
   const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [paused, setPaused] = useState(false);
-  const fallback = posterOnly || prefs.lite || prefs.reducedMotion || failed;
+  const knightStill = lobbyIslandFallback(lessons.map(lesson => lesson.slug), activeSlug).posterOnly && !!art;
+  const fallback = posterOnly || knightStill || prefs.lite || prefs.reducedMotion || failed;
   const view = useMemo<ChartView>(() => {
     const id = lessons[0]?.moduleId ?? '';
     const done = lessons.filter(lesson => lesson.state === 'completed' || lesson.state === 'mastered').length;
     const scene = moduleScene(lessons.map(lesson => lesson.slug));
-    const cluster = scene === 'knight' ? ([activeSlug === 'ck-l2' ? 'oasis' : activeSlug === 'ck-l4' ? 'workshop' : activeSlug === 'ck-l5' ? 'yard' : activeSlug === 'ck-l3' ? 'tent' : 'camp'] as const) : undefined;
+    const cluster = undefined;
     return { selected: id, path: [], units: id ? [{ id, total: lessons.length, done, cluster,
       state: lessons.every(lesson => lesson.state === 'locked') ? 'locked' : done === lessons.length ? 'done' : 'open',
       current: true, scene,
