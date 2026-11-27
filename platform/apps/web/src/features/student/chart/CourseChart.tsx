@@ -255,7 +255,7 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
       return <MapStop key={unit.id} stopId={unit.id} x={stand.x} y={at.y} align={stood?.align ?? stand.align} lift={stood?.lift} shiftX={stood?.shiftX} number={index + 1} place={titleOf(unit.id)}
         count={count} state={state} stateLabel={stateWords(state)}
         mark={state === 'done' ? <Check strokeWidth={3}/> : state === 'locked' ? <Lock/> : undefined}
-        pressed={unit.id === chosen?.id} compact={compact || short?.has(unit.id)} pin={stood?.pin} plaque={!moduleMap} onSelect={() => setCircled(unit.id)}/>;
+        pressed={unit.id === chosen?.id} compact={(compact && units.length > 2) || short?.has(unit.id)} pin={stood?.pin} plaque={!moduleMap} onSelect={() => setCircled(unit.id)}/>;
     })}
   </div>;
 
@@ -266,7 +266,7 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
       hint={moduleMap ? t.voyageGuide : t.seaMapHint}
       toolbar={<>
         {riding ? <button type="button" className="desert-map-pill" onClick={overview}><ArrowLeft size={18} aria-hidden="true"/>{t.chartOverview}</button>
-          : <span className="desert-map-pill" data-static="">{t.chartOverview}</span>}
+          : null}
         {!fallback && <button type="button" className="desert-map-pill" aria-pressed={paused} onClick={() => setPaused(value => !value)}>
           {paused ? <Play size={18} aria-hidden="true"/> : <Pause size={18} aria-hidden="true"/>}{paused ? t.chartPlay : t.chartPause}</button>}
       </>}

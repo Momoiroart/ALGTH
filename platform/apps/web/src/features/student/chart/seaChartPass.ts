@@ -50,7 +50,8 @@ export function seaChartPass(): ShaderPass {
         chart = mix(chart, vec3(0.24, 0.16, 0.1), ink * 0.85);
         // A burnt, uneven edge.
         vec2 d = vUv - 0.5; float edge = smoothstep(0.78, 0.38, length(d * vec2(1.0, 1.15)) + 0.09 * fbm(vUv * 6.0));
-        chart *= mix(0.58, 1.0, edge);
+        // A light burnt edge (fix pass 4: 0.58 made the light-mode chart murky beside the target's light parchment).
+        chart *= mix(0.86, 1.0, edge);
         gl_FragColor = vec4(mix(c, chart, amount), source.a);
       }`,
   });

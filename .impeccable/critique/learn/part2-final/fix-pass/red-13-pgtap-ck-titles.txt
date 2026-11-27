@@ -1,0 +1,3 @@
+ not ok 1 - no Coding Knight lesson title says Level or ด่าน        +
+ not ok 2 - ck-l1 English title           +
+ not ok 3 - Module 1 Thai title        +

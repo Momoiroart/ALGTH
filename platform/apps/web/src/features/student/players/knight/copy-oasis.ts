@@ -51,7 +51,7 @@ export interface OasisCopy {
 export const oasisCopy: Record<Locale, OasisCopy> = {
   en: {
     title: 'Coding Knight · Level 2',
-    level: 'Level 2 · Bring the oasis back',
+    level: 'Lesson 2 · Bring the oasis back',
     trail: 'Level 2 stages',
     taskOf: (n, total) => `Stage ${n} of ${total}`,
     stopState: (state, stars) => (state === 'done' ? `done, ${stars ?? 0} of 3 stars` : state === 'now' ? 'playing now' : state === 'open' ? 'ready to play' : 'locked: finish the stage before it'),
@@ -101,7 +101,7 @@ export const oasisCopy: Record<Locale, OasisCopy> = {
   },
   th: {
     title: 'อัศวินนักโค้ด · ด่านที่ 2',
-    level: 'ด่านที่ 2 · ชุบชีวิตโอเอซิส',
+    level: 'บทที่ 2 · ชุบชีวิตโอเอซิส',
     trail: 'ด่านย่อยในด่านที่ 2',
     taskOf: (n, total) => `ด่านย่อยที่ ${n} จาก ${total}`,
     stopState: (state, stars) => (state === 'done' ? `ผ่านแล้ว ได้ ${stars ?? 0} จาก 3 ดาว` : state === 'now' ? 'กำลังเล่น' : state === 'open' ? 'พร้อมเล่น' : 'ยังล็อกอยู่ ผ่านด่านย่อยก่อนหน้าก่อนนะ'),

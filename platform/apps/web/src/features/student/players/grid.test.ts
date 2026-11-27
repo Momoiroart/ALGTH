@@ -86,7 +86,7 @@ describe('the Coding Knight grid player', () => {
       expect(html).toContain('data-key="right"');
       expect(html).toContain('data-key="plant"');
       expect(html).toContain('data-kind="bed" data-bed="palm"');
-      expect(html).toContain(locale === 'th' ? 'ด่านที่ 2 · ชุบชีวิตโอเอซิส' : 'Level 2 · Bring the oasis back');
+      expect(html).toContain(locale === 'th' ? 'บทที่ 2 · ชุบชีวิตโอเอซิส' : 'Lesson 2 · Bring the oasis back');
     }
   });
   it('matches Level 4 seed version and check ids to the authored plan', () => {
@@ -148,7 +148,7 @@ describe('the Coding Knight grid player', () => {
       for (const locale of ['en', 'th'] as const) {
         const props = { slug, locale, initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() };
         const html = renderToStaticMarkup(createElement(player.Player, props as never));
-        expect(html).toContain(slug === 'ck-l4' ? (locale === 'en' ? 'Level 4 · Plan then go' : 'ด่านที่ 4 · วางแผนแล้วลุย') : (locale === 'en' ? 'Level 5 · Stone guardians' : 'ด่านที่ 5 · ผู้พิทักษ์หิน'));
+        expect(html).toContain(slug === 'ck-l4' ? (locale === 'en' ? 'Lesson 4 · Plan then go' : 'บทที่ 4 · วางแผนแล้วลุย') : (locale === 'en' ? 'Lesson 5 · Stone guardians' : 'บทที่ 5 · ผู้พิทักษ์หิน'));
         expect(html).toContain('class="kit-program"');
         expect(html).toContain('class="kit-gamezone"');
         expect(html).toContain('data-world="desert"');
@@ -174,7 +174,7 @@ describe('the Coding Knight grid player', () => {
       expect(html.match(/class="kit-trail-stop"/g)).toHaveLength(11);
       expect(html).toContain('data-key="torch"');
       expect(html).toContain('data-kind="crab"');
-      expect(html).toContain(locale === 'th' ? 'ด่านที่ 3 · ถ้ำปู' : 'Level 3 · The crab cave');
+      expect(html).toContain(locale === 'th' ? 'บทที่ 3 · ถ้ำปู' : 'Lesson 3 · The crab cave');
     }
   });
   it('records Level 3 evidence matching the seeded ck-l3 row', () => {

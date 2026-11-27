@@ -1,0 +1,689 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:542:1 › Part 2 fix pass 4: honest hint, counted sign, chart frame, one-line Thai bar, no dev strip, Lesson titles
+[WebServer] 2:06:51 AM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 2:07:14 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 2:07:14 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 2:07:26 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 2:07:26 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 2:07:26 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+  1) [desktop] › tests\ck-student-gate.spec.ts:542:1 › Part 2 fix pass 4: honest hint, counted sign, chart frame, one-line Thai bar, no dev strip, Lesson titles 
+
+    Error: 2560 en: a static All courses chip
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      571 |       if (r.hint) expect.soft(/Turn|Rotate|หมุน/.test(r.hint) && !r.toolsShown, `${tag}: hint names a control below the first screen ("${r.hint}")`).toBe(false);
+      572 |       expect.soft(r.count, `${tag}: the one course's sign shows its count`).toBe(true);
+    > 573 |       expect.soft(r.chip, `${tag}: a static All courses chip`).toBe(false);
+          |                                                                ^
+      574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+      576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:573:64
+
+    Error: 2560 en: developer connection strip on a learner page
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+    > 576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+          |                                                                                     ^
+      577 |       expect.soft(r.words.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag}: lesson titles say Level / ด่านที่`).toBe('');
+      578 |       await settle('/learn');
+      579 |       const lobby = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:576:85
+
+    Error: 2560 en /learn: lesson titles say Level / ด่านที่
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "Level 1 ·"
+
+      578 |       await settle('/learn');
+      579 |       const lobby = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText);
+    > 580 |       expect.soft(lobby.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag} /learn: lesson titles say Level / ด่านที่`).toBe('');
+          |                                                                                                                          ^
+      581 |     }
+      582 |   } finally { learner.remove(); }
+      583 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:580:122
+
+    Error: 2560 th: a static All courses chip
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      571 |       if (r.hint) expect.soft(/Turn|Rotate|หมุน/.test(r.hint) && !r.toolsShown, `${tag}: hint names a control below the first screen ("${r.hint}")`).toBe(false);
+      572 |       expect.soft(r.count, `${tag}: the one course's sign shows its count`).toBe(true);
+    > 573 |       expect.soft(r.chip, `${tag}: a static All courses chip`).toBe(false);
+          |                                                                ^
+      574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+      576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:573:64
+
+    Error: 2560 th: developer connection strip on a learner page
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+    > 576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+          |                                                                                     ^
+      577 |       expect.soft(r.words.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag}: lesson titles say Level / ด่านที่`).toBe('');
+      578 |       await settle('/learn');
+      579 |       const lobby = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:576:85
+
+    Error: 2560 th /learn: lesson titles say Level / ด่านที่
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "ด่านที่ 1"
+
+      578 |       await settle('/learn');
+      579 |       const lobby = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText);
+    > 580 |       expect.soft(lobby.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag} /learn: lesson titles say Level / ด่านที่`).toBe('');
+          |                                                                                                                          ^
+      581 |     }
+      582 |   } finally { learner.remove(); }
+      583 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:580:122
+
+    Error: 1440 en: a static All courses chip
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      571 |       if (r.hint) expect.soft(/Turn|Rotate|หมุน/.test(r.hint) && !r.toolsShown, `${tag}: hint names a control below the first screen ("${r.hint}")`).toBe(false);
+      572 |       expect.soft(r.count, `${tag}: the one course's sign shows its count`).toBe(true);
+    > 573 |       expect.soft(r.chip, `${tag}: a static All courses chip`).toBe(false);
+          |                                                                ^
+      574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+      576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:573:64
+
+    Error: 1440 en: developer connection strip on a learner page
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+    > 576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+          |                                                                                     ^
+      577 |       expect.soft(r.words.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag}: lesson titles say Level / ด่านที่`).toBe('');
+      578 |       await settle('/learn');
+      579 |       const lobby = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:576:85
+
+    Error: 1440 en /learn: lesson titles say Level / ด่านที่
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "Level 1 ·"
+
+      578 |       await settle('/learn');
+      579 |       const lobby = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText);
+    > 580 |       expect.soft(lobby.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag} /learn: lesson titles say Level / ด่านที่`).toBe('');
+          |                                                                                                                          ^
+      581 |     }
+      582 |   } finally { learner.remove(); }
+      583 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:580:122
+
+    Error: 1440 th: a static All courses chip
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      571 |       if (r.hint) expect.soft(/Turn|Rotate|หมุน/.test(r.hint) && !r.toolsShown, `${tag}: hint names a control below the first screen ("${r.hint}")`).toBe(false);
+      572 |       expect.soft(r.count, `${tag}: the one course's sign shows its count`).toBe(true);
+    > 573 |       expect.soft(r.chip, `${tag}: a static All courses chip`).toBe(false);
+          |                                                                ^
+      574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+      576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:573:64
+
+    Error: 1440 th: developer connection strip on a learner page
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+    > 576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+          |                                                                                     ^
+      577 |       expect.soft(r.words.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag}: lesson titles say Level / ด่านที่`).toBe('');
+      578 |       await settle('/learn');
+      579 |       const lobby = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:576:85
+
+    Error: 1440 th /learn: lesson titles say Level / ด่านที่
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "ด่านที่ 1"
+
+      578 |       await settle('/learn');
+      579 |       const lobby = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText);
+    > 580 |       expect.soft(lobby.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag} /learn: lesson titles say Level / ด่านที่`).toBe('');
+          |                                                                                                                          ^
+      581 |     }
+      582 |   } finally { learner.remove(); }
+      583 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:580:122
+
+    Error: 375 en: the one course's sign shows its count
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      570 |       });
+      571 |       if (r.hint) expect.soft(/Turn|Rotate|หมุน/.test(r.hint) && !r.toolsShown, `${tag}: hint names a control below the first screen ("${r.hint}")`).toBe(false);
+    > 572 |       expect.soft(r.count, `${tag}: the one course's sign shows its count`).toBe(true);
+          |                                                                             ^
+      573 |       expect.soft(r.chip, `${tag}: a static All courses chip`).toBe(false);
+      574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:572:77
+
+    Error: 375 en: the 2D chart's paper frame
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    0
+
+      572 |       expect.soft(r.count, `${tag}: the one course's sign shows its count`).toBe(true);
+      573 |       expect.soft(r.chip, `${tag}: a static All courses chip`).toBe(false);
+    > 574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+          |                                                                              ^
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+      576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+      577 |       expect.soft(r.words.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag}: lesson titles say Level / ด่านที่`).toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:574:78
+
+    Error: 375 en /learn: lesson titles say Level / ด่านที่
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "Level 1 ·"
+
+      578 |       await settle('/learn');
+      579 |       const lobby = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText);
+    > 580 |       expect.soft(lobby.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag} /learn: lesson titles say Level / ด่านที่`).toBe('');
+          |                                                                                                                          ^
+      581 |     }
+      582 |   } finally { learner.remove(); }
+      583 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:580:122
+
+    Error: 375 th: the one course's sign shows its count
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      570 |       });
+      571 |       if (r.hint) expect.soft(/Turn|Rotate|หมุน/.test(r.hint) && !r.toolsShown, `${tag}: hint names a control below the first screen ("${r.hint}")`).toBe(false);
+    > 572 |       expect.soft(r.count, `${tag}: the one course's sign shows its count`).toBe(true);
+          |                                                                             ^
+      573 |       expect.soft(r.chip, `${tag}: a static All courses chip`).toBe(false);
+      574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:572:77
+
+    Error: 375 th: the 2D chart's paper frame
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    0
+
+      572 |       expect.soft(r.count, `${tag}: the one course's sign shows its count`).toBe(true);
+      573 |       expect.soft(r.chip, `${tag}: a static All courses chip`).toBe(false);
+    > 574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+          |                                                                              ^
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+      576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+      577 |       expect.soft(r.words.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag}: lesson titles say Level / ด่านที่`).toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:574:78
+
+    Error: 375 th /learn: lesson titles say Level / ด่านที่
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "ด่านที่ 1"
+
+      578 |       await settle('/learn');
+      579 |       const lobby = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText);
+    > 580 |       expect.soft(lobby.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag} /learn: lesson titles say Level / ด่านที่`).toBe('');
+          |                                                                                                                          ^
+      581 |     }
+      582 |   } finally { learner.remove(); }
+      583 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:580:122
+
+    Error: 2560 en lite: a static All courses chip
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      571 |       if (r.hint) expect.soft(/Turn|Rotate|หมุน/.test(r.hint) && !r.toolsShown, `${tag}: hint names a control below the first screen ("${r.hint}")`).toBe(false);
+      572 |       expect.soft(r.count, `${tag}: the one course's sign shows its count`).toBe(true);
+    > 573 |       expect.soft(r.chip, `${tag}: a static All courses chip`).toBe(false);
+          |                                                                ^
+      574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+      576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:573:64
+
+    Error: 2560 en lite: the 2D chart's paper frame
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    0
+
+      572 |       expect.soft(r.count, `${tag}: the one course's sign shows its count`).toBe(true);
+      573 |       expect.soft(r.chip, `${tag}: a static All courses chip`).toBe(false);
+    > 574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+          |                                                                              ^
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+      576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+      577 |       expect.soft(r.words.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag}: lesson titles say Level / ด่านที่`).toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:574:78
+
+    Error: 2560 en lite: developer connection strip on a learner page
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+    > 576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+          |                                                                                     ^
+      577 |       expect.soft(r.words.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag}: lesson titles say Level / ด่านที่`).toBe('');
+      578 |       await settle('/learn');
+      579 |       const lobby = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:576:85
+
+    Error: 2560 en lite /learn: lesson titles say Level / ด่านที่
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "Level 1 ·"
+
+      578 |       await settle('/learn');
+      579 |       const lobby = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText);
+    > 580 |       expect.soft(lobby.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag} /learn: lesson titles say Level / ด่านที่`).toBe('');
+          |                                                                                                                          ^
+      581 |     }
+      582 |   } finally { learner.remove(); }
+      583 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:580:122
+
+    Error: 2560 th lite: a static All courses chip
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      571 |       if (r.hint) expect.soft(/Turn|Rotate|หมุน/.test(r.hint) && !r.toolsShown, `${tag}: hint names a control below the first screen ("${r.hint}")`).toBe(false);
+      572 |       expect.soft(r.count, `${tag}: the one course's sign shows its count`).toBe(true);
+    > 573 |       expect.soft(r.chip, `${tag}: a static All courses chip`).toBe(false);
+          |                                                                ^
+      574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+      576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:573:64
+
+    Error: 2560 th lite: the 2D chart's paper frame
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    0
+
+      572 |       expect.soft(r.count, `${tag}: the one course's sign shows its count`).toBe(true);
+      573 |       expect.soft(r.chip, `${tag}: a static All courses chip`).toBe(false);
+    > 574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+          |                                                                              ^
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+      576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+      577 |       expect.soft(r.words.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag}: lesson titles say Level / ด่านที่`).toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:574:78
+
+    Error: 2560 th lite: developer connection strip on a learner page
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+    > 576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+          |                                                                                     ^
+      577 |       expect.soft(r.words.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag}: lesson titles say Level / ด่านที่`).toBe('');
+      578 |       await settle('/learn');
+      579 |       const lobby = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:576:85
+
+    Error: 2560 th lite /learn: lesson titles say Level / ด่านที่
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "ด่านที่ 1"
+
+      578 |       await settle('/learn');
+      579 |       const lobby = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText);
+    > 580 |       expect.soft(lobby.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag} /learn: lesson titles say Level / ด่านที่`).toBe('');
+          |                                                                                                                          ^
+      581 |     }
+      582 |   } finally { learner.remove(); }
+      583 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:580:122
+
+    Error: 1440 en lite: a static All courses chip
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      571 |       if (r.hint) expect.soft(/Turn|Rotate|หมุน/.test(r.hint) && !r.toolsShown, `${tag}: hint names a control below the first screen ("${r.hint}")`).toBe(false);
+      572 |       expect.soft(r.count, `${tag}: the one course's sign shows its count`).toBe(true);
+    > 573 |       expect.soft(r.chip, `${tag}: a static All courses chip`).toBe(false);
+          |                                                                ^
+      574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+      576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:573:64
+
+    Error: 1440 en lite: the 2D chart's paper frame
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    0
+
+      572 |       expect.soft(r.count, `${tag}: the one course's sign shows its count`).toBe(true);
+      573 |       expect.soft(r.chip, `${tag}: a static All courses chip`).toBe(false);
+    > 574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+          |                                                                              ^
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+      576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+      577 |       expect.soft(r.words.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag}: lesson titles say Level / ด่านที่`).toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:574:78
+
+    Error: 1440 en lite: developer connection strip on a learner page
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+    > 576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+          |                                                                                     ^
+      577 |       expect.soft(r.words.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag}: lesson titles say Level / ด่านที่`).toBe('');
+      578 |       await settle('/learn');
+      579 |       const lobby = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:576:85
+
+    Error: 1440 en lite /learn: lesson titles say Level / ด่านที่
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "Level 1 ·"
+
+      578 |       await settle('/learn');
+      579 |       const lobby = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText);
+    > 580 |       expect.soft(lobby.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag} /learn: lesson titles say Level / ด่านที่`).toBe('');
+          |                                                                                                                          ^
+      581 |     }
+      582 |   } finally { learner.remove(); }
+      583 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:580:122
+
+    Error: 1440 th lite: a static All courses chip
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      571 |       if (r.hint) expect.soft(/Turn|Rotate|หมุน/.test(r.hint) && !r.toolsShown, `${tag}: hint names a control below the first screen ("${r.hint}")`).toBe(false);
+      572 |       expect.soft(r.count, `${tag}: the one course's sign shows its count`).toBe(true);
+    > 573 |       expect.soft(r.chip, `${tag}: a static All courses chip`).toBe(false);
+          |                                                                ^
+      574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+      576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:573:64
+
+    Error: 1440 th lite: the 2D chart's paper frame
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    0
+
+      572 |       expect.soft(r.count, `${tag}: the one course's sign shows its count`).toBe(true);
+      573 |       expect.soft(r.chip, `${tag}: a static All courses chip`).toBe(false);
+    > 574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+          |                                                                              ^
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+      576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+      577 |       expect.soft(r.words.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag}: lesson titles say Level / ด่านที่`).toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:574:78
+
+    Error: 1440 th lite: developer connection strip on a learner page
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+    > 576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+          |                                                                                     ^
+      577 |       expect.soft(r.words.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag}: lesson titles say Level / ด่านที่`).toBe('');
+      578 |       await settle('/learn');
+      579 |       const lobby = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:576:85
+
+    Error: 1440 th lite /learn: lesson titles say Level / ด่านที่
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "ด่านที่ 1"
+
+      578 |       await settle('/learn');
+      579 |       const lobby = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText);
+    > 580 |       expect.soft(lobby.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag} /learn: lesson titles say Level / ด่านที่`).toBe('');
+          |                                                                                                                          ^
+      581 |     }
+      582 |   } finally { learner.remove(); }
+      583 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:580:122
+
+    Error: 375 en lite: the one course's sign shows its count
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      570 |       });
+      571 |       if (r.hint) expect.soft(/Turn|Rotate|หมุน/.test(r.hint) && !r.toolsShown, `${tag}: hint names a control below the first screen ("${r.hint}")`).toBe(false);
+    > 572 |       expect.soft(r.count, `${tag}: the one course's sign shows its count`).toBe(true);
+          |                                                                             ^
+      573 |       expect.soft(r.chip, `${tag}: a static All courses chip`).toBe(false);
+      574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:572:77
+
+    Error: 375 en lite: the 2D chart's paper frame
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    0
+
+      572 |       expect.soft(r.count, `${tag}: the one course's sign shows its count`).toBe(true);
+      573 |       expect.soft(r.chip, `${tag}: a static All courses chip`).toBe(false);
+    > 574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+          |                                                                              ^
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+      576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+      577 |       expect.soft(r.words.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag}: lesson titles say Level / ด่านที่`).toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:574:78
+
+    Error: 375 en lite /learn: lesson titles say Level / ด่านที่
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "Level 1 ·"
+
+      578 |       await settle('/learn');
+      579 |       const lobby = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText);
+    > 580 |       expect.soft(lobby.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag} /learn: lesson titles say Level / ด่านที่`).toBe('');
+          |                                                                                                                          ^
+      581 |     }
+      582 |   } finally { learner.remove(); }
+      583 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:580:122
+
+    Error: 375 th lite: the one course's sign shows its count
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      570 |       });
+      571 |       if (r.hint) expect.soft(/Turn|Rotate|หมุน/.test(r.hint) && !r.toolsShown, `${tag}: hint names a control below the first screen ("${r.hint}")`).toBe(false);
+    > 572 |       expect.soft(r.count, `${tag}: the one course's sign shows its count`).toBe(true);
+          |                                                                             ^
+      573 |       expect.soft(r.chip, `${tag}: a static All courses chip`).toBe(false);
+      574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:572:77
+
+    Error: 375 th lite: the 2D chart's paper frame
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    0
+
+      572 |       expect.soft(r.count, `${tag}: the one course's sign shows its count`).toBe(true);
+      573 |       expect.soft(r.chip, `${tag}: a static All courses chip`).toBe(false);
+    > 574 |       if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+          |                                                                              ^
+      575 |       expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+      576 |       expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+      577 |       expect.soft(r.words.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag}: lesson titles say Level / ด่านที่`).toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:574:78
+
+    Error: 375 th lite /learn: lesson titles say Level / ด่านที่
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "ด่านที่ 1"
+
+      578 |       await settle('/learn');
+      579 |       const lobby = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText);
+    > 580 |       expect.soft(lobby.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag} /learn: lesson titles say Level / ด่านที่`).toBe('');
+          |                                                                                                                          ^
+      581 |     }
+      582 |   } finally { learner.remove(); }
+      583 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:580:122
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-2d1e8--no-dev-strip-Lesson-titles-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\platform\ck-student-gate-Part-2-fix-2d1e8--no-dev-strip-Lesson-titles-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-2d1e8--no-dev-strip-Lesson-titles-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\platform\ck-student-gate-Part-2-fix-2d1e8--no-dev-strip-Lesson-titles-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:542:1 › Part 2 fix pass 4: honest hint, counted sign, chart frame, one-line Thai bar, no dev strip, Lesson titles 

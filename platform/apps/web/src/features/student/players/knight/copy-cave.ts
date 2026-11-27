@@ -48,7 +48,7 @@ export interface CaveCopy {
 export const caveCopy: Record<Locale, CaveCopy> = {
   en: {
     title: 'Coding Knight · Level 3',
-    level: 'Level 3 · The crab cave',
+    level: 'Lesson 3 · The crab cave',
     trail: 'Level 3 stages',
     taskOf: (n, total) => `Stage ${n} of ${total}`,
     stopState: (state, stars) => (state === 'done' ? `done, ${stars ?? 0} of 3 stars` : state === 'now' ? 'playing now' : state === 'open' ? 'ready to play' : 'locked: finish the stage before it'),
@@ -88,7 +88,7 @@ export const caveCopy: Record<Locale, CaveCopy> = {
   },
   th: {
     title: 'อัศวินนักโค้ด · ด่านที่ 3',
-    level: 'ด่านที่ 3 · ถ้ำปู',
+    level: 'บทที่ 3 · ถ้ำปู',
     trail: 'ด่านย่อยในด่านที่ 3',
     taskOf: (n, total) => `ด่านย่อยที่ ${n} จาก ${total}`,
     stopState: (state, stars) => (state === 'done' ? `ผ่านแล้ว ได้ ${stars ?? 0} จาก 3 ดาว` : state === 'now' ? 'กำลังเล่น' : state === 'open' ? 'พร้อมเล่น' : 'ยังล็อกอยู่ ผ่านด่านย่อยก่อนหน้าก่อนนะ'),

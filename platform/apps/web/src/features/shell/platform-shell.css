@@ -125,3 +125,6 @@
   .app-navigation a{min-height:40px;padding:8px 12px}
   .app-content{padding:8px 20px}
 }
+
+/* A learner never sees the developer connection strip (fix pass 4, Impeccable r8). */
+.app-frame:has(main[data-learner]) .app-footer{display:none}

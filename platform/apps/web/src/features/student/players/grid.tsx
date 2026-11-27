@@ -70,7 +70,7 @@ const LESSONS: Record<string, LessonConfig> = {
   'ck-l1': {
     slug: 'ck-l1',
     version: KNIGHT_VERSION,
-    title: { en: 'Coding Knight · Level 1', th: 'อัศวินนักโค้ด · ด่านที่ 1' },
+    title: { en: 'Coding Knight · Lesson 1', th: 'อัศวินนักโค้ด · บทที่ 1' },
     tasks: knightTasks,
     copy: knightCopy,
     theme: 'desert',
@@ -79,7 +79,7 @@ const LESSONS: Record<string, LessonConfig> = {
   'ck-l2': {
     slug: 'ck-l2',
     version: OASIS_VERSION,
-    title: { en: 'Coding Knight · Level 2 · Bring the oasis back', th: 'อัศวินนักโค้ด · ด่านที่ 2 · ชุบชีวิตโอเอซิส' },
+    title: { en: 'Coding Knight · Lesson 2 · Bring the oasis back', th: 'อัศวินนักโค้ด · บทที่ 2 · ชุบชีวิตโอเอซิส' },
     tasks: oasisTasks,
     copy: oasisCopy,
     theme: 'desert',
@@ -88,7 +88,7 @@ const LESSONS: Record<string, LessonConfig> = {
   'ck-l3': {
     slug: 'ck-l3',
     version: CAVE_VERSION,
-    title: { en: 'Coding Knight · Level 3 · The crab cave', th: 'อัศวินนักโค้ด · ด่านที่ 3 · ถ้ำปู' },
+    title: { en: 'Coding Knight · Lesson 3 · The crab cave', th: 'อัศวินนักโค้ด · บทที่ 3 · ถ้ำปู' },
     tasks: caveTasks,
     copy: caveCopy,
     theme: 'desert',
@@ -98,7 +98,7 @@ const LESSONS: Record<string, LessonConfig> = {
   'ck-l4': {
     slug: 'ck-l4',
     version: PLAN_VERSION,
-    title: { en: 'Coding Knight · Level 4 · Plan then go', th: 'อัศวินนักโค้ด · ด่านที่ 4 · วางแผนแล้วลุย' },
+    title: { en: 'Coding Knight · Lesson 4 · Plan then go', th: 'อัศวินนักโค้ด · บทที่ 4 · วางแผนแล้วลุย' },
     tasks: planTasks,
     copy: planCopy,
     theme: 'desert',
@@ -108,7 +108,7 @@ const LESSONS: Record<string, LessonConfig> = {
   'ck-l5': {
     slug: 'ck-l5',
     version: GUARDIAN_VERSION,
-    title: { en: 'Coding Knight · Level 5 · Stone guardians', th: 'อัศวินนักโค้ด · ด่านที่ 5 · ผู้พิทักษ์หิน' },
+    title: { en: 'Coding Knight · Lesson 5 · Stone guardians', th: 'อัศวินนักโค้ด · บทที่ 5 · ผู้พิทักษ์หิน' },
     tasks: guardianTasks,
     copy: guardianCopy,
     theme: 'desert',
@@ -118,7 +118,7 @@ const LESSONS: Record<string, LessonConfig> = {
   'ck-l6': {
     slug: 'ck-l6',
     version: FROST_VERSION,
-    title: { en: 'Coding Knight · Level 6 · Snowy peaks', th: 'อัศวินนักโค้ด · ด่านที่ 6 · ยอดเขาหิมะ' },
+    title: { en: 'Coding Knight · Lesson 6 · Snowy peaks', th: 'อัศวินนักโค้ด · บทที่ 6 · ยอดเขาหิมะ' },
     tasks: frostTasks,
     copy: guardianCopy,
     theme: 'frost',
@@ -127,7 +127,7 @@ const LESSONS: Record<string, LessonConfig> = {
   'ck-l7': {
     slug: 'ck-l7',
     version: CASTLE_VERSION,
-    title: { en: 'Coding Knight · Level 7 · The castle of keys', th: 'อัศวินนักโค้ด · ด่านที่ 7 · ปราสาทแห่งกุญแจ' },
+    title: { en: 'Coding Knight · Lesson 7 · The castle of keys', th: 'อัศวินนักโค้ด · บทที่ 7 · ปราสาทแห่งกุญแจ' },
     tasks: castleTasks,
     copy: guardianCopy,
     theme: 'frost',
@@ -136,7 +136,7 @@ const LESSONS: Record<string, LessonConfig> = {
   'ck-l8': {
     slug: 'ck-l8',
     version: DRAGON_VERSION,
-    title: { en: 'Coding Knight · Level 8 · The dragon tower', th: 'อัศวินนักโค้ด · ด่านที่ 8 · หอคอยมังกร' },
+    title: { en: 'Coding Knight · Lesson 8 · The dragon tower', th: 'อัศวินนักโค้ด · บทที่ 8 · หอคอยมังกร' },
     tasks: dragonTasks,
     copy: guardianCopy,
     theme: 'star',

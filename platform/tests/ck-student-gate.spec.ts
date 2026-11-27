@@ -536,6 +536,55 @@ test('Part 2 fix pass 3: one chart in every mode, compass clear, one listing, pl
   } finally { learner.remove(); }
 });
 
+// Part 2 fix pass 4 (Impeccable A/B r8, score-sheet-r8): the map hint never names a control the learner cannot see; one
+// course's sign keeps its count on a phone; no static "All courses" chip; the Lite chart has its paper frame; the Thai
+// bottom bar keeps one line; a learner never sees the developer connection strip; lesson titles say Lesson, not Level.
+test('Part 2 fix pass 4: honest hint, counted sign, chart frame, one-line Thai bar, no dev strip, Lesson titles', async ({ page }) => {
+  test.setTimeout(600_000);
+  const learner = ckLearner(10);
+  const settle = async (path: string) => {
+    await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2600);
+    const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300);
+  };
+  const setPrefs = (lang: 'en' | 'th', lite: boolean) => page.evaluate(([l, on]) => {
+    localStorage.setItem('algorithmics.language', l as string); localStorage.setItem('algth.tour.done', '1');
+    if (on) localStorage.setItem('algth.lite', '1'); else localStorage.removeItem('algth.lite');
+  }, [lang, lite] as const);
+  try {
+    await signIn(page, learner.username, 'en');
+    for (const lite of [false, true]) for (const [w, h] of [[2560, 1440], [1440, 900], [375, 812]] as const) for (const lang of ['en', 'th'] as const) {
+      const tag = `${w} ${lang}${lite ? ' lite' : ''}`;
+      await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, lite); await settle('/learn/courses');
+      const r = await page.evaluate(() => {
+        const vis = (e: Element | null) => !!e && e.getBoundingClientRect().width > 0 && !e.closest('[hidden]');
+        const hint = document.querySelector('.desert-map-hint')?.textContent ?? '';
+        const tools = document.querySelector('.course-map-modes'); const toolsShown = !!tools && tools.getBoundingClientRect().top < innerHeight;
+        const sign = document.querySelector('.kit-map-stop .kit-map-stop-detail');
+        const flat = document.querySelector('.course-sea-flat'); const frame = flat ? parseFloat(getComputedStyle(flat).borderTopWidth) : 0;
+        const nav = [...document.querySelectorAll('.app-navigation a')].map(a => Math.round(a.getBoundingClientRect().height));
+        const labels = [...document.querySelectorAll('.app-navigation a')].map(a => { const t = [...a.childNodes].map(n => n.nodeType === 3 ? n : n.firstChild && n.firstChild.nodeType === 3 ? n.firstChild : null).find(n => n && n.textContent!.trim()); if (!t) return 1; const r = document.createRange(); r.selectNodeContents(t); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size; });
+        return { hint, toolsShown, count: !!sign && vis(sign) && !sign.classList.contains('kit-sr'), chip: vis(document.querySelector('.desert-map-pill[data-static]')),
+          frame, flat: !!flat, navSpread: nav.length ? Math.max(...nav) - Math.min(...nav) : 0, footer: vis(document.querySelector('.app-footer .backend-status')),
+          words: (document.querySelector('main') as HTMLElement).innerText, labels };
+      });
+      if (r.hint) expect.soft(/Turn|Rotate|หมุน/.test(r.hint) && !r.toolsShown, `${tag}: hint names a control below the first screen ("${r.hint}")`).toBe(false);
+      expect.soft(r.count, `${tag}: the one course's sign shows its count`).toBe(true);
+      expect.soft(r.chip, `${tag}: a static All courses chip`).toBe(false);
+      if (r.flat) expect.soft(r.frame, `${tag}: the 2D chart's paper frame`).toBeGreaterThanOrEqual(4);
+      expect.soft(r.navSpread, `${tag}: bottom bar tabs one height`).toBeLessThanOrEqual(1);
+      // A long Thai tab label may break between words at 16 px (Relief 13 Nov 09:01, navLabels.test.ts): the tabs stay one
+      // height (navSpread above); a third line would be a defect.
+      expect.soft(Math.max(1, ...r.labels), `${tag}: a bottom-bar label on three lines`).toBeLessThanOrEqual(2);
+      expect.soft(r.footer, `${tag}: developer connection strip on a learner page`).toBe(false);
+      expect.soft(r.words.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag}: lesson titles say Level / ด่านที่`).toBe('');
+      await settle('/learn');
+      const lobby = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText);
+      expect.soft(lobby.match(/Level \d+ ·|ด่านที่ \d+/)?.[0] ?? '', `${tag} /learn: lesson titles say Level / ด่านที่`).toBe('');
+    }
+  } finally { learner.remove(); }
+});
+
 // Part 2 Rule 11 captures (CK_CAPTURE=<dir>): default look and the Lite 2D fallback, every gate size, TH/EN, light/dark.
 test('Part 2 capture matrix for the default Learn pages', async ({ page }) => {
   const dir = process.env.CK_CAPTURE; test.skip(!dir, 'capture run only');
