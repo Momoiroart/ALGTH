@@ -1,0 +1,249 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:375:1 › Part 2 fix pass 2: readable, 48 px, sea chart with the Knight island, plain words
+[WebServer] 11:06:34 PM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 11:06:35 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:06:45 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:06:46 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:06:57 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:06:58 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:07:09 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:07:13 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:07:44 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:07:56 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:08:08 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:08:19 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:08:23 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:08:47 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:09:13 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:09:13 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:09:19 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:09:23 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+  1) [desktop] › tests\ck-student-gate.spec.ts:375:1 › Part 2 fix pass 2: readable, 48 px, sea chart with the Knight island, plain words 
+
+    Error: 1440 en lite: no sharp backdrop copy (Lite drops blur)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "none"
+    Received: "block"
+
+      432 |       expect.soft(badge, `1440 ${lang} lite: Next lesson badge keeps a solid fill`).toBeGreaterThan(.9);
+      433 |       const backdrop = await page.evaluate(() => { const b = document.querySelector('.module-story-backdrop'); return b ? getComputedStyle(b).display : 'none'; });
+    > 434 |       expect.soft(backdrop, `1440 ${lang} lite: no sharp backdrop copy (Lite drops blur)`).toBe('none');
+          |                                                                                            ^
+      435 |     }
+      436 |     // D: tablet - Side quests in the greeting row, Continue on the first screen.
+      437 |     for (const lang of ['en', 'th'] as const) {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:434:92
+
+    Error: 1440 th lite: no sharp backdrop copy (Lite drops blur)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "none"
+    Received: "block"
+
+      432 |       expect.soft(badge, `1440 ${lang} lite: Next lesson badge keeps a solid fill`).toBeGreaterThan(.9);
+      433 |       const backdrop = await page.evaluate(() => { const b = document.querySelector('.module-story-backdrop'); return b ? getComputedStyle(b).display : 'none'; });
+    > 434 |       expect.soft(backdrop, `1440 ${lang} lite: no sharp backdrop copy (Lite drops blur)`).toBe('none');
+          |                                                                                            ^
+      435 |     }
+      436 |     // D: tablet - Side quests in the greeting row, Continue on the first screen.
+      437 |     for (const lang of ['en', 'th'] as const) {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:434:92
+
+    Error: 1440 en: compass on its own parchment disc, readable over any island
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "none"
+
+      460 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+      461 |       const disc = await page.evaluate(() => { const r = document.querySelector('.course-sea .sea-map-compass circle'); return r ? getComputedStyle(r).fill : 'none'; });
+    > 462 |       expect.soft(disc, `${tag}: compass on its own parchment disc, readable over any island`).not.toBe('none');
+          |                                                                                                    ^
+      463 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      464 |       if (chart.mode === '3d') {
+      465 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:462:100
+
+    Error: 1440 th: compass on its own parchment disc, readable over any island
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "none"
+
+      460 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+      461 |       const disc = await page.evaluate(() => { const r = document.querySelector('.course-sea .sea-map-compass circle'); return r ? getComputedStyle(r).fill : 'none'; });
+    > 462 |       expect.soft(disc, `${tag}: compass on its own parchment disc, readable over any island`).not.toBe('none');
+          |                                                                                                    ^
+      463 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      464 |       if (chart.mode === '3d') {
+      465 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:462:100
+
+    Error: 390 en: compass on its own parchment disc, readable over any island
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "none"
+
+      460 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+      461 |       const disc = await page.evaluate(() => { const r = document.querySelector('.course-sea .sea-map-compass circle'); return r ? getComputedStyle(r).fill : 'none'; });
+    > 462 |       expect.soft(disc, `${tag}: compass on its own parchment disc, readable over any island`).not.toBe('none');
+          |                                                                                                    ^
+      463 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      464 |       if (chart.mode === '3d') {
+      465 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:462:100
+
+    Error: 390 th: compass on its own parchment disc, readable over any island
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "none"
+
+      460 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+      461 |       const disc = await page.evaluate(() => { const r = document.querySelector('.course-sea .sea-map-compass circle'); return r ? getComputedStyle(r).fill : 'none'; });
+    > 462 |       expect.soft(disc, `${tag}: compass on its own parchment disc, readable over any island`).not.toBe('none');
+          |                                                                                                    ^
+      463 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      464 |       if (chart.mode === '3d') {
+      465 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:462:100
+
+    Error: 1440 en lite: compass on its own parchment disc, readable over any island
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "none"
+
+      460 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+      461 |       const disc = await page.evaluate(() => { const r = document.querySelector('.course-sea .sea-map-compass circle'); return r ? getComputedStyle(r).fill : 'none'; });
+    > 462 |       expect.soft(disc, `${tag}: compass on its own parchment disc, readable over any island`).not.toBe('none');
+          |                                                                                                    ^
+      463 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      464 |       if (chart.mode === '3d') {
+      465 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:462:100
+
+    Error: 1440 th lite: compass on its own parchment disc, readable over any island
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "none"
+
+      460 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+      461 |       const disc = await page.evaluate(() => { const r = document.querySelector('.course-sea .sea-map-compass circle'); return r ? getComputedStyle(r).fill : 'none'; });
+    > 462 |       expect.soft(disc, `${tag}: compass on its own parchment disc, readable over any island`).not.toBe('none');
+          |                                                                                                    ^
+      463 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      464 |       if (chart.mode === '3d') {
+      465 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:462:100
+
+    Error: 390 en lite: compass on its own parchment disc, readable over any island
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "none"
+
+      460 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+      461 |       const disc = await page.evaluate(() => { const r = document.querySelector('.course-sea .sea-map-compass circle'); return r ? getComputedStyle(r).fill : 'none'; });
+    > 462 |       expect.soft(disc, `${tag}: compass on its own parchment disc, readable over any island`).not.toBe('none');
+          |                                                                                                    ^
+      463 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      464 |       if (chart.mode === '3d') {
+      465 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:462:100
+
+    Error: 390 th lite: compass on its own parchment disc, readable over any island
+
+    expect(received).not.toBe(expected) // Object.is equality
+
+    Expected: not "none"
+
+      460 |       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+      461 |       const disc = await page.evaluate(() => { const r = document.querySelector('.course-sea .sea-map-compass circle'); return r ? getComputedStyle(r).fill : 'none'; });
+    > 462 |       expect.soft(disc, `${tag}: compass on its own parchment disc, readable over any island`).not.toBe('none');
+          |                                                                                                    ^
+      463 |       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
+      464 |       if (chart.mode === '3d') {
+      465 |         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:462:100
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-c43be-e-Knight-island-plain-words-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\platform\ck-student-gate-Part-2-fix-c43be-e-Knight-island-plain-words-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-c43be-e-Knight-island-plain-words-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\platform\ck-student-gate-Part-2-fix-c43be-e-Knight-island-plain-words-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:375:1 › Part 2 fix pass 2: readable, 48 px, sea chart with the Knight island, plain words 

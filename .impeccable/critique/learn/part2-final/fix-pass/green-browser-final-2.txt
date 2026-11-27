@@ -1,0 +1,29 @@
+
+Running 2 tests using 1 worker
+
+[1/2] [desktop] › tests\ck-student-gate.spec.ts:205:1 › a Coding Knight learner sees whole Knight art on the default Learn pages
+[WebServer] 11:18:37 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:18:38 PM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 11:18:39 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[2/2] [desktop] › tests\ck-student-gate.spec.ts:240:1 › Part 2 fix list: whole Knight art, readable dark cards, phone lobby and phone map fit the first screen
+[desktop] › tests\ck-student-gate.spec.ts:240:1 › Part 2 fix list: whole Knight art, readable dark cards, phone lobby and phone map fit the first screen
+dark contrast 1440 en {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+dark contrast 1440 th {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+dark contrast 390 en {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+dark contrast 390 th {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+  2 passed (3.5m)

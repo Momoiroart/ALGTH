@@ -1217,3 +1217,12 @@ html[data-motion="calm"] .student-home > .student-lobby {
 html[data-motion='calm'] .lobby-particle-canvas {
   display: none !important;
 }
+
+/* Lite drops every blur (lantern.css): the backdrop copy would show sharp and busy, so Lite keeps the plain dark stage. */
+html[data-lite] .lobby-stage .module-story-world[data-still='knight'] .module-story-backdrop {
+  display: none;
+}
+
+html[data-lite] .lobby-stage .module-story-world[data-still='knight'] .module-story-illustration {
+  background: var(--ink);
+}

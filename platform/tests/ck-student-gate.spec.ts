@@ -430,6 +430,8 @@ test('Part 2 fix pass 2: readable, 48 px, sea chart with the Knight island, plai
       await page.setViewportSize({ width: 1440, height: 900 }); await setPrefs(lang, true); await settle('/learn');
       const badge = await page.evaluate(() => { const b = document.querySelector('.quest-scroll-badge'); const c = b && getComputedStyle(b).backgroundColor; return c && +((c.match(/[\d.]+/g) ?? [])[3] ?? 1); });
       expect.soft(badge, `1440 ${lang} lite: Next lesson badge keeps a solid fill`).toBeGreaterThan(.9);
+      const backdrop = await page.evaluate(() => { const b = document.querySelector('.module-story-backdrop'); return b ? getComputedStyle(b).display : 'none'; });
+      expect.soft(backdrop, `1440 ${lang} lite: no sharp backdrop copy (Lite drops blur)`).toBe('none');
     }
     // D: tablet - Side quests in the greeting row, Continue on the first screen.
     for (const lang of ['en', 'th'] as const) {
@@ -456,6 +458,8 @@ test('Part 2 fix pass 2: readable, 48 px, sea chart with the Knight island, plai
       });
       expect.soft(chart.letters, `${tag}: grid letters A-F`).toBe(6);
       expect.soft(chart.compass, `${tag}: compass rose`).toBe(1);
+      const disc = await page.evaluate(() => { const r = document.querySelector('.course-sea .sea-map-compass circle'); return r ? getComputedStyle(r).fill : 'none'; });
+      expect.soft(disc, `${tag}: compass on its own parchment disc, readable over any island`).not.toBe('none');
       expect.soft(chart.plaque, `${tag}: course plaque`).toBeGreaterThan(0);
       if (chart.mode === '3d') {
         expect.soft(chart.paper, `${tag}: the overview drawn as the sea chart`).toBe('true');
