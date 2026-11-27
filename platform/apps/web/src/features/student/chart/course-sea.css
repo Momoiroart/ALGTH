@@ -54,9 +54,17 @@
 .course-sea-route path { fill: none; stroke: var(--island-desert-ink); stroke-width: 2.5; stroke-linecap: round; stroke-dasharray: 2 8; }
 .course-sea-stage[data-chart] .sea-map-ink { z-index: 1; color: var(--color-on-tag); }
 .course-sea-stage[data-chart] .sea-map-columns { top: 8px; }
-.course-sea-stage[data-chart] .sea-map-compass { bottom: 16px; left: 24px; }
+.course-sea-stage[data-chart] .sea-map-compass { bottom: 12px; left: auto; right: 12px; }
+/* Fix pass 3: each grid letter and number on its own parchment chip, so a drawn island never hides it. */
+.course-sea-stage[data-chart] .sea-map-columns, .course-sea-stage[data-chart] .sea-map-rows { opacity: 1; }
+.course-sea-stage[data-chart] .sea-map-columns span, .course-sea-stage[data-chart] .sea-map-rows span { flex: 0 0 auto; display: grid; place-items: center; min-width: 22px; height: 22px; margin: auto; padding: 0 4px; border-radius: 6px; background: var(--color-tag); color: var(--color-on-tag); font-size: var(--type-small); line-height: 1; }
+.course-sea-stage[data-chart] .sea-map-rows { left: 6px; }
+.course-sea-live-marks { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
 .course-sea .kit-map-stop[data-plaque] { border-radius: 8px; border-color: var(--island-desert-ink); background: var(--color-tag); color: var(--color-on-tag); box-shadow: 0 3px 0 color-mix(in oklab, var(--island-desert-ink) 45%, transparent); }
 .course-sea .kit-map-stop[data-plaque] .kit-map-stop-detail { color: var(--island-desert-ink); }
 .course-sea .kit-map-stop[data-plaque][aria-pressed=true] { border-color: var(--island-desert-ink); box-shadow: 0 0 0 3px var(--color-primary), 0 3px 0 color-mix(in oklab, var(--island-desert-ink) 45%, transparent); }
 /* The compass is a parchment medallion of its own, so it reads clearly over any drawn island (fix pass 2). */
 .course-sea-stage[data-chart] .sea-map-compass circle:first-of-type { fill: var(--color-tag); }
+/* One course (fix pass 3): the bar's Open course is the direct link; the voyage button it replaces is hidden. */
+.course-sea[data-single] .kit-map-bar-actions > button.kit-map-go { display: none; }
+.course-sea[data-single] .course-sea-direct { text-decoration: none; }

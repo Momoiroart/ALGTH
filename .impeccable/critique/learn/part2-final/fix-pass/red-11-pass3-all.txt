@@ -1,0 +1,1217 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:481:1 › Part 2 fix pass 3: one chart in every mode, compass clear, one listing, plain words, body-size pill
+[WebServer] 12:13:07 AM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 12:13:08 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 12:13:25 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 12:13:40 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 12:13:55 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 12:13:55 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 12:13:55 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 12:13:56 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 12:14:14 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 12:14:35 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+  1) [desktop] › tests\ck-student-gate.spec.ts:481:1 › Part 2 fix pass 3: one chart in every mode, compass clear, one listing, plain words, body-size pill 
+
+    Error: 1440 en (3d): Pong on the chart
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      510 |           cards: [...document.querySelectorAll('.course-sea .kit-map-card')].filter(vis).length, words: (document.querySelector('main') as HTMLElement).innerText };
+      511 |       });
+    > 512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+          |                                                                        ^
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:512:72
+
+    Error: 1440 en (3d): Pong's route on the chart
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      511 |       });
+      512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+    > 513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+          |                                                                                 ^
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:513:81
+
+    Error: 1440 en: grid letters with no ground of their own
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 10
+
+      512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+    > 514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+          |                                                                                 ^
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:514:81
+
+    Error: 1440 en: compass over a row number
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+    > 515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+          |                                                                          ^
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:515:74
+
+    Error: 1440 en: one course listed a second time below the bar
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+    > 516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+          |                                                                                       ^
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:516:87
+
+    Error: 1440 en /learn/courses: hard or placeholder words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "island motion"
+
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+    > 517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+          |                                                                                                         ^
+      518 |       await settle('/learn');
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:517:105
+
+    Error: 1440 en /learn: hard or placeholder words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "8 questions"
+
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+    > 521 |       expect.soft(lobby.words.match(HARD)?.[0] ?? '', `${tag} /learn: hard or placeholder words`).toBe('');
+          |                                                                                                   ^
+      522 |       expect.soft(lobby.pill, `${tag}: header My learning pill at body size`).toBeGreaterThanOrEqual(16);
+      523 |     }
+      524 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:521:99
+
+    Error: 1440 en: header My learning pill at body size
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 16
+    Received:    13
+
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+      521 |       expect.soft(lobby.words.match(HARD)?.[0] ?? '', `${tag} /learn: hard or placeholder words`).toBe('');
+    > 522 |       expect.soft(lobby.pill, `${tag}: header My learning pill at body size`).toBeGreaterThanOrEqual(16);
+          |                                                                               ^
+      523 |     }
+      524 |   } finally { learner.remove(); }
+      525 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:522:79
+
+    Error: 1440 th (3d): Pong on the chart
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      510 |           cards: [...document.querySelectorAll('.course-sea .kit-map-card')].filter(vis).length, words: (document.querySelector('main') as HTMLElement).innerText };
+      511 |       });
+    > 512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+          |                                                                        ^
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:512:72
+
+    Error: 1440 th (3d): Pong's route on the chart
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      511 |       });
+      512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+    > 513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+          |                                                                                 ^
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:513:81
+
+    Error: 1440 th: grid letters with no ground of their own
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 10
+
+      512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+    > 514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+          |                                                                                 ^
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:514:81
+
+    Error: 1440 th: compass over a row number
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+    > 515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+          |                                                                          ^
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:515:74
+
+    Error: 1440 th: one course listed a second time below the bar
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+    > 516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+          |                                                                                       ^
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:516:87
+
+    Error: 1440 th /learn/courses: hard or placeholder words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "หยุดภาพเคลื่อนไหวของเกาะ"
+
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+    > 517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+          |                                                                                                         ^
+      518 |       await settle('/learn');
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:517:105
+
+    Error: 1440 th /learn: hard or placeholder words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "8 ข้อ"
+
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+    > 521 |       expect.soft(lobby.words.match(HARD)?.[0] ?? '', `${tag} /learn: hard or placeholder words`).toBe('');
+          |                                                                                                   ^
+      522 |       expect.soft(lobby.pill, `${tag}: header My learning pill at body size`).toBeGreaterThanOrEqual(16);
+      523 |     }
+      524 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:521:99
+
+    Error: 1440 th: header My learning pill at body size
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 16
+    Received:    13
+
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+      521 |       expect.soft(lobby.words.match(HARD)?.[0] ?? '', `${tag} /learn: hard or placeholder words`).toBe('');
+    > 522 |       expect.soft(lobby.pill, `${tag}: header My learning pill at body size`).toBeGreaterThanOrEqual(16);
+          |                                                                               ^
+      523 |     }
+      524 |   } finally { learner.remove(); }
+      525 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:522:79
+
+    Error: 1366 en (3d): Pong on the chart
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      510 |           cards: [...document.querySelectorAll('.course-sea .kit-map-card')].filter(vis).length, words: (document.querySelector('main') as HTMLElement).innerText };
+      511 |       });
+    > 512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+          |                                                                        ^
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:512:72
+
+    Error: 1366 en (3d): Pong's route on the chart
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      511 |       });
+      512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+    > 513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+          |                                                                                 ^
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:513:81
+
+    Error: 1366 en: grid letters with no ground of their own
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 10
+
+      512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+    > 514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+          |                                                                                 ^
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:514:81
+
+    Error: 1366 en: compass over a row number
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+    > 515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+          |                                                                          ^
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:515:74
+
+    Error: 1366 en: one course listed a second time below the bar
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+    > 516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+          |                                                                                       ^
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:516:87
+
+    Error: 1366 en /learn/courses: hard or placeholder words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "island motion"
+
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+    > 517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+          |                                                                                                         ^
+      518 |       await settle('/learn');
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:517:105
+
+    Error: 1366 en /learn: hard or placeholder words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "8 questions"
+
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+    > 521 |       expect.soft(lobby.words.match(HARD)?.[0] ?? '', `${tag} /learn: hard or placeholder words`).toBe('');
+          |                                                                                                   ^
+      522 |       expect.soft(lobby.pill, `${tag}: header My learning pill at body size`).toBeGreaterThanOrEqual(16);
+      523 |     }
+      524 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:521:99
+
+    Error: 1366 en: header My learning pill at body size
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 16
+    Received:    13
+
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+      521 |       expect.soft(lobby.words.match(HARD)?.[0] ?? '', `${tag} /learn: hard or placeholder words`).toBe('');
+    > 522 |       expect.soft(lobby.pill, `${tag}: header My learning pill at body size`).toBeGreaterThanOrEqual(16);
+          |                                                                               ^
+      523 |     }
+      524 |   } finally { learner.remove(); }
+      525 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:522:79
+
+    Error: 1366 th (3d): Pong on the chart
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      510 |           cards: [...document.querySelectorAll('.course-sea .kit-map-card')].filter(vis).length, words: (document.querySelector('main') as HTMLElement).innerText };
+      511 |       });
+    > 512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+          |                                                                        ^
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:512:72
+
+    Error: 1366 th (3d): Pong's route on the chart
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      511 |       });
+      512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+    > 513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+          |                                                                                 ^
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:513:81
+
+    Error: 1366 th: grid letters with no ground of their own
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 10
+
+      512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+    > 514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+          |                                                                                 ^
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:514:81
+
+    Error: 1366 th: compass over a row number
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+    > 515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+          |                                                                          ^
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:515:74
+
+    Error: 1366 th: one course listed a second time below the bar
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+    > 516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+          |                                                                                       ^
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:516:87
+
+    Error: 1366 th /learn/courses: hard or placeholder words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "หยุดภาพเคลื่อนไหวของเกาะ"
+
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+    > 517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+          |                                                                                                         ^
+      518 |       await settle('/learn');
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:517:105
+
+    Error: 1366 th /learn: hard or placeholder words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "8 ข้อ"
+
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+    > 521 |       expect.soft(lobby.words.match(HARD)?.[0] ?? '', `${tag} /learn: hard or placeholder words`).toBe('');
+          |                                                                                                   ^
+      522 |       expect.soft(lobby.pill, `${tag}: header My learning pill at body size`).toBeGreaterThanOrEqual(16);
+      523 |     }
+      524 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:521:99
+
+    Error: 1366 th: header My learning pill at body size
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 16
+    Received:    13
+
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+      521 |       expect.soft(lobby.words.match(HARD)?.[0] ?? '', `${tag} /learn: hard or placeholder words`).toBe('');
+    > 522 |       expect.soft(lobby.pill, `${tag}: header My learning pill at body size`).toBeGreaterThanOrEqual(16);
+          |                                                                               ^
+      523 |     }
+      524 |   } finally { learner.remove(); }
+      525 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:522:79
+
+    Error: 768 en (3d): Pong on the chart
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      510 |           cards: [...document.querySelectorAll('.course-sea .kit-map-card')].filter(vis).length, words: (document.querySelector('main') as HTMLElement).innerText };
+      511 |       });
+    > 512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+          |                                                                        ^
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:512:72
+
+    Error: 768 en (3d): Pong's route on the chart
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      511 |       });
+      512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+    > 513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+          |                                                                                 ^
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:513:81
+
+    Error: 768 en: grid letters with no ground of their own
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 10
+
+      512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+    > 514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+          |                                                                                 ^
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:514:81
+
+    Error: 768 en: compass over a row number
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+    > 515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+          |                                                                          ^
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:515:74
+
+    Error: 768 en: one course listed a second time below the bar
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+    > 516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+          |                                                                                       ^
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:516:87
+
+    Error: 768 en /learn/courses: hard or placeholder words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "island motion"
+
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+    > 517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+          |                                                                                                         ^
+      518 |       await settle('/learn');
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:517:105
+
+    Error: 768 en /learn: hard or placeholder words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "8 questions"
+
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+    > 521 |       expect.soft(lobby.words.match(HARD)?.[0] ?? '', `${tag} /learn: hard or placeholder words`).toBe('');
+          |                                                                                                   ^
+      522 |       expect.soft(lobby.pill, `${tag}: header My learning pill at body size`).toBeGreaterThanOrEqual(16);
+      523 |     }
+      524 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:521:99
+
+    Error: 768 th (3d): Pong on the chart
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      510 |           cards: [...document.querySelectorAll('.course-sea .kit-map-card')].filter(vis).length, words: (document.querySelector('main') as HTMLElement).innerText };
+      511 |       });
+    > 512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+          |                                                                        ^
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:512:72
+
+    Error: 768 th (3d): Pong's route on the chart
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      511 |       });
+      512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+    > 513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+          |                                                                                 ^
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:513:81
+
+    Error: 768 th: grid letters with no ground of their own
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 10
+
+      512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+    > 514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+          |                                                                                 ^
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:514:81
+
+    Error: 768 th: compass over a row number
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+    > 515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+          |                                                                          ^
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:515:74
+
+    Error: 768 th: one course listed a second time below the bar
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+    > 516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+          |                                                                                       ^
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:516:87
+
+    Error: 768 th /learn/courses: hard or placeholder words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "หยุดภาพเคลื่อนไหวของเกาะ"
+
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+    > 517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+          |                                                                                                         ^
+      518 |       await settle('/learn');
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:517:105
+
+    Error: 768 th /learn: hard or placeholder words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "8 ข้อ"
+
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+    > 521 |       expect.soft(lobby.words.match(HARD)?.[0] ?? '', `${tag} /learn: hard or placeholder words`).toBe('');
+          |                                                                                                   ^
+      522 |       expect.soft(lobby.pill, `${tag}: header My learning pill at body size`).toBeGreaterThanOrEqual(16);
+      523 |     }
+      524 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:521:99
+
+    Error: 390 en: grid letters with no ground of their own
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 10
+
+      512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+    > 514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+          |                                                                                 ^
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:514:81
+
+    Error: 390 en: compass over a row number
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+    > 515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+          |                                                                          ^
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:515:74
+
+    Error: 390 en: one course listed a second time below the bar
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+    > 516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+          |                                                                                       ^
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:516:87
+
+    Error: 390 en /learn: hard or placeholder words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "8 questions"
+
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+    > 521 |       expect.soft(lobby.words.match(HARD)?.[0] ?? '', `${tag} /learn: hard or placeholder words`).toBe('');
+          |                                                                                                   ^
+      522 |       expect.soft(lobby.pill, `${tag}: header My learning pill at body size`).toBeGreaterThanOrEqual(16);
+      523 |     }
+      524 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:521:99
+
+    Error: 390 th: grid letters with no ground of their own
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 10
+
+      512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+    > 514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+          |                                                                                 ^
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:514:81
+
+    Error: 390 th: compass over a row number
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+    > 515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+          |                                                                          ^
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:515:74
+
+    Error: 390 th: one course listed a second time below the bar
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+    > 516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+          |                                                                                       ^
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:516:87
+
+    Error: 390 th /learn: hard or placeholder words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "8 ข้อ"
+
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+    > 521 |       expect.soft(lobby.words.match(HARD)?.[0] ?? '', `${tag} /learn: hard or placeholder words`).toBe('');
+          |                                                                                                   ^
+      522 |       expect.soft(lobby.pill, `${tag}: header My learning pill at body size`).toBeGreaterThanOrEqual(16);
+      523 |     }
+      524 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:521:99
+
+    Error: 1440 en lite: grid letters with no ground of their own
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 10
+
+      512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+    > 514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+          |                                                                                 ^
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:514:81
+
+    Error: 1440 en lite: compass over a row number
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+    > 515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+          |                                                                          ^
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:515:74
+
+    Error: 1440 en lite: one course listed a second time below the bar
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+    > 516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+          |                                                                                       ^
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:516:87
+
+    Error: 1440 en lite /learn: hard or placeholder words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "8 questions"
+
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+    > 521 |       expect.soft(lobby.words.match(HARD)?.[0] ?? '', `${tag} /learn: hard or placeholder words`).toBe('');
+          |                                                                                                   ^
+      522 |       expect.soft(lobby.pill, `${tag}: header My learning pill at body size`).toBeGreaterThanOrEqual(16);
+      523 |     }
+      524 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:521:99
+
+    Error: 1440 en lite: header My learning pill at body size
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 16
+    Received:    13
+
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+      521 |       expect.soft(lobby.words.match(HARD)?.[0] ?? '', `${tag} /learn: hard or placeholder words`).toBe('');
+    > 522 |       expect.soft(lobby.pill, `${tag}: header My learning pill at body size`).toBeGreaterThanOrEqual(16);
+          |                                                                               ^
+      523 |     }
+      524 |   } finally { learner.remove(); }
+      525 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:522:79
+
+    Error: 1440 th lite: grid letters with no ground of their own
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 10
+
+      512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+    > 514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+          |                                                                                 ^
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:514:81
+
+    Error: 1440 th lite: compass over a row number
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+    > 515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+          |                                                                          ^
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:515:74
+
+    Error: 1440 th lite: one course listed a second time below the bar
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+    > 516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+          |                                                                                       ^
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:516:87
+
+    Error: 1440 th lite /learn: hard or placeholder words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "8 ข้อ"
+
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+    > 521 |       expect.soft(lobby.words.match(HARD)?.[0] ?? '', `${tag} /learn: hard or placeholder words`).toBe('');
+          |                                                                                                   ^
+      522 |       expect.soft(lobby.pill, `${tag}: header My learning pill at body size`).toBeGreaterThanOrEqual(16);
+      523 |     }
+      524 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:521:99
+
+    Error: 1440 th lite: header My learning pill at body size
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 16
+    Received:    13
+
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+      521 |       expect.soft(lobby.words.match(HARD)?.[0] ?? '', `${tag} /learn: hard or placeholder words`).toBe('');
+    > 522 |       expect.soft(lobby.pill, `${tag}: header My learning pill at body size`).toBeGreaterThanOrEqual(16);
+          |                                                                               ^
+      523 |     }
+      524 |   } finally { learner.remove(); }
+      525 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:522:79
+
+    Error: 390 en lite: grid letters with no ground of their own
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 10
+
+      512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+    > 514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+          |                                                                                 ^
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:514:81
+
+    Error: 390 en lite: compass over a row number
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+    > 515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+          |                                                                          ^
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:515:74
+
+    Error: 390 en lite: one course listed a second time below the bar
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+    > 516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+          |                                                                                       ^
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:516:87
+
+    Error: 390 en lite /learn: hard or placeholder words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "8 questions"
+
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+    > 521 |       expect.soft(lobby.words.match(HARD)?.[0] ?? '', `${tag} /learn: hard or placeholder words`).toBe('');
+          |                                                                                                   ^
+      522 |       expect.soft(lobby.pill, `${tag}: header My learning pill at body size`).toBeGreaterThanOrEqual(16);
+      523 |     }
+      524 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:521:99
+
+    Error: 390 th lite: grid letters with no ground of their own
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 10
+
+      512 |       expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+    > 514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+          |                                                                                 ^
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:514:81
+
+    Error: 390 th lite: compass over a row number
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      513 |       expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+    > 515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+          |                                                                          ^
+      516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:515:74
+
+    Error: 390 th lite: one course listed a second time below the bar
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      514 |       expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      515 |       expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+    > 516 |       expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+          |                                                                                       ^
+      517 |       expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      518 |       await settle('/learn');
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:516:87
+
+    Error: 390 th lite /learn: hard or placeholder words
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: ""
+    Received: "8 ข้อ"
+
+      519 |       const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+      520 |         pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+    > 521 |       expect.soft(lobby.words.match(HARD)?.[0] ?? '', `${tag} /learn: hard or placeholder words`).toBe('');
+          |                                                                                                   ^
+      522 |       expect.soft(lobby.pill, `${tag}: header My learning pill at body size`).toBeGreaterThanOrEqual(16);
+      523 |     }
+      524 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:521:99
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-63ffa--plain-words-body-size-pill-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\platform\ck-student-gate-Part-2-fix-63ffa--plain-words-body-size-pill-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-63ffa--plain-words-body-size-pill-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\platform\ck-student-gate-Part-2-fix-63ffa--plain-words-body-size-pill-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:481:1 › Part 2 fix pass 3: one chart in every mode, compass clear, one listing, plain words, body-size pill 

@@ -355,7 +355,7 @@ test('Part 2 fix list: whole Knight art, readable dark cards, phone lobby and ph
         const meets = !!pong && !!solid && pong.left < solid.right && solid.left < pong.right && pong.top < solid.bottom && solid.top < pong.bottom;
         return { count: islands.length, offCentre: isle ? Math.abs((isle.left + isle.right) / 2 - (stage.left + stage.right) / 2) / stage.width : 1,
           pongOnIsland: meets, pong: !!pong, nextBottom: next?.bottom ?? 9999, nextHeight: next?.height ?? 0, navTop: nav.top,
-          overflow: (() => { const bar = document.querySelector('.kit-map-bar')?.getBoundingClientRect(); return bar ? [...document.querySelectorAll('.kit-map-bar-actions > *')].filter(b => b.getBoundingClientRect().right > bar.right - 1 || b.getBoundingClientRect().left < bar.left + 1).length : 0; })() };
+          overflow: (() => { const bar = document.querySelector('.kit-map-bar')?.getBoundingClientRect(); return bar ? [...document.querySelectorAll('.kit-map-bar-actions > *')].filter(b => b.getBoundingClientRect().width > 0).filter(b => b.getBoundingClientRect().right > bar.right - 1 || b.getBoundingClientRect().left < bar.left + 1).length : 0; })() };
       });
       if (process.env.CK_FIXSHOT) await page.screenshot({ path: `${process.env.CK_FIXSHOT}/courses-${tag.replace(/ /g, '-')}.png` });
       if (map.count === 1) expect.soft(map.offCentre, `${tag} /learn/courses: one course's island off the map's centre (share of width)`).toBeLessThanOrEqual(0.04);
@@ -471,6 +471,55 @@ test('Part 2 fix pass 2: readable, 48 px, sea chart with the Knight island, plai
         expect.soft(chart.gap ?? 99, `${tag}: the plaque's tail on the island (px above it)`).toBeLessThanOrEqual(14);
         expect.soft(chart.gap ?? -99, `${tag}: the plaque's tail not inside the island`).toBeGreaterThanOrEqual(-6);
       }
+    }
+  } finally { learner.remove(); }
+});
+
+// Part 2 fix pass 3 (score-sheet-r6 findings 1-6, independent Impeccable A/B r6): the 3D chart shows Pong and the route
+// like the 2D chart and its grid letters stay readable over the drawn islands; the compass keeps clear of the row numbers;
+// one course is listed once; no placeholder or hard words; the header's My learning pill reads at body size.
+test('Part 2 fix pass 3: one chart in every mode, compass clear, one listing, plain words, body-size pill', async ({ page }) => {
+  test.setTimeout(900_000);
+  const learner = ckLearner(10);
+  const settle = async (path: string) => {
+    await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2800);
+    const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300);
+  };
+  const setPrefs = (lang: 'en' | 'th', lite: boolean) => page.evaluate(([l, on]) => {
+    localStorage.setItem('algorithmics.language', l as string); localStorage.setItem('algth.tour.done', '1');
+    if (on) localStorage.setItem('algth.lite', '1'); else localStorage.removeItem('algth.lite');
+  }, [lang, lite] as const);
+  const HARD = /island motion|Switch to Rotate|Hard step|Hardest|ยากสุด|ขั้นที่ยาก|8 questions|8 ข้อ|หยุดภาพเคลื่อนไหวของเกาะ/i;
+  try {
+    await signIn(page, learner.username, 'en');
+    for (const lite of [false, true]) for (const [w, h] of [[1440, 900], [1366, 768], [768, 1024], [390, 844]] as const) for (const lang of ['en', 'th'] as const) {
+      if (lite && w !== 1440 && w !== 390) continue;
+      const tag = `${w} ${lang}${lite ? ' lite' : ''}`;
+      await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, lite); await settle('/learn/courses');
+      const map = await page.evaluate(() => {
+        const vis = (e: Element | null) => { if (!e) return false; const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && !e.closest('[hidden]'); };
+        const meets = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const compass = document.querySelector('.course-sea .sea-map-compass')?.getBoundingClientRect();
+        const rows = [...document.querySelectorAll('.course-sea .sea-map-rows span')].map(s => s.getBoundingClientRect());
+        const letters = [...document.querySelectorAll('.course-sea .sea-map-columns span, .course-sea .sea-map-rows span')];
+        const bare = letters.filter(s => { const c = getComputedStyle(s).backgroundColor.match(/[\d.]+/g)?.map(Number) ?? []; return c.length < 3 || (c[3] ?? 1) < .85; }).length;
+        return { mode: document.querySelector('.course-sea-stage')?.getAttribute('data-mode'),
+          pong: vis(document.querySelector('.course-sea .kit-map-here')), route: vis(document.querySelector('.course-sea .course-sea-route')),
+          compassOnRow: !!compass && rows.some(r => meets(compass, r)), bare,
+          cards: [...document.querySelectorAll('.course-sea .kit-map-card')].filter(vis).length, words: (document.querySelector('main') as HTMLElement).innerText };
+      });
+      expect.soft(map.pong, `${tag} (${map.mode}): Pong on the chart`).toBe(true);
+      expect.soft(map.route, `${tag} (${map.mode}): Pong's route on the chart`).toBe(true);
+      expect.soft(map.bare, `${tag}: grid letters with no ground of their own`).toBe(0);
+      expect.soft(map.compassOnRow, `${tag}: compass over a row number`).toBe(false);
+      expect.soft(map.cards, `${tag}: one course listed a second time below the bar`).toBe(0);
+      expect.soft(map.words.match(HARD)?.[0] ?? '', `${tag} /learn/courses: hard or placeholder words`).toBe('');
+      await settle('/learn');
+      const lobby = await page.evaluate(() => ({ words: (document.querySelector('main') as HTMLElement).innerText,
+        pill: (() => { const p = document.querySelector('.app-topbar .auth-role-switcher a'); return p && p.getBoundingClientRect().width ? parseFloat(getComputedStyle(p).fontSize) : 99; })() }));
+      expect.soft(lobby.words.match(HARD)?.[0] ?? '', `${tag} /learn: hard or placeholder words`).toBe('');
+      expect.soft(lobby.pill, `${tag}: header My learning pill at body size`).toBeGreaterThanOrEqual(16);
     }
   } finally { learner.remove(); }
 });

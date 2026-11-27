@@ -38,7 +38,9 @@ export function seaChartPass(): ShaderPass {
         vec3 land = paper * (0.5 + 0.62 * wash);
         // The wash sits over the paper (not multiplied by its yellow), so the sea stays a light teal, never sage.
         vec3 water = mix(paper, vec3(0.55, 0.77, 0.8), 0.62 + 0.12 * fbm(vUv * 9.0));
-        vec3 chart = mix(land, water, sea);
+        // Part 2 fix pass 3: the islands keep half their own colour under the wash, so the 3D chart and the 2D chart (and
+        // each course's coloured Toybox island) read as one map; the grid, the ink and the burnt edge stay full.
+        vec3 chart = mix(c, mix(land, water, sea), 0.55);
         // The grid, thin ink lines on the 6 x 4 cells.
         vec2 cells = vec2(${CHART_GRID.columns.toFixed(1)}, ${CHART_GRID.rows.toFixed(1)});
         vec2 toLine = abs(fract(vUv * cells + 0.5) - 0.5) / cells * resolution;

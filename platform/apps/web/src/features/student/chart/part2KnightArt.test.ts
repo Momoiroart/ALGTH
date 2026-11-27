@@ -79,3 +79,16 @@ describe('fix pass 2 A: lobby colours a child can read', () => {
     expect(contrast('#ffffff', token('island-train-ink'))).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+// Part 2 fix pass 3 (Impeccable B r6): the lobby sheet uses tokens, not raw colours that stay light in dark mode, and
+// learner words are 14 px (--type-small) or more.
+describe('fix pass 3: lobby sheet tokens and sizes', () => {
+  const sheet = readFileSync(fileURLToPath(new URL('../student-lobby.css', import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+  it('no raw hex colour in student-lobby.css', () => {
+    expect(sheet.match(/#[0-9a-f]{3,8}\b/gi) ?? []).toEqual([]);
+  });
+  it('no learner text under 0.875rem (14 px)', () => {
+    const small = [...sheet.matchAll(/font-size:\s*([\d.]+)(rem|px)/g)].filter(([, n, u]) => (u === 'rem' ? +n! * 16 : +n!) < 14).map(m => m[0]);
+    expect(small).toEqual([]);
+  });
+});

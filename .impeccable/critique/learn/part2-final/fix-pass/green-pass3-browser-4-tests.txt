@@ -1,0 +1,153 @@
+
+Running 4 tests using 1 worker
+
+[1/4] [desktop] › tests\ck-student-gate.spec.ts:205:1 › a Coding Knight learner sees whole Knight art on the default Learn pages
+[WebServer] 12:59:25 AM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 12:59:26 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[2/4] [desktop] › tests\ck-student-gate.spec.ts:240:1 › Part 2 fix list: whole Knight art, readable dark cards, phone lobby and phone map fit the first screen
+[desktop] › tests\ck-student-gate.spec.ts:240:1 › Part 2 fix list: whole Knight art, readable dark cards, phone lobby and phone map fit the first screen
+ART 2560x1440 en ["module-story-world|knight|relative|640px|512,640","module-story-illustration||absolute|640px|512,640","||absolute|640px|512,640"]
+
+ART 1920x1080 en ["module-story-world|knight|relative|580px|512,580","module-story-illustration||absolute|580px|512,580","||absolute|580px|512,580"]
+
+ART 1440x900 en ["module-story-world|knight|relative|400px|512,400","module-story-illustration||absolute|400px|512,400","||absolute|400px|512,400"]
+
+ART 1366x768 en ["module-story-world|knight|relative|300px|480,300","module-story-illustration||absolute|300px|480,300","||absolute|300px|480,300"]
+
+ART 768x1024 en ["module-story-world|knight|relative|384px|931,384","module-story-illustration||absolute|384px|931,384","||absolute|384px|931,384"]
+
+ART 2560x1440 th ["module-story-world|knight|relative|640px|522,640","module-story-illustration||absolute|640px|522,640","||absolute|640px|522,640"]
+
+ART 1920x1080 th ["module-story-world|knight|relative|580px|522,580","module-story-illustration||absolute|580px|522,580","||absolute|580px|522,580"]
+
+ART 1440x900 th ["module-story-world|knight|relative|400px|522,400","module-story-illustration||absolute|400px|522,400","||absolute|400px|522,400"]
+
+ART 1366x768 th ["module-story-world|knight|relative|300px|490,300","module-story-illustration||absolute|300px|490,300","||absolute|300px|490,300"]
+
+ART 768x1024 th ["module-story-world|knight|relative|384px|916,384","module-story-illustration||absolute|384px|916,384","||absolute|384px|916,384"]
+
+ART 1440x900 en lite ["module-story-world|knight|relative|400px|512,400","module-story-illustration||absolute|400px|512,400","||absolute|400px|512,400"]
+
+ART 1440x900 th lite ["module-story-world|knight|relative|400px|522,400","module-story-illustration||absolute|400px|522,400","||absolute|400px|522,400"]
+
+dark contrast 1440 en {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+dark contrast 1440 th {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+dark contrast 390 en {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+dark contrast 390 th {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+LOBBY 390x844 en {"greet":"20.8px/28.08px/208x28","outside":0,"stops":5,"covered":[],"goBottom":691,"navTop":770}
+
+LOBBY 375x812 en {"greet":"20.8px/28.08px/193x28","outside":0,"stops":5,"covered":[],"goBottom":691,"navTop":738}
+
+LOBBY 390x844 th {"greet":"20.8px/28.08px/208x28","outside":0,"stops":5,"covered":[],"goBottom":718.390625,"navTop":770}
+
+LOBBY 375x812 th {"greet":"20.8px/28.08px/193x28","outside":0,"stops":5,"covered":[],"goBottom":718.390625,"navTop":722.21875}
+
+LOBBY 390x844 en lite {"greet":"20.8px/28.08px/208x28","outside":0,"stops":5,"covered":[],"goBottom":691,"navTop":770}
+
+LOBBY 390x844 th lite {"greet":"20.8px/28.08px/208x28","outside":0,"stops":5,"covered":[],"goBottom":718.390625,"navTop":770}
+
+[3/4] [desktop] › tests\ck-student-gate.spec.ts:375:1 › Part 2 fix pass 2: readable, 48 px, sea chart with the Knight island, plain words
+[WebServer] 1:03:14 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:03:27 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:03:27 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:03:41 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:03:54 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:03:57 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:04:32 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:04:46 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:04:59 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:05:12 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:05:15 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:05:42 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:06:12 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:06:20 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:06:24 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[4/4] [desktop] › tests\ck-student-gate.spec.ts:481:1 › Part 2 fix pass 3: one chart in every mode, compass clear, one listing, plain words, body-size pill
+[WebServer] 1:07:16 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:07:29 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:07:42 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:07:42 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:07:56 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:08:10 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:08:24 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+  Slow test file: [desktop] › tests\ck-student-gate.spec.ts (10.8m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  4 passed (11.0m)

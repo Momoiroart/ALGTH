@@ -88,8 +88,6 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
 
   // Next lesson details
   const nextLessonIndex = moduleLessons.findIndex(l => l.id === next?.id);
-  const lessonStepTotal = 6;
-  const lessonStepsDone = next ? Math.min(2, lessonStepTotal) : 0;
   const islandNumber = activeModule ? map.modules.findIndex(m => m.id === activeModule.id) + 1 : 1;
 
   // Tray toggle with GSAP 3.13.0 and particle burst
@@ -323,22 +321,10 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
               </h2>
               <p className="quest-meta">
                 {/* The course is said once, also when the unit's title starts with it (Relief 30 Oct 12:59). */}
-                {questMeta(course?.title[auth.locale] || course?.slug || '', activeModule?.title[auth.locale] || activeModule?.title.en || '')} · {lessonStepTotal}{' '}
-                {auth.locale === 'th' ? 'ขั้น' : 'steps'}, 8 {auth.locale === 'th' ? 'ข้อ' : 'questions'}
+                {/* Part 2 fix pass 3: only real facts here; the step and question counts and the hardest-step chip were the
+                    concept's placeholders (the same numbers for every lesson) and are gone. */}
+                {questMeta(course?.title[auth.locale] || course?.slug || '', activeModule?.title[auth.locale] || activeModule?.title.en || '')}
               </p>
-
-              <div className="quest-chips">
-                <span className="quest-chip-hardest">
-                  <Star size={14} fill="currentColor" aria-hidden="true" />
-                  <span>{t.hardestStep(1)}</span>
-                </span>
-                {/* Decorative: the step counts are still the concept's placeholders, so screen readers are not told them. */}
-                <div className="quest-step-dots" aria-hidden="true">
-                  {Array.from({ length: lessonStepTotal }).map((_, i) => (
-                    <span key={i} className="quest-step-dot" data-done={i < lessonStepsDone || undefined} />
-                  ))}
-                </div>
-              </div>
 
               {/* THE ONE FILLED BUTTON ON THE LOBBY SCREEN */}
               <Link

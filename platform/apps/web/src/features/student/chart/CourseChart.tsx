@@ -172,6 +172,8 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
   // One course alone in the middle (Part 2 fix 4): Pong waits on the water to its left, level with the island and clear of
   // its edge (the recut picture fills 97% of its square; the pill is about 48 px wide), on a wide map as on a tall one.
   const alone = units.length === 1;
+  // The all-courses chart with one course: listed once, in the bar (Impeccable A r6).
+  const single = alone && !moduleMap;
   const stood = (fallback || !ready) && current >= 0
     ? alone ? flat[current] : herePoint(flat, current, { island, height: box.height }) : undefined;
   const outward = !stood || !box.width ? 0 : alone ? -(island * .5 + 44) / box.width * 100
@@ -224,19 +226,26 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
   // The one next lesson, beside Set sail, when the circled course holds it.
   const next = nextLesson(lessons);
 
-  // Part 2 fix pass 2: Pong's route to the one course, a dashed ink line on the 2D chart (the target's dotted routes).
-  const route = alone && here && flat[current] ? `M ${here.x} ${here.y} Q ${(here.x + flat[current]!.x) / 2} ${here.y + 6} ${flat[current]!.x - (island * .3 / (box.width || 1)) * 100} ${flat[current]!.y}` : '';
+  // Part 2 fix pass 2/3: Pong and a dashed route to the one course, on the 2D chart and on the 3D chart alike (one chart in
+  // every mode; on the 3D chart they stand by the course's projected island).
+  const live = !fallback && ready && alone && current >= 0 ? islandOf(units[current]!.id) : undefined;
+  const pong = here ?? (live && box.width ? { x: Math.max(6, live.x - live.w / 2 - 44 / box.width * 100), y: live.y } : undefined);
+  const goal = !box.width ? undefined : flat[current] && !live ? { x: flat[current]!.x - (island * .3 / (box.width || 1)) * 100, y: flat[current]!.y } : live && { x: live.x - live.w * .3, y: live.y };
+  const route = alone && pong && goal ? `M ${pong.x} ${pong.y} Q ${(pong.x + goal.x) / 2} ${pong.y + 6} ${goal.x} ${goal.y}` : '';
+  const routeLine = route && <svg className="course-sea-route" viewBox="0 0 100 100" preserveAspectRatio="none"><path d={route} vectorEffect="non-scaling-stroke"/></svg>;
   const stageBody = <div className="course-sea-stage" ref={stage} data-mode={fallback ? 'flat' : '3d'} data-ready={ready || undefined} data-chart={!moduleMap || undefined}>
     {!fallback && <div ref={host} className="kit-map-fill desert-map-canvas" data-navigation={cameraMode} aria-hidden="true" {...drag}/>}
     {(fallback || !ready) && <div className="course-sea-flat" aria-hidden="true">
       {/* The chart's 6 x 4 ink grid (the letters name it). Lines, not a background picture: Lite drops background images. */}
       {!moduleMap && <svg className="course-sea-grid" viewBox="0 0 6 4" preserveAspectRatio="none">{[1, 2, 3, 4, 5].map(k => <line key={`c${k}`} x1={k} x2={k} y1={0} y2={4}/>)}{[1, 2, 3].map(k => <line key={`r${k}`} x1={0} x2={6} y1={k} y2={k}/>)}</svg>}
       <MapTrail points={flat} walked={walked} aspect={aspect}/>
-      {route && <svg className="course-sea-route" viewBox="0 0 100 100" preserveAspectRatio="none"><path d={route} vectorEffect="non-scaling-stroke"/></svg>}
+      {routeLine}
       {units.map((unit, index) => <img key={unit.id} className="course-sea-island" data-state={courseState(unit)} src={coursePicture(unit, slugOf(unit.id))} alt=""
         width={256} height={256} draggable={false} style={{ left: `${flat[index]!.x}%`, top: `${flat[index]!.y}%`, width: `${island}px` }}/>)}
       {here && <YouAreHere x={here.x} y={here.y} label={t.pongHere} compact={compact || alone} keep={keep} picture={<img src={PONG_PORTRAIT} alt="" width={40} height={40}/>}/>}
     </div>}
+    {!fallback && ready && live && pong && <div className="course-sea-live-marks" aria-hidden="true">{routeLine}
+      <YouAreHere x={pong.x} y={pong.y} label={t.pongHere} compact keep={keep} picture={<img src={PONG_PORTRAIT} alt="" width={40} height={40}/>}/></div>}
     {/* The target's chart ink over both the 3D and the 2D sea: grid letters and numbers, and the compass rose. */}
     {!moduleMap && <SeaMapOverlay anchors={[]} marked="" title="" onSail={() => {}} sail="" compass={t.seaMapCompass}/>}
     {showSigns && spots.map(({ unit, at }, index) => {
@@ -250,7 +259,7 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
     })}
   </div>;
 
-  return <div className="course-sea">
+  return <div className="course-sea" data-single={single || undefined}>
     <MapFrame
       ground="sea"
       title={moduleMap ? t.chartTitle : t.chooseCourse}
@@ -266,9 +275,12 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
         place={moduleMap ? e.stopName(chosenIndex + 1, titleOf(chosen.id)) : t.courseStop(chosenIndex + 1, titleOf(chosen.id))}
         detail={t.doneOf(chosen.done, chosen.total)}
         action={sand ? t.setOff : moduleMap ? t.setSail : t.openCourse} actionIcon={<ArrowRight/>} onAction={setOff}
-        extra={next && (moduleMap ? next.moduleId === chosen.id : next.courseId === chosen.id) ? <LearnerLink className="lf-btn course-sea-next" data-main-action="" to={lessonLink(next.id, classId, next)} lessonKind={kind?.(next.courseId)}>
+        extra={<>{next && (moduleMap ? next.moduleId === chosen.id : next.courseId === chosen.id) ? <LearnerLink className="lf-btn course-sea-next" data-main-action="" to={lessonLink(next.id, classId, next)} lessonKind={kind?.(next.courseId)}>
           <Play size={18} aria-hidden="true"/>{t.playNextLesson}
-        </LearnerLink> : undefined}/>}
+        </LearnerLink> : null}
+          {/* One course (fix pass 3): the card row is not shown, so its direct link (class scope kept) is Open course here; the
+              voyage button it stands in for is hidden (course-sea.css). */}
+          {single && <MapLink className="kit-map-go course-sea-direct" to={destination(chosen.id)}>{t.openCourse}<ArrowRight size={20} aria-hidden="true"/></MapLink>}</>}/>}
       navigationHint={!fallback && ready ? <p className="desert-map-hint">{cameraMode === 'pan' ? t.mapPanHint : t.mapRotateHint}</p> : undefined}
       tools={!fallback && ready ? <>
         <div className="course-map-tools"><div className="course-map-modes" role="group" aria-label={t.mapControls}>
@@ -276,7 +288,8 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
           <button type="button" aria-pressed={cameraMode === 'rotate'} onClick={() => setCameraMode('rotate')}><Orbit size={18} aria-hidden="true"/>{t.mapRotate}</button>
         </div><VoyageCameraControls runtime={runtime} t={t} mode={cameraMode}/></div>
       </> : undefined}
-      cards={<PlaceCardRow label={moduleMap ? t.unitsNav : t.seaRouteLabel}>{units.map((unit, index) => {
+      // One course is said once: the bar above already names it and opens it (Impeccable A r6: listed twice).
+      cards={!single && <PlaceCardRow label={moduleMap ? t.unitsNav : t.seaRouteLabel}>{units.map((unit, index) => {
         const state = courseState(unit);
         return <PlaceCard key={unit.id} picture={picture(unit, 48)} title={`${index + 1} · ${titleOf(unit.id)}`}
           count={t.doneOf(unit.done, unit.total)} state={state} stateLabel={stateWords(state)}
