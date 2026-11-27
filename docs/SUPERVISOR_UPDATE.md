@@ -1,5 +1,32 @@
 # Coding Knight recovery — Relief
 
+## Phase 0 Part 1 start — 2026-11-27
+
+- Owner GO recorded in TEAM_CHAT 87169. Part 1 order: assets → Mok plate → signed-in matrix → Rules 13 and 11. Reuse existing Meshy exports; consult the broader C: design/motion library for design decisions.
+- RED baseline: 9 failures across asset and plate checks (11 passed); Tumtum 1,695,648 B, Mok 1,234,656 B, tour 7,438,552 B. A scratch-only Mok geometry probe reached 498,884 B and 10,498 triangles; not visually or move-tested. Installed gltfpack lacks WebP encoding. Runtime files unchanged; no gate or deployment.
+
+- Locked workflow for this phase: use PLAN_NOW as the only queue; consult the relevant broader C: reference catalogs before design; check asset inventory and provenance before generating; verify one exact candidate; label solo review as self-review; record each view independently, with no averaging.
+- Part 1a follow-up: scratch Tumtum 474,400 B and Mok 118,352 B. Projected tour 5,101,000 B by substituting only those two sizes in the measured baseline; actual tour gate not rerun. The exports need visual, motion, loader and asset QA before installation. No runtime changes.
+
+- Blender 5.3 headless reimport: both scratch files import but fail mesh QA. Mok: 4 zero-area UV faces, inconsistent winding, coplanar overlap and imported scale flagged. Tumtum: 5 zero-area UV faces and inconsistent winding; no unweighted or over-four-influence vertices detected. Packing inspection retains one skin and seven animation clips for Tumtum, but does not verify motion. Neither export installed; runtime loader, journey camera and later gates remain open.
+
+- Three.js GLTFLoader with Meshopt decoded both scratch geometries using a stubbed image decoder (not a real texture or journey-camera check). Mok: 10,498 triangles, no skin or clips as intended. Tumtum: 14,929 triangles, 24 bones, seven named clips. Comparison with the runtime source in Blender: Tumtum source had zero mesh QA errors; the packed probe introduces UV/winding failures. Mok source already had a winding failure; packing adds further errors. Do not wire either probe or bake a final fallback from it.
+
+- Targeted repair: scratch `mok-qa2.glb` (111,556 B, 11,990 triangles) passed automated mesh QA with warnings. Scratch `tumtum-eval-packed.glb` (500,988 B) returned zero mesh QA errors after matching the overlap repair to Blender's evaluated pose. Visual and motion checks are still required. No runtime files replaced.
+
+- **Part 1 COMPLETE locally at `1e8fef77` (Relief self-review; awaiting the Owner gate).**
+  - **Signed-in matrix:** 20/20 on this exact build. Both doors (student at Tumtum's garden, adult at Mok's fog) × TH/EN × cold/warm/Lite/reduced-motion/forced island failure. Every run kept the station, landed on the right home (/learn, /family, /teach, /admin/today), survived a reload and logged 0 browser errors.
+  - **Impeccable critique:** two separate subagents (A design review, B detector + browser). The earlier build scored NEEDS WORK. Fixed:
+    - 375 EN Sign in 15 px below the fold;
+    - Back and Pause stacked on phones;
+    - the form looked small at 2560.
+  - **New tests:** three new review tests, each RED first. Journey review 7/7.
+  - **Rule 11:** 32 views (8 sizes × TH/EN × light/dark), all opened by Relief. Every view scores 90 or more, with no averaging. Many views sit exactly at 90.
+  - **Evidence:** `.impeccable/critique/login/part1-final/` (score sheet, measures, matrix, UI/UX Pro Max output, PhotoCraft info, capture scripts).
+  - **Left as designed:** the reserved Thai error-note band; the dark Sign in lavender (about 7:1 contrast); the selected door sharing the primary fill (kit pill pattern, the Owner's decision).
+  - **Not covered:** hosted tester site, physical TV, 110% zoom.
+- **Part 1a + 1b DONE locally, commit `832318e6` (Relief self-review).** Tumtum 500,764 B / 15,957 tris / 24 bones / 7 clips; Mok 106,268 B / 11,997 tris, float-only. Blender 5.3 asset QA 0 errors on both after a non-destructive repair (first attempt deleted faces and opened a visible seam on Tumtum's overalls; caught in the still render and replaced). Root cause of the long-running asset failures: `fba83a3c` renamed the legacy manifest rows; legacy rows restored and the redesign files got their own contract. Real journey camera (guarded local production build, 1440): Tumtum arrival and planting, Mok after fog clear, 0 page errors, pictures opened. Stills and all four plates re-baked from the served models (hashes match); Mok plate clear. Checks: characters-r2 27/27, web auth+shell 502/502, motion 4/4, typecheck 0.
+
 ## Phase 0 checkpoint — 2026-11-27
 
 - TEAM_CHAT 87147: stationLife RED→GREEN moved planting to the camera-facing side; bilingual browser tour passed and the English planting capture was opened. Guarded local reduced-motion Garden sign-in with synthetic `demo.student.ready` retained the Garden station, reached `/learn`, and survived reload. Current Wun/Tumtum/Tao/Mok cutouts and sign-in plates were regenerated from current runtime models; parity test 4/4. No explicit signed-out theme control exists in this flow, so in-app guest switching is not verifiable without adding UI. Signed-in cold/warm/Lite/failure matrix, Rule 13 proof and Rule 11 scoring remain open; no READY TO COMPACT.
