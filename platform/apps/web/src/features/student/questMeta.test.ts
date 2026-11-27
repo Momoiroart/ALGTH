@@ -1,4 +1,4 @@
-import { describe, expect, test } from 'vitest';
+import { describe, expect, it, test } from 'vitest';
 import { questMeta } from './questMeta';
 
 // Course and unit titles as seeded (supabase/seed/20_learning.sql); Relief 30 Oct 12:59 read "HKICO Scratch · HKICO Scratch · …".
@@ -18,5 +18,14 @@ describe('questMeta', () => {
     expect(questMeta('HKICO Scratch', 'HKICO Scratch')).toBe('HKICO Scratch');
     expect(questMeta('POSN', 'POSNext · Loops')).toBe('POSN · POSNext · Loops');
     expect(questMeta('', 'Loops')).toBe('Loops');
+  });
+});
+describe('fix pass 5: the lesson is named once', () => {
+  it('a unit part the lesson title already says is dropped', () => {
+    expect(questMeta('Coding Knight', 'Module 1 · Light the camp', 'Lesson 1 · Light the camp')).toBe('Coding Knight · Module 1');
+    expect(questMeta('อัศวินนักโค้ด', 'ชุดที่ 1 · จุดไฟให้แคมป์', 'บทที่ 1 · จุดไฟให้แคมป์')).toBe('อัศวินนักโค้ด · ชุดที่ 1');
+  });
+  it('without a lesson title nothing else changes', () => {
+    expect(questMeta('Coding Knight', 'Module 1 · Light the camp')).toBe('Coding Knight · Module 1 · Light the camp');
   });
 });

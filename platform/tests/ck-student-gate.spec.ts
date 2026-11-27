@@ -585,6 +585,58 @@ test('Part 2 fix pass 4: honest hint, counted sign, chart frame, one-line Thai b
   } finally { learner.remove(); }
 });
 
+// Part 2 fix pass 5 (Impeccable A/B r9, score-sheet-r9): the map hint names only controls on the first screen; a phone
+// sign keeps "Coding Knight" and its count each on one line; the lobby names a lesson once; one place, one name; the
+// empty weekday marks keep 3:1.
+test('Part 2 fix pass 5: honest hint everywhere, whole sign lines, lesson named once, one name, weekday marks', async ({ page }) => {
+  test.setTimeout(600_000);
+  const learner = ckLearner(10);
+  const settle = async (path: string) => {
+    await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2600);
+    const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300);
+  };
+  const setPrefs = (lang: 'en' | 'th') => page.evaluate(l => { localStorage.setItem('algorithmics.language', l); localStorage.setItem('algth.tour.done', '1'); localStorage.removeItem('algth.lite'); }, lang);
+  try {
+    await signIn(page, learner.username, 'en');
+    for (const theme of ['light', 'dark'] as const) {
+      runLocalSql(`update public.student_profiles set theme_mode='${theme}' where user_id='${learner.id}';`);
+      for (const [w, h] of [[1920, 1080], [1366, 768], [768, 1024], [390, 844], [375, 812]] as const) for (const lang of ['en', 'th'] as const) {
+        if (theme === 'dark' && w !== 1366 && w !== 390) continue;
+        const tag = `${w} ${lang} ${theme}`;
+        await page.setViewportSize({ width: w, height: h }); await setPrefs(lang); await settle('/learn/courses');
+        const map = await page.evaluate(() => {
+          const hint = document.querySelector('.desert-map-hint'); const hr = hint?.getBoundingClientRect();
+          const tools = document.querySelector('.course-map-modes'); const tr = tools?.getBoundingClientRect();
+          const lines = (el: Element | null) => { if (!el) return 0; const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size; };
+          return { hint: hint && hr!.width > 0 ? hint.textContent : '', toolsShown: !!tr && tr.width > 0 && tr.bottom <= innerHeight,
+            place: lines(document.querySelector('.kit-map-stop .kit-map-stop-place')), detail: lines(document.querySelector('.kit-map-stop .kit-map-stop-detail:not(.kit-sr)')) };
+        });
+        if (map.hint) expect.soft(/Turn|Rotate|หมุน/.test(map.hint) && !map.toolsShown, `${tag}: hint "${map.hint}" names a control off the first screen`).toBe(false);
+        expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+        const waves = await page.evaluate(() => document.querySelectorAll('.course-sea-flat .course-sea-waves path').length);
+        if (w < 500) expect.soft(waves, `${tag}: the 2D chart's drawn sea (waves)`).toBeGreaterThanOrEqual(6);
+        expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+        await settle('/learn');
+        const lobby = await page.evaluate(() => {
+          const words = (document.querySelector('main') as HTMLElement).innerText;
+          const title = document.querySelector('.quest-title')?.textContent?.split('·').pop()?.trim() ?? '';
+          const rgb = (c: string) => (c.match(/[\d.]+/g) ?? []).map(Number);
+          const lum = (c: number[]) => [c[0]!, c[1]!, c[2]!].map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((t, v, i) => t + v * [.2126, .7152, .0722][i]!, 0);
+          const mark = document.querySelector('.lobby-week-day:not([data-on]) .lobby-week-mark, .lobby-week-mark:not([data-on])');
+          let ring = 99;
+          if (mark) { const st = getComputedStyle(mark); let g: number[] = [255, 255, 255]; for (let n = mark.parentElement; n; n = n.parentElement) { const c = rgb(getComputedStyle(n).backgroundColor); if (c.length >= 3 && (c[3] ?? 1) > .5) { g = c; break; } } const a = lum(rgb(st.borderTopColor)), b = lum(g); ring = (Math.max(a, b) + .05) / (Math.min(a, b) + .05); }
+          return { repeats: title ? words.split(title).length - 1 : 0, ring, pill: document.querySelector('.app-topbar .auth-role-switcher a')?.textContent?.trim() ?? '' };
+        });
+        expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+        expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+        expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      }
+    }
+    runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+  } finally { learner.remove(); }
+});
+
 // Part 2 Rule 11 captures (CK_CAPTURE=<dir>): default look and the Lite 2D fallback, every gate size, TH/EN, light/dark.
 test('Part 2 capture matrix for the default Learn pages', async ({ page }) => {
   const dir = process.env.CK_CAPTURE; test.skip(!dir, 'capture run only');

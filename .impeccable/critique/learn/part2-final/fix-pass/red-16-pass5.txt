@@ -1,0 +1,981 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:591:1 › Part 2 fix pass 5: honest hint everywhere, whole sign lines, lesson named once, one name, weekday marks
+[WebServer] 2:57:34 AM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 2:57:35 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 2:57:49 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 2:58:07 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 2:58:28 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 2:58:57 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 2:58:58 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 2:58:58 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 2:59:21 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 3:00:25 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 3:00:39 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+  1) [desktop] › tests\ck-student-gate.spec.ts:591:1 › Part 2 fix pass 5: honest hint everywhere, whole sign lines, lesson named once, one name, weekday marks 
+
+    Error: 1920 en light: hint "Drag the map to look around. Press Turn to spin it." names a control off the first screen
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      613 |             place: lines(document.querySelector('.kit-map-stop .kit-map-stop-place')), detail: lines(document.querySelector('.kit-map-stop .kit-map-stop-detail:not(.kit-sr)')) };
+      614 |         });
+    > 615 |         if (map.hint) expect.soft(/Turn|Rotate|หมุน/.test(map.hint) && !map.toolsShown, `${tag}: hint "${map.hint}" names a control off the first screen`).toBe(false);
+          |                                                                                                                                                            ^
+      616 |         expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+      617 |         expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+      618 |         await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:615:156
+
+    Error: 1920 en light /learn: the lesson name said more than twice
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 2
+    Received:    4
+
+      627 |           return { repeats: title ? words.split(title).length - 1 : 0, ring, pill: document.querySelector('.app-topbar .auth-role-switcher a')?.textContent?.trim() ?? '' };
+      628 |         });
+    > 629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+          |                                                                                           ^
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:629:91
+
+    Error: 1920 en light /learn: empty weekday mark contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    1.7084654837571986
+
+      628 |         });
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+    > 630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+          |                                                                               ^
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+      633 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:630:79
+
+    Error: 1920 en light: header calls the learner's place something other than the nav
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /My learning|การเรียนรู้/
+    Received string:      "My learning"
+
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+    > 631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+          |                                                                                                              ^
+      632 |       }
+      633 |     }
+      634 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:631:110
+
+    Error: 1920 th light: hint "ลากแผนที่เพื่อดูรอบ ๆ กด หมุน เพื่อหมุนแผนที่" names a control off the first screen
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      613 |             place: lines(document.querySelector('.kit-map-stop .kit-map-stop-place')), detail: lines(document.querySelector('.kit-map-stop .kit-map-stop-detail:not(.kit-sr)')) };
+      614 |         });
+    > 615 |         if (map.hint) expect.soft(/Turn|Rotate|หมุน/.test(map.hint) && !map.toolsShown, `${tag}: hint "${map.hint}" names a control off the first screen`).toBe(false);
+          |                                                                                                                                                            ^
+      616 |         expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+      617 |         expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+      618 |         await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:615:156
+
+    Error: 1920 th light /learn: the lesson name said more than twice
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 2
+    Received:    4
+
+      627 |           return { repeats: title ? words.split(title).length - 1 : 0, ring, pill: document.querySelector('.app-topbar .auth-role-switcher a')?.textContent?.trim() ?? '' };
+      628 |         });
+    > 629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+          |                                                                                           ^
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:629:91
+
+    Error: 1920 th light /learn: empty weekday mark contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    1.7084654837571986
+
+      628 |         });
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+    > 630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+          |                                                                               ^
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+      633 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:630:79
+
+    Error: 1920 th light: header calls the learner's place something other than the nav
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /My learning|การเรียนรู้/
+    Received string:      "การเรียนรู้"
+
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+    > 631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+          |                                                                                                              ^
+      632 |       }
+      633 |     }
+      634 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:631:110
+
+    Error: 1366 en light: hint "Drag the map to look around. Press Turn to spin it." names a control off the first screen
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      613 |             place: lines(document.querySelector('.kit-map-stop .kit-map-stop-place')), detail: lines(document.querySelector('.kit-map-stop .kit-map-stop-detail:not(.kit-sr)')) };
+      614 |         });
+    > 615 |         if (map.hint) expect.soft(/Turn|Rotate|หมุน/.test(map.hint) && !map.toolsShown, `${tag}: hint "${map.hint}" names a control off the first screen`).toBe(false);
+          |                                                                                                                                                            ^
+      616 |         expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+      617 |         expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+      618 |         await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:615:156
+
+    Error: 1366 en light /learn: the lesson name said more than twice
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 2
+    Received:    4
+
+      627 |           return { repeats: title ? words.split(title).length - 1 : 0, ring, pill: document.querySelector('.app-topbar .auth-role-switcher a')?.textContent?.trim() ?? '' };
+      628 |         });
+    > 629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+          |                                                                                           ^
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:629:91
+
+    Error: 1366 en light /learn: empty weekday mark contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    1.7084654837571986
+
+      628 |         });
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+    > 630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+          |                                                                               ^
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+      633 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:630:79
+
+    Error: 1366 en light: header calls the learner's place something other than the nav
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /My learning|การเรียนรู้/
+    Received string:      "My learning"
+
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+    > 631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+          |                                                                                                              ^
+      632 |       }
+      633 |     }
+      634 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:631:110
+
+    Error: 1366 th light: hint "ลากแผนที่เพื่อดูรอบ ๆ กด หมุน เพื่อหมุนแผนที่" names a control off the first screen
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      613 |             place: lines(document.querySelector('.kit-map-stop .kit-map-stop-place')), detail: lines(document.querySelector('.kit-map-stop .kit-map-stop-detail:not(.kit-sr)')) };
+      614 |         });
+    > 615 |         if (map.hint) expect.soft(/Turn|Rotate|หมุน/.test(map.hint) && !map.toolsShown, `${tag}: hint "${map.hint}" names a control off the first screen`).toBe(false);
+          |                                                                                                                                                            ^
+      616 |         expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+      617 |         expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+      618 |         await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:615:156
+
+    Error: 1366 th light /learn: the lesson name said more than twice
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 2
+    Received:    4
+
+      627 |           return { repeats: title ? words.split(title).length - 1 : 0, ring, pill: document.querySelector('.app-topbar .auth-role-switcher a')?.textContent?.trim() ?? '' };
+      628 |         });
+    > 629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+          |                                                                                           ^
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:629:91
+
+    Error: 1366 th light /learn: empty weekday mark contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    1.7084654837571986
+
+      628 |         });
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+    > 630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+          |                                                                               ^
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+      633 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:630:79
+
+    Error: 1366 th light: header calls the learner's place something other than the nav
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /My learning|การเรียนรู้/
+    Received string:      "การเรียนรู้"
+
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+    > 631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+          |                                                                                                              ^
+      632 |       }
+      633 |     }
+      634 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:631:110
+
+    Error: 768 en light: hint "Drag the map to look around. Press Turn to spin it." names a control off the first screen
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      613 |             place: lines(document.querySelector('.kit-map-stop .kit-map-stop-place')), detail: lines(document.querySelector('.kit-map-stop .kit-map-stop-detail:not(.kit-sr)')) };
+      614 |         });
+    > 615 |         if (map.hint) expect.soft(/Turn|Rotate|หมุน/.test(map.hint) && !map.toolsShown, `${tag}: hint "${map.hint}" names a control off the first screen`).toBe(false);
+          |                                                                                                                                                            ^
+      616 |         expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+      617 |         expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+      618 |         await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:615:156
+
+    Error: 768 en light /learn: the lesson name said more than twice
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 2
+    Received:    4
+
+      627 |           return { repeats: title ? words.split(title).length - 1 : 0, ring, pill: document.querySelector('.app-topbar .auth-role-switcher a')?.textContent?.trim() ?? '' };
+      628 |         });
+    > 629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+          |                                                                                           ^
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:629:91
+
+    Error: 768 en light /learn: empty weekday mark contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    1.7084654837571986
+
+      628 |         });
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+    > 630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+          |                                                                               ^
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+      633 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:630:79
+
+    Error: 768 en light: header calls the learner's place something other than the nav
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /My learning|การเรียนรู้/
+    Received string:      "My learning"
+
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+    > 631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+          |                                                                                                              ^
+      632 |       }
+      633 |     }
+      634 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:631:110
+
+    Error: 768 th light: hint "ลากแผนที่เพื่อดูรอบ ๆ กด หมุน เพื่อหมุนแผนที่" names a control off the first screen
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      613 |             place: lines(document.querySelector('.kit-map-stop .kit-map-stop-place')), detail: lines(document.querySelector('.kit-map-stop .kit-map-stop-detail:not(.kit-sr)')) };
+      614 |         });
+    > 615 |         if (map.hint) expect.soft(/Turn|Rotate|หมุน/.test(map.hint) && !map.toolsShown, `${tag}: hint "${map.hint}" names a control off the first screen`).toBe(false);
+          |                                                                                                                                                            ^
+      616 |         expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+      617 |         expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+      618 |         await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:615:156
+
+    Error: 768 th light /learn: the lesson name said more than twice
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 2
+    Received:    4
+
+      627 |           return { repeats: title ? words.split(title).length - 1 : 0, ring, pill: document.querySelector('.app-topbar .auth-role-switcher a')?.textContent?.trim() ?? '' };
+      628 |         });
+    > 629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+          |                                                                                           ^
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:629:91
+
+    Error: 768 th light /learn: empty weekday mark contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    1.7084654837571986
+
+      628 |         });
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+    > 630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+          |                                                                               ^
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+      633 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:630:79
+
+    Error: 768 th light: header calls the learner's place something other than the nav
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /My learning|การเรียนรู้/
+    Received string:      "การเรียนรู้"
+
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+    > 631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+          |                                                                                                              ^
+      632 |       }
+      633 |     }
+      634 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:631:110
+
+    Error: 390 en light: course name on the sign in one line
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1
+    Received:    2
+
+      614 |         });
+      615 |         if (map.hint) expect.soft(/Turn|Rotate|หมุน/.test(map.hint) && !map.toolsShown, `${tag}: hint "${map.hint}" names a control off the first screen`).toBe(false);
+    > 616 |         expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+          |                                                                               ^
+      617 |         expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+      618 |         await settle('/learn');
+      619 |         const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:616:79
+
+    Error: 390 en light /learn: the lesson name said more than twice
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 2
+    Received:    4
+
+      627 |           return { repeats: title ? words.split(title).length - 1 : 0, ring, pill: document.querySelector('.app-topbar .auth-role-switcher a')?.textContent?.trim() ?? '' };
+      628 |         });
+    > 629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+          |                                                                                           ^
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:629:91
+
+    Error: 390 en light /learn: empty weekday mark contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    1.7084654837571986
+
+      628 |         });
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+    > 630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+          |                                                                               ^
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+      633 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:630:79
+
+    Error: 390 en light: header calls the learner's place something other than the nav
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /My learning|การเรียนรู้/
+    Received string:      "My learning"
+
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+    > 631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+          |                                                                                                              ^
+      632 |       }
+      633 |     }
+      634 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:631:110
+
+    Error: 390 th light: sign count in one line
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1
+    Received:    2
+
+      615 |         if (map.hint) expect.soft(/Turn|Rotate|หมุน/.test(map.hint) && !map.toolsShown, `${tag}: hint "${map.hint}" names a control off the first screen`).toBe(false);
+      616 |         expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+    > 617 |         expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+          |                                                                   ^
+      618 |         await settle('/learn');
+      619 |         const lobby = await page.evaluate(() => {
+      620 |           const words = (document.querySelector('main') as HTMLElement).innerText;
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:617:67
+
+    Error: 390 th light /learn: the lesson name said more than twice
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 2
+    Received:    4
+
+      627 |           return { repeats: title ? words.split(title).length - 1 : 0, ring, pill: document.querySelector('.app-topbar .auth-role-switcher a')?.textContent?.trim() ?? '' };
+      628 |         });
+    > 629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+          |                                                                                           ^
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:629:91
+
+    Error: 390 th light /learn: empty weekday mark contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    1.7084654837571986
+
+      628 |         });
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+    > 630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+          |                                                                               ^
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+      633 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:630:79
+
+    Error: 390 th light: header calls the learner's place something other than the nav
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /My learning|การเรียนรู้/
+    Received string:      "การเรียนรู้"
+
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+    > 631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+          |                                                                                                              ^
+      632 |       }
+      633 |     }
+      634 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:631:110
+
+    Error: 375 en light: course name on the sign in one line
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1
+    Received:    2
+
+      614 |         });
+      615 |         if (map.hint) expect.soft(/Turn|Rotate|หมุน/.test(map.hint) && !map.toolsShown, `${tag}: hint "${map.hint}" names a control off the first screen`).toBe(false);
+    > 616 |         expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+          |                                                                               ^
+      617 |         expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+      618 |         await settle('/learn');
+      619 |         const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:616:79
+
+    Error: 375 en light: sign count in one line
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1
+    Received:    2
+
+      615 |         if (map.hint) expect.soft(/Turn|Rotate|หมุน/.test(map.hint) && !map.toolsShown, `${tag}: hint "${map.hint}" names a control off the first screen`).toBe(false);
+      616 |         expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+    > 617 |         expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+          |                                                                   ^
+      618 |         await settle('/learn');
+      619 |         const lobby = await page.evaluate(() => {
+      620 |           const words = (document.querySelector('main') as HTMLElement).innerText;
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:617:67
+
+    Error: 375 en light /learn: the lesson name said more than twice
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 2
+    Received:    4
+
+      627 |           return { repeats: title ? words.split(title).length - 1 : 0, ring, pill: document.querySelector('.app-topbar .auth-role-switcher a')?.textContent?.trim() ?? '' };
+      628 |         });
+    > 629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+          |                                                                                           ^
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:629:91
+
+    Error: 375 en light /learn: empty weekday mark contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    1.7084654837571986
+
+      628 |         });
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+    > 630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+          |                                                                               ^
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+      633 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:630:79
+
+    Error: 375 en light: header calls the learner's place something other than the nav
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /My learning|การเรียนรู้/
+    Received string:      "My learning"
+
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+    > 631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+          |                                                                                                              ^
+      632 |       }
+      633 |     }
+      634 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:631:110
+
+    Error: 375 th light: sign count in one line
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1
+    Received:    2
+
+      615 |         if (map.hint) expect.soft(/Turn|Rotate|หมุน/.test(map.hint) && !map.toolsShown, `${tag}: hint "${map.hint}" names a control off the first screen`).toBe(false);
+      616 |         expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+    > 617 |         expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+          |                                                                   ^
+      618 |         await settle('/learn');
+      619 |         const lobby = await page.evaluate(() => {
+      620 |           const words = (document.querySelector('main') as HTMLElement).innerText;
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:617:67
+
+    Error: 375 th light /learn: the lesson name said more than twice
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 2
+    Received:    4
+
+      627 |           return { repeats: title ? words.split(title).length - 1 : 0, ring, pill: document.querySelector('.app-topbar .auth-role-switcher a')?.textContent?.trim() ?? '' };
+      628 |         });
+    > 629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+          |                                                                                           ^
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:629:91
+
+    Error: 375 th light /learn: empty weekday mark contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    1.7084654837571986
+
+      628 |         });
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+    > 630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+          |                                                                               ^
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+      633 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:630:79
+
+    Error: 375 th light: header calls the learner's place something other than the nav
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /My learning|การเรียนรู้/
+    Received string:      "การเรียนรู้"
+
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+    > 631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+          |                                                                                                              ^
+      632 |       }
+      633 |     }
+      634 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:631:110
+
+    Error: 1366 en dark: hint "Drag the map to look around. Press Turn to spin it." names a control off the first screen
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      613 |             place: lines(document.querySelector('.kit-map-stop .kit-map-stop-place')), detail: lines(document.querySelector('.kit-map-stop .kit-map-stop-detail:not(.kit-sr)')) };
+      614 |         });
+    > 615 |         if (map.hint) expect.soft(/Turn|Rotate|หมุน/.test(map.hint) && !map.toolsShown, `${tag}: hint "${map.hint}" names a control off the first screen`).toBe(false);
+          |                                                                                                                                                            ^
+      616 |         expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+      617 |         expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+      618 |         await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:615:156
+
+    Error: 1366 en dark /learn: the lesson name said more than twice
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 2
+    Received:    4
+
+      627 |           return { repeats: title ? words.split(title).length - 1 : 0, ring, pill: document.querySelector('.app-topbar .auth-role-switcher a')?.textContent?.trim() ?? '' };
+      628 |         });
+    > 629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+          |                                                                                           ^
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:629:91
+
+    Error: 1366 en dark /learn: empty weekday mark contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    1.9684221692833295
+
+      628 |         });
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+    > 630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+          |                                                                               ^
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+      633 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:630:79
+
+    Error: 1366 en dark: header calls the learner's place something other than the nav
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /My learning|การเรียนรู้/
+    Received string:      "My learning"
+
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+    > 631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+          |                                                                                                              ^
+      632 |       }
+      633 |     }
+      634 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:631:110
+
+    Error: 1366 th dark: hint "ลากแผนที่เพื่อดูรอบ ๆ กด หมุน เพื่อหมุนแผนที่" names a control off the first screen
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      613 |             place: lines(document.querySelector('.kit-map-stop .kit-map-stop-place')), detail: lines(document.querySelector('.kit-map-stop .kit-map-stop-detail:not(.kit-sr)')) };
+      614 |         });
+    > 615 |         if (map.hint) expect.soft(/Turn|Rotate|หมุน/.test(map.hint) && !map.toolsShown, `${tag}: hint "${map.hint}" names a control off the first screen`).toBe(false);
+          |                                                                                                                                                            ^
+      616 |         expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+      617 |         expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+      618 |         await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:615:156
+
+    Error: 1366 th dark /learn: the lesson name said more than twice
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 2
+    Received:    4
+
+      627 |           return { repeats: title ? words.split(title).length - 1 : 0, ring, pill: document.querySelector('.app-topbar .auth-role-switcher a')?.textContent?.trim() ?? '' };
+      628 |         });
+    > 629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+          |                                                                                           ^
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:629:91
+
+    Error: 1366 th dark /learn: empty weekday mark contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    1.9684221692833295
+
+      628 |         });
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+    > 630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+          |                                                                               ^
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+      633 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:630:79
+
+    Error: 1366 th dark: header calls the learner's place something other than the nav
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /My learning|การเรียนรู้/
+    Received string:      "การเรียนรู้"
+
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+    > 631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+          |                                                                                                              ^
+      632 |       }
+      633 |     }
+      634 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:631:110
+
+    Error: 390 en dark: course name on the sign in one line
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1
+    Received:    2
+
+      614 |         });
+      615 |         if (map.hint) expect.soft(/Turn|Rotate|หมุน/.test(map.hint) && !map.toolsShown, `${tag}: hint "${map.hint}" names a control off the first screen`).toBe(false);
+    > 616 |         expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+          |                                                                               ^
+      617 |         expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+      618 |         await settle('/learn');
+      619 |         const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:616:79
+
+    Error: 390 en dark /learn: the lesson name said more than twice
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 2
+    Received:    4
+
+      627 |           return { repeats: title ? words.split(title).length - 1 : 0, ring, pill: document.querySelector('.app-topbar .auth-role-switcher a')?.textContent?.trim() ?? '' };
+      628 |         });
+    > 629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+          |                                                                                           ^
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:629:91
+
+    Error: 390 en dark /learn: empty weekday mark contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    1.9684221692833295
+
+      628 |         });
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+    > 630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+          |                                                                               ^
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+      633 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:630:79
+
+    Error: 390 en dark: header calls the learner's place something other than the nav
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /My learning|การเรียนรู้/
+    Received string:      "My learning"
+
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+    > 631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+          |                                                                                                              ^
+      632 |       }
+      633 |     }
+      634 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:631:110
+
+    Error: 390 th dark: sign count in one line
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 1
+    Received:    2
+
+      615 |         if (map.hint) expect.soft(/Turn|Rotate|หมุน/.test(map.hint) && !map.toolsShown, `${tag}: hint "${map.hint}" names a control off the first screen`).toBe(false);
+      616 |         expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+    > 617 |         expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+          |                                                                   ^
+      618 |         await settle('/learn');
+      619 |         const lobby = await page.evaluate(() => {
+      620 |           const words = (document.querySelector('main') as HTMLElement).innerText;
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:617:67
+
+    Error: 390 th dark /learn: the lesson name said more than twice
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 2
+    Received:    4
+
+      627 |           return { repeats: title ? words.split(title).length - 1 : 0, ring, pill: document.querySelector('.app-topbar .auth-role-switcher a')?.textContent?.trim() ?? '' };
+      628 |         });
+    > 629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+          |                                                                                           ^
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:629:91
+
+    Error: 390 th dark /learn: empty weekday mark contrast
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    1.9684221692833295
+
+      628 |         });
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+    > 630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+          |                                                                               ^
+      631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+      632 |       }
+      633 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:630:79
+
+    Error: 390 th dark: header calls the learner's place something other than the nav
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /My learning|การเรียนรู้/
+    Received string:      "การเรียนรู้"
+
+      629 |         expect.soft(lobby.repeats, `${tag} /learn: the lesson name said more than twice`).toBeLessThanOrEqual(2);
+      630 |         expect.soft(lobby.ring, `${tag} /learn: empty weekday mark contrast`).toBeGreaterThanOrEqual(3);
+    > 631 |         expect.soft(lobby.pill, `${tag}: header calls the learner's place something other than the nav`).not.toMatch(/My learning|การเรียนรู้/);
+          |                                                                                                              ^
+      632 |       }
+      633 |     }
+      634 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:631:110
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-ca5b2-once-one-name-weekday-marks-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\platform\ck-student-gate-Part-2-fix-ca5b2-once-one-name-weekday-marks-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-ca5b2-once-one-name-weekday-marks-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\platform\ck-student-gate-Part-2-fix-ca5b2-once-one-name-weekday-marks-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:591:1 › Part 2 fix pass 5: honest hint everywhere, whole sign lines, lesson named once, one name, weekday marks 

@@ -153,7 +153,8 @@ html[data-motion="calm"] .student-home > .student-lobby {
   width: 28px;
   height: 28px;
   border-radius: 10px;
-  border: 2px solid var(--color-border);
+  /* An empty day keeps 3:1 against the card (non-text contrast; it was 1.7:1 on the edge token). */
+  border: 2px solid var(--color-muted);
   background: var(--color-surface);
 }
 

@@ -27,6 +27,8 @@ import './desert-map.css';
 import './course-sea.css';
 
 type Theme = 'luau' | 'posn' | 'other';
+/** Where the 2D chart's wave strokes sit (percent of the stage), clear of the middle where the courses stand. */
+const WAVES: readonly (readonly [number, number])[] = [[8, 14], [70, 10], [84, 30], [6, 44], [78, 58], [12, 74], [64, 82], [36, 92], [86, 88], [40, 20]];
 const themeOf = (slug: string): Theme => (slug === 'luau' || slug === 'posn' ? slug : 'other');
 /**
  * Where a course stands on the sea: the Owner's order on every list (CLAUDE.md rule 2) - HKICO (Python first, Owner 13 Nov
@@ -238,6 +240,8 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
     {(fallback || !ready) && <div className="course-sea-flat" aria-hidden="true">
       {/* The chart's 6 x 4 ink grid (the letters name it). Lines, not a background picture: Lite drops background images. */}
       {!moduleMap && <svg className="course-sea-grid" viewBox="0 0 6 4" preserveAspectRatio="none">{[1, 2, 3, 4, 5].map(k => <line key={`c${k}`} x1={k} x2={k} y1={0} y2={4}/>)}{[1, 2, 3].map(k => <line key={`r${k}`} x1={0} x2={6} y1={k} y2={k}/>)}</svg>}
+      {/* The chart's drawn sea (fix pass 5): small ink wave strokes, as on the target chart; SVG, so Lite keeps them. */}
+      {!moduleMap && <svg className="course-sea-waves" viewBox="0 0 100 100" preserveAspectRatio="none">{WAVES.map(([x, y], k) => <path key={k} d={`M ${x} ${y} q 2 -1.6 4 0 t 4 0`} vectorEffect="non-scaling-stroke"/>)}</svg>}
       <MapTrail points={flat} walked={walked} aspect={aspect}/>
       {routeLine}
       {units.map((unit, index) => <img key={unit.id} className="course-sea-island" data-state={courseState(unit)} src={coursePicture(unit, slugOf(unit.id))} alt=""

@@ -1,0 +1,14 @@
+npm notice run @algorithmics/web@0.0.0 npx
+npm notice run vitest run
+
+ RUN  v5.0.2 C:/prototype1/.worktrees/relief-tester/platform/apps/web
+
+
+ Test Files  360 passed (360)
+      Tests  4145 passed (4145)
+   Start at  03:20:54
+   Duration  135.76s (import 49%, tests 29%, transform 16%, environment 6%, worker 1%)
+
+    Isolate  360 workers spawned · ~758ms startup each (spawn + environment, per file)
+             at least ~38.25s faster with isolate: false — reuses workers across files instead of one per file
+

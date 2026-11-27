@@ -1,0 +1,177 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:591:1 › Part 2 fix pass 5: honest hint everywhere, whole sign lines, lesson named once, one name, weekday marks
+[WebServer] 3:11:36 AM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 3:11:37 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 3:11:48 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 3:12:00 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 3:12:00 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 3:12:11 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 3:12:12 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 3:12:23 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 3:12:23 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 3:12:23 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 3:12:35 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 3:13:31 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 3:13:31 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 3:13:43 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+  1) [desktop] › tests\ck-student-gate.spec.ts:591:1 › Part 2 fix pass 5: honest hint everywhere, whole sign lines, lesson named once, one name, weekday marks 
+
+    Error: 390 en light: the 2D chart's drawn sea (waves)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 6
+    Received:    0
+
+      616 |         expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+      617 |         const waves = await page.evaluate(() => document.querySelectorAll('.course-sea-flat .course-sea-waves path').length);
+    > 618 |         if (w < 500) expect.soft(waves, `${tag}: the 2D chart's drawn sea (waves)`).toBeGreaterThanOrEqual(6);
+          |                                                                                     ^
+      619 |         expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+      620 |         await settle('/learn');
+      621 |         const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:618:85
+
+    Error: 390 th light: the 2D chart's drawn sea (waves)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 6
+    Received:    0
+
+      616 |         expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+      617 |         const waves = await page.evaluate(() => document.querySelectorAll('.course-sea-flat .course-sea-waves path').length);
+    > 618 |         if (w < 500) expect.soft(waves, `${tag}: the 2D chart's drawn sea (waves)`).toBeGreaterThanOrEqual(6);
+          |                                                                                     ^
+      619 |         expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+      620 |         await settle('/learn');
+      621 |         const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:618:85
+
+    Error: 375 en light: the 2D chart's drawn sea (waves)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 6
+    Received:    0
+
+      616 |         expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+      617 |         const waves = await page.evaluate(() => document.querySelectorAll('.course-sea-flat .course-sea-waves path').length);
+    > 618 |         if (w < 500) expect.soft(waves, `${tag}: the 2D chart's drawn sea (waves)`).toBeGreaterThanOrEqual(6);
+          |                                                                                     ^
+      619 |         expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+      620 |         await settle('/learn');
+      621 |         const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:618:85
+
+    Error: 375 th light: the 2D chart's drawn sea (waves)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 6
+    Received:    0
+
+      616 |         expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+      617 |         const waves = await page.evaluate(() => document.querySelectorAll('.course-sea-flat .course-sea-waves path').length);
+    > 618 |         if (w < 500) expect.soft(waves, `${tag}: the 2D chart's drawn sea (waves)`).toBeGreaterThanOrEqual(6);
+          |                                                                                     ^
+      619 |         expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+      620 |         await settle('/learn');
+      621 |         const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:618:85
+
+    Error: 390 en dark: the 2D chart's drawn sea (waves)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 6
+    Received:    0
+
+      616 |         expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+      617 |         const waves = await page.evaluate(() => document.querySelectorAll('.course-sea-flat .course-sea-waves path').length);
+    > 618 |         if (w < 500) expect.soft(waves, `${tag}: the 2D chart's drawn sea (waves)`).toBeGreaterThanOrEqual(6);
+          |                                                                                     ^
+      619 |         expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+      620 |         await settle('/learn');
+      621 |         const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:618:85
+
+    Error: 390 th dark: the 2D chart's drawn sea (waves)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 6
+    Received:    0
+
+      616 |         expect.soft(map.place, `${tag}: course name on the sign in one line`).toBeLessThanOrEqual(1);
+      617 |         const waves = await page.evaluate(() => document.querySelectorAll('.course-sea-flat .course-sea-waves path').length);
+    > 618 |         if (w < 500) expect.soft(waves, `${tag}: the 2D chart's drawn sea (waves)`).toBeGreaterThanOrEqual(6);
+          |                                                                                     ^
+      619 |         expect.soft(map.detail, `${tag}: sign count in one line`).toBeLessThanOrEqual(1);
+      620 |         await settle('/learn');
+      621 |         const lobby = await page.evaluate(() => {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:618:85
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-ca5b2-once-one-name-weekday-marks-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\platform\ck-student-gate-Part-2-fix-ca5b2-once-one-name-weekday-marks-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-ca5b2-once-one-name-weekday-marks-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\platform\ck-student-gate-Part-2-fix-ca5b2-once-one-name-weekday-marks-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:591:1 › Part 2 fix pass 5: honest hint everywhere, whole sign lines, lesson named once, one name, weekday marks 

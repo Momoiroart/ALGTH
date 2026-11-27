@@ -288,7 +288,8 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
             <Link to={mapLink(classId, activeModule?.id)} className="voyage-caption-link" data-cue="select">
               {t.voyageProgress(
                 islandNumber,
-                activeModule?.title[auth.locale] || activeModule?.title.en || '',
+                // The module once, without the lesson name the card below already says (fix pass 5).
+                questMeta('', activeModule?.title[auth.locale] || activeModule?.title.en || '', next?.title[auth.locale] || ''),
                 nextLessonIndex >= 0 ? nextLessonIndex + 1 : 1,
                 moduleLessons.length
               )}
@@ -323,7 +324,7 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
                 {/* The course is said once, also when the unit's title starts with it (Relief 30 Oct 12:59). */}
                 {/* Part 2 fix pass 3: only real facts here; the step and question counts and the hardest-step chip were the
                     concept's placeholders (the same numbers for every lesson) and are gone. */}
-                {questMeta(course?.title[auth.locale] || course?.slug || '', activeModule?.title[auth.locale] || activeModule?.title.en || '')}
+                {questMeta(course?.title[auth.locale] || course?.slug || '', activeModule?.title[auth.locale] || activeModule?.title.en || '', next.title[auth.locale] || '')}
               </p>
 
               {/* THE ONE FILLED BUTTON ON THE LOBBY SCREEN */}

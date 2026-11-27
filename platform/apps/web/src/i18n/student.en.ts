@@ -7,7 +7,7 @@ export const studentEn = {
   restrictedNotReady: 'We could not get this test ready to mark your answers, so it stays closed for now. Try again in a moment, or go back to your class.',
   restrictedRetry: 'Try again',
   mapControls: 'Map controls', mapMove: 'Move', mapRotate: 'Turn',
-  mapPanHint: 'Drag the map to look around. Press Turn to spin it.',
+  mapPanHint: 'Drag the map to look around.',
   mapRotateHint: 'Drag to spin the map. Press Reset to put it back.',
   mapMoveLeft: 'Move map left', mapMoveRight: 'Move map right', mapMoveUp: 'Move map up', mapMoveDown: 'Move map down',
   voyageOrbit: 'Drag to look around. Choose an island sign to travel.',
