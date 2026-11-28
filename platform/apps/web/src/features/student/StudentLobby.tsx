@@ -306,11 +306,12 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
       <div className="lobby-stage">
         {/* The learner's current island, live: the same authored scene and resident as the course map (Owner 22:59). */}
         {activeModule && <ModuleIslandScene key={`${activeModule.id}:${next?.slug ?? ''}`} activeSlug={next?.slug} posterOnly={!!desertPreview} lessons={moduleLessons} art={desertPreview ?? (next?.slug.startsWith('ck-') ? lessonWaypointArt(next.slug) : undefined) ?? moduleStoryArt(activeModule.id, moduleSlugs)}
-          title={t.moduleStories[moduleNarrativeKey(activeModule.id, moduleSlugs)].title} t={t}/>}
-        <div className="lobby-stage-callout">
+          title={t.moduleStories[moduleNarrativeKey(activeModule.id, moduleSlugs)].title} t={t}
+          overlay={<div className="lobby-stage-callout">
           {auth.student?.world_name && <span className="lobby-world-badge">{auth.student.world_name}</span>}
           <p className="lobby-stage-speech"><FriendArt friend={homeFriend} className="lobby-stage-speaker"/>{friendLines[0] ?? t.friendSpeechDefault}</p>
-        </div>
+        </div>}/>}
+
 
         {/* PRIMARY QUEST CARD (BOTTOM RIGHT FOCUS) */}
         {next ? (
@@ -399,7 +400,8 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
                 {here && activeModule && (
                   <span className="lobby-course-here">
                     <Ship size={18} aria-hidden="true" />
-                    {t.continueAt(activeModule.title[auth.locale] || activeModule.title.en)}
+                    {/* Fix pass 10 (r12 defect 8): the card names the next lesson (บทที่ N / Lesson N), not the module label with a lesson's name. */}
+                    {t.continueAt(next?.title[auth.locale] || next?.title.en || activeModule.title[auth.locale] || activeModule.title.en)}
                   </span>
                 )}
               </Link>

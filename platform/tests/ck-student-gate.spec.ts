@@ -665,7 +665,8 @@ test('Part 2 fix pass 6: tools in the map, phone instruction, wide lobby composi
         return { coverLabel, tools: tools && tools.width ? { inMap: !!stage && tools.top >= stage.top && tools.bottom <= stage.bottom + 1, shown: tools.bottom <= innerHeight } : null,
           hint: !!hr && hr.width > 0 && hr.height > 0 };
       });
-      if (map.tools) { expect.soft(map.tools.inMap, `${tag}: camera tools inside the map`).toBe(true); expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true); }
+      // Fix pass 10 (Impeccable A r12): the tools moved from the chart's corner to the strip right under it; still on the first screen.
+      if (map.tools) expect.soft(map.tools.shown, `${tag}: camera tools on the first screen`).toBe(true);
       expect.soft(map.hint, `${tag}: the "tap a course" instruction line shown`).toBe(true);
       expect.soft(map.coverLabel, `${tag}: camera tools over a grid letter or number`).toBe(false);
       await settle('/learn');
@@ -766,8 +767,9 @@ test('Part 2 fix pass 9: r11 defects 3-9', async ({ page }) => {
         // 5: the greeting is not cut.
         expect.soft(lobby.cut, `${tag}: greeting cut with an ellipsis (defect 5)`).toBe(false);
         // 7: the lesson path is slim; today is named; the day marks are round, not checkboxes.
-        // One row on a wide screen; on a phone the 48 px caption link sits under the 48 px stops (two touch rows).
-        expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(w < 640 ? 120 : 72);
+        // One row on a wide screen. At 768 five 48 px stops (402 px) and the caption (159 px) do not fit one 486 px row, so
+        // tablet and phone keep two touch rows (fix pass 10: a hidden sideways scroll was worse, Impeccable B r12).
+        expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(w <= 900 ? 120 : 72);
         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
@@ -783,6 +785,77 @@ test('Part 2 fix pass 9: r11 defects 3-9', async ({ page }) => {
       await page.setViewportSize({ width: 1440, height: 900 }); await setPrefs(lang, true); await settle('/learn');
       const bg = await page.evaluate(() => { const el = document.querySelector('.lobby-stage .module-story-illustration'); if (!el) return 255; const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d')!; x.fillStyle = getComputedStyle(el).backgroundColor; x.fillRect(0, 0, 1, 1); const [r, g, b] = x.getImageData(0, 0, 1, 1).data; return (r! + g! + b!) / 3; });
       expect.soft(bg, `1440 ${lang} lite light: hero ground lightness (defect 9)`).toBeGreaterThanOrEqual(60);
+    }
+  } finally { learner.remove(); }
+});
+
+// Part 2 fix pass 10 (score-sheet-r12 defects): one check per defect on the real signed-in pages.
+test('Part 2 fix pass 10: r12 defects', async ({ page }) => {
+  test.setTimeout(900_000);
+  // CK_DEFECT=<n> runs one defect's checks alone (fix pass 10: each defect rerun on its own).
+  const only = (n: number) => !process.env.CK_DEFECT || process.env.CK_DEFECT === String(n);
+  const learner = ckLearner(10);
+  const settle = async (path: string) => {
+    await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2800);
+    const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300);
+  };
+  const setPrefs = (lang: 'en' | 'th', lite: boolean) => page.evaluate(([l, on]) => {
+    localStorage.setItem('algorithmics.language', l as string); localStorage.setItem('algth.tour.done', '1');
+    if (on) localStorage.setItem('algth.lite', '1'); else localStorage.removeItem('algth.lite');
+  }, [lang, lite] as const);
+  try {
+    await signIn(page, learner.username, 'en');
+    for (const lite of [false, true]) for (const [w, h] of [[1440, 900], [768, 1024], [390, 844]] as const) for (const lang of ['en', 'th'] as const) {
+      if (lite && w === 768) continue;
+      const tag = `${w} ${lang}${lite ? ' lite' : ''}`;
+      await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, lite); await settle('/learn/courses');
+      const map = await page.evaluate(() => {
+        const stage = document.querySelector('.course-sea-stage'); const sr = stage?.getBoundingClientRect();
+        const frame = stage ? parseFloat(getComputedStyle(stage).borderTopWidth) || parseFloat(getComputedStyle(document.querySelector('.course-sea-flat') ?? stage).borderTopWidth) : 0;
+        const waves = document.querySelectorAll('.course-sea .course-sea-waves path').length;
+        const tools = document.querySelector('.course-sea .course-sea-tools')?.getBoundingClientRect();
+        const toolsOnChart = !!tools && !!sr && tools.width > 0 && tools.top < sr.bottom - 1 && tools.bottom > sr.top;
+        const flatIsle = document.querySelector('.course-sea-flat .course-sea-island')?.getBoundingClientRect();
+        const islets = document.querySelectorAll('.course-sea-flat .course-sea-islet').length;
+        return { frame, waves, toolsOnChart, isle: flatIsle?.width ?? 0, islets, mode: stage?.getAttribute('data-mode') };
+      });
+      // 1: every map mode has the chart's sand frame and drawn waves.
+      if (only(1)) expect.soft(map.frame, `${tag} (${map.mode}): chart sand frame (defect 1)`).toBeGreaterThanOrEqual(4);
+      if (only(1)) expect.soft(map.waves, `${tag} (${map.mode}): chart waves (defect 1)`).toBeGreaterThanOrEqual(6);
+      // 2: the camera tools sit in the strip under the chart, not on it.
+      if (only(2)) expect.soft(map.toolsOnChart, `${tag}: Move/Turn on the chart (defect 2)`).toBe(false);
+      // 3: the 2D chart has small still islets, and its island is large enough to read at 1440.
+      if (only(3)) if (map.mode === 'flat') { expect.soft(map.islets, `${tag}: still islets on the 2D chart (defect 3)`).toBeGreaterThanOrEqual(3); if (w === 1440) expect.soft(map.isle, `${tag}: 2D island size (defect 3)`).toBeGreaterThanOrEqual(150); }
+      await settle('/learn');
+      const lobby = await page.evaluate(() => {
+        const chain = document.querySelector('.voyage-chain'); const cr = chain?.getBoundingClientRect();
+        const stops = [...document.querySelectorAll('.voyage-stop')].map(s => s.getBoundingClientRect());
+        const clipped = !!cr && stops.some(s => s.left < cr.left - 1 || s.right > cr.right + 1);
+        const scrolls = !!chain && chain.scrollWidth > chain.clientWidth + 1;
+        const art = document.querySelector('.lobby-stage .module-story-world')?.getBoundingClientRect();
+        const chip = document.querySelector('.lobby-stage-callout')?.getBoundingClientRect();
+        const chipIn = !!art && !!chip && chip.top >= art.top - 1 && chip.bottom <= art.bottom + 1;
+        const notes = [...document.querySelectorAll('.lobby-tile-note')].map(n => { const r = document.createRange(); r.selectNodeContents(n); return new Set([...r.getClientRects()].filter(x => x.width > 1).map(x => Math.round(x.top))).size; });
+        const spill = [...document.querySelectorAll('.lobby-tile-note')].filter(n => n.scrollWidth > (n.parentElement?.clientWidth ?? 9999) + 1).length;
+        const noteSize = Math.min(...[...document.querySelectorAll('.lobby-tile-note')].map(n => parseFloat(getComputedStyle(n).fontSize)));
+        const cards = (document.querySelector('.lobby-courses') as HTMLElement | null)?.innerText ?? '';
+        const lantern = document.querySelector('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        const mask = lantern ? getComputedStyle(lantern).maskImage || getComputedStyle(lantern).webkitMaskImage : 'none';
+        return { clipped, scrolls, chipIn, notes, spill, noteSize, cards, mask };
+      });
+      // 4: every lesson stop in view, none in a hidden sideways scroll.
+      if (only(4)) expect.soft(lobby.clipped || lobby.scrolls, `${tag}: lesson path stops cut or scrolled away (defect 4)`).toBe(false);
+      // 5: the world chip and the friend's words belong to the picture panel.
+      if (only(5)) expect.soft(lobby.chipIn, `${tag}: chip and bubble inside the art panel (defect 5)`).toBe(true);
+      // 7: each small tile note keeps its one sentence on one line (Thai broke mid-sentence).
+      if (only(7)) if (lang === 'th') expect.soft(Math.max(1, ...lobby.notes), `${tag}: a tile note broken across lines (defect 7)`).toBe(1);
+      if (only(7)) expect.soft(lobby.spill, `${tag}: a tile note running out of its tile (defect 7)`).toBe(0);
+      if (only(7)) expect.soft(lobby.noteSize, `${tag}: tile note text at 14 px or more (defect 7)`).toBeGreaterThanOrEqual(14);
+      // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
+      if (only(8)) expect.soft(lobby.cards, `${tag}: course card lesson naming (defect 8)`).not.toMatch(/ชุดที่ \d+ · |Module \d+ · /);
+      // 9: Lite keeps no dark ring around the lantern (no fade mask on a light panel).
+      if (only(9)) if (lite) expect.soft(lobby.mask, `${tag}: dark ring around the lantern (defect 9)`).toBe('none');
     }
   } finally { learner.remove(); }
 });

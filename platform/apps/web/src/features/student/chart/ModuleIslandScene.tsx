@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { Compass, Pause, Play } from 'lucide-react';
 import type { StudentCopy } from '../../../i18n/student.en';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
@@ -18,8 +18,10 @@ export function lobbyIslandFallback(slugs: string[], activeSlug?: string): { pos
 }
 
 /** The same authored island as the map, framed for meeting its resident. No access state is written here. */
-export function ModuleIslandScene({ lessons, art, title, t, activeSlug, posterOnly = false }: {
+export function ModuleIslandScene({ lessons, art, title, t, activeSlug, posterOnly = false, overlay }: {
   lessons: MapLesson[]; art: string | undefined; title: string; t: StudentCopy; activeSlug?: string; posterOnly?: boolean;
+  /** Fix pass 10 (r12 defect 5): what stands on the picture panel itself (the lobby's world chip and friend's words). */
+  overlay?: ReactNode;
 }) {
   const prefs = useDevicePrefs();
   const host = useRef<HTMLDivElement>(null), runtime = useRef<ChartScene | null>(null);
@@ -59,6 +61,7 @@ export function ModuleIslandScene({ lessons, art, title, t, activeSlug, posterOn
       {art && knightStill && <img className="module-story-backdrop" src={art} alt="" width={1024} height={1024}/>}
       {art ? <img src={art} alt="" width={1200} height={900} fetchPriority="high"/> : <Compass size={100} strokeWidth={1}/>}
     </div>}
+    {overlay}
     {ready && !fallback && <div className="module-story-tools">
       <VoyageCameraControls runtime={runtime} t={t}/>
       <button type="button" className="module-story-pause" onClick={() => setPaused(value => !value)} aria-pressed={paused}>

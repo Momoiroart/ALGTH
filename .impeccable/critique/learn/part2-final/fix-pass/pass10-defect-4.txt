@@ -1,0 +1,117 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:792:1 › Part 2 fix pass 10: r12 defects
+[WebServer] 11:34:58 AM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 11:35:00 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:35:13 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:35:14 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:35:29 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:35:45 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 11:35:45 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+  1) [desktop] › tests\ck-student-gate.spec.ts:792:1 › Part 2 fix pass 10: r12 defects ─────────────
+
+    Error: 1440 en: lesson path stops cut or scrolled away (defect 4)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      843 |       });
+      844 |       // 4: every lesson stop in view, none in a hidden sideways scroll.
+    > 845 |       if (only(4)) expect.soft(lobby.clipped || lobby.scrolls, `${tag}: lesson path stops cut or scrolled away (defect 4)`).toBe(false);
+          |                                                                                                                             ^
+      846 |       // 5: the world chip and the friend's words belong to the picture panel.
+      847 |       if (only(5)) expect.soft(lobby.chipIn, `${tag}: chip and bubble inside the art panel (defect 5)`).toBe(true);
+      848 |       // 7: each small tile note keeps its one sentence on one line (Thai broke mid-sentence).
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:845:125
+
+    Error: 1440 th: lesson path stops cut or scrolled away (defect 4)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      843 |       });
+      844 |       // 4: every lesson stop in view, none in a hidden sideways scroll.
+    > 845 |       if (only(4)) expect.soft(lobby.clipped || lobby.scrolls, `${tag}: lesson path stops cut or scrolled away (defect 4)`).toBe(false);
+          |                                                                                                                             ^
+      846 |       // 5: the world chip and the friend's words belong to the picture panel.
+      847 |       if (only(5)) expect.soft(lobby.chipIn, `${tag}: chip and bubble inside the art panel (defect 5)`).toBe(true);
+      848 |       // 7: each small tile note keeps its one sentence on one line (Thai broke mid-sentence).
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:845:125
+
+    Error: 1440 en lite: lesson path stops cut or scrolled away (defect 4)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      843 |       });
+      844 |       // 4: every lesson stop in view, none in a hidden sideways scroll.
+    > 845 |       if (only(4)) expect.soft(lobby.clipped || lobby.scrolls, `${tag}: lesson path stops cut or scrolled away (defect 4)`).toBe(false);
+          |                                                                                                                             ^
+      846 |       // 5: the world chip and the friend's words belong to the picture panel.
+      847 |       if (only(5)) expect.soft(lobby.chipIn, `${tag}: chip and bubble inside the art panel (defect 5)`).toBe(true);
+      848 |       // 7: each small tile note keeps its one sentence on one line (Thai broke mid-sentence).
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:845:125
+
+    Error: 1440 th lite: lesson path stops cut or scrolled away (defect 4)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      843 |       });
+      844 |       // 4: every lesson stop in view, none in a hidden sideways scroll.
+    > 845 |       if (only(4)) expect.soft(lobby.clipped || lobby.scrolls, `${tag}: lesson path stops cut or scrolled away (defect 4)`).toBe(false);
+          |                                                                                                                             ^
+      846 |       // 5: the world chip and the friend's words belong to the picture panel.
+      847 |       if (only(5)) expect.soft(lobby.chipIn, `${tag}: chip and bubble inside the art panel (defect 5)`).toBe(true);
+      848 |       // 7: each small tile note keeps its one sentence on one line (Thai broke mid-sentence).
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:845:125
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-pass-10-r12-defects-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\platform\ck-student-gate-Part-2-fix-pass-10-r12-defects-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-pass-10-r12-defects-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\platform\ck-student-gate-Part-2-fix-pass-10-r12-defects-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:792:1 › Part 2 fix pass 10: r12 defects ──────────────

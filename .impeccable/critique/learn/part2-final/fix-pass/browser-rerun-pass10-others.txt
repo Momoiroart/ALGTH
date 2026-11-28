@@ -1,0 +1,9 @@
+      Tests  396 passed (396)
+      Tests  19 passed (19)
+whole Knight art on the default =>   1 passed (50.6s)
+Part 2 fix pass 3 =>   1 passed (4.6m)
+Part 2 fix pass 4 =>   1 passed (3.4m)
+Part 2 fix pass 5 =>   1 passed (3.8m)
+Part 2 fix pass 8 =>   1 passed (1.5m)
+
+[exited with code 0]

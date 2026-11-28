@@ -1,0 +1,81 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:793:1 › Part 2 fix pass 10: r12 defects
+[WebServer] 12:17:32 PM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 12:17:33 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 12:17:47 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 12:18:00 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 12:18:01 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 12:18:15 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+  1) [desktop] › tests\ck-student-gate.spec.ts:793:1 › Part 2 fix pass 10: r12 defects ─────────────
+
+    Error: 390 en: a tile note running out of its tile (defect 7)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      851 |       // 7: each small tile note keeps its one sentence on one line (Thai broke mid-sentence).
+      852 |       if (only(7)) if (lang === 'th') expect.soft(Math.max(1, ...lobby.notes), `${tag}: a tile note broken across lines (defect 7)`).toBe(1);
+    > 853 |       if (only(7)) expect.soft(lobby.spill, `${tag}: a tile note running out of its tile (defect 7)`).toBe(0);
+          |                                                                                                       ^
+      854 |       if (only(7)) expect.soft(lobby.noteSize, `${tag}: tile note text at 14 px or more (defect 7)`).toBeGreaterThanOrEqual(14);
+      855 |       // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
+      856 |       if (only(8)) expect.soft(lobby.cards, `${tag}: course card lesson naming (defect 8)`).not.toMatch(/ชุดที่ \d+ · |Module \d+ · /);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:853:103
+
+    Error: 390 en lite: a tile note running out of its tile (defect 7)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 0
+    Received: 1
+
+      851 |       // 7: each small tile note keeps its one sentence on one line (Thai broke mid-sentence).
+      852 |       if (only(7)) if (lang === 'th') expect.soft(Math.max(1, ...lobby.notes), `${tag}: a tile note broken across lines (defect 7)`).toBe(1);
+    > 853 |       if (only(7)) expect.soft(lobby.spill, `${tag}: a tile note running out of its tile (defect 7)`).toBe(0);
+          |                                                                                                       ^
+      854 |       if (only(7)) expect.soft(lobby.noteSize, `${tag}: tile note text at 14 px or more (defect 7)`).toBeGreaterThanOrEqual(14);
+      855 |       // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
+      856 |       if (only(8)) expect.soft(lobby.cards, `${tag}: course card lesson naming (defect 8)`).not.toMatch(/ชุดที่ \d+ · |Module \d+ · /);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:853:103
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-pass-10-r12-defects-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\platform\ck-student-gate-Part-2-fix-pass-10-r12-defects-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-pass-10-r12-defects-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\platform\ck-student-gate-Part-2-fix-pass-10-r12-defects-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:793:1 › Part 2 fix pass 10: r12 defects ──────────────

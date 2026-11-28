@@ -202,12 +202,13 @@ export const studentTh: StudentCopy = {
   hardestStep: (n: number) => `ขั้นที่ยาก: ${n}`,
   thisWeek: 'สัปดาห์นี้',
   // Fix pass 9 (defect 8): a no-break space and nowrap spans keep "เลเวล 2" and a place name on one line.
-  xpToLevel: (xp: number, level: number) => `อีก ${xp} XP ถึงเลเวล ${level}`,
+  // Fix pass 10 (r12 defect 7): short enough for one line on a phone tile ("ถึงเลเวล 2" / "เปิดเกาะสวน" broke mid-sentence).
+  xpToLevel: (xp: number, level: number) => `${xp} XP ถึงเลเวล ${level}`,
   weekDays: ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา'],
   weekDayNames: ['วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์', 'วันอาทิตย์'],
   weekDayState: (day: string, learned: boolean, today: boolean) => `${day}${today ? ' (วันนี้)' : ''}: ${learned ? 'เรียนแล้ว' : 'ยังไม่ได้เรียน'}`,
   learnedDays: (days: number) => (days === 0 ? 'สัปดาห์นี้ยังไม่ได้เรียน' : `เรียนแล้ว ${days} วัน`),
-  worldNext: (xp: number, place: string) => `อีก ${xp} XP เปิด${place}`,
+  worldNext: (xp: number, place: string) => `${xp} XP เปิด${place}`,
   myCourses: 'คอร์สของฉัน',
   unitCount: (units: number) => `${units} หน่วย`,
   lessonsDoneOf: (done: number, total: number) => `เรียนแล้ว ${done} จาก ${total} บทเรียน`,

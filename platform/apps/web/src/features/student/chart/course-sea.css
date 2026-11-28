@@ -87,3 +87,11 @@
 .course-sea .kit-map[data-size=fit] .kit-map-hint { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; white-space: normal; }
 /* Fix pass 9: the live chart's island picture sits above the canvas (and its grid), under the signs and Pong. */
 .course-sea-island-live { z-index: 1; }
+/* Fix pass 10 (r12 defect 1): the live 3D chart has the same sand frame as the 2D chart, and its drawn waves above the canvas. */
+.course-sea-stage[data-chart][data-mode='3d'] { border: 6px solid color-mix(in oklab, var(--island-desert-ink) 35%, var(--island-desert-soft)); border-radius: inherit; box-sizing: border-box; }
+.course-sea-waves-live { z-index: 1; }
+/* Fix pass 10 (r12 defect 2): the hint and the camera tools share the strip under the chart. */
+.course-sea-hint-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; }
+.course-sea-hint-row .course-sea-tools { position: static; }
+.course-sea-islet { position: absolute; z-index: 0; height: auto; transform: translate(-50%, -50%); pointer-events: none; overflow: visible; }
+.course-sea-islet path { fill: var(--island-desert-soft); stroke: var(--island-desert-ink); stroke-width: 1.2; vector-effect: non-scaling-stroke; }

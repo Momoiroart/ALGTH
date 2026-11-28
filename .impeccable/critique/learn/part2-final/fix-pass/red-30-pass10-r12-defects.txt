@@ -1,0 +1,815 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:791:1 › Part 2 fix pass 10: r12 defects
+[WebServer] 10:11:17 AM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 10:11:18 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 10:11:33 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 10:11:48 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 10:11:49 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 10:12:05 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+  1) [desktop] › tests\ck-student-gate.spec.ts:791:1 › Part 2 fix pass 10: r12 defects ─────────────
+
+    Error: 1440 en (3d): chart sand frame (defect 1)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    0
+
+      818 |       });
+      819 |       // 1: every map mode has the chart's sand frame and drawn waves.
+    > 820 |       expect.soft(map.frame, `${tag} (${map.mode}): chart sand frame (defect 1)`).toBeGreaterThanOrEqual(4);
+          |                                                                                   ^
+      821 |       expect.soft(map.waves, `${tag} (${map.mode}): chart waves (defect 1)`).toBeGreaterThanOrEqual(6);
+      822 |       // 2: the camera tools sit in the strip under the chart, not on it.
+      823 |       expect.soft(map.toolsOnChart, `${tag}: Move/Turn on the chart (defect 2)`).toBe(false);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:820:83
+
+    Error: 1440 en (3d): chart waves (defect 1)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 6
+    Received:    0
+
+      819 |       // 1: every map mode has the chart's sand frame and drawn waves.
+      820 |       expect.soft(map.frame, `${tag} (${map.mode}): chart sand frame (defect 1)`).toBeGreaterThanOrEqual(4);
+    > 821 |       expect.soft(map.waves, `${tag} (${map.mode}): chart waves (defect 1)`).toBeGreaterThanOrEqual(6);
+          |                                                                              ^
+      822 |       // 2: the camera tools sit in the strip under the chart, not on it.
+      823 |       expect.soft(map.toolsOnChart, `${tag}: Move/Turn on the chart (defect 2)`).toBe(false);
+      824 |       // 3: the 2D chart has small still islets, and its island is large enough to read at 1440.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:821:78
+
+    Error: 1440 en: Move/Turn on the chart (defect 2)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      821 |       expect.soft(map.waves, `${tag} (${map.mode}): chart waves (defect 1)`).toBeGreaterThanOrEqual(6);
+      822 |       // 2: the camera tools sit in the strip under the chart, not on it.
+    > 823 |       expect.soft(map.toolsOnChart, `${tag}: Move/Turn on the chart (defect 2)`).toBe(false);
+          |                                                                                  ^
+      824 |       // 3: the 2D chart has small still islets, and its island is large enough to read at 1440.
+      825 |       if (map.mode === 'flat') { expect.soft(map.islets, `${tag}: still islets on the 2D chart (defect 3)`).toBeGreaterThanOrEqual(3); if (w === 1440) expect.soft(map.isle, `${tag}: 2D island size (defect 3)`).toBeGreaterThanOrEqual(150); }
+      826 |       await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:823:82
+
+    Error: 1440 en: lesson path stops cut or scrolled away (defect 4)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      840 |       });
+      841 |       // 4: every lesson stop in view, none in a hidden sideways scroll.
+    > 842 |       expect.soft(lobby.clipped || lobby.scrolls, `${tag}: lesson path stops cut or scrolled away (defect 4)`).toBe(false);
+          |                                                                                                                ^
+      843 |       // 5: the world chip and the friend's words belong to the picture panel.
+      844 |       expect.soft(lobby.chipIn, `${tag}: chip and bubble inside the art panel (defect 5)`).toBe(true);
+      845 |       // 7: each small tile note keeps its one sentence on one line (Thai broke mid-sentence).
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:842:112
+
+    Error: 1440 en: course card lesson naming (defect 8)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /ชุดที่ \d+ · |Module \d+ · /
+    Received string:      "My courses
+    Coding Knight
+    3 units · 0 of 12 lessons done
+    Continue: Module 1 · Light the camp"
+
+      846 |       if (lang === 'th') expect.soft(Math.max(1, ...lobby.notes), `${tag}: a tile note broken across lines (defect 7)`).toBe(1);
+      847 |       // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
+    > 848 |       expect.soft(lobby.cards, `${tag}: course card lesson naming (defect 8)`).not.toMatch(/ชุดที่ \d+ · |Module \d+ · /);
+          |                                                                                    ^
+      849 |       // 9: Lite keeps no dark ring around the lantern (no fade mask on a light panel).
+      850 |       if (lite) expect.soft(lobby.mask, `${tag}: dark ring around the lantern (defect 9)`).toBe('none');
+      851 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:848:84
+
+    Error: 1440 th (3d): chart sand frame (defect 1)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    0
+
+      818 |       });
+      819 |       // 1: every map mode has the chart's sand frame and drawn waves.
+    > 820 |       expect.soft(map.frame, `${tag} (${map.mode}): chart sand frame (defect 1)`).toBeGreaterThanOrEqual(4);
+          |                                                                                   ^
+      821 |       expect.soft(map.waves, `${tag} (${map.mode}): chart waves (defect 1)`).toBeGreaterThanOrEqual(6);
+      822 |       // 2: the camera tools sit in the strip under the chart, not on it.
+      823 |       expect.soft(map.toolsOnChart, `${tag}: Move/Turn on the chart (defect 2)`).toBe(false);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:820:83
+
+    Error: 1440 th (3d): chart waves (defect 1)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 6
+    Received:    0
+
+      819 |       // 1: every map mode has the chart's sand frame and drawn waves.
+      820 |       expect.soft(map.frame, `${tag} (${map.mode}): chart sand frame (defect 1)`).toBeGreaterThanOrEqual(4);
+    > 821 |       expect.soft(map.waves, `${tag} (${map.mode}): chart waves (defect 1)`).toBeGreaterThanOrEqual(6);
+          |                                                                              ^
+      822 |       // 2: the camera tools sit in the strip under the chart, not on it.
+      823 |       expect.soft(map.toolsOnChart, `${tag}: Move/Turn on the chart (defect 2)`).toBe(false);
+      824 |       // 3: the 2D chart has small still islets, and its island is large enough to read at 1440.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:821:78
+
+    Error: 1440 th: Move/Turn on the chart (defect 2)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      821 |       expect.soft(map.waves, `${tag} (${map.mode}): chart waves (defect 1)`).toBeGreaterThanOrEqual(6);
+      822 |       // 2: the camera tools sit in the strip under the chart, not on it.
+    > 823 |       expect.soft(map.toolsOnChart, `${tag}: Move/Turn on the chart (defect 2)`).toBe(false);
+          |                                                                                  ^
+      824 |       // 3: the 2D chart has small still islets, and its island is large enough to read at 1440.
+      825 |       if (map.mode === 'flat') { expect.soft(map.islets, `${tag}: still islets on the 2D chart (defect 3)`).toBeGreaterThanOrEqual(3); if (w === 1440) expect.soft(map.isle, `${tag}: 2D island size (defect 3)`).toBeGreaterThanOrEqual(150); }
+      826 |       await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:823:82
+
+    Error: 1440 th: lesson path stops cut or scrolled away (defect 4)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      840 |       });
+      841 |       // 4: every lesson stop in view, none in a hidden sideways scroll.
+    > 842 |       expect.soft(lobby.clipped || lobby.scrolls, `${tag}: lesson path stops cut or scrolled away (defect 4)`).toBe(false);
+          |                                                                                                                ^
+      843 |       // 5: the world chip and the friend's words belong to the picture panel.
+      844 |       expect.soft(lobby.chipIn, `${tag}: chip and bubble inside the art panel (defect 5)`).toBe(true);
+      845 |       // 7: each small tile note keeps its one sentence on one line (Thai broke mid-sentence).
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:842:112
+
+    Error: 1440 th: course card lesson naming (defect 8)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /ชุดที่ \d+ · |Module \d+ · /
+    Received string:      "คอร์สของฉัน
+    อัศวินนักโค้ด
+    3 หน่วย · เรียนแล้ว 0 จาก 12 บทเรียน
+    เรียนต่อ: ชุดที่ 1 · จุดไฟให้แคมป์"
+
+      846 |       if (lang === 'th') expect.soft(Math.max(1, ...lobby.notes), `${tag}: a tile note broken across lines (defect 7)`).toBe(1);
+      847 |       // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
+    > 848 |       expect.soft(lobby.cards, `${tag}: course card lesson naming (defect 8)`).not.toMatch(/ชุดที่ \d+ · |Module \d+ · /);
+          |                                                                                    ^
+      849 |       // 9: Lite keeps no dark ring around the lantern (no fade mask on a light panel).
+      850 |       if (lite) expect.soft(lobby.mask, `${tag}: dark ring around the lantern (defect 9)`).toBe('none');
+      851 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:848:84
+
+    Error: 768 en (3d): chart sand frame (defect 1)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    0
+
+      818 |       });
+      819 |       // 1: every map mode has the chart's sand frame and drawn waves.
+    > 820 |       expect.soft(map.frame, `${tag} (${map.mode}): chart sand frame (defect 1)`).toBeGreaterThanOrEqual(4);
+          |                                                                                   ^
+      821 |       expect.soft(map.waves, `${tag} (${map.mode}): chart waves (defect 1)`).toBeGreaterThanOrEqual(6);
+      822 |       // 2: the camera tools sit in the strip under the chart, not on it.
+      823 |       expect.soft(map.toolsOnChart, `${tag}: Move/Turn on the chart (defect 2)`).toBe(false);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:820:83
+
+    Error: 768 en (3d): chart waves (defect 1)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 6
+    Received:    0
+
+      819 |       // 1: every map mode has the chart's sand frame and drawn waves.
+      820 |       expect.soft(map.frame, `${tag} (${map.mode}): chart sand frame (defect 1)`).toBeGreaterThanOrEqual(4);
+    > 821 |       expect.soft(map.waves, `${tag} (${map.mode}): chart waves (defect 1)`).toBeGreaterThanOrEqual(6);
+          |                                                                              ^
+      822 |       // 2: the camera tools sit in the strip under the chart, not on it.
+      823 |       expect.soft(map.toolsOnChart, `${tag}: Move/Turn on the chart (defect 2)`).toBe(false);
+      824 |       // 3: the 2D chart has small still islets, and its island is large enough to read at 1440.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:821:78
+
+    Error: 768 en: Move/Turn on the chart (defect 2)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      821 |       expect.soft(map.waves, `${tag} (${map.mode}): chart waves (defect 1)`).toBeGreaterThanOrEqual(6);
+      822 |       // 2: the camera tools sit in the strip under the chart, not on it.
+    > 823 |       expect.soft(map.toolsOnChart, `${tag}: Move/Turn on the chart (defect 2)`).toBe(false);
+          |                                                                                  ^
+      824 |       // 3: the 2D chart has small still islets, and its island is large enough to read at 1440.
+      825 |       if (map.mode === 'flat') { expect.soft(map.islets, `${tag}: still islets on the 2D chart (defect 3)`).toBeGreaterThanOrEqual(3); if (w === 1440) expect.soft(map.isle, `${tag}: 2D island size (defect 3)`).toBeGreaterThanOrEqual(150); }
+      826 |       await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:823:82
+
+    Error: 768 en: lesson path stops cut or scrolled away (defect 4)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      840 |       });
+      841 |       // 4: every lesson stop in view, none in a hidden sideways scroll.
+    > 842 |       expect.soft(lobby.clipped || lobby.scrolls, `${tag}: lesson path stops cut or scrolled away (defect 4)`).toBe(false);
+          |                                                                                                                ^
+      843 |       // 5: the world chip and the friend's words belong to the picture panel.
+      844 |       expect.soft(lobby.chipIn, `${tag}: chip and bubble inside the art panel (defect 5)`).toBe(true);
+      845 |       // 7: each small tile note keeps its one sentence on one line (Thai broke mid-sentence).
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:842:112
+
+    Error: 768 en: chip and bubble inside the art panel (defect 5)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      842 |       expect.soft(lobby.clipped || lobby.scrolls, `${tag}: lesson path stops cut or scrolled away (defect 4)`).toBe(false);
+      843 |       // 5: the world chip and the friend's words belong to the picture panel.
+    > 844 |       expect.soft(lobby.chipIn, `${tag}: chip and bubble inside the art panel (defect 5)`).toBe(true);
+          |                                                                                            ^
+      845 |       // 7: each small tile note keeps its one sentence on one line (Thai broke mid-sentence).
+      846 |       if (lang === 'th') expect.soft(Math.max(1, ...lobby.notes), `${tag}: a tile note broken across lines (defect 7)`).toBe(1);
+      847 |       // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:844:92
+
+    Error: 768 en: course card lesson naming (defect 8)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /ชุดที่ \d+ · |Module \d+ · /
+    Received string:      "My courses
+    Coding Knight
+    3 units · 0 of 12 lessons done
+    Continue: Module 1 · Light the camp"
+
+      846 |       if (lang === 'th') expect.soft(Math.max(1, ...lobby.notes), `${tag}: a tile note broken across lines (defect 7)`).toBe(1);
+      847 |       // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
+    > 848 |       expect.soft(lobby.cards, `${tag}: course card lesson naming (defect 8)`).not.toMatch(/ชุดที่ \d+ · |Module \d+ · /);
+          |                                                                                    ^
+      849 |       // 9: Lite keeps no dark ring around the lantern (no fade mask on a light panel).
+      850 |       if (lite) expect.soft(lobby.mask, `${tag}: dark ring around the lantern (defect 9)`).toBe('none');
+      851 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:848:84
+
+    Error: 768 th (3d): chart sand frame (defect 1)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    0
+
+      818 |       });
+      819 |       // 1: every map mode has the chart's sand frame and drawn waves.
+    > 820 |       expect.soft(map.frame, `${tag} (${map.mode}): chart sand frame (defect 1)`).toBeGreaterThanOrEqual(4);
+          |                                                                                   ^
+      821 |       expect.soft(map.waves, `${tag} (${map.mode}): chart waves (defect 1)`).toBeGreaterThanOrEqual(6);
+      822 |       // 2: the camera tools sit in the strip under the chart, not on it.
+      823 |       expect.soft(map.toolsOnChart, `${tag}: Move/Turn on the chart (defect 2)`).toBe(false);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:820:83
+
+    Error: 768 th (3d): chart waves (defect 1)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 6
+    Received:    0
+
+      819 |       // 1: every map mode has the chart's sand frame and drawn waves.
+      820 |       expect.soft(map.frame, `${tag} (${map.mode}): chart sand frame (defect 1)`).toBeGreaterThanOrEqual(4);
+    > 821 |       expect.soft(map.waves, `${tag} (${map.mode}): chart waves (defect 1)`).toBeGreaterThanOrEqual(6);
+          |                                                                              ^
+      822 |       // 2: the camera tools sit in the strip under the chart, not on it.
+      823 |       expect.soft(map.toolsOnChart, `${tag}: Move/Turn on the chart (defect 2)`).toBe(false);
+      824 |       // 3: the 2D chart has small still islets, and its island is large enough to read at 1440.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:821:78
+
+    Error: 768 th: Move/Turn on the chart (defect 2)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      821 |       expect.soft(map.waves, `${tag} (${map.mode}): chart waves (defect 1)`).toBeGreaterThanOrEqual(6);
+      822 |       // 2: the camera tools sit in the strip under the chart, not on it.
+    > 823 |       expect.soft(map.toolsOnChart, `${tag}: Move/Turn on the chart (defect 2)`).toBe(false);
+          |                                                                                  ^
+      824 |       // 3: the 2D chart has small still islets, and its island is large enough to read at 1440.
+      825 |       if (map.mode === 'flat') { expect.soft(map.islets, `${tag}: still islets on the 2D chart (defect 3)`).toBeGreaterThanOrEqual(3); if (w === 1440) expect.soft(map.isle, `${tag}: 2D island size (defect 3)`).toBeGreaterThanOrEqual(150); }
+      826 |       await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:823:82
+
+    Error: 768 th: lesson path stops cut or scrolled away (defect 4)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      840 |       });
+      841 |       // 4: every lesson stop in view, none in a hidden sideways scroll.
+    > 842 |       expect.soft(lobby.clipped || lobby.scrolls, `${tag}: lesson path stops cut or scrolled away (defect 4)`).toBe(false);
+          |                                                                                                                ^
+      843 |       // 5: the world chip and the friend's words belong to the picture panel.
+      844 |       expect.soft(lobby.chipIn, `${tag}: chip and bubble inside the art panel (defect 5)`).toBe(true);
+      845 |       // 7: each small tile note keeps its one sentence on one line (Thai broke mid-sentence).
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:842:112
+
+    Error: 768 th: chip and bubble inside the art panel (defect 5)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      842 |       expect.soft(lobby.clipped || lobby.scrolls, `${tag}: lesson path stops cut or scrolled away (defect 4)`).toBe(false);
+      843 |       // 5: the world chip and the friend's words belong to the picture panel.
+    > 844 |       expect.soft(lobby.chipIn, `${tag}: chip and bubble inside the art panel (defect 5)`).toBe(true);
+          |                                                                                            ^
+      845 |       // 7: each small tile note keeps its one sentence on one line (Thai broke mid-sentence).
+      846 |       if (lang === 'th') expect.soft(Math.max(1, ...lobby.notes), `${tag}: a tile note broken across lines (defect 7)`).toBe(1);
+      847 |       // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:844:92
+
+    Error: 768 th: course card lesson naming (defect 8)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /ชุดที่ \d+ · |Module \d+ · /
+    Received string:      "คอร์สของฉัน
+    อัศวินนักโค้ด
+    3 หน่วย · เรียนแล้ว 0 จาก 12 บทเรียน
+    เรียนต่อ: ชุดที่ 1 · จุดไฟให้แคมป์"
+
+      846 |       if (lang === 'th') expect.soft(Math.max(1, ...lobby.notes), `${tag}: a tile note broken across lines (defect 7)`).toBe(1);
+      847 |       // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
+    > 848 |       expect.soft(lobby.cards, `${tag}: course card lesson naming (defect 8)`).not.toMatch(/ชุดที่ \d+ · |Module \d+ · /);
+          |                                                                                    ^
+      849 |       // 9: Lite keeps no dark ring around the lantern (no fade mask on a light panel).
+      850 |       if (lite) expect.soft(lobby.mask, `${tag}: dark ring around the lantern (defect 9)`).toBe('none');
+      851 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:848:84
+
+    Error: 390 en: still islets on the 2D chart (defect 3)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    0
+
+      823 |       expect.soft(map.toolsOnChart, `${tag}: Move/Turn on the chart (defect 2)`).toBe(false);
+      824 |       // 3: the 2D chart has small still islets, and its island is large enough to read at 1440.
+    > 825 |       if (map.mode === 'flat') { expect.soft(map.islets, `${tag}: still islets on the 2D chart (defect 3)`).toBeGreaterThanOrEqual(3); if (w === 1440) expect.soft(map.isle, `${tag}: 2D island size (defect 3)`).toBeGreaterThanOrEqual(150); }
+          |                                                                                                             ^
+      826 |       await settle('/learn');
+      827 |       const lobby = await page.evaluate(() => {
+      828 |         const chain = document.querySelector('.voyage-chain'); const cr = chain?.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:825:109
+
+    Error: 390 en: chip and bubble inside the art panel (defect 5)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      842 |       expect.soft(lobby.clipped || lobby.scrolls, `${tag}: lesson path stops cut or scrolled away (defect 4)`).toBe(false);
+      843 |       // 5: the world chip and the friend's words belong to the picture panel.
+    > 844 |       expect.soft(lobby.chipIn, `${tag}: chip and bubble inside the art panel (defect 5)`).toBe(true);
+          |                                                                                            ^
+      845 |       // 7: each small tile note keeps its one sentence on one line (Thai broke mid-sentence).
+      846 |       if (lang === 'th') expect.soft(Math.max(1, ...lobby.notes), `${tag}: a tile note broken across lines (defect 7)`).toBe(1);
+      847 |       // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:844:92
+
+    Error: 390 en: course card lesson naming (defect 8)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /ชุดที่ \d+ · |Module \d+ · /
+    Received string:      "My courses
+    Coding Knight
+    3 units · 0 of 12 lessons done
+    Continue: Module 1 · Light the camp"
+
+      846 |       if (lang === 'th') expect.soft(Math.max(1, ...lobby.notes), `${tag}: a tile note broken across lines (defect 7)`).toBe(1);
+      847 |       // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
+    > 848 |       expect.soft(lobby.cards, `${tag}: course card lesson naming (defect 8)`).not.toMatch(/ชุดที่ \d+ · |Module \d+ · /);
+          |                                                                                    ^
+      849 |       // 9: Lite keeps no dark ring around the lantern (no fade mask on a light panel).
+      850 |       if (lite) expect.soft(lobby.mask, `${tag}: dark ring around the lantern (defect 9)`).toBe('none');
+      851 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:848:84
+
+    Error: 390 th: still islets on the 2D chart (defect 3)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    0
+
+      823 |       expect.soft(map.toolsOnChart, `${tag}: Move/Turn on the chart (defect 2)`).toBe(false);
+      824 |       // 3: the 2D chart has small still islets, and its island is large enough to read at 1440.
+    > 825 |       if (map.mode === 'flat') { expect.soft(map.islets, `${tag}: still islets on the 2D chart (defect 3)`).toBeGreaterThanOrEqual(3); if (w === 1440) expect.soft(map.isle, `${tag}: 2D island size (defect 3)`).toBeGreaterThanOrEqual(150); }
+          |                                                                                                             ^
+      826 |       await settle('/learn');
+      827 |       const lobby = await page.evaluate(() => {
+      828 |         const chain = document.querySelector('.voyage-chain'); const cr = chain?.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:825:109
+
+    Error: 390 th: chip and bubble inside the art panel (defect 5)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      842 |       expect.soft(lobby.clipped || lobby.scrolls, `${tag}: lesson path stops cut or scrolled away (defect 4)`).toBe(false);
+      843 |       // 5: the world chip and the friend's words belong to the picture panel.
+    > 844 |       expect.soft(lobby.chipIn, `${tag}: chip and bubble inside the art panel (defect 5)`).toBe(true);
+          |                                                                                            ^
+      845 |       // 7: each small tile note keeps its one sentence on one line (Thai broke mid-sentence).
+      846 |       if (lang === 'th') expect.soft(Math.max(1, ...lobby.notes), `${tag}: a tile note broken across lines (defect 7)`).toBe(1);
+      847 |       // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:844:92
+
+    Error: 390 th: a tile note broken across lines (defect 7)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      844 |       expect.soft(lobby.chipIn, `${tag}: chip and bubble inside the art panel (defect 5)`).toBe(true);
+      845 |       // 7: each small tile note keeps its one sentence on one line (Thai broke mid-sentence).
+    > 846 |       if (lang === 'th') expect.soft(Math.max(1, ...lobby.notes), `${tag}: a tile note broken across lines (defect 7)`).toBe(1);
+          |                                                                                                                         ^
+      847 |       // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
+      848 |       expect.soft(lobby.cards, `${tag}: course card lesson naming (defect 8)`).not.toMatch(/ชุดที่ \d+ · |Module \d+ · /);
+      849 |       // 9: Lite keeps no dark ring around the lantern (no fade mask on a light panel).
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:846:121
+
+    Error: 390 th: course card lesson naming (defect 8)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /ชุดที่ \d+ · |Module \d+ · /
+    Received string:      "คอร์สของฉัน
+    อัศวินนักโค้ด
+    3 หน่วย · เรียนแล้ว 0 จาก 12 บทเรียน
+    เรียนต่อ: ชุดที่ 1 · จุดไฟให้แคมป์"
+
+      846 |       if (lang === 'th') expect.soft(Math.max(1, ...lobby.notes), `${tag}: a tile note broken across lines (defect 7)`).toBe(1);
+      847 |       // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
+    > 848 |       expect.soft(lobby.cards, `${tag}: course card lesson naming (defect 8)`).not.toMatch(/ชุดที่ \d+ · |Module \d+ · /);
+          |                                                                                    ^
+      849 |       // 9: Lite keeps no dark ring around the lantern (no fade mask on a light panel).
+      850 |       if (lite) expect.soft(lobby.mask, `${tag}: dark ring around the lantern (defect 9)`).toBe('none');
+      851 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:848:84
+
+    Error: 1440 en lite: still islets on the 2D chart (defect 3)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    0
+
+      823 |       expect.soft(map.toolsOnChart, `${tag}: Move/Turn on the chart (defect 2)`).toBe(false);
+      824 |       // 3: the 2D chart has small still islets, and its island is large enough to read at 1440.
+    > 825 |       if (map.mode === 'flat') { expect.soft(map.islets, `${tag}: still islets on the 2D chart (defect 3)`).toBeGreaterThanOrEqual(3); if (w === 1440) expect.soft(map.isle, `${tag}: 2D island size (defect 3)`).toBeGreaterThanOrEqual(150); }
+          |                                                                                                             ^
+      826 |       await settle('/learn');
+      827 |       const lobby = await page.evaluate(() => {
+      828 |         const chain = document.querySelector('.voyage-chain'); const cr = chain?.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:825:109
+
+    Error: 1440 en lite: lesson path stops cut or scrolled away (defect 4)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      840 |       });
+      841 |       // 4: every lesson stop in view, none in a hidden sideways scroll.
+    > 842 |       expect.soft(lobby.clipped || lobby.scrolls, `${tag}: lesson path stops cut or scrolled away (defect 4)`).toBe(false);
+          |                                                                                                                ^
+      843 |       // 5: the world chip and the friend's words belong to the picture panel.
+      844 |       expect.soft(lobby.chipIn, `${tag}: chip and bubble inside the art panel (defect 5)`).toBe(true);
+      845 |       // 7: each small tile note keeps its one sentence on one line (Thai broke mid-sentence).
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:842:112
+
+    Error: 1440 en lite: course card lesson naming (defect 8)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /ชุดที่ \d+ · |Module \d+ · /
+    Received string:      "My courses
+    Coding Knight
+    3 units · 0 of 12 lessons done
+    Continue: Module 1 · Light the camp"
+
+      846 |       if (lang === 'th') expect.soft(Math.max(1, ...lobby.notes), `${tag}: a tile note broken across lines (defect 7)`).toBe(1);
+      847 |       // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
+    > 848 |       expect.soft(lobby.cards, `${tag}: course card lesson naming (defect 8)`).not.toMatch(/ชุดที่ \d+ · |Module \d+ · /);
+          |                                                                                    ^
+      849 |       // 9: Lite keeps no dark ring around the lantern (no fade mask on a light panel).
+      850 |       if (lite) expect.soft(lobby.mask, `${tag}: dark ring around the lantern (defect 9)`).toBe('none');
+      851 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:848:84
+
+    Error: 1440 en lite: dark ring around the lantern (defect 9)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "none"
+    Received: "radial-gradient(closest-side, rgb(0, 0, 0) 78%, rgba(0, 0, 0, 0) 100%)"
+
+      848 |       expect.soft(lobby.cards, `${tag}: course card lesson naming (defect 8)`).not.toMatch(/ชุดที่ \d+ · |Module \d+ · /);
+      849 |       // 9: Lite keeps no dark ring around the lantern (no fade mask on a light panel).
+    > 850 |       if (lite) expect.soft(lobby.mask, `${tag}: dark ring around the lantern (defect 9)`).toBe('none');
+          |                                                                                            ^
+      851 |     }
+      852 |   } finally { learner.remove(); }
+      853 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:850:92
+
+    Error: 1440 th lite: still islets on the 2D chart (defect 3)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    0
+
+      823 |       expect.soft(map.toolsOnChart, `${tag}: Move/Turn on the chart (defect 2)`).toBe(false);
+      824 |       // 3: the 2D chart has small still islets, and its island is large enough to read at 1440.
+    > 825 |       if (map.mode === 'flat') { expect.soft(map.islets, `${tag}: still islets on the 2D chart (defect 3)`).toBeGreaterThanOrEqual(3); if (w === 1440) expect.soft(map.isle, `${tag}: 2D island size (defect 3)`).toBeGreaterThanOrEqual(150); }
+          |                                                                                                             ^
+      826 |       await settle('/learn');
+      827 |       const lobby = await page.evaluate(() => {
+      828 |         const chain = document.querySelector('.voyage-chain'); const cr = chain?.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:825:109
+
+    Error: 1440 th lite: lesson path stops cut or scrolled away (defect 4)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      840 |       });
+      841 |       // 4: every lesson stop in view, none in a hidden sideways scroll.
+    > 842 |       expect.soft(lobby.clipped || lobby.scrolls, `${tag}: lesson path stops cut or scrolled away (defect 4)`).toBe(false);
+          |                                                                                                                ^
+      843 |       // 5: the world chip and the friend's words belong to the picture panel.
+      844 |       expect.soft(lobby.chipIn, `${tag}: chip and bubble inside the art panel (defect 5)`).toBe(true);
+      845 |       // 7: each small tile note keeps its one sentence on one line (Thai broke mid-sentence).
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:842:112
+
+    Error: 1440 th lite: course card lesson naming (defect 8)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /ชุดที่ \d+ · |Module \d+ · /
+    Received string:      "คอร์สของฉัน
+    อัศวินนักโค้ด
+    3 หน่วย · เรียนแล้ว 0 จาก 12 บทเรียน
+    เรียนต่อ: ชุดที่ 1 · จุดไฟให้แคมป์"
+
+      846 |       if (lang === 'th') expect.soft(Math.max(1, ...lobby.notes), `${tag}: a tile note broken across lines (defect 7)`).toBe(1);
+      847 |       // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
+    > 848 |       expect.soft(lobby.cards, `${tag}: course card lesson naming (defect 8)`).not.toMatch(/ชุดที่ \d+ · |Module \d+ · /);
+          |                                                                                    ^
+      849 |       // 9: Lite keeps no dark ring around the lantern (no fade mask on a light panel).
+      850 |       if (lite) expect.soft(lobby.mask, `${tag}: dark ring around the lantern (defect 9)`).toBe('none');
+      851 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:848:84
+
+    Error: 1440 th lite: dark ring around the lantern (defect 9)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "none"
+    Received: "radial-gradient(closest-side, rgb(0, 0, 0) 78%, rgba(0, 0, 0, 0) 100%)"
+
+      848 |       expect.soft(lobby.cards, `${tag}: course card lesson naming (defect 8)`).not.toMatch(/ชุดที่ \d+ · |Module \d+ · /);
+      849 |       // 9: Lite keeps no dark ring around the lantern (no fade mask on a light panel).
+    > 850 |       if (lite) expect.soft(lobby.mask, `${tag}: dark ring around the lantern (defect 9)`).toBe('none');
+          |                                                                                            ^
+      851 |     }
+      852 |   } finally { learner.remove(); }
+      853 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:850:92
+
+    Error: 390 en lite: still islets on the 2D chart (defect 3)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    0
+
+      823 |       expect.soft(map.toolsOnChart, `${tag}: Move/Turn on the chart (defect 2)`).toBe(false);
+      824 |       // 3: the 2D chart has small still islets, and its island is large enough to read at 1440.
+    > 825 |       if (map.mode === 'flat') { expect.soft(map.islets, `${tag}: still islets on the 2D chart (defect 3)`).toBeGreaterThanOrEqual(3); if (w === 1440) expect.soft(map.isle, `${tag}: 2D island size (defect 3)`).toBeGreaterThanOrEqual(150); }
+          |                                                                                                             ^
+      826 |       await settle('/learn');
+      827 |       const lobby = await page.evaluate(() => {
+      828 |         const chain = document.querySelector('.voyage-chain'); const cr = chain?.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:825:109
+
+    Error: 390 en lite: chip and bubble inside the art panel (defect 5)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      842 |       expect.soft(lobby.clipped || lobby.scrolls, `${tag}: lesson path stops cut or scrolled away (defect 4)`).toBe(false);
+      843 |       // 5: the world chip and the friend's words belong to the picture panel.
+    > 844 |       expect.soft(lobby.chipIn, `${tag}: chip and bubble inside the art panel (defect 5)`).toBe(true);
+          |                                                                                            ^
+      845 |       // 7: each small tile note keeps its one sentence on one line (Thai broke mid-sentence).
+      846 |       if (lang === 'th') expect.soft(Math.max(1, ...lobby.notes), `${tag}: a tile note broken across lines (defect 7)`).toBe(1);
+      847 |       // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:844:92
+
+    Error: 390 en lite: course card lesson naming (defect 8)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /ชุดที่ \d+ · |Module \d+ · /
+    Received string:      "My courses
+    Coding Knight
+    3 units · 0 of 12 lessons done
+    Continue: Module 1 · Light the camp"
+
+      846 |       if (lang === 'th') expect.soft(Math.max(1, ...lobby.notes), `${tag}: a tile note broken across lines (defect 7)`).toBe(1);
+      847 |       // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
+    > 848 |       expect.soft(lobby.cards, `${tag}: course card lesson naming (defect 8)`).not.toMatch(/ชุดที่ \d+ · |Module \d+ · /);
+          |                                                                                    ^
+      849 |       // 9: Lite keeps no dark ring around the lantern (no fade mask on a light panel).
+      850 |       if (lite) expect.soft(lobby.mask, `${tag}: dark ring around the lantern (defect 9)`).toBe('none');
+      851 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:848:84
+
+    Error: 390 en lite: dark ring around the lantern (defect 9)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "none"
+    Received: "radial-gradient(closest-side, rgb(0, 0, 0) 78%, rgba(0, 0, 0, 0) 100%)"
+
+      848 |       expect.soft(lobby.cards, `${tag}: course card lesson naming (defect 8)`).not.toMatch(/ชุดที่ \d+ · |Module \d+ · /);
+      849 |       // 9: Lite keeps no dark ring around the lantern (no fade mask on a light panel).
+    > 850 |       if (lite) expect.soft(lobby.mask, `${tag}: dark ring around the lantern (defect 9)`).toBe('none');
+          |                                                                                            ^
+      851 |     }
+      852 |   } finally { learner.remove(); }
+      853 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:850:92
+
+    Error: 390 th lite: still islets on the 2D chart (defect 3)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    0
+
+      823 |       expect.soft(map.toolsOnChart, `${tag}: Move/Turn on the chart (defect 2)`).toBe(false);
+      824 |       // 3: the 2D chart has small still islets, and its island is large enough to read at 1440.
+    > 825 |       if (map.mode === 'flat') { expect.soft(map.islets, `${tag}: still islets on the 2D chart (defect 3)`).toBeGreaterThanOrEqual(3); if (w === 1440) expect.soft(map.isle, `${tag}: 2D island size (defect 3)`).toBeGreaterThanOrEqual(150); }
+          |                                                                                                             ^
+      826 |       await settle('/learn');
+      827 |       const lobby = await page.evaluate(() => {
+      828 |         const chain = document.querySelector('.voyage-chain'); const cr = chain?.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:825:109
+
+    Error: 390 th lite: chip and bubble inside the art panel (defect 5)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      842 |       expect.soft(lobby.clipped || lobby.scrolls, `${tag}: lesson path stops cut or scrolled away (defect 4)`).toBe(false);
+      843 |       // 5: the world chip and the friend's words belong to the picture panel.
+    > 844 |       expect.soft(lobby.chipIn, `${tag}: chip and bubble inside the art panel (defect 5)`).toBe(true);
+          |                                                                                            ^
+      845 |       // 7: each small tile note keeps its one sentence on one line (Thai broke mid-sentence).
+      846 |       if (lang === 'th') expect.soft(Math.max(1, ...lobby.notes), `${tag}: a tile note broken across lines (defect 7)`).toBe(1);
+      847 |       // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:844:92
+
+    Error: 390 th lite: a tile note broken across lines (defect 7)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      844 |       expect.soft(lobby.chipIn, `${tag}: chip and bubble inside the art panel (defect 5)`).toBe(true);
+      845 |       // 7: each small tile note keeps its one sentence on one line (Thai broke mid-sentence).
+    > 846 |       if (lang === 'th') expect.soft(Math.max(1, ...lobby.notes), `${tag}: a tile note broken across lines (defect 7)`).toBe(1);
+          |                                                                                                                         ^
+      847 |       // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
+      848 |       expect.soft(lobby.cards, `${tag}: course card lesson naming (defect 8)`).not.toMatch(/ชุดที่ \d+ · |Module \d+ · /);
+      849 |       // 9: Lite keeps no dark ring around the lantern (no fade mask on a light panel).
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:846:121
+
+    Error: 390 th lite: course card lesson naming (defect 8)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /ชุดที่ \d+ · |Module \d+ · /
+    Received string:      "คอร์สของฉัน
+    อัศวินนักโค้ด
+    3 หน่วย · เรียนแล้ว 0 จาก 12 บทเรียน
+    เรียนต่อ: ชุดที่ 1 · จุดไฟให้แคมป์"
+
+      846 |       if (lang === 'th') expect.soft(Math.max(1, ...lobby.notes), `${tag}: a tile note broken across lines (defect 7)`).toBe(1);
+      847 |       // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
+    > 848 |       expect.soft(lobby.cards, `${tag}: course card lesson naming (defect 8)`).not.toMatch(/ชุดที่ \d+ · |Module \d+ · /);
+          |                                                                                    ^
+      849 |       // 9: Lite keeps no dark ring around the lantern (no fade mask on a light panel).
+      850 |       if (lite) expect.soft(lobby.mask, `${tag}: dark ring around the lantern (defect 9)`).toBe('none');
+      851 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:848:84
+
+    Error: 390 th lite: dark ring around the lantern (defect 9)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "none"
+    Received: "radial-gradient(closest-side, rgb(0, 0, 0) 78%, rgba(0, 0, 0, 0) 100%)"
+
+      848 |       expect.soft(lobby.cards, `${tag}: course card lesson naming (defect 8)`).not.toMatch(/ชุดที่ \d+ · |Module \d+ · /);
+      849 |       // 9: Lite keeps no dark ring around the lantern (no fade mask on a light panel).
+    > 850 |       if (lite) expect.soft(lobby.mask, `${tag}: dark ring around the lantern (defect 9)`).toBe('none');
+          |                                                                                            ^
+      851 |     }
+      852 |   } finally { learner.remove(); }
+      853 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:850:92
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-pass-10-r12-defects-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\platform\ck-student-gate-Part-2-fix-pass-10-r12-defects-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-pass-10-r12-defects-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\platform\ck-student-gate-Part-2-fix-pass-10-r12-defects-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:791:1 › Part 2 fix pass 10: r12 defects ──────────────

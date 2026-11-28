@@ -1030,12 +1030,15 @@ html[data-motion="calm"] .student-home > .student-lobby {
     order: 1;
   }
 
+  /* Fix pass 10 (r12 defect 5): the chip and the friend's words stay on the picture panel (top-left), never a loose row. */
   .lobby-stage-callout {
-    position: static;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    max-width: none;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    max-width: none;
   }
 }
 
@@ -1130,12 +1133,15 @@ html[data-motion="calm"] .student-home > .student-lobby {
     order: 1;
   }
 
+  /* Fix pass 10 (r12 defect 5): the chip and the friend's words stay on the picture panel (top-left), never a loose row. */
   .lobby-stage-callout {
-    position: static;
+    top: 10px;
+    left: 10px;
+    right: 10px;
+    max-width: none;
     flex-direction: row;
     flex-wrap: wrap;
     align-items: center;
-    max-width: none;
   }
 
   .lobby-stage .module-story-world[data-still='knight'] {
@@ -1260,4 +1266,28 @@ html[data-lite] .lobby-stage .module-story-world[data-still='knight'] .module-st
   .lobby-voyage-ribbon > .voyage-chain { width: auto; flex: 0 1 auto; padding-inline: 0; }
   .lobby-voyage-ribbon { flex-wrap: nowrap; padding-inline: 12px; }
   .lobby-voyage-ribbon .voyage-caption { flex: 0 1 auto; text-align: left; }
+}
+
+/* Fix pass 10 (r12 defect 4): the lesson path never hides a stop in a sideways scroll. On a tablet the caption goes under
+   the stops (a full row for the stops); the dotted links between stops shrink first. */
+@media (min-width: 640px) and (max-width: 900px) {
+  .lobby-voyage-ribbon { flex-wrap: wrap; }
+  .lobby-voyage-ribbon > .voyage-chain { flex: 1 1 100%; justify-content: center; }
+  .lobby-voyage-ribbon .voyage-caption { flex: 1 1 100%; text-align: center; }
+}
+.lobby-voyage-ribbon > .voyage-chain { overflow-x: visible; padding-inline: 6px; }
+.voyage-chain-link { flex-shrink: 1; min-width: 4px; }
+
+/* Fix pass 10: the callout now lives inside the picture panel (ModuleIslandScene overlay); it stays above the picture. */
+.module-story-world > .lobby-stage-callout { z-index: 3; }
+/* Fix pass 10 (r12 defect 7): a tile note is one short sentence on one line; if a long place name still cannot fit, the
+   note never breaks mid-sentence (14 px kept). */
+@media (max-width: 639px) {
+  :root[lang="th"] .lobby-tiles .lobby-tile-note, .lobby-tiles .lobby-tile-note:lang(th) { white-space: nowrap; }
+}
+/* Fix pass 10 (r12 defect 9): Lite shows the lantern picture plain on its panel; the edge fade made a dark ring there. */
+html[data-lite] .lobby-stage .module-story-world[data-still='knight'] .module-story-illustration > img:not(.module-story-backdrop) {
+  -webkit-mask-image: none;
+  mask-image: none;
+  border-radius: var(--radius-card);
 }

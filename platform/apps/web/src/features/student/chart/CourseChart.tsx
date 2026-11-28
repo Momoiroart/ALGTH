@@ -27,6 +27,8 @@ import './desert-map.css';
 import './course-sea.css';
 
 type Theme = 'luau' | 'posn' | 'other';
+/** Small still islets and a shoal on the 2D chart: [x %, y %, width px], at the chart's edges, clear of the courses. */
+const ISLETS: readonly (readonly [number, number, number])[] = [[16, 22, 46], [82, 18, 38], [88, 64, 52], [14, 80, 40], [70, 88, 30]];
 /** Where the 2D chart's wave strokes sit (percent of the stage), clear of the middle where the courses stand. */
 const WAVES: readonly (readonly [number, number])[] = [[8, 14], [70, 10], [84, 30], [6, 44], [78, 58], [12, 74], [64, 82], [36, 92], [86, 88], [40, 20]];
 const themeOf = (slug: string): Theme => (slug === 'luau' || slug === 'posn' ? slug : 'other');
@@ -142,7 +144,8 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
   // On a tall map an island is at most 0.9 x the gap to the next island in its own column (two columns zigzag), so islands
   // never stand on each other (MAP round 2: at 768 the six 163 px islands overlapped down each column).
   const column = aspect < 1.3 && units.length > 2 && box.height ? .9 * 2 * (box.height * .64) / (units.length - 1) : Infinity;
-  const island = Math.min(200, column, Math.max(96, box.width * (aspect >= 1.3 ? .17 : .3)));
+  // Fix pass 10 (r12 defect 3): one course alone on a wide map stands larger (it was a small island in a big sea at 1440).
+  const island = Math.min(units.length === 1 && !moduleMap ? 240 : 200, column, Math.max(96, box.width * (aspect >= 1.3 ? (units.length === 1 && !moduleMap ? .24 : .17) : .3)));
   // On a tall map the first island stands just under its sign (the signs' headroom + the sign's rise above its island), not
   // at a quarter of the stage: six courses need the room (MAP round 2: on the phone each sign stood over the island before it).
   const firstAt = box.height && aspect < 1.3 ? Math.min(26, ((66 + island * .45 + 6) / box.height) * 100) : 26;
@@ -237,6 +240,8 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
   const routeLine = route && <svg className="course-sea-route" viewBox="0 0 100 100" preserveAspectRatio="none"><path d={route} vectorEffect="non-scaling-stroke"/></svg>;
   const stageBody = <div className="course-sea-stage" ref={stage} data-mode={fallback ? 'flat' : '3d'} data-ready={ready || undefined} data-chart={!moduleMap || undefined}>
     {!fallback && <div ref={host} className="kit-map-fill desert-map-canvas" data-navigation={cameraMode} aria-hidden="true" {...drag}/>}
+    {/* Fix pass 10 (r12 defect 1): the live chart keeps the target's drawn waves too (one chart in every mode). */}
+    {!fallback && ready && !moduleMap && <svg className="course-sea-waves course-sea-waves-live" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{WAVES.map(([x, y], k) => <path key={k} d={`M ${x} ${y} q 2 -1.6 4 0 t 4 0`} vectorEffect="non-scaling-stroke"/>)}</svg>}
     {(fallback || !ready) && <div className="course-sea-flat" aria-hidden="true">
       {/* The chart's 6 x 4 ink grid (the letters name it). Lines, not a background picture: Lite drops background images. */}
       {!moduleMap && <svg className="course-sea-grid" viewBox="0 0 6 4" preserveAspectRatio="none">{[1, 2, 3, 4, 5].map(k => <line key={`c${k}`} x1={k} x2={k} y1={0} y2={4}/>)}{[1, 2, 3].map(k => <line key={`r${k}`} x1={0} x2={6} y1={k} y2={k}/>)}</svg>}
@@ -244,6 +249,8 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
       {!moduleMap && <svg className="course-sea-waves" viewBox="0 0 100 100" preserveAspectRatio="none">{WAVES.map(([x, y], k) => <path key={k} d={`M ${x} ${y} q 2 -1.6 4 0 t 4 0`} vectorEffect="non-scaling-stroke"/>)}</svg>}
       <MapTrail points={flat} walked={walked} aspect={aspect}/>
       {routeLine}
+      {/* Fix pass 10 (r12 defect 3): small still sand islets and a shoal on the 2D chart, as on the target (drawn, so Lite keeps them). */}
+      {!moduleMap && ISLETS.map(([x, y, s], k) => <svg key={`islet-${k}`} className="course-sea-islet" viewBox="-10 -6 20 12" style={{ left: `${x}%`, top: `${y}%`, width: `${s}px` }}><path d="M -9 1 C -7 -4, -1 -5, 2 -3 C 6 -5, 9 -2, 9 1 C 7 4, -6 5, -9 1 Z"/></svg>)}
       {units.map((unit, index) => <img key={unit.id} className="course-sea-island" data-state={courseState(unit)} src={coursePicture(unit, slugOf(unit.id))} alt=""
         width={256} height={256} draggable={false} style={{ left: `${flat[index]!.x}%`, top: `${flat[index]!.y}%`, width: `${island}px` }}/>)}
       {here && <YouAreHere x={here.x} y={here.y} label={t.pongHere} compact={compact || alone} keep={keep} picture={<img src={PONG_PORTRAIT} alt="" width={40} height={40}/>}/>}
@@ -265,12 +272,7 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
         mark={state === 'done' ? <Check strokeWidth={3}/> : state === 'locked' ? <Lock/> : undefined}
         pressed={unit.id === chosen?.id} compact={(compact && units.length > 2) || short?.has(unit.id)} pin={stood?.pin} plaque={!moduleMap} onSelect={() => setCircled(unit.id)}/>;
     })}
-    {/* Fix pass 6: the camera tools sit in the chart's own corner (below the map they fell under the first screen at
-        1366-1920, Impeccable A r10). */}
-    {!fallback && ready && <div className="course-map-tools course-sea-tools"><div className="course-map-modes" role="group" aria-label={t.mapControls}>
-      <button type="button" aria-pressed={cameraMode === 'pan'} onClick={() => setCameraMode('pan')}><Hand size={18} aria-hidden="true"/>{t.mapMove}</button>
-      <button type="button" aria-pressed={cameraMode === 'rotate'} onClick={() => setCameraMode('rotate')}><Orbit size={18} aria-hidden="true"/>{t.mapRotate}</button>
-    </div><VoyageCameraControls runtime={runtime} t={t} mode={cameraMode}/></div>}
+
   </div>;
 
   return <div className="course-sea" data-single={single || undefined}>
@@ -295,7 +297,12 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
           {/* One course (fix pass 3): the card row is not shown, so its direct link (class scope kept) is Open course here; the
               voyage button it stands in for is hidden (course-sea.css). */}
           {single && <MapLink className="kit-map-go course-sea-direct" to={destination(chosen.id)}>{t.openCourse}<ArrowRight size={20} aria-hidden="true"/></MapLink>}</>}/>}
-      navigationHint={!fallback && ready ? <p className="desert-map-hint">{cameraMode === 'pan' ? t.mapPanHint : t.mapRotateHint}</p> : undefined}
+      // Fix pass 10 (r12 defect 2): the camera tools sit in the strip under the chart, beside the hint, never on the chart.
+      navigationHint={!fallback && ready ? <div className="course-sea-hint-row"><p className="desert-map-hint">{cameraMode === 'pan' ? t.mapPanHint : t.mapRotateHint}</p>
+        <div className="course-map-tools course-sea-tools"><div className="course-map-modes" role="group" aria-label={t.mapControls}>
+      <button type="button" aria-pressed={cameraMode === 'pan'} onClick={() => setCameraMode('pan')}><Hand size={18} aria-hidden="true"/>{t.mapMove}</button>
+      <button type="button" aria-pressed={cameraMode === 'rotate'} onClick={() => setCameraMode('rotate')}><Orbit size={18} aria-hidden="true"/>{t.mapRotate}</button>
+    </div><VoyageCameraControls runtime={runtime} t={t} mode={cameraMode}/></div></div> : undefined}
       // One course is said once: the bar above already names it and opens it (Impeccable A r6: listed twice).
       cards={!single && <PlaceCardRow label={moduleMap ? t.unitsNav : t.seaRouteLabel}>{units.map((unit, index) => {
         const state = courseState(unit);

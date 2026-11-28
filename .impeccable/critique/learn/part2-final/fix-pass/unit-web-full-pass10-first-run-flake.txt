@@ -1,0 +1,31 @@
+npm notice run @algorithmics/web@0.0.0 npx
+npm notice run vitest run
+
+ RUN  v5.0.2 C:/prototype1/.worktrees/relief-tester/platform/apps/web
+
+⎯⎯⎯⎯⎯⎯ Unhandled Errors ⎯⎯⎯⎯⎯⎯
+
+Vitest caught 1 unhandled error during the test run.
+This might cause false positive tests. Resolve unhandled errors to make sure your tests are not affected.
+
+⎯⎯⎯⎯⎯ Uncaught Exception ⎯⎯⎯⎯⎯
+ReferenceError: cancelAnimationFrame is not defined
+ ❯ Object.sleep ../../node_modules/.pnpm/gsap@3.13.0/node_modules/gsap/dist/gsap.js:1293:17
+ ❯ Array.updateRoot ../../node_modules/.pnpm/gsap@3.13.0/node_modules/gsap/dist/gsap.js:2533:28
+ ❯ Timeout._tick [as _onTimeout] ../../node_modules/.pnpm/gsap@3.13.0/node_modules/gsap/dist/gsap.js:1253:25
+ ❯ listOnTimeout node:internal/timers:605:17
+ ❯ processTimers node:internal/timers:541:7
+
+This error originated in "src/features/shell/AdminLookSwitch.test.ts" test file. It doesn't mean the error was thrown inside the file itself, but while it was running.
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯
+
+
+ Test Files  360 passed (360)
+      Tests  4151 passed (4151)
+     Errors  1 error
+   Start at  12:36:51
+   Duration  169.37s (import 49%, tests 29%, transform 15%, environment 6%, worker 1%)
+
+    Isolate  360 workers spawned · ~952ms startup each (spawn + environment, per file)
+             at least ~47.99s faster with isolate: false — reuses workers across files instead of one per file
+
