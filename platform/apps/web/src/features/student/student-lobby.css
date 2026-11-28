@@ -1304,3 +1304,17 @@ html[data-lite] .lobby-stage .module-story-world[data-still='knight'] .module-st
   mask-image: none;
   border-radius: var(--radius-card);
 }
+
+/* Fix pass 14 (r15 item 11): Lite keeps a strip above the lantern window for Lantern Garden and Pong's words, so neither
+   sits on the frame; the words get a 2 px edge that stands out from the panel (dark-on-dark in Lite dark). */
+html[data-lite] .lobby-stage .module-story-world[data-still='knight'] { --lite-callout: 84px; }
+html[data-lite] .lobby-stage .module-story-world[data-still='knight'] > .lobby-stage-callout { flex-direction: row; flex-wrap: wrap; align-items: center; top: 14px; max-width: calc(100% - 28px); }
+html[data-lite] .lobby-stage .module-story-world[data-still='knight'] .module-story-illustration > img:not(.module-story-backdrop) {
+  top: var(--lite-callout);
+  height: calc(100% - var(--lite-callout) - 16px);
+}
+html[data-lite] .lobby-stage .lobby-stage-speech { border: 2px solid var(--color-primary); box-shadow: none; }
+html[data-lite][data-theme=dark] .lobby-stage .lobby-stage-speech { border-color: var(--map-sand); }
+@media (max-width: 639px) {
+  html[data-lite] .lobby-stage .module-story-world[data-still='knight'] { --lite-callout: 124px; }
+}

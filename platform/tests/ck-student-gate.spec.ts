@@ -1192,6 +1192,107 @@ test('Part 2 fix pass 13: r14 defects', async ({ page }) => {
   } finally { learner.remove(); }
 });
 
+// Phase 0 fix pass 14 (score-sheet-r15 frozen list): lesson items 2, 4, 5, 6, 7, 9 and Learn page items 10, 11; one check
+// per item on the real signed-in pages; CK_DEFECT=<n> alone.
+test('Phase 0 fix pass 14: r15 defects', async ({ page }) => {
+  test.setTimeout(1_200_000);
+  page.setDefaultTimeout(30_000);
+  const only = (n: number) => !process.env.CK_DEFECT || process.env.CK_DEFECT === String(n);
+  const shots = process.env.CK_FIXSHOT;
+  const learner = ckLearner(24);
+  const settle = async (path: string) => {
+    await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2500);
+    const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300);
+  };
+  const setPrefs = (lang: 'en' | 'th', lite: boolean) => page.evaluate(([l, on]) => {
+    localStorage.setItem('algorithmics.language', l as string); localStorage.setItem('algth.tour.done', '1');
+    if (on) localStorage.setItem('algth.lite', '1'); else localStorage.removeItem('algth.lite');
+  }, [lang, lite] as const);
+  const lessons = [['desert', ckL1], ['frost', ckL6], ['star', ckL8]] as const;
+  try {
+    await signIn(page, learner.username, 'en');
+    for (const theme of ['light', 'dark'] as const) {
+      runLocalSql(`update public.student_profiles set theme_mode='${theme}' where user_id='${learner.id}';`);
+      if ([2, 4, 5, 6, 7, 9].some(only)) for (const [w, h] of [[1440, 900], [768, 1024], [390, 844]] as const) for (const lang of ['en', 'th'] as const) {
+        const tints: string[] = [];
+        for (const [world, lesson] of lessons) {
+          const tag = `${world} ${w} ${lang} ${theme}`;
+          await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle(`/learn/lesson/${lesson}`);
+          await expect(page.locator('.kit-grid-tile').first()).toBeVisible({ timeout: 40_000 });
+          if (shots) await page.screenshot({ path: `${shots}/p14-${world}-${w}-${lang}-${theme}.png` });
+          const r = await page.evaluate(() => {
+            const box = (s: string) => document.querySelector(s)?.getBoundingClientRect();
+            const zone = box('.kit-gamezone');
+            const line = document.querySelector<HTMLElement>('.ck-task-line'); const lr = line?.getBoundingClientRect();
+            const story = document.querySelector<HTMLElement>('.ck-story');
+            const head = document.querySelector('.ck-head');
+            const nav = [...document.querySelectorAll('.kit-trail-nav')].map(b => b.getBoundingClientRect()).filter(b => b.width > 0).map(b => `${Math.round(b.width)}x${Math.round(b.height)}`);
+            // The last line of the task heading carries more than one short word (Thai "ธง" stood alone).
+            const idea = document.querySelector('.ck-idea'); let orphan = 1;
+            if (idea?.firstChild) { const range = document.createRange(); range.selectNodeContents(idea); const rows = new Map<number, number>();
+              for (const rect of range.getClientRects()) rows.set(Math.round(rect.top), (rows.get(Math.round(rect.top)) ?? 0) + rect.width);
+              const widths = [...rows.values()]; if (widths.length > 1) orphan = widths[widths.length - 1]! / Math.max(...widths); }
+            const word = document.querySelector('.kit-move-key[data-key=torch] .kit-move-action-word'), key = word?.closest('button');
+            const torch = word && key ? Math.min(word.getBoundingClientRect().left - key.getBoundingClientRect().left, key.getBoundingClientRect().right - word.getBoundingClientRect().right) : 99;
+            return { dockPlay: !!document.querySelector('.kit-gamezone-dock .kit-program-play'), headPlay: !!document.querySelector('.kit-gamezone-header .kit-program-play'),
+              program: !!document.querySelector('.kit-program'),
+              line: line && lr && lr.width > 0 ? { text: line.innerText.trim(), above: zone ? lr.bottom <= zone.top + 1 : false, inView: lr.bottom <= innerHeight } : null,
+              story: story && story.getBoundingClientRect().width > 0 ? story.innerText.trim() : '', tint: head ? getComputedStyle(head).backgroundColor : '',
+              level: document.querySelector<HTMLElement>('.ck-level')?.innerText.trim() ?? '', nav, orphan, torch };
+          });
+          // 2: Play / Clear sit in the bottom button panel of the game area, not at its top.
+          if (only(2) && r.program) { expect.soft(r.dockPlay, `${tag}: Play in the bottom dock (item 2)`).toBe(true); expect.soft(r.headPlay, `${tag}: Play at the top of the game (item 2)`).toBe(false); }
+          // 4: under 1024 px a short task line stands above the game, inside the first screen.
+          if (only(4) && w < 1024) { expect.soft(r.line?.text.length ?? 0, `${tag}: task line above the game (item 4)`).toBeGreaterThan(8); expect.soft(r.line?.above && r.line?.inView, `${tag}: task line above the game and in view (item 4)`).toBe(true); }
+          // 5: each module shows its own story line and its own theme colour behind the lesson title.
+          if (only(5)) { expect.soft(r.story.length, `${tag}: story line (item 5)`).toBeGreaterThan(12); tints.push(r.tint); }
+          // 6: one title format on every lesson: "Lesson N · Name" / "บทที่ N · ชื่อ" (the course name is in the top bar).
+          if (only(6)) expect.soft(r.level, `${tag}: lesson title format (item 6)`).toMatch(/^(Lesson|บทที่) \d+ · \S/);
+          // 7: the trail's ‹ › buttons are 48 px learner targets.
+          if (only(7)) expect.soft(r.nav.filter(s => !/^4[89]x4[89]$|^5\dx/.test(s)), `${tag}: trail arrows under 48 px (item 7)`).toEqual([]);
+          // 9: Thai: no lone short word on the heading's last line; the Torch word keeps 8 px inside its key.
+          if (only(9) && lang === 'th') { expect.soft(r.orphan, `${tag}: last heading line too short (item 9)`).toBeGreaterThanOrEqual(.25); expect.soft(r.torch, `${tag}: Torch word tight in its key (item 9)`).toBeGreaterThanOrEqual(8); }
+        }
+        if (only(5)) expect.soft(new Set(tints).size, `${w} ${lang} ${theme}: three modules, three theme colours (item 5) ${tints.join(' | ')}`).toBe(3);
+      }
+      if ([10, 11].some(only)) for (const lite of [false, true]) for (const [w, h] of [[1440, 900], [768, 1024], [390, 844]] as const) for (const lang of ['en', 'th'] as const) {
+        const tag = `${w} ${lang} ${theme}${lite ? ' lite' : ''}`;
+        await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, lite);
+        if (only(10) && !lite) {
+          await settle('/learn/courses');
+          // 10: the course sign never covers a grid column letter or row number (768 covered C/D).
+          const hit = await page.evaluate(() => { const sign = document.querySelector('.course-sea .kit-map-stop')?.getBoundingClientRect(); if (!sign) return 'no sign';
+            return [...document.querySelectorAll('.sea-map-columns span, .sea-map-rows span')].filter(l => { const r = l.getBoundingClientRect(); return r.width > 0 && sign.left < r.right && r.left < sign.right && sign.top < r.bottom && r.top < sign.bottom; }).map(l => l.textContent).join(','); });
+          if (shots && w === 768) await page.screenshot({ path: `${shots}/p14-courses-${w}-${lang}-${theme}.png` });
+          expect.soft(hit, `${tag}: course sign over grid labels (item 10)`).toBe('');
+        }
+        if (only(11) && lite) {
+          await settle('/learn');
+          // 11: Lite: Pong's discovery bubble and the world chip stay off the lantern picture's frame, and the bubble stands
+          // out from the night panel (dark-on-dark in Lite dark).
+          const r = await page.evaluate(() => {
+            const pic = document.querySelector('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)')?.getBoundingClientRect();
+            const callout = [...document.querySelectorAll('.lobby-stage-speech, .lobby-world-badge')].map(e => e.getBoundingClientRect()).filter(b => b.width > 0);
+            const over = !!pic && callout.some(b => b.left < pic.right && pic.left < b.right && b.top < pic.bottom && pic.top < b.bottom);
+            const speech = document.querySelector('.lobby-stage-speech'), panel = document.querySelector('.lobby-stage .module-story-illustration');
+            const px = (c: string) => { const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d')!; x.fillStyle = c; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+            const lum = (rgb: number[]) => rgb.map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [.2126, .7152, .0722][i]!, 0);
+            const ratio = (a: number, b: number) => (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+            const st = speech ? getComputedStyle(speech) : null, b = panel ? lum(px(getComputedStyle(panel).backgroundColor)) : 0;
+            // It stands out by its fill, or by a 2 px edge, at 3:1 against the panel.
+            const fill = st ? ratio(lum(px(st.backgroundColor)), b) : 0, edge = st && parseFloat(st.borderTopWidth) >= 2 ? ratio(lum(px(st.borderTopColor)), b) : 0;
+            return { over, stand: Math.max(fill, edge) };
+          });
+          if (shots) await page.screenshot({ path: `${shots}/p14-lobby-${w}-${lang}-${theme}-lite.png` });
+          expect.soft(r.over, `${tag}: Lite bubble or chip over the picture frame (item 11)`).toBe(false);
+          expect.soft(r.stand, `${tag}: Lite bubble lost on its panel (item 11)`).toBeGreaterThanOrEqual(3);
+        }
+      }
+    }
+  } finally { runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`); learner.remove(); }
+});
+
 // Phase 0 gate captures (CK_CAPTURE=<dir>): the Coding Knight lesson stage (Desert L1, Frost L6, Star L8) at every gate size,
 // TH/EN, light/dark; and the school TV (3840x2160 = 1920x1080 CSS px at Windows 200%, Owner 19 Nov) for the lessons and both
 // Learn pages.

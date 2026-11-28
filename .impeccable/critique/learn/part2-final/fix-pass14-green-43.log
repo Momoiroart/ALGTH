@@ -1,0 +1,77 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:1197:1 › Phase 0 fix pass 14: r15 defects
+[WebServer] 9:53:04 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:53:06 PM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 9:53:07 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:53:16 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:53:17 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:53:28 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:53:29 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:53:39 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:53:44 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:54:04 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:58:34 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:58:45 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:58:56 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:58:57 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:59:08 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:59:13 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 9:59:35 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+  Slow test file: [desktop] › tests\ck-student-gate.spec.ts (11.2m)
+  Consider running tests from slow files in parallel. See: https://playwright.dev/docs/test-parallel
+  1 passed (13.3m)

@@ -264,6 +264,13 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
       const hit = [...node.querySelectorAll('.sea-map-columns span, .sea-map-rows span')].map(each => each.getBoundingClientRect()).find(label => meets(r, label));
       if (hit) caption.style.marginLeft = `${Math.ceil(hit.right + 4 - r.left)}px`;
     }
+    // Fix pass 14 (r15 item 10): a course sign steps down clear of the column letters it would cover (768: C/D).
+    node.querySelectorAll<HTMLElement>('.kit-map-stop').forEach(sign => {
+      sign.style.marginTop = '';
+      const r = sign.getBoundingClientRect();
+      const low = [...node.querySelectorAll('.sea-map-columns span, .sea-map-rows span')].map(each => each.getBoundingClientRect()).filter(label => meets(r, label)).reduce((m, label) => Math.max(m, label.bottom), 0);
+      if (low) sign.style.marginTop = `${Math.ceil(low + 4 - r.top)}px`;
+    });
   });
   const stageBody = <div className="course-sea-stage" ref={stage} data-mode={fallback ? 'flat' : '3d'} data-ready={ready || undefined} data-chart={!moduleMap || undefined}>
     {!fallback && <div ref={host} className="kit-map-fill desert-map-canvas" data-navigation={cameraMode} aria-hidden="true" {...drag}/>}

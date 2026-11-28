@@ -20,8 +20,8 @@ export { DoorChoice, IslandSceneFrame, PauseMotionButton, ShowPasswordButton, Si
 export type { Door, DoorChoiceProps, IslandSceneFrameProps, PauseMotionButtonProps, SceneState, ShowPasswordButtonProps, SignInFieldProps } from './signIn';
 export { createMotion, motionTokens, prefersCalm } from './motion';
 export type { GsapLike, KitMotion } from './motion';
-export { GridBoard, MoveDock, ProgramStrip, TaskTrail } from './grid';
-export type { GridBoardProps, GridCell, MoveDockProps, MoveKey, ProgramStep, ProgramStripProps, TaskTrailProps, TrailStop } from './grid';
+export { GridBoard, MoveDock, ProgramControls, ProgramStrip, TaskTrail } from './grid';
+export type { GridBoardProps, GridCell, MoveDockProps, MoveKey, ProgramControlsProps, ProgramStep, ProgramStripProps, TaskTrailProps, TrailStop } from './grid';
 export { GameZone } from './gameZone';
 export type { GameZoneProps } from './gameZone';
 export { LookupGame, Pong, lookedIn, lookupReactHold, lookupHold, lookupSide, lookupStand, lookupSwapGuard, lookupTapHeld, lookupTimeline, lookupTiming, lookupValue } from './game';

@@ -18,11 +18,11 @@ const all: Tap[] = [...arrows, 'light'];
 
 export const knightTasks: readonly KnightTask[] = [
   { id: 'ck-t1', fewest: 6, keys: ['right'], rows: ['P.....F'],
-    idea: { en: 'One button: the right arrow. Walk Kit to the flag.', th: 'มีปุ่มเดียวคือลูกศรขวา พาอัศวิน\u2060คิดเดินไปที่ธง' } },
+    idea: { en: 'One button: the right arrow. Walk Kit to the flag.', th: 'มีปุ่มเดียวคือลูกศรขวา พาอัศวิน\u2060คิด\u2060เดิน\u2060ไป\u2060ที่\u2060ธง' } },
   { id: 'ck-t2', fewest: 8, keys: ['left', 'right'], rows: ['#.#..#.##', 'F.......P', '##.#..#.#'],
     idea: { en: 'Now left too. The flag is on the other side.', th: 'มีลูกศรซ้ายเพิ่มแล้ว ธงอยู่อีกฝั่ง' } },
   { id: 'ck-t3', fewest: 7, keys: ['left', 'right', 'up'], rows: ['#F...#', '#.#R.#', '#..#.#', '##...#', 'P..###'],
-    idea: { en: 'The up arrow is new. Climb to the flag.', th: 'มีลูกศรขึ้นเพิ่มมา ปีนขึ้นไปหาธง' } },
+    idea: { en: 'The up arrow is new. Climb to the flag.', th: 'มีลูกศรขึ้นเพิ่มมา ปีนขึ้นไป\u2060หา\u2060ธง' } },
   { id: 'ck-t4', fewest: 8, keys: arrows, rows: ['P.R...', '..R.R.', '#...R.', '##R..F'],
     idea: { en: 'The down arrow is new. Go round the rocks.', th: 'มีลูกศรลงเพิ่มมา เดินอ้อมกองหิน' } },
   { id: 'ck-t5', fewest: 19, keys: arrows, rows: ['...R...', '.R.R.R.', 'PR...R.', 'RRRRRR.', '...F...'],

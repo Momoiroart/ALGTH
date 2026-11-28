@@ -48,3 +48,18 @@
 .ck-btn:disabled { opacity: .6; cursor: default; }
 .ck-btn:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
 .ck-btn svg { width: 20px; height: 20px; }
+
+/* Fix pass 14 (r15 items 4-6, 9): each module's own colour and story under one title format; under 1024 px a short task
+   line stands above the game (the task card follows the game area there); Play / Clear sit in the bottom button panel. */
+.ck-head { padding: 12px 16px 8px; border-radius: var(--radius-card); background: color-mix(in oklab, var(--island-desert) 24%, var(--color-surface)); }
+.ck-head[data-world=frost] { background: color-mix(in oklab, var(--map-sea) 30%, var(--color-surface)); }
+.ck-head[data-world=star] { background: color-mix(in oklab, var(--color-primary) 18%, var(--color-surface)); }
+.ck-story { max-width: 62ch; margin: 0; color: var(--color-ink); font-size: var(--type-body); font-weight: 600; line-height: 1.6; text-align: center; text-wrap: pretty; }
+.ck-task-line { display: none; }
+@media (max-width: 1023px) {
+  .ck-task-line { display: block; max-width: 62ch; margin: 4px 0 0; color: var(--color-ink); font-family: var(--font-display); font-weight: 800; line-height: 1.5; text-align: center; text-wrap: pretty; }
+}
+.ck-idea { text-wrap: pretty; }
+.ck-dock-row { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 12px; width: 100%; }
+.ck-dock-row .kit-move-dock { width: auto; flex: 0 1 auto; }
+.ck-dock-row .kit-program-controls { flex: none; }

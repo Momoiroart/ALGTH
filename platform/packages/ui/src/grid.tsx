@@ -109,10 +109,20 @@ export interface ProgramStripProps {
   onPlay: () => void;
   onClear: () => void;
   onRemove: (index: number) => void;
+  /** false: the strip shows only the queue, and the lesson puts ProgramControls in its bottom dock (fix pass 14). */
+  controls?: boolean;
+}
+export interface ProgramControlsProps { count: number; playing?: boolean; playLabel: string; clearLabel: string; onPlay: () => void; onClear: () => void }
+/** Play / Clear for a queued program; in a lesson they sit in the game area's bottom button panel. */
+export function ProgramControls({ count, playing = false, playLabel, clearLabel, onPlay, onClear }: ProgramControlsProps) {
+  return <div className="kit-program-controls">
+    <button type="button" className="kit-program-play" aria-label={playLabel} disabled={!count || playing} onClick={onPlay}>{playLabel}</button>
+    <button type="button" className="kit-program-clear" aria-label={clearLabel} disabled={!count || playing} onClick={onClear}>{clearLabel}</button>
+  </div>;
 }
 /** A visible queued program; execution state is controlled by the lesson player. */
-export function ProgramStrip({ steps, active = -1, failed = -1, playing = false, label, playLabel, clearLabel, onPlay, onClear, onRemove }: ProgramStripProps) {
-  return <section className="kit-program" aria-label={label}>
+export function ProgramStrip({ steps, active = -1, failed = -1, playing = false, label, playLabel, clearLabel, onPlay, onClear, onRemove, controls = true }: ProgramStripProps) {
+  return <section className="kit-program" aria-label={label} data-controls={controls ? undefined : 'dock'}>
     <ol className="kit-program-strip" aria-label={label}>
       {steps.map((step, index) => <li key={step.id} data-step={failed === index ? 'wrong' : active === index ? 'active' : playing && index < active ? 'done' : 'queued'}>
         <span>{step.label}</span>
@@ -120,10 +130,7 @@ export function ProgramStrip({ steps, active = -1, failed = -1, playing = false,
       </li>)}
       {steps.length === 0 && <li data-step="empty">{label}</li>}
     </ol>
-    <div className="kit-program-controls">
-      <button type="button" className="kit-program-play" aria-label={playLabel} disabled={!steps.length || playing} onClick={onPlay}>{playLabel}</button>
-      <button type="button" className="kit-program-clear" aria-label={clearLabel} disabled={!steps.length || playing} onClick={onClear}>{clearLabel}</button>
-    </div>
+    {controls && <ProgramControls count={steps.length} playing={playing} playLabel={playLabel} clearLabel={clearLabel} onPlay={onPlay} onClear={onClear} />}
   </section>;
 }
 

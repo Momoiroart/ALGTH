@@ -21,7 +21,7 @@ export const oasisTasks: readonly OasisTask[] = [
   { id: 'ck2-t1', fewest: 6, keys: rPlant, rows: ['P.S..F'],
     idea: { en: 'A dry palm bed! Stand on it and press Plant.', th: 'แปลงปลูกตาลแห้ง ยืนบนนั้นแล้วกดปุ่มปลูก' } },
   { id: 'ck2-t2', fewest: 8, keys: rlPlant, rows: ['F..P.S'],
-    idea: { en: 'Go left to the palm bed, plant it, then walk to the flag.', th: 'เดินไปปลูกต้นตาลก่อน แล้วเดินกลับไปหาธง' } },
+    idea: { en: 'Go left to the palm bed, plant it, then walk to the flag.', th: 'เดินไปปลูกต้นตาลก่อน แล้วเดินกลับไป\u2060หา\u2060ธง' } },
   { id: 'ck2-t3', fewest: 8, keys: rluPlant, rows: [
     '#..S.F',
     '#..R..',
@@ -39,7 +39,7 @@ export const oasisTasks: readonly OasisTask[] = [
     'P...S',
     '..R..',
     'S...F',
-  ], idea: { en: 'Two palm beds across the dunes. Plant both before the flag.', th: 'แปลงตาลสองฟากเนินทราย ปลูกให้ครบทั้งคู่ก่อนไปหาธง' } },
+  ], idea: { en: 'Two palm beds across the dunes. Plant both before the flag.', th: 'แปลงตาลสองฟากเนินทราย ปลูกให้ครบทั้งคู่ก่อนไป\u2060หา\u2060ธง' } },
   { id: 'ck2-t6', fewest: 13, keys: allPlant, rows: [
     'S..R.F',
     '...R..',

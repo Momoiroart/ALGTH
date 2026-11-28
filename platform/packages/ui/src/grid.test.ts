@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { describe, expect, it, vi } from 'vitest';
-import { GridBoard, MoveDock, ProgramStrip, TaskTrail } from './grid';
+import { GridBoard, MoveDock, ProgramControls, ProgramStrip, TaskTrail } from './grid';
 
 const css = readFileSync(new URL('./grid.css', import.meta.url), 'utf8');
 const art = { lantern: 'l.webp', flag: 'f.webp', rock: 'r.webp' };
@@ -172,6 +172,23 @@ describe('grid kit', () => {
     expect(html).toContain('data-step="active"');
     expect(html).toContain('Play');
     expect(html).toContain('Clear');
+  });
+  it('fix pass 14 (r15 item 2): Play / Clear can leave the strip for the bottom dock (ProgramControls)', () => {
+    const strip = renderToStaticMarkup(createElement(ProgramStrip, {
+      steps: [{ id: '1', label: '→', key: 'right' }], controls: false, label: 'Program', playLabel: 'Play', clearLabel: 'Clear',
+      onPlay: vi.fn(), onClear: vi.fn(), onRemove: vi.fn(),
+    }));
+    expect(strip).not.toContain('kit-program-play');
+    const dock = renderToStaticMarkup(createElement(ProgramControls, { count: 1, playing: false, playLabel: 'Play', clearLabel: 'Clear', onPlay: vi.fn(), onClear: vi.fn() }));
+    expect(dock).toContain('class="kit-program-controls"');
+    expect(dock).toContain('class="kit-program-play"');
+    expect(dock).toContain('class="kit-program-clear"');
+  });
+  it('fix pass 14 (r15 item 7): trail arrows are 48 px and the trail states use tokens, not raw hex or radii', () => {
+    expect(css).toMatch(/\.kit-trail-nav \{[^}]*width: 48px; height: 48px/);
+    const lines = css.split('\n');
+    expect(lines.filter(line => /#[0-9a-f]{3,8}\b/i.test(line))).toEqual([]);
+    expect(lines.filter(line => /border-radius:\s*\d+px/.test(line))).toEqual([]);
   });
   it('keeps learners\' 48 px targets and a calm branch', () => {
     expect(css).toMatch(/\.kit-move-key \{[^}]*min-width:48px; max-width:60px; height:56px/);

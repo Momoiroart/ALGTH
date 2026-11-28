@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Flame, RotateCcw, Sprout, Zap } from 'lucide-react';
-import { FaceCard, GameZone, GridBoard, MoveDock, Pong, ProgramStrip, TaskTrail } from '@algorithmics/ui';
+import { FaceCard, GameZone, GridBoard, MoveDock, Pong, ProgramControls, ProgramStrip, TaskTrail } from '@algorithmics/ui';
 import type { GridCell, MoveKey, SpriteClip, TrailStop } from '@algorithmics/ui';
 import { cue, isCalm, loadMotion } from '@algorithmics/course-sdk';
 import { actionCommitAt, actionHoldFor } from './knight/actionFeel';
@@ -59,6 +59,8 @@ interface LessonConfig {
   tasks: readonly TaskTask[];
   copy: Record<'en' | 'th', AnyCopy>;
   theme: 'desert' | 'frost' | 'star';
+  /** One story line under the lesson title (fix pass 14: each module its own story). */
+  story: { en: string; th: string };
   obstacle?: 'cave';
   art: { lantern?: string; flag: string; rock: string; seed?: string; palm?: string; flower?: string; well?: string; crab?: string; pit?: string; crate?: string; guardian?: string; rubble?: string; key?: string; lock?: string };
 }
@@ -69,6 +71,7 @@ const icon = (node: typeof ArrowLeft) => { const Icon = node; return <Icon aria-
 const LESSONS: Record<string, LessonConfig> = {
   'ck-l1': {
     slug: 'ck-l1',
+    story: { en: 'Night is falling on the desert. Help Kit light the camp lanterns before dark.', th: 'ทะเลทรายใกล้มืดแล้ว ช่วยอัศวินคิดจุดตะเกียงที่แคมป์ให้ทันก่อนค่ำนะ' },
     version: KNIGHT_VERSION,
     title: { en: 'Coding Knight · Lesson 1', th: 'อัศวินนักโค้ด · บทที่ 1' },
     tasks: knightTasks,
@@ -78,6 +81,7 @@ const LESSONS: Record<string, LessonConfig> = {
   },
   'ck-l2': {
     slug: 'ck-l2',
+    story: { en: 'The oasis has dried up. Plant the seeds and fill the well so it blooms again.', th: 'โอเอซิสแห้งไปหมดแล้ว ปลูกเมล็ดและเติมน้ำในบ่อให้กลับมาเขียวอีกครั้ง' },
     version: OASIS_VERSION,
     title: { en: 'Coding Knight · Lesson 2 · Bring the oasis back', th: 'อัศวินนักโค้ด · บทที่ 2 · ชุบชีวิตโอเอซิส' },
     tasks: oasisTasks,
@@ -87,6 +91,7 @@ const LESSONS: Record<string, LessonConfig> = {
   },
   'ck-l3': {
     slug: 'ck-l3',
+    story: { en: 'Crabs guard the dark cave. Light the way and find a safe path to the flag.', th: 'ปูเฝ้าถ้ำมืดอยู่ จุดไฟส่องทางแล้วหาทางที่ปลอดภัยไปให้ถึงธง' },
     version: CAVE_VERSION,
     title: { en: 'Coding Knight · Lesson 3 · The crab cave', th: 'อัศวินนักโค้ด · บทที่ 3 · ถ้ำปู' },
     tasks: caveTasks,
@@ -97,6 +102,7 @@ const LESSONS: Record<string, LessonConfig> = {
   },
   'ck-l4': {
     slug: 'ck-l4',
+    story: { en: 'Plan every step first, then press Play and watch Kit go.', th: 'วางแผนทุกก้าวก่อน แล้วกดเล่นดูอัศวินคิดออกเดินทาง' },
     version: PLAN_VERSION,
     title: { en: 'Coding Knight · Lesson 4 · Plan then go', th: 'อัศวินนักโค้ด · บทที่ 4 · วางแผนแล้วลุย' },
     tasks: planTasks,
@@ -107,6 +113,7 @@ const LESSONS: Record<string, LessonConfig> = {
   },
   'ck-l5': {
     slug: 'ck-l5',
+    story: { en: 'Stone guardians stand in the road. Plan a way past them.', th: 'ผู้พิทักษ์หินยืนขวางทางอยู่ วางแผนหาทางผ่านไปให้ได้' },
     version: GUARDIAN_VERSION,
     title: { en: 'Coding Knight · Lesson 5 · Stone guardians', th: 'อัศวินนักโค้ด · บทที่ 5 · ผู้พิทักษ์หิน' },
     tasks: guardianTasks,
@@ -117,6 +124,7 @@ const LESSONS: Record<string, LessonConfig> = {
   },
   'ck-l6': {
     slug: 'ck-l6',
+    story: { en: 'Snow covers the peaks. Use Repeat to march far with fewer blocks.', th: 'หิมะปกคลุมยอดเขา ใช้คำสั่งทำซ้ำเพื่อเดินไกลด้วยบล็อกน้อยลง' },
     version: FROST_VERSION,
     title: { en: 'Coding Knight · Lesson 6 · Snowy peaks', th: 'อัศวินนักโค้ด · บทที่ 6 · ยอดเขาหิมะ' },
     tasks: frostTasks,
@@ -126,6 +134,7 @@ const LESSONS: Record<string, LessonConfig> = {
   },
   'ck-l7': {
     slug: 'ck-l7',
+    story: { en: 'The castle is locked tight. Find the keys and open every door.', th: 'ปราสาทถูกล็อกไว้แน่น หากุญแจแล้วเปิดประตูให้ครบทุกบาน' },
     version: CASTLE_VERSION,
     title: { en: 'Coding Knight · Lesson 7 · The castle of keys', th: 'อัศวินนักโค้ด · บทที่ 7 · ปราสาทแห่งกุญแจ' },
     tasks: castleTasks,
@@ -135,6 +144,7 @@ const LESSONS: Record<string, LessonConfig> = {
   },
   'ck-l8': {
     slug: 'ck-l8',
+    story: { en: 'A dragon sleeps at the top of the tower. Climb up with a clever program.', th: 'มังกรหลับอยู่บนยอดหอคอย เขียนโปรแกรมฉลาด ๆ ปีนขึ้นไปให้ถึง' },
     version: DRAGON_VERSION,
     title: { en: 'Coding Knight · Lesson 8 · The dragon tower', th: 'อัศวินนักโค้ด · บทที่ 8 · หอคอยมังกร' },
     tasks: dragonTasks,
@@ -445,11 +455,13 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   ) : undefined;
 
   return <section className="ck" lang={locale}>
-    <header className="ck-head">
+    <header className="ck-head" data-world={cfg.theme}>
       <p className="ck-level">{t.level}</p>
+      <p className="ck-story">{cfg.story[locale]}</p>
       <TaskTrail stops={stops} label={t.trail} stateName={(s) => t.stopState(s.state, s.stars)}
         previousLabel={'trailPrevious' in t ? t.trailPrevious : undefined} nextLabel={'trailNext' in t ? t.trailNext : undefined}
         onPick={(id) => { const i = tasks.findIndex((x) => x.id === id); if (i >= 0) open(i); }} />
+      <p className="ck-task-line" aria-hidden="true">{task.idea[locale]}</p>
     </header>
     <div className="ck-main">
       <div ref={stageRef} className="ck-stage-wrap">
@@ -672,17 +684,17 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   </div> : undefined;
   const dockKeys: Partial<Record<MoveKey, { name: string; icon: ReactNode }>> = { left: { name: t.keys.left, icon: icon(ArrowLeft) }, right: { name: t.keys.right, icon: icon(ArrowRight) }, up: { name: t.keys.up, icon: icon(ArrowUp) }, down: { name: t.keys.down, icon: icon(ArrowDown) }, push: { name: t.keys.push, icon: 'P' }, torch: { name: locale === 'th' ? 'คบเพลิง' : 'Torch', icon: icon(Flame) }, ...(t.keys.sword ? { sword: { name: t.keys.sword, icon: '⚔' } } : {}) };
   return <section className="ck" lang={locale}>
-    <header className="ck-head"><p className="ck-level">{supportsRepeat ? cfg.title[locale] : t.level}</p><TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)} overflowHint={t.overflowHint} previousLabel={t.trailPrevious} nextLabel={t.trailNext} onPick={() => undefined} /></header>
+    <header className="ck-head" data-world={cfg.theme}><p className="ck-level">{supportsRepeat ? cfg.title[locale].split(' · ').slice(1).join(' · ') : t.level}</p><p className="ck-story">{cfg.story[locale]}</p><TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)} overflowHint={t.overflowHint} previousLabel={t.trailPrevious} nextLabel={t.trailNext} onPick={() => undefined} /><p className="ck-task-line" aria-hidden="true">{task.idea[locale]}</p></header>
     <div className="ck-main"><div ref={stageRef} className="ck-stage-wrap">
       <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} header={<ProgramStrip label={t.program} steps={queue.map((item, i) => {
         const key = typeof item === 'string' ? item : item.tap;
         const action = key === 'torch' ? (locale === 'th' ? 'คบเพลิง' : 'Torch') : t.keys[key] ?? key;
         return { id: `${i}-${key}`, key, label: typeof item === 'string' ? action : `${locale === 'th' ? 'ทำซ้ำ' : 'Repeat'} ${item.times} × ${action}` };
-      })} active={active} failed={failed} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} onRemove={remove} />} dock={<div className="ck-dock-wrap">{supportsRepeat && <label>{locale === 'th' ? 'จำนวนครั้งก่อนเลือกคำสั่ง' : 'Repeat count for the next action'}{' '}<select value={repeatCount} disabled={playing || state.won} onChange={event => setRepeatCount(Number(event.target.value))}>{Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}</select></label>}{supportsRepeat && queue.some(item => typeof item !== 'string') && <div className="ck-repeat-edits">{queue.map((item, index) => typeof item !== 'string' && <label key={index}>{locale === 'th' ? `ทำซ้ำบล็อก ${index + 1}` : `Repeat block ${index + 1}`}{' '}<select value={item.times} disabled={playing || state.won} onChange={event => {
+      })} active={active} failed={failed} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} onRemove={remove} controls={false} />} dock={<div className="ck-dock-wrap">{supportsRepeat && <label>{locale === 'th' ? 'จำนวนครั้งก่อนเลือกคำสั่ง' : 'Repeat count for the next action'}{' '}<select value={repeatCount} disabled={playing || state.won} onChange={event => setRepeatCount(Number(event.target.value))}>{Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}</select></label>}{supportsRepeat && queue.some(item => typeof item !== 'string') && <div className="ck-repeat-edits">{queue.map((item, index) => typeof item !== 'string' && <label key={index}>{locale === 'th' ? `ทำซ้ำบล็อก ${index + 1}` : `Repeat block ${index + 1}`}{' '}<select value={item.times} disabled={playing || state.won} onChange={event => {
         const times = Number(event.target.value);
         const next = queue.map((entry, i) => i === index ? (times === 1 ? item.tap : { ...item, times }) : entry);
         setQueue(next); setFailed(-1); persist(draft.complete, next, attempts);
-      }}>{Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}</select></label>)}</div>}<MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing || state.won} /><p className="ck-keys">{t.keysHint(shortcut ? dockKeys[shortcut]?.name : undefined)}</p></div>} motion={motion} overlay={winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
+      }}>{Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}</select></label>)}</div>}<div className="ck-dock-row"><MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing || state.won} /><ProgramControls count={queue.length} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} /></div><p className="ck-keys">{t.keysHint(shortcut ? dockKeys[shortcut]?.name : undefined)}</p></div>} motion={motion} overlay={winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
         <GridBoard cells={cells} at={state.at} art={cfg.art} label={t.board} reading={t.reading(state.at.y + 1, state.at.x + 1)} knight={<Pong sprite={kitSprite} clip={clip} face={facing} />} />
       </GameZone>
     </div><aside className="ck-card"><div className="ck-card-head"><figure className="ck-kit"><img className="ck-kit-face" src={kitFaces[kitMood({ won: state.won, taps: state.taps, bump: failed >= 0, cheered: clip === 'cheer' })]} alt="" width={64} height={64}/><figcaption className="ck-kit-name">{t.kitName}</figcaption></figure><p className="ck-chip">{t.taskOf(index + 1, tasks.length)}</p></div>

@@ -4,7 +4,8 @@
 .kit-gamezone[data-world=star] { --gz-sky:var(--ink); --gz-far:var(--color-primary); --gz-mid:var(--color-primary-hover, var(--color-primary)); --gz-near:var(--ink); --gz-ink:var(--map-stone-dark); }
 .kit-gamezone-scene { position:relative; isolation:isolate; display:grid; place-items:center; height:clamp(270px, calc(100svh - 390px), 560px); overflow:hidden; }
 /* Coding Knight grows with available viewport height, including when zoomed. */
-.ck .kit-gamezone-scene { height:clamp(270px, calc(100svh - 390px), 940px); }
+/* Fix pass 14: the lesson head now carries its story line (about 32 px), so the plain scene gives that room back. */
+.ck .kit-gamezone-scene { height:clamp(270px, calc(100svh - 425px), 940px); }
 /* Phase 0 Part 4 fix: a lesson with a queued-program dock (repeat count + keys + hint) keeps the whole game area on the
    first screen (the dock's hint stood below the fold at 1920/1440/1366/768). */
 .ck .kit-gamezone:has(.kit-gamezone-header) .kit-gamezone-scene { height:clamp(270px, calc(100svh - 470px), 900px); }
@@ -75,10 +76,10 @@
 @keyframes kit-gz-in { from { opacity:0; } to { opacity:1; } }
 .kit-gamezone-dock { display:flex; justify-content:center; align-items:center; min-height:104px; padding:12px 16px; border-top:1px solid var(--color-border); background:var(--ink); color:var(--surface); }
 .kit-gamezone-dock .kit-move-dock { width:100%; min-height:56px; align-items:center; }
-.kit-gamezone-dock .kit-move-key[data-key=light] { display:flex; gap:6px; max-width:none; flex:0 1 auto; padding-inline:16px; }
+.kit-gamezone-dock .kit-move-key[data-key=light], .kit-gamezone-dock .kit-move-key[data-key=torch] { display:flex; gap:6px; max-width:none; flex:0 1 auto; padding-inline:16px; }
 .kit-move-action-word { font:700 var(--type-body)/1.6 var(--font-body); }
 .kit-gamezone-dock .kit-move-key:focus-visible { outline-color:var(--surface); }
-@media(max-width:640px) { .kit-gamezone-scene { height:300px; }.kit-gamezone-board-slot { inset:16px; }.kit-gamezone-dock { min-height:128px; padding:10px 8px; }.kit-gamezone-dock .kit-move-dock { flex-wrap:wrap; }.kit-gamezone-dock .kit-move-key { flex:0 0 48px; height:48px; }.kit-gamezone-dock .kit-move-key[data-key=light] { flex-basis:auto; } }
+@media(max-width:640px) { .kit-gamezone-scene { height:300px; }.kit-gamezone-board-slot { inset:16px; }.kit-gamezone-dock { min-height:128px; padding:10px 8px; }.kit-gamezone-dock .kit-move-dock { flex-wrap:wrap; }.kit-gamezone-dock .kit-move-key { flex:0 0 48px; height:48px; }.kit-gamezone-dock .kit-move-key[data-key=light], .kit-gamezone-dock .kit-move-key[data-key=torch] { flex-basis:auto; } }
 @media(max-width:640px) { .kit-gamezone-header { padding:8px 8px 0; }.kit-gamezone-header .kit-program { grid-template-columns:minmax(0, 1fr) auto; width:100%; padding:6px 8px; }.kit-gamezone-header .kit-program-strip { overflow-x:auto; }.kit-gamezone-header .kit-program-controls { flex-wrap:nowrap; }.kit-gamezone-scene[data-header] > .kit-gamezone-board-slot { margin:8px 16px 16px; } }
 @media(max-width:640px) { .kit-gamezone-overlay { place-items:end stretch; padding:8px; background:color-mix(in oklab, var(--ink) 12%, transparent); } }
 @media(prefers-reduced-motion:reduce) { .kit-gamezone-bg [data-depth] { transform:none!important; }.kit-gamezone-overlay { animation:none; } }

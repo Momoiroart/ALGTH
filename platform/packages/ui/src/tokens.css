@@ -60,6 +60,14 @@
   --island-desert: #e2c28a;
   --island-desert-soft: #f4e3bc;
   --island-desert-ink: #8a5a2b;
+  /* Lesson trail stop states (fix pass 14: were raw hex in grid.css). */
+  --trail-done-bg: var(--color-fits-bg);
+  --trail-done-ink: #064e3b;
+  --trail-done-edge: var(--color-fits);
+  --trail-now-bg: var(--color-surface);
+  --trail-now-ink: var(--color-primary);
+  --trail-now-edge: var(--color-primary);
+  --trail-now-ring: var(--color-primary-soft);
   /* Map art palette: shared by WebGL and the still sand texture. These are scene lighting/ground, not UI text pairs. */
   --map-sand: #e8cf9c;
   --map-sea: #92bfcb;
@@ -118,6 +126,13 @@
   --color-tab-track: #151b2b;
   --card-highlight: inset 0 1px 0 rgb(255 255 255 / .08);
   --color-tag: #fff8e7;
+  --trail-done-bg: #14532d;
+  --trail-done-ink: #bbf7d0;
+  --trail-done-edge: #22c55e;
+  --trail-now-bg: #3b0764;
+  --trail-now-ink: #f3e8ff;
+  --trail-now-edge: #a855f7;
+  --trail-now-ring: rgb(168 85 247 / .35);
 }
 
 /* Staff screens (design.md "Forest Scholar Pine"; P4 kit): wrap a staff screen in `.kit-staff` and every kit piece inside
