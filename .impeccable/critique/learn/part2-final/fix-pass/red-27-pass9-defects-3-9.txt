@@ -1,0 +1,733 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:717:1 › Part 2 fix pass 9: r11 defects 3-9
+[WebServer] 8:00:39 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:00:40 AM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 8:00:40 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:00:40 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:00:41 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:00:53 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:00:53 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:01:05 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:01:05 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:01:18 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:01:55 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:02:11 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:02:11 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:02:28 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:02:28 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:02:44 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:02:44 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+  1) [desktop] › tests\ck-student-gate.spec.ts:717:1 › Part 2 fix pass 9: r11 defects 3-9 ──────────
+
+    Error: 1440 en light: header Learn pill height (defect 6)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 48
+    Received:    44
+
+      746 |         await settle('/learn');
+      747 |         const pill = await page.evaluate(() => { const a = document.querySelector('.app-topbar .auth-role-switcher a'); const r = a?.getBoundingClientRect(); return { h: r && r.width ? r.height : 99, current: a?.getAttribute('aria-current') ?? '' }; });
+    > 748 |         expect.soft(pill.h, `${tag}: header Learn pill height (defect 6)`).toBeGreaterThanOrEqual(48);
+          |                                                                            ^
+      749 |         const lobby = await page.evaluate(() => {
+      750 |           const g = document.querySelector('.lobby-greeting') as HTMLElement | null;
+      751 |           const ribbon = document.querySelector('.lobby-voyage-ribbon')?.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:748:76
+
+    Error: 1440 en light: lesson-path card height (defect 7)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 100
+    Received:    138
+
+      759 |         expect.soft(lobby.cut, `${tag}: greeting cut with an ellipsis (defect 5)`).toBe(false);
+      760 |         // 7: the lesson path is slim; today is named; the day marks are round, not checkboxes.
+    > 761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+          |                                                                                  ^
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+      763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:761:82
+
+    Error: 1440 en light: week marks round (defect 7)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 13
+    Received:    10
+
+      761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+    > 763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+          |                                                                          ^
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+      765 |         if (lang === 'th') for (const phrase of ['เลเวล 2', 'เกาะสวน']) {
+      766 |           const whole = await page.evaluate(p => { for (const el of document.querySelectorAll('.lobby-tile-note')) { const i = (el.textContent ?? '').indexOf(p); if (i < 0) continue; const r = document.createRange(); const node = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent!.includes(p)); if (!node) return true; const j = node.textContent!.indexOf(p); r.setStart(node, j); r.setEnd(node, j + p.length); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size <= 1; } return true; }, phrase);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:763:74
+
+    Error: 1440 th light: header Learn pill height (defect 6)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 48
+    Received:    44
+
+      746 |         await settle('/learn');
+      747 |         const pill = await page.evaluate(() => { const a = document.querySelector('.app-topbar .auth-role-switcher a'); const r = a?.getBoundingClientRect(); return { h: r && r.width ? r.height : 99, current: a?.getAttribute('aria-current') ?? '' }; });
+    > 748 |         expect.soft(pill.h, `${tag}: header Learn pill height (defect 6)`).toBeGreaterThanOrEqual(48);
+          |                                                                            ^
+      749 |         const lobby = await page.evaluate(() => {
+      750 |           const g = document.querySelector('.lobby-greeting') as HTMLElement | null;
+      751 |           const ribbon = document.querySelector('.lobby-voyage-ribbon')?.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:748:76
+
+    Error: 1440 th light: lesson-path card height (defect 7)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 100
+    Received:    138
+
+      759 |         expect.soft(lobby.cut, `${tag}: greeting cut with an ellipsis (defect 5)`).toBe(false);
+      760 |         // 7: the lesson path is slim; today is named; the day marks are round, not checkboxes.
+    > 761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+          |                                                                                  ^
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+      763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:761:82
+
+    Error: 1440 th light: week marks round (defect 7)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 13
+    Received:    10
+
+      761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+    > 763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+          |                                                                          ^
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+      765 |         if (lang === 'th') for (const phrase of ['เลเวล 2', 'เกาะสวน']) {
+      766 |           const whole = await page.evaluate(p => { for (const el of document.querySelectorAll('.lobby-tile-note')) { const i = (el.textContent ?? '').indexOf(p); if (i < 0) continue; const r = document.createRange(); const node = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent!.includes(p)); if (!node) return true; const j = node.textContent!.indexOf(p); r.setStart(node, j); r.setEnd(node, j + p.length); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size <= 1; } return true; }, phrase);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:763:74
+
+    Error: 768 en light: greeting cut with an ellipsis (defect 5)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      757 |         });
+      758 |         // 5: the greeting is not cut.
+    > 759 |         expect.soft(lobby.cut, `${tag}: greeting cut with an ellipsis (defect 5)`).toBe(false);
+          |                                                                                    ^
+      760 |         // 7: the lesson path is slim; today is named; the day marks are round, not checkboxes.
+      761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:759:84
+
+    Error: 768 en light: lesson-path card height (defect 7)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 100
+    Received:    138
+
+      759 |         expect.soft(lobby.cut, `${tag}: greeting cut with an ellipsis (defect 5)`).toBe(false);
+      760 |         // 7: the lesson path is slim; today is named; the day marks are round, not checkboxes.
+    > 761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+          |                                                                                  ^
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+      763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:761:82
+
+    Error: 768 en light: week marks round (defect 7)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 13
+    Received:    10
+
+      761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+    > 763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+          |                                                                          ^
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+      765 |         if (lang === 'th') for (const phrase of ['เลเวล 2', 'เกาะสวน']) {
+      766 |           const whole = await page.evaluate(p => { for (const el of document.querySelectorAll('.lobby-tile-note')) { const i = (el.textContent ?? '').indexOf(p); if (i < 0) continue; const r = document.createRange(); const node = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent!.includes(p)); if (!node) return true; const j = node.textContent!.indexOf(p); r.setStart(node, j); r.setEnd(node, j + p.length); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size <= 1; } return true; }, phrase);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:763:74
+
+    Error: 768 th light: lesson-path card height (defect 7)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 100
+    Received:    138
+
+      759 |         expect.soft(lobby.cut, `${tag}: greeting cut with an ellipsis (defect 5)`).toBe(false);
+      760 |         // 7: the lesson path is slim; today is named; the day marks are round, not checkboxes.
+    > 761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+          |                                                                                  ^
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+      763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:761:82
+
+    Error: 768 th light: week marks round (defect 7)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 13
+    Received:    10
+
+      761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+    > 763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+          |                                                                          ^
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+      765 |         if (lang === 'th') for (const phrase of ['เลเวล 2', 'เกาะสวน']) {
+      766 |           const whole = await page.evaluate(p => { for (const el of document.querySelectorAll('.lobby-tile-note')) { const i = (el.textContent ?? '').indexOf(p); if (i < 0) continue; const r = document.createRange(); const node = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent!.includes(p)); if (!node) return true; const j = node.textContent!.indexOf(p); r.setStart(node, j); r.setEnd(node, j + p.length); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size <= 1; } return true; }, phrase);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:763:74
+
+    Error: 390 en light: greeting cut with an ellipsis (defect 5)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      757 |         });
+      758 |         // 5: the greeting is not cut.
+    > 759 |         expect.soft(lobby.cut, `${tag}: greeting cut with an ellipsis (defect 5)`).toBe(false);
+          |                                                                                    ^
+      760 |         // 7: the lesson path is slim; today is named; the day marks are round, not checkboxes.
+      761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:759:84
+
+    Error: 390 en light: lesson-path card height (defect 7)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 100
+    Received:    114
+
+      759 |         expect.soft(lobby.cut, `${tag}: greeting cut with an ellipsis (defect 5)`).toBe(false);
+      760 |         // 7: the lesson path is slim; today is named; the day marks are round, not checkboxes.
+    > 761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+          |                                                                                  ^
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+      763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:761:82
+
+    Error: 390 en light: week marks round (defect 7)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 13
+    Received:    10
+
+      761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+    > 763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+          |                                                                          ^
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+      765 |         if (lang === 'th') for (const phrase of ['เลเวล 2', 'เกาะสวน']) {
+      766 |           const whole = await page.evaluate(p => { for (const el of document.querySelectorAll('.lobby-tile-note')) { const i = (el.textContent ?? '').indexOf(p); if (i < 0) continue; const r = document.createRange(); const node = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent!.includes(p)); if (!node) return true; const j = node.textContent!.indexOf(p); r.setStart(node, j); r.setEnd(node, j + p.length); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size <= 1; } return true; }, phrase);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:763:74
+
+    Error: 390 th light: greeting cut with an ellipsis (defect 5)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      757 |         });
+      758 |         // 5: the greeting is not cut.
+    > 759 |         expect.soft(lobby.cut, `${tag}: greeting cut with an ellipsis (defect 5)`).toBe(false);
+          |                                                                                    ^
+      760 |         // 7: the lesson path is slim; today is named; the day marks are round, not checkboxes.
+      761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:759:84
+
+    Error: 390 th light: lesson-path card height (defect 7)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 100
+    Received:    114
+
+      759 |         expect.soft(lobby.cut, `${tag}: greeting cut with an ellipsis (defect 5)`).toBe(false);
+      760 |         // 7: the lesson path is slim; today is named; the day marks are round, not checkboxes.
+    > 761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+          |                                                                                  ^
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+      763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:761:82
+
+    Error: 390 th light: week marks round (defect 7)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 13
+    Received:    10
+
+      761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+    > 763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+          |                                                                          ^
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+      765 |         if (lang === 'th') for (const phrase of ['เลเวล 2', 'เกาะสวน']) {
+      766 |           const whole = await page.evaluate(p => { for (const el of document.querySelectorAll('.lobby-tile-note')) { const i = (el.textContent ?? '').indexOf(p); if (i < 0) continue; const r = document.createRange(); const node = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent!.includes(p)); if (!node) return true; const j = node.textContent!.indexOf(p); r.setStart(node, j); r.setEnd(node, j + p.length); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size <= 1; } return true; }, phrase);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:763:74
+
+    Error: 390 th light: "เลเวล 2" split across lines (defect 8)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      765 |         if (lang === 'th') for (const phrase of ['เลเวล 2', 'เกาะสวน']) {
+      766 |           const whole = await page.evaluate(p => { for (const el of document.querySelectorAll('.lobby-tile-note')) { const i = (el.textContent ?? '').indexOf(p); if (i < 0) continue; const r = document.createRange(); const node = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent!.includes(p)); if (!node) return true; const j = node.textContent!.indexOf(p); r.setStart(node, j); r.setEnd(node, j + p.length); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size <= 1; } return true; }, phrase);
+    > 767 |           expect.soft(whole, `${tag}: "${phrase}" split across lines (defect 8)`).toBe(true);
+          |                                                                                   ^
+      768 |         }
+      769 |       }
+      770 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:767:83
+
+    Error: 390 th light: "เกาะสวน" split across lines (defect 8)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      765 |         if (lang === 'th') for (const phrase of ['เลเวล 2', 'เกาะสวน']) {
+      766 |           const whole = await page.evaluate(p => { for (const el of document.querySelectorAll('.lobby-tile-note')) { const i = (el.textContent ?? '').indexOf(p); if (i < 0) continue; const r = document.createRange(); const node = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent!.includes(p)); if (!node) return true; const j = node.textContent!.indexOf(p); r.setStart(node, j); r.setEnd(node, j + p.length); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size <= 1; } return true; }, phrase);
+    > 767 |           expect.soft(whole, `${tag}: "${phrase}" split across lines (defect 8)`).toBe(true);
+          |                                                                                   ^
+      768 |         }
+      769 |       }
+      770 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:767:83
+
+    Error: 1440 en dark: header Learn pill height (defect 6)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 48
+    Received:    44
+
+      746 |         await settle('/learn');
+      747 |         const pill = await page.evaluate(() => { const a = document.querySelector('.app-topbar .auth-role-switcher a'); const r = a?.getBoundingClientRect(); return { h: r && r.width ? r.height : 99, current: a?.getAttribute('aria-current') ?? '' }; });
+    > 748 |         expect.soft(pill.h, `${tag}: header Learn pill height (defect 6)`).toBeGreaterThanOrEqual(48);
+          |                                                                            ^
+      749 |         const lobby = await page.evaluate(() => {
+      750 |           const g = document.querySelector('.lobby-greeting') as HTMLElement | null;
+      751 |           const ribbon = document.querySelector('.lobby-voyage-ribbon')?.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:748:76
+
+    Error: 1440 en dark: lesson-path card height (defect 7)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 100
+    Received:    138
+
+      759 |         expect.soft(lobby.cut, `${tag}: greeting cut with an ellipsis (defect 5)`).toBe(false);
+      760 |         // 7: the lesson path is slim; today is named; the day marks are round, not checkboxes.
+    > 761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+          |                                                                                  ^
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+      763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:761:82
+
+    Error: 1440 en dark: week marks round (defect 7)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 13
+    Received:    10
+
+      761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+    > 763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+          |                                                                          ^
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+      765 |         if (lang === 'th') for (const phrase of ['เลเวล 2', 'เกาะสวน']) {
+      766 |           const whole = await page.evaluate(p => { for (const el of document.querySelectorAll('.lobby-tile-note')) { const i = (el.textContent ?? '').indexOf(p); if (i < 0) continue; const r = document.createRange(); const node = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent!.includes(p)); if (!node) return true; const j = node.textContent!.indexOf(p); r.setStart(node, j); r.setEnd(node, j + p.length); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size <= 1; } return true; }, phrase);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:763:74
+
+    Error: 1440 th dark: header Learn pill height (defect 6)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 48
+    Received:    44
+
+      746 |         await settle('/learn');
+      747 |         const pill = await page.evaluate(() => { const a = document.querySelector('.app-topbar .auth-role-switcher a'); const r = a?.getBoundingClientRect(); return { h: r && r.width ? r.height : 99, current: a?.getAttribute('aria-current') ?? '' }; });
+    > 748 |         expect.soft(pill.h, `${tag}: header Learn pill height (defect 6)`).toBeGreaterThanOrEqual(48);
+          |                                                                            ^
+      749 |         const lobby = await page.evaluate(() => {
+      750 |           const g = document.querySelector('.lobby-greeting') as HTMLElement | null;
+      751 |           const ribbon = document.querySelector('.lobby-voyage-ribbon')?.getBoundingClientRect();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:748:76
+
+    Error: 1440 th dark: lesson-path card height (defect 7)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 100
+    Received:    138
+
+      759 |         expect.soft(lobby.cut, `${tag}: greeting cut with an ellipsis (defect 5)`).toBe(false);
+      760 |         // 7: the lesson path is slim; today is named; the day marks are round, not checkboxes.
+    > 761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+          |                                                                                  ^
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+      763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:761:82
+
+    Error: 1440 th dark: week marks round (defect 7)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 13
+    Received:    10
+
+      761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+    > 763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+          |                                                                          ^
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+      765 |         if (lang === 'th') for (const phrase of ['เลเวล 2', 'เกาะสวน']) {
+      766 |           const whole = await page.evaluate(p => { for (const el of document.querySelectorAll('.lobby-tile-note')) { const i = (el.textContent ?? '').indexOf(p); if (i < 0) continue; const r = document.createRange(); const node = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent!.includes(p)); if (!node) return true; const j = node.textContent!.indexOf(p); r.setStart(node, j); r.setEnd(node, j + p.length); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size <= 1; } return true; }, phrase);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:763:74
+
+    Error: 768 en dark: greeting cut with an ellipsis (defect 5)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      757 |         });
+      758 |         // 5: the greeting is not cut.
+    > 759 |         expect.soft(lobby.cut, `${tag}: greeting cut with an ellipsis (defect 5)`).toBe(false);
+          |                                                                                    ^
+      760 |         // 7: the lesson path is slim; today is named; the day marks are round, not checkboxes.
+      761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:759:84
+
+    Error: 768 en dark: lesson-path card height (defect 7)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 100
+    Received:    138
+
+      759 |         expect.soft(lobby.cut, `${tag}: greeting cut with an ellipsis (defect 5)`).toBe(false);
+      760 |         // 7: the lesson path is slim; today is named; the day marks are round, not checkboxes.
+    > 761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+          |                                                                                  ^
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+      763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:761:82
+
+    Error: 768 en dark: week marks round (defect 7)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 13
+    Received:    10
+
+      761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+    > 763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+          |                                                                          ^
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+      765 |         if (lang === 'th') for (const phrase of ['เลเวล 2', 'เกาะสวน']) {
+      766 |           const whole = await page.evaluate(p => { for (const el of document.querySelectorAll('.lobby-tile-note')) { const i = (el.textContent ?? '').indexOf(p); if (i < 0) continue; const r = document.createRange(); const node = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent!.includes(p)); if (!node) return true; const j = node.textContent!.indexOf(p); r.setStart(node, j); r.setEnd(node, j + p.length); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size <= 1; } return true; }, phrase);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:763:74
+
+    Error: 768 th dark: lesson-path card height (defect 7)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 100
+    Received:    138
+
+      759 |         expect.soft(lobby.cut, `${tag}: greeting cut with an ellipsis (defect 5)`).toBe(false);
+      760 |         // 7: the lesson path is slim; today is named; the day marks are round, not checkboxes.
+    > 761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+          |                                                                                  ^
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+      763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:761:82
+
+    Error: 768 th dark: week marks round (defect 7)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 13
+    Received:    10
+
+      761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+    > 763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+          |                                                                          ^
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+      765 |         if (lang === 'th') for (const phrase of ['เลเวล 2', 'เกาะสวน']) {
+      766 |           const whole = await page.evaluate(p => { for (const el of document.querySelectorAll('.lobby-tile-note')) { const i = (el.textContent ?? '').indexOf(p); if (i < 0) continue; const r = document.createRange(); const node = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent!.includes(p)); if (!node) return true; const j = node.textContent!.indexOf(p); r.setStart(node, j); r.setEnd(node, j + p.length); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size <= 1; } return true; }, phrase);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:763:74
+
+    Error: 390 en dark: greeting cut with an ellipsis (defect 5)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      757 |         });
+      758 |         // 5: the greeting is not cut.
+    > 759 |         expect.soft(lobby.cut, `${tag}: greeting cut with an ellipsis (defect 5)`).toBe(false);
+          |                                                                                    ^
+      760 |         // 7: the lesson path is slim; today is named; the day marks are round, not checkboxes.
+      761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:759:84
+
+    Error: 390 en dark: lesson-path card height (defect 7)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 100
+    Received:    114
+
+      759 |         expect.soft(lobby.cut, `${tag}: greeting cut with an ellipsis (defect 5)`).toBe(false);
+      760 |         // 7: the lesson path is slim; today is named; the day marks are round, not checkboxes.
+    > 761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+          |                                                                                  ^
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+      763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:761:82
+
+    Error: 390 en dark: week marks round (defect 7)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 13
+    Received:    10
+
+      761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+    > 763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+          |                                                                          ^
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+      765 |         if (lang === 'th') for (const phrase of ['เลเวล 2', 'เกาะสวน']) {
+      766 |           const whole = await page.evaluate(p => { for (const el of document.querySelectorAll('.lobby-tile-note')) { const i = (el.textContent ?? '').indexOf(p); if (i < 0) continue; const r = document.createRange(); const node = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent!.includes(p)); if (!node) return true; const j = node.textContent!.indexOf(p); r.setStart(node, j); r.setEnd(node, j + p.length); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size <= 1; } return true; }, phrase);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:763:74
+
+    Error: 390 th dark: greeting cut with an ellipsis (defect 5)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      757 |         });
+      758 |         // 5: the greeting is not cut.
+    > 759 |         expect.soft(lobby.cut, `${tag}: greeting cut with an ellipsis (defect 5)`).toBe(false);
+          |                                                                                    ^
+      760 |         // 7: the lesson path is slim; today is named; the day marks are round, not checkboxes.
+      761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:759:84
+
+    Error: 390 th dark: lesson-path card height (defect 7)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 100
+    Received:    114
+
+      759 |         expect.soft(lobby.cut, `${tag}: greeting cut with an ellipsis (defect 5)`).toBe(false);
+      760 |         // 7: the lesson path is slim; today is named; the day marks are round, not checkboxes.
+    > 761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+          |                                                                                  ^
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+      763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:761:82
+
+    Error: 390 th dark: week marks round (defect 7)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 13
+    Received:    10
+
+      761 |         expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(100);
+      762 |         expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+    > 763 |         expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+          |                                                                          ^
+      764 |         // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+      765 |         if (lang === 'th') for (const phrase of ['เลเวล 2', 'เกาะสวน']) {
+      766 |           const whole = await page.evaluate(p => { for (const el of document.querySelectorAll('.lobby-tile-note')) { const i = (el.textContent ?? '').indexOf(p); if (i < 0) continue; const r = document.createRange(); const node = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent!.includes(p)); if (!node) return true; const j = node.textContent!.indexOf(p); r.setStart(node, j); r.setEnd(node, j + p.length); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size <= 1; } return true; }, phrase);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:763:74
+
+    Error: 390 th dark: "เลเวล 2" split across lines (defect 8)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      765 |         if (lang === 'th') for (const phrase of ['เลเวล 2', 'เกาะสวน']) {
+      766 |           const whole = await page.evaluate(p => { for (const el of document.querySelectorAll('.lobby-tile-note')) { const i = (el.textContent ?? '').indexOf(p); if (i < 0) continue; const r = document.createRange(); const node = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent!.includes(p)); if (!node) return true; const j = node.textContent!.indexOf(p); r.setStart(node, j); r.setEnd(node, j + p.length); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size <= 1; } return true; }, phrase);
+    > 767 |           expect.soft(whole, `${tag}: "${phrase}" split across lines (defect 8)`).toBe(true);
+          |                                                                                   ^
+      768 |         }
+      769 |       }
+      770 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:767:83
+
+    Error: 390 th dark: "เกาะสวน" split across lines (defect 8)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      765 |         if (lang === 'th') for (const phrase of ['เลเวล 2', 'เกาะสวน']) {
+      766 |           const whole = await page.evaluate(p => { for (const el of document.querySelectorAll('.lobby-tile-note')) { const i = (el.textContent ?? '').indexOf(p); if (i < 0) continue; const r = document.createRange(); const node = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent!.includes(p)); if (!node) return true; const j = node.textContent!.indexOf(p); r.setStart(node, j); r.setEnd(node, j + p.length); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size <= 1; } return true; }, phrase);
+    > 767 |           expect.soft(whole, `${tag}: "${phrase}" split across lines (defect 8)`).toBe(true);
+          |                                                                                   ^
+      768 |         }
+      769 |       }
+      770 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:767:83
+
+    Error: 1440 en lite light: hero ground lightness (defect 9)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 60
+    Received:    42.333333333333336
+
+      774 |       await page.setViewportSize({ width: 1440, height: 900 }); await setPrefs(lang, true); await settle('/learn');
+      775 |       const bg = await page.evaluate(() => { const el = document.querySelector('.lobby-stage .module-story-illustration'); const c = el ? getComputedStyle(el).backgroundColor : ''; const n = (c.match(/[\d.]+/g) ?? []).map(Number); return n.length >= 3 ? (n[0]! + n[1]! + n[2]!) / 3 : 255; });
+    > 776 |       expect.soft(bg, `1440 ${lang} lite light: hero ground lightness (defect 9)`).toBeGreaterThanOrEqual(60);
+          |                                                                                    ^
+      777 |     }
+      778 |   } finally { learner.remove(); }
+      779 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:776:84
+
+    Error: 1440 th lite light: hero ground lightness (defect 9)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 60
+    Received:    42.333333333333336
+
+      774 |       await page.setViewportSize({ width: 1440, height: 900 }); await setPrefs(lang, true); await settle('/learn');
+      775 |       const bg = await page.evaluate(() => { const el = document.querySelector('.lobby-stage .module-story-illustration'); const c = el ? getComputedStyle(el).backgroundColor : ''; const n = (c.match(/[\d.]+/g) ?? []).map(Number); return n.length >= 3 ? (n[0]! + n[1]! + n[2]!) / 3 : 255; });
+    > 776 |       expect.soft(bg, `1440 ${lang} lite light: hero ground lightness (defect 9)`).toBeGreaterThanOrEqual(60);
+          |                                                                                    ^
+      777 |     }
+      778 |   } finally { learner.remove(); }
+      779 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:776:84
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-pass-9-r11-defects-3-9-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\platform\ck-student-gate-Part-2-fix-pass-9-r11-defects-3-9-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-pass-9-r11-defects-3-9-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\platform\ck-student-gate-Part-2-fix-pass-9-r11-defects-3-9-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:717:1 › Part 2 fix pass 9: r11 defects 3-9 ───────────

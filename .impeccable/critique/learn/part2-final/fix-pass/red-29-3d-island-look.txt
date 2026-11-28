@@ -1,0 +1,345 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:718:1 › Part 2 fix pass 9: r11 defects 3-9
+[WebServer] 8:42:01 AM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 8:42:01 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:42:01 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:42:02 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:42:14 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:42:15 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:42:29 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:42:29 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:42:43 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:43:23 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:43:38 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:43:38 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:43:38 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:43:52 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:43:52 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 8:44:08 AM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+  1) [desktop] › tests\ck-student-gate.spec.ts:718:1 › Part 2 fix pass 9: r11 defects 3-9 ──────────
+
+    Error: 1440 en light: 3D chart island picture (defect 1)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /island-knight/
+    Received string:  ""
+
+      748 |           const canvas = document.querySelector('.course-sea canvas'); const z = (e: Element | null | undefined) => e ? Number(getComputedStyle(e).zIndex) || 0 : 0;
+      749 |           return { src: img?.currentSrc.split('/').pop() ?? '', shown: !!r && r.width > 40, above: !!img && z(img) > z(canvas) }; });
+    > 750 |         if (live) { expect.soft(live.src, `${tag}: 3D chart island picture (defect 1)`).toMatch(/island-knight/); expect.soft(live.shown && live.above, `${tag}: island drawn above the chart grid (defect 4)`).toBe(true); }
+          |                                                                                         ^
+      751 |         // 3: every filled map button reads at AA in both themes.
+      752 |         expect.soft(await contrast('.course-sea .kit-map-go, .course-sea .course-sea-direct'), `${tag}: Open course contrast (defect 3)`).toBeGreaterThanOrEqual(4.5);
+      753 |         // 6: the header learner pill is a 48 px target and not marked current on Home.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:750:89
+
+    Error: 1440 en light: island drawn above the chart grid (defect 4)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      748 |           const canvas = document.querySelector('.course-sea canvas'); const z = (e: Element | null | undefined) => e ? Number(getComputedStyle(e).zIndex) || 0 : 0;
+      749 |           return { src: img?.currentSrc.split('/').pop() ?? '', shown: !!r && r.width > 40, above: !!img && z(img) > z(canvas) }; });
+    > 750 |         if (live) { expect.soft(live.src, `${tag}: 3D chart island picture (defect 1)`).toMatch(/island-knight/); expect.soft(live.shown && live.above, `${tag}: island drawn above the chart grid (defect 4)`).toBe(true); }
+          |                                                                                                                                                                                                                 ^
+      751 |         // 3: every filled map button reads at AA in both themes.
+      752 |         expect.soft(await contrast('.course-sea .kit-map-go, .course-sea .course-sea-direct'), `${tag}: Open course contrast (defect 3)`).toBeGreaterThanOrEqual(4.5);
+      753 |         // 6: the header learner pill is a 48 px target and not marked current on Home.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:750:209
+
+    Error: 1440 th light: 3D chart island picture (defect 1)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /island-knight/
+    Received string:  ""
+
+      748 |           const canvas = document.querySelector('.course-sea canvas'); const z = (e: Element | null | undefined) => e ? Number(getComputedStyle(e).zIndex) || 0 : 0;
+      749 |           return { src: img?.currentSrc.split('/').pop() ?? '', shown: !!r && r.width > 40, above: !!img && z(img) > z(canvas) }; });
+    > 750 |         if (live) { expect.soft(live.src, `${tag}: 3D chart island picture (defect 1)`).toMatch(/island-knight/); expect.soft(live.shown && live.above, `${tag}: island drawn above the chart grid (defect 4)`).toBe(true); }
+          |                                                                                         ^
+      751 |         // 3: every filled map button reads at AA in both themes.
+      752 |         expect.soft(await contrast('.course-sea .kit-map-go, .course-sea .course-sea-direct'), `${tag}: Open course contrast (defect 3)`).toBeGreaterThanOrEqual(4.5);
+      753 |         // 6: the header learner pill is a 48 px target and not marked current on Home.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:750:89
+
+    Error: 1440 th light: island drawn above the chart grid (defect 4)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      748 |           const canvas = document.querySelector('.course-sea canvas'); const z = (e: Element | null | undefined) => e ? Number(getComputedStyle(e).zIndex) || 0 : 0;
+      749 |           return { src: img?.currentSrc.split('/').pop() ?? '', shown: !!r && r.width > 40, above: !!img && z(img) > z(canvas) }; });
+    > 750 |         if (live) { expect.soft(live.src, `${tag}: 3D chart island picture (defect 1)`).toMatch(/island-knight/); expect.soft(live.shown && live.above, `${tag}: island drawn above the chart grid (defect 4)`).toBe(true); }
+          |                                                                                                                                                                                                                 ^
+      751 |         // 3: every filled map button reads at AA in both themes.
+      752 |         expect.soft(await contrast('.course-sea .kit-map-go, .course-sea .course-sea-direct'), `${tag}: Open course contrast (defect 3)`).toBeGreaterThanOrEqual(4.5);
+      753 |         // 6: the header learner pill is a 48 px target and not marked current on Home.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:750:209
+
+    Error: 768 en light: 3D chart island picture (defect 1)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /island-knight/
+    Received string:  ""
+
+      748 |           const canvas = document.querySelector('.course-sea canvas'); const z = (e: Element | null | undefined) => e ? Number(getComputedStyle(e).zIndex) || 0 : 0;
+      749 |           return { src: img?.currentSrc.split('/').pop() ?? '', shown: !!r && r.width > 40, above: !!img && z(img) > z(canvas) }; });
+    > 750 |         if (live) { expect.soft(live.src, `${tag}: 3D chart island picture (defect 1)`).toMatch(/island-knight/); expect.soft(live.shown && live.above, `${tag}: island drawn above the chart grid (defect 4)`).toBe(true); }
+          |                                                                                         ^
+      751 |         // 3: every filled map button reads at AA in both themes.
+      752 |         expect.soft(await contrast('.course-sea .kit-map-go, .course-sea .course-sea-direct'), `${tag}: Open course contrast (defect 3)`).toBeGreaterThanOrEqual(4.5);
+      753 |         // 6: the header learner pill is a 48 px target and not marked current on Home.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:750:89
+
+    Error: 768 en light: island drawn above the chart grid (defect 4)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      748 |           const canvas = document.querySelector('.course-sea canvas'); const z = (e: Element | null | undefined) => e ? Number(getComputedStyle(e).zIndex) || 0 : 0;
+      749 |           return { src: img?.currentSrc.split('/').pop() ?? '', shown: !!r && r.width > 40, above: !!img && z(img) > z(canvas) }; });
+    > 750 |         if (live) { expect.soft(live.src, `${tag}: 3D chart island picture (defect 1)`).toMatch(/island-knight/); expect.soft(live.shown && live.above, `${tag}: island drawn above the chart grid (defect 4)`).toBe(true); }
+          |                                                                                                                                                                                                                 ^
+      751 |         // 3: every filled map button reads at AA in both themes.
+      752 |         expect.soft(await contrast('.course-sea .kit-map-go, .course-sea .course-sea-direct'), `${tag}: Open course contrast (defect 3)`).toBeGreaterThanOrEqual(4.5);
+      753 |         // 6: the header learner pill is a 48 px target and not marked current on Home.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:750:209
+
+    Error: 768 th light: 3D chart island picture (defect 1)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /island-knight/
+    Received string:  ""
+
+      748 |           const canvas = document.querySelector('.course-sea canvas'); const z = (e: Element | null | undefined) => e ? Number(getComputedStyle(e).zIndex) || 0 : 0;
+      749 |           return { src: img?.currentSrc.split('/').pop() ?? '', shown: !!r && r.width > 40, above: !!img && z(img) > z(canvas) }; });
+    > 750 |         if (live) { expect.soft(live.src, `${tag}: 3D chart island picture (defect 1)`).toMatch(/island-knight/); expect.soft(live.shown && live.above, `${tag}: island drawn above the chart grid (defect 4)`).toBe(true); }
+          |                                                                                         ^
+      751 |         // 3: every filled map button reads at AA in both themes.
+      752 |         expect.soft(await contrast('.course-sea .kit-map-go, .course-sea .course-sea-direct'), `${tag}: Open course contrast (defect 3)`).toBeGreaterThanOrEqual(4.5);
+      753 |         // 6: the header learner pill is a 48 px target and not marked current on Home.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:750:89
+
+    Error: 768 th light: island drawn above the chart grid (defect 4)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      748 |           const canvas = document.querySelector('.course-sea canvas'); const z = (e: Element | null | undefined) => e ? Number(getComputedStyle(e).zIndex) || 0 : 0;
+      749 |           return { src: img?.currentSrc.split('/').pop() ?? '', shown: !!r && r.width > 40, above: !!img && z(img) > z(canvas) }; });
+    > 750 |         if (live) { expect.soft(live.src, `${tag}: 3D chart island picture (defect 1)`).toMatch(/island-knight/); expect.soft(live.shown && live.above, `${tag}: island drawn above the chart grid (defect 4)`).toBe(true); }
+          |                                                                                                                                                                                                                 ^
+      751 |         // 3: every filled map button reads at AA in both themes.
+      752 |         expect.soft(await contrast('.course-sea .kit-map-go, .course-sea .course-sea-direct'), `${tag}: Open course contrast (defect 3)`).toBeGreaterThanOrEqual(4.5);
+      753 |         // 6: the header learner pill is a 48 px target and not marked current on Home.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:750:209
+
+    Error: 1440 en dark: 3D chart island picture (defect 1)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /island-knight/
+    Received string:  ""
+
+      748 |           const canvas = document.querySelector('.course-sea canvas'); const z = (e: Element | null | undefined) => e ? Number(getComputedStyle(e).zIndex) || 0 : 0;
+      749 |           return { src: img?.currentSrc.split('/').pop() ?? '', shown: !!r && r.width > 40, above: !!img && z(img) > z(canvas) }; });
+    > 750 |         if (live) { expect.soft(live.src, `${tag}: 3D chart island picture (defect 1)`).toMatch(/island-knight/); expect.soft(live.shown && live.above, `${tag}: island drawn above the chart grid (defect 4)`).toBe(true); }
+          |                                                                                         ^
+      751 |         // 3: every filled map button reads at AA in both themes.
+      752 |         expect.soft(await contrast('.course-sea .kit-map-go, .course-sea .course-sea-direct'), `${tag}: Open course contrast (defect 3)`).toBeGreaterThanOrEqual(4.5);
+      753 |         // 6: the header learner pill is a 48 px target and not marked current on Home.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:750:89
+
+    Error: 1440 en dark: island drawn above the chart grid (defect 4)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      748 |           const canvas = document.querySelector('.course-sea canvas'); const z = (e: Element | null | undefined) => e ? Number(getComputedStyle(e).zIndex) || 0 : 0;
+      749 |           return { src: img?.currentSrc.split('/').pop() ?? '', shown: !!r && r.width > 40, above: !!img && z(img) > z(canvas) }; });
+    > 750 |         if (live) { expect.soft(live.src, `${tag}: 3D chart island picture (defect 1)`).toMatch(/island-knight/); expect.soft(live.shown && live.above, `${tag}: island drawn above the chart grid (defect 4)`).toBe(true); }
+          |                                                                                                                                                                                                                 ^
+      751 |         // 3: every filled map button reads at AA in both themes.
+      752 |         expect.soft(await contrast('.course-sea .kit-map-go, .course-sea .course-sea-direct'), `${tag}: Open course contrast (defect 3)`).toBeGreaterThanOrEqual(4.5);
+      753 |         // 6: the header learner pill is a 48 px target and not marked current on Home.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:750:209
+
+    Error: 1440 th dark: 3D chart island picture (defect 1)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /island-knight/
+    Received string:  ""
+
+      748 |           const canvas = document.querySelector('.course-sea canvas'); const z = (e: Element | null | undefined) => e ? Number(getComputedStyle(e).zIndex) || 0 : 0;
+      749 |           return { src: img?.currentSrc.split('/').pop() ?? '', shown: !!r && r.width > 40, above: !!img && z(img) > z(canvas) }; });
+    > 750 |         if (live) { expect.soft(live.src, `${tag}: 3D chart island picture (defect 1)`).toMatch(/island-knight/); expect.soft(live.shown && live.above, `${tag}: island drawn above the chart grid (defect 4)`).toBe(true); }
+          |                                                                                         ^
+      751 |         // 3: every filled map button reads at AA in both themes.
+      752 |         expect.soft(await contrast('.course-sea .kit-map-go, .course-sea .course-sea-direct'), `${tag}: Open course contrast (defect 3)`).toBeGreaterThanOrEqual(4.5);
+      753 |         // 6: the header learner pill is a 48 px target and not marked current on Home.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:750:89
+
+    Error: 1440 th dark: island drawn above the chart grid (defect 4)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      748 |           const canvas = document.querySelector('.course-sea canvas'); const z = (e: Element | null | undefined) => e ? Number(getComputedStyle(e).zIndex) || 0 : 0;
+      749 |           return { src: img?.currentSrc.split('/').pop() ?? '', shown: !!r && r.width > 40, above: !!img && z(img) > z(canvas) }; });
+    > 750 |         if (live) { expect.soft(live.src, `${tag}: 3D chart island picture (defect 1)`).toMatch(/island-knight/); expect.soft(live.shown && live.above, `${tag}: island drawn above the chart grid (defect 4)`).toBe(true); }
+          |                                                                                                                                                                                                                 ^
+      751 |         // 3: every filled map button reads at AA in both themes.
+      752 |         expect.soft(await contrast('.course-sea .kit-map-go, .course-sea .course-sea-direct'), `${tag}: Open course contrast (defect 3)`).toBeGreaterThanOrEqual(4.5);
+      753 |         // 6: the header learner pill is a 48 px target and not marked current on Home.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:750:209
+
+    Error: 768 en dark: 3D chart island picture (defect 1)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /island-knight/
+    Received string:  ""
+
+      748 |           const canvas = document.querySelector('.course-sea canvas'); const z = (e: Element | null | undefined) => e ? Number(getComputedStyle(e).zIndex) || 0 : 0;
+      749 |           return { src: img?.currentSrc.split('/').pop() ?? '', shown: !!r && r.width > 40, above: !!img && z(img) > z(canvas) }; });
+    > 750 |         if (live) { expect.soft(live.src, `${tag}: 3D chart island picture (defect 1)`).toMatch(/island-knight/); expect.soft(live.shown && live.above, `${tag}: island drawn above the chart grid (defect 4)`).toBe(true); }
+          |                                                                                         ^
+      751 |         // 3: every filled map button reads at AA in both themes.
+      752 |         expect.soft(await contrast('.course-sea .kit-map-go, .course-sea .course-sea-direct'), `${tag}: Open course contrast (defect 3)`).toBeGreaterThanOrEqual(4.5);
+      753 |         // 6: the header learner pill is a 48 px target and not marked current on Home.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:750:89
+
+    Error: 768 en dark: island drawn above the chart grid (defect 4)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      748 |           const canvas = document.querySelector('.course-sea canvas'); const z = (e: Element | null | undefined) => e ? Number(getComputedStyle(e).zIndex) || 0 : 0;
+      749 |           return { src: img?.currentSrc.split('/').pop() ?? '', shown: !!r && r.width > 40, above: !!img && z(img) > z(canvas) }; });
+    > 750 |         if (live) { expect.soft(live.src, `${tag}: 3D chart island picture (defect 1)`).toMatch(/island-knight/); expect.soft(live.shown && live.above, `${tag}: island drawn above the chart grid (defect 4)`).toBe(true); }
+          |                                                                                                                                                                                                                 ^
+      751 |         // 3: every filled map button reads at AA in both themes.
+      752 |         expect.soft(await contrast('.course-sea .kit-map-go, .course-sea .course-sea-direct'), `${tag}: Open course contrast (defect 3)`).toBeGreaterThanOrEqual(4.5);
+      753 |         // 6: the header learner pill is a 48 px target and not marked current on Home.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:750:209
+
+    Error: 768 th dark: 3D chart island picture (defect 1)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /island-knight/
+    Received string:  ""
+
+      748 |           const canvas = document.querySelector('.course-sea canvas'); const z = (e: Element | null | undefined) => e ? Number(getComputedStyle(e).zIndex) || 0 : 0;
+      749 |           return { src: img?.currentSrc.split('/').pop() ?? '', shown: !!r && r.width > 40, above: !!img && z(img) > z(canvas) }; });
+    > 750 |         if (live) { expect.soft(live.src, `${tag}: 3D chart island picture (defect 1)`).toMatch(/island-knight/); expect.soft(live.shown && live.above, `${tag}: island drawn above the chart grid (defect 4)`).toBe(true); }
+          |                                                                                         ^
+      751 |         // 3: every filled map button reads at AA in both themes.
+      752 |         expect.soft(await contrast('.course-sea .kit-map-go, .course-sea .course-sea-direct'), `${tag}: Open course contrast (defect 3)`).toBeGreaterThanOrEqual(4.5);
+      753 |         // 6: the header learner pill is a 48 px target and not marked current on Home.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:750:89
+
+    Error: 768 th dark: island drawn above the chart grid (defect 4)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      748 |           const canvas = document.querySelector('.course-sea canvas'); const z = (e: Element | null | undefined) => e ? Number(getComputedStyle(e).zIndex) || 0 : 0;
+      749 |           return { src: img?.currentSrc.split('/').pop() ?? '', shown: !!r && r.width > 40, above: !!img && z(img) > z(canvas) }; });
+    > 750 |         if (live) { expect.soft(live.src, `${tag}: 3D chart island picture (defect 1)`).toMatch(/island-knight/); expect.soft(live.shown && live.above, `${tag}: island drawn above the chart grid (defect 4)`).toBe(true); }
+          |                                                                                                                                                                                                                 ^
+      751 |         // 3: every filled map button reads at AA in both themes.
+      752 |         expect.soft(await contrast('.course-sea .kit-map-go, .course-sea .course-sea-direct'), `${tag}: Open course contrast (defect 3)`).toBeGreaterThanOrEqual(4.5);
+      753 |         // 6: the header learner pill is a 48 px target and not marked current on Home.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:750:209
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-pass-9-r11-defects-3-9-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\platform\ck-student-gate-Part-2-fix-pass-9-r11-defects-3-9-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-pass-9-r11-defects-3-9-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\platform\ck-student-gate-Part-2-fix-pass-9-r11-defects-3-9-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:718:1 › Part 2 fix pass 9: r11 defects 3-9 ───────────

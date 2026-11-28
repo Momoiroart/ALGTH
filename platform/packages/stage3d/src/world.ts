@@ -99,6 +99,8 @@ export function livingWorld(options: WorldOptions): LivingWorld {
     if (overhead && !spot) continue;
     const x = spot ? spot.x : centre.x + Math.sin(turn) * far, z = spot ? spot.z : centre.z - Math.cos(turn) * far; const height = size * (0.35 + rand() * 0.4); const base = options.sea ?? 0;
     isles.push(painted(at(new THREE.CylinderGeometry(size * 1.08, size * 1.18, 0.5, 18), x, base + 0.05, z), SAND));
+    // Overhead (the sea chart, Part 2 fix pass 9) an islet is a low sand bar: a green dome with trees read as another course.
+    if (overhead) { isles.push(painted(at(new THREE.SphereGeometry(1, 14, 6, 0, Math.PI * 2, 0, Math.PI / 2), x, base + 0.15, z, size, size * 0.12, size * (0.7 + rand() * 0.3)), SAND)); continue; }
     isles.push(painted(at(new THREE.SphereGeometry(1, 16, 10, 0, Math.PI * 2, 0, Math.PI / 2), x, base + 0.25, z, size, height, size * (0.75 + rand() * 0.3)), rand() < 0.5 ? GRASS : GRASS_DARK));
     // Trees stand on the dome's surface (its height where they stand), a few per island.
     for (let t = 1 + Math.floor(rand() * 3); t > 0; t--) {

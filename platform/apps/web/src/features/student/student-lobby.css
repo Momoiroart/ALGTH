@@ -152,7 +152,7 @@ html[data-motion="calm"] .student-home > .student-lobby {
   place-items: center;
   width: 28px;
   height: 28px;
-  border-radius: 10px;
+  border-radius: 50%;
   /* An empty day keeps 3:1 against the card (non-text contrast; it was 1.7:1 on the edge token). */
   border: 2px solid var(--color-muted);
   background: var(--color-surface);
@@ -216,12 +216,15 @@ html[data-motion="calm"] .student-home > .student-lobby {
 /* --------------------------------------------------------------------------
    Voyage Ribbon (Concept C)
    -------------------------------------------------------------------------- */
+/* Fix pass 9 (defect 7): one slim row, the stops and their caption side by side (it was ~140 px tall). */
 .lobby-voyage-ribbon {
   display: flex;
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
-  padding: 14px 20px 10px;
+  justify-content: center;
+  gap: 0 16px;
+  padding: 4px 20px;
   border-radius: 28px;
   background: var(--color-surface);
   border: 1px solid var(--color-border);
@@ -1080,9 +1083,9 @@ html[data-motion="calm"] .student-home > .student-lobby {
     margin: 0;
     font-size: 1.2rem;
     line-height: 1.35;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    /* Fix pass 9 (defect 5): the whole name, never cut; a long one wraps onto a balanced second line. */
+    text-wrap: balance;
+    overflow-wrap: anywhere;
   }
 
   /* The page frame already keeps 16 px each side on a phone: the lobby adds only 4 more, so the greeting and the tiles
@@ -1141,7 +1144,7 @@ html[data-motion="calm"] .student-home > .student-lobby {
 
   /* The voyage ribbon: every stop inside the rail at 375 (it was centred in a scrolling row, which cut off the first). */
   .lobby-voyage-ribbon {
-    padding: 6px 12px 2px;
+    padding: 2px 12px 0;
     gap: 0;
   }
 
@@ -1238,5 +1241,23 @@ html[data-lite] .lobby-stage .module-story-world[data-still='knight'] .module-st
 }
 /* A tablet greeting keeps one line beside the avatar and Side quests. */
 @media (min-width: 640px) and (max-width: 900px) {
-  .lobby-hud-explorer .lobby-greeting { flex: 1 1 auto; min-width: 0; font-size: 1.5rem; line-height: 1.35; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .lobby-hud-explorer .lobby-greeting { flex: 1 1 auto; min-width: 0; font-size: 1.5rem; line-height: 1.35; text-wrap: balance; }
+}
+
+/* Fix pass 9: a phone keeps the path slim too: the caption under the stops, tight. */
+@media (max-width: 639px) {
+  .lobby-voyage-ribbon .voyage-caption { margin: 0; }
+}
+.lobby-nowrap { white-space: nowrap; }
+
+/* Fix pass 9 (defect 9): Lite in light mode gives the lantern a soft dusk-lilac ground, not a flat heavy navy block;
+   dark mode keeps the night. */
+:root:not([data-theme='dark'])[data-lite] .lobby-stage .module-story-world[data-still='knight'] .module-story-illustration {
+  background: color-mix(in oklab, var(--color-primary) 32%, var(--color-surface));
+}
+/* Fix pass 9 (defect 7): from a tablet up the stops take their own width, so the caption sits beside them in one row. */
+@media (min-width: 640px) {
+  .lobby-voyage-ribbon > .voyage-chain { width: auto; flex: 0 1 auto; padding-inline: 0; }
+  .lobby-voyage-ribbon { flex-wrap: nowrap; padding-inline: 12px; }
+  .lobby-voyage-ribbon .voyage-caption { flex: 0 1 auto; text-align: left; }
 }

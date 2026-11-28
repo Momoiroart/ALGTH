@@ -85,3 +85,5 @@
 @container kit-map (max-width: 640px) { .course-sea-tools .voyage-camera-controls { display: none; } }
 /* The phone map keeps its one instruction line (fix pass 6; the kit hides the hint under 400 px). */
 .course-sea .kit-map[data-size=fit] .kit-map-hint { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; white-space: normal; }
+/* Fix pass 9: the live chart's island picture sits above the canvas (and its grid), under the signs and Pong. */
+.course-sea-island-live { z-index: 1; }

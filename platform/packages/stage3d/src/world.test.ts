@@ -63,3 +63,16 @@ describe('an overhead view with no room for islets (Part 2 fix pass 7 regression
     world.dispose();
   });
 });
+
+describe('overhead islets are scenery, not courses (Part 2 fix pass 9, Impeccable A r11: the green chain read as courses)', () => {
+  it('draws them as low sand bars: no green dome, no trees', () => {
+    const camera = new THREE.PerspectiveCamera(38, 1.6, 0.1, 240); camera.position.set(0, 30, 6); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
+    const world = livingWorld({ centre: new THREE.Vector3(0, 0, 0), radius: 10, tier: 'high', camera, sea: -0.3, overhead: true, keepClear: (x, z) => Math.hypot(x, z) < 4 });
+    const isles = world.group.getObjectByName('world-isles') as THREE.Mesh | undefined;
+    expect(isles).toBeTruthy();
+    const color = isles!.geometry.getAttribute('color'); const c = new THREE.Color(); let green = 0;
+    for (let i = 0; i < color.count; i++) { c.fromBufferAttribute(color as THREE.BufferAttribute, i); if (c.g > c.r + 0.08 && c.g > c.b + 0.08) green++; }
+    expect(green, 'green islet vertices').toBe(0);
+    world.dispose();
+  });
+});

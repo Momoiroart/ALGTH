@@ -678,7 +678,8 @@ test('Part 2 fix pass 6: tools in the map, phone instruction, wide lobby composi
       });
       if (w > 900) expect.soft(lobby.gap, `${tag}: next-lesson card far from the art (px between)`).toBeLessThanOrEqual(220);
       if (w > 900) expect.soft(lobby.stageH, `${tag}: lobby stage height`).toBeLessThanOrEqual(560);
-      expect.soft(lobby.lines, `${tag}: greeting on one line`).toBe(1);
+      // Fix pass 9 (Impeccable A r11): the whole name wins over one line; a long greeting may take a balanced second line.
+      expect.soft(lobby.lines, `${tag}: greeting at most two lines`).toBeLessThanOrEqual(2);
       expect.soft(lobby.dotted, `${tag}: progress caption underlined like a link`).toBe(false);
     }
   } finally { learner.remove(); }
@@ -709,6 +710,79 @@ test('Part 2 fix pass 8: one-line phone tabs and a labelled Side quests button',
       expect.soft(r.btnH, `${w} ${lang}: Side quests 48 px tall`).toBeGreaterThanOrEqual(48);
       expect.soft(r.name, `${w} ${lang}: Side quests keeps its spoken name`).not.toBe('');
       }
+    }
+  } finally { learner.remove(); }
+});
+
+// Part 2 fix pass 9 (score-sheet-r11 defects): one check per defect, every check measured on the real signed-in pages.
+test('Part 2 fix pass 9: r11 defects 3-9', async ({ page }) => {
+  test.setTimeout(900_000);
+  const learner = ckLearner(10);
+  const settle = async (path: string) => {
+    await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2600);
+    const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300);
+  };
+  const setPrefs = (lang: 'en' | 'th', lite: boolean) => page.evaluate(([l, on]) => {
+    localStorage.setItem('algorithmics.language', l as string); localStorage.setItem('algth.tour.done', '1');
+    if (on) localStorage.setItem('algth.lite', '1'); else localStorage.removeItem('algth.lite');
+  }, [lang, lite] as const);
+  const contrast = (sel: string) => page.evaluate(s => {
+    const el = document.querySelector(s); if (!el) return 99;
+    const rgb = (c: string) => { const n = (c.match(/[\d.]+/g) ?? []).map(Number); return c.startsWith('color(srgb') ? [n[0]! * 255, n[1]! * 255, n[2]! * 255, n[3] ?? 1] : n; };
+    const lum = (c: number[]) => [c[0]!, c[1]!, c[2]!].map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((t, v, i) => t + v * [.2126, .7152, .0722][i]!, 0);
+    const st = getComputedStyle(el); const a = lum(rgb(st.color)), b = lum(rgb(st.backgroundColor));
+    return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+  }, sel);
+  try {
+    await signIn(page, learner.username, 'en');
+    for (const theme of ['light', 'dark'] as const) {
+      runLocalSql(`update public.student_profiles set theme_mode='${theme}' where user_id='${learner.id}';`);
+      for (const [w, h] of [[1440, 900], [768, 1024], [390, 844]] as const) for (const lang of ['en', 'th'] as const) {
+        const tag = `${w} ${lang} ${theme}`;
+        await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, false); await settle('/learn/courses');
+        // 1 + 4: on the 3D chart the course's island is the same gold Toybox picture as the 2D chart, drawn above the chart's
+        // paper wash and grid (one look for one map; no grid line across it).
+        const live = await page.evaluate(() => { const st = document.querySelector('.course-sea-stage'); if (st?.getAttribute('data-mode') !== '3d') return null;
+          const img = document.querySelector<HTMLImageElement>('.course-sea .course-sea-island-live'); const r = img?.getBoundingClientRect();
+          const canvas = document.querySelector('.course-sea canvas'); const z = (e: Element | null | undefined) => e ? Number(getComputedStyle(e).zIndex) || 0 : 0;
+          return { src: img?.currentSrc.split('/').pop() ?? '', shown: !!r && r.width > 40, above: !!img && z(img) > z(canvas) }; });
+        if (live) { expect.soft(live.src, `${tag}: 3D chart island picture (defect 1)`).toMatch(/island-knight/); expect.soft(live.shown && live.above, `${tag}: island drawn above the chart grid (defect 4)`).toBe(true); }
+        // 3: every filled map button reads at AA in both themes.
+        expect.soft(await contrast('.course-sea .kit-map-go, .course-sea .course-sea-direct'), `${tag}: Open course contrast (defect 3)`).toBeGreaterThanOrEqual(4.5);
+        // 6: the header learner pill is a 48 px target and not marked current on Home.
+        await settle('/learn');
+        const pill = await page.evaluate(() => { const a = document.querySelector('.app-topbar .auth-role-switcher a'); const r = a?.getBoundingClientRect(); return { h: r && r.width ? r.height : 99, current: a?.getAttribute('aria-current') ?? '' }; });
+        expect.soft(pill.h, `${tag}: header Learn pill height (defect 6)`).toBeGreaterThanOrEqual(48);
+        const lobby = await page.evaluate(() => {
+          const g = document.querySelector('.lobby-greeting') as HTMLElement | null;
+          const ribbon = document.querySelector('.lobby-voyage-ribbon')?.getBoundingClientRect();
+          const today = document.querySelector('.lobby-week-day[data-today]');
+          const todayWord = !!today && (today.textContent ?? '').length > 2;
+          const mark = document.querySelector('.lobby-week-mark'); const radius = mark ? parseFloat(getComputedStyle(mark).borderTopLeftRadius) : 0;
+          const words = (document.querySelector('main') as HTMLElement).innerText;
+          return { cut: !!g && g.scrollWidth > g.clientWidth + 1, ribbonH: ribbon?.height ?? 0, todayWord, radius, words };
+        });
+        // 5: the greeting is not cut.
+        expect.soft(lobby.cut, `${tag}: greeting cut with an ellipsis (defect 5)`).toBe(false);
+        // 7: the lesson path is slim; today is named; the day marks are round, not checkboxes.
+        // One row on a wide screen; on a phone the 48 px caption link sits under the 48 px stops (two touch rows).
+        expect.soft(lobby.ribbonH, `${tag}: lesson-path card height (defect 7)`).toBeLessThanOrEqual(w < 640 ? 120 : 72);
+        expect.soft(lobby.todayWord, `${tag}: today named in the week (defect 7)`).toBe(true);
+        expect.soft(lobby.radius, `${tag}: week marks round (defect 7)`).toBeGreaterThanOrEqual(13);
+        // 8: Thai keeps "เลเวล 2" and "เกาะสวน" whole on one line.
+        if (lang === 'th') for (const phrase of ['เลเวล 2', 'เกาะสวน']) {
+          const whole = await page.evaluate(p => { for (const el of document.querySelectorAll('.lobby-tile-note')) { const i = (el.textContent ?? '').indexOf(p); if (i < 0) continue; const r = document.createRange(); const node = [...el.childNodes].find(n => n.nodeType === 3 && n.textContent!.includes(p)); if (!node) return true; const j = node.textContent!.indexOf(p); r.setStart(node, j); r.setEnd(node, j + p.length); return new Set([...r.getClientRects()].map(x => Math.round(x.top))).size <= 1; } return true; }, phrase);
+          expect.soft(whole, `${tag}: "${phrase}" split across lines (defect 8)`).toBe(true);
+        }
+      }
+    }
+    runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+    // 9: the light-mode Lite hero is not a flat heavy navy block.
+    for (const lang of ['en', 'th'] as const) {
+      await page.setViewportSize({ width: 1440, height: 900 }); await setPrefs(lang, true); await settle('/learn');
+      const bg = await page.evaluate(() => { const el = document.querySelector('.lobby-stage .module-story-illustration'); if (!el) return 255; const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d')!; x.fillStyle = getComputedStyle(el).backgroundColor; x.fillRect(0, 0, 1, 1); const [r, g, b] = x.getImageData(0, 0, 1, 1).data; return (r! + g! + b!) / 3; });
+      expect.soft(bg, `1440 ${lang} lite light: hero ground lightness (defect 9)`).toBeGreaterThanOrEqual(60);
     }
   } finally { learner.remove(); }
 });

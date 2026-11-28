@@ -134,7 +134,9 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
       const texture = new THREE.TextureLoader().load(url); texture.colorSpace = THREE.SRGBColorSpace;
       material = new THREE.MeshBasicMaterial({ map: texture, transparent: true, alphaTest: .04, depthWrite: false }); stillMats.set(url, material);
     }
-    const mesh = new THREE.Mesh(stillGeo, material); mesh.position.y = .3; mesh.renderOrder = 2; mesh.name = 'chart-still-island'; return mesh;
+    // Fix pass 9: the page draws the picture itself above the chart's paper and grid (one look for one map); here the plane
+    // only holds its place, so the sign and Pong anchor to it as before.
+    const mesh = new THREE.Mesh(stillGeo, material); mesh.position.y = .3; mesh.renderOrder = 2; mesh.name = 'chart-still-island'; material.colorWrite = false; return mesh;
   };
   const freeGeometry = () => {
     stillGeo.dispose(); stillMats.forEach(each => { each.map?.dispose(); each.dispose(); });

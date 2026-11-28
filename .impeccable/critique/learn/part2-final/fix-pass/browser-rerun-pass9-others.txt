@@ -1,0 +1,7 @@
+whole Knight art on the default =>   1 passed (42.5s)
+Part 2 fix list =>   1 passed (3.8m)
+Part 2 fix pass 3 =>   1 passed (4.8m)
+Part 2 fix pass 4 =>   1 passed (3.4m)
+Part 2 fix pass 5 =>   1 passed (4.3m)
+Part 2 fix pass 6 =>   1 passed (3.5m)
+Part 2 fix pass 8 =>   1 passed (1.5m)

@@ -217,7 +217,7 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
                 {t.weekDays.map((day, index) => (
                   <li key={index} className="lobby-week-day" data-on={week.on[index] || undefined} data-today={index === week.today || undefined}>
                     <span className="lobby-week-mark" aria-hidden="true">{week.on[index] && <Check size={16} strokeWidth={3} />}</span>
-                    <span aria-hidden="true">{day}</span>
+                    <span aria-hidden="true">{index === week.today ? t.weekToday : day}</span>
                     <span className="lobby-sr">{t.weekDayState(t.weekDayNames[index]!, week.on[index]!, index === week.today)}</span>
                   </li>
                 ))}
@@ -227,7 +227,11 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
   
             <Link to="/learn/world" className="lobby-tile lobby-tile-world" data-cue="select">
               <strong className="lobby-tile-value"><Globe2 size={20} aria-hidden="true" />{t.myWorld}</strong>
-              <small className="lobby-tile-note">{nextPlace ? t.worldNext(nextPlace.toGo, nextPlace.name[auth.locale]) : t.worldXp(xp)}</small>
+              <small className="lobby-tile-note">{nextPlace ? (() => {
+                // Fix pass 9 (defect 8): the place name never splits across lines ("เกาะ / สวน").
+                const place = nextPlace.name[auth.locale], line = t.worldNext(nextPlace.toGo, place), at = line.lastIndexOf(place);
+                return at < 0 ? line : <>{line.slice(0, at)}<span className="lobby-nowrap">{place}</span>{line.slice(at + place.length)}</>;
+              })() : t.worldXp(xp)}</small>
             </Link>
           </div>
         </div>

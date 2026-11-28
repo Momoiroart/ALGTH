@@ -248,6 +248,10 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
         width={256} height={256} draggable={false} style={{ left: `${flat[index]!.x}%`, top: `${flat[index]!.y}%`, width: `${island}px` }}/>)}
       {here && <YouAreHere x={here.x} y={here.y} label={t.pongHere} compact={compact || alone} keep={keep} picture={<img src={PONG_PORTRAIT} alt="" width={40} height={40}/>}/>}
     </div>}
+    {/* Fix pass 9 (defects 1, 4): the course's own gold Toybox island over the 3D chart, as on the 2D chart, above its paper
+        wash and grid. */}
+    {!fallback && ready && units.map(unit => { const at = unit.still && islandOf(unit.id); return at ? <img key={`live-${unit.id}`} className="course-sea-island course-sea-island-live" src={unit.still} alt=""
+      width={256} height={256} draggable={false} style={{ left: `${at.x}%`, top: `${at.y}%`, width: `${Math.max(80, at.w * (box.width || 0) / 100 * 1.15)}px` }}/> : null; })}
     {!fallback && ready && live && pong && <div className="course-sea-live-marks" aria-hidden="true">{routeLine}
       <YouAreHere x={pong.x} y={pong.y} label={t.pongHere} compact keep={keep} picture={<img src={PONG_PORTRAIT} alt="" width={40} height={40}/>}/></div>}
     {/* The target's chart ink over both the 3D and the 2D sea: grid letters and numbers, and the compass rose. */}

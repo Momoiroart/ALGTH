@@ -113,7 +113,7 @@ export const studentTh: StudentCopy = {
   dockPause: 'หยุดภาพเคลื่อนไหวและเรื่องเล่า', dockPlay: 'เล่นภาพเคลื่อนไหวและเรื่องเล่า', dockNext: 'เรื่องถัดไป',
   dockPauseShort: 'หยุดชั่วคราว', dockPlayShort: 'เล่นต่อ',
   loading: 'กำลังเปิดพื้นที่เรียนรู้…', loadError: 'ยังเปิดข้อมูลไม่ได้ ลองอีกครั้งนะ', tryAgain: 'ลองอีกครั้ง',
-  explorer: 'นักสำรวจของฉัน', lobbyStatus: 'ความก้าวหน้าของฉัน', lobbyPath: 'บทเรียนในชุดนี้', nextDiscovery: 'การค้นพบครั้งต่อไป', hello: (name: string) => (name ? `สวัสดี ${name}` : 'สวัสดี'),
+  explorer: 'นักสำรวจของฉัน', weekToday: 'วันนี้', lobbyStatus: 'ความก้าวหน้าของฉัน', lobbyPath: 'บทเรียนในชุดนี้', nextDiscovery: 'การค้นพบครั้งต่อไป', hello: (name: string) => (name ? `สวัสดี ${name}` : 'สวัสดี'),
   letsLearn: 'ไปเรียนกัน', myWorld: 'โลกของฉัน', myLessons: 'บทเรียนของฉัน', explore: 'เริ่มสำรวจ',
   noLessons: 'คุณครูจะเปิดบทเรียนให้ชั้นเรียนเร็ว ๆ นี้', makeItYours: 'ออกแบบในสไตล์ของตัวเอง',
   onboardingTitles: ['เลือกนักสำรวจ', 'หน้าตาและศีรษะ', 'เลือกชุด', 'สีโปรด', 'ตั้งชื่อโลก'],
@@ -201,7 +201,8 @@ export const studentTh: StudentCopy = {
   voyageProgress: (_island: number, unit: string, lesson: number, total: number) => `บทเรียนที่ ${lesson} จาก ${total} · ${unit}`,
   hardestStep: (n: number) => `ขั้นที่ยาก: ${n}`,
   thisWeek: 'สัปดาห์นี้',
-  xpToLevel: (xp: number, level: number) => `อีก ${xp} XP ถึงเลเวล ${level}`,
+  // Fix pass 9 (defect 8): a no-break space and nowrap spans keep "เลเวล 2" and a place name on one line.
+  xpToLevel: (xp: number, level: number) => `อีก ${xp} XP ถึงเลเวล ${level}`,
   weekDays: ['จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส', 'อา'],
   weekDayNames: ['วันจันทร์', 'วันอังคาร', 'วันพุธ', 'วันพฤหัสบดี', 'วันศุกร์', 'วันเสาร์', 'วันอาทิตย์'],
   weekDayState: (day: string, learned: boolean, today: boolean) => `${day}${today ? ' (วันนี้)' : ''}: ${learned ? 'เรียนแล้ว' : 'ยังไม่ได้เรียน'}`,

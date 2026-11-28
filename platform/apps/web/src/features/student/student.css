@@ -361,3 +361,5 @@
 .app-frame>.app-body:has(>main[data-learner])>.app-navigation .learner-tab-short{display:inline}
 .app-frame>.app-body:has(>main[data-learner])>.app-navigation .learner-tab-full{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
+/* Fix pass 9 (defect 6): on a learner's page the header's space links are 48 px learner targets (they were 44). */
+.app-frame:has(main[data-learner]) .app-topbar .auth-role-switcher a{min-height:48px;display:inline-flex;align-items:center}
