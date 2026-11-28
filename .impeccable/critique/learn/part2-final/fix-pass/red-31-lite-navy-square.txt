@@ -1,0 +1,113 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:793:1 › Part 2 fix pass 10: r12 defects
+[WebServer] 1:17:13 PM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 1:17:14 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:17:30 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:17:48 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:17:48 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 1:18:08 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+  1) [desktop] › tests\ck-student-gate.spec.ts:793:1 › Part 2 fix pass 10: r12 defects ─────────────
+
+    Error: 1440 en lite: lantern picture edge against the panel (defect 9)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 40
+    Received:    163.66666666666666
+
+      866 |       // Defect 9 (r12: a dark ring) and its r13 regression (no fade: a hard navy square): in Lite the picture meets the panel
+      867 |       // without a hard edge, so either a fade is kept or the picture's edge colour matches the panel within 40 of 255.
+    > 868 |       if (only(9)) if (lite) expect.soft(lobby.corner, `${tag}: lantern picture edge against the panel (defect 9)`).toBeLessThanOrEqual(40);
+          |                                                                                                                     ^
+      869 |     }
+      870 |   } finally { learner.remove(); }
+      871 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:868:117
+
+    Error: 1440 th lite: lantern picture edge against the panel (defect 9)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 40
+    Received:    163.66666666666666
+
+      866 |       // Defect 9 (r12: a dark ring) and its r13 regression (no fade: a hard navy square): in Lite the picture meets the panel
+      867 |       // without a hard edge, so either a fade is kept or the picture's edge colour matches the panel within 40 of 255.
+    > 868 |       if (only(9)) if (lite) expect.soft(lobby.corner, `${tag}: lantern picture edge against the panel (defect 9)`).toBeLessThanOrEqual(40);
+          |                                                                                                                     ^
+      869 |     }
+      870 |   } finally { learner.remove(); }
+      871 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:868:117
+
+    Error: 390 en lite: lantern picture edge against the panel (defect 9)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 40
+    Received:    163.66666666666666
+
+      866 |       // Defect 9 (r12: a dark ring) and its r13 regression (no fade: a hard navy square): in Lite the picture meets the panel
+      867 |       // without a hard edge, so either a fade is kept or the picture's edge colour matches the panel within 40 of 255.
+    > 868 |       if (only(9)) if (lite) expect.soft(lobby.corner, `${tag}: lantern picture edge against the panel (defect 9)`).toBeLessThanOrEqual(40);
+          |                                                                                                                     ^
+      869 |     }
+      870 |   } finally { learner.remove(); }
+      871 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:868:117
+
+    Error: 390 th lite: lantern picture edge against the panel (defect 9)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 40
+    Received:    163.66666666666666
+
+      866 |       // Defect 9 (r12: a dark ring) and its r13 regression (no fade: a hard navy square): in Lite the picture meets the panel
+      867 |       // without a hard edge, so either a fade is kept or the picture's edge colour matches the panel within 40 of 255.
+    > 868 |       if (only(9)) if (lite) expect.soft(lobby.corner, `${tag}: lantern picture edge against the panel (defect 9)`).toBeLessThanOrEqual(40);
+          |                                                                                                                     ^
+      869 |     }
+      870 |   } finally { learner.remove(); }
+      871 | });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:868:117
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-pass-10-r12-defects-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\platform\ck-student-gate-Part-2-fix-pass-10-r12-defects-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-pass-10-r12-defects-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\platform\ck-student-gate-Part-2-fix-pass-10-r12-defects-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:793:1 › Part 2 fix pass 10: r12 defects ──────────────

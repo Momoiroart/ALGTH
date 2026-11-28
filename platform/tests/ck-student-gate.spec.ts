@@ -842,7 +842,15 @@ test('Part 2 fix pass 10: r12 defects', async ({ page }) => {
         const cards = (document.querySelector('.lobby-courses') as HTMLElement | null)?.innerText ?? '';
         const lantern = document.querySelector('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
         const mask = lantern ? getComputedStyle(lantern).maskImage || getComputedStyle(lantern).webkitMaskImage : 'none';
-        return { clipped, scrolls, chipIn, notes, spill, noteSize, cards, mask };
+        // r13 regression: in Lite the lantern picture's own dark square edge must not show on the light panel: sample the
+        // picture's corner pixel colour against the panel ground.
+        const pic = document.querySelector<HTMLImageElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        const panel = document.querySelector('.lobby-stage .module-story-illustration');
+        let corner = 0;
+        if (pic && panel && pic.complete && pic.naturalWidth) { const cv = document.createElement('canvas'); cv.width = cv.height = 8; const x = cv.getContext('2d')!; x.drawImage(pic, 0, 0, 8, 8); const [r, g, b] = x.getImageData(0, 0, 1, 1).data; corner = (r! + g! + b!) / 3;
+          const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 1; const y = cv2.getContext('2d')!; y.fillStyle = getComputedStyle(panel).backgroundColor; y.fillRect(0, 0, 1, 1); const [r2, g2, b2] = y.getImageData(0, 0, 1, 1).data; corner = Math.abs(corner - (r2! + g2! + b2!) / 3);
+          if (getComputedStyle(pic).maskImage !== 'none' || getComputedStyle(pic).opacity === '0') corner = 0; }
+        return { clipped, scrolls, chipIn, notes, spill, noteSize, cards, mask, corner };
       });
       // 4: every lesson stop in view, none in a hidden sideways scroll.
       if (only(4)) expect.soft(lobby.clipped || lobby.scrolls, `${tag}: lesson path stops cut or scrolled away (defect 4)`).toBe(false);
@@ -855,7 +863,9 @@ test('Part 2 fix pass 10: r12 defects', async ({ page }) => {
       // 8: the course card names a lesson as a lesson (บทที่ / Lesson), never the module label with a lesson's name.
       if (only(8)) expect.soft(lobby.cards, `${tag}: course card lesson naming (defect 8)`).not.toMatch(/ชุดที่ \d+ · |Module \d+ · /);
       // 9: Lite keeps no dark ring around the lantern (no fade mask on a light panel).
-      if (only(9)) if (lite) expect.soft(lobby.mask, `${tag}: dark ring around the lantern (defect 9)`).toBe('none');
+      // Defect 9 (r12: a dark ring) and its r13 regression (no fade: a hard navy square): in Lite the picture meets the panel
+      // without a hard edge, so either a fade is kept or the picture's edge colour matches the panel within 40 of 255.
+      if (only(9)) if (lite) expect.soft(lobby.corner, `${tag}: lantern picture edge against the panel (defect 9)`).toBeLessThanOrEqual(40);
     }
   } finally { learner.remove(); }
 });
