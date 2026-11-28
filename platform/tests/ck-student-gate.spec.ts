@@ -178,6 +178,37 @@ test('the L11 worksheet shows its step-through program example', async ({ page }
   } finally { learner.remove(); }
 });
 
+// Phase 0 Part 3: the completion regression from a4d49f3e, restored beside (not instead of) the capture tests. It plays L1's
+// twelve stages, checks the lesson is completed with one positive award, then reloads and checks no second award.
+test('finishing all twelve stages completes the lesson and writes XP once', async ({ page }) => {
+  test.setTimeout(1_500_000);
+  const learner = ckLearner(1);
+  const award = `select count(*)||':'||coalesce(sum(amount),0) from public.xp_ledger where student_id='${learner.id}' and lesson_id='${ckL1}'`;
+  try {
+    await signIn(page, learner.username, 'th');
+    expect(readLocalSql(award), 'no award before playing').toBe('0:0');
+    await page.goto(`/learn/lesson/${ckL1}`);
+    await expect(page.locator('.kit-grid-tile').first()).toBeVisible({ timeout: 40_000 });
+    for (const [index, task] of knightTasks.entries()) {
+      await playStage(page, solve(task));
+      const main = page.locator('.ck-after button[data-main]');
+      await expect(main).toBeVisible({ timeout: 20_000 });
+      await main.click();
+      if (index < knightTasks.length - 1) await expect(page.locator('.ck-after')).toBeHidden({ timeout: 20_000 });
+    }
+    await expect.poll(() => readLocalSql(progress(learner.id, ckL1, 'status')), { timeout: 30_000 }).toBe('completed');
+    const afterFinish = readLocalSql(award);
+    const [rows, amount] = afterFinish.split(':').map(Number);
+    expect(rows, 'exactly one award row for the lesson').toBe(1);
+    expect(amount, 'the award is positive').toBeGreaterThan(0);
+    // A reload (and reopening the finished lesson) must not award the lesson a second time.
+    await page.reload(); await page.waitForTimeout(3000);
+    await page.goto(`/learn/lesson/${ckL1}`); await page.waitForTimeout(4000);
+    expect(readLocalSql(award), 'no second award after reload').toBe(afterFinish);
+    expect(readLocalSql(progress(learner.id, ckL1, 'status')), 'still completed after reload').toBe('completed');
+  } finally { learner.remove(); }
+});
+
 test('the login journey renders landing and sign-in sheet in light and dark mode', async ({ page }, info) => {
   test.setTimeout(180_000);
   await page.goto('/login');
@@ -239,7 +270,7 @@ test('a Coding Knight learner sees whole Knight art on the default Learn pages',
 // 4 phone /learn/courses: one course's island centred, Pong clear of it, Next lesson above the bottom bar on open.
 test('Part 2 fix list: whole Knight art, readable dark cards, phone lobby and phone map fit the first screen', async ({ page }) => {
   test.setTimeout(420_000);
-  const learner = ckLearner(10);
+  const learner = ckLearner(11);
   const settle = async (path: string) => {
     await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2200);
     const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
@@ -374,7 +405,7 @@ test('Part 2 fix list: whole Knight art, readable dark cards, phone lobby and ph
 // target's sea chart (grid letters, compass, route, plaques) with the Knight's own Toybox island, and no sailing words.
 test('Part 2 fix pass 2: readable, 48 px, sea chart with the Knight island, plain words', async ({ page }) => {
   test.setTimeout(900_000);
-  const learner = ckLearner(10);
+  const learner = ckLearner(12);
   const settle = async (path: string) => {
     await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2600);
     const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
@@ -468,8 +499,18 @@ test('Part 2 fix pass 2: readable, 48 px, sea chart with the Knight island, plai
         expect.soft(chart.grid, `${tag}: the chart's 6 x 4 grid lines, kept in Lite`).toBe(8);
         expect.soft(chart.route, `${tag}: Pong's route to the island`).toBe(1);
         expect.soft(chart.isle, `${tag}: the Knight island picture (bca20099)`).toMatch(/island-knight/);
-        expect.soft(chart.gap ?? 99, `${tag}: the plaque's tail on the island (px above it)`).toBeLessThanOrEqual(14);
-        expect.soft(chart.gap ?? -99, `${tag}: the plaque's tail not inside the island`).toBeGreaterThanOrEqual(-6);
+        // Fix pass 11 (r13 defect 3): a lone course's plaque now stands beside the island on open water, its tail leaning in;
+        // the tail meets the island's upper half (beside the tower), never far above or below it.
+        // Decision 3 (fix pass 12): on a narrow chart (under 640 px) the sign stands whole above the tower instead.
+        const phone = await page.evaluate(() => (document.querySelector('.course-sea-stage')?.getBoundingClientRect().width ?? 999) < 640);
+        if (!phone) {
+          expect.soft(chart.gap ?? 99, `${tag}: the plaque's tail by the island (px above its top)`).toBeLessThanOrEqual(40);
+          expect.soft(chart.gap ?? -999, `${tag}: the plaque's tail within the island's top half`).toBeGreaterThanOrEqual(-110);
+        } else {
+          const over = await page.evaluate(() => { const i = document.querySelector('.course-sea-flat .course-sea-island')?.getBoundingClientRect(); const s = document.querySelector('.course-sea .kit-map-stop')?.getBoundingClientRect(); const st = document.querySelector('.course-sea-stage')?.getBoundingClientRect();
+            return !!i && !!s && !!st && s.top >= st.top && s.bottom <= i.top + i.height * .35; });
+          expect.soft(over, `${tag}: the phone sign stands whole above the island, inside the chart`).toBe(true);
+        }
       }
     }
   } finally { learner.remove(); }
@@ -480,7 +521,7 @@ test('Part 2 fix pass 2: readable, 48 px, sea chart with the Knight island, plai
 // one course is listed once; no placeholder or hard words; the header's My learning pill reads at body size.
 test('Part 2 fix pass 3: one chart in every mode, compass clear, one listing, plain words, body-size pill', async ({ page }) => {
   test.setTimeout(900_000);
-  const learner = ckLearner(10);
+  const learner = ckLearner(13);
   const settle = async (path: string) => {
     await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2800);
     const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
@@ -541,7 +582,7 @@ test('Part 2 fix pass 3: one chart in every mode, compass clear, one listing, pl
 // bottom bar keeps one line; a learner never sees the developer connection strip; lesson titles say Lesson, not Level.
 test('Part 2 fix pass 4: honest hint, counted sign, chart frame, one-line Thai bar, no dev strip, Lesson titles', async ({ page }) => {
   test.setTimeout(600_000);
-  const learner = ckLearner(10);
+  const learner = ckLearner(14);
   const settle = async (path: string) => {
     await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2600);
     const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
@@ -590,7 +631,7 @@ test('Part 2 fix pass 4: honest hint, counted sign, chart frame, one-line Thai b
 // empty weekday marks keep 3:1.
 test('Part 2 fix pass 5: honest hint everywhere, whole sign lines, lesson named once, one name, weekday marks', async ({ page }) => {
   test.setTimeout(600_000);
-  const learner = ckLearner(10);
+  const learner = ckLearner(15);
   const settle = async (path: string) => {
     await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2600);
     const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
@@ -642,7 +683,7 @@ test('Part 2 fix pass 5: honest hint everywhere, whole sign lines, lesson named 
 // taller than the first screen allows; the 768 greeting keeps one line; the progress caption is no fake link.
 test('Part 2 fix pass 6: tools in the map, phone instruction, wide lobby composition, one-line greeting', async ({ page }) => {
   test.setTimeout(600_000);
-  const learner = ckLearner(10);
+  const learner = ckLearner(16);
   const settle = async (path: string) => {
     await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2600);
     const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
@@ -690,7 +731,7 @@ test('Part 2 fix pass 6: tools in the map, phone instruction, wide lobby composi
 // its words beside the sparkle.
 test('Part 2 fix pass 8: one-line phone tabs and a labelled Side quests button', async ({ page }) => {
   test.setTimeout(300_000);
-  const learner = ckLearner(10);
+  const learner = ckLearner(17);
   try {
     await signIn(page, learner.username, 'en');
     for (const [w, h] of [[390, 844], [375, 812], [360, 780]] as const) for (const lang of ['en', 'th'] as const) {
@@ -718,7 +759,7 @@ test('Part 2 fix pass 8: one-line phone tabs and a labelled Side quests button',
 // Part 2 fix pass 9 (score-sheet-r11 defects): one check per defect, every check measured on the real signed-in pages.
 test('Part 2 fix pass 9: r11 defects 3-9', async ({ page }) => {
   test.setTimeout(900_000);
-  const learner = ckLearner(10);
+  const learner = ckLearner(18);
   const settle = async (path: string) => {
     await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2600);
     const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
@@ -794,7 +835,7 @@ test('Part 2 fix pass 10: r12 defects', async ({ page }) => {
   test.setTimeout(900_000);
   // CK_DEFECT=<n> runs one defect's checks alone (fix pass 10: each defect rerun on its own).
   const only = (n: number) => !process.env.CK_DEFECT || process.env.CK_DEFECT === String(n);
-  const learner = ckLearner(10);
+  const learner = ckLearner(19);
   const settle = async (path: string) => {
     await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2800);
     const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
@@ -849,7 +890,9 @@ test('Part 2 fix pass 10: r12 defects', async ({ page }) => {
         let corner = 0;
         if (pic && panel && pic.complete && pic.naturalWidth) { const cv = document.createElement('canvas'); cv.width = cv.height = 8; const x = cv.getContext('2d')!; x.drawImage(pic, 0, 0, 8, 8); const [r, g, b] = x.getImageData(0, 0, 1, 1).data; corner = (r! + g! + b!) / 3;
           const cv2 = document.createElement('canvas'); cv2.width = cv2.height = 1; const y = cv2.getContext('2d')!; y.fillStyle = getComputedStyle(panel).backgroundColor; y.fillRect(0, 0, 1, 1); const [r2, g2, b2] = y.getImageData(0, 0, 1, 1).data; corner = Math.abs(corner - (r2! + g2! + b2!) / 3);
-          if (getComputedStyle(pic).maskImage !== 'none' || getComputedStyle(pic).opacity === '0') corner = 0; }
+          if (getComputedStyle(pic).maskImage !== 'none' || getComputedStyle(pic).opacity === '0') corner = 0;
+          // Decision 2: a framed window (>= 3 px frame, stage corners) is a deliberate edge, not a raw square.
+          const ps = getComputedStyle(pic); if (parseFloat(ps.borderTopWidth) >= 3 && parseFloat(ps.borderTopLeftRadius) >= 20 && ps.borderTopStyle !== 'none') corner = 0; }
         return { clipped, scrolls, chipIn, notes, spill, noteSize, cards, mask, corner };
       });
       // 4: every lesson stop in view, none in a hidden sideways scroll.
@@ -866,6 +909,78 @@ test('Part 2 fix pass 10: r12 defects', async ({ page }) => {
       // Defect 9 (r12: a dark ring) and its r13 regression (no fade: a hard navy square): in Lite the picture meets the panel
       // without a hard edge, so either a fade is kept or the picture's edge colour matches the panel within 40 of 255.
       if (only(9)) if (lite) expect.soft(lobby.corner, `${tag}: lantern picture edge against the panel (defect 9)`).toBeLessThanOrEqual(40);
+    }
+  } finally { learner.remove(); }
+});
+
+// Part 2 fix pass 11 (score-sheet-r13 defects 2-8): one check per defect on the real signed-in pages; CK_DEFECT=<n> alone.
+test('Part 2 fix pass 11: r13 defects', async ({ page }) => {
+  test.setTimeout(900_000);
+  const only = (n: number) => !process.env.CK_DEFECT || process.env.CK_DEFECT === String(n);
+  const learner = ckLearner(20);
+  const settle = async (path: string) => {
+    await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2800);
+    const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300);
+  };
+  const setPrefs = (lang: 'en' | 'th', lite: boolean) => page.evaluate(([l, on]) => {
+    localStorage.setItem('algorithmics.language', l as string); localStorage.setItem('algth.tour.done', '1');
+    if (on) localStorage.setItem('algth.lite', '1'); else localStorage.removeItem('algth.lite');
+  }, [lang, lite] as const);
+  try {
+    await signIn(page, learner.username, 'en');
+    for (const lite of [false, true]) for (const [w, h] of [[1920, 1080], [1366, 768], [768, 1024], [375, 812]] as const) for (const lang of ['en', 'th'] as const) {
+      if (lite && (w === 1920 || w === 768)) continue;
+      const tag = `${w} ${lang}${lite ? ' lite' : ''}`;
+      await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, lite); await settle('/learn/courses');
+      const map = await page.evaluate(() => {
+        const vis = (e: Element | null) => !!e && e.getBoundingClientRect().width > 0;
+        const meets = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+        const stage = document.querySelector('.course-sea-stage'); const sr = stage?.getBoundingClientRect();
+        const plaque = document.querySelector('.course-sea .kit-map-stop')?.getBoundingClientRect();
+        const isle = (document.querySelector('.course-sea-island-live') ?? document.querySelector('.course-sea-flat .course-sea-island'))?.getBoundingClientRect();
+        // The tower: the top 40% of the island picture's middle third.
+        const tower = isle && new DOMRect(isle.left + isle.width * .30, isle.top, isle.width * .17, isle.height * .42);
+        const pin = document.querySelector('.course-sea .kit-map-here');
+        return {
+          lanes: document.querySelectorAll('.course-sea .course-sea-lanes path').length,
+          rhumb: document.querySelectorAll('.course-sea .course-sea-rhumb line').length,
+          shoals: document.querySelectorAll('.course-sea .course-sea-shoal').length,
+          edge: vis(document.querySelector('.course-sea .course-sea-paper-edge')),
+          overTower: !!plaque && !!tower && meets(plaque, tower),
+          pinText: [(pin as HTMLElement | null)?.innerText ?? '', (document.querySelector('.course-sea-here-caption') as HTMLElement | null)?.innerText ?? ''].join(' ').trim(),
+          inFrame: !!sr,
+          // 4: the chart's still islets, in every mode: inside the frame, off the letters, the sign and the pin.
+          islets: (() => { const all = [...document.querySelectorAll('.course-sea .course-sea-islet')].map(e => e.getBoundingClientRect()).filter(r => r.width > 0);
+            const marks = [...document.querySelectorAll('.course-sea .sea-map-columns span, .course-sea .sea-map-rows span, .course-sea .kit-map-stop, .course-sea .kit-map-here, .course-sea .course-sea-here-caption, .course-sea .sea-map-compass')].map(e => e.getBoundingClientRect());
+            const bad = all.filter(r => !sr || r.left < sr.left + 6 || r.right > sr.right - 6 || r.top < sr.top + 6 || r.bottom > sr.bottom - 6 || marks.some(m => meets(r, m)));
+            return { count: all.length, bad: bad.length }; })(),
+        };
+      });
+      if (process.env.CK_FIXSHOT) await page.screenshot({ path: `${process.env.CK_FIXSHOT}/p11-courses-${w}-${lang}${lite ? '-lite' : ''}.png` });
+      // 2: the chart carries the target's detail: dashed sea lanes, rhumb lines, shoals and an aged-paper edge.
+      if (only(2)) { expect.soft(map.lanes, `${tag}: dashed sea lanes (defect 2)`).toBeGreaterThanOrEqual(2); expect.soft(map.rhumb, `${tag}: rhumb lines (defect 2)`).toBeGreaterThanOrEqual(8); expect.soft(map.shoals, `${tag}: shoals (defect 2)`).toBeGreaterThanOrEqual(2); expect.soft(map.edge, `${tag}: aged-paper edge (defect 2)`).toBe(true); }
+      // 3: the course plaque stands clear of the island's tower.
+      if (only(3)) expect.soft(map.overTower, `${tag}: plaque over the tower (defect 3)`).toBe(false);
+      // 4: still islets in every mode (3D too: the 3D islets stood cut at the frame), inside it and off every mark.
+      if (only(4)) { expect.soft(map.islets.count, `${tag}: still islets on the chart (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(map.islets.bad, `${tag}: an islet at the frame or on a mark (defect 4)`).toBe(0); }
+      // 5: Pong's pin says where the learner is.
+      if (only(5)) expect.soft(map.pinText, `${tag}: You are here on Pong's pin (defect 5)`).toMatch(/You are here|อยู่ตรงนี้/);
+      await settle('/learn');
+      const lobby = await page.evaluate(() => {
+        const words = (document.querySelector('main') as HTMLElement).innerText;
+        const pill = document.querySelector('.app-topbar .auth-role-switcher a');
+        const today = document.querySelector('.lobby-week-day[data-today]');
+        const ring = today?.querySelector('.lobby-week-mark')?.getBoundingClientRect(), label = today?.querySelector('span:not(.lobby-week-mark):not(.lobby-sr)')?.getBoundingClientRect();
+        return { words, pillActive: !!pill && (pill.classList.contains('active') || pill.getAttribute('aria-current') === 'page'), gap: ring && label ? label.top - ring.bottom : 99 };
+      });
+      // 6: one name for a unit and one verb for the next lesson.
+      if (only(6)) { expect.soft(lobby.words, `${tag}: "units" next to "Module" (defect 6)`).not.toMatch(/\d+ units?\b|\d+ หน่วย/); expect.soft(lobby.words, `${tag}: "Play next lesson" next to "Continue" (defect 6)`).not.toMatch(/Play next lesson|เล่นบทเรียนถัดไป/); }
+      // 7: the header Learn pill is not marked current on Home.
+      if (only(7)) expect.soft(lobby.pillActive, `${tag}: header Learn pill active on Home (defect 7)`).toBe(false);
+      // 8: Thai วันนี้ keeps 4 px from its ring.
+      if (only(8)) expect.soft(lobby.gap, `${tag}: today label touching its ring (defect 8)`).toBeGreaterThanOrEqual(4);
+      if (only(6)) { await settle('/learn/courses'); const mapWords = await page.evaluate(() => (document.querySelector('main') as HTMLElement).innerText); expect.soft(mapWords, `${tag} map: "Play next lesson" (defect 6)`).not.toMatch(/Play next lesson|เล่นบทเรียนถัดไป/); }
     }
   } finally { learner.remove(); }
 });
@@ -901,5 +1016,101 @@ test('Part 2 capture matrix for the default Learn pages', async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/learn/courses?look=classic'); await page.waitForTimeout(2000);
     await page.screenshot({ path: `${dir}/classic-courses-1440x900-en.png` });
+  } finally { learner.remove(); }
+});
+
+// Phase 0 Part 4: Coding Knight stage backgrounds, dark mode and the first-visit tour on the real signed-in lesson.
+// Per world (Desert L1, Frost L6, Star L8), theme and size: (1) the painted scene has no straight seam (an inset frame or a
+// plate's hard edge) - measured on a screenshot of the scene with the board, header and dock hidden, at rest and after a
+// move; (2) every word on a solid ground in the lesson page is AA; (3) dock controls are 48 px; (4) the tour card never
+// covers the board or the dock. CK_P4SHOT=<dir> saves the pictures.
+test('Phase 0 Part 4: stage backgrounds, dark mode and tour', async ({ page }) => {
+  test.setTimeout(1_200_000);
+  const learner = ckLearner(21);
+  const dir = process.env.CK_P4SHOT;
+  const limit = Number(process.env.CK_SEAM ?? 14);
+  const hide = (on: boolean) => page.evaluate(v => document.querySelectorAll<HTMLElement>('.kit-gamezone-board-slot, .kit-gamezone-header, .kit-gamezone-companion, .kit-gamezone-overlay').forEach(el => { el.style.visibility = v ? 'hidden' : ''; }), on);
+  const seam = async () => {
+    await hide(true);
+    const shot = await page.locator('.kit-gamezone-scene').screenshot();
+    await hide(false);
+    return page.evaluate(async (b64: string) => {
+      const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
+      const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const x = cv.getContext('2d')!; x.drawImage(img, 0, 0);
+      const d = x.getImageData(0, 0, cv.width, cv.height).data, w = cv.width, h = cv.height;
+      const L = (i: number) => d[i]! * .2126 + d[i + 1]! * .7152 + d[i + 2]! * .0722;
+      // A straight seam is a full-height (or full-width) jump: the mean |step| across one column (row) boundary.
+      let col = 0, at = 0, row = 0, rat = 0;
+      for (let cx = 4; cx < w - 5; cx++) { let s = 0; for (let y = 0; y < h; y++) s += Math.abs(L((y * w + cx + 1) * 4) - L((y * w + cx) * 4)); if (s / h > col) { col = s / h; at = cx / w; } }
+      for (let ry = 4; ry < h - 5; ry++) { let s = 0; for (let c = 0; c < w; c++) s += Math.abs(L(((ry + 1) * w + c) * 4) - L((ry * w + c) * 4)); if (s / w > row) { row = s / w; rat = ry / h; } }
+      return { col: Math.round(col * 10) / 10, at: Math.round(at * 100), row: Math.round(row * 10) / 10, rat: Math.round(rat * 100) };
+    }, shot.toString('base64'));
+  };
+  const audit = () => page.evaluate(() => {
+    const rgb = (c: string) => { const n = (c.match(/[\d.]+/g) ?? []).map(Number); if (c.startsWith('color(srgb')) return [n[0]! * 255, n[1]! * 255, n[2]! * 255, n[3] ?? 1]; return c.startsWith('rgb') ? n : []; };
+    const lum = ([r, g, b]: number[]) => [r!, g!, b!].map(v => v / 255).map(v => v <= 0.04045 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4).reduce((s, v, i) => s + v * [0.2126, 0.7152, 0.0722][i]!, 0);
+    const ground = (el: Element | null): number[] | null => { for (let n = el; n; n = n.parentElement) { const st = getComputedStyle(n); if (st.backgroundImage !== 'none') return null; const raw = st.backgroundColor, c = rgb(raw); if (!c.length && raw !== 'rgba(0, 0, 0, 0)' && raw !== 'transparent') return null; if (c.length >= 3 && (c[3] ?? 1) > 0.5) return c; } return null; };
+    const main = document.querySelector('main') ?? document.body; const low: string[] = [];
+    for (const el of main.querySelectorAll('*')) {
+      if (![...el.childNodes].some(n => n.nodeType === 3 && n.textContent!.trim())) continue;
+      const r = el.getBoundingClientRect(), st = getComputedStyle(el);
+      if (r.width < 2 || r.height < 2 || st.visibility === 'hidden' || +st.opacity < .5 || el.closest('[disabled], [aria-disabled=true]')) continue;
+      const fg = rgb(st.color); if (fg.length < 3) continue; const g = ground(el); if (!g) continue;
+      const a = lum(fg), b = lum(g), ratio = (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+      const size = parseFloat(st.fontSize), large = size >= 24 || (size >= 18.66 && +st.fontWeight >= 700);
+      if (ratio < (large ? 3 : 4.5)) low.push(`${String(el.className) || el.tagName}:"${el.textContent!.trim().slice(0, 24)}" ${ratio.toFixed(2)}`);
+    }
+    const small = [...main.querySelectorAll('.kit-gamezone-dock button, .kit-gamezone-dock select, .kit-gamezone-header button')].filter(el => { const r = el.getBoundingClientRect(); return r.width > 0 && Math.min(r.width, r.height) < 47.5; })
+      .map(el => `${String(el.className) || el.tagName}:${Math.round(el.getBoundingClientRect().width)}x${Math.round(el.getBoundingClientRect().height)}`);
+    return { low, small };
+  });
+  const tourOver = () => page.evaluate(() => {
+    const card = document.querySelector('section.page-tour')?.getBoundingClientRect();
+    if (!card || !card.width) return 'no tour';
+    const meets = (o: DOMRect | undefined) => !!o && o.width > 0 && card.left < o.right && o.left < card.right && card.top < o.bottom && o.top < card.bottom;
+    return [['board', '.kit-grid'], ['dock', '.kit-gamezone-dock']].filter(([, s]) => meets(document.querySelector(s!)?.getBoundingClientRect())).map(([n]) => n).join(',') || 'clear';
+  });
+  const lessons = [['desert', ckL1], ['frost', ckL6], ['star', ckL8]] as const;
+  try {
+    await signIn(page, learner.username, 'en');
+    for (const theme of ['light', 'dark'] as const) {
+      runLocalSql(`update public.student_profiles set theme_mode='${theme}' where user_id='${learner.id}';`);
+      for (const [w, h] of [[1440, 900], [390, 844]] as const) for (const lang of ['en', 'th'] as const) for (const [world, lesson] of lessons) {
+        if (w === 390 && lang === 'th' && world !== 'desert') continue;
+        const tag = `${world} ${w} ${lang} ${theme}`;
+        await page.setViewportSize({ width: w, height: h });
+        await page.evaluate(l => { localStorage.setItem('algorithmics.language', l); localStorage.removeItem('algth.lite'); }, lang);
+        await page.goto(`/learn/lesson/${lesson}`);
+        await expect(page.locator('.kit-grid-tile').first()).toBeVisible({ timeout: 40_000 });
+        await page.waitForTimeout(1500);
+        // The first-visit tour never covers the board or the dock while it explains the page.
+        const over = await tourOver();
+        expect.soft(over, `${tag}: tour card over the board or dock`).not.toMatch(/board|dock/);
+        if (dir && over !== 'no tour') await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-tour.png` });
+        const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
+        await page.waitForTimeout(400);
+        if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}.png` });
+        const found = await audit();
+        expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+        expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+        if (lang === 'en') {
+          const rest = await seam();
+          expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+          expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(limit);
+          // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
+          const right = page.locator('.kit-move-key[data-key="right"]').first();
+          if (await right.isVisible().catch(() => false)) {
+            for (let i = 0; i < 3; i++) await right.click().catch(() => {});
+            const play = page.locator('.kit-program-play'); if (await play.isEnabled().catch(() => false)) await play.click();
+            await page.waitForTimeout(2500);
+          }
+          const moved = await seam();
+          expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(limit);
+          expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(limit);
+          console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
+          if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-moved.png` });
+        }
+      }
+    }
   } finally { learner.remove(); }
 });

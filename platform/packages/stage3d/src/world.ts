@@ -26,6 +26,10 @@ export interface WorldOptions {
   still?: boolean;
   /** A map seen from above (the module selector): clouds and birds float low over the sea, no sun, the far islands closer. */
   overhead?: boolean;
+  /** false: no islets (the sea chart draws its own still islets in the page, inside its frame). Default true. */
+  islets?: boolean;
+  /** false: no clouds (the sea chart: from above they stood cut at its frame, over its letters). Default true. */
+  clouds?: boolean;
 }
 export interface LivingWorld {
   group: THREE.Group;
@@ -86,7 +90,7 @@ export function livingWorld(options: WorldOptions): LivingWorld {
   // Far islands: a ring of green hills on sand rims, some with a tree or two, all one merged mesh. Most sit in the half the
   // camera looks toward, so the horizon is never bare.
   const isles: THREE.BufferGeometry[] = [];
-  const count = medium ? 9 : 6;
+  const count = options.islets === false ? 0 : medium ? 9 : 6;
   for (let i = 0; i < count; i++) {
     const turn = heading + (i / count - 0.5) * Math.PI * 1.5 + (rand() - 0.5) * 0.25; const far = radius * 2.4 + rand() * radius * 2.2;
     // Overhead the islets sit in the sea the map shows, between the lesson islands.
@@ -117,8 +121,8 @@ export function livingWorld(options: WorldOptions): LivingWorld {
   // Clouds: puffs of a few balls each, instanced, drifting slowly sideways and wrapping round.
   const puff = own(mergeGeometries([0, 1, 2, 3, 4].map(k => painted(at(new THREE.IcosahedronGeometry(1, 2), (k - 2) * 1.1, k % 2 ? 0.35 : 0, (k % 3) * 0.3, k === 2 ? 1.5 : 1.05), CLOUD)))!);
   const cloudMat = own(new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0xc9cedb, fog: false }));
-  const cloudCount = overhead ? (medium ? 5 : 3) : medium ? 10 : 6;
-  const clouds = new THREE.InstancedMesh(puff, cloudMat, cloudCount); group.add(clouds);
+  const cloudCount = options.clouds === false ? 0 : overhead ? (medium ? 5 : 3) : medium ? 10 : 6;
+  const clouds = new THREE.InstancedMesh(puff, cloudMat, cloudCount); clouds.name = 'world-clouds'; group.add(clouds);
   const cloudAt = Array.from({ length: cloudCount }, (_, i) => overhead ? (() => { const spot = inView() ?? centre; return { turn: Math.atan2(spot.x - centre.x, centre.z - spot.z), far: Math.hypot(spot.x - centre.x, spot.z - centre.z), lift: rand() * 2, size: 0.16 + rand() * 0.12 }; })() : ({
     turn: heading + (i / cloudCount - 0.5) * Math.PI * 1.3 + (rand() - 0.5) * 0.2, far: radius * 4.5 + rand() * radius * 3, lift: 1.5 + rand() * 7, size: 2.2 + rand() * 2.2,
   }));

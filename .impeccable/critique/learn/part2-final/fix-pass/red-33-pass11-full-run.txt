@@ -1,0 +1,29 @@
+tsc 0
+web 1
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  src/features/student/learnerCopy.test.ts > Thai address words in learner-facing shell text > no student or login text calls the learner คุณ, เธอ or นักเรียน
+      Tests  1 failed | 4154 passed (4155)
+      Tests  19 passed (19)
+whole Knight art on the default =>   1 passed (39.4s)
+Part 2 fix list =>   1 passed (3.9m)
+Part 2 fix pass 2 =>   1 failed
+    Error: /learn 1440 en dark: words under AA (BUG-001)
+    Error: /learn 1440 th dark: words under AA (BUG-001)
+    Error: /learn 768 en dark: words under AA (BUG-001)
+    Error: /learn 768 th dark: words under AA (BUG-001)
+Part 2 fix pass 3 =>   1 passed (4.7m)
+Part 2 fix pass 4 =>   1 failed
+    Error: 375 en: the one course's sign shows its count
+    Error: 375 th: the one course's sign shows its count
+    Error: 375 en lite: the one course's sign shows its count
+    Error: 375 th lite: the one course's sign shows its count
+Part 2 fix pass 5 =>   1 passed (4.2m)
+Part 2 fix pass 6 =>   1 passed (2.9m)
+Part 2 fix pass 8 =>   1 passed (1.6m)
+Part 2 fix pass 9 =>   1 failed
+    Error: 1440 en lite light: hero ground lightness (defect 9)
+    Error: 1440 th lite light: hero ground lightness (defect 9)
+Part 2 fix pass 10 =>   1 passed (3.0m)
+Part 2 fix pass 11 =>   1 passed (4.8m)
+
+[exited with code 0]

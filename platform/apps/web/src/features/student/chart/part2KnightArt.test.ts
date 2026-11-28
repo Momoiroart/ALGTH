@@ -75,8 +75,12 @@ describe('fix pass 2 A: lobby colours a child can read', () => {
     for (const selector of ['.quest-scroll-badge', '.side-quest-toggle-badge']) {
       const body = rule(selector);
       expect(body, selector).toContain('background: var(--island-train-ink);'); expect(body, selector).not.toMatch(/gradient/);
+      // Fix pass 12 (BUG-001 dark 2.49/2.71): the words use a fixed light token; --color-surface turns navy and
+      // --color-on-primary follows the learner's colour in dark mode.
+      expect(body, selector).toContain('color: var(--color-on-gold);');
     }
-    expect(contrast('#ffffff', token('island-train-ink'))).toBeGreaterThanOrEqual(4.5);
+    expect(token('color-on-gold')).toBe('#ffffff');
+    expect(contrast(token('color-on-gold'), token('island-train-ink'))).toBeGreaterThanOrEqual(4.5);
   });
 });
 
@@ -118,4 +122,16 @@ describe('fix pass 7: the 3D chart is parchment', () => {
   it('grid lines are brown ink, not grey', () => {
     expect(pass).toMatch(/gridInk = vec3\(0\.4\d*, 0\.2\d*, 0\.1\d*\)/);
   });
+});
+
+// Part 2 fix pass 11 (r13 defect 8, Impeccable B r13): the lobby and map sheets use the semantic --color-* names (the
+// raw palette names --ink/--surface skip the theme), and every corner from the radius tokens.
+describe('fix pass 11: lobby and map sheets on semantic tokens', () => {
+  for (const file of ['../student-lobby.css', './course-sea.css']) {
+    const sheet = readFileSync(fileURLToPath(new URL(file, import.meta.url)), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+    it(`${file}: no raw palette token`, () => { expect(sheet.match(/var\(--(?:ink|surface|paper)\)/g) ?? []).toEqual([]); });
+    it(`${file}: corners from the radius tokens (50% for circles)`, () => {
+      expect([...sheet.matchAll(/border-radius:\s*([^;}]+)/g)].map(m => m[1]!.trim()).filter(v => !/^(?:var\(--radius|50%|inherit|0\b)/.test(v))).toEqual([]);
+    });
+  }
 });

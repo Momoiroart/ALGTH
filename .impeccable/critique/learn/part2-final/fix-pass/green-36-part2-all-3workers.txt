@@ -1,0 +1,545 @@
+
+Running 11 tests using 3 workers
+
+[1/11] [desktop] › tests\ck-student-gate.spec.ts:236:1 › a Coding Knight learner sees whole Knight art on the default Learn pages
+[2/11] [desktop] › tests\ck-student-gate.spec.ts:406:1 › Part 2 fix pass 2: readable, 48 px, sea chart with the Knight island, plain words
+[3/11] [desktop] › tests\ck-student-gate.spec.ts:271:1 › Part 2 fix list: whole Knight art, readable dark cards, phone lobby and phone map fit the first screen
+[desktop] › tests\ck-student-gate.spec.ts:271:1 › Part 2 fix list: whole Knight art, readable dark cards, phone lobby and phone map fit the first screen
+ART 2560x1440 en ["module-story-world|knight|relative|520px|444,520","module-story-illustration||absolute|520px|444,520","||absolute|520px|444,520"]
+
+[WebServer] 5:14:47 PM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+ART 1920x1080 en ["module-story-world|knight|relative|520px|444,520","module-story-illustration||absolute|520px|444,520","||absolute|520px|444,520"]
+
+[WebServer] 5:14:48 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:14:48 PM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 5:14:49 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[4/11] [desktop] › tests\ck-student-gate.spec.ts:522:1 › Part 2 fix pass 3: one chart in every mode, compass clear, one listing, plain words, body-size pill
+ART 1440x900 en ["module-story-world|knight|relative|400px|444,400","module-story-illustration||absolute|400px|444,400","||absolute|400px|444,400"]
+
+ART 1366x768 en ["module-story-world|knight|relative|300px|412,300","module-story-illustration||absolute|300px|412,300","||absolute|300px|412,300"]
+
+[WebServer] 5:15:05 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:15:11 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+ART 768x1024 en ["module-story-world|knight|relative|384px|840,384","module-story-illustration||absolute|384px|840,384","||absolute|384px|840,384"]
+
+ART 2560x1440 th ["module-story-world|knight|relative|520px|454,520","module-story-illustration||absolute|520px|454,520","||absolute|520px|454,520"]
+
+[WebServer] 5:15:21 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:15:22 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+ART 1920x1080 th ["module-story-world|knight|relative|520px|454,520","module-story-illustration||absolute|520px|454,520","||absolute|520px|454,520"]
+
+[WebServer] 5:15:30 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+ART 1440x900 th ["module-story-world|knight|relative|400px|454,400","module-story-illustration||absolute|400px|454,400","||absolute|400px|454,400"]
+
+[WebServer] 5:15:38 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:15:38 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:15:42 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+ART 1366x768 th ["module-story-world|knight|relative|300px|422,300","module-story-illustration||absolute|300px|422,300","||absolute|300px|422,300"]
+
+[WebServer] 5:15:49 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+ART 768x1024 th ["module-story-world|knight|relative|384px|828,384","module-story-illustration||absolute|384px|828,384","||absolute|384px|828,384"]
+
+ART 1440x900 en lite ["module-story-world|knight|relative|400px|444,400","module-story-illustration||absolute|400px|444,400","||absolute|368px|460,368"]
+
+[WebServer] 5:16:08 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+ART 1440x900 th lite ["module-story-world|knight|relative|400px|454,400","module-story-illustration||absolute|400px|454,400","||absolute|368px|470,368"]
+
+dark contrast 1440 en {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+[WebServer] 5:16:27 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:16:28 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+dark contrast 1440 th {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+[WebServer] 5:16:30 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+dark contrast 390 en {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+dark contrast 390 th {"theme":"dark","world":4.77985944185092,"worldNote":10.663520080165306,"course":10.663520080165306,"courseCount":6.860449108583424,"courseHere":4.77985944185092,"nav":4.77985944185092}
+
+[WebServer] 5:16:44 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:16:45 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:16:45 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:16:45 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:16:45 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:17:02 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:17:03 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+LOBBY 390x844 en {"greet":"19.2px/25.92px/127x52","outside":0,"stops":5,"covered":[],"goBottom":692.84375,"navTop":770}
+
+[WebServer] 5:17:20 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+LOBBY 375x812 en {"greet":"19.2px/25.92px/112x52","outside":0,"stops":5,"covered":[],"goBottom":692.84375,"navTop":738}
+
+[WebServer] 5:17:24 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+LOBBY 390x844 th {"greet":"19.2px/25.92px/136x52","outside":0,"stops":5,"covered":[],"goBottom":697.84375,"navTop":770}
+
+LOBBY 375x812 th {"greet":"19.2px/25.92px/121x52","outside":0,"stops":5,"covered":[],"goBottom":697.84375,"navTop":738}
+
+LOBBY 390x844 en lite {"greet":"19.2px/25.92px/127x52","outside":0,"stops":5,"covered":[],"goBottom":692.84375,"navTop":770}
+
+LOBBY 390x844 th lite {"greet":"19.2px/25.92px/136x52","outside":0,"stops":5,"covered":[],"goBottom":697.84375,"navTop":770}
+
+[5/11] [desktop] › tests\ck-student-gate.spec.ts:583:1 › Part 2 fix pass 4: honest hint, counted sign, chart frame, one-line Thai bar, no dev strip, Lesson titles
+[WebServer] 5:18:29 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:18:40 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:18:43 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:18:45 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:18:45 PM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 5:19:01 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:19:19 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:19:22 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[6/11] [desktop] › tests\ck-student-gate.spec.ts:632:1 › Part 2 fix pass 5: honest hint everywhere, whole sign lines, lesson named once, one name, weekday marks
+[WebServer] 5:19:38 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[7/11] [desktop] › tests\ck-student-gate.spec.ts:684:1 › Part 2 fix pass 6: tools in the map, phone instruction, wide lobby composition, one-line greeting
+[WebServer] 5:19:55 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:20:12 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:20:26 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:20:26 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:20:26 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:20:26 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:20:26 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:20:26 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:20:26 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:20:27 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:20:42 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:20:44 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:20:58 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:21:01 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:21:01 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:21:14 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:21:19 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:21:29 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:21:29 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:21:45 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:21:46 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[8/11] [desktop] › tests\ck-student-gate.spec.ts:732:1 › Part 2 fix pass 8: one-line phone tabs and a labelled Side quests button
+[WebServer] 5:22:02 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:22:32 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[9/11] [desktop] › tests\ck-student-gate.spec.ts:760:1 › Part 2 fix pass 9: r11 defects 3-9
+[WebServer] 5:22:50 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:23:04 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:23:20 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:23:21 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[10/11] [desktop] › tests\ck-student-gate.spec.ts:834:1 › Part 2 fix pass 10: r12 defects
+[WebServer] 5:23:39 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:23:40 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[11/11] [desktop] › tests\ck-student-gate.spec.ts:917:1 › Part 2 fix pass 11: r13 defects
+[WebServer] 5:23:55 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:24:04 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:24:05 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:24:15 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:24:15 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:24:16 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:24:25 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:24:33 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:24:35 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:24:36 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:24:50 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:24:53 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:24:57 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:25:01 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:25:14 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:25:18 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:25:26 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:25:33 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:25:51 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:25:57 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:26:00 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:26:00 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:26:21 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:26:21 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:26:32 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:26:50 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:26:50 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:26:50 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:26:50 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:26:50 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:26:50 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:26:50 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:26:50 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:26:51 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 5:26:55 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+  1) [desktop] › tests\ck-student-gate.spec.ts:917:1 › Part 2 fix pass 11: r13 defects ─────────────
+
+    Error: 1920 en: plaque over the tower (defect 3)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      962 |       if (only(2)) { expect.soft(map.lanes, `${tag}: dashed sea lanes (defect 2)`).toBeGreaterThanOrEqual(2); expect.soft(map.rhumb, `${tag}: rhumb lines (defect 2)`).toBeGreaterThanOrEqual(8); expect.soft(map.shoals, `${tag}: shoals (defect 2)`).toBeGreaterThanOrEqual(2); expect.soft(map.edge, `${tag}: aged-paper edge (defect 2)`).toBe(true); }
+      963 |       // 3: the course plaque stands clear of the island's tower.
+    > 964 |       if (only(3)) expect.soft(map.overTower, `${tag}: plaque over the tower (defect 3)`).toBe(false);
+          |                                                                                           ^
+      965 |       // 4: still islets in every mode (3D too: the 3D islets stood cut at the frame), inside it and off every mark.
+      966 |       if (only(4)) { expect.soft(map.islets.count, `${tag}: still islets on the chart (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(map.islets.bad, `${tag}: an islet at the frame or on a mark (defect 4)`).toBe(0); }
+      967 |       // 5: Pong's pin says where the learner is.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:964:91
+
+    Error: 1920 th: plaque over the tower (defect 3)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      962 |       if (only(2)) { expect.soft(map.lanes, `${tag}: dashed sea lanes (defect 2)`).toBeGreaterThanOrEqual(2); expect.soft(map.rhumb, `${tag}: rhumb lines (defect 2)`).toBeGreaterThanOrEqual(8); expect.soft(map.shoals, `${tag}: shoals (defect 2)`).toBeGreaterThanOrEqual(2); expect.soft(map.edge, `${tag}: aged-paper edge (defect 2)`).toBe(true); }
+      963 |       // 3: the course plaque stands clear of the island's tower.
+    > 964 |       if (only(3)) expect.soft(map.overTower, `${tag}: plaque over the tower (defect 3)`).toBe(false);
+          |                                                                                           ^
+      965 |       // 4: still islets in every mode (3D too: the 3D islets stood cut at the frame), inside it and off every mark.
+      966 |       if (only(4)) { expect.soft(map.islets.count, `${tag}: still islets on the chart (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(map.islets.bad, `${tag}: an islet at the frame or on a mark (defect 4)`).toBe(0); }
+      967 |       // 5: Pong's pin says where the learner is.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:964:91
+
+    Error: 768 en: plaque over the tower (defect 3)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      962 |       if (only(2)) { expect.soft(map.lanes, `${tag}: dashed sea lanes (defect 2)`).toBeGreaterThanOrEqual(2); expect.soft(map.rhumb, `${tag}: rhumb lines (defect 2)`).toBeGreaterThanOrEqual(8); expect.soft(map.shoals, `${tag}: shoals (defect 2)`).toBeGreaterThanOrEqual(2); expect.soft(map.edge, `${tag}: aged-paper edge (defect 2)`).toBe(true); }
+      963 |       // 3: the course plaque stands clear of the island's tower.
+    > 964 |       if (only(3)) expect.soft(map.overTower, `${tag}: plaque over the tower (defect 3)`).toBe(false);
+          |                                                                                           ^
+      965 |       // 4: still islets in every mode (3D too: the 3D islets stood cut at the frame), inside it and off every mark.
+      966 |       if (only(4)) { expect.soft(map.islets.count, `${tag}: still islets on the chart (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(map.islets.bad, `${tag}: an islet at the frame or on a mark (defect 4)`).toBe(0); }
+      967 |       // 5: Pong's pin says where the learner is.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:964:91
+
+    Error: 768 th: plaque over the tower (defect 3)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      962 |       if (only(2)) { expect.soft(map.lanes, `${tag}: dashed sea lanes (defect 2)`).toBeGreaterThanOrEqual(2); expect.soft(map.rhumb, `${tag}: rhumb lines (defect 2)`).toBeGreaterThanOrEqual(8); expect.soft(map.shoals, `${tag}: shoals (defect 2)`).toBeGreaterThanOrEqual(2); expect.soft(map.edge, `${tag}: aged-paper edge (defect 2)`).toBe(true); }
+      963 |       // 3: the course plaque stands clear of the island's tower.
+    > 964 |       if (only(3)) expect.soft(map.overTower, `${tag}: plaque over the tower (defect 3)`).toBe(false);
+          |                                                                                           ^
+      965 |       // 4: still islets in every mode (3D too: the 3D islets stood cut at the frame), inside it and off every mark.
+      966 |       if (only(4)) { expect.soft(map.islets.count, `${tag}: still islets on the chart (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(map.islets.bad, `${tag}: an islet at the frame or on a mark (defect 4)`).toBe(0); }
+      967 |       // 5: Pong's pin says where the learner is.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:964:91
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-pass-11-r13-defects-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\platform\ck-student-gate-Part-2-fix-pass-11-r13-defects-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-pass-11-r13-defects-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\platform\ck-student-gate-Part-2-fix-pass-11-r13-defects-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:917:1 › Part 2 fix pass 11: r13 defects ──────────────
+  10 passed (15.5m)

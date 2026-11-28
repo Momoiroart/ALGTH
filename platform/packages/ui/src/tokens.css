@@ -3,6 +3,8 @@
   --paper: #fbf8f3;
   --surface: #ffffff;
   --ink: #1b2440;
+  /* The lantern's night (Part 2 fix pass 11): the Lite lobby stage around the night lantern art, the same in both themes. */
+  --stage-night: color-mix(in srgb, var(--ink) 92%, var(--island-meadow));
   --ink-muted: #5b6275;
   --edge-card: #cbbfae;
   --edge-input: #8c8576;
@@ -49,6 +51,8 @@
   --island-garden-ink: #3f7a25;
   --island-train: #e2a33a;
   --island-train-ink: #8a5a12;
+  /* Words on the deep gold badges: light in both themes (--color-on-primary follows the learner colour). */
+  --color-on-gold: #ffffff;
   /* HKICO desert (design.md "Desert Dune Sand"): sand for ground and markers, soft for fills, ink for text on paper. */
   --island-desert: #e2c28a;
   --island-desert-soft: #f4e3bc;

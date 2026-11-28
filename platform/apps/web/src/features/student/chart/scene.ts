@@ -48,7 +48,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap; renderer.setClearColor(ground);
   // The cel look (?look=cel, the Owner 13 Oct): AgX colour, the soft toon and the living world on the map (the orbit stays).
   const style = pageLook(); lookRenderer(renderer, style);
-  const ramp = style === 'cel' ? softRamp() : null; const made: { dispose(): void }[] = []; let living: LivingWorld | undefined;
+  const ramp = style === 'cel' ? softRamp() : null; const made: { dispose(): void }[] = []; let living: LivingWorld | undefined; let buildSea: (() => void) | undefined;
   // The sea map (cel): the overview is drawn as a parchment chart seen from above (seaChartPass); choosing an island tilts
   // the camera down into the live sea as the ink fades. mapTilt 1 is the chart, 0 the sea.
   let composer: EffectComposer | null = null, chart: ReturnType<typeof seaChartPass> | null = null, mapTilt = ramp && options.paper !== false ? 1 : 0, tiltToken = 0;
@@ -474,12 +474,14 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
       } else {
         water.visible = false;
         const spots = placeUnits(); const reach = Math.max(8, ...spots.map(point => Math.hypot(point.x, point.z) + 4));
-        living = livingWorld({ centre: new THREE.Vector3(0, 0, 0), radius: reach, tier, camera, sea: -.3, seed: 0xc4a7, overhead: true,
+        // Fix pass 12 (r13 defect 4): the islets are placed for the FRAMED camera (after layout + frameView below); built
+        // before it, they were placed for the start camera and stood cut at the chart's edge, over the column letters.
+        buildSea = () => { living = livingWorld({ centre: new THREE.Vector3(0, 0, 0), radius: reach, tier, camera, sea: -.3, seed: 0xc4a7, overhead: true, islets: false, clouds: false,
           keepClear: (x, z) => spots.some(point => Math.hypot(point.x - x, point.z - z) < 4.4), still: matchMedia('(prefers-reduced-motion: reduce)').matches });
-        scene.add(living.group);
+        scene.add(living.group); };
       }
     }
-    layout(); frameView(); loop.idle(paused ? null : life); loop.probe();
+    layout(); frameView(); buildSea?.(); loop.idle(paused ? null : life); loop.probe();
   }).catch(stop);
   return {
     update(next) {

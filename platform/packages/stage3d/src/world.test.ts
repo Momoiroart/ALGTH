@@ -76,3 +76,28 @@ describe('overhead islets are scenery, not courses (Part 2 fix pass 9, Impeccabl
     world.dispose();
   });
 });
+
+describe('the sea chart draws its islets in the page, not in 3D (fix pass 12, r13 defect 4)', () => {
+  it('builds no 3D islets when islets is false', () => {
+    const camera = new THREE.PerspectiveCamera(38, 1.6, 0.1, 240); camera.position.set(0, 30, 6); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
+    const world = livingWorld({ centre: new THREE.Vector3(0, 0, 0), radius: 10, tier: 'high', camera, sea: -0.3, overhead: true, islets: false });
+    expect(world.group.getObjectByName('world-isles')).toBeUndefined();
+    world.dispose();
+  });
+});
+
+describe('the sea chart keeps its 3D clouds off (fix pass 12, r13 defect 4: paper clouds cut at the frame, over the letters)', () => {
+  it('builds no cloud when clouds is false', () => {
+    const camera = new THREE.PerspectiveCamera(38, 1.6, 0.1, 240); camera.position.set(0, 30, 6); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
+    const world = livingWorld({ centre: new THREE.Vector3(0, 0, 0), radius: 10, tier: 'high', camera, sea: -0.3, overhead: true, islets: false, clouds: false });
+    const clouds = world.group.getObjectByName('world-clouds') as THREE.InstancedMesh | undefined;
+    expect(clouds?.count ?? 0).toBe(0);
+    world.dispose();
+  });
+  it('keeps its clouds by default', () => {
+    const camera = new THREE.PerspectiveCamera(38, 1.6, 0.1, 240); camera.position.set(0, 30, 6); camera.lookAt(0, 0, 0); camera.updateMatrixWorld();
+    const world = livingWorld({ centre: new THREE.Vector3(0, 0, 0), radius: 10, tier: 'high', camera, sea: -0.3, overhead: true });
+    expect((world.group.getObjectByName('world-clouds') as THREE.InstancedMesh).count).toBeGreaterThan(0);
+    world.dispose();
+  });
+});

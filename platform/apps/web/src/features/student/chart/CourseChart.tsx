@@ -5,7 +5,7 @@
 // link to its modules. Set sail sails the boat (Pong rides off for an HKICO course) and opens the course's module map on
 // arrival. Lite, calm motion and a scene that fails keep the same map in 2D: each course's own island picture on calm
 // water, the dotted trail and Pong's "you are here". No list. Presentation only: never access, progress or grading.
-import { useMemo, useState } from 'react';
+import { useLayoutEffect, useMemo, useState } from 'react';
 import { useBox, useChartScene } from './useChartScene';
 import { ArrowLeft, ArrowRight, Check, Hand, Lock, Orbit, Pause, Play } from 'lucide-react';
 import { Link as MapLink, useNavigate } from 'react-router';
@@ -27,6 +27,10 @@ import './desert-map.css';
 import './course-sea.css';
 
 type Theme = 'luau' | 'posn' | 'other';
+/** The chart's rhumb-line bearings from the compass, its dashed sea lanes and its shoals (percent of the stage). */
+const RHUMB = [100, 115, 130, 145, 160, 175, 190, 205, 220] as const;
+const LANES = ['M 2 30 C 18 24, 30 40, 44 34', 'M 98 46 C 86 52, 78 40, 66 50', 'M 30 96 C 34 84, 46 82, 52 74'] as const;
+const SHOALS: readonly (readonly [number, number, number, number])[] = [[24, 60, 5, 1.6], [76, 30, 4, 1.4], [60, 92, 6, 1.5]];
 /** Small still islets and a shoal on the 2D chart: [x %, y %, width px], at the chart's edges, clear of the courses. */
 const ISLETS: readonly (readonly [number, number, number])[] = [[16, 22, 46], [82, 18, 38], [88, 64, 52], [14, 80, 40], [70, 88, 30]];
 /** Where the 2D chart's wave strokes sit (percent of the stage), clear of the middle where the courses stand. */
@@ -238,8 +242,32 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
   const goal = !box.width ? undefined : flat[current] && !live ? { x: flat[current]!.x - (island * .3 / (box.width || 1)) * 100, y: flat[current]!.y } : live && { x: live.x - live.w * .3, y: live.y };
   const route = alone && pong && goal ? `M ${pong.x} ${pong.y} Q ${(pong.x + goal.x) / 2} ${pong.y + 6} ${goal.x} ${goal.y}` : '';
   const routeLine = route && <svg className="course-sea-route" viewBox="0 0 100 100" preserveAspectRatio="none"><path d={route} vectorEffect="non-scaling-stroke"/></svg>;
+  // Fix pass 12 (r13 defect 4): the chart's still islets, drawn in the page in every mode (the 3D ones stood cut at the
+  // frame); after layout an islet that meets a letter, the sign, Pong's pin or caption or the compass is hidden.
+  const islets = ISLETS.map(([x, y, s], k) => <svg key={`islet-${k}`} className="course-sea-islet" viewBox="-10 -6 20 12" style={{ left: `${x}%`, top: `${y}%`, width: `${s}px` }}><path d="M -9 1 C -7 -4, -1 -5, 2 -3 C 6 -5, 9 -2, 9 1 C 7 4, -6 5, -9 1 Z"/></svg>);
+  useLayoutEffect(() => {
+    const node = stage.current; if (!node || moduleMap) return;
+    const meets = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+    const frame = node.getBoundingClientRect();
+    const marks = [...node.querySelectorAll('.sea-map-columns span, .sea-map-rows span, .kit-map-stop, .kit-map-here, .course-sea-here-caption, .sea-map-compass')].map(each => each.getBoundingClientRect());
+    node.querySelectorAll<SVGSVGElement>('.course-sea-islet').forEach(islet => {
+      islet.style.display = '';
+      const r = islet.getBoundingClientRect();
+      const out = r.left < frame.left + 6 || r.right > frame.right - 6 || r.top < frame.top + 6 || r.bottom > frame.bottom - 6;
+      if (out || marks.some(mark => meets(r, mark))) islet.style.display = 'none';
+    });
+  });
   const stageBody = <div className="course-sea-stage" ref={stage} data-mode={fallback ? 'flat' : '3d'} data-ready={ready || undefined} data-chart={!moduleMap || undefined}>
     {!fallback && <div ref={host} className="kit-map-fill desert-map-canvas" data-navigation={cameraMode} aria-hidden="true" {...drag}/>}
+    {/* Fix pass 11 (r13 defect 2): the target chart's detail in every mode (SVG, so Lite keeps it): rhumb lines from the
+        compass, dashed sea lanes, sandy shoals and an aged-paper edge. */}
+    {!moduleMap && <svg className="course-sea-detail" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <g className="course-sea-rhumb">{RHUMB.map((deg, k) => { const r = deg * Math.PI / 180; return <line key={k} x1={88} y1={86} x2={88 + Math.cos(r) * 160} y2={86 - Math.sin(r) * 160} vectorEffect="non-scaling-stroke"/>; })}</g>
+      <g className="course-sea-lanes">{LANES.map((d, k) => <path key={k} d={d} vectorEffect="non-scaling-stroke"/>)}</g>
+      {SHOALS.map(([x, y, rx, ry], k) => <ellipse key={k} className="course-sea-shoal" cx={x} cy={y} rx={rx} ry={ry} vectorEffect="non-scaling-stroke"/>)}
+      <rect className="course-sea-paper-edge" x="0" y="0" width="100" height="100" vectorEffect="non-scaling-stroke"/>
+    </svg>}
+    {!fallback && ready && !moduleMap && <div className="course-sea-islets-live" aria-hidden="true">{islets}</div>}
     {/* Fix pass 10 (r12 defect 1): the live chart keeps the target's drawn waves too (one chart in every mode). */}
     {!fallback && ready && !moduleMap && <svg className="course-sea-waves course-sea-waves-live" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">{WAVES.map(([x, y], k) => <path key={k} d={`M ${x} ${y} q 2 -1.6 4 0 t 4 0`} vectorEffect="non-scaling-stroke"/>)}</svg>}
     {(fallback || !ready) && <div className="course-sea-flat" aria-hidden="true">
@@ -250,27 +278,39 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
       <MapTrail points={flat} walked={walked} aspect={aspect}/>
       {routeLine}
       {/* Fix pass 10 (r12 defect 3): small still sand islets and a shoal on the 2D chart, as on the target (drawn, so Lite keeps them). */}
-      {!moduleMap && ISLETS.map(([x, y, s], k) => <svg key={`islet-${k}`} className="course-sea-islet" viewBox="-10 -6 20 12" style={{ left: `${x}%`, top: `${y}%`, width: `${s}px` }}><path d="M -9 1 C -7 -4, -1 -5, 2 -3 C 6 -5, 9 -2, 9 1 C 7 4, -6 5, -9 1 Z"/></svg>)}
+      {!moduleMap && islets}
       {units.map((unit, index) => <img key={unit.id} className="course-sea-island" data-state={courseState(unit)} src={coursePicture(unit, slugOf(unit.id))} alt=""
         width={256} height={256} draggable={false} style={{ left: `${flat[index]!.x}%`, top: `${flat[index]!.y}%`, width: `${island}px` }}/>)}
-      {here && <YouAreHere x={here.x} y={here.y} label={t.pongHere} compact={compact || alone} keep={keep} picture={<img src={PONG_PORTRAIT} alt="" width={40} height={40}/>}/>}
+      {here && <YouAreHere x={here.x} y={here.y} label={t.pongHere} compact={compact && !alone} keep={keep} picture={<img src={PONG_PORTRAIT} alt="" width={40} height={40}/>}/>}
     </div>}
     {/* Fix pass 9 (defects 1, 4): the course's own gold Toybox island over the 3D chart, as on the 2D chart, above its paper
         wash and grid. */}
     {!fallback && ready && units.map(unit => { const at = unit.still && islandOf(unit.id); return at ? <img key={`live-${unit.id}`} className="course-sea-island course-sea-island-live" src={unit.still} alt=""
       width={256} height={256} draggable={false} style={{ left: `${at.x}%`, top: `${at.y}%`, width: `${Math.max(80, at.w * (box.width || 0) / 100 * 1.15)}px` }}/> : null; })}
     {!fallback && ready && live && pong && <div className="course-sea-live-marks" aria-hidden="true">{routeLine}
-      <YouAreHere x={pong.x} y={pong.y} label={t.pongHere} compact keep={keep} picture={<img src={PONG_PORTRAIT} alt="" width={40} height={40}/>}/></div>}
+      <YouAreHere x={pong.x} y={pong.y} label={t.pongHere} keep={keep} picture={<img src={PONG_PORTRAIT} alt="" width={40} height={40}/>}/></div>}
+    {/* Fix pass 11 (r13 defect 5): one course: a small caption under Pong's pin says where the learner is (the kit pin
+        folds its own label when it meets the island). */}
+    {alone && !moduleMap && (here ?? pong) && <span className="course-sea-here-caption" aria-hidden="true" style={{ left: `${(here ?? pong)!.x}%`, top: `${(here ?? pong)!.y}%` }}>{t.pongHere}</span>}
     {/* The target's chart ink over both the 3D and the 2D sea: grid letters and numbers, and the compass rose. */}
     {!moduleMap && <SeaMapOverlay anchors={[]} marked="" title="" onSail={() => {}} sail="" compass={t.seaMapCompass}/>}
     {showSigns && spots.map(({ unit, at }, index) => {
       if (!at) return null;
       const state = courseState(unit), count = t.doneOf(unit.done, unit.total);
       const stood = short?.get(unit.id), stand = standOf(unit, at);
-      return <MapStop key={unit.id} stopId={unit.id} x={stand.x} y={at.y} align={stood?.align ?? stand.align} lift={stood?.lift} shiftX={stood?.shiftX} number={index + 1} place={titleOf(unit.id)}
+      // Decision 3 (fix pass 12): one course alone stands its sign by the picture's own tower, measured on island-knight
+      // (tower 30-47% of the picture's width, 0-42% of its height; the flag from 30% down). Wide: on the water right of the
+      // tower, above the flag. Narrow chart (< 640 px, no room beside): whole, above the tower tip. The y is the tail.
+      const lone = alone && !moduleMap && box.width > 0;
+      const h = box.height || 1, w = box.width || 1;
+      const pic = live ? { x: live.x, y: live.y, size: Math.max(80, live.w * w / 100 * 1.15) } : flat[index] ? { x: flat[index]!.x, y: flat[index]!.y, size: island } : undefined;
+      const top = pic ? pic.y * h / 100 - pic.size / 2 : 0, left = pic ? pic.x * w / 100 - pic.size / 2 : 0;
+      const beside = !lone || !pic ? undefined : compact ? { x: pic.x, y: (top - 6) / h * 100, align: 50 }
+        : { x: Math.min(96, (left + pic.size * .5 + 10) / w * 100), y: (top + pic.size * .26) / h * 100, align: 0 };
+      return <MapStop key={unit.id} stopId={unit.id} x={beside?.x ?? stand.x} y={beside?.y ?? at.y} align={beside ? beside.align : stood?.align ?? stand.align} lift={beside ? undefined : stood?.lift} shiftX={beside ? undefined : stood?.shiftX} number={index + 1} place={titleOf(unit.id)}
         count={count} state={state} stateLabel={stateWords(state)}
         mark={state === 'done' ? <Check strokeWidth={3}/> : state === 'locked' ? <Lock/> : undefined}
-        pressed={unit.id === chosen?.id} compact={(compact && units.length > 2) || short?.has(unit.id)} pin={stood?.pin} plaque={!moduleMap} onSelect={() => setCircled(unit.id)}/>;
+        pressed={unit.id === chosen?.id} compact={!lone && ((compact && units.length > 2) || short?.has(unit.id))} pin={beside ? undefined : stood?.pin} plaque={!moduleMap} onSelect={() => setCircled(unit.id)}/>;
     })}
 
   </div>;

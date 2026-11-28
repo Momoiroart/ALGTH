@@ -14,14 +14,15 @@ export const studentEn = {
   seaMapHint: 'Tap a course on the map, then press Open course.',
   setSail: 'Open',
   // Part 2 fix pass 2: the course map's two buttons say two different things (IMP-001, card/CTA review).
-  openCourse: 'Open course', playNextLesson: 'Play next lesson',
+  openCourse: 'Open course', playNextLesson: 'Continue',
   courseStop: (stop: number, place: string) => `Course ${stop} · ${place}`,
   // MAP: the row of course cards under the all-courses sea map.
   seaRouteLabel: 'Your courses, island by island',
   // C10b: the HKICO desert map (Pong rides across the sand, so nobody sails).
   setOff: 'Set off',
   desertHint: 'Tap a place and Pong rides there.',
-  pongHere: 'Pong is here',
+  // Fix pass 11 (r13 defect 5): the pin says where the learner is, in plain words.
+  pongHere: 'You are here',
   desertPlaces: { camp: 'Camp', tent: 'Supply tent', oasis: 'Oasis', workshop: 'Workshop', yard: 'Sand-boat yard' },
   // P2 + P10 (Owner 13 Nov GO): the HKICO course page as Pong's expedition, and the badges finished lessons earn.
   exp: {
@@ -223,7 +224,8 @@ export const studentEn = {
   learnedDays: (days: number) => (days === 0 ? 'No lessons yet this week' : days === 1 ? 'Learned on 1 day' : `Learned on ${days} days`),
   worldNext: (xp: number, place: string) => `${xp} XP to open the ${place}`,
   myCourses: 'My courses',
-  unitCount: (units: number) => (units === 1 ? '1 unit' : `${units} units`),
+  // Fix pass 11 (r13 defect 6): one name for a course's parts ("Module 1" everywhere) and one verb for the next lesson.
+  unitCount: (units: number) => (units === 1 ? '1 module' : `${units} modules`),
   lessonsDoneOf: (done: number, total: number) => `${done} of ${total} lessons done`,
   continueAt: (unit: string) => `Continue: ${unit}`,
   friendSpeechDefault: "How many piles can the oranges make? Let's find out!",

@@ -57,10 +57,10 @@
 .course-sea-stage[data-chart] .sea-map-compass { bottom: 12px; left: auto; right: 12px; }
 /* Fix pass 3: each grid letter and number on its own parchment chip, so a drawn island never hides it. */
 .course-sea-stage[data-chart] .sea-map-columns, .course-sea-stage[data-chart] .sea-map-rows { opacity: 1; }
-.course-sea-stage[data-chart] .sea-map-columns span, .course-sea-stage[data-chart] .sea-map-rows span { flex: 0 0 auto; display: grid; place-items: center; min-width: 22px; height: 22px; margin: auto; padding: 0 4px; border-radius: 6px; background: var(--color-tag); color: var(--color-on-tag); font-size: var(--type-small); line-height: 1; }
+.course-sea-stage[data-chart] .sea-map-columns span, .course-sea-stage[data-chart] .sea-map-rows span { flex: 0 0 auto; display: grid; place-items: center; min-width: 22px; height: 22px; margin: auto; padding: 0 4px; border-radius: var(--radius-control); background: var(--color-tag); color: var(--color-on-tag); font-size: var(--type-small); line-height: 1; }
 .course-sea-stage[data-chart] .sea-map-rows { left: 6px; }
 .course-sea-live-marks { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
-.course-sea .kit-map-stop[data-plaque] { border-radius: 8px; border-color: var(--island-desert-ink); background: var(--color-tag); color: var(--color-on-tag); box-shadow: 0 3px 0 color-mix(in oklab, var(--island-desert-ink) 45%, transparent); }
+.course-sea .kit-map-stop[data-plaque] { border-radius: var(--radius-control); border-color: var(--island-desert-ink); background: var(--color-tag); color: var(--color-on-tag); box-shadow: 0 3px 0 color-mix(in oklab, var(--island-desert-ink) 45%, transparent); }
 .course-sea .kit-map-stop[data-plaque] .kit-map-stop-detail { color: var(--island-desert-ink); }
 .course-sea .kit-map-stop[data-plaque][aria-pressed=true] { border-color: var(--island-desert-ink); box-shadow: 0 0 0 3px var(--color-primary), 0 3px 0 color-mix(in oklab, var(--island-desert-ink) 45%, transparent); }
 /* The compass is a parchment medallion of its own, so it reads clearly over any drawn island (fix pass 2). */
@@ -95,3 +95,12 @@
 .course-sea-hint-row .course-sea-tools { position: static; }
 .course-sea-islet { position: absolute; z-index: 0; height: auto; transform: translate(-50%, -50%); pointer-events: none; overflow: visible; }
 .course-sea-islet path { fill: var(--island-desert-soft); stroke: var(--island-desert-ink); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+/* Fix pass 11 (r13 defect 2): the chart's detail over the sea, under the islands and the signs. */
+.course-sea-detail { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 1; pointer-events: none; }
+.course-sea-rhumb line { stroke: var(--island-desert-ink); stroke-opacity: .18; stroke-width: 1px; }
+.course-sea-lanes path { fill: none; stroke: var(--island-desert-ink); stroke-opacity: .55; stroke-width: 1.5px; stroke-dasharray: 6 6; stroke-linecap: round; }
+.course-sea-shoal { fill: color-mix(in oklab, var(--island-desert-soft) 70%, transparent); stroke: var(--island-desert-ink); stroke-opacity: .35; stroke-width: 1px; stroke-dasharray: 2 3; }
+.course-sea-paper-edge { fill: none; stroke: color-mix(in oklab, var(--island-desert-ink) 45%, transparent); stroke-width: 10px; filter: none; }
+/* Fix pass 11 (r13 defect 5): "You are here" under Pong's pin on a one-course map, on a parchment chip. */
+.course-sea-here-caption { position: absolute; z-index: 3; transform: translate(-50%, 30px); padding: 2px 8px; border-radius: var(--radius-chip); background: var(--color-tag); color: var(--color-on-tag); font-family: var(--font-body); font-size: var(--type-small); font-weight: 800; line-height: 1.4; white-space: nowrap; pointer-events: none; }
+.course-sea-islets-live { position: absolute; inset: 0; z-index: 1; pointer-events: none; }

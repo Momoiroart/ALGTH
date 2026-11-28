@@ -1,0 +1,10 @@
+    Error: 1920 en: still islets on the chart (defect 4)
+    Error: 1920 th: still islets on the chart (defect 4)
+    Error: 1366 en: still islets on the chart (defect 4)
+    Error: 1366 th: still islets on the chart (defect 4)
+    Error: 768 en: still islets on the chart (defect 4)
+    Error: 768 th: still islets on the chart (defect 4)
+    Error: 375 th: an islet at the frame or on a mark (defect 4)
+    Error: 375 th lite: an islet at the frame or on a mark (defect 4)
+    test-results\platform\ck-student-gate-Part-2-fix-pass-11-r13-defects-desktop\test-failed-1.png
+  1 failed
