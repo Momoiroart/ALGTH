@@ -1,0 +1,151 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:689:1 › Part 2 fix pass 8: one-line phone tabs and a labelled Side quests button
+  1) [desktop] › tests\ck-student-gate.spec.ts:689:1 › Part 2 fix pass 8: one-line phone tabs and a labelled Side quests button 
+
+    Error: 390 en: Side quests words shown
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      704 |       });
+      705 |       expect.soft(Math.max(...r.tabs), `${w} ${lang}: a bottom-bar label on two lines (${r.tabs})`).toBe(1);
+    > 706 |       expect.soft(r.labelShown, `${w} ${lang}: Side quests words shown`).toBe(true);
+          |                                                                          ^
+      707 |       expect.soft(r.btnH, `${w} ${lang}: Side quests 48 px tall`).toBeGreaterThanOrEqual(48);
+      708 |       expect.soft(r.name, `${w} ${lang}: Side quests keeps its spoken name`).not.toBe('');
+      709 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:706:74
+
+    Error: 390 th: Side quests words shown
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      704 |       });
+      705 |       expect.soft(Math.max(...r.tabs), `${w} ${lang}: a bottom-bar label on two lines (${r.tabs})`).toBe(1);
+    > 706 |       expect.soft(r.labelShown, `${w} ${lang}: Side quests words shown`).toBe(true);
+          |                                                                          ^
+      707 |       expect.soft(r.btnH, `${w} ${lang}: Side quests 48 px tall`).toBeGreaterThanOrEqual(48);
+      708 |       expect.soft(r.name, `${w} ${lang}: Side quests keeps its spoken name`).not.toBe('');
+      709 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:706:74
+
+    Error: 375 en: Side quests words shown
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      704 |       });
+      705 |       expect.soft(Math.max(...r.tabs), `${w} ${lang}: a bottom-bar label on two lines (${r.tabs})`).toBe(1);
+    > 706 |       expect.soft(r.labelShown, `${w} ${lang}: Side quests words shown`).toBe(true);
+          |                                                                          ^
+      707 |       expect.soft(r.btnH, `${w} ${lang}: Side quests 48 px tall`).toBeGreaterThanOrEqual(48);
+      708 |       expect.soft(r.name, `${w} ${lang}: Side quests keeps its spoken name`).not.toBe('');
+      709 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:706:74
+
+    Error: 375 th: a bottom-bar label on two lines (1,1,2,2,1)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      703 |         return { tabs, labelShown: !!lr && lr.width > 8, btnH: btn?.height ?? 0, name: document.querySelector('.lobby-hud .side-quest-toggle')?.getAttribute('aria-label') ?? '' };
+      704 |       });
+    > 705 |       expect.soft(Math.max(...r.tabs), `${w} ${lang}: a bottom-bar label on two lines (${r.tabs})`).toBe(1);
+          |                                                                                                     ^
+      706 |       expect.soft(r.labelShown, `${w} ${lang}: Side quests words shown`).toBe(true);
+      707 |       expect.soft(r.btnH, `${w} ${lang}: Side quests 48 px tall`).toBeGreaterThanOrEqual(48);
+      708 |       expect.soft(r.name, `${w} ${lang}: Side quests keeps its spoken name`).not.toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:705:101
+
+    Error: 375 th: Side quests words shown
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      704 |       });
+      705 |       expect.soft(Math.max(...r.tabs), `${w} ${lang}: a bottom-bar label on two lines (${r.tabs})`).toBe(1);
+    > 706 |       expect.soft(r.labelShown, `${w} ${lang}: Side quests words shown`).toBe(true);
+          |                                                                          ^
+      707 |       expect.soft(r.btnH, `${w} ${lang}: Side quests 48 px tall`).toBeGreaterThanOrEqual(48);
+      708 |       expect.soft(r.name, `${w} ${lang}: Side quests keeps its spoken name`).not.toBe('');
+      709 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:706:74
+
+    Error: 360 en: Side quests words shown
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      704 |       });
+      705 |       expect.soft(Math.max(...r.tabs), `${w} ${lang}: a bottom-bar label on two lines (${r.tabs})`).toBe(1);
+    > 706 |       expect.soft(r.labelShown, `${w} ${lang}: Side quests words shown`).toBe(true);
+          |                                                                          ^
+      707 |       expect.soft(r.btnH, `${w} ${lang}: Side quests 48 px tall`).toBeGreaterThanOrEqual(48);
+      708 |       expect.soft(r.name, `${w} ${lang}: Side quests keeps its spoken name`).not.toBe('');
+      709 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:706:74
+
+    Error: 360 th: a bottom-bar label on two lines (1,1,2,2,1)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: 1
+    Received: 2
+
+      703 |         return { tabs, labelShown: !!lr && lr.width > 8, btnH: btn?.height ?? 0, name: document.querySelector('.lobby-hud .side-quest-toggle')?.getAttribute('aria-label') ?? '' };
+      704 |       });
+    > 705 |       expect.soft(Math.max(...r.tabs), `${w} ${lang}: a bottom-bar label on two lines (${r.tabs})`).toBe(1);
+          |                                                                                                     ^
+      706 |       expect.soft(r.labelShown, `${w} ${lang}: Side quests words shown`).toBe(true);
+      707 |       expect.soft(r.btnH, `${w} ${lang}: Side quests 48 px tall`).toBeGreaterThanOrEqual(48);
+      708 |       expect.soft(r.name, `${w} ${lang}: Side quests keeps its spoken name`).not.toBe('');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:705:101
+
+    Error: 360 th: Side quests words shown
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: true
+    Received: false
+
+      704 |       });
+      705 |       expect.soft(Math.max(...r.tabs), `${w} ${lang}: a bottom-bar label on two lines (${r.tabs})`).toBe(1);
+    > 706 |       expect.soft(r.labelShown, `${w} ${lang}: Side quests words shown`).toBe(true);
+          |                                                                          ^
+      707 |       expect.soft(r.btnH, `${w} ${lang}: Side quests 48 px tall`).toBeGreaterThanOrEqual(48);
+      708 |       expect.soft(r.name, `${w} ${lang}: Side quests keeps its spoken name`).not.toBe('');
+      709 |     }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:706:74
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-8bc2d-labelled-Side-quests-button-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\platform\ck-student-gate-Part-2-fix-8bc2d-labelled-Side-quests-button-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-Part-2-fix-8bc2d-labelled-Side-quests-button-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\platform\ck-student-gate-Part-2-fix-8bc2d-labelled-Side-quests-button-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:689:1 › Part 2 fix pass 8: one-line phone tabs and a labelled Side quests button 

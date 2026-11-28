@@ -339,7 +339,8 @@ describe('the learner’s route and menu', () => {
   it('the menu item sits between Learn and World, with the calendar icon', () => {
     // Student v2 P0: the new look (opt-in per device) has its own list; the old look's list is unchanged.
     const [, v2, menu] = /activeRole === 'student' \? prefs\.look \? \[([\s\S]*?)\] : \[([\s\S]*?)\] : activeRole === 'parent'/.exec(app)!;
-    const items = (list: string) => [...list!.matchAll(/to: ['`]([^'`]+)['`], label: t\.nav\.(\w+), icon: (\w+)/g)].map(match => match.slice(1, 4));
+    // Part 2 fix pass 8: a learner tab may carry its short phone word (short: t.nav.…) between label and icon.
+    const items = (list: string) => [...list!.matchAll(/to: ['`]([^'`]+)['`], label: t\.nav\.(\w+),(?: short: t\.nav\.\w+,)? icon: (\w+)/g)].map(match => match.slice(1, 4));
     expect(items(menu!)).toEqual([
       ['/learn${classQuery}', 'home', 'Home'], ['/learn/courses${classQuery}', 'learn', 'BookOpen'], ['/learn/schedule', 'schedule', 'CalendarDays'], ['/learn/world', 'world', 'Globe2'], ['/learn/me', 'me', 'Palette'],
     ]);

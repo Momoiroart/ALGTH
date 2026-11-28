@@ -137,7 +137,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   const pickedClass = activeRole === 'student' ? new URLSearchParams(location.search).get('class') : null;
   const classQuery = pickedClass ? `?class=${encodeURIComponent(pickedClass)}` : '';
   const base = activeRole === 'admin' ? '/admin' : '/teach'; const onAccounts = location.hash === '#accounts';
-  const nav: { to: string; label: string; icon: LucideIcon; end?: boolean; active?: boolean }[] = activeRole === 'student' ? prefs.look ? [
+  const nav: { to: string; label: string; short?: string; icon: LucideIcon; end?: boolean; active?: boolean }[] = activeRole === 'student' ? prefs.look ? [
     // Student v2 (brief section 4): the same five places in this order, with pronoun-free Thai labels.
     { to: `/learn${classQuery}`, label: t.nav.home, icon: Home, end: true },
     { to: `/learn/courses${classQuery}`, label: t.nav.map, icon: MapIcon },
@@ -147,8 +147,10 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   ] : [
     { to: `/learn${classQuery}`, label: t.nav.home, icon: Home, end: true },
     { to: `/learn/courses${classQuery}`, label: t.nav.learn, icon: BookOpen },
-    { to: '/learn/schedule', label: t.nav.schedule, icon: CalendarDays },
-    { to: '/learn/world', label: t.nav.world, icon: Globe2 },
+    // A phone shows one short word per tab (fix pass 8: Thai ตารางเรียน / โลกของฉัน wrapped to two lines at 375); the full
+    // name stays for screen readers and wider screens.
+    { to: '/learn/schedule', label: t.nav.schedule, short: t.nav.scheduleShort, icon: CalendarDays },
+    { to: '/learn/world', label: t.nav.world, short: t.nav.worldTabShort, icon: Globe2 },
     { to: '/learn/me', label: t.nav.me, icon: Palette },
   ] : activeRole === 'parent' ? [{ to: '/family', label: t.nav.family, icon: Heart }] : activeRole === 'teacher' ? [
     // The teacher's pages in the school look: the side menu carries what the old tab strip held, in the admin order.
@@ -191,8 +193,11 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   const teacherFrame = activeRole === 'teacher' && auth.roles.includes('teacher'), schoolFrame = adminWorkspace.enabled || teacherFrame;
   // No navigation while a teacher or admin still has the card password: every page leads to the password step.
   const showNavigation = !!auth.profile && auth.roles.includes(activeRole) && !['/login','/first-password','/onboarding'].includes(location.pathname) && !flagged && !auth.codeNeeded;
+  const tabLabel = (item: { label: string; short?: string }) => item.short && item.short !== item.label
+    ? <span><span className="learner-tab-full">{item.label}</span><span className="learner-tab-short" aria-hidden="true">{item.short}</span></span>
+    : <span>{item.label}</span>;
   const navLinks = nav.map(({ icon: Icon, active, ...item }) => active === undefined
-    ? <NavLink key={item.to} to={item.to} viewTransition={activeRole === 'student' && !calm(prefs)} end={item.end} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></NavLink>
+    ? <NavLink key={item.to} to={item.to} viewTransition={activeRole === 'student' && !calm(prefs)} end={item.end} {...held}><Icon size={22} aria-hidden="true"/>{tabLabel(item)}</NavLink>
     : <Link key={item.to} to={item.to} viewTransition={activeRole === 'student' && !calm(prefs)} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></Link>);
   const languagePicker = <label className="language-switch"><span>{t.language}</span><select aria-label={t.language} value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="th" lang="th">ไทย</option><option value="en" lang="en">English</option></select></label>;
   return <TopbarSlot.Provider value={topbarSlot}><LanguagePicker.Provider value={languagePicker}><AdminWorkspaceContext.Provider value={adminWorkspace}><PageTourProvider enabled={showNavigation} learner={activeRole === 'student'} userId={auth.session?.user.id}><div data-heading-font={headingUser ? headingFont.applied : undefined} data-learner-sound={activeRole === 'student' && !scenePage && !accountPage && auth.roles.includes('student') ? '' : undefined} className={`app-frame${workspace ? ' workspace' : ''}${scenePage ? ' scene-page' : ''}${schoolFrame ? ' admin-v2-frame' : ''}${adminWorkspace.enabled && showNavigation ? ' admin-v2-admin' : ''}`}><ThemeSync/><ScrollToTop/><a className="skip-link" href="#main-content">{t.skip}</a><header className="app-topbar"><NavLink to={brand.to} state={brand.state} className="brand" {...held}><span className="brand-symbol" aria-hidden="true"><Blocks size={24}/></span><span><b>Algorithmics</b><small>{t.country}</small></span></NavLink><div className="topbar-page" ref={setTopbarSlot}/><div className="topbar-right"><TourHelp/>{languagePicker}<AccountControls/></div></header><div className="app-body">{showNavigation && <nav ref={adminNav} className={`app-navigation${schoolFrame ? ' admin-v2-navigation' : ''}`} aria-label={t.nav.main} onKeyDown={event => { if (adminWorkspace.enabled && adminMenuOpen && event.key === 'Escape') { event.preventDefault(); setAdminMenuOpen(false); adminMenuButton.current?.focus(); } }}>{adminWorkspace.enabled ? <>

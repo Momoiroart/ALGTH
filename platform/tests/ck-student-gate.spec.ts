@@ -684,6 +684,32 @@ test('Part 2 fix pass 6: tools in the map, phone instruction, wide lobby composi
   } finally { learner.remove(); }
 });
 
+// Part 2 fix pass 8: on a phone each bottom-bar tab label keeps one line (Thai shows its short word) and Side quests shows
+// its words beside the sparkle.
+test('Part 2 fix pass 8: one-line phone tabs and a labelled Side quests button', async ({ page }) => {
+  test.setTimeout(300_000);
+  const learner = ckLearner(10);
+  try {
+    await signIn(page, learner.username, 'en');
+    for (const [w, h] of [[390, 844], [375, 812], [360, 780]] as const) for (const lang of ['en', 'th'] as const) {
+      await page.setViewportSize({ width: w, height: h });
+      await page.evaluate(l => { localStorage.setItem('algorithmics.language', l); localStorage.setItem('algth.tour.done', '1'); }, lang);
+      await page.goto('/learn'); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2200);
+      const r = await page.evaluate(() => {
+        const lines = (el: Element) => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].filter(x => x.width > 1).map(x => Math.round(x.top))).size; };
+        const tabs = [...document.querySelectorAll('.app-navigation a')].map(a => lines(a.querySelector(':scope > span') ?? a));
+        const label = document.querySelector('.lobby-hud .side-quest-toggle-label'); const lr = label?.getBoundingClientRect();
+        const btn = document.querySelector('.lobby-hud .side-quest-toggle')?.getBoundingClientRect();
+        return { tabs, labelShown: !!lr && lr.width > 8, btnH: btn?.height ?? 0, name: document.querySelector('.lobby-hud .side-quest-toggle')?.getAttribute('aria-label') ?? '' };
+      });
+      expect.soft(Math.max(...r.tabs), `${w} ${lang}: a bottom-bar label on two lines (${r.tabs})`).toBe(1);
+      expect.soft(r.labelShown, `${w} ${lang}: Side quests words shown`).toBe(true);
+      expect.soft(r.btnH, `${w} ${lang}: Side quests 48 px tall`).toBeGreaterThanOrEqual(48);
+      expect.soft(r.name, `${w} ${lang}: Side quests keeps its spoken name`).not.toBe('');
+    }
+  } finally { learner.remove(); }
+});
+
 // Part 2 Rule 11 captures (CK_CAPTURE=<dir>): default look and the Lite 2D fallback, every gate size, TH/EN, light/dark.
 test('Part 2 capture matrix for the default Learn pages', async ({ page }) => {
   const dir = process.env.CK_CAPTURE; test.skip(!dir, 'capture run only');

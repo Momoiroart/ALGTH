@@ -52,7 +52,7 @@ describe('side-quest button and course list at 16px', () => {
     expect(badge).toContain('font-size: 1rem;');
     expect(badge).toContain('min-width: 26px;');
   });
-  it('the side-quest button never floats over the lobby: in the greeting row on every screen, round on a phone', () => {
+  it('the side-quest button never floats over the lobby: in the greeting row on every screen, a labelled pill on a phone', () => {
     const css = read('./student-lobby.css');
     // The page rise must not leave a transform on the lobby, or every fixed part (scrim, tray) is boxed in it.
     expect(ruleFor(css, '.student-home > .student-lobby')[0]?.body).toContain('animation-fill-mode: backwards;');
@@ -66,7 +66,8 @@ describe('side-quest button and course list at 16px', () => {
     const phone = css.slice(css.indexOf('@media (max-width: 639px) {'));
     expect(phone).not.toBe(css);
     const round = ruleFor(phone, '.lobby-hud-explorer .side-quest-toggle')[0]?.body ?? '';
-    for (const line of ['position: relative;', 'width: 48px;', 'height: 48px;']) expect(round).toContain(line);
+    // Fix pass 8: a labelled 48 px pill on a phone (the round icon-only button read as decoration).
+    for (const line of ['position: relative;', 'height: 48px;', 'min-height: 48px;']) expect(round).toContain(line);
   });
   it('every line in the side-quest tray is 1rem, and its links are 48px tall (Relief 10:37; learner target, Part 2 fix pass 2)', () => {
     const css = read('./student-lobby.css');
@@ -92,5 +93,24 @@ describe('side-quest button and course list at 16px', () => {
     const css = read('./chart/chart.css');
     expect(ruleFor(css, '.course-chart-direct')[0]?.body).toContain('font-size:1rem;line-height:1.4');
     for (const part of ['strong', 'small']) expect(ruleFor(css, `.course-chart-choice .module-island-choice ${part}`)[0]?.body).toBe('font-size:1rem;line-height:1.4');
+  });
+});
+
+describe('fix pass 8: the phone bar and Side quests read at a glance (Impeccable A/B r10)', () => {
+  it('each learner tab has a short phone label of one Thai word, the full name kept for screen readers', async () => {
+    const { th } = await import('../../i18n/th');
+    const short = (th.nav as Record<string, string>);
+    for (const key of ['scheduleShort', 'worldTabShort']) {
+      expect(short[key], key).toBeTruthy();
+      expect(short[key]!.length, key).toBeLessThanOrEqual(5);
+    }
+    const src = read('../../PlatformApp.tsx');
+    expect(src).toMatch(/learner-tab-short/);
+    expect(src).toMatch(/learner-tab-full/);
+  });
+  it('a phone shows the Side quests words beside the sparkle (it was an icon with a count only)', () => {
+    const css = read('./student-lobby.css');
+    const phone = css.slice(css.indexOf('@media (max-width: 639px) {'));
+    expect(ruleFor(phone, '.lobby-hud-explorer .side-quest-toggle-label')[0]?.body ?? '').not.toMatch(/clip-path|width: 1px/);
   });
 });

@@ -1,0 +1,7 @@
+Part 2 fix pass 4 =>   1 passed (2.8m)
+Part 2 fix pass 5 =>   1 passed (3.4m)
+Part 2 fix pass 6 =>   1 failed
+    Error: 390 en: greeting on one line
+    Error: 390 th: greeting on one line
+
+[exited with code 0]

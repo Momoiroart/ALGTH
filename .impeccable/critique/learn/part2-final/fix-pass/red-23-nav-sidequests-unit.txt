@@ -1,0 +1,4 @@
+     × each learner tab has a short phone label of one Thai word, the full name kept for screen readers 25ms
+     × a phone shows the Side quests words beside the sparkle (it was an icon with a count only) 2ms
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+      Tests  2 failed | 12 passed (14)

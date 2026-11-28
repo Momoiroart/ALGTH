@@ -1044,21 +1044,16 @@ html[data-motion="calm"] .student-home > .student-lobby {
   .lobby-hud-explorer .side-quest-toggle {
     position: relative;
     flex: none;
-    width: 48px;
-    min-width: 48px;
+    width: auto;
     height: 48px;
     min-height: 48px;
-    padding: 0;
-    justify-content: center;
-    border-radius: 50%;
+    padding: 0 12px 0 10px;
+    gap: 6px;
+    border-radius: 24px;
   }
 
   .lobby-hud-explorer .side-quest-toggle-label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-    clip-path: inset(50%);
+    font-size: var(--type-small);
     white-space: nowrap;
   }
 
@@ -1077,12 +1072,17 @@ html[data-motion="calm"] .student-home > .student-lobby {
 
   /* The greeting on one line beside the avatar and the round button (Thai heading line height 1.35). Two classes: the
      shell's ":is(.app-content, .platform-main) h1" outranks one. */
+  /* Fix pass 8: beside the labelled Side quests pill the greeting keeps one line; a long name ends in an ellipsis (the
+     full greeting is the heading's text for screen readers). */
   .lobby-hud-explorer .lobby-greeting {
-    flex: 1 1 auto;
+    flex: 1 1 0;
     min-width: 0;
     margin: 0;
-    font-size: 1.3rem;
+    font-size: 1.2rem;
     line-height: 1.35;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
 
   /* The page frame already keeps 16 px each side on a phone: the lobby adds only 4 more, so the greeting and the tiles
