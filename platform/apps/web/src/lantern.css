@@ -101,6 +101,10 @@ html[data-lite] body *:not(.auth-retry), html[data-lite] body *:not(.auth-retry)
   backdrop-filter: none !important;
   background-image: none !important;
 }
+/* A character sprite is content, not decoration: the Knight and Pong stay on the board in Lite (AppSheet BUG-002). */
+html[data-lite] body .kit-game-pong.kit-game-pong {
+  background-image: var(--kit-sprite) !important;
+}
 /* A solid background must remain when a gradient was the component's only background. */
 html[data-lite] :is(.welcome-card, .family-child-hero, .family-tile, .role-empty):not(.auth-retry) {
   background-color: var(--color-surface);

@@ -27,6 +27,7 @@ export interface OasisCopy {
   finish: string;
   replay: string;
   keysHint: string;
+  keysMoveOnly: string;
   pongName: string;
   kitName: string;
   pongTicks: string;
@@ -75,6 +76,7 @@ export const oasisCopy: Record<Locale, OasisCopy> = {
     finish: 'Finish Level 2',
     replay: 'Play again for more stars',
     keysHint: 'Keyboard: arrow keys move, Space plants.',
+    keysMoveOnly: 'Keyboard: arrow keys move.',
     pongName: 'Pong the sand seal',
     kitName: 'Kit the Knight',
     pongTicks: 'Stages so far',
@@ -125,6 +127,7 @@ export const oasisCopy: Record<Locale, OasisCopy> = {
     finish: 'จบด่านที่ 2',
     replay: 'เล่นอีกครั้งเพื่อเก็บดาว',
     keysHint: 'คีย์บอร์ด: ปุ่มลูกศรเดิน ปุ่ม Space ปลูก',
+    keysMoveOnly: 'คีย์บอร์ด: ปุ่มลูกศรเดิน',
     pongName: 'ป๋อง แมวน้ำทราย',
     kitName: kitTh,
     pongTicks: 'ความคืบหน้าแต่ละด่านย่อย',

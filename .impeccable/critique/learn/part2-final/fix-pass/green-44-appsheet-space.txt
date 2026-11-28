@@ -1,0 +1,5 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:1332:1 › AppSheet tickets: Knight on the Stage 1 board, Space never repeats a focused arrow
+  1 passed (52.8s)

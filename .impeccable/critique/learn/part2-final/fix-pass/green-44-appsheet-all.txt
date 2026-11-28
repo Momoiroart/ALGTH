@@ -1,0 +1,7 @@
+
+Running 3 tests using 1 worker
+
+[1/3] [desktop] › tests\ck-student-gate.spec.ts:1343:1 › AppSheet tickets: Knight on the Stage 1 board, Space never repeats a focused arrow
+[2/3] [tablet] › tests\ck-student-gate.spec.ts:1343:1 › AppSheet tickets: Knight on the Stage 1 board, Space never repeats a focused arrow
+[3/3] [phone] › tests\ck-student-gate.spec.ts:1343:1 › AppSheet tickets: Knight on the Stage 1 board, Space never repeats a focused arrow
+  3 passed (2.7m)

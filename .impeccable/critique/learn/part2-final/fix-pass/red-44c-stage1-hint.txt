@@ -1,0 +1,39 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:1343:1 › AppSheet tickets: Knight on the Stage 1 board, Space never repeats a focused arrow
+  1) [desktop] › tests\ck-student-gate.spec.ts:1343:1 › AppSheet tickets: Knight on the Stage 1 board, Space never repeats a focused arrow 
+
+    Error: ac909c8d: Stage 1 keyboard line must not promise a Space action
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /Space/
+    Received string:      "Keyboard: arrow keys move, Space lights."
+
+      1377 |     await open(ckL1);
+      1378 |     // ac909c8d: Stage 1 has no Space action, so its keyboard line names only the arrows.
+    > 1379 |     expect.soft(await page.locator('.ck-keys').innerText(), 'ac909c8d: Stage 1 keyboard line must not promise a Space action').not.toMatch(/Space/);
+           |                                                                                                                                    ^
+      1380 |     await page.locator('.kit-move-key[data-key="right"]').click();
+      1381 |     await expect.poll(at).toBe('1,0');
+      1382 |     await expect(page.locator('.kit-move-key[data-key="right"]')).toBeFocused();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1379:132
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results-appsheet\ck-student-gate-AppSheet-t-cab25-ver-repeats-a-focused-arrow-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results-appsheet\ck-student-gate-AppSheet-t-cab25-ver-repeats-a-focused-arrow-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results-appsheet\ck-student-gate-AppSheet-t-cab25-ver-repeats-a-focused-arrow-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results-appsheet\ck-student-gate-AppSheet-t-cab25-ver-repeats-a-focused-arrow-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:1343:1 › AppSheet tickets: Knight on the Stage 1 board, Space never repeats a focused arrow 

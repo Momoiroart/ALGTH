@@ -1,0 +1,37 @@
+npm notice run @algorithmics/web@0.0.0 npx
+npm notice run vitest run src/features/student/players/grid.keyboard.test.ts
+
+ RUN  v5.0.2 C:/prototype1/.worktrees/relief-tester/platform/apps/web
+
+ ❯ src/features/student/players/grid.keyboard.test.ts (5 tests | 2 failed) 427ms
+   × Space on a focused dock arrow in ck-l4 queues only push 36ms
+   × Space on a focused dock arrow in ck-l6 queues only sword 30ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  src/features/student/players/grid.keyboard.test.ts > Space on a focused dock arrow in ck-l4 queues only push
+ FAIL  src/features/student/players/grid.keyboard.test.ts > Space on a focused dock arrow in ck-l6 queues only sword
+AssertionError: expected false to be true // Object.is equality
+
+- Expected
++ Received
+
+- true
++ false
+
+ ❯ src/features/student/players/grid.keyboard.test.ts:50:35
+     48|     const up = new KeyboardEvent('keyup', { key: ' ', bubbles: true, c…
+     49|     await act(async () => { arrow!.dispatchEvent(down); arrow!.dispatc…
+     50|     expect(down.defaultPrevented).toBe(true);
+       |                                   ^
+     51|     expect(up.defaultPrevented).toBe(true);
+     52|     const queued = onProgress.mock.lastCall ? JSON.parse(onProgress.mo…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 3 passed (5)
+   Start at  00:51:06
+   Duration  3.89s (environment 58%, transform 22%, tests 12%, import 9%)
+

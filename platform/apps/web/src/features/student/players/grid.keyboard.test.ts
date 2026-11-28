@@ -28,3 +28,32 @@ it.each([
     vi.unstubAllGlobals();
   }
 });
+
+// AppSheet ac909c8d / 9c8f9119 / bdb86478: Space with a dock arrow focused is the stage shortcut, never that arrow again.
+it.each([
+  ['ck-l4', 'push'],
+  ['ck-l6', 'sword'],
+] as const)('Space on a focused dock arrow in %s queues only %s', async (slug, action) => {
+  const host = document.createElement('div');
+  document.body.append(host);
+  const root = createRoot(host);
+  const onProgress = vi.fn();
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  try {
+    await act(async () => root.render(createElement(player.Player, { slug, locale: 'en', initialCode: JSON.stringify({ version: 1, complete: [], queue: [] }), note: '', onNoteChange: vi.fn(), onProgress, onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() } as never)));
+    const arrow = host.querySelector<HTMLButtonElement>('.kit-move-dock .kit-move-key[data-key="right"], .kit-move-dock .kit-move-key[data-key="left"], .kit-move-dock .kit-move-key[data-key="up"], .kit-move-dock .kit-move-key[data-key="down"]');
+    expect(arrow).not.toBeNull();
+    arrow!.focus();
+    const down = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
+    const up = new KeyboardEvent('keyup', { key: ' ', bubbles: true, cancelable: true });
+    await act(async () => { arrow!.dispatchEvent(down); arrow!.dispatchEvent(up); });
+    expect(down.defaultPrevented).toBe(true);
+    expect(up.defaultPrevented).toBe(true);
+    const queued = onProgress.mock.lastCall ? JSON.parse(onProgress.mock.lastCall[0].code).queue : [];
+    expect(queued).toEqual(action ? [action] : []);
+  } finally {
+    await act(async () => root.unmount());
+    host.remove();
+    vi.unstubAllGlobals();
+  }
+});

@@ -395,8 +395,11 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     const onKey = (event: KeyboardEvent) => {
       const what = keys[event.key];
       const el = event.target as HTMLElement | null;
+      // Space on a focused dock key is the stage action, never a second press of that key (AppSheet tickets).
+      const onDock = Boolean(el?.closest('.kit-move-dock'));
+      if (event.key === ' ' && onDock) event.preventDefault();
       if (!what || !board.keys.includes(what) || event.altKey || event.ctrlKey || event.metaKey || el?.closest('input, textarea, select, [contenteditable=true]')) return;
-      if ((what === 'light' || what === 'plant' || what === 'torch') && el?.closest('button, a')) return;
+      if ((what === 'light' || what === 'plant' || what === 'torch') && el?.closest('button, a') && !onDock) return;
       event.preventDefault(); play(what);
     };
     window.addEventListener('keydown', onKey);
@@ -440,7 +443,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const dockContent = (
     <div className="ck-dock-wrap">
       <MoveDock keys={dockKeys} show={board.keys} onTap={play} disabled={state.won} />
-      <p className="ck-keys">{typeof t.keysHint === 'function' ? t.keysHint() : t.keysHint}</p>
+      <p className="ck-keys">{board.keys.some(key => key === 'light' || key === 'plant' || key === 'torch') || !('keysMoveOnly' in t) ? (typeof t.keysHint === 'function' ? t.keysHint() : t.keysHint) : t.keysMoveOnly}</p>
     </div>
   );
   const winCard = state.won ? (
@@ -583,6 +586,12 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     const onKey = (event: KeyboardEvent) => {
       const what = event.key === ' ' ? shortcut : keys[event.key];
       const target = event.target as HTMLElement | null;
+      // Space on a focused dock key queues the stage shortcut (or nothing), never that key again (AppSheet tickets).
+      if (event.key === ' ' && target?.closest('.kit-move-dock')) {
+        event.preventDefault();
+        if (what && !event.altKey && !event.ctrlKey && !event.metaKey) enqueue(what);
+        return;
+      }
       if (!what || event.altKey || event.ctrlKey || event.metaKey || target?.closest('input,textarea,select,[contenteditable=true],button,a')) return;
       event.preventDefault(); enqueue(what);
     };

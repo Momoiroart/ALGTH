@@ -136,6 +136,8 @@ export function Pong({ sprite, clip, face }: { sprite: SpriteSheet; clip: Sprite
   const url = sprite.urls[activeClip] ?? sprite.urls.idle;
   const style = {
     backgroundImage: `url(${url})`,
+    // The same strip as a property, so Lite (which strips decorative backgrounds) can keep the character (BUG-002).
+    '--kit-sprite': `url(${url})`,
     aspectRatio: `${sprite.meta.width} / ${sprite.meta.height}`,
     '--aspect': sprite.meta.width / sprite.meta.height,
     '--frames': frames,

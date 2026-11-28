@@ -26,6 +26,8 @@ export interface KnightCopy {
   finish: string;
   replay: string;
   keysHint: string;
+  /** The keyboard line on a stage with no Space action (AppSheet ac909c8d). */
+  keysMoveOnly: string;
   pongName: string;
   /** The board hero's name under his reaction face. */
   kitName: string;
@@ -68,6 +70,7 @@ export const knightCopy: Record<Locale, KnightCopy> = {
     finish: 'Finish Lesson 1',
     replay: 'Play again for more stars',
     keysHint: 'Keyboard: arrow keys move, Space lights.',
+    keysMoveOnly: 'Keyboard: arrow keys move.',
     pongName: 'Pong the sand seal',
     kitName: 'Kit the Knight',
     pongTicks: 'Stages so far',
@@ -110,6 +113,7 @@ export const knightCopy: Record<Locale, KnightCopy> = {
     finish: 'จบบทที่ 1',
     replay: 'เล่นอีกครั้งเพื่อเก็บดาว',
     keysHint: 'คีย์บอร์ด: ปุ่มลูกศรเดิน ปุ่ม Space จุดไฟ',
+    keysMoveOnly: 'คีย์บอร์ด: ปุ่มลูกศรเดิน',
     pongName: 'ป๋อง แมวน้ำทราย',
     kitName: kitTh,
     pongTicks: 'ความคืบหน้าแต่ละด่านย่อย',

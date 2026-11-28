@@ -1320,8 +1320,92 @@ test('Phase 0 gate capture matrix: lessons and the school TV', async ({ browser 
             await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300);
             await page.screenshot({ path: `${dir}/${label}-${name}-${lang}-${theme}.png` });
           }
+          // Lite lessons (AppSheet BUG-002: the Lite board lost the Knight and no round had shot it).
+          if (scale === 1) {
+            await page.evaluate(() => localStorage.setItem('algth.lite', '1'));
+            for (const [world, id] of lessons) {
+              await page.goto(`/learn/lesson/${id}`); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2500);
+              const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
+              await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300);
+              await page.screenshot({ path: `${dir}/lesson-${world}-${name}-${lang}-${theme}-lite.png` });
+            }
+            await page.evaluate(() => localStorage.removeItem('algth.lite'));
+          }
         }
       } finally { await context.close(); }
     }
+  } finally { runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`); learner.remove(); }
+});
+
+// AppSheet tester tickets (Algo-NewPlatform Issue Tracker, read 29 Nov from docs/TESTER_FEEDBACK.md):
+// BUG-002 the Knight is drawn on the Stage 1 board; ac909c8d / 9c8f9119 / bdb86478 Space never repeats a focused
+// arrow button: it is only the stage's own action (light / push / sword), so it cannot walk the Knight or reset him.
+test('AppSheet tickets: Knight on the Stage 1 board, Space never repeats a focused arrow', async ({ page }) => {
+  test.setTimeout(600_000);
+  page.setDefaultTimeout(30_000);
+  const learner = ckLearner(25);
+  const at = () => page.locator('.kit-grid-knight').evaluate(el => `${(el as HTMLElement).style.getPropertyValue('--x')},${(el as HTMLElement).style.getPropertyValue('--y')}`);
+  const open = async (lesson: string) => {
+    await page.goto(`/learn/lesson/${lesson}`);
+    await expect(page.locator('.kit-grid-tile').first()).toBeVisible({ timeout: 40_000 });
+    const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
+  };
+  try {
+    await signIn(page, learner.username, 'en');
+    await page.evaluate(() => localStorage.setItem('algth.tour.done', '1'));
+    // BUG-002: the Knight is on the Stage 1 board in every look, size, language and theme.
+    for (const theme of ['light', 'dark'] as const) for (const lite of [false, true]) for (const [w, h] of [[1440, 900], [390, 844]] as const) for (const lang of ['en', 'th'] as const) {
+      runLocalSql(`update public.student_profiles set theme_mode='${theme}' where user_id='${learner.id}';`);
+      await page.setViewportSize({ width: w, height: h });
+      await page.evaluate(([l, on]) => { localStorage.setItem('algorithmics.language', l as string); if (on) localStorage.setItem('algth.lite', '1'); else localStorage.removeItem('algth.lite'); }, [lang, lite] as const);
+      await open(ckL1);
+      // The Knight is the kit sprite (.kit-game-pong, a CSS background strip): its picture must decode and have a size.
+      const knight = await page.locator('.kit-grid-knight .kit-game-pong').evaluate(async el => {
+        const r = el.getBoundingClientRect(); const s = getComputedStyle(el); const k = getComputedStyle(el.parentElement!);
+        const url = /url\("?([^")]+)"?\)/.exec(s.backgroundImage)?.[1];
+        const art = url ? await new Promise<boolean>(done => { const im = new Image(); im.onload = () => done(im.naturalWidth > 0); im.onerror = () => done(false); im.src = url; }) : false;
+        return { w: Math.round(r.width), h: Math.round(r.height), art, bg: s.backgroundImage.slice(0, 90), lite: document.documentElement.hasAttribute('data-lite'),
+          shown: [s, k].every(c => c.visibility !== 'hidden' && c.display !== 'none' && Number(c.opacity) > 0.5) };
+      });
+      expect.soft(knight, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight drawn on the Stage 1 board ${JSON.stringify(knight)}`).toMatchObject({ shown: true, art: true });
+      expect.soft(knight.w >= 24 && knight.h >= 24, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight ${knight.w}x${knight.h}`).toBe(true);
+    }
+    runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.evaluate(() => { localStorage.setItem('algorithmics.language', 'en'); localStorage.removeItem('algth.lite'); });
+    // ac909c8d + 9c8f9119: Stage 1 (right arrow only). Tap the arrow so it has focus, then Space: the Knight stays put.
+    await open(ckL1);
+    // ac909c8d: Stage 1 has no Space action, so its keyboard line names only the arrows.
+    expect.soft(await page.locator('.ck-keys').innerText(), 'ac909c8d: Stage 1 keyboard line must not promise a Space action').not.toMatch(/Space/);
+    await page.locator('.kit-move-key[data-key="right"]').click();
+    await expect.poll(at).toBe('1,0');
+    await expect(page.locator('.kit-move-key[data-key="right"]')).toBeFocused();
+    await page.keyboard.press('Space'); await page.waitForTimeout(900);
+    expect.soft(await at(), 'ac909c8d/9c8f9119: Space with the right arrow focused must not walk the Knight').toBe('1,0');
+    await page.keyboard.press('ArrowRight');
+    await expect.poll(at, { message: 'the arrow key still walks right' }).toBe('2,0');
+    // bdb86478: Stage 6 lantern. Walk onto the lantern with the dock arrows (last one keeps focus), then Space lights it.
+    for (let i = 0; i < 5; i++) {
+      // Stage 1 already took two steps right above, so it plays the rest of its program.
+      await playStage(page, i === 0 ? solve(knightTasks[0]).slice(2) : solve(knightTasks[i]));
+      await page.locator('.ck-after button[data-main]').click();
+      await expect(page.locator('.kit-trail-stop[aria-current="step"]')).toHaveAttribute('aria-label', new RegExp(`^${i + 2},`), { timeout: 20_000 });
+    }
+    const path = solve(knightTasks[5]);
+    const toLantern = path.slice(0, path.indexOf('light'));
+    for (const key of toLantern) await page.locator(`.kit-move-key[data-key="${key}"]`).click();
+    const onLantern = await at();
+    const tilesBefore = await page.locator('.kit-grid-tiles').evaluate(el => el.innerHTML);
+    await page.keyboard.press('Space'); await page.waitForTimeout(1200);
+    expect.soft(await at(), 'bdb86478: Space on the lantern keeps the Knight on the lantern (no reset)').toBe(onLantern);
+    const tilesAfter = await page.locator('.kit-grid-tiles').evaluate(el => el.innerHTML);
+    expect.soft(tilesAfter !== tilesBefore, 'bdb86478: Space on the lantern lights it (a hidden path opens)').toBe(true);
+    // 9c8f9119 on a program (plan) board: Space with a dock arrow focused queues no extra arrow step.
+    await open(ckL6);
+    await page.locator('.kit-move-key[data-key="right"]').click();
+    await expect(page.locator('.kit-program-strip li[data-step="queued"]')).toHaveCount(1);
+    await page.keyboard.press('Space'); await page.waitForTimeout(600);
+    const steps = await page.locator('.kit-program-strip li[data-step="queued"]').evaluateAll(els => els.map(e => e.textContent ?? ''));
+    expect.soft(steps.length <= 2 && !(steps.length === 2 && steps[1] === steps[0]), `9c8f9119 plan board: Space repeated the focused arrow (${steps.length} steps)`).toBe(true);
   } finally { runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`); learner.remove(); }
 });

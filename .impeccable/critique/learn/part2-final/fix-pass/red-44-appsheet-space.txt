@@ -1,0 +1,412 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:1332:1 › AppSheet tickets: Knight on the Stage 1 board, Space never repeats a focused arrow
+  1) [desktop] › tests\ck-student-gate.spec.ts:1332:1 › AppSheet tickets: Knight on the Stage 1 board, Space never repeats a focused arrow 
+
+    Error: BUG-002 1440 en light: Knight drawn on the Stage 1 board
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "art": true,
+    +   "art": false,
+        "shown": true,
+      }
+
+      1355 |           art: img ? img.complete && img.naturalWidth > 0 : Boolean(svg && svg.getBoundingClientRect().width > 0) };
+      1356 |       });
+    > 1357 |       expect.soft(knight, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight drawn on the Stage 1 board`).toMatchObject({ shown: true, art: true });
+           |                                                                                                                     ^
+      1358 |       expect.soft(knight.w >= 24 && knight.h >= 24, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight ${knight.w}x${knight.h}`).toBe(true);
+      1359 |     }
+      1360 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1357:117
+
+    Error: BUG-002 1440 th light: Knight drawn on the Stage 1 board
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "art": true,
+    +   "art": false,
+        "shown": true,
+      }
+
+      1355 |           art: img ? img.complete && img.naturalWidth > 0 : Boolean(svg && svg.getBoundingClientRect().width > 0) };
+      1356 |       });
+    > 1357 |       expect.soft(knight, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight drawn on the Stage 1 board`).toMatchObject({ shown: true, art: true });
+           |                                                                                                                     ^
+      1358 |       expect.soft(knight.w >= 24 && knight.h >= 24, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight ${knight.w}x${knight.h}`).toBe(true);
+      1359 |     }
+      1360 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1357:117
+
+    Error: BUG-002 390 en light: Knight drawn on the Stage 1 board
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "art": true,
+    +   "art": false,
+        "shown": true,
+      }
+
+      1355 |           art: img ? img.complete && img.naturalWidth > 0 : Boolean(svg && svg.getBoundingClientRect().width > 0) };
+      1356 |       });
+    > 1357 |       expect.soft(knight, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight drawn on the Stage 1 board`).toMatchObject({ shown: true, art: true });
+           |                                                                                                                     ^
+      1358 |       expect.soft(knight.w >= 24 && knight.h >= 24, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight ${knight.w}x${knight.h}`).toBe(true);
+      1359 |     }
+      1360 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1357:117
+
+    Error: BUG-002 390 th light: Knight drawn on the Stage 1 board
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "art": true,
+    +   "art": false,
+        "shown": true,
+      }
+
+      1355 |           art: img ? img.complete && img.naturalWidth > 0 : Boolean(svg && svg.getBoundingClientRect().width > 0) };
+      1356 |       });
+    > 1357 |       expect.soft(knight, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight drawn on the Stage 1 board`).toMatchObject({ shown: true, art: true });
+           |                                                                                                                     ^
+      1358 |       expect.soft(knight.w >= 24 && knight.h >= 24, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight ${knight.w}x${knight.h}`).toBe(true);
+      1359 |     }
+      1360 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1357:117
+
+    Error: BUG-002 1440 en light lite: Knight drawn on the Stage 1 board
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "art": true,
+    +   "art": false,
+        "shown": true,
+      }
+
+      1355 |           art: img ? img.complete && img.naturalWidth > 0 : Boolean(svg && svg.getBoundingClientRect().width > 0) };
+      1356 |       });
+    > 1357 |       expect.soft(knight, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight drawn on the Stage 1 board`).toMatchObject({ shown: true, art: true });
+           |                                                                                                                     ^
+      1358 |       expect.soft(knight.w >= 24 && knight.h >= 24, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight ${knight.w}x${knight.h}`).toBe(true);
+      1359 |     }
+      1360 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1357:117
+
+    Error: BUG-002 1440 th light lite: Knight drawn on the Stage 1 board
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "art": true,
+    +   "art": false,
+        "shown": true,
+      }
+
+      1355 |           art: img ? img.complete && img.naturalWidth > 0 : Boolean(svg && svg.getBoundingClientRect().width > 0) };
+      1356 |       });
+    > 1357 |       expect.soft(knight, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight drawn on the Stage 1 board`).toMatchObject({ shown: true, art: true });
+           |                                                                                                                     ^
+      1358 |       expect.soft(knight.w >= 24 && knight.h >= 24, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight ${knight.w}x${knight.h}`).toBe(true);
+      1359 |     }
+      1360 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1357:117
+
+    Error: BUG-002 390 en light lite: Knight drawn on the Stage 1 board
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "art": true,
+    +   "art": false,
+        "shown": true,
+      }
+
+      1355 |           art: img ? img.complete && img.naturalWidth > 0 : Boolean(svg && svg.getBoundingClientRect().width > 0) };
+      1356 |       });
+    > 1357 |       expect.soft(knight, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight drawn on the Stage 1 board`).toMatchObject({ shown: true, art: true });
+           |                                                                                                                     ^
+      1358 |       expect.soft(knight.w >= 24 && knight.h >= 24, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight ${knight.w}x${knight.h}`).toBe(true);
+      1359 |     }
+      1360 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1357:117
+
+    Error: BUG-002 390 th light lite: Knight drawn on the Stage 1 board
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "art": true,
+    +   "art": false,
+        "shown": true,
+      }
+
+      1355 |           art: img ? img.complete && img.naturalWidth > 0 : Boolean(svg && svg.getBoundingClientRect().width > 0) };
+      1356 |       });
+    > 1357 |       expect.soft(knight, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight drawn on the Stage 1 board`).toMatchObject({ shown: true, art: true });
+           |                                                                                                                     ^
+      1358 |       expect.soft(knight.w >= 24 && knight.h >= 24, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight ${knight.w}x${knight.h}`).toBe(true);
+      1359 |     }
+      1360 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1357:117
+
+    Error: BUG-002 1440 en dark: Knight drawn on the Stage 1 board
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "art": true,
+    +   "art": false,
+        "shown": true,
+      }
+
+      1355 |           art: img ? img.complete && img.naturalWidth > 0 : Boolean(svg && svg.getBoundingClientRect().width > 0) };
+      1356 |       });
+    > 1357 |       expect.soft(knight, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight drawn on the Stage 1 board`).toMatchObject({ shown: true, art: true });
+           |                                                                                                                     ^
+      1358 |       expect.soft(knight.w >= 24 && knight.h >= 24, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight ${knight.w}x${knight.h}`).toBe(true);
+      1359 |     }
+      1360 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1357:117
+
+    Error: BUG-002 1440 th dark: Knight drawn on the Stage 1 board
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "art": true,
+    +   "art": false,
+        "shown": true,
+      }
+
+      1355 |           art: img ? img.complete && img.naturalWidth > 0 : Boolean(svg && svg.getBoundingClientRect().width > 0) };
+      1356 |       });
+    > 1357 |       expect.soft(knight, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight drawn on the Stage 1 board`).toMatchObject({ shown: true, art: true });
+           |                                                                                                                     ^
+      1358 |       expect.soft(knight.w >= 24 && knight.h >= 24, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight ${knight.w}x${knight.h}`).toBe(true);
+      1359 |     }
+      1360 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1357:117
+
+    Error: BUG-002 390 en dark: Knight drawn on the Stage 1 board
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "art": true,
+    +   "art": false,
+        "shown": true,
+      }
+
+      1355 |           art: img ? img.complete && img.naturalWidth > 0 : Boolean(svg && svg.getBoundingClientRect().width > 0) };
+      1356 |       });
+    > 1357 |       expect.soft(knight, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight drawn on the Stage 1 board`).toMatchObject({ shown: true, art: true });
+           |                                                                                                                     ^
+      1358 |       expect.soft(knight.w >= 24 && knight.h >= 24, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight ${knight.w}x${knight.h}`).toBe(true);
+      1359 |     }
+      1360 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1357:117
+
+    Error: BUG-002 390 th dark: Knight drawn on the Stage 1 board
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "art": true,
+    +   "art": false,
+        "shown": true,
+      }
+
+      1355 |           art: img ? img.complete && img.naturalWidth > 0 : Boolean(svg && svg.getBoundingClientRect().width > 0) };
+      1356 |       });
+    > 1357 |       expect.soft(knight, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight drawn on the Stage 1 board`).toMatchObject({ shown: true, art: true });
+           |                                                                                                                     ^
+      1358 |       expect.soft(knight.w >= 24 && knight.h >= 24, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight ${knight.w}x${knight.h}`).toBe(true);
+      1359 |     }
+      1360 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1357:117
+
+    Error: BUG-002 1440 en dark lite: Knight drawn on the Stage 1 board
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "art": true,
+    +   "art": false,
+        "shown": true,
+      }
+
+      1355 |           art: img ? img.complete && img.naturalWidth > 0 : Boolean(svg && svg.getBoundingClientRect().width > 0) };
+      1356 |       });
+    > 1357 |       expect.soft(knight, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight drawn on the Stage 1 board`).toMatchObject({ shown: true, art: true });
+           |                                                                                                                     ^
+      1358 |       expect.soft(knight.w >= 24 && knight.h >= 24, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight ${knight.w}x${knight.h}`).toBe(true);
+      1359 |     }
+      1360 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1357:117
+
+    Error: BUG-002 1440 th dark lite: Knight drawn on the Stage 1 board
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "art": true,
+    +   "art": false,
+        "shown": true,
+      }
+
+      1355 |           art: img ? img.complete && img.naturalWidth > 0 : Boolean(svg && svg.getBoundingClientRect().width > 0) };
+      1356 |       });
+    > 1357 |       expect.soft(knight, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight drawn on the Stage 1 board`).toMatchObject({ shown: true, art: true });
+           |                                                                                                                     ^
+      1358 |       expect.soft(knight.w >= 24 && knight.h >= 24, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight ${knight.w}x${knight.h}`).toBe(true);
+      1359 |     }
+      1360 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1357:117
+
+    Error: BUG-002 390 en dark lite: Knight drawn on the Stage 1 board
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "art": true,
+    +   "art": false,
+        "shown": true,
+      }
+
+      1355 |           art: img ? img.complete && img.naturalWidth > 0 : Boolean(svg && svg.getBoundingClientRect().width > 0) };
+      1356 |       });
+    > 1357 |       expect.soft(knight, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight drawn on the Stage 1 board`).toMatchObject({ shown: true, art: true });
+           |                                                                                                                     ^
+      1358 |       expect.soft(knight.w >= 24 && knight.h >= 24, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight ${knight.w}x${knight.h}`).toBe(true);
+      1359 |     }
+      1360 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1357:117
+
+    Error: BUG-002 390 th dark lite: Knight drawn on the Stage 1 board
+
+    expect(received).toMatchObject(expected)
+
+    - Expected  - 1
+    + Received  + 1
+
+      Object {
+    -   "art": true,
+    +   "art": false,
+        "shown": true,
+      }
+
+      1355 |           art: img ? img.complete && img.naturalWidth > 0 : Boolean(svg && svg.getBoundingClientRect().width > 0) };
+      1356 |       });
+    > 1357 |       expect.soft(knight, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight drawn on the Stage 1 board`).toMatchObject({ shown: true, art: true });
+           |                                                                                                                     ^
+      1358 |       expect.soft(knight.w >= 24 && knight.h >= 24, `BUG-002 ${w} ${lang} ${theme}${lite ? ' lite' : ''}: Knight ${knight.w}x${knight.h}`).toBe(true);
+      1359 |     }
+      1360 |     runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1357:117
+
+    Error: ac909c8d/9c8f9119: Space with the right arrow focused must not walk the Knight
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "1,0"
+    Received: "2,0"
+
+      1367 |     await expect(page.locator('.kit-move-key[data-key="right"]')).toBeFocused();
+      1368 |     await page.keyboard.press('Space'); await page.waitForTimeout(900);
+    > 1369 |     expect.soft(await at(), 'ac909c8d/9c8f9119: Space with the right arrow focused must not walk the Knight').toBe('1,0');
+           |                                                                                                               ^
+      1370 |     await page.keyboard.press('ArrowRight');
+      1371 |     await expect.poll(at, { message: 'the arrow key still walks right' }).toBe('2,0');
+      1372 |     // bdb86478: Stage 6 lantern. Walk onto the lantern with the dock arrows (last one keeps focus), then Space lights it.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1369:111
+
+    Error: the arrow key still walks right
+
+    the arrow key still walks right
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "2,0"
+    Received: "3,0"
+
+    Call Log:
+    - Timeout 10000ms exceeded while waiting on the predicate
+
+      1369 |     expect.soft(await at(), 'ac909c8d/9c8f9119: Space with the right arrow focused must not walk the Knight').toBe('1,0');
+      1370 |     await page.keyboard.press('ArrowRight');
+    > 1371 |     await expect.poll(at, { message: 'the arrow key still walks right' }).toBe('2,0');
+           |                                                                           ^
+      1372 |     // bdb86478: Stage 6 lantern. Walk onto the lantern with the dock arrows (last one keeps focus), then Space lights it.
+      1373 |     for (let i = 0; i < 5; i++) {
+      1374 |       await playStage(page, solve(knightTasks[i]));
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1371:75
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results-appsheet\ck-student-gate-AppSheet-t-cab25-ver-repeats-a-focused-arrow-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results-appsheet\ck-student-gate-AppSheet-t-cab25-ver-repeats-a-focused-arrow-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results-appsheet\ck-student-gate-AppSheet-t-cab25-ver-repeats-a-focused-arrow-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results-appsheet\ck-student-gate-AppSheet-t-cab25-ver-repeats-a-focused-arrow-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:1332:1 › AppSheet tickets: Knight on the Stage 1 board, Space never repeats a focused arrow 

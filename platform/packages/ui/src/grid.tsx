@@ -150,8 +150,11 @@ export function MoveDock({ keys, onTap, disabled, show }: MoveDockProps) {
     {order.map((k) => {
       const item = keys[k];
       if (!item) return null;
+      // Space never presses a focused dock key again (AppSheet ac909c8d, 9c8f9119, bdb86478): the browser would click the
+      // focused arrow on Space and walk the Knight. The game's own key handler gives Space the stage action instead;
+      // Enter and a click still press the key.
       return <button key={k} type="button" className="kit-move-key" data-key={k} aria-label={item.name} title={item.name}
-        disabled={disabled} onClick={() => onTap(k)}>{item.icon}{(k === 'light' || k === 'plant' || k === 'torch' || k === 'push' || k === 'sword') && <span className="kit-move-action-word">{item.name}</span>}</button>;
+        disabled={disabled} onClick={() => onTap(k)} onKeyUp={(event) => { if (event.key === ' ') event.preventDefault(); }}>{item.icon}{(k === 'light' || k === 'plant' || k === 'torch' || k === 'push' || k === 'sword') && <span className="kit-move-action-word">{item.name}</span>}</button>;
     })}
   </div>;
 }
