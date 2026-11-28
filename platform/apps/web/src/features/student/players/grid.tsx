@@ -455,7 +455,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   ) : undefined;
 
   return <section className="ck" lang={locale}>
-    <header className="ck-head" data-world={cfg.theme}>
+    <header className="ck-head" data-module={cfg.theme}>
       <p className="ck-level">{t.level}</p>
       <p className="ck-story">{cfg.story[locale]}</p>
       <TaskTrail stops={stops} label={t.trail} stateName={(s) => t.stopState(s.state, s.stars)}
@@ -684,7 +684,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   </div> : undefined;
   const dockKeys: Partial<Record<MoveKey, { name: string; icon: ReactNode }>> = { left: { name: t.keys.left, icon: icon(ArrowLeft) }, right: { name: t.keys.right, icon: icon(ArrowRight) }, up: { name: t.keys.up, icon: icon(ArrowUp) }, down: { name: t.keys.down, icon: icon(ArrowDown) }, push: { name: t.keys.push, icon: 'P' }, torch: { name: locale === 'th' ? 'คบเพลิง' : 'Torch', icon: icon(Flame) }, ...(t.keys.sword ? { sword: { name: t.keys.sword, icon: '⚔' } } : {}) };
   return <section className="ck" lang={locale}>
-    <header className="ck-head" data-world={cfg.theme}><p className="ck-level">{supportsRepeat ? cfg.title[locale].split(' · ').slice(1).join(' · ') : t.level}</p><p className="ck-story">{cfg.story[locale]}</p><TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)} overflowHint={t.overflowHint} previousLabel={t.trailPrevious} nextLabel={t.trailNext} onPick={() => undefined} /><p className="ck-task-line" aria-hidden="true">{task.idea[locale]}</p></header>
+    <header className="ck-head" data-module={cfg.theme}><p className="ck-level">{supportsRepeat ? cfg.title[locale].split(' · ').slice(1).join(' · ') : t.level}</p><p className="ck-story">{cfg.story[locale]}</p><TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)} overflowHint={t.overflowHint} previousLabel={t.trailPrevious} nextLabel={t.trailNext} onPick={() => undefined} /><p className="ck-task-line" aria-hidden="true">{task.idea[locale]}</p></header>
     <div className="ck-main"><div ref={stageRef} className="ck-stage-wrap">
       <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} header={<ProgramStrip label={t.program} steps={queue.map((item, i) => {
         const key = typeof item === 'string' ? item : item.tap;
