@@ -1,0 +1,5 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:689:1 › Part 2 fix pass 8: one-line phone tabs and a labelled Side quests button
+  1 passed (1.7m)

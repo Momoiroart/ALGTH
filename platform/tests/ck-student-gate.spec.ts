@@ -694,7 +694,8 @@ test('Part 2 fix pass 8: one-line phone tabs and a labelled Side quests button',
     for (const [w, h] of [[390, 844], [375, 812], [360, 780]] as const) for (const lang of ['en', 'th'] as const) {
       await page.setViewportSize({ width: w, height: h });
       await page.evaluate(l => { localStorage.setItem('algorithmics.language', l); localStorage.setItem('algth.tour.done', '1'); }, lang);
-      await page.goto('/learn'); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2200);
+      for (const path of ['/learn', '/learn/courses']) {
+      await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2200);
       const r = await page.evaluate(() => {
         const lines = (el: Element) => { const r = document.createRange(); r.selectNodeContents(el); return new Set([...r.getClientRects()].filter(x => x.width > 1).map(x => Math.round(x.top))).size; };
         const tabs = [...document.querySelectorAll('.app-navigation a')].map(a => lines(a.querySelector(':scope > span') ?? a));
@@ -702,10 +703,12 @@ test('Part 2 fix pass 8: one-line phone tabs and a labelled Side quests button',
         const btn = document.querySelector('.lobby-hud .side-quest-toggle')?.getBoundingClientRect();
         return { tabs, labelShown: !!lr && lr.width > 8, btnH: btn?.height ?? 0, name: document.querySelector('.lobby-hud .side-quest-toggle')?.getAttribute('aria-label') ?? '' };
       });
-      expect.soft(Math.max(...r.tabs), `${w} ${lang}: a bottom-bar label on two lines (${r.tabs})`).toBe(1);
+      expect.soft(Math.max(...r.tabs), `${w} ${lang} ${path}: a bottom-bar label on two lines (${r.tabs})`).toBe(1);
+      if (path !== '/learn') continue;
       expect.soft(r.labelShown, `${w} ${lang}: Side quests words shown`).toBe(true);
       expect.soft(r.btnH, `${w} ${lang}: Side quests 48 px tall`).toBeGreaterThanOrEqual(48);
       expect.soft(r.name, `${w} ${lang}: Side quests keeps its spoken name`).not.toBe('');
+      }
     }
   } finally { learner.remove(); }
 });
