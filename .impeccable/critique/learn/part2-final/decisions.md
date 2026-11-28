@@ -10,3 +10,4 @@ One rule per contested point. Tests check these rules; a fix may not undo one wi
 6. **Names.** "module(s)"/"ชุด" for a unit; "Continue"/"ไปต่อ" for the next-lesson action; lesson titles "Lesson N · ..."/"บทที่ N · ...".
 7. **Defect list freeze (Owner speed-up).** Each review round gives one complete list against the mock. Later rounds may add only regressions or mock mismatches. A taste point under 90 for two rounds goes to the Owner.
 8. **Ruling, test speed.** Instead of rewriting passes 2-11 into one test (risk of losing checks), each Part 2 test got its own learner (slots 11-20) so they run 3 at a time (Rule 21: up to 3 lanes); same checks, same sizes.
+9. **Owner 29 Nov:** one course = one island (no extra islands); two-line greeting and corner count dot stay. Reviewers must not re-raise these.

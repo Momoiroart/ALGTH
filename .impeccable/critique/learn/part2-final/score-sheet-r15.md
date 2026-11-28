@@ -46,3 +46,5 @@ Hosted bca20099 / 096da4b4: not reproduced; open (no tester-site sign-in).
 | Knight lesson | TV | lesson-*-tv3840x2160-* | 1, 2 | 77 |
 
 Next: fix pass 14 test-first — lessons 2, 4, 5, 6, 7, 9; pages 10, 11; then r16 capture with every sheet opened by Relief; Owner questions on 12 and 13.
+
+Owner decisions 29 Nov (TEAM_CHAT OWNER APPROVAL): item 12 -> keep one island; item 13 -> keep as is. Both closed.
