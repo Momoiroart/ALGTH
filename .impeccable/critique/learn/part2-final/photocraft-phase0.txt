@@ -1,0 +1,8 @@
+=== PhotoCraft run log (Part 4 frost crop): photocraft-cli run <plate>.webp --cmd image.canvasSize --params {width:1016,height:566,anchor:center,relative:false}
+{"command":"image.canvasSize","result":{"height":566,"offset":[-180,-101],"width":1016}}  (frost-bg-far, frost-bg-mid)
+=== photocraft-cli info frost-bg-far.webp
+{'width': 1016, 'height': 566, 'mode': 'Rgb', 'depth': 8}
+=== photocraft-cli info frost-bg-mid.webp
+{'width': 1016, 'height': 566, 'mode': 'Rgb', 'depth': 8}
+=== photocraft-cli info star-bg-mid.webp
+{'width': 1366, 'height': 582, 'mode': 'Rgb', 'depth': 8}

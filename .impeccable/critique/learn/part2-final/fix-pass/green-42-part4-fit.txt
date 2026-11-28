@@ -1,0 +1,110 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:1028:1 › Phase 0 Part 4: stage backgrounds, dark mode and tour
+[desktop] › tests\ck-student-gate.spec.ts:1028:1 › Phase 0 Part 4: stage backgrounds, dark mode and tour
+P4 desert 1440 en light: open
+
+P4 desert 1440 en light: audit
+
+SEAM desert 1440 en light rest col 25@94 row 38@21 moved col 24@95 row 38@21
+
+P4 frost 1440 en light: open
+
+P4 frost 1440 en light: audit
+
+SEAM frost 1440 en light rest col 31@5 row 20@70 moved col 31@6 row 21@70
+
+P4 star 1440 en light: open
+
+P4 star 1440 en light: audit
+
+SEAM star 1440 en light rest col 20@9 row 14@97 moved col 21@10 row 14@97
+
+P4 desert 1440 th light: open
+
+P4 desert 1440 th light: audit
+
+P4 frost 1440 th light: open
+
+P4 frost 1440 th light: audit
+
+P4 star 1440 th light: open
+
+P4 star 1440 th light: audit
+
+P4 desert 390 en light: open
+
+P4 desert 390 en light: audit
+
+SEAM desert 390 en light rest col 25@10 row 43@26 moved col 27@12 row 45@26
+
+P4 frost 390 en light: open
+
+P4 frost 390 en light: audit
+
+SEAM frost 390 en light rest col 23@81 row 34@65 moved col 26@96 row 34@65
+
+P4 star 390 en light: open
+
+P4 star 390 en light: audit
+
+SEAM star 390 en light rest col 14@86 row 25@86 moved col 14@90 row 27@85
+
+P4 desert 390 th light: open
+
+P4 desert 390 th light: audit
+
+P4 desert 1440 en dark: open
+
+P4 desert 1440 en dark: audit
+
+SEAM desert 1440 en dark rest col 25@94 row 38@21 moved col 24@95 row 38@21
+
+P4 frost 1440 en dark: open
+
+P4 frost 1440 en dark: audit
+
+SEAM frost 1440 en dark rest col 31@5 row 21@70 moved col 30@6 row 21@70
+
+P4 star 1440 en dark: open
+
+P4 star 1440 en dark: audit
+
+SEAM star 1440 en dark rest col 20@9 row 14@97 moved col 20@11 row 14@97
+
+P4 desert 1440 th dark: open
+
+P4 desert 1440 th dark: audit
+
+P4 frost 1440 th dark: open
+
+P4 frost 1440 th dark: audit
+
+P4 star 1440 th dark: open
+
+P4 star 1440 th dark: audit
+
+P4 desert 390 en dark: open
+
+P4 desert 390 en dark: audit
+
+SEAM desert 390 en dark rest col 25@10 row 43@26 moved col 27@12 row 45@26
+
+P4 frost 390 en dark: open
+
+P4 frost 390 en dark: audit
+
+SEAM frost 390 en dark rest col 23@81 row 34@65 moved col 23@95 row 35@65
+
+P4 star 390 en dark: open
+
+P4 star 390 en dark: audit
+
+SEAM star 390 en dark rest col 14@86 row 25@86 moved col 14@90 row 27@85
+
+P4 desert 390 th dark: open
+
+P4 desert 390 th dark: audit
+
+  1 passed (4.5m)

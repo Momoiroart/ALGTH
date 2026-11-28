@@ -1096,6 +1096,12 @@ test('Phase 0 Part 4: stage backgrounds, dark mode and tour', async ({ page }) =
         await page.waitForTimeout(400);
         if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}.png` });
         console.log(`P4 ${tag}: audit`);
+        // The whole game area (scene + dock + its hint) fits the first screen on PC and tablet, and on a phone the queued
+        // program bar stays one slim row over the scene (it wrapped into a tall panel over the board).
+        const fit = await page.evaluate(() => { const z = document.querySelector('.kit-gamezone')?.getBoundingClientRect(); const head = document.querySelector('.kit-gamezone-header .kit-program')?.getBoundingClientRect();
+          return { bottom: z ? Math.round(z.bottom) : 0, view: innerHeight, head: head ? Math.round(head.height) : 0 }; });
+        if (w >= 768) expect.soft(fit.bottom, `${tag}: game area bottom inside the first screen (${fit.view})`).toBeLessThanOrEqual(fit.view);
+        if (w < 640 && fit.head) expect.soft(fit.head, `${tag}: phone program bar height`).toBeLessThanOrEqual(76);
         // The board's empty tiles are part of the game world: the same light ground in both themes (dark showed grey).
         const tile = await page.evaluate(() => { const el = [...document.querySelectorAll('.kit-grid-tile')].find(t => !t.querySelector('img') && t.getAttribute('data-kind') !== 'gap'); if (!el) return 255;
           const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d')!; x.fillStyle = getComputedStyle(el).backgroundColor; x.fillRect(0, 0, 1, 1); const [r, g, b] = x.getImageData(0, 0, 1, 1).data; return (r! + g! + b!) / 3; });
