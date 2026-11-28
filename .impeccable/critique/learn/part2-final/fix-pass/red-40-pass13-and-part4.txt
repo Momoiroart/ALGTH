@@ -1,0 +1,2635 @@
+
+Running 2 tests using 2 workers
+
+[1/2] [desktop] › tests\ck-student-gate.spec.ts:1126:1 › Part 2 fix pass 13: r14 defects
+[2/2] [desktop] › tests\ck-student-gate.spec.ts:1027:1 › Phase 0 Part 4: stage backgrounds, dark mode and tour
+[desktop] › tests\ck-student-gate.spec.ts:1027:1 › Phase 0 Part 4: stage backgrounds, dark mode and tour
+P4 desert 1440 en light: open
+
+[WebServer] 6:33:11 PM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 6:33:12 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+P4 desert 1440 en light: audit
+
+[WebServer] 6:33:24 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 6:33:37 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 6:33:38 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+SEAM desert 1440 en light rest col 9@90 row 10.1@21 moved col 8.6@6 row 10.1@21
+
+P4 frost 1440 en light: open
+
+[WebServer] 6:33:53 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+P4 frost 1440 en light: audit
+
+SEAM frost 1440 en light rest col 14.9@5 row 8.9@67 moved col 16.5@6 row 8.9@67
+
+P4 star 1440 en light: open
+
+P4 star 1440 en light: audit
+
+SEAM star 1440 en light rest col 7.5@71 row 5.9@95 moved col 7.3@73 row 6@95
+
+P4 desert 1440 th light: open
+
+P4 desert 1440 th light: audit
+
+P4 frost 1440 th light: open
+
+P4 frost 1440 th light: audit
+
+P4 star 1440 th light: open
+
+P4 star 1440 th light: audit
+
+P4 desert 390 en light: open
+
+P4 desert 390 en light: audit
+
+SEAM desert 390 en light rest col 9.4@98 row 16.6@26 moved col 10.1@7 row 16.7@26
+
+P4 frost 390 en light: open
+
+P4 frost 390 en light: audit
+
+SEAM frost 390 en light rest col 17.1@97 row 15.3@64 moved col 14.4@96 row 15.3@64
+
+P4 star 390 en light: open
+
+P4 star 390 en light: audit
+
+SEAM star 390 en light rest col 9.3@79 row 12.4@83 moved col 9.4@83 row 12.5@83
+
+P4 desert 390 th light: open
+
+P4 desert 390 th light: audit
+
+P4 desert 1440 en dark: open
+
+[WebServer] 6:35:35 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+P4 desert 1440 en dark: audit
+
+[WebServer] 6:35:51 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 6:36:05 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 6:36:06 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+SEAM desert 1440 en dark rest col 9@90 row 10.1@21 moved col 8.6@6 row 10.1@21
+
+P4 frost 1440 en dark: open
+
+P4 frost 1440 en dark: audit
+
+[WebServer] 6:36:29 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+SEAM frost 1440 en dark rest col 15@5 row 8.9@67 moved col 13.3@6 row 8.9@67
+
+P4 star 1440 en dark: open
+
+P4 star 1440 en dark: audit
+
+SEAM star 1440 en dark rest col 7.5@71 row 5.9@95 moved col 7.6@73 row 6@95
+
+P4 desert 1440 th dark: open
+
+P4 desert 1440 th dark: audit
+
+P4 frost 1440 th dark: open
+
+P4 frost 1440 th dark: audit
+
+P4 star 1440 th dark: open
+
+P4 star 1440 th dark: audit
+
+P4 desert 390 en dark: open
+
+P4 desert 390 en dark: audit
+
+SEAM desert 390 en dark rest col 9.7@98 row 16.6@26 moved col 10.1@7 row 16.7@26
+
+P4 frost 390 en dark: open
+
+P4 frost 390 en dark: audit
+
+SEAM frost 390 en dark rest col 17.4@97 row 15.3@64 moved col 16.4@95 row 15.2@64
+
+P4 star 390 en dark: open
+
+P4 star 390 en dark: audit
+
+SEAM star 390 en dark rest col 9.3@79 row 12.4@83 moved col 9.4@83 row 12.5@83
+
+P4 desert 390 th dark: open
+
+P4 desert 390 th dark: audit
+
+  1) [desktop] › tests\ck-student-gate.spec.ts:1126:1 › Part 2 fix pass 13: r14 defects ────────────
+
+    Error: 1440 en light: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1162 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1163 |         await settle('/learn');
+      1164 |         const lobby = await page.evaluate(() => {
+      1165 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:88
+
+    Error: 1440 en light: today label touching its ring outline (defect 5)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    2
+
+      1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+    > 1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+           |                                                                                                         ^
+      1178 |         // 6: no test name shown to a child on the lobby.
+      1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+      1180 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1177:105
+
+    Error: 1440 en light: a test name on the lobby (defect 6)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /\bTest\b/
+    Received string:      "Hello, CK Learner
+    Side quests
+    4
+    Level 1
+    0 / 200 XP
+    200 XP to Level 2
+    This week
+    M
+    Monday: no lesson
+    T
+    Tuesday: no lesson
+    W
+    Wednesday: no lesson
+    T
+    Thursday: no lesson
+    F
+    Friday: no lesson
+    Today
+    Saturday, today: no lesson
+    S
+    Sunday: no lesson
+    No lessons yet this week
+    My world
+    100 XP to open the Garden island
+    2
+    3
+    4
+    
+    Lesson 1 of 5 · Module 1
+    
+    Test Garden
+    
+    Your first discovery is waiting!
+    
+    Next lesson
+    Lesson 1 · Light the camp
+    
+    Coding Knight · Module 1
+    
+    Continue
+    My courses
+    Coding Knight
+    3 modules · 0 of 12 lessons done
+    Continue: Lesson 1 · Light the camp"
+
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+    > 1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+           |                                                                                                  ^
+      1180 |       }
+      1181 |     }
+      1182 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1179:98
+
+    Error: 1440 th light: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1162 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1163 |         await settle('/learn');
+      1164 |         const lobby = await page.evaluate(() => {
+      1165 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:88
+
+    Error: 1440 th light: today label touching its ring outline (defect 5)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    2
+
+      1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+    > 1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+           |                                                                                                         ^
+      1178 |         // 6: no test name shown to a child on the lobby.
+      1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+      1180 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1177:105
+
+    Error: 1440 th light: a test name on the lobby (defect 6)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /\bTest\b/
+    Received string:      "สวัสดี CK Learner
+    ภารกิจเสริม
+    4
+    เลเวล 1
+    0 / 200 XP
+    200 XP ถึงเลเวล 2
+    สัปดาห์นี้
+    จ
+    วันจันทร์: ยังไม่ได้เรียน
+    อ
+    วันอังคาร: ยังไม่ได้เรียน
+    พ
+    วันพุธ: ยังไม่ได้เรียน
+    พฤ
+    วันพฤหัสบดี: ยังไม่ได้เรียน
+    ศ
+    วันศุกร์: ยังไม่ได้เรียน
+    วันนี้
+    วันเสาร์ (วันนี้): ยังไม่ได้เรียน
+    อา
+    วันอาทิตย์: ยังไม่ได้เรียน
+    สัปดาห์นี้ยังไม่ได้เรียน
+    โลกของฉัน
+    100 XP เปิดเกาะสวน
+    2
+    3
+    4
+    
+    บทเรียนที่ 1 จาก 5 · ชุดที่ 1
+    
+    Test Garden
+    
+    การค้นพบแรกรออยู่!
+    
+    บทเรียนถัดไป
+    บทที่ 1 · จุดไฟให้แคมป์
+    
+    อัศวินนักโค้ด · ชุดที่ 1
+    
+    ไปต่อ
+    คอร์สของฉัน
+    อัศวินนักโค้ด
+    3 ชุด · เรียนแล้ว 0 จาก 12 บทเรียน
+    เรียนต่อ: บทที่ 1 · จุดไฟให้แคมป์"
+
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+    > 1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+           |                                                                                                  ^
+      1180 |       }
+      1181 |     }
+      1182 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1179:98
+
+    Error: 768 en light: You are here on a grid label (defect 1)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      1156 |         });
+      1157 |         // 1: Pong's "You are here" caption never sits on a grid row number or column letter (768 EN met row 3).
+    > 1158 |         if (only(1)) expect.soft(map.capOnLabel, `${tag}: You are here on a grid label (defect 1)`).toBe(false);
+           |                                                                                                     ^
+      1159 |         // 2: on a narrow chart the sign stands clear above the picture's top (it sat on the lantern top).
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1158:101
+
+    Error: 768 en light: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1162 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1163 |         await settle('/learn');
+      1164 |         const lobby = await page.evaluate(() => {
+      1165 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:88
+
+    Error: 768 en light: today label touching its ring outline (defect 5)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    2
+
+      1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+    > 1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+           |                                                                                                         ^
+      1178 |         // 6: no test name shown to a child on the lobby.
+      1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+      1180 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1177:105
+
+    Error: 768 en light: a test name on the lobby (defect 6)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /\bTest\b/
+    Received string:      "Hello, CK Learner
+    Side quests
+    4
+    Level 1
+    0 / 200 XP
+    200 XP to Level 2
+    This week
+    M
+    Monday: no lesson
+    T
+    Tuesday: no lesson
+    W
+    Wednesday: no lesson
+    T
+    Thursday: no lesson
+    F
+    Friday: no lesson
+    Today
+    Saturday, today: no lesson
+    S
+    Sunday: no lesson
+    No lessons yet this week
+    My world
+    100 XP to open the Garden island
+    2
+    3
+    4
+    
+    Lesson 1 of 5 · Module 1
+    
+    Test Garden
+    
+    Your first discovery is waiting!
+    
+    Next lesson
+    Lesson 1 · Light the camp
+    
+    Coding Knight · Module 1
+    
+    Continue
+    My courses
+    Coding Knight
+    3 modules · 0 of 12 lessons done
+    Continue: Lesson 1 · Light the camp"
+
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+    > 1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+           |                                                                                                  ^
+      1180 |       }
+      1181 |     }
+      1182 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1179:98
+
+    Error: 768 th light: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1162 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1163 |         await settle('/learn');
+      1164 |         const lobby = await page.evaluate(() => {
+      1165 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:88
+
+    Error: 768 th light: today label touching its ring outline (defect 5)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    2
+
+      1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+    > 1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+           |                                                                                                         ^
+      1178 |         // 6: no test name shown to a child on the lobby.
+      1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+      1180 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1177:105
+
+    Error: 768 th light: a test name on the lobby (defect 6)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /\bTest\b/
+    Received string:      "สวัสดี CK Learner
+    ภารกิจเสริม
+    4
+    เลเวล 1
+    0 / 200 XP
+    200 XP ถึงเลเวล 2
+    สัปดาห์นี้
+    จ
+    วันจันทร์: ยังไม่ได้เรียน
+    อ
+    วันอังคาร: ยังไม่ได้เรียน
+    พ
+    วันพุธ: ยังไม่ได้เรียน
+    พฤ
+    วันพฤหัสบดี: ยังไม่ได้เรียน
+    ศ
+    วันศุกร์: ยังไม่ได้เรียน
+    วันนี้
+    วันเสาร์ (วันนี้): ยังไม่ได้เรียน
+    อา
+    วันอาทิตย์: ยังไม่ได้เรียน
+    สัปดาห์นี้ยังไม่ได้เรียน
+    โลกของฉัน
+    100 XP เปิดเกาะสวน
+    2
+    3
+    4
+    
+    บทเรียนที่ 1 จาก 5 · ชุดที่ 1
+    
+    Test Garden
+    
+    การค้นพบแรกรออยู่!
+    
+    บทเรียนถัดไป
+    บทที่ 1 · จุดไฟให้แคมป์
+    
+    อัศวินนักโค้ด · ชุดที่ 1
+    
+    ไปต่อ
+    คอร์สของฉัน
+    อัศวินนักโค้ด
+    3 ชุด · เรียนแล้ว 0 จาก 12 บทเรียน
+    เรียนต่อ: บทที่ 1 · จุดไฟให้แคมป์"
+
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+    > 1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+           |                                                                                                  ^
+      1180 |       }
+      1181 |     }
+      1182 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1179:98
+
+    Error: 390 en light: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1162 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1163 |         await settle('/learn');
+      1164 |         const lobby = await page.evaluate(() => {
+      1165 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:88
+
+    Error: 390 en light: today label touching its ring outline (defect 5)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    2
+
+      1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+    > 1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+           |                                                                                                         ^
+      1178 |         // 6: no test name shown to a child on the lobby.
+      1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+      1180 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1177:105
+
+    Error: 390 en light: a test name on the lobby (defect 6)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /\bTest\b/
+    Received string:      "Hello, CK Learner
+    Side quests
+    4
+    Level 1
+    0 / 200 XP
+    200 XP to Level 2
+    This week
+    M
+    Monday: no lesson
+    T
+    Tuesday: no lesson
+    W
+    Wednesday: no lesson
+    T
+    Thursday: no lesson
+    F
+    Friday: no lesson
+    Today
+    Saturday, today: no lesson
+    S
+    Sunday: no lesson
+    No lessons yet this week
+    My world
+    100 XP to open the Garden island
+    2
+    3
+    4
+    
+    Lesson 1 of 5 · Module 1
+    
+    Test Garden
+    
+    Your first discovery is waiting!
+    
+    Next lesson
+    Lesson 1 · Light the camp
+    
+    Coding Knight · Module 1
+    
+    Continue
+    My courses
+    Coding Knight
+    3 modules · 0 of 12 lessons done
+    Continue: Lesson 1 · Light the camp"
+
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+    > 1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+           |                                                                                                  ^
+      1180 |       }
+      1181 |     }
+      1182 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1179:98
+
+    Error: 390 th light: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1162 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1163 |         await settle('/learn');
+      1164 |         const lobby = await page.evaluate(() => {
+      1165 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:88
+
+    Error: 390 th light: today label touching its ring outline (defect 5)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    2
+
+      1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+    > 1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+           |                                                                                                         ^
+      1178 |         // 6: no test name shown to a child on the lobby.
+      1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+      1180 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1177:105
+
+    Error: 390 th light: a test name on the lobby (defect 6)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /\bTest\b/
+    Received string:      "สวัสดี CK Learner
+    ภารกิจเสริม
+    4
+    เลเวล 1
+    0 / 200 XP
+    200 XP ถึงเลเวล 2
+    สัปดาห์นี้
+    จ
+    วันจันทร์: ยังไม่ได้เรียน
+    อ
+    วันอังคาร: ยังไม่ได้เรียน
+    พ
+    วันพุธ: ยังไม่ได้เรียน
+    พฤ
+    วันพฤหัสบดี: ยังไม่ได้เรียน
+    ศ
+    วันศุกร์: ยังไม่ได้เรียน
+    วันนี้
+    วันเสาร์ (วันนี้): ยังไม่ได้เรียน
+    อา
+    วันอาทิตย์: ยังไม่ได้เรียน
+    สัปดาห์นี้ยังไม่ได้เรียน
+    โลกของฉัน
+    100 XP เปิดเกาะสวน
+    2
+    3
+    4
+    
+    บทเรียนที่ 1 จาก 5 · ชุดที่ 1
+    
+    Test Garden
+    
+    การค้นพบแรกรออยู่!
+    
+    บทเรียนถัดไป
+    บทที่ 1 · จุดไฟให้แคมป์
+    
+    อัศวินนักโค้ด · ชุดที่ 1
+    
+    ไปต่อ
+    คอร์สของฉัน
+    อัศวินนักโค้ด
+    3 ชุด · เรียนแล้ว 0 จาก 12 บทเรียน
+    เรียนต่อ: บทที่ 1 · จุดไฟให้แคมป์"
+
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+    > 1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+           |                                                                                                  ^
+      1180 |       }
+      1181 |     }
+      1182 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1179:98
+
+    Error: 1440 en light lite: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1162 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1163 |         await settle('/learn');
+      1164 |         const lobby = await page.evaluate(() => {
+      1165 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:88
+
+    Error: 1440 en light lite: today label touching its ring outline (defect 5)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    2
+
+      1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+    > 1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+           |                                                                                                         ^
+      1178 |         // 6: no test name shown to a child on the lobby.
+      1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+      1180 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1177:105
+
+    Error: 1440 en light lite: a test name on the lobby (defect 6)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /\bTest\b/
+    Received string:      "Hello, CK Learner
+    Side quests
+    4
+    Level 1
+    0 / 200 XP
+    200 XP to Level 2
+    This week
+    M
+    Monday: no lesson
+    T
+    Tuesday: no lesson
+    W
+    Wednesday: no lesson
+    T
+    Thursday: no lesson
+    F
+    Friday: no lesson
+    Today
+    Saturday, today: no lesson
+    S
+    Sunday: no lesson
+    No lessons yet this week
+    My world
+    100 XP to open the Garden island
+    2
+    3
+    4
+    
+    Lesson 1 of 5 · Module 1
+    
+    Test Garden
+    
+    Your first discovery is waiting!
+    
+    Next lesson
+    Lesson 1 · Light the camp
+    
+    Coding Knight · Module 1
+    
+    Continue
+    My courses
+    Coding Knight
+    3 modules · 0 of 12 lessons done
+    Continue: Lesson 1 · Light the camp"
+
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+    > 1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+           |                                                                                                  ^
+      1180 |       }
+      1181 |     }
+      1182 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1179:98
+
+    Error: 1440 th light lite: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1162 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1163 |         await settle('/learn');
+      1164 |         const lobby = await page.evaluate(() => {
+      1165 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:88
+
+    Error: 1440 th light lite: today label touching its ring outline (defect 5)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    2
+
+      1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+    > 1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+           |                                                                                                         ^
+      1178 |         // 6: no test name shown to a child on the lobby.
+      1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+      1180 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1177:105
+
+    Error: 1440 th light lite: a test name on the lobby (defect 6)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /\bTest\b/
+    Received string:      "สวัสดี CK Learner
+    ภารกิจเสริม
+    4
+    เลเวล 1
+    0 / 200 XP
+    200 XP ถึงเลเวล 2
+    สัปดาห์นี้
+    จ
+    วันจันทร์: ยังไม่ได้เรียน
+    อ
+    วันอังคาร: ยังไม่ได้เรียน
+    พ
+    วันพุธ: ยังไม่ได้เรียน
+    พฤ
+    วันพฤหัสบดี: ยังไม่ได้เรียน
+    ศ
+    วันศุกร์: ยังไม่ได้เรียน
+    วันนี้
+    วันเสาร์ (วันนี้): ยังไม่ได้เรียน
+    อา
+    วันอาทิตย์: ยังไม่ได้เรียน
+    สัปดาห์นี้ยังไม่ได้เรียน
+    โลกของฉัน
+    100 XP เปิดเกาะสวน
+    2
+    3
+    4
+    
+    บทเรียนที่ 1 จาก 5 · ชุดที่ 1
+    
+    Test Garden
+    
+    การค้นพบแรกรออยู่!
+    
+    บทเรียนถัดไป
+    บทที่ 1 · จุดไฟให้แคมป์
+    
+    อัศวินนักโค้ด · ชุดที่ 1
+    
+    ไปต่อ
+    คอร์สของฉัน
+    อัศวินนักโค้ด
+    3 ชุด · เรียนแล้ว 0 จาก 12 บทเรียน
+    เรียนต่อ: บทที่ 1 · จุดไฟให้แคมป์"
+
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+    > 1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+           |                                                                                                  ^
+      1180 |       }
+      1181 |     }
+      1182 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1179:98
+
+    Error: 390 en light lite: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1162 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1163 |         await settle('/learn');
+      1164 |         const lobby = await page.evaluate(() => {
+      1165 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:88
+
+    Error: 390 en light lite: today label touching its ring outline (defect 5)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    2
+
+      1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+    > 1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+           |                                                                                                         ^
+      1178 |         // 6: no test name shown to a child on the lobby.
+      1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+      1180 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1177:105
+
+    Error: 390 en light lite: a test name on the lobby (defect 6)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /\bTest\b/
+    Received string:      "Hello, CK Learner
+    Side quests
+    4
+    Level 1
+    0 / 200 XP
+    200 XP to Level 2
+    This week
+    M
+    Monday: no lesson
+    T
+    Tuesday: no lesson
+    W
+    Wednesday: no lesson
+    T
+    Thursday: no lesson
+    F
+    Friday: no lesson
+    Today
+    Saturday, today: no lesson
+    S
+    Sunday: no lesson
+    No lessons yet this week
+    My world
+    100 XP to open the Garden island
+    2
+    3
+    4
+    
+    Lesson 1 of 5 · Module 1
+    
+    Test Garden
+    
+    Your first discovery is waiting!
+    
+    Next lesson
+    Lesson 1 · Light the camp
+    
+    Coding Knight · Module 1
+    
+    Continue
+    My courses
+    Coding Knight
+    3 modules · 0 of 12 lessons done
+    Continue: Lesson 1 · Light the camp"
+
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+    > 1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+           |                                                                                                  ^
+      1180 |       }
+      1181 |     }
+      1182 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1179:98
+
+    Error: 390 th light lite: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1162 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1163 |         await settle('/learn');
+      1164 |         const lobby = await page.evaluate(() => {
+      1165 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:88
+
+    Error: 390 th light lite: today label touching its ring outline (defect 5)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    2
+
+      1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+    > 1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+           |                                                                                                         ^
+      1178 |         // 6: no test name shown to a child on the lobby.
+      1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+      1180 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1177:105
+
+    Error: 390 th light lite: a test name on the lobby (defect 6)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /\bTest\b/
+    Received string:      "สวัสดี CK Learner
+    ภารกิจเสริม
+    4
+    เลเวล 1
+    0 / 200 XP
+    200 XP ถึงเลเวล 2
+    สัปดาห์นี้
+    จ
+    วันจันทร์: ยังไม่ได้เรียน
+    อ
+    วันอังคาร: ยังไม่ได้เรียน
+    พ
+    วันพุธ: ยังไม่ได้เรียน
+    พฤ
+    วันพฤหัสบดี: ยังไม่ได้เรียน
+    ศ
+    วันศุกร์: ยังไม่ได้เรียน
+    วันนี้
+    วันเสาร์ (วันนี้): ยังไม่ได้เรียน
+    อา
+    วันอาทิตย์: ยังไม่ได้เรียน
+    สัปดาห์นี้ยังไม่ได้เรียน
+    โลกของฉัน
+    100 XP เปิดเกาะสวน
+    2
+    3
+    4
+    
+    บทเรียนที่ 1 จาก 5 · ชุดที่ 1
+    
+    Test Garden
+    
+    การค้นพบแรกรออยู่!
+    
+    บทเรียนถัดไป
+    บทที่ 1 · จุดไฟให้แคมป์
+    
+    อัศวินนักโค้ด · ชุดที่ 1
+    
+    ไปต่อ
+    คอร์สของฉัน
+    อัศวินนักโค้ด
+    3 ชุด · เรียนแล้ว 0 จาก 12 บทเรียน
+    เรียนต่อ: บทที่ 1 · จุดไฟให้แคมป์"
+
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+    > 1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+           |                                                                                                  ^
+      1180 |       }
+      1181 |     }
+      1182 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1179:98
+
+    Error: 1440 en dark: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1162 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1163 |         await settle('/learn');
+      1164 |         const lobby = await page.evaluate(() => {
+      1165 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:88
+
+    Error: 1440 en dark: today label touching its ring outline (defect 5)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    2
+
+      1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+    > 1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+           |                                                                                                         ^
+      1178 |         // 6: no test name shown to a child on the lobby.
+      1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+      1180 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1177:105
+
+    Error: 1440 en dark: a test name on the lobby (defect 6)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /\bTest\b/
+    Received string:      "Hello, CK Learner
+    Side quests
+    4
+    Level 1
+    0 / 200 XP
+    200 XP to Level 2
+    This week
+    M
+    Monday: no lesson
+    T
+    Tuesday: no lesson
+    W
+    Wednesday: no lesson
+    T
+    Thursday: no lesson
+    F
+    Friday: no lesson
+    Today
+    Saturday, today: no lesson
+    S
+    Sunday: no lesson
+    No lessons yet this week
+    My world
+    100 XP to open the Garden island
+    2
+    3
+    4
+    
+    Lesson 1 of 5 · Module 1
+    
+    Test Garden
+    
+    Your first discovery is waiting!
+    
+    Next lesson
+    Lesson 1 · Light the camp
+    
+    Coding Knight · Module 1
+    
+    Continue
+    My courses
+    Coding Knight
+    3 modules · 0 of 12 lessons done
+    Continue: Lesson 1 · Light the camp"
+
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+    > 1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+           |                                                                                                  ^
+      1180 |       }
+      1181 |     }
+      1182 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1179:98
+
+    Error: 1440 th dark: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1162 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1163 |         await settle('/learn');
+      1164 |         const lobby = await page.evaluate(() => {
+      1165 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:88
+
+    Error: 1440 th dark: today label touching its ring outline (defect 5)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    2
+
+      1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+    > 1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+           |                                                                                                         ^
+      1178 |         // 6: no test name shown to a child on the lobby.
+      1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+      1180 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1177:105
+
+    Error: 1440 th dark: a test name on the lobby (defect 6)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /\bTest\b/
+    Received string:      "สวัสดี CK Learner
+    ภารกิจเสริม
+    4
+    เลเวล 1
+    0 / 200 XP
+    200 XP ถึงเลเวล 2
+    สัปดาห์นี้
+    จ
+    วันจันทร์: ยังไม่ได้เรียน
+    อ
+    วันอังคาร: ยังไม่ได้เรียน
+    พ
+    วันพุธ: ยังไม่ได้เรียน
+    พฤ
+    วันพฤหัสบดี: ยังไม่ได้เรียน
+    ศ
+    วันศุกร์: ยังไม่ได้เรียน
+    วันนี้
+    วันเสาร์ (วันนี้): ยังไม่ได้เรียน
+    อา
+    วันอาทิตย์: ยังไม่ได้เรียน
+    สัปดาห์นี้ยังไม่ได้เรียน
+    โลกของฉัน
+    100 XP เปิดเกาะสวน
+    2
+    3
+    4
+    
+    บทเรียนที่ 1 จาก 5 · ชุดที่ 1
+    
+    Test Garden
+    
+    การค้นพบแรกรออยู่!
+    
+    บทเรียนถัดไป
+    บทที่ 1 · จุดไฟให้แคมป์
+    
+    อัศวินนักโค้ด · ชุดที่ 1
+    
+    ไปต่อ
+    คอร์สของฉัน
+    อัศวินนักโค้ด
+    3 ชุด · เรียนแล้ว 0 จาก 12 บทเรียน
+    เรียนต่อ: บทที่ 1 · จุดไฟให้แคมป์"
+
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+    > 1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+           |                                                                                                  ^
+      1180 |       }
+      1181 |     }
+      1182 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1179:98
+
+    Error: 768 en dark: You are here on a grid label (defect 1)
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: false
+    Received: true
+
+      1156 |         });
+      1157 |         // 1: Pong's "You are here" caption never sits on a grid row number or column letter (768 EN met row 3).
+    > 1158 |         if (only(1)) expect.soft(map.capOnLabel, `${tag}: You are here on a grid label (defect 1)`).toBe(false);
+           |                                                                                                     ^
+      1159 |         // 2: on a narrow chart the sign stands clear above the picture's top (it sat on the lantern top).
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1158:101
+
+    Error: 768 en dark: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1162 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1163 |         await settle('/learn');
+      1164 |         const lobby = await page.evaluate(() => {
+      1165 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:88
+
+    Error: 768 en dark: today label touching its ring outline (defect 5)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    2
+
+      1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+    > 1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+           |                                                                                                         ^
+      1178 |         // 6: no test name shown to a child on the lobby.
+      1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+      1180 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1177:105
+
+    Error: 768 en dark: a test name on the lobby (defect 6)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /\bTest\b/
+    Received string:      "Hello, CK Learner
+    Side quests
+    4
+    Level 1
+    0 / 200 XP
+    200 XP to Level 2
+    This week
+    M
+    Monday: no lesson
+    T
+    Tuesday: no lesson
+    W
+    Wednesday: no lesson
+    T
+    Thursday: no lesson
+    F
+    Friday: no lesson
+    Today
+    Saturday, today: no lesson
+    S
+    Sunday: no lesson
+    No lessons yet this week
+    My world
+    100 XP to open the Garden island
+    2
+    3
+    4
+    
+    Lesson 1 of 5 · Module 1
+    
+    Test Garden
+    
+    Your first discovery is waiting!
+    
+    Next lesson
+    Lesson 1 · Light the camp
+    
+    Coding Knight · Module 1
+    
+    Continue
+    My courses
+    Coding Knight
+    3 modules · 0 of 12 lessons done
+    Continue: Lesson 1 · Light the camp"
+
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+    > 1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+           |                                                                                                  ^
+      1180 |       }
+      1181 |     }
+      1182 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1179:98
+
+    Error: 768 th dark: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1162 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1163 |         await settle('/learn');
+      1164 |         const lobby = await page.evaluate(() => {
+      1165 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:88
+
+    Error: 768 th dark: today label touching its ring outline (defect 5)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    2
+
+      1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+    > 1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+           |                                                                                                         ^
+      1178 |         // 6: no test name shown to a child on the lobby.
+      1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+      1180 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1177:105
+
+    Error: 768 th dark: a test name on the lobby (defect 6)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /\bTest\b/
+    Received string:      "สวัสดี CK Learner
+    ภารกิจเสริม
+    4
+    เลเวล 1
+    0 / 200 XP
+    200 XP ถึงเลเวล 2
+    สัปดาห์นี้
+    จ
+    วันจันทร์: ยังไม่ได้เรียน
+    อ
+    วันอังคาร: ยังไม่ได้เรียน
+    พ
+    วันพุธ: ยังไม่ได้เรียน
+    พฤ
+    วันพฤหัสบดี: ยังไม่ได้เรียน
+    ศ
+    วันศุกร์: ยังไม่ได้เรียน
+    วันนี้
+    วันเสาร์ (วันนี้): ยังไม่ได้เรียน
+    อา
+    วันอาทิตย์: ยังไม่ได้เรียน
+    สัปดาห์นี้ยังไม่ได้เรียน
+    โลกของฉัน
+    100 XP เปิดเกาะสวน
+    2
+    3
+    4
+    
+    บทเรียนที่ 1 จาก 5 · ชุดที่ 1
+    
+    Test Garden
+    
+    การค้นพบแรกรออยู่!
+    
+    บทเรียนถัดไป
+    บทที่ 1 · จุดไฟให้แคมป์
+    
+    อัศวินนักโค้ด · ชุดที่ 1
+    
+    ไปต่อ
+    คอร์สของฉัน
+    อัศวินนักโค้ด
+    3 ชุด · เรียนแล้ว 0 จาก 12 บทเรียน
+    เรียนต่อ: บทที่ 1 · จุดไฟให้แคมป์"
+
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+    > 1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+           |                                                                                                  ^
+      1180 |       }
+      1181 |     }
+      1182 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1179:98
+
+    Error: 390 en dark: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1162 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1163 |         await settle('/learn');
+      1164 |         const lobby = await page.evaluate(() => {
+      1165 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:88
+
+    Error: 390 en dark: today label touching its ring outline (defect 5)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    2
+
+      1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+    > 1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+           |                                                                                                         ^
+      1178 |         // 6: no test name shown to a child on the lobby.
+      1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+      1180 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1177:105
+
+    Error: 390 en dark: a test name on the lobby (defect 6)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /\bTest\b/
+    Received string:      "Hello, CK Learner
+    Side quests
+    4
+    Level 1
+    0 / 200 XP
+    200 XP to Level 2
+    This week
+    M
+    Monday: no lesson
+    T
+    Tuesday: no lesson
+    W
+    Wednesday: no lesson
+    T
+    Thursday: no lesson
+    F
+    Friday: no lesson
+    Today
+    Saturday, today: no lesson
+    S
+    Sunday: no lesson
+    No lessons yet this week
+    My world
+    100 XP to open the Garden island
+    2
+    3
+    4
+    
+    Lesson 1 of 5 · Module 1
+    
+    Test Garden
+    
+    Your first discovery is waiting!
+    
+    Next lesson
+    Lesson 1 · Light the camp
+    
+    Coding Knight · Module 1
+    
+    Continue
+    My courses
+    Coding Knight
+    3 modules · 0 of 12 lessons done
+    Continue: Lesson 1 · Light the camp"
+
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+    > 1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+           |                                                                                                  ^
+      1180 |       }
+      1181 |     }
+      1182 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1179:98
+
+    Error: 390 th dark: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1162 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1163 |         await settle('/learn');
+      1164 |         const lobby = await page.evaluate(() => {
+      1165 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:88
+
+    Error: 390 th dark: today label touching its ring outline (defect 5)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    2
+
+      1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+    > 1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+           |                                                                                                         ^
+      1178 |         // 6: no test name shown to a child on the lobby.
+      1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+      1180 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1177:105
+
+    Error: 390 th dark: a test name on the lobby (defect 6)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /\bTest\b/
+    Received string:      "สวัสดี CK Learner
+    ภารกิจเสริม
+    4
+    เลเวล 1
+    0 / 200 XP
+    200 XP ถึงเลเวล 2
+    สัปดาห์นี้
+    จ
+    วันจันทร์: ยังไม่ได้เรียน
+    อ
+    วันอังคาร: ยังไม่ได้เรียน
+    พ
+    วันพุธ: ยังไม่ได้เรียน
+    พฤ
+    วันพฤหัสบดี: ยังไม่ได้เรียน
+    ศ
+    วันศุกร์: ยังไม่ได้เรียน
+    วันนี้
+    วันเสาร์ (วันนี้): ยังไม่ได้เรียน
+    อา
+    วันอาทิตย์: ยังไม่ได้เรียน
+    สัปดาห์นี้ยังไม่ได้เรียน
+    โลกของฉัน
+    100 XP เปิดเกาะสวน
+    2
+    3
+    4
+    
+    บทเรียนที่ 1 จาก 5 · ชุดที่ 1
+    
+    Test Garden
+    
+    การค้นพบแรกรออยู่!
+    
+    บทเรียนถัดไป
+    บทที่ 1 · จุดไฟให้แคมป์
+    
+    อัศวินนักโค้ด · ชุดที่ 1
+    
+    ไปต่อ
+    คอร์สของฉัน
+    อัศวินนักโค้ด
+    3 ชุด · เรียนแล้ว 0 จาก 12 บทเรียน
+    เรียนต่อ: บทที่ 1 · จุดไฟให้แคมป์"
+
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+    > 1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+           |                                                                                                  ^
+      1180 |       }
+      1181 |     }
+      1182 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1179:98
+
+    Error: 1440 en dark lite: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1162 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1163 |         await settle('/learn');
+      1164 |         const lobby = await page.evaluate(() => {
+      1165 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:88
+
+    Error: 1440 en dark lite: Lite picture frame (defect 4)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    0
+
+      1173 |         });
+      1174 |         // 4: Lite shows the lantern picture as a framed window in dark too (a hard navy band before).
+    > 1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+           |                                                                                                  ^
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1175:98
+
+    Error: 1440 en dark lite: today label touching its ring outline (defect 5)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    2
+
+      1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+    > 1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+           |                                                                                                         ^
+      1178 |         // 6: no test name shown to a child on the lobby.
+      1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+      1180 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1177:105
+
+    Error: 1440 en dark lite: a test name on the lobby (defect 6)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /\bTest\b/
+    Received string:      "Hello, CK Learner
+    Side quests
+    4
+    Level 1
+    0 / 200 XP
+    200 XP to Level 2
+    This week
+    M
+    Monday: no lesson
+    T
+    Tuesday: no lesson
+    W
+    Wednesday: no lesson
+    T
+    Thursday: no lesson
+    F
+    Friday: no lesson
+    Today
+    Saturday, today: no lesson
+    S
+    Sunday: no lesson
+    No lessons yet this week
+    My world
+    100 XP to open the Garden island
+    2
+    3
+    4
+    
+    Lesson 1 of 5 · Module 1
+    
+    Test Garden
+    
+    Your first discovery is waiting!
+    
+    Next lesson
+    Lesson 1 · Light the camp
+    
+    Coding Knight · Module 1
+    
+    Continue
+    My courses
+    Coding Knight
+    3 modules · 0 of 12 lessons done
+    Continue: Lesson 1 · Light the camp"
+
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+    > 1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+           |                                                                                                  ^
+      1180 |       }
+      1181 |     }
+      1182 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1179:98
+
+    Error: 1440 th dark lite: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1162 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1163 |         await settle('/learn');
+      1164 |         const lobby = await page.evaluate(() => {
+      1165 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:88
+
+    Error: 1440 th dark lite: Lite picture frame (defect 4)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    0
+
+      1173 |         });
+      1174 |         // 4: Lite shows the lantern picture as a framed window in dark too (a hard navy band before).
+    > 1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+           |                                                                                                  ^
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1175:98
+
+    Error: 1440 th dark lite: today label touching its ring outline (defect 5)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    2
+
+      1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+    > 1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+           |                                                                                                         ^
+      1178 |         // 6: no test name shown to a child on the lobby.
+      1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+      1180 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1177:105
+
+    Error: 1440 th dark lite: a test name on the lobby (defect 6)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /\bTest\b/
+    Received string:      "สวัสดี CK Learner
+    ภารกิจเสริม
+    4
+    เลเวล 1
+    0 / 200 XP
+    200 XP ถึงเลเวล 2
+    สัปดาห์นี้
+    จ
+    วันจันทร์: ยังไม่ได้เรียน
+    อ
+    วันอังคาร: ยังไม่ได้เรียน
+    พ
+    วันพุธ: ยังไม่ได้เรียน
+    พฤ
+    วันพฤหัสบดี: ยังไม่ได้เรียน
+    ศ
+    วันศุกร์: ยังไม่ได้เรียน
+    วันนี้
+    วันเสาร์ (วันนี้): ยังไม่ได้เรียน
+    อา
+    วันอาทิตย์: ยังไม่ได้เรียน
+    สัปดาห์นี้ยังไม่ได้เรียน
+    โลกของฉัน
+    100 XP เปิดเกาะสวน
+    2
+    3
+    4
+    
+    บทเรียนที่ 1 จาก 5 · ชุดที่ 1
+    
+    Test Garden
+    
+    การค้นพบแรกรออยู่!
+    
+    บทเรียนถัดไป
+    บทที่ 1 · จุดไฟให้แคมป์
+    
+    อัศวินนักโค้ด · ชุดที่ 1
+    
+    ไปต่อ
+    คอร์สของฉัน
+    อัศวินนักโค้ด
+    3 ชุด · เรียนแล้ว 0 จาก 12 บทเรียน
+    เรียนต่อ: บทที่ 1 · จุดไฟให้แคมป์"
+
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+    > 1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+           |                                                                                                  ^
+      1180 |       }
+      1181 |     }
+      1182 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1179:98
+
+    Error: 390 en dark lite: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1162 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1163 |         await settle('/learn');
+      1164 |         const lobby = await page.evaluate(() => {
+      1165 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:88
+
+    Error: 390 en dark lite: Lite picture frame (defect 4)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    0
+
+      1173 |         });
+      1174 |         // 4: Lite shows the lantern picture as a framed window in dark too (a hard navy band before).
+    > 1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+           |                                                                                                  ^
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1175:98
+
+    Error: 390 en dark lite: today label touching its ring outline (defect 5)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    2
+
+      1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+    > 1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+           |                                                                                                         ^
+      1178 |         // 6: no test name shown to a child on the lobby.
+      1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+      1180 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1177:105
+
+    Error: 390 en dark lite: a test name on the lobby (defect 6)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /\bTest\b/
+    Received string:      "Hello, CK Learner
+    Side quests
+    4
+    Level 1
+    0 / 200 XP
+    200 XP to Level 2
+    This week
+    M
+    Monday: no lesson
+    T
+    Tuesday: no lesson
+    W
+    Wednesday: no lesson
+    T
+    Thursday: no lesson
+    F
+    Friday: no lesson
+    Today
+    Saturday, today: no lesson
+    S
+    Sunday: no lesson
+    No lessons yet this week
+    My world
+    100 XP to open the Garden island
+    2
+    3
+    4
+    
+    Lesson 1 of 5 · Module 1
+    
+    Test Garden
+    
+    Your first discovery is waiting!
+    
+    Next lesson
+    Lesson 1 · Light the camp
+    
+    Coding Knight · Module 1
+    
+    Continue
+    My courses
+    Coding Knight
+    3 modules · 0 of 12 lessons done
+    Continue: Lesson 1 · Light the camp"
+
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+    > 1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+           |                                                                                                  ^
+      1180 |       }
+      1181 |     }
+      1182 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1179:98
+
+    Error: 390 th dark lite: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1160 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1161 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1162 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1163 |         await settle('/learn');
+      1164 |         const lobby = await page.evaluate(() => {
+      1165 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:88
+
+    Error: 390 th dark lite: Lite picture frame (defect 4)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 3
+    Received:    0
+
+      1173 |         });
+      1174 |         // 4: Lite shows the lantern picture as a framed window in dark too (a hard navy band before).
+    > 1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+           |                                                                                                  ^
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1175:98
+
+    Error: 390 th dark lite: today label touching its ring outline (defect 5)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 4
+    Received:    2
+
+      1175 |         if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+      1176 |         // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+    > 1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+           |                                                                                                         ^
+      1178 |         // 6: no test name shown to a child on the lobby.
+      1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+      1180 |       }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1177:105
+
+    Error: 390 th dark lite: a test name on the lobby (defect 6)
+
+    expect(received).not.toMatch(expected)
+
+    Expected pattern: not /\bTest\b/
+    Received string:      "สวัสดี CK Learner
+    ภารกิจเสริม
+    4
+    เลเวล 1
+    0 / 200 XP
+    200 XP ถึงเลเวล 2
+    สัปดาห์นี้
+    จ
+    วันจันทร์: ยังไม่ได้เรียน
+    อ
+    วันอังคาร: ยังไม่ได้เรียน
+    พ
+    วันพุธ: ยังไม่ได้เรียน
+    พฤ
+    วันพฤหัสบดี: ยังไม่ได้เรียน
+    ศ
+    วันศุกร์: ยังไม่ได้เรียน
+    วันนี้
+    วันเสาร์ (วันนี้): ยังไม่ได้เรียน
+    อา
+    วันอาทิตย์: ยังไม่ได้เรียน
+    สัปดาห์นี้ยังไม่ได้เรียน
+    โลกของฉัน
+    100 XP เปิดเกาะสวน
+    2
+    3
+    4
+    
+    บทเรียนที่ 1 จาก 5 · ชุดที่ 1
+    
+    Test Garden
+    
+    การค้นพบแรกรออยู่!
+    
+    บทเรียนถัดไป
+    บทที่ 1 · จุดไฟให้แคมป์
+    
+    อัศวินนักโค้ด · ชุดที่ 1
+    
+    ไปต่อ
+    คอร์สของฉัน
+    อัศวินนักโค้ด
+    3 ชุด · เรียนแล้ว 0 จาก 12 บทเรียน
+    เรียนต่อ: บทที่ 1 · จุดไฟให้แคมป์"
+
+      1177 |         if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+      1178 |         // 6: no test name shown to a child on the lobby.
+    > 1179 |         if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+           |                                                                                                  ^
+      1180 |       }
+      1181 |     }
+      1182 |   } finally { learner.remove(); }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1179:98
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results-p4\ck-student-gate-Part-2-fix-pass-13-r14-defects-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results-p4\ck-student-gate-Part-2-fix-pass-13-r14-defects-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results-p4\ck-student-gate-Part-2-fix-pass-13-r14-defects-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results-p4\ck-student-gate-Part-2-fix-pass-13-r14-defects-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  2) [desktop] › tests\ck-student-gate.spec.ts:1027:1 › Phase 0 Part 4: stage backgrounds, dark mode and tour 
+
+    Error: frost 1440 en light: straight vertical seam in the scene at 5%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    14.9
+
+      1103 |         if (lang === 'en') {
+      1104 |           const rest = await seam(`scene-${world}-${w}-${theme}`);
+    > 1105 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+           |                                                                                               ^
+      1106 |           expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(limit);
+      1107 |           // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
+      1108 |           const right = page.locator('.kit-move-key[data-key="right"]').first();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1105:95
+
+    Error: frost 1440 en light moved: straight vertical seam at 6%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    16.5
+
+      1113 |           }
+      1114 |           const moved = await seam(`scene-${world}-${w}-${theme}-moved`);
+    > 1115 |           expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(limit);
+           |                                                                                          ^
+      1116 |           expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(limit);
+      1117 |           console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
+      1118 |           if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-moved.png` });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1115:90
+
+    Error: desert 390 en light: straight horizontal seam in the scene at 26%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    16.6
+
+      1104 |           const rest = await seam(`scene-${world}-${w}-${theme}`);
+      1105 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+    > 1106 |           expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(limit);
+           |                                                                                                  ^
+      1107 |           // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
+      1108 |           const right = page.locator('.kit-move-key[data-key="right"]').first();
+      1109 |           if (await right.isVisible().catch(() => false)) {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1106:98
+
+    Error: desert 390 en light moved: straight horizontal seam at 26%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    16.7
+
+      1114 |           const moved = await seam(`scene-${world}-${w}-${theme}-moved`);
+      1115 |           expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(limit);
+    > 1116 |           expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(limit);
+           |                                                                                             ^
+      1117 |           console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
+      1118 |           if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-moved.png` });
+      1119 |         }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1116:93
+
+    Error: frost 390 en light: straight vertical seam in the scene at 97%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    17.1
+
+      1103 |         if (lang === 'en') {
+      1104 |           const rest = await seam(`scene-${world}-${w}-${theme}`);
+    > 1105 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+           |                                                                                               ^
+      1106 |           expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(limit);
+      1107 |           // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
+      1108 |           const right = page.locator('.kit-move-key[data-key="right"]').first();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1105:95
+
+    Error: frost 390 en light: straight horizontal seam in the scene at 64%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    15.3
+
+      1104 |           const rest = await seam(`scene-${world}-${w}-${theme}`);
+      1105 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+    > 1106 |           expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(limit);
+           |                                                                                                  ^
+      1107 |           // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
+      1108 |           const right = page.locator('.kit-move-key[data-key="right"]').first();
+      1109 |           if (await right.isVisible().catch(() => false)) {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1106:98
+
+    Error: frost 390 en light moved: straight vertical seam at 96%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    14.4
+
+      1113 |           }
+      1114 |           const moved = await seam(`scene-${world}-${w}-${theme}-moved`);
+    > 1115 |           expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(limit);
+           |                                                                                          ^
+      1116 |           expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(limit);
+      1117 |           console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
+      1118 |           if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-moved.png` });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1115:90
+
+    Error: frost 390 en light moved: straight horizontal seam at 64%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    15.3
+
+      1114 |           const moved = await seam(`scene-${world}-${w}-${theme}-moved`);
+      1115 |           expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(limit);
+    > 1116 |           expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(limit);
+           |                                                                                             ^
+      1117 |           console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
+      1118 |           if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-moved.png` });
+      1119 |         }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1116:93
+
+    Error: desert 1440 en dark: empty board tile ground (light in both themes)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 200
+    Received:    117.66666666666667
+
+      1097 |         const tile = await page.evaluate(() => { const el = [...document.querySelectorAll('.kit-grid-tile')].find(t => !t.querySelector('img') && t.getAttribute('data-kind') !== 'gap'); if (!el) return 255;
+      1098 |           const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d')!; x.fillStyle = getComputedStyle(el).backgroundColor; x.fillRect(0, 0, 1, 1); const [r, g, b] = x.getImageData(0, 0, 1, 1).data; return (r! + g! + b!) / 3; });
+    > 1099 |         expect.soft(tile, `${tag}: empty board tile ground (light in both themes)`).toBeGreaterThanOrEqual(200);
+           |                                                                                     ^
+      1100 |         const found = await audit();
+      1101 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+      1102 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1099:85
+
+    Error: frost 1440 en dark: empty board tile ground (light in both themes)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 200
+    Received:    117.66666666666667
+
+      1097 |         const tile = await page.evaluate(() => { const el = [...document.querySelectorAll('.kit-grid-tile')].find(t => !t.querySelector('img') && t.getAttribute('data-kind') !== 'gap'); if (!el) return 255;
+      1098 |           const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d')!; x.fillStyle = getComputedStyle(el).backgroundColor; x.fillRect(0, 0, 1, 1); const [r, g, b] = x.getImageData(0, 0, 1, 1).data; return (r! + g! + b!) / 3; });
+    > 1099 |         expect.soft(tile, `${tag}: empty board tile ground (light in both themes)`).toBeGreaterThanOrEqual(200);
+           |                                                                                     ^
+      1100 |         const found = await audit();
+      1101 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+      1102 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1099:85
+
+    Error: frost 1440 en dark: words under AA
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "kit-trail-stars:\"★★★\" 4.14",
+    + ]
+
+      1099 |         expect.soft(tile, `${tag}: empty board tile ground (light in both themes)`).toBeGreaterThanOrEqual(200);
+      1100 |         const found = await audit();
+    > 1101 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+           |                                                          ^
+      1102 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+      1103 |         if (lang === 'en') {
+      1104 |           const rest = await seam(`scene-${world}-${w}-${theme}`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1101:58
+
+    Error: frost 1440 en dark: straight vertical seam in the scene at 5%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    15
+
+      1103 |         if (lang === 'en') {
+      1104 |           const rest = await seam(`scene-${world}-${w}-${theme}`);
+    > 1105 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+           |                                                                                               ^
+      1106 |           expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(limit);
+      1107 |           // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
+      1108 |           const right = page.locator('.kit-move-key[data-key="right"]').first();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1105:95
+
+    Error: star 1440 en dark: empty board tile ground (light in both themes)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 200
+    Received:    117.66666666666667
+
+      1097 |         const tile = await page.evaluate(() => { const el = [...document.querySelectorAll('.kit-grid-tile')].find(t => !t.querySelector('img') && t.getAttribute('data-kind') !== 'gap'); if (!el) return 255;
+      1098 |           const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d')!; x.fillStyle = getComputedStyle(el).backgroundColor; x.fillRect(0, 0, 1, 1); const [r, g, b] = x.getImageData(0, 0, 1, 1).data; return (r! + g! + b!) / 3; });
+    > 1099 |         expect.soft(tile, `${tag}: empty board tile ground (light in both themes)`).toBeGreaterThanOrEqual(200);
+           |                                                                                     ^
+      1100 |         const found = await audit();
+      1101 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+      1102 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1099:85
+
+    Error: star 1440 en dark: words under AA
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "kit-trail-stars:\"★★★\" 4.14",
+    + ]
+
+      1099 |         expect.soft(tile, `${tag}: empty board tile ground (light in both themes)`).toBeGreaterThanOrEqual(200);
+      1100 |         const found = await audit();
+    > 1101 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+           |                                                          ^
+      1102 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+      1103 |         if (lang === 'en') {
+      1104 |           const rest = await seam(`scene-${world}-${w}-${theme}`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1101:58
+
+    Error: desert 1440 th dark: empty board tile ground (light in both themes)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 200
+    Received:    117.66666666666667
+
+      1097 |         const tile = await page.evaluate(() => { const el = [...document.querySelectorAll('.kit-grid-tile')].find(t => !t.querySelector('img') && t.getAttribute('data-kind') !== 'gap'); if (!el) return 255;
+      1098 |           const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d')!; x.fillStyle = getComputedStyle(el).backgroundColor; x.fillRect(0, 0, 1, 1); const [r, g, b] = x.getImageData(0, 0, 1, 1).data; return (r! + g! + b!) / 3; });
+    > 1099 |         expect.soft(tile, `${tag}: empty board tile ground (light in both themes)`).toBeGreaterThanOrEqual(200);
+           |                                                                                     ^
+      1100 |         const found = await audit();
+      1101 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+      1102 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1099:85
+
+    Error: frost 1440 th dark: empty board tile ground (light in both themes)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 200
+    Received:    117.66666666666667
+
+      1097 |         const tile = await page.evaluate(() => { const el = [...document.querySelectorAll('.kit-grid-tile')].find(t => !t.querySelector('img') && t.getAttribute('data-kind') !== 'gap'); if (!el) return 255;
+      1098 |           const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d')!; x.fillStyle = getComputedStyle(el).backgroundColor; x.fillRect(0, 0, 1, 1); const [r, g, b] = x.getImageData(0, 0, 1, 1).data; return (r! + g! + b!) / 3; });
+    > 1099 |         expect.soft(tile, `${tag}: empty board tile ground (light in both themes)`).toBeGreaterThanOrEqual(200);
+           |                                                                                     ^
+      1100 |         const found = await audit();
+      1101 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+      1102 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1099:85
+
+    Error: frost 1440 th dark: words under AA
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "kit-trail-stars:\"★★★\" 4.14",
+    + ]
+
+      1099 |         expect.soft(tile, `${tag}: empty board tile ground (light in both themes)`).toBeGreaterThanOrEqual(200);
+      1100 |         const found = await audit();
+    > 1101 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+           |                                                          ^
+      1102 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+      1103 |         if (lang === 'en') {
+      1104 |           const rest = await seam(`scene-${world}-${w}-${theme}`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1101:58
+
+    Error: star 1440 th dark: empty board tile ground (light in both themes)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 200
+    Received:    117.66666666666667
+
+      1097 |         const tile = await page.evaluate(() => { const el = [...document.querySelectorAll('.kit-grid-tile')].find(t => !t.querySelector('img') && t.getAttribute('data-kind') !== 'gap'); if (!el) return 255;
+      1098 |           const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d')!; x.fillStyle = getComputedStyle(el).backgroundColor; x.fillRect(0, 0, 1, 1); const [r, g, b] = x.getImageData(0, 0, 1, 1).data; return (r! + g! + b!) / 3; });
+    > 1099 |         expect.soft(tile, `${tag}: empty board tile ground (light in both themes)`).toBeGreaterThanOrEqual(200);
+           |                                                                                     ^
+      1100 |         const found = await audit();
+      1101 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+      1102 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1099:85
+
+    Error: star 1440 th dark: words under AA
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "kit-trail-stars:\"★★★\" 4.14",
+    + ]
+
+      1099 |         expect.soft(tile, `${tag}: empty board tile ground (light in both themes)`).toBeGreaterThanOrEqual(200);
+      1100 |         const found = await audit();
+    > 1101 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+           |                                                          ^
+      1102 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+      1103 |         if (lang === 'en') {
+      1104 |           const rest = await seam(`scene-${world}-${w}-${theme}`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1101:58
+
+    Error: desert 390 en dark: empty board tile ground (light in both themes)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 200
+    Received:    117.66666666666667
+
+      1097 |         const tile = await page.evaluate(() => { const el = [...document.querySelectorAll('.kit-grid-tile')].find(t => !t.querySelector('img') && t.getAttribute('data-kind') !== 'gap'); if (!el) return 255;
+      1098 |           const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d')!; x.fillStyle = getComputedStyle(el).backgroundColor; x.fillRect(0, 0, 1, 1); const [r, g, b] = x.getImageData(0, 0, 1, 1).data; return (r! + g! + b!) / 3; });
+    > 1099 |         expect.soft(tile, `${tag}: empty board tile ground (light in both themes)`).toBeGreaterThanOrEqual(200);
+           |                                                                                     ^
+      1100 |         const found = await audit();
+      1101 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+      1102 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1099:85
+
+    Error: desert 390 en dark: straight horizontal seam in the scene at 26%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    16.6
+
+      1104 |           const rest = await seam(`scene-${world}-${w}-${theme}`);
+      1105 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+    > 1106 |           expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(limit);
+           |                                                                                                  ^
+      1107 |           // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
+      1108 |           const right = page.locator('.kit-move-key[data-key="right"]').first();
+      1109 |           if (await right.isVisible().catch(() => false)) {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1106:98
+
+    Error: desert 390 en dark moved: straight horizontal seam at 26%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    16.7
+
+      1114 |           const moved = await seam(`scene-${world}-${w}-${theme}-moved`);
+      1115 |           expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(limit);
+    > 1116 |           expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(limit);
+           |                                                                                             ^
+      1117 |           console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
+      1118 |           if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-moved.png` });
+      1119 |         }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1116:93
+
+    Error: frost 390 en dark: empty board tile ground (light in both themes)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 200
+    Received:    117.66666666666667
+
+      1097 |         const tile = await page.evaluate(() => { const el = [...document.querySelectorAll('.kit-grid-tile')].find(t => !t.querySelector('img') && t.getAttribute('data-kind') !== 'gap'); if (!el) return 255;
+      1098 |           const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d')!; x.fillStyle = getComputedStyle(el).backgroundColor; x.fillRect(0, 0, 1, 1); const [r, g, b] = x.getImageData(0, 0, 1, 1).data; return (r! + g! + b!) / 3; });
+    > 1099 |         expect.soft(tile, `${tag}: empty board tile ground (light in both themes)`).toBeGreaterThanOrEqual(200);
+           |                                                                                     ^
+      1100 |         const found = await audit();
+      1101 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+      1102 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1099:85
+
+    Error: frost 390 en dark: words under AA
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "kit-trail-stars:\"★★★\" 4.14",
+    + ]
+
+      1099 |         expect.soft(tile, `${tag}: empty board tile ground (light in both themes)`).toBeGreaterThanOrEqual(200);
+      1100 |         const found = await audit();
+    > 1101 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+           |                                                          ^
+      1102 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+      1103 |         if (lang === 'en') {
+      1104 |           const rest = await seam(`scene-${world}-${w}-${theme}`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1101:58
+
+    Error: frost 390 en dark: straight vertical seam in the scene at 97%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    17.4
+
+      1103 |         if (lang === 'en') {
+      1104 |           const rest = await seam(`scene-${world}-${w}-${theme}`);
+    > 1105 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+           |                                                                                               ^
+      1106 |           expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(limit);
+      1107 |           // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
+      1108 |           const right = page.locator('.kit-move-key[data-key="right"]').first();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1105:95
+
+    Error: frost 390 en dark: straight horizontal seam in the scene at 64%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    15.3
+
+      1104 |           const rest = await seam(`scene-${world}-${w}-${theme}`);
+      1105 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+    > 1106 |           expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(limit);
+           |                                                                                                  ^
+      1107 |           // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
+      1108 |           const right = page.locator('.kit-move-key[data-key="right"]').first();
+      1109 |           if (await right.isVisible().catch(() => false)) {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1106:98
+
+    Error: frost 390 en dark moved: straight vertical seam at 95%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    16.4
+
+      1113 |           }
+      1114 |           const moved = await seam(`scene-${world}-${w}-${theme}-moved`);
+    > 1115 |           expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(limit);
+           |                                                                                          ^
+      1116 |           expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(limit);
+      1117 |           console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
+      1118 |           if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-moved.png` });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1115:90
+
+    Error: frost 390 en dark moved: straight horizontal seam at 64%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    15.2
+
+      1114 |           const moved = await seam(`scene-${world}-${w}-${theme}-moved`);
+      1115 |           expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(limit);
+    > 1116 |           expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(limit);
+           |                                                                                             ^
+      1117 |           console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
+      1118 |           if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-moved.png` });
+      1119 |         }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1116:93
+
+    Error: star 390 en dark: empty board tile ground (light in both themes)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 200
+    Received:    117.66666666666667
+
+      1097 |         const tile = await page.evaluate(() => { const el = [...document.querySelectorAll('.kit-grid-tile')].find(t => !t.querySelector('img') && t.getAttribute('data-kind') !== 'gap'); if (!el) return 255;
+      1098 |           const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d')!; x.fillStyle = getComputedStyle(el).backgroundColor; x.fillRect(0, 0, 1, 1); const [r, g, b] = x.getImageData(0, 0, 1, 1).data; return (r! + g! + b!) / 3; });
+    > 1099 |         expect.soft(tile, `${tag}: empty board tile ground (light in both themes)`).toBeGreaterThanOrEqual(200);
+           |                                                                                     ^
+      1100 |         const found = await audit();
+      1101 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+      1102 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1099:85
+
+    Error: star 390 en dark: words under AA
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 3
+
+    - Array []
+    + Array [
+    +   "kit-trail-stars:\"★★★\" 4.14",
+    + ]
+
+      1099 |         expect.soft(tile, `${tag}: empty board tile ground (light in both themes)`).toBeGreaterThanOrEqual(200);
+      1100 |         const found = await audit();
+    > 1101 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+           |                                                          ^
+      1102 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+      1103 |         if (lang === 'en') {
+      1104 |           const rest = await seam(`scene-${world}-${w}-${theme}`);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1101:58
+
+    Error: desert 390 th dark: empty board tile ground (light in both themes)
+
+    expect(received).toBeGreaterThanOrEqual(expected)
+
+    Expected: >= 200
+    Received:    117.66666666666667
+
+      1097 |         const tile = await page.evaluate(() => { const el = [...document.querySelectorAll('.kit-grid-tile')].find(t => !t.querySelector('img') && t.getAttribute('data-kind') !== 'gap'); if (!el) return 255;
+      1098 |           const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d')!; x.fillStyle = getComputedStyle(el).backgroundColor; x.fillRect(0, 0, 1, 1); const [r, g, b] = x.getImageData(0, 0, 1, 1).data; return (r! + g! + b!) / 3; });
+    > 1099 |         expect.soft(tile, `${tag}: empty board tile ground (light in both themes)`).toBeGreaterThanOrEqual(200);
+           |                                                                                     ^
+      1100 |         const found = await audit();
+      1101 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+      1102 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1099:85
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results-p4\ck-student-gate-Phase-0-Pa-fcc5f-kgrounds-dark-mode-and-tour-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results-p4\ck-student-gate-Phase-0-Pa-fcc5f-kgrounds-dark-mode-and-tour-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results-p4\ck-student-gate-Phase-0-Pa-fcc5f-kgrounds-dark-mode-and-tour-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results-p4\ck-student-gate-Phase-0-Pa-fcc5f-kgrounds-dark-mode-and-tour-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  2 failed
+    [desktop] › tests\ck-student-gate.spec.ts:1027:1 › Phase 0 Part 4: stage backgrounds, dark mode and tour 
+    [desktop] › tests\ck-student-gate.spec.ts:1126:1 › Part 2 fix pass 13: r14 defects ─────────────

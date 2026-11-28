@@ -14,6 +14,8 @@
 .kit-grid-tile { display: grid; place-items: center; border-radius: var(--radius-control); background: var(--color-surface); box-shadow: 0 2px 0 var(--edge-card); }
 .kit-grid-tile img { width: 78%; height: 78%; object-fit: contain; pointer-events: none; }
 .kit-grid-tile[data-kind=gap] { background: transparent; box-shadow: none; }
+/* Part 4: board tiles belong to the game world: one light ground in both themes (dark showed a grey navy wash). */
+:root[data-theme=dark] .kit-grid-tile:not([data-kind=gap]):not([data-kind=rock]):not([data-lit]) { background: var(--color-tag); }
 .kit-grid-tile[data-kind=rock] { background: var(--map-sand-pad, var(--color-surface)); }
 .kit-grid-tile[data-kind=lantern] img { filter: grayscale(.85) brightness(.85); transition: filter var(--duration-enter) var(--ease-out); }
 .kit-grid-tile[data-kind=lantern] { box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--island-desert); }
@@ -86,22 +88,22 @@
 .kit-program { display:inline-grid; width:max-content; max-width:100%; gap:10px; min-width:0; padding:12px; border:1px solid var(--color-border); border-radius:var(--radius-card); background:var(--color-surface); }
 .kit-program-strip { display:flex; gap:8px; min-height:56px; max-width:100%; margin:0; padding:0 0 6px; overflow-x:auto; list-style:none; overscroll-behavior-x:contain; }
 .kit-program-controls { display:flex; flex-wrap:wrap; gap:8px; width:max-content; max-width:100%; }
-.kit-program-strip li { display:flex; flex:0 0 auto; align-items:center; gap:4px; min-height:48px; padding:4px 6px 4px 12px; border:1px solid var(--color-border); border-radius:var(--radius-control); background:var(--color-tag); color:var(--color-ink); font-weight:700; }
+.kit-program-strip li { display:flex; flex:0 0 auto; align-items:center; gap:4px; min-height:48px; padding:2px 4px 2px 12px; border:1px solid var(--color-border); border-radius:var(--radius-control); background:var(--color-tag); color:var(--color-on-tag); font-weight:700; }
 .kit-program-strip li[data-step=active] { outline:3px solid var(--color-primary); outline-offset:1px; }
 .kit-program-strip li[data-step=wrong] { background:var(--color-danger-soft); box-shadow:inset 0 0 0 2px var(--color-danger); }
 .kit-program-strip li[data-step=done] { background:var(--color-fits-bg); }
-.kit-program-strip li[data-step=empty] { color:var(--color-muted); }
-.kit-program-strip li button { min-width:44px; min-height:44px; border:0; border-radius:var(--radius-control); background:transparent; color:var(--color-muted); font:inherit; cursor:pointer; touch-action:manipulation; }
+.kit-program-strip li[data-step=empty] { color:var(--color-on-tag); font-weight:600; }
+.kit-program-strip li button { min-width:48px; min-height:48px; border:0; border-radius:var(--radius-control); background:transparent; color:var(--color-on-tag); font:inherit; cursor:pointer; touch-action:manipulation; }
 .kit-program-controls button { min-height:48px; padding-inline:16px; border:0; border-radius:var(--radius-control); font:inherit; font-weight:800; cursor:pointer; touch-action:manipulation; }
 .kit-program-play { background:var(--color-primary); color:var(--color-on-primary); }
-.kit-program-clear { background:var(--color-tag); color:var(--color-ink); }
+.kit-program-clear { background:var(--color-tag); color:var(--color-on-tag); }
 .kit-program-controls button:disabled { opacity:.45; cursor:default; }
 .kit-program-controls button:focus-visible, .kit-program-strip li button:focus-visible { outline:3px solid var(--color-primary); outline-offset:2px; }
 .kit-move-dock { display: flex; justify-content: center; gap: 8px; }
 .kit-move-key { display: grid; place-items: center; align-content: center; flex: 1 1 0; min-width:48px; max-width:60px; height:56px; border: 0; border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-on-primary); box-shadow: 0 3px 0 var(--color-primary-hover); cursor: pointer; touch-action: manipulation; transition: transform var(--duration-press) var(--ease-out); }
 .kit-move-key[data-key=light] { background: var(--island-desert); color: var(--color-ink); box-shadow: 0 3px 0 var(--island-desert-ink); min-width: 64px; max-width: 80px; }
-.kit-move-key[data-key=plant] { background: var(--color-fits); color: var(--color-on-primary, #ffffff); box-shadow: 0 3px 0 var(--color-primary-deep, #15803d); min-width: 64px; max-width: 80px; }
-.kit-move-key[data-key=torch] { background: var(--color-look); color: var(--color-on-primary); box-shadow: 0 3px 0 var(--color-ink); min-width: 64px; max-width: 80px; }
+.kit-move-key[data-key=plant] { background: var(--color-fits); color: var(--color-on-gold); box-shadow: 0 3px 0 var(--color-ink); min-width: 64px; max-width: 80px; }
+.kit-move-key[data-key=torch] { background: var(--color-look); color: var(--color-on-gold); box-shadow: 0 3px 0 var(--color-ink); min-width: 64px; max-width: 80px; }
 .kit-move-key[data-key=push], .kit-move-key[data-key=sword] { display:flex; align-items:center; justify-content:center; gap:4px; min-width:88px; max-width:104px; }
 .kit-move-key[data-key=push], .kit-move-key[data-key=sword] { font-size:0; }
 .kit-move-key:has(.kit-move-action-word) svg { width:22px; height:22px; flex:none; }
@@ -131,7 +133,7 @@
 .kit-trail-stop:focus-visible, .kit-trail-nav:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
 .kit-trail-nav { width: 32px; height: 48px; display: grid; place-items: center; border: 0; border-radius: var(--radius-control); background: var(--color-primary-soft); color: var(--color-primary); font: 800 24px/1 var(--font-display); cursor: pointer; touch-action: manipulation; }
 .kit-trail-nav:disabled { opacity: .45; cursor: default; }
-.kit-trail-stars { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); color: #f59e0b; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); font-size: var(--type-small); line-height: 1; letter-spacing: -1px; white-space: nowrap; }
+.kit-trail-stars { position: absolute; top: -14px; left: 50%; transform: translateX(-50%); color: var(--color-star); text-shadow: 0 1px 2px color-mix(in srgb, var(--ink) 45%, transparent); font-size: var(--type-small); line-height: 1; letter-spacing: -1px; white-space: nowrap; }
 
 @media (prefers-reduced-motion: reduce) {
   .kit-grid-knight { transition: none; }

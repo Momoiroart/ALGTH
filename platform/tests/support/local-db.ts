@@ -48,7 +48,7 @@ delete from auth.sessions where user_id='${id}';
 insert into public.profiles(id,org_id,display_name,status) values('${id}','${demoOrg}','${displayName}','active') on conflict(id) do update set status='active';
 insert into public.user_roles(user_id,org_id,role) values('${id}','${demoOrg}','student') on conflict do nothing;
 insert into public.student_profiles(user_id,org_id,username,must_change_password,onboarding_complete,world_name)
-values('${id}','${demoOrg}','${username}',${firstLogin},${!firstLogin},'${firstLogin ? '' : 'Test Garden'}')
+values('${id}','${demoOrg}','${username}',${firstLogin},${!firstLogin},'${firstLogin ? '' : 'Lantern Garden'}')
 on conflict(user_id) do update set must_change_password=excluded.must_change_password,onboarding_complete=excluded.onboarding_complete,world_name=excluded.world_name,avatar='{}';`;
 }
 

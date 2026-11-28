@@ -256,6 +256,14 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
       const out = r.left < frame.left + 6 || r.right > frame.right - 6 || r.top < frame.top + 6 || r.bottom > frame.bottom - 6;
       if (out || marks.some(mark => meets(r, mark))) islet.style.display = 'none';
     });
+    // Fix pass 13 (r14 F1): Pong's caption steps clear of a grid row number or column letter it would sit on.
+    const caption = node.querySelector<HTMLElement>('.course-sea-here-caption');
+    if (caption) {
+      caption.style.marginLeft = '';
+      const r = caption.getBoundingClientRect();
+      const hit = [...node.querySelectorAll('.sea-map-columns span, .sea-map-rows span')].map(each => each.getBoundingClientRect()).find(label => meets(r, label));
+      if (hit) caption.style.marginLeft = `${Math.ceil(hit.right + 4 - r.left)}px`;
+    }
   });
   const stageBody = <div className="course-sea-stage" ref={stage} data-mode={fallback ? 'flat' : '3d'} data-ready={ready || undefined} data-chart={!moduleMap || undefined}>
     {!fallback && <div ref={host} className="kit-map-fill desert-map-canvas" data-navigation={cameraMode} aria-hidden="true" {...drag}/>}
@@ -303,9 +311,10 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
       // tower, above the flag. Narrow chart (< 640 px, no room beside): whole, above the tower tip. The y is the tail.
       const lone = alone && !moduleMap && box.width > 0;
       const h = box.height || 1, w = box.width || 1;
-      const pic = live ? { x: live.x, y: live.y, size: Math.max(80, live.w * w / 100 * 1.15) } : flat[index] ? { x: flat[index]!.x, y: flat[index]!.y, size: island } : undefined;
+      const drawn = !fallback && ready ? islandOf(unit.id) : undefined;
+      const pic = drawn ? { x: drawn.x, y: drawn.y, size: Math.max(80, drawn.w * w / 100 * 1.15) } : flat[index] ? { x: flat[index]!.x, y: flat[index]!.y, size: island } : undefined;
       const top = pic ? pic.y * h / 100 - pic.size / 2 : 0, left = pic ? pic.x * w / 100 - pic.size / 2 : 0;
-      const beside = !lone || !pic ? undefined : compact ? { x: pic.x, y: (top - 6) / h * 100, align: 50 }
+      const beside = !lone || !pic ? undefined : compact ? { x: pic.x, y: (top - 16) / h * 100, align: 50 }
         : { x: Math.min(96, (left + pic.size * .5 + 10) / w * 100), y: (top + pic.size * .26) / h * 100, align: 0 };
       return <MapStop key={unit.id} stopId={unit.id} x={beside?.x ?? stand.x} y={beside?.y ?? at.y} align={beside ? beside.align : stood?.align ?? stand.align} lift={beside ? undefined : stood?.lift} shiftX={beside ? undefined : stood?.shiftX} number={index + 1} place={titleOf(unit.id)}
         count={count} state={state} stateLabel={stateWords(state)}

@@ -414,7 +414,7 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
       {(import.meta as { env?: Record<string, string> }).env?.VITE_DEVBLOG_URL && (
         <footer className="lobby-devblog">
           <a className="kit-devblog-link" href={(import.meta as { env?: Record<string, string> }).env?.VITE_DEVBLOG_URL} target="_blank" rel="noopener noreferrer">
-            {auth.locale === 'th' ? 'บันทึกงาน · Dev blog ↗' : 'Dev blog · Updates ↗'}
+            {t.devBlog}
           </a>
         </footer>
       )}

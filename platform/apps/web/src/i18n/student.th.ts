@@ -21,6 +21,7 @@ export const studentTh: StudentCopy = {
   setOff: 'ออกเดินทาง',
   desertHint: 'แตะที่หมาย แล้วป๋องจะขี่ไปที่นั่น',
   pongHere: 'อยู่ตรงนี้',
+  devBlog: 'บันทึกงาน · Dev blog ↗',
   desertPlaces: { camp: 'แคมป์', tent: 'เต็นท์เสบียง', oasis: 'โอเอซิส', workshop: 'โรงช่าง', yard: 'อู่เรือทราย' },
   exp: {
     title: 'เส้นทางสำรวจของเรา',

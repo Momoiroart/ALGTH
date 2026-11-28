@@ -1,0 +1,508 @@
+
+Running 2 tests using 2 workers
+
+[1/2] [desktop] › tests\ck-student-gate.spec.ts:1027:1 › Phase 0 Part 4: stage backgrounds, dark mode and tour
+[2/2] [desktop] › tests\ck-student-gate.spec.ts:1128:1 › Part 2 fix pass 13: r14 defects
+[desktop] › tests\ck-student-gate.spec.ts:1027:1 › Phase 0 Part 4: stage backgrounds, dark mode and tour
+P4 desert 1440 en light: open
+
+[WebServer] 6:48:50 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 6:48:50 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+P4 desert 1440 en light: audit
+
+[WebServer] 6:48:51 PM [vite] (client) [console.warn] THREE.WebGLProgram: Program Info Log: (210,91-147): warning X4122: sum of 0.996094 and -2.98545e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.49272e-017 cannot be represented accurately in double precision
+[WebServer] (209,41-69): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+[WebServer] (210,92-120): warning X4122: sum of 1 and -1.66644e-018 cannot be represented accurately in double precision
+
+[WebServer] 6:48:52 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 6:49:04 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 6:49:17 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 6:49:17 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 6:49:17 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+SEAM desert 1440 en light rest col 25@94 row 37@21 moved col 24@95 row 38@21
+
+P4 frost 1440 en light: open
+
+P4 frost 1440 en light: audit
+
+[WebServer] 6:49:31 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+SEAM frost 1440 en light rest col 32@85 row 21@67 moved col 29@6 row 21@67
+
+P4 star 1440 en light: open
+
+P4 star 1440 en light: audit
+
+SEAM star 1440 en light rest col 22@9 row 15@92 moved col 23@10 row 14@90
+
+P4 desert 1440 th light: open
+
+P4 desert 1440 th light: audit
+
+P4 frost 1440 th light: open
+
+P4 frost 1440 th light: audit
+
+P4 star 1440 th light: open
+
+P4 star 1440 th light: audit
+
+P4 desert 390 en light: open
+
+P4 desert 390 en light: audit
+
+SEAM desert 390 en light rest col 25@10 row 43@26 moved col 27@12 row 45@26
+
+P4 frost 390 en light: open
+
+P4 frost 390 en light: audit
+
+SEAM frost 390 en light rest col 41@98 row 37@64 moved col 31@97 row 37@64
+
+P4 star 390 en light: open
+
+P4 star 390 en light: audit
+
+SEAM star 390 en light rest col 14@78 row 28@83 moved col 13@83 row 30@85
+
+P4 desert 390 th light: open
+
+P4 desert 390 th light: audit
+
+P4 desert 1440 en dark: open
+
+P4 desert 1440 en dark: audit
+
+[WebServer] 6:51:16 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 6:51:30 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+SEAM desert 1440 en dark rest col 25@94 row 38@21 moved col 24@95 row 38@21
+
+P4 frost 1440 en dark: open
+
+[WebServer] 6:51:46 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+[WebServer] 6:51:46 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+P4 frost 1440 en dark: audit
+
+SEAM frost 1440 en dark rest col 32@85 row 21@67 moved col 29@6 row 21@67
+
+P4 star 1440 en dark: open
+
+P4 star 1440 en dark: audit
+
+SEAM star 1440 en dark rest col 22@9 row 15@92 moved col 21@11 row 14@95
+
+P4 desert 1440 th dark: open
+
+[WebServer] 6:52:02 PM [vite] (client) [Unhandled error] Error: ResizeObserver loop completed with undelivered notifications.
+[WebServer]  > ../../../../../../@vite/client:305:50
+[WebServer] 
+
+P4 desert 1440 th dark: audit
+
+P4 frost 1440 th dark: open
+
+P4 frost 1440 th dark: audit
+
+P4 star 1440 th dark: open
+
+P4 star 1440 th dark: audit
+
+P4 desert 390 en dark: open
+
+P4 desert 390 en dark: audit
+
+SEAM desert 390 en dark rest col 25@10 row 43@26 moved col 27@12 row 45@26
+
+P4 frost 390 en dark: open
+
+P4 frost 390 en dark: audit
+
+SEAM frost 390 en dark rest col 41@98 row 37@64 moved col 34@95 row 36@64
+
+P4 star 390 en dark: open
+
+P4 star 390 en dark: audit
+
+SEAM star 390 en dark rest col 14@78 row 28@83 moved col 13@83 row 30@85
+
+P4 desert 390 th dark: open
+
+P4 desert 390 th dark: audit
+
+  1) [desktop] › tests\ck-student-gate.spec.ts:1128:1 › Part 2 fix pass 13: r14 defects ────────────
+
+    Error: 768 en light: narrow sign over the lantern top (defect 2)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 237.375
+    Received:    265.375
+
+      1160 |         if (only(1)) expect.soft(map.capOnLabel, `${tag}: You are here on a grid label (defect 1)`).toBe(false);
+      1161 |         // 2: on a narrow chart the sign stands clear above the picture's top (it sat on the lantern top).
+    > 1162 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+           |                                                                                                                       ^
+      1163 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+      1164 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+      1165 |         await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:119
+
+    Error: 768 th light: narrow sign over the lantern top (defect 2)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 250.171875
+    Received:    278.171875
+
+      1160 |         if (only(1)) expect.soft(map.capOnLabel, `${tag}: You are here on a grid label (defect 1)`).toBe(false);
+      1161 |         // 2: on a narrow chart the sign stands clear above the picture's top (it sat on the lantern top).
+    > 1162 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+           |                                                                                                                       ^
+      1163 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+      1164 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+      1165 |         await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:119
+
+    Error: 390 en light: narrow sign over the lantern top (defect 2)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 215.984375
+    Received:    245.984375
+
+      1160 |         if (only(1)) expect.soft(map.capOnLabel, `${tag}: You are here on a grid label (defect 1)`).toBe(false);
+      1161 |         // 2: on a narrow chart the sign stands clear above the picture's top (it sat on the lantern top).
+    > 1162 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+           |                                                                                                                       ^
+      1163 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+      1164 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+      1165 |         await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:119
+
+    Error: 390 th light: narrow sign over the lantern top (defect 2)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 195.1875
+    Received:    225.1875
+
+      1160 |         if (only(1)) expect.soft(map.capOnLabel, `${tag}: You are here on a grid label (defect 1)`).toBe(false);
+      1161 |         // 2: on a narrow chart the sign stands clear above the picture's top (it sat on the lantern top).
+    > 1162 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+           |                                                                                                                       ^
+      1163 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+      1164 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+      1165 |         await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:119
+
+    Error: 1440 en light lite: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1162 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1163 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1164 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1165 |         await settle('/learn');
+      1166 |         const lobby = await page.evaluate(() => {
+      1167 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1164:88
+
+    Error: 1440 th light lite: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1162 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1163 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1164 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1165 |         await settle('/learn');
+      1166 |         const lobby = await page.evaluate(() => {
+      1167 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1164:88
+
+    Error: 390 en light lite: narrow sign over the lantern top (defect 2)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 215.984375
+    Received:    245.984375
+
+      1160 |         if (only(1)) expect.soft(map.capOnLabel, `${tag}: You are here on a grid label (defect 1)`).toBe(false);
+      1161 |         // 2: on a narrow chart the sign stands clear above the picture's top (it sat on the lantern top).
+    > 1162 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+           |                                                                                                                       ^
+      1163 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+      1164 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+      1165 |         await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:119
+
+    Error: 390 en light lite: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1162 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1163 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1164 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1165 |         await settle('/learn');
+      1166 |         const lobby = await page.evaluate(() => {
+      1167 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1164:88
+
+    Error: 390 th light lite: narrow sign over the lantern top (defect 2)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 195.1875
+    Received:    225.1875
+
+      1160 |         if (only(1)) expect.soft(map.capOnLabel, `${tag}: You are here on a grid label (defect 1)`).toBe(false);
+      1161 |         // 2: on a narrow chart the sign stands clear above the picture's top (it sat on the lantern top).
+    > 1162 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+           |                                                                                                                       ^
+      1163 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+      1164 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+      1165 |         await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:119
+
+    Error: 390 th light lite: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1162 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1163 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1164 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1165 |         await settle('/learn');
+      1166 |         const lobby = await page.evaluate(() => {
+      1167 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1164:88
+
+    Error: 768 en dark: narrow sign over the lantern top (defect 2)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 237.375
+    Received:    265.375
+
+      1160 |         if (only(1)) expect.soft(map.capOnLabel, `${tag}: You are here on a grid label (defect 1)`).toBe(false);
+      1161 |         // 2: on a narrow chart the sign stands clear above the picture's top (it sat on the lantern top).
+    > 1162 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+           |                                                                                                                       ^
+      1163 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+      1164 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+      1165 |         await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:119
+
+    Error: 768 th dark: narrow sign over the lantern top (defect 2)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 250.171875
+    Received:    278.171875
+
+      1160 |         if (only(1)) expect.soft(map.capOnLabel, `${tag}: You are here on a grid label (defect 1)`).toBe(false);
+      1161 |         // 2: on a narrow chart the sign stands clear above the picture's top (it sat on the lantern top).
+    > 1162 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+           |                                                                                                                       ^
+      1163 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+      1164 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+      1165 |         await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:119
+
+    Error: 390 en dark: narrow sign over the lantern top (defect 2)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 215.984375
+    Received:    245.984375
+
+      1160 |         if (only(1)) expect.soft(map.capOnLabel, `${tag}: You are here on a grid label (defect 1)`).toBe(false);
+      1161 |         // 2: on a narrow chart the sign stands clear above the picture's top (it sat on the lantern top).
+    > 1162 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+           |                                                                                                                       ^
+      1163 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+      1164 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+      1165 |         await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:119
+
+    Error: 390 th dark: narrow sign over the lantern top (defect 2)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 195.1875
+    Received:    225.1875
+
+      1160 |         if (only(1)) expect.soft(map.capOnLabel, `${tag}: You are here on a grid label (defect 1)`).toBe(false);
+      1161 |         // 2: on a narrow chart the sign stands clear above the picture's top (it sat on the lantern top).
+    > 1162 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+           |                                                                                                                       ^
+      1163 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+      1164 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+      1165 |         await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:119
+
+    Error: 1440 en dark lite: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1162 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1163 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1164 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1165 |         await settle('/learn');
+      1166 |         const lobby = await page.evaluate(() => {
+      1167 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1164:88
+
+    Error: 1440 th dark lite: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1162 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1163 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1164 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1165 |         await settle('/learn');
+      1166 |         const lobby = await page.evaluate(() => {
+      1167 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1164:88
+
+    Error: 390 en dark lite: narrow sign over the lantern top (defect 2)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 215.984375
+    Received:    245.984375
+
+      1160 |         if (only(1)) expect.soft(map.capOnLabel, `${tag}: You are here on a grid label (defect 1)`).toBe(false);
+      1161 |         // 2: on a narrow chart the sign stands clear above the picture's top (it sat on the lantern top).
+    > 1162 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+           |                                                                                                                       ^
+      1163 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+      1164 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+      1165 |         await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:119
+
+    Error: 390 en dark lite: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1162 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1163 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1164 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1165 |         await settle('/learn');
+      1166 |         const lobby = await page.evaluate(() => {
+      1167 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1164:88
+
+    Error: 390 th dark lite: narrow sign over the lantern top (defect 2)
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 195.1875
+    Received:    225.1875
+
+      1160 |         if (only(1)) expect.soft(map.capOnLabel, `${tag}: You are here on a grid label (defect 1)`).toBe(false);
+      1161 |         // 2: on a narrow chart the sign stands clear above the picture's top (it sat on the lantern top).
+    > 1162 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+           |                                                                                                                       ^
+      1163 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+      1164 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+      1165 |         await settle('/learn');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1162:119
+
+    Error: 390 th dark lite: aged-paper inner edge (defect 3)
+
+    expect(received).toMatch(expected)
+
+    Expected pattern: /inset/
+    Received string:  "none"
+
+      1162 |         if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+      1163 |         // 3: the chart has an aged-paper edge: an inner shadow on the chart in every mode.
+    > 1164 |         if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+           |                                                                                        ^
+      1165 |         await settle('/learn');
+      1166 |         const lobby = await page.evaluate(() => {
+      1167 |           const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1164:88
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results-p4\ck-student-gate-Part-2-fix-pass-13-r14-defects-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results-p4\ck-student-gate-Part-2-fix-pass-13-r14-defects-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results-p4\ck-student-gate-Part-2-fix-pass-13-r14-defects-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results-p4\ck-student-gate-Part-2-fix-pass-13-r14-defects-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:1128:1 › Part 2 fix pass 13: r14 defects ─────────────
+  1 passed (5.6m)

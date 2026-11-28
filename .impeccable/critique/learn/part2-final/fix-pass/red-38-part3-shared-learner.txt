@@ -1,0 +1,81 @@
+
+Running 2 tests using 2 workers
+
+[1/2] [desktop] › tests\ck-student-gate.spec.ts:183:1 › finishing all twelve stages completes the lesson and writes XP once
+[2/2] [phone] › tests\ck-student-gate.spec.ts:183:1 › finishing all twelve stages completes the lesson and writes XP once
+  1) [phone] › tests\ck-student-gate.spec.ts:183:1 › finishing all twelve stages completes the lesson and writes XP once 
+
+    Error: expect(locator).toBeVisible() failed
+
+    Locator: locator('.ck-after')
+    Expected: visible
+    Timeout: 20000ms
+    Error: element(s) not found
+
+    Call log:
+      - Expect "toBeVisible" locator('.ck-after') with timeout 20000ms
+      - waiting for locator('.ck-after')
+
+
+      72 | async function playStage(page: Page, taps: readonly string[]) {
+      73 |   for (const key of taps) await page.locator(`.kit-move-key[data-key="${key}"]`).click();
+    > 74 |   await expect(page.locator('.ck-after')).toBeVisible({ timeout: 20_000 });
+         |                                           ^
+      75 | }
+      76 |
+      77 | const progress = (student: string, lesson: string, column: string) =>
+        at playStage (C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:74:43)
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:193:7
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-finishing--bff54-e-lesson-and-writes-XP-once-phone\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\platform\ck-student-gate-finishing--bff54-e-lesson-and-writes-XP-once-phone\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-finishing--bff54-e-lesson-and-writes-XP-once-phone\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\platform\ck-student-gate-finishing--bff54-e-lesson-and-writes-XP-once-phone\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  2) [desktop] › tests\ck-student-gate.spec.ts:183:1 › finishing all twelve stages completes the lesson and writes XP once 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: "completed"
+    Received: ""
+
+    Call Log:
+    - Timeout 30000ms exceeded while waiting on the predicate
+
+      197 |       if (index < knightTasks.length - 1) await expect(page.locator('.ck-after')).toBeHidden({ timeout: 20_000 });
+      198 |     }
+    > 199 |     await expect.poll(() => readLocalSql(progress(learner.id, ckL1, 'status')), { timeout: 30_000 }).toBe('completed');
+          |                                                                                                      ^
+      200 |     const afterFinish = readLocalSql(award);
+      201 |     const [rows, amount] = afterFinish.split(':').map(Number);
+      202 |     expect(rows, 'exactly one award row for the lesson').toBe(1);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:199:102
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-finishing--bff54-e-lesson-and-writes-XP-once-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\platform\ck-student-gate-finishing--bff54-e-lesson-and-writes-XP-once-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results\platform\ck-student-gate-finishing--bff54-e-lesson-and-writes-XP-once-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results\platform\ck-student-gate-finishing--bff54-e-lesson-and-writes-XP-once-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  2 failed
+    [desktop] › tests\ck-student-gate.spec.ts:183:1 › finishing all twelve stages completes the lesson and writes XP once 
+    [phone] › tests\ck-student-gate.spec.ts:183:1 › finishing all twelve stages completes the lesson and writes XP once 

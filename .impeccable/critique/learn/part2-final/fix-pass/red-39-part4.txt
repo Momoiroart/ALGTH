@@ -1,0 +1,897 @@
+
+Running 1 test using 1 worker
+
+[1/1] [desktop] › tests\ck-student-gate.spec.ts:1027:1 › Phase 0 Part 4: stage backgrounds, dark mode and tour
+[desktop] › tests\ck-student-gate.spec.ts:1027:1 › Phase 0 Part 4: stage backgrounds, dark mode and tour
+P4 desert 1440 en light: open
+
+P4 desert 1440 en light: audit
+
+SEAM desert 1440 en light rest col 9@90 row 10.1@21 moved col 8.6@6 row 10.1@21
+
+P4 frost 1440 en light: open
+
+P4 frost 1440 en light: audit
+
+SEAM frost 1440 en light rest col 24.7@6 row 27@2 moved col 34.7@7 row 27@2
+
+P4 star 1440 en light: open
+
+P4 star 1440 en light: audit
+
+SEAM star 1440 en light rest col 7.6@71 row 6.1@95 moved col 7.4@73 row 6.2@95
+
+P4 desert 1440 th light: open
+
+P4 desert 1440 th light: audit
+
+P4 frost 1440 th light: open
+
+P4 frost 1440 th light: audit
+
+P4 star 1440 th light: open
+
+P4 star 1440 th light: audit
+
+P4 desert 390 en light: open
+
+P4 desert 390 en light: audit
+
+SEAM desert 390 en light rest col 9.4@98 row 16.6@26 moved col 10.1@7 row 16.7@26
+
+P4 frost 390 en light: open
+
+P4 frost 390 en light: audit
+
+SEAM frost 390 en light rest col 17.4@5 row 42.8@9 moved col 16.8@8 row 42.9@9
+
+P4 star 390 en light: open
+
+P4 star 390 en light: audit
+
+SEAM star 390 en light rest col 9.3@79 row 12.4@83 moved col 9.4@83 row 12.5@83
+
+P4 desert 390 th light: open
+
+P4 desert 390 th light: audit
+
+P4 desert 1440 en dark: open
+
+P4 desert 1440 en dark: audit
+
+SEAM desert 1440 en dark rest col 9@90 row 10.1@21 moved col 8.6@6 row 10.1@21
+
+P4 frost 1440 en dark: open
+
+P4 frost 1440 en dark: audit
+
+SEAM frost 1440 en dark rest col 24.6@6 row 27.2@2 moved col 21.5@7 row 27.2@2
+
+P4 star 1440 en dark: open
+
+P4 star 1440 en dark: audit
+
+SEAM star 1440 en dark rest col 7.6@71 row 6.1@95 moved col 7.7@73 row 6.1@95
+
+P4 desert 1440 th dark: open
+
+P4 desert 1440 th dark: audit
+
+P4 frost 1440 th dark: open
+
+P4 frost 1440 th dark: audit
+
+P4 star 1440 th dark: open
+
+P4 star 1440 th dark: audit
+
+P4 desert 390 en dark: open
+
+P4 desert 390 en dark: audit
+
+SEAM desert 390 en dark rest col 9.7@98 row 16.6@26 moved col 10.1@7 row 16.7@26
+
+P4 frost 390 en dark: open
+
+P4 frost 390 en dark: audit
+
+SEAM frost 390 en dark rest col 17.4@5 row 42.8@9 moved col 21.4@7 row 43@9
+
+P4 star 390 en dark: open
+
+P4 star 390 en dark: audit
+
+SEAM star 390 en dark rest col 9.3@79 row 12.4@83 moved col 9.4@83 row 12.5@83
+
+P4 desert 390 th dark: open
+
+P4 desert 390 th dark: audit
+
+  1) [desktop] › tests\ck-student-gate.spec.ts:1027:1 › Phase 0 Part 4: stage backgrounds, dark mode and tour 
+
+    Error: frost 1440 en light: straight vertical seam in the scene at 6%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    24.7
+
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+    > 1101 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+           |                                                                                               ^
+      1102 |           expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(limit);
+      1103 |           // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
+      1104 |           const right = page.locator('.kit-move-key[data-key="right"]').first();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1101:95
+
+    Error: frost 1440 en light: straight horizontal seam in the scene at 2%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    27
+
+      1100 |           const rest = await seam();
+      1101 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+    > 1102 |           expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(limit);
+           |                                                                                                  ^
+      1103 |           // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
+      1104 |           const right = page.locator('.kit-move-key[data-key="right"]').first();
+      1105 |           if (await right.isVisible().catch(() => false)) {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1102:98
+
+    Error: frost 1440 en light moved: straight vertical seam at 7%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    34.7
+
+      1109 |           }
+      1110 |           const moved = await seam();
+    > 1111 |           expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(limit);
+           |                                                                                          ^
+      1112 |           expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(limit);
+      1113 |           console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
+      1114 |           if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-moved.png` });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1111:90
+
+    Error: frost 1440 en light moved: straight horizontal seam at 2%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    27
+
+      1110 |           const moved = await seam();
+      1111 |           expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(limit);
+    > 1112 |           expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(limit);
+           |                                                                                             ^
+      1113 |           console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
+      1114 |           if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-moved.png` });
+      1115 |         }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1112:93
+
+    Error: frost 1440 th light: dock controls under 48 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "BUTTON:44x44",
+    +   "BUTTON:44x44",
+    +   "BUTTON:44x44",
+    + ]
+
+      1096 |         const found = await audit();
+      1097 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+    > 1098 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+           |                                                                       ^
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+      1101 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1098:71
+
+    Error: star 1440 th light: dock controls under 48 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "BUTTON:44x44",
+    +   "BUTTON:44x44",
+    +   "BUTTON:44x44",
+    + ]
+
+      1096 |         const found = await audit();
+      1097 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+    > 1098 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+           |                                                                       ^
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+      1101 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1098:71
+
+    Error: desert 390 en light: straight horizontal seam in the scene at 26%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    16.6
+
+      1100 |           const rest = await seam();
+      1101 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+    > 1102 |           expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(limit);
+           |                                                                                                  ^
+      1103 |           // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
+      1104 |           const right = page.locator('.kit-move-key[data-key="right"]').first();
+      1105 |           if (await right.isVisible().catch(() => false)) {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1102:98
+
+    Error: desert 390 en light moved: straight horizontal seam at 26%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    16.7
+
+      1110 |           const moved = await seam();
+      1111 |           expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(limit);
+    > 1112 |           expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(limit);
+           |                                                                                             ^
+      1113 |           console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
+      1114 |           if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-moved.png` });
+      1115 |         }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1112:93
+
+    Error: frost 390 en light: dock controls under 48 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "BUTTON:44x44",
+    +   "BUTTON:44x44",
+    +   "BUTTON:44x44",
+    + ]
+
+      1096 |         const found = await audit();
+      1097 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+    > 1098 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+           |                                                                       ^
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+      1101 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1098:71
+
+    Error: frost 390 en light: straight vertical seam in the scene at 5%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    17.4
+
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+    > 1101 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+           |                                                                                               ^
+      1102 |           expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(limit);
+      1103 |           // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
+      1104 |           const right = page.locator('.kit-move-key[data-key="right"]').first();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1101:95
+
+    Error: frost 390 en light: straight horizontal seam in the scene at 9%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    42.8
+
+      1100 |           const rest = await seam();
+      1101 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+    > 1102 |           expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(limit);
+           |                                                                                                  ^
+      1103 |           // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
+      1104 |           const right = page.locator('.kit-move-key[data-key="right"]').first();
+      1105 |           if (await right.isVisible().catch(() => false)) {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1102:98
+
+    Error: frost 390 en light moved: straight vertical seam at 8%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    16.8
+
+      1109 |           }
+      1110 |           const moved = await seam();
+    > 1111 |           expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(limit);
+           |                                                                                          ^
+      1112 |           expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(limit);
+      1113 |           console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
+      1114 |           if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-moved.png` });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1111:90
+
+    Error: frost 390 en light moved: straight horizontal seam at 9%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    42.9
+
+      1110 |           const moved = await seam();
+      1111 |           expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(limit);
+    > 1112 |           expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(limit);
+           |                                                                                             ^
+      1113 |           console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
+      1114 |           if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-moved.png` });
+      1115 |         }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1112:93
+
+    Error: star 390 en light: dock controls under 48 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "BUTTON:44x44",
+    +   "BUTTON:44x44",
+    +   "BUTTON:44x44",
+    + ]
+
+      1096 |         const found = await audit();
+      1097 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+    > 1098 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+           |                                                                       ^
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+      1101 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1098:71
+
+    Error: desert 1440 en dark: words under AA
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "SPAN:\"Saved\" 2.06",
+    +   "LI:\"0 taps\" 1.11",
+    +   "LI:\"Fewest: 6\" 1.11",
+    + ]
+
+      1095 |         console.log(`P4 ${tag}: audit`);
+      1096 |         const found = await audit();
+    > 1097 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+           |                                                          ^
+      1098 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1097:58
+
+    Error: frost 1440 en dark: words under AA
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 7
+
+    - Array []
+    + Array [
+    +   "SPAN:\"Saved\" 2.06",
+    +   "kit-trail-stars:\"★★★\" 4.24",
+    +   "LI:\"Queued program\" 1.67",
+    +   "LI:\"0 queued\" 1.11",
+    +   "LI:\"Fewest: 8\" 1.11",
+    + ]
+
+      1095 |         console.log(`P4 ${tag}: audit`);
+      1096 |         const found = await audit();
+    > 1097 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+           |                                                          ^
+      1098 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1097:58
+
+    Error: frost 1440 en dark: straight vertical seam in the scene at 6%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    24.6
+
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+    > 1101 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+           |                                                                                               ^
+      1102 |           expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(limit);
+      1103 |           // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
+      1104 |           const right = page.locator('.kit-move-key[data-key="right"]').first();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1101:95
+
+    Error: frost 1440 en dark: straight horizontal seam in the scene at 2%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    27.2
+
+      1100 |           const rest = await seam();
+      1101 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+    > 1102 |           expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(limit);
+           |                                                                                                  ^
+      1103 |           // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
+      1104 |           const right = page.locator('.kit-move-key[data-key="right"]').first();
+      1105 |           if (await right.isVisible().catch(() => false)) {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1102:98
+
+    Error: frost 1440 en dark moved: straight vertical seam at 7%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    21.5
+
+      1109 |           }
+      1110 |           const moved = await seam();
+    > 1111 |           expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(limit);
+           |                                                                                          ^
+      1112 |           expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(limit);
+      1113 |           console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
+      1114 |           if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-moved.png` });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1111:90
+
+    Error: frost 1440 en dark moved: straight horizontal seam at 2%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    27.2
+
+      1110 |           const moved = await seam();
+      1111 |           expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(limit);
+    > 1112 |           expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(limit);
+           |                                                                                             ^
+      1113 |           console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
+      1114 |           if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-moved.png` });
+      1115 |         }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1112:93
+
+    Error: star 1440 en dark: words under AA
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 8
+
+    - Array []
+    + Array [
+    +   "SPAN:\"Saved\" 2.06",
+    +   "kit-trail-stars:\"★★★\" 4.24",
+    +   "LI:\"Queued program\" 1.67",
+    +   "kit-move-action-word:\"Torch\" 2.19",
+    +   "LI:\"0 queued\" 1.11",
+    +   "LI:\"Fewest: 7\" 1.11",
+    + ]
+
+      1095 |         console.log(`P4 ${tag}: audit`);
+      1096 |         const found = await audit();
+    > 1097 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+           |                                                          ^
+      1098 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1097:58
+
+    Error: desert 1440 th dark: words under AA
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "SPAN:\"บันทึกแล้ว\" 2.06",
+    +   "LI:\"กดไป 0 ครั้ง\" 1.11",
+    +   "LI:\"น้อยที่สุด 6\" 1.11",
+    + ]
+
+      1095 |         console.log(`P4 ${tag}: audit`);
+      1096 |         const found = await audit();
+    > 1097 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+           |                                                          ^
+      1098 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1097:58
+
+    Error: frost 1440 th dark: words under AA
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 13
+
+    - Array []
+    + Array [
+    +   "SPAN:\"บันทึกแล้ว\" 2.06",
+    +   "kit-trail-stars:\"★★★\" 4.24",
+    +   "SPAN:\"ขวา\" 1.08",
+    +   "BUTTON:\"×\" 1.67",
+    +   "SPAN:\"ขวา\" 1.08",
+    +   "BUTTON:\"×\" 1.67",
+    +   "SPAN:\"ขวา\" 1.08",
+    +   "BUTTON:\"×\" 1.67",
+    +   "kit-program-clear:\"ล้าง\" 1.08",
+    +   "LI:\"เข้าคิว 3 ขั้น\" 1.11",
+    +   "LI:\"น้อยที่สุด 8\" 1.11",
+    + ]
+
+      1095 |         console.log(`P4 ${tag}: audit`);
+      1096 |         const found = await audit();
+    > 1097 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+           |                                                          ^
+      1098 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1097:58
+
+    Error: frost 1440 th dark: dock controls under 48 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "BUTTON:44x44",
+    +   "BUTTON:44x44",
+    +   "BUTTON:44x44",
+    + ]
+
+      1096 |         const found = await audit();
+      1097 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+    > 1098 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+           |                                                                       ^
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+      1101 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1098:71
+
+    Error: star 1440 th dark: words under AA
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 14
+
+    - Array []
+    + Array [
+    +   "SPAN:\"บันทึกแล้ว\" 2.06",
+    +   "kit-trail-stars:\"★★★\" 4.24",
+    +   "SPAN:\"ขวา\" 1.08",
+    +   "BUTTON:\"×\" 1.67",
+    +   "SPAN:\"ขวา\" 1.08",
+    +   "BUTTON:\"×\" 1.67",
+    +   "SPAN:\"ขวา\" 1.08",
+    +   "BUTTON:\"×\" 1.67",
+    +   "kit-program-clear:\"ล้าง\" 1.08",
+    +   "kit-move-action-word:\"คบเพลิง\" 2.19",
+    +   "LI:\"เข้าคิว 3 ขั้น\" 1.11",
+    +   "LI:\"น้อยที่สุด 7\" 1.11",
+    + ]
+
+      1095 |         console.log(`P4 ${tag}: audit`);
+      1096 |         const found = await audit();
+    > 1097 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+           |                                                          ^
+      1098 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1097:58
+
+    Error: star 1440 th dark: dock controls under 48 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "BUTTON:44x44",
+    +   "BUTTON:44x44",
+    +   "BUTTON:44x44",
+    + ]
+
+      1096 |         const found = await audit();
+      1097 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+    > 1098 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+           |                                                                       ^
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+      1101 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1098:71
+
+    Error: desert 390 en dark: words under AA
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "LI:\"0 taps\" 1.11",
+    +   "LI:\"Fewest: 6\" 1.11",
+    + ]
+
+      1095 |         console.log(`P4 ${tag}: audit`);
+      1096 |         const found = await audit();
+    > 1097 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+           |                                                          ^
+      1098 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1097:58
+
+    Error: desert 390 en dark: straight horizontal seam in the scene at 26%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    16.6
+
+      1100 |           const rest = await seam();
+      1101 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+    > 1102 |           expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(limit);
+           |                                                                                                  ^
+      1103 |           // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
+      1104 |           const right = page.locator('.kit-move-key[data-key="right"]').first();
+      1105 |           if (await right.isVisible().catch(() => false)) {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1102:98
+
+    Error: desert 390 en dark moved: straight horizontal seam at 26%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    16.7
+
+      1110 |           const moved = await seam();
+      1111 |           expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(limit);
+    > 1112 |           expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(limit);
+           |                                                                                             ^
+      1113 |           console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
+      1114 |           if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-moved.png` });
+      1115 |         }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1112:93
+
+    Error: frost 390 en dark: words under AA
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 12
+
+    - Array []
+    + Array [
+    +   "kit-trail-stars:\"★★★\" 4.24",
+    +   "SPAN:\"Right\" 1.08",
+    +   "BUTTON:\"×\" 1.67",
+    +   "SPAN:\"Right\" 1.08",
+    +   "BUTTON:\"×\" 1.67",
+    +   "SPAN:\"Right\" 1.08",
+    +   "BUTTON:\"×\" 1.67",
+    +   "kit-program-clear:\"Clear\" 1.08",
+    +   "LI:\"3 queued\" 1.11",
+    +   "LI:\"Fewest: 8\" 1.11",
+    + ]
+
+      1095 |         console.log(`P4 ${tag}: audit`);
+      1096 |         const found = await audit();
+    > 1097 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+           |                                                          ^
+      1098 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1097:58
+
+    Error: frost 390 en dark: dock controls under 48 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "BUTTON:44x44",
+    +   "BUTTON:44x44",
+    +   "BUTTON:44x44",
+    + ]
+
+      1096 |         const found = await audit();
+      1097 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+    > 1098 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+           |                                                                       ^
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+      1101 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1098:71
+
+    Error: frost 390 en dark: straight vertical seam in the scene at 5%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    17.4
+
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+    > 1101 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+           |                                                                                               ^
+      1102 |           expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(limit);
+      1103 |           // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
+      1104 |           const right = page.locator('.kit-move-key[data-key="right"]').first();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1101:95
+
+    Error: frost 390 en dark: straight horizontal seam in the scene at 9%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    42.8
+
+      1100 |           const rest = await seam();
+      1101 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+    > 1102 |           expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(limit);
+           |                                                                                                  ^
+      1103 |           // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
+      1104 |           const right = page.locator('.kit-move-key[data-key="right"]').first();
+      1105 |           if (await right.isVisible().catch(() => false)) {
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1102:98
+
+    Error: frost 390 en dark moved: straight vertical seam at 7%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    21.4
+
+      1109 |           }
+      1110 |           const moved = await seam();
+    > 1111 |           expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(limit);
+           |                                                                                          ^
+      1112 |           expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(limit);
+      1113 |           console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
+      1114 |           if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-moved.png` });
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1111:90
+
+    Error: frost 390 en dark moved: straight horizontal seam at 9%
+
+    expect(received).toBeLessThanOrEqual(expected)
+
+    Expected: <= 14
+    Received:    43
+
+      1110 |           const moved = await seam();
+      1111 |           expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(limit);
+    > 1112 |           expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(limit);
+           |                                                                                             ^
+      1113 |           console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
+      1114 |           if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-moved.png` });
+      1115 |         }
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1112:93
+
+    Error: star 390 en dark: words under AA
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  -  1
+    + Received  + 13
+
+    - Array []
+    + Array [
+    +   "kit-trail-stars:\"★★★\" 4.24",
+    +   "SPAN:\"Right\" 1.08",
+    +   "BUTTON:\"×\" 1.67",
+    +   "SPAN:\"Right\" 1.08",
+    +   "BUTTON:\"×\" 1.67",
+    +   "SPAN:\"Right\" 1.08",
+    +   "BUTTON:\"×\" 1.67",
+    +   "kit-program-clear:\"Clear\" 1.08",
+    +   "kit-move-action-word:\"Torch\" 2.19",
+    +   "LI:\"3 queued\" 1.11",
+    +   "LI:\"Fewest: 7\" 1.11",
+    + ]
+
+      1095 |         console.log(`P4 ${tag}: audit`);
+      1096 |         const found = await audit();
+    > 1097 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+           |                                                          ^
+      1098 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1097:58
+
+    Error: star 390 en dark: dock controls under 48 px
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 5
+
+    - Array []
+    + Array [
+    +   "BUTTON:44x44",
+    +   "BUTTON:44x44",
+    +   "BUTTON:44x44",
+    + ]
+
+      1096 |         const found = await audit();
+      1097 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+    > 1098 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+           |                                                                       ^
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+      1101 |           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1098:71
+
+    Error: desert 390 th dark: words under AA
+
+    expect(received).toEqual(expected) // deep equality
+
+    - Expected  - 1
+    + Received  + 4
+
+    - Array []
+    + Array [
+    +   "LI:\"กดไป 0 ครั้ง\" 1.11",
+    +   "LI:\"น้อยที่สุด 6\" 1.11",
+    + ]
+
+      1095 |         console.log(`P4 ${tag}: audit`);
+      1096 |         const found = await audit();
+    > 1097 |         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
+           |                                                          ^
+      1098 |         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
+      1099 |         if (lang === 'en') {
+      1100 |           const rest = await seam();
+        at C:\prototype1\.worktrees\relief-tester\platform\tests\ck-student-gate.spec.ts:1097:58
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results-p4\ck-student-gate-Phase-0-Pa-fcc5f-kgrounds-dark-mode-and-tour-desktop\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results-p4\ck-student-gate-Phase-0-Pa-fcc5f-kgrounds-dark-mode-and-tour-desktop\error-context.md
+
+    attachment #3: trace (application/zip) ─────────────────────────────────────────────────────────
+    test-results-p4\ck-student-gate-Phase-0-Pa-fcc5f-kgrounds-dark-mode-and-tour-desktop\trace.zip
+    Usage:
+
+        pnpm exec playwright show-trace test-results-p4\ck-student-gate-Phase-0-Pa-fcc5f-kgrounds-dark-mode-and-tour-desktop\trace.zip
+
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+
+  1 failed
+    [desktop] › tests\ck-student-gate.spec.ts:1027:1 › Phase 0 Part 4: stage backgrounds, dark mode and tour 

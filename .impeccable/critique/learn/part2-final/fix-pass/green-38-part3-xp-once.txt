@@ -1,0 +1,6 @@
+
+Running 2 tests using 1 worker
+
+[1/2] [desktop] › tests\ck-student-gate.spec.ts:183:1 › finishing all twelve stages completes the lesson and writes XP once
+[2/2] [phone] › tests\ck-student-gate.spec.ts:183:1 › finishing all twelve stages completes the lesson and writes XP once
+  2 passed (1.5m)

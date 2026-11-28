@@ -84,7 +84,7 @@ test('student screens', async ({ page }, info) => {
   await page.goto('/learn/world');
   await expect(page.locator('.world-places')).toBeVisible({ timeout: 30_000 });
   await capture(page, info, { id: '10-my-world', title: 'My world: the places the XP opens',
-    check: 'A card with the avatar, "My world", the world name "Test Garden", the sentence "Your world grows with the XP you earn. Every place you unlock appears in the world of your Luau lessons." and a "Back to my lessons" button. Below it, "Places in my world" with the learner’s XP total and three cards: Garden island (100 XP), Blossom pond (200 XP) and Stargazer tower (400 XP), each "Unlocked" with a tick, "Next: N XP to go" with a bar (the first not reached), or "Opens at N XP" with a lock.' });
+    check: 'A card with the avatar, "My world", the world name "Lantern Garden", the sentence "Your world grows with the XP you earn. Every place you unlock appears in the world of your Luau lessons." and a "Back to my lessons" button. Below it, "Places in my world" with the learner’s XP total and three cards: Garden island (100 XP), Blossom pond (200 XP) and Stargazer tower (400 XP), each "Unlocked" with a tick, "Next: N XP to go" with a bar (the first not reached), or "Opens at N XP" with a lock.' });
 
   await page.locator('.language-switch select').selectOption('th');
   await page.goto('/learn/courses');

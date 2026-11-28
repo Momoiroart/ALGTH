@@ -23,6 +23,7 @@ export const studentEn = {
   desertHint: 'Tap a place and Pong rides there.',
   // Fix pass 11 (r13 defect 5): the pin says where the learner is, in plain words.
   pongHere: 'You are here',
+  devBlog: 'Dev blog · Updates ↗',
   desertPlaces: { camp: 'Camp', tent: 'Supply tent', oasis: 'Oasis', workshop: 'Workshop', yard: 'Sand-boat yard' },
   // P2 + P10 (Owner 13 Nov GO): the HKICO course page as Pong's expedition, and the badges finished lessons earn.
   exp: {

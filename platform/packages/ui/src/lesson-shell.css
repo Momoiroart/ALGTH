@@ -152,7 +152,7 @@ button.kit-step-node:hover .kit-step-dot { box-shadow: var(--e2); }
 }
 
 /* Save state: "Saved ✓". Spinner (an arc going round) -> full ring -> tick drawn in. Red ring, no tick, when not saved. */
-.kit-save { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--color-fits); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; white-space: nowrap; }
+.kit-save { display: inline-flex; align-items: center; gap: 6px; margin: 0; color: var(--color-saved); font-family: var(--font-body); font-size: var(--type-body); font-weight: 700; line-height: 1.5; white-space: nowrap; }
 .kit-save-mark { display: inline-flex; flex: none; width: 20px; height: 20px; }
 .kit-save-mark svg { fill: none; stroke: currentColor; stroke-width: 2.25; stroke-linecap: round; stroke-linejoin: round; }
 .kit-save-ring { stroke-dasharray: 50.3; stroke-dashoffset: 0; transform-box: fill-box; transform-origin: center; transition: stroke-dashoffset var(--duration-enter) var(--ease-out); }

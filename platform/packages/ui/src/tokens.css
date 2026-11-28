@@ -53,6 +53,9 @@
   --island-train-ink: #8a5a12;
   /* Words on the deep gold badges: light in both themes (--color-on-primary follows the learner colour). */
   --color-on-gold: #ffffff;
+  /* Gold stage stars and the Saved word: deep on paper, light on the dark theme (dark: 2.06/4.24 before). */
+  --color-star: var(--island-train-ink);
+  --color-saved: var(--color-fits);
   /* HKICO desert (design.md "Desert Dune Sand"): sand for ground and markers, soft for fills, ink for text on paper. */
   --island-desert: #e2c28a;
   --island-desert-soft: #f4e3bc;
@@ -108,6 +111,8 @@
 }
 
 :root[data-theme=dark] {
+  --color-star: color-mix(in srgb, var(--island-train) 55%, var(--color-tag));
+  --color-saved: #86efac;
   --color-input-border: #98a5bf;
   --color-focus-offset: #151b2b;
   --color-tab-track: #151b2b;

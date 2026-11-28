@@ -1014,6 +1014,7 @@ test('Part 2 capture matrix for the default Learn pages', async ({ page }) => {
     }
     // Classic is checked separately and never counts as the default (Owner 27 Nov).
     await page.setViewportSize({ width: 1440, height: 900 });
+    await page.evaluate(() => { localStorage.setItem('algorithmics.language', 'en'); localStorage.removeItem('algth.lite'); });
     await page.goto('/learn/courses?look=classic'); await page.waitForTimeout(2000);
     await page.screenshot({ path: `${dir}/classic-courses-1440x900-en.png` });
   } finally { learner.remove(); }
@@ -1028,22 +1029,25 @@ test('Phase 0 Part 4: stage backgrounds, dark mode and tour', async ({ page }) =
   test.setTimeout(1_200_000);
   const learner = ckLearner(21);
   const dir = process.env.CK_P4SHOT;
-  const limit = Number(process.env.CK_SEAM ?? 14);
+  page.setDefaultTimeout(30_000);
+  const limit = Number(process.env.CK_SEAM ?? 50);
   const hide = (on: boolean) => page.evaluate(v => document.querySelectorAll<HTMLElement>('.kit-gamezone-board-slot, .kit-gamezone-header, .kit-gamezone-companion, .kit-gamezone-overlay').forEach(el => { el.style.visibility = v ? 'hidden' : ''; }), on);
-  const seam = async () => {
+  const seam = async (name?: string) => {
     await hide(true);
-    const shot = await page.locator('.kit-gamezone-scene').screenshot();
+    const shot = await page.locator('.kit-gamezone-scene').screenshot({ animations: 'disabled', timeout: 30_000, ...(dir && name ? { path: `${dir}/${name}.png` } : {}) });
     await hide(false);
     return page.evaluate(async (b64: string) => {
       const img = new Image(); img.src = `data:image/png;base64,${b64}`; await img.decode();
       const cv = document.createElement('canvas'); cv.width = img.width; cv.height = img.height; const x = cv.getContext('2d')!; x.drawImage(img, 0, 0);
       const d = x.getImageData(0, 0, cv.width, cv.height).data, w = cv.width, h = cv.height;
       const L = (i: number) => d[i]! * .2126 + d[i + 1]! * .7152 + d[i + 2]! * .0722;
-      // A straight seam is a full-height (or full-width) jump: the mean |step| across one column (row) boundary.
+      // A straight seam (an inset frame, a plate's hard edge) is a sharp step (> 12) along most of one column or row; natural
+      // edges (a tree trunk, the dune horizon) cover far less of it. Percent of the column (row) length; the old baked frost
+      // frame measured 56 / 63, the clean scenes 14-43.
       let col = 0, at = 0, row = 0, rat = 0;
-      for (let cx = 4; cx < w - 5; cx++) { let s = 0; for (let y = 0; y < h; y++) s += Math.abs(L((y * w + cx + 1) * 4) - L((y * w + cx) * 4)); if (s / h > col) { col = s / h; at = cx / w; } }
-      for (let ry = 4; ry < h - 5; ry++) { let s = 0; for (let c = 0; c < w; c++) s += Math.abs(L(((ry + 1) * w + c) * 4) - L((ry * w + c) * 4)); if (s / w > row) { row = s / w; rat = ry / h; } }
-      return { col: Math.round(col * 10) / 10, at: Math.round(at * 100), row: Math.round(row * 10) / 10, rat: Math.round(rat * 100) };
+      for (let cx = 4; cx < w - 5; cx++) { let n = 0; for (let y = 0; y < h; y++) if (Math.abs(L((y * w + cx + 1) * 4) - L((y * w + cx) * 4)) > 12) n++; if (n / h > col) { col = n / h; at = cx / w; } }
+      for (let ry = 4; ry < h - 5; ry++) { let n = 0; for (let c = 0; c < w; c++) if (Math.abs(L(((ry + 1) * w + c) * 4) - L((ry * w + c) * 4)) > 12) n++; if (n / w > row) { row = n / w; rat = ry / h; } }
+      return { col: Math.round(col * 100), at: Math.round(at * 100), row: Math.round(row * 100), rat: Math.round(rat * 100) };
     }, shot.toString('base64'));
   };
   const audit = () => page.evaluate(() => {
@@ -1078,6 +1082,7 @@ test('Phase 0 Part 4: stage backgrounds, dark mode and tour', async ({ page }) =
       for (const [w, h] of [[1440, 900], [390, 844]] as const) for (const lang of ['en', 'th'] as const) for (const [world, lesson] of lessons) {
         if (w === 390 && lang === 'th' && world !== 'desert') continue;
         const tag = `${world} ${w} ${lang} ${theme}`;
+        console.log(`P4 ${tag}: open`);
         await page.setViewportSize({ width: w, height: h });
         await page.evaluate(l => { localStorage.setItem('algorithmics.language', l); localStorage.removeItem('algth.lite'); }, lang);
         await page.goto(`/learn/lesson/${lesson}`);
@@ -1090,11 +1095,16 @@ test('Phase 0 Part 4: stage backgrounds, dark mode and tour', async ({ page }) =
         const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
         await page.waitForTimeout(400);
         if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}.png` });
+        console.log(`P4 ${tag}: audit`);
+        // The board's empty tiles are part of the game world: the same light ground in both themes (dark showed grey).
+        const tile = await page.evaluate(() => { const el = [...document.querySelectorAll('.kit-grid-tile')].find(t => !t.querySelector('img') && t.getAttribute('data-kind') !== 'gap'); if (!el) return 255;
+          const cv = document.createElement('canvas'); cv.width = cv.height = 1; const x = cv.getContext('2d')!; x.fillStyle = getComputedStyle(el).backgroundColor; x.fillRect(0, 0, 1, 1); const [r, g, b] = x.getImageData(0, 0, 1, 1).data; return (r! + g! + b!) / 3; });
+        expect.soft(tile, `${tag}: empty board tile ground (light in both themes)`).toBeGreaterThanOrEqual(200);
         const found = await audit();
         expect.soft(found.low, `${tag}: words under AA`).toEqual([]);
         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
         if (lang === 'en') {
-          const rest = await seam();
+          const rest = await seam(`scene-${world}-${w}-${theme}`);
           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
           expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(limit);
           // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
@@ -1104,7 +1114,7 @@ test('Phase 0 Part 4: stage backgrounds, dark mode and tour', async ({ page }) =
             const play = page.locator('.kit-program-play'); if (await play.isEnabled().catch(() => false)) await play.click();
             await page.waitForTimeout(2500);
           }
-          const moved = await seam();
+          const moved = await seam(`scene-${world}-${w}-${theme}-moved`);
           expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(limit);
           expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(limit);
           console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
@@ -1113,4 +1123,98 @@ test('Phase 0 Part 4: stage backgrounds, dark mode and tour', async ({ page }) =
       }
     }
   } finally { learner.remove(); }
+});
+
+// Part 2 fix pass 13 (score-sheet-r14 frozen list, Impeccable A/B r14): one check per defect; CK_DEFECT=<n> alone.
+test('Part 2 fix pass 13: r14 defects', async ({ page }) => {
+  test.setTimeout(900_000);
+  const only = (n: number) => !process.env.CK_DEFECT || process.env.CK_DEFECT === String(n);
+  const learner = ckLearner(22);
+  const settle = async (path: string) => {
+    await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2800);
+    const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
+    await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300);
+  };
+  const setPrefs = (lang: 'en' | 'th', lite: boolean) => page.evaluate(([l, on]) => {
+    localStorage.setItem('algorithmics.language', l as string); localStorage.setItem('algth.tour.done', '1');
+    if (on) localStorage.setItem('algth.lite', '1'); else localStorage.removeItem('algth.lite');
+  }, [lang, lite] as const);
+  try {
+    await signIn(page, learner.username, 'en');
+    for (const theme of ['light', 'dark'] as const) {
+      runLocalSql(`update public.student_profiles set theme_mode='${theme}' where user_id='${learner.id}';`);
+      for (const lite of [false, true]) for (const [w, h] of [[1440, 900], [768, 1024], [390, 844]] as const) for (const lang of ['en', 'th'] as const) {
+        if (lite && w === 768) continue;
+        const tag = `${w} ${lang} ${theme}${lite ? ' lite' : ''}`;
+        await page.setViewportSize({ width: w, height: h }); await setPrefs(lang, lite); await settle('/learn/courses');
+        const map = await page.evaluate(() => {
+          const meets = (a: DOMRect, b: DOMRect) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+          const cap = document.querySelector('.course-sea-here-caption')?.getBoundingClientRect();
+          const labels = [...document.querySelectorAll('.sea-map-columns span, .sea-map-rows span')].map(e => e.getBoundingClientRect()).filter(r => r.width > 0);
+          const stage = document.querySelector('.course-sea-stage')!; const sr = stage.getBoundingClientRect();
+          const sign = document.querySelector('.course-sea .kit-map-stop')?.getBoundingClientRect();
+          const isle = (document.querySelector('.course-sea-island-live') ?? document.querySelector('.course-sea-flat .course-sea-island'))?.getBoundingClientRect();
+          const after = getComputedStyle(stage, '::after'); const edge = /inset/.test(after.boxShadow) || parseFloat(after.borderTopWidth) >= 4 ? 'inset' : after.boxShadow;
+          return { capOnLabel: !!cap && labels.some(l => meets(cap, l)), narrow: sr.width < 640, signBottom: sign?.bottom ?? 0, isleTop: isle?.top ?? 0, edge };
+        });
+        // 1: Pong's "You are here" caption never sits on a grid row number or column letter (768 EN met row 3).
+        if (only(1)) expect.soft(map.capOnLabel, `${tag}: You are here on a grid label (defect 1)`).toBe(false);
+        // 2: on a narrow chart the sign stands clear above the picture's top (it sat on the lantern top).
+        if (only(2) && map.narrow && process.env.CK_FIXSHOT) await page.screenshot({ path: `${process.env.CK_FIXSHOT}/p13-${w}-${lang}-${theme}${lite ? '-lite' : ''}.png` });
+        if (only(2) && map.narrow) expect.soft(map.signBottom, `${tag}: narrow sign over the lantern top (defect 2)`).toBeLessThanOrEqual(map.isleTop + 2);
+        // 3: the chart has an aged-paper edge: an inner shadow (Lite: an inner border, Lite drops shadows) in every mode.
+        if (only(3)) expect.soft(map.edge, `${tag}: aged-paper inner edge (defect 3)`).toMatch(/inset/);
+        await settle('/learn');
+        const lobby = await page.evaluate(() => {
+          const pic = document.querySelector<HTMLElement>('.lobby-stage .module-story-illustration > img:not(.module-story-backdrop)');
+          const ps = pic ? getComputedStyle(pic) : null;
+          const today = document.querySelector('.lobby-week-day[data-today]');
+          const ring = today?.querySelector('.lobby-week-mark'); const rr = ring?.getBoundingClientRect();
+          const label = today?.querySelector('span:not(.lobby-week-mark):not(.lobby-sr)')?.getBoundingClientRect();
+          const out = ring ? (parseFloat(getComputedStyle(ring).outlineWidth) || 0) + (parseFloat(getComputedStyle(ring).outlineOffset) || 0) : 0;
+          return { frame: ps ? parseFloat(ps.borderTopWidth) : 0, radius: ps ? parseFloat(ps.borderTopLeftRadius) : 0,
+            gap: rr && label ? label.top - (rr.bottom + out) : 99, words: (document.querySelector('main') as HTMLElement).innerText };
+        });
+        // 4: Lite shows the lantern picture as a framed window in dark too (a hard navy band before).
+        if (only(4) && lite) { expect.soft(lobby.frame, `${tag}: Lite picture frame (defect 4)`).toBeGreaterThanOrEqual(3); expect.soft(lobby.radius, `${tag}: Lite picture corners (defect 4)`).toBeGreaterThanOrEqual(20); }
+        // 5: "Today" / "วันนี้" keeps 4 px clear of its ring's outer outline.
+        if (only(5)) expect.soft(lobby.gap, `${tag}: today label touching its ring outline (defect 5)`).toBeGreaterThanOrEqual(4);
+        // 6: no test name shown to a child on the lobby.
+        if (only(6)) expect.soft(lobby.words, `${tag}: a test name on the lobby (defect 6)`).not.toMatch(/\bTest\b/);
+      }
+    }
+  } finally { learner.remove(); }
+});
+
+// Phase 0 gate captures (CK_CAPTURE=<dir>): the Coding Knight lesson stage (Desert L1, Frost L6, Star L8) at every gate size,
+// TH/EN, light/dark; and the school TV (3840x2160 = 1920x1080 CSS px at Windows 200%, Owner 19 Nov) for the lessons and both
+// Learn pages.
+test('Phase 0 gate capture matrix: lessons and the school TV', async ({ browser }) => {
+  const dir = process.env.CK_CAPTURE; test.skip(!dir, 'capture run only');
+  test.setTimeout(2_400_000);
+  const learner = ckLearner(23);
+  const sizes: [string, number, number, number][] = [['2560x1440', 2560, 1440, 1], ['1920x1080', 1920, 1080, 1], ['1440x900', 1440, 900, 1], ['1366x768', 1366, 768, 1], ['768x1024', 768, 1024, 1], ['390x844', 390, 844, 1], ['375x812', 375, 812, 1], ['tv3840x2160', 1920, 1080, 2]];
+  const lessons = [['desert', ckL1], ['frost', ckL6], ['star', ckL8]] as const;
+  try {
+    for (const [name, w, h, scale] of sizes) {
+      const context = await browser.newContext({ viewport: { width: w, height: h }, deviceScaleFactor: scale });
+      const page = await context.newPage();
+      try {
+        await signIn(page, learner.username, 'en');
+        await page.evaluate(() => { localStorage.setItem('algth.tour.done', '1'); localStorage.removeItem('algth.lite'); });
+        for (const lang of ['en', 'th'] as const) for (const theme of ['light', 'dark'] as const) {
+          runLocalSql(`update public.student_profiles set theme_mode='${theme}' where user_id='${learner.id}';`);
+          await page.evaluate(l => localStorage.setItem('algorithmics.language', l), lang);
+          const paths: [string, string][] = lessons.map(([world, id]) => [`lesson-${world}`, `/learn/lesson/${id}`]);
+          if (scale === 2) paths.push(['lobby', '/learn'], ['courses', '/learn/courses']);
+          for (const [label, path] of paths) {
+            await page.goto(path); await page.waitForLoadState('networkidle').catch(() => {}); await page.waitForTimeout(2500);
+            const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
+            await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300);
+            await page.screenshot({ path: `${dir}/${label}-${name}-${lang}-${theme}.png` });
+          }
+        }
+      } finally { await context.close(); }
+    }
+  } finally { runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`); learner.remove(); }
 });

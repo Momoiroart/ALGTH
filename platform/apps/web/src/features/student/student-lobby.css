@@ -167,6 +167,8 @@ html[data-motion="calm"] .student-home > .student-lobby {
 
 .lobby-week-day[data-today] {
   color: var(--color-primary);
+  /* Fix pass 13 (r14 F5): the label keeps 4 px clear of the ring's outline (outline 2 + offset 2). */
+  gap: 10px;
 }
 
 .lobby-week-day[data-today] .lobby-week-mark {
@@ -1265,7 +1267,7 @@ html[data-lite] .lobby-stage .module-story-world[data-still='knight'] .module-st
 html[data-lite]:not([data-theme=dark]) .lobby-stage .module-story-world[data-still='knight'] .module-story-illustration {
   background: var(--color-primary-soft);
 }
-html[data-lite]:not([data-theme=dark]) .lobby-stage .module-story-world[data-still='knight'] .module-story-illustration > img:not(.module-story-backdrop) {
+html[data-lite] .lobby-stage .module-story-world[data-still='knight'] .module-story-illustration > img:not(.module-story-backdrop) {
   top: 16px;
   height: calc(100% - 32px);
   border: 4px solid var(--map-sand);

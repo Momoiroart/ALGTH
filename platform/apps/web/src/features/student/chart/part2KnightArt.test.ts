@@ -135,3 +135,12 @@ describe('fix pass 11: lobby and map sheets on semantic tokens', () => {
     });
   }
 });
+
+// Fix pass 13 (Impeccable B r14 P2): the dev-blog link words come from the i18n files, not the component.
+describe('fix pass 13: dev-blog words through i18n', () => {
+  it('StudentLobby has no hard-coded dev-blog text', () => {
+    const lobby = readFileSync(fileURLToPath(new URL('../StudentLobby.tsx', import.meta.url)), 'utf8');
+    // Only words inside string literals count (a code comment may name the link).
+    expect(lobby).not.toMatch(/['"`][^'"`\n]*(Dev blog|บันทึกงาน)/);
+  });
+});
