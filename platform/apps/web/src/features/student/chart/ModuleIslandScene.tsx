@@ -55,15 +55,15 @@ export function ModuleIslandScene({ lessons, art, title, t, activeSlug, posterOn
   useEffect(() => { runtime.current?.setPaused(paused); }, [paused, ready]);
   // A Knight still is drawn whole (Part 2 fix 1): the square picture sits on a soft, blurred copy of itself, so the
   // stage's other width reads as the same night and no edge of the lantern is cut away.
-  return <div className="module-story-world" data-mode={fallback ? 'fallback' : '3d'} data-ready={ready} data-still={knightStill ? 'knight' : posterOnly && art ? 'place' : undefined} role="group" aria-label={title}>
+  return <div className="module-story-world" data-mode={fallback ? 'fallback' : '3d'} data-ready={ready} data-paused={paused || undefined} data-still={knightStill ? 'knight' : posterOnly && art ? 'place' : undefined} role="group" aria-label={title}>
     {!fallback && <div ref={host} className="module-story-canvas" aria-hidden="true" {...drag}/>}
     {(!ready || fallback) && <div className="module-story-illustration" aria-hidden="true">
       {art && knightStill && <img className="module-story-backdrop" src={art} alt="" width={1024} height={1024}/>}
       {art ? <img src={art} alt="" width={1200} height={900} fetchPriority="high"/> : <Compass size={100} strokeWidth={1}/>}
     </div>}
     {overlay}
-    {ready && !fallback && <div className="module-story-tools">
-      <VoyageCameraControls runtime={runtime} t={t}/>
+    {!prefs.lite && !prefs.reducedMotion && <div className="module-story-tools">
+      {ready && !fallback && <VoyageCameraControls runtime={runtime} t={t}/>}
       <button type="button" className="module-story-pause" onClick={() => setPaused(value => !value)} aria-pressed={paused}>
         {paused ? <Play size={16} aria-hidden="true"/> : <Pause size={16} aria-hidden="true"/>}{paused ? t.chartPlay : t.chartPause}
       </button>

@@ -170,11 +170,11 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
       return { x: point.x, y: Math.max(headroom, box.height ? point.y - (island * .45 / box.height) * 100 : point.y - 12) };
     }
     const anchor = anchors.find(each => each.id === unit.id);
-    if (!anchor) return undefined;
+    if (!anchor) return flat[index] ?? { x: 50, y: 50 };
     const cx = anchor.cx ?? anchor.x, cy = anchor.cy ?? anchor.y;
     // A still picture's drawn tower starts a little inside its square: the plaque's tail comes down onto it (fix pass 2).
     const top = Math.max(4, 2 * cy - (anchor.y - 3) + (unit.still ? (anchor.y - 3 - cy) * 2 * .07 : 0));
-    if (cx < 2 || cx > 98 || top > 96) return undefined;
+    if (!Number.isFinite(cx) || !Number.isFinite(top)) return flat[index] ?? { x: 50, y: 50 };
     return { x: cx, y: Math.max(headroom, top) };
   };
   // Pong stands on its own course's island, under the sign: with six islands close together, a spot part-way along the
@@ -269,10 +269,15 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
     }
     // Fix pass 14 (r15 item 10): a course sign steps down clear of the column letters it would cover (768: C/D).
     node.querySelectorAll<HTMLElement>('.kit-map-stop').forEach(sign => {
-      sign.style.marginTop = '';
+      sign.style.marginTop = ''; sign.style.marginLeft = '';
       const r = sign.getBoundingClientRect();
       const low = [...node.querySelectorAll('.sea-map-columns span, .sea-map-rows span')].map(each => each.getBoundingClientRect()).filter(label => meets(r, label)).reduce((m, label) => Math.max(m, label.bottom), 0);
-      if (low) sign.style.marginTop = `${Math.ceil(low + 4 - r.top)}px`;
+      const gridShift = low ? Math.ceil(low + 4 - r.top) : 0;
+      const shiftedTop = r.top + gridShift, shiftedBottom = r.bottom + gridShift;
+      const dx = r.left < frame.left + 8 ? frame.left + 8 - r.left : r.right > frame.right - 8 ? frame.right - 8 - r.right : 0;
+      const dy = shiftedTop < frame.top + 8 ? frame.top + 8 - shiftedTop : shiftedBottom > frame.bottom - 8 ? frame.bottom - 8 - shiftedBottom : 0;
+      if (dx) sign.style.marginLeft = `${dx}px`;
+      if (gridShift || dy) sign.style.marginTop = `${gridShift + dy}px`;
     });
   });
   const stageBody = <div className="course-sea-stage" ref={stage} data-mode={fallback ? 'flat' : '3d'} data-ready={ready || undefined} data-chart={!moduleMap || undefined}>

@@ -355,7 +355,7 @@ html[data-motion="calm"] .student-home > .student-lobby {
 .lobby-stage .module-story-world[data-still='place'] .module-story-illustration {
   display: grid;
   place-items: center;
-  background: linear-gradient(180deg, var(--color-surface) 0%, var(--island-desert-soft) 100%);
+  background: linear-gradient(180deg, var(--color-surface) 0%, var(--color-primary-soft) 100%);
 }
 /* Owner finding 5 (1 Dec): a lobby still (HKICO place or Knight waypoint) breathes with a slow float so the stage is not a
    frozen picture. Reduced motion, calm and Lite hold it still. */
@@ -363,6 +363,26 @@ html[data-motion="calm"] .student-home > .student-lobby {
   animation: lobby-still-float 6s ease-in-out infinite alternate;
 }
 @keyframes lobby-still-float { from { translate: 0 3px; } to { translate: 0 -5px; } }
+/* Owner R7: ambient life applies to every lobby scene, including Luau, not only named still variants. */
+.lobby-stage .module-story-world .module-story-illustration > img:not(.module-story-backdrop) { animation:lobby-still-float 6s ease-in-out infinite alternate; }
+.lobby-stage .module-story-world .module-story-canvas { animation:lobby-scene-breathe 9s ease-in-out infinite alternate; }
+.lobby-stage .module-story-world .voyage-friend-icon { animation:lobby-friend-breathe 3.8s ease-in-out infinite alternate; }
+@keyframes lobby-scene-breathe { from { transform:translateY(0); } to { transform:translateY(-3px); } }
+@keyframes lobby-friend-breathe { from { transform:translateY(0) scale(1); } to { transform:translateY(-2px) scale(1.025); } }
+.lobby-stage .module-story-world[data-paused] .module-story-illustration > img,
+.lobby-stage .module-story-world[data-paused] .module-story-canvas,
+.lobby-stage .module-story-world[data-paused] .voyage-friend-icon { animation-play-state:paused; }
+@media (prefers-reduced-motion: reduce) {
+  .lobby-stage .module-story-world .module-story-illustration > img,
+  .lobby-stage .module-story-world .module-story-canvas,
+  .lobby-stage .module-story-world .voyage-friend-icon { animation:none!important; transform:none!important; translate:none!important; }
+}
+:root[data-motion=calm] .lobby-stage .module-story-world .module-story-illustration > img,
+:root[data-motion=calm] .lobby-stage .module-story-world .module-story-canvas,
+:root[data-motion=calm] .lobby-stage .module-story-world .voyage-friend-icon,
+html[data-lite] .lobby-stage .module-story-world .module-story-illustration > img,
+html[data-lite] .lobby-stage .module-story-world .module-story-canvas,
+html[data-lite] .lobby-stage .module-story-world .voyage-friend-icon { animation:none!important; transform:none!important; translate:none!important; }
 @media (prefers-reduced-motion: reduce) {
   .lobby-stage .module-story-world[data-still] .module-story-illustration > img { animation: none; translate: none; }
 }

@@ -233,7 +233,9 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
       islands.children.forEach(group => {
         if (!group.visible) return;
         const bounds = new THREE.Box3().setFromObject(group);
-        if (bounds.isEmpty()) return;
+        // Owner R7: a low-detail destination still occupies an island berth. Empty groups must participate in camera fit.
+        const logical = new THREE.Box3().setFromCenterAndSize(group.getWorldPosition(new THREE.Vector3()), new THREE.Vector3(6, 6, 6));
+        bounds.union(logical);
         for (const x of [bounds.min.x, bounds.max.x]) for (const y of [bounds.min.y, bounds.max.y]) for (const z of [bounds.min.z, bounds.max.z]) {
           framed.expandByPoint(new THREE.Vector3(x, y, z).applyQuaternion(inverse));
         }

@@ -32,8 +32,8 @@ export function RepeatCountControl({ value, onChange, label, decreaseLabel, incr
     // Native button activation handles Space/Enter; never let stage shortcuts consume these keys.
     else if (event.key === ' ' || event.key === 'Enter') event.stopPropagation();
   }}>
-    <button type="button" aria-label={decreaseLabel} disabled={disabled} aria-disabled={value <= 1 || undefined} onClick={() => change(value - 1)}>{decreaseIcon ?? fallback('minus')}</button>
+    <button type="button" className="kit-repeat-count-button" aria-label={decreaseLabel} disabled={disabled} aria-disabled={value <= 1 || undefined} onClick={() => change(value - 1)}>{decreaseIcon ?? fallback('minus')}</button>
     <output aria-live="polite" aria-atomic="true" aria-label={`${label}: ${value}`}>{value}</output>
-    <button type="button" aria-label={increaseLabel} disabled={disabled} aria-disabled={value >= 12 || undefined} onClick={() => change(value + 1)}>{increaseIcon ?? fallback('plus')}</button>
+    <button type="button" className="kit-repeat-count-button" aria-label={increaseLabel} disabled={disabled} aria-disabled={value >= 12 || undefined} onClick={() => change(value + 1)}>{increaseIcon ?? fallback('plus')}</button>
   </div>;
 }
