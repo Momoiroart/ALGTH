@@ -9,7 +9,23 @@
 
 .ck-stage-wrap { display: flex; flex-direction: column; width: 100%; min-width: 0; }
 .ck-dock-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
-.ck-repeat-edits { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; max-width: 100%; }
+/* QA 1 Dec: one repeat editor per block used to wrap into new rows, so 5-8 blocks pushed Play and Clear below a phone's
+   first screen. The editors keep one row that scrolls on its own (a visible thin bar), so the dock height never grows. */
+.ck-repeat-edits { display: flex; flex-wrap: nowrap; justify-content: safe center; gap: 8px; width: 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--color-input-border) transparent; padding-bottom: 4px; }
+.ck-repeat-edits > label { flex: none; flex-wrap: nowrap; white-space: nowrap; }
+.ck-repeat-icon { display: none; }
+/* QA 1 Dec, measured at 390x844 on Dragon Tower with 5-8 repeat blocks: the dock was 297 px (count 48 + editors 52 +
+   keys 116 + keyboard hint 42), leaving the board 58 px. On a phone width the keyboard hint goes (touch phones hide it
+   already), and once repeat blocks exist the count box sits beside the editors' row as an icon + number; its words stay
+   for screen readers. */
+@media (max-width: 640px) {
+  .ck-keys { display: none; }
+  .ck-dock-wrap:has(> .ck-repeat-edits) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 8px; row-gap: 6px; }
+  .ck-dock-wrap:has(> .ck-repeat-edits) > .ck-dock-row { grid-column: 1 / -1; }
+  .ck-dock-wrap:has(> .ck-repeat-edits) > .ck-repeat-edits { justify-content: flex-start; }
+  .ck-dock-wrap:has(> .ck-repeat-edits) .ck-repeat-icon { display: inline-flex; }
+  .ck-dock-wrap:has(> .ck-repeat-edits) .ck-repeat-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 .ck-dock-wrap label:has(> select) { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; color: var(--surface); font-size: var(--type-small); }
 .ck-dock-wrap select { min-width: 48px; min-height: 48px; padding-inline: 8px; border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); font: inherit; }
 .ck-keys { margin: 0; text-align: center; color: var(--surface); opacity: 0.8; font-size: var(--type-small); line-height: 1.5; }
@@ -36,6 +52,8 @@
 .ck-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
 .ck-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px; border: 2px solid var(--color-primary); border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-primary); font: inherit; font-weight: 800; cursor: pointer; touch-action: manipulation; }
 .ck-btn[data-main] { background: var(--color-primary); color: var(--color-on-primary); }
+/* Dark theme: the learner's primary on the dark surface fell under AA for Reset (QA 1 Dec); words use the body ink pair. */
+:root[data-theme=dark] .ck-btn:not([data-main]) { color: var(--color-ink); border-color: var(--trail-now-edge); }
 /* After a win (C3): the way on is a card over the board, where the child is already looking; the win title wraps by
    words only (text-wrap: balance split Thai mid-word, 'ป๋อ / งไปถึง', C3 self-check 375 TH). The win card sits over the board (GameZone overlay); the dock below keeps its buttons. */
 .ck-after { display: grid; justify-items: center; gap: 14px; width: min(440px, 100%); padding: 20px 22px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--e3); text-align: center; }

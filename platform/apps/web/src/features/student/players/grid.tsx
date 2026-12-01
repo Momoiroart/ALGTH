@@ -6,7 +6,7 @@
 // there. Stars are the game's own.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Flame, RotateCcw, Sprout, Zap } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Flame, Repeat, RotateCcw, Sprout, Zap } from 'lucide-react';
 import { FaceCard, GameZone, GridBoard, MoveDock, Pong, ProgramControls, ProgramStrip, TaskTrail } from '@algorithmics/ui';
 import type { GridCell, MoveKey, SpriteClip, TrailStop } from '@algorithmics/ui';
 import { cue, isCalm, loadMotion } from '@algorithmics/course-sdk';
@@ -699,7 +699,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
         const key = typeof item === 'string' ? item : item.tap;
         const action = key === 'torch' ? (locale === 'th' ? 'คบเพลิง' : 'Torch') : t.keys[key] ?? key;
         return { id: `${i}-${key}`, key, label: typeof item === 'string' ? action : `${locale === 'th' ? 'ทำซ้ำ' : 'Repeat'} ${item.times} × ${action}` };
-      })} active={active} failed={failed} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} onRemove={remove} controls={false} />} dock={<div className="ck-dock-wrap">{supportsRepeat && <label>{locale === 'th' ? 'จำนวนครั้งก่อนเลือกคำสั่ง' : 'Repeat count for the next action'}{' '}<select value={repeatCount} disabled={playing || state.won} onChange={event => setRepeatCount(Number(event.target.value))}>{Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}</select></label>}{supportsRepeat && queue.some(item => typeof item !== 'string') && <div className="ck-repeat-edits">{queue.map((item, index) => typeof item !== 'string' && <label key={index}>{locale === 'th' ? `ทำซ้ำบล็อก ${index + 1}` : `Repeat block ${index + 1}`}{' '}<select value={item.times} disabled={playing || state.won} onChange={event => {
+      })} active={active} failed={failed} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} onRemove={remove} controls={false} />} dock={<div className="ck-dock-wrap">{supportsRepeat && <label className="ck-repeat-count"><span className="ck-repeat-icon">{icon(Repeat)}</span><span className="ck-repeat-word">{locale === 'th' ? 'จำนวนครั้งก่อนเลือกคำสั่ง' : 'Repeat count for the next action'}</span>{' '}<select value={repeatCount} disabled={playing || state.won} onChange={event => setRepeatCount(Number(event.target.value))}>{Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}</select></label>}{supportsRepeat && queue.some(item => typeof item !== 'string') && <div className="ck-repeat-edits">{queue.map((item, index) => typeof item !== 'string' && <label key={index}>{locale === 'th' ? `ทำซ้ำบล็อก ${index + 1}` : `Repeat block ${index + 1}`}{' '}<select value={item.times} disabled={playing || state.won} onChange={event => {
         const times = Number(event.target.value);
         const next = queue.map((entry, i) => i === index ? (times === 1 ? item.tap : { ...item, times }) : entry);
         setQueue(next); setFailed(-1); persist(draft.complete, next, attempts);
