@@ -142,9 +142,13 @@ export function WorksheetPlayer({ slug, locale = 'th', initialCode, initialAttem
         <ol className="theater-beats" aria-label={th ? 'จังหวะที่เล่นแล้ว' : 'Executed beats'}>{Array.from({ length: Math.max(3, beat + 1) }, (_, i) => <li key={i} data-done={i <= beat || undefined}>{i + 1}</li>)}</ol>
       </div>
     </GameZone>
-    <p role="status" className="theater-state">{live}</p>
+    {/* R7 G13: help, not a debug readout. A wrong try announces Pong's hint and a short Try again; a right try says so.
+        The beat and position numbers stay only in the stage's data attributes for tests. */}
+    <p aria-hidden="true" className="theater-state">{status === 'wrong'
+      ? `${step.hint[locale]} ${th ? 'ลองอีกครั้งนะ' : 'Try again.'}`
+      : status === 'correct' ? (th ? 'ถูกต้อง! แสดงสำเร็จ' : 'Correct! Performed.') : ''}</p>
     {saveFailed && <p role="alert">{copy.saveFailed}</p>}
     {finished && <p data-stage-finished>{th ? 'แสดงสำเร็จแล้ว!' : 'Performance complete!'}</p>}
-    <FaceCard face={<img src={status === 'correct' ? pongHappy : status === 'wrong' ? pongOops : pongIdle} alt=""/>} name={th ? 'ป๋อง' : 'Pong'} line={status === 'wrong' ? step.hint[locale] : status === 'correct' ? th ? 'เยี่ยมเลย! ดูผลบนเวทีได้เลย' : 'Well done! Look at your stage result.' : step.prompt[locale]}/>
+    <FaceCard face={<img src={status === 'correct' ? pongHappy : status === 'wrong' ? pongOops : pongIdle} alt=""/>} name={th ? 'ป๋อง' : 'Pong'} mood={status === 'wrong' ? 'wrong' : status === 'correct' ? 'right' : 'idle'} lineKey={status === 'wrong' ? attempts : status} line={status === 'wrong' ? `${step.hint[locale]} ${th ? 'ลองอีกครั้งนะ' : 'Try again.'}` : status === 'correct' ? th ? 'เยี่ยมเลย! ดูผลบนเวทีได้เลย' : 'Well done! Look at your stage result.' : step.prompt[locale]}/>
   </section>;
 }

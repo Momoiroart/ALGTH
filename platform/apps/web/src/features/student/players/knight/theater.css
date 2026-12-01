@@ -13,7 +13,8 @@
 .theater button svg { width:24px; height:24px; }
 /* Owner R7: app.css provides the shared keyboard focus ring. */
 .theater .kit-repeat-count output { color:var(--surface); }
-.theater-state { color:var(--color-ink); }
+.theater-state { color:var(--color-ink); margin:8px 0 0; font:700 var(--type-body)/1.6 var(--font-body); }
+.theater-state:empty { margin:0; }
 .theater-demo { position:absolute; top:4px; left:4px; z-index:2; display:flex; flex-wrap:wrap; align-items:center; gap:8px; max-width:calc(100% - 8px); padding:8px; background:var(--color-surface); color:var(--color-ink); border:1px solid var(--color-input-border); border-radius:var(--radius-control); }
 .theater-demo svg { width:24px; height:24px; flex:none; }
 .theater-floor[data-demo] .theater-wings { padding-top:64px; }
