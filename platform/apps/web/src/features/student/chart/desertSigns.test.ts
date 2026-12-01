@@ -158,14 +158,18 @@ describe('the all-courses map signs (CourseChart on the kit map)', () => {
     const left = (sign: FakeNode) => parseFloat((sign as unknown as { style: Record<string, string> }).style.left);
     expect(byClass(container, 'kit-map-stop').map(left).map(x => +x.toFixed(2))).toEqual([29 + .3 * 14, 35 + .3 * 14, 23 - .3 * 14, 27].map(x => +x.toFixed(2)));
   });
-  it('shows the sea in 2D on a phone: no 3D scene, each course its own island picture and sign', async () => {
+  it('shows a phone a vertical course list: no 3D scene and no overlapping map pins', async () => {
     stageBox = { clientWidth: 343, clientHeight: 525 };
     anchorsFor = close;
     await show('en'); await settle();
     expect(mounts).toHaveLength(0);
-    expect(byClass(container, 'course-sea-stage')[0]!.attributes['data-mode']).toBe('flat');
-    expect(byClass(container, 'course-sea-island')).toHaveLength(4);
-    expect(byClass(container, 'kit-map-stop').map(sign => sign.attributes['data-stop'])).toEqual(['c-py', 'c-bl', 'c-sc', 'c-posn']);
+    // Phase 1 (1 Dec gate, 320 and 375 px): eight pins piled up on a narrow chart, so a phone lists one course per row.
+    const list = byClass(container, 'course-sea-list');
+    expect(list).toHaveLength(1);
+    expect(byClass(container, 'course-sea-stage')).toHaveLength(0);
+    expect(byClass(container, 'kit-map-stop')).toHaveLength(0);
+    expect(list[0]!.textContent).toContain(courses.find(course => course.id === 'c-py')!.title.en);
+    expect(list[0]!.textContent).toContain(courses.find(course => course.id === 'c-posn')!.title.en);
     // A tablet keeps the 3D sea.
     stageBox = { clientWidth: 546, clientHeight: 540 };
     await act(async () => root.unmount()); root = createRoot(container as unknown as HTMLElement);

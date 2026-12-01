@@ -5,7 +5,7 @@
 // link to its modules. Set sail sails the boat (Pong rides off for an HKICO course) and opens the course's module map on
 // arrival. Lite, calm motion and a scene that fails keep the same map in 2D: each course's own island picture on calm
 // water, the dotted trail and Pong's "you are here". No list. Presentation only: never access, progress or grading.
-import { useLayoutEffect, useMemo, useState } from 'react';
+import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { useBox, useChartScene } from './useChartScene';
 import { ArrowLeft, ArrowRight, Check, Hand, Lock, Orbit, Pause, Play } from 'lucide-react';
 import { Link as MapLink, useNavigate } from 'react-router';
@@ -115,7 +115,14 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
   const [stage, box] = useBox<HTMLDivElement>();
   // A phone (a stage under 500 px wide) shows the sea in 2D: there the 3D sea stood six courses' islands small in the
   // middle, their signs on long posts and pins (MAP round 2); the 2D map gives each course its own row and picture.
-  const narrow = box.outerWidth > 0 && box.outerWidth < 500;
+  const [viewportNarrow, setViewportNarrow] = useState(() => typeof window !== 'undefined' && window.innerWidth < 500);
+  useEffect(() => {
+    if (typeof window.matchMedia !== 'function') return;
+    const query = window.matchMedia('(max-width: 499px)');
+    const read = () => setViewportNarrow(query.matches);
+    read(); query.addEventListener('change', read); return () => query.removeEventListener('change', read);
+  }, []);
+  const narrow = viewportNarrow || (box.outerWidth > 0 && box.outerWidth < 500);
   const [circled, setCircled] = useState('');
   const [cameraMode, setCameraMode] = useState<'pan' | 'rotate'>('pan');
   const navigate = useNavigate();
@@ -330,7 +337,7 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
 
   </div>;
 
-  if (narrow && !moduleMap) return <div className="course-sea course-sea-list" data-single={single || undefined}>
+  if (narrow && !moduleMap) return <div className="course-sea course-sea-list" data-single={single || undefined} ref={stage}>
     <h2>{t.chooseCourse}</h2><p>{t.seaMapHint}</p>
     <ol>{units.map((unit, index) => <li key={unit.id}><MapLink to={destination(unit.id)}>
       {picture(unit, 64)}<span><strong>{index + 1}. {titleOf(unit.id)}</strong><small>{t.doneOf(unit.done, unit.total)}</small></span><ArrowRight aria-hidden="true"/>
