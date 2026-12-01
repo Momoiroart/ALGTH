@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-20T15:03:42Z",
+  "generatedAt": "2026-12-02T00:00:00Z",
   "title": "Design System: Algorithmics Thailand Lantern Isles",
   "extensions": {
     "colorMeta": {
@@ -640,7 +640,7 @@
       "refersTo": "button-primary",
       "description": "Primary action button with chunky 14px radius and tactile press feedback.",
       "html": "<button class=\"ds-btn-primary\"><svg class=\"ds-btn-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polygon points=\"5 3 19 12 5 21 5 3\"/></svg>RUN CODE</button>",
-      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 10px 18px; border-radius: 14px; background: #663bc4; color: #ffffff; font-family: Nunito, Sarabun, sans-serif; font-size: 15px; font-weight: 800; border: none; cursor: pointer; transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, box-shadow 150ms ease; box-shadow: 0 2px 6px rgba(102, 59, 196, 0.25); } .ds-btn-primary:hover { background: #552eb0; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(102, 59, 196, 0.35); } .ds-btn-primary:active { transform: scale(0.98); background: #482499; } .ds-btn-primary:focus-visible { outline: 3px solid #1b2440; outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; } .ds-btn-icon { width: 16px; height: 16px; }"
+      "css": ".ds-btn-primary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 18px; border-radius: 14px; background: #663bc4; color: #ffffff; font-family: Nunito, Sarabun, sans-serif; font-size: 15px; font-weight: 800; border: none; cursor: pointer; transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), background-color 150ms ease, box-shadow 150ms ease; box-shadow: 0 2px 6px rgba(102, 59, 196, 0.25); } .ds-btn-primary:hover { background: #552eb0; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(102, 59, 196, 0.35); } .ds-btn-primary:active { transform: scale(0.98); background: #482499; } .ds-btn-primary:focus-visible { outline: 3px solid #1b2440; outline-offset: 2px; } .ds-btn-primary:disabled { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; } .ds-btn-icon { width: 16px; height: 16px; }"
     },
     {
       "name": "Soft Step Button",
@@ -648,7 +648,7 @@
       "refersTo": "button-soft",
       "description": "Secondary soft button for stepper actions, code traces, and navigational steps.",
       "html": "<button class=\"ds-btn-soft\"><svg class=\"ds-btn-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><polyline points=\"9 18 15 12 9 6\"/></svg>STEP FORWARD</button>",
-      "css": ".ds-btn-soft { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; padding: 8px 16px; border-radius: 14px; background: #eee7fb; color: #663bc4; font-family: Nunito, Sarabun, sans-serif; font-size: 14px; font-weight: 800; border: 1px solid transparent; cursor: pointer; transition: all 120ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-soft:hover { border-color: #663bc4; background: #e3d7fa; } .ds-btn-soft:active { background: #ffffff; transform: scale(0.98); } .ds-btn-soft:focus-visible { outline: 3px solid #1b2440; outline-offset: 2px; } .ds-btn-soft:disabled { opacity: 0.5; cursor: not-allowed; } .ds-btn-icon { width: 16px; height: 16px; }"
+      "css": ".ds-btn-soft { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 8px 16px; border-radius: 14px; background: #eee7fb; color: #663bc4; font-family: Nunito, Sarabun, sans-serif; font-size: 14px; font-weight: 800; border: 1px solid transparent; cursor: pointer; transition: all 120ms cubic-bezier(0.16, 1, 0.3, 1); } .ds-btn-soft:hover { border-color: #663bc4; background: #e3d7fa; } .ds-btn-soft:active { background: #ffffff; transform: scale(0.98); } .ds-btn-soft:focus-visible { outline: 3px solid #1b2440; outline-offset: 2px; } .ds-btn-soft:disabled { opacity: 0.5; cursor: not-allowed; } .ds-btn-icon { width: 16px; height: 16px; }"
     },
     {
       "name": "Island Lesson Card",
@@ -656,7 +656,7 @@
       "refersTo": "card-island",
       "description": "Tactile lesson journey card featuring warm surface elevation and inset white highlight.",
       "html": "<article class=\"ds-card-island\"><div class=\"ds-card-header\"><span class=\"ds-chip-meadow\">MEADOW • STEP 03</span><span class=\"ds-badge-xp\">+50 XP</span></div><h3 class=\"ds-card-title\">Looping with Forest Sprites</h3><p class=\"ds-card-desc\">Learn how to collect golden fireflies using a simple count loop in Python.</p><div class=\"ds-card-footer\"><button class=\"ds-btn-soft\">START CHALLENGE</button></div></article>",
-      "css": ".ds-card-island { display: flex; flex-direction: column; gap: 12px; background: #ffffff; border: 1px solid #cbbfae; border-radius: 20px; padding: 20px; box-shadow: 0 4px 12px -2px rgba(27, 36, 64, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.53); font-family: Nunito, Sarabun, sans-serif; transition: transform 0.2s ease, box-shadow 0.2s ease; } .ds-card-island:hover { transform: translateY(-4px); box-shadow: 0 12px 24px -4px rgba(35, 20, 56, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.6); } .ds-card-header { display: flex; justify-content: space-between; align-items: center; } .ds-chip-meadow { font-size: 12px; font-weight: 800; color: #0f766e; background: #e0faf7; padding: 3px 8px; border-radius: 999px; } .ds-badge-xp { font-size: 12px; font-weight: 800; color: #8a5a12; background: #fcf0d4; padding: 3px 8px; border-radius: 999px; } .ds-card-title { margin: 0; font-size: 18px; font-weight: 700; color: #1b2440; line-height: 1.35; } .ds-card-desc { margin: 0; font-size: 14px; color: #5b6275; line-height: 1.6; } .ds-card-footer { margin-top: 8px; display: flex; justify-content: flex-end; }"
+      "css": ".ds-card-island { display: flex; flex-direction: column; gap: 12px; background: #ffffff; border: 1px solid #cbbfae; border-radius: 20px; padding: 20px; box-shadow: 0 4px 12px -2px rgba(27, 36, 64, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.53); font-family: Nunito, Sarabun, sans-serif; transition: transform 0.2s ease, box-shadow 0.2s ease; } .ds-card-island:hover { transform: translateY(-4px); box-shadow: 0 12px 24px -4px rgba(35, 20, 56, 0.15), inset 0 1px 0 rgba(255, 255, 255, 0.6); } .ds-card-header { display: flex; justify-content: space-between; align-items: center; } .ds-chip-meadow { font-size: 12px; font-weight: 800; color: #0f766e; background: #e0faf7; padding: 3px 8px; border-radius: 999px; } .ds-badge-xp { font-size: 12px; font-weight: 800; color: #8a5a12; background: #fcf0d4; padding: 3px 8px; border-radius: 999px; } .ds-card-title { margin: 0; font-size: 18px; font-weight: 700; color: #1b2440; line-height: 1.5; } .ds-card-desc { margin: 0; font-size: 14px; color: #5b6275; line-height: 1.6; } .ds-card-footer { margin-top: 8px; display: flex; justify-content: flex-end; }"
     },
     {
       "name": "Tactile Input Field",
@@ -664,7 +664,7 @@
       "refersTo": "input-field",
       "description": "Standard form text input with Earth Clay border and high-contrast 3px focus ring.",
       "html": "<div class=\"ds-input-group\"><label class=\"ds-input-label\">STUDENT USERNAME</label><div class=\"ds-input-wrapper\"><input type=\"text\" class=\"ds-input-field\" placeholder=\"e.g. alex_lantern\" value=\"\"/><svg class=\"ds-input-icon\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2\"/><circle cx=\"12\" cy=\"7\" r=\"4\"/></svg></div><span class=\"ds-input-helper\">Use the username provided by your school teacher.</span></div>",
-      "css": ".ds-input-group { display: flex; flex-direction: column; gap: 6px; font-family: Nunito, Sarabun, sans-serif; } .ds-input-label { font-size: 13px; font-weight: 700; color: #1b2440; letter-spacing: 0.02em; } .ds-input-wrapper { position: relative; display: flex; align-items: center; } .ds-input-field { width: 100%; min-height: 48px; padding: 11px 40px 11px 14px; border-radius: 14px; background: #ffffff; border: 1px solid #8c8576; color: #1b2440; font-family: inherit; font-size: 15px; box-sizing: border-box; transition: border-color 0.15s ease, box-shadow 0.15s ease; } .ds-input-field:focus { outline: none; border-color: #1b2440; box-shadow: 0 0 0 2px #ffffff, 0 0 0 5px #1b2440; } .ds-input-field::placeholder { color: #8c8576; } .ds-input-icon { position: absolute; right: 12px; width: 18px; height: 18px; color: #5b6275; pointer-events: none; } .ds-input-helper { font-size: 12px; color: #5b6275; line-height: 1.4; }"
+      "css": ".ds-input-group { display: flex; flex-direction: column; gap: 6px; font-family: Nunito, Sarabun, sans-serif; } .ds-input-label { font-size: 13px; font-weight: 700; color: #1b2440; letter-spacing: 0.02em; } .ds-input-wrapper { position: relative; display: flex; align-items: center; } .ds-input-field { width: 100%; min-height: 48px; padding: 11px 40px 11px 14px; border-radius: 14px; background: #ffffff; border: 1px solid #8c8576; color: #1b2440; font-family: inherit; font-size: 15px; box-sizing: border-box; transition: border-color 0.15s ease, box-shadow 0.15s ease; } .ds-input-field:focus { outline: none; border-color: #1b2440; box-shadow: 0 0 0 2px #ffffff, 0 0 0 5px #1b2440; } .ds-input-field::placeholder { color: #8c8576; } .ds-input-icon { position: absolute; right: 12px; width: 18px; height: 18px; color: #5b6275; pointer-events: none; } .ds-input-helper { font-size: 12px; color: #5b6275; line-height: 1.5; }"
     },
     {
       "name": "Status Pill Chip",
@@ -688,7 +688,7 @@
       "refersTo": "topbar-stepper",
       "description": "Responsive top bar stepper spanning lesson nodes with bilingual language toggle.",
       "html": "<header class=\"ds-stepper-bar\"><div class=\"ds-stepper-left\"><button class=\"ds-stepper-back\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\"><polyline points=\"15 18 9 12 15 6\"/></svg></button><span class=\"ds-island-tag\">HKICO L3 • Loop Matrix</span></div><div class=\"ds-stepper-track\"><div class=\"ds-step-node ds-step-done\"><svg width=\"14\" height=\"14\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3\"><polyline points=\"20 6 9 17 4 12\"/></svg></div><div class=\"ds-step-line ds-line-done\"></div><div class=\"ds-step-node ds-step-active\">2</div><div class=\"ds-step-line\"></div><div class=\"ds-step-node ds-step-locked\"><svg width=\"12\" height=\"12\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\"><rect x=\"3\" y=\"11\" width=\"18\" height=\"11\" rx=\"2\" ry=\"2\"/><path d=\"M7 11V7a5 5 0 0 1 10 0v4\"/></svg></div></div><div class=\"ds-stepper-right\"><button class=\"ds-lang-toggle\">TH / EN</button></div></header>",
-      "css": ".ds-stepper-bar { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 16px; background: #ffffff; border-bottom: 1px solid #cbbfae; border-radius: 16px; font-family: Nunito, Sarabun, sans-serif; box-shadow: 0 2px 6px rgba(27, 36, 64, 0.06); } .ds-stepper-left { display: flex; align-items: center; gap: 8px; } .ds-stepper-back { display: flex; align-items: center; justify-content: center; width: 36px; height: 36px; border-radius: 10px; border: 1px solid #cbbfae; background: #fbf8f3; color: #1b2440; cursor: pointer; } .ds-island-tag { font-size: 14px; font-weight: 800; color: #1b2440; } .ds-stepper-track { display: flex; align-items: center; gap: 6px; } .ds-step-node { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; font-size: 13px; font-weight: 800; } .ds-step-done { background: #dcfce7; color: #166534; } .ds-step-active { background: #663bc4; color: #ffffff; box-shadow: 0 0 0 3px #eee7fb; } .ds-step-locked { background: #f1f5f9; color: #8c8576; } .ds-step-line { width: 20px; height: 3px; background: #e2e8f0; border-radius: 2px; } .ds-line-done { background: #22c55e; } .ds-stepper-right { display: flex; align-items: center; } .ds-lang-toggle { min-height: 32px; padding: 4px 10px; border-radius: 8px; border: 1px solid #cbbfae; background: #fbf8f3; font-size: 12px; font-weight: 700; color: #1b2440; cursor: pointer; }"
+      "css": ".ds-stepper-bar { display: flex; align-items: center; justify-content: space-between; height: 56px; padding: 0 16px; background: #ffffff; border-bottom: 1px solid #cbbfae; border-radius: 16px; font-family: Nunito, Sarabun, sans-serif; box-shadow: 0 2px 6px rgba(27, 36, 64, 0.06); } .ds-stepper-left { display: flex; align-items: center; gap: 8px; } .ds-stepper-back { display: flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 10px; border: 1px solid #cbbfae; background: #fbf8f3; color: #1b2440; cursor: pointer; } .ds-island-tag { font-size: 14px; font-weight: 800; color: #1b2440; } .ds-stepper-track { display: flex; align-items: center; gap: 6px; } .ds-step-node { display: flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; font-size: 13px; font-weight: 800; } .ds-step-done { background: #dcfce7; color: #166534; } .ds-step-active { background: #663bc4; color: #ffffff; box-shadow: 0 0 0 3px #eee7fb; } .ds-step-locked { background: #f1f5f9; color: #8c8576; } .ds-step-line { width: 20px; height: 3px; background: #e2e8f0; border-radius: 2px; } .ds-line-done { background: #22c55e; } .ds-stepper-right { display: flex; align-items: center; } .ds-lang-toggle { min-height: 48px; padding: 4px 10px; border-radius: 8px; border: 1px solid #cbbfae; background: #fbf8f3; font-size: 12px; font-weight: 700; color: #1b2440; cursor: pointer; }"
     }
   ],
   "narrative": {
@@ -702,6 +702,11 @@
       "Purposeful adaptive environments: vibrant archipelago for students, focused pine workspace for educators."
     ],
     "rules": [
+      {
+        "name": "Phase 0.5 Foundation — 2 December 2026",
+        "body": "Required outcomes, not runtime acceptance: Coding Knight ages 5–7, core courses Grade 5–9; cover StudentLobby, CourseChart, ModuleSea, ModuleStory, LessonJourney, GridPlayer, PlanPlayer and WorksheetPlayer. WCAG 2.2 AA at 320–1920px supplements all existing TH/EN/theme/2K/TV gates. Learner targets ≥48×48px everywhere; Thai line-height ≥1.5 (body 1.6–1.8); use i18n. Whole-island framing and eight assigned illustrated covers in the target scenario; never invent assignments. No solid-black square props; transparent alpha or themed framing required. Calm/reduced motion has zero shake/animation; Lite/static fallbacks retain task state, sprites, navigation and completion, with pause/mute controls. Registry-owned World 1–3 titles; World 3 ScratchJr Adventure / ผจญภัย ScratchJr. Future, not foundation implementation: <500px mobile adventure list, ScratchJr theater/drag blocks, hold-to-repeat, --tile ghost paths and game-feel celebrations. Preserve progress, ck-ws-2026-11-v1 and XP-once. Preserve learner amethyst and staff pine; no parent theme change. Exact-candidate tests/build/browser/axe and Owner gate remain open.",
+        "section": "layout"
+      },
       {
         "name": "The 4.6 Contrast Guard Rule",
         "body": "Any runtime theme adaptation or user-selected accent color must dynamically verify at least a 4.6:1 contrast ratio against its background. If contrast falls short, the engine automatically steps the hue toward midnight ink in light mode or pure pearl in dark mode until safe.",
@@ -719,7 +724,7 @@
       },
       {
         "name": "The Thai Tone Clearance Rule",
-        "body": "Thai typography strictly mandates a line-height of at least 1.35 for headings and 1.6 to 1.8 for body text. Negative letter-spacing (letter-spacing: -0.0Xem) is completely prohibited on Thai text to prevent vertical clipping of upper/lower tone marks (ไม้เอก, ไม้โท, สระอิ, สระอุ).",
+        "body": "Thai typography strictly mandates a line-height of at least 1.5 for Thai headings and 1.6 to 1.8 for body text. Negative letter-spacing (letter-spacing: -0.0Xem) is completely prohibited on Thai text to prevent vertical clipping of upper/lower tone marks (ไม้เอก, ไม้โท, สระอิ, สระอุ).",
         "section": "typography"
       },
       {
@@ -749,7 +754,7 @@
       },
       {
         "name": "The Touch Floor Rule",
-        "body": "All interactive tap targets (buttons, links, toggles, checkboxes) must measure at least 44×44px in bounding area, expanding to 48×48px on learner mobile interfaces.",
+        "body": "All interactive tap targets (buttons, links, toggles, checkboxes) must measure at least 44×44px in bounding area, with at least 48×48px on all learner interfaces, regardless of viewport.",
         "section": "shapes"
       },
       {
@@ -760,7 +765,7 @@
     ],
     "dos": [
       "Do anchor all light mode layouts to warm sunlit paper (#fbf8f3) with elevated pure white cards (#ffffff).",
-      "Do provide generous vertical line height (at least 1.35 for headings, 1.6–1.8 for body) and letter-spacing: normal for all Thai text to prevent tone mark truncation.",
+      "Do provide generous vertical line height (at least 1.5 for Thai headings, 1.6–1.8 for body) and letter-spacing: normal for all Thai text to prevent tone mark truncation.",
       "Do maintain a strict 44×44px minimum touch target across all interactive buttons, links, and switches, expanding to 48px on learner surfaces.",
       "Do combine ambient box-shadow (--e2) with the inset white border highlight (--card-highlight) for tactile cards.",
       "Do verify at least a 4.6:1 contrast ratio whenever dynamic accent colors are customized or shifted.",

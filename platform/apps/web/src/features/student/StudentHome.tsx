@@ -26,6 +26,7 @@ import { useStudentCopy } from './copy';
 import { useHighlights } from './highlights';
 import { useNewRewards } from './rewardMotion';
 import { StudentLobby } from './StudentLobby';
+import { knightWorldTitle } from './assets/assetRegistry';
 import { isDesertCourse } from './chart/desertPlaces';
 import { HkicoExpedition } from './expedition/HkicoExpedition';
 import './student.css';
@@ -64,7 +65,7 @@ function CourseMapView() {
   const hasReview = trapDeck(source).total > 0;
   const lessons = source.filter(lesson => lesson.moduleId === activeModule);
   const counts = countLessons(lessons);
-  const unitTitle = (id: string) => { const module = map.modules.find(item => item.id === id); return module ? module.title[auth.locale] || module.title.en : ''; };
+  const unitTitle = (id: string) => { const module = map.modules.find(item => item.id === id); return module ? knightWorldTitle(id, source.filter(lesson => lesson.moduleId === id).map(lesson => lesson.slug), t) ?? (module.title[auth.locale] || module.title.en) : ''; };
   const current = nextLesson(source);
   const friend = dockFriend(course?.slug, activeModule || current?.moduleId);
   // P2 + P10 (Owner 13 Nov GO): an HKICO course is one page, Pong's expedition; ?unit= opens that stop in place.

@@ -5,6 +5,7 @@ import type { StudentCopy } from '../../../i18n/student.en';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
 import { mapLink, type MapLesson, type MapModule } from '../courseMapModel';
 import { moduleStoryArt } from './storyArt';
+import { knightWorldTitle } from '../assets/assetRegistry';
 import { ChartChanges, chartUnits, desertSignStep, signPlace, signWidth, spreadSigns, type MapChange, type ChartView } from './model';
 import type { ChartAnchor, ChartScene } from './scene';
 import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
@@ -63,7 +64,7 @@ export function IslandChart({ modules, lessons, classId, courseId = '', courseSl
   const choose = (id: string) => { setArrived(fallback ? id : ''); setSelected(id); if (id) setMarked(id); };
   // One tap sails (Owner 20 Oct e1: too many taps from the sea map to a lesson); the circle-then-Set-sail step is gone.
   const tap = choose;
-  const titleOf = (id: string) => { const module = modules.find(each => each.id === id); return module ? module.title[locale] || module.title.en : ''; };
+  const titleOf = (id: string) => { const module = modules.find(each => each.id === id); return module ? knightWorldTitle(id, lessons.filter(lesson => lesson.moduleId === id).map(lesson => lesson.slug), t) ?? (module.title[locale] || module.title.en) : ''; };
   const chosen = modules.find(module => module.id === selected);
   // Arrival opens the island's lesson list at once, no story card between (Owner 20 Oct 21:46: fewer taps).
   const navigate = useNavigate();
@@ -98,14 +99,14 @@ export function IslandChart({ modules, lessons, classId, courseId = '', courseSl
         </div>}<VoyageCameraControls runtime={runtime} t={t} mode={cameraMode}/></div></div>}
       </div>
       {chosen && <section className="module-introduction" data-module-id={selected} data-arrived={arrived === selected} aria-live="polite">
-        <h3>{chosen.title[locale] || chosen.title.en}</h3>
+        <h3>{titleOf(chosen.id)}</h3>
         <p>{t.voyageArriving}</p>
       </section>}
     </div>
     <nav aria-label={t.unitsNav} className="module-island-choices">{units.map(unit => {
       const module = modules.find(module => module.id === unit.id)!;
       return <button className="module-island-choice" type="button" data-module-id={unit.id} key={unit.id} aria-pressed={selected === unit.id} onClick={() => choose(unit.id)}>
-        <strong>{module.title[locale] || module.title.en}</strong><small>{t.doneOf(unit.done, unit.total)}</small>
+        <strong>{titleOf(unit.id)}</strong><small>{t.doneOf(unit.done, unit.total)}</small>
       </button>;
     })}</nav>
     <p className="chart-change" role="status">{change.completed.length ? t.chartCompleted(change.completed.length) : change.opened.length ? t.chartOpened(change.opened.length) : ''}</p>

@@ -21,6 +21,7 @@ import { awardSpoken, LessonCelebration, LessonFinished, type Award } from './Le
 import { backLink, courseMapKey, finishStep, restrictedClass, useCourseMap } from './courseMap';
 import { finishScope, freshMap, isMastered, lessonLink, moduleFinish, topBarNext } from './courseMapModel';
 import { LessonBurst, ModuleBurst } from './v2/Bursts';
+import { knightWorldTitle } from './assets/assetRegistry';
 import { players, type Evidence, type PlayerModule } from './players';
 import { findRestrictedTest } from './players/restrictedTests';
 
@@ -331,7 +332,8 @@ function SavedLesson({ saved, lesson, Player, finishInResult }: { saved: SavedSt
   const [moduleClosed, setModuleClosed] = useState(false);
   const fresh = look && doneAt ? freshMap(map, doneAt) : undefined;
   const finishedModule = fresh ? moduleFinish(finishScope(fresh, picked, saved.id).lessons, saved.id) : null;
-  const moduleTitle = finishedModule && fresh?.modules.find(each => each.id === finishedModule.moduleId)?.title[auth.locale];
+  const finished = finishedModule && fresh?.modules.find(each => each.id === finishedModule.moduleId);
+  const moduleTitle = finished && (knightWorldTitle(finished.id, fresh?.lessons.filter(lesson => lesson.moduleId === finished.id).map(lesson => lesson.slug) ?? [], t) ?? finished.title[auth.locale]);
   const burst = !look || !award || !doneAt ? null
     : finishedModule && moduleTitle ? !moduleClosed && <ModuleBurst t={t} title={moduleTitle} total={finishedModule.total} stars={finishedModule.stars} next={next.kind === 'next' ? lessonLink(next.lesson.id, classId) : undefined} onClose={() => setModuleClosed(true)}/>
     // R2: POSN's player throws its own party paper on the last Right!, so only the other players keep the lesson burst.

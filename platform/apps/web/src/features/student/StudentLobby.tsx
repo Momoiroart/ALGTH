@@ -10,7 +10,7 @@ import { LearnerText } from './LearnerText';
 import { ModuleIslandScene } from './chart/ModuleIslandScene';
 import { placePicture } from './chart/DesertMap';
 import { desertPlace, isDesertCourse } from './chart/desertPlaces';
-import { courseCoverArt, lessonWaypointArt, moduleNarrativeKey, moduleStoryArt } from './chart/storyArt';
+import { courseCoverArt, knightWorldTitle, lessonWaypointArt, moduleNarrativeKey, moduleStoryArt } from './assets/assetRegistry';
 import './chart/lesson-journey.css';
 import { dockFriend, playerKind } from './dock/model';
 import { highlightLines } from './dock/speech';
@@ -63,6 +63,8 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
   const homeFriend = dockFriend(course?.slug, next?.moduleId ?? activeModule?.id);
 
   const moduleSlugs = moduleLessons.map(lesson => lesson.slug);
+  const activeModuleTitle = knightWorldTitle(activeModule?.id ?? '', moduleSlugs, t)
+    ?? activeModule?.title[auth.locale] ?? activeModule?.title.en ?? '';
   const desertPreview = course && isDesertCourse(course.slug) ? placePicture(desertPlace(moduleSlugs)) : undefined;
 
   // Each course with its units' lesson counts, in map order; a course or unit with no lessons here is left out.
@@ -293,7 +295,7 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
               {t.voyageProgress(
                 islandNumber,
                 // The module once, without the lesson name the card below already says (fix pass 5).
-                questMeta('', activeModule?.title[auth.locale] || activeModule?.title.en || '', next?.title[auth.locale] || ''),
+                questMeta('', activeModuleTitle, next?.title[auth.locale] || ''),
                 nextLessonIndex >= 0 ? nextLessonIndex + 1 : 1,
                 moduleLessons.length
               )}
@@ -329,7 +331,7 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
                 {/* The course is said once, also when the unit's title starts with it (Relief 30 Oct 12:59). */}
                 {/* Part 2 fix pass 3: only real facts here; the step and question counts and the hardest-step chip were the
                     concept's placeholders (the same numbers for every lesson) and are gone. */}
-                {questMeta(course?.title[auth.locale] || course?.slug || '', activeModule?.title[auth.locale] || activeModule?.title.en || '', next.title[auth.locale] || '')}
+                {questMeta(course?.title[auth.locale] || course?.slug || '', activeModuleTitle, next.title[auth.locale] || '')}
               </p>
 
               {/* THE ONE FILLED BUTTON ON THE LOBBY SCREEN */}
@@ -401,7 +403,7 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
                   <span className="lobby-course-here">
                     <Ship size={18} aria-hidden="true" />
                     {/* Fix pass 10 (r12 defect 8): the card names the next lesson (บทที่ N / Lesson N), not the module label with a lesson's name. */}
-                    {t.continueAt(next?.title[auth.locale] || next?.title.en || activeModule.title[auth.locale] || activeModule.title.en)}
+                    {t.continueAt(next?.title[auth.locale] || next?.title.en || activeModuleTitle)}
                   </span>
                 )}
               </Link>

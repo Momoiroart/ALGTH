@@ -5,7 +5,7 @@ import { LearnerLink } from '../LearnerLink';
 import { lessonLink, nextLesson, type MapLesson } from '../courseMapModel';
 import { learningScene } from './learningScenes';
 import { ModuleStory } from './ModuleStory';
-import { lessonWaypointArt } from './storyArt';
+import { lessonWaypointArt } from '../assets/assetRegistry';
 import './lesson-journey.css';
 
 type Friend = 'wun' | 'tumtum' | 'tao';

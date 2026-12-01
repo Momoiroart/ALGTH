@@ -8,7 +8,8 @@ web
 
 ## Users
 
-- **Students, Grade 5–9 (primary), Thai first.** They learn coding through story lessons, mostly on school or home computers and phones. They need to know in about five seconds what to do, and to see their work move something on screen.
+- **Coding Knight learners, ages 5–7, Thai first.** Icon-first guidance, understandable task/hint copy and accessible input alternatives support early readers; do not apply the core-course Grade 5 reading level to this audience.
+- **Students, Grade 5–9 (core courses), Thai first.** They learn coding through story lessons, mostly on school or home computers and phones. They need to know in about five seconds what to do, and to see their work move something on screen.
 - **Parents.** They follow their child's progress and receive school reports.
 - **Teachers and admins (adults).** They run classes, attendance, schedules and pay. Many find new software hard, dislike having to learn it, dislike hunting for the next step and will not ask for help. Every screen must say where they are and what to do next.
 
@@ -49,7 +50,7 @@ Algorithmics Thailand's own courses (HKICO past-paper preparation, Coding Knight
   - **Pong the Sand Seal:** the yellow sand seal with a scarf. Pong is the HKICO guide and Coding Knight sidekick (never shown as a blue ball or other placeholder).
   - **Kit the Knight & Princess Dao:** the Coding Knight hero (round armour, lantern-purple plume/cape/shield) on the quest to bring Princess Dao home from the Star Tower.
   - **Mok the fog spirit:** the guide on the sign-in island.
-- **Worlds:** HKICO is the desert island map. All other courses keep the original sea of islands, redesigned richer and never removed or replaced by a list.
+- **Worlds:** HKICO is the desert island map. Other courses retain the living sea of islands on desktop (≥500px). The December target below 500px is a dedicated vertical scrollable adventure path/list without overlapping pins; this accessible mobile presentation does not remove the desktop world. This requirement is not a claim that the foundation implements it.
 - Keep the world visible during introductions, and keep the motion. Users can pause it, and it calms down when the device asks for less motion.
 - **Plain words on screen.** Never use inside words: "card" (for sign-in), "no password", "cadence", "bootcamp", "cohorts", "draft", "Generated Code". Say "username", "Sign in with your email and password", "How often", "Saved — you can come back later", "Class code". Thai is written as natural Thai, not translated word by word.
 - **Design references:** the 16 Owner-approved sites, plus React Bits and lucide-react from their original sources only (catalogue in `docs/design-library/`). Layout ideas, motion curves and type pairings may be studied and adapted. Their text, art, brand and whole layouts are never copied into the product, and every licence notice is kept.
@@ -77,8 +78,22 @@ Algorithmics Thailand's own courses (HKICO past-paper preparation, Coding Knight
 
 ## Accessibility & Inclusion
 
-- Thai and English everywhere, with student text at a Grade 5 reading level.
+- Thai and English everywhere through i18n, with natural Thai and parity of instructions, errors and accessible names. Core-course text targets Grade 5; Coding Knight copy supports ages 5–7.
 - Keyboard operation with a visible focus ring. Touch targets of at least 44 px (48 px for learners). Text contrast of at least 4.5:1 in light and dark.
 - Responsive layouts for PC, laptop, tablet and phone, with no sideways scroll.
 - Respect reduced motion. Provide a usable alternative when 3D cannot run.
-- Thai typography: enough line height for tone marks, and no tight letter spacing on Thai.
+- Thai typography: line height at least 1.5 for all Thai, 1.6–1.8 for body text, and no tight letter spacing.
+
+## Phase 0.5 foundation requirements — 2 December 2026
+
+Source: `docs/PLATFORM_DESIGN_BLUEPRINT.md`, adopting the external 1 December blueprint. These are required outcomes, not current runtime acceptance claims; protected plans, role permissions and release gates remain binding.
+
+- Eight active student surfaces: StudentLobby, CourseChart, ModuleSea, ModuleStory, LessonJourney, GridPlayer, PlanPlayer and WorksheetPlayer. Platform-relative surface briefs under `.impeccable/surfaces/` record their intended behavior.
+- `/learn` must frame the whole island and illustrate all eight assigned course cards in the target scenario; never fabricate assignments. Course/world maps use distinct themed islands and registry-owned localized World 1–3 presentation. Module journeys retain `course` + `unit` query context (not a new `module` parameter).
+- World 1: Linear Algorithms / Lantern Isles. World 2: Loops / Frost Peak & Dragon Tower. World 3: ScratchJr Adventure / ผจญภัย ScratchJr, a future scene-and-character coding adventure, not a renamed worksheet. Worlds 4–8 remain future scope.
+- Asset presentation comes from `apps/web/src/features/student/assets/assetRegistry.ts`. Waypoint props need transparent alpha or an integrated themed frame: never solid-black sticker squares. Registry presence does not certify transparency, licenses, geometry, camera presets or consumer coverage.
+- WCAG 2.2 AA at 320–1920px is additive to the existing 375/390, 768, 1366, 1440, 1920, 2560 and TV 3840×2160-at-200% gate matrix, both TH/EN and applicable themes; admin laptop sizes and 110% zoom remain required. All learner interactive targets are at least 48×48px at every size, staff at least 44×44px. Focus stays visible above bottom navigation; text contrast ≥4.5:1, zero serious/critical axe findings, zero target-size/color-contrast violations, zero console errors.
+- Calm (`data-motion="calm"`), reduced motion and Lite keep navigation, sprites, task state and completion functional. Reduced motion means no shake or animation; designed static alternatives replace 3D, not the lesson controls. Retain visible pause and mute controls.
+- Future work, not implemented by this foundation: the <500px adventure list, ScratchJr theater and draggable Motion/Looks/Control blocks, true command drag/drop, hold-to-repeat, cell-sized `--tile` ghost paths, ~60% text reduction and tiered game-feel/Win celebration. No gameplay, DB or saved-version changes are implied.
+- Preserve learner amethyst and teacher/admin pine identity. Parent identity is not changed by this foundation; the blueprint's grouped operations row is not authority to impose a parent theme migration.
+- Before release, require exact-candidate typecheck, unit tests, build and real-browser visual/accessibility evidence; no documentation or static check substitutes for the existing Owner gate.

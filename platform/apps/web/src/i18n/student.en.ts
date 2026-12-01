@@ -70,6 +70,11 @@ export const studentEn = {
   voyageVisit: 'Visit island',
   voyageGuide: 'Pick a part of the course to see its lessons and meet the friend who helps you.',
   voyageArriving: 'Opening your lessons…',
+  knightWorldTitles: {
+    knight: 'World 1 · Linear Algorithms (Lantern Isles)',
+    knightFrost: 'World 2 · Loops (Frost Peak & Dragon Tower)',
+    knightWorksheets: 'World 3 · ScratchJr Adventure',
+  },
   moduleStories: {
     meadow: { title: 'Follow the trail with Wun', purpose: 'Trace changing values and work out what each loop does.', story: 'Wun is gathering longans for his island friends, but the trail is full of changing clues. Help him follow the values one step at a time. Predict where each loop will take him, then run the trace to check your route together.' },
     garden: { title: 'Grow the garden with Tumtum and Mok', purpose: 'Follow nested loops, one row and one planting step at a time.', story: 'Tumtum has a garden to plant, while Mok watches over the mist. Follow the outer loop through the rows and the inner loop through each planting step. Check the final values to clear the mist.' },

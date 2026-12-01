@@ -29,10 +29,10 @@ describe('54dd2030: every course card on /learn can show a cover picture', () =>
   it('Coding Knight has its own Toybox cover', () => {
     expect(courseCoverArt('coding-knight')).toMatch(/course-knight/);
   });
-  it('POSN and Luau keep their own covers; a course with no cover file gets none (never a broken picture)', () => {
+  it('POSN and Luau keep their own covers; HKICO gets its existing desert chart art', () => {
     expect(courseCoverArt('posn')).toMatch(/course-posn/);
     expect(courseCoverArt('luau')).toMatch(/course-luau/);
-    expect(courseCoverArt('hkico-python')).toBeUndefined();
+    expect(courseCoverArt('hkico-python')).toMatch(/place-workshop/);
   });
 });
 

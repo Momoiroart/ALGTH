@@ -205,10 +205,25 @@ The Lantern Isles palette marries sun-drenched natural paper neutrals with gemst
 - **Label** (600 SemiBold / 800 ExtraBold, `14px`, line-height 1.5, `letter-spacing: normal`): Interactive buttons, tabs, status pills, and form input labels.
 
 ### Named Rules
-**The Thai Tone Clearance Rule.** Thai typography strictly mandates a line-height of at least 1.35 for headings and 1.6 to 1.8 for body text. Negative letter-spacing (`letter-spacing: -0.0Xem`) is completely prohibited on Thai text to prevent vertical clipping of upper/lower tone marks (`ไม้เอก`, `ไม้โท`, `สระอิ`, `สระอุ`).
+**The Thai Tone Clearance Rule.** Thai typography strictly mandates a line-height of at least 1.5 for Thai headings and 1.6 to 1.8 for body text. Negative letter-spacing (`letter-spacing: -0.0Xem`) is completely prohibited on Thai text to prevent vertical clipping of upper/lower tone marks (`ไม้เอก`, `ไม้โท`, `สระอิ`, `สระอุ`).
 **The Code-Prose Separation Rule.** Code blocks, variable tokens, and execution traces must strictly render in the code font (`JetBrains Mono`, falling back to `ui-monospace`), which keeps 0/O and 1/l apart, with explicit horizontal scroll containers; code syntax must never wrap or share inline styling with narrative story prose.
 
 ## Layout
+
+### Phase 0.5 requirements — 2 December 2026
+
+The 1 December blueprint, adopted in `docs/PLATFORM_DESIGN_BLUEPRINT.md`, supplies these additive acceptance requirements, not proof of implemented UI. Preserve existing tokens, approved targets and protected release gates. Coding Knight serves ages 5–7; Grade 5–9 remains the core-course audience. Parent identity is unchanged; pine remains the teacher/admin identity.
+
+- Cover StudentLobby, CourseChart, ModuleSea, ModuleStory, LessonJourney, GridPlayer, PlanPlayer and WorksheetPlayer through platform-relative surface briefs. `/learn/courses?course=...&unit=...` retains existing routing/context; do not invent a `module` query parameter.
+- Whole-island framing at 320, 375, 768, 1440 and 1920px+; designed calm/Lite/failed-3D fallbacks keep every action functional. Eight assigned course cards in the target scenario have illustrated covers; no fabricated assignments.
+- Desktop ≥500px retains the living sea chart. Below 500px the target is a vertical scrollable adventure list/path, with no overlapping pins. This mobile list is future work, not implemented by context refresh.
+- World 1 Linear Algorithms (Lantern Isles), World 2 Loops (Frost Peak & Dragon Tower), World 3 ScratchJr Adventure / ผจญภัย ScratchJr: registry-owned TH/EN World 1–3 titles across all consumers. World 3's future painted theater, animated Kit/props and draggable Motion/Looks/Control blocks are not delivered by renaming WorksheetPlayer. Worlds 4–8 remain future.
+- Waypoint artwork must have transparent alpha or an integrated themed frame. No solid-black square stickers. Asset registry entries do not prove alpha, license, geometry or camera acceptance.
+- WCAG 2.2 AA at 320–1920px supplements, never shrinks, the existing TH/EN/light/dark matrix: 375/390 phones, 768 tablet, 1366/1440 laptops, 1920 PC, 2560×1440 and TV 3840×2160 at 200% display scale. Keep admin-only laptop sizes and 110% zoom. Text ≥4.5:1, focus never under bottom navigation, zero serious/critical axe findings, zero target-size/color-contrast violations and zero console errors.
+- Learner targets ≥48×48px on every device, staff ≥44×44px. Thai line-height ≥1.5 everywhere (body 1.6–1.8); Nunito + Sarabun + JetBrains Mono, no Noto Sans Thai substitution. All product copy and accessible names use TH/EN i18n, with age-appropriate natural Thai.
+- Reduced motion / `data-motion="calm"` means zero shake or animation, with functional static feedback and visible mute/pause controls. Lite retains sprites and meaningful backgrounds; it never indiscriminately hides lesson imagery or controls.
+- Future mechanics only: true command drag/drop, hold-to-repeat, `--tile`-sized ghost paths (not board-width percentages), ~60% text reduction, tactile springs, tiered hit-stop/trauma-decay shake/SFX and celebratory stars/confetti/fanfare/badge. Foundation changes do not implement these or change `ck-ws-2026-11-v1`, progress or XP-once.
+- Exact-candidate typecheck, unit suite, build, browser screenshots, accessibility, tool proof and Owner gate remain required; no acceptance claim follows from updating these files.
 
 The platform employs a responsive split-frame spatial model. On desktop screens, navigation anchors to a stable left rail (`206px` student rail, `192px` school rail), paired with a compact `76px` header and a generous `28px` content canvas. Lessons are the exception: they use the 3-zone lesson layout below and have no left rail.
 
@@ -258,7 +273,7 @@ The form language is Chunky, Tactile & Confident. Sharp, prickly 90-degree corne
 - **Pills & Status Chips:** `999px` border-radius (`--radius-chip`). Status badges, filter tags, and operations action pills.
 
 ### Named Rules
-**The Touch Floor Rule.** All interactive tap targets (buttons, links, toggles, checkboxes) must measure at least 44×44px in bounding area, expanding to 48×48px on learner mobile interfaces.
+**The Touch Floor Rule.** All interactive tap targets (buttons, links, toggles, checkboxes) must measure at least 44×44px in bounding area, with at least 48×48px on all learner interfaces, regardless of viewport.
 **The Friendly Silhouette Rule.** No primary interactive element or content card may use a corner radius below 12px. Sharp corners are restricted solely to monospaced code line gutters.
 
 ## Components
@@ -301,7 +316,7 @@ The form language is Chunky, Tactile & Confident. Sharp, prickly 90-degree corne
 
 ### Do:
 - **Do** anchor all light mode layouts to warm sunlit paper (`#fbf8f3`) with elevated pure white cards (`#ffffff`).
-- **Do** provide generous vertical line height (at least 1.35 for headings, 1.6–1.8 for body) and `letter-spacing: normal` for all Thai text to prevent tone mark truncation.
+- **Do** provide generous vertical line height (at least 1.5 for Thai headings, 1.6–1.8 for body) and `letter-spacing: normal` for all Thai text to prevent tone mark truncation.
 - **Do** maintain a strict 44×44px minimum touch target across all interactive buttons, links, and switches, expanding to 48px on learner surfaces.
 - **Do** combine ambient box-shadow (`--e2`) with the inset white border highlight (`--card-highlight`) for tactile cards.
 - **Do** verify at least a 4.6:1 contrast ratio whenever dynamic accent colors are customized or shifted.

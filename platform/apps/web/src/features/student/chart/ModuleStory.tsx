@@ -5,7 +5,7 @@ import { LearnerLink } from '../LearnerLink';
 import { lessonLink, nextLesson, type MapLesson } from '../courseMapModel';
 import { ModuleIslandScene } from './ModuleIslandScene';
 import { getCompanionProgress } from './companionProgress';
-import { companionStoryArt, moduleNarrativeKey, moduleStoryArt } from './storyArt';
+import { companionStoryArt, moduleNarrativeKey, moduleStoryArt } from '../assets/assetRegistry';
 
 export function ModuleStory({ lessons, classId, locale, t, kind }: {
   lessons: MapLesson[]; classId: string; locale: string; t: StudentCopy; kind: (courseId: string) => string | undefined;
