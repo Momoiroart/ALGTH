@@ -9,7 +9,19 @@
 /* Phase 0 Part 4 fix: a lesson with a queued-program dock (repeat count + keys + hint) keeps the whole game area on the
    first screen (the dock's hint stood below the fold at 1920/1440/1366/768). */
 .ck .kit-gamezone:has(.kit-gamezone-header) .kit-gamezone-scene { height:clamp(270px, calc(100svh - 470px), 900px); }
+/* Phone scenes keep their dedicated 300 px budget so no measured overflow can shift a phone scene. */
 @media (max-width:640px) { .ck .kit-gamezone-scene { height:300px; } }
+/* Queued tablet scenes use the measured head/dock budget; desktop and TV retain their original upper caps. */
+/* The measured room only ever shrinks the scene to clear a tall dock; it never exceeds the established caps, so the
+   task card below the stage keeps the same space it had before. */
+@media (max-width:640px) {
+  .ck .kit-gamezone .kit-gamezone-scene { height:min(var(--ck-scene-room, 300px), 300px); }
+  .ck .kit-gamezone:has(.kit-gamezone-header) .kit-gamezone-scene { height:min(var(--ck-scene-room, 300px), 300px); }
+}
+@media (min-width:641px) {
+  .ck .kit-gamezone .kit-gamezone-scene { height:min(var(--ck-scene-room, 900px), clamp(270px, calc(100svh - 425px), 940px)); }
+  .ck .kit-gamezone:has(.kit-gamezone-header) .kit-gamezone-scene { height:min(var(--ck-scene-room, 900px), clamp(270px, calc(100svh - 470px), 900px)); }
+}
 /* A header (PlanPlayer's queued program) lives inside the same fixed scene: the game area and dock never move between lessons; only the board's share of the scene shrinks. */
 .kit-gamezone-scene[data-header] { display:flex; flex-direction:column; align-items:stretch; }
 .kit-gamezone-header { position:relative; z-index:2; display:flex; justify-content:center; min-width:0; padding:12px 16px 0; }

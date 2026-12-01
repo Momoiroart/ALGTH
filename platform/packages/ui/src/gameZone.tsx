@@ -1,5 +1,5 @@
 // C3: fixed scene + persistent bottom dock. Theme art is ours; game rules and copy stay with the caller.
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react';
 import { prefersCalm, type GsapLike } from './motion';
 import desertBgFar from './art/desert-bg-far.webp';
 import desertBgMid from './art/desert-bg-mid.webp';
@@ -30,6 +30,35 @@ export interface GameZoneProps {
 }
 export function GameZone({ children, dock, theme = 'desert', obstacle, header, background, label, companion, position, motion, overlay, bloom }: GameZoneProps) {
   const root = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const zone = root.current;
+    if (!zone?.closest('.ck')) return;
+    const dockNode = zone.querySelector<HTMLElement>('.kit-gamezone-dock');
+    if (!dockNode || typeof ResizeObserver === 'undefined') return;
+    // Reserve the real lesson head and dock, including repeat editors; never scroll to make a control fit.
+    let frame = 0;
+    const measure = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        // Convert viewport coordinates back to the initial scroll position, including nested scrolling containers.
+        let top = zone.getBoundingClientRect().top;
+        for (let ancestor = zone.parentElement; ancestor; ancestor = ancestor.parentElement) {
+          top += ancestor.scrollTop;
+        }
+        const room = Math.max(160, Math.min(900, Math.floor(window.innerHeight - top - dockNode.getBoundingClientRect().height - 18)));
+        const value = `${room}px`;
+        if (zone.style.getPropertyValue('--ck-scene-room') !== value) zone.style.setProperty('--ck-scene-room', value);
+      });
+    };
+    const observer = new ResizeObserver(measure);
+    observer.observe(dockNode);
+    const lesson = zone.closest('.ck');
+    const head = lesson?.querySelector('.ck-head');
+    if (head) observer.observe(head);
+    window.addEventListener('resize', measure);
+    measure();
+    return () => { observer.disconnect(); cancelAnimationFrame(frame); window.removeEventListener('resize', measure); };
+  }, []);
   useEffect(() => {
     const layers = root.current?.querySelectorAll<SVGElement>('[data-depth]');
     if (!layers || !motion) return;

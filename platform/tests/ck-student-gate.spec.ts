@@ -1167,7 +1167,7 @@ test('Phase 0 Part 4: stage backgrounds, dark mode and tour', async ({ page }) =
           }
           const moved = await seam(`scene-${world}-${w}-${theme}-moved`);
           expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(limit);
-          expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(limit);
+          expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(seamLimit);
           console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
           if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-moved.png` });
           // Movement persists the queue. Restore the empty state before the next locale/viewport case.
