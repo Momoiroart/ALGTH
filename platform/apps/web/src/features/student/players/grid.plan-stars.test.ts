@@ -60,12 +60,12 @@ it('edits a Repeat block in place and runs it as one program item', async () => 
   try {
     const initialCode = JSON.stringify({ version: 1, complete: [], queue: [{ tap: 'right', times: 2 }] });
     await act(async () => root.render(createElement(player.Player, { slug: 'ck-l6', locale: 'en', initialCode, onProgress } as never)));
-    const edit = () => host.querySelector<HTMLSelectElement>('.ck-repeat-edits select');
-    expect(edit()).not.toBeNull();
+    const increase = () => host.querySelector<HTMLButtonElement>('.ck-repeat-block .kit-repeat-count button:last-child');
+    expect(increase()).not.toBeNull();
     expect(host.textContent).toContain('Repeat 2 ×');
-    await act(async () => { edit()!.value = '5'; edit()!.dispatchEvent(new Event('change', { bubbles: true })); });
+    for (let i = 0; i < 3; i++) await act(async () => increase()!.click());
     expect(host.textContent).toContain('Repeat 5 ×');
-    await act(async () => { edit()!.value = '6'; edit()!.dispatchEvent(new Event('change', { bubbles: true })); });
+    await act(async () => increase()!.click());
     expect(host.textContent).toContain('Repeat 6 ×');
     expect(JSON.parse(onProgress.mock.calls.at(-1)?.[0]?.code ?? '{}').queue).toEqual([{ tap: 'right', times: 6 }]);
     await act(async () => host.querySelector<HTMLButtonElement>('.kit-program-play')!.click());

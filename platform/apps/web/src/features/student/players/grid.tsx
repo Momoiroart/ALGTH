@@ -6,8 +6,8 @@
 // there. Stars are the game's own.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Flame, Repeat, RotateCcw, Sprout, Zap } from 'lucide-react';
-import { FaceCard, GameZone, GridBoard, MoveDock, Pong, ProgramControls, ProgramStrip, TaskTrail } from '@algorithmics/ui';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Flame, Hand, Repeat, RotateCcw, Sprout, Sword, Zap } from 'lucide-react';
+import { FaceCard, GameZone, GridBoard, MoveDock, Pong, ProgramControls, ProgramStrip, RepeatCountControl, TaskTrail } from '@algorithmics/ui';
 import type { GridCell, MoveKey, SpriteClip, TrailStop } from '@algorithmics/ui';
 import { cue, isCalm, loadMotion } from '@algorithmics/course-sdk';
 import { actionCommitAt, actionHoldFor } from './knight/actionFeel';
@@ -426,8 +426,8 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     light: { name: 'light' in t.keys ? t.keys.light : '', icon: icon(Zap) },
     torch: { name: 'torch' in t.keys ? t.keys.torch : '', icon: icon(Flame) },
     plant: { name: 'plant' in t.keys ? t.keys.plant : '', icon: icon(Sprout) },
-    push: { name: 'push' in t.keys ? t.keys.push : '', icon: 'P' },
-    sword: { name: 'sword' in t.keys ? String(t.keys.sword) : '', icon: '⚔' },
+    push: { name: 'push' in t.keys ? t.keys.push : '', icon: icon(Hand) },
+    sword: { name: 'sword' in t.keys ? String(t.keys.sword) : '', icon: icon(Sword) },
   };
   const last = index === tasks.length - 1;
   const kitNow = kitMood({ won: shown.won, taps: shown.taps, bump: mood === 'bump', cheered: clip === 'cheer' });
@@ -691,19 +691,24 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     {last && saving === 'failed' && <p role="status">{t.say.saveFailed}</p>}
     <button type="button" className="ck-btn" disabled={saving === 'busy'} onClick={resetStage}>{t.replay}</button>
   </div> : undefined;
-  const dockKeys: Partial<Record<MoveKey, { name: string; icon: ReactNode }>> = { left: { name: t.keys.left, icon: icon(ArrowLeft) }, right: { name: t.keys.right, icon: icon(ArrowRight) }, up: { name: t.keys.up, icon: icon(ArrowUp) }, down: { name: t.keys.down, icon: icon(ArrowDown) }, push: { name: t.keys.push, icon: 'P' }, torch: { name: locale === 'th' ? 'คบเพลิง' : 'Torch', icon: icon(Flame) }, ...(t.keys.sword ? { sword: { name: t.keys.sword, icon: '⚔' } } : {}) };
+  const dockKeys: Partial<Record<MoveKey, { name: string; icon: ReactNode }>> = { left: { name: t.keys.left, icon: icon(ArrowLeft) }, right: { name: t.keys.right, icon: icon(ArrowRight) }, up: { name: t.keys.up, icon: icon(ArrowUp) }, down: { name: t.keys.down, icon: icon(ArrowDown) }, push: { name: t.keys.push, icon: icon(Hand) }, torch: { name: locale === 'th' ? 'คบเพลิง' : 'Torch', icon: icon(Flame) }, ...(t.keys.sword ? { sword: { name: t.keys.sword, icon: icon(Sword) } } : {}) };
   return <section className="ck" lang={locale}>
     <header className="ck-head" data-module={cfg.theme}><p className="ck-level">{supportsRepeat ? cfg.title[locale].split(' · ').slice(1).join(' · ') : t.level}</p><p className="ck-story">{cfg.story[locale]}</p><TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)} overflowHint={t.overflowHint} previousLabel={t.trailPrevious} nextLabel={t.trailNext} onPick={() => undefined} /><p className="ck-task-line" aria-hidden="true">{task.idea[locale]}</p></header>
     <div className="ck-main"><div ref={stageRef} className="ck-stage-wrap">
       <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} header={<ProgramStrip label={t.program} steps={queue.map((item, i) => {
         const key = typeof item === 'string' ? item : item.tap;
         const action = key === 'torch' ? (locale === 'th' ? 'คบเพลิง' : 'Torch') : t.keys[key] ?? key;
-        return { id: `${i}-${key}`, key, label: typeof item === 'string' ? action : `${locale === 'th' ? 'ทำซ้ำ' : 'Repeat'} ${item.times} × ${action}` };
-      })} active={active} failed={failed} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} onRemove={remove} controls={false} />} dock={<div className="ck-dock-wrap">{supportsRepeat && <label className="ck-repeat-count"><span className="ck-repeat-icon">{icon(Repeat)}</span><span className="ck-repeat-word">{locale === 'th' ? 'จำนวนครั้งก่อนเลือกคำสั่ง' : 'Repeat count for the next action'}</span>{' '}<select value={repeatCount} disabled={playing || state.won} onChange={event => setRepeatCount(Number(event.target.value))}>{Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}</select></label>}{supportsRepeat && queue.some(item => typeof item !== 'string') && <div className="ck-repeat-edits">{queue.map((item, index) => typeof item !== 'string' && <label key={index}>{locale === 'th' ? `ทำซ้ำบล็อก ${index + 1}` : `Repeat block ${index + 1}`}{' '}<select value={item.times} disabled={playing || state.won} onChange={event => {
-        const times = Number(event.target.value);
-        const next = queue.map((entry, i) => i === index ? (times === 1 ? item.tap : { ...item, times }) : entry);
-        setQueue(next); setFailed(-1); persist(draft.complete, next, attempts);
-      }}>{Array.from({ length: 12 }, (_, i) => <option key={i + 1} value={i + 1}>{i + 1}</option>)}</select></label>)}</div>}<div className="ck-dock-row"><MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing || state.won} /><ProgramControls count={queue.length} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} /></div><p className="ck-keys">{t.keysHint(shortcut ? dockKeys[shortcut]?.name : undefined)}</p></div>} motion={motion} overlay={winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
+        return { id: `${i}-${key}`, key, icon: dockKeys[key]?.icon, label: typeof item === 'string' ? action : `${locale === 'th' ? 'ทำซ้ำ' : 'Repeat'} ${item.times} × ${action}` };
+      })} active={active} failed={failed} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} onRemove={remove} controls={false} />} dock={<div className="ck-dock-wrap">{supportsRepeat && <div className="ck-repeat-count"><span aria-hidden="true">{icon(Repeat)}</span><RepeatCountControl value={repeatCount} disabled={playing || state.won} onChange={setRepeatCount} label={locale === 'th' ? 'จำนวนครั้งของคำสั่งถัดไป' : 'Repeat count for the next action'} decreaseLabel={locale === 'th' ? 'ลดจำนวนครั้งของคำสั่งถัดไป' : 'Fewer repeats for the next action'} increaseLabel={locale === 'th' ? 'เพิ่มจำนวนครั้งของคำสั่งถัดไป' : 'More repeats for the next action'}/></div>}{supportsRepeat && queue.length > 0 && <div className="ck-repeat-edits">{queue.map((item, index) => {
+        const actionKey = typeof item === 'string' ? item : item.tap;
+        const actionName = dockKeys[actionKey]?.name ?? actionKey;
+        const context = locale === 'th' ? `คำสั่ง ${index + 1} ${actionName}` : `Block ${index + 1}: ${actionName}`;
+        return <div className="ck-repeat-block" key={`${index}-${actionKey}`}><span className="ck-repeat-block-action"><span aria-hidden="true">{dockKeys[actionKey]?.icon}</span>{index + 1}. {actionName}</span><RepeatCountControl value={typeof item === 'string' ? 1 : item.times} disabled={playing || state.won} label={context} decreaseLabel={locale === 'th' ? `ลดจำนวนครั้ง ${context}` : `Fewer repeats, ${context}`} increaseLabel={locale === 'th' ? `เพิ่มจำนวนครั้ง ${context}` : `More repeats, ${context}`} onChange={times => {
+          if (playing || state.won) return;
+          const next = queue.map((entry, i) => i === index ? (times === 1 ? actionKey : { tap: actionKey, times }) : entry);
+          setQueue(next); setFailed(-1); persist(draft.complete, next, attempts);
+        }}/></div>;
+      })}</div>}<div className="ck-dock-row"><MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing || state.won} /><ProgramControls count={queue.length} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} /></div><p className="ck-keys">{t.keysHint(shortcut ? dockKeys[shortcut]?.name : undefined)}</p></div>} motion={motion} overlay={winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
         <GridBoard cells={cells} at={state.at} art={cfg.art} label={t.board} reading={t.reading(state.at.y + 1, state.at.x + 1)} knight={<Pong sprite={kitSprite} clip={clip} face={facing} />} />
       </GameZone>
     </div><aside className="ck-card"><div className="ck-card-head"><figure className="ck-kit"><img className="ck-kit-face" src={kitFaces[kitMood({ won: state.won, taps: state.taps, bump: failed >= 0, cheered: clip === 'cheer' })]} alt="" width={64} height={64}/><figcaption className="ck-kit-name">{t.kitName}</figcaption></figure><p className="ck-chip">{t.taskOf(index + 1, tasks.length)}</p></div>

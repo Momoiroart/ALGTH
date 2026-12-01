@@ -97,7 +97,7 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, 
   </div></div>;
 }
 
-export interface ProgramStep { id: string; label: string; key: string }
+export interface ProgramStep { id: string; label: string; key: string; icon?: ReactNode }
 export interface ProgramStripProps {
   steps: readonly ProgramStep[];
   active?: number;
@@ -125,6 +125,7 @@ export function ProgramStrip({ steps, active = -1, failed = -1, playing = false,
   return <section className="kit-program" aria-label={label} data-controls={controls ? undefined : 'dock'}>
     <ol className="kit-program-strip" aria-label={label}>
       {steps.map((step, index) => <li key={step.id} data-step={failed === index ? 'wrong' : active === index ? 'active' : playing && index < active ? 'done' : 'queued'}>
+        {step.icon && <span className="kit-program-action-icon" aria-hidden="true">{step.icon}</span>}
         <span>{step.label}</span>
         {!playing && <button type="button" aria-label={`${clearLabel} ${index + 1}`} onClick={() => onRemove(index)}>×</button>}
       </li>)}

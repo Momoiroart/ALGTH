@@ -1,4 +1,6 @@
 /** Shared visual primitives will be exported here as the platform develops. */
+export { RepeatCountControl } from './repeatCount';
+export type { RepeatCountControlProps } from './repeatCount';
 export { ActionDock, DockButton, Phrases, StepHeading, TaskBrief, TaskParts } from './lessonFlow';
 export type { ActionDockProps, DockButtonProps, PhrasesProps, StepHeadingProps, TaskBriefPart, TaskBriefProps, TaskPartsProps } from './lessonFlow';
 export { BadgeTile, ProgressRoute } from './progress';

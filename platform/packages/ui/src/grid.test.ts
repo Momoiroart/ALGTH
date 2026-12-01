@@ -8,6 +8,15 @@ const css = readFileSync(new URL('./grid.css', import.meta.url), 'utf8');
 const art = { lantern: 'l.webp', flag: 'f.webp', rock: 'r.webp' };
 
 describe('grid kit', () => {
+  it('keeps a queued action icon decorative beside its localized label', () => {
+    const html = renderToStaticMarkup(createElement(ProgramStrip, {
+      steps: [{ id: 'sword-0', key: 'sword', label: 'ดาบ', icon: createElement('svg', { 'data-action-icon': 'sword' }) }],
+      label: 'โปรแกรม', playLabel: 'เล่น', clearLabel: 'ล้าง', onPlay: vi.fn(), onClear: vi.fn(), onRemove: vi.fn(),
+    }));
+    expect(html).toContain('data-action-icon="sword"');
+    expect(html).toContain('class="kit-program-action-icon" aria-hidden="true"');
+    expect(html).toContain('<span>ดาบ</span>');
+  });
   it('GridBoard draws every tile, the lit lantern, and one reading for a screen reader', () => {
     const html = renderToStaticMarkup(createElement(GridBoard, {
       cells: [[{ kind: 'sand' }, { kind: 'lantern', lit: true }], [{ kind: 'rock' }, { kind: 'flag' }]],

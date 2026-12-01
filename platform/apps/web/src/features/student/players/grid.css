@@ -12,7 +12,11 @@
 /* QA 1 Dec: one repeat editor per block used to wrap into new rows, so 5-8 blocks pushed Play and Clear below a phone's
    first screen. The editors keep one row that scrolls on its own (a visible thin bar), so the dock height never grows. */
 .ck-repeat-edits { display: flex; flex-wrap: nowrap; justify-content: safe center; gap: 8px; width: 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--color-input-border) transparent; padding-bottom: 4px; }
-.ck-repeat-edits > label { flex: none; flex-wrap: nowrap; white-space: nowrap; }
+.ck-repeat-count, .ck-repeat-block { display:inline-flex; flex:none; align-items:center; gap:8px; white-space:nowrap; }
+.ck-repeat-block-action { display:inline-flex; align-items:center; gap:4px; color:var(--surface); font-size:var(--type-small); }
+.ck-repeat-count > span svg, .ck-repeat-block-action svg { width:24px; height:24px; }
+.ck-repeat-count > span { display:inline-flex; color:var(--surface); }
+.ck-dock-wrap .kit-repeat-count output { color:var(--surface); }
 .ck-repeat-icon { display: none; }
 /* QA 1 Dec, measured at 390x844 on Dragon Tower with 5-8 repeat blocks: the dock was 297 px (count 48 + editors 52 +
    keys 116 + keyboard hint 42), leaving the board 58 px. On a phone width the keyboard hint goes (touch phones hide it
