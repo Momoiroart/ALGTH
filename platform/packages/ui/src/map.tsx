@@ -360,7 +360,8 @@ export function useShortStops(stage: { readonly current: HTMLElement | null }, k
     node.removeAttribute('data-measuring');
     const px = keep.map(({ id, box }) => ({ id, box: { left: box.left * origin.width / 100, right: box.right * origin.width / 100, top: box.top * origin.height / 100, bottom: box.bottom * origin.height / 100 } }));
     const pins = origin.width > 0 && origin.width < PIN_STAGE ? pinnable : [];
-    const chart = node.hasAttribute('data-chart');
+    // A test stage can be a plain node without element methods. Only a real element carries the chart attribute.
+    const chart = node instanceof Element && node.hasAttribute('data-chart');
     const obstacles = chart ? [...node.querySelectorAll('.sea-map-compass, .sea-map-columns span, .sea-map-rows span')].map(element => {
       const r = element.getBoundingClientRect(); return { left: r.left - origin.left, right: r.right - origin.left, top: r.top - origin.top, bottom: r.bottom - origin.top };
     }) : [];

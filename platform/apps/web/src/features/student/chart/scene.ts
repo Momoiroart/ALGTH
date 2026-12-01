@@ -243,8 +243,9 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
       });
       if (!framed.isEmpty()) {
         const size = framed.getSize(new THREE.Vector3()), centre = framed.getCenter(new THREE.Vector3());
-        // Owner R7 E: retain sign/compass room, but do not shrink every island into an unreadable sprite.
-        halfHeight = Math.max(4.5, size.y / 1.62, size.x / (1.98 * aspect));
+        // The fit that keeps every island corner inside the 0.91 frame margin (scene.test.ts). E tightened this to enlarge
+        // the islands and cropped them instead (projected x -0.97 / 0.99); island size is an open item, not solved here.
+        halfHeight = Math.max(4.5, size.y / 1.48, size.x / (1.8 * aspect));
         centre.y += halfHeight * .16;
         destination.copy(centre.applyQuaternion(rotation));
       }
