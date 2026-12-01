@@ -104,7 +104,6 @@ export function IslandChart({ modules, lessons, classId, courseId = '', courseSl
       </section>}
     </div>
     <nav aria-label={t.unitsNav} className="module-island-choices">{units.map(unit => {
-      const module = modules.find(module => module.id === unit.id)!;
       return <button className="module-island-choice" type="button" data-module-id={unit.id} key={unit.id} aria-pressed={selected === unit.id} onClick={() => choose(unit.id)}>
         <strong>{titleOf(unit.id)}</strong><small>{t.doneOf(unit.done, unit.total)}</small>
       </button>;
