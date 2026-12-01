@@ -164,7 +164,7 @@ const LEANS = [50, 30, 70, 12, 88];
  */
 /** A place on the stage no other sign may cover (an island behind the signs), in px; its own sign (`id`) may stand over it. */
 export interface KeepClear { id: string; box: SignBox }
-export function shortStops(signs: readonly MapSign[], order: readonly string[], { gap = 6, width = Infinity, height = Infinity, keep = [], pins = [] }: { gap?: number; width?: number; height?: number; keep?: readonly KeepClear[]; pins?: readonly string[] } = {}): Map<string, ShortStop> {
+export function shortStops(signs: readonly MapSign[], order: readonly string[], { gap = 6, width = Infinity, height = Infinity, keep = [], pins = [], obstacles = [], inset = 0 }: { gap?: number; width?: number; height?: number; keep?: readonly KeepClear[]; pins?: readonly string[]; obstacles?: readonly SignBox[]; inset?: number } = {}): Map<string, ShortStop> {
   const short = new Map<string, ShortStop>();
   const ranked = [...signs].sort((a, b) => rank(order, a.id) - rank(order, b.id));
   // What a sign covers standing at `spot` (full when there is none): its box and, when lifted, its post down to its island
@@ -179,7 +179,7 @@ export function shortStops(signs: readonly MapSign[], order: readonly string[], 
     || (a.post !== undefined && !over(two, one) && meets(a.post, b.box, gap)) || (b.post !== undefined && !over(one, two) && meets(a.box, b.post, gap));
   const taken = (sign: MapSign) => pieces(sign, short.get(sign.id));
   // `gap` px under the stage's top edge too: the circled sign's ring sits outside its box and was cut there (MAP 20 Nov, 390).
-  const inside = (box: SignBox) => box.left >= 0 && box.right <= width && box.top >= (Number.isFinite(height) ? gap : 0) && box.bottom <= height;
+  const inside = (box: SignBox) => box.left >= inset && box.right <= width - inset && box.top >= Math.max(inset, Number.isFinite(height) ? gap : 0) && box.bottom <= height - inset && obstacles.every(obstacle => !meets(box, obstacle, gap));
   const blocks = (sign: MapSign, spot: ShortStop | undefined, other: MapSign) => other !== sign && hits(sign, pieces(sign, spot), other, taken(other));
   // Selection changes priority, never permission to cover another island.
   const covers = (sign: MapSign, spot: ShortStop | undefined) =>
@@ -345,6 +345,8 @@ export function useShortStops(stage: { readonly current: HTMLElement | null }, k
     node.setAttribute('data-measuring', '');
     const origin = node.getBoundingClientRect();
     const signs = [...node.querySelectorAll<HTMLElement>('.kit-map-stop[data-stop]')].map(sign => {
+      // Owner R7 E: remove obsolete caller margins before the single placement solver measures its baseline.
+      sign.style.marginTop = ''; sign.style.marginLeft = '';
       const box = sign.getBoundingClientRect();
       const full = { left: box.left - origin.left, top: box.top - origin.top, right: box.right - origin.left, bottom: box.bottom - origin.top };
       // Measure the actual compact button: long Thai names can wrap, so neither width nor height is a fixed guess.
@@ -358,7 +360,11 @@ export function useShortStops(stage: { readonly current: HTMLElement | null }, k
     node.removeAttribute('data-measuring');
     const px = keep.map(({ id, box }) => ({ id, box: { left: box.left * origin.width / 100, right: box.right * origin.width / 100, top: box.top * origin.height / 100, bottom: box.bottom * origin.height / 100 } }));
     const pins = origin.width > 0 && origin.width < PIN_STAGE ? pinnable : [];
-    setFound({ key: layoutKey, ids: shortStops(signs, orderKey ? orderKey.split('|') : [], { width: origin.width || Infinity, height: origin.height || Infinity, keep: px, pins }) });
+    const chart = node.hasAttribute('data-chart');
+    const obstacles = chart ? [...node.querySelectorAll('.sea-map-compass, .sea-map-columns span, .sea-map-rows span')].map(element => {
+      const r = element.getBoundingClientRect(); return { left: r.left - origin.left, right: r.right - origin.left, top: r.top - origin.top, bottom: r.bottom - origin.top };
+    }) : [];
+    setFound({ key: layoutKey, ids: shortStops(signs, orderKey ? orderKey.split('|') : [], { width: origin.width || Infinity, height: origin.height || Infinity, keep: px, pins, obstacles, inset: chart ? 8 : 0 }) });
   });
   return current;
 }

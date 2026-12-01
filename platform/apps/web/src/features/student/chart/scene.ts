@@ -184,6 +184,8 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
       let bottom = (1 - projected.y) * 50, left = Infinity, right = -Infinity, top = Infinity;
       if (group) {
         const box = new THREE.Box3().setFromObject(group);
+        // Owner R7 E: a low-detail island still points labels at its own footprint, not at empty sea.
+        if (box.isEmpty()) box.setFromCenterAndSize(group.getWorldPosition(new THREE.Vector3()), new THREE.Vector3(4.7, 2.5, 4.7));
         if (!box.isEmpty()) for (const x of [box.min.x,box.max.x]) for (const y of [box.min.y,box.max.y]) for (const z of [box.min.z,box.max.z]) {
           const at = new THREE.Vector3(x,y,z).project(camera); bottom = Math.max(bottom,(1-at.y)*50); top = Math.min(top,(1-at.y)*50); left = Math.min(left,(at.x+1)*50); right = Math.max(right,(at.x+1)*50);
         }
@@ -233,16 +235,16 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
       islands.children.forEach(group => {
         if (!group.visible) return;
         const bounds = new THREE.Box3().setFromObject(group);
-        // Owner R7: a low-detail destination still occupies an island berth. Empty groups must participate in camera fit.
-        const logical = new THREE.Box3().setFromCenterAndSize(group.getWorldPosition(new THREE.Vector3()), new THREE.Vector3(6, 6, 6));
-        bounds.union(logical);
+        // Owner R7 E: frame empty low-detail groups only by their real island footprint, not an oversized cube.
+        if (bounds.isEmpty()) bounds.setFromCenterAndSize(group.getWorldPosition(new THREE.Vector3()), new THREE.Vector3(4.7, 2.5, 4.7));
         for (const x of [bounds.min.x, bounds.max.x]) for (const y of [bounds.min.y, bounds.max.y]) for (const z of [bounds.min.z, bounds.max.z]) {
           framed.expandByPoint(new THREE.Vector3(x, y, z).applyQuaternion(inverse));
         }
       });
       if (!framed.isEmpty()) {
         const size = framed.getSize(new THREE.Vector3()), centre = framed.getCenter(new THREE.Vector3());
-        halfHeight = Math.max(4.5, size.y / 1.48, size.x / (1.8 * aspect));
+        // Owner R7 E: retain sign/compass room, but do not shrink every island into an unreadable sprite.
+        halfHeight = Math.max(4.5, size.y / 1.62, size.x / (1.98 * aspect));
         centre.y += halfHeight * .16;
         destination.copy(centre.applyQuaternion(rotation));
       }

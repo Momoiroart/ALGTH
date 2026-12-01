@@ -267,18 +267,8 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
       const hit = [...node.querySelectorAll('.sea-map-columns span, .sea-map-rows span')].map(each => each.getBoundingClientRect()).find(label => meets(r, label));
       if (hit) caption.style.marginLeft = `${Math.ceil(hit.right + 4 - r.left)}px`;
     }
-    // Fix pass 14 (r15 item 10): a course sign steps down clear of the column letters it would cover (768: C/D).
-    node.querySelectorAll<HTMLElement>('.kit-map-stop').forEach(sign => {
-      sign.style.marginTop = ''; sign.style.marginLeft = '';
-      const r = sign.getBoundingClientRect();
-      const low = [...node.querySelectorAll('.sea-map-columns span, .sea-map-rows span')].map(each => each.getBoundingClientRect()).filter(label => meets(r, label)).reduce((m, label) => Math.max(m, label.bottom), 0);
-      const gridShift = low ? Math.ceil(low + 4 - r.top) : 0;
-      const shiftedTop = r.top + gridShift, shiftedBottom = r.bottom + gridShift;
-      const dx = r.left < frame.left + 8 ? frame.left + 8 - r.left : r.right > frame.right - 8 ? frame.right - 8 - r.right : 0;
-      const dy = shiftedTop < frame.top + 8 ? frame.top + 8 - shiftedTop : shiftedBottom > frame.bottom - 8 ? frame.bottom - 8 - shiftedBottom : 0;
-      if (dx) sign.style.marginLeft = `${dx}px`;
-      if (gridShift || dy) sign.style.marginTop = `${gridShift + dy}px`;
-    });
+    // Owner R7 E: useShortStops owns final label containment and compass/grid obstacles.
+    // Do not translate signs afterward: that disconnects their pointers and corrupts the next measurement.
   });
   const stageBody = <div className="course-sea-stage" ref={stage} data-mode={fallback ? 'flat' : '3d'} data-ready={ready || undefined} data-chart={!moduleMap || undefined}>
     {!fallback && <div ref={host} className="kit-map-fill desert-map-canvas" data-navigation={cameraMode} aria-hidden="true" {...drag}/>}
@@ -339,7 +329,7 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
 
   </div>;
 
-  return <div className="course-sea" data-single={single || undefined}>
+  return <div className="course-sea" data-single={single || undefined} data-paused={paused || undefined} data-ambient={!prefs.lite && !prefs.reducedMotion || undefined}>
     <MapFrame
       ground="sea"
       title={moduleMap ? t.chartTitle : t.chooseCourse}
@@ -347,7 +337,7 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
       toolbar={<>
         {riding ? <button type="button" className="desert-map-pill" onClick={overview}><ArrowLeft size={18} aria-hidden="true"/>{t.chartOverview}</button>
           : null}
-        {!fallback && <button type="button" className="desert-map-pill" aria-pressed={paused} onClick={() => setPaused(value => !value)}>
+        {!prefs.lite && !prefs.reducedMotion && <button type="button" className="desert-map-pill" aria-pressed={paused} onClick={() => setPaused(value => !value)}>
           {paused ? <Play size={18} aria-hidden="true"/> : <Pause size={18} aria-hidden="true"/>}{paused ? t.chartPlay : t.chartPause}</button>}
       </>}
       stage={stageBody}
