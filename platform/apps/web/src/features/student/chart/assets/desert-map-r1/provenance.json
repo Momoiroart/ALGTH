@@ -1,0 +1,17 @@
+{
+  "pack": "HKICO desert map places (art/desert-map-r1)",
+  "assets": [
+    {
+      "file": "camp.glb, tent.glb, oasis.glb, workshop.glb, yard.glb, rider.glb",
+      "source": "Blender-built desert map models committed in de07c7d7 (HKICO desert course map round 1).",
+      "license": "Project-authored; original source details were not recorded in this folder before 1 Dec 2026."
+    },
+    {
+      "file": "place-camp.webp, place-tent.webp, place-oasis.webp, place-workshop.webp, place-yard.webp",
+      "source": "1 Dec 2026 re-renders of the matching .glb models in this folder (Blender 5.3 via MCP for Blender), replacing the 256px icons.",
+      "tool": "Blender EEVEE, the same orthographic three-quarter camera, sun and sky as the sea-map islands; trimmed to the island outline and centred on a 512px canvas at 97% fill.",
+      "why": "Owner findings 4, 6 and 7: the 256px icons were blurry when the lobby enlarged them, and their framing did not match the other course islands.",
+      "license": "Renders of project-authored models."
+    }
+  ]
+}

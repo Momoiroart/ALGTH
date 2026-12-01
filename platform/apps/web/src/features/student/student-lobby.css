@@ -357,6 +357,18 @@ html[data-motion="calm"] .student-home > .student-lobby {
   place-items: center;
   background: linear-gradient(180deg, var(--color-surface) 0%, var(--island-desert-soft) 100%);
 }
+/* Owner finding 5 (1 Dec): a lobby still (HKICO place or Knight waypoint) breathes with a slow float so the stage is not a
+   frozen picture. Reduced motion, calm and Lite hold it still. */
+.lobby-stage .module-story-world[data-still] .module-story-illustration > img:not(.module-story-backdrop) {
+  animation: lobby-still-float 6s ease-in-out infinite alternate;
+}
+@keyframes lobby-still-float { from { translate: 0 3px; } to { translate: 0 -5px; } }
+@media (prefers-reduced-motion: reduce) {
+  .lobby-stage .module-story-world[data-still] .module-story-illustration > img { animation: none; translate: none; }
+}
+:root[data-motion=calm] .lobby-stage .module-story-world[data-still] .module-story-illustration > img,
+html[data-lite] .lobby-stage .module-story-world[data-still] .module-story-illustration > img { animation: none; translate: none; }
+
 .lobby-stage .module-story-world[data-still='place'] .module-story-illustration > img {
   width: auto;
   height: min(100%, 512px);

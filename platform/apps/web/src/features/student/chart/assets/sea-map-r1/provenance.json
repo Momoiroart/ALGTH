@@ -1,15 +1,35 @@
 {
-  "mode": "Meshy nano-banana-pro",
-  "date": "2026-11-26",
-  "purpose": "Original course map pin art. Not a live 3D quality claim.",
+  "mode": "Blender (MCP for Blender, Blender 5.3), project models only; no generator, no Meshy",
+  "date": "2026-12-01",
+  "purpose": "Course map island art (3D model and flat/Lite pictures). Owner findings 4 and 7: one style, one camera, one size for every course.",
   "assets": [
     {
+      "file": "knight.glb",
+      "source": "Original model built in Blender by Relief on 1 Dec 2026 from primitive shapes: floating rock base, sand rim, grass top, stone and Lantern Amethyst (#663bc4) lantern tower with a warm lantern room, amethyst-roofed keep, gate arch, flag, trees and bushes.",
+      "tool": "Blender 5.3 via MCP for Blender (execute_blender_code); exported glTF binary, one node, 10 primitives, 1432 triangles, no textures.",
+      "license": "Original work for Algorithmics Thailand; no third-party content.",
+      "replaces": "island-knight.webp still drawn over a hidden plane (Meshy nano-banana-pro render, licence review pending). That render is no longer used."
+    },
+    {
       "file": "island-knight.webp",
-      "prompt": "Cute toybox 3D render, chunky stylised toy proportions, soft studio lighting from the upper left, gentle contact shadow, three-quarter camera angle. Cohesive palette: lantern amethyst purple, warm sand, moss green, polished gold. No text, no letters, no frame, no border. Subject: one tiny floating sand island with a stone lantern pole and a small purple flag, isolated with a transparent background, isometric three-quarter view.",
-      "tool": "Meshy nano-banana-pro text-to-image",
+      "source": "Render of knight.glb.",
+      "tool": "Blender EEVEE, orthographic three-quarter camera (direction 1, -1.15, 0.95), sun 3.2 from upper left, soft sky, transparent background; trimmed to the island outline and centred on a 512px canvas at 97% fill.",
+      "license": "Original work for Algorithmics Thailand."
+    },
+    {
+      "file": "island-beacon.webp, island-dock.webp, island-garden.webp, island-meadow.webp, island-train.webp",
+      "source": "Re-renders of the project's own Blender cel islands (platform/apps/web/src/features/auth/journey/assets/island-world-r12/*.glb), replacing the 256px stills.",
+      "tool": "Same camera, light and 512px / 97% fill as island-knight.webp, so all course pictures match.",
+      "license": "Project-authored models; see island-world-r12 *-still.json for each model's source."
+    }
+  ],
+  "history": [
+    {
       "date": "2026-11-26",
+      "file": "island-knight.webp (superseded 1 Dec)",
+      "tool": "Meshy nano-banana-pro text-to-image",
       "license": "generated (Meshy); review pending",
-      "recut_2026_11_27": "Re-framed the same Toybox render (no regeneration, no Meshy): trimmed to the island alpha bounds, centred on a 256x256 canvas, longer side 97%, so it matches the five cel islands on /learn/courses (tester feedback bca20099)."
+      "note": "Recut 27 Nov to a 256px canvas at 97% fill (tester feedback bca20099). island-knight.png in this folder is that render's source and is not shipped by the map."
     }
   ]
 }

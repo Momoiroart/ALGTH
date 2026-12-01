@@ -51,9 +51,11 @@ describe('bca20099: every sea-map island picture is drawn at the same scale', ()
   const measure = (file: string) => JSON.parse(execFileSync('python', ['-c',
     'import json,sys\nfrom PIL import Image\nim=Image.open(sys.argv[1]);b=im.split()[-1].getbbox()\nprint(json.dumps({"size":im.size,"fill":max(b[2]-b[0],b[3]-b[1])/im.size[0]}))',
     dir + file], { encoding: 'utf8' })) as { size: [number, number]; fill: number };
-  it.each(files)('%s matches the cel islands: 256px canvas, island fills at least 90% of its longer side', file => {
+  // Owner findings 4/7 (1 Dec): all islands re-rendered in Blender from one camera and light at 512px (sharper on the
+  // lobby and large maps), recut to the same 97% fill.
+  it.each(files)('%s matches the other islands: 512px canvas, island fills at least 90% of its longer side', file => {
     const { size, fill } = measure(file);
-    expect(size, `${file} canvas`).toEqual([256, 256]);
+    expect(size, `${file} canvas`).toEqual([512, 512]);
     expect(fill, `${file} fill`).toBeGreaterThanOrEqual(0.9);
   });
 });

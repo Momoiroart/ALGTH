@@ -73,15 +73,17 @@ describe('the all-courses map', () => {
 });
 
 const assets = new URL('./assets/desert-map-r1/', import.meta.url);
+// The Coding Knight lantern island is a Blender chart model kept with the sea-map art (Owner findings 4/7, 1 Dec).
+const modelUrl = (name: string) => new URL(`${name}.glb`, name === 'knight' ? new URL('./assets/sea-map-r1/', import.meta.url) : assets);
 function glb(name: string) {
-  const bytes = readFileSync(new URL(`${name}.glb`, assets));
+  const bytes = readFileSync(modelUrl(name));
   expect(bytes.toString('ascii', 0, 4)).toBe('glTF');
   const json = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString('utf8')) as {
     accessors: { count: number }[]; meshes: { primitives: { indices?: number; attributes: { POSITION: number } }[] }[]; images?: unknown[];
   };
   const primitives = json.meshes.flatMap(mesh => mesh.primitives);
   const triangles = primitives.reduce((sum, item) => sum + (item.indices === undefined ? json.accessors[item.attributes.POSITION]!.count : json.accessors[item.indices]!.count) / 3, 0);
-  return { bytes: statSync(new URL(`${name}.glb`, assets)).size, triangles, calls: primitives.length, images: json.images?.length ?? 0 };
+  return { bytes: statSync(modelUrl(name)).size, triangles, calls: primitives.length, images: json.images?.length ?? 0 };
 }
 describe('desert asset budget', () => {
   it('ships every desert model small, with one texture at most and inside the Low geometry ceiling', () => {

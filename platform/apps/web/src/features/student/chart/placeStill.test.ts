@@ -15,6 +15,14 @@ it('marks a forced desert place poster as a place still', () => {
   expect(html).toContain('data-still="place"');
 });
 
+it('floats the lobby still gently and stills it for reduced motion, calm and Lite (Owner finding 5)', () => {
+  expect(lobbyCss).toMatch(/\.module-story-world\[data-still\] \.module-story-illustration > img:not\(\.module-story-backdrop\) \{[^}]*animation:\s*lobby-still-float/);
+  expect(lobbyCss).toContain('@keyframes lobby-still-float');
+  expect(lobbyCss).toMatch(/@media \(prefers-reduced-motion: reduce\) \{[^}]*lobby-still-float|@media \(prefers-reduced-motion: reduce\) \{\s*\.lobby-stage \.module-story-world\[data-still\]/);
+  expect(lobbyCss).toMatch(/:root\[data-motion=calm\] \.lobby-stage \.module-story-world\[data-still\]/);
+  expect(lobbyCss).toMatch(/html\[data-lite\] \.lobby-stage \.module-story-world\[data-still\] \.module-story-illustration > img/);
+});
+
 it('draws a place still whole, at most twice its 256 px size, never cover-cropped', () => {
   const rule = lobbyCss.match(/\.lobby-stage \.module-story-world\[data-still='place'\] \.module-story-illustration > img \{([^}]*)\}/)?.[1] ?? '';
   expect(rule).toMatch(/object-fit:\s*contain/);

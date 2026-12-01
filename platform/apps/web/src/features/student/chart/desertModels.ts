@@ -5,9 +5,10 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import type { DesertModel } from './desertPlaces';
 
-const files = import.meta.glob('./assets/desert-map-r1/*.glb', { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
+// The Coding Knight lantern island (Owner findings 4/7, 1 Dec) is a Blender chart model too; it lives with the sea-map art.
+const files = import.meta.glob(['./assets/desert-map-r1/*.glb', './assets/sea-map-r1/knight.glb'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 export function desertModelUrl(name: DesertModel): string {
-  const url = files[`./assets/desert-map-r1/${name}.glb`];
+  const url = files[`./assets/desert-map-r1/${name}.glb`] ?? files[`./assets/sea-map-r1/${name}.glb`];
   if (!url) throw new Error('desert-model-missing');
   return url;
 }

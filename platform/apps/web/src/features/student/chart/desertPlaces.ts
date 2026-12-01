@@ -3,9 +3,9 @@
 // Presentation only: never access, progress or completion. No three import, so the charts can read it eagerly.
 
 /** The desert map's models (assets/desert-map-r1, Blender-built, project-owned). */
-export const DESERT_MODELS = ['camp', 'tent', 'oasis', 'workshop', 'yard', 'rider'] as const;
+export const DESERT_MODELS = ['camp', 'tent', 'oasis', 'workshop', 'yard', 'rider', 'knight'] as const;
 export type DesertModel = typeof DESERT_MODELS[number];
-export type DesertPlace = Exclude<DesertModel, 'rider'>;
+export type DesertPlace = Exclude<DesertModel, 'rider' | 'knight'>;
 export const isDesertModel = (name: string): name is DesertModel => (DESERT_MODELS as readonly string[]).includes(name);
 
 /** Only the HKICO courses cross the desert; POSN, Luau and robotics keep their sea. */

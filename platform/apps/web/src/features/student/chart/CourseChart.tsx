@@ -67,12 +67,12 @@ export function courseUnits(courses: CourseMap['courses'], lessons: MapLesson[])
     const desert = isDesertCourse(course.slug)
       ? (({ models, flag }) => ({ cluster: models, flag, group: 'hkico', ground: 'sand' as const }))(desertLook(desertCoursePlace(course.slug), { done: state === 'done', current: course.id === current }))
       : null;
-    const still = desert ? undefined : coursePicture({}, course.slug);
     return { id: course.id, earned, total: count.total, done: count.completed, current: course.id === current,
-      ...(course.slug === 'coding-knight' && still ? { still } : {}),
       scene: theme === 'posn' ? 'garden' : theme === 'luau' ? 'bridge' : 'unknown',
-      // Its exam family's archipelago, or a look of its own for any new course (islandLooks.ts).
-      ...(desert ?? (({ models, tint, flag }) => ({ cluster: models, tint, flag }))(courseLook(course.slug, course.id))),
+      // Owner findings 4 and 7 (1 Dec): one island per course at one size, the same model the flat map pictures. A 2-3 island
+      // cluster shrank each island to 0.56-0.66, and Coding Knight was a 2D picture over a hidden plane. Knight now has its
+      // own Blender lantern island (assets/sea-map-r1/knight.glb), lit and scaled like the rest.
+      ...(desert ?? (({ models, tint, flag }) => ({ cluster: course.slug === 'coding-knight' ? ['knight'] : models.slice(0, 1), tint, flag }))(courseLook(course.slug, course.id))),
       state };
   });
 }
