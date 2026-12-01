@@ -19,7 +19,7 @@ export const studentEn = {
   // MAP: the row of course cards under the all-courses sea map.
   seaRouteLabel: 'Your courses, island by island',
   // C10b: the HKICO desert map (Pong rides across the sand, so nobody sails).
-  setOff: 'Set off',
+  setOff: 'Start',
   desertHint: 'Tap a place and Pong rides there.',
   // Fix pass 11 (r13 defect 5): the pin says where the learner is, in plain words.
   pongHere: 'You are here',
@@ -41,7 +41,7 @@ export const studentEn = {
     stopDone: 'Done', stopNow: 'You are here', stopBehind: 'Not finished', stopAhead: 'Ahead',
     stopName: (stop: number, place: string) => `Stop ${stop} · ${place}`,
     lessonNo: (lesson: number) => `Lesson ${lesson}`,
-    gameTrail: 'Trail game', gameStage: 'Stage game', gameExam: 'Exam day',
+    gameTrail: 'Trail game', gameStage: 'Lesson game', gameExam: 'Exam day',
     castPong: 'With Pong', castNana: 'With Pong and Nana',
     // P9: real HKICO paper questions in a lesson, and in a stop.
     paper: (count: number) => `${count} real exam ${count === 1 ? 'question' : 'questions'}`,
@@ -56,7 +56,7 @@ export const studentEn = {
     badgeAllExams: 'Every exam', howAllExams: (exams: number) => `Finish all ${exams} end-of-module exams.`,
     mapShow: 'See the desert map',
     mapTitle: 'Course map',
-    mapHint: 'Tap a place to circle it, then set off.',
+    mapHint: 'Tap a place to circle it, then press Start.',
     mapOverview: 'Whole map',
     lessonsAt: (place: string) => `Lessons at ${place}`,
     backToMap: 'Back to the map',

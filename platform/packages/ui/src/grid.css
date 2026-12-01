@@ -27,7 +27,8 @@
 .kit-grid-bridge-planks { flex:1; display:flex; gap:3%; border-block:2px solid var(--map-stone-dark); background:color-mix(in oklab,var(--map-stone-open) 30%,var(--color-surface)); }
 .kit-grid-bridge-plank { flex:1; border-inline:1px solid var(--map-stone-dark); border-radius:calc(var(--radius-control) / 7); background:linear-gradient(180deg,var(--map-stone-open),color-mix(in oklab,var(--map-stone-open) 45%,var(--map-stone-dark))); box-shadow:inset 0 2px 0 color-mix(in oklab,var(--color-surface) 50%,transparent); }
 @keyframes kit-grid-appear { from { opacity: 0; transform: scale(.4); } to { opacity: 1; transform: none; } }
-.kit-grid-tile[data-kind=flag] { box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--color-primary); }
+/* The goal is information, not elevation: an inset outline survives Lite's box-shadow reset. */
+.kit-grid-tile[data-kind=flag] { box-shadow: 0 2px 0 var(--edge-card); outline: 2px solid var(--trail-now-edge); outline-offset: -2px; }
 .kit-grid[data-mood=win] .kit-grid-tile[data-kind=flag] { background: var(--color-primary-soft); }
 .kit-grid-tile[data-kind=bed] { box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--island-desert-ink); background: var(--island-desert-soft); }
 .kit-grid-tile[data-kind=bed][data-planted] { background: var(--color-fits-bg); box-shadow: 0 2px 0 var(--edge-card), inset 0 0 0 2px var(--color-fits); }
@@ -97,7 +98,8 @@
 .kit-program-controls button { min-height:48px; padding-inline:16px; border:0; border-radius:var(--radius-control); font:inherit; font-weight:800; cursor:pointer; touch-action:manipulation; }
 .kit-program-play { background:var(--color-primary); color:var(--color-on-primary); }
 .kit-program-clear { background:var(--color-tag); color:var(--color-on-tag); }
-.kit-program-controls button:disabled { opacity:.45; cursor:default; }
+/* Keep disabled words readable; the neutral fill and dashed inset edge carry the off state, not faded text. */
+.kit-program-controls button:disabled { opacity:1; background:var(--color-surface); color:var(--color-muted); outline:2px dashed var(--color-input-border); outline-offset:-2px; box-shadow:none; cursor:default; }
 .kit-program-controls button:focus-visible, .kit-program-strip li button:focus-visible { outline:3px solid var(--color-primary); outline-offset:2px; }
 .kit-move-dock { display: flex; justify-content: center; gap: 8px; }
 .kit-move-key { display: grid; place-items: center; align-content: center; flex: 1 1 0; min-width:48px; max-width:60px; height:56px; border: 0; border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-on-primary); box-shadow: 0 3px 0 var(--color-primary-hover); cursor: pointer; touch-action: manipulation; transition: transform var(--duration-press) var(--ease-out); }
@@ -127,7 +129,8 @@
 .kit-trail-stop { position: relative; display: grid; place-items: center; width:48px; height:48px; border: 2px solid var(--edge-strong); border-radius: 50%; background: var(--color-surface); color: var(--color-ink); font-family: var(--font-display); font-size: var(--type-body); font-weight: 800; line-height: 1; cursor: pointer; transition: color 150ms ease, background-color 150ms ease, border-color 150ms ease; }
 .kit-trail li[data-state=done] .kit-trail-stop { border-color: var(--trail-done-edge); background: var(--trail-done-bg); color: var(--trail-done-ink); font-weight: 900; }
 .kit-trail li[data-state=now] .kit-trail-stop { border-color: var(--trail-now-edge); background: var(--trail-now-bg); box-shadow: 0 0 0 4px var(--trail-now-ring); color: var(--trail-now-ink); font-weight: 900; }
-.kit-trail-stop:disabled { color: var(--color-muted); border-style: dashed; cursor: default; }
+/* Override the app-wide button opacity without changing the disabled guard. */
+.kit-trail-stop:disabled { opacity: 1; color: var(--color-muted); border-color: var(--color-input-border); border-style: dashed; cursor: default; }
 .kit-trail-stop:focus-visible, .kit-trail-nav:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
 .kit-trail-nav { width: 48px; height: 48px; display: grid; place-items: center; border: 0; border-radius: var(--radius-control); background: var(--color-primary-soft); color: var(--color-primary); font: 800 24px/1 var(--font-display); cursor: pointer; touch-action: manipulation; }
 .kit-trail-nav:disabled { opacity: .45; cursor: default; }

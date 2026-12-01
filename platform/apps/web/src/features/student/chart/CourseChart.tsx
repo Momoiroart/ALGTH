@@ -114,7 +114,7 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
   const [stage, box] = useBox<HTMLDivElement>();
   // A phone (a stage under 500 px wide) shows the sea in 2D: there the 3D sea stood six courses' islands small in the
   // middle, their signs on long posts and pins (MAP round 2); the 2D map gives each course its own row and picture.
-  const narrow = box.width > 0 && box.width < 500;
+  const narrow = box.outerWidth > 0 && box.outerWidth < 500;
   const [circled, setCircled] = useState('');
   const [cameraMode, setCameraMode] = useState<'pan' | 'rotate'>('pan');
   const navigate = useNavigate();
@@ -149,11 +149,14 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
   // never stand on each other (MAP round 2: at 768 the six 163 px islands overlapped down each column).
   const column = aspect < 1.3 && units.length > 2 && box.height ? .9 * 2 * (box.height * .64) / (units.length - 1) : Infinity;
   // Fix pass 10 (r12 defect 3): one course alone on a wide map stands larger (it was a small island in a big sea at 1440).
-  const island = Math.min(units.length === 1 && !moduleMap ? 240 : 200, column, Math.max(96, box.width * (aspect >= 1.3 ? (units.length === 1 && !moduleMap ? .24 : .17) : .3)));
+  const wideSingleFlat = fallback && units.length === 1 && !moduleMap && aspect >= 1.3;
+  const island = Math.min(wideSingleFlat ? 360 : units.length === 1 && !moduleMap ? 240 : 200, column, Math.max(96, box.width * (aspect >= 1.3 ? (units.length === 1 && !moduleMap ? (wideSingleFlat ? .3 : .24) : .17) : .3)));
   // On a tall map the first island stands just under its sign (the signs' headroom + the sign's rise above its island), not
   // at a quarter of the stage: six courses need the room (MAP round 2: on the phone each sign stood over the island before it).
   const firstAt = box.height && aspect < 1.3 ? Math.min(26, ((66 + island * .45 + 6) / box.height) * 100) : 26;
-  const flat = fallbackPoints(units.length, aspect, box.height ? ((island / 2 + 6) / box.height) * 100 : 10, firstAt);
+  const flat = wideSingleFlat
+    ? [{ x: 50, y: 56 }]
+    : fallbackPoints(units.length, aspect, box.height ? ((island / 2 + 6) / box.height) * 100 : 10, firstAt);
   // Short signs (number and course; the Set sail bar says the circled one's count) on a phone or a tablet. On a wider map
   // every sign starts full and the kit's measure (useShortStops) shortens and leans only the ones that would cover another.
   const compact = box.width > 0 && box.width < 640;

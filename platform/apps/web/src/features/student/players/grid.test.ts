@@ -33,6 +33,7 @@ describe('the Coding Knight grid player', () => {
     const done = levelEvidence(all, 7, null);
     expect(done.passed).toBe(true);
     expect(done.checks.map((c) => c.id)).toEqual(knightTasks.map((t) => t.id));
+    expect(done.checks[0].label).toEqual({ en: 'Step 1', th: 'ขั้นที่ 1' });
     expect(done.result).toEqual({ error: null });
     expect(levelEvidence({ 'ck-t1': 2 }, 1, null).passed).toBe(false);
   });
@@ -60,7 +61,7 @@ describe('the Coding Knight grid player', () => {
     // Owner 20 Nov (rule 18): 5-part card dropped; GameZone + Pong FaceCard render instead
     expect(html).toContain('class="kit-gamezone"');
     expect(html).toContain('class="kit-face"');
-    expect(html).toContain('ด่านย่อยที่ 1 จาก 12');
+    expect(html).toContain('ขั้นที่ 1 จาก 12');
   });
   it('keeps one MoveDock in the dock while playing and after a win; the win card goes over the board (C3)', () => {
     const source = readFileSync(new URL('./grid.tsx', import.meta.url), 'utf8');

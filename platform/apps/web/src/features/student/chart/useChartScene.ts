@@ -13,10 +13,16 @@ export function arriveOnce(arrive: (id: string) => void) {
 
 export function useBox<T extends HTMLElement>() {
   const ref = useRef<T>(null);
-  const [box, setBox] = useState({ width: 0, height: 0 });
+  const [box, setBox] = useState({ width: 0, height: 0, outerWidth: 0 });
   useLayoutEffect(() => {
     const node = ref.current; if (!node) return;
-    const read = () => setBox(was => was.width === node.clientWidth && was.height === node.clientHeight ? was : { width: node.clientWidth, height: node.clientHeight });
+    const read = () => {
+      const width = node.clientWidth, height = node.clientHeight;
+      // Mode-dependent borders change clientWidth, not the allocated border-box width. offsetWidth is the border-box
+      // width and ignores transforms; the rect is a fallback for environments that do not expose it.
+      const outerWidth = node.offsetWidth || node.getBoundingClientRect().width || width;
+      setBox(was => was.width === width && was.height === height && was.outerWidth === outerWidth ? was : { width, height, outerWidth });
+    };
     read();
     if (typeof ResizeObserver !== 'function') return;
     const watch = new ResizeObserver(read); watch.observe(node);

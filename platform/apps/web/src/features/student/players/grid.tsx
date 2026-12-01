@@ -180,7 +180,7 @@ export function stopState(stars: Stars, i: number, current: number, tasks: reado
 
 /** The evidence of a finished level: one check per task, passed when it has stars. */
 export function levelEvidence(stars: Stars, attempts: number, prediction: Evidence['prediction'], version = KNIGHT_VERSION, tasks: readonly TaskTask[] = knightTasks, lessonSlug = 'ck-l1'): Evidence {
-  const checks = tasks.map((task, i) => ({ id: task.id, label: { en: `Stage ${i + 1}`, th: `ด่านย่อยที่ ${i + 1}` }, passed: !!stars[task.id] }));
+  const checks = tasks.map((task, i) => ({ id: task.id, label: { en: `Step ${i + 1}`, th: `ขั้นที่ ${i + 1}` }, passed: !!stars[task.id] }));
   return { result: { error: null }, checks, passed: checks.every((c) => c.passed), contentVersion: version, lessonId: lessonSlug,
     code: writeDraft(stars), attempts, hintsUsed: 0, answerRevealed: false, prediction };
 }

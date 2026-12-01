@@ -128,7 +128,7 @@ describe('Level 4 queues a plan and only runs it on Play', () => {
     expect(page.body.textContent).toContain('Gate reached!');
     expect(l4.onRun).not.toHaveBeenCalled();
     expect(l4.onComplete).not.toHaveBeenCalled();
-    expect(page.body.textContent).toContain('Stage 1 of 12');
+    expect(page.body.textContent).toContain('Step 1 of 12');
   });
 });
 

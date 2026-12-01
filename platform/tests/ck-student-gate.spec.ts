@@ -1079,11 +1079,13 @@ test('Phase 0 Part 4: stage backgrounds, dark mode and tour', async ({ page }) =
     await signIn(page, learner.username, 'en');
     for (const theme of ['light', 'dark'] as const) {
       runLocalSql(`update public.student_profiles set theme_mode='${theme}' where user_id='${learner.id}';`);
-      for (const [w, h] of [[1440, 900], [390, 844]] as const) for (const lang of ['en', 'th'] as const) for (const [world, lesson] of lessons) {
-        if (w === 390 && lang === 'th' && world !== 'desert') continue;
+      for (const [w, h] of [[1440, 900], [768, 1024], [390, 844]] as const) for (const lang of ['en', 'th'] as const) for (const [world, lesson] of lessons) {
         const tag = `${world} ${w} ${lang} ${theme}`;
         console.log(`P4 ${tag}: open`);
         await page.setViewportSize({ width: w, height: h });
+        // Phones squeeze wide sky bands into a short scene, so natural horizons score higher there.
+        // A real inset frame or plate edge measures ~100 % and is still caught.
+        const seamLimit = w < 640 ? 75 : limit;
         await page.evaluate(l => { localStorage.setItem('algorithmics.language', l); localStorage.removeItem('algth.lite'); }, lang);
         await page.goto(`/learn/lesson/${lesson}`);
         await expect(page.locator('.kit-grid-tile').first()).toBeVisible({ timeout: 40_000 });
@@ -1093,14 +1095,57 @@ test('Phase 0 Part 4: stage backgrounds, dark mode and tour', async ({ page }) =
         expect.soft(over, `${tag}: tour card over the board or dock`).not.toMatch(/board|dock/);
         if (dir && over !== 'no tour') await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-tour.png` });
         const skip = page.getByRole('button', { name: /Skip tour|ข้ามการแนะนำ|ข้าม/ }); if (await skip.isVisible().catch(() => false)) await skip.click();
+        // Measure an initial-entry layout, not a position altered by Skip tour's focus/scroll behaviour.
+        await page.goto(`/learn/lesson/${lesson}`);
+        await expect(page.locator('.kit-grid-tile').first()).toBeVisible({ timeout: 40_000 });
         await page.waitForTimeout(400);
+        expect.soft(await page.evaluate(() => ({ x: scrollX, y: scrollY })), `${tag}: initial scroll origin`).toEqual({ x: 0, y: 0 });
         if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}.png` });
         console.log(`P4 ${tag}: audit`);
         // The whole game area (scene + dock + its hint) fits the first screen on PC and tablet, and on a phone the queued
         // program bar stays one slim row over the scene (it wrapped into a tall panel over the board).
         const fit = await page.evaluate(() => { const z = document.querySelector('.kit-gamezone')?.getBoundingClientRect(); const head = document.querySelector('.kit-gamezone-header .kit-program')?.getBoundingClientRect();
           return { bottom: z ? Math.round(z.bottom) : 0, view: innerHeight, head: head ? Math.round(head.height) : 0 }; });
-        if (w >= 768) expect.soft(fit.bottom, `${tag}: game area bottom inside the first screen (${fit.view})`).toBeLessThanOrEqual(fit.view);
+        expect.soft(fit.bottom, `${tag}: game area bottom inside the first screen (${fit.view})`).toBeLessThanOrEqual(fit.view);
+        // Read actual initial hit targets without Locator.click's automatic scrolling hiding a fold defect.
+        const dockTargets = async () => page.evaluate(() => [...document.querySelectorAll<HTMLButtonElement>('.kit-gamezone-dock .kit-move-key, .kit-gamezone-dock .kit-program-play, .kit-gamezone-dock .kit-program-clear')].map(button => {
+          const r = button.getBoundingClientRect(); const style = getComputedStyle(button);
+          const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+          return { key: button.dataset.key ?? button.className, disabled: button.disabled,
+            visible: style.visibility !== 'hidden' && style.display !== 'none' && Number(style.opacity) > 0,
+            fits: r.left >= 0 && r.top >= 0 && r.right <= innerWidth && r.bottom <= innerHeight,
+            sized: r.width >= 47.5 && r.height >= 47.5, owned: !!hit && (hit === button || button.contains(hit)) };
+        }));
+        if (world !== 'desert') {
+          for (const key of ['left', 'up', 'down', 'right', world === 'frost' ? 'sword' : 'torch'])
+            await expect.soft(page.locator(`.kit-gamezone-dock .kit-move-key[data-key="${key}"]`), `${tag}: required ${key} control`).toHaveCount(1);
+          await expect.soft(page.locator('.kit-gamezone-dock .kit-program-play'), `${tag}: required Play`).toHaveCount(1);
+          await expect.soft(page.locator('.kit-gamezone-dock .kit-program-clear'), `${tag}: required Clear`).toHaveCount(1);
+          await expect.soft(page.locator('.kit-program-clear'), `${tag}: empty queue cannot clear`).toBeDisabled();
+        }
+        const emptyTargets = await dockTargets();
+        expect.soft(emptyTargets.length, `${tag}: expected dock controls`).toBeGreaterThan(0);
+        for (const control of emptyTargets) {
+          expect.soft(control.visible && control.fits && control.sized && control.owned, `${tag} empty: ${JSON.stringify(control)}`).toBe(true);
+        }
+        const programPlay = page.locator('.kit-program-play');
+        if (await programPlay.count()) {
+          await expect.soft(programPlay, `${tag}: empty program cannot play`).toBeDisabled();
+          const firstArrow = page.locator('.kit-gamezone-dock .kit-move-key[data-key="right"]');
+          const r = await firstArrow.boundingBox();
+          if (r && r.y >= 0 && r.y + r.height <= h) {
+            await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2);
+            expect.soft(await page.evaluate(() => ({ x: scrollX, y: scrollY })), `${tag}: enqueue does not scroll`).toEqual({ x: 0, y: 0 });
+            await expect.soft(programPlay, `${tag}: queued program can play`).toBeEnabled();
+            await expect.soft(page.locator('.kit-program-clear'), `${tag}: queued program can clear`).toBeEnabled();
+            const populatedTargets = await dockTargets();
+            for (const control of populatedTargets) expect.soft(control.visible && control.fits && control.sized && control.owned, `${tag} populated: ${JSON.stringify(control)}`).toBe(true);
+            const after = await page.locator('.kit-gamezone').boundingBox();
+            expect.soft(after ? Math.round(after.y + after.height) : 0, `${tag}: populated queue keeps game area stable`).toBe(fit.bottom);
+            const clear = page.locator('.kit-program-clear'); const cr = await clear.boundingBox();
+            if (cr && cr.y >= 0 && cr.y + cr.height <= h) await page.mouse.click(cr.x + cr.width / 2, cr.y + cr.height / 2);
+          } else expect.soft(false, `${tag}: cannot enqueue without auto-scrolling offscreen arrow`).toBe(true);
+        }
         if (w < 640 && fit.head) expect.soft(fit.head, `${tag}: phone program bar height`).toBeLessThanOrEqual(76);
         // The board's empty tiles are part of the game world: the same light ground in both themes (dark showed grey).
         const tile = await page.evaluate(() => { const el = [...document.querySelectorAll('.kit-grid-tile')].find(t => !t.querySelector('img') && t.getAttribute('data-kind') !== 'gap'); if (!el) return 255;
@@ -1111,8 +1156,8 @@ test('Phase 0 Part 4: stage backgrounds, dark mode and tour', async ({ page }) =
         expect.soft(found.small, `${tag}: dock controls under 48 px`).toEqual([]);
         if (lang === 'en') {
           const rest = await seam(`scene-${world}-${w}-${theme}`);
-          expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(limit);
-          expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(limit);
+          expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(seamLimit);
+          expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(seamLimit);
           // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
           const right = page.locator('.kit-move-key[data-key="right"]').first();
           if (await right.isVisible().catch(() => false)) {
@@ -1125,6 +1170,14 @@ test('Phase 0 Part 4: stage backgrounds, dark mode and tour', async ({ page }) =
           expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(limit);
           console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
           if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-moved.png` });
+          // Movement persists the queue. Restore the empty state before the next locale/viewport case.
+          const clearQueue = page.locator('.kit-program-clear');
+          if (await clearQueue.count()) {
+            await expect(clearQueue).toBeEnabled();
+            await clearQueue.click();
+            await expect(page.locator('.kit-program-strip li[data-step="queued"]')).toHaveCount(0);
+            await expect(page.locator('.kit-program-play')).toBeDisabled();
+          }
         }
       }
     }
