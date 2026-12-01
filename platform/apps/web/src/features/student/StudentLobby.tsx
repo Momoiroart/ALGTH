@@ -305,7 +305,7 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
       {/* CENTER 3D DOCK STAGE */}
       <div className="lobby-stage">
         {/* The learner's current island, live: the same authored scene and resident as the course map (Owner 22:59). */}
-        {activeModule && <ModuleIslandScene key={`${activeModule.id}:${next?.slug ?? ''}`} activeSlug={next?.slug} posterOnly={!!desertPreview} lessons={moduleLessons} art={desertPreview ?? (next?.slug.startsWith('ck-') ? lessonWaypointArt(next.slug) : undefined) ?? moduleStoryArt(activeModule.id, moduleSlugs)}
+        {activeModule && <ModuleIslandScene key={`${activeModule.id}:${next?.slug ?? ''}`} activeSlug={next?.slug} posterOnly={false} lessons={moduleLessons} art={desertPreview ?? (next?.slug.startsWith('ck-') ? lessonWaypointArt(next.slug) : undefined) ?? moduleStoryArt(activeModule.id, moduleSlugs)}
           title={t.moduleStories[moduleNarrativeKey(activeModule.id, moduleSlugs)].title} t={t}
           overlay={<div className="lobby-stage-callout">
           {auth.student?.world_name && <span className="lobby-world-badge">{auth.student.world_name}</span>}

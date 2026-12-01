@@ -10,6 +10,14 @@ import type { DesertModel, DesertPlace } from './desertPlaces';
 /** The islands drawn for one stop, a colour wash over them (a new course's own colour), and its flag. */
 export type IslandLook = { models: readonly (ModelName | DesertModel)[]; tint?: string; flag: string };
 
+/** Owner 1 Dec: the three Coding Knight worlds must not read as one repeated lighthouse. World 1 is the authored lantern
+ *  isle (knight.glb), World 2 the frost beacon, World 3 the meadow stage; each has its own colour, by module order. */
+export const KNIGHT_WORLDS: readonly IslandLook[] = [
+  { models: ['knight'], tint: '#9366ea', flag: '#663bc4' },
+  { models: ['beacon'], tint: '#7fb2ee', flag: '#3b6fd8' },
+  { models: ['meadow'], tint: '#e2a33a', flag: '#c98a4b' },
+];
+
 /** C10b: a desert stop is its own place, no wash; its flag says done (green), where Pong is now (orange) or ahead (sand). */
 export const DESERT_FLAGS = { done: '#2f8f5b', current: '#f08c3a', ahead: '#c98a4b' } as const;
 export function desertLook(place: DesertPlace, state: { done: boolean; current: boolean }): IslandLook {
@@ -49,6 +57,7 @@ export function courseLook(slug: string, id = slug): IslandLook {
 }
 /** A module's island: its friend's island for the POSN topics, otherwise one of its own (Luau's bridges alternate dock and beacon). */
 export function moduleLook(scene: LearningScene | undefined, id: string, index: number): IslandLook {
+  if (scene === 'knight') return KNIGHT_WORLDS[index % KNIGHT_WORLDS.length]!;
   if (scene === 'meadow' || scene === 'garden' || scene === 'train') return { models: [scene], flag: '#d9a441' };
   if (scene === 'bridge') return { models: [index % 2 ? 'beacon' : 'dock'], tint: PALETTE[index % PALETTE.length], flag: '#3f8fd4' };
   return own(id, 1);

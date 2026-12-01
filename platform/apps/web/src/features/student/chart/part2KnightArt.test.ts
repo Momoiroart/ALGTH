@@ -6,12 +6,20 @@ import { isDesertModel } from './desertPlaces';
 // Phase 0 Part 2, tester feedback 096da4b4 and 54dd2030 (27 Nov, reproduced on 41938927 with a synthetic CK learner).
 describe('096da4b4: a Coding Knight learner never gets the HKICO desert camp on /learn', () => {
   for (const slug of ['ck-l1', 'ck-l2', 'ck-l3', 'ck-l4', 'ck-l5', 'ck-l6', 'ck-l9', 'ck-l12']) {
-    it(`${slug} shows Knight art, in 3D as in Lite`, () => {
+    // Owner 1 Dec: the Knight lobby is a live 3D island now, on its own authored model. 096da4b4 still holds: the
+    // cluster is the Knight's lantern isle and never an HKICO desert place (camp, tent, oasis, workshop, yard).
+    it(`${slug} shows the Knight's own live island, never an HKICO place`, () => {
       const choice = lobbyIslandFallback(['ck-l1', 'ck-l2', 'ck-l3', 'ck-l4', 'ck-l5'], slug);
-      expect(choice.posterOnly, `${slug}: the lobby shows the Knight picture, not a 3D desert island`).toBe(true);
-      expect((choice.cluster ?? []).some(isDesertModel), `${slug}: no HKICO desert model`).toBe(false);
+      expect(choice.posterOnly, `${slug}: the lobby is live 3D, the picture is only its fallback`).toBe(false);
+      expect(choice.cluster, `${slug}: the Knight's own island`).toEqual(['knight']);
+      expect((choice.cluster ?? []).some(name => isDesertModel(name) && name !== 'knight' && name !== 'rider'), `${slug}: no HKICO desert place`).toBe(false);
     });
   }
+  it('an HKICO module shows its own desert place, live', () => {
+    const choice = lobbyIslandFallback(['hkico-py1-l1'], 'hkico-py1-l1');
+    expect(choice.posterOnly).toBe(false);
+    expect(choice.cluster).toEqual(['camp']);
+  });
   it('other courses keep their live 3D island', () => {
     expect(lobbyIslandFallback(['posn-loops-1'], 'posn-loops-1').posterOnly).toBe(false);
   });

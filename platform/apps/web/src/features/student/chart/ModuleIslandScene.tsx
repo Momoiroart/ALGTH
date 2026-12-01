@@ -4,17 +4,20 @@ import type { StudentCopy } from '../../../i18n/student.en';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
 import type { MapLesson } from '../courseMapModel';
 import { moduleScene } from './learningScenes';
+import { desertPlace, isDesertCourse } from './desertPlaces';
 import type { ChartView } from './model';
 import type { ChartScene } from './scene';
 import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
 import './chart.css';
 
-/** Which island the lobby stage shows. Coding Knight has no authored 3D island here: its earlier mapping borrowed the HKICO
- *  desert models (camp, tent, oasis...), so a Knight learner saw the HKICO camp (tester feedback 096da4b4). Knight shows its
- *  own Toybox waypoint picture instead, the same art Lite already showed. */
-export function lobbyIslandFallback(slugs: string[], activeSlug?: string): { posterOnly: boolean; cluster?: undefined } {
+/** Which island the lobby stage shows (Owner, 1 Dec: live 3D islands, not a small still). Coding Knight now has its own
+ *  authored Blender island (sea-map-r1/knight.glb) and HKICO its desert place model, so neither is forced to a picture.
+ *  Before that, Knight borrowed the HKICO camp (tester feedback 096da4b4); the cluster below keeps each on its own model.
+ *  The picture is still the fallback for Lite, reduced motion and a scene that fails. */
+export function lobbyIslandFallback(slugs: string[], activeSlug?: string): { posterOnly: boolean; cluster?: readonly string[] } {
   const knight = moduleScene(slugs) === 'knight' || /^ck-l\d+$/.test(activeSlug ?? '');
-  return { posterOnly: knight };
+  const hkico = slugs.some(slug => isDesertCourse(slug));
+  return { posterOnly: false, cluster: knight ? ['knight'] : hkico ? [desertPlace(slugs)] : undefined };
 }
 
 /** The same authored island as the map, framed for meeting its resident. No access state is written here. */
@@ -26,14 +29,16 @@ export function ModuleIslandScene({ lessons, art, title, t, activeSlug, posterOn
   const prefs = useDevicePrefs();
   const host = useRef<HTMLDivElement>(null), runtime = useRef<ChartScene | null>(null);
   const [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [paused, setPaused] = useState(false);
-  const knightStill = lobbyIslandFallback(lessons.map(lesson => lesson.slug), activeSlug).posterOnly && !!art;
+  const lobbyLook = lobbyIslandFallback(lessons.map(lesson => lesson.slug), activeSlug);
+  const knightStill = lobbyLook.posterOnly && !!art;
+  const hkico = lessons.some(lesson => isDesertCourse(lesson.slug));
   const fallback = posterOnly || knightStill || prefs.lite || prefs.reducedMotion || failed;
   const view = useMemo<ChartView>(() => {
     const id = lessons[0]?.moduleId ?? '';
     const done = lessons.filter(lesson => lesson.state === 'completed' || lesson.state === 'mastered').length;
     const scene = moduleScene(lessons.map(lesson => lesson.slug));
-    const cluster = undefined;
-    return { selected: id, path: [], units: id ? [{ id, total: lessons.length, done, cluster,
+    const cluster = lobbyLook.cluster as ChartView['units'][number]['cluster'];
+    return { selected: id, path: [], units: id ? [{ id, total: lessons.length, done, cluster, ...(hkico ? { ground: 'sand' as const } : {}),
       state: lessons.every(lesson => lesson.state === 'locked') ? 'locked' : done === lessons.length ? 'done' : 'open',
       current: true, scene,
     }] : [] };

@@ -80,7 +80,8 @@ export function courseUnits(courses: CourseMap['courses'], lessons: MapLesson[])
 const seaPictures = import.meta.glob<string>('./assets/sea-map-r1/island-*.webp', { eager: true, query: '?url', import: 'default' });
 /** A course's own picture: an HKICO course's desert place, any other course's first island (art/sea-map-r1, Blender). */
 export function coursePicture(unit: Pick<ChartUnit, 'cluster' | 'ground'>, slug: string) {
-  if (slug === 'coding-knight') return seaPictures['./assets/sea-map-r1/island-knight.webp'];
+  // The all-courses Knight and Knight World 1 show the lantern isle; Worlds 2 and 3 show their own island (Owner, 1 Dec).
+  if (slug === 'coding-knight' && (!unit.cluster || unit.cluster[0] === 'knight')) return seaPictures['./assets/sea-map-r1/island-knight.webp'];
   if (unit.ground === 'sand' || isDesertCourse(slug)) return placePicture(desertCoursePlace(slug));
   return seaPictures[`./assets/sea-map-r1/island-${unit.cluster?.[0] ?? 'meadow'}.webp`] ?? seaPictures['./assets/sea-map-r1/island-meadow.webp'];
 }
