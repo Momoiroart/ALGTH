@@ -1,306 +1,150 @@
-import { useState, useCallback, useRef } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { PlayerProps, Evidence } from '../../players';
 import { worksheetLessons, isWorksheetComplete, type WorksheetLesson } from './tasks-worksheets';
+import { executeTheater, type TheaterExecution, type TheaterState } from './theaterEngine';
+import { FaceCard, GameZone, Pong, ProgramStrip, RepeatCountControl, TaskTrail } from '@algorithmics/ui';
+import type { SpriteClip } from '@algorithmics/ui';
+import { ArrowLeft, ArrowRight, Flag, Maximize2, Minimize2, Play, Repeat, RotateCcw, Sparkles, Timer, Zap } from 'lucide-react';
+import { kitSprite } from './kitSprite';
 import pongIdle from './art/pong-face-idle.webp';
 import pongHappy from './art/pong-face-happy.webp';
 import pongOops from './art/pong-face-oops.webp';
-import pongLook from './art/pong-face-look.webp';
-import { kitFaces } from './kitSprite';
-import workshop from '../../chart/assets/story-r12/module-knight-3.webp';
-import sceneCurtain from './art/ws-scene-curtain.webp';
-import sceneBridge from './art/ws-scene-bridge.webp';
-import sceneBell from './art/ws-scene-bell.webp';
-import sceneSpotlight from './art/ws-scene-spotlight.webp';
-import { FaceCard } from '@algorithmics/ui';
-import { Check, ArrowRight, Lightbulb, CheckCircle2 } from 'lucide-react';
 import { studentEn } from '../../../../i18n/student.en';
 import { studentTh } from '../../../../i18n/student.th';
-import './worksheet.css';
-
-// L10's four story scenes each carry their own illustration (Meshy, 2026-11-25) instead of a shared placeholder.
-const sceneArt: Record<string, string> = { curtain: sceneCurtain, bridge: sceneBridge, bell: sceneBell, spotlight: sceneSpotlight };
-
-function ProgramExample({ hop, locale }: { hop: boolean; locale: 'en' | 'th' }) {
-  const [beat, setBeat] = useState(-1);
-  const th = locale === 'th';
-  const frames = hop ? (th ? ['กระโดด', 'กระโดด', 'กระโดด'] : ['Hop', 'Hop', 'Hop'])
-    : (th ? ['เดินขวา', 'เดินขวา', 'รอ'] : ['Move right', 'Move right', 'Wait']);
-  return <div className="ws-program-example">
-    <div className="ws-example-track" data-action={hop ? 'hop' : 'walk'} aria-hidden="true">
-      {[0, 1, 2].map(position => <span className="ws-example-cell" key={position}>
-        {position === (hop ? 1 : Math.min(2, beat + 1)) && <img key={hop ? beat : 0} className={hop && beat >= 0 ? 'ws-example-hop' : undefined} src={hop && beat >= 0 ? kitFaces.happy : kitFaces.ready} alt="" width={64} height={64} />}
-      </span>)}
-    </div>
-    <p role="status">{beat < 0 ? (th ? 'ดูตัวอย่างทีละจังหวะ' : 'Watch the example one beat at a time.') : `${beat + 1} / ${frames.length}: ${frames[beat]}`}</p>
-    <button type="button" className="ws-btn-hint" onClick={() => setBeat((beat + 1) % frames.length)}>
-      {beat === frames.length - 1 ? (th ? 'ดูอีกครั้ง' : 'Replay example') : (th ? 'จังหวะถัดไป' : 'Next beat')}
-    </button>
-  </div>;
-}
+import './theater.css';
 
 export const WORKSHEET_VERSION = 'ck-ws-2026-11-v1';
-
-export function WorksheetPlayer({
-  slug,
-  locale = 'th',
-  initialCode,
-  initialAttempts = 0,
-  initialCompleted = false,
-  initialHints = 0,
-  initialAnswerRevealed = false,
-  initialPrediction = null,
-  onProgress,
-  onRun,
-  onComplete
-}: PlayerProps) {
-  const lessonKey = slug as keyof typeof worksheetLessons;
-  const lesson: WorksheetLesson | undefined = worksheetLessons[lessonKey];
-
-  // Saved responses: Record<stepId, selectedOptionId[]>
-  const [responses, setResponses] = useState<Record<string, string[]>>(() => {
-    try {
-      if (initialCode) {
-        const parsed = JSON.parse(initialCode);
-        const saved: unknown = parsed?.responses;
-        if (saved && typeof saved === 'object' && !Array.isArray(saved) && lesson) {
-          const entries = saved as Record<string, unknown>;
-          return Object.fromEntries(lesson.steps.flatMap(step => {
-            const response = entries[step.id];
-            if (!Array.isArray(response) || response.length > step.answer.length || new Set(response).size !== response.length ||
-              !response.every(id => typeof id === 'string' && step.options.some(option => option.id === id))) return [];
-            return [[step.id, response]];
-          }));
-        }
-      }
-    } catch {
-      // fallback on fresh
-    }
-    return {};
-  });
-
-  const [stepIndex, setStepIndex] = useState(() => {
-    const firstUnsolved = lesson?.steps.findIndex(step => {
-      const selected = responses[step.id];
-      return selected?.length !== step.answer.length || !step.answer.every((id, i) => selected[i] === id);
-    });
-    return Math.max(0, firstUnsolved ?? 0);
-  });
-  const [showHint, setShowHint] = useState(false);
-  const [status, setStatus] = useState<'idle' | 'correct' | 'wrong'>('idle');
+const words: Record<string, [string, string]> = {
+  start: ['Green flag', 'ธงเขียว'], show: ['Show', 'แสดงตัว'], hop: ['Hop', 'กระโดด'], left: ['Move left', 'เดินซ้าย'], right: ['Move right', 'เดินขวา'],
+  grow: ['Grow', 'ขยายตัว'], shrink: ['Shrink', 'ย่อตัว'], wait: ['Wait', 'รอ'], speed: ['Set speed', 'ตั้งความเร็ว'],
+  movement: ['Movement wing', 'เวทีการเคลื่อนไหว'], looks: ['Looks wing', 'เวทีรูปลักษณ์'], control: ['Control wing', 'เวทีควบคุม'],
+};
+const icons: Record<string, typeof Play> = { start: Flag, show: Sparkles, hop: Sparkles, left: ArrowLeft, right: ArrowRight, grow: Maximize2, shrink: Minimize2, wait: Timer, speed: Zap, movement: ArrowRight, looks: Maximize2, control: Repeat };
+function savedResponses(code: string | undefined, lesson: WorksheetLesson | undefined): Record<string, string[]> {
+  try {
+    const saved = JSON.parse(code || '{}')?.responses;
+    if (!saved || typeof saved !== 'object' || Array.isArray(saved) || !lesson) return {};
+    return Object.fromEntries(lesson.steps.flatMap(step => {
+      const value: unknown = saved[step.id];
+      return Array.isArray(value) && value.length <= step.answer.length && new Set(value).size === value.length && value.every(id => typeof id === 'string' && step.options.some(o => o.id === id)) ? [[step.id, value]] : [];
+    }));
+  } catch { return {}; }
+}
+/** Module 3 preserves the legacy responses/evidence boundary, but Play now executes command beats, not radio answers. */
+export function WorksheetPlayer({ slug, locale = 'th', initialCode, initialAttempts = 0, initialCompleted = false, initialHints = 0, initialAnswerRevealed = false, initialPrediction = null, onProgress, onRun, onComplete }: PlayerProps) {
+  const lesson: WorksheetLesson | undefined = worksheetLessons[slug as keyof typeof worksheetLessons];
+  const th = locale === 'th', copy = th ? studentTh : studentEn;
+  const name = (key: string) => words[key]?.[th ? 1 : 0] ?? key;
+  const [responses, setResponses] = useState(() => savedResponses(initialCode, lesson));
+  const [index, setIndex] = useState(() => Math.max(0, lesson?.steps.findIndex(s => !executeTheater(slug, s.id, responses[s.id] ?? []).passed) ?? 0));
+  const step = lesson?.steps[index];
+  const [program, setProgram] = useState<string[]>(() => step ? responses[step.id] ?? [] : []);
+  const [repeatCount, setRepeatCount] = useState(3);
+  const [status, setStatus] = useState<'idle' | 'running' | 'wrong' | 'correct'>('idle');
   const [attempts, setAttempts] = useState(initialAttempts);
   const [finished, setFinished] = useState(initialCompleted);
-  const [saving, setSaving] = useState(false);
-  const [saveFailed, setSaveFailed] = useState(false);
-  const submitting = useRef(false);
-  const runRecorded = useRef(false);
-
-  const step = lesson?.steps[stepIndex];
-  const totalSteps = lesson?.steps.length ?? 0;
-
-  const currentSelection = step ? (responses[step.id] ?? []) : [];
-
-  const sequence = step?.kind === 'sequence';
-  const copy = locale === 'th' ? studentTh : studentEn;
-  const handleSelectOption = (optionId: string) => {
-    if (!step || status === 'correct' || finished || submitting.current || saveFailed) return;
-    const selection = !sequence ? [optionId]
-      : currentSelection.includes(optionId) ? currentSelection.filter(id => id !== optionId)
-        : [...currentSelection, optionId];
-    const next = { ...responses, [step.id]: selection };
-    setStatus('idle');
-    setResponses(next);
-    onProgress({ code: JSON.stringify({ responses: next }), attempts });
+  const [saving, setSaving] = useState(false), [saveFailed, setSaveFailed] = useState(false);
+  const [stage, setStage] = useState<TheaterState>(() => executeTheater(slug, step?.id ?? '', []).initial);
+  const [beat, setBeat] = useState(-1), [clip, setClip] = useState<SpriteClip>('idle');
+  const lock = useRef(false), generation = useRef(0), mounted = useRef(true), runRecorded = useRef(false);
+  const pending = useRef<Evidence | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const releaseWait = useRef<(() => void) | undefined>(undefined);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; generation.current++; clearTimeout(timer.current); releaseWait.current?.(); }; }, []);
+  const calm = () => typeof window === 'undefined' || typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-motion') === 'calm' || document.documentElement.hasAttribute('data-lite');
+  const saveDraft = (next: Record<string, string[]>, count = attempts) => onProgress?.({ code: JSON.stringify({ responses: next }), attempts: count });
+  const recordProgram = (next: string[]) => {
+    if (lock.current || finished || saveFailed || !step) return;
+    setProgram(next); setStatus('idle');
+    // Only the legacy serializable choices go into responses. Arbitrary builder commands are kept locally until Play.
+    const persistable = next.length <= step.answer.length && next.every(id => step.options.some(o => o.id === id)) && new Set(next).size === next.length;
+    const draft = { ...responses, [step.id]: persistable ? next : [] }; setResponses(draft); saveDraft(draft);
   };
-
-  const handleCheck = async () => {
-    if (!step || currentSelection.length === 0 || !lesson || finished || submitting.current) return;
-    const isRight = currentSelection.length === step.answer.length &&
-      step.answer.every((ans, i) => ans === currentSelection[i]);
-    const code = JSON.stringify({ responses });
-    const checkedAttempts = saveFailed ? attempts : attempts + 1;
-    const allDone = isRight && isWorksheetComplete(lesson, responses);
-    setAttempts(checkedAttempts);
-    if (!allDone) {
-      setStatus(isRight ? 'correct' : 'wrong');
-      onProgress({ code, attempts: checkedAttempts });
-      return;
-    }
-
-    const evidence: Evidence = {
-      result: { error: null },
-      checks: lesson.steps.map(s => ({ id: s.id, label: s.prompt, passed: true })),
-      passed: true,
-      contentVersion: WORKSHEET_VERSION,
-      lessonId: slug,
-      code,
-      attempts: checkedAttempts,
-      hintsUsed: initialHints,
-      answerRevealed: initialAnswerRevealed,
-      prediction: initialPrediction,
-    };
-    submitting.current = true;
-    setSaving(true);
-    setSaveFailed(false);
+  const append = (command: string) => {
+    if (slug === 'ck-l9' || slug === 'ck-l10') recordProgram([command]);
+    else recordProgram(program.length < 24 ? [...program, command] : program);
+  };
+  const reset = () => {
+    if (saving || finished || saveFailed) return;
+    generation.current++; clearTimeout(timer.current); releaseWait.current?.(); lock.current = false;
+    setProgram([]); setStatus('idle'); setBeat(-1); setClip('idle'); setStage(executeTheater(slug, step?.id ?? '', []).initial);
+    if (step) { const next = { ...responses, [step.id]: [] }; setResponses(next); saveDraft(next); }
+  };
+  const saveCompletion = async (evidence: Evidence) => {
+    setSaving(true); setSaveFailed(false);
     try {
-      if (!runRecorded.current) {
-        await onRun(evidence);
-        runRecorded.current = true;
-      }
+      if (!runRecorded.current) { await onRun(evidence); runRecorded.current = true; }
+      if (!mounted.current) return;
       await onComplete(evidence);
-      setStatus('correct');
-      setFinished(true);
-    } catch {
-      setSaveFailed(true);
-    } finally {
-      submitting.current = false;
-      setSaving(false);
-    }
+      if (mounted.current) { setFinished(true); setStatus('correct'); }
+    } catch { if (mounted.current) setSaveFailed(true); }
+    finally { lock.current = false; if (mounted.current) setSaving(false); }
   };
-
-  const handleNextStep = useCallback(() => {
-    if (stepIndex < totalSteps - 1) {
-      setStepIndex(i => i + 1);
-      setStatus('idle');
-      setShowHint(false);
+  const play = async () => {
+    if (lock.current || finished || !step || !lesson) return;
+    lock.current = true;
+    if (pending.current && saveFailed) { await saveCompletion(pending.current); return; }
+    if (!program.length) { lock.current = false; return; }
+    const token = ++generation.current;
+    const execution: TheaterExecution = executeTheater(slug, step.id, [...program]);
+    setStatus('running'); setStage(execution.initial); setBeat(-1);
+    for (let i = 0; i < execution.trace.length; i++) {
+      if (!mounted.current || token !== generation.current) return;
+      const current = execution.trace[i]; setBeat(i); setStage(current.after);
+      setClip(['right', 'left', 'speed', 'route-wing'].includes(current.action) ? 'walk' : 'idle');
+      if (!calm()) await new Promise<void>(resolve => { releaseWait.current = resolve; timer.current = setTimeout(() => { releaseWait.current = undefined; resolve(); }, current.action === 'wait' ? 850 : 420); });
     }
-  }, [stepIndex, totalSteps]);
-
-  const title = lesson?.title[locale] ?? 'Worksheet';
-  const promptText = step?.prompt[locale] ?? '';
-  const hintText = step?.hint[locale] ?? '';
-
-  if (!lesson) {
-    return (
-      <div className="ws-container">
-        <p>Lesson not found: {slug}</p>
+    if (!mounted.current || token !== generation.current) return;
+    const count = attempts + 1; setAttempts(count);
+    const next = { ...responses, [step.id]: execution.response }; setResponses(next); saveDraft(next, count);
+    setStatus(execution.passed ? 'correct' : 'wrong'); setClip(execution.passed ? 'cheer' : 'look-again');
+    if (!execution.passed || !isWorksheetComplete(lesson, next)) { lock.current = false; return; }
+    const evidence: Evidence = { result: { error: null }, checks: lesson.steps.map(s => ({ id: s.id, label: s.prompt, passed: true })), passed: true, contentVersion: WORKSHEET_VERSION, lessonId: slug, code: JSON.stringify({ responses: next }), attempts: count, hintsUsed: initialHints, answerRevealed: initialAnswerRevealed, prediction: initialPrediction };
+    pending.current = evidence; await saveCompletion(evidence);
+  };
+  const nextStage = () => {
+    if (lock.current || saveFailed || !lesson || index >= lesson.steps.length - 1) return;
+    const n = index + 1; setIndex(n); setProgram(responses[lesson.steps[n].id] ?? []); setStatus('idle'); setBeat(-1); setClip('idle'); setStage(executeTheater(slug, lesson.steps[n].id, []).initial);
+  };
+  if (!lesson || !step) return <p>{th ? 'ไม่พบบทเรียน' : 'Lesson unavailable'}</p>;
+  const palette = slug === 'ck-l9' ? ['movement', 'looks', 'control'] : slug === 'ck-l10' ? ['show', 'right', 'wait', 'grow'] : slug === 'ck-l11' ? ['hop', 'right', 'wait'] : ['start', 'show', 'right', 'wait', 'grow'];
+  const labelFor = (id: string) => step.options.find(o => o.id === id)?.label[locale] ?? name(id);
+  const live = th ? `จังหวะ ${beat + 1} เดิน ${stage.x} กระโดด ${stage.hops} รอ ${stage.waits}` : `Beat ${beat + 1}; position ${stage.x}; hops ${stage.hops}; waits ${stage.waits}`;
+  const wingX = stage.wing === 'movement' ? -1 : stage.wing === 'control' ? 1 : 0;
+  const DemoIcon = icons[step.id] ?? Repeat;
+  const demoPose = slug === 'ck-l9' && status === 'idle' && !program.length;
+  const demoX = demoPose ? step.id === 'left' ? -1 : step.id === 'right' || step.id === 'speed' ? 1 : 0 : stage.x + wingX;
+  const demoScale = demoPose ? step.id === 'grow' ? 1.3 : step.id === 'shrink' ? .65 : 1 : stage.scale;
+  return <section className="ck theater" lang={locale} data-stage-result={status}>
+    <header className="ck-head"><h2>{lesson.title[locale]}</h2><TaskTrail label={th ? 'ฉากในโรงละคร' : 'Theater stages'} stops={lesson.steps.map((s, i) => ({ id: s.id, label: String(i + 1), state: i === index ? 'now' : executeTheater(slug, s.id, responses[s.id] ?? []).passed ? 'done' : 'ahead' }))} stateName={s => s.label} onPick={id => {
+      if (lock.current || saving || saveFailed || finished) return;
+      const target = lesson.steps.findIndex(s => s.id === id);
+      if (target < 0 || (target !== index && !executeTheater(slug, id, responses[id] ?? []).passed)) return;
+      generation.current++; clearTimeout(timer.current); releaseWait.current?.();
+      setIndex(target); setProgram(responses[id] ?? []); setStatus('idle'); setBeat(-1); setClip('idle');
+      setStage(executeTheater(slug, id, []).initial);
+    }}/><p className="theater-goal">{step.prompt[locale]}</p></header>
+    <GameZone theme="star" label={th ? 'โรงละครแสงดาว' : 'Starlight theater'} header={<ProgramStrip label={th ? 'โปรแกรมบนเวที' : 'Stage program'} steps={program.map((id, i) => ({ id: `${i}-${id}`, key: id, label: labelFor(id) }))} active={beat} playing={status === 'running'} playLabel={th ? 'เล่น' : 'Play'} clearLabel={th ? 'ล้าง' : 'Clear'} onPlay={() => void play()} onClear={reset} onRemove={i => recordProgram(program.filter((_, n) => n !== i))} controls={false}/>} dock={<div className="theater-dock">
+      <div className="theater-palette">{palette.map(command => { const Icon = icons[command] ?? Play; return <button type="button" data-command={command} key={command} aria-label={name(command)} disabled={status === 'running' || saving || finished || saveFailed} onClick={() => append(command)}><Icon aria-hidden strokeWidth={2.25}/><span>{name(command)}</span></button>; })}</div>
+      {slug === 'ck-l11' && <div className="theater-repeat"><RepeatCountControl value={repeatCount} onChange={setRepeatCount} disabled={status === 'running' || saving || finished || saveFailed} label={th ? 'จำนวนครั้งที่ทำซ้ำ' : 'Repeat count'} decreaseLabel={th ? 'ลดจำนวนครั้ง' : 'Fewer repeats'} increaseLabel={th ? 'เพิ่มจำนวนครั้ง' : 'More repeats'}/><button type="button" disabled={!program.length || status === 'running' || finished || saveFailed} onClick={() => { const last = program.at(-1); if (last && (last === 'hop' || last === 'right')) recordProgram([...program.slice(0, -1), ...Array.from({ length: repeatCount }, () => last)].slice(0, 24)); }}><Repeat aria-hidden/>{th ? 'ทำซ้ำคำสั่งท้าย' : 'Repeat last action'}</button></div>}
+      <div className="theater-controls"><button type="button" data-stage-play disabled={status === 'running' || saving || finished || (!program.length && !saveFailed)} onClick={() => void play()}><Play aria-hidden/>{saving ? copy.saving : saveFailed ? copy.tryAgain : th ? 'เล่น' : 'Play'}</button><button type="button" data-stage-clear disabled={saving || finished || saveFailed} onClick={reset}>{th ? 'ล้าง' : 'Clear'}</button><button type="button" disabled={saving || finished || saveFailed} onClick={reset}><RotateCcw aria-hidden/>{th ? 'เริ่มฉากใหม่' : 'Reset stage'}</button>{status === 'correct' && !finished && index < lesson.steps.length - 1 && <button type="button" data-stage-next onClick={nextStage}>{th ? 'ฉากต่อไป' : 'Next stage'}<ArrowRight aria-hidden/></button>}</div>
+    </div>}>
+      <div className="theater-floor" data-scene={step.id} data-demo={slug === 'ck-l9' ? step.id : undefined} data-beat={beat} data-hops={stage.hops} data-waits={stage.waits}>
+        {slug === 'ck-l9' && <div className="theater-demo" aria-label={th ? 'คำสั่งที่กำลังซ้อม' : 'Command rehearsal'}><DemoIcon aria-hidden strokeWidth={2.25}/><span>{name(step.id)}</span>{step.id === 'repeat' && <span aria-label={th ? 'กระโดดสามครั้ง' : 'Three hops'}>3 × {name('hop')}</span>}{step.id === 'wait' && <span>{th ? 'หยุดหนึ่งจังหวะ' : 'Pause for one beat'}</span>}</div>}
+        {slug === 'ck-l10' && <div className="theater-scenery" aria-hidden="true">
+          {step.id === 'curtain' && <div className="theater-curtain" data-open={stage.visible}><span/><span/></div>}
+          {step.id === 'bridge' && <div className="theater-bridge">{[0, 1, 2].map(n => <span key={n} data-reached={stage.x >= n}/>)}</div>}
+          {step.id === 'bell' && <div className="theater-bell" data-rung={stage.waits > 0}><Timer/><span>{stage.waits}</span></div>}
+          {step.id === 'spotlight' && <div className="theater-spotlight" data-filled={stage.scale >= 1.3}/>}
+        </div>}
+        {slug === 'ck-l9' && <div className="theater-wings">{['movement', 'looks', 'control'].map(id => <span key={id} data-wing={id} data-selected={stage.wing === id || undefined}>{name(id)}</span>)}</div>}
+        <div className="theater-actor" data-visible={stage.visible} style={{ '--actor-x': demoX, '--actor-scale': demoScale, '--actor-hop': demoPose && step.id === 'hop' ? '-28px' : beat >= 0 && executeTheater(slug, step.id, program).trace[beat]?.action === 'hop' ? '-28px' : '0px', visibility: stage.visible ? 'visible' : 'hidden' } as CSSProperties}><Pong sprite={kitSprite} clip={clip} face={stage.x < 0 ? 'left' : 'right'}/></div>
+        <ol className="theater-beats" aria-label={th ? 'จังหวะที่เล่นแล้ว' : 'Executed beats'}>{Array.from({ length: Math.max(3, beat + 1) }, (_, i) => <li key={i} data-done={i <= beat || undefined}>{i + 1}</li>)}</ol>
       </div>
-    );
-  }
-
-  return (
-    <section className="ws-container" lang={locale}>
-      {/* Top Header */}
-      <header className="ws-header">
-        <h1 className="ws-title">{title}</h1>
-        <div className="ws-stepper" role="group" aria-label={locale === 'th' ? 'ขั้นตอนใบงาน' : 'Worksheet steps'}>
-          {lesson.steps.map((s, idx) => {
-            const answer = responses[s.id];
-            const isAnswered = answer?.length === s.answer.length && s.answer.every((id, index) => answer[index] === id);
-            const isCurrent = idx === stepIndex;
-            return (
-              <button
-                key={s.id}
-                type="button"
-                className={`ws-step-dot ${isCurrent ? 'current' : ''} ${isAnswered ? 'done' : ''}`}
-                disabled={saving || saveFailed}
-                onClick={() => { setStepIndex(idx); setStatus('idle'); setShowHint(false); }}
-                aria-label={locale === 'th' ? `ข้อที่ ${idx + 1}` : `Step ${idx + 1}`}
-                aria-current={isCurrent ? 'step' : undefined}
-              >
-                {isAnswered ? <Check size={14} strokeWidth={3} /> : idx + 1}
-              </button>
-            );
-          })}
-        </div>
-      </header>
-
-      {/* Main Mission Card */}
-      <div className="ws-card">
-        <div className="ws-prompt-box">
-          <span className="ws-step-badge">
-            {locale === 'th' ? `ข้อที่ ${stepIndex + 1} จาก ${totalSteps}` : `Question ${stepIndex + 1} of ${totalSteps}`}
-          </span>
-          <h2 className="ws-prompt-text">{promptText}</h2>
-          {step?.kind === 'match-scene' && <img className="ws-scene-art" src={sceneArt[step.id] ?? workshop} alt="" />}
-          {step?.kind === 'find-program' && <ProgramExample key={step.id} hop={step.id === 'hop-loop'} locale={locale} />}
-        </div>
-
-        {/* Option Choices */}
-        <div className="ws-options-grid" role="group" aria-label={promptText}>
-          {step?.options.map(opt => {
-            const isSelected = currentSelection.includes(opt.id);
-            return (
-              <button
-                key={opt.id}
-                type="button"
-                className={`ws-option-card ${isSelected ? 'selected' : ''}`}
-                onClick={() => handleSelectOption(opt.id)}
-                disabled={finished || saving || saveFailed || status === 'correct'}
-                aria-pressed={isSelected}
-              >
-                <span className="ws-radio-check">
-                  {isSelected && (sequence ? currentSelection.indexOf(opt.id) + 1 : <Check size={16} strokeWidth={3} />)}
-                </span>
-                <span className="ws-option-label">{opt.label[locale]}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Action Controls */}
-        <div className="ws-actions">
-          {!finished && status !== 'correct' && (
-            <button
-              type="button"
-              className="ws-btn ws-btn-primary"
-              disabled={saving || currentSelection.length === 0}
-              onClick={handleCheck}
-            >
-              <CheckCircle2 size={18} />
-              <span>{saving ? copy.saving : saveFailed ? copy.tryAgain : locale === 'th' ? 'ตรวจคำตอบ' : 'Check Answer'}</span>
-            </button>
-          )}
-
-          {status === 'correct' && !finished && stepIndex < totalSteps - 1 && (
-            <button
-              type="button"
-              className="ws-btn ws-btn-next"
-              onClick={handleNextStep}
-              autoFocus
-            >
-              <span>{locale === 'th' ? 'ข้อถัดไป' : 'Next Question'}</span>
-              <ArrowRight size={18} />
-            </button>
-          )}
-
-          {saveFailed && <p role="alert">{copy.saveFailed}</p>}
-
-          {finished && (
-            <div className="ws-finished-banner">
-              <CheckCircle2 size={24} className="ws-success-icon" />
-              <span>{locale === 'th' ? 'เก่งมาก! ทำใบงานชุดนี้สำเร็จแล้ว!' : 'Great job! Worksheet completed!'}</span>
-            </div>
-          )}
-
-          <button
-            type="button"
-            className="ws-btn-hint"
-            onClick={() => setShowHint(h => !h)}
-          >
-            <Lightbulb size={16} />
-            <span>{locale === 'th' ? 'ขอคำใบ้' : 'Need a hint?'}</span>
-          </button>
-        </div>
-      </div>
-
-      {/* Pong Sidekick Feedback */}
-      <aside className="ws-guide">
-        <FaceCard
-          face={<img src={status === 'correct' ? pongHappy : status === 'wrong' ? pongOops : showHint ? pongLook : pongIdle} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} />}
-          name={locale === 'th' ? 'ป๋อง' : 'Pong'}
-          line={
-            status === 'correct'
-              ? (locale === 'th' ? 'ยอดเยี่ยมเลย! ตอบถูกแล้วจ้า!' : 'Fantastic! That is the right answer!')
-              : status === 'wrong'
-                ? (locale === 'th' ? 'ยังไม่ถูกต้องนะ ลองคิดอีกรอบจ้า' : 'Not quite right yet. Give it another thought!')
-                : showHint
-                  ? hintText
-                  : (locale === 'th' ? 'เลือกบล็อกที่ถูกต้องแล้วกดตรวจคำตอบนะ' : 'Pick the best block, then tap Check Answer.')
-          }
-          lineKey={`${stepIndex}-${status}-${showHint}`}
-          mood={status === 'correct' ? 'right' : status === 'wrong' ? 'wrong' : showHint ? 'look' : 'idle'}
-        />
-      </aside>
-    </section>
-  );
+    </GameZone>
+    <p role="status" className="theater-state">{live}</p>
+    {saveFailed && <p role="alert">{copy.saveFailed}</p>}
+    {finished && <p data-stage-finished>{th ? 'แสดงสำเร็จแล้ว!' : 'Performance complete!'}</p>}
+    <FaceCard face={<img src={status === 'correct' ? pongHappy : status === 'wrong' ? pongOops : pongIdle} alt=""/>} name={th ? 'ป๋อง' : 'Pong'} line={status === 'wrong' ? step.hint[locale] : status === 'correct' ? th ? 'เยี่ยมเลย! ดูผลบนเวทีได้เลย' : 'Well done! Look at your stage result.' : step.prompt[locale]}/>
+  </section>;
 }
