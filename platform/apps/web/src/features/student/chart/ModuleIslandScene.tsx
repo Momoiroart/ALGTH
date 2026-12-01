@@ -67,7 +67,7 @@ export function ModuleIslandScene({ lessons, art, title, t, activeSlug, posterOn
       {art ? <img src={art} alt="" width={1200} height={900} fetchPriority="high"/> : <Compass size={100} strokeWidth={1}/>}
     </div>}
     {overlay}
-    {!prefs.lite && !prefs.reducedMotion && <div className="module-story-tools">
+    {!fallback && !prefs.lite && !prefs.reducedMotion && <div className="module-story-tools">
       {ready && !fallback && <VoyageCameraControls runtime={runtime} t={t}/>}
       <button type="button" className="module-story-pause" onClick={() => setPaused(value => !value)} aria-pressed={paused}>
         {paused ? <Play size={16} aria-hidden="true"/> : <Pause size={16} aria-hidden="true"/>}{paused ? t.chartPlay : t.chartPause}

@@ -19,8 +19,8 @@
 @media (prefers-reduced-motion: reduce) { .ck-stage-wrap .kit-gamezone-scene { translate: none; rotate: none; animation: none !important; } }
 :root[data-motion=calm] .ck-stage-wrap .kit-gamezone-scene, html[data-lite] .ck-stage-wrap .kit-gamezone-scene { translate: none; rotate: none; animation: none !important; }
 /* Hold preview: faint footprints on the cells the knight would walk, with the live count on the last one. */
-.ck-ghost { position: absolute; top: 10px; left: 10px; z-index: 0; display: grid; place-items: center; width: var(--tile); height: var(--tile); margin: 0; padding: 22%; border-radius: 50%; background: color-mix(in oklab, var(--color-primary) 35%, transparent) content-box; pointer-events: none; transform: translate(calc((var(--gx) - 1) * (var(--tile) + var(--gap))), calc((var(--gy) - 1) * (var(--tile) + var(--gap)))); }
-.ck-ghost[data-ghost=end] { margin: 8%; border-radius: var(--radius-chip); background: var(--color-primary); color: var(--color-on-primary); font-weight: 800; font-size: var(--type-small); animation: ck-hold-pulse 640ms var(--ease-out) infinite alternate; }
+.ck-ghost { position: absolute; top: 10px; left: 10px; z-index: 0; box-sizing: border-box; display: grid; place-items: center; width: var(--tile); height: var(--tile); margin: 0; padding: calc(var(--tile) * .14); border-radius: 50%; background: color-mix(in oklab, var(--color-primary) 35%, transparent) content-box; pointer-events: none; transform: translate(calc((var(--gx) - 1) * (var(--tile) + var(--gap))), calc((var(--gy) - 1) * (var(--tile) + var(--gap)))); }
+.ck-ghost[data-ghost=end] { margin: 0; padding: calc(var(--tile) * .08); border-radius: var(--radius-chip); background: var(--color-primary); color: var(--color-on-primary); font-weight: 800; font-size: var(--type-small); animation: ck-hold-pulse 640ms var(--ease-out) infinite alternate; }
 @keyframes ck-hold-pulse { from { scale: 1; } to { scale: 1.12; } }
 @media (prefers-reduced-motion: reduce) { .ck-ghost[data-ghost=end] { animation: none; } }
 :root[data-motion=calm] .ck-ghost[data-ghost=end], html[data-lite] .ck-ghost[data-ghost=end] { animation: none; }
