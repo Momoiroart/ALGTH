@@ -109,7 +109,6 @@ export function WorksheetPlayer({ slug, locale = 'th', initialCode, initialAttem
   if (!lesson || !step) return <p>{th ? 'ไม่พบบทเรียน' : 'Lesson unavailable'}</p>;
   const palette = slug === 'ck-l9' ? ['movement', 'looks', 'control'] : slug === 'ck-l10' ? ['show', 'right', 'wait', 'grow'] : slug === 'ck-l11' ? ['hop', 'right', 'wait'] : ['start', 'show', 'right', 'wait', 'grow'];
   const labelFor = (id: string) => step.options.find(o => o.id === id)?.label[locale] ?? name(id);
-  const live = th ? `จังหวะ ${beat + 1} เดิน ${stage.x} กระโดด ${stage.hops} รอ ${stage.waits}` : `Beat ${beat + 1}; position ${stage.x}; hops ${stage.hops}; waits ${stage.waits}`;
   const wingX = stage.wing === 'movement' ? -1 : stage.wing === 'control' ? 1 : 0;
   const DemoIcon = icons[step.id] ?? Repeat;
   const demoPose = slug === 'ck-l9' && status === 'idle' && !program.length;
