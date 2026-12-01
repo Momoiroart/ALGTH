@@ -523,6 +523,23 @@ main:has(.lesson-page .ck) {
 .skip-link:focus {
   top: 12px;
 }
+/* R7 G4: learners get 48 px touch targets (project rule: 48 learners, 44 staff). One token, set on the learner frame and
+   on the sign-in page, drives every learner control below; staff screens keep the kit's 44 px default. */
+.app-frame:has(> .app-body > main[data-learner]), .auth-page:not(.staff-password-page), .auth-state { --target-size: 48px; }
+.app-frame:has(> .app-body > main[data-learner]) :is(
+  .app-topbar .brand, .page-tour-help, .language-switch select, .account-signout,
+  .app-navigation a, .desert-map-pill, .fam-calendar-nav, .fam-calendar-today,
+  .wardrobe-sections button, .theme-preferences button, .theme-preferences select, .theme-custom,
+  .onboarding-actions button, .primary-button, .world-name-label input
+), .auth-page:not(.staff-password-page) button, .auth-state button { min-height: var(--target-size); }
+.app-frame:has(> .app-body > main[data-learner]) :is(.app-topbar .brand, .page-tour-help) { min-width: var(--target-size); }
+/* R7 G2 (WCAG 2.4.11): the skip link is drawn only while it holds focus. Once focus moves on it leaves at once, with no
+   transition, so it never sits over the brand link. */
+.skip-link:not(:focus) {
+  top: -100px;
+  visibility: hidden;
+  transition: none;
+}
 @media (max-width: 1150px) {
   .platform-sidebar {
     width: 205px;

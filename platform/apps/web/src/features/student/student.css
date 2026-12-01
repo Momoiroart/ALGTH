@@ -317,6 +317,10 @@
 .app-frame>.app-body:has(>main[data-learner])>.app-navigation a{padding:4px 0;gap:2px;min-width:min-content}
 .app-frame>.app-body:has(>main[data-learner])>.app-navigation a>span{max-width:100%;text-wrap:balance}
 .app-frame:not(.workspace)>.app-body>main[data-learner].app-content{padding-bottom:calc(112px + env(safe-area-inset-bottom))}
+/* R7 G1 (WCAG 2.4.11 Focus Not Obscured): the page itself scrolls, and the learner tab bar is fixed over its foot (74px
+   plus the safe-area inset, taller when a Thai label wraps). Tab therefore scrolls each control to at least this far above
+   the bar. The header is not sticky here, so no top padding is needed. */
+html:has(main[data-learner]){scroll-padding-bottom:calc(112px + env(safe-area-inset-bottom))}
 /* The course map's page: its heading starts at the content's own top padding, so the map's stage keeps those 24px
    (MAP, Relief 20 Nov 03:57: seven course signs on a 375 sea). */
 .student-home:has(.kit-map)>.section-heading:first-child{margin-top:0}
