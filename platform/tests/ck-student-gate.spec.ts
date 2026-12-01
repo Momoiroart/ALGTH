@@ -1083,9 +1083,8 @@ test('Phase 0 Part 4: stage backgrounds, dark mode and tour', async ({ page }) =
         const tag = `${world} ${w} ${lang} ${theme}`;
         console.log(`P4 ${tag}: open`);
         await page.setViewportSize({ width: w, height: h });
-        // Phones squeeze wide sky bands into a short scene, so natural horizons score higher there.
-        // A real inset frame or plate edge measures ~100 % and is still caught.
-        const seamLimit = w < 640 ? 75 : limit;
+        // Keep every viewport below the known baked-frame baseline (56/63); never relax the phone gate.
+        const seamLimit = Math.min(limit, 50);
         await page.evaluate(l => { localStorage.setItem('algorithmics.language', l); localStorage.removeItem('algth.lite'); }, lang);
         await page.goto(`/learn/lesson/${lesson}`);
         await expect(page.locator('.kit-grid-tile').first()).toBeVisible({ timeout: 40_000 });
@@ -1122,6 +1121,18 @@ test('Phase 0 Part 4: stage backgrounds, dark mode and tour', async ({ page }) =
           await expect.soft(page.locator('.kit-gamezone-dock .kit-program-play'), `${tag}: required Play`).toHaveCount(1);
           await expect.soft(page.locator('.kit-gamezone-dock .kit-program-clear'), `${tag}: required Clear`).toHaveCount(1);
           await expect.soft(page.locator('.kit-program-clear'), `${tag}: empty queue cannot clear`).toBeDisabled();
+          for (const selector of ['.kit-program-play', '.kit-program-clear']) {
+            const disabledContrast = await page.locator(selector).evaluate(el => {
+              const s = getComputedStyle(el);
+              const rgb = (value: string) => { const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d')!; x.fillStyle = value; x.fillRect(0, 0, 1, 1); return [...x.getImageData(0, 0, 1, 1).data]; };
+              const lum = (c: number[]) => c.slice(0, 3).map(v => v / 255).map(v => v <= .04045 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4).reduce((sum, v, i) => sum + v * [.2126, .7152, .0722][i]!, 0);
+              const fg = rgb(s.color), bg = rgb(s.backgroundColor);
+              if (bg[3] !== 255 || Number(s.opacity) !== 1) return 0;
+              const a = lum(fg), b = lum(bg); return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
+            });
+            console.log(`DISABLED ${tag} ${selector} ratio=${disabledContrast.toFixed(3)}`);
+            expect.soft(disabledContrast, `${tag}: disabled ${selector} project readability`).toBeGreaterThanOrEqual(4.5);
+          }
         }
         const emptyTargets = await dockTargets();
         expect.soft(emptyTargets.length, `${tag}: expected dock controls`).toBeGreaterThan(0);
@@ -1164,9 +1175,12 @@ test('Phase 0 Part 4: stage backgrounds, dark mode and tour', async ({ page }) =
           const a = lum(rgb(getComputedStyle(btn).color)), b = lum(ground);
           return (Math.max(a, b) + .05) / (Math.min(a, b) + .05);
         });
-        if (reset !== null) expect.soft(reset, `${tag}: Reset words contrast`).toBeGreaterThanOrEqual(4.5);
-        if (lang === 'en') {
-          const rest = await seam(`scene-${world}-${w}-${theme}`);
+        await expect(page.locator('.ck-actions .ck-btn:not([disabled])'), `${tag}: enabled Reset exists`).toHaveCount(1);
+        expect.soft(reset ?? 0, `${tag}: Reset words contrast`).toBeGreaterThanOrEqual(4.5);
+        await expect(page.locator('html'), `${tag}: actual theme`).toHaveAttribute('data-theme', theme);
+        console.log(`RESET ${tag} ratio=${reset?.toFixed(3)} theme=${await page.locator('html').getAttribute('data-theme')}`);
+        if (lang === 'en' || (world === 'frost' && w === 390)) {
+          const rest = await seam(`scene-${world}-${w}-${theme}${lang === 'th' ? '-th' : ''}`);
           expect.soft(rest.col, `${tag}: straight vertical seam in the scene at ${rest.at}%`).toBeLessThanOrEqual(seamLimit);
           expect.soft(rest.row, `${tag}: straight horizontal seam in the scene at ${rest.rat}%`).toBeLessThanOrEqual(seamLimit);
           // A movement extreme: the knight steps right three times, the plates slide; no plate edge may come into view.
@@ -1181,8 +1195,9 @@ test('Phase 0 Part 4: stage backgrounds, dark mode and tour', async ({ page }) =
           // QA 1 Dec: the "moved" capture is only evidence if the Knight really moved.
           const after = await knightAt();
           expect.soft(after !== '' && after !== before, `${tag}: Knight moved before the moved capture (${before} -> ${after})`).toBe(true);
-          const moved = await seam(`scene-${world}-${w}-${theme}-moved`);
-          expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(limit);
+          const moved = await seam(`scene-${world}-${w}-${theme}${lang === 'th' ? '-th' : ''}-moved`);
+          console.log(`MOVE ${tag} ${before} -> ${after}`);
+          expect.soft(moved.col, `${tag} moved: straight vertical seam at ${moved.at}%`).toBeLessThanOrEqual(seamLimit);
           expect.soft(moved.row, `${tag} moved: straight horizontal seam at ${moved.rat}%`).toBeLessThanOrEqual(seamLimit);
           console.log(`SEAM ${tag} rest col ${rest.col}@${rest.at} row ${rest.row}@${rest.rat} moved col ${moved.col}@${moved.at} row ${moved.row}@${moved.rat}`);
           if (dir) await page.screenshot({ path: `${dir}/ck-${world}-${w}-${lang}-${theme}-moved.png` });
@@ -1197,7 +1212,7 @@ test('Phase 0 Part 4: stage backgrounds, dark mode and tour', async ({ page }) =
         }
       }
     }
-  } finally { learner.remove(); }
+  } finally { runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`); learner.remove(); }
 });
 
 // Part 2 fix pass 13 (score-sheet-r14 frozen list, Impeccable A/B r14): one check per defect; CK_DEFECT=<n> alone.
@@ -1471,11 +1486,19 @@ test('AppSheet tickets: Knight on the Stage 1 board, Space never repeats a focus
     expect.soft(tilesAfter !== tilesBefore, 'bdb86478: Space on the lantern lights it (a hidden path opens)').toBe(true);
     // 9c8f9119 on a program (plan) board: Space with a dock arrow focused queues no extra arrow step.
     await open(ckL6);
-    await page.locator('.kit-move-key[data-key="right"]').click();
-    await expect(page.locator('.kit-program-strip li[data-step="queued"]')).toHaveCount(1);
-    await page.keyboard.press('Space'); await page.waitForTimeout(600);
-    const steps = await page.locator('.kit-program-strip li[data-step="queued"]').evaluateAll(els => els.map(e => e.textContent ?? ''));
-    expect.soft(steps.length <= 2 && !(steps.length === 2 && steps[1] === steps[0]), `9c8f9119 plan board: Space repeated the focused arrow (${steps.length} steps)`).toBe(true);
+    const right = page.locator('.kit-move-key[data-key="right"]');
+    const sword = page.locator('.kit-move-key[data-key="sword"]');
+    const rightLabel = await right.getAttribute('aria-label');
+    const swordLabel = await sword.getAttribute('aria-label');
+    expect(rightLabel).toBeTruthy();
+    expect(swordLabel).toBeTruthy();
+    const queuedLabels = page.locator('.kit-program-strip > li[data-step="queued"] > span');
+    await right.click();
+    await expect(right).toBeFocused();
+    await expect(queuedLabels).toHaveText([rightLabel!]);
+    await page.keyboard.press('Space');
+    await expect.soft(queuedLabels, '9c8f9119 plan board: focused Right + Space queues exactly Right then Sword')
+      .toHaveText([rightLabel!, swordLabel!]);
   } finally { runLocalSql(`update public.student_profiles set theme_mode='light' where user_id='${learner.id}';`); learner.remove(); }
 });
 
@@ -1508,19 +1531,18 @@ test('Dragon Tower phone repeat queue keeps Play, Clear and the dock on the firs
     expect.soft(await origin(), `${tag}: page not scrolled`).toEqual({ x: 0, y: 0 });
     const controls = await page.evaluate(() => [...document.querySelectorAll<HTMLElement>('.kit-gamezone-dock .kit-move-key, .kit-gamezone-dock .kit-program-play, .kit-gamezone-dock .kit-program-clear, .ck-repeat-count select, .ck-repeat-edits')].map(el => {
       const r = el.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + Math.min(r.width, 40) / 2, r.top + r.height / 2);
-      return { what: el.dataset.key ?? el.className ?? el.tagName, fits: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, owned: !!hit && (hit === el || el.contains(hit)) };
+      return { what: el.dataset.key ?? el.className ?? el.tagName, sized: r.width >= 47.5 && r.height >= 47.5, fits: r.top >= 0 && r.bottom <= innerHeight && r.left >= 0 && r.right <= innerWidth, owned: !!hit && (hit === el || el.contains(hit)) };
     }));
-    for (const c of controls) expect.soft(c.fits && c.owned, `${tag}: ${JSON.stringify(c)}`).toBe(true);
+    for (const c of controls) expect.soft(c.sized && c.fits && c.owned, `${tag}: ${JSON.stringify(c)}`).toBe(true);
+    // Seed at the final movement key; actual Tab navigation must then reach Play and Clear.
+    await page.locator('.kit-gamezone-dock .kit-move-key').last().evaluate(el => (el as HTMLElement).focus({ preventScroll: true }));
     for (const sel of ['.kit-program-play', '.kit-program-clear']) {
-      await page.locator(sel).focus();
-      expect.soft(await page.evaluate(s => document.activeElement === document.querySelector(s), sel), `${tag}: ${sel} takes keyboard focus`).toBe(true);
-      expect.soft(await origin(), `${tag}: focusing ${sel} moves no page`).toEqual({ x: 0, y: 0 });
+      await page.keyboard.press('Tab');
+      await expect(page.locator(sel), `${tag}: Tab reaches ${sel}`).toBeFocused();
+      const ring = await page.locator(sel).evaluate(el => { const s = getComputedStyle(el); return el.matches(':focus-visible') && s.outlineStyle !== 'none' && parseFloat(s.outlineWidth) >= 2; });
+      expect.soft(ring, `${tag}: ${sel} visible keyboard focus ring`).toBe(true);
+      expect.soft(await origin(), `${tag}: Tab to ${sel} moves no page`).toEqual({ x: 0, y: 0 });
     }
-    console.log(`LAYOUT ${tag} ${JSON.stringify(await page.evaluate(() => {
-      const h = (s: string) => { const e = document.querySelector(s); if (!e) return null; const r = e.getBoundingClientRect(); return [Math.round(r.top), Math.round(r.height)]; };
-      const dock = document.querySelector('.ck-dock-wrap'); const kids = dock ? [...dock.children].map(c => `${c.className || c.tagName}:${Math.round(c.getBoundingClientRect().height)}`) : [];
-      return { topbar: h('.app-topbar') ?? h('header'), ckHead: h('.ck-head'), zone: h('.kit-gamezone'), scene: h('.kit-gamezone-scene'), header: h('.kit-gamezone-header'), slot: h('.kit-gamezone-board-slot'), dock: h('.kit-gamezone-dock'), dockKids: kids, coarse: matchMedia('(pointer: coarse)').matches };
-    }))}`);
     const board = await page.locator('.kit-gamezone-board-slot').boundingBox();
     expect.soft(board ? Math.round(board.height) : 0, `${tag}: board height`).toBeGreaterThanOrEqual(160);
     const bottom = await page.locator('.kit-gamezone').boundingBox();
@@ -1535,6 +1557,7 @@ test('Dragon Tower phone repeat queue keeps Play, Clear and the dock on the firs
       await page.evaluate(l => localStorage.setItem('algorithmics.language', l), lang);
       const tag = `L8 390 ${lang} ${theme}`;
       await open();
+      await expect(page.locator('html'), `${tag}: actual theme`).toHaveAttribute('data-theme', theme);
       if (await page.locator('.kit-program-clear').isEnabled()) await page.locator('.kit-program-clear').click();
       // (A) five Repeat-2 Right blocks.
       await page.locator('.ck-repeat-count select').selectOption('2');
@@ -1547,8 +1570,10 @@ test('Dragon Tower phone repeat queue keeps Play, Clear and the dock on the firs
       await page.locator('.ck-repeat-count select').selectOption('2');
       for (let i = 0; i < 8; i++) await tap('.kit-gamezone-dock .kit-move-key[data-key="right"]', `${tag} B tap ${i + 1}`);
       await expect(page.locator('.kit-program-strip li[data-step="queued"]')).toHaveCount(8);
-      // Let the last queue save reach the database before the reload that must restore it.
-      await page.waitForTimeout(2500);
+      // Prove the final structured queue reached the local DB before testing reload restoration.
+      await expect.poll(() => readLocalSql(`select coalesce((nullif(btrim(draft_code), '')::jsonb ->> 'version') = '1' and
+        (nullif(btrim(draft_code), '')::jsonb -> 'queue') = (select jsonb_agg(jsonb_build_object('tap','right','times',2)) from generate_series(1,8)), false)::text
+        from public.lesson_progress where student_id='${learner.id}' and lesson_id='${ckL8}';`), { timeout: 20_000 }).toBe('true');
       await open();
       await audit(`${tag} eight repeats restored`, 8);
       if (dirP4()) await page.screenshot({ path: `${dirP4()}/l8-390-${lang}-${theme}-repeat8-restored.png` });
