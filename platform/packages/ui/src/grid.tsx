@@ -46,9 +46,11 @@ export interface GridBoardProps {
   /** 'bump' shakes the knight's tile edge once; 'win' glows the flag. Change beat to replay it. */
   mood?: 'bump' | 'win';
   beat?: number;
+  /** Extra marks drawn on the grid (a hold preview's footprints). Position them with gridColumn/gridRow. */
+  marks?: ReactNode;
 }
 
-export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, effect }: GridBoardProps) {
+export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, effect, marks }: GridBoardProps) {
   const height = cells.length; const width = cells[0]?.length ?? 0;
   return <div className="kit-grid-room"><div className="kit-grid" role="img" aria-label={`${label}. ${reading}`} data-mood={mood}
     style={{ '--cols': width, '--rows': height } as CSSProperties}>
@@ -92,6 +94,7 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, 
     {effect && <span key={`effect-${effect.beat}`} className="kit-grid-effect" data-effect={effect.kind}
       data-effect-x={effect.at.x} data-effect-y={effect.at.y} aria-hidden="true"
       style={{ '--x': effect.at.x, '--y': effect.at.y } as CSSProperties} />}
+    {marks}
     <span key={mood === 'bump' ? `bump-${beat}` : 'knight'} className="kit-grid-knight" aria-hidden="true"
       data-mood={mood} style={{ '--x': at.x, '--y': at.y } as CSSProperties}>{knight}</span>
   </div></div>;
@@ -143,9 +146,12 @@ export interface MoveDockProps {
   disabled?: boolean;
   /** The buttons to show, in the dock's order (a stage that gives only some). All by default. */
   show?: readonly MoveKey[];
+  /** Press and hold: the lesson counts up while the pointer stays down and commits on release. A click still taps once. */
+  onHoldStart?: (key: MoveKey) => void;
+  onHoldEnd?: (key: MoveKey) => void;
 }
 /** ← → ↑ ↓ and action buttons. */
-export function MoveDock({ keys, onTap, disabled, show }: MoveDockProps) {
+export function MoveDock({ keys, onTap, disabled, show, onHoldStart, onHoldEnd }: MoveDockProps) {
   const order = (['left', 'up', 'down', 'right', 'light', 'plant', 'torch', 'push', 'sword'] as MoveKey[]).filter((k) => keys[k] && (!show || show.includes(k)));
   return <div className="kit-move-dock" role="group">
     {order.map((k) => {
@@ -155,7 +161,8 @@ export function MoveDock({ keys, onTap, disabled, show }: MoveDockProps) {
       // focused arrow on Space and walk the Knight. The game's own key handler gives Space the stage action instead;
       // Enter and a click still press the key.
       return <button key={k} type="button" className="kit-move-key" data-key={k} aria-label={item.name} title={item.name}
-        disabled={disabled} onClick={() => onTap(k)} onKeyUp={(event) => { if (event.key === ' ') event.preventDefault(); }}>{item.icon}{(k === 'light' || k === 'plant' || k === 'torch' || k === 'push' || k === 'sword') && <span className="kit-move-action-word">{item.name}</span>}</button>;
+        disabled={disabled} onClick={() => onTap(k)} onKeyUp={(event) => { if (event.key === ' ') event.preventDefault(); }}
+        onPointerDown={onHoldStart ? () => onHoldStart(k) : undefined} onPointerUp={onHoldEnd ? () => onHoldEnd(k) : undefined} onPointerLeave={onHoldEnd ? () => onHoldEnd(k) : undefined} onPointerCancel={onHoldEnd ? () => onHoldEnd(k) : undefined}>{item.icon}{(k === 'light' || k === 'plant' || k === 'torch' || k === 'push' || k === 'sword') && <span className="kit-move-action-word">{item.name}</span>}</button>;
     })}
   </div>;
 }

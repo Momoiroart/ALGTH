@@ -5,7 +5,7 @@
 // finished the player records one run whose checks are the seven tasks, then asks complete_lesson: XP is written only
 // there. Stars are the game's own.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Flame, Hand, Minus, Plus, Repeat, RotateCcw, Sprout, Sword, Zap } from 'lucide-react';
 import { FaceCard, GameZone, GridBoard, MoveDock, Pong, ProgramControls, ProgramStrip, RepeatCountControl, TaskTrail } from '@algorithmics/ui';
 import type { GridCell, MoveKey, SpriteClip, TrailStop } from '@algorithmics/ui';
@@ -33,6 +33,8 @@ import { FROST_VERSION, frostTasks } from './knight/tasks-frost';
 import { CASTLE_VERSION, castleTasks } from './knight/tasks-castle';
 import { DRAGON_VERSION, dragonTasks } from './knight/tasks-dragon';
 import { WorksheetPlayer } from './knight/WorksheetPlayer';
+import { useGameFeel } from './knight/useGameFeel';
+import { HOLD_TICK_MS, ghostPath, holdCount } from './knight/gameFeel';
 import { worksheetLessons } from './knight/tasks-worksheets';
 import crateArt from './knight/art/crate.webp';
 import { oasisBloom } from './knight/growth';
@@ -258,6 +260,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   /** How long Kit stays shown on a pit tile before he climbs back to the start (the kit-pit-fall beat). */
   const PIT_FALL = 450;
   const stageRef = useRef<HTMLDivElement>(null);
+  const { feel, tier: feelTier } = useGameFeel(stageRef);
   const [motion, setMotion] = useState<Awaited<ReturnType<typeof loadMotion>>>(null);
   useEffect(() => { let live = true; void loadMotion().then(gsap => { if (live) setMotion(gsap); }); return () => { live = false; }; }, []);
   useEffect(() => () => clearTimeout(clipTimer.current), []);
@@ -338,7 +341,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
         setStars(best); setAttempts(runs); setMood('win'); setClip('cheer');
         setLine({ text: t.say.won(got, next.taps, task.fewest), mood: 'right' });
         onProgress({ code: writeDraft(best), attempts: runs });
-        cue('win');
+        cue('win'); feel('win');
         return;
       }
     }
@@ -349,20 +352,20 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     const effectPoint = outcome.kind === 'planted' ? state.at : outcome.kind === 'scared-crab' ? outcome.at : { x: state.at.x + (what === 'right' ? 1 : what === 'left' ? -1 : 0), y: state.at.y + (what === 'down' ? 1 : what === 'up' ? -1 : 0) };
     if (effectKind) setTileEffect({ kind: effectKind, beat: ++effectBeat.current, at: effectPoint });
     if (outcome.kind === 'pit-trap') {
-      setMood('bump'); setBeat((b) => b + 1); setClip('look-again'); cue('look');
+      setMood('bump'); setBeat((b) => b + 1); setClip('look-again'); cue('look'); feel('bump');
       clipTimer.current = setTimeout(() => { setMood(undefined); setClip('idle'); }, 700);
     } else if (outcome.kind === 'blocked' || outcome.kind === 'no-lantern' || outcome.kind === 'already-lit' || outcome.kind === 'no-bed' || outcome.kind === 'already-planted' || outcome.kind === 'well-early' || outcome.kind === 'no-crab') {
-      setMood('bump'); setBeat((b) => b + 1); setClip('look-again'); cue('look');
+      setMood('bump'); setBeat((b) => b + 1); setClip('look-again'); cue('look'); feel('bump');
     } else if (outcome.kind === 'planted') {
       setMood(undefined); setClip('plant');
-      cue(outcome.grew === 'well' ? 'row' : 'seed');
+      cue(outcome.grew === 'well' ? 'row' : 'seed'); feel('plant');
       clipTimer.current = setTimeout(() => setClip('idle'), actionHoldFor('plant', isCalm()));
     } else if (outcome.kind === 'scared-crab') {
       setMood(undefined); setClip('torch');
-      cue('place');
+      cue('place'); feel('torch');
       clipTimer.current = setTimeout(() => setClip('idle'), actionHoldFor('torch', isCalm()));
     } else if (outcome.kind === 'lit') {
-      setMood(undefined); setClip('cheer'); cue('point');
+      setMood(undefined); setClip('cheer'); cue('point'); feel('light');
       clipTimer.current = setTimeout(() => setClip('idle'), 1800);
     } else {
       setMood(undefined); setClip('walk'); cue('step');
@@ -468,7 +471,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       <p className="ck-task-line" aria-hidden="true">{task.idea[locale]}</p>
     </header>
     <div className="ck-main">
-      <div ref={stageRef} className="ck-stage-wrap">
+      <div ref={stageRef} className="ck-stage-wrap" data-feel={feelTier}>
         <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} dock={dockContent} motion={motion} overlay={winCard} bloom={bloom}
           position={{ x: shown.at.x / Math.max(1, board.width - 1), y: shown.at.y / Math.max(1, board.height - 1) }}>
           <GridBoard cells={cells} at={shown.at} art={cfg.art} label={t.board} mood={mood} beat={beat} effect={tileEffect}
@@ -523,6 +526,11 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const [state, setState] = useState(() => startState(board));
   const [queue, setQueue] = useState<PlanItem[]>(draft.queue);
   const [repeatCount, setRepeatCount] = useState(1);
+  // Drag and hold to repeat: a held move key counts up every HOLD_TICK_MS and previews the walk before it is queued.
+  const [holding, setHolding] = useState<{ key: MoveKey; count: number } | null>(null);
+  const [clever, setClever] = useState(false);
+  const holdTimer = useRef<ReturnType<typeof setInterval>>(undefined);
+  const holdStarted = useRef(0);
   const [playing, setPlaying] = useState(false);
   const [active, setActive] = useState(-1);
   const [failed, setFailed] = useState(-1);
@@ -538,6 +546,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const runRecorded = useRef(false);
   const [attempts, setAttempts] = useState(initialAttempts);
   const stageRef = useRef<HTMLDivElement>(null);
+  const { feel } = useGameFeel(stageRef);
   const mainAfter = useRef<HTMLButtonElement>(null);
   const [motion, setMotion] = useState<Awaited<ReturnType<typeof loadMotion>>>(null);
   useEffect(() => { let live = true; void loadMotion().then(gsap => { if (live) setMotion(gsap); }); return () => { live = false; }; }, []);
@@ -581,6 +590,23 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     const next: PlanItem[] = [...queue, supportsRepeat && repeatCount > 1 ? { tap: action, times: repeatCount } : action];
     setQueue(next); persist(draft.complete, next, attempts);
   }, [playing, state.won, queue, draft.complete, attempts, board, repeatCount, supportsRepeat]);
+  const stopHold = useCallback(() => { clearInterval(holdTimer.current); holdTimer.current = undefined; setHolding(null); }, []);
+  /** Press and hold queues nothing until release; each tick raises the count and sounds a step. A plain tap still queues 1. */
+  const holdStart = useCallback((key: MoveKey) => {
+    if (!supportsRepeat || playing || state.won || !PLAN_TAPS.includes(key as PlanTap) || !board.keys.includes(key as PlanTap)) return;
+    clearInterval(holdTimer.current); holdStarted.current = Date.now(); setHolding({ key, count: 1 });
+    holdTimer.current = setInterval(() => {
+      const count = holdCount(Date.now() - holdStarted.current, 8);
+      setHolding({ key, count }); if (count > 1) cue('step');
+    }, HOLD_TICK_MS);
+  }, [supportsRepeat, playing, state.won, board]);
+  const holdEnd = useCallback(() => {
+    const held = holding; stopHold();
+    if (!held || held.count < 2) return;
+    const next: PlanItem[] = [...queue, { tap: held.key as PlanTap, times: held.count }];
+    setQueue(next); persist(draft.complete, next, attempts);
+  }, [holding, stopHold, queue, draft.complete, attempts]);
+  useEffect(() => stopHold, [stopHold]);
   const shortcut = board.keys.includes('sword') ? 'sword' : board.keys.includes('push') ? 'push' : board.keys.includes('torch') ? 'torch' : undefined;
   useEffect(() => {
     const keys: Record<string, PlanTap> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down' };
@@ -632,6 +658,8 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
         const code = writePlanDraft(saved);
         setDraft(saved);
         setQueue([]); setLine(t.say.won(starsFor(current.taps, task.fewest), current.taps, task.fewest));
+        setClever(queue.some(item => typeof item !== 'string' && item.times >= 2));
+        cue('win'); feel('win');
         onProgress({ code, attempts: count });
         return;
       }
@@ -649,6 +677,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       else if (pickedUpKey) setLine(locale === 'th' ? 'เก็บกุญแจแล้ว ใช้เปิดประตูได้เลย!' : 'Key collected! Use it to open the gate.');
       if (result.outcome.kind === 'blocked' || result.outcome.kind === 'pit-trap' || result.outcome.kind === 'no-crate' || result.outcome.kind === 'no-guardian' || result.outcome.kind === 'no-crab' || result.outcome.kind === 'gate-closed') {
         setPlaying(false); setFailed(block); setActive(-1); setClip('look-again');
+        cue('look'); feel('bump');
         persist(draft.complete, queue, count);
         const failureLine = task.requiresTorchTargets && result.outcome.kind === 'blocked' && result.outcome.by === 'crab'
           ? (locale === 'th' ? 'จุดเตาผิงมังกรด้วยคบเพลิงก่อน แล้วค่อยไปที่ธงนะ' : 'Light the Dragon Hearth with the torch before heading to the flag.')
@@ -664,6 +693,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
         return;
       }
       setClip(what === 'torch' ? 'torch' : what === 'push' || what === 'sword' ? 'cheer' : 'walk');
+      if (what === 'sword' || what === 'push' || what === 'torch') feel(what);
       if (result.outcome.kind === 'scared-crab') setLine(task.id === 'ck8-t12'
         ? (locale === 'th' ? 'เตาผิงมังกรสว่างแล้ว ไปที่ธงได้เลย!' : 'The Dragon Hearth is lit. Now head to the flag!')
         : (locale === 'th' ? 'แสงคบเพลิงเปิดทางแล้ว!' : 'The torch cleared the way!'));
@@ -687,12 +717,14 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const last = index === tasks.length - 1;
   const readyToFinish = last && saving !== 'done' && !playing && tasks.every(item => draft.complete.includes(item.id));
   const winCard = state.won || readyToFinish ? <div className="ck-after" role="group" aria-label={readyToFinish ? t.finish : t.nextTask}>
+    {clever && <p className="ck-clever" role="status">{locale === 'th' ? 'ลูปกระชับเยี่ยม!' : 'Clever loop!'}</p>}
     {!last && <button type="button" className="ck-btn ck-btn-big" data-main="" ref={mainAfter} onClick={() => { const nextIndex = index + 1; const next = tasks[nextIndex]; setIndex(nextIndex); setState(startState(readBoard(next))); setQueue([]); setFailed(-1); setActive(-1); setLine(startLine); setClip('idle'); }}>{t.nextTask}</button>}
     {last && saving !== 'done' && <button type="button" className="ck-btn ck-btn-big" data-main="" ref={mainAfter} disabled={saving === 'busy'} onClick={() => void finish()}>{saving === 'busy' ? t.say.saving : t.finish}</button>}
     {last && saving === 'failed' && <p role="status">{t.say.saveFailed}</p>}
     <button type="button" className="ck-btn" disabled={saving === 'busy'} onClick={resetStage}>{t.replay}</button>
   </div> : undefined;
   const dockKeys: Partial<Record<MoveKey, { name: string; icon: ReactNode }>> = { left: { name: t.keys.left, icon: icon(ArrowLeft) }, right: { name: t.keys.right, icon: icon(ArrowRight) }, up: { name: t.keys.up, icon: icon(ArrowUp) }, down: { name: t.keys.down, icon: icon(ArrowDown) }, push: { name: t.keys.push, icon: icon(Hand) }, torch: { name: locale === 'th' ? 'คบเพลิง' : 'Torch', icon: icon(Flame) }, ...(t.keys.sword ? { sword: { name: t.keys.sword, icon: icon(Sword) } } : {}) };
+  const ghost = holding && holding.count > 1 ? ghostPath(state.at, holding.key, holding.count, board.width, board.height) : [];
   return <section className="ck" lang={locale}>
     <header className="ck-head" data-module={cfg.theme}><p className="ck-level">{supportsRepeat ? cfg.title[locale].split(' · ').slice(1).join(' · ') : t.level}</p><p className="ck-story">{cfg.story[locale]}</p><TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)} overflowHint={t.overflowHint} previousLabel={t.trailPrevious} nextLabel={t.trailNext} onPick={() => undefined} /><p className="ck-task-line" aria-hidden="true">{task.idea[locale]}</p></header>
     <div className="ck-main"><div ref={stageRef} className="ck-stage-wrap">
@@ -709,8 +741,10 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
           const next = queue.map((entry, i) => i === index ? (times === 1 ? actionKey : { tap: actionKey, times }) : entry);
           setQueue(next); setFailed(-1); persist(draft.complete, next, attempts);
         }}/></div>;
-      })}</div>}<div className="ck-dock-row"><MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing || state.won} /><ProgramControls count={queue.length} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} /></div><p className="ck-keys">{t.keysHint(shortcut ? dockKeys[shortcut]?.name : undefined)}</p></div>} motion={motion} overlay={winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
-        <GridBoard cells={cells} at={state.at} art={cfg.art} label={t.board} reading={t.reading(state.at.y + 1, state.at.x + 1)} knight={<Pong sprite={kitSprite} clip={clip} face={facing} />} />
+      })}</div>}<div className="ck-dock-row"><MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing || state.won}
+          onHoldStart={supportsRepeat ? holdStart : undefined} onHoldEnd={supportsRepeat ? holdEnd : undefined} /><ProgramControls count={queue.length} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} /></div><p className="ck-keys">{t.keysHint(shortcut ? dockKeys[shortcut]?.name : undefined)}</p></div>} motion={motion} overlay={winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
+        <GridBoard cells={cells} at={state.at} art={cfg.art} label={t.board} reading={t.reading(state.at.y + 1, state.at.x + 1)} knight={<Pong sprite={kitSprite} clip={clip} face={facing} />}
+          marks={ghost.map((cell, i) => <span key={`${cell.x},${cell.y}`} className="ck-ghost" data-ghost={i === ghost.length - 1 ? 'end' : 'step'} style={{ '--gx': cell.x + 1, '--gy': cell.y + 1 } as CSSProperties}>{i === ghost.length - 1 ? `×${holding?.count}` : ''}</span>)} />
       </GameZone>
     </div><aside className="ck-card"><div className="ck-card-head"><figure className="ck-kit"><img className="ck-kit-face" src={kitFaces[kitMood({ won: state.won, taps: state.taps, bump: failed >= 0, cheered: clip === 'cheer' })]} alt="" width={64} height={64}/><figcaption className="ck-kit-name">{t.kitName}</figcaption></figure><p className="ck-chip">{t.taskOf(index + 1, tasks.length)}</p></div>
       <h2 className="ck-idea">{task.idea[locale]}</h2><ul className="ck-meters"><li>{t.queued(queue.length)}</li><li>{t.fewest(task.fewest)}</li></ul>

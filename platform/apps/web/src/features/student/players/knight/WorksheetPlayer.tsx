@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { PlayerProps, Evidence } from '../../players';
 import { worksheetLessons, isWorksheetComplete, type WorksheetLesson } from './tasks-worksheets';
+import { cue } from '@algorithmics/course-sdk';
+import { useGameFeel } from './useGameFeel';
 import { executeTheater, type TheaterExecution, type TheaterState } from './theaterEngine';
 import { FaceCard, GameZone, Pong, ProgramStrip, RepeatCountControl, TaskTrail } from '@algorithmics/ui';
 import type { SpriteClip } from '@algorithmics/ui';
@@ -37,6 +39,8 @@ export function WorksheetPlayer({ slug, locale = 'th', initialCode, initialAttem
   const name = (key: string) => words[key]?.[th ? 1 : 0] ?? key;
   const [responses, setResponses] = useState(() => savedResponses(initialCode, lesson));
   const [index, setIndex] = useState(() => Math.max(0, lesson?.steps.findIndex(s => !executeTheater(slug, s.id, responses[s.id] ?? []).passed) ?? 0));
+  const [banner, setBanner] = useState('');
+  const bannerTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const step = lesson?.steps[index];
   const [program, setProgram] = useState<string[]>(() => step ? responses[step.id] ?? [] : []);
   const [repeatCount, setRepeatCount] = useState(3);
@@ -50,7 +54,9 @@ export function WorksheetPlayer({ slug, locale = 'th', initialCode, initialAttem
   const pending = useRef<Evidence | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const releaseWait = useRef<(() => void) | undefined>(undefined);
-  useEffect(() => { mounted.current = true; return () => { mounted.current = false; generation.current++; clearTimeout(timer.current); releaseWait.current?.(); }; }, []);
+  const stageRef = useRef<HTMLDivElement>(null);
+  const { feel, tier: feelTier } = useGameFeel(stageRef);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; generation.current++; clearTimeout(timer.current); clearTimeout(bannerTimer.current); releaseWait.current?.(); }; }, []);
   const calm = () => typeof window === 'undefined' || typeof window.matchMedia !== 'function' || window.matchMedia('(prefers-reduced-motion: reduce)').matches || document.documentElement.getAttribute('data-motion') === 'calm' || document.documentElement.hasAttribute('data-lite');
   const saveDraft = (next: Record<string, string[]>, count = attempts) => onProgress?.({ code: JSON.stringify({ responses: next }), attempts: count });
   const recordProgram = (next: string[]) => {
@@ -92,19 +98,23 @@ export function WorksheetPlayer({ slug, locale = 'th', initialCode, initialAttem
       if (!mounted.current || token !== generation.current) return;
       const current = execution.trace[i]; setBeat(i); setStage(current.after);
       setClip(['right', 'left', 'speed', 'route-wing'].includes(current.action) ? 'walk' : 'idle');
+      feel(current.action === 'wait' ? 'wait' : 'action'); cue('step');
       if (!calm()) await new Promise<void>(resolve => { releaseWait.current = resolve; timer.current = setTimeout(() => { releaseWait.current = undefined; resolve(); }, current.action === 'wait' ? 850 : 420); });
     }
     if (!mounted.current || token !== generation.current) return;
     const count = attempts + 1; setAttempts(count);
     const next = { ...responses, [step.id]: execution.response }; setResponses(next); saveDraft(next, count);
     setStatus(execution.passed ? 'correct' : 'wrong'); setClip(execution.passed ? 'cheer' : 'look-again');
+    if (execution.passed) { feel('win'); cue('win'); } else { feel('fail'); cue('look'); }
     if (!execution.passed || !isWorksheetComplete(lesson, next)) { lock.current = false; return; }
     const evidence: Evidence = { result: { error: null }, checks: lesson.steps.map(s => ({ id: s.id, label: s.prompt, passed: true })), passed: true, contentVersion: WORKSHEET_VERSION, lessonId: slug, code: JSON.stringify({ responses: next }), attempts: count, hintsUsed: initialHints, answerRevealed: initialAnswerRevealed, prediction: initialPrediction };
     pending.current = evidence; await saveCompletion(evidence);
   };
+  const showBanner = (text: string) => { clearTimeout(bannerTimer.current); setBanner(text); bannerTimer.current = setTimeout(() => { if (mounted.current) setBanner(''); }, calm() ? 0 : 450); };
   const nextStage = () => {
     if (lock.current || saveFailed || !lesson || index >= lesson.steps.length - 1) return;
     const n = index + 1; setIndex(n); setProgram(responses[lesson.steps[n].id] ?? []); setStatus('idle'); setBeat(-1); setClip('idle'); setStage(executeTheater(slug, lesson.steps[n].id, []).initial);
+    showBanner(th ? 'ฉากต่อไป' : 'Next stage');
   };
   if (!lesson || !step) return <p>{th ? 'ไม่พบบทเรียน' : 'Lesson unavailable'}</p>;
   const palette = slug === 'ck-l9' ? ['movement', 'looks', 'control'] : slug === 'ck-l10' ? ['show', 'right', 'wait', 'grow'] : slug === 'ck-l11' ? ['hop', 'right', 'wait'] : ['start', 'show', 'right', 'wait', 'grow'];
@@ -128,7 +138,8 @@ export function WorksheetPlayer({ slug, locale = 'th', initialCode, initialAttem
       {slug === 'ck-l11' && <div className="theater-repeat"><RepeatCountControl value={repeatCount} onChange={setRepeatCount} disabled={status === 'running' || saving || finished || saveFailed} label={th ? 'จำนวนครั้งที่ทำซ้ำ' : 'Repeat count'} decreaseLabel={th ? 'ลดจำนวนครั้ง' : 'Fewer repeats'} increaseLabel={th ? 'เพิ่มจำนวนครั้ง' : 'More repeats'}/><button type="button" disabled={!program.length || status === 'running' || finished || saveFailed} onClick={() => { const last = program.at(-1); if (last && (last === 'hop' || last === 'right')) recordProgram([...program.slice(0, -1), ...Array.from({ length: repeatCount }, () => last)].slice(0, 24)); }}><Repeat aria-hidden/>{th ? 'ทำซ้ำคำสั่งท้าย' : 'Repeat last action'}</button></div>}
       <div className="theater-controls"><button type="button" data-stage-play disabled={status === 'running' || saving || finished || (!program.length && !saveFailed)} onClick={() => void play()}><Play aria-hidden/>{saving ? copy.saving : saveFailed ? copy.tryAgain : th ? 'เล่น' : 'Play'}</button><button type="button" data-stage-clear disabled={saving || finished || saveFailed} onClick={reset}>{th ? 'ล้าง' : 'Clear'}</button><button type="button" disabled={saving || finished || saveFailed} onClick={reset}><RotateCcw aria-hidden/>{th ? 'เริ่มฉากใหม่' : 'Reset stage'}</button>{status === 'correct' && !finished && index < lesson.steps.length - 1 && <button type="button" data-stage-next onClick={nextStage}>{th ? 'ฉากต่อไป' : 'Next stage'}<ArrowRight aria-hidden/></button>}</div>
     </div>}>
-      <div className="theater-floor" data-scene={step.id} data-demo={slug === 'ck-l9' ? step.id : undefined} data-beat={beat} data-hops={stage.hops} data-waits={stage.waits}>
+      <div ref={stageRef} className="theater-floor" data-feel={feelTier} data-scene={step.id} data-demo={slug === 'ck-l9' ? step.id : undefined} data-beat={beat} data-hops={stage.hops} data-waits={stage.waits}>
+        {banner && <p className="theater-banner" role="status">{banner}</p>}
         {slug === 'ck-l9' && <div className="theater-demo" aria-label={th ? 'คำสั่งที่กำลังซ้อม' : 'Command rehearsal'}><DemoIcon aria-hidden strokeWidth={2.25}/><span>{name(step.id)}</span>{step.id === 'repeat' && <span aria-label={th ? 'กระโดดสามครั้ง' : 'Three hops'}>3 × {name('hop')}</span>}{step.id === 'wait' && <span>{th ? 'หยุดหนึ่งจังหวะ' : 'Pause for one beat'}</span>}</div>}
         {slug === 'ck-l10' && <div className="theater-scenery" aria-hidden="true">
           {step.id === 'curtain' && <div className="theater-curtain" data-open={stage.visible}><span/><span/></div>}

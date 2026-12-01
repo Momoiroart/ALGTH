@@ -1,4 +1,9 @@
 .theater-floor { position:relative; width:100%; height:100%; min-height:160px; border-bottom:12px solid var(--island-train); }
+/* Stage change: a short banner over the stage, gone in 0.45 s (at once in calm). */
+.theater-banner { position:absolute; z-index:3; top:12px; left:50%; translate:-50% 0; margin:0; padding:6px 18px; border-radius:var(--radius-chip); background:var(--color-ink); color:var(--color-surface); font-weight:800; line-height:1.5; pointer-events:none; animation:ck-banner-in 450ms var(--ease-out) both; }
+@keyframes ck-banner-in { from { opacity:0; translate:-50% -8px; } to { opacity:1; translate:-50% 0; } }
+@media(prefers-reduced-motion:reduce) { .theater-banner { animation:none; } }
+:root[data-motion=calm] .theater-banner, html[data-lite] .theater-banner { animation:none; }
 .theater-actor { position:absolute; bottom:18%; left:42%; width:70px; transform:translate(calc(var(--actor-x) * 52px), var(--actor-hop)) scale(var(--actor-scale)); transform-origin:50% 100%; transition:transform 350ms ease-out; }
 .theater-actor .kit-game-pong { width:100%; }
 .theater-wings { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
@@ -35,3 +40,9 @@
 :root[data-motion=calm] .theater *, html[data-lite] .theater * { animation:none!important; transition:none!important; }
 @media(prefers-reduced-motion:reduce) { .theater-actor { transition:none; } }
 :root[data-motion=calm] .theater-actor, html[data-lite] .theater-actor { transition:none; }
+/* Game feel (gameFeel.ts): the stage picture shakes, never the buttons. */
+.theater-floor[data-feel] .theater-actor, .theater-floor[data-feel] .theater-scenery { translate: var(--shake-x, 0) var(--shake-y, 0); rotate: var(--shake-rot, 0deg); }
+.theater-floor[data-feel=medium] .theater-actor, .theater-floor[data-feel=large] .theater-actor { animation: ck-hit-flash var(--feel-flash, 70ms) var(--ease-out) 1; }
+.theater-floor[data-feel=oops] .theater-actor { animation: ck-oops-wobble 240ms var(--ease-out) 1; }
+@media(prefers-reduced-motion:reduce) { .theater-floor[data-feel] .theater-actor, .theater-floor[data-feel] .theater-scenery { translate:none; rotate:none; animation:none !important; } }
+:root[data-motion=calm] .theater-floor[data-feel] .theater-actor, :root[data-motion=calm] .theater-floor[data-feel] .theater-scenery, html[data-lite] .theater-floor[data-feel] .theater-actor, html[data-lite] .theater-floor[data-feel] .theater-scenery { translate:none; rotate:none; animation:none !important; }

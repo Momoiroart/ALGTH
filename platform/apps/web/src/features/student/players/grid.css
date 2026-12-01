@@ -8,6 +8,22 @@
 @media (min-width: 1024px) { .ck-main { grid-template-columns: minmax(0, 1.35fr) minmax(320px, 380px); } }
 
 .ck-stage-wrap { display: flex; flex-direction: column; width: 100%; min-width: 0; }
+/* Owner 1 Dec, game feel (gameFeel.ts): shake moves only the scene's picture (the painted backdrop and the board inside
+   it), set through --shake-x/-y/-rot. The bottom dock with every button stays put, so a tap never lands on a moving
+   target and the board's cells keep their place in the layout. Calm and Lite never set the variables. */
+.ck-stage-wrap .kit-gamezone-scene { translate: var(--shake-x, 0) var(--shake-y, 0); rotate: var(--shake-rot, 0deg); }
+.ck-stage-wrap[data-feel=medium] .kit-gamezone-scene, .ck-stage-wrap[data-feel=large] .kit-gamezone-scene { animation: ck-hit-flash var(--feel-flash, 70ms) var(--ease-out) 1; }
+@keyframes ck-hit-flash { 0% { filter: brightness(1.25); } 100% { filter: brightness(1); } }
+.ck-stage-wrap[data-feel=oops] .kit-gamezone-scene { animation: ck-oops-wobble 240ms var(--ease-out) 1; }
+@keyframes ck-oops-wobble { 25% { translate: -4px 0; } 75% { translate: 4px 0; } }
+@media (prefers-reduced-motion: reduce) { .ck-stage-wrap .kit-gamezone-scene { translate: none; rotate: none; animation: none !important; } }
+:root[data-motion=calm] .ck-stage-wrap .kit-gamezone-scene, html[data-lite] .ck-stage-wrap .kit-gamezone-scene { translate: none; rotate: none; animation: none !important; }
+/* Hold preview: faint footprints on the cells the knight would walk, with the live count on the last one. */
+.ck-ghost { position: absolute; top: 10px; left: 10px; z-index: 0; display: grid; place-items: center; width: var(--tile); height: var(--tile); margin: 0; padding: 22%; border-radius: 50%; background: color-mix(in oklab, var(--color-primary) 35%, transparent) content-box; pointer-events: none; transform: translate(calc((var(--gx) - 1) * (var(--tile) + var(--gap))), calc((var(--gy) - 1) * (var(--tile) + var(--gap)))); }
+.ck-ghost[data-ghost=end] { margin: 8%; border-radius: var(--radius-chip); background: var(--color-primary); color: var(--color-on-primary); font-weight: 800; font-size: var(--type-small); animation: ck-hold-pulse 640ms var(--ease-out) infinite alternate; }
+@keyframes ck-hold-pulse { from { scale: 1; } to { scale: 1.12; } }
+@media (prefers-reduced-motion: reduce) { .ck-ghost[data-ghost=end] { animation: none; } }
+:root[data-motion=calm] .ck-ghost[data-ghost=end], html[data-lite] .ck-ghost[data-ghost=end] { animation: none; }
 .ck-dock-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
 /* QA 1 Dec: one repeat editor per block used to wrap into new rows, so 5-8 blocks pushed Play and Clear below a phone's
    first screen. The editors keep one row that scrolls on its own (a visible thin bar), so the dock height never grows. */
@@ -62,6 +78,8 @@
    words only (text-wrap: balance split Thai mid-word, 'ป๋อ / งไปถึง', C3 self-check 375 TH). The win card sits over the board (GameZone overlay); the dock below keeps its buttons. */
 .ck-after { display: grid; justify-items: center; gap: 14px; width: min(440px, 100%); padding: 20px 22px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--e3); text-align: center; }
 .ck-after-title { margin: 0; font: 800 var(--type-h3)/1.4 var(--font-display); }
+/* Bonus only: a sparkle chip when the program that won used a repeat. It changes nothing about the score. */
+.ck-clever { margin: 0; padding: 4px 14px; border-radius: var(--radius-chip); background: var(--color-fits-bg); color: var(--color-ink); font-weight: 800; line-height: 1.5; animation: ck-hold-pulse 640ms var(--ease-out) 2 alternate; }
 .ck-after-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
 .ck-btn-big { min-height: 56px; padding: 0 24px; font-size: var(--type-h3); }
 .ck-btn-big svg { width: 24px; height: 24px; }
