@@ -19,6 +19,9 @@ it('names the action and count and changes count using native buttons', () => {
   const buttons = host.querySelectorAll('button');
   expect(buttons[0].getAttribute('aria-label')).toBe('Fewer repeats');
   expect(buttons[1].getAttribute('aria-label')).toBe('More repeats');
+  // The kit does not depend on lucide-react (the cloud build installs the UI package alone); icons come in as props.
+  expect(buttons[0].querySelector('svg')?.getAttribute('data-icon')).toBe('minus');
+  expect(buttons[1].querySelector('svg')?.getAttribute('data-icon')).toBe('plus');
   act(() => buttons[1].click()); expect(onChange).toHaveBeenLastCalledWith(3);
 });
 it('keeps boundary buttons focusable without emitting out-of-range or redundant changes', () => {

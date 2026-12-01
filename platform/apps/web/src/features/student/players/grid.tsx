@@ -6,7 +6,7 @@
 // there. Stars are the game's own.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
-import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Flame, Hand, Repeat, RotateCcw, Sprout, Sword, Zap } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Flame, Hand, Minus, Plus, Repeat, RotateCcw, Sprout, Sword, Zap } from 'lucide-react';
 import { FaceCard, GameZone, GridBoard, MoveDock, Pong, ProgramControls, ProgramStrip, RepeatCountControl, TaskTrail } from '@algorithmics/ui';
 import type { GridCell, MoveKey, SpriteClip, TrailStop } from '@algorithmics/ui';
 import { cue, isCalm, loadMotion } from '@algorithmics/course-sdk';
@@ -67,6 +67,7 @@ interface LessonConfig {
 type AnyCopy = KnightCopy | OasisCopy | CaveCopy | PlanCopy;
 type TaskTask = Task & { idea: { en: string; th: string }; fewest: number; solution?: readonly Tap[] };
 const icon = (node: typeof ArrowLeft) => { const Icon = node; return <Icon aria-hidden strokeWidth={2.25} />; };
+const fewerIcon = icon(Minus), moreIcon = icon(Plus);
 
 const LESSONS: Record<string, LessonConfig> = {
   'ck-l1': {
@@ -699,11 +700,11 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
         const key = typeof item === 'string' ? item : item.tap;
         const action = key === 'torch' ? (locale === 'th' ? 'คบเพลิง' : 'Torch') : t.keys[key] ?? key;
         return { id: `${i}-${key}`, key, icon: dockKeys[key]?.icon, label: typeof item === 'string' ? action : `${locale === 'th' ? 'ทำซ้ำ' : 'Repeat'} ${item.times} × ${action}` };
-      })} active={active} failed={failed} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} onRemove={remove} controls={false} />} dock={<div className="ck-dock-wrap">{supportsRepeat && <div className="ck-repeat-count"><span aria-hidden="true">{icon(Repeat)}</span><RepeatCountControl value={repeatCount} disabled={playing || state.won} onChange={setRepeatCount} label={locale === 'th' ? 'จำนวนครั้งของคำสั่งถัดไป' : 'Repeat count for the next action'} decreaseLabel={locale === 'th' ? 'ลดจำนวนครั้งของคำสั่งถัดไป' : 'Fewer repeats for the next action'} increaseLabel={locale === 'th' ? 'เพิ่มจำนวนครั้งของคำสั่งถัดไป' : 'More repeats for the next action'}/></div>}{supportsRepeat && queue.length > 0 && <div className="ck-repeat-edits">{queue.map((item, index) => {
+      })} active={active} failed={failed} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} onRemove={remove} controls={false} />} dock={<div className="ck-dock-wrap">{supportsRepeat && <div className="ck-repeat-count"><span aria-hidden="true">{icon(Repeat)}</span><RepeatCountControl decreaseIcon={fewerIcon} increaseIcon={moreIcon} value={repeatCount} disabled={playing || state.won} onChange={setRepeatCount} label={locale === 'th' ? 'จำนวนครั้งของคำสั่งถัดไป' : 'Repeat count for the next action'} decreaseLabel={locale === 'th' ? 'ลดจำนวนครั้งของคำสั่งถัดไป' : 'Fewer repeats for the next action'} increaseLabel={locale === 'th' ? 'เพิ่มจำนวนครั้งของคำสั่งถัดไป' : 'More repeats for the next action'}/></div>}{supportsRepeat && queue.length > 0 && <div className="ck-repeat-edits">{queue.map((item, index) => {
         const actionKey = typeof item === 'string' ? item : item.tap;
         const actionName = dockKeys[actionKey]?.name ?? actionKey;
         const context = locale === 'th' ? `คำสั่ง ${index + 1} ${actionName}` : `Block ${index + 1}: ${actionName}`;
-        return <div className="ck-repeat-block" key={`${index}-${actionKey}`}><span className="ck-repeat-block-action"><span aria-hidden="true">{dockKeys[actionKey]?.icon}</span>{index + 1}. {actionName}</span><RepeatCountControl value={typeof item === 'string' ? 1 : item.times} disabled={playing || state.won} label={context} decreaseLabel={locale === 'th' ? `ลดจำนวนครั้ง ${context}` : `Fewer repeats, ${context}`} increaseLabel={locale === 'th' ? `เพิ่มจำนวนครั้ง ${context}` : `More repeats, ${context}`} onChange={times => {
+        return <div className="ck-repeat-block" key={`${index}-${actionKey}`}><span className="ck-repeat-block-action"><span aria-hidden="true">{dockKeys[actionKey]?.icon}</span>{index + 1}. {actionName}</span><RepeatCountControl decreaseIcon={fewerIcon} increaseIcon={moreIcon} value={typeof item === 'string' ? 1 : item.times} disabled={playing || state.won} label={context} decreaseLabel={locale === 'th' ? `ลดจำนวนครั้ง ${context}` : `Fewer repeats, ${context}`} increaseLabel={locale === 'th' ? `เพิ่มจำนวนครั้ง ${context}` : `More repeats, ${context}`} onChange={times => {
           if (playing || state.won) return;
           const next = queue.map((entry, i) => i === index ? (times === 1 ? actionKey : { tap: actionKey, times }) : entry);
           setQueue(next); setFailed(-1); persist(draft.complete, next, attempts);
