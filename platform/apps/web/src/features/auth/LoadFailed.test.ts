@@ -382,6 +382,8 @@ describe('Try again’s colours', () => {
       'courses/posn/src/blocks/blocks.css: .block-sandbox :where(button,textarea):focus-visible',
       // The Code view's small stage (Stage FIX, Relief 27 Oct 20:31 #2): app.css's 3px primary ring, 2px out, scoped to it.
       'courses/posn/src/pysteps.css: .py-player[data-kind=code] .pc-mini>button:focus-visible',
+      // BUG-001: the disabled program border is an inset state cue, scoped away from recovery and not a focus ring.
+      'packages/ui/src/grid.css: .kit-program-controls button:disabled',
       // Coding Knight program controls are scoped to the board, not the recovery button.
       'packages/ui/src/grid.css: .kit-program-controls button:focus-visible',
       'packages/ui/src/grid.css: .kit-program-strip li button:focus-visible',
