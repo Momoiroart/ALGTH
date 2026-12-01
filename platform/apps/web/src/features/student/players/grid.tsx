@@ -531,6 +531,8 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const [clever, setClever] = useState(false);
   const holdTimer = useRef<ReturnType<typeof setInterval>>(undefined);
   const holdStarted = useRef(0);
+  /** Set only when a hold committed a repeat, so the click that follows pointerup queues nothing extra. */
+  const holdCommitted = useRef(false);
   const [playing, setPlaying] = useState(false);
   const [active, setActive] = useState(-1);
   const [failed, setFailed] = useState(-1);
@@ -594,7 +596,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   /** Press and hold queues nothing until release; each tick raises the count and sounds a step. A plain tap still queues 1. */
   const holdStart = useCallback((key: MoveKey) => {
     if (!supportsRepeat || playing || state.won || !PLAN_TAPS.includes(key as PlanTap) || !board.keys.includes(key as PlanTap)) return;
-    clearInterval(holdTimer.current); holdStarted.current = Date.now(); setHolding({ key, count: 1 });
+    holdCommitted.current = false; clearInterval(holdTimer.current); holdStarted.current = Date.now(); setHolding({ key, count: 1 });
     holdTimer.current = setInterval(() => {
       const count = holdCount(Date.now() - holdStarted.current, 8);
       setHolding({ key, count }); if (count > 1) cue('step');
@@ -603,6 +605,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const holdEnd = useCallback(() => {
     const held = holding; stopHold();
     if (!held || held.count < 2) return;
+    holdCommitted.current = true;
     const next: PlanItem[] = [...queue, { tap: held.key as PlanTap, times: held.count }];
     setQueue(next); persist(draft.complete, next, attempts);
   }, [holding, stopHold, queue, draft.complete, attempts]);
@@ -742,7 +745,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
           setQueue(next); setFailed(-1); persist(draft.complete, next, attempts);
         }}/></div>;
       })}</div>}<div className="ck-dock-row"><MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing || state.won}
-          onHoldStart={supportsRepeat ? holdStart : undefined} onHoldEnd={supportsRepeat ? holdEnd : undefined} /><ProgramControls count={queue.length} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} /></div><p className="ck-keys">{t.keysHint(shortcut ? dockKeys[shortcut]?.name : undefined)}</p></div>} motion={motion} overlay={winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
+          onHoldStart={supportsRepeat ? holdStart : undefined} onHoldEnd={supportsRepeat ? holdEnd : undefined} holdCommitted={() => { const committed = holdCommitted.current; holdCommitted.current = false; return committed; }} /><ProgramControls count={queue.length} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} /></div><p className="ck-keys">{t.keysHint(shortcut ? dockKeys[shortcut]?.name : undefined)}</p></div>} motion={motion} overlay={winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
         <GridBoard cells={cells} at={state.at} art={cfg.art} label={t.board} reading={t.reading(state.at.y + 1, state.at.x + 1)} knight={<Pong sprite={kitSprite} clip={clip} face={facing} />}
           marks={ghost.map((cell, i) => <span key={`${cell.x},${cell.y}`} className="ck-ghost" data-ghost={i === ghost.length - 1 ? 'end' : 'step'} style={{ '--gx': cell.x + 1, '--gy': cell.y + 1 } as CSSProperties}>{i === ghost.length - 1 ? `×${holding?.count}` : ''}</span>)} />
       </GameZone>

@@ -88,6 +88,12 @@
 /* The ready 3D chart exposes tap/keyboard alternatives at tablet widths too; flat phone maps never render these tools. */
 .course-sea-tools { flex-wrap: wrap; max-width: 100%; }
 .course-sea-tools .voyage-camera-controls { display: flex; flex-wrap: wrap; }
+/* Phones (320-420 px): the five camera buttons plus Pause cannot share one row at 48 px with 8 px gaps.
+   They wrap, and every button keeps the learner 48 px target (WCAG 2.2 target size). */
+@media (max-width: 420px) {
+  .course-sea-tools { left: 8px; right: 8px; }
+  .course-sea-tools .voyage-camera-controls button { width: 48px; height: 48px; min-width: 48px; min-height: 48px; }
+}
 /* The phone map keeps its one instruction line (fix pass 6; the kit hides the hint under 400 px). */
 .course-sea .kit-map[data-size=fit] .kit-map-hint { position: static; width: auto; height: auto; margin: 0; overflow: visible; clip-path: none; white-space: normal; }
 /* Fix pass 9: the live chart's island picture sits above the canvas (and its grid), under the signs and Pong. */

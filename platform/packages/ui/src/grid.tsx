@@ -149,9 +149,11 @@ export interface MoveDockProps {
   /** Press and hold: the lesson counts up while the pointer stays down and commits on release. A click still taps once. */
   onHoldStart?: (key: MoveKey) => void;
   onHoldEnd?: (key: MoveKey) => void;
+  /** True when the hold that just ended committed a repeat, so the trailing click must not queue again. */
+  holdCommitted?: () => boolean;
 }
 /** ← → ↑ ↓ and action buttons. */
-export function MoveDock({ keys, onTap, disabled, show, onHoldStart, onHoldEnd }: MoveDockProps) {
+export function MoveDock({ keys, onTap, disabled, show, onHoldStart, onHoldEnd, holdCommitted }: MoveDockProps) {
   const order = (['left', 'up', 'down', 'right', 'light', 'plant', 'torch', 'push', 'sword'] as MoveKey[]).filter((k) => keys[k] && (!show || show.includes(k)));
   return <div className="kit-move-dock" role="group">
     {order.map((k) => {
@@ -161,7 +163,7 @@ export function MoveDock({ keys, onTap, disabled, show, onHoldStart, onHoldEnd }
       // focused arrow on Space and walk the Knight. The game's own key handler gives Space the stage action instead;
       // Enter and a click still press the key.
       return <button key={k} type="button" className="kit-move-key" data-key={k} aria-label={item.name} title={item.name}
-        disabled={disabled} onClick={() => onTap(k)} onKeyUp={(event) => { if (event.key === ' ') event.preventDefault(); }}
+        disabled={disabled} onClick={() => { if (holdCommitted?.()) return; onTap(k); }} onKeyUp={(event) => { if (event.key === ' ') event.preventDefault(); }}
         onPointerDown={onHoldStart ? () => onHoldStart(k) : undefined} onPointerUp={onHoldEnd ? () => onHoldEnd(k) : undefined} onPointerLeave={onHoldEnd ? () => onHoldEnd(k) : undefined} onPointerCancel={onHoldEnd ? () => onHoldEnd(k) : undefined}>{item.icon}{(k === 'light' || k === 'plant' || k === 'torch' || k === 'push' || k === 'sword') && <span className="kit-move-action-word">{item.name}</span>}</button>;
     })}
   </div>;
