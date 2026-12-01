@@ -537,9 +537,11 @@ main:has(.lesson-page .ck) {
    transition, so it never sits over the brand link. */
 .skip-link:not(:focus) {
   top: -100px;
-  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
   transition: none;
 }
+.skip-link:focus { opacity: 1; pointer-events: auto; transition: none; }
 @media (max-width: 1150px) {
   .platform-sidebar {
     width: 205px;
