@@ -27,8 +27,10 @@ export interface GameZoneProps {
   overlay?: ReactNode;
   /** Whole oasis blooms only after its beds and well are all complete. */
   bloom?: boolean;
+  /** Learner paused the living background; drift and twinkle hold still. */
+  paused?: boolean;
 }
-export function GameZone({ children, dock, theme = 'desert', obstacle, header, background, label, companion, position, motion, overlay, bloom }: GameZoneProps) {
+export function GameZone({ children, dock, theme = 'desert', obstacle, header, background, label, companion, position, motion, overlay, bloom, paused }: GameZoneProps) {
   const root = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     const zone = root.current;
@@ -62,7 +64,7 @@ export function GameZone({ children, dock, theme = 'desert', obstacle, header, b
   useEffect(() => {
     const layers = root.current?.querySelectorAll<SVGElement>('[data-depth]');
     if (!layers || !motion) return;
-    const calm = prefersCalm();
+    const calm = prefersCalm() || document.documentElement.getAttribute?.('data-lite') != null;
     layers.forEach(layer => {
       const depth = Number(layer.dataset.depth);
       motion.killTweensOf(layer);
@@ -72,7 +74,7 @@ export function GameZone({ children, dock, theme = 'desert', obstacle, header, b
     });
     return () => layers.forEach(layer => motion.killTweensOf(layer));
   }, [motion, position?.x, position?.y]);
-  return <div ref={root} className="kit-gamezone" role="region" aria-label={label} data-world={theme} data-obstacle={obstacle} data-bloom={bloom ? '' : undefined}>
+  return <div ref={root} className="kit-gamezone" role="region" aria-label={label} data-world={theme} data-obstacle={obstacle} data-bloom={bloom ? '' : undefined} data-paused={paused ? '' : undefined}>
     <div className="kit-gamezone-scene" data-header={header ? '' : undefined}>
       {background ?? <Landscape theme={theme}/>}
       {header && <div className="kit-gamezone-header">{header}</div>}
@@ -96,13 +98,13 @@ function Landscape({ theme }: { theme: NonNullable<GameZoneProps['theme']> }) {
   if (plates) return <svg className="kit-gamezone-bg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
     <rect width="1000" height="600" className="gz-sky" />
     {/* Far layer: full landscape scene (depth 10) */}
-    <image href={plates[0]} x="-40" y="-20" width="1080" height="640" preserveAspectRatio="xMidYMid slice" data-depth="10" />
+    <g data-depth="10"><g className="gz-plate gz-plate-far"><image href={plates[0]} x="-40" y="-20" width="1080" height="640" preserveAspectRatio="xMidYMid slice" /></g></g>
     {/* The Dragon Tower night keeps its own twinkling stars over the painted plates. */}
     {theme === 'star' && <g data-depth="16">{Array.from({ length: 26 }, (_, i) => <circle key={i} cx={(i * 137 + 31) % 1000} cy={(i * 71 + 25) % 260} r={i % 3 + 1} className="gz-star" style={{ animationDelay: `${(i % 7) * 0.6}s` }} />)}</g>}
     {/* Mid layer: foreground terrain with transparent alpha above the horizon, seamlessly overlaying the far layer (depth 28) */}
-    {theme === 'star'
-      ? <image href={plates[1]} x="-40" y="140" width="1080" height="480" preserveAspectRatio="xMidYMax slice" data-depth="28" />
-      : <image href={plates[1]} x="-40" y="-20" width="1080" height="640" preserveAspectRatio="xMidYMid slice" data-depth="28" />}
+    <g data-depth="28"><g className="gz-plate gz-plate-mid">{theme === 'star'
+      ? <image href={plates[1]} x="-40" y="140" width="1080" height="480" preserveAspectRatio="xMidYMax slice" />
+      : <image href={plates[1]} x="-40" y="-20" width="1080" height="640" preserveAspectRatio="xMidYMid slice" />}</g></g>
   </svg>;
   return <svg className="kit-gamezone-bg" viewBox="0 0 1000 600" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
     <rect width="1000" height="600" className="gz-sky"/>

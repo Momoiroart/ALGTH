@@ -4,6 +4,28 @@ import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { GameZone } from './gameZone';
 
+describe('GameZone living painted worlds (Owner finding 5)', () => {
+  const css = readFileSync(new URL('./gameZone.css', import.meta.url), 'utf8');
+  it.each(['desert', 'frost', 'star'] as const)('wraps the %s plates so CSS drift and move parallax use separate layers', world => {
+    const html = renderToStaticMarkup(createElement(GameZone, { label: world, dock: 'dock', theme: world, children: 'board' }));
+    expect(html.match(/<g data-depth="10"><g class="gz-plate gz-plate-far"><image /g)).toHaveLength(1);
+    expect(html.match(/<g data-depth="28"><g class="gz-plate gz-plate-mid"><image /g)).toHaveLength(1);
+    expect(html).not.toMatch(/<image[^>]*data-depth/);
+  });
+  it('animates the plates and twinkles the stars', () => {
+    expect(css).toMatch(/\.gz-plate-far\s*\{[^}]*animation:\s*gz-plate-drift/);
+    expect(css).toMatch(/\.gz-plate-mid\s*\{[^}]*animation:\s*gz-plate-sway/);
+    expect(css).toMatch(/\.gz-star\s*\{[^}]*animation:\s*gz-twinkle/);
+    for (const name of ['gz-plate-drift', 'gz-plate-sway', 'gz-twinkle']) expect(css).toContain(`@keyframes ${name}`);
+  });
+  it('stills plate and star motion for calm, Lite, reduced motion and pause', () => {
+    expect(css).toMatch(/:root\[data-motion=calm\] \.kit-gamezone \.gz-plate/);
+    expect(css).toMatch(/html\[data-lite\] \.kit-gamezone \.gz-plate/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: ?reduce\) \{[^}]*\.gz-plate/);
+    expect(css).toMatch(/\.kit-gamezone\[data-paused\] \.gz-plate/);
+  });
+});
+
 describe('GameZone action effects', () => {
   it('does not render a scene-centered action effect; effects belong to GridBoard tiles', () => {
     const html = renderToStaticMarkup(createElement(GameZone, { label: 'test zone', dock: 'dock', children: 'board' }));

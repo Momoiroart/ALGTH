@@ -97,5 +97,21 @@
 @media(max-width:640px) { .kit-gamezone-header { padding:4px 8px 0; }.kit-gamezone-header .kit-program { grid-template-columns:minmax(0, 1fr) auto; width:100%; padding:4px 8px; }.kit-gamezone-header .kit-program-strip { min-height:48px; overflow-x:auto; overflow-y:hidden; }.kit-gamezone-header .kit-program-controls { flex-wrap:nowrap; }.kit-gamezone-scene[data-header] > .kit-gamezone-board-slot { margin:4px 8px 6px; } }
 @media(max-width:640px) { .kit-gamezone-overlay { place-items:end stretch; padding:8px; background:color-mix(in oklab, var(--ink) 12%, transparent); } }
 @media(prefers-reduced-motion:reduce) { .kit-gamezone-bg [data-depth] { transform:none!important; }.kit-gamezone-overlay { animation:none; } }
+/* Owner finding 5 (1 Dec): the painted desert/frost/star plates had no ambient motion. Each plate is wrapped: GSAP moves the
+   outer [data-depth] layer on a knight move, CSS drifts the inner .gz-plate. Plates overscan 40 units a side, so the
+   drift (at most 8) plus the largest parallax (14) never shows an edge. Stars twinkle. Calm, Lite, reduced motion and a
+   paused zone stop all of it. */
+.kit-gamezone-bg .gz-plate, .kit-gamezone-bg .gz-star { transform-box:fill-box; transform-origin:50% 50%; }
+.gz-plate-far { animation:gz-plate-drift 30s ease-in-out infinite alternate; }
+.gz-plate-mid { animation:gz-plate-sway 18s ease-in-out infinite alternate; }
+.gz-star { animation:gz-twinkle 4.2s ease-in-out infinite; }
+@keyframes gz-plate-drift { from { translate:-8px 0; } to { translate:8px 0; } }
+@keyframes gz-plate-sway { from { translate:4px 0; } to { translate:-4px 0; } }
+@keyframes gz-twinkle { 0%, 100% { opacity:.35; } 50% { opacity:1; } }
+.kit-gamezone[data-paused] .gz-plate, .kit-gamezone[data-paused] .gz-star { animation-play-state:paused; }
+:root[data-motion=calm] .kit-gamezone .gz-plate, :root[data-motion=calm] .kit-gamezone .gz-star,
+html[data-lite] .kit-gamezone .gz-plate, html[data-lite] .kit-gamezone .gz-star { animation:none !important; translate:none !important; opacity:1; }
+html[data-lite] .kit-gamezone-bg [data-depth] { transform:none !important; }
+@media (prefers-reduced-motion: reduce) { .kit-gamezone .gz-plate, .kit-gamezone .gz-star { animation:none !important; translate:none !important; opacity:1; } }
 :root[data-motion=calm] .kit-gamezone-bg [data-depth] { transform:none!important; }
 :root[data-motion=calm] .kit-gamezone-overlay { animation:none; }

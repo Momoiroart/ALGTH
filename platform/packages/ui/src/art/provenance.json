@@ -1,0 +1,26 @@
+{
+  "pack": "GameZone painted background plates (desert, frost, star)",
+  "note": "Original source URL and licence for these plates are not recorded in this folder (gap found 1 Dec 2026). Fill these rows before release.",
+  "assets": [
+    {
+      "file": "frost-bg-far.webp",
+      "source": "not recorded here (see note); previous version committed in dbdd3eeb",
+      "licence": "not recorded here (see note)",
+      "edits": [
+        {
+          "date": "2026-12-01",
+          "by": "Relief",
+          "what": "Removed the baked straight horizontal sky boundary at source rows 109-111: the brightness step and its thin light rim were spread into a smooth ramp over rows 100-130. The correction is smoothed wide across the width, so branches and mountain shapes keep their detail. No pixel outside rows 100-130 was edited; the file was re-encoded as lossy WebP quality 95 (mean change outside the band 1.7/255).",
+          "why": "Owner finding / QA: the Thai Frost phone scene showed a straight seam (detector 74% rest, 71% moved, gate <= 50%).",
+          "measured": "2-row step > 12 luminance, visible Thai crop 77% -> 6%, English crop 71% -> 7%",
+          "script": ".scratch/r7-worlds/frost_ramp.py (local evidence, not shipped)"
+        }
+      ]
+    },
+    { "file": "frost-bg-mid.webp", "source": "not recorded here (see note)", "licence": "not recorded here (see note)", "edits": [] },
+    { "file": "desert-bg-far.webp", "source": "not recorded here (see note)", "licence": "not recorded here (see note)", "edits": [] },
+    { "file": "desert-bg-mid.webp", "source": "not recorded here (see note)", "licence": "not recorded here (see note)", "edits": [] },
+    { "file": "star-bg-far.webp", "source": "not recorded here (see note)", "licence": "not recorded here (see note)", "edits": [] },
+    { "file": "star-bg-mid.webp", "source": "not recorded here (see note)", "licence": "not recorded here (see note)", "edits": [] }
+  ]
+}
