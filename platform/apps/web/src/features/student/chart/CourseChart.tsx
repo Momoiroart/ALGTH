@@ -330,6 +330,12 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
 
   </div>;
 
+  if (narrow && !moduleMap) return <div className="course-sea course-sea-list" data-single={single || undefined}>
+    <h2>{t.chooseCourse}</h2><p>{t.seaMapHint}</p>
+    <ol>{units.map((unit, index) => <li key={unit.id}><MapLink to={destination(unit.id)}>
+      {picture(unit, 64)}<span><strong>{index + 1}. {titleOf(unit.id)}</strong><small>{t.doneOf(unit.done, unit.total)}</small></span><ArrowRight aria-hidden="true"/>
+    </MapLink></li>)}</ol>
+  </div>;
   return <div className="course-sea" data-single={single || undefined} data-paused={paused || undefined} data-ambient={!prefs.lite && !prefs.reducedMotion || undefined}>
     <MapFrame
       ground="sea"
