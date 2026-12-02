@@ -33,9 +33,9 @@ afterEach(async () => {
   document.body.replaceChildren(); vi.unstubAllGlobals(); vi.useRealTimers();
 });
 
-const mount = async (slug: string) => {
+const mount = async (slug: string, locale = 'en') => {
   const onProgress = vi.fn();
-  await act(async () => root!.render(createElement(player.Player, { slug, locale: 'en', initialCode: JSON.stringify({ version: 1, complete: [], queue: [] }), note: '', onNoteChange: vi.fn(), onProgress, onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() } as never)));
+  await act(async () => root!.render(createElement(player.Player, { slug, locale, initialCode: JSON.stringify({ version: 1, complete: [], queue: [] }), note: '', onNoteChange: vi.fn(), onProgress, onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() } as never)));
   return onProgress;
 };
 const key = (name = 'right') => host.querySelector<HTMLButtonElement>(`.kit-move-key[data-key=${name}]`)!;
@@ -100,6 +100,19 @@ describe.each(['ck-l4', 'ck-l6'])('PlanPlayer %s drag and drop', (slug) => {
 });
 
 describe('PlanPlayer ck-l6 hold and repeat with drag', () => {
+  it.each(['en', 'th'] as const)('announces the total after first, middle and last drops (%s)', async locale => {
+    const onProgress = await mount('ck-l6', locale);
+    await tapKey(key()); await tapKey(key());
+    for (const [x, position, expected] of [[24, 0, ['left', 'right', 'right']], [95, 1, ['right', 'left', 'right']], [350, 2, ['right', 'right', 'left']]] as const) {
+      await dragKey(key('left'), x, 50);
+      await act(async () => { vi.advanceTimersByTime(ANNOUNCE_GAP); });
+      expect(live()).toMatch(locale === 'en' ? /3 in plan\.$/ : /แผนมี 3 คำสั่ง$/);
+      expect(queueOf(onProgress)).toEqual(expected);
+      const card = host.querySelectorAll('.kit-program-strip li')[position];
+      await click(card.querySelector<HTMLButtonElement>(':scope > button:last-child')!);
+    }
+    expect(onProgress).toHaveBeenCalledTimes(8);
+  });
   it('inserts a dropped command before the block at the pointer, once', async () => {
     const onProgress = await mount('ck-l6');
     await tapKey(key());
@@ -139,6 +152,46 @@ describe('PlanPlayer ck-l6 hold and repeat with drag', () => {
     await fire(handle, drag('pointerup', 180));
     expect(queueOf(onProgress)).toEqual(['left', 'right']);
     expect(onProgress).toHaveBeenCalledTimes(3);
+  });
+  it.each(['mouse', 'touch'])('scrolls a held %s reorder to an offscreen slot and stops on release or cancel', async pointerType => {
+    vi.stubGlobal('requestAnimationFrame', (callback: FrameRequestCallback) => setTimeout(() => callback(performance.now()), 16));
+    vi.stubGlobal('cancelAnimationFrame', (id: number) => clearTimeout(id));
+    const onProgress = await mount('ck-l6');
+    await tapKey(key()); await tapKey(key('left'));
+    const list = host.querySelector<HTMLOListElement>('.kit-program-strip')!;
+    list.getBoundingClientRect = () => rect(20, 20, 160, 80) as DOMRect;
+    Object.defineProperties(list, { clientWidth: { value: 140 }, scrollWidth: { value: 240 } });
+    for (const [i, card] of Array.from(list.children).entries()) {
+      card.getBoundingClientRect = () => rect(20 + i * 120 - list.scrollLeft, 20, 140 + i * 120 - list.scrollLeft, 80) as DOMRect;
+    }
+    const drag = (type: string, x: number) => new PointerEvent(type, { bubbles: true, pointerId: 9, pointerType, isPrimary: true, button: 0, clientX: x, clientY: 50 });
+    const hold = () => act(async () => { vi.advanceTimersByTime(500); });
+    const first = list.querySelector('[data-program-drag]')!;
+    await fire(first, drag('pointerdown', 48)); await fire(first, drag('pointermove', 156));
+    await hold();
+    expect(list.scrollLeft).toBeGreaterThan(44);
+    expect(list.lastElementChild?.getAttribute('data-insert')).toBe('after');
+    expect(onProgress).toHaveBeenCalledTimes(2);
+    await fire(first, drag('pointerup', 156));
+    expect(queueOf(onProgress)).toEqual(['left', 'right']);
+    expect(onProgress).toHaveBeenCalledTimes(3);
+    const rightEdge = list.scrollLeft;
+    await hold(); expect(list.scrollLeft).toBe(rightEdge);
+    const last = list.lastElementChild!.querySelector('[data-program-drag]')!;
+    await fire(last, drag('pointerdown', 48)); await fire(last, drag('pointermove', 24));
+    await act(async () => { vi.advanceTimersByTime(48); });
+    expect(list.scrollLeft).toBeLessThan(rightEdge);
+    await fire(last, drag('pointercancel', 24));
+    const cancelledAt = list.scrollLeft;
+    await hold(); expect(list.scrollLeft).toBe(cancelledAt);
+    expect(list.querySelector('[data-insert]')).toBeNull();
+    expect(onProgress).toHaveBeenCalledTimes(3);
+    await fire(last, drag('pointerdown', 78)); await fire(last, drag('pointermove', 24));
+    await hold();
+    expect(list.firstElementChild?.getAttribute('data-insert')).toBe('before');
+    await fire(last, drag('pointerup', 24));
+    expect(queueOf(onProgress)).toEqual(['right', 'left']);
+    expect(onProgress).toHaveBeenCalledTimes(4);
   });
   it('cancels a reorder on Escape even when focus is outside the strip', async () => {
     const onProgress = await mount('ck-l6');

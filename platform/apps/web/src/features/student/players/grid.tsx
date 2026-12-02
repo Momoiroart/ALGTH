@@ -623,13 +623,13 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     setBlocks(next); setFailed(-1); setActive(-1);
     persist(draft.complete, next.map(block => block.item), attempts);
   };
-  /** Queue one action at the drop slot, or at the end for tap/keyboard. Returns its one-based position. */
+  /** Queue one action at the drop slot, or at the end for tap/keyboard. Returns the new total, or zero if refused. */
   const enqueue = (tap: MoveKey, at = blocks.length): number => {
     if (playing || state.won || !PLAN_TAPS.includes(tap as PlanTap) || !board.keys.includes(tap as PlanTap)) return 0;
     const action = tap as PlanTap;
     const item = supportsRepeat && repeatCount > 1 ? { tap: action, times: repeatCount } : action;
     editBlocks([...blocks.slice(0, at), { id: nextBlockId.current++, item }, ...blocks.slice(at)]);
-    return at + 1;
+    return blocks.length + 1;
   };
   const stopHold = useCallback(() => { clearInterval(holdTimer.current); holdTimer.current = undefined; setHolding(null); }, []);
   /** Drag a dock key into the program strip (an extra to the buttons, WCAG 2.5.7): a drop queues once, said politely. */

@@ -98,8 +98,11 @@
 .kit-program-strip li[data-editable] button[data-program-boundary] { cursor:default; text-decoration:line-through; }
 .kit-program-strip [data-program-drag] { display:grid; place-items:center; width:48px; height:48px; touch-action:none; user-select:none; cursor:grab; }
 .kit-program-strip [data-program-drag]:active { cursor:grabbing; }
-.kit-program-strip li[data-insert=before] { border-inline-start:3px solid var(--ink); }
-.kit-program-strip li[data-insert=after] { border-inline-end:3px solid var(--ink); }
+/* The drop marker must not move the block midpoints used to resolve the drop. */
+.kit-program-strip li[data-insert] { position:relative; }
+.kit-program-strip li[data-insert]::after { content:''; position:absolute; inset-block:8px; inline-size:3px; border-radius:var(--radius-control); background:var(--ink); pointer-events:none; }
+.kit-program-strip li[data-insert=before]::after { inset-inline-start:2px; }
+.kit-program-strip li[data-insert=after]::after { inset-inline-end:2px; }
 .kit-program-strip li[data-step=active] { outline:3px solid var(--color-primary); outline-offset:1px; }
 .kit-program-strip li[data-step=wrong] { background:var(--color-danger-soft); box-shadow:inset 0 0 0 2px var(--color-danger); }
 .kit-program-strip li[data-step=done] { background:var(--color-fits-bg); }

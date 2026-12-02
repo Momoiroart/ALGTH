@@ -147,15 +147,43 @@ export function ProgramControls({ count, playing = false, playLabel, clearLabel,
 /** A visible queued program; execution state is controlled by the lesson player. */
 export function ProgramStrip({ steps, active = -1, failed = -1, playing = false, label, playLabel, clearLabel, onPlay, onClear, onRemove, controls = true, drop, announce, insertion, locked, reorder }: ProgramStripProps) {
   const strip = useRef<HTMLElement>(null);
-  const press = useRef<{ id: number; from: number; start: DragPoint; handle: HTMLElement } | null>(null);
+  const list = useRef<HTMLOListElement>(null);
+  const press = useRef<{ id: number; from: number; start: DragPoint; handle: HTMLElement; point?: DragPoint } | null>(null);
+  const frame = useRef<number | null>(null);
   const [slot, setSlot] = useState<number>();
-  const cancel = useCallback(() => {
+  const stopScroll = useCallback(() => {
+    if (frame.current !== null) cancelAnimationFrame(frame.current);
+    frame.current = null;
+  }, []);
+  const release = useCallback(() => {
+    stopScroll();
     const previous = press.current;
     press.current = null;
     if (previous?.handle.hasPointerCapture?.(previous.id)) previous.handle.releasePointerCapture(previous.id);
-    setSlot(undefined);
-  }, []);
-  useEffect(() => { if (playing || locked) cancel(); }, [playing, locked, cancel]);
+  }, [stopScroll]);
+  const cancel = useCallback(() => { release(); setSlot(undefined); }, [release]);
+  const canReorder = !!reorder && !playing && !locked;
+  useEffect(() => { if (!canReorder) cancel(); }, [canReorder, cancel]);
+  useEffect(() => release, [release]);
+  const edgeDirection = (point: DragPoint, scroller: HTMLOListElement) => {
+    if (!overTarget(point, scroller)) return 0;
+    const box = scroller.getBoundingClientRect();
+    const edge = Math.min(32, (box.right - box.left) / 4);
+    if (point.x < box.left + edge && scroller.scrollLeft > 0) return -1;
+    if (point.x > box.right - edge && scroller.scrollLeft < scroller.scrollWidth - scroller.clientWidth - .5) return 1;
+    return 0;
+  };
+  const scrollAtEdge = (time: number, previous: number) => {
+    frame.current = null;
+    const point = press.current?.point, scroller = list.current;
+    if (!point || !scroller || !strip.current) return;
+    const direction = edgeDirection(point, scroller);
+    if (!direction) return;
+    const delta = direction * Math.min(32, Math.max(1, time - previous)) * .65;
+    scroller.scrollLeft = Math.max(0, Math.min(scroller.scrollWidth - scroller.clientWidth, scroller.scrollLeft + delta));
+    setSlot(programSlot(strip.current, point));
+    if (edgeDirection(point, scroller)) frame.current = requestAnimationFrame(next => scrollAtEdge(next, time));
+  };
   useEffect(() => {
     if (!reorder) return;
     const escape = (event: KeyboardEvent) => {
@@ -169,7 +197,7 @@ export function ProgramStrip({ steps, active = -1, failed = -1, playing = false,
   const marker = slot ?? insertion;
   return <section ref={strip} className="kit-program" aria-label={label} data-controls={controls ? undefined : 'dock'} data-drop={drop}>
     <p className="kit-program-live" aria-live="polite" aria-atomic="true">{announce ?? ''}</p>
-    <ol className="kit-program-strip" aria-label={label}>
+    <ol ref={list} className="kit-program-strip" aria-label={label}>
       {steps.map((step, index) => <li key={step.id} data-step={failed === index ? 'wrong' : active === index ? 'active' : playing && index < active ? 'done' : 'queued'} data-editable={reorder && !playing && !locked ? '' : undefined} data-insert={marker === index ? 'before' : index === steps.length - 1 && marker === steps.length ? 'after' : undefined}>
         {reorder && !playing && !locked && <span data-program-drag aria-hidden="true"
           onPointerDown={event => {
@@ -179,8 +207,15 @@ export function ProgramStrip({ steps, active = -1, failed = -1, playing = false,
           }} onPointerMove={event => {
             const p = press.current, point = { x: event.clientX, y: event.clientY };
             if (!p || p.id !== event.pointerId || !strip.current) return;
-            if (!isDrag(p.start, point) && slot === undefined) return;
+            if (!p.point && !isDrag(p.start, point)) return;
+            p.point = point;
             setSlot(overTarget(point, strip.current) ? programSlot(strip.current, point) : undefined);
+            if (list.current && edgeDirection(point, list.current)) {
+              if (frame.current === null) {
+                const now = performance.now();
+                frame.current = requestAnimationFrame(next => scrollAtEdge(next, now));
+              }
+            } else stopScroll();
           }} onPointerUp={event => {
             const p = press.current, point = { x: event.clientX, y: event.clientY };
             if (!p || p.id !== event.pointerId) return;
