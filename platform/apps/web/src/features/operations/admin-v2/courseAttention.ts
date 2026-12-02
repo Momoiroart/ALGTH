@@ -1,8 +1,13 @@
 import { confirmedCourseRate, coursePayDraft, hasCoursePay } from '../coursePayDefaults';
 import type { OperationalCourse } from '../operationalCourses';
 import type { Row } from '../useOps';
+import { canLinkCourseLessons } from './lessonCourseChoices';
 
-export type CourseProblem = 'catalog' | 'teachers' | 'payType' | 'pay' | 'lessons';
+/** Catalog setup needs attention even before a class uses this sold course. */
+export const pricedUnlinkedCourses = (courses: readonly OperationalCourse[], rates: Row[], day: string): OperationalCourse[] =>
+  courses.filter(course => canLinkCourseLessons(course) && confirmedCourseRate(coursePayDraft(course), rates, day));
+
+export type CourseProblem = 'catalog' | 'teachers' | 'payType' | 'pay' | 'lessons' | 'lessonLink';
 export interface CourseUsage { classIds: string[]; lessons: number; payDiffers: number }
 export interface CourseIssue { key: string; name: string; problems: CourseProblem[]; course?: OperationalCourse; classIds: string[] }
 
@@ -29,6 +34,7 @@ export function courseAttention(courses: OperationalCourse[], links: Row[], rate
   const cataloged = new Set(classLinks.map(link => link.class_id)), missing = new Map<string, string[]>();
   for (const link of classCourses) if (!cataloged.has(link.class_id)) missing.set(link.course_id, [...(missing.get(link.course_id) ?? []), link.class_id]);
   const uncataloged = [...missing].map(([id, classIds]): CourseIssue => ({ key: `catalog:${id}`, name: lessonCourseName(id), problems: ['catalog'], classIds }));
+  const unlinked = new Set(pricedUnlinkedCourses(courses, rates, day).map(course => course.id));
   return [...uncataloged, ...courses.filter(course => course.status === 'active').flatMap(course => {
     const problems: CourseProblem[] = [], use = usage.get(course.id) ?? { classIds: [], lessons: 0, payDiffers: 0 };
     if (course.restrict_teachers && !links.some(link => link.course_id === course.id)) problems.push('teachers');
@@ -36,6 +42,7 @@ export function courseAttention(courses: OperationalCourse[], links: Row[], rate
       if (!course.default_pay_kind) problems.push('payType');
       else if (!confirmedCourseRate(coursePayDraft(course), rates, day)) problems.push('pay');
     }
+    if (unlinked.has(course.id)) problems.push('lessonLink');
     if (use.classIds.length && !use.lessons) problems.push('lessons');
     return problems.length ? [{ key: course.id, name: course.name, problems, course, classIds: use.classIds }] : [];
   })];

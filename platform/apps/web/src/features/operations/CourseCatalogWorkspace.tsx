@@ -16,7 +16,7 @@ import { Link, useLocation } from 'react-router';
 import { AlertTriangle, CheckCircle2, Plus } from 'lucide-react';
 import { coursePageEn, coursePageTh } from './admin-v2/catalog-pages.i18n';
 import { courseAttention, courseUsage } from './admin-v2/courseAttention';
-import { lessonCourseChoices } from './admin-v2/lessonCourseChoices';
+import { lessonCourseChoices, lessonCourseId } from './admin-v2/lessonCourseChoices';
 import { CourseLessonDialog, saveCourseLesson } from './admin-v2/CourseLessonDialog';
 import './admin-v2/school-today.css';
 import './admin-v2/class-page.css';
@@ -148,19 +148,24 @@ export function CourseCatalogWorkspace({ preview = false }: { preview?: boolean 
   const data = query.data, classLinks = data?.classLinks ?? [], classCourses = data?.classCourses ?? [];
   const usage = courseUsage(courses, classLinks, classCourses, data?.lessons ?? [], data?.sessions ?? []);
   const lessonCourseName = (courseId: string) => {
-    const match = data?.lessonCourses?.find(c => c.id === courseId);
+    const match = data?.lessonCourses?.find(c => lessonCourseId(c.id) === courseId);
     return String(match?.title?.[auth.locale] || match?.title?.en || match?.slug || cp.unnamed);
   };
   // Published lesson courses with lessons, in the Owner's order, each with the course that teaches it (if any).
-  const choices = data?.courses ? lessonCourseChoices(data.lessonCourses ?? [], data.lessons ?? [], courses, auth.locale) : [];
+  const choices = data?.courses ? lessonCourseChoices(data.lessonCourses ?? [], data.lessons ?? [], courses, auth.locale, {
+    day, rates: data.rates ?? [], links: data.links, teachers: data.teachers,
+  }) : [];
   const notReady = choices.filter(c => !c.sold);
   const attention = preview && data ? courseAttention(courses, data.links, data.rates ?? [], day, usage, classLinks, classCourses, lessonCourseName) : [];
   const problemsOf = new Map(attention.map(item => [item.key, item.problems]));
   const lessonCell = (course: OperationalCourse) => {
-    const choice = choices.find(c => c.id === course.lesson_course_id);
-    if (course.lesson_course_id) return <span className="admin-course-lesson"><strong>{choice?.title ?? lessonCourseName(course.lesson_course_id)}</strong>
+    const linkedId = lessonCourseId(course.lesson_course_id);
+    const choice = choices.find(c => c.id === linkedId);
+    if (linkedId) return <span className="admin-course-lesson"><strong>{choice?.title ?? lessonCourseName(linkedId)}</strong>
       <small>{cp.lessonCount(choice?.lessonCount ?? 0)}</small></span>;
-    return problemsOf.get(course.id)?.includes('lessons') ? warn(cp.noLessons) : <span className="admin-course-num">{cp.lessonCount(usage.get(course.id)?.lessons ?? 0)}</span>;
+    const problems = problemsOf.get(course.id);
+    if (problems?.includes('lessonLink')) return warn(cp.problems.lessonLink);
+    return problems?.includes('lessons') ? warn(cp.noLessons) : <span className="admin-course-num">{cp.lessonCount(usage.get(course.id)?.lessons ?? 0)}</span>;
   };
   const warn = (text: ReactNode) => <span className="admin-course-warn"><AlertTriangle size={16} aria-hidden="true" />{text}</span>;
   const addNamed = (name: string, classIds: string[]) => { setFocusId(''); setSaved(false); setPaySaved(null); setLinked(''); setDraft({ ...courseDraft(undefined, [], crypto.randomUUID()), name }); linkTo.current = classIds; };
@@ -172,7 +177,8 @@ export function CourseCatalogWorkspace({ preview = false }: { preview?: boolean 
       <strong>{name}</strong><span>{problems.map(p => cp.problems[p]).join(' · ')}{['catalog', 'payType', 'pay'].includes(problems[0]) ? ` · ${cp.usedBy(classIds.length)}` : ''}</span>
       {problems[0] === 'lessons' && !query.isError ? <Link to={`/admin/classes?class=${encodeURIComponent(classIds[0])}#lesson-access`} aria-label={label}>{fix}</Link>
         : <button type="button" aria-label={label} disabled={query.isError || (!!same && linking)} onClick={() => same ? void linkClasses(same.id, same.name, classIds).then(focusBand)
-          : !course ? addNamed(name, classIds) : problems[0] === 'pay' || problems[0] === 'payType' ? editPay(course) : editCourse(course)}>{fix}</button>}
+          : !course ? addNamed(name, classIds) : problems[0] === 'lessonLink' ? editLesson(course)
+          : problems[0] === 'pay' || problems[0] === 'payType' ? editPay(course) : editCourse(course)}>{fix}</button>}
     </li>;
   };
   const payCell = (course: OperationalCourse) => {

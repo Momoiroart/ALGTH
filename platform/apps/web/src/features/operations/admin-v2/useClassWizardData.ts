@@ -14,9 +14,8 @@ import { meetingClashes, payPreview, stepProblems, wizardMeetings, type WizardDr
 import { allowedTeachers, campusChoices, courseChoices, roomChoices, roomUseDays, teacherChoices } from './classWizardChoices';
 import type { SetupRoomUse } from './guidedSetupScheduleModel';
 import { wizardDefaults } from './classWizardDefaults';
-import { confirmedCourseRate, coursePayDraft } from '../coursePayDefaults';
 import { bangkokToday } from './feeModel';
-import { lessonCourseChoices } from './lessonCourseChoices';
+import { canLinkCourseLessons, lessonCourseChoices } from './lessonCourseChoices';
 
 export type ClassWizardData = ReturnType<typeof useClassWizardData>;
 
@@ -35,15 +34,9 @@ export function useClassWizardData(data: Pick<OpsData, 'classes' | 'rooms' | 'se
     const courses = courseChoices(catalog.data?.courses ?? null);
     const course = courses.find(c => c.id === draft.courseId);
     // P4·C step 1: the cards are lesson courses; draft.courseId stays the sold course behind the picked card.
-    const today = bangkokToday();
-    const lessonCourses = lessonCourseChoices(catalog.data?.lessonCourses ?? [], catalog.data?.lessons ?? [], courses, auth.locale)
-      .map(choice => {
-        if (!choice.sold) return { ...choice, rate: undefined, teacherCount: 0 };
-        const rate = confirmedCourseRate(coursePayDraft(choice.sold), catalog.data?.rates ?? [], today);
-        const allow = allowedTeachers(choice.sold, catalog.data?.links ?? []);
-        const teacherCount = (catalog.data?.teachers ?? []).filter(t => t.available === true && (!allow || allow.includes(String(t.id)))).length;
-        return { ...choice, rate, teacherCount };
-      });
+    const lessonCourses = lessonCourseChoices(catalog.data?.lessonCourses ?? [], catalog.data?.lessons ?? [], courses, auth.locale, {
+      day: bangkokToday(), rates: catalog.data?.rates ?? [], links: catalog.data?.links ?? [], teachers: catalog.data?.teachers ?? [],
+    });
     const lessonCourse = lessonCourses.find(c => !!course && c.sold?.id === course.id);
     const allowed = allowedTeachers(course, catalog.data?.links ?? []);
     const clash = meetingClashes(uses, meetings, draft.teacherId, draft.roomId, ready, failed);
@@ -56,6 +49,7 @@ export function useClassWizardData(data: Pick<OpsData, 'classes' | 'rooms' | 'se
         classCourses: data.class_operational_courses ?? [], sessions: data.sessions ?? [], course: forCourse,
         courseLinks: catalog.data?.links ?? [], teachers: catalog.data?.teachers ?? [], uses, ready, failed }),
       ...campusChoices(data.classes), courses, course, lessonCourses, lessonCourse, meetings,
+      linkableCourses: courses.filter(canLinkCourseLessons),
       teachers: teacherChoices(catalog.data?.teachers ?? [], allowed, uses, meetings, ready, failed),
       rooms: roomChoices(data.rooms, uses, meetings, ready),
       clash, pay: payPreview(course, catalog.data?.rates ?? [], meetings),

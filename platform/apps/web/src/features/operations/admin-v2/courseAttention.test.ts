@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { OperationalCourse } from '../operationalCourses';
-import { courseAttention, courseUsage } from './courseAttention';
+import { courseAttention, courseUsage, pricedUnlinkedCourses } from './courseAttention';
 
 const course = (id: string, extra: Partial<OperationalCourse> = {}) => ({ id, org_id: 'o', name: id, kind: 'custom', status: 'active', restrict_teachers: false, revision: 1, ...extra }) as OperationalCourse;
 const rate = { id: 'r1', pay_kind: 'IL', course_level: '', valid_from: '2026-01-01', confirmed_at: '2026-01-01T00:00:00Z', amount: 500, per_minutes: 60 };
@@ -20,6 +20,19 @@ describe('courseAttention', () => {
     ];
     const found = attention(courses, [{ course_id: 'linked', teacher_id: 't' }]);
     expect(found.map(item => [item.key, item.problems])).toEqual([['locked', ['teachers']]]);
+  });
+  it('finds only active confirmed-priced courses with an explicitly empty lesson link, without requiring class usage', () => {
+    const priced = { default_pay_kind: 'IL' };
+    const courses = [
+      course('unlinked', { ...priced, lesson_course_id: null }),
+      course('unlinked-locked', { ...priced, lesson_course_id: null, restrict_teachers: true }),
+      course('linked', { ...priced, lesson_course_id: 'lesson-a' }),
+      course('unpriced', { default_pay_kind: 'CUD', lesson_course_id: null }),
+      course('archived', { ...priced, status: 'archived', lesson_course_id: null }),
+      course('old-backend', priced),
+    ];
+    expect(pricedUnlinkedCourses(courses, [rate], '2026-10-25').map(c => c.id)).toEqual(['unlinked', 'unlinked-locked']);
+    expect(pricedUnlinkedCourses(courses, [rate], '2025-12-31')).toEqual([]);
   });
   it('treats a rate that starts later as missing', () => {
     const paid = course('paid', { default_pay_kind: 'IL', default_course_levels: [] });

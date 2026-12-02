@@ -24,6 +24,9 @@ import { bangkokClock, bangkokToday, clearWizardDraft, DEFAULT_MEETINGS, default
 import { createWizardClass, failureWordsKey, issueWords, noteWords, wizardCreateArgs, type CreateIssue, type CreateRpc } from './classWizardCreate';
 import { campusChoices, defaultTeacher } from './classWizardChoices';
 import { useClassWizardData } from './useClassWizardData';
+import { courseLessonError, saveCourseLesson } from './CourseLessonDialog';
+import { coursePageEn, coursePageTh } from './catalog-pages.i18n';
+import './catalog-pages.css';
 import './class-wizard.css';
 
 type Touch = 'campus' | 'count' | 'teacher' | 'name' | 'start';
@@ -112,6 +115,36 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
   const bodyRef = useRef<HTMLDivElement>(null), rootRef = useRef<HTMLDivElement>(null);
   const firstStep = useRef(true), wasActive = useRef(false);
   const wiz = useClassWizardData(data, draft, active);
+  const [linkTarget, setLinkTarget] = useState<{ id: string; title: string } | null>(null);
+  const [soldPick, setSoldPick] = useState('');
+  const [linkError, setLinkError] = useState('');
+  const [linkBusy, setLinkBusy] = useState(false);
+  const [linkStale, setLinkStale] = useState(false);
+  const linkDialog = useRef<HTMLDialogElement>(null);
+  const linking = useRef(false);
+  const linkErrorRef = useRef<HTMLParagraphElement>(null);
+  const linkable = wiz.linkableCourses ?? [];
+  const selectedSold = linkable.find(course => course.id === soldPick);
+  useEffect(() => { if (linkTarget && !linkDialog.current?.open) linkDialog.current?.showModal(); }, [linkTarget]);
+  useEffect(() => { if (linkError) linkErrorRef.current?.focus(); }, [linkError]);
+  const openLink = (target: { id: string; title: string }) => {
+    setSoldPick(''); setLinkError(''); setLinkStale(false); setLinkTarget(target);
+  };
+  const linkLessons = async () => {
+    if (!linkTarget || !selectedSold || linkStale || linking.current || wiz.catalogFailed) return;
+    linking.current = true; setLinkBusy(true); setLinkError('');
+    const key = ['operational-course-catalog', auth.session?.user.id, auth.profile?.org_id];
+    try {
+      await saveCourseLesson(selectedSold, linkTarget.id);
+      await queryClient.invalidateQueries({ queryKey: key });
+      linkDialog.current?.close();
+    } catch (error) {
+      const code = (error as { code?: string } | null)?.code;
+      if (code === '40001' || code === '42501') { setLinkStale(true); void queryClient.invalidateQueries({ queryKey: key }); }
+      setLinkError(courseLessonError(error, locale === 'th' ? coursePageTh : coursePageEn));
+    } finally { linking.current = false; setLinkBusy(false); }
+  };
+  const selectedReady = !!wiz.lessonCourse?.rate && wiz.lessonCourse.teacherCount > 0 && !wiz.catalogFailed;
   const step = draft.step, s = draft.schedule;
   const busy = create.kind === 'busy', done = create.kind === 'done';
   const locked = create.kind === 'failed' && create.words === 'createUncertain';
@@ -273,9 +306,18 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
       window.scrollBy({ top: by, behavior: 'auto' });
     });
   };
-  const next = () => { if (issuesNow(step).length) showProblems(); else goStep((step + 1) as WizardStep); };
+  const checkSelectedCourse = () => {
+    if (selectedReady) return true;
+    if (step !== 0) goStep(0);
+    return false;
+  };
+  const next = () => {
+    if (issuesNow(step).length) { showProblems(); return; }
+    if (checkSelectedCourse()) goStep((step + 1) as WizardStep);
+  };
 
   const runCreate = async () => {
+    if (!checkSelectedCourse()) return;
     if (issuesNow(3).length) { showProblems(); return; }
     const args = wizardCreateArgs(draft, wiz.course, newRequest.current);
     if (!args) { setCreate({ kind: 'failed', words: 'createFailed' }); return; }
@@ -381,13 +423,18 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
       : wiz.lessonCourses.map(c => {
         const amount = c.rate ? Number(c.rate.amount) : 0;
         const payAmount = Number.isInteger(amount) ? baht.format(amount).replace(/\.00$/, '') : baht.format(amount);
-        const payText = c.rate ? t.courseReadyPay(payAmount, Number(c.rate.per_minutes), c.teacherCount)
-          : c.sold ? (c.teacherCount ? t.courseReadyTeachers(c.teacherCount) : c.sold.restrict_teachers ? t.courseTeachers.some : t.courseTeachers.any) : '';
-        return <CourseCard key={c.id} value={c.id} disabled={!c.sold}
-          checked={!!c.sold && draft.courseId === c.sold.id} onChange={() => { if (c.sold) pickCourse(c.sold.id); }}
+        const payText = c.rate ? t.courseReadyPay(payAmount, Number(c.rate.per_minutes), c.teacherCount) : '';
+        const ready = !!c.sold && !!c.rate && c.teacherCount > 0;
+        return <CourseCard key={c.id} value={c.id} disabled={!ready}
+          checked={ready && draft.courseId === c.sold?.id} onChange={() => { if (ready && c.sold) pickCourse(c.sold.id); }}
           title={c.title} count={t.courseLessons(c.lessonCount)}
-          ready={c.sold ? { icon: <Check size={16} strokeWidth={2.25} aria-hidden="true" />, text: payText } : undefined}
-          missing={!c.sold ? { text: t.courseNotReady, button: <WizardButton variant="outline" href="/admin/courses#lesson-setup">{t.courseSetUp}</WizardButton> } : undefined} />;
+          line={!ready && payText ? payText : undefined}
+          ready={ready ? { icon: <Check size={16} strokeWidth={2.25} aria-hidden="true" />, text: payText } : undefined}
+          missing={ready ? undefined : {
+            text: !c.sold ? t.courseNotReady : !c.rate ? t.courseMissingRate : t.courseMissingTeachers,
+            button: !c.sold && linkable.length ? <WizardButton variant="outline" onClick={() => openLink(c)}>{t.courseLink}</WizardButton>
+              : <WizardButton variant="outline" href="/admin/courses#lesson-setup">{t.courseSetUp}</WizardButton>,
+          }} />;
       })}
     </ChoiceGroup>
 
@@ -684,5 +731,20 @@ export function ClassWizard({ data, locale, headingId, onOpenClass, onCreated, b
         {step === 0 ? courseStep : step === 1 ? scheduleStep : step === 2 ? teacherStep : confirmStep}
       </div>
     </WizardFrame>}
+    {linkTarget && <dialog ref={linkDialog} className="course-editor course-lesson-dialog cw-link-dialog" aria-labelledby={`${uid}-link-title`} aria-describedby={`${uid}-link-help`}
+      onCancel={event => { if (linking.current) event.preventDefault(); }} onClose={() => setLinkTarget(null)}>
+      <header><h2 id={`${uid}-link-title`}>{t.courseLinkTitle(linkTarget.title)}</h2></header>
+      <form onSubmit={event => { event.preventDefault(); void linkLessons(); }}>
+        <p id={`${uid}-link-help`}>{t.courseLinkHelp}</p>
+        <SelectField label={t.courseLinkPick} value={soldPick} placeholder={t.courseLinkPlaceholder}
+          options={linkable.map(course => ({ value: course.id, label: course.name }))} disabled={linkBusy || linkStale}
+          onChange={value => { setSoldPick(value); setLinkError(''); }} />
+        {linkError && <p ref={linkErrorRef} tabIndex={-1} role="alert">{linkError}</p>}
+        <footer>
+          <WizardButton variant="outline" disabled={linkBusy} onClick={() => linkDialog.current?.close()}>{t.courseLinkCancel}</WizardButton>
+          <WizardButton type="submit" variant="primary" disabled={!selectedSold || linkStale || wiz.catalogFailed} busy={linkBusy}>{linkBusy ? t.courseLinkSaving : t.courseLink}</WizardButton>
+        </footer>
+      </form>
+    </dialog>}
   </div>;
 }

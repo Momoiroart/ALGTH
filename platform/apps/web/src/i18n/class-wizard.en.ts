@@ -153,7 +153,12 @@ export const classWizardEn = {
   courseReadyPay: (amount: string, minutes: number, teachers: number) =>
     `Pay: ${amount} / ${minutes} min · ${teachers === 1 ? '1 teacher' : `${teachers} teachers`}`,
   courseReadyTeachers: (teachers: number) => teachers === 1 ? '1 teacher' : `${teachers} teachers`,
-  courseNotReady: 'Pay and teachers not set up yet',
+  courseNotReady: 'Lessons not linked yet',
+  courseMissingRate: 'No confirmed teaching rate yet',
+  courseMissingTeachers: 'No eligible teachers yet',
+  courseLink: 'Link lessons', courseLinkTitle: (name: string) => `Link lessons: ${name}`,
+  courseLinkHelp: 'Choose the sold course that should teach these lessons.',
+  courseLinkPick: 'Sold course', courseLinkPlaceholder: 'Choose a course', courseLinkCancel: 'Cancel', courseLinkSaving: 'Linking…',
   courseSetUp: 'Set up pay and teachers',
   courseNotReadyList: (names: string) => `Not ready to pick yet: ${names}.`,
   noLessonCourses: 'No course with lessons yet. Ask for a published course first.',
