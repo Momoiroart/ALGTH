@@ -1,0 +1,33 @@
+/* The win celebration inside the win card (WinCelebration.tsx). Tokens only. Stars pop in one by one with the landing
+   overshoot, the badge follows, and a small confetti burst flies out of the card and fades; every piece is transform and
+   opacity only, takes no pointer and is hidden from screen readers. Calm (data-calm, reduced motion, data-motion=calm,
+   Lite) keeps the stars and the badge, still, and the burst is never drawn. */
+/* The card is its own stacking context, and its buttons sit above the burst's layer, so confetti never paints over them. */
+.ck-after { position: relative; isolation: isolate; }
+.ck-after-actions, .ck-after > button { position: relative; z-index: 1; }
+.ck-win { position: relative; display: grid; justify-items: center; gap: 4px; }
+.ck-win-stars { display: flex; justify-content: center; gap: 6px; margin: 0; color: var(--color-star); }
+.ck-win-star { display: inline-grid; place-items: center; animation: ck-win-star-pop var(--duration-land) var(--ease-land) both; animation-delay: calc(150ms + var(--i, 0) * 120ms); }
+.ck-win-star svg { width: 40px; height: 40px; }
+@keyframes ck-win-star-pop { from { scale: 0; rotate: -30deg; opacity: 0; } to { scale: 1; rotate: 0deg; opacity: 1; } }
+.ck-win-badge { margin: 0; padding: 4px 14px; border-radius: var(--radius-chip); background: var(--color-fits-bg); color: var(--color-ink); font: 800 var(--type-body)/1.5 var(--font-display); animation: ck-win-badge-in var(--duration-enter) var(--ease-out) both; animation-delay: calc(150ms + var(--n, 1) * 120ms); }
+@keyframes ck-win-badge-in { from { translate: 0 8px; opacity: 0; } to { translate: 0 0; opacity: 1; } }
+@media (max-width: 640px) { .ck-win-star svg { width: 32px; height: 32px; } }
+
+.ck-confetti { position: absolute; top: 40%; left: 50%; z-index: 0; width: 0; height: 0; pointer-events: none; }
+.ck-confetti-piece { position: absolute; top: -5px; left: -4px; width: 8px; height: 12px; border-radius: 2px; background: var(--color-primary); opacity: 0; pointer-events: none; animation: ck-confetti-fly 1100ms var(--ease-out) var(--delay, 0ms) 1 both; }
+.ck-confetti-piece[data-shape=dot] { width: 10px; height: 10px; border-radius: 50%; }
+.ck-confetti-piece[data-tone=star] { background: var(--color-star); }
+.ck-confetti-piece[data-tone=fits] { background: var(--color-fits); }
+.ck-confetti-piece[data-tone=look] { background: var(--color-look); }
+@keyframes ck-confetti-fly {
+  0% { translate: 0 0; rotate: 0deg; scale: .4; opacity: 1; }
+  60% { translate: var(--dx) var(--dy); rotate: var(--rot); scale: 1; opacity: 1; }
+  100% { translate: var(--dx) calc(var(--dy) + 60px); rotate: calc(var(--rot) * 2); scale: 1; opacity: 0; }
+}
+
+.ck-win[data-calm] .ck-win-star, .ck-win[data-calm] .ck-win-badge { animation: none; }
+.ck-win[data-calm] .ck-confetti { display: none; }
+@media (prefers-reduced-motion: reduce) { .ck-win-star, .ck-win-badge { animation: none; } .ck-confetti { display: none; } }
+:root[data-motion=calm] .ck-win-star, :root[data-motion=calm] .ck-win-badge, html[data-lite] .ck-win-star, html[data-lite] .ck-win-badge { animation: none; }
+:root[data-motion=calm] .ck-confetti, html[data-lite] .ck-confetti { display: none; }

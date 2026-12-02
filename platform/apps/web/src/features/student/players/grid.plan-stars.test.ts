@@ -33,9 +33,9 @@ it('faces Pong: idle at rest, oops on blocked run, then happy on win', async () 
 
 it.each([
   // L4 stage 1 is 'P..F' (fewest 3): three Rights is the shortest program.
-  [['right', 'right', 'right'], 'Gate reached! ★★★ in 3 steps (fewest 3).'],
+  [['right', 'right', 'right'], 'Gate reached! ★★★ 3 steps'],
   // A detour of 9 steps is past fewest + 2 and past 1.5x fewest + 2, so it earns 1 star.
-  [['right', 'left', 'right', 'left', 'right', 'left', 'right', 'right', 'right'], 'Gate reached! ★ in 9 steps (fewest 3).'],
+  [['right', 'left', 'right', 'left', 'right', 'left', 'right', 'right', 'right'], 'Gate reached! ★ 9 steps'],
 ] as const)('an L4 Play win reports the stars and steps of the program that ran: %j', async (program, line) => {
   vi.useFakeTimers();
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);

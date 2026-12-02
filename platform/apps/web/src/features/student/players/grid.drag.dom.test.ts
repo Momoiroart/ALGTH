@@ -1,0 +1,159 @@
+// @vitest-environment jsdom
+// Drag a move key from the dock into the program (PlanPlayer, ck-l4..l8) or onto the board (GridPlayer, ck-l1..l3).
+// A tap queues 1, a hold queues N once, a drag to the strip queues once, a drag anywhere else queues nothing.
+import { act, createElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { player } from './grid';
+import { HOLD_TICK_MS } from './knight/gameFeel';
+
+let root: Root | undefined; let host: HTMLDivElement;
+const realRect = Element.prototype.getBoundingClientRect;
+const rect = (left: number, top: number, right: number, bottom: number) => ({ left, top, right, bottom, width: right - left, height: bottom - top, x: left, y: top, toJSON: () => ({}) });
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  // The strip sits at the top of the scene, the board below it, the dock far below.
+  Element.prototype.getBoundingClientRect = function (this: Element) {
+    if (this.classList.contains('kit-program')) return rect(0, 0, 400, 100) as DOMRect;
+    if (this.classList.contains('kit-gamezone-scene')) return rect(0, 0, 400, 400) as DOMRect;
+    return rect(0, 0, 0, 0) as DOMRect;
+  };
+  host = document.createElement('div'); document.body.append(host);
+  root = createRoot(host);
+});
+afterEach(async () => {
+  await act(async () => root?.unmount()); root = undefined;
+  Element.prototype.getBoundingClientRect = realRect;
+  document.body.replaceChildren(); vi.unstubAllGlobals(); vi.useRealTimers();
+});
+
+const mount = async (slug: string) => {
+  const onProgress = vi.fn();
+  await act(async () => root!.render(createElement(player.Player, { slug, locale: 'en', initialCode: JSON.stringify({ version: 1, complete: [], queue: [] }), note: '', onNoteChange: vi.fn(), onProgress, onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() } as never)));
+  return onProgress;
+};
+const key = (name = 'right') => host.querySelector<HTMLButtonElement>(`.kit-move-key[data-key=${name}]`)!;
+const pointer = (type: string, x: number, y: number) => new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 3, pointerType: 'mouse', isPrimary: true, button: 0, clientX: x, clientY: y });
+const fire = async (el: Element, event: Event) => { await act(async () => { el.dispatchEvent(event); }); };
+const click = (el: HTMLElement) => fire(el, new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
+const tapKey = async (el: HTMLElement) => { await fire(el, pointer('pointerdown', 200, 700)); await fire(el, pointer('pointerup', 200, 700)); await click(el); };
+const dragKey = async (el: HTMLElement, x: number, y: number) => {
+  await fire(el, pointer('pointerdown', 200, 700));
+  await fire(el, pointer('pointermove', 200, 600));
+  await fire(el, pointer('pointermove', x, y));
+  await fire(el, pointer('pointerup', x, y));
+  await click(el);
+};
+const queueOf = (onProgress: ReturnType<typeof vi.fn>) => onProgress.mock.lastCall ? JSON.parse(onProgress.mock.lastCall[0].code).queue : [];
+const steps = () => host.querySelectorAll('.kit-program-strip li:not([data-step=empty])').length;
+const live = () => host.querySelector('.kit-program-live')!.textContent;
+/** Longer than the player's clear-then-say gap. */
+const ANNOUNCE_GAP = 200;
+
+describe.each(['ck-l4', 'ck-l6'])('PlanPlayer %s drag and drop', (slug) => {
+  it('a tap queues 1', async () => {
+    const onProgress = await mount(slug);
+    await tapKey(key());
+    expect(queueOf(onProgress)).toEqual(['right']); expect(steps()).toBe(1);
+  });
+  it('a drag onto the program strip queues once, with the drop indicator while over it', async () => {
+    const onProgress = await mount(slug);
+    const el = key();
+    await fire(el, pointer('pointerdown', 200, 700));
+    await fire(el, pointer('pointermove', 200, 600));
+    expect(host.querySelector('.kit-program')!.getAttribute('data-drop')).toBe('ready');
+    await fire(el, pointer('pointermove', 200, 50));
+    expect(host.querySelector('.kit-program')!.getAttribute('data-drop')).toBe('over');
+    await fire(el, pointer('pointerup', 200, 50));
+    await click(el);
+    expect(host.querySelector('.kit-program')!.hasAttribute('data-drop')).toBe(false);
+    expect(onProgress).toHaveBeenCalledTimes(1);
+    expect(queueOf(onProgress)).toEqual(['right']); expect(steps()).toBe(1);
+    await act(async () => { vi.advanceTimersByTime(ANNOUNCE_GAP); });
+    expect(live()).toBe('Right added. 1 in plan.');
+  });
+  it('an identical drop after Clear is announced again', async () => {
+    await mount(slug);
+    await dragKey(key(), 200, 50);
+    await act(async () => { vi.advanceTimersByTime(ANNOUNCE_GAP); });
+    expect(live()).toBe('Right added. 1 in plan.');
+    await click(host.querySelector<HTMLButtonElement>('.kit-program-controls .kit-program-clear')!);
+    expect(steps()).toBe(0);
+    await dragKey(key(), 200, 50);
+    // The live text is emptied first, so the same words are a fresh change a screen reader reads again.
+    expect(live()).toBe('');
+    await act(async () => { vi.advanceTimersByTime(ANNOUNCE_GAP); });
+    expect(live()).toBe('Right added. 1 in plan.');
+  });
+  it('a drag dropped anywhere else queues nothing', async () => {
+    const onProgress = await mount(slug);
+    await dragKey(key(), 200, 300);
+    expect(onProgress).not.toHaveBeenCalled(); expect(steps()).toBe(0);
+    expect(document.querySelector('.kit-move-drag')).toBeNull();
+  });
+});
+
+describe('PlanPlayer ck-l6 hold and repeat with drag', () => {
+  it('a hold queues N once', async () => {
+    const onProgress = await mount('ck-l6');
+    const el = key();
+    await fire(el, pointer('pointerdown', 200, 700));
+    await act(async () => { vi.advanceTimersByTime(HOLD_TICK_MS * 3); });
+    expect(host.querySelector('.ck-ghost[data-ghost=end]')?.textContent).toBe('×4');
+    await fire(el, pointer('pointerup', 200, 700));
+    await fire(el, pointer('pointerleave', 200, 700));
+    await click(el);
+    expect(onProgress).toHaveBeenCalledTimes(1);
+    expect(queueOf(onProgress)).toEqual([{ tap: 'right', times: 4 }]); expect(steps()).toBe(1);
+  });
+  it('a hold that turns into a drag drops the ghost preview and queues once with the chosen repeat count', async () => {
+    const onProgress = await mount('ck-l6');
+    await act(async () => { host.querySelector<HTMLButtonElement>('button[aria-label="More repeats for the next action"]')!.click(); });
+    expect(host.querySelector('.ck-repeat-count output')!.textContent).toBe('2');
+    const el = key();
+    await fire(el, pointer('pointerdown', 200, 700));
+    await act(async () => { vi.advanceTimersByTime(HOLD_TICK_MS * 2); });
+    expect(host.querySelector('.ck-ghost')).not.toBeNull();
+    await fire(el, pointer('pointermove', 200, 600));
+    expect(host.querySelector('.ck-ghost')).toBeNull();
+    await act(async () => { vi.advanceTimersByTime(HOLD_TICK_MS * 3); });
+    expect(host.querySelector('.ck-ghost')).toBeNull();
+    await fire(el, pointer('pointermove', 200, 50));
+    await fire(el, pointer('pointerup', 200, 50));
+    await click(el);
+    expect(onProgress).toHaveBeenCalledTimes(1);
+    expect(queueOf(onProgress)).toEqual([{ tap: 'right', times: 2 }]);
+  });
+  it('a drop with repeat 4 announces the ×4', async () => {
+    const onProgress = await mount('ck-l6');
+    const more = host.querySelector<HTMLButtonElement>('button[aria-label="More repeats for the next action"]')!;
+    for (let i = 0; i < 3; i++) await act(async () => { more.click(); });
+    expect(host.querySelector('.ck-repeat-count output')!.textContent).toBe('4');
+    await dragKey(key(), 200, 50);
+    expect(queueOf(onProgress)).toEqual([{ tap: 'right', times: 4 }]);
+    await act(async () => { vi.advanceTimersByTime(ANNOUNCE_GAP); });
+    expect(live()).toBe('Right ×4 added. 1 in plan.');
+  });
+});
+
+describe('GridPlayer ck-l1 drag onto the board', () => {
+  const taps = () => host.querySelector('.ck-meters')!.textContent ?? '';
+  it('a tap moves once; a drag onto the board moves once; a drag elsewhere does nothing', async () => {
+    await mount('ck-l1');
+    expect(taps()).toContain('0 taps');
+    await tapKey(key());
+    expect(taps()).toContain('1 tap');
+    await dragKey(key(), 200, 900);
+    expect(taps()).toContain('1 tap');
+    const el = key();
+    await fire(el, pointer('pointerdown', 200, 700));
+    await fire(el, pointer('pointermove', 200, 200));
+    expect(host.querySelector('.ck-stage-wrap')!.getAttribute('data-drop')).toBe('over');
+    await fire(el, pointer('pointerup', 200, 200));
+    await click(el);
+    expect(host.querySelector('.ck-stage-wrap')!.hasAttribute('data-drop')).toBe(false);
+    expect(taps()).toContain('2 taps');
+  });
+});

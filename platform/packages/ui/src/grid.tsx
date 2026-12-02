@@ -1,8 +1,11 @@
 // Grid game kit (Coding Knight, Owner 20 Nov 11:24): GridBoard (the tiles and the knight on them), MoveDock (the arrow and
 // lightning buttons) and TaskTrail (the level's tasks as a trail of stops). Presentation only: the rules, the words and
 // the pictures come in as props, so the kit holds no lesson data. Tokens only; calm branch in grid.css.
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
+import { createPortal } from 'react-dom';
+import { isDrag, overTarget } from './dockDrag';
+import type { DockDragState, DragPoint } from './dockDrag';
 import './grid.css';
 
 export interface GridCell {
@@ -114,6 +117,11 @@ export interface ProgramStripProps {
   onRemove: (index: number) => void;
   /** false: the strip shows only the queue, and the lesson puts ProgramControls in its bottom dock (fix pass 14). */
   controls?: boolean;
+  /** A dock key is being dragged ('ready') or is over the strip ('over'): the strip shows where it will land. */
+  drop?: 'ready' | 'over';
+  /** Said politely to a screen reader (e.g. what a drop just queued); the caller's localized words.
+   *  To say the same words twice, the caller sets '' first and the words a moment later (a live region reads changes only). */
+  announce?: string;
 }
 export interface ProgramControlsProps { count: number; playing?: boolean; playLabel: string; clearLabel: string; onPlay: () => void; onClear: () => void }
 /** Play / Clear for a queued program; in a lesson they sit in the game area's bottom button panel. */
@@ -124,8 +132,9 @@ export function ProgramControls({ count, playing = false, playLabel, clearLabel,
   </div>;
 }
 /** A visible queued program; execution state is controlled by the lesson player. */
-export function ProgramStrip({ steps, active = -1, failed = -1, playing = false, label, playLabel, clearLabel, onPlay, onClear, onRemove, controls = true }: ProgramStripProps) {
-  return <section className="kit-program" aria-label={label} data-controls={controls ? undefined : 'dock'}>
+export function ProgramStrip({ steps, active = -1, failed = -1, playing = false, label, playLabel, clearLabel, onPlay, onClear, onRemove, controls = true, drop, announce }: ProgramStripProps) {
+  return <section className="kit-program" aria-label={label} data-controls={controls ? undefined : 'dock'} data-drop={drop}>
+    <p className="kit-program-live" aria-live="polite" aria-atomic="true">{announce ?? ''}</p>
     <ol className="kit-program-strip" aria-label={label}>
       {steps.map((step, index) => <li key={step.id} data-step={failed === index ? 'wrong' : active === index ? 'active' : playing && index < active ? 'done' : 'queued'}>
         {step.icon && <span className="kit-program-action-icon" aria-hidden="true">{step.icon}</span>}
@@ -139,6 +148,15 @@ export function ProgramStrip({ steps, active = -1, failed = -1, playing = false,
 }
 
 export type MoveKey = 'left' | 'right' | 'up' | 'down' | 'light' | 'plant' | 'torch' | 'push' | 'sword';
+/** Drag a dock key onto the lesson's drop target (its program strip, or its board). The buttons stay the keyboard path. */
+export interface MoveDockDrop {
+  /** The element a key can be dropped on; measured at every move, so it may change size or scroll. */
+  target: () => Element | null;
+  /** A key dropped on the target. Called once per drag. */
+  onDrop: (key: MoveKey) => void;
+  /** A drag started or entered/left the target; null when it ends (dropped or cancelled). */
+  onDragChange?: (drag: DockDragState<MoveKey> | null) => void;
+}
 export interface MoveDockProps {
   /** Each button's name (read out and shown as its tooltip) and icon. */
   keys: Partial<Record<MoveKey, { name: string; icon: ReactNode }>>;
@@ -149,13 +167,49 @@ export interface MoveDockProps {
   /** Press and hold: the lesson counts up while the pointer stays down and commits on release. A click still taps once. */
   onHoldStart?: (key: MoveKey) => void;
   onHoldEnd?: (key: MoveKey) => void;
+  /** A hold that turned into a drag: stop counting and drop the preview, committing nothing. */
+  onHoldCancel?: (key: MoveKey) => void;
   /** True when the hold that just ended committed a repeat, so the trailing click must not queue again. */
   holdCommitted?: () => boolean;
+  /** Drag and drop (Pointer Events: mouse, pen and touch). Without it the dock is buttons only, as before. */
+  drop?: MoveDockDrop;
 }
+interface DockPress { key: MoveKey; id: number; start: DragPoint; dragging: boolean; reported?: boolean; el: HTMLElement }
+/** A lesson can give every MoveDock inside it a drop target without touching the dock's own props (the `drop` prop wins). */
+export const MoveDockDropContext = createContext<MoveDockDrop | undefined>(undefined);
 /** ← → ↑ ↓ and action buttons. */
-export function MoveDock({ keys, onTap, disabled, show, onHoldStart, onHoldEnd, holdCommitted }: MoveDockProps) {
+export function MoveDock({ keys, onTap, disabled, show, onHoldStart, onHoldEnd, onHoldCancel, holdCommitted, drop: dropProp }: MoveDockProps) {
+  const dropContext = useContext(MoveDockDropContext);
+  const drop = dropProp ?? dropContext;
   const order = (['left', 'up', 'down', 'right', 'light', 'plant', 'torch', 'push', 'sword'] as MoveKey[]).filter((k) => keys[k] && (!show || show.includes(k)));
-  return <div className="kit-move-dock" role="group">
+  const press = useRef<DockPress | null>(null);
+  /** The key whose hold is live, so a hold ends (or cancels) once, however many pointer events follow. */
+  const holdLive = useRef<MoveKey | null>(null);
+  /** Set when a drag happened, so the click a browser sends after pointerup taps nothing. */
+  const swallowClick = useRef(false);
+  const [drag, setDrag] = useState<{ key: MoveKey; x: number; y: number; over: boolean } | null>(null);
+  const dropRef = useRef(drop); dropRef.current = drop;
+  const endHold = (k: MoveKey) => { if (holdLive.current === null) return; holdLive.current = null; onHoldEnd?.(k); };
+  const finish = (dropAt?: DragPoint) => {
+    const p = press.current; press.current = null;
+    if (!p) return;
+    try { if (p.el.hasPointerCapture?.(p.id)) p.el.releasePointerCapture(p.id); } catch { /* already released */ }
+    if (!p.dragging) return;
+    setDrag(null); dropRef.current?.onDragChange?.(null);
+    if (dropAt && overTarget(dropAt, dropRef.current?.target())) dropRef.current?.onDrop(p.key);
+  };
+  const finishRef = useRef(finish); finishRef.current = finish;
+  // Escape, a disabled dock (a win) or leaving the page cancels a live drag; nothing is queued.
+  useEffect(() => {
+    if (!drag) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') finishRef.current(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [drag !== null]);
+  useEffect(() => { if (disabled) finishRef.current(); }, [disabled]);
+  useEffect(() => () => finishRef.current(), []);
+  const dragItem = drag ? keys[drag.key] : undefined;
+  return <div className="kit-move-dock" role="group" data-drag={drop ? '' : undefined}>
     {order.map((k) => {
       const item = keys[k];
       if (!item) return null;
@@ -163,9 +217,47 @@ export function MoveDock({ keys, onTap, disabled, show, onHoldStart, onHoldEnd, 
       // focused arrow on Space and walk the Knight. The game's own key handler gives Space the stage action instead;
       // Enter and a click still press the key.
       return <button key={k} type="button" className="kit-move-key" data-key={k} aria-label={item.name} title={item.name}
-        disabled={disabled} onClick={() => { if (holdCommitted?.()) return; onTap(k); }} onKeyUp={(event) => { if (event.key === ' ') event.preventDefault(); }}
-        onPointerDown={onHoldStart ? () => onHoldStart(k) : undefined} onPointerUp={onHoldEnd ? () => onHoldEnd(k) : undefined} onPointerLeave={onHoldEnd ? () => onHoldEnd(k) : undefined} onPointerCancel={onHoldEnd ? () => onHoldEnd(k) : undefined}>{item.icon}{(k === 'light' || k === 'plant' || k === 'torch' || k === 'push' || k === 'sword') && <span className="kit-move-action-word">{item.name}</span>}</button>;
+        data-dragging={drag?.key === k ? '' : undefined}
+        disabled={disabled}
+        onClick={(event) => {
+          // A pointer click after a drag is the drag's own release; a keyboard click (detail 0) always taps.
+          if (swallowClick.current && event.detail !== 0) { swallowClick.current = false; return; }
+          if (holdCommitted?.()) return; onTap(k);
+        }}
+        onKeyUp={(event) => { if (event.key === ' ') event.preventDefault(); }}
+        onPointerDown={(event) => {
+          swallowClick.current = false;
+          if (drop && event.isPrimary !== false && (event.pointerType !== 'mouse' || event.button === 0)) {
+            press.current = { key: k, id: event.pointerId, start: { x: event.clientX, y: event.clientY }, dragging: false, el: event.currentTarget };
+            try { event.currentTarget.setPointerCapture?.(event.pointerId); } catch { /* the pointer is already gone */ }
+          }
+          if (onHoldStart) { holdLive.current = k; onHoldStart(k); }
+        }}
+        onPointerMove={(event) => {
+          const p = press.current; if (!p || p.id !== event.pointerId) return;
+          const point = { x: event.clientX, y: event.clientY };
+          if (!p.dragging) {
+            if (!isDrag(p.start, point)) return;
+            p.dragging = true; swallowClick.current = true;
+            if (holdLive.current !== null) { holdLive.current = null; onHoldCancel?.(p.key); }
+          }
+          event.preventDefault();
+          const over = overTarget(point, dropRef.current?.target());
+          if (p.reported !== over) { p.reported = over; dropRef.current?.onDragChange?.({ key: p.key, over }); }
+          setDrag({ key: p.key, x: point.x, y: point.y, over });
+        }}
+        onPointerUp={(event) => {
+          const p = press.current;
+          if (p && p.id === event.pointerId && p.dragging) { finish({ x: event.clientX, y: event.clientY }); return; }
+          if (p && p.id === event.pointerId) finish();
+          endHold(k);
+        }}
+        onPointerCancel={() => { finish(); endHold(k); }}
+        onLostPointerCapture={() => { if (press.current?.dragging) finish(); }}
+        onPointerLeave={() => { if (press.current?.dragging) return; endHold(k); }}>{item.icon}{(k === 'light' || k === 'plant' || k === 'torch' || k === 'push' || k === 'sword') && <span className="kit-move-action-word">{item.name}</span>}</button>;
     })}
+    {drag && dragItem && typeof document !== 'undefined' && createPortal(<span className="kit-move-drag" data-key={drag.key} data-over={drag.over ? '' : undefined} aria-hidden="true"
+      style={{ '--drag-x': `${drag.x}px`, '--drag-y': `${drag.y}px` } as CSSProperties}>{dragItem.icon}</span>, document.body)}
   </div>;
 }
 

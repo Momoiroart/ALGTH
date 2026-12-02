@@ -24,6 +24,10 @@
 @keyframes ck-hold-pulse { from { scale: 1; } to { scale: 1.12; } }
 @media (prefers-reduced-motion: reduce) { .ck-ghost[data-ghost=end] { animation: none; } }
 :root[data-motion=calm] .ck-ghost[data-ghost=end], html[data-lite] .ck-ghost[data-ghost=end] { animation: none; }
+/* Drag a dock key onto the scene (Lessons 1-3 play it at once): a dashed frame while dragging, a thicker solid frame
+   when the key is over the scene. Drawn above the painted backdrop and under the win card; no motion of its own. */
+.ck-stage-wrap[data-drop] .kit-gamezone-scene::after { content: ''; position: absolute; inset: 6px; z-index: 2; border: 3px dashed var(--color-primary); border-radius: var(--radius-stage); pointer-events: none; }
+.ck-stage-wrap[data-drop=over] .kit-gamezone-scene::after { border: 5px solid var(--color-primary); }
 .ck-dock-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
 /* QA 1 Dec: one repeat editor per block used to wrap into new rows, so 5-8 blocks pushed Play and Clear below a phone's
    first screen. The editors keep one row that scrolls on its own (a visible thin bar), so the dock height never grows. */

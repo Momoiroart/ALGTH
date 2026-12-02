@@ -46,13 +46,13 @@ describe('the plant beat lands with the knee', () => {
   it('keeps meters and Pong feedback at the pre-plant state until knee contact', async () => {
     await mount(); await press('right'); await press('right'); await press('plant');
     expect(meterText()).toContain('Gardens 0/1');
-    expect(faceLine()).toContain('Bring life to the oasis!');
+    expect(faceLine()).toContain('Plant every bed!');
     await wait(actionCommitAt('plant', false) - 1);
     expect(meterText()).toContain('Gardens 0/1');
-    expect(faceLine()).toContain('Bring life to the oasis!');
+    expect(faceLine()).toContain('Plant every bed!');
     await wait(1);
     expect(meterText()).toContain('Gardens 1/1');
-    expect(faceLine()).toContain('A tall palm sprouted!');
+    expect(faceLine()).toContain('A palm! All planted!');
     expect(taskHeading()).not.toContain('press Plant');
     expect(taskHeading()).toContain('flag');
   });
@@ -99,7 +99,7 @@ describe('the plant beat lands with the knee', () => {
     expect(planted()).toBe(true);
     expect(meterText()).toContain('Gardens 1/1');
     expect(taskHeading()).toContain('purple flag');
-    expect(faceLine()).toContain('A tall palm sprouted!');
+    expect(faceLine()).toContain('A palm! All planted!');
   });
 
   it('a tap during the strip replaces it: the old timer never snaps the new clip short', async () => {

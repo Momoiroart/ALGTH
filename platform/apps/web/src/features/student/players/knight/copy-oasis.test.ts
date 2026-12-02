@@ -16,6 +16,6 @@ describe('Level 2 "Bring the oasis back" copy', () => {
     expect(oasisCopy.th.say.planted('palm', 0)).toContain('ต้นตาล');
     expect(oasisCopy.th.say.planted('flower', 0)).toContain('ดอกไม้');
     expect(oasisCopy.th.say.planted('well', 0)).toContain('บ่อน้ำ');
-    expect(oasisCopy.th.say.wellEarly(2)).toContain('ต้องปลูกแปลงอื่นให้ครบก่อน');
+    expect(oasisCopy.th.say.wellEarly(2)).toContain('ปลูกอีก 2 แปลงก่อน');
   });
 });

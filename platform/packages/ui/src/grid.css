@@ -114,9 +114,30 @@
 .kit-move-action-word { min-width:0; font-size:16px; font-weight:800; line-height:1.25; white-space:nowrap; text-align:center; }
 @media (max-width:420px) { .kit-move-dock { flex-wrap:wrap; } .kit-move-key[data-key=push], .kit-move-key[data-key=sword] { flex:1 0 100%; max-width:none; height:48px; } }
 .kit-move-key:active:not(:disabled) { transform: translateY(2px); box-shadow: none; }
+/* Tactile press (2 Dec): a key and Play / Clear squash to 94% at once on press and spring back past full size on
+   release (--ease-land overshoot). Scale only, never the 48 px box, the colours or the ring; calm turns it off below. */
+.kit-move-key, .kit-program-controls button { transition: transform var(--duration-press) var(--ease-out), scale 180ms var(--ease-land); }
+.kit-move-key:active:not(:disabled), .kit-program-controls button:active:not(:disabled) { scale: .94; transition-duration: var(--duration-press); transition-timing-function: var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .kit-move-key, .kit-program-controls button { transition: none; } .kit-move-key:active:not(:disabled), .kit-program-controls button:active:not(:disabled) { scale: none; } }
+:root[data-motion=calm] .kit-move-key, :root[data-motion=calm] .kit-program-controls button, html[data-lite] .kit-move-key, html[data-lite] .kit-program-controls button { transition: none; }
+:root[data-motion=calm] .kit-move-key:active:not(:disabled), :root[data-motion=calm] .kit-program-controls button:active:not(:disabled), html[data-lite] .kit-move-key:active:not(:disabled), html[data-lite] .kit-program-controls button:active:not(:disabled) { scale: none; }
 .kit-move-key:disabled { opacity: .45; cursor: default; }
 .kit-move-key:focus-visible { outline: 3px solid var(--color-primary); outline-offset: var(--focus-offset); }
 .kit-move-key svg { width:28px; height:28px; }
+/* Drag a dock key into the program (dockDrag.ts). Only the dock keys take over touch (touch-action:none), so the page
+   still scrolls everywhere else; the dragged key stays pressed, a tile follows the pointer, the strip shows the landing. */
+.kit-move-dock[data-drag] .kit-move-key { touch-action:none; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; }
+.kit-move-key[data-dragging] { transform:translateY(2px); box-shadow:none; }
+.kit-move-drag { position:fixed; top:0; left:0; z-index:1000; display:grid; place-items:center; width:56px; height:56px; border-radius:var(--radius-control); background:var(--color-primary); color:var(--color-on-primary); box-shadow:var(--e3); pointer-events:none; translate:calc(var(--drag-x) - 50%) calc(var(--drag-y) - 50%); animation:kit-move-drag-lift var(--duration-press) var(--ease-out) both; transition:scale var(--duration-press) var(--ease-out); }
+.kit-move-drag svg { width:28px; height:28px; }
+.kit-move-drag[data-over] { scale:1.08; box-shadow:var(--e3), 0 0 0 3px var(--color-primary-soft); }
+@keyframes kit-move-drag-lift { from { scale:.8; opacity:.6; } to { scale:1; opacity:1; } }
+.kit-program[data-drop] { border-style:dashed; border-color:var(--color-primary); transition:background-color var(--duration-press) var(--ease-out), box-shadow var(--duration-press) var(--ease-out); }
+.kit-program[data-drop=over] { background:var(--color-primary-soft); box-shadow:inset 0 0 0 3px var(--color-primary); }
+.kit-program-live { position:absolute; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip-path:inset(50%); white-space:nowrap; border:0; }
+@media (prefers-reduced-motion: reduce) { .kit-move-drag, .kit-program[data-drop], .kit-move-key[data-dragging] { animation:none; transition:none; } .kit-move-drag[data-over] { scale:1; } }
+:root[data-motion=calm] .kit-move-drag, :root[data-motion=calm] .kit-program[data-drop], :root[data-motion=calm] .kit-move-key[data-dragging], html[data-lite] .kit-move-drag, html[data-lite] .kit-program[data-drop], html[data-lite] .kit-move-key[data-dragging] { animation:none; transition:none; }
+:root[data-motion=calm] .kit-move-drag[data-over], html[data-lite] .kit-move-drag[data-over] { scale:1; }
 
 /* The trail: numbered stops joined by a dotted path; it scrolls sideways on a narrow screen, never the page. */
 .kit-trail-shell { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 4px; min-width: 0; }

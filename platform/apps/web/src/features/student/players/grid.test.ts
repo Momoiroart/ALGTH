@@ -141,7 +141,7 @@ describe('the Coding Knight grid player', () => {
     for (const locale of ['en', 'th'] as const) {
       const props = { slug: 'ck-l5', locale, initialCode: '', onProgress: vi.fn() };
       const html = renderToStaticMarkup(createElement(player.Player, props as never));
-      expect(html).toContain(locale === 'en' ? 'Space queues Sword' : 'Space เพิ่มคำสั่งดาบ');
+      expect(html).toContain(locale === 'en' ? 'Space = Sword' : 'Space = ดาบ');
     }
   });
   it('renders L4 and L5 without persistence through the kit demo player in TH and EN', () => {
