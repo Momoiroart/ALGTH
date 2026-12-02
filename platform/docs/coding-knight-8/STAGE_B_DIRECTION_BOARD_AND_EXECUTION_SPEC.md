@@ -71,6 +71,15 @@ Rules: pause offscreen scenes; dispose on world switch; one principal scene at a
 - Calm/reduced motion: no confetti, shake or ambient loop; static composition still communicates state.
 - Screen reader: state labels, announcements, no icon-only unnamed controls.
 
+## 6a. World 3 scope — Owner decision, 2 December 2026
+
+- Worlds **1 and 2 are accepted**; their reference mechanics and world identity are the standard.
+- **World 3 is a full rework built from reference world 3, `world_3_spider_cave`.**
+- Required World 3 elements from the captures: dark cave interior, torch action, spiders as the enemy, pits/traps, revealed routes, and a shown-program stage where the child follows it.
+- The ScratchJr theatre / worksheet implementation is **not** World 3 and is excluded as a baseline. Do not carry its presentation into the rework.
+- Reference World 3 has 11 captured stages; all 11 boards were opened and are recorded in `STAGE_A_EIGHT_WORLD_MATRIX.md`.
+- World 3's art: cave rock silhouettes, blue-teal path tiles, red-black spiders, torch light radius, pit darkness, moody lighting; must remain in the shared stylized 3D family.
+
 ## 6. Saved-progress mapping from the rejected theater
 
 - Keep `ck-ws-2026-11-v1` response rows intact; do **not** reinterpret them as eight-world mastery.
@@ -94,8 +103,9 @@ No balance or cost-query tool is exposed by the connected MCP. **No credits were
 
 ## 8. Owner decisions required before Stage C
 
-1. **Approval of this direction** (materials/camera/UI above) — confirms the shared style before building World 1.
-2. **World 1 setting** — the reference is a circuit/computer world; our art is a desert camp. Confirm the circuit identity replaces the camp for World 1.
+1. **APPROVED (2 Dec):** shared direction (materials/camera/UI above).
+2. **APPROVED (2 Dec):** World 1 uses the circuit/computer identity. Worlds 1 and 2 are the accepted baseline.
+   **World 3 rework approved:** full rebuild from reference world 3 (`world_3_spider_cave`); the ScratchJr theatre is not World 3.
 3. **Missing reference stages** (W2 s11–12, W5 s12, W6 s12) — approve reconstructing from the videos or leaving explicit gaps.
 4. **Saved-progress mapping** — approve preserve-and-add, or a specific mapping of old Module 3 completions.
 5. **Paid generation policy** — whether Tripo may be used for creatures/characters, with cost posted first.
