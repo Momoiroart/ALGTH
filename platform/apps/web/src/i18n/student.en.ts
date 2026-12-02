@@ -162,6 +162,7 @@ export const studentEn = {
   loading: 'Opening your space…', loadError: 'We could not load this yet.', tryAgain: 'Try again',
   explorer: 'Your explorer', weekToday: 'Today', lobbyStatus: 'Your progress', lobbyPath: 'Lessons in this module', nextDiscovery: 'Your next discovery', hello: (name: string) => `Hello, ${name}`,
   letsLearn: 'Let’s learn', myWorld: 'My world', myLessons: 'My lessons', explore: 'Explore',
+  archivedLessonTitle: 'This adventure has moved on', archivedLessonBody: 'This old workshop is closed. Your answers, stars and XP are still saved. Go back to your lessons to continue.', archivedLessonBack: 'Back to my lessons',
   noLessons: 'Your teacher will open a lesson for your class soon.', makeItYours: 'Make it yours',
   onboardingTitles: ['Choose your explorer', 'Face and head', 'Pick an outfit', 'Your favorite color', 'Name your world'],
   yourSpace: 'This is your space', step: (current: number, total: number) => `Step ${current} of ${total}`,

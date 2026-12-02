@@ -19,7 +19,7 @@ import { HKICO_LESSON, LessonMore, LessonWaiting } from './LessonOpening';
 import { useStudentCopy } from './copy';
 import { awardSpoken, LessonCelebration, LessonFinished, type Award } from './LessonCelebration';
 import { backLink, courseMapKey, finishStep, restrictedClass, useCourseMap } from './courseMap';
-import { finishScope, freshMap, isMastered, lessonLink, moduleFinish, topBarNext } from './courseMapModel';
+import { finishScope, freshMap, isArchivedKnightLesson, isMastered, lessonLink, moduleFinish, topBarNext } from './courseMapModel';
 import { LessonBurst, ModuleBurst } from './v2/Bursts';
 import { knightWorldTitle } from './assets/assetRegistry';
 import { players, type Evidence, type PlayerModule } from './players';
@@ -180,6 +180,12 @@ export default function LessonPage() {
     return hkico ? <LessonWaiting key={lessonId} lessonId={lessonId}/> : <LessonLoading key={lessonId} locale={auth.locale}/>;
   }
   if (query.isError || player.isError) return <DataState error retry={() => { void query.refetch(); void player.refetch(); }}/>;
+  // Owner 2 Dec 2026: an old Module 3 deep link opens this notice instead of the retired theatre. It runs no player, so no
+  // run, draft, learning time or completion is written; the lesson row, answers, stars and XP stay untouched.
+  if (query.data && isArchivedKnightLesson(query.data.slug)) return <section className="lesson-archived" data-lesson-archived={query.data.slug}>
+    <h1>{t.archivedLessonTitle}</h1><p>{t.archivedLessonBody}</p>
+    <Link to={backLink(undefined, params.get('class') ?? '', lessonId, { course: params.get('course'), unit: params.get('unit') })}>{t.archivedLessonBack}</Link>
+  </section>;
   const source = query.data && player.data?.find(query.data.slug);
   if (!query.data || !source || !player.data) return <><Link to={backLink(undefined, params.get('class') ?? '', lessonId, { course: params.get('course'), unit: params.get('unit') })}>← {t.myLessons}</Link><DataState empty={t.notOpen}/></>;
   return <SavedLesson key={`${auth.session!.user.id}:${lessonId}`} saved={query.data} lesson={source} Player={player.data.Player} finishInResult={!!player.data.finishInResult}/>;

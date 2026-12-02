@@ -94,6 +94,8 @@ export function lessonState(access: 'open' | 'locked', progress?: ProgressRow): 
  *  saved answers (ck-ws-2026-11-v1), completion and XP, and still load by a direct lesson link; only the catalogue hides
  *  them, so no learner data is remapped or deleted. */
 export const CATALOGUE_HIDDEN_KNIGHT_SLUGS: ReadonlySet<string> = new Set(['ck-l9', 'ck-l10', 'ck-l11', 'ck-l12']);
+/** A direct link to one of those old lessons opens an archived notice, never the old player. */
+export const isArchivedKnightLesson = (slug: string) => CATALOGUE_HIDDEN_KNIGHT_SLUGS.has(slug);
 
 /** Turns per-class map rows into lessons, merged across classes or for one class. */
 export function buildLessons(rows: MapRow[], progress: ProgressRow[], moduleOrder: Map<string, number>, classId?: string): MapLesson[] {

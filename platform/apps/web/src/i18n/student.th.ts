@@ -157,6 +157,7 @@ export const studentTh: StudentCopy = {
   loading: 'กำลังเปิดพื้นที่เรียนรู้…', loadError: 'ยังเปิดข้อมูลไม่ได้ ลองอีกครั้งนะ', tryAgain: 'ลองอีกครั้ง',
   explorer: 'นักสำรวจของฉัน', weekToday: 'วันนี้', lobbyStatus: 'ความก้าวหน้าของฉัน', lobbyPath: 'บทเรียนในชุดนี้', nextDiscovery: 'การค้นพบครั้งต่อไป', hello: (name: string) => (name ? `สวัสดี ${name}` : 'สวัสดี'),
   letsLearn: 'ไปเรียนกัน', myWorld: 'โลกของฉัน', myLessons: 'บทเรียนของฉัน', explore: 'เริ่มสำรวจ',
+  archivedLessonTitle: 'การผจญภัยนี้ย้ายที่แล้ว', archivedLessonBody: 'โรงละครเก่าแห่งนี้ปิดแล้ว คำตอบ ดาว และ XP ของหนูยังถูกเก็บไว้ กลับไปที่บทเรียนเพื่อไปต่อนะ', archivedLessonBack: 'กลับไปที่บทเรียนของฉัน',
   noLessons: 'คุณครูจะเปิดบทเรียนให้ชั้นเรียนเร็ว ๆ นี้', makeItYours: 'ออกแบบในสไตล์ของตัวเอง',
   onboardingTitles: ['เลือกนักสำรวจ', 'หน้าตาและศีรษะ', 'เลือกชุด', 'สีโปรด', 'ตั้งชื่อโลก'],
   yourSpace: 'พื้นที่ของฉัน', step: (current: number, total: number) => `ขั้นที่ ${current} จาก ${total}`,
