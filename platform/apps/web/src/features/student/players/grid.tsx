@@ -63,7 +63,7 @@ interface LessonConfig {
   title: Record<'en' | 'th', string>;
   tasks: readonly TaskTask[];
   copy: Record<'en' | 'th', AnyCopy>;
-  theme: 'desert' | 'frost' | 'star';
+  theme: 'desert' | 'frost' | 'star' | 'custom';
   /** One story line under the lesson title (fix pass 14: each module its own story). */
   story: { en: string; th: string };
   obstacle?: 'cave';
@@ -170,8 +170,8 @@ circuitTasks.forEach((task, index) => {
   LESSONS[slug] = {
     slug, version: CIRCUIT_WORLD_VERSION,
     title: { en: `World 1 · Stage ${index + 1}`, th: `โลกที่ 1 · ด่านที่ ${index + 1}` },
-    story: task.idea, tasks: [task], copy: circuitStageCopy(index + 1), theme: 'desert',
-    art: { lantern: lanternArt, flag: flagArt, rock: rockArt },
+    story: task.idea, tasks: [task], copy: circuitStageCopy(index + 1), theme: 'custom',
+    art: { flag: '', rock: '' },
   };
 });
 
@@ -432,6 +432,13 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const cells: GridCell[][] = Array.from({ length: board.height }, (_, y) => Array.from({ length: board.width }, (_, x) => {
     // A hidden path tile is nothing until its lantern is lit, then sand that glows once as it appears.
     const kind = board.tile({ x, y });
+    if (cfg.theme === 'custom') {
+      const active = shown.lit.includes(`${x},${y}`);
+      const open = kind === 'hidden' && board.open({ x, y }, shown.lit);
+      const piece = kind === 'lantern' ? 'node' : kind === 'flag' ? 'beacon' : kind === 'rock' ? 'chip' : open ? 'bridge' : x === board.start.x && y === board.start.y ? 'dock' : undefined;
+      return { kind: kind === 'hidden' ? open ? 'sand' : 'gap' : kind, lit: kind === 'lantern' && active,
+        marker: piece && <span className="ck-circuit-marker" data-piece={piece} data-active={active || open || undefined} aria-hidden="true" /> };
+    }
     if (kind === 'hidden') return board.open({ x, y }, state.lit) ? { kind: 'sand', fresh: true } : { kind: 'gap' };
     if (kind === 'bed') {
       const id = `${x},${y}`;
@@ -496,6 +503,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     <div className="ck-main">
       <div ref={stageRef} className="ck-stage-wrap" data-feel={feelTier} data-drop={dragging ? (dragging.over ? 'over' : 'ready') : undefined}>
         <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} dock={dockContent} motion={motion} overlay={winCard} bloom={bloom}
+          background={cfg.theme === 'custom' ? <div className="kit-gamezone-bg ck-circuit-backdrop" aria-hidden="true"><span data-depth={8}/><span data-depth={18}/></div> : undefined}
           position={{ x: shown.at.x / Math.max(1, board.width - 1), y: shown.at.y / Math.max(1, board.height - 1) }}>
           <GridBoard cells={cells} at={shown.at} art={cfg.art} label={t.board} mood={mood} beat={beat} effect={tileEffect}
             reading={'crabs' in t ? (t as CaveCopy).reading(shown.at.y + 1, shown.at.x + 1, shown.scared.length, board.crabs.length)

@@ -12,25 +12,33 @@ export function CircuitIslandPreview({ title, t, overlay }: { title: string; t: 
   const prefs = useDevicePrefs();
   const host = useRef<HTMLDivElement>(null);
   const action = useRef<() => void>(() => undefined);
+  const motionChanged = useRef<() => void>(() => undefined);
   const pausedRef = useRef(false);
   const [paused, setPaused] = useState(false), [ready, setReady] = useState(false), [failed, setFailed] = useState(false), [retry, setRetry] = useState(0);
-  pausedRef.current = paused;
+  const togglePause = () => {
+    pausedRef.current = !pausedRef.current;
+    setPaused(pausedRef.current);
+    motionChanged.current();
+  };
   useEffect(() => {
     setReady(false); setFailed(false);
     if (prefs.lite || !host.current) return;
     let cancelled = false, contextFailed = false, cleaned = false, cleanup = () => undefined;
     void Promise.all([import('three'), import('three/addons/loaders/GLTFLoader.js'), import('./assets/ck8-circuit/island-composition.mjs'), import('./assets/ck8-circuit/circuit-state.mjs')]).then(async ([T, { GLTFLoader }, { createCircuitIsland }, { bindCircuitState }]) => {
-      if (cancelled || !host.current) return;
+      const target = host.current;
+      if (cancelled || !target) return;
       const renderer = new T.WebGLRenderer({ antialias: true, alpha: true });
       const scene = new T.Scene(), camera = new T.OrthographicCamera(-1, 1, 1, -1, .1, 100);
-      const canvas = renderer.domElement; host.current.append(canvas);
+      const canvas = renderer.domElement; target.append(canvas);
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.5));
       renderer.outputColorSpace = T.SRGBColorSpace;
       renderer.toneMapping = T.ACESFilmicToneMapping;
       scene.add(new T.HemisphereLight(0xffffff, 0x302640, 2));
       const light = new T.DirectionalLight(0xffecd0, 3); light.position.set(-3, 7, 5); scene.add(light);
-      let frame = 0, observer: ResizeObserver | undefined, rigs: ReturnType<typeof bindCircuitState>[] = [];
-      const lost = (event: Event) => { event.preventDefault(); contextFailed = true; setFailed(true); setReady(false); cleanup(); };
+      let stopDrawing: (() => void) | undefined;
+      let rigs: ReturnType<typeof bindCircuitState>[] = [];
+      const fail = () => { cleanup(); if (!cancelled) { setFailed(true); setReady(false); } };
+      const lost = (event: Event) => { event.preventDefault(); contextFailed = true; fail(); };
       canvas.addEventListener('webglcontextlost', lost);
       const geometries = new Set<import('three').BufferGeometry>(), materials = new Set<import('three').Material>(), textures = new Set<import('three').Texture>();
       const ownedLoads = new Set<import('three').Object3D>();
@@ -47,10 +55,11 @@ export function CircuitIslandPreview({ title, t, overlay }: { title: string; t: 
       cleanup = () => {
         if (cleaned) return;
         cleaned = true;
-        cancelAnimationFrame(frame); observer?.disconnect(); canvas.removeEventListener('webglcontextlost', lost);
+        stopDrawing?.(); canvas.removeEventListener('webglcontextlost', lost);
         for (const rig of rigs) rig.dispose?.();
         disposeTree(scene); ownedLoads.forEach(disposeTree); ownedLoads.clear();
-        renderer.dispose(); canvas.remove(); action.current = () => undefined;
+        renderer.dispose(); canvas.remove();
+        action.current = motionChanged.current = () => undefined;
       };
       try {
         const loader = new GLTFLoader();
@@ -67,27 +76,72 @@ export function CircuitIslandPreview({ title, t, overlay }: { title: string; t: 
         const box = new T.Box3().setFromObject(island.root), center = box.getCenter(new T.Vector3());
         camera.position.copy(center).add(new T.Vector3(7, 7, 10)); camera.lookAt(center); camera.updateMatrixWorld();
         const points = Array.from({ length: 8 }, (_, i) => new T.Vector3(i & 1 ? box.max.x : box.min.x, i & 2 ? box.max.y : box.min.y, i & 4 ? box.max.z : box.min.z).applyMatrix4(camera.matrixWorldInverse));
-        const resize = () => {
-          if (!host.current) return;
-          const width = Math.max(1, host.current.clientWidth), height = Math.max(1, host.current.clientHeight), aspect = width / height;
-          const extentX = Math.max(...points.map(point => Math.abs(point.x))), extentY = Math.max(...points.map(point => Math.abs(point.y)));
-          const half = Math.max(extentY, extentX / aspect) * 1.18;
-          camera.left = -half * aspect; camera.right = half * aspect; camera.top = half; camera.bottom = -half; camera.updateProjectionMatrix();
-          renderer.setSize(width, height); renderer.render(scene, camera);
+        const extentX = Math.max(...points.map(point => Math.abs(point.x))), extentY = Math.max(...points.map(point => Math.abs(point.y)));
+        let sizeDirty = true, painted = false, intersecting = false;
+        let frame: number | null = null, last: number | null = null;
+        let clock = 0, activatedAt: number | null = null;
+        const root = document.documentElement;
+        const canDraw = () => !cancelled && !cleaned && !contextFailed && intersecting && !document.hidden;
+        const staticMotion = () => prefs.reducedMotion || root.dataset.motion === 'calm' || pausedRef.current;
+        let still = staticMotion();
+        const suspend = () => {
+          if (frame !== null) cancelAnimationFrame(frame);
+          frame = last = null;
         };
-        observer = new ResizeObserver(resize); observer.observe(host.current!); resize();
-        let clock = 0, last = 0, activatedAt: number | null = null;
-        action.current = () => { activatedAt = clock; };
-        const render = (now: number) => {
-          if (cancelled || contextFailed || cleaned) return;
-          const dt = last ? Math.min(.05, (now - last) / 1000) : 0; last = now;
-          if (!pausedRef.current && !document.hidden) clock += dt;
-          const staticMotion = prefs.reducedMotion || document.documentElement.dataset.motion === 'calm' || pausedRef.current;
-          for (const rig of rigs) rig.set(activatedAt === null ? 'idle' : 'activate', activatedAt === null ? clock : clock - activatedAt, staticMotion);
-          renderer.render(scene, camera); frame = requestAnimationFrame(render);
+        // All draws, including resizes, pass through a single visibility gate.
+        const requestDraw = () => {
+          if (canDraw() && frame === null) frame = requestAnimationFrame(draw);
         };
-        setReady(true); frame = requestAnimationFrame(render);
-      } catch { cleanup(); if (!cancelled) { setFailed(true); setReady(false); } }
+        const draw = (now: number) => {
+          frame = null;
+          if (!canDraw()) { last = null; return; }
+          const isStatic = staticMotion();
+          if (!isStatic && last !== null) clock += Math.min(.05, (now - last) / 1000);
+          last = isStatic ? null : now;
+          try {
+            if (sizeDirty) {
+              const width = Math.max(1, target.clientWidth), height = Math.max(1, target.clientHeight), aspect = width / height;
+              const half = Math.max(extentY, extentX / aspect) * 1.18;
+              camera.left = -half * aspect; camera.right = half * aspect; camera.top = half; camera.bottom = -half; camera.updateProjectionMatrix();
+              renderer.setSize(width, height);
+              sizeDirty = false;
+            }
+            for (const rig of rigs) rig.set(activatedAt === null ? 'idle' : 'activate', activatedAt === null ? clock : clock - activatedAt, isStatic);
+            renderer.render(scene, camera);
+          } catch { fail(); return; }
+          if (!canDraw()) return;
+          if (!painted) { painted = true; setReady(true); }
+          if (!isStatic) requestDraw();
+        };
+        const syncVisibility = () => { if (canDraw()) requestDraw(); else suspend(); };
+        const syncMotion = () => {
+          const next = staticMotion();
+          if (still === next) return;
+          still = next;
+          suspend();
+          requestDraw();
+        };
+        motionChanged.current = syncMotion;
+        action.current = () => { activatedAt = clock; requestDraw(); };
+        const intersection = new IntersectionObserver(entries => {
+          const entry = entries.at(-1);
+          if (!entry) return;
+          const next = entry.isIntersecting && entry.intersectionRatio > 0;
+          if (intersecting === next) return;
+          intersecting = next;
+          syncVisibility();
+        }, { threshold: [0, Number.EPSILON] });
+        const resize = new ResizeObserver(() => { sizeDirty = true; requestDraw(); });
+        const motion = new MutationObserver(syncMotion);
+        stopDrawing = () => {
+          suspend(); intersection.disconnect(); resize.disconnect(); motion.disconnect();
+          document.removeEventListener('visibilitychange', syncVisibility);
+        };
+        intersection.observe(target);
+        resize.observe(target);
+        motion.observe(root, { attributes: true, attributeFilter: ['data-motion'] });
+        document.addEventListener('visibilitychange', syncVisibility);
+      } catch { fail(); }
     }).catch(() => { if (!cancelled) { setFailed(true); setReady(false); } });
     return () => { cancelled = true; cleanup(); };
   }, [prefs.lite, prefs.reducedMotion, retry]);
@@ -98,7 +152,7 @@ export function CircuitIslandPreview({ title, t, overlay }: { title: string; t: 
     {overlay}
     <div className="circuit-preview-controls">
       {ready && !failed && !prefs.lite && <button type="button" onClick={() => action.current()}>{t.circuitActivate}</button>}
-      {ready && !failed && !prefs.lite && !prefs.reducedMotion && <button type="button" aria-pressed={paused} onClick={() => setPaused(value => !value)}>{paused ? t.chartPlay : t.chartPause}</button>}
+      {ready && !failed && !prefs.lite && !prefs.reducedMotion && <button type="button" aria-pressed={paused} onClick={togglePause}>{paused ? t.chartPlay : t.chartPause}</button>}
       {failed && <button type="button" onClick={() => setRetry(value => value + 1)}>{t.tryAgain}</button>}
     </div>
   </div>;

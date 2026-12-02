@@ -10,7 +10,7 @@ import { LearnerText } from './LearnerText';
 import { ModuleIslandScene } from './chart/ModuleIslandScene';
 import { placePicture } from './chart/DesertMap';
 import { desertPlace, isDesertCourse } from './chart/desertPlaces';
-import { courseCoverArt, knightWorldTitle, lessonWaypointArt, moduleNarrativeKey, moduleStoryArt } from './assets/assetRegistry';
+import { circuitCover, courseCoverArt, knightWorldTitle, lessonWaypointArt, moduleNarrativeKey, moduleStoryArt } from './assets/assetRegistry';
 import './chart/lesson-journey.css';
 import { dockFriend, playerKind } from './dock/model';
 import { highlightLines } from './dock/speech';
@@ -26,6 +26,8 @@ import type { StudentCopy } from '../../i18n/student.en';
 import { questMeta } from './questMeta';
 import './student-lobby.css';
 
+
+const CIRCUIT_ISLE_MODULE_ID = 'e1c80001-0000-4000-8000-000000000001';
 
 interface StudentLobbyProps {
   map: CourseMap;
@@ -372,7 +374,9 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
         <div className="lobby-course-cards">
           {courseCards.map(card => {
             const here = card.course.id === next?.courseId;
-            const cover = courseCoverArt(card.course.slug);
+            const hasCircuitCover = card.course.slug === 'coding-knight'
+              && map.modules.some(unit => unit.courseId === card.course.id && unit.id === CIRCUIT_ISLE_MODULE_ID);
+            const cover = hasCircuitCover ? circuitCover : courseCoverArt(card.course.slug);
             return (
               <Link
                 key={card.course.id}
@@ -384,7 +388,11 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
                 data-cover={cover ? '' : undefined}
               >
                 {/* 54dd2030: the course's own cover, when it has one; decorative because the name follows. */}
-                {cover && <img className="lobby-course-cover" src={cover} alt="" width={400} height={224} loading="lazy" decoding="async"/>}
+                {cover && (
+                  <img className={hasCircuitCover ? 'lobby-course-cover lobby-course-cover--circuit' : 'lobby-course-cover'}
+                    src={cover} alt="" width={hasCircuitCover ? 1200 : 400} height={hasCircuitCover ? 900 : 224}
+                    loading="lazy" decoding="async" />
+                )}
                 <span className="lobby-course-name">
                   {card.course.title[auth.locale] || card.course.slug}
                   <ChevronRight size={20} aria-hidden="true" />
