@@ -169,23 +169,25 @@ export default function LessonPage() {
     if (lesson.error || progress.error || prediction.error || note.error) throw new Error('load');
     return lesson.data ? { ...lesson.data, progress: progress.data, prediction: prediction.data?.answer?.choice || null, note: note.data?.body || '' } : null;
   }});
+  // A retired Module 3 lesson is decided from its loaded row, before any player chunk, loading or error path.
+  const archived = !!query.data && isArchivedKnightLesson(query.data.slug);
   // The player for this lesson kind is its own lazy chunk; a kind without a player shows "not open".
   const kind = query.data?.kind ?? ''; const known = Object.hasOwn(players, kind);
-  const player = useQuery({ queryKey: ['lesson-player', kind], enabled: known, staleTime: Infinity, gcTime: Infinity, queryFn: () => players[kind]() });
+  const player = useQuery({ queryKey: ['lesson-player', kind], enabled: known && !archived, staleTime: Infinity, gcTime: Infinity, queryFn: () => players[kind]() });
   // Never open from a row read before this visit (a late save can refill the cache): wait for this visit's own read.
-  if (query.isPending || !query.isFetchedAfterMount || (known && player.isPending)) {
+  if (query.isPending || (!query.isFetchedAfterMount && !archived) || (known && !archived && player.isPending)) {
     // P1-B: an HKICO lesson waits in its own frame (top bar, 3 zones), the same frame the route showed before this page
     // ran: from its address while the row is read, then from the row. Any other lesson: the kit's rings with the words.
     const hkico = query.isPending || !query.isFetchedAfterMount ? HKICO_LESSON.test(lessonId) : query.data?.kind === 'trace' && HKICO_LESSON.test(query.data.slug);
     return hkico ? <LessonWaiting key={lessonId} lessonId={lessonId}/> : <LessonLoading key={lessonId} locale={auth.locale}/>;
   }
-  if (query.isError || player.isError) return <DataState error retry={() => { void query.refetch(); void player.refetch(); }}/>;
   // Owner 2 Dec 2026: an old Module 3 deep link opens this notice instead of the retired theatre. It runs no player, so no
   // run, draft, learning time or completion is written; the lesson row, answers, stars and XP stay untouched.
-  if (query.data && isArchivedKnightLesson(query.data.slug)) return <section className="lesson-archived" data-lesson-archived={query.data.slug}>
+  if (archived && query.data) return <section className="lesson-archived" data-lesson-archived={query.data.slug}>
     <h1>{t.archivedLessonTitle}</h1><p>{t.archivedLessonBody}</p>
     <Link to={backLink(undefined, params.get('class') ?? '', lessonId, { course: params.get('course'), unit: params.get('unit') })}>{t.archivedLessonBack}</Link>
   </section>;
+  if (query.isError || player.isError) return <DataState error retry={() => { void query.refetch(); void player.refetch(); }}/>;
   const source = query.data && player.data?.find(query.data.slug);
   if (!query.data || !source || !player.data) return <><Link to={backLink(undefined, params.get('class') ?? '', lessonId, { course: params.get('course'), unit: params.get('unit') })}>← {t.myLessons}</Link><DataState empty={t.notOpen}/></>;
   return <SavedLesson key={`${auth.session!.user.id}:${lessonId}`} saved={query.data} lesson={source} Player={player.data.Player} finishInResult={!!player.data.finishInResult}/>;
