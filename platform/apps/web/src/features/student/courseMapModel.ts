@@ -60,6 +60,8 @@ const codingKnightVersions: ReadonlyMap<string, string> = new Map([
   ['ck-l10', 'ck-ws-2026-11-v1'],
   ['ck-l11', 'ck-ws-2026-11-v1'],
   ['ck-l12', 'ck-ws-2026-11-v1'],
+  // CK8 appended World 1 (Owner 2 Dec 2026): twelve new stage lessons, no old id reused.
+  ...Array.from({ length: 12 }, (_, i) => [`ck8-w1-s${String(i + 1).padStart(2, '0')}`, 'ck8-world1-v1'] as const),
 ]);
 
 // Course content ships with the app build. Only lessons whose content this build carries are

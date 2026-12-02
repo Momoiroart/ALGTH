@@ -23,4 +23,9 @@ describe('CK8 append: legacy Module 3 leaves the catalogue without losing its da
     const lessons = buildLessons([row('ck-l1', 'one', 'ck-l1-2026-11-v2')], [], new Map());
     expect(lessons.map(lesson => lesson.slug)).toEqual(['ck-l1']);
   });
+  it('admits the appended World 1 stages with their new version', () => {
+    const lessons = buildLessons([row('ck8-w1-s01', 'w1-1', 'ck8-world1-v1'), row('ck8-w1-s12', 'w1-12', 'ck8-world1-v1')], [], new Map());
+    expect(lessons.map(lesson => lesson.slug)).toEqual(['ck8-w1-s01', 'ck8-w1-s12']);
+    expect(buildLessons([row('ck8-w1-s01', 'w1-1', 'ck-l1-2026-11-v2')], [], new Map())).toEqual([]);
+  });
 });

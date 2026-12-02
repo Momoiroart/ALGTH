@@ -27,6 +27,7 @@ import { CAVE_VERSION, caveTasks } from './knight/tasks-cave';
 import { caveCopy, type CaveCopy } from './knight/copy-cave';
 import { planCopy, type PlanCopy } from './knight/copy-plan';
 import { PLAN_VERSION, planTasks } from './knight/tasks-plan';
+import { CIRCUIT_WORLD_VERSION, circuitTasks } from './knight/tasks-ck8-world1';
 import { guardianCopy } from './knight/copy-guardians';
 import { GUARDIAN_VERSION, guardianTasks } from './knight/tasks-guardians';
 import { FROST_VERSION, frostTasks } from './knight/tasks-frost';
@@ -161,6 +162,18 @@ const DEFAULT_LESSON = LESSONS['ck-l1']!;
 type Stars = Record<string, number>;
 
 /** The saved draft: stars per finished task. Anything else (an old or empty draft) starts the level fresh. */
+// CK8 appended World 1 (Owner 2 Dec 2026): each stage is its own lesson row, so each slug carries one authored task.
+// The engine, dock and completion contract are the accepted Knight ones; only ids, version and titles are new.
+circuitTasks.forEach((task, index) => {
+  const slug = `ck8-w1-s${String(index + 1).padStart(2, '0')}`;
+  LESSONS[slug] = {
+    slug, version: CIRCUIT_WORLD_VERSION,
+    title: { en: `World 1 · Stage ${index + 1}`, th: `โลกที่ 1 · ด่านที่ ${index + 1}` },
+    story: task.idea, tasks: [task], copy: knightCopy, theme: 'desert',
+    art: { lantern: lanternArt, flag: flagArt, rock: rockArt },
+  };
+});
+
 export function readDraft(code: string, tasks: readonly TaskTask[] = knightTasks): Stars {
   try {
     const value = JSON.parse(code) as { v?: number; stars?: Record<string, unknown> };
