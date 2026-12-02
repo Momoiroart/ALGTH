@@ -139,6 +139,8 @@ describe('the focus ring in the theme’s primary', () => {
       // C3 game zone: the move keys sit on the Midnight Ink dock, where a purple ring would barely show; the ring is the
       // light surface colour there (the keys themselves are the primary).
       'packages/ui/src/gameZone.css: .kit-gamezone-dock .kit-move-key:focus-visible → var(--surface)',
+      // Frost uses a fixed light dock; its dark ink ring remains visible regardless of the learner accent.
+      'apps/web/src/features/student/players/grid.css: .ck .kit-gamezone[data-world=frost] .kit-gamezone-dock .kit-move-key:focus-visible → var(--ink)',
       // BUG-001: goal and disabled-state outlines are semantic borders, not keyboard focus indicators.
       'packages/ui/src/grid.css: .kit-grid-tile[data-kind=flag] → var(--trail-now-edge)',
       'packages/ui/src/grid.css: .kit-program-controls button:disabled → var(--color-input-border)',

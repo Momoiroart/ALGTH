@@ -17,6 +17,10 @@ beforeEach(() => {
   // The strip sits at the top of the scene, the board below it, the dock far below.
   Element.prototype.getBoundingClientRect = function (this: Element) {
     if (this.classList.contains('kit-program')) return rect(0, 0, 400, 100) as DOMRect;
+    if (this.matches('.kit-program-strip li')) {
+      const i = Array.from(this.parentElement!.children).indexOf(this);
+      return rect(20 + i * 100, 20, 100 + i * 100, 80) as DOMRect;
+    }
     if (this.classList.contains('kit-gamezone-scene')) return rect(0, 0, 400, 400) as DOMRect;
     return rect(0, 0, 0, 0) as DOMRect;
   };
@@ -96,6 +100,68 @@ describe.each(['ck-l4', 'ck-l6'])('PlanPlayer %s drag and drop', (slug) => {
 });
 
 describe('PlanPlayer ck-l6 hold and repeat with drag', () => {
+  it('inserts a dropped command before the block at the pointer, once', async () => {
+    const onProgress = await mount('ck-l6');
+    await tapKey(key());
+    await dragKey(key('left'), 24, 50);
+    expect(queueOf(onProgress)).toEqual(['left', 'right']);
+    expect(onProgress).toHaveBeenCalledTimes(2);
+  });
+  it('moves a repeated block earlier with its button, preserves focus, and reloads that order', async () => {
+    const onProgress = await mount('ck-l6');
+    await tapKey(key());
+    await click(host.querySelector<HTMLButtonElement>('[aria-label="More repeats for the next action"]')!);
+    await tapKey(key('left'));
+    const block = host.querySelectorAll('.kit-program-strip li')[1];
+    const earlier = block.querySelector<HTMLButtonElement>('[aria-label="Move block 2 earlier"]');
+    expect(earlier).not.toBeNull();
+    earlier!.focus();
+    await click(earlier!);
+    expect(queueOf(onProgress)).toEqual([{ tap: 'left', times: 2 }, 'right']);
+    expect(host.querySelectorAll('.kit-program-strip li')[0]).toBe(block);
+    expect(document.activeElement).toBe(earlier);
+    expect(block.querySelector('output')?.textContent).toBe('2');
+    expect(host.querySelector('.ck-repeat-edits')).toBeNull();
+    const initialCode = onProgress.mock.lastCall![0].code;
+    await act(async () => root!.render(createElement(player.Player, { key: 'reload', slug: 'ck-l6', locale: 'en', initialCode, onProgress } as never)));
+    expect([...host.querySelectorAll('.kit-program-strip li')].map(li => li.querySelector('output')?.textContent)).toEqual(['2', '1']);
+  });
+  it.each(['mouse', 'touch'])('reorders on a %s drop but never on cancellation', async pointerType => {
+    const onProgress = await mount('ck-l6');
+    await tapKey(key()); await tapKey(key('left'));
+    const handle = host.querySelectorAll('[data-program-drag]')[0];
+    expect(handle).toBeDefined();
+    const drag = (type: string, x: number) => new PointerEvent(type, { bubbles: true, pointerId: 9, pointerType, isPrimary: true, button: 0, clientX: x, clientY: 50 });
+    await fire(handle, drag('pointerdown', 40)); await fire(handle, drag('pointermove', 180));
+    await fire(handle, drag('pointercancel', 180));
+    expect(onProgress).toHaveBeenCalledTimes(2);
+    await fire(handle, drag('pointerdown', 40)); await fire(handle, drag('pointermove', 180));
+    await fire(handle, drag('pointerup', 180));
+    expect(queueOf(onProgress)).toEqual(['left', 'right']);
+    expect(onProgress).toHaveBeenCalledTimes(3);
+  });
+  it('cancels a reorder on Escape even when focus is outside the strip', async () => {
+    const onProgress = await mount('ck-l6');
+    await tapKey(key()); await tapKey(key('left'));
+    key().focus();
+    const handle = host.querySelector('[data-program-drag]')!;
+    await fire(handle, pointer('pointerdown', 40, 50));
+    await fire(handle, pointer('pointermove', 180, 50));
+    await fire(key(), new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true }));
+    await fire(handle, pointer('pointerup', 180, 50));
+    expect(queueOf(onProgress)).toEqual(['right', 'left']);
+    expect(onProgress).toHaveBeenCalledTimes(2);
+  });
+  it('cancels a held touch without saving a repeat', async () => {
+    const onProgress = await mount('ck-l6');
+    const touch = (type: string) => new PointerEvent(type, { bubbles: true, pointerId: 8, pointerType: 'touch', isPrimary: true });
+    await fire(key(), touch('pointerdown'));
+    await act(async () => { vi.advanceTimersByTime(HOLD_TICK_MS * 3); });
+    expect(host.querySelector('.ck-ghost')).not.toBeNull();
+    await fire(key(), touch('pointercancel'));
+    expect(host.querySelector('.ck-ghost')).toBeNull();
+    expect(onProgress).not.toHaveBeenCalled();
+  });
   it('a hold queues N once', async () => {
     const onProgress = await mount('ck-l6');
     const el = key();

@@ -59,27 +59,16 @@
 .ck-stage-wrap[data-drop] .kit-gamezone-scene::after { content: ''; position: absolute; inset: 6px; z-index: 2; border: 3px dashed var(--color-primary); border-radius: var(--radius-stage); pointer-events: none; }
 .ck-stage-wrap[data-drop=over] .kit-gamezone-scene::after { border: 5px solid var(--color-primary); }
 .ck-dock-wrap { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 100%; }
-/* QA 1 Dec: one repeat editor per block used to wrap into new rows, so 5-8 blocks pushed Play and Clear below a phone's
-   first screen. The editors keep one row that scrolls on its own (a visible thin bar), so the dock height never grows. */
-.ck-repeat-edits { display: flex; flex-wrap: nowrap; justify-content: safe center; gap: 8px; width: 100%; max-width: 100%; overflow-x: auto; overscroll-behavior-x: contain; scrollbar-width: thin; scrollbar-color: var(--color-input-border) transparent; padding-bottom: 4px; }
 .ck-repeat-count, .ck-repeat-block { display:inline-flex; flex:none; align-items:center; gap:8px; white-space:nowrap; }
-.ck-repeat-block-action { display:inline-flex; align-items:center; gap:4px; color:var(--surface); font-size:var(--type-small); }
-.ck-repeat-count > span svg, .ck-repeat-block-action svg { width:24px; height:24px; }
-.ck-repeat-count > span { display:inline-flex; color:var(--surface); }
-.ck-dock-wrap .kit-repeat-count output { color:var(--surface); }
-.ck-repeat-icon { display: none; }
-/* QA 1 Dec, measured at 390x844 on Dragon Tower with 5-8 repeat blocks: the dock was 297 px (count 48 + editors 52 +
-   keys 116 + keyboard hint 42), leaving the board 58 px. On a phone width the keyboard hint goes (touch phones hide it
-   already), and once repeat blocks exist the count box sits beside the editors' row as an icon + number; its words stay
-   for screen readers. */
-@media (max-width: 640px) {
-  .ck-keys { display: none; }
-  .ck-dock-wrap:has(> .ck-repeat-edits) { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 8px; row-gap: 6px; }
-  .ck-dock-wrap:has(> .ck-repeat-edits) > .ck-dock-row { grid-column: 1 / -1; }
-  .ck-dock-wrap:has(> .ck-repeat-edits) > .ck-repeat-edits { justify-content: flex-start; }
-  .ck-dock-wrap:has(> .ck-repeat-edits) .ck-repeat-icon { display: inline-flex; }
-  .ck-dock-wrap:has(> .ck-repeat-edits) .ck-repeat-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-}
+.ck-repeat-count > span { display:inline-flex; }
+.ck-repeat-count > span svg { width:24px; height:24px; }
+/* Counts use the containing card or dock ink; the +/- buttons retain their own surface pair. */
+.ck-repeat-count > .kit-repeat-count, .ck-repeat-block > .kit-repeat-count { color:inherit; }
+/* Frost stage 4 exposed the solid navy dock, not a seam in the two snow plates. */
+.ck .kit-gamezone[data-world=frost] .kit-gamezone-dock { background:var(--map-sky); color:var(--ink); border-top-color:var(--map-stone-dark); }
+.ck .kit-gamezone[data-world=frost] .kit-gamezone-dock .kit-move-key:focus-visible { outline-color:var(--ink); }
+.ck .kit-gamezone[data-world=frost] .ck-keys { color:var(--ink); opacity:1; }
+@media (max-width: 640px) { .ck-keys { display: none; } }
 .ck-dock-wrap label:has(> select) { display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; color: var(--surface); font-size: var(--type-small); }
 .ck-dock-wrap select { min-width: 48px; min-height: 48px; padding-inline: 8px; border-radius: var(--radius-control); background: var(--color-surface); color: var(--color-ink); font: inherit; }
 .ck-keys { margin: 0; text-align: center; color: var(--surface); opacity: 0.8; font-size: var(--type-small); line-height: 1.5; }

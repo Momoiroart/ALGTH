@@ -1,7 +1,7 @@
 // Grid game kit (Coding Knight, Owner 20 Nov 11:24): GridBoard (the tiles and the knight on them), MoveDock (the arrow and
 // lightning buttons) and TaskTrail (the level's tasks as a trail of stops). Presentation only: the rules, the words and
 // the pictures come in as props, so the kit holds no lesson data. Tokens only; calm branch in grid.css.
-import { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { isDrag, overTarget } from './dockDrag';
@@ -103,7 +103,17 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, 
   </div></div>;
 }
 
-export interface ProgramStep { id: string; label: string; key: string; icon?: ReactNode }
+export interface ProgramStep { id: string; label: string; key: string; icon?: ReactNode; editor?: ReactNode }
+
+/** Insertion slot in the horizontal program strip; use the visible block midpoints. */
+export function programSlot(strip: Element, point: DragPoint): number {
+  const blocks = [...strip.querySelectorAll('.kit-program-strip > li:not([data-step=empty])')];
+  const slot = blocks.findIndex(block => {
+    const box = block.getBoundingClientRect();
+    return point.x < (box.left + box.right) / 2;
+  });
+  return slot < 0 ? blocks.length : slot;
+}
 export interface ProgramStripProps {
   steps: readonly ProgramStep[];
   active?: number;
@@ -122,6 +132,9 @@ export interface ProgramStripProps {
   /** Said politely to a screen reader (e.g. what a drop just queued); the caller's localized words.
    *  To say the same words twice, the caller sets '' first and the words a moment later (a live region reads changes only). */
   announce?: string;
+  insertion?: number;
+  locked?: boolean;
+  reorder?: { move: (from: number, to: number) => void; earlier: (position: number) => string; later: (position: number) => string };
 }
 export interface ProgramControlsProps { count: number; playing?: boolean; playLabel: string; clearLabel: string; onPlay: () => void; onClear: () => void }
 /** Play / Clear for a queued program; in a lesson they sit in the game area's bottom button panel. */
@@ -132,14 +145,60 @@ export function ProgramControls({ count, playing = false, playLabel, clearLabel,
   </div>;
 }
 /** A visible queued program; execution state is controlled by the lesson player. */
-export function ProgramStrip({ steps, active = -1, failed = -1, playing = false, label, playLabel, clearLabel, onPlay, onClear, onRemove, controls = true, drop, announce }: ProgramStripProps) {
-  return <section className="kit-program" aria-label={label} data-controls={controls ? undefined : 'dock'} data-drop={drop}>
+export function ProgramStrip({ steps, active = -1, failed = -1, playing = false, label, playLabel, clearLabel, onPlay, onClear, onRemove, controls = true, drop, announce, insertion, locked, reorder }: ProgramStripProps) {
+  const strip = useRef<HTMLElement>(null);
+  const press = useRef<{ id: number; from: number; start: DragPoint; handle: HTMLElement } | null>(null);
+  const [slot, setSlot] = useState<number>();
+  const cancel = useCallback(() => {
+    const previous = press.current;
+    press.current = null;
+    if (previous?.handle.hasPointerCapture?.(previous.id)) previous.handle.releasePointerCapture(previous.id);
+    setSlot(undefined);
+  }, []);
+  useEffect(() => { if (playing || locked) cancel(); }, [playing, locked, cancel]);
+  useEffect(() => {
+    if (!reorder) return;
+    const escape = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape' || !press.current) return;
+      event.preventDefault();
+      cancel();
+    };
+    window.addEventListener('keydown', escape);
+    return () => window.removeEventListener('keydown', escape);
+  }, [Boolean(reorder), cancel]);
+  const marker = slot ?? insertion;
+  return <section ref={strip} className="kit-program" aria-label={label} data-controls={controls ? undefined : 'dock'} data-drop={drop}>
     <p className="kit-program-live" aria-live="polite" aria-atomic="true">{announce ?? ''}</p>
     <ol className="kit-program-strip" aria-label={label}>
-      {steps.map((step, index) => <li key={step.id} data-step={failed === index ? 'wrong' : active === index ? 'active' : playing && index < active ? 'done' : 'queued'}>
-        {step.icon && <span className="kit-program-action-icon" aria-hidden="true">{step.icon}</span>}
-        <span>{step.label}</span>
-        {!playing && <button type="button" aria-label={`${clearLabel} ${index + 1}`} onClick={() => onRemove(index)}>×</button>}
+      {steps.map((step, index) => <li key={step.id} data-step={failed === index ? 'wrong' : active === index ? 'active' : playing && index < active ? 'done' : 'queued'} data-editable={reorder && !playing && !locked ? '' : undefined} data-insert={marker === index ? 'before' : index === steps.length - 1 && marker === steps.length ? 'after' : undefined}>
+        {reorder && !playing && !locked && <span data-program-drag aria-hidden="true"
+          onPointerDown={event => {
+            if (!event.isPrimary || event.button !== 0 || press.current) return;
+            press.current = { id: event.pointerId, from: index, start: { x: event.clientX, y: event.clientY }, handle: event.currentTarget };
+            event.currentTarget.setPointerCapture?.(event.pointerId);
+          }} onPointerMove={event => {
+            const p = press.current, point = { x: event.clientX, y: event.clientY };
+            if (!p || p.id !== event.pointerId || !strip.current) return;
+            if (!isDrag(p.start, point) && slot === undefined) return;
+            setSlot(overTarget(point, strip.current) ? programSlot(strip.current, point) : undefined);
+          }} onPointerUp={event => {
+            const p = press.current, point = { x: event.clientX, y: event.clientY };
+            if (!p || p.id !== event.pointerId) return;
+            cancel();
+            if (strip.current && isDrag(p.start, point) && overTarget(point, strip.current)) {
+              const end = programSlot(strip.current, point);
+              reorder.move(p.from, end > p.from ? end - 1 : end);
+            }
+          }} onPointerCancel={event => { if (press.current?.id === event.pointerId) cancel(); }} onLostPointerCapture={event => { if (press.current?.id === event.pointerId) cancel(); }}>⠿</span>}
+        <span className="kit-program-step-label">{step.icon && <span className="kit-program-action-icon" aria-hidden="true">{step.icon}</span>}<span>{step.label}</span></span>
+        {step.editor}
+        {!playing && !locked && <>
+          {reorder && <>
+            <button type="button" aria-label={reorder.earlier(index + 1)} aria-disabled={index === 0} data-program-boundary={index === 0 ? '' : undefined} onClick={event => { if (index > 0) { event.currentTarget.focus(); reorder.move(index, index - 1); } }}>←</button>
+            <button type="button" aria-label={reorder.later(index + 1)} aria-disabled={index === steps.length - 1} data-program-boundary={index === steps.length - 1 ? '' : undefined} onClick={event => { if (index + 1 < steps.length) { event.currentTarget.focus(); reorder.move(index, index + 1); } }}>→</button>
+          </>}
+          <button type="button" aria-label={`${clearLabel} ${index + 1}`} onClick={() => onRemove(index)}>×</button>
+        </>}
       </li>)}
       {steps.length === 0 && <li data-step="empty">{label}</li>}
     </ol>
@@ -154,6 +213,9 @@ export interface MoveDockDrop {
   target: () => Element | null;
   /** A key dropped on the target. Called once per drag. */
   onDrop: (key: MoveKey) => void;
+  /** Optional positioned drop for targets that distinguish insertion slots. */
+  onDropAt?: (key: MoveKey, point: DragPoint) => void;
+  onDragPoint?: (point: DragPoint | null) => void;
   /** A drag started or entered/left the target; null when it ends (dropped or cancelled). */
   onDragChange?: (drag: DockDragState<MoveKey> | null) => void;
 }
@@ -195,8 +257,12 @@ export function MoveDock({ keys, onTap, disabled, show, onHoldStart, onHoldEnd, 
     if (!p) return;
     try { if (p.el.hasPointerCapture?.(p.id)) p.el.releasePointerCapture(p.id); } catch { /* already released */ }
     if (!p.dragging) return;
-    setDrag(null); dropRef.current?.onDragChange?.(null);
-    if (dropAt && overTarget(dropAt, dropRef.current?.target())) dropRef.current?.onDrop(p.key);
+    const target = dropRef.current;
+    setDrag(null); target?.onDragChange?.(null); target?.onDragPoint?.(null);
+    if (dropAt && target && overTarget(dropAt, target.target())) {
+      if (target.onDropAt) target.onDropAt(p.key, dropAt);
+      else target.onDrop(p.key);
+    }
   };
   const finishRef = useRef(finish); finishRef.current = finish;
   // Escape, a disabled dock (a win) or leaving the page cancels a live drag; nothing is queued.
@@ -226,8 +292,9 @@ export function MoveDock({ keys, onTap, disabled, show, onHoldStart, onHoldEnd, 
         }}
         onKeyUp={(event) => { if (event.key === ' ') event.preventDefault(); }}
         onPointerDown={(event) => {
+          if (event.isPrimary === false || (event.pointerType === 'mouse' && event.button !== 0)) return;
           swallowClick.current = false;
-          if (drop && event.isPrimary !== false && (event.pointerType !== 'mouse' || event.button === 0)) {
+          if (drop) {
             press.current = { key: k, id: event.pointerId, start: { x: event.clientX, y: event.clientY }, dragging: false, el: event.currentTarget };
             try { event.currentTarget.setPointerCapture?.(event.pointerId); } catch { /* the pointer is already gone */ }
           }
@@ -244,6 +311,7 @@ export function MoveDock({ keys, onTap, disabled, show, onHoldStart, onHoldEnd, 
           event.preventDefault();
           const over = overTarget(point, dropRef.current?.target());
           if (p.reported !== over) { p.reported = over; dropRef.current?.onDragChange?.({ key: p.key, over }); }
+          dropRef.current?.onDragPoint?.(over ? point : null);
           setDrag({ key: p.key, x: point.x, y: point.y, over });
         }}
         onPointerUp={(event) => {
@@ -252,7 +320,11 @@ export function MoveDock({ keys, onTap, disabled, show, onHoldStart, onHoldEnd, 
           if (p && p.id === event.pointerId) finish();
           endHold(k);
         }}
-        onPointerCancel={() => { finish(); endHold(k); }}
+        onPointerCancel={(event) => {
+          if (press.current && press.current.id !== event.pointerId) return;
+          finish();
+          if (holdLive.current === k) { holdLive.current = null; onHoldCancel?.(k); }
+        }}
         onLostPointerCapture={() => { if (press.current?.dragging) finish(); }}
         onPointerLeave={() => { if (press.current?.dragging) return; endHold(k); }}>{item.icon}{(k === 'light' || k === 'plant' || k === 'torch' || k === 'push' || k === 'sword') && <span className="kit-move-action-word">{item.name}</span>}</button>;
     })}

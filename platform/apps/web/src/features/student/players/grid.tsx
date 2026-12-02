@@ -7,7 +7,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Flame, Hand, Minus, Plus, Repeat, RotateCcw, Sprout, Sword, Zap } from 'lucide-react';
-import { FaceCard, GameZone, GridBoard, MoveDock, MoveDockDropContext, Pong, ProgramControls, ProgramStrip, RepeatCountControl, TaskTrail } from '@algorithmics/ui';
+import { FaceCard, GameZone, GridBoard, MoveDock, MoveDockDropContext, Pong, ProgramControls, ProgramStrip, programSlot, RepeatCountControl, TaskTrail } from '@algorithmics/ui';
 import type { DockDragState, GridCell, MoveKey, SpriteClip, TrailStop } from '@algorithmics/ui';
 import { cue, isCalm, loadMotion } from '@algorithmics/course-sdk';
 import { actionCommitAt, actionHoldFor } from './knight/actionFeel';
@@ -555,7 +555,10 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const task = tasks[index];
   const board = useMemo(() => readBoard(task), [task]);
   const [state, setState] = useState(() => startState(board));
-  const [queue, setQueue] = useState<PlanItem[]>(draft.queue);
+  const nextBlockId = useRef(draft.queue.length);
+  const [blocks, setBlocks] = useState(() => draft.queue.map((item, id) => ({ item, id })));
+  const queue = useMemo(() => blocks.map(block => block.item), [blocks]);
+  const [insertion, setInsertion] = useState<number>();
   const [repeatCount, setRepeatCount] = useState(1);
   // Drag and hold to repeat: a held move key counts up every HOLD_TICK_MS and previews the walk before it is queued.
   const [holding, setHolding] = useState<{ key: MoveKey; count: number } | null>(null);
@@ -616,24 +619,32 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     const code = writePlanDraft({ version: 1, complete, queue: nextQueue, stars: draft.stars });
     onProgress({ code, attempts: count });
   };
-  /** Queues one action (with the chosen repeat count where the lesson has Repeat); returns the new length, or 0 if refused. */
-  const enqueue = useCallback((tap: MoveKey): number => {
-    if (playing || state.won || !PLAN_TAPS.includes(tap as PlanTap)) return 0;
-    if (!board.keys.includes(tap as PlanTap)) return 0;
+  const editBlocks = (next: typeof blocks) => {
+    setBlocks(next); setFailed(-1); setActive(-1);
+    persist(draft.complete, next.map(block => block.item), attempts);
+  };
+  /** Queue one action at the drop slot, or at the end for tap/keyboard. Returns its one-based position. */
+  const enqueue = (tap: MoveKey, at = blocks.length): number => {
+    if (playing || state.won || !PLAN_TAPS.includes(tap as PlanTap) || !board.keys.includes(tap as PlanTap)) return 0;
     const action = tap as PlanTap;
-    const next: PlanItem[] = [...queue, supportsRepeat && repeatCount > 1 ? { tap: action, times: repeatCount } : action];
-    setQueue(next); persist(draft.complete, next, attempts);
-    return next.length;
-  }, [playing, state.won, queue, draft.complete, attempts, board, repeatCount, supportsRepeat]);
+    const item = supportsRepeat && repeatCount > 1 ? { tap: action, times: repeatCount } : action;
+    editBlocks([...blocks.slice(0, at), { id: nextBlockId.current++, item }, ...blocks.slice(at)]);
+    return at + 1;
+  };
   const stopHold = useCallback(() => { clearInterval(holdTimer.current); holdTimer.current = undefined; setHolding(null); }, []);
   /** Drag a dock key into the program strip (an extra to the buttons, WCAG 2.5.7): a drop queues once, said politely. */
   const [dragging, setDragging] = useState<DockDragState<MoveKey> | null>(null);
   const [dropSaid, setDropSaid] = useState('');
   const dropSayTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => () => clearTimeout(dropSayTimer.current), []);
-  const dropOnStrip = (key: MoveKey) => {
+  const stripTarget = () => stageRef.current?.querySelector('.kit-program') ?? null;
+  const slotAt = (point: import('@algorithmics/ui').DragPoint) => {
+    const strip = stripTarget();
+    return strip ? programSlot(strip, point) : blocks.length;
+  };
+  const dropOnStrip = (key: MoveKey, point?: import('@algorithmics/ui').DragPoint) => {
     const times = supportsRepeat && repeatCount > 1 ? repeatCount : 1;
-    const length = enqueue(key);
+    const length = enqueue(key, point ? slotAt(point) : undefined);
     if (!length) return;
     // Empty the live text, then say it a moment later: the same words after the same drop are a new change, so they are read again.
     const words = t.dropped(dockKeys[key]?.name ?? key, times, length);
@@ -649,13 +660,12 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       setHolding({ key, count }); if (count > 1) cue('step');
     }, HOLD_TICK_MS);
   }, [supportsRepeat, playing, state.won, board]);
-  const holdEnd = useCallback(() => {
+  const holdEnd = () => {
     const held = holding; stopHold();
-    if (!held || held.count < 2) return;
+    if (!held || held.count < 2 || playing || state.won) return;
     holdCommitted.current = true;
-    const next: PlanItem[] = [...queue, { tap: held.key as PlanTap, times: held.count }];
-    setQueue(next); persist(draft.complete, next, attempts);
-  }, [holding, stopHold, queue, draft.complete, attempts]);
+    editBlocks([...blocks, { id: nextBlockId.current++, item: { tap: held.key as PlanTap, times: held.count } }]);
+  };
   useEffect(() => stopHold, [stopHold]);
   const shortcut = board.keys.includes('sword') ? 'sword' : board.keys.includes('push') ? 'push' : board.keys.includes('torch') ? 'torch' : undefined;
   useEffect(() => {
@@ -676,16 +686,21 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     return () => window.removeEventListener('keydown', onKey);
   }, [enqueue, shortcut]);
   const remove = (at: number) => {
-    if (playing) return;
-    const next = queue.filter((_, i) => i !== at);
-    setQueue(next); persist(draft.complete, next, attempts);
+    if (playing || state.won) return;
+    editBlocks(blocks.filter((_, i) => i !== at));
+  };
+  const moveBlock = (from: number, to: number) => {
+    if (playing || state.won || from === to || !blocks[from] || !blocks[to]) return;
+    const next = [...blocks];
+    next.splice(to, 0, next.splice(from, 1)[0]!);
+    editBlocks(next);
   };
   const clear = () => {
     if (playing) return;
-    setQueue([]); setFailed(-1); setActive(-1); setLine(startLine); persist(draft.complete, [], attempts);
+    setBlocks([]); setFailed(-1); setActive(-1); setLine(startLine); persist(draft.complete, [], attempts);
   };
   const resetStage = () => {
-    clearTimeout(playTimer.current); setPlaying(false); setQueue([]); setFailed(-1); setActive(-1); setState(startState(board)); setClip('idle'); setLine(startLine); persist(draft.complete, [], attempts);
+    clearTimeout(playTimer.current); setPlaying(false); setBlocks([]); setFailed(-1); setActive(-1); setState(startState(board)); setClip('idle'); setLine(startLine); persist(draft.complete, [], attempts);
   };
   const play = () => {
     if (!queue.length || playing) return;
@@ -708,7 +723,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
         const saved: PlanDraft = { version: 1, complete: completed, queue: [], stars };
         const code = writePlanDraft(saved);
         setDraft(saved);
-        setQueue([]); setLine(t.say.won(starsFor(current.taps, task.fewest), current.taps, task.fewest));
+        setBlocks([]); setLine(t.say.won(starsFor(current.taps, task.fewest), current.taps, task.fewest));
         setClever(queue.some(item => typeof item !== 'string' && item.times >= 2));
         cue('win'); feel('win');
         onProgress({ code, attempts: count });
@@ -770,7 +785,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const winCard = state.won || readyToFinish ? <div className="ck-after" role="group" aria-label={readyToFinish ? t.finish : t.nextTask}>
     {state.won && <WinCelebration stars={starsFor(state.taps, task.fewest)} locale={locale} />}
     {clever && <p className="ck-clever" role="status">{locale === 'th' ? 'ลูปกระชับเยี่ยม!' : 'Clever loop!'}</p>}
-    {!last && <button type="button" className="ck-btn ck-btn-big" data-main="" ref={mainAfter} onClick={() => { const nextIndex = index + 1; const next = tasks[nextIndex]; setIndex(nextIndex); setState(startState(readBoard(next))); setQueue([]); setFailed(-1); setActive(-1); setLine(startLine); setClip('idle'); }}>{t.nextTask}</button>}
+    {!last && <button type="button" className="ck-btn ck-btn-big" data-main="" ref={mainAfter} onClick={() => { const nextIndex = index + 1; const next = tasks[nextIndex]; setIndex(nextIndex); setState(startState(readBoard(next))); setBlocks([]); setFailed(-1); setActive(-1); setLine(startLine); setClip('idle'); }}>{t.nextTask}</button>}
     {last && saving !== 'done' && <button type="button" className="ck-btn ck-btn-big" data-main="" ref={mainAfter} disabled={saving === 'busy'} onClick={() => void finish()}>{saving === 'busy' ? t.say.saving : t.finish}</button>}
     {last && saving === 'failed' && <p role="status">{t.say.saveFailed}</p>}
     <button type="button" className="ck-btn" disabled={saving === 'busy'} onClick={resetStage}>{t.replay}</button>
@@ -780,23 +795,21 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   return <section className="ck" lang={locale}>
     <header className="ck-head" data-module={cfg.theme}><p className="ck-level">{supportsRepeat ? cfg.title[locale].split(' · ').slice(1).join(' · ') : t.level}</p><p className="ck-story">{cfg.story[locale]}</p><TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)} overflowHint={t.overflowHint} previousLabel={t.trailPrevious} nextLabel={t.trailNext} onPick={() => undefined} /><p className="ck-task-line" aria-hidden="true">{task.idea[locale]}</p></header>
     <div className="ck-main"><div ref={stageRef} className="ck-stage-wrap" data-feel={feelTier}>
-      <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} header={<ProgramStrip label={t.program} steps={queue.map((item, i) => {
-        const key = typeof item === 'string' ? item : item.tap;
-        const action = key === 'torch' ? (locale === 'th' ? 'คบเพลิง' : 'Torch') : t.keys[key] ?? key;
-        return { id: `${i}-${key}`, key, icon: dockKeys[key]?.icon, label: typeof item === 'string' ? action : `${locale === 'th' ? 'ทำซ้ำ' : 'Repeat'} ${item.times} × ${action}` };
-      })} active={active} failed={failed} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} onRemove={remove} controls={false}
-        drop={dragging ? (dragging.over ? 'over' : 'ready') : undefined} announce={dropSaid} />} dock={<div className="ck-dock-wrap">{supportsRepeat && <div className="ck-repeat-count"><span aria-hidden="true">{icon(Repeat)}</span><RepeatCountControl decreaseIcon={fewerIcon} increaseIcon={moreIcon} value={repeatCount} disabled={playing || state.won} onChange={setRepeatCount} label={locale === 'th' ? 'จำนวนครั้งของคำสั่งถัดไป' : 'Repeat count for the next action'} decreaseLabel={locale === 'th' ? 'ลดจำนวนครั้งของคำสั่งถัดไป' : 'Fewer repeats for the next action'} increaseLabel={locale === 'th' ? 'เพิ่มจำนวนครั้งของคำสั่งถัดไป' : 'More repeats for the next action'}/></div>}{supportsRepeat && queue.length > 0 && <div className="ck-repeat-edits">{queue.map((item, index) => {
+      <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} header={<ProgramStrip label={t.program} steps={blocks.map(({ id, item }, index) => {
         const actionKey = typeof item === 'string' ? item : item.tap;
         const actionName = dockKeys[actionKey]?.name ?? actionKey;
         const context = locale === 'th' ? `คำสั่ง ${index + 1} ${actionName}` : `Block ${index + 1}: ${actionName}`;
-        return <div className="ck-repeat-block" key={`${index}-${actionKey}`}><span className="ck-repeat-block-action"><span aria-hidden="true">{dockKeys[actionKey]?.icon}</span>{index + 1}. {actionName}</span><RepeatCountControl decreaseIcon={fewerIcon} increaseIcon={moreIcon} value={typeof item === 'string' ? 1 : item.times} disabled={playing || state.won} label={context} decreaseLabel={locale === 'th' ? `ลดจำนวนครั้ง ${context}` : `Fewer repeats, ${context}`} increaseLabel={locale === 'th' ? `เพิ่มจำนวนครั้ง ${context}` : `More repeats, ${context}`} onChange={times => {
+        const editor = supportsRepeat && <div className="ck-repeat-block"><RepeatCountControl decreaseIcon={fewerIcon} increaseIcon={moreIcon} value={typeof item === 'string' ? 1 : item.times} disabled={playing || state.won} label={context} decreaseLabel={locale === 'th' ? `ลดจำนวนครั้ง ${context}` : `Fewer repeats, ${context}`} increaseLabel={locale === 'th' ? `เพิ่มจำนวนครั้ง ${context}` : `More repeats, ${context}`} onChange={times => {
           if (playing || state.won) return;
-          const next = queue.map((entry, i) => i === index ? (times === 1 ? actionKey : { tap: actionKey, times }) : entry);
-          setQueue(next); setFailed(-1); persist(draft.complete, next, attempts);
+          editBlocks(blocks.map(block => block.id === id ? { ...block, item: times === 1 ? actionKey : { tap: actionKey, times } } : block));
         }}/></div>;
-      })}</div>}<div className="ck-dock-row"><MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing || state.won}
+        return { id: String(id), key: actionKey, icon: dockKeys[actionKey]?.icon, label: actionName, editor };
+      })} active={active} failed={failed} playing={playing} locked={state.won} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} onRemove={remove} controls={false}
+        reorder={{ move: moveBlock, earlier: position => locale === 'th' ? `เลื่อนคำสั่ง ${position} ไปก่อนหน้า` : `Move block ${position} earlier`, later: position => locale === 'th' ? `เลื่อนคำสั่ง ${position} ไปถัดไป` : `Move block ${position} later` }}
+        insertion={insertion} drop={dragging ? (dragging.over ? 'over' : 'ready') : undefined} announce={dropSaid} />}
+        dock={<div className="ck-dock-wrap">{supportsRepeat && <div className="ck-repeat-count"><span aria-hidden="true">{icon(Repeat)}</span><RepeatCountControl decreaseIcon={fewerIcon} increaseIcon={moreIcon} value={repeatCount} disabled={playing || state.won} onChange={setRepeatCount} label={locale === 'th' ? 'จำนวนครั้งของคำสั่งถัดไป' : 'Repeat count for the next action'} decreaseLabel={locale === 'th' ? 'ลดจำนวนครั้งของคำสั่งถัดไป' : 'Fewer repeats for the next action'} increaseLabel={locale === 'th' ? 'เพิ่มจำนวนครั้งของคำสั่งถัดไป' : 'More repeats for the next action'}/></div>}<div className="ck-dock-row"><MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing || state.won}
           onHoldStart={supportsRepeat ? holdStart : undefined} onHoldEnd={supportsRepeat ? holdEnd : undefined} onHoldCancel={supportsRepeat ? stopHold : undefined}
-          drop={{ target: () => stageRef.current?.querySelector('.kit-program') ?? null, onDrop: dropOnStrip, onDragChange: setDragging }} holdCommitted={() => { const committed = holdCommitted.current; holdCommitted.current = false; return committed; }} /><ProgramControls count={queue.length} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} /></div><p className="ck-keys">{t.keysHint(shortcut ? dockKeys[shortcut]?.name : undefined)}</p></div>} motion={motion} overlay={winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
+          drop={{ target: stripTarget, onDrop: dropOnStrip, onDropAt: dropOnStrip, onDragChange: setDragging, onDragPoint: point => setInsertion(point ? slotAt(point) : undefined) }} holdCommitted={() => { const committed = holdCommitted.current; holdCommitted.current = false; return committed; }} /><ProgramControls count={queue.length} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} /></div><p className="ck-keys">{t.keysHint(shortcut ? dockKeys[shortcut]?.name : undefined)}</p></div>} motion={motion} overlay={winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
         <GridBoard cells={cells} at={state.at} art={cfg.art} label={t.board} reading={t.reading(state.at.y + 1, state.at.x + 1)} knight={<Pong sprite={kitSprite} clip={clip} face={facing} />}
           marks={ghost.map((cell, i) => <span key={`${cell.x},${cell.y}`} className="ck-ghost" data-ghost={i === ghost.length - 1 ? 'end' : 'step'} style={{ '--gx': cell.x + 1, '--gy': cell.y + 1 } as CSSProperties}>{i === ghost.length - 1 ? `×${holding?.count}` : ''}</span>)} />
       </GameZone>

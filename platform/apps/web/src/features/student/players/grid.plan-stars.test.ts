@@ -21,7 +21,7 @@ it('faces Pong: idle at rest, oops on blocked run, then happy on win', async () 
     await act(async () => host.querySelector<HTMLButtonElement>('.kit-program-play')!.click());
     expect(src()).toContain('pong-face-oops');
     // Rebuild the queue with the winning program and run it: look → happy.
-    await act(async () => host.querySelector<HTMLButtonElement>('.kit-program-strip li button')!.click());
+    await act(async () => host.querySelector<HTMLButtonElement>('.kit-program-strip li > button:last-child')!.click());
     for (let i = 0; i < 3; i++) await act(async () => host.querySelector<HTMLButtonElement>('.kit-move-key[data-key="right"]')!.click());
     const play = async () => { await act(async () => host.querySelector<HTMLButtonElement>('.kit-program-play')!.click()); };
     await play();
@@ -62,11 +62,12 @@ it('edits a Repeat block in place and runs it as one program item', async () => 
     await act(async () => root.render(createElement(player.Player, { slug: 'ck-l6', locale: 'en', initialCode, onProgress } as never)));
     const increase = () => host.querySelector<HTMLButtonElement>('.ck-repeat-block .kit-repeat-count button:last-child');
     expect(increase()).not.toBeNull();
-    expect(host.textContent).toContain('Repeat 2 ×');
+    const count = () => host.querySelector('.kit-program-strip li output')?.textContent;
+    expect(count()).toBe('2');
     for (let i = 0; i < 3; i++) await act(async () => increase()!.click());
-    expect(host.textContent).toContain('Repeat 5 ×');
+    expect(count()).toBe('5');
     await act(async () => increase()!.click());
-    expect(host.textContent).toContain('Repeat 6 ×');
+    expect(count()).toBe('6');
     expect(JSON.parse(onProgress.mock.calls.at(-1)?.[0]?.code ?? '{}').queue).toEqual([{ tap: 'right', times: 6 }]);
     await act(async () => host.querySelector<HTMLButtonElement>('.kit-program-play')!.click());
     await act(async () => { vi.advanceTimersByTime(6000); });
