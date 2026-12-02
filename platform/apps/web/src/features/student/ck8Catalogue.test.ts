@@ -1,0 +1,22 @@
+import { describe, expect, it } from 'vitest';
+import { CATALOGUE_HIDDEN_KNIGHT_SLUGS, buildLessons, isPlayable, type MapRow } from './courseMapModel';
+
+const row = (slug: string, id: string, version: string): MapRow => ({
+  id, slug, title: { en: slug, th: slug }, course_id: 'c-knight', course_slug: 'coding-knight',
+  module_id: 'm3', sort_order: 1, content_version: version, class_id: 'cls', access_state: 'open',
+});
+
+describe('CK8 append: legacy Module 3 leaves the catalogue without losing its data', () => {
+  const rows = ['ck-l9', 'ck-l10', 'ck-l11', 'ck-l12'].map((slug, i) => row(slug, `legacy-${i}`, 'ck-ws-2026-11-v1'));
+  it('keeps the four legacy ids playable by direct link', () => {
+    for (const item of rows) expect(isPlayable(item), item.slug).toBe(true);
+    expect([...CATALOGUE_HIDDEN_KNIGHT_SLUGS].sort()).toEqual(['ck-l10', 'ck-l11', 'ck-l12', 'ck-l9']);
+  });
+  it('hides them from the course catalogue', () => {
+    expect(buildLessons(rows, [], new Map())).toEqual([]);
+  });
+  it('leaves an accepted Module 1 lesson visible', () => {
+    const lessons = buildLessons([row('ck-l1', 'one', 'ck-l1-2026-11-v2')], [], new Map());
+    expect(lessons.map(lesson => lesson.slug)).toEqual(['ck-l1']);
+  });
+});
