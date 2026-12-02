@@ -3,6 +3,7 @@
   --paper: #fbf8f3;
   --surface: #ffffff;
   --ink: #1b2440;
+  --lantern-amethyst: #663bc4;
   /* The lantern's night (Part 2 fix pass 11): the Lite lobby stage around the night lantern art, the same in both themes. */
   --stage-night: color-mix(in srgb, var(--ink) 92%, var(--island-meadow));
   --ink-muted: #5b6275;

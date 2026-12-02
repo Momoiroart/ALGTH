@@ -31,7 +31,8 @@ const SCENE_TOKENS = {
 /** Missing CSS is a scene failure: keep the functional 2D map rather than invent a replacement palette. */
 export function sceneInk(host: Element, token: string): string {
   const value = getComputedStyle(host).getPropertyValue(token).trim();
-  if (!/^#[0-9a-f]{6}$/i.test(value)) throw new Error(`Missing map colour token: ${token}`);
+  // Production CSS can minify opaque colours such as #ffffff to #fff. Three accepts both forms.
+  if (!/^#(?:[0-9a-f]{3}|[0-9a-f]{6})$/i.test(value)) throw new Error(`Missing map colour token: ${token}`);
   return value;
 }
 /** Geographic art and native links share projected anchors; canvas never owns access or hit targets. */

@@ -53,6 +53,17 @@ it('reads the shared map palette and rejects missing CSS before allocating a ren
   expect(host.appendChild).not.toHaveBeenCalled();
   expect(mocks.load).not.toHaveBeenCalled();
 });
+it('mounts when minified CSS shortens the surface token to #fff', async () => {
+  vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: (token: string) => token === '--surface' ? ' #fff ' : mapTokens.get(token) ?? '' }));
+  expect(sceneInk(host, '--surface')).toBe('#fff');
+  const chart = mountChart(host, 'wun', initial, mocks.ready, mocks.fail);
+  try { await load(); expect(host.appendChild).toHaveBeenCalled(); expect(mocks.fail).not.toHaveBeenCalled(); }
+  finally { chart.dispose(); }
+});
+it.each(['#ff', '#ffff', '#ffffffff', '#ggg', 'red'])('rejects unsupported map colour %s', value => {
+  vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: () => value }));
+  expect(() => sceneInk(host, '--surface')).toThrow('Missing map colour token');
+});
 it('retains all module positions, the real current marker and a valid initial camera without WebGL', async () => {
   const scene = mountChart(host, 'wun', initial, mocks.ready, mocks.fail); await load();
   expect(canvas.dataset.units).toBe('u1 u2 u3 u4'); expect(canvas.dataset.currentUnit).toBe('u2');

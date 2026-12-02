@@ -224,7 +224,15 @@ describe('the focus ring in the theme’s primary', () => {
     expect([[...ends.light], [...ends.dark]]).toEqual([['#fff4d6'], ['#3a2f14']]);
     expect([[...shades.light], [...shades.dark]]).toEqual([['#1b2440@0.16'], ['#1b2440@0.16']]);
     // Exact decorative board gradients; these do not serve as text backdrops.
+    // Circuit art sits behind the board; bridge stripes are inside a non-interactive tile marker.
     expect(unknown.sort()).toEqual([
+      'apps/web/src/features/student/players/grid.css: .ck-circuit-backdrop var(--circuit-base)',
+      'apps/web/src/features/student/players/grid.css: .ck-circuit-backdrop var(--circuit-base)',
+      'apps/web/src/features/student/players/grid.css: .ck-circuit-backdrop var(--circuit-tile)',
+      'apps/web/src/features/student/players/grid.css: .ck-circuit-backdrop span var(--circuit-trace)',
+      'apps/web/src/features/student/players/grid.css: .ck-circuit-marker[data-piece=bridge] var(--circuit-base)',
+      'apps/web/src/features/student/players/grid.css: .ck-circuit-marker[data-piece=bridge] var(--circuit-powered)',
+      'apps/web/src/features/student/players/grid.css: .ck-circuit-marker[data-piece=bridge] var(--circuit-powered)',
       'packages/ui/src/gameZone.css: .kit-gamezone[data-world=desert][data-bloom]::after color-mix(in oklab, var(--island-garden) 35%, transparent)',
       'packages/ui/src/grid.css: .kit-grid-bridge-support var(--map-stone-open)',
       'packages/ui/src/grid.css: .kit-grid-bridge-support var(--map-stone-dark)',
