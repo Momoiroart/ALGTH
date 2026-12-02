@@ -1,4 +1,7 @@
 import type { StudentCopy } from '../../../i18n/student.en';
+import circuitCover from '../chart/assets/ck8-circuit/ck8-world1-cover.webp';
+import circuitBanner from '../chart/assets/ck8-circuit/ck8-world1-banner.webp';
+export { circuitCover, circuitBanner };
 import type { IslandLook } from '../chart/islandLooks';
 import { learningScene, moduleScene, type LearningScene } from '../chart/learningScenes';
 import { desertCoursePlace, isDesertCourse } from '../chart/desertPlaces';
@@ -21,6 +24,7 @@ export function knightWorld(moduleId: string, slugs: readonly string[] = []): Kn
     ?? (slugs.length ? KNIGHT_WORLD_REGISTRY.find(world => slugs.every(slug => world.lessons.includes(slug))) : undefined);
 }
 export function knightWorldTitle(moduleId: string, slugs: readonly string[], t: StudentCopy): string | undefined {
+  if (slugs.some(slug => slug.startsWith('ck8-w1-'))) return t.circuitWorldTitle;
   const world = knightWorld(moduleId, slugs);
   return world ? t.knightWorldTitles[world.narrativeKey] : undefined;
 }
@@ -47,6 +51,7 @@ export function moduleStoryKey(moduleId: string, slugs: string[]) {
   return scene === 'meadow' ? 'module-posn-loops' : scene === 'garden' ? 'module-posn-nested' : scene === 'train' ? 'module-posn-arrays' : undefined;
 }
 export const moduleStoryArt = (moduleId: string, slugs: string[]) => {
+  if (slugs.some(slug => slug.startsWith('ck8-w1-'))) return circuitBanner;
   const key = moduleStoryKey(moduleId, slugs);
   if (key === 'module-knight-1') return illustration('module-knight-1-clean') ?? illustration(key);
   return key ? illustration(key) : undefined;

@@ -8,6 +8,7 @@ import { desertPlace, isDesertCourse } from './desertPlaces';
 import type { ChartView } from './model';
 import type { ChartScene } from './scene';
 import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
+import { CircuitIslandPreview } from './CircuitIslandPreview';
 import './chart.css';
 
 /** Which island the lobby stage shows (Owner, 1 Dec: live 3D islands, not a small still). Coding Knight now has its own
@@ -32,7 +33,8 @@ export function ModuleIslandScene({ lessons, art, title, t, activeSlug, posterOn
   const lobbyLook = lobbyIslandFallback(lessons.map(lesson => lesson.slug), activeSlug);
   const knightStill = lobbyLook.posterOnly && !!art;
   const hkico = lessons.some(lesson => isDesertCourse(lesson.slug));
-  const fallback = posterOnly || knightStill || prefs.lite || prefs.reducedMotion || failed;
+  const circuit = (activeSlug ?? lessons[0]?.slug ?? '').startsWith('ck8-w1-');
+  const fallback = circuit || posterOnly || knightStill || prefs.lite || prefs.reducedMotion || failed;
   const view = useMemo<ChartView>(() => {
     const id = lessons[0]?.moduleId ?? '';
     const done = lessons.filter(lesson => lesson.state === 'completed' || lesson.state === 'mastered').length;
@@ -60,6 +62,7 @@ export function ModuleIslandScene({ lessons, art, title, t, activeSlug, posterOn
   useEffect(() => { runtime.current?.setPaused(paused); }, [paused, ready]);
   // A Knight still is drawn whole (Part 2 fix 1): the square picture sits on a soft, blurred copy of itself, so the
   // stage's other width reads as the same night and no edge of the lantern is cut away.
+  if ((activeSlug ?? lessons[0]?.slug ?? '').startsWith('ck8-w1-')) return <CircuitIslandPreview title={title} t={t} overlay={overlay}/>;
   return <div className="module-story-world" data-mode={fallback ? 'fallback' : '3d'} data-ready={ready} data-paused={paused || undefined} data-still={knightStill ? 'knight' : posterOnly && art ? 'place' : undefined} role="group" aria-label={title}>
     {!fallback && <div ref={host} className="module-story-canvas" aria-hidden="true" {...drag}/>}
     {(!ready || fallback) && <div className="module-story-illustration" aria-hidden="true">

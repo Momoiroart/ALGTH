@@ -1,0 +1,20 @@
+{
+  "pack": "CK8 Circuit Isle",
+  "date": "2026-12-02",
+  "author": "ALGTH-Engineer; integrated by Relief",
+  "source": "Original project-authored geometry, textures, composition and local Three.js renders",
+  "license": "Original project work; no third-party assets or generated provider assets",
+  "assets": [
+    { "file": "circuit-power-node.glb", "source": "engineer-circuit-props/circuit-geometry.mjs createCircuitPowerNode" },
+    { "file": "circuit-trace-bridge.glb", "source": "engineer-circuit-props/circuit-geometry.mjs createCircuitTraceBridge" },
+    { "file": "circuit-state.mjs", "source": "engineer-circuit-props/circuit-state.mjs" },
+    { "file": "island-composition.mjs", "source": "engineer-circuit-cover/island-composition.mjs" },
+    { "file": "ck8-world1-cover.webp", "source": "engineer-circuit-cover/cover-scene.mjs; 1200x900" },
+    { "file": "ck8-world1-banner.webp", "source": "engineer-circuit-cover/cover-scene.mjs; 1680x720" }
+  ],
+  "sourceEvidence": "C:/Users/wee__/OpenBot/Shared/ProjectControlHub/projects/prototype1/evidence/ck8-append-20261202/",
+  "externalUploads": false,
+  "tripoCredits": 0,
+  "meshyCredits": 0,
+  "monetaryCharge": 0
+}

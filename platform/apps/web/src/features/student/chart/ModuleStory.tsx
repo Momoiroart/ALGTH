@@ -12,7 +12,7 @@ export function ModuleStory({ lessons, classId, locale, t, kind }: {
 }) {
   const moduleId = lessons[0]?.moduleId ?? '';
   const slugs = lessons.map(lesson => lesson.slug);
-  const copy = t.moduleStories[moduleNarrativeKey(moduleId, slugs)];
+  const copy = slugs.some(slug => slug.startsWith('ck8-w1-')) ? t.circuitStory : t.moduleStories[moduleNarrativeKey(moduleId, slugs)];
   const art = moduleStoryArt(moduleId, slugs);
   const progress = getCompanionProgress({ moduleId, lessons });
   const next = nextLesson(lessons);
