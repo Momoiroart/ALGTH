@@ -28,6 +28,7 @@ import { caveCopy, type CaveCopy } from './knight/copy-cave';
 import { planCopy, type PlanCopy } from './knight/copy-plan';
 import { PLAN_VERSION, planTasks } from './knight/tasks-plan';
 import { CIRCUIT_WORLD_VERSION, circuitTasks } from './knight/tasks-ck8-world1';
+import { circuitStageCopy } from './knight/copy-ck8-world1';
 import { guardianCopy } from './knight/copy-guardians';
 import { GUARDIAN_VERSION, guardianTasks } from './knight/tasks-guardians';
 import { FROST_VERSION, frostTasks } from './knight/tasks-frost';
@@ -169,7 +170,7 @@ circuitTasks.forEach((task, index) => {
   LESSONS[slug] = {
     slug, version: CIRCUIT_WORLD_VERSION,
     title: { en: `World 1 · Stage ${index + 1}`, th: `โลกที่ 1 · ด่านที่ ${index + 1}` },
-    story: task.idea, tasks: [task], copy: knightCopy, theme: 'desert',
+    story: task.idea, tasks: [task], copy: circuitStageCopy(index + 1), theme: 'desert',
     art: { lantern: lanternArt, flag: flagArt, rock: rockArt },
   };
 });
