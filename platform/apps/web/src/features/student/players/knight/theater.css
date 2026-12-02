@@ -1,13 +1,28 @@
-.theater-floor { position:relative; width:100%; height:100%; min-height:160px; border-bottom:12px solid var(--island-train); }
+.theater-floor { position:relative; width:100%; height:100%; min-height:200px; border-bottom:12px solid var(--island-train); }
+.theater-backdrop { position:absolute; inset:0; display:flex; justify-content:space-between; background:var(--color-tag); border-bottom:24px solid var(--island-train); }
+.theater-backdrop > span { width:8%; height:100%; background:var(--color-primary); border-inline:6px solid var(--color-primary-soft); border-radius:0 0 var(--radius-stage) var(--radius-stage); }
+.theater-scene-preview { position:absolute; right:8%; top:12px; width:clamp(88px,24%,180px); margin:0; padding:6px; background:var(--color-surface); border:1px solid var(--color-border); border-radius:var(--radius-card); }
+.theater-scene-preview img { display:block; width:100%; aspect-ratio:1; object-fit:contain; border-radius:var(--radius-control); }
+.theater-scene-preview figcaption { font-size:var(--type-small); line-height:1.6; color:var(--color-ink); }
+.theater-finished { position:relative; isolation:isolate; padding:12px; background:var(--color-surface); border-radius:var(--radius-card); }
+.theater .kit-program-strip li:has([data-category=movement]) { background:var(--map-sea); color:var(--color-ink); }
+.theater .kit-program-strip li:has([data-category=looks]) { background:var(--color-primary-soft); color:var(--color-ink); }
+.theater .kit-program-strip li:has([data-category=control]) { background:var(--color-look-bg); color:var(--color-ink); }
+.theater .kit-program-strip li:has([data-category=start]) { background:var(--map-lamp); color:var(--color-on-tag); }
 /* Stage change: a short banner over the stage, gone in 0.45 s (at once in calm). */
 .theater-banner { position:absolute; z-index:3; top:12px; left:50%; translate:-50% 0; margin:0; padding:6px 18px; border-radius:var(--radius-chip); background:var(--color-ink); color:var(--color-surface); font-weight:800; line-height:1.5; pointer-events:none; animation:ck-banner-in 450ms var(--ease-out) both; }
 @keyframes ck-banner-in { from { opacity:0; translate:-50% -8px; } to { opacity:1; translate:-50% 0; } }
 @media(prefers-reduced-motion:reduce) { .theater-banner { animation:none; } }
 :root[data-motion=calm] .theater-banner, html[data-lite] .theater-banner { animation:none; }
-.theater-actor { position:absolute; bottom:18%; left:42%; width:70px; transform:translate(calc(var(--actor-x) * 52px), var(--actor-hop)) scale(var(--actor-scale)); transform-origin:50% 100%; transition:transform 350ms ease-out; }
+.theater-actor { position:absolute; bottom:18%; left:42%; width:clamp(80px,14%,128px); transform:translate(calc(var(--actor-x) * 52px), var(--actor-hop)) scale(var(--actor-scale)); transform-origin:50% 100%; transition:transform 350ms ease-out; }
 .theater-actor .kit-game-pong { width:100%; }
 .theater-wings { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
-.theater-wings span { padding:8px; border:2px dashed var(--color-input-border); background:var(--color-surface); color:var(--color-ink); text-align:center; }
+.theater-wings span { min-height:64px; padding:12px 8px; border:2px solid var(--color-input-border); border-radius:var(--radius-control); background:var(--theater-block-bg, var(--color-surface)); color:var(--theater-block-ink, var(--color-ink)); text-align:center; font-weight:800; line-height:1.6; }
+.theater [data-category=movement] { --theater-block-bg:var(--map-sea); --theater-block-ink:var(--color-ink); }
+.theater [data-category=looks] { --theater-block-bg:var(--color-primary-soft); --theater-block-ink:var(--color-ink); }
+.theater [data-category=control] { --theater-block-bg:var(--color-look-bg); --theater-block-ink:var(--color-ink); }
+.theater [data-category=start] { --theater-block-bg:var(--map-lamp); --theater-block-ink:var(--color-on-tag); }
+.theater .theater-palette button[data-category] { background:var(--theater-block-bg); color:var(--theater-block-ink); font-weight:800; line-height:1.6; border-radius:var(--radius-control) var(--radius-control) var(--radius-control) 4px; }
 .theater-wings span[data-selected] { border-style:solid; }
 .theater-beats { position:absolute; bottom:0; display:flex; gap:8px; padding:4px; margin:0; list-style:none; }
 .theater-beats li { padding:4px 8px; background:var(--color-surface); color:var(--color-ink); border:1px solid var(--color-border); }
@@ -20,6 +35,11 @@
 .theater .kit-repeat-count output { color:var(--surface); }
 .theater-state { color:var(--color-ink); margin:8px 0 0; font:700 var(--type-body)/1.6 var(--font-body); }
 .theater-state:empty { margin:0; }
+.theater-drop-hint { margin:0; padding:4px 8px; color:var(--color-ink); line-height:1.6; }
+.theater-drag-layer { pointer-events:none; }
+.theater-drag-tile { position:fixed; z-index:1000; display:flex; align-items:center; gap:8px; padding:12px; border:2px solid var(--color-primary); border-radius:var(--radius-control); background:var(--color-surface); color:var(--color-ink); line-height:1.6; }
+.theater-drag-tile svg { width:24px; height:24px; }
+.theater-drop-indicator { position:fixed; z-index:999; box-sizing:border-box; border:3px dashed var(--color-primary); border-radius:var(--radius-control); }
 .theater-demo { position:absolute; top:4px; left:4px; z-index:2; display:flex; flex-wrap:wrap; align-items:center; gap:8px; max-width:calc(100% - 8px); padding:8px; background:var(--color-surface); color:var(--color-ink); border:1px solid var(--color-input-border); border-radius:var(--radius-control); }
 .theater-demo svg { width:24px; height:24px; flex:none; }
 .theater-floor[data-demo] .theater-wings { padding-top:64px; }
