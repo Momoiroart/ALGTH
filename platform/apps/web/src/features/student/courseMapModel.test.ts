@@ -294,3 +294,12 @@ describe('the next step after a finished lesson', () => {
     expect(step({ isFetching: true }).topic).toBeUndefined();
   });
 });
+
+describe('HKICO papers (Director 13:56)', () => {
+  test('the nine papers ship at their version; SET 6–7 slugs never in hkico-papers', () => {
+    expect(isPlayable({ course_slug: 'hkico-papers', slug: 'hkico-blockly-set4-final', content_version: 'hkico-papers-2026-12-v1' })).toBe(true);
+    expect(isPlayable({ course_slug: 'hkico-papers', slug: 'hkico-python-set7-final', content_version: 'hkico-papers-2026-12-v1' })).toBe(true);
+    expect(isPlayable({ course_slug: 'hkico-papers', slug: 'hkico-scratch-set6-final', content_version: 'hkico-papers-2026-12-v1' })).toBe(false);
+    expect(isPlayable({ course_slug: 'hkico-papers', slug: 'hkico-scratch-set8-final', content_version: 'hkico-sc-supplied-2026-11-v1' })).toBe(false);
+  });
+});
