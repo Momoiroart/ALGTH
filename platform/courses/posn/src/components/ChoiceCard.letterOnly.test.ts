@@ -12,8 +12,8 @@ const ask = (texts: string[]) => ({
   kind: 'choice', mode: 'true', prompt: { en: 'Pick one', th: 'เลือกหนึ่งข้อ' },
   options: texts.map((text, i) => ({ id: 'abcde'[i]!, text: { en: text, th: text }, note: { en: '', th: '' } })),
 }) as unknown as Choice;
-const render = (texts: string[], locale: 'en' | 'th' = 'en') => renderToStaticMarkup(createElement(ChoiceCard, {
-  id: 'letters', ask: ask(texts), picked: new Set<string>(), onPick() {}, notes: new Set<string>(), locale, t: pyCopy[locale], disabled: false, test: true,
+const render = (texts: string[], locale: 'en' | 'th' = 'en', letterOnce = true) => renderToStaticMarkup(createElement(ChoiceCard, {
+  id: 'letters', ask: ask(texts), picked: new Set<string>(), onPick() {}, notes: new Set<string>(), locale, t: pyCopy[locale], disabled: false, test: true, letterOnce,
 }));
 const visible = (html: string) => [...html.matchAll(/<label>(.*?)<\/label>/g)].map(m => m[1]!.replace(/<input[^>]*>/, '').replace(/<[^>]+>/g, '').trim());
 
@@ -21,6 +21,9 @@ describe('letter-only options', () => {
   it('show the letter once in EN and TH', () => {
     expect(visible(render(['A', 'B', 'C', 'D', 'E']))).toEqual(['A', 'B', 'C', 'D', 'E']);
     expect(visible(render(['A', 'B', 'C', 'D', 'E'], 'th'))).toEqual(['A', 'B', 'C', 'D', 'E']);
+  });
+  it('other lettered tests (SET 6–7, POSN) keep letter + text exactly as before (QA 14:54)', () => {
+    expect(visible(render(['A', 'B', 'C', 'D', 'E'], 'en', false))).toEqual(['AA', 'BB', 'CC', 'DD', 'EE']);
   });
   it('keep letter + text when the text says something', () => {
     expect(visible(render(['10', '20', '30', '40', '50']))).toEqual(['A10', 'B20', 'C30', 'D40', 'E50']);
