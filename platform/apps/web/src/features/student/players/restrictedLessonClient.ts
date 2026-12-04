@@ -1,12 +1,18 @@
 // RL-V1-CAMEL: no content, token, payload or blob URL persisted in browser storage.
 import type { PyMedia, PyStepsLesson } from '@algorithmics/posn';
+import { HKICO_PAPERS_VERSION, paperFor } from '@algorithmics/posn/catalog';
 import { backendConfig, getSupabaseClient } from '../../../lib/backend-client';
 export type RestrictedScope = { lessonId: string; classId: string; courseVersionId: string };
 export type RestrictedResource = RestrictedScope & { resource: 'lesson' | 'media'; mediaId?: string };
 export type RestrictedDownload = (request: RestrictedResource, signal: AbortSignal) => Promise<Response>;
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const mediaId = /^[a-z0-9][a-z0-9-]{0,79}$/;
-export const validRestrictedScope = (scope: RestrictedScope) => [scope.lessonId, scope.classId, scope.courseVersionId].every(value => typeof value === 'string' && uuid.test(value));
+/** HKICO (Director 13:56): the nine papers may be asked for without a class; the server then requires a class-free scope. */
+export const classFreePaper = (lessonId: string) => paperFor(lessonId)?.contentVersion === HKICO_PAPERS_VERSION;
+export const validRestrictedScope = (scope: RestrictedScope) => [scope.lessonId, scope.courseVersionId].every(value => typeof value === 'string' && uuid.test(value))
+ && (typeof scope.classId === 'string' && uuid.test(scope.classId) || (scope.classId === '' && classFreePaper(scope.lessonId)));
+/** The Edge request body: no class is sent as null, never as an empty string. */
+export const restrictedBody = (request: RestrictedResource) => ({ ...request, classId: request.classId || null });
 export const downloadRestricted: RestrictedDownload = async (request, signal) => {
  if (!backendConfig || !validRestrictedScope(request)) throw Error('restricted_unavailable');
  const client = await getSupabaseClient();
@@ -16,7 +22,7 @@ export const downloadRestricted: RestrictedDownload = async (request, signal) =>
  return fetch(`${backendConfig.url}/functions/v1/restricted-lesson`, {
   method: 'POST', signal, cache: 'no-store', credentials: 'omit',
   headers: { Authorization: `Bearer ${data.session.access_token}`, apikey: backendConfig.publicKey, 'Content-Type': 'application/json' },
-  body: JSON.stringify(request),
+  body: JSON.stringify(restrictedBody(request)),
  });
 };
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
