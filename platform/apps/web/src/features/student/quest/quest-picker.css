@@ -1,0 +1,104 @@
+/* S1 Quest List Picker (mock ck-student-quest-picker-20261203, #7242 pictures 2/7). Lantern Isles tokens only; the
+   banner wears the harbour sea (--map-harbor-sea) so course → module → lesson reads as one voyage. */
+.quest { display: grid; gap: 18px; width: 100%; color: var(--color-ink); }
+.quest-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; row-gap: 4px; align-items: end; }
+.quest-head > * { grid-column: 1; }
+/* Mock: the course picker sits at the right of the title block. */
+.quest-course { grid-column: 2; grid-row: 2 / span 2; display: grid; gap: 6px; font-weight: 800; color: var(--color-ink); }
+.quest-course select { min-width: 220px; min-height: 48px; padding: 0 14px; border: 1px solid var(--color-border); border-radius: var(--radius-control);
+  background: var(--color-surface); color: var(--color-ink); font: 700 var(--type-body)/1.5 var(--font-body); }
+.quest-course select:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.quest-back { display: inline-flex; align-items: center; gap: 4px; justify-self: start; min-height: 44px; padding: 0 8px 0 0;
+  color: var(--color-primary); font-weight: 800; text-decoration: none; }
+.quest-back:hover { text-decoration: underline; text-underline-offset: 4px; }
+.quest-course-line { margin: 0; color: var(--color-primary); font-weight: 800; font-size: var(--type-small); line-height: 1.5; }
+.quest h1 { margin: 0; font-size: var(--type-display); line-height: 1.25; font-weight: 800; }
+.quest-section-title { margin: 0 0 8px; font-size: var(--type-h3); line-height: 1.4; font-weight: 800; }
+
+.quest-modules ul { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 10px; margin: 0; padding: 0; list-style: none; }
+.quest-module { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; width: 100%; min-height: 64px;
+  padding: 8px 14px; border: 1px solid var(--color-border); border-radius: var(--radius-control); background: var(--color-surface);
+  color: var(--color-ink); font: inherit; text-align: start; cursor: pointer; transition: border-color var(--duration-quick) var(--ease-out), background-color var(--duration-quick) var(--ease-out); }
+.quest-module img { width: 56px; height: 44px; object-fit: contain; }
+.quest-module-copy { display: grid; min-width: 0; }
+.quest-module-copy small { color: var(--color-muted); font-size: var(--type-small); line-height: 1.5; }
+.quest-module-title { font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
+.quest-module-count { display: inline-flex; align-items: center; gap: 4px; color: var(--color-muted); font-size: var(--type-small); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.quest-module[aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-primary-soft); box-shadow: inset 0 0 0 1px var(--color-primary); }
+.quest-module[data-locked] { background: var(--color-tab-track); }
+.quest-module:hover { border-color: var(--color-primary); }
+.quest-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+.quest-banner { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); align-items: center; gap: 16px;
+  min-height: 240px; padding: 26px 28px; overflow: hidden; border-radius: var(--radius-stage); background: var(--map-harbor-sea);
+  color: var(--color-surface); box-shadow: var(--e2); }
+.quest-banner-copy { display: grid; gap: 10px; justify-items: start; min-width: 0; z-index: 1; }
+.quest-banner h2 { margin: 0; font-size: var(--type-h1); line-height: 1.3; font-weight: 800; text-wrap: balance; }
+.quest-banner-line { margin: 0; max-width: 46ch; min-height: 3.2em; font-size: var(--type-body); line-height: 1.6; color: color-mix(in oklab, var(--color-surface) 88%, var(--map-harbor-sea)); }
+.quest-banner-progress { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; margin: 0; font-size: var(--type-small); font-weight: 800; }
+.quest-bar { display: block; width: min(240px, 40vw); height: 8px; overflow: hidden; border-radius: var(--radius-chip); background: var(--map-harbor-sea-deep); }
+.quest-bar > span { display: block; height: 100%; background: var(--map-lamp); }
+.quest-explore { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: var(--radius-control);
+  color: var(--color-surface); font-weight: 800; text-decoration: none; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--color-surface) 45%, transparent); }
+.quest-explore:hover { background: var(--map-harbor-sea-deep); }
+/* Self-score wip-2 (1440): a 360 px island made the banner ~410 px and pushed the quests under the fold; the mock's
+   banner is ~270 px with the island standing past its lower edge. */
+.quest-banner-art { justify-self: end; max-width: 100%; max-height: 250px; width: auto; margin-block: -10px -24px; height: auto; filter: drop-shadow(0 14px 12px color-mix(in oklab, var(--color-ink) 55%, transparent)); }
+.quest-talk { position: absolute; right: 14px; bottom: 14px; display: grid; justify-items: center; gap: 2px; min-width: 72px; min-height: 48px; padding: 6px;
+  border: 0; border-radius: var(--radius-control); background: color-mix(in oklab, var(--color-ink) 86%, transparent); color: var(--color-surface);
+  font: 800 var(--type-small)/1.4 var(--font-body); cursor: pointer; box-shadow: var(--e2); }
+.quest-talk img, .quest-talk svg { width: 52px; height: 52px; border-radius: calc(var(--radius-control) - 4px); object-fit: cover; background: var(--color-tag); }
+.quest-banner a:focus-visible, .quest-banner button:focus-visible { outline: var(--focus-width) solid var(--map-lamp); outline-offset: var(--focus-offset); }
+
+.quest-pick { display: grid; grid-template-columns: minmax(260px, .9fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+.quest-list { padding: 16px; border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--card-shadow); }
+.quest-list ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+.quest-list-item { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 12px;
+  border: 1px solid transparent; border-radius: var(--radius-control); background: none; color: var(--color-ink); font: inherit; text-align: start; cursor: pointer; }
+.quest-list-item:hover { background: var(--color-tab-track); }
+.quest-list-item[aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-primary-soft); }
+.quest-list-number { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--radius-chip); background: var(--color-tab-track);
+  color: var(--color-ink); font-weight: 800; font-variant-numeric: tabular-nums; }
+.quest-list-item[aria-pressed="true"] .quest-list-number { background: var(--color-primary); color: var(--color-on-primary); }
+.quest-list-item[data-state="completed"] .quest-list-number, .quest-list-item[data-state="mastered"] .quest-list-number { background: var(--color-fits); color: var(--color-on-primary); }
+.quest-list-copy { display: grid; min-width: 0; }
+.quest-list-title { font-weight: 800; line-height: 1.4; overflow-wrap: anywhere; }
+.quest-list-state { color: var(--color-muted); font-size: var(--type-small); line-height: 1.5; }
+
+.quest-card { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); overflow: hidden; border-radius: var(--radius-card);
+  background: var(--color-surface); box-shadow: var(--card-shadow); }
+.quest-card-body { display: grid; align-content: start; gap: 6px; padding: 20px 22px; }
+.quest-card-line { margin: 0; color: var(--color-primary); font-weight: 800; font-size: var(--type-small); }
+.quest-card h2 { margin: 0 0 6px; font-size: var(--type-h2); line-height: 1.4; font-weight: 800; }
+.quest-card h3 { margin: 6px 0 0; font-size: var(--type-body); line-height: 1.5; font-weight: 800; }
+.quest-card p { margin: 0; line-height: 1.6; }
+.quest-reward { display: inline-flex; align-items: center; gap: 6px; }
+.quest-reward svg { color: var(--color-star); }
+.quest-start { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; margin-top: 12px; padding: 10px 18px;
+  border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-on-primary); font-weight: 800; text-decoration: none; }
+.quest-start:active { transform: scale(.98); }
+.quest-locked { margin-top: 12px !important; padding: 12px 14px; border-radius: var(--radius-control); background: var(--color-tab-track); color: var(--color-ink); }
+.quest-card-art { display: grid; place-items: center; align-content: center; gap: 10px; margin: 0; padding: 16px; background: var(--island-desert-soft); }
+.quest-card-art figcaption { color: var(--island-desert-ink); font-weight: 800; font-size: var(--type-small); line-height: 1.5; text-align: center; }
+.quest-card:not(:has(.quest-card-art)) { grid-template-columns: minmax(0, 1fr); }
+.quest-card-art img { width: min(100%, 200px); height: auto; filter: drop-shadow(0 10px 8px color-mix(in oklab, var(--color-ink) 40%, transparent)); }
+.quest a:focus-visible, .quest button:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.quest-empty { padding: 24px; border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--card-shadow); }
+
+@media (max-width: 1010px) { .quest-pick { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 720px) {
+  .quest-head { grid-template-columns: minmax(0, 1fr); }
+  .quest-course { grid-column: 1; grid-row: auto; }
+  .quest-course select { width: 100%; }
+  .quest-banner { grid-template-columns: minmax(0, 1fr); padding: 20px; }
+  .quest-banner-art { justify-self: center; width: min(78%, 300px); }
+  .quest-talk { right: 10px; bottom: 10px; }
+  .quest-card { grid-template-columns: minmax(0, 1fr); }
+  /* Phone: the prop and its line sit in one short row under the Start button. */
+  .quest-card-art { grid-template-columns: 72px minmax(0, 1fr); justify-items: start; padding: 10px 16px; }
+  .quest-card-art img { width: 72px; }
+  .quest-card-art figcaption { text-align: start; }
+  .quest-banner-art { max-height: 180px; margin-block: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .quest *, .quest *::before { transition: none !important; animation: none !important; } }
+.quest[data-calm] * { transition: none !important; animation: none !important; }
