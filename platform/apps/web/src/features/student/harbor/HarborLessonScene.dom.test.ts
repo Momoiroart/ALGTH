@@ -107,7 +107,9 @@ describe('Coding Knight lantern pilot (Full)', () => {
     await show();
     await act(async () => banner.cb!.onState('fallback'));
     expect(guide().textContent).toBe(studentEn.harborLanternRoute(4));
-    expect(cover().getAttribute('src')).toContain('art-007-fallback-lit');
+    // The camp picture is the backdrop; the lit lanterns stand on it as small cut-outs (a full-bleed lantern read as a blur).
+    expect(cover().getAttribute('src')).toContain('art-014-camp');
+    expect(host.querySelectorAll('.harbor-lit-lantern')).toHaveLength(4);
   });
 });
 
@@ -117,7 +119,9 @@ describe('Coding Knight lantern pilot (Lite, no WebGL, reduced motion)', () => {
     expect(banner.mounts).toHaveLength(0);
     expect(text()).toContain('Follow the lanterns one by one.');
     expect(guide().textContent).toBe(studentEn.harborLanternRoute(4));
-    expect(cover().getAttribute('src')).toContain('art-007-fallback-lit');
+    // The camp picture is the backdrop; the lit lanterns stand on it as small cut-outs (a full-bleed lantern read as a blur).
+    expect(cover().getAttribute('src')).toContain('art-014-camp');
+    expect(host.querySelectorAll('.harbor-lit-lantern')).toHaveLength(4);
     expect(host.querySelector<HTMLElement>('.harbor-dispatch')!.dataset.lanterns).toBe('4');
     await act(async () => talk().click());
     expect(guide().textContent).toBe(studentEn.harborLanternRoute(4));
@@ -134,7 +138,9 @@ describe('Coding Knight lantern pilot (Lite, no WebGL, reduced motion)', () => {
     expect(banner.mounts[0]!.still).toBe(true);
     expect(banner.lightTo).toHaveBeenLastCalledWith(4);
     expect(guide().textContent).toBe(studentEn.harborLanternRoute(4));
-    expect(cover().getAttribute('src')).toContain('art-007-fallback-lit');
+    // The camp picture is the backdrop; the lit lanterns stand on it as small cut-outs (a full-bleed lantern read as a blur).
+    expect(cover().getAttribute('src')).toContain('art-014-camp');
+    expect(host.querySelectorAll('.harbor-lit-lantern')).toHaveLength(4);
   });
 });
 

@@ -314,3 +314,9 @@
   .harbor-guide { min-height: 0; }
   .harbor-sea { min-height: clamp(300px, calc(100dvh - 300px), 420px); }
 }
+
+/* HARBOR-10328 Lite / no WebGL / reduced: the camp poster with the four lit lanterns (ART-007 lit cut-out) in a chain
+   leading to the right, the same final picture the 3D banner ends on. */
+.harbor-lit-route { position: absolute; inset: auto 8% 10% 8%; display: flex; align-items: flex-end; justify-content: space-between; pointer-events: none; }
+.harbor-lit-lantern { width: clamp(30px, 12%, 64px); height: auto; filter: drop-shadow(0 0 10px color-mix(in oklab, var(--map-lamp) 70%, transparent)); }
+.harbor-lit-lantern:nth-child(even) { transform: translateY(-18%); }

@@ -11,6 +11,8 @@ import { countLessons, lessonLink, mapLink, nextLesson, type CourseMap, type Map
 import { circuitCover, courseCoverArt } from '../assets/assetRegistry';
 import lanternProp from '../players/knight/art/lantern.webp?url';
 import lanternLit from './assets/art-007-fallback-lit.webp?url';
+import campWide from './assets/art-014-camp-wide.webp?url';
+import campMobile from './assets/art-014-camp-mobile.webp?url';
 import { lessonScene } from './lessonScenes';
 import { isDesertCourse } from '../chart/desertPlaces';
 import { dockFriend } from '../dock/model';
@@ -77,7 +79,8 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
   // lantern is ART-007's own sprite; courses without a cut-out prop show the cover alone.
   const prop = next && course.slug === 'coding-knight' ? lanternProp : undefined;
   const render = isDesertCourse(course.slug);
-  const cover = staticStory ? lanternLit
+  // Lite / no WebGL / reduced: the camp (ART-014 poster) with the lit lanterns standing on it as cut-outs.
+  const cover = staticStory ? campWide
     : course.slug === 'coding-knight' && modules.some(unit => unit.courseId === course.id && unit.id === CIRCUIT_ISLE_MODULE_ID)
       ? circuitCover : courseCoverArt(course.slug);
   const routeLit = !!story && lit >= story.lanternSteps;
@@ -91,7 +94,13 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
     data-course={course.slug} data-lanterns={story ? lit : undefined}>
     <div className="harbor-dispatch-art" aria-hidden="true" data-cover={render ? 'render' : 'scene'} data-scene={camp ? bannerState : undefined}>
       {camp && <div className="harbor-banner-scene" ref={bannerHost}/>}
-      <img className="harbor-cover" src={cover} alt="" width={800} height={500} draggable={false}/>
+      {staticStory ? <picture>
+        <source media="(max-width: 720px)" srcSet={campMobile}/>
+        <img className="harbor-cover" src={cover} alt="" width={1280} height={768} draggable={false}/>
+      </picture> : <img className="harbor-cover" src={cover} alt="" width={800} height={500} draggable={false}/>}
+      {staticStory && story && <span className="harbor-lit-route">
+        {Array.from({ length: story.lanternSteps }, (_, index) => <img key={index} className="harbor-lit-lantern" src={lanternLit} alt="" width={96} height={96} draggable={false}/>)}
+      </span>}
       {prop && !staticStory && <img className="harbor-prop" src={prop} alt="" width={160} height={160} draggable={false}/>}
     </div>
     <button type="button" className="harbor-talk" aria-label={t.harborTalk(guide.name[locale])} onClick={talkStep}>
