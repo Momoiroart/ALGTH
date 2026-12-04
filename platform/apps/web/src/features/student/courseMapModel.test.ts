@@ -303,3 +303,16 @@ describe('HKICO papers (Director 13:56)', () => {
     expect(isPlayable({ course_slug: 'hkico-papers', slug: 'hkico-scratch-set8-final', content_version: 'hkico-sc-supplied-2026-11-v1' })).toBe(false);
   });
 });
+
+describe('restrictedClass for HKICO papers (QA 14:19/14:21)', () => {
+  const lessons = (id: string) => [{ id, slug: 's', title: { en: 's' }, courseId: 'c', moduleId: 'm', sortOrder: 1, state: 'locked' as const }];
+  test('with no class in the link a paper uses the class-free path even when one class row holds it', () => {
+    const map = { byClass: new Map([['class-a', lessons('f1810000-0000-4000-8000-000000002004')]]) };
+    expect(restrictedClass('', 'f1810000-0000-4000-8000-000000002004', map)).toBe('');
+    expect(restrictedClass('class-a', 'f1810000-0000-4000-8000-000000002004', map)).toBe('class-a');
+  });
+  test('SET 6 keeps the one-class guess', () => {
+    const map = { byClass: new Map([['class-a', lessons('f1800000-0000-4000-8000-000000000006')]]) };
+    expect(restrictedClass('', 'f1800000-0000-4000-8000-000000000006', map)).toBe('class-a');
+  });
+});

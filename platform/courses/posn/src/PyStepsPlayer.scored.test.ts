@@ -208,6 +208,20 @@ describe('scored full test: the last page shows the score', () => {
     expect(marks).toEqual(['wrong', 'blank', 'right']);
     expect(page.body.textContent).toContain(fill(pyCopy.en.test.best, { best: 1, total }));
   });
+  // HKICO paused papers (Blockly 6, Python 7; Director 13:56, QA 14:19/14:21): every question unmarked, so the last page
+  // offers "Save my answers", never "Mark my test" or a score, and says the answers are saved.
+  it('a paper with every question unmarked saves the answers and never offers marking or a score', async () => {
+    const marking = fakeMarking({ unmarked: lesson.steps.map((_, i) => i + 1) });
+    marking.finish = marking.reload;
+    await mount({ marking, initialCode: serializeDraft({ ...emptyDraft(), at: `synthetic-q${total}` }) });
+    expect(byTest('hkico-next-task')?.textContent).toContain(pyCopy.en.test.saveAll);
+    expect(page.body.textContent).not.toContain(pyCopy.en.test.markAll);
+    await pick('b'); await click('hkico-next-task');
+    expect(vi.mocked(marking.check).mock.calls).toEqual([[total, 'b']]);
+    expect(byTest('test-score')).toBeNull();
+    expect(page.body.textContent).toContain(pyCopy.en.test.savedNote);
+    expect(byTest('test-mark-all')?.textContent).toBe(pyCopy.en.test.saveAll);
+  });
   it('a finished round opens on its score and every question is read-only', async () => {
     const marking = fakeMarking({ finished: true, score: 2, best: 2, answers: [{ step: 1, choice: 'b', correct: true }, { step: 2, choice: 'b', correct: true }] });
     await mount({ marking });

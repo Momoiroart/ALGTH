@@ -248,6 +248,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   // Relief 19 Nov item 1: a key may leave questions unmarked, so the question count (not the marked total) must match.
   const marking = fullTest && props.marking && props.marking.state.questions === lesson.steps.length ? props.marking : undefined;
   const scored = !!marking;
+  // HKICO paused papers (Director 13:56): every question keyed but none marked. Picks lock and save; nothing is scored.
+  const practiceOnly = !!marking && marking.state.total === 0 && marking.state.questions > 0;
   // A scored answer is locked, so Pong never invites another try at it.
   const sayWrong = scored ? t.test.sayLocked : t.sayWrong;
   const notYet = scored ? t.test.notRight : t.notYet;
@@ -1188,7 +1190,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     : !runnerDone ? 'line'
     : 'check';
   // Check is never greyed out: with no answer yet it leads to the answer, and the line beside it says what to do first.
-  const mainButton = mainKind === 'next' ? <DockButton main buttonRef={mainRef} data-testid="hkico-next-task" aria-disabled={!navOpen || undefined} aria-describedby={!navOpen && navWhy ? statusId : undefined} onClick={navOpen ? nextStep : undefined} icon={navOpen ? undefined : <Lock size={20} strokeWidth={2.25}/>} iconEnd={navOpen ? <ChevronRight size={20} strokeWidth={2.25}/> : undefined}>{fullTest ? (lastStep ? (scored && !roundDone ? t.test.markAll : t.test.summary) : t.test.next) : lastStep ? f.finish : f.nextStep}</DockButton>
+  const mainButton = mainKind === 'next' ? <DockButton main buttonRef={mainRef} data-testid="hkico-next-task" aria-disabled={!navOpen || undefined} aria-describedby={!navOpen && navWhy ? statusId : undefined} onClick={navOpen ? nextStep : undefined} icon={navOpen ? undefined : <Lock size={20} strokeWidth={2.25}/>} iconEnd={navOpen ? <ChevronRight size={20} strokeWidth={2.25}/> : undefined}>{fullTest ? (lastStep ? (scored && !roundDone ? (practiceOnly ? t.test.saveAll : t.test.markAll) : t.test.summary) : t.test.next) : lastStep ? f.finish : f.nextStep}</DockButton>
     : mainKind === 'save' ? <DockButton main aria-disabled={saving || undefined} aria-describedby={statusId} onClick={() => { if (!saving) void pass(saved, attempts); }} icon={<RotateCcw size={20} strokeWidth={2.25}/>}>{f.saveAgain}</DockButton>
     : mainKind === 'now' ? <DockButton main onClick={() => show(at, false)}>{t.backToNow}</DockButton>
     : mainKind === 'back' ? <DockButton main onClick={() => show(view - 1)} icon={<ChevronLeft size={20} strokeWidth={2.25}/>}>{f.backStep}</DockButton>
@@ -1762,13 +1764,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           <h2 id={`${id}-test-summary`} ref={headingRef} tabIndex={-1}>{scoredLine(testState.finished ? t.test.resultTitle : t.test.summaryTitle)}</h2>
           {testState.finished && testState.score !== null
             ? <p className="py-test-score" data-testid="test-score"><strong>{fill(t.test.score, { score: testState.score, total: testState.total })}</strong><span>{scoredLine(t.test.scoreNote)}</span></p>
+            : practiceOnly ? <p>{scoredLine(locked.size ? t.test.savedNote : t.test.saveNote)}</p>
             : <p>{scoredLine(fill(t.test.markNote, { open: lesson.steps.filter((_, i) => !locked.has(i + 1) && !unmarked.has(i + 1)).length }))}</p>}
           {testState.best !== null && <p className="py-test-best">{scoredLine(fill(t.test.best, { best: testState.best, total: testState.total }))}</p>}
           {markChips(testState)}
           {closed ? <p role="alert" className="py-test-closed"><Lock size={18} strokeWidth={2.25} aria-hidden="true"/>{scoredLine(t.test.closed)}</p> : problem && <p role="alert">{scoredLine(problem)}</p>}
           {!closed && <div className="py-actions">{testState.finished
             ? <button type="button" className="trace-btn primary" aria-disabled={busy || undefined} onClick={() => void newRound()}>{busy ? t.checking : t.test.newRound}</button>
-            : <button type="button" className="trace-btn primary" data-testid="test-mark-all" aria-disabled={busy || undefined} onClick={() => void markAll()}>{busy ? t.checking : t.test.markAll}</button>}</div>}
+            : <button type="button" className="trace-btn primary" data-testid="test-mark-all" aria-disabled={busy || undefined} onClick={() => void markAll()}>{busy ? t.checking : practiceOnly ? t.test.saveAll : t.test.markAll}</button>}</div>}
         </section>}
         {done && fullTest && !scored && <section className="py-done" aria-labelledby={`${id}-test-summary`}>
           <h2 id={`${id}-test-summary`} ref={headingRef} tabIndex={-1}>{t.test.summaryTitle}</h2>

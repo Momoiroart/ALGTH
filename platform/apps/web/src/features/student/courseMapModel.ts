@@ -1,6 +1,6 @@
 // Pure course-map logic (no React, no network) so it can be unit tested.
 import { CONTENT_VERSION as luauVersion, lessonSlugs as luauSlugs } from '@algorithmics/luau/catalog';
-import { POSN_CONTENT_VERSION as posnVersion, lessonSlugs as posnSlugs, HKICO_PAPERS_COURSE, HKICO_PAPERS_VERSION, hkicoPaperSlugs, SUPPLIED_SCRATCH_COURSE, SUPPLIED_SCRATCH_VERSION, suppliedScratchSlugs } from '@algorithmics/posn/catalog';
+import { POSN_CONTENT_VERSION as posnVersion, lessonSlugs as posnSlugs, HKICO_PAPERS_COURSE, HKICO_PAPERS_VERSION, hkicoPaperSlugs, paperFor, SUPPLIED_SCRATCH_COURSE, SUPPLIED_SCRATCH_VERSION, suppliedScratchSlugs } from '@algorithmics/posn/catalog';
 import { MARS_VERSION, marsLessons } from './players/scratch/lessons';
 
 type Text = Record<string, string>;
@@ -230,6 +230,9 @@ export function finishScope(map: Pick<CourseMap, 'lessons' | 'byClass'>, classId
  */
 export function restrictedClass(picked: string, lessonId: string, map: Pick<CourseMap, 'byClass'> | undefined, failed = false): string | undefined {
   if (picked) return picked;
+  // HKICO papers (Director 13:56; QA 14:19): with no class in the link they use the class-free path, never a guessed
+  // (possibly locked) class row. A link that names a class keeps the class check.
+  if (paperFor(lessonId)?.contentVersion === HKICO_PAPERS_VERSION) return '';
   if (!map) return failed ? '' : undefined;
   const holders = [...map.byClass].filter(([, lessons]) => lessons.some(lesson => lesson.id === lessonId)).map(([classId]) => classId);
   return holders.length === 1 ? holders[0]! : '';
