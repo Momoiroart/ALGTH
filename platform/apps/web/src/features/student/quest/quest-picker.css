@@ -51,7 +51,14 @@
 .quest-talk img, .quest-talk svg { width: 52px; height: 52px; border-radius: calc(var(--radius-control) - 4px); object-fit: cover; background: var(--color-tag); }
 .quest-banner a:focus-visible, .quest-banner button:focus-visible { outline: var(--focus-width) solid var(--map-lamp); outline-offset: var(--focus-offset); }
 
-.quest-pick { display: grid; grid-template-columns: minmax(260px, .9fr) minmax(0, 2fr); gap: 16px; align-items: start; }
+/* QA 09:59: banner beside the quest card (Start in the first screen at 1366×768 / 1440×900); the list follows. */
+.quest-stage { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+@media (min-width: 1011px) {
+  .quest-stage > .quest-banner { min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); padding: 22px 24px; }
+  .quest-stage > .quest-card { grid-template-columns: minmax(0, 1fr) minmax(0, 150px); }
+  .quest-stage > .quest-card .quest-card-art img { width: min(100%, 130px); }
+}
+.quest-list ol { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
 .quest-list { padding: 16px; border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--card-shadow); }
 .quest-list ol { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
 .quest-list-item { display: grid; grid-template-columns: 36px minmax(0, 1fr); align-items: center; gap: 12px; width: 100%; min-height: 56px; padding: 8px 12px;
@@ -87,8 +94,12 @@
 .quest-empty { padding: 24px; border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--card-shadow); }
 
 /* Stacked (also SELECTOR_STACKED in QuestPicker): one column; module cards one per row so titles keep two lines. */
-@media (max-width: 1010px) { .quest-pick { grid-template-columns: minmax(0, 1fr); } .quest-modules ul { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1010px) { .quest-stage { grid-template-columns: minmax(0, 1fr); } .quest-modules ul { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 720px) {
+  /* QA 09:59 (320): status on its own line so the module title keeps the card's width. */
+  .quest-module { grid-template-columns: 44px minmax(0, 1fr); padding: 8px 12px; }
+  .quest-module img { width: 44px; height: 36px; }
+  .quest-module-count { grid-column: 2; }
   /* Quest first-screen probe (fab83219): at 320×700 Start sat 92 px under the bottom bar. Phones: label and select on
      one row, tighter rhythm, and the reward heading read by screen readers only (the star line says it). */
   .quest { gap: 12px; }

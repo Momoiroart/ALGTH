@@ -165,11 +165,18 @@ describe('Quest List Picker first screen on a phone', () => {
     expect(order.slice(0, 2)).toEqual(['quest-head', 'quest-card']);
     expect(order).toContain('quest-modules');
   });
-  it('wide: the mock order, card beside the list', () => {
+  // QA return 09:59 (5d49c387): at 1366×768 / 1440×900 Start sat 88–197 px below the screen. Wide: the banner and the
+  // quest card share one row under the module cards, so Start is in the first screen; the numbered list follows.
+  it('wide: modules, then banner beside the quest card, then the quest list', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
     show();
-    expect([...host.querySelectorAll('.quest > *')].map(node => node.classList[0])).toEqual(['quest-head', 'quest-modules', 'quest-banner', 'quest-pick']);
-    expect(host.querySelector('.quest-pick > .quest-card')).not.toBeNull();
+    expect([...host.querySelectorAll('.quest > *')].map(node => node.classList[0])).toEqual(['quest-head', 'quest-modules', 'quest-stage', 'quest-list']);
+    expect([...host.querySelectorAll('.quest-stage > *')].map(node => node.classList[0])).toEqual(['quest-banner', 'quest-card']);
+  });
+  it('phone: module status on its own line so the title keeps the width (QA 09:59, 320)', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    expect(readFileSync(join(__dirname, 'quest-picker.css'), 'utf8')).toMatch(/@media \(max-width: 720px\) \{[^@]*\.quest-module-count \{ grid-column: 2;/);
   });
   it('never re-orders with CSS order', async () => {
     const { readFileSync } = await import('node:fs');

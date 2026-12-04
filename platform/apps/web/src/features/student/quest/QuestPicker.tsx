@@ -143,6 +143,8 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
       </ul>
     </section>
 
+    {/* QA 09:59: wide, the banner and the quest card share one row so Start is in the first screen. */}
+    <div className="quest-stage">
     <section className="quest-banner" aria-labelledby={bannerId} data-beat={BEATS[beat]}>
       <div className="quest-banner-copy">
         <h2 id={bannerId}>{moduleTitle(current)}</h2>
@@ -158,8 +160,9 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
         <GuideFace guide={guide}/><span aria-hidden="true">{t.harborTalk(guide.name[lang])}</span>
       </button>
     </section>
+    {!phone && questCard}
+    </div>
 
-    <div className="quest-pick">
       <section className="quest-list" aria-labelledby={listId}>
         <h2 id={listId} className="quest-section-title">{t.questList}</h2>
         <ol>
@@ -174,8 +177,5 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
           })}
         </ol>
       </section>
-
-      {!phone && questCard}
-    </div>
   </div>;
 }
