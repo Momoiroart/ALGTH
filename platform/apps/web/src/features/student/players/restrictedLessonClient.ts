@@ -31,7 +31,9 @@ export function readRestrictedPayload(value: unknown, slug: string): PyStepsLess
  if (value.schemaVersion !== 1 || !record(value.lesson)) throw Error('restricted_payload');
  const l = value.lesson;
  keys(l, ['format','navigation','id','module','order','language','title','story','steps','hints','recap','notePrompt','trap']);
- if (l.id !== slug || l.format !== 'py-steps' || l.navigation !== 'full-test' || l.language !== 'scratch' || !Array.isArray(l.steps) || !l.steps.length || l.steps.length > 40 || !copy(l.title) || !copy(l.story) || !blank(l.recap) || !copy(l.notePrompt) || !Array.isArray(l.hints) || l.hints.length !== 2 || !l.hints.every(blank) || !record(l.trap) || typeof l.module !== 'string' || l.order !== 1) throw Error('restricted_payload');
+ // HKICO plan task 2: the language is the one the slug names (SET 6–7 slugs name scratch, so they are unchanged).
+ const language = /^hkico-(scratch|blockly|python)-set\d+-final$/.exec(slug)?.[1] ?? 'scratch';
+ if (l.id !== slug || l.format !== 'py-steps' || l.navigation !== 'full-test' || l.language !== language || !Array.isArray(l.steps) || !l.steps.length || l.steps.length > 40 || !copy(l.title) || !copy(l.story) || !blank(l.recap) || !copy(l.notePrompt) || !Array.isArray(l.hints) || l.hints.length !== 2 || !l.hints.every(blank) || !record(l.trap) || typeof l.module !== 'string' || l.order !== 1) throw Error('restricted_payload');
  keys(l.trap,['line','code','habit','trap','rule']);
  if (l.trap.line !== null || l.trap.code !== '' || l.trap.habit !== null || !blank(l.trap.trap) || !blank(l.trap.rule)) throw Error('restricted_payload');
  const seen = new Set<string>();

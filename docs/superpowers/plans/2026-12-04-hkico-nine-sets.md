@@ -49,7 +49,10 @@
 **Files:** `players/RestrictedTestPlayer.tsx`, `LessonOpening.tsx`, i18n student.en/th (paper titles), tests.
 - [ ] DOM tests with a mocked transport: Blockly 4 and Python 4 render 20 questions with A–E; Scratch 8 Q4 first option shows "A" and its accessible name starts with "A"; paused set shows a plain "practice, not scored" line (TH/EN). Implement, commit.
 
-### Task 5: Access without a class — HELD on QUESTION HKICO-OPEN-ACCESS
+### Task 5: Access without a class — Director 13:56 chose A (DIRECTOR-HKICO-OPEN-ACCESS-1355)
+Only the nine sets, when lesson + version are published and the per-lesson flag is on. SET 6–7 and other lessons keep class access; a class named in the request is still checked. Edge takes the verified session; RPCs use the verified caller. Blockly 6 / Python 7: submit and save, no marking, right/wrong or certification. QA checks (1) list + direct link → correct set content and pictures from Edge, (2) submit, save, reload, server score for approved sets, resubmit rule; classless, other org, other account, unopened lesson/version, same set number across languages, old SET 6–7.
+
+Original question:
 Readiness item 1 asks for list + direct link without a class; Director 13:05 limited open access to Mars only. If approved: reuse `lessons.open_to_org_version` and `lesson_open_to_org`, extend `authorize_restricted_lesson` and `restricted_test_scope` to accept it (scope row still required), let the client send no class (`restrictedLessonClient` UUID rule), pgTAP same matrix as Mars. If not: classes only (as SET 6–7).
 
 ### Task 6: Local private install + verify

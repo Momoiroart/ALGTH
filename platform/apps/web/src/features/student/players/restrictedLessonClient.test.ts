@@ -59,6 +59,17 @@ describe('restricted lesson transport',()=>{
   expect(()=>readRestrictedPayload(payload(),'other')).toThrow();
   expect(()=>readRestrictedPayload({...payload(),answerKey:'never'},v.lesson.id)).toThrow();
  });
+ // HKICO plan task 2: the paper's language is the one its slug names (hkico-<language>-set<n>-final).
+ it.each(['blockly','python','scratch'])('accepts a %s paper whose slug names its language',language=>{
+  const v=payload(); v.lesson.id=`hkico-${language}-set4-final`; (v.lesson as {language:string}).language=language;
+  expect(readRestrictedPayload(v,v.lesson.id).steps.length).toBe(v.lesson.steps.length);
+ });
+ it('refuses a paper whose language differs from its slug, or a language outside the three',()=>{
+  const v=payload(); v.lesson.id='hkico-blockly-set4-final'; (v.lesson as {language:string}).language='python';
+  expect(()=>readRestrictedPayload(v,v.lesson.id)).toThrow('restricted_payload');
+  const w=payload(); w.lesson.id='hkico-luau-set4-final'; (w.lesson as {language:string}).language='luau';
+  expect(()=>readRestrictedPayload(w,w.lesson.id)).toThrow('restricted_payload');
+ });
  // Relief 82565 FIX 1: notes, hints, recap and trap explain answers; the server must never deliver them.
  it('accepts the fixture only with every answer-explaining field empty',()=>{const v=payload(); expect(readRestrictedPayload(v,v.lesson.id).steps.length).toBe(v.lesson.steps.length);});
  it.each<[string,(v:Payload)=>void]>([
