@@ -14,6 +14,10 @@ import lanternArt from '../players/knight/art/lantern.webp?url';
 import palmArt from '../players/knight/art/palm.webp?url';
 import crabArt from '../players/knight/art/crab.webp?url';
 import crateArt from '../players/knight/art/crate.webp?url';
+import guardianArt from '../players/knight/art/quest-prop-guardian.webp?url';
+import iceBlockArt from '../players/knight/art/quest-prop-ice-block.webp?url';
+import goldKeyArt from '../players/knight/art/quest-prop-gold-key.webp?url';
+import babyDragonArt from '../players/knight/art/quest-prop-baby-dragon.webp?url';
 import { GuideFace, guideFor } from '../harbor/HarborDispatch';
 import { SELECTOR_STACKED, usePhone } from '../harbor/usePhone';
 import './quest-picker.css';
@@ -21,9 +25,12 @@ import './quest-picker.css';
 const BEATS = ['place', 'problem', 'result'] as const;
 /** Cut-out (alpha) props the learner meets in each quest (mock: "What you will find"). A quest without a cut-out shows
  *  no picture rather than a boxed illustration; Engineer packs add the rest. */
-const PROPS = { lantern: lanternArt, palm: palmArt, crab: crabArt, crate: crateArt } as const;
+const PROPS = { lantern: lanternArt, palm: palmArt, crab: crabArt, crate: crateArt, guardian: guardianArt, iceBlock: iceBlockArt, goldKey: goldKeyArt, babyDragon: babyDragonArt } as const;
 const QUEST_PROP: Readonly<Record<string, keyof typeof PROPS>> = {
-  'ck-l1': 'lantern', 'ck-l2': 'palm', 'ck-l3': 'crab', 'ck-l4': 'crate', 'ck-l9': 'lantern', 'ck-l10': 'palm', 'ck-l11': 'crab',
+  'ck-l1': 'lantern', 'ck-l2': 'palm', 'ck-l3': 'crab', 'ck-l4': 'crate',
+  // Engineer pack S1-QUEST-L5-L8-ALPHA-PACK (4 Dec 10:13).
+  'ck-l5': 'guardian', 'ck-l6': 'iceBlock', 'ck-l7': 'goldKey', 'ck-l8': 'babyDragon',
+  'ck-l9': 'lantern', 'ck-l10': 'palm', 'ck-l11': 'crab', 'ck-l12': 'guardian',
 };
 /** The module banner shows the course's own cut-out island (sea-map-r1), never a framed render. */
 function bannerIsland(slug: string) {

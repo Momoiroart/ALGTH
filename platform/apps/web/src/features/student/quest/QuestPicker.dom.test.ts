@@ -184,3 +184,13 @@ describe('Quest List Picker first screen on a phone', () => {
     expect(readFileSync(join(__dirname, 'quest-picker.css'), 'utf8')).not.toMatch(/\border\s*:/);
   });
 });
+
+// Engineer pack S1-QUEST-L5-L8-ALPHA-PACK (10:13): ck-l5–l8 quests show their own cut-out prop and caption.
+it.each([['ck-l5', 'guardian', 'quest-prop-guardian'], ['ck-l6', 'iceBlock', 'quest-prop-ice-block'], ['ck-l7', 'goldKey', 'quest-prop-gold-key'], ['ck-l8', 'babyDragon', 'quest-prop-baby-dragon']] as const)
+('%s shows its cut-out prop and what the learner will find', (slug, key, file) => {
+  const one = [lesson('p', slug, 'm1', 1, 'ready')];
+  act(() => root.render(h(MemoryRouter, null,
+    h(QuestPicker, { map: { ...map, lessons: one, byClass: new Map([['B', one]]) }, course: knight, modules: [m1], lessons: one, classId: 'B', locale: 'th', t: studentTh, calm: true }))));
+  expect(q('.quest-card-art img')?.getAttribute('src')).toContain(file);
+  expect(q('.quest-card-art figcaption')?.textContent).toBe(studentTh.questFind(studentTh.questProps[key]));
+});

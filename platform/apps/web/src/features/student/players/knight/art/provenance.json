@@ -1,20 +1,156 @@
 {
  "policy": "Coding Knight board art, one house style (Owner 2026-11-25: 'Toybox 3D' — chunky toy-like 3D render, soft studio light, warm paper backdrop, amethyst/sand/moss/gold palette). Board tiles: Meshy nano-banana-pro, transparent sprites, 2026-11-26. Kit the Knight sprites and faces: Meshy 3D model + rig rendered to sprite strips (21 Nov 2026). Module 2/3 props: Meshy. Pong stays the shared sprite from courses/posn (its own provenance) in the hint card. All Meshy-generated assets still need licence/terms review with Relief/Owner before release.",
  "assets": [
-  { "file": "lantern.webp", "what": "lantern tile (unlit / lit by CSS), 256 px transparent webp", "from": "Meshy nano-banana-pro text-to-image, remove_background, 2026-11-26; house style Toybox 3D", "sha256": "332c2d40d2d75b15e0523e050329857c99a78421aa7633865bf7e974cb60c924", "author": "Algorithmics Thailand art pipeline", "license": "generated (Meshy); review pending" },
-  { "file": "flag.webp", "what": "camp flag tile, 256 px transparent webp", "from": "Meshy nano-banana-pro text-to-image, remove_background, 2026-11-26; house style Toybox 3D", "sha256": "f868bf294a55b2523c832898e29d732f89d30a7db32de00485a3a72abc9e964f", "author": "Algorithmics Thailand art pipeline", "license": "generated (Meshy); review pending" },
-  { "file": "rock.webp", "what": "rock tile (blocked), 256 px transparent webp", "from": "Meshy nano-banana-pro text-to-image, remove_background, 2026-11-26; house style Toybox 3D", "sha256": "8946845d22f069e73abc6301313c90edf343504e0159de8fed09e1ce119f9aea", "author": "Algorithmics Thailand art pipeline", "license": "generated (Meshy); review pending" },
-  { "file": "seed.webp", "what": "unplanted seed bed tile, 256 px transparent webp", "from": "Meshy nano-banana-pro text-to-image, remove_background, 2026-11-26; house style Toybox 3D", "sha256": "4d64427cd78749e9689c6524b883491fd5a431b59528418a915d50e12a965eda", "author": "Algorithmics Thailand art pipeline", "license": "generated (Meshy); review pending" },
-  { "file": "palm.webp", "what": "planted palm tree tile, 256 px transparent webp", "from": "Meshy nano-banana-pro text-to-image, remove_background, 2026-11-26; house style Toybox 3D", "sha256": "4a2310483b26e19798ba287eead504d04ffcd68df24e5806f22ed21dc686f960", "author": "Algorithmics Thailand art pipeline", "license": "generated (Meshy); review pending" },
-  { "file": "flower.webp", "what": "planted flower bed tile, 256 px transparent webp", "from": "Meshy nano-banana-pro text-to-image, remove_background, 2026-11-26; house style Toybox 3D", "sha256": "0d647c6db7cb4bc42f8171b56d25d3110f769774f32b22c5313c07d715cc3baa", "author": "Algorithmics Thailand art pipeline", "license": "generated (Meshy); review pending" },
-  { "file": "well.webp", "what": "filled oasis well tile with turquoise water, 256 px transparent webp", "from": "Meshy nano-banana-pro text-to-image, remove_background, 2026-11-26; house style Toybox 3D", "sha256": "cf9c310947a7a08d5559f55cda60c519c901d42721530ec83824f8322ad6150c", "author": "Algorithmics Thailand art pipeline", "license": "generated (Meshy); review pending" },
-  { "file": "crab.webp", "what": "cave crab tile (scuttles away when scared), 256 px transparent webp", "from": "Meshy nano-banana-pro text-to-image, remove_background, 2026-11-26; house style Toybox 3D", "sha256": "dba64344f2b283764c4cff750bc827656ec2438c2a8bdbba9c8e2dc08027061d", "author": "Algorithmics Thailand art pipeline", "license": "generated (Meshy); review pending" },
-  { "file": "pit.webp", "what": "dark cave pit tile (resets Kit), 256 px transparent webp", "from": "Meshy nano-banana-pro text-to-image, remove_background, 2026-11-26; house style Toybox 3D", "sha256": "954b47e3cf500d098203234083a5b11a471a9a6f1572ac1a41d482ace585ea8c", "author": "Algorithmics Thailand art pipeline", "license": "generated (Meshy); review pending" },
-  { "file": "crate.webp", "what": "stone/wood crate tile, 256 px transparent webp", "from": "Meshy nano-banana-pro text-to-image, remove_background, 2026-11-26; house style Toybox 3D", "sha256": "ca390bd170b92bba001ce756354c3ae715e21eb99419c475bfc2eed72bb4f95b", "author": "Algorithmics Thailand art pipeline", "license": "generated (Meshy); review pending" },
-  { "file": "prop-guardian.webp, prop-ice-block.webp, prop-gold-key.webp, prop-castle-gate.webp, prop-baby-dragon.webp", "what": "Module 2/3 board props, 1024 px", "from": "Meshy generated PNGs reused from the Module 2/3 art pass; house style Toybox 3D (they are the style benchmark)", "author": "Algorithmics Thailand art pipeline", "license": "generated (Meshy); review pending" },
-  { "file": "kit-idle.webp, kit-walk.webp, kit-cheer.webp, kit-look-again.webp, kit-plant.webp, kit-torch.webp", "what": "Kit the Knight board sprite strips, 222x312 frames (kept unchanged: they are rendered from the rigged 3D model)", "from": "branch claude/c3-ck-design-hero art/knight/hero/meshy-sprites (Meshy 7.1 model 01a1fcd8-40cc, rig 01a1fcdb-5c4e); rendered by scripts/art/kit_meshy_sprites.py, packed by scripts/art/pack_kit_sprites.py", "author": "Algorithmics Thailand art pipeline (Claude)", "license": "generated (Meshy); review pending" },
-  { "file": "kit-face-idle.webp, kit-face-happy.webp, kit-face-oops.webp, kit-face-ready.webp", "what": "Kit face portraits for the stage card, 256 px (the canonical design reference: silver armour, gold trim, lavender plume)", "from": "branch claude/c3-ck-design-hero art/knight/concepts/kit-face-*.png (Meshy image-to-image nano-banana-pro from the approved Kit concept)", "author": "Algorithmics Thailand art pipeline (Claude)", "license": "generated (Meshy); review pending" },
-  { "file": "ws-scene-curtain.webp, ws-scene-bridge.webp, ws-scene-bell.webp, ws-scene-spotlight.webp", "what": "L10 'Match the four story scenes' illustrations, 640 px", "from": "Meshy image-to-image nano-banana-pro from a canonical Kit frame (kit-idle frame 1) so the character keeps Kit's design, 2026-11-25", "author": "Algorithmics Thailand art pipeline", "license": "generated (Meshy); review pending" },
-  { "file": "inline kit-guardian-art and kit-rubble-art SVG", "what": "Level 5 intact stone guardian and sword-cleared rubble tile drawings", "from": "Authored inline SVG paths in platform/packages/ui/src/grid.tsx; Lantern Isles map-stone-dark, map-stone-open and ink tokens", "author": "Algorithmics Thailand UI kit", "license": "project-owned" }
+  {
+   "file": "lantern.webp",
+   "what": "lantern tile (unlit / lit by CSS), 256 px transparent webp",
+   "from": "Meshy nano-banana-pro text-to-image, remove_background, 2026-11-26; house style Toybox 3D",
+   "sha256": "332c2d40d2d75b15e0523e050329857c99a78421aa7633865bf7e974cb60c924",
+   "author": "Algorithmics Thailand art pipeline",
+   "license": "generated (Meshy); review pending"
+  },
+  {
+   "file": "flag.webp",
+   "what": "camp flag tile, 256 px transparent webp",
+   "from": "Meshy nano-banana-pro text-to-image, remove_background, 2026-11-26; house style Toybox 3D",
+   "sha256": "f868bf294a55b2523c832898e29d732f89d30a7db32de00485a3a72abc9e964f",
+   "author": "Algorithmics Thailand art pipeline",
+   "license": "generated (Meshy); review pending"
+  },
+  {
+   "file": "rock.webp",
+   "what": "rock tile (blocked), 256 px transparent webp",
+   "from": "Meshy nano-banana-pro text-to-image, remove_background, 2026-11-26; house style Toybox 3D",
+   "sha256": "8946845d22f069e73abc6301313c90edf343504e0159de8fed09e1ce119f9aea",
+   "author": "Algorithmics Thailand art pipeline",
+   "license": "generated (Meshy); review pending"
+  },
+  {
+   "file": "seed.webp",
+   "what": "unplanted seed bed tile, 256 px transparent webp",
+   "from": "Meshy nano-banana-pro text-to-image, remove_background, 2026-11-26; house style Toybox 3D",
+   "sha256": "4d64427cd78749e9689c6524b883491fd5a431b59528418a915d50e12a965eda",
+   "author": "Algorithmics Thailand art pipeline",
+   "license": "generated (Meshy); review pending"
+  },
+  {
+   "file": "palm.webp",
+   "what": "planted palm tree tile, 256 px transparent webp",
+   "from": "Meshy nano-banana-pro text-to-image, remove_background, 2026-11-26; house style Toybox 3D",
+   "sha256": "4a2310483b26e19798ba287eead504d04ffcd68df24e5806f22ed21dc686f960",
+   "author": "Algorithmics Thailand art pipeline",
+   "license": "generated (Meshy); review pending"
+  },
+  {
+   "file": "flower.webp",
+   "what": "planted flower bed tile, 256 px transparent webp",
+   "from": "Meshy nano-banana-pro text-to-image, remove_background, 2026-11-26; house style Toybox 3D",
+   "sha256": "0d647c6db7cb4bc42f8171b56d25d3110f769774f32b22c5313c07d715cc3baa",
+   "author": "Algorithmics Thailand art pipeline",
+   "license": "generated (Meshy); review pending"
+  },
+  {
+   "file": "well.webp",
+   "what": "filled oasis well tile with turquoise water, 256 px transparent webp",
+   "from": "Meshy nano-banana-pro text-to-image, remove_background, 2026-11-26; house style Toybox 3D",
+   "sha256": "cf9c310947a7a08d5559f55cda60c519c901d42721530ec83824f8322ad6150c",
+   "author": "Algorithmics Thailand art pipeline",
+   "license": "generated (Meshy); review pending"
+  },
+  {
+   "file": "crab.webp",
+   "what": "cave crab tile (scuttles away when scared), 256 px transparent webp",
+   "from": "Meshy nano-banana-pro text-to-image, remove_background, 2026-11-26; house style Toybox 3D",
+   "sha256": "dba64344f2b283764c4cff750bc827656ec2438c2a8bdbba9c8e2dc08027061d",
+   "author": "Algorithmics Thailand art pipeline",
+   "license": "generated (Meshy); review pending"
+  },
+  {
+   "file": "pit.webp",
+   "what": "dark cave pit tile (resets Kit), 256 px transparent webp",
+   "from": "Meshy nano-banana-pro text-to-image, remove_background, 2026-11-26; house style Toybox 3D",
+   "sha256": "954b47e3cf500d098203234083a5b11a471a9a6f1572ac1a41d482ace585ea8c",
+   "author": "Algorithmics Thailand art pipeline",
+   "license": "generated (Meshy); review pending"
+  },
+  {
+   "file": "crate.webp",
+   "what": "stone/wood crate tile, 256 px transparent webp",
+   "from": "Meshy nano-banana-pro text-to-image, remove_background, 2026-11-26; house style Toybox 3D",
+   "sha256": "ca390bd170b92bba001ce756354c3ae715e21eb99419c475bfc2eed72bb4f95b",
+   "author": "Algorithmics Thailand art pipeline",
+   "license": "generated (Meshy); review pending"
+  },
+  {
+   "file": "prop-guardian.webp, prop-ice-block.webp, prop-gold-key.webp, prop-castle-gate.webp, prop-baby-dragon.webp",
+   "what": "Module 2/3 board props, 1024 px",
+   "from": "Meshy generated PNGs reused from the Module 2/3 art pass; house style Toybox 3D (they are the style benchmark)",
+   "author": "Algorithmics Thailand art pipeline",
+   "license": "generated (Meshy); review pending"
+  },
+  {
+   "file": "kit-idle.webp, kit-walk.webp, kit-cheer.webp, kit-look-again.webp, kit-plant.webp, kit-torch.webp",
+   "what": "Kit the Knight board sprite strips, 222x312 frames (kept unchanged: they are rendered from the rigged 3D model)",
+   "from": "branch claude/c3-ck-design-hero art/knight/hero/meshy-sprites (Meshy 7.1 model 01a1fcd8-40cc, rig 01a1fcdb-5c4e); rendered by scripts/art/kit_meshy_sprites.py, packed by scripts/art/pack_kit_sprites.py",
+   "author": "Algorithmics Thailand art pipeline (Claude)",
+   "license": "generated (Meshy); review pending"
+  },
+  {
+   "file": "kit-face-idle.webp, kit-face-happy.webp, kit-face-oops.webp, kit-face-ready.webp",
+   "what": "Kit face portraits for the stage card, 256 px (the canonical design reference: silver armour, gold trim, lavender plume)",
+   "from": "branch claude/c3-ck-design-hero art/knight/concepts/kit-face-*.png (Meshy image-to-image nano-banana-pro from the approved Kit concept)",
+   "author": "Algorithmics Thailand art pipeline (Claude)",
+   "license": "generated (Meshy); review pending"
+  },
+  {
+   "file": "ws-scene-curtain.webp, ws-scene-bridge.webp, ws-scene-bell.webp, ws-scene-spotlight.webp",
+   "what": "L10 'Match the four story scenes' illustrations, 640 px",
+   "from": "Meshy image-to-image nano-banana-pro from a canonical Kit frame (kit-idle frame 1) so the character keeps Kit's design, 2026-11-25",
+   "author": "Algorithmics Thailand art pipeline",
+   "license": "generated (Meshy); review pending"
+  },
+  {
+   "file": "inline kit-guardian-art and kit-rubble-art SVG",
+   "what": "Level 5 intact stone guardian and sword-cleared rubble tile drawings",
+   "from": "Authored inline SVG paths in platform/packages/ui/src/grid.tsx; Lantern Isles map-stone-dark, map-stone-open and ink tokens",
+   "author": "Algorithmics Thailand UI kit",
+   "license": "project-owned"
+  },
+  {
+   "file": "quest-prop-guardian.webp",
+   "lesson": "ck-l5",
+   "use": "Quest List Picker card prop (cut-out)",
+   "source": "ALGTH-Engineer pack S1-QUEST-TRANSPARENT-PROPS-CK-L5-L8.zip (sha256 2c8f3fe2…), 2026-12-04",
+   "provenance": "ImageGen cutout of app's prop-guardian.png, with minor surface detail changes",
+   "sha256": "024762b0b570ef81da21d5a5e1269225c967b568a70f303c699948f27d573393",
+   "sourceSha256": "09cbe81a68ddf20fdb87ebb564f3020cfbc00bd1535c63af7d98f8d734a6645b"
+  },
+  {
+   "file": "quest-prop-ice-block.webp",
+   "lesson": "ck-l6",
+   "use": "Quest List Picker card prop (cut-out)",
+   "source": "ALGTH-Engineer pack S1-QUEST-TRANSPARENT-PROPS-CK-L5-L8.zip (sha256 2c8f3fe2…), 2026-12-04",
+   "provenance": "ImageGen cutout of app's prop-ice-block.png, with minor surface detail changes",
+   "sha256": "6933a384fab200e0104f4a3d1805bbdc2126c13e7df6da49014872d521080b1e",
+   "sourceSha256": "ce57d9eebb6c17edf320a904587d17fb22a835c5a867927c4177125c16f5834c"
+  },
+  {
+   "file": "quest-prop-gold-key.webp",
+   "lesson": "ck-l7",
+   "use": "Quest List Picker card prop (cut-out)",
+   "source": "ALGTH-Engineer pack S1-QUEST-TRANSPARENT-PROPS-CK-L5-L8.zip (sha256 2c8f3fe2…), 2026-12-04",
+   "provenance": "Verified Blender WebP reused byte-for-byte from CK-L7",
+   "sha256": "74ec202c6965e729fa52255cd1b7350dcdf5b41ec0d49b13ac856e9c66971708",
+   "sourceSha256": "c61452e2d60174d73160aa96260d38354178abe5224ebd71b6996e6b06d0bbeb"
+  },
+  {
+   "file": "quest-prop-baby-dragon.webp",
+   "lesson": "ck-l8",
+   "use": "Quest List Picker card prop (cut-out)",
+   "source": "ALGTH-Engineer pack S1-QUEST-TRANSPARENT-PROPS-CK-L5-L8.zip (sha256 2c8f3fe2…), 2026-12-04",
+   "provenance": "ImageGen cutout of app's prop-baby-dragon.png, with minor surface detail changes",
+   "sha256": "0c0b37211f18b094a939c7ac49c828dcaac277f5d95d0af8e37b51178f75a06e",
+   "sourceSha256": "a697d4a5197ed9e296e72b52d571c4c3ef802ee19722c75a074aa8ad3dedda03"
+  }
  ]
 }

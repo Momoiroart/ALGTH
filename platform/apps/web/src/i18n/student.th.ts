@@ -170,7 +170,7 @@ export const studentTh: StudentCopy = {
   questList: 'ภารกิจในโมดูลนี้', questStateDone: 'ผ่านแล้ว', questStateCurrent: 'กำลังเล่น', questStateReady: 'พร้อมเล่น', questStateLocked: 'ยังล็อก',
   questLessonLine: (n: number, state: string) => `บทที่ ${n} · ${state}`,
   questTry: 'สิ่งที่จะได้ลอง', questReward: '1 ดาวเมื่อผ่านครั้งแรก', questRewardTitle: 'รางวัลเมื่อผ่าน',
-  questFind: (thing: string) => `สิ่งที่จะเจอ: ${thing}`, questProps: { lantern: 'ตะเกียงนำทาง', palm: 'ต้นปาล์มโอเอซิส', crab: 'ปูในถ้ำ', crate: 'ลังเสบียง' }, questCourse: 'คอร์สของฉัน', questExplore: 'สำรวจเกาะ 3D', questProgress: (done: number, total: number, stars: number) => `ผ่านแล้ว ${done} / ${total} บท · ${stars} ดาว`,
+  questFind: (thing: string) => `สิ่งที่จะเจอ: ${thing}`, questProps: { lantern: 'ตะเกียงนำทาง', palm: 'ต้นปาล์มโอเอซิส', crab: 'ปูในถ้ำ', crate: 'ลังเสบียง', guardian: 'ผู้พิทักษ์หิน', iceBlock: 'ก้อนน้ำแข็ง', goldKey: 'กุญแจทอง', babyDragon: 'ลูกมังกร' }, questCourse: 'คอร์สของฉัน', questExplore: 'สำรวจเกาะ 3D', questProgress: (done: number, total: number, stars: number) => `ผ่านแล้ว ${done} / ${total} บท · ${stars} ดาว`,
   companionNames: { wun: 'วุ้น', tumtum: 'ตุ้มตุ้ม', mok: 'หมอก', tao: 'กัปตันเต่า' },
   companionGrowth: 'ทำทุกบทเรียนในโมดูลนี้ให้สำเร็จ เพื่อเผยโฉมใหม่ของเพื่อนร่วมทาง',
   companionEvolved: 'ทำทุกบทเรียนสำเร็จแล้ว เพื่อนร่วมทางมีโฉมใหม่ให้ดู!',
