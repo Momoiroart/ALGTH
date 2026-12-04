@@ -155,9 +155,12 @@ describe('Quest List Picker against the mock (self-score wip-1)', () => {
 // PLAN_NOW check 1 / QUEST-PLAN: on a phone the main Start is in the first screen, so the quest card follows the header
 // (DOM order = drawn order, no CSS order); wider screens keep the mock order (modules, banner, list + card).
 describe('Quest List Picker first screen on a phone', () => {
-  it('phone: the quest card comes right after the header', () => {
-    vi.stubGlobal('matchMedia', (query: string) => ({ matches: /max-width/.test(query), addEventListener() {}, removeEventListener() {} }));
+  it('stacked (≤1010 px, tablets too): the quest card comes right after the header', () => {
+    const asked: string[] = [];
+    vi.stubGlobal('matchMedia', (query: string) => { asked.push(query); return { matches: /max-width/.test(query), addEventListener() {}, removeEventListener() {} }; });
     show();
+    // Self-score 42065893 (768): the list and card stack at 1010 px, so the card must lead from there, not only on phones.
+    expect(asked).toContain('(max-width: 1010px)');
     const order = [...host.querySelectorAll('.quest > *')].map(node => node.classList[0]);
     expect(order.slice(0, 2)).toEqual(['quest-head', 'quest-card']);
     expect(order).toContain('quest-modules');

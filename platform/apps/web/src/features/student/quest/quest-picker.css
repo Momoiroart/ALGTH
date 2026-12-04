@@ -85,7 +85,8 @@
 .quest a:focus-visible, .quest button:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
 .quest-empty { padding: 24px; border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--card-shadow); }
 
-@media (max-width: 1010px) { .quest-pick { grid-template-columns: minmax(0, 1fr); } }
+/* Stacked (also SELECTOR_STACKED in QuestPicker): one column; module cards one per row so titles keep two lines. */
+@media (max-width: 1010px) { .quest-pick { grid-template-columns: minmax(0, 1fr); } .quest-modules ul { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 720px) {
   .quest-head { grid-template-columns: minmax(0, 1fr); }
   .quest-course { grid-column: 1; grid-row: auto; }

@@ -15,7 +15,7 @@ import palmArt from '../players/knight/art/palm.webp?url';
 import crabArt from '../players/knight/art/crab.webp?url';
 import crateArt from '../players/knight/art/crate.webp?url';
 import { GuideFace, guideFor } from '../harbor/HarborDispatch';
-import { PHONE_QUERY, usePhone } from '../harbor/usePhone';
+import { SELECTOR_STACKED, usePhone } from '../harbor/usePhone';
 import './quest-picker.css';
 
 const BEATS = ['place', 'problem', 'result'] as const;
@@ -59,7 +59,8 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   const chooseModule = (id: string) => { setPicked(undefined); setBeat(0); navigate(withModule(id)); };
   const withModule = (id: string) => mapLink(classId, id, course.id);
   const guide = guideFor(course.slug);
-  const phone = usePhone(PHONE_QUERY);
+  // The list and card stack at 1010 px (quest-picker.css), so from there the card leads with its Start.
+  const phone = usePhone(SELECTOR_STACKED);
 
   if (!current) return <p className="quest-empty">{t.noLessons}</p>;
   const story = (t.moduleStories as Record<string, { title: string; purpose: string; story: string }>)[moduleNarrativeKey(current.id, slugs(current.id))];
