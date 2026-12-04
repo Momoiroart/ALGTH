@@ -107,6 +107,8 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
                 {option.media ? <span className="py-option-media">{option.text && <Prose text={option.text[locale]}/>}<img src={option.media.src} width={option.media.width} height={option.media.height} alt={option.media.alt[locale]} decoding="async"/><span>{option.media.description[locale]}</span></span>
                   : option.code ? <span className="py-option-program">{option.text && <span className="py-option-caption"><Prose text={option.text[locale]}/></span>}
                   <OptionCode text={option.code}>{codeLines(option.code).map((line, i) => <span key={i} className="py-code-line" data-differs={differ.has(i) || undefined}>{line || ' '}{differ.has(i) && <span className="trace-sr"> ({t.differs})</span>}{'\n'}</span>)}</OptionCode>{order && <OrderLines code={option.code} t={t} lines={false}/>}</span>
+                  // HKICO papers (Engineer2 14:40): a text that is only this option's own letter is said once, by the letter.
+                  : letters && ['en', 'th'].every(l => (option.text?.[l as 'en'] ?? '').trim().toUpperCase() === 'ABCDE'[index]) ? null
                   : letters && (plainCard(option.text?.en ?? '') || (ask.mode === 'output' && outcomeCard(option.text))) ? <span className="py-option-plain">{option.text?.[locale]}</span>
                   : ask.mode === 'tile' || (ask.mode === 'output' && !outcomeCard(option.text)) ? <OptionCode text={option.text?.[locale] ?? ''}>{option.text?.[locale]}</OptionCode>
                   : <span><Prose text={option.text?.[locale] ?? ''}/></span>}

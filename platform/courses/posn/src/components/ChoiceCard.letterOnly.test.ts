@@ -1,0 +1,28 @@
+// HKICO papers (Engineer2 14:40 #88913, Director 14:40): 900/900 options of the nine sets carry only their own letter as
+// text (the choice is in the printed picture), so a lettered card read "A A". A letter-only option shows its letter once,
+// and its name is that one letter; options with real text keep letter + text.
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+import { describe, expect, it } from 'vitest';
+import { pyCopy } from '../pysteps/copy.ts';
+import { ChoiceCard } from './ChoiceCard.tsx';
+
+type Choice = Parameters<typeof ChoiceCard>[0]['ask'];
+const ask = (texts: string[]) => ({
+  kind: 'choice', mode: 'true', prompt: { en: 'Pick one', th: 'เลือกหนึ่งข้อ' },
+  options: texts.map((text, i) => ({ id: 'abcde'[i]!, text: { en: text, th: text }, note: { en: '', th: '' } })),
+}) as unknown as Choice;
+const render = (texts: string[], locale: 'en' | 'th' = 'en') => renderToStaticMarkup(createElement(ChoiceCard, {
+  id: 'letters', ask: ask(texts), picked: new Set<string>(), onPick() {}, notes: new Set<string>(), locale, t: pyCopy[locale], disabled: false, test: true,
+}));
+const visible = (html: string) => [...html.matchAll(/<label>(.*?)<\/label>/g)].map(m => m[1]!.replace(/<input[^>]*>/, '').replace(/<[^>]+>/g, '').trim());
+
+describe('letter-only options', () => {
+  it('show the letter once in EN and TH', () => {
+    expect(visible(render(['A', 'B', 'C', 'D', 'E']))).toEqual(['A', 'B', 'C', 'D', 'E']);
+    expect(visible(render(['A', 'B', 'C', 'D', 'E'], 'th'))).toEqual(['A', 'B', 'C', 'D', 'E']);
+  });
+  it('keep letter + text when the text says something', () => {
+    expect(visible(render(['10', '20', '30', '40', '50']))).toEqual(['A10', 'B20', 'C30', 'D40', 'E50']);
+  });
+});
