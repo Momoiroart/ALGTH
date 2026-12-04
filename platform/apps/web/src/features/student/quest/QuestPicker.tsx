@@ -88,7 +88,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
         <div className="quest-card-body">
           <p className="quest-card-line">{t.questLessonLine(chosenIndex + 1, stateWord(chosen))}</p>
           <h2 id={`${cardId}-title`}>{title(chosen.title)}</h2>
-          {story && <><h3>{t.questTry}</h3><p>{chosen.slug === 'ck-l1' ? t.campLessonMission : story.purpose}</p></>}
+          {story && <><h3>{t.questTry}</h3><p>{chosen.slug === 'ck-l1' ? t.campLessonMission : t.questTryLines[chosen.slug] ?? story.purpose}</p></>}
           <h3 className="quest-reward-title">{t.questRewardTitle}</h3>
           <p className="quest-reward"><Star size={16} fill="currentColor" aria-hidden="true"/>{t.questReward}</p>
           {locked

@@ -177,7 +177,14 @@ export const studentEn = {
   questList: 'Quests in this module', questStateDone: 'Done', questStateCurrent: 'In progress', questStateReady: 'Ready to play', questStateLocked: 'Locked',
   questLessonLine: (n: number, state: string) => `Lesson ${n} · ${state}`,
   questTry: 'What you will try', questReward: '1 star the first time you pass', questRewardTitle: 'Reward for passing',
-  questFind: (thing: string) => `What you will find: ${thing}`, questProps: { lantern: 'the guiding lantern', palm: 'the oasis palm', crab: 'the cave crab', crate: 'the supply crate', guardian: 'the stone guardian', iceBlock: 'the ice block', goldKey: 'the golden key', babyDragon: 'the baby dragon' }, questCourse: 'My courses', questExplore: 'Explore the island in 3D', questProgress: (done: number, total: number, stars: number) => `${done} / ${total} lessons · ${stars} stars`,
+  questFind: (thing: string) => `What you will find: ${thing}`, questProps: { lantern: 'the guiding lantern', palm: 'the oasis palm', crab: 'the cave crab', crate: 'the supply crate', guardian: 'the stone guardian', iceBlock: 'the ice block', goldKey: 'the golden key', babyDragon: 'the baby dragon' }, questCourse: 'My courses',
+  // QA 10:56: each quest's own goal and rule (from the lesson's tasks), not the module's purpose.
+  questTryLines: {
+    'ck-l2': 'Walk Kit onto each dry palm bed, press Plant, then reach the flag.',
+    'ck-l3': 'Find the safe way through the crab cave: stand next to a crab and press Torch, and step around dark pits.',
+    'ck-l4': 'Queue all your moves first, then press Play and watch Kit follow your plan.',
+    'ck-l5': 'Plan the moves and the sword in order, then press Play to get past each stone guardian.',
+  } as Record<string, string>, questExplore: 'Explore the island in 3D', questProgress: (done: number, total: number, stars: number) => `${done} / ${total} lessons · ${stars} stars`,
   companionNames: { wun: 'Wun', tumtum: 'Tumtum', mok: 'Mok', tao: 'Captain Tao' },
   companionGrowth: 'Finish every lesson in this module to reveal your companions’ new look.',
   companionEvolved: 'Every lesson is complete. Your companions have a new look!',

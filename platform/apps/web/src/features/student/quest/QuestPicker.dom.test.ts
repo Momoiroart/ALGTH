@@ -194,3 +194,15 @@ it.each([['ck-l5', 'guardian', 'quest-prop-guardian'], ['ck-l6', 'iceBlock', 'qu
   expect(q('.quest-card-art img')?.getAttribute('src')).toContain(file);
   expect(q('.quest-card-art figcaption')?.textContent).toBe(studentTh.questFind(studentTh.questProps[key]));
 });
+
+// QA 10:56: "What you will try" names each quest's own goal and rule, in both languages.
+it.each([['ck-l2', 'en'], ['ck-l3', 'en'], ['ck-l4', 'en'], ['ck-l5', 'en'], ['ck-l2', 'th'], ['ck-l3', 'th'], ['ck-l4', 'th'], ['ck-l5', 'th']] as const)
+('%s (%s): the try line is the quest\'s own goal', (slug, locale) => {
+  const t = locale === 'th' ? studentTh : studentEn;
+  const one = [lesson('p', slug, 'm1', 1, 'ready')];
+  act(() => root.render(h(MemoryRouter, null,
+    h(QuestPicker, { map: { ...map, lessons: one, byClass: new Map([['B', one]]) }, course: knight, modules: [m1], lessons: one, classId: 'B', locale, t, calm: true }))));
+  const tryLine = q('.quest-card h3 + p')?.textContent;
+  expect(tryLine).toBe(t.questTryLines[slug]);
+  expect(tryLine).not.toBe(t.moduleStories.knight.purpose);
+});

@@ -57,6 +57,8 @@
   .quest-stage > .quest-banner { min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); padding: 22px 24px; }
   .quest-stage > .quest-card { grid-template-columns: minmax(0, 1fr) minmax(0, 150px); }
   .quest-stage > .quest-card .quest-card-art img { width: min(100%, 130px); }
+  /* QA 10:56 (2529/2548): Start keeps a button's width instead of stretching across a very wide card. */
+  .quest-stage .quest-start { max-width: 420px; }
 }
 .quest-list ol { grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); }
 .quest-list { padding: 16px; border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--card-shadow); }
