@@ -34,9 +34,11 @@ function bannerIsland(slug: string) {
 }
 type Course = CourseMap['courses'][number];
 
-export function QuestPicker({ map, course, modules, lessons, classId, locale, t, unit = '', calm, kind }: {
+export function QuestPicker({ map, course, modules, lessons, classId, locale, t, unit = '', calm, kind, onClass }: {
   map: CourseMap; course: Course; modules: MapModule[]; lessons: MapLesson[]; classId: string; locale: string; t: StudentCopy;
   unit?: string; calm: boolean; kind?: string;
+  /** With more than one class, the class choice sits in the header beside the course (one row on phones). */
+  onClass?: (id: string) => void;
 }) {
   const lang = locale === 'th' ? 'th' : 'en';
   const navigate = useNavigate();
@@ -80,7 +82,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
           <p className="quest-card-line">{t.questLessonLine(chosenIndex + 1, stateWord(chosen))}</p>
           <h2 id={`${cardId}-title`}>{title(chosen.title)}</h2>
           {story && <><h3>{t.questTry}</h3><p>{chosen.slug === 'ck-l1' ? t.campLessonMission : story.purpose}</p></>}
-          <h3>{t.questRewardTitle}</h3>
+          <h3 className="quest-reward-title">{t.questRewardTitle}</h3>
           <p className="quest-reward"><Star size={16} fill="currentColor" aria-hidden="true"/>{t.questReward}</p>
           {locked
             ? <p className="quest-locked">{t.notOpen}</p>
@@ -100,12 +102,21 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
         <ChevronLeft size={18} aria-hidden="true"/>{t.questBack}</Link>
       <p className="quest-course-line">{title(course.title)}{className ? ` / ${className}` : ''}</p>
       <h1>{t.questTitle}</h1>
-      {map.courses.length > 1 && <label className="quest-course">
-        <span>{t.questCourse}</span>
-        <select className="quest-course-select" value={course.id} onChange={event => navigate(mapLink(classId, '', event.target.value))}>
-          {map.courses.map(item => <option key={item.id} value={item.id}>{title(item.title)}</option>)}
-        </select>
-      </label>}
+      {(map.courses.length > 1 || (onClass && map.classes.length > 1)) && <div className="quest-pickers">
+        {map.courses.length > 1 && <label className="quest-course">
+          <span>{t.questCourse}</span>
+          <select className="quest-course-select" value={course.id} onChange={event => navigate(mapLink(classId, '', event.target.value))}>
+            {map.courses.map(item => <option key={item.id} value={item.id}>{title(item.title)}</option>)}
+          </select>
+        </label>}
+        {onClass && map.classes.length > 1 && <label className="quest-course">
+          <span>{t.className}</span>
+          <select className="quest-class-select" value={classId} onChange={event => onClass(event.target.value)}>
+            <option value="">{t.allClasses}</option>
+            {map.classes.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}
+          </select>
+        </label>}
+      </div>}
     </header>
     {phone && questCard}
 

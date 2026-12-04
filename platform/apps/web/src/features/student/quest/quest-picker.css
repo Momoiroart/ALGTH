@@ -3,8 +3,9 @@
 .quest { display: grid; gap: 18px; width: 100%; color: var(--color-ink); }
 .quest-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; row-gap: 4px; align-items: end; }
 .quest-head > * { grid-column: 1; }
-/* Mock: the course picker sits at the right of the title block. */
-.quest-course { grid-column: 2; grid-row: 2 / span 2; display: grid; gap: 6px; font-weight: 800; color: var(--color-ink); }
+/* Mock: the course picker sits at the right of the title block; the class picker (more than one class) joins it. */
+.quest-pickers { grid-column: 2; grid-row: 2 / span 2; display: flex; flex-wrap: wrap; gap: 10px; align-items: end; }
+.quest-course { display: grid; gap: 6px; font-weight: 800; color: var(--color-ink); }
 .quest-course select { min-width: 220px; min-height: 48px; padding: 0 14px; border: 1px solid var(--color-border); border-radius: var(--radius-control);
   background: var(--color-surface); color: var(--color-ink); font: 700 var(--type-body)/1.5 var(--font-body); }
 .quest-course select:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
@@ -88,9 +89,19 @@
 /* Stacked (also SELECTOR_STACKED in QuestPicker): one column; module cards one per row so titles keep two lines. */
 @media (max-width: 1010px) { .quest-pick { grid-template-columns: minmax(0, 1fr); } .quest-modules ul { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 720px) {
-  .quest-head { grid-template-columns: minmax(0, 1fr); }
-  .quest-course { grid-column: 1; grid-row: auto; }
-  .quest-course select { width: 100%; }
+  /* Quest first-screen probe (fab83219): at 320×700 Start sat 92 px under the bottom bar. Phones: label and select on
+     one row, tighter rhythm, and the reward heading read by screen readers only (the star line says it). */
+  .quest { gap: 12px; }
+  .quest-head { grid-template-columns: minmax(0, 1fr); row-gap: 2px; }
+  .quest-back { min-height: 44px; }
+  .quest h1 { font-size: var(--type-h1); }
+  .quest-pickers { grid-column: 1; grid-row: auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: 8px; margin-top: 6px; }
+  .quest-course { gap: 2px; font-size: var(--type-small); }
+  .quest-course select { width: 100%; min-width: 0; }
+  .quest-card-body { gap: 4px; padding: 14px 16px; }
+  .quest-card h2 { margin-bottom: 2px; }
+  .quest-card h3.quest-reward-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .quest-start { margin-top: 8px; }
   .quest-banner { grid-template-columns: minmax(0, 1fr); padding: 20px; }
   .quest-banner-art { justify-self: center; width: min(78%, 300px); }
   .quest-talk { right: 10px; bottom: 10px; }

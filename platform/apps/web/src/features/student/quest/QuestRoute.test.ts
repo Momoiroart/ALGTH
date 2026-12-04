@@ -83,3 +83,13 @@ it('keeps Pong\'s expedition for an HKICO course and the course selector without
   expect(list).not.toContain('class="quest"');
   expect(h1s(list)).toBe(1);
 });
+
+it('with two classes, the class choice sits in the quest header beside the course, not in a block above it', () => {
+  const twoClasses: CourseMap = { ...map, classes: [...map.classes, { id: 'B', name: 'Class B', courseIds: ['knight'] }],
+    byClass: new Map([['A', lessons], ['B', lessons]]) };
+  const html = page('?course=knight&class=A', twoClasses);
+  expect(html).not.toContain('class="course-map-side"');
+  const head = html.slice(html.indexOf('<header class="quest-head"'), html.indexOf('</header>', html.indexOf('<header class="quest-head"')));
+  expect(head).toContain('class="quest-class-select"');
+  expect(head).toContain('<option value="A" selected="">Class A</option>');
+});

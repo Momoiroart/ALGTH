@@ -86,10 +86,9 @@ function CourseMapView() {
     <TrapDeck lessons={source} t={t} locale={auth.locale} classId={classId} learner={auth.profile?.display_name}/>
   </details>;
   if (course && quest) return <div className="course-map island-course-map" data-view="quest">
-    {classPicker}
     <div className="course-map-main">
       <QuestPicker key={course.id} map={map} course={course} modules={modules} lessons={source} classId={classId} locale={auth.locale} t={t}
-        unit={activeModule || ''} calm={prefs.lite || prefs.reducedMotion || isCalm()} kind={playerKind(map, course.id)}/>
+        unit={activeModule || ''} calm={prefs.lite || prefs.reducedMotion || isCalm()} kind={playerKind(map, course.id)} onClass={pickClass}/>
       {practice}
     </div>
   </div>;
