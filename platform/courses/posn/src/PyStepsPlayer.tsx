@@ -649,7 +649,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
         const answer = await marking.check(i + 1, choice);
         setLocks(new Map(lockedRef.current).set(i + 1, { choice: answer.choice, correct: answer.correct }));
       }
-      const state = await marking.finish(); setTestState(state); setLocks(lockedOf(state)); cue('win');
+      // A paused set (practiceOnly) is never scored: its picks are saved by Check, so it only reads them back (QA 15:04).
+      const state = practiceOnly ? await marking.reload() : await marking.finish(); setTestState(state); setLocks(lockedOf(state)); cue(practiceOnly ? 'pass' : 'win');
     } catch (error) {
       // Marked in another window: the reloaded state shows the score, so nothing more to say.
       const state = await recover(error); if (!state?.finished && !closedRef.current) setProblem(t.test.markError);

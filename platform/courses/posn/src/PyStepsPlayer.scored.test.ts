@@ -212,12 +212,13 @@ describe('scored full test: the last page shows the score', () => {
   // offers "Save my answers", never "Mark my test" or a score, and says the answers are saved.
   it('a paper with every question unmarked saves the answers and never offers marking or a score', async () => {
     const marking = fakeMarking({ unmarked: lesson.steps.map((_, i) => i + 1) });
-    marking.finish = marking.reload;
     await mount({ marking, initialCode: serializeDraft({ ...emptyDraft(), at: `synthetic-q${total}` }) });
     expect(byTest('hkico-next-task')?.textContent).toContain(pyCopy.en.test.saveAll);
     expect(page.body.textContent).not.toContain(pyCopy.en.test.markAll);
     await pick('b'); await click('hkico-next-task');
     expect(vi.mocked(marking.check).mock.calls).toEqual([[total, 'b']]);
+    // QA 15:04: the player itself never asks the server to score a paused set (finish_test_round would refuse it).
+    expect(marking.finish).not.toHaveBeenCalled(); expect(marking.reload).toHaveBeenCalled();
     expect(byTest('test-score')).toBeNull();
     expect(page.body.textContent).toContain(pyCopy.en.test.savedNote);
     expect(byTest('test-mark-all')?.textContent).toBe(pyCopy.en.test.saveAll);
