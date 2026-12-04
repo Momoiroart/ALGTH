@@ -10,6 +10,8 @@ import { LearnerLink as Link } from '../LearnerLink';
 import { countLessons, lessonLink, mapLink, nextLesson, type CourseMap, type MapLesson, type MapModule } from '../courseMapModel';
 import { circuitCover, courseCoverArt } from '../assets/assetRegistry';
 import lanternProp from '../players/knight/art/lantern.webp?url';
+import lanternLit from './assets/art-007-fallback-lit.webp?url';
+import { lessonScene } from './lessonScenes';
 import { isDesertCourse } from '../chart/desertPlaces';
 import { dockFriend } from '../dock/model';
 import kitFace from '../players/knight/art/kit-face-ready.webp?url';
@@ -44,44 +46,66 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
   const locale = (given ?? 'en') === 'th' ? 'th' : 'en';
   const [beat, setBeat] = useState(0);
   const camp = scene && course.slug === 'coding-knight';
+  const next = nextLesson(lessons); const counts = countLessons(lessons);
+  // HARBOR-10328 (plan #10321 §6 CK-02..CK-05): only the exact lesson + version gets its layered scene; Talk then lights
+  // its lanterns one per press instead of the place → problem → result beats. Lite, reduced motion or a failed scene
+  // show the same end: every lantern lit, the route words and the lit picture.
+  const story = lessonScene(next);
+  const [pressed, setPressed] = useState(0);
   const bannerHost = useRef<HTMLDivElement>(null), banner = useRef<BannerScene | null>(null);
   const [bannerState, setBannerState] = useState<BannerState>('loading');
+  const staticStory = !!story && (!camp || still || bannerState === 'fallback');
+  const lit = story ? (staticStory ? story.lanternSteps : pressed) : 0;
   const beatNow = useRef(beat); beatNow.current = beat;
+  const litNow = useRef(lit); litNow.current = lit;
   useEffect(() => {
     if (!camp) return;
     let cancelled = false; setBannerState('loading');
     void import('./bannerScene').then(({ mountBanner }) => {
       if (cancelled || !bannerHost.current) return;
-      banner.current = mountBanner(bannerHost.current, { beat: beatNow.current as BannerBeat, still }, { onState: next => { if (!cancelled) setBannerState(next); } });
+      banner.current = mountBanner(bannerHost.current, { beat: beatNow.current as BannerBeat, still, ...(story ? { scene: story } : {}) },
+        { onState: next => { if (!cancelled) setBannerState(next); } });
+      if (story && litNow.current > 0) banner.current.lightTo(litNow.current);
     }).catch(() => { if (!cancelled) setBannerState('fallback'); });
     return () => { cancelled = true; banner.current?.dispose(); banner.current = null; };
-  }, [camp, still]);
+  }, [camp, still, story]);
   useEffect(() => { banner.current?.setBeat(beat as BannerBeat); }, [beat]);
-  const next = nextLesson(lessons); const counts = countLessons(lessons);
+  useEffect(() => { if (story && lit > 0) banner.current?.lightTo(lit); }, [story, lit]);
   const guide = guideFor(course.slug);
   const title = course.title[locale] || course.title.en || course.slug;
   // Only cut-out (alpha) props sit on the cover; the opaque waypoint discs showed a dark square (QA 9035). Coding Knight's
   // lantern is ART-007's own sprite; courses without a cut-out prop show the cover alone.
   const prop = next && course.slug === 'coding-knight' ? lanternProp : undefined;
   const render = isDesertCourse(course.slug);
-  const cover = course.slug === 'coding-knight' && modules.some(unit => unit.courseId === course.id && unit.id === CIRCUIT_ISLE_MODULE_ID)
-    ? circuitCover : courseCoverArt(course.slug);
-  const line = beat === 1 ? t.harborProblem(course.slug) : beat === 2 ? t.harborResult(course.slug)
-    : t.harborPlace(course.slug);
-  return <section className="harbor-dispatch" id={id} aria-labelledby={`${id}-title`} data-beat={BEATS[beat]} data-course={course.slug}>
+  const cover = staticStory ? lanternLit
+    : course.slug === 'coding-knight' && modules.some(unit => unit.courseId === course.id && unit.id === CIRCUIT_ISLE_MODULE_ID)
+      ? circuitCover : courseCoverArt(course.slug);
+  const routeLit = !!story && lit >= story.lanternSteps;
+  const line = story
+    ? routeLit ? t.harborLanternRoute(story.lanternSteps) : lit > 0 ? t.harborLanternStep(lit, story.lanternSteps) : t.harborPlace(course.slug)
+    : beat === 1 ? t.harborProblem(course.slug) : beat === 2 ? t.harborResult(course.slug) : t.harborPlace(course.slug);
+  const talkStep = story
+    ? () => setPressed(current => Math.min(current + 1, story.lanternSteps))
+    : () => setBeat(current => Math.min(current + 1, 2));
+  return <section className="harbor-dispatch" id={id} aria-labelledby={`${id}-title`} data-beat={story ? (routeLit ? 'result' : 'problem') : BEATS[beat]}
+    data-course={course.slug} data-lanterns={story ? lit : undefined}>
     <div className="harbor-dispatch-art" aria-hidden="true" data-cover={render ? 'render' : 'scene'} data-scene={camp ? bannerState : undefined}>
       {camp && <div className="harbor-banner-scene" ref={bannerHost}/>}
       <img className="harbor-cover" src={cover} alt="" width={800} height={500} draggable={false}/>
-      {prop && <img className="harbor-prop" src={prop} alt="" width={160} height={160} draggable={false}/>}
+      {prop && !staticStory && <img className="harbor-prop" src={prop} alt="" width={160} height={160} draggable={false}/>}
     </div>
-    <button type="button" className="harbor-talk" aria-label={t.harborTalk(guide.name[locale])} onClick={() => setBeat(current => Math.min(current + 1, 2))}>
+    <button type="button" className="harbor-talk" aria-label={t.harborTalk(guide.name[locale])} onClick={talkStep}>
       <GuideFace guide={guide}/>
       <span aria-hidden="true">{t.harborTalk(guide.name[locale])}</span>
     </button>
     <div className="harbor-dispatch-body">
       <p className="harbor-course-line">{title}{className && <> <span aria-hidden="true">/</span> {className}</>}</p>
       <h2 id={`${id}-title`}>{next ? next.title[locale] || next.title.en || next.slug : t.allDone}</h2>
+      {story && <p className="harbor-lantern-intro">{t.harborLanternIntro}</p>}
       <p className="harbor-guide" aria-live="polite">{line}</p>
+      {story && <ol className="harbor-lanterns" aria-hidden="true">
+        {Array.from({ length: story.lanternSteps }, (_, index) => <li key={index} data-lit={index < lit ? 'on' : 'off'}/>)}
+      </ol>}
       <div className="harbor-progress">
         <strong>{t.lessonsDoneOf(counts.completed, counts.total)}</strong>
         <ol className="harbor-steps" aria-hidden="true">

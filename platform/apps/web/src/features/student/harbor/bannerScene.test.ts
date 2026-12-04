@@ -2,10 +2,10 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import type { RenderLoopOptions } from '@algorithmics/stage3d';
-import { mountBanner, type BannerState } from './bannerScene';
+import { KIT_POINT_AIM, KIT_POINT_HIT_S, mountBanner, type BannerState } from './bannerScene';
 
 const mocks = vi.hoisted(() => ({
-  options: null as RenderLoopOptions | null, noWebGL: false,
+  options: null as RenderLoopOptions | null, noWebGL: false, tier: 'medium' as string, pixelRatio: 0,
   render: vi.fn(), rendererDispose: vi.fn(), contextLoss: vi.fn(), loopDispose: vi.fn(),
   idle: vi.fn(), animate: vi.fn(), wake: vi.fn(), probe: vi.fn(),
 }));
@@ -15,7 +15,7 @@ vi.mock('three', async original => {
     constructor() { if (mocks.noWebGL) throw new Error('Error creating WebGL context.'); }
     shadowMap = { enabled: false, type: 0 }; toneMapping = 0; toneMappingExposure = 1;
     info = { render: { triangles: 0, calls: 0 } };
-    setClearColor() {} setPixelRatio() {} setSize() {}
+    setClearColor() {} setPixelRatio(ratio: number) { mocks.pixelRatio = ratio; } setSize() {}
     render(...args: unknown[]) { mocks.render(...args); }
     dispose() { mocks.rendererDispose(); } forceContextLoss() { mocks.contextLoss(); }
   } };
@@ -24,7 +24,7 @@ vi.mock('@algorithmics/stage3d', () => ({
   antialiasFor: () => false,
   createRenderLoop: (options: RenderLoopOptions) => {
     mocks.options = options;
-    return { tier: 'medium', idle: mocks.idle, animate: mocks.animate, wake: mocks.wake, probe: mocks.probe,
+    return { get tier() { return mocks.tier; }, idle: mocks.idle, animate: mocks.animate, wake: mocks.wake, probe: mocks.probe,
       dispose: () => { mocks.loopDispose(); options.renderer.forceContextLoss(); options.renderer.dispose(); } };
   },
 }));
@@ -43,15 +43,22 @@ vi.mock('three/addons/loaders/GLTFLoader.js', async () => {
       const url = new TextDecoder().decode(bytes);
       const scene = new T.Group();
       let animations: THREE.AnimationClip[] = [];
-      if (url.includes('kit-meshy-web')) {
+      if (url.includes('kit-meshy-web') || url.includes('harbor/kit-point')) {
         scene.add(box('char1'));
         animations = ['walk', 'idle', 'cheer', 'plant', 'torch'].map(name => new T.AnimationClip(`kit_${name}`, 1, []));
+        // A2 Kit (Engineer pack): the original rig plus the 0.7 s pointing clip.
+        if (url.includes('kit-point')) animations.push(new T.AnimationClip('kit_point', .7, []));
       } else if (url.includes('art-007')) scene.add(box('Glowing panels', 'ART007_LanternGlass'));
       else if (url.includes('art-014')) {
         const ground = box('ART014_SandGround');
         ground.scale.set(20, .2, 16);
         ground.position.y = -.2;
-        scene.add(ground);
+        // The far sandstone wall behind the camp and the rock dressing around it (real ART-014 node names).
+        const far = box('ART014_FarSandstone');
+        far.position.set(0, .5, -6.5);
+        const rocks = box('ART014_RockDressing');
+        rocks.position.set(-4.5, .3, 2.5);
+        scene.add(ground, far, rocks);
       } else if (url.includes('route-step')) scene.add(box('Inlay tile', 'Inlay tile'));
       else if (url.includes('desert-map-r1/camp')) {
         // The chart camp place: a tent on its own sand disc (the banner stands the tent on the ART-014 sand instead).
@@ -100,7 +107,7 @@ const lanternLight = (scene: THREE.Scene) => scene.getObjectByName('banner-lante
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mocks.options = null; mocks.noWebGL = false;
+  mocks.options = null; mocks.noWebGL = false; mocks.tier = 'medium'; mocks.pixelRatio = 0;
   states = []; assets = [];
   host = document.body.appendChild(document.createElement('div'));
 });
@@ -285,6 +292,52 @@ it('a lost WebGL context falls back, removes the canvas and frees the GPU', asyn
   expect(mocks.rendererDispose).toHaveBeenCalled();
 });
 
+// HARBOR-10328 bug: the loop reports a measured Lite tier through onLost (its 60-frame probe, or a page ceiling another
+// view measured). The banner used to treat that as a failure and removed the scene ~1-1.7 s after ready.
+it('a measured Lite tier after ready keeps the scene: still ready, canvas kept, shadows off, DPR 1', async () => {
+  vi.stubGlobal('fetch', okFetch());
+  mountBanner(host, { beat: 0, still: false }, cb());
+  await settle();
+  mocks.options!.onReady!();
+  mocks.tier = 'lite';
+  mocks.options!.onLost!();
+  await settle();
+  expect(host.dataset.state).toBe('ready');
+  expect(states).toEqual(['loading', 'ready']);
+  expect(host.querySelector('canvas')).not.toBeNull();
+  expect(mocks.loopDispose).not.toHaveBeenCalled();
+  expect(host.dataset.tier).toBe('lite');
+  expect(mocks.pixelRatio).toBe(1);
+  const scene = drawnScene();
+  expect((scene.getObjectByName('banner-sun') as THREE.DirectionalLight).castShadow).toBe(false);
+  // The loop stops booking frames when it reports Lite; the banner books the next one itself.
+  expect(mocks.wake).toHaveBeenCalled();
+});
+
+it('a lost WebGL context still falls back when the tier is Lite', async () => {
+  vi.stubGlobal('fetch', okFetch());
+  mountBanner(host, { beat: 0, still: false }, cb());
+  await settle();
+  mocks.options!.onReady!();
+  mocks.tier = 'lite';
+  mocks.options!.canvas.dispatchEvent(new Event('webglcontextlost'));
+  mocks.options!.onLost!();
+  expect(host.dataset.state).toBe('fallback');
+  expect(host.querySelector('canvas')).toBeNull();
+});
+
+it('a step down to Low drops the shadow map size but keeps shadows', async () => {
+  vi.stubGlobal('fetch', okFetch());
+  mountBanner(host, { beat: 0, still: false }, cb());
+  await settle();
+  mocks.options!.onReady!();
+  mocks.options!.onTier!('low');
+  const sun = drawnScene().getObjectByName('banner-sun') as THREE.DirectionalLight;
+  expect(sun.castShadow).toBe(true);
+  expect(sun.shadow.mapSize.x).toBe(256);
+  expect(host.dataset.state).toBe('ready');
+});
+
 it('setPaused stops and restarts the idle motion', async () => {
   vi.stubGlobal('fetch', okFetch());
   const banner = mountBanner(host, { beat: 0, still: false }, cb());
@@ -307,4 +360,151 @@ it('dispose is idempotent, removes the canvas, and a late load or beat after it 
   banner.setBeat(2);
   banner.setPaused(true);
   expect(states).toEqual(['loading']);
+});
+
+// HARBOR-10328 CK-02..CK-04: the ck-l1 lesson scene ("Four lanterns, one after another", ck-t11).
+const lessonScene = { key: 'ck-lantern', lanternSteps: 4 } as const;
+const lanterns = (scene: THREE.Scene) => [1, 2, 3, 4].map(n => scene.getObjectByName(`banner-lantern-${n}`)!);
+const lanternLit = (scene: THREE.Scene, n: number) => {
+  let glass: THREE.MeshStandardMaterial | undefined;
+  scene.getObjectByName(`banner-lantern-${n}`)!.traverse(node => {
+    if (node instanceof THREE.Mesh && (node.material as THREE.Material).name === 'ART007_LanternGlass') glass = node.material as THREE.MeshStandardMaterial;
+  });
+  const light = scene.getObjectByName(`banner-lantern-glow-${n}`) as THREE.PointLight;
+  return glass!.emissiveIntensity > 1 && light.intensity > 1;
+};
+const litCount = (scene: THREE.Scene) => [1, 2, 3, 4].filter(n => lanternLit(scene, n)).length;
+
+it('lesson mode loads the A2 pointing Kit and one lantern file, and stands four lanterns in a left-to-right chain', async () => {
+  const fetch = okFetch();
+  vi.stubGlobal('fetch', fetch);
+  mountBanner(host, { beat: 0, still: true, scene: lessonScene }, cb());
+  await settle();
+  const files = assets.map(url => url.split('/').slice(-2).join('/'));
+  expect(files).toContain('harbor/kit-point.glb');
+  expect(files).not.toContain('characters/kit-meshy-web.glb');
+  expect(files.filter(file => file === 'props/art-007-camp-lantern.glb')).toHaveLength(1);
+  const scene = drawnScene();
+  const camera = mocks.render.mock.lastCall![1] as THREE.PerspectiveCamera;
+  camera.updateMatrixWorld(true);
+  const chain = lanterns(scene);
+  expect(chain.every(Boolean)).toBe(true);
+  // Each lantern owns its glass (lighting one never lights another) and its own point light.
+  const glasses = new Set<THREE.Material>();
+  chain.forEach(lantern => lantern.traverse(node => { if (node instanceof THREE.Mesh) glasses.add(node.material as THREE.Material); }));
+  expect(glasses.size).toBe(4);
+  // A→B→C→D reads left to right on screen, all in view.
+  const xs = chain.map(lantern => lantern.getWorldPosition(new THREE.Vector3()).project(camera));
+  for (let i = 1; i < 4; i++) expect(xs[i]!.x).toBeGreaterThan(xs[i - 1]!.x);
+  xs.forEach(p => { expect(Math.abs(p.x)).toBeLessThan(1); expect(Math.abs(p.y)).toBeLessThan(1); });
+  expect(litCount(scene)).toBe(0);
+});
+
+it('lesson mode groups the scene into far, mid, kit, fore and light layers', async () => {
+  vi.stubGlobal('fetch', okFetch());
+  mountBanner(host, { beat: 0, still: true, scene: lessonScene }, cb());
+  await settle();
+  const scene = drawnScene();
+  const layer = (name: string) => scene.getObjectByName(`banner-layer-${name}`)!;
+  const inLayer = (object: string, name: string) => {
+    let node: THREE.Object3D | null = scene.getObjectByName(object)!;
+    while (node && node !== layer(name)) node = node.parent;
+    return node === layer(name);
+  };
+  expect(inLayer('ART014_FarSandstone', 'far')).toBe(true);
+  expect(inLayer('ART014_SandGround', 'mid')).toBe(true);
+  expect(inLayer('banner-camp', 'mid')).toBe(true);
+  expect(inLayer('banner-tower', 'mid')).toBe(true);
+  expect(inLayer('banner-kit', 'kit')).toBe(true);
+  expect(inLayer('ART014_RockDressing', 'fore')).toBe(true);
+  expect(inLayer('banner-lantern-glow-1', 'light')).toBe(true);
+  expect(inLayer('banner-lantern-1', 'light')).toBe(true);
+});
+
+it('lesson mode idle drifts the layers at different rates; still mode never registers the drift', async () => {
+  vi.stubGlobal('fetch', okFetch());
+  mountBanner(host, { beat: 0, still: false, scene: lessonScene }, cb());
+  await settle();
+  const scene = drawnScene();
+  const idle = mocks.idle.mock.calls.map(call => call[0]).filter(Boolean).at(-1) as (dt: number) => void;
+  for (let i = 0; i < 30; i++) idle(1 / 24);
+  const shift = (name: string) => scene.getObjectByName(`banner-layer-${name}`)!.position.length();
+  expect(shift('far')).toBeGreaterThan(0);
+  expect(shift('fore')).toBeGreaterThan(0);
+  expect(shift('far')).not.toBeCloseTo(shift('fore'), 4);
+  // The ground layer is the anchor: what stands on it does not slide.
+  expect(shift('mid')).toBe(0);
+});
+
+it('lightTo(n): Kit turns and points at lantern n, which lights at the point apex; lit lanterns stay lit', async () => {
+  vi.stubGlobal('fetch', okFetch());
+  const banner = mountBanner(host, { beat: 0, still: false, scene: lessonScene }, cb());
+  await settle();
+  const scene = drawnScene();
+  const run = (seconds: number) => {
+    const tick = mocks.animate.mock.lastCall![0] as (dt: number, now: number) => boolean;
+    for (let t = 0; t < seconds; t += .02) tick(.02, t * 1000);
+  };
+  const kit = scene.getObjectByName('banner-kit')!;
+  const rest = kit.rotation.y;
+  // Kit's pointing arm (his yaw plus the clip's aim) faces lantern n.
+  const aimAt = (n: number) => {
+    const to = scene.getObjectByName(`banner-lantern-${n}`)!.getWorldPosition(new THREE.Vector3()).sub(kit.getWorldPosition(new THREE.Vector3()));
+    const bearing = Math.atan2(to.x, to.z);
+    const pointing = kit.rotation.y + KIT_POINT_AIM;
+    return Math.abs(Math.atan2(Math.sin(bearing - pointing), Math.cos(bearing - pointing)));
+  };
+  banner.lightTo(1);
+  expect(mocks.animate).toHaveBeenCalled();
+  run(KIT_POINT_HIT_S - .08);
+  expect(litCount(scene)).toBe(0);
+  run(.2);
+  expect(lanternLit(scene, 1)).toBe(true);
+  expect(litCount(scene)).toBe(1);
+  expect(aimAt(1)).toBeLessThan(THREE.MathUtils.degToRad(8));
+  // After the point Kit turns back to his resting three-quarter view (face to the camera), the lantern still burning.
+  run(1.4);
+  expect(kit.rotation.y).toBeCloseTo(rest, 2);
+  expect(lanternLit(scene, 1)).toBe(true);
+  banner.lightTo(2);
+  run(KIT_POINT_HIT_S + .12);
+  expect(lanternLit(scene, 1)).toBe(true);
+  expect(lanternLit(scene, 2)).toBe(true);
+  expect(aimAt(2)).toBeLessThan(THREE.MathUtils.degToRad(8));
+  run(1.4);
+  banner.lightTo(1);
+  run(1.2);
+  expect(litCount(scene)).toBe(2);
+});
+
+it('lightTo in still mode snaps the lanterns on with no clip or animation', async () => {
+  vi.stubGlobal('fetch', okFetch());
+  const banner = mountBanner(host, { beat: 0, still: true, scene: lessonScene }, cb());
+  await settle();
+  banner.lightTo(3);
+  const scene = drawnScene();
+  expect(litCount(scene)).toBe(3);
+  expect(lanternLit(scene, 4)).toBe(false);
+  expect(mocks.animate).not.toHaveBeenCalled();
+  expect(mocks.idle).not.toHaveBeenCalledWith(expect.any(Function));
+});
+
+it('lightTo before the models arrive lights those lanterns once the scene is built', async () => {
+  vi.stubGlobal('fetch', okFetch());
+  const banner = mountBanner(host, { beat: 0, still: false, scene: lessonScene }, cb());
+  banner.lightTo(2);
+  await settle();
+  expect(litCount(drawnScene())).toBe(2);
+});
+
+it('without a lesson scene the banner keeps today\'s camp: no layers, one lantern, and lightTo does nothing', async () => {
+  vi.stubGlobal('fetch', okFetch());
+  const banner = mountBanner(host, { beat: 0, still: true }, cb());
+  await settle();
+  banner.lightTo(3);
+  const scene = drawnScene();
+  expect(scene.getObjectByName('banner-layer-far')).toBeUndefined();
+  expect(scene.getObjectByName('banner-lantern-1')).toBeUndefined();
+  expect(scene.getObjectByName('banner-lantern')).toBeDefined();
+  expect(lanternGlass(scene).emissiveIntensity).toBe(0);
 });

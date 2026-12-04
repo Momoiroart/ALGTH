@@ -142,6 +142,12 @@
 .harbor-dispatch h2 { margin: 0; font-size: var(--type-h2); line-height: 1.4; font-weight: 800; }
 .harbor-guide { margin: 0; color: var(--color-ink); font-size: var(--type-body); line-height: 1.6; min-height: 3.2em; }
 .harbor-dispatch[data-beat="problem"] .harbor-guide, .harbor-dispatch[data-beat="result"] .harbor-guide { color: var(--color-ink); }
+/* HARBOR-10328 lantern pilot: the plan's line, then four lanterns that light one per Talk (Lite shows all four lit). */
+.harbor-lantern-intro { margin: 0; color: var(--color-primary); font-weight: 700; font-size: var(--type-body); line-height: 1.6; }
+.harbor-lanterns { display: flex; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.harbor-lanterns li { width: 14px; height: 14px; border-radius: 50%; background: var(--color-border);
+  transition: background-color var(--duration-beat) var(--ease-out), box-shadow var(--duration-beat) var(--ease-out); }
+.harbor-lanterns li[data-lit="on"] { background: var(--map-lamp); box-shadow: 0 0 10px var(--map-lamp); }
 .harbor-progress { padding-top: 10px; border-top: 1px solid var(--color-border); }
 .harbor-progress strong { font-size: var(--type-small); }
 .harbor-steps { display: flex; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; }
@@ -222,6 +228,7 @@
 @media (prefers-reduced-motion: reduce) {
   .harbor-waves, .harbor-route path, .harbor-boat-craft img, .harbor-island-art { animation: none !important; }
   .harbor-boat, .harbor-sea[data-sailing] .harbor-boat { transition: none !important; }
+  .harbor-lanterns li { transition: none; }
 }
 /* WCAG 2.2 2.4.11 (review A2/C4): on a phone the learner tab bar is fixed over the page foot (74 px + the safe area, taller
    when a Thai label wraps; student.css pads learner pages by the same 112 px). The harbour sets it for itself too, and an

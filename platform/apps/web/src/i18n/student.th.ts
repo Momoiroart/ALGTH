@@ -142,6 +142,9 @@ export const studentTh: StudentCopy = {
     : slug.startsWith('hkico') ? 'แก้โจทย์ได้ ป๋องจะจุดไฟจุดหมายต่อไปบนแผนที่'
     : slug === 'luau' ? 'แก้โค้ดให้ถูก แล้วสะพานจะต่อเข้าที่พอดี'
     : 'เรียนบทนี้จบ แล้วจุดหมายต่อไปจะเปิด',
+  harborLanternIntro: 'มองตามแสงตะเกียงทีละดวง',
+  harborLanternStep: (lit: number, total: number) => `ตะเกียงดวงที่ ${lit} จาก ${total} ติดแล้ว คิตชี้ไปดวงต่อไป`,
+  harborLanternRoute: (total: number) => `ตะเกียงติดครบ ${total} ดวงแล้ว ทางสว่างไปจนถึงธงเลย`,
   harborGiftTitle: 'ของขวัญจากบทที่เรียนจบ',
   harborGiftLine: (count: number) => `มีของใหม่ ${count} ชิ้นรอนำไปแต่งโลกของเรา`,
   harborGiftOpen: 'ไปที่โลกของฉัน',

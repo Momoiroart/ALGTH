@@ -145,6 +145,10 @@ export const studentEn = {
     : slug.startsWith('hkico') ? 'Solve it and Pong lights up the next stop on the map.'
     : slug === 'luau' ? 'Fix the code and the bridge snaps into place.'
     : 'Finish the lesson to open the next stop.',
+  // HARBOR-10328 lantern pilot (ck-l1): Talk lights the camp lanterns one at a time (plan #10321 §6, pack 10340).
+  harborLanternIntro: 'Follow the lanterns one by one.',
+  harborLanternStep: (lit: number, total: number) => `Lantern ${lit} of ${total} is lit. Kit points to the next one.`,
+  harborLanternRoute: (total: number) => `All ${total} lanterns are lit. The path glows all the way to the flag.`,
   harborGiftTitle: 'Gifts from finished lessons',
   harborGiftLine: (count: number) => `You have ${count} new ${count === 1 ? 'thing' : 'things'} to place in your world.`,
   harborGiftOpen: 'Open my world',

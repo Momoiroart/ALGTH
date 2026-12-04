@@ -273,6 +273,18 @@ describe('mountHarbor Full', () => {
     scene.dispose();
   });
 
+  it('a long, low island (like the lantern headland, about 2.4 x 1 x 1) still reads as big as its neighbours', async () => {
+    // The real headland is a long spit (dock at one end, tower at the other); fitting its longest side to the footprint
+    // left it about half the size of the round islands on the phone map (5684efcc capture). Its footprint follows area.
+    const long = new THREE.Group(); long.add(new THREE.Mesh(new THREE.BoxGeometry(2.4, 1, 1), new THREE.MeshStandardMaterial()));
+    mocks.desert = Promise.resolve({ headland: { scene: long, animations: [] }, oasis: model('oasis') });
+    const { scene, drawn, camera } = await loaded(approved, false, SEA_1440);
+    const islands = islandsOf(drawn);
+    const area = (node: THREE.Object3D) => { const b = ndc(new THREE.Box3().setFromObject(node), camera); return (b.maxX - b.minX) * (b.maxY - b.minY); };
+    // Course order: hkico (oasis), coding-knight (headland), posn (garden), luau (train); compare with the plain oasis/garden.
+    expect(area(islands[1]!) / area(islands[2]!)).toBeGreaterThanOrEqual(0.75);
+    scene.dispose();
+  });
   it('sizes the islands to the approved proportion, capped so neighbours never overlap', async () => {
     for (const [courses, size, low] of [[approved, SEA_1440, 0.18], [approved, SEA_2548, 0.18], [nine, SEA_1440, 0.15], [nine, SEA_2548, 0.15]] as const) {
       fresh();
