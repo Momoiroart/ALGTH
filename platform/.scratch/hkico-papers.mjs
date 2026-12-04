@@ -36,14 +36,22 @@ try {
       await page.waitForURL(/\/learn/, { timeout: 20000 });
       await page.goto(`${base}/learn/courses?course=d1000000-0000-4000-8000-000000000031`); await page.waitForTimeout(2500);
       await page.screenshot({ path: `${out}/${tag}-1-list.png` });
-      r.listed = await page.evaluate(() => ['Scratch · Set 4', 'Blockly · Set 4', 'Python · Set 4'].map(name => document.body.innerText.includes(name)));
+      r.listed = await page.evaluate(() => [...new Set([...document.querySelectorAll('a[href*="/learn/lesson/f1810000-"]')].map(a => a.getAttribute('href').split('/').pop().split('?')[0]))].length);
       // Direct link: Blockly 4 (marked, synthetic key all 'a').
       await page.goto(`${base}/learn/lesson/f1810000-0000-4000-8000-000000002004`); await page.waitForTimeout(6000);
       await page.screenshot({ path: `${out}/${tag}-2-blockly4-open.png` });
-      r.blockly4 = { state: await page.locator('.restricted-card').getAttribute('data-state').catch(() => null), content: await page.locator('.py-steps, [data-testid=py-steps]').count() };
+      r.blockly4 = { card: await page.locator('.restricted-card').getAttribute('data-state').catch(() => null), next: await page.locator('[data-testid=hkico-next-task]').count() };
+      // Scratch 4: pick A on question 1 and Check (synthetic key: every answer 'a'), then the server says right.
+      await page.goto(`${base}/learn/lesson/f1810000-0000-4000-8000-000000001004`); await page.waitForTimeout(6000);
+      await page.locator('[data-testid=choice-a]').first().check({ force: true }).catch(() => page.locator('[data-testid=choice-a]').first().click({ force: true }));
+      await page.locator('[data-testid=question-check]').first().click(); await page.waitForTimeout(1500);
+      r.scratch4 = { mark: await page.locator('.py-test-mark').first().getAttribute('data-mark').catch(() => null) };
+      await page.screenshot({ path: `${out}/${tag}-2b-scratch4-right.png` });
       // Python 7 (paused): opens with the not-scored line.
       await page.goto(`${base}/learn/lesson/f1810000-0000-4000-8000-000000003007`); await page.waitForTimeout(6000);
-      r.python7 = { unscored: await page.locator('.restricted-unscored').innerText().catch(() => null), card: await page.locator('.restricted-card').getAttribute('data-state').catch(() => null) };
+      await page.locator('[data-testid=choice-b]').first().check({ force: true }).catch(() => page.locator('[data-testid=choice-b]').first().click({ force: true }));
+      await page.locator('[data-testid=question-check]').first().click(); await page.waitForTimeout(1500);
+      r.python7 = { unscored: await page.locator('.restricted-unscored').innerText().catch(() => null), mark: await page.locator('.py-test-mark').first().getAttribute('data-mark').catch(() => null), markAll: await page.getByText(locale === 'en' ? 'Mark my test' : 'ตรวจข้อสอบทั้งชุด').count() };
       await page.screenshot({ path: `${out}/${tag}-3-python7-paused.png` });
       // Scratch 8: first option label on question 4 (Director 12:21).
       await page.goto(`${base}/learn/lesson/f1810000-0000-4000-8000-000000001008`); await page.waitForTimeout(6000);
@@ -54,6 +62,7 @@ try {
       r.set6 = { card: await page.locator('.restricted-card').getAttribute('data-state').catch(() => null) };
       await page.screenshot({ path: `${out}/${tag}-5-set6.png` });
     } catch (e) { r.fail = String(e.message).slice(0, 300); await page.screenshot({ path: `${out}/${tag}-fail.png` }).catch(() => {}); }
+    r.db = psql(`select string_agg(right(lesson_id::text,4)||':'||step||':'||choice||':'||coalesce(correct::text,'null'),' ' order by lesson_id,step) from public.restricted_test_answers where student_id='${student}' and lesson_id::text like 'f1810000-%';`);
     if (errors.length) r.errors = errors.slice(0, 5);
     results.push(r); console.log(JSON.stringify(r));
     await context.close();
