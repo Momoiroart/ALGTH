@@ -164,6 +164,29 @@ it('shows all three authored POSN islands on Low, with no arbitrary guide in ove
   mocks.options!.draw();const world=mocks.render.mock.calls.at(-1)![0] as THREE.Scene;
   let meshes=0;world.traverseVisible(node=>{if((node as THREE.Mesh).isMesh)meshes++;});expect(meshes).toBeGreaterThanOrEqual(7);scene.dispose();
 });
+it('keeps the highlighted heavy course within the overview mesh ceiling without reframing', async () => {
+  const mesh = mocks.assets.garden!.scene.children[0] as THREE.Mesh;
+  mesh.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(90_000 * 9), 3));
+  const dock = mocks.assets.dock!.scene.children[0] as THREE.Mesh;
+  dock.geometry = new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(new Float32Array(10_000 * 9), 3));
+  const units: ChartView['units'] = Array.from({ length: 8 }, (_, i) => ({ ...initial.units[0]!, id: `course-${i + 1}`, scene: i === 7 ? 'garden' : undefined }));
+  const overview: ChartView = { units, selected: '', path: [] };
+  const anchors = vi.fn();
+  const chart = mountChart(host, 'wun', overview, mocks.ready, mocks.fail, anchors, undefined, { freeNavigation: true });
+  try {
+    await load(); chart.orbit(.1, .1); chart.pan(.1, .1); mocks.options!.draw();
+    const [world, camera] = mocks.render.mock.calls.at(-1)! as [THREE.Scene, THREE.Camera];
+    const pose = camera.matrixWorld.clone();
+    chart.update({ ...overview, highlighted: 'course-8' }); mocks.options!.draw();
+    expect(anchors.mock.calls.at(-1)![0].filter((anchor: { detailed: boolean }) => anchor.detailed).map((anchor: { id: string }) => anchor.id))
+      .toEqual(['course-1', 'course-2', 'course-8']);
+    let triangles = 0;
+    world.traverseVisible(node => { if (node instanceof THREE.Mesh) triangles += (node.geometry.index?.count ?? node.geometry.attributes.position!.count) / 3; });
+    expect(triangles).toBeLessThanOrEqual(120_000);
+    expect(camera.matrixWorld.equals(pose)).toBe(true);
+    expect(host.appendChild).toHaveBeenCalledTimes(1);
+  } finally { chart.dispose(); }
+});
 it('introduces selected Garden pair only after arrival, including completed/no-current paths',async()=>{
   const arrived=vi.fn(),scene=mountChart(host,'wun',posn,mocks.ready,mocks.fail,undefined,arrived);await load();
   expect(arrived).toHaveBeenLastCalledWith('');scene.update({...posn,selected:'p1'});

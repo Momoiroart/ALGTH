@@ -374,6 +374,8 @@ describe('Try again’s colours', () => {
       'apps/web/src/features/student/chart/chart.css: .module-voyage button:focus-visible',
       'apps/web/src/features/student/chart/chart.css: .voyage-camera-controls button:focus-visible',
       'apps/web/src/features/student/chart/chart.css: .course-map-modes button:focus-visible',
+      // S1 Harbor (#8735): the harbour sea's controls, scoped to the sea (gold on the dark sea; themeColors.test keeps it).
+      'apps/web/src/features/student/harbor/harbor-lobby.css: .harbor-atlas button:focus-visible',
       // The Luau new-look frame (L1): app.css's 3px primary ring, 2px out, scoped to the lesson frame.
       'courses/luau/src/playground.css: .luau-frame :focus-visible',
       // The POSN game view's dark panel: a light teal 3px ring (themeColors.test keeps its colour on purpose).

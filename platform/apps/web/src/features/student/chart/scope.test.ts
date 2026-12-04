@@ -29,26 +29,20 @@ it('a known open class keeps context on unit/lesson links; unknown class/unit qu
   expect(page('?class=A&unit=unit')).toContain('href="/learn/lesson/same-lesson?class=A&amp;course=course&amp;unit=unit"');
   const html = page('?class=unknown&unit=unknown');
   expect(html).not.toContain('class=unknown'); expect(html).not.toContain('unit=unknown');
-  // MAP part 2: the sea map's Set sail bar offers the one next lesson; with the unknown class dropped it carries no class.
-  expect(html.match(/href="\/learn\/lesson\/[^"]*"/g)).toEqual(['href="/learn/lesson/same-lesson?course=course&amp;unit=unit"']);
+  // The selector links directly to courses; its story card's Start link (S1 Harbor) carries no unknown class or unit.
+  expect(html).toContain('href="/learn/courses?course=course"');
+  expect(html.match(/href="\/learn\/lesson\/[^"]*"/g)?.every(href => !href.includes('unknown'))).toBe(true);
 });
 it('shows courses, then module choices, then only the selected module lessons', () => {
   const next: MapLesson = { ...open, id: 'next-lesson', moduleId: 'next-unit' };
   const data = { ...map, modules: [...map.modules, { ...map.modules[0]!, id: 'next-unit', title: { en: 'Next unit' } }],
     lessons: [open, next], byClass: new Map([...map.byClass, ['A', [open, next]]]) };
   const courses = page('', data);
-  // The approved cel look (the default since 13 Oct) chooses the course on the sea chart; each course is still one direct link.
+  // S1 Harbor (Director 87524): the course selector opens first, its direct course links work without the 3D sea.
   expect(courses).toContain('href="/learn/courses?course=course"');
-  // MAP part 2: the sea map in the kit frame, on the sea ground.
-  expect(courses).toContain('class="course-sea"');
-  expect(courses).toContain('data-ground="sea"');
+  expect(courses).toContain('class="course-destinations course-selector"');
+  expect(courses).toContain('class="course-sea');
   expect(courses).not.toContain('data-module-id');
-  // ?look=classic keeps the quest board, its picture and its counts.
-  vi.stubGlobal('location', { search: '?look=classic' }); vi.stubGlobal('sessionStorage', { getItem: () => 'classic', setItem: () => {} });
-  try {
-    const board = page('', data);
-    expect(board).toContain('class="course-destination-scene"'); expect(board).toContain('2 modules'); expect(board).not.toContain('class="island-chart"');
-  } finally { vi.unstubAllGlobals(); }
   expect(courses).not.toContain('class="course-map-unit"');
   expect(courses).not.toContain('class="course-map-practice"');
   const overview = page('?course=course', data);

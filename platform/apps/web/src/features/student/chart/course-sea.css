@@ -89,6 +89,7 @@
 .course-sea-list a { display:grid; grid-template-columns:64px minmax(0,1fr) 24px; align-items:center; gap:12px; min-height:72px; padding:8px 12px; border:1px solid var(--color-border); border-radius:var(--radius-card); background:var(--color-surface); color:var(--color-ink); text-decoration:none; }
 .course-sea-list img { width:64px; height:64px; object-fit:contain; }
 .course-sea-list strong, .course-sea-list small { display:block; line-height:1.5; }
+.course-sea-list small { font-size: var(--type-small); }
 .course-sea-list a:focus-visible { outline:3px solid var(--color-primary); outline-offset:3px; }
 .course-sea-tools { position: absolute; left: 40px; bottom: 10px; z-index: 3; display: flex; align-items: center; gap: 8px; padding: 4px; border: 1px solid var(--color-input-border); border-radius: var(--radius-control); background: var(--color-surface); }
 .course-sea-tools .voyage-camera-controls { position: static; box-shadow: none; border: 0; padding: 0; }
@@ -137,3 +138,27 @@ html[data-lite] .course-sea .course-sea-shoal { animation:none!important; transf
 .course-sea-stage[data-chart]::after { content: ''; position: absolute; inset: 0; z-index: 2; pointer-events: none; border-radius: inherit; box-shadow: inset 0 0 28px 6px color-mix(in oklab, var(--island-desert-ink) 32%, transparent); }
 /* Lite drops shadows: the same aged edge as a soft inner border. */
 html[data-lite] .course-sea-stage[data-chart]::after { border: 6px solid color-mix(in oklab, var(--island-desert-ink) 22%, transparent); }
+
+/* Director S1-COURSE-SEA-0303 (option A): the course selector wears the Harbor round 2 dark teal sea (harbor-lobby.css
+   palette) instead of parchment; grid, letters, compass, route, plaques and the selected state stay. Tokens only. */
+.course-sea[data-look=harbour] {
+  --hs-sea: var(--map-harbor-sea);
+  --hs-sea-deep: var(--map-harbor-sea-deep);
+  /* The live 3D scene reads --map-sea at mount (scene.ts SCENE_TOKENS): here it is the harbour sea. */
+  --map-sea: var(--map-harbor-sea);
+  --hs-ink: color-mix(in oklab, var(--map-sea-lane) 92%, var(--color-surface));
+  --hs-line: color-mix(in oklab, var(--map-sea-lane) 24%, transparent);
+}
+.course-sea[data-look=harbour] .kit-map-stage { background: var(--hs-sea); }
+.course-sea[data-look=harbour] .course-sea-stage[data-chart] .course-sea-flat { background: var(--hs-sea); }
+.course-sea[data-look=harbour] .course-sea-stage[data-chart][data-mode='3d'] { border-color: var(--hs-sea-deep); }
+.course-sea[data-look=harbour] .course-sea-grid line,
+.course-sea[data-look=harbour] .course-sea-rhumb line { stroke: var(--hs-ink); stroke-opacity: .14; }
+.course-sea[data-look=harbour] .course-sea-lanes path { stroke: var(--hs-ink); stroke-opacity: .28; }
+.course-sea[data-look=harbour] .course-sea-route path { stroke: var(--map-lamp); stroke-dasharray: 6 6; }
+.course-sea[data-look=harbour] .course-sea-paper-edge { display: none; }
+.course-sea[data-look=harbour] .course-sea-islet path { fill: color-mix(in oklab, var(--hs-ink) 20%, transparent); stroke: var(--hs-line); }
+.course-sea[data-look=harbour] .course-sea-stage[data-chart] .sea-map-ink { color: var(--hs-ink); }
+.course-sea[data-look=harbour] .course-sea-stage[data-chart] .sea-map-columns span,
+.course-sea[data-look=harbour] .course-sea-stage[data-chart] .sea-map-rows span { background: var(--hs-sea-deep); color: var(--hs-ink); }
+.course-sea[data-look=harbour] .course-sea-stage::after { box-shadow: none; }

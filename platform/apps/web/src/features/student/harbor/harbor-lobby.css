@@ -1,0 +1,309 @@
+/* S1 Harbor Lobby (Harbor round 2 #7055/#7064; #7242 pictures 1/5/6). Tokens only: every colour derives from tokens.css. */
+.harbor, .harbor-atlas, .harbor-dispatch {
+  --harbor-sea: var(--map-harbor-sea);
+  --harbor-sea-deep: var(--map-harbor-sea-deep);
+  --harbor-sea-ink: color-mix(in oklab, var(--map-sea-lane) 92%, var(--color-surface));
+  --harbor-sea-line: color-mix(in oklab, var(--map-sea-lane) 22%, transparent);
+  --harbor-gold: var(--map-lamp);
+  --harbor-gold-ink: var(--color-ink);
+}
+/* The Lobby page itself (the sea and card above also stand alone on the course selector). */
+.harbor {
+  display: grid; gap: 18px; width: 100%; max-width: none; margin-inline: auto;
+}
+.harbor-intro { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 12px 20px; }
+.harbor-intro h1 { margin: 0; font-size: var(--type-display); line-height: 1.25; font-weight: 800; color: var(--color-ink); }
+.harbor-intro p { margin: 4px 0 0; color: var(--color-muted); font-size: var(--type-body); line-height: 1.6; }
+.harbor-intro-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.harbor-level { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 14px; border-radius: var(--radius-chip);
+  background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-border); color: var(--color-ink); font-size: var(--type-small); }
+.harbor-level svg { color: var(--color-star); }
+/* Side quests: a labelled 48 px pill in the title row on every screen, never floating over the sea. */
+.harbor-intro-actions .side-quest-toggle {
+  position: relative;
+  height: 48px;
+  min-height: 48px;
+}
+.harbor-world { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: var(--radius-control);
+  color: var(--color-primary); font-weight: 800; text-decoration: none; }
+.harbor-world:hover { background: var(--color-primary-soft); }
+/* QA #9397: stacked, the way to the islands sits in the title row (the sea starts under the card). */
+.harbor-jump { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: var(--radius-chip);
+  background: var(--color-surface); box-shadow: inset 0 0 0 1px var(--color-primary); color: var(--color-primary); font-weight: 800; text-decoration: none; white-space: nowrap; }
+.harbor-jump:hover { background: var(--color-primary-soft); }
+.harbor-jump:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+.harbor-atlas-bar h2:focus { outline: none; }
+.harbor-atlas-bar h2:focus-visible { outline: var(--focus-width) solid var(--harbor-gold); outline-offset: var(--focus-offset); }
+
+.harbor-voyage { display: grid; grid-template-columns: minmax(0, 1.92fr) minmax(320px, 1fr); gap: 18px; align-items: stretch; }
+/* overflow: clip (not hidden) so the card is never a scroll box: focusing an island near its foot scrolls the page, never
+   the sea inside its own card (review learn-harbor-01 A2). */
+.harbor-atlas { display: flex; flex-direction: column; min-width: 0; overflow: clip; border-radius: var(--radius-card);
+  background: var(--harbor-sea); color: var(--harbor-sea-ink); box-shadow: var(--e2); }
+.harbor-atlas-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px 10px 22px; background: var(--harbor-sea-deep); }
+.harbor-atlas-bar h2 { margin: 0; font-size: var(--type-section); line-height: 1.35; font-weight: 800; color: var(--harbor-sea-ink); }
+.harbor-view-switch { display: inline-flex; padding: 4px; gap: 2px; border-radius: var(--radius-control); box-shadow: inset 0 0 0 1px var(--harbor-sea-line); }
+.harbor-view-switch button { min-width: 72px; min-height: 48px; padding: 0 16px; border: 0; border-radius: calc(var(--radius-control) - 4px);
+  background: transparent; color: var(--harbor-sea-ink); font: 800 var(--type-body)/1.5 var(--font-body); cursor: pointer; }
+.harbor-view-switch button[aria-pressed="true"] { background: var(--color-surface); color: var(--color-ink); }
+.harbor-atlas button:focus-visible, .harbor-atlas a:focus-visible { outline: var(--focus-width) solid var(--harbor-gold); outline-offset: var(--focus-offset); }
+
+/* The sea grows with the screen up to the room under the title row (#7242: map group fills wide screens). */
+.harbor-sea { position: relative; isolation: isolate; flex: 1; min-height: clamp(360px, min(34vw, calc(100dvh - 330px)), 880px); container-type: inline-size; }
+.harbor-waves { position: absolute; inset: 0; z-index: -2; pointer-events: none;
+  background:
+    radial-gradient(120% 80% at 50% 40%, color-mix(in oklab, var(--harbor-sea) 80%, var(--map-sea)) 0%, transparent 70%),
+    repeating-linear-gradient(170deg, transparent 0 34px, var(--harbor-sea-line) 34px 35px, transparent 35px 62px);
+  background-size: auto, 240px 240px; animation: harbor-drift 18s linear infinite; }
+@keyframes harbor-drift { to { background-position: 0 0, 240px 0; } }
+.harbor-route { position: absolute; inset: 0; z-index: -1; width: 100%; height: 100%; pointer-events: none; }
+.harbor-route path { fill: none; stroke: var(--harbor-gold); stroke-width: 3; stroke-dasharray: 8 7; stroke-linecap: round;
+  animation: harbor-route-draw var(--duration-land) var(--ease-out) both; }
+@keyframes harbor-route-draw { from { stroke-dashoffset: 120; opacity: .2; } to { stroke-dashoffset: 0; opacity: 1; } }
+.harbor-dock, .harbor-islands > li { position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%); }
+/* Islands stay whole inside the sea: their box is clamped to the chart edges, never cut at the top or sides (QA 9035). */
+.harbor-islands > li { left: clamp(calc(var(--w) / 2 + 6px), var(--x), calc(100% - var(--w) / 2 - 6px)); top: clamp(76px, var(--y), calc(100% - 64px)); }
+.harbor-dock { width: 20%; pointer-events: none; text-align: center; }
+.harbor-dock img { display: block; width: 100%; height: auto; filter: drop-shadow(0 10px 8px color-mix(in oklab, var(--color-ink) 70%, transparent)); }
+.harbor-dock span { font-size: var(--type-small); font-weight: 700; color: var(--harbor-sea-ink); }
+.harbor-compass { position: absolute; z-index: 2; top: 5%; right: 4%; display: grid; justify-items: center; gap: 6px; color: var(--harbor-sea-ink); font-size: var(--type-small); }
+.harbor-compass i { width: 16px; height: 16px; border: 1.5px solid currentColor; transform: rotate(45deg); }
+/* The boat moves with transform only (Hallmark floor 2): .harbor-boat is a layer the size of the sea, and the craft is
+   translated by --x/--y as a share of that layer, so sailing never re-lays out the page. */
+.harbor-boat { position: absolute; inset: 0; z-index: 2; pointer-events: none; transform: translate(var(--x), var(--y)); transition: transform var(--duration-beat) var(--ease-out); }
+.harbor-boat-craft { position: absolute; left: 0; top: 0; display: block; width: clamp(36px, 6cqi, 72px); transform: translate(-50%, -50%); }
+.harbor-boat-craft img { display: block; width: 100%; height: auto; animation: harbor-bob 3.6s ease-in-out infinite; filter: drop-shadow(0 6px 4px color-mix(in oklab, var(--color-ink) 60%, transparent)); }
+@keyframes harbor-bob { 50% { transform: translateY(-4px) rotate(-2deg); } }
+/* Setting sail: the boat crosses to the chosen island (800 ms, HarborLobby SAIL_MS), its wake brightens the route. */
+.harbor-sea[data-sailing] .harbor-boat { transition: transform 800ms var(--ease-out); }
+.harbor-sea[data-sailing] .harbor-route path { stroke-width: 4; filter: drop-shadow(0 0 6px var(--harbor-gold)); }
+
+.harbor-islands { list-style: none; margin: 0; padding: 0; }
+.harbor-islands > li { --w: clamp(108px, 23cqi, 320px); width: var(--w); z-index: 1; }
+.harbor-island { position: relative; display: grid; justify-items: center; gap: 6px; width: 100%; min-height: 48px; padding: 4px; border: 0; border-radius: var(--radius-card);
+  background: transparent; color: inherit; font: inherit; cursor: pointer; }
+.harbor-island-art { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: contain;
+  filter: drop-shadow(0 10px 7px color-mix(in oklab, var(--color-ink) 70%, transparent)); transition: transform var(--duration-quick) var(--ease-out); animation: harbor-bob 4.4s ease-in-out infinite; }
+.harbor-islands > li:nth-child(2n) .harbor-island-art { animation-delay: -1.3s; }
+.harbor-islands > li:nth-child(3n) .harbor-island-art { animation-delay: -2.6s; }
+.harbor-island:hover .harbor-island-art { transform: translateY(-5px); }
+.harbor-island-name { display: inline-block; max-width: 100%; padding: 4px 12px; border-radius: var(--radius-control);
+  background: var(--harbor-sea-deep); box-shadow: inset 0 0 0 1px var(--harbor-sea-line); color: var(--harbor-sea-ink);
+  font-weight: 800; font-size: var(--type-body); line-height: 1.4; overflow-wrap: normal; word-break: keep-all; hyphens: none; text-wrap: balance; }
+.harbor-island[aria-pressed="true"] .harbor-island-name { background: var(--harbor-gold); color: var(--harbor-gold-ink); box-shadow: 0 0 0 3px color-mix(in oklab, var(--harbor-gold) 45%, transparent); }
+.harbor-island[aria-pressed="true"] .harbor-island-art { transform: translateY(-4px) scale(1.04); }
+.harbor-island-guide { position: absolute; top: 6%; right: 6%; display: grid; place-items: center; width: clamp(28px, 4.6cqi, 46px); aspect-ratio: 1; overflow: hidden;
+  border-radius: 50%; background: var(--harbor-sea-deep); box-shadow: 0 0 0 2px var(--island-desert-soft), var(--e1); }
+.harbor-island-guide img, .harbor-island-guide svg { width: 100%; height: 100%; object-fit: cover; }
+.harbor-island[aria-pressed="true"] .harbor-island-guide { box-shadow: 0 0 0 3px var(--harbor-gold), var(--e1); }
+/* The route key reads on its own chip above the islands (review learn-harbor-01 A1: it sat under an island). */
+.harbor-key { position: absolute; z-index: 2; right: 4%; bottom: 3%; display: flex; align-items: center; gap: 8px; margin: 0; padding: 2px 10px;
+  border-radius: var(--radius-chip); background: var(--harbor-sea-deep); font-size: var(--type-small); line-height: 1.5; color: var(--harbor-sea-ink); }
+.harbor-key i { width: 24px; border-top: 2px dashed var(--harbor-gold); }
+/* Full 3D sea (Lobby 01, 28ec1d5a): the key takes the bottom-left corner when that lets an island's name stay below its
+   own island (harborLabels placeHarborSea; same 4% / 3% insets as the right corner). */
+.harbor-sea[data-key="left"] .harbor-key { right: auto; left: 4%; }
+
+.harbor-sea[data-view="list"] { padding: 14px; }
+.harbor-sea[data-view="list"] .harbor-islands { display: grid; gap: 8px; }
+.harbor-sea[data-view="list"] .harbor-islands > li { position: static; transform: none; width: 100%; }
+.harbor-sea[data-view="list"] .harbor-island { grid-template-columns: 72px minmax(0, 1fr) auto; justify-items: start; align-items: center; gap: 4px 12px;
+  padding: 6px 12px; border-radius: var(--radius-control); background: var(--harbor-sea-deep); box-shadow: inset 0 0 0 1px var(--harbor-sea-line); text-align: start; }
+.harbor-sea[data-view="list"] .harbor-island-art { width: 72px; animation: none; }
+.harbor-sea[data-view="list"] .harbor-island-name { padding: 0; background: none; box-shadow: none; }
+.harbor-sea[data-view="list"] .harbor-island[aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--harbor-gold); }
+.harbor-sea[data-view="list"] .harbor-island[aria-pressed="true"] .harbor-island-name { color: var(--harbor-sea-ink); box-shadow: none; background: none; }
+.harbor-sea[data-view="list"] .harbor-island-count { grid-column: 2; color: var(--harbor-sea-ink); font-size: var(--type-small); }
+.harbor-sea[data-view="list"] .harbor-island-guide { position: static; grid-row: 1 / span 2; grid-column: 3; }
+.harbor-atlas-foot { display: flex; justify-content: flex-end; padding: 8px 14px 12px; }
+.harbor-sail { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: var(--radius-control);
+  color: var(--harbor-gold); font-weight: 800; text-decoration: none; box-shadow: inset 0 0 0 1px var(--harbor-sea-line); }
+.harbor-sail:hover { background: var(--harbor-sea-deep); }
+
+.harbor-dispatch { position: relative; display: grid; grid-template-rows: minmax(180px, 1fr) auto; overflow: hidden; min-width: 0; border-radius: var(--radius-card);
+  background: var(--color-surface); box-shadow: var(--card-shadow); color: var(--color-ink); }
+.harbor-dispatch-art { position: relative; min-height: 180px; overflow: hidden; background: var(--island-desert-soft); }
+/* A course with only an island render (HKICO) shows it whole on a sunlit sand ground, never cropped. */
+.harbor-dispatch-art[data-cover="render"] { background: radial-gradient(120% 90% at 50% 75%, var(--island-desert-soft) 0%, var(--island-desert) 100%); }
+.harbor-dispatch-art[data-cover="render"] .harbor-cover { position: absolute; inset: 8% 10% 4%; width: 80%; height: 88%; object-fit: contain; }
+.harbor-dispatch-art[data-cover="scene"] .harbor-cover { position: absolute; inset: 0; }
+.harbor-cover { display: block; width: 100%; height: 100%; object-fit: cover; transition: filter var(--duration-beat) var(--ease-out); }
+.harbor-dispatch[data-beat="place"] .harbor-cover, .harbor-dispatch[data-beat="problem"] .harbor-cover { filter: saturate(.75) brightness(.78); }
+.harbor-prop { position: absolute; left: 6%; bottom: 6%; width: 22%; height: auto; filter: grayscale(.4) brightness(.8) drop-shadow(0 6px 6px color-mix(in oklab, var(--color-ink) 50%, transparent));
+  transition: filter var(--duration-land) var(--ease-out), transform var(--duration-land) var(--ease-land); }
+.harbor-dispatch[data-beat="result"] .harbor-prop { filter: drop-shadow(0 0 18px var(--map-lamp)) drop-shadow(0 6px 6px color-mix(in oklab, var(--color-ink) 50%, transparent)); transform: translateY(-4px) scale(1.06); }
+.harbor-talk { position: absolute; top: 12px; right: 12px; display: grid; justify-items: center; gap: 2px; min-width: 72px; min-height: 48px; padding: 6px;
+  border: 0; border-radius: var(--radius-control); background: color-mix(in oklab, var(--color-ink) 86%, transparent); color: var(--color-surface);
+  font: 800 var(--type-small)/1.4 var(--font-body); cursor: pointer; box-shadow: var(--e2); }
+.harbor-talk img, .harbor-talk svg { width: 56px; height: 56px; border-radius: calc(var(--radius-control) - 4px); object-fit: cover; background: var(--color-tag); }
+.harbor-talk:focus-visible { outline: var(--focus-width) solid var(--color-primary); outline-offset: var(--focus-offset); }
+.harbor-dispatch-body { display: flex; flex-direction: column; gap: 10px; padding: 16px 20px 18px; }
+.harbor-course-line { margin: 0; color: var(--color-primary); font-weight: 800; font-size: var(--type-small); line-height: 1.5; }
+.harbor-dispatch h2 { margin: 0; font-size: var(--type-h2); line-height: 1.4; font-weight: 800; }
+.harbor-guide { margin: 0; color: var(--color-ink); font-size: var(--type-body); line-height: 1.6; min-height: 3.2em; }
+.harbor-dispatch[data-beat="problem"] .harbor-guide, .harbor-dispatch[data-beat="result"] .harbor-guide { color: var(--color-ink); }
+.harbor-progress { padding-top: 10px; border-top: 1px solid var(--color-border); }
+.harbor-progress strong { font-size: var(--type-small); }
+.harbor-steps { display: flex; gap: 4px; margin: 8px 0 0; padding: 0; list-style: none; }
+.harbor-steps > li { flex: 1; height: 8px; border-radius: var(--radius-chip); background: var(--color-tab-track); }
+.harbor-steps > li[data-state="done"] { background: var(--color-fits); }
+.harbor-steps > li[data-state="next"] { background: var(--color-primary); }
+.harbor-start { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; margin-top: auto; padding: 10px 18px;
+  border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-on-primary); font-weight: 800; font-size: var(--type-body); text-decoration: none; }
+.harbor-start:active { transform: scale(.98); }
+.harbor-modules { display: flex; align-items: center; justify-content: center; gap: 6px; min-height: 48px; color: var(--color-primary); font-weight: 800; text-decoration: none; }
+.harbor-modules:hover { text-decoration: underline; }
+.harbor-dispatch a:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
+
+.harbor-gift { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 16px; padding: 16px 20px; border-radius: var(--radius-card);
+  background: var(--island-desert-soft); box-shadow: var(--card-highlight), inset 0 0 0 1px var(--color-border); color: var(--color-ink); }
+.harbor-gift-art { display: grid; place-items: center; width: 56px; height: 56px; border-radius: var(--radius-control); background: var(--color-surface); color: var(--island-desert-ink); }
+.harbor-gift h2 { margin: 0; font-size: var(--type-h3); line-height: 1.4; font-weight: 800; }
+.harbor-gift p { margin: 2px 0 0; color: var(--color-muted); line-height: 1.6; }
+.harbor-gift-open { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: var(--radius-control);
+  background: var(--color-surface); color: var(--color-primary); font-weight: 800; text-decoration: none; box-shadow: inset 0 0 0 1px var(--color-primary); }
+.harbor-empty { padding: 24px; border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--card-shadow); }
+
+/* Self-score 768: beside the sidebar the sea was too narrow (islands met, the bar wrapped). Below 1180 px the story card
+   follows the full-width sea, as on a phone. */
+@media (max-width: 1180px) { .harbor-voyage { grid-template-columns: minmax(0, 1fr); gap: 14px; } .harbor-dispatch { grid-template-rows: minmax(200px, 30vw) auto; }
+  /* Self-score df8ecff8 (768): the map jump wrapped onto a row of its own. Stacked, the four title-row controls sit as
+     two tidy rows: level + My world, then Side quests + Map. */
+  .harbor-intro-actions { display: grid; grid-template-columns: max-content max-content; gap: 8px 10px; } }
+@media (max-width: 720px) {
+  .harbor-voyage { grid-template-columns: minmax(0, 1fr); }
+  /* QA #9217 / PLAN_NOW check 1: on a phone the main Start/Continue is in the first screen, so the compact story card
+     leads and the islands follow (choosing an island brings the card back into view). */
+  .harbor-voyage > .harbor-dispatch { grid-template-rows: auto auto; }
+  .harbor-dispatch-art { min-height: 0; height: 112px; }
+  .harbor-dispatch-body { gap: 6px; padding: 12px 16px 12px; }
+  .harbor-guide { min-height: 0; }
+  .harbor-progress { padding-top: 6px; }
+  .harbor-sea { min-height: 280px; }
+  .harbor-islands > li { --w: clamp(96px, 30cqi, 148px); }
+  .harbor-sea { min-height: 320px; }
+  .harbor-island-name { font-size: var(--type-small); padding: 3px 8px; }
+  .harbor-dock { width: 24%; }
+  /* Self-score 320/390: level + My world on one row, Side quests full width under them (no ragged three-row wrap). */
+  .harbor-intro-actions { width: 100%; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+  /* QA #9397: Side quests and Island map share the second row, so the way to the islands is in the first screen. */
+  /* Self-score 9a430654: two equal columns wrapped "Side quests" onto two lines at 320/390; the map jump keeps a
+     short word (full name in aria-label) so Side quests keeps one line. */
+  .harbor-intro-actions .side-quest-toggle { justify-content: center; width: 100%; gap: 6px; padding: 8px 12px; white-space: nowrap; }
+  .harbor-jump { padding: 0 14px; }
+  .harbor-level { justify-content: center; padding: 0 10px; white-space: nowrap; font-size: var(--type-small); }
+  .harbor-level { gap: 4px; }
+  .harbor-world { padding: 0 10px; }
+  .harbor-gift { grid-template-columns: auto minmax(0, 1fr); }
+  .harbor-gift-open { grid-column: 1 / -1; justify-content: center; }
+}
+/* QA #9307: at 320×700 the compact card must still leave Start above the bottom bar. */
+@media (max-width: 360px) {
+  .harbor { gap: 12px; }
+  .harbor-dispatch-art { height: 76px; }
+  .harbor-dispatch-body { gap: 4px; padding: 10px 14px 10px; }
+  .harbor-talk { top: 8px; right: 8px; }
+  .harbor-talk img, .harbor-talk svg { width: 40px; height: 40px; }
+}
+/* Picture sea with more than four courses on a wide screen (HarborSea HARBOR_PICTURE_GRID, review learn-harbor-01 A1/C1):
+   a 4×3 grid, one island per cell. Each island is a little under a column wide, its picture a share of that, and its
+   name wraps inside the cell (never cut, never over a neighbour). Three rows of picture + a three-line name need about
+   520 px of sea. */
+.harbor-sea[data-layout="grid"] { min-height: clamp(520px, min(34vw, calc(100dvh - 330px)), 880px); }
+.harbor-sea[data-layout="grid"] .harbor-islands > li { --w: 23cqi; }
+.harbor-sea[data-layout="grid"] .harbor-island-art { width: 62%; }
+.harbor-sea[data-layout="grid"] .harbor-island-name { padding: 3px 10px; font-size: var(--type-small); overflow-wrap: break-word; }
+
+/* Calm (Lite / reduced / the app setting): the same narrow set as reduced motion; state changes still show. */
+.harbor[data-calm] :is(.harbor-waves, .harbor-route path, .harbor-boat-craft img, .harbor-island-art) { animation: none !important; }
+.harbor[data-calm] :is(.harbor-boat, .harbor-sea[data-sailing] .harbor-boat) { transition: none !important; }
+/* Reduced motion stops the decorative motion only: the drifting waves, the bobbing islands and boat, the route draw and the
+   voyage. State cues (the chosen label, the lift on the chosen island) still change, at once or quickly (review A4). */
+@media (prefers-reduced-motion: reduce) {
+  .harbor-waves, .harbor-route path, .harbor-boat-craft img, .harbor-island-art { animation: none !important; }
+  .harbor-boat, .harbor-sea[data-sailing] .harbor-boat { transition: none !important; }
+}
+/* WCAG 2.2 2.4.11 (review A2/C4): on a phone the learner tab bar is fixed over the page foot (74 px + the safe area, taller
+   when a Thai label wraps; student.css pads learner pages by the same 112 px). The harbour sets it for itself too, and an
+   island moved to by Tab keeps a little water between its name and the bar. */
+@media (max-width: 639px) {
+  html:has(.harbor-sea) { scroll-padding-bottom: calc(112px + env(safe-area-inset-bottom)); }
+  .harbor-island { scroll-margin-block: 16px; }
+}
+:root[data-theme="dark"] .harbor-dispatch { background: var(--color-surface); }
+
+/* Owner #10147: Full draws the sea in WebGL. The canvas fills the sea under the DOM buttons; while it loads, or if it
+   fails, the approved pictures stay. Ready, the pictures step aside but keep their box, so tapping the 3D island still
+   hits its real button (the canvas never owns a hit target). */
+.harbor-scene { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
+.harbor-scene canvas { display: block; width: 100%; height: 100%; }
+.harbor-sea[data-scene="ready"] .harbor-waves,
+.harbor-sea[data-scene="ready"] .harbor-route,
+.harbor-sea[data-scene="ready"] .harbor-dock,
+.harbor-sea[data-scene="ready"] .harbor-boat { display: none; }
+.harbor-sea[data-scene="ready"] .harbor-island-art { visibility: hidden; }
+.harbor-sea[data-scene="ready"] .harbor-island-guide { visibility: visible; }
+.harbor-sea[data-scene="loading"] .harbor-scene { opacity: 0; }
+
+/* Owner #10147: the Coding Knight banner as a 3D camp (bannerScene.ts) over its cover; the cover stays while it loads
+   or if it fails. */
+.harbor-dispatch-art { position: relative; }
+.harbor-banner-scene { position: absolute; inset: 0; z-index: 1; pointer-events: none; }
+.harbor-dispatch-art[data-scene="loading"] .harbor-banner-scene { opacity: 0; }
+.harbor-dispatch-art[data-scene="ready"] .harbor-cover,
+.harbor-dispatch-art[data-scene="ready"] .harbor-prop { visibility: hidden; }
+
+/* 3D ready: the scene reports the point under each island, so the name sits on the island's lower edge and the
+   (invisible) picture box above it covers the island as the tap target. */
+.harbor-sea[data-scene="ready"] .harbor-islands > li { left: var(--x); top: var(--y); transform: translate(-50%, calc(-100% + 1.4em)); }
+
+/* 3D ready: each island's tap box is its own projected width (never wider than the label needs on a phone), so the
+   guide face sits on the island's shoulder and neighbouring islands do not cover each other. */
+.harbor-sea[data-scene="ready"] .harbor-islands > li { --w: max(var(--island-w, 18%), 88px); }
+.harbor-sea[data-scene="ready"] .harbor-island-name { max-width: max(var(--island-w, 18%) * 1.4, 96px); padding: 2px 10px; font-size: var(--type-small); line-height: 1.35; }
+.harbor-sea[data-scene="ready"] .harbor-island-guide { top: 0; right: 0; width: clamp(26px, 3.6cqi, 40px); }
+
+/* Stacked with more than four courses: the zig-zag sea grows a row band per two islands (each name gets its own room). */
+.harbor-sea[data-tall] { min-height: calc(var(--sea-rows) * 172px + 72px); }
+/* Each column is about half the phone sea: names use that width (one or two lines), not the island's. */
+.harbor-sea[data-tall] .harbor-island-name { position: relative; justify-self: start; left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: 44cqi; }
+/* The Talk button stands above the 3D camp banner (the canvas is drawn after it). */
+.harbor-talk { z-index: 2; }
+
+/* 3D ready: the (invisible) island box ends at the point under the island and the name hangs below it, so a long name
+   never grows up over its own island. A stacked phone map shows no guide faces (as the approved 390 picture). */
+.harbor-sea[data-scene="ready"] .harbor-islands > li { transform: translate(-50%, -100%); }
+.harbor-sea[data-scene="ready"] .harbor-island { padding: 0; }
+.harbor-sea[data-scene="ready"] .harbor-island-name { position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+  width: max-content; max-width: 24cqi; margin-top: 2px; }
+.harbor-sea[data-tall][data-scene="ready"] .harbor-island-name { max-width: 44cqi; }
+.harbor-sea[data-tall] .harbor-island-guide { display: none; }
+
+/* 3D ready on a wide sea (Lobby 01, harborLabels.ts): a name that would cover a neighbouring island, another name or the
+   route key takes another side of its island, nudged along it by --label-shift. The island box is the button: its own
+   width wide and 0.75 of it tall (the 4:3 art); the placement counts the island as 0.8 of its width tall, i.e. 106.67%
+   of the button, and its middle 46.67% down. */
+.harbor-sea[data-scene="ready"] .harbor-islands > li[data-label="below"] .harbor-island-name { transform: translateX(calc(-50% + var(--label-shift, 0px))); }
+.harbor-sea[data-scene="ready"] .harbor-islands > li[data-label="above"] .harbor-island-name { top: auto; bottom: calc(106.67% + 2px); margin: 0;
+  transform: translateX(calc(-50% + var(--label-shift, 0px))); }
+.harbor-sea[data-scene="ready"] .harbor-islands > li:is([data-label="left"], [data-label="right"]) .harbor-island-name { top: 46.67%; margin: 0;
+  transform: translateY(calc(-50% + var(--label-shift, 0px))); }
+.harbor-sea[data-scene="ready"] .harbor-islands > li[data-label="left"] .harbor-island-name { left: auto; right: calc(100% + 6px); }
+.harbor-sea[data-scene="ready"] .harbor-islands > li[data-label="right"] .harbor-island-name { left: calc(100% + 6px); }
+
+/* Thai leading (CLAUDE.md: headings ≥1.35, never under 1.5 for body and labels; review A3). Last in the sheet and one
+   step heavier, so it wins over the English 1.25–1.4 above, the 3D-ready label rule included. */
+.harbor:lang(th) :is(h1, h2, h3) { line-height: 1.5; }
+.harbor:lang(th) :is(.harbor-island-name, .harbor-island-count, .harbor-key, .harbor-dock span, .harbor-level, .harbor-talk) { line-height: 1.5; }
+
+/* School laptops (1366x657 and similar short wide screens): the story card fits Start in the first screen
+   (PLAN_NOW check 1, QA #9307) by keeping the banner and the sea short. */
+@media (min-width: 1181px) and (max-height: 720px) {
+  .harbor-intro { gap: 8px 20px; }
+  .harbor-dispatch { grid-template-rows: auto auto; }
+  .harbor-dispatch-art { min-height: 0; flex: 0 0 auto; height: clamp(120px, 24vh, 160px); }
+  .harbor-dispatch-body { gap: 8px; padding: 12px 20px 14px; }
+  .harbor-guide { min-height: 0; }
+  .harbor-sea { min-height: clamp(300px, calc(100dvh - 300px), 420px); }
+}

@@ -101,3 +101,16 @@ describe('the sea chart keeps its 3D clouds off (fix pass 12, r13 defect 4: pape
     world.dispose();
   });
 });
+
+describe('the sea takes the page\'s colour when asked (S1 Harbor, Director S1-COURSE-SEA-0303)', () => {
+  const seaColour = (seaColor?: string) => {
+    const camera = new THREE.PerspectiveCamera(38, 2, 0.1, 240); camera.position.set(0, 3, 8); camera.lookAt(0, 0, -2);
+    const world = livingWorld({ centre: new THREE.Vector3(0, 0, 0), radius: 10, tier: 'low', camera, sea: -0.3, islets: false, clouds: false, ...(seaColor ? { seaColor } : {}) });
+    let sea: THREE.Mesh | undefined; world.group.traverse(node => { if ((node as THREE.Mesh).isMesh && (node as THREE.Mesh).geometry.type !== 'BufferGeometry' || (node as THREE.Mesh).isMesh && !sea) sea = node as THREE.Mesh; });
+    const c = sea!.geometry.attributes.color!; return new THREE.Color(c.getX(0), c.getY(0), c.getZ(0)).getHex();
+  };
+  it('keeps its own blue by default and paints the given colour when one is passed', () => {
+    expect(seaColour()).toBe(new THREE.Color(0x63c3d6).getHex());
+    expect(seaColour('#19525a')).toBe(new THREE.Color('#19525a').getHex());
+  });
+});

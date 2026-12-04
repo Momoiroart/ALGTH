@@ -151,6 +151,14 @@ describe('the focus ring in the theme’s primary', () => {
       'packages/ui/src/game.css: .kit-game-row[data-state=miss] → var(--edge-strong)',
       // The expedition's places: no ring on a mouse click only; :focus-visible keeps the house ring.
       'apps/web/src/features/student/expedition/expedition.css: .exp-place:focus → none',
+      // S1 Harbor (#8735): on the dark harbour sea a purple ring would barely show, so the sea's controls and its focused
+      // heading (tabindex -1, :focus has none) use the harbour gold; the light story card keeps the house rings.
+      'apps/web/src/features/student/harbor/harbor-lobby.css: .harbor-atlas button:focus-visible, .harbor-atlas a:focus-visible → var(--focus-width) var(--harbor-gold)',
+      'apps/web/src/features/student/harbor/harbor-lobby.css: .harbor-atlas-bar h2:focus → none',
+      'apps/web/src/features/student/harbor/harbor-lobby.css: .harbor-atlas-bar h2:focus-visible → var(--focus-width) var(--harbor-gold)',
+      'apps/web/src/features/student/harbor/harbor-lobby.css: .harbor-dispatch a:focus-visible → var(--focus-width) var(--color-focus)',
+      'apps/web/src/features/student/harbor/harbor-lobby.css: .harbor-jump:focus-visible → var(--focus-width) var(--color-focus)',
+      'apps/web/src/features/student/harbor/harbor-lobby.css: .harbor-talk:focus-visible → var(--focus-width) var(--color-primary)',
     ].sort());
   });
   // The colours of every background gradient, from every sheet. A light rule's colours count in dark mode too, unless a
@@ -242,6 +250,11 @@ describe('the focus ring in the theme’s primary', () => {
       'packages/ui/src/grid.css: .kit-grid-bridge-plank color-mix(in oklab,var(--map-stone-open) 45%,var(--map-stone-dark))',
       'packages/ui/src/grid.css: 18% var(--map-lamp)',
       'packages/ui/src/grid.css: 18% var(--color-look)',
+      // S1 Harbor (#8735): the picture sea's waves (Lite / no WebGL) and the HKICO desert cover's sand; no text sits on them.
+      'apps/web/src/features/student/harbor/harbor-lobby.css: .harbor-dispatch-art[data-cover="render"] var(--island-desert)',
+      'apps/web/src/features/student/harbor/harbor-lobby.css: .harbor-dispatch-art[data-cover="render"] var(--island-desert-soft)',
+      'apps/web/src/features/student/harbor/harbor-lobby.css: .harbor-waves color-mix(in oklab, var(--harbor-sea) 80%, var(--map-sea))',
+      'apps/web/src/features/student/harbor/harbor-lobby.css: .harbor-waves var(--harbor-sea-line)',
     ].sort());
     expect(gradients.filter(({ selector }) => FILLS.includes(selector)).map(({ selector }) => selector)).toEqual(expect.arrayContaining(FILLS));
     expect(gradients.filter(({ selector }) => MAP_GROUNDS.includes(selector)).map(({ selector }) => selector)).toEqual(expect.arrayContaining(MAP_GROUNDS));

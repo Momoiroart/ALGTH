@@ -40,7 +40,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   /** paper: the overview drawn as the sea chart (the course chart); the module chart marks and sails on the live sea. */
   /** desert (C10b, HKICO): the ground is still sand with ripples (mock/hk-map.png: no mesas), the route a brown trail, no sea life. */
   /** lift (MAP, the all-courses sea): the overview sits low on the stage like the desert's, so signs stand above islands. */
-  options: { paper?: boolean; freeNavigation?: boolean; onHeading?: (radians: number) => void; desert?: boolean; lift?: boolean } = {}): ChartScene {
+  options: { paper?: boolean; freeNavigation?: boolean; onHeading?: (radians: number) => void; desert?: boolean; lift?: boolean; harbour?: boolean } = {}): ChartScene {
   const C = Object.fromEntries(Object.entries(SCENE_TOKENS).map(([name, token]) => [name, sceneInk(host, token)])) as Record<keyof typeof SCENE_TOKENS, string>;
   const ground = options.desert ? C.sand : C.sea, desertInk = C.desertInk;
   const canvas = document.createElement('canvas'); canvas.setAttribute('aria-hidden', 'true');
@@ -160,8 +160,47 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   let lifeTick = 0;
   let boatY = 0, tier: Tier = 'medium', generation = 0, cameraGeneration = 0, lastBeat = -1;
   let positions = placeUnits(), moving = false;
-  // The desert's five places are small models and the map is about seeing them all: every one is drawn, even on a low tier.
-  const detailedNow = () => (!view.selected && view.units.length <= 3) || options.desert ?new Set(view.units.map(unit => unit.id)) : detailedIslands(view.units, view.selected, tier === 'low');
+  const meshTriangles = (geometry: THREE.BufferGeometry) => Math.floor((geometry.index?.count ?? geometry.getAttribute('position')?.count ?? 0) / 3);
+  const modelTriangles = new WeakMap<THREE.Object3D, number>();
+  const triangles = (root: THREE.Object3D | undefined) => {
+    if (!root) return 0;
+    const cached = modelTriangles.get(root);
+    if (cached !== undefined) return cached;
+    let count = 0;
+    root.traverse(node => {
+      if (node instanceof THREE.Mesh) count += meshTriangles(node.geometry) * (node instanceof THREE.InstancedMesh ? node.count : 1);
+    });
+    modelTriangles.set(root, count);
+    return count;
+  };
+  const guidesFor = (unit: ChartView['units'][number]) => unit.scene === 'garden' ? ['tumtum', 'mok'] : [learningGuide(unit.scene ?? 'unknown')];
+  const overviewCost = (ids: readonly string[]) => {
+    const current = view.units.find(unit => unit.current);
+    let count = 1000 + triangles(current?.ground === 'sand' ? rider : ship);
+    const placed = new Set<string>();
+    const pads = new Map<string, number>();
+    for (const unit of view.units) {
+      if (unit.group) pads.set(unit.group, (pads.get(unit.group) ?? 0) + 1);
+      if (!ids.includes(unit.id)) continue;
+      count += meshTriangles(markerGeo);
+      if (unit.still) count += meshTriangles(stillGeo);
+      else {
+        if (unit.flag) count += meshTriangles(poleGeo) + meshTriangles(pennantGeo);
+        for (const name of unit.cluster ?? [islandName(unit)]) count += triangles(islandAssets.get(name) ?? islandAssets.values().next().value);
+      }
+      if (tier !== 'low') for (const name of guidesFor(unit)) if (name && !placed.has(name)) {
+        placed.add(name);
+        count += triangles(guides.get(name)?.root);
+      }
+    }
+    for (const members of pads.values()) if (members > 1) count += meshTriangles(padGeo);
+    return count;
+  };
+  let detailed = new Set<string>();
+  const detailedNow = () => (!view.selected && view.units.length <= 3) || options.desert
+    ? new Set(view.units.map(unit => unit.id))
+    : detailedIslands(view.units, view.selected, tier === 'low', view.highlighted,
+      !view.selected && view.highlighted ? { limit: tier === 'low' ? 60_000 : 120_000, cost: overviewCost } : undefined);
   const finishArrival = () => {
     settledSelection = view.selected; layout();
     if (lastSettled !== view.selected) {
@@ -177,7 +216,6 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
     const centre = target.clone().add(panOffset);
     camera.position.copy(centre).add(new THREE.Vector3(Math.sin(azimuth)*Math.cos(safePitch)*radius, Math.sin(safePitch)*radius, Math.cos(azimuth)*Math.cos(safePitch)*radius)); camera.lookAt(centre); camera.updateMatrixWorld();
     options.onHeading?.(azimuth); if (chart) chart.uniforms.grid!.value = Math.abs(azimuth) > .01 ? 0 : 1;
-    const detailed = detailedNow();
     anchors?.(view.units.map((unit, index) => {
       const point = positions[index]!;
       const projected = new THREE.Vector3(point.x, 0, point.z).project(camera);
@@ -297,7 +335,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
       sand.scale.set(Math.max(...members.map(({ point }) => Math.abs(point.x - centre.x) + 4)) / 6, 1, .8);
       sand.position.set(centre.x, -.2, centre.z); islands.add(sand);
     });
-    const detailed = detailedNow();
+    detailed = detailedNow();
     const points: THREE.Vector3[] = [];
     boat.visible = false; actor.visible = !view.selected ? tier !== 'low' : settledSelection === view.selected;
     actor.position.set(0,0,0);
@@ -482,7 +520,7 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
         const spots = placeUnits(); const reach = Math.max(8, ...spots.map(point => Math.hypot(point.x, point.z) + 4));
         // Fix pass 12 (r13 defect 4): the islets are placed for the FRAMED camera (after layout + frameView below); built
         // before it, they were placed for the start camera and stood cut at the chart's edge, over the column letters.
-        buildSea = () => { living = livingWorld({ centre: new THREE.Vector3(0, 0, 0), radius: reach, tier, camera, sea: -.3, seed: 0xc4a7, overhead: true, islets: false, clouds: false,
+        buildSea = () => { living = livingWorld({ centre: new THREE.Vector3(0, 0, 0), radius: reach, tier, camera, sea: -.3, seed: 0xc4a7, ...(options.harbour ? { seaColor: ground } : {}), overhead: true, islets: false, clouds: false,
           keepClear: (x, z) => spots.some(point => Math.hypot(point.x - x, point.z - z) < 4.4), still: matchMedia('(prefers-reduced-motion: reduce)').matches });
         scene.add(living.group); };
       }

@@ -1,0 +1,100 @@
+// S1 Harbor story card (Harbor round 2 #7055/#7064, #7242 picture 2): the chosen course's place, its guide, the next
+// lesson and its real progress. "Talk" walks place → problem → result; Start/Continue keeps the class. Shared by the
+// Lobby harbour (/learn) and the 3D course selector (/learn/courses).
+import { useEffect, useRef, useState } from 'react';
+import type { BannerBeat, BannerScene, BannerState } from './bannerScene';
+import { ArrowRight, Compass } from 'lucide-react';
+import type { StudentCopy } from '../../../i18n/student.en';
+import { RevisedFriendArt as FriendArt } from '../../auth/journey/RevisedFriendArt';
+import { LearnerLink as Link } from '../LearnerLink';
+import { countLessons, lessonLink, mapLink, nextLesson, type CourseMap, type MapLesson, type MapModule } from '../courseMapModel';
+import { circuitCover, courseCoverArt } from '../assets/assetRegistry';
+import lanternProp from '../players/knight/art/lantern.webp?url';
+import { isDesertCourse } from '../chart/desertPlaces';
+import { dockFriend } from '../dock/model';
+import kitFace from '../players/knight/art/kit-face-ready.webp?url';
+import pongFace from '../players/knight/art/pong-face-idle.webp?url';
+import './harbor-lobby.css';
+
+type Guide = { name: { en: string; th: string }; face?: string; friend?: ReturnType<typeof dockFriend> };
+export function guideFor(slug: string): Guide {
+  if (slug === 'coding-knight') return { name: { en: 'Kit', th: 'คิต' }, face: kitFace };
+  if (isDesertCourse(slug)) return { name: { en: 'Pong', th: 'ป๋อง' }, face: pongFace };
+  const friend = dockFriend(slug);
+  return { name: friend === 'tumtum' ? { en: 'Tumtum', th: 'ตุ่มตุ่ม' } : friend === 'tao' ? { en: 'Tao', th: 'เต่า' } : { en: 'Wun', th: 'วุ้น' }, friend };
+}
+export function GuideFace({ guide }: { guide: Guide }) {
+  return guide.face ? <img src={guide.face} alt="" width={64} height={64}/> : <FriendArt friend={guide.friend!}/>;
+}
+
+const BEATS = ['place', 'problem', 'result'] as const;
+/** CK8 World 1 (Circuit Isle) has its own course cover (54dd2030), also when the next lesson is a legacy one. */
+const CIRCUIT_ISLE_MODULE_ID = 'e1c80001-0000-4000-8000-000000000001';
+
+export function HarborDispatch({ id, course, lessons, modules, className, classId, t, kind, locale: given, onStart, scene = false, still = false }: {
+  id: string; course: CourseMap['courses'][number]; lessons: MapLesson[]; modules: MapModule[];
+  className?: string; classId: string; t: StudentCopy; kind?: string; locale?: string;
+  /** The harbour sails the boat before opening the lesson; return true to take over the navigation. */
+  onStart?: (href: string) => boolean;
+  /** Owner #10147: Full with WebGL draws the Coding Knight banner as a 3D camp that follows the story beats. */
+  scene?: boolean;
+  /** Reduced motion: the camp jumps to each beat's end state. */
+  still?: boolean;
+}) {
+  const locale = (given ?? 'en') === 'th' ? 'th' : 'en';
+  const [beat, setBeat] = useState(0);
+  const camp = scene && course.slug === 'coding-knight';
+  const bannerHost = useRef<HTMLDivElement>(null), banner = useRef<BannerScene | null>(null);
+  const [bannerState, setBannerState] = useState<BannerState>('loading');
+  const beatNow = useRef(beat); beatNow.current = beat;
+  useEffect(() => {
+    if (!camp) return;
+    let cancelled = false; setBannerState('loading');
+    void import('./bannerScene').then(({ mountBanner }) => {
+      if (cancelled || !bannerHost.current) return;
+      banner.current = mountBanner(bannerHost.current, { beat: beatNow.current as BannerBeat, still }, { onState: next => { if (!cancelled) setBannerState(next); } });
+    }).catch(() => { if (!cancelled) setBannerState('fallback'); });
+    return () => { cancelled = true; banner.current?.dispose(); banner.current = null; };
+  }, [camp, still]);
+  useEffect(() => { banner.current?.setBeat(beat as BannerBeat); }, [beat]);
+  const next = nextLesson(lessons); const counts = countLessons(lessons);
+  const guide = guideFor(course.slug);
+  const title = course.title[locale] || course.title.en || course.slug;
+  // Only cut-out (alpha) props sit on the cover; the opaque waypoint discs showed a dark square (QA 9035). Coding Knight's
+  // lantern is ART-007's own sprite; courses without a cut-out prop show the cover alone.
+  const prop = next && course.slug === 'coding-knight' ? lanternProp : undefined;
+  const render = isDesertCourse(course.slug);
+  const cover = course.slug === 'coding-knight' && modules.some(unit => unit.courseId === course.id && unit.id === CIRCUIT_ISLE_MODULE_ID)
+    ? circuitCover : courseCoverArt(course.slug);
+  const line = beat === 1 ? t.harborProblem(course.slug) : beat === 2 ? t.harborResult(course.slug)
+    : t.harborPlace(course.slug);
+  return <section className="harbor-dispatch" id={id} aria-labelledby={`${id}-title`} data-beat={BEATS[beat]} data-course={course.slug}>
+    <div className="harbor-dispatch-art" aria-hidden="true" data-cover={render ? 'render' : 'scene'} data-scene={camp ? bannerState : undefined}>
+      {camp && <div className="harbor-banner-scene" ref={bannerHost}/>}
+      <img className="harbor-cover" src={cover} alt="" width={800} height={500} draggable={false}/>
+      {prop && <img className="harbor-prop" src={prop} alt="" width={160} height={160} draggable={false}/>}
+    </div>
+    <button type="button" className="harbor-talk" aria-label={t.harborTalk(guide.name[locale])} onClick={() => setBeat(current => Math.min(current + 1, 2))}>
+      <GuideFace guide={guide}/>
+      <span aria-hidden="true">{t.harborTalk(guide.name[locale])}</span>
+    </button>
+    <div className="harbor-dispatch-body">
+      <p className="harbor-course-line">{title}{className && <> <span aria-hidden="true">/</span> {className}</>}</p>
+      <h2 id={`${id}-title`}>{next ? next.title[locale] || next.title.en || next.slug : t.allDone}</h2>
+      <p className="harbor-guide" aria-live="polite">{line}</p>
+      <div className="harbor-progress">
+        <strong>{t.lessonsDoneOf(counts.completed, counts.total)}</strong>
+        <ol className="harbor-steps" aria-hidden="true">
+          {lessons.map(lesson => <li key={lesson.id}
+            data-state={lesson.state === 'completed' || lesson.state === 'mastered' ? 'done' : lesson.id === next?.id ? 'next' : 'ahead'}/>)}
+        </ol>
+      </div>
+      {next
+        ? <Link className="harbor-start" to={lessonLink(next.id, classId, next)} data-cue="select" lessonKind={kind}
+          onClick={event => { if (onStart?.(lessonLink(next.id, classId, next))) event.preventDefault(); }}>
+          <span>{next.state === 'current' ? t.continueQuest : t.startQuest}</span><ArrowRight size={20} aria-hidden="true"/></Link>
+        : <Link className="harbor-start" to={mapLink(classId, '', course.id)} data-cue="select"><span>{t.chartOverview}</span><ArrowRight size={20} aria-hidden="true"/></Link>}
+      <Link className="harbor-modules" to={mapLink(classId, '', course.id)} data-cue="select"><Compass size={16} aria-hidden="true"/>{t.harborModules}</Link>
+    </div>
+  </section>;
+}

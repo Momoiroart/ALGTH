@@ -61,11 +61,13 @@ describe('side-quest button and course list at 16px', () => {
     // on a phone, and the stage on a tablet. No screen floats it now.
     expect(css).not.toMatch(/\.side-quest-toggle\s*\{[^}]*position:\s*fixed/);
     const src = read('./StudentLobby.tsx');
-    expect(src.match(/\{sideQuestToggle\}/g)?.length, 'rendered once, in the greeting row').toBe(1);
-    expect(src).toMatch(/lobby-greeting[\s\S]{0,600}\{sideQuestToggle\}/);
-    const phone = css.slice(css.indexOf('@media (max-width: 639px) {'));
-    expect(phone).not.toBe(css);
-    const round = ruleFor(phone, '.lobby-hud-explorer .side-quest-toggle')[0]?.body ?? '';
+    // S1 Harbor (#8735): the button sits in the harbour title row, beside Level and My World, on every screen.
+    expect(src.match(/sideQuests=\{sideQuestToggle\}/g)?.length, 'handed once to the harbour title row').toBe(1);
+    const harbor = read('./harbor/HarborLobby.tsx');
+    expect(harbor).toMatch(/harbor-intro-actions[\s\S]{0,700}\{sideQuests\}/);
+    const harborCss = read('./harbor/harbor-lobby.css');
+    expect(harborCss).not.toMatch(/\.side-quest-toggle\s*\{[^}]*position:\s*fixed/);
+    const round = ruleFor(harborCss, '.harbor-intro-actions .side-quest-toggle')[0]?.body ?? '';
     // Fix pass 8: a labelled 48 px pill on a phone (the round icon-only button read as decoration).
     for (const line of ['position: relative;', 'height: 48px;', 'min-height: 48px;']) expect(round).toContain(line);
   });

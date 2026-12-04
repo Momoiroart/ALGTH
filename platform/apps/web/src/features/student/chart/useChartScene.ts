@@ -33,21 +33,21 @@ export function useBox<T extends HTMLElement>() {
 
 type SceneOptions = NonNullable<Parameters<typeof mountChart>[7]>;
 /** Shared map lifecycle: lazy load, failure fallback, pause, one arrival per ride, and complete disposal. */
-export function useChartScene({ off, friend, units, options, onArrive }: {
-  off: boolean; friend: 'wun' | 'tumtum' | 'tao'; units: ChartUnit[]; options: SceneOptions; onArrive: (id: string) => void;
+export function useChartScene({ off, friend, units, highlighted, options, onArrive }: {
+  off: boolean; friend: 'wun' | 'tumtum' | 'tao'; units: ChartUnit[]; highlighted?: string; options: SceneOptions; onArrive: (id: string) => void;
 }) {
   const [failed, setFailed] = useState(false), [ready, setReady] = useState(false), [paused, setPaused] = useState(false);
   const [anchors, setAnchors] = useState<ChartAnchor[]>([]), [riding, setRiding] = useState('');
   const host = useRef<HTMLDivElement>(null), runtime = useRef<ChartScene | null>(null);
   const fallback = off || failed;
-  const view = useMemo<ChartView>(() => ({ units, selected: riding, path: [] }), [units, riding]);
+  const view = useMemo<ChartView>(() => ({ units, selected: riding, highlighted, path: [] }), [units, riding, highlighted]);
   const currentView = useRef(view); currentView.current = view;
   const arrive = useRef(onArrive); arrive.current = onArrive;
   const ridingTo = useRef(riding); ridingTo.current = riding;
   const landing = useRef(arriveOnce(id => arrive.current(id)));
   // Asset composition changes remount; counts and selection update the running scene without throwing its camera away.
   const assetKey = units.map(unit => `${unit.id}:${unit.scene}:${unit.cluster?.join(',')}:${unit.earned?.join(',')}:${unit.ground}:${unit.group}:${unit.tint}:${unit.flag}`).join('|');
-  const { paper, freeNavigation, desert, lift, onHeading } = options;
+  const { paper, freeNavigation, desert, lift, onHeading, harbour } = options;
   useEffect(() => {
     if (fallback || !host.current || typeof window.requestAnimationFrame !== 'function') return;
     let cancelled = false; setReady(false); setAnchors([]);
@@ -57,10 +57,10 @@ export function useChartScene({ off, friend, units, options, onArrive }: {
         () => { if (!cancelled) setReady(true); }, () => { if (!cancelled) setFailed(true); },
         points => { if (!cancelled) setAnchors(points); },
         id => { if (!cancelled && id && id === ridingTo.current) landing.current.land(id); },
-        { paper, freeNavigation, desert, lift, onHeading });
+        { paper, freeNavigation, desert, lift, onHeading, harbour });
     }).catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; runtime.current?.dispose(); runtime.current = null; };
-  }, [fallback, friend, assetKey, paper, freeNavigation, desert, lift, onHeading]);
+  }, [fallback, friend, assetKey, paper, freeNavigation, desert, lift, onHeading, harbour]);
   useEffect(() => { runtime.current?.update(view); }, [view]);
   useEffect(() => { runtime.current?.setPaused(paused); }, [paused, ready]);
   useEffect(() => {

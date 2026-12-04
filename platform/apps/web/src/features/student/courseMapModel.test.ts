@@ -14,6 +14,13 @@ const row = (slug: string, classId: string, access: 'open' | 'locked', extra: Pa
 });
 const order = new Map([['module-1', 1]]);
 
+// HARBOR-10328 CK-02..05: the Lobby picks a lesson's banner scene by course + lesson + content version, so the
+// map keeps each lesson's content version from the server row (a recut lesson never shows an old scene).
+test('lessons keep the content version from their map row', () => {
+  const lessons = buildLessons([row('find-the-platform', 'class-a', 'open')], [], order);
+  expect(lessons[0]!.contentVersion).toBe(version);
+});
+
 describe('course map per class', () => {
   // Same course in two classes; class B's teacher has opened one more lesson than class A's.
   const rows = [

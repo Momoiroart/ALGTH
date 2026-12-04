@@ -1,0 +1,204 @@
+{
+  "checkpoint": "01 Harbor Lobby (Owner #10147)",
+  "pack": {
+    "reference": "S1-OWNER-8735-START",
+    "id": "#8735",
+    "sha256": "e016d0edd92fedabc3b549220b872c646e15764aa4dddc8e6f9fcf405f19d3c5",
+    "sha256_checked": "not checked (only the extracted pack was available; per-file pack hashes were checked and all match manifest.json)",
+    "owner": "ALGTH-Engineer",
+    "source_commit": "f562a37460755087ac8cc26a813ebb605c1db334",
+    "files": "manifest.json (41 files, 17 GLB), blender-import.json (Blender 5.3 clean import 17/17), README.md",
+    "art_ids": ["ART-001", "ART-002", "ART-003", "ART-005", "ART-006", "ART-007", "ART-010", "ART-011", "ART-013", "ART-014", "ART-017", "ART-019", "ART-052"],
+    "art_ids_excluded": {
+      "ART-038": "existing Meshy submission; not rebooked; no delivery confirmed",
+      "ART-051": "knight-1.webp, product approval pending (Director + Owner); excluded from the pack"
+    }
+  },
+  "credits_used": { "Meshy": 0, "Tripo": 0 },
+  "new_provider_submissions": 0,
+  "recorded": "2026-12-04, lane lobby-assets under Relief; hashes computed on the app files",
+  "candidate_head": "4e4281dd",
+  "note_candidate_head": "Nine app files below (Kit GLB + 3 textures, ART-007/014/017 props, arrival-boat.webp) are NOT in the candidate worktree at 4e4281dd; they exist at f562a374, which is a descendant of 4e4281dd. Their sha256/bytes were computed from the f562a374 git blob (app_present_in_candidate: false). HarborLobby.tsx already imports sea-map-r1/arrival-boat.webp, so the candidate needs these files before it can build.",
+  "columns": "app_path (relative to platform/apps/web), pack_file, sha256 (app file), bytes, sha256_matches_manifest, triangles + rig/clips from blender-import.json, licence_source, lobby_use",
+  "assets": [
+    {
+      "asset_id": "ART-010", "app_path": "src/features/auth/journey/assets/island-world-r12/dock.glb", "pack_file": "harbor/landmarks/dock.glb",
+      "sha256": "bd1e6ec0e91b0c338c21bf2c06fdee892d9bb5854e6d68bbcdc91fae13523052", "bytes": 78860, "sha256_matches_manifest": true, "app_present_in_candidate": true,
+      "triangles": 13368, "mesh_objects": 2, "rig": null, "clips": [],
+      "licence_source": "Project-authored Blender cel island (island-world-r12, dock-still.json); no third-party content recorded",
+      "lobby_use": "Full dock"
+    },
+    {
+      "asset_id": "ART-010", "app_path": "src/features/auth/journey/assets/island-world-r12/beacon.glb", "pack_file": "harbor/landmarks/beacon.glb",
+      "sha256": "e2fd2b951311cddca3140b54c3c6ffa1ff20ca6cc0d480b963ee2ea82f39ab64", "bytes": 62512, "sha256_matches_manifest": true, "app_present_in_candidate": true,
+      "triangles": 8551, "mesh_objects": 3, "rig": null, "clips": [],
+      "licence_source": "Project-authored Blender cel island (island-world-r12, beacon-still.json)",
+      "lobby_use": "Full dock (lighthouse landmark; pack README also allows it as a Luau Lab prop)"
+    },
+    {
+      "asset_id": "ART-011", "app_path": "src/features/auth/journey/assets/runtime/boat.glb", "pack_file": "harbor/landmarks/boat.glb",
+      "sha256": "56c36c9baf04ebd382a3a63279141ae0a7988f5e82b389410d05353b8ed6da96", "bytes": 25780, "sha256_matches_manifest": true, "app_present_in_candidate": true,
+      "triangles": 1792, "mesh_objects": 2, "rig": null, "clips": [],
+      "licence_source": "Project-authored: platform/art/boat-a3/boat-low-editable.blend packed with gltfpack 0.25 (runtime/manifest.json)",
+      "lobby_use": "Full dock (boat)"
+    },
+    {
+      "asset_id": "ART-010", "app_path": "src/features/student/chart/assets/sea-map-r1/knight.glb", "pack_file": "harbor/islands/knight.glb",
+      "sha256": "b2030f388c221864c2036802736459e880a1f94587bc4e2612f6fd16842bcc04", "bytes": 111700, "sha256_matches_manifest": true, "app_present_in_candidate": true,
+      "triangles": 1432, "mesh_objects": 1, "rig": null, "clips": [],
+      "licence_source": "Original work for Algorithmics Thailand; built in Blender by Relief 1 Dec 2026; no third-party content (sea-map-r1/provenance.json)",
+      "lobby_use": "Full island (Coding Knight)"
+    },
+    {
+      "asset_id": "ART-010", "app_path": "src/features/student/chart/assets/desert-map-r1/oasis.glb", "pack_file": "harbor/islands/oasis.glb",
+      "sha256": "c8b92874c7299a898364af0664418c3245466d45ddfadaae0af54362df88c755", "bytes": 30416, "sha256_matches_manifest": true, "app_present_in_candidate": true,
+      "triangles": 597, "mesh_objects": 1, "rig": null, "clips": [],
+      "licence_source": "Project-authored (desert-map-r1, commit de07c7d7); original source details were not recorded before 1 Dec 2026",
+      "lobby_use": "Full island (HKICO Python)"
+    },
+    {
+      "asset_id": "ART-010", "app_path": "src/features/auth/journey/assets/island-world-r12/garden.glb", "pack_file": "harbor/islands/garden.glb",
+      "sha256": "7627d88526776d30599a2fa776ba625fc76f9d8de6f6cced1f838e2f21aacd3c", "bytes": 355876, "sha256_matches_manifest": true, "app_present_in_candidate": true,
+      "triangles": 26908, "mesh_objects": 3, "rig": null, "clips": [],
+      "licence_source": "Project-authored Blender cel island (island-world-r12, garden-still.json)",
+      "lobby_use": "Full island (fastx POSN); pack README: 26,908 tris, check the phone budget"
+    },
+    {
+      "asset_id": "ART-010", "app_path": "src/features/auth/journey/assets/island-world-r12/train.glb", "pack_file": "harbor/islands/train.glb",
+      "sha256": "1be548464719c6d5cc43bd20538a2ac311d2ef5ea31b0a69027ba56db5897db2", "bytes": 71912, "sha256_matches_manifest": true, "app_present_in_candidate": true,
+      "triangles": 6458, "mesh_objects": 2, "rig": null, "clips": [],
+      "licence_source": "Project-authored Blender cel island (island-world-r12, train-still.json)",
+      "lobby_use": "Full island (Luau Lab)"
+    },
+    {
+      "asset_id": "ART-010", "app_path": "src/features/auth/journey/assets/island-world-r12/route.glb", "pack_file": "harbor/islands/route.glb",
+      "sha256": "cec4744dab349de80555b321dddf25ce3b171101ebb22de3f9103b4547c867a7", "bytes": 10468, "sha256_matches_manifest": true, "app_present_in_candidate": true,
+      "triangles": 562, "mesh_objects": 2, "rig": null, "clips": [],
+      "licence_source": "Project-authored (island-world-r12); no route-still.json in the folder",
+      "lobby_use": "Full island (Luau Lab set with train.glb, per the pack README)"
+    },
+    {
+      "asset_id": "ART-001", "app_path": "public/ck8-kit/characters/kit-meshy-web.glb", "pack_file": "ck/characters/kit.glb",
+      "sha256": "0eefd6efd30a4de8494bf14293f9e470bcde961355b34d8ebb872aef76a0d4b0", "bytes": 1530300, "sha256_matches_manifest": true, "app_present_in_candidate": false,
+      "triangles": 23994, "mesh_objects": 1, "rig": { "armature": "Kit", "bones": 24 }, "clips": ["kit_cheer", "kit_idle", "kit_plant", "kit_torch", "kit_walk"],
+      "external_textures": ["kit-meshy-web-texture-1.webp", "kit-meshy-web-texture-2.webp", "kit-meshy-web-texture-3.webp"],
+      "licence_source": "Meshy 7.1 + Meshy rig (earlier paid tasks 01a1fcd8…, 01a1fcdb…, 01a1fcf9…; 0 credits this batch) per public/ck8-kit/ck-desert-stage-provenance.json (runtime_sha256 matches)",
+      "lobby_use": "banner (Kit)"
+    },
+    {
+      "asset_id": "ART-001", "app_path": "public/ck8-kit/characters/kit-meshy-web-texture-1.webp", "pack_file": "ck/characters/kit-meshy-web-texture-1.webp",
+      "sha256": "33d77422a9211ce89aa499d751816a476ccbe3072421946e95a3079fdd7904d9", "bytes": 4966, "sha256_matches_manifest": true, "app_present_in_candidate": false,
+      "triangles": null, "rig": null, "clips": [],
+      "licence_source": "Kit texture, same source as kit-meshy-web.glb",
+      "lobby_use": "banner (Kit texture)"
+    },
+    {
+      "asset_id": "ART-001", "app_path": "public/ck8-kit/characters/kit-meshy-web-texture-2.webp", "pack_file": "ck/characters/kit-meshy-web-texture-2.webp",
+      "sha256": "39e280be7f67aa0416afdc5a036a04d3d5f2edc6481e12f67826e89176142787", "bytes": 68028, "sha256_matches_manifest": true, "app_present_in_candidate": false,
+      "triangles": null, "rig": null, "clips": [],
+      "licence_source": "Kit texture, same source as kit-meshy-web.glb",
+      "lobby_use": "banner (Kit texture)"
+    },
+    {
+      "asset_id": "ART-001", "app_path": "public/ck8-kit/characters/kit-meshy-web-texture-3.webp", "pack_file": "ck/characters/kit-meshy-web-texture-3.webp",
+      "sha256": "4584a52ab60dd7365de65e21d490e38c11e9136299ff2c4d311b2728693577ea", "bytes": 32920, "sha256_matches_manifest": true, "app_present_in_candidate": false,
+      "triangles": null, "rig": null, "clips": [],
+      "licence_source": "Kit texture, same source as kit-meshy-web.glb",
+      "lobby_use": "banner (Kit texture)"
+    },
+    {
+      "asset_id": "ART-007", "app_path": "public/ck8-kit/props/art-007-camp-lantern.glb", "pack_file": "ck/props/lantern.glb",
+      "sha256": "edcac56d5f84fca71a5c93fc863019c85cf72bef23377f615d0359cf711c8562", "bytes": 44592, "sha256_matches_manifest": true, "app_present_in_candidate": false,
+      "triangles": 836, "mesh_objects": 7, "rig": null, "clips": [],
+      "licence_source": "Local Blender prop kit (CK-Student-S1-7906-Asset-Handoff.zip art-007); project-authored",
+      "lobby_use": "banner (lantern)"
+    },
+    {
+      "asset_id": "ART-014", "app_path": "public/ck8-kit/models/art-014-camp-environment.glb", "pack_file": "ck/models/camp-environment.glb",
+      "sha256": "d280d3874a182193e4440be338abae94e51e77ffe4d39fca69c905439218db58", "bytes": 240368, "sha256_matches_manifest": true, "app_present_in_candidate": false,
+      "triangles": 2996, "mesh_objects": 4, "rig": null, "clips": [],
+      "licence_source": "Local Blender build (build-art-014.py), vertex-colour only (#7906 zip art-014); project-authored",
+      "lobby_use": "banner (camp ground)"
+    },
+    {
+      "asset_id": "ART-017", "app_path": "public/ck8-kit/props/ck-route-step.glb", "pack_file": "ck/props/route-step.glb",
+      "sha256": "ae799e20ea11561c1b10f77d8e1462c9c6ef6b8efa05ef171c5d8e19fc6b5c86", "bytes": 29848, "sha256_matches_manifest": true, "app_present_in_candidate": false,
+      "triangles": 376, "mesh_objects": 4, "rig": null, "clips": [],
+      "licence_source": "Local Blender build (build-markers.py, #7906 zip art-017); project-authored",
+      "lobby_use": "banner (route step marker; not named in the pack README's Harbor table, Relief places it)"
+    },
+    {
+      "asset_id": "ART-017", "app_path": "public/ck8-kit/props/ck-desert-flag.glb", "pack_file": "ck/props/flag.glb",
+      "sha256": "05306c6ad1d02f3d46075c47098c778f9a19f8331fdf99d2c8e5679795689d6d", "bytes": 23016, "sha256_matches_manifest": true, "app_present_in_candidate": false,
+      "triangles": 436, "mesh_objects": 5, "rig": null, "clips": [],
+      "licence_source": "Local Blender prop kit (ck8-asset-production-20261202/local-kit/w7-flag.glb); project-authored",
+      "lobby_use": "banner (flag; not named in the pack README's Harbor table, Relief places it)"
+    },
+    {
+      "asset_id": "ART-011", "app_path": "src/features/student/chart/assets/sea-map-r1/arrival-boat.webp", "pack_file": "harbor/lite/boat.webp",
+      "sha256": "ee2614d72ee656c2fa48d05ff7b7cb0aa16315bcdd345c5fe5fc2d7fa8344a11", "bytes": 4508, "sha256_matches_manifest": true, "app_present_in_candidate": false,
+      "triangles": null, "rig": null, "clips": [],
+      "licence_source": "Project render of the boat (sea-map-r1); source detail not recorded in sea-map-r1/provenance.json at f562a374 (not checked further)",
+      "lobby_use": "Lite picture (boat); imported by HarborLobby.tsx"
+    },
+    {
+      "asset_id": "ART-010", "app_path": "src/features/student/chart/assets/sea-map-r1/island-dock.webp", "pack_file": "harbor/lite/island-dock.webp",
+      "sha256": "6da29930c52bd47ada2067fecfd0b4031ac649513681047e9c6c21e67112b718", "bytes": 30966, "sha256_matches_manifest": true, "app_present_in_candidate": true,
+      "triangles": null, "rig": null, "clips": [],
+      "licence_source": "Re-render of project island-world-r12 dock.glb (sea-map-r1/provenance.json)",
+      "lobby_use": "Lite picture (dock)"
+    },
+    {
+      "asset_id": "ART-010", "app_path": "src/features/student/chart/assets/sea-map-r1/island-beacon.webp", "pack_file": "harbor/lite/island-beacon.webp",
+      "sha256": "da745b10bd901fece35657a959508b059500c250bc864369a8edef82ca29df3f", "bytes": 28352, "sha256_matches_manifest": true, "app_present_in_candidate": true,
+      "triangles": null, "rig": null, "clips": [],
+      "licence_source": "Re-render of project island-world-r12 beacon.glb (sea-map-r1/provenance.json)",
+      "lobby_use": "Lite picture (beacon)"
+    },
+    {
+      "asset_id": "ART-010", "app_path": "src/features/student/chart/assets/sea-map-r1/island-knight.webp", "pack_file": "harbor/lite/island-knight.webp",
+      "sha256": "b2d783dfe5f911f1d44ce6bad4a98486f5eacaa2e11519db33cea63f48d79c04", "bytes": 23974, "sha256_matches_manifest": true, "app_present_in_candidate": true,
+      "triangles": null, "rig": null, "clips": [],
+      "licence_source": "Render of knight.glb; original work for Algorithmics Thailand (sea-map-r1/provenance.json)",
+      "lobby_use": "Lite picture (Coding Knight island)"
+    },
+    {
+      "asset_id": "ART-010", "app_path": "src/features/student/chart/assets/sea-map-r1/island-meadow.webp", "pack_file": "harbor/lite/island-meadow.webp",
+      "sha256": "2b2c30e49effe37991be900a383aa8b2c09bac5bd10e9f3aa460bfa7b72fa8d9", "bytes": 22764, "sha256_matches_manifest": true, "app_present_in_candidate": true,
+      "triangles": null, "rig": null, "clips": [],
+      "licence_source": "Re-render of project island-world-r12 meadow.glb (sea-map-r1/provenance.json)",
+      "lobby_use": "Lite picture (spare; not mapped to a course in the pack README)"
+    },
+    {
+      "asset_id": "ART-010", "app_path": "src/features/student/chart/assets/sea-map-r1/island-garden.webp", "pack_file": "harbor/lite/island-garden.webp",
+      "sha256": "a7c4dbda9fda57e683cbc6fb2c52f1b5224cb13097513a9267a8a52f172c0138", "bytes": 42100, "sha256_matches_manifest": true, "app_present_in_candidate": true,
+      "triangles": null, "rig": null, "clips": [],
+      "licence_source": "Re-render of project island-world-r12 garden.glb (sea-map-r1/provenance.json)",
+      "lobby_use": "Lite picture (fastx POSN island)"
+    },
+    {
+      "asset_id": "ART-010", "app_path": "src/features/student/chart/assets/sea-map-r1/island-train.webp", "pack_file": "harbor/lite/island-train.webp",
+      "sha256": "7438f79404986ff3346a2f8963e0cda18cee85e69fcb37e582acc72d9789577d", "bytes": 31896, "sha256_matches_manifest": true, "app_present_in_candidate": true,
+      "triangles": null, "rig": null, "clips": [],
+      "licence_source": "Re-render of project island-world-r12 train.glb (sea-map-r1/provenance.json)",
+      "lobby_use": "Lite picture (Luau Lab island)"
+    }
+  ],
+  "not_imported": [
+    {
+      "asset_id": "ART-006", "pack_file": "harbor/landmarks/mooring-sign.glb", "source_kind": "evidence",
+      "sha256": "9665aa33f0371cb10129b6988e53ac001ebf3a713c3acea8793df8898c1e0d21", "bytes": 4629676, "sha256_matches_manifest": true,
+      "triangles": 8193, "rig": null, "clips": [], "textures": "3 x 1024x1024 embedded",
+      "status": "not imported this round: size (4.6 MB, evidence only, not in the app)"
+    },
+    {
+      "asset_id": "ART-006", "pack_file": "harbor/lite/mooring-sign.webp", "source_kind": "evidence",
+      "sha256": "546ae38231bbb79ebea5e4e57548716ff328edf81364fb99e1f25f6ed95efbae", "bytes": 12940, "sha256_matches_manifest": true,
+      "status": "not imported this round: follows mooring-sign.glb (evidence only)"
+    }
+  ],
+  "gaps": [
+    "HKICO Python has no Lite island picture in the pack (README: harbor/reference/desert.webp is for comparison only); the app's own desert-map-r1/place-oasis.webp is not covered by this pack.",
+    "Pack zip sha256 above is as given by Relief; not re-hashed in this lane."
+  ]
+}

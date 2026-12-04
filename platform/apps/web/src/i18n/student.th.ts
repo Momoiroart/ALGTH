@@ -50,6 +50,8 @@ export const studentTh: StudentCopy = {
   mapMoveLeft: 'เลื่อนแผนที่ไปซ้าย', mapMoveRight: 'เลื่อนแผนที่ไปขวา', mapMoveUp: 'เลื่อนแผนที่ขึ้น', mapMoveDown: 'เลื่อนแผนที่ลง',
   voyageOrbit: 'ลากเพื่อมองรอบ ๆ แล้วเลือกป้ายเกาะเพื่อเดินทาง',
   seaMapHint: 'แตะคอร์สบนแผนที่ แล้วกด เปิดคอร์ส',
+  selectorHint: 'เลือกเกาะ แล้วกดเริ่มหรือเรียนต่อที่การ์ด',
+  selectorListHint: 'เริ่มหรือเรียนต่อที่การ์ด หรือแตะคอร์สเพื่อดูโมดูล',
   setSail: 'เปิด',
   openCourse: 'เปิดคอร์ส', playNextLesson: 'ไปต่อ',
   courseStop: (stop: number, place: string) => `คอร์สที่ ${stop} · ${place}`,
@@ -123,6 +125,27 @@ export const studentTh: StudentCopy = {
     unknown: { title: 'การเดินทางครั้งใหม่รออยู่', purpose: 'สำรวจบทเรียนที่ครูเตรียมไว้ให้', story: 'อ่านภารกิจแต่ละจุด ลองทำโจทย์ แล้วกลับมาดูความก้าวหน้าที่นี่' },
   },
   storyMission: 'ภารกิจของเรา', storyStart: 'เริ่มการเดินทาง', storyContinue: 'เดินทางต่อ', storyReview: 'กลับไปสำรวจอีกครั้ง',
+  harborTitle: 'ท่าเรือนักเรียน', harborSubtitle: 'เลือกเกาะที่จะไป หรือเรียนต่อจากบทล่าสุด',
+  harborMap: 'แผนที่', harborList: 'รายการ', harborViews: 'มุมมองคอร์ส', harborIslands: 'เกาะของคอร์สที่เรียน', harborJump: 'แผนที่', harborJumpLabel: 'แผนที่เกาะ',
+  harborDock: 'ท่าเรือ', harborRoute: 'เส้นทางที่เลือก', harborCompass: 'ทิศเหนือ',
+  startQuest: 'เริ่มภารกิจ', harborModules: 'เลือกโมดูลและบทเรียน', harborSail: 'ล่องทะเลแบบ 3D',
+  harborTalk: (name: string) => `คุยกับ${name}`,
+  harborPlace: (slug: string) => slug === 'coding-knight' ? 'คิตถือตะเกียงรออยู่ที่แคมป์กลางทะเลทราย'
+    : slug.startsWith('hkico') ? 'ป๋องรออยู่ที่สถานีทะเลทราย พร้อมออกเดินทางแล้ว'
+    : slug === 'luau' ? 'แล็บช่างบนเกาะ Luau เปิดรอแล้ว'
+    : 'เพื่อน ๆ รออยู่ที่เกาะถัดไป',
+  harborProblem: (slug: string) => slug === 'coding-knight' ? 'ใกล้ค่ำแล้ว ตะเกียงที่แคมป์ยังมืดอยู่ และมองไม่เห็นทางเลย'
+    : slug.startsWith('hkico') ? 'สถานีกลางทะเลทรายต้องการโปรแกรมที่ทำงานได้ ช่วยเขียนหน่อยนะ'
+    : slug === 'luau' ? 'สะพานในแล็บยังขาดอยู่ชิ้นหนึ่ง โค้ดของเราต่อให้ครบได้'
+    : 'ด่านต่อไปรออยู่บนเกาะแล้ว',
+  harborResult: (slug: string) => slug === 'coding-knight' ? 'จุดตะเกียงให้ครบ แล้วทางจะสว่างไปจนถึงธง'
+    : slug.startsWith('hkico') ? 'แก้โจทย์ได้ ป๋องจะจุดไฟจุดหมายต่อไปบนแผนที่'
+    : slug === 'luau' ? 'แก้โค้ดให้ถูก แล้วสะพานจะต่อเข้าที่พอดี'
+    : 'เรียนบทนี้จบ แล้วจุดหมายต่อไปจะเปิด',
+  harborGiftTitle: 'ของขวัญจากบทที่เรียนจบ',
+  harborGiftLine: (count: number) => `มีของใหม่ ${count} ชิ้นรอนำไปแต่งโลกของเรา`,
+  harborGiftOpen: 'ไปที่โลกของฉัน',
+  harborCast: 'ตัวละครและสิ่งของจากคอร์ส',
   companionNames: { wun: 'วุ้น', tumtum: 'ตุ้มตุ้ม', mok: 'หมอก', tao: 'กัปตันเต่า' },
   companionGrowth: 'ทำทุกบทเรียนในโมดูลนี้ให้สำเร็จ เพื่อเผยโฉมใหม่ของเพื่อนร่วมทาง',
   companionEvolved: 'ทำทุกบทเรียนสำเร็จแล้ว เพื่อนร่วมทางมีโฉมใหม่ให้ดู!',

@@ -1,42 +1,32 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { ArrowRight, Check, CheckCircle2, ChevronRight, Compass, FileText, Globe2, Lock, ShieldAlert, Ship, Sparkles, Star, X } from 'lucide-react';
-import { isCalm, loadMotion, motionTokens, cue, LEARNER_SLOT } from '@algorithmics/course-sdk';
+import { ChevronRight, Compass, FileText, ShieldAlert, Sparkles, Star, X } from 'lucide-react';
+import { isCalm, loadMotion, motionTokens, cue } from '@algorithmics/course-sdk';
 import { RevisedFriendArt as FriendArt } from '../auth/journey/RevisedFriendArt';
 import { useAuth } from '../auth/AuthProvider';
 import { useDevicePrefs } from '../../lib/devicePrefs';
-import { Avatar } from './Avatar';
 import { LearnerLink as Link } from './LearnerLink';
-import { LearnerText } from './LearnerText';
-import { ModuleIslandScene } from './chart/ModuleIslandScene';
-import { placePicture } from './chart/DesertMap';
-import { desertPlace, isDesertCourse } from './chart/desertPlaces';
-import { circuitCover, courseCoverArt, knightWorldTitle, lessonWaypointArt, moduleNarrativeKey, moduleStoryArt } from './assets/assetRegistry';
-import './chart/lesson-journey.css';
-import { dockFriend, playerKind } from './dock/model';
-import { highlightLines } from './dock/speech';
+import { playerKind } from './dock/model';
 import { getCompanionProgress } from './chart/companionProgress';
-import { countLessons, lessonLink, mapLink, nextLesson, type CourseMap } from './courseMap';
-import { lessonWeek, levelFor, XP_PER_LEVEL, type Highlights } from './highlights';
-import { worldPlaces } from './worldGrowth';
+import { lessonLink, mapLink, type CourseMap } from './courseMap';
+import type { Highlights } from './highlights';
 import { practiceScorecard } from './practiceScorecard';
 import { trapDeck } from './trapDeckModel';
 import { inertOutside, trayFocusTarget } from './trayFocus';
 import { LobbyParticles, type ParticleHandle } from './LobbyParticles';
 import type { StudentCopy } from '../../i18n/student.en';
-import { questMeta } from './questMeta';
+import { HarborLobby } from './harbor/HarborLobby';
 import './student-lobby.css';
-
-
-const CIRCUIT_ISLE_MODULE_ID = 'e1c80001-0000-4000-8000-000000000001';
 
 interface StudentLobbyProps {
   map: CourseMap;
   classId: string;
   highlights?: Highlights;
   t: StudentCopy;
+  /** Real new rewards (new badges + newly opened places) since the learner last looked. */
+  newRewards?: number;
 }
 
-export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps) {
+export function StudentLobby({ map, classId, highlights, t, newRewards = 0 }: StudentLobbyProps) {
   const auth = useAuth();
   const prefs = useDevicePrefs();
   const calm = prefs.lite || prefs.reducedMotion || isCalm();
@@ -50,33 +40,6 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
   const trayId = useId();
 
   const xp = highlights?.xp ?? 0;
-  const currentLevel = levelFor(xp);
-  const xpIntoLevel = xp % XP_PER_LEVEL;
-  const week = lessonWeek(highlights?.learnedAt);
-  const nextPlace = worldPlaces(xp).find(place => place.state === 'next');
-  const weekId = useId();
-  const coursesId = useId();
-
-  // Next open lesson and module
-  const next = nextLesson(map.lessons);
-  const activeModule = map.modules.find(item => item.id === next?.moduleId) ?? map.modules[0];
-  const course = map.courses.find(item => item.id === (next?.courseId ?? activeModule?.courseId));
-  const moduleLessons = activeModule ? map.lessons.filter(l => l.moduleId === activeModule.id) : [];
-  const homeFriend = dockFriend(course?.slug, next?.moduleId ?? activeModule?.id);
-
-  const moduleSlugs = moduleLessons.map(lesson => lesson.slug);
-  const activeModuleTitle = knightWorldTitle(activeModule?.id ?? '', moduleSlugs, t)
-    ?? activeModule?.title[auth.locale] ?? activeModule?.title.en ?? '';
-  const desertPreview = course && isDesertCourse(course.slug) ? placePicture(desertPlace(moduleSlugs)) : undefined;
-
-  // Each course with its units' lesson counts, in map order; a course or unit with no lessons here is left out.
-  const courseCards = map.courses.map(item => {
-    const lessons = map.lessons.filter(lesson => lesson.courseId === item.id);
-    const units = map.modules.filter(module => module.courseId === item.id)
-      .map(module => ({ id: module.id, ...countLessons(lessons.filter(lesson => lesson.moduleId === module.id)) }))
-      .filter(unit => unit.total > 0);
-    return { course: item, units, counts: countLessons(lessons) };
-  }).filter(card => card.counts.total > 0);
 
   // Companion growth count
   const grownCount = map.modules.filter(module => {
@@ -89,10 +52,6 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
   const practiceScores = practiceScorecard(map.lessons);
   const topPaper = practiceScores[0];
   const masteredLesson = map.lessons.find(l => l.state === 'mastered') ?? map.lessons.find(l => l.state === 'completed');
-
-  // Next lesson details
-  const nextLessonIndex = moduleLessons.findIndex(l => l.id === next?.id);
-  const islandNumber = activeModule ? map.modules.findIndex(m => m.id === activeModule.id) + 1 : 1;
 
   // Tray toggle with GSAP 3.13.0 and particle burst
   const handleToggleTray = (event: React.MouseEvent<HTMLButtonElement>) => {
@@ -161,8 +120,7 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [trayOpen, calm]);
 
-  const friendLines = highlightLines(map, highlights, auth.locale, t);
-
+  
   // One Side quests button; where it sits in the page follows the floating breakpoint (student-lobby.css, 900px).
 
   const sideQuestToggle = (
@@ -189,236 +147,9 @@ export function StudentLobby({ map, classId, highlights, t }: StudentLobbyProps)
     <div className="student-lobby" data-tray-open={trayOpen || undefined}>
       <LobbyParticles ref={particlesRef} />
 
-      {/* TOP HUD BAR */}
-      <section className="lobby-hud" aria-label={t.lobbyStatus}>
-        <div className="lobby-hud-explorer">
-          <span className="lobby-hud-avatar-ring">
-            <Avatar value={auth.student?.avatar} size={44} label={t.explorer} />
-          </span>
-          <h1 className="lobby-greeting">
-            <LearnerText text={t.hello(LEARNER_SLOT)} name={auth.profile?.display_name} max={Infinity} />
-          </h1>
-          {/* Side quests sit in the greeting row on a wide screen (Relief 30 Oct 12:08: floating, it covered the My world
-              tile's corner); a tablet keeps the pill there too, a phone shows it as a round button (Part 2 fix 3, fix pass 2). */}
-          {sideQuestToggle}
-        </div>
-
-        {/* Three labelled tiles (Owner pick B, 23 Oct 22:36): Level, this week's real lesson days, what My world opens next. */}
-        <div className="lobby-tiles-frame">
-          <div className="lobby-tiles">
-            <div className="lobby-tile">
-              <b className="lobby-tile-label"><Star size={16} fill="currentColor" aria-hidden="true" />{t.levelLabel(currentLevel)}</b>
-              <strong className="lobby-tile-value">{t.xpOf(xpIntoLevel, XP_PER_LEVEL)}</strong>
-              <span className="lobby-xp-bar" role="progressbar" aria-label={t.levelLabel(currentLevel)} aria-valuenow={xpIntoLevel} aria-valuemax={XP_PER_LEVEL}>
-                <span className="lobby-xp-fill" style={{ width: `${(xpIntoLevel / XP_PER_LEVEL) * 100}%` }} />
-              </span>
-              <small className="lobby-tile-note">{t.xpToLevel(XP_PER_LEVEL - xpIntoLevel, currentLevel + 1)}</small>
-            </div>
-  
-            <div className="lobby-tile lobby-tile-week">
-              <b className="lobby-tile-label" id={weekId}>{t.thisWeek}</b>
-              <ol className="lobby-week" aria-labelledby={weekId}>
-                {t.weekDays.map((day, index) => (
-                  <li key={index} className="lobby-week-day" data-on={week.on[index] || undefined} data-today={index === week.today || undefined}>
-                    <span className="lobby-week-mark" aria-hidden="true">{week.on[index] && <Check size={16} strokeWidth={3} />}</span>
-                    <span aria-hidden="true">{index === week.today ? t.weekToday : day}</span>
-                    <span className="lobby-sr">{t.weekDayState(t.weekDayNames[index]!, week.on[index]!, index === week.today)}</span>
-                  </li>
-                ))}
-              </ol>
-              <small className="lobby-tile-note">{t.learnedDays(week.count)}</small>
-            </div>
-  
-            <Link to="/learn/world" className="lobby-tile lobby-tile-world" data-cue="select">
-              <strong className="lobby-tile-value"><Globe2 size={20} aria-hidden="true" />{t.myWorld}</strong>
-              <small className="lobby-tile-note">{nextPlace ? (() => {
-                // Fix pass 9 (defect 8): the place name never splits across lines ("เกาะ / สวน").
-                const place = nextPlace.name[auth.locale], line = t.worldNext(nextPlace.toGo, place), at = line.lastIndexOf(place);
-                return at < 0 ? line : <>{line.slice(0, at)}<span className="lobby-nowrap">{place}</span>{line.slice(at + place.length)}</>;
-              })() : t.worldXp(xp)}</small>
-            </Link>
-          </div>
-        </div>
-      </section>
-
-      {/* VOYAGE RIBBON (CONCEPT C) */}
-      {moduleLessons.length > 0 && (
-        <section className="lobby-voyage-ribbon" aria-label={t.lobbyPath}>
-          <div className="voyage-chain">
-            {moduleLessons.slice(0, 6).map((lesson, index) => {
-              const isCurrent = lesson.id === next?.id;
-              const isDone = lesson.state === 'completed' || lesson.state === 'mastered';
-              const isLocked = lesson.state === 'locked';
-              const isLast = index === Math.min(moduleLessons.length - 1, 5);
-
-              const innerBody = isDone ? (
-                <CheckCircle2 size={18} className="voyage-icon-done" aria-hidden="true" />
-              ) : isCurrent ? (
-                <span className="voyage-current-badge">
-                  <FriendArt friend={homeFriend} className="voyage-friend-icon" />
-                </span>
-              ) : isLast ? (
-                <Star size={16} className="voyage-icon-star" fill="currentColor" aria-hidden="true" />
-              ) : isLocked ? (
-                <Lock size={15} aria-hidden="true" />
-              ) : (
-                <span className="voyage-number">{index + 1}</span>
-              );
-
-              return (
-                <div key={lesson.id} className="voyage-stop-wrapper">
-                  {index > 0 && <span className="voyage-chain-link" aria-hidden="true" />}
-                  {isLocked ? (
-                    <div
-                      className="voyage-stop"
-                      data-state="locked"
-                      title={lesson.title[auth.locale] || lesson.slug}
-                    >
-                      {innerBody}
-                    </div>
-                  ) : (
-                    <Link
-                      to={lessonLink(lesson.id, classId, lesson)}
-                      className="voyage-stop"
-                      data-state={isCurrent ? 'current' : isDone ? 'done' : 'upcoming'}
-                      data-cue="select"
-                      lessonKind={playerKind(map, lesson.courseId)}
-                      title={lesson.title[auth.locale] || lesson.slug}
-                    >
-                      {innerBody}
-                    </Link>
-                  )}
-                </div>
-              );
-            })}
-          </div>
-          <p className="voyage-caption">
-            <Link to={mapLink(classId, activeModule?.id)} className="voyage-caption-link" data-cue="select">
-              {t.voyageProgress(
-                islandNumber,
-                // The module once, without the lesson name the card below already says (fix pass 5).
-                questMeta('', activeModuleTitle, next?.title[auth.locale] || ''),
-                nextLessonIndex >= 0 ? nextLessonIndex + 1 : 1,
-                moduleLessons.length
-              )}
-            </Link>
-          </p>
-        </section>
-      )}
-
-      {/* CENTER 3D DOCK STAGE */}
-      <div className="lobby-stage">
-        {/* The learner's current island, live: the same authored scene and resident as the course map (Owner 22:59). */}
-        {activeModule && <ModuleIslandScene key={`${activeModule.id}:${next?.slug ?? ''}`} activeSlug={next?.slug} posterOnly={false} lessons={moduleLessons} art={desertPreview ?? (next?.slug.startsWith('ck-') ? lessonWaypointArt(next.slug) : undefined) ?? moduleStoryArt(activeModule.id, moduleSlugs)}
-          title={t.moduleStories[moduleNarrativeKey(activeModule.id, moduleSlugs)].title} t={t}
-          overlay={<div className="lobby-stage-callout">
-          {auth.student?.world_name && <span className="lobby-world-badge">{auth.student.world_name}</span>}
-          <p className="lobby-stage-speech"><FriendArt friend={homeFriend} className="lobby-stage-speaker"/>{friendLines[0] ?? t.friendSpeechDefault}</p>
-        </div>}/>}
-
-
-        {/* PRIMARY QUEST CARD (BOTTOM RIGHT FOCUS) */}
-        {next ? (
-          <aside className="lobby-primary-quest" aria-labelledby="primary-quest-heading">
-            <div className="quest-scroll-badge">
-              <Sparkles size={14} aria-hidden="true" />
-              <span>{t.nextQuest}</span>
-            </div>
-
-            <div className="quest-scroll-body">
-              <h2 id="primary-quest-heading" className="quest-title">
-                {next.title[auth.locale] || next.slug}
-              </h2>
-              <p className="quest-meta">
-                {/* The course is said once, also when the unit's title starts with it (Relief 30 Oct 12:59). */}
-                {/* Part 2 fix pass 3: only real facts here; the step and question counts and the hardest-step chip were the
-                    concept's placeholders (the same numbers for every lesson) and are gone. */}
-                {questMeta(course?.title[auth.locale] || course?.slug || '', activeModuleTitle, next.title[auth.locale] || '')}
-              </p>
-
-              {/* THE ONE FILLED BUTTON ON THE LOBBY SCREEN */}
-              <Link
-                className="quest-continue-btn primary-action"
-                to={lessonLink(next.id, classId, next)}
-                data-cue="select"
-                lessonKind={playerKind(map, next.courseId)}
-              >
-                <span>{t.continueQuest}</span>
-                <ArrowRight size={20} aria-hidden="true" />
-              </Link>
-            </div>
-          </aside>
-        ) : (
-          <aside className="lobby-primary-quest all-done-card" aria-labelledby="primary-quest-heading">
-            <div className="quest-scroll-badge">
-              <Star size={14} fill="currentColor" aria-hidden="true" />
-              <span>{t.allDone}</span>
-            </div>
-            <div className="quest-scroll-body">
-              <h2 id="primary-quest-heading" className="quest-title all-done">
-                <Star size={22} fill="currentColor" aria-hidden="true" />
-                {t.allDone}
-              </h2>
-              <Link to={mapLink(classId)} className="quest-continue-btn primary-action" data-cue="select">
-                <span>{t.chartOverview}</span>
-                <ArrowRight size={20} aria-hidden="true" />
-              </Link>
-            </div>
-          </aside>
-        )}
-      </div>
-
-      {/* One card per course (Owner pick B): lessons done, a bar with one piece per unit, and where to continue. */}
-      <section className="lobby-courses" aria-labelledby={coursesId}>
-        <h2 id={coursesId} className="lobby-courses-title">{t.myCourses}</h2>
-        <div className="lobby-course-cards">
-          {courseCards.map(card => {
-            const here = card.course.id === next?.courseId;
-            const hasCircuitCover = card.course.slug === 'coding-knight'
-              && map.modules.some(unit => unit.courseId === card.course.id && unit.id === CIRCUIT_ISLE_MODULE_ID);
-            const cover = hasCircuitCover ? circuitCover : courseCoverArt(card.course.slug);
-            return (
-              <Link
-                key={card.course.id}
-                to={mapLink(classId, here ? activeModule?.id : '', card.course.id)}
-                className="lobby-course-card"
-                data-cue="select"
-                data-here={here || undefined}
-                data-state={card.counts.completed === card.counts.total ? 'done' : undefined}
-                data-cover={cover ? '' : undefined}
-              >
-                {/* 54dd2030: the course's own cover, when it has one; decorative because the name follows. */}
-                {cover && (
-                  <img className={hasCircuitCover ? 'lobby-course-cover lobby-course-cover--circuit' : 'lobby-course-cover'}
-                    src={cover} alt="" width={hasCircuitCover ? 1200 : 400} height={hasCircuitCover ? 900 : 224}
-                    loading="lazy" decoding="async" />
-                )}
-                <span className="lobby-course-name">
-                  {card.course.title[auth.locale] || card.course.slug}
-                  <ChevronRight size={20} aria-hidden="true" />
-                </span>
-                <small className="lobby-course-count">
-                  {t.unitCount(card.units.length)} · {t.lessonsDoneOf(card.counts.completed, card.counts.total)}
-                </small>
-                <span className="lobby-course-units" aria-hidden="true">
-                  {card.units.map(unit => (
-                    <span key={unit.id} style={{ flexGrow: unit.total }}>
-                      <span style={{ width: `${(unit.completed / unit.total) * 100}%` }} />
-                    </span>
-                  ))}
-                </span>
-                {here && activeModule && (
-                  <span className="lobby-course-here">
-                    <Ship size={18} aria-hidden="true" />
-                    {/* Fix pass 10 (r12 defect 8): the card names the next lesson (บทที่ N / Lesson N), not the module label with a lesson's name. */}
-                    {t.continueAt(next?.title[auth.locale] || next?.title.en || activeModuleTitle)}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-        </div>
-      </section>
+      {/* S1 Harbor (Owner #8674/#8735; Harbor round 2 #7055/#7064): title row, the course-island sea with a Map/List
+          switch and the story card for the chosen island, then the gift row when real new rewards exist. */}
+      <HarborLobby map={map} classId={classId} t={t} calm={calm} lite={prefs.lite} still={prefs.reducedMotion || isCalm()} xp={xp} newRewards={newRewards} sideQuests={sideQuestToggle} />
 
       {/* Dev blog link (tester site only, VITE_DEVBLOG_URL; Relief REQUEST 21:00) */}
       {(import.meta as { env?: Record<string, string> }).env?.VITE_DEVBLOG_URL && (

@@ -14,6 +14,8 @@ export interface WorldOptions {
   centre: THREE.Vector3; radius: number; tier: Tier; camera: THREE.Camera;
   /** A sea disc at this height for an island with no water of its own. */
   sea?: number;
+  /** The sea disc's colour (a CSS hex the page resolved from its tokens); default the world's own blue. */
+  seaColor?: string;
   /** Where the sun sits: across the view (-1 left .. 1 right) and degrees above the horizon. Default: a little right, low. */
   sunAt?: readonly [number, number];
   /** The sun starts hidden (the garden shows it when Mok's fog lifts: revealSun). */
@@ -83,7 +85,7 @@ export function livingWorld(options: WorldOptions): LivingWorld {
 
   // The sea: one wide disc under the island, its far edge lost in the fog.
   if (options.sea !== undefined) {
-    const sea = new THREE.Mesh(own(painted(new THREE.CircleGeometry(160, 48).rotateX(-Math.PI / 2), SEA)), lit);
+    const sea = new THREE.Mesh(own(painted(new THREE.CircleGeometry(160, 48).rotateX(-Math.PI / 2), options.seaColor ? new THREE.Color(options.seaColor).getHex() : SEA)), lit);
     sea.position.set(centre.x, options.sea, centre.z); group.add(sea);
   }
 

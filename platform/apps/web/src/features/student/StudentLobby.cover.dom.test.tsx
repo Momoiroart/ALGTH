@@ -56,11 +56,14 @@ async function renderKnightCard(locale: 'en' | 'th', circuitCourseId?: string, i
   await act(async () => {
     root.render(<MemoryRouter><StudentLobby map={catalogue(circuitCourseId, includeCircuitLesson)} classId="class-a" t={locale === 'th' ? studentTh : studentEn} /></MemoryRouter>);
   });
-  const card = host.querySelector<HTMLAnchorElement>('.lobby-courses a[href*="course=knight"]')!;
-  expect(card.textContent).toContain(knight.title[locale]);
-  expect(card.getAttribute('href')).toBe(`/learn/courses?course=knight&unit=${legacyId}&class=class-a`);
-  expect(host.querySelector('.quest-continue-btn')?.getAttribute('href')).toBe(`/learn/lesson/legacy-next?class=class-a&course=knight&unit=${legacyId}`);
-  const image = card.querySelector('img')!;
+  // S1 Harbor (#8735): the Knight island is chosen and its story card carries the course cover.
+  const island = host.querySelector<HTMLButtonElement>('.harbor-island[data-course="coding-knight"]')!;
+  expect(island.textContent).toContain(knight.title[locale]);
+  expect(island.getAttribute('aria-pressed')).toBe('true');
+  const card = host.querySelector<HTMLElement>('.harbor-dispatch')!;
+  expect(card.querySelector('a.harbor-modules')?.getAttribute('href')).toBe('/learn/courses?course=knight&class=class-a');
+  expect(card.querySelector('a.harbor-start')?.getAttribute('href')).toBe(`/learn/lesson/legacy-next?class=class-a&course=knight&unit=${legacyId}`);
+  const image = card.querySelector<HTMLImageElement>('img.harbor-cover')!;
   expect(image.getAttribute('alt')).toBe('');
   return image;
 }
@@ -69,7 +72,6 @@ describe.each(['en', 'th'] as const)('My courses Coding Knight cover (%s)', loca
   it('shows Circuit Isle art from its own catalogue even when the next lesson is legacy', async () => {
     const cover = await renderKnightCard(locale, knight.id);
     expect(cover.getAttribute('src')).toMatch(/\/ck8-world1-cover\.webp$/);
-    expect(cover.width / cover.height).toBeCloseTo(4 / 3);
   });
 
   it('shows Circuit Isle art when its module is present but no stages are offered yet', async () => {

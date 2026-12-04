@@ -72,6 +72,9 @@
   /* Map art palette: shared by WebGL and the still sand texture. These are scene lighting/ground, not UI text pairs. */
   --map-sand: #e8cf9c;
   --map-sea: #92bfcb;
+  /* S1 Harbor round 2 (#7055/#7064): the harbour's dark teal sea and its deeper bar; one hex so the 3D scene can read it. */
+  --map-harbor-sea: #19525a;
+  --map-harbor-sea-deep: #143b48;
   --map-sand-pad: #e2c48c;
   --map-sea-lane: #e6f2e9;
   --map-key-light: #fff0d1;

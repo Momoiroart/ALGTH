@@ -47,6 +47,8 @@ export const studentEn = {
   mapMoveLeft: 'Move map left', mapMoveRight: 'Move map right', mapMoveUp: 'Move map up', mapMoveDown: 'Move map down',
   voyageOrbit: 'Drag to look around. Choose an island sign to travel.',
   seaMapHint: 'Tap a course on the map, then press Open course.',
+  selectorHint: 'Choose an island, then start or continue on its card.',
+  selectorListHint: 'Start or continue on the card, or tap a course to see its modules.',
   setSail: 'Open',
   // Part 2 fix pass 2: the course map's two buttons say two different things (IMP-001, card/CTA review).
   openCourse: 'Open course', playNextLesson: 'Continue',
@@ -126,6 +128,27 @@ export const studentEn = {
     unknown: { title: 'A new journey is waiting', purpose: 'Explore the lessons your teacher has prepared.', story: 'Read the mission at each stop, try its challenge and return here to see your progress.' },
   },
   storyMission: 'Your mission', storyStart: 'Begin the journey', storyContinue: 'Continue the journey', storyReview: 'Explore again',
+  harborTitle: 'Student Harbor', harborSubtitle: 'Choose an island to sail to, or carry on from your last lesson.',
+  harborMap: 'Map', harborList: 'List', harborViews: 'Course view', harborIslands: 'Your course islands', harborJump: 'Map', harborJumpLabel: 'Island map',
+  harborDock: 'Harbour', harborRoute: 'Chosen route', harborCompass: 'North',
+  startQuest: 'Start quest', harborModules: 'Choose a module and lesson', harborSail: 'Sail the 3D sea',
+  harborTalk: (name: string) => `Talk to ${name}`,
+  harborPlace: (slug: string): string => slug === 'coding-knight' ? 'Kit is waiting at the desert camp, lantern in hand.'
+    : slug.startsWith('hkico') ? 'Pong is at the desert station, ready to ride.'
+    : slug === 'luau' ? 'The workshop lab is open on Luau island.'
+    : 'Your friends are waiting on the next island.',
+  harborProblem: (slug: string): string => slug === 'coding-knight' ? 'Night is coming. The camp lanterns are dark and the path is hidden.'
+    : slug.startsWith('hkico') ? 'The desert station needs a program that works. Can you write it?'
+    : slug === 'luau' ? 'The lab bridge is missing a piece. Your code can build it.'
+    : 'The next challenge is waiting on the island.',
+  harborResult: (slug: string): string => slug === 'coding-knight' ? 'Light the lanterns and the path glows all the way to the flag.'
+    : slug.startsWith('hkico') ? 'Solve it and Pong lights up the next stop on the map.'
+    : slug === 'luau' ? 'Fix the code and the bridge snaps into place.'
+    : 'Finish the lesson to open the next stop.',
+  harborGiftTitle: 'Gifts from finished lessons',
+  harborGiftLine: (count: number) => `You have ${count} new ${count === 1 ? 'thing' : 'things'} to place in your world.`,
+  harborGiftOpen: 'Open my world',
+  harborCast: 'Characters and items from your courses',
   companionNames: { wun: 'Wun', tumtum: 'Tumtum', mok: 'Mok', tao: 'Captain Tao' },
   companionGrowth: 'Finish every lesson in this module to reveal your companions’ new look.',
   companionEvolved: 'Every lesson is complete. Your companions have a new look!',

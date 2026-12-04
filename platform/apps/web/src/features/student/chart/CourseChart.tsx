@@ -35,7 +35,8 @@ const SHOALS: readonly (readonly [number, number, number, number])[] = [[24, 60,
 const ISLETS: readonly (readonly [number, number, number])[] = [[16, 22, 46], [82, 18, 38], [88, 64, 52], [14, 80, 40], [70, 88, 30]];
 /** Where the 2D chart's wave strokes sit (percent of the stage), clear of the middle where the courses stand. */
 const WAVES: readonly (readonly [number, number])[] = [[8, 14], [70, 10], [84, 30], [6, 44], [78, 58], [12, 74], [64, 82], [36, 92], [86, 88], [40, 20]];
-const themeOf = (slug: string): Theme => (slug === 'luau' || slug === 'posn' ? slug : 'other');
+const themeOf = (slug: string): Theme => slug === 'luau' ? 'luau'
+  : slug === 'posn' || slug.startsWith('posn-') || slug.startsWith('fastx') ? 'posn' : 'other';
 /**
  * Where a course stands on the sea: the Owner's order on every list (CLAUDE.md rule 2) - HKICO (Python first, Owner 13 Nov
  * Q4, then Blockly, Scratch and any other HKICO course), fastx POSN (posn-python), POSN, Luau, any other course, robotics
@@ -103,11 +104,14 @@ export function whereIsPong(units: readonly Pick<ChartUnit, 'state' | 'current'>
   return { current, walked: units.length > 0 && units.every(unit => unit.state === 'done') ? units.length - 1 : -1 };
 }
 
-export function CourseChart({ courses, lessons, classId, locale, t, kind, moduleMap }: {
+export function CourseChart({ courses, lessons, classId, locale, t, kind, moduleMap, focusDestinations = false, onChoose }: {
   courses: CourseMap['courses']; modules?: MapModule[]; lessons: MapLesson[]; classId: string; locale: string; t: StudentCopy;
   /** Which lesson player a course opens (warms it on hover), for the next lesson link. */
   kind?: (courseId: string) => string | undefined;
   /** A course's modules use the same sea and kit, with module destinations instead of course destinations. */
+  focusDestinations?: boolean;
+  /** S1 Harbor (Director 87524): tells the page which course is circled, so its story card follows the 3D selection. */
+  onChoose?: (courseId: string) => void;
   moduleMap?: { units: ChartUnit[]; courseId: string; friend: 'wun' | 'tumtum' | 'tao' };
 }) {
   const e = t.exp;
@@ -128,14 +132,19 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
   const navigate = useNavigate();
   const courseIslands = useMemo(() => courseUnits(courses, lessons), [courses, lessons]);
   const units = moduleMap?.units ?? courseIslands;
+  // The circled course: the one tapped, else where Pong is, else the first.
+  const chosen = units.find(unit => unit.id === circled) ?? units.find(unit => unit.current) ?? units[0];
+  useEffect(() => { if (chosen) onChoose?.(chosen.id); }, [chosen?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   const destination = (id: string) => moduleMap ? mapLink(classId, id, moduleMap.courseId) : mapLink(classId, '', id);
   const { host, runtime, fallback, ready, anchors, riding, paused, setPaused, go, overview } = useChartScene({
     // Before ResizeObserver's first read, use the viewport to avoid loading and immediately disposing the phone's 3D sea.
     off: prefs.lite || prefs.reducedMotion || narrow || (box.width === 0 && typeof window !== 'undefined' && window.innerWidth < 500),
     // Part 2 fix pass 2: the all-courses overview is the target's sea chart again (s-courses-sea-old.png: parchment, ink
     // outlines, the 6 x 4 grid); a course's module map stays the live sea.
-    friend: moduleMap?.friend ?? 'wun', units, options: { paper: !moduleMap, freeNavigation: true, lift: true },
-    onArrive: id => navigate(destination(id)),
+    friend: moduleMap?.friend ?? 'wun', units, highlighted: moduleMap ? undefined : chosen?.id,
+    // Director S1-COURSE-SEA-0303: the course selector sails the Harbor sea (live water, no parchment shader).
+    options: { paper: !moduleMap && !focusDestinations, harbour: focusDestinations, freeNavigation: true, lift: true },
+    onArrive: id => navigate(destination(id), { state: moduleMap ? undefined : { courseArrival: true } }),
   });
   const drag = useVoyageDrag(runtime, cameraMode);
 
@@ -144,8 +153,6 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
   // Where Pong is: the course holding the next lesson. With none (every course finished, or none open yet) Pong stands
   // nowhere, and the trail is walked to the end only when every course is done (gate MAP fix 3: it fell back to course 1).
   const { current, walked } = whereIsPong(units);
-  // The circled course: the one tapped, else where Pong is, else the first.
-  const chosen = units.find(unit => unit.id === circled) ?? units.find(unit => unit.current) ?? units[0];
   const chosenIndex = chosen ? units.indexOf(chosen) : -1;
   const sand = chosen?.ground === 'sand';
   const setOff = () => { if (chosen) go(chosen.id); };
@@ -244,7 +251,8 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
   const short = useShortStops(stage, signKey, [chosen?.id ?? '', units[current]?.id ?? ''], showSigns, keep, pinnable);
   const picture = (unit: ChartUnit, size: number) => <img src={coursePicture(unit, slugOf(unit.id))} alt="" width={size} height={size}/>;
   // The one next lesson, beside Set sail, when the circled course holds it.
-  const next = nextLesson(lessons);
+  const next = nextLesson(focusDestinations && chosen
+    ? lessons.filter(lesson => lesson.courseId === chosen.id) : lessons);
 
   // Part 2 fix pass 2/3: Pong and a dashed route to the one course, on the 2D chart and on the 3D chart alike (one chart in
   // every mode; on the 3D chart they stand by the course's projected island).
@@ -338,16 +346,23 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
   </div>;
 
   if (narrow && !moduleMap) return <div className="course-sea course-sea-list" data-single={single || undefined} ref={stage}>
-    <h2>{t.chooseCourse}</h2><p>{t.seaMapHint}</p>
-    <ol>{units.map((unit, index) => <li key={unit.id}><MapLink to={destination(unit.id)}>
-      {picture(unit, 64)}<span><strong>{index + 1}. {titleOf(unit.id)}</strong><small>{t.doneOf(unit.done, unit.total)}</small></span><ArrowRight aria-hidden="true"/>
-    </MapLink></li>)}</ol>
+    <h2>{t.chooseCourse}</h2><p>{focusDestinations ? t.selectorListHint : t.seaMapHint}</p>
+    <ol>{units.map((unit, index) => {
+      const chapter = focusDestinations ? nextLesson(lessons.filter(lesson => lesson.courseId === unit.id)) : undefined;
+      return <li key={unit.id}><MapLink to={destination(unit.id)} state={{ courseArrival: true }}>
+        {picture(unit, 64)}<span><strong>{index + 1}. {titleOf(unit.id)}</strong>
+          {focusDestinations && <small>{stateWords(courseState(unit))}</small>}
+          <small>{t.doneOf(unit.done, unit.total)}</small>
+          {chapter && <small>{chapter.title[locale] || chapter.title.en || chapter.slug}</small>}
+        </span><ArrowRight aria-hidden="true"/>
+      </MapLink></li>;
+    })}</ol>
   </div>;
-  return <div className="course-sea" data-single={single || undefined} data-paused={paused || undefined} data-ambient={!prefs.lite && !prefs.reducedMotion || undefined}>
+  return <div className="course-sea" data-look={focusDestinations ? 'harbour' : undefined} data-single={single || undefined} data-paused={paused || undefined} data-ambient={!prefs.lite && !prefs.reducedMotion || undefined}>
     <MapFrame
       ground="sea"
       title={moduleMap ? t.chartTitle : t.chooseCourse}
-      hint={moduleMap ? t.voyageGuide : t.seaMapHint}
+      hint={moduleMap ? t.voyageGuide : focusDestinations ? t.selectorHint : t.seaMapHint}
       toolbar={<>
         {riding ? <button type="button" className="desert-map-pill" onClick={overview}><ArrowLeft size={18} aria-hidden="true"/>{t.chartOverview}</button>
           : null}
@@ -359,12 +374,13 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
         place={moduleMap ? e.stopName(chosenIndex + 1, titleOf(chosen.id)) : t.courseStop(chosenIndex + 1, titleOf(chosen.id))}
         detail={t.doneOf(chosen.done, chosen.total)}
         action={sand ? t.setOff : moduleMap ? t.setSail : t.openCourse} actionIcon={<ArrowRight/>} onAction={setOff}
-        extra={<>{next && (moduleMap ? next.moduleId === chosen.id : next.courseId === chosen.id) ? <LearnerLink className="lf-btn course-sea-next" data-main-action="" to={lessonLink(next.id, classId, next)} lessonKind={kind?.(next.courseId)}>
-          <Play size={18} aria-hidden="true"/>{t.playNextLesson}
+        // The course selector's story card owns Start/Continue (checkpoint 01: one primary action per screen).
+        extra={<>{next && !focusDestinations && (moduleMap ? next.moduleId === chosen.id : next.courseId === chosen.id) ? <LearnerLink className="lf-btn course-sea-next" data-main-action="" to={lessonLink(next.id, classId, next)} lessonKind={kind?.(next.courseId)}>
+          <Play size={18} aria-hidden="true"/>{focusDestinations ? next.title[locale] || next.title.en || next.slug : t.playNextLesson}
         </LearnerLink> : null}
           {/* One course (fix pass 3): the card row is not shown, so its direct link (class scope kept) is Open course here; the
               voyage button it stands in for is hidden (course-sea.css). */}
-          {single && <MapLink className="kit-map-go course-sea-direct" to={destination(chosen.id)}>{t.openCourse}<ArrowRight size={20} aria-hidden="true"/></MapLink>}</>}/>}
+          {single && <MapLink className="kit-map-go course-sea-direct" to={destination(chosen.id)} state={moduleMap ? undefined : { courseArrival: true }}>{t.openCourse}<ArrowRight size={20} aria-hidden="true"/></MapLink>}</>}/>}
       // Fix pass 10 (r12 defect 2): the camera tools sit in the strip under the chart, beside the hint, never on the chart.
       navigationHint={!fallback && ready ? <div className="course-sea-hint-row"><p className="desert-map-hint">{cameraMode === 'pan' ? t.mapPanHint : t.mapRotateHint}</p>
         <div className="course-map-tools course-sea-tools"><div className="course-map-modes" role="group" aria-label={t.mapControls}>
@@ -379,7 +395,7 @@ export function CourseChart({ courses, lessons, classId, locale, t, kind, module
           pressed={unit.id === chosen?.id} onSelect={() => setCircled(unit.id)}
           // Each course is also one direct link (class scope kept): a keyboard or screen reader user, or anyone who does
           // not want the voyage, reaches the course's modules without the 3D sea.
-          after={<MapLink className="course-sea-open" to={destination(unit.id)}>{moduleMap ? t.setSail : t.courseDestinationOpen}<ArrowRight size={18} aria-hidden="true"/></MapLink>}/>;
+          after={<MapLink className="course-sea-open" to={destination(unit.id)} state={moduleMap ? undefined : { courseArrival: true }}>{moduleMap ? t.setSail : t.courseDestinationOpen}<ArrowRight size={18} aria-hidden="true"/></MapLink>}/>;
       })}</PlaceCardRow>}
     />
   </div>;

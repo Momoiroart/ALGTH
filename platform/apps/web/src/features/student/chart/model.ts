@@ -95,11 +95,24 @@ export function trailDots(points: readonly { x: number; z: number }[], gap = .8)
   return dots;
 }
 
-/** Keep all islands on the map; only close scenery needs full mesh detail. */
-export function detailedIslands(units: ChartUnit[], selected: string, low = false) {
+/** Bound full mesh detail, reserving a slot for the highlighted course in the overview. */
+export function detailedIslands(units: ChartUnit[], selected: string, low = false, highlighted?: string,
+  budget?: { limit: number; cost: (ids: readonly string[]) => number }) {
   const at = Math.max(0, units.findIndex(unit => unit.id === selected));
-  return new Set(units.map((unit, index) => ({ id: unit.id, distance: Math.abs(index - at) }))
-    .sort((a, b) => a.distance - b.distance).slice(0, low ? 1 : 6).map(unit => unit.id));
+  const detail = units.map((unit, index) => ({ id: unit.id, distance: Math.abs(index - at) }))
+    .sort((a, b) => a.distance - b.distance).slice(0, low ? 1 : 6).map(unit => unit.id);
+  if (!selected && highlighted && !detail.includes(highlighted) && units.some(unit => unit.id === highlighted)) {
+    detail[detail.length - 1] = highlighted;
+  }
+  if (budget) {
+    while (detail.length && budget.cost(detail) > budget.limit) {
+      let removable = detail.length - 1;
+      while (removable >= 0 && detail[removable] === highlighted) removable--;
+      // If even the highlighted model cannot fit, keep its sign without geometry.
+      detail.splice(removable < 0 ? detail.length - 1 : removable, 1);
+    }
+  }
+  return new Set(detail);
 }
 export function chartUnits(modules: MapModule[], lessons: MapLesson[]): ChartUnit[] {
   const current = nextLesson(lessons)?.moduleId;
@@ -117,7 +130,7 @@ export function chartPath(lessons: MapLesson[], unit: string) {
   const start = Math.max(0, Math.min(at - 3, source.length - 8));
   return source.slice(start, start + 8).map(lesson => ({ id: lesson.id, locked: lesson.state === 'locked', done: lesson.state === 'completed' || lesson.state === 'mastered', current: lesson.id === current }));
 }
-export type ChartView = { units: ChartUnit[]; selected: string; path: ReturnType<typeof chartPath>; changed?: { key: number; opened: string[]; completed: string[] } };
+export type ChartView = { units: ChartUnit[]; selected: string; highlighted?: string; path: ReturnType<typeof chartPath>; changed?: { key: number; opened: string[]; completed: string[] } };
 export const CHANGE_MS = 900;
 export type MapChange = { completed: string[]; opened: string[] };
 const emptyChange = (): MapChange => ({ completed: [], opened: [] });

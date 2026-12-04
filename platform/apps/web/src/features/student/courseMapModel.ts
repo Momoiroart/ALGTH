@@ -4,7 +4,9 @@ import { POSN_CONTENT_VERSION as posnVersion, lessonSlugs as posnSlugs, SUPPLIED
 
 type Text = Record<string, string>;
 export type LessonState = 'mastered' | 'completed' | 'current' | 'ready' | 'locked';
-export type MapLesson = { id: string; slug: string; title: Text; courseId: string; moduleId: string; sortOrder: number; state: LessonState };
+export type MapLesson = { id: string; slug: string; title: Text; courseId: string; moduleId: string; sortOrder: number; state: LessonState;
+  /** The lesson's content version from its map row (HARBOR-10328: banner scenes match course + lesson + version). */
+  contentVersion?: string };
 export type MapModule = { id: string; courseId: string; title: Text; sortOrder: number };
 export type CourseMap = {
   /** The student's classes that learn here. */
@@ -109,7 +111,7 @@ export function buildLessons(rows: MapRow[], progress: ProgressRow[], moduleOrde
     const seen = access.get(row.id);
     if (!seen || (seen.access_state === 'locked' && row.access_state === 'open')) access.set(row.id, row);
   }
-  const lessons = [...access.values()].map(row => ({ id: row.id, slug: row.slug, title: row.title, courseId: row.course_id, moduleId: row.module_id, sortOrder: row.sort_order, state: lessonState(row.access_state, done.get(row.id)) }));
+  const lessons = [...access.values()].map(row => ({ id: row.id, slug: row.slug, title: row.title, courseId: row.course_id, moduleId: row.module_id, sortOrder: row.sort_order, contentVersion: row.content_version, state: lessonState(row.access_state, done.get(row.id)) }));
   // Units in order, then lessons within each unit.
   return lessons.sort((a, b) => a.courseId.localeCompare(b.courseId) || (moduleOrder.get(a.moduleId) ?? 0) - (moduleOrder.get(b.moduleId) ?? 0) || a.sortOrder - b.sortOrder);
 }

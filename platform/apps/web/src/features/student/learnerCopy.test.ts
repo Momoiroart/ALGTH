@@ -68,6 +68,8 @@ describe('Thai address words in learner-facing shell text', () => {
   const allowed = new Set([
     'authTh.student: นักเรียน', // login choice "I am a student": a role name, not address
     'th.learn: นักเรียน', // preview role label
+    // Place name "Student Harbor" in the Owner-approved round-2 mock (#7055/#7064); Director S1-LOBBY-MOCK-89023 (b). Not address.
+    'studentTh.harborTitle: นักเรียน',
     'th.nav.studentAccounts: นักเรียน', // staff nav "student accounts"
     'th.teachEmpty: คุณ', // teacher-facing (ห้องเรียนของคุณ), outside the learner scope
   ]);

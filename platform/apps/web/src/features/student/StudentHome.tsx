@@ -4,8 +4,6 @@ import { LearnerLink as Link } from './LearnerLink';
 import { LessonPath } from './chart/IslandChart';
 import { ModuleSea } from './chart/ModuleSea';
 import { CourseDestinations } from './chart/CourseDestinations';
-import { CourseChart } from './chart/CourseChart';
-import { pageLook } from '@algorithmics/stage3d';
 import { dockFriend, lobbyScope, playerKind } from './dock/model';
 import { BookOpen, ChevronLeft, Lock, Palette } from 'lucide-react';
 import { RevisedFriendArt as FriendArt } from '../auth/journey/RevisedFriendArt';
@@ -78,10 +76,7 @@ function CourseMapView() {
     </aside>}
     <div className="course-map-main">
       {!course ? (!courses.length ? <DataState empty={t.noLessons}/> :
-        // The cel look (?look=cel) chooses the course in the module chart's 3D world; today's look keeps the quest board.
-        pageLook() === 'cel'
-          ? <CourseChart courses={courses} modules={map.modules} lessons={classId ? map.byClass.get(classId) ?? [] : map.lessons} classId={classId} locale={auth.locale} t={t} kind={courseId => playerKind(map, courseId)}/>
-          : <CourseDestinations courses={courses} modules={map.modules} lessons={classId ? map.byClass.get(classId) ?? [] : map.lessons} classId={classId} locale={auth.locale} t={t}/>) : <>
+        <CourseDestinations courses={courses} modules={map.modules} lessons={classId ? map.byClass.get(classId) ?? [] : map.lessons} classId={classId} locale={auth.locale} t={t} kind={courseId => playerKind(map, courseId)} classes={map.classes}/>) : <>
       {/* One back control, one level up (Owner Image #3, 23 Oct): from a unit to the island map, from the map to the courses. */}
       <nav className="course-selection-bar" aria-label={t.courseName}>
         <MapLink className="course-back" to={unitView ? mapLink(classId, '', course.id) : mapLink(classId)}>
@@ -123,7 +118,7 @@ export function StudentHome({ courseList = false }: { courseList?: boolean }) {
   if (courseList) return <div className="student-home"><div className="section-heading"><h1>{t.myLessons}</h1></div><CourseMapView/></div>;
   return <div className="student-home">
     <p className="learner-reward-status" role="status">{(rewards.fresh.badges.length > 0 || rewards.fresh.places.length > 0) && t.newDiscoveries(rewards.fresh.badges.length, rewards.fresh.places.length)}</p>
-    {data.isPending ? <DataState loading/> : data.isError ? <DataState error retry={() => void data.refetch()}/> : scope && <StudentLobby map={scope.map} classId={classId} highlights={highlights.data} t={t}/>}
+    {data.isPending ? <DataState loading/> : data.isError ? <DataState error retry={() => void data.refetch()}/> : scope && <StudentLobby map={scope.map} classId={classId} highlights={highlights.data} t={t} newRewards={rewards.fresh.badges.length + rewards.fresh.places.length}/>}
   </div>;
 }
 

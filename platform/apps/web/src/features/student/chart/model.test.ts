@@ -18,6 +18,19 @@ describe('island chart from safe map state only', () => {
     expect(units.map(unit => [unit.state, unit.current])).toEqual([['done', false], ['locked', false], ['open', true], ['open', false], ['open', false]]);
     expect(units[0]!.done).toBe(2); expect(units[4]!.total).toBe(0);
   });
+  it('keeps the eighth course visible when highlighted without increasing the detail budget', () => {
+    const units = chartUnits(Array.from({ length: 8 }, (_, index) => ({ ...modules[0]!, id: `course-${index + 1}` })), []);
+    const initial = detailedIslands(units, '');
+    expect(initial.has('course-8')).toBe(false);
+    expect(detailedIslands(units, '', false, 'course-8'))
+      .toEqual(new Set([...initial].slice(0, 5).concat('course-8')));
+    expect(detailedIslands(units, '', true, 'course-8')).toEqual(new Set(['course-8']));
+    const triangles = (id: string) => id === 'course-8' ? 35 : 10;
+    expect(detailedIslands(units, '', false, 'course-8', { limit: 60, cost: ids => ids.reduce((sum, id) => sum + triangles(id), 0) }))
+      .toEqual(new Set(['course-1', 'course-2', 'course-8']));
+    expect(detailedIslands(units, '', false, 'missing')).toEqual(initial);
+    expect(detailedIslands(units, 'course-2', true, 'course-8')).toEqual(new Set(['course-2']));
+  });
   it('keeps topic art attached to lesson content when module order changes, without changing access', () => {
     const source = [{ ...lesson('garden', 'locked', 'u1'), slug: 'posn-2564-q1' }, { ...lesson('train', 'ready', 'u2'), slug: 'posn-2564-q2' }];
     const before = chartUnits(modules.slice(0,2), source), after = chartUnits(modules.slice(0,2).reverse(), source);

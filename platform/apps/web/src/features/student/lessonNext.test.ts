@@ -133,8 +133,10 @@ describe('the course map keeps the picked class in the URL', () => {
     // Course first, then its module, then the lessons (R15): the class rides along through every step.
     const { html, hrefs } = page('/learn/courses?class=class-b');
     expect(html).toContain('<option value="class-b" selected="">');
-    // MAP part 2 (030e0bac): the all-courses sea puts the chosen course's Next lesson button beside its Open link.
-    expect(hrefs).toEqual(['/learn/lesson/lesson-2?class=class-b&course=luau&unit=unit-1', '/learn/courses?course=luau&class=class-b']);
+    // S1 Harbor selector (checkpoint 01): the story card owns the one Start/Continue (one primary action per screen); the
+    // chart and the card both open the course's modules. Every link keeps the class.
+    expect(hrefs.filter(href => href.startsWith('/learn/lesson/'))).toEqual(['/learn/lesson/lesson-2?class=class-b&course=luau&unit=unit-1']);
+    expect([...new Set(hrefs)].sort()).toEqual(['/learn/courses?course=luau&class=class-b', '/learn/lesson/lesson-2?class=class-b&course=luau&unit=unit-1']);
     // The chosen course's chart (MAP part 2) adds its Next lesson button and its unit link, each keeping the class.
     expect(page('/learn/courses?course=luau&class=class-b').hrefs).toEqual(['/learn/courses?class=class-b', '/learn/lesson/lesson-2?class=class-b&course=luau&unit=unit-1', '/learn/courses?course=luau&unit=unit-1&class=class-b']);
     expect(unique('/learn/courses?course=luau&unit=unit-1&class=class-b')).toEqual(['/learn/courses?course=luau&class=class-b', '/learn/lesson/lesson-2?class=class-b&course=luau&unit=unit-1', '/learn/lesson/lesson-1?class=class-b&course=luau&unit=unit-1']);
@@ -144,7 +146,8 @@ describe('the course map keeps the picked class in the URL', () => {
     const lessonLinks = hrefs.filter(href => href.startsWith('/learn/lesson/'));
     expect(lessonLinks.length).toBeGreaterThan(0);
     expect(lessonLinks.every(href => new URL(href, 'https://x').searchParams.get('class') === 'class-b')).toBe(true);
-    expect(hrefs).toContain('/learn/courses?unit=unit-1&class=class-b');
+    // S1 Harbor (#8735): the story card's module link opens the chosen course's modules, keeping the class.
+    expect(hrefs).toContain('/learn/courses?course=luau&class=class-b');
     expect(page('/learn?class=class-a', 2, false).hrefs).not.toContain('/learn/lesson/lesson-2?class=class-a');
     expect(page('/learn?class=class-z', 2, false).hrefs.some(href => href.includes('class-z'))).toBe(false);
   });
@@ -153,7 +156,9 @@ describe('the course map keeps the picked class in the URL', () => {
   });
   it('no class in the links for every class, an unknown class, or a student with one class here', () => {
     for (const [query, classes] of [['', 2], ['&class=class-z', 2], ['&class=class-a', 1]] as const) {
-      expect(page(`/learn/courses?x=1${query}`, classes).hrefs, query).toEqual(['/learn/lesson/lesson-2?course=luau&unit=unit-1', '/learn/courses?course=luau']);
+      const selector = page(`/learn/courses?x=1${query}`, classes).hrefs;
+      expect(selector.filter(href => href.startsWith('/learn/lesson/')), query).toEqual(['/learn/lesson/lesson-2?course=luau&unit=unit-1']);
+      expect([...new Set(selector)].sort(), query).toEqual(['/learn/courses?course=luau', '/learn/lesson/lesson-2?course=luau&unit=unit-1']);
       expect(unique(`/learn/courses?course=luau&unit=unit-1${query}`, classes), query).toEqual(['/learn/courses?course=luau', '/learn/lesson/lesson-2?course=luau&unit=unit-1', '/learn/lesson/lesson-1?course=luau&unit=unit-1']);
     }
   });
