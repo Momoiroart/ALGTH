@@ -151,3 +151,26 @@ it.each([false, true])('requires Torch before the finale flag opens (torch: %s)'
     if (!torch) expect(host.textContent).toContain('Light the Dragon Hearth with the torch');
   } finally { await act(async () => root.unmount()); }
 });
+
+// HARBOR-10328 ck-l7 proof (5 Dec): Next step showed as soon as the knight reached the flag, while the run's last
+// step timer was still pending; pressing it in that gap let the old win land on the new task (win card stuck, Play off).
+it('Next step pressed before the last step timer fires opens a clean next task', async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  const host = document.createElement('div');
+  document.body.append(host);
+  const root = createRoot(host);
+  try {
+    await act(async () => root.render(createElement(player.Player, { slug: 'ck-l4', locale: 'en', initialCode: '', note: '', onProgress: vi.fn() } as never)));
+    for (let i = 0; i < 3; i++) await act(async () => host.querySelector<HTMLButtonElement>('.kit-move-key[data-key="right"]')!.click());
+    await act(async () => host.querySelector<HTMLButtonElement>('.kit-program-play')!.click());
+    // Walk until the win card appears, then press Next step at once (the final 360 ms tick is still pending).
+    for (let i = 0; i < 10 && !host.querySelector('.ck-after [data-main]'); i++) await act(async () => { vi.advanceTimersByTime(360); });
+    const next = host.querySelector<HTMLButtonElement>('.ck-after [data-main]');
+    expect(next).not.toBeNull();
+    await act(async () => next!.click());
+    await act(async () => { vi.advanceTimersByTime(2000); });
+    expect(host.querySelector('.ck-after')).toBeNull();
+    expect(host.querySelector<HTMLButtonElement>('.kit-move-key[data-key="right"]')!.disabled).toBe(false);
+  } finally { await act(async () => root.unmount()); }
+});
