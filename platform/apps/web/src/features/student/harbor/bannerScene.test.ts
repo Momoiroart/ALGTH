@@ -21,6 +21,7 @@ vi.mock('three', async original => {
   } };
 });
 vi.mock('@algorithmics/stage3d', () => ({
+  WALLPAPER_FRAME_MS: 1000 / 30,
   antialiasFor: () => false,
   createRenderLoop: (options: RenderLoopOptions) => {
     mocks.options = options;

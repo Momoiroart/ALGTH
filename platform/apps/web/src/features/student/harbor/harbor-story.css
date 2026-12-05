@@ -54,17 +54,17 @@
   transition: none;
 }
 
-.harbor [data-story="lanterns"] .harbor-dispatch-body {
+.harbor :is([data-story="lanterns"], [data-wallpaper="mars"], [data-wallpaper="hkico"]) .harbor-dispatch-body {
   gap: 8px;
 }
 
-.harbor [data-story="lanterns"] .harbor-story-dialogue {
+.harbor :is([data-story="lanterns"], [data-wallpaper="mars"], [data-wallpaper="hkico"]) .harbor-story-dialogue {
   display: grid;
   justify-items: start;
   gap: 8px;
 }
 
-.harbor [data-story="lanterns"] .harbor-talk {
+.harbor :is([data-story="lanterns"], [data-wallpaper="mars"], [data-wallpaper="hkico"]) .harbor-talk {
   position: static;
   display: inline-flex;
   align-items: center;
@@ -77,38 +77,38 @@
   box-shadow: none;
 }
 
-.harbor [data-story="lanterns"] .harbor-talk img {
+.harbor :is([data-story="lanterns"], [data-wallpaper="mars"], [data-wallpaper="hkico"]) .harbor-talk img {
   width: 32px;
   height: 32px;
   background: var(--color-surface);
 }
 
-.harbor [data-story="lanterns"] .harbor-talk:hover {
+.harbor :is([data-story="lanterns"], [data-wallpaper="mars"], [data-wallpaper="hkico"]) .harbor-talk:hover {
   box-shadow: inset 0 0 0 1px var(--color-primary);
 }
 
-.harbor [data-story="lanterns"] .harbor-talk:focus-visible {
+.harbor :is([data-story="lanterns"], [data-wallpaper="mars"], [data-wallpaper="hkico"]) .harbor-talk:focus-visible {
   outline: var(--focus-width) solid var(--color-focus);
   outline-offset: var(--focus-offset);
 }
 
-.harbor [data-story="lanterns"] .harbor-talk:active:not([aria-disabled="true"]) {
+.harbor :is([data-story="lanterns"], [data-wallpaper="mars"], [data-wallpaper="hkico"]) .harbor-talk:active:not([aria-disabled="true"]) {
   background: var(--color-surface);
   box-shadow: inset 0 0 0 2px var(--color-primary);
 }
 
-.harbor [data-story="lanterns"] .harbor-talk[aria-disabled="true"] {
+.harbor :is([data-story="lanterns"], [data-wallpaper="mars"], [data-wallpaper="hkico"]) .harbor-talk[aria-disabled="true"] {
   cursor: default;
   background: var(--color-surface);
   box-shadow: none;
 }
 
-.harbor [data-story="lanterns"] .harbor-guide {
+.harbor :is([data-story="lanterns"], [data-wallpaper="mars"], [data-wallpaper="hkico"]) .harbor-guide {
   min-height: 0;
 }
 
 @media (max-width: 720px) {
-  .harbor [data-story="lanterns"] .harbor-dispatch-body {
+  .harbor :is([data-story="lanterns"], [data-wallpaper="mars"], [data-wallpaper="hkico"]) .harbor-dispatch-body {
     gap: 4px;
   }
 }
@@ -119,6 +119,6 @@
   .harbor:has([data-story="lanterns"]) { gap: 8px; }
   .harbor :is([data-story="lanterns"], [data-wallpaper]) .harbor-dispatch-art { aspect-ratio: 43 / 17; }
   .harbor :is([data-story="lanterns"], [data-wallpaper]) .harbor-cover { object-position: 50% 30%; }
-  .harbor [data-story="lanterns"] .harbor-story-dialogue { gap: 4px; }
+  .harbor :is([data-story="lanterns"], [data-wallpaper="mars"], [data-wallpaper="hkico"]) .harbor-story-dialogue { gap: 4px; }
   .harbor [data-story="lanterns"] .harbor-progress { padding-top: 2px; }
 }

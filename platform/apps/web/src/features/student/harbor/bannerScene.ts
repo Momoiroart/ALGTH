@@ -12,7 +12,7 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { antialiasFor, createRenderLoop, type RenderLoop, type Tier } from '@algorithmics/stage3d';
+import { WALLPAPER_FRAME_MS, antialiasFor, createRenderLoop, type RenderLoop, type Tier } from '@algorithmics/stage3d';
 import { disposeModels } from '../../auth/journey/models';
 import { buildWallpaper, type Wallpaper } from './bannerWallpaper';
 // Existing Blender chart models (no new booking): the desert-map camp (tent, campfire, bedroll, sign) and the ART-010
@@ -1035,6 +1035,8 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
     const draw = () => surface.render(scene, camera);
     loop = createRenderLoop({
       canvas, renderer: surface, deferProbe: true, resize, draw,
+      // The living wallpaper idles at 30 fps on display frames (the 24 fps timer plus the draw measured ~23 fps).
+      idleFrameMs: lobby ? WALLPAPER_FRAME_MS : undefined,
       onReady: () => { if (!ended) { clearTimeout(timer); setState('ready'); } },
       onTier: applyTier,
       onLost: reason => {

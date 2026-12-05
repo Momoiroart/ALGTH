@@ -1,0 +1,10 @@
+{
+  "purpose": "Director r5 Lobby course wallpapers (Mars A Basecamp, HKICO exam island). Project-owned: Tripo image-to-3D from our own Tripo-generated concept images (text prompts only, no reference images uploaded, #10644).",
+  "created": "2026-12-05",
+  "tool": "Tripo Studio web (H3.5 Preview, HD Model, Generate in Parts off) + Texture 2K; Blender 5.3 prep (join, merge, decimate, origin, 1K WebP textures) + blender-asset-qa game profile; gltfpack 1.3.0 -cc -kn",
+  "assets": [
+    { "file": "mars-rover.glb", "tripoModel": "fb439225-80b3-4330-a1a3-fae64f1bcd83", "conceptImage": "generate-image/20261205/3d5bb616-16e1-43e9-a7ad-b01ebf15fc2c", "tris": 24000, "texture": "1024 WebP", "bytes": 243000, "qa": "pass (2 middle-wheel islands 22/32 mm off the body snapped to contact)" },
+    { "file": "mars-dome.glb", "tripoModel": "f6b9ab91-babd-4175-a322-0ad4b359b70e", "conceptImage": "generate-image/20261205/1c216743-3f1c-4449-a13f-d73d6fb6e3d6", "tris": 20000, "texture": "1024 WebP", "bytes": 189996, "qa": "pass" },
+    { "file": "hkico-hall.glb", "tripoModel": "2431a3d0-3c04-4f19-83f3-c03d21b6cc22", "conceptImage": "generate-image/20261205/8c363474-13d1-4be3-b72d-32ee27e26b3d", "tris": 30000, "texture": "1024 WebP", "bytes": 320708, "qa": "pass (warning accepted: 2 hidden back-to-back face pairs, 4 tris)" }
+  ]
+}

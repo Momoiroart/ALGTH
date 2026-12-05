@@ -18,10 +18,10 @@ export type Wallpaper = {
 export const WALLPAPER_SKY = { zenith: '#232a5c', band: '#6b5591', horizon: '#f4a476', sun: '#ffd29a' } as const;
 const RIDGE_FAR = '#b98494', RIDGE_NEAR = '#8c5c78';
 
-const SKY_VERTEX = /* glsl */`
+export const SKY_VERTEX = /* glsl */`
 varying vec3 vDir;
 void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-const SKY_FRAGMENT = /* glsl */`
+export const SKY_FRAGMENT = /* glsl */`
 uniform vec3 uZenith; uniform vec3 uBand; uniform vec3 uHorizon; uniform vec3 uSun; uniform vec3 uSunDir; uniform float uTime;
 varying vec3 vDir;
 float hash3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
@@ -43,17 +43,17 @@ void main() {
   #include <colorspace_fragment>
 }`;
 
-const CARD_VERTEX = /* glsl */`
+export const CARD_VERTEX = /* glsl */`
 varying vec2 vUv;
 void main() { vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-const NOISE = /* glsl */`
+export const NOISE = /* glsl */`
 float hash2(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
 float noise2(vec2 p) {
   vec2 i = floor(p), f = fract(p); vec2 u = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash2(i), hash2(i + vec2(1.0, 0.0)), u.x), mix(hash2(i + vec2(0.0, 1.0)), hash2(i + vec2(1.0, 1.0)), u.x), u.y);
 }`;
 /** A soft cloud: a lumpy ellipse with a lit top and a warm underside. */
-const CLOUD_FRAGMENT = /* glsl */`
+export const CLOUD_FRAGMENT = /* glsl */`
 uniform vec3 uTop; uniform vec3 uUnder; uniform float uSeed; uniform float uOpacity;
 varying vec2 vUv;
 ${NOISE}
@@ -66,7 +66,7 @@ void main() {
   #include <colorspace_fragment>
 }`;
 /** A god ray: bright at the sun end, fading along its length and at its soft edges; it breathes slowly. */
-const RAY_FRAGMENT = /* glsl */`
+export const RAY_FRAGMENT = /* glsl */`
 uniform vec3 uColour; uniform float uStrength;
 varying vec2 vUv;
 void main() {
@@ -75,7 +75,7 @@ void main() {
   gl_FragColor = vec4(uColour * alpha, alpha);
 }`;
 /** An out-of-focus foreground mound (rock or shrub): a lumpy silhouette with a deliberately soft edge (fake depth of field). */
-const MOUND_FRAGMENT = /* glsl */`
+export const MOUND_FRAGMENT = /* glsl */`
 uniform vec3 uColour; uniform vec3 uRim; uniform float uSeed; uniform float uSoft; uniform float uSpiky;
 varying vec2 vUv;
 ${NOISE}
@@ -93,7 +93,7 @@ void main() {
 }`;
 
 /** A flat ridge silhouette (a row of mesas with flat tops and steep sides), facing the camera. */
-function ridgeShape(seed: number, width: number, low: number, high: number) {
+export function ridgeShape(seed: number, width: number, low: number, high: number) {
   const shape = new THREE.Shape();
   let x = -width / 2, rand = seed;
   const next = () => { rand = (rand * 16807) % 2147483647; return (rand - 1) / 2147483646; };

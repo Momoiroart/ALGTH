@@ -3,6 +3,7 @@
 // Lobby harbour (/learn) and the 3D course selector (/learn/courses).
 import { useEffect, useRef, useState } from 'react';
 import type { BannerBeat, BannerScene, BannerState } from './bannerScene';
+import type { CourseWallpaper, CourseWallpaperKey } from './courseWallpaper';
 import { ArrowRight, Compass, Lock } from 'lucide-react';
 import type { StudentCopy } from '../../../i18n/student.en';
 import { RevisedFriendArt as FriendArt } from '../../auth/journey/RevisedFriendArt';
@@ -40,6 +41,10 @@ export function GuideFace({ guide }: { guide: Guide }) {
 const BEATS = ['place', 'problem', 'result'] as const;
 // Each still is the same scene and camera as Full, with exactly that many lanterns alight.
 const campFrames = import.meta.glob<string>('./assets/camp-*.webp', { eager: true, query: '?url', import: 'default' });
+/** Director r5: the Mars / HKICO wallpaper stills (same scene and camera as Full), wide and phone. */
+const courseStills = import.meta.glob<string>('./assets/course-*.webp', { eager: true, query: '?url', import: 'default' });
+/** Talk beat (place, problem, result) to the course wallpaper's lit status lights (none, one, all three). */
+const talkLights = (beat: number) => beat >= 2 ? 3 : beat;
 /** CK8 World 1 (Circuit Isle) has its own course cover (54dd2030), also when the next lesson is a legacy one. */
 const CIRCUIT_ISLE_MODULE_ID = 'e1c80001-0000-4000-8000-000000000001';
 
@@ -71,6 +76,25 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
   // lesson locked or done): the camp at dusk with its lanterns dark. Only a lesson with its scene lights them on Talk.
   const wallpaper = lobbyStory && course.slug === 'coding-knight';
   const camp = scene && course.slug === 'coding-knight' && !(wallpaper && still);
+  // Director r5: Mars (A Basecamp) and HKICO (exam island) get the same living wallpaper in the Lobby; Lite, reduced
+  // motion and a failed scene show the still pictures rendered from it.
+  const courseKey: CourseWallpaperKey | undefined = !lobbyStory ? undefined
+    : course.slug === 'mars' ? 'mars' : isDesertCourse(course.slug) ? 'hkico' : undefined;
+  const courseStill = courseKey ? courseStills[`./assets/course-${courseKey}-wide.webp`] : undefined;
+  const courseMobile = courseKey ? courseStills[`./assets/course-${courseKey}-mobile.webp`] : undefined;
+  const courseScene = scene && !!courseKey && !still;
+  const coursePaper = useRef<CourseWallpaper | null>(null);
+  const [courseState, setCourseState] = useState<BannerState>('loading');
+  useEffect(() => {
+    if (!courseScene || !courseKey) return;
+    let cancelled = false; setCourseState('loading');
+    void import('./courseWallpaper').then(({ mountCourseWallpaper }) => {
+      if (cancelled || !bannerHost.current) return;
+      coursePaper.current = mountCourseWallpaper(bannerHost.current, courseKey, { still: false }, { onState: next => { if (!cancelled) setCourseState(next); } });
+      if (beatNow.current > 0) coursePaper.current.talk(talkLights(beatNow.current));
+    }).catch(() => { if (!cancelled) setCourseState('fallback'); });
+    return () => { cancelled = true; coursePaper.current?.dispose(); coursePaper.current = null; };
+  }, [courseScene, courseKey]);
   const [pressed, setPressed] = useState(0);
   const [renderedLit, setRenderedLit] = useState(0);
   const bannerHost = useRef<HTMLDivElement>(null), banner = useRef<BannerScene | null>(null);
@@ -100,7 +124,7 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
     }).catch(() => { if (!cancelled) setBannerState('fallback'); });
     return () => { cancelled = true; banner.current?.dispose(); banner.current = null; };
   }, [camp, still, story, revised, wallpaper]);
-  useEffect(() => { banner.current?.setBeat(beat as BannerBeat); }, [beat]);
+  useEffect(() => { banner.current?.setBeat(beat as BannerBeat); coursePaper.current?.talk(talkLights(beat)); }, [beat]);
   useEffect(() => { if (story && requested > 0) banner.current?.lightTo(requested); }, [story, requested]);
   const guide = guideFor(course.slug);
   const title = course.title[locale] || course.title.en || course.slug;
@@ -120,7 +144,7 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
   const coverRef = useRef<HTMLImageElement>(null);
   const [coverLoaded, setCoverLoaded] = useState(false);
   useEffect(() => { if (coverRef.current?.complete && coverRef.current.naturalWidth > 0) setCoverLoaded(true); }, []);
-  const standIn = !!placeholder && !coverLoaded && !(camp && bannerState === 'ready');
+  const standIn = !!placeholder && !coverLoaded && !(camp && bannerState === 'ready') && !(courseScene && courseState === 'ready');
   const onCover = { ref: coverRef, onLoad: () => setCoverLoaded(true) };
   useEffect(() => {
     if (!revised || !staticStory || routeLit) return;
@@ -136,6 +160,8 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
   const talkStep = story
     ? () => setPressed(current => Math.min(current + 1, story.lanternSteps))
     : () => setBeat(current => Math.min(current + 1, 2));
+  // Director r5: Talk to Rover / the HKICO guide sits in the same dialogue row as Talk to Kit.
+  const dialogue = revised || !!(courseKey && courseStill);
   const dialogueComplete = revised && routeLit;
   const talkLabel = dialogueComplete ? t.harborCampReady : t.harborTalk(guide.name[locale]);
   const talk = (
@@ -145,15 +171,18 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
       <span aria-hidden="true">{talkLabel}</span>
     </button>
   );
-  return <section className="harbor-dispatch" data-story={revised ? 'lanterns' : undefined} data-wallpaper={wallpaper || undefined} id={id} aria-labelledby={`${id}-title`} data-beat={story ? (routeLit ? 'result' : 'problem') : BEATS[beat]}
+  return <section className="harbor-dispatch" data-story={revised ? 'lanterns' : undefined} data-wallpaper={wallpaper ? true : courseKey && courseStill ? courseKey : undefined} id={id} aria-labelledby={`${id}-title`} data-beat={story ? (routeLit ? 'result' : 'problem') : BEATS[beat]}
     data-course={course.slug} data-lanterns={story ? lit : undefined}>
-    <div className="harbor-dispatch-art" aria-hidden="true" data-cover={render ? 'render' : 'scene'} data-scene={camp ? bannerState : undefined}>
+    <div className="harbor-dispatch-art" aria-hidden="true" data-cover={render && !courseStill ? 'render' : 'scene'} data-scene={camp ? bannerState : courseScene ? courseState : undefined}>
       {standIn && <img className="harbor-cover-standin" src={placeholder} alt="" width={240} height={180} draggable={false}/>}
-      {camp && <div className="harbor-banner-scene" ref={bannerHost}/>}
+      {(camp || courseScene) && <div className="harbor-banner-scene" ref={bannerHost}/>}
       {revised || wallpaper ? <picture>
         <source media="(max-width: 720px)" srcSet={campFrames[`./assets/camp-mobile-${posterStep}.webp`]}/>
         <img className="harbor-cover" src={campFrames[`./assets/camp-wide-${posterStep}.webp`]} alt=""
           width={860} height={400} draggable={false} {...onCover}/>
+      </picture> : courseStill ? <picture>
+        <source media="(max-width: 720px)" srcSet={courseMobile}/>
+        <img className="harbor-cover" src={courseStill} alt="" width={860} height={400} draggable={false} {...onCover}/>
       </picture> : staticStory ? <picture>
         <source media="(max-width: 720px)" srcSet={campMobile}/>
         <img className="harbor-cover" src={cover} alt="" width={1280} height={768} draggable={false} {...onCover}/>
@@ -163,12 +192,12 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
       </span>}
       {prop && !staticStory && !revised && !wallpaper && <img className="harbor-prop" src={prop} alt="" width={160} height={160} draggable={false}/>}
     </div>
-    {!revised && talk}
+    {!dialogue && talk}
     <div className="harbor-dispatch-body">
       <p className="harbor-course-line">{title}{className && <> <span aria-hidden="true">/</span> {className}</>}</p>
       <h2 id={`${id}-title`}>{next ? next.title[locale] || next.title.en || next.slug : noneOpen ? t.harborNoneOpen : t.allDone}</h2>
       {story && !revised && <p className="harbor-lantern-intro">{t.harborLanternIntro}</p>}
-      {revised ? <div className="harbor-story-dialogue">
+      {dialogue ? <div className="harbor-story-dialogue">
         {talk}
         <p className="harbor-guide" aria-live="polite">{line}</p>
       </div> : <p className="harbor-guide" aria-live="polite">{line}</p>}
