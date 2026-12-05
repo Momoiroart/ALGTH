@@ -132,6 +132,10 @@ export const studentEn = {
   harborMap: 'Map', harborList: 'List', harborViews: 'Course view', harborIslands: 'Your course islands', harborJump: 'Map', harborJumpLabel: 'Island map',
   harborDock: 'Harbour', harborRoute: 'Chosen route', harborCompass: 'North',
   harborBack: 'All islands',
+  // Director #10786 item 2: a course whose lessons are all still locked (nothing done, nothing open) says so plainly.
+  harborNoneOpen: 'No lesson is open here yet',
+  harborNoneOpenLine: 'Your teacher will open the first lesson soon.',
+  harborLocked: 'Locked for now',
   startQuest: 'Start quest', harborModules: 'Choose a module and lesson', harborSail: 'Sail the 3D sea',
   harborTalk: (name: string) => `Talk to ${name}`,
   harborPlace: (slug: string): string => slug === 'coding-knight' ? 'Kit is waiting at the desert camp, lantern in hand.'

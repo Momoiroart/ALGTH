@@ -266,13 +266,6 @@ describe('the focus ring in the theme’s primary', () => {
       'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-waves var(--harbor-sea)',
       'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-waves var(--harbor-sea-deep)',
       'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-waves var(--harbor-sea-deep)',
-      // Owner #10624: the Lobby's picture sea (Lite / no WebGL / loading) in three tones with foam round its three islands.
-      'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-sea:not([data-scene="ready"]) .harbor-waves var(--harbor-sea)',
-      'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-sea:not([data-scene="ready"]) .harbor-waves var(--harbor-sea-deep)',
-      'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-sea:not([data-scene="ready"]) .harbor-waves var(--harbor-sea-deep)',
-      ...Array.from({ length: 3 }, () => 'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-sea:not([data-scene="ready"]) .harbor-waves var(--map-lobby-sea-foam)'),
-      ...Array.from({ length: 3 }, () => 'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-sea:not([data-scene="ready"]) .harbor-waves var(--map-lobby-sea-lagoon)'),
-      'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-sea:not([data-scene="ready"]) .harbor-waves var(--map-lobby-sea-mid)',
     ].sort());
     expect(gradients.filter(({ selector }) => FILLS.includes(selector)).map(({ selector }) => selector)).toEqual(expect.arrayContaining(FILLS));
     expect(gradients.filter(({ selector }) => MAP_GROUNDS.includes(selector)).map(({ selector }) => selector)).toEqual(expect.arrayContaining(MAP_GROUNDS));

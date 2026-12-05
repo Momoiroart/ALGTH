@@ -31,9 +31,11 @@ afterEach(async () => {
 
 // QA 9035: the story card's prop must have real transparency (the opaque waypoint disc showed a dark square), so only
 // a cut-out prop is shown, and none when the chapter has no cut-out art.
+// Director #10786 item 3: the Lobby's Coding Knight card is the wallpaper still in every state (its lanterns stand in the
+// picture), so it carries no cut-out sticker; the picture is the camp still, never the island diorama.
 it.each([
   ['posn-python', 'posn-2560-q1', null],
-  ['coding-knight', 'ck-l1', 'lantern'],
+  ['coding-knight', 'ck-l1', null],
 ])('shows the actual next chapter prop on the harbour story card in Lite for %s and retains its Continue link', async (course, slug, poster) => {
   const lesson: MapLesson = { id: 'next-lesson', slug, courseId: 'course', moduleId: 'module', title: { en: 'Next chapter' }, sortOrder: 1, state: 'current' };
   const map: CourseMap = {
@@ -53,4 +55,8 @@ it.each([
   expect(prop?.getAttribute('src') ?? '').not.toContain('waypoint-');
   expect(host.querySelector('.harbor canvas')).toBeNull();
   expect(host.querySelector('a.harbor-start')?.getAttribute('href')).toBe('/learn/lesson/next-lesson?class=test-class&course=course&unit=module');
+  if (course === 'coding-knight') {
+    expect(host.querySelector('.harbor-dispatch')?.hasAttribute('data-wallpaper')).toBe(true);
+    expect(host.querySelector('.harbor-dispatch .harbor-cover')?.getAttribute('src')).toMatch(/camp-wide-0[^/]*\.webp$/);
+  }
 });

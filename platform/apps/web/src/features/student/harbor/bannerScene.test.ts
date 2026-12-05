@@ -2,7 +2,7 @@
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import type { RenderLoopOptions } from '@algorithmics/stage3d';
-import { KIT_POINT_AIM, KIT_POINT_HIT_S, mountBanner, type BannerState } from './bannerScene';
+import { BANNER_PARALLAX, KIT_POINT_AIM, KIT_POINT_HIT_S, mountBanner, type BannerState } from './bannerScene';
 
 const mocks = vi.hoisted(() => ({
   options: null as RenderLoopOptions | null, noWebGL: false, tier: 'medium' as string, pixelRatio: 0,
@@ -484,9 +484,15 @@ it('the Lobby camp lights each queued lantern in order and ends at the flag', as
   await settle();
   const scene = drawnScene();
   const camera = mocks.render.mock.lastCall![1] as THREE.PerspectiveCamera;
-  const chain = lanterns(scene).map(lantern => lantern.getWorldPosition(new THREE.Vector3()).project(camera));
+  // Owner #10762 poster view: A stands by Kit in front, and the path winds away from him (each lantern deeper into the
+  // scene and higher in the frame), toward the flag in the arch; all four stay in the frame.
+  const world = lanterns(scene).map(lantern => lantern.getWorldPosition(new THREE.Vector3()));
+  const chain = world.map(p => p.clone().project(camera));
   expect(chain).toHaveLength(4);
-  for (let i = 1; i < chain.length; i++) expect(chain[i]!.x).toBeLessThan(chain[i - 1]!.x);
+  for (let i = 1; i < chain.length; i++) {
+    expect(world[i]!.distanceTo(camera.position)).toBeGreaterThan(world[i - 1]!.distanceTo(camera.position));
+    expect(chain[i]!.y).toBeGreaterThan(chain[i - 1]!.y);
+  }
   expect(chain.every(p => Math.abs(p.x) < 1 && Math.abs(p.y) < 1)).toBe(true);
   expect(scene.getObjectByName('banner-flag')).toBeDefined();
   expect(scene.getObjectByName('banner-tower')).toBeUndefined();
@@ -559,20 +565,77 @@ it('the Lobby banner follows the pointer with a delay (parallax), and stops list
   drawnScene();
   const camera = mocks.render.mock.lastCall![1] as THREE.PerspectiveCamera;
   const idle = mocks.idle.mock.calls.map(call => call[0]).filter(Boolean).at(-1) as (dt: number) => void;
-  idle(.05);
-  const rest = camera.position.clone();
-  dispatchEvent(new PointerEvent('pointermove', { clientX: innerWidth, clientY: 0, pointerType: 'mouse' }));
-  idle(.05);
-  const first = camera.position.distanceTo(rest);
+  // Left alone, the view sways slowly by itself (never past the parallax travel).
   for (let i = 0; i < 40; i++) idle(.05);
-  const settled = camera.position.distanceTo(rest);
-  // Eased: a small step first, then it settles further out, within the frame's margin.
-  expect(first).toBeGreaterThan(0); expect(settled).toBeGreaterThan(first);
-  expect(settled).toBeLessThan(.3);
+  const swayed = Number(host.dataset.lean!.split(',')[0]);
+  expect(Math.abs(swayed)).toBeGreaterThan(.05);
+  expect(Math.abs(swayed)).toBeLessThan(1);
+  // The pointer at the right edge pulls it right, eased (a small step first, then further), within the travel.
+  dispatchEvent(new PointerEvent('pointermove', { clientX: innerWidth, clientY: innerHeight / 2, pointerType: 'mouse' }));
+  idle(.05);
+  const first = Number(host.dataset.lean!.split(',')[0]);
+  for (let i = 0; i < 60; i++) idle(.05);
+  const settled = Number(host.dataset.lean!.split(',')[0]);
+  expect(first).toBeGreaterThan(swayed); expect(settled).toBeGreaterThan(first);
+  expect(settled).toBeLessThanOrEqual(1);
+  expect(camera.position.x).toBeGreaterThan(0);
+  void BANNER_PARALLAX;
   const remove = vi.spyOn(globalThis, 'removeEventListener');
   banner.dispose();
   expect(remove).toHaveBeenCalledWith('pointermove', expect.any(Function));
   expect(remove).toHaveBeenCalledWith('deviceorientation', expect.any(Function));
+});
+
+// Owner #10762 / Director #10765: a real layered wallpaper, not a game camera.
+it('the Lobby banner is a layered wallpaper: eye-level camera, sky, two ridges, clouds, god rays, foreground frame, particles', async () => {
+  vi.stubGlobal('fetch', okFetch());
+  mountBanner(host, { beat: 0, still: false, scene: { ...lessonScene, composition: 'harbor' } }, cb());
+  await settle();
+  const scene = drawnScene();
+  const camera = mocks.render.mock.lastCall![1] as THREE.PerspectiveCamera;
+  // Eye level: the camera looks almost straight ahead (a few degrees down), never down onto the camp.
+  const look = camera.getWorldDirection(new THREE.Vector3());
+  expect(THREE.MathUtils.radToDeg(Math.asin(-look.y))).toBeLessThan(10);
+  // Kit is the nearest figure and fills a large part of the frame's height.
+  const kit = new THREE.Box3().setFromObject(scene.getObjectByName('banner-kit')!);
+  const top = new THREE.Vector3(kit.getCenter(new THREE.Vector3()).x, kit.max.y, kit.getCenter(new THREE.Vector3()).z).project(camera);
+  const foot = new THREE.Vector3(kit.getCenter(new THREE.Vector3()).x, kit.min.y, kit.getCenter(new THREE.Vector3()).z).project(camera);
+  expect((top.y - foot.y) / 2).toBeGreaterThan(.45);
+  for (const name of ['banner-sky', 'banner-ridge-1', 'banner-ridge-2', 'banner-cloud-1', 'banner-ray-1', 'banner-fore-1', 'banner-fire-light', 'banner-fire-embers', 'banner-fireflies']) {
+    expect(scene.getObjectByName(name), name).toBeDefined();
+  }
+  // At least four layers that move differently: far (ridges, clouds), mid (camp, flag), kit, fore (frame), plus light.
+  const parentOf = (name: string) => scene.getObjectByName(name)!.parent!.name;
+  expect(parentOf('banner-ridge-1')).toBe('banner-layer-far');
+  expect(parentOf('banner-fore-1')).toBe('banner-layer-fore');
+  expect(parentOf('banner-kit')).toBe('banner-layer-kit');
+  expect(parentOf('banner-camp')).toBe('banner-layer-mid');
+  // Idle: the clouds drift and the embers rise on their own (no lantern lights by itself).
+  const idle = mocks.idle.mock.calls.map(call => call[0]).filter(Boolean).at(-1) as (dt: number) => void;
+  const cloud = scene.getObjectByName('banner-cloud-1')!;
+  const embers = scene.getObjectByName('banner-fire-embers') as THREE.Points;
+  idle(.1); const a = { cloud: cloud.position.clone(), ember: (embers.geometry.attributes.position as THREE.BufferAttribute).getY(0) };
+  idle(1.5); const b = { cloud: cloud.position.clone(), ember: (embers.geometry.attributes.position as THREE.BufferAttribute).getY(0) };
+  expect(b.cloud.distanceTo(a.cloud)).toBeGreaterThan(0);
+  expect(b.ember).not.toBeCloseTo(a.ember, 4);
+  expect(litCount(scene)).toBe(0);
+});
+
+it('parallax moves the near layers more than the far ones on screen', async () => {
+  vi.stubGlobal('fetch', okFetch());
+  mountBanner(host, { beat: 0, still: false, scene: { ...lessonScene, composition: 'harbor' } }, cb());
+  await settle();
+  const scene = drawnScene();
+  const camera = mocks.render.mock.lastCall![1] as THREE.PerspectiveCamera;
+  const idle = mocks.idle.mock.calls.map(call => call[0]).filter(Boolean).at(-1) as (dt: number) => void;
+  const screenX = (name: string) => scene.getObjectByName(name)!.getWorldPosition(new THREE.Vector3()).project(camera).x;
+  idle(.05);
+  const before = { near: screenX('banner-fore-1'), kit: screenX('banner-kit'), far: screenX('banner-ridge-2') };
+  dispatchEvent(new PointerEvent('pointermove', { clientX: innerWidth, clientY: innerHeight / 2, pointerType: 'mouse' }));
+  for (let i = 0; i < 60; i++) idle(.05);
+  const shift = (name: 'near' | 'kit' | 'far', key: string) => Math.abs(screenX(key) - before[name]);
+  expect(shift('near', 'banner-fore-1')).toBeGreaterThan(shift('kit', 'banner-kit'));
+  expect(shift('kit', 'banner-kit')).toBeGreaterThan(shift('far', 'banner-ridge-2'));
 });
 
 it('the reduced-motion Lobby banner shows no motes and registers no idle motion', async () => {

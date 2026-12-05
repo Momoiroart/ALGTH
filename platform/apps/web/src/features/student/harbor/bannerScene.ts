@@ -14,6 +14,7 @@ import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { antialiasFor, createRenderLoop, type RenderLoop, type Tier } from '@algorithmics/stage3d';
 import { disposeModels } from '../../auth/journey/models';
+import { buildWallpaper, type Wallpaper } from './bannerWallpaper';
 // Existing Blender chart models (no new booking): the desert-map camp (tent, campfire, bedroll, sign) and the ART-010
 // lantern-tower island the Harbor sea already shows (approved banner #7055: camp on the left, tower on the right).
 import campTentUrl from '../chart/assets/desert-map-r1/camp.glb?url';
@@ -112,29 +113,40 @@ const LESSON_KIT_AT = new THREE.Vector2(2.45, 1.4);
 /** Kit's resting yaw before the first lantern: turned a little toward the chain. */
 const LESSON_KIT_REST = -.4;
 
-// From Kit in the near right, the path winds left and away toward the flag at the sandstone arch.
-const LOBBY_KIT_AT = new THREE.Vector2(2.3, 1.3);
-/** Director #10620: the flag stands in the arch's opening, clear of the frame edge, large enough to read at phone width. */
-const LOBBY_FLAG_AT = new THREE.Vector2(-1.95, -2.05);
-const LOBBY_FLAG_SIZE = 1.65;
+// Owner #10762 / Director #10765: the Lobby banner is a poster, not a game camera. An eye-level view from the near right:
+// Kit stands large in front, the lantern path winds away from him to the flag in the sandstone arch, the camp burns at
+// the left, and the dusk sky, two far mesa ridges and the sandstone wall stand behind. The path ends at the arch.
+// Kit's point clip aims his right arm about 54° right of his face, so lantern A stands to his left at his own depth: he
+// faces the viewer three-quarter while he points, and turns toward profile only as the path goes deeper.
+const LOBBY_KIT_AT = new THREE.Vector2(3.05, 1.75);
+/** Director #10620: the flag stands in front of the arch's opening, facing the viewer, large enough to read on a phone. */
+const LOBBY_FLAG_AT = new THREE.Vector2(-1.7, -2.4);
+const LOBBY_FLAG_SIZE = 1.9;
+const LOBBY_CAMP_AT = new THREE.Vector2(-3.6, -2.2);
+/** The wallpaper camera at rest (board units): eye level, right of the path, looking past Kit into the arch. */
+const WALLPAPER = { eye: new THREE.Vector3(3, 1.3, 6.4), target: new THREE.Vector3(.4, .4, -2.6), fov: 31, minHorizontalFov: 58 } as const;
 /** The point clip's arm is level from 0.30 s to 0.45 s; Kit holds it here to show the way. */
 export const KIT_POINT_HOLD_S = .36;
 /** Each Talk press: the arm dips to this clip time and jabs back up to the hold over KIT_POINT_HIT_S, then the lantern lights. */
 const KIT_JAB_FROM_S = .14;
 /** A warm light at the flag once the whole route is lit, so the eye ends there. */
 const FLAG_LIGHT = 3.2;
+/** A beside Kit, then B, C, D winding away into the scene (an S toward the arch, so the eye follows it to the flag). */
 const LOBBY_LANTERNS = [
-  new THREE.Vector2(1.02, 1.36), new THREE.Vector2(-.25, .98),
-  new THREE.Vector2(-1.47, .22), new THREE.Vector2(-2.43, -.8),
+  new THREE.Vector2(1.4, 1.35), new THREE.Vector2(-.5, .9),
+  new THREE.Vector2(-2.2, -.2), new THREE.Vector2(-1.1, -1.4),
 ] as const;
 // Owner #10624 "like an animated wallpaper" (Lobby camp only): the scene never stops moving, gently. Kit breathes, the
 // flag ripples in the wind, the campfire flickers, sand motes blow across, the low sun breathes, and the camera follows
 // the mouse (or the tilt of a phone) a little, with a delay, so the near layer slides past the far one. All of it stops
 // in reduced motion (that path shows the still pictures instead) and costs no extra frames: it runs on the idle tick.
-/** Parallax: the camera's sideways and upward travel (board units) at the edge of the screen, and how fast it follows. */
-export const BANNER_PARALLAX = { x: .16, y: .07, follow: 2.4 } as const;
+/** Parallax: the camera's sideways and upward travel (board units) at the edge of the screen, and how fast it follows.
+ *  The eye-level camera is close to Kit and the foreground, so near layers slide clearly past the far ones. */
+export const BANNER_PARALLAX = { x: .32, y: .1, follow: 2.2 } as const;
 const BREATH = { amount: .014, period: 3.4 } as const;
-const SAND_MOTES = 46;
+/** The idle sway (share of the parallax travel) and its cycle in seconds: slow enough never to pull the eye from Start. */
+const IDLE_SWAY = { x: .55, y: .3, period: 16 } as const;
+const SAND_MOTES = 40;
 /** Idle drift per layer (board units of sway and seconds per cycle): the far wall moves most, the ground layer is the anchor. */
 const DRIFT: Record<'far' | 'mid' | 'kit' | 'fore' | 'light', { x: number; y: number; period: number }> = {
   far: { x: .09, y: .02, period: 11 }, mid: { x: 0, y: 0, period: 1 }, kit: { x: .012, y: 0, period: 9 },
@@ -149,8 +161,6 @@ const VIEW_DIR = new THREE.Vector3(.1, .62, 1).normalize();
 const LOBBY_VIEW_DIR = new THREE.Vector3(-.06, .48, 1).normalize();
 /** Frame margins in NDC (the Talk button sits top right, so the right and top keep a little more room). */
 const BASE_MARGIN = { left: .06, right: .1, top: .1, bottom: .05 } as const;
-/** The Lobby camp keeps the flag and Kit's reach well inside the frame. */
-const LOBBY_MARGIN = { left: .12, right: .08, top: .14, bottom: .05 } as const;
 
 type Look = {
   sun: THREE.Color; sunPower: number; sky: THREE.Color; ground: THREE.Color; ambient: number; air: THREE.Color;
@@ -171,6 +181,8 @@ const BEATS: readonly Look[] = [
   look(0xffa776, .95, 0xa29ad6, 0x6c4a5e, 1, 0xb79ab4, 1, 1, .45),
 ];
 const CAMP_DUSK = look(0xffc7a9, 1.05, 0xbec9ec, 0x5d465b, 1.15, 0x8d779b, 0, 0, 1);
+/** Wallpaper dusk haze: between the peach horizon and the violet band. */
+const WALLPAPER_HAZE = new THREE.Color(0xc98d8f);
 const copyLook = (from: Look): Look => ({ ...from, sun: from.sun.clone(), sky: from.sky.clone(), ground: from.ground.clone(), air: from.air.clone() });
 const easeOut = (t: number) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3;
 /** Shortest signed angle from `from` to `to`. */
@@ -515,7 +527,8 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
     const flag = !lesson || lobby
       ? stand(fit(assets.get('flag')!.scene, lobby ? LOBBY_FLAG_SIZE : FLAG_SIZE, 'banner-flag'), flagAt, layers?.mid)
       : undefined;
-    if (flag) flag.rotation.y = lobby ? -.2 : -.5;
+    // Lobby: the cloth faces the wallpaper camera so it reads as a flag, never edge-on.
+    if (flag) flag.rotation.y = lobby ? Math.atan2(WALLPAPER.eye.x - flagAt.x, WALLPAPER.eye.z - flagAt.y) : -.5;
     // Lobby: the route ends in a warm pool of light at the flag once every lantern burns.
     const flagGlow = lobby ? new THREE.PointLight(0xffb15a, 0, 3.6, 2) : undefined;
     if (flagGlow && flag) {
@@ -546,8 +559,8 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
     // ART-014 sand, turned a little so the tent shows its side; the campfire sits between the tent and Kit.
     const campModel = assets.get('camp')!.scene;
     const campFloor = dropMeshes(campModel, ['sand_top', 'sand_side']);
-    const camp = stand(fit(campModel, lobby ? 1.6 : CAMP_SIZE, 'banner-camp', campFloor), lobby ? new THREE.Vector2(.6, -1.55) : CAMP_AT, layers?.mid);
-    camp.rotation.y = .3;
+    const camp = stand(fit(campModel, lobby ? 2.1 : CAMP_SIZE, 'banner-camp', campFloor), lobby ? LOBBY_CAMP_AT : CAMP_AT, layers?.mid);
+    camp.rotation.y = lobby ? .75 : .3;
     // Its campfire burns with the lantern (dark on the place and problem beats, lit on the result beat).
     const flames: { mesh: THREE.Mesh; flame: THREE.MeshStandardMaterial; strength: number }[] = [];
     for (const name of ['flame_glow', 'flame_core_glow']) {
@@ -562,6 +575,20 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
     if (tower) {
       tower.position.y += TOWER_LIFT;
       tower.rotation.y = -.35;
+    }
+
+    // Lobby: the wallpaper's sky, ridges, clouds, god rays, foreground frame and particles (bannerWallpaper.ts).
+    let paper: Wallpaper | undefined;
+    if (lobby && layers) {
+      scene.updateMatrixWorld(true);
+      const fire = new THREE.Vector3();
+      const fireBox = new THREE.Box3();
+      flames.forEach(({ mesh }) => fireBox.expandByObject(mesh));
+      if (fireBox.isEmpty()) fire.copy(camp.position); else fireBox.getCenter(fire);
+      paper = buildWallpaper(scene, layers, {
+        eye: WALLPAPER.eye, target: WALLPAPER.target, fire, still,
+        path: [kitAt, ...LOBBY_LANTERNS.slice(0, lanternCount), LOBBY_FLAG_AT],
+      });
     }
 
     // Lesson mode light layer: embers rising from each lit lantern (fewer on a slower tier, none on Lite or reduced motion).
@@ -625,9 +652,25 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
       }
       return { minX, maxX, minY, maxY };
     };
+    /** Lobby: the fixed eye-level poster camera; a narrow banner widens the lens so the poster keeps its width. */
+    const resizeWallpaper = (width: number, height: number) => {
+      camera.aspect = width / height;
+      const wide = THREE.MathUtils.degToRad(WALLPAPER.minHorizontalFov) / 2;
+      const tall = THREE.MathUtils.degToRad(WALLPAPER.fov) / 2;
+      camera.fov = THREE.MathUtils.radToDeg(2 * Math.max(tall, Math.atan(Math.tan(wide) / camera.aspect)));
+      target.copy(WALLPAPER.target);
+      camera.position.copy(WALLPAPER.eye);
+      camera.lookAt(target);
+      camera.updateMatrixWorld(true);
+      camera.updateProjectionMatrix();
+      fog.near = 9; fog.far = 30;
+      restCamera.copy(camera.position); restTarget.copy(target);
+      restRight.setFromMatrixColumn(camera.matrixWorld, 0); restUp.setFromMatrixColumn(camera.matrixWorld, 1);
+    };
     const resize = (width: number, height: number) => {
       if (width < 2 || height < 2) return;
-      const MARGIN = lobby ? LOBBY_MARGIN : BASE_MARGIN;
+      if (lobby) { resizeWallpaper(width, height); return; }
+      const MARGIN = BASE_MARGIN;
       camera.aspect = width / height;
       const roomX = 2 - MARGIN.left - MARGIN.right;
       const roomY = 2 - MARGIN.top - MARGIN.bottom;
@@ -662,9 +705,13 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
     const restCamera = new THREE.Vector3(), restTarget = new THREE.Vector3(), restRight = new THREE.Vector3(), restUp = new THREE.Vector3();
     const leaned = { x: 0, y: 0 };
     const applyLean = () => {
+      // The eye moves and keeps looking at the scene's middle distance, so the near layers (Kit, the foreground frame)
+      // slide past the far ones (ridges, sky), as in a Wallpaper Engine parallax scene.
       camera.position.copy(restCamera).addScaledVector(restRight, leaned.x * BANNER_PARALLAX.x).addScaledVector(restUp, leaned.y * BANNER_PARALLAX.y);
-      camera.lookAt(point3.copy(restTarget).addScaledVector(restRight, leaned.x * BANNER_PARALLAX.x * .35));
+      camera.lookAt(restTarget);
       camera.updateMatrixWorld(true);
+      // Readable state for tests and QA: how far the view leans (-1..1).
+      host.dataset.lean = `${leaned.x.toFixed(2)},${leaned.y.toFixed(2)}`;
     };
     resize(430, 180);
 
@@ -696,11 +743,16 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
       kit.scale.y = kitRestScale * (1 + breath * BREATH.amount * .5);
       waveFlag(t);
       blowMotes(t);
+      paper?.tick(t);
       // The low sun breathes a little, so the light on the sand is never frozen.
       sun.intensity = shown.sunPower * (1 + Math.sin(t * .45) * .05);
-      // Parallax follows the pointer/tilt with a delay (Wallpaper Engine's "delay": no jerk, no snap).
+      // Parallax follows the pointer/tilt with a delay (Wallpaper Engine's "delay": no jerk, no snap). Left alone, the view
+      // sways on its own in a slow figure eight (Wallpaper Engine "shake" of the whole scene), so 30 idle seconds always
+      // show the layers sliding past each other; a moving pointer takes over smoothly.
+      const sway = { x: Math.sin(t * Math.PI * 2 / IDLE_SWAY.period) * IDLE_SWAY.x, y: Math.sin(t * Math.PI * 4 / IDLE_SWAY.period) * IDLE_SWAY.y };
       const follow = 1 - Math.exp(-dt * BANNER_PARALLAX.follow);
-      leaned.x += (lean.x - leaned.x) * follow; leaned.y += (lean.y - leaned.y) * follow;
+      leaned.x += (THREE.MathUtils.clamp(lean.x + sway.x, -1, 1) - leaned.x) * follow;
+      leaned.y += (THREE.MathUtils.clamp(lean.y + sway.y, -1, 1) - leaned.y) * follow;
       applyLean();
     };
     if (lobby && !still) {
@@ -775,7 +827,8 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
     };
     const drift = (dt: number) => {
       clock += dt;
-      if (!layers || still) return;
+      // The Lobby wallpaper gets its depth from the camera's parallax and each layer's own motion (bannerWallpaper).
+      if (!layers || still || lobby) return;
       for (const name of ['far', 'kit', 'fore', 'light'] as const) {
         const { x, y, period } = DRIFT[name];
         const phase = clock * Math.PI * 2 / period;
@@ -870,7 +923,8 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
     const paint = (route: number[], ignition: number) => {
       sun.color.copy(shown.sun); sun.intensity = shown.sunPower;
       ambient.color.copy(shown.sky); ambient.groundColor.copy(shown.ground); ambient.intensity = shown.ambient;
-      air.copy(shown.air); fog.color.copy(shown.air);
+      // Lobby: the haze takes the horizon's peach so the far sandstone melts into the sky.
+      air.copy(shown.air); fog.color.copy(lobby ? WALLPAPER_HAZE : shown.air);
       if (lesson) { paintLesson(); return; }
       glass!.emissiveIntensity = LANTERN_EMBER_STRENGTH * shown.ember * (1 + .24 * ignition);
       glow!.intensity = shown.ember * LANTERN_LIGHT * (1 + .045 * Math.sin(flicker * 7.3) * (still ? 0 : 1)) + 3.4 * ignition;

@@ -13,7 +13,7 @@ import { playerKind } from '../dock/model';
 import { levelFor, XP_PER_LEVEL } from '../highlights';
 import { HarborDispatch } from './HarborDispatch';
 import { HarborSea, harborFleet, harborTall, seaPicture } from './HarborSea';
-import { HARBOUR_STACKED, PHONE_QUERY, usePhone } from './usePhone';
+import { HARBOUR_STACKED, LOBBY_STACKED, usePhone } from './usePhone';
 import { useHarborScene, webglAvailable } from './useHarborScene';
 import { LOBBY_COURSES } from './harborLayout';
 import './harbor-lobby.css';
@@ -31,6 +31,8 @@ export function HarborLobby({ map, classId, t, calm, lite = false, still = calm,
   const auth = useAuth(); const locale = auth.locale === 'th' ? 'th' : 'en';
   const headingId = useId(); const cardId = useId(); const giftId = useId(); const atlasId = useId();
   const phone = usePhone();
+  // Stacked (card over sea): phones and, Director #10786 item 4, portrait tablets.
+  const stacked = usePhone(LOBBY_STACKED);
   const compactSea = usePhone(HARBOUR_STACKED);
   // Only the Lobby's own islands count toward the stacked phone layout (Owner #10624: at most three).
   const courseCount = map.courses.filter(course => (LOBBY_COURSES as readonly string[]).includes(course.slug)
@@ -57,7 +59,7 @@ export function HarborLobby({ map, classId, t, calm, lite = false, still = calm,
     // Owner #10624: on the 3D sea a chosen island is also flown to (overview → close-up); a second tap flies back out.
     if (view === 'map' && sea.mode === 'ready') sea.focus(sea.focused === id ? null : id);
     // On a phone the card sits above the sea (QA #9217): bring it back into view with the new course.
-    if (typeof matchMedia === 'function' && matchMedia(PHONE_QUERY).matches)
+    if (typeof matchMedia === 'function' && matchMedia(LOBBY_STACKED).matches)
       requestAnimationFrame(() => document.getElementById(cardId)?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' }));
   };
   // Director 02:16: Start sails the boat along the chosen route, then opens the lesson; a second tap skips the voyage,
@@ -119,7 +121,7 @@ export function HarborLobby({ map, classId, t, calm, lite = false, still = calm,
   return <div className="harbor" data-calm={calm || undefined}>
     {intro}
     <div className="harbor-voyage">
-      {offMap ? [card] : phone ? [card, atlas] : [atlas, card]}
+      {offMap ? [card] : stacked ? [card, atlas] : [atlas, card]}
     </div>
 
     {newRewards > 0 && <section className="harbor-gift" aria-labelledby={giftId}>

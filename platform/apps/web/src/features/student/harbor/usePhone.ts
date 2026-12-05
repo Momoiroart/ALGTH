@@ -7,6 +7,8 @@ export const PHONE_QUERY = '(max-width: 720px)';
  * Start/Continue is in the first screen at 768 too). */
 export const HARBOUR_STACKED = '(max-width: 1180px)';
 export const SELECTOR_STACKED = '(max-width: 1010px)';
+/** Director #10786 item 4: the Lobby stacks on a portrait tablet too (the sea takes the full width), card first. */
+export const LOBBY_STACKED = '(max-width: 720px), ((min-width: 721px) and (max-width: 1180px) and (orientation: portrait))';
 export function usePhone(media = PHONE_QUERY) {
   const read = () => typeof matchMedia === 'function' && matchMedia(media).matches;
   const [phone, setPhone] = useState(read);

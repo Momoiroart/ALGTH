@@ -3,7 +3,7 @@
 // Lobby harbour (/learn) and the 3D course selector (/learn/courses).
 import { useEffect, useRef, useState } from 'react';
 import type { BannerBeat, BannerScene, BannerState } from './bannerScene';
-import { ArrowRight, Compass } from 'lucide-react';
+import { ArrowRight, Compass, Lock } from 'lucide-react';
 import type { StudentCopy } from '../../../i18n/student.en';
 import { RevisedFriendArt as FriendArt } from '../../auth/journey/RevisedFriendArt';
 import { LearnerLink as Link } from '../LearnerLink';
@@ -60,12 +60,17 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
   const locale = (given ?? 'en') === 'th' ? 'th' : 'en';
   const [beat, setBeat] = useState(0);
   const next = nextLesson(lessons); const counts = countLessons(lessons);
+  // Director #10786 item 2: nothing open and nothing done yet means "not open yet", never "you finished".
+  const noneOpen = !next && counts.completed === 0 && counts.locked > 0;
   // HARBOR-10328 (plan #10321 §6 CK-02..CK-05): only the exact lesson + version gets its layered scene; Talk then lights
   // its lanterns one per press instead of the place → problem → result beats. Lite, reduced motion or a failed scene
   // show the same end: every lantern lit, the route words and the lit picture.
   const story = lessonScene(next);
   const revised = lobbyStory && !!story;
-  const camp = scene && course.slug === 'coding-knight' && !(revised && still);
+  // Director #10786 item 3: the Lobby's Coding Knight banner is the same wallpaper in every state (no open lesson, every
+  // lesson locked or done): the camp at dusk with its lanterns dark. Only a lesson with its scene lights them on Talk.
+  const wallpaper = lobbyStory && course.slug === 'coding-knight';
+  const camp = scene && course.slug === 'coding-knight' && !(wallpaper && still);
   const [pressed, setPressed] = useState(0);
   const [renderedLit, setRenderedLit] = useState(0);
   const bannerHost = useRef<HTMLDivElement>(null), banner = useRef<BannerScene | null>(null);
@@ -82,7 +87,7 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
     let cancelled = false; setBannerState('loading');
     void import('./bannerScene').then(({ mountBanner }) => {
       if (cancelled || !bannerHost.current) return;
-      const storyScene = revised && story ? { ...story, composition: 'harbor' as const } : story;
+      const storyScene = wallpaper ? { key: 'ck-lantern' as const, lanternSteps: story?.lanternSteps ?? 4, composition: 'harbor' as const } : story;
       banner.current = mountBanner(
         bannerHost.current,
         { beat: beatNow.current as BannerBeat, still, scene: storyScene },
@@ -94,7 +99,7 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
       if (story && litNow.current > 0) banner.current.lightTo(litNow.current);
     }).catch(() => { if (!cancelled) setBannerState('fallback'); });
     return () => { cancelled = true; banner.current?.dispose(); banner.current = null; };
-  }, [camp, still, story, revised]);
+  }, [camp, still, story, revised, wallpaper]);
   useEffect(() => { banner.current?.setBeat(beat as BannerBeat); }, [beat]);
   useEffect(() => { if (story && requested > 0) banner.current?.lightTo(requested); }, [story, requested]);
   const guide = guideFor(course.slug);
@@ -108,7 +113,7 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
     : course.slug === 'mars' ? marsCover
     : course.slug === 'coding-knight' && modules.some(unit => unit.courseId === course.id && unit.id === CIRCUIT_ISLE_MODULE_ID)
       ? circuitCover : courseCoverArt(course.slug);
-  const posterStep = revised && camp && bannerState === 'ready' ? 0 : lit;
+  const posterStep = !revised || camp && bannerState === 'ready' ? 0 : lit;
   const routeLit = !!story && lit >= story.lanternSteps;
   // Switching islands mounts a new card whose picture may still be downloading: until it has loaded (or the 3D camp is
   // ready), the island picture stands in so the banner is never an empty panel.
@@ -123,7 +128,7 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
     const nextFrame = new Image();
     nextFrame.src = campFrames[`./assets/camp-${size}-${posterStep + 1}.webp`]!;
   }, [revised, staticStory, routeLit, posterStep]);
-  const line = story
+  const line = noneOpen ? t.harborNoneOpenLine : story
     ? routeLit ? t.harborLanternRoute(story.lanternSteps)
       : lit > 0 ? (revised ? t.harborCampLit : t.harborLanternStep)(lit, story.lanternSteps)
       : revised ? t.harborCampPrompt : t.harborPlace(course.slug)
@@ -140,12 +145,12 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
       <span aria-hidden="true">{talkLabel}</span>
     </button>
   );
-  return <section className="harbor-dispatch" data-story={revised ? 'lanterns' : undefined} id={id} aria-labelledby={`${id}-title`} data-beat={story ? (routeLit ? 'result' : 'problem') : BEATS[beat]}
+  return <section className="harbor-dispatch" data-story={revised ? 'lanterns' : undefined} data-wallpaper={wallpaper || undefined} id={id} aria-labelledby={`${id}-title`} data-beat={story ? (routeLit ? 'result' : 'problem') : BEATS[beat]}
     data-course={course.slug} data-lanterns={story ? lit : undefined}>
     <div className="harbor-dispatch-art" aria-hidden="true" data-cover={render ? 'render' : 'scene'} data-scene={camp ? bannerState : undefined}>
       {standIn && <img className="harbor-cover-standin" src={placeholder} alt="" width={240} height={180} draggable={false}/>}
       {camp && <div className="harbor-banner-scene" ref={bannerHost}/>}
-      {revised ? <picture>
+      {revised || wallpaper ? <picture>
         <source media="(max-width: 720px)" srcSet={campFrames[`./assets/camp-mobile-${posterStep}.webp`]}/>
         <img className="harbor-cover" src={campFrames[`./assets/camp-wide-${posterStep}.webp`]} alt=""
           width={860} height={400} draggable={false} {...onCover}/>
@@ -156,12 +161,12 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
       {!revised && staticStory && story && <span className="harbor-lit-route">
         {Array.from({ length: story.lanternSteps }, (_, index) => <img key={index} className="harbor-lit-lantern" src={lanternLit} alt="" width={96} height={96} draggable={false}/>)}
       </span>}
-      {prop && !staticStory && !revised && <img className="harbor-prop" src={prop} alt="" width={160} height={160} draggable={false}/>}
+      {prop && !staticStory && !revised && !wallpaper && <img className="harbor-prop" src={prop} alt="" width={160} height={160} draggable={false}/>}
     </div>
     {!revised && talk}
     <div className="harbor-dispatch-body">
       <p className="harbor-course-line">{title}{className && <> <span aria-hidden="true">/</span> {className}</>}</p>
-      <h2 id={`${id}-title`}>{next ? next.title[locale] || next.title.en || next.slug : t.allDone}</h2>
+      <h2 id={`${id}-title`}>{next ? next.title[locale] || next.title.en || next.slug : noneOpen ? t.harborNoneOpen : t.allDone}</h2>
       {story && !revised && <p className="harbor-lantern-intro">{t.harborLanternIntro}</p>}
       {revised ? <div className="harbor-story-dialogue">
         {talk}
@@ -181,7 +186,9 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
         ? <Link className="harbor-start" to={lessonLink(next.id, classId, next)} data-cue="select" lessonKind={kind}
           onClick={event => { if (onStart?.(lessonLink(next.id, classId, next))) event.preventDefault(); }}>
           <span>{next.state === 'current' ? t.continueQuest : t.startQuest}</span><ArrowRight size={20} aria-hidden="true"/></Link>
-        : <Link className="harbor-start" to={mapLink(classId, '', course.id)} data-cue="select"><span>{t.chartOverview}</span><ArrowRight size={20} aria-hidden="true"/></Link>}
+        : noneOpen
+          ? <p className="harbor-start" data-locked="true" role="status"><Lock size={18} aria-hidden="true"/><span>{t.harborLocked}</span></p>
+          : <Link className="harbor-start" to={mapLink(classId, '', course.id)} data-cue="select"><span>{t.chartOverview}</span><ArrowRight size={20} aria-hidden="true"/></Link>}
       <Link className="harbor-modules" to={mapLink(classId, '', course.id)} data-cue="select"><Compass size={16} aria-hidden="true"/>{t.harborModules}</Link>
     </div>
   </section>;

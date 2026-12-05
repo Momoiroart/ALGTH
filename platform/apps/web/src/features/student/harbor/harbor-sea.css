@@ -31,15 +31,14 @@
   color: var(--harbor-sea-ink);
 }
 
-/* Owner #10624: the picture sea (Lite, no WebGL, while loading) also reads in three tones with foam round each island. */
-.harbor-atlas[data-lobby] .harbor-sea:not([data-scene="ready"]) .harbor-waves {
-  background:
-    radial-gradient(ellipse 15% 18% at 27% 32%, var(--map-lobby-sea-foam) 0 34%, var(--map-lobby-sea-lagoon) 42%, transparent 100%),
-    radial-gradient(ellipse 15% 18% at 76% 38%, var(--map-lobby-sea-foam) 0 34%, var(--map-lobby-sea-lagoon) 42%, transparent 100%),
-    radial-gradient(ellipse 15% 18% at 52% 76%, var(--map-lobby-sea-foam) 0 34%, var(--map-lobby-sea-lagoon) 42%, transparent 100%),
-    radial-gradient(ellipse 60% 60% at 50% 50%, var(--map-lobby-sea-mid), transparent 80%),
-    linear-gradient(140deg, var(--harbor-sea-deep), var(--harbor-sea) 65%, var(--harbor-sea-deep));
+/* Owner #10624 / Director #10786 item 1: the picture sea (Lite, no WebGL, while loading) is a still of the Full sea's own
+   water (harborWater, rendered from above with the islands at their chart places): three tones, shore foam, glints. */
+/* An <img> (Lite turns every background image off app-wide, html[data-lite]), shown wherever the 3D sea is not ready. */
+.harbor-atlas[data-lobby] .harbor-sea-picture {
+  position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: fill; pointer-events: none;
+  background-color: var(--harbor-sea-deep);
 }
+.harbor-atlas[data-lobby] .harbor-sea[data-scene="ready"] .harbor-sea-picture { display: none; }
 
 /* HSR-style hierarchy: the chosen island is lit; a locked one stands faded. */
 .harbor-atlas[data-lobby] .harbor-islands > li[data-locked] .harbor-island-art { filter: grayscale(0.55) brightness(0.72); opacity: 0.7; }

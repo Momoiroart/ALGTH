@@ -129,6 +129,9 @@ export const studentTh: StudentCopy = {
   harborMap: 'แผนที่', harborList: 'รายการ', harborViews: 'มุมมองคอร์ส', harborIslands: 'เกาะของคอร์สที่เรียน', harborJump: 'แผนที่', harborJumpLabel: 'แผนที่เกาะ',
   harborDock: 'ท่าเรือ', harborRoute: 'เส้นทางที่เลือก', harborCompass: 'ทิศเหนือ',
   harborBack: 'ดูทุกเกาะ',
+  harborNoneOpen: 'ยังไม่มีบทเรียนที่เปิด',
+  harborNoneOpenLine: 'ครูจะเปิดบทแรกให้เร็ว ๆ นี้',
+  harborLocked: 'ยังล็อกอยู่',
   startQuest: 'เริ่มภารกิจ', harborModules: 'เลือกโมดูลและบทเรียน', harborSail: 'ล่องทะเลแบบ 3D',
   harborTalk: (name: string) => `คุยกับ${name}`,
   harborPlace: (slug: string) => slug === 'coding-knight' ? 'คิตถือตะเกียงรออยู่ที่แคมป์กลางทะเลทราย'

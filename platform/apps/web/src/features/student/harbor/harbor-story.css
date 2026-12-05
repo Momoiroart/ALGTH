@@ -4,10 +4,23 @@
   grid-template-rows: auto 1fr;
 }
 
-.harbor [data-story="lanterns"] .harbor-dispatch-art {
+.harbor :is([data-story="lanterns"], [data-wallpaper]) .harbor-dispatch-art {
   aspect-ratio: 43 / 20;
   min-height: 0;
   height: auto;
+}
+/* Director #10786 item 3: the Coding Knight wallpaper keeps its shape and its picture in every card state. */
+.harbor .harbor-dispatch[data-wallpaper] { grid-template-rows: auto 1fr; }
+.harbor .harbor-dispatch[data-wallpaper] .harbor-cover { filter: none; transition: none; }
+/* Side by side with the sea (wide screens), the card is as tall as the sea: the wallpaper takes the spare height instead
+   of leaving a gap above Start, so banner and story read as one panel. */
+@media (min-width: 1181px) {
+  .harbor .harbor-voyage > .harbor-dispatch[data-wallpaper] { grid-template-rows: minmax(0, 1fr) auto; }
+  .harbor .harbor-dispatch[data-wallpaper] .harbor-dispatch-art { aspect-ratio: auto; height: 100%; min-height: 212px; }
+  /* The still keeps Kit (right) and the arch (centre-left) in view when the panel crops its sides. */
+  .harbor .harbor-dispatch[data-wallpaper] .harbor-cover { object-position: 62% 60%; }
+  .harbor .harbor-dispatch[data-wallpaper] .harbor-dispatch-body { padding-top: 16px; }
+  .harbor .harbor-dispatch[data-wallpaper] .harbor-start { margin-top: 12px; }
 }
 
 /* Director #10620: while a newly chosen island's banner picture loads, its sea picture stands in on the sea colour. */
@@ -89,8 +102,8 @@
    little lower (the flag top and Kit's feet stay in), and the stacked gaps close up by a few pixels. */
 @media (max-width: 360px) {
   .harbor:has([data-story="lanterns"]) { gap: 8px; }
-  .harbor [data-story="lanterns"] .harbor-dispatch-art { aspect-ratio: 43 / 17; }
-  .harbor [data-story="lanterns"] .harbor-cover { object-position: 50% 30%; }
+  .harbor :is([data-story="lanterns"], [data-wallpaper]) .harbor-dispatch-art { aspect-ratio: 43 / 17; }
+  .harbor :is([data-story="lanterns"], [data-wallpaper]) .harbor-cover { object-position: 50% 30%; }
   .harbor [data-story="lanterns"] .harbor-story-dialogue { gap: 4px; }
   .harbor [data-story="lanterns"] .harbor-progress { padding-top: 2px; }
 }

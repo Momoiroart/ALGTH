@@ -97,12 +97,20 @@ describe('Harbor flow: switching courses and back', () => {
 });
 
 describe.each(['en', 'th'] as const)('Harbor flow: nothing open to start (%s)', locale => {
-  it.each([['mars', 'ma', 'all locked']] as const)('%s (%s, %s) offers the overview, never a lesson', (slug, id, _why) => {
+  // Director #10786 item 2: every lesson still locked reads "not open yet" (never "you finished"), and the button's place
+  // holds a quiet status that invites no lesson; "Choose a module and lesson" stays as the way to look around.
+  it.each([['mars', 'ma', 'all locked']] as const)('%s (%s, %s) says nothing is open yet and offers no lesson', (slug, id, _why) => {
     const t = show({ locale });
     act(() => island(slug).click());
-    expect(card().querySelector('h2')?.textContent).toBe(t.allDone);
-    expect(start().textContent).toContain(t.chartOverview);
-    expect(start().getAttribute('href')).toBe(mapLink('cls', '', id));
+    expect(card().querySelector('h2')?.textContent).toBe(t.harborNoneOpen);
+    expect(card().querySelector('h2')?.textContent).not.toBe(t.allDone);
+    expect(card().querySelector('.harbor-guide')?.textContent).toBe(t.harborNoneOpenLine);
+    expect(card().querySelector('a.harbor-start')).toBeNull();
+    const status = card().querySelector('.harbor-start[data-locked]')!;
+    expect(status.tagName).toBe('P');
+    expect(status.getAttribute('role')).toBe('status');
+    expect(status.textContent).toBe(t.harborLocked);
+    expect(modulesLink().getAttribute('href')).toBe(mapLink('cls', '', id));
     // No lesson link anywhere on the card, and no locked lesson anywhere on the page.
     expect(card().querySelector('a[href^="/learn/lesson/"]')).toBeNull();
     const all = [...host.querySelectorAll('a')].map(link => link.getAttribute('href') ?? '');
@@ -122,11 +130,20 @@ describe.each(['en', 'th'] as const)('Harbor flow: nothing open to start (%s)', 
     expect(islands().map(item => item.dataset.course)).toEqual(['coding-knight', 'mars', 'hkico-papers']);
   });
 
-  it('a calm tap on the overview opens the course modules, not a lesson', () => {
+  it('a tap on "Choose a module and lesson" opens the course modules, not a lesson', () => {
     show({ locale });
     act(() => island('mars').click());
-    act(() => start().click());
+    act(() => modulesLink().click());
     expect(where()).toBe('/learn/courses?course=ma&class=cls');
+  });
+
+  it('a course with every lesson done still says so (the locked wording is only for nothing done yet)', () => {
+    const map = flowMap();
+    map.lessons = map.lessons.map(item => item.courseId === 'ma' ? { ...item, state: 'completed' as const } : item);
+    const t = show({ locale, map });
+    act(() => island('mars').click());
+    expect(card().querySelector('h2')?.textContent).toBe(t.allDone);
+    expect(start().getAttribute('href')).toBe(mapLink('cls', '', 'ma'));
   });
 });
 
@@ -202,7 +219,7 @@ describe('Harbor flow: "Sail the 3D sea" keeps the class', () => {
     act(() => island('mars').click());
     act(() => viewButtons()[1]!.click());
     expect(sailLink().getAttribute('href')).toBe('/learn/courses?class=cls-b');
-    expect(start().getAttribute('href')).toBe('/learn/courses?course=ma&class=cls-b');
+    expect(modulesLink().getAttribute('href')).toBe('/learn/courses?course=ma&class=cls-b');
     act(() => sailLink().click());
     expect(where()).toBe('/learn/courses?class=cls-b');
   });

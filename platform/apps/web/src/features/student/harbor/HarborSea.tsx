@@ -16,6 +16,7 @@ import { placeHarborSea, type Box, type LabelMetrics } from './harborLabels';
 import type { useHarborScene } from './useHarborScene';
 import headlandPicture from './assets/ck-headland.webp?url';
 import marsPicture from './assets/mars-island.webp?url';
+import lobbySeaPicture from './assets/lobby-sea.webp?url';
 import './harbor-lobby.css';
 import './harbor-sea.css';
 
@@ -163,6 +164,8 @@ export function HarborSea({ id, headingId, cardId, fleet, chosen, onChoose, view
       {view === 'map' && sea.usable && <div className="harbor-scene" ref={sea.host} aria-hidden="true"/>}
       {view === 'map' && <>
         <span className="harbor-waves" aria-hidden="true"/>
+        {/* Director #10786 item 1: Lite / no WebGL / loading show a still of the Full sea's own water. */}
+        {lobby && <img className="harbor-sea-picture" src={lobbySeaPicture} alt="" width={1200} height={750} draggable={false} aria-hidden="true"/>}
         <svg className="harbor-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true" focusable="false">
           <path key={chosen.course.id} d={path.d} vectorEffect="non-scaling-stroke"/>
         </svg>
