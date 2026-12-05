@@ -182,3 +182,29 @@ it('Next step waits for the win to be saved: a quick tap does nothing, and the t
     expect(host.querySelector<HTMLButtonElement>('.kit-move-key[data-key="right"]')!.disabled).toBe(false);
   } finally { await act(async () => root.unmount()); }
 });
+
+// HARBOR-10328 ck-l7 single pass (5 Dec, b5e2a438): after the last task's win, Finish pressed as soon as it can be
+// pressed sent nothing (no record_lesson_run / complete_lesson), though the trail showed 12/12.
+it('Finish pressed right after the last task is won records the run and completes the lesson', async () => {
+  vi.useFakeTimers();
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
+  const host = document.createElement('div');
+  document.body.append(host);
+  const root = createRoot(host);
+  const onRun = vi.fn(async () => {}), onComplete = vi.fn(async () => {});
+  try {
+    const initialCode = JSON.stringify({ version: 1, complete: Array.from({ length: 11 }, (_, i) => `ck4-t${i + 1}`), queue: [] });
+    await act(async () => root.render(createElement(player.Player, { slug: 'ck-l4', locale: 'en', initialCode, onProgress: vi.fn(), onRun, onComplete } as never)));
+    // Task 12 'P.M#..M#F': right, push, right x4, push, right x3.
+    const key = async (k: string) => act(async () => host.querySelector<HTMLButtonElement>(`.kit-move-key[data-key="${k}"]`)!.click());
+    for (const k of ['right', 'push', 'right', 'right', 'right', 'right', 'push', 'right', 'right', 'right']) await key(k);
+    await act(async () => host.querySelector<HTMLButtonElement>('.kit-program-play')!.click());
+    const finish = () => host.querySelector<HTMLButtonElement>('.ck-after button[data-main]');
+    for (let i = 0; i < 800 && !(finish() && !finish()!.disabled); i++) await act(async () => { vi.advanceTimersByTime(10); });
+    expect(finish()).not.toBeNull();
+    await act(async () => finish()!.click());
+    await act(async () => { vi.advanceTimersByTime(100); });
+    expect(onRun).toHaveBeenCalledTimes(1);
+    expect(onComplete).toHaveBeenCalledTimes(1);
+  } finally { await act(async () => root.unmount()); }
+});
