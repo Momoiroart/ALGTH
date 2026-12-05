@@ -19,7 +19,15 @@ export const WALLPAPER_FRAME_MS = IDLE_FRAME_MS;
  * not 30: a 60 Hz screen paced at 30 drops to 29.x on one late frame, which is not a slow device.
  */
 export const SLOW_FPS = 28;
-export const SLOW_WINDOW_MS = 2000;
+/**
+ * Director r5b (QA baa6987 note 2: HKICO went Lite once on a briefly loaded machine): the window is 3 s and the rate
+ * must stay under SLOW_FPS through all of it (counted over every half second, SLOW_SAMPLE_MS), so a dip of about 2 s
+ * never hands the page to Lite, while a really slow device (CPU 10x/20x) still goes within 3 s.
+ */
+export const SLOW_WINDOW_MS = 3000;
+export const SLOW_SAMPLE_MS = 500;
+/** A single frame longer than this (a GC pause, a screenshot, a tab switch) is a stall, not a slow device: its time is left out. */
+export const SLOW_LONG_FRAME_MS = 250;
 /** Frames after a load, a resize or a return to the screen are not measured for this long (shader compile, uploads). */
 export const SLOW_WARMUP_MS = 1000;
 export type LostReason = 'context' | 'probe' | 'slow';
@@ -94,17 +102,35 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
   // The slow watcher (Director QA c93f413 item 5): the draws of the last SLOW_WINDOW_MS while the view keeps drawing.
   // It only measures while the view asks for continuous frames (busy, or an idle tick) and is on screen; a wake after a
   // pause, a resize or a return to the screen restarts the warm-up.
+  // The rate is counted over the last half second at every frame; the view is slow when that count stays under SLOW_FPS
+  // for the rest of the window in a row (half a second of look-back + 2.5 s = the 3 s window).
   let drawn: number[] = [];
   let measureFrom = 0;
-  const rewarm = () => { drawn = []; measureFrom = performance.now() + SLOW_WARMUP_MS; };
+  let slowSince: number | null = null;
+  // The last measured frame's stall was left out: a second long frame in a row is a slow device, and counts.
+  let stalled = false;
+  const rewarm = () => { drawn = []; stalled = false; slowSince = null; measureFrom = performance.now() + SLOW_WARMUP_MS; };
   const tooSlow = (now: number) => {
     if (now < measureFrom) return false;
+    const previous = drawn[drawn.length - 1];
+    const long = previous !== undefined && now - previous > SLOW_LONG_FRAME_MS;
     drawn.push(now);
-    while (drawn.length && now - drawn[0]! > SLOW_WINDOW_MS) drawn.shift();
-    if (now - measureFrom < SLOW_WINDOW_MS) return false;
-    const fps = (drawn.length - 1) / (SLOW_WINDOW_MS / 1000);
+    while (drawn.length && now - drawn[0]! > SLOW_SAMPLE_MS) drawn.shift();
+    // One long frame after normal ones (a GC pause, a screenshot): not judged. A second long frame in a row is a device
+    // slow on every frame (CPU 20x): the slow time then starts at the first one.
+    const wasStalled = stalled; stalled = long;
+    if (long && !wasStalled) return false;
+    if (now - measureFrom < SLOW_SAMPLE_MS) return false;
+    const fps = drawn.length / (SLOW_SAMPLE_MS / 1000);
     canvas.dataset.liveFps = fps.toFixed(1);
-    return fps < SLOW_FPS;
+    if (fps >= SLOW_FPS) { slowSince = null; return false; }
+    // Slow since the last frame in the sample drawn at a normal pace (the slowness began there, not when the count fell).
+    if (slowSince === null) {
+      let start = drawn.length - 1;
+      while (start > 0 && drawn[start]! - drawn[start - 1]! > 1000 / SLOW_FPS) start--;
+      slowSince = drawn[start]!;
+    }
+    return now - slowSince >= SLOW_WINDOW_MS - SLOW_SAMPLE_MS;
   };
   const step = (now: number) => {
     raf = 0; timer = undefined;
@@ -177,7 +203,8 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
 
   const intersect = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => { visible = entries.some(entry => entry.isIntersecting); if (visible) wake(); }, { threshold: 0 });
   intersect?.observe(canvas);
-  const onVisibility = () => { if (!hidden()) wake(); };
+  // A hidden tab draws nothing and is not measured; back on screen, the warm-up starts again (r5b).
+  const onVisibility = () => { rewarm(); if (!hidden()) wake(); };
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisibility);
   const resizer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(size);
   resizer?.observe(canvas);

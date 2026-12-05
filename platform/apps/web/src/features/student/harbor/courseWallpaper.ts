@@ -47,7 +47,8 @@ const PALETTES: Record<CourseWallpaperKey, Palette> = {
   mars: {
     zenith: '#5b2a2e', band: '#b4553a', horizon: '#f0a76a', sun: '#ffe2b8', sunDir: [.75, .16, -1],
     ridges: ['#b45a3c', '#8a3a2b'], ground: '#b8603f', groundFar: '#c9744c', cloudTop: '#f1b48a', cloudUnder: '#a5523d',
-    ray: '#ffd2a0', mound: ['#5e2a22', '#6b2f24', '#4c231d'], rim: '#e8885a', haze: '#d98a62', key: '#ffd8b0', keyPower: 2.3,
+    // Foreground mounds halfway to the haze (r5b, QA baa6987: the near rocks at the bottom right read as dark lumps).
+    ray: '#ffd2a0', mound: ['#9b5a42', '#a25c43', '#92563f'], rim: '#e8885a', haze: '#d98a62', key: '#ffd8b0', keyPower: 2.3,
     ambientSky: '#ffc8a6', ambientGround: '#6b3226', ambient: 1.15, dust: '#e0805a', dust2: '#ffb38a',
   },
   // Exam island morning: pale blue sky, peach horizon, soft gold sun at the back left, green-gold hills.
@@ -292,7 +293,9 @@ export function mountCourseWallpaper(host: HTMLElement, key: CourseWallpaperKey,
     if (hero && layout.hero) hero.rotation.y = layout.hero.yaw;
 
     // Boulders scattered on the ground (Mars: rust rocks; HKICO: stepping stones up to the hall).
-    const rockPaint = paint(key === 'mars' ? '#7d3a29' : '#b9ad95');
+    // Mars (r5b, QA baa6987): the boulders sit near the ground's rust with a little haze glow, so the near right ones
+    // read as soft rocks, not dark lumps.
+    const rockPaint = key === 'mars' ? paint('#b0603f', { emissive: new THREE.Color(palette.haze), emissiveIntensity: .18 }) : paint('#b9ad95');
     const rocks: [number, number, number][] = key === 'mars'
       ? [[-.4, 1.4, .22], [2.9, .4, .3], [-3.2, 1.1, .4], [.6, -.2, .14], [-2.2, 2.5, .18], [3.6, -1.6, .5]]
       : [[.95, 1.7, .16], [.55, 1.05, .15], [.15, .45, .14], [-.2, -.05, .13], [3.4, -1.2, .4], [-3.3, -.4, .45]];
@@ -356,6 +359,8 @@ export function mountCourseWallpaper(host: HTMLElement, key: CourseWallpaperKey,
     });
 
     // ---- Foreground: soft out-of-focus rocks / shrubs at the bottom corners ----
+    // Mars blurs its edges more, like the CK banner's out-of-focus frame (r5b); HKICO keeps its approved edges.
+    const blur = key === 'mars' ? 2.4 : 1;
     const mounds = [
       { ahead: 1.6, side: -.95, drop: .82, w: .85, h: .42, seed: 3.1, soft: .025, spiky: key === 'hkico' ? .5 : 0 },
       { ahead: 1.8, side: 1.25, drop: .86, w: .7, h: .4, seed: 8.4, soft: .035, spiky: key === 'hkico' ? .6 : 0 },
@@ -363,7 +368,7 @@ export function mountCourseWallpaper(host: HTMLElement, key: CourseWallpaperKey,
     ].map(({ ahead, side, drop, w, h, seed, soft, spiky }, index) => {
       const mound = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), new THREE.ShaderMaterial({
         vertexShader: CARD_VERTEX, fragmentShader: MOUND_FRAGMENT, transparent: true, depthWrite: false, fog: false,
-        uniforms: { uColour: { value: new THREE.Color(palette.mound[index]) }, uRim: { value: new THREE.Color(palette.rim) }, uSeed: { value: seed }, uSoft: { value: soft }, uSpiky: { value: spiky } },
+        uniforms: { uColour: { value: new THREE.Color(palette.mound[index]) }, uRim: { value: new THREE.Color(palette.rim) }, uSeed: { value: seed }, uSoft: { value: soft * blur }, uSpiky: { value: spiky } },
       }));
       mound.name = `wallpaper-fore-${index + 1}`; mound.position.copy(into(ahead, side, layout.eye.y - drop)); mound.rotation.y = yaw; mound.renderOrder = 20 - index;
       layers.fore.add(mound);

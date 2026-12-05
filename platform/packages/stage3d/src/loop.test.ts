@@ -81,19 +81,77 @@ describe('the shared render loop', () => {
       loop.dispose(); vi.unstubAllGlobals(); vi.restoreAllMocks();
     }
   });
-  it('a view under 28 fps for 2 s after its warm-up goes Lite by itself, once ("slow"), and the page stays Lite', () => {
+  it('a view under 28 fps for 3 s after its warm-up goes Lite by itself, once ("slow"), and the page stays Lite', () => {
     const screen = display();
     const quality = new StageQuality(); quality.tier = 'medium';
     const lost: string[] = [];
     const loop = createRenderLoop({ canvas: fakeCanvas(), renderer: fakeRenderer(), draw: () => {}, quality, deferProbe: true, onLost: reason => { lost.push(reason); } });
     loop.idle(() => {});
     // 50 ms of work per frame: about 15 fps.
-    screen.run(4000, 60, 50);
+    screen.run(5000, 60, 50);
     expect(lost).toEqual(['slow']);
     expect(quality.tier).toBe('lite');
     expect(quality.slowLite).toBe(true);
-    expect(screen.now()).toBeLessThan(4300);
+    expect(screen.now()).toBeLessThan(5300);
     loop.dispose();
+  });
+  // Director r5b (QA baa6987 note 2): a short stall on a fast device never hands the page to Lite.
+  const slowWatch = () => {
+    const screen = display();
+    const quality = new StageQuality(); quality.tier = 'medium';
+    const lost: string[] = []; let lostAt = -1;
+    const loop = createRenderLoop({ canvas: fakeCanvas(), renderer: fakeRenderer(), draw: () => {}, quality, deferProbe: true, onLost: reason => { lost.push(reason); lostAt = screen.now(); } });
+    loop.idle(() => {});
+    screen.run(2000, 60, 2);
+    return { screen, quality, lost, loop, lostAt: () => lostAt };
+  };
+  it('a dip under 28 fps shorter than the 3 s window stays Full; a dip that lasts the window goes Lite within 3 s', () => {
+    const { screen, quality, lost, loop, lostAt } = slowWatch();
+    screen.run(2000, 60, 50);
+    screen.run(3000, 60, 2);
+    expect(lost, '2 s at ~15 fps on a fast device').toEqual([]);
+    expect(quality.slowLite).toBe(false);
+    const from = screen.now();
+    screen.run(4000, 60, 50);
+    expect(lost).toEqual(['slow']);
+    expect(lostAt() - from, 'Lite within 3 s of going slow').toBeLessThanOrEqual(3000);
+    loop.dispose();
+  });
+  it('a device slow on every frame (each over 250 ms, CPU 20x) still goes Lite within 3 s', () => {
+    const { screen, lost, loop, lostAt } = slowWatch();
+    const from = screen.now();
+    screen.run(5000, 60, 300);
+    expect(lost).toEqual(['slow']);
+    expect(lostAt() - from).toBeLessThanOrEqual(3000);
+    loop.dispose();
+  });
+  it('single long frames (over 250 ms: a GC pause, a screenshot) are left out', () => {
+    const { screen, lost, loop } = slowWatch();
+    // A 600 ms frame every 0.7 s: the half-second count would read 2-3 fps all along if long frames counted.
+    for (let i = 0; i < 8; i++) { screen.run(700, 60, 2); screen.run(1, 60, 600); }
+    screen.run(2000, 60, 2);
+    expect(lost).toEqual([]);
+    loop.dispose();
+  });
+  it('a hidden tab is not measured, and coming back starts the warm-up again', () => {
+    const { screen, lost, loop } = slowWatch();
+    const listeners: Record<string, () => void> = {};
+    // The loop listens on document; the bare test runtime has none, so this test builds its own.
+    loop.dispose();
+    let hidden = false;
+    vi.stubGlobal('document', { get hidden() { return hidden; }, addEventListener: (name: string, run: () => void) => { listeners[name] = run; }, removeEventListener() {} });
+    const quality = new StageQuality(); quality.tier = 'medium';
+    const back = createRenderLoop({ canvas: fakeCanvas(), renderer: fakeRenderer(), draw: () => {}, quality, deferProbe: true, onLost: reason => { lost.push(reason); } });
+    back.idle(() => {});
+    screen.run(2000, 60, 2);
+    hidden = true; listeners.visibilitychange!();
+    screen.run(10000, 60, 2);
+    hidden = false; listeners.visibilitychange!();
+    // Just back: the first frames are slow (the browser catches up), under the warm-up and a short dip.
+    screen.run(1500, 60, 50);
+    screen.run(3000, 60, 2);
+    expect(lost).toEqual([]);
+    back.dispose();
   });
   it('a fast view never goes Lite', () => {
     const screen = display();

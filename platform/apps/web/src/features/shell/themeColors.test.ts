@@ -160,10 +160,11 @@ describe('the focus ring in the theme’s primary', () => {
       'apps/web/src/features/student/harbor/harbor-lobby.css: .harbor-jump:focus-visible → var(--focus-width) var(--color-focus)',
       'apps/web/src/features/student/harbor/harbor-lobby.css: .harbor-talk:focus-visible → var(--focus-width) var(--color-primary)',
       // HARBOR-10558 Lobby sea: a focused island rings its name in the harbour gold (the island art itself has no ring);
-      // the camp story's Talk sits on the light card and keeps the house focus ring.
+      // the camp story's Talk sits on the light card and keeps the house focus ring. r5: the Mars and HKICO wallpapers'
+      // Talk buttons share that rule (same ring, one selector list).
       'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-sea[data-view="map"] .harbor-island:focus-visible .harbor-island-name → var(--focus-width) var(--harbor-gold)',
       'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-sea[data-view="map"] .harbor-island:focus-visible → none',
-      'apps/web/src/features/student/harbor/harbor-story.css: .harbor [data-story="lanterns"] .harbor-talk:focus-visible → var(--focus-width) var(--color-focus)',
+      'apps/web/src/features/student/harbor/harbor-story.css: .harbor :is([data-story="lanterns"], [data-wallpaper="mars"], [data-wallpaper="hkico"]) .harbor-talk:focus-visible → var(--focus-width) var(--color-focus)',
     ].sort());
   });
   // The colours of every background gradient, from every sheet. A light rule's colours count in dark mode too, unless a
