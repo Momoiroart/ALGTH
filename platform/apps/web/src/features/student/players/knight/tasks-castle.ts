@@ -3,7 +3,7 @@
 import type { Tap, Task } from './rules';
 import { type FrostProgramItem, unrollProgram } from './tasks-frost';
 
-export const CASTLE_VERSION = 'ck-l7-2026-11-v2';
+export const CASTLE_VERSION = 'ck-l7-2026-11-v1'; // = lessons.content_version (20261124120000); v2 was never in a migration (Engineer 13:24).
 
 export interface CastleTask extends Task {
   idea: { en: string; th: string };

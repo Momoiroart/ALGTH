@@ -828,6 +828,8 @@ function CodingKnightPlayer(props: PlayerProps) {
   const isPlan = ['ck-l4', 'ck-l5', 'ck-l6', 'ck-l7', 'ck-l8'].includes(props.slug);
   return isPlan ? <PlanPlayer key={props.slug} {...props} /> : <GridPlayer key={props.slug} {...props} />;
 }
+/** Each grid lesson's content version as the player sends it (record_lesson_run must match lessons.content_version). */
+export const gridLessonVersions: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(LESSONS).map(([slug, config]) => [slug, config.version]));
 export const player: PlayerModule = {
   find: (slug) => {
     const ws = worksheetLessons[slug as keyof typeof worksheetLessons];
