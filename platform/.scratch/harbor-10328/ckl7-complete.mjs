@@ -9,7 +9,8 @@ const base = process.env.BASE ?? 'http://127.0.0.1:5176';
 const out = process.env.OUT ?? 'D:/ALGTH-Work/runs/Relief/harbor-10328-go/evidence/ckl7';
 await mkdir(out, { recursive: true });
 const LESSON = 'f1900000-0000-4000-8000-000000000107';
-const CLASS = 'c1000000-0000-4000-8000-000000000002';
+const CLASS = process.env.CLASS ?? 'c1000000-0000-4000-8000-000000000002';
+const LEARNER = process.env.LEARNER ?? 'demo.student.ready';
 // The 12 programs of tasks-castle.ts, unrolled (= each task's `solution`).
 const programs = [
   [[6, 'right']], [[8, 'right']], [[8, 'left']],
@@ -41,7 +42,7 @@ const result = { base, lesson: LESSON, class: CLASS, tasks: [] };
 try {
   await page.goto(`${base}/login`); await page.waitForTimeout(600);
   await page.getByRole('button', { name: 'Student' }).first().click().catch(() => {});
-  await page.locator('input[autocomplete=username], input[name=username]').first().fill('demo.student.ready');
+  await page.locator('input[autocomplete=username], input[name=username]').first().fill(LEARNER);
   await page.locator('input[type=password]').first().fill('LocalDemo!2026');
   await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.waitForURL(/\/learn/);
@@ -67,13 +68,16 @@ try {
     await next.waitFor({ timeout: 30000 });
     // The win card shows one step-timer (360 ms) before play() commits the win; pressing Next inside that window lets
     // the pending timer put the old task's won state back (found 5 Dec run 1). Wait until the queue has been emptied.
-    await page.waitForFunction(() => /^0 queued/.test(document.querySelector('.ck-meters li')?.textContent?.trim() ?? ''), null, { timeout: 10000 });
-    await page.waitForTimeout(500);
+    // FAST=1 presses Next step at once (checks the 24eceb68 fix: a quick tap no longer carries the old win over).
+    if (!process.env.FAST) {
+      await page.waitForFunction(() => /^0 queued/.test(document.querySelector('.ck-meters li')?.textContent?.trim() ?? ''), null, { timeout: 10000 });
+      await page.waitForTimeout(500);
+    }
     const line = (await page.locator('.ck-card').textContent())?.replace(/\s+/g, ' ').slice(0, 160);
     result.tasks.push({ task: i + 1, chip, taps, queued, won: true });
     note(`task ${i + 1} (${chip}) queued "${queued}" taps ${taps}: won`);
     if (i === 0 || i === 6 || i === programs.length - 1) await page.screenshot({ path: `${out}/task-${String(i + 1).padStart(2, '0')}-won.png` });
-    if (i < programs.length - 1) { await next.click(); await page.waitForTimeout(400); }
+    if (i < programs.length - 1) { await next.click(); await page.waitForTimeout(process.env.FAST ? 50 : 400); }
     else {
       await page.screenshot({ path: `${out}/12-finish-ready.png` });
       await next.click();

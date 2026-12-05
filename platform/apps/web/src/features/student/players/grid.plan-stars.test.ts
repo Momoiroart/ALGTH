@@ -152,23 +152,31 @@ it.each([false, true])('requires Torch before the finale flag opens (torch: %s)'
   } finally { await act(async () => root.unmount()); }
 });
 
-// HARBOR-10328 ck-l7 proof (5 Dec): Next step showed as soon as the knight reached the flag, while the run's last
-// step timer was still pending; pressing it in that gap let the old win land on the new task (win card stuck, Play off).
-it('Next step pressed before the last step timer fires opens a clean next task', async () => {
+// HARBOR-10328 ck-l7 proof (5 Dec): Next step showed as soon as the knight reached the flag, while the run's last step
+// (which commits the win) was still pending. Tapping it then must neither carry the old win over nor lose this task's win.
+it('Next step waits for the win to be saved: a quick tap does nothing, and the task is recorded', async () => {
   vi.useFakeTimers();
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   const host = document.createElement('div');
   document.body.append(host);
   const root = createRoot(host);
+  const onProgress = vi.fn();
   try {
-    await act(async () => root.render(createElement(player.Player, { slug: 'ck-l4', locale: 'en', initialCode: '', note: '', onProgress: vi.fn() } as never)));
+    await act(async () => root.render(createElement(player.Player, { slug: 'ck-l4', locale: 'en', initialCode: '', note: '', onProgress } as never)));
     for (let i = 0; i < 3; i++) await act(async () => host.querySelector<HTMLButtonElement>('.kit-move-key[data-key="right"]')!.click());
     await act(async () => host.querySelector<HTMLButtonElement>('.kit-program-play')!.click());
-    // Walk until the win card appears, then press Next step at once (the final 360 ms tick is still pending).
-    for (let i = 0; i < 10 && !host.querySelector('.ck-after [data-main]'); i++) await act(async () => { vi.advanceTimersByTime(360); });
-    const next = host.querySelector<HTMLButtonElement>('.ck-after [data-main]');
-    expect(next).not.toBeNull();
-    await act(async () => next!.click());
+    // Step time in 10 ms slices so we stop the moment the win card shows (the commit step is then still pending).
+    for (let i = 0; i < 400 && !host.querySelector('.ck-after [data-main]'); i++) await act(async () => { vi.advanceTimersByTime(10); });
+    const next = () => host.querySelector<HTMLButtonElement>('.ck-after [data-main]');
+    const winsSaved = () => onProgress.mock.calls.filter(call => (JSON.parse(call[0].code) as { complete: string[] }).complete.length > 0).length;
+    expect(winsSaved()).toBe(0);
+    // A quick tap now must not move on (and so must not drop the pending win).
+    await act(async () => next()!.click());
+    await act(async () => { vi.advanceTimersByTime(2000); });
+    const saved = JSON.parse(onProgress.mock.calls.at(-1)![0].code) as { complete: string[] };
+    expect(saved.complete).toHaveLength(1);
+    expect(next()!.disabled).toBe(false);
+    await act(async () => next()!.click());
     await act(async () => { vi.advanceTimersByTime(2000); });
     expect(host.querySelector('.ck-after')).toBeNull();
     expect(host.querySelector<HTMLButtonElement>('.kit-move-key[data-key="right"]')!.disabled).toBe(false);

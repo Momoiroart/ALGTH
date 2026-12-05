@@ -785,7 +785,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const winCard = state.won || readyToFinish ? <div className="ck-after" role="group" aria-label={readyToFinish ? t.finish : t.nextTask}>
     {state.won && <WinCelebration stars={starsFor(state.taps, task.fewest)} locale={locale} />}
     {clever && <p className="ck-clever" role="status">{locale === 'th' ? 'ลูปกระชับเยี่ยม!' : 'Clever loop!'}</p>}
-    {!last && <button type="button" className="ck-btn ck-btn-big" data-main="" ref={mainAfter} onClick={() => { clearTimeout(playTimer.current); setPlaying(false); const nextIndex = index + 1; const next = tasks[nextIndex]; setIndex(nextIndex); setState(startState(readBoard(next))); setBlocks([]); setFailed(-1); setActive(-1); setLine(startLine); setClip('idle'); }}>{t.nextTask}</button>}
+    {!last && <button type="button" className="ck-btn ck-btn-big" data-main="" ref={mainAfter} disabled={playing} onClick={() => { if (playing) return; const nextIndex = index + 1; const next = tasks[nextIndex]; setIndex(nextIndex); setState(startState(readBoard(next))); setBlocks([]); setFailed(-1); setActive(-1); setLine(startLine); setClip('idle'); }}>{t.nextTask}</button>}
     {last && saving !== 'done' && <button type="button" className="ck-btn ck-btn-big" data-main="" ref={mainAfter} disabled={saving === 'busy'} onClick={() => void finish()}>{saving === 'busy' ? t.say.saving : t.finish}</button>}
     {last && saving === 'failed' && <p role="status">{t.say.saveFailed}</p>}
     <button type="button" className="ck-btn" disabled={saving === 'busy'} onClick={resetStage}>{t.replay}</button>
