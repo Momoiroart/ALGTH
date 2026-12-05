@@ -102,21 +102,19 @@ describe('Harbor Lobby choosing a course', () => {
     expect(card().querySelector('.harbor-course-line')?.textContent).toContain('Mars Base');
   });
 
-  it('the talk button walks the story card from place to problem to result', () => {
+  // Owner #11127: the Coding Knight card is the Overlook; Talk names the next of the eight worlds.
+  it('the talk button has Kit point to the next world', () => {
     const t = show();
     act(() => island('coding-knight').click());
     const talk = card().querySelector<HTMLButtonElement>('.harbor-talk')!;
     expect(talk.getAttribute('aria-label')).toBe(t.harborTalk('Kit'));
-    expect(card().dataset.beat).toBe('place');
-    // Self-score: the first beat names the place; it never repeats the page subtitle.
-    expect(card().querySelector('.harbor-guide')?.textContent).toBe(t.harborPlace('coding-knight'));
+    expect(card().dataset.wallpaper).toBe('ck-overlook');
+    // Self-score: the first line sets the scene; it never repeats the page subtitle.
+    expect(card().querySelector('.harbor-guide')?.textContent).toBe(t.harborOverlookLine);
     expect(card().querySelector('.harbor-guide')?.textContent).not.toBe(t.harborSubtitle);
     act(() => talk.click());
-    expect(card().dataset.beat).toBe('problem');
-    expect(card().querySelector('.harbor-guide')?.textContent).toBe(t.harborProblem('coding-knight'));
-    act(() => talk.click());
-    expect(card().dataset.beat).toBe('result');
-    expect(card().querySelector('.harbor-guide')?.textContent).toBe(t.harborResult('coding-knight'));
+    expect(card().querySelector('.harbor-guide')?.textContent).toMatch(/^"Next stop: /);
+    expect(card().querySelector('.harbor-dispatch-art')?.getAttribute('data-talk')).toMatch(/^[1-7]$/);
   });
 });
 
@@ -247,13 +245,14 @@ describe('Harbor Lobby across the phone breakpoint', () => {
     show();
     const talk = card().querySelector<HTMLButtonElement>('.harbor-talk')!;
     talk.focus(); act(() => talk.click());
-    expect(card().dataset.beat).toBe('problem');
+    const said = card().querySelector('.harbor-guide')?.textContent;
+    expect(said).toMatch(/^"Next stop: /);
     act(() => { phone = true; listeners.forEach(run => run()); });
     expect(document.activeElement).toBe(talk);
-    expect(card().dataset.beat).toBe('problem');
+    expect(card().querySelector('.harbor-guide')?.textContent).toBe(said);
     act(() => { phone = false; listeners.forEach(run => run()); });
     expect(document.activeElement).toBe(talk);
-    expect(card().dataset.beat).toBe('problem');
+    expect(card().querySelector('.harbor-guide')?.textContent).toBe(said);
   });
 });
 

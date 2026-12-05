@@ -155,6 +155,12 @@ export const studentEn = {
     : 'Finish the lesson to open the next stop.',
   // HARBOR-10328 lantern pilot (ck-l1): Talk lights the camp lanterns one at a time (plan #10321 §6, pack 10340).
   harborCampPrompt: 'Help Kit light the path, one lantern at a time.',
+  // Owner #11127 (concept A "The Overlook"): Kit looks out over the eight worlds; Talk points to the next one.
+  harborOverlookLine: 'Kit looks out over the valley. Eight worlds wait on the trail ahead.',
+  harborOverlookWorld: (world: number): string => [
+    'the camp', 'Meadow Pond', 'Spider Cave', 'Autumn Bridge', 'the Volcano', 'Frost Peaks', 'the Castle', 'the Dragon Tower',
+  ][world] ?? 'the Dragon Tower',
+  harborOverlookTalk: (place: string) => `"Next stop: ${place}!" Kit points the way.`,
   harborCampLit: (lit: number, total: number) => `Lantern ${lit} of ${total} is lit.`,
   harborCampReady: 'Route lit',
   harborLanternIntro: 'Follow the lanterns one by one.',

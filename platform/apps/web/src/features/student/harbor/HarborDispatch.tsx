@@ -4,6 +4,8 @@
 import { useEffect, useRef, useState } from 'react';
 import type { BannerBeat, BannerScene, BannerState } from './bannerScene';
 import type { CourseWallpaper, CourseWallpaperKey } from './courseWallpaper';
+import type { CkOverlook } from './ckOverlook';
+import { ckNextWorld } from './ckWorlds';
 import { ArrowRight, Compass, Lock } from 'lucide-react';
 import type { StudentCopy } from '../../../i18n/student.en';
 import { RevisedFriendArt as FriendArt } from '../../auth/journey/RevisedFriendArt';
@@ -70,12 +72,31 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
   // HARBOR-10328 (plan #10321 §6 CK-02..CK-05): only the exact lesson + version gets its layered scene; Talk then lights
   // its lanterns one per press instead of the place → problem → result beats. Lite, reduced motion or a failed scene
   // show the same end: every lantern lit, the route words and the lit picture.
-  const story = lessonScene(next);
+  // Owner #11127 (concept A "The Overlook"): in the Lobby the Coding Knight card is Kit on the cliff over the eight
+  // worlds in every state; Talk points to the next world. The lantern story stays on the course map's own card.
+  const overlook = lobbyStory && course.slug === 'coding-knight';
+  const story = overlook ? undefined : lessonScene(next);
   const revised = lobbyStory && !!story;
-  // Director #10786 item 3: the Lobby's Coding Knight banner is the same wallpaper in every state (no open lesson, every
-  // lesson locked or done): the camp at dusk with its lanterns dark. Only a lesson with its scene lights them on Talk.
-  const wallpaper = lobbyStory && course.slug === 'coding-knight';
-  const camp = scene && course.slug === 'coding-knight' && !(wallpaper && still);
+  const wallpaper = false;
+  const camp = scene && course.slug === 'coding-knight' && !overlook;
+  const overlookScene = overlook && scene && !still;
+  const overlookStill = overlook ? courseStills['./assets/course-ck-overlook-wide.webp'] : undefined;
+  const overlookMobile = overlook ? courseStills['./assets/course-ck-overlook-mobile.webp'] : undefined;
+  const overlookTalked = useRef(false);
+  const overlookPaper = useRef<CkOverlook | null>(null);
+  const [overlookState, setOverlookState] = useState<BannerState>('loading');
+  const nextWorld = overlook ? ckNextWorld(next, modules, course.id, !next && counts.total > 0 && counts.completed === counts.total) : 0;
+  const nextWorldNow = useRef(nextWorld); nextWorldNow.current = nextWorld;
+  useEffect(() => {
+    if (!overlookScene) return;
+    let cancelled = false; setOverlookState('loading');
+    void import('./ckOverlook').then(({ mountCkOverlook }) => {
+      if (cancelled || !bannerHost.current) return;
+      overlookPaper.current = mountCkOverlook(bannerHost.current, { still: false }, { onState: next => { if (!cancelled) setOverlookState(next); } });
+      if (overlookTalked.current) overlookPaper.current.talk(nextWorldNow.current);
+    }).catch(() => { if (!cancelled) setOverlookState('fallback'); });
+    return () => { cancelled = true; overlookPaper.current?.dispose(); overlookPaper.current = null; };
+  }, [overlookScene]);
   // Director r5: Mars (A Basecamp) and HKICO (exam island) get the same living wallpaper in the Lobby; Lite, reduced
   // motion and a failed scene show the still pictures rendered from it.
   const courseKey: CourseWallpaperKey | undefined = !lobbyStory ? undefined
@@ -144,7 +165,7 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
   const coverRef = useRef<HTMLImageElement>(null);
   const [coverLoaded, setCoverLoaded] = useState(false);
   useEffect(() => { if (coverRef.current?.complete && coverRef.current.naturalWidth > 0) setCoverLoaded(true); }, []);
-  const standIn = !!placeholder && !coverLoaded && !(camp && bannerState === 'ready') && !(courseScene && courseState === 'ready');
+  const standIn = !!placeholder && !coverLoaded && !(camp && bannerState === 'ready') && !(courseScene && courseState === 'ready') && !(overlookScene && overlookState === 'ready');
   const onCover = { ref: coverRef, onLoad: () => setCoverLoaded(true) };
   useEffect(() => {
     if (!revised || !staticStory || routeLit) return;
@@ -152,16 +173,20 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
     const nextFrame = new Image();
     nextFrame.src = campFrames[`./assets/camp-${size}-${posterStep + 1}.webp`]!;
   }, [revised, staticStory, routeLit, posterStep]);
-  const line = noneOpen ? t.harborNoneOpenLine : story
+  const [overlookSaid, setOverlookSaid] = useState(false);
+  const line = overlook ? (overlookSaid ? t.harborOverlookTalk(t.harborOverlookWorld(nextWorld)) : noneOpen ? t.harborNoneOpenLine : t.harborOverlookLine)
+    : noneOpen ? t.harborNoneOpenLine : story
     ? routeLit ? t.harborLanternRoute(story.lanternSteps)
       : lit > 0 ? (revised ? t.harborCampLit : t.harborLanternStep)(lit, story.lanternSteps)
       : revised ? t.harborCampPrompt : t.harborPlace(course.slug)
     : beat === 1 ? t.harborProblem(course.slug) : beat === 2 ? t.harborResult(course.slug) : t.harborPlace(course.slug);
-  const talkStep = story
+  const talkStep = overlook
+    ? () => { overlookTalked.current = true; setOverlookSaid(true); overlookPaper.current?.talk(nextWorldNow.current); }
+    : story
     ? () => setPressed(current => Math.min(current + 1, story.lanternSteps))
     : () => setBeat(current => Math.min(current + 1, 2));
   // Director r5: Talk to Rover / the HKICO guide sits in the same dialogue row as Talk to Kit.
-  const dialogue = revised || !!(courseKey && courseStill);
+  const dialogue = revised || overlook || !!(courseKey && courseStill);
   const dialogueComplete = revised && routeLit;
   const talkLabel = dialogueComplete ? t.harborCampReady : t.harborTalk(guide.name[locale]);
   const talk = (
@@ -171,12 +196,15 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
       <span aria-hidden="true">{talkLabel}</span>
     </button>
   );
-  return <section className="harbor-dispatch" data-story={revised ? 'lanterns' : undefined} data-wallpaper={wallpaper ? true : courseKey && courseStill ? courseKey : undefined} id={id} aria-labelledby={`${id}-title`} data-beat={story ? (routeLit ? 'result' : 'problem') : BEATS[beat]}
+  return <section className="harbor-dispatch" data-story={revised ? 'lanterns' : undefined} data-wallpaper={overlook ? 'ck-overlook' : wallpaper ? true : courseKey && courseStill ? courseKey : undefined} id={id} aria-labelledby={`${id}-title`} data-beat={story ? (routeLit ? 'result' : 'problem') : BEATS[beat]}
     data-course={course.slug} data-lanterns={story ? lit : undefined}>
-    <div className="harbor-dispatch-art" aria-hidden="true" data-cover={render && !courseStill ? 'render' : 'scene'} data-scene={camp ? bannerState : courseScene ? courseState : undefined}>
+    <div className="harbor-dispatch-art" aria-hidden="true" data-cover={render && !courseStill ? 'render' : 'scene'} data-scene={camp ? bannerState : courseScene ? courseState : overlookScene ? overlookState : undefined} data-talk={overlook && overlookSaid ? String(nextWorld) : undefined}>
       {standIn && <img className="harbor-cover-standin" src={placeholder} alt="" width={240} height={180} draggable={false}/>}
-      {(camp || courseScene) && <div className="harbor-banner-scene" ref={bannerHost}/>}
-      {revised || wallpaper ? <picture>
+      {(camp || courseScene || overlookScene) && <div className="harbor-banner-scene" ref={bannerHost}/>}
+      {overlook && overlookStill ? <picture>
+        <source media="(max-width: 720px)" srcSet={overlookMobile}/>
+        <img className="harbor-cover" src={overlookStill} alt="" width={860} height={400} draggable={false} {...onCover}/>
+      </picture> : revised || wallpaper ? <picture>
         <source media="(max-width: 720px)" srcSet={campFrames[`./assets/camp-mobile-${posterStep}.webp`]}/>
         <img className="harbor-cover" src={campFrames[`./assets/camp-wide-${posterStep}.webp`]} alt=""
           width={860} height={400} draggable={false} {...onCover}/>
@@ -190,7 +218,7 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
       {!revised && staticStory && story && <span className="harbor-lit-route">
         {Array.from({ length: story.lanternSteps }, (_, index) => <img key={index} className="harbor-lit-lantern" src={lanternLit} alt="" width={96} height={96} draggable={false}/>)}
       </span>}
-      {prop && !staticStory && !revised && !wallpaper && <img className="harbor-prop" src={prop} alt="" width={160} height={160} draggable={false}/>}
+      {prop && !overlook && !staticStory && !revised && !wallpaper && <img className="harbor-prop" src={prop} alt="" width={160} height={160} draggable={false}/>}
     </div>
     {!dialogue && talk}
     <div className="harbor-dispatch-body">

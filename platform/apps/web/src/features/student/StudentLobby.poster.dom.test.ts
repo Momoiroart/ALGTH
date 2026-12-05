@@ -57,6 +57,8 @@ it.each([
   expect(host.querySelector('a.harbor-start')?.getAttribute('href')).toBe('/learn/lesson/next-lesson?class=test-class&course=course&unit=module');
   if (course === 'coding-knight') {
     expect(host.querySelector('.harbor-dispatch')?.hasAttribute('data-wallpaper')).toBe(true);
-    expect(host.querySelector('.harbor-dispatch .harbor-cover')?.getAttribute('src')).toMatch(/camp-wide-0[^/]*\.webp$/);
+    // Owner #11127: the Lobby's Coding Knight still is the Overlook (Kit on the cliff over the eight worlds).
+    expect(host.querySelector('.harbor-dispatch')?.getAttribute('data-wallpaper')).toBe('ck-overlook');
+    expect(host.querySelector('.harbor-dispatch .harbor-cover')?.getAttribute('src')).toMatch(/course-ck-overlook-wide[^/]*\.webp$/);
   }
 });

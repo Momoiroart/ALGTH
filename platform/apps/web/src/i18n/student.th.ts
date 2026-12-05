@@ -150,6 +150,11 @@ export const studentTh: StudentCopy = {
     : slug === 'luau' ? 'แก้โค้ดให้ถูก แล้วสะพานจะต่อเข้าที่พอดี'
     : 'เรียนบทนี้จบ แล้วจุดหมายต่อไปจะเปิด',
   harborCampPrompt: 'ช่วยคิตจุดตะเกียงทีละดวงให้ทางสว่าง',
+  harborOverlookLine: 'คิตมองลงไปที่หุบเขา มีอีกแปดโลกรออยู่ตามทาง',
+  harborOverlookWorld: (world: number) => [
+    'แคมป์', 'บึงทุ่งหญ้า', 'ถ้ำแมงมุม', 'สะพานใบไม้แดง', 'ภูเขาไฟ', 'ยอดเขาหิมะ', 'ปราสาท', 'หอมังกร',
+  ][world] ?? 'หอมังกร',
+  harborOverlookTalk: (place: string) => `"ต่อไปไป${place}กัน!" คิตชี้ทางให้`,
   harborCampLit: (lit: number, total: number) => `ตะเกียงติดแล้ว ${lit} จาก ${total} ดวง`,
   harborCampReady: 'ทางสว่างแล้ว',
   harborLanternIntro: 'มองตามแสงตะเกียงทีละดวง',

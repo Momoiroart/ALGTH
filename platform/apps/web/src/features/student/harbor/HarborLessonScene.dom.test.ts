@@ -124,7 +124,7 @@ describe('switching islands (Director #10620)', () => {
   });
 
   it('hides the island picture once the 3D camp is ready', async () => {
-    await show({ lobbyStory: true, placeholder: '/island.webp' });
+    await show({ placeholder: '/island.webp' });
     expect(standIn()).not.toBeNull();
     await act(async () => banner.cb!.onState('ready'));
     expect(standIn()).toBeNull();
@@ -137,23 +137,19 @@ describe('switching islands (Director #10620)', () => {
 });
 
 describe('Coding Knight lantern pilot (Lite, no WebGL, reduced motion)', () => {
-  it.each([{ scene: false }, { scene: true, still: true }])('the Lobby keeps the same interactive story in %o', async options => {
+  // Owner #11127: in the Lobby the Coding Knight card is the Overlook (HarborOverlook.dom.test); the lantern story with
+  // its four lit stills is the course map card's own.
+  it.each([{ scene: false }, { scene: true, still: true }])('the Lobby shows the Overlook still, not the lanterns, in %o', async options => {
     await show({ ...options, lobbyStory: true, locale: 'th' });
     const card = host.querySelector<HTMLElement>('.harbor-dispatch')!;
-    expect(card.dataset.story).toBe('lanterns');
-    expect(card.dataset.lanterns).toBe('0');
-    expect(cover().getAttribute('src')).toContain('camp-wide-0');
-    expect(talk().closest('.harbor-dispatch-art')).toBeNull();
+    expect(card.dataset.story).toBeUndefined();
+    expect(card.dataset.wallpaper).toBe('ck-overlook');
+    expect(cover().getAttribute('src')).toContain('course-ck-overlook-wide');
     expect(banner.mounts).toHaveLength(0);
     const href = start().getAttribute('href');
     talk().focus();
-    for (let count = 1; count <= 4; count++) {
-      await act(async () => talk().click());
-      expect(card.dataset.lanterns).toBe(String(count));
-      expect(cover().getAttribute('src')).toContain(`camp-wide-${count}`);
-    }
-    expect(guide().textContent).toBe(studentTh.harborLanternRoute(4));
-    expect(talk().getAttribute('aria-disabled')).toBe('true');
+    await act(async () => talk().click());
+    expect(guide().textContent).toBe(studentTh.harborOverlookTalk(studentTh.harborOverlookWorld(1)));
     expect(document.activeElement).toBe(talk());
     expect(start().getAttribute('href')).toBe(href);
   });
