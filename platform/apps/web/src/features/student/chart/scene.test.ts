@@ -141,7 +141,7 @@ it('times out a pending asset load at 20 seconds without resurrecting the scene'
   expect(mocks.fail).toHaveBeenCalledTimes(1); expect(mocks.options).toBeNull(); expect(mocks.modelsDispose).toHaveBeenCalledTimes(1); expect(vi.getTimerCount()).toBe(0);
 });
 it('falls back on context loss and cancels all owned resources', async () => {
-  const scene = mountChart(host, 'tumtum', initial, mocks.ready, mocks.fail); await load(); mocks.options!.onLost!();
+  const scene = mountChart(host, 'tumtum', initial, mocks.ready, mocks.fail); await load(); mocks.options!.onLost!('probe');
   expect(mocks.fail).toHaveBeenCalledTimes(1); expect(mocks.dispose).toHaveBeenCalledTimes(1); scene.dispose(); expect(mocks.modelsDispose).toHaveBeenCalledTimes(1);
 });
 it('runs genuine unlock/completion beats once, under 900 ms, and stops a paused beat', async () => {

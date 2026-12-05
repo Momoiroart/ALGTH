@@ -132,6 +132,22 @@ function ink(host: Element, token: string) {
   return value;
 }
 
+/**
+ * A locked island's material (QA c93f413 item 1): opaque, desaturated toward cool grey and a third darker, so the island
+ * reads clearly as "not open yet" and never lets the sea show through. The Lite picture shows the same faded island.
+ */
+const LOCKED_TINT = new THREE.Color('#7d8ba3');
+export function fadeLocked(material: THREE.Material) {
+  const paint = material as THREE.Material & { color?: THREE.Color; emissiveIntensity?: number };
+  if (paint.color instanceof THREE.Color) {
+    const hsl = { h: 0, s: 0, l: 0 }; paint.color.getHSL(hsl);
+    paint.color.setHSL(hsl.h, hsl.s * .35, hsl.l * .72).lerp(LOCKED_TINT, .25);
+  }
+  if (typeof paint.emissiveIntensity === 'number') paint.emissiveIntensity *= .3;
+  // Only the fade's own transparency is removed: a part that was see-through in the model (glass) stays as it was.
+  return material;
+}
+
 /** The model that stands for each course island, and which loader owns it. */
 const JOURNEY: Partial<Record<HarborModel, ModelName>> = { garden: 'garden', train: 'train' };
 // HARBOR-10328 CK-01: the Lobby sea's Coding Knight island is the new lantern headland (A1 v2); the chart keeps knight.glb.
@@ -618,14 +634,15 @@ export function mountHarbor(host: HTMLElement, init: { courses: HarborCourse[]; 
       layout.islands.forEach(spot => {
         const base = prepared.get(spot.model)!, holder = holders.get(spot.id)!;
         const island = base.parent ? base.clone(true) : base; holder.add(island);
-        // HSR-style hierarchy (Owner #10624): an island whose every lesson is locked stands faded and cool.
+        // HSR-style hierarchy (Owner #10624): an island whose every lesson is locked stands faded and cool. QA c93f413
+        // item 1 (the island vanished): the fade always assigned an ARRAY of materials, and three.js draws a mesh with a
+        // material array only through its geometry groups, which these models do not have, so nothing was drawn. A
+        // single material stays single now; the fade is also opaque (greyer and darker, never see-through).
         if (lockedIds.has(spot.id)) island.traverse(node => {
           if (!(node instanceof THREE.Mesh)) return;
-          node.material = (Array.isArray(node.material) ? node.material : [node.material]).map(material => {
-            const faded = material.clone(); owned.push(faded);
-            if ('color' in faded && faded.color instanceof THREE.Color) faded.color.lerp(new THREE.Color(C.deep), 0.45);
-            faded.transparent = true; faded.opacity = 0.62; return faded;
-          }) as unknown as THREE.Material;
+          const fade = (material: THREE.Material) => { const faded = material.clone(); owned.push(faded); return fadeLocked(faded); };
+          node.material = Array.isArray(node.material) ? node.material.map(fade) : fade(node.material);
+          node.userData.lockedFade = true;
         });
         // The Lobby's close-up life of each island (hidden until the camera flies in).
         if (init.lobby) {

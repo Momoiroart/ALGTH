@@ -5,7 +5,7 @@ import { fileURLToPath } from 'node:url';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as THREE from 'three';
 import type { RenderLoopOptions, Tier } from '@algorithmics/stage3d';
-import { HARBOR_SAIL_MS, HARBOR_TIMEOUT_MS, mountHarbor, type HarborAnchor, type HarborSceneState } from './harborScene';
+import { HARBOR_SAIL_MS, HARBOR_TIMEOUT_MS, fadeLocked, mountHarbor, type HarborAnchor, type HarborSceneState } from './harborScene';
 
 // jsdom replaces the global URL, so resolve the token file through node:path.
 const tokenCss = readFileSync(resolve(dirname(fileURLToPath(import.meta.url)), '../../../../../../packages/ui/src/tokens.css'), 'utf8');
@@ -122,7 +122,7 @@ describe('mountHarbor fallback', () => {
 
   it('falls back when the render loop loses its context or measures Lite', async () => {
     const { states } = mount(); await flush();
-    mocks.options!.onLost!();
+    mocks.options!.onLost!('slow');
     expect(states).toEqual(['loading', 'fallback']); expect(host.querySelector('canvas')).toBeNull();
     expect(mocks.loopDispose).toHaveBeenCalledTimes(1); expect(mocks.worldDispose).toHaveBeenCalledTimes(1);
   });
@@ -489,7 +489,7 @@ describe('mountHarbor Lobby (Owner #10624)', () => {
     }
   });
 
-  it('fades an island whose every lesson is locked', async () => {
+  it('fades an island whose every lesson is locked: opaque (never see-through), greyer and darker', async () => {
     const { scene, drawn } = await lobby();
     const [map] = drawn();
     // The island model itself (not its close-up life layer).
@@ -497,9 +497,29 @@ describe('mountHarbor Lobby (Owner #10624)', () => {
     const materials = (name: string) => { const list: THREE.Material[] = []; model(name).traverse(node => { if (node instanceof THREE.Mesh) list.push(...([] as THREE.Material[]).concat(node.material)); }); return list; };
     const faded = materials('harbor-island-oasis');
     expect(faded.length).toBeGreaterThan(0);
-    expect(faded.every(material => material.transparent && material.opacity < 1)).toBe(true);
-    expect(materials('harbor-island-knight').some(material => material.opacity === 1)).toBe(true);
+    // QA c93f413 item 1: a transparent fade made the island vanish into the sea.
+    expect(faded.every(material => !material.transparent && material.opacity === 1)).toBe(true);
+    let marked = 0; model('harbor-island-oasis').traverse(node => { if (node instanceof THREE.Mesh && node.userData.lockedFade) marked++; });
+    expect(marked).toBeGreaterThan(0);
+    // The island vanished because a single material became an array (drawn only through geometry groups, which these
+    // models lack): a mesh with one material keeps one.
+    model('harbor-island-oasis').traverse(node => {
+      if (node instanceof THREE.Mesh && node.geometry.groups.length === 0) expect(Array.isArray(node.material)).toBe(false);
+    });
+    // An open island keeps its own look (Owner-approved).
+    let openMarked = 0; model('harbor-island-knight').traverse(node => { if (node.userData.lockedFade) openMarked++; });
+    expect(openMarked).toBe(0);
     scene.dispose();
+  });
+
+  it('fadeLocked keeps the material opaque and pulls its colour darker and greyer', () => {
+    const paint = new THREE.MeshStandardMaterial({ color: '#d9a14a', emissive: '#ff8800', emissiveIntensity: 1 });
+    const before = paint.color.clone(); const hsl0 = { h: 0, s: 0, l: 0 }; before.getHSL(hsl0);
+    fadeLocked(paint);
+    const hsl = { h: 0, s: 0, l: 0 }; paint.color.getHSL(hsl);
+    expect(paint.transparent).toBe(false); expect(paint.opacity).toBe(1);
+    expect(hsl.s).toBeLessThan(hsl0.s * .6); expect(hsl.l).toBeLessThan(hsl0.l);
+    expect(paint.emissiveIntensity).toBeLessThan(.5);
   });
 
   it('reduced motion: the zoom snaps and nothing moves on its own', async () => {

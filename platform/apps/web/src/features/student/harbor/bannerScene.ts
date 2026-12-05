@@ -318,6 +318,8 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
     teardown();
     setState('fallback');
   };
+  /** A device too slow for the living banner: the same still picture as Lite (the card keeps it under the canvas). */
+  const slowFallback = () => { host.dataset.slow = 'true'; fallback(); };
   const lightTo = (count: number) => {
     if (!lesson || ended) return;
     const next = Math.max(0, Math.min(lanternCount, Math.round(count)));
@@ -1035,8 +1037,10 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
       canvas, renderer: surface, deferProbe: true, resize, draw,
       onReady: () => { if (!ended) { clearTimeout(timer); setState('ready'); } },
       onTier: applyTier,
-      onLost: () => {
+      onLost: reason => {
         if (ended) return;
+        // Director QA c93f413 item 5: still under 30 fps after the warm-up: the still picture of this same scene.
+        if (reason === 'slow') { slowFallback(); return; }
         if (contextLost || loop?.tier !== 'lite') { fallback(); return; }
         applyTier('lite');
         // The loop stops booking frames when it reports Lite (and ignores a wake from inside its frame): book one after it.

@@ -372,7 +372,8 @@ describe('Garden v3: the real-time 3D garden is the full-mode default, loaded la
     const stage = readFileSync(new URL('./stage3d.ts', import.meta.url), 'utf8') + shared('quality.ts') + shared('loop.ts');
     expect(stage).toContain('high: 1.5, medium: 1.25, low: 1, lite: 1');
     const renderer = readFileSync(new URL('./garden3d.ts', import.meta.url), 'utf8') + stage;
-    expect(renderer).toContain('export const IDLE_FRAME_MS = 1000 / 24;');
+    // Director QA c93f413 item 5: the 30 FPS gate counts idle drawing too (was 1000 / 24).
+    expect(renderer).toContain('export const IDLE_FRAME_MS = 1000 / 30;');
     // Real shadows and bloom exist only in the cel look lab, on High: the default look keeps blob shadows and one plain pass.
     const celHigh = stage.slice(stage.indexOf("if (style === 'cel' && !stylized)"), stage.lastIndexOf('loop.probe();'));
     expect(celHigh).toMatch(/if \(high\) \{\s*renderer\.shadowMap\.enabled = true/);

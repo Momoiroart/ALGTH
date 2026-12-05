@@ -40,6 +40,13 @@
 }
 .harbor-atlas[data-lobby] .harbor-sea[data-scene="ready"] .harbor-sea-picture { display: none; }
 
+/* QA c93f413 item 4: on a phone's picture sea (Lite, no WebGL, loading) the bottom-right key sat on the HKICO name at
+   the bottom middle. There the key takes the free top-left corner (the compass holds the top right). The ready 3D sea
+   keeps the corner its label placement picks. */
+@media (max-width: 480px) {
+  .harbor-atlas[data-lobby] .harbor-sea[data-view="map"]:not([data-scene="ready"]) .harbor-key { top: 3%; bottom: auto; right: auto; left: 4%; }
+}
+
 /* HSR-style hierarchy: the chosen island is lit; a locked one stands faded. */
 .harbor-atlas[data-lobby] .harbor-islands > li[data-locked] .harbor-island-art { filter: grayscale(0.55) brightness(0.72); opacity: 0.7; }
 .harbor-atlas[data-lobby] .harbor-islands > li[data-locked] .harbor-island-name { opacity: 0.85; }

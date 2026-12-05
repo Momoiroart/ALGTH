@@ -5,8 +5,29 @@
 import type * as THREE from 'three';
 import { DPR_CAP, pageQuality, probeTier, type StageQuality, type Tier } from './quality.ts';
 
-/** Idle wakes (breathing, blinks, fireflies) at most 24 times a second (plan §1.7). */
-export const IDLE_FRAME_MS = 1000 / 24;
+/**
+ * Idle wakes (breathing, blinks, fireflies, the living wallpaper) at 30 a second (Director QA c93f413 item 5: the 30 FPS
+ * gate counts idle drawing too; plan §1.7 had 24). They are paced on display frames, not a timer: a 24 fps timer plus the
+ * draw time landed at ~23 fps.
+ */
+export const IDLE_FRAME_MS = 1000 / 30;
+/** The living wallpaper's idle rate (the same 30 fps; kept as its own name for the banners). */
+export const WALLPAPER_FRAME_MS = IDLE_FRAME_MS;
+/**
+ * Director QA c93f413 item 5: a view that draws fewer than this many frames a second for SLOW_WINDOW_MS in a row (busy or
+ * idle, on screen, after its warm-up) hands the page to Lite (onLost 'slow'): the still picture of the same scene. 28,
+ * not 30: a 60 Hz screen paced at 30 drops to 29.x on one late frame, which is not a slow device.
+ */
+export const SLOW_FPS = 28;
+export const SLOW_WINDOW_MS = 2000;
+/** Frames after a load, a resize or a return to the screen are not measured for this long (shader compile, uploads). */
+export const SLOW_WARMUP_MS = 1000;
+export type LostReason = 'context' | 'probe' | 'slow';
+/**
+ * Loops that are animating right now (a zoom, a Talk beat). Another view's idle frames wait while one runs, so two
+ * canvases never split the frame budget (Director QA c93f413 item 5: the map and the banner must not compete).
+ */
+const busyLoops = new Set<object>();
 
 export interface RenderLoopOptions {
   canvas: HTMLCanvasElement;
@@ -19,21 +40,26 @@ export interface RenderLoopOptions {
   quality?: StageQuality;
   /** After the first frame is on the canvas. */
   onReady?: () => void;
-  /** The context was lost or the probe found the device too slow (Lite): the page shows its static version. */
-  onLost?: () => void;
+  /**
+   * The context was lost, the probe found the device too slow (Lite), or the view kept drawing under SLOW_FPS ('slow'):
+   * the page shows its static version.
+   */
+  onLost?: (reason: LostReason) => void;
   /** After every drawn frame (DOM overlays follow the camera here). */
   onFrame?: (dt: number, now: number) => void;
   /** Wait for probe() before measuring: a view that is still loading its models would measure the load, not its scene. */
   deferProbe?: boolean;
   /** The tier changed after the view was built (the probe's result or a step down): drop what the new tier leaves out. */
   onTier?: (tier: Tier) => void;
+  /** Gap between idle frames (default IDLE_FRAME_MS), paced on display frames. */
+  idleFrameMs?: number;
 }
 
 export interface RenderLoop {
   readonly tier: Tier;
   /** Runs `tick` every frame while it returns true; the loop renders at full rate meanwhile. */
   animate(tick: (dt: number, now: number) => boolean): void;
-  /** A tick between busy frames, at most 24 times a second (null stops idle wakes). */
+  /** A tick between busy frames, 30 times a second on display frames (null stops idle wakes). */
   idle(tick: ((dt: number) => void) | null): void;
   /** Draws one frame soon (a change that needs no animation). */
   wake(): void;
@@ -63,42 +89,89 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
     ratio(); renderer.setSize(width, height, false); options.resize?.(width, height); wake();
   };
   const hidden = () => typeof document !== 'undefined' && document.hidden;
+  const idleFrameMs = options.idleFrameMs ?? IDLE_FRAME_MS;
+  const self = {};
+  // The slow watcher (Director QA c93f413 item 5): the draws of the last SLOW_WINDOW_MS while the view keeps drawing.
+  // It only measures while the view asks for continuous frames (busy, or an idle tick) and is on screen; a wake after a
+  // pause, a resize or a return to the screen restarts the warm-up.
+  let drawn: number[] = [];
+  let measureFrom = 0;
+  const rewarm = () => { drawn = []; measureFrom = performance.now() + SLOW_WARMUP_MS; };
+  const tooSlow = (now: number) => {
+    if (now < measureFrom) return false;
+    drawn.push(now);
+    while (drawn.length && now - drawn[0]! > SLOW_WINDOW_MS) drawn.shift();
+    if (now - measureFrom < SLOW_WINDOW_MS) return false;
+    const fps = (drawn.length - 1) / (SLOW_WINDOW_MS / 1000);
+    canvas.dataset.liveFps = fps.toFixed(1);
+    return fps < SLOW_FPS;
+  };
   const step = (now: number) => {
     raf = 0; timer = undefined;
     if (disposed || !visible || hidden()) return;
+    // Another view on this page measured the device too slow: this one hands over to its still picture too.
+    if (quality.slowLite && ready) { tier = 'lite'; canvas.dataset.tier = 'lite'; busyLoops.delete(self); options.onLost?.('slow'); return; }
     stepping = true;
     try {
       // A wake stamps performance.now() and the next rAF its frame's start, which can be earlier: never a negative gap.
       const gap = last ? Math.max(0, now - last) : 0; last = Math.max(last, now);
       for (let i = ticks.length - 1; i >= 0; i--) if (!ticks[i]!(gap / 1000, now)) ticks.splice(i, 1);
       const busy = ticks.length > 0 || probe !== null;
+      if (ticks.length > 0) busyLoops.add(self); else busyLoops.delete(self);
       if (!busy && idleTick) idleTick(gap / 1000);
       const started = performance.now();
       options.draw();
       canvas.dataset.renderMs = (performance.now() - started).toFixed(1);
       canvas.dataset.tris = String(renderer.info.render.triangles); canvas.dataset.calls = String(renderer.info.render.calls);
       options.onFrame?.(gap / 1000, now);
-      if (!ready) { ready = true; options.onReady?.(); }
+      if (!ready) { ready = true; rewarm(); options.onReady?.(); }
       if (probe && gap) {
         probe.push(gap); quality.probeFrames = probe.length;
         if (probe.length === 60) {
           const measured = probeTier(probe, coarse, nav.hardwareConcurrency ?? 0, nav.deviceMemory);
           const before = tier; probe = null; tier = quality.limit(measured); canvas.dataset.tier = tier;
-          if (tier === 'lite') { options.onLost?.(); return; }
+          if (tier === 'lite') { options.onLost?.('probe'); return; }
           ratio(); if (tier !== before) options.onTier?.(tier);
+          rewarm();
         }
       } else if (busy && gap) {
         canvas.dataset.fps = String(Math.round(1000 / gap));
         // Only continuously requested frames count toward a step down (an idle wake's gap is not a slow frame).
-        if (quality.recordBusy(gap)) { tier = quality.tier!; canvas.dataset.tier = tier; ratio(); options.onTier?.(tier); }
+        if (quality.recordBusy(gap)) { tier = quality.tier!; canvas.dataset.tier = tier; ratio(); options.onTier?.(tier); rewarm(); }
+      } else if (idleTick && gap) {
+        canvas.dataset.idleFps = String(Math.round(1000 / gap));
       }
+      // Still under SLOW_FPS after the warm-up: the page goes Lite (the same still picture), once, without a stutter loop.
+      const continuous = busy || !!idleTick;
+      if (continuous && !probe && tooSlow(performance.now())) {
+        busyLoops.delete(self);
+        quality.limit('lite'); quality.slowLite = true; tier = 'lite'; canvas.dataset.tier = 'lite'; canvas.dataset.slow = 'true';
+        options.onLost?.('slow');
+        return;
+      }
+      if (!continuous) rewarm();
       if (busy) raf = requestAnimationFrame(step);
-      else if (idleTick) timer = setTimeout(() => step(performance.now()), IDLE_FRAME_MS);
+      // No display frames (a server render or a bare test runtime): the idle tick keeps its timer.
+      else if (idleTick && typeof requestAnimationFrame === 'undefined') timer = setTimeout(() => step(performance.now()), idleFrameMs);
+      else if (idleTick) raf = requestAnimationFrame(paced);
     } finally { stepping = false; }
+  };
+  /**
+   * Paced idle: waits on display frames until most of the idle gap has passed. 7 ms of slack keeps every common refresh
+   * rate at 30 or more (60 Hz: every 2nd frame; 75 Hz: every 2nd; 120 Hz and 144 Hz: every 4th).
+   */
+  const paced = (now: number) => {
+    raf = 0;
+    if (disposed) return;
+    // Another view is animating: wait (its frames come first) and do not count the pause as slow.
+    if ([...busyLoops].some(owner => owner !== self)) { rewarm(); raf = requestAnimationFrame(paced); return; }
+    if (last && now - last < idleFrameMs - 7) { raf = requestAnimationFrame(paced); return; }
+    step(now);
   };
   function wake() {
     if (stepping || disposed || !visible || hidden()) return;
     if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer); raf = 0; timer = undefined; last = 0;
+    rewarm();
     step(performance.now());
   }
 
@@ -116,7 +189,7 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
     resolution = window.matchMedia(`(resolution: ${window.devicePixelRatio || 1}dppx)`); resolution.addEventListener('change', onResolution);
   };
   watchResolution();
-  const onContextLost = (event: Event) => { event.preventDefault(); options.onLost?.(); };
+  const onContextLost = (event: Event) => { event.preventDefault(); options.onLost?.('context'); };
   canvas.addEventListener('webglcontextlost', onContextLost);
   canvas.dataset.tier = tier;
   ratio();
@@ -129,12 +202,12 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
     probe() {
       if (disposed || probe) return;
       // Another view on the page may have measured while this one loaded: take its ceiling instead of measuring again.
-      if (quality.tier !== null) { const before = tier; tier = quality.tier; canvas.dataset.tier = tier; if (tier === 'lite') { options.onLost?.(); return; } ratio(); if (tier !== before) options.onTier?.(tier); wake(); return; }
+      if (quality.tier !== null) { const before = tier; tier = quality.tier; canvas.dataset.tier = tier; if (tier === 'lite') { options.onLost?.('probe'); return; } ratio(); if (tier !== before) options.onTier?.(tier); wake(); return; }
       probe = []; wake();
     },
     dispose() {
       if (disposed) return;
-      disposed = true;
+      disposed = true; busyLoops.delete(self);
       if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer);
       intersect?.disconnect(); resizer?.disconnect(); resolution?.removeEventListener('change', onResolution);
       if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility);

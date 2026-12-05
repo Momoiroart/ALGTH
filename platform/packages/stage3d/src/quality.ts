@@ -32,6 +32,8 @@ export function p95(frames: readonly number[]): number {
 /** A page's measured tier ceiling: renderers come and go (a sheet, a pinned strip, a route), the ceiling only ever drops. */
 export class StageQuality {
   tier: Tier | null = null;
+  /** A view kept drawing under SLOW_FPS (loop.ts): every 3D view on the page shows its still picture. */
+  slowLite = false;
   probeFrames = 0;
   private busyFrames: number[] = [];
   private slowFor = 0;

@@ -285,7 +285,7 @@ it('a lost WebGL context falls back, removes the canvas and frees the GPU', asyn
   mountBanner(host, { beat: 0, still: false }, cb());
   await settle();
   mocks.options!.onReady!();
-  mocks.options!.onLost!();
+  mocks.options!.onLost!('context');
   expect(host.dataset.state).toBe('fallback');
   expect(host.querySelector('canvas')).toBeNull();
   expect(mocks.loopDispose).toHaveBeenCalledTimes(1);
@@ -300,7 +300,7 @@ it('a measured Lite tier after ready keeps the scene: still ready, canvas kept, 
   await settle();
   mocks.options!.onReady!();
   mocks.tier = 'lite';
-  mocks.options!.onLost!();
+  mocks.options!.onLost!('probe');
   await settle();
   expect(host.dataset.state).toBe('ready');
   expect(states).toEqual(['loading', 'ready']);
@@ -321,8 +321,20 @@ it('a lost WebGL context still falls back when the tier is Lite', async () => {
   mocks.options!.onReady!();
   mocks.tier = 'lite';
   mocks.options!.canvas.dispatchEvent(new Event('webglcontextlost'));
-  mocks.options!.onLost!();
+  mocks.options!.onLost!('context');
   expect(host.dataset.state).toBe('fallback');
+  expect(host.querySelector('canvas')).toBeNull();
+});
+
+// Director QA c93f413 item 5: a banner that keeps drawing under 30 fps hands over to its still picture (Lite).
+it('slow (under 30 fps after the warm-up) shows the still picture: fallback, canvas gone, data-slow', async () => {
+  vi.stubGlobal('fetch', okFetch());
+  mountBanner(host, { beat: 0, still: false }, cb());
+  await settle();
+  mocks.options!.onReady!();
+  mocks.options!.onLost!('slow');
+  expect(host.dataset.state).toBe('fallback');
+  expect(host.dataset.slow).toBe('true');
   expect(host.querySelector('canvas')).toBeNull();
 });
 

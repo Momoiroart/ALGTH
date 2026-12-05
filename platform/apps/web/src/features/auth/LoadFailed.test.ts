@@ -330,7 +330,9 @@ describe('Try again’s colours', () => {
     // And nothing wraps them: the body follows the top bar, and only the menu, closed again, comes between the body and
     // the main (Relief's 3 Oct 13:38 P3 #2: a wrapper added to the shell).
     expect(shell).toContain('</header><div className="app-body">');
-    expect(shell.slice(opens[1] + '<div className="app-body">'.length, opens[2]).replace(/^\{showNavigation && <nav [\s\S]*<\/nav>\}$/, '')).toBe('');
+    // Owner #10764: the student Harbor shows its own top navbar in the header, so the side menu is skipped there
+    // (`!harborMasthead`); it is still the only thing between the body and the main, and it closes again.
+    expect(shell.slice(opens[1] + '<div className="app-body">'.length, opens[2]).replace(/^\{showNavigation(?: && !harborMasthead)? && <nav [\s\S]*<\/nav>\}$/, '')).toBe('');
     // all: unset or the like resets the ring too (Relief's 3 Oct 13:38 P3 #2).
     const ring = (body: string) => names(body).some(name => /^(?:outline(?:-style|-width|-offset|-color)?|all)$/.test(name));
     const outline = rules.filter(({ part, body }) => reachesHere(part) && ring(body));
