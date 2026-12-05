@@ -1,0 +1,77 @@
+/* The /learn harbour only; the shared phone course selector retains its own chart. */
+.harbor-atlas[data-lobby] {
+  --harbor-sea: var(--map-lobby-sea);
+  --harbor-sea-deep: var(--map-lobby-sea-deep);
+  --harbor-sea-ink: var(--map-lobby-sea-foam);
+  --harbor-gold-ink: var(--map-lobby-sea-deep);
+  --harbor-sea-line: color-mix(in srgb, var(--map-lobby-sea-foam) 28%, transparent);
+}
+.harbor-atlas[data-lobby] .harbor-waves {
+  background:
+    radial-gradient(ellipse at 34% 42%, color-mix(in srgb, var(--map-lobby-sea-shallows) 34%, transparent), transparent 57%),
+    radial-gradient(ellipse at 83% 74%, color-mix(in srgb, var(--map-lobby-sea-shallows) 27%, transparent), transparent 50%),
+    linear-gradient(140deg, var(--harbor-sea-deep), var(--harbor-sea) 65%, var(--harbor-sea-deep));
+  animation: none;
+}
+.harbor-atlas[data-lobby] .harbor-sea[data-scene="ready"] .harbor-waves {
+  display: block;
+}
+.harbor-atlas[data-lobby] .harbor-sea[data-view="map"] .harbor-island-name {
+  border-radius: calc(var(--radius-control) / 2);
+  box-shadow: var(--e1);
+}
+.harbor-atlas[data-lobby] .harbor-sea[data-view="map"] .harbor-island-art {
+  animation: none;
+  filter: drop-shadow(0 5px 4px color-mix(in srgb, var(--harbor-sea-deep) 80%, transparent));
+}
+.harbor-atlas[data-lobby] .harbor-sea[data-layout="grid"] .harbor-island[data-course="coding-knight"] .harbor-island-art {
+  width: 82%;
+}
+.harbor-atlas[data-lobby] .harbor-sail {
+  color: var(--harbor-sea-ink);
+}
+
+/* Owner #10624: the picture sea (Lite, no WebGL, while loading) also reads in three tones with foam round each island. */
+.harbor-atlas[data-lobby] .harbor-sea:not([data-scene="ready"]) .harbor-waves {
+  background:
+    radial-gradient(ellipse 15% 18% at 27% 32%, var(--map-lobby-sea-foam) 0 34%, var(--map-lobby-sea-lagoon) 42%, transparent 100%),
+    radial-gradient(ellipse 15% 18% at 76% 38%, var(--map-lobby-sea-foam) 0 34%, var(--map-lobby-sea-lagoon) 42%, transparent 100%),
+    radial-gradient(ellipse 15% 18% at 52% 76%, var(--map-lobby-sea-foam) 0 34%, var(--map-lobby-sea-lagoon) 42%, transparent 100%),
+    radial-gradient(ellipse 60% 60% at 50% 50%, var(--map-lobby-sea-mid), transparent 80%),
+    linear-gradient(140deg, var(--harbor-sea-deep), var(--harbor-sea) 65%, var(--harbor-sea-deep));
+}
+
+/* HSR-style hierarchy: the chosen island is lit; a locked one stands faded. */
+.harbor-atlas[data-lobby] .harbor-islands > li[data-locked] .harbor-island-art { filter: grayscale(0.55) brightness(0.72); opacity: 0.7; }
+.harbor-atlas[data-lobby] .harbor-islands > li[data-locked] .harbor-island-name { opacity: 0.85; }
+
+/* Close-up of one island: the other names step back, the Back button sits top left of the sea. */
+.harbor-atlas[data-lobby] .harbor-sea[data-focus] .harbor-islands > li:not([data-focused]) { opacity: 0; pointer-events: none; transition: opacity var(--duration-beat) var(--ease-out); }
+.harbor-atlas[data-lobby] .harbor-sea[data-focus] .harbor-key,
+.harbor-atlas[data-lobby] .harbor-sea[data-focus] .harbor-compass { opacity: 0; transition: opacity var(--duration-beat) var(--ease-out); }
+.harbor-back {
+  position: absolute; z-index: 3; top: 12px; left: 12px;
+  display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 8px 16px;
+  border: 1px solid var(--harbor-sea-line); border-radius: var(--radius-control);
+  background: color-mix(in srgb, var(--map-lobby-sea-deep) 82%, transparent); color: var(--map-lobby-sea-foam);
+  font: inherit; font-weight: 800; cursor: pointer; touch-action: manipulation;
+}
+.harbor-back:hover { background: var(--map-lobby-sea-deep); }
+/* A narrow phone's close-up puts the island's name where the Back button sits; the card above already names the course,
+   so the name steps back there (still read out: opacity keeps it in the accessible name). */
+@media (max-width: 480px) {
+  .harbor-atlas[data-lobby] .harbor-sea[data-focus] .harbor-islands > li[data-focused] .harbor-island-name { opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .harbor-atlas[data-lobby] .harbor-sea[data-focus] .harbor-islands > li,
+  .harbor-atlas[data-lobby] .harbor-sea[data-focus] .harbor-key,
+  .harbor-atlas[data-lobby] .harbor-sea[data-focus] .harbor-compass { transition: none; }
+}
+
+.harbor-atlas[data-lobby] .harbor-sea[data-view="map"] .harbor-island:focus-visible {
+  outline: none;
+}
+.harbor-atlas[data-lobby] .harbor-sea[data-view="map"] .harbor-island:focus-visible .harbor-island-name {
+  outline: var(--focus-width) solid var(--harbor-gold);
+  outline-offset: var(--focus-offset);
+}

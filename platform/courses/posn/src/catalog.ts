@@ -7,6 +7,33 @@ export const POSN_CONTENT_VERSION = 'posn-2026-09-v1';
 export const SUPPLIED_SCRATCH_COURSE = 'hkico-scratch-supplied';
 export const SUPPLIED_SCRATCH_VERSION = 'hkico-sc-supplied-2026-11-v1';
 export const suppliedScratchSlugs: ReadonlySet<string> = new Set(['hkico-scratch-set6-final', 'hkico-scratch-set7-final']);
+/** The nine approved HKICO paper sets (Director 11:33, Engineer2 pack base d12869a2): their own unpublished course and
+ *  version, so they never share a course or version with SET 6–7 or the authored HKICO courses. */
+export const HKICO_PAPERS_COURSE = 'hkico-papers';
+export const HKICO_PAPERS_VERSION = 'hkico-papers-2026-12-v1';
+export type PaperLanguage = 'scratch' | 'blockly' | 'python';
+export interface RestrictedPaper {
+  language: PaperLanguage; set: number; slug: string; lessonId: string; courseVersionId: string; contentVersion: string;
+  /** false: every question is shown and locked, none is marked or scored (Blockly 6, Python 7: waiting on the source owner). */
+  marked: boolean;
+}
+const languageDigit: Record<PaperLanguage, number> = { scratch: 1, blockly: 2, python: 3 };
+const paper = (language: PaperLanguage, set: number, marked = true): RestrictedPaper => ({
+  language, set, slug: `hkico-${language}-set${set}-final`, marked,
+  lessonId: `f1810000-0000-4000-8000-${String(languageDigit[language] * 1000 + set).padStart(12, '0')}`,
+  courseVersionId: 'd1000000-0000-4000-8000-000000000131', contentVersion: HKICO_PAPERS_VERSION,
+});
+/** Public identifiers only (no question text, media or keys). SET 6–7 keep their shipped IDs. */
+export const restrictedPapers: readonly RestrictedPaper[] = [
+  ...[6, 7].map(set => ({ language: 'scratch' as const, set, slug: `hkico-scratch-set${set}-final`, marked: true,
+    lessonId: `f1800000-0000-4000-8000-00000000000${set}`, courseVersionId: 'd1000000-0000-4000-8000-000000000108', contentVersion: SUPPLIED_SCRATCH_VERSION })),
+  paper('scratch', 4), paper('scratch', 8), paper('scratch', 9),
+  paper('blockly', 4), paper('blockly', 5), paper('blockly', 6, false),
+  paper('python', 4), paper('python', 5), paper('python', 7, false),
+];
+export const paperFor = (lessonId: string) => restrictedPapers.find(p => p.lessonId === lessonId);
+export const isRestrictedLesson = (lessonId: string) => restrictedPapers.some(p => p.lessonId === lessonId);
+export const hkicoPaperSlugs: ReadonlySet<string> = new Set(restrictedPapers.filter(p => p.contentVersion === HKICO_PAPERS_VERSION).map(p => p.slug));
 export const lessonSlugs: ReadonlySet<string> = new Set([
   'posn-2560-q1', 'posn-2560-q2', 'posn-2560-q3', 'posn-2562-q2', 'posn-2567m-q1', 'posn-2560-q9', 'posn-2566m-q3',
   'posn-2566m-q7', 'posn-2564-q6', 'posn-2566e-q6', 'posn-2566m-q4', 'posn-2566m-q6', 'posn-2567m-q4',

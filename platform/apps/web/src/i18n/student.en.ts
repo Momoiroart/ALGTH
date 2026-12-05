@@ -131,21 +131,28 @@ export const studentEn = {
   harborTitle: 'Student Harbor', harborSubtitle: 'Choose an island to sail to, or carry on from your last lesson.',
   harborMap: 'Map', harborList: 'List', harborViews: 'Course view', harborIslands: 'Your course islands', harborJump: 'Map', harborJumpLabel: 'Island map',
   harborDock: 'Harbour', harborRoute: 'Chosen route', harborCompass: 'North',
+  harborBack: 'All islands',
   startQuest: 'Start quest', harborModules: 'Choose a module and lesson', harborSail: 'Sail the 3D sea',
   harborTalk: (name: string) => `Talk to ${name}`,
   harborPlace: (slug: string): string => slug === 'coding-knight' ? 'Kit is waiting at the desert camp, lantern in hand.'
+    : slug === 'mars' ? 'The Rover is waiting at the Mars base, ready for your program.'
     : slug.startsWith('hkico') ? 'Pong is at the desert station, ready to ride.'
     : slug === 'luau' ? 'The workshop lab is open on Luau island.'
     : 'Your friends are waiting on the next island.',
   harborProblem: (slug: string): string => slug === 'coding-knight' ? 'Night is coming. The camp lanterns are dark and the path is hidden.'
+    : slug === 'mars' ? 'The base needs its battery and its signal beacon. Tell the Rover where to go.'
     : slug.startsWith('hkico') ? 'The desert station needs a program that works. Can you write it?'
     : slug === 'luau' ? 'The lab bridge is missing a piece. Your code can build it.'
     : 'The next challenge is waiting on the island.',
   harborResult: (slug: string): string => slug === 'coding-knight' ? 'Light the lanterns and the path glows all the way to the flag.'
+    : slug === 'mars' ? 'Get the steps right and the base lights up.'
     : slug.startsWith('hkico') ? 'Solve it and Pong lights up the next stop on the map.'
     : slug === 'luau' ? 'Fix the code and the bridge snaps into place.'
     : 'Finish the lesson to open the next stop.',
   // HARBOR-10328 lantern pilot (ck-l1): Talk lights the camp lanterns one at a time (plan #10321 §6, pack 10340).
+  harborCampPrompt: 'Help Kit light the path, one lantern at a time.',
+  harborCampLit: (lit: number, total: number) => `Lantern ${lit} of ${total} is lit.`,
+  harborCampReady: 'Route lit',
   harborLanternIntro: 'Follow the lanterns one by one.',
   harborLanternStep: (lit: number, total: number) => `Lantern ${lit} of ${total} is lit. Kit points to the next one.`,
   harborLanternRoute: (total: number) => `All ${total} lanterns are lit. The path glows all the way to the flag.`,

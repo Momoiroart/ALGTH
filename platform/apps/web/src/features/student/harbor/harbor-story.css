@@ -1,0 +1,96 @@
+/* Hallmark · component audit · playful · theme: Lantern Isles · scope: CK camp story */
+/* The story stays on paper below the scene, so neither Talk nor its copy can cover a lantern. */
+.harbor .harbor-dispatch[data-story="lanterns"] {
+  grid-template-rows: auto 1fr;
+}
+
+.harbor [data-story="lanterns"] .harbor-dispatch-art {
+  aspect-ratio: 43 / 20;
+  min-height: 0;
+  height: auto;
+}
+
+/* Director #10620: while a newly chosen island's banner picture loads, its sea picture stands in on the sea colour. */
+.harbor .harbor-cover-standin {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 6% 18%;
+  object-fit: contain;
+  background-color: var(--map-lobby-sea);
+}
+
+.harbor .harbor-dispatch[data-story="lanterns"] .harbor-cover {
+  filter: none;
+  transition: none;
+}
+
+.harbor [data-story="lanterns"] .harbor-dispatch-body {
+  gap: 8px;
+}
+
+.harbor [data-story="lanterns"] .harbor-story-dialogue {
+  display: grid;
+  justify-items: start;
+  gap: 8px;
+}
+
+.harbor [data-story="lanterns"] .harbor-talk {
+  position: static;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: fit-content;
+  max-width: 100%;
+  padding: 8px 12px 8px 8px;
+  background: var(--color-tag);
+  color: var(--color-ink);
+  box-shadow: none;
+}
+
+.harbor [data-story="lanterns"] .harbor-talk img {
+  width: 32px;
+  height: 32px;
+  background: var(--color-surface);
+}
+
+.harbor [data-story="lanterns"] .harbor-talk:hover {
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+
+.harbor [data-story="lanterns"] .harbor-talk:focus-visible {
+  outline: var(--focus-width) solid var(--color-focus);
+  outline-offset: var(--focus-offset);
+}
+
+.harbor [data-story="lanterns"] .harbor-talk:active:not([aria-disabled="true"]) {
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}
+
+.harbor [data-story="lanterns"] .harbor-talk[aria-disabled="true"] {
+  cursor: default;
+  background: var(--color-surface);
+  box-shadow: none;
+}
+
+.harbor [data-story="lanterns"] .harbor-guide {
+  min-height: 0;
+}
+
+@media (max-width: 720px) {
+  .harbor [data-story="lanterns"] .harbor-dispatch-body {
+    gap: 4px;
+  }
+}
+
+/* Director #10620: at 320x700 "Choose a module and lesson" must sit whole on the first screen too. The camp is cut a
+   little lower (the flag top and Kit's feet stay in), and the stacked gaps close up by a few pixels. */
+@media (max-width: 360px) {
+  .harbor:has([data-story="lanterns"]) { gap: 8px; }
+  .harbor [data-story="lanterns"] .harbor-dispatch-art { aspect-ratio: 43 / 17; }
+  .harbor [data-story="lanterns"] .harbor-cover { object-position: 50% 30%; }
+  .harbor [data-story="lanterns"] .harbor-story-dialogue { gap: 4px; }
+  .harbor [data-story="lanterns"] .harbor-progress { padding-top: 2px; }
+}

@@ -159,6 +159,11 @@ describe('the focus ring in the theme’s primary', () => {
       'apps/web/src/features/student/harbor/harbor-lobby.css: .harbor-dispatch a:focus-visible → var(--focus-width) var(--color-focus)',
       'apps/web/src/features/student/harbor/harbor-lobby.css: .harbor-jump:focus-visible → var(--focus-width) var(--color-focus)',
       'apps/web/src/features/student/harbor/harbor-lobby.css: .harbor-talk:focus-visible → var(--focus-width) var(--color-primary)',
+      // HARBOR-10558 Lobby sea: a focused island rings its name in the harbour gold (the island art itself has no ring);
+      // the camp story's Talk sits on the light card and keeps the house focus ring.
+      'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-sea[data-view="map"] .harbor-island:focus-visible .harbor-island-name → var(--focus-width) var(--harbor-gold)',
+      'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-sea[data-view="map"] .harbor-island:focus-visible → none',
+      'apps/web/src/features/student/harbor/harbor-story.css: .harbor [data-story="lanterns"] .harbor-talk:focus-visible → var(--focus-width) var(--color-focus)',
     ].sort());
   });
   // The colours of every background gradient, from every sheet. A light rule's colours count in dark mode too, unless a
@@ -255,6 +260,19 @@ describe('the focus ring in the theme’s primary', () => {
       'apps/web/src/features/student/harbor/harbor-lobby.css: .harbor-dispatch-art[data-cover="render"] var(--island-desert-soft)',
       'apps/web/src/features/student/harbor/harbor-lobby.css: .harbor-waves color-mix(in oklab, var(--harbor-sea) 80%, var(--map-sea))',
       'apps/web/src/features/student/harbor/harbor-lobby.css: .harbor-waves var(--harbor-sea-line)',
+      // HARBOR-10558: the Lobby's blue picture sea (the same waves, Lobby sea tokens); no text sits on them.
+      'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-waves color-mix(in srgb, var(--map-lobby-sea-shallows) 27%, transparent)',
+      'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-waves color-mix(in srgb, var(--map-lobby-sea-shallows) 34%, transparent)',
+      'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-waves var(--harbor-sea)',
+      'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-waves var(--harbor-sea-deep)',
+      'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-waves var(--harbor-sea-deep)',
+      // Owner #10624: the Lobby's picture sea (Lite / no WebGL / loading) in three tones with foam round its three islands.
+      'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-sea:not([data-scene="ready"]) .harbor-waves var(--harbor-sea)',
+      'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-sea:not([data-scene="ready"]) .harbor-waves var(--harbor-sea-deep)',
+      'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-sea:not([data-scene="ready"]) .harbor-waves var(--harbor-sea-deep)',
+      ...Array.from({ length: 3 }, () => 'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-sea:not([data-scene="ready"]) .harbor-waves var(--map-lobby-sea-foam)'),
+      ...Array.from({ length: 3 }, () => 'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-sea:not([data-scene="ready"]) .harbor-waves var(--map-lobby-sea-lagoon)'),
+      'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-sea:not([data-scene="ready"]) .harbor-waves var(--map-lobby-sea-mid)',
     ].sort());
     expect(gradients.filter(({ selector }) => FILLS.includes(selector)).map(({ selector }) => selector)).toEqual(expect.arrayContaining(FILLS));
     expect(gradients.filter(({ selector }) => MAP_GROUNDS.includes(selector)).map(({ selector }) => selector)).toEqual(expect.arrayContaining(MAP_GROUNDS));

@@ -18,21 +18,22 @@ type Cb = { onState(state: string): void; onAnchors(points: { id: string; x: num
 const scene = vi.hoisted(() => ({
   mounts: [] as { courses: { id: string; slug: string }[]; selected: string; still: boolean }[],
   cb: undefined as undefined | Cb,
-  select: vi.fn(), setPaused: vi.fn(), dispose: vi.fn(),
+  select: vi.fn(), setPaused: vi.fn(), dispose: vi.fn(), focus: vi.fn(),
   sail: vi.fn(() => Promise.resolve()),
 }));
 vi.mock('./harborScene', () => ({
   mountHarbor: (host: HTMLElement, init: { courses: { id: string; slug: string }[]; selected: string; still: boolean }, cb: Cb) => {
     scene.mounts.push(init); scene.cb = cb; host.dataset.state = 'loading';
-    return { select: scene.select, sail: scene.sail, setPaused: scene.setPaused, dispose: scene.dispose };
+    return { select: scene.select, sail: scene.sail, setPaused: scene.setPaused, focus: scene.focus, dispose: scene.dispose };
   },
 }));
 
 const course = (id: string, slug: string, en: string) => ({ id, slug, title: { en, th: en } });
 const lesson = (id: string, courseId: string, sortOrder: number, state: MapLesson['state']): MapLesson =>
   ({ id, slug: `${courseId}-${sortOrder}`, title: { en: `L ${id}`, th: `บท ${id}` }, courseId, moduleId: `m-${courseId}`, sortOrder, state });
+/** Owner #10624: the Lobby sea's three courses, plus Luau which the learner also has (never drawn here). */
 function harbourMap(): CourseMap {
-  const all = [course('hk', 'hkico-python', 'HKICO Python'), course('ck', 'coding-knight', 'Coding Knight'), course('po', 'posn', 'fastx POSN'), course('lu', 'luau', 'Luau Lab')];
+  const all = [course('hk', 'hkico-papers', 'HKICO papers'), course('ck', 'coding-knight', 'Coding Knight'), course('ma', 'mars', 'Mars Base'), course('lu', 'luau', 'Luau Lab')];
   const modules = all.map(item => ({ id: `m-${item.id}`, courseId: item.id, title: { en: 'World', th: 'โลก' }, sortOrder: 1 }));
   const lessons = all.flatMap(item => item.id === 'ck'
     ? [lesson('ck1', 'ck', 1, 'completed'), lesson('ck2', 'ck', 2, 'current')]
@@ -46,7 +47,7 @@ beforeEach(() => {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   resetWebglCheck();
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(((kind: string) => /webgl/.test(kind) ? {} : null) as never);
-  scene.mounts = []; scene.cb = undefined; scene.select.mockClear(); scene.sail.mockClear(); scene.dispose.mockClear();
+  scene.mounts = []; scene.cb = undefined; scene.select.mockClear(); scene.sail.mockClear(); scene.dispose.mockClear(); scene.focus.mockClear();
   host = document.body.appendChild(document.createElement('div')); root = createRoot(host);
 });
 afterEach(() => { act(() => root.unmount()); host.remove(); vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.useRealTimers(); });
@@ -64,27 +65,54 @@ describe('Harbor Lobby 3D course sea (Full)', () => {
     await show();
     expect(sea().querySelector('.harbor-scene')).not.toBeNull();
     expect(scene.mounts).toHaveLength(1);
-    expect(scene.mounts[0]!.courses.map(item => item.slug)).toEqual(['hkico-python', 'coding-knight', 'posn', 'luau']);
+    expect(scene.mounts[0]!.courses.map(item => item.slug)).toEqual(['coding-knight', 'mars', 'hkico-papers']);
     expect(scene.mounts[0]!.selected).toBe('ck');
     expect(scene.mounts[0]!.still).toBe(false);
   });
 
   it('when the scene is ready, the sea switches to 3D and the island buttons stand at the projected anchors', async () => {
     await show();
-    await act(async () => { scene.cb!.onState('ready'); scene.cb!.onAnchors([{ id: 'hk', x: 20, y: 30, w: 14 }, { id: 'ck', x: 55, y: 26, w: 16 }, { id: 'po', x: 45, y: 72, w: 15 }, { id: 'lu', x: 80, y: 66, w: 15 }]); });
+    await act(async () => { scene.cb!.onState('ready'); scene.cb!.onAnchors([{ id: 'ck', x: 27, y: 30, w: 16 }, { id: 'ma', x: 76, y: 38, w: 15 }, { id: 'hk', x: 52, y: 76, w: 14 }]); });
     expect(sea().dataset.scene).toBe('ready');
-    const hk = islands()[0]!.closest('li')!;
-    expect(hk.style.getPropertyValue('--x')).toBe('20%');
-    expect(hk.style.getPropertyValue('--y')).toBe('30%');
+    const hk = host.querySelector('.harbor-island[data-course="hkico-papers"]')!.closest('li')!;
+    expect(hk.style.getPropertyValue('--x')).toBe('52%');
+    expect(hk.style.getPropertyValue('--y')).toBe('76%');
     // The tap box is the island's own projected width, so neighbours do not cover each other.
     expect(hk.style.getPropertyValue('--island-w')).toBe('14%');
     expect(islands().every(button => button.tagName === 'BUTTON' && button.hasAttribute('aria-pressed'))).toBe(true);
   });
 
+  it('Owner #10624: choosing an island flies the camera in; the Back button, Esc or a tap on open sea fly back out', async () => {
+    await show();
+    await act(async () => { scene.cb!.onState('ready'); });
+    const marsButton = () => host.querySelector<HTMLButtonElement>('.harbor-island[data-course="mars"]')!;
+    await act(async () => marsButton().click());
+    expect(scene.focus).toHaveBeenLastCalledWith('ma');
+    expect(sea().dataset.focus).toBe('mars');
+    const back = host.querySelector<HTMLButtonElement>('.harbor-back')!;
+    expect(back.textContent).toContain(studentEn.harborBack);
+    await act(async () => back.click());
+    expect(scene.focus).toHaveBeenLastCalledWith(null);
+    expect(sea().dataset.focus).toBeUndefined();
+    // Esc.
+    await act(async () => marsButton().click());
+    expect(sea().dataset.focus).toBe('mars');
+    await act(async () => { dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' })); });
+    expect(sea().dataset.focus).toBeUndefined();
+    // A tap on open sea.
+    await act(async () => marsButton().click());
+    await act(async () => sea().click());
+    expect(sea().dataset.focus).toBeUndefined();
+    // A second tap on the island it flew to also flies back out.
+    await act(async () => marsButton().click());
+    await act(async () => marsButton().click());
+    expect(scene.focus).toHaveBeenLastCalledWith(null);
+  });
+
   it('choosing an island tells the scene, and Start sails the 3D boat before opening the lesson', async () => {
     await show();
     await act(async () => { scene.cb!.onState('ready'); });
-    await act(async () => islands()[0]!.click());
+    await act(async () => host.querySelector<HTMLButtonElement>('.harbor-island[data-course="hkico-papers"]')!.click());
     expect(scene.select).toHaveBeenLastCalledWith('hk');
     await act(async () => host.querySelector<HTMLAnchorElement>('a.harbor-start')!.click());
     expect(scene.sail).toHaveBeenCalledWith('hk');
@@ -96,8 +124,8 @@ describe('Harbor Lobby 3D course sea (Full)', () => {
     await show();
     await act(async () => { scene.cb!.onState('fallback'); });
     expect(sea().dataset.scene).toBe('fallback');
-    expect(host.querySelectorAll('.harbor-island-art').length).toBe(4);
-    expect(islands()).toHaveLength(4);
+    expect(host.querySelectorAll('.harbor-island-art').length).toBe(3);
+    expect(islands()).toHaveLength(3);
   });
 
   it('reduced motion keeps the 3D scene, still', async () => {
@@ -120,7 +148,7 @@ describe('Harbor Lobby Lite and no WebGL', () => {
     expect(scene.mounts).toHaveLength(0);
     expect(sea().querySelector('.harbor-scene')).toBeNull();
     expect(sea().dataset.scene).toBe('lite');
-    expect(host.querySelectorAll('.harbor-island-art').length).toBe(4);
+    expect(host.querySelectorAll('.harbor-island-art').length).toBe(3);
   });
 
   it('a browser without WebGL never mounts a scene', async () => {
@@ -133,7 +161,7 @@ describe('Harbor Lobby Lite and no WebGL', () => {
 });
 
 describe('Harbor Lobby on a phone with many courses', () => {
-  it('nine courses stacked: a taller zig-zag sea, told to the 3D scene; four keep the approved sea', async () => {
+  it('nine courses on a phone still draw only the three Lobby islands on the ordinary sea (never the tall zig-zag)', async () => {
     vi.stubGlobal('matchMedia', (query: string) => ({ matches: /max-width/.test(query), addEventListener() {}, removeEventListener() {} }));
     const base = harbourMap();
     const extra = Array.from({ length: 5 }, (_, i) => ({ id: `x${i}`, slug: `posn-${i}`, title: { en: `Extra ${i}`, th: `Extra ${i}` } }));
@@ -142,10 +170,8 @@ describe('Harbor Lobby on a phone with many courses', () => {
       lessons: [...base.lessons, ...extra.map(c => lesson(`${c.id}1`, c.id, 1, 'ready'))] };
     await act(async () => root.render(h(MemoryRouter, null, h(HarborLobby, { map: many, classId: 'cls', t: studentEn, calm: false, sideQuests: null }))));
     await act(async () => { await Promise.resolve(); });
-    expect(sea().dataset.tall).toBe('true');
-    expect(sea().style.getPropertyValue('--sea-rows')).toBe('5');
-    expect((scene.mounts.at(-1) as { tall?: boolean }).tall).toBe(true);
-    await show();
     expect(sea().dataset.tall).toBeUndefined();
+    expect(islands()).toHaveLength(3);
+    expect((scene.mounts.at(-1) as { tall?: boolean }).tall).toBe(false);
   });
 });

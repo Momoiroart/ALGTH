@@ -22,7 +22,7 @@ import towerIslandUrl from '../chart/assets/sea-map-r1/knight.glb?url';
 export type BannerBeat = 0 | 1 | 2;
 export type BannerState = 'loading' | 'ready' | 'fallback';
 /** The lesson's own banner scene (lessonScenes.ts); without it the banner shows the course's camp. */
-export type BannerLessonScene = { key: 'ck-lantern'; lanternSteps: number };
+export type BannerLessonScene = { key: 'ck-lantern'; lanternSteps: number; composition?: 'harbor' };
 export type BannerScene = {
   setBeat(beat: BannerBeat): void;
   setPaused(paused: boolean): void;
@@ -44,11 +44,16 @@ const FILES = {
   tower: towerIslandUrl,
 } as const;
 type AssetKey = keyof typeof FILES;
-/** Lesson mode: the A2 Kit (Engineer pack HARBOR-10328: original 24-joint rig + `kit_point`), one lantern file for all four, no flag. */
+/** Lesson mode uses the A2 Kit (original 24-joint rig and `kit_point`) plus one shared lantern model. */
 const LESSON_FILES: Partial<Record<AssetKey, string>> = {
   kit: assetUrl('harbor/kit-point'),
   environment: FILES.environment, lantern: FILES.lantern, step: FILES.step, camp: FILES.camp, tower: FILES.tower,
 };
+
+const LOBBY_FILES = {
+  kit: LESSON_FILES.kit!, environment: FILES.environment, lantern: FILES.lantern,
+  step: FILES.step, camp: FILES.camp, flag: FILES.flag,
+} as const;
 
 export const BANNER_TIMEOUT_MS = 20_000;
 /** design.md elastic stepper / ART-019 cue length. */
@@ -63,6 +68,7 @@ const LANTERN_LIGHT = 7.5;
 const EMBER_RISE_MS = 110;
 const STEP_GLOW = new THREE.Color(0xff9a3c);
 const STEP_GLOW_STRENGTH = .85;
+const CAMP_PATH_GLOW = .32;
 /**
  * `kit_point` (A2 readback, 0.7 s at 30 fps): the right arm reaches level at 0.30 s and holds to 0.45 s, then returns to
  * rest. Measured on the GLB (.scratch/harbor-10328/kit-point-aim.mjs): at the hold the shoulder→hand line points this many
@@ -105,6 +111,30 @@ const LESSON_LANTERN_SIZE = .8;
 const LESSON_KIT_AT = new THREE.Vector2(2.45, 1.4);
 /** Kit's resting yaw before the first lantern: turned a little toward the chain. */
 const LESSON_KIT_REST = -.4;
+
+// From Kit in the near right, the path winds left and away toward the flag at the sandstone arch.
+const LOBBY_KIT_AT = new THREE.Vector2(2.3, 1.3);
+/** Director #10620: the flag stands in the arch's opening, clear of the frame edge, large enough to read at phone width. */
+const LOBBY_FLAG_AT = new THREE.Vector2(-1.95, -2.05);
+const LOBBY_FLAG_SIZE = 1.65;
+/** The point clip's arm is level from 0.30 s to 0.45 s; Kit holds it here to show the way. */
+export const KIT_POINT_HOLD_S = .36;
+/** Each Talk press: the arm dips to this clip time and jabs back up to the hold over KIT_POINT_HIT_S, then the lantern lights. */
+const KIT_JAB_FROM_S = .14;
+/** A warm light at the flag once the whole route is lit, so the eye ends there. */
+const FLAG_LIGHT = 3.2;
+const LOBBY_LANTERNS = [
+  new THREE.Vector2(1.02, 1.36), new THREE.Vector2(-.25, .98),
+  new THREE.Vector2(-1.47, .22), new THREE.Vector2(-2.43, -.8),
+] as const;
+// Owner #10624 "like an animated wallpaper" (Lobby camp only): the scene never stops moving, gently. Kit breathes, the
+// flag ripples in the wind, the campfire flickers, sand motes blow across, the low sun breathes, and the camera follows
+// the mouse (or the tilt of a phone) a little, with a delay, so the near layer slides past the far one. All of it stops
+// in reduced motion (that path shows the still pictures instead) and costs no extra frames: it runs on the idle tick.
+/** Parallax: the camera's sideways and upward travel (board units) at the edge of the screen, and how fast it follows. */
+export const BANNER_PARALLAX = { x: .16, y: .07, follow: 2.4 } as const;
+const BREATH = { amount: .014, period: 3.4 } as const;
+const SAND_MOTES = 46;
 /** Idle drift per layer (board units of sway and seconds per cycle): the far wall moves most, the ground layer is the anchor. */
 const DRIFT: Record<'far' | 'mid' | 'kit' | 'fore' | 'light', { x: number; y: number; period: number }> = {
   far: { x: .09, y: .02, period: 11 }, mid: { x: 0, y: 0, period: 1 }, kit: { x: .012, y: 0, period: 9 },
@@ -116,8 +146,11 @@ const EMBER_POOL = 12;
 
 /** Camera direction from its target: one tilted 2.5D view (about 31° down), a little from the left so blocks show sides. */
 const VIEW_DIR = new THREE.Vector3(.1, .62, 1).normalize();
+const LOBBY_VIEW_DIR = new THREE.Vector3(-.06, .48, 1).normalize();
 /** Frame margins in NDC (the Talk button sits top right, so the right and top keep a little more room). */
-const MARGIN = { left: .06, right: .1, top: .1, bottom: .05 } as const;
+const BASE_MARGIN = { left: .06, right: .1, top: .1, bottom: .05 } as const;
+/** The Lobby camp keeps the flag and Kit's reach well inside the frame. */
+const LOBBY_MARGIN = { left: .12, right: .08, top: .14, bottom: .05 } as const;
 
 type Look = {
   sun: THREE.Color; sunPower: number; sky: THREE.Color; ground: THREE.Color; ambient: number; air: THREE.Color;
@@ -137,6 +170,7 @@ const BEATS: readonly Look[] = [
   // 2 result: still dusk, but the lantern burns and the route glows toward the flag.
   look(0xffa776, .95, 0xa29ad6, 0x6c4a5e, 1, 0xb79ab4, 1, 1, .45),
 ];
+const CAMP_DUSK = look(0xffc7a9, 1.05, 0xbec9ec, 0x5d465b, 1.15, 0x8d779b, 0, 0, 1);
 const copyLook = (from: Look): Look => ({ ...from, sun: from.sun.clone(), sky: from.sky.clone(), ground: from.ground.clone(), air: from.air.clone() });
 const easeOut = (t: number) => 1 - (1 - Math.min(1, Math.max(0, t))) ** 3;
 /** Shortest signed angle from `from` to `to`. */
@@ -181,10 +215,37 @@ function ownMaterial(root: THREE.Object3D, name: string) {
   return owned;
 }
 
+/** Keep the original right-arm aim. The other hand rests while Kit's face follows the pointing gesture. */
+function campPoint(clip: THREE.AnimationClip, idle: THREE.AnimationClip | undefined) {
+  const gesture = clip.clone();
+  const tilt = new THREE.Euler();
+  const turn = new THREE.Quaternion();
+  const rotation = new THREE.Quaternion();
+  for (const track of gesture.tracks) {
+    const size = track.getValueSize();
+    if (/^Left(?:Shoulder|Arm|ForeArm|Hand)\./.test(track.name)) {
+      const rest = idle?.tracks.find(candidate => candidate.name === track.name)?.values.subarray(0, size);
+      if (rest) for (let i = 0; i < track.values.length; i += size) track.values.set(rest, i);
+    } else if (track.name === 'Head.quaternion') {
+      track.times.forEach((time, index) => {
+        const weight = Math.min(1, time / KIT_POINT_HIT_S, (clip.duration - time) / .22);
+        tilt.set(-.14 * weight, -.46 * weight, 0);
+        turn.setFromEuler(tilt);
+        const offset = index * size;
+        rotation.fromArray(track.values, offset).premultiply(turn).toArray(track.values, offset);
+      });
+    }
+  }
+  return gesture;
+}
+
 export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: boolean; scene?: BannerLessonScene },
-  cb: { onState(state: BannerState): void; onAsset?(url: string): void }): BannerScene {
+  cb: { onState(state: BannerState): void; onAsset?(url: string): void; onLit?(count: number): void }): BannerScene {
   const { still } = init;
   const lesson = init.scene?.key === 'ck-lantern' ? init.scene : undefined;
+  const lobby = lesson?.composition === 'harbor';
+  const view = lobby ? LOBBY_VIEW_DIR : VIEW_DIR;
+  const lanternAt = (index: number) => lobby ? LOBBY_LANTERNS[index]! : lessonLanternAt(index);
   const lanternCount = lesson ? Math.max(1, Math.min(4, Math.round(lesson.lanternSteps))) : 0;
   let beat: BannerBeat = init.beat;
   let paused = false;
@@ -204,6 +265,9 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
   /** Lesson mode: lights up to `wantedLit` once the scene exists (set below). */
   let showLit: () => void = () => {};
   let idleTick: ((dt: number) => void) | null = null;
+  /** Parallax goal from the pointer or the device tilt (-1..1 each), and the listeners to remove on teardown. */
+  const lean = { x: 0, y: 0 };
+  const unlisten: (() => void)[] = [];
   /** Starts the busy tick unless it already runs (a beat and a lantern never run two ticks, which would double the speed). */
   let kick: () => void = () => {};
 
@@ -224,6 +288,7 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
   const teardown = () => {
     if (ended) return;
     ended = true;
+    unlisten.splice(0).forEach(off => off());
     abort.abort();
     clearTimeout(timer);
     mixer?.stopAllAction();
@@ -279,7 +344,7 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
     sun.shadow.mapSize.set(512, 512);
     Object.assign(sun.shadow.camera, { left: -4.2, right: 4.2, top: 2.8, bottom: -2.8, near: .5, far: 16 });
     sun.shadow.normalBias = .035;
-    const rim = new THREE.DirectionalLight(0xb7bdff, .55);
+    const rim = new THREE.DirectionalLight(0xb7bdff, lobby ? .82 : .55);
     rim.position.set(3, 2.6, -5);
     const ambient = new THREE.HemisphereLight(0xffffff, 0xffffff, 1);
     scene.add(sun, sun.target, rim, ambient);
@@ -332,23 +397,41 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
         if (paint instanceof THREE.MeshStandardMaterial) paint.metalness *= .45;
       });
     });
-    const kitAt = lesson ? LESSON_KIT_AT : KIT_AT;
-    const kit = stand(fit(kitModel, KIT_HEIGHT, 'banner-kit'), kitAt, layers?.kit);
+    const kitAt = lobby ? LOBBY_KIT_AT : lesson ? LESSON_KIT_AT : KIT_AT;
+    const kit = stand(fit(kitModel, lobby ? 1.9 : KIT_HEIGHT, 'banner-kit'), kitAt, layers?.kit);
     const clip = (name: string) => kitAsset.animations.find(asset => asset.name === `kit_${name}`);
     const actor = new THREE.AnimationMixer(kitModel);
     mixer = actor;
     const action = (name: string, once: boolean) => {
       const found = clip(name);
       if (!found) return undefined;
-      const made = actor.clipAction(found);
+      const motion = lobby && name === 'point' ? campPoint(found, clip('idle')) : found;
+      const made = actor.clipAction(motion);
       if (once) { made.setLoop(THREE.LoopOnce, 1); made.clampWhenFinished = true; }
       return made;
     };
     const idle = action('idle', false);
     const torch = action('torch', true);
     const cheer = action('cheer', true);
-    const point = lesson ? action('point', true) : undefined;
+    // Lobby (Director #10620): Kit never rests with his arms down or spread. He holds the point's level arm at the
+    // lantern to light next, then at the flag, and each Talk press lifts the arm into that hold again.
+    const pointClip = clip('point');
+    const hold = lobby && pointClip ? actor.clipAction(campPoint(pointClip, clip('idle'))) : undefined;
+    const point = lesson && !hold ? action('point', true) : undefined;
     let playing: THREE.AnimationAction | undefined;
+    /** Shows the held point (the arm at `time` of the clip) as Kit's only pose. */
+    const holdPose = (time = KIT_POINT_HOLD_S) => {
+      if (!hold) return false;
+      if (playing !== hold) {
+        actor.stopAllAction();
+        hold.reset().setEffectiveWeight(1).play();
+        playing = hold;
+      }
+      hold.paused = true;
+      hold.time = time;
+      actor.update(0);
+      return true;
+    };
     const play = (next: THREE.AnimationAction | undefined, speed = 1) => {
       if (!next || next === playing) return;
       playing?.fadeOut(.12);
@@ -364,6 +447,7 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
     });
     /** Reduced motion: one held pose per beat, no clip runs. */
     const pose = (target: BannerBeat) => {
+      if (lobby && holdPose()) return;
       actor.stopAllAction();
       playing = undefined;
       const held = target === 2 && !lesson ? cheer ?? idle : idle;
@@ -395,7 +479,7 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
     };
     const chain: Lantern[] = lesson
       ? Array.from({ length: lanternCount }, (_, index) => makeLantern(index === 0 ? lanternTemplate : lanternTemplate.clone(true),
-        lessonLanternAt(index), LESSON_LANTERN_SIZE, `banner-lantern-${index + 1}`, `banner-lantern-glow-${index + 1}`, layers!.light))
+        lanternAt(index), lobby ? .91 : LESSON_LANTERN_SIZE, `banner-lantern-${index + 1}`, `banner-lantern-glow-${index + 1}`, layers!.light))
       : [];
     const single = lesson ? undefined : makeLantern(lanternTemplate, LANTERN_AT, LANTERN_SIZE, 'banner-lantern', 'banner-lantern-glow');
     const lantern = single?.body;
@@ -404,7 +488,13 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
 
     // ART-017 route steps; each owns its inlay so the glow can run step by step. Default: toward the flag. Lesson: one on
     // each link of the chain, glowing when the lantern it leads to lights.
-    const stepTemplate = fit(assets.get('step')!.scene, STEP_SIZE, 'banner-step');
+    const stepArt = assets.get('step')!.scene;
+    if (lobby) {
+      dropMeshes(stepArt, ['Footprint 1', 'Footprint 2']);
+      ownMaterial(stepArt, 'Bevel')?.color.setHex(0x8f614e);
+      ownMaterial(stepArt, 'Inlay tile')?.color.setHex(0x956d56);
+    }
+    const stepTemplate = fit(stepArt, lobby ? STEP_SIZE * .82 : STEP_SIZE, 'banner-step');
     const stepAt = (x: number, z: number, toward: readonly [number, number], index: number, parent?: THREE.Object3D) => {
       const step = index === 0 ? stepTemplate : stepTemplate.clone(true);
       const inlay = ownMaterial(step, 'Inlay tile') ?? new THREE.MeshStandardMaterial();
@@ -414,20 +504,49 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
       stand(step, new THREE.Vector2(x, z), parent).position.y += .01;
       return inlay;
     };
+    const path = lobby ? [kitAt, ...chain.map((_, index) => lanternAt(index)), LOBBY_FLAG_AT] : chain.map((_, index) => lanternAt(index));
     const steps = lesson
-      ? chain.slice(1).map((_, index) => {
-        const from = lessonLanternAt(index), to = lessonLanternAt(index + 1);
-        return stepAt((from.x + to.x) / 2, (from.y + to.y) / 2, [to.x, to.y], index, layers!.fore);
+      ? path.slice(1).map((to, index) => {
+        const from = path[index]!;
+        return stepAt((from.x + to.x) / 2, (from.y + to.y) / 2, [to.x, to.y], index, lobby ? layers!.mid : layers!.fore);
       })
       : ROUTE.map(([x, z], index) => stepAt(x, z, ROUTE[index + 1] ?? [FLAG_AT.x, FLAG_AT.y], index));
-    const flag = lesson ? undefined : stand(fit(assets.get('flag')!.scene, FLAG_SIZE, 'banner-flag'), FLAG_AT);
-    if (flag) flag.rotation.y = -.5;
+    const flagAt = lobby ? LOBBY_FLAG_AT : FLAG_AT;
+    const flag = !lesson || lobby
+      ? stand(fit(assets.get('flag')!.scene, lobby ? LOBBY_FLAG_SIZE : FLAG_SIZE, 'banner-flag'), flagAt, layers?.mid)
+      : undefined;
+    if (flag) flag.rotation.y = lobby ? -.2 : -.5;
+    // Lobby: the route ends in a warm pool of light at the flag once every lantern burns.
+    const flagGlow = lobby ? new THREE.PointLight(0xffb15a, 0, 3.6, 2) : undefined;
+    if (flagGlow && flag) {
+      flagGlow.name = 'banner-flag-glow';
+      flagGlow.position.set(flagAt.x + .25, groundAt(flagAt.x, flagAt.y) + .7, flagAt.y + .45);
+      (layers?.light ?? scene).add(flagGlow);
+    }
+    // Lobby wallpaper: the flag's cloth ripples in the wind (its own vertices, from the hoist outwards).
+    let waveFlag: (t: number) => void = () => {};
+    const cloth = lobby ? flag?.getObjectByName('Flag fabric') as THREE.Mesh | undefined : undefined;
+    if (cloth) {
+      const position = cloth.geometry.getAttribute('position') as THREE.BufferAttribute;
+      const rest = Float32Array.from(position.array as ArrayLike<number>);
+      let minX = Infinity, maxX = -Infinity;
+      for (let i = 0; i < position.count; i++) { minX = Math.min(minX, rest[i * 3]!); maxX = Math.max(maxX, rest[i * 3]!); }
+      const span = Math.max(1e-4, maxX - minX);
+      waveFlag = t => {
+        for (let i = 0; i < position.count; i++) {
+          const along = (rest[i * 3]! - minX) / span;
+          position.setZ(i, rest[i * 3 + 2]! + Math.sin(along * 5.5 - t * 3.6) * .06 * along + Math.sin(t * 1.3) * .015 * along);
+        }
+        position.needsUpdate = true;
+      };
+      waveFlag(0);
+    }
 
     // The camp tent (desert-map camp.glb): its own sand disc is dropped and the tent floor (the disc's top) stands on the
     // ART-014 sand, turned a little so the tent shows its side; the campfire sits between the tent and Kit.
     const campModel = assets.get('camp')!.scene;
     const campFloor = dropMeshes(campModel, ['sand_top', 'sand_side']);
-    const camp = stand(fit(campModel, CAMP_SIZE, 'banner-camp', campFloor), CAMP_AT, layers?.mid);
+    const camp = stand(fit(campModel, lobby ? 1.6 : CAMP_SIZE, 'banner-camp', campFloor), lobby ? new THREE.Vector2(.6, -1.55) : CAMP_AT, layers?.mid);
     camp.rotation.y = .3;
     // Its campfire burns with the lantern (dark on the place and problem beats, lit on the result beat).
     const flames: { mesh: THREE.Mesh; flame: THREE.MeshStandardMaterial; strength: number }[] = [];
@@ -438,9 +557,12 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
     }
 
     // The ART-010 tower island: its grass top a low mesa above the sand, its rock base buried, behind the flag.
-    const tower = stand(fit(assets.get('tower')!.scene, TOWER_SIZE, 'banner-tower', 0), TOWER_AT, layers?.mid);
-    tower.position.y += TOWER_LIFT;
-    tower.rotation.y = -.35;
+    const towerAsset = assets.get('tower');
+    const tower = towerAsset && stand(fit(towerAsset.scene, TOWER_SIZE, 'banner-tower', 0), TOWER_AT, layers?.mid);
+    if (tower) {
+      tower.position.y += TOWER_LIFT;
+      tower.rotation.y = -.35;
+    }
 
     // Lesson mode light layer: embers rising from each lit lantern (fewer on a slower tier, none on Lite or reduced motion).
     let embersShown = EMBERS_PER_LANTERN.medium;
@@ -480,7 +602,7 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
     };
     frameBox(kit, undefined, true);
     [lantern, ...chain.map(entry => entry.body), camp, flag].forEach(object => { if (object) frameBox(object); });
-    frameBox(tower, groundAt(TOWER_AT.x, TOWER_AT.y));
+    if (tower) frameBox(tower, groundAt(TOWER_AT.x, TOWER_AT.y));
     const frameCentre = new THREE.Box3().setFromPoints(framePoints).getCenter(new THREE.Vector3());
 
     const camera = new THREE.PerspectiveCamera(26, 430 / 180, .1, 60);
@@ -489,7 +611,7 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
     const up = new THREE.Vector3();
     const point3 = new THREE.Vector3();
     const place = (distance: number) => {
-      camera.position.copy(target).addScaledVector(VIEW_DIR, distance);
+      camera.position.copy(target).addScaledVector(view, distance);
       camera.lookAt(target);
       camera.updateMatrixWorld(true);
       camera.updateProjectionMatrix();
@@ -505,6 +627,7 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
     };
     const resize = (width: number, height: number) => {
       if (width < 2 || height < 2) return;
+      const MARGIN = lobby ? LOBBY_MARGIN : BASE_MARGIN;
       camera.aspect = width / height;
       const roomX = 2 - MARGIN.left - MARGIN.right;
       const roomY = 2 - MARGIN.top - MARGIN.bottom;
@@ -531,8 +654,72 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
       // The haze starts just behind the camp, as it did at the old fixed distance.
       fog.near = distance + 2.5;
       fog.far = distance + 13;
+      restCamera.copy(camera.position); restTarget.copy(target);
+      right.setFromMatrixColumn(camera.matrixWorld, 0); up.setFromMatrixColumn(camera.matrixWorld, 1);
+      restRight.copy(right); restUp.copy(up);
+    };
+    /** The framed camera at rest; parallax moves it from here (the margins keep every piece in view). */
+    const restCamera = new THREE.Vector3(), restTarget = new THREE.Vector3(), restRight = new THREE.Vector3(), restUp = new THREE.Vector3();
+    const leaned = { x: 0, y: 0 };
+    const applyLean = () => {
+      camera.position.copy(restCamera).addScaledVector(restRight, leaned.x * BANNER_PARALLAX.x).addScaledVector(restUp, leaned.y * BANNER_PARALLAX.y);
+      camera.lookAt(point3.copy(restTarget).addScaledVector(restRight, leaned.x * BANNER_PARALLAX.x * .35));
+      camera.updateMatrixWorld(true);
     };
     resize(430, 180);
+
+    // Lobby wallpaper: sand motes blowing across the camp in the low sun (one draw; fewer on a slow tier, none still).
+    const moteCount = lobby && !still ? SAND_MOTES : 0;
+    const motePositions = new Float32Array(Math.max(1, moteCount) * 3);
+    const moteSeed = Array.from({ length: moteCount }, (_, i) => [((i * 0.6180339) % 1), ((i * 0.3819660 + .2) % 1), ((i * 0.7548776 + .5) % 1)] as const);
+    const moteGeometry = new THREE.BufferGeometry(); moteGeometry.setAttribute('position', new THREE.BufferAttribute(motePositions, 3));
+    const motes = new THREE.Points(moteGeometry, new THREE.PointsMaterial({ color: 0xffd9a8, size: .035, transparent: true, opacity: .75, depthWrite: false }));
+    motes.name = 'banner-sand-motes'; motes.frustumCulled = false; motes.visible = moteCount > 0;
+    if (moteCount) (layers?.fore ?? scene).add(motes);
+    const blowMotes = (t: number) => {
+      for (let i = 0; i < moteCount; i++) {
+        const [a, b, c] = moteSeed[i]!;
+        const travel = (a + t * (.035 + c * .03)) % 1;
+        motePositions[i * 3] = 3.2 - travel * 6.6;
+        motePositions[i * 3 + 1] = .12 + b * 1.1 + Math.sin(t * 1.3 + i) * .05;
+        motePositions[i * 3 + 2] = -2.4 + c * 4.2 + Math.sin(t * .7 + i * 2.1) * .08;
+      }
+      moteGeometry.attributes.position!.needsUpdate = true;
+    };
+    if (moteCount) blowMotes(0);
+    // Kit's breathing: a slow lift of the whole figure (his clip holds the point; this keeps him alive between talks).
+    const kitRestY = kit.position.y, kitRestScale = kit.scale.y;
+    const wallpaper = (t: number, dt: number) => {
+      if (!lobby || still) return;
+      const breath = Math.sin(t * Math.PI * 2 / BREATH.period);
+      kit.position.y = kitRestY + breath * BREATH.amount * .6;
+      kit.scale.y = kitRestScale * (1 + breath * BREATH.amount * .5);
+      waveFlag(t);
+      blowMotes(t);
+      // The low sun breathes a little, so the light on the sand is never frozen.
+      sun.intensity = shown.sunPower * (1 + Math.sin(t * .45) * .05);
+      // Parallax follows the pointer/tilt with a delay (Wallpaper Engine's "delay": no jerk, no snap).
+      const follow = 1 - Math.exp(-dt * BANNER_PARALLAX.follow);
+      leaned.x += (lean.x - leaned.x) * follow; leaned.y += (lean.y - leaned.y) * follow;
+      applyLean();
+    };
+    if (lobby && !still) {
+      const onPointer = (event: PointerEvent) => {
+        if (event.pointerType === 'touch') return;
+        // Leans by where the pointer is on the window (as a wallpaper does), so it never jumps at the banner's edge.
+        const halfW = Math.max(1, window.innerWidth / 2), halfH = Math.max(1, window.innerHeight / 2);
+        lean.x = THREE.MathUtils.clamp((event.clientX - halfW) / halfW, -1, 1);
+        lean.y = THREE.MathUtils.clamp(-(event.clientY - halfH) / halfH, -1, 1);
+      };
+      const onTilt = (event: DeviceOrientationEvent) => {
+        if (event.gamma == null || event.beta == null) return;
+        lean.x = THREE.MathUtils.clamp(event.gamma / 25, -1, 1);
+        lean.y = THREE.MathUtils.clamp((45 - event.beta) / 35, -1, 1);
+      };
+      addEventListener('pointermove', onPointer, { passive: true });
+      addEventListener('deviceorientation', onTilt, { passive: true });
+      unlisten.push(() => removeEventListener('pointermove', onPointer), () => removeEventListener('deviceorientation', onTilt));
+    }
 
     // ---- Lesson mode: lanterns, Kit's point, layer drift ----
     /** How many lanterns burn now (lesson mode). */
@@ -546,12 +733,21 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
       const to = chain[index]!.body.position;
       return Math.atan2(to.x - kitAt.x, to.z - kitAt.y) - KIT_POINT_AIM;
     };
+    /** Lobby: the yaw that puts the pointing arm on the flag at the end of the route. */
+    const yawTowardFlag = () => Math.atan2(flagAt.x - kitAt.x, flagAt.y - kitAt.y) - KIT_POINT_AIM;
+    /** Lobby: Kit always shows the way, at the next dark lantern or, once all burn, at the flag. */
+    const restingYaw = () => {
+      if (!lobby) return LESSON_KIT_REST;
+      return lit >= lanternCount ? yawTowardFlag() : yawToward(lit);
+    };
+    kitYaw = restingYaw();
     const ignite = (index: number, now: number, snap: boolean) => {
       const entry = chain[index]!;
       if (entry.on) return;
       entry.on = true; entry.since = now;
       if (snap) entry.ember = 1;
       lit = Math.max(lit, index + 1);
+      if (lobby) cb.onLit?.(lit);
     };
     const paintLesson = () => {
       chain.forEach((entry, index) => {
@@ -559,13 +755,22 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
         const age = (clock - entry.since) * 1000 / BEAT_MS;
         const ignition = entry.on && !still && age < 1 ? Math.sin(Math.PI * age) * (1 - age) : 0;
         entry.glass.emissiveIntensity = LANTERN_EMBER_STRENGTH * entry.ember * (1 + .24 * ignition);
-        entry.glow.intensity = entry.ember * LANTERN_LIGHT * (1 + .045 * Math.sin(clock * 7.3 + index * 1.7) * (still ? 0 : 1)) + 3.4 * ignition;
+        const strength = lobby ? 3.3 : LANTERN_LIGHT;
+        entry.glow.intensity = entry.ember * strength * (1 + .045 * Math.sin(clock * 7.3 + index * 1.7) * (still ? 0 : 1)) + 3.4 * ignition;
         // The step that leads to this lantern glows with it.
-        const inlay = index > 0 ? steps[index - 1] : undefined;
-        if (inlay) inlay.emissiveIntensity = STEP_GLOW_STRENGTH * (entry.on ? still ? 1 : easeOut(age) : 0);
+        const inlay = steps[lobby ? index : index - 1];
+        if (inlay) inlay.emissiveIntensity = (lobby ? CAMP_PATH_GLOW : STEP_GLOW_STRENGTH) * (entry.on ? still ? 1 : easeOut(age) : 0);
       });
-      const warmth = lit / Math.max(1, lanternCount);
-      flames.forEach(({ mesh, flame, strength }) => { mesh.visible = warmth > .02; flame.emissiveIntensity = strength * warmth; });
+      if (lobby) {
+        const last = chain[lanternCount - 1]!;
+        const arrival = lit === lanternCount ? still ? 1 : easeOut((clock - last.since) * 1000 / BEAT_MS) : 0;
+        steps[lanternCount]!.emissiveIntensity = CAMP_PATH_GLOW * arrival;
+        if (flagGlow) flagGlow.intensity = FLAG_LIGHT * arrival;
+      }
+      // Lobby wallpaper: the campfire always burns low and flickers, and grows as the lanterns light.
+      const warmth = lobby ? .35 + .65 * lit / Math.max(1, lanternCount) : lit / Math.max(1, lanternCount);
+      const flickerNow = lobby && !still ? .82 + .12 * Math.sin(clock * 9.1) + .06 * Math.sin(clock * 23.7) : 1;
+      flames.forEach(({ mesh, flame, strength }) => { mesh.visible = warmth > .02; flame.emissiveIntensity = strength * warmth * flickerNow; });
       kit.rotation.y = kitYaw;
     };
     const drift = (dt: number) => {
@@ -598,7 +803,7 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
       if (returning) {
         returning.t += dt;
         const done = easeOut(returning.t * 1000 / RETURN_MS);
-        kitYaw = returning.from + turnBetween(returning.from, LESSON_KIT_REST) * done;
+        kitYaw = returning.from + turnBetween(returning.from, restingYaw()) * done;
         if (returning.t * 1000 < RETURN_MS) return true;
         returning = null;
         return lit < wantedLit;
@@ -606,6 +811,17 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
       if (!pointing) return false;
       pointing.t += dt;
       kitYaw = pointing.from + turnBetween(pointing.from, pointing.to) * easeOut(pointing.t * 1000 / TURN_MS);
+      if (hold) {
+        // Lobby: the held arm dips and jabs back to level at the lantern; it lights at the top, then Kit turns on.
+        const jab = Math.sin(Math.PI * Math.min(1, pointing.t / KIT_POINT_HIT_S));
+        holdPose(KIT_POINT_HOLD_S - (KIT_POINT_HOLD_S - KIT_JAB_FROM_S) * jab);
+        if (pointing.t >= KIT_POINT_HIT_S) ignite(pointing.index, clock, false);
+        if (chain[pointing.index]!.on && (clock - chain[pointing.index]!.since) * 1000 >= BEAT_MS) {
+          pointing = null;
+          if (lit >= wantedLit) returning = { t: 0, from: kitYaw };
+        }
+        return true;
+      }
       if (pointing.t >= KIT_POINT_HIT_S) ignite(pointing.index, clock, false);
       const age = (clock - chain[pointing.index]!.since) * 1000;
       if (chain[pointing.index]!.on && age >= BEAT_MS && pointing.t >= pointEnd) {
@@ -619,8 +835,8 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
     const nextPoint = () => {
       if (pointing || lit >= wantedLit) return false;
       returning = null;
-      for (let index = lit; index < wantedLit - 1; index++) ignite(index, clock, true);
-      const index = wantedLit - 1;
+      if (!lobby) for (let index = lit; index < wantedLit - 1; index++) ignite(index, clock, true);
+      const index = lobby ? lit : wantedLit - 1;
       pointing = { index, t: 0, from: kitYaw, to: yawToward(index) };
       // A new step while the last point still plays starts the point again from the wind-up.
       if (point) { if (playing === point) point.reset().play(); else play(point); oneShot = true; }
@@ -631,12 +847,15 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
       if (still) {
         // Reduced motion: the lanterns snap on and Kit holds his resting pose (no turn, no clip).
         for (let index = lit; index < wantedLit; index++) ignite(index, clock, true);
+        if (lobby) kitYaw = restingYaw();
         paintLesson();
         loop?.wake();
         return;
       }
-      if (pointing) ignite(pointing.index, clock, true);
-      pointing = null;
+      if (!lobby) {
+        if (pointing) ignite(pointing.index, clock, true);
+        pointing = null;
+      }
       nextPoint();
       kick();
     };
@@ -661,13 +880,13 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
       kit.rotation.y = yaw;
     };
     const settle = () => {
-      Object.assign(shown, copyLook(BEATS[beat]!));
+      Object.assign(shown, copyLook(lobby ? CAMP_DUSK : BEATS[beat]!));
       paint(steps.map(() => shown.route), 0);
     };
     // Advance the eased transition; true while anything still moves.
     const advance = (dt: number) => {
       elapsed += dt * 1000;
-      const target = BEATS[beat]!;
+      const target = lobby ? CAMP_DUSK : BEATS[beat]!;
       const t = easeOut(elapsed / BEAT_MS);
       shown.sun.lerpColors(from.sun, target.sun, t); shown.sky.lerpColors(from.sky, target.sky, t);
       shown.ground.lerpColors(from.ground, target.ground, t); shown.air.lerpColors(from.air, target.air, t);
@@ -692,6 +911,7 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
       if (!moving && lit < wantedLit) moving = nextPoint();
       moving = advance(dt) || moving;
       actor.update(Math.min(dt, .075));
+      wallpaper(clock, dt);
       return moving || oneShot;
     };
     let animating = false;
@@ -710,6 +930,7 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
       drift(dt);
       paint(steps.map(() => shown.route), 0);
       actor.update(Math.min(dt, .075));
+      wallpaper(clock, dt);
     };
 
     showBeat = animate => {
@@ -734,9 +955,10 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
     // Start in the end state of the initial beat (the cover picture showed it already), with any lanterns the talk already
     // lit while the models loaded burning at once.
     if (lesson) for (let index = 0; index < wantedLit; index++) ignite(index, clock, true);
+    if (lobby) kitYaw = restingYaw();
     settle();
     if (still) pose(beat);
-    else play(idle);
+    else if (!(lobby && holdPose())) play(idle);
 
     // A measured tier only changes how much the banner draws; it never removes the scene (HARBOR-10328: the loop reports a
     // Lite measurement through onLost, and the warm-up frames of a fresh scene can measure Lite on a capable PC).
@@ -776,7 +998,7 @@ export function mountBanner(host: HTMLElement, init: { beat: BannerBeat; still: 
     try {
       const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
       const assets = new Map<AssetKey, GLTF>();
-      await Promise.all((Object.entries(lesson ? LESSON_FILES : FILES) as [AssetKey, string][]).map(async ([key, url]) => {
+      await Promise.all((Object.entries(lobby ? LOBBY_FILES : lesson ? LESSON_FILES : FILES) as [AssetKey, string][]).map(async ([key, url]) => {
         cb.onAsset?.(url);
         const response = await fetch(url, { signal: abort.signal, credentials: 'omit' });
         if (!response.ok) throw new Error(`Banner model unavailable: ${key}`);

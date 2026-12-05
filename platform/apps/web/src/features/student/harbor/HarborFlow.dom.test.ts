@@ -20,15 +20,16 @@ const course = (id: string, slug: string, en: string, th: string) => ({ id, slug
 const lesson = (id: string, courseId: string, sortOrder: number, state: MapLesson['state']): MapLesson =>
   ({ id, slug: `${courseId}-${id}`, title: { en: `L ${id}`, th: `บท ${id}` }, courseId, moduleId: `m-${courseId}`, sortOrder, state });
 
-/** Four courses: Coding Knight in progress (home), HKICO ready, POSN all locked, Luau all done. */
-function flowMap(classes: CourseMap['classes'] = [{ id: 'cls', name: 'Class A', courseIds: ['hk', 'ck', 'po', 'lu'] }]): CourseMap {
-  const courses = [course('hk', 'hkico-python', 'HKICO Python', 'เอชเคไอโค ไพทอน'), course('ck', 'coding-knight', 'Coding Knight', 'อัศวินโค้ด'),
-    course('po', 'posn', 'fastx POSN', 'ฟาสต์เอ็กซ์ สอวน.'), course('lu', 'luau', 'Luau Lab', 'ห้องทดลองลูอาว')];
+/** Owner #10624 Lobby courses: Coding Knight in progress (home), HKICO papers ready, Mars all locked; Luau (all done)
+ * stays in the map data but never on the Lobby sea. */
+function flowMap(classes: CourseMap['classes'] = [{ id: 'cls', name: 'Class A', courseIds: ['hk', 'ck', 'ma', 'lu'] }]): CourseMap {
+  const courses = [course('hk', 'hkico-papers', 'HKICO papers', 'ข้อสอบ HKICO'), course('ck', 'coding-knight', 'Coding Knight', 'อัศวินโค้ด'),
+    course('ma', 'mars', 'Mars Base', 'ฐานบนดาวอังคาร'), course('lu', 'luau', 'Luau Lab', 'ห้องทดลองลูอาว')];
   const modules = courses.map((item, index) => ({ id: `m-${item.id}`, courseId: item.id, title: { en: `World ${index + 1}`, th: `โลก ${index + 1}` }, sortOrder: 1 }));
   const lessons = [
     lesson('hk1', 'hk', 1, 'ready'), lesson('hk2', 'hk', 2, 'locked'),
     lesson('ck1', 'ck', 1, 'completed'), lesson('ck2', 'ck', 2, 'current'), lesson('ck3', 'ck', 3, 'locked'),
-    lesson('po1', 'po', 1, 'locked'), lesson('po2', 'po', 2, 'locked'),
+    lesson('ma1', 'ma', 1, 'locked'), lesson('ma2', 'ma', 2, 'locked'),
     lesson('lu1', 'lu', 1, 'completed'), lesson('lu2', 'lu', 2, 'mastered'), lesson('lu3', 'lu', 3, 'completed'),
   ];
   return { classes, elsewhere: [], courses, modules, lessons, byClass: new Map(classes.map(item => [item.id, lessons])) };
@@ -59,10 +60,10 @@ const hrefs = () => ({ start: start().getAttribute('href'), modules: modulesLink
 describe.each(['en', 'th'] as const)('Harbor flow: choosing another island keeps the class (%s)', locale => {
   it('moves the story card to the chosen course; Start keeps class=<id> and targets that course\'s next lesson', () => {
     const t = show({ locale });
-    act(() => island('hkico-python').click());
-    expect(island('hkico-python').getAttribute('aria-pressed')).toBe('true');
-    expect(card().dataset.course).toBe('hkico-python');
-    expect(card().querySelector('.harbor-course-line')?.textContent).toContain(locale === 'th' ? 'เอชเคไอโค ไพทอน' : 'HKICO Python');
+    act(() => island('hkico-papers').click());
+    expect(island('hkico-papers').getAttribute('aria-pressed')).toBe('true');
+    expect(card().dataset.course).toBe('hkico-papers');
+    expect(card().querySelector('.harbor-course-line')?.textContent).toContain(locale === 'th' ? 'ข้อสอบ HKICO' : 'HKICO papers');
     expect(card().querySelector('h2')?.textContent).toBe(locale === 'th' ? 'บท hk1' : 'L hk1');
     const href = start().getAttribute('href')!;
     expect(href).toBe(lessonLink('hk1', 'cls', { courseId: 'hk', moduleId: 'm-hk' }));
@@ -82,10 +83,10 @@ describe('Harbor flow: switching courses and back', () => {
       progress: card().querySelector('.harbor-progress strong')?.textContent, ...hrefs() };
     expect(first.title).toBe('L ck2');
     expect(first.progress).toBe(t.lessonsDoneOf(1, 3));
-    act(() => island('hkico-python').click());
+    act(() => island('hkico-papers').click());
     expect(card().querySelector('.harbor-progress strong')?.textContent).toBe(t.lessonsDoneOf(0, 2));
-    act(() => island('luau').click());
-    expect(card().querySelector('.harbor-progress strong')?.textContent).toBe(t.lessonsDoneOf(3, 3));
+    act(() => island('mars').click());
+    expect(card().querySelector('.harbor-progress strong')?.textContent).toBe(t.lessonsDoneOf(0, 2));
     act(() => island('coding-knight').click());
     expect(island('coding-knight').getAttribute('aria-pressed')).toBe('true');
     expect(islands().filter(item => item.getAttribute('aria-pressed') === 'true')).toHaveLength(1);
@@ -96,7 +97,7 @@ describe('Harbor flow: switching courses and back', () => {
 });
 
 describe.each(['en', 'th'] as const)('Harbor flow: nothing open to start (%s)', locale => {
-  it.each([['posn', 'po', 'all locked'], ['luau', 'lu', 'all done']] as const)('%s (%s, %s) offers the overview, never a lesson', (slug, id, _why) => {
+  it.each([['mars', 'ma', 'all locked']] as const)('%s (%s, %s) offers the overview, never a lesson', (slug, id, _why) => {
     const t = show({ locale });
     act(() => island(slug).click());
     expect(card().querySelector('h2')?.textContent).toBe(t.allDone);
@@ -105,32 +106,45 @@ describe.each(['en', 'th'] as const)('Harbor flow: nothing open to start (%s)', 
     // No lesson link anywhere on the card, and no locked lesson anywhere on the page.
     expect(card().querySelector('a[href^="/learn/lesson/"]')).toBeNull();
     const all = [...host.querySelectorAll('a')].map(link => link.getAttribute('href') ?? '');
-    for (const locked of ['hk2', 'ck3', 'po1', 'po2']) expect(all.some(link => link.includes(`/learn/lesson/${locked}`))).toBe(false);
+    for (const locked of ['hk2', 'ck3', 'ma1', 'ma2']) expect(all.some(link => link.includes(`/learn/lesson/${locked}`))).toBe(false);
+  });
+
+  it('an island whose every lesson is locked stands faded (HSR-style), still a real button', () => {
+    show({ locale });
+    expect(island('mars').closest('li')?.hasAttribute('data-locked')).toBe(true);
+    expect(island('coding-knight').closest('li')?.hasAttribute('data-locked')).toBe(false);
+    expect(island('mars').tagName).toBe('BUTTON');
+  });
+
+  it('a course outside the three (Luau, all done) is not on the Lobby sea at all', () => {
+    show({ locale });
+    expect(host.querySelector('.harbor-island[data-course="luau"]')).toBeNull();
+    expect(islands().map(item => item.dataset.course)).toEqual(['coding-knight', 'mars', 'hkico-papers']);
   });
 
   it('a calm tap on the overview opens the course modules, not a lesson', () => {
     show({ locale });
-    act(() => island('posn').click());
+    act(() => island('mars').click());
     act(() => start().click());
-    expect(where()).toBe('/learn/courses?course=po&class=cls');
+    expect(where()).toBe('/learn/courses?course=ma&class=cls');
   });
 });
 
 describe('Harbor flow: Map/List switch', () => {
   it('keeps the chosen course and the same hrefs both ways', () => {
     const t = show();
-    act(() => island('hkico-python').click());
+    act(() => island('hkico-papers').click());
     const before = hrefs();
     const [mapButton, listButton] = viewButtons();
     act(() => listButton!.click());
     expect(host.querySelector('.harbor-sea')?.getAttribute('data-view')).toBe('list');
-    expect(island('hkico-python').getAttribute('aria-pressed')).toBe('true');
-    expect(card().dataset.course).toBe('hkico-python');
+    expect(island('hkico-papers').getAttribute('aria-pressed')).toBe('true');
+    expect(card().dataset.course).toBe('hkico-papers');
     expect(hrefs()).toEqual(before);
-    expect(island('hkico-python').querySelector('.harbor-island-count')?.textContent).toBe(t.lessonsDoneOf(0, 2));
+    expect(island('hkico-papers').querySelector('.harbor-island-count')?.textContent).toBe(t.lessonsDoneOf(0, 2));
     act(() => mapButton!.click());
     expect(host.querySelector('.harbor-sea')?.getAttribute('data-view')).toBe('map');
-    expect(island('hkico-python').getAttribute('aria-pressed')).toBe('true');
+    expect(island('hkico-papers').getAttribute('aria-pressed')).toBe('true');
     expect(hrefs()).toEqual(before);
   });
 });
@@ -138,7 +152,7 @@ describe('Harbor flow: Map/List switch', () => {
 describe('Harbor flow: Start on a chosen island', () => {
   it('calm: opens the chosen course\'s lesson at once, class kept, no sail', () => {
     show({ calm: true });
-    act(() => island('hkico-python').click());
+    act(() => island('hkico-papers').click());
     act(() => start().click());
     expect(where()).toBe('/learn/lesson/hk1?class=cls&course=hk&unit=m-hk');
     expect(host.querySelector('.harbor-sea')?.hasAttribute('data-sailing')).toBe(false);
@@ -148,13 +162,13 @@ describe('Harbor flow: Start on a chosen island', () => {
     vi.useFakeTimers();
     try {
       show({ calm: false });
-      act(() => island('hkico-python').click());
+      act(() => island('hkico-papers').click());
       act(() => start().click());
       expect(host.querySelector('.harbor-sea')?.getAttribute('data-sailing')).toBe('true');
       expect(where()).toBe('/learn');
       // Choosing another island mid-voyage does not redirect the boat.
-      act(() => island('luau').click());
-      expect(island('hkico-python').getAttribute('aria-pressed')).toBe('true');
+      act(() => island('mars').click());
+      expect(island('hkico-papers').getAttribute('aria-pressed')).toBe('true');
       act(() => { vi.advanceTimersByTime(799); });
       expect(where()).toBe('/learn');
       act(() => { vi.advanceTimersByTime(1); });
@@ -166,7 +180,7 @@ describe('Harbor flow: Start on a chosen island', () => {
     vi.useFakeTimers();
     try {
       show({ calm: false, locale: 'th' });
-      act(() => island('hkico-python').click());
+      act(() => island('hkico-papers').click());
       act(() => start().click());
       expect(where()).toBe('/learn');
       act(() => start().click());
@@ -179,16 +193,16 @@ describe('Harbor flow: Start on a chosen island', () => {
 });
 
 describe('Harbor flow: "Sail the 3D sea" keeps the class', () => {
-  const twoClasses = () => flowMap([{ id: 'cls', name: 'Class A', courseIds: ['hk', 'ck', 'po', 'lu'] }, { id: 'cls-b', name: 'Class B', courseIds: ['hk', 'ck', 'po', 'lu'] }]);
+  const twoClasses = () => flowMap([{ id: 'cls', name: 'Class A', courseIds: ['hk', 'ck', 'ma', 'lu'] }, { id: 'cls-b', name: 'Class B', courseIds: ['hk', 'ck', 'ma', 'lu'] }]);
   it('links to the selector with this class whatever island or view is chosen, and opens it', () => {
     const t = show({ map: twoClasses(), classId: 'cls-b' });
     expect(sailLink().textContent).toContain(t.harborSail);
     expect(sailLink().getAttribute('href')).toBe(mapLink('cls-b'));
     expect(card().querySelector('.harbor-course-line')?.textContent).toContain('Class B');
-    act(() => island('luau').click());
+    act(() => island('mars').click());
     act(() => viewButtons()[1]!.click());
     expect(sailLink().getAttribute('href')).toBe('/learn/courses?class=cls-b');
-    expect(start().getAttribute('href')).toBe('/learn/courses?course=lu&class=cls-b');
+    expect(start().getAttribute('href')).toBe('/learn/courses?course=ma&class=cls-b');
     act(() => sailLink().click());
     expect(where()).toBe('/learn/courses?class=cls-b');
   });
@@ -198,7 +212,7 @@ describe.each(['en', 'th'] as const)('Harbor flow without WebGL (%s)', locale =>
   it('every island stays a real pressed/unpressed button with its name, never inside a canvas', () => {
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
     show({ locale });
-    expect(islands()).toHaveLength(4);
+    expect(islands()).toHaveLength(3);
     for (const item of islands()) {
       expect(item.tagName).toBe('BUTTON');
       expect(item.type).toBe('button');
@@ -207,11 +221,11 @@ describe.each(['en', 'th'] as const)('Harbor flow without WebGL (%s)', locale =>
       expect(item.closest('canvas')).toBeNull();
     }
     expect(islands().map(item => item.querySelector('.harbor-island-name')?.textContent)).toEqual(locale === 'th'
-      ? ['เอชเคไอโค ไพทอน', 'อัศวินโค้ด', 'ฟาสต์เอ็กซ์ สอวน.', 'ห้องทดลองลูอาว']
-      : ['HKICO Python', 'Coding Knight', 'fastx POSN', 'Luau Lab']);
+      ? ['อัศวินโค้ด', 'ฐานบนดาวอังคาร', 'ข้อสอบ HKICO']
+      : ['Coding Knight', 'Mars Base', 'HKICO papers']);
     // Still usable: choosing works and the Start route follows.
-    act(() => island('hkico-python').click());
-    expect(island('hkico-python').getAttribute('aria-pressed')).toBe('true');
+    act(() => island('hkico-papers').click());
+    expect(island('hkico-papers').getAttribute('aria-pressed')).toBe('true');
     expect(start().getAttribute('href')).toBe('/learn/lesson/hk1?class=cls&course=hk&unit=m-hk');
   });
 });

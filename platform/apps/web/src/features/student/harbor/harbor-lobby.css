@@ -23,6 +23,7 @@
   position: relative;
   height: 48px;
   min-height: 48px;
+  box-shadow: none;
 }
 .harbor-world { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: var(--radius-control);
   color: var(--color-primary); font-weight: 800; text-decoration: none; }
@@ -154,6 +155,10 @@
 .harbor-steps > li { flex: 1; height: 8px; border-radius: var(--radius-chip); background: var(--color-tab-track); }
 .harbor-steps > li[data-state="done"] { background: var(--color-fits); }
 .harbor-steps > li[data-state="next"] { background: var(--color-primary); }
+.harbor .harbor-steps > li[data-state="next"] {
+  background: var(--color-tab-track);
+  box-shadow: inset 0 0 0 2px var(--color-primary);
+}
 .harbor-start { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; margin-top: auto; padding: 10px 18px;
   border-radius: var(--radius-control); background: var(--color-primary); color: var(--color-on-primary); font-weight: 800; font-size: var(--type-body); text-decoration: none; }
 .harbor-start:active { transform: scale(.98); }
@@ -170,12 +175,9 @@
   background: var(--color-surface); color: var(--color-primary); font-weight: 800; text-decoration: none; box-shadow: inset 0 0 0 1px var(--color-primary); }
 .harbor-empty { padding: 24px; border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--card-shadow); }
 
-/* Self-score 768: beside the sidebar the sea was too narrow (islands met, the bar wrapped). Below 1180 px the story card
-   follows the full-width sea, as on a phone. */
-@media (max-width: 1180px) { .harbor-voyage { grid-template-columns: minmax(0, 1fr); gap: 14px; } .harbor-dispatch { grid-template-rows: minmax(200px, 30vw) auto; }
-  /* Self-score df8ecff8 (768): the map jump wrapped onto a row of its own. Stacked, the four title-row controls sit as
-     two tidy rows: level + My world, then Side quests + Map. */
-  .harbor-intro-actions { display: grid; grid-template-columns: max-content max-content; gap: 8px 10px; } }
+@media (721px <= width <= 1180px) {
+  .harbor-voyage { grid-template-columns: minmax(0, 1.4fr) minmax(264px, 1fr); gap: 14px; }
+}
 @media (max-width: 720px) {
   .harbor-voyage { grid-template-columns: minmax(0, 1fr); }
   /* QA #9217 / PLAN_NOW check 1: on a phone the main Start/Continue is in the first screen, so the compact story card
@@ -206,6 +208,7 @@
 /* QA #9307: at 320×700 the compact card must still leave Start above the bottom bar. */
 @media (max-width: 360px) {
   .harbor { gap: 12px; }
+  .harbor-intro-copy > p { display: none; }
   .harbor-dispatch-art { height: 76px; }
   .harbor-dispatch-body { gap: 4px; padding: 10px 14px 10px; }
   .harbor-talk { top: 8px; right: 8px; }

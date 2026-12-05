@@ -14,7 +14,7 @@ export function tourPageKind(path: string) {
 }
 export const LESSON_TOUR: readonly TourStep[] = ['game', 'code', 'table', 'tools', 'answer'].map(key => ({ key: key as TourKey, selector: `[data-tour="${key}"]` }));
 export const PAGE_TOUR: readonly TourStep[] = [
-  { key: 'navigation', selector: '.app-navigation' },
+  { key: 'navigation', selector: '.app-navigation, .harbor-nav-toggle, .harbor-nav-links' },
   { key: 'heading', selector: '#main-content h1,#main-content h2' },
   { key: 'page', selector: '#main-content > :not(.page-tour)' },
 ];

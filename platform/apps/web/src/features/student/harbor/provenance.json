@@ -197,6 +197,101 @@
       "status": "not imported this round: follows mooring-sign.glb (evidence only)"
     }
   ],
+  "ck_l1_harbor_posters": {
+    "lesson_version": "ck-l1-2026-11-v2",
+    "capture": "Harbor 10558 camp, still mode in bannerScene.ts, same camera and angle as Full; Director #10620 revision: Kit holds the point toward the next lantern, then the flag",
+    "source_models": [
+      "ART-007 camp lantern",
+      "ART-014 camp environment",
+      "ART-017 route marker and flag",
+      "A2 kit-point (original character rig and gesture)",
+      "desert-map-r1 camp (existing camp tent)"
+    ],
+    "licence_source": "Project-authored capture of existing Algorithmics assets, per the source asset entries",
+    "generation_credits": 0,
+    "posters": [
+      {
+        "app_path": "src/features/student/harbor/assets/camp-wide-0.webp",
+        "lit_lanterns": 0,
+        "width": 860,
+        "height": 400,
+        "bytes": 20532,
+        "sha256": "60c175c11f1059c763e8aabae4f24f38029148c4159ef0ac9a91f23c6c29d7b3"
+      },
+      {
+        "app_path": "src/features/student/harbor/assets/camp-wide-1.webp",
+        "lit_lanterns": 1,
+        "width": 860,
+        "height": 400,
+        "bytes": 21808,
+        "sha256": "a2c77fc2924f55706d8a48c77526b944ff35185bb100465e75da87f2d086b221"
+      },
+      {
+        "app_path": "src/features/student/harbor/assets/camp-wide-2.webp",
+        "lit_lanterns": 2,
+        "width": 860,
+        "height": 400,
+        "bytes": 22294,
+        "sha256": "8aacb736b46fcd67c20498ba5577225fd4ad6b056f47702a013415baa9482b1b"
+      },
+      {
+        "app_path": "src/features/student/harbor/assets/camp-wide-3.webp",
+        "lit_lanterns": 3,
+        "width": 860,
+        "height": 400,
+        "bytes": 21992,
+        "sha256": "495e3f33816d3f5be8113099559bc059a2bf87044b4ec80ef44d0f30124f5f03"
+      },
+      {
+        "app_path": "src/features/student/harbor/assets/camp-wide-4.webp",
+        "lit_lanterns": 4,
+        "width": 860,
+        "height": 400,
+        "bytes": 22760,
+        "sha256": "548315e6e37192a7b3313e5472e963ab15eb111741cb3563ab5302f5c6b371a6"
+      },
+      {
+        "app_path": "src/features/student/harbor/assets/camp-mobile-0.webp",
+        "lit_lanterns": 0,
+        "width": 430,
+        "height": 200,
+        "bytes": 8590,
+        "sha256": "0879687b5fbd588dbda020041072979b269261cc7f851c852df7a6fd5d282033"
+      },
+      {
+        "app_path": "src/features/student/harbor/assets/camp-mobile-1.webp",
+        "lit_lanterns": 1,
+        "width": 430,
+        "height": 200,
+        "bytes": 9088,
+        "sha256": "afa49485b03af96835ac54f374dfd0c52f6b5d39c278412aff63ee183737d355"
+      },
+      {
+        "app_path": "src/features/student/harbor/assets/camp-mobile-2.webp",
+        "lit_lanterns": 2,
+        "width": 430,
+        "height": 200,
+        "bytes": 9468,
+        "sha256": "ec8379eb14180004e6b35d77d3cd7be1532669d09bfeeee3384402a5e5015a72"
+      },
+      {
+        "app_path": "src/features/student/harbor/assets/camp-mobile-3.webp",
+        "lit_lanterns": 3,
+        "width": 430,
+        "height": 200,
+        "bytes": 9346,
+        "sha256": "84db833e372a964b0bb4da5f3a4d74d377804885dde3dc4b8a643f66b8efcb32"
+      },
+      {
+        "app_path": "src/features/student/harbor/assets/camp-mobile-4.webp",
+        "lit_lanterns": 4,
+        "width": 430,
+        "height": 200,
+        "bytes": 9384,
+        "sha256": "9645d7272cdcd6b3bac0bf3279c8f069f7ca5306b26e9147919005b677825957"
+      }
+    ]
+  },
   "gaps": [
     "HKICO Python has no Lite island picture in the pack (README: harbor/reference/desert.webp is for comparison only); the app's own desert-map-r1/place-oasis.webp is not covered by this pack.",
     "Pack zip sha256 above is as given by Relief; not re-hashed in this lane."

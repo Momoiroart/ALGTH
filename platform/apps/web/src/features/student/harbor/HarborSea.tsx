@@ -3,6 +3,7 @@
 // (/learn) and, on a phone, the course selector (/learn/courses; Director S1-COURSE-SELECTOR-A-89015). Island buttons
 // stay real DOM buttons at the scene's projected anchors; choosing one never leaves the page.
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { ArrowLeft } from 'lucide-react';
 import type { StudentCopy } from '../../../i18n/student.en';
 import { countLessons, nextLesson, type CourseMap, type MapLesson, type MapModule } from '../courseMapModel';
 import { islandPicture } from '../assets/assetRegistry';
@@ -10,10 +11,13 @@ import { placePicture } from '../chart/DesertMap';
 import { isDesertCourse } from '../chart/desertPlaces';
 import boatArt from '../chart/assets/sea-map-r1/arrival-boat.webp?url';
 import { GuideFace, guideFor } from './HarborDispatch';
-import { HARBOR_DOCK, harborDockSlot, harborRows, harborSlots } from './harborLayout';
+import { HARBOR_DOCK, LOBBY_COURSES, harborDockSlot, harborRows, harborSlots } from './harborLayout';
 import { placeHarborSea, type Box, type LabelMetrics } from './harborLabels';
 import type { useHarborScene } from './useHarborScene';
+import headlandPicture from './assets/ck-headland.webp?url';
+import marsPicture from './assets/mars-island.webp?url';
 import './harbor-lobby.css';
+import './harbor-sea.css';
 
 /** The island picture for a course: its own rendered island (sea-map-r1) or, for HKICO, the oasis (the same island the
  * 3D sea draws, harborModel 'oasis'; review learn-harbor-01 C1: never a lesson's camp tent). */
@@ -26,15 +30,29 @@ function islandFor(slug: string) {
 }
 
 export type HarborIsland = ReturnType<typeof harborFleet>[number];
-/** The courses with lessons here, in map order, each with its lessons, next lesson, counts, picture and slot. */
-export function harborFleet(courses: CourseMap['courses'], modules: MapModule[], lessons: MapLesson[], tall: boolean) {
-  const shown = courses.map(course => {
+/** The picture the sea draws for an island; the Lobby shows the Coding Knight headland. */
+export const seaPicture = (item: { course: { slug: string }; picture: string }, lobby: boolean) =>
+  lobby && item.course.slug === 'coding-knight' ? headlandPicture
+  // Owner #10624: Mars is drawn in code on the 3D sea (buildMarsIsland); its picture is a render of that same island.
+  : lobby && item.course.slug === 'mars' ? marsPicture : item.picture;
+
+/** The courses with lessons here, in map order, each with its lessons, next lesson, counts, picture and slot. The Lobby
+ *  (Owner #10624) keeps only Coding Knight, Mars and the HKICO real-exam papers, in that order; access still comes from
+ *  the map (a course the learner cannot see has no lessons here, so no island). */
+export function harborFleet(courses: CourseMap['courses'], modules: MapModule[], lessons: MapLesson[], tall: boolean, lobby = false) {
+  const kept = lobby
+    ? LOBBY_COURSES.flatMap(slug => courses.filter(course => course.slug === slug))
+    : courses;
+  const shown = kept.map(course => {
     const own = lessons.filter(lesson => lesson.courseId === course.id)
       .sort((a, b) => (modules.findIndex(m => m.id === a.moduleId) - modules.findIndex(m => m.id === b.moduleId)) || a.sortOrder - b.sortOrder);
-    return { course, lessons: own, next: nextLesson(own), counts: countLessons(own), picture: islandFor(course.slug) };
+    const counts = countLessons(own);
+    return { course, lessons: own, next: nextLesson(own), counts, picture: islandFor(course.slug),
+      /** Every lesson locked (HSR-style faded island). */
+      locked: own.length > 0 && own.every(lesson => lesson.state === 'locked') };
   }).filter(item => item.lessons.length > 0);
   // Slots after the filter, so the picture sea and the 3D layout give each course the same place.
-  const slots = harborSlots(shown.length, tall);
+  const slots = harborSlots(shown.length, tall, lobby ? shown.map(item => item.course.slug) : undefined);
   return shown.map((item, index) => ({ ...item, slot: slots[index]! }));
 }
 /** Stacked with more than four courses: the taller two-column zig-zag (harborSlots). */
@@ -80,10 +98,10 @@ function measureSea(sea: HTMLElement): SeaFrame | undefined {
   return { width: rect.width, height: rect.height, metrics, reserved, key };
 }
 
-export function HarborSea({ id, headingId, cardId, fleet, chosen, onChoose, view, onView, sea, tall, sailing, t, locale, footer }: {
+export function HarborSea({ id, headingId, cardId, fleet, chosen, onChoose, view, onView, sea, tall, sailing, t, locale, footer, lobby = false }: {
   id?: string; headingId: string; cardId: string; fleet: HarborIsland[]; chosen: HarborIsland; onChoose: (courseId: string) => void;
   view: 'map' | 'list'; onView: (view: 'map' | 'list') => void; sea: ReturnType<typeof useHarborScene>; tall: boolean;
-  sailing?: boolean; t: StudentCopy; locale: 'en' | 'th'; footer?: ReactNode;
+  sailing?: boolean; t: StudentCopy; locale: 'en' | 'th'; footer?: ReactNode; lobby?: boolean;
 }) {
   const dock = harborDock(tall, fleet.length);
   // The picture grid only where pictures are drawn: the ready 3D sea places every island at its projected anchor.
@@ -112,7 +130,22 @@ export function HarborSea({ id, headingId, cardId, fleet, chosen, onChoose, view
     return placeHarborSea(items, frame, frame.metrics, { key: frame.key, reserved: frame.reserved });
   }, [placing, frame, fleet, sea.anchors, locale]);
   const labels = placement?.labels;
-  return <section className="harbor-atlas" id={id} aria-labelledby={headingId}>
+  // Owner #10624: the close-up of one island. Esc, the Back button or a tap on open sea flies back to all islands.
+  const focused = view === 'map' && sea.mode === 'ready' ? sea.focused ?? null : null;
+  const focusedItem = focused ? fleet.find(item => item.course.id === focused) : undefined;
+  const backRef = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (!focused) return;
+    const onKey = (event: KeyboardEvent) => { if (event.key === 'Escape') { event.preventDefault(); sea.focus?.(null); } };
+    addEventListener('keydown', onKey);
+    return () => removeEventListener('keydown', onKey);
+  }, [focused, sea]);
+  const backToAll = () => {
+    const was = focused; sea.focus?.(null);
+    // Focus returns to the island the learner flew to.
+    requestAnimationFrame(() => seaRef.current?.querySelector<HTMLButtonElement>(`.harbor-island[data-course="${fleet.find(item => item.course.id === was)?.course.slug ?? ''}"]`)?.focus());
+  };
+  return <section className="harbor-atlas" data-lobby={lobby || undefined} id={id} aria-labelledby={headingId}>
     <header className="harbor-atlas-bar">
       <h2 id={headingId} tabIndex={-1}>{t.myCourses}</h2>
       <div className="harbor-view-switch" role="group" aria-label={t.harborViews}>
@@ -122,8 +155,11 @@ export function HarborSea({ id, headingId, cardId, fleet, chosen, onChoose, view
     </header>
     <div ref={seaRef} className="harbor-sea" data-view={view} data-selected={chosen.course.slug} data-sailing={sailing ? 'true' : undefined}
       data-scene={view === 'map' ? sea.mode : undefined} data-tall={tall && view === 'map' || undefined} data-layout={grid ? 'grid' : undefined}
-      data-key={view === 'map' ? placement?.key ?? 'right' : undefined}
+      data-key={view === 'map' ? placement?.key ?? 'right' : undefined} data-focus={focusedItem?.course.slug}
+      onClick={event => { if (focused && !(event.target as Element).closest('button, a')) backToAll(); }}
       style={tall ? { '--sea-rows': harborRows(fleet.length, true) } as CSSProperties : undefined}>
+      {focusedItem && <button ref={backRef} type="button" className="harbor-back" onClick={backToAll}>
+        <ArrowLeft size={18} aria-hidden="true"/>{t.harborBack}</button>}
       {view === 'map' && sea.usable && <div className="harbor-scene" ref={sea.host} aria-hidden="true"/>}
       {view === 'map' && <>
         <span className="harbor-waves" aria-hidden="true"/>
@@ -141,14 +177,15 @@ export function HarborSea({ id, headingId, cardId, fleet, chosen, onChoose, view
       <ul className="harbor-islands" aria-label={t.harborIslands}>
         {fleet.map(item => {
           const anchor = anchorOf(item.course.id), slot = slotOf(item), label = labels?.[item.course.id];
-          return <li key={item.course.id} data-label={label?.side} style={{ '--x': `${anchor?.x ?? slot[0]}%`, '--y': `${anchor?.y ?? slot[1]}%`,
+          return <li key={item.course.id} data-label={label?.side} data-locked={item.locked || undefined}
+            data-focused={focused ? item.course.id === focused || undefined : undefined} style={{ '--x': `${anchor?.x ?? slot[0]}%`, '--y': `${anchor?.y ?? slot[1]}%`,
             ...(anchor ? { '--island-w': `${anchor.w}%` } : {}), ...(label ? { '--label-shift': `${label.shift}px` } : {}) } as CSSProperties}>
             <button type="button" className="harbor-island" data-course={item.course.slug} aria-pressed={item.course.id === chosen.course.id}
               aria-controls={cardId} onClick={() => onChoose(item.course.id)}>
-              <img className="harbor-island-art" src={item.picture} alt="" width={240} height={180} draggable={false}/>
+              <img className="harbor-island-art" src={seaPicture(item, lobby)} alt="" width={240} height={180} draggable={false}/>
               <span className="harbor-island-name">{islandName(item, locale)}</span>
               {view === 'list' && <small className="harbor-island-count">{t.lessonsDoneOf(item.counts.completed, item.counts.total)}</small>}
-              <span className="harbor-island-guide" aria-hidden="true"><GuideFace guide={guideFor(item.course.slug)}/></span>
+              {(!lobby || view === 'list') && <span className="harbor-island-guide" aria-hidden="true"><GuideFace guide={guideFor(item.course.slug)}/></span>}
             </button>
           </li>;
         })}

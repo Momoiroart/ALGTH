@@ -18,11 +18,17 @@ import { isDesertCourse } from '../chart/desertPlaces';
 import { dockFriend } from '../dock/model';
 import kitFace from '../players/knight/art/kit-face-ready.webp?url';
 import pongFace from '../players/knight/art/pong-face-idle.webp?url';
+// Mars A Basecamp handoff (Engineer2, manifest 6cbcc3a7…/53bb19ef…): the base surface half of the atlas, and the Rover.
+import marsCover from './assets/mars-basecamp-cover.webp?url';
+import marsRover from './assets/mars-rover-face.png?url';
 import './harbor-lobby.css';
+import './harbor-story.css';
 
 type Guide = { name: { en: string; th: string }; face?: string; friend?: ReturnType<typeof dockFriend> };
 export function guideFor(slug: string): Guide {
   if (slug === 'coding-knight') return { name: { en: 'Kit', th: 'คิต' }, face: kitFace };
+  // Mars (A Basecamp, Owner-chosen direction): the Rover is the field guide (the pack's own sprite).
+  if (slug === 'mars') return { name: { en: 'Rover', th: 'โรเวอร์' }, face: marsRover };
   if (isDesertCourse(slug)) return { name: { en: 'Pong', th: 'ป๋อง' }, face: pongFace };
   const friend = dockFriend(slug);
   return { name: friend === 'tumtum' ? { en: 'Tumtum', th: 'ตุ่มตุ่ม' } : friend === 'tao' ? { en: 'Tao', th: 'เต่า' } : { en: 'Wun', th: 'วุ้น' }, friend };
@@ -32,10 +38,12 @@ export function GuideFace({ guide }: { guide: Guide }) {
 }
 
 const BEATS = ['place', 'problem', 'result'] as const;
+// Each still is the same scene and camera as Full, with exactly that many lanterns alight.
+const campFrames = import.meta.glob<string>('./assets/camp-*.webp', { eager: true, query: '?url', import: 'default' });
 /** CK8 World 1 (Circuit Isle) has its own course cover (54dd2030), also when the next lesson is a legacy one. */
 const CIRCUIT_ISLE_MODULE_ID = 'e1c80001-0000-4000-8000-000000000001';
 
-export function HarborDispatch({ id, course, lessons, modules, className, classId, t, kind, locale: given, onStart, scene = false, still = false }: {
+export function HarborDispatch({ id, course, lessons, modules, className, classId, t, kind, locale: given, onStart, scene = false, still = false, lobbyStory = false, placeholder }: {
   id: string; course: CourseMap['courses'][number]; lessons: MapLesson[]; modules: MapModule[];
   className?: string; classId: string; t: StudentCopy; kind?: string; locale?: string;
   /** The harbour sails the boat before opening the lesson; return true to take over the navigation. */
@@ -44,35 +52,51 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
   scene?: boolean;
   /** Reduced motion: the camp jumps to each beat's end state. */
   still?: boolean;
+  /** The harbour's CK-l1 composition is confined to /learn. */
+  lobbyStory?: boolean;
+  /** Director #10620: the island picture the sea already loaded, shown until the card's own picture has loaded. */
+  placeholder?: string;
 }) {
   const locale = (given ?? 'en') === 'th' ? 'th' : 'en';
   const [beat, setBeat] = useState(0);
-  const camp = scene && course.slug === 'coding-knight';
   const next = nextLesson(lessons); const counts = countLessons(lessons);
   // HARBOR-10328 (plan #10321 §6 CK-02..CK-05): only the exact lesson + version gets its layered scene; Talk then lights
   // its lanterns one per press instead of the place → problem → result beats. Lite, reduced motion or a failed scene
   // show the same end: every lantern lit, the route words and the lit picture.
   const story = lessonScene(next);
+  const revised = lobbyStory && !!story;
+  const camp = scene && course.slug === 'coding-knight' && !(revised && still);
   const [pressed, setPressed] = useState(0);
+  const [renderedLit, setRenderedLit] = useState(0);
   const bannerHost = useRef<HTMLDivElement>(null), banner = useRef<BannerScene | null>(null);
   const [bannerState, setBannerState] = useState<BannerState>('loading');
   const staticStory = !!story && (!camp || still || bannerState === 'fallback');
-  const lit = story ? (staticStory ? story.lanternSteps : pressed) : 0;
+  const lit = revised
+    ? camp && bannerState === 'ready' ? renderedLit : pressed
+    : story && staticStory ? story.lanternSteps : pressed;
   const beatNow = useRef(beat); beatNow.current = beat;
-  const litNow = useRef(lit); litNow.current = lit;
+  const requested = revised ? pressed : lit;
+  const litNow = useRef(requested); litNow.current = requested;
   useEffect(() => {
     if (!camp) return;
     let cancelled = false; setBannerState('loading');
     void import('./bannerScene').then(({ mountBanner }) => {
       if (cancelled || !bannerHost.current) return;
-      banner.current = mountBanner(bannerHost.current, { beat: beatNow.current as BannerBeat, still, ...(story ? { scene: story } : {}) },
-        { onState: next => { if (!cancelled) setBannerState(next); } });
+      const storyScene = revised && story ? { ...story, composition: 'harbor' as const } : story;
+      banner.current = mountBanner(
+        bannerHost.current,
+        { beat: beatNow.current as BannerBeat, still, scene: storyScene },
+        {
+          onState: next => { if (!cancelled) setBannerState(next); },
+          onLit: count => { if (!cancelled && revised) setRenderedLit(count); },
+        },
+      );
       if (story && litNow.current > 0) banner.current.lightTo(litNow.current);
     }).catch(() => { if (!cancelled) setBannerState('fallback'); });
     return () => { cancelled = true; banner.current?.dispose(); banner.current = null; };
-  }, [camp, still, story]);
+  }, [camp, still, story, revised]);
   useEffect(() => { banner.current?.setBeat(beat as BannerBeat); }, [beat]);
-  useEffect(() => { if (story && lit > 0) banner.current?.lightTo(lit); }, [story, lit]);
+  useEffect(() => { if (story && requested > 0) banner.current?.lightTo(requested); }, [story, requested]);
   const guide = guideFor(course.slug);
   const title = course.title[locale] || course.title.en || course.slug;
   // Only cut-out (alpha) props sit on the cover; the opaque waypoint discs showed a dark square (QA 9035). Coding Knight's
@@ -81,38 +105,69 @@ export function HarborDispatch({ id, course, lessons, modules, className, classI
   const render = isDesertCourse(course.slug);
   // Lite / no WebGL / reduced: the camp (ART-014 poster) with the lit lanterns standing on it as cut-outs.
   const cover = staticStory ? campWide
+    : course.slug === 'mars' ? marsCover
     : course.slug === 'coding-knight' && modules.some(unit => unit.courseId === course.id && unit.id === CIRCUIT_ISLE_MODULE_ID)
       ? circuitCover : courseCoverArt(course.slug);
+  const posterStep = revised && camp && bannerState === 'ready' ? 0 : lit;
   const routeLit = !!story && lit >= story.lanternSteps;
+  // Switching islands mounts a new card whose picture may still be downloading: until it has loaded (or the 3D camp is
+  // ready), the island picture stands in so the banner is never an empty panel.
+  const coverRef = useRef<HTMLImageElement>(null);
+  const [coverLoaded, setCoverLoaded] = useState(false);
+  useEffect(() => { if (coverRef.current?.complete && coverRef.current.naturalWidth > 0) setCoverLoaded(true); }, []);
+  const standIn = !!placeholder && !coverLoaded && !(camp && bannerState === 'ready');
+  const onCover = { ref: coverRef, onLoad: () => setCoverLoaded(true) };
+  useEffect(() => {
+    if (!revised || !staticStory || routeLit) return;
+    const size = window.matchMedia?.('(max-width: 720px)').matches ? 'mobile' : 'wide';
+    const nextFrame = new Image();
+    nextFrame.src = campFrames[`./assets/camp-${size}-${posterStep + 1}.webp`]!;
+  }, [revised, staticStory, routeLit, posterStep]);
   const line = story
-    ? routeLit ? t.harborLanternRoute(story.lanternSteps) : lit > 0 ? t.harborLanternStep(lit, story.lanternSteps) : t.harborPlace(course.slug)
+    ? routeLit ? t.harborLanternRoute(story.lanternSteps)
+      : lit > 0 ? (revised ? t.harborCampLit : t.harborLanternStep)(lit, story.lanternSteps)
+      : revised ? t.harborCampPrompt : t.harborPlace(course.slug)
     : beat === 1 ? t.harborProblem(course.slug) : beat === 2 ? t.harborResult(course.slug) : t.harborPlace(course.slug);
   const talkStep = story
     ? () => setPressed(current => Math.min(current + 1, story.lanternSteps))
     : () => setBeat(current => Math.min(current + 1, 2));
-  return <section className="harbor-dispatch" id={id} aria-labelledby={`${id}-title`} data-beat={story ? (routeLit ? 'result' : 'problem') : BEATS[beat]}
+  const dialogueComplete = revised && routeLit;
+  const talkLabel = dialogueComplete ? t.harborCampReady : t.harborTalk(guide.name[locale]);
+  const talk = (
+    <button type="button" className="harbor-talk" aria-label={talkLabel}
+      aria-disabled={dialogueComplete || undefined} onClick={dialogueComplete ? undefined : talkStep}>
+      <GuideFace guide={guide}/>
+      <span aria-hidden="true">{talkLabel}</span>
+    </button>
+  );
+  return <section className="harbor-dispatch" data-story={revised ? 'lanterns' : undefined} id={id} aria-labelledby={`${id}-title`} data-beat={story ? (routeLit ? 'result' : 'problem') : BEATS[beat]}
     data-course={course.slug} data-lanterns={story ? lit : undefined}>
     <div className="harbor-dispatch-art" aria-hidden="true" data-cover={render ? 'render' : 'scene'} data-scene={camp ? bannerState : undefined}>
+      {standIn && <img className="harbor-cover-standin" src={placeholder} alt="" width={240} height={180} draggable={false}/>}
       {camp && <div className="harbor-banner-scene" ref={bannerHost}/>}
-      {staticStory ? <picture>
+      {revised ? <picture>
+        <source media="(max-width: 720px)" srcSet={campFrames[`./assets/camp-mobile-${posterStep}.webp`]}/>
+        <img className="harbor-cover" src={campFrames[`./assets/camp-wide-${posterStep}.webp`]} alt=""
+          width={860} height={400} draggable={false} {...onCover}/>
+      </picture> : staticStory ? <picture>
         <source media="(max-width: 720px)" srcSet={campMobile}/>
-        <img className="harbor-cover" src={cover} alt="" width={1280} height={768} draggable={false}/>
-      </picture> : <img className="harbor-cover" src={cover} alt="" width={800} height={500} draggable={false}/>}
-      {staticStory && story && <span className="harbor-lit-route">
+        <img className="harbor-cover" src={cover} alt="" width={1280} height={768} draggable={false} {...onCover}/>
+      </picture> : <img className="harbor-cover" src={cover} alt="" width={800} height={500} draggable={false} {...onCover}/>}
+      {!revised && staticStory && story && <span className="harbor-lit-route">
         {Array.from({ length: story.lanternSteps }, (_, index) => <img key={index} className="harbor-lit-lantern" src={lanternLit} alt="" width={96} height={96} draggable={false}/>)}
       </span>}
-      {prop && !staticStory && <img className="harbor-prop" src={prop} alt="" width={160} height={160} draggable={false}/>}
+      {prop && !staticStory && !revised && <img className="harbor-prop" src={prop} alt="" width={160} height={160} draggable={false}/>}
     </div>
-    <button type="button" className="harbor-talk" aria-label={t.harborTalk(guide.name[locale])} onClick={talkStep}>
-      <GuideFace guide={guide}/>
-      <span aria-hidden="true">{t.harborTalk(guide.name[locale])}</span>
-    </button>
+    {!revised && talk}
     <div className="harbor-dispatch-body">
       <p className="harbor-course-line">{title}{className && <> <span aria-hidden="true">/</span> {className}</>}</p>
       <h2 id={`${id}-title`}>{next ? next.title[locale] || next.title.en || next.slug : t.allDone}</h2>
-      {story && <p className="harbor-lantern-intro">{t.harborLanternIntro}</p>}
-      <p className="harbor-guide" aria-live="polite">{line}</p>
-      {story && <ol className="harbor-lanterns" aria-hidden="true">
+      {story && !revised && <p className="harbor-lantern-intro">{t.harborLanternIntro}</p>}
+      {revised ? <div className="harbor-story-dialogue">
+        {talk}
+        <p className="harbor-guide" aria-live="polite">{line}</p>
+      </div> : <p className="harbor-guide" aria-live="polite">{line}</p>}
+      {story && !revised && <ol className="harbor-lanterns" aria-hidden="true">
         {Array.from({ length: story.lanternSteps }, (_, index) => <li key={index} data-lit={index < lit ? 'on' : 'off'}/>)}
       </ol>}
       <div className="harbor-progress">

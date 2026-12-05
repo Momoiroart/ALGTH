@@ -18,7 +18,9 @@ const lesson = (id: string, slug: string, courseId: string, moduleId: string, so
   ({ id, slug, title: { en: `L ${id}`, th: `บท ${id}` }, courseId, moduleId, sortOrder, state });
 
 function harbourMap(count = 4): CourseMap {
-  const all = [course('hk', 'hkico-python', 'HKICO Python'), course('ck', 'coding-knight', 'Coding Knight'), course('po', 'posn', 'fastx POSN'), course('lu', 'luau', 'Luau Lab'),
+  // Owner #10624: the Lobby sea shows Coding Knight, Mars and the HKICO real-exam papers only; Luau and the others stay
+  // in the map data (and on /learn/courses) but never on this sea.
+  const all = [course('hk', 'hkico-papers', 'HKICO papers'), course('ck', 'coding-knight', 'Coding Knight'), course('ma', 'mars', 'Mars Base'), course('lu', 'luau', 'Luau Lab'),
     course('c5', 'hkico-blockly', 'HKICO Blockly'), course('c6', 'hkico-scratch', 'HKICO Scratch'), course('c7', 'posn-python', 'POSN Python'), course('c8', 'luau-2', 'Luau Two')].slice(0, count);
   const modules = all.map((item, index) => ({ id: `m-${item.id}`, courseId: item.id, title: { en: `World ${index + 1}`, th: `โลก ${index + 1}` }, sortOrder: 1 }));
   const lessons = all.flatMap(item => item.id === 'ck'
@@ -39,6 +41,7 @@ function show(map = harbourMap(), locale: 'en' | 'th' = 'en', calm = true) {
   return t;
 }
 const islands = () => [...host.querySelectorAll<HTMLButtonElement>('.harbor-island')];
+const island = (slug: string) => islands().find(item => item.dataset.course === slug)!;
 const card = () => host.querySelector<HTMLElement>('.harbor-dispatch')!;
 
 describe.each(['en', 'th'] as const)('Harbor Lobby (%s)', locale => {
@@ -52,9 +55,11 @@ describe.each(['en', 'th'] as const)('Harbor Lobby (%s)', locale => {
     expect(host.querySelector('.harbor-intro a[href="/learn/world"]')?.textContent).toContain(t.myWorld);
   });
 
-  it('draws one island per assigned course and starts on the course of the lesson the learner is in', () => {
+  it('draws one island per Lobby course (Coding Knight, Mars, HKICO papers) and starts on the course of the lesson the learner is in', () => {
     const t = show(harbourMap(), locale);
-    expect(islands().map(island => island.dataset.course)).toEqual(['hkico-python', 'coding-knight', 'posn', 'luau']);
+    expect(islands().map(island => island.dataset.course)).toEqual(['coding-knight', 'mars', 'hkico-papers']);
+    // Owner #10624: a course outside the three never gets an island here, in Map or List.
+    expect(host.querySelector('.harbor-island[data-course="luau"]')).toBeNull();
     expect(islands().filter(island => island.getAttribute('aria-pressed') === 'true').map(island => island.dataset.course)).toEqual(['coding-knight']);
     expect(card().querySelector('h2')?.textContent).toBe(locale === 'th' ? 'บท ck2' : 'L ck2');
     expect(card().querySelector<HTMLAnchorElement>('a.harbor-start')?.getAttribute('href')).toBe('/learn/lesson/ck2?class=cls&course=ck&unit=m-ck');
@@ -68,16 +73,16 @@ describe.each(['en', 'th'] as const)('Harbor Lobby (%s)', locale => {
 describe('Harbor Lobby choosing a course', () => {
   it('choosing an island moves the story card, the route and the progress to that course without leaving the page', () => {
     const t = show();
-    act(() => islands()[0]!.click());
-    expect(islands()[0]!.getAttribute('aria-pressed')).toBe('true');
-    expect(islands()[1]!.getAttribute('aria-pressed')).toBe('false');
-    expect(card().querySelector('.harbor-course-line')?.textContent).toContain('HKICO Python');
+    act(() => island('hkico-papers').click());
+    expect(island('hkico-papers').getAttribute('aria-pressed')).toBe('true');
+    expect(island('coding-knight').getAttribute('aria-pressed')).toBe('false');
+    expect(card().querySelector('.harbor-course-line')?.textContent).toContain('HKICO papers');
     expect(card().querySelector('.harbor-course-line')?.textContent).toContain('Class A');
     expect(card().querySelector('h2')?.textContent).toBe('L hk1');
     expect(card().querySelector('a.harbor-start')?.getAttribute('href')).toBe('/learn/lesson/hk1?class=cls&course=hk&unit=m-hk');
     expect(card().querySelector('a.harbor-start')?.textContent).toContain(t.startQuest);
     expect(card().querySelector('.harbor-progress')?.textContent).toContain(t.lessonsDoneOf(0, 2));
-    expect(host.querySelector('.harbor-sea')?.getAttribute('data-selected')).toBe('hkico-python');
+    expect(host.querySelector('.harbor-sea')?.getAttribute('data-selected')).toBe('hkico-papers');
     expect(host.querySelector('.harbor-route path')?.getAttribute('d')).toMatch(/^M /);
   });
 
@@ -89,15 +94,17 @@ describe('Harbor Lobby choosing a course', () => {
     act(() => listButton!.click());
     expect(listButton?.getAttribute('aria-pressed')).toBe('true');
     expect(host.querySelector('.harbor-sea')?.getAttribute('data-view')).toBe('list');
-    act(() => islands()[3]!.click());
+    // The list holds the same three courses as the map.
+    expect(islands().map(item => item.dataset.course)).toEqual(['coding-knight', 'mars', 'hkico-papers']);
+    act(() => island('mars').click());
     act(() => mapButton!.click());
-    expect(islands()[3]!.getAttribute('aria-pressed')).toBe('true');
-    expect(card().querySelector('.harbor-course-line')?.textContent).toContain('Luau Lab');
+    expect(island('mars').getAttribute('aria-pressed')).toBe('true');
+    expect(card().querySelector('.harbor-course-line')?.textContent).toContain('Mars Base');
   });
 
   it('the talk button walks the story card from place to problem to result', () => {
     const t = show();
-    act(() => islands()[1]!.click());
+    act(() => island('coding-knight').click());
     const talk = card().querySelector<HTMLButtonElement>('.harbor-talk')!;
     expect(talk.getAttribute('aria-label')).toBe(t.harborTalk('Kit'));
     expect(card().dataset.beat).toBe('place');
@@ -153,9 +160,9 @@ describe('Harbor Lobby setting sail (Director 02:16: the boat follows the route 
 });
 
 describe('Harbor Lobby sizes of the fleet', () => {
-  it.each([1, 4, 8])('draws %i islands, each a real button with the course name', count => {
+  it.each([[1, 1], [4, 3], [8, 3]])('with %i courses draws %i islands (never more than the three Lobby courses), each a real button with the course name', (count, drawn) => {
     show(harbourMap(count));
-    expect(islands()).toHaveLength(count);
+    expect(islands()).toHaveLength(drawn);
     expect(islands().every(island => island.type === 'button' && island.textContent!.length > 0)).toBe(true);
   });
 

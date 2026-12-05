@@ -128,20 +128,27 @@ export const studentTh: StudentCopy = {
   harborTitle: 'ท่าเรือนักเรียน', harborSubtitle: 'เลือกเกาะที่จะไป หรือเรียนต่อจากบทล่าสุด',
   harborMap: 'แผนที่', harborList: 'รายการ', harborViews: 'มุมมองคอร์ส', harborIslands: 'เกาะของคอร์สที่เรียน', harborJump: 'แผนที่', harborJumpLabel: 'แผนที่เกาะ',
   harborDock: 'ท่าเรือ', harborRoute: 'เส้นทางที่เลือก', harborCompass: 'ทิศเหนือ',
+  harborBack: 'ดูทุกเกาะ',
   startQuest: 'เริ่มภารกิจ', harborModules: 'เลือกโมดูลและบทเรียน', harborSail: 'ล่องทะเลแบบ 3D',
   harborTalk: (name: string) => `คุยกับ${name}`,
   harborPlace: (slug: string) => slug === 'coding-knight' ? 'คิตถือตะเกียงรออยู่ที่แคมป์กลางทะเลทราย'
+    : slug === 'mars' ? 'โรเวอร์รออยู่ที่ฐานบนดาวอังคาร พร้อมทำตามโปรแกรมของเรา'
     : slug.startsWith('hkico') ? 'ป๋องรออยู่ที่สถานีทะเลทราย พร้อมออกเดินทางแล้ว'
     : slug === 'luau' ? 'แล็บช่างบนเกาะ Luau เปิดรอแล้ว'
     : 'เพื่อน ๆ รออยู่ที่เกาะถัดไป',
   harborProblem: (slug: string) => slug === 'coding-knight' ? 'ใกล้ค่ำแล้ว ตะเกียงที่แคมป์ยังมืดอยู่ และมองไม่เห็นทางเลย'
+    : slug === 'mars' ? 'ฐานต้องการแบตเตอรี่และจุดส่งสัญญาณ บอกโรเวอร์ว่าจะไปที่ไหน'
     : slug.startsWith('hkico') ? 'สถานีกลางทะเลทรายต้องการโปรแกรมที่ทำงานได้ ช่วยเขียนหน่อยนะ'
     : slug === 'luau' ? 'สะพานในแล็บยังขาดอยู่ชิ้นหนึ่ง โค้ดของเราต่อให้ครบได้'
     : 'ด่านต่อไปรออยู่บนเกาะแล้ว',
   harborResult: (slug: string) => slug === 'coding-knight' ? 'จุดตะเกียงให้ครบ แล้วทางจะสว่างไปจนถึงธง'
+    : slug === 'mars' ? 'เรียงคำสั่งให้ถูก แล้วไฟในฐานจะสว่างขึ้น'
     : slug.startsWith('hkico') ? 'แก้โจทย์ได้ ป๋องจะจุดไฟจุดหมายต่อไปบนแผนที่'
     : slug === 'luau' ? 'แก้โค้ดให้ถูก แล้วสะพานจะต่อเข้าที่พอดี'
     : 'เรียนบทนี้จบ แล้วจุดหมายต่อไปจะเปิด',
+  harborCampPrompt: 'ช่วยคิตจุดตะเกียงทีละดวงให้ทางสว่าง',
+  harborCampLit: (lit: number, total: number) => `ตะเกียงติดแล้ว ${lit} จาก ${total} ดวง`,
+  harborCampReady: 'ทางสว่างแล้ว',
   harborLanternIntro: 'มองตามแสงตะเกียงทีละดวง',
   harborLanternStep: (lit: number, total: number) => `ตะเกียงดวงที่ ${lit} จาก ${total} ติดแล้ว คิตชี้ไปดวงต่อไป`,
   harborLanternRoute: (total: number) => `ตะเกียงติดครบ ${total} ดวงแล้ว ทางสว่างไปจนถึงธงเลย`,

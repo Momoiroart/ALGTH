@@ -64,5 +64,5 @@ export const en = {
     teach: ["My classes", "Lesson access", "Teaching logs"],
     admin: ["People & classes", "Rooms & calendar", "Review & approvals"],
   },
-  nav: { main: "Main navigation", scheduleShort: "Schedule", worldTabShort: "World", home: "Home", learn: "Learn", world: "World", me: "Me", family: "My family", overview: "Overview", classes: "Classes", calendar: "Calendar", schedule: "Schedule", studentAccounts: "Student accounts", map: "Map", worldShort: "World", profile: "Me" },
+  nav: { main: "Main navigation", scheduleShort: "Schedule", worldTabShort: "World", home: "Home", harbor: "Harbor", learn: "Learn", world: "World", me: "Me", family: "My family", overview: "Overview", classes: "Classes", calendar: "Calendar", schedule: "Schedule", studentAccounts: "Student accounts", map: "Map", worldShort: "World", profile: "Me" },
 } as const;

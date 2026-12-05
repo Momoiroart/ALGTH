@@ -348,6 +348,29 @@ describe('mountHarbor Full', () => {
     expect(resolved).toBe(true); scene.dispose();
   });
 
+  it('lands on the approach marker of the selected Coding Knight headland in the lobby', async () => {
+    const places = assets(['headland', 'oasis']);
+    const wharf = new THREE.Object3D();
+    wharf.name = 'CK_DockApproach';
+    wharf.position.set(-0.7, 0.05, 1);
+    places.headland!.scene.add(wharf);
+    mocks.desert = Promise.resolve(places);
+    const scene = mountHarbor(host, { courses: approved, selected: 'c-ck', still: true, lobby: true },
+      { onState() {}, onAnchors() {} });
+    await flush();
+    mocks.options!.onReady!();
+    await scene.sail('c-ck');
+    mocks.options!.draw();
+    const [map] = mocks.render.mock.calls.at(-1)! as [THREE.Scene, THREE.OrthographicCamera];
+    const dock = map.getObjectByName(wharf.name)!.getWorldPosition(new THREE.Vector3());
+    const boat = map.getObjectByName('harbor-boat')!.position;
+    const gap = Math.hypot(boat.x - dock.x, boat.z - dock.z);
+    expect(gap).toBeGreaterThan(0.3);
+    expect(gap).toBeLessThan(1.25);
+    expect(map.background).toBeNull();
+    scene.dispose();
+  });
+
   it('reduced motion: the same 3D scene, no idle life, and sail resolves at once', async () => {
     const { scene } = mount({ still: true }); await flush(); mocks.options!.onReady!();
     expect(mocks.idle).not.toHaveBeenCalledWith(expect.any(Function));
@@ -370,5 +393,123 @@ describe('mountHarbor Full', () => {
     scene.dispose(); await flush();
     expect(states).toEqual(['loading']); expect(mocks.options).toBeNull(); expect(host.querySelector('canvas')).toBeNull();
     expect(mocks.modelsDispose).toHaveBeenCalledTimes(1); expect(vi.getTimerCount()).toBe(0);
+  });
+});
+
+// Owner #10624: the Lobby's three islands, living sea and fly-in close-up.
+describe('mountHarbor Lobby (Owner #10624)', () => {
+  const lobbyCourses = [{ id: 'c-ck', slug: 'coding-knight' }, { id: 'c-mars', slug: 'mars' }, { id: 'c-pap', slug: 'hkico-papers', locked: true }];
+  const lobby = async (overrides: Partial<{ still: boolean }> = {}) => {
+    const anchors: HarborAnchor[][] = [];
+    const scene = mountHarbor(host, { courses: lobbyCourses, selected: 'c-ck', still: false, lobby: true, ...overrides }, { onState() {}, onAnchors: points => anchors.push(points) });
+    await flush(); mocks.options!.resize!(1440, 900); mocks.options!.onReady!();
+    const drawn = () => { mocks.render.mockClear(); mocks.options!.draw(); return mocks.render.mock.calls[0] as [THREE.Scene, THREE.OrthographicCamera]; };
+    return { scene, anchors, drawn };
+  };
+  const step = (seconds: number) => {
+    for (let t = 0; t < seconds; t += 0.05) for (const call of [...mocks.animate.mock.calls]) (call[0] as (dt: number, now: number) => boolean)(0.05, t * 1000);
+  };
+
+  it('draws Coding Knight, Mars and HKICO papers without downloading anything new for Mars', async () => {
+    const { scene, drawn } = await lobby();
+    expect(mocks.desertLoad.mock.calls[0]![0]).toEqual(['headland', 'oasis']);
+    const [map] = drawn();
+    expect(map.getObjectByName('harbor-island-knight')).toBeTruthy();
+    expect(map.getObjectByName('mars-island')).toBeTruthy();
+    expect(map.getObjectByName('mars-dish')).toBeTruthy();
+    expect(map.getObjectByName('harbor-island-oasis')).toBeTruthy();
+    scene.dispose();
+  });
+
+  it('lays its sea in three tones with foam round every island, and fish leap in open water', async () => {
+    const { scene, drawn } = await lobby();
+    const [map] = drawn();
+    const water = map.getObjectByName('harbor-water') as THREE.Mesh<THREE.BufferGeometry, THREE.ShaderMaterial>;
+    expect(water).toBeTruthy();
+    const u = water.material.uniforms;
+    const tones = [u.uShallow!.value, u.uMid!.value, u.uDeep!.value].map((c: THREE.Color) => c.getHexString());
+    expect(new Set(tones).size).toBe(3);
+    // One shore per island and one for the dock, every one used by the foam.
+    expect(u.uCount!.value).toBe(4);
+    expect(map.getObjectByName('harbor-fish')).toBeTruthy();
+    // The sea moves on its own (idle life advances its clock).
+    const idle = mocks.idle.mock.calls.map(call => call[0]).filter(Boolean).at(-1) as (dt: number) => void;
+    const before = u.uTime!.value as number; idle(0.5);
+    expect(u.uTime!.value).toBeGreaterThan(before);
+    scene.dispose();
+  });
+
+  it('flies in to an island in about a second, shows its close-up life (three motions or more), and flies back out', async () => {
+    const { scene, drawn } = await lobby();
+    const [, camera] = drawn();
+    const wide = camera.right - camera.left;
+    scene.focus('c-mars');
+    step(0.5);
+    const mid = camera.right - camera.left;
+    expect(mid).toBeLessThan(wide); expect(mid).toBeGreaterThan(wide * 0.2);
+    step(0.6);
+    const close = camera.right - camera.left;
+    expect(close).toBeLessThan(mid);
+    const [map] = drawn();
+    const detail = map.getObjectByName('island-detail-mars')!;
+    expect(detail.visible).toBe(true);
+    expect(map.getObjectByName('island-detail-knight')!.visible).toBe(false);
+    // The rover drives on its own.
+    const rover = map.getObjectByName('mars-rover')!;
+    const idle = mocks.idle.mock.calls.map(call => call[0]).filter(Boolean).at(-1) as (dt: number) => void;
+    const at = rover.position.clone(); idle(0.4);
+    expect(rover.position.distanceTo(at)).toBeGreaterThan(0);
+    scene.focus(null); step(1.1);
+    expect(camera.right - camera.left).toBeCloseTo(wide, 3);
+    expect(map.getObjectByName('island-detail-mars')!.visible).toBe(false);
+    scene.dispose();
+  });
+
+  it.each(['c-ck', 'c-mars', 'c-pap'])('the close view of %s is much tighter than the whole sea', async id => {
+    const places = assets(['headland', 'oasis']);
+    for (const [name, x, z] of [['CK_PathLanternA', -0.1, 0.2], ['CK_TowerLandmark', 0.2, -0.3]] as const) {
+      const marker = new THREE.Object3D(); marker.name = name; marker.position.set(x, 0.5, z); places.headland!.scene.add(marker);
+    }
+    mocks.desert = Promise.resolve(places);
+    const { scene, drawn } = await lobby();
+    const [, camera] = drawn();
+    const wide = camera.right - camera.left;
+    scene.focus(id); step(1.1);
+    expect((camera.right - camera.left) / wide).toBeLessThan(0.6);
+    scene.dispose();
+  });
+
+  it('gives every island at least three motions of its own', async () => {
+    const { islandLife } = await import('./harborIslands');
+    for (const model of ['knight', 'mars', 'oasis']) {
+      const holder = new THREE.Group();
+      const island = model === 'mars' ? (await import('./harborIslands')).buildMarsIsland() : new THREE.Mesh(new THREE.BoxGeometry(1, 1, 1));
+      holder.add(island);
+      expect(islandLife(model, island, 4).motions.length, model).toBeGreaterThanOrEqual(3);
+    }
+  });
+
+  it('fades an island whose every lesson is locked', async () => {
+    const { scene, drawn } = await lobby();
+    const [map] = drawn();
+    // The island model itself (not its close-up life layer).
+    const model = (name: string) => map.getObjectByName(name)!.children.find(child => !child.name.startsWith('island-detail'))!;
+    const materials = (name: string) => { const list: THREE.Material[] = []; model(name).traverse(node => { if (node instanceof THREE.Mesh) list.push(...([] as THREE.Material[]).concat(node.material)); }); return list; };
+    const faded = materials('harbor-island-oasis');
+    expect(faded.length).toBeGreaterThan(0);
+    expect(faded.every(material => material.transparent && material.opacity < 1)).toBe(true);
+    expect(materials('harbor-island-knight').some(material => material.opacity === 1)).toBe(true);
+    scene.dispose();
+  });
+
+  it('reduced motion: the zoom snaps and nothing moves on its own', async () => {
+    const { scene, drawn } = await lobby({ still: true });
+    const before = mocks.animate.mock.calls.length;
+    scene.focus('c-ck');
+    expect(mocks.animate.mock.calls.length).toBe(before);
+    const [map] = drawn();
+    expect(map.getObjectByName('island-detail-knight')!.visible).toBe(true);
+    expect(mocks.idle).not.toHaveBeenCalledWith(expect.any(Function));
+    scene.dispose();
   });
 });

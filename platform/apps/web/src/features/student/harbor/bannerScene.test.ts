@@ -477,6 +477,126 @@ it('lightTo(n): Kit turns and points at lantern n, which lights at the point ape
   expect(litCount(scene)).toBe(2);
 });
 
+it('the Lobby camp lights each queued lantern in order and ends at the flag', async () => {
+  vi.stubGlobal('fetch', okFetch());
+  const onLit = vi.fn();
+  const banner = mountBanner(host, { beat: 0, still: false, scene: { ...lessonScene, composition: 'harbor' } }, { ...cb(), onLit });
+  await settle();
+  const scene = drawnScene();
+  const camera = mocks.render.mock.lastCall![1] as THREE.PerspectiveCamera;
+  const chain = lanterns(scene).map(lantern => lantern.getWorldPosition(new THREE.Vector3()).project(camera));
+  expect(chain).toHaveLength(4);
+  for (let i = 1; i < chain.length; i++) expect(chain[i]!.x).toBeLessThan(chain[i - 1]!.x);
+  expect(chain.every(p => Math.abs(p.x) < 1 && Math.abs(p.y) < 1)).toBe(true);
+  expect(scene.getObjectByName('banner-flag')).toBeDefined();
+  expect(scene.getObjectByName('banner-tower')).toBeUndefined();
+
+  for (const count of [1, 2, 3, 4]) banner.lightTo(count);
+  expect(litCount(scene)).toBe(0);
+  const tick = mocks.animate.mock.lastCall![0] as (dt: number, now: number) => boolean;
+  for (let t = 0; t <= 4; t += .02) tick(.02, t * 1000);
+  expect(onLit.mock.calls).toEqual([[1], [2], [3], [4]]);
+  expect(litCount(scene)).toBe(4);
+});
+
+it('the Lobby Kit points at the next dark lantern, then at the flag, which sits inside the frame and lights last', async () => {
+  vi.stubGlobal('fetch', okFetch());
+  const banner = mountBanner(host, { beat: 0, still: false, scene: { ...lessonScene, composition: 'harbor' } }, cb());
+  await settle();
+  const scene = drawnScene();
+  const camera = mocks.render.mock.lastCall![1] as THREE.PerspectiveCamera;
+  camera.updateMatrixWorld(true);
+  const kit = scene.getObjectByName('banner-kit')!;
+  const offBy = (name: string) => {
+    const to = scene.getObjectByName(name)!.getWorldPosition(new THREE.Vector3()).sub(kit.getWorldPosition(new THREE.Vector3()));
+    const bearing = Math.atan2(to.x, to.z);
+    const pointing = kit.rotation.y + KIT_POINT_AIM;
+    return Math.abs(Math.atan2(Math.sin(bearing - pointing), Math.cos(bearing - pointing)));
+  };
+  const flag = scene.getObjectByName('banner-flag')!;
+  const flagBox = new THREE.Box3().setFromObject(flag);
+  for (const x of [flagBox.min.x, flagBox.max.x]) for (const y of [flagBox.min.y, flagBox.max.y]) {
+    const p = new THREE.Vector3(x, y, flag.position.z).project(camera);
+    expect(Math.abs(p.x)).toBeLessThan(.9);
+    expect(Math.abs(p.y)).toBeLessThan(.9);
+  }
+  // Before any talk Kit already shows the way to lantern A.
+  expect(offBy('banner-lantern-1')).toBeLessThan(THREE.MathUtils.degToRad(2));
+  const glow = scene.getObjectByName('banner-flag-glow') as THREE.PointLight;
+  expect(glow.intensity).toBe(0);
+  for (const count of [1, 2, 3, 4]) banner.lightTo(count);
+  const tick = mocks.animate.mock.lastCall![0] as (dt: number, now: number) => boolean;
+  for (let t = 0; t <= 5; t += .02) tick(.02, t * 1000);
+  expect(litCount(scene)).toBe(4);
+  expect(offBy('banner-flag')).toBeLessThan(THREE.MathUtils.degToRad(2));
+  expect(glow.intensity).toBeGreaterThan(0);
+});
+
+// Owner #10624: the Lobby banner is a living wallpaper, not a clip that plays once and stops.
+it('the Lobby banner keeps moving on its own: Kit breathes, the flag waves, sand blows, the fire flickers', async () => {
+  vi.stubGlobal('fetch', okFetch());
+  mountBanner(host, { beat: 0, still: false, scene: { ...lessonScene, composition: 'harbor' } }, cb());
+  await settle();
+  const scene = drawnScene();
+  const idle = mocks.idle.mock.calls.map(call => call[0]).filter(Boolean).at(-1) as (dt: number) => void;
+  expect(idle).toBeTypeOf('function');
+  const kit = scene.getObjectByName('banner-kit')!;
+  const motes = scene.getObjectByName('banner-sand-motes') as THREE.Points;
+  expect(motes.visible).toBe(true);
+  const sample = () => ({ kit: kit.position.y, mote: (motes.geometry.attributes.position as THREE.BufferAttribute).getX(0) });
+  idle(.1); const a = sample();
+  idle(.7); const b = sample();
+  expect(b.kit).not.toBeCloseTo(a.kit, 6);
+  expect(b.mote).not.toBeCloseTo(a.mote, 6);
+  // No lantern lit by itself: the lantern event still waits for Talk.
+  expect(litCount(scene)).toBe(0);
+});
+
+it('the Lobby banner follows the pointer with a delay (parallax), and stops listening when disposed', async () => {
+  vi.stubGlobal('fetch', okFetch());
+  const banner = mountBanner(host, { beat: 0, still: false, scene: { ...lessonScene, composition: 'harbor' } }, cb());
+  await settle();
+  drawnScene();
+  const camera = mocks.render.mock.lastCall![1] as THREE.PerspectiveCamera;
+  const idle = mocks.idle.mock.calls.map(call => call[0]).filter(Boolean).at(-1) as (dt: number) => void;
+  idle(.05);
+  const rest = camera.position.clone();
+  dispatchEvent(new PointerEvent('pointermove', { clientX: innerWidth, clientY: 0, pointerType: 'mouse' }));
+  idle(.05);
+  const first = camera.position.distanceTo(rest);
+  for (let i = 0; i < 40; i++) idle(.05);
+  const settled = camera.position.distanceTo(rest);
+  // Eased: a small step first, then it settles further out, within the frame's margin.
+  expect(first).toBeGreaterThan(0); expect(settled).toBeGreaterThan(first);
+  expect(settled).toBeLessThan(.3);
+  const remove = vi.spyOn(globalThis, 'removeEventListener');
+  banner.dispose();
+  expect(remove).toHaveBeenCalledWith('pointermove', expect.any(Function));
+  expect(remove).toHaveBeenCalledWith('deviceorientation', expect.any(Function));
+});
+
+it('the reduced-motion Lobby banner shows no motes and registers no idle motion', async () => {
+  vi.stubGlobal('fetch', okFetch());
+  mountBanner(host, { beat: 0, still: true, scene: { ...lessonScene, composition: 'harbor' } }, cb());
+  await settle();
+  const scene = drawnScene();
+  expect(scene.getObjectByName('banner-sand-motes')).toBeUndefined();
+  expect(mocks.idle).not.toHaveBeenCalledWith(expect.any(Function));
+});
+
+it('the reduced-motion Lobby Kit holds the point at the flag once every lantern burns', async () => {
+  vi.stubGlobal('fetch', okFetch());
+  const banner = mountBanner(host, { beat: 0, still: true, scene: { ...lessonScene, composition: 'harbor' } }, cb());
+  await settle();
+  banner.lightTo(4);
+  const scene = drawnScene();
+  const kit = scene.getObjectByName('banner-kit')!;
+  const to = scene.getObjectByName('banner-flag')!.getWorldPosition(new THREE.Vector3()).sub(kit.getWorldPosition(new THREE.Vector3()));
+  const miss = Math.atan2(to.x, to.z) - (kit.rotation.y + KIT_POINT_AIM);
+  expect(Math.abs(Math.atan2(Math.sin(miss), Math.cos(miss)))).toBeLessThan(THREE.MathUtils.degToRad(2));
+  expect(mocks.animate).not.toHaveBeenCalled();
+});
+
 it('lightTo in still mode snaps the lanterns on with no clip or animation', async () => {
   vi.stubGlobal('fetch', okFetch());
   const banner = mountBanner(host, { beat: 0, still: true, scene: lessonScene }, cb());

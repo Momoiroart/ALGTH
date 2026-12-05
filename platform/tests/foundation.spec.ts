@@ -49,7 +49,7 @@ async function accessible(page: Page) {
   expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1)).toBe(true);
   const result = await new AxeBuilder({page}).withTags(['wcag2a','wcag2aa','wcag21aa']).analyze();
   expect(result.violations).toEqual([]);
-  for (const control of await page.locator('.app-topbar button,.app-topbar select,.app-navigation a').all()) {
+  for (const control of await page.locator('.app-topbar button,.app-topbar select,.app-navigation a,.harbor-nav-links a').all()) {
     if (!(await control.isVisible())) continue;
     const box = await control.boundingBox(); expect(box!.height).toBeGreaterThanOrEqual(44); expect(box!.width).toBeGreaterThanOrEqual(44);
   }

@@ -22,7 +22,7 @@ export function webglAvailable() {
 /** Tests only: forget the cached answer. */
 export function resetWebglCheck() { webglChecked = undefined; }
 
-export function useHarborScene({ lite, active, courses, selected, still, tall = false }: {
+export function useHarborScene({ lite, active, courses, selected, still, tall = false, lobby = false }: {
   /** Lite never loads a model. */
   lite: boolean;
   /** Only the Map view draws the sea. */
@@ -33,6 +33,7 @@ export function useHarborScene({ lite, active, courses, selected, still, tall = 
   still: boolean;
   /** Stacked phone sea with more than four courses (harborLayout tall). */
   tall?: boolean;
+  lobby?: boolean;
 }) {
   const host = useRef<HTMLDivElement>(null);
   const scene = useRef<HarborScene | null>(null);
@@ -41,7 +42,7 @@ export function useHarborScene({ lite, active, courses, selected, still, tall = 
   const chosen = useRef(selected); chosen.current = selected;
   const webgl = webglAvailable();
   const usable = !lite && active && webgl;
-  const key = courses.map(course => `${course.id}:${course.slug}`).join('|');
+  const key = courses.map(course => `${course.id}:${course.slug}:${course.locked ? 1 : 0}`).join('|');
   const list = useRef(courses); list.current = courses;
 
   useEffect(() => {
@@ -50,18 +51,22 @@ export function useHarborScene({ lite, active, courses, selected, still, tall = 
     setState('loading'); setAnchors([]);
     void import('./harborScene').then(({ mountHarbor }) => {
       if (cancelled || !host.current) return;
-      scene.current = mountHarbor(host.current, { courses: list.current, selected: chosen.current, still, tall }, {
+      scene.current = mountHarbor(host.current, { courses: list.current, selected: chosen.current, still, tall, lobby }, {
         onState: next => { if (!cancelled) setState(next); },
         onAnchors: points => { if (!cancelled) setAnchors(points); },
       });
     }).catch(() => { if (!cancelled) setState('fallback'); });
     return () => { cancelled = true; scene.current?.dispose(); scene.current = null; };
-  }, [usable, key, still, tall]);
+  }, [usable, key, still, tall, lobby]);
 
   useEffect(() => { scene.current?.select(selected); }, [selected]);
+  // Owner #10624: the island the camera has flown to (null: the whole sea). Kept here so a remount flies back in.
+  const [focused, setFocused] = useState<string | null>(null);
+  useEffect(() => { scene.current?.focus(focused); }, [focused, state]);
+  useEffect(() => { if (!active) setFocused(null); }, [active]);
 
   const mode: HarborSeaMode = lite ? 'lite' : !webgl ? 'fallback' : state;
   /** Sails the 3D boat to the island; false when there is no ready scene to sail in. */
   const sail = (id: string) => mode === 'ready' && scene.current ? scene.current.sail(id).then(() => true, () => true) : Promise.resolve(false);
-  return { host, mode, anchors, sail, usable };
+  return { host, mode, anchors, sail, usable, focused, focus: setFocused };
 }

@@ -36,10 +36,10 @@ beforeEach(() => {
 });
 afterEach(() => { act(() => root.unmount()); host.remove(); vi.unstubAllGlobals(); });
 
-async function show({ lesson = pilot, scene = true, still = false, classId = 'cls-7', locale = 'en' }: {
-  lesson?: MapLesson; scene?: boolean; still?: boolean; classId?: string; locale?: 'en' | 'th' } = {}) {
+async function show({ lesson = pilot, scene = true, still = false, classId = 'cls-7', locale = 'en', lobbyStory = false, placeholder }: {
+  lesson?: MapLesson; scene?: boolean; still?: boolean; classId?: string; locale?: 'en' | 'th'; lobbyStory?: boolean; placeholder?: string } = {}) {
   await act(async () => root.render(h(MemoryRouter, null, h(HarborDispatch, {
-    id: 'card', course, lessons: [lesson], modules: [], classId, t: locale === 'th' ? studentTh : studentEn, locale, scene, still }))));
+    id: 'card', course, lessons: [lesson], modules: [], classId, t: locale === 'th' ? studentTh : studentEn, locale, scene, still, lobbyStory, placeholder }))));
   await act(async () => { await Promise.resolve(); });
 }
 const talk = () => host.querySelector<HTMLButtonElement>('.harbor-talk')!;
@@ -113,7 +113,51 @@ describe('Coding Knight lantern pilot (Full)', () => {
   });
 });
 
+describe('switching islands (Director #10620)', () => {
+  const standIn = () => host.querySelector<HTMLImageElement>('.harbor-cover-standin');
+
+  it('shows the island picture until the banner picture has loaded', async () => {
+    await show({ scene: false, lobbyStory: true, placeholder: '/island.webp' });
+    expect(standIn()?.getAttribute('src')).toBe('/island.webp');
+    await act(async () => cover().dispatchEvent(new Event('load')));
+    expect(standIn()).toBeNull();
+  });
+
+  it('hides the island picture once the 3D camp is ready', async () => {
+    await show({ lobbyStory: true, placeholder: '/island.webp' });
+    expect(standIn()).not.toBeNull();
+    await act(async () => banner.cb!.onState('ready'));
+    expect(standIn()).toBeNull();
+  });
+
+  it('shows nothing extra without a placeholder', async () => {
+    await show({ scene: false, lobbyStory: true });
+    expect(standIn()).toBeNull();
+  });
+});
+
 describe('Coding Knight lantern pilot (Lite, no WebGL, reduced motion)', () => {
+  it.each([{ scene: false }, { scene: true, still: true }])('the Lobby keeps the same interactive story in %o', async options => {
+    await show({ ...options, lobbyStory: true, locale: 'th' });
+    const card = host.querySelector<HTMLElement>('.harbor-dispatch')!;
+    expect(card.dataset.story).toBe('lanterns');
+    expect(card.dataset.lanterns).toBe('0');
+    expect(cover().getAttribute('src')).toContain('camp-wide-0');
+    expect(talk().closest('.harbor-dispatch-art')).toBeNull();
+    expect(banner.mounts).toHaveLength(0);
+    const href = start().getAttribute('href');
+    talk().focus();
+    for (let count = 1; count <= 4; count++) {
+      await act(async () => talk().click());
+      expect(card.dataset.lanterns).toBe(String(count));
+      expect(cover().getAttribute('src')).toContain(`camp-wide-${count}`);
+    }
+    expect(guide().textContent).toBe(studentTh.harborLanternRoute(4));
+    expect(talk().getAttribute('aria-disabled')).toBe('true');
+    expect(document.activeElement).toBe(talk());
+    expect(start().getAttribute('href')).toBe(href);
+  });
+
   it('Lite shows the final lit route words and the lit picture, no 3D', async () => {
     await show({ scene: false });
     expect(banner.mounts).toHaveLength(0);

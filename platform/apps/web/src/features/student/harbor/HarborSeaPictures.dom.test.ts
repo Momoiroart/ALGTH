@@ -51,40 +51,49 @@ const sea = () => host.querySelector<HTMLElement>('.harbor-sea')!;
 const slots = () => [...host.querySelectorAll<HTMLLIElement>('.harbor-islands > li')]
   .map(li => [parseFloat(li.style.getPropertyValue('--x')), parseFloat(li.style.getPropertyValue('--y'))] as const);
 
+/** Owner #10624: the learner's nine courses, of which the Lobby sea keeps Coding Knight, Mars and the HKICO papers. */
+function lobbyMap(): CourseMap {
+  const base = fleetMap(9);
+  const extra = [course('ma', 'mars', 'Mars Base'), course('pa', 'hkico-papers', 'HKICO papers')];
+  const lessons = [...base.lessons, ...extra.flatMap(item => [lesson(`${item.id}1`, `${item.slug}-1`, item.id, `m-${item.id}`, 1, 'ready')])];
+  return { ...base, courses: [...base.courses, ...extra], modules: [...base.modules, ...extra.map(item => ({ id: `m-${item.id}`, courseId: item.id, title: { en: 'W', th: 'W' }, sortOrder: 1 }))],
+    lessons, byClass: new Map([['cls', lessons]]) };
+}
+
 describe('Harbor picture sea (no WebGL / Lite)', () => {
-  it('draws every HKICO course as the oasis island, never a camp tent', () => {
-    show();
+  it('draws the HKICO real-exam papers as the oasis island, never a camp tent', () => {
+    show(lobbyMap());
     const hkico = [...host.querySelectorAll<HTMLButtonElement>('.harbor-island')].filter(button => /^hkico-/.test(button.dataset.course!));
-    expect(hkico).toHaveLength(4);
+    expect(hkico.map(button => button.dataset.course)).toEqual(['hkico-papers']);
     for (const button of hkico) expect(button.querySelector('img.harbor-island-art')?.getAttribute('src')).toBe(placePicture('oasis'));
   });
 
-  it.each([false, true])('lays more than four islands on the picture grid (lite %s)', lite => {
-    show(fleetMap(8), lite);
-    expect(sea().dataset.layout).toBe('grid');
+  it.each([false, true])('keeps the three Lobby islands on their own places, the corners clear (lite %s)', lite => {
+    show(lobbyMap(), lite);
+    expect(sea().dataset.layout).toBeUndefined();
     const points = slots();
-    expect(points).toHaveLength(8);
+    expect(points).toHaveLength(3);
     for (const [x, y] of points) {
       // The compass (top right), the route key (bottom right) and the dock (bottom left) keep their corners.
-      expect(x > 75 && y < 34, `compass corner ${x},${y}`).toBe(false);
-      expect(x > 75 && y > 66, `key corner ${x},${y}`).toBe(false);
-      expect(x < 25 && y > 66, `dock corner ${x},${y}`).toBe(false);
+      expect(x > 80 && y < 30, `compass corner ${x},${y}`).toBe(false);
+      expect(x > 80 && y > 70, `key corner ${x},${y}`).toBe(false);
+      expect(x < 22 && y > 66, `dock corner ${x},${y}`).toBe(false);
     }
-    // No two islands share a grid cell: a full column (25%) or row (33%) apart.
+    // Islands well apart: a fifth of the sea across or a quarter down.
     for (const [i, [ax, ay]] of points.entries())
-      for (const [bx, by] of points.slice(i + 1)) expect(Math.abs(ax - bx) >= 25 || Math.abs(ay - by) >= 33, `${ax},${ay} vs ${bx},${by}`).toBe(true);
+      for (const [bx, by] of points.slice(i + 1)) expect(Math.abs(ax - bx) >= 20 || Math.abs(ay - by) >= 25, `${ax},${ay} vs ${bx},${by}`).toBe(true);
   });
 
-  it('keeps the route and boat on the chosen island’s grid place', () => {
-    show(fleetMap(9));
+  it('keeps the route and boat on the chosen island’s place', () => {
+    show(lobbyMap());
     const chosen = host.querySelector<HTMLButtonElement>('.harbor-island[aria-pressed="true"]')!.closest('li')!;
     const [x, y] = [chosen.style.getPropertyValue('--x'), chosen.style.getPropertyValue('--y')].map(parseFloat);
     expect(host.querySelector('.harbor-route path')?.getAttribute('d')).toMatch(new RegExp(` ${x} ${y}$`));
   });
 
-  it('keeps the approved four-island slots when there are four courses or fewer', () => {
-    show(fleetMap(4));
-    expect(sea().dataset.layout).toBeUndefined();
+  it('a learner without Mars or HKICO papers sees only the islands they have', () => {
+    show(fleetMap(9));
+    expect([...host.querySelectorAll<HTMLButtonElement>('.harbor-island')].map(button => button.dataset.course)).toEqual(['coding-knight']);
   });
 });
 

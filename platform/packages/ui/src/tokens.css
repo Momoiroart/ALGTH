@@ -75,6 +75,14 @@
   /* S1 Harbor round 2 (#7055/#7064): the harbour's dark teal sea and its deeper bar; one hex so the 3D scene can read it. */
   --map-harbor-sea: #19525a;
   --map-harbor-sea-deep: #143b48;
+  /* Harbor Lobby voyage water and its near-shore palette. The course selector keeps the original chart colours. */
+  --map-lobby-sea: #345a88;
+  --map-lobby-sea-deep: #223d65;
+  --map-lobby-sea-shallows: #81b2d5;
+  --map-lobby-sea-foam: #f1f6ff;
+  /* Owner #10624: the warm turquoise of the shallows hugging every Lobby island (shallow → mid #3f78a8 → deep). */
+  --map-lobby-sea-lagoon: #5fc6cf;
+  --map-lobby-sea-mid: #3f78a8;
   --map-sand-pad: #e2c48c;
   --map-sea-lane: #e6f2e9;
   --map-key-light: #fff0d1;

@@ -8,7 +8,8 @@ const read = (path: string) => readFileSync(new URL(path, import.meta.url), 'utf
 describe('A4: the lesson header in the app bar', () => {
   it('has a place in the top bar before the language and the account', () => {
     const app = read('../../PlatformApp.tsx');
-    expect(app).toContain('<div className="topbar-page" ref={setTopbarSlot}/><div className="topbar-right">');
+    // The /learn harbour masthead (HARBOR-10558) puts its own navigation between the page header and the tools.
+    expect(app).toMatch(/<div className="topbar-page" ref=\{setTopbarSlot\}\/>(\{harborMasthead && <HarborNavigation [^}]*\}[^}]*\}>\{navLinks\}<\/HarborNavigation>\})?<div className="topbar-right">/);
     expect(app).toMatch(/return <TopbarSlot\.Provider value=\{topbarSlot\}>[\s\S]*<\/TopbarSlot\.Provider>;/);
   });
   it('puts only a step lesson\'s header there, from 1024 px, with the stepper\'s place in it', () => {

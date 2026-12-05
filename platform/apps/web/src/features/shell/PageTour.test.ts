@@ -155,7 +155,7 @@ describe('rendered guided tour controls and focus', () => {
     expect(guide()).toBeNull(); await click(button('?')); expect(guide()).not.toBeNull();
   });
   it('offers manual page help to an adult without automatic introduction or learner sound scope', async () => {
-    target('.app-navigation', 'NAV'); target('#main-content h1,#main-content h2', 'H1'); target('#main-content > :not(.page-tour)');
+    target('.app-navigation, .harbor-nav-toggle, .harbor-nav-links', 'NAV'); target('#main-content h1,#main-content h2', 'H1'); target('#main-content > :not(.page-tour)');
     await show(false, 'adult', false); await wait(); expect(guide()).toBeNull(); await click(button('?'));
     expect(guide()?.textContent).toContain('Choose where to go'); expect(guide()?.hasAttribute('data-learner-sound')).toBe(false);
   });

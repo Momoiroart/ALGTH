@@ -1,6 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router';
-import { Blocks, ClipboardList, Sun, FileClock, History, Import, Receipt, Coins, Inbox, ChevronDown, Ellipsis, BookOpen, CalendarDays, Globe2, GraduationCap, Heart, Home, KeyRound, LayoutDashboard, Map as MapIcon, Palette, UserRound, Users, Wallet, type LucideIcon } from 'lucide-react';
+import { Anchor, Blocks, ClipboardList, Sun, FileClock, History, Import, Receipt, Coins, Inbox, ChevronDown, Ellipsis, BookOpen, CalendarDays, Globe2, GraduationCap, Heart, Home, KeyRound, LayoutDashboard, Map as MapIcon, Palette, UserRound, Users, Wallet, type LucideIcon } from 'lucide-react';
 import { liteCeiling } from '@algorithmics/stage3d';
 import { AuthProvider, STAFF_PASSWORD_PATH, heldWhileSaving, staffPasswordStep, staffReturn, useAuth, type Role } from './features/auth/AuthProvider';
 import { AuthLoading, RoleGate } from './features/auth/RoleGate';
@@ -18,6 +18,7 @@ import { ThemeSync } from './features/shell/ThemeSync';
 import { LanguagePicker, TopbarSlot } from './features/shell/TopbarSlot';
 import { useHeadingFont } from './lib/headingFonts';
 import { Onboarding } from './features/student/Onboarding';
+import { HarborNavigation } from './features/student/HarborNavigation';
 import { DataState, StudentHome, StudentMe, StudentWorld } from './features/student/StudentHome';
 import { SchoolOverview } from './features/school/Overview';
 import { FamilyPage } from './features/family';
@@ -193,14 +194,23 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   const teacherFrame = activeRole === 'teacher' && auth.roles.includes('teacher'), schoolFrame = adminWorkspace.enabled || teacherFrame;
   // No navigation while a teacher or admin still has the card password: every page leads to the password step.
   const showNavigation = !!auth.profile && auth.roles.includes(activeRole) && !['/login','/first-password','/onboarding'].includes(location.pathname) && !flagged && !auth.codeNeeded;
+  const harborMasthead = showNavigation && activeRole === 'student' && /^\/learn\/?$/i.test(location.pathname);
   const tabLabel = (item: { label: string; short?: string }) => item.short && item.short !== item.label
     ? <span><span className="learner-tab-full">{item.label}</span><span className="learner-tab-short" aria-hidden="true">{item.short}</span></span>
     : <span>{item.label}</span>;
-  const navLinks = nav.map(({ icon: Icon, active, ...item }) => active === undefined
-    ? <NavLink key={item.to} to={item.to} viewTransition={activeRole === 'student' && !calm(prefs)} end={item.end} {...held}><Icon size={22} aria-hidden="true"/>{tabLabel(item)}</NavLink>
-    : <Link key={item.to} to={item.to} viewTransition={activeRole === 'student' && !calm(prefs)} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></Link>);
+  const navTransition = activeRole === 'student' && !calm(prefs);
+  const navLinks = nav.map(({ icon: Icon, active, ...item }) => {
+    if (harborMasthead && item.end) {
+      return <Link key={item.to} to={item.to} viewTransition={navTransition} aria-current="page" {...held}>
+        <Anchor size={22} aria-hidden="true"/><span>{t.nav.harbor}</span>
+      </Link>;
+    }
+    return active === undefined
+      ? <NavLink key={item.to} to={item.to} viewTransition={navTransition} end={item.end} {...held}><Icon size={22} aria-hidden="true"/>{tabLabel(item)}</NavLink>
+      : <Link key={item.to} to={item.to} viewTransition={navTransition} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></Link>;
+  });
   const languagePicker = <label className="language-switch"><span>{t.language}</span><select aria-label={t.language} value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="th" lang="th">ไทย</option><option value="en" lang="en">English</option></select></label>;
-  return <TopbarSlot.Provider value={topbarSlot}><LanguagePicker.Provider value={languagePicker}><AdminWorkspaceContext.Provider value={adminWorkspace}><PageTourProvider enabled={showNavigation} learner={activeRole === 'student'} userId={auth.session?.user.id}><div data-heading-font={headingUser ? headingFont.applied : undefined} data-learner-sound={activeRole === 'student' && !scenePage && !accountPage && auth.roles.includes('student') ? '' : undefined} className={`app-frame${workspace ? ' workspace' : ''}${scenePage ? ' scene-page' : ''}${schoolFrame ? ' admin-v2-frame' : ''}${adminWorkspace.enabled && showNavigation ? ' admin-v2-admin' : ''}`}><ThemeSync/><ScrollToTop/><a className="skip-link" href="#main-content">{t.skip}</a><header className="app-topbar"><NavLink to={brand.to} state={brand.state} className="brand" {...held}><span className="brand-symbol" aria-hidden="true"><Blocks size={24}/></span><span><b>Algorithmics</b><small>{t.country}</small></span></NavLink><div className="topbar-page" ref={setTopbarSlot}/><div className="topbar-right"><TourHelp/>{languagePicker}<AccountControls/></div></header><div className="app-body">{showNavigation && <nav ref={adminNav} className={`app-navigation${schoolFrame ? ' admin-v2-navigation' : ''}`} aria-label={t.nav.main} onKeyDown={event => { if (adminWorkspace.enabled && adminMenuOpen && event.key === 'Escape') { event.preventDefault(); setAdminMenuOpen(false); adminMenuButton.current?.focus(); } }}>{adminWorkspace.enabled ? <>
+  return <TopbarSlot.Provider value={topbarSlot}><LanguagePicker.Provider value={languagePicker}><AdminWorkspaceContext.Provider value={adminWorkspace}><PageTourProvider enabled={showNavigation} learner={activeRole === 'student'} userId={auth.session?.user.id}><div data-heading-font={headingUser ? headingFont.applied : undefined} data-learner-sound={activeRole === 'student' && !scenePage && !accountPage && auth.roles.includes('student') ? '' : undefined} className={`app-frame${workspace ? ' workspace' : ''}${scenePage ? ' scene-page' : ''}${schoolFrame ? ' admin-v2-frame' : ''}${adminWorkspace.enabled && showNavigation ? ' admin-v2-admin' : ''}`}><ThemeSync/><ScrollToTop/><a className="skip-link" href="#main-content">{t.skip}</a><header className={harborMasthead ? 'app-topbar harbor-masthead' : 'app-topbar'}><NavLink to={brand.to} state={brand.state} className="brand" {...held}><span className="brand-symbol" aria-hidden="true"><Blocks size={24}/></span><span><b>Algorithmics</b><small>{t.country}</small></span></NavLink><div className="topbar-page" ref={setTopbarSlot}/>{harborMasthead && <HarborNavigation label={t.nav.main} currentLabel={t.nav.harbor}>{navLinks}</HarborNavigation>}<div className="topbar-right"><TourHelp/>{languagePicker}<AccountControls/></div></header><div className="app-body">{showNavigation && !harborMasthead && <nav ref={adminNav} className={`app-navigation${schoolFrame ? ' admin-v2-navigation' : ''}`} aria-label={t.nav.main} onKeyDown={event => { if (adminWorkspace.enabled && adminMenuOpen && event.key === 'Escape') { event.preventDefault(); setAdminMenuOpen(false); adminMenuButton.current?.focus(); } }}>{adminWorkspace.enabled ? <>
       <p className="admin-v2-school-title">{schoolCopy.title}</p>
       <div className="admin-v2-primary-links">{navLinks.slice(0, adminPhone ? 3 : 8)}</div>
       {adminPhone

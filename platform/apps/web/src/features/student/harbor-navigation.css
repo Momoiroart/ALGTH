@@ -1,0 +1,197 @@
+/* The Harbor owns one masthead. Other routes keep the shared app shell. */
+.app-topbar.harbor-masthead {
+  --harbor-nav-ink: var(--ink);
+  --harbor-nav-text: var(--map-sky);
+  --harbor-nav-edge: color-mix(in oklab, var(--map-fill-light) 48%, var(--ink));
+  --harbor-nav-hover: color-mix(in oklab, var(--map-fill-light) 16%, var(--ink));
+  --color-focus: var(--map-lamp);
+  --color-focus-offset: var(--ink);
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+  grid-template-areas: "brand nav tools";
+  align-items: center;
+  column-gap: clamp(8px, 2vw, 28px);
+  min-height: 64px;
+  padding-block: max(7px, env(safe-area-inset-top)) 7px;
+  padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right));
+  border-block-end: 2px solid var(--map-sand);
+  background: var(--harbor-nav-ink);
+  color: var(--harbor-nav-text);
+  box-shadow: none;
+}
+
+.harbor-masthead > .brand {
+  grid-area: brand;
+  gap: 10px;
+  color: var(--harbor-nav-text);
+  text-decoration: none;
+}
+.app-topbar.harbor-masthead .brand small { color: var(--harbor-nav-text); }
+.harbor-masthead .brand-symbol { flex: none; }
+.harbor-masthead > .topbar-page:empty { display: none; }
+.harbor-masthead > .topbar-right {
+  grid-area: tools;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.harbor-masthead .account-controls { color: var(--color-ink); }
+.harbor-masthead .auth-role-switcher:has(> a:only-child) { display: none; }
+.harbor-masthead :is(.account-signout, .account-menu-toggle, .page-tour-help, .language-switch select) {
+  min-width: 48px;
+  min-height: 48px;
+}
+.harbor-masthead .language-switch > span { display: none; }
+/* Director #10620: the closed select is as wide as its longest option, so "English" is never clipped. */
+.harbor-masthead .language-switch select {
+  width: auto;
+  min-width: 0;
+  padding-inline: 8px;
+}
+.harbor-masthead .harbor-nav { display: contents; }
+.harbor-masthead .harbor-nav-toggle { display: none; }
+
+.harbor-masthead .harbor-nav-links {
+  grid-area: nav;
+  position: static;
+  display: flex;
+  flex-flow: row wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 4px;
+  width: auto;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.harbor-masthead .harbor-nav-links a {
+  display: flex;
+  flex: none;
+  flex-direction: row;
+  gap: 8px;
+  min-height: 48px;
+  min-width: 48px;
+  max-width: 100%;
+  padding: 7px clamp(8px, 1vw, 15px);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  color: var(--harbor-nav-text);
+  font-weight: 750;
+  font-size: var(--type-body);
+  line-height: 1.5;
+  text-align: start;
+  text-decoration: none;
+  touch-action: manipulation;
+}
+.harbor-masthead .harbor-nav-links a > span { overflow-wrap: anywhere; }
+.harbor-masthead .harbor-nav-links a:hover {
+  border-color: var(--harbor-nav-edge);
+  background: var(--harbor-nav-hover);
+}
+.harbor-masthead .harbor-nav-links a[aria-current="page"],
+.harbor-masthead .harbor-nav-toggle[aria-expanded="true"] {
+  border-color: var(--map-sand);
+  background: var(--map-lamp);
+  color: var(--harbor-nav-ink);
+  font-weight: 850;
+}
+
+@media (max-width: 1199px) {
+  .harbor-masthead .account-signout {
+    gap: 0;
+    padding-inline: 0;
+    font-size: 0;
+  }
+}
+
+@media (max-width: 1050px) {
+  .app-topbar.harbor-masthead {
+    grid-template-columns: max-content minmax(0, 1fr) minmax(0, max-content);
+    grid-template-areas: "brand toggle tools" "nav nav nav";
+    column-gap: 8px;
+  }
+  .harbor-masthead .harbor-nav-toggle {
+    grid-area: toggle;
+    display: inline-flex;
+    justify-self: start;
+    justify-content: center;
+    align-items: center;
+    gap: 8px;
+    min-width: 48px;
+    min-height: 48px;
+    max-width: 100%;
+    padding: 6px 12px;
+    border: 1px solid var(--harbor-nav-edge);
+    border-radius: var(--radius-control);
+    background: var(--harbor-nav-hover);
+    color: var(--harbor-nav-text);
+    font: inherit;
+    font-weight: 750;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+    touch-action: manipulation;
+  }
+  .harbor-masthead .harbor-nav-toggle svg { flex: none; }
+  /* The compact masthead keeps an 80 px select; the small type fits "English" and "ไทย" whole. */
+  .harbor-masthead .language-switch select { width: 80px; padding-inline: 4px; font-size: var(--type-small); }
+  .harbor-masthead .harbor-nav-links { display: none; }
+  .harbor-masthead .harbor-nav-links[data-open] {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(132px, 100%), 1fr));
+    align-items: stretch;
+    gap: 4px;
+    margin-block-start: 7px;
+    padding-block-start: 7px;
+    border-block-start: 1px solid var(--harbor-nav-edge);
+  }
+  .harbor-masthead .harbor-nav-links a {
+    justify-content: flex-start;
+    padding-inline: 8px;
+  }
+}
+
+@media (max-width: 525px) {
+  .harbor-masthead .brand > span:last-child {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .harbor-masthead > .topbar-right { gap: 4px; }
+  .harbor-masthead .account-controls { gap: 4px; }
+}
+
+@media (max-width: 440px) {
+  .harbor-masthead:has(.account-menu-toggle) .harbor-nav-toggle { padding-inline: 0; }
+  .harbor-masthead:has(.account-menu-toggle) .harbor-nav-toggle > span { display: none; }
+}
+
+@media (max-width: 365px) {
+  .harbor-masthead .harbor-nav-toggle { padding-inline: 0; }
+  .harbor-masthead .harbor-nav-toggle > span { display: none; }
+  .app-topbar.harbor-masthead:has(.account-menu-toggle) {
+    grid-template-columns: minmax(48px, 1fr) max-content;
+    grid-template-areas: "brand toggle" "tools tools" "nav nav";
+    row-gap: 4px;
+  }
+  .harbor-masthead:has(.account-menu-toggle) > .topbar-right { flex-wrap: wrap; justify-content: flex-start; }
+  .harbor-masthead:has(.account-menu-toggle) .harbor-nav-toggle { justify-self: end; }
+}
+
+@media (max-width: 315px) {
+  .app-topbar.harbor-masthead {
+    grid-template-columns: minmax(48px, 1fr) max-content;
+    grid-template-areas: "brand toggle" "tools tools" "nav nav";
+    row-gap: 4px;
+  }
+  .harbor-masthead > .topbar-right { flex-wrap: wrap; justify-content: flex-start; }
+  .harbor-masthead .harbor-nav-toggle { justify-self: end; }
+}
+
+@media (forced-colors: active) {
+  .harbor-masthead .harbor-nav-links a[aria-current="page"],
+  .harbor-masthead .harbor-nav-toggle[aria-expanded="true"] { border-color: Highlight; }
+}
