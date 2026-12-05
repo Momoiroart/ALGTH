@@ -1,99 +1,110 @@
-﻿{
-    "purpose":  "Director r5 Lobby course wallpapers (Mars A Basecamp, HKICO exam island). Project-owned: Tripo image-to-3D from our own Tripo-generated concept images (text prompts only, no reference images uploaded, #10644). r6 (Owner #11127): the Coding Knight Overlook models (ck-*.glb), see evidence/r6-asset-register.md.",
-    "created":  "2026-12-05",
-    "tool":  "Tripo Studio web (H3.5 Preview, HD Model, Generate in Parts off) + Texture 2K; Blender 5.3 prep (join, merge, decimate, origin, 1K WebP textures) + blender-asset-qa game profile; gltfpack 1.3.0 -cc -kn",
-    "assets":  [
-                   {
-                       "file":  "mars-rover.glb",
-                       "tripoModel":  "fb439225-80b3-4330-a1a3-fae64f1bcd83",
-                       "conceptImage":  "generate-image/20261205/3d5bb616-16e1-43e9-a7ad-b01ebf15fc2c",
-                       "tris":  24000,
-                       "texture":  "1024 WebP",
-                       "bytes":  243000,
-                       "qa":  "pass (2 middle-wheel islands 22/32 mm off the body snapped to contact)"
-                   },
-                   {
-                       "file":  "mars-dome.glb",
-                       "tripoModel":  "f6b9ab91-babd-4175-a322-0ad4b359b70e",
-                       "conceptImage":  "generate-image/20261205/1c216743-3f1c-4449-a13f-d73d6fb6e3d6",
-                       "tris":  20000,
-                       "texture":  "1024 WebP",
-                       "bytes":  189996,
-                       "qa":  "pass"
-                   },
-                   {
-                       "file":  "hkico-hall.glb",
-                       "tripoModel":  "2431a3d0-3c04-4f19-83f3-c03d21b6cc22",
-                       "conceptImage":  "generate-image/20261205/8c363474-13d1-4be3-b72d-32ee27e26b3d",
-                       "tris":  30000,
-                       "texture":  "1024 WebP",
-                       "bytes":  320708,
-                       "qa":  "pass (warning accepted: 2 hidden back-to-back face pairs, 4 tris)"
-                   },
-                   {
-                       "qa":  "pass",
-                       "concept":  "own model sheet kit-cloak-sheet.png",
-                       "file":  "ck-kit.glb",
-                       "tool":  "Meshy 7.5 image-to-3D + Blender rig (rig_kit.py)",
-                       "job":  "01a246e6-0977-76c2-a348-0e5c8b643fe1"
-                   },
-                   {
-                       "concept":  "own world sheet",
-                       "file":  "ck-castle.glb",
-                       "tool":  "Meshy 7.5 image-to-3D",
-                       "qa":  "pass"
-                   },
-                   {
-                       "concept":  "own world sheet",
-                       "file":  "ck-volcano.glb",
-                       "tool":  "Meshy 7.5 image-to-3D",
-                       "qa":  "pass (3 floating pebbles removed)"
-                   },
-                   {
-                       "concept":  "own world sheet",
-                       "file":  "ck-dragon-tower.glb",
-                       "tool":  "Meshy 7.5 image-to-3D",
-                       "qa":  "pass (2 floating shards removed)"
-                   },
-                   {
-                       "concept":  "own world sheet",
-                       "file":  "ck-dragon.glb",
-                       "tool":  "Meshy 7.5 image-to-3D",
-                       "qa":  "pass"
-                   },
-                   {
-                       "qa":  "pass",
-                       "concept":  "own world sheet",
-                       "file":  "ck-cliff.glb",
-                       "tool":  "Tripo H3.5 + texture 2K",
-                       "job":  "b9d46116-7208-4475-9aa8-ce1d343db6a8"
-                   },
-                   {
-                       "qa":  "pass",
-                       "concept":  "own world sheet",
-                       "file":  "ck-camp.glb",
-                       "tool":  "Tripo H3.5 + texture 2K",
-                       "job":  "06cfc0bc-e06b-4bb9-b7fc-6b62de9fabc8"
-                   },
-                   {
-                       "file":  "ck-cave.glb",
-                       "tool":  "reuse CK8 kit w3-a-cave-24k (Tripo H3.5, #7016)",
-                       "qa":  "pass"
-                   },
-                   {
-                       "file":  "ck-autumn-tree.glb",
-                       "tool":  "reuse CK8 kit w4-a-autumn-tree (Meshy T2.5)",
-                       "qa":  "pass"
-                   },
-                   {
-                       "file":  "ck-frost.glb",
-                       "tool":  "reuse CK8 kit w6-a-icy-ridge-24k (Meshy 7.1)",
-                       "qa":  "pass"
-                   },
-                   {
-                       "file":  "ck-bridge.glb",
-                       "tool":  "reuse CK8 local kit w4-bridge (Blender)",
-                       "qa":  "pass"
-                   }
-               ]
+{
+  "purpose": "Director r5 Lobby course wallpapers (Mars A Basecamp, HKICO exam island). Project-owned: Tripo image-to-3D from our own Tripo-generated concept images (text prompts only, no reference images uploaded, #10644). r6/r6b (Owner #11127, #11209): the Coding Knight Overlook is painted layers (ck-plate-*.webp) with Kit and the dragon in 3D; see evidence/r6-asset-register.md. r6/r6b (Owner #11127, #11209): the Coding Knight Overlook is painted layers (ck-plate-*.webp) with Kit and the dragon in 3D; see evidence/r6-asset-register.md. r6/r6b (Owner #11127, #11209): the Coding Knight Overlook is painted layers (ck-plate-*.webp) with Kit and the dragon in 3D; see evidence/r6-asset-register.md.",
+  "created": "2026-12-05",
+  "tool": "Tripo Studio web (H3.5 Preview, HD Model, Generate in Parts off) + Texture 2K; Blender 5.3 prep (join, merge, decimate, origin, 1K WebP textures) + blender-asset-qa game profile; gltfpack 1.3.0 -cc -kn",
+  "assets": [
+    {
+      "file": "mars-rover.glb",
+      "tripoModel": "fb439225-80b3-4330-a1a3-fae64f1bcd83",
+      "conceptImage": "generate-image/20261205/3d5bb616-16e1-43e9-a7ad-b01ebf15fc2c",
+      "tris": 24000,
+      "texture": "1024 WebP",
+      "bytes": 243000,
+      "qa": "pass (2 middle-wheel islands 22/32 mm off the body snapped to contact)"
+    },
+    {
+      "file": "mars-dome.glb",
+      "tripoModel": "f6b9ab91-babd-4175-a322-0ad4b359b70e",
+      "conceptImage": "generate-image/20261205/1c216743-3f1c-4449-a13f-d73d6fb6e3d6",
+      "tris": 20000,
+      "texture": "1024 WebP",
+      "bytes": 189996,
+      "qa": "pass"
+    },
+    {
+      "file": "hkico-hall.glb",
+      "tripoModel": "2431a3d0-3c04-4f19-83f3-c03d21b6cc22",
+      "conceptImage": "generate-image/20261205/8c363474-13d1-4be3-b72d-32ee27e26b3d",
+      "tris": 30000,
+      "texture": "1024 WebP",
+      "bytes": 320708,
+      "qa": "pass (warning accepted: 2 hidden back-to-back face pairs, 4 tris)"
+    },
+    {
+      "qa": "pass",
+      "concept": "own model sheet kit-cloak-sheet.png",
+      "file": "ck-kit.glb",
+      "tool": "Meshy 7.5 image-to-3D + Blender rig (rig_kit.py)",
+      "job": "01a246e6-0977-76c2-a348-0e5c8b643fe1"
+    },
+    {
+      "concept": "own world sheet",
+      "file": "ck-dragon.glb",
+      "tool": "Meshy 7.5 image-to-3D",
+      "qa": "pass"
+    },
+    {
+      "file": "ck-plate-sky.webp",
+      "what": "sky, sun, clouds",
+      "tool": "Meshy Image workspace: Meshy web Image (Nano Banana Pro, concept A as style reference; provider generate_image failed: Invalid credential). Keyed to alpha with r6-ck-adventure/key_plates.py, WebP q86 1600 px.",
+      "key": "none (opaque)",
+      "bytes": 33238,
+      "sha256": "289b004a7682243b591220947cefa586c8cce179e5539e1cdee341f877defe9b",
+      "qa": "visual: in-app 1440/1366/390 (evidence/r6b)"
+    },
+    {
+      "file": "ck-plate-far.webp",
+      "what": "far range: Frost Peaks, Castle, Dragon Tower in haze",
+      "tool": "Meshy Image workspace: Meshy web Image (Nano Banana Pro, concept A as style reference; provider generate_image failed: Invalid credential). Keyed to alpha with r6-ck-adventure/key_plates.py, WebP q86 1600 px.",
+      "key": "green",
+      "bytes": 57076,
+      "sha256": "10dceb690e263b1df4f038bc5c79cffd1a4dda9d1ca79fc45f80a621412ebfd6",
+      "qa": "visual: in-app 1440/1366/390 (evidence/r6b)"
+    },
+    {
+      "file": "ck-plate-midfar.webp",
+      "what": "Volcano; Autumn Bridge gorge with waterfall and red trees (one plate, cut in two layers)",
+      "tool": "Meshy Image workspace: Meshy web Image (Nano Banana Pro, concept A as style reference; provider generate_image failed: Invalid credential). Keyed to alpha with r6-ck-adventure/key_plates.py, WebP q86 1600 px.",
+      "key": "green",
+      "bytes": 93870,
+      "sha256": "bb7085da3c68ef21bfc75f21e7e846fae9c1e26dc3bc1a5d3405f2f9e3aaef04",
+      "qa": "visual: in-app 1440/1366/390 (evidence/r6b)"
+    },
+    {
+      "file": "ck-plate-midnear.webp",
+      "what": "valley: Meadow Pond, Spider Cave in its hill, winding trail (detail pass)",
+      "tool": "Meshy Agent (image to image): Meshy web Image (Nano Banana Pro, concept A as style reference; provider generate_image failed: Invalid credential). Keyed to alpha with r6-ck-adventure/key_plates.py, WebP q86 1600 px.",
+      "key": "magenta + soft window for the gorge",
+      "bytes": 101790,
+      "sha256": "2336c1ab342358c748ba205af403db537c7d964b4bae213352a9dae6bde08c15",
+      "qa": "visual: in-app 1440/1366/390 (evidence/r6b)"
+    },
+    {
+      "file": "ck-plate-cliff.webp",
+      "what": "wide grassy cliff Kit stands on",
+      "tool": "Meshy Agent (text to image): Meshy web Image (Nano Banana Pro, concept A as style reference; provider generate_image failed: Invalid credential). Keyed to alpha with r6-ck-adventure/key_plates.py, WebP q86 1600 px.",
+      "key": "magenta + pillar cut",
+      "bytes": 101164,
+      "sha256": "1763bcf97abf115609d4fe2668a936a61ceeb85dbd55eabe0dfd024144d74afa",
+      "qa": "visual: in-app 1440/1366/390 (evidence/r6b)"
+    },
+    {
+      "file": "ck-plate-camp.webp",
+      "what": "camp below the cliff (tent, campfire, lantern post), cut from the cliff plate",
+      "tool": "Meshy Agent (text to image): Meshy web Image (Nano Banana Pro, concept A as style reference; provider generate_image failed: Invalid credential). Keyed to alpha with r6-ck-adventure/key_plates.py, WebP q86 1600 px.",
+      "key": "colour mask",
+      "bytes": 23242,
+      "sha256": "0231148cdb1c6009ce03846162cde5c054780bbf0040e3a49e3c30d0483590aa",
+      "qa": "visual: in-app 1440/1366/390 (evidence/r6b)"
+    },
+    {
+      "file": "ck-plate-fore.webp",
+      "what": "out-of-focus foreground flowers",
+      "tool": "Meshy Agent (text to image): Meshy web Image (Nano Banana Pro, concept A as style reference; provider generate_image failed: Invalid credential). Keyed to alpha with r6-ck-adventure/key_plates.py, WebP q86 1600 px.",
+      "key": "blue",
+      "bytes": 73382,
+      "sha256": "da1c3dbc264a63fae9d8e2c44515d509e7efe9e235bbb3352517dc5984009f5e",
+      "qa": "visual: in-app 1440/1366/390 (evidence/r6b)"
+    }
+  ]
 }

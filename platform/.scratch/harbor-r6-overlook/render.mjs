@@ -1,4 +1,4 @@
-// Director r5: renders the Mars / HKICO course wallpaper standalone (harness/main.ts, built by build-harness.mjs into
+﻿// Director r5: renders the Mars / HKICO course wallpaper standalone (harness/main.ts, built by build-harness.mjs into
 // ../../../scratch-builds-r6/overlook-dist). Modes:
 //   node render.mjs shots <outDir> <mars|hkico>   card stills at 1440 (457x212 @2x) and 390 (350x163 @2x), left/right lean, after Talk
 //   node render.mjs stills <assetsDir> <key>      Lite / reduced-motion pictures course-<key>-wide.webp (860x400) and -mobile (430x200)
@@ -44,7 +44,7 @@ const mount = async (page, still) => {
   const state = await page.locator('#paper').getAttribute('data-state');
   if (state !== 'ready') throw new Error('wallpaper ' + state);
 };
-const info = page => page.evaluate(() => { const c = document.querySelector('#paper canvas'); return `lean=${document.querySelector('#paper').dataset.lean} tier=${c?.dataset.tier} ms=${c?.dataset.renderMs} idleFps=${c?.dataset.idleFps} tris=${c?.dataset.tris} calls=${c?.dataset.calls}`; });
+const info = page => page.evaluate(() => { const c = document.querySelector('#paper canvas'); return `stops=${document.querySelector('#paper').dataset.trailStops} lean=${document.querySelector('#paper').dataset.lean} tier=${c?.dataset.tier} ms=${c?.dataset.renderMs} idleFps=${c?.dataset.idleFps} tris=${c?.dataset.tris} calls=${c?.dataset.calls}`; });
 try {
   if (mode === 'stills') {
     for (const [size, w, h] of [['wide', 860, 400], ['mobile', 430, 200]]) {
@@ -103,7 +103,7 @@ try {
       const video = page.video();
       await context.close();
       const webm = await video.path();
-      execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', webm, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-r', '30', path.join(out, `Harbor-Banner-r5-${key}-${clip}.mp4`)]);
+      execFileSync('ffmpeg', ['-loglevel', 'error', '-y', '-i', webm, '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-r', '30', path.join(out, `Harbor-Banner-r6b-${key}-${clip}.mp4`)]);
       fs.rmSync(dir, { recursive: true, force: true });
     }
   }

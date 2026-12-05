@@ -1,24 +1,21 @@
-// Owner #11081/#11127 (concept A "The Overlook"): the Lobby's Coding Knight banner tells Kit setting off on an adventure.
-// Kit stands on a grassy cliff in front, his back half turned, cape blowing, and looks out over a valley where one
-// winding trail runs from his first camp below the cliff through the eight Coding Knight worlds in order: Meadow Pond,
-// Spider Cave, Autumn Bridge (by the waterfall), Volcano, Frost Peaks, Castle and the Dragon Tower on the horizon with a
-// small dragon circling it. The lantern is only a small thing on Kit's belt; nothing stands between Kit and the worlds.
-//
-// Same recipe as the Mars / HKICO wallpapers (courseWallpaper.ts, Owner #10986): one eye-level poster camera, layers that
-// slide past each other with the pointer, the phone's tilt or a slow idle sway, mist between the layers, and a Talk beat.
-// Talk: Kit looks back over his shoulder and raises his sword at the next world; a line of gold light runs along the
-// trail from the camp to the world of the learner's next lesson, and that world glows.
-//
-// The models are project-owned (evidence/r6-asset-register.md): Kit and the castle, volcano, tower and dragon from Meshy,
-// the camp and cliff from Tripo, the cave, autumn tree, frost peaks and bridge from the approved CK8 asset kit, all from
-// our own concept images (#10644), checked with blender-asset-qa and packed for the web. A missing model draws a simple
-// stand-in of the same colour, so the banner never waits. Reduced motion and Lite use still pictures of this scene.
+﻿// Owner #11081/#11127 (concept A "The Overlook"), rebuilt for Owner #11209 ("it looks like 3D models dropped into a
+// mock-up"): the Lobby's Coding Knight banner as a layered wallpaper, the way the approved Mars and HKICO banners work.
+// Few big things, one sunset palette, haze between the layers, and layers that really sit apart so the pointer slides them
+// past each other:
+//   sky (sun, clouds) Â· far range (Frost Peaks, the Castle, the Dragon Tower in haze) Â· the Volcano Â· the Autumn Bridge
+//   gorge with its waterfall Â· the valley (camp, Meadow Pond, Spider Cave in its hill, the winding trail) Â· the cliff
+//   Kit stands on Â· out-of-focus flowers at the bottom corners.
+// The painted layers are our own Meshy (Nano Banana Pro) plates made from concept A (evidence/r6-asset-register.md),
+// keyed to transparency. 3D is kept for what moves or stands close: Kit (Meshy, rigged in Blender) with his cape, the
+// dragon circling the tower; smoke, mist, the waterfall, the campfire and the lanterns are animated cards.
+// Talk: Kit looks back over his shoulder and raises his sword; a line of gold light runs along the trail from the camp to
+// the world of the learner's next lesson, and that world glows. Reduced motion and Lite use still pictures of this scene.
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { WALLPAPER_FRAME_MS, antialiasFor, createRenderLoop, type RenderLoop, type Tier } from '@algorithmics/stage3d';
 import { disposeModels } from '../../auth/journey/models';
-import { CARD_VERTEX, CLOUD_FRAGMENT, MOUND_FRAGMENT, NOISE, RAY_FRAGMENT } from './bannerWallpaper';
+import { CARD_VERTEX, CLOUD_FRAGMENT, NOISE, RAY_FRAGMENT } from './bannerWallpaper';
 import type { BannerState } from './bannerScene';
 import { CK_WORLDS } from './ckWorlds';
 
@@ -33,80 +30,126 @@ export type CkOverlook = {
   dispose(): void;
 };
 
-const modelUrl = (name: string) => `${import.meta.env.BASE_URL}course-wallpaper/${name}.glb`;
-export const OVERLOOK_MODELS = {
-  kit: modelUrl('ck-kit'), cliff: modelUrl('ck-cliff'), camp: modelUrl('ck-camp'), cave: modelUrl('ck-cave'),
-  tree: modelUrl('ck-autumn-tree'), bridge: modelUrl('ck-bridge'), volcano: modelUrl('ck-volcano'), frost: modelUrl('ck-frost'),
-  castle: modelUrl('ck-castle'), tower: modelUrl('ck-dragon-tower'), dragon: modelUrl('ck-dragon'),
-} as const;
+const assetUrl = (name: string) => `${import.meta.env.BASE_URL}course-wallpaper/${name}`;
+export const OVERLOOK_MODELS = { kit: assetUrl('ck-kit.glb'), dragon: assetUrl('ck-dragon.glb') } as const;
 export const OVERLOOK_TIMEOUT_MS = 20_000;
-/** Same feel as Mars and HKICO: travel at the screen edge and how fast the view follows. */
-export const OVERLOOK_PARALLAX = { x: .34, y: .1, follow: 2.2 } as const;
+/** Camera travel at the screen edge (board units, the camera slides without turning) and how fast it follows. */
+export const OVERLOOK_PARALLAX = { x: .5, y: .16, follow: 2.2 } as const;
 const IDLE_SWAY = { x: .55, y: .3, period: 16 } as const;
 
-/** Golden-hour palette from concept A: peach-gold sky, lilac far hills, warm haze. */
-const PAL = {
-  zenith: '#8f7fb8', band: '#f0a888', horizon: '#ffd49a', sun: '#ffe9b8', haze: '#e9b49e', far: '#b99bb6', farNear: '#a98aa6',
-  valley: '#7fa45a', valleyFar: '#a9b07a', trail: '#e8c98f', key: '#ffe0b8', ambientSky: '#ffd9c4', ambientGround: '#6b5a4a',
-  cloudTop: '#fff0e0', cloudUnder: '#e2a7a0', ray: '#ffdca8', mound: ['#7c9a4e', '#6f8f46', '#86a258'] as const, rim: '#ffd59a',
-  gold: '#ffc94a',
+type PlateKey = 'sky' | 'far' | 'volcano' | 'gorge' | 'valley' | 'camp' | 'cliff' | 'fore';
+type Plate = {
+  file: string; depth: number;
+  /** Plate width as a share of the card width at its depth; plate point (u, v) sits on card point (x, y) at rest. */
+  s: number; u: number; v: number; x: number; y: number;
+  /** The part of the plate shown (u0, v0, u1, v1) and how soft its cut edges are; haze: how far it melts into the haze. */
+  crop: [number, number, number, number]; feather: number; haze: number;
+};
+/** The layers, far to near. Depths in board units from the camera; the card's height is fixed by the field of view. */
+export const OVERLOOK_PLATES: Record<PlateKey, Plate> = {
+  sky: { file: 'ck-plate-sky.webp', depth: 90, s: 1.22, u: .3, v: .8, x: .28, y: .44, crop: [0, 0, 1, 1], feather: 0, haze: 0 },
+  far: { file: 'ck-plate-far.webp', depth: 55, s: 1.3, u: .5, v: .25, x: .36, y: .37, crop: [0, 0, 1, 1], feather: 0, haze: .1 },
+  volcano: { file: 'ck-plate-midfar.webp', depth: 34, s: .8, u: .47, v: .18, x: .45, y: .25, crop: [.08, 0, .6, .72], feather: .16, haze: .05 },
+  gorge: { file: 'ck-plate-midfar.webp', depth: 27, s: .85, u: .74, v: .42, x: .86, y: .56, crop: [.64, .14, 1, .6], feather: .09, haze: .03 },
+  valley: { file: 'ck-plate-midnear.webp', depth: 17, s: .9, u: .5, v: .5, x: .58, y: .6, crop: [.03, .3, 1, 1], feather: .06, haze: 0 },
+  camp: { file: 'ck-plate-camp.webp', depth: 11.5, s: .2, u: .5, v: .6, x: .46, y: .86, crop: [0, 0, 1, 1], feather: 0, haze: 0 },
+  cliff: { file: 'ck-plate-cliff.webp', depth: 8.6, s: .74, u: 0, v: .31, x: -.06, y: .6, crop: [0, 0, .62, 1], feather: .02, haze: 0 },
+  fore: { file: 'ck-plate-fore.webp', depth: 4, s: 1.05, u: .5, v: 1, x: .5, y: 1.42, crop: [0, 0, 1, 1], feather: 0, haze: 0 },
+};
+export const OVERLOOK_PLATE_URLS = [...new Set(Object.values(OVERLOOK_PLATES).map(plate => assetUrl(plate.file)))];
+/** Where the eight worlds are on their plates (the trail's stops), in order, and the bends of the trail between them. */
+const STOP: Record<OverlookWorld, [PlateKey, number, number]> = {
+  camp: ['camp', .5, .62], meadow: ['valley', .38, .66], cave: ['valley', .74, .566], bridge: ['gorge', .74, .42],
+  volcano: ['volcano', .47, .14], frost: ['far', .61, .2], castle: ['far', .76, .26], tower: ['far', .9, .14],
+};
+// The painted trail on the valley plate, camp first: up past the pond, a short way off it into the Spider Cave's mouth,
+// back onto the trail and up the valley; then over the gorge bridge, past the Volcano and along the far range.
+const TRAIL: [PlateKey, number, number, OverlookWorld?][] = [
+  ['camp', .5, .62, 'camp'], ['camp', .72, .8], ['valley', .41, .93], ['valley', .47, .86], ['valley', .53, .8, 'meadow'], ['valley', .61, .755],
+  ['valley', .665, .715], ['valley', .685, .68], ['valley', .7, .645], ['valley', .713, .612], ['valley', .727, .587], ['valley', .74, .566, 'cave'], ['valley', .7, .6], ['valley', .64, .62],
+  ['valley', .54, .6], ['valley', .46, .575], ['valley', .44, .55], ['valley', .48, .52], ['valley', .55, .46], ['valley', .58, .4], ['valley', .55, .34],
+];
+// The painted trail ends where the valley meets the far haze; the worlds past it (the bridge and beyond) are reached by
+// running the whole trail, and their own glow then lights up where they stand.
+export const OVERLOOK_LAYOUT = {
+  fov: 30, refAspect: 2.16,
+  /** Kit on the cliff top (card point of his feet), his height as a share of the card, depth and turn. */
+  kit: { x: .25, y: .76, height: .5, depth: 8.2, yaw: 1.12 },
+  dragon: { size: .06, depth: 52 },
+  /** Card points: the crater, the campfire, the cave lanterns, the waterfall (top, bottom). */
+  crater: ['volcano', .47, .09] as [PlateKey, number, number], fire: ['camp', .385, .84] as [PlateKey, number, number], campLamp: ['camp', .36, .27] as [PlateKey, number, number],
+  lanterns: [['valley', .67, .57], ['valley', .748, .6]] as [PlateKey, number, number][],
+  fall: { plate: 'gorge' as PlateKey, u: .865, top: .5, bottom: .64, width: .03 },
+  sun: { x: .28, y: .62 },
 } as const;
 
-const SKY_FRAGMENT = /* glsl */`
-uniform vec3 uZenith; uniform vec3 uBand; uniform vec3 uHorizon; uniform vec3 uSun; uniform vec3 uSunDir;
-varying vec3 vDir;
+const PAL = { haze: '#f2b2a4', hazeFar: '#c9a6d8', key: '#ffd9b8', rim: '#ffb066', ambientSky: '#ffc9c4', ambientGround: '#5a3f6a', gold: '#ffc94a', smoke: '#c7a0a6', mist: '#ffd6cc', ray: '#ffd9a8' } as const;
+
+const PLATE_FRAGMENT = /* glsl */`
+uniform sampler2D uMap; uniform vec4 uCrop; uniform float uFeather; uniform vec3 uHaze; uniform float uHazeAmount;
+varying vec2 vUv;
+float edge(float a, float lo, float hi, float f) {
+  float l = lo <= 0.0 ? 1.0 : smoothstep(lo, lo + f, a);
+  float h = hi >= 1.0 ? 1.0 : smoothstep(hi, hi - f, a);
+  return l * h;
+}
 void main() {
-  vec3 d = normalize(vDir);
-  float h = clamp(d.y, -0.2, 1.0);
-  vec3 colour = mix(uHorizon, uBand, smoothstep(0.0, 0.2, h));
-  colour = mix(colour, uZenith, smoothstep(0.2, 0.75, h));
-  float toward = max(0.0, dot(d, normalize(uSunDir)));
-  colour += uSun * (pow(toward, 7.0) * 0.55 + pow(toward, 120.0) * 1.1);
-  gl_FragColor = vec4(colour, 1.0);
+  vec2 uv = vec2(mix(uCrop.x, uCrop.z, vUv.x), mix(1.0 - uCrop.w, 1.0 - uCrop.y, vUv.y));
+  vec4 texel = texture2D(uMap, uv);
+  float v = 1.0 - uv.y;
+  float mask = edge(uv.x, uCrop.x, uCrop.z, uFeather) * edge(v, uCrop.y, uCrop.w, uFeather);
+  vec3 colour = mix(texel.rgb, uHaze, uHazeAmount);
+  gl_FragColor = vec4(colour, texel.a * mask);
   #include <colorspace_fragment>
 }`;
-const SKY_VERTEX = /* glsl */`
-varying vec3 vDir;
-void main() { vDir = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }`;
-/** A soft round puff (smoke, mist, spray): bright centre, noisy edge, `uOpacity` overall. */
 const PUFF_FRAGMENT = /* glsl */`
-uniform vec3 uColour; uniform float uOpacity; uniform float uSeed;
+uniform vec3 uColour; uniform float uOpacity; uniform float uSeed; uniform float uStretch;
 varying vec2 vUv;
 ${NOISE}
 void main() {
   vec2 p = vUv * 2.0 - 1.0;
-  float edge = 1.0 - length(p) + (noise2(vUv * 4.0 + uSeed) - 0.5) * 0.35;
-  float alpha = smoothstep(0.0, 0.6, edge) * uOpacity;
-  gl_FragColor = vec4(uColour, alpha);
+  p.y /= uStretch;
+  float edge = 1.0 - length(p) + (noise2(vUv * 4.0 + uSeed) - 0.5) * 0.4;
+  gl_FragColor = vec4(uColour, smoothstep(0.0, 0.7, edge) * uOpacity);
   #include <colorspace_fragment>
 }`;
-/** The waterfall: a falling ribbon with streaks that run down it. */
+/** A glow: bright centre, soft falloff (fire, lanterns, the next world on Talk). Additive. */
+const GLOW_FRAGMENT = /* glsl */`
+uniform vec3 uColour; uniform float uOpacity;
+varying vec2 vUv;
+void main() {
+  float d = length(vUv * 2.0 - 1.0);
+  float a = (exp(-d * d * 6.0) * 0.8 + exp(-d * d * 40.0) * 0.6) * uOpacity;
+  gl_FragColor = vec4(uColour * a, a);
+}`;
+/** The waterfall: streaks running down a soft ribbon over the painted fall. */
 const FALL_FRAGMENT = /* glsl */`
 uniform float uTime;
 varying vec2 vUv;
 ${NOISE}
 void main() {
   float across = 1.0 - abs(vUv.x * 2.0 - 1.0);
-  float streak = noise2(vec2(vUv.x * 22.0, vUv.y * 3.0 + uTime * 1.6));
-  vec3 colour = mix(vec3(0.62, 0.82, 0.92), vec3(1.0), smoothstep(0.45, 0.9, streak));
-  gl_FragColor = vec4(colour, smoothstep(0.0, 0.35, across) * 0.92);
+  float streak = noise2(vec2(vUv.x * 18.0, vUv.y * 4.0 + uTime * 1.8));
+  vec3 colour = mix(vec3(0.95, 0.86, 0.9), vec3(1.0), smoothstep(0.5, 0.9, streak));
+  float a = smoothstep(0.0, 0.5, across) * smoothstep(0.0, 0.15, vUv.y) * smoothstep(1.0, 0.9, vUv.y) * (0.25 + 0.45 * smoothstep(0.45, 0.85, streak));
+  gl_FragColor = vec4(colour, a);
   #include <colorspace_fragment>
 }`;
-/** The trail's gold light: lit from the camp up to `uReach` (0..1 along the trail), a bright head and a soft glow. */
+/** The trail's gold light: lit from the camp up to uReach (0..1 along the trail), a bright running head, transparent elsewhere. */
 const TRAIL_FRAGMENT = /* glsl */`
-uniform vec3 uBase; uniform vec3 uGold; uniform float uReach; uniform float uTime;
+uniform vec3 uGold; uniform float uReach; uniform float uTime; uniform float uHead;
 varying vec2 vUv;
 void main() {
   float across = 1.0 - abs(vUv.y * 2.0 - 1.0);
-  float lit = smoothstep(uReach + 0.004, uReach - 0.02, vUv.x) * step(0.001, uReach);
-  float head = exp(-pow((vUv.x - uReach) * 60.0, 2.0)) * step(0.001, uReach);
-  float shimmer = 0.85 + 0.15 * sin(vUv.x * 120.0 - uTime * 4.0);
-  vec3 colour = mix(uBase, uGold * 1.25, lit * shimmer) + uGold * head * 1.5;
-  gl_FragColor = vec4(colour, smoothstep(0.0, 0.45, across) * (0.92 + lit * 0.08));
-  #include <colorspace_fragment>
+  // A soft round end (no arrow tip): the light fades over the last stretch before it stops.
+  float lit = smoothstep(uReach + 0.002, uReach - 0.012, vUv.x) * step(0.001, uReach);
+  float head = exp(-pow((vUv.x - uReach) * 50.0, 2.0)) * step(0.001, uReach) * uHead;
+  float shimmer = 0.8 + 0.2 * sin(vUv.x * 140.0 - uTime * 5.0);
+  float a = smoothstep(0.0, 0.7, across) * (lit * 0.85 * shimmer + head);
+  gl_FragColor = vec4(uGold * (1.0 + head * 0.8) * a, a);
 }`;
 
-/** Scale `object` so its largest side is `size`, its foot at the wrapper's origin. */
+/** Scale `object` so its height (or largest side) is `size`, its foot at the wrapper's origin. */
 function fit(object: THREE.Object3D, size: number, name: string, by: 'max' | 'height' = 'max') {
   object.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(object);
@@ -119,42 +162,6 @@ function fit(object: THREE.Object3D, size: number, name: string, by: 'max' | 'he
   wrapper.name = name;
   return wrapper;
 }
-const paint = (colour: string, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) => new THREE.MeshStandardMaterial({ color: colour, roughness: .85, ...extra });
-/** Stand-ins (shown until a model loads or when one is missing): simple shapes in each world's colour. */
-function standIn(kind: string): THREE.Object3D {
-  const g = new THREE.Group();
-  const cone = (r: number, h: number, c: string) => { const m = new THREE.Mesh(new THREE.ConeGeometry(r, h, 7), paint(c)); m.position.y = h / 2; return m; };
-  if (kind === 'volcano') g.add(cone(1, 1, '#8a5a4e'));
-  else if (kind === 'frost') g.add(cone(.7, 1.2, '#e8eef8'));
-  else if (kind === 'tower') g.add(cone(.25, 2, '#6a5a86'));
-  else if (kind === 'castle') { const b = new THREE.Mesh(new THREE.BoxGeometry(1, .7, .7), paint('#cfc3c8')); b.position.y = .35; g.add(b, cone(.2, .6, '#5a6aa8')); }
-  else if (kind === 'kit') { const b = new THREE.Mesh(new THREE.CapsuleGeometry(.3, .6, 4, 10), paint('#5a3f9a')); b.position.y = .6; g.add(b); }
-  else { const b = new THREE.Mesh(new THREE.DodecahedronGeometry(.5, 0), paint(kind === 'tree' ? '#e0602e' : '#8a8a7a')); b.position.y = .35; b.scale.y = .7; g.add(b); }
-  return g;
-}
-
-/** Where everything stands (board units; the camera looks down -Z over the valley from behind Kit's right shoulder). */
-// Placed by casting concept A's screen positions onto the valley floor (r6-ck-adventure/unproject.mjs): Kit on the cliff
-// at the lower left third, the camp below him, the near worlds left and right of the trail, the far ones up the valley.
-export const OVERLOOK_LAYOUT = {
-  eye: new THREE.Vector3(.4, 3.4, 5.2), target: new THREE.Vector3(.2, .2, -7), fov: 34, minHorizontalFov: 64,
-  kit: { at: new THREE.Vector3(-1.15, 1.25, 1.35), height: 1.3, yaw: .35 },
-  cliff: { at: new THREE.Vector3(-1.55, 0, 1.05), size: 4.2, yaw: .3 },
-  // The trail through the worlds, camp first, winding up the valley (each world's stop is how far along it lies).
-  trail: [[-1.0, .02, -1.3], [-.5, .02, -2.4], [-.9, .02, -3.6], [-2.0, .02, -4.6], [-1.2, .02, -5.8], [.5, .02, -6.4], [1.6, .02, -7.2],
-    [.4, .02, -8.8], [-1.6, .03, -10.2], [-.4, .04, -12.2], [2.3, .05, -13.4], [5.0, .06, -12.6], [8.6, .07, -13.8]] as [number, number, number][],
-  worlds: {
-    camp: { at: [-.2, 0, -2.6], size: 1.35, yaw: -.3, stop: .07 },
-    meadow: { at: [-2.95, 0, -5.0], size: 1.9, yaw: 0, stop: .16 },
-    cave: { at: [-5.6, 0, -7.6], size: 2.6, yaw: .7, stop: .26 },
-    bridge: { at: [2.8, 0, -5.9], size: 2.0, yaw: -.5, stop: .38 },
-    volcano: { at: [-3.6, 0, -11.4], size: 4.0, yaw: .2, stop: .52 },
-    frost: { at: [2.0, 0, -17.5], size: 6.5, yaw: 0, stop: .66 },
-    castle: { at: [5.6, 0, -12.4], size: 3.6, yaw: -.5, stop: .82 },
-    tower: { at: [10.0, 0, -15.6], size: 4.6, yaw: 0, stop: .99 },
-  } satisfies Record<OverlookWorld, { at: [number, number, number]; size: number; yaw: number; stop: number }>,
-  sunDir: [.2, .16, -1] as [number, number, number],
-} as const;
 
 export function mountCkOverlook(host: HTMLElement, init: { still: boolean }, cb: { onState(state: BannerState): void }): CkOverlook {
   const { still } = init;
@@ -164,6 +171,7 @@ export function mountCkOverlook(host: HTMLElement, init: { still: boolean }, cb:
   const abort = new AbortController();
   const scene = new THREE.Scene();
   const parsed: THREE.Object3D[] = [];
+  const textures: THREE.Texture[] = [];
   let renderer: THREE.WebGLRenderer | undefined, loop: RenderLoop | undefined;
   let timer: ReturnType<typeof setTimeout> | undefined;
   let applyTalk: () => void = () => {};
@@ -182,6 +190,7 @@ export function mountCkOverlook(host: HTMLElement, init: { still: boolean }, cb:
     unlisten.splice(0).forEach(off => off());
     abort.abort(); clearTimeout(timer);
     disposeModels([scene, ...parsed]); parsed.length = 0;
+    textures.splice(0).forEach(texture => texture.dispose());
     if (loop) loop.dispose(); else if (renderer) { renderer.forceContextLoss(); renderer.dispose(); }
     loop = undefined; renderer = undefined; canvas.remove();
   };
@@ -195,251 +204,174 @@ export function mountCkOverlook(host: HTMLElement, init: { still: boolean }, cb:
   }
   timer = setTimeout(() => { if (state === 'loading') fallback(); }, OVERLOOK_TIMEOUT_MS);
 
-  const build = (models: Map<string, { scene: THREE.Object3D; clips: THREE.AnimationClip[] }>, surface: THREE.WebGLRenderer) => {
+  const build = (maps: Map<string, THREE.Texture>, models: Map<string, { scene: THREE.Object3D; clips: THREE.AnimationClip[] }>, surface: THREE.WebGLRenderer) => {
     surface.toneMapping = THREE.ACESFilmicToneMapping;
-    surface.toneMappingExposure = 1.05;
-    surface.shadowMap.enabled = true;
-    surface.shadowMap.type = THREE.PCFShadowMap;
-    const haze = new THREE.Color(PAL.haze);
-    scene.background = haze.clone();
-    // Distance fog: far worlds fade into the warm haze, so the layers read as depth (concept A's aerial perspective).
-    scene.fog = new THREE.Fog(haze, 14, 44);
-    const layers = { far: new THREE.Group(), mid: new THREE.Group(), hero: new THREE.Group(), fore: new THREE.Group(), light: new THREE.Group() };
-    Object.entries(layers).forEach(([name, group]) => { group.name = `overlook-layer-${name}`; scene.add(group); });
-    const model = (key: keyof typeof OVERLOOK_MODELS) => models.get(key)?.scene;
-    const cliffSource = model('cliff');
+    surface.toneMappingExposure = 1.0;
+    scene.background = new THREE.Color(PAL.haze);
+    const camera = new THREE.PerspectiveCamera(L.fov, L.refAspect, .1, 200);
+    const halfH = (depth: number) => depth * Math.tan(THREE.MathUtils.degToRad(L.fov) / 2);
+    let aspect: number = L.refAspect;
+    /** A card point (x right, y down, 0..1) at a depth, as a board point seen from the resting camera. */
+    const cardPoint = (x: number, y: number, depth: number) => new THREE.Vector3((x - .5) * 2 * halfH(depth) * aspect, (.5 - y) * 2 * halfH(depth), -depth);
 
-    // ---- Light: low golden sun ahead and a little right, soft sky fill, warm rim from behind the far hills ----
-    const sunDir = new THREE.Vector3(...L.sunDir).normalize();
-    const sun = new THREE.DirectionalLight(PAL.key, 2.4);
-    sun.position.set(-2.5, 7, 6); sun.target.position.set(0, 0, -3);
-    sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024);
-    Object.assign(sun.shadow.camera, { left: -6, right: 6, top: 6, bottom: -6, near: .5, far: 30 });
-    sun.shadow.normalBias = .03; sun.shadow.autoUpdate = false; sun.shadow.needsUpdate = true;
-    const ambient = new THREE.HemisphereLight(PAL.ambientSky, PAL.ambientGround, 1.25);
-    const rim = new THREE.DirectionalLight(PAL.sun, 1.1); rim.position.set(1, 3, -12);
-    scene.add(sun, sun.target, ambient, rim);
-
-    // ---- Far: sky, sun glow, clouds, two hill ranges ----
-    const sky = new THREE.Mesh(new THREE.SphereGeometry(60, 32, 16), new THREE.ShaderMaterial({
-      vertexShader: SKY_VERTEX, fragmentShader: SKY_FRAGMENT, side: THREE.BackSide, depthWrite: false, fog: false,
-      uniforms: { uZenith: { value: new THREE.Color(PAL.zenith) }, uBand: { value: new THREE.Color(PAL.band) }, uHorizon: { value: new THREE.Color(PAL.horizon) },
-        uSun: { value: new THREE.Color(PAL.sun) }, uSunDir: { value: sunDir } },
-    }));
-    sky.name = 'overlook-sky'; sky.position.copy(L.eye); sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
-    const hills = [{ z: -24, colour: PAL.far, h: 2.6, seed: 3 }, { z: -19, colour: PAL.farNear, h: 1.7, seed: 9 }].map(({ z, colour, h, seed }, index) => {
-      const shape = new THREE.Shape(); shape.moveTo(-40, -3);
-      for (let x = -40; x <= 40; x += 1.5) shape.lineTo(x, h * (.45 + .3 * Math.sin(x * .23 + seed) + .25 * Math.sin(x * .61 + seed * 2)));
-      shape.lineTo(40, -3); shape.closePath();
-      const mesh = new THREE.Mesh(new THREE.ShapeGeometry(shape), new THREE.MeshBasicMaterial({ color: colour, fog: false }));
-      mesh.position.set(0, -.2, z); mesh.renderOrder = -9 + index; mesh.name = `overlook-hills-${index + 1}`;
-      layers.far.add(mesh); return mesh;
+    // ---- The painted layers ----
+    const plates = new Map<PlateKey, THREE.Mesh>();
+    const plateGeometry = new THREE.PlaneGeometry(1, 1);
+    (Object.entries(OVERLOOK_PLATES) as [PlateKey, Plate][]).forEach(([key, plate], index) => {
+      const map = maps.get(assetUrl(plate.file))!;
+      const material = new THREE.ShaderMaterial({
+        vertexShader: CARD_VERTEX, fragmentShader: PLATE_FRAGMENT, transparent: key !== 'sky', depthWrite: false, depthTest: false, toneMapped: false,
+        uniforms: { uMap: { value: map }, uCrop: { value: new THREE.Vector4(...plate.crop) }, uFeather: { value: Math.max(plate.feather, .0001) },
+          uHaze: { value: new THREE.Color(plate.depth > 40 ? PAL.hazeFar : PAL.haze) }, uHazeAmount: { value: plate.haze } },
+      });
+      const mesh = new THREE.Mesh(plateGeometry, material);
+      mesh.name = `overlook-layer-${key}`; mesh.renderOrder = index * 10; mesh.frustumCulled = false;
+      scene.add(mesh); plates.set(key, mesh);
     });
-    void hills;
-    const clouds = [{ x: -9, y: 7.5, z: -30, w: 12, h: 1.6, seed: 1.3, speed: .3 }, { x: 6, y: 9, z: -32, w: 14, h: 1.8, seed: 4.1, speed: .22 },
-      { x: 15, y: 6.4, z: -29, w: 9, h: 1.3, seed: 7.7, speed: .36 }].map(({ x, y, z, w, h, seed, speed }, index) => {
-      const cloud = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({
-        vertexShader: CARD_VERTEX, fragmentShader: CLOUD_FRAGMENT, transparent: true, depthWrite: false, fog: false,
-        uniforms: { uTop: { value: new THREE.Color(PAL.cloudTop) }, uUnder: { value: new THREE.Color(PAL.cloudUnder) }, uSeed: { value: seed }, uOpacity: { value: .75 } },
+    /** A plate point (u, v of the whole picture) as a board point on that plate (`ahead` brings it nearer the camera). */
+    const platePoint = (key: PlateKey, u: number, v: number, ahead = 0) => {
+      const plate = OVERLOOK_PLATES[key], map = maps.get(assetUrl(plate.file))!;
+      const image = map.image as { width: number; height: number };
+      const width = plate.s * 2 * halfH(plate.depth) * aspect, height = width * image.height / image.width;
+      const anchor = cardPoint(plate.x, plate.y, plate.depth);
+      const p = new THREE.Vector3(anchor.x + (u - plate.u) * width, anchor.y - (v - plate.v) * height, -plate.depth + ahead);
+      if (ahead) p.multiplyScalar((plate.depth - ahead) / plate.depth).setZ(-plate.depth + ahead);
+      return p;
+    };
+    const placePlates = () => (Object.entries(OVERLOOK_PLATES) as [PlateKey, Plate][]).forEach(([key, plate]) => {
+      const image = maps.get(assetUrl(plate.file))!.image as { width: number; height: number };
+      const width = plate.s * 2 * halfH(plate.depth) * aspect, height = width * image.height / image.width;
+      const [u0, v0, u1, v1] = plate.crop;
+      const mesh = plates.get(key)!;
+      mesh.scale.set(width * (u1 - u0), height * (v1 - v0), 1);
+      const anchor = cardPoint(plate.x, plate.y, plate.depth);
+      mesh.position.set(anchor.x + ((u0 + u1) / 2 - plate.u) * width, anchor.y - ((v0 + v1) / 2 - plate.v) * height, -plate.depth);
+    });
+
+    // ---- Light for the 3D pieces: low sun behind the valley (warm rim on Kit), soft pink sky fill, warm key from the camera side ----
+    const key = new THREE.DirectionalLight(PAL.key, 2.8); key.position.set(-2, 3, 6);
+    const rim = new THREE.DirectionalLight(PAL.rim, 3.2); rim.position.set(4, 3, -12);
+    const ambient = new THREE.HemisphereLight(PAL.ambientSky, PAL.ambientGround, 1.9);
+    scene.add(key, rim, ambient);
+
+    // ---- Cards: god rays, clouds, mist bands, smoke, the waterfall, glows ----
+    const card = (fragmentShader: string, uniforms: Record<string, THREE.IUniform>, order: number, additive = false) => {
+      const mesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.ShaderMaterial({
+        vertexShader: CARD_VERTEX, fragmentShader, uniforms, transparent: true, depthWrite: false, depthTest: false, toneMapped: false,
+        ...(additive ? { blending: THREE.AdditiveBlending } : {}),
       }));
-      cloud.name = `overlook-cloud-${index + 1}`; cloud.renderOrder = -8; layers.far.add(cloud);
-      return { cloud, x, y, z, speed };
+      mesh.renderOrder = order; mesh.frustumCulled = false; scene.add(mesh); return mesh;
+    };
+    const puff = (colour: string, opacity: number, seed: number, order: number, stretch = 1) =>
+      card(PUFF_FRAGMENT, { uColour: { value: new THREE.Color(colour) }, uOpacity: { value: opacity }, uSeed: { value: seed }, uStretch: { value: stretch } }, order);
+    const glowCard = (colour: string, order: number) => card(GLOW_FRAGMENT, { uColour: { value: new THREE.Color(colour) }, uOpacity: { value: 0 } }, order, true);
+    const rays = [-.22, -.1, .04, .16].map((tilt, index) => {
+      const ray = card(RAY_FRAGMENT, { uColour: { value: new THREE.Color(PAL.ray) }, uStrength: { value: .1 } }, 5, true);
+      ray.name = `overlook-ray-${index + 1}`; return { ray, tilt, width: .05 + index * .015 };
     });
-    const placeClouds = (t: number) => clouds.forEach(({ cloud, x, y, z, speed }) => cloud.position.set(((x + t * speed + 30) % 60 + 60) % 60 - 30, y, z));
-    placeClouds(0);
+    const clouds = [{ x: .1, y: .1, w: .22, seed: 1.3, speed: .004 }, { x: .62, y: .06, w: .28, seed: 4.1, speed: .003 }].map(entry => {
+      const cloud = card(CLOUD_FRAGMENT, { uTop: { value: new THREE.Color('#ffe2d0') }, uUnder: { value: new THREE.Color('#d98aa0') }, uSeed: { value: entry.seed }, uOpacity: { value: .5 } }, 3);
+      cloud.name = 'overlook-cloud'; return { cloud, ...entry };
+    });
+    const MIST = [{ depth: 42, y: .47, h: .22, order: 25, seed: 2, opacity: .32 }, { depth: 30, y: .44, h: .12, order: 28, seed: 5, opacity: .3 },
+      { depth: 22, y: .64, h: .16, order: 35, seed: 8, opacity: .32 }, { depth: 12, y: .9, h: .14, order: 45, seed: 11, opacity: .18 }];
+    const mists = MIST.map((entry, i) => { const m = puff(PAL.mist, entry.opacity, entry.seed, entry.order, .35); m.name = `overlook-mist-${i + 1}`; return { m, ...entry }; });
+    const smoke = Array.from({ length: still ? 3 : 7 }, (_, i) => puff(i % 2 ? '#b892a0' : '#d6b3b4', .5, i * 1.7, 22));
+    const fall = card(FALL_FRAGMENT, { uTime: { value: 0 } }, 31); fall.name = 'overlook-waterfall';
+    const spray = puff('#fff2f2', .4, 3, 32);
+    const campSmoke = Array.from({ length: still ? 1 : 3 }, (_, i) => puff('#efdcd6', .3, i * 3.1, 53));
+    const fireGlow = glowCard('#ffb04a', 54); const campLampGlow = glowCard('#ffc860', 54);
+    const lanternGlows = L.lanterns.map(() => glowCard('#ffc860', 43));
+    const nextGlow = glowCard(PAL.gold, 57); nextGlow.name = 'overlook-next-glow';
+    // Pollen drifting in the low sun in front of the valley.
+    const MOTES = still ? 0 : 26;
+    const motes = Array.from({ length: MOTES }, (_, i) => { const m = glowCard('#ffe3a8', 48); return { m, seed: i * 12.9898 }; });
 
-    // ---- Valley floor: green near, sun-washed far; a gorge under the bridge with the waterfall ----
-    const ground = new THREE.Mesh(new THREE.PlaneGeometry(70, 50, 70, 50), paint(PAL.valley, { roughness: 1 }));
-    ground.rotation.x = -Math.PI / 2; ground.position.z = -12; ground.receiveShadow = true; ground.name = 'overlook-valley';
-    const gp = ground.geometry.getAttribute('position') as THREE.BufferAttribute;
-    const colours = new Float32Array(gp.count * 3); const near = new THREE.Color(PAL.valley), far = new THREE.Color(PAL.valleyFar), c = new THREE.Color();
-    for (let i = 0; i < gp.count; i++) {
-      const x = gp.getX(i), y = gp.getY(i); // plane y = -world z (before the turn) around z -12
-      const wz = -12 - y;
-      gp.setZ(i, Math.sin(x * .35) * Math.cos(wz * .3) * .12 + Math.max(0, -wz - 14) * .04);
-      c.copy(near).lerp(far, THREE.MathUtils.clamp((-wz - 2) / 16, 0, 1)); colours.set([c.r, c.g, c.b], i * 3);
-    }
-    ground.geometry.setAttribute('color', new THREE.BufferAttribute(colours, 3));
-    (ground.material as THREE.MeshStandardMaterial).vertexColors = true; (ground.material as THREE.MeshStandardMaterial).color.set('#ffffff');
-    ground.geometry.computeVertexNormals(); layers.mid.add(ground);
-
-    // ---- The trail: one ribbon along a smooth curve through every world, lit by Talk ----
-    const curve = new THREE.CatmullRomCurve3(L.trail.map(([x, y, z]) => new THREE.Vector3(x, y, z)), false, 'centripetal');
-    const SEG = 260, widthAt = (u: number) => .3 * (1 - u * .55);
-    const pos = new Float32Array((SEG + 1) * 2 * 3), uv = new Float32Array((SEG + 1) * 2 * 2), idx: number[] = [];
-    const up = new THREE.Vector3(0, 1, 0);
-    for (let i = 0; i <= SEG; i++) {
-      const u = i / SEG, p = curve.getPointAt(u), tangent = curve.getTangentAt(u), side = new THREE.Vector3().crossVectors(up, tangent).normalize().multiplyScalar(widthAt(u));
-      const a = p.clone().add(side), b = p.clone().sub(side);
-      pos.set([a.x, a.y + .015, a.z, b.x, b.y + .015, b.z], i * 6); uv.set([u, 0, u, 1], i * 4);
-      if (i < SEG) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
-    }
-    const trailGeometry = new THREE.BufferGeometry();
-    trailGeometry.setAttribute('position', new THREE.BufferAttribute(pos, 3)); trailGeometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); trailGeometry.setIndex(idx);
+    // ---- The trail's gold light: one ribbon through the stops on their plates, lit on Talk ----
     const trailMaterial = new THREE.ShaderMaterial({
-      vertexShader: CARD_VERTEX, fragmentShader: TRAIL_FRAGMENT, transparent: true, depthWrite: false, fog: false,
-      uniforms: { uBase: { value: new THREE.Color(PAL.trail) }, uGold: { value: new THREE.Color(PAL.gold) }, uReach: { value: 0 }, uTime: { value: 0 } },
+      vertexShader: CARD_VERTEX, fragmentShader: TRAIL_FRAGMENT, transparent: true, depthWrite: false, depthTest: false, toneMapped: false, blending: THREE.AdditiveBlending,
+      uniforms: { uGold: { value: new THREE.Color(PAL.gold) }, uReach: { value: 0 }, uTime: { value: 0 }, uHead: { value: 1 } },
     });
-    const trail = new THREE.Mesh(trailGeometry, trailMaterial); trail.name = 'overlook-trail'; trail.renderOrder = 2; layers.mid.add(trail);
-
-    // ---- The eight worlds ----
-    const worlds = new Map<OverlookWorld, THREE.Object3D>();
-    const place = (key: OverlookWorld, object: THREE.Object3D | undefined, fallbackKind: string) => {
-      const spot = L.worlds[key];
-      const world = fit(object ?? standIn(fallbackKind), spot.size, `overlook-world-${key}`);
-      world.position.set(...spot.at); world.rotation.y = spot.yaw;
-      world.traverse(node => { if (node instanceof THREE.Mesh) { node.castShadow = key === 'camp' || key === 'meadow' || key === 'cave' || key === 'bridge'; node.receiveShadow = true; } });
-      (spot.at[2] < -7 ? layers.far : layers.mid).add(world); worlds.set(key, world);
-      return world;
-    };
-    place('camp', model('camp'), 'camp');
-    // Meadow Pond: a round lily pond with reeds and flowers (built here: water, rim, lily pads, reeds).
-    const meadow = new THREE.Group();
-    const water = new THREE.Mesh(new THREE.CircleGeometry(.55, 28), paint('#7ec8d8', { roughness: .15, metalness: .1, emissive: new THREE.Color('#3a6a80'), emissiveIntensity: .25 }));
-    water.rotation.x = -Math.PI / 2; water.position.y = .035; water.scale.set(1.25, .85, 1);
-    const rimRing = new THREE.Mesh(new THREE.RingGeometry(.53, .66, 28), paint('#6f9a48')); rimRing.rotation.x = -Math.PI / 2; rimRing.position.y = .03; rimRing.scale.set(1.25, .85, 1);
-    meadow.add(water, rimRing);
-    for (let i = 0; i < 7; i++) { const pad = new THREE.Mesh(new THREE.CircleGeometry(.07, 10), paint(i % 3 ? '#4f8a3a' : '#f2a8c8')); pad.rotation.x = -Math.PI / 2; pad.position.set(Math.cos(i * 2.4) * .4, .045, Math.sin(i * 2.4) * .25); meadow.add(pad); }
-    for (let i = 0; i < 9; i++) { const reed = new THREE.Mesh(new THREE.ConeGeometry(.018, .28, 4), paint('#5d8a3a')); reed.position.set(-.7 + (i % 3) * .06, .14, -.1 + Math.floor(i / 3) * .08); meadow.add(reed); }
-    place('meadow', meadow, 'meadow');
-    place('cave', model('cave'), 'cave');
-    const bridge = new THREE.Group();
-    const bridgeModel = model('bridge'); if (bridgeModel) bridge.add(fit(bridgeModel, 1.25, 'overlook-bridge-deck'));
-    const trees = model('tree');
-    [[-.9, -.2, .9], [.95, .25, 1], [-1.2, .5, .75]].forEach(([x, z, s], i) => {
-      const tree = trees ? fit(i ? trees.clone(true) : trees, .95 * s!, `overlook-autumn-${i}`) : standIn('tree');
-      tree.position.set(x!, 0, z!); bridge.add(tree);
-    });
-    place('bridge', bridge, 'bridge');
-    place('volcano', model('volcano'), 'volcano');
-    // The CK8 icy ridge is a grey sculpt: its upper slopes are painted snow white and the lower ones cold lilac.
-    const frostWorld = place('frost', model('frost'), 'frost');
-    frostWorld.updateMatrixWorld(true);
-    const frostBox = new THREE.Box3().setFromObject(frostWorld);
-    frostWorld.traverse(node => {
-      if (!(node instanceof THREE.Mesh)) return;
-      const geometry = node.geometry as THREE.BufferGeometry, position = geometry.getAttribute('position') as THREE.BufferAttribute;
-      const colour = new Float32Array(position.count * 3), snow = new THREE.Color('#f6f8ff'), rock = new THREE.Color('#7f8fc0'), mix = new THREE.Color(), v = new THREE.Vector3();
-      for (let i = 0; i < position.count; i++) {
-        v.fromBufferAttribute(position, i).applyMatrix4(node.matrixWorld);
-        const up = THREE.MathUtils.clamp((v.y - frostBox.min.y) / Math.max(.01, frostBox.max.y - frostBox.min.y), 0, 1);
-        mix.copy(rock).lerp(snow, THREE.MathUtils.smoothstep(up, .22, .5)); colour.set([mix.r, mix.g, mix.b], i * 3);
+    const trail = new THREE.Mesh(new THREE.BufferGeometry(), trailMaterial); trail.name = 'overlook-trail'; trail.renderOrder = 56; trail.frustumCulled = false; scene.add(trail);
+    const stops = new Map<OverlookWorld, number>();
+    const buildTrail = () => {
+      const points = TRAIL.map(([plate, u, v]) => platePoint(plate, u, v, .2));
+      // Every point is on its own plate, at its own depth: the curve is drawn through the points as seen on screen (x, y
+      // over depth) with the depth eased along it, then each sample goes back out to its depth. Curving in 3D instead
+      // swings wide between plates far apart. The light marches along the screen path, so it keeps an even pace, and
+      // each world's stop is measured on the drawn curve (the sample nearest that world's point).
+      // (Depth is scaled down in that space so the samples are spread by the distance on screen.)
+      const DEPTH_SCALE = .002;
+      const flat = points.map(p => new THREE.Vector3(p.x / -p.z, p.y / -p.z, -p.z * DEPTH_SCALE));
+      const curve = new THREE.CatmullRomCurve3(flat, false, 'centripetal');
+      const SEG = 480, pos = new Float32Array((SEG + 1) * 6), uv = new Float32Array((SEG + 1) * 4), idx: number[] = [];
+      const spacing = curve.getSpacedPoints(SEG).map(f => { const depth = f.z / DEPTH_SCALE; return new THREE.Vector3(f.x * depth, f.y * depth, -depth); });
+      const along = spacing.map(p => new THREE.Vector2(p.x / -p.z, p.y / -p.z));
+      const cum = [0]; for (let i = 1; i <= SEG; i++) cum.push(cum[i - 1]! + along[i]!.distanceTo(along[i - 1]!));
+      let from = 0;
+      TRAIL.forEach(([, , , world], i) => {
+        if (!world) return;
+        const target = new THREE.Vector2(points[i]!.x / -points[i]!.z, points[i]!.y / -points[i]!.z);
+        let best = from;
+        for (let k = from; k <= SEG; k++) if (along[k]!.distanceTo(target) < along[best]!.distanceTo(target)) best = k;
+        from = best; stops.set(world, cum[best]! / cum[SEG]!);
+      });
+      host.dataset.trailStops = [...stops.values()].map(v => v.toFixed(3)).join(',');
+      for (let i = 0; i <= SEG; i++) {
+        const p = spacing[i]!, a = along[Math.max(0, i - 1)]!, b = along[Math.min(SEG, i + 1)]!;
+        const dir = new THREE.Vector2().subVectors(b, a).normalize();
+        const width = (.006 + .006 * (1 - cum[i]! / cum[SEG]!)) * -p.z;
+        pos.set([p.x - dir.y * width, p.y + dir.x * width, p.z, p.x + dir.y * width, p.y - dir.x * width, p.z], i * 6);
+        uv.set([cum[i]! / cum[SEG]!, 0, cum[i]! / cum[SEG]!, 1], i * 4);
+        if (i < SEG) idx.push(i * 2, i * 2 + 1, i * 2 + 2, i * 2 + 1, i * 2 + 3, i * 2 + 2);
       }
-      geometry.setAttribute('color', new THREE.BufferAttribute(colour, 3));
-      node.material = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: .7 });
-    });
-    place('castle', model('castle'), 'castle');
-    place('tower', model('tower'), 'tower');
-
-    // The waterfall beside the bridge: it pours off a rock ledge (a second cut of the cliff rock) into a pool of spray.
-    const bridgeSpot = L.worlds.bridge.at;
-    const ledge = fit(cliffSource ? cliffSource.clone(true) : standIn('cliff'), 1.9, 'overlook-fall-ledge');
-    ledge.position.set(bridgeSpot[0] + 1.9, 0, bridgeSpot[2] - .6); ledge.rotation.y = -.9;
-    ledge.traverse(node => { if (node instanceof THREE.Mesh) { node.castShadow = true; node.receiveShadow = true; } });
-    layers.mid.add(ledge); ledge.updateMatrixWorld(true);
-    const ledgeBox = new THREE.Box3().setFromObject(ledge);
-    const fallHeight = ledgeBox.max.y - .02;
-    const fall = new THREE.Mesh(new THREE.PlaneGeometry(.38, 1).translate(0, -.5, 0), new THREE.ShaderMaterial({
-      vertexShader: CARD_VERTEX, fragmentShader: FALL_FRAGMENT, transparent: true, depthWrite: false, uniforms: { uTime: { value: 0 } },
-    }));
-    fall.position.set(ledgeBox.min.x + .35, fallHeight, ledgeBox.max.z - .05); fall.scale.y = fallHeight; fall.name = 'overlook-waterfall'; layers.mid.add(fall);
-    const pool = new THREE.Mesh(new THREE.CircleGeometry(.45, 20), paint('#86cde0', { roughness: .15, emissive: new THREE.Color('#4a8aa0'), emissiveIntensity: .3 }));
-    pool.rotation.x = -Math.PI / 2; pool.position.set(fall.position.x, .03, fall.position.z + .25); pool.scale.set(1.3, .8, 1); layers.mid.add(pool);
-
-    // ---- Forest and rolling hills: the valley between the worlds is wooded, as in concept A ----
-    // An independent hash per channel (a golden-ratio sequence with offsets puts every tree on a few straight lines).
-    const golden = (i: number, k: number) => { const s = Math.sin(i * 127.1 + k * 311.7) * 43758.5453; return s - Math.floor(s); };
-    const trailPoints = curve.getSpacedPoints(80);
-    const clear = (x: number, z: number) => trailPoints.every(p => Math.hypot(p.x - x, p.z - z) > .55)
-      && (Object.values(L.worlds) as { at: readonly number[]; size: number }[]).every(spot => Math.hypot(spot.at[0]! - x, spot.at[2]! - z) > spot.size * .62)
-      && Math.hypot(ledgeBox.getCenter(new THREE.Vector3()).x - x, ledgeBox.getCenter(new THREE.Vector3()).z - z) > 1.2;
-    const PINES = 170;
-    const pineGeometry = new THREE.ConeGeometry(.16, .62, 6).translate(0, .38, 0);
-    const pineTrunk = new THREE.CylinderGeometry(.03, .04, .12, 5).translate(0, .06, 0);
-    const pines = new THREE.InstancedMesh(pineGeometry, paint('#ffffff'), PINES), trunks = new THREE.InstancedMesh(pineTrunk, paint('#6b4a32'), PINES);
-    const dummy = new THREE.Object3D(); let placed = 0;
-    const pineColour = new THREE.Color();
-    for (let i = 0; placed < PINES && i < PINES * 6; i++) {
-      const x = -9 + golden(i, 1) * 20, z = -4.2 - golden(i, 2) * 13;
-      if (!clear(x, z)) continue;
-      const s = (.55 + golden(i, 3) * .5) * (1 + Math.max(0, -z - 6) * .05);
-      dummy.position.set(x, 0, z); dummy.scale.set(s, s * (.9 + golden(i, 4) * .4), s); dummy.rotation.y = golden(i, 5) * 6; dummy.updateMatrix();
-      pines.setMatrixAt(placed, dummy.matrix); trunks.setMatrixAt(placed, dummy.matrix);
-      pineColour.set(golden(i, 6) > .8 ? '#e0703a' : golden(i, 6) > .6 ? '#7aa548' : '#4f8a46'); pines.setColorAt(placed, pineColour);
-      placed++;
-    }
-    pines.count = trunks.count = placed; pines.castShadow = trunks.castShadow = false; pines.receiveShadow = true;
-    pines.name = 'overlook-forest'; layers.mid.add(pines, trunks);
-    const hillPaint = paint('#79a052', { roughness: 1 });
-    [[-8.5, -4.5, 2.6, .55], [7.5, -3.6, 2.2, .45], [-.8, -10.2, 2.4, .4], [4.4, -9.2, 1.8, .35], [-9, -14, 4, .9], [8, -19.5, 4.5, 1.1]].forEach(([x, z, r, h], i) => {
-      const hill = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 10, 0, Math.PI * 2, 0, Math.PI / 2), hillPaint);
-      hill.position.set(x!, -.02, z!); hill.scale.set(r!, h!, r! * .75); hill.receiveShadow = true; hill.name = `overlook-hill-${i + 1}`; layers.mid.add(hill);
-    });
-
-    // ---- Puffs: volcano smoke, campfire smoke, valley mist bands ----
-    const puff = (colour: string, opacity: number, seed: number, w: number, h: number) => new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.ShaderMaterial({
-      vertexShader: CARD_VERTEX, fragmentShader: PUFF_FRAGMENT, transparent: true, depthWrite: false, fog: false,
-      uniforms: { uColour: { value: new THREE.Color(colour) }, uOpacity: { value: opacity }, uSeed: { value: seed } },
-    }));
-    const volcanoTop = new THREE.Vector3(L.worlds.volcano.at[0], L.worlds.volcano.size * .62, L.worlds.volcano.at[2]);
-    const smoke = Array.from({ length: still ? 3 : 6 }, (_, i) => { const m = puff(i % 2 ? '#b8a0a8' : '#d4b8b0', .55, i * 1.7, 1.6, 1.6); m.renderOrder = 4; layers.far.add(m); return m; });
-    const campAt = new THREE.Vector3(...L.worlds.camp.at);
-    const campSmoke = Array.from({ length: still ? 1 : 3 }, (_, i) => { const m = puff('#e8ddd8', .35, i * 3.1, .3, .3); m.renderOrder = 5; layers.mid.add(m); return m; });
-    const fireLight = new THREE.PointLight(0xff9a48, 1.6, 2.2, 2); fireLight.position.copy(campAt).add(new THREE.Vector3(.18, .3, .1)); layers.light.add(fireLight);
-    const mists = [{ y: .45, z: -9, w: 22, h: 1.3, seed: 2 }, { y: .9, z: -14.5, w: 30, h: 1.7, seed: 5 }, { y: 1.4, z: -20, w: 40, h: 2.2, seed: 8 }]
-      .map(({ y, z, w, h, seed }, i) => { const m = puff('#fbe4d8', .38, seed, w, h); m.position.set(0, y, z); m.renderOrder = 3; m.name = `overlook-mist-${i + 1}`; layers.far.add(m); return { m, y, z }; });
-    const fallSpray = puff('#ffffff', .55, 4, .7, .4); fallSpray.position.set(fall.position.x, .05, fall.position.z + .05); layers.mid.add(fallSpray);
-
-    // ---- The dragon: circles the Dragon Tower, wings beating ----
-    const towerAt = new THREE.Vector3(...L.worlds.tower.at);
-    const dragonModel = model('dragon');
-    const dragon = fit(dragonModel ?? standIn('dragon'), .95, 'overlook-dragon');
-    dragon.traverse(node => { if (node instanceof THREE.Mesh) node.castShadow = false; });
-    layers.far.add(dragon);
-    const placeDragon = (t: number) => {
-      const a = t * .45;
-      dragon.position.set(towerAt.x - .6 + Math.cos(a) * 1.7, L.worlds.tower.size * .62 + Math.sin(t * 1.3) * .15, towerAt.z + Math.sin(a) * 1.0);
-      dragon.rotation.set(Math.sin(t * 5.5) * .05, -a - Math.PI / 2 + Math.PI, Math.sin(a) * .2);
-      dragon.scale.set(1, 1 + Math.sin(t * 6) * .05, 1);
+      trail.geometry.dispose();
+      const geometry = new THREE.BufferGeometry();
+      geometry.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geometry.setAttribute('uv', new THREE.BufferAttribute(uv, 2)); geometry.setIndex(idx);
+      trail.geometry = geometry;
     };
-    placeDragon(0);
 
-    // ---- God rays from the sun ----
-    const rays = [-.2, -.08, .05, .17].map((tilt, index) => {
-      const ray = new THREE.Mesh(new THREE.PlaneGeometry(1.4 + index * .5, 22).translate(0, -11, 0), new THREE.ShaderMaterial({
-        vertexShader: CARD_VERTEX, fragmentShader: RAY_FRAGMENT, transparent: true, depthWrite: false, fog: false, blending: THREE.AdditiveBlending,
-        uniforms: { uColour: { value: new THREE.Color(PAL.ray) }, uStrength: { value: .1 } },
-      }));
-      ray.position.set(1.5, 9, -22); ray.rotation.set(0, 0, tilt); ray.renderOrder = -7; ray.name = `overlook-ray-${index + 1}`;
-      layers.light.add(ray); return ray;
-    });
-
-    // ---- Hero: the cliff and Kit on it ----
-    const cliff = fit(cliffSource ? cliffSource.clone(true) : standIn('cliff'), L.cliff.size, 'overlook-cliff');
-    cliff.rotation.y = L.cliff.yaw;
-    cliff.traverse(node => { if (node instanceof THREE.Mesh) { node.castShadow = true; node.receiveShadow = true; } });
-    // The ledge's grass top is where Kit stands: lift the cliff until its top meets his feet.
-    cliff.position.set(L.cliff.at.x, 0, L.cliff.at.z); cliff.updateMatrixWorld(true);
-    const cliffTop = new THREE.Box3().setFromObject(cliff).max.y;
-    cliff.position.y = L.kit.at.y - cliffTop + .04;
-    layers.hero.add(cliff);
-    cliff.updateMatrixWorld(true);
-    // Kit stands on the cliff's grass top (measured from the model, so he never floats or sinks).
-    const cliffBox = new THREE.Box3().setFromObject(cliff);
+    // ---- Kit on the cliff: three-quarter turn toward the valley, cape blowing, warm rim from the sun ----
     const kitSource = models.get('kit');
-    const kit = fit(kitSource?.scene ?? standIn('kit'), L.kit.height, 'overlook-kit', 'height');
-    kit.position.set(L.kit.at.x, cliffBox.max.y - .06, L.kit.at.z); kit.rotation.y = Math.PI + L.kit.yaw;
-    kit.traverse(node => { if (node instanceof THREE.Mesh) { node.castShadow = true; node.receiveShadow = false; node.frustumCulled = false; } });
-    layers.hero.add(kit);
+    const kitHeight = L.kit.height * 2 * halfH(L.kit.depth);
+    const kit = kitSource ? fit(kitSource.scene, kitHeight, 'overlook-kit', 'height') : new THREE.Group();
+    kit.rotation.y = L.kit.yaw;
+    // The layers draw in a fixed far-to-near order (no depth test), so the models join that order: they are marked
+    // transparent (fully opaque) to sort with the layers, and keep their own depth test among their own parts.
+    const inLayerOrder = (root: THREE.Object3D, order: number) => root.traverse(node => {
+      if (!(node instanceof THREE.Mesh)) return;
+      node.frustumCulled = false; node.renderOrder = order;
+      for (const material of Array.isArray(node.material) ? node.material : [node.material]) { material.transparent = true; material.depthWrite = true; }
+    });
+    inLayerOrder(kit, 65);
+    // Sunset grade on Kit (Director #11240 item 3): his grey armour takes the scene's warm tint, and the low sun behind
+    // him lights his outline (a view-angle rim added to the emissive light, so it reads in every pose).
+    const rimColour = new THREE.Color(PAL.rim);
+    kit.traverse(node => {
+      if (!(node instanceof THREE.Mesh)) return;
+      for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
+        if (!(material instanceof THREE.MeshStandardMaterial)) continue;
+        material.color.multiply(new THREE.Color('#ffd8c8')); material.emissive = new THREE.Color('#5a3040'); material.emissiveIntensity = .35;
+        material.onBeforeCompile = shader => {
+          shader.uniforms.uRim = { value: rimColour };
+          shader.fragmentShader = shader.fragmentShader
+            .replace('#include <common>', '#include <common>\nuniform vec3 uRim;')
+            .replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n  float rimEdge = pow(1.0 - saturate(dot(normal, geometryViewDir)), 2.6);\n  totalEmissiveRadiance += uRim * rimEdge * 1.7;');
+        };
+        material.customProgramCacheKey = () => 'ck-kit-rim';
+        material.needsUpdate = true;
+      }
+    });
+    scene.add(kit);
     const mixer = kitSource ? new THREE.AnimationMixer(kitSource.scene) : undefined;
     // The exporter samples every bone into every clip: the cape clip keeps only the cape bones and the body clips leave
-    // them out, so the cape keeps blowing while Kit turns (otherwise the two would average each other back to rest).
+    // them out, so the cape keeps blowing while Kit turns.
     const capeTrack = (track: THREE.KeyframeTrack) => /^cape_/.test(track.name);
     const clip = (name: string) => {
       const found = kitSource?.clips.find(entry => entry.name === name);
       if (!found) return undefined;
       const own = found.clone();
-      own.tracks = own.tracks.filter(track => name === 'cape' ? capeTrack(track) : !capeTrack(track));
+      own.tracks = own.tracks.filter(track => (name === 'cape' ? capeTrack(track) : !capeTrack(track)) && !/\.scale$/.test(track.name));
       return own;
     };
     const idleClip = clip('idle'), capeClip = clip('cape'), talkClip = clip('talk');
@@ -448,111 +380,155 @@ export function mountCkOverlook(host: HTMLElement, init: { still: boolean }, cb:
     const point = talkClip && mixer?.clipAction(talkClip);
     if (point) { point.setLoop(THREE.LoopOnce, 1); point.clampWhenFinished = true; }
     idle?.play(); cape?.play();
-    mixer?.update(still ? 1.3 : 0);
-
-    // ---- Foreground: soft grass and flowers at the bottom corners ----
-    const mounds = [
-      { x: -2.45, y: 1.2, z: 3.3, w: 1.5, h: .55, seed: 3.1, colour: PAL.mound[0] },
-      { x: 2.3, y: 1.05, z: 3.0, w: 1.7, h: .5, seed: 8.4, colour: PAL.mound[1] },
-    ].map(({ x, y, z, w, h, seed, colour }, index) => {
-      const mound = new THREE.Mesh(new THREE.PlaneGeometry(w, h).translate(0, h / 2, 0), new THREE.ShaderMaterial({
-        vertexShader: CARD_VERTEX, fragmentShader: MOUND_FRAGMENT, transparent: true, depthWrite: false, fog: false,
-        uniforms: { uColour: { value: new THREE.Color(colour) }, uRim: { value: new THREE.Color(PAL.rim) }, uSeed: { value: seed }, uSoft: { value: .06 }, uSpiky: { value: .55 } },
-      }));
-      mound.position.set(x, y, z); mound.renderOrder = 20 - index; mound.name = `overlook-fore-${index + 1}`; layers.fore.add(mound);
-      return mound;
+    // A bigger cape that catches the wind: the cape chains are scaled up and a gust is laid over the clip.
+    const capeBones: THREE.Object3D[] = [];
+    kitSource?.scene.traverse(node => { if (/^cape_[lr]\.[123]$/.test(node.name)) capeBones.push(node); });
+    const gust = new THREE.Quaternion(), gustAxis = new THREE.Vector3(1, 0, 0), sideAxis = new THREE.Vector3(0, 0, 1), side = new THREE.Quaternion();
+    const blowCape = (t: number) => capeBones.forEach(bone => {
+      const level = Number(bone.name.slice(-1)), left = bone.name.includes('_l');
+      if (level === 1) bone.scale.set(1.55, 1.35, 1.55);
+      const wave = Math.sin(t * 2.2 - level * .8 + (left ? 0 : .7)) * .5 + .5;
+      gust.setFromAxisAngle(gustAxis, (.18 + .1 * level) * (.55 + .45 * wave));
+      side.setFromAxisAngle(sideAxis, (left ? -1 : 1) * .06 * level * wave);
+      bone.quaternion.multiply(gust).multiply(side);
     });
-    const flowers = [[-2.2, 1.45, 3.25, '#a77ad8'], [-1.95, 1.33, 3.3, '#ffffff'], [2.05, 1.3, 3.05, '#c79ae8'], [2.45, 1.38, 3.0, '#fff4d0']].map(([x, y, z, colour]) => {
-      const f = new THREE.Mesh(new THREE.CircleGeometry(.07, 8), new THREE.MeshBasicMaterial({ color: colour as string, fog: false, transparent: true, opacity: .9 }));
-      f.position.set(x as number, y as number, z as number); f.renderOrder = 22; layers.fore.add(f); return f;
-    });
+    mixer?.update(still ? 1.3 : 0); blowCape(still ? 1.3 : 0);
 
-    // ---- Camera (same fixed poster camera and parallax as Mars / HKICO) ----
-    const camera = new THREE.PerspectiveCamera(L.fov, 430 / 180, .1, 120);
-    const restCamera = new THREE.Vector3(), restRight = new THREE.Vector3(), restUp = new THREE.Vector3();
+    // ---- The dragon circling the Dragon Tower ----
+    const dragonSource = models.get('dragon')?.scene;
+    const dragonSize = L.dragon.size * 2 * halfH(L.dragon.depth) * L.refAspect;
+    const dragon = dragonSource ? fit(dragonSource, dragonSize, 'overlook-dragon') : new THREE.Group();
+    inLayerOrder(dragon, 12);
+    dragon.traverse(node => {
+      if (!(node instanceof THREE.Mesh)) return;
+      // Far away in the haze: lilac and soft, like the tower it circles.
+      for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
+        if (material instanceof THREE.MeshStandardMaterial) { material.color.lerp(new THREE.Color(PAL.hazeFar), .45); material.emissive = new THREE.Color('#6a4a7a'); material.emissiveIntensity = .35; }
+      }
+    });
+    scene.add(dragon);
+
+    // ---- Resting camera, layout per card shape ----
+    const restCamera = new THREE.Vector3();
+    let towerTop = new THREE.Vector3(), craterAt = new THREE.Vector3(), fireAt = new THREE.Vector3(), campLampAt = new THREE.Vector3();
+    const lanternAt: THREE.Vector3[] = [];
+    const fallTop = new THREE.Vector3(), fallBottom = new THREE.Vector3();
+    const layout = () => {
+      placePlates();
+      const feet = cardPoint(L.kit.x, L.kit.y, L.kit.depth);
+      kit.position.copy(feet);
+      towerTop = platePoint('far', .9, .1, 3);
+      craterAt = platePoint(...L.crater, .5);
+      fireAt = platePoint(...L.fire, .2); campLampAt = platePoint(...L.campLamp, .2);
+      L.lanterns.forEach((at, i) => { lanternAt[i] = platePoint(...at, .3); });
+      fallTop.copy(platePoint(L.fall.plate, L.fall.u, L.fall.top, .2)); fallBottom.copy(platePoint(L.fall.plate, L.fall.u, L.fall.bottom, .2));
+      const fallWidth = L.fall.width * 2 * halfH(OVERLOOK_PLATES.gorge.depth) * aspect;
+      fall.position.copy(fallTop).add(fallBottom).multiplyScalar(.5); fall.scale.set(fallWidth, fallTop.y - fallBottom.y, 1);
+      spray.position.copy(fallBottom); spray.scale.set(fallWidth * 3.2, fallWidth * 1.6, 1);
+      mists.forEach(({ m, depth, y, h }) => { const c = cardPoint(.5, y, depth); m.position.copy(c); m.scale.set(2 * halfH(depth) * aspect * 1.6, 2 * halfH(depth) * h, 1); });
+      const sun = cardPoint(L.sun.x, L.sun.y, 80);
+      rays.forEach(({ ray, tilt, width }) => { ray.position.copy(sun); ray.rotation.z = tilt; ray.scale.set(width * 2 * halfH(80) * aspect, 2 * halfH(80) * .9, 1); });
+      clouds.forEach(({ cloud, w }) => { cloud.scale.set(w * 2 * halfH(85) * aspect, w * .3 * 2 * halfH(85) * aspect, 1); });
+      buildTrail();
+    };
+    // Rays hang down from the sun.
+    rays.forEach(({ ray }) => ray.geometry.translate(0, -.5, 0));
     const resize = (width: number, height: number) => {
       if (width < 2 || height < 2) return;
-      camera.aspect = width / height;
-      const wide = THREE.MathUtils.degToRad(L.minHorizontalFov) / 2, tall = THREE.MathUtils.degToRad(L.fov) / 2;
-      camera.fov = THREE.MathUtils.radToDeg(2 * Math.max(tall, Math.atan(Math.tan(wide) / camera.aspect)));
-      camera.position.copy(L.eye); camera.lookAt(L.target);
-      camera.updateMatrixWorld(true); camera.updateProjectionMatrix();
+      aspect = width / height;
+      camera.aspect = aspect; camera.fov = L.fov; camera.position.set(0, 0, 0); camera.lookAt(0, 0, -1);
+      camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
       restCamera.copy(camera.position);
-      restRight.setFromMatrixColumn(camera.matrixWorld, 0); restUp.setFromMatrixColumn(camera.matrixWorld, 1);
-      // The rays face the camera.
-      rays.forEach(ray => { ray.quaternion.copy(camera.quaternion); });
-      clouds.forEach(({ cloud }) => cloud.quaternion.copy(camera.quaternion));
+      layout();
     };
-    resize(430, 180);
+    resize(457, 212);
     const leaned = { x: 0, y: 0 };
     const applyLean = () => {
-      camera.position.copy(restCamera).addScaledVector(restRight, leaned.x * OVERLOOK_PARALLAX.x).addScaledVector(restUp, leaned.y * OVERLOOK_PARALLAX.y);
-      camera.lookAt(L.target); camera.updateMatrixWorld(true);
+      camera.position.set(restCamera.x + leaned.x * OVERLOOK_PARALLAX.x, restCamera.y + leaned.y * OVERLOOK_PARALLAX.y, 0);
+      camera.updateMatrixWorld(true);
       host.dataset.lean = `${leaned.x.toFixed(2)},${leaned.y.toFixed(2)}`;
     };
-    const facing = (mesh: THREE.Object3D) => mesh.quaternion.copy(camera.quaternion);
 
-    // ---- Talk: Kit turns and raises the sword; the gold light runs to the next world, which glows ----
+    // ---- Talk ----
     let clock = 0;
-    const glow = new THREE.PointLight(0xffd36a, 0, 4, 1.6); glow.name = 'overlook-next-glow'; layers.light.add(glow);
-    const beacon = puff(PAL.gold, 0, 6, 1, 1); beacon.renderOrder = 6; (beacon.material as THREE.ShaderMaterial).blending = THREE.AdditiveBlending; layers.light.add(beacon);
     applyTalk = () => {
       if (talkTo < 0) return;
       talkSince = clock;
       host.dataset.talk = OVERLOOK_WORLDS[talkTo];
-      const spot = L.worlds[OVERLOOK_WORLDS[talkTo]];
-      glow.position.set(spot.at[0], spot.size * .6, spot.at[2] + .4);
-      beacon.position.set(spot.at[0], spot.size * .55, spot.at[2] + .2); beacon.scale.setScalar(spot.size * 1.4);
+      const [plate, u, v] = STOP[OVERLOOK_WORLDS[talkTo]!];
+      nextGlow.position.copy(platePoint(plate, u, v, .4));
+      const size = .12 * 2 * halfH(OVERLOOK_PLATES[plate].depth) * aspect * (plate === 'valley' ? .9 : 1);
+      nextGlow.scale.set(size, size, 1);
       if (point) {
         idle?.fadeOut(.25);
         point.reset().setEffectiveWeight(1).fadeIn(.25).play();
-        if (still) mixer?.update(2);
+        if (still) { mixer?.update(2); blowCape(1.3); }
       }
       loop?.wake();
     };
     const paintTalk = (t: number) => {
-      const reachEnd = talkTo < 0 ? 0 : L.worlds[OVERLOOK_WORLDS[talkTo]].stop;
-      const k = talkTo < 0 ? 0 : still ? 1 : THREE.MathUtils.clamp((t - talkSince - .45) / 1.6, 0, 1);
-      trailMaterial.uniforms.uReach!.value = reachEnd * (1 - (1 - k) ** 2);
+      const reachEnd = talkTo < 0 ? 0 : stops.get(OVERLOOK_WORLDS[talkTo]!) ?? 1;
+      const k = talkTo < 0 ? 0 : still ? 1 : THREE.MathUtils.clamp((t - talkSince - .45) / 1.8, 0, 1);
+      trailMaterial.uniforms.uReach!.value = Math.max(.002, reachEnd) * (1 - (1 - k) ** 2) * (talkTo < 0 ? 0 : 1);
       trailMaterial.uniforms.uTime!.value = t;
-      const arrive = talkTo < 0 ? 0 : still ? 1 : THREE.MathUtils.clamp((t - talkSince - 1.8) / .6, 0, 1);
-      const pulse = still ? 1 : .8 + .2 * Math.sin(t * 2.4);
-      glow.intensity = 5 * arrive * pulse;
-      (beacon.material as THREE.ShaderMaterial).uniforms.uOpacity!.value = .55 * arrive * pulse;
+      // The running head fades once the light reaches the world, so the trail ends in the next world's glow.
+      trailMaterial.uniforms.uHead!.value = 1 - THREE.MathUtils.smoothstep(k, .85, 1);
+      const arrive = talkTo < 0 ? 0 : still ? 1 : THREE.MathUtils.clamp((t - talkSince - 2.1) / .6, 0, 1);
+      (nextGlow.material as THREE.ShaderMaterial).uniforms.uOpacity!.value = .95 * arrive * (still ? 1 : .8 + .2 * Math.sin(t * 2.4));
     };
+
+    const placeSmoke = (t: number) => smoke.forEach((m, i) => {
+      // Rises and drifts right, then fades well below the top of the card (Director r6 item 7).
+      const life = still ? (i + .5) / smoke.length * .7 : (t * .12 + i / smoke.length) % 1;
+      const s = (.7 + life * 1.6) * 2 * halfH(34) * .07;
+      m.position.copy(craterAt).add(new THREE.Vector3(life * 1.6 + Math.sin(i * 2 + t * .3) * .25, .2 + life * 2.0, 0));
+      m.scale.set(s, s, 1);
+      (m.material as THREE.ShaderMaterial).uniforms.uOpacity!.value = .8 * Math.min(1, life * 6) * Math.pow(1 - life, .8);
+    });
+    const placeCamp = (t: number) => {
+      const flicker = still ? 1 : .85 + Math.sin(t * 9) * .1 + Math.sin(t * 13.7) * .08;
+      const g = .05 * 2 * halfH(17) * aspect, gc = .045 * 2 * halfH(OVERLOOK_PLATES.camp.depth) * aspect;
+      campLampGlow.position.copy(campLampAt); campLampGlow.scale.set(gc * .6, gc * .6, 1); (campLampGlow.material as THREE.ShaderMaterial).uniforms.uOpacity!.value = .75 * (still ? 1 : .9 + .1 * Math.sin(t * 4));
+      fireGlow.position.copy(fireAt); fireGlow.scale.set(gc * flicker, gc * flicker, 1); (fireGlow.material as THREE.ShaderMaterial).uniforms.uOpacity!.value = .9 * flicker;
+      lanternGlows.forEach((glow, i) => {
+        const f = still ? 1 : .8 + .2 * Math.sin(t * 5 + i * 2);
+        glow.position.copy(lanternAt[i]!); glow.scale.set(g * .55, g * .55, 1); (glow.material as THREE.ShaderMaterial).uniforms.uOpacity!.value = .8 * f;
+      });
+      campSmoke.forEach((m, i) => {
+        const life = still ? .4 : (t * .25 + i / campSmoke.length) % 1;
+        m.position.copy(fireAt).add(new THREE.Vector3(life * .3, .05 + life * .9, 0)); const s = gc * (.3 + life * .9); m.scale.set(s, s, 1);
+        (m.material as THREE.ShaderMaterial).uniforms.uOpacity!.value = .35 * Math.sin(life * Math.PI);
+      });
+    };
+    const placeDragon = (t: number) => {
+      const a = t * .5;
+      dragon.position.set(towerTop.x - .6 + Math.cos(a) * 1.8, towerTop.y + .2 + Math.sin(t * 1.3) * .2, towerTop.z + Math.sin(a) * 1.8);
+      dragon.rotation.set(Math.sin(t * 5.5) * .05, -a + Math.PI, Math.sin(a) * .2);
+      dragon.scale.set(1, 1 + Math.sin(t * 6) * .06, 1);
+    };
+    const placeSky = (t: number) => {
+      clouds.forEach(({ cloud, x, y, speed }) => { const at = cardPoint(((x + t * speed) % 1.4 + 1.4) % 1.4 - .2, y, 85); cloud.position.copy(at); });
+      rays.forEach(({ ray }, index) => { (ray.material as THREE.ShaderMaterial).uniforms.uStrength!.value = still ? .12 : .1 + .07 * Math.sin(t * (.21 + index * .05) + index * 1.9); });
+      mists.forEach(({ m, depth, y }, i) => { const c = cardPoint(.5 + Math.sin(t * .04 + i * 2) * .12, y + Math.sin(t * .17 + i) * .01, depth); m.position.copy(c); });
+    };
+    const placeMotes = (t: number) => motes.forEach(({ m, seed }, i) => {
+      const h = (k: number) => { const s = Math.sin(seed + k * 78.233) * 43758.5453; return s - Math.floor(s); };
+      const depth = 6 + h(1) * 9, x = (h(2) + t * .006 * (.5 + h(3))) % 1, y = .35 + h(4) * .55 + Math.sin(t * .6 + i) * .015;
+      m.position.copy(cardPoint(x, y, depth)); const s = .012 * 2 * halfH(depth) * aspect * (.6 + h(5)); m.scale.set(s, s, 1);
+      (m.material as THREE.ShaderMaterial).uniforms.uOpacity!.value = .45 * (.5 + .5 * Math.sin(t * 1.3 + i * 1.7));
+    });
 
     const tick = (dt: number) => {
       if (ended || paused) return;
       clock += dt;
       const t = clock;
-      mixer?.update(still ? 0 : dt);
+      if (!still) { mixer?.update(dt); blowCape(t); }
       paintTalk(t);
-      facing(beacon);
-      if (still) {
-        smoke.forEach((m, i) => { m.position.copy(volcanoTop).add(new THREE.Vector3(i * .25, .6 + i * .7, 0)); m.scale.setScalar(1 + i * .5); facing(m); });
-        campSmoke.forEach(m => { m.position.copy(campAt).add(new THREE.Vector3(.18, .5, .1)); facing(m); });
-        mists.forEach(({ m }) => facing(m)); facing(fallSpray);
-        return;
-      }
-      placeClouds(t); placeDragon(t);
+      placeSmoke(t); placeCamp(t); placeSky(still ? 0 : t);
       (fall.material as THREE.ShaderMaterial).uniforms.uTime!.value = t;
-      smoke.forEach((m, i) => {
-        const life = ((t * .18 + i / smoke.length) % 1);
-        m.position.copy(volcanoTop).add(new THREE.Vector3(Math.sin(i * 2 + t * .3) * .3 + life * .8, .3 + life * 3.2, 0));
-        m.scale.setScalar(.6 + life * 2.2); (m.material as THREE.ShaderMaterial).uniforms.uOpacity!.value = .6 * Math.sin(life * Math.PI);
-        facing(m);
-      });
-      campSmoke.forEach((m, i) => {
-        const life = ((t * .3 + i / campSmoke.length) % 1);
-        m.position.copy(campAt).add(new THREE.Vector3(.18 + life * .12, .3 + life * .9, .1)); m.scale.setScalar(.6 + life * 1.6);
-        (m.material as THREE.ShaderMaterial).uniforms.uOpacity!.value = .4 * Math.sin(life * Math.PI); facing(m);
-      });
-      fireLight.intensity = 1.4 + Math.sin(t * 9) * .2 + Math.sin(t * 13.7) * .15;
-      mists.forEach(({ m, y }, i) => { m.position.x = Math.sin(t * .05 + i * 2) * 2.5; m.position.y = y + Math.sin(t * .2 + i) * .08; facing(m); });
-      facing(fallSpray); (fallSpray.material as THREE.ShaderMaterial).uniforms.uOpacity!.value = .45 + Math.sin(t * 3) * .1;
-      rays.forEach((ray, index) => { (ray.material as THREE.ShaderMaterial).uniforms.uStrength!.value = .12 + .08 * Math.sin(t * (.21 + index * .05) + index * 1.9); });
-      mounds.forEach((mound, index) => { mound.rotation.z = Math.sin(t * .9 + index) * .02; });
-      flowers.forEach((flower, index) => { flower.position.y += Math.sin(t * 1.7 + index) * .0004; });
+      (spray.material as THREE.ShaderMaterial).uniforms.uOpacity!.value = .35 + (still ? 0 : Math.sin(t * 3) * .08);
+      if (still) { placeDragon(2.2); return; }
+      placeDragon(t); placeMotes(t);
       const sway = { x: Math.sin(t * Math.PI * 2 / IDLE_SWAY.period) * IDLE_SWAY.x, y: Math.sin(t * Math.PI * 4 / IDLE_SWAY.period) * IDLE_SWAY.y };
       const follow = 1 - Math.exp(-dt * OVERLOOK_PARALLAX.follow);
       leaned.x += (THREE.MathUtils.clamp(lean.x + sway.x, -1, 1) - leaned.x) * follow;
@@ -564,9 +540,9 @@ export function mountCkOverlook(host: HTMLElement, init: { still: boolean }, cb:
     if (!still) {
       const onPointer = (event: PointerEvent) => {
         if (event.pointerType === 'touch') return;
-        const halfW = Math.max(1, window.innerWidth / 2), halfH = Math.max(1, window.innerHeight / 2);
+        const halfW = Math.max(1, window.innerWidth / 2), halfY = Math.max(1, window.innerHeight / 2);
         lean.x = THREE.MathUtils.clamp((event.clientX - halfW) / halfW, -1, 1);
-        lean.y = THREE.MathUtils.clamp(-(event.clientY - halfH) / halfH, -1, 1);
+        lean.y = THREE.MathUtils.clamp(-(event.clientY - halfY) / halfY, -1, 1);
       };
       const onTilt = (event: DeviceOrientationEvent) => {
         if (event.gamma == null || event.beta == null) return;
@@ -580,7 +556,6 @@ export function mountCkOverlook(host: HTMLElement, init: { still: boolean }, cb:
 
     const applyTier = (tier: Tier) => {
       host.dataset.tier = tier;
-      sun.castShadow = tier !== 'lite';
       if (tier === 'lite') surface.setPixelRatio(1);
     };
     let contextLost = false;
@@ -604,28 +579,37 @@ export function mountCkOverlook(host: HTMLElement, init: { still: boolean }, cb:
   };
 
   void (async () => {
+    const textureLoader = new THREE.TextureLoader();
+    const maps = new Map<string, THREE.Texture>();
+    // The painted layers are the scene: without one of them the card keeps its still picture.
+    const plateLoads = OVERLOOK_PLATE_URLS.map(async url => {
+      const texture = await textureLoader.loadAsync(url);
+      texture.colorSpace = THREE.SRGBColorSpace; texture.anisotropy = 4; texture.generateMipmaps = true;
+      textures.push(texture); maps.set(url, texture);
+    });
     const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
     const models = new Map<string, { scene: THREE.Object3D; clips: THREE.AnimationClip[] }>();
-    // A missing or broken model is not a failure: its stand-in is drawn instead.
-    await Promise.all(Object.entries(OVERLOOK_MODELS).map(async ([role, url]) => {
+    // A missing model is not a failure: the scene goes on without it.
+    const modelLoads = Object.entries(OVERLOOK_MODELS).map(async ([role, url]) => {
       try {
         const response = await fetch(url, { signal: abort.signal, credentials: 'omit' });
         if (!response.ok) return;
         const gltf = await loader.parseAsync(await response.arrayBuffer(), new URL('.', new URL(url, document.baseURI)).href);
         if (ended) { disposeModels([gltf.scene]); return; }
         parsed.push(gltf.scene); models.set(role, { scene: gltf.scene, clips: gltf.animations });
-      } catch { /* stand-in */ }
-    }));
+      } catch { /* left out */ }
+    });
+    try { await Promise.all(plateLoads); } catch { fallback(); return; }
+    await Promise.all(modelLoads);
     if (ended || !renderer) return;
-    // AI-made models often carry a metal map; with no environment to reflect, metal reads black (Kit's helmet). Keep
-    // them mostly diffuse so the sun and sky light them.
+    // AI-made models often carry a metal map; with no environment to reflect, metal reads black (Kit's helmet).
     models.forEach(({ scene: root }) => root.traverse(node => {
       if (!(node instanceof THREE.Mesh)) return;
       for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
-        if (material instanceof THREE.MeshStandardMaterial) { material.metalness = Math.min(material.metalness, .25); material.metalnessMap = null; material.roughness = Math.max(material.roughness, .5); material.needsUpdate = true; }
+        if (material instanceof THREE.MeshStandardMaterial) { material.metalness = Math.min(material.metalness, .3); material.metalnessMap = null; material.roughness = Math.max(material.roughness, .45); material.needsUpdate = true; }
       }
     }));
-    try { build(models, renderer); } catch { fallback(); }
+    try { build(maps, models, renderer); } catch { fallback(); }
   })();
 
   return {
