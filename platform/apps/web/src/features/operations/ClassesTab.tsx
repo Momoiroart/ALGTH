@@ -409,8 +409,12 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
       setParentLink({ classId: selected.id, at: parentTarget });
     }
   }, [admin, canManageAccounts, selected?.id, browsing, targetEligible, parentTarget, location.key]);
-  const setupState = useClassSetup({ data, classId: selected?.id, algonova, teacherId: selected?.teacher_id, weeklyPattern: selected?.weekly_pattern, parentLinks: parentLinkRows.isError ? (parentLinkRows.data ?? []) : parentLinkRows.data,
+  const setupState = useClassSetup({ data, classId: selected?.id, algonova, teacherId: selected?.teacher_id, weeklyPattern: selected?.weekly_pattern, parentLinks: parentLinkRows.data,
     active: v2 && !browsing && !!selected && !declined && !pendingReview && selected.status === 'active' });
+  const parentLinksError = parentLinkRows.isError && <div role="alert" className="ops-flag">
+    <p>{plCopy.linksLoadError}</p>
+    <button type="button" disabled={parentLinkRows.isFetching} onClick={() => void parentLinkRows.refetch()}>{copy.retry}</button>
+  </div>;
   const backToList = <Link className="admin-classes-back" to={`${base}/classes`}><ArrowLeft size={18} aria-hidden="true" />{pc.back}</Link>;
   const jumps: [typeof Users, string, string, string][] = [
     [FileClock, (locale === 'en' ? classRegisterEn : classRegisterTh).tab, pc.tiles.register, `${base}/classes?view=register`],
@@ -488,7 +492,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
         ...(rows ?? []).filter(row => row.student_id !== studentId || row.guardian_id !== answer.parent_id),
         { student_id: studentId, guardian_id: answer.parent_id, verified_at: new Date().toISOString(), display_name: answer.display_name },
       ]);
-      for (const prefix of ['class-parent-links', 'operations', 'family-attention', 'parent-card-links']) {
+      for (const prefix of ['class-parent-links', 'class-parent-names', 'operations', 'family-attention', 'parent-card-links']) {
         void queryClient.invalidateQueries({ queryKey: [prefix] });
       }
     }}
@@ -674,7 +678,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
           const linkedParent = parentLinkRows.data?.some(link => link.student_id === m.student_id && link.verified_at);
           const actions = [
             canManageAccounts && !noLogin && !frozen && <button key="reset" type="button" onClick={() => resetPassword(m.student_id, s?.username ?? '')}>{copy.resetPassword}</button>,
-            admin && canManageAccounts && !setupState && !noLogin && !frozen && <button key="parent" type="button" onClick={() => openParentLink(m.student_id)}>{linkedParent ? plCopy.openAnother : plCopy.open}</button>,
+            admin && canManageAccounts && parentLinkRows.data && !setupState && !noLogin && !frozen && <button key="parent" type="button" onClick={() => openParentLink(m.student_id)}>{linkedParent ? plCopy.openAnother : plCopy.open}</button>,
             admin && !noLogin && <button key="freeze" type="button" onClick={() => toggleFreeze(m.student_id, !frozen)}>{frozen ? copy.unfreeze : copy.freeze}</button>,
             // A pause whose ban step failed stays paused; this repeats it (freeze-account's retry path). Secondary to
             // Resume, with its reason beside it (P3 #2).
@@ -915,6 +919,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
           <div className="admin-class-head">{heading}{action}</div>
           {overviewCards && metaLine}
           {band}
+          {parentLinksError}
           {!overviewCards && facts}
           {!overviewCards && hint}
           {reviewBlock}
@@ -1045,6 +1050,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
 
       {!admin && <p className="ops-muted">{t.teacherRosterHelp}</p>}
       {canManageAccounts && <p className="ops-muted">{algonova ? copy.rosterAlgonovaHelp : t.rosterHelp}</p>}
+      {parentLinksError}
       {rosterTable}
 
       {admin && !algonova && <details className="ops-panel">

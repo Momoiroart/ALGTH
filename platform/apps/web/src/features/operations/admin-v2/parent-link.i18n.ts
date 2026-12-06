@@ -40,6 +40,7 @@ export const parentLinkEn = {
   print: 'Print', copy: 'Copy message for LINE', copied: 'Copied. Paste it into the parent’s LINE chat.', copyFailed: 'Copy did not work. Select the text and copy it.',
   clear: 'Done, hide the password',
   linkedPending: 'Parent linked',
+  linksLoadError: 'Could not load parent links. Try again to check the current status.',
   teacherNote: 'An admin links parents. Ask an admin if this pupil needs one.',
   noParentHint: 'Make the parent’s account here: they can sign in straight away.',
 };
@@ -84,6 +85,7 @@ export const parentLinkTh: typeof parentLinkEn = {
   print: 'พิมพ์', copy: 'คัดลอกข้อความสำหรับ LINE', copied: 'คัดลอกแล้ว วางในแชท LINE ของผู้ปกครองได้เลย', copyFailed: 'คัดลอกไม่สำเร็จ เลือกข้อความแล้วคัดลอกเอง',
   clear: 'เสร็จแล้ว ซ่อนรหัสผ่าน',
   linkedPending: 'เชื่อมผู้ปกครองแล้ว',
+  linksLoadError: 'โหลดข้อมูลการเชื่อมผู้ปกครองไม่ได้ ลองอีกครั้งเพื่อตรวจสอบสถานะล่าสุด',
   teacherNote: 'ผู้ดูแลเป็นคนเชื่อมผู้ปกครอง ถ้านักเรียนคนนี้ต้องมีผู้ปกครอง แจ้งผู้ดูแล',
   noParentHint: 'สร้างบัญชีผู้ปกครองที่นี่ ผู้ปกครองเข้าสู่ระบบได้ทันที',
 };

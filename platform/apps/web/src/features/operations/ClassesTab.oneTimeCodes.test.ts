@@ -27,7 +27,7 @@ vi.mock('./useOps', async importOriginal => ({
 }));
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en', roles: ['admin'], session: { user: { id: 'admin' } }, profile: { org_id: 'org' } }) }));
 const storedInvites = vi.hoisted(() => ({ open: false }));
-const storedLinks = vi.hoisted(() => ({ verified: false, name: '' }));
+const storedLinks = vi.hoisted(() => ({ verified: false, name: '', readError: '' }));
 vi.mock('../../lib/backend-client', () => ({ getSupabaseClient: async () => ({
   rpc: async () => ({ data: [], error: null }),
   from: (table: string) => { const q = { table, select: () => q, eq: () => q, in: () => q }; return q; },
@@ -35,6 +35,7 @@ vi.mock('../../lib/backend-client', () => ({ getSupabaseClient: async () => ({
 vi.mock('./pagedRead', async importOriginal => ({ ...await importOriginal<typeof import('./pagedRead')>(),
   readAllRows: async (build: () => { table: string }) => {
     const { table } = build();
+    if (table === storedLinks.readError) throw new Error('Synthetic read failure');
     if (table === 'guardian_links' && storedLinks.verified) return [{ guardian_id: 'parent', student_id: 'pupil', verified_at: '2026-12-07' }];
     if (table === 'parent_contacts' && storedLinks.name) return [{ parent_id: 'parent', display_name: storedLinks.name }];
     if (table === 'parent_invites' && storedInvites.open) return [{ id: 'invite', student_id: 'pupil', expires_at: '2099-01-01T00:00:00Z', accepted_at: null }];
@@ -55,7 +56,7 @@ Object.assign(dom.FakeElement.prototype, {
 
 let root: Root | undefined, client: QueryClient;
 const realFormData = globalThis.FormData;
-afterEach(async () => { if (root) await act(async () => root!.unmount()); root = undefined; client?.clear(); resetDom(); edgeCalls.length = 0; storedInvites.open = false; storedLinks.verified = false; storedLinks.name = ''; globalThis.FormData = realFormData; });
+afterEach(async () => { if (root) await act(async () => root!.unmount()); root = undefined; client?.clear(); resetDom(); edgeCalls.length = 0; storedInvites.open = false; storedLinks.verified = false; storedLinks.name = ''; storedLinks.readError = ''; globalThis.FormData = realFormData; });
 afterAll(removeDom);
 
 const data = {
@@ -143,6 +144,28 @@ describe('one-step parent account beside the pupil (Owner #10775 / #11777)', { t
     expect(row.textContent).toContain(classPageEn.overview.linked);
     expect(row.textContent).toContain(parentLinkEn.openAnother);
     expect(row.textContent).not.toContain(parentLinkEn.open);
+  });
+
+  it('a failed name read keeps the verified link (fallback label) and still shows the name when the read works', async () => {
+    storedLinks.verified = true; storedLinks.name = 'Khun Synthetic';
+    await mount('/admin/classes?class=class', pupilData);
+    expect(find(el => el.getAttribute('id') === 'pupil-pupil')!.textContent).toContain('Khun Synthetic');
+
+    await act(async () => root!.unmount());
+    client.clear();
+    storedLinks.readError = 'parent_contacts';
+    await mount('/admin/classes?class=class', pupilData);
+    const row = find(el => el.getAttribute('id') === 'pupil-pupil')!;
+    expect(row.textContent).toContain(parentLinkEn.linkedPending);
+    expect(row.textContent).toContain(parentLinkEn.openAnother);
+    expect(row.textContent).not.toContain(parentLinkEn.open);
+    expect(dom.document.body.textContent).not.toContain(parentLinkEn.linksLoadError);
+
+    await act(async () => root!.unmount());
+    client.clear();
+    storedLinks.readError = 'guardian_links';
+    await mount('/admin/classes?class=class', pupilData);
+    expect(dom.document.body.textContent).toContain(parentLinkEn.linksLoadError);
   });
 
   it('opens the chosen pupil panel from the Families link', async () => {

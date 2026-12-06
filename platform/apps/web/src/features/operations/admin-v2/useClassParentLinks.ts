@@ -1,7 +1,7 @@
 /**
  * T1 P4·C class page: the parent links of one class's pupils (guardian_links, read under its admin policy). OpsData
- * does not carry guardian_links, so the class page reads just these rows, 100 pupils per request. Parent names come
- * from OpsData.profiles (setupPupils). No service role; nothing is written here.
+ * does not carry guardian_links, so the class page reads these rows in batches. Saved contact names are optional
+ * display data, loaded independently of the verified link state. No service role; nothing is written here.
  */
 import { useQuery } from '@tanstack/react-query';
 import { useAuth } from '../../auth/AuthProvider';
@@ -11,15 +11,17 @@ import type { Row } from '../useOps';
 
 type Client = Awaited<ReturnType<typeof getSupabaseClient>>;
 
-/** Every link row for these pupils, in pages of 100 ids (an `in` list stays short in the URL). The parent's saved
- * name is read beside it, so a verified link keeps its label before Operations reloads the parent profile. */
+/** Every link row for these pupils, in pages of 100 ids (an `in` list stays short in the URL). */
 export async function loadParentLinks(client: Client, org: string, studentIds: readonly string[]): Promise<Row[]> {
   const ids = [...new Set(studentIds)].sort(), rows: Row[] = [];
   for (let at = 0; at < ids.length; at += 100) {
     rows.push(...await readAllRows<Row>(() => client.from('guardian_links').select('guardian_id,student_id,org_id,verified_at')
       .eq('org_id', org).in('student_id', ids.slice(at, at + 100)), uuidKeys('guardian_id', 'student_id', 'org_id')));
   }
-  const guardians = [...new Set(rows.map(row => String(row.guardian_id ?? '')))].filter(Boolean).sort();
+  return rows;
+}
+
+async function loadParentNames(client: Client, org: string, guardians: readonly string[]) {
   const saved = new Map<string, string>();
   for (let at = 0; at < guardians.length; at += 100) {
     for (const contact of await readAllRows<Row>(() => client.from('parent_contacts').select('parent_id,display_name')
@@ -28,7 +30,7 @@ export async function loadParentLinks(client: Client, org: string, studentIds: r
       if (name) saved.set(String(contact.parent_id), name);
     }
   }
-  return rows.map(row => ({ ...row, display_name: saved.get(String(row.guardian_id)) ?? '' }));
+  return Object.fromEntries(saved);
 }
 
 /**
@@ -61,7 +63,12 @@ export const classParentLinksKey = (actor: string | undefined, org: string | und
 export function useClassParentLinks(classId: string | undefined, studentIds: readonly string[], active = true) {
   const auth = useAuth(), org = auth.profile?.org_id;
   const ids = [...new Set(studentIds)].sort();
-  return useQuery({ queryKey: classParentLinksKey(auth.session?.user.id, org, classId, ids),
-    enabled: active && !!org && !!classId && ids.length > 0 && auth.roles.includes('admin'), retry: false,
+  const actor = auth.session?.user.id;
+  const enabled = active && !!org && !!classId && ids.length > 0 && auth.roles.includes('admin');
+  const links = useQuery({ queryKey: classParentLinksKey(actor, org, classId, ids), enabled, retry: false,
     queryFn: async () => loadParentLinks(await getSupabaseClient(), org!, ids) });
+  const guardians = [...new Set((links.data ?? []).filter(row => row.verified_at).map(row => String(row.guardian_id)))].sort();
+  const names = useQuery({ queryKey: ['class-parent-names', actor, org, guardians], enabled: enabled && guardians.length > 0, retry: false,
+    queryFn: async () => loadParentNames(await getSupabaseClient(), org!, guardians) });
+  return { ...links, data: links.data?.map<Row>(row => ({ ...row, display_name: names.data?.[row.guardian_id] ?? row.display_name })) };
 }

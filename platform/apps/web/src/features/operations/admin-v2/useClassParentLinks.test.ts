@@ -26,16 +26,15 @@ const client = {
 };
 
 describe('class page parent links (P4·C)', () => {
-  it('reads only guardian_links and the saved contact names for this school and these pupils, 100 ids per request, each pupil once', async () => {
+  it('reads only guardian_links for this school and these pupils, 100 ids per request, each pupil once', async () => {
     pages.calls = [];
     const ids = Array.from({ length: 150 }, (_, i) => `s${String(i).padStart(3, '0')}`);
     const rows = await loadParentLinks(client as never, 'org', [...ids, 's000']);
-    expect(pages.calls.map(c => [c.table, c.ids.length])).toEqual([['guardian_links', 100], ['guardian_links', 50], ['parent_contacts', 1]]);
+    expect(pages.calls.map(c => [c.table, c.ids.length])).toEqual([['guardian_links', 100], ['guardian_links', 50]]);
     expect(pages.calls[0].columns).toBe('guardian_id,student_id,org_id,verified_at');
-    expect(pages.calls[2].columns).toBe('parent_id,display_name');
     expect(pages.calls.every(c => c.eq.length === 1 && c.eq[0][0] === 'org_id' && c.eq[0][1] === 'org')).toBe(true);
     expect(rows).toHaveLength(150);
-    expect(rows[0].display_name).toBe('Khun Synthetic');
+    expect(rows[0].verified_at).toBe('2026-12-07');
   });
 
   it('no pupils = no request', async () => {
