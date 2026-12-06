@@ -1587,7 +1587,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           <Suspense fallback={<p role="status">{islandCopy[locale].loading}</p>}>
             <HkicoStage lesson={lesson.id} locale={locale} replay={islandReplay} bare/>
           </Suspense>
-        </TaskBoundary> : realPaper ? <div className="py-test-paper-status" data-fit="contain" hidden={!practiceOnly}><p>{scoredLine(t.test.saveNote)}</p></div> : <>{!gameOn && flowScene}{stageGame}</>}
+        </TaskBoundary> : realPaper ? <div className="py-test-paper-status" data-fit="contain" hidden={!practiceOnly}><p>{t.test.saveNote}</p></div> : <>{!gameOn && flowScene}{stageGame}</>}
       </StageFrame>
       {cheer > 0 && <PartyPaper key={cheer}/>}
     </div>
