@@ -25,16 +25,18 @@ vi.mock('./useOps', async importOriginal => ({
     throw new Error(`unexpected edge ${name}`);
   },
 }));
-vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en', roles: ['admin'], session: { user: { id: 'admin' } }, profile: { org_id: 'org' } }) }));
+const viewer = vi.hoisted(() => ({ role: 'admin' as 'admin' | 'teacher' }));
+vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en', roles: [viewer.role], session: { user: { id: viewer.role === 'admin' ? 'admin' : 'teacher' } }, profile: { org_id: 'org' } }) }));
 const storedInvites = vi.hoisted(() => ({ open: false }));
 const storedLinks = vi.hoisted(() => ({ verified: false, name: '', readError: '' }));
 vi.mock('../../lib/backend-client', () => ({ getSupabaseClient: async () => ({
-  rpc: async () => ({ data: [], error: null }),
+  rpc: (name: string) => Object.assign(Promise.resolve({ data: [], error: null }), { name }),
   from: (table: string) => { const q = { table, select: () => q, eq: () => q, in: () => q }; return q; },
 }) }));
 vi.mock('./pagedRead', async importOriginal => ({ ...await importOriginal<typeof import('./pagedRead')>(),
-  readAllRows: async (build: () => { table: string }) => {
-    const { table } = build();
+  readAllRows: async (build: () => { table?: string; name?: string }) => {
+    const { table, name } = build();
+    if (name === 'teacher_parent_link_status') return [{ student_id: 'pupil', linked: storedLinks.verified }];
     if (table === storedLinks.readError) throw new Error('Synthetic read failure');
     if (table === 'guardian_links' && storedLinks.verified) return [{ guardian_id: 'parent', student_id: 'pupil', verified_at: '2026-12-07' }];
     if (table === 'parent_contacts' && storedLinks.name) return [{ parent_id: 'parent', display_name: storedLinks.name }];
@@ -56,7 +58,7 @@ Object.assign(dom.FakeElement.prototype, {
 
 let root: Root | undefined, client: QueryClient;
 const realFormData = globalThis.FormData;
-afterEach(async () => { if (root) await act(async () => root!.unmount()); root = undefined; client?.clear(); resetDom(); edgeCalls.length = 0; storedInvites.open = false; storedLinks.verified = false; storedLinks.name = ''; storedLinks.readError = ''; globalThis.FormData = realFormData; });
+afterEach(async () => { if (root) await act(async () => root!.unmount()); root = undefined; client?.clear(); resetDom(); edgeCalls.length = 0; storedInvites.open = false; storedLinks.verified = false; storedLinks.name = ''; storedLinks.readError = ''; viewer.role = 'admin'; globalThis.FormData = realFormData; });
 afterAll(removeDom);
 
 const data = {
@@ -166,6 +168,25 @@ describe('one-step parent account beside the pupil (Owner #10775 / #11777)', { t
     storedLinks.readError = 'guardian_links';
     await mount('/admin/classes?class=class', pupilData);
     expect(dom.document.body.textContent).toContain(parentLinkEn.linksLoadError);
+  });
+
+  // QA Q6: the teacher's real People path (old roster table, not ClassOverview) shows the status only.
+  it('a teacher sees the parent status read-only in People, with no parent name, contact or action', async () => {
+    viewer.role = 'teacher'; storedLinks.verified = true; storedLinks.name = 'Khun Synthetic';
+    const teacherData = { ...pupilData, user_roles: [{ user_id: 'teacher', role: 'teacher', org_id: 'org' }] } as unknown as OpsData;
+    globalThis.FormData = FakeFormData as unknown as typeof FormData;
+    resetDom(); const container = dom.document.createElement('div'); dom.document.body.appendChild(container); root = createRoot(container as unknown as HTMLElement);
+    client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+    await act(async () => { root!.render(createElement(QueryClientProvider, { client }, createElement(MemoryRouter, { initialEntries: ['/teach/classes?class=class#accounts'] },
+      createElement(ClassesTab, { data: teacherData, admin: false, run })))); await settle(); });
+    await act(async () => { await settle(); });
+    const row = find(el => el.getAttribute('id') === 'account-pupil')!;
+    expect(row.textContent).toContain(parentLinkEn.teacherLinked);
+    expect(row.textContent).not.toContain('Khun Synthetic');
+    expect(row.textContent).not.toContain('@example.test');
+    expect(row.textContent).not.toContain(parentLinkEn.open);
+    expect(row.textContent).not.toContain(parentLinkEn.openAnother);
+    expect(edgeCalls).toEqual([]);
   });
 
   it('opens the chosen pupil panel from the Families link', async () => {

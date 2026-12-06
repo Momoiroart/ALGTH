@@ -1,4 +1,5 @@
--- Owner #10775 / #11777: admin makes and links a parent in one step (20261206120000). Synthetic rows only; all rolls back.
+-- Owner #10775 / #11777: admin makes and links a parent in one step (20261206120000), with the teacher status read
+-- (20261207050000). Synthetic rows only; all rolls back.
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
@@ -22,6 +23,10 @@ insert into public.user_roles(user_id,org_id,role) values
  (pg_temp.k(9),pg_temp.k(2),'admin'),(pg_temp.k(10),pg_temp.k(1),'student'),(pg_temp.k(11),pg_temp.k(2),'student');
 insert into public.student_profiles(user_id,org_id,username) values
  (pg_temp.k(6),pg_temp.k(1),'link.pupil'),(pg_temp.k(10),pg_temp.k(1),'link.paused'),(pg_temp.k(11),pg_temp.k(2),'link.other');
+insert into public.classes(id,org_id,name,teacher_id) values
+ (pg_temp.k(30),pg_temp.k(1),'Synthetic teacher class',pg_temp.k(4)),(pg_temp.k(31),pg_temp.k(1),'Synthetic other class',pg_temp.k(3));
+insert into public.class_members(org_id,class_id,student_id) values
+ (pg_temp.k(1),pg_temp.k(30),pg_temp.k(6)),(pg_temp.k(1),pg_temp.k(31),pg_temp.k(10));
 
 -- Grants: the browser reads, only the Edge function (service role) writes.
 select ok(not has_function_privilege('authenticated','public.admin_link_parent(uuid,uuid,uuid,uuid,text,text,text,text)','execute'),'browser cannot link a parent');
@@ -93,6 +98,13 @@ reset role;
 select set_config('request.jwt.claim.sub',pg_temp.k(4)::text,true);
 set local role authenticated;
 select is((select count(*) from public.parent_contacts),0::bigint,'teacher reads no contacts');
+select results_eq($$select student_id,linked from public.teacher_parent_link_status(pg_temp.k(30))$$,
+  $$values (pg_temp.k(6),true)$$,'teacher sees only linked status for the own class');
+select is((select count(*) from public.teacher_parent_link_status(pg_temp.k(31))),0::bigint,'teacher sees no other class');
+reset role;
+select set_config('request.jwt.claim.sub',pg_temp.k(3)::text,true);
+set local role authenticated;
+select is((select count(*) from public.teacher_parent_link_status(pg_temp.k(30))),0::bigint,'admin does not use the teacher-only status read');
 reset role;
 select set_config('request.jwt.claim.sub',pg_temp.k(12)::text,true);
 set local role authenticated;
