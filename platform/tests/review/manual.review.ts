@@ -554,6 +554,7 @@ ${futureMeetingSql(second, child.classId, teacherOther, 9)}`);
       test.setTimeout(180_000);
       const n = slotOf(info, locale), copy = locale === 'en' ? parentLinkEn : parentLinkTh;
       const email = `manual.link.${runner}.${randomUUID()}@example.test`;
+      const savedName = `Khun Synthada ${runner}`;
       const child = freshLearner(388 + n);
       cleanups.push(child.remove);
       cleanups.push(() => runLocalSql(`delete from public.parent_link_consents where student_id='${child.id}'; delete from auth.users where email='${email}';`));
@@ -589,6 +590,7 @@ update public.class_members set joined_at = '2000-01-01T00:00:00Z' where class_i
       const form = row.getByRole('form', { name: copy.title(s.explorer) });
       await expect(form).toBeVisible();
       await form.getByLabel(copy.email, { exact: true }).fill(email);
+      await form.getByLabel(copy.name, { exact: true }).fill(savedName);
       await form.getByLabel(copy.consent, { exact: true }).check();
       await form.getByRole('button', { name: copy.submit, exact: true }).click();
       const card = row.locator('.admin-parent-link[data-state="done"]');
@@ -602,7 +604,7 @@ update public.class_members set joined_at = '2000-01-01T00:00:00Z' where class_i
       await page.reload();
       await expect(row.getByRole('button', { name: copy.openAnother, exact: true })).toBeVisible();
       await expect(row.getByRole('button', { name: copy.open, exact: true })).toHaveCount(0);
-      await expect(row).toContainText(locale === 'en' ? 'Parent' : 'ผู้ปกครอง');
+      await expect(row).toContainText(savedName);
       await expect(row.locator('.kit-cp-parent-text .kit-cp-pill')).toHaveText(locale === 'en' ? 'Linked' : 'เชื่อมแล้ว');
       if (process.env.PARENT_LINK_REVIEW_DIR) {
         for (const [width, height] of [[1440, 900], [375, 812]]) {

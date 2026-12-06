@@ -11,14 +11,24 @@ import type { Row } from '../useOps';
 
 type Client = Awaited<ReturnType<typeof getSupabaseClient>>;
 
-/** Every link row for these pupils, in pages of 100 ids (an `in` list stays short in the URL). */
+/** Every link row for these pupils, in pages of 100 ids (an `in` list stays short in the URL). The parent's saved
+ * name is read beside it, so a verified link keeps its label before Operations reloads the parent profile. */
 export async function loadParentLinks(client: Client, org: string, studentIds: readonly string[]): Promise<Row[]> {
   const ids = [...new Set(studentIds)].sort(), rows: Row[] = [];
   for (let at = 0; at < ids.length; at += 100) {
     rows.push(...await readAllRows<Row>(() => client.from('guardian_links').select('guardian_id,student_id,org_id,verified_at')
       .eq('org_id', org).in('student_id', ids.slice(at, at + 100)), uuidKeys('guardian_id', 'student_id', 'org_id')));
   }
-  return rows;
+  const guardians = [...new Set(rows.map(row => String(row.guardian_id ?? '')))].filter(Boolean).sort();
+  const saved = new Map<string, string>();
+  for (let at = 0; at < guardians.length; at += 100) {
+    for (const contact of await readAllRows<Row>(() => client.from('parent_contacts').select('parent_id,display_name')
+      .eq('org_id', org).in('parent_id', guardians.slice(at, at + 100)), uuidKeys('parent_id'))) {
+      const name = String(contact.display_name ?? '').trim();
+      if (name) saved.set(String(contact.parent_id), name);
+    }
+  }
+  return rows.map(row => ({ ...row, display_name: saved.get(String(row.guardian_id)) ?? '' }));
 }
 
 /**

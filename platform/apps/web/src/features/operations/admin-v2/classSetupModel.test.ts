@@ -77,7 +77,7 @@ describe('pupil rows', () => {
     const pupils = setupPupils('c1', rows, [{ guardian_id: 'new', student_id: 'b', verified_at: '2026-12-07' },
       { guardian_id: 'p', student_id: 'a', verified_at: null }]);
     expect(pupils.find(p => p.id === 'b')).toMatchObject({ parents: [], hasVerifiedParent: true });
-    const named = setupPupils('c1', rows, [{ guardian_id: 'new', student_id: 'b', verified_at: '2026-12-07', display_name: 'Khun Synthetic' }]);
+    const named = setupPupils('c1', rows, [{ guardian_id: 'new', student_id: 'b', verified_at: '2026-12-07', parent_contacts: { display_name: 'Khun Synthetic' } }]);
     expect(named.find(p => p.id === 'b')?.parents).toEqual(['Khun Synthetic']);
     expect(pupils.find(p => p.id === 'a')?.hasVerifiedParent).toBeUndefined();
   });
