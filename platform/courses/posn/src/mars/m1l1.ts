@@ -39,7 +39,7 @@ export const m1l1Missions: readonly MarsMission[] = [
     },
   },
   {
-    id: 'zigzag', maxBlocks: 10, starter: ['rover_flag'], palette: ALL, firstTime: [],
+    id: 'zigzag', maxBlocks: 12, starter: ['rover_flag'], palette: ALL, firstTime: [],
     map: { tiles: [[0, 0], [1, 0], [1, 1], [2, 1], [2, 2]], start: [0, 0], facing: 'e', docks: [[3, 2]] },
     copy: {
       en: { title: 'Mission 3 of 4 · Zigzag', goal: 'Left, right, left: plan every turn before you run', coach: 'Point at each tile and say the block it needs, one by one.' },

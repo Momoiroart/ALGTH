@@ -133,7 +133,7 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
       rock.position.copy(at([x, y])).setY(s * .3); rock.scale.set(s, s * .62, s * .9); rock.rotation.set(i, i * 1.7, i * .4);
       rock.castShadow = i < 10; rock.receiveShadow = true; rocks.add(rock);
     }
-    if (dome) { const far = next.docks[0]!; dome.position.copy(at([far[0] + 2.6, far[1] + 1.6])); }
+    if (dome) { const far = next.docks[0]!; dome.position.copy(at([far[0] + 2.6, far[1] + 1.6])); domeGlow.position.copy(dome.position).add(new THREE.Vector3(-.7, 1.2, 1.2)); }
     frame(); reset();
   }
 
@@ -238,7 +238,9 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
       const [roverModel, domeModel] = await Promise.all([load(MODEL('mars-rover')), load(MODEL('mars-dome'))]);
       scene.remove(rover); rover = fit(roverModel, 1.3); scene.add(rover);
       dome = fit(domeModel, 3.4); dome.rotation.y = -.5; scene.add(dome);
-      if (map) { const far = map.docks[0]!; dome.position.copy(at([far[0] + 2.6, far[1] + 1.6])); domeGlow.position.copy(dome.position).add(new THREE.Vector3(-.7, 1.2, 1.2)); }
+      const laid = map as RoverMap | null;
+      if (laid) { const far = laid.docks[0]!; dome.position.copy(at([far[0] + 2.6, far[1] + 1.6])); }
+      domeGlow.position.copy(dome.position).add(new THREE.Vector3(-.7, 1.2, 1.2));
       ready = true; reset(); resize(); loop.probe(); opts.onReady();
     } catch { if (!abort.signal.aborted) opts.onLost(); }
   })();

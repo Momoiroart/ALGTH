@@ -5,13 +5,11 @@
 // as JSON. When every mission has passed, one run with one check per mission is recorded, then complete_lesson (XP once).
 // First-time blocks get the shared intro (cutscene + hands-on tutorial, Owner #11777).
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import * as Blockly from 'blockly/core';
-import * as BlocklyTh from 'blockly/msg/th';
-import * as BlocklyEn from 'blockly/msg/en';
 import { Flag, Lightbulb, RotateCcw } from 'lucide-react';
 import { cue, isCalm } from '@algorithmics/course-sdk';
-import { defineRoverBlocks, flagStacks, runRover, type RoverBlock, type RoverRun } from '@algorithmics/posn/rover';
+import { runRover, type RoverRun } from '@algorithmics/posn/rover';
 import { MARS_M1_VERSION, isMarsSlug, marsLessons, type MarsMission, type MarsSlug } from '@algorithmics/posn/mars';
+import { RoverWorkspace, type RoverWorkspaceHandle } from '@algorithmics/posn/mars-workspace';
 import { FeatureIntro, useIntroLearner } from '../../intro/FeatureIntro';
 import { intros as introMemoryStore } from '../../intro/introMemory';
 import type { Evidence, PlayerModule, PlayerProps } from '../../players';
@@ -21,9 +19,7 @@ import roverStill from './art/rover-hero.webp';
 import './mars.css';
 
 const MarsStage3D = lazy(() => import('./MarsStage3D'));
-const BLOCKLY_MEDIA = '/blockly-media/';
 
-type Program = Blockly.serialization.blocks.State[];
 interface Draft { v: 2; passed: string[]; at: number; programs: Record<string, unknown> }
 const emptyDraft = (): Draft => ({ v: 2, passed: [], at: 0, programs: {} });
 export function readDraft(code: string, missions: readonly MarsMission[]): Draft {
@@ -45,12 +41,6 @@ export function lessonEvidence(draft: Draft, missions: readonly MarsMission[], s
     code: JSON.stringify(draft), attempts, hintsUsed: 0, answerRevealed: false, prediction };
 }
 
-const starterState = (types: readonly RoverBlock[]): Program => {
-  const chain = (rest: readonly RoverBlock[]): Blockly.serialization.blocks.State | undefined =>
-    rest.length ? { type: rest[0]!, ...(rest.length > 1 ? { next: { block: chain(rest.slice(1))! } } : {}) } : undefined;
-  return types.length ? [{ ...chain(types)!, x: 24, y: 24 }] : [];
-};
-
 function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCompleted, initialPrediction, onProgress, onRun, onComplete }: PlayerProps) {
   const lesson = marsLessons[slug as MarsSlug];
   const missions = lesson.missions;
@@ -66,51 +56,23 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const [blocks, setBlocks] = useState(0);
   const [stage3d, setStage3d] = useState<'3d' | '2d'>(() => (isCalm() ? '2d' : '3d'));
   const [hintOpen, setHintOpen] = useState(false);
-  const host = useRef<HTMLDivElement>(null);
-  const workspace = useRef<Blockly.WorkspaceSvg | null>(null);
+  const workspace = useRef<RoverWorkspaceHandle>(null);
   const stageApi = useRef<{ play(run: RoverRun): Promise<void>; reset(): void } | null>(null);
   const [dragged, setDragged] = useState(false);
   const [flagRun, setFlagRun] = useState(false);
 
-  // The Blockly workspace: one per mission (its own palette and starter program).
+  // A new mission: clear the run, Rover back to the start, the mission's coach line.
   useEffect(() => {
-    if (!host.current) return;
-    Blockly.setLocale((locale === 'th' ? BlocklyTh : BlocklyEn) as unknown as Record<string, string>);
-    defineRoverBlocks(locale);
-    const theme = Blockly.Theme.defineTheme('mars-' + locale, {
-      name: 'mars-' + locale, base: Blockly.Themes.Zelos,
-      fontStyle: { family: 'var(--font-display), Nunito, Sarabun, sans-serif', weight: '800', size: 13 },
-      componentStyles: { workspaceBackgroundColour: '#fbf6ef', toolboxBackgroundColour: '#f3e9dd', flyoutBackgroundColour: '#f3e9dd', flyoutOpacity: .97, scrollbarColour: '#d9c6b4' },
-    });
-    const ws = Blockly.inject(host.current, {
-      renderer: 'zelos', theme, media: BLOCKLY_MEDIA, trashcan: false, sounds: false,
-      move: { scrollbars: true, drag: true, wheel: false }, zoom: { controls: false, startScale: window.innerWidth < 720 ? .78 : .92 },
-      toolbox: { kind: 'flyoutToolbox', contents: mission.palette.map(type => ({ kind: 'block', type })) },
-    });
-    workspace.current = ws;
-    const saved = draft.programs[mission.id] as { blocks?: { blocks?: Program } } | undefined;
-    const program = saved?.blocks?.blocks ?? starterState(mission.starter);
-    Blockly.serialization.workspaces.load({ blocks: { languageVersion: 0, blocks: program } }, ws);
-    const count = () => setBlocks(flagStacks(Blockly.serialization.workspaces.save(ws) as never).blocks);
-    count();
-    const listener = (event: Blockly.Events.Abstract) => {
-      if (event.type === Blockly.Events.BLOCK_CREATE && !(event as Blockly.Events.BlockCreate).isUiEvent) setDragged(true);
-      if ([Blockly.Events.BLOCK_CREATE, Blockly.Events.BLOCK_DELETE, Blockly.Events.BLOCK_MOVE, Blockly.Events.BLOCK_CHANGE].includes(event.type as never)) count();
-    };
-    ws.addChangeListener(listener);
-    const observer = new ResizeObserver(() => Blockly.svgResize(ws)); observer.observe(host.current);
     setRun(null); stageApi.current?.reset();
     setLine({ text: mission.copy[locale].coach, mood: 'coach' });
-    return () => { observer.disconnect(); ws.dispose(); workspace.current = null; };
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- a new workspace per mission and language only
-  }, [index, locale]);
+  }, [mission, locale]);
 
   const save = useCallback((next: Draft, runs: number) => { setDraft(next); onProgress({ code: JSON.stringify(next), attempts: runs }); }, [onProgress]);
 
   const go = async () => {
     const ws = workspace.current; if (!ws || playing) return;
-    const program = Blockly.serialization.workspaces.save(ws);
-    const result = runRover(program as never, mission.map, mission.maxBlocks);
+    const program = ws.save();
+    const result = runRover(program, mission.map, mission.maxBlocks);
     const runs = attempts + 1; setAttempts(runs); setFlagRun(true);
     setRun(result); setPlaying(true); setLine(null); cue('tap');
     await stageApi.current?.play(result);
@@ -151,7 +113,7 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const words = (key: IntroKey, part: 'title' | 'caption' | 'say') => ({ en: marsCopy.en.intro[key][part], th: marsCopy.th.intro[key][part] });
   const introFor = (id: string) => {
     const spec = introSpec[id]; if (!spec) return null;
-    return { title: words(spec.key, 'title'), shots: [{ art: roverStill, caption: words(spec.key, 'caption') }], target: spec.target, say: words(spec.key, 'say'), done: spec.done };
+    return { title: words(spec.key, 'title'), shots: [{ art: roverStill, fit: 'contain' as const, caption: words(spec.key, 'caption') }], target: spec.target, say: words(spec.key, 'say'), done: spec.done };
   };
   const [introAt, setIntroAt] = useState(0);
   useEffect(() => setIntroAt(0), [index]);
@@ -172,7 +134,8 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     <div className="mars-play">
       <section className="mars-code" aria-label={t.program}>
         <header><h2>{t.program}</h2><span className="mars-chip" data-over={blocks > mission.maxBlocks || undefined}>{t.blocksUsed(blocks, mission.maxBlocks)}</span></header>
-        <div ref={host} className="mars-blockly"/>
+        <RoverWorkspace key={mission.id} ref={workspace} locale={locale} palette={mission.palette} starter={mission.starter}
+          program={(draft.programs[mission.id] as never) ?? null} onCount={setBlocks} onDrag={() => setDragged(true)}/>
       </section>
       <section className="mars-stage" aria-label={t.stage}>
         {stage3d === '3d'

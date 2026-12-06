@@ -51,9 +51,11 @@ describe('Mars M1L1 missions', () => {
     const m = mission('straight');
     expect(runRover(program([F, F, F, F, D]), m.map).miss).toBe('no-flag');
     expect(runRover(program([G, F, F, D]), m.map).miss).toBe('dropped-early');
-    expect(runRover(program([G, F, F, F, F]), m.map).miss).toBe('not-at-dock');
+    expect(runRover(program([G, F, F, F]), m.map).miss).toBe('not-at-dock');
+    expect(runRover(program([G, F, F, F, F]), m.map).miss).toBe('no-drop');
     expect(runRover(program([G, F, F, F, F, F, D]), m.map).miss).toBe('off-path');
-    expect(runRover(program([G, F, F, F, F, F, F, D].filter((_, i) => i !== 5)), m.map, 6).miss).toBe('too-many');
+    // A right route with two wasted turns: 8 blocks against a limit of 6.
+    expect(runRover(program([G, L, R, F, F, F, F, D]), m.map, 6).miss).toBe('too-many');
   });
 
   it('runs only the flag stack: a loose block never moves the Rover', () => {
