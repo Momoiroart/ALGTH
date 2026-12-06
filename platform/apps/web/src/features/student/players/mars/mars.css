@@ -1,0 +1,66 @@
+/* Mars lesson player (CP0 mock, design note §1). A Basecamp palette: rust #9D4028 / ice #C9E7F0 on warm paper. */
+.mars-player {
+  --mars-rust: #9d4028; --mars-rust-deep: #7c2f1c; --mars-rust-soft: #f4dccf; --mars-ice: #c9e7f0; --mars-paper: #fbf6ef;
+  --mars-surface: #fffaf3; --mars-line: #e6d6c6; --mars-ink: #2a1a16; --mars-muted: #6e5248;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 12px; min-height: min(820px, calc(100dvh - 150px));
+  color: var(--mars-ink);
+}
+.mars-player .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mars-steps { display: flex; gap: 8px; justify-content: flex-end; margin: 0; padding: 0; list-style: none; }
+.mars-steps button { display: block; width: 34px; height: 10px; padding: 0; border: 0; border-radius: 6px; background: var(--mars-line); cursor: pointer; }
+.mars-steps button { min-height: 24px; background-clip: content-box; padding: 7px 0; }
+.mars-steps [data-state=done] button { background-color: var(--mars-rust); }
+.mars-steps [data-state=now] button { background-color: var(--mars-rust); box-shadow: inset 0 0 0 7px var(--mars-surface), 0 0 0 0 transparent; outline: 3px solid var(--mars-rust-soft); outline-offset: -4px; }
+.mars-steps [data-state=ahead] button { cursor: default; }
+.mars-steps [data-build] button { width: 22px; border-radius: 50%; }
+.mars-steps button:focus-visible { outline: 3px solid var(--mars-rust); outline-offset: 2px; }
+
+.mars-play { display: grid; grid-template-columns: minmax(380px, 36%) 1fr; gap: 16px; min-height: 0; }
+.mars-code { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 420px; background: var(--mars-surface); border: 1px solid var(--mars-line); border-radius: 20px; overflow: hidden; }
+.mars-code header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 16px; border-bottom: 1px solid var(--mars-line); }
+.mars-code h2 { margin: 0; font: 800 17px/1.3 var(--font-display); }
+.mars-chip { padding: 4px 10px; border-radius: 999px; background: var(--mars-paper); color: var(--mars-muted); font: 700 13px/1.3 var(--font-display); }
+.mars-chip[data-over] { background: var(--mars-rust-soft); color: var(--mars-rust-deep); }
+.mars-blockly { min-height: 0; height: 100%; }
+.mars-blockly .blocklyText { font-family: var(--font-display), Nunito, Sarabun, sans-serif !important; font-weight: 800 !important; }
+
+.mars-stage { position: relative; min-height: 420px; border-radius: 20px; overflow: hidden; background: #d98a62; box-shadow: 0 10px 30px -18px rgb(90 30 10 / .6); }
+.mars-3d, .mars-3d canvas, .mars-board { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.mars-board { display: grid; place-items: center; padding: 96px 24px 72px; background: linear-gradient(180deg, #e7a57a, #c46a46); }
+.mars-board svg { width: 100%; height: 100%; }
+.mars-tag { position: absolute; left: 0; top: 0; padding: 4px 10px; border-radius: 999px; background: var(--mars-surface); font: 800 13px/1.3 var(--font-display); white-space: nowrap; pointer-events: none; }
+.mars-tag[data-kind=dock] { background: var(--mars-ice); color: #12394a; }
+.mars-mission { position: absolute; left: 16px; top: 16px; display: flex; gap: 12px; align-items: center; max-width: min(540px, calc(100% - 32px)); padding: 10px 16px 10px 10px; border-radius: 18px; background: color-mix(in srgb, var(--mars-surface) 94%, transparent); box-shadow: 0 6px 18px -10px rgb(60 20 10 / .5); }
+.mars-cadet { flex: none; width: 52px; height: 52px; border-radius: 50%; background: #f6e3c8 url('./art/cadet.svg') center / 100% no-repeat; }
+.mars-who { margin: 0; color: var(--mars-rust); font: 700 13px/1.3 var(--font-display); }
+.mars-mission h2 { margin: 0; font: 800 18px/1.35 var(--font-display); }
+.mars-goal { margin: 2px 0 0; color: var(--mars-muted); font-size: 15px; }
+.mars-line, .mars-hint { position: absolute; left: 16px; bottom: 16px; max-width: min(460px, calc(100% - 32px)); margin: 0; padding: 10px 14px 10px 36px; border-radius: 14px; background: #2a1a16; color: #fff; font: 700 15px/1.45 var(--font-display); }
+.mars-line::before { content: ''; position: absolute; left: 14px; top: 50%; width: 12px; height: 12px; margin-top: -6px; border-radius: 50%; background: #ffbf00; box-shadow: 0 0 0 4px rgb(255 191 0 / .35); }
+.mars-line[data-mood=right]::before { background: #9fe3f7; box-shadow: 0 0 0 4px rgb(159 227 247 / .35); }
+.mars-line[data-mood=look]::before { background: #ff8a5c; box-shadow: 0 0 0 4px rgb(255 138 92 / .35); }
+.mars-hint { bottom: auto; top: 112px; background: var(--mars-surface); color: var(--mars-ink); padding-left: 14px; }
+
+.mars-dock { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px; }
+.mars-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 52px; padding: 0 20px; border-radius: 14px; font: 800 16px var(--font-display); cursor: pointer; }
+.mars-btn.ghost { background: var(--mars-surface); color: var(--mars-rust); border: 1.5px solid var(--mars-line); }
+.mars-run { min-width: 220px; border: 0; background: var(--mars-rust); color: #fff; font-size: 18px; box-shadow: 0 6px 0 var(--mars-rust-deep); }
+.mars-run:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--mars-rust-deep); }
+.mars-next { border: 2px solid var(--mars-rust); background: var(--mars-rust-soft); color: var(--mars-rust-deep); }
+.mars-btn:disabled { opacity: .55; cursor: default; }
+.mars-btn:focus-visible { outline: 3px solid var(--mars-rust); outline-offset: 3px; }
+.mars-saved { margin: 0 auto 0 0; color: var(--mars-rust-deep); font: 800 15px var(--font-display); }
+
+@media (max-width: 720px) {
+  .mars-play { grid-template-columns: 1fr; grid-template-rows: minmax(300px, 46dvh) minmax(380px, 1fr); }
+  .mars-stage { order: -1; min-height: 300px; }
+  .mars-code { min-height: 380px; }
+  .mars-mission { left: 8px; top: 8px; right: 8px; max-width: none; gap: 8px; padding: 8px 12px 8px 8px; }
+  .mars-cadet { width: 38px; height: 38px; }
+  .mars-mission h2 { font-size: 15px; } .mars-goal { display: none; }
+  .mars-line { left: 8px; bottom: 8px; font-size: 14px; }
+  .mars-dock { gap: 8px; }
+  .mars-btn.ghost { width: 52px; padding: 0; } .mars-btn.ghost span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .mars-run { flex: 1; min-width: 0; }
+}
+@media (prefers-reduced-motion: reduce) { .mars-run:active { transform: none; } }

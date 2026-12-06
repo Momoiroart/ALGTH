@@ -70,4 +70,6 @@ export const players: Readonly<Record<string, () => Promise<PlayerModule>>> = {
   robotics: () => import('./players/robotics').then(module => module.player),
   // Coding Knight (Owner 20 Nov 11:24): a grid of tiles, Pong moves one tile per tap and lights the lanterns.
   grid: () => import('./players/grid').then(module => module.player),
+  // Mars Academy (Owner #10114/#10118, #11811): the Rover game on the shared block engine, the Mars stage in 3D.
+  mars: () => import('./players/mars/MarsPlayer').then(module => module.player),
 };

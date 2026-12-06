@@ -1,0 +1,53 @@
+// The Mars stage in 3D (lazy chunk: three.js loads only here). HTML tags for the Rover and the dock follow the camera
+// after every drawn frame. Any load failure, lost context or slow device hands the stage to MarsBoard (onLost).
+import { useEffect, useLayoutEffect, useRef, type MutableRefObject } from 'react';
+import { isCalm } from '@algorithmics/course-sdk';
+import type { RoverRun } from '@algorithmics/posn/rover';
+import type { MarsMission } from '@algorithmics/posn/mars';
+import { mountMarsScene, type MarsSceneView } from './marsScene';
+import { marsCopy } from './copy';
+
+export interface StageProps {
+  mission: MarsMission; run: RoverRun | null; locale: 'en' | 'th';
+  api: MutableRefObject<{ play(run: RoverRun): Promise<void>; reset(): void } | null>;
+  onLost?: () => void;
+}
+
+export default function MarsStage3D({ mission, run, locale, api, onLost }: StageProps) {
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const view = useRef<MarsSceneView | null>(null);
+  const roverTag = useRef<HTMLSpanElement>(null), dockTag = useRef<HTMLSpanElement>(null);
+  const t = marsCopy[locale];
+
+  useLayoutEffect(() => {
+    if (!canvas.current) return;
+    const placeTags = () => {
+      const v = view.current; if (!v) return;
+      for (const [el, what] of [[roverTag.current, 'rover'], [dockTag.current, 'dock']] as const) {
+        const p = v.project(what); if (!el) continue;
+        el.hidden = !p; if (p) el.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -100%)`;
+      }
+      // Keep the dock tag clear of the Rover tag (labels never overlap).
+      const a = dockTag.current?.getBoundingClientRect(), b = roverTag.current?.getBoundingClientRect();
+      if (a && b && dockTag.current && a.right + 8 > b.left && b.right > a.left && Math.abs(a.top - b.top) < a.height + 6) {
+        dockTag.current.style.transform += ` translateX(${-(a.right + 10 - b.left)}px)`;
+      }
+    };
+    try {
+      view.current = mountMarsScene(canvas.current, { calm: isCalm(), onReady: placeTags, onFrame: placeTags, onLost: () => onLost?.() });
+    } catch { onLost?.(); return; }
+    view.current.setMap(mission.map);
+    api.current = { play: async r => { await view.current?.play(r.steps, r.passed); }, reset: () => view.current?.reset() };
+    return () => { api.current = null; view.current?.dispose(); view.current = null; };
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- one scene per mount
+  }, []);
+  useEffect(() => { view.current?.setMap(mission.map); }, [mission]);
+  useEffect(() => { if (!run) view.current?.reset(); }, [run]);
+
+  return <div className="mars-3d">
+    <canvas ref={canvas} aria-hidden="true"/>
+    <span ref={roverTag} className="mars-tag" data-kind="rover">{t.rover}</span>
+    <span ref={dockTag} className="mars-tag" data-kind="dock">{t.dock}</span>
+    <p className="sr-only" aria-live="polite">{run ? t.where(run) : t.startAt}</p>
+  </div>;
+}
