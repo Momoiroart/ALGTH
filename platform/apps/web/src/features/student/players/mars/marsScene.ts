@@ -34,7 +34,7 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog(0xe39a6e, 16, 40);
+  scene.fog = new THREE.Fog(0xe39a6e, 13, 34);
   const camera = new THREE.PerspectiveCamera(34, 1, .1, 120);
   const disposables: { dispose(): void }[] = [];
   const track = <T extends { dispose(): void }>(thing: T) => { disposables.push(thing); return thing; };
@@ -64,7 +64,7 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
   groundGeo.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3)); groundGeo.computeVertexNormals();
   const ground = new THREE.Mesh(groundGeo, track(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }))); ground.receiveShadow = true; scene.add(ground);
   const mesaMats = [paint('#a84f35'), paint('#8a3a2b'), paint('#c0633f')].map(track);
-  for (const [x, z, r, h, m] of [[-16, -22, 5, 2.6, 0], [-6, -26, 7, 3.4, 1], [6, -24, 4, 2.2, 2], [15, -21, 6, 3, 1], [24, -14, 4, 2.4, 0], [-22, -12, 4, 2, 2]] as const) {
+  for (const [x, z, r, h, m] of [[-10, -13, 3.2, 2.4, 0], [-4, -15, 4.2, 3.2, 1], [3, -14, 2.6, 2.0, 2], [9, -12, 3.6, 2.8, 1], [15, -9, 2.6, 2.2, 0], [-15, -8, 2.4, 1.8, 2]] as const) {
     const mesa = new THREE.Mesh(track(new THREE.CylinderGeometry(r * .82, r, h, 7, 1)), mesaMats[m]);
     mesa.position.set(x, h / 2 - .2, z); mesa.rotation.y = x; mesa.scale.z = .55; scene.add(mesa);
   }
@@ -209,8 +209,11 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
     const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
     const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) + 2.2;
     const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
-    const dist = span * (aspect < 1 ? 1.55 : 1.25) + 2;
-    camera.position.set(cx - dist * .38, dist * .62, cz + dist * .86); camera.lookAt(cx + .3, .3, cz - .2);
+    // Low three-quarter view (Director #11954): the horizon, mesas and dust stay above the tiles, and every tile
+    // stays in frame. Phones need more distance and a little more height because the stage is short and wide.
+    const dist = span * (aspect < 1 ? 2.15 : 1.55) + 2;
+    const height = aspect < 1 ? .5 : .36;
+    camera.position.set(cx - dist * .4, dist * height, cz + dist * .9); camera.lookAt(cx + .2, .6, cz - dist * .28);
   }
   function resize() { frame(); request(); }
 

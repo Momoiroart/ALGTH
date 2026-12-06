@@ -46,6 +46,8 @@ export const RoverWorkspace = forwardRef<RoverWorkspaceHandle, RoverWorkspacePro
     const ws = Blockly.inject(host.current, {
       renderer: 'zelos', theme, media: BLOCKLY_MEDIA, trashcan: false, sounds: false,
       move: { scrollbars: true, drag: true, wheel: false }, zoom: { controls: false, startScale: window.innerWidth < 720 ? .78 : .92 },
+      // The flyout scrollbar sits over the palette blocks (Director #11954); the palette fits without it.
+      flyout: { scrollbars: false },
       toolbox: { kind: 'flyoutToolbox', contents: palette.map(type => ({ kind: 'block', type })) },
     });
     workspace.current = ws;

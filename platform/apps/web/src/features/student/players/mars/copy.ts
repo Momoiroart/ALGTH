@@ -10,6 +10,7 @@ export const marsCopy = {
     lessonDone: 'Lesson complete. XP saved.', saveFailed: 'Could not save. Check your connection and run again.',
     startAt: 'The Rover waits on the start tile.',
     where: (run: RoverRun) => `The Rover stopped at tile x ${run.end[0]}, y ${run.end[1]}${run.passed ? ', on the dock. Mission done.' : '.'}`,
+    at: (n: number, of: number) => `Rover at tile ${n} of ${of}`, atDock: 'Rover at the dock',
     intro: {
       drag: { title: 'Drag a block', caption: 'Cadet Mina: blocks are the Rover\'s orders. Drag one into the program.', say: 'Drag "drive forward 1" under "when clicked".' },
       flag: { title: 'The green flag', caption: 'Press Run and the program starts at the green flag, top to bottom.', say: 'Press Run program to send the Rover.' },
@@ -26,6 +27,7 @@ export const marsCopy = {
     lessonDone: 'จบบทเรียนแล้ว บันทึก XP แล้ว', saveFailed: 'บันทึกไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วกดเริ่มอีกครั้ง',
     startAt: 'Rover รออยู่ที่ช่องเริ่มต้น',
     where: (run: RoverRun) => `Rover หยุดที่ช่อง x ${run.end[0]}, y ${run.end[1]}${run.passed ? ' บนแท่นชาร์จ ภารกิจสำเร็จ' : ''}`,
+    at: (n: number, of: number) => `Rover อยู่ที่ช่อง ${n} จาก ${of}`, atDock: 'Rover อยู่ที่แท่นชาร์จ',
     intro: {
       drag: { title: 'ลากบล็อก', caption: 'นักบินมีนา: บล็อกคือคำสั่งของ Rover ลากมาต่อเป็นโปรแกรม', say: 'ลาก “เดินหน้า 1 ช่อง” มาต่อใต้ “เมื่อคลิก”' },
       flag: { title: 'ธงเขียว', caption: 'กดเริ่ม แล้วโปรแกรมจะทำงานจากธงเขียว เรียงจากบนลงล่าง', say: 'กด เริ่มโปรแกรม เพื่อส่ง Rover ออกไป' },

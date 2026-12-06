@@ -48,6 +48,7 @@ export default function MarsStage3D({ mission, run, locale, api, onLost }: Stage
     <canvas ref={canvas} aria-hidden="true"/>
     <span ref={roverTag} className="mars-tag" data-kind="rover">{t.rover}</span>
     <span ref={dockTag} className="mars-tag" data-kind="dock">{t.dock}</span>
+    <p className="mars-where">{run?.passed ? t.atDock : t.at(Math.max(1, (run?.steps.filter(s => s.did === 'forward').length ?? 0) + 1), mission.map.tiles.length)}</p>
     <p className="sr-only" aria-live="polite">{run ? t.where(run) : t.startAt}</p>
   </div>;
 }
