@@ -56,6 +56,16 @@ export function useClassOpenInvites(classId: string | undefined, studentIds: rea
     queryFn: async () => loadOpenInvites(await getSupabaseClient(), org!, ids, new Date()) });
 }
 
+export function useTeacherParentStatus(classId: string | undefined, active: boolean) {
+  const auth = useAuth();
+  return useQuery({ queryKey: ['teacher-parent-status', auth.session?.user.id, auth.profile?.org_id, classId],
+    enabled: active && !!classId && !!auth.profile?.org_id && auth.roles.includes('teacher'), retry: false,
+    queryFn: async () => {
+      const client = await getSupabaseClient();
+      return readAllRows<Row>(() => client.rpc('teacher_parent_link_status', { p_class: classId }), uuidKeys('student_id'));
+    } });
+}
+
 export const classParentLinksKey = (actor: string | undefined, org: string | undefined, classId: string | undefined, ids: readonly string[]) =>
   ['class-parent-links', actor, org, classId, [...new Set(ids)].sort().join(',')] as const;
 

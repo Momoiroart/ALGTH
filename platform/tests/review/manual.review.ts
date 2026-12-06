@@ -560,42 +560,57 @@ ${futureMeetingSql(second, child.classId, teacherOther, 9)}`);
       cleanups.push(() => runLocalSql(`delete from public.parent_link_consents where student_id='${child.id}'; delete from auth.users where email='${email}';`));
       runLocalSql(`${renameLearnerSql(child, s)}
 update public.class_members set joined_at = '2000-01-01T00:00:00Z' where class_id='${child.classId}' and student_id='${child.id}';`);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator.clipboard, 'writeText', { value: async (value: string) => sessionStorage.setItem('test-parent-copy', value) });
+        window.print = () => {
+          sessionStorage.setItem('test-parent-print', String(!!document.querySelector('.admin-parent-link[data-print]')));
+          window.dispatchEvent(new Event('afterprint'));
+        };
+      });
+      const size = page.viewportSize()!;
+      const evidence = async (label: string, focus: Locator) => {
+        if (!process.env.PARENT_LINK_REVIEW_DIR) return;
+        await focus.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        await page.screenshot({ path: `${process.env.PARENT_LINK_REVIEW_DIR}/${label}-${locale}-${size.width}x${size.height}.png`, animations: 'disabled', mask: [page.locator('.admin-parent-link code')] });
+      };
       await signIn(page, locale, demoAdmin);
       await page.goto('/admin/families');
       const cta = page.locator(`.admin-families [data-kind="no_parent"] a[href$="link-parent=${child.id}"]`);
       await expect(cta).toHaveCount(1);
-      if (process.env.PARENT_LINK_REVIEW_DIR) {
-        for (const [width, height] of [[1440, 900], [375, 812]]) {
-          await page.setViewportSize({ width, height });
-          await cta.evaluate((el, width) => {
-            const band = el.closest('.school-today-band') ?? el;
-            band.scrollIntoView({ block: width < 700 ? 'center' : 'start', behavior: 'instant' });
-            if (width >= 700) window.scrollBy({ top: -12, behavior: 'instant' });
-          }, width);
-          await expect(cta).toBeInViewport({ ratio: 1 });
-          if (width === 375) {
-            const nav = page.locator('.admin-v2-navigation');
-            await expect(nav).toBeVisible();
-            const [button, bar] = await Promise.all([cta.boundingBox(), nav.boundingBox()]);
-            expect(button!.y + button!.height).toBeLessThanOrEqual(bar!.y);
-          }
-          await cta.click({ trial: true });
-          await page.screenshot({ path: `${process.env.PARENT_LINK_REVIEW_DIR}/families-${locale}-${width}x${height}.png`, animations: 'disabled' });
-        }
-        const viewport = info.project.use.viewport;
-        if (viewport) await page.setViewportSize(viewport);
-      }
+      await evidence('families-action', cta);
+      await cta.click({ trial: true });
       await cta.click();
       const row = page.locator(`#pupil-${child.id}`);
       const form = row.getByRole('form', { name: copy.title(s.explorer) });
       await expect(form).toBeVisible();
       await form.getByLabel(copy.email, { exact: true }).fill(email);
       await form.getByLabel(copy.name, { exact: true }).fill(savedName);
+      const submit = form.getByRole('button', { name: copy.submit, exact: true });
+      await evidence('form', form.getByLabel(copy.email, { exact: true }));
+      await submit.click({ trial: true });
+      await submit.click();
+      await expect(form.getByLabel(copy.consent, { exact: true })).toBeFocused();
+      await evidence('consent', submit);
       await form.getByLabel(copy.consent, { exact: true }).check();
-      await form.getByRole('button', { name: copy.submit, exact: true }).click();
+      await submit.click();
       const card = row.locator('.admin-parent-link[data-state="done"]');
       await expect(card.getByRole('heading')).toHaveText(copy.doneNew(s.explorer));
       const password = await card.locator('code').innerText();
+      const cardEmail = card.getByText(email, { exact: true });
+      await expect(cardEmail).toBeVisible();
+      expect(await cardEmail.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      await evidence('card', cardEmail);
+      await card.getByRole('button', { name: copy.copy, exact: true }).click();
+      await expect(card.getByRole('status')).toHaveText(copy.copied);
+      expect(await page.evaluate(({ email, password }) => {
+        const value = sessionStorage.getItem('test-parent-copy') ?? '';
+        sessionStorage.removeItem('test-parent-copy');
+        return value.includes(email) && value.includes(password) && value.includes('/login');
+      }, { email, password })).toBe(true);
+      await card.getByRole('button', { name: copy.print, exact: true }).click();
+      expect(await page.evaluate(() => sessionStorage.getItem('test-parent-print'))).toBe('true');
+      await expect(card).not.toHaveAttribute('data-print', '');
       await expect(row.getByRole('button', { name: copy.open, exact: true })).toHaveCount(0);
       await expect(row.getByRole('button', { name: copy.openAnother, exact: true })).toBeVisible();
       await card.getByRole('button', { name: copy.clear, exact: true }).click();
@@ -605,16 +620,19 @@ update public.class_members set joined_at = '2000-01-01T00:00:00Z' where class_i
       await expect(row.getByRole('button', { name: copy.openAnother, exact: true })).toBeVisible();
       await expect(row.getByRole('button', { name: copy.open, exact: true })).toHaveCount(0);
       await expect(row).toContainText(savedName);
+      await evidence('linked-row', row);
+      await page.goto('/admin/families');
+      const parentRow = page.locator('.admin-families-list li').filter({ hasText: savedName });
+      await parentRow.locator('button[aria-expanded]').click();
+      const familyRecord = page.locator('.admin-family-record');
+      const contact = familyRecord.locator('.admin-family-contact');
+      await expect(contact.getByText(savedName, { exact: true })).toBeVisible();
+      await expect(familyRecord.locator('[aria-busy="true"]')).toHaveCount(0);
+      await evidence('families-record', contact);
+      await page.goto(`/admin/classes?class=${child.classId}#accounts`);
+      await expect(row.getByRole('button', { name: copy.openAnother, exact: true })).toBeVisible();
       await expect(row.locator('.kit-cp-parent-text .kit-cp-pill')).toHaveText(locale === 'en' ? 'Linked' : 'เชื่อมแล้ว');
-      if (process.env.PARENT_LINK_REVIEW_DIR) {
-        for (const [width, height] of [[1440, 900], [375, 812]]) {
-          await page.setViewportSize({ width, height });
-          await row.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
-          await page.screenshot({ path: `${process.env.PARENT_LINK_REVIEW_DIR}/linked-label-${locale}-${width}x${height}.png`, animations: 'disabled' });
-        }
-        const restored = info.project.use.viewport;
-        if (restored) await page.setViewportSize(restored);
-      }
+      await evidence('linked-reloaded', row);
       await signOut(page);
       await signIn(page, locale, email, true, password);
       await expect(page).toHaveURL(/\/family$/);
@@ -622,6 +640,32 @@ update public.class_members set joined_at = '2000-01-01T00:00:00Z' where class_i
       await expect(hero.locator('h2')).toHaveText(s.explorer);
       await expect(page.locator('.family-accept, .family-invite')).toHaveCount(0);
       await shot(page, info, locale, 'parent-link-child', { focus: hero, block: 'center' });
+      await signOut(page);
+      await signIn(page, locale, 'demo.teacher.other@example.test');
+      await page.goto(`/teach/classes?class=${child.classId}#accounts`);
+      const teacherRow = page.locator(`#account-${child.id}`);
+      await expect(teacherRow.locator('[data-parent-status]')).toHaveText(copy.teacherLinked);
+      await expect(teacherRow.getByRole('button', { name: copy.openAnother, exact: true })).toHaveCount(0);
+      await expect(teacherRow).not.toContainText(savedName);
+      await expect(teacherRow).not.toContainText(email);
+      await evidence('teacher-people', teacherRow);
+      await signOut(page);
+      await signIn(page, locale, demoAdmin);
+      const otherChild = freshLearner(418 + n);
+      cleanups.push(otherChild.remove);
+      await page.goto(`/admin/classes?class=${otherChild.classId}&link-parent=${otherChild.id}#accounts`);
+      const otherRow = page.locator(`#pupil-${otherChild.id}`);
+      const reuse = otherRow.locator('form.admin-parent-link');
+      await reuse.getByLabel(copy.email, { exact: true }).fill(email);
+      await reuse.getByLabel(copy.consent, { exact: true }).check();
+      await reuse.getByRole('button', { name: copy.submit, exact: true }).click();
+      const reused = otherRow.locator('.admin-parent-link[data-state="done"]');
+      await expect(reused.getByText(/same password|รหัสผ่านเดิม/)).toBeVisible();
+      await expect(reused.locator('code')).toHaveCount(0);
+      await evidence('reuse', reused);
+      await signOut(page);
+      await signIn(page, locale, email, true, password);
+      await expect(page).toHaveURL(/\/family$/);
     });
 
   test(`${locale} · a class on learn.algonova.id: the pupil's home and the family page (student-learns-elsewhere, parent-learns-elsewhere)`, async ({ page }, info) => {

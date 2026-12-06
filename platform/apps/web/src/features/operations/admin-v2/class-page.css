@@ -213,6 +213,7 @@
 .admin-parent-link-ok { display: inline-grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--color-success, #1f7a4d); color: #fff; }
 .admin-parent-link[data-state=done] > h4 { margin: 0 0 4px; }
 .admin-parent-link[data-state=done] > p { margin: 0 0 12px; }
+.admin-parent-link[data-state=done] article > span { min-inline-size: 0; overflow-wrap: anywhere; white-space: normal; }
 .admin-parent-link[data-state=done] code { font-size: 1.25rem; letter-spacing: .08em; }
 .admin-family-contact { display: grid; gap: 8px; margin-top: 12px; }
 .admin-family-contact > h4 { margin: 0; }

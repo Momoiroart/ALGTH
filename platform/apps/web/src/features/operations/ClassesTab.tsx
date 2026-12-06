@@ -44,7 +44,7 @@ import { LessonAccessList, MeetingsList, slotText, usualSlot } from './admin-v2/
 import { CourseChip } from './admin-v2/ClassRowParts';
 import { ClassWizard } from './admin-v2/ClassWizard';
 import { ClassSetupBand, useClassSetup, type SetupTarget } from './admin-v2/ClassSetupBand';
-import { classParentLinksKey, useClassParentLinks } from './admin-v2/useClassParentLinks';
+import { classParentLinksKey, useClassParentLinks, useTeacherParentStatus } from './admin-v2/useClassParentLinks';
 import { ClassOverview, type AddWay, type ClassEditor } from './admin-v2/ClassOverview';
 import { classRegisterEn } from '../../i18n/class-register.en';
 import { classRegisterTh } from '../../i18n/class-register.th';
@@ -401,6 +401,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   // T1 P4·C: the class page's setup band (Lessons, Pupils, Parents, Class details) with one Next, for a live class.
   const classPupilIds = data.class_members.filter(m => m.class_id === selected?.id).map(m => String(m.student_id));
   const parentLinkRows = useClassParentLinks(selected?.id, classPupilIds, admin && !!selected && !browsing);
+  const teacherParents = useTeacherParentStatus(selected?.id, !admin && !browsing && !declined);
   const parentTarget = params.get('link-parent');
   const targetEligible = !!parentTarget && classPupilIds.includes(parentTarget) && data.student_profiles.some(p => p.user_id === parentTarget)
     && data.profiles.some(p => p.id === parentTarget && p.status === 'active');
@@ -700,6 +701,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
                 {group && (v2 ? <details className="admin-row-menu"><summary>{pc.manage}<span className="school-today-sr-only">: {name(m.student_id)}</span></summary>{group}</details> : group)}
                 {askView(m.student_id)}
                 {!setupState && admin && linkedParent && <small>{pc.overview.linked}</small>}
+                {!admin && teacherParents.data?.some(row => row.student_id === m.student_id) && <small data-parent-status>{teacherParents.data.some(row => row.student_id === m.student_id && row.linked === true) ? plCopy.teacherLinked : plCopy.teacherUnlinked}</small>}
                 {!setupState && parentPanel(m.student_id)}
               </th>
               <td>{noLogin ? copy.noLogin : frozen ? copy.frozen : s?.must_change_password ? copy.firstPassword : copy.activated}</td>

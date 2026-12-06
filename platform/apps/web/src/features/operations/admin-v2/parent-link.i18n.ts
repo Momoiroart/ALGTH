@@ -42,6 +42,8 @@ export const parentLinkEn = {
   linkedPending: 'Parent linked',
   linksLoadError: 'Could not load parent links. Try again to check the current status.',
   teacherNote: 'An admin links parents. Ask an admin if this pupil needs one.',
+  teacherLinked: 'Parent linked',
+  teacherUnlinked: 'No verified parent link',
   noParentHint: 'Make the parent’s account here: they can sign in straight away.',
 };
 export const parentLinkTh: typeof parentLinkEn = {
@@ -87,5 +89,7 @@ export const parentLinkTh: typeof parentLinkEn = {
   linkedPending: 'เชื่อมผู้ปกครองแล้ว',
   linksLoadError: 'โหลดข้อมูลการเชื่อมผู้ปกครองไม่ได้ ลองอีกครั้งเพื่อตรวจสอบสถานะล่าสุด',
   teacherNote: 'ผู้ดูแลเป็นคนเชื่อมผู้ปกครอง ถ้านักเรียนคนนี้ต้องมีผู้ปกครอง แจ้งผู้ดูแล',
+  teacherLinked: 'เชื่อมผู้ปกครองแล้ว',
+  teacherUnlinked: 'ยังไม่มีผู้ปกครองที่ยืนยันแล้ว',
   noParentHint: 'สร้างบัญชีผู้ปกครองที่นี่ ผู้ปกครองเข้าสู่ระบบได้ทันที',
 };
