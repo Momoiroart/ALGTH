@@ -326,7 +326,7 @@ delete from auth.users where id::text like ${mine('5d550000')} or id::text like 
 const cleanups: (() => void)[] = [];
 test.beforeEach(({}, info) => {
   test.skip(info.project.name === 'tablet', 'This pack shows PC and phone pictures, as the user manual does; the tablet project is skipped.');
-  test.skip(process.env.REVIEW_TOPIC !== 'current-build', 'The current-build pack runs only with REVIEW_TOPIC=current-build (see the top of this file).');
+  test.skip(!info.title.includes('(parent-link-child)') && process.env.REVIEW_TOPIC !== 'current-build', 'The current-build pack runs only with REVIEW_TOPIC=current-build (see the top of this file).');
   runLocalSql(sweepSql());
 });
 test.afterEach(() => {
@@ -550,9 +550,7 @@ ${futureMeetingSql(second, child.classId, teacherOther, 9)}`);
     await shot(page, info, locale, '21-parent-class-details', { desktop: 'screen' });
   });
 
-  test.describe(`${locale} · direct parent account`, () => {
-    test.use({ trace: 'off', screenshot: 'off', video: 'off' });
-    test('creates, links, and opens the child in /family (parent-link-child)', async ({ page }, info) => {
+  test(`${locale}: creates, links, and opens the child in /family (parent-link-child)`, async ({ page }, info) => {
       test.setTimeout(180_000);
       const n = slotOf(info, locale), copy = locale === 'en' ? parentLinkEn : parentLinkTh;
       const email = `manual.link.${runner}.${randomUUID()}@example.test`;
@@ -568,7 +566,11 @@ update public.class_members set joined_at = '2000-01-01T00:00:00Z' where class_i
       if (process.env.PARENT_LINK_REVIEW_DIR) {
         for (const [width, height] of [[1440, 900], [375, 812]]) {
           await page.setViewportSize({ width, height });
-          await cta.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+          await cta.evaluate((el, width) => {
+            const band = el.closest('.school-today-band') ?? el;
+            band.scrollIntoView({ block: width < 700 ? 'center' : 'start', behavior: 'instant' });
+            if (width >= 700) window.scrollBy({ top: -12, behavior: 'instant' });
+          }, width);
           await expect(cta).toBeInViewport({ ratio: 1 });
           if (width === 375) {
             const nav = page.locator('.admin-v2-navigation');
@@ -608,7 +610,6 @@ update public.class_members set joined_at = '2000-01-01T00:00:00Z' where class_i
       await expect(page.locator('.family-accept, .family-invite')).toHaveCount(0);
       await shot(page, info, locale, 'parent-link-child', { focus: hero, block: 'center' });
     });
-  });
 
   test(`${locale} · a class on learn.algonova.id: the pupil's home and the family page (student-learns-elsewhere, parent-learns-elsewhere)`, async ({ page }, info) => {
     test.setTimeout(180_000);
