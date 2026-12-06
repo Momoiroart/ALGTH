@@ -1,11 +1,14 @@
-// The Mars stage without 3D (Lite, reduced motion, no WebGL, or a failed 3D load): the same tiles, docks and Rover as a
-// warm top-down board in SVG, drawn from the mission data, so the lesson works the same. A run shows its final place at
-// once (no animation) with the walked tiles lit.
+// The same Mars scene, rendered ahead of time for Lite, reduced motion and devices without WebGL.
+// Tile anchors exported with the still keep the Rover and its run result on the correct tile.
 import { useEffect, type MutableRefObject } from 'react';
 import type { Cell, RoverRun } from '@algorithmics/posn/rover';
 import type { MarsMission } from '@algorithmics/posn/mars';
 import { marsCopy } from './copy';
 import roverStill from './art/rover-still.webp';
+import points from './art/still-points.json';
+
+const stills = import.meta.glob<string>('./art/still-*.webp', { eager: true, query: '?url', import: 'default' });
+const missionIds = ['straight', 'turn', 'zigzag', 'fix', 'build'];
 
 /** rover-still.webp is drawn from above with the Rover's front pointing down the picture (south). */
 const ROT = { s: 0, e: -90, n: 180, w: 90 } as const;
@@ -23,6 +26,16 @@ export function MarsBoard({ mission, run, locale, api }: {
   const walked = new Set((run?.steps ?? [{ at: map.start }]).map(s => s.at.join(',')));
   const end = run ? run.end : map.start, facing = run ? run.facing : map.facing;
   const done = run?.passed && run.dropped;
+  const id = missionIds.indexOf(mission.id);
+  const label = run ? t.where(run) : t.startAt;
+  if (id >= 0) return <div className="mars-board mars-board-still" role="img" aria-label={label}>
+    {(['wide', 'phone'] as const).map(size => <div key={size} className={`mars-still-${size}`}>
+      <img className="mars-still-backdrop" src={stills[`./art/still-${id}-${size}.webp`]} alt=""/>
+      {points[`${id}-${size}` as keyof typeof points]?.map(p => <span key={p.cell.join(',')} className="mars-still-point" data-walked={walked.has(p.cell.join(',')) || undefined} style={{ left: `${p.x}%`, top: `${p.y}%` }}>
+        {p.cell.join(',') === end.join(',') && <img src={roverStill} alt="" style={{ transform: `rotate(${ROT[facing]}deg)` }}/>}
+      </span>)}
+    </div>)}
+  </div>;
   return <div className="mars-board">
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={run ? t.where(run) : t.startAt}>
       <defs><radialGradient id="mars-board-sand" cx="40%" cy="30%" r="80%"><stop offset="0" stopColor="#d2835a"/><stop offset="1" stopColor="#a9533a"/></radialGradient></defs>

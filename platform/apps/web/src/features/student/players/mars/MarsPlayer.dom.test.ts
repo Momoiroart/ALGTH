@@ -34,7 +34,7 @@ it('renders the game page: program, stage (2D when calm), mission card and Run',
   try {
     await act(async () => root.render(createElement(player.Player, { slug: 'mars-m1l1', locale: 'th', initialCode: '', onProgress: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() } as never)));
     expect(host.querySelector('.mars-code')).not.toBeNull();
-    expect(host.querySelector('.mars-board svg')).not.toBeNull();
+    expect(host.querySelector('.mars-board-still .mars-still-backdrop')).not.toBeNull();
     expect(host.querySelector('.mars-mission h2')?.textContent).toContain('ภารกิจ 1 จาก 4');
     expect(host.querySelector('.mars-run')?.textContent).toContain('เริ่มโปรแกรม');
     expect(host.querySelectorAll('.mars-steps li')).toHaveLength(5);

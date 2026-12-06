@@ -24,6 +24,8 @@ export interface MarsSceneView {
   reset(): void;
   /** Where a world point is on the canvas (px), for the HTML tags; null when behind the camera. */
   project(what: 'rover' | 'dock' | 'corner'): { x: number; y: number } | null;
+  /** Export-only: hide moving pieces and project each tile into the still. */
+  stillPoints(): { cell: Cell; x: number; y: number }[];
   resize(): void;
   dispose(): void;
 }
@@ -255,6 +257,15 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
 
   return {
     setMap, play, reset, project, resize,
+    stillPoints() {
+      if (!map || !dome) return [];
+      rover.visible = false; battery.visible = false;
+      renderer.render(scene, camera);
+      return [...map.tiles, ...map.docks].map(cell => {
+        const point = at(cell).setY(.17).project(camera);
+        return { cell, x: (point.x + 1) * 50, y: (1 - point.y) * 50 };
+      });
+    },
     dispose() {
       disposed = true; abort.abort(); loop.dispose();
       tween?.done(); tween = null;
