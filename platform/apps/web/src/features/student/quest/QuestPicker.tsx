@@ -107,6 +107,8 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   const guide = guideFor(course.slug);
   // The list and card stack at 1010 px (quest-picker.css), so from there the card leads with its Start.
   const phone = usePhone(SELECTOR_STACKED);
+  const compactIntro = usePhone('(max-width: 720px)');
+  const narrowQuest = usePhone('(max-width: 360px)');
   const wallKey = current ? moduleWallpaperKey(current.id, slugs(current.id)) : undefined;
 
   // ---- The living module banner (Full, WebGL, motion on). Lite, reduced motion or a failed scene: its still picture. ----
@@ -141,8 +143,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   const wideStill = wallKey ? stills[`./assets/module-${wallKey}-wide.webp`] : undefined;
   const mobileStill = wallKey ? stills[`./assets/module-${wallKey}-mobile.webp`] : undefined;
   const showScene = live && sceneState !== 'fallback';
-  // The shared intro shows its art full bleed (object-fit: cover): a wide scene picture, never a cut-out prop.
-  const introArt = wideStill ?? courseCardArt(course.slug) ?? island;
+  const introArt = (compactIntro ? mobileStill : wideStill) ?? wideStill ?? courseCardArt(course.slug) ?? island;
   const talk = () => { setBeat(value => Math.min(value + 1, 2)); setTriedTalk(true); };
 
   const courseCards = <CourseCards key="courses" courses={map.courses} current={course.id} lessons={map.lessons} classId={classId} lang={lang} t={t} id={coursesId}
@@ -151,6 +152,10 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
     ? <p className="quest-locked" key="action">{t.notOpen}</p>
     : <Link className="quest-start" key="action" to={lessonLink(chosen.id, classId, chosen)} lessonKind={kind} data-cue="select">
       <span>{finished ? t.actionReview : chosen.state === 'current' ? t.continueQuest : t.startQuest}</span><ArrowRight size={20} aria-hidden="true"/></Link>;
+  const questProp = propKey && <figure className="quest-card-art">
+    <img src={PROPS[propKey]} alt="" width={256} height={256} draggable={false}/>
+    <figcaption>{t.questFind(t.questProps[propKey])}</figcaption>
+  </figure>;
   // Keyed so crossing the phone width moves the card without remounting it (focus kept), as on the harbour.
   // Stacked (Lead CP0, 320x568): Start/Continue follows the title, above the learner tab bar; the details come after it.
   const questCard = <Fragment key="card">
@@ -160,15 +165,13 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
           <h2 id={`${cardId}-title`}>{title(chosen.title)}</h2>
           {goal && <p className="quest-goal"><span className="quest-goal-label">{t.questGoal}</span>{goal}</p>}
           {phone && action}
+          {narrowQuest && questProp}
           {story && <><h3>{t.questTry}</h3><p>{chosen.slug === 'ck-l1' ? t.campLessonMission : t.questTryLines[chosen.slug] ?? story.purpose}</p></>}
           <h3 className="quest-reward-title">{t.questRewardTitle}</h3>
           <p className="quest-reward"><Star size={16} fill="currentColor" aria-hidden="true"/>{t.questReward}</p>
           {!phone && action}
         </div>
-        {propKey && <figure className="quest-card-art">
-          <img src={PROPS[propKey]} alt="" width={256} height={256} draggable={false}/>
-          <figcaption>{t.questFind(t.questProps[propKey])}</figcaption>
-        </figure>}
+        {!narrowQuest && questProp}
       </section>}
   </Fragment>;
 
@@ -223,7 +226,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
       data-scene={wallKey ? showScene ? sceneState : 'still' : undefined}>
       {wallKey && <div className="quest-banner-backdrop" aria-hidden="true">
         {(wideStill || mobileStill) && <picture>
-          {mobileStill && <source media="(max-width: 720px)" srcSet={mobileStill}/>}
+          {mobileStill && <source media="(max-width: 720px), (min-width: 1011px)" srcSet={mobileStill}/>}
           <img className="quest-banner-still" src={wideStill ?? mobileStill} alt="" draggable={false}/>
         </picture>}
         {showScene && <div className="quest-banner-scene" ref={host}/>}

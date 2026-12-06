@@ -75,15 +75,15 @@ async function openPage(browser, { w, h, locale, mode, resume = false, fresh = f
   if (await skip.isVisible().catch(() => false)) { await skip.click(); await page.waitForTimeout(400); }
   return { context, page, errors };
 }
-const SIZES = [[320, 700], [390, 844], [768, 1024], [1366, 768], [1440, 900]];
+const SIZES = [[320, 568], [320, 700], [390, 844], [768, 1024], [1366, 768], [1440, 900]];
 const results = { sha, first: [], shots: [], intro: [] };
 try {
   if (what === 'first' || what === 'all') {
-    for (const mode of ['full', 'lite']) {
+    for (const mode of ['full', 'lite', 'reduced']) {
       const browser = await launch(mode);
       for (const [w, h] of SIZES) for (const locale of ['th', 'en']) for (const resume of [false, true]) {
         const { context, page, errors } = await openPage(browser, { w, h, locale, mode, resume });
-        const tag = `${mode}-${w}-${locale}-${resume ? 'resume' : 'new'}`;
+        const tag = `${mode}-${w}x${h}-${locale}-${resume ? 'resume' : 'new'}`;
         const first = await page.evaluate(() => {
           const nav = [...document.querySelectorAll('nav')].filter(n => ['fixed', 'sticky'].includes(getComputedStyle(n).position)).map(n => n.getBoundingClientRect()).find(r => r.top > innerHeight / 2 && r.top < innerHeight && r.height < 140);
           const limit = Math.min(innerHeight, nav?.top ?? innerHeight); const el = document.querySelector('a.quest-start'); const q = el.getBoundingClientRect();
@@ -130,10 +130,11 @@ try {
     }
   }
   if (what === 'intro' || what === 'all') {
-    for (const [mode, w, h, locale] of [['full', 1440, 900, 'en'], ['lite', 390, 844, 'th'], ['reduced', 1440, 900, 'th']]) {
+    for (const mode of ['full', 'lite', 'reduced']) {
       const browser = await launch(mode);
+      for (const [w, h] of SIZES) for (const locale of ['th', 'en']) {
       const { context, page, errors } = await openPage(browser, { w, h, locale, mode, fresh: true });
-      const tag = `intro-${mode}-${w}-${locale}`;
+      const tag = `intro-${mode}-${w}x${h}-${locale}`;
       const steps = [];
       await page.waitForSelector('.intro-cutscene', { timeout: 8000 }).catch(() => {});
       await page.screenshot({ path: `${out}/${tag}-1-cutscene.png` });
@@ -144,8 +145,12 @@ try {
       await page.locator('.quest-list-item').nth(1).scrollIntoViewIfNeeded(); await page.locator('.quest-list-item').nth(1).click(); await page.waitForTimeout(600);
       steps.push({ next: await page.locator('.intro-cutscene').getAttribute('data-feature').catch(() => null) });
       await page.screenshot({ path: `${out}/${tag}-3-next.png` });
+      while (await page.locator('.intro-cutscene .intro-next').isVisible().catch(() => false)) { await page.locator('.intro-cutscene .intro-next').click(); await page.waitForTimeout(250); }
+      await page.screenshot({ path: `${out}/${tag}-4-talk.png` });
       results.intro.push({ tag, steps, errors }); console.log(tag, JSON.stringify(steps));
-      await context.close(); await browser.close();
+      await context.close();
+      }
+      await browser.close();
     }
   }
 } finally { await new Promise(r => server.httpServer.close(r)); }

@@ -179,13 +179,29 @@
 .quest-banner[data-wallpaper] .quest-banner-copy { max-width: min(48%, 440px); padding: 14px 16px; border-radius: var(--radius-card);
   background-color: color-mix(in oklab, var(--map-harbor-sea-deep) 84%, transparent); }
 .quest-banner[data-wallpaper] .quest-talk { z-index: 1; }
-@media (min-width: 1011px) { .quest-stage > .quest-banner[data-wallpaper] { grid-template-columns: minmax(0, 1fr); min-height: 300px; } }
+@media (min-width: 1011px) {
+  .quest-stage > .quest-banner[data-wallpaper] { min-height: 300px; }
+  /* Reserve the right side for the whole cast; use the compact still in the same frame as the live scene. */
+  .quest-banner[data-wallpaper] .quest-banner-copy { max-width: min(43%, 440px); }
+  .quest-banner[data-wallpaper] .quest-banner-backdrop { inset-inline-start: 48%; }
+  .quest-banner[data-wallpaper] .quest-banner-still { object-fit: contain; object-position: center; }
+}
 @media (max-width: 720px) {
-  .quest-banner[data-wallpaper] { min-height: 260px; padding: 130px 10px 10px; }
+  .quest-banner[data-wallpaper] { min-height: 260px; padding: 180px 10px 10px; }
+  .quest-banner[data-wallpaper] .quest-banner-backdrop { bottom: auto; height: 180px; }
   .quest-banner[data-wallpaper] .quest-banner-copy { max-width: none; padding: 12px 14px; }
   .quest-banner[data-wallpaper] .quest-talk { top: 10px; bottom: auto; }
-  .intro-cutscene:is([data-feature="quest.scroll"], [data-feature="quest.talk"], [data-feature="quest.course-switcher"]) .intro-shot img { object-fit: contain; object-position: center 42%; }
-  .quest-banner-backdrop picture, .quest-banner-still { object-position: 60% 30%; }
+  .intro-cutscene:is([data-feature="quest.scroll"], [data-feature="quest.talk"], [data-feature="quest.course-switcher"]) .intro-shot {
+    grid-template: min(52vw, 38dvh) auto / minmax(0, 1fr); align-content: center; row-gap: 12px;
+  }
+  .intro-cutscene:is([data-feature="quest.scroll"], [data-feature="quest.talk"], [data-feature="quest.course-switcher"]) .intro-shot img {
+    position: relative; grid-area: 1 / 1; object-fit: cover; object-position: center;
+  }
+  .intro-cutscene:is([data-feature="quest.scroll"], [data-feature="quest.talk"], [data-feature="quest.course-switcher"]) .intro-shot img[data-fit="contain"] { object-fit: contain; padding: 8px; }
+  .intro-cutscene:is([data-feature="quest.scroll"], [data-feature="quest.talk"], [data-feature="quest.course-switcher"]) .intro-shot figcaption {
+    position: relative; grid-area: 2 / 1; box-sizing: border-box; margin: 0 auto;
+  }
+  .quest-banner-backdrop picture, .quest-banner-still { object-position: center; }
 }
 
 /* Q6 ก: the quest card is a quest scroll. It unrolls from the top when a quest is chosen; rolled paper edges top and bottom. */
@@ -207,10 +223,12 @@
   .quest:has(.quest-courses) .quest-goal { padding: 2px 6px; }
 }
 @media (max-width: 360px) {
-  .quest-head .quest-pickers { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
-  .quest-head { grid-template-columns: minmax(0, 1fr) minmax(92px, 105px); align-items: center; }
-  .quest-head h1 { grid-column: 1 / -1; }
+  .quest-head .quest-pickers { grid-column: 1; grid-row: auto; margin: 2px 0 0; }
+  .quest-head .quest-course { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 8px; }
+  .quest-course-line { overflow-wrap: anywhere; }
   .quest-card-body { padding-block: 8px 12px; }
+  .quest-card-body > .quest-card-art { grid-template-columns: 40px minmax(0, 1fr); padding: 4px 8px; border-radius: var(--radius-control); }
+  .quest-card-body > .quest-card-art img { width: 40px; }
 }
 
 @media (prefers-reduced-motion: reduce) { .quest *, .quest *::before { transition: none !important; animation: none !important; } }
