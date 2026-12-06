@@ -12,8 +12,8 @@ import { loadClassDetails } from '../classDetails';
 import { classPageEn, classPageTh } from './class-page.i18n';
 import { classSetup, classSetupFacts, setupPupils, setupTarget, type ClassSetup, type SetupPupil, type SetupStep, type SetupStepKey } from './classSetupModel';
 import { classLessons } from '../lessonChipsModel';
-import type { OpsData } from '../useOps';
-import { useClassOpenInvites, useClassParentLinks } from './useClassParentLinks';
+import type { OpsData, Row } from '../useOps';
+import { useClassOpenInvites } from './useClassParentLinks';
 
 const icon = (Icon: typeof Check) => <Icon size={18} strokeWidth={2.25} aria-hidden="true" />;
 
@@ -68,21 +68,20 @@ export interface ClassSetupState {
  * while the parent links are read (the Parents step must never claim "0 linked" before they are in); null when off.
  * A hook, so the class page calls it before its early return.
  */
-export function useClassSetup({ data, classId, algonova, teacherId, weeklyPattern, active }: {
+export function useClassSetup({ data, classId, algonova, teacherId, weeklyPattern, active, parentLinks }: {
   data: Pick<OpsData, 'class_members' | 'student_profiles' | 'profiles' | 'lessons' | 'class_courses' | 'courses' | 'modules' | 'class_lesson_access' | 'sessions'>;
-  classId: string | undefined; algonova: boolean; teacherId: unknown; weeklyPattern?: unknown; active: boolean;
+  classId: string | undefined; algonova: boolean; teacherId: unknown; weeklyPattern?: unknown; active: boolean; parentLinks: Row[] | undefined;
 }): ClassSetupState | 'loading' | null {
   const auth = useAuth();
   const members = classId ? data.class_members.filter(m => m.class_id === classId).map(m => String(m.student_id)) : [];
-  const links = useClassParentLinks(classId, members, active);
   const invites = useClassOpenInvites(classId, members, active);
   // Same cache key as DetailsCard / ClassDetailsPanel, so no extra read.
   const details = useQuery({ queryKey: ['class-details', auth.profile?.org_id, auth.session?.user.id, classId],
     enabled: active && !!classId && !!auth.session?.user.id, retry: false,
     queryFn: async () => loadClassDetails(await getSupabaseClient(), classId!) });
   if (!active || !classId) return null;
-  if (members.length && !links.data && !links.isError) return 'loading';
-  const pupils = setupPupils(classId, data, links.data ?? [], invites.data ?? []);
+  if (members.length && !parentLinks) return 'loading';
+  const pupils = setupPupils(classId, data, parentLinks ?? [], invites.data ?? []);
   const lessons = algonova ? [] : classLessons(data as OpsData, classId);
   const meetings = data.sessions.filter(s => s.class_id === classId && s.status !== 'cancelled').length;
   const setup = classSetup(classSetupFacts(classId, { algonova, lessons, access: data.class_lesson_access, pupils, teacher: teacherId, meetings }));

@@ -38,6 +38,7 @@ describe('families need you band (a7-families)', () => {
     expect(html).toMatch(/<a aria-label="Open class: Demo Student 1" href="\/admin\/classes\?class=class-1"[^>]*>Open class<\/a>/);
     expect(html).toContain(`aria-label="${familyRecordEn.fixFor(familyRecordEn.linkChild, 'Demo Parent 3')}">${familyRecordEn.linkChild}</button>`);
     expect(html).toContain(`aria-label="${familyRecordEn.fixFor(familyRecordEn.checkLink, 'Demo Parent 4')}">${familyRecordEn.checkLink}</button>`);
+    expect(html).toMatch(/<a [^>]*href="\/admin\/classes\?class=class-2&amp;link-parent=child-2"[^>]*>/);
     expect(html).toContain(`<summary>${familyRecordEn.moreIssues(1)}</summary>`);
     expect(html.match(/class="school-today-issue"/g)).toHaveLength(5);
   });

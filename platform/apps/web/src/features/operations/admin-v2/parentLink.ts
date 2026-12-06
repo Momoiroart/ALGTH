@@ -3,7 +3,7 @@
  * `link-parent`). Pure helpers: the request body, the reply check, the "Copy for LINE" message and the error text.
  */
 export type ParentCard = { user_id: string; email: string; temporary_password: string };
-export type LinkParentReply = { ok: true; created: boolean; already_linked: boolean; card: ParentCard | null };
+export type LinkParentReply = { ok: true; created: boolean; already_linked: boolean; parent_id: string; card: ParentCard | null };
 export type LinkParentForm = { email: string; name: string; phone: string; line_id: string; consent: boolean };
 export const EMPTY_LINK_FORM: LinkParentForm = { email: '', name: '', phone: '', line_id: '', consent: false };
 
@@ -16,7 +16,7 @@ export function linkParentBody(requestId: string, studentId: string, form: LinkP
 
 export function isLinkParentReply(value: unknown): value is LinkParentReply {
   const r = value as Partial<LinkParentReply> | null;
-  if (!r || r.ok !== true || typeof r.created !== 'boolean' || typeof r.already_linked !== 'boolean') return false;
+  if (!r || r.ok !== true || typeof r.parent_id !== 'string' || !r.parent_id || typeof r.created !== 'boolean' || typeof r.already_linked !== 'boolean') return false;
   if (r.card === null) return true;
   const c = r.card as Partial<ParentCard> | undefined;
   return !!c && typeof c.user_id === 'string' && typeof c.email === 'string' && typeof c.temporary_password === 'string';

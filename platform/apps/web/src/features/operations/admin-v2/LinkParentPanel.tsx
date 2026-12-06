@@ -16,7 +16,7 @@ export type LinkCall = (body: ReturnType<typeof linkParentBody>) => Promise<unkn
 
 export function LinkParentPanel({ studentId, child, locale, call, onLinked, onClose, signInUrl }: {
   studentId: string; child: string; locale: 'en' | 'th'; call: LinkCall;
-  onLinked: () => void; onClose: () => void; signInUrl: string;
+  onLinked: (answer: LinkParentReply) => void; onClose: () => void; signInUrl: string;
 }) {
   const t = locale === 'en' ? parentLinkEn : parentLinkTh, id = useId();
   const [form, setForm] = useState<LinkParentForm>(EMPTY_LINK_FORM);
@@ -48,7 +48,7 @@ export function LinkParentPanel({ studentId, child, locale, call, onLinked, onCl
     try {
       const answer = await call(linkParentBody(requestId.current, studentId, form));
       if (!isLinkParentReply(answer)) throw Object.assign(new Error('reply'), { code: 'other' });
-      setReply(answer); onLinked();
+      setReply(answer); onLinked(answer);
     } catch (failure) {
       const code = String((failure as { code?: unknown } | null)?.code ?? 'other');
       setError((t.errors as Record<string, string>)[code] ?? t.errors.other);

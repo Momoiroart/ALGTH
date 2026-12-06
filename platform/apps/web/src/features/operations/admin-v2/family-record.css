@@ -56,7 +56,10 @@
 .admin-family-person { margin-block: 4px 0; color: var(--color-muted); font-size: 14px; }
 .admin-family-children small { font-size: 14px; color: var(--color-muted); }
 .admin-family-children small[data-tone=warn] { color: var(--color-look); font-weight: 600; }
-@media (max-width: 639px) { .admin-families .school-today-issues > li:first-child button { justify-self: stretch; justify-content: center; } }
+@media (max-width: 639px) {
+  .admin-families .school-today-issue :is(a, button) { scroll-margin-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+  .admin-families .school-today-issues > li:first-child button { justify-self: stretch; justify-content: center; }
+}
 /* No sticky scroll box: the record takes focus on open, so the page scrolls to it without a nested scroll region. */
 @media (min-width: 1024px) { .admin-families-layout[data-record] { grid-template-columns: minmax(320px, 2fr) minmax(0, 3fr); } }
 @media (max-width: 640px) { .admin-family-classes li { grid-template-columns: minmax(0, 1fr); gap: 12px; } .admin-family-children li { max-width: none; } }

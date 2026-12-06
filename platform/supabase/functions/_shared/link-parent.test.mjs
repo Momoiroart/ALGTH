@@ -76,7 +76,7 @@ test('an existing parent of the school: linked, no new account, no password chan
   const f = fake({ lookup: { data: { user_id: parent, created: false } }, link: { data: { parent_id: parent, created: false, already_linked: false } } });
   const { status, json } = await run(f, good());
   assert.equal(status, 200);
-  assert.deepEqual([json.created, json.card], [false, null]);
+  assert.deepEqual([json.parent_id, json.created, json.card], [parent, false, null]);
   assert.ok(!f.calls.some(([k]) => k === 'create' || k === 'update'));
 });
 

@@ -19,7 +19,7 @@ import { courseNameFor } from '../operationalCourses';
 import type { OpsData, Row } from '../useOps';
 import { classPay } from './classAttention';
 import { classPageEn, classPageTh } from './class-page.i18n';
-import { canHaveParent, type SetupPupil } from './classSetupModel';
+import { canHaveParent, hasLinkedParent, type SetupPupil } from './classSetupModel';
 import { parentLinkEn, parentLinkTh } from './parent-link.i18n';
 import type { ClassSetupState } from './ClassSetupBand';
 
@@ -60,7 +60,7 @@ export interface ClassOverviewProps {
 export function ClassOverview(p: ClassOverviewProps) {
   const pc = p.locale === 'en' ? classPageEn : classPageTh, o = pc.overview;
   const pupils = p.state === 'loading' ? null : p.state.pupils;
-  const linked = pupils?.filter(x => canHaveParent(x) && x.parents.length).length ?? 0;
+  const linked = pupils?.filter(x => canHaveParent(x) && hasLinkedParent(x)).length ?? 0;
   return <div className="admin-class-overview kit-staff">
     <div id={p.pupilsId} tabIndex={-1} className="admin-class-overview-main">
       <SectionCard level={3} title={o.pupilsTitle} sub={pupils ? (pupils.length ? o.pupilsSub(pupils.length, linked) : o.noPupils) : o.loading}
@@ -105,7 +105,7 @@ function PupilRowFor({ pupil, locale, canManage, canLinkParent, onNewPassword, o
   const link = canManage && canLinkParent;
   const parent = !canHaveParent(pupil)
     ? { label: `${o.parent} · ${pupil.login === 'paused' ? o.noParentPaused : o.noParentNoLogin}` }
-    : pupil.parents.length
+    : hasLinkedParent(pupil)
       ? { label: o.parent, linked: { name: pupil.parents.join(', '), chipLabel: o.linked },
         button: link ? <WizardButton variant="outline" icon={i(Plus)} onClick={() => onLinkParent(pupil.id)}>{l.openAnother}</WizardButton> : undefined }
       : { label: o.parent, missing: { text: o.noParent, hint: link ? l.noParentHint : l.teacherNote },

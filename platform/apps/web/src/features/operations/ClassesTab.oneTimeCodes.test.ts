@@ -17,20 +17,28 @@ vi.mock('./useOps', async importOriginal => ({
   edge: async (name: string, body: unknown) => {
     edgeCalls.push([name, body]);
     if (name === 'provision-students') return { cards: [{ username: 'demo.new.pupil', temporary_password: 'Synthetic-1234' }] };
-    if (name === 'link-parent') return { ok: true, created: true, already_linked: false,
-      card: { user_id: 'parent', email: 'demo.parent@example.test', temporary_password: 'SYNTH2345CARD' } };
+    if (name === 'link-parent') {
+      storedLinks.verified = true;
+      return { ok: true, created: true, already_linked: false, parent_id: 'parent',
+        card: { user_id: 'parent', email: 'demo.parent@example.test', temporary_password: 'SYNTH2345CARD' } };
+    }
     throw new Error(`unexpected edge ${name}`);
   },
 }));
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en', roles: ['admin'], session: { user: { id: 'admin' } }, profile: { org_id: 'org' } }) }));
 const storedInvites = vi.hoisted(() => ({ open: false }));
+const storedLinks = vi.hoisted(() => ({ verified: false }));
 vi.mock('../../lib/backend-client', () => ({ getSupabaseClient: async () => ({
   rpc: async () => ({ data: [], error: null }),
   from: (table: string) => { const q = { table, select: () => q, eq: () => q, in: () => q }; return q; },
 }) }));
 vi.mock('./pagedRead', async importOriginal => ({ ...await importOriginal<typeof import('./pagedRead')>(),
-  readAllRows: async (build: () => { table: string }) => build().table === 'parent_invites' && storedInvites.open
-    ? [{ id: 'invite', student_id: 'pupil', expires_at: '2099-01-01T00:00:00Z', accepted_at: null }] : [],
+  readAllRows: async (build: () => { table: string }) => {
+    const { table } = build();
+    if (table === 'guardian_links' && storedLinks.verified) return [{ guardian_id: 'parent', student_id: 'pupil', verified_at: '2026-12-07' }];
+    if (table === 'parent_invites' && storedInvites.open) return [{ id: 'invite', student_id: 'pupil', expires_at: '2099-01-01T00:00:00Z', accepted_at: null }];
+    return [];
+  },
 }));
 import { ClassesTab } from './ClassesTab';
 import type { OpsData } from './useOps';
@@ -46,7 +54,7 @@ Object.assign(dom.FakeElement.prototype, {
 
 let root: Root | undefined, client: QueryClient;
 const realFormData = globalThis.FormData;
-afterEach(async () => { if (root) await act(async () => root!.unmount()); root = undefined; client?.clear(); resetDom(); edgeCalls.length = 0; storedInvites.open = false; globalThis.FormData = realFormData; });
+afterEach(async () => { if (root) await act(async () => root!.unmount()); root = undefined; client?.clear(); resetDom(); edgeCalls.length = 0; storedInvites.open = false; storedLinks.verified = false; globalThis.FormData = realFormData; });
 afterAll(removeDom);
 
 const data = {
@@ -106,6 +114,27 @@ describe('one-step parent account beside the pupil (Owner #10775 / #11777)', { t
     expect(after.textContent).toContain('SYNTH2345CARD');
     expect(after.textContent).toContain(parentLinkEn.copy);
     expect(after.textContent).not.toContain('must change');
+    expect(after.textContent).not.toContain(parentLinkEn.open);
+    expect(after.textContent).toContain(parentLinkEn.openAnother);
+    await act(async () => { reactProps(find(el => el.tagName === 'BUTTON' && el.textContent === parentLinkEn.clear)!).onClick(); await settle(); });
+    expect(find(el => el.getAttribute('id') === 'pupil-pupil')!.textContent).toContain(parentLinkEn.openAnother);
+  });
+
+  it('shows a verified link on a fresh page even when the parent profile is not yet in operations', async () => {
+    storedLinks.verified = true;
+    await mount('/admin/classes?class=class', pupilData);
+    const row = find(el => el.getAttribute('id') === 'pupil-pupil')!;
+    expect(row.textContent).toContain(classPageEn.overview.linked);
+    expect(row.textContent).toContain(parentLinkEn.openAnother);
+    expect(row.textContent).not.toContain(parentLinkEn.open);
+  });
+
+  it('opens the chosen pupil panel from the Families link', async () => {
+    await mount('/admin/classes?class=class&link-parent=pupil', pupilData);
+    const row = find(el => el.getAttribute('id') === 'pupil-pupil')!;
+    expect(inputIn(row, p => p.type === 'email')).toBeTruthy();
+    expect(row.textContent).toContain(parentLinkEn.title('Demo Pupil'));
+    expect(edgeCalls).toEqual([]);
   });
 
   it('nothing is sent until the consent box is ticked', async () => {

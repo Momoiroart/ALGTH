@@ -55,6 +55,9 @@ export function daysOpen(since: string, now: Date): number {
 /** The one fix per item: invites are sent from the child's class, so those two open the class; the parent items open
  * that parent's family record. */
 export function familyFix(issue: FamilyIssue): { to: string } | { parent: string } | null {
+  if (issue.kind === 'no_parent' && issue.class_id && issue.student_id) {
+    return { to: `/admin/classes?${new URLSearchParams({ class: issue.class_id, 'link-parent': issue.student_id })}` };
+  }
   if (issue.kind === 'invite' || issue.kind === 'no_parent') return { to: issue.class_id ? `/admin/classes?class=${encodeURIComponent(issue.class_id)}` : '/admin/classes' };
   return issue.parent_id ? { parent: issue.parent_id } : null;
 }

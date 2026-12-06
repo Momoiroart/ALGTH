@@ -26,9 +26,9 @@ describe('one-step parent account (Owner #10775 / #11777)', () => {
   });
 
   it('accepts only the server reply shape', () => {
-    expect(isLinkParentReply({ ok: true, created: true, already_linked: false, card })).toBe(true);
-    expect(isLinkParentReply({ ok: true, created: false, already_linked: false, card: null })).toBe(true);
-    expect(isLinkParentReply({ ok: true, created: true, already_linked: false, card: { email: 'x' } })).toBe(false);
+    expect(isLinkParentReply({ ok: true, created: true, already_linked: false, parent_id: 'parent', card })).toBe(true);
+    expect(isLinkParentReply({ ok: true, created: false, already_linked: false, parent_id: 'parent', card: null })).toBe(true);
+    expect(isLinkParentReply({ ok: true, created: true, already_linked: false, parent_id: 'parent', card: { email: 'x' } })).toBe(false);
     expect(isLinkParentReply({ created: true, already_linked: false, card: null })).toBe(false);
     expect(isLinkParentReply(null)).toBe(false);
   });

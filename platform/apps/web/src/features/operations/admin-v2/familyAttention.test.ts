@@ -47,6 +47,7 @@ describe('families need you (a7-families)', () => {
   });
   it('opens the class for invites and children, the record for parents', () => {
     expect(familyFix(issue('invite'))).toEqual({ to: '/admin/classes?class=class-1' });
+    expect(familyFix(issue('no_parent'))).toEqual({ to: '/admin/classes?class=class-1&link-parent=child-1' });
     expect(familyFix(issue('no_parent', { class_id: null }))).toEqual({ to: '/admin/classes' });
     expect(familyFix(issue('no_child'))).toEqual({ parent: 'parent-1' });
     expect(familyFix(issue('unchecked', { parent_id: null }))).toBeNull();

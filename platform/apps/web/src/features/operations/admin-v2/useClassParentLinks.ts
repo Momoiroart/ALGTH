@@ -44,11 +44,17 @@ export function useClassOpenInvites(classId: string | undefined, studentIds: rea
     queryFn: async () => loadOpenInvites(await getSupabaseClient(), org!, ids, new Date()) });
 }
 
+export const classParentLinksKey = (actor: string | undefined, org: string | undefined, classId: string | undefined, ids: readonly string[]) =>
+  ['class-parent-links', actor, org, classId, [...new Set(ids)].sort().join(',')] as const;
+
+export const classParentLinksKey = (actor: string | undefined, org: string | undefined, classId: string | undefined, ids: readonly string[]) =>
+  ['class-parent-links', actor, org, classId, [...new Set(ids)].sort().join(',')] as const;
+
 /** Keyed by the class and its pupils, so adding a pupil or linking a parent (invalidate ['class-parent-links']) reads again. */
 export function useClassParentLinks(classId: string | undefined, studentIds: readonly string[], active = true) {
   const auth = useAuth(), org = auth.profile?.org_id;
   const ids = [...new Set(studentIds)].sort();
-  return useQuery({ queryKey: ['class-parent-links', auth.session?.user.id, org, classId, ids.join(',')],
+  return useQuery({ queryKey: classParentLinksKey(auth.session?.user.id, org, classId, ids),
     enabled: active && !!org && !!classId && ids.length > 0 && auth.roles.includes('admin'), retry: false,
     queryFn: async () => loadParentLinks(await getSupabaseClient(), org!, ids) });
 }

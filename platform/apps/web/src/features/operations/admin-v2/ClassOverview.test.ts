@@ -12,7 +12,7 @@ import type { SetupPupil } from './classSetupModel';
 import type { OpsData } from '../useOps';
 
 const pupils: SetupPupil[] = [
-  { id: 'a', name: 'Demo Pupil A', username: 'demo.pupil.a', login: 'signedIn', parents: ['Demo Parent A'] },
+  { id: 'a', name: 'Demo Pupil A', username: 'demo.pupil.a', login: 'signedIn', parents: ['Demo Parent A'], hasVerifiedParent: true },
   { id: 'b', name: 'Demo Pupil B', username: 'demo.pupil.b', login: 'firstPassword', parents: [] },
   { id: 'r', name: 'Demo Pupil C', username: null, login: 'noLogin', parents: [] },
 ];

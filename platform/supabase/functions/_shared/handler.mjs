@@ -228,7 +228,7 @@ export function createHandler(action, client, settings) {
      }
      throw error;
     }
-    result={ok:true,created:found.created===true,already_linked:linked?.already_linked===true,
+    result={ok:true,parent_id:found.user_id,created:found.created===true,already_linked:linked?.already_linked===true,
      card:found.created===true&&card?{user_id:found.user_id,email:recipient,temporary_password:card}:null};
    } else if(action==='save-parent-contact') {
     // Owner #11777 Q7 b: the admin keeps or corrects a parent's name, phone and LINE ID (Families record). Admin only.
