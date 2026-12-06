@@ -16,6 +16,7 @@ import { classDetailsEn } from '../../i18n/class-details.en';
 import { classDetailsTh } from '../../i18n/class-details.th';
 import { NO_TEACHER } from './classBrowserModel';
 import { classPageEn, classPageTh } from './admin-v2/class-page.i18n';
+import { parentLinkEn, parentLinkTh } from './admin-v2/parent-link.i18n';
 
 // ClassesTab reads the staff pending list with react-query (C4), inside the app's QueryClientProvider as here.
 const renderWithQuery = (node: ReactElement) => renderToStaticMarkup(createElement(QueryClientProvider, { client: new QueryClient() }, node));
@@ -125,7 +126,9 @@ describe('reviewed teacher class controls', () => {
           const buttonLabels = [...html.matchAll(/<button\b[^>]*>([^<]*)<\/button>/g)].map(match => match[1]);
           expect(buttonLabels).not.toContain(copy[locale].createButton);
           expect(html).toContain(`<button type="button">${copy[locale].reset}</button>`);
-          expect(html).toContain(`<button type="button">${copy[locale].invite}</button>`);
+          // Owner #11777 Q6 a: only an admin makes or links parent accounts; a teacher has no parent button.
+          expect(html).not.toContain(`<button type="button">${copy[locale].invite}</button>`);
+          expect(html).not.toContain(`<button type="button">${(locale === 'en' ? parentLinkEn : parentLinkTh).open}</button>`);
           expect(html).toContain(copy[locale].note);
         } finally {
           identity.mockRestore();

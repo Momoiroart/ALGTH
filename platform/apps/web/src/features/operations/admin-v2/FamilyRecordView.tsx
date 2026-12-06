@@ -6,6 +6,7 @@ import { getSupabaseClient } from '../../../lib/backend-client';
 import { familyRecordKey, loadFamily, loadFamilyClasses, type FamilyClass } from './familyRecord';
 import { familyRecordEn, familyRecordTh } from './family-record.i18n';
 import './family-record.css';
+import { ParentContactCard } from './ParentContactCard';
 
 type Copy = typeof familyRecordEn;
 export function FamilyError({ error, copy, retry }: { error: unknown; copy: Copy; retry: () => void }) {
@@ -98,7 +99,7 @@ export function FamilyRecord({ parent, onClose, newCard, kidClasses = {} }: {
       {(page > 0 || query.data.mayHaveMore) && <Pager page={page} more={query.data.mayHaveMore} onChange={next => { heading.current?.focus(); setPage(next); setSelected(null); }} copy={copy} />}
       {child && <div className="admin-family-child"><h4>{child.name ?? copy.unknownChild}</h4>
         <ChildMemberships key={child.id} actor={actor!} org={org!} parent={parent} child={child.id} locale={auth.locale} /></div>}
-      <p className="admin-family-note">{copy.contact}</p>
+      <ParentContactCard parent={parent} org={org!} actor={actor!} locale={auth.locale} />
     </>}
   </section>;
 }

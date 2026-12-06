@@ -7,7 +7,7 @@
  */
 import { useEffect, useRef, type ReactNode } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowRight, BookOpen, Check, KeyRound, Pencil, Plus, Send, UserPlus, UserRound, X } from 'lucide-react';
+import { BookOpen, Check, KeyRound, Pencil, Plus, UserPlus, UserRound, X } from 'lucide-react';
 import { DetailRow, PupilRow, SectionCard, WizardButton } from '@algorithmics/ui';
 import { useAuth } from '../../auth/AuthProvider';
 import { getSupabaseClient } from '../../../lib/backend-client';
@@ -20,6 +20,7 @@ import type { OpsData, Row } from '../useOps';
 import { classPay } from './classAttention';
 import { classPageEn, classPageTh } from './class-page.i18n';
 import { canHaveParent, type SetupPupil } from './classSetupModel';
+import { parentLinkEn, parentLinkTh } from './parent-link.i18n';
 import type { ClassSetupState } from './ClassSetupBand';
 
 export type AddWay = 'existing' | 'noLogin' | 'accounts';
@@ -42,6 +43,8 @@ export interface ClassOverviewProps {
   /** What the add form made that must stay in view (new pupils' one-time login cards), shown under it even after it closes. */
   addResult?: ReactNode;
   canManage: boolean;
+  /** Owner #11777 Q6 a: only an admin makes and links parent accounts; a teacher sees the parent state only. */
+  canLinkParent?: boolean;
   onNewPassword: (pupil: string, username: string) => void;
   onLinkParent: (pupil: string) => void;
   /** A question asked inside the row (reset password, parent email). */
@@ -92,22 +95,21 @@ function AddPanel({ title, close, onClose, children }: { title: string; close: s
   </section>;
 }
 
-function PupilRowFor({ pupil, locale, canManage, onNewPassword, onLinkParent, highlightPupil }: ClassOverviewProps & { pupil: SetupPupil }) {
-  const o = (locale === 'en' ? classPageEn : classPageTh).overview;
+function PupilRowFor({ pupil, locale, canManage, canLinkParent, onNewPassword, onLinkParent, highlightPupil }: ClassOverviewProps & { pupil: SetupPupil }) {
+  const o = (locale === 'en' ? classPageEn : classPageTh).overview, l = locale === 'en' ? parentLinkEn : parentLinkTh;
   const tone = pupil.login === 'firstPassword' || pupil.login === 'paused' ? 'todo' as const : 'fits' as const;
   const action = canManage && pupil.login === 'firstPassword' && pupil.username
     ? <WizardButton variant="outline" icon={i(KeyRound)} onClick={() => onNewPassword(pupil.id, pupil.username!)}>{o.newPassword}</WizardButton> : undefined;
+  // Owner #10775 / #11777: one button makes and links the parent account (admin only, Q6 a); no invite code (Q3 a). An
+  // old invite still open is ignored here: it simply runs out. A teacher sees the state and who to ask.
+  const link = canManage && canLinkParent;
   const parent = !canHaveParent(pupil)
     ? { label: `${o.parent} · ${pupil.login === 'paused' ? o.noParentPaused : o.noParentNoLogin}` }
     : pupil.parents.length
       ? { label: o.parent, linked: { name: pupil.parents.join(', '), chipLabel: o.linked },
-        button: canManage ? <WizardButton variant="outline" icon={i(Plus)} onClick={() => onLinkParent(pupil.id)}>{o.addParent}</WizardButton> : undefined }
-      // P4·C review 4: an open invite says so (it survives a reload), and its button makes a new one.
-      : pupil.invited
-        ? { label: o.parent, missing: { text: o.invited, hint: canManage ? o.invitedHint : undefined },
-          button: canManage ? <WizardButton variant="outline" icon={i(Send)} onClick={() => onLinkParent(pupil.id)}>{o.inviteAgain}</WizardButton> : undefined }
-        : { label: o.parent, missing: { text: o.noParent, hint: canManage ? o.noParentHint : undefined },
-          button: canManage ? <WizardButton variant="outline" iconAfter={i(ArrowRight)} onClick={() => onLinkParent(pupil.id)}>{o.linkParent}</WizardButton> : undefined };
+        button: link ? <WizardButton variant="outline" icon={i(Plus)} onClick={() => onLinkParent(pupil.id)}>{l.openAnother}</WizardButton> : undefined }
+      : { label: o.parent, missing: { text: o.noParent, hint: link ? l.noParentHint : l.teacherNote },
+        button: link ? <WizardButton variant="outline" icon={i(UserPlus)} onClick={() => onLinkParent(pupil.id)}>{l.open}</WizardButton> : undefined };
   return <PupilRow initial={initialOf(pupil.name)} name={pupil.name}
     usernameLabel={pupil.username ? o.usernameLabel : o.noLoginLabel} username={pupil.username ?? ''}
     state={{ label: o.state[pupil.login], tone }} action={action} parent={parent} highlight={pupil.id === highlightPupil} />;

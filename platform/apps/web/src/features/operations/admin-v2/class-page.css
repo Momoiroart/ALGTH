@@ -193,3 +193,31 @@
 .admin-inline-ask button { min-height: 44px; }
 .admin-inline-ask .danger[aria-disabled=true], .admin-inline-ask .admin-classes-primary[aria-disabled=true] { opacity: .55; cursor: not-allowed; }
 .ops-staff-list .admin-inline-ask { grid-column: 1 / -1; }
+
+/* Owner #10775 / #11777: one-step parent account in the pupil's row (LinkParentPanel) and the kept contact (ParentContactCard). */
+.admin-parent-link { margin-top: 4px; }
+.admin-parent-link > h4 { display: flex; align-items: center; gap: 8px; margin: 0; font-family: var(--font-display); font-size: var(--type-body, 1rem); font-weight: 800; line-height: 1.5; }
+.admin-parent-link > h4:focus { outline: none; }
+.admin-parent-link > h4:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; border-radius: 6px; }
+.admin-parent-link .ops-field { display: grid; gap: 4px; font-weight: 700; }
+.admin-parent-link .ops-field input { font-weight: 400; }
+.admin-parent-link-contact { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr)); align-items: start; gap: 12px; }
+.admin-parent-link-contact .ops-field { display: grid; align-content: start; gap: 4px; font-weight: 700; }
+.admin-parent-link-contact input { min-height: 44px; font-weight: 400; }
+.admin-parent-link-note { margin: 0; font-size: var(--type-small, 14px); }
+.admin-parent-link-consent { align-items: flex-start; max-width: 70ch; line-height: 1.5; }
+.admin-parent-link-consent input { flex: none; inline-size: 22px; block-size: 22px; margin-top: 2px; }
+.admin-parent-link-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.admin-parent-link-actions button { min-height: 48px; padding-inline: 18px; }
+.admin-parent-link-actions .admin-classes-primary[aria-disabled=true] { opacity: .55; cursor: progress; }
+.admin-parent-link-ok { display: inline-grid; place-items: center; inline-size: 28px; block-size: 28px; border-radius: 50%; background: var(--color-success, #1f7a4d); color: #fff; }
+.admin-parent-link[data-state=done] > h4 { margin: 0 0 4px; }
+.admin-parent-link[data-state=done] > p { margin: 0 0 12px; }
+.admin-parent-link[data-state=done] code { font-size: 1.25rem; letter-spacing: .08em; }
+.admin-family-contact { display: grid; gap: 8px; margin-top: 12px; }
+.admin-family-contact > h4 { margin: 0; }
+.admin-family-contact-list { display: grid; grid-template-columns: max-content 1fr; gap: 4px 16px; margin: 0; }
+.admin-family-contact-list dt { color: var(--color-muted); }
+.admin-family-contact-list dd { margin: 0; overflow-wrap: anywhere; }
+.admin-family-contact .kit-wz-btn { justify-self: start; }
+@media (max-width: 480px) { .admin-parent-link-actions button { flex: 1 1 100%; } }

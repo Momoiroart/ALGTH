@@ -471,6 +471,10 @@ enabled = true
 
 [functions.setup-class]
 verify_jwt = false
+[functions.link-parent]
+verify_jwt = false
+[functions.save-parent-contact]
+verify_jwt = false
 
 # Rule 38: the public parent registration form. Genuinely public (no sign-in); refuses every request until
 # REGISTRATION_OPEN=true and its settings are set (38h).

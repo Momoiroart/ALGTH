@@ -24,7 +24,7 @@ const props = (extra: Partial<ClassOverviewProps> = {}): ClassOverviewProps => (
   data, row: { id: 'c1', weekly_pattern: [] }, locale: 'en', today: '2026-11-20', algonova: false,
   state: { setup: { steps: [], next: 'parents', left: 1 }, pupils, hasRoom: false, hasWeekly: false, targetOf: () => null },
   pupilsId: 'pupils', detailsId: 'details', highlightPupil: 'b',
-  addWays: ['existing', 'noLogin', 'accounts'], adding: null, onAdd: () => {}, addForm: null, canManage: true,
+  addWays: ['existing', 'noLogin', 'accounts'], adding: null, onAdd: () => {}, addForm: null, canManage: true, canLinkParent: true,
   onNewPassword: () => {}, onLinkParent: () => {}, askView: () => null,
   lessons: [{ id: 'l1' }, { id: 'l2' }], lessonsGiven: 1, onGiveLessons: () => {},
   teacherName: 'Demo Teacher A', editing: null, onEdit: () => {}, teacherForm: null, courseForm: null, settingsForm: null, onChangeTimes: () => {},
@@ -52,7 +52,7 @@ describe('class Overview (T1 P4·C, target P4C-target class page)', () => {
     expect(labels.every(Boolean)).toBe(true);
     expect(labels).toEqual(expect.arrayContaining([
       'Add a pupil at the school', 'Make a new pupil account', 'Add a pupil without a login',
-      'New first password', 'Link another parent', 'Link a parent',
+      'New first password', 'Link another parent', 'Create and link parent account',
       'Give or change lessons', 'Change teacher', 'Change times', 'Change course',
     ]));
   });
@@ -71,15 +71,24 @@ describe('class Overview (T1 P4·C, target P4C-target class page)', () => {
   it('a pupil with no login has no parent button; it says why in plain words', () => {
     const html = render();
     expect(html).toContain('does not sign in here');
-    expect(buttons(html).filter(l => l === 'Link a parent')).toHaveLength(1);
+    expect(buttons(html).filter(l => l === 'Create and link parent account')).toHaveLength(1);
   });
 
   it('a viewer who cannot manage accounts sees no add, password or parent buttons', () => {
     const labels = buttons(render({ canManage: false }));
     expect(labels).not.toContain('Add a pupil at the school');
     expect(labels).not.toContain('New first password');
-    expect(labels).not.toContain('Link a parent');
+    expect(labels).not.toContain('Create and link parent account');
     expect(labels).not.toContain('Change teacher');
+  });
+
+  // Owner #11777 Q6 a: a teacher may manage pupils but only an admin makes or links parents; the row says who to ask.
+  it('without the admin right to link parents, the row shows the parent state and who to ask, with no parent button', () => {
+    const html = render({ canLinkParent: false });
+    expect(buttons(html)).not.toContain('Create and link parent account');
+    expect(buttons(html)).not.toContain('Link another parent');
+    expect(html).toContain('An admin links parents.');
+    expect(html).toContain('Demo Parent A');
   });
 
   it('while the parent links load, the pupils card says it is loading and lists no rows', () => {
@@ -97,23 +106,24 @@ describe('class Overview (T1 P4·C, target P4C-target class page)', () => {
   it('Thai words come from the Thai file and match the target', () => {
     const html = render({ locale: 'th' });
     expect(html).toContain('นักเรียนและผู้ปกครอง');
-    expect(html).toContain('เชื่อมผู้ปกครอง');
+    expect(html).toContain('สร้างบัญชีผู้ปกครองและเชื่อม');
     expect(html).toContain('เปิดให้แล้ว 1 จาก 2 บท');
     expect(html).toContain('ข้อมูลคลาส');
   });
 
-  // P4·C review 4 (Relief 10:52): after a reload the pupil said "No parent linked yet" with no sign an invite was sent.
-  it('a pupil with an open invite says the invite is waiting and offers a new one (EN + TH)', () => {
+  // Owner #11777 Q3 a: invite codes are retired. An old invite still open is not a parent: the row offers the one-step
+  // account, with no invite words (EN + TH).
+  it('a pupil with an old open invite is offered the one-step parent account, with no invite words (EN + TH)', () => {
     const invited = [{ ...pupils[1], invited: true as const }, pupils[0], pupils[2]];
     const state = { setup: { steps: [], next: 'parents' as const, left: 1 }, pupils: invited, hasRoom: false, hasWeekly: false, targetOf: () => null };
-    const html = render({ state });
-    expect(html).toContain('Invite sent. Waiting for the parent to accept it.');
-    expect(html).not.toContain('No parent linked yet');
-    expect(buttons(html)).toContain('Send a new invite');
-    expect(buttons(html)).not.toContain('Link a parent');
-    const th = render({ state, locale: 'th' });
-    expect(th).toContain('ส่งคำเชิญแล้ว รอผู้ปกครองตอบรับ');
-    expect(buttons(th)).toContain('ส่งคำเชิญใหม่');
+    const html = render({ state, canLinkParent: true });
+    expect(html).not.toContain('Invite sent');
+    expect(html).not.toContain('invite code');
+    expect(html).toContain('No parent linked yet');
+    expect(buttons(html)).toContain('Create and link parent account');
+    const th = render({ state, locale: 'th', canLinkParent: true });
+    expect(th).not.toContain('ส่งคำเชิญ');
+    expect(buttons(th)).toContain('สร้างบัญชีผู้ปกครองและเชื่อม');
   });
 
   it('badge letter skips a Thai leading vowel', () => {

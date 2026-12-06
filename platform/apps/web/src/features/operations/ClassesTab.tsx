@@ -38,6 +38,8 @@ import { ClassAttentionBand } from './admin-v2/ClassAttentionBand';
 import { useClassMeetings } from './admin-v2/classMeetings';
 import { bangkokToday } from './admin-v2/feeModel';
 import { InlineAsk } from './admin-v2/InlineAsk';
+import { LinkParentPanel } from './admin-v2/LinkParentPanel';
+import { parentLinkEn, parentLinkTh } from './admin-v2/parent-link.i18n';
 import { LessonAccessList, MeetingsList, slotText, usualSlot } from './admin-v2/ClassPageParts';
 import { CourseChip } from './admin-v2/ClassRowParts';
 import { ClassWizard } from './admin-v2/ClassWizard';
@@ -69,7 +71,7 @@ type Card = { username: string; temporary_password: string };
 type FormNote = { form: 'create' | 'manage' | 'pupil'; kind: 'error' | 'ok'; text: string; field?: 'code' | 'name' | 'teacher' };
 // P4·C review 4-5: each one-time code keeps where it was made ('add' = the add-pupils form, else the pupil's id), so the new
 // Overview shows it there instead of at the top of the page.
-const NO_CARDS = { classId: '', list: [] as Card[], at: '' }, NO_INVITE = { classId: '', token: '', at: '', emailed: false };
+const NO_CARDS = { classId: '', list: [] as Card[], at: '' }, NO_PARENT_LINK = { classId: '', at: '' };
 type Run = (fn: () => PromiseLike<{ error: { code?: string; message?: string } | null }>, success?: string, options?: ActionOptions) => Promise<boolean>;
 
 export function ClassesTab({ data, run, admin, preview = false }: { data: OpsData; run: Run; admin: boolean; preview?: boolean }) {
@@ -111,7 +113,8 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const base = admin ? '/admin' : '/teach';
   // One-time codes live only in memory, with the class they were made for (Claude 02:18 R9 P3 #8).
   const [cards, setCards] = useState(NO_CARDS);
-  const [invite, setInvite] = useState(NO_INVITE);
+  // The open one-step parent panel (link-parent), with the class it was opened in; its card lives inside the panel.
+  const [parentLink, setParentLink] = useState(NO_PARENT_LINK);
   const [declining, setDeclining] = useState(false);
   const [declineError, setDeclineError] = useState('');
   const [declineCloses, setDeclineCloses] = useState(0);
@@ -193,7 +196,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const selected = visibleClasses.find((c) => c.id === classId)
     ?? (!admin || (!classId && location.hash === '#accounts') ? shownClasses[0] : undefined);
   // One-time codes, form notes and a started decline go when the class shown or the user changes (P3 #8).
-  useEffect(() => { setCards(NO_CARDS); setInvite(NO_INVITE); setDeclining(false); setDeclineError(''); setNote(null); setAsk(null); committedDecline.current = null;
+  useEffect(() => { setCards(NO_CARDS); setParentLink(NO_PARENT_LINK); setDeclining(false); setDeclineError(''); setNote(null); setAsk(null); committedDecline.current = null;
     setAdding(undefined); setEditing(null); setHighlightPupil(undefined); }, [selected?.id, auth.session?.user.id]);
   // Teachers' "Student accounts" link: keep the roster in view while the class page settles (fix request B).
   const rosterShown = !!selected;
@@ -277,7 +280,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     onOpen={id => openClass(id)} /> : null;
   // The confirm names the person (Claude 05:07 P3). A failed pause or resume may have half happened (the account
   // paused, its sign-in not yet blocked), so it says so and reloads, instead of 'nothing was saved'.
-  const pc = locale === 'en' ? classPageEn : classPageTh;
+  const pc = locale === 'en' ? classPageEn : classPageTh, plCopy = locale === 'en' ? parentLinkEn : parentLinkTh;
   // The switched-off admin view keeps the browser's confirm and prompt (the W4 and workflow specs accept those dialogs).
   const inline = preview || !admin;
   const askFirst = (row: string, text: string, ok: string, go: (value: string) => void, field?: boolean) => {
@@ -458,18 +461,16 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
       return { error: null };
     }));
   };
-  const inviteParent = (studentId: string) => {
-    if (!canManageAccounts) return;
-    askFirst(studentId, copy.parentEmail, pc.inviteOk, (email) => {
-      if (!email) return;
-      void run(async () => {
-        const r = await edge('invite-parent', { student_id: studentId, email });
-        setInvite({ classId: current, token: r.token, at: studentId, emailed: r.emailed === true });
-        void queryClient.invalidateQueries({ queryKey: ['class-parent-invites'] });
-        return { error: null };
-      });
-    }, true);
+  // Owner #10775 / #11777: an admin makes and links the parent account in the pupil's row (link-parent); no invite code.
+  const openParentLink = (studentId: string) => {
+    if (!canManageAccounts || !admin) return;
+    setAsk(null); setParentLink({ classId: current, at: studentId });
   };
+  const parentPanel = (studentId: string) => parentLink.classId === current && parentLink.at === studentId && <LinkParentPanel
+    key={studentId} studentId={studentId} child={name(studentId)} locale={locale} signInUrl={`${window.location.origin}/login`}
+    call={body => edge('link-parent', body)}
+    onLinked={() => { void queryClient.invalidateQueries({ queryKey: ['class-parent-links'] }); void queryClient.invalidateQueries({ queryKey: ['family-attention'] }); }}
+    onClose={() => { setParentLink(NO_PARENT_LINK); document.getElementById(`pupil-${studentId}`)?.focus(); }} />;
   const addPupil = (form: HTMLFormElement) => {
     const displayName = String(new FormData(form).get('display_name') ?? '').trim();
     if (!displayName) { setNote({ form: 'pupil', kind: 'error', text: copy.pupilNameRequired, field: 'name' }); focusAfter('pupil'); return; }
@@ -643,7 +644,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
           // holds a button (P3 #1, #4).
           const actions = [
             canManageAccounts && !noLogin && !frozen && <button key="reset" type="button" onClick={() => resetPassword(m.student_id, s?.username ?? '')}>{copy.resetPassword}</button>,
-            canManageAccounts && !noLogin && !frozen && <button key="invite" type="button" onClick={() => inviteParent(m.student_id)}>{copy.parentInvite}</button>,
+            admin && canManageAccounts && !noLogin && !frozen && <button key="parent" type="button" onClick={() => openParentLink(m.student_id)}>{plCopy.open}</button>,
             admin && !noLogin && <button key="freeze" type="button" onClick={() => toggleFreeze(m.student_id, !frozen)}>{frozen ? copy.unfreeze : copy.freeze}</button>,
             // A pause whose ban step failed stays paused; this repeats it (freeze-account's retry path). Secondary to
             // Resume, with its reason beside it (P3 #2).
@@ -664,6 +665,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
               <th scope="row">{name(m.student_id)}<small>{noLogin ? refOf(m.student_id) : s?.username}</small>
                 {group && (v2 ? <details className="admin-row-menu"><summary>{pc.manage}<span className="school-today-sr-only">: {name(m.student_id)}</span></summary>{group}</details> : group)}
                 {askView(m.student_id)}
+                {!setupState && parentPanel(m.student_id)}
               </th>
               <td>{noLogin ? copy.noLogin : frozen ? copy.frozen : s?.must_change_password ? copy.firstPassword : copy.activated}</td>
               {summary && <td className="admin-roster-done">
@@ -720,15 +722,6 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
       }}>{copy.printCards}</button>
       <button type="button" onClick={() => setCards(NO_CARDS)}>{copy.clearCodes}</button>
     </section>
-  );
-  const inviteBlock = invite.classId === current && invite.token && (
-    <aside className="ops-cards" aria-live="polite">
-      <p>{invite.emailed ? copy.inviteEmailed : copy.inviteNotEmailed}</p>
-      <p>{copy.inviteHelp}</p>
-      <code>{invite.token}</code>
-      <button type="button" onClick={() => void navigator.clipboard.writeText(invite.token)}>{copy.copyCode}</button>
-      <button type="button" onClick={() => setInvite(NO_INVITE)}>{copy.clear}</button>
-    </aside>
   );
   const lessonAccess = <BulkLessonAccessSection data={data} classId={current}>
   <p className="ops-muted">{t.accessHelp}</p>
@@ -905,8 +898,8 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
               addWays={modes} adding={addingNow} onAdd={setAdding} canManage={canManageAccounts}
               addForm={addingNow === 'existing' ? addExistingForm : addingNow === 'accounts' ? createStudentsForm
                 : addingNow === 'noLogin' ? <><p className="ops-muted">{copy.addNoLoginHelp}</p>{noLoginForm}</> : null}
-              onNewPassword={resetPassword} onLinkParent={inviteParent}
-              askView={id => <>{askView(id)}{cards.at === id && cardsBlock}{invite.at === id && inviteBlock}</>}
+              canLinkParent={admin} onNewPassword={resetPassword} onLinkParent={openParentLink}
+              askView={id => <>{askView(id)}{cards.at === id && cardsBlock}{parentPanel(id)}</>}
               addResult={cards.at === 'add' && cardsBlock}
               lessons={lessons} lessonsGiven={lessonsGiven} onGiveLessons={giveLessons}
               teacherName={selected.teacher_id ? name(selected.teacher_id) || detailCopy.teacherUnavailable : ''}
@@ -958,7 +951,6 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
               {eachLesson}</div></>}
             {rosterTable}
             {!overviewCards && cardsBlock}
-            {!overviewCards && inviteBlock}
           </div>}
           {has('lessons') && <div {...panel('lessons')}>
             <h3 id="lesson-access" tabIndex={-1}>{copy.lessonAccess}</h3>
@@ -1028,7 +1020,6 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
       </details>}
 
       {cardsBlock}
-      {inviteBlock}
 
       {canManageAccounts && !algonova && <><h3 className="ops-class-group" id={`${ids}-lessons`}><b>{admin ? 3 : 1}</b>{t.groupLessons}</h3><h3 id="lesson-access" tabIndex={-1}>{copy.lessonAccess}</h3>
       {lessonAccess}</>}

@@ -1,5 +1,5 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { useEffect, useRef, useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { ArrowRight, BookOpen, TriangleAlert, CalendarCheck2, CalendarDays, Check, CheckCircle2, CircleSlash, Code2, Globe2, Lock, MapPin, MessageSquareText, Moon, Sparkles, Sprout, Trophy, User, Users, type LucideIcon } from 'lucide-react';
 import { denseCalendarEn } from '../../i18n/denseCalendar.en';
@@ -117,27 +117,6 @@ function useChildDetails(childId: string | undefined) {
       ...sessions,
     };
   } });
-}
-
-function InviteForm({ open }: { open: boolean }) {
-  const auth = useAuth(); const t = useFamilyCopy(); const cache = useQueryClient(); const id = useId();
-  const [token, setToken] = useState(''); const [busy, setBusy] = useState(false); const [state, setState] = useState<'idle' | 'done' | 'error'>('idle');
-  const accept = async (event: FormEvent) => {
-    event.preventDefault(); setBusy(true); setState('idle');
-    try {
-      const client = await getSupabaseClient();
-      const { data, error } = await client.functions.invoke('accept-parent-invite', { body: { token: token.trim() } });
-      if (error || data?.ok !== true) throw new Error('invite');
-      setToken(''); setState('done');
-      await cache.invalidateQueries({ queryKey: ['family-children', auth.session?.user.id] }); await auth.refresh();
-    } catch { setState('error'); } finally { setBusy(false); }
-  };
-  return <details className="family-invite" open={open || undefined}><summary>{open ? t.linkFirst : t.linkChild}</summary><form onSubmit={event => void accept(event)}>
-    <p id={`${id}-help`}>{t.inviteHelp}</p>
-    <label>{t.inviteCode}<input value={token} onChange={event => setToken(event.target.value.trim().toLowerCase())} required pattern="[a-f0-9]{48}" autoComplete="off" spellCheck={false} aria-describedby={`${id}-help${state === 'error' ? ` ${id}-note` : ''}`} aria-invalid={state === 'error' || undefined}/></label>
-    <button disabled={busy}>{busy ? t.linking : t.linkButton}</button>
-    {state !== 'idle' && <p id={`${id}-note`} className="family-invite-note" data-state={state} role={state === 'error' ? 'alert' : 'status'}>{state === 'done' ? t.linked : t.inviteFailed}</p>}
-  </form></details>;
 }
 
 const statusIcon: Record<ChildStatus, LucideIcon> = { active: Sparkles, starting: Sprout, quiet: Moon, waiting: CalendarDays, elsewhere: Globe2 };
@@ -365,8 +344,7 @@ export function FamilyPage() {
         </section>{band}</div>
         {details.isPending ? skeleton(t.loadingDetails, false) : details.isError ? retry(details.refetch, t.detailsFailed) : summary}
       </>}
-    {/* With no child linked yet, the invitation is the one thing to do, so it starts open. */}
-    <InviteForm open={children.data?.length === 0}/>
+    {/* Owner #11777 Q3 a: the school links the child for the parent; there is no code to type here any more. */}
   </div>;
 }
 

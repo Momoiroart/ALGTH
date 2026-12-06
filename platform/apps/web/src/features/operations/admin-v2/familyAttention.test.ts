@@ -11,7 +11,8 @@ describe('families need you (a7-families)', () => {
   it('keeps only well-formed items and a total no smaller than the items', () => {
     const parsed = parseFamilyAttention({ total: 1, signed_in: ['parent-1', 7],
       items: [issue('invite'), { kind: 'other', since: '2026-10-20' }, { kind: 'no_child' }, null, issue('unchecked', { parent_name: '' })] });
-    expect(parsed.items.map(item => item.kind)).toEqual(['invite', 'unchecked']);
+    // Owner #11777 Q3 a: an old open invite is shown as a child with no parent (the fix is the one-step account).
+    expect(parsed.items.map(item => item.kind)).toEqual(['no_parent', 'unchecked']);
     expect(parsed.items[1].parent_name).toBeNull();
     expect(parsed.total).toBe(2);
     expect(parsed.signed_in).toEqual(['parent-1']);

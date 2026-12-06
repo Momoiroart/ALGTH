@@ -20,7 +20,9 @@ export function parseFamilyAttention(value: unknown): FamilyAttention {
     const item = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
     const kind = text(item.kind), since = text(item.since);
     if (!kind || !KINDS.includes(kind) || !since) return [];
-    return [{ kind: kind as FamilyIssueKind, since, parent_id: text(item.parent_id), parent_name: text(item.parent_name),
+    // Owner #11777 Q3 a: no more invite codes. A child whose old invite is still open simply has no parent yet, and the
+    // fix is the same one-step parent account in the child's class.
+    return [{ kind: (kind === 'invite' ? 'no_parent' : kind) as FamilyIssueKind, since, parent_id: text(item.parent_id), parent_name: text(item.parent_name),
       student_id: text(item.student_id), student_name: text(item.student_name), class_id: text(item.class_id), class_name: text(item.class_name) }];
   });
   const total = typeof reply.total === 'number' && Number.isSafeInteger(reply.total) && reply.total >= items.length ? reply.total : items.length;
