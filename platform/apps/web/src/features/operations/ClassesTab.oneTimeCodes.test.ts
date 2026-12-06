@@ -27,7 +27,7 @@ vi.mock('./useOps', async importOriginal => ({
 }));
 vi.mock('../auth/AuthProvider', () => ({ useAuth: () => ({ locale: 'en', roles: ['admin'], session: { user: { id: 'admin' } }, profile: { org_id: 'org' } }) }));
 const storedInvites = vi.hoisted(() => ({ open: false }));
-const storedLinks = vi.hoisted(() => ({ verified: false }));
+const storedLinks = vi.hoisted(() => ({ verified: false, name: '' }));
 vi.mock('../../lib/backend-client', () => ({ getSupabaseClient: async () => ({
   rpc: async () => ({ data: [], error: null }),
   from: (table: string) => { const q = { table, select: () => q, eq: () => q, in: () => q }; return q; },
@@ -35,7 +35,8 @@ vi.mock('../../lib/backend-client', () => ({ getSupabaseClient: async () => ({
 vi.mock('./pagedRead', async importOriginal => ({ ...await importOriginal<typeof import('./pagedRead')>(),
   readAllRows: async (build: () => { table: string }) => {
     const { table } = build();
-    if (table === 'guardian_links' && storedLinks.verified) return [{ guardian_id: 'parent', student_id: 'pupil', verified_at: '2026-12-07', parent_contacts: { display_name: 'Khun Synthetic' } }];
+    if (table === 'guardian_links' && storedLinks.verified) return [{ guardian_id: 'parent', student_id: 'pupil', verified_at: '2026-12-07' }];
+    if (table === 'parent_contacts' && storedLinks.name) return [{ parent_id: 'parent', display_name: storedLinks.name }];
     if (table === 'parent_invites' && storedInvites.open) return [{ id: 'invite', student_id: 'pupil', expires_at: '2099-01-01T00:00:00Z', accepted_at: null }];
     return [];
   },
@@ -54,7 +55,7 @@ Object.assign(dom.FakeElement.prototype, {
 
 let root: Root | undefined, client: QueryClient;
 const realFormData = globalThis.FormData;
-afterEach(async () => { if (root) await act(async () => root!.unmount()); root = undefined; client?.clear(); resetDom(); edgeCalls.length = 0; storedInvites.open = false; storedLinks.verified = false; globalThis.FormData = realFormData; });
+afterEach(async () => { if (root) await act(async () => root!.unmount()); root = undefined; client?.clear(); resetDom(); edgeCalls.length = 0; storedInvites.open = false; storedLinks.verified = false; storedLinks.name = ''; globalThis.FormData = realFormData; });
 afterAll(removeDom);
 
 const data = {
@@ -116,17 +117,26 @@ describe('one-step parent account beside the pupil (Owner #10775 / #11777)', { t
     expect(after.textContent).toContain(parentLinkEn.copy);
     expect(after.textContent).not.toContain('must change');
     expect(after.textContent).not.toContain(parentLinkEn.open);
-    expect(after.textContent).toContain('Khun Synthetic');
+    expect(after.textContent).toContain(parentLinkEn.linkedPending);
     expect(after.textContent).toContain(parentLinkEn.openAnother);
     await act(async () => { reactProps(find(el => el.tagName === 'BUTTON' && el.textContent === parentLinkEn.clear)!).onClick(); await settle(); });
     const closed = find(el => el.getAttribute('id') === 'pupil-pupil')!;
-    expect(closed.textContent).toContain('Khun Synthetic');
+    expect(closed.textContent).toContain(parentLinkEn.linkedPending);
     expect(closed.textContent).toContain(parentLinkEn.openAnother);
     expect(closed.textContent).not.toContain(parentLinkEn.open);
+
+    // Fresh query cache, with neither a profile nor a saved contact name.
+    await act(async () => root!.unmount());
+    client.clear();
+    await mount('/admin/classes?class=class', pupilData);
+    const reloaded = find(el => el.getAttribute('id') === 'pupil-pupil')!;
+    expect(reloaded.textContent).toContain(parentLinkEn.linkedPending);
+    expect(reloaded.textContent).toContain(parentLinkEn.openAnother);
+    expect(reloaded.textContent).not.toContain(classPageEn.overview.noParent);
   });
 
   it('shows a verified link on a fresh page even when the parent profile is not yet in operations', async () => {
-    storedLinks.verified = true;
+    storedLinks.verified = true; storedLinks.name = 'Khun Synthetic';
     await mount('/admin/classes?class=class', pupilData);
     const row = find(el => el.getAttribute('id') === 'pupil-pupil')!;
     expect(row.textContent).toContain('Khun Synthetic');
