@@ -1,6 +1,8 @@
 /* S1 Quest List Picker (mock ck-student-quest-picker-20261203, #7242 pictures 2/7). Lantern Isles tokens only; the
    banner wears the harbour sea (--map-harbor-sea) so course → module → lesson reads as one voyage. */
-.quest { display: grid; gap: 18px; width: 100%; color: var(--color-ink); }
+.quest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; width: 100%; min-width: 0; color: var(--color-ink); }
+.quest-courses { min-width: 0; }
+.quest-banner-backdrop { pointer-events: none; }
 .quest-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; row-gap: 4px; align-items: end; }
 .quest-head > * { grid-column: 1; }
 /* Mock: the course picker sits at the right of the title block; the class picker (more than one class) joins it. */

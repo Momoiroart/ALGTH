@@ -141,7 +141,7 @@ try {
       while (await page.locator('.intro-cutscene .intro-next').isVisible().catch(() => false)) { await page.locator('.intro-cutscene .intro-next').click(); await page.waitForTimeout(250); }
       await page.screenshot({ path: `${out}/${tag}-2-coach.png` });
       steps.push({ coach: await page.locator('.intro-coach').innerText().catch(() => null) });
-      await page.locator('.quest-list-item').nth(1).click(); await page.waitForTimeout(600);
+      await page.locator('.quest-list-item').nth(1).scrollIntoViewIfNeeded(); await page.locator('.quest-list-item').nth(1).click(); await page.waitForTimeout(600);
       steps.push({ next: await page.locator('.intro-cutscene').getAttribute('data-feature').catch(() => null) });
       await page.screenshot({ path: `${out}/${tag}-3-next.png` });
       results.intro.push({ tag, steps, errors }); console.log(tag, JSON.stringify(steps));
