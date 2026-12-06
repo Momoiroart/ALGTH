@@ -10,6 +10,7 @@ import { studentEn } from '../../../i18n/student.en';
 import { studentTh } from '../../../i18n/student.th';
 import type { CourseMap, MapLesson } from '../courseMapModel';
 import { QuestPicker } from './QuestPicker';
+import { intros } from '../intro/introMemory';
 
 const knight = { id: 'ck', slug: 'coding-knight', title: { en: 'Coding Knight', th: 'อัศวินนักโค้ด' } };
 const m1 = { id: 'm1', courseId: 'ck', title: { en: 'Coding Knight Island', th: 'เกาะ Coding Knight' }, sortOrder: 1 };
@@ -23,7 +24,9 @@ const lessons: MapLesson[] = [
 const map: CourseMap = { classes: [{ id: 'B', name: 'Class B', courseIds: ['ck'] }], elsewhere: [], courses: [knight], modules: [m1, m2], lessons, byClass: new Map([['B', lessons]]) };
 
 let host: HTMLDivElement; let root: Root;
-beforeEach(() => { vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true); host = document.body.appendChild(document.createElement('div')); root = createRoot(host); });
+// The first-time intros have their own tests (QuestIntros.dom.test.ts); here they count as seen.
+const seenAll = () => { for (const feature of ['quest.scroll', 'quest.talk', 'quest.course-switcher']) intros.mark('guest', feature); };
+beforeEach(() => { vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true); seenAll(); host = document.body.appendChild(document.createElement('div')); root = createRoot(host); });
 afterEach(() => { act(() => root.unmount()); host.remove(); vi.unstubAllGlobals(); });
 
 function Where() { return h('output', null, useLocation().pathname + useLocation().search); }

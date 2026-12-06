@@ -192,7 +192,6 @@ export const studentTh: StudentCopy = {
     'ck-l8': 'ปีนขึ้นยอดหอคอยไปพบลูกมังกร',
   } as Record<string, string>,
   questCourseCards: 'สลับคอร์ส', questCourseHere: 'อยู่ที่นี่', questCourseLessons: (done: number, total: number) => `${done} / ${total} บท`,
-  introSkip: 'ข้าม', introNext: 'ต่อไป', introGotIt: 'เข้าใจแล้ว', introStep: (n: number, total: number) => `${n} / ${total}`,
   introScroll: [
     'ทุกภารกิจคือม้วนกระดาษ เลือกภารกิจจากรายการเพื่อคลี่ม้วนออก',
     'ในม้วนบอกเป้าหมาย รางวัล และปุ่มเริ่มภารกิจ',

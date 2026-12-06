@@ -1,0 +1,12 @@
+﻿import path from 'node:path'; import { pathToFileURL } from 'node:url';
+const root = process.cwd();
+const { chromium } = await import(pathToFileURL(path.join(root, 'node_modules/@playwright/test/index.mjs')));
+const { preview } = await import(pathToFileURL(path.join(root, 'node_modules/vite/dist/node/index.js')));
+const server = await preview({ root: 'apps/web', preview: { host: '127.0.0.1', port: 0 }, logLevel: 'warn' });
+const base = `http://127.0.0.1:${server.httpServer.address().port}`;
+const browser = await chromium.launch({ channel: 'msedge' });
+const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+await page.goto(base + '/login'); await page.waitForTimeout(1500);
+const r = await page.evaluate(() => { const s = getComputedStyle(document.documentElement); return ['--ink','--surface','--color-ink','--color-surface','--map-lamp','--font-display','--radius-card'].map(k => k + '=' + s.getPropertyValue(k).trim()); });
+console.log(r.join('\n'));
+await browser.close(); await new Promise(r => server.httpServer.close(r));

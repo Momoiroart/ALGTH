@@ -90,7 +90,7 @@ function CourseMapView() {
     <div className="course-map-main">
       <QuestPicker key={course.id} map={map} course={course} modules={modules} lessons={source} classId={classId} locale={auth.locale} t={t}
         unit={activeModule || ''} calm={prefs.lite || prefs.reducedMotion || isCalm()} still={prefs.reducedMotion || isCalm()}
-        scene={!prefs.lite && webglAvailable()} learner={auth.student?.user_id ?? auth.profile?.id ?? ''} kind={playerKind(map, course.id)} onClass={pickClass}/>
+        scene={!prefs.lite && webglAvailable()} kind={playerKind(map, course.id)} onClass={pickClass}/>
       {practice}
     </div>
   </div>;

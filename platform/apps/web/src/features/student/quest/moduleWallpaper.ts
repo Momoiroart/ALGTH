@@ -152,7 +152,7 @@ const LAYOUTS: Record<ModuleWallpaperKey, Layout> = {
     eye: new THREE.Vector3(.4, 1.1, 5.4), target: new THREE.Vector3(.2, .8, -1.6), fov: 30, minHorizontalFov: 56,
     kit: { at: new THREE.Vector2(-.9, 2.2), height: 1.25, yaw: .35 },
     guest: { at: new THREE.Vector2(1.3, .9), height: 1.7, yaw: -.45 },
-    guest2: { at: new THREE.Vector2(.25, 2.5), height: .35, yaw: -.2 },
+    guest2: { at: new THREE.Vector2(.35, 1.25), height: .32, yaw: -.35 },
     props: 'camp',
     lights: [new THREE.Vector3(-2.4, .9, -.6), new THREE.Vector3(-1.4, .9, -1.4), new THREE.Vector3(-.3, .9, -2.1)],
   },
@@ -341,7 +341,8 @@ export function mountModuleWallpaper(host: HTMLElement, key: ModuleWallpaperKey,
       return { mixer, reaction, cape: find(['cape']) && mixer.clipAction(find(['cape'])!).play() };
     };
     const kitAnim = play(kitSource, ['idle'], ['talk']);
-    const guestAnim = play(guestSource, ['idle', 'Crab_Idle'], ['react', 'prepare', 'clear', 'Crab_TorchRetreat']);
+    // Guardian (react), baby dragon (wing: it flaps on Talk), crab (Crab_TorchRetreat).
+    const guestAnim = play(guestSource, ['idle', 'Crab_Idle'], ['react', 'wing', 'prepare', 'Crab_TorchRetreat']);
     const guest2Anim = play(models.get('guest2'), ['Crab_Idle', 'idle'], ['Crab_TorchRetreat', 'react']);
 
     // ---- Foreground: out-of-focus mounds at the bottom corners ----

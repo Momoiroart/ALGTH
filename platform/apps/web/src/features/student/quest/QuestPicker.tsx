@@ -30,8 +30,8 @@ import babyDragonArt from '../players/knight/art/quest-prop-baby-dragon.webp?url
 import { GuideFace, guideFor } from '../harbor/HarborDispatch';
 import { SELECTOR_STACKED, usePhone } from '../harbor/usePhone';
 import type { BannerState } from '../harbor/bannerScene';
-import { CourseCards } from './CourseCards';
-import { FeatureIntro, readSeen, writeSeen, type CutsceneBeat, type Tutorial } from './firstTime';
+import { CourseCards, courseCardArt } from './CourseCards';
+import { FeatureIntro, useFirstTime } from '../intro/FeatureIntro';
 import type { ModuleWallpaper, ModuleWallpaperKey } from './moduleWallpaper';
 import './quest-picker.css';
 
@@ -62,7 +62,7 @@ const GUEST_ART: Record<ModuleWallpaperKey, keyof typeof PROPS> = { 'ck-m1': 'gu
 const stills = import.meta.glob<string>('./assets/module-*.webp', { eager: true, query: '?url', import: 'default' });
 type Course = CourseMap['courses'][number];
 
-export function QuestPicker({ map, course, modules, lessons, classId, locale, t, unit = '', calm, still = calm, scene = false, learner = '', kind, onClass }: {
+export function QuestPicker({ map, course, modules, lessons, classId, locale, t, unit = '', calm, still = calm, scene = false, kind, onClass }: {
   map: CourseMap; course: Course; modules: MapModule[]; lessons: MapLesson[]; classId: string; locale: string; t: StudentCopy;
   unit?: string;
   /** Lite or reduced motion: no transitions on the page. */
@@ -71,8 +71,6 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   still?: boolean;
   /** Full with WebGL: the living module banner. */
   scene?: boolean;
-  /** The signed-in learner (first-time intros are remembered per learner). */
-  learner?: string;
   kind?: string;
   /** With more than one class, the class choice sits in the header beside the course (one row on phones). */
   onClass?: (id: string) => void;
@@ -90,6 +88,10 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   // First-time tutorials end when the learner has really used the control.
   const [triedScroll, setTriedScroll] = useState(false);
   const [triedTalk, setTriedTalk] = useState(false);
+  const [triedCourses, setTriedCourses] = useState(false);
+  // One intro at a time: a later one holds while an earlier one is still to be seen on this visit.
+  const [introStep, setIntroStep] = useState(0);
+  const scrollSeen = useFirstTime('quest.scroll').seen, talkSeen = useFirstTime('quest.talk').seen;
   const chosen = quests.find(quest => quest.id === picked) ?? nextLesson(quests) ?? quests[0];
   // With no class in the URL, the one class that teaches this course still names it (mock: "Coding Knight / Class A").
   const teaching = map.classes.filter(item => item.courseIds.includes(course.id));
@@ -139,10 +141,12 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   const wideStill = wallKey ? stills[`./assets/module-${wallKey}-wide.webp`] : undefined;
   const mobileStill = wallKey ? stills[`./assets/module-${wallKey}-mobile.webp`] : undefined;
   const showScene = live && sceneState !== 'fallback';
-  const guest = wallKey ? GUEST_ART[wallKey] : undefined;
+  // The shared intro shows its art full bleed (object-fit: cover): a wide scene picture, never a cut-out prop.
+  const introArt = wideStill ?? courseCardArt(course.slug) ?? island;
   const talk = () => { setBeat(value => Math.min(value + 1, 2)); setTriedTalk(true); };
-  const introLabels = { skip: t.introSkip, next: t.introNext, gotIt: t.introGotIt, step: t.introStep };
 
+  const courseCards = <CourseCards key="courses" courses={map.courses} current={course.id} lessons={map.lessons} classId={classId} lang={lang} t={t} id={coursesId}
+    onPick={() => setTriedCourses(true)}/>;
   // Keyed so crossing the phone width moves the card without remounting it (focus kept), as on the harbour.
   const questCard = <Fragment key="card">
       {chosen && <section className="quest-card" id={cardId} aria-labelledby={`${cardId}-title`} data-state={chosen.state} data-scroll="" data-unroll={unrolled % 2}>
@@ -180,11 +184,12 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
           </select>
         </label>
       </div>}
+      {/* Wide: the course cards sit at the right of the title, where the mock had the course picker (Start stays in the
+          first screen). Stacked: they follow the quest card, so Start still leads. */}
+      {!phone && courseCards}
     </header>
     {phone && questCard}
-
-    <CourseCards courses={map.courses} current={course.id} lessons={map.lessons} classId={classId} lang={lang} t={t} id={coursesId}
-      onPick={() => writeSeen(learner, 'quest.course-switcher')}/>
+    {phone && courseCards}
 
     <section className="quest-modules" aria-label={t.questModules}>
       <h2 className="quest-section-title">{t.questModules}</h2>
@@ -252,25 +257,19 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
         </ol>
       </section>
 
-    {/* Owner #11777: the first time, a short cutscene and a hands-on tutorial per new feature, one after another. */}
-    {learner && <QuestIntros learner={learner} locale={lang} calm={still} labels={introLabels}
-      steps={[
-        // Order: the quest scroll first (the page's main job), then Talk, then the course cards.
-        { id: 'quest.scroll', cutscene: t.introScroll.map((caption, i) => ({ art: i === 0 && propKey ? PROPS[propKey] : undefined, caption: same(caption) })), tutorial: { target: '.quest-list-item', say: same(t.introScrollTry), done: triedScroll } },
-        { id: 'quest.talk', cutscene: t.introTalk(guide.name[lang]).map(caption => ({ art: guest ? PROPS[guest] : undefined, caption: same(caption) })), tutorial: { target: '.quest-talk', say: same(t.introTalkTry(guide.name[lang])), done: triedTalk } },
-        ...(map.courses.length > 1 ? [{ id: 'quest.course-switcher', cutscene: t.introCourses.map(caption => ({ caption: same(caption) })), tutorial: { target: '.quest-course-card:not([aria-current])', say: same(t.introCoursesTry), done: false } }] : []),
-      ]}/>}
+    {/* Owner #11777: the first time, a short cutscene and a hands-on tutorial per new feature (shared intro,
+        features/student/intro), one after another: the quest scroll, then Talk, then the course cards. */}
+    {chosen && <FeatureIntro featureId="quest.scroll" locale={lang} title={same(t.questTitle)}
+      cutscene={t.introScroll.map(caption => ({ art: introArt, caption: same(caption) }))}
+      tutorial={{ target: '.quest-list-item', say: same(t.introScrollTry), done: triedScroll }} onFinish={() => setIntroStep(1)}/>}
+    <FeatureIntro featureId="quest.talk" locale={lang} title={same(t.harborTalk(guide.name[lang]))} hold={!!chosen && introStep < 1 && !scrollSeen}
+      cutscene={t.introTalk(guide.name[lang]).map(caption => wallKey ? { art: PROPS[GUEST_ART[wallKey]], fit: 'contain' as const, caption: same(caption) } : { art: introArt, caption: same(caption) })}
+      tutorial={{ target: '.quest-talk', say: same(t.introTalkTry(guide.name[lang])), done: triedTalk }} onFinish={() => setIntroStep(2)}/>
+    {map.courses.length > 1 && <FeatureIntro featureId="quest.course-switcher" locale={lang} title={same(t.questCourseCards)} hold={introStep < 2 && !talkSeen}
+      cutscene={t.introCourses.map(caption => ({ art: courseCardArt(course.slug) ?? introArt, caption: same(caption) }))}
+      tutorial={{ target: '.quest-course-card:not([aria-current])', say: same(t.introCoursesTry), done: triedCourses }}/>}
   </div>;
 }
 
-/** The copy object is already in the learner's language; the intro takes { th, en }. */
+/** The copy object is already in the learner's language; the shared intro takes { th, en }. */
 const same = (text: string) => ({ th: text, en: text });
-type IntroStep = { id: string; cutscene: CutsceneBeat[]; tutorial: Tutorial };
-/** Plays the first unseen intro; when it finishes the next unseen one follows (one at a time, never stacked). */
-function QuestIntros({ learner, locale, calm, labels, steps }: { learner: string; locale: 'th' | 'en'; calm: boolean; labels: { skip: string; next: string; gotIt: string; step: (n: number, total: number) => string }; steps: IntroStep[] }) {
-  const [round, setRound] = useState(0);
-  const step = steps.find(item => !readSeen(learner, item.id));
-  if (!step) return null;
-  return <FeatureIntro key={`${step.id}-${round}`} learner={learner} featureId={step.id} cutscene={step.cutscene} tutorial={step.tutorial}
-    locale={locale} calm={calm} labels={labels} onFinish={() => setRound(value => value + 1)}/>;
-}

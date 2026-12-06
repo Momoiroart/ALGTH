@@ -8,7 +8,6 @@
 .quest-course { display: grid; gap: 6px; font-weight: 800; color: var(--color-ink); }
 .quest-course select { min-width: 220px; min-height: 48px; padding: 0 14px; border: 1px solid var(--color-border); border-radius: var(--radius-control);
   background: var(--color-surface); color: var(--color-ink); font: 700 var(--type-body)/1.5 var(--font-body); }
-.quest-course select:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
 .quest-back { display: inline-flex; align-items: center; gap: 4px; justify-self: start; min-height: 44px; padding: 0 8px 0 0;
   color: var(--color-primary); font-weight: 800; text-decoration: none; }
 .quest-back:hover { text-decoration: underline; text-underline-offset: 4px; }
@@ -92,7 +91,6 @@
 .quest-card-art figcaption { color: var(--island-desert-ink); font-weight: 800; font-size: var(--type-small); line-height: 1.5; text-align: center; }
 .quest-card:not(:has(.quest-card-art)) { grid-template-columns: minmax(0, 1fr); }
 .quest-card-art img { width: min(100%, 200px); height: auto; filter: drop-shadow(0 10px 8px color-mix(in oklab, var(--color-ink) 40%, transparent)); }
-.quest a:focus-visible, .quest button:focus-visible { outline: var(--focus-width) solid var(--color-focus); outline-offset: var(--focus-offset); }
 .quest-empty { padding: 24px; border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--card-shadow); }
 
 /* Stacked (also SELECTOR_STACKED in QuestPicker): one column; module cards one per row so titles keep two lines. */
@@ -140,7 +138,16 @@
 .quest-course-card[aria-current="page"] { box-shadow: inset 0 0 0 2px var(--color-primary); background: var(--color-primary-soft); }
 .quest-course-card[aria-current="page"] small { color: var(--color-primary); font-weight: 800; }
 .quest-course-card:hover { box-shadow: inset 0 0 0 2px var(--color-primary); transform: translateY(-1px); }
-@media (min-width: 1011px) { .quest-courses { margin-top: -6px; } .quest-courses .quest-section-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+/* Wide: the cards sit in the header's right column (where the mock had the course picker), compact, the title row kept. */
+@media (min-width: 1011px) {
+  .quest-head > .quest-courses { grid-column: 2; grid-row: 1 / span 3; align-self: end; max-width: min(56vw, 760px); }
+  .quest-head > .quest-courses .quest-section-title { margin-bottom: 4px; font-size: var(--type-small); color: var(--color-muted); }
+  .quest-head > .quest-courses ul { grid-auto-columns: minmax(150px, 190px); padding-bottom: 4px; }
+  .quest-head > .quest-courses .quest-course-card { grid-template-rows: 56px auto; }
+  .quest-head > .quest-courses .quest-course-card img { height: 56px; }
+  .quest-head > .quest-courses .quest-course-copy { padding: 4px 10px 6px; }
+  .quest-head:has(> .quest-courses) > .quest-pickers { grid-row: 4; }
+}
 
 /* Q4 ก / Q5 ข: the living module banner (Coding Knight M1/M2): the scene fills the banner behind the words, a still of the
    same scene for Lite / reduced motion / a failed scene. A soft shade on the left keeps the words readable. */
@@ -149,21 +156,22 @@
 .quest-banner-backdrop picture, .quest-banner-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; }
 .quest-banner-scene { position: absolute; inset: 0; opacity: 0; transition: opacity 420ms var(--ease-out); }
 .quest-banner[data-scene="ready"] .quest-banner-scene { opacity: 1; }
-.quest-banner[data-wallpaper]::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
-  background: linear-gradient(90deg, color-mix(in oklab, var(--map-harbor-sea-deep) 86%, transparent) 0%, color-mix(in oklab, var(--map-harbor-sea-deep) 55%, transparent) 38%, transparent 64%); }
-.quest-banner[data-wallpaper] .quest-banner-copy { max-width: min(52%, 460px); text-shadow: 0 1px 2px color-mix(in oklab, var(--color-ink) 60%, transparent); }
+/* The words sit on their own solid dusk panel (not a gradient over the moving scene), so they keep their contrast on every
+   frame, still or Lite. */
+.quest-banner[data-wallpaper] .quest-banner-copy { max-width: min(48%, 440px); padding: 14px 16px; border-radius: var(--radius-card);
+  background-color: color-mix(in oklab, var(--map-harbor-sea-deep) 84%, transparent); }
 .quest-banner[data-wallpaper] .quest-talk { z-index: 1; }
 @media (min-width: 1011px) { .quest-stage > .quest-banner[data-wallpaper] { grid-template-columns: minmax(0, 1fr); min-height: 300px; } }
 @media (max-width: 720px) {
-  .quest-banner[data-wallpaper] { min-height: 260px; padding-top: 120px; }
-  .quest-banner[data-wallpaper]::before { background: linear-gradient(0deg, color-mix(in oklab, var(--map-harbor-sea-deep) 92%, transparent) 0%, color-mix(in oklab, var(--map-harbor-sea-deep) 60%, transparent) 48%, transparent 72%); }
-  .quest-banner[data-wallpaper] .quest-banner-copy { max-width: none; }
+  .quest-banner[data-wallpaper] { min-height: 260px; padding: 130px 10px 10px; }
+  .quest-banner[data-wallpaper] .quest-banner-copy { max-width: none; padding: 12px 14px; }
+  .quest-banner[data-wallpaper] .quest-talk { top: 10px; bottom: auto; }
   .quest-banner-backdrop picture, .quest-banner-still { object-position: 60% 30%; }
 }
 
 /* Q6 ก: the quest card is a quest scroll. It unrolls from the top when a quest is chosen; rolled paper edges top and bottom. */
-.quest-card[data-scroll] { position: relative; background: linear-gradient(180deg, var(--island-desert-soft) 0 8px, var(--color-surface) 8px calc(100% - 8px), var(--island-desert-soft) calc(100% - 8px));
-  box-shadow: var(--card-shadow), inset 0 8px 6px -6px color-mix(in oklab, var(--island-desert-ink) 30%, transparent), inset 0 -8px 6px -6px color-mix(in oklab, var(--island-desert-ink) 30%, transparent); }
+.quest-card[data-scroll] { position: relative; border-block: 8px solid var(--island-desert-soft);
+  box-shadow: var(--card-shadow), inset 0 6px 6px -6px color-mix(in oklab, var(--island-desert-ink) 30%, transparent), inset 0 -6px 6px -6px color-mix(in oklab, var(--island-desert-ink) 30%, transparent); }
 .quest-card[data-unroll="0"] .quest-card-body, .quest-card[data-unroll="1"] .quest-card-body { animation: quest-unroll-a 460ms var(--ease-out) both; }
 .quest-card[data-unroll="1"] .quest-card-body { animation-name: quest-unroll-b; }
 @keyframes quest-unroll-a { from { clip-path: inset(0 0 100% 0); opacity: .4; } to { clip-path: inset(0); opacity: 1; } }

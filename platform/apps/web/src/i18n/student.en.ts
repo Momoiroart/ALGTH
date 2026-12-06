@@ -202,8 +202,7 @@ export const studentEn = {
   } as Record<string, string>,
   // Owner #11777 Q3 ก: every course the learner has, as a row of picture cards (never a drop-down list).
   questCourseCards: 'Switch course', questCourseHere: 'You are here', questCourseLessons: (done: number, total: number) => `${done} / ${total} lessons`,
-  // Owner #11777: a short cutscene and a hands-on tutorial the first time a learner meets a new feature.
-  introSkip: 'Skip', introNext: 'Next', introGotIt: 'Got it', introStep: (n: number, total: number) => `${n} / ${total}`,
+  // Owner #11777: a short cutscene and a hands-on tutorial the first time a learner meets a new feature (shared intro).
   introScroll: [
     'Every quest is a scroll. Pick one from the list to unroll it.',
     'The scroll tells you your goal, the reward and where to start.',
