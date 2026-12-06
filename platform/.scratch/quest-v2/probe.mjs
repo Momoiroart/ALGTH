@@ -85,8 +85,8 @@ try {
         const { context, page, errors } = await openPage(browser, { w, h, locale, mode, resume });
         const tag = `${mode}-${w}-${locale}-${resume ? 'resume' : 'new'}`;
         const first = await page.evaluate(() => {
-          const nav = [...document.querySelectorAll('nav')].map(n => n.getBoundingClientRect()).filter(r => r.top > innerHeight / 2 && r.height < 140)[0];
-          const limit = nav ? nav.top : innerHeight; const el = document.querySelector('a.quest-start'); const q = el.getBoundingClientRect();
+          const nav = [...document.querySelectorAll('nav')].filter(n => ['fixed', 'sticky'].includes(getComputedStyle(n).position)).map(n => n.getBoundingClientRect()).find(r => r.top > innerHeight / 2 && r.top < innerHeight && r.height < 140);
+          const limit = Math.min(innerHeight, nav?.top ?? innerHeight); const el = document.querySelector('a.quest-start'); const q = el.getBoundingClientRect();
           const hit = document.elementFromPoint(q.left + q.width / 2, q.top + q.height / 2);
           const banner = document.querySelector('.quest-banner');
           return { limit: Math.round(limit), bottom: Math.round(q.bottom), gap: Math.round(limit - q.bottom), inView: q.top >= 0 && q.bottom <= limit - 4 && !!hit?.closest('a.quest-start'),
