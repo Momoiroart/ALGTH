@@ -147,20 +147,23 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
 
   const courseCards = <CourseCards key="courses" courses={map.courses} current={course.id} lessons={map.lessons} classId={classId} lang={lang} t={t} id={coursesId}
     onPick={() => setTriedCourses(true)}/>;
+  const action = !chosen ? null : locked
+    ? <p className="quest-locked" key="action">{t.notOpen}</p>
+    : <Link className="quest-start" key="action" to={lessonLink(chosen.id, classId, chosen)} lessonKind={kind} data-cue="select">
+      <span>{finished ? t.actionReview : chosen.state === 'current' ? t.continueQuest : t.startQuest}</span><ArrowRight size={20} aria-hidden="true"/></Link>;
   // Keyed so crossing the phone width moves the card without remounting it (focus kept), as on the harbour.
+  // Stacked (Lead CP0, 320x568): Start/Continue follows the title, above the learner tab bar; the details come after it.
   const questCard = <Fragment key="card">
       {chosen && <section className="quest-card" id={cardId} aria-labelledby={`${cardId}-title`} data-state={chosen.state} data-scroll="" data-unroll={unrolled % 2}>
         <div className="quest-card-body">
           <p className="quest-card-line">{t.questLessonLine(chosenIndex + 1, stateWord(chosen))}</p>
           <h2 id={`${cardId}-title`}>{title(chosen.title)}</h2>
           {goal && <p className="quest-goal"><span className="quest-goal-label">{t.questGoal}</span>{goal}</p>}
+          {phone && action}
           {story && <><h3>{t.questTry}</h3><p>{chosen.slug === 'ck-l1' ? t.campLessonMission : t.questTryLines[chosen.slug] ?? story.purpose}</p></>}
           <h3 className="quest-reward-title">{t.questRewardTitle}</h3>
           <p className="quest-reward"><Star size={16} fill="currentColor" aria-hidden="true"/>{t.questReward}</p>
-          {locked
-            ? <p className="quest-locked">{t.notOpen}</p>
-            : <Link className="quest-start" to={lessonLink(chosen.id, classId, chosen)} lessonKind={kind} data-cue="select">
-              <span>{finished ? t.actionReview : chosen.state === 'current' ? t.continueQuest : t.startQuest}</span><ArrowRight size={20} aria-hidden="true"/></Link>}
+          {!phone && action}
         </div>
         {propKey && <figure className="quest-card-art">
           <img src={PROPS[propKey]} alt="" width={256} height={256} draggable={false}/>

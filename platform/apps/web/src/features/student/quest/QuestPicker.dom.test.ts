@@ -234,6 +234,8 @@ describe('Quest List Picker first screen on a phone', () => {
     const order = [...host.querySelectorAll('.quest > *')].map(node => node.classList[0]);
     expect(order.slice(0, 2)).toEqual(['quest-head', 'quest-card']);
     expect(order).toContain('quest-modules');
+    // Lead CP0 320x568: Start sat under the tab bar; stacked, it follows the goal line (DOM order, no CSS order).
+    expect([...host.querySelectorAll('.quest-card-body > *')].slice(0, 4).map(node => node.tagName === 'H2' ? 'h2' : node.classList[0])).toEqual(['quest-card-line', 'h2', 'quest-goal', 'quest-start']);
   });
   // QA return 09:59 (5d49c387): at 1366×768 / 1440×900 Start sat 88–197 px below the screen. Wide: the banner and the
   // quest card share one row under the module cards, so Start is in the first screen; the numbered list follows.
@@ -242,6 +244,7 @@ describe('Quest List Picker first screen on a phone', () => {
     show();
     expect([...host.querySelectorAll('.quest > *')].map(node => node.classList[0])).toEqual(['quest-head', 'quest-modules', 'quest-stage', 'quest-list']);
     expect([...host.querySelectorAll('.quest-stage > *')].map(node => node.classList[0])).toEqual(['quest-banner', 'quest-card']);
+    expect(host.querySelector('.quest-card-body > :last-child')?.classList[0]).toBe('quest-start');
   });
   it('phone: module status on its own line so the title keeps the width (QA 09:59, 320)', async () => {
     const { readFileSync } = await import('node:fs');
