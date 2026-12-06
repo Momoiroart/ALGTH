@@ -121,16 +121,30 @@ describe('Quest List Picker against the mock (self-score wip-1)', () => {
     expect(q('.quest-course-line')?.textContent).toBe('Coding Knight / Class B');
   });
 
-  it('offers the learner\'s other courses in a labelled select, keeping the class', () => {
+  // Owner #7242 ("Course switcher is still drop down listed") and #11777 Q3 ก: every course as a picture card, no select.
+  it('offers the learner\'s other courses as a row of picture cards, keeping the class', () => {
     const luau = { id: 'lu', slug: 'luau', title: { en: 'Luau', th: 'Luau' } };
-    const two: CourseMap = { ...map, courses: [knight, luau] };
+    const mars = { id: 'ma', slug: 'mars', title: { en: 'Mars Academy', th: 'Mars Academy' } };
+    const three: CourseMap = { ...map, courses: [knight, luau, mars] };
     act(() => root.render(h(MemoryRouter, { initialEntries: ['/learn/courses?course=ck&class=B'] },
-      h(QuestPicker, { map: two, course: knight, modules: [m1, m2], lessons, classId: 'B', locale: 'en', t: studentEn, calm: true }), h(Where))));
-    const select = q<HTMLSelectElement>('select.quest-course-select')!;
-    expect(select.labels?.[0]?.textContent).toContain(studentEn.myCourses);
-    expect([...select.options].map(option => option.textContent)).toEqual(['Coding Knight', 'Luau']);
-    act(() => { select.value = 'lu'; select.dispatchEvent(new Event('change', { bubbles: true })); });
+      h(QuestPicker, { map: three, course: knight, modules: [m1, m2], lessons, classId: 'B', locale: 'en', t: studentEn, calm: true }), h(Where))));
+    expect(q('select.quest-course-select')).toBeNull();
+    const nav = q('nav.quest-courses')!;
+    expect(nav.getAttribute('aria-labelledby') && document.getElementById(nav.getAttribute('aria-labelledby')!)?.textContent).toBe(studentEn.questCourseCards);
+    const cards = all('a.quest-course-card');
+    expect(cards.map(card => card.querySelector('strong')?.textContent)).toEqual(['Coding Knight', 'Luau', 'Mars Academy']);
+    expect(cards.map(card => card.getAttribute('href'))).toEqual(['/learn/courses?course=ck&class=B', '/learn/courses?course=lu&class=B', '/learn/courses?course=ma&class=B']);
+    expect(cards[0]!.getAttribute('aria-current')).toBe('page');
+    expect(cards[0]!.textContent).toContain(studentEn.questCourseHere);
+    // The Lobby banner stills dress Coding Knight and Mars; other courses wear their cover.
+    expect(cards[0]!.querySelector('img')?.getAttribute('src')).toContain('course-ck-overlook-wide');
+    expect(cards[2]!.querySelector('img')?.getAttribute('src')).toContain('course-mars-wide');
+    act(() => cards[1]!.click());
     expect(q('output')?.textContent).toBe('/learn/courses?course=lu&class=B');
+  });
+  it('one course: no course row at all', () => {
+    show();
+    expect(q('nav.quest-courses')).toBeNull();
   });
 
   it('numbers every quest in the list, locked ones too, and says the state in words', () => {
@@ -146,9 +160,62 @@ describe('Quest List Picker against the mock (self-score wip-1)', () => {
     expect(q('.quest-card-art figcaption')?.textContent).toBe(t.questFind(t.questProps.lantern));
   });
 
-  it('the banner shows the module\'s cut-out island, not a framed illustration', () => {
+  // Q7 ก: a course outside Coding Knight M1-M2 keeps its picture banner (the course's own cut-out island).
+  it('a module outside CK M1-M2 keeps the module\'s cut-out island, not a framed illustration', () => {
+    const luau = { id: 'lu', slug: 'luau', title: { en: 'Luau', th: 'Luau' } };
+    const lm = { id: 'lm', courseId: 'lu', title: { en: 'Luau 1', th: 'Luau 1' }, sortOrder: 1 };
+    const one: MapLesson[] = [{ id: 'z', slug: 'find-the-platform', title: { en: 'Z', th: 'Z' }, courseId: 'lu', moduleId: 'lm', sortOrder: 1, state: 'ready' }];
+    act(() => root.render(h(MemoryRouter, null, h(QuestPicker, { map: { ...map, courses: [luau], modules: [lm], lessons: one, byClass: new Map([['B', one]]) }, course: luau, modules: [lm], lessons: one, classId: 'B', locale: 'en', t: studentEn, calm: true }))));
+    expect(q('.quest-banner')?.dataset.wallpaper).toBeUndefined();
+    expect(q('.quest-banner-art')?.getAttribute('src')).toContain('island-train');
+  });
+});
+
+// Owner #11777 Q4 ก / Q5 ข: one living module banner for Coding Knight M1 and M2 (Wallpaper Engine scene), with its
+// still picture for Lite / reduced motion / no WebGL. No second (course) banner, no framed island on top of it.
+describe('Quest List Picker module banner (CK M1-M2)', () => {
+  it('M1 and M2 carry their own wallpaper key; still mode shows the still, never a canvas', () => {
     show();
-    expect(q('.quest-banner-art')?.getAttribute('src')).toContain('island-knight');
+    const banner = q('.quest-banner')!;
+    expect(banner.dataset.wallpaper).toBe('ck-m1');
+    expect(banner.dataset.scene).toBe('still');
+    expect(q('.quest-banner-scene')).toBeNull();
+    expect(q('.quest-banner-art')).toBeNull();
+    expect(all('.quest-banner')).toHaveLength(1);
+    act(() => root.unmount()); root = createRoot(host);
+    show('en', 'm2');
+    expect(q('.quest-banner')?.dataset.wallpaper).toBe('ck-m2');
+  });
+  it('Talk walks the beats and the Talk button names the course guide', () => {
+    const t = show();
+    const talk = q<HTMLButtonElement>('.quest-talk')!;
+    expect(talk.getAttribute('aria-label')).toBe(t.harborTalk('Kit'));
+    act(() => talk.click()); act(() => talk.click()); act(() => talk.click());
+    expect(q('.quest-banner')?.dataset.beat).toBe('result');
+  });
+});
+
+// Owner #7242: "the what you will find is suppose to be describe like a quest like Light all lantern to show the way".
+describe('Quest scroll (Owner #11777 Q6 ก)', () => {
+  it.each(['en', 'th'] as const)('the scroll opens with the goal as a quest (%s)', locale => {
+    const t = show(locale);
+    const card = q('.quest-card')!;
+    expect(card.dataset.scroll).toBe('');
+    expect(card.querySelector('.quest-goal')?.textContent).toBe(`${t.questGoal}${t.questGoalLines['ck-l2']}`);
+    act(() => all('.quest-list-item')[0]!.click());
+    expect(q('.quest-goal')?.textContent).toContain(t.questGoalLines['ck-l1']);
+  });
+  it('every CK M1-M2 quest has a goal line in both languages, as a verb phrase', () => {
+    for (const slug of ['ck-l1', 'ck-l2', 'ck-l3', 'ck-l4', 'ck-l5', 'ck-l6', 'ck-l7', 'ck-l8']) {
+      expect(studentEn.questGoalLines[slug], slug).toMatch(/^[A-Z][a-z]+ /);
+      expect(studentTh.questGoalLines[slug], slug).toBeTruthy();
+    }
+  });
+  it('choosing a quest unrolls the scroll again (an animation key, no new card)', () => {
+    show();
+    const before = q('.quest-card')!.dataset.unroll;
+    act(() => all('.quest-list-item')[0]!.click());
+    expect(q('.quest-card')!.dataset.unroll).not.toBe(before);
   });
 });
 

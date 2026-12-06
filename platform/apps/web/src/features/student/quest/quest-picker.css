@@ -125,5 +125,55 @@
   .quest-card-art figcaption { text-align: start; }
   .quest-banner-art { max-height: 180px; margin-block: 0; }
 }
+/* ---- v2 (Owner #11777) ---- */
+/* Q3 ก: a row of course picture cards (Lobby banner stills). Wide: one row of cards; phones: one row that scrolls and snaps. */
+.quest-courses ul { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(180px, 240px); gap: 10px; margin: 0; padding: 2px 2px 6px;
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; list-style: none; scrollbar-width: thin; }
+.quest-courses li { scroll-snap-align: start; }
+.quest-course-card { position: relative; display: grid; grid-template-rows: 78px auto; overflow: hidden; min-height: 48px; border-radius: var(--radius-control);
+  background: var(--color-surface); color: var(--color-ink); text-decoration: none; box-shadow: inset 0 0 0 1px var(--color-border);
+  transition: box-shadow var(--duration-quick) var(--ease-out), transform var(--duration-quick) var(--ease-out); }
+.quest-course-card img { width: 100%; height: 78px; object-fit: cover; object-position: 30% 50%; }
+.quest-course-copy { display: grid; gap: 0; padding: 6px 10px 8px; }
+.quest-course-copy strong { font-weight: 800; line-height: 1.35; overflow-wrap: anywhere; }
+.quest-course-copy small { display: inline-flex; align-items: center; gap: 4px; color: var(--color-muted); font-size: var(--type-small); line-height: 1.5; font-variant-numeric: tabular-nums; }
+.quest-course-card[aria-current="page"] { box-shadow: inset 0 0 0 2px var(--color-primary); background: var(--color-primary-soft); }
+.quest-course-card[aria-current="page"] small { color: var(--color-primary); font-weight: 800; }
+.quest-course-card:hover { box-shadow: inset 0 0 0 2px var(--color-primary); transform: translateY(-1px); }
+@media (min-width: 1011px) { .quest-courses { margin-top: -6px; } .quest-courses .quest-section-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
+
+/* Q4 ก / Q5 ข: the living module banner (Coding Knight M1/M2): the scene fills the banner behind the words, a still of the
+   same scene for Lite / reduced motion / a failed scene. A soft shade on the left keeps the words readable. */
+.quest-banner[data-wallpaper] { grid-template-columns: minmax(0, 1fr); align-items: end; background: var(--map-harbor-sea-deep); }
+.quest-banner-backdrop { position: absolute; inset: 0; z-index: 0; }
+.quest-banner-backdrop picture, .quest-banner-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; }
+.quest-banner-scene { position: absolute; inset: 0; opacity: 0; transition: opacity 420ms var(--ease-out); }
+.quest-banner[data-scene="ready"] .quest-banner-scene { opacity: 1; }
+.quest-banner[data-wallpaper]::before { content: ''; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: linear-gradient(90deg, color-mix(in oklab, var(--map-harbor-sea-deep) 86%, transparent) 0%, color-mix(in oklab, var(--map-harbor-sea-deep) 55%, transparent) 38%, transparent 64%); }
+.quest-banner[data-wallpaper] .quest-banner-copy { max-width: min(52%, 460px); text-shadow: 0 1px 2px color-mix(in oklab, var(--color-ink) 60%, transparent); }
+.quest-banner[data-wallpaper] .quest-talk { z-index: 1; }
+@media (min-width: 1011px) { .quest-stage > .quest-banner[data-wallpaper] { grid-template-columns: minmax(0, 1fr); min-height: 300px; } }
+@media (max-width: 720px) {
+  .quest-banner[data-wallpaper] { min-height: 260px; padding-top: 120px; }
+  .quest-banner[data-wallpaper]::before { background: linear-gradient(0deg, color-mix(in oklab, var(--map-harbor-sea-deep) 92%, transparent) 0%, color-mix(in oklab, var(--map-harbor-sea-deep) 60%, transparent) 48%, transparent 72%); }
+  .quest-banner[data-wallpaper] .quest-banner-copy { max-width: none; }
+  .quest-banner-backdrop picture, .quest-banner-still { object-position: 60% 30%; }
+}
+
+/* Q6 ก: the quest card is a quest scroll. It unrolls from the top when a quest is chosen; rolled paper edges top and bottom. */
+.quest-card[data-scroll] { position: relative; background: linear-gradient(180deg, var(--island-desert-soft) 0 8px, var(--color-surface) 8px calc(100% - 8px), var(--island-desert-soft) calc(100% - 8px));
+  box-shadow: var(--card-shadow), inset 0 8px 6px -6px color-mix(in oklab, var(--island-desert-ink) 30%, transparent), inset 0 -8px 6px -6px color-mix(in oklab, var(--island-desert-ink) 30%, transparent); }
+.quest-card[data-unroll="0"] .quest-card-body, .quest-card[data-unroll="1"] .quest-card-body { animation: quest-unroll-a 460ms var(--ease-out) both; }
+.quest-card[data-unroll="1"] .quest-card-body { animation-name: quest-unroll-b; }
+@keyframes quest-unroll-a { from { clip-path: inset(0 0 100% 0); opacity: .4; } to { clip-path: inset(0); opacity: 1; } }
+@keyframes quest-unroll-b { from { clip-path: inset(0 0 100% 0); opacity: .4; } to { clip-path: inset(0); opacity: 1; } }
+/* #7242: the goal reads as a quest ("Light all lantern to show the way"). */
+.quest-goal { display: grid; gap: 2px; margin: 2px 0 4px !important; padding: 8px 12px; border-inline-start: 4px solid var(--map-lamp);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0; background: color-mix(in oklab, var(--map-lamp) 14%, var(--color-surface));
+  font-weight: 800; font-size: var(--type-h3); line-height: 1.4; }
+.quest-goal-label { color: var(--island-desert-ink); font-size: var(--type-small); font-weight: 800; line-height: 1.4; }
+@media (max-width: 720px) { .quest-goal { font-size: var(--type-body); padding: 6px 10px; } .quest-courses ul { grid-auto-columns: minmax(150px, 62vw); } }
+
 @media (prefers-reduced-motion: reduce) { .quest *, .quest *::before { transition: none !important; animation: none !important; } }
 .quest[data-calm] * { transition: none !important; animation: none !important; }

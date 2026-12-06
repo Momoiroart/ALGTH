@@ -188,7 +188,34 @@ export const studentEn = {
     'ck-l6': 'Use Repeat to cross the snow, break ice blocks with your sword, and reach the flag.',
     'ck-l7': 'Use Repeat to collect keys, open locked doors, and reach the flag.',
     'ck-l8': 'Use Repeat to climb the tower, scare off fire crabs with the torch, and reach the flag.',
-  } as Record<string, string>, questExplore: 'Explore the island in 3D', questProgress: (done: number, total: number, stars: number) => `${done} / ${total} lessons · ${stars} stars`,
+  } as Record<string, string>,
+  // Owner #7242: "what you will find is suppose to be describe like a quest like Light all lantern to show the way".
+  questGoal: 'Your quest', questGoalLines: {
+    'ck-l1': 'Light the lanterns to show the way',
+    'ck-l2': 'Plant every dry bed and wake the oasis',
+    'ck-l3': 'Chase the cave crabs off with your torch',
+    'ck-l4': 'Push the crates in to bridge each gap',
+    'ck-l5': 'Get past the stone guardians one by one',
+    'ck-l6': 'Break the ice that blocks the snowy pass',
+    'ck-l7': 'Find the golden keys and open the castle doors',
+    'ck-l8': 'Climb the tower to meet the baby dragon',
+  } as Record<string, string>,
+  // Owner #11777 Q3 ก: every course the learner has, as a row of picture cards (never a drop-down list).
+  questCourseCards: 'Switch course', questCourseHere: 'You are here', questCourseLessons: (done: number, total: number) => `${done} / ${total} lessons`,
+  // Owner #11777: a short cutscene and a hands-on tutorial the first time a learner meets a new feature.
+  introSkip: 'Skip', introNext: 'Next', introGotIt: 'Got it', introStep: (n: number, total: number) => `${n} / ${total}`,
+  introScroll: [
+    'Every quest is a scroll. Pick one from the list to unroll it.',
+    'The scroll tells you your goal, the reward and where to start.',
+  ],
+  introScrollTry: 'Tap a quest in this list to open its scroll.',
+  introTalk: (name: string) => [`${name} knows this land. Tap Talk to hear what waits here.`],
+  introTalkTry: (name: string) => `Tap Talk to ${name}.`,
+  introCourses: [
+    'Each card is one of your courses. Your class comes with you when you switch.',
+  ],
+  introCoursesTry: 'Tap another course card to sail there.',
+  questExplore: 'Explore the island in 3D', questProgress: (done: number, total: number, stars: number) => `${done} / ${total} lessons · ${stars} stars`,
   companionNames: { wun: 'Wun', tumtum: 'Tumtum', mok: 'Mok', tao: 'Captain Tao' },
   companionGrowth: 'Finish every lesson in this module to reveal your companions’ new look.',
   companionEvolved: 'Every lesson is complete. Your companions have a new look!',

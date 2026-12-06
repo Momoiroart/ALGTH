@@ -28,6 +28,7 @@ import { knightWorldTitle } from './assets/assetRegistry';
 import { isDesertCourse } from './chart/desertPlaces';
 import { HkicoExpedition } from './expedition/HkicoExpedition';
 import { QuestPicker } from './quest/QuestPicker';
+import { webglAvailable } from './harbor/useHarborScene';
 import { isCalm } from '@algorithmics/course-sdk';
 import './student.css';
 import './meMotion.css';
@@ -88,7 +89,8 @@ function CourseMapView() {
   if (course && quest) return <div className="course-map island-course-map" data-view="quest">
     <div className="course-map-main">
       <QuestPicker key={course.id} map={map} course={course} modules={modules} lessons={source} classId={classId} locale={auth.locale} t={t}
-        unit={activeModule || ''} calm={prefs.lite || prefs.reducedMotion || isCalm()} kind={playerKind(map, course.id)} onClass={pickClass}/>
+        unit={activeModule || ''} calm={prefs.lite || prefs.reducedMotion || isCalm()} still={prefs.reducedMotion || isCalm()}
+        scene={!prefs.lite && webglAvailable()} learner={auth.student?.user_id ?? auth.profile?.id ?? ''} kind={playerKind(map, course.id)} onClass={pickClass}/>
       {practice}
     </div>
   </div>;
