@@ -128,6 +128,7 @@ export const studentEn = {
     unknown: { title: 'A new journey is waiting', purpose: 'Explore the lessons your teacher has prepared.', story: 'Read the mission at each stop, try its challenge and return here to see your progress.' },
   },
   storyMission: 'Your mission', storyStart: 'Begin the journey', storyContinue: 'Continue the journey', storyReview: 'Explore again',
+  campLessonMission: 'Light the lanterns to reveal a path, then guide Kit to the flag.',
   harborTitle: 'Student Harbor', harborSubtitle: 'Choose an island to sail to, or carry on from your last lesson.',
   harborMap: 'Map', harborList: 'List', harborViews: 'Course view', harborIslands: 'Your course islands', harborJump: 'Map', harborJumpLabel: 'Island map',
   harborDock: 'Harbour', harborRoute: 'Chosen route', harborCompass: 'North',

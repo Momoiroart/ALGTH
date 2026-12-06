@@ -125,6 +125,7 @@ export const studentTh: StudentCopy = {
     unknown: { title: 'การเดินทางครั้งใหม่รออยู่', purpose: 'สำรวจบทเรียนที่ครูเตรียมไว้ให้', story: 'อ่านภารกิจแต่ละจุด ลองทำโจทย์ แล้วกลับมาดูความก้าวหน้าที่นี่' },
   },
   storyMission: 'ภารกิจของเรา', storyStart: 'เริ่มการเดินทาง', storyContinue: 'เดินทางต่อ', storyReview: 'กลับไปสำรวจอีกครั้ง',
+  campLessonMission: 'จุดตะเกียงเพื่อเปิดทาง แล้วพาคิตไปให้ถึงธง',
   harborTitle: 'ท่าเรือนักเรียน', harborSubtitle: 'เลือกเกาะที่จะไป หรือเรียนต่อจากบทล่าสุด',
   harborMap: 'แผนที่', harborList: 'รายการ', harborViews: 'มุมมองคอร์ส', harborIslands: 'เกาะของคอร์สที่เรียน', harborJump: 'แผนที่', harborJumpLabel: 'แผนที่เกาะ',
   harborDock: 'ท่าเรือ', harborRoute: 'เส้นทางที่เลือก', harborCompass: 'ทิศเหนือ',
