@@ -114,6 +114,7 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
                   : letters && (plainCard(option.text?.en ?? '') || (ask.mode === 'output' && outcomeCard(option.text))) ? <span className="py-option-plain">{option.text?.[locale]}</span>
                   : ask.mode === 'tile' || (ask.mode === 'output' && !outcomeCard(option.text)) ? <OptionCode text={option.text?.[locale] ?? ''}>{option.text?.[locale]}</OptionCode>
                   : <span><Prose text={option.text?.[locale] ?? ''}/></span>}
+                {letterOnce && option.description && <span className="trace-sr"> {option.description[locale]}</span>}
               </label>
               {mark && <span className="trace-sr">{mark === 'right' ? t.judgedRight : t.judgedWrong}</span>}
               {notes.has(option.id) && <p className="py-note"><Prose text={option.note[locale]}/></p>}

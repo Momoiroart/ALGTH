@@ -1,6 +1,6 @@
 // RL-V1-CAMEL: no content, token, payload or blob URL persisted in browser storage.
 import type { PyMedia, PyStepsLesson } from '@algorithmics/posn';
-import { HKICO_PAPERS_VERSION, paperFor } from '@algorithmics/posn/catalog';
+import { HKICO_PAPERS_VERSION, hkicoPaperSlugs, paperFor } from '@algorithmics/posn/catalog';
 import { backendConfig, getSupabaseClient } from '../../../lib/backend-client';
 export type RestrictedScope = { lessonId: string; classId: string; courseVersionId: string };
 export type RestrictedResource = RestrictedScope & { resource: 'lesson' | 'media'; mediaId?: string };
@@ -59,7 +59,10 @@ export function readRestrictedPayload(value: unknown, slug: string): PyStepsLess
   if (s.ask.kind !== 'choice' || s.ask.mode !== 'true' || !Array.isArray(s.ask.options) || s.ask.options.length !== 5) throw Error('restricted_payload');
   for (const [i,o] of s.ask.options.entries()) {
    if (!record(o)) throw Error('restricted_payload');
-   keys(o,['id','text','media','note']);
+   keys(o, hkicoPaperSlugs.has(slug) ? ['id','text','media','note','description'] : ['id','text','media','note']);
+   const description = o.description;
+   if (description !== undefined && (!record(description) || !copy(description)
+     || ![description.en, description.th].every(text => typeof text === 'string' && text.trim() && text.length <= 2000))) throw Error('restricted_payload');
    if (o.id !== 'abcde'[i] || !blank(o.note) || (o.text !== undefined && !copy(o.text)) || (!o.text && !o.media)) throw Error('restricted_payload');
    if (o.media) media(o.media);
   }

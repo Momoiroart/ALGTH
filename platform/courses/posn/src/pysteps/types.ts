@@ -12,7 +12,7 @@ export type PyPhase = 'predict' | 'learn' | 'practise' | 'fix' | 'write' | 'chal
 export interface PyMedia { src: string; width: number; height: number; alt: Copy; description: Copy }
 
 /** One choice. Every option has a note (shown after it is judged), so the notes do not single out the right one. */
-export interface PyOption { id: string; text?: Copy; code?: string; media?: PyMedia; note: Copy }
+export interface PyOption { id: string; text?: Copy; code?: string; media?: PyMedia; description?: Copy; note: Copy }
 
 export type PyAsk =
   /** output: pick what it prints · true: tick every true statement · program: pick the program · tile: fill the blank. */

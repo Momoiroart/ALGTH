@@ -16,6 +16,15 @@ const json = (value: unknown) => new Response(JSON.stringify(value), { headers:{
 const image = () => new Response(new Blob(['RIFF0000WEBPsynthetic'],{type:'image/webp'}),{headers:{'content-type':'image/webp'}});
 const urls = () => ({ createObjectURL:vi.fn(()=>'blob:synthetic'), revokeObjectURL:vi.fn() });
 describe('restricted lesson transport',()=>{
+ it('accepts bounded bilingual option descriptions only on the nine HKICO papers',()=>{
+  const v=payload();
+  Object.assign(choiceOption(v),{description:{en:'Example block',th:'บล็อกตัวอย่าง'}});
+  expect(()=>readRestrictedPayload(v,v.lesson.id)).toThrow('restricted_payload');
+  v.lesson.id='hkico-scratch-set8-final';
+  expect(()=>readRestrictedPayload(v,v.lesson.id)).not.toThrow();
+  Object.assign(choiceOption(v),{description:{en:'Example block',th:' ',answerKey:'a'}});
+  expect(()=>readRestrictedPayload(v,v.lesson.id)).toThrow('restricted_payload');
+ });
  it('checks all exact tuple fields',()=>{expect(validRestrictedScope(scope)).toBe(true); expect(validRestrictedScope({...scope,classId:''})).toBe(false);});
  // HKICO (Director 13:56): only the nine papers may ask without a class; SET 6–7 still need one.
  it('allows no class for an HKICO paper only, and sends it as null',async()=>{
