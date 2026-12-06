@@ -201,6 +201,12 @@
   font-weight: 800; font-size: var(--type-h3); line-height: 1.4; }
 .quest-goal-label { color: var(--island-desert-ink); font-size: var(--type-small); font-weight: 800; line-height: 1.4; }
 @media (max-width: 720px) { .quest-goal { font-size: var(--type-body); padding: 6px 10px; } .quest-courses ul { grid-auto-columns: minmax(150px, 62vw); } }
+@media (max-width: 360px) {
+  .quest-head .quest-pickers { grid-column: 2; grid-row: 1 / span 2; margin: 0; }
+  .quest-head { grid-template-columns: minmax(0, 1fr) minmax(92px, 105px); align-items: center; }
+  .quest-head h1 { grid-column: 1 / -1; }
+  .quest-card-body { padding-block: 8px 12px; }
+}
 
 @media (prefers-reduced-motion: reduce) { .quest *, .quest *::before { transition: none !important; animation: none !important; } }
 .quest[data-calm] * { transition: none !important; animation: none !important; }
