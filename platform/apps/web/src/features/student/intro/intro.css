@@ -12,7 +12,10 @@
   grid-area: 1 / 1; width: 100%; height: 100%; object-fit: cover; user-select: none;
   animation: intro-push var(--intro-shot-ms, 2600ms) linear both, intro-fade 360ms var(--ease-out, ease-out) both;
 }
+.intro-shot img[data-fit=contain] { object-fit: contain; padding: 24px 16px 120px; box-sizing: border-box; background-color: color-mix(in srgb, var(--map-lamp) 10%, var(--ink)); }
+/* The image is transformed (push-in), which paints like a positioned box: the caption must be positioned above it. */
 .intro-shot figcaption {
+  position: relative; z-index: 1;
   grid-area: 1 / 1; align-self: end; justify-self: center; width: min(760px, calc(100% - 32px)); margin-bottom: 20px;
   padding: 16px 20px; border-radius: var(--radius-card, 20px);
   background: color-mix(in srgb, var(--ink) 78%, transparent); text-align: center;

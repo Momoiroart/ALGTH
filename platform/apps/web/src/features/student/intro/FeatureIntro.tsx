@@ -18,6 +18,8 @@ export interface IntroShot {
   caption: Words;
   /** How long the shot stays before the next one in full motion (default 2600 ms; the whole cutscene is kept under 8 s). */
   ms?: number;
+  /** 'cover' (default) fills the screen with a scene; 'contain' shows a whole prop or cut-out on a soft glow. */
+  fit?: 'cover' | 'contain';
 }
 export interface IntroTutorial {
   /** What to point at: a selector, or a function for an element the caller holds. */
@@ -70,6 +72,12 @@ export function shotTimes(shots: readonly IntroShot[]) {
   return asked.map(ms => Math.round(ms * scale));
 }
 
+/** Another guide or modal is on screen (the page tour, a dialog that is not ours). */
+export function otherGuideOpen() {
+  if (typeof document === 'undefined') return false;
+  return !!document.querySelector('.page-tour, [role=dialog][aria-modal=true]:not(.intro-cutscene)');
+}
+
 function calmNow() {
   return isCalm() || (typeof document !== 'undefined' && document.documentElement.hasAttribute('data-lite'));
 }
@@ -82,7 +90,14 @@ export function FeatureIntro({ featureId, locale, title, cutscene = [], tutorial
   const finished = useRef(false);
   const t = COPY[locale];
   const id = useId();
-  const open = (force || !seen) && !hold && phase !== 'closed';
+  // Never on top of another guide (the page tour) or dialog: wait until it closes.
+  const [blocked, setBlocked] = useState(() => otherGuideOpen());
+  useEffect(() => {
+    if (seen && !force) return;
+    const timer = setInterval(() => setBlocked(otherGuideOpen()), 300);
+    return () => clearInterval(timer);
+  }, [seen, force]);
+  const open = (force || !seen) && !hold && !blocked && phase !== 'closed';
 
   const finish = useCallback((how: 'done' | 'skipped') => {
     if (finished.current) return;
@@ -122,7 +137,7 @@ export function FeatureIntro({ featureId, locale, title, cutscene = [], tutorial
     return createPortal(<div className="intro-cutscene" role="dialog" aria-modal="true" aria-labelledby={`${id}-title`} aria-describedby={`${id}-caption`}
       data-calm={calmNow() ? '' : undefined} data-feature={featureId}>
       <figure className="intro-shot" key={shot} style={{ '--intro-shot-ms': `${times[shot]}ms` } as CSSProperties}>
-        <img src={current.art} alt="" draggable={false}/>
+        <img src={current.art} alt="" draggable={false} data-fit={current.fit === 'contain' ? 'contain' : undefined}/>
         <figcaption>
           <h2 id={`${id}-title`}>{title[locale]}</h2>
           <p id={`${id}-caption`}>{current.caption[locale]}</p>
