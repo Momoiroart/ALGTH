@@ -992,7 +992,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const trailIsland = (lesson.language === 'blockly' || lesson.language === 'python') && cardIsland?.game === 'trail' ? cardIsland : undefined;
   const trailPlace = trailIsland?.place ?? 'oasis';
   // P1: every HKICO lesson in the lesson flow has Pong's trail as its stage (a lesson's own island still names the place).
-  const trail = !!trailIsland || (isHkico && layout !== 'revise');
+  const realPaper = hkicoPaperSlugs.has(lesson.id);
+  const trail = !realPaper && (!!trailIsland || (isHkico && layout !== 'revise'));
   // A leg moves only after a verdict the pupil sees (Relief 01:09 N2; G1b, Relief 02:03 item 1: held by step id, so a late
   // code Check that ends while the pupil looks back waits too). The right verdict on screen counts as seen at once, so
   // Pong walks in the same frame. Arrival is the lesson complete: a passed round, or a finished lesson opened again.
@@ -1226,6 +1227,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     </button></li>;
   })}</ol>;
   const dockStatus = !flowOn || !step ? undefined
+    : realPaper && practiceOnly && !problem && !closed ? <span className="py-test-mark" data-mark="unmarked"><CircleSlash size={18} strokeWidth={2.25} aria-hidden="true"/>{scoredLine(locale === 'th' ? (lockedNow ? 'บันทึกแล้ว' : 'ไม่คิดคะแนน') : (lockedNow ? 'Saved' : 'Not scored'))}</span>
     : scored ? (lockedNow ? <span className="py-test-mark" data-mark={lockedNow.correct === null ? 'unmarked' : lockedNow.correct ? 'right' : 'wrong'}>{lockedNow.correct === null ? <CircleSlash size={18} strokeWidth={2.25} aria-hidden="true"/> : lockedNow.correct ? <CheckMark size={18} strokeWidth={2.25} aria-hidden="true"/> : <X size={18} strokeWidth={2.25} aria-hidden="true"/>}{scoredLine(lockedNow.correct === null ? t.test.unmarked : lockedNow.correct ? t.test.right : t.test.wrong)}</span>
       : closed ? <span className="py-test-mark" data-mark="closed" role="alert"><Lock size={18} strokeWidth={2.25} aria-hidden="true"/>{scoredLine(t.test.closed)}</span>
       : problem ? scoredLine(problem) : roundDone ? scoredLine(t.test.blank) : scoredLine(t.test.lockHint))
@@ -1585,7 +1587,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           <Suspense fallback={<p role="status">{islandCopy[locale].loading}</p>}>
             <HkicoStage lesson={lesson.id} locale={locale} replay={islandReplay} bare/>
           </Suspense>
-        </TaskBoundary> : <>{!gameOn && flowScene}{stageGame}</>}
+        </TaskBoundary> : realPaper ? <div className="py-test-paper-status" data-fit="contain" hidden={!practiceOnly}><p>{scoredLine(t.test.saveNote)}</p></div> : <>{!gameOn && flowScene}{stageGame}</>}
       </StageFrame>
       {cheer > 0 && <PartyPaper key={cheer}/>}
     </div>

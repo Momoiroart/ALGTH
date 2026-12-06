@@ -80,6 +80,12 @@ afterEach(async () => { await act(async () => root?.unmount()); root = undefined
 afterAll(removeDom);
 
 describe('scored full test: a checked answer is locked', () => {
+  it('keeps the no-score status by the actions on a paused HKICO paper', async () => {
+    await mount({ lesson: { ...lesson, id: 'hkico-python-set7-final', language: 'python' }, marking: fakeMarking({ unmarked: [1, 2, 3] }) });
+    expect(page.body.textContent).toContain('Not scored');
+    await pick('b'); await click('question-check');
+    expect(page.body.textContent).toContain('Saved');
+  });
   it('Check marks the pick right, says so, and the choice can no longer change', async () => {
     const marking = fakeMarking(); await mount({ marking });
     expect(page.body.textContent).toContain(pyCopy.en.test.lockHint);

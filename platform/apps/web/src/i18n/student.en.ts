@@ -39,7 +39,7 @@ export const studentEn = {
   restrictedClosedTitle: 'Not open yet',
   restrictedBack: 'Back to class',
   restrictedNotReadyTitle: 'Marking is not ready',
-  restrictedUnscored: 'Practice paper: your answers are saved, but this set is not scored yet.',
+  restrictedUnscored: 'Practice paper: save your answers without a score.',
   restrictedNotReady: 'We could not get this test ready to mark your answers, so it stays closed for now. Try again in a moment, or go back to your class.',
   restrictedRetry: 'Try again',
   mapControls: 'Map controls', mapMove: 'Move', mapRotate: 'Turn',

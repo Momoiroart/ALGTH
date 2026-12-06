@@ -1019,6 +1019,8 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
 .py-player[data-test] .py-test-empty{box-sizing:border-box;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;height:100%;min-height:160px;margin:0;color:var(--color-muted);text-align:center}
 .py-player[data-test] .py-test-empty p{margin:0;max-width:34ch;font-size:var(--type-body);font-weight:700;line-height:var(--leading-body)}
 .py-player[data-test] .py-test-empty svg{flex:none;width:32px;height:32px}
+.py-test-paper-status{box-sizing:border-box;padding:16px;background:var(--color-primary-soft);color:var(--color-ink)}
+.py-test-paper-status p{max-width:42ch;margin:0;font-size:var(--type-body);line-height:var(--leading-body)}
 @media (min-width:1280px){
   /* R1: the task zone is the widest, so the question wraps at its width and the choices start sooner. */
   .py-player[data-test] .kit-workspace:not([data-wide-trace]):not([data-no-trace]):not([data-focused]){grid-template-columns:minmax(280px,.9fr) minmax(440px,1.5fr) minmax(280px,.85fr)}
