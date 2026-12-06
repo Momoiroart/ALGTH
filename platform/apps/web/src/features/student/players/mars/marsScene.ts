@@ -99,7 +99,7 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
   let rover: THREE.Object3D = new THREE.Group(); scene.add(rover);
   let dome: THREE.Object3D | null = null;
   let map: RoverMap | null = null;
-  let ready = false;
+  let disposed = false;
 
   function clearBoard() { board.clear(); tiles.clear(); docks.length = 0; }
   function setMap(next: RoverMap) {
@@ -173,6 +173,7 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
     if (!map) return;
     reset();
     for (const step of steps.slice(1)) {
+      if (disposed) return;
       const from = rover.position.clone(), yaw0 = rover.rotation.y;
       if (step.did === 'forward') {
         const to = at(step.at).setY(.17);
@@ -241,17 +242,18 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
       const laid = map as RoverMap | null;
       if (laid) { const far = laid.docks[0]!; dome.position.copy(at([far[0] + 2.6, far[1] + 1.6])); }
       domeGlow.position.copy(dome.position).add(new THREE.Vector3(-.7, 1.2, 1.2));
-      ready = true; reset(); resize(); loop.probe(); opts.onReady();
+      reset(); resize(); loop.probe(); opts.onReady();
     } catch { if (!abort.signal.aborted) opts.onLost(); }
   })();
 
   return {
     setMap, play, reset, project, resize,
     dispose() {
-      abort.abort(); loop.dispose();
+      disposed = true; abort.abort(); loop.dispose();
+      tween?.done(); tween = null;
       scene.traverse(node => { if (node instanceof THREE.Mesh && !disposables.includes(node.geometry)) node.geometry.dispose(); });
       for (const thing of disposables) thing.dispose();
-      renderer.dispose(); void ready;
+      renderer.dispose();
     },
   };
 }

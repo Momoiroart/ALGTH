@@ -34,7 +34,7 @@ export const m1l1Missions: readonly MarsMission[] = [
     id: 'turn', maxBlocks: 8, starter: ['rover_flag'], palette: ALL, firstTime: ['mars.turn'],
     map: { tiles: [...row(0, 3), [3, 1]], start: [0, 0], facing: 'e', docks: [[3, 2]] },
     copy: {
-      en: { title: 'Mission 2 of 4 · The turn', goal: 'Drive the Rover to the charging dock, then drop the battery', coach: 'You reached the corner. Drag "turn left" under the last block.' },
+      en: { title: 'Mission 2 of 4 · The turn', goal: 'Drive the Rover to the charging dock, then drop the battery', coach: 'At the corner, add "turn left" before driving forward.' },
       th: { title: 'ภารกิจ 2 จาก 4 · ทางเลี้ยว', goal: 'พา Rover ไปที่แท่นชาร์จ แล้ววางแบตเตอรี่', coach: 'ถึงมุมแล้ว ลาก “เลี้ยวซ้าย” มาต่อได้เลย' },
     },
   },
@@ -56,7 +56,7 @@ export const m1l1Missions: readonly MarsMission[] = [
     },
   },
   {
-    id: 'build', build: true, maxBlocks: 9, starter: ['rover_flag'], palette: ALL, firstTime: [],
+    id: 'build', build: true, maxBlocks: 10, starter: ['rover_flag'], palette: ALL, firstTime: [],
     map: { tiles: [...row(0, 2), [2, 1], [2, -1], [3, 1], [3, -1]], start: [0, 0], facing: 'e', docks: [[3, 2], [4, -1]] },
     copy: {
       en: { title: 'Build your own · Pick a dock', goal: 'Two docks need power. Choose one and write your own route', coach: 'Any route works if the battery ends on a dock.' },

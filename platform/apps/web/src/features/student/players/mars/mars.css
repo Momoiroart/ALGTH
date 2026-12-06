@@ -52,9 +52,9 @@
 .mars-saved { margin: 0 auto 0 0; color: var(--mars-rust-deep); font: 800 15px var(--font-display); }
 
 @media (max-width: 720px) {
-  .mars-play { grid-template-columns: 1fr; grid-template-rows: minmax(300px, 46dvh) minmax(380px, 1fr); }
-  .mars-stage { order: -1; min-height: 300px; }
-  .mars-code { min-height: 380px; }
+  .mars-play { grid-template-columns: 1fr; grid-template-rows: minmax(250px, 36dvh) minmax(260px, 35dvh); }
+  .mars-stage { order: -1; min-height: 250px; }
+  .mars-code { min-height: 260px; }
   .mars-mission { left: 8px; top: 8px; right: 8px; max-width: none; gap: 8px; padding: 8px 12px 8px 8px; }
   .mars-cadet { width: 38px; height: 38px; }
   .mars-mission h2 { font-size: 15px; } .mars-goal { display: none; }

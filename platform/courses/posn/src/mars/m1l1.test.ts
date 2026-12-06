@@ -15,22 +15,18 @@ describe('Mars M1L1 missions', () => {
   const answers: Record<string, RoverBlock[]> = {
     straight: [G, F, F, F, F, D],
     turn: [G, F, F, F, L, F, F, D],
-    zigzag: [G, F, L, F, R, F, L, F, R, F, D].slice(0, 0),
+    zigzag: [G, F, L, F, R, F, L, F, R, F, D],
     fix: [G, F, F, L, F, F, D],
-    build: [G, F, F, L, F, F, R, F, D].slice(0, 0),
+    build: [G, F, F, L, F, R, F, L, F, D],
   };
-  // zigzag: (0,0)e → (1,0) → left n → (1,1) → right e → (2,1) → left n → (2,2) → right e → (3,2) dock
-  answers.zigzag = [G, F, L, F, R, F, L, F, R, F, D];
-  // build: dock (3,2): (0,0)→(2,0), left n → (2,1),(2,2)? (2,2) is not a tile; use (3,1) then left to (3,2)
-  answers.build = [G, F, F, L, F, R, F, L, F, D];
 
   it('every mission has a known answer within its block limit', () => {
     for (const m of m1l1Missions) {
       const answer = answers[m.id]!;
-      const run = runRover(program(answer), m.map, m.build ? Infinity : m.maxBlocks);
+      const run = runRover(program(answer), m.map, m.maxBlocks);
       expect(run.miss, m.id).toBeNull();
       expect(run.passed, m.id).toBe(true);
-      if (!m.build) expect(answer.length, m.id).toBeLessThanOrEqual(m.maxBlocks);
+      expect(answer.length, m.id).toBeLessThanOrEqual(m.maxBlocks);
     }
   });
 
