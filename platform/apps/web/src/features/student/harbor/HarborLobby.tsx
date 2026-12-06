@@ -17,6 +17,8 @@ import { HARBOUR_STACKED, LOBBY_STACKED, usePhone } from './usePhone';
 import { useHarborScene, webglAvailable } from './useHarborScene';
 import { LOBBY_COURSES } from './harborLayout';
 import './harbor-lobby.css';
+// Owner #11480: the Lobby fits one desktop screen (after harbor-lobby.css and harbor-story.css, so its sizes win).
+import './harbor-fit.css';
 
 /** How long the boat sails to the island before the lesson opens (matches --duration-voyage in harbor-lobby.css). */
 const SAIL_MS = 800;

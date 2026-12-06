@@ -1,0 +1,33 @@
+/* Owner #11480 (first Tester feedback on cbf530c0): on a desktop screen the Lobby must fit one screen, with no page
+   scroll. The whole page (top bar, title row, the sea with "Sail the sea in 3D", the course card with Start and
+   "Choose a module and lesson") fits in the window from 1280x720 up. Two things made it scroll:
+   - the lobby's min-height (100vh - 120px) plus the padding around it came to more than the window (8-30px over even
+     when its content was short);
+   - the sea's own height formula (100dvh - 330/350px) left out the title row, the map's header and its footer.
+   Here the spacing tightens (title and subtitle on one line beside XP, smaller gaps), and the sea takes exactly the
+   room that is left. The card shares the sea's row, so its banner grows or shrinks with it.
+   Only the Lobby (.student-lobby > .harbor) at side-by-side widths; tablets and phones keep their own layout and
+   scroll as before. Loaded after harbor-lobby.css and harbor-story.css (HarborLobby imports it last). */
+@media (min-width: 1181px) {
+  .app-content:has(> .student-home > .student-lobby > .harbor) { padding-block: 14px; }
+  .student-lobby:has(> .harbor) { min-height: 0; padding-block: 0; gap: 12px; }
+  .student-lobby > .harbor { gap: 12px; }
+  /* One row: title and subtitle on the left, level / My world / Side quests on the right. The copy column gives way
+     (the subtitle wraps under the title) before the actions would drop to a second row. */
+  .student-lobby > .harbor .harbor-intro { flex-wrap: nowrap; align-items: center; gap: 8px 20px; }
+  .student-lobby > .harbor .harbor-intro-copy { flex: 1 1 auto; min-width: 0; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 16px; }
+  .student-lobby > .harbor .harbor-intro-copy > p { margin: 0; }
+  .student-lobby > .harbor .harbor-intro-actions { flex: 0 0 auto; flex-wrap: nowrap; }
+  /* Everything above and below the sea: top bar 72, page padding 2 x 14, title row 54, gap 12, map header 64, map footer
+     62, and some to spare. The extra attribute in the selector outranks harbor-story.css's short-screen rule. */
+  .student-lobby > .harbor .harbor-voyage .harbor-atlas[data-lobby] .harbor-sea {
+    min-height: clamp(280px, calc(100dvh - 308px), 880px);
+  }
+  .student-lobby > .harbor .harbor-atlas-bar { padding-block: 8px; }
+  /* Narrow desktops (1181-1300px): the subtitle can wrap under the title (English), so the title row may be one line of
+     body text taller; the sea leaves that room too. */
+  @media (max-width: 1300px) {
+    .student-lobby > .harbor .harbor-voyage .harbor-atlas[data-lobby] .harbor-sea { min-height: clamp(280px, calc(100dvh - 336px), 880px); }
+  }
+  .student-lobby > .harbor .harbor-atlas-foot { padding-block: 6px 8px; }
+}
