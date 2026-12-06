@@ -181,6 +181,25 @@ describe('the shared render loop', () => {
     expect(lost).toEqual([]);
     map.dispose(); banner.dispose();
   });
+  // r6c: on a phone the sea map scrolls away mid-move (its tick never ends off screen); the banner must not wait on it.
+  it('a view that leaves the screen mid-animation does not hold the other view\'s idle frames', () => {
+    const screen = display();
+    const observers: ((entries: { isIntersecting: boolean }[]) => void)[] = [];
+    vi.stubGlobal('IntersectionObserver', class { constructor(run: (entries: { isIntersecting: boolean }[]) => void) { observers.push(run); } observe() {} disconnect() {} });
+    const quality = new StageQuality(); quality.tier = 'medium';
+    let bannerDraws = 0;
+    const map = createRenderLoop({ canvas: fakeCanvas(), renderer: fakeRenderer(), draw: () => {}, quality, deferProbe: true });
+    const banner = createRenderLoop({ canvas: fakeCanvas(), renderer: fakeRenderer(), draw: () => { bannerDraws++; }, quality, deferProbe: true });
+    banner.idle(() => {}); map.idle(() => {});
+    screen.run(500);
+    map.animate(() => true);
+    screen.run(200);
+    observers[0]!([{ isIntersecting: false }]);
+    bannerDraws = 0;
+    screen.run(1000);
+    expect(bannerDraws, 'the banner keeps its idle frames').toBeGreaterThan(20);
+    map.dispose(); banner.dispose();
+  });
   it('liteCeiling and antialiasFor read the page ceiling', () => {
     const before = pageQuality.tier;
     try {

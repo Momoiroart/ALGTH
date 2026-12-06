@@ -37,7 +37,7 @@ export const OVERLOOK_TIMEOUT_MS = 20_000;
 export const OVERLOOK_PARALLAX = { x: .5, y: .16, follow: 2.2 } as const;
 const IDLE_SWAY = { x: .55, y: .3, period: 16 } as const;
 
-type PlateKey = 'sky' | 'far' | 'volcano' | 'gorge' | 'valley' | 'camp' | 'cliff' | 'fore';
+type PlateKey = 'sky' | 'far' | 'volcano' | 'gorge' | 'valley' | 'cliff' | 'fore';
 type Plate = {
   file: string; depth: number;
   /** Plate width as a share of the card width at its depth; plate point (u, v) sits on card point (x, y) at rest. */
@@ -50,22 +50,22 @@ export const OVERLOOK_PLATES: Record<PlateKey, Plate> = {
   sky: { file: 'ck-plate-sky.webp', depth: 90, s: 1.22, u: .3, v: .8, x: .28, y: .44, crop: [0, 0, 1, 1], feather: 0, haze: 0 },
   far: { file: 'ck-plate-far.webp', depth: 55, s: 1.3, u: .5, v: .25, x: .36, y: .37, crop: [0, 0, 1, 1], feather: 0, haze: .1 },
   volcano: { file: 'ck-plate-midfar.webp', depth: 34, s: .8, u: .47, v: .18, x: .45, y: .25, crop: [.08, 0, .6, .72], feather: .16, haze: .05 },
-  gorge: { file: 'ck-plate-midfar.webp', depth: 27, s: .85, u: .74, v: .42, x: .86, y: .56, crop: [.64, .14, 1, .6], feather: .09, haze: .03 },
-  valley: { file: 'ck-plate-midnear.webp', depth: 17, s: .9, u: .5, v: .5, x: .58, y: .6, crop: [.03, .3, 1, 1], feather: .06, haze: 0 },
-  camp: { file: 'ck-plate-camp.webp', depth: 11.5, s: .2, u: .5, v: .6, x: .46, y: .86, crop: [0, 0, 1, 1], feather: 0, haze: 0 },
-  cliff: { file: 'ck-plate-cliff.webp', depth: 8.6, s: .74, u: 0, v: .31, x: -.06, y: .6, crop: [0, 0, .62, 1], feather: .02, haze: 0 },
-  fore: { file: 'ck-plate-fore.webp', depth: 4, s: 1.05, u: .5, v: 1, x: .5, y: 1.42, crop: [0, 0, 1, 1], feather: 0, haze: 0 },
+  gorge: { file: 'ck-plate-midfar.webp', depth: 27, s: .62, u: .78, v: .45, x: .87, y: .43, crop: [.62, .2, .92, .66], feather: .1, haze: .03 },
+  valley: { file: 'ck-plate-midnear.webp', depth: 17, s: .9, u: .5, v: .5, x: .58, y: .6, crop: [0, .3, 1, 1], feather: .06, haze: 0 },
+  // The wide grassy cliff Kit stands on, with the camp on the terrace below its edge (one plate, Director r6b item 2).
+  cliff: { file: 'ck-plate-cliff.webp', depth: 8.6, s: .75, u: .33, v: .55, x: .24, y: .76, crop: [0, .18, 1, 1], feather: .01, haze: 0 },
+  fore: { file: 'ck-plate-fore.webp', depth: 4, s: 1.05, u: .5, v: 1, x: .5, y: 1.55, crop: [0, 0, 1, 1], feather: 0, haze: 0 },
 };
 export const OVERLOOK_PLATE_URLS = [...new Set(Object.values(OVERLOOK_PLATES).map(plate => assetUrl(plate.file)))];
 /** Where the eight worlds are on their plates (the trail's stops), in order, and the bends of the trail between them. */
 const STOP: Record<OverlookWorld, [PlateKey, number, number]> = {
-  camp: ['camp', .5, .62], meadow: ['valley', .38, .66], cave: ['valley', .74, .566], bridge: ['gorge', .74, .42],
+  camp: ['cliff', .7, .72], meadow: ['valley', .38, .66], cave: ['valley', .74, .566], bridge: ['gorge', .74, .42],
   volcano: ['volcano', .47, .14], frost: ['far', .61, .2], castle: ['far', .76, .26], tower: ['far', .9, .14],
 };
 // The painted trail on the valley plate, camp first: up past the pond, a short way off it into the Spider Cave's mouth,
 // back onto the trail and up the valley; then over the gorge bridge, past the Volcano and along the far range.
 const TRAIL: [PlateKey, number, number, OverlookWorld?][] = [
-  ['camp', .5, .62, 'camp'], ['camp', .72, .8], ['valley', .41, .93], ['valley', .47, .86], ['valley', .53, .8, 'meadow'], ['valley', .61, .755],
+  ['cliff', .7, .72, 'camp'], ['cliff', .82, .8], ['valley', .41, .93], ['valley', .47, .86], ['valley', .53, .8, 'meadow'], ['valley', .61, .755],
   ['valley', .665, .715], ['valley', .685, .68], ['valley', .7, .645], ['valley', .713, .612], ['valley', .727, .587], ['valley', .74, .566, 'cave'], ['valley', .7, .6], ['valley', .64, .62],
   ['valley', .54, .6], ['valley', .46, .575], ['valley', .44, .55], ['valley', .48, .52], ['valley', .55, .46], ['valley', .58, .4], ['valley', .55, .34],
 ];
@@ -74,16 +74,19 @@ const TRAIL: [PlateKey, number, number, OverlookWorld?][] = [
 export const OVERLOOK_LAYOUT = {
   fov: 30, refAspect: 2.16,
   /** Kit on the cliff top (card point of his feet), his height as a share of the card, depth and turn. */
-  kit: { x: .25, y: .76, height: .5, depth: 8.2, yaw: 1.12 },
+  /** yaw: idle, back three-quarter toward the valley (concept A); talkYaw: on Talk he turns to the viewer. */
+  /** foot: the point on the cliff plate (u, v) under Kit's soles, on solid grass behind the lip; he stands at the cliff's depth so
+   *  the camera's slide (parallax, idle sway) moves him with the ground. */
+  kit: { foot: [.27, .53] as [number, number], height: .48, yaw: 2.15, talkYaw: 1.12 },
   dragon: { size: .06, depth: 52 },
   /** Card points: the crater, the campfire, the cave lanterns, the waterfall (top, bottom). */
-  crater: ['volcano', .47, .09] as [PlateKey, number, number], fire: ['camp', .385, .84] as [PlateKey, number, number], campLamp: ['camp', .36, .27] as [PlateKey, number, number],
+  crater: ['volcano', .47, .09] as [PlateKey, number, number], fire: ['cliff', .697, .745] as [PlateKey, number, number], campLamp: ['cliff', .688, .485] as [PlateKey, number, number],
   lanterns: [['valley', .67, .57], ['valley', .748, .6]] as [PlateKey, number, number][],
   fall: { plate: 'gorge' as PlateKey, u: .865, top: .5, bottom: .64, width: .03 },
   sun: { x: .28, y: .62 },
 } as const;
 
-const PAL = { haze: '#f2b2a4', hazeFar: '#c9a6d8', key: '#ffd9b8', rim: '#ffb066', ambientSky: '#ffc9c4', ambientGround: '#5a3f6a', gold: '#ffc94a', smoke: '#c7a0a6', mist: '#ffd6cc', ray: '#ffd9a8' } as const;
+const PAL = { haze: '#f2b2a4', hazeFar: '#c9a6d8', key: '#ffd9b8', rim: '#ffb066', ambientSky: '#ffc9c4', ambientGround: '#5a3f6a', gold: '#ffc94a', smoke: '#c7a0a6', mist: '#ffd6cc', ray: '#ffd9a8', shadow: '#3c2040' } as const;
 
 const PLATE_FRAGMENT = /* glsl */`
 uniform sampler2D uMap; uniform vec4 uCrop; uniform float uFeather; uniform vec3 uHaze; uniform float uHazeAmount;
@@ -111,6 +114,15 @@ void main() {
   p.y /= uStretch;
   float edge = 1.0 - length(p) + (noise2(vUv * 4.0 + uSeed) - 0.5) * 0.4;
   gl_FragColor = vec4(uColour, smoothstep(0.0, 0.7, edge) * uOpacity);
+  #include <colorspace_fragment>
+}`;
+/** A soft ground shadow: an ellipse dark in the middle, fading out (uSoft: how wide the fade is). */
+const SHADOW_FRAGMENT = /* glsl */`
+uniform vec3 uColour; uniform float uOpacity; uniform float uSoft;
+varying vec2 vUv;
+void main() {
+  float d = length(vUv * 2.0 - 1.0);
+  gl_FragColor = vec4(uColour, smoothstep(1.0, 1.0 - uSoft, d) * uOpacity);
   #include <colorspace_fragment>
 }`;
 /** A glow: bright centre, soft falloff (fire, lanterns, the next world on Talk). Additive. */
@@ -149,10 +161,12 @@ void main() {
   gl_FragColor = vec4(uGold * (1.0 + head * 0.8) * a, a);
 }`;
 
-/** Scale `object` so its height (or largest side) is `size`, its foot at the wrapper's origin. */
-function fit(object: THREE.Object3D, size: number, name: string, by: 'max' | 'height' = 'max') {
+/** Scale `object` so its height (or largest side) is `size`, its foot at the wrapper's origin (measured on `only` when given). */
+function fit(object: THREE.Object3D, size: number, name: string, by: 'max' | 'height' = 'max', only?: (node: THREE.Object3D) => boolean) {
   object.updateMatrixWorld(true);
-  const bounds = new THREE.Box3().setFromObject(object);
+  const bounds = new THREE.Box3();
+  if (only) object.traverse(node => { if (only(node)) bounds.expandByObject(node); });
+  if (bounds.isEmpty()) bounds.setFromObject(object);
   const centre = bounds.getCenter(new THREE.Vector3());
   const range = bounds.getSize(new THREE.Vector3());
   const scale = size / Math.max(by === 'height' ? range.y : Math.max(range.x, range.y, range.z), 1e-6);
@@ -249,7 +263,9 @@ export function mountCkOverlook(host: HTMLElement, init: { still: boolean }, cb:
     });
 
     // ---- Light for the 3D pieces: low sun behind the valley (warm rim on Kit), soft pink sky fill, warm key from the camera side ----
-    const key = new THREE.DirectionalLight(PAL.key, 2.8); key.position.set(-2, 3, 6);
+    const key = new THREE.DirectionalLight(PAL.key, 3.2); key.position.set(-5, 4, 3);
+    // Soft warm fill from the viewer's side so Kit's back (he faces the valley) is not lost in shadow.
+    const fill = new THREE.DirectionalLight('#ffc8b0', 1.1); fill.position.set(2, 2, 8); scene.add(fill);
     const rim = new THREE.DirectionalLight(PAL.rim, 3.2); rim.position.set(4, 3, -12);
     const ambient = new THREE.HemisphereLight(PAL.ambientSky, PAL.ambientGround, 1.9);
     scene.add(key, rim, ambient);
@@ -333,9 +349,13 @@ export function mountCkOverlook(host: HTMLElement, init: { still: boolean }, cb:
 
     // ---- Kit on the cliff: three-quarter turn toward the valley, cape blowing, warm rim from the sun ----
     const kitSource = models.get('kit');
-    const kitHeight = L.kit.height * 2 * halfH(L.kit.depth);
-    const kit = kitSource ? fit(kitSource.scene, kitHeight, 'overlook-kit', 'height') : new THREE.Group();
-    kit.rotation.y = L.kit.yaw;
+    const kitDepth = OVERLOOK_PLATES.cliff.depth;
+    const kitHeight = L.kit.height * 2 * halfH(kitDepth);
+    // The turn pivots under his feet (the body's centre), not the centre of a box that includes the sword: turning on Talk
+    // then never slides his soles across the grass.
+    const kit = kitSource ? fit(kitSource.scene, kitHeight, 'overlook-kit', 'height', node => node instanceof THREE.SkinnedMesh) : new THREE.Group();
+    kit.rotation.y = still && talkTo >= 0 ? L.kit.talkYaw : L.kit.yaw;
+    let kitTurn = kit.rotation.y;
     // The layers draw in a fixed far-to-near order (no depth test), so the models join that order: they are marked
     // transparent (fully opaque) to sort with the layers, and keep their own depth test among their own parts.
     const inLayerOrder = (root: THREE.Object3D, order: number) => root.traverse(node => {
@@ -351,18 +371,51 @@ export function mountCkOverlook(host: HTMLElement, init: { still: boolean }, cb:
       if (!(node instanceof THREE.Mesh)) return;
       for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
         if (!(material instanceof THREE.MeshStandardMaterial)) continue;
-        material.color.multiply(new THREE.Color('#ffd8c8')); material.emissive = new THREE.Color('#5a3040'); material.emissiveIntensity = .35;
+        // Kit's atlas is 2K with each UV island padded 8 px (r6-ck-adventure/pad_atlas.py), so mip levels no longer pull
+        // the next island's colour into his seams (the speckle in Director r6b item 3).
+        material.color.multiply(new THREE.Color('#ffe6dc')); material.emissive = new THREE.Color('#4a2a3a'); material.emissiveIntensity = .3;
         material.onBeforeCompile = shader => {
-          shader.uniforms.uRim = { value: rimColour };
+          shader.uniforms.uRim = { value: rimColour }; shader.uniforms.uFootY = footY; shader.uniforms.uKitTall = kitTall;
+          // Kit's world height, for the darker, cooler boots where they meet the grass (ground occlusion).
+          shader.vertexShader = shader.vertexShader
+            .replace('#include <common>', '#include <common>\nvarying float vCkY;')
+            .replace('#include <project_vertex>', '#include <project_vertex>\n  vCkY = (modelMatrix * vec4(transformed, 1.0)).y;');
           shader.fragmentShader = shader.fragmentShader
-            .replace('#include <common>', '#include <common>\nuniform vec3 uRim;')
-            .replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n  float rimEdge = pow(1.0 - saturate(dot(normal, geometryViewDir)), 2.6);\n  totalEmissiveRadiance += uRim * rimEdge * 1.7;');
+            .replace('#include <common>', '#include <common>\nuniform vec3 uRim; uniform float uFootY; uniform float uKitTall; varying float vCkY;')
+            .replace('#include <map_fragment>', '#include <map_fragment>\n  float ground = smoothstep(0.0, 0.1, (vCkY - uFootY) / uKitTall);\n  diffuseColor.rgb *= mix(vec3(0.5, 0.38, 0.46), vec3(1.0), ground);')
+            .replace('#include <lights_fragment_begin>', '#include <lights_fragment_begin>\n  float facing = dot(nonPerturbedNormal, geometryViewDir);\n  float rimEdge = smoothstep(0.62, 0.98, 1.0 - abs(facing)) * smoothstep(-0.05, 0.12, facing);\n  totalEmissiveRadiance += uRim * rimEdge * (0.55 + 0.75 * smoothstep(-0.2, 0.7, nonPerturbedNormal.x)) * smoothstep(0.02, 0.12, (vCkY - uFootY) / uKitTall);');
         };
-        material.customProgramCacheKey = () => 'ck-kit-rim';
+        material.customProgramCacheKey = () => 'ck-kit-rim-ground';
         material.needsUpdate = true;
       }
     });
     scene.add(kit);
+    // ---- Kit on the ground (Owner #11366: "the feet are floating") ----
+    // A soft contact shadow under his soles and his longer shadow cast toward the viewer (the sun is low behind him), both
+    // in a warm sunset purple, drawn on the cliff just after it; and a thin band of the cliff's own grass drawn again in
+    // front of him, so the blades cover the edge of his boots.
+    const contact = card(SHADOW_FRAGMENT, { uColour: { value: new THREE.Color(PAL.shadow) }, uOpacity: { value: .78 }, uSoft: { value: .6 } }, 52); contact.name = 'overlook-kit-contact';
+    const cast = card(SHADOW_FRAGMENT, { uColour: { value: new THREE.Color(PAL.shadow) }, uOpacity: { value: .42 }, uSoft: { value: .9 } }, 51); cast.name = 'overlook-kit-shadow';
+    const lip = new THREE.Mesh(plateGeometry, (plates.get('cliff')!.material as THREE.ShaderMaterial).clone());
+    lip.name = 'overlook-kit-grass'; lip.renderOrder = 66; lip.frustumCulled = false; scene.add(lip);
+    const footY = { value: 0 }, kitTall = { value: kitHeight };
+    /** Lays the ground pieces under Kit's feet (a board point on the cliff plate). */
+    const placeGround = (feet: THREE.Vector3) => {
+      const w = kitHeight * .42;
+      contact.position.set(feet.x, feet.y - kitHeight * .004, feet.z + .01); contact.scale.set(w, w * .2, 1);
+      // Cast away from the low sun: down-screen (toward the viewer) and a little left, longer than he is wide.
+      cast.position.set(feet.x - w * .42, feet.y - kitHeight * .03, feet.z + .01); cast.rotation.z = -.22; cast.scale.set(w * 1.9, w * .34, 1);
+      const [fu, fv] = L.kit.foot, half = .055;
+      const crop: [number, number, number, number] = [fu - half, fv - .013, fu + half, fv + .012];
+      const plate = OVERLOOK_PLATES.cliff, image = maps.get(assetUrl(plate.file))!.image as { width: number; height: number };
+      const width = plate.s * 2 * halfH(plate.depth) * aspect, height = width * image.height / image.width;
+      const anchor = cardPoint(plate.x, plate.y, plate.depth);
+      lip.scale.set(width * (crop[2] - crop[0]), height * (crop[3] - crop[1]), 1);
+      lip.position.set(anchor.x + ((crop[0] + crop[2]) / 2 - plate.u) * width, anchor.y - ((crop[1] + crop[3]) / 2 - plate.v) * height, -plate.depth + .02);
+      const uniforms = (lip.material as THREE.ShaderMaterial).uniforms;
+      uniforms.uCrop!.value.set(...crop); uniforms.uFeather!.value = .009;
+      footY.value = feet.y;
+    };
     const mixer = kitSource ? new THREE.AnimationMixer(kitSource.scene) : undefined;
     // The exporter samples every bone into every clip: the cape clip keeps only the cape bones and the body clips leave
     // them out, so the cape keeps blowing while Kit turns.
@@ -415,8 +468,9 @@ export function mountCkOverlook(host: HTMLElement, init: { still: boolean }, cb:
     const fallTop = new THREE.Vector3(), fallBottom = new THREE.Vector3();
     const layout = () => {
       placePlates();
-      const feet = cardPoint(L.kit.x, L.kit.y, L.kit.depth);
-      kit.position.copy(feet);
+      // Kit's soles on the painted grass, at the cliff's depth (same point on every card shape).
+      const feet = platePoint('cliff', ...L.kit.foot);
+      kit.position.copy(feet); placeGround(feet);
       towerTop = platePoint('far', .9, .1, 3);
       craterAt = platePoint(...L.crater, .5);
       fireAt = platePoint(...L.fire, .2); campLampAt = platePoint(...L.campLamp, .2);
@@ -433,9 +487,17 @@ export function mountCkOverlook(host: HTMLElement, init: { still: boolean }, cb:
     };
     // Rays hang down from the sun.
     rays.forEach(({ ray }) => ray.geometry.translate(0, -.5, 0));
+    // Supersample (Director r6b item 3): the card is small, so it draws at up to 2x its pixels and Kit's armour edges and
+    // texture stay smooth like the painted layers. The shared loop sets its own capped ratio on a resize or a tier change, so
+    // this banner asks again before each frame (a no-op unless it changed). Lite keeps 1x; other views are unchanged.
+    const supersample = () => {
+      const want = host.dataset.tier === 'lite' ? 1 : Math.min(2, Math.max(1, window.devicePixelRatio || 1) * 1.6);
+      if (Math.abs(surface.getPixelRatio() - want) > .01) surface.setPixelRatio(want);
+    };
     const resize = (width: number, height: number) => {
       if (width < 2 || height < 2) return;
       aspect = width / height;
+      supersample();
       camera.aspect = aspect; camera.fov = L.fov; camera.position.set(0, 0, 0); camera.lookAt(0, 0, -1);
       camera.updateProjectionMatrix(); camera.updateMatrixWorld(true);
       restCamera.copy(camera.position);
@@ -462,7 +524,7 @@ export function mountCkOverlook(host: HTMLElement, init: { still: boolean }, cb:
       if (point) {
         idle?.fadeOut(.25);
         point.reset().setEffectiveWeight(1).fadeIn(.25).play();
-        if (still) { mixer?.update(2); blowCape(1.3); }
+        if (still) { mixer?.update(2); blowCape(1.3); kit.rotation.y = kitTurn = L.kit.talkYaw; }
       }
       loop?.wake();
     };
@@ -487,7 +549,7 @@ export function mountCkOverlook(host: HTMLElement, init: { still: boolean }, cb:
     });
     const placeCamp = (t: number) => {
       const flicker = still ? 1 : .85 + Math.sin(t * 9) * .1 + Math.sin(t * 13.7) * .08;
-      const g = .05 * 2 * halfH(17) * aspect, gc = .045 * 2 * halfH(OVERLOOK_PLATES.camp.depth) * aspect;
+      const g = .05 * 2 * halfH(17) * aspect, gc = .03 * 2 * halfH(OVERLOOK_PLATES.cliff.depth) * aspect;
       campLampGlow.position.copy(campLampAt); campLampGlow.scale.set(gc * .6, gc * .6, 1); (campLampGlow.material as THREE.ShaderMaterial).uniforms.uOpacity!.value = .75 * (still ? 1 : .9 + .1 * Math.sin(t * 4));
       fireGlow.position.copy(fireAt); fireGlow.scale.set(gc * flicker, gc * flicker, 1); (fireGlow.material as THREE.ShaderMaterial).uniforms.uOpacity!.value = .9 * flicker;
       lanternGlows.forEach((glow, i) => {
@@ -522,7 +584,12 @@ export function mountCkOverlook(host: HTMLElement, init: { still: boolean }, cb:
       if (ended || paused) return;
       clock += dt;
       const t = clock;
-      if (!still) { mixer?.update(dt); blowCape(t); }
+      if (!still) {
+        mixer?.update(dt); blowCape(t);
+        // Kit looks out over the valley; on Talk he turns to the viewer over half a second, then holds.
+        const goal = talkTo >= 0 ? L.kit.talkYaw : L.kit.yaw;
+        kitTurn += (goal - kitTurn) * (1 - Math.exp(-dt * 6)); kit.rotation.y = kitTurn;
+      }
       paintTalk(t);
       placeSmoke(t); placeCamp(t); placeSky(still ? 0 : t);
       (fall.material as THREE.ShaderMaterial).uniforms.uTime!.value = t;
@@ -561,7 +628,7 @@ export function mountCkOverlook(host: HTMLElement, init: { still: boolean }, cb:
     let contextLost = false;
     canvas.addEventListener('webglcontextlost', () => { contextLost = true; });
     loop = createRenderLoop({
-      canvas, renderer: surface, deferProbe: true, resize, draw: () => surface.render(scene, camera),
+      canvas, renderer: surface, deferProbe: true, resize, draw: () => { supersample(); surface.render(scene, camera); },
       idleFrameMs: WALLPAPER_FRAME_MS,
       onReady: () => { if (!ended) { clearTimeout(timer); setState('ready'); } },
       onTier: applyTier,

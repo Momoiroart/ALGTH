@@ -201,7 +201,9 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
     step(performance.now());
   }
 
-  const intersect = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => { visible = entries.some(entry => entry.isIntersecting); if (visible) wake(); }, { threshold: 0 });
+  // Off screen a view draws nothing, so it must not hold the others' idle frames either (r6c: on a phone the sea map
+  // scrolled away mid-move and the Lobby banner above it froze, Talk included). Back on screen, its next frame re-adds it.
+  const intersect = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => { visible = entries.some(entry => entry.isIntersecting); if (visible) wake(); else busyLoops.delete(self); }, { threshold: 0 });
   intersect?.observe(canvas);
   // A hidden tab draws nothing and is not measured; back on screen, the warm-up starts again (r5b).
   const onVisibility = () => { rewarm(); if (!hidden()) wake(); };
