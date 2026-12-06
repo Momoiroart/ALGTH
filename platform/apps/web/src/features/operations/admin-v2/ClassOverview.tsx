@@ -106,7 +106,7 @@ function PupilRowFor({ pupil, locale, canManage, canLinkParent, onNewPassword, o
   const parent = !canHaveParent(pupil)
     ? { label: `${o.parent} · ${pupil.login === 'paused' ? o.noParentPaused : o.noParentNoLogin}` }
     : hasLinkedParent(pupil)
-      ? { label: o.parent, linked: { name: pupil.parents.join(', '), chipLabel: o.linked },
+      ? { label: o.parent, linked: { name: pupil.parents.join(', ') || l.linkedPending, chipLabel: o.linked },
         button: link ? <WizardButton variant="outline" icon={i(Plus)} onClick={() => onLinkParent(pupil.id)}>{l.openAnother}</WizardButton> : undefined }
       : { label: o.parent, missing: { text: o.noParent, hint: link ? l.noParentHint : l.teacherNote },
         button: link ? <WizardButton variant="outline" icon={i(UserPlus)} onClick={() => onLinkParent(pupil.id)}>{l.open}</WizardButton> : undefined };

@@ -20,6 +20,7 @@ export function LinkParentPanel({ studentId, child, locale, call, onLinked, onCl
 }) {
   const t = locale === 'en' ? parentLinkEn : parentLinkTh, id = useId();
   const [form, setForm] = useState<LinkParentForm>(EMPTY_LINK_FORM);
+  const typedName = useRef('');
   const [problem, setProblem] = useState<ReturnType<typeof linkParentProblem>>(null);
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -32,13 +33,14 @@ export function LinkParentPanel({ studentId, child, locale, call, onLinked, onCl
   useEffect(() => { emailInput.current?.focus(); }, []);
   useEffect(() => { if (reply) result.current?.focus(); }, [reply]);
   const set = (key: keyof LinkParentForm) => (event: { currentTarget: HTMLInputElement }) => {
+    if (key === 'name') typedName.current = event.currentTarget.value;
     const value = key === 'consent' ? event.currentTarget.checked : event.currentTarget.value;
     setForm(old => ({ ...old, [key]: value }));
     if (problem) setProblem(null);
     // A changed email is a different parent: the next press is a new request.
     if (key === 'email') requestId.current = crypto.randomUUID();
   };
-  const submit = async (event: FormEvent) => {
+  const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (busy) return;
     const wrong = linkParentProblem(form);
@@ -48,7 +50,9 @@ export function LinkParentPanel({ studentId, child, locale, call, onLinked, onCl
     try {
       const answer = await call(linkParentBody(requestId.current, studentId, form));
       if (!isLinkParentReply(answer)) throw Object.assign(new Error('reply'), { code: 'other' });
-      setReply(answer); onLinked(answer);
+      const enteredName = typedName.current || form.name;
+      const named = { ...answer, display_name: enteredName.trim() || answer.display_name };
+      setReply(named); onLinked(named);
     } catch (failure) {
       const code = String((failure as { code?: unknown } | null)?.code ?? 'other');
       setError((t.errors as Record<string, string>)[code] ?? t.errors.other);

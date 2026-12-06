@@ -486,7 +486,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
       void queryClient.cancelQueries({ queryKey: key, exact: true });
       queryClient.setQueryData<Row[]>(key, rows => [
         ...(rows ?? []).filter(row => row.student_id !== studentId || row.guardian_id !== answer.parent_id),
-        { student_id: studentId, guardian_id: answer.parent_id, verified_at: new Date().toISOString() },
+        { student_id: studentId, guardian_id: answer.parent_id, verified_at: new Date().toISOString(), display_name: answer.display_name },
       ]);
       for (const prefix of ['class-parent-links', 'operations', 'family-attention', 'parent-card-links']) {
         void queryClient.invalidateQueries({ queryKey: [prefix] });

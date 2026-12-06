@@ -99,6 +99,7 @@ describe('one-step parent account beside the pupil (Owner #10775 / #11777)', { t
     await act(async () => { reactProps(open).onClick(); await settle(); });
     const row = find(el => el.getAttribute('id') === 'pupil-pupil')!;
     await typeInto(inputIn(row, p => p.type === 'email'), 'demo.parent@example.test');
+    
     await typeInto(inputIn(row, p => p.type === 'tel'), '081-234-5678');
     const consent = inputIn(row, p => p.type === 'checkbox');
     await typeInto(consent, '', true);
@@ -115,15 +116,20 @@ describe('one-step parent account beside the pupil (Owner #10775 / #11777)', { t
     expect(after.textContent).toContain(parentLinkEn.copy);
     expect(after.textContent).not.toContain('must change');
     expect(after.textContent).not.toContain(parentLinkEn.open);
+    expect(after.textContent).toContain(parentLinkEn.linkedPending);
     expect(after.textContent).toContain(parentLinkEn.openAnother);
     await act(async () => { reactProps(find(el => el.tagName === 'BUTTON' && el.textContent === parentLinkEn.clear)!).onClick(); await settle(); });
-    expect(find(el => el.getAttribute('id') === 'pupil-pupil')!.textContent).toContain(parentLinkEn.openAnother);
+    const closed = find(el => el.getAttribute('id') === 'pupil-pupil')!;
+    expect(closed.textContent).toContain(parentLinkEn.linkedPending);
+    expect(closed.textContent).toContain(parentLinkEn.openAnother);
+    expect(closed.textContent).not.toContain(parentLinkEn.open);
   });
 
   it('shows a verified link on a fresh page even when the parent profile is not yet in operations', async () => {
     storedLinks.verified = true;
     await mount('/admin/classes?class=class', pupilData);
     const row = find(el => el.getAttribute('id') === 'pupil-pupil')!;
+    expect(row.textContent).toContain(parentLinkEn.linkedPending);
     expect(row.textContent).toContain(classPageEn.overview.linked);
     expect(row.textContent).toContain(parentLinkEn.openAnother);
     expect(row.textContent).not.toContain(parentLinkEn.open);

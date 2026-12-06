@@ -3,7 +3,7 @@
  * `link-parent`). Pure helpers: the request body, the reply check, the "Copy for LINE" message and the error text.
  */
 export type ParentCard = { user_id: string; email: string; temporary_password: string };
-export type LinkParentReply = { ok: true; created: boolean; already_linked: boolean; parent_id: string; card: ParentCard | null };
+export type LinkParentReply = { ok: true; created: boolean; already_linked: boolean; parent_id: string; display_name?: string; card: ParentCard | null };
 export type LinkParentForm = { email: string; name: string; phone: string; line_id: string; consent: boolean };
 export const EMPTY_LINK_FORM: LinkParentForm = { email: '', name: '', phone: '', line_id: '', consent: false };
 

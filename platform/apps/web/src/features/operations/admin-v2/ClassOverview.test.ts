@@ -63,6 +63,12 @@ describe('class Overview (T1 P4·C, target P4C-target class page)', () => {
     expect(html).toContain('Signed in');
     expect(html).toContain('Demo Parent A');
     expect(html).not.toMatch(/Demo Parent A ·/);
+    const current = props().state;
+    if (current === 'loading') throw new Error('fixture');
+    const unnamed = render({ state: { ...current, pupils: [{ ...pupils[0], parents: [] }] } });
+    expect(unnamed).toContain('Parent linked');
+    expect(unnamed).toContain('Link another parent');
+    expect(unnamed).not.toContain('No parent linked yet, so nobody at home can see this pupil');
     expect(html).toContain('No parent linked yet');
     // The pupil the band's Next leads to is ringed.
     expect(html).toMatch(/data-highlight="true"[^>]*data-missing/);

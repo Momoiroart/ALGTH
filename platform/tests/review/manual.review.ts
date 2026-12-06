@@ -602,6 +602,17 @@ update public.class_members set joined_at = '2000-01-01T00:00:00Z' where class_i
       await page.reload();
       await expect(row.getByRole('button', { name: copy.openAnother, exact: true })).toBeVisible();
       await expect(row.getByRole('button', { name: copy.open, exact: true })).toHaveCount(0);
+      await expect(row).toContainText(locale === 'en' ? 'Parent' : 'ผู้ปกครอง');
+      await expect(row.locator('.kit-cp-parent-text .kit-cp-pill')).toHaveText(locale === 'en' ? 'Linked' : 'เชื่อมแล้ว');
+      if (process.env.PARENT_LINK_REVIEW_DIR) {
+        for (const [width, height] of [[1440, 900], [375, 812]]) {
+          await page.setViewportSize({ width, height });
+          await row.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+          await page.screenshot({ path: `${process.env.PARENT_LINK_REVIEW_DIR}/linked-label-${locale}-${width}x${height}.png`, animations: 'disabled' });
+        }
+        const restored = info.project.use.viewport;
+        if (restored) await page.setViewportSize(restored);
+      }
       await signOut(page);
       await signIn(page, locale, email, true, password);
       await expect(page).toHaveURL(/\/family$/);

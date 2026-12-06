@@ -53,7 +53,7 @@ export function setupPupils(classId: string, rows: { class_members: Row[]; stude
     const login: PupilLogin = !student || profile?.status === 'roster_only' ? 'noLogin' : profile?.status === 'frozen' ? 'paused'
       : student.must_change_password ? 'firstPassword' : 'signedIn';
     const verified = links.filter(l => l.student_id === m.student_id && l.verified_at);
-    const parents = verified.map(l => name(l.guardian_id)).filter(Boolean).sort((a, b) => a.localeCompare(b, 'th'));
+    const parents = verified.map(l => name(l.guardian_id) || String(l.display_name ?? '')).map(value => value.trim()).filter(Boolean).sort((a, b) => a.localeCompare(b, 'th'));
     const id = String(m.student_id);
     return { id, name: name(m.student_id), username: student ? String(student.username) : null, login, parents, ...(verified.length ? { hasVerifiedParent: true as const } : {}), ...(openInvites.includes(id) ? { invited: true as const } : {}) };
   }).sort((a, b) => a.name.localeCompare(b.name, 'th') || a.id.localeCompare(b.id));
