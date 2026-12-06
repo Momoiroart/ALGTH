@@ -137,7 +137,7 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
         <RoverWorkspace key={mission.id} ref={workspace} locale={locale} palette={mission.palette} starter={mission.starter}
           program={(draft.programs[mission.id] as never) ?? null} onCount={setBlocks} onDrag={() => setDragged(true)}/>
       </section>
-      <section className="mars-stage" aria-label={t.stage}>
+      <section className="mars-stage" aria-label={t.stage} data-note={line || hintOpen ? true : undefined}>
         {stage3d === '3d'
           ? <Suspense fallback={<MarsBoard mission={mission} run={run} locale={locale} api={stageApi}/>}>
               <MarsStage3D mission={mission} run={run} locale={locale} api={stageApi} onLost={() => setStage3d('2d')}/>

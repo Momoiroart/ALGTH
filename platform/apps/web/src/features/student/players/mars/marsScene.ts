@@ -209,7 +209,7 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
     const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
     const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) + 2.2;
     const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
-    const dist = span * (aspect < 1 ? 1.35 : 1.0) + 2;
+    const dist = span * (aspect < 1 ? 1.55 : 1.25) + 2;
     camera.position.set(cx - dist * .38, dist * .62, cz + dist * .86); camera.lookAt(cx + .3, .3, cz - .2);
   }
   function resize() { frame(); request(); }
