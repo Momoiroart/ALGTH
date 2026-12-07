@@ -34,6 +34,16 @@ describe('hkico paper sets prerequisites vs mars (byte-identical shared definiti
       .toBeLessThan(hkico.indexOf('l.open_to_org_version=l.content_version'));
     expect(openToOrg(hkico)).toContain('l.open_to_org_version is not null and l.open_to_org_version=l.content_version');
     expect(courseMap(hkico)).toContain("null::uuid,'open'");
+    // Solo isolation: each shared function closes before the next one starts, so no definition swallows the next
+    // (QA gate 4 caught a missing $$; on can_view_course). Works with or without the Mars file in the tree.
+    expect(viewLesson(hkico)).toContain('public.lesson_open_to_org(l.id)');
+    expect(viewLesson(hkico)).not.toContain('can_view_course');
+    expect(viewCourse(hkico)).toContain('public.lesson_open_to_org(l.id)');
+    expect(viewCourse(hkico)).not.toContain('get_my_course_map');
+    expect(viewCourse(hkico).endsWith('$$;\n')).toBe(true);
+    expect(viewLesson(hkico).endsWith('$$;\n')).toBe(true);
+    expect(openToOrg(hkico).endsWith('$$;\n')).toBe(true);
+    expect(courseMap(hkico).endsWith('$$;\n')).toBe(true);
   });
 
   it.skipIf(!mars)('keeps the shared definitions byte-identical to the mars file', () => {

@@ -23,6 +23,7 @@ create or replace function public.can_view_course(p_course uuid) returns boolean
  select exists(select 1 from public.courses c where c.id=p_course and c.org_id=public.current_org()) and
  (public.has_role('admin') or exists(select 1 from public.class_courses cc join public.courses c on c.id=cc.course_id join public.course_versions v on v.id=cc.version_id where cc.course_id=p_course and cc.org_id=public.current_org() and public.can_view_class(cc.class_id) and (public.teaches_class(cc.class_id) or (c.published and v.published)))
  or exists(select 1 from public.lessons l where l.course_id=p_course and l.org_id=public.current_org() and public.lesson_open_to_org(l.id)))
+$$;
 
 -- RLS reading gates (foundation.sql course_read/module_read/lesson_read policies) use these widenings;
 -- HKICO must carry them too when it ships before Mars (Lead decision, Admin audit DECIDED section).
