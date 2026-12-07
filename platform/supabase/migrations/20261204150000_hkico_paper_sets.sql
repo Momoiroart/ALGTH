@@ -1,3 +1,35 @@
+-- 0. Schema prerequisites for the class-free org branch, byte-identical to Mars 20261207090000_mars_m1_game_pilot.sql
+-- (Admin-Engineer migration-order audit 2026-12-07): this migration may apply without Mars, so it carries its own
+-- copy of lessons.open_to_org_version, lesson_open_to_org() and the classless get_my_course_map(). Definitions must
+-- stay byte-identical to the Mars file so either apply order converges and the later create-or-replace is a no-op.
+alter table public.lessons add column if not exists open_to_org_version text;
+comment on column public.lessons.open_to_org_version is 'Content version that is open to same-org signed-in students without a class (null = class access only).';
+
+create or replace function public.lesson_open_to_org(p_lesson uuid) returns boolean language sql stable security definer set search_path=pg_catalog as $$
+ select public.has_role('student') and exists(select 1 from public.lessons l join public.courses c on c.id=l.course_id and c.org_id=l.org_id
+  where l.id=p_lesson and l.org_id=public.current_org() and c.published and l.open_to_org_version is not null and l.open_to_org_version=l.content_version)
+$$;
+revoke all on function public.lesson_open_to_org(uuid) from public;
+grant execute on function public.lesson_open_to_org(uuid) to authenticated;
+
+-- The map adds a classless open row for each open lesson the student cannot already open through a class; a class row
+-- that is locked or opens later keeps its own state beside it (Director 13:19).
+create or replace function public.get_my_course_map() returns jsonb language sql stable security definer set search_path=pg_catalog as $$
+ select coalesce(jsonb_agg(row_to_json(t) order by t.course_slug,t.sort_order,t.class_id),'[]'::jsonb) from (
+ select l.id,l.slug,l.title,l.kind,l.course_id,c.slug course_slug,l.module_id,l.sort_order,l.content_version,l.check_ids,a.class_id,
+ case when bool_or(a.state='open' and (a.open_at is null or a.open_at<=now())) then 'open' else 'locked' end access_state
+ from public.lessons l join public.courses c on c.id=l.course_id join public.class_lesson_access a on a.lesson_id=l.id and a.org_id=l.org_id join public.class_members m on m.class_id=a.class_id and m.org_id=a.org_id join public.classes cl on cl.id=a.class_id join public.class_courses cc on cc.class_id=a.class_id and cc.course_id=l.course_id join public.course_versions v on v.id=cc.version_id
+ where public.has_role('student') and l.org_id=public.current_org() and m.student_id=auth.uid() and cl.status in ('active','paused') and c.published and v.published and a.state<>'hidden'
+ group by l.id,c.slug,a.class_id
+ union all
+ select l.id,l.slug,l.title,l.kind,l.course_id,c.slug,l.module_id,l.sort_order,l.content_version,l.check_ids,null::uuid,'open'
+ from public.lessons l join public.courses c on c.id=l.course_id
+ where l.org_id=public.current_org() and public.lesson_open_to_org(l.id)
+ and not exists(select 1 from public.class_lesson_access a join public.class_members m on m.class_id=a.class_id and m.org_id=a.org_id join public.classes cl on cl.id=a.class_id
+  where a.lesson_id=l.id and m.student_id=auth.uid() and cl.status in ('active','paused') and a.state='open' and (a.open_at is null or a.open_at<=now()))
+ ) t
+$$;
+
 -- HKICO nine paper sets (Director 11:33: Scratch 4/8/9, Blockly 4/5/6, Python 4/5/7) on the restricted-test path, and
 -- class-free access for them only (Director 13:56 DIRECTOR-HKICO-OPEN-ACCESS-1355, option A).
 -- No content, media, scope, resource or key row is added here: the Owner's private install adds them and sets
