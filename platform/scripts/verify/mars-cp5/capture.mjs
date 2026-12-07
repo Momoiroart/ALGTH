@@ -56,8 +56,17 @@ const ready = async page => {
   await page.waitForFunction(() => !!(/** @type {any} */ (window)).marsHarness?.mission, null, { timeout: 20000 }).catch(() => {});
 };
 const settle = page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
+/** The 3D scene can fall back to the 2D board if a WebGL context is refused (busy GPU): retry once, then report it. */
+const ensure3d = async page => {
+  const present = () => page.locator('.mars-3d').waitFor({ timeout: 12000 }).then(() => true).catch(() => false);
+  if (await present()) return '3d';
+  await page.reload();
+  await page.locator('.mars-run').waitFor({ timeout: 20000 }).catch(() => {});
+  await ready(page);
+  return await present() ? '3d' : (await page.locator('.mars-board').count() ? '2d' : 'missing');
+};
 
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist'] });
+const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
 try {
   for (const capture of plan) {
     const tag = `${capture.viewport.name}-${capture.locale}-${capture.motion}`;
@@ -82,8 +91,9 @@ try {
           await page.locator('.mars-board').waitFor({ timeout: 15000 });
           check(await page.locator('.mars-3d').count() === 0, `${tag}/${lesson}/idle`, 'calm mode should render the 2D board');
         } else {
-          await page.locator('.mars-3d').waitFor({ timeout: 20000 });
-          await page.waitForFunction(() => { const tag = document.querySelector('.mars-tag[data-kind=rover]'); return !!tag && !!tag.style.transform; }, null, { timeout: 20000 }).catch(() => {});
+          const stage = await ensure3d(page);
+          check(stage === '3d', `${tag}/${lesson}/idle`, `full mode fell back to ${stage}`);
+          if (stage === '3d') await page.waitForFunction(() => { const tag = document.querySelector('.mars-tag[data-kind=rover]'); return !!tag && !!tag.style.transform; }, null, { timeout: 20000 }).catch(() => {});
         }
         check((await page.locator('.mars-mission h2').innerText()).length > 3, `${tag}/${lesson}/idle`, 'mission title is missing');
         if (lesson === 'mars-m1l3') check(await page.locator('.mars-plan').count() === 1, `${tag}/${lesson}/idle`, 'plan card missing');
@@ -97,14 +107,17 @@ try {
         await page.goto('http://mars.test/' + query(capture, lesson, 'mission=0&program=answer'));
         await page.locator('.mars-run').waitFor({ timeout: 20000 });
         await ready(page);
+        const stage = capture.motion === 'calm' ? '2d' : await ensure3d(page);
+        check(capture.motion === 'calm' || stage === '3d', `${tag}/${lesson}/run`, `full mode run fell back to ${stage}`);
         await page.locator('.mars-run').click();
         await page.locator('.mars-line[data-mood="right"]').waitFor({ timeout: 25000 });
-        if (lesson === 'mars-m1l2') {
-          const badge = await page.locator('.mars-lap').innerText().catch(() => '');
-          check(/lap \d+ of \d+/.test(badge) || /รอบ \d+\/\d+/.test(badge), `${tag}/${lesson}/celebrate`, `lap badge text was "${badge}"`);
+        if (lesson === 'mars-m1l2' && stage === '3d') {
+          const badge = await page.locator('.mars-lap').textContent().catch(() => '');
+          check(/lap \d+ of \d+/.test(badge ?? '') || /รอบ \d+\/\d+/.test(badge ?? ''), `${tag}/${lesson}/celebrate`, `lap badge text was "${badge}"`);
         }
         if (lesson === 'mars-m1l4' && await page.locator('.mars-signal').count()) {
-          await page.locator('.mars-signal').click();
+          await page.locator('.mars-signal').scrollIntoViewIfNeeded();
+          await page.locator('.mars-signal').click({ timeout: 15000 });
           check(await page.locator('.mars-signal[data-sent]').count() === 1, `${tag}/${lesson}/celebrate`, 'signal click did not mark the target');
           await shoot('signal');
         }
@@ -113,7 +126,7 @@ try {
         await page.locator('.mars-line[data-mood="coach"]').waitFor({ timeout: 15000 });
         await shoot('reset');
         check(errors.length === 0, `${tag}/${lesson}`, errors.join(' | ') || 'ok');
-        record({ kind: 'ok', where: `${tag}/${lesson}`, errors });
+        record({ kind: 'ok', where: `${tag}/${lesson}`, stage, errors });
       } catch (error) {
         check(false, `${tag}/${lesson}`, error instanceof Error ? error.message.split('\n')[0] : String(error));
       } finally {
