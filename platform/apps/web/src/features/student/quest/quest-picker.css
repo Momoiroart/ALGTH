@@ -60,6 +60,18 @@
 /* Lite / reduced motion (and every burst state): a quiet lamp highlight, no motion — the WAAPI burst is JS-side. */
 .quest-banner[data-bursting] .quest-banner-backdrop { box-shadow: inset 0 0 0 3px color-mix(in oklab, var(--map-lamp) 55%, transparent); }
 .quest-banner[data-bursting] .quest-banner-hit { background: radial-gradient(120% 90% at 50% 62%, color-mix(in oklab, var(--map-lamp) 18%, transparent), transparent 70%); }
+/* Item 2 prep (Art-Director MANIFEST): the layer stack renders at 1800x700 with a 1600x600 safe crop. The overscan box
+   bleeds 22 px past the banner (>= the 18 px fastest-layer parallax) and the banner's overflow: hidden crops it, so a
+   parallax offset never exposes an edge. The horizon anchors at 28% height at any aspect ratio. */
+.quest-banner[data-layers] .quest-banner-overscan { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.quest-banner[data-layers] .quest-banner-layer { position: absolute; inset: -22px; width: auto; height: auto; object-fit: cover; object-position: 50% 28%;
+  transform: translate3d(var(--px, 0), var(--py, 0), 0); will-change: transform; }
+.quest-banner[data-layers] .quest-banner-layer[data-layer="bg"] { --parallax: 4px; }
+.quest-banner[data-layers] .quest-banner-layer[data-layer="mid"] { --parallax: 8px; }
+.quest-banner[data-layers] .quest-banner-layer[data-layer="char"] { --parallax: 12px; }
+.quest-banner[data-layers] .quest-banner-layer[data-layer="fg"] { --parallax: 18px; }
+/* Lite / reduced motion: the same-camera still covers the box, no motion (MANIFEST: use the *-banner-full still). */
+.quest-banner[data-layers] .quest-banner-still { object-position: 50% 28%; }
 .quest-banner a:focus-visible, .quest-banner button:focus-visible { outline: var(--focus-width) solid var(--map-lamp); outline-offset: var(--focus-offset); }
 
 /* QA 09:59: banner beside the quest card (Start in the first screen at 1366×768 / 1440×900); the list follows. */
