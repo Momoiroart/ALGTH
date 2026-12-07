@@ -27,6 +27,9 @@ import { StudentLobby } from './StudentLobby';
 import { knightWorldTitle } from './assets/assetRegistry';
 import { isDesertCourse } from './chart/desertPlaces';
 import { HkicoExpedition } from './expedition/HkicoExpedition';
+import { QuestPicker } from './quest/QuestPicker';
+import { webglAvailable } from './harbor/useHarborScene';
+import { isCalm } from '@algorithmics/course-sdk';
 import './student.css';
 import './meMotion.css';
 
@@ -43,7 +46,7 @@ export function DataState({ loading = false, error = false, retry, empty }: { lo
 // The unit lives in the URL (?unit=), so home unit cards and the back button land on the same view. So does the class
 // picked here (?class=, only with more than one class): a lesson opened from it offers its next step in that class.
 function CourseMapView() {
-  const auth = useAuth(); const t = useStudentCopy(); const data = useCourseMap();
+  const auth = useAuth(); const t = useStudentCopy(); const data = useCourseMap(); const prefs = useDevicePrefs();
   const [params, setParams] = useSearchParams();
   const heading = useRef<HTMLHeadingElement>(null);
   const requestedUnit = params.get('unit');
@@ -52,11 +55,12 @@ function CourseMapView() {
     heading.current?.focus({ preventScroll: true });
     heading.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
   }, [requestedUnit, data.isPending]);
-  if (data.isPending) return <DataState loading/>;
-  if (data.isError) return <DataState error retry={() => void data.refetch()}/>;
+  const pageHeading = <div className="section-heading"><h1>{t.myLessons}</h1></div>;
+  if (data.isPending) return <>{pageHeading}<DataState loading/></>;
+  if (data.isError) return <>{pageHeading}<DataState error retry={() => void data.refetch()}/></>;
   const map = data.data;
   // Every class learns on learn.algonova.id: say where the lessons are, not an empty map of zero counts.
-  if (learnsElsewhere(map)) return <LearnsElsewhere t={t}/>;
+  if (learnsElsewhere(map)) return <>{pageHeading}<LearnsElsewhere t={t}/></>;
   const { classId, courses, course, modules, activeModule, source } = courseSelection(map, params);
   const pickClass = (id: string) => setParams(current => withClass(current, id), { replace: true });
   const hasPractice = course?.slug === 'posn';
@@ -68,12 +72,31 @@ function CourseMapView() {
   const friend = dockFriend(course?.slug, activeModule || current?.moduleId);
   // P2 + P10 (Owner 13 Nov GO): an HKICO course is one page, Pong's expedition; ?unit= opens that stop in place.
   const desert = !!course && isDesertCourse(course.slug);
-  const unitView = !!activeModule && !desert;
-  return <div className="course-map island-course-map">
+  // S1 Quest List Picker (Owner #8674/#8735): inside a course the picker is the page and carries its own h1; the 3D
+  // module chart stays behind &view=3d, and an HKICO course keeps Pong's expedition.
+  const quest = !!course && !desert && params.get('view') !== '3d';
+  const unitView = !!activeModule && !desert && !quest;
+  const classPicker = map.classes.length > 1 && <aside className="course-map-side">
+    <label className="course-map-class">{t.className}<select value={classId} onChange={event => pickClass(event.target.value)}><option value="">{t.allClasses}</option>{map.classes.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
+  </aside>;
+  // The POSN practice scorecard and the trap deck follow the course, whichever view shows it.
+  const practice = (hasPractice || hasReview) && <details className="course-map-practice">
+    <summary>{hasPractice ? `${t.practiceTitle} · ${t.trapDeckTitle}` : t.trapDeckTitle}</summary>
+    {hasPractice && <PracticePapers lessons={source} t={t} locale={auth.locale}/>}
+    {/* Every supported course collects its passed lessons across all units; the catalog decides support, not a course ID. */}
+    <TrapDeck lessons={source} t={t} locale={auth.locale} classId={classId} learner={auth.profile?.display_name}/>
+  </details>;
+  if (course && quest) return <div className="course-map island-course-map" data-view="quest">
+    <div className="course-map-main">
+      <QuestPicker key={course.id} map={map} course={course} modules={modules} lessons={source} classId={classId} locale={auth.locale} t={t}
+        unit={activeModule || ''} calm={prefs.lite || prefs.reducedMotion || isCalm()} still={prefs.reducedMotion || isCalm()}
+        scene={!prefs.lite && webglAvailable()} kind={playerKind(map, course.id)} onClass={pickClass}/>
+      {practice}
+    </div>
+  </div>;
+  return <>{pageHeading}<div className="course-map island-course-map">
     {/* Only with a class to pick: an empty side would add a blank grid row above the map. */}
-    {map.classes.length > 1 && <aside className="course-map-side">
-      <label className="course-map-class">{t.className}<select value={classId} onChange={event => pickClass(event.target.value)}><option value="">{t.allClasses}</option>{map.classes.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
-    </aside>}
+    {classPicker}
     <div className="course-map-main">
       {!course ? (!courses.length ? <DataState empty={t.noLessons}/> :
         <CourseDestinations courses={courses} modules={map.modules} lessons={classId ? map.byClass.get(classId) ?? [] : map.lessons} classId={classId} locale={auth.locale} t={t} kind={courseId => playerKind(map, courseId)} classes={map.classes}/>) : <>
@@ -98,15 +121,10 @@ function CourseMapView() {
       {!modules.length && <DataState empty={t.noLessons}/>}
       {/* The POSN practice scorecard (idea 5): every paper's questions in the class picked, whatever the unit, so it sits
           after the unit's region, not in it (Relief's P3). */}
-      {(hasPractice || hasReview) && <details className="course-map-practice">
-      <summary>{hasPractice ? `${t.practiceTitle} · ${t.trapDeckTitle}` : t.trapDeckTitle}</summary>
-      {hasPractice && <PracticePapers lessons={source} t={t} locale={auth.locale}/>}
-      {/* Every supported course collects its passed lessons across all units; the catalog decides support, not a course ID. */}
-      <TrapDeck lessons={source} t={t} locale={auth.locale} classId={classId} learner={auth.profile?.display_name}/>
-      </details>}
+      {practice}
       </>}
     </div>
-  </div>;
+  </div></>;
 }
 
 export function StudentHome({ courseList = false }: { courseList?: boolean }) {
@@ -115,7 +133,8 @@ export function StudentHome({ courseList = false }: { courseList?: boolean }) {
   const [params] = useSearchParams();
   const scope = data.data ? lobbyScope(data.data, params.get('class') ?? '') : undefined;
   const classId = scope?.classId ?? '';
-  if (courseList) return <div className="student-home"><div className="section-heading"><h1>{t.myLessons}</h1></div><CourseMapView/></div>;
+  // CourseMapView owns the page heading: "My lessons", or the quest picker's own h1 inside a course.
+  if (courseList) return <div className="student-home"><CourseMapView/></div>;
   return <div className="student-home">
     <p className="learner-reward-status" role="status">{(rewards.fresh.badges.length > 0 || rewards.fresh.places.length > 0) && t.newDiscoveries(rewards.fresh.badges.length, rewards.fresh.places.length)}</p>
     {data.isPending ? <DataState loading/> : data.isError ? <DataState error retry={() => void data.refetch()}/> : scope && <StudentLobby map={scope.map} classId={classId} highlights={highlights.data} t={t} newRewards={rewards.fresh.badges.length + rewards.fresh.places.length}/>}

@@ -17,7 +17,7 @@ function page(query: string, data = map) {
   vi.spyOn(auth, 'useAuth').mockReturnValue({ locale: 'en', session: { user: { id: 'synthetic-chart-scope' } }, profile: null, student: null, roles: ['student'], status: 'ready' } as unknown as ReturnType<typeof auth.useAuth>);
   vi.spyOn(courseMap, 'useCourseMap').mockReturnValue({ data, isPending: false, isError: false } as ReturnType<typeof courseMap.useCourseMap>);
   vi.spyOn(highlights, 'useHighlights').mockReturnValue({ data: undefined } as ReturnType<typeof highlights.useHighlights>);
-  return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/learn/courses' + query] }, createElement(StudentHome, { courseList: true })));
+  return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/learn/courses' + query + (query ? '&' : '?') + 'view=3d'] }, createElement(StudentHome, { courseList: true })));
 }
 it('a class with locked access never inherits another class’s lesson action or current marker', () => {
   const html = page('?class=B&unit=unit');

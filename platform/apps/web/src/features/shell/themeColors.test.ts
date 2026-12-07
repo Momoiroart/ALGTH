@@ -165,6 +165,9 @@ describe('the focus ring in the theme’s primary', () => {
       'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-sea[data-view="map"] .harbor-island:focus-visible .harbor-island-name → var(--focus-width) var(--harbor-gold)',
       'apps/web/src/features/student/harbor/harbor-sea.css: .harbor-atlas[data-lobby] .harbor-sea[data-view="map"] .harbor-island:focus-visible → none',
       'apps/web/src/features/student/harbor/harbor-story.css: .harbor :is([data-story="lanterns"], [data-wallpaper="mars"], [data-wallpaper="hkico"], [data-wallpaper="ck-overlook"]) .harbor-talk:focus-visible → var(--focus-width) var(--color-focus)',
+      // Quest Picker (S1, Owner #7242/#11777): the module banner is the dark harbour sea or a dusk scene, where a purple ring
+      // would barely show; its Talk and Explore take the lamp gold, as the harbour does. The rest of the page keeps the house ring.
+      'apps/web/src/features/student/quest/quest-picker.css: .quest-banner a:focus-visible, .quest-banner button:focus-visible → var(--focus-width) var(--map-lamp)',
     ].sort());
   });
   // The colours of every background gradient, from every sheet. A light rule's colours count in dark mode too, unless a

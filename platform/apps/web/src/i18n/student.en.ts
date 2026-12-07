@@ -129,6 +129,7 @@ export const studentEn = {
     unknown: { title: 'A new journey is waiting', purpose: 'Explore the lessons your teacher has prepared.', story: 'Read the mission at each stop, try its challenge and return here to see your progress.' },
   },
   storyMission: 'Your mission', storyStart: 'Begin the journey', storyContinue: 'Continue the journey', storyReview: 'Explore again',
+  campLessonMission: 'Light the lanterns to reveal a path, then guide Kit to the flag.',
   harborTitle: 'Student Harbor', harborSubtitle: 'Choose an island to sail to, or carry on from your last lesson.',
   harborMap: 'Map', harborList: 'List', harborViews: 'Course view', harborIslands: 'Your course islands', harborJump: 'Map', harborJumpLabel: 'Island map',
   harborDock: 'Harbour', harborRoute: 'Chosen route', harborCompass: 'North',
@@ -171,6 +172,50 @@ export const studentEn = {
   harborGiftLine: (count: number) => `You have ${count} new ${count === 1 ? 'thing' : 'things'} to place in your world.`,
   harborGiftOpen: 'Open my world',
   harborCast: 'Characters and items from your courses',
+  // S1 Quest List Picker (mock ck-student-quest-picker-20261203, #7242 pictures 2/7).
+  questBack: 'Back to the harbour', questTitle: 'Choose a quest', questModules: 'Choose a module',
+  questModuleNumber: (n: number) => `Module ${n}`, questLessonsDone: (done: number, total: number) => `${done} / ${total} lessons`,
+  questLocked: 'Locked', questLockedWhy: 'Opens when your teacher is ready.',
+  questList: 'Quests in this module', questStateDone: 'Done', questStateCurrent: 'In progress', questStateReady: 'Ready to play', questStateLocked: 'Locked',
+  questLessonLine: (n: number, state: string) => `Lesson ${n} · ${state}`,
+  questTry: 'What you will try', questReward: '1 star the first time you pass', questRewardTitle: 'Reward for passing',
+  questFind: (thing: string) => `What you will find: ${thing}`, questProps: { lantern: 'the guiding lantern', palm: 'the oasis palm', crab: 'the cave crab', crate: 'the supply crate', guardian: 'the stone guardian', iceBlock: 'the ice block', goldKey: 'the golden key', babyDragon: 'the baby dragon' }, questCourse: 'My courses',
+  // QA 10:56: each quest's own goal and rule (from the lesson's tasks), not the module's purpose.
+  questTryLines: {
+    'ck-l2': 'Walk Kit onto each dry palm bed, press Plant, then reach the flag.',
+    'ck-l3': 'Find the safe way through the crab cave: stand next to a crab and press Torch, and step around dark pits.',
+    'ck-l4': 'Queue all your moves first, then press Play and watch Kit follow your plan.',
+    'ck-l5': 'Plan the moves and the sword in order, then press Play to get past each stone guardian.',
+    'ck-l6': 'Use Repeat to cross the snow, break ice blocks with your sword, and reach the flag.',
+    'ck-l7': 'Use Repeat to collect keys, open locked doors, and reach the flag.',
+    'ck-l8': 'Use Repeat to climb the tower, scare off fire crabs with the torch, and reach the flag.',
+  } as Record<string, string>,
+  // Owner #7242: "what you will find is suppose to be describe like a quest like Light all lantern to show the way".
+  questGoal: 'Your quest', questGoalLines: {
+    'ck-l1': 'Light the lanterns to show the way',
+    'ck-l2': 'Plant every dry bed and wake the oasis',
+    'ck-l3': 'Chase the cave crabs off with your torch',
+    'ck-l4': 'Push the crates in to bridge each gap',
+    'ck-l5': 'Get past the stone guardians one by one',
+    'ck-l6': 'Break the ice that blocks the snowy pass',
+    'ck-l7': 'Find the golden keys and open the castle doors',
+    'ck-l8': 'Climb the tower to meet the baby dragon',
+  } as Record<string, string>,
+  // Owner #11777 Q3 ก: every course the learner has, as a row of picture cards (never a drop-down list).
+  questCourseCards: 'Switch course', questCourseHere: 'You are here', questCourseLessons: (done: number, total: number) => `${done} / ${total} lessons`,
+  // Owner #11777: a short cutscene and a hands-on tutorial the first time a learner meets a new feature (shared intro).
+  introScroll: [
+    'Every quest is a scroll. Pick one from the list to unroll it.',
+    'The scroll tells you your goal, the reward and where to start.',
+  ],
+  introScrollTry: 'Tap a quest in this list to open its scroll.',
+  introTalk: (name: string) => [`${name} knows this land. Tap Talk to hear what waits here.`],
+  introTalkTry: (name: string) => `Tap Talk to ${name}.`,
+  introCourses: [
+    'Each card is one of your courses. Your class comes with you when you switch.',
+  ],
+  introCoursesTry: 'Tap another course card to sail there.',
+  questExplore: 'Explore the island in 3D', questProgress: (done: number, total: number, stars: number) => `${done} / ${total} lessons · ${stars} stars`,
   companionNames: { wun: 'Wun', tumtum: 'Tumtum', mok: 'Mok', tao: 'Captain Tao' },
   companionGrowth: 'Finish every lesson in this module to reveal your companions’ new look.',
   companionEvolved: 'Every lesson is complete. Your companions have a new look!',

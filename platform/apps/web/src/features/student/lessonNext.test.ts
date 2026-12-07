@@ -138,8 +138,8 @@ describe('the course map keeps the picked class in the URL', () => {
     expect(hrefs.filter(href => href.startsWith('/learn/lesson/'))).toEqual(['/learn/lesson/lesson-2?class=class-b&course=luau&unit=unit-1']);
     expect([...new Set(hrefs)].sort()).toEqual(['/learn/courses?course=luau&class=class-b', '/learn/lesson/lesson-2?class=class-b&course=luau&unit=unit-1']);
     // The chosen course's chart (MAP part 2) adds its Next lesson button and its unit link, each keeping the class.
-    expect(page('/learn/courses?course=luau&class=class-b').hrefs).toEqual(['/learn/courses?class=class-b', '/learn/lesson/lesson-2?class=class-b&course=luau&unit=unit-1', '/learn/courses?course=luau&unit=unit-1&class=class-b']);
-    expect(unique('/learn/courses?course=luau&unit=unit-1&class=class-b')).toEqual(['/learn/courses?course=luau&class=class-b', '/learn/lesson/lesson-2?class=class-b&course=luau&unit=unit-1', '/learn/lesson/lesson-1?class=class-b&course=luau&unit=unit-1']);
+    expect(page('/learn/courses?course=luau&class=class-b&view=3d').hrefs).toEqual(['/learn/courses?class=class-b', '/learn/lesson/lesson-2?class=class-b&course=luau&unit=unit-1', '/learn/courses?course=luau&unit=unit-1&class=class-b']);
+    expect(unique('/learn/courses?course=luau&unit=unit-1&class=class-b&view=3d')).toEqual(['/learn/courses?course=luau&class=class-b', '/learn/lesson/lesson-2?class=class-b&course=luau&unit=unit-1', '/learn/lesson/lesson-1?class=class-b&course=luau&unit=unit-1']);
   });
   it('Home keeps the picked class in next, path, recent and unit links, using only that class’s unlocks', () => {
     const { hrefs } = page('/learn?class=class-b', 2, false);
@@ -152,14 +152,14 @@ describe('the course map keeps the picked class in the URL', () => {
     expect(page('/learn?class=class-z', 2, false).hrefs.some(href => href.includes('class-z'))).toBe(false);
   });
   it('the picked class’s own unlocks: a lesson locked in that class has no link', () => {
-    expect(unique('/learn/courses?course=luau&unit=unit-1&class=class-a')).toEqual(['/learn/courses?course=luau&class=class-a', '/learn/lesson/lesson-1?class=class-a&course=luau&unit=unit-1']);
+    expect(unique('/learn/courses?course=luau&unit=unit-1&class=class-a&view=3d')).toEqual(['/learn/courses?course=luau&class=class-a', '/learn/lesson/lesson-1?class=class-a&course=luau&unit=unit-1']);
   });
   it('no class in the links for every class, an unknown class, or a student with one class here', () => {
     for (const [query, classes] of [['', 2], ['&class=class-z', 2], ['&class=class-a', 1]] as const) {
       const selector = page(`/learn/courses?x=1${query}`, classes).hrefs;
       expect(selector.filter(href => href.startsWith('/learn/lesson/')), query).toEqual(['/learn/lesson/lesson-2?course=luau&unit=unit-1']);
       expect([...new Set(selector)].sort(), query).toEqual(['/learn/courses?course=luau', '/learn/lesson/lesson-2?course=luau&unit=unit-1']);
-      expect(unique(`/learn/courses?course=luau&unit=unit-1${query}`, classes), query).toEqual(['/learn/courses?course=luau', '/learn/lesson/lesson-2?course=luau&unit=unit-1', '/learn/lesson/lesson-1?course=luau&unit=unit-1']);
+      expect(unique(`/learn/courses?course=luau&unit=unit-1${query}&view=3d`, classes), query).toEqual(['/learn/courses?course=luau', '/learn/lesson/lesson-2?course=luau&unit=unit-1', '/learn/lesson/lesson-1?course=luau&unit=unit-1']);
     }
   });
   it('picking a class replaces the URL (no new history entry), through withClass (courseMapModel.test.ts)', () => {

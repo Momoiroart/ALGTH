@@ -134,7 +134,7 @@ describe('the learner’s lessons page', () => {
   };
   const nested = { ...lesson('posn-2561-q5', 'mastered'), moduleId: 'posn-nested' };
   it('the section under the lessons, counting every unit of the paper even when one unit is picked', () => {
-    const html = page({ isPending: false, isError: false, data: map([lesson('posn-2560-q1', 'mastered'), nested]) }, '/learn/courses?unit=posn-loops');
+    const html = page({ isPending: false, isError: false, data: map([lesson('posn-2560-q1', 'mastered'), nested]) }, '/learn/courses?unit=posn-loops&view=3d');
     expect(html.indexOf('lesson-grid')).toBeLessThan(html.indexOf('practice-papers'));
     expect(cards(html).map(text => text.split(' | ')[0])).toEqual(['POSN 2560', 'POSN 2561']);
     // Relief's P3: after the unit's region (labelled by the unit's name), not inside it, since it counts every unit.
