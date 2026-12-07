@@ -71,6 +71,10 @@
 .ck [data-terrain=lantern] .ck-desert-stage .kit-grid .kit-grid-tile[data-fog] {
   position: relative;
   overflow: visible;
+  /* grid.css isolates each fog cell; that turns every cell into its own stacking context, so the mist lobes paint
+     cell by cell in DOM order and leave faint rectangular seams. Joining the board's stacking context merges them
+     into one sheet behind the tiles. */
+  isolation: auto;
   border: 0;
   border-radius: 0;
   background-color: transparent;
