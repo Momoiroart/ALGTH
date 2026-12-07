@@ -171,7 +171,7 @@ export const studentTh: StudentCopy = {
   questList: 'ภารกิจในโมดูลนี้', questStateDone: 'ผ่านแล้ว', questStateCurrent: 'กำลังเล่น', questStateReady: 'พร้อมเล่น', questStateLocked: 'ยังล็อก',
   questLessonLine: (n: number, state: string) => `บทที่ ${n} · ${state}`,
   questTry: 'สิ่งที่จะได้ลอง', questReward: '1 ดาวเมื่อผ่านครั้งแรก', questRewardTitle: 'รางวัลเมื่อผ่าน',
-  questFind: (thing: string) => `สิ่งที่จะเจอ: ${thing}`, questProps: { lantern: 'ตะเกียงนำทาง', palm: 'ต้นตาลในโอเอซิส', crab: 'ปูในถ้ำ', crate: 'ลังเสบียง', guardian: 'ผู้พิทักษ์หิน', iceBlock: 'ก้อนน้ำแข็ง', goldKey: 'กุญแจทอง', babyDragon: 'ลูกมังกร' }, questCourse: 'คอร์สของฉัน',
+  questFindLabel: 'สิ่งที่จะเจอ', questFind: (thing: string) => `สิ่งที่จะเจอ: ${thing}`, questProps: { lantern: 'ตะเกียงนำทาง', palm: 'ต้นตาลในโอเอซิส', crab: 'ปูในถ้ำ', crate: 'ลังเสบียง', guardian: 'ผู้พิทักษ์หิน', iceBlock: 'ก้อนน้ำแข็ง', goldKey: 'กุญแจทอง', babyDragon: 'ลูกมังกร' }, questCourse: 'คอร์สของฉัน',
   questTryLines: {
     'ck-l2': 'พาคิตไปยืนบนแปลงตาลแห้ง กดปลูกให้ครบทุกแปลง แล้วเดินไปหาธง',
     'ck-l3': 'หาทางที่ปลอดภัยผ่านถ้ำปู ยืนข้างปูแล้วกดคบเพลิง และเดินอ้อมหลุมมืด',

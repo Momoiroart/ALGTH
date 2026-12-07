@@ -178,7 +178,7 @@ export const studentEn = {
   questList: 'Quests in this module', questStateDone: 'Done', questStateCurrent: 'In progress', questStateReady: 'Ready to play', questStateLocked: 'Locked',
   questLessonLine: (n: number, state: string) => `Lesson ${n} · ${state}`,
   questTry: 'What you will try', questReward: '1 star the first time you pass', questRewardTitle: 'Reward for passing',
-  questFind: (thing: string) => `What you will find: ${thing}`, questProps: { lantern: 'the guiding lantern', palm: 'the oasis palm', crab: 'the cave crab', crate: 'the supply crate', guardian: 'the stone guardian', iceBlock: 'the ice block', goldKey: 'the golden key', babyDragon: 'the baby dragon' }, questCourse: 'My courses',
+  questFindLabel: 'What you will find', questFind: (thing: string) => `What you will find: ${thing}`, questProps: { lantern: 'the guiding lantern', palm: 'the oasis palm', crab: 'the cave crab', crate: 'the supply crate', guardian: 'the stone guardian', iceBlock: 'the ice block', goldKey: 'the golden key', babyDragon: 'the baby dragon' }, questCourse: 'My courses',
   // QA 10:56: each quest's own goal and rule (from the lesson's tasks), not the module's purpose.
   questTryLines: {
     'ck-l2': 'Walk Kit onto each dry palm bed, press Plant, then reach the flag.',

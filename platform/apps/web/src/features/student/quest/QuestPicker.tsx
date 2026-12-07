@@ -180,7 +180,8 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   const questProp = propKey && <figure className="quest-card-art">
     <img src={PROPS[propKey]} alt="" width={256} height={256} draggable={false}/>
     <figcaption>
-      <span className="quest-prop-full">{t.questFind(t.questProps[propKey])}</span>
+      <span className="quest-prop-label">{t.questFindLabel}</span>
+      <span className="quest-prop-full">{t.questProps[propKey]}</span>
       <span className="quest-prop-short">{t.questProps[propKey]}</span>
     </figcaption>
   </figure>;

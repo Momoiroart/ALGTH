@@ -113,6 +113,9 @@
 .quest-locked { margin-top: 12px !important; padding: 12px 14px; border-radius: var(--radius-control); background: var(--color-tab-track); color: var(--color-ink); }
 .quest-card-art { display: grid; place-items: center; align-content: center; gap: 10px; margin: 0; padding: 16px; background: var(--island-desert-soft); }
 .quest-card-art figcaption { color: var(--island-desert-ink); font-weight: 800; font-size: var(--type-small); line-height: 1.5; text-align: center; }
+/* Item 4 (Owner image-2): the "Things you will meet" label stays visible at every width, so the three card labels
+   (goal / try / find) read the same on phones as on desktop. */
+.quest-prop-label { display: block; margin-bottom: 2px; }
 .quest-card:not(:has(.quest-card-art)) { grid-template-columns: minmax(0, 1fr); }
 .quest-card-art img { width: min(100%, 200px); height: auto; filter: drop-shadow(0 10px 8px color-mix(in oklab, var(--color-ink) 40%, transparent)); }
 .quest-empty { padding: 24px; border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--card-shadow); }

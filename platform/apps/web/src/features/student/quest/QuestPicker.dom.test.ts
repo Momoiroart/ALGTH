@@ -160,7 +160,8 @@ describe('Quest List Picker against the mock (self-score wip-1)', () => {
     const t = show();
     act(() => all('.quest-list-item')[0]!.click());
     expect(q('.quest-card-art img')?.getAttribute('src')).toContain('lantern');
-    expect(q('.quest-card-art .quest-prop-full')?.textContent).toBe(t.questFind(t.questProps.lantern));
+    expect(q('.quest-card-art .quest-prop-label')?.textContent).toBe(t.questFindLabel);
+    expect(q('.quest-card-art .quest-prop-full')?.textContent).toBe(t.questProps.lantern);
     expect(q('.quest-card-art .quest-prop-short')?.textContent).toBe(t.questProps.lantern);
   });
 
@@ -269,7 +270,8 @@ it.each([['ck-l5', 'guardian', 'quest-prop-guardian'], ['ck-l6', 'iceBlock', 'qu
   act(() => root.render(h(MemoryRouter, null,
     h(QuestPicker, { map: { ...map, lessons: one, byClass: new Map([['B', one]]) }, course: knight, modules: [m1], lessons: one, classId: 'B', locale: 'th', t: studentTh, calm: true }))));
   expect(q('.quest-card-art img')?.getAttribute('src')).toContain(file);
-  expect(q('.quest-card-art .quest-prop-full')?.textContent).toBe(studentTh.questFind(studentTh.questProps[key]));
+  expect(q('.quest-card-art .quest-prop-label')?.textContent).toBe(studentTh.questFindLabel);
+  expect(q('.quest-card-art .quest-prop-full')?.textContent).toBe(studentTh.questProps[key]);
 });
 
 // QA 10:56: "What you will try" names each quest's own goal and rule, in both languages.
