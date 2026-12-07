@@ -24,19 +24,23 @@ $env:HKICO_GPU='1'; node platform/.scratch/hkico-e4-road/check.mjs <outDir> full
 ```
 
 ## Expected evidence per mode
-| Mode | Expected `data-mode` | Expected `__status` | Files |
-|---|---|---|---|
-| full TH/EN | `3d` | `ready` | `full-<locale>-gate-0..4.png`, `cutscene-arrive.png`, `cutscene-qilin.png`, `full-<locale>-fps.json` (idle FPS ≥ 30) |
-| lite | `still` | `still` (Stage25D, no canvas) | `lite-<locale>-stage.png`, `lite-<locale>-result.json` |
-| reduced | `still` | `still` | `reduced-<locale>-stage.png` |
-| nowebgl | `still` after the scene fails | `still` | `nowebgl-<locale>-stage.png` |
-| every mode | — | `unmounted`, `stage: true` (null), `canvases: 0`, `errors: []` | `<mode>-<locale>-result.json` |
+`check.mjs` asserts these and exits non-zero on any failure; `*-result.json` records `passed`, `states`, `final`, `errors`.
+
+| Mode | Expected `data-mode` | Expected `__status` | Assertions | Files |
+|---|---|---|---|---|
+| full TH/EN | `3d` | `ready` | exactly one canvas, no Stage25D; idle FPS ≥ 30 **only graded with `HKICO_GPU=1`** (SwiftShader number is recorded and marked `manual`) | `full-<locale>-gate-0..4.png`, `cutscene-arrive.png`, `cutscene-qilin.png`, `full-<locale>-result.json` |
+| lite | `still` | `still` (Stage25D, no canvas) | Stage25D present, zero canvases | `lite-<locale>-stage.png`, `lite-<locale>-result.json` |
+| reduced | `still` | `still` | Stage25D present, zero canvases | `reduced-<locale>-stage.png` |
+| nowebgl | `still` after the scene fails | `still` | Stage25D present, zero canvases | `nowebgl-<locale>-stage.png` |
+| every mode | — | `unmounted`, handle null, zero canvases, `errors: []` | asserted in `result.json.passed` | `<mode>-<locale>-result.json` |
 
 ## Where to verify the behaviours
 - **Gate focus:** `__roadStage.focusGate(0..4)` then screenshot; each shot must show a different gate (camera on it).
-- **Cutscene + skip:** `__roadStage.playCutscene()`, screenshot at ~2.6 s and ~5.4 s; the caller can dismiss
-  (`__unmount`) at any time — no uncaught error after dismissal proves skip safety.
-- **Disposal:** `__unmount()` then `result.json` must show `stage: true` (handle null), `__status=unmounted`, `canvases: 0`.
+- **Cutscene:** `__roadStage.playCutscene()`, screenshots at ~2.6 s and ~5.4 s. This check dismisses it through
+  `__unmount()` (harness cleanup), which proves cleanup is safe mid-cutscene.
+- **Learner Skip (not covered here):** the real Skip control on the map route can only be verified after the stage is
+  mounted; record that as a separate manual step with the mount ticket.
+- **Disposal:** `__unmount()` then `result.json.final` must show `status: unmounted`, `handleNull: true`, `canvases: 0`.
 - **TH/EN:** `HKICO_LOCALE=th|en`; the gate title in the still fallback and the page lang change with it.
 - **Errors:** `result.json.errors` must be empty in every mode.
 
