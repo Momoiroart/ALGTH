@@ -24,7 +24,7 @@ const plan = [
   ...viewports.flatMap(viewport => locales.map(locale => ({ motion: 'full', viewport, locale }))),
   ...viewports.flatMap(viewport => locales.map(locale => ({ motion: 'calm', viewport, locale }))),
 ];
-const name = (capture, lesson, state) => `cp5-${sha}-${capture.viewport.name}-${capture.locale}-${lesson}-${state}.png`;
+const name = (capture, lesson, state) => `cp5-${sha}-${capture.viewport.name}-${capture.locale}-${capture.motion}-${lesson}-${state}.png`;
 const query = (capture, lesson, extra) => `?lesson=${lesson}&lang=${capture.locale}&motion=${capture.motion}&${extra}`;
 const checklist = [
   'M1L1: Rover start->dock, tiles lit, Dock v1 celebrates, reset restores materials (start tile relit)',
@@ -36,8 +36,11 @@ const checklist = [
 
 if (process.argv.includes('--plan')) {
   console.log(`Mars CP5 capture plan (sha ${sha}) -> ${out}`);
-  for (const capture of plan) for (const lesson of lessons) for (const state of ['idle', 'celebrate', 'reset']) console.log(`  ${name(capture, lesson, state)}`);
-  for (const capture of plan.filter(c => c.motion === 'calm')) for (const lesson of lessons) console.log(`  ${name(capture, lesson, 'board')}`);
+  for (const capture of plan) for (const lesson of lessons) {
+    for (const state of ['idle', 'celebrate', 'reset']) console.log(`  ${name(capture, lesson, state)}`);
+    if (capture.motion === 'calm' && (lesson === 'mars-m1l3' || lesson === 'mars-m1l4')) console.log(`  ${name(capture, lesson, 'board')}`);
+    if (lesson === 'mars-m1l4') console.log(`  ${name(capture, lesson, 'signal')}`);
+  }
   console.log('checklist:'); for (const line of checklist) console.log(`  - ${line}`);
   process.exit(0);
 }

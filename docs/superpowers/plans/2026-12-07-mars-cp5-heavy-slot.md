@@ -33,11 +33,11 @@ It walks 8 passes (desktop 1440x900 + mobile 390x844, TH + EN, Full and calm) x 
 
 File names (one directory, no spaces):
 ```
-cp5-<sha8>-<viewport>-<locale>-<lesson>-idle.png
-cp5-<sha8>-<viewport>-<locale>-<lesson>-celebrate.png
-cp5-<sha8>-<viewport>-<locale>-<lesson>-reset.png
-cp5-<sha8>-<viewport>-<locale>-<lesson>-signal.png      (M1L4: after pressing the beacon click-target)
-cp5-<sha8>-<viewport>-<locale>-<lesson>-board.png       (calm pass: the 2D board with plan/beacon dots)
+cp5-<sha8>-<viewport>-<locale>-<mode>-<lesson>-idle.png
+cp5-<sha8>-<viewport>-<locale>-<mode>-<lesson>-celebrate.png
+cp5-<sha8>-<viewport>-<locale>-<mode>-<lesson>-reset.png
+cp5-<sha8>-<viewport>-<locale>-<mode>-<lesson>-signal.png      (M1L4: after pressing the beacon click-target)
+cp5-<sha8>-<viewport>-<locale>-<mode>-<lesson>-board.png       (calm pass: the 2D board with plan/beacon dots)
 ```
 Viewports/locales: desktop 1440x900 and mobile 390x844, TH and EN; Full for the 3D captures and calm for the board.
 Log: `verify-<sha8>.log` (JSONL: one ok/fail row per pass and lesson).

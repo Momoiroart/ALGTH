@@ -29,8 +29,10 @@ the slot.
 node platform/scripts/verify/mars-cp5/capture.mjs
 ```
 Runs 8 capture passes (desktop 1440x900 + mobile 390x844, TH + EN, Full and calm) x 4 lessons; images and
-`verify-<sha8>.log` land in `evidence/cp5`. Naming: `cp5-<sha8>-<viewport>-<locale>-<lesson>-<state>.png`
-(`state` = idle | celebrate | reset | signal | board). The script exits 1 on any failed check.
+`verify-<sha8>.log` land in `evidence/cp5`. Naming: `cp5-<sha8>-<viewport>-<locale>-<mode>-<lesson>-<state>.png`
+(`mode` = full | calm; `state` = idle | celebrate | reset | signal | board). The script exits 1 on any failed check.
+
+**390×844 workspace finding (existing `cp5-b75bba80-mobile-th-mars-m1l4-signal.png`):** the colored block outline and its SVG label are cut at the same right workspace edge, while the horizontal scrollbar shows more canvas offscreen. This is viewport clipping of the block as a whole, not label-level CSS truncation: `RoverWorkspace.tsx` enables Blockly drag/scrollbars, starts below 720px at `.78` scale, and uses a flyout palette that leaves less room for the program canvas. `mars.css` clips the `.mars-code` panel with `overflow: hidden`; its `.blocklyText` rule changes font only (no ellipsis or text clipping rule). The snapshot cannot isolate which nested viewport boundary clips first or confirm the label is fully readable after panning; verify that on the next authorized capture. No product CSS change in this prep.
 
 ## 3. 0-error checklist (the script asserts 1-4 and page errors; open the images for 5)
 1. **M1L1** — Rover start->dock; three `TileTop` surfaces + `EdgeLight` lit; Dock v1 beam/ring celebrate; reset restores
