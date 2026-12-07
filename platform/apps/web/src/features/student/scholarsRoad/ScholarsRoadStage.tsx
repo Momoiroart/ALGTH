@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
 import type { RoadGate, RoadLocale } from './roadModel';
+import { stillUrl } from './roadModel';
 import type { RoadStage } from './roadStage';
 import { Stage25D } from './Stage25D';
 import './scholarsRoad.css';
@@ -26,6 +27,8 @@ export function ScholarsRoadStage({ gates, locale = 'th', title, onReady, onStag
   const host = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
   const still = prefs.lite || prefs.reducedMotion || failed;
+  // The still path has no 3D handle: tell the caller explicitly (the harness used to read "booting" forever).
+  useEffect(() => { if (still) onStage?.(null); }, [still, onStage]);
   useEffect(() => {
     if (still || !host.current) return;
     let cancelled = false;
@@ -45,7 +48,8 @@ export function ScholarsRoadStage({ gates, locale = 'th', title, onReady, onStag
   }, [gates, still, prefs.reducedMotion, onReady, onStage]);
   return (
     <div className="scholars-road-stage" data-mode={still ? 'still' : '3d'} data-testid="scholars-road-stage">
-      {still ? <Stage25D particles="lanterns" locale={locale} title={title} className="scholars-road-stage-still" /> : <div ref={host} className="scholars-road-stage-canvas" />}
+      {still ? <Stage25D particles="lanterns" locale={locale} title={title} className="scholars-road-stage-still"
+        layers={gates[0] ? [{ src: stillUrl(gates[0]), depth: 0 }] : []} /> : <div ref={host} className="scholars-road-stage-canvas" />}
     </div>
   );
 }

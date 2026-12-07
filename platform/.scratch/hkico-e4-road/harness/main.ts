@@ -27,6 +27,11 @@ root.render(createElement(ScholarsRoadStage, {
   locale,
   title: locale === 'en' ? 'Lantern Hall' : 'หอโคมไฟ',
   onReady: () => { window.__status = 'ready'; say(`ready · ${path} · ${locale}`); },
-  onStage: (stage: RoadStageHandle | null) => { window.__roadStage = stage; window.__status = stage ? 'ready' : 'still'; },
+  onStage: (stage: RoadStageHandle | null) => {
+    window.__roadStage = stage;
+    // Still mode has no 3D handle: onStage(null) now fires on purpose, so the status says "still", not "booting".
+    window.__status = stage ? 'ready' : 'still';
+    say(`${stage ? 'ready' : 'still'} · ${path} · ${locale}`);
+  },
 }));
 window.__unmount = () => { root.unmount(); window.__roadStage = null; window.__status = 'unmounted'; say('unmounted'); };

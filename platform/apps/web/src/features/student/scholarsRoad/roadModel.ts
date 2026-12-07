@@ -43,6 +43,9 @@ export const ROAD_GATES: Record<RoadGate, { model: string; title: RoadCopy }> = 
   'd4-cliff-hall': { model: modelUrl('hkico-d4-cliff-hall-v2.glb'), title: { en: 'Cliff Hall', th: 'หอผา' } },
   'd6-qilin': { model: modelUrl('hkico-d6-qilin-v1.glb'), title: { en: 'Jade Qilin', th: 'กิเลนหยก' } },
 };
+/** Painted still per gate for Lite / reduced motion / no-WebGL, rendered from the same 3D scene (text-free). Files are
+ * produced by `.scratch/hkico-e4-road/render-stills.mjs`; until then the still path simply has no layer. */
+export const stillUrl = (gate: RoadGate) => `${import.meta.env.BASE_URL}course-wallpaper/hkico-road-still-${gate}.webp`;
 /** pass/saved have their own D8 seals; the paused-save paper reuses the saved seal tinted indigo by CSS until Art-Director
  * ships a dedicated paused seal. */
 export const sealUrl = (kind: SealKind, locale: RoadLocale) =>

@@ -13,6 +13,10 @@ the learner route. This harness is the only caller; the app never imports it.
 # 1. build the harness (Vite; heavy)
 node platform/.scratch/hkico-e4-road/build-harness.mjs
 
+# 2. render the five painted stills for the Lite / reduced / no-WebGL path (review first; --write copies to public)
+node platform/.scratch/hkico-e4-road/render-stills.mjs C:/ALGTH-Work/active/ALGTH-Exam-Engineer/hkico-e4-stills
+node platform/.scratch/hkico-e4-road/render-stills.mjs C:/ALGTH-Work/active/ALGTH-Exam-Engineer/hkico-e4-stills --write
+
 # 2. run one mode (Playwright; heavy)
 node platform/.scratch/hkico-e4-road/check.mjs C:/ALGTH-Work/active/ALGTH-Exam-Engineer/hkico-e4-evidence/th-full full
 $env:HKICO_LOCALE='en'; node platform/.scratch/hkico-e4-road/check.mjs <outDir> full
@@ -45,10 +49,13 @@ $env:HKICO_GPU='1'; node platform/.scratch/hkico-e4-road/check.mjs <outDir> full
 - **Errors:** `result.json.errors` must be empty in every mode.
 
 ## Known visual gaps (harness review 2026-12-07)
-- The still fallback (Lite / reduced motion / no-WebGL) currently shows the Stage25D gradient, title and CSS particles
-  without painted gate art: render the stills from the same scene before the learner route mounts it.
-- The 3D scene frames each gate whole now (camera distance follows the model radius); the map page layout itself
-  (stage height, surrounding map chrome) is still to be composed on the learner route.
+- The still path now loads `course-wallpaper/hkico-road-still-<gate>.webp` as its painted layer; the five files are
+  produced by `render-stills.mjs` on a heavy slot (not rendered yet). Until then the still shows the gradient, title
+  and particles only.
+- The harness page now gives the stage the full viewport (`#stage .scholars-road-stage { height:100%; max-height:none }`),
+  so tall gate props are no longer cropped by the app's 46vh panel at capture time; the learner route composes its own
+  panel height separately.
+- Still mode reports `__status=still` (onStage(null)); "booting" at capture time was the harness chrome, not a stuck app.
 
 ## Boundaries
 Synthetic page only; no exam content, no DB, no Preview/Tester. Delete `dist/` and evidence folders after the slot if not

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scholarRoad, scholarRoads, ROAD_GATES, sealUrl } from './roadModel';
+import { scholarRoad, scholarRoads, ROAD_GATES, sealUrl, stillUrl } from './roadModel';
 
 const papers = [
   { slug: 'hkico-scratch-set4-final', set: 4, marked: true },
@@ -62,6 +62,7 @@ describe('scholarRoad', () => {
     expect(ROAD_GATES['d1-hall'].title).toMatchObject({ en: 'Lantern Hall', th: 'หอโคมไฟ' });
     expect(sealUrl('pass', 'th')).toContain('hkico-seal-pass-th.svg');
     expect(sealUrl('saved', 'en')).toContain('hkico-seal-saved-en.svg');
+    expect(stillUrl('d4-cliff-hall')).toContain('course-wallpaper/hkico-road-still-d4-cliff-hall.webp');
   });
 });
 
