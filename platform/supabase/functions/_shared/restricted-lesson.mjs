@@ -26,7 +26,8 @@ function requestArgs(body, actor) {
   requireValue(['lesson', 'media'].includes(body.resource) && Object.keys(body).length === keys.length
     && keys.every(key => Object.hasOwn(body, key)));
   if (media) requireValue(typeof body.mediaId === 'string' && MEDIA.test(body.mediaId));
-  return { p_actor: actor, p_class_id: uuid(body.classId).toLowerCase(),
+  // classId null = no class (HKICO, Director 13:56): the RPC then accepts only a class-free scope open to the org.
+  return { p_actor: actor, p_class_id: body.classId === null ? null : uuid(body.classId).toLowerCase(),
     p_lesson_id: uuid(body.lessonId).toLowerCase(), p_course_version_id: uuid(body.courseVersionId).toLowerCase(),
     p_resource: body.resource, p_media_id: media ? body.mediaId : null };
 }

@@ -13,8 +13,8 @@ import { useStudentCopy } from './copy';
 import { backLink } from './courseMap';
 
 /** HKICO lessons (and the fastx f150/f160 exam lessons) open in the rebuilt 3-zone screen with the kit's top bar.
- * The two supplied-paper UUID routes also reserve this frame before their rows load. */
-export const HKICO_LESSON = /^(hkico-|f160|f150|f1800000-0000-4000-8000-00000000000[67]$)/;
+ * The supplied-paper UUID routes (SET 6–7 and the nine HKICO sets) also reserve this frame before their rows load. */
+export const HKICO_LESSON = /^(hkico-|f160|f150|f1800000-0000-4000-8000-00000000000[67]$|f1810000-0000-4000-8000-00000000[123]00\d$)/;
 
 /** The kit bar's More (sound, the tour and, on a phone, the language: student.css), one menu for the waiting bar and the
  *  lesson's own, so the bar keeps its shape when the lesson lands. `language`: an HKICO kit bar, which hides the app bar's

@@ -80,6 +80,12 @@ afterEach(async () => { await act(async () => root?.unmount()); root = undefined
 afterAll(removeDom);
 
 describe('scored full test: a checked answer is locked', () => {
+  it('keeps the no-score status by the actions on a paused HKICO paper', async () => {
+    await mount({ lesson: { ...lesson, id: 'hkico-python-set7-final', language: 'python' }, marking: fakeMarking({ unmarked: [1, 2, 3] }) });
+    expect(page.body.textContent).toContain('Not scored');
+    await pick('b'); await click('question-check');
+    expect(page.body.textContent).toContain('Saved');
+  });
   it('Check marks the pick right, says so, and the choice can no longer change', async () => {
     const marking = fakeMarking(); await mount({ marking });
     expect(page.body.textContent).toContain(pyCopy.en.test.lockHint);
@@ -207,6 +213,21 @@ describe('scored full test: the last page shows the score', () => {
     const marks = every(el => el.tagName === 'LI' && el.hasAttribute('data-mark')).map(li => li.getAttribute('data-mark'));
     expect(marks).toEqual(['wrong', 'blank', 'right']);
     expect(page.body.textContent).toContain(fill(pyCopy.en.test.best, { best: 1, total }));
+  });
+  // HKICO paused papers (Blockly 6, Python 7; Director 13:56, QA 14:19/14:21): every question unmarked, so the last page
+  // offers "Save my answers", never "Mark my test" or a score, and says the answers are saved.
+  it('a paper with every question unmarked saves the answers and never offers marking or a score', async () => {
+    const marking = fakeMarking({ unmarked: lesson.steps.map((_, i) => i + 1) });
+    await mount({ marking, initialCode: serializeDraft({ ...emptyDraft(), at: `synthetic-q${total}` }) });
+    expect(byTest('hkico-next-task')?.textContent).toContain(pyCopy.en.test.saveAll);
+    expect(page.body.textContent).not.toContain(pyCopy.en.test.markAll);
+    await pick('b'); await click('hkico-next-task');
+    expect(vi.mocked(marking.check).mock.calls).toEqual([[total, 'b']]);
+    // QA 15:04: the player itself never asks the server to score a paused set (finish_test_round would refuse it).
+    expect(marking.finish).not.toHaveBeenCalled(); expect(marking.reload).toHaveBeenCalled();
+    expect(byTest('test-score')).toBeNull();
+    expect(page.body.textContent).toContain(pyCopy.en.test.savedNote);
+    expect(byTest('test-mark-all')?.textContent).toBe(pyCopy.en.test.saveAll);
   });
   it('a finished round opens on its score and every question is read-only', async () => {
     const marking = fakeMarking({ finished: true, score: 2, best: 2, answers: [{ step: 1, choice: 'b', correct: true }, { step: 2, choice: 'b', correct: true }] });

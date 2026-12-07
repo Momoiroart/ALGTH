@@ -14,9 +14,10 @@ import { loadTestMarking } from './restrictedTestMarking';
  * read or holds no key for these questions (Relief 19 Nov item 4): a clear card with Try again, never an unscored test. */
 type View = { key: string; lesson?: PyStepsLesson; marking?: TestMarking; error?: 'closed' | 'not-ready' };
 
-/** The marking is usable only when it keys every question of this lesson and marks at least one. */
-export const markingFits = (marking: TestMarking, lesson: PyStepsLesson) =>
- marking.state.questions === lesson.steps.length && marking.state.total > 0;
+/** The marking is usable only when it keys every question of this lesson and marks at least one; a paused paper
+ *  (catalog marked:false, Blockly 6 / Python 7) keys every question and marks none (Director 13:56). */
+export const markingFits = (marking: TestMarking, lesson: PyStepsLesson, marked = true) =>
+ marking.state.questions === lesson.steps.length && (marked ? marking.state.total > 0 : marking.state.total === 0);
 
 export function RestrictedTestPlayer({ slug, locale, initialCode, onProgress, topSlot, restrictedContext, backTo, onReady }: PlayerProps) {
  const auth = useAuth(); const t = useStudentCopy(); const titleId = useId();
@@ -45,13 +46,14 @@ export function RestrictedTestPlayer({ slug, locale, initialCode, onProgress, to
   void loadRestrictedLesson({ lessonId, classId, courseVersionId: test.courseVersionId }, slug, controller.signal).then(async result => {
    const scored = await marking;
    if (controller.signal.aborted) { result.dispose(); return; }
-   if (!('value' in scored) || !markingFits(scored.value, result.lesson)) {
+   if (!('value' in scored) || !markingFits(scored.value, result.lesson, test.marked)) {
     result.dispose();
     setState({ key, error: 'closed' in scored && scored.closed ? 'closed' : 'not-ready' });
     return;
    }
    dispose = result.dispose;
-   setState({ key, lesson: result.lesson, marking: scored.value });
+   // A paused paper saves and locks choices but never asks the server for a score: "finish" reloads them.
+   setState({ key, lesson: result.lesson, marking: test.marked ? scored.value : { ...scored.value, finish: scored.value.reload } });
   }).catch(() => { if (!controller.signal.aborted) setState({ key, error: 'closed' }); });
   return () => { controller.abort(); dispose?.(); };
  }, [key, actor, allowed, classId, lessonId, slug, test, pending]);
@@ -80,5 +82,6 @@ export function RestrictedTestPlayer({ slug, locale, initialCode, onProgress, to
   {back}
  </section>;
  // No completion, reveal, reward or execution callbacks cross this boundary; marking only locks and marks choices on the server.
- return <PyStepsPlayer key={key} lesson={state.lesson} locale={locale} initialCode={initialCode} onProgress={onProgress} topSlot={topSlot} marking={state.marking}/>;
+ const player = <PyStepsPlayer key={key} lesson={state.lesson} locale={locale} initialCode={initialCode} onProgress={onProgress} topSlot={topSlot} marking={state.marking}/>;
+ return test?.marked === false ? <><p className="restricted-unscored" role="note">{t.restrictedUnscored}</p>{player}</> : player;
 }

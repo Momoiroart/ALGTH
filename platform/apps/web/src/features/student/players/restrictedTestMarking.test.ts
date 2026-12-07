@@ -64,6 +64,15 @@ describe('loadTestMarking', () => {
    ['get_test_state', base], ['check_test_answer', { ...base, p_step: 2, p_choice: 'd' }], ['finish_test_round', base], ['start_test_round', base], ['get_test_state', base],
   ]);
  });
+ // HKICO (Director 13:56): a paper with no class asks with p_class_id null; SET 6–7 with no class never call.
+ it('asks for an HKICO paper with no class as p_class_id null, and refuses SET 6 with no class', async () => {
+  const rpc = vi.fn(async () => empty);
+  await loadTestMarking({ lessonId: 'f1810000-0000-4000-8000-000000003005', classId: '' }, undefined, rpc);
+  expect(rpc).toHaveBeenCalledWith('get_test_state', { p_lesson_id: 'f1810000-0000-4000-8000-000000003005', p_class_id: null }, undefined);
+  rpc.mockClear();
+  await expect(loadTestMarking({ ...scope, classId: '' }, undefined, rpc)).rejects.toThrow('restricted_unavailable');
+  expect(rpc).not.toHaveBeenCalled();
+ });
  it('refuses a bad scope, a bad choice or step before calling, and an aborted load', async () => {
   const rpc = vi.fn(async () => empty);
   await expect(loadTestMarking({ ...scope, classId: 'nope' }, undefined, rpc)).rejects.toThrow('restricted_unavailable');

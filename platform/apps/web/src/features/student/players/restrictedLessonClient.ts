@@ -1,12 +1,18 @@
 // RL-V1-CAMEL: no content, token, payload or blob URL persisted in browser storage.
 import type { PyMedia, PyStepsLesson } from '@algorithmics/posn';
+import { HKICO_PAPERS_VERSION, hkicoPaperSlugs, paperFor } from '@algorithmics/posn/catalog';
 import { backendConfig, getSupabaseClient } from '../../../lib/backend-client';
 export type RestrictedScope = { lessonId: string; classId: string; courseVersionId: string };
 export type RestrictedResource = RestrictedScope & { resource: 'lesson' | 'media'; mediaId?: string };
 export type RestrictedDownload = (request: RestrictedResource, signal: AbortSignal) => Promise<Response>;
 const uuid = /^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i;
 const mediaId = /^[a-z0-9][a-z0-9-]{0,79}$/;
-export const validRestrictedScope = (scope: RestrictedScope) => [scope.lessonId, scope.classId, scope.courseVersionId].every(value => typeof value === 'string' && uuid.test(value));
+/** HKICO (Director 13:56): the nine papers may be asked for without a class; the server then requires a class-free scope. */
+export const classFreePaper = (lessonId: string) => paperFor(lessonId)?.contentVersion === HKICO_PAPERS_VERSION;
+export const validRestrictedScope = (scope: RestrictedScope) => [scope.lessonId, scope.courseVersionId].every(value => typeof value === 'string' && uuid.test(value))
+ && (typeof scope.classId === 'string' && uuid.test(scope.classId) || (scope.classId === '' && classFreePaper(scope.lessonId)));
+/** The Edge request body: no class is sent as null, never as an empty string. */
+export const restrictedBody = (request: RestrictedResource) => ({ ...request, classId: request.classId || null });
 export const downloadRestricted: RestrictedDownload = async (request, signal) => {
  if (!backendConfig || !validRestrictedScope(request)) throw Error('restricted_unavailable');
  const client = await getSupabaseClient();
@@ -16,7 +22,7 @@ export const downloadRestricted: RestrictedDownload = async (request, signal) =>
  return fetch(`${backendConfig.url}/functions/v1/restricted-lesson`, {
   method: 'POST', signal, cache: 'no-store', credentials: 'omit',
   headers: { Authorization: `Bearer ${data.session.access_token}`, apikey: backendConfig.publicKey, 'Content-Type': 'application/json' },
-  body: JSON.stringify(request),
+  body: JSON.stringify(restrictedBody(request)),
  });
 };
 const record = (v: unknown): v is Record<string, unknown> => !!v && typeof v === 'object' && !Array.isArray(v);
@@ -31,7 +37,9 @@ export function readRestrictedPayload(value: unknown, slug: string): PyStepsLess
  if (value.schemaVersion !== 1 || !record(value.lesson)) throw Error('restricted_payload');
  const l = value.lesson;
  keys(l, ['format','navigation','id','module','order','language','title','story','steps','hints','recap','notePrompt','trap']);
- if (l.id !== slug || l.format !== 'py-steps' || l.navigation !== 'full-test' || l.language !== 'scratch' || !Array.isArray(l.steps) || !l.steps.length || l.steps.length > 40 || !copy(l.title) || !copy(l.story) || !blank(l.recap) || !copy(l.notePrompt) || !Array.isArray(l.hints) || l.hints.length !== 2 || !l.hints.every(blank) || !record(l.trap) || typeof l.module !== 'string' || l.order !== 1) throw Error('restricted_payload');
+ // HKICO plan task 2: the language is the one the slug names (SET 6–7 slugs name scratch, so they are unchanged).
+ const language = /^hkico-(scratch|blockly|python)-set\d+-final$/.exec(slug)?.[1] ?? 'scratch';
+ if (l.id !== slug || l.format !== 'py-steps' || l.navigation !== 'full-test' || l.language !== language || !Array.isArray(l.steps) || !l.steps.length || l.steps.length > 40 || !copy(l.title) || !copy(l.story) || !blank(l.recap) || !copy(l.notePrompt) || !Array.isArray(l.hints) || l.hints.length !== 2 || !l.hints.every(blank) || !record(l.trap) || typeof l.module !== 'string' || l.order !== 1) throw Error('restricted_payload');
  keys(l.trap,['line','code','habit','trap','rule']);
  if (l.trap.line !== null || l.trap.code !== '' || l.trap.habit !== null || !blank(l.trap.trap) || !blank(l.trap.rule)) throw Error('restricted_payload');
  const seen = new Set<string>();
@@ -51,7 +59,10 @@ export function readRestrictedPayload(value: unknown, slug: string): PyStepsLess
   if (s.ask.kind !== 'choice' || s.ask.mode !== 'true' || !Array.isArray(s.ask.options) || s.ask.options.length !== 5) throw Error('restricted_payload');
   for (const [i,o] of s.ask.options.entries()) {
    if (!record(o)) throw Error('restricted_payload');
-   keys(o,['id','text','media','note']);
+   keys(o, hkicoPaperSlugs.has(slug) ? ['id','text','media','note','description'] : ['id','text','media','note']);
+   const description = o.description;
+   if (description !== undefined && (!record(description) || !copy(description)
+     || ![description.en, description.th].every(text => typeof text === 'string' && text.trim() && text.length <= 2000))) throw Error('restricted_payload');
    if (o.id !== 'abcde'[i] || !blank(o.note) || (o.text !== undefined && !copy(o.text)) || (!o.text && !o.media)) throw Error('restricted_payload');
    if (o.media) media(o.media);
   }

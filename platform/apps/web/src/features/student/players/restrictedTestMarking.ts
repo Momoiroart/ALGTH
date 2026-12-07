@@ -3,6 +3,7 @@
 // Unmarked questions (OWNER APPROVAL 2026-11-19 06:41, Set 7 Q8 and Q9) lock like the others with correct = null.
 import type { TestAnswer, TestMarking, TestState } from '@algorithmics/posn';
 import { backendConfig, getSupabaseClient } from '../../../lib/backend-client';
+import { classFreePaper } from './restrictedLessonClient';
 // Not AbortSignal.any / AbortSignal.timeout: older school browsers lack them, and every test showed "not ready".
 import { timedSignal } from '../../../lib/timedSignal';
 
@@ -90,8 +91,9 @@ const defaultRpc = supabaseRpc(async () => {
 /** The test's marking for this student in this class. Rejects with 'restricted_closed' when the test is not open, and
  * with 'restricted_unavailable' when it cannot be read; the caller never opens the test unscored on either. */
 export async function loadTestMarking(scope: TestScope, signal?: AbortSignal, rpc: TestRpc = defaultRpc): Promise<TestMarking> {
- if (![scope.lessonId, scope.classId].every(v => typeof v === 'string' && uuid.test(v))) throw Error('restricted_unavailable');
- const args = { p_lesson_id: scope.lessonId, p_class_id: scope.classId };
+ // HKICO (Director 13:56): a paper with no class asks as p_class_id null; every other test needs its class.
+ if (!uuid.test(scope.lessonId) || !(uuid.test(scope.classId) || (scope.classId === '' && classFreePaper(scope.lessonId)))) throw Error('restricted_unavailable');
+ const args = { p_lesson_id: scope.lessonId, p_class_id: scope.classId || null };
  const live = () => { if (signal?.aborted) throw Error('restricted_unavailable'); };
  live();
  const state = readTestState(await rpc('get_test_state', args, signal));

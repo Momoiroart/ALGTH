@@ -10,7 +10,7 @@ const markingFor=(questions:number,total=questions)=>({state:{round:1,finished:f
 const f=vi.hoisted(()=>({ actor:'synthetic-user', roles:['student'], load:vi.fn(), player:vi.fn(), marking:vi.fn() }));
 vi.mock('./restrictedTestMarking',()=>({loadTestMarking:f.marking}));
 vi.mock('../../auth/AuthProvider',()=>({useAuth:()=>({session:{user:{id:f.actor}},roles:f.roles})}));
-vi.mock('../copy',()=>({useStudentCopy:()=>({restrictedLoading:'Loading synthetic',restrictedUnavailable:'Unavailable synthetic',restrictedClosedTitle:'Closed synthetic',restrictedBack:'Back synthetic',restrictedNotReadyTitle:'Not ready synthetic',restrictedNotReady:'Not ready body synthetic',restrictedRetry:'Retry synthetic'})}));
+vi.mock('../copy',()=>({useStudentCopy:()=>({restrictedLoading:'Loading synthetic',restrictedUnscored:'Unscored synthetic',restrictedUnavailable:'Unavailable synthetic',restrictedClosedTitle:'Closed synthetic',restrictedBack:'Back synthetic',restrictedNotReadyTitle:'Not ready synthetic',restrictedNotReady:'Not ready body synthetic',restrictedRetry:'Retry synthetic'})}));
 vi.mock('../LearnerLink',()=>({LearnerLink:({to,children,...rest}:{to:string;children?:unknown})=>createElement('a',{...rest,href:to},children as never)}));
 vi.mock('@algorithmics/ui',()=>({OrbitalLoader:({label}:{label:string})=>createElement('div',{role:'status'},label),Phrases:({text}:{text:string})=>createElement('span',{className:'lf-phrase'},text)}));
 vi.mock('./restrictedLessonClient',()=>({loadRestrictedLesson:f.load}));
@@ -126,6 +126,24 @@ describe('restricted player boundary',()=>{
   await act(async()=>{reactProps(retry).onClick();await settle();});
   expect(f.load).toHaveBeenCalledTimes(2);expect(f.marking).toHaveBeenCalledTimes(2);
   expect(find(el=>el.getAttribute('data-testid')==='protected-content')).not.toBeNull();expect(onReady).toHaveBeenLastCalledWith(true);
+ });
+ // HKICO (Director 13:56): Blockly 6 / Python 7 are delivered but never marked: they open with every question unmarked,
+ // say so, and "finish" only reloads the saved choices (the server never scores them).
+ it('opens a paused paper with every question unmarked, says it is not scored, and never finishes a round',async()=>{
+  const marking=markingFor(2,0); marking.reload.mockResolvedValue(marking.state);
+  f.load.mockResolvedValueOnce({lesson,dispose:vi.fn()});f.marking.mockResolvedValueOnce(marking);
+  await render({...props(),slug:'hkico-blockly-set6-final',restrictedContext:{lessonId:'f1810000-0000-4000-8000-000000002006',classId:''}});
+  expect(f.marking.mock.lastCall![0]).toEqual({lessonId:'f1810000-0000-4000-8000-000000002006',classId:''});
+  expect(find(el=>el.getAttribute('data-testid')==='protected-content')).not.toBeNull();
+  expect(find(el=>el.getAttribute('class')==='restricted-unscored')?.textContent).toBe('Unscored synthetic');
+  const passed=(f.player.mock.lastCall![0] as {marking:{finish:()=>Promise<unknown>}}).marking;
+  await passed.finish();
+  expect(marking.finish).not.toHaveBeenCalled();expect(marking.reload).toHaveBeenCalledTimes(1);
+ });
+ it('a marked paper with every question unmarked is still not ready (only the paused papers may be unscored)',async()=>{
+  f.load.mockResolvedValueOnce({lesson,dispose:vi.fn()});f.marking.mockResolvedValueOnce(markingFor(2,0));
+  await render({...props(),slug:'hkico-blockly-set4-final',restrictedContext:{lessonId:'f1810000-0000-4000-8000-000000002004',classId:''}});
+  expect(find(el=>el.getAttribute('data-state')==='not-ready')).not.toBeNull();
  });
  it('shows the closed card when the server says the test is not open (42501)',async()=>{
   f.marking.mockRejectedValueOnce(Error('restricted_closed'));const dispose=vi.fn();f.load.mockResolvedValueOnce({lesson,dispose});await render(props());

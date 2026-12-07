@@ -1,7 +1,7 @@
 // Synthetic transport/lifecycle contracts only, not live authentication/RLS/browser proof.
 import { describe, expect, it, vi } from 'vitest';
 vi.mock('../../../lib/backend-client', () => ({ backendConfig: undefined, getSupabaseClient: vi.fn() }));
-import { loadRestrictedLesson, readRestrictedPayload, validRestrictedScope } from './restrictedLessonClient';
+import { loadRestrictedLesson, readRestrictedPayload, restrictedBody, validRestrictedScope } from './restrictedLessonClient';
 import { syntheticMediaLesson } from '../../../../../../courses/posn/src/synthetic-media.test-fixture';
 const scope = { lessonId:'11111111-1111-4111-8111-111111111111', classId:'22222222-2222-4222-8222-222222222222', courseVersionId:'33333333-3333-4333-8333-333333333333' };
 const payload = () => {
@@ -16,7 +16,24 @@ const json = (value: unknown) => new Response(JSON.stringify(value), { headers:{
 const image = () => new Response(new Blob(['RIFF0000WEBPsynthetic'],{type:'image/webp'}),{headers:{'content-type':'image/webp'}});
 const urls = () => ({ createObjectURL:vi.fn(()=>'blob:synthetic'), revokeObjectURL:vi.fn() });
 describe('restricted lesson transport',()=>{
+ it('accepts bounded bilingual option descriptions only on the nine HKICO papers',()=>{
+  const v=payload();
+  Object.assign(choiceOption(v),{description:{en:'Example block',th:'บล็อกตัวอย่าง'}});
+  expect(()=>readRestrictedPayload(v,v.lesson.id)).toThrow('restricted_payload');
+  v.lesson.id='hkico-scratch-set8-final';
+  expect(()=>readRestrictedPayload(v,v.lesson.id)).not.toThrow();
+  Object.assign(choiceOption(v),{description:{en:'Example block',th:' ',answerKey:'a'}});
+  expect(()=>readRestrictedPayload(v,v.lesson.id)).toThrow('restricted_payload');
+ });
  it('checks all exact tuple fields',()=>{expect(validRestrictedScope(scope)).toBe(true); expect(validRestrictedScope({...scope,classId:''})).toBe(false);});
+ // HKICO (Director 13:56): only the nine papers may ask without a class; SET 6–7 still need one.
+ it('allows no class for an HKICO paper only, and sends it as null',async()=>{
+  const paper={lessonId:'f1810000-0000-4000-8000-000000002004',classId:'',courseVersionId:'d1000000-0000-4000-8000-000000000131'};
+  expect(validRestrictedScope(paper)).toBe(true);
+  expect(validRestrictedScope({...paper,lessonId:'f1800000-0000-4000-8000-000000000006'})).toBe(false);
+  expect(restrictedBody({...paper,resource:'lesson'})).toEqual({resource:'lesson',lessonId:paper.lessonId,classId:null,courseVersionId:paper.courseVersionId});
+  expect(restrictedBody({...scope,resource:'lesson'}).classId).toBe(scope.classId);
+ });
  it('downloads JSON and each unique media through authenticated request contract, then revokes blobs',async()=>{
   const value=payload(); const download=vi.fn(async(request)=>request.resource==='lesson'?json(value):image()); const u=urls();
   const result=await loadRestrictedLesson(scope,value.lesson.id,new AbortController().signal,download,u as unknown as typeof URL);
@@ -58,6 +75,17 @@ describe('restricted lesson transport',()=>{
   const v=payload(); v.lesson.steps[0]!.assessment=undefined; expect(()=>readRestrictedPayload(v,v.lesson.id)).toThrow();
   expect(()=>readRestrictedPayload(payload(),'other')).toThrow();
   expect(()=>readRestrictedPayload({...payload(),answerKey:'never'},v.lesson.id)).toThrow();
+ });
+ // HKICO plan task 2: the paper's language is the one its slug names (hkico-<language>-set<n>-final).
+ it.each(['blockly','python','scratch'])('accepts a %s paper whose slug names its language',language=>{
+  const v=payload(); v.lesson.id=`hkico-${language}-set4-final`; (v.lesson as {language:string}).language=language;
+  expect(readRestrictedPayload(v,v.lesson.id).steps.length).toBe(v.lesson.steps.length);
+ });
+ it('refuses a paper whose language differs from its slug, or a language outside the three',()=>{
+  const v=payload(); v.lesson.id='hkico-blockly-set4-final'; (v.lesson as {language:string}).language='python';
+  expect(()=>readRestrictedPayload(v,v.lesson.id)).toThrow('restricted_payload');
+  const w=payload(); w.lesson.id='hkico-luau-set4-final'; (w.lesson as {language:string}).language='luau';
+  expect(()=>readRestrictedPayload(w,w.lesson.id)).toThrow('restricted_payload');
  });
  // Relief 82565 FIX 1: notes, hints, recap and trap explain answers; the server must never deliver them.
  it('accepts the fixture only with every answer-explaining field empty',()=>{const v=payload(); expect(readRestrictedPayload(v,v.lesson.id).steps.length).toBe(v.lesson.steps.length);});

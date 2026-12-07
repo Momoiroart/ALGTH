@@ -335,6 +335,18 @@ html:has(main[data-learner]):not(:has(.kit-gamezone)){scroll-padding-bottom:calc
    what happened and leads back to the class (Back to class, the lesson's Exit address). */
 .restricted-card{box-sizing:border-box;display:grid;justify-items:center;gap:16px;width:min(560px,calc(100% - 32px));margin:clamp(24px,8vh,72px) auto;padding:32px 28px;border:1px solid var(--color-border);border-radius:var(--radius-card);background:var(--color-surface);color:var(--color-ink);box-shadow:var(--e1);text-align:center}
 .restricted-card[data-state=loading]{min-height:200px;align-content:center}
+/* HKICO paused papers (Blockly 6, Python 7; Director 13:56): one plain line above the test, never a score. */
+.restricted-unscored{box-sizing:border-box;margin:0 auto 12px;padding:10px 16px;max-width:min(960px,calc(100% - 32px));border-radius:var(--radius-control);background:var(--color-primary-soft);color:var(--color-ink);font-size:var(--type-small);line-height:1.6;text-align:center}
+/* QA E1 (7 Dec): on a no-score paper the saved line above the test took its height from the dock's viewport budget, so the
+   dock's status and "Next question" sat 40 px past the first 1440x900 frame (Blockly 6, Python 7; scored sets were fine).
+   The workspace now shares the screen with that line, whatever it wraps to; no-score pages only, 1280 and wider. */
+@media(min-width:1280px){
+main.app-content:has(>.lesson-page>.restricted-unscored):has(.kit-workspace)>.lesson-page{display:flex;flex-direction:column;height:calc(100dvh - var(--kit-topbar-height,57px))}
+main.app-content:has(>.lesson-page>.restricted-unscored):has(.kit-workspace) .restricted-unscored{flex:none;margin-block:8px 0}
+main.app-content:has(>.lesson-page>.restricted-unscored):has(.kit-workspace) .py-player[data-test]{display:flex;flex-direction:column;flex:1 1 0;min-height:0}
+main.app-content:has(>.lesson-page>.restricted-unscored):has(.kit-workspace) .lesson-flow{display:flex;flex-direction:column;flex:1 1 0;min-height:0}
+main.app-content:has(>.lesson-page>.restricted-unscored):has(.kit-workspace) .lesson-flow>.kit-workspace{flex:1 1 0;height:auto;min-height:560px}
+}
 .restricted-card-icon{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:var(--color-primary-soft);color:var(--color-primary)}
 .restricted-card h2{margin:0;font-size:24px;line-height:1.35}
 .restricted-card p{margin:0;max-width:44ch;font-size:17px;line-height:1.6}

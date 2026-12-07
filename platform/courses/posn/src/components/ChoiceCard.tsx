@@ -72,8 +72,10 @@ export const differingLines = (codes: readonly string[]) => {
 /** `marked` (O14): the right options "Show me how" marked; the child still picks them and presses Check. */
 /** `test`: an HKICO full test. Its cards pair up as the English cards do, so a Thai gloss on one card ("Runtime Error
  * (เกิดข้อผิดพลาดตอนรัน)") wraps inside its card and never drops the Thai set to one card per row (Relief 18 Nov 14:03 N1). */
-export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled, order = true, judged, marked, test = false }: {
+export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled, order = true, judged, marked, test = false, letterOnce = false }: {
   id: string; ask: Choice; picked: ReadonlySet<string>; onPick: (next: Set<string>) => void; notes: ReadonlySet<string>; locale: Locale; t: PyCopy; disabled: boolean; order?: boolean; judged?: ReadonlyMap<string, 'right' | 'wrong'>; marked?: ReadonlySet<string>; test?: boolean;
+  /** The nine HKICO paper sets only (QA 14:54): an option whose text is just its own letter is said once, by the letter. */
+  letterOnce?: boolean;
 }) {
   const many = !!ask.many;
   const howMany = many && ask.count ? fill(ask.mode === 'program' ? t.pickCountProgram : t.pickCount, { n: ask.count }) : many ? t.pickMany : t.pickOne;
@@ -107,9 +109,12 @@ export function ChoiceCard({ id, ask, picked, onPick, notes, locale, t, disabled
                 {option.media ? <span className="py-option-media">{option.text && <Prose text={option.text[locale]}/>}<img src={option.media.src} width={option.media.width} height={option.media.height} alt={option.media.alt[locale]} decoding="async"/><span>{option.media.description[locale]}</span></span>
                   : option.code ? <span className="py-option-program">{option.text && <span className="py-option-caption"><Prose text={option.text[locale]}/></span>}
                   <OptionCode text={option.code}>{codeLines(option.code).map((line, i) => <span key={i} className="py-code-line" data-differs={differ.has(i) || undefined}>{line || ' '}{differ.has(i) && <span className="trace-sr"> ({t.differs})</span>}{'\n'}</span>)}</OptionCode>{order && <OrderLines code={option.code} t={t} lines={false}/>}</span>
+                  // HKICO papers (Engineer2 14:40): a text that is only this option's own letter is said once, by the letter.
+                  : letterOnce && letters && ['en', 'th'].every(l => (option.text?.[l as 'en'] ?? '').trim().toUpperCase() === 'ABCDE'[index]) ? null
                   : letters && (plainCard(option.text?.en ?? '') || (ask.mode === 'output' && outcomeCard(option.text))) ? <span className="py-option-plain">{option.text?.[locale]}</span>
                   : ask.mode === 'tile' || (ask.mode === 'output' && !outcomeCard(option.text)) ? <OptionCode text={option.text?.[locale] ?? ''}>{option.text?.[locale]}</OptionCode>
                   : <span><Prose text={option.text?.[locale] ?? ''}/></span>}
+                {letterOnce && option.description && <span className="trace-sr"> {option.description[locale]}</span>}
               </label>
               {mark && <span className="trace-sr">{mark === 'right' ? t.judgedRight : t.judgedWrong}</span>}
               {notes.has(option.id) && <p className="py-note"><Prose text={option.note[locale]}/></p>}

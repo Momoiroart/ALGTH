@@ -72,6 +72,15 @@ test('RL-V1-CAMEL JSON success authenticates verified actor then exact RPC then 
   }], ['download', 'restricted-lessons', descriptor('lesson').object_path]]);
 });
 
+// HKICO (Director 13:56): no class is a JSON null; the RPC then allows only a class-free scope of a lesson open to the org.
+test('a class-free request passes p_class_id null and still authenticates and reauthorises', async () => {
+  const f = fixture(); const response = await f.send({ ...body, classId: null });
+  assert.equal(response.status, 200);
+  assert.deepEqual(f.calls[1], ['rpc', 'authorize_restricted_lesson', {
+    p_actor: actor, p_class_id: null, p_course_version_id: courseVersionId, p_lesson_id: lessonId, p_resource: 'lesson', p_media_id: null,
+  }]);
+});
+
 test('media makes its own auth + mapping RPC, returns bytes not public/signed URL', async () => {
   const f = fixture(); const response = await f.send(mediaBody);
   assert.equal(response.status, 200); safeHeaders(response);
@@ -162,7 +171,7 @@ test('malformed JSON/type/length and missing/extra keys never reach authorizatio
 
 test('UUID/media inputs reject URL, traversal, extensions and oversized ids', async () => {
   for (const key of ['classId', 'lessonId', 'courseVersionId']) {
-    for (const value of ['../other', '', null, {}, `${classId}/x`, ` ${classId}`]) {
+    for (const value of ['../other', '', ...(key === 'classId' ? [] : [null]), {}, `${classId}/x`, ` ${classId}`]) {
       const f = fixture(); await denied(await f.send({ ...body, [key]: value }), 400, 'invalid_request');
       assert.equal(f.calls.length, 1);
     }

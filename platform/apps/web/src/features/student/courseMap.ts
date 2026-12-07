@@ -49,7 +49,7 @@ export function useCourseMap({ enabled = true }: { enabled?: boolean } = {}) {
       return {
         classes: classes.here.map(item => ({ id: item.id, name: item.name, courseIds: classCourses.data.filter(link => link.class_id === item.id).map(link => link.course_id) })),
         elsewhere: classes.elsewhere,
-        courses: courses.data.filter(course => lessons.some(lesson => lesson.courseId === course.id)),
+        courses: courses.data.filter(course => lessons.some(lesson => lesson.courseId === course.id)).map(course => course.slug === 'hkico-papers' ? { ...course, title: { en: "The Scholar's Road", th: 'เส้นทางสอบหลวง' } } : course),
         modules: modules.data.filter(module => usedModules.has(module.id)).map(module => ({ id: module.id, courseId: module.course_id, title: module.title, sortOrder: module.sort_order })).sort((a, b) => a.sortOrder - b.sortOrder),
         lessons,
         byClass: new Map(classes.here.map(item => [item.id, buildLessons(rows, done, moduleOrder, item.id)])),
