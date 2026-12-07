@@ -31,7 +31,7 @@ select is((select count(*) from jsonb_array_elements(public.get_my_course_map())
 select is((select count(*) from public.lessons where slug='mars-m1l1'),1::bigint,'classless: Mars M1L1 readable by direct link');
 select is((select count(*) from public.courses where slug='mars'),1::bigint,'classless: the Mars course is readable');
 select is((select count(*) from public.modules m join public.courses c on c.id=m.course_id where c.slug='mars'),1::bigint,'classless: the Mars module is readable');
-select lives_ok($$select public.save_lesson_draft((select id from public.lessons where slug='mars-m1l1'),'{"v":2}','mars-m1-2026-12-v2')$,'classless: draft saves');
+select lives_ok($$select public.save_lesson_draft((select id from public.lessons where slug='mars-m1l1'),'{"v":2}','mars-m1-2026-12-v2')$$,'classless: draft saves');
 select throws_ok($$select public.complete_lesson((select id from public.lessons where slug='mars-m1l1'),'{"checks":[{"id":"straight","passed":true},{"id":"turn","passed":true},{"id":"zigzag","passed":true},{"id":"fix","passed":true},{"id":"build","passed":true}]}')$$,'22023',null,'classless: no award before a recorded run');
 select lives_ok($$select public.record_lesson_run((select id from public.lessons where slug='mars-m1l1'),'{"v":2}','{"checks":[{"id":"straight","passed":true},{"id":"turn","passed":false},{"id":"zigzag","passed":false},{"id":"fix","passed":false},{"id":"build","passed":false}]}','mars-m1-2026-12-v2')$$,'classless: a failing run records');
 select throws_ok($$select public.complete_lesson((select id from public.lessons where slug='mars-m1l1'),'{"checks":[{"id":"straight","passed":true},{"id":"turn","passed":true},{"id":"zigzag","passed":true},{"id":"fix","passed":true},{"id":"build","passed":true}]}')$$,'22023',null,'classless: a forged pass after a failing run is refused');
@@ -73,7 +73,7 @@ insert into public.class_lesson_access(org_id,class_id,course_id,lesson_id,state
 set local role authenticated;
 select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'slug'='mars-m1l1' and x->>'access_state'='locked' and x->'class_id'<>'null'::jsonb),1::bigint,'a class row that opens later keeps its locked state');
 select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'slug'='mars-m1l1' and x->>'access_state'='open' and x->'class_id'='null'::jsonb),1::bigint,'and the classless open row is listed beside it');
-select lives_ok($$select public.save_lesson_draft('f3000000-0000-4000-8000-000000000001','{"v":2}','mars-m1-2026-12-v2')$,'locked in class: the open lesson still saves for its own account');
+select lives_ok($$select public.save_lesson_draft('f3000000-0000-4000-8000-000000000001','{"v":2}','mars-m1-2026-12-v2')$$,'locked in class: the open lesson still saves for its own account');
 reset role;
 
 -- Another org's student and a guardian see nothing of Mars.
