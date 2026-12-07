@@ -21,6 +21,14 @@
   background-color: color-mix(in srgb, var(--island-garden) 72%, var(--island-desert-soft));
   border-color: var(--island-garden-ink);
 }
+.ck [data-terrain=oasis] .kit-grid-tile > .kit-ground-art {
+  position: absolute;
+  inset: -2%;
+  width: 104%;
+  height: 104%;
+  object-fit: cover;
+  pointer-events: none;
+}
 .ck [data-terrain=oasis] .kit-grid-tile[data-grounded-plant] .kit-grid-growth-overlay {
   inset-inline: 0;
   bottom: 10%;

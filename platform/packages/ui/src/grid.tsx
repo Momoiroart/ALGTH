@@ -30,6 +30,10 @@ export interface GridCell {
   bedKind?: 'palm' | 'flower' | 'well';
   /** Level 2: Whether this seed bed has sprouted/bloomed/filled. */
   planted?: boolean;
+  /** Authored picture for this exact bed state, replacing the default seed/growth art. */
+  bedArt?: string;
+  /** Authored ground picture and clockwise quarter turns from its north-facing art. */
+  groundArt?: { src: string; quarter: number };
   /** Transient visual growth beat: seed → sprout → final plant. */
   growth?: 'seed' | 'sprout' | 'grown';
 }
@@ -69,6 +73,8 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, 
         data-grass={cell.grass ? '' : undefined} data-grounded-plant={cell.groundedPlant ? '' : undefined}
         data-scared={cell.scared ? '' : undefined} data-bed={cell.bedKind} data-planted={cell.planted ? '' : undefined} data-growth={cell.growth}
         data-guardian-state={cell.guardianState}>
+        {cell.groundArt && <img className="kit-ground-art" src={cell.groundArt.src} alt="" draggable={false}
+          style={cell.groundArt.quarter ? { transform: `rotate(${cell.groundArt.quarter * 90}deg)` } : undefined} />}
         {cell.kind === 'lantern' && art.lantern && <img src={art.lantern} alt="" draggable={false} />}
         {cell.marker}
         {cell.kind === 'flag' && art.flag && <img src={art.flag} alt="" draggable={false} />}
@@ -78,7 +84,8 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, 
           <span className="kit-grid-bridge-planks"><span className="kit-grid-bridge-plank" /><span className="kit-grid-bridge-plank" /><span className="kit-grid-bridge-plank" /></span>
           <span className="kit-grid-bridge-support" />
         </span>}
-        {cell.kind === 'bed' && (!cell.planted || cell.growth === 'sprout') && art.seed && <img className={cell.growth === 'sprout' ? 'kit-bed-sprout' : undefined} src={art.seed} alt="" draggable={false} />}
+        {cell.kind === 'bed' && cell.bedArt && <img className={cell.growth === 'sprout' ? 'kit-bed-sprout' : undefined} src={cell.bedArt} alt="" draggable={false} />}
+        {cell.kind === 'bed' && !cell.bedArt && (!cell.planted || cell.growth === 'sprout') && art.seed && <img className={cell.growth === 'sprout' ? 'kit-bed-sprout' : undefined} src={art.seed} alt="" draggable={false} />}
         {cell.kind === 'bed' && cell.planted && !cell.groundedPlant && cell.growth !== 'sprout' && cell.bedKind === 'palm' && art.palm && <img src={art.palm} alt="" draggable={false} />}
         {cell.kind === 'bed' && cell.planted && !cell.groundedPlant && cell.growth !== 'sprout' && cell.bedKind === 'flower' && art.flower && <img src={art.flower} alt="" draggable={false} />}
         {cell.kind === 'bed' && cell.planted && !cell.groundedPlant && cell.growth !== 'sprout' && cell.bedKind === 'well' && art.well && <img src={art.well} alt="" draggable={false} />}
@@ -98,7 +105,7 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, 
           <path className="kit-rubble-stone" d="m12 75 8-17 17-3 9 10-5 18-21 3ZM40 78l8-22 17-8 15 10 5 23-24 6ZM28 52l8-17 13-7 10 14-6 12-16 4ZM63 45l5-18 14 6 6 17-10 9Z" />
           <path className="kit-rubble-crack" d="m36 39-5 9 8 4m24 4 7 8-5 8" />
         </svg>}
-        {cell.kind === 'bed' && cell.planted && (cell.bedKind === 'palm' ? art.palm : cell.bedKind === 'flower' ? art.flower : art.well) && <span className="kit-grid-growth-overlay" data-growing={cell.growth && cell.growth !== 'grown' ? '' : undefined} aria-hidden="true"><img src={cell.bedKind === 'palm' ? art.palm : cell.bedKind === 'flower' ? art.flower : art.well} alt="" draggable={false}/></span>}
+        {cell.kind === 'bed' && !cell.bedArt && cell.planted && (cell.bedKind === 'palm' ? art.palm : cell.bedKind === 'flower' ? art.flower : art.well) && <span className="kit-grid-growth-overlay" data-growing={cell.growth && cell.growth !== 'grown' ? '' : undefined} aria-hidden="true"><img src={cell.bedKind === 'palm' ? art.palm : cell.bedKind === 'flower' ? art.flower : art.well} alt="" draggable={false}/></span>}
       </span>))}
     </div>
     {effect && <span key={`effect-${effect.beat}`} className="kit-grid-effect" data-effect={effect.kind}

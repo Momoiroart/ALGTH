@@ -12,6 +12,7 @@ import { StageQuality, antialiasFor, createRenderLoop, type LostReason } from '@
 import { disposeModels } from '../../auth/journey/models';
 import { ck8KitAssetUrl } from '../assets/ck8KitAssets';
 import { buildKitActor, type KitActor } from './kitActor';
+import { groundTileAt, groundTiles, type GroundTile } from './groundTiles';
 import type { StageAsset, StageBedKind, StageBedState, StageLanternStyle, StageLook, StagePicture, StagePoint } from './types';
 
 export type StageMode = 'full' | 'still';
@@ -35,6 +36,9 @@ export interface StageTheme {
   beds?: StageAsset & { size: number; nodes: Readonly<Record<StageBedKind, Readonly<Record<'dry' | 'grown', string>>>> };
   /** Tile-top colour when a cell's `ground` is grass (sand uses `look.tileTops`). Placeholder until authored tiles land. */
   grassTop?: number;
+  /** Authored ground variants with their walkable tops already at y=0. */
+  groundTiles?: Readonly<Record<GroundTile, StageAsset>>;
+  grownPalm?: StageAsset;
   /** The theme's own set dressing, loaded with the stage and placed around the board. */
   props: readonly (StageAsset & { place: (board: { cols: number; rows: number }) => { x: number; y: number; z: number; size?: number; scale?: number | readonly [number, number, number]; turn?: number }; raw?: boolean })[];
 }
@@ -128,11 +132,13 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     return model;
   };
   try {
-    const [kitAsset, flagAsset, stepAsset, lanternAsset, tileAssets, rockAssets, propAssets, bedAsset] = await Promise.all([
+    const [kitAsset, flagAsset, stepAsset, lanternAsset, tileAssets, rockAssets, propAssets, bedAsset, groundAssets, grownPalm] = await Promise.all([
       load(theme.kit), load(theme.flag), theme.step ? load(theme.step) : Promise.resolve(undefined),
       theme.lantern ? load({ group: theme.lantern.group, name: theme.lantern.asset, format: theme.lantern.format }) : Promise.resolve(undefined),
       Promise.all((theme.tiles ?? []).map(load)), Promise.all((theme.rocks ?? []).map(load)), Promise.all(theme.props.map(load)),
       theme.beds ? load(theme.beds) : Promise.resolve(undefined),
+      Promise.all(groundTiles.map(kind => theme.groundTiles ? load(theme.groundTiles[kind]) : undefined)),
+      theme.grownPalm ? load(theme.grownPalm) : Promise.resolve(undefined),
     ]);
     if (signal.aborted) return;
     const look = theme.look;
@@ -210,7 +216,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     // Grass ground (Oasis): the same rounded block with a green top; sand keeps the theme's tops. Placeholder colour only
     // until the authored ck-oasis-tile-* set lands.
     const grassPaint = theme.grassTop === undefined ? undefined : new THREE.MeshStandardMaterial({ color: theme.grassTop, roughness: .86 });
-    type Tile = { point: StagePoint; group: THREE.Group; rise: number; riseAt: number; sunk: boolean; top?: THREE.Mesh; sand?: THREE.Material; grass: boolean };
+    type Tile = { point: StagePoint; group: THREE.Group; rise: number; riseAt: number; sunk: boolean; top?: THREE.Mesh; sand?: THREE.Material; grass: boolean; groundModel?: THREE.Object3D; groundKind?: GroundTile };
     const tiles = new Map<string, Tile>();
     const first = picture();
     // Authored tiles (Tripo, Art-Director batch 1): the top sits at y 0.2 in the model, so it is lowered to y 0 here,
@@ -231,14 +237,15 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       const group = new THREE.Group();
       const ledge = new THREE.Mesh(tileAssets.length ? plinth : ledgeGeometry, tileAssets.length ? plinthPaint : edge);
       ledge.position.y = tileAssets.length ? -.2 - plinthHeight / 2 : -.31; ledge.castShadow = ledge.receiveShadow = true;
-      group.add(ledge);
+      // Authored ground blocks (Oasis) carry their own skirt down to the ground: no extra ledge under them.
+      if (!theme.groundTiles) group.add(ledge);
       let blockTop: THREE.Mesh | undefined, sandPaint: THREE.Material | undefined;
       if (tileAssets.length) {
         const top = tileAssets[(x * 3 + y * 5) % tileAssets.length]!.scene.clone(true);
         top.position.y = -.2; top.rotation.y = ((x + y) % 4) * Math.PI / 2;
         if (cell.sunk) revealTint(top);
         group.add(top); owned.push(top);
-      } else {
+      } else if (!theme.groundTiles) {
         sandPaint = cell.sunk ? revealPaint : tops[(x + y * 2) % tops.length]!;
         const top = new THREE.Mesh(topGeometry, cell.ground === 'grass' && grassPaint ? grassPaint : sandPaint); top.position.y = -.1; top.receiveShadow = true;
         group.add(top);
@@ -283,7 +290,9 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
           scene.add(holder); owned.push(holder);
           return holder;
         };
-        const dry = place(nodeOf(names.dry)), grown = place(nodeOf(names.grown));
+        const dry = place(nodeOf(names.dry));
+        const grownNode = cell.bed.kind === 'palm' ? grownPalm?.scene.getObjectByName(names.grown) : undefined;
+        const grown = place(grownNode ?? nodeOf(names.grown));
         beds.set(cellKey(point), { point, dry, grown, state: cell.bed.state, grow: cell.bed.state === 'dry' ? 0 : 1 });
       }
     }
@@ -439,6 +448,17 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
         tile.group.position.y = -.78 * (1 - lift);
         tile.group.visible = tile.rise > .001;
         // Ground: a cell turns green (or back to sand on a new run) the frame the picture says so.
+        if (theme.groundTiles) {
+          const { kind, quarter } = groundTileAt(now.cells, tile.point);
+          if (kind !== tile.groundKind) {
+            tile.groundModel?.removeFromParent();
+            tile.groundModel = groundAssets[groundTiles.indexOf(kind)]!.scene.clone(true);
+            tile.groundModel.traverse(node => { if (node instanceof THREE.Mesh) node.castShadow = node.receiveShadow = true; });
+            tile.group.add(tile.groundModel);
+            tile.groundKind = kind;
+          }
+          tile.groundModel!.rotation.y = -quarter * Math.PI / 2;
+        }
         const grass = cell?.ground === 'grass';
         if (tile.top && grassPaint && tile.sand && grass !== tile.grass) { tile.grass = grass; tile.top.material = grass ? grassPaint : tile.sand; }
       }

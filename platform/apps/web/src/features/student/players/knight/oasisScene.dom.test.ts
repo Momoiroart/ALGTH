@@ -37,26 +37,30 @@ it('shows stage 8 on the shared kit and keeps planting on its playable fallback'
 it.each(['full', 'calm', 'lite'] as const)('grows one palm on its own tile and greens exactly three cells in %s', mode => withOasis('en', mode, async ({ host, press, progress }) => {
   const tiles = [...host.querySelectorAll('.kit-grid-tiles > .kit-grid-tile')];
   const grass = () => tiles.flatMap((el, x) => el.hasAttribute('data-grass') ? [x] : []);
+  // Authored ART-015 art: the bed shows the dry palm until the plant lands, then the grown one.
   const palms = () => host.querySelectorAll('img[src*="palm"]');
+  const palmState = () => palms()[0]?.getAttribute('src')?.match(/palm-(\w+)\.webp/)?.[1];
   await press('plant');
   expect(grass()).toEqual([]);
-  expect(palms()).toHaveLength(0);
+  expect(palmState()).toBe('dry');
   await press('right', 'right', 'plant');
   if (mode === 'full') {
     await act(async () => { vi.advanceTimersByTime(actionCommitAt('plant', false) - 1); });
     expect(grass()).toEqual([]);
     await act(async () => { vi.advanceTimersByTime(1); });
+    expect(palmState()).toBe('dry'); // the 420 ms contact beat shows the planted art next
+    await act(async () => { vi.advanceTimersByTime(500); });
   }
   expect(grass()).toEqual([1, 2, 3]);
-  expect(palms()).toHaveLength(1);
+  expect(palmState()).toBe('grown');
   expect(palms()[0].closest('.kit-grid-tile')).toBe(tiles[2]);
   await press('plant');
-  expect(palms()).toHaveLength(1);
+  expect(palmState()).toBe('grown');
   expect(grass()).toEqual([1, 2, 3]);
   await act(async () => host.querySelector<HTMLButtonElement>('.ck-actions button')!.click());
   await act(async () => { vi.advanceTimersByTime(1000); });
   expect(grass()).toEqual([]);
-  expect(palms()).toHaveLength(0);
+  expect(palmState()).toBe('dry');
   expect(progress).not.toHaveBeenCalled();
 }));
 
@@ -68,7 +72,8 @@ it.each(['plant', 'right'] as const)('keeps the contact frame after a quick %s w
   expect(grass()).toHaveLength(0);
   await act(async () => { vi.advanceTimersByTime(1); });
   expect(grass()).toHaveLength(3);
-  expect(host.querySelectorAll('img[src*="palm"]')).toHaveLength(1);
+  await act(async () => { vi.advanceTimersByTime(500); });
+  expect(host.querySelector('img[src*="palm-grown"]')).not.toBeNull();
   expect(host.querySelector('.kit-grid-knight')?.getAttribute('style')).toContain(`--x: ${follow === 'right' ? 3 : 2}`);
 }));
 
@@ -76,7 +81,8 @@ it('does not grow after restarting before contact', async () => withOasis('en', 
   await press('right', 'right', 'plant');
   await act(async () => host.querySelector<HTMLButtonElement>('.ck-actions button')!.click());
   await act(async () => { vi.advanceTimersByTime(actionCommitAt('plant', false) + 1000); });
-  expect(host.querySelectorAll('[data-grass], img[src*="palm"]')).toHaveLength(0);
+  expect(host.querySelectorAll('[data-grass], [data-planted]')).toHaveLength(0);
+  expect(host.querySelector('img[src*="palm-grown"]')).toBeNull();
 }));
 
 it.each([

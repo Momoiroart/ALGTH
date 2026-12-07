@@ -34,7 +34,8 @@ import { StageView } from '../stage-kit/StageView';
 import { StepRibbon, type RibbonStep } from '../stage-kit/StepRibbon';
 import type { StageDirection } from '../stage-kit/types';
 import { campGroundSources, campPicture, campPlateSources, campTheme } from './knight/campStage';
-import { OASIS_STAGE_TASKS, OASIS_THEME, oasisGrass, oasisPicture } from './knight/oasisStage';
+import { OASIS_STAGE_TASKS, OASIS_THEME, oasisCells, oasisGrass, oasisPicture } from './knight/oasisStage';
+import { groundTileAt } from '../stage-kit/groundTiles';
 import { CampIntros, CampLessonEnd, campKeysLine, campRibbonCopy, DRAG_FEATURE } from './knight/CampIntros';
 import { useFirstTime } from '../intro/FeatureIntro';
 import { guardianCopy } from './knight/copy-guardians';
@@ -519,6 +520,14 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const taskText = 'taskComplete' in t && shown.planted.length > 0
     ? shown.planted.length === board.beds.length ? t.taskComplete : t.taskNext(board.beds.length - shown.planted.length)
     : task.idea[locale];
+  // Authored ground art for the fallback board (same rule as the 3D tiles): sand, grass, edge, corner.
+  const oasisGround = oasisScene ? oasisCells(board, shown, visualGrowth) : undefined;
+  const groundArt = (x: number, y: number) => {
+    if (!oasisGround) return undefined;
+    const { kind, quarter } = groundTileAt(oasisGround, { x, y });
+    if (kind === 'sand') return undefined;
+    return { src: `/ck8-kit/oasis/ck-oasis-tile-${kind}.webp`, quarter };
+  };
   const cells: GridCell[][] = Array.from({ length: board.height }, (_, y) => Array.from({ length: board.width }, (_, x) => {
     // A hidden path tile is nothing until its lantern is lit, then sand that glows once as it appears.
     const kind = board.tile({ x, y });
@@ -534,9 +543,15 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     const grass = grassCells?.has(`${x},${y}`) ?? false;
     if (kind === 'bed') {
       const id = `${x},${y}`;
-      return { kind: 'bed', bedKind: board.bedKind({ x, y }), planted: shown.planted.includes(id), growth: visualGrowth[id], grass, groundedPlant: oasisScene };
+      const bedKind = board.bedKind({ x, y });
+      const planted = shown.planted.includes(id);
+      // The repaired v2 sprites by exact state; the grown palm stays on its Tripo-derived webp.
+      const bedArt = oasisScene && bedKind
+        ? `/ck8-kit/oasis/${bedKind}-${visualGrowth[id] === 'sprout' ? 'dry' : planted ? (bedKind === 'flower' ? 'bloom' : bedKind === 'well' ? 'filled' : 'grown') : 'dry'}.webp`
+        : undefined;
+      return { kind: 'bed', bedKind, planted, growth: visualGrowth[id], grass, groundedPlant: oasisScene, bedArt, groundArt: groundArt(x, y) };
     }
-    if (grass && (kind === 'sand' || kind === 'rock' || kind === 'flag')) return { kind, grass };
+    if (grass && (kind === 'sand' || kind === 'rock' || kind === 'flag')) return { kind, grass, groundArt: groundArt(x, y) };
     if (kind === 'crab') return { kind: 'crab', scared: shown.scared.includes(`${x},${y}`) };
     if (kind === 'pit') return { kind: 'pit' };
     if (kind === 'guardian') return state.clearedGuardians.includes(`${x},${y}`) ? { kind: 'rubble', guardianState: 'rubble' } : { kind: 'guardian', guardianState: 'intact' };

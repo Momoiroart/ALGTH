@@ -75,6 +75,9 @@ describe('oasis stage adapter (STAGE-ADAPTER-SPEC.md)', () => {
     expect(OASIS_BED_NODES.palm).toEqual({ dry: 'palm_dry', grown: 'palm_grown' });
     expect(OASIS_BED_NODES.flower).toEqual({ dry: 'flower_dry', grown: 'flower_bloom' });
     expect(OASIS_THEME.beds?.nodes).toBe(OASIS_BED_NODES);
+    // The repaired v2 bundle carries five roots (no grown palm); that state comes from the original Tripo bundle.
+    expect(Object.keys(OASIS_THEME.groundTiles ?? {})).toEqual(['sand', 'grass', 'grass-edge', 'grass-corner']);
+    expect(OASIS_THEME.grownPalm?.name).toBe('oasis-grown-palm-source');
   });
 
   it('6. regression: ck2-t1 greens the same cells the old flat-board rule did (x 1..3 on row 0 after planting 2,0)', () => {

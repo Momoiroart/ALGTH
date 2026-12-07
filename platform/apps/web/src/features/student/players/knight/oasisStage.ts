@@ -51,7 +51,14 @@ export const OASIS_THEME: StageTheme = {
   flagCloth: 'FlagCloth',
   rocks: [{ group: 'props', name: 'ck-boulders-a', format: 'gltf' }, { group: 'props', name: 'ck-boulders-b', format: 'gltf' }],
   beds: { group: 'props', name: 'oasis-state-props', size: .78, nodes: OASIS_BED_NODES },
-  grassTop: 0x8cc463,
+  // The repaired v2 export has five roots; the Tripo-derived grown palm remains in the original bundle.
+  grownPalm: { group: 'props', name: 'oasis-grown-palm-source' },
+  groundTiles: {
+    sand: { group: 'props', name: 'ck-oasis-tile-sand' },
+    grass: { group: 'props', name: 'ck-oasis-tile-grass' },
+    'grass-edge': { group: 'props', name: 'ck-oasis-tile-grass-edge' },
+    'grass-corner': { group: 'props', name: 'ck-oasis-tile-grass-corner' },
+  },
   props: [
     { group: 'models', name: 'ck-palm', format: 'gltf', place: ({ cols, rows }) => ({ x: -(cols - 1) / 2 - .9, y: -.7, z: -rows / 2 - .2, size: 1.3, turn: .6 }) },
     { group: 'models', name: 'ck-palm', format: 'gltf', place: ({ cols, rows }) => ({ x: cols / 2 + 1.1, y: -.7, z: rows / 2 - .5, size: 1.2, turn: 2.1 }) },
