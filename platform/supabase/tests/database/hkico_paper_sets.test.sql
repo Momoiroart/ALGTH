@@ -38,6 +38,13 @@ select is(public.authorize_restricted_lesson('00000000-0000-4000-8000-0000000000
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000005',true);
 set local role authenticated;
 select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'course_slug'='hkico-papers' and x->'class_id'='null'::jsonb and x->>'access_state'='open'),3::bigint,'classless: the three installed papers are listed');
+-- The RLS reading gates widen only with can_view_lesson/can_view_course: a classless student reads through them
+-- (foundation.sql course_read/module_read/lesson_read), so the prerequisites must hold here, not just the RPCs.
+select is(public.can_view_lesson('f1810000-0000-4000-8000-000000001004'),true,'classless: can_view_lesson opens the installed Scratch 4 paper');
+select is(public.can_view_lesson('f1810000-0000-4000-8000-000000001005'),false,'classless: can_view_lesson keeps a paper not opened by the install closed');
+select is(public.can_view_lesson('f1800000-0000-4000-8000-000000000006'),false,'classless: can_view_lesson keeps SET 6 class-only');
+select is(public.can_view_course('d1000000-0000-4000-8000-000000000031'),true,'classless: can_view_course opens the papers course');
+select is(public.can_view_course('00000000-0000-4000-8000-000000000000'),false,'classless: can_view_course refuses an unknown course');
 select is((public.get_test_state('f1810000-0000-4000-8000-000000001004',null))->>'questions','3','classless: test state for Scratch 4');
 select is((public.check_test_answer('f1810000-0000-4000-8000-000000001004',null,1,'a'))->>'correct','true','classless: a right choice is marked right');
 select is((public.check_test_answer('f1810000-0000-4000-8000-000000001004',null,2,'a'))->>'correct','false','classless: a wrong choice is marked wrong');
