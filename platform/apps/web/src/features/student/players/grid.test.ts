@@ -63,12 +63,13 @@ describe('the Coding Knight grid player', () => {
     expect(html).toContain('class="kit-face"');
     expect(html).toContain('ขั้นที่ 1 จาก 12');
   });
-  it('keeps one MoveDock in the dock while playing and after a win; the win card goes over the board (C3)', () => {
+  it('keeps one MoveDock in the dock while playing and after a win; non-stage lessons keep the win overlay while Camp sits below the stage (C3)', () => {
     const source = readFileSync(new URL('./grid.tsx', import.meta.url), 'utf8');
     const gridPlayer = source.slice(source.indexOf('function GridPlayer('), source.indexOf('function PlanPlayer('));
     expect(gridPlayer.match(/<MoveDock /g)).toHaveLength(1);
     expect(gridPlayer).toContain('<MoveDock keys={dockKeys} show={board.keys} onTap={play} disabled={state.won} />');
-    expect(gridPlayer).toContain('overlay={winCard}');
+    expect(gridPlayer).toContain('overlay={onStage ? undefined : winCard}');
+    expect(gridPlayer).toContain('{onStage && winCard && <div className="ck-camp-result">{winCard}</div>}');
   });
   it('proves every one of the 12 stages in Level 1 is mechanically solvable via BFS (C3 GZ4)', () => {
     for (const [i, task] of knightTasks.entries()) {

@@ -4,7 +4,7 @@
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { player } from './grid';
+import { WIN_BEAT_MS, player } from './grid';
 import { HOLD_TICK_MS } from './knight/gameFeel';
 
 let root: Root | undefined; let host: HTMLDivElement;
@@ -288,6 +288,8 @@ describe('GridPlayer ck-l1 drag into the program ribbon (Owner #11777 CK 1ก)',
     for (let i = 0; i < 6; i++) await tapKey(key('right'));
     expect(ribbon().length).toBe(6);
     expect(host.querySelector('.stage-ribbon-count')!.textContent).toBe('6 steps');
+    expect(host.querySelector('.ck-after')).toBeNull();
+    await act(async () => { vi.advanceTimersByTime(WIN_BEAT_MS); });
     await act(async () => host.querySelector<HTMLButtonElement>('.ck-after-actions button:last-child')!.click());
     expect(ribbon()).toEqual([]);
   });
