@@ -67,6 +67,8 @@
 }
 .mars-tag { position: absolute; left: 0; top: 0; padding: 4px 10px; border-radius: 999px; background: var(--mars-surface); font: 800 13px/1.3 var(--font-display); white-space: nowrap; pointer-events: none; }
 .mars-tag[data-kind=dock] { background: var(--mars-ice); color: #12394a; }
+/* The repeat block's lap badge floats above the Rover tag (the loop's visible cue, M1L2). */
+.mars-lap { position: absolute; left: 0; top: 0; padding: 3px 9px; border-radius: 999px; background: #ffbf00; color: #35202a; font: 800 12px/1.3 var(--font-display); white-space: nowrap; pointer-events: none; box-shadow: 0 1px 4px rgba(53, 32, 42, .25); }
 .mars-mission { position: absolute; left: 16px; top: 16px; display: flex; gap: 12px; align-items: center; max-width: min(540px, calc(100% - 32px)); padding: 10px 16px 10px 10px; border-radius: 18px; background: color-mix(in srgb, var(--mars-surface) 94%, transparent); box-shadow: 0 6px 18px -10px rgb(60 20 10 / .5); }
 /* The face is an <img> so Lite (html[data-lite] drops background images) still shows Cadet Mina. */
 .mars-cadet { flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background-color: #f6e3c8; }

@@ -5,7 +5,7 @@ import { forwardRef, useEffect, useImperativeHandle, useRef, useState } from 're
 import * as Blockly from 'blockly/core';
 import * as BlocklyTh from 'blockly/msg/th';
 import * as BlocklyEn from 'blockly/msg/en';
-import { defineRoverBlocks, flagStacks, type RoverBlock } from '../blocks/rover.ts';
+import { defineRoverBlocks, flagStacks, starterBlocks, type RoverBlock, type RoverStarter } from '../blocks/rover.ts';
 import type { BlockProgram } from '../blocks/run.ts';
 import { BLOCKLY_MEDIA } from '../blocks/BlockView.tsx';
 
@@ -19,7 +19,7 @@ export interface RoverWorkspaceProps {
   palette: readonly RoverBlock[];
   /** A saved program (Blockly's JSON save) or the mission's starter blocks under the flag. */
   program: BlockProgram | null;
-  starter: readonly RoverBlock[];
+  starter: readonly RoverStarter[];
   /** Blocks in the flag stack, after every change. */
   onCount: (blocks: number) => void;
   /** The learner dragged a block from the palette (the first-time tutorial's "done"). */
@@ -45,11 +45,7 @@ export function useNarrowPalette() {
   return narrow;
 }
 
-const stack = (types: readonly RoverBlock[]) => {
-  const chain = (rest: readonly RoverBlock[]): Record<string, unknown> | undefined =>
-    rest.length ? { type: rest[0]!, ...(rest.length > 1 ? { next: { block: chain(rest.slice(1))! } } : {}) } : undefined;
-  return types.length ? [{ ...chain(types)!, x: 24, y: 24 }] : [];
-};
+const stack = (types: readonly RoverStarter[]) => starterBlocks(types).blocks.blocks;
 
 export const RoverWorkspace = forwardRef<RoverWorkspaceHandle, RoverWorkspaceProps>(function RoverWorkspace({ locale, palette, program, starter, onCount, onDrag, onPalette, id }, ref) {
   const host = useRef<HTMLDivElement>(null);

@@ -55,6 +55,7 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const [line, setLine] = useState<{ text: string; mood: 'coach' | 'right' | 'look' } | null>(null);
   const [saving, setSaving] = useState<'idle' | 'busy' | 'done' | 'failed'>(initialCompleted ? 'done' : 'idle');
   const [blocks, setBlocks] = useState(0);
+  const [lap, setLap] = useState<{ lap: number; of: number } | null>(null);
   const [stage3d, setStage3d] = useState<'3d' | '2d'>(() => (isCalm() ? '2d' : '3d'));
   const [hintOpen, setHintOpen] = useState(false);
   const workspace = useRef<RoverWorkspaceHandle>(null);
@@ -77,7 +78,7 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
 
   // A new mission: clear the run, Rover back to the start, the mission's coach line.
   useEffect(() => {
-    setRun(null); stageApi.current?.reset();
+    setRun(null); setLap(null); stageApi.current?.reset();
     setLine({ text: mission.copy[locale].coach, mood: 'coach' });
   }, [mission, locale]);
 
@@ -88,8 +89,7 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     const program = ws.save();
     const result = runRover(program, mission.map, mission.maxBlocks);
     const runs = attempts + 1; setAttempts(runs); setFlagRun(true);
-    setRun(result); setPlaying(true); setLine(null); cue('tap');
-    await stageApi.current?.play(result);
+    setRun(result); setPlaying(true); setLine(null); cue('tap');    await stageApi.current?.play(result);
     setPlaying(false);
     const programs = { ...draft.programs, [mission.id]: program };
     if (result.passed) {
@@ -108,7 +108,7 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       setLine({ text: missLine(locale, result), mood: 'look' });
     }
   };
-  const reset = () => { if (playing) return; setRun(null); stageApi.current?.reset(); setLine({ text: mission.copy[locale].coach, mood: 'coach' }); };
+  const reset = () => { if (playing) return; setRun(null); setLap(null); stageApi.current?.reset(); setLine({ text: mission.copy[locale].coach, mood: 'coach' }); };
   const nextMission = () => { if (index < missions.length - 1 && openMission(draft, missions, index + 1)) setIndex(index + 1); };
   const passedHere = draft.passed.includes(mission.id);
 
@@ -127,6 +127,7 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     'mars.drop-battery': { key: 'drop', target: '.mars-stage', done: !!run?.dropped },
     'mars.turn': { key: 'turn', target: paletteTarget, done: !!run?.steps.some(s => s.did === 'left' || s.did === 'right'), palette: true },
     'mars.fix-bug': { key: 'fix', target: '.mars-run', done: !!run },
+    'mars.repeat': { key: 'repeat', target: '.mars-code .blocklyFlyout', done: !!run?.steps.some(s => s.did === 'lap') },
   };
   const words = (key: IntroKey, part: 'title' | 'caption' | 'say') => ({ en: marsCopy.en.intro[key][part], th: marsCopy.th.intro[key][part] });
   const introFor = (id: string) => {
@@ -168,7 +169,7 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       <section className="mars-stage" aria-label={t.stage} data-note={line || hintOpen ? true : undefined}>
         {stage3d === '3d'
           ? <Suspense fallback={<MarsBoard mission={mission} run={run} locale={locale}/>}>
-              <MarsStage3D mission={mission} run={run} locale={locale} api={stageApi} onLost={() => setStage3d('2d')}/>
+              <MarsStage3D mission={mission} run={run} locale={locale} lap={lap} api={stageApi} onLap={setLap} onLost={() => setStage3d('2d')}/>
             </Suspense>
           : <MarsBoard mission={mission} run={run} locale={locale}/>}
         <div className="mars-mission">

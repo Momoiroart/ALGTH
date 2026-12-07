@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { runRover, flagStacks, type RoverBlock } from '../blocks/rover.ts';
+import { runRover, flagStacks, starterBlocks, type RoverBlock } from '../blocks/rover.ts';
 import { m1l1Missions, marsCheckIds } from './m1l1.ts';
 import type { BlockProgram } from '../blocks/run.ts';
 
@@ -10,6 +10,8 @@ const program = (...stacks: (readonly string[])[]): BlockProgram =>
   ({ blocks: { languageVersion: 0, blocks: stacks.map((s, i) => ({ ...chain(s)!, x: 0, y: i * 100 })) } }) as BlockProgram;
 const F: RoverBlock = 'rover_forward', L: RoverBlock = 'rover_left', R: RoverBlock = 'rover_right', D: RoverBlock = 'rover_drop', G: RoverBlock = 'rover_flag';
 const mission = (id: string) => m1l1Missions.find(m => m.id === id)!;
+/** A mission's starter as saved Blockly JSON (starters may now hold a repeat block with its own body). */
+const starter = (id: string) => starterBlocks(mission(id).starter) as unknown as BlockProgram;
 
 describe('Mars M1L1 missions', () => {
   const answers: Record<string, RoverBlock[]> = {
@@ -38,7 +40,7 @@ describe('Mars M1L1 missions', () => {
 
   it('the fix-it starter fails and shows where it went wrong', () => {
     const m = mission('fix');
-    const run = runRover(program(m.starter), m.map);
+    const run = runRover(starter('fix'), m.map);
     expect(run).toMatchObject({ passed: false, miss: 'off-path' });
     expect(run.steps.at(-1)!.did).toBe('bump');
   });

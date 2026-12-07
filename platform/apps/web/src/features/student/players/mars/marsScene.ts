@@ -20,7 +20,7 @@ export interface MarsSceneView {
   /** Lays out a mission: its tiles and docks, the Rover on the start tile. */
   setMap(map: RoverMap): void;
   /** Plays a run's steps (forward, turns, drop, bump); resolves when the Rover has finished. Calm: jumps to the end. */
-  play(steps: readonly RoverStep[], passed: boolean): Promise<void>;
+  play(steps: readonly RoverStep[], passed: boolean, onLap?: (info: { lap: number; of: number } | null) => void): Promise<void>;
   /** Puts the Rover back on the start (Reset, a new mission). */
   reset(): void;
   /** Where a world point is on the canvas (px), for the HTML tags; null when behind the camera. */
@@ -198,12 +198,13 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
       return true;
     });
   });
-  async function play(steps: readonly RoverStep[], passed: boolean) {
+  async function play(steps: readonly RoverStep[], passed: boolean, onLap?: (info: { lap: number; of: number } | null) => void) {
     if (!map) return;
     startedMap = map;
     reset();
     for (const step of steps.slice(1)) {
       if (disposed) return;
+      if (step.did === 'lap') { onLap?.(step.lap != null && step.laps != null ? { lap: step.lap, of: step.laps } : null); continue; }
       const from = rover.position.clone(), yaw0 = rover.rotation.y;
       if (step.did === 'forward') {
         const to = at(step.at).setY(.17);

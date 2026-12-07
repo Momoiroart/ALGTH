@@ -130,9 +130,58 @@ it('plays and resets the real 3D scene after the still fallback, even with async
   } finally { await act(async () => root.unmount()); host.remove(); base.remove(); stage.assets.clear(); stage.scene = undefined; }
 });
 
+it('runs a repeat program on the 3D stage: the lap badge shows each lap and clears on reset', async () => {
+  delete document.documentElement.dataset.motion;
+  const mesh = (name: string) => {
+    const part = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial()); part.name = name; return part;
+  };
+  const top = new Group(); top.name = 'TileTop'; top.add(mesh('Top'), mesh('Side'), mesh('Trim'));
+  stage.assets.set(1, new Group().add(top, mesh('EdgeLight')));
+  stage.assets.set(2, new Group().add(mesh('DockBody'), mesh('BatterySlot'), mesh('RingLight')));
+  stage.assets.set(3, new Group().add(mesh('StandInRover')));
+  stage.assets.set(4, new Group().add(mesh('TestDome')));
+  stage.assets.set(5, new Group().add(mesh('ArtRover')));
+  const ids: Record<string, number> = { 'mars-tile.glb': 1, 'mars-dock-v1.gltf': 2, 'mars-rover.glb': 3, 'mars-dome.glb': 4, 'mars-rover-a.gltf': 5 };
+  const pending = new Map<number, (response: Response) => void>();
+  vi.stubGlobal('fetch', vi.fn((url: string) => new Promise<Response>(resolve => pending.set(ids[url.split('/').at(-1)!]!, resolve))));
+  const finish = (id: number) => pending.get(id)!(new Response(Uint8Array.of(id)));
+  type Block = { type: string; fields?: Record<string, unknown>; inputs?: Record<string, unknown>; next?: { block: Block } };
+  const repeat = (times: number, body: Block): Block => ({ type: 'rover_repeat', fields: { TIMES: times }, inputs: { STACK: { block: body } } });
+  const stack = ['rover_flag', repeat(5, { type: 'rover_forward' }), 'rover_drop'].reduceRight<Block | undefined>(
+    (block, blockOrType) => (typeof blockOrType === 'string' ? { type: blockOrType, ...(block ? { next: { block } } : {}) } : { ...blockOrType, ...(block ? { next: { block } } : {}) }), undefined);
+  const initialCode = JSON.stringify({ v: 2, at: 0, passed: [], programs: { 'repeat-straight': { blocks: { languageVersion: 0, blocks: [{ ...stack, x: 24, y: 24 }] } } } });
+  const { player } = await import('./MarsPlayer');
+  const host = document.createElement('div'); document.body.append(host);
+  const root = createRoot(host);
+  const base = document.createElement('base'); base.href = 'http://mars.test/'; document.head.append(base);
+  try {
+    await act(async () => root.render(createElement(StrictMode, null, createElement(player.Player, {
+      slug: 'mars-m1l2', locale: 'en', initialCode, onProgress: vi.fn(), onRun: vi.fn(), onComplete: vi.fn(),
+    } as never))));
+    await act(async () => { await import('./MarsStage3D'); });
+    await act(async () => { finish(1); finish(2); finish(3); finish(4); });
+    expect(host.querySelector('.mars-3d')).not.toBeNull();
+    const scene = stage.scene!;
+    const roverX = () => (scene.getObjectByName('ArtRover') ?? scene.getObjectByName('StandInRover'))!.getWorldPosition(new Vector3()).x;
+    expect(roverX()).toBe(0);
+    expect(host.querySelector('.mars-lap')?.hasAttribute('hidden')).toBe(true); // no lap badge before the first run
+    await act(async () => host.querySelector<HTMLButtonElement>('.mars-run')!.click());
+    expect(roverX()).toBe(5 * TILE);
+    expect(host.querySelector('.mars-line[data-mood="right"]')).not.toBeNull();
+    // The repeat block folded five moves into one: the badge says the last lap of five.
+    const badge = host.querySelector('.mars-lap')!;
+    expect(badge.textContent).toBe('lap 5 of 5');
+    expect(badge.hasAttribute('hidden')).toBe(false);
+    await act(async () => host.querySelector<HTMLButtonElement>('.mars-btn.ghost')!.click());
+    expect(roverX()).toBe(0);
+    expect(host.querySelector('.mars-lap')?.hasAttribute('hidden')).toBe(true); // the badge clears on reset
+  } finally { await act(async () => root.unmount()); host.remove(); base.remove(); stage.assets.clear(); stage.scene = undefined; document.documentElement.dataset.motion = 'calm'; }
+});
+
 it('finds the lesson by slug with an empty draft as its starter', async () => {
   const { player } = await import('./MarsPlayer');
   expect(player.find('mars-m1l1')?.title.th).toContain('ส่งแบตเตอรี่');
   expect(JSON.parse(player.find('mars-m1l1')!.starter)).toMatchObject({ v: 2, passed: [] });
-  expect(player.find('mars-m1l2')).toBeUndefined();
+  expect(player.find('mars-m1l2')?.title.th).toContain('ลูป');
+  expect(JSON.parse(player.find('mars-m1l2')!.starter)).toMatchObject({ v: 2, passed: [] });
 });
