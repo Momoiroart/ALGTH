@@ -8,6 +8,7 @@ import {
   type PathBest, type PathRoad, type RoadCopy, type RoadLocale, type RoadPath, type RoadStop,
 } from './roadModel';
 import { roadTour, roadTourSteps } from './roadCutscene';
+import { ScholarsRoadStage } from './ScholarsRoadStage';
 import './scholarsRoad.css';
 
 const COPY: Record<string, RoadCopy> = {
@@ -43,9 +44,13 @@ export interface ScholarsRoadProps {
   best?: PathBest;
   onOpenPaper?: (slug: string) => void;
   onClose?: () => void;
+  showStage?: boolean;
 }
 
-export function ScholarsRoad({ locale = 'th', learnerId = '', papers, completed = [], best = {}, onOpenPaper, onClose }: ScholarsRoadProps) {
+const emptyCompleted: readonly string[] = [];
+const emptyBest: PathBest = {};
+
+export function ScholarsRoad({ locale = 'th', learnerId = '', papers, completed = emptyCompleted, best = emptyBest, onOpenPaper, onClose, showStage = false }: ScholarsRoadProps) {
   const roads = useMemo(() => scholarRoads(papers, completed, best), [papers, completed, best]);
   const [path, setPath] = useState<RoadPath>(() => roads[0]?.path ?? 'scratch');
   const road = roads.find(each => each.path === path) ?? roads[0];
@@ -55,6 +60,9 @@ export function ScholarsRoad({ locale = 'th', learnerId = '', papers, completed 
     if (tourStep === 0 && learnerId) tour.mark(learnerId);
   }, [tourStep, learnerId]);
   const steps = roadTourSteps(locale);
+  const gates = useMemo(() => road?.stops.map(stop => stop.gate) ?? [], [road]);
+  const [preview, setPreview] = useState<number | null>(null);
+  const focus = preview ?? Math.max(0, road?.now ?? 0);
   const open = (slug: string) => onOpenPaper?.(slug);
 
   return (
@@ -69,7 +77,7 @@ export function ScholarsRoad({ locale = 'th', learnerId = '', papers, completed 
         {roads.map(each => (
           <button key={each.path} type="button" role="tab" aria-selected={each.path === path}
             className={`road-path${each.path === path ? ' road-path-active' : ''}`} data-path={each.path}
-            onClick={() => setPath(each.path)}>
+            onClick={() => { setPath(each.path); setPreview(null); }}>
             {each.title[locale]}
             <span className="road-path-count">{each.done}/{each.total}</span>
           </button>
@@ -78,9 +86,11 @@ export function ScholarsRoad({ locale = 'th', learnerId = '', papers, completed 
 
       {road && (
         <>
+          {showStage && <ScholarsRoadStage key={road.path} gates={gates} focus={focus} locale={locale}
+            title={road.stops[focus]?.title[locale]} intro={tourStep >= 0}/>}
           <ol className="road-map" data-road="map" aria-label={road.title[locale]}>
             {road.stops.map((stop, index) => <RoadGateCard key={stop.slug} stop={stop} index={index} locale={locale}
-              onOpen={() => open(stop.slug)} />)}
+              onPreview={() => setPreview(index)} onOpen={() => open(stop.slug)} />)}
           </ol>
 
           <RoyalHall road={road} locale={locale} />
@@ -133,13 +143,13 @@ function RoyalHall({ road, locale }: { road: PathRoad; locale: RoadLocale }) {
   );
 }
 
-function RoadGateCard({ stop, index, locale, onOpen }: { stop: RoadStop; index: number; locale: RoadLocale; onOpen: () => void }) {
+function RoadGateCard({ stop, index, locale, onOpen, onPreview }: { stop: RoadStop; index: number; locale: RoadLocale; onOpen: () => void; onPreview: () => void }) {
   const label = locale === 'en' ? `Gate ${index + 1}: ${stop.title.en}` : `ด่านที่ ${index + 1}: ${stop.title.th}`;
   const seal = stop.sealKind ?? (stop.state === 'done' && stop.marked ? 'pass' : 'saved');
   return (
     <li className={`road-gate road-${stop.state}${stop.special ? ' road-special' : ''}${seal === 'paused' ? ' road-paused' : ''}`}
       data-road={stop.special ? 'stop-special' : 'stop'} data-state={stop.state} data-slug={stop.slug} data-seal={seal}>
-      <button type="button" className="road-gate-open" onClick={onOpen} aria-label={`${label} — ${say('open', locale)}`}>
+      <button type="button" className="road-gate-open" onFocus={onPreview} onMouseEnter={onPreview} onClick={onOpen} aria-label={`${label} — ${say('open', locale)}`}>
         <span className="road-gate-lantern" aria-hidden="true" />
         <span className="road-gate-name">{stop.title[locale]}</span>
         <span className="road-gate-set">{locale === 'en' ? `SET ${stop.set}` : `ชุดที่ ${stop.set}`}</span>

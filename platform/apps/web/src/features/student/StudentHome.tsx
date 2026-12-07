@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { HKICO_PAPERS_COURSE } from '@algorithmics/posn/catalog';
 import { Link as MapLink, useSearchParams } from 'react-router';
 import { LearnerLink as Link } from './LearnerLink';
 import { LessonPath } from './chart/IslandChart';
@@ -84,6 +85,9 @@ function CourseMapView() {
         </MapLink>
         <span className="course-selected-title">{course.title[auth.locale] || course.title.en}</span>
       </nav>
+      {course.slug === HKICO_PAPERS_COURSE && <MapLink className="road-entry" to={`/learn/hkico-road${classId ? `?${new URLSearchParams({ class: classId })}` : ''}`}>
+        {auth.locale === 'en' ? "Open the Scholar's Road" : 'เปิดเส้นทางสอบหลวง'}
+      </MapLink>}
       {desert && <HkicoExpedition key={course.id} modules={modules} lessons={source} classId={classId} courseId={course.id} courseSlug={course.slug} unit={activeModule || ''} kind={courseId => playerKind(map, courseId)} learner={auth.session?.user.id ?? ''} locale={auth.locale} friend={friend} t={t}/>}
       {!desert && !activeModule && <ModuleSea key={course.id} modules={modules} lessons={source} classId={classId} courseId={course.id} learner={auth.session?.user.id ?? ''} locale={auth.locale} friend={friend} t={t} kind={courseId => playerKind(map, courseId)}/>}
       {unitView && <section className="course-map-unit" aria-labelledby="unit-heading">

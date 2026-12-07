@@ -53,7 +53,7 @@ export interface RoadStage {
   readonly ready: boolean;
   focusGate(index: number): void;
   setPaused(paused: boolean): void;
-  playCutscene(done?: () => void): void;
+  playCutscene(done?: () => void): () => void;
   dispose(): void;
 }
 
@@ -92,10 +92,19 @@ export function mountRoadStage(host: HTMLElement, options: RoadStageOptions): Ro
   const draw = () => renderer.render(scene, camera);
   /** A gate's own size decides how far the camera stands, so a tall hall and a wide qilin both frame whole. */
   const radii: number[] = [];
-  /** Gates nearer the camera than the focused one would sit in front of it (d1 hid d2 at full size); hide them. */
+  /** Keep depth in the live map without making neighboring roofs compete with the focused gate. */
   const gateModels: THREE.Object3D[] = [];
+  const gateMaterials: [THREE.Material, number, boolean, boolean][][] = [];
   const placeCamera = () => {
-    gateModels.forEach((model, index) => { model.visible = options.isolateFocus ? index === focus : index >= focus; });
+    gateModels.forEach((model, index) => {
+      model.visible = !options.isolateFocus || index === focus;
+      for (const [material, opacity, transparent, depthWrite] of gateMaterials[index] ?? []) {
+        const faded = !options.isolateFocus && index !== focus;
+        material.opacity = opacity * (faded ? (index > focus ? 0.22 : 0.12) : 1);
+        material.transparent = faded || transparent;
+        material.depthWrite = !faded && depthWrite;
+      }
+    });
     const index = Math.min(focus, Math.max(0, placements.length - 1));
     const spot = placements[index] ?? placements[0];
     if (!spot) return;
@@ -125,6 +134,12 @@ export function mountRoadStage(host: HTMLElement, options: RoadStageOptions): Ro
         scene.add(model);
         loaded.push(model);
         gateModels[index] = model;
+        const materials = new Set<THREE.Material>();
+        model.traverse(node => {
+          const mesh = node as THREE.Mesh;
+          if (mesh.isMesh) for (const material of [mesh.material].flat()) materials.add(material);
+        });
+        gateMaterials[index] = [...materials].map(m => [m, m.opacity, m.transparent, m.depthWrite]);
       }));
       if (disposed) return;
       ready = true;
@@ -163,17 +178,24 @@ export function mountRoadStage(host: HTMLElement, options: RoadStageOptions): Ro
     focusGate(index) { focus = Math.max(0, Math.min(index, Math.max(0, placements.length - 1))); if (ready) { placeCamera(); loop?.wake(); } },
     setPaused(value) { paused = value; },
     playCutscene(done) {
-      if (!loop) { done?.(); return; }
+      if (!loop || disposed) { done?.(); return () => {}; }
+      let playing = true;
       const started = performance.now();
       loop.animate(() => {
-        if (disposed) return false;
+        if (disposed || !playing) return false;
         const ms = performance.now() - started;
         const t = cutsceneProgress(ms);
         camera.position.set(0, 2.6 + Math.sin(t * Math.PI) * 0.5, 9.4 - t * 3.2);
         camera.lookAt(look);
-        if (ms >= CUTSCENE_TOTAL_MS) { placeCamera(); done?.(); return false; }
+        if (ms >= CUTSCENE_TOTAL_MS) { playing = false; placeCamera(); done?.(); return false; }
         return true;
       });
+      return () => {
+        if (!playing || disposed) return;
+        playing = false;
+        placeCamera();
+        loop?.wake();
+      };
     },
     dispose() {
       if (disposed) return;

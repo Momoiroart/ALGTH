@@ -6,17 +6,18 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const prefs = vi.hoisted(() => ({ lite: false, reducedMotion: false }));
 vi.mock('../../../lib/devicePrefs', () => ({ useDevicePrefs: () => prefs }));
-const stage = vi.hoisted(() => ({ mounted: 0, disposed: 0, handles: [] as unknown[] }));
+const stage = vi.hoisted(() => ({ mounted: 0, disposed: 0, handles: [] as unknown[], stop: vi.fn(), play: vi.fn() }));
 vi.mock('./roadStage', () => ({
   mountRoadStage: (_host: HTMLElement, options: { onReady?: () => void }) => {
     stage.mounted++;
     options.onReady?.();
-    const handle = { ready: true, focusGate: () => {}, setPaused: () => {}, playCutscene: () => {}, dispose: () => { stage.disposed++; } };
+    const handle = { ready: true, focusGate: () => {}, setPaused: () => {}, playCutscene: () => { stage.play(); return stage.stop; }, dispose: () => { stage.disposed++; } };
     stage.handles.push(handle);
     return handle;
   },
 }));
 import { ScholarsRoadStage } from './ScholarsRoadStage';
+import { ScholarsRoad } from './ScholarsRoad';
 
 let host: HTMLDivElement;
 let root: Root | undefined;
@@ -33,6 +34,21 @@ beforeEach(() => { host = document.createElement('div'); document.body.append(ho
 afterEach(() => { act(() => root?.unmount()); host.remove(); root = undefined; });
 
 describe('ScholarsRoadStage', () => {
+  it('stops the intro when the learner clicks Skip without removing the map', async () => {
+    localStorage.clear();
+    await act(async () => {
+      root = createRoot(host);
+      root.render(createElement(ScholarsRoad, { showStage: true, learnerId: 'skip-fixture', locale: 'en',
+        papers: [{ slug: 'hkico-scratch-set4-final', set: 4, marked: true }] }));
+    });
+    expect(stage.play).toHaveBeenCalledTimes(1);
+    const button = host.querySelector<HTMLButtonElement>('.road-tour-skip');
+    expect(button?.textContent).toBe('Skip');
+    act(() => button?.click());
+    expect(stage.stop).toHaveBeenCalledTimes(1);
+    expect(host.querySelector('.road-tour')).toBeNull();
+    expect(stage.disposed).toBe(0);
+  });
   it('mounts the 3D scene on the map page when the device allows it', async () => {
     mount();
     await act(async () => { await Promise.resolve(); });

@@ -22,13 +22,21 @@ export interface ScholarsRoadStageProps {
   onStage?: (stage: RoadStageHandle | null) => void;
   /** Harness stills only: keep the drawing buffer so the canvas can be captured. Never set on the learner route. */
   capture?: boolean;
+  focus?: number;
+  intro?: boolean;
 }
 
-export function ScholarsRoadStage({ gates, locale = 'th', title, onReady, onStage, capture = false }: ScholarsRoadStageProps) {
+export function ScholarsRoadStage({ gates, locale = 'th', title, onReady, onStage, capture = false, focus = 0, intro = false }: ScholarsRoadStageProps) {
   const prefs = useDevicePrefs();
   const host = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
+  const [runtime, setRuntime] = useState<RoadStage | null>(null);
   const still = prefs.lite || prefs.reducedMotion || failed;
+  useEffect(() => { if (!still) runtime?.focusGate(focus); }, [runtime, focus, still]);
+  useEffect(() => {
+    if (!runtime || !intro || still) return;
+    return runtime.playCutscene();
+  }, [runtime, intro, still]);
   // The still path has no 3D handle: tell the caller explicitly (the harness used to read "booting" forever).
   useEffect(() => { if (still) onStage?.(null); }, [still, onStage]);
   useEffect(() => {
@@ -42,7 +50,7 @@ export function ScholarsRoadStage({ gates, locale = 'th', title, onReady, onStag
         reducedMotion: prefs.reducedMotion,
         preserveDrawingBuffer: capture,
         isolateFocus: capture,
-        onReady,
+        onReady: () => queueMicrotask(() => { if (!cancelled) { setRuntime(stage); onReady?.(); } }),
         onLost: () => { if (!cancelled) setFailed(true); },
       });
       onStage?.(stage);
@@ -52,8 +60,8 @@ export function ScholarsRoadStage({ gates, locale = 'th', title, onReady, onStag
   }, [gates, still, prefs.reducedMotion, onReady, onStage, capture]);
   return (
     <div className="scholars-road-stage" data-mode={still ? 'still' : '3d'} data-testid="scholars-road-stage">
-      {still ? <Stage25D particles="lanterns" locale={locale} title={title} className="scholars-road-stage-still"
-        layers={gates[0] ? [{ src: stillUrl(gates[0]), depth: 0 }] : []} /> : <div ref={host} className="scholars-road-stage-canvas" />}
+      {still ? <Stage25D locale={locale} title={title} className="scholars-road-stage-still"
+        layers={gates[focus] ? [{ src: stillUrl(gates[focus]), depth: 0 }] : []} /> : <div ref={host} className="scholars-road-stage-canvas" />}
     </div>
   );
 }
