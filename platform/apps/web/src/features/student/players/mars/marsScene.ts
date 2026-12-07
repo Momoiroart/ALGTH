@@ -3,6 +3,7 @@
 // dust. The Rover plays a run step by step. Draws on demand (stage3d render loop) and stops when the page is hidden.
 // Lite / reduced motion / no WebGL never load this file: MarsStage shows the 2D board instead.
 import * as THREE from 'three';
+import { instantiateMarsProp, loadMarsProp } from './marsProps';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createRenderLoop, type RenderLoop } from '@algorithmics/stage3d';
@@ -85,8 +86,13 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
   const edgeOn = track(new THREE.MeshStandardMaterial({ color: '#e8fbff', emissive: '#9fe3f7', emissiveIntensity: 1.6, roughness: .3 }));
   const tileBase = track(new THREE.BoxGeometry(.98, .16, .98)), tileFace = track(new THREE.BoxGeometry(.9, .04, .9)), tileRing = track(new THREE.BoxGeometry(.96, .02, .96));
   const board = new THREE.Group(); scene.add(board);
-  const tiles = new Map<string, { top: THREE.Mesh; ring: THREE.Mesh }>();
-  const docks: { group: THREE.Group; ring: THREE.Mesh; slot: THREE.Mesh; cell: Cell }[] = [];
+  type Surface = THREE.Mesh['material'];
+  const tiles = new Map<string, { top: THREE.Mesh; ring: THREE.Mesh; topIdle: Surface; ringIdle: Surface }>();
+  const docks: { group: THREE.Group; ring: THREE.Mesh; ringIdle: Surface; slot: THREE.MeshStandardMaterial; colorIdle: THREE.Color; emissiveIdle: THREE.Color; cell: Cell }[] = [];
+  function addDock(group: THREE.Group, ring: THREE.Mesh, slot: THREE.MeshStandardMaterial, cell: Cell) {
+    board.add(group);
+    docks.push({ group, ring, ringIdle: ring.material, slot, colorIdle: slot.color.clone(), emissiveIdle: slot.emissive.clone(), cell });
+  }
   const battery = new THREE.Group();
   battery.add(new THREE.Mesh(track(new THREE.CylinderGeometry(.1, .1, .3, 16)), track(new THREE.MeshStandardMaterial({ color: '#c9e7f0', emissive: '#7fd6ef', emissiveIntensity: 1.1, roughness: .3 }))));
   scene.add(battery);
@@ -102,24 +108,44 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
   let dome: THREE.Object3D | null = null;
   let map: RoverMap | null = null;
   let disposed = false;
+  let tileModel: THREE.Object3D | null = null, dockModel: THREE.Object3D | null = null;
+  let startedMap: RoverMap | null = null;
+  const boardOwned: { dispose(): void }[] = [];
+  const boardOwn = <T extends { dispose(): void }>(value: T) => { boardOwned.push(value); return value; };
 
-  function clearBoard() { board.clear(); tiles.clear(); docks.length = 0; }
+  function clearBoard() {
+    board.clear(); tiles.clear(); docks.length = 0;
+    for (const item of boardOwned.splice(0)) item.dispose();
+  }
   function setMap(next: RoverMap) {
+    if (map !== next) startedMap = null;
     map = next; clearBoard();
     for (const cell of next.tiles) {
       const g = new THREE.Group(); g.position.copy(at(cell));
+      const model = tileModel && instantiateMarsProp('tile', tileModel);
+      if (model) {
+        g.add(model.root); board.add(g);
+        tiles.set(cell.join(','), { top: model.top, ring: model.ring, topIdle: model.top.material, ringIdle: model.ring.material });
+        continue;
+      }
       const base = new THREE.Mesh(tileBase, tileSide); base.position.y = .05; base.castShadow = base.receiveShadow = true;
       const top = new THREE.Mesh(tileFace, tileTop); top.position.y = .15; top.receiveShadow = true;
       const ring = new THREE.Mesh(tileRing, edgeOff); ring.position.y = .135;
-      g.add(base, ring, top); board.add(g); tiles.set(cell.join(','), { top, ring });
+      g.add(base, ring, top); board.add(g); tiles.set(cell.join(','), { top, ring, topIdle: tileTop, ringIdle: edgeOff });
     }
     for (const cell of next.docks) {
       const group = new THREE.Group(); group.position.copy(at(cell));
-      const pad = new THREE.Mesh(track(new THREE.CylinderGeometry(.48, .54, .2, 24)), track(paint('#e7dccb', { metalness: .25, roughness: .5 }))); pad.position.y = .1; pad.castShadow = pad.receiveShadow = true;
-      const ring = new THREE.Mesh(track(new THREE.TorusGeometry(.44, .035, 10, 40)), edgeOff); ring.rotation.x = -Math.PI / 2; ring.position.y = .21;
-      const post = new THREE.Mesh(track(new THREE.BoxGeometry(.26, .5, .2)), track(paint('#efe3cf', { metalness: .2 }))); post.position.set(0, .42, -.28); post.castShadow = true;
-      const slot = new THREE.Mesh(track(new THREE.BoxGeometry(.16, .24, .05)), track(new THREE.MeshStandardMaterial({ color: '#35202a', emissive: '#000000', emissiveIntensity: 1.5 }))); slot.position.set(0, .46, -.17);
-      group.add(pad, ring, post, slot); board.add(group); docks.push({ group, ring, slot, cell });
+      const model = dockModel && instantiateMarsProp('dock', dockModel);
+      if (model) {
+        group.add(model.root); addDock(group, model.ring, boardOwn(model.slotMaterial), cell);
+        continue;
+      }
+      const pad = new THREE.Mesh(boardOwn(new THREE.CylinderGeometry(.48, .54, .2, 24)), boardOwn(paint('#e7dccb', { metalness: .25, roughness: .5 }))); pad.position.y = .1; pad.castShadow = pad.receiveShadow = true;
+      const ring = new THREE.Mesh(boardOwn(new THREE.TorusGeometry(.44, .035, 10, 40)), edgeOff); ring.rotation.x = -Math.PI / 2; ring.position.y = .21;
+      const post = new THREE.Mesh(boardOwn(new THREE.BoxGeometry(.26, .5, .2)), boardOwn(paint('#efe3cf', { metalness: .2 }))); post.position.set(0, .42, -.28); post.castShadow = true;
+      const slotMaterial = boardOwn(new THREE.MeshStandardMaterial({ color: '#35202a', emissive: '#000000', emissiveIntensity: 1.5 }));
+      const slot = new THREE.Mesh(boardOwn(new THREE.BoxGeometry(.16, .24, .05)), slotMaterial); slot.position.set(0, .46, -.17);
+      group.add(pad, ring, post, slot); addDock(group, ring, slotMaterial, cell);
     }
     // Rocks around the play area, kept off every tile and dock.
     rocks.clear();
@@ -143,15 +169,15 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
   function holdBattery() { battery.visible = true; battery.scale.setScalar(.7); battery.position.copy(rover.position).add(new THREE.Vector3(0, .68, 0)); }
   function reset() {
     if (!map) return;
-    for (const { top, ring } of tiles.values()) { top.material = tileTop; ring.material = edgeOff; }
-    for (const dock of docks) { dock.ring.material = edgeOff; (dock.slot.material as THREE.MeshStandardMaterial).color.set('#35202a'); (dock.slot.material as THREE.MeshStandardMaterial).emissive.set('#000000'); }
+    for (const { top, ring, topIdle, ringIdle } of tiles.values()) { top.material = topIdle; ring.material = ringIdle; }
+    for (const dock of docks) { dock.ring.material = dock.ringIdle; dock.slot.color.copy(dock.colorIdle); dock.slot.emissive.copy(dock.emissiveIdle); }
     beam.visible = false; dockLight.intensity = 0; domeGlow.intensity = 0;
     place(map.start, map.facing); holdBattery(); light(map.start); request();
   }
   function light(cell: Cell) { const t = tiles.get(cell.join(',')); if (t) { t.top.material = tileLit; t.ring.material = edgeOn; } }
   function celebrate(cell: Cell) {
     const dock = docks.find(d => d.cell[0] === cell[0] && d.cell[1] === cell[1]); if (!dock) return;
-    dock.ring.material = edgeOn; const m = dock.slot.material as THREE.MeshStandardMaterial; m.color.set('#e8fbff'); m.emissive.set('#9fe3f7');
+    dock.ring.material = edgeOn; dock.slot.color.set('#e8fbff'); dock.slot.emissive.set('#9fe3f7');
     battery.scale.setScalar(1); battery.position.copy(dock.group.position).setY(.38);
     beam.position.copy(dock.group.position).setY(1); beam.visible = true;
     dockLight.position.copy(dock.group.position).setY(.9); dockLight.intensity = 5; domeGlow.intensity = 6;
@@ -173,6 +199,7 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
   });
   async function play(steps: readonly RoverStep[], passed: boolean) {
     if (!map) return;
+    startedMap = map;
     reset();
     for (const step of steps.slice(1)) {
       if (disposed) return;
@@ -240,6 +267,26 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
       if (!response.ok) throw new Error(String(response.status));
       return (await loader.parseAsync(await response.arrayBuffer(), new URL('.', new URL(url, document.baseURI)).href)).scene;
     };
+    // Optional props are independent of the stage's required models. Late arrivals wait for the next mission if a run started.
+    const loadProp = (file: string) => load(`${import.meta.env.BASE_URL}mars-m1/${file}`);
+    for (const kind of ['tile', 'dock'] as const) {
+      void loadMarsProp(kind, loadProp).then(model => {
+        if (!model) return;
+        const resources = new Set<THREE.BufferGeometry | THREE.Material | THREE.Texture>();
+        model.traverse(node => {
+          if (!(node instanceof THREE.Mesh)) return;
+          resources.add(node.geometry);
+          for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
+            resources.add(material);
+            for (const value of Object.values(material)) if (value instanceof THREE.Texture) resources.add(value);
+          }
+        });
+        if (disposed) { for (const resource of resources) resource.dispose(); return; }
+        for (const resource of resources) track(resource);
+        if (kind === 'tile') tileModel = model; else dockModel = model;
+        if (map && startedMap !== map) setMap(map);
+      });
+    }
     try {
       const [roverModel, domeModel] = await Promise.all([load(MODEL('mars-rover')), load(MODEL('mars-dome'))]);
       scene.remove(rover); rover = fit(roverModel, 1.3); scene.add(rover);
@@ -269,6 +316,7 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
     dispose() {
       disposed = true; abort.abort(); loop.dispose();
       tween?.done(); tween = null;
+      clearBoard();
       scene.traverse(node => { if (node instanceof THREE.Mesh && !disposables.includes(node.geometry)) node.geometry.dispose(); });
       for (const thing of disposables) thing.dispose();
       renderer.dispose();
