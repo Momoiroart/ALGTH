@@ -592,6 +592,7 @@ update public.class_members set joined_at = '2000-01-01T00:00:00Z' where class_i
       const nav = page.locator('.admin-v2-navigation');
       const [lastBox, navBox] = await Promise.all([lastAction.boundingBox(), nav.boundingBox()]);
       expect(lastBox!.y + lastBox!.height).toBeLessThanOrEqual(navBox!.y);
+      await evidence('families-band-375', page.locator('.admin-families .school-today-band').first());
       await evidence('families-last-action', lastAction);
       const desktopSize = info.project.use.viewport;
       if (desktopSize) await page.setViewportSize(desktopSize);
@@ -652,6 +653,10 @@ update public.class_members set joined_at = '2000-01-01T00:00:00Z' where class_i
       await expect(row.locator('.kit-cp-parent-text .kit-cp-pill')).toHaveText(locale === 'en' ? 'Linked' : 'เชื่อมแล้ว');
       await closeAddPanel();
       await evidence('linked-reloaded', row);
+      await page.setViewportSize({ width: 375, height: 812 });
+      await evidence('linked-reloaded-375', row);
+      const restoredSize = info.project.use.viewport;
+      if (restoredSize) await page.setViewportSize(restoredSize);
       await signOut(page);
       await signIn(page, locale, email, true, password);
       await expect(page).toHaveURL(/\/family$/);
