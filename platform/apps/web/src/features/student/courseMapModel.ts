@@ -1,7 +1,7 @@
 // Pure course-map logic (no React, no network) so it can be unit tested.
 import { CONTENT_VERSION as luauVersion, lessonSlugs as luauSlugs } from '@algorithmics/luau/catalog';
 import { POSN_CONTENT_VERSION as posnVersion, lessonSlugs as posnSlugs, HKICO_PAPERS_COURSE, HKICO_PAPERS_VERSION, hkicoPaperSlugs, paperFor, SUPPLIED_SCRATCH_COURSE, SUPPLIED_SCRATCH_VERSION, suppliedScratchSlugs } from '@algorithmics/posn/catalog';
-import { MARS_VERSION, marsLessons } from './players/scratch/lessons';
+import { MARS_M1_VERSION, marsLessons } from '@algorithmics/posn/mars';
 
 type Text = Record<string, string>;
 export type LessonState = 'mastered' | 'completed' | 'current' | 'ready' | 'locked';
@@ -81,8 +81,8 @@ const shipped: Record<string, { version: string; slugs: ReadonlySet<string> }> =
   [SUPPLIED_SCRATCH_COURSE]: { version: SUPPLIED_SCRATCH_VERSION, slugs: suppliedScratchSlugs },
   // The nine HKICO paper sets (Director 11:33 / 13:56): their own course and version, delivered by the restricted path.
   [HKICO_PAPERS_COURSE]: { version: HKICO_PAPERS_VERSION, slugs: hkicoPaperSlugs },
-  // Mars M1 (Engineer2 pack, Director 11:33): the scratch player ships both lessons; open to the org without a class.
-  mars: { version: MARS_VERSION, slugs: new Set(Object.keys(marsLessons)) },
+  // Mars Academy M1 (Owner #11811 "ก": the game lessons replace the e8bffe4a pack; v2): open to the org without a class.
+  mars: { version: MARS_M1_VERSION, slugs: new Set(Object.keys(marsLessons)) },
 };
 export const isPlayable = (row: Pick<MapRow, 'course_slug' | 'slug' | 'content_version'>) => {
   if (row.course_slug === 'coding-knight') {

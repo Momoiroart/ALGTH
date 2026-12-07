@@ -1,7 +1,7 @@
 begin;
 create extension if not exists pgtap with schema extensions;
 set local search_path=public,extensions,pg_catalog;
-select plan(117);
+select plan(118);
 
 -- Ops-first migration, C1 (contract K1-K8) and K16's DB part (docs/MIGRATION_PLAN.md section 6, K2 per the
 -- Owner-approved D4 default; docs/MIGRATION_CORE_DESIGN.md r2 sections 2.1, 4 and 6). Written from the contract,
@@ -195,8 +195,10 @@ reset role;
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000951',true);
 set local role authenticated;
 select ok(public.can_view_class('c0000000-0000-4000-8000-000000000902'),'the pupil is a member of the algonova class');
-select is(public.get_my_course_map(),'[]'::jsonb,'an algonova-only pupil gets an empty course map');
-select is((select count(*) from public.lessons)+(select count(*) from public.class_courses)+(select count(*) from public.class_lesson_access),0::bigint,
+-- Director 13:19 (Mars): an Algonova-only pupil also opens the org-open Mars lesson; everything from classes stays empty.
+select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->'class_id'<>'null'::jsonb or x->>'course_slug'<>'mars'),0::bigint,'an algonova-only pupil gets no class lessons in the course map');
+select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'course_slug'='mars' and x->'class_id'='null'::jsonb),1::bigint,'an algonova-only pupil lists the org-open Mars M1L1');
+select is((select count(*) from public.lessons where open_to_org_version is null)+(select count(*) from public.class_courses)+(select count(*) from public.class_lesson_access),0::bigint,
  'an algonova-only pupil sees no lessons, class courses or lesson access');
 select ok(not public.can_view_lesson('f1000000-0000-4000-8000-000000000001') and not public.can_view_course('d1000000-0000-4000-8000-000000000001'),
  'can_view_lesson and can_view_course deny');

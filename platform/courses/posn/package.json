@@ -8,7 +8,10 @@
     "./catalog": "./src/catalog.ts",
     "./loading": "./src/loading.ts",
     "./expedition": "./src/expedition.ts",
-    "./pong": "./src/pysteps/games/logbookFirst.ts"
+    "./pong": "./src/pysteps/games/logbookFirst.ts",
+    "./rover": "./src/blocks/rover.ts",
+    "./mars": "./src/mars/m1l1.ts",
+    "./mars-workspace": "./src/mars/RoverWorkspace.tsx"
   },
   "dependencies": {
     "@algorithmics/course-sdk": "workspace:*",

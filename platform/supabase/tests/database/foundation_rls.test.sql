@@ -24,11 +24,13 @@ select is((select count(*) from public.orgs),1::bigint,'student only own organiz
 select is((select count(*) from public.profiles),1::bigint,'student only own profile');
 select is((select count(*) from public.user_roles),1::bigint,'student only own role');
 select is((select count(*) from public.student_profiles),1::bigint,'student only own student details');
-select is((select count(*) from public.courses),2::bigint,'student sees both assigned course families');
+-- Mars Academy M1 (Owner #11811; open access Director 13:05) opens its lesson to every same-org student; the class-assigned counts leave it out.
+select is((select count(*) from public.courses c where not exists(select 1 from public.lessons l where l.course_id=c.id and l.open_to_org_version is not null)),2::bigint,'student sees both assigned course families');
 select is((select count(*) from public.course_versions),2::bigint,'student sees own course versions');
 -- Class A's two courses: 2 foundations modules (10_core) + 5 Luau + 1 Robotics v2 (RB1, all 12 lessons locked).
-select is((select count(*) from public.modules),8::bigint,'student sees assigned modules');
-select is((select count(*) from public.lessons),2::bigint,'student only open lessons, excludes locked hidden future and foreign');
+select is((select count(*) from public.modules m where not exists(select 1 from public.lessons l where l.module_id=m.id and l.open_to_org_version is not null)),8::bigint,'student sees assigned modules');
+select is((select count(*) from public.lessons where open_to_org_version is null),2::bigint,'student only open lessons, excludes locked hidden future and foreign');
+select is((select count(*) from public.lessons where open_to_org_version is not null),1::bigint,'student also sees the org-open Mars M1L1');
 select is((select count(*) from public.lessons where id='f1000000-0000-4000-8000-000000000002'),0::bigint,'locked lesson direct UUID query denied');
 select is((select count(*) from public.classes),1::bigint,'student only enrolled class');
 select is((select count(*) from public.class_courses),2::bigint,'student class may have two courses');

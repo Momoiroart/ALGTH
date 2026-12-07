@@ -1,0 +1,347 @@
+// Mars M1 stage scene (CP2 pilot, design note CP0 §1): the A Basecamp look (#10986) in the lesson. Path tiles, the
+// charging dock(s), the Lobby's Tripo Rover and dome (course-wallpaper/*.glb, read only, shared cache), mesas, rocks and
+// dust. The Rover plays a run step by step. Draws on demand (stage3d render loop) and stops when the page is hidden.
+// Lite / reduced motion / no WebGL never load this file: MarsStage shows the 2D board instead.
+import * as THREE from 'three';
+import { instantiateMarsProp, loadMarsProp, tileLighting } from './marsProps';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { createRenderLoop, type RenderLoop } from '@algorithmics/stage3d';
+import type { Cell, Facing, RoverMap, RoverStep } from '@algorithmics/posn/rover';
+/** The Lobby's approved Tripo models (course-wallpaper/provenance.json), loaded from the same public files (shared cache). */
+const MODEL = (name: string) => `${import.meta.env.BASE_URL}course-wallpaper/${name}.glb`;
+
+export const TILE = 1.05;
+const YAW: Record<Facing, number> = { e: Math.PI / 2, n: Math.PI, w: -Math.PI / 2, s: 0 };
+const at = ([x, y]: Cell) => new THREE.Vector3(x * TILE, 0, -y * TILE);
+const paint = (colour: string, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) => new THREE.MeshStandardMaterial({ color: colour, roughness: .9, ...extra });
+
+export interface MarsSceneView {
+  /** Lays out a mission: its tiles and docks, the Rover on the start tile. */
+  setMap(map: RoverMap): void;
+  /** Plays a run's steps (forward, turns, drop, bump); resolves when the Rover has finished. Calm: jumps to the end. */
+  play(steps: readonly RoverStep[], passed: boolean): Promise<void>;
+  /** Puts the Rover back on the start (Reset, a new mission). */
+  reset(): void;
+  /** Where a world point is on the canvas (px), for the HTML tags; null when behind the camera. */
+  project(what: 'rover' | 'dock' | 'corner'): { x: number; y: number } | null;
+  /** Export-only: hide moving pieces and project each tile into the still. */
+  stillPoints(): { cell: Cell; x: number; y: number }[];
+  resize(): void;
+  dispose(): void;
+}
+
+export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean; onReady: () => void; onFrame: () => void; onLost: () => void }): MarsSceneView {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  const scene = new THREE.Scene();
+  scene.fog = new THREE.Fog(0xe39a6e, 13, 34);
+  const camera = new THREE.PerspectiveCamera(34, 1, .1, 120);
+  const disposables: { dispose(): void }[] = [];
+  const track = <T extends { dispose(): void }>(thing: T) => { disposables.push(thing); return thing; };
+
+  // Sky: rust zenith to butterscotch horizon, a pale sun glow (A Basecamp palette).
+  const skyMat = track(new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
+    uniforms: { z: { value: new THREE.Color('#6a2f2c') }, b: { value: new THREE.Color('#b4553a') }, h: { value: new THREE.Color('#f0a76a') }, s: { value: new THREE.Color('#ffe2b8') } },
+    vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+    fragmentShader: 'uniform vec3 z,b,h,s; varying vec3 d; void main(){ float y=clamp(d.y,0.,1.); vec3 c=mix(h,b,smoothstep(.02,.22,y)); c=mix(c,z,smoothstep(.22,.75,y)); float g=pow(max(dot(normalize(d),normalize(vec3(-.7,.12,-1.))),0.),18.); c+=s*g*.55; gl_FragColor=vec4(c,1.); }' }));
+  scene.add(new THREE.Mesh(track(new THREE.SphereGeometry(60, 32, 16)), skyMat));
+  const sun = new THREE.DirectionalLight(0xffd8b0, 3.1); sun.position.set(-8, 7, 3); sun.castShadow = true;
+  sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: .5, far: 40 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
+  const rim = new THREE.DirectionalLight(0xc9e7f0, .55); rim.position.set(6, 4, -8);
+  scene.add(sun, rim, new THREE.HemisphereLight(0xffc8a6, 0x6b3226, .85));
+
+  // Ground with soft colour variation and a far rise.
+  const groundGeo = track(new THREE.PlaneGeometry(70, 70, 120, 120)); groundGeo.rotateX(-Math.PI / 2);
+  const gp = groundGeo.attributes.position!, colours: number[] = [];
+  const cA = new THREE.Color('#b8603f'), cB = new THREE.Color('#c9744c'), cC = new THREE.Color('#9d4a30');
+  for (let i = 0; i < gp.count; i++) {
+    const x = gp.getX(i), z = gp.getZ(i);
+    const n = Math.sin(x * .55) * Math.cos(z * .45) + Math.sin(x * 1.7 + z * 1.3) * .35, far = Math.max(0, -z - 6);
+    gp.setY(i, n * .04 + far * far * .004 - .02);
+    const c = cA.clone().lerp(cB, (n + 1.3) / 2.6 * .7).lerp(cC, Math.max(0, Math.sin(x * .3 + z * .9)) * .25);
+    colours.push(c.r, c.g, c.b);
+  }
+  groundGeo.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3)); groundGeo.computeVertexNormals();
+  const ground = new THREE.Mesh(groundGeo, track(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }))); ground.receiveShadow = true; scene.add(ground);
+  const mesaMats = [paint('#a84f35'), paint('#8a3a2b'), paint('#c0633f')].map(track);
+  for (const [x, z, r, h, m] of [[-10, -13, 3.2, 2.4, 0], [-4, -15, 4.2, 3.2, 1], [3, -14, 2.6, 2.0, 2], [9, -12, 3.6, 2.8, 1], [15, -9, 2.6, 2.2, 0], [-15, -8, 2.4, 1.8, 2]] as const) {
+    const mesa = new THREE.Mesh(track(new THREE.CylinderGeometry(r * .82, r, h, 7, 1)), mesaMats[m]);
+    mesa.position.set(x, h / 2 - .2, z); mesa.rotation.y = x; mesa.scale.z = .55; scene.add(mesa);
+  }
+  const rockMat = track(paint('#a9573a', { flatShading: true })), rockDark = track(paint('#7f3a26', { flatShading: true }));
+  const rockGeo = track(new THREE.DodecahedronGeometry(1, 0));
+  const rocks = new THREE.Group(); scene.add(rocks);
+  const dustGeo = track(new THREE.BufferGeometry()); const dust: number[] = [];
+  for (let i = 0; i < 220; i++) dust.push(-6 + Math.random() * 18, .1 + Math.random() * 3.2, -8 + Math.random() * 12);
+  dustGeo.setAttribute('position', new THREE.Float32BufferAttribute(dust, 3));
+  const motes = new THREE.Points(dustGeo, track(new THREE.PointsMaterial({ color: '#ffc7a0', size: .045, transparent: true, opacity: .75, depthWrite: false })));
+  scene.add(motes);
+
+  // Mission pieces: tiles, docks, the cue ring, the battery, the celebration.
+  const tileSide = track(paint('#9a5a3e')), tileTop = track(paint('#e9cfb2', { roughness: .75 })), tileLit = track(paint('#f3dfc4', { emissive: '#ffcf9a', emissiveIntensity: .18 }));
+  const edgeOff = track(new THREE.MeshStandardMaterial({ color: '#c9e7f0', emissive: '#7fc4da', emissiveIntensity: .35, roughness: .4 }));
+  const edgeOn = track(new THREE.MeshStandardMaterial({ color: '#e8fbff', emissive: '#9fe3f7', emissiveIntensity: 1.6, roughness: .3 }));
+  const tileBase = track(new THREE.BoxGeometry(.98, .16, .98)), tileFace = track(new THREE.BoxGeometry(.9, .04, .9)), tileRing = track(new THREE.BoxGeometry(.96, .02, .96));
+  const board = new THREE.Group(); scene.add(board);
+  type Surface = THREE.Mesh['material'];
+  const tiles = new Map<string, ReturnType<typeof tileLighting>>();
+  const docks: { group: THREE.Group; ring: THREE.Mesh; ringIdle: Surface; slot: THREE.MeshStandardMaterial; colorIdle: THREE.Color; emissiveIdle: THREE.Color; cell: Cell }[] = [];
+  function addDock(group: THREE.Group, ring: THREE.Mesh, slot: THREE.MeshStandardMaterial, cell: Cell) {
+    board.add(group);
+    docks.push({ group, ring, ringIdle: ring.material, slot, colorIdle: slot.color.clone(), emissiveIdle: slot.emissive.clone(), cell });
+  }
+  const battery = new THREE.Group();
+  battery.add(new THREE.Mesh(track(new THREE.CylinderGeometry(.1, .1, .3, 16)), track(new THREE.MeshStandardMaterial({ color: '#c9e7f0', emissive: '#7fd6ef', emissiveIntensity: 1.1, roughness: .3 }))));
+  scene.add(battery);
+  const beamGeo = track(new THREE.CylinderGeometry(.36, .5, 1.6, 32, 8, true)); const bp = beamGeo.attributes.position!, ba: number[] = [];
+  for (let i = 0; i < bp.count; i++) { const k = (bp.getY(i) + .8) / 1.6; ba.push(.75, .93, 1, (1 - k) * (1 - k) * .45); }
+  beamGeo.setAttribute('color', new THREE.Float32BufferAttribute(ba, 4));
+  const beam = new THREE.Mesh(beamGeo, track(new THREE.MeshBasicMaterial({ vertexColors: true, transparent: true, side: THREE.DoubleSide, depthWrite: false, blending: THREE.AdditiveBlending })));
+  beam.visible = false; scene.add(beam);
+  const dockLight = new THREE.PointLight(0x9fe3f7, 0, 4, 2); scene.add(dockLight);
+  const domeGlow = new THREE.PointLight(0xffb36a, 0, 6, 2); scene.add(domeGlow);
+
+  // Keep the animated transform when async assets replace the Rover's visuals.
+  const rover = new THREE.Group(); scene.add(rover);
+  let dome: THREE.Object3D | null = null;
+  let map: RoverMap | null = null;
+  let disposed = false;
+  let tileModel: THREE.Object3D | null = null, dockModel: THREE.Object3D | null = null;
+  let startedMap: RoverMap | null = null;
+  const boardOwned: { dispose(): void }[] = [];
+  const boardOwn = <T extends { dispose(): void }>(value: T) => { boardOwned.push(value); return value; };
+
+  function clearBoard() {
+    board.clear(); tiles.clear(); docks.length = 0;
+    for (const item of boardOwned.splice(0)) item.dispose();
+  }
+  function setMap(next: RoverMap) {
+    if (map !== next) startedMap = null;
+    map = next; clearBoard();
+    for (const cell of next.tiles) {
+      const g = new THREE.Group(); g.position.copy(at(cell));
+      const model = tileModel && instantiateMarsProp('tile', tileModel);
+      if (model) {
+        g.add(model.root); board.add(g);
+        tiles.set(cell.join(','), tileLighting(model.surfaces, model.ring));
+        continue;
+      }
+      const base = new THREE.Mesh(tileBase, tileSide); base.position.y = .05; base.castShadow = base.receiveShadow = true;
+      const top = new THREE.Mesh(tileFace, tileTop); top.position.y = .15; top.receiveShadow = true;
+      const ring = new THREE.Mesh(tileRing, edgeOff); ring.position.y = .135;
+      g.add(base, ring, top); board.add(g); tiles.set(cell.join(','), tileLighting([top], ring));
+    }
+    for (const cell of next.docks) {
+      const group = new THREE.Group(); group.position.copy(at(cell));
+      const model = dockModel && instantiateMarsProp('dock', dockModel);
+      if (model) {
+        group.add(model.root); addDock(group, model.ring, boardOwn(model.slotMaterial), cell);
+        continue;
+      }
+      const pad = new THREE.Mesh(boardOwn(new THREE.CylinderGeometry(.48, .54, .2, 24)), boardOwn(paint('#e7dccb', { metalness: .25, roughness: .5 }))); pad.position.y = .1; pad.castShadow = pad.receiveShadow = true;
+      const ring = new THREE.Mesh(boardOwn(new THREE.TorusGeometry(.44, .035, 10, 40)), edgeOff); ring.rotation.x = -Math.PI / 2; ring.position.y = .21;
+      const post = new THREE.Mesh(boardOwn(new THREE.BoxGeometry(.26, .5, .2)), boardOwn(paint('#efe3cf', { metalness: .2 }))); post.position.set(0, .42, -.28); post.castShadow = true;
+      const slotMaterial = boardOwn(new THREE.MeshStandardMaterial({ color: '#35202a', emissive: '#000000', emissiveIntensity: 1.5 }));
+      const slot = new THREE.Mesh(boardOwn(new THREE.BoxGeometry(.16, .24, .05)), slotMaterial); slot.position.set(0, .46, -.17);
+      group.add(pad, ring, post, slot); addDock(group, ring, slotMaterial, cell);
+    }
+    // Rocks around the play area, kept off every tile and dock.
+    rocks.clear();
+    const busy = [...next.tiles, ...next.docks];
+    const xs = busy.map(c => c[0]), ys = busy.map(c => c[1]);
+    const [minX, maxX, minY, maxY] = [Math.min(...xs) - 2, Math.max(...xs) + 3, Math.min(...ys) - 2, Math.max(...ys) + 2];
+    let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 60; i++) {
+      const x = minX + rand() * (maxX - minX), y = minY + rand() * (maxY - minY);
+      if (busy.some(([cx, cy]) => Math.abs(cx - x) < .9 && Math.abs(cy - y) < .9)) continue;
+      const s = i < 10 ? .25 + rand() * .45 : .04 + rand() * .08;
+      const rock = new THREE.Mesh(rockGeo, i % 3 ? rockMat : rockDark);
+      rock.position.copy(at([x, y])).setY(s * .3); rock.scale.set(s, s * .62, s * .9); rock.rotation.set(i, i * 1.7, i * .4);
+      rock.castShadow = i < 10; rock.receiveShadow = true; rocks.add(rock);
+    }
+    if (dome) { const far = next.docks[0]!; dome.position.copy(at([far[0] + 2.6, far[1] + 1.6])); domeGlow.position.copy(dome.position).add(new THREE.Vector3(-.7, 1.2, 1.2)); }
+    frame(); reset();
+  }
+
+  function place(cell: Cell, facing: Facing) { rover.position.copy(at(cell)).setY(.17); rover.rotation.y = YAW[facing]; }
+  function holdBattery() { battery.visible = true; battery.scale.setScalar(.7); battery.position.copy(rover.position).add(new THREE.Vector3(0, .68, 0)); }
+  function reset() {
+    if (!map) return;
+    for (const setLighting of tiles.values()) setLighting();
+    for (const dock of docks) { dock.ring.material = dock.ringIdle; dock.slot.color.copy(dock.colorIdle); dock.slot.emissive.copy(dock.emissiveIdle); }
+    beam.visible = false; dockLight.intensity = 0; domeGlow.intensity = 0;
+    place(map.start, map.facing); holdBattery(); light(map.start); request();
+  }
+  function light(cell: Cell) { tiles.get(cell.join(','))?.({ top: tileLit, ring: edgeOn }); }
+  function celebrate(cell: Cell) {
+    const dock = docks.find(d => d.cell[0] === cell[0] && d.cell[1] === cell[1]); if (!dock) return;
+    dock.ring.material = edgeOn; dock.slot.color.set('#e8fbff'); dock.slot.emissive.set('#9fe3f7');
+    battery.scale.setScalar(1); battery.position.copy(dock.group.position).setY(.38);
+    beam.position.copy(dock.group.position).setY(1); beam.visible = true;
+    dockLight.position.copy(dock.group.position).setY(.9); dockLight.intensity = 5; domeGlow.intensity = 6;
+  }
+
+  // Playback: one tween at a time on the render loop's clock.
+  type Tween = { t: number; dur: number; step: (k: number) => void; done: () => void };
+  let tween: Tween | null = null;
+  const ease = (k: number) => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+  const animate = (dur: number, step: (k: number) => void) => new Promise<void>(resolve => {
+    if (opts.calm) { step(1); request(); resolve(); return; }
+    tween = { t: 0, dur, step, done: resolve };
+    loop.animate(dt => {
+      if (!tween) return false;
+      tween.t += dt; const k = Math.min(1, tween.t / tween.dur); tween.step(k);
+      if (k >= 1) { const done = tween.done; tween = null; done(); return false; }
+      return true;
+    });
+  });
+  async function play(steps: readonly RoverStep[], passed: boolean) {
+    if (!map) return;
+    startedMap = map;
+    reset();
+    for (const step of steps.slice(1)) {
+      if (disposed) return;
+      const from = rover.position.clone(), yaw0 = rover.rotation.y;
+      if (step.did === 'forward') {
+        const to = at(step.at).setY(.17);
+        await animate(.5, k => { rover.position.lerpVectors(from, to, ease(k)); rover.position.y = .17 + Math.sin(k * Math.PI) * .03; battery.position.copy(rover.position).add(new THREE.Vector3(0, .68, 0)); });
+        light(step.at);
+      } else if (step.did === 'left' || step.did === 'right') {
+        let yaw1 = YAW[step.facing]; yaw1 = yaw0 + Math.atan2(Math.sin(yaw1 - yaw0), Math.cos(yaw1 - yaw0));
+        await animate(.35, k => { rover.rotation.y = yaw0 + (yaw1 - yaw0) * ease(k); });
+      } else if (step.did === 'bump') {
+        const dir = new THREE.Vector3(Math.sin(rover.rotation.y), 0, Math.cos(rover.rotation.y)).multiplyScalar(.22);
+        await animate(.45, k => { rover.position.copy(from).addScaledVector(dir, Math.sin(k * Math.PI) * (1 - k * .5)); });
+      } else if (step.did === 'drop') {
+        if (passed) celebrate(step.at);
+        else { battery.position.copy(rover.position).setY(.15); battery.scale.setScalar(.8); }
+        await animate(.6, k => { if (passed) { beam.scale.set(1, .2 + .8 * k, 1); } });
+      }
+    }
+    request();
+  }
+
+  const project = (what: 'rover' | 'dock' | 'corner') => {
+    if (!map) return null;
+    const point = what === 'rover' ? rover.position.clone().setY(1.3) : what === 'dock' ? at(map.docks[0]!).setY(1.0) : at(cornerOf(map)).setY(.2);
+    const p = point.project(camera);
+    if (p.z > 1) return null;
+    return { x: (p.x + 1) / 2 * canvas.clientWidth, y: (1 - p.y) / 2 * canvas.clientHeight };
+  };
+
+  function frame() {
+    if (!map) return;
+    const busy = [...map.tiles, ...map.docks];
+    const xs = busy.map(c => c[0] * TILE), zs = busy.map(c => -c[1] * TILE);
+    const cx = (Math.min(...xs) + Math.max(...xs)) / 2, cz = (Math.min(...zs) + Math.max(...zs)) / 2;
+    const span = Math.max(Math.max(...xs) - Math.min(...xs), Math.max(...zs) - Math.min(...zs)) + 2.2;
+    const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
+    // Low three-quarter view (Director #11954): the horizon, mesas and dust stay above the tiles, and every tile
+    // stays in frame. Phones need more distance and a little more height because the stage is short and wide.
+    const dist = span * (aspect < 1 ? 2.15 : 1.55) + 2;
+    const height = aspect < 1 ? .5 : .36;
+    camera.position.set(cx - dist * .4, dist * height, cz + dist * .9); camera.lookAt(cx + .2, .6, cz - dist * .28);
+  }
+  function resize() { frame(); request(); }
+
+  let clock = 0;
+  const loop: RenderLoop = createRenderLoop({
+    canvas, renderer, deferProbe: true,
+    draw: () => renderer.render(scene, camera),
+    resize: (w, h) => { renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 42 : 34; camera.updateProjectionMatrix(); frame(); },
+    onFrame: () => opts.onFrame(),
+    onLost: () => opts.onLost(),
+  });
+  function request() { loop.wake(); }
+  // Idle life at 30 fps: dust drifts. Calm (reduced motion): no idle wakes, the scene draws only on change.
+  if (!opts.calm) loop.idle(dt => { clock += dt; motes.rotation.y = clock * .01; });
+
+  // Models: the Lobby's Tripo Rover and dome, from the same public files (no copy, browser cache shared).
+  const abort = new AbortController();
+  void (async () => {
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const load = async (url: string) => {
+      const response = await fetch(url, { signal: abort.signal, credentials: 'omit' });
+      if (!response.ok) throw new Error(String(response.status));
+      return (await loader.parseAsync(await response.arrayBuffer(), new URL('.', new URL(url, document.baseURI)).href)).scene;
+    };
+    // Optional props are independent of the stage's required models. Late arrivals wait for the next mission if a run started.
+    const loadProp = (file: string) => load(`${import.meta.env.BASE_URL}mars-m1/${file}`);
+    for (const kind of ['tile', 'dock'] as const) {
+      void loadMarsProp(kind, loadProp).then(model => {
+        if (!model) return;
+        const resources = new Set<THREE.BufferGeometry | THREE.Material | THREE.Texture>();
+        model.traverse(node => {
+          if (!(node instanceof THREE.Mesh)) return;
+          resources.add(node.geometry);
+          for (const material of Array.isArray(node.material) ? node.material : [node.material]) {
+            resources.add(material);
+            for (const value of Object.values(material)) if (value instanceof THREE.Texture) resources.add(value);
+          }
+        });
+        if (disposed) { for (const resource of resources) resource.dispose(); return; }
+        for (const resource of resources) track(resource);
+        if (kind === 'tile') tileModel = model; else dockModel = model;
+        if (map && startedMap !== map) setMap(map);
+      });
+    }
+    try {
+      const [roverModel, domeModel] = await Promise.all([load(MODEL('mars-rover')), load(MODEL('mars-dome'))]);
+      if (disposed) return;
+      rover.add(fit(roverModel, 1.3));
+      // Rover A (Art QA 7 Dec, Tripo 3c277430): separate parts, height 1, front along +Z. The Lobby rover stays the stand-in.
+      void load(`${import.meta.env.BASE_URL}mars-m1/mars-rover-a.gltf`).then(model => {
+        if (disposed) return;
+        rover.clear().add(fit(model, 1.6)); request();
+      }).catch(() => { /* keep the Lobby rover */ });
+      dome = fit(domeModel, 3.4); dome.rotation.y = -.5; scene.add(dome);
+      const laid = map as RoverMap | null;
+      if (laid) { const far = laid.docks[0]!; dome.position.copy(at([far[0] + 2.6, far[1] + 1.6])); }
+      domeGlow.position.copy(dome.position).add(new THREE.Vector3(-.7, 1.2, 1.2));
+      resize(); loop.probe(); opts.onReady();
+    } catch { if (!abort.signal.aborted) opts.onLost(); }
+  })();
+
+  return {
+    setMap, play, reset, project, resize,
+    stillPoints() {
+      if (!map || !dome) return [];
+      rover.visible = false; battery.visible = false;
+      renderer.render(scene, camera);
+      return [...map.tiles, ...map.docks].map(cell => {
+        const point = at(cell).setY(.17).project(camera);
+        return { cell, x: (point.x + 1) * 50, y: (1 - point.y) * 50 };
+      });
+    },
+    dispose() {
+      disposed = true; abort.abort(); loop.dispose();
+      tween?.done(); tween = null;
+      clearBoard();
+      scene.traverse(node => { if (node instanceof THREE.Mesh && !disposables.includes(node.geometry)) node.geometry.dispose(); });
+      for (const thing of disposables) thing.dispose();
+      renderer.dispose();
+    },
+  };
+}
+
+function fit(object: THREE.Object3D, size: number) {
+  object.updateMatrixWorld(true);
+  const box = new THREE.Box3().setFromObject(object), centre = box.getCenter(new THREE.Vector3()), range = box.getSize(new THREE.Vector3());
+  const k = size / Math.max(range.x, range.y, range.z, 1e-6);
+  object.scale.multiplyScalar(k); object.position.sub(new THREE.Vector3(centre.x, box.min.y, centre.z).multiplyScalar(k));
+  object.traverse(node => { if (node instanceof THREE.Mesh) node.castShadow = node.receiveShadow = true; });
+  return new THREE.Group().add(object);
+}
+
+/** The first tile where the path turns (the coach points there); the start when it never turns. */
+export function cornerOf(map: RoverMap): Cell {
+  const path = map.tiles;
+  for (let i = 1; i < path.length - 1; i++) {
+    const [a, b, c] = [path[i - 1]!, path[i]!, path[i + 1]!];
+    if ((b[0] - a[0]) !== (c[0] - b[0]) || (b[1] - a[1]) !== (c[1] - b[1])) return b;
+  }
+  return path.at(-1) ?? map.start;
+}
