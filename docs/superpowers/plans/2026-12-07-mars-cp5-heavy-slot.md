@@ -10,49 +10,37 @@ Base tip when written: `20e545eb` (rebased CP5) plus this note's commit. Do not 
 - `git -C <repo> status --porcelain` empty; `git rev-parse HEAD` = the granted SHA.
 - No Docker, no `supabase db reset`, no pgTAP here (QA owns the DB gates), no push/deploy.
 
-## 1. Environment + build (existing harness, adapted)
+## 1. Environment + build (the harness is committed on this branch)
 Worktree: `C:/ALGTH-Work/active/ALGTH-Visual-Coding/mars-cp5-stack/repo`
 ```
 cd C:/ALGTH-Work/active/ALGTH-Visual-Coding/mars-cp5-stack/repo/platform
 $env:CI='true'; pnpm install --offline --ignore-scripts
 pnpm typecheck
+cd ..
+node platform/scripts/verify/mars-cp5/build-harness.mjs
 ```
-Verify harness copy (already proven on CP2/CP3): copy `evidence/cp2/build-verify.mjs` and `evidence/cp2/slot2-play.mjs`
-from `C:/ALGTH-Work/active/ALGTH-Visual-Coding/mars-m1-verify/` into a fresh
-`C:/ALGTH-Work/active/ALGTH-Visual-Coding/mars-cp5-stack/evidence/cp5/`, then edit only:
-- repo/worktree path → `.../mars-cp5-stack/repo`
-- branch used for the harness build (do NOT rebuild the product branch in place; the harness copies it)
-- slugs: keep `mars-m1l1`, `mars-m1l2`, `mars-m1l3`, add `mars-m1l4`
-- expected asset hashes: `mars-tile.glb` SHA-256 e29a4fa5078a8c02855dfb7631e39becbb412da97c225d0e7435af2ceda82c0e,
-  `mars-dock-v1.gltf` hash 34ae5468… (same files as CP2; CP5 adds no assets)
-```
-node evidence/cp5/build-verify.mjs        # synthetic harness dist; log -> evidence/cp5/build-<sha8>.log
-```
+The builder compiles `platform/scripts/verify/mars-cp5/harness` (real player + stage, stub callbacks) against this
+worktree's own sources and public dir; output `evidence/cp5/harness-dist` (override `MARS_CP5_OUT`).
+`node platform/scripts/verify/mars-cp5/capture.mjs --plan` prints the capture list without launching a browser.
 Re-read CPU/RAM. If Free RAM < 8 GiB now, stop, close everything, return the slot with what completed.
 
-## 2. Capture (Playwright/Edge, loopback server only)
-Modes and viewports (every capture below, both locales TH and EN where a locale is listed):
-- desktop 1440×900, `Full` (motion on)
-- mobile 390×844, `Full`
-- calm/reduced-motion pass for each lesson: desktop 1440×900 TH (Lite-equivalent 2D board) — checks the SVG board, plan dots and beacon dots
-States per lesson:
-- `idle` — start of mission 1
-- `run` — mid-playback shot (`mars-m1l4` mission 1: the touch event fires on the dock beacon)
-- `celebrate` — after the pass (“The base lights up”)
-- `reset` — after Reset (original materials, start tile relit)
+## 2. Capture (Playwright/Edge, loopback only)
+```
+node platform/scripts/verify/mars-cp5/capture.mjs
+```
+It walks 8 passes (desktop 1440x900 + mobile 390x844, TH + EN, Full and calm) x 4 lessons, writes the images and
+`verify-<sha8>.log` into `evidence/cp5`, asserts the checks below and exits 1 on any failure.
 
 File names (one directory, no spaces):
 ```
-cp5-<sha8>-desktop-en-idle.png        cp5-<sha8>-mobile-th-idle.png
-cp5-<sha8>-desktop-en-run.png         cp5-<sha8>-mobile-th-run.png
-cp5-<sha8>-desktop-en-celebrate.png   cp5-<sha8>-mobile-th-celebrate.png
-cp5-<sha8>-desktop-en-reset.png       cp5-<sha8>-mobile-th-reset.png
-cp5-<sha8>-desktop-th-m1l4-signal.png   (signal button pressed: beacons pulse)
-cp5-<sha8>-desktop-th-m1l3-plan.png     (plan card + ghost rings)
-cp5-<sha8>-mobile-th-m1l4-lapbadge.png  (lap badge visible with a repeat program; optional if time)
-cp5-<sha8>-calm-desktop-th-board.png    (Lite/2D board: plan dots + beacon dots)
+cp5-<sha8>-<viewport>-<locale>-<lesson>-idle.png
+cp5-<sha8>-<viewport>-<locale>-<lesson>-celebrate.png
+cp5-<sha8>-<viewport>-<locale>-<lesson>-reset.png
+cp5-<sha8>-<viewport>-<locale>-<lesson>-signal.png      (M1L4: after pressing the beacon click-target)
+cp5-<sha8>-<viewport>-<locale>-<lesson>-board.png       (calm pass: the 2D board with plan/beacon dots)
 ```
-Log: `verify-<sha8>.log` in the same folder (pass/fail per check, process ids, timings).
+Viewports/locales: desktop 1440x900 and mobile 390x844, TH and EN; Full for the 3D captures and calm for the board.
+Log: `verify-<sha8>.log` (JSONL: one ok/fail row per pass and lesson).
 
 ## 3. Checks that must be 0 errors
 1. `mars-m1l1`: Rover travels start→dock, 3 TileTop + EdgeLight light, Dock v1 celebrates, reset restores materials and relights the start tile.
