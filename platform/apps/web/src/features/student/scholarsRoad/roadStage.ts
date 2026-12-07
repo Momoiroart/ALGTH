@@ -74,7 +74,7 @@ export function mountRoadStage(host: HTMLElement, options: RoadStageOptions): Ro
   const key = new THREE.DirectionalLight('#ffd9a0', 2.1);
   key.position.set(-5, 8, 6);
   scene.add(key);
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(7, 30), new THREE.MeshStandardMaterial({ color: '#4b3b52', roughness: 1 }));
+  const road = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 30), new THREE.MeshStandardMaterial({ color: '#332a45', roughness: 1 }));
   road.rotation.x = -Math.PI / 2;
   road.position.set(0, -0.02, -4);
   scene.add(road);
@@ -94,10 +94,14 @@ export function mountRoadStage(host: HTMLElement, options: RoadStageOptions): Ro
   const placements = gatePlacements(options.gates.length);
   const resize = (width: number, height: number) => { camera.aspect = width / Math.max(1, height); camera.updateProjectionMatrix(); };
   const draw = () => renderer.render(scene, camera);
+  /** A gate's own size decides how far the camera stands, so a tall hall and a wide qilin both frame whole. */
+  const radii: number[] = [];
   const placeCamera = () => {
-    const spot = placements[Math.min(focus, Math.max(0, placements.length - 1))] ?? placements[0];
+    const index = Math.min(focus, Math.max(0, placements.length - 1));
+    const spot = placements[index] ?? placements[0];
     if (!spot) return;
-    camera.position.set(spot.x * 0.4, 2.6, spot.z + 4.6);
+    const distance = Math.max(4.6, (radii[index] ?? 1.4) * 2.6);
+    camera.position.set(spot.x * 0.4, 2.6 + distance * 0.12, spot.z + distance);
     look.set(spot.x, 1.1, spot.z);
     camera.lookAt(look);
   };
@@ -115,6 +119,7 @@ export function mountRoadStage(host: HTMLElement, options: RoadStageOptions): Ro
         const size = box.getSize(new THREE.Vector3());
         const scale = size.y > 0 ? Math.min(2.4 / size.y, 3.2 / Math.max(size.x, size.z, 0.001)) : 1;
         model.scale.setScalar(scale);
+        radii[index] = size.length() * 0.5 * scale;
         const spot = placements[index] ?? placements[0]!;
         model.position.set(spot.x, spot.y, spot.z);
         model.rotation.y = spot.turn;

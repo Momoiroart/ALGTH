@@ -36,7 +36,7 @@ if (!fs.existsSync(path.join(dist, 'index.html'))) {
 
 fs.mkdirSync(out, { recursive: true });
 const roots = [dist, path.join(root, 'apps/web/public')];
-const types = { '.html': 'text/html', '.js': 'text/javascript', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.png': 'image/png' };
+const types = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.glb': 'model/gltf-binary', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2' };
 const args = gpu
   ? ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist']
   : ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'];
@@ -57,6 +57,12 @@ if (mode === 'nowebgl') {
     HTMLCanvasElement.prototype.getContext = function (type) {
       return /webgl/i.test(String(type)) ? null : original.call(this, type);
     };
+  });
+}
+if (mode === 'lite') {
+  // The app reads its per-device Graphics choice at module init; set Lite before any app script runs.
+  await page.addInitScript(() => {
+    try { localStorage.setItem('algth.lite', '1'); } catch { /* kept for this page only */ }
   });
 }
 await page.route('http://hkico-e4.test/**', async route => {

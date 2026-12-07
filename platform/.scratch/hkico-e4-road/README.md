@@ -44,6 +44,12 @@ $env:HKICO_GPU='1'; node platform/.scratch/hkico-e4-road/check.mjs <outDir> full
 - **TH/EN:** `HKICO_LOCALE=th|en`; the gate title in the still fallback and the page lang change with it.
 - **Errors:** `result.json.errors` must be empty in every mode.
 
+## Known visual gaps (harness review 2026-12-07)
+- The still fallback (Lite / reduced motion / no-WebGL) currently shows the Stage25D gradient, title and CSS particles
+  without painted gate art: render the stills from the same scene before the learner route mounts it.
+- The 3D scene frames each gate whole now (camera distance follows the model radius); the map page layout itself
+  (stage height, surrounding map chrome) is still to be composed on the learner route.
+
 ## Boundaries
 Synthetic page only; no exam content, no DB, no Preview/Tester. Delete `dist/` and evidence folders after the slot if not
 needed. The app route is not changed by this harness.

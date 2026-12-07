@@ -15,6 +15,10 @@ await build({
   logLevel: 'warn',
   resolve: {
     alias: [
+      { find: /^react$/, replacement: path.join(deps, 'apps/web/node_modules/react') },
+      { find: /^react-dom$/, replacement: path.join(deps, 'apps/web/node_modules/react-dom') },
+      { find: /^react-dom\/client$/, replacement: path.join(deps, 'apps/web/node_modules/react-dom/client.js') },
+      { find: /^react\/jsx-runtime$/, replacement: path.join(deps, 'apps/web/node_modules/react/jsx-runtime.js') },
       { find: /^three\/addons\/(.*)$/, replacement: path.join(deps, 'apps/web/node_modules/three/examples/jsm/$1').replaceAll('\\', '/') },
       { find: 'three', replacement: path.join(deps, 'apps/web/node_modules/three/build/three.module.js') },
       { find: '@algorithmics/stage3d', replacement: path.join(root, 'packages/stage3d/src/index.ts') },
