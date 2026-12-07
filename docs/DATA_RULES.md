@@ -53,7 +53,7 @@ Words: **production** is the Supabase cloud project in Singapore; the **test pro
     - Their login is unusable: no username until a login is given, a placeholder address `<random uuid>@nologin.algorithmics.invalid`, an unknown random password, no confirmation, no phone and a 100-year ban.
     - Old student and application IDs are never stored raw. The admin-only reference table keeps only keyed hashes of them. The key is kept in `D:/algth-realdata/` and in the Owner's password manager, never as an Edge secret.
 16. Never copied into platform records:
-    - parent names, phones, LINE IDs and addresses; parent emails are permitted only under rule 35;
+    - parent names, phones, LINE IDs and addresses (except the admin-only parent contact in rule 42); parent emails are permitted only under rule 35;
     - child surnames, full names, ages, grades, schools and photos;
     - fees, payments and bank details (except the slip file and check fields under rules 39 and 39i, and the fee records under rule 41);
     - LINE, LMS and group links, LMS group numbers, Drive and file-share links;
@@ -282,3 +282,11 @@ h. Retention and deletion: the Owner sets each period with the adviser as rule 3
 i. Before go-live: the Owner adopts this rule, names the finance admins and who among them may correct and reconcile, gives the price table, discount codes, method list and reconciliation reason codes, approves the notice and choice wording, sets the retention entries and completes rule 34's gates. Relief passes a synthetic-data gate: refusal while off, Owner-only grants, role and school isolation, exact amounts and discount rounding, the amount match including "not checked", part and over payments, duplicate and concurrent receipts and reversals, reconciliation checks, slip deletion keeping the receipt, and the purge. Until then the server switch is off and every fee function refuses. Adopting this rule does not by itself authorise building, merging, real data or cloud commands.
 
 j. A real fee record shown outside its allowed view is an incident under rule 36.
+
+**42. Parent contact and the one-step parent account (amended by the Owner 6 Dec 2026, #11777: "keep parent for contact information + let create the Fixed account for make it less effort for to just login, we need to make Parent open up" and Admin Q7 "ข แก้ rule 16 … ตอนนี้ต้องเก็บไว้ก่อน").** An exception to rule 16 for a parent's name, phone and LINE ID only.
+   - Old wording of rule 16, first item, kept for reference: "parent names, phones, LINE IDs and addresses; parent emails are permitted only under rule 35;".
+   a. What is kept: the parent name, phone and LINE ID an admin types when making or linking a parent account (rule 35), or later on the parent's family record. Addresses stay out (rule 16).
+   b. Who sees it: named, active admins of the same school only. Teachers, parents and pupils never see it. Only the account functions write it; each save is audited with IDs only (rule 23).
+   c. The one-step account (Owner #10775): an admin makes the parent's account and links it to the chosen pupil in one action, after ticking the consent line (rule 35, version recorded per link). The password works at once and is not forced to change (a fixed account). The admin gives it on a printed card or copies a ready message into LINE (Admin Q4 b); the password is shown once and never stored, logged or audited. Invite codes are no longer used in the admin pages (Admin Q3 a); old invites run out on their own.
+   d. Testing: synthetic data only (rule 24). On Supabase Preview and Tester the consent version is "synthetic-tester-v1" (Admin Q1 a); the direct-link switch is on there only (Admin Q2 a).
+   e. Before real use: the parent notice says the school keeps the parent's contact to reach the family, the PDPA adviser confirms it and the retention period (rule 30), and export/delete on request covers it (rules 31, 35). Until then no real parent contact is entered.

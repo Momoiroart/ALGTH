@@ -37,7 +37,8 @@ export function classSetup(f: ClassSetupFacts): ClassSetup {
 export type PupilLogin = 'signedIn' | 'firstPassword' | 'noLogin' | 'paused';
 export interface SetupPupil { id: string; name: string; username: string | null; login: PupilLogin; parents: string[];
   /** P4·C review 4: a parent invite for this pupil is still open (sent, not yet accepted). Set only when true. */
-  invited?: true }
+  invited?: true; hasVerifiedParent?: true }
+export const hasLinkedParent = (p: SetupPupil) => p.hasVerifiedParent === true;
 /** A parent can be linked (invite-parent) only for a pupil who signs in here and is not paused. */
 export const canHaveParent = (p: SetupPupil) => p.login === 'signedIn' || p.login === 'firstPassword';
 
@@ -51,9 +52,15 @@ export function setupPupils(classId: string, rows: { class_members: Row[]; stude
     // roster_only = recorded with no login (bulk-people); no student profile = the same for this page.
     const login: PupilLogin = !student || profile?.status === 'roster_only' ? 'noLogin' : profile?.status === 'frozen' ? 'paused'
       : student.must_change_password ? 'firstPassword' : 'signedIn';
-    const parents = links.filter(l => l.student_id === m.student_id).map(l => name(l.guardian_id)).filter(Boolean).sort((a, b) => a.localeCompare(b, 'th'));
+    const verified = links.filter(l => l.student_id === m.student_id && l.verified_at);
+    const savedName = (link: Row) => {
+      const contact = Array.isArray(link.parent_contacts) ? link.parent_contacts[0] : link.parent_contacts;
+      const profile = Array.isArray(link.profiles) ? link.profiles[0] : link.profiles;
+      return String(contact?.display_name ?? profile?.display_name ?? link.display_name ?? '').trim();
+    };
+    const parents = verified.map(l => name(l.guardian_id) || savedName(l)).filter(Boolean).sort((a, b) => a.localeCompare(b, 'th'));
     const id = String(m.student_id);
-    return { id, name: name(m.student_id), username: student ? String(student.username) : null, login, parents, ...(openInvites.includes(id) ? { invited: true as const } : {}) };
+    return { id, name: name(m.student_id), username: student ? String(student.username) : null, login, parents, ...(verified.length ? { hasVerifiedParent: true as const } : {}), ...(openInvites.includes(id) ? { invited: true as const } : {}) };
   }).sort((a, b) => a.name.localeCompare(b.name, 'th') || a.id.localeCompare(b.id));
 }
 
@@ -65,7 +72,7 @@ export function classSetupFacts(classId: string, input: {
   return {
     algonova: input.algonova, lessons: input.lessons.length, lessonsOpen: open,
     pupils: input.pupils.length, pupilsWithLogin: input.pupils.filter(canHaveParent).length,
-    pupilsWithParent: input.pupils.filter(p => canHaveParent(p) && p.parents.length).length,
+    pupilsWithParent: input.pupils.filter(p => canHaveParent(p) && hasLinkedParent(p)).length,
     teacher: !!input.teacher, meetings: input.meetings,
   };
 }
@@ -77,7 +84,7 @@ export function classSetupFacts(classId: string, input: {
 export function setupTarget(next: SetupStepKey | null, pupils: readonly SetupPupil[]): { hash: string; pupil?: string } | null {
   if (next === 'lessons') return { hash: '#lesson-access' };
   if (next === 'pupils') return { hash: '#accounts' };
-  if (next === 'parents') { const pupil = pupils.find(p => canHaveParent(p) && !p.parents.length); return pupil ? { hash: '#accounts', pupil: pupil.id } : { hash: '#accounts' }; }
+  if (next === 'parents') { const pupil = pupils.find(p => canHaveParent(p) && !hasLinkedParent(p)); return pupil ? { hash: '#accounts', pupil: pupil.id } : { hash: '#accounts' }; }
   if (next === 'details') return { hash: '#class-details' };
   return null;
 }

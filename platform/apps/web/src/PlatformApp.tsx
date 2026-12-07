@@ -22,7 +22,7 @@ import { HarborNavigation } from './features/student/HarborNavigation';
 import { DataState, StudentHome, StudentMe, StudentWorld } from './features/student/StudentHome';
 import { SchoolOverview } from './features/school/Overview';
 import { FamilyPage } from './features/family';
-import { ParentInvitePage } from './features/parent-invite/ParentInvitePage';
+import { InviteRetiredPage } from './features/parent-invite/InviteRetiredPage';
 import { StudentSchedule } from './features/schedule/StudentSchedule';
 import { OperationsPage } from './features/operations/OperationsPage';
 import { teacherIncomeShown } from './features/operations/classFacts';
@@ -231,7 +231,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     <Route path="/learn/world" element={<RoleGate roles={['student']}><StudentWorld/></RoleGate>}/>
     <Route path="/learn/me" element={<RoleGate roles={['student']}><StudentMe/></RoleGate>}/>
     <Route path="/family/*" element={<RoleGate roles={['parent']}><FamilyPage/></RoleGate>}/>
-    <Route path="/invite" element={<ParentInvitePage/>}/>
+    <Route path="/invite" element={<InviteRetiredPage/>}/>
     {RegisterPage && <Route path="/register" element={<Suspense fallback={<DataState loading/>}><RegisterPage/></Suspense>}/>}
     <Route path="/teach" element={<RoleGate roles={['teacher']}><SchoolOverview/></RoleGate>}/>
     <Route path="/teach/*" element={<RoleGate roles={['teacher']}><OperationsPage/></RoleGate>}/>

@@ -1,5 +1,6 @@
 import { openSignIn } from '../support/sign-in';
-import { createHash, randomBytes } from 'node:crypto';
+import { randomUUID } from 'node:crypto';
+import { parentLinkEn, parentLinkTh } from '../../apps/web/src/features/operations/admin-v2/parent-link.i18n';
 import { existsSync, readFileSync } from 'node:fs';
 import { test, expect, type Locator, type Page, type TestInfo } from '@playwright/test';
 import { assertDemoTarget, parseDemoConfig } from '../../scripts/demo-target.mjs';
@@ -8,8 +9,8 @@ import { freshLearner, pinPosn, posnLesson } from '../support/learner';
 import { demoOrg, fixtureId, readLocalSql, removeFixtureSql, runLocalSql, runner, seedPassword, studentAccountSql } from '../support/local-db';
 import { capture } from './support';
 import { pinAdminLook } from '../support/admin-look';
-// The old admin look on purpose: Y3 made the new look the default (admin-default-home.spec.ts covers it).
-test.beforeEach(({ page }) => pinAdminLook(page, 'off'));
+// The older shots keep their original admin look; the parent-link QA flow uses the new Families page.
+test.beforeEach(({ page }, info) => pinAdminLook(page, info.title.includes('(parent-link-child)') ? 'on' : 'off'));
 
 // Current-build pack (Relief, for the Owner's request of 30 Sep 21:54): every function of the build after W4, on a PC
 // (1440×900) and a phone (390×844), in Thai and English. The review site lists it as <date>_<time>_current-build, and
@@ -108,12 +109,12 @@ const SHOTS = {
     check: 'A sample parent and child: the status line, four shortcut tiles, the note the teacher shared, course progress, and the class calendar with this month’s classes. Phone: the first screen.' },
   '21-parent-class-details': { th: 'รายละเอียดคาบเรียนสำหรับผู้ปกครอง', en: 'A class meeting, for parents',
     check: 'The pop-up for one class meeting: date and time, length, room, type and status.' },
-  'parent-link-child': { th: 'เชื่อมโยงบุตรหลานด้วยคำเชิญ', en: 'Link a child with an invitation',
-    check: 'A sample parent with no child yet typed an invitation code made for the run and pressed "Link child": "Link another child with an invitation" is open, the code box is empty again, and it says "Child linked. Their learning is now available above." The sample child now shows above the form.' },
+  'parent-link-child': { th: 'ผู้ปกครองดูข้อมูลบุตรหลานหลังเชื่อมบัญชี', en: 'Parent sees the linked child after sign-in',
+    check: 'The new sample parent opens /family immediately after signing in, with the linked child shown and no invite form.' },
   'parent-learns-elsewhere': { th: 'บุตรหลานที่เรียนบน learn.algonova.id', en: 'A child who learns on learn.algonova.id',
     check: 'A sample parent whose child’s only class learns on learn.algonova.id: the status line "Learns on learn.algonova.id", the Course progress tile "On learn.algonova.id", Next class with a sample meeting in two days, and "Open learn.algonova.id" under Course status. Phone: from the status line.' },
   '30-teacher-classes': { th: 'ชั้นเรียนและรายชื่อนักเรียน (ครู)', en: 'Teacher: classes and roster',
-    check: 'Demo Class A for its teacher: the class facts with links to its reports and calendar, the roster with Reset password and Parent invite, the progress grid, and Lesson access.' },
+    check: 'Demo Class A for its teacher: the class facts with links to its reports and calendar, the roster with Reset password (parent accounts are managed by admins), the progress grid, and Lesson access.' },
   '31-teacher-home': { th: 'หน้าแรกของครู', en: 'Teacher home',
     check: 'The task cards (write a class report, classes, calendar, income), the counts of reports to write and waiting, today’s classes and the class tools.' },
   '32-teacher-calendar': { th: 'ตารางเรียนของครู', en: 'Teacher calendar',
@@ -135,7 +136,7 @@ const SHOTS = {
   '50-admin-home': { th: 'หน้าแรกของผู้ดูแล', en: 'Admin home',
     check: 'The task cards (review class reports, classes, calendar, reports and pay), the live counts (classes, pupils, available teachers, reports waiting), today’s classes and the class tools.' },
   '59-admin-class-tools': { th: 'เครื่องมือจัดการชั้นเรียน (ผู้ดูแล)', en: 'Admin: class tools',
-    check: 'Demo Class A as the admin sees it: "Teacher and student assignments" open (teacher, class status, code, branch, where pupils learn, add an existing pupil), the roster with Reset password, Parent invite, Pause account and Remove, Create students and print login cards, and Lesson access. Phone: from the class heading.' },
+    check: 'Demo Class A as the admin sees it: "Teacher and student assignments" open (teacher, class status, code, branch, where pupils learn, add an existing pupil), the roster with Reset password, Create and link parent account, Pause account and Remove, Create students and print login cards, and Lesson access. Phone: from the class heading.' },
   'admin-classes-filters': { th: 'ค้นหาและกรองชั้นเรียน', en: 'Find and filter classes',
     check: 'The visual class browser with the sample code typed and "Where pupils learn" set to learn.algonova.id: one matching row (1–1 of 1 classes), with branch totals unchanged. Open the row separately to reach its roster and tools.' },
   'admin-classes-add-pupil-nologin': { th: 'เพิ่มนักเรียน (ไม่มีบัญชีเข้าระบบ)', en: 'Add pupil (no login)',
@@ -237,7 +238,6 @@ const SAMPLE: Record<Locale, Sample> = {
 
 const demoTeacher = 'demo.teacher.a@example.test';
 const demoAdmin = 'demo.admin.a@example.test';
-const demoAdminId = '00000000-0000-4000-8000-000000000001'; // demo.admin.a: it issues the sample invitation
 const teacherA = '00000000-0000-4000-8000-000000000002'; // demo.teacher.a
 const teacherOther = '00000000-0000-4000-8000-000000000003'; // Demo Teacher Other: the teacher of freshLearner's class
 const demoClassA = 'c1000000-0000-4000-8000-000000000001';
@@ -326,7 +326,7 @@ delete from auth.users where id::text like ${mine('5d550000')} or id::text like 
 const cleanups: (() => void)[] = [];
 test.beforeEach(({}, info) => {
   test.skip(info.project.name === 'tablet', 'This pack shows PC and phone pictures, as the user manual does; the tablet project is skipped.');
-  test.skip(process.env.REVIEW_TOPIC !== 'current-build', 'The current-build pack runs only with REVIEW_TOPIC=current-build (see the top of this file).');
+  test.skip(!info.title.includes('(parent-link-child)') && process.env.REVIEW_TOPIC !== 'current-build', 'The current-build pack runs only with REVIEW_TOPIC=current-build (see the top of this file).');
   runLocalSql(sweepSql());
 });
 test.afterEach(() => {
@@ -396,12 +396,12 @@ where l.course_id='${luauCourse}' and l.slug in ('find-the-platform','use-a-vari
 insert into public.student_achievements(org_id,student_id,achievement_id) values('${demoOrg}','${student}','first-lesson');`;
 }
 
-async function signIn(page: Page, locale: Locale, user: string, adult = true) {
+async function signIn(page: Page, locale: Locale, user: string, adult = true, password = seedPassword) {
   await openSignIn(page);
   await page.locator('.language-switch select').selectOption(locale);
   if (adult) await page.locator('.auth-kind button').nth(1).click();
   await page.locator('#login-identifier').fill(user);
-  await page.locator('#login-password').fill(seedPassword);
+  await page.locator('#login-password').fill(password);
   await page.locator('form .auth-primary').click();
   await expect(page).not.toHaveURL(/\/login$/);
 }
@@ -550,32 +550,148 @@ ${futureMeetingSql(second, child.classId, teacherOther, 9)}`);
     await shot(page, info, locale, '21-parent-class-details', { desktop: 'screen' });
   });
 
-  test(`${locale} · parent: link a child with an invitation (parent-link-child)`, async ({ page }, info) => {
-    test.setTimeout(180_000);
-    const n = slotOf(info, locale);
-    const parent = fixtureId('a0550000', 900 + n * 10 + 9), email = `manual.link.${runner}.${n}@example.test`;
-    fixture(`delete from auth.refresh_tokens where user_id='${parent}'; delete from auth.users where id='${parent}';`);
-    // The child's class and the invitation go with the child (freshLearner's remove; invitations cascade).
-    const child = freshLearner(388 + n); cleanups.push(child.remove);
-    // An invitation made for this run, as invite-parent makes one: the school keeps only the SHA-256 of the code.
-    const code = randomBytes(24).toString('hex');
-    runLocalSql(`${adultSql(parent, email, s.parent, 'parent')}
-${renameLearnerSql(child, s)}
-insert into public.parent_invites(org_id,student_id,created_by,recipient_email,token_hash,expires_at)
-values('${demoOrg}','${child.id}','${demoAdminId}','${email}','${createHash('sha256').update(code).digest('hex')}',now()+interval '3 days');`);
-
-    await signIn(page, locale, email);
-    await expect(page).toHaveURL(/\/family$/);
-    await expect(page.locator('.family-empty')).toBeVisible();
-    const invite = page.locator('details.family-invite');
-    await invite.locator('summary').click();
-    await invite.locator('input').fill(code);
-    await invite.locator('button').click();
-    await expect(invite.getByRole('status')).toHaveText(t.linked);
-    await expect(page.locator('.family-child-hero h2')).toHaveText(s.explorer);
-    await expect(page.locator('.family-status')).toBeVisible();
-    await shot(page, info, locale, 'parent-link-child', { focus: invite, block: 'center' });
-  });
+  test(`${locale}: creates, links, and opens the child in /family (parent-link-child)`, async ({ page }, info) => {
+      test.setTimeout(180_000);
+      const n = slotOf(info, locale), copy = locale === 'en' ? parentLinkEn : parentLinkTh;
+      const email = `manual.link.${runner}.${randomUUID()}@example.test`;
+      const savedName = `Khun Synthada ${runner}`;
+      const child = freshLearner(388 + n);
+      cleanups.push(child.remove);
+      cleanups.push(() => runLocalSql(`delete from public.parent_link_consents where student_id='${child.id}'; delete from auth.users where email='${email}';`));
+      runLocalSql(`${renameLearnerSql(child, s)}
+update public.class_members set joined_at = '2000-01-01T00:00:00Z' where class_id='${child.classId}' and student_id='${child.id}';`);
+      await page.emulateMedia({ reducedMotion: 'reduce' });
+      await page.addInitScript(() => {
+        Object.defineProperty(navigator.clipboard, 'writeText', { value: async (value: string) => sessionStorage.setItem('test-parent-copy', value) });
+        window.print = () => {
+          sessionStorage.setItem('test-parent-print', String(!!document.querySelector('.admin-parent-link[data-print]')));
+          window.dispatchEvent(new Event('afterprint'));
+        };
+      });
+      const evidence = async (label: string, focus: Locator) => {
+        if (!process.env.PARENT_LINK_REVIEW_DIR) return;
+        await focus.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        const size = page.viewportSize()!;
+        await page.screenshot({ path: `${process.env.PARENT_LINK_REVIEW_DIR}/${label}-${locale}-${size.width}x${size.height}.png`, animations: 'disabled', mask: [page.locator('.admin-parent-link code')] });
+      };
+      const closeAddPanel = async () => {
+        const close = page.locator('.admin-class-overview button').filter({ hasText: /^(Close|ปิด)$/ }).first();
+        if (await close.count()) await close.click();
+      };
+      await signIn(page, locale, demoAdmin);
+      await page.goto('/admin/families');
+      const cta = page.locator(`.admin-families [data-kind="no_parent"] a[href$="link-parent=${child.id}"]`);
+      await expect(cta).toHaveCount(1);
+      await evidence('families-action', cta);
+      // The last action in the list must be fully reachable above the phone navigation bar.
+      const lastAction = page.locator('.admin-families .school-today-band .school-today-issues').first().locator('a, button').last();
+      await lastAction.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await expect(lastAction).toBeInViewport();
+      await page.setViewportSize({ width: 375, height: 812 });
+      await lastAction.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const nav = page.locator('.admin-v2-navigation');
+      const [lastBox, navBox] = await Promise.all([lastAction.boundingBox(), nav.boundingBox()]);
+      expect(lastBox!.y + lastBox!.height).toBeLessThanOrEqual(navBox!.y);
+      await evidence('families-band-375', page.locator('.admin-families .school-today-band').first());
+      await evidence('families-last-action', lastAction);
+      const desktopSize = info.project.use.viewport;
+      if (desktopSize) await page.setViewportSize(desktopSize);
+      await cta.click({ trial: true });
+      await cta.click();
+      const row = page.locator(`#pupil-${child.id}`);
+      const form = row.getByRole('form', { name: copy.title(s.explorer) });
+      await expect(form).toBeVisible();
+      await form.getByLabel(copy.email, { exact: true }).fill(email);
+      await form.getByLabel(copy.name, { exact: true }).fill(savedName);
+      const submit = form.getByRole('button', { name: copy.submit, exact: true });
+      await evidence('form', form.getByLabel(copy.email, { exact: true }));
+      await submit.click({ trial: true });
+      await submit.click();
+      await expect(form.getByLabel(copy.consent, { exact: true })).toBeFocused();
+      await evidence('consent', submit);
+      await form.getByLabel(copy.consent, { exact: true }).check();
+      await submit.click();
+      const card = row.locator('.admin-parent-link[data-state="done"]');
+      await expect(card.getByRole('heading')).toHaveText(copy.doneNew(s.explorer));
+      const password = await card.locator('code').innerText();
+      const cardEmail = card.getByText(email, { exact: true });
+      await expect(cardEmail).toBeVisible();
+      expect(await cardEmail.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
+      await evidence('card', cardEmail);
+      await card.getByRole('button', { name: copy.copy, exact: true }).click();
+      await expect(card.getByRole('status')).toHaveText(copy.copied);
+      expect(await page.evaluate(({ email, password }) => {
+        const value = sessionStorage.getItem('test-parent-copy') ?? '';
+        sessionStorage.removeItem('test-parent-copy');
+        return value.includes(email) && value.includes(password) && value.includes('/login');
+      }, { email, password })).toBe(true);
+      await card.getByRole('button', { name: copy.print, exact: true }).click();
+      expect(await page.evaluate(() => sessionStorage.getItem('test-parent-print'))).toBe('true');
+      await expect(card).not.toHaveAttribute('data-print', '');
+      await expect(row.getByRole('button', { name: copy.open, exact: true })).toHaveCount(0);
+      await expect(row.getByRole('button', { name: copy.openAnother, exact: true })).toBeVisible();
+      await card.getByRole('button', { name: copy.clear, exact: true }).click();
+      await expect(card).toHaveCount(0);
+      await expect(row.getByRole('button', { name: copy.openAnother, exact: true })).toBeVisible();
+      await page.reload();
+      await expect(row.getByRole('button', { name: copy.openAnother, exact: true })).toBeVisible();
+      await expect(row.getByRole('button', { name: copy.open, exact: true })).toHaveCount(0);
+      await expect(row).toContainText(savedName);
+      // #accounts opens the add-pupil panel by itself; close it so the row fills the frame.
+      await closeAddPanel();
+      await evidence('linked-row', row);
+      await page.goto('/admin/families');
+      const parentRow = page.locator('.admin-families-list li').filter({ hasText: savedName });
+      await parentRow.locator('button[aria-expanded]').click();
+      const familyRecord = page.locator('.admin-family-record');
+      const contact = familyRecord.locator('.admin-family-contact');
+      await expect(contact.getByText(savedName, { exact: true })).toBeVisible();
+      await expect(familyRecord.locator('[aria-busy="true"]')).toHaveCount(0);
+      await evidence('families-record', contact);
+      await page.goto(`/admin/classes?class=${child.classId}#accounts`);
+      await expect(row.getByRole('button', { name: copy.openAnother, exact: true })).toBeVisible();
+      await expect(row.locator('.kit-cp-parent-text .kit-cp-pill')).toHaveText(locale === 'en' ? 'Linked' : 'เชื่อมแล้ว');
+      await closeAddPanel();
+      await evidence('linked-reloaded', row);
+      await page.setViewportSize({ width: 375, height: 812 });
+      await evidence('linked-reloaded-375', row);
+      const restoredSize = info.project.use.viewport;
+      if (restoredSize) await page.setViewportSize(restoredSize);
+      await signOut(page);
+      await signIn(page, locale, email, true, password);
+      await expect(page).toHaveURL(/\/family$/);
+      const hero = page.locator('.family-child-hero');
+      await expect(hero.locator('h2')).toHaveText(s.explorer);
+      await expect(page.locator('.family-accept, .family-invite')).toHaveCount(0);
+      await shot(page, info, locale, 'parent-link-child', { focus: hero, block: 'center' });
+      await signOut(page);
+      await signIn(page, locale, 'demo.teacher.other@example.test');
+      await page.goto(`/teach/classes?class=${child.classId}#accounts`);
+      const teacherRow = page.locator(`#account-${child.id}`);
+      await expect(teacherRow.locator('[data-parent-status]')).toHaveText(copy.teacherLinked);
+      await expect(teacherRow.getByRole('button', { name: copy.openAnother, exact: true })).toHaveCount(0);
+      await expect(teacherRow).not.toContainText(savedName);
+      await expect(teacherRow).not.toContainText(email);
+      await teacherRow.scrollIntoViewIfNeeded();
+      await evidence('teacher-people', teacherRow);
+      await signOut(page);
+      await signIn(page, locale, demoAdmin);
+      const otherChild = freshLearner(396 + n);
+      cleanups.push(otherChild.remove);
+      await page.goto(`/admin/classes?class=${otherChild.classId}&link-parent=${otherChild.id}#accounts`);
+      const otherRow = page.locator(`#pupil-${otherChild.id}`);
+      const reuse = otherRow.locator('form.admin-parent-link');
+      await reuse.getByLabel(copy.email, { exact: true }).fill(email);
+      await reuse.getByLabel(copy.consent, { exact: true }).check();
+      await reuse.getByRole('button', { name: copy.submit, exact: true }).click();
+      const reused = otherRow.locator('.admin-parent-link[data-state="done"]');
+      await expect(reused.getByText(/same password|รหัสผ่านเดิม/)).toBeVisible();
+      await expect(reused.locator('code')).toHaveCount(0);
+      await evidence('reuse', reused);
+      await signOut(page);
+      await signIn(page, locale, email, true, password);
+      await expect(page).toHaveURL(/\/family$/);
+    });
 
   test(`${locale} · a class on learn.algonova.id: the pupil's home and the family page (student-learns-elsewhere, parent-learns-elsewhere)`, async ({ page }, info) => {
     test.setTimeout(180_000);

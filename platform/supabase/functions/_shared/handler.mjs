@@ -172,6 +172,76 @@ export function createHandler(action, client, settings) {
     const token=secret();
     checked(await client.from('parent_invites').insert({org_id:actor.org_id,student_id:body.student_id,created_by:user.id,recipient_email:recipient,token_hash:await hash(token),expires_at:new Date(Date.now()+72*3600000).toISOString()}));
     result={ok:true,token,expires_in_seconds:72*3600,...await inviteEmail(recipient,token)};
+   } else if(action==='link-parent') {
+    // Owner #10775 / #11777 (Admin Q1-Q7): an admin makes the parent's account (or finds the school's existing parent
+    // account for that email) and links it to the pupil in one call. No invite code, no email round trip. A new account
+    // is a fixed account: its card password works at once and is never forced to change (migration 20261206120000).
+    // Admin only (Q6 a); the same server switch and consent version as the class wizard's direct link (Q1 a, Q2 a).
+    requireValue(admin,403,'admin_required');
+    requireValue(settings.directParentLinks===true&&typeof settings.parentConsentVersion==='string'&&settings.parentConsentVersion.length>0&&settings.parentConsentVersion.length<=100,409,'direct_parent_link_disabled');
+    const requestId=uuid(body.request_id).toLowerCase(), studentId=uuid(body.student_id).toLowerCase();
+    requireValue(body.consent===true,400,'parent_consent_required');
+    const recipient=email(body.email);
+    requireValue(!inEmailDomain(recipient,NOLOGIN_EMAIL_DOMAIN)&&!(settings.studentDomain&&inEmailDomain(recipient,settings.studentDomain)),400,'adult_email_required');
+    const optional=(value,max)=>value==null||value===''?null:text(value,1,max);
+    const contactName=optional(body.name,100), phone=optional(body.phone,30), line=optional(body.line_id,50);
+    requireValue(!contactName||!/[\u0000-\u001f\u007f-\u009f]/.test(contactName));
+    requireValue(!phone||/^[0-9+() -]{6,30}$/.test(phone),400,'invalid_contact');
+    requireValue(!line||/^[A-Za-z0-9._@-]{1,50}$/.test(line),400,'invalid_contact');
+    await manageStudent(studentId);
+    // One refusal for staff, pupils, other schools, paused or unconfirmed accounts, so the reply never says which.
+    const lookup=async()=>{
+     const found=await client.rpc('admin_parent_lookup',{p_actor:user.id,p_email:recipient,p_request:requestId});
+     if(found.error?.code==='42501') throw new ApiError(409,'parent_unavailable');
+     return checked(found);
+    };
+    let found=await lookup(), madeNow=null, card=null;
+    if(!found) {
+     card=cardPassword();
+     try {
+      const made=await client.auth.admin.createUser({email:recipient,password:card,email_confirm:true,
+       app_metadata:{parent_link_request:requestId,parent_link_actor:user.id,parent_link_org:actor.org_id}});
+      if(made.error||!made.data?.user?.id) throw new Error('create');
+      madeNow=made.data.user.id;
+      found={user_id:madeNow,created:true};
+     } catch {
+      // Another tab may have made it a moment ago: read again, and give up only if there is still nothing to use.
+      card=null;
+      found=await lookup();
+      requireValue(found,409,'account_create_failed');
+     }
+    }
+    // A retry after a lost reply finds the account this request made: its card was never seen, so it gets a new one.
+    if(found.created&&!madeNow) {
+     card=cardPassword();
+     checked(await client.auth.admin.updateUserById(found.user_id,{password:card}));
+    }
+    let linked;
+    try {
+     linked=checked(await client.rpc('admin_link_parent',{p_actor:user.id,p_request:requestId,p_student:studentId,p_parent:found.user_id,
+      p_name:contactName,p_phone:phone,p_line:line,p_consent:settings.parentConsentVersion}));
+    } catch(error) {
+     // Only an account made by this very call is removed: nothing can have linked it yet.
+     if(madeNow) {
+      try {const gone=await client.auth.admin.deleteUser(madeNow);if(gone.error)throw new Error('cleanup');}
+      catch {throw new ApiError(500,'provision_cleanup_required');}
+     }
+     throw error;
+    }
+    result={ok:true,parent_id:found.user_id,created:found.created===true,already_linked:linked?.already_linked===true,
+     card:found.created===true&&card?{user_id:found.user_id,email:recipient,temporary_password:card}:null};
+   } else if(action==='save-parent-contact') {
+    // Owner #11777 Q7 b: the admin keeps or corrects a parent's name, phone and LINE ID (Families record). Admin only.
+    requireValue(admin,403,'admin_required');
+    const parentId=uuid(body.parent_id).toLowerCase();
+    const optional=(value,max)=>value==null||value===''?null:text(value,1,max);
+    const contactName=optional(body.name,100), phone=optional(body.phone,30), line=optional(body.line_id,50);
+    requireValue(!contactName||!/[\u0000-\u001f\u007f-\u009f]/.test(contactName));
+    requireValue(!phone||/^[0-9+() -]{6,30}$/.test(phone),400,'invalid_contact');
+    requireValue(!line||/^[A-Za-z0-9._@-]{1,50}$/.test(line),400,'invalid_contact');
+    const saved=await client.rpc('admin_save_parent_contact',{p_actor:user.id,p_parent:parentId,p_name:contactName,p_phone:phone,p_line:line});
+    if(saved.error?.code==='42501') throw new ApiError(403,'parent_unavailable');
+    checked(saved);
    } else if(action==='freeze-account') {
     requireValue(admin,403,'admin_required');
     // UUIDs compare case-insensitively downstream, so the self check and every write use one lower-case form.

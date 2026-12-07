@@ -1,13 +1,14 @@
 import { describe, expect, it, vi } from 'vitest';
 
 const pages = vi.hoisted(() => ({ calls: [] as { table: string; columns: string; eq: [string, unknown][]; ids: string[] }[] }));
-// readAllRows runs the page builder once here; each call answers one row per pupil id it asked for.
+// readAllRows runs the page builder once here; each call answers the rows that table would hold for those ids.
 vi.mock('../pagedRead', () => ({
   uuidKeys: (...columns: string[]) => columns,
   readAllRows: async (build: () => { table: string; ids: string[] }) => { const call = build();
     // parent_invites: s001's invite has expired, s002's was accepted, every other pupil's is still open.
-    return call.table === 'parent_invites' ? call.ids.map(id => ({ id: `inv-${id}`, student_id: id, expires_at: id === 's001' ? '2026-11-01T00:00:00Z' : '2026-11-30T00:00:00Z', accepted_at: id === 's002' ? '2026-11-20T00:00:00Z' : null }))
-      : call.ids.map(id => ({ guardian_id: 'p', student_id: id, org_id: 'org' })); },
+    if (call.table === 'parent_invites') return call.ids.map(id => ({ id: `inv-${id}`, student_id: id, expires_at: id === 's001' ? '2026-11-01T00:00:00Z' : '2026-11-30T00:00:00Z', accepted_at: id === 's002' ? '2026-11-20T00:00:00Z' : null }));
+    if (call.table === 'parent_contacts') return call.ids.map(id => ({ parent_id: id, display_name: 'Khun Synthetic' }));
+    return call.ids.map(id => ({ guardian_id: 'p', student_id: id, org_id: 'org', verified_at: '2026-12-07' })); },
 }));
 import { loadOpenInvites, loadParentLinks } from './useClassParentLinks';
 
@@ -33,6 +34,7 @@ describe('class page parent links (P4·C)', () => {
     expect(pages.calls[0].columns).toBe('guardian_id,student_id,org_id,verified_at');
     expect(pages.calls.every(c => c.eq.length === 1 && c.eq[0][0] === 'org_id' && c.eq[0][1] === 'org')).toBe(true);
     expect(rows).toHaveLength(150);
+    expect(rows[0].verified_at).toBe('2026-12-07');
   });
 
   it('no pupils = no request', async () => {

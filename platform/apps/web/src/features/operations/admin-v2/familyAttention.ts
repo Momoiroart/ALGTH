@@ -20,7 +20,9 @@ export function parseFamilyAttention(value: unknown): FamilyAttention {
     const item = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
     const kind = text(item.kind), since = text(item.since);
     if (!kind || !KINDS.includes(kind) || !since) return [];
-    return [{ kind: kind as FamilyIssueKind, since, parent_id: text(item.parent_id), parent_name: text(item.parent_name),
+    // Owner #11777 Q3 a: no more invite codes. A child whose old invite is still open simply has no parent yet, and the
+    // fix is the same one-step parent account in the child's class.
+    return [{ kind: (kind === 'invite' ? 'no_parent' : kind) as FamilyIssueKind, since, parent_id: text(item.parent_id), parent_name: text(item.parent_name),
       student_id: text(item.student_id), student_name: text(item.student_name), class_id: text(item.class_id), class_name: text(item.class_name) }];
   });
   const total = typeof reply.total === 'number' && Number.isSafeInteger(reply.total) && reply.total >= items.length ? reply.total : items.length;
@@ -53,6 +55,9 @@ export function daysOpen(since: string, now: Date): number {
 /** The one fix per item: invites are sent from the child's class, so those two open the class; the parent items open
  * that parent's family record. */
 export function familyFix(issue: FamilyIssue): { to: string } | { parent: string } | null {
+  if (issue.kind === 'no_parent' && issue.class_id && issue.student_id) {
+    return { to: `/admin/classes?${new URLSearchParams({ class: issue.class_id, 'link-parent': issue.student_id })}` };
+  }
   if (issue.kind === 'invite' || issue.kind === 'no_parent') return { to: issue.class_id ? `/admin/classes?class=${encodeURIComponent(issue.class_id)}` : '/admin/classes' };
   return issue.parent_id ? { parent: issue.parent_id } : null;
 }

@@ -7,7 +7,7 @@ export const familyEn = {
   inviteFailed: 'We could not accept this invitation. Check the code and confirmed email, or ask your teacher for a new invitation.',
   loadingFamily: 'Loading your family…', familyFailed: 'Your family could not be loaded.', tryAgain: 'Try again',
   emptyTitle: 'Your child’s story will appear here',
-  emptyBody: 'Ask your teacher for an invitation, then enter its code below. Only verified child links are shown.',
+  emptyBody: 'The school links your child to this account. If you see nothing here, ask the school office to link your child.',
   chooseChild: 'Choose a child', childExplorer: 'Child’s explorer',
   loadingDetails: 'Loading discoveries…', detailsFailed: 'Learning details could not be loaded.',
   totalMinutes: (minutes: number) => `${minutes} min learning in total`,

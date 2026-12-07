@@ -24,7 +24,7 @@ export const AUDIT_ACTION_KEYS = [
   'lesson_access.added', 'lesson_access.changed', 'lesson_access.removed',
   'migration.class_metadata_imported', 'migration.classes_imported', 'migration.courses_imported', 'migration.rooms_imported',
   'migration.run_closed', 'migration.run_started', 'migration.run_undone', 'migration.teachers_linked', 'migration.topup_started',
-  'operational_course.pay_defaults_changed', 'ops.settings_changed', 'parent.direct_linked',
+  'operational_course.pay_defaults_changed', 'ops.settings_changed', 'parent.contact_saved', 'parent.direct_linked',
   'payment_slip.listed', 'payment_slip.listed_own', 'payment_slip.orphans_swept', 'payment_slip.prepared', 'payment_slip.qr_checked',
   'payment_slip.qr_started', 'payment_slip.removed', 'payment_slip.reviewed', 'payment_slip.upload_checked', 'payment_slip.uploaded',
   'payment_slip.upload_refused', 'payment_slip.viewed',
@@ -148,6 +148,7 @@ export const auditActionNamesEn: Record<string, string> = {
   'migration.teachers_linked': 'Teachers linked',
   'operational_course.pay_defaults_changed': 'Course pay defaults changed',
   'ops.settings_changed': 'Settings changed',
+  'parent.contact_saved': 'Parent contact saved',
   'parent.direct_linked': 'Parent linked to student',
   'payment_slip.prepared': 'Slip upload prepared',
   'payment_slip.uploaded': 'Payment slip uploaded',
@@ -303,6 +304,7 @@ export const auditActionNamesTh: Record<string, string> = {
   'migration.teachers_linked': 'เชื่อมข้อมูลครู',
   'operational_course.pay_defaults_changed': 'เปลี่ยนค่าสอนตั้งต้นของหลักสูตร',
   'ops.settings_changed': 'เปลี่ยนการตั้งค่า',
+  'parent.contact_saved': 'บันทึกข้อมูลติดต่อผู้ปกครอง',
   'parent.direct_linked': 'เชื่อมผู้ปกครองกับนักเรียน',
   'payment_slip.prepared': 'เตรียมอัปโหลดสลิป',
   'payment_slip.uploaded': 'อัปโหลดสลิป',
@@ -365,14 +367,14 @@ export const auditActionNamesTh: Record<string, string> = {
 export const auditEntityNamesEn: Record<string, string> = {
   attendance: 'Attendance mark', class_members: 'Class member', fee_charges: 'Fee charge', fee_choices: 'Fee choice', fee_receipts: 'Payment',
   migration_runs: 'Data transfer', import_batches: 'File import', import_staging: 'Import row', operational_courses: 'Pay course', ops_settings: 'Settings',
-  guardian_links: 'Parent link', payment_slips: 'Payment slip', registrations: 'Sign-up', sheet_snapshots: 'Sheet copy', sheet_sources: 'Linked sheet',
+  guardian_links: 'Parent link', parent_contacts: 'Parent contact', payment_slips: 'Payment slip', registrations: 'Sign-up', sheet_snapshots: 'Sheet copy', sheet_sources: 'Linked sheet',
   payslips: 'Teacher payslip', pay_disputes: 'Pay question',
 };
 
 export const auditEntityNamesTh: Record<string, string> = {
   attendance: 'การเช็กชื่อ', class_members: 'นักเรียนในชั้นเรียน', fee_charges: 'รายการค่าเรียน', fee_choices: 'ตัวเลือกค่าเรียน', fee_receipts: 'การรับเงิน',
   migration_runs: 'รอบย้ายข้อมูล', import_batches: 'ชุดนำเข้าไฟล์', import_staging: 'แถวข้อมูลนำเข้า', operational_courses: 'หลักสูตรค่าสอน', ops_settings: 'การตั้งค่า',
-  guardian_links: 'การเชื่อมผู้ปกครอง', payment_slips: 'สลิปการชำระเงิน', registrations: 'ใบสมัคร', sheet_snapshots: 'สำเนาชีต', sheet_sources: 'ชีตที่เชื่อมไว้',
+  guardian_links: 'การเชื่อมผู้ปกครอง', parent_contacts: 'ข้อมูลติดต่อผู้ปกครอง', payment_slips: 'สลิปการชำระเงิน', registrations: 'ใบสมัคร', sheet_snapshots: 'สำเนาชีต', sheet_sources: 'ชีตที่เชื่อมไว้',
   payslips: 'สลิปค่าสอน', pay_disputes: 'คำถามเรื่องค่าสอน',
 };
 

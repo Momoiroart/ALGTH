@@ -20,7 +20,7 @@ import { useAuth } from '../auth/AuthProvider';
 import { lessonOpenAt, bangkokInput, bangkokDay } from './calendarModel';
 import { reportableSessions } from './reportModel';
 import { courseNameFor } from './operationalCourses';
-import { classSaveError, edge, friendlyError, localized, rpc, useOpsCopy, type ActionOptions, type OpsData } from './useOps';
+import { classSaveError, edge, friendlyError, localized, rpc, useOpsCopy, type ActionOptions, type OpsData, type Row } from './useOps';
 import { classLessons } from './lessonChipsModel';
 import { workflowEn } from '../../i18n/workflow.en';
 import { workflowTh } from '../../i18n/workflow.th';
@@ -38,10 +38,13 @@ import { ClassAttentionBand } from './admin-v2/ClassAttentionBand';
 import { useClassMeetings } from './admin-v2/classMeetings';
 import { bangkokToday } from './admin-v2/feeModel';
 import { InlineAsk } from './admin-v2/InlineAsk';
+import { LinkParentPanel } from './admin-v2/LinkParentPanel';
+import { parentLinkEn, parentLinkTh } from './admin-v2/parent-link.i18n';
 import { LessonAccessList, MeetingsList, slotText, usualSlot } from './admin-v2/ClassPageParts';
 import { CourseChip } from './admin-v2/ClassRowParts';
 import { ClassWizard } from './admin-v2/ClassWizard';
 import { ClassSetupBand, useClassSetup, type SetupTarget } from './admin-v2/ClassSetupBand';
+import { classParentLinksKey, useClassParentLinks, useTeacherParentStatus } from './admin-v2/useClassParentLinks';
 import { ClassOverview, type AddWay, type ClassEditor } from './admin-v2/ClassOverview';
 import { classRegisterEn } from '../../i18n/class-register.en';
 import { classRegisterTh } from '../../i18n/class-register.th';
@@ -69,7 +72,7 @@ type Card = { username: string; temporary_password: string };
 type FormNote = { form: 'create' | 'manage' | 'pupil'; kind: 'error' | 'ok'; text: string; field?: 'code' | 'name' | 'teacher' };
 // P4·C review 4-5: each one-time code keeps where it was made ('add' = the add-pupils form, else the pupil's id), so the new
 // Overview shows it there instead of at the top of the page.
-const NO_CARDS = { classId: '', list: [] as Card[], at: '' }, NO_INVITE = { classId: '', token: '', at: '', emailed: false };
+const NO_CARDS = { classId: '', list: [] as Card[], at: '' }, NO_PARENT_LINK = { classId: '', at: '' };
 type Run = (fn: () => PromiseLike<{ error: { code?: string; message?: string } | null }>, success?: string, options?: ActionOptions) => Promise<boolean>;
 
 export function ClassesTab({ data, run, admin, preview = false }: { data: OpsData; run: Run; admin: boolean; preview?: boolean }) {
@@ -111,7 +114,8 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const base = admin ? '/admin' : '/teach';
   // One-time codes live only in memory, with the class they were made for (Claude 02:18 R9 P3 #8).
   const [cards, setCards] = useState(NO_CARDS);
-  const [invite, setInvite] = useState(NO_INVITE);
+  // The open one-step parent panel (link-parent), with the class it was opened in; its card lives inside the panel.
+  const [parentLink, setParentLink] = useState(NO_PARENT_LINK);
   const [declining, setDeclining] = useState(false);
   const [declineError, setDeclineError] = useState('');
   const [declineCloses, setDeclineCloses] = useState(0);
@@ -193,7 +197,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const selected = visibleClasses.find((c) => c.id === classId)
     ?? (!admin || (!classId && location.hash === '#accounts') ? shownClasses[0] : undefined);
   // One-time codes, form notes and a started decline go when the class shown or the user changes (P3 #8).
-  useEffect(() => { setCards(NO_CARDS); setInvite(NO_INVITE); setDeclining(false); setDeclineError(''); setNote(null); setAsk(null); committedDecline.current = null;
+  useEffect(() => { setCards(NO_CARDS); setParentLink(NO_PARENT_LINK); setDeclining(false); setDeclineError(''); setNote(null); setAsk(null); committedDecline.current = null;
     setAdding(undefined); setEditing(null); setHighlightPupil(undefined); }, [selected?.id, auth.session?.user.id]);
   // Teachers' "Student accounts" link: keep the roster in view while the class page settles (fix request B).
   const rosterShown = !!selected;
@@ -277,7 +281,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     onOpen={id => openClass(id)} /> : null;
   // The confirm names the person (Claude 05:07 P3). A failed pause or resume may have half happened (the account
   // paused, its sign-in not yet blocked), so it says so and reloads, instead of 'nothing was saved'.
-  const pc = locale === 'en' ? classPageEn : classPageTh;
+  const pc = locale === 'en' ? classPageEn : classPageTh, plCopy = locale === 'en' ? parentLinkEn : parentLinkTh;
   // The switched-off admin view keeps the browser's confirm and prompt (the W4 and workflow specs accept those dialogs).
   const inline = preview || !admin;
   const askFirst = (row: string, text: string, ok: string, go: (value: string) => void, field?: boolean) => {
@@ -395,8 +399,23 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
   const view = location.hash === '#class-setup' ? 'setup' : location.hash === '#staff-accounts' ? 'accounts' : 'list';
   const attention = v2 ? classAttention(visibleClasses, data, today, meetings) : [];
   // T1 P4·C: the class page's setup band (Lessons, Pupils, Parents, Class details) with one Next, for a live class.
-  const setupState = useClassSetup({ data, classId: selected?.id, algonova, teacherId: selected?.teacher_id, weeklyPattern: selected?.weekly_pattern,
+  const classPupilIds = data.class_members.filter(m => m.class_id === selected?.id).map(m => String(m.student_id));
+  const parentLinkRows = useClassParentLinks(selected?.id, classPupilIds, admin && !!selected && !browsing);
+  const teacherParents = useTeacherParentStatus(selected?.id, !admin && !browsing && !declined);
+  const parentTarget = params.get('link-parent');
+  const targetEligible = !!parentTarget && classPupilIds.includes(parentTarget) && data.student_profiles.some(p => p.user_id === parentTarget)
+    && data.profiles.some(p => p.id === parentTarget && p.status === 'active');
+  useEffect(() => {
+    if (admin && canManageAccounts && selected?.id && !browsing && targetEligible && parentTarget) {
+      setParentLink({ classId: selected.id, at: parentTarget });
+    }
+  }, [admin, canManageAccounts, selected?.id, browsing, targetEligible, parentTarget, location.key]);
+  const setupState = useClassSetup({ data, classId: selected?.id, algonova, teacherId: selected?.teacher_id, weeklyPattern: selected?.weekly_pattern, parentLinks: parentLinkRows.data,
     active: v2 && !browsing && !!selected && !declined && !pendingReview && selected.status === 'active' });
+  const parentLinksError = parentLinkRows.isError && <div role="alert" className="ops-flag">
+    <p>{plCopy.linksLoadError}</p>
+    <button type="button" disabled={parentLinkRows.isFetching} onClick={() => void parentLinkRows.refetch()}>{copy.retry}</button>
+  </div>;
   const backToList = <Link className="admin-classes-back" to={`${base}/classes`}><ArrowLeft size={18} aria-hidden="true" />{pc.back}</Link>;
   const jumps: [typeof Users, string, string, string][] = [
     [FileClock, (locale === 'en' ? classRegisterEn : classRegisterTh).tab, pc.tiles.register, `${base}/classes?view=register`],
@@ -458,18 +477,34 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
       return { error: null };
     }));
   };
-  const inviteParent = (studentId: string) => {
-    if (!canManageAccounts) return;
-    askFirst(studentId, copy.parentEmail, pc.inviteOk, (email) => {
-      if (!email) return;
-      void run(async () => {
-        const r = await edge('invite-parent', { student_id: studentId, email });
-        setInvite({ classId: current, token: r.token, at: studentId, emailed: r.emailed === true });
-        void queryClient.invalidateQueries({ queryKey: ['class-parent-invites'] });
-        return { error: null };
-      });
-    }, true);
+  // Owner #10775 / #11777: an admin makes and links the parent account in the pupil's row (link-parent); no invite code.
+  const openParentLink = (studentId: string) => {
+    if (!canManageAccounts || !admin) return;
+    setAsk(null); setParentLink({ classId: current, at: studentId });
   };
+  const parentPanel = (studentId: string) => admin && canManageAccounts && parentLink.classId === current && parentLink.at === studentId && <LinkParentPanel
+    key={`${auth.session?.user.id}:${current}:${studentId}`} studentId={studentId} child={name(studentId)} locale={locale} signInUrl={`${window.location.origin}/login`}
+    call={body => edge('link-parent', body)}
+    onLinked={answer => {
+      const key = classParentLinksKey(auth.session?.user.id, auth.profile?.org_id, current, classPupilIds);
+      // A read started before the write must not replace the confirmed link.
+      void queryClient.cancelQueries({ queryKey: key, exact: true });
+      queryClient.setQueryData<Row[]>(key, rows => [
+        ...(rows ?? []).filter(row => row.student_id !== studentId || row.guardian_id !== answer.parent_id),
+        { student_id: studentId, guardian_id: answer.parent_id, verified_at: new Date().toISOString(), display_name: answer.display_name },
+      ]);
+      for (const prefix of ['class-parent-links', 'class-parent-names', 'operations', 'family-attention', 'parent-card-links']) {
+        void queryClient.invalidateQueries({ queryKey: [prefix] });
+      }
+    }}
+    onClose={() => {
+      setParentLink(NO_PARENT_LINK);
+      if (parentTarget) {
+        const search = new URLSearchParams(params); search.delete('link-parent');
+        navigate({ search: search.toString(), hash: location.hash }, { replace: true });
+      }
+      (document.getElementById(`pupil-${studentId}`) ?? document.getElementById(`account-${studentId}`))?.focus();
+    }} />;
   const addPupil = (form: HTMLFormElement) => {
     const displayName = String(new FormData(form).get('display_name') ?? '').trim();
     if (!displayName) { setNote({ form: 'pupil', kind: 'error', text: copy.pupilNameRequired, field: 'name' }); focusAfter('pupil'); return; }
@@ -641,9 +676,10 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
           const frozen = status === 'frozen', noLogin = status === 'roster_only';
           // Reset and invite need a login that is not paused (K17 refuses both); the group is drawn only when it
           // holds a button (P3 #1, #4).
+          const linkedParent = parentLinkRows.data?.some(link => link.student_id === m.student_id && link.verified_at);
           const actions = [
             canManageAccounts && !noLogin && !frozen && <button key="reset" type="button" onClick={() => resetPassword(m.student_id, s?.username ?? '')}>{copy.resetPassword}</button>,
-            canManageAccounts && !noLogin && !frozen && <button key="invite" type="button" onClick={() => inviteParent(m.student_id)}>{copy.parentInvite}</button>,
+            admin && canManageAccounts && parentLinkRows.data && !setupState && !noLogin && !frozen && <button key="parent" type="button" onClick={() => openParentLink(m.student_id)}>{linkedParent ? plCopy.openAnother : plCopy.open}</button>,
             admin && !noLogin && <button key="freeze" type="button" onClick={() => toggleFreeze(m.student_id, !frozen)}>{frozen ? copy.unfreeze : copy.freeze}</button>,
             // A pause whose ban step failed stays paused; this repeats it (freeze-account's retry path). Secondary to
             // Resume, with its reason beside it (P3 #2).
@@ -664,6 +700,9 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
               <th scope="row">{name(m.student_id)}<small>{noLogin ? refOf(m.student_id) : s?.username}</small>
                 {group && (v2 ? <details className="admin-row-menu"><summary>{pc.manage}<span className="school-today-sr-only">: {name(m.student_id)}</span></summary>{group}</details> : group)}
                 {askView(m.student_id)}
+                {!setupState && admin && linkedParent && <small>{pc.overview.linked}</small>}
+                {!admin && teacherParents.data?.some(row => row.student_id === m.student_id) && <small data-parent-status>{teacherParents.data.some(row => row.student_id === m.student_id && row.linked === true) ? plCopy.teacherLinked : plCopy.teacherUnlinked}</small>}
+                {!setupState && parentPanel(m.student_id)}
               </th>
               <td>{noLogin ? copy.noLogin : frozen ? copy.frozen : s?.must_change_password ? copy.firstPassword : copy.activated}</td>
               {summary && <td className="admin-roster-done">
@@ -721,15 +760,6 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
       <button type="button" onClick={() => setCards(NO_CARDS)}>{copy.clearCodes}</button>
     </section>
   );
-  const inviteBlock = invite.classId === current && invite.token && (
-    <aside className="ops-cards" aria-live="polite">
-      <p>{invite.emailed ? copy.inviteEmailed : copy.inviteNotEmailed}</p>
-      <p>{copy.inviteHelp}</p>
-      <code>{invite.token}</code>
-      <button type="button" onClick={() => void navigator.clipboard.writeText(invite.token)}>{copy.copyCode}</button>
-      <button type="button" onClick={() => setInvite(NO_INVITE)}>{copy.clear}</button>
-    </aside>
-  );
   const lessonAccess = <BulkLessonAccessSection data={data} classId={current}>
   <p className="ops-muted">{t.accessHelp}</p>
   <div className="ops-list">
@@ -773,7 +803,9 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
     // P4·C item 1: on the new admin class page the add buttons are on Overview, so #accounts lands there. Teachers, and an
     // audit link to one pupil (?account=), keep People, where that pupil's row is.
     const fromHash = location.hash === '#lesson-access' && has('lessons') ? 'lessons' : location.hash === '#accounts' && has('people') && !(admin && setupState && !accountTarget) ? 'people' : 'overview';
-    const section = picked && picked.classId === current && picked.hash === location.hash && has(picked.section) ? picked.section : fromHash;
+    const section = parentTarget && targetEligible && parentLink.at === parentTarget && parentLink.classId === current
+      ? (setupState ? 'overview' : 'people')
+      : picked && picked.classId === current && picked.hash === location.hash && has(picked.section) ? picked.section : fromHash;
     const pick = (key: string) => setPicked({ classId: current, hash: location.hash, section: key });
     const tabKeys = (e: KeyboardEvent<HTMLDivElement>) => {
       const i = sections.findIndex(([k]) => k === section), n = sections.length;
@@ -889,6 +921,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
           <div className="admin-class-head">{heading}{action}</div>
           {overviewCards && metaLine}
           {band}
+          {parentLinksError}
           {!overviewCards && facts}
           {!overviewCards && hint}
           {reviewBlock}
@@ -905,8 +938,8 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
               addWays={modes} adding={addingNow} onAdd={setAdding} canManage={canManageAccounts}
               addForm={addingNow === 'existing' ? addExistingForm : addingNow === 'accounts' ? createStudentsForm
                 : addingNow === 'noLogin' ? <><p className="ops-muted">{copy.addNoLoginHelp}</p>{noLoginForm}</> : null}
-              onNewPassword={resetPassword} onLinkParent={inviteParent}
-              askView={id => <>{askView(id)}{cards.at === id && cardsBlock}{invite.at === id && inviteBlock}</>}
+              canLinkParent={admin} onNewPassword={resetPassword} onLinkParent={openParentLink}
+              askView={id => <>{askView(id)}{cards.at === id && cardsBlock}{parentPanel(id)}</>}
               addResult={cards.at === 'add' && cardsBlock}
               lessons={lessons} lessonsGiven={lessonsGiven} onGiveLessons={giveLessons}
               teacherName={selected.teacher_id ? name(selected.teacher_id) || detailCopy.teacherUnavailable : ''}
@@ -958,7 +991,6 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
               {eachLesson}</div></>}
             {rosterTable}
             {!overviewCards && cardsBlock}
-            {!overviewCards && inviteBlock}
           </div>}
           {has('lessons') && <div {...panel('lessons')}>
             <h3 id="lesson-access" tabIndex={-1}>{copy.lessonAccess}</h3>
@@ -1020,6 +1052,7 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
 
       {!admin && <p className="ops-muted">{t.teacherRosterHelp}</p>}
       {canManageAccounts && <p className="ops-muted">{algonova ? copy.rosterAlgonovaHelp : t.rosterHelp}</p>}
+      {parentLinksError}
       {rosterTable}
 
       {admin && !algonova && <details className="ops-panel">
@@ -1028,7 +1061,6 @@ export function ClassesTab({ data, run, admin, preview = false }: { data: OpsDat
       </details>}
 
       {cardsBlock}
-      {inviteBlock}
 
       {canManageAccounts && !algonova && <><h3 className="ops-class-group" id={`${ids}-lessons`}><b>{admin ? 3 : 1}</b>{t.groupLessons}</h3><h3 id="lesson-access" tabIndex={-1}>{copy.lessonAccess}</h3>
       {lessonAccess}</>}

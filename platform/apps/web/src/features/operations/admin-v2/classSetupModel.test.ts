@@ -54,11 +54,11 @@ describe('pupil rows', () => {
       { id: 'r', display_name: 'Demo Pupil C', status: 'roster_only' }, { id: 'z', display_name: 'Demo Pupil D', status: 'frozen' },
       { id: 'p', display_name: 'Demo Parent A', status: 'active' }],
   };
-  const links = [{ guardian_id: 'p', student_id: 'a' }];
+  const links = [{ guardian_id: 'p', student_id: 'a', verified_at: '2026-12-07' }];
 
   it('lists only this class, by name, with sign-in state and parents', () => {
     expect(setupPupils('c1', rows, links)).toEqual([
-      { id: 'a', name: 'Demo Pupil A', username: 'demo.pupil.a', login: 'signedIn', parents: ['Demo Parent A'] },
+      { id: 'a', name: 'Demo Pupil A', username: 'demo.pupil.a', login: 'signedIn', parents: ['Demo Parent A'], hasVerifiedParent: true },
       { id: 'b', name: 'Demo Pupil B', username: 'demo.pupil.b', login: 'firstPassword', parents: [] },
       { id: 'r', name: 'Demo Pupil C', username: null, login: 'noLogin', parents: [] },
       { id: 'z', name: 'Demo Pupil D', username: 'demo.pupil.z', login: 'paused', parents: [] },
@@ -73,6 +73,15 @@ describe('pupil rows', () => {
     expect(setupPupils('c1', rows, links).some(p => p.invited)).toBe(false);
   });
 
+  it('does not wait for a profile name to count a verified link', () => {
+    const pupils = setupPupils('c1', rows, [{ guardian_id: 'new', student_id: 'b', verified_at: '2026-12-07' },
+      { guardian_id: 'p', student_id: 'a', verified_at: null }]);
+    expect(pupils.find(p => p.id === 'b')).toMatchObject({ parents: [], hasVerifiedParent: true });
+    const named = setupPupils('c1', rows, [{ guardian_id: 'new', student_id: 'b', verified_at: '2026-12-07', parent_contacts: { display_name: 'Khun Synthetic' } }]);
+    expect(named.find(p => p.id === 'b')?.parents).toEqual(['Khun Synthetic']);
+    expect(pupils.find(p => p.id === 'a')?.hasVerifiedParent).toBeUndefined();
+  });
+
   it('counts open lessons of this class only, and parents among pupils who sign in', () => {
     const pupils = setupPupils('c1', rows, links);
     const lessons = [{ id: 'l1' }, { id: 'l2' }, { id: 'l3' }];
@@ -85,7 +94,7 @@ describe('pupil rows', () => {
 describe('the one Next button', () => {
   it('goes to the section that does the step; parents land on the first pupil with none', async () => {
     const { setupTarget } = await import('./classSetupModel');
-    const pupils = [{ id: 'a', name: 'A', username: 'a', login: 'signedIn' as const, parents: ['P'] }, { id: 'b', name: 'B', username: 'b', login: 'firstPassword' as const, parents: [] }];
+    const pupils = [{ id: 'a', name: 'A', username: 'a', login: 'signedIn' as const, parents: ['P'], hasVerifiedParent: true as const }, { id: 'b', name: 'B', username: 'b', login: 'firstPassword' as const, parents: [] }];
     expect(setupTarget('lessons', pupils)).toEqual({ hash: '#lesson-access' });
     expect(setupTarget('pupils', [])).toEqual({ hash: '#accounts' });
     expect(setupTarget('parents', pupils)).toEqual({ hash: '#accounts', pupil: 'b' });
