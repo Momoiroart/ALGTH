@@ -20,9 +20,11 @@ export interface ScholarsRoadStageProps {
   onReady?: () => void;
   /** The mounted stage handle, or null when the still fallback is shown / the scene is disposed. */
   onStage?: (stage: RoadStageHandle | null) => void;
+  /** Harness stills only: keep the drawing buffer so the canvas can be captured. Never set on the learner route. */
+  capture?: boolean;
 }
 
-export function ScholarsRoadStage({ gates, locale = 'th', title, onReady, onStage }: ScholarsRoadStageProps) {
+export function ScholarsRoadStage({ gates, locale = 'th', title, onReady, onStage, capture = false }: ScholarsRoadStageProps) {
   const prefs = useDevicePrefs();
   const host = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
@@ -38,6 +40,8 @@ export function ScholarsRoadStage({ gates, locale = 'th', title, onReady, onStag
       const stage = mountRoadStage(host.current, {
         gates,
         reducedMotion: prefs.reducedMotion,
+        preserveDrawingBuffer: capture,
+        isolateFocus: capture,
         onReady,
         onLost: () => { if (!cancelled) setFailed(true); },
       });
@@ -45,7 +49,7 @@ export function ScholarsRoadStage({ gates, locale = 'th', title, onReady, onStag
       dispose = () => { stage.dispose(); onStage?.(null); };
     }).catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; dispose?.(); };
-  }, [gates, still, prefs.reducedMotion, onReady, onStage]);
+  }, [gates, still, prefs.reducedMotion, onReady, onStage, capture]);
   return (
     <div className="scholars-road-stage" data-mode={still ? 'still' : '3d'} data-testid="scholars-road-stage">
       {still ? <Stage25D particles="lanterns" locale={locale} title={title} className="scholars-road-stage-still"

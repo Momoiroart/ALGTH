@@ -42,6 +42,10 @@ export const cutsceneProgress = (ms: number) => Math.min(1, Math.max(0, ms / CUT
 export interface RoadStageOptions {
   gates: readonly RoadGate[];
   reducedMotion?: boolean;
+  /** Capture mode only (harness stills): keep the drawing buffer so canvas.toDataURL returns the frame. */
+  preserveDrawingBuffer?: boolean;
+  /** Capture mode only: show just the focused gate (neighbours would stand in front or behind the still). */
+  isolateFocus?: boolean;
   onReady?: () => void;
   onLost?: (reason: string) => void;
 }
@@ -61,7 +65,7 @@ export function mountRoadStage(host: HTMLElement, options: RoadStageOptions): Ro
   canvas.style.height = '100%';
   canvas.style.display = 'block';
   host.append(canvas);
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor(), alpha: false, powerPreference: 'low-power' });
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor(), alpha: false, powerPreference: 'low-power', preserveDrawingBuffer: options.preserveDrawingBuffer ?? false });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.setClearColor('#2b2440');
   const scene = new THREE.Scene();
@@ -78,14 +82,6 @@ export function mountRoadStage(host: HTMLElement, options: RoadStageOptions): Ro
   road.rotation.x = -Math.PI / 2;
   road.position.set(0, -0.02, -4);
   scene.add(road);
-  const lanterns = new THREE.Group();
-  scene.add(lanterns);
-  const lanternMaterial = new THREE.MeshBasicMaterial({ color: '#e8b45a' });
-  for (const spot of gatePlacements(options.gates.length)) {
-    const lantern = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 8), lanternMaterial);
-    lantern.position.set(spot.x * 1.9, 1.5, spot.z + 0.7);
-    lanterns.add(lantern);
-  }
   const loaded: THREE.Object3D[] = [];
   const decoder = createModelDecoder();
   const abort = new AbortController();
@@ -96,7 +92,10 @@ export function mountRoadStage(host: HTMLElement, options: RoadStageOptions): Ro
   const draw = () => renderer.render(scene, camera);
   /** A gate's own size decides how far the camera stands, so a tall hall and a wide qilin both frame whole. */
   const radii: number[] = [];
+  /** Gates nearer the camera than the focused one would sit in front of it (d1 hid d2 at full size); hide them. */
+  const gateModels: THREE.Object3D[] = [];
   const placeCamera = () => {
+    gateModels.forEach((model, index) => { model.visible = options.isolateFocus ? index === focus : index >= focus; });
     const index = Math.min(focus, Math.max(0, placements.length - 1));
     const spot = placements[index] ?? placements[0];
     if (!spot) return;
@@ -125,6 +124,7 @@ export function mountRoadStage(host: HTMLElement, options: RoadStageOptions): Ro
         model.rotation.y = spot.turn;
         scene.add(model);
         loaded.push(model);
+        gateModels[index] = model;
       }));
       if (disposed) return;
       ready = true;

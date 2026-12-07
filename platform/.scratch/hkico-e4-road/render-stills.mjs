@@ -38,7 +38,7 @@ await page.route('http://hkico-e4.test/**', async route => {
   const file = roots.map(base => path.resolve(base, name)).find((candidate, index) => candidate.startsWith(roots[index] + path.sep) && fs.existsSync(candidate));
   await route.fulfill(file ? { body: fs.readFileSync(file), contentType: types[path.extname(file)] ?? 'application/octet-stream' } : { status: 404, body: 'missing' });
 });
-await page.goto('http://hkico-e4.test/?path=scratch&locale=th', { waitUntil: 'load' });
+await page.goto('http://hkico-e4.test/?path=scratch&locale=th&capture=1', { waitUntil: 'load' });
 await page.waitForFunction(() => window.__status === 'ready', undefined, { timeout: 60000 });
 const results = [];
 for (let index = 0; index < gates.length; index++) {

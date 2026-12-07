@@ -14,6 +14,7 @@ const GATES: Record<RoadPath, readonly RoadGate[]> = {
 const params = new URLSearchParams(location.search);
 const path = (params.get('path') ?? 'scratch') as RoadPath;
 const locale = (params.get('locale') ?? 'th') === 'en' ? 'en' : 'th';
+const capture = params.has('capture');
 const gates = GATES[path] ?? GATES.scratch;
 const status = document.getElementById('status')!;
 const say = (text: string) => { status.textContent = text; };
@@ -26,6 +27,7 @@ root.render(createElement(ScholarsRoadStage, {
   gates,
   locale,
   title: locale === 'en' ? 'Lantern Hall' : 'หอโคมไฟ',
+  capture,
   onReady: () => { window.__status = 'ready'; say(`ready · ${path} · ${locale}`); },
   onStage: (stage: RoadStageHandle | null) => {
     window.__roadStage = stage;
