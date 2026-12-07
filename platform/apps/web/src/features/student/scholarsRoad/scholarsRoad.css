@@ -1,5 +1,5 @@
 /* HKICO E3 Scholar's Road: the lantern-road route map, cutscene card and themed review screen.
-   Presentation only — reduced motion and Lite degrade to the same layout without animation. */
+   Presentation only: reduced motion and Lite degrade to the same layout without animation. */
 .scholars-road {
   --road-ink: #1b2440;
   --road-gold: #e8b45a;
@@ -10,7 +10,8 @@
   gap: 16px;
   min-height: 100%;
   padding: 16px clamp(12px, 3vw, 28px) 20px;
-  background: linear-gradient(180deg, #2b2440 0%, #3a2c4e 62%, #4a3350 100%);
+  background-color: #2b2440;
+  background-image: linear-gradient(180deg, #2b2440 0%, #3a2c4e 62%, #4a3350 100%);
   color: var(--road-paper);
 }
 .road-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; }
@@ -19,16 +20,18 @@
 .road-back { border: 0; background: transparent; color: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 2px 8px; }
 
 .road-paths { display: flex; flex-wrap: wrap; gap: 8px; }
+/* The app tab-track token is cream; keep this track dark so cream inactive tabs and the gold selection both read. */
+.scholars-road .road-paths[role=tablist] { background-color: #41344e; }
 .road-path {
   border: 1px solid rgba(232, 180, 90, .45);
   border-radius: 999px;
   padding: 7px 14px;
-  background: rgba(255, 248, 236, .06);
-  color: inherit;
+  background-color: var(--road-paper);
+  color: var(--road-ink);
   font: inherit;
   cursor: pointer;
 }
-.road-path-active { background: rgba(232, 180, 90, .22); border-color: var(--road-gold); font-weight: 700; }
+.road-path-active { background-color: var(--road-gold); border-color: var(--road-gold); font-weight: 700; }
 .road-path-count { margin-left: 8px; font-size: .78rem; opacity: .85; }
 
 .road-map {
@@ -55,7 +58,7 @@
   padding: 14px 10px 12px;
   border: 1px solid rgba(232, 180, 90, .5);
   border-radius: 12px;
-  background: rgba(255, 248, 236, .08);
+  background-color: #41344e;
   color: inherit;
   font: inherit;
   text-align: center;
@@ -70,7 +73,7 @@
 .road-gate-ribbon { font-size: .72rem; color: var(--road-gold); border: 1px solid rgba(232, 180, 90, .55); border-radius: 999px; padding: 1px 8px; }
 .road-gate-state { min-height: 1em; font-size: .74rem; opacity: .8; }
 .road-gate-seal { margin-top: 2px; }
-.road-gate.road-now .road-gate-open { background: rgba(232, 180, 90, .18); border-color: var(--road-gold); box-shadow: 0 0 0 1px rgba(232, 180, 90, .4); }
+.road-gate.road-now .road-gate-open { background-color: #554059; border-color: var(--road-gold); box-shadow: 0 0 0 1px rgba(232, 180, 90, .4); }
 .road-special .road-gate-ribbon { background: rgba(232, 180, 90, .25); }
 
 .road-main {
@@ -78,7 +81,8 @@
   padding: 12px 22px;
   border: 0;
   border-radius: 12px;
-  background: linear-gradient(180deg, #f2c56b, #df9d3f);
+  background-color: var(--road-gold);
+  background-image: linear-gradient(180deg, #f2c56b, #df9d3f);
   color: var(--road-ink);
   font: inherit;
   font-weight: 700;
@@ -94,7 +98,7 @@
   padding: 22px 18px;
   border: 1px solid rgba(232, 180, 90, .5);
   border-radius: 14px;
-  background: rgba(255, 248, 236, .08);
+  background-color: #41344e;
   text-align: center;
 }
 .road-review h2 { margin: 0; font-size: 1.2rem; }
@@ -133,7 +137,8 @@
   padding: 12px 16px;
   border: 1px solid rgba(232, 180, 90, .4);
   border-radius: 12px;
-  background: linear-gradient(180deg, rgba(232, 180, 90, .14), rgba(232, 180, 90, .04));
+  background-color: #41344e;
+  background-image: linear-gradient(180deg, rgba(232, 180, 90, .14), rgba(232, 180, 90, .04));
 }
 .road-hall-lantern { width: 14px; height: 22px; border-radius: 8px 8px 5px 5px; background: var(--road-gold); box-shadow: 0 0 10px rgba(232, 180, 90, .7); }
 .road-hall-title { margin: 0; font-size: 1rem; }
