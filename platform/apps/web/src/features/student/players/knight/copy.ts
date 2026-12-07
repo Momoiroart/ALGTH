@@ -4,8 +4,8 @@
 // Screen-reader-only names (board, reading, trail, stopState, pongTicks, arrow key names) keep their full words.
 type Locale = 'en' | 'th';
 const pongTh = 'ป๋อง';
-// Kit the Knight walks the board (C1); Pong gives the hints. อัศวิน⁠คิด keeps a word joiner so the name never splits.
-const kitTh = 'อัศวิน⁠คิด';
+// Kit the Knight walks the board (C1); Pong gives the hints. อัศวิน\u2060คิด keeps a word joiner so the name never splits.
+const kitTh = 'อัศวิน\u2060คิด';
 
 export interface KnightCopy {
   title: string;

@@ -32,9 +32,12 @@ it.each([2, 4] as const)('activates stop %i using the shipped GLBs', async index
   vi.stubGlobal('self', globalThis);
   vi.stubGlobal('createImageBitmap', imageDimensions);
   const decoder = createModelDecoder();
-  const read = async (name: ModelName) => Uint8Array.from(await readFile(name === 'traveller'
-    ? '../../packages/lantern-art/assets/models/explorer.glb'
-    : `src/features/auth/journey/assets/${MODEL_FILES[name]}`)).buffer;
+  const read = async (name: ModelName) => Uint8Array.from(await readFile(new URL(
+    name === 'traveller'
+      ? '../../../../../../packages/lantern-art/assets/models/explorer.glb'
+      : `./assets/${MODEL_FILES[name]}`,
+    import.meta.url,
+  ))).buffer;
   const manager = createJourneyAssets({} as WebGLRenderer, { ...decoder, read });
   try {
     await manager.core;

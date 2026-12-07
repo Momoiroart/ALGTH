@@ -93,6 +93,8 @@ describe('the focus ring in the theme’s primary', () => {
       'apps/web/src/features/registration/registration.css: .registration-page h1:focus → none',
       // The saved class setups' heading, focused after a setup is deleted (tabindex -1); :focus-visible keeps the primary ring.
       'apps/web/src/features/operations/admin-v2/setup-drafts.css: .setup-drafts h3:focus → none',
+      // Parent-link panel result heading (LinkParentPanel.tsx:79,95): receives programmatic focus (tabIndex={-1}), not a control.
+      'apps/web/src/features/operations/admin-v2/class-page.css: .admin-parent-link > h4:focus → none',
       // The Parent Home week's today marker: an ink ring round the day's dot, not a focus ring.
       'apps/web/src/features/family/family.css: .family-week-days li[data-today] .family-week-dot → var(--color-ink)',
       // A5 (30 Oct lesson plan): Look here's orange ring round the stage while Look here is pointed at, not a focus ring.
@@ -191,6 +193,7 @@ describe('the focus ring in the theme’s primary', () => {
   // The maps' 2D grounds (MAP and P2): the desert's sand and the all-courses sea, drawn with tokens and color-mix(). Their
   // controls ring in the house ink (--color-focus), not the primary, so they are checked on their own below.
   const MAP_GROUNDS = ['.kp-map-flat', '.desert-map-flat', '.course-sea-flat'];
+  const MARS_GROUNDS = ['.mars-board'];
   const gradients = rules.filter(({ body }) => declarations(body).some(([name, text]) => /^background(?:-image)?$/.test(name) && /gradient\(/.test(text)));
   const replaced = new Set(gradients.filter(({ selector }) => selector.startsWith(DARK)).map(({ selector }) => selector.slice(DARK.length)));
   /** #abc, #abcd, #aabbcc, #aabbccdd, rgb() and rgba() as #aabbcc (the alpha left out), white and black too. */
@@ -226,7 +229,7 @@ describe('the focus ring in the theme’s primary', () => {
   const ends = { light: new Set<string>(), dark: new Set<string>() }; const shades = { light: new Set<string>(), dark: new Set<string>() };
   const unknown: string[] = [];
   for (const { file, selector, body } of gradients) {
-    if (FILLS.includes(selector) || MAP_GROUNDS.includes(selector)) continue;
+    if (FILLS.includes(selector) || MAP_GROUNDS.includes(selector) || MARS_GROUNDS.includes(selector)) continue;
     for (const [name, text] of declarations(body)) if (/^background(?:-image|-color)?$/.test(name)) for (const part of parts(text)) {
       if (SYNTAX.test(part) || THEME.test(part)) continue;
       const six = hex(part);
@@ -273,6 +276,29 @@ describe('the focus ring in the theme’s primary', () => {
     ].sort());
     expect(gradients.filter(({ selector }) => FILLS.includes(selector)).map(({ selector }) => selector)).toEqual(expect.arrayContaining(FILLS));
     expect(gradients.filter(({ selector }) => MAP_GROUNDS.includes(selector)).map(({ selector }) => selector)).toEqual(expect.arrayContaining(MAP_GROUNDS));
+    expect(gradients.filter(({ selector }) => MARS_GROUNDS.includes(selector)).map(({ selector }) => selector)).toEqual(expect.arrayContaining(MARS_GROUNDS));
+  });
+  test('the Mars stage ground: the two-tone ink ring keeps 3:1 across every gradient shade in light and dark, with forced-colors preserved', () => {
+    const mars = 'apps/web/src/features/student/players/mars/mars.css';
+    const marsInk = value(mars, '.mars-player', '--mars-ink');
+    const marsSurface = value(mars, '.mars-player', '--mars-surface');
+    expect([marsInk, marsSurface]).toEqual(['#2a1a16', '#fffaf3']);
+    // Mars stage sets the two-tone ink ring tokens so any focusable element inside keeps high contrast in both light and dark themes.
+    expect(value(mars, '.mars-stage', '--color-focus')).toBe('var(--mars-ink)');
+    expect(value(mars, '.mars-stage', '--color-focus-offset')).toBe('var(--mars-surface)');
+    expect(value(mars, '.mars-board', 'background')).toBe('linear-gradient(180deg, #e7a57a, #c46a46)');
+    // Current-step decoration uses box-shadow rather than outline so it never overrides keyboard :focus-visible, and no low-contrast rust ring overrides lantern.css.
+    expect(value(mars, '.mars-steps [data-state=now] button', 'outline')).toBe('');
+    expect(value(mars, '.mars-steps button:focus-visible', 'outline')).toBe('');
+    expect(value(mars, '.mars-btn:focus-visible', 'outline')).toBe('');
+    const lantern = readFileSync(new URL('../../lantern.css', import.meta.url), 'utf8');
+    expect(lantern).toMatch(/@media\s*\(forced-colors:\s*active\)\s*\{[^}]*outline:\s*3px\s+solid\s+Highlight;\s*box-shadow:\s*none;/);
+    const lerp = (a: string, b: string, t: number) => `#${[1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('')}`;
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) {
+      const shade = lerp('#e7a57a', '#c46a46', t);
+      expect(contrast(marsInk, shade), `Mars ink ring on ${shade} (t=${t})`).toBeGreaterThanOrEqual(3);
+    }
+    expect(contrast(marsInk, marsSurface), 'Mars ink ring vs offset stroke').toBeGreaterThanOrEqual(4.5);
   });
   test('the map grounds: the ink ring keeps 3:1 on the sand and the sea in both themes, and the bar and cards keep their words (MAP dark fix)', () => {
     const tokens = 'packages/ui/src/tokens.css', map = 'packages/ui/src/map.css';

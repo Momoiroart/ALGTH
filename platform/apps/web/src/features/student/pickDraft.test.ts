@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs';
 import { QueryClient, QueryObserver } from '@tanstack/react-query';
 import { describe, expect, it, vi } from 'vitest';
 import { DRAFT_BYTES, confirmedCopy, pickDraft } from './LessonPage';
+import { CATALOGUE_HIDDEN_KNIGHT_SLUGS, isArchivedKnightLesson } from './courseMapModel';
 
 // E1, P1 (the Owner 17 Oct 08:43): when in doubt the server's draft wins. Synthetic values only.
 const row = (updated_at?: string | null, draft_code = 'server') => ({ draft_code, content_version: 'v1', updated_at });
@@ -72,11 +73,22 @@ describe('confirmedCopy (G1 review P3: a quick return never loses its device cop
 });
 
 describe('the lesson query is never served from the cache (P1, gcTime 0)', () => {
-  it('LessonPage asks for gcTime 0 on the lesson query', () => {
+  it('LessonPage asks for gcTime 0 on the lesson query and enforces fresh-read/archive gating', () => {
     const source = readFileSync(new URL('./LessonPage.tsx', import.meta.url), 'utf8');
-    expect(source).toContain("useQuery({ queryKey: ['lesson',auth.session?.user.id,lessonId], gcTime: 0, queryFn:");
-    // and the page waits for this visit's own read before it opens the lesson (a late save can refill the cache)
-    expect(source).toContain('if (query.isPending || !query.isFetchedAfterMount ||');
+    expect(source).toMatch(/useQuery\(\{\s*queryKey:\s*\['lesson',auth\.session\?\.user\.id,lessonId\],\s*gcTime:\s*0,/);
+    // Non-archived lessons always wait for this visit's own read before opening SavedLesson (a late save can refill the cache).
+    // Archived Module 3 lessons disable the player query and render the archived notice before SavedLesson.
+    expect(source).toContain('const archived = !!query.data && isArchivedKnightLesson(query.data.slug);');
+    expect(source).toContain('enabled: known && !archived');
+    expect(source).toContain('if (query.isPending || (!query.isFetchedAfterMount && !archived) || (known && !archived && player.isPending))');
+    const archivedAt = source.indexOf('if (archived && query.data) return <section className="lesson-archived"');
+    const savedAt = source.indexOf('return <SavedLesson ');
+    expect(archivedAt).toBeGreaterThan(-1);
+    expect(savedAt).toBeGreaterThan(archivedAt);
+    const [archivedSlug] = [...CATALOGUE_HIDDEN_KNIGHT_SLUGS];
+    expect(archivedSlug).toBeTruthy();
+    expect(isArchivedKnightLesson(archivedSlug!)).toBe(true);
+    expect(isArchivedKnightLesson('ck-l1')).toBe(false);
   });
   it('with gcTime 0 the second visit has nothing cached to open with (the default cache would open the first visit row)', async () => {
     const twoVisits = async (gcTime?: number) => {

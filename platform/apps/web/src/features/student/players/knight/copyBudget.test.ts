@@ -10,7 +10,7 @@ import { planCopy } from './copy-plan';
 import { guardianCopy } from './copy-guardians';
 
 type Locale = 'en' | 'th';
-const chars = (s: string) => [...s.replace(/⁠/g, '')].length;
+const chars = (s: string) => [...s.replace(/\u2060/g, '')].length;
 
 /** Sampled Worlds 1-2 UI/feedback copy, with typical arguments and branching lines; excludes task/story copy. */
 function visibleStrings(locale: Locale): Record<string, string> {
@@ -115,8 +115,8 @@ describe('Worlds 1-2 short lines still say what to do (2 Dec 2026 copy review)',
   it('hints say where to stand', () => {
     expect(knightCopy.en.hint(6)).toMatch(/stand on the lantern/i); expect(knightCopy.th.hint(6)).toContain('ยืนบนตะเกียง');
     expect(knightCopy.en.hint(12)).toMatch(/pick/i); expect(knightCopy.th.hint(12)).toContain('เลือก');
-    expect(caveCopy.en.hint(1)).toMatch(/stand by the crab.*Torch/i); expect(caveCopy.th.hint(1)).toMatch(/ยืนข้างปู.*คบ⁠?เพลิง/);
-    expect(caveCopy.en.say.crab).toMatch(/stand by it.*Torch/i); expect(caveCopy.th.say.crab).toMatch(/ยืนข้างปู.*คบ⁠?เพลิง/);
+    expect(caveCopy.en.hint(1)).toMatch(/stand by the crab.*Torch/i); expect(caveCopy.th.hint(1)).toMatch(/ยืนข้างปู.*คบ\u2060?เพลิง/);
+    expect(caveCopy.en.say.crab).toMatch(/stand by it.*Torch/i); expect(caveCopy.th.say.crab).toMatch(/ยืนข้างปู.*คบ\u2060?เพลิง/);
     expect(oasisCopy.en.hint(1)).toMatch(/stand on the bed.*Plant/i); expect(oasisCopy.th.hint(1)).toMatch(/ยืนบนแปลง.*ปลูก/);
     expect(oasisCopy.en.hint(10)).toMatch(/palms and flowers/i); expect(oasisCopy.th.hint(10)).toMatch(/ต้นตาล.*ดอกไม้.*ครบ/);
   });
@@ -132,7 +132,7 @@ describe('Worlds 1-2 short lines still say what to do (2 Dec 2026 copy review)',
   it('Thai already-lit and the hero name read naturally', () => {
     expect(knightCopy.th.say.already).toBe('ไฟติดอยู่แล้ว');
     expect(caveCopy.th.say.already).toBe('ไฟติดอยู่แล้ว');
-    for (const c of Object.values(all)) expect(c.th.kitName).toBe('อัศวิน⁠คิด');
+    for (const c of Object.values(all)) expect(c.th.kitName).toBe('อัศวิน\u2060คิด');
   });
   it.each(['en', 'th'] as const)('%s GridPlayer win titles leave the stars to the star row', (locale) => {
     for (const c of Object.values(grid)) for (const s of [1, 2, 3]) expect(c[locale].say.won(s, 7, 7)).not.toContain('★');

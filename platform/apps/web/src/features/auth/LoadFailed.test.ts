@@ -295,24 +295,46 @@ describe('Try again’s colours', () => {
     return ['', '*', element.tag].includes(type) && (plain.match(/#[\w-]+/g) ?? []).every(id => id === `#${element.id}`)
       && (plain.match(/\.[\w-]+/g) ?? []).every(name => element.classes.includes(name.slice(1)));
   };
+  const chain = [{ tag: 'button', id: '', classes: ['auth-retry'] }, ...ancestors];
+  const pseudoBranches = (compound: string): string[][] => {
+    const groups: string[][] = [];
+    for (let i = 0; i < compound.length; i++) {
+      if (compound[i] === '[') { const end = compound.indexOf(']', i + 1); if (end < 0) break; i = end; continue; }
+      if (compound[i] === '(') {
+        let depth = 1, j = i + 1;
+        while (j < compound.length && depth > 0) { if (compound[j] === '(') depth++; else if (compound[j] === ')') depth--; j++; }
+        if (/:(?:is|where)$/i.test(compound.slice(0, i))) groups.push(split(compound.slice(i + 1, j - 1), /,/));
+        i = j - 1;
+      }
+    }
+    return groups;
+  };
+  const fitsAt = (compound: string, idx: number): boolean => {
+    if (!fits(compound, chain[idx])) return false;
+    if (idx === 0) {
+      const topLevel = compound.replace(/:(?:is|where|has)\((?:[^()]|\([^()]*\))*\)/g, '');
+      if (/:not\(\.auth-retry\)/.test(topLevel)) return false;
+    }
+    return pseudoBranches(compound).every(branches => branches.some(branch => matchesBranch(branch, idx)));
+  };
+  const matchesBranch = (branch: string, startIdx: number): boolean => {
+    const seq = split(branch, /[\s>+~]/);
+    if (seq.length === 0 || !fitsAt(seq.at(-1)!, startIdx)) return false;
+    if (seq.length > 1 && /[+~]/.test(branch.replace(/\([^)]*\)|\[[^\]]*\]/g, ''))) return true;
+    let next = startIdx + 1;
+    return seq.slice(0, -1).reverse().every(compound => {
+      while (next < chain.length && !fitsAt(compound, next)) next++;
+      return next++ < chain.length;
+    });
+  };
   /** A part reaches Try again where it stands: the compound it styles could be the button, and the compounds before it
    * fit the button's ancestors in order (a child combinator is read as a descendant one). A sibling combinator (+ ~)
    * counts as reaching, as in reaches(). */
   const reachesHere = (part: string) => {
     // Native transition snapshots are document pseudo-elements, never recovery controls.
     if (/^::view-transition(?:-[\w-]+)?\(/.test(part)) return false;
-    // S3 explicitly preserves this recovery control. Only a top-level exclusion on
-    // the styled compound counts: an ancestor or a nested :is alternative does not.
-    const styled = split(part, /[\s>+~]/).at(-1)!;
-    const topLevel = styled.replace(/:(?:is|where|has)\((?:[^()]|\([^()]*\))*\)/g, '');
-    if (/:not\(\.auth-retry\)/.test(topLevel)) return false;
     if (!reaches(part)) return false;
-    if (/[+~]/.test(part.replace(/\([^)]*\)|\[[^\]]*\]/g, ''))) return true;
-    let next = 0;
-    return split(part, /[\s>+~]/).slice(0, -1).reverse().every(compound => {
-      while (next < ancestors.length && !fits(compound, ancestors[next])) next++;
-      return next++ < ancestors.length;
-    });
+    return matchesBranch(part, 0);
   };
   it('only an explicit exclusion on the recovery button removes a rule from its local pins', () => {
     expect(reachesHere('::view-transition-old(learner-page)')).toBe(false);
@@ -378,6 +400,8 @@ describe('Try again’s colours', () => {
       'apps/web/src/features/student/chart/chart.css: .course-map-modes button:focus-visible',
       // S1 Harbor (#8735): the harbour sea's controls, scoped to the sea (gold on the dark sea; themeColors.test keeps it).
       'apps/web/src/features/student/harbor/harbor-lobby.css: .harbor-atlas button:focus-visible',
+      // Quest Picker (v2): the Talk/Explore button sits inside .quest-banner (dark sea/wallpaper, lamp-gold ring).
+      'apps/web/src/features/student/quest/quest-picker.css: .quest-banner button:focus-visible',
       // The Luau new-look frame (L1): app.css's 3px primary ring, 2px out, scoped to the lesson frame.
       'courses/luau/src/playground.css: .luau-frame :focus-visible',
       // The POSN game view's dark panel: a light teal 3px ring (themeColors.test keeps its colour on purpose).

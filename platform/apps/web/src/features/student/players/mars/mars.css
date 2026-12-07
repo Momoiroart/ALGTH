@@ -10,10 +10,9 @@
 .mars-steps button { display: block; width: 34px; height: 10px; padding: 0; border: 0; border-radius: 6px; background: var(--mars-line); cursor: pointer; }
 .mars-steps button { min-height: 24px; background-clip: content-box; padding: 7px 0; }
 .mars-steps [data-state=done] button { background-color: var(--mars-rust); }
-.mars-steps [data-state=now] button { background-color: var(--mars-rust); box-shadow: inset 0 0 0 7px var(--mars-surface), 0 0 0 0 transparent; outline: 3px solid var(--mars-rust-soft); outline-offset: -4px; }
+.mars-steps [data-state=now] button { background-color: var(--mars-rust); box-shadow: inset 0 0 0 3px var(--mars-rust-soft), inset 0 0 0 7px var(--mars-surface); }
 .mars-steps [data-state=ahead] button { cursor: default; }
 .mars-steps [data-build] button { width: 22px; border-radius: 50%; }
-.mars-steps button:focus-visible { outline: 3px solid var(--mars-rust); outline-offset: 2px; }
 
 .mars-play { display: grid; grid-template-columns: minmax(380px, 36%) 1fr; gap: 16px; min-height: 0; }
 .mars-code { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 420px; background: var(--mars-surface); border: 1px solid var(--mars-line); border-radius: 20px; overflow: hidden; }
@@ -25,7 +24,8 @@
 .mars-blockly .blocklyText { font-family: var(--font-display), Nunito, Sarabun, sans-serif !important; font-weight: 800 !important; }
 .mars-blockly .blocklyFlyoutScrollbar { display: none; }
 
-.mars-stage { position: relative; min-height: 420px; border-radius: 20px; overflow: hidden; background: #d98a62; box-shadow: 0 10px 30px -18px rgb(90 30 10 / .6); }
+/* Warm sand stage stays light in both themes; any focusable control inside uses the two-tone dark Mars ink ring. */
+.mars-stage { --color-focus: var(--mars-ink); --color-focus-offset: var(--mars-surface); position: relative; min-height: 420px; border-radius: 20px; overflow: hidden; background: #d98a62; box-shadow: 0 10px 30px -18px rgb(90 30 10 / .6); }
 .mars-3d, .mars-3d canvas, .mars-board { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .mars-board { display: grid; place-items: center; padding: 96px 24px 72px; background: linear-gradient(180deg, #e7a57a, #c46a46); }
 .mars-board svg { width: 100%; height: 100%; object-fit: contain; }
@@ -60,7 +60,6 @@
 .mars-run:active { transform: translateY(3px); box-shadow: 0 3px 0 var(--mars-rust-deep); }
 .mars-next { border: 2px solid var(--mars-rust); background: var(--mars-rust-soft); color: var(--mars-rust-deep); }
 .mars-btn:disabled { opacity: .55; cursor: default; }
-.mars-btn:focus-visible { outline: 3px solid var(--mars-rust); outline-offset: 3px; }
 .mars-saved { margin: 0 auto 0 0; color: var(--mars-rust-deep); font: 800 15px var(--font-display); }
 
 @media (max-width: 720px) {

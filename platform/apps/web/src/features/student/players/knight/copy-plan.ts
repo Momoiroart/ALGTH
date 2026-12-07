@@ -62,7 +62,7 @@ export const planCopy: Record<Locale, PlanCopy> = {
     taps: n => `เล่นแล้ว ${n} ขั้น`, queued: n => `${n} คำสั่ง`, fewest: n => `น้อยสุด ${n}`,
     reset: 'เริ่มใหม่', nextTask: 'ขั้นต่อไป', finish: 'จบบท', replay: 'อีกรอบ',
     keysHint: action => `${action ? `Space = ${action}` : '←↑↓→'} แล้วกดเล่น`,
-    pongName: 'ป๋อง', kitName: 'อัศวิน⁠คิด', pongTicks: 'ขั้นโปรแกรม',
+    pongName: 'ป๋อง', kitName: 'อัศวิน\u2060คิด', pongTicks: 'ขั้นโปรแกรม',
     hint: stage => stage <= 3 ? 'นับช่อง กดเล่น' : stage <= 6 ? 'ผลักลังลงช่อง' : 'ตรวจแผน กดเล่น',
     program: 'แผน', play: 'เล่น', clear: 'ล้าง', removeStep: n => `ลบขั้นที่ ${n}`,
     dropped: (name, times, count) => `เพิ่มคำสั่ง${name}${times > 1 ? ` ${times} ครั้ง` : ''}แล้ว แผนมี ${count} คำสั่ง`,
