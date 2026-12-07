@@ -27,7 +27,7 @@ import guardianArt from '../players/knight/art/quest-prop-guardian.webp?url';
 import iceBlockArt from '../players/knight/art/quest-prop-ice-block.webp?url';
 import goldKeyArt from '../players/knight/art/quest-prop-gold-key.webp?url';
 import babyDragonArt from '../players/knight/art/quest-prop-baby-dragon.webp?url';
-import { GuideFace, guideFor } from '../harbor/HarborDispatch';
+import { guideFor } from '../harbor/HarborDispatch';
 import { SELECTOR_STACKED, usePhone } from '../harbor/usePhone';
 import type { BannerState } from '../harbor/bannerScene';
 import { CourseCards, courseCardArt } from './CourseCards';
@@ -145,6 +145,26 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   const showScene = live && sceneState !== 'fallback';
   const introArt = (compactIntro ? mobileStill : wideStill) ?? wideStill ?? courseCardArt(course.slug) ?? island;
   const talk = () => { setBeat(value => Math.min(value + 1, 2)); setTriedTalk(true); };
+  // Item 3 (Owner verdict, QUEST-BANNERS-SPEC §4): the whole banner is the Talk control. The story line advances on
+  // every activation; the motion burst never stacks — a click during a burst only moves the words (SPEC: re-trigger
+  // only after the current burst finishes). Full motion uses the Web Animations API; Lite/reduced keep the CSS
+  // highlight ([data-bursting]) and the same story lines.
+  const hit = useRef<HTMLButtonElement>(null);
+  const burstLock = useRef(false);
+  const burstTimer = useRef<number | undefined>(undefined);
+  const [bursting, setBursting] = useState(false);
+  useEffect(() => () => window.clearTimeout(burstTimer.current), []);
+  const pokeKit = () => {
+    talk();
+    if (burstLock.current) return;
+    burstLock.current = true;
+    setBursting(true);
+    const el = hit.current;
+    if (el && !calm && typeof el.animate === 'function') el.animate(
+      [{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.02)', filter: 'brightness(1.12)' }, { transform: 'scale(1)', filter: 'brightness(1)' }],
+      { duration: 1800, easing: 'ease-in-out' });
+    burstTimer.current = window.setTimeout(() => { burstLock.current = false; setBursting(false); }, 1800);
+  };
 
   const courseCards = <CourseCards key="courses" courses={map.courses} current={course.id} lessons={map.lessons} classId={classId} lang={lang} t={t} id={coursesId}
     onPick={() => setTriedCourses(true)}/>;
@@ -226,6 +246,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
     {/* QA 09:59: wide, the banner and the quest card share one row so Start is in the first screen. */}
     <div className="quest-stage">
     <section className="quest-banner" aria-labelledby={bannerId} data-beat={BEATS[beat]} data-wallpaper={wallKey}
+      data-bursting={bursting || undefined}
       data-scene={wallKey ? showScene ? sceneState : 'still' : undefined}>
       {wallKey && <div className="quest-banner-backdrop" aria-hidden="true">
         {mobileStill && <img className="quest-banner-still-bleed" src={mobileStill} alt="" draggable={false}/>}
@@ -245,9 +266,8 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
         <Link className="quest-explore" to={`${withModule(current.id)}&view=3d`} data-cue="select"><MapIcon size={18} aria-hidden="true"/>{t.questExplore}</Link>
       </div>
       {!wallKey && <img className="quest-banner-art" src={island} alt="" width={512} height={512} draggable={false}/>}
-      <button type="button" className="quest-talk" aria-label={t.harborTalk(guide.name[lang])} onClick={talk}>
-        <GuideFace guide={guide}/><span aria-hidden="true">{t.harborTalk(guide.name[lang])}</span>
-      </button>
+      <button type="button" ref={hit} className="quest-banner-hit" aria-label={t.harborTalk(guide.name[lang])}
+        data-cue="select" onClick={pokeKit}/>
     </section>
     {!phone && questCard}
     </div>
@@ -274,7 +294,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
       tutorial={{ target: '.quest-list-item', say: same(t.introScrollTry), done: triedScroll }} onFinish={() => setIntroStep(1)}/>}
     <FeatureIntro featureId="quest.talk" locale={lang} title={same(t.harborTalk(guide.name[lang]))} hold={!!chosen && introStep < 1 && !scrollSeen}
       cutscene={t.introTalk(guide.name[lang]).map(caption => wallKey ? { art: PROPS[GUEST_ART[wallKey]], fit: 'contain' as const, caption: same(caption) } : { art: introArt, caption: same(caption) })}
-      tutorial={{ target: '.quest-talk', say: same(t.introTalkTry(guide.name[lang])), done: triedTalk }} onFinish={() => setIntroStep(2)}/>
+      tutorial={{ target: '.quest-banner-hit', say: same(t.introTalkTry(guide.name[lang])), done: triedTalk }} onFinish={() => setIntroStep(2)}/>
     {map.courses.length > 1 && <FeatureIntro featureId="quest.course-switcher" locale={lang} title={same(t.questCourseCards)} hold={introStep < 2 && !talkSeen}
       cutscene={t.introCourses.map(caption => ({ art: courseCardArt(course.slug) ?? introArt, caption: same(caption) }))}
       tutorial={{ target: '.quest-course-card:not([aria-current])', say: same(t.introCoursesTry), done: triedCourses }}/>}

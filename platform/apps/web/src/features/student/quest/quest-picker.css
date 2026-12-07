@@ -1,6 +1,13 @@
 /* S1 Quest List Picker (mock ck-student-quest-picker-20261203, #7242 pictures 2/7). Lantern Isles tokens only; the
    banner wears the harbour sea (--map-harbor-sea) so course → module → lesson reads as one voyage. */
 .quest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; width: 100%; min-width: 0; color: var(--color-ink); }
+
+/* Item 1 (Owner verdict): the Quest Picker leaves the old student sidebar (PlatformApp gives it the Harbor masthead)
+   and reads as an immersive Harbor page — a sea-and-dusk wash behind card surfaces, not a plain white dashboard. */
+.course-map[data-view="quest"] { min-height: 100%;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--map-harbor-sea) 16%, var(--color-surface)),
+    color-mix(in oklab, var(--map-harbor-sea) 8%, var(--color-surface)) 55%, var(--color-surface)); }
+.course-map[data-view="quest"] .quest-list { background: color-mix(in oklab, var(--color-surface) 82%, var(--map-harbor-sea)); }
 .quest-courses { min-width: 0; }
 .quest-banner-backdrop { pointer-events: none; }
 .quest-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; row-gap: 4px; align-items: end; }
@@ -46,10 +53,13 @@
 /* Self-score wip-2 (1440): a 360 px island made the banner ~410 px and pushed the quests under the fold; the mock's
    banner is ~270 px with the island standing past its lower edge. */
 .quest-banner-art { justify-self: end; max-width: 100%; max-height: 250px; width: auto; margin-block: -10px -24px; height: auto; filter: drop-shadow(0 14px 12px color-mix(in oklab, var(--color-ink) 55%, transparent)); }
-.quest-talk { position: absolute; right: 14px; bottom: 14px; display: grid; justify-items: center; gap: 2px; min-width: 72px; min-height: 48px; padding: 6px;
-  border: 0; border-radius: var(--radius-control); background: color-mix(in oklab, var(--color-ink) 86%, transparent); color: var(--color-surface);
-  font: 800 var(--type-small)/1.4 var(--font-body); cursor: pointer; box-shadow: var(--e2); }
-.quest-talk img, .quest-talk svg { width: 52px; height: 52px; border-radius: calc(var(--radius-control) - 4px); object-fit: cover; background: var(--color-tag); }
+/* Item 3 (Owner verdict / QUEST-BANNERS-SPEC §4): no Talk button — the whole banner/character area is the control.
+   The copy panel (and the Explore link inside it) sits above the hit target and stays clickable. */
+.quest-banner-hit { position: absolute; inset: 0; z-index: 0; border: 0; padding: 0; background: transparent; cursor: pointer; }
+.quest-banner-hit:focus-visible { outline: var(--focus-width) solid var(--map-lamp); outline-offset: calc(-1 * var(--focus-width)); }
+/* Lite / reduced motion (and every burst state): a quiet lamp highlight, no motion — the WAAPI burst is JS-side. */
+.quest-banner[data-bursting] .quest-banner-backdrop { box-shadow: inset 0 0 0 3px color-mix(in oklab, var(--map-lamp) 55%, transparent); }
+.quest-banner[data-bursting] .quest-banner-hit { background: radial-gradient(120% 90% at 50% 62%, color-mix(in oklab, var(--map-lamp) 18%, transparent), transparent 70%); }
 .quest-banner a:focus-visible, .quest-banner button:focus-visible { outline: var(--focus-width) solid var(--map-lamp); outline-offset: var(--focus-offset); }
 
 /* QA 09:59: banner beside the quest card (Start in the first screen at 1366×768 / 1440×900); the list follows. */
@@ -117,7 +127,6 @@
   .quest-start { margin-top: 8px; }
   .quest-banner { grid-template-columns: minmax(0, 1fr); padding: 20px; }
   .quest-banner-art { justify-self: center; width: min(78%, 300px); }
-  .quest-talk { right: 10px; bottom: 10px; }
   .quest-card { grid-template-columns: minmax(0, 1fr); }
   /* Phone: the prop and its line sit in one short row under the Start button. */
   .quest-card-art { grid-template-columns: 72px minmax(0, 1fr); justify-items: start; padding: 10px 16px; }
@@ -179,7 +188,6 @@
    frame, still or Lite. */
 .quest-banner[data-wallpaper] .quest-banner-copy { max-width: min(48%, 440px); padding: 14px 16px; border-radius: var(--radius-card);
   background-color: color-mix(in oklab, var(--map-harbor-sea-deep) 84%, transparent); }
-.quest-banner[data-wallpaper] .quest-talk { z-index: 1; }
 @media (min-width: 1011px) {
   .quest-stage > .quest-banner[data-wallpaper] { min-height: 300px; }
   /* Fade the scene edge into the banner surface, without putting the copy over the cast. */
@@ -201,7 +209,6 @@
   .quest-banner[data-wallpaper] { min-height: 260px; padding: 180px 10px 10px; }
   .quest-banner[data-wallpaper] .quest-banner-backdrop { bottom: auto; height: 180px; }
   .quest-banner[data-wallpaper] .quest-banner-copy { max-width: none; padding: 12px 14px; }
-  .quest-banner[data-wallpaper] .quest-talk { top: 10px; bottom: auto; }
   .intro-cutscene:is([data-feature="quest.scroll"], [data-feature="quest.talk"], [data-feature="quest.course-switcher"]) .intro-shot {
     grid-template: min(52vw, 38dvh) auto / minmax(0, 1fr); align-content: center; row-gap: 12px;
   }

@@ -108,7 +108,7 @@ describe('Quest List Picker choosing', () => {
     const banner = q('.quest-banner')!;
     expect(banner.querySelector('h2')?.textContent).toBe(t.knightWorldTitles.knight);
     expect(banner.querySelector('.quest-banner-line')?.textContent).toBe(t.moduleStories.knight.purpose);
-    const talk = banner.querySelector<HTMLButtonElement>('.quest-talk')!;
+    const talk = banner.querySelector<HTMLButtonElement>('.quest-banner-hit')!;
     expect(banner.dataset.beat).toBe('place');
     act(() => talk.click());
     expect(banner.dataset.beat).toBe('problem');
@@ -190,11 +190,14 @@ describe('Quest List Picker module banner (CK M1-M2)', () => {
     show('en', 'm2');
     expect(q('.quest-banner')?.dataset.wallpaper).toBe('ck-m2');
   });
-  it('Talk walks the beats and the Talk button names the course guide', () => {
+  it('the whole banner is the Talk control (no Talk button) and names the course guide', () => {
     const t = show();
-    const talk = q<HTMLButtonElement>('.quest-talk')!;
+    expect(q('.quest-talk')).toBeNull();
+    const talk = q<HTMLButtonElement>('.quest-banner-hit')!;
     expect(talk.getAttribute('aria-label')).toBe(t.harborTalk('Kit'));
-    act(() => talk.click()); act(() => talk.click()); act(() => talk.click());
+    act(() => talk.click());
+    expect(q('.quest-banner')!.dataset.bursting).toBeDefined();
+    act(() => talk.click()); act(() => talk.click());
     expect(q('.quest-banner')?.dataset.beat).toBe('result');
   });
 });
