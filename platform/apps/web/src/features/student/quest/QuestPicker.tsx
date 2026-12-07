@@ -154,7 +154,10 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
       <span>{finished ? t.actionReview : chosen.state === 'current' ? t.continueQuest : t.startQuest}</span><ArrowRight size={20} aria-hidden="true"/></Link>;
   const questProp = propKey && <figure className="quest-card-art">
     <img src={PROPS[propKey]} alt="" width={256} height={256} draggable={false}/>
-    <figcaption>{t.questFind(t.questProps[propKey])}</figcaption>
+    <figcaption>
+      <span className="quest-prop-full">{t.questFind(t.questProps[propKey])}</span>
+      <span className="quest-prop-short">{t.questProps[propKey]}</span>
+    </figcaption>
   </figure>;
   // Keyed so crossing the phone width moves the card without remounting it (focus kept), as on the harbour.
   // Stacked (Lead CP0, 320x568): Start/Continue follows the title, above the learner tab bar; the details come after it.
@@ -225,6 +228,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
     <section className="quest-banner" aria-labelledby={bannerId} data-beat={BEATS[beat]} data-wallpaper={wallKey}
       data-scene={wallKey ? showScene ? sceneState : 'still' : undefined}>
       {wallKey && <div className="quest-banner-backdrop" aria-hidden="true">
+        {mobileStill && <img className="quest-banner-still-bleed" src={mobileStill} alt="" draggable={false}/>}
         {(wideStill || mobileStill) && <picture>
           {mobileStill && <source media="(max-width: 720px), (min-width: 1011px)" srcSet={mobileStill}/>}
           <img className="quest-banner-still" src={wideStill ?? mobileStill} alt="" draggable={false}/>

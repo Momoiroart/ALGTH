@@ -171,6 +171,7 @@
    same scene for Lite / reduced motion / a failed scene. A soft shade on the left keeps the words readable. */
 .quest-banner[data-wallpaper] { grid-template-columns: minmax(0, 1fr); align-items: end; background: var(--map-harbor-sea-deep); }
 .quest-banner-backdrop { position: absolute; inset: 0; z-index: 0; }
+.quest-banner-still-bleed { display: none; }
 .quest-banner-backdrop picture, .quest-banner-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 62% 50%; }
 .quest-banner-scene { position: absolute; inset: 0; opacity: 0; transition: opacity 420ms var(--ease-out); }
 .quest-banner[data-scene="ready"] .quest-banner-scene { opacity: 1; }
@@ -181,10 +182,16 @@
 .quest-banner[data-wallpaper] .quest-talk { z-index: 1; }
 @media (min-width: 1011px) {
   .quest-stage > .quest-banner[data-wallpaper] { min-height: 300px; }
-  /* Reserve the right side for the whole cast; use the compact still in the same frame as the live scene. */
-  .quest-banner[data-wallpaper] .quest-banner-copy { max-width: min(43%, 440px); }
-  .quest-banner[data-wallpaper] .quest-banner-backdrop { inset-inline-start: 48%; }
-  .quest-banner[data-wallpaper] .quest-banner-still { object-fit: contain; object-position: center; }
+  /* Fade the scene edge into the banner surface, without putting the copy over the cast. */
+  .quest-banner[data-wallpaper] .quest-banner-copy { max-width: min(43%, 440px); padding-inline: 0; background-color: transparent; }
+  .quest-banner[data-wallpaper] .quest-banner-backdrop { inset-inline-start: 44%; mask-image: linear-gradient(to right, transparent, black 16%); }
+  .quest-banner[data-wallpaper] .quest-banner-still-bleed { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: blur(20px); scale: 1.12; }
+  .quest-banner[data-wallpaper] .quest-banner-backdrop picture { display: grid; place-items: center; }
+  .quest-banner[data-wallpaper] .quest-banner-still { position: static; width: 100%; height: auto; max-height: 100%; object-fit: contain;
+    mask-image: linear-gradient(to bottom, transparent, black 9%, black 91%, transparent); }
+}
+@media (min-width: 1366px) {
+  .quest-banner[data-wallpaper] .quest-explore { padding-inline: 10px; white-space: nowrap; }
 }
 @media (max-width: 720px) {
   .quest-banner[data-wallpaper] { min-height: 260px; padding: 180px 10px 10px; }
@@ -229,6 +236,20 @@
   .quest-card-body { padding-block: 8px 12px; }
   .quest-card-body > .quest-card-art { grid-template-columns: 40px minmax(0, 1fr); padding: 4px 8px; border-radius: var(--radius-control); }
   .quest-card-body > .quest-card-art img { width: 40px; }
+}
+
+.quest-prop-short { display: none; }
+
+/* A short phone has room for the action and prop together, but not for a separate prop row above the tab bar. */
+@media (max-width: 360px) and (max-height: 640px) {
+  .quest-card-body:has(> .quest-start + .quest-card-art) { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 6px; }
+  .quest-card-body:has(> .quest-start + .quest-card-art) > * { grid-column: 1 / -1; }
+  .quest-card-body:has(> .quest-start + .quest-card-art) > .quest-start { grid-column: 1; align-self: start; margin-top: 0; padding-inline: 8px; gap: 4px; }
+  .quest-card-body:has(> .quest-start + .quest-card-art) > .quest-start svg { flex: 0 0 16px; }
+  .quest-card-body > .quest-start + .quest-card-art { grid-column: 2; grid-template-columns: 24px minmax(0, 1fr); gap: 4px; padding: 2px 4px; }
+  .quest-card-body > .quest-start + .quest-card-art img { width: 24px; }
+  .quest-card-body > .quest-start + .quest-card-art .quest-prop-full { display: none; }
+  .quest-card-body > .quest-start + .quest-card-art .quest-prop-short { display: inline; }
 }
 
 @media (prefers-reduced-motion: reduce) { .quest *, .quest *::before { transition: none !important; animation: none !important; } }
