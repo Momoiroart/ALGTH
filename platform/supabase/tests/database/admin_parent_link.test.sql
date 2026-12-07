@@ -13,18 +13,21 @@ insert into auth.users(id,aud,role,email,email_confirmed_at,raw_app_meta_data,ra
 insert into auth.users(id,aud,role,email,email_confirmed_at,raw_app_meta_data,raw_user_meta_data,created_at,updated_at) values
  (pg_temp.k(12),'authenticated','authenticated','link-new@example.test',now(),
   jsonb_build_object('parent_link_request',pg_temp.k(40)::text,'parent_link_actor',pg_temp.k(3)::text,'parent_link_org',pg_temp.k(1)::text),'{}',now(),now()),
- (pg_temp.k(13),'authenticated','authenticated','link-stray@example.test',now(),'{}','{}',now(),now());
+ (pg_temp.k(13),'authenticated','authenticated','link-stray@example.test',now(),'{}','{}',now(),now()),
+ (pg_temp.k(14),'authenticated','authenticated','link-teacher2@example.test',now(),'{}','{}',now(),now());
 insert into public.profiles(id,org_id,display_name,status)
  select pg_temp.k(n),case when n in (8,9,11) then pg_temp.k(2) else pg_temp.k(1) end,'Synthetic person '||n,case when n in (7,10) then 'frozen' else 'active' end
  from generate_series(3,11) n;
+insert into public.profiles(id,org_id,display_name,status) values(pg_temp.k(14),pg_temp.k(1),'Synthetic person 14','active');
 insert into public.user_roles(user_id,org_id,role) values
+ (pg_temp.k(14),pg_temp.k(1),'teacher'),
  (pg_temp.k(3),pg_temp.k(1),'admin'),(pg_temp.k(4),pg_temp.k(1),'teacher'),(pg_temp.k(5),pg_temp.k(1),'parent'),
  (pg_temp.k(6),pg_temp.k(1),'student'),(pg_temp.k(7),pg_temp.k(1),'parent'),(pg_temp.k(8),pg_temp.k(2),'parent'),
  (pg_temp.k(9),pg_temp.k(2),'admin'),(pg_temp.k(10),pg_temp.k(1),'student'),(pg_temp.k(11),pg_temp.k(2),'student');
 insert into public.student_profiles(user_id,org_id,username) values
  (pg_temp.k(6),pg_temp.k(1),'link.pupil'),(pg_temp.k(10),pg_temp.k(1),'link.paused'),(pg_temp.k(11),pg_temp.k(2),'link.other');
 insert into public.classes(id,org_id,name,teacher_id) values
- (pg_temp.k(30),pg_temp.k(1),'Synthetic teacher class',pg_temp.k(4)),(pg_temp.k(31),pg_temp.k(1),'Synthetic other class',pg_temp.k(3));
+ (pg_temp.k(30),pg_temp.k(1),'Synthetic teacher class',pg_temp.k(4)),(pg_temp.k(31),pg_temp.k(1),'Synthetic other class',pg_temp.k(14));
 insert into public.class_members(org_id,class_id,student_id) values
  (pg_temp.k(1),pg_temp.k(30),pg_temp.k(6)),(pg_temp.k(1),pg_temp.k(31),pg_temp.k(10));
 

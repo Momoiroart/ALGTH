@@ -568,17 +568,33 @@ update public.class_members set joined_at = '2000-01-01T00:00:00Z' where class_i
           window.dispatchEvent(new Event('afterprint'));
         };
       });
-      const size = page.viewportSize()!;
       const evidence = async (label: string, focus: Locator) => {
         if (!process.env.PARENT_LINK_REVIEW_DIR) return;
         await focus.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+        const size = page.viewportSize()!;
         await page.screenshot({ path: `${process.env.PARENT_LINK_REVIEW_DIR}/${label}-${locale}-${size.width}x${size.height}.png`, animations: 'disabled', mask: [page.locator('.admin-parent-link code')] });
+      };
+      const closeAddPanel = async () => {
+        const close = page.locator('.admin-class-overview button').filter({ hasText: /^(Close|ปิด)$/ }).first();
+        if (await close.count()) await close.click();
       };
       await signIn(page, locale, demoAdmin);
       await page.goto('/admin/families');
       const cta = page.locator(`.admin-families [data-kind="no_parent"] a[href$="link-parent=${child.id}"]`);
       await expect(cta).toHaveCount(1);
       await evidence('families-action', cta);
+      // The last action in the list must be fully reachable above the phone navigation bar.
+      const lastAction = page.locator('.admin-families .school-today-band .school-today-issues').first().locator('a, button').last();
+      await lastAction.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      await expect(lastAction).toBeInViewport();
+      await page.setViewportSize({ width: 375, height: 812 });
+      await lastAction.evaluate(el => el.scrollIntoView({ block: 'center', behavior: 'instant' }));
+      const nav = page.locator('.admin-v2-navigation');
+      const [lastBox, navBox] = await Promise.all([lastAction.boundingBox(), nav.boundingBox()]);
+      expect(lastBox!.y + lastBox!.height).toBeLessThanOrEqual(navBox!.y);
+      await evidence('families-last-action', lastAction);
+      const desktopSize = info.project.use.viewport;
+      if (desktopSize) await page.setViewportSize(desktopSize);
       await cta.click({ trial: true });
       await cta.click();
       const row = page.locator(`#pupil-${child.id}`);
@@ -620,6 +636,8 @@ update public.class_members set joined_at = '2000-01-01T00:00:00Z' where class_i
       await expect(row.getByRole('button', { name: copy.openAnother, exact: true })).toBeVisible();
       await expect(row.getByRole('button', { name: copy.open, exact: true })).toHaveCount(0);
       await expect(row).toContainText(savedName);
+      // #accounts opens the add-pupil panel by itself; close it so the row fills the frame.
+      await closeAddPanel();
       await evidence('linked-row', row);
       await page.goto('/admin/families');
       const parentRow = page.locator('.admin-families-list li').filter({ hasText: savedName });
@@ -632,6 +650,7 @@ update public.class_members set joined_at = '2000-01-01T00:00:00Z' where class_i
       await page.goto(`/admin/classes?class=${child.classId}#accounts`);
       await expect(row.getByRole('button', { name: copy.openAnother, exact: true })).toBeVisible();
       await expect(row.locator('.kit-cp-parent-text .kit-cp-pill')).toHaveText(locale === 'en' ? 'Linked' : 'เชื่อมแล้ว');
+      await closeAddPanel();
       await evidence('linked-reloaded', row);
       await signOut(page);
       await signIn(page, locale, email, true, password);
@@ -648,10 +667,11 @@ update public.class_members set joined_at = '2000-01-01T00:00:00Z' where class_i
       await expect(teacherRow.getByRole('button', { name: copy.openAnother, exact: true })).toHaveCount(0);
       await expect(teacherRow).not.toContainText(savedName);
       await expect(teacherRow).not.toContainText(email);
+      await teacherRow.scrollIntoViewIfNeeded();
       await evidence('teacher-people', teacherRow);
       await signOut(page);
       await signIn(page, locale, demoAdmin);
-      const otherChild = freshLearner(418 + n);
+      const otherChild = freshLearner(396 + n);
       cleanups.push(otherChild.remove);
       await page.goto(`/admin/classes?class=${otherChild.classId}&link-parent=${otherChild.id}#accounts`);
       const otherRow = page.locator(`#pupil-${otherChild.id}`);
