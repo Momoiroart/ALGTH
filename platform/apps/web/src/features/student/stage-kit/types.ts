@@ -19,9 +19,19 @@ export interface StageCellView {
   rock?: boolean;
   lantern?: { lit: boolean };
   flag?: boolean;
+  /** The ground this tile shows (Oasis: sand turns to grass around a planted bed). Absent = the theme's own tiles. */
+  ground?: StageGround;
+  /** A seed bed on this tile and how far it has grown. Absent = no bed. */
+  bed?: StageBed;
 }
 
-export type StagePose = 'idle' | 'walk' | 'torch' | 'cheer' | 'bump';
+export type StageGround = 'sand' | 'grass';
+export type StageBedKind = 'palm' | 'flower' | 'well';
+/** dry = not planted yet; sprout = the contact beat right after Plant; grown = planted. */
+export type StageBedState = 'dry' | 'sprout' | 'grown';
+export interface StageBed { kind: StageBedKind; state: StageBedState }
+
+export type StagePose = 'idle' | 'walk' | 'plant' | 'torch' | 'cheer' | 'bump';
 
 /** One frame of the lesson as the learner should see it. The kit diffs it against the last one. */
 export interface StagePicture {

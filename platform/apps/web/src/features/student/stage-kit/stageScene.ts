@@ -12,7 +12,7 @@ import { StageQuality, antialiasFor, createRenderLoop, type LostReason } from '@
 import { disposeModels } from '../../auth/journey/models';
 import { ck8KitAssetUrl } from '../assets/ck8KitAssets';
 import { buildKitActor, type KitActor } from './kitActor';
-import type { StageAsset, StageLanternStyle, StageLook, StagePicture, StagePoint } from './types';
+import type { StageAsset, StageBedKind, StageBedState, StageLanternStyle, StageLook, StagePicture, StagePoint } from './types';
 
 export type StageMode = 'full' | 'still';
 export interface StageTheme {
@@ -28,6 +28,13 @@ export interface StageTheme {
   /** Blocking rocks for rock cells, cycled. Without them, a faceted stone. */
   rocks?: readonly StageAsset[];
   lantern?: StageLanternStyle & { group: StageAsset['group']; format?: 'glb' | 'gltf' };
+  /**
+   * Seed-bed props: one model holding a root node per bed kind and state (`nodes`). A bed cell shows the node for its
+   * state; `sprout` grows the dry node into the grown one in Full and snaps in the still path.
+   */
+  beds?: StageAsset & { size: number; nodes: Readonly<Record<StageBedKind, Readonly<Record<'dry' | 'grown', string>>>> };
+  /** Tile-top colour when a cell's `ground` is grass (sand uses `look.tileTops`). Placeholder until authored tiles land. */
+  grassTop?: number;
   /** The theme's own set dressing, loaded with the stage and placed around the board. */
   props: readonly (StageAsset & { place: (board: { cols: number; rows: number }) => { x: number; y: number; z: number; size?: number; scale?: number | readonly [number, number, number]; turn?: number }; raw?: boolean })[];
 }
@@ -78,7 +85,7 @@ function poolTexture() {
   return texture;
 }
 
-function fit(asset: GLTF, size: number) {
+function fit(asset: { scene: THREE.Object3D; animations: GLTF['animations'] }, size: number) {
   const object = clone(asset.scene);
   object.updateMatrixWorld(true);
   const bounds = new THREE.Box3().setFromObject(object);
@@ -121,10 +128,11 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     return model;
   };
   try {
-    const [kitAsset, flagAsset, stepAsset, lanternAsset, tileAssets, rockAssets, propAssets] = await Promise.all([
+    const [kitAsset, flagAsset, stepAsset, lanternAsset, tileAssets, rockAssets, propAssets, bedAsset] = await Promise.all([
       load(theme.kit), load(theme.flag), theme.step ? load(theme.step) : Promise.resolve(undefined),
       theme.lantern ? load({ group: theme.lantern.group, name: theme.lantern.asset, format: theme.lantern.format }) : Promise.resolve(undefined),
       Promise.all((theme.tiles ?? []).map(load)), Promise.all((theme.rocks ?? []).map(load)), Promise.all(theme.props.map(load)),
+      theme.beds ? load(theme.beds) : Promise.resolve(undefined),
     ]);
     if (signal.aborted) return;
     const look = theme.look;
@@ -199,7 +207,10 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     const revealPaint = new THREE.MeshStandardMaterial({ color: look.tileTops[0], roughness: .8, emissive: look.reveal, emissiveIntensity: .22 });
     const stone = new THREE.DodecahedronGeometry(.36, 1);
     const stonePaint = new THREE.MeshStandardMaterial({ color: look.rock, roughness: .92, flatShading: true });
-    type Tile = { point: StagePoint; group: THREE.Group; rise: number; riseAt: number; sunk: boolean };
+    // Grass ground (Oasis): the same rounded block with a green top; sand keeps the theme's tops. Placeholder colour only
+    // until the authored ck-oasis-tile-* set lands.
+    const grassPaint = theme.grassTop === undefined ? undefined : new THREE.MeshStandardMaterial({ color: theme.grassTop, roughness: .86 });
+    type Tile = { point: StagePoint; group: THREE.Group; rise: number; riseAt: number; sunk: boolean; top?: THREE.Mesh; sand?: THREE.Material; grass: boolean };
     const tiles = new Map<string, Tile>();
     const first = picture();
     // Authored tiles (Tripo, Art-Director batch 1): the top sits at y 0.2 in the model, so it is lowered to y 0 here,
@@ -221,14 +232,17 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       const ledge = new THREE.Mesh(tileAssets.length ? plinth : ledgeGeometry, tileAssets.length ? plinthPaint : edge);
       ledge.position.y = tileAssets.length ? -.2 - plinthHeight / 2 : -.31; ledge.castShadow = ledge.receiveShadow = true;
       group.add(ledge);
+      let blockTop: THREE.Mesh | undefined, sandPaint: THREE.Material | undefined;
       if (tileAssets.length) {
         const top = tileAssets[(x * 3 + y * 5) % tileAssets.length]!.scene.clone(true);
         top.position.y = -.2; top.rotation.y = ((x + y) % 4) * Math.PI / 2;
         if (cell.sunk) revealTint(top);
         group.add(top); owned.push(top);
       } else {
-        const top = new THREE.Mesh(topGeometry, cell.sunk ? revealPaint : tops[(x + y * 2) % tops.length]!); top.position.y = -.1; top.receiveShadow = true;
+        sandPaint = cell.sunk ? revealPaint : tops[(x + y * 2) % tops.length]!;
+        const top = new THREE.Mesh(topGeometry, cell.ground === 'grass' && grassPaint ? grassPaint : sandPaint); top.position.y = -.1; top.receiveShadow = true;
         group.add(top);
+        blockTop = top;
       }
       if (cell.rock) {
         if (rockAssets.length) {
@@ -243,8 +257,35 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       }
       group.position.copy(at(point));
       const sunk = !!cell.sunk;
-      tiles.set(cellKey(point), { point, group, rise: sunk ? 0 : 1, riseAt: -1, sunk });
+      tiles.set(cellKey(point), { point, group, rise: sunk ? 0 : 1, riseAt: -1, sunk, top: blockTop, sand: sandPaint, grass: cell.ground === 'grass' });
       scene.add(group);
+    }
+
+    // Seed beds: every state node of the bed model is cloned once per bed cell and only the current state is shown.
+    // `sprout` grows the grown node from the ground (Full) or shows it at once (still), so the step reads as growth.
+    type Bed = { point: StagePoint; dry: THREE.Object3D; grown: THREE.Object3D; state: StageBedState; grow: number };
+    const beds = new Map<string, Bed>();
+    if (bedAsset && theme.beds) {
+      const bedTheme = theme.beds;
+      const nodeOf = (name: string) => {
+        const node = bedAsset.scene.getObjectByName(name);
+        if (!node) throw new Error(`Stage bed node missing: ${name}`);
+        return node;
+      };
+      for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+        const cell = first.cells[y]?.[x];
+        if (!cell?.bed) continue;
+        const point = { x, y };
+        const names = bedTheme.nodes[cell.bed.kind];
+        const place = (node: THREE.Object3D) => {
+          const holder = fit({ ...bedAsset, scene: node }, bedTheme.size).holder;
+          holder.position.copy(at(point));
+          scene.add(holder); owned.push(holder);
+          return holder;
+        };
+        const dry = place(nodeOf(names.dry)), grown = place(nodeOf(names.grown));
+        beds.set(cellKey(point), { point, dry, grown, state: cell.bed.state, grow: cell.bed.state === 'dry' ? 0 : 1 });
+      }
     }
 
     // Lanterns: one model per lantern tile, its glass glows and a real light (created up front: no shader recompiles).
@@ -397,6 +438,21 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
         const lift = goal === 1 && !snap ? easeBack(tile.rise) : tile.rise;
         tile.group.position.y = -.78 * (1 - lift);
         tile.group.visible = tile.rise > .001;
+        // Ground: a cell turns green (or back to sand on a new run) the frame the picture says so.
+        const grass = cell?.ground === 'grass';
+        if (tile.top && grassPaint && tile.sand && grass !== tile.grass) { tile.grass = grass; tile.top.material = grass ? grassPaint : tile.sand; }
+      }
+      // Beds: dry until planted; a sprout grows the planted model up from the soil, a new run resets it.
+      for (const bed of beds.values()) {
+        const state = now.cells[bed.point.y]?.[bed.point.x]?.bed?.state ?? 'dry';
+        if (state !== bed.state) { bed.state = state; if (state === 'dry') bed.grow = 0; }
+        const goal = state === 'dry' ? 0 : 1;
+        if (snap || reset) bed.grow = goal;
+        else if (bed.grow !== goal) { bed.grow = Math.min(goal, bed.grow + dt / .42); busy = true; }
+        const g = goal === 1 && !snap ? easeBack(bed.grow) : bed.grow;
+        bed.dry.visible = g < .5;
+        bed.grown.visible = g >= .5 || goal === 1;
+        bed.grown.scale.setScalar(Math.max(.001, goal === 1 ? g : 0));
       }
       // Fog: clears over revealed cells (puffs swell and fade), comes back on a new run.
       for (const [id, fog] of fogs) {
@@ -472,7 +528,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       pivot.position.z = -.14 * bump;
       pivot.rotation.x = -.2 * bump;
       shadow.position.set(actor.root.position.x, .012, actor.root.position.z);
-      const pose = moving && !snap ? 'walk' : now.pose === 'cheer' || now.won ? 'cheer' : now.pose === 'torch' ? 'torch' : 'idle';
+      const pose = moving && !snap ? 'walk' : now.pose === 'cheer' || now.won ? 'cheer' : now.pose === 'torch' || (!snap && now.pose === 'plant') ? now.pose : 'idle';
       if (pose !== actor.clip || (now.pose !== lastPose && pose !== 'idle' && pose !== 'walk')) actor.play(pose, now.pose !== lastPose);
       lastPose = now.pose;
       if (pose === 'walk' && walkCycles > 0) actor.walkRate(walkCycles);

@@ -5,7 +5,7 @@ import { expect, it, vi } from 'vitest';
 import { player } from '../grid';
 import { actionCommitAt } from './actionFeel';
 
-async function withOasis(locale: 'en' | 'th', mode: 'full' | 'calm' | 'lite', run: (scene: { host: HTMLElement; press: (...keys: string[]) => Promise<void>; progress: ReturnType<typeof vi.fn> }) => Promise<void>) {
+async function withOasis(locale: 'en' | 'th', mode: 'full' | 'calm' | 'lite', run: (scene: { host: HTMLElement; press: (...keys: string[]) => Promise<void>; progress: ReturnType<typeof vi.fn> }) => Promise<void>, initialCode = '') {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   vi.useFakeTimers();
   // DevicePrefs applies calm motion for both reduced-motion and Lite in the app.
@@ -15,7 +15,7 @@ async function withOasis(locale: 'en' | 'th', mode: 'full' | 'calm' | 'lite', ru
   const root = createRoot(host);
   const progress = vi.fn();
   try {
-    await act(async () => root.render(createElement(player.Player, { slug: 'ck-l2', locale, initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: progress, onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() } as never)));
+    await act(async () => root.render(createElement(player.Player, { slug: 'ck-l2', locale, initialCode, note: '', onNoteChange: vi.fn(), onProgress: progress, onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() } as never)));
     const press = async (...keys: string[]) => { for (const key of keys) await act(async () => host.querySelector<HTMLButtonElement>(`.kit-move-key[data-key=${key}]`)!.click()); };
     await run({ host, press, progress });
   } finally {
@@ -23,6 +23,16 @@ async function withOasis(locale: 'en' | 'th', mode: 'full' | 'calm' | 'lite', ru
     delete document.documentElement.dataset.motion; delete document.documentElement.dataset.lite;
   }
 }
+
+it('shows stage 8 on the shared kit and keeps planting on its playable fallback', () => withOasis('en', 'full', async ({ host, press }) => {
+  expect(host.querySelector('.stage-kit')?.getAttribute('data-theme-id')).toBe('ck-oasis-meadow');
+  expect(host.querySelector('.stage-kit')?.getAttribute('data-stage')).toBe('off');
+  await press('right', 'right', 'plant', 'right');
+  expect(host.querySelectorAll('[data-grass]')).toHaveLength(0);
+  await act(async () => { vi.advanceTimersByTime(actionCommitAt('plant', false)); });
+  expect(host.querySelectorAll('[data-grass]')).toHaveLength(4);
+  expect(host.querySelectorAll('[data-bed][data-planted]')).toHaveLength(1);
+}, JSON.stringify({ v: 2, stars: Object.fromEntries(Array.from({ length: 7 }, (_, i) => [`ck2-t${i + 1}`, 3])) })));
 
 it.each(['full', 'calm', 'lite'] as const)('grows one palm on its own tile and greens exactly three cells in %s', mode => withOasis('en', mode, async ({ host, press, progress }) => {
   const tiles = [...host.querySelectorAll('.kit-grid-tiles > .kit-grid-tile')];

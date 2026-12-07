@@ -34,6 +34,7 @@ import { StageView } from '../stage-kit/StageView';
 import { StepRibbon, type RibbonStep } from '../stage-kit/StepRibbon';
 import type { StageDirection } from '../stage-kit/types';
 import { campGroundSources, campPicture, campPlateSources, campTheme } from './knight/campStage';
+import { OASIS_STAGE_TASKS, OASIS_THEME, oasisGrass, oasisPicture } from './knight/oasisStage';
 import { CampIntros, CampLessonEnd, campKeysLine, campRibbonCopy, DRAG_FEATURE } from './knight/CampIntros';
 import { useFirstTime } from '../intro/FeatureIntro';
 import { guardianCopy } from './knight/copy-guardians';
@@ -298,7 +299,11 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   useEffect(() => () => { clearTimeout(commitTimer.current); clearTimeout(growthTimer.current); }, []);
   // The shared stage kit (Owner #11777): Lesson 1 plays in the 3D camp diorama; the program ribbon under it records
   // every step this run; the way Kit faces includes up and down; a new run snaps the scene back.
-  const onStage = slug === 'ck-l1';
+  // Lesson 2 (Oasis) plays its checkpoint stages on the same kit (STAGE-ADAPTER-SPEC.md); Camp-only extras (plates,
+  // intros, the lesson-end beat) stay on `campStage`.
+  const campStage = slug === 'ck-l1';
+  const oasisStage = slug === 'ck-l2' && OASIS_STAGE_TASKS.has(task.id);
+  const onStage = campStage || oasisStage;
   const [ribbon, setRibbon] = useState<readonly RibbonStep[]>([]);
   const ribbonId = useRef(0);
   const [heading, setHeading] = useState<StageDirection | undefined>();
@@ -401,7 +406,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       commitTimer.current = setTimeout(() => setShown(next), PIT_FALL);
     } else if (outcome.kind === 'planted' && !calm) {
       const tile = `${state.at.x},${state.at.y}`;
-      const contact = task.id === 'ck2-t1' ? { tile, interrupted: false, showFeedback: true } : null;
+      const contact = (oasisStage || task.id === 'ck2-t1') ? { tile, interrupted: false, showFeedback: true } : null;
       oasisContact.current = contact;
       commitTimer.current = setTimeout(() => {
         // Contact changes the terrain without rewinding any movement that followed Plant.
@@ -481,7 +486,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       await onComplete(evidence);
       setSaving('done'); setLine({ text: t.say.allDone, mood: 'right' }); cue('pass');
       // Lesson end (Owner #11777 CK 6ก): the camp's lanterns burn and XP flies to the bar, about 3 s, skippable.
-      if (onStage) setEnding(true);
+      if (campStage) setEnding(true);
     } catch { setSaving('failed'); setLine({ text: t.say.saveFailed, mood: 'look' }); }
     finally { finishInFlight.current = false; }
   };
@@ -509,7 +514,8 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   // These exits are drawn only when their actual entrance opens. This is presentation, not a new win rule.
   const lanternEntrance = slug === 'ck-l1' ? task.id === 'ck-t6' ? { x: 5, y: 0 } : task.id === 'ck-t12' ? { x: 6, y: 0 } : undefined : undefined;
   const isDesertPilot = slug === 'ck-l1' && task.id === 'ck-t6';
-  const oasisScene = slug === 'ck-l2' && task.id === 'ck2-t1';
+  const oasisScene = oasisStage || (slug === 'ck-l2' && task.id === 'ck2-t1');
+  const grassCells = oasisScene ? oasisGrass(board, shown, undefined, oasisStage) : undefined;
   const taskText = 'taskComplete' in t && shown.planted.length > 0
     ? shown.planted.length === board.beds.length ? t.taskComplete : t.taskNext(board.beds.length - shown.planted.length)
     : task.idea[locale];
@@ -525,12 +531,12 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     }
     if (kind === 'flag' && lanternEntrance && !board.open(lanternEntrance, shown.lit)) return { kind: 'gap', fog: true };
     if (kind === 'hidden') return board.open({ x, y }, shown.lit) ? { kind: 'sand', fresh: true } : { kind: 'gap', fog: !!lanternEntrance };
-    const grass = oasisScene && y === 0 && x >= 1 && x <= 3 && shown.planted.includes('2,0');
+    const grass = grassCells?.has(`${x},${y}`) ?? false;
     if (kind === 'bed') {
       const id = `${x},${y}`;
       return { kind: 'bed', bedKind: board.bedKind({ x, y }), planted: shown.planted.includes(id), growth: visualGrowth[id], grass, groundedPlant: oasisScene };
     }
-    if (grass && kind === 'sand') return { kind, grass };
+    if (grass && (kind === 'sand' || kind === 'rock' || kind === 'flag')) return { kind, grass };
     if (kind === 'crab') return { kind: 'crab', scared: shown.scared.includes(`${x},${y}`) };
     if (kind === 'pit') return { kind: 'pit' };
     if (kind === 'guardian') return state.clearedGuardians.includes(`${x},${y}`) ? { kind: 'rubble', guardianState: 'rubble' } : { kind: 'guardian', guardianState: 'intact' };
@@ -601,12 +607,15 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   </> : undefined;
   const flatBoard = <GridBoard cells={cells} at={shown.at} art={cfg.art} label={t.board} mood={mood} beat={beat} effect={tileEffect} marks={campMarks}
     reading={reading} knight={<Pong sprite={kitSprite} clip={clip} face={facing} key={`${clip}-${beat}`} />} />;
-  const stagePicture = useMemo(() => campPicture({ board, shown, clip: stagePose ?? clip, walked, run, bumpBeat: beat, facing: heading, bumped: mood === 'bump', litFrom }),
-    [board, shown, clip, stagePose, walked, run, beat, heading, mood, litFrom]);
+  const stagePicture = useMemo(() => oasisStage
+    ? oasisPicture({ board, shown, growth: visualGrowth, clip: stagePose ?? clip, walked, run, bumpBeat: beat, facing: heading, bumped: mood === 'bump' })
+    : campPicture({ board, shown, clip: stagePose ?? clip, walked, run, bumpBeat: beat, facing: heading, bumped: mood === 'bump', litFrom }),
+  [oasisStage, board, shown, visualGrowth, clip, stagePose, walked, run, beat, heading, mood, litFrom]);
   // No WebGL (or a scene that will not load): the same scene's still from the same camera, not the flat board. When no
   // exact-state still exists, the terrain-only ground keeps the diorama under the live board at every beat.
-  const plate = onStage ? campPlateSources(task.id, shown) : undefined;
-  const groundSources = onStage && !plate ? campGroundSources(task.id) : undefined;
+  // Oasis has no baked stills yet: without WebGL its live board shows (never a still that disagrees with the planted beds).
+  const plate = campStage ? campPlateSources(task.id, shown) : undefined;
+  const groundSources = campStage && !plate ? campGroundSources(task.id) : undefined;
   const ground = groundSources && <picture>
     <source media="(max-width: 900px)" srcSet={groundSources.small}/>
     <img src={groundSources.wide} alt="" draggable={false}/>
@@ -616,7 +625,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     <img src={plate.wide} alt="" draggable={false}/>
   </picture>;
   const scene = onStage
-    ? <div className="ck-desert-stage"><StageView key={task.id} cols={board.width} rows={board.height} theme={campTheme(task.id)} picture={stagePicture} label={reading} fallback={flatBoard} still={still} ground={ground} boardKey={task.id}/></div>
+    ? <div className="ck-desert-stage" data-stage-theme={oasisStage ? 'oasis' : 'camp'}><StageView key={task.id} cols={board.width} rows={board.height} theme={oasisStage ? OASIS_THEME : campTheme(task.id)} picture={stagePicture} label={reading} fallback={flatBoard} still={still} ground={ground} boardKey={task.id}/></div>
     : flatBoard;
 
   return <section className="ck" lang={locale}>
@@ -636,9 +645,9 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
           {scene}
         </GameZone>
         {onStage && winCard && <div className="ck-camp-result">{winCard}</div>}
-        {onStage && <CampIntros locale={locale} stageIndex={index} lit={shown.lit.length > 0} hasLantern={board.lanterns.length > 0}
+        {campStage && <CampIntros locale={locale} stageIndex={index} lit={shown.lit.length > 0} hasLantern={board.lanterns.length > 0}
           dragged={dragged || ribbon.length >= 3} onDragSeen={dragIntro.markSeen}/>}
-        {onStage && ending && <CampLessonEnd locale={locale} points={points} onDone={() => setEnding(false)}/>}
+        {campStage && ending && <CampLessonEnd locale={locale} points={points} onDone={() => setEnding(false)}/>}
       </div>
       <aside className="ck-card" aria-labelledby="ck-task-title">
         <div className="ck-card-head">
