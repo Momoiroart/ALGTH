@@ -13,6 +13,7 @@ export const marsCopy = {
     where: (run: RoverRun) => `The Rover stopped at tile x ${run.end[0]}, y ${run.end[1]}${run.passed ? ', on the dock. Mission done.' : '.'}`,
     at: (n: number, of: number) => `Rover at tile ${n} of ${of}`, atDock: 'Rover at the dock',
     lap: (k: number, of: number) => `lap ${k} of ${of}`,
+    planTitle: 'Your plan', planSteps: (tiles: number, turns: number) => `${tiles} tiles · ${turns} turns`,
     intro: {
       drag: { title: 'Drag a block', caption: 'Cadet Mina: blocks are the Rover\'s orders. Drag one into the program.', say: 'Drag "drive forward 1" under "when clicked".' },
       flag: { title: 'The green flag', caption: 'Press Run and the program starts at the green flag, top to bottom.', say: 'Press Run program to send the Rover.' },
@@ -20,6 +21,7 @@ export const marsCopy = {
       turn: { title: 'Turning', caption: 'The Rover turns on the spot: left or right, then drives on.', say: 'Drag "turn left" in where the road turns.' },
       fix: { title: 'Fix a bug', caption: 'Programs can be wrong. Run, watch where it stops, change one block.', say: 'Run the program first and see where the Rover stops.' },
       repeat: { title: 'Repeat it', caption: 'Instead of the same block again and again, "repeat N times" runs what is inside it N times.', say: 'Drag "repeat 5 times" and drop "drive forward 1" inside it.' },
+      plan: { title: 'Plan first', caption: 'The ghost route shows the way before you run. Count the tiles and the turns, then write the blocks.', say: 'Trace the planned route on the stage, then build the program to match it.' },
     },
   },
   th: {
@@ -33,6 +35,7 @@ export const marsCopy = {
     where: (run: RoverRun) => `Rover หยุดที่ช่อง x ${run.end[0]}, y ${run.end[1]}${run.passed ? ' บนแท่นชาร์จ ภารกิจสำเร็จ' : ''}`,
     at: (n: number, of: number) => `Rover อยู่ที่ช่อง ${n} จาก ${of}`, atDock: 'Rover อยู่ที่แท่นชาร์จ',
     lap: (k: number, of: number) => `รอบ ${k}/${of}`,
+    planTitle: 'แผนของเธอ', planSteps: (tiles: number, turns: number) => `${tiles} ช่อง · ${turns} จุดเลี้ยว`,
     intro: {
       drag: { title: 'ลากบล็อก', caption: 'นักบินมีนา: บล็อกคือคำสั่งของ Rover ลากมาต่อเป็นโปรแกรม', say: 'ลาก “เดินหน้า 1 ช่อง” มาต่อใต้ “เมื่อคลิก”' },
       flag: { title: 'ธงเขียว', caption: 'กดเริ่ม แล้วโปรแกรมจะทำงานจากธงเขียว เรียงจากบนลงล่าง', say: 'กด เริ่มโปรแกรม เพื่อส่ง Rover ออกไป' },
@@ -40,6 +43,7 @@ export const marsCopy = {
       turn: { title: 'การเลี้ยว', caption: 'Rover เลี้ยวอยู่กับที่ ซ้ายหรือขวา แล้วค่อยเดินต่อ', say: 'ลาก “เลี้ยวซ้าย” มาใส่ตรงที่ทางเลี้ยว' },
       fix: { title: 'แก้บั๊ก', caption: 'โปรแกรมผิดได้ กดเริ่ม ดูว่าหยุดตรงไหน แล้วแก้ทีละบล็อก', say: 'กดเริ่มก่อน แล้วดูว่า Rover หยุดตรงไหน' },
       repeat: { title: 'ทำซ้ำ', caption: 'แทนที่จะวางบล็อกเดิมซ้ำ ๆ “ทำซ้ำ N ครั้ง” จะรันสิ่งที่อยู่ข้างในให้ครบ N รอบ', say: 'ลาก “ทำซ้ำ 5 ครั้ง” แล้ววาง “เดินหน้า 1 ช่อง” ไว้ข้างใน' },
+      plan: { title: 'วางแผนก่อน', caption: 'เส้นทางรางจะบอกทางก่อนกดเริ่ม ลองนับช่องและจุดเลี้ยว แล้วค่อยเขียนบล็อก', say: 'ลากนิ้วตามเส้นทางรางบนฉาก แล้วต่อบล็อกให้ตรงกับแผน' },
     },
   },
 };

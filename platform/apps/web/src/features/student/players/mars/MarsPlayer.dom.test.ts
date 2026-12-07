@@ -178,10 +178,28 @@ it('runs a repeat program on the 3D stage: the lap badge shows each lap and clea
   } finally { await act(async () => root.unmount()); host.remove(); base.remove(); stage.assets.clear(); stage.scene = undefined; document.documentElement.dataset.motion = 'calm'; }
 });
 
+it('shows the plan card and the ghost route dots for an M1L3 planning mission (calm 2D)', async () => {
+  const { player } = await import('./MarsPlayer');
+  const host = document.createElement('div'); document.body.append(host);
+  const root = createRoot(host);
+  try {
+    await act(async () => root.render(createElement(player.Player, { slug: 'mars-m1l3', locale: 'th', initialCode: '', onProgress: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() } as never)));
+    const plan = host.querySelector('.mars-plan');
+    expect(plan, 'the plan card is shown before the run').not.toBeNull();
+    // Mission 1's route has 6 tiles and 1 turn: the card names both.
+    expect(plan!.textContent).toContain('แผนของเธอ');
+    expect(plan!.textContent).toContain('6 ช่อง');
+    expect(plan!.textContent).toContain('1 จุดเลี้ยว');
+    expect(host.querySelectorAll('.mars-plan-dot')).toHaveLength(6);
+    expect(host.querySelector('.mars-mission h2')?.textContent).toContain('ภารกิจ 1 จาก 4');
+  } finally { await act(async () => root.unmount()); host.remove(); }
+});
+
 it('finds the lesson by slug with an empty draft as its starter', async () => {
   const { player } = await import('./MarsPlayer');
   expect(player.find('mars-m1l1')?.title.th).toContain('ส่งแบตเตอรี่');
   expect(JSON.parse(player.find('mars-m1l1')!.starter)).toMatchObject({ v: 2, passed: [] });
   expect(player.find('mars-m1l2')?.title.th).toContain('ลูป');
   expect(JSON.parse(player.find('mars-m1l2')!.starter)).toMatchObject({ v: 2, passed: [] });
+  expect(player.find('mars-m1l3')?.title.th).toContain('วางแผนเส้นทาง');
 });

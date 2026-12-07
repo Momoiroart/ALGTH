@@ -2,13 +2,15 @@
 // with the existing Blockly repeat idea and Q4=C: 3-5 progressive puzzles + an open-ended build finale). The repeat
 // block (`rover_repeat`, rover.ts) folds a long stack of moves into "repeat N times"; the lap badge on the stage shows
 // which of the N laps the Rover is on. Every mission is proved finishable within its block limit (m1l2.test.ts).
-import type { RoverBlock, RoverMap, RoverStarter } from '../blocks/rover.ts';
+import type { Cell, RoverBlock, RoverMap, RoverStarter } from '../blocks/rover.ts';
 
 export type MarsM1L2Slug = 'mars-m1l2';
 export type MarsM1L2MissionId = 'repeat-straight' | 'repeat-turn' | 'repeat-count' | 'repeat-fix' | 'build-loops';
 export interface MarsM1L2Mission {
   id: MarsM1L2MissionId;
   map: RoverMap;
+  /** Unused in M1L2 (planning is M1L3); present so a lesson's missions share one shape. */
+  route?: readonly Cell[];
   palette: readonly RoverBlock[];
   maxBlocks: number;
   starter: readonly RoverStarter[];

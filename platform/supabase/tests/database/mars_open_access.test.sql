@@ -5,24 +5,27 @@ select no_plan();
 -- Mars Academy M1 v2 (Owner #11811; open access as QA passed on e8bffe4a, Director 13:05/13:19): the pilot lesson
 -- mars-m1l1 (kind mars, five mission checks) opens to signed-in students of the same org without a class, only while
 -- open_to_org_version equals the published content_version. Everything else keeps class access. All inside this transaction; the rollback restores the seed.
--- CP3 (branch visual-coding/mars-cp3, migration 20261207100000_mars_m1l2_loops.sql): mars-m1l2 "Loops" joins M1L1 as a
--- second open lesson, so the few counts below that were 1 for "only Mars M1L1" are now 2 for "both Mars M1 lessons";
--- the slug-specific assertions are unchanged. (This file keeps its own copy on the CP2 branch.)
+-- CP3/CP4 (branch visual-coding/mars-cp4; migrations 20261207100000_mars_m1l2_loops.sql and
+-- 20261207110000_mars_m1l3_arrangement.sql): mars-m1l2 "Loops" and mars-m1l3 "Initial arrangement and planning" join
+-- M1L1 as further open lessons, so the few counts below that were 1 for "only Mars M1L1" are now 3 for "all Mars M1
+-- lessons"; the slug-specific assertions are unchanged. (This file keeps its own copy on the earlier branches.)
 delete from public.xp_ledger where student_id='00000000-0000-4000-8000-000000000005';
 delete from public.lesson_progress where student_id='00000000-0000-4000-8000-000000000005';
 delete from public.student_achievements where student_id='00000000-0000-4000-8000-000000000005';
 
 select has_column('public','lessons','open_to_org_version','lessons carry the per-version open flag');
 select is((select count(*) from public.lessons where slug='mars-m1l1' and kind='mars' and open_to_org_version=content_version and content_version='mars-m1-2026-12-v2' and completion_enabled and check_ids='["straight","turn","zigzag","fix","build"]'::jsonb),1::bigint,'M1L1 is a mars game lesson, open at v2, one check per mission');
--- CP3 (20261207100000): the second M1 lesson is "Loops" (mars-m1l2), NOT the old e8bffe4a coordinates pack.
+-- CP3/CP4 (20261207100000, 20261207110000): the next M1 lessons are "Loops" (mars-m1l2) and "Initial arrangement and
+-- planning" (mars-m1l3), NOT the old e8bffe4a coordinates pack.
 select is((select count(*) from public.lessons where slug='mars-m1l2' and kind='mars' and open_to_org_version=content_version and content_version='mars-m1-2026-12-v2' and check_ids='["repeat-straight","repeat-turn","repeat-count","repeat-fix","build-loops"]'::jsonb),1::bigint,'M1L2 is the CP3 Loops lesson, open at v2, one check per loop mission');
-select is((select count(*) from public.lessons where open_to_org_version is not null and slug not in ('mars-m1l1','mars-m1l2')),0::bigint,'no other lesson is open without a class');
+select is((select count(*) from public.lessons where slug='mars-m1l3' and kind='mars' and open_to_org_version=content_version and content_version='mars-m1-2026-12-v2' and check_ids='["arrange-north","plan-two-turns","plan-long","plan-fix","build-plan"]'::jsonb),1::bigint,'M1L3 is the CP4 arrangement lesson, open at v2, one check per planning mission');
+select is((select count(*) from public.lessons where open_to_org_version is not null and slug not in ('mars-m1l1','mars-m1l2','mars-m1l3')),0::bigint,'no other lesson is open without a class');
 
 -- Control: a classed student keeps class access to a class lesson.
 select set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000005',true);
 set local role authenticated;
 select ok(public.can_view_lesson('f1000000-0000-4000-8000-000000000001'),'classed student still sees the class lesson');
-select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'course_slug'='mars'),2::bigint,'classed student also lists both Mars M1 lessons');
+select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'course_slug'='mars'),3::bigint,'classed student also lists all three Mars M1 lessons');
 reset role;
 
 -- The same student without any class.
@@ -30,7 +33,7 @@ delete from public.class_members where student_id='00000000-0000-4000-8000-00000
 set local role authenticated;
 select ok(not public.can_view_lesson('f1000000-0000-4000-8000-000000000001'),'classless: a class lesson stays closed');
 select throws_ok($$select public.save_lesson_draft('f1000000-0000-4000-8000-000000000001','x','demo-v1')$$,'42501',null,'classless: class lesson saves denied');
-select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'course_slug'='mars' and x->>'access_state'='open' and x->'class_id'='null'::jsonb),2::bigint,'classless: map lists both Mars M1 lessons open with no class');
+select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'course_slug'='mars' and x->>'access_state'='open' and x->'class_id'='null'::jsonb),3::bigint,'classless: map lists all three Mars M1 lessons open with no class');
 select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'course_slug'<>'mars'),0::bigint,'classless: nothing else is listed');
 select is((select count(*) from public.lessons where slug='mars-m1l1'),1::bigint,'classless: Mars M1L1 readable by direct link');
 select is((select count(*) from public.courses where slug='mars'),1::bigint,'classless: the Mars course is readable');
@@ -58,7 +61,7 @@ insert into public.classes(id,org_id,name,teacher_id,learning_platform) values('
 insert into public.class_members(class_id,org_id,student_id) values('c0000000-0000-4000-8000-000000000991','11111111-1111-4111-8111-111111111111','00000000-0000-4000-8000-000000000005');
 update public.lessons set content_version='mars-m1-2026-12-v2' where slug='mars-m1l1';
 set local role authenticated;
-select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'course_slug'='mars' and x->'class_id'='null'::jsonb),2::bigint,'algonova-only pupil: both Mars M1 lessons listed without a class');
+select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'course_slug'='mars' and x->'class_id'='null'::jsonb),3::bigint,'algonova-only pupil: all three Mars M1 lessons listed without a class');
 select is((select count(*) from jsonb_array_elements(public.get_my_course_map()) x where x->>'course_slug'<>'mars'),0::bigint,'algonova-only pupil: no class lessons listed');
 -- M1L1 again on the same account: a further passing run records, a resubmit awards nothing, one XP row stays.
 select lives_ok($$select public.record_lesson_run('f3000000-0000-4000-8000-000000000001','{"v":2}','{"checks":[{"id":"straight","passed":true},{"id":"turn","passed":true},{"id":"zigzag","passed":true},{"id":"fix","passed":true},{"id":"build","passed":true}]}','mars-m1-2026-12-v2')$$,'algonova-only pupil: a passing run records');

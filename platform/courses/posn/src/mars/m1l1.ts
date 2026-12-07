@@ -1,14 +1,17 @@
 // Mars Academy M1 L01 "Linear algorithm" (source plan: Visual Programming M1 L01; design note CP0, Owner #11777 Mars =
 // recommend: missions then "build your own", progress form C). Four graded missions on path tiles, then a build mission
 // with two docks where any route counts. Every mission is proved finishable within its block limit (m1l1.test.ts).
-import type { RoverBlock, RoverMap, RoverStarter } from '../blocks/rover.ts';
+import type { Cell, RoverBlock, RoverMap, RoverStarter } from '../blocks/rover.ts';
 import { m1l2Missions, type MarsM1L2Slug } from './m1l2.ts';
+import { m1l3Missions, type MarsM1L3Slug } from './m1l3.ts';
 
 export const MARS_M1_VERSION = 'mars-m1-2026-12-v2';
-export type MarsSlug = 'mars-m1l1' | MarsM1L2Slug;
+export type MarsSlug = 'mars-m1l1' | MarsM1L2Slug | MarsM1L3Slug;
 export interface MarsMission {
   id: string;
   map: RoverMap;
+  /** The intended route the stage shows before the run (M1L3 planning); the open build finale has none. */
+  route?: readonly Cell[];
   palette: readonly RoverBlock[];
   maxBlocks: number;
   /** The program the mission opens with (blocks under the flag); the fix-it missions start with a wrong one. */
@@ -76,6 +79,11 @@ export const marsLessons = {
     slug: 'mars-m1l2' as const, missions: m1l2Missions,
     title: { en: 'Loops: Power the Panels', th: 'ลูป: เปิดพลังแผงโซลาร์' },
     short: { en: 'Loops', th: 'ลูป' },
+  },
+  'mars-m1l3': {
+    slug: 'mars-m1l3' as const, missions: m1l3Missions,
+    title: { en: 'Initial arrangement and planning: Plan the Route', th: 'การจัดวางและวางแผนเริ่มต้น: วางแผนเส้นทาง' },
+    short: { en: 'Plan the Route', th: 'วางแผนเส้นทาง' },
   },
 };
 export const isMarsSlug = (slug: string): slug is MarsSlug => Object.hasOwn(marsLessons, slug);

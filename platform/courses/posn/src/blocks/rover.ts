@@ -91,6 +91,28 @@ const LEFT: Record<Facing, Facing> = { n: 'w', w: 's', s: 'e', e: 'n' };
 const RIGHT: Record<Facing, Facing> = { n: 'e', e: 's', s: 'w', w: 'n' };
 const same = (a: Cell, b: Cell) => a[0] === b[0] && a[1] === b[1];
 
+/** The tiles a run actually drove through, in order (start first; turns, the drop and laps add no tile). */
+export function runRoute(run: RoverRun): Cell[] {
+  return run.steps.filter(step => step.did === 'start' || step.did === 'forward').map(step => step.at);
+}
+/** A planned route is legal when it starts on the map's start tile, every cell is on the path or a dock, and each
+ * next cell is one orthogonal step from the last. M1L3 shows the plan before the run and checks it with this. */
+export function checkRoute(map: RoverMap, route: readonly Cell[]): boolean {
+  const onPath = (cell: Cell) => map.tiles.some(tile => same(tile, cell)) || map.docks.some(dock => same(dock, cell));
+  if (!route.length || !same(route[0]!, map.start)) return false;
+  return route.every((cell, i) => onPath(cell) && (i === 0 || Math.abs(cell[0] - route[i - 1]![0]) + Math.abs(cell[1] - route[i - 1]![1]) === 1));
+}
+/** How many turns a planned route needs (each change of direction between two steps counts once). */
+export function planTurns(route: readonly Cell[]): number {
+  let turns = 0;
+  for (let i = 2; i < route.length; i++) {
+    const a = [route[i - 1]![0] - route[i - 2]![0], route[i - 1]![1] - route[i - 2]![1]];
+    const b = [route[i]![0] - route[i - 1]![0], route[i]![1] - route[i - 1]![1]];
+    if (a[0] !== b[0] || a[1] !== b[1]) turns++;
+  }
+  return turns;
+}
+
 type SavedBlock = { type: string; next?: { block?: SavedBlock }; [key: string]: unknown };
 /** The program with only the stacks that start with the green flag (a loose block never runs), and how many blocks those use. */
 export function flagStacks(program: BlockProgram): { program: BlockProgram; blocks: number; flags: number } {
@@ -101,8 +123,7 @@ export function flagStacks(program: BlockProgram): { program: BlockProgram; bloc
   return { program: { ...(program as object), blocks: { languageVersion: 0, blocks: kept } } as BlockProgram, blocks, flags: kept.length };
 }
 
-/** Runs a Rover program on a map. Passed: it ends on a dock and drops the battery there, within `maxBlocks`. */
-export function runRover(program: BlockProgram, map: RoverMap, maxBlocks = Infinity): RoverRun {
+/** Runs a Rover program on a map. Passed: it ends on a dock and drops the battery there, within `maxBlocks`. */export function runRover(program: BlockProgram, map: RoverMap, maxBlocks = Infinity): RoverRun {
   const { program: flagged, blocks, flags } = flagStacks(program);
   let at: Cell = map.start, facing = map.facing, dropped: Cell | null = null, bumped = false, early = false;
   const steps: RoverStep[] = [{ at, facing, did: 'start' }];

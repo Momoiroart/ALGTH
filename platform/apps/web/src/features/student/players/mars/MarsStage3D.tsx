@@ -2,7 +2,7 @@
 // after every drawn frame. Any load failure, lost context or slow device hands the stage to MarsBoard (onLost).
 import { useEffect, useLayoutEffect, useRef, type MutableRefObject } from 'react';
 import { isCalm } from '@algorithmics/course-sdk';
-import type { RoverRun } from '@algorithmics/posn/rover';
+import type { Cell, RoverRun } from '@algorithmics/posn/rover';
 import type { MarsMission } from '@algorithmics/posn/mars';
 import { mountMarsScene, type MarsSceneView } from './marsScene';
 import { marsCopy } from './copy';
@@ -11,12 +11,14 @@ export interface StageProps {
   mission: MarsMission; run: RoverRun | null; locale: 'en' | 'th';
   /** The lap the playback is currently on (the repeat block's badge); null when not looping. */
   lap: { lap: number; of: number } | null;
+  /** The mission's planned route (M1L3): the scene draws ghost markers on these tiles before the run. */
+  route?: readonly Cell[];
   api: MutableRefObject<{ play(run: RoverRun): Promise<void>; reset(): void } | null>;
   onLap?: (info: { lap: number; of: number } | null) => void;
   onLost?: () => void;
 }
 
-export default function MarsStage3D({ mission, run, locale, lap, api, onLap, onLost }: StageProps) {
+export default function MarsStage3D({ mission, run, locale, lap, route, api, onLap, onLost }: StageProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const view = useRef<MarsSceneView | null>(null);
   const roverTag = useRef<HTMLSpanElement>(null), dockTag = useRef<HTMLSpanElement>(null), lapTag = useRef<HTMLSpanElement>(null);
@@ -42,11 +44,12 @@ export default function MarsStage3D({ mission, run, locale, lap, api, onLap, onL
       view.current = mountMarsScene(canvas.current, { calm: isCalm(), onReady: placeTags, onFrame: placeTags, onLost: () => onLost?.() });
     } catch { onLost?.(); return; }
     view.current.setMap(mission.map);
+    view.current.setPlan(route ?? []);
     api.current = { play: async r => { await view.current?.play(r.steps, r.passed, info => onLapRef.current?.(info)); }, reset: () => view.current?.reset() };
     return () => { api.current = null; view.current?.dispose(); view.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one scene per mount
   }, []);
-  useEffect(() => { view.current?.setMap(mission.map); }, [mission]);
+  useEffect(() => { view.current?.setMap(mission.map); view.current?.setPlan(route ?? []); }, [mission, route]);
   useEffect(() => { if (!run) view.current?.reset(); }, [run]);
 
   return <div className="mars-3d">

@@ -7,7 +7,7 @@
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
 import { Blocks, Flag, Lightbulb, RotateCcw, X } from 'lucide-react';
 import { cue, isCalm } from '@algorithmics/course-sdk';
-import { runRover, type RoverRun } from '@algorithmics/posn/rover';
+import { runRover, planTurns, type RoverRun } from '@algorithmics/posn/rover';
 import { MARS_M1_VERSION, isMarsSlug, marsLessons, type MarsMission, type MarsSlug } from '@algorithmics/posn/mars';
 import { RoverWorkspace, useNarrowPalette, type RoverWorkspaceHandle } from '@algorithmics/posn/mars-workspace';
 import { FeatureIntro, useIntroLearner } from '../../intro/FeatureIntro';
@@ -128,6 +128,7 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     'mars.turn': { key: 'turn', target: paletteTarget, done: !!run?.steps.some(s => s.did === 'left' || s.did === 'right'), palette: true },
     'mars.fix-bug': { key: 'fix', target: '.mars-run', done: !!run },
     'mars.repeat': { key: 'repeat', target: '.mars-code .blocklyFlyout', done: !!run?.steps.some(s => s.did === 'lap') },
+    'mars.plan': { key: 'plan', target: '.mars-stage', done: !!run },
   };
   const words = (key: IntroKey, part: 'title' | 'caption' | 'say') => ({ en: marsCopy.en.intro[key][part], th: marsCopy.th.intro[key][part] });
   const introFor = (id: string) => {
@@ -169,9 +170,13 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       <section className="mars-stage" aria-label={t.stage} data-note={line || hintOpen ? true : undefined}>
         {stage3d === '3d'
           ? <Suspense fallback={<MarsBoard mission={mission} run={run} locale={locale}/>}>
-              <MarsStage3D mission={mission} run={run} locale={locale} lap={lap} api={stageApi} onLap={setLap} onLost={() => setStage3d('2d')}/>
+              <MarsStage3D mission={mission} run={run} locale={locale} lap={lap} route={mission.route} api={stageApi} onLap={setLap} onLost={() => setStage3d('2d')}/>
             </Suspense>
           : <MarsBoard mission={mission} run={run} locale={locale}/>}
+        {mission.route && <div className="mars-plan" data-plan="" role="note">
+          <p className="mars-plan-title">{t.planTitle}</p>
+          <p className="mars-plan-steps">{t.planSteps(mission.route.length, planTurns(mission.route))}</p>
+        </div>}
         <div className="mars-mission">
           {/* An <img>, not a CSS background: Lite drops every background image app-wide (lantern.css html[data-lite]). */}
           <span className="mars-cadet" aria-hidden="true"><img src={cadetArt} alt=""/></span>

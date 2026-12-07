@@ -23,6 +23,8 @@ export interface MarsSceneView {
   play(steps: readonly RoverStep[], passed: boolean, onLap?: (info: { lap: number; of: number } | null) => void): Promise<void>;
   /** Puts the Rover back on the start (Reset, a new mission). */
   reset(): void;
+  /** The planned route's ghost markers (M1L3 planning); an empty list clears them. */
+  setPlan(route: readonly Cell[]): void;
   /** Where a world point is on the canvas (px), for the HTML tags; null when behind the camera. */
   project(what: 'rover' | 'dock' | 'corner'): { x: number; y: number } | null;
   /** Export-only: hide moving pieces and project each tile into the still. */
@@ -106,6 +108,16 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
 
   // Keep the animated transform when async assets replace the Rover's visuals.
   const rover = new THREE.Group(); scene.add(rover);
+  // The planned route's ghost markers (M1L3): thin rings on the plan tiles, drawn before the run.
+  const planMarkers = new THREE.Group(); planMarkers.name = 'PlanMarkers'; scene.add(planMarkers);
+  function setPlan(route: readonly Cell[]) {
+    for (const old of planMarkers.children.splice(0) as THREE.Mesh[]) { old.geometry.dispose(); (old.material as THREE.Material).dispose(); }
+    const geo = new THREE.RingGeometry(.3, .4, 24), mat = new THREE.MeshBasicMaterial({ color: 0x9fe3f7, transparent: true, opacity: .7, side: THREE.DoubleSide, depthWrite: false });
+    for (const cell of route) {
+      const marker = new THREE.Mesh(geo, mat); marker.name = 'PlanMarker';
+      marker.rotation.x = -Math.PI / 2; marker.position.copy(at(cell)).setY(.19); planMarkers.add(marker);
+    }
+  }
   let dome: THREE.Object3D | null = null;
   let map: RoverMap | null = null;
   let disposed = false;
@@ -307,7 +319,7 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
   })();
 
   return {
-    setMap, play, reset, project, resize,
+    setMap, play, reset, project, resize, setPlan,
     stillPoints() {
       if (!map || !dome) return [];
       rover.visible = false; battery.visible = false;
