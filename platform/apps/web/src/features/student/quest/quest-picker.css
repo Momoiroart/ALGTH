@@ -189,6 +189,10 @@
   .quest-banner[data-wallpaper] .quest-banner-backdrop picture { display: grid; place-items: center; }
   .quest-banner[data-wallpaper] .quest-banner-still { position: static; width: 100%; height: auto; max-height: 100%; object-fit: contain;
     mask-image: linear-gradient(to bottom, transparent, black 9%, black 91%, transparent); }
+  /* Lite disables blur, so fill around the single still with color instead of a second image. */
+  html[data-lite] .quest-banner[data-wallpaper] .quest-banner-still-bleed { display: none; }
+  html[data-lite] .quest-banner[data-wallpaper="ck-m1"] .quest-banner-backdrop { background-color: #aa7868; }
+  html[data-lite] .quest-banner[data-wallpaper="ck-m2"] .quest-banner-backdrop { background-color: #8b96b2; }
 }
 @media (min-width: 1366px) {
   .quest-banner[data-wallpaper] .quest-explore { padding-inline: 10px; white-space: nowrap; }
