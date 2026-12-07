@@ -1,8 +1,12 @@
-// HKICO E3: the Scholar's Road page. Route map + first-time cutscene/tutorial + themed whole-paper review screen, one
-// path (Scratch). Presentation only: opening a paper calls `onOpenPaper(slug)` and the caller keeps the existing
-// class/course IDs; this component never fetches lesson content, never grades, and never writes platform progress.
+// HKICO E3+E4: the Scholar's Road page. Three language roads on one map (Scratch, Blockly, Python), each ending at the
+// royal exam hall that sums the path's best score; route map + first-time cutscene/tutorial + themed whole-paper review
+// screen. Presentation only: opening a paper calls `onOpenPaper(slug)` and the caller keeps the existing class/course
+// IDs; this component never fetches lesson content, never grades, and never writes platform progress.
 import { useEffect, useMemo, useState } from 'react';
-import { ROAD_COURSE_NAME, scholarRoad, sealUrl, type RoadCopy, type RoadLocale, type RoadStop } from './roadModel';
+import {
+  PAUSED_SEAL, ROAD_COURSE_NAME, ROYAL_HALL, ROAD_PATH_TITLES, scholarRoads, sealUrl,
+  type PathBest, type PathRoad, type RoadCopy, type RoadLocale, type RoadPath, type RoadStop,
+} from './roadModel';
 import { roadTour, roadTourSteps } from './roadCutscene';
 import './scholarsRoad.css';
 
@@ -22,6 +26,8 @@ const COPY: Record<string, RoadCopy> = {
   notScored: { en: 'Saved, not scored', th: 'บันทึกแล้ว ยังไม่คิดคะแนน' },
   savedSeal: { en: 'Answers saved', th: 'บันทึกคำตอบแล้ว' },
   passSeal: { en: 'Paper marked', th: 'ตรวจข้อสอบแล้ว' },
+  hall: { en: 'Best on this path', th: 'คะแนนดีที่สุดของเส้นทาง' },
+  noBest: { en: 'No score yet', th: 'ยังไม่มีคะแนน' },
 };
 
 const say = (key: string, locale: RoadLocale) => COPY[key]![locale];
@@ -30,15 +36,19 @@ const tour = roadTour((() => { try { return globalThis.localStorage ?? null; } c
 export interface ScholarsRoadProps {
   locale?: RoadLocale;
   learnerId?: string;
-  /** Paper facts of the Scratch path only (slug, set, marked) — from the course map or the papers catalog. */
+  /** Paper facts from the course map or the papers catalog (all three languages); each path is built from its own slugs. */
   papers: readonly { slug: string; set: number; marked: boolean }[];
   completed?: readonly string[];
+  /** Best score per path from the existing get_test_state; the hall shows it, this page never computes a score. */
+  best?: PathBest;
   onOpenPaper?: (slug: string) => void;
   onClose?: () => void;
 }
 
-export function ScholarsRoad({ locale = 'th', learnerId = '', papers, completed = [], onOpenPaper, onClose }: ScholarsRoadProps) {
-  const road = useMemo(() => scholarRoad(papers, completed), [papers, completed]);
+export function ScholarsRoad({ locale = 'th', learnerId = '', papers, completed = [], best = {}, onOpenPaper, onClose }: ScholarsRoadProps) {
+  const roads = useMemo(() => scholarRoads(papers, completed, best), [papers, completed, best]);
+  const [path, setPath] = useState<RoadPath>(() => roads[0]?.path ?? 'scratch');
+  const road = roads.find(each => each.path === path) ?? roads[0];
   const [tourStep, setTourStep] = useState(() => (learnerId && !tour.seen(learnerId) ? 0 : -1));
   // The seen bit is written once the tour starts or is skipped, so a reload does not replay it.
   useEffect(() => {
@@ -52,29 +62,46 @@ export function ScholarsRoad({ locale = 'th', learnerId = '', papers, completed 
       <header className="road-head">
         <button type="button" className="road-back" onClick={onClose} aria-label={locale === 'en' ? 'Back' : 'ย้อนกลับ'}>‹</button>
         <h1 className="road-title">{ROAD_COURSE_NAME[locale]}</h1>
-        <p className="road-progress">{locale === 'en' ? `${road.done}/${road.stops.length} gates` : `ผ่านแล้ว ${road.done}/${road.stops.length} ด่าน`}</p>
+        <p className="road-progress">{road ? (locale === 'en' ? `${road.done}/${road.total} gates on ${ROAD_PATH_TITLES[road.path][locale]}` : `ผ่านแล้ว ${road.done}/${road.total} ด่านบน${ROAD_PATH_TITLES[road.path][locale]}`) : ''}</p>
       </header>
 
-      <ol className="road-map" data-road="map" aria-label={say('reviewTitle', locale)}>
-        {road.stops.map((stop, index) => <RoadGateCard key={stop.slug} stop={stop} index={index} locale={locale}
-          onOpen={() => open(stop.slug)} />)}
-      </ol>
+      <div className="road-paths" data-road="paths" role="tablist" aria-label={ROAD_COURSE_NAME[locale]}>
+        {roads.map(each => (
+          <button key={each.path} type="button" role="tab" aria-selected={each.path === path}
+            className={`road-path${each.path === path ? ' road-path-active' : ''}`} data-path={each.path}
+            onClick={() => setPath(each.path)}>
+            {each.title[locale]}
+            <span className="road-path-count">{each.done}/{each.total}</span>
+          </button>
+        ))}
+      </div>
 
-      {road.complete ? (
-        <section className="road-review" data-road="review" aria-live="polite">
-          <img className="road-seal" src={sealUrl('pass', locale)} alt={say('passSeal', locale)} width={96} height={96} />
-          <h2>{say('reviewTitle', locale)}</h2>
-          <p>{say('reviewBody', locale)}</p>
-          <button type="button" className="road-main" onClick={() => road.stops[road.stops.length - 1] && open(road.stops[road.stops.length - 1].slug)}>
-            {say('review', locale)}
-          </button>
-        </section>
-      ) : (
-        road.stops[road.now] && (
-          <button type="button" className="road-main" onClick={() => open(road.stops[road.now].slug)}>
-            {road.done === 0 ? say('begin', locale) : say('continue', locale)} · {road.stops[road.now].title[locale]}
-          </button>
-        )
+      {road && (
+        <>
+          <ol className="road-map" data-road="map" aria-label={road.title[locale]}>
+            {road.stops.map((stop, index) => <RoadGateCard key={stop.slug} stop={stop} index={index} locale={locale}
+              onOpen={() => open(stop.slug)} />)}
+          </ol>
+
+          <RoyalHall road={road} locale={locale} />
+
+          {road.complete ? (
+            <section className="road-review" data-road="review" aria-live="polite">
+              <img className="road-seal" src={sealUrl('pass', locale)} alt={say('passSeal', locale)} width={96} height={96} />
+              <h2>{say('reviewTitle', locale)}</h2>
+              <p>{say('reviewBody', locale)}</p>
+              <button type="button" className="road-main" onClick={() => road.stops[road.stops.length - 1] && open(road.stops[road.stops.length - 1].slug)}>
+                {say('review', locale)}
+              </button>
+            </section>
+          ) : (
+            road.stops[road.now] && (
+              <button type="button" className="road-main" onClick={() => open(road.stops[road.now].slug)}>
+                {road.done === 0 ? say('begin', locale) : say('continue', locale)} · {road.stops[road.now].title[locale]}
+              </button>
+            )
+          )}
+        </>
       )}
 
       {tourStep >= 0 && steps[tourStep] && (
@@ -92,19 +119,35 @@ export function ScholarsRoad({ locale = 'th', learnerId = '', papers, completed 
   );
 }
 
+function RoyalHall({ road, locale }: { road: PathRoad; locale: RoadLocale }) {
+  return (
+    <section className="road-hall" data-road="hall" data-path={road.path} aria-label={ROYAL_HALL[locale]}>
+      <span className="road-hall-lantern" aria-hidden="true" />
+      <h2 className="road-hall-title">{ROYAL_HALL[locale]}</h2>
+      <p className="road-hall-best">
+        {road.hall.best ? `${say('hall', locale)}: ${road.hall.best.score}/${road.hall.best.total}` : say('noBest', locale)}
+      </p>
+      <img className="road-hall-seal" src={sealUrl(road.hall.seal, locale)} alt={road.hall.seal === 'pass' ? say('passSeal', locale) : say('savedSeal', locale)}
+        width={56} height={56} loading="lazy" />
+    </section>
+  );
+}
+
 function RoadGateCard({ stop, index, locale, onOpen }: { stop: RoadStop; index: number; locale: RoadLocale; onOpen: () => void }) {
   const label = locale === 'en' ? `Gate ${index + 1}: ${stop.title.en}` : `ด่านที่ ${index + 1}: ${stop.title.th}`;
+  const seal = stop.sealKind ?? (stop.state === 'done' && stop.marked ? 'pass' : 'saved');
   return (
-    <li className={`road-gate road-${stop.state}${stop.special ? ' road-special' : ''}`}
-      data-road={stop.special ? 'stop-special' : 'stop'} data-state={stop.state} data-slug={stop.slug}>
+    <li className={`road-gate road-${stop.state}${stop.special ? ' road-special' : ''}${seal === 'paused' ? ' road-paused' : ''}`}
+      data-road={stop.special ? 'stop-special' : 'stop'} data-state={stop.state} data-slug={stop.slug} data-seal={seal}>
       <button type="button" className="road-gate-open" onClick={onOpen} aria-label={`${label} — ${say('open', locale)}`}>
         <span className="road-gate-lantern" aria-hidden="true" />
         <span className="road-gate-name">{stop.title[locale]}</span>
         <span className="road-gate-set">{locale === 'en' ? `SET ${stop.set}` : `ชุดที่ ${stop.set}`}</span>
         <span className="road-gate-ribbon">{stop.seal[locale]}</span>
         <span className="road-gate-state">{stop.state === 'done' ? say('done', locale) : stop.marked ? '' : say('notScored', locale)}</span>
-        <img className="road-gate-seal" src={sealUrl(stop.state === 'done' && stop.marked ? 'pass' : 'saved', locale)}
-          alt={stop.state === 'done' && stop.marked ? say('passSeal', locale) : say('savedSeal', locale)} width={40} height={40} loading="lazy" />
+        <img className={`road-gate-seal${seal === 'paused' ? ' road-seal-paused' : ''}`} src={sealUrl(seal, locale)}
+          alt={seal === 'pass' ? say('passSeal', locale) : seal === 'paused' ? PAUSED_SEAL[locale] : say('savedSeal', locale)}
+          width={40} height={40} loading="lazy" />
       </button>
     </li>
   );

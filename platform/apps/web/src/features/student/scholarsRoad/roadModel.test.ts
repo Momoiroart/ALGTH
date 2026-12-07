@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { scholarRoad, ROAD_GATES, sealUrl } from './roadModel';
+import { scholarRoad, scholarRoads, ROAD_GATES, sealUrl } from './roadModel';
 
 const papers = [
   { slug: 'hkico-scratch-set4-final', set: 4, marked: true },
@@ -62,5 +62,70 @@ describe('scholarRoad', () => {
     expect(ROAD_GATES['d1-hall'].title).toMatchObject({ en: 'Lantern Hall', th: 'หอโคมไฟ' });
     expect(sealUrl('pass', 'th')).toContain('hkico-seal-pass-th.svg');
     expect(sealUrl('saved', 'en')).toContain('hkico-seal-saved-en.svg');
+  });
+});
+
+const allPapers = [
+  { slug: 'hkico-scratch-set4-final', set: 4, marked: true },
+  { slug: 'hkico-scratch-set6-final', set: 6, marked: true },
+  { slug: 'hkico-scratch-set7-final', set: 7, marked: true },
+  { slug: 'hkico-scratch-set8-final', set: 8, marked: true },
+  { slug: 'hkico-scratch-set9-final', set: 9, marked: true },
+  { slug: 'hkico-blockly-set4-final', set: 4, marked: true },
+  { slug: 'hkico-blockly-set5-final', set: 5, marked: true },
+  { slug: 'hkico-blockly-set6-final', set: 6, marked: false },
+  { slug: 'hkico-python-set4-final', set: 4, marked: true },
+  { slug: 'hkico-python-set5-final', set: 5, marked: true },
+  { slug: 'hkico-python-set7-final', set: 7, marked: false },
+];
+
+describe('scholarRoads (E4: three language paths on one map)', () => {
+  it('builds Scratch, Blockly and Python roads from the paper facts in that order', () => {
+    const roads = scholarRoads(allPapers, []);
+    expect(roads.map(road => road.path)).toEqual(['scratch', 'blockly', 'python']);
+    expect(roads.map(road => road.total)).toEqual([5, 3, 3]);
+    expect(roads[0]!.stops.map(stop => stop.slug)).toEqual([
+      'hkico-scratch-set4-final', 'hkico-scratch-set6-final', 'hkico-scratch-set7-final',
+      'hkico-scratch-set8-final', 'hkico-scratch-set9-final',
+    ]);
+    expect(roads[1]!.stops.map(stop => stop.slug)).toEqual([
+      'hkico-blockly-set4-final', 'hkico-blockly-set5-final', 'hkico-blockly-set6-final',
+    ]);
+    expect(roads[2]!.stops.map(stop => stop.slug)).toEqual([
+      'hkico-python-set4-final', 'hkico-python-set5-final', 'hkico-python-set7-final',
+    ]);
+  });
+
+  it('omits a path the catalog ships no paper for, and never invents slugs', () => {
+    expect(scholarRoads([{ slug: 'hkico-python-set4-final', set: 4, marked: true }], []).map(road => road.path)).toEqual(['python']);
+    expect(scholarRoads([], [])).toEqual([]);
+  });
+
+  it('keeps SET 6–7 as Scratch special stops and gives paused-save papers the indigo seal', () => {
+    const [scratch, blockly, python] = scholarRoads(allPapers, []);
+    expect(scratch!.stops.filter(stop => stop.special).map(stop => stop.set)).toEqual([6, 7]);
+    expect(blockly!.stops.every(stop => !stop.special)).toBe(true);
+    expect(blockly!.stops.find(stop => stop.slug === 'hkico-blockly-set6-final')!.sealKind).toBe('paused');
+    expect(python!.stops.find(stop => stop.slug === 'hkico-python-set7-final')!.sealKind).toBe('paused');
+    expect(scratch!.stops.find(stop => stop.slug === 'hkico-scratch-set6-final')!.sealKind).not.toBe('paused');
+    expect(sealUrl('paused', 'th')).toContain('hkico-seal-saved-th.svg');
+  });
+
+  it('walks each path from the completed slugs and ends at the royal hall with the path best', () => {
+    const roads = scholarRoads(allPapers, ['hkico-blockly-set4-final'], { blockly: { score: 17, total: 20 } });
+    expect(roads[1]!.stops.map(stop => stop.state)).toEqual(['done', 'now', 'ahead']);
+    expect(roads[1]!.done).toBe(1);
+    expect(roads[1]!.complete).toBe(false);
+    expect(roads[1]!.hall).toMatchObject({ title: { en: 'Royal exam hall', th: 'หอสอบหลวง' }, best: { score: 17, total: 20 }, seal: 'saved' });
+    expect(roads[0]!.hall.best).toBeNull();
+    const finished = scholarRoads(allPapers, allPapers.map(p => p.slug), { python: { score: 20, total: 20 } });
+    expect(finished[2]!.complete).toBe(true);
+    expect(finished[2]!.hall.seal).toBe('pass');
+  });
+
+  it('stamps a done marked gate as pass and a done paused gate still as paused', () => {
+    const roads = scholarRoads(allPapers, ['hkico-scratch-set4-final', 'hkico-blockly-set6-final']);
+    expect(roads[0]!.stops[0]!.sealKind).toBe('pass');
+    expect(roads[1]!.stops[2]!.sealKind).toBe('paused');
   });
 });

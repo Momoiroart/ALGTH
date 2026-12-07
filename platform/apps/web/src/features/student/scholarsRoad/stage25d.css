@@ -1,0 +1,83 @@
+/* HKICO E4 Stage 2.5D: painted layer stack + CSS-only particles for the Stage pane. No WebGL here. Reduced motion
+   freezes the particles and the layer drift; Lite simply shows the same stills. */
+.stage25d {
+  position: relative;
+  overflow: hidden;
+  border-radius: 14px;
+  background: linear-gradient(180deg, #2b2440, #4a3350);
+  isolation: isolate;
+}
+.stage25d-layers { position: absolute; inset: 0; }
+.stage25d-layer {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+  user-select: none;
+  will-change: transform;
+}
+.stage25d-depth-0 { transform: scale(1.02); opacity: .9; }
+.stage25d-depth-1 { transform: scale(1.05); }
+.stage25d-depth-2 { transform: scale(1.1); }
+.stage25d-depth-3 { transform: scale(1.16); }
+.stage25d-title {
+  position: absolute;
+  inset: auto 12px 10px;
+  margin: 0;
+  font-size: .85rem;
+  color: #fff6e4;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, .6);
+  z-index: 2;
+}
+.stage25d-content { position: relative; z-index: 1; }
+
+.stage25d-particles { position: absolute; inset: 0; z-index: 2; pointer-events: none; }
+.stage25d-particle {
+  position: absolute;
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: rgba(242, 197, 107, .85);
+  box-shadow: 0 0 8px rgba(242, 197, 107, .7);
+  animation: stage25d-float 9s linear infinite;
+}
+.stage25d-leaves-1, .stage25d-leaves-2, .stage25d-leaves-3, .stage25d-leaves-4 {
+  width: 7px; height: 7px; border-radius: 40% 60% 55% 45%;
+  background: rgba(214, 168, 92, .8); box-shadow: none;
+  animation-name: stage25d-drift;
+}
+.stage25d-dust-1, .stage25d-dust-2, .stage25d-dust-3, .stage25d-dust-4 {
+  width: 3px; height: 3px; background: rgba(255, 250, 240, .6); box-shadow: none;
+  animation-duration: 13s;
+}
+.stage25d-lanterns-1 { left: 12%; top: 78%; animation-delay: -1s; }
+.stage25d-lanterns-2 { left: 34%; top: 88%; animation-delay: -4s; }
+.stage25d-lanterns-3 { left: 58%; top: 82%; animation-delay: -6s; }
+.stage25d-lanterns-4 { left: 79%; top: 90%; animation-delay: -2s; }
+.stage25d-leaves-1 { left: 8%; top: 30%; animation-delay: -2s; }
+.stage25d-leaves-2 { left: 28%; top: 12%; animation-delay: -5s; }
+.stage25d-leaves-3 { left: 55%; top: 20%; animation-delay: -7s; }
+.stage25d-leaves-4 { left: 84%; top: 8%; animation-delay: -3s; }
+.stage25d-dust-1 { left: 15%; top: 65%; animation-delay: -1s; }
+.stage25d-dust-2 { left: 40%; top: 45%; animation-delay: -6s; }
+.stage25d-dust-3 { left: 66%; top: 70%; animation-delay: -9s; }
+.stage25d-dust-4 { left: 88%; top: 35%; animation-delay: -4s; }
+
+@keyframes stage25d-float {
+  0% { transform: translateY(0) scale(1); opacity: .2; }
+  45% { opacity: .9; }
+  100% { transform: translateY(-38px) scale(.7); opacity: 0; }
+}
+@keyframes stage25d-drift {
+  0% { transform: translate(0, 0) rotate(0deg); opacity: .15; }
+  50% { opacity: .85; }
+  100% { transform: translate(32px, 48px) rotate(140deg); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage25d-particle { animation: none; opacity: .5; }
+  .stage25d-layer { will-change: auto; }
+}

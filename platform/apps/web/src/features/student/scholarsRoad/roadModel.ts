@@ -6,6 +6,11 @@ export type RoadLocale = 'en' | 'th';
 export type RoadCopy = { en: string; th: string };
 export type RoadGate = 'd1-hall' | 'd2-academy' | 'd3-port-gate' | 'd4-cliff-hall' | 'd6-qilin';
 export type RoadStopState = 'done' | 'now' | 'ahead';
+/** E4: one road per language module (outline §3) plus the seal each gate stamps. */
+export type RoadPath = 'scratch' | 'blockly' | 'python';
+/** pass: marked paper done; saved: answers kept; paused: the paper saves answers and is not scored yet (Blockly 6,
+ * Python 7 — indigo seal). */
+export type SealKind = 'pass' | 'saved' | 'paused';
 export interface RoadStop {
   slug: string;
   set: number;
@@ -18,6 +23,9 @@ export interface RoadStop {
   state: RoadStopState;
   model: string;
   seal: RoadCopy;
+  /** E4: the path this stop belongs to, and the seal the map stamps (paused-save papers get the indigo seal). */
+  path?: RoadPath;
+  sealKind?: SealKind;
 }
 export interface ScholarRoad {
   stops: RoadStop[];
@@ -35,8 +43,10 @@ export const ROAD_GATES: Record<RoadGate, { model: string; title: RoadCopy }> = 
   'd4-cliff-hall': { model: modelUrl('hkico-d4-cliff-hall-v2.glb'), title: { en: 'Cliff Hall', th: 'หอผา' } },
   'd6-qilin': { model: modelUrl('hkico-d6-qilin-v1.glb'), title: { en: 'Jade Qilin', th: 'กิเลนหยก' } },
 };
-export const sealUrl = (kind: 'pass' | 'saved', locale: RoadLocale) =>
-  `${import.meta.env.BASE_URL}course-wallpaper/hkico-seal-${kind}-${locale === 'en' ? 'en' : 'th'}.svg`;
+/** pass/saved have their own D8 seals; the paused-save paper reuses the saved seal tinted indigo by CSS until Art-Director
+ * ships a dedicated paused seal. */
+export const sealUrl = (kind: SealKind, locale: RoadLocale) =>
+  `${import.meta.env.BASE_URL}course-wallpaper/hkico-seal-${kind === 'pass' ? 'pass' : 'saved'}-${locale === 'en' ? 'en' : 'th'}.svg`;
 export const ROAD_COURSE_NAME: RoadCopy = { en: "The Scholar's Road", th: 'เส้นทางสอบหลวง' };
 
 type PaperFact = { slug: string; set: number; marked: boolean };
@@ -59,7 +69,8 @@ export function scholarRoad(papers: readonly PaperFact[], completed: readonly st
     return {
       slug: step.slug, set: paper.set, gate: step.gate, title: step.title, special: step.special, marked: paper.marked,
       state: 'ahead' as RoadStopState, model: ROAD_GATES[step.gate].model,
-      seal: step.special ? specialSeal : gateSeal,
+      seal: step.special ? specialSeal : gateSeal, path: 'scratch' as RoadPath,
+      sealKind: sealFor(paper.marked, false),
     };
   });
   const doneSlugs = new Set(completed);
@@ -68,4 +79,54 @@ export function scholarRoad(papers: readonly PaperFact[], completed: readonly st
   if (now >= 0) stops[now].state = 'now';
   const done = stops.filter(stop => stop.state === 'done').length;
   return { stops, now, done, complete: stops.length > 0 && done === stops.length };
+}
+
+// E4 (outline §3, §4): three language roads on one map, each ending at the royal exam hall ("หอสอบหลวง") that sums the
+// path's best score. Everything is derived from the paper facts the catalog already carries; SET 6–7 stay special
+// stops of the Scratch road with their shipped IDs, and the paused-save papers (Blockly 6, Python 7) carry the indigo
+// "saved, waiting to be marked" seal. Presentation only: no questions, keys, grading or writes.
+export const ROAD_PATH_TITLES: Record<RoadPath, RoadCopy> = {
+  scratch: { en: 'Scratch path', th: 'เส้นทาง Scratch' },
+  blockly: { en: 'Blockly path', th: 'เส้นทาง Blockly' },
+  python: { en: 'Python path', th: 'เส้นทาง Python' },
+};
+export const ROYAL_HALL: RoadCopy = { en: 'Royal exam hall', th: 'หอสอบหลวง' };
+export const PAUSED_SEAL: RoadCopy = { en: 'Saved, waiting to be marked', th: 'บันทึกไว้ รอตรวจ' };
+export const sealFor = (marked: boolean, done: boolean): SealKind => !marked ? 'paused' : done ? 'pass' : 'saved';
+/** Gate order on a path: the approved A v2 lantern-road stops, in order (D1 hall first, the hall of the path is last). */
+const GATE_ORDER: readonly RoadGate[] = ['d1-hall', 'd2-academy', 'd3-port-gate', 'd4-cliff-hall', 'd6-qilin'];
+export interface PathHall { title: RoadCopy; best: { score: number; total: number } | null; seal: SealKind }
+export interface PathRoad {
+  path: RoadPath; title: RoadCopy; stops: RoadStop[]; hall: PathHall;
+  now: number; done: number; total: number; complete: boolean;
+}
+export type PathBest = Partial<Record<RoadPath, { score: number; total: number }>>;
+
+/** Every road whose papers the catalog ships, in Scratch → Blockly → Python order. A path with no paper is omitted. */
+export function scholarRoads(papers: readonly PaperFact[], completed: readonly string[], best: PathBest = {}): PathRoad[] {
+  const known = new Map(papers.map(p => [p.slug, p]));
+  const doneSlugs = new Set(completed);
+  return (['scratch', 'blockly', 'python'] as const).flatMap(path => {
+    const own = [...known.values()].filter(p => p.slug.startsWith(`hkico-${path}-set`) && p.slug.endsWith('-final'));
+    if (!own.length) return [];
+    const stops: RoadStop[] = own.sort((a, b) => a.set - b.set).map((paper, index) => {
+      const gate = GATE_ORDER[index % GATE_ORDER.length];
+      const done = doneSlugs.has(paper.slug);
+      return {
+        slug: paper.slug, set: paper.set, gate, title: ROAD_GATES[gate].title,
+        special: path === 'scratch' && (paper.set === 6 || paper.set === 7), marked: paper.marked,
+        state: (done ? 'done' : 'ahead') as RoadStopState, model: ROAD_GATES[gate].model,
+        seal: path === 'scratch' && (paper.set === 6 || paper.set === 7) ? specialSeal : gateSeal,
+        path, sealKind: sealFor(paper.marked, done),
+      };
+    });
+    const now = stops.findIndex(stop => stop.state !== 'done');
+    if (now >= 0) stops[now].state = 'now';
+    const done = stops.filter(stop => stop.state === 'done').length;
+    const complete = done === stops.length;
+    return [{
+      path, title: ROAD_PATH_TITLES[path], stops, now, done, total: stops.length, complete,
+      hall: { title: ROYAL_HALL, best: best[path] ?? null, seal: complete ? 'pass' : 'saved' },
+    }];
+  });
 }

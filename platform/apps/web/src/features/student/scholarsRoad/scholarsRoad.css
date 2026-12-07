@@ -18,6 +18,19 @@
 .road-progress { margin: 0; opacity: .8; font-size: .9rem; }
 .road-back { border: 0; background: transparent; color: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 2px 8px; }
 
+.road-paths { display: flex; flex-wrap: wrap; gap: 8px; }
+.road-path {
+  border: 1px solid rgba(232, 180, 90, .45);
+  border-radius: 999px;
+  padding: 7px 14px;
+  background: rgba(255, 248, 236, .06);
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+.road-path-active { background: rgba(232, 180, 90, .22); border-color: var(--road-gold); font-weight: 700; }
+.road-path-count { margin-left: 8px; font-size: .78rem; opacity: .85; }
+
 .road-map {
   display: flex;
   flex-wrap: wrap;
@@ -110,3 +123,24 @@
 @media (prefers-reduced-motion: reduce) {
   .road-gate-lantern { box-shadow: none; }
 }
+
+/* E4: royal exam hall summary, paused-save indigo seal, path tabs already above. */
+.road-hall {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  padding: 12px 16px;
+  border: 1px solid rgba(232, 180, 90, .4);
+  border-radius: 12px;
+  background: linear-gradient(180deg, rgba(232, 180, 90, .14), rgba(232, 180, 90, .04));
+}
+.road-hall-lantern { width: 14px; height: 22px; border-radius: 8px 8px 5px 5px; background: var(--road-gold); box-shadow: 0 0 10px rgba(232, 180, 90, .7); }
+.road-hall-title { margin: 0; font-size: 1rem; }
+.road-hall-best { margin: 0; opacity: .9; }
+.road-hall-seal { margin-left: auto; }
+/* Paused-save papers (Blockly 6, Python 7): the saved D8 seal tinted indigo until a dedicated seal is approved. */
+.road-seal-paused, .road-hall-seal { filter: none; }
+.road-seal-paused { filter: hue-rotate(198deg) saturate(1.15) brightness(.92); }
+.road-paused .road-gate-lantern { background: #4a4e8f; box-shadow: 0 0 12px rgba(74, 78, 143, .75); }
+.road-paused .road-gate-ribbon { color: #b9bdf0; border-color: rgba(140, 146, 214, .7); }

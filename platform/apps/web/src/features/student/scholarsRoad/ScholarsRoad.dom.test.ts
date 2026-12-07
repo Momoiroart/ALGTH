@@ -45,12 +45,10 @@ describe('ScholarsRoad', () => {
     // A fresh mount (reload) remembers the seen bit and goes straight to the map.
     mount({ learnerId: 'learner-1', locale: 'en', onOpenPaper });
     expect(query('[data-testid=scholars-road-tour]')).toBeNull();
-    // Steps advance with Next to the end, and the seen bit is persisted.
+    // Steps advance with Next to the end (E4 course tour has four steps), and the seen bit is persisted.
     localStorage.clear();
     mount({ learnerId: 'learner-2', locale: 'en', onOpenPaper });
-    click(query('.road-tour-next'));
-    click(query('.road-tour-next'));
-    click(query('.road-tour-next'));
+    for (let i = 0; i < 4; i++) click(query('.road-tour-next'));
     expect(query('[data-testid=scholars-road-tour]')).toBeNull();
     expect(localStorage.getItem('algth.tour.v1:learner-2:hkico-road')).toBe('1');
   });
