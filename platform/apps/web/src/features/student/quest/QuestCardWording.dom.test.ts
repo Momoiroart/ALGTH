@@ -57,11 +57,19 @@ describe('Quest card wording (Owner image-2 trio)', () => {
     expect(tryHeading.compareDocumentPosition(findLabel) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it('keeps the find label present for the narrow phone layout too (its full phrase is the one that hides)', () => {
+  it('keeps a single full find line after Start on short phones', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
     const t = show('th');
-    // The narrow rule hides .quest-prop-full, never .quest-prop-label; both are in the markup so the label survives.
-    expect(q('.quest-card-art .quest-prop-label')).not.toBeNull();
-    expect(q('.quest-card-art .quest-prop-full')).not.toBeNull();
-    expect(t.questFind(t.questProps.lantern)).toContain(t.questFindLabel);
+    const start = q('.quest-start')!;
+    const line = q('.quest-find-detail .quest-prop-full')!;
+    expect(start.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(host.querySelectorAll('.quest-prop-full')).toHaveLength(1);
+    expect(line.textContent).toBe(t.questFindLines['ck-l2']);
+    expect(q('.quest-card-art')?.getAttribute('aria-hidden')).toBe('true');
+  });
+
+  it.each([studentTh, studentEn])('has action copy for all eight Coding Knight lessons', t => {
+    expect(Object.keys(t.questFindLines)).toEqual(Array.from({ length: 8 }, (_, i) => `ck-l${i + 1}`));
+    expect(Object.values(t.questFindLines).every(line => line.length > 25)).toBe(true);
   });
 });

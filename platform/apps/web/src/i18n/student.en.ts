@@ -180,6 +180,16 @@ export const studentEn = {
   questTry: 'What you will try', questReward: '1 star the first time you pass', questRewardTitle: 'Reward for passing',
   questFindLabel: 'What you will find', questFind: (thing: string) => `What you will find: ${thing}`, questProps: { lantern: 'the guiding lantern', palm: 'the oasis palm', crab: 'the cave crab', crate: 'the supply crate', guardian: 'the stone guardian', iceBlock: 'the ice block', goldKey: 'the golden key', babyDragon: 'the baby dragon' }, questCourse: 'My courses',
   // QA 10:56: each quest's own goal and rule (from the lesson's tasks), not the module's purpose.
+  questFindLines: {
+    'ck-l1': 'Stand on a lantern tile and light it. Watch the hidden path appear.',
+    'ck-l2': 'Stand on a seed bed and press Plant. Watch palms grow and flowers bloom.',
+    'ck-l3': 'Stand beside a crab and use the torch. Watch it scurry out of Kit’s way.',
+    'ck-l4': 'Plan a crate push into the gap, then press Play and watch Kit cross the bridge.',
+    'ck-l5': 'Plan a move beside a stone guardian, then use Sword to clear the way.',
+    'ck-l6': 'Use Repeat to cross the snow, then use Sword to break the ice blocking the path.',
+    'ck-l7': 'Use Repeat to walk over keys, then walk into a locked door to open the way.',
+    'ck-l8': 'Use Repeat to climb the tower, scare fire crabs away with the torch, and reach the flag.',
+  } as Record<string, string>,
   questTryLines: {
     'ck-l2': 'Walk Kit onto each dry palm bed, press Plant, then reach the flag.',
     'ck-l3': 'Find the safe way through the crab cave: stand next to a crab and press Torch, and step around dark pits.',

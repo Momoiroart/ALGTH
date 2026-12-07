@@ -64,7 +64,7 @@ const GUEST_ART: Record<ModuleWallpaperKey, keyof typeof PROPS> = { 'ck-m1': 'gu
 const stills = import.meta.glob<string>('./assets/module-*.webp', { eager: true, query: '?url', import: 'default' });
 type Course = CourseMap['courses'][number];
 
-export function QuestPicker({ map, course, modules, lessons, classId, locale, t, unit = '', calm, still = calm, scene = false, kind, bannerLayerSets = QUEST_BANNER_LAYER_SETS, onClass }: {
+export function QuestPicker({ map, course, modules, lessons, classId, locale, t, unit = '', calm, still = calm, scene = false, kind, bannerLayerSets = QUEST_BANNER_LAYER_SETS, scopedCourses = map.courses, onClass }: {
   map: CourseMap; course: Course; modules: MapModule[]; lessons: MapLesson[]; classId: string; locale: string; t: StudentCopy;
   unit?: string;
   /** Lite or reduced motion: no transitions on the page. */
@@ -77,6 +77,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   /** Item 2 slot: the module's layered banner art (bg/mid/char/fg + still + TH/EN alt) keyed by module, defaulting to
    *  the product map (empty until Art's banners are accepted). Tests inject synthetic fixtures here. */
   bannerLayerSets?: BannerLayerSets;
+  scopedCourses?: CourseMap['courses'];
   /** With more than one class, the class choice sits in the header beside the course (one row on phones). */
   onClass?: (id: string) => void;
 }) {
@@ -114,6 +115,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   const phone = usePhone(SELECTOR_STACKED);
   const compactIntro = usePhone('(max-width: 720px)');
   const narrowQuest = usePhone('(max-width: 360px)');
+  const shortQuest = usePhone('(max-width: 360px) and (max-height: 640px)');
   const wallKey = current ? moduleWallpaperKey(current.id, slugs(current.id)) : undefined;
   // Item 2: a module with an accepted layer set renders the layered banner; otherwise the current banner stays exactly.
   const layerSet = bannerLayerSet(wallKey, bannerLayerSets);
@@ -173,19 +175,17 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
     burstTimer.current = window.setTimeout(() => { burstLock.current = false; setBursting(false); }, 1800);
   };
 
-  const courseCards = <CourseCards key="courses" courses={map.courses} current={course.id} lessons={map.lessons} classId={classId} lang={lang} t={t} id={coursesId}
+  const courseCards = <CourseCards key="courses" courses={scopedCourses} current={course.id} unit={unit} lessons={classId ? map.byClass.get(classId) ?? [] : map.lessons} classId={classId} lang={lang} t={t} id={coursesId}
     onPick={() => setTriedCourses(true)}/>;
   const action = !chosen ? null : locked
     ? <p className="quest-locked" key="action">{t.notOpen}</p>
     : <Link className="quest-start" key="action" to={lessonLink(chosen.id, classId, chosen)} lessonKind={kind} data-cue="select">
       <span>{finished ? t.actionReview : chosen.state === 'current' ? t.continueQuest : t.startQuest}</span><ArrowRight size={20} aria-hidden="true"/></Link>;
-  const questProp = propKey && <figure className="quest-card-art">
+  const findLine = chosen && (t.questFindLines[chosen.slug] ?? story?.purpose);
+  const findCopy = findLine && <><span className="quest-prop-label">{t.questFindLabel}</span><span className="quest-prop-full">{findLine}</span></>;
+  const questProp = propKey && <figure className="quest-card-art" aria-hidden={shortQuest || undefined}>
     <img src={PROPS[propKey]} alt="" width={256} height={256} draggable={false}/>
-    <figcaption>
-      <span className="quest-prop-label">{t.questFindLabel}</span>
-      <span className="quest-prop-full">{t.questProps[propKey]}</span>
-      <span className="quest-prop-short">{t.questProps[propKey]}</span>
-    </figcaption>
+    {shortQuest ? <figcaption><span className="quest-prop-label">{t.questFindLabel}</span>{t.questProps[propKey]}</figcaption> : findCopy && <figcaption>{findCopy}</figcaption>}
   </figure>;
   // Keyed so crossing the phone width moves the card without remounting it (focus kept), as on the harbour.
   // Stacked (Lead CP0, 320x568): Start/Continue follows the title, above the learner tab bar; the details come after it.
@@ -198,6 +198,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
           {phone && action}
           {narrowQuest && questProp}
           {story && <><h3>{t.questTry}</h3><p>{chosen.slug === 'ck-l1' ? t.campLessonMission : t.questTryLines[chosen.slug] ?? story.purpose}</p></>}
+          {(shortQuest || !propKey) && findCopy && <p className="quest-find-detail">{findCopy}</p>}
           <h3 className="quest-reward-title">{t.questRewardTitle}</h3>
           <p className="quest-reward"><Star size={16} fill="currentColor" aria-hidden="true"/>{t.questReward}</p>
           {!phone && action}
@@ -306,7 +307,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
     <FeatureIntro featureId="quest.talk" locale={lang} title={same(t.harborTalk(guide.name[lang]))} hold={!!chosen && introStep < 1 && !scrollSeen}
       cutscene={t.introTalk(guide.name[lang]).map(caption => wallKey ? { art: PROPS[GUEST_ART[wallKey]], fit: 'contain' as const, caption: same(caption) } : { art: introArt, caption: same(caption) })}
       tutorial={{ target: '.quest-banner-hit', say: same(t.introTalkTry(guide.name[lang])), done: triedTalk }} onFinish={() => setIntroStep(2)}/>
-    {map.courses.length > 1 && <FeatureIntro featureId="quest.course-switcher" locale={lang} title={same(t.questCourseCards)} hold={introStep < 2 && !talkSeen}
+    {scopedCourses.length > 1 && <FeatureIntro featureId="quest.course-switcher" locale={lang} title={same(t.questCourseCards)} hold={introStep < 2 && !talkSeen}
       cutscene={t.introCourses.map(caption => ({ art: courseCardArt(course.slug) ?? introArt, caption: same(caption) }))}
       tutorial={{ target: '.quest-course-card:not([aria-current])', say: same(t.introCoursesTry), done: triedCourses }}/>}
   </div>;
