@@ -42,6 +42,7 @@ export interface OasisCopy {
     wellEarly: (left: number) => string;
     planted: (grew: BedKind, left: number) => string;
     needBeds: (left: number) => string;
+    restartAtUnplantedFlag: string;
     won: (stars: number, taps: number, fewest: number) => string;
     allDone: string;
     saving: string;
@@ -95,6 +96,7 @@ export const oasisCopy: Record<Locale, OasisCopy> = {
             : (left === 0 ? 'A palm! All planted!' : 'A palm!')
       ),
       needBeds: (left) => `Plant ${left} more!`,
+      restartAtUnplantedFlag: 'Tap Restart, then plant the palm before walking to the flag.',
       // The win card's star row (WinCelebration) shows and names the stars, so the title carries none.
       won: () => 'Flag!',
       allDone: 'Lesson done!',
@@ -147,6 +149,7 @@ export const oasisCopy: Record<Locale, OasisCopy> = {
             : (left === 0 ? 'ต้นตาลขึ้น! ครบแล้ว' : 'ต้นตาลขึ้น!')
       ),
       needBeds: (left) => `ปลูกอีก ${left} แปลงก่อน`,
+      restartAtUnplantedFlag: 'กดเริ่มใหม่ แล้วปลูกต้นตาลก่อนไปถึงธงนะ',
       won: () => 'ถึงธง!',
       allDone: 'จบบทแล้ว!',
       saving: 'กำลังบันทึก…',

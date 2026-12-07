@@ -27,6 +27,8 @@ export interface IntroTutorial {
   say: Words;
   /** True once the learner has done it for real: the intro closes and is remembered. */
   done: boolean;
+  /** Put the card above the target, so controls under the target stay free (e.g. a drag source under a drop strip). */
+  side?: 'above';
 }
 export interface FeatureIntroProps {
   featureId: string;
@@ -177,8 +179,9 @@ function IntroCoach({ tutorial, locale, featureId, onSkip }: { tutorial: IntroTu
   useLayoutEffect(() => {
     if (!box) { setPlace(null); return; }
     const height = card.current?.offsetHeight ?? 120;
-    setPlace(tourPlacement(box, { width: window.innerWidth, height: window.innerHeight }, height));
-  }, [box?.top, box?.left, box?.width, box?.height]); // eslint-disable-line react-hooks/exhaustive-deps
+    const placed = tourPlacement(box, { width: window.innerWidth, height: window.innerHeight }, height);
+    setPlace(tutorial.side === 'above' ? { ...placed, top: Math.max(12, box.top - 12 - height) } : placed);
+  }, [box?.top, box?.left, box?.width, box?.height, tutorial.side]); // eslint-disable-line react-hooks/exhaustive-deps
   const t = COPY[locale];
   return createPortal(<>
     {box && <div className="intro-ring" aria-hidden="true" data-calm={calmNow() ? '' : undefined}

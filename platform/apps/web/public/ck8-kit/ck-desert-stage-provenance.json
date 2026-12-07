@@ -1,0 +1,139 @@
+{
+  "scope": "Legacy Coding Knight ck-l1 stage 6 only; #7906 S1 pack swaps in ART-007/014/017/019",
+  "models": [
+    {
+      "world": "shared",
+      "provider": "Meshy 7.1 + Meshy rig",
+      "provider_tasks": [
+        "01a1fcd8-40cc-77c1-8b65-2698f84af0ff",
+        "01a1fcdb-5c4e-705b-82ec-8241807d2ac9",
+        "01a1fcf9-9568-7258-995f-2485bf3eeb01"
+      ],
+      "credits_this_batch": 0,
+      "sources": [
+        {
+          "file": "kit-71-walk.glb",
+          "sha256": "b231ee43db3700fa0da411c3a6fb20cc1e367072f87732b29ac77033c986041e"
+        },
+        {
+          "file": "kit-candidates.glb",
+          "sha256": "1b3dd98d446793213efd38d0c5733300f9fe28b8ea99e3a918e9406273055c03"
+        },
+        {
+          "file": "kit-71-actions2.glb",
+          "sha256": "122fcef98fc0e3dbbb337e876aa561cc751d76075a790d05120f4e655cb3fad4"
+        }
+      ],
+      "path_in_zip": "new-refinements/shared/kit-meshy-web.glb",
+      "file": "kit-meshy-web.glb",
+      "sha256": "4f20b50a7a3918514f7dfc29756d7e6fe8c0e16a650710324623bcb55689d9e1",
+      "bytes": 1636116,
+      "triangles": 23994,
+      "skin_joint_counts": [
+        24
+      ],
+      "clips": [
+        "kit_walk",
+        "kit_idle",
+        "kit_cheer",
+        "kit_plant",
+        "kit_torch"
+      ],
+      "public_file": "characters/kit-meshy-web.glb",
+      "runtime_sha256": "0eefd6efd30a4de8494bf14293f9e470bcde961355b34d8ebb872aef76a0d4b0",
+      "runtime_bytes": 1530300,
+      "external_textures": [
+        {
+          "public_file": "characters/kit-meshy-web-texture-1.webp",
+          "sha256": "33d77422a9211ce89aa499d751816a476ccbe3072421946e95a3079fdd7904d9",
+          "bytes": 4966
+        },
+        {
+          "public_file": "characters/kit-meshy-web-texture-2.webp",
+          "sha256": "39e280be7f67aa0416afdc5a036a04d3d5f2edc6481e12f67826e89176142787",
+          "bytes": 68028
+        },
+        {
+          "public_file": "characters/kit-meshy-web-texture-3.webp",
+          "sha256": "4584a52ab60dd7365de65e21d490e38c11e9136299ff2c4d311b2728693577ea",
+          "bytes": 32920
+        }
+      ]
+    },
+    {
+      "world": "desert-pilot",
+      "provider": "Tripo H3.5 Preview",
+      "provider_tasks": [
+        "b3163f82-b1cd-41be-9d48-05527773d4bf"
+      ],
+      "credits_this_batch": 40,
+      "sources": [
+        {
+          "file": "ck8-desert-camp-tripo-source.glb",
+          "sha256": "c2f9a83056eca40dcf51a410fadf003899a43f4b157978ae0293aca2cb7cdc30"
+        }
+      ],
+      "path_in_zip": "new-refinements/desert-pilot/desert-camp-tripo-web.glb",
+      "file": "desert-camp-tripo-web.glb",
+      "sha256": "2aee234f58ec7d84cf117d3583a191ed10f11b883a80035f1035f4d38b4026cf",
+      "bytes": 902432,
+      "triangles": 24000,
+      "skin_joint_counts": [],
+      "clips": [],
+      "public_file": "models/desert-camp-tripo-web.glb",
+      "runtime_sha256": "03a1bda3d16e728904758d1cb8852c77b6dbff84f9446e473cdb6c04ac999799",
+      "runtime_bytes": 837932,
+      "external_textures": [
+        {
+          "public_file": "models/desert-camp-tripo-web-texture-1.webp",
+          "sha256": "f5d12e709aea2dedc2855ca194ce2a5c9282a806767c267f22ce62bbc8e9fcbc",
+          "bytes": 64478
+        }
+      ]
+    },
+    {
+      "asset_id": "ART-007",
+      "provider": "Local Blender prop kit (geometry unchanged from a980f8c0 ck-desert-lantern.glb 9f19e983…; ART007_LanternGlass material)",
+      "source_record": "CK-Student-S1-7906-Asset-Handoff.zip (sha256 4eec9f040964d4775cd83d23234e9c86174c029aefd8f0ca0e50ece16c9c28bf) art-007/art-007-camp-lantern.glb",
+      "public_file": "props/art-007-camp-lantern.glb",
+      "runtime_sha256": "edcac56d5f84fca71a5c93fc863019c85cf72bef23377f615d0359cf711c8562",
+      "runtime_bytes": 44592,
+      "triangles": 836,
+      "credits_this_batch": 0
+    },
+    {
+      "provider": "Local Blender prop kit",
+      "source_record": "ck8-asset-production-20261202/local-kit/w7-flag.glb",
+      "public_file": "props/ck-desert-flag.glb",
+      "runtime_sha256": "05306c6ad1d02f3d46075c47098c778f9a19f8331fdf99d2c8e5679795689d6d",
+      "runtime_bytes": 23016
+    },
+    {
+      "asset_id": "ART-014",
+      "provider": "Local Blender build (build-art-014.py), vertex-colour only",
+      "source_record": "CK-Student-S1-7906-Asset-Handoff.zip (sha256 4eec9f040964d4775cd83d23234e9c86174c029aefd8f0ca0e50ece16c9c28bf) art-014/ART-014-camp-environment.glb",
+      "public_file": "models/art-014-camp-environment.glb",
+      "runtime_sha256": "d280d3874a182193e4440be338abae94e51e77ffe4d39fca69c905439218db58",
+      "runtime_bytes": 240368,
+      "triangles": 2996,
+      "credits_this_batch": 0
+    },
+    {
+      "asset_id": "ART-017",
+      "provider": "Local Blender build (build-markers.py)",
+      "source_record": "CK-Student-S1-7906-Asset-Handoff.zip (sha256 4eec9f040964d4775cd83d23234e9c86174c029aefd8f0ca0e50ece16c9c28bf) art-017/ck-route-step.glb",
+      "public_file": "props/ck-route-step.glb",
+      "runtime_sha256": "ae799e20ea11561c1b10f77d8e1462c9c6ef6b8efa05ef171c5d8e19fc6b5c86",
+      "runtime_bytes": 29848,
+      "triangles": 376,
+      "credits_this_batch": 0
+    },
+    {
+      "asset_id": "ART-019",
+      "provider": "Code cue reusing existing kit_torch clip",
+      "source_record": "CK-Student-S1-7906-Asset-Handoff.zip (sha256 4eec9f040964d4775cd83d23234e9c86174c029aefd8f0ca0e50ece16c9c28bf) art-019/lantern-cue.mjs (sha256 8dd3a270161f39384101f2ff56afb44c6ecdc4200a0d1a3649b177d3ff381807)",
+      "public_file": "src/features/student/players/knight/lanternCue.ts (typed port, same values)",
+      "credits_this_batch": 0
+    }
+  ]
+}

@@ -9,6 +9,51 @@
 
 .ck-stage-wrap { display: flex; flex-direction: column; width: 100%; min-width: 0; }
 
+/* The fixed view tilts the board, not the controls. Solid paints keep the same landmarks in Lite. */
+.ck [data-terrain] .kit-gamezone-board-slot .kit-grid { background: none; box-shadow: none; transform: perspective(780px) rotateX(23deg); }
+.ck [data-terrain] .kit-gamezone-board-slot .kit-grid-tile:not([data-kind=gap]) {
+  border: 1px solid var(--map-sand-pad);
+  border-radius: calc(var(--radius-control) / 2);
+  background-color: var(--island-desert-soft);
+  box-shadow: 0 5px 0 var(--island-desert-ink), 0 8px 10px color-mix(in srgb, var(--ink) 36%, transparent);
+}
+.ck .ck-stage-wrap[data-terrain=oasis] .kit-gamezone-board-slot .kit-grid-tile[data-grass] {
+  background-color: color-mix(in srgb, var(--island-garden) 72%, var(--island-desert-soft));
+  border-color: var(--island-garden-ink);
+}
+.ck [data-terrain=oasis] .kit-grid-tile[data-grounded-plant] .kit-grid-growth-overlay {
+  inset-inline: 0;
+  bottom: 10%;
+  width: 100%;
+  height: 135%;
+}
+.ck [data-terrain=oasis] .kit-grid-tile[data-grounded-plant] .kit-grid-growth-overlay img { transform-origin: center bottom; }
+.ck [data-terrain=lantern] .kit-gamezone-board-slot .kit-grid-tile[data-lit] {
+  background-color: var(--map-lamp);
+  border-color: var(--island-desert-ink);
+  outline: 2px solid var(--island-desert-ink);
+  outline-offset: -3px;
+}
+.ck [data-terrain=lantern] .kit-gamezone-board-slot .kit-grid-tile[data-fresh] {
+  box-shadow: 0 3px 0 var(--map-stone-dark), inset 0 0 0 2px var(--map-lamp);
+}
+.ck [data-terrain=lantern] .kit-gamezone-board-slot .kit-grid-tile[data-fog] {
+  position: relative;
+  isolation: isolate;
+  background: color-mix(in srgb, var(--ink) 85%, var(--map-stone-dark));
+  border-radius: 50%;
+  pointer-events: none;
+}
+.ck [data-terrain=lantern] .kit-grid-tile[data-fog]::before {
+  content: '';
+  position: absolute;
+  inset: -20%;
+  background: inherit;
+  border-radius: inherit;
+  filter: blur(9px);
+  z-index: -1;
+}
+
 /* Circuit Isle: the shared grid still owns cell placement and game state. */
 .ck .kit-gamezone[data-world=custom] {
   /* Board landmarks keep their contrast when ThemeSync adjusts the learner's accent. */
@@ -27,7 +72,7 @@
 :root[data-theme=dark] .ck .kit-gamezone[data-world=custom] .kit-grid-tile:not([data-kind=gap]) { background-color: var(--circuit-tile); }
 .ck .kit-gamezone[data-world=custom] .kit-grid-tile[data-kind=gap] { background: transparent; }
 /* The action key has a fixed sand fill, so it needs fixed dark ink, even in dark mode. */
-.ck .kit-gamezone[data-world=custom] .kit-move-key[data-key=light] { color: var(--ink); }
+.ck :is(.kit-gamezone[data-world=custom], [data-terrain=lantern]) .kit-move-key[data-key=light] { color: var(--ink); }
 .ck-circuit-marker { display: block; inline-size: 62%; block-size: 62%; pointer-events: none; }
 .ck-circuit-marker[data-piece=dock] { border: 2px solid var(--circuit-trace); border-radius: calc(var(--radius-control) / 2); }
 .ck-circuit-marker[data-piece=chip] { background: var(--ink); border-inline: 3px dotted var(--circuit-trace); border-radius: calc(var(--radius-control) / 3); }
@@ -98,8 +143,14 @@
 /* Dark theme: the learner's primary on the dark surface fell under AA for Reset (QA 1 Dec); words use the body ink pair. */
 :root[data-theme=dark] .ck-btn:not([data-main]) { color: var(--color-ink); border-color: var(--trail-now-edge); }
 /* After a win (C3): the way on is a card over the board, where the child is already looking; the win title wraps by
-   words only (text-wrap: balance split Thai mid-word, 'ป๋อ / งไปถึง', C3 self-check 375 TH). The win card sits over the board (GameZone overlay); the dock below keeps its buttons. */
+   words only (text-wrap: balance split Thai mid-word, 'ป๋อ / งไปถึง', C3 self-check 375 TH). The win card sits over the board (GameZone overlay); the dock below keeps its buttons.
+   Lesson 1 keeps its result outside both the scene and the measured dock so winning cannot change the camera framing. */
 .ck-after { display: grid; justify-items: center; gap: 14px; width: min(440px, 100%); padding: 20px 22px; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-ink); box-shadow: var(--e3); text-align: center; }
+.ck-camp-result { display: grid; justify-items: center; gap: 8px; width: 100%; min-width: 0; }
+.ck-camp-result .ck-after { width: 100%; max-width: 680px; gap: 6px; padding: 10px 12px; }
+.ck-camp-result .ck-after-actions { width: 100%; }
+/* Phones: the win card waits below the scene and the ribbon (never over either) as one compact block. */
+@media (max-width: 640px) { .ck-camp-result { width: auto; margin: 8px 10px 0; } .ck-camp-result .ck-after { max-width: none; } }
 .ck-after-title { margin: 0; font: 800 var(--type-h3)/1.4 var(--font-display); }
 /* Bonus only: a sparkle chip when the program that won used a repeat. It changes nothing about the score. */
 .ck-clever { margin: 0; padding: 4px 14px; border-radius: var(--radius-chip); background: var(--color-fits-bg); color: var(--color-ink); font-weight: 800; line-height: 1.5; animation: ck-hold-pulse 640ms var(--ease-out) 2 alternate; }
@@ -118,6 +169,8 @@
 .ck-head[data-module=frost] { background: color-mix(in oklab, var(--map-sea) 30%, var(--color-surface)); }
 .ck-head[data-module=star] { background: color-mix(in oklab, var(--color-primary) 18%, var(--color-surface)); }
 .ck-story { max-width: 62ch; margin: 0; color: var(--color-ink); font-size: var(--type-body); font-weight: 600; line-height: 1.6; text-align: center; text-wrap: pretty; }
+.ck[lang=th] :is(.ck-story, .ck-task-line, .ck-idea) { text-wrap: wrap; }
+.ck-nowrap { white-space: nowrap; }
 .ck-task-line { display: none; }
 @media (max-width: 1023px) {
   .ck-task-line { display: block; max-width: 62ch; margin: 4px 0 0; color: var(--color-ink); font-family: var(--font-display); font-weight: 800; line-height: 1.5; text-align: center; text-wrap: pretty; }

@@ -1,0 +1,54 @@
+/* The stage kit fills the game area's scene; the lesson's flat board waits under it until the 3D scene is live. */
+.stage-kit { display: contents; }
+.stage-kit-canvas { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; visibility: hidden; pointer-events: none; }
+.stage-kit[data-stage=live] .stage-kit-canvas { visibility: visible; }
+/* Live: the flat board stays in the page for assistive tech, but takes no space and draws nothing (contents boxes cannot clip). */
+.stage-kit[data-stage=live] .stage-kit-fallback { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.stage-kit-fallback { display: contents; }
+/* The same-scene still under no WebGL: the same camera, light and state as the 3D stage. */
+.stage-kit-still { position: absolute; inset: 0; z-index: 0; }
+.stage-kit-still img, .stage-kit-still picture { display: block; width: 100%; height: 100%; object-fit: cover; }
+.kit-gamezone-scene:has(.stage-kit[data-plate]) .kit-gamezone-board-slot { inset: 0; }
+.kit-gamezone-scene:has(.stage-kit[data-plate]) > .kit-gamezone-bg { visibility: hidden; }
+.stage-kit-reading { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* Visually hidden but still read: the flat board when a plate or the live scene is what the eye sees. */
+.stage-kit-sr { display: block; position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+/* While the scene is live the scene owns the whole game area, not the inset board slot. */
+.kit-gamezone-scene:has(.stage-kit[data-stage=live]) .kit-gamezone-board-slot { inset: 0; }
+.kit-gamezone-scene:has(.stage-kit[data-stage=live]) > .kit-gamezone-bg { visibility: hidden; }
+
+/* The terrain-only ground under the no-WebGL live board: the same Full camera, so the fallback keeps the diorama. */
+.stage-kit-ground { position: absolute; inset: 0; z-index: 0; }
+.stage-kit-ground img, .stage-kit-ground picture { display: block; width: 100%; height: 100%; object-fit: cover; }
+/* The exact-state still outranks the ground; a ground-backed board owns the whole scene area like a plate does. */
+.kit-gamezone-scene:has(.stage-kit[data-ground]) .kit-gamezone-board-slot { inset: 0; }
+.kit-gamezone-scene:has(.stage-kit[data-ground]) > .kit-gamezone-bg { visibility: hidden; }
+
+/* The program ribbon: under the scene, above the buttons, on the dock's dark ground. It is the drop target. */
+.stage-ribbon {
+  position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 10px;
+  width: min(100%, 760px); box-sizing: border-box; min-height: 60px; padding: 6px 10px;
+  border: 2px dashed color-mix(in srgb, var(--surface) 34%, transparent); border-radius: 16px;
+  background: color-mix(in srgb, var(--surface) 8%, transparent); color: var(--surface);
+  transition: border-color var(--duration-fast, 120ms) var(--ease-out, ease-out), background-color var(--duration-fast, 120ms) var(--ease-out, ease-out);
+}
+.stage-ribbon[data-drop] { border-color: var(--map-lamp); background: color-mix(in srgb, var(--map-lamp) 14%, transparent); }
+.stage-ribbon[data-drop=over] { border-style: solid; background: color-mix(in srgb, var(--map-lamp) 26%, transparent); }
+.stage-ribbon[data-hint] { animation: stage-ribbon-hint 1.4s var(--ease-out, ease-out) 4; }
+.stage-ribbon-steps { display: flex; align-items: center; gap: 6px; min-width: 0; margin: 0; padding: 0; overflow-x: auto; overflow-y: hidden; list-style: none; scroll-behavior: smooth; scrollbar-width: thin; }
+.stage-ribbon-steps > li { flex: 0 0 auto; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--color-primary); color: var(--color-on-primary); }
+.stage-ribbon-steps > li[data-last] { animation: stage-ribbon-pop 260ms var(--ease-out, ease-out) both; }
+.stage-ribbon-steps > li[data-state=bump] { background: color-mix(in srgb, var(--color-wrong, #c2410c) 70%, var(--ink)); }
+.stage-ribbon-steps svg { width: 22px; height: 22px; }
+.stage-ribbon-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.stage-ribbon-steps > li.stage-ribbon-slot { width: auto; min-width: 40px; padding: 0 10px; background: transparent; border: 2px dashed color-mix(in srgb, var(--surface) 40%, transparent); color: color-mix(in srgb, var(--surface) 85%, transparent); font-size: 16px; font-weight: 700; white-space: nowrap; }
+.stage-ribbon-count { margin: 0; font-size: 16px; font-weight: 800; color: var(--map-lamp); white-space: nowrap; }
+@keyframes stage-ribbon-pop { from { scale: .4; opacity: 0; } 70% { scale: 1.12; } }
+@keyframes stage-ribbon-hint { 0%, 100% { border-color: color-mix(in srgb, var(--surface) 34%, transparent); } 50% { border-color: var(--map-lamp); background: color-mix(in srgb, var(--map-lamp) 18%, transparent); } }
+@media (prefers-reduced-motion: reduce) { .stage-ribbon, .stage-ribbon * { animation: none !important; transition: none !important; } .stage-ribbon[data-hint] { border-color: var(--map-lamp); } }
+:root[data-motion=calm] :is(.stage-ribbon, .stage-ribbon *), html[data-lite] :is(.stage-ribbon, .stage-ribbon *) { animation: none !important; transition: none !important; }
+:root[data-motion=calm] .stage-ribbon[data-hint], html[data-lite] .stage-ribbon[data-hint] { border-color: var(--map-lamp); }
+@media (max-width: 640px) { .stage-ribbon { min-height: 52px; padding: 4px 8px; } .stage-ribbon-steps > li { width: 34px; height: 34px; } }
+
+/* A key dragged over the scene shows where it lands without a frame over the scene. */
+.ck-stage-wrap:has(.stage-kit[data-stage=live])[data-drop] .kit-gamezone-scene::after { inset: auto 6px 6px; height: 0; border-width: 0; }

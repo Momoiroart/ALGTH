@@ -22,6 +22,8 @@ beforeEach(() => {
       return rect(20 + i * 100, 20, 100 + i * 100, 80) as DOMRect;
     }
     if (this.classList.contains('kit-gamezone-scene')) return rect(0, 0, 400, 400) as DOMRect;
+    // Lesson 1's program ribbon (stage kit) sits under the scene, above the dock.
+    if (this.classList.contains('stage-ribbon')) return rect(0, 420, 400, 480) as DOMRect;
     return rect(0, 0, 0, 0) as DOMRect;
   };
   host = document.createElement('div'); document.body.append(host);
@@ -257,22 +259,36 @@ describe('PlanPlayer ck-l6 hold and repeat with drag', () => {
   });
 });
 
-describe('GridPlayer ck-l1 drag onto the board', () => {
+describe('GridPlayer ck-l1 drag into the program ribbon (Owner #11777 CK 1ก)', () => {
   const taps = () => host.querySelector('.ck-meters')!.textContent ?? '';
-  it('a tap moves once; a drag onto the board moves once; a drag elsewhere does nothing', async () => {
+  const ribbon = () => [...host.querySelectorAll('.stage-ribbon-steps > li:not(.stage-ribbon-slot)')].map(li => li.getAttribute('data-state'));
+  it('a tap moves once; a drag into the ribbon moves once and adds a step; a drag elsewhere does nothing', async () => {
     await mount('ck-l1');
     expect(taps()).toContain('0 taps');
+    expect(host.querySelector('.stage-ribbon')?.hasAttribute('data-hint')).toBe(true);
     await tapKey(key());
     expect(taps()).toContain('1 tap');
+    expect(ribbon()).toEqual(['done']);
     await dragKey(key(), 200, 900);
     expect(taps()).toContain('1 tap');
     const el = key();
     await fire(el, pointer('pointerdown', 200, 700));
-    await fire(el, pointer('pointermove', 200, 200));
+    await fire(el, pointer('pointermove', 200, 450));
     expect(host.querySelector('.ck-stage-wrap')!.getAttribute('data-drop')).toBe('over');
-    await fire(el, pointer('pointerup', 200, 200));
+    expect(host.querySelector('.stage-ribbon')!.getAttribute('data-drop')).toBe('over');
+    await fire(el, pointer('pointerup', 200, 450));
     await click(el);
     expect(host.querySelector('.ck-stage-wrap')!.hasAttribute('data-drop')).toBe(false);
     expect(taps()).toContain('2 taps');
+    expect(ribbon()).toEqual(['done', 'done']);
+  });
+  it('every step joins the ribbon in order; Replay clears it for the new run', async () => {
+    await mount('ck-l1');
+    // Stage 1 is one row: six Rights reach the flag.
+    for (let i = 0; i < 6; i++) await tapKey(key('right'));
+    expect(ribbon().length).toBe(6);
+    expect(host.querySelector('.stage-ribbon-count')!.textContent).toBe('6 steps');
+    await act(async () => host.querySelector<HTMLButtonElement>('.ck-after-actions button:last-child')!.click());
+    expect(ribbon()).toEqual([]);
   });
 });
