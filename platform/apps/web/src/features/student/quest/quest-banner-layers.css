@@ -1,0 +1,20 @@
+/* Quest banner layers (Art banner-v2): four 1800x700 layers in a 1600x600 safe frame, 100 px bleed each side, plus a
+   same-camera still. The box is absolutely placed so mounting it never changes the banner's layout; only transforms
+   move. Overscan (inset -22px) exceeds the 18 px fastest parallax, so an edge can never show. */
+.quest-banner-layers { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.quest-banner-layers[data-layers] { --px: 0; --py: 0; }
+.quest-banner-layer { position: absolute; inset: -22px; width: auto; height: auto; object-fit: cover; object-position: 50% 28%;
+  will-change: transform; transition: transform 140ms linear;
+  transform: translate3d(calc(var(--px, 0) * var(--parallax, 0px)), calc(var(--py, 0) * var(--parallax, 0px)), 0); }
+/* Parallax factors from the MANIFEST; the largest is 18 px, the overscan is 22 px. */
+.quest-banner-layer[data-layer="bg"] { --parallax: 4px; }
+.quest-banner-layer[data-layer="mid"] { --parallax: 8px; }
+.quest-banner-layer[data-layer="char"] { --parallax: 12px; }
+.quest-banner-layer[data-layer="fg"] { --parallax: 18px; }
+.quest-banner-layers[data-layers] .quest-banner-layers-still { display: none; }
+.quest-banner-layers[data-calm] .quest-banner-layers-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
+/* Reduced motion (and Lite through the calm prop): the still only, no motion, no transition. */
+@media (prefers-reduced-motion: reduce) {
+  .quest-banner-layers .quest-banner-layer { display: none; }
+  .quest-banner-layers .quest-banner-layers-still { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
+}
