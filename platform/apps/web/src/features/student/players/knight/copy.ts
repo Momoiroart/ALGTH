@@ -34,7 +34,7 @@ export interface KnightCopy {
   /** The board hero's name under his reaction face. */
   kitName: string;
   pongTicks: string;
-  hint: (stage: number) => string;
+  hint: (stage: number, lit?: boolean) => string;
   say: {
     /** Pong's first line on a stage: a nudge to start, never the stage heading again. */
     start: string;
@@ -76,7 +76,7 @@ export const knightCopy: Record<Locale, KnightCopy> = {
     pongName: 'Pong',
     kitName: 'Kit',
     pongTicks: 'Steps so far',
-    hint: (stage: number) => (stage === 6 ? 'Stand on the lantern, then Light.' : stage === 12 ? 'Pick the right lanterns.' : 'Go to the flag.'),
+    hint: (stage: number, lit = false) => (stage === 6 ? (lit ? 'Follow the lit path to the flag.' : 'Stand on the lantern, then Light.') : stage === 12 ? 'Pick the right lanterns.' : 'Go to the flag.'),
     say: {
       start: 'One tap, one step!',
       edge: 'Edge! Turn back.',
@@ -120,7 +120,7 @@ export const knightCopy: Record<Locale, KnightCopy> = {
     pongName: pongTh,
     kitName: kitTh,
     pongTicks: 'ความคืบหน้าแต่ละขั้น',
-    hint: (stage: number) => (stage === 6 ? 'ยืนบนตะเกียง กดจุดไฟ' : stage === 12 ? 'เลือกตะเกียงดวงที่ใช่' : 'ไปที่ธงนะ'),
+    hint: (stage: number, lit = false) => (stage === 6 ? (lit ? 'เดินตามทางที่สว่างไปถึงธง' : 'ยืนบนตะเกียง กดจุดไฟ') : stage === 12 ? 'เลือกตะเกียงดวงที่ใช่' : 'ไปที่ธงนะ'),
     say: {
       start: 'กด 1 ที เดิน 1 ช่อง',
       edge: 'สุดขอบ! ถอยนะ',

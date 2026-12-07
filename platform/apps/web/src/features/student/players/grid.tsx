@@ -29,6 +29,13 @@ import { planCopy, type PlanCopy } from './knight/copy-plan';
 import { PLAN_VERSION, planTasks } from './knight/tasks-plan';
 import { CIRCUIT_WORLD_VERSION, circuitTasks } from './knight/tasks-ck8-world1';
 import { circuitStageCopy } from './knight/copy-ck8-world1';
+import './knight/desertStage.css';
+import { StageView } from '../stage-kit/StageView';
+import { StepRibbon, type RibbonStep } from '../stage-kit/StepRibbon';
+import type { StageDirection } from '../stage-kit/types';
+import { CAMP_THEME, campGroundSources, campPicture, campPlateSources } from './knight/campStage';
+import { CampIntros, CampLessonEnd, campRibbonCopy, DRAG_FEATURE } from './knight/CampIntros';
+import { useFirstTime } from '../intro/FeatureIntro';
 import { guardianCopy } from './knight/copy-guardians';
 import { GUARDIAN_VERSION, guardianTasks } from './knight/tasks-guardians';
 import { FROST_VERSION, frostTasks } from './knight/tasks-frost';
@@ -73,6 +80,18 @@ type AnyCopy = KnightCopy | OasisCopy | CaveCopy | PlanCopy;
 type TaskTask = Task & { idea: { en: string; th: string }; fewest: number; solution?: readonly Tap[] };
 const icon = (node: typeof ArrowLeft) => { const Icon = node; return <Icon aria-hidden strokeWidth={2.25} />; };
 const fewerIcon = icon(Minus), moreIcon = icon(Plus);
+/** How long the scene keeps the win to itself after the run ends: Kit cheers at the flag before any card covers it
+ * (Director pass 7 Dec: the phone must read Kit and the flag first, and the card must not hide the command bar). */
+export const WIN_BEAT_MS = 1400;
+/** Prevent Thai loanwords like "แคมป์" from splitting mid-word ("แคม/ป์") on narrow viewports while keeping exact textContent. */
+function keepThaiWords(text: string, locale: 'en' | 'th') {
+  if (locale !== 'th' || !text.includes('แคมป์')) return text;
+  const parts = text.split(/(แคมป์)/g);
+  return parts.map((part, i) => part === 'แคมป์' ? <span key={i} className="ck-nowrap">{part}</span> : part);
+}
+/** The ribbon's icon for a step (the same icons as the dock keys). */
+const TAP_ICONS: Record<Tap, typeof ArrowLeft> = { left: ArrowLeft, right: ArrowRight, up: ArrowUp, down: ArrowDown, light: Zap, torch: Flame, plant: Sprout, push: Hand, sword: Sword };
+const dockIcon = (tap: Tap) => icon(TAP_ICONS[tap]);
 
 const LESSONS: Record<string, LessonConfig> = {
   'ck-l1': {
@@ -247,7 +266,7 @@ function readPlanDraft(raw: string, tasks: readonly Task[], supportsRepeat: bool
 }
 const writePlanDraft = (draft: PlanDraft) => JSON.stringify(draft);
 
-function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCompleted, initialPrediction, onProgress, onRun, onComplete }: PlayerProps) {
+function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCompleted, initialPrediction, points, onProgress, onRun, onComplete }: PlayerProps) {
   const cfg = LESSONS[slug] ?? DEFAULT_LESSON;
   const tasks = cfg.tasks;
   const t = cfg.copy[locale];
@@ -271,9 +290,28 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   // A plant or torch changes the world at the contact frame, not at the tap, so the shown board lags the rules.
   const [shown, setShown] = useState<State>(() => startState(board));
   const [visualGrowth, setVisualGrowth] = useState<Record<string, 'sprout'>>({});
+  /** Cells Kit has walked off this run (QA #8436: the camp fallback board leaves footprints; a replay clears them). */
+  const [walked, setWalked] = useState<readonly string[]>([]);
   const commitTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   const growthTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const oasisContact = useRef<{ tile: string; interrupted: boolean; showFeedback: boolean } | null>(null);
   useEffect(() => () => { clearTimeout(commitTimer.current); clearTimeout(growthTimer.current); }, []);
+  // The shared stage kit (Owner #11777): Lesson 1 plays in the 3D camp diorama; the program ribbon under it records
+  // every step this run; the way Kit faces includes up and down; a new run snaps the scene back.
+  const onStage = slug === 'ck-l1';
+  const [ribbon, setRibbon] = useState<readonly RibbonStep[]>([]);
+  const ribbonId = useRef(0);
+  const [heading, setHeading] = useState<StageDirection | undefined>();
+  const [run, setRun] = useState(0);
+  const [litFrom, setLitFrom] = useState<{ x: number; y: number } | undefined>();
+  const [stagePose, setStagePose] = useState<'torch' | undefined>();
+  const poseTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  useEffect(() => () => clearTimeout(poseTimer.current), []);
+  /** The learner's first real drag (or keyboard step): the drag tutorial is done. */
+  const [dragged, setDragged] = useState(false);
+  const dragIntro = useFirstTime(DRAG_FEATURE);
+  const [ending, setEnding] = useState(false);
+  const finishInFlight = useRef(false);
   /** How long Kit stays shown on a pit tile before he climbs back to the start (the kit-pit-fall beat). */
   const PIT_FALL = 450;
   const stageRef = useRef<HTMLDivElement>(null);
@@ -286,17 +324,30 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   // A win disables the move keys, so focus goes to the win card's main button; leaving the card returns it to the dock.
   const mainAfter = useRef<HTMLButtonElement>(null);
   const wasWon = useRef(false);
+  // The win card mounts one beat after the win (Director pass 7 Dec: Kit and the flag read first on a phone, and the
+  // card never covers the command ribbon), so focus follows the card, not the flag.
+  const [winBeat, setWinBeat] = useState(false);
+  useEffect(() => {
+    if (!state.won) { setWinBeat(false); return; }
+    const timer = setTimeout(() => setWinBeat(true), WIN_BEAT_MS);
+    return () => clearTimeout(timer);
+  }, [state.won, run]);
   useEffect(() => {
     const zone = stageRef.current;
-    if (state.won) { (mainAfter.current ?? zone?.querySelector<HTMLButtonElement>('.ck-after button'))?.focus({ preventScroll: true }); wasWon.current = true; }
-    else if (wasWon.current) { wasWon.current = false; zone?.querySelector<HTMLButtonElement>('.kit-move-key:not(:disabled)')?.focus({ preventScroll: true }); }
-  }, [state.won]);
+    if (state.won && winBeat) { (mainAfter.current ?? zone?.querySelector<HTMLButtonElement>('.ck-after button'))?.focus({ preventScroll: true }); wasWon.current = true; }
+    else if (!state.won && wasWon.current) { wasWon.current = false; zone?.querySelector<HTMLButtonElement>('.kit-move-key:not(:disabled)')?.focus({ preventScroll: true }); }
+  }, [state.won, winBeat]);
   const allDone = tasks.every((x) => stars[x.id]);
 
   const open = useCallback((i: number) => {
     const next = tasks[i];
     const fresh = startState(readBoard(next));
     clearTimeout(commitTimer.current); clearTimeout(growthTimer.current);
+    oasisContact.current = null;
+    setVisualGrowth({});
+    setWalked([]);
+    setTileEffect(undefined);
+    setRibbon([]); setHeading(undefined); setRun(r => r + 1); setLitFrom(undefined); setStagePose(undefined); clearTimeout(poseTimer.current);
     setIndex(i); setState(fresh); setShown(fresh); setLine({ text: t.say.start, mood: 'idle' }); setShownLine({ text: t.say.start, mood: 'idle' }); setMood(undefined); setClip('idle'); setFacing('right');
     // On a phone the Next stage button is under the board: bring the new board back into view (self-score 390/375/360).
     const stage = stageRef.current;
@@ -311,13 +362,31 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const play = useCallback((what: Tap) => {
     if (state.won) return;
     if (what === 'left' || what === 'right') setFacing(what);
+    if (what === 'left' || what === 'right' || what === 'up' || what === 'down') setHeading(what);
     const { state: next, outcome } = tap(board, state, what);
-    const say = sayFor(outcome, t);
+    if (onStage) {
+      const bumped = outcome.kind === 'blocked' || outcome.kind === 'no-lantern' || outcome.kind === 'already-lit';
+      const name = (t.keys as Partial<Record<Tap, string>>)[what] ?? what;
+      setRibbon(was => [...was, { id: String(++ribbonId.current), icon: dockIcon(what), label: name, state: bumped ? 'bump' : 'done' }]);
+      if (outcome.kind === 'lit') {
+        setLitFrom(state.at); setStagePose('torch'); clearTimeout(poseTimer.current);
+        poseTimer.current = setTimeout(() => setStagePose(undefined), 900);
+      }
+    }
+    const say = task.id === 'ck2-t1' && outcome.kind === 'moved' && !outcome.won && outcome.bedsLeft && 'beds' in t
+      ? t.say.restartAtUnplantedFlag : sayFor(outcome, t);
     const actionFeedback = outcome.kind === 'planted' || outcome.kind === 'scared-crab';
     const feedback = say ? { text: say, mood: (outcome.kind === 'lit' || actionFeedback) ? 'right' as const : 'look' as const } : null;
     setState(next);
+    const left = `${state.at.x},${state.at.y}`;
+    if (outcome.kind !== 'pit-trap' && (next.at.x !== state.at.x || next.at.y !== state.at.y)) setWalked(was => was.includes(left) ? was : [...was, left]);
     clearTimeout(clipTimer.current);
-    clearTimeout(commitTimer.current);
+    // Keep the Oasis contact deadline even if another tap interrupts the sprite.
+    const pendingPlant = oasisContact.current;
+    if (pendingPlant) {
+      pendingPlant.interrupted = true;
+      if (feedback) pendingPlant.showFeedback = false;
+    } else clearTimeout(commitTimer.current);
     clearTimeout(growthTimer.current);
     setVisualGrowth({});
     // The rules move at once (so the next tap is answered straight away); the picture waits for Kit's body.
@@ -331,17 +400,21 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       if (feedback) setShownLine(feedback);
       commitTimer.current = setTimeout(() => setShown(next), PIT_FALL);
     } else if (outcome.kind === 'planted' && !calm) {
-      const plantedAt = actionCommitAt('plant', false);
+      const tile = `${state.at.x},${state.at.y}`;
+      const contact = task.id === 'ck2-t1' ? { tile, interrupted: false, showFeedback: true } : null;
+      oasisContact.current = contact;
       commitTimer.current = setTimeout(() => {
-        // Plant and its success feedback land together at the measured kneeling contact frame.
-        setShown(next);
-        if (feedback) setShownLine(feedback);
-        setVisualGrowth({ [`${state.at.x},${state.at.y}`]: 'sprout' });
+        // Contact changes the terrain without rewinding any movement that followed Plant.
+        oasisContact.current = null;
+        if (contact?.interrupted) setShown(current => ({ ...current, planted: next.planted }));
+        else setShown(next);
+        if (feedback && contact?.showFeedback !== false) setShownLine(feedback);
+        setVisualGrowth({ [tile]: 'sprout' });
         growthTimer.current = setTimeout(() => {
           setVisualGrowth({});
-          setShown(next);
+          if (!contact) setShown(next);
         }, 420);
-      }, plantedAt);
+      }, actionCommitAt('plant', false));
     } else if (commitClip && !calm) {
       commitTimer.current = setTimeout(() => {
         setShown(next);
@@ -349,7 +422,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       }, actionCommitAt(commitClip, calm));
     } else {
       // A plain step (or any calm page) shows at once, so the next tap starts from the right place.
-      setShown(next);
+      setShown(pendingPlant ? { ...next, planted: next.planted.filter(tile => tile !== pendingPlant.tile) } : next);
       if (feedback) setShownLine(feedback);
     }
     if (outcome.kind === 'moved' && outcome.won) {
@@ -396,17 +469,21 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       setLine(pending);
       if (!actionFeedback) setShownLine(immediate);
     }
-  }, [attempts, board, onProgress, stars, state, t, task]);
+  }, [attempts, board, onProgress, stars, state, t, task, onStage]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const finish = async () => {
-    if (!allDone || saving === 'busy') return;
+    if (!allDone || saving === 'done' || finishInFlight.current) return;
+    finishInFlight.current = true;
     setSaving('busy');
     try {
       const evidence = levelEvidence(stars, Math.max(1, attempts), initialPrediction ?? null, cfg.version, tasks, cfg.slug);
       await onRun(evidence);
       await onComplete(evidence);
       setSaving('done'); setLine({ text: t.say.allDone, mood: 'right' }); cue('pass');
+      // Lesson end (Owner #11777 CK 6ก): the camp's lanterns burn and XP flies to the bar, about 3 s, skippable.
+      if (onStage) setEnding(true);
     } catch { setSaving('failed'); setLine({ text: t.say.saveFailed, mood: 'look' }); }
+    finally { finishInFlight.current = false; }
   };
 
   // Arrow keys move and Space triggers the stage's action (light or plant), unless a text field or button has focus.
@@ -429,6 +506,13 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     return () => window.removeEventListener('keydown', onKey);
   }, [board, play]);
 
+  // These exits are drawn only when their actual entrance opens. This is presentation, not a new win rule.
+  const lanternEntrance = slug === 'ck-l1' ? task.id === 'ck-t6' ? { x: 5, y: 0 } : task.id === 'ck-t12' ? { x: 6, y: 0 } : undefined : undefined;
+  const isDesertPilot = slug === 'ck-l1' && task.id === 'ck-t6';
+  const oasisScene = slug === 'ck-l2' && task.id === 'ck2-t1';
+  const taskText = 'taskComplete' in t && shown.planted.length > 0
+    ? shown.planted.length === board.beds.length ? t.taskComplete : t.taskNext(board.beds.length - shown.planted.length)
+    : task.idea[locale];
   const cells: GridCell[][] = Array.from({ length: board.height }, (_, y) => Array.from({ length: board.width }, (_, x) => {
     // A hidden path tile is nothing until its lantern is lit, then sand that glows once as it appears.
     const kind = board.tile({ x, y });
@@ -439,15 +523,18 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       return { kind: kind === 'hidden' ? open ? 'sand' : 'gap' : kind, lit: kind === 'lantern' && active,
         marker: piece && <span className="ck-circuit-marker" data-piece={piece} data-active={active || open || undefined} aria-hidden="true" /> };
     }
-    if (kind === 'hidden') return board.open({ x, y }, state.lit) ? { kind: 'sand', fresh: true } : { kind: 'gap' };
+    if (kind === 'flag' && lanternEntrance && !board.open(lanternEntrance, shown.lit)) return { kind: 'gap', fog: true };
+    if (kind === 'hidden') return board.open({ x, y }, shown.lit) ? { kind: 'sand', fresh: true } : { kind: 'gap', fog: !!lanternEntrance };
+    const grass = oasisScene && y === 0 && x >= 1 && x <= 3 && shown.planted.includes('2,0');
     if (kind === 'bed') {
       const id = `${x},${y}`;
-      return { kind: 'bed', bedKind: board.bedKind({ x, y }), planted: shown.planted.includes(id), growth: visualGrowth[id] };
+      return { kind: 'bed', bedKind: board.bedKind({ x, y }), planted: shown.planted.includes(id), growth: visualGrowth[id], grass, groundedPlant: oasisScene };
     }
+    if (grass && kind === 'sand') return { kind, grass };
     if (kind === 'crab') return { kind: 'crab', scared: shown.scared.includes(`${x},${y}`) };
     if (kind === 'pit') return { kind: 'pit' };
     if (kind === 'guardian') return state.clearedGuardians.includes(`${x},${y}`) ? { kind: 'rubble', guardianState: 'rubble' } : { kind: 'guardian', guardianState: 'intact' };
-    return { kind, lit: kind === 'lantern' && state.lit.includes(`${x},${y}`) };
+    return { kind, lit: kind === 'lantern' && shown.lit.includes(`${x},${y}`) };
   }));
   const stops: TrailStop[] = tasks.map((x, i) => ({ id: x.id, label: String(i + 1), stars: stars[x.id], state: stopState(stars, i, index, tasks) }));
   const dockKeys: Record<MoveKey, { name: string; icon: ReactNode }> = {
@@ -471,15 +558,24 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
 
   // C3: the dock never changes between playing and winning (same buttons, same size); a win only disables the moves.
   // Drag is an extra (WCAG 2.5.7): a key dropped on the scene plays that move once, exactly like a tap.
-  const sceneDrop = { target: () => stageRef.current?.querySelector('.kit-gamezone-scene') ?? null, onDrop: play, onDragChange: setDragging };
+  // On the stage (Lesson 1) the program ribbon under the scene is the main drop target (Owner #11777 CK 1ก); a drop on
+  // the scene still plays the move too. Taps and the keyboard stay (WCAG 2.5.7).
+  const dropTarget = () => onStage
+    ? stageRef.current?.querySelector('.stage-ribbon') ?? null
+    : stageRef.current?.querySelector('.kit-gamezone-scene') ?? null;
+  const sceneDrop = { target: dropTarget, onDrop: (key: MoveKey) => { setDragged(true); play(key); }, onDragChange: setDragging };
+  const ribbonWords = campRibbonCopy[locale];
   const dockContent = (
-    <div className="ck-dock-wrap"><MoveDockDropContext.Provider value={sceneDrop}>
-      <MoveDock keys={dockKeys} show={board.keys} onTap={play} disabled={state.won} />
-    </MoveDockDropContext.Provider>
-      <p className="ck-keys">{board.keys.some(key => key === 'light' || key === 'plant' || key === 'torch') || !('keysMoveOnly' in t) ? (typeof t.keysHint === 'function' ? t.keysHint() : t.keysHint) : t.keysMoveOnly}</p>
+    <div className="ck-dock-wrap">
+      {onStage && <StepRibbon steps={ribbon} label={ribbonWords.label} empty={ribbonWords.empty} count={ribbonWords.count(ribbon.length)}
+        drop={dragging ? (dragging.over ? 'over' : 'ready') : undefined} hint={index === 0 || !dragIntro.seen} />}
+      <MoveDockDropContext.Provider value={sceneDrop}>
+        <MoveDock keys={dockKeys} show={board.keys} onTap={play} disabled={state.won} />
+      </MoveDockDropContext.Provider>
+      <p className="ck-keys">{onStage ? ribbonWords.keys : board.keys.some(key => key === 'light' || key === 'plant' || key === 'torch') || !('keysMoveOnly' in t) ? (typeof t.keysHint === 'function' ? t.keysHint() : t.keysHint) : t.keysMoveOnly}</p>
     </div>
   );
-  const winCard = state.won ? (
+  const winCard = state.won && winBeat ? (
     <div className="ck-after" role="group" aria-labelledby="ck-after-title">
       <p id="ck-after-title" className="ck-after-title">{line.text}</p>
       <WinCelebration stars={starsFor(state.taps, task.fewest)} locale={locale} />
@@ -491,26 +587,58 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     </div>
   ) : undefined;
 
+  const reading = 'crabs' in t ? (t as CaveCopy).reading(shown.at.y + 1, shown.at.x + 1, shown.scared.length, board.crabs.length)
+    : 'beds' in t ? (t as OasisCopy).reading(shown.at.y + 1, shown.at.x + 1, shown.planted.length, board.beds.length)
+    : (t as KnightCopy).reading(shown.at.y + 1, shown.at.x + 1, shown.lit.length, board.lanterns.length);
+  // QA #8436: the camp fallback board marks the walked route and keeps a lantern sign in the tile corner, above Kit,
+  // so the lantern's state reads even while Kit stands on it (static: no motion of its own).
+  const campLantern = isDesertPilot ? board.lanterns[0] : undefined;
+  const campMarks = isDesertPilot ? <>
+    {walked.map(id => { const [x, y] = id.split(',').map(Number) as [number, number];
+      return <span key={`step-${id}`} className="ck-trail-step" data-x={x} data-y={y} aria-hidden="true" style={{ '--gx': x + 1, '--gy': y + 1 } as CSSProperties}/>; })}
+    {campLantern && <span className="ck-lantern-sign" data-lit={shown.lit.includes(`${campLantern.x},${campLantern.y}`) ? '' : undefined} aria-hidden="true"
+      style={{ '--gx': campLantern.x + 1, '--gy': campLantern.y + 1 } as CSSProperties}><Flame strokeWidth={2.5}/></span>}
+  </> : undefined;
+  const flatBoard = <GridBoard cells={cells} at={shown.at} art={cfg.art} label={t.board} mood={mood} beat={beat} effect={tileEffect} marks={campMarks}
+    reading={reading} knight={<Pong sprite={kitSprite} clip={clip} face={facing} key={`${clip}-${beat}`} />} />;
+  const stagePicture = useMemo(() => campPicture({ board, shown, clip: stagePose ?? clip, walked, run, bumpBeat: beat, facing: heading, bumped: mood === 'bump', litFrom }),
+    [board, shown, clip, stagePose, walked, run, beat, heading, mood, litFrom]);
+  // No WebGL (or a scene that will not load): the same scene's still from the same camera, not the flat board. When no
+  // exact-state still exists, the terrain-only ground keeps the diorama under the live board at every beat.
+  const plate = onStage ? campPlateSources(task.id, shown) : undefined;
+  const groundSources = onStage && !plate ? campGroundSources(task.id) : undefined;
+  const ground = groundSources && <picture>
+    <source media="(max-width: 900px)" srcSet={groundSources.small}/>
+    <img src={groundSources.wide} alt="" draggable={false}/>
+  </picture>;
+  const still = plate && <picture>
+    <source media="(max-width: 900px)" srcSet={plate.small}/>
+    <img src={plate.wide} alt="" draggable={false}/>
+  </picture>;
+  const scene = onStage
+    ? <div className="ck-desert-stage"><StageView key={task.id} cols={board.width} rows={board.height} theme={CAMP_THEME} picture={stagePicture} label={reading} fallback={flatBoard} still={still} ground={ground} boardKey={task.id}/></div>
+    : flatBoard;
+
   return <section className="ck" lang={locale}>
     <header className="ck-head" data-module={cfg.theme}>
       <p className="ck-level">{t.level}</p>
-      <p className="ck-story">{cfg.story[locale]}</p>
+      <p className="ck-story">{keepThaiWords(cfg.story[locale], locale)}</p>
       <TaskTrail stops={stops} label={t.trail} stateName={(s) => t.stopState(s.state, s.stars)}
         previousLabel={'trailPrevious' in t ? t.trailPrevious : undefined} nextLabel={'trailNext' in t ? t.trailNext : undefined}
         onPick={(id) => { const i = tasks.findIndex((x) => x.id === id); if (i >= 0) open(i); }} />
-      <p className="ck-task-line" aria-hidden="true">{task.idea[locale]}</p>
+      <p className="ck-task-line" aria-hidden="true">{keepThaiWords(oasisScene ? taskText : task.idea[locale], locale)}</p>
     </header>
     <div className="ck-main">
-      <div ref={stageRef} className="ck-stage-wrap" data-feel={feelTier} data-drop={dragging ? (dragging.over ? 'over' : 'ready') : undefined}>
-        <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} dock={dockContent} motion={motion} overlay={winCard} bloom={bloom}
+      <div ref={stageRef} className="ck-stage-wrap" data-feel={feelTier} data-terrain={lanternEntrance ? 'lantern' : oasisScene ? 'oasis' : undefined} data-drop={dragging ? (dragging.over ? 'over' : 'ready') : undefined}>
+        <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} dock={dockContent} motion={motion} overlay={onStage ? undefined : winCard} bloom={bloom}
           background={cfg.theme === 'custom' ? <div className="kit-gamezone-bg ck-circuit-backdrop" aria-hidden="true"><span data-depth={8}/><span data-depth={18}/></div> : undefined}
           position={{ x: shown.at.x / Math.max(1, board.width - 1), y: shown.at.y / Math.max(1, board.height - 1) }}>
-          <GridBoard cells={cells} at={shown.at} art={cfg.art} label={t.board} mood={mood} beat={beat} effect={tileEffect}
-            reading={'crabs' in t ? (t as CaveCopy).reading(shown.at.y + 1, shown.at.x + 1, shown.scared.length, board.crabs.length)
-              : 'beds' in t ? (t as OasisCopy).reading(shown.at.y + 1, shown.at.x + 1, shown.planted.length, board.beds.length)
-              : (t as KnightCopy).reading(shown.at.y + 1, shown.at.x + 1, shown.lit.length, board.lanterns.length)}
-            knight={<Pong sprite={kitSprite} clip={clip} face={facing} key={`${clip}-${beat}`} />} />
+          {scene}
         </GameZone>
+        {onStage && winCard && <div className="ck-camp-result">{winCard}</div>}
+        {onStage && <CampIntros locale={locale} stageIndex={index} lit={shown.lit.length > 0} hasLantern={board.lanterns.length > 0}
+          dragged={dragged || ribbon.length >= 3} onDragSeen={dragIntro.markSeen}/>}
+        {onStage && ending && <CampLessonEnd locale={locale} points={points} onDone={() => setEnding(false)}/>}
       </div>
       <aside className="ck-card" aria-labelledby="ck-task-title">
         <div className="ck-card-head">
@@ -533,7 +661,8 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
           line={shownLine.text}
           lineKey={`${index}-${beat}-${shown.planted.length}-${shown.scared.length}-${shown.lit.length}`}
           mood={state.won ? 'right' : mood === 'bump' ? 'wrong' : shownLine.mood === 'right' ? 'right' : 'idle'}
-          hint={t.hint(index + 1)}
+          hint={oasisScene && shown.planted.length === board.beds.length ? taskText
+            : isDesertPilot ? knightCopy[locale].hint(index + 1, shown.lit.length > 0) : t.hint(index + 1)}
           ticks={ticks}
           ticksLabel={t.pongTicks}
         />

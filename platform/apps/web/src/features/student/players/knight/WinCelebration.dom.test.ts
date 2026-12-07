@@ -16,6 +16,7 @@ vi.mock('@algorithmics/course-sdk', async (importOriginal) => {
 });
 
 import { player } from '../grid';
+import { WIN_BEAT_MS } from '../grid';
 import { WinCelebration, CONFETTI_PIECES, BURST_MS } from './WinCelebration';
 import { winCopy } from './copy';
 
@@ -97,6 +98,7 @@ describe('GridPlayer (ck-l1) win', () => {
   it('shows 3 stars, the badge and a burst in the win card; Next stays and keeps the focus', async () => {
     await act(async () => root!.render(createElement(player.Player, props('ck-l1'))));
     for (let i = 0; i < 6; i++) await tapKey('right');
+    await wait(WIN_BEAT_MS); // Kit's cheer beat first: the card shows after the scene has had the win to itself
     expect(host.querySelectorAll('.ck-after .ck-win-star').length).toBe(3);
     expect(host.querySelector('.ck-after .ck-win-badge')?.textContent).toBe(winCopy.en.badge(3));
     expect(host.querySelectorAll('.ck-after .ck-confetti-piece').length).toBe(CONFETTI_PIECES);
@@ -111,6 +113,7 @@ describe('GridPlayer (ck-l1) win', () => {
     document.documentElement.dataset.motion = 'calm';
     await act(async () => root!.render(createElement(player.Player, props('ck-l1'))));
     for (let i = 0; i < 6; i++) await tapKey('right');
+    await wait(WIN_BEAT_MS);
     expect(host.querySelectorAll('.ck-after .ck-win-star').length).toBe(3);
     expect(host.querySelector('.ck-after .ck-win-badge')).not.toBeNull();
     expect(host.querySelectorAll('.ck-confetti-piece').length).toBe(0);

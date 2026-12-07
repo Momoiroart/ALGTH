@@ -1,0 +1,188 @@
+.ck-desert-stage { display: contents; }
+
+/* Between baked states keep the live board in warm dusk canyon sand matching the 3D palette, preserving real state. */
+.kit-gamezone-scene:has(.ck-desert-stage .stage-kit[data-stage=off]:not([data-plate])) {
+  background-color: #c88668;
+  background-image:
+    radial-gradient(ellipse 92% 48% at 50% 44%, rgba(252, 200, 152, .48) 0%, rgba(235, 166, 124, .18) 52%, transparent 78%),
+    radial-gradient(ellipse 130% 42% at 50% 106%, rgba(168, 98, 72, .45) 0%, transparent 66%),
+    linear-gradient(180deg, #7e4439 0%, #ad644f 19%, #d58e6e 46%, #e7a783 78%, #d28a6b 100%);
+}
+.kit-gamezone-scene:has(.ck-desert-stage .stage-kit[data-stage=off]:not([data-plate])) > .kit-gamezone-bg { visibility: hidden; }
+/* Drop the muddy dark veil when the stage-kit no-WebGL canyon backdrop is already active. */
+.ck [data-terrain=lantern] .ck-desert-stage:has(.stage-kit[data-stage=off]:not([data-plate]))::before { display: none; }
+.ck [data-terrain=lantern] .kit-gamezone-board-slot .ck-desert-stage .stage-kit[data-stage=off]:not([data-plate]) .kit-grid {
+  background-color: #c68564;
+  background-image: radial-gradient(ellipse at 50% 34%, #d99d79 0%, #c48261 68%, #a6664b 100%);
+  border: 1px solid rgba(255, 224, 194, .28);
+  border-bottom: 10px solid #754132;
+  box-shadow: 0 18px 28px rgba(48, 22, 16, .34), inset 0 1px 0 rgba(255, 232, 206, .34);
+}
+.ck [data-terrain=lantern] .kit-gamezone-board-slot .ck-desert-stage .stage-kit[data-stage=off]:not([data-plate]) .kit-grid-tile:not([data-kind=gap]):not([data-fog]):not([data-lit]) {
+  background-color: #f0d0a0;
+  background-image: linear-gradient(180deg, #fae8c8 0%, #f1d2a4 70%, #e1b57f 100%);
+  border: 1px solid #d7a674;
+  box-shadow: 0 5px 0 #7b4738, 0 8px 12px rgba(52, 24, 18, .28), inset 0 2px 0 rgba(255, 250, 238, .85);
+}
+.ck [data-terrain=lantern] .kit-gamezone-board-slot .ck-desert-stage .stage-kit[data-stage=off]:not([data-plate]) .kit-grid-tile[data-fresh] {
+  background-color: #f7d99e;
+  background-image: linear-gradient(180deg, #fff2d1 0%, #f8d493 100%);
+  border-color: #e39b49;
+  box-shadow: 0 5px 0 #7b4738, 0 0 14px rgba(255, 174, 84, .34), inset 0 0 0 2px #f5a646;
+}
+.ck [data-terrain=lantern] .kit-gamezone-board-slot .ck-desert-stage .stage-kit[data-stage=off]:not([data-plate]) .kit-grid-tile[data-lit] {
+  background-color: #f7be63;
+  background-image: radial-gradient(circle at 50% 45%, #fff5d4 0%, #ffd074 54%, #ef9a42 100%);
+  border-color: #b45a24;
+  outline: 3px solid rgba(255, 184, 78, .92);
+  outline-offset: 2px;
+  box-shadow: 0 5px 0 #8a441e, 0 0 26px 8px rgba(255, 176, 76, .62);
+}
+.ck [data-terrain=lantern] .kit-gamezone-board-slot .ck-desert-stage .stage-kit[data-stage=off]:not([data-plate]) .kit-grid-tile[data-kind=flag] {
+  outline: 2px solid #8a48c7;
+  outline-offset: -3px;
+}
+
+.ck-desert-stage-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.ck-desert-stage[data-stage-live] .ck-desert-stage-canvas { visibility: visible; }
+.ck-stage-wrap:has(.ck-desert-stage[data-stage-live]) .kit-gamezone-board-slot { inset: 0; }
+
+.ck-desert-stage-reading {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* Fog on this lesson's fallback: one continuous desert mist, not a round blob per cell. Each fogged cell paints two
+   wide, low-alpha lobes that spill most of a cell past every edge and sit behind the board (z-index -1), so a cell's
+   lobes overlap its neighbours' and fuse into a single sheet with only a feathered outer edge. The cell itself stays
+   transparent: no per-cell disc, so no polka-dot silhouette over the sand. */
+.ck [data-terrain=lantern] .ck-desert-stage .kit-grid .kit-grid-tile[data-fog] {
+  position: relative;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background-color: transparent;
+  background-image: none;
+  box-shadow: none;
+}
+
+.ck [data-terrain=lantern] .ck-desert-stage .kit-grid .kit-grid-tile[data-fog]::before,
+.ck [data-terrain=lantern] .ck-desert-stage .kit-grid .kit-grid-tile[data-fog]::after {
+  content: '';
+  display: block;
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+  filter: blur(11px);
+}
+
+/* Lobe A: a broad plateau (0-42%) with a long fade, so neighbour plateaus tile the interior of the cluster evenly. */
+.ck [data-terrain=lantern] .ck-desert-stage .kit-grid .kit-grid-tile[data-fog]::before {
+  inset: -62% -74%;
+  background: radial-gradient(closest-side, rgba(240, 227, 235, .80) 0 42%, rgba(212, 193, 210, .42) 68%, rgba(196, 177, 200, 0) 100%);
+}
+
+/* Lobe B: offset and slightly softer, so the sum is a mist sheet rather than a grid of matching ellipses. */
+.ck [data-terrain=lantern] .ck-desert-stage .kit-grid .kit-grid-tile[data-fog]::after {
+  inset: -50% -58%;
+  transform: translate(11%, -9%) rotate(-6deg);
+  background: radial-gradient(closest-side, rgba(233, 219, 229, .62) 0 46%, rgba(205, 187, 206, .30) 72%, rgba(196, 177, 200, 0) 100%);
+}
+
+/* Lite strips background-image and filter app-wide, so the blurred lobes cannot render: fall back to a soft solid
+   fill with a rounded cell (no hard dark disk, no square edge) and hide the lobes. */
+html[data-lite] .ck [data-terrain=lantern] .ck-desert-stage .kit-grid .kit-grid-tile[data-fog] {
+  background-color: rgba(224, 207, 220, .82);
+  border-radius: 26%;
+}
+html[data-lite] .ck [data-terrain=lantern] .ck-desert-stage .kit-grid .kit-grid-tile[data-fog]::before,
+html[data-lite] .ck [data-terrain=lantern] .ck-desert-stage .kit-grid .kit-grid-tile[data-fog]::after {
+  display: none;
+}
+
+/* QA #8436 (fallback boards: Lite, calm motion, no WebGL). Lite strips box-shadow, filter and background-image app-wide
+   (lantern.css), so every cue here is drawn with borders, outlines, solid fills and opacity only. Selectors carry the
+   board slot so they outrank the tilted-terrain defaults in players/grid.css. */
+/* One ground: the route's tiles stand on one sand slab with a visible edge, instead of floating cards. */
+.ck [data-terrain=lantern] .kit-gamezone-board-slot .ck-desert-stage .kit-grid {
+  --ck-ember: var(--island-train);
+  background: color-mix(in oklab, var(--island-desert) 70%, var(--island-desert-ink));
+  border-bottom: 12px solid var(--island-desert-ink);
+  border-radius: var(--radius-stage);
+  box-shadow: 0 18px 26px color-mix(in srgb, var(--ink) 42%, transparent);
+}
+.ck [data-terrain=lantern] .kit-gamezone-board-slot .ck-desert-stage .kit-grid-knight::before {
+  content: '';
+  position: absolute;
+  inset: auto 18% 4%;
+  height: 16%;
+  border-radius: 50%;
+  background-color: color-mix(in srgb, var(--ink) 38%, transparent);
+}
+.ck [data-terrain=lantern] .kit-gamezone-board-slot .ck-desert-stage .kit-grid-knight > * { position: relative; }
+/* The play lantern outranks the painted camp lamps: dusk falls over the backdrop (a solid veil under the board), and the
+   lit lantern tile turns ember with a steady outline (no pulse, so calm motion reads it the same). */
+.ck [data-terrain=lantern] .ck-desert-stage:not([data-stage-live])::before {
+  content: '';
+  position: absolute;
+  inset: -48px;
+  z-index: -1;
+  background-color: color-mix(in srgb, var(--ink) 40%, transparent);
+  pointer-events: none;
+}
+.ck [data-terrain=lantern] .kit-gamezone-board-slot .ck-desert-stage .kit-grid-tile[data-kind=lantern] img { width: 82%; height: 82%; object-fit: contain; }
+.ck [data-terrain=lantern] .kit-gamezone-board-slot .ck-desert-stage .kit-grid-tile[data-lit] {
+  background-color: color-mix(in oklab, var(--ck-ember) 62%, var(--map-lamp));
+  border-color: var(--island-train-ink);
+  outline: 4px solid var(--ck-ember);
+  outline-offset: 2px;
+  box-shadow: 0 5px 0 var(--island-train-ink), 0 0 28px 8px color-mix(in oklab, var(--ck-ember) 70%, transparent);
+}
+/* Footprints on each cell Kit walked off; cleared by Replay. Under Kit, over the tile. */
+.ck-trail-step {
+  position: absolute; top: 10px; left: 10px; z-index: 0; width: var(--tile); height: var(--tile); pointer-events: none;
+  transform: translate(calc((var(--gx) - 1) * (var(--tile) + var(--gap))), calc((var(--gy) - 1) * (var(--tile) + var(--gap))));
+  opacity: .55;
+}
+.ck-trail-step::before, .ck-trail-step::after {
+  content: ''; position: absolute; width: 17%; height: 28%; border-radius: 50%; background-color: var(--island-desert-ink);
+}
+.ck-trail-step::before { left: 29%; top: 44%; }
+.ck-trail-step::after { left: 51%; top: 26%; }
+/* The lantern sign: a badge in the lantern tile's top corner, drawn above Kit, dark until lit, then ember. */
+.ck-lantern-sign {
+  position: absolute; top: 10px; left: 10px; z-index: 2; display: grid; place-items: center;
+  width: max(26px, calc(var(--tile) * .46)); aspect-ratio: 1; border-radius: 50%; pointer-events: none;
+  translate: calc((var(--gx) - 1) * (var(--tile) + var(--gap)) + var(--tile) * .64) calc((var(--gy) - 1) * (var(--tile) + var(--gap)) - var(--tile) * .16);
+  background-color: var(--ink); color: color-mix(in oklab, var(--map-lamp) 45%, var(--ink));
+  outline: 2px solid var(--island-desert-soft);
+}
+.ck-lantern-sign svg { width: 62%; height: 62%; }
+.ck-lantern-sign[data-lit] { background-color: var(--island-train); color: var(--ink); outline-color: var(--ink); box-shadow: 0 0 16px 5px var(--island-train); }
+
+/* Terrain ground under the no-WebGL board (Director pass 7 Dec): the live board is a translucent overlay on the real
+   diorama ground, so no painted slab, scene gradient or dusk veil stands between them. Lite strips image backgrounds
+   app-wide, and the ground is an <img>, so this holds in Lite too. */
+.kit-gamezone-scene:has(.ck-desert-stage .stage-kit[data-ground]) { background-image: none; background-color: #aa7667; }
+.ck [data-terrain=lantern] .kit-gamezone-board-slot .ck-desert-stage .stage-kit[data-stage=off][data-ground] .kit-grid {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+}
+.ck [data-terrain=lantern] .kit-gamezone-board-slot .ck-desert-stage .stage-kit[data-stage=off][data-ground] .kit-grid-tile:not([data-kind=gap]):not([data-fog]):not([data-lit]) {
+  box-shadow: 0 3px 0 rgba(123, 71, 56, .55), 0 5px 8px rgba(52, 24, 18, .2);
+}
+.ck [data-terrain=lantern] .ck-desert-stage:has(.stage-kit[data-ground]):not([data-stage-live])::before { display: none; }

@@ -267,4 +267,6 @@ export function AuthProvider({ children, locale = 'th' }: { children: ReactNode;
   return <Context.Provider value={{ ...state, locale, refresh, signIn, signOut, signOutNotice, changeFirstPassword, changeOwnPassword, passwordSaving: passwordSaving !== false, passwordSavingForced: passwordSaving === 'forced', passwordChangeAvailable, ownPasswordDone, ownPasswordDoneSeen }}>{children}</Context.Provider>;
 }
 export function useAuth() { const value = useContext(Context); if (!value) throw new Error('AuthProvider required'); return value; }
+/** The auth state when the view may run without the provider (a lesson player in the kit page or a test), else null. */
+export function useOptionalAuth() { return useContext(Context); }
 export function useAuthCopy() { return useAuth().locale === 'en' ? authEn : authTh; }

@@ -1,0 +1,501 @@
+// The shared 3D stage (Owner #11777: one stage kit for every CK world, later Mars and HKICO games). A fixed high-angle
+// orthographic camera over raised tiles that stand in the theme's own diorama, Kit from Meshy, fog of war that the
+// learner's actions clear, and lanterns that really light the scene. It reads a StagePicture every frame it draws and
+// never decides a rule. Two modes: 'full' (tweens, idle life at 30 fps, shadows) and 'still' (Lite and reduced motion:
+// the same scene and the same light, drawn only when the picture changes, every change shown at once).
+import * as THREE from 'three';
+import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { StageQuality, antialiasFor, createRenderLoop, type LostReason } from '@algorithmics/stage3d';
+import { disposeModels } from '../../auth/journey/models';
+import { ck8KitAssetUrl } from '../assets/ck8KitAssets';
+import { buildKitActor, type KitActor } from './kitActor';
+import type { StageAsset, StageLanternStyle, StageLook, StagePicture, StagePoint } from './types';
+
+export type StageMode = 'full' | 'still';
+export interface StageTheme {
+  id: string;
+  look: StageLook;
+  kit: StageAsset;
+  flag: StageAsset;
+  /** The flag's cloth node (it waves), if the model has one. */
+  flagCloth?: string;
+  step?: StageAsset;
+  /** Tile models (top + base, 0.98 x 0.2 x 0.98, top at y 0.2): cycled across the board. Without them, rounded blocks. */
+  tiles?: readonly StageAsset[];
+  /** Blocking rocks for rock cells, cycled. Without them, a faceted stone. */
+  rocks?: readonly StageAsset[];
+  lantern?: StageLanternStyle & { group: StageAsset['group']; format?: 'glb' | 'gltf' };
+  /** The theme's own set dressing, loaded with the stage and placed around the board. */
+  props: readonly (StageAsset & { place: (board: { cols: number; rows: number }) => { x: number; y: number; z: number; size?: number; scale?: number | readonly [number, number, number]; turn?: number }; raw?: boolean })[];
+}
+export interface StageHandle { wake(): void }
+export interface StartStageOptions {
+  canvas: HTMLCanvasElement;
+  cols: number;
+  rows: number;
+  theme: StageTheme;
+  picture: () => StagePicture;
+  mode: StageMode;
+  signal: AbortSignal;
+  ready: () => void;
+  lost: (reason: LostReason) => void;
+}
+
+const easeBack = (x: number) => { const t = THREE.MathUtils.clamp(x, 0, 1) - 1; return 1 + 2.2 * t * t * t + 1.2 * t * t; };
+const cellKey = (p: StagePoint) => `${p.x},${p.y}`;
+const DIRECTION: Record<string, number> = { right: Math.PI / 2, left: -Math.PI / 2, up: Math.PI, down: 0 };
+
+/** A soft cloud sprite drawn once per stage (an effect texture, not a model). */
+function puffTexture() {
+  const size = 128, art = document.createElement('canvas');
+  art.width = art.height = size;
+  const g = art.getContext('2d')!;
+  // Broad, ultra-feathered mist wash so neighbouring cells fuse into continuous desert haze instead of per-cell ovals.
+  const wash = g.createRadialGradient(size * .5, size * .52, 0, size * .5, size * .52, size * .49);
+  wash.addColorStop(0, 'rgba(248,232,222,.26)'); wash.addColorStop(.46, 'rgba(224,205,219,.15)'); wash.addColorStop(.82, 'rgba(202,184,208,.04)'); wash.addColorStop(1, 'rgba(190,174,202,0)');
+  g.fillStyle = wash; g.fillRect(0, 0, size, size);
+  let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+  for (let i = 0; i < 14; i++) {
+    const x = size * (.22 + rand() * .56), y = size * (.28 + rand() * .44), r = size * (.2 + rand() * .22);
+    const fill = g.createRadialGradient(x, y, 0, x, y, r);
+    fill.addColorStop(0, 'rgba(255,244,232,.19)'); fill.addColorStop(.52, 'rgba(222,205,222,.1)'); fill.addColorStop(1, 'rgba(190,176,204,0)');
+    g.fillStyle = fill; g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fill();
+  }
+  const texture = new THREE.CanvasTexture(art); texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+function poolTexture() {
+  const size = 128, art = document.createElement('canvas');
+  art.width = art.height = size;
+  const g = art.getContext('2d')!;
+  const fill = g.createRadialGradient(size / 2, size / 2, 0, size / 2, size / 2, size / 2);
+  fill.addColorStop(0, 'rgba(255,214,140,.9)'); fill.addColorStop(.45, 'rgba(255,170,80,.38)'); fill.addColorStop(1, 'rgba(255,150,60,0)');
+  g.fillStyle = fill; g.fillRect(0, 0, size, size);
+  const texture = new THREE.CanvasTexture(art); texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+function fit(asset: GLTF, size: number) {
+  const object = clone(asset.scene);
+  object.updateMatrixWorld(true);
+  const bounds = new THREE.Box3().setFromObject(object);
+  const center = bounds.getCenter(new THREE.Vector3());
+  const range = bounds.getSize(new THREE.Vector3());
+  const scale = size / Math.max(range.x, range.y, range.z);
+  object.scale.multiplyScalar(scale);
+  object.position.sub(new THREE.Vector3(center.x, bounds.min.y, center.z).multiplyScalar(scale));
+  object.traverse(node => { if (node instanceof THREE.Mesh) node.castShadow = node.receiveShadow = true; });
+  return { holder: new THREE.Group().add(object), object, clips: asset.animations };
+}
+
+export async function startStage(options: StartStageOptions): Promise<StageHandle | undefined> {
+  const { canvas, cols, rows, theme, picture, mode, signal } = options;
+  const full = mode === 'full';
+  const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+  const scene = new THREE.Scene();
+  const loaded: GLTF[] = [];
+  const owned: THREE.Object3D[] = [];
+  let renderer: THREE.WebGLRenderer | undefined;
+  let stopLoop = () => {};
+  let kit: KitActor | undefined;
+  const textures: THREE.Texture[] = [];
+  const dispose = () => {
+    signal.removeEventListener('abort', dispose);
+    stopLoop();
+    if (kit) { kit.mixer.stopAllAction(); kit.mixer.uncacheRoot(kit.body); }
+    disposeModels([scene, ...owned, ...loaded.map(asset => asset.scene)]);
+    textures.forEach(texture => texture.dispose());
+    renderer?.dispose();
+  };
+  signal.addEventListener('abort', dispose, { once: true });
+
+  const load = async (asset: StageAsset) => {
+    const response = await fetch(ck8KitAssetUrl(asset.group, asset.name, asset.format), { signal, credentials: 'omit' });
+    if (!response.ok) throw new Error(`Stage model unavailable: ${asset.name}`);
+    const bytes = await response.arrayBuffer();
+    const model = await loader.parseAsync(asset.format === 'gltf' ? new TextDecoder().decode(bytes) : bytes, new URL('.', response.url).href);
+    loaded.push(model);
+    return model;
+  };
+  try {
+    const [kitAsset, flagAsset, stepAsset, lanternAsset, tileAssets, rockAssets, propAssets] = await Promise.all([
+      load(theme.kit), load(theme.flag), theme.step ? load(theme.step) : Promise.resolve(undefined),
+      theme.lantern ? load({ group: theme.lantern.group, name: theme.lantern.asset, format: theme.lantern.format }) : Promise.resolve(undefined),
+      Promise.all((theme.tiles ?? []).map(load)), Promise.all((theme.rocks ?? []).map(load)), Promise.all(theme.props.map(load)),
+    ]);
+    if (signal.aborted) return;
+    const look = theme.look;
+
+    const surface = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor(), powerPreference: 'low-power', alpha: false });
+    renderer = surface;
+    surface.setClearColor(look.clear);
+    surface.toneMapping = THREE.ACESFilmicToneMapping;
+    surface.toneMappingExposure = look.exposure;
+    surface.shadowMap.enabled = true;
+    surface.shadowMap.type = THREE.PCFSoftShadowMap;
+    scene.fog = new THREE.Fog(look.fog.color, look.fog.near, look.fog.far);
+    const sun = new THREE.DirectionalLight(look.sun.color, look.sun.intensity);
+    sun.position.set(...look.sun.position);
+    sun.castShadow = true;
+    sun.shadow.mapSize.set(full ? 1024 : 512, full ? 1024 : 512);
+    const span = Math.max(cols, rows) / 2 + 2.2;
+    Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: .5, far: 24 });
+    sun.shadow.normalBias = .03; sun.shadow.bias = -.0004;
+    const rim = new THREE.DirectionalLight(look.rim.color, look.rim.intensity);
+    rim.position.set(...look.rim.position);
+    scene.add(sun, rim, new THREE.HemisphereLight(look.sky.top, look.sky.ground, look.sky.intensity));
+
+    const at = ({ x, y }: StagePoint) => new THREE.Vector3(x - (cols - 1) / 2, 0, y - (rows - 1) / 2);
+
+    // Set dressing: the theme's own models around the board, in the same light.
+    if (theme.props.some(prop => prop.raw)) {
+      // Matte ground apron below the raw terrain slab so wide viewports never expose an unlit void beyond the mesh edge.
+      const apron = new THREE.Mesh(
+        new THREE.PlaneGeometry(48, 48).rotateX(-Math.PI / 2),
+        new THREE.MeshStandardMaterial({ color: look.clear, roughness: .96, metalness: 0 }),
+      );
+      apron.position.y = -1.18;
+      apron.receiveShadow = true;
+      scene.add(apron);
+    }
+    theme.props.forEach((prop, i) => {
+      const asset = propAssets[i]!;
+      const where = prop.place({ cols, rows });
+      const s = where.scale;
+      if (prop.raw) {
+        asset.scene.traverse(node => { if (node instanceof THREE.Mesh) { node.receiveShadow = true; node.castShadow = !/ground/i.test(node.name); } });
+        asset.scene.position.set(where.x, where.y, where.z);
+        if (s === undefined || typeof s === 'number') asset.scene.scale.setScalar(s ?? 1);
+        else asset.scene.scale.set(s[0], s[1], s[2]);
+        asset.scene.rotation.y = where.turn ?? 0;
+        scene.add(asset.scene);
+        return;
+      }
+      const placed = fit(asset, where.size ?? 1).holder;
+      placed.position.set(where.x, where.y, where.z);
+      placed.rotation.y = where.turn ?? 0;
+      if (s === undefined || typeof s === 'number') placed.scale.multiplyScalar(s ?? 1);
+      else placed.scale.multiply(new THREE.Vector3(s[0], s[1], s[2]));
+      scene.add(placed);
+    });
+
+    // Raised tiles: a dark ledge and a lighter top, the same rounded blocks as the approved #7016 stages.
+    const ledgeGeometry = new RoundedBoxGeometry(.99, .42, .99, 1, .05);
+    const topGeometry = new RoundedBoxGeometry(.97, .2, .97, 2, .07);
+    const edge = new THREE.MeshStandardMaterial({ color: look.edge, roughness: .9 });
+    const tops = look.tileTops.map(color => new THREE.MeshStandardMaterial({ color, roughness: .84 }));
+    const revealPaint = new THREE.MeshStandardMaterial({ color: look.tileTops[0], roughness: .8, emissive: look.reveal, emissiveIntensity: .22 });
+    const stone = new THREE.DodecahedronGeometry(.36, 1);
+    const stonePaint = new THREE.MeshStandardMaterial({ color: look.rock, roughness: .92, flatShading: true });
+    type Tile = { point: StagePoint; group: THREE.Group; rise: number; riseAt: number; sunk: boolean };
+    const tiles = new Map<string, Tile>();
+    const first = picture();
+    // Authored tiles (Tripo, Art-Director batch 1): the top sits at y 0.2 in the model, so it is lowered to y 0 here,
+    // with a dark plinth under it so the board reads as one raised path. A revealed tile gets a warm ember tint.
+    tileAssets.forEach(asset => asset.scene.traverse(node => { if (node instanceof THREE.Mesh) { node.castShadow = node.receiveShadow = true; } }));
+    const revealTint = (root: THREE.Object3D) => root.traverse(node => {
+      if (!(node instanceof THREE.Mesh) || !(node.material instanceof THREE.MeshStandardMaterial)) return;
+      node.material = node.material.clone(); node.material.emissive.setHex(look.reveal); node.material.emissiveIntensity = .2;
+    });
+    const plinth = new RoundedBoxGeometry(1, .34, 1, 1, .05);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const cell = first.cells[y]?.[x];
+      if (!cell?.tile) continue;
+      const point = { x, y };
+      const group = new THREE.Group();
+      const ledge = new THREE.Mesh(tileAssets.length ? plinth : ledgeGeometry, edge); ledge.position.y = tileAssets.length ? -.37 : -.31; ledge.castShadow = ledge.receiveShadow = true;
+      group.add(ledge);
+      if (tileAssets.length) {
+        const top = tileAssets[(x * 3 + y * 5) % tileAssets.length]!.scene.clone(true);
+        top.position.y = -.2; top.rotation.y = ((x + y) % 4) * Math.PI / 2;
+        if (cell.sunk) revealTint(top);
+        group.add(top); owned.push(top);
+      } else {
+        const top = new THREE.Mesh(topGeometry, cell.sunk ? revealPaint : tops[(x + y * 2) % tops.length]!); top.position.y = -.1; top.receiveShadow = true;
+        group.add(top);
+      }
+      if (cell.rock) {
+        if (rockAssets.length) {
+          const rock = fit(rockAssets[(x + y) % rockAssets.length]!, .86).holder.clone(true);
+          rock.rotation.y = ((x * 7 + y * 3) % 6) * 1.05;
+          group.add(rock); owned.push(rock);
+        } else {
+          const rock = new THREE.Mesh(stone, stonePaint);
+          rock.position.y = .2; rock.scale.set(1, .82, .95); rock.rotation.y = (x * 7 + y * 3) % 5; rock.castShadow = true;
+          group.add(rock);
+        }
+      }
+      group.position.copy(at(point));
+      const sunk = !!cell.sunk;
+      tiles.set(cellKey(point), { point, group, rise: sunk ? 0 : 1, riseAt: -1, sunk });
+      scene.add(group);
+    }
+
+    // Lanterns: one model per lantern tile, its glass glows and a real light (created up front: no shader recompiles).
+    type Lantern = { point: StagePoint; glass?: THREE.MeshStandardMaterial; light: THREE.PointLight; pool: THREE.Mesh; level: number; flare: number };
+    const lanterns = new Map<string, Lantern>();
+    const pool = poolTexture(); textures.push(pool);
+    const poolGeometry = new THREE.PlaneGeometry(3.1, 3.1).rotateX(-Math.PI / 2);
+    const ember = new THREE.Color().setRGB(...(theme.lantern?.ember ?? [1, .45, .1]), THREE.LinearSRGBColorSpace);
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const cell = first.cells[y]?.[x];
+      if (!cell?.lantern || !lanternAsset || !theme.lantern) continue;
+      const point = { x, y };
+      const model = fit(lanternAsset, .95);
+      const instance = model.holder.clone(true);
+      // Owner #a66be092 feedback: the lantern pedestal sits squarely on its tile's center (its base fits inside the
+      // tile); Kit sidesteps diagonally beside it instead, so the glass stays visible from the #7016 angle.
+      instance.position.copy(at(point));
+      scene.add(instance); owned.push(instance);
+      let glass: THREE.MeshStandardMaterial | undefined;
+      instance.traverse(node => {
+        if (!(node instanceof THREE.Mesh) || !(node.material instanceof THREE.MeshStandardMaterial) || node.material.name !== theme.lantern!.glass) return;
+        glass ??= node.material.clone(); node.material = glass;
+      });
+      glass?.emissive.copy(ember); if (glass) glass.emissiveIntensity = .08;
+      const light = new THREE.PointLight(0xffb15a, 0, 4.6, 1.6);
+      light.position.copy(instance.position).add(new THREE.Vector3(0, .62, .1));
+      const poolMesh = new THREE.Mesh(poolGeometry, new THREE.MeshBasicMaterial({ map: pool, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
+      poolMesh.position.copy(at(point)).add(new THREE.Vector3(0, .015, 0));
+      scene.add(light, poolMesh);
+      lanterns.set(cellKey(point), { point, glass, light, pool: poolMesh, level: 0, flare: 0 });
+    }
+
+    // Fog of war: soft cloud puffs over every fogged cell, a lighter haze over a goal seen from afar.
+    const puff = puffTexture(); textures.push(puff);
+    type Fog = { sprites: THREE.Sprite[]; level: number; target: number; clearAt: number; base: number[] };
+    const fogs = new Map<string, Fog>();
+    // Each fogged cell keeps its fog over itself (Owner #8674: the start road and the goal stay readable).
+    for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
+      const cell = first.cells[y]?.[x];
+      if (!cell?.fog && !cell?.haze) continue;
+      const sprites: THREE.Sprite[] = [], base: number[] = [];
+      for (let i = 0; i < 3; i++) {
+        const sprite = new THREE.Sprite(new THREE.SpriteMaterial({ map: puff, color: look.mist, transparent: true, depthWrite: false, opacity: 0 }));
+        const k = (x * 31 + y * 17 + i * 7) % 11 / 11;
+        sprite.position.copy(at({ x, y })).add(new THREE.Vector3((k - .5) * .42, .1 + i * .12, ((k * 7) % 1 - .5) * .26));
+        sprite.renderOrder = 3;
+        sprites.push(sprite); base.push(sprite.position.x);
+        scene.add(sprite);
+      }
+      const level = cell.fog ? 1 : .42;
+      fogs.set(cellKey({ x, y }), { sprites, level, target: level, clearAt: -1, base });
+    }
+    const hasFog = fogs.size > 0;
+
+    // The goal flag (its cloth waves) and the footprints Kit leaves.
+    const flagModel = fit(flagAsset, .95);
+    const flagCell = (() => { for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (first.cells[y]?.[x]?.flag) return { x, y }; return undefined; })();
+    const flag = flagModel.holder;
+    if (flagCell) { flag.position.copy(at(flagCell)).add(new THREE.Vector3(.06, 0, -.08)); scene.add(flag); }
+    const cloth = theme.flagCloth ? flagModel.object.getObjectByName(theme.flagCloth) : undefined;
+    const clothTurn = cloth?.rotation.y ?? 0;
+    const steps = new Map<string, THREE.Object3D>();
+    const stepModel = stepAsset?.scene;
+    stepModel?.traverse(node => { if (node instanceof THREE.Mesh) { node.receiveShadow = true; node.castShadow = false; } });
+
+    // Kit.
+    const kitModel = fit(kitAsset, 1.32);
+    // A pivot between the holder and the rig: a bump leans and steps Kit back without touching the rig's own offset.
+    const pivot = new THREE.Group();
+    kitModel.holder.remove(kitModel.object); pivot.add(kitModel.object); kitModel.holder.add(pivot);
+    const actor = buildKitActor(kitModel);
+    kit = actor;
+    const kitSpot = (p: StagePoint) => {
+      const spot = at(p);
+      // On a lantern tile Kit steps a little to the front-left, beside the lantern, not in front of its glass.
+      if (lanterns.has(cellKey(p))) spot.add(new THREE.Vector3(-.22, 0, .22));
+      return spot;
+    };
+    actor.root.position.copy(kitSpot(first.at));
+    let facing = first.facing ? DIRECTION[first.facing]! : .5;
+    actor.root.rotation.y = facing;
+    scene.add(actor.root);
+    const shadow = new THREE.Mesh(new THREE.CircleGeometry(.3, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x241a2c, transparent: true, opacity: .2, depthWrite: false }));
+    shadow.position.y = .012; scene.add(shadow);
+
+    // Idle life: dust motes in the light (full motion only).
+    const motes = new THREE.InstancedMesh(new THREE.SphereGeometry(.024, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffe2b3, transparent: true, opacity: .7, depthWrite: false }), full ? 26 : 0);
+    const dummy = new THREE.Object3D();
+    if (full) scene.add(motes);
+
+    const camera = new THREE.OrthographicCamera(-4, 4, 3, -3, .1, 40);
+    let lastSize = { width: canvas.clientWidth || 1, height: canvas.clientHeight || 1 };
+    const resize = (width: number, height: number) => {
+      lastSize = { width, height };
+      const aspect = Math.max(.3, width / Math.max(1, height));
+      const narrow = aspect < 1.45;
+      // The #7016 angle: high and oblique, so tile sides and props read as a diorama, not a map.
+      camera.position.set(.7, 5.6, narrow ? 7.4 : 7);
+      camera.lookAt(0, narrow ? -.15 : -.1, narrow ? -.1 : -.22);
+      // Fit the board with room for its scenery: narrow keeps the verified mobile crop; wide adds headroom for back props.
+      const view = Math.max((cols + (narrow ? 1.15 : 2.2)) / aspect, rows * (narrow ? .82 : .84) + (narrow ? 1.7 : 2.38), narrow ? 4.4 : 5.05);
+      Object.assign(camera, { left: -view * aspect / 2, right: view * aspect / 2, top: view / 2, bottom: -view / 2 });
+      camera.updateProjectionMatrix();
+    };
+
+    // State the picture drives.
+    let elapsed = 0, run = first.run, bumpBeat = first.bumpBeat, bumpAt = -10, winAt = first.won ? 0 : -10;
+    let lastPose = first.pose;
+    const syncSteps = (walked: readonly string[]) => {
+      if (!stepModel) return;
+      steps.forEach((step, id) => { if (!walked.includes(id)) { scene.remove(step); steps.delete(id); } });
+      for (const id of walked) {
+        if (steps.has(id)) continue;
+        const [x, y] = id.split(',').map(Number) as [number, number];
+        const step = stepModel.clone();
+        step.position.copy(at({ x, y })).add(new THREE.Vector3(0, .012, .16));
+        steps.set(id, step); scene.add(step);
+      }
+    };
+
+    /** Applies the picture; returns true while something still moves. `snap` shows every change at once. */
+    const update = (dt: number, snap: boolean): boolean => {
+      elapsed += dt;
+      const now = picture();
+      const reset = now.run !== run;
+      run = now.run;
+      let busy = false;
+      // Tiles: a revealed tile rises from under the sand, in a wave from the lantern that was lit.
+      for (const tile of tiles.values()) {
+        const cell = now.cells[tile.point.y]?.[tile.point.x];
+        const sunk = !!cell?.sunk;
+        if (sunk !== tile.sunk) {
+          tile.sunk = sunk;
+          const from = now.litFrom ?? tile.point;
+          tile.riseAt = sunk ? -1 : elapsed + .12 * Math.hypot(tile.point.x - from.x, tile.point.y - from.y);
+        }
+        const goal = sunk ? 0 : 1;
+        if (snap || reset) tile.rise = goal;
+        else if (tile.rise !== goal) {
+          if (goal === 0) tile.rise = 0;
+          else if (elapsed >= tile.riseAt) tile.rise = Math.min(1, tile.rise + dt / .55);
+          busy = true;
+        }
+        const lift = goal === 1 && !snap ? easeBack(tile.rise) : tile.rise;
+        tile.group.position.y = -.78 * (1 - lift);
+        tile.group.visible = tile.rise > .001;
+      }
+      // Fog: clears over revealed cells (puffs swell and fade), comes back on a new run.
+      for (const [id, fog] of fogs) {
+        const [x, y] = id.split(',').map(Number) as [number, number];
+        const cell = now.cells[y]?.[x];
+        fog.target = cell?.fog ? 1 : cell?.haze ? .42 : 0;
+        if (snap || reset) fog.level = fog.target;
+        else if (Math.abs(fog.level - fog.target) > .004) {
+          const speed = fog.target < fog.level ? 1.6 : 2.4;
+          fog.level += Math.sign(fog.target - fog.level) * Math.min(Math.abs(fog.target - fog.level), dt * speed);
+          busy = true;
+        }
+        fog.sprites.forEach((sprite, i) => {
+          const material = sprite.material as THREE.SpriteMaterial;
+          material.opacity = Math.min(1, fog.level) * (i === 0 ? .46 : i === 1 ? .42 : .34);
+          const swell = 1 + (1 - fog.level) * .6;
+          // Overlapping wide mist ribbons join adjacent fog cells into continuous haze without dense per-cell blobs.
+          const size = i === 0 ? 2.15 : i === 1 ? 1.62 : 1.38;
+          sprite.scale.set(size * swell, size * .66 * swell, 1);
+          sprite.position.x = fog.base[i]! + (full ? Math.sin(elapsed * .35 + i * 2 + x) * .08 : 0);
+          sprite.visible = material.opacity > .01;
+        });
+      }
+      // Lanterns: glass, light and the warm pool on the sand; all flare once on a win.
+      const winning = now.won && !snap && elapsed - winAt < 1.2;
+      if (now.won && winAt < 0) winAt = elapsed;
+      if (!now.won) winAt = -10;
+      for (const lantern of lanterns.values()) {
+        const lit = !!now.cells[lantern.point.y]?.[lantern.point.x]?.lantern?.lit;
+        const goal = lit ? 1 : 0;
+        if (snap || reset) lantern.level = goal;
+        else if (lantern.level !== goal) { lantern.level += Math.sign(goal - lantern.level) * Math.min(Math.abs(goal - lantern.level), dt * 3.2); busy = true; }
+        if (lit && lantern.flare === 0 && !snap) lantern.flare = 1;
+        if (!lit) lantern.flare = 0;
+        const pulse = lantern.flare > 0 && lantern.flare < 1.6 ? Math.sin(Math.PI * Math.min(1, lantern.flare)) : 0;
+        if (lantern.flare > 0 && lantern.flare < 1.6 && !snap) { lantern.flare += dt * 1.4; busy = true; }
+        const win = winning ? Math.sin(Math.PI * Math.min(1, (elapsed - winAt) / 1.2)) : 0;
+        if (winning) busy = true;
+        const flicker = full && lit ? Math.sin(elapsed * 9 + lantern.point.x) * .05 : 0;
+        const level = lantern.level * (1 + flicker) + (pulse + win) * .6;
+        lantern.light.intensity = (theme.lantern?.light ?? 6) * level;
+        if (lantern.glass) lantern.glass.emissiveIntensity = .08 + 2.2 * level;
+        (lantern.pool.material as THREE.MeshBasicMaterial).opacity = .55 * Math.min(1.4, level);
+      }
+      // The flag waves; through haze it still shows where the goal is.
+      if (cloth && full) cloth.rotation.y = clothTurn + Math.sin(elapsed * 3.1) * .2 + Math.sin(elapsed * 7.3) * .05;
+      syncSteps(now.walked);
+      // Kit: walks tile to tile, turns, leans back on a bump, cheers on a win.
+      if (now.bumpBeat !== bumpBeat) { bumpBeat = now.bumpBeat; bumpAt = elapsed; }
+      const target = kitSpot(now.at);
+      if (now.facing) facing = DIRECTION[now.facing]!;
+      if (snap || reset) { actor.root.position.copy(target); actor.root.rotation.y = facing; }
+      const gap = target.clone().sub(actor.root.position); gap.y = 0;
+      const moving = gap.lengthSq() > .0008;
+      if (moving && !snap) {
+        actor.root.position.lerp(target, 1 - Math.exp(-15 * dt));
+        busy = true;
+      }
+      const turn = Math.atan2(Math.sin(facing - actor.root.rotation.y), Math.cos(facing - actor.root.rotation.y));
+      if (Math.abs(turn) > .01 && !snap) { actor.root.rotation.y += turn * (1 - Math.exp(-14 * dt)); busy = true; }
+      else actor.root.rotation.y = facing;
+      const bumpAge = elapsed - bumpAt;
+      const bump = !snap && bumpAge < .42 ? Math.sin(bumpAge / .42 * Math.PI) * (1 - bumpAge / .42) : 0;
+      if (bump) busy = true;
+      pivot.position.z = -.14 * bump;
+      pivot.rotation.x = -.2 * bump;
+      shadow.position.set(actor.root.position.x, .012, actor.root.position.z);
+      const pose = moving && !snap ? 'walk' : now.pose === 'cheer' || now.won ? 'cheer' : now.pose === 'torch' ? 'torch' : 'idle';
+      if (pose !== actor.clip || (now.pose !== lastPose && pose !== 'idle' && pose !== 'walk')) actor.play(pose, now.pose !== lastPose);
+      lastPose = now.pose;
+      if (snap) { actor.mixer.setTime(pose === 'cheer' ? 10 : 0); }
+      else actor.mixer.update(dt);
+      if (pose === 'cheer' || pose === 'torch') busy = busy || !snap && elapsed - Math.max(bumpAt, 0) < 1.4;
+      // Motes drift in the warm light.
+      if (full) {
+        for (let i = 0; i < motes.count; i++) {
+          const t = elapsed * (.22 + (i % 5) * .03) + i * 1.7;
+          dummy.position.set(Math.sin(i * 2.31) * (cols / 2 + 1.2) + Math.sin(t) * .3, .3 + (i % 6) * .26 + Math.sin(t * .7) * .12, Math.cos(i * 1.77) * (rows / 2 + .9) + Math.cos(t * .8) * .2);
+          dummy.scale.setScalar(.6 + (i % 3) * .3); dummy.updateMatrix(); motes.setMatrixAt(i, dummy.matrix);
+        }
+        motes.instanceMatrix.needsUpdate = true;
+      }
+      canvas.dataset.kitAt = cellKey(now.at);
+      canvas.dataset.kitPose = pose;
+      canvas.dataset.fog = String([...fogs.values()].filter(fog => fog.level > .5).length);
+      canvas.dataset.lit = String([...lanterns.values()].filter(lantern => lantern.level > .5).length);
+      canvas.dataset.risen = String([...tiles.values()].filter(tile => tile.rise > .99).length);
+      return busy;
+    };
+
+    const quality = full ? undefined : new StageQuality();
+    let animating = false;
+    const loop = createRenderLoop({
+      canvas, renderer: surface, deferProbe: true, quality, onReady: options.ready, onLost: options.lost,
+      resize, draw: () => surface.render(scene, camera),
+    });
+    stopLoop = loop.dispose;
+    resize(lastSize.width, lastSize.height);
+    update(0, true);
+    if (full) {
+      loop.idle(seconds => { if (!animating) update(Math.min(seconds, .075), false); });
+    } else loop.wake();
+    if (!hasFog && !lanterns.size) canvas.dataset.fog = '0';
+    return {
+      wake() {
+        if (signal.aborted) return;
+        if (!full) { update(0, true); loop.wake(); return; }
+        if (animating) return;
+        animating = true;
+        loop.animate(dt => {
+          const busy = update(Math.min(dt, .05), false);
+          if (!busy) animating = false;
+          return busy;
+        });
+      },
+    };
+  } catch (error) {
+    dispose();
+    throw error;
+  }
+}

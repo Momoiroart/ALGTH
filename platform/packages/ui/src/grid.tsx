@@ -20,6 +20,12 @@ export interface GridCell {
   lit?: boolean;
   /** A path tile that has just appeared (a lit lantern showed it): it glows once. */
   fresh?: boolean;
+  /** Concealed route cell; never a playable tile or an objective marker. */
+  fog?: boolean;
+  /** Ground that has greened after a planting action. */
+  grass?: boolean;
+  /** Render the bed's plant once, on the tile rather than above it. */
+  groundedPlant?: boolean;
   /** Level 2: Seed bed variant (palm, flower, or well). */
   bedKind?: 'palm' | 'flower' | 'well';
   /** Level 2: Whether this seed bed has sprouted/bloomed/filled. */
@@ -59,7 +65,8 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, 
     style={{ '--cols': width, '--rows': height } as CSSProperties}>
     <div className="kit-grid-tiles" aria-hidden="true">
       {cells.flatMap((row, y) => row.map((cell, x) => <span key={`${x}-${y}`} className="kit-grid-tile" data-kind={cell.kind}
-        data-lit={cell.lit ? '' : undefined} data-fresh={cell.fresh ? '' : undefined}
+        data-lit={cell.lit ? '' : undefined} data-fresh={cell.fresh ? '' : undefined} data-fog={cell.fog ? '' : undefined}
+        data-grass={cell.grass ? '' : undefined} data-grounded-plant={cell.groundedPlant ? '' : undefined}
         data-scared={cell.scared ? '' : undefined} data-bed={cell.bedKind} data-planted={cell.planted ? '' : undefined} data-growth={cell.growth}
         data-guardian-state={cell.guardianState}>
         {cell.kind === 'lantern' && art.lantern && <img src={art.lantern} alt="" draggable={false} />}
@@ -72,9 +79,9 @@ export function GridBoard({ cells, at, knight, art, label, reading, mood, beat, 
           <span className="kit-grid-bridge-support" />
         </span>}
         {cell.kind === 'bed' && (!cell.planted || cell.growth === 'sprout') && art.seed && <img className={cell.growth === 'sprout' ? 'kit-bed-sprout' : undefined} src={art.seed} alt="" draggable={false} />}
-        {cell.kind === 'bed' && cell.planted && cell.growth !== 'sprout' && cell.bedKind === 'palm' && art.palm && <img src={art.palm} alt="" draggable={false} />}
-        {cell.kind === 'bed' && cell.planted && cell.growth !== 'sprout' && cell.bedKind === 'flower' && art.flower && <img src={art.flower} alt="" draggable={false} />}
-        {cell.kind === 'bed' && cell.planted && cell.growth !== 'sprout' && cell.bedKind === 'well' && art.well && <img src={art.well} alt="" draggable={false} />}
+        {cell.kind === 'bed' && cell.planted && !cell.groundedPlant && cell.growth !== 'sprout' && cell.bedKind === 'palm' && art.palm && <img src={art.palm} alt="" draggable={false} />}
+        {cell.kind === 'bed' && cell.planted && !cell.groundedPlant && cell.growth !== 'sprout' && cell.bedKind === 'flower' && art.flower && <img src={art.flower} alt="" draggable={false} />}
+        {cell.kind === 'bed' && cell.planted && !cell.groundedPlant && cell.growth !== 'sprout' && cell.bedKind === 'well' && art.well && <img src={art.well} alt="" draggable={false} />}
         {cell.kind === 'crab' && !cell.marker && art.crab && <img src={art.crab} alt="" draggable={false} />}
         {cell.kind === 'pit' && art.pit && <img src={art.pit} alt="" draggable={false} />}
         {cell.kind === 'crate' && art.crate && <img src={art.crate} alt="" draggable={false} />}

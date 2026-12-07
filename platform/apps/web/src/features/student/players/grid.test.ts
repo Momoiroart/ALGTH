@@ -86,7 +86,7 @@ describe('the Coding Knight grid player', () => {
       expect(html.match(/class="kit-move-key"/g)).toHaveLength(2);
       expect(html).toContain('data-key="right"');
       expect(html).toContain('data-key="plant"');
-      expect(html).toContain('data-kind="bed" data-bed="palm"');
+      expect(html).toMatch(/data-kind="bed"[^>]*data-bed="palm"/);
       expect(html).toContain(locale === 'th' ? 'บทที่ 2 · ชุบชีวิตโอเอซิส' : 'Lesson 2 · Bring the oasis back');
     }
   });

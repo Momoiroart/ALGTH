@@ -141,6 +141,13 @@ describe('the focus ring in the theme’s primary', () => {
       'packages/ui/src/gameZone.css: .kit-gamezone-dock .kit-move-key:focus-visible → var(--surface)',
       // Frost uses a fixed light dock; its dark ink ring remains visible regardless of the learner accent.
       'apps/web/src/features/student/players/grid.css: .ck .kit-gamezone[data-world=frost] .kit-gamezone-dock .kit-move-key:focus-visible → var(--ink)',
+      // The lit lantern outline is a terrain-state cue that survives Lite, not a focus ring.
+      'apps/web/src/features/student/players/grid.css: .ck [data-terrain=lantern] .kit-gamezone-board-slot .kit-grid-tile[data-lit] → var(--island-desert-ink)',
+      // Camp s6 fallback board (QA #8436): the ember lit-lantern tile and the lantern sign's edge are state cues that survive
+      // Lite (outline, no glow); neither is a control or a focus ring.
+      'apps/web/src/features/student/players/knight/desertStage.css: .ck [data-terrain=lantern] .kit-gamezone-board-slot .ck-desert-stage .kit-grid-tile[data-lit] → var(--ck-ember)',
+      'apps/web/src/features/student/players/knight/desertStage.css: .ck-lantern-sign → var(--island-desert-soft)',
+      'apps/web/src/features/student/players/knight/desertStage.css: .ck-lantern-sign[data-lit] → var(--ink)',
       // BUG-001: goal and disabled-state outlines are semantic borders, not keyboard focus indicators.
       'packages/ui/src/grid.css: .kit-grid-tile[data-kind=flag] → var(--trail-now-edge)',
       'packages/ui/src/grid.css: .kit-program-controls button:disabled → var(--color-input-border)',
@@ -182,6 +189,8 @@ describe('the focus ring in the theme’s primary', () => {
     // stage's view buttons are left out in trail mode; Pong, the bubbles and the gust take no pointer or focus). Since P6 the
     // sand band itself is a flat sky colour with drawn layers, no gradient, so it is no longer named here.
     '.trek-gust', '.sand-seal-stage-canvas',
+    // Camp s6 fallback board: the fog over the hidden route until its lantern is lit. A fog tile holds no control and no words.
+    '.ck [data-terrain=lantern] .ck-desert-stage .kit-grid .kit-grid-tile[data-fog]',
     // H8 (8) (lesson-rework.css): the code box's sideways scroll shade, light and dark. The box (LineRunner's figure) holds
     // only the program's lines; it is focusable only while it scrolls, and its ring is drawn outside it, as .trace-code-lines.
     'html[data-lesson-layout=rework] .py-player:not(#rw) .py-code', 'html[data-lesson-layout=rework][data-theme=dark] .py-player:not(#rw) .py-code'];
