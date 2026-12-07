@@ -3,7 +3,7 @@
 // dust. The Rover plays a run step by step. Draws on demand (stage3d render loop) and stops when the page is hidden.
 // Lite / reduced motion / no WebGL never load this file: MarsStage shows the 2D board instead.
 import * as THREE from 'three';
-import { instantiateMarsProp, loadMarsProp } from './marsProps';
+import { instantiateMarsProp, loadMarsProp, tileLighting } from './marsProps';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { createRenderLoop, type RenderLoop } from '@algorithmics/stage3d';
@@ -87,7 +87,7 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
   const tileBase = track(new THREE.BoxGeometry(.98, .16, .98)), tileFace = track(new THREE.BoxGeometry(.9, .04, .9)), tileRing = track(new THREE.BoxGeometry(.96, .02, .96));
   const board = new THREE.Group(); scene.add(board);
   type Surface = THREE.Mesh['material'];
-  const tiles = new Map<string, { top: THREE.Mesh; ring: THREE.Mesh; topIdle: Surface; ringIdle: Surface }>();
+  const tiles = new Map<string, ReturnType<typeof tileLighting>>();
   const docks: { group: THREE.Group; ring: THREE.Mesh; ringIdle: Surface; slot: THREE.MeshStandardMaterial; colorIdle: THREE.Color; emissiveIdle: THREE.Color; cell: Cell }[] = [];
   function addDock(group: THREE.Group, ring: THREE.Mesh, slot: THREE.MeshStandardMaterial, cell: Cell) {
     board.add(group);
@@ -125,13 +125,13 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
       const model = tileModel && instantiateMarsProp('tile', tileModel);
       if (model) {
         g.add(model.root); board.add(g);
-        tiles.set(cell.join(','), { top: model.top, ring: model.ring, topIdle: model.top.material, ringIdle: model.ring.material });
+        tiles.set(cell.join(','), tileLighting(model.surfaces, model.ring));
         continue;
       }
       const base = new THREE.Mesh(tileBase, tileSide); base.position.y = .05; base.castShadow = base.receiveShadow = true;
       const top = new THREE.Mesh(tileFace, tileTop); top.position.y = .15; top.receiveShadow = true;
       const ring = new THREE.Mesh(tileRing, edgeOff); ring.position.y = .135;
-      g.add(base, ring, top); board.add(g); tiles.set(cell.join(','), { top, ring, topIdle: tileTop, ringIdle: edgeOff });
+      g.add(base, ring, top); board.add(g); tiles.set(cell.join(','), tileLighting([top], ring));
     }
     for (const cell of next.docks) {
       const group = new THREE.Group(); group.position.copy(at(cell));
@@ -169,12 +169,12 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
   function holdBattery() { battery.visible = true; battery.scale.setScalar(.7); battery.position.copy(rover.position).add(new THREE.Vector3(0, .68, 0)); }
   function reset() {
     if (!map) return;
-    for (const { top, ring, topIdle, ringIdle } of tiles.values()) { top.material = topIdle; ring.material = ringIdle; }
+    for (const setLighting of tiles.values()) setLighting();
     for (const dock of docks) { dock.ring.material = dock.ringIdle; dock.slot.color.copy(dock.colorIdle); dock.slot.emissive.copy(dock.emissiveIdle); }
     beam.visible = false; dockLight.intensity = 0; domeGlow.intensity = 0;
     place(map.start, map.facing); holdBattery(); light(map.start); request();
   }
-  function light(cell: Cell) { const t = tiles.get(cell.join(',')); if (t) { t.top.material = tileLit; t.ring.material = edgeOn; } }
+  function light(cell: Cell) { tiles.get(cell.join(','))?.({ top: tileLit, ring: edgeOn }); }
   function celebrate(cell: Cell) {
     const dock = docks.find(d => d.cell[0] === cell[0] && d.cell[1] === cell[1]); if (!dock) return;
     dock.ring.material = edgeOn; dock.slot.color.set('#e8fbff'); dock.slot.emissive.set('#9fe3f7');

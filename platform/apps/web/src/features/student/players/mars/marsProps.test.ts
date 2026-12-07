@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { Group, Mesh, MeshBasicMaterial, MeshStandardMaterial } from 'three';
-import { instantiateMarsProp, loadMarsProp } from './marsProps';
+import { instantiateMarsProp, loadMarsProp, tileLighting } from './marsProps';
 
 function prop(...names: string[]) {
   const root = new Group();
@@ -28,11 +28,23 @@ describe('Mars optional props', () => {
   });
 
   it('clones a valid tile and enables shadows without changing the source', async () => {
-    const root = prop('TileTop', 'EdgeLight');
+    const root = prop('EdgeLight');
+    const top = prop('Top', 'Side', 'Trim'); top.name = 'TileTop'; root.add(top);
     expect(await loadMarsProp('tile', async () => root)).toBe(root);
     const tile = instantiateMarsProp('tile', root)!;
-    expect(tile.top.castShadow && tile.ring.receiveShadow).toBe(true);
-    expect(root.children[0]!.castShadow).toBe(false);
+    expect(tile.surfaces.map(mesh => mesh.name)).toEqual(['Top', 'Side', 'Trim']);
+    expect(tile.surfaces.every(mesh => mesh.castShadow) && tile.ring.receiveShadow).toBe(true);
+    expect(top.children[0]!.castShadow).toBe(false);
+    const original = tile.surfaces.map(mesh => mesh.material);
+    const originalRing = tile.ring.material;
+    const lit = { top: new MeshStandardMaterial(), ring: new MeshStandardMaterial() };
+    const setLighting = tileLighting(tile.surfaces, tile.ring);
+    setLighting(lit);
+    expect(tile.surfaces.every(mesh => mesh.material === lit.top)).toBe(true);
+    expect(tile.ring.material).toBe(lit.ring);
+    setLighting();
+    expect(tile.surfaces.every((mesh, i) => mesh.material === original[i])).toBe(true);
+    expect(tile.ring.material).toBe(originalRing);
   });
 
   it('gives the two docks independent slot colors and emissive states', async () => {
