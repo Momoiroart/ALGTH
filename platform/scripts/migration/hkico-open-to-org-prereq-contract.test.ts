@@ -19,7 +19,13 @@ const block = (sql: string, from: string, until: string) => {
   return sql.slice(start, end + until.length);
 };
 const openToOrg = (sql: string) => block(sql, 'create or replace function public.lesson_open_to_org(p_lesson uuid)', '$$;\n');
+const viewLesson = (sql: string) => block(sql, 'create or replace function public.can_view_lesson(p_lesson uuid)', '$$;\n');
+const viewCourse = (sql: string) => block(sql, 'create or replace function public.can_view_course(p_course uuid)', '$$;\n');
 const courseMap = (sql: string) => block(sql, 'create or replace function public.get_my_course_map()', '$$;\n');
+/** All four shared definitions (Lead decision, Admin audit DECIDED section): the reading gates can_view_lesson /
+ * can_view_course widen the foundation.sql RLS policies, so the classless HKICO student needs them even when the RPCs
+ * succeed — HKICO must carry all four when it ships before Mars. */
+const shared = (sql: string) => [openToOrg(sql), viewLesson(sql), viewCourse(sql), courseMap(sql)];
 
 describe('hkico paper sets prerequisites vs mars (byte-identical shared definitions)', () => {
   it('hkico defines its own column, lesson_open_to_org and classless get_my_course_map before using them', () => {
@@ -31,8 +37,7 @@ describe('hkico paper sets prerequisites vs mars (byte-identical shared definiti
   });
 
   it.skipIf(!mars)('keeps the shared definitions byte-identical to the mars file', () => {
-    expect(openToOrg(hkico)).toBe(openToOrg(mars!));
-    expect(courseMap(hkico)).toBe(courseMap(mars!));
+    expect(shared(hkico)).toEqual(shared(mars!));
     expect(hkico).toMatch(/comment on column public\.lessons\.open_to_org_version is '.*'\;/);
     expect(mars).toMatch(hkico.match(/comment on column public\.lessons\.open_to_org_version is '.*'\;/)![0]);
   });

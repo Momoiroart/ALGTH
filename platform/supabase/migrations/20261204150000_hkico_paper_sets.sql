@@ -11,6 +11,21 @@ create or replace function public.lesson_open_to_org(p_lesson uuid) returns bool
 $$;
 revoke all on function public.lesson_open_to_org(uuid) from public;
 grant execute on function public.lesson_open_to_org(uuid) to authenticated;
+create or replace function public.can_view_lesson(p_lesson uuid) returns boolean language sql stable security definer set search_path=pg_catalog as $$
+ select exists(select 1 from public.lessons l where l.id=p_lesson and l.org_id=public.current_org() and
+ (public.has_role('admin') or exists(select 1 from public.class_courses cc where cc.course_id=l.course_id and cc.org_id=l.org_id and public.teaches_class(cc.class_id)) or
+ exists(select 1 from public.class_lesson_access a join public.class_members m on m.class_id=a.class_id and m.org_id=a.org_id join public.classes c on c.id=a.class_id
+ where a.lesson_id=l.id and a.org_id=l.org_id and c.status in ('active','paused') and a.state='open' and (a.open_at is null or a.open_at<=now()) and ((public.has_role('student') and m.student_id=auth.uid()) or public.is_guardian_of(m.student_id)))
+ or public.lesson_open_to_org(l.id)))
+$$;
+
+create or replace function public.can_view_course(p_course uuid) returns boolean language sql stable security definer set search_path=pg_catalog as $$
+ select exists(select 1 from public.courses c where c.id=p_course and c.org_id=public.current_org()) and
+ (public.has_role('admin') or exists(select 1 from public.class_courses cc join public.courses c on c.id=cc.course_id join public.course_versions v on v.id=cc.version_id where cc.course_id=p_course and cc.org_id=public.current_org() and public.can_view_class(cc.class_id) and (public.teaches_class(cc.class_id) or (c.published and v.published)))
+ or exists(select 1 from public.lessons l where l.course_id=p_course and l.org_id=public.current_org() and public.lesson_open_to_org(l.id)))
+
+-- RLS reading gates (foundation.sql course_read/module_read/lesson_read policies) use these widenings;
+-- HKICO must carry them too when it ships before Mars (Lead decision, Admin audit DECIDED section).
 
 -- The map adds a classless open row for each open lesson the student cannot already open through a class; a class row
 -- that is locked or opens later keeps its own state beside it (Director 13:19).
