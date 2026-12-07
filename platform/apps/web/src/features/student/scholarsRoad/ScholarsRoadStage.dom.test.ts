@@ -1,0 +1,51 @@
+// @vitest-environment jsdom
+// apps vitest include only takes .test.ts, so this DOM test uses createElement instead of JSX.
+import { act, createElement } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+const prefs = vi.hoisted(() => ({ lite: false, reducedMotion: false }));
+vi.mock('../../../lib/devicePrefs', () => ({ useDevicePrefs: () => prefs }));
+const stage = vi.hoisted(() => ({ mounted: 0, disposed: 0 }));
+vi.mock('./roadStage', () => ({
+  mountRoadStage: (_host: HTMLElement, options: { onReady?: () => void }) => {
+    stage.mounted++;
+    options.onReady?.();
+    return { ready: true, focusGate: () => {}, setPaused: () => {}, playCutscene: () => {}, dispose: () => { stage.disposed++; } };
+  },
+}));
+import { ScholarsRoadStage } from './ScholarsRoadStage';
+
+let host: HTMLDivElement;
+let root: Root | undefined;
+const mount = () => { act(() => { root = createRoot(host); root.render(createElement(ScholarsRoadStage, { gates: ['d1-hall', 'd2-academy'], locale: 'th', title: 'หอโคมไฟ' })); }); };
+
+beforeEach(() => { host = document.createElement('div'); document.body.append(host); prefs.lite = false; prefs.reducedMotion = false; stage.mounted = 0; stage.disposed = 0; });
+afterEach(() => { act(() => root?.unmount()); host.remove(); root = undefined; });
+
+describe('ScholarsRoadStage', () => {
+  it('mounts the 3D scene on the map page when the device allows it', async () => {
+    mount();
+    await act(async () => { await Promise.resolve(); });
+    expect(host.querySelector('[data-testid=scholars-road-stage]')!.getAttribute('data-mode')).toBe('3d');
+    expect(stage.mounted).toBe(1);
+  });
+
+  it('falls back to the still Stage25D for Lite and reduced motion, never a blank panel', async () => {
+    prefs.lite = true;
+    mount();
+    await act(async () => { await Promise.resolve(); });
+    expect(host.querySelector('[data-testid=scholars-road-stage]')!.getAttribute('data-mode')).toBe('still');
+    expect(host.querySelector('[data-testid=stage25d]')).not.toBeNull();
+    expect(stage.mounted).toBe(0);
+  });
+
+  it('disposes the scene on unmount', async () => {
+    mount();
+    await act(async () => { await Promise.resolve(); });
+    expect(stage.mounted).toBe(1);
+    act(() => root?.unmount());
+    root = undefined;
+    expect(stage.disposed).toBe(1);
+  });
+});

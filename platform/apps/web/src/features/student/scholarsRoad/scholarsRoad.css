@@ -144,3 +144,17 @@
 .road-seal-paused { filter: hue-rotate(198deg) saturate(1.15) brightness(.92); }
 .road-paused .road-gate-lantern { background: #4a4e8f; box-shadow: 0 0 12px rgba(74, 78, 143, .75); }
 .road-paused .road-gate-ribbon { color: #b9bdf0; border-color: rgba(140, 146, 214, .7); }
+
+/* E4: route-map / cutscene surface. Full 3D fills the box; the still fallback shares it. */
+.scholars-road-stage {
+  position: relative;
+  width: 100%;
+  min-height: 220px;
+  aspect-ratio: 16 / 9;
+  max-height: 46vh;
+  overflow: hidden;
+  border-radius: 14px;
+  background: #2b2440;
+}
+.scholars-road-stage-canvas, .scholars-road-stage-still { position: absolute; inset: 0; }
+.scholars-road-stage-still { min-height: 100%; }
