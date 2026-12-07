@@ -32,7 +32,7 @@ select lives_ok($$select public.save_operational_course('c0b50000-0000-4000-8000
 insert into p4c_res select 'linked',pg_temp.mk(1,1,'c0b50000-0000-4000-8000-000000000001','2027-11-01T10:00:00+07:00');
 select is((select res->>'created' from p4c_res where label='linked'),'true','linked: created');
 select results_eq($$select course_id,version_id from public.class_courses where class_id='cb500000-0000-4000-8000-000000000001'$$,
- $$values('d1000000-0000-4000-8000-000000000005'::uuid,'d1000000-0000-4000-8000-000000000105'::uuid)$$,'linked: the class learns hkico-python (published version)');
+ $$values ('d1000000-0000-4000-8000-000000000005'::uuid, 'd1000000-0000-4000-8000-000000000105'::uuid)$$,'linked: the class learns hkico-python (published version)');
 select is((select detail->>'lesson_course' from public.audit_log where action='class.created_with_meetings'
  and entity_id='cb500000-0000-4000-8000-000000000001'),'d1000000-0000-4000-8000-000000000005','linked: the audit row names the lesson course');
 
