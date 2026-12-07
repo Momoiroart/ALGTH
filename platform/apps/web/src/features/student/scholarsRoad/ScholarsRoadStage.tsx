@@ -4,8 +4,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
 import type { RoadGate, RoadLocale } from './roadModel';
+import type { RoadStage } from './roadStage';
 import { Stage25D } from './Stage25D';
 import './scholarsRoad.css';
+
+/** What the harness may drive on the real stage (gate focus, cutscene skip, pause) and whether it is mounted. */
+export type RoadStageHandle = Pick<RoadStage, 'focusGate' | 'playCutscene' | 'setPaused'>;
 
 export interface ScholarsRoadStageProps {
   gates: readonly RoadGate[];
@@ -13,9 +17,11 @@ export interface ScholarsRoadStageProps {
   title?: string;
   /** Called once the scene draws its first frame (the caller may hide a poster). */
   onReady?: () => void;
+  /** The mounted stage handle, or null when the still fallback is shown / the scene is disposed. */
+  onStage?: (stage: RoadStageHandle | null) => void;
 }
 
-export function ScholarsRoadStage({ gates, locale = 'th', title, onReady }: ScholarsRoadStageProps) {
+export function ScholarsRoadStage({ gates, locale = 'th', title, onReady, onStage }: ScholarsRoadStageProps) {
   const prefs = useDevicePrefs();
   const host = useRef<HTMLDivElement>(null);
   const [failed, setFailed] = useState(false);
@@ -32,10 +38,11 @@ export function ScholarsRoadStage({ gates, locale = 'th', title, onReady }: Scho
         onReady,
         onLost: () => { if (!cancelled) setFailed(true); },
       });
-      dispose = () => stage.dispose();
+      onStage?.(stage);
+      dispose = () => { stage.dispose(); onStage?.(null); };
     }).catch(() => { if (!cancelled) setFailed(true); });
     return () => { cancelled = true; dispose?.(); };
-  }, [gates, still, prefs.reducedMotion, onReady]);
+  }, [gates, still, prefs.reducedMotion, onReady, onStage]);
   return (
     <div className="scholars-road-stage" data-mode={still ? 'still' : '3d'} data-testid="scholars-road-stage">
       {still ? <Stage25D particles="lanterns" locale={locale} title={title} className="scholars-road-stage-still" /> : <div ref={host} className="scholars-road-stage-canvas" />}

@@ -6,21 +6,30 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 const prefs = vi.hoisted(() => ({ lite: false, reducedMotion: false }));
 vi.mock('../../../lib/devicePrefs', () => ({ useDevicePrefs: () => prefs }));
-const stage = vi.hoisted(() => ({ mounted: 0, disposed: 0 }));
+const stage = vi.hoisted(() => ({ mounted: 0, disposed: 0, handles: [] as unknown[] }));
 vi.mock('./roadStage', () => ({
   mountRoadStage: (_host: HTMLElement, options: { onReady?: () => void }) => {
     stage.mounted++;
     options.onReady?.();
-    return { ready: true, focusGate: () => {}, setPaused: () => {}, playCutscene: () => {}, dispose: () => { stage.disposed++; } };
+    const handle = { ready: true, focusGate: () => {}, setPaused: () => {}, playCutscene: () => {}, dispose: () => { stage.disposed++; } };
+    stage.handles.push(handle);
+    return handle;
   },
 }));
 import { ScholarsRoadStage } from './ScholarsRoadStage';
 
 let host: HTMLDivElement;
 let root: Root | undefined;
-const mount = () => { act(() => { root = createRoot(host); root.render(createElement(ScholarsRoadStage, { gates: ['d1-hall', 'd2-academy'], locale: 'th', title: 'หอโคมไฟ' })); }); };
+let mounted: unknown = 'unset';
+const mount = () => {
+  mounted = 'unset';
+  act(() => {
+    root = createRoot(host);
+    root.render(createElement(ScholarsRoadStage, { gates: ['d1-hall', 'd2-academy'], locale: 'th', title: 'หอโคมไฟ', onStage: (handle: unknown) => { mounted = handle; } }));
+  });
+};
 
-beforeEach(() => { host = document.createElement('div'); document.body.append(host); prefs.lite = false; prefs.reducedMotion = false; stage.mounted = 0; stage.disposed = 0; });
+beforeEach(() => { host = document.createElement('div'); document.body.append(host); prefs.lite = false; prefs.reducedMotion = false; stage.mounted = 0; stage.disposed = 0; stage.handles = []; });
 afterEach(() => { act(() => root?.unmount()); host.remove(); root = undefined; });
 
 describe('ScholarsRoadStage', () => {
@@ -38,6 +47,15 @@ describe('ScholarsRoadStage', () => {
     expect(host.querySelector('[data-testid=scholars-road-stage]')!.getAttribute('data-mode')).toBe('still');
     expect(host.querySelector('[data-testid=stage25d]')).not.toBeNull();
     expect(stage.mounted).toBe(0);
+  });
+
+  it('hands the mounted stage to the caller and null on unmount', async () => {
+    mount();
+    await act(async () => { await Promise.resolve(); });
+    expect(mounted).toBe(stage.handles[0]);
+    act(() => root?.unmount());
+    root = undefined;
+    expect(mounted).toBeNull();
   });
 
   it('disposes the scene on unmount', async () => {
