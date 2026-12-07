@@ -256,5 +256,17 @@
   .quest-card-body > .quest-start + .quest-card-art .quest-prop-short { display: inline; }
 }
 
+/* QA 320x568 TH: a 2-line Thai goal (ck-l2/ck-l6) costs ~12px more than EN, so short narrow phones
+   reclaim vertical space above the action row to keep CTA/prop >= 20px above the fixed tab bar.
+   Keep the goal line-height generous: Thai tone marks must not clip. */
+@media (max-width: 360px) and (max-height: 620px) {
+  .quest-card[data-scroll] { border-block-width: 6px; }
+  .quest:has(.quest-courses) .quest-card-body { gap: 1px; padding: 6px 14px; }
+  .quest-goal { margin: 0 0 2px !important; }
+  .quest-goal-label { line-height: 1.25; }
+  .quest:has(.quest-courses) .quest-start { min-height: 46px; margin-top: 0; }
+  .quest-head .quest-pickers { margin: 0; }
+}
+
 @media (prefers-reduced-motion: reduce) { .quest *, .quest *::before { transition: none !important; animation: none !important; } }
 .quest[data-calm] * { transition: none !important; animation: none !important; }
