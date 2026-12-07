@@ -33,12 +33,11 @@ import type { BannerState } from '../harbor/bannerScene';
 import { CourseCards, courseCardArt } from './CourseCards';
 import { FeatureIntro, useFirstTime } from '../intro/FeatureIntro';
 import type { ModuleWallpaper, ModuleWallpaperKey } from './moduleWallpaper';
+import { QuestBannerLayers } from './QuestBannerLayers';
+import { bannerLayerSet, QUEST_BANNER_LAYER_SETS, type BannerLayerSets } from './bannerLayerSets';
 import './quest-picker.css';
 
 const BEATS = ['place', 'problem', 'result'] as const;
-/** Item 2 slot (Art-Director QUEST-BANNERS MANIFEST): the same-camera layer stack, bottom to top. */
-export const BANNER_LAYER_ORDER = ['bg', 'mid', 'char', 'fg'] as const;
-export type BannerLayers = Record<(typeof BANNER_LAYER_ORDER)[number], string>;
 /** Cut-out (alpha) props the learner meets in each quest (mock: "What you will find"). A quest without a cut-out shows
  *  no picture rather than a boxed illustration; Engineer packs add the rest. */
 const PROPS = { lantern: lanternArt, palm: palmArt, crab: crabArt, crate: crateArt, guardian: guardianArt, iceBlock: iceBlockArt, goldKey: goldKeyArt, babyDragon: babyDragonArt } as const;
@@ -65,7 +64,7 @@ const GUEST_ART: Record<ModuleWallpaperKey, keyof typeof PROPS> = { 'ck-m1': 'gu
 const stills = import.meta.glob<string>('./assets/module-*.webp', { eager: true, query: '?url', import: 'default' });
 type Course = CourseMap['courses'][number];
 
-export function QuestPicker({ map, course, modules, lessons, classId, locale, t, unit = '', calm, still = calm, scene = false, kind, layers, onClass }: {
+export function QuestPicker({ map, course, modules, lessons, classId, locale, t, unit = '', calm, still = calm, scene = false, kind, bannerLayerSets = QUEST_BANNER_LAYER_SETS, onClass }: {
   map: CourseMap; course: Course; modules: MapModule[]; lessons: MapLesson[]; classId: string; locale: string; t: StudentCopy;
   unit?: string;
   /** Lite or reduced motion: no transitions on the page. */
@@ -75,8 +74,9 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   /** Full with WebGL: the living module banner. */
   scene?: boolean;
   kind?: string;
-  /** Item 2 slot: the module's layered banner art (bg/mid/char/fg), rendered at 1800x700 with a 1600x600 safe crop. */
-  layers?: BannerLayers;
+  /** Item 2 slot: the module's layered banner art (bg/mid/char/fg + still + TH/EN alt) keyed by module, defaulting to
+   *  the product map (empty until Art's banners are accepted). Tests inject synthetic fixtures here. */
+  bannerLayerSets?: BannerLayerSets;
   /** With more than one class, the class choice sits in the header beside the course (one row on phones). */
   onClass?: (id: string) => void;
 }) {
@@ -115,6 +115,8 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   const compactIntro = usePhone('(max-width: 720px)');
   const narrowQuest = usePhone('(max-width: 360px)');
   const wallKey = current ? moduleWallpaperKey(current.id, slugs(current.id)) : undefined;
+  // Item 2: a module with an accepted layer set renders the layered banner; otherwise the current banner stays exactly.
+  const layerSet = bannerLayerSet(wallKey, bannerLayerSets);
 
   // ---- The living module banner (Full, WebGL, motion on). Lite, reduced motion or a failed scene: its still picture. ----
   const live = !!wallKey && scene && !still;
@@ -252,15 +254,12 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
     {/* QA 09:59: wide, the banner and the quest card share one row so Start is in the first screen. */}
     <div className="quest-stage">
     <section className="quest-banner" aria-labelledby={bannerId} data-beat={BEATS[beat]} data-wallpaper={wallKey}
-      data-layers={layers ? 'true' : undefined}
+      data-layers={layerSet ? 'true' : undefined}
       data-bursting={bursting || undefined}
       data-scene={wallKey ? showScene ? sceneState : 'still' : undefined}>
-      {/* Item 2: Art-Director's layer stack. Rendered at 1800x700 inside an overscan box; the banner's overflow crops
-          the bleed, so a parallax offset up to 18 px never shows an edge. */}
-      {layers && <div className="quest-banner-overscan" aria-hidden="true">
-        {BANNER_LAYER_ORDER.map(name => <img key={name} className="quest-banner-layer" data-layer={name} src={layers[name]} alt="" draggable={false}/>)}
-      </div>}
-      {wallKey && <div className="quest-banner-backdrop" aria-hidden="true">
+      {/* Item 2: the accepted layer set replaces the backdrop; Lite (calm) and reduced motion show only its still. */}
+      {layerSet && <QuestBannerLayers art={layerSet} alt={layerSet.alt} locale={lang} calm={calm}/>}
+      {!layerSet && wallKey && <div className="quest-banner-backdrop" aria-hidden="true">
         {mobileStill && <img className="quest-banner-still-bleed" src={mobileStill} alt="" draggable={false}/>}
         {(wideStill || mobileStill) && <picture>
           {mobileStill && <source media="(max-width: 720px), (min-width: 1011px)" srcSet={mobileStill}/>}
