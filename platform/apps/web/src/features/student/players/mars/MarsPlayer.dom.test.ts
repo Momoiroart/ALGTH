@@ -195,6 +195,24 @@ it('shows the plan card and the ghost route dots for an M1L3 planning mission (c
   } finally { await act(async () => root.unmount()); host.remove(); }
 });
 
+it('shows the click-target and grades an M1L4 events mission (calm 2D)', async () => {
+  const { player } = await import('./MarsPlayer');
+  const host = document.createElement('div'); document.body.append(host);
+  const root = createRoot(host);
+  try {
+    await act(async () => root.render(createElement(player.Player, { slug: 'mars-m1l4', locale: 'th', initialCode: '', onProgress: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() } as never)));
+    const signal = host.querySelector<HTMLButtonElement>('.mars-signal');
+    expect(signal, 'the beacon click-target is shown on an events mission').not.toBeNull();
+    expect(signal!.textContent).toContain('กดสัญญาณ');
+    expect(signal!.hasAttribute('data-sent')).toBe(false);
+    act(() => signal!.click());
+    expect(host.querySelector('.mars-signal')?.hasAttribute('data-sent')).toBe(true);
+    // The 2D board draws a beacon for each event tile.
+    expect(host.querySelectorAll('.mars-beacon')).toHaveLength(1);
+    expect(host.querySelector('.mars-mission h2')?.textContent).toContain('ภารกิจ 1 จาก 4');
+  } finally { await act(async () => root.unmount()); host.remove(); }
+});
+
 it('finds the lesson by slug with an empty draft as its starter', async () => {
   const { player } = await import('./MarsPlayer');
   expect(player.find('mars-m1l1')?.title.th).toContain('ส่งแบตเตอรี่');
@@ -202,4 +220,5 @@ it('finds the lesson by slug with an empty draft as its starter', async () => {
   expect(player.find('mars-m1l2')?.title.th).toContain('ลูป');
   expect(JSON.parse(player.find('mars-m1l2')!.starter)).toMatchObject({ v: 2, passed: [] });
   expect(player.find('mars-m1l3')?.title.th).toContain('วางแผนเส้นทาง');
+  expect(player.find('mars-m1l4')?.title.th).toContain('เหตุการณ์');
 });

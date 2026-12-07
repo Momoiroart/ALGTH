@@ -15,7 +15,7 @@ export function MarsBoard({ mission, run, locale }: {
   mission: MarsMission; run: RoverRun | null; locale: 'en' | 'th';
 }) {
   const t = marsCopy[locale];
-  const map = mission.map, cells: Cell[] = [...map.tiles, ...map.docks, ...(mission.route ?? [])];
+  const map = mission.map, cells: Cell[] = [...map.tiles, ...map.docks, ...(map.beacons ?? []), ...(mission.route ?? [])];
   const xs = cells.map(c => c[0]), ys = cells.map(c => c[1]);
   const [x0, x1, y0, y1] = [Math.min(...xs) - 1, Math.max(...xs) + 1, Math.min(...ys) - 1, Math.max(...ys) + 1];
   const S = 64, W = (x1 - x0 + 1) * S, H = (y1 - y0 + 1) * S;
@@ -56,6 +56,12 @@ export function MarsBoard({ mission, run, locale }: {
       {mission.route?.map(c => { const p = px(c);
         return <circle key={'p' + c.join(',')} className="mars-plan-dot" data-plan-dot="" cx={p.x + S / 2} cy={p.y + S / 2} r={S / 5}
           fill="none" stroke="#9fe3f7" strokeWidth="3" strokeDasharray="5 5"/>;
+      })}
+      {mission.map.beacons?.map(c => { const p = px(c);
+        return <g key={'b' + c.join(',')} className="mars-beacon" data-beacon={c.join(',')}>
+          <circle cx={p.x + S / 2} cy={p.y + S / 2} r={S / 5} fill="#ffbf00" opacity=".85"/>
+          <circle cx={p.x + S / 2} cy={p.y + S / 2} r={S / 8} fill="#35202a"/>
+        </g>;
       })}
       {(() => { const p = px(end); return <image href={roverStill} x={p.x + 6} y={p.y + 6} width={S - 12} height={S - 12}
         transform={`rotate(${ROT[facing]} ${p.x + S / 2} ${p.y + S / 2})`}/>; })()}

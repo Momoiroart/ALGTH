@@ -5,7 +5,7 @@
 // as JSON. When every mission has passed, one run with one check per mission is recorded, then complete_lesson (XP once).
 // First-time blocks get the shared intro (cutscene + hands-on tutorial, Owner #11777).
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
-import { Blocks, Flag, Lightbulb, RotateCcw, X } from 'lucide-react';
+import { Blocks, Flag, Lightbulb, Radio, RotateCcw, X } from 'lucide-react';
 import { cue, isCalm } from '@algorithmics/course-sdk';
 import { runRover, planTurns, type RoverRun } from '@algorithmics/posn/rover';
 import { MARS_M1_VERSION, isMarsSlug, marsLessons, type MarsMission, type MarsSlug } from '@algorithmics/posn/mars';
@@ -56,10 +56,11 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const [saving, setSaving] = useState<'idle' | 'busy' | 'done' | 'failed'>(initialCompleted ? 'done' : 'idle');
   const [blocks, setBlocks] = useState(0);
   const [lap, setLap] = useState<{ lap: number; of: number } | null>(null);
+  const [signal, setSignal] = useState(0);
   const [stage3d, setStage3d] = useState<'3d' | '2d'>(() => (isCalm() ? '2d' : '3d'));
   const [hintOpen, setHintOpen] = useState(false);
   const workspace = useRef<RoverWorkspaceHandle>(null);
-  const stageApi = useRef<{ play(run: RoverRun): Promise<void>; reset(): void } | null>(null);
+  const stageApi = useRef<{ play(run: RoverRun): Promise<void>; reset(): void; signal?(): void } | null>(null);
   const [dragged, setDragged] = useState(false);
   const [flagRun, setFlagRun] = useState(false);
   // Narrow screens: the palette drawer (closed by default; RoverWorkspace closes it after a drop or a tap on the canvas,
@@ -78,7 +79,7 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
 
   // A new mission: clear the run, Rover back to the start, the mission's coach line.
   useEffect(() => {
-    setRun(null); setLap(null); stageApi.current?.reset();
+    setRun(null); setLap(null); setSignal(0); stageApi.current?.reset();
     setLine({ text: mission.copy[locale].coach, mood: 'coach' });
   }, [mission, locale]);
 
@@ -87,7 +88,7 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const go = async () => {
     const ws = workspace.current; if (!ws || playing) return;
     const program = ws.save();
-    const result = runRover(program, mission.map, mission.maxBlocks);
+    const result = runRover(program, mission.map, mission.maxBlocks, { requireEvent: mission.requiresEvent, minEvents: mission.minEvents });
     const runs = attempts + 1; setAttempts(runs); setFlagRun(true);
     setRun(result); setPlaying(true); setLine(null); cue('tap');    await stageApi.current?.play(result);
     setPlaying(false);
@@ -108,7 +109,7 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       setLine({ text: missLine(locale, result), mood: 'look' });
     }
   };
-  const reset = () => { if (playing) return; setRun(null); setLap(null); stageApi.current?.reset(); setLine({ text: mission.copy[locale].coach, mood: 'coach' }); };
+  const reset = () => { if (playing) return; setRun(null); setLap(null); setSignal(0); stageApi.current?.reset(); setLine({ text: mission.copy[locale].coach, mood: 'coach' }); };
   const nextMission = () => { if (index < missions.length - 1 && openMission(draft, missions, index + 1)) setIndex(index + 1); };
   const passedHere = draft.passed.includes(mission.id);
 
@@ -129,6 +130,7 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     'mars.fix-bug': { key: 'fix', target: '.mars-run', done: !!run },
     'mars.repeat': { key: 'repeat', target: '.mars-code .blocklyFlyout', done: !!run?.steps.some(s => s.did === 'lap') },
     'mars.plan': { key: 'plan', target: '.mars-stage', done: !!run },
+    'mars.event': { key: 'event', target: '.mars-signal', done: !!run?.events },
   };
   const words = (key: IntroKey, part: 'title' | 'caption' | 'say') => ({ en: marsCopy.en.intro[key][part], th: marsCopy.th.intro[key][part] });
   const introFor = (id: string) => {
@@ -177,6 +179,9 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
           <p className="mars-plan-title">{t.planTitle}</p>
           <p className="mars-plan-steps">{t.planSteps(mission.route.length, planTurns(mission.route))}</p>
         </div>}
+        {mission.map.beacons?.length ? <button type="button" className="mars-signal" data-sent={signal || undefined} disabled={playing} onClick={() => { setSignal(n => n + 1); stageApi.current?.signal?.(); }}>
+          <Radio size={20} aria-hidden="true"/><span>{t.signal}</span>
+        </button> : null}
         <div className="mars-mission">
           {/* An <img>, not a CSS background: Lite drops every background image app-wide (lantern.css html[data-lite]). */}
           <span className="mars-cadet" aria-hidden="true"><img src={cadetArt} alt=""/></span>

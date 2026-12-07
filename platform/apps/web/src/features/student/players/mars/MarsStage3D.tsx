@@ -13,7 +13,7 @@ export interface StageProps {
   lap: { lap: number; of: number } | null;
   /** The mission's planned route (M1L3): the scene draws ghost markers on these tiles before the run. */
   route?: readonly Cell[];
-  api: MutableRefObject<{ play(run: RoverRun): Promise<void>; reset(): void } | null>;
+  api: MutableRefObject<{ play(run: RoverRun): Promise<void>; reset(): void; signal?(): void } | null>;
   onLap?: (info: { lap: number; of: number } | null) => void;
   onLost?: () => void;
 }
@@ -45,7 +45,7 @@ export default function MarsStage3D({ mission, run, locale, lap, route, api, onL
     } catch { onLost?.(); return; }
     view.current.setMap(mission.map);
     view.current.setPlan(route ?? []);
-    api.current = { play: async r => { await view.current?.play(r.steps, r.passed, info => onLapRef.current?.(info)); }, reset: () => view.current?.reset() };
+    api.current = { play: async r => { await view.current?.play(r.steps, r.passed, info => onLapRef.current?.(info)); }, reset: () => view.current?.reset(), signal: () => view.current?.signal() };
     return () => { api.current = null; view.current?.dispose(); view.current = null; };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one scene per mount
   }, []);

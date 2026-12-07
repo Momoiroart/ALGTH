@@ -8,7 +8,7 @@ import { runBlocks, type BlockProgram } from './run.ts';
 
 const Blockly = (BlocklyCore as unknown as { default?: typeof BlocklyCore }).default ?? BlocklyCore;
 
-export type RoverBlock = 'rover_flag' | 'rover_forward' | 'rover_left' | 'rover_right' | 'rover_drop' | 'rover_repeat';
+export type RoverBlock = 'rover_flag' | 'rover_forward' | 'rover_left' | 'rover_right' | 'rover_drop' | 'rover_repeat' | 'rover_touch';
 /** What a mission can open the workspace with: a plain block id, or a repeat block with a number and an inner stack. */
 export type RoverStarter = RoverBlock | { repeat: number; body: readonly RoverStarter[] };
 /** Saved-JSON form of a starter (Blockly's shape): one linked chain placed on the workspace. */
@@ -28,8 +28,8 @@ export function starterBlocks(starter: readonly RoverStarter[]): { blocks: { lan
 export const ROVER_COLOURS = { events: '#ffbf00', motion: '#4c97ff', action: '#c25b35' } as const;
 /** Block words per locale: the block definitions take them at define time (defineRoverBlocks). */
 export const ROVER_WORDS = {
-  en: { rover_flag: 'when %1 clicked', rover_forward: '%1 drive forward 1', rover_left: '%1 turn left', rover_right: '%1 turn right', rover_drop: '%1 drop battery', rover_repeat: '%1 repeat %2 times' },
-  th: { rover_flag: 'เมื่อคลิก %1', rover_forward: '%1 เดินหน้า 1 ช่อง', rover_left: '%1 เลี้ยวซ้าย', rover_right: '%1 เลี้ยวขวา', rover_drop: '%1 วางแบตเตอรี่', rover_repeat: '%1 ทำซ้ำ %2 ครั้ง' },
+  en: { rover_flag: 'when %1 clicked', rover_forward: '%1 drive forward 1', rover_left: '%1 turn left', rover_right: '%1 turn right', rover_drop: '%1 drop battery', rover_repeat: '%1 repeat %2 times', rover_touch: '%1 when Rover touches the beacon' },
+  th: { rover_flag: 'เมื่อคลิก %1', rover_forward: '%1 เดินหน้า 1 ช่อง', rover_left: '%1 เลี้ยวซ้าย', rover_right: '%1 เลี้ยวขวา', rover_drop: '%1 วางแบตเตอรี่', rover_repeat: '%1 ทำซ้ำ %2 ครั้ง', rover_touch: '%1 เมื่อ Rover แตะสัญญาณ' },
 } as const satisfies Record<'en' | 'th', Record<RoverBlock, string>>;
 
 const svg = (body: string) => 'data:image/svg+xml;utf8,' + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${body}</svg>`);const arrow = (d: string) => svg(`<path d="${d}" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`);
@@ -40,6 +40,7 @@ export const ROVER_ICONS: Record<RoverBlock, string> = {
   rover_right: arrow('M6 20v-7a5 5 0 0 1 5-5h8M15 4l4 4-4 4'),
   rover_drop: svg('<rect x="7" y="5" width="10" height="15" rx="2" fill="#c9e7f0" stroke="#fff" stroke-width="2"/><rect x="10" y="2.5" width="4" height="3" rx="1" fill="#fff"/><path d="M12 9l-2 4h4l-2 4" stroke="#2f6f84" stroke-width="1.8" fill="none" stroke-linejoin="round"/>'),
   rover_repeat: svg('<path d="M4 9a6 6 0 0 1 6-5h7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M14 1l3 3-3 3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><path d="M20 15a6 6 0 0 1-6 5H7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"/><path d="M10 17l-3 3 3 3" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'),
+  rover_touch: svg('<path d="M12 3v6" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M8 9a5 5 0 1 0 8 0" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M9 13a3.5 3.5 0 0 0 6 0" fill="none" stroke="#fff" stroke-width="2"/><path d="M12 9.5v3" stroke="#fff" stroke-width="2" stroke-linecap="round"/>'),
 };
 
 let defined: 'en' | 'th' | null = null;
@@ -56,14 +57,17 @@ export function defineRoverBlocks(locale: 'en' | 'th' = 'en') {
     // The repeat block (M1L2): "repeat N times do [stack]", the lesson's words around Blockly's own repeat idea.
     { type: 'rover_repeat', message0: words.rover_repeat, args0: [icon('rover_repeat'), { type: 'field_number', name: 'TIMES', value: 3, min: 1, max: 10, precision: 1 }],
       message1: '%1', args1: [{ type: 'input_statement', name: 'STACK' }], previousStatement: null, nextStatement: null, colour: ROVER_COLOURS.motion },
+    // The event hat (M1L4): "when Rover touches the beacon do [stack]", a second trigger beside the green flag.
+    { type: 'rover_touch', message0: words.rover_touch, args0: [icon('rover_touch', 24)], message1: '%1', args1: [{ type: 'input_statement', name: 'DO' }],
+      previousStatement: null, nextStatement: null, colour: ROVER_COLOURS.events, hat: 'cap' },
   ]);
   defined = locale;
 }
 defineRoverBlocks('en');
 
-const calls: Record<Exclude<RoverBlock, 'rover_flag' | 'rover_repeat'>, string> = { rover_forward: 'forward', rover_left: 'left', rover_right: 'right', rover_drop: 'drop' };
+const calls: Record<Exclude<RoverBlock, 'rover_flag' | 'rover_repeat' | 'rover_touch'>, string> = { rover_forward: 'forward', rover_left: 'left', rover_right: 'right', rover_drop: 'drop' };
 for (const [type, call] of Object.entries(calls)) javascriptGenerator.forBlock[type] = () => `window.rover.${call}();\n`;
-// The hat block starts its stack; the run keeps only flag stacks (flagStacks).
+// Both hats start a stack; the run keeps flag and touch stacks (flagStacks, which hoists the touch stacks first).
 javascriptGenerator.forBlock.rover_flag = () => '';
 // The repeat block flat-expands to its laps (M1L2, spec "run.ts unchanged, RoverRun shape kept"): the loop's body is
 // inlined N times (N clamped to the block's 1-10 range, so a bad number never breaks the run) and each lap first
@@ -76,15 +80,19 @@ javascriptGenerator.forBlock.rover_repeat = (block: BlocklyCore.Block, generator
   for (let lap = 1; lap <= laps; lap++) code += `window.rover.lap(${lap}, ${laps});\n${body}`;
   return code;
 };
+// The event hat (M1L4) registers what runs when the Rover touches a beacon; flagStacks puts these first so the
+// handlers exist before the flag stack drives the Rover.
+javascriptGenerator.forBlock.rover_touch = (block: BlocklyCore.Block, generator: typeof javascriptGenerator) =>
+  `window.rover.onTouch(function() {\n${generator.statementToCode(block, 'DO')}});\n`;
 
 export type Facing = 'n' | 'e' | 's' | 'w';
 /** A grid cell: x to the right, y away from the camera (north). */
 export type Cell = readonly [x: number, y: number];
-/** docks: where a battery may go (the build mission has two; any one passes). */
-export interface RoverMap { tiles: readonly Cell[]; start: Cell; facing: Facing; docks: readonly Cell[] }
-export type RoverStep = { at: Cell; facing: Facing; did: 'start' | 'forward' | 'left' | 'right' | 'drop' | 'bump' | 'lap'; lap?: number; laps?: number };
-export type RoverMiss = 'no-flag' | 'off-path' | 'not-at-dock' | 'no-drop' | 'dropped-early' | 'too-many' | 'error';
-export interface RoverRun { steps: RoverStep[]; end: Cell; facing: Facing; dropped: Cell | null; passed: boolean; miss: RoverMiss | null; blocks: number; error?: string }
+/** docks: where a battery may go (the build mission has two; any one passes). beacons: the event tiles (M1L4). */
+export interface RoverMap { tiles: readonly Cell[]; start: Cell; facing: Facing; docks: readonly Cell[]; beacons?: readonly Cell[] }
+export type RoverStep = { at: Cell; facing: Facing; did: 'start' | 'forward' | 'left' | 'right' | 'drop' | 'bump' | 'lap' | 'touch'; lap?: number; laps?: number; touched?: number };
+export type RoverMiss = 'no-flag' | 'off-path' | 'not-at-dock' | 'no-drop' | 'dropped-early' | 'too-many' | 'no-event' | 'error';
+export interface RoverRun { steps: RoverStep[]; end: Cell; facing: Facing; dropped: Cell | null; passed: boolean; miss: RoverMiss | null; blocks: number; events: number; error?: string }
 
 const AHEAD: Record<Facing, Cell> = { n: [0, 1], e: [1, 0], s: [0, -1], w: [-1, 0] };
 const LEFT: Record<Facing, Facing> = { n: 'w', w: 's', s: 'e', e: 'n' };
@@ -114,46 +122,67 @@ export function planTurns(route: readonly Cell[]): number {
 }
 
 type SavedBlock = { type: string; next?: { block?: SavedBlock }; [key: string]: unknown };
-/** The program with only the stacks that start with the green flag (a loose block never runs), and how many blocks those use. */
+/** The program with only the stacks that start with a hat (green flag or touch event), and how many blocks those use.
+ * Touch stacks are hoisted first so their handlers are registered before the flag stack drives the Rover. */
 export function flagStacks(program: BlockProgram): { program: BlockProgram; blocks: number; flags: number } {
   const all = ((program as { blocks?: { blocks?: SavedBlock[] } }).blocks?.blocks ?? []);
-  const kept = all.filter(block => block?.type === 'rover_flag');
+  const hats = all.filter(block => block?.type === 'rover_flag' || block?.type === 'rover_touch');
+  const kept = [...hats.filter(block => block.type === 'rover_touch'), ...hats.filter(block => block.type === 'rover_flag')];
   let blocks = 0;
   for (const top of kept) for (let b: SavedBlock | undefined = top; b; b = b.next?.block) blocks++;
-  return { program: { ...(program as object), blocks: { languageVersion: 0, blocks: kept } } as BlockProgram, blocks, flags: kept.length };
+  return { program: { ...(program as object), blocks: { languageVersion: 0, blocks: kept } } as BlockProgram, blocks, flags: kept.filter(b => b.type === 'rover_flag').length };
 }
 
-/** Runs a Rover program on a map. Passed: it ends on a dock and drops the battery there, within `maxBlocks`. */export function runRover(program: BlockProgram, map: RoverMap, maxBlocks = Infinity): RoverRun {
+/** Runs a Rover program on a map. Passed: it ends on a dock and drops the battery there, within `maxBlocks`.
+ * M1L4 adds the events rule: `opts.requireEvent` needs at least one touch event to have fired (`opts.minEvents`). */
+export function runRover(program: BlockProgram, map: RoverMap, maxBlocks = Infinity, opts: { requireEvent?: boolean; minEvents?: number } = {}): RoverRun {
   const { program: flagged, blocks, flags } = flagStacks(program);
-  let at: Cell = map.start, facing = map.facing, dropped: Cell | null = null, bumped = false, early = false;
+  let at: Cell = map.start, facing = map.facing, dropped: Cell | null = null, bumped = false, early = false, events = 0;
   const steps: RoverStep[] = [{ at, facing, did: 'start' }];
+  const beacons = map.beacons ?? [];
   const onDock = (cell: Cell) => map.docks.some(dock => same(dock, cell));
   const onPath = (cell: Cell) => map.tiles.some(tile => same(tile, cell)) || onDock(cell);
+  const onBeacon = (cell: Cell) => beacons.some(beacon => same(beacon, cell));
+  const handlers: (() => void)[] = [];
+  let armed = false; // the dry pass collects event handlers; the armed pass moves the Rover
+  let inEvent = false; // an event stack that moves onto another beacon does not re-enter forever
+  const fire = (cell: Cell) => {
+    if (inEvent || !handlers.length) return;
+    inEvent = true;
+    try { for (const run of handlers) { events++; steps.push({ at: cell, facing, did: 'touch', touched: events }); run(); } } finally { inEvent = false; }
+  };
   const rover = {
     forward: () => {
-      if (bumped || dropped) return;
+      if (!armed || bumped || dropped) return;
       const next: Cell = [at[0] + AHEAD[facing][0], at[1] + AHEAD[facing][1]];
       if (!onPath(next)) { bumped = true; steps.push({ at, facing, did: 'bump' }); return; }
       at = next; steps.push({ at, facing, did: 'forward' });
+      if (onBeacon(at)) fire(at);
     },
-    left: () => { if (bumped || dropped) return; facing = LEFT[facing]; steps.push({ at, facing, did: 'left' }); },
-    right: () => { if (bumped || dropped) return; facing = RIGHT[facing]; steps.push({ at, facing, did: 'right' }); },
+    left: () => { if (!armed || bumped || dropped) return; facing = LEFT[facing]; steps.push({ at, facing, did: 'left' }); },
+    right: () => { if (!armed || bumped || dropped) return; facing = RIGHT[facing]; steps.push({ at, facing, did: 'right' }); },
     drop: () => {
-      if (bumped || dropped) return;
+      if (!armed || bumped || dropped) return;
       if (!onDock(at)) early = true;
       dropped = at; steps.push({ at, facing, did: 'drop' });
     },
     lap: (lap: number, laps: number) => {
-      if (bumped || dropped) return;
+      if (!armed || bumped || dropped) return;
       steps.push({ at, facing, did: 'lap', lap, laps });
     },
+    onTouch: (run: () => void) => { if (!armed) handlers.push(run); },
   };
-  const base = { steps, end: at, facing, dropped, blocks };
+  const base = { steps, end: at, facing, dropped, blocks, events: 0 };
   if (!flags) return { ...base, passed: false, miss: 'no-flag' };
+  // Pass 1 (unarmed) registers the event handlers; pass 2 (armed) runs the program. Blockly emits top blocks in
+  // workspace order, so the touch stack may run after the flag stack: this makes the events independent of that order.
+  runBlocks(flagged, [], { rover });
+  armed = true;
   const run = runBlocks(flagged, [], { rover });
-  const result = { ...base, end: at, facing, dropped: dropped as Cell | null };
+  const result = { ...base, end: at, facing, dropped: dropped as Cell | null, events };
   if (run.error) return { ...result, passed: false, miss: 'error', error: run.error };
+  const needEvents = opts.minEvents ?? (opts.requireEvent ? 1 : 0);
   const miss: RoverMiss | null = bumped ? 'off-path' : early ? 'dropped-early' : !onDock(at) ? 'not-at-dock'
-    : !dropped ? 'no-drop' : blocks > maxBlocks ? 'too-many' : null;
+    : !dropped ? 'no-drop' : blocks > maxBlocks ? 'too-many' : events < needEvents ? 'no-event' : null;
   return { ...result, passed: miss === null, miss };
 }

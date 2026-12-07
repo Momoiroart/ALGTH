@@ -12,6 +12,9 @@ export interface MarsM1L3Mission {
   map: RoverMap;
   /** The intended route the stage shows before the run (tiles in order); the build finale has none. */
   route?: readonly Cell[];
+  /** Unused in M1L3 (events are M1L4); present so a lesson's missions share one shape. */
+  requiresEvent?: true;
+  minEvents?: number;
   palette: readonly RoverBlock[];
   maxBlocks: number;
   starter: readonly RoverStarter[];

@@ -45,8 +45,8 @@ describe('Mars M1L2 migration contract', () => {
   it('the pgTAP test and the CP2 test both name the M1L2 mission checks', () => {
     expect(pgtap).toContain(JSON.stringify(marsCheckIds('mars-m1l2')));
     expect(cp2Pgtap).toContain(JSON.stringify(marsCheckIds('mars-m1l2')));
-    // The CP2 test's "no other open lesson" list grows with each later lesson (CP3 added m1l2, CP4 m1l3).
-    expect(cp2Pgtap).toMatch(/slug not in \('mars-m1l1','mars-m1l2'(?:,'mars-m1l3')?\)/);
+    // The CP2 test's "no other open lesson" list grows with each later lesson (CP3 m1l2, CP4 m1l3, CP5 m1l4).
+    expect(cp2Pgtap).toMatch(/slug not in \('mars-m1l1','mars-m1l2'(?:,'mars-m1l3')?(?:,'mars-m1l4')?\)/);
     expect(marsLessons['mars-m1l2'].missions).toHaveLength(m1l2Missions.length);
   });
 });

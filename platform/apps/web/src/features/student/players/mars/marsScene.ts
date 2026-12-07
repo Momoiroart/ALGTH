@@ -25,6 +25,8 @@ export interface MarsSceneView {
   reset(): void;
   /** The planned route's ghost markers (M1L3 planning); an empty list clears them. */
   setPlan(route: readonly Cell[]): void;
+  /** Pulse the beacons (M1L4 events): the click-target's feedback on the stage. */
+  signal(): void;
   /** Where a world point is on the canvas (px), for the HTML tags; null when behind the camera. */
   project(what: 'rover' | 'dock' | 'corner'): { x: number; y: number } | null;
   /** Export-only: hide moving pieces and project each tile into the still. */
@@ -108,6 +110,11 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
 
   // Keep the animated transform when async assets replace the Rover's visuals.
   const rover = new THREE.Group(); scene.add(rover);
+  // The beacons (M1L4): a small amber post on each event tile; the click-target's signal pulses them.
+  const beacons = new THREE.Group(); beacons.name = 'Beacons'; scene.add(beacons);
+  const beaconGeo = track(new THREE.ConeGeometry(.14, .42, 12));
+  const beaconMat = track(new THREE.MeshStandardMaterial({ color: '#ffbf00', emissive: '#ff9d2e', emissiveIntensity: .95, roughness: .5 }));
+  function signal() { void animate(.8, k => { beacons.scale.setScalar(1 + Math.sin(Math.PI * k) * .45); }); }
   // The planned route's ghost markers (M1L3): thin rings on the plan tiles, drawn before the run.
   const planMarkers = new THREE.Group(); planMarkers.name = 'PlanMarkers'; scene.add(planMarkers);
   function setPlan(route: readonly Cell[]) {
@@ -159,6 +166,12 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
       const slotMaterial = boardOwn(new THREE.MeshStandardMaterial({ color: '#35202a', emissive: '#000000', emissiveIntensity: 1.5 }));
       const slot = new THREE.Mesh(boardOwn(new THREE.BoxGeometry(.16, .24, .05)), slotMaterial); slot.position.set(0, .46, -.17);
       group.add(pad, ring, post, slot); addDock(group, ring, slotMaterial, cell);
+    }
+    // Beacons (M1L4): a small post on each event tile, and the plan/beacon groups are scaled back.
+    beacons.clear(); beacons.scale.setScalar(1);
+    for (const cell of next.beacons ?? []) {
+      const marker = new THREE.Mesh(beaconGeo, beaconMat); marker.name = 'BeaconMarker';
+      marker.position.copy(at(cell)).setY(.36); marker.castShadow = true; beacons.add(marker);
     }
     // Rocks around the play area, kept off every tile and dock.
     rocks.clear();
@@ -319,7 +332,7 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
   })();
 
   return {
-    setMap, play, reset, project, resize, setPlan,
+    setMap, play, reset, project, resize, setPlan, signal,
     stillPoints() {
       if (!map || !dome) return [];
       rover.visible = false; battery.visible = false;

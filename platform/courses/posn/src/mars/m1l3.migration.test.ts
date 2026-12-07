@@ -38,10 +38,11 @@ describe('Mars M1L3 migration contract', () => {
     expect(migration).toContain('f3000000-0000-4000-8000-000000000003');
   });
 
-  it('the pgTAP tests name the M1L3 mission checks and the lesson count is now three', () => {
+  it('the pgTAP tests name the M1L3 mission checks and the lesson count is now four', () => {
     expect(pgtap).toContain(JSON.stringify(marsCheckIds('mars-m1l3')));
     expect(cp2Pgtap).toContain(JSON.stringify(marsCheckIds('mars-m1l3')));
-    expect(cp2Pgtap).toContain("slug not in ('mars-m1l1','mars-m1l2','mars-m1l3')");
+    // The CP2 test's "no other open lesson" list grows with each later lesson (CP3 m1l2, CP4 m1l3, CP5 m1l4).
+    expect(cp2Pgtap).toMatch(/slug not in \('mars-m1l1','mars-m1l2'(?:,'mars-m1l3')?(?:,'mars-m1l4')?\)/);
     expect(marsLessons['mars-m1l3'].missions).toHaveLength(m1l3Missions.length);
   });
 });

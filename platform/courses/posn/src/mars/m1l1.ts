@@ -4,14 +4,18 @@
 import type { Cell, RoverBlock, RoverMap, RoverStarter } from '../blocks/rover.ts';
 import { m1l2Missions, type MarsM1L2Slug } from './m1l2.ts';
 import { m1l3Missions, type MarsM1L3Slug } from './m1l3.ts';
+import { m1l4Missions, type MarsM1L4Slug } from './m1l4.ts';
 
 export const MARS_M1_VERSION = 'mars-m1-2026-12-v2';
-export type MarsSlug = 'mars-m1l1' | MarsM1L2Slug | MarsM1L3Slug;
+export type MarsSlug = 'mars-m1l1' | MarsM1L2Slug | MarsM1L3Slug | MarsM1L4Slug;
 export interface MarsMission {
   id: string;
   map: RoverMap;
   /** The intended route the stage shows before the run (M1L3 planning); the open build finale has none. */
   route?: readonly Cell[];
+  /** Events (M1L4): this mission passes only when the touch event fired at least `minEvents` times. */
+  requiresEvent?: true;
+  minEvents?: number;
   palette: readonly RoverBlock[];
   maxBlocks: number;
   /** The program the mission opens with (blocks under the flag); the fix-it missions start with a wrong one. */
@@ -84,6 +88,11 @@ export const marsLessons = {
     slug: 'mars-m1l3' as const, missions: m1l3Missions,
     title: { en: 'Initial arrangement and planning: Plan the Route', th: 'การจัดวางและวางแผนเริ่มต้น: วางแผนเส้นทาง' },
     short: { en: 'Plan the Route', th: 'วางแผนเส้นทาง' },
+  },
+  'mars-m1l4': {
+    slug: 'mars-m1l4' as const, missions: m1l4Missions,
+    title: { en: 'Events: Wake the Base', th: 'เหตุการณ์: ปลุกฐานให้ทำงาน' },
+    short: { en: 'Events', th: 'เหตุการณ์' },
   },
 };
 export const isMarsSlug = (slug: string): slug is MarsSlug => Object.hasOwn(marsLessons, slug);

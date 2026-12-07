@@ -74,6 +74,12 @@
 .mars-plan-title { margin: 0; text-transform: uppercase; letter-spacing: .04em; font-size: 11px; opacity: .8; }
 .mars-plan-steps { margin: 0; }
 .mars-plan-dot { opacity: .9; }
+/* The events button (M1L4): a click-target on the stage that pulses the beacons; data-sent marks a press. */
+.mars-signal { position: absolute; left: 12px; bottom: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 0; border-radius: 999px; background: #ffbf00; color: #35202a; font: 800 13px/1.2 var(--font-display); cursor: pointer; box-shadow: 0 2px 6px rgba(53, 32, 42, .28); }
+.mars-signal:disabled { opacity: .55; cursor: default; }
+.mars-signal[data-sent] { background: #9fe3f7; }
+.mars-signal svg { flex-shrink: 0; }
+.mars-beacon { pointer-events: none; }
 .mars-mission { position: absolute; left: 16px; top: 16px; display: flex; gap: 12px; align-items: center; max-width: min(540px, calc(100% - 32px)); padding: 10px 16px 10px 10px; border-radius: 18px; background: color-mix(in srgb, var(--mars-surface) 94%, transparent); box-shadow: 0 6px 18px -10px rgb(60 20 10 / .5); }
 /* The face is an <img> so Lite (html[data-lite] drops background images) still shows Cadet Mina. */
 .mars-cadet { flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background-color: #f6e3c8; }

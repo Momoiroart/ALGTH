@@ -14,7 +14,7 @@ export const marsCopy = {
     at: (n: number, of: number) => `Rover at tile ${n} of ${of}`, atDock: 'Rover at the dock',
     lap: (k: number, of: number) => `lap ${k} of ${of}`,
     planTitle: 'Your plan', planSteps: (tiles: number, turns: number) => `${tiles} tiles · ${turns} turns`,
-    intro: {
+    signal: 'Test the beacon',    intro: {
       drag: { title: 'Drag a block', caption: 'Cadet Mina: blocks are the Rover\'s orders. Drag one into the program.', say: 'Drag "drive forward 1" under "when clicked".' },
       flag: { title: 'The green flag', caption: 'Press Run and the program starts at the green flag, top to bottom.', say: 'Press Run program to send the Rover.' },
       drop: { title: 'Drop the battery', caption: 'At the dock, "drop battery" powers the base.', say: 'End your program with "drop battery".' },
@@ -22,6 +22,7 @@ export const marsCopy = {
       fix: { title: 'Fix a bug', caption: 'Programs can be wrong. Run, watch where it stops, change one block.', say: 'Run the program first and see where the Rover stops.' },
       repeat: { title: 'Repeat it', caption: 'Instead of the same block again and again, "repeat N times" runs what is inside it N times.', say: 'Drag "repeat 5 times" and drop "drive forward 1" inside it.' },
       plan: { title: 'Plan first', caption: 'The ghost route shows the way before you run. Count the tiles and the turns, then write the blocks.', say: 'Trace the planned route on the stage, then build the program to match it.' },
+      event: { title: 'Events', caption: 'An event is a second trigger beside the flag: "when Rover touches the beacon" runs its blocks at that moment.', say: 'Add the touch hat and put the drop battery block under it, not under the flag.' },
     },
   },
   th: {
@@ -36,6 +37,7 @@ export const marsCopy = {
     at: (n: number, of: number) => `Rover อยู่ที่ช่อง ${n} จาก ${of}`, atDock: 'Rover อยู่ที่แท่นชาร์จ',
     lap: (k: number, of: number) => `รอบ ${k}/${of}`,
     planTitle: 'แผนของเธอ', planSteps: (tiles: number, turns: number) => `${tiles} ช่อง · ${turns} จุดเลี้ยว`,
+    signal: 'กดสัญญาณ',
     intro: {
       drag: { title: 'ลากบล็อก', caption: 'นักบินมีนา: บล็อกคือคำสั่งของ Rover ลากมาต่อเป็นโปรแกรม', say: 'ลาก “เดินหน้า 1 ช่อง” มาต่อใต้ “เมื่อคลิก”' },
       flag: { title: 'ธงเขียว', caption: 'กดเริ่ม แล้วโปรแกรมจะทำงานจากธงเขียว เรียงจากบนลงล่าง', say: 'กด เริ่มโปรแกรม เพื่อส่ง Rover ออกไป' },
@@ -44,6 +46,7 @@ export const marsCopy = {
       fix: { title: 'แก้บั๊ก', caption: 'โปรแกรมผิดได้ กดเริ่ม ดูว่าหยุดตรงไหน แล้วแก้ทีละบล็อก', say: 'กดเริ่มก่อน แล้วดูว่า Rover หยุดตรงไหน' },
       repeat: { title: 'ทำซ้ำ', caption: 'แทนที่จะวางบล็อกเดิมซ้ำ ๆ “ทำซ้ำ N ครั้ง” จะรันสิ่งที่อยู่ข้างในให้ครบ N รอบ', say: 'ลาก “ทำซ้ำ 5 ครั้ง” แล้ววาง “เดินหน้า 1 ช่อง” ไว้ข้างใน' },
       plan: { title: 'วางแผนก่อน', caption: 'เส้นทางรางจะบอกทางก่อนกดเริ่ม ลองนับช่องและจุดเลี้ยว แล้วค่อยเขียนบล็อก', say: 'ลากนิ้วตามเส้นทางรางบนฉาก แล้วต่อบล็อกให้ตรงกับแผน' },
+      event: { title: 'เหตุการณ์', caption: 'เหตุการณ์คือตัวกระตุ้นอีกตัวที่วางข้างธงเขียว “เมื่อ Rover แตะสัญญาณ” จะรันบล็อกของมันตอนนั้น', say: 'ลากหมวกเหตุการณ์มาใส่ แล้วย้ายบล็อกวางแบตเตอรี่ไปไว้ใต้มัน ไม่ใช่ใต้ธง' },
     },
   },
 };
@@ -58,6 +61,7 @@ export function missLine(locale: 'en' | 'th', run: RoverRun): string {
     case 'not-at-dock': return th ? 'Rover ยังไม่ถึงแท่นชาร์จ ต้องเดินอีกกี่ช่อง?' : 'The Rover has not reached the dock yet. How many more tiles?';
     case 'no-drop': return th ? 'ถึงแท่นแล้ว แต่ยังไม่ได้วางแบตเตอรี่' : 'You reached the dock, but the battery is still on the Rover.';
     case 'too-many': return th ? 'ถึงแล้ว แต่ใช้บล็อกเกินกำหนด ลองหาทางที่สั้นกว่านี้' : 'It works, but uses too many blocks. Try a shorter program.';
+    case 'no-event': return th ? 'Rover ถึงแท่นแล้ว แต่ยังไม่มีเหตุการณ์ทำงาน ลองเพิ่มหมวก “เมื่อ Rover แตะสัญญาณ” แล้วย้ายการวางแบตเตอรี่ไปไว้ใต้มัน' : 'The Rover reached the dock, but no event fired. Add a "when Rover touches the beacon" hat.';
     default: return th ? 'โปรแกรมทำงานไม่สำเร็จ ลองใหม่อีกครั้ง' : 'The program could not run. Try again.';
   }
 }

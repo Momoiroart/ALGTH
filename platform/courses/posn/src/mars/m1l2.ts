@@ -9,8 +9,10 @@ export type MarsM1L2MissionId = 'repeat-straight' | 'repeat-turn' | 'repeat-coun
 export interface MarsM1L2Mission {
   id: MarsM1L2MissionId;
   map: RoverMap;
-  /** Unused in M1L2 (planning is M1L3); present so a lesson's missions share one shape. */
+  /** Unused in M1L2 (planning is M1L3, events are M1L4); present so a lesson's missions share one shape. */
   route?: readonly Cell[];
+  requiresEvent?: true;
+  minEvents?: number;
   palette: readonly RoverBlock[];
   maxBlocks: number;
   starter: readonly RoverStarter[];
