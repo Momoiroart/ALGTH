@@ -104,7 +104,8 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
   const dockLight = new THREE.PointLight(0x9fe3f7, 0, 4, 2); scene.add(dockLight);
   const domeGlow = new THREE.PointLight(0xffb36a, 0, 6, 2); scene.add(domeGlow);
 
-  let rover: THREE.Object3D = new THREE.Group(); scene.add(rover);
+  // Keep the animated transform when async assets replace the Rover's visuals.
+  const rover = new THREE.Group(); scene.add(rover);
   let dome: THREE.Object3D | null = null;
   let map: RoverMap | null = null;
   let disposed = false;
@@ -289,16 +290,18 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
     }
     try {
       const [roverModel, domeModel] = await Promise.all([load(MODEL('mars-rover')), load(MODEL('mars-dome'))]);
-      scene.remove(rover); rover = fit(roverModel, 1.3); scene.add(rover);
+      if (disposed) return;
+      rover.add(fit(roverModel, 1.3));
       // Rover A (Art QA 7 Dec, Tripo 3c277430): separate parts, height 1, front along +Z. The Lobby rover stays the stand-in.
       void load(`${import.meta.env.BASE_URL}mars-m1/mars-rover-a.gltf`).then(model => {
-        if (disposed) return; scene.remove(rover); rover = fit(model, 1.6); scene.add(rover); if (map) reset(); request();
+        if (disposed) return;
+        rover.clear().add(fit(model, 1.6)); request();
       }).catch(() => { /* keep the Lobby rover */ });
       dome = fit(domeModel, 3.4); dome.rotation.y = -.5; scene.add(dome);
       const laid = map as RoverMap | null;
       if (laid) { const far = laid.docks[0]!; dome.position.copy(at([far[0] + 2.6, far[1] + 1.6])); }
       domeGlow.position.copy(dome.position).add(new THREE.Vector3(-.7, 1.2, 1.2));
-      reset(); resize(); loop.probe(); opts.onReady();
+      resize(); loop.probe(); opts.onReady();
     } catch { if (!abort.signal.aborted) opts.onLost(); }
   })();
 

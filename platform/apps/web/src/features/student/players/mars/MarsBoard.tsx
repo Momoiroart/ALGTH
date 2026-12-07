@@ -1,6 +1,5 @@
 // The same Mars scene, rendered ahead of time for Lite, reduced motion and devices without WebGL.
 // Tile anchors exported with the still keep the Rover and its run result on the correct tile.
-import { useEffect, type MutableRefObject } from 'react';
 import type { Cell, RoverRun } from '@algorithmics/posn/rover';
 import type { MarsMission } from '@algorithmics/posn/mars';
 import { marsCopy } from './copy';
@@ -12,12 +11,10 @@ const missionIds = ['straight', 'turn', 'zigzag', 'fix', 'build'];
 
 /** rover-still.webp is drawn from above with the Rover's front pointing down the picture (south). */
 const ROT = { s: 0, e: -90, n: 180, w: 90 } as const;
-export function MarsBoard({ mission, run, locale, api }: {
+export function MarsBoard({ mission, run, locale }: {
   mission: MarsMission; run: RoverRun | null; locale: 'en' | 'th';
-  api: MutableRefObject<{ play(run: RoverRun): Promise<void>; reset(): void } | null>;
 }) {
   const t = marsCopy[locale];
-  useEffect(() => { api.current = { play: async () => {}, reset: () => {} }; return () => { api.current = null; }; }, [api]);
   const map = mission.map, cells: Cell[] = [...map.tiles, ...map.docks];
   const xs = cells.map(c => c[0]), ys = cells.map(c => c[1]);
   const [x0, x1, y0, y1] = [Math.min(...xs) - 1, Math.max(...xs) + 1, Math.min(...ys) - 1, Math.max(...ys) + 1];

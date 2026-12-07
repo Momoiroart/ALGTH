@@ -1,8 +1,29 @@
 // @vitest-environment jsdom
-import { act, createElement } from 'react';
+import { act, createElement, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 import { m1l1Missions } from '@algorithmics/posn/mars';
+import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3, type Scene } from 'three';
+import { TILE } from './marsScene';
+
+const stage = vi.hoisted(() => ({ scene: undefined as Scene | undefined, assets: new Map<number, Group>() }));
+vi.mock('three', async importOriginal => ({
+  ...await importOriginal<typeof import('three')>(),
+  WebGLRenderer: class {
+    shadowMap = {};
+    setPixelRatio() {}
+    dispose() {}
+    render(scene: Scene) { stage.scene = scene; }
+  },
+}));
+vi.mock('three/addons/loaders/GLTFLoader.js', () => ({ GLTFLoader: class {
+  setMeshoptDecoder() { return this; }
+  async parseAsync(bytes: ArrayBuffer) { return { scene: stage.assets.get(new Uint8Array(bytes)[0]!)! }; }
+} }));
+vi.mock('@algorithmics/stage3d', () => ({ createRenderLoop: ({ draw }: { draw: () => void }) => ({
+  wake: draw, idle() {}, probe() {}, dispose() {},
+  animate(tick: (dt: number) => boolean) { tick(1); },
+}) }));
 import { lessonEvidence, openMission, readDraft } from './MarsPlayer';
 
 beforeEach(() => { vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true); document.documentElement.dataset.motion = 'calm'; });
@@ -40,6 +61,73 @@ it('renders the game page: program, stage (2D when calm), mission card and Run',
     expect(host.querySelectorAll('.mars-steps li')).toHaveLength(5);
     expect(host.querySelector('.mars-steps li:nth-child(2) button')?.hasAttribute('disabled')).toBe(true);
   } finally { await act(async () => root.unmount()); host.remove(); }
+});
+
+it('plays and resets the real 3D scene after the still fallback, even with asynchronously loaded models', async () => {
+  delete document.documentElement.dataset.motion;
+  const mesh = (name: string) => {
+    const part = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial()); part.name = name; return part;
+  };
+  const top = new Group(); top.name = 'TileTop'; top.add(mesh('Top'), mesh('Side'), mesh('Trim'));
+  stage.assets.set(1, new Group().add(top, mesh('EdgeLight')));
+  stage.assets.set(2, new Group().add(mesh('DockBody'), mesh('BatterySlot'), mesh('RingLight')));
+  stage.assets.set(3, new Group().add(mesh('StandInRover')));
+  stage.assets.set(4, new Group().add(mesh('TestDome')));
+  stage.assets.set(5, new Group().add(mesh('ArtRover')));
+  const ids: Record<string, number> = { 'mars-tile.glb': 1, 'mars-dock-v1.gltf': 2, 'mars-rover.glb': 3, 'mars-dome.glb': 4, 'mars-rover-a.gltf': 5 };
+  const pending = new Map<number, (response: Response) => void>();
+  vi.stubGlobal('fetch', vi.fn((url: string) => new Promise<Response>(resolve => pending.set(ids[url.split('/').at(-1)!]!, resolve))));
+  const finish = (id: number) => pending.get(id)!(new Response(Uint8Array.of(id)));
+  type Block = { type: string; next?: { block: Block } };
+  const stack = ['rover_flag', ...Array<string>(4).fill('rover_forward'), 'rover_drop'].reduceRight<Block | undefined>(
+    (block, type) => ({ type, ...(block ? { next: { block } } : {}) }), undefined);
+  const initialCode = JSON.stringify({ v: 2, at: 0, passed: [], programs: { straight: { blocks: { languageVersion: 0, blocks: [{ ...stack, x: 24, y: 24 }] } } } });
+  const { player } = await import('./MarsPlayer');
+  const host = document.createElement('div'); document.body.append(host);
+  const root = createRoot(host);
+  const base = document.createElement('base'); base.href = 'http://mars.test/'; document.head.append(base);
+  try {
+    await act(async () => root.render(createElement(StrictMode, null, createElement(player.Player, {
+      slug: 'mars-m1l1', locale: 'en', initialCode, onProgress: vi.fn(), onRun: vi.fn(), onComplete: vi.fn(),
+    } as never))));
+    await act(async () => { await import('./MarsStage3D'); });
+    expect(host.querySelector('.mars-3d')).not.toBeNull();
+    await act(async () => { finish(1); finish(2); finish(3); finish(4); });
+    expect(host.querySelector('.mars-3d')).not.toBeNull();
+    const scene = stage.scene!;
+    const tiles: Mesh<BoxGeometry, MeshStandardMaterial>[][] = [];
+    scene.traverse(node => {
+      if (node.name !== 'TileTop') return;
+      tiles.push([...node.children, node.parent!.getObjectByName('EdgeLight')] as typeof tiles[number]);
+    });
+    expect(tiles.map(parts => parts.length)).toEqual([4, 4, 4, 4]);
+    const materials = () => tiles.map(parts => parts.map(part => part.material));
+    const idle = materials();
+    const slot = scene.getObjectByName('BatterySlot') as Mesh<BoxGeometry, MeshStandardMaterial>;
+    const ring = scene.getObjectByName('RingLight') as typeof slot;
+    const ringIdle = ring.material, slotIdle = slot.material.emissive.getHexString();
+    const position = () => scene.getObjectByName('ArtRover') ?? scene.getObjectByName('StandInRover');
+    const roverX = () => position()!.getWorldPosition(new Vector3()).x;
+    expect(roverX()).toBe(0);
+    await act(async () => host.querySelector<HTMLButtonElement>('.mars-run')!.click());
+    expect(roverX()).toBe(4 * TILE);
+    expect(host.querySelector('.mars-line[data-mood="right"]')).not.toBeNull();
+    const lit = materials();
+    for (const parts of lit) expect(parts.map(mat => mat.emissive.getHexString())).toEqual(['ffcf9a', 'ffcf9a', 'ffcf9a', '9fe3f7']);
+    expect(ring.material).not.toBe(ringIdle);
+    expect(slot.material.emissive.getHexString()).toBe('9fe3f7');
+    await act(async () => { finish(5); });
+    expect(position()!.name).toBe('ArtRover');
+    expect(roverX()).toBe(4 * TILE);
+    expect(materials()).toEqual(lit);
+    expect(slot.material.emissive.getHexString()).toBe('9fe3f7');
+    await act(async () => host.querySelector<HTMLButtonElement>('.mars-btn.ghost')!.click());
+    expect(roverX()).toBe(0);
+    expect(materials().flat().every((mat, i) => mat === idle.flat()[i])).toBe(true);
+    expect(materials()[0]!.map(mat => mat.emissive.getHexString())).toEqual(['ffcf9a', 'ffcf9a', 'ffcf9a', '9fe3f7']);
+    expect(ring.material).toBe(ringIdle);
+    expect(slot.material.emissive.getHexString()).toBe(slotIdle);
+  } finally { await act(async () => root.unmount()); host.remove(); base.remove(); stage.assets.clear(); stage.scene = undefined; }
 });
 
 it('finds the lesson by slug with an empty draft as its starter', async () => {

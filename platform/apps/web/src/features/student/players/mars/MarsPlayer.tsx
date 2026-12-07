@@ -139,10 +139,10 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       </section>
       <section className="mars-stage" aria-label={t.stage} data-note={line || hintOpen ? true : undefined}>
         {stage3d === '3d'
-          ? <Suspense fallback={<MarsBoard mission={mission} run={run} locale={locale} api={stageApi}/>}>
+          ? <Suspense fallback={<MarsBoard mission={mission} run={run} locale={locale}/>}>
               <MarsStage3D mission={mission} run={run} locale={locale} api={stageApi} onLost={() => setStage3d('2d')}/>
             </Suspense>
-          : <MarsBoard mission={mission} run={run} locale={locale} api={stageApi}/>}
+          : <MarsBoard mission={mission} run={run} locale={locale}/>}
         <div className="mars-mission">
           <span className="mars-cadet" aria-hidden="true"/>
           <div><p className="mars-who">{t.cadet}</p><h2>{mission.copy[locale].title}</h2><p className="mars-goal">{mission.copy[locale].goal}</p></div>
