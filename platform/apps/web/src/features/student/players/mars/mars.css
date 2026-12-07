@@ -74,9 +74,10 @@
 .mars-plan-title { margin: 0; text-transform: uppercase; letter-spacing: .04em; font-size: 11px; opacity: .8; }
 .mars-plan-steps { margin: 0; }
 .mars-plan-dot { opacity: .9; }
-/* The events button (M1L4): a click-target on the stage that pulses the beacons; data-sent marks a press.
-   It sits above the "where" pill on the right, clear of the bottom-left message banner (.mars-line). */
-.mars-signal { position: absolute; right: 12px; bottom: 58px; z-index: 2; display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; border: 0; border-radius: 999px; background: #ffbf00; color: #35202a; font: 800 13px/1.2 var(--font-display); cursor: pointer; box-shadow: 0 2px 6px rgba(53, 32, 42, .28); }
+/* The events button (M1L4): a click-target that pulses the beacons. It sits in its own row under the stage so the
+   message banner, plan card and 3D play area never overlap it at any width. */
+.mars-signal-row { display: flex; justify-content: flex-end; margin-top: -4px; }
+.mars-signal { display: inline-flex; align-items: center; gap: 6px; min-height: 48px; padding: 0 16px; border: 0; border-radius: 999px; background: #ffbf00; color: #35202a; font: 800 13px/1.2 var(--font-display); cursor: pointer; box-shadow: 0 2px 6px rgba(53, 32, 42, .28); }
 .mars-signal:disabled { opacity: .55; cursor: default; }
 .mars-signal[data-sent] { background: #9fe3f7; }
 .mars-signal svg { flex-shrink: 0; }
@@ -125,7 +126,7 @@
   .mars-cadet { width: 38px; height: 38px; }
   .mars-mission h2 { font-size: 15px; } .mars-goal { display: none; }
   .mars-line { left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 7px 12px 7px 32px; font-size: 13px; line-height: 1.35; }
-  .mars-signal { right: 8px; bottom: 50px; padding: 6px 10px; font-size: 12px; }
+  .mars-signal { padding: 0 14px; font-size: 12px; }
   .mars-line::before { left: 12px; width: 10px; height: 10px; margin-top: -5px; }
   .mars-dock { gap: 6px; }
   .mars-btn { min-height: 48px; padding: 0 12px; gap: 6px; font-size: 15px; white-space: nowrap; }

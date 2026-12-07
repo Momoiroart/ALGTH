@@ -205,6 +205,9 @@ it('shows the click-target and grades an M1L4 events mission (calm 2D)', async (
     expect(signal, 'the beacon click-target is shown on an events mission').not.toBeNull();
     expect(signal!.textContent).toContain('กดสัญญาณ');
     expect(signal!.hasAttribute('data-sent')).toBe(false);
+    // The click-target lives in its own row under the stage, never over the banner or the 3D play area.
+    expect(host.querySelector('.mars-stage .mars-signal')).toBeNull();
+    expect(host.querySelector('.mars-signal-row .mars-signal')).toBe(signal);
     act(() => signal!.click());
     expect(host.querySelector('.mars-signal')?.hasAttribute('data-sent')).toBe(true);
     // The 2D board draws a beacon for each event tile.

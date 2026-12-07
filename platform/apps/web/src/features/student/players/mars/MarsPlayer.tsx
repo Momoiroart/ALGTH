@@ -179,9 +179,6 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
           <p className="mars-plan-title">{t.planTitle}</p>
           <p className="mars-plan-steps">{t.planSteps(mission.route.length, planTurns(mission.route))}</p>
         </div>}
-        {mission.map.beacons?.length ? <button type="button" className="mars-signal" data-sent={signal || undefined} disabled={playing} onClick={() => { setSignal(n => n + 1); stageApi.current?.signal?.(); }}>
-          <Radio size={20} aria-hidden="true"/><span>{t.signal}</span>
-        </button> : null}
         <div className="mars-mission">
           {/* An <img>, not a CSS background: Lite drops every background image app-wide (lantern.css html[data-lite]). */}
           <span className="mars-cadet" aria-hidden="true"><img src={cadetArt} alt=""/></span>
@@ -191,6 +188,11 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
         {hintOpen && <p className="mars-hint" role="note">{mission.copy[locale].coach}</p>}
       </section>
     </div>
+    {mission.map.beacons?.length ? <div className="mars-signal-row">
+      <button type="button" className="mars-signal" data-sent={signal || undefined} disabled={playing} onClick={() => { setSignal(n => n + 1); stageApi.current?.signal?.(); }}>
+        <Radio size={20} aria-hidden="true"/><span>{t.signal}</span>
+      </button>
+    </div> : null}
     <footer className="mars-dock">
       {passedHere && index < missions.length - 1 && !playing && <button type="button" className="mars-btn mars-next" onClick={nextMission}>{t.next}</button>}
       {saving === 'done' && <p className="mars-saved" role="status">{t.lessonDone}</p>}
