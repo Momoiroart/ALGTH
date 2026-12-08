@@ -99,6 +99,36 @@
       "bytes": 73382,
       "sha256": "da1c3dbc264a63fae9d8e2c44515d509e7efe9e235bbb3352517dc5984009f5e",
       "qa": "visual: in-app 1440/1366/390 (evidence/r6b)"
+    },
+    {
+      "file": "hkico-d2-academy-v2.glb",
+      "what": "HKICO A v2 ถนนตะเกียง road gate D2 (Scholar Academy), primary pick",
+      "bytes": 686080,
+      "qa": "pass — Blender game-profile 7/7, 0 errors/0 warnings, 1K WebP, Y=0.0 (art-director-hkico-concepts/glb-qa/REVIEW.md)"
+    },
+    {
+      "file": "hkico-d3-port-gate-v1.glb",
+      "what": "road gate D3 (Port Gate), primary pick",
+      "bytes": 711208,
+      "qa": "pass — same game profile (glb-qa/REVIEW.md)"
+    },
+    {
+      "file": "hkico-d4-cliff-hall-v2.glb",
+      "what": "road gate D4 (Cliff Hall), primary pick",
+      "bytes": 766412,
+      "qa": "pass — same game profile (glb-qa/REVIEW.md)"
+    },
+    {
+      "file": "hkico-d6-qilin-v1.glb",
+      "what": "road gate D6 (Jade Qilin), primary pick",
+      "bytes": 392156,
+      "qa": "pass — same game profile (glb-qa/REVIEW.md)"
+    },
+    {
+      "file": "hkico-seal-*.svg",
+      "what": "D8 vector seals: pass (th/en/icon) for the whole-paper review screen, saved (th/en/icon) for saved answers",
+      "tool": "vector SVG from Art-Director (d8-seals/)",
+      "qa": "pass — Blender game-profile QA set, 6/6"
     }
   ]
 }

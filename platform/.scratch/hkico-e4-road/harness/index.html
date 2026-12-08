@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>HKICO E4 road stage harness</title>
+  <style>
+    html, body { margin: 0; height: 100%; background: #2b2440; color: #fff8ec; font: 14px/1.4 system-ui, sans-serif; }
+    #stage { position: fixed; inset: 0; }
+    /* Behaviour-only harness chrome; never part of the learner route. */
+    #status { position: fixed; left: 8px; bottom: 8px; z-index: 10; font: 12px/1.3 ui-monospace, monospace; opacity: .85; }
+    /* The harness gives the stage the whole viewport (the learner route composes its own panel); without this the
+       app's max-height panel letterboxes the scene and crops tall props at the bottom edge. */
+    #stage > div { height: 100% !important; }
+    #stage .scholars-road-stage { height: 100% !important; max-height: none !important; aspect-ratio: auto !important; }
+  </style>
+</head>
+<body>
+  <div id="stage"></div>
+  <div id="status">booting</div>
+  <script type="module" src="./main.ts"></script>
+</body>
+</html>

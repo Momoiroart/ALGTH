@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-labelledby="hkico-pass-icon-title">
+  <title id="hkico-pass-icon-title">HKICO Lantern Road Passed Seal Icon</title>
+  <defs>
+    <radialGradient id="hkico-pass-icon-glow" cx="50%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#F7C752" stop-opacity="0.56"/>
+      <stop offset="68%" stop-color="#F7C752" stop-opacity="0.16"/>
+      <stop offset="100%" stop-color="#FDF4E0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hkico-pass-icon-lantern" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FDE391"/>
+      <stop offset="58%" stop-color="#F6BE4F"/>
+      <stop offset="100%" stop-color="#E58B34"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer warm-sand rim for dark-card legibility -->
+  <path d="M52,6 L108,6 Q114,6 118,10 L150,42 Q154,46 154,52 L154,108 Q154,114 150,118 L118,150 Q114,154 108,154 L52,154 Q46,154 42,150 L10,118 Q6,114 6,108 L6,52 Q6,46 10,42 L42,10 Q46,6 52,6 Z" fill="#F4DDAD"/>
+
+  <!-- Carved vermilion outer seal body -->
+  <path d="M54,10 L106,10 Q111,10 115,14 L146,45 Q150,49 150,54 L150,106 Q150,111 146,115 L115,146 Q111,150 106,150 L54,150 Q49,150 45,146 L14,115 Q10,111 10,106 L10,54 Q10,49 14,45 L45,14 Q49,10 54,10 Z" fill="#B83224"/>
+
+  <!-- Inner warm parchment face -->
+  <path d="M57,17 L103,17 Q107,17 110,20 L140,50 Q143,53 143,57 L143,103 Q143,107 140,110 L110,140 Q107,143 103,143 L57,143 Q53,143 50,140 L20,110 Q17,107 17,103 L17,57 Q17,53 20,50 L50,20 Q53,17 57,17 Z" fill="#FDF4E0"/>
+
+  <!-- Inner carved hairline frame -->
+  <path d="M59,22 L101,22 Q104,22 106.5,24.5 L135.5,53.5 Q138,56 138,59 L138,101 Q138,104 135.5,106.5 L106.5,135.5 Q104,138 101,138 L59,138 Q56,138 53.5,135.5 L24.5,106.5 Q22,104 22,101 L22,59 Q22,56 24.5,53.5 L53.5,24.5 Q56,22 59,22 Z" fill="none" stroke="#C93B2B" stroke-width="1.6"/>
+
+  <!-- Jade corner beads -->
+  <circle cx="34" cy="34" r="3" fill="#2D8B80"/>
+  <circle cx="126" cy="34" r="3" fill="#2D8B80"/>
+  <circle cx="34" cy="126" r="3" fill="#2D8B80"/>
+  <circle cx="126" cy="126" r="3" fill="#2D8B80"/>
+
+  <!-- Glow aura -->
+  <circle cx="80" cy="79" r="44" fill="url(#hkico-pass-icon-glow)"/>
+
+  <!-- Radiating light rays -->
+  <g stroke="#D98A2B" stroke-width="2.6" stroke-linecap="round">
+    <line x1="33" y1="78" x2="42" y2="78"/>
+    <line x1="118" y1="78" x2="127" y2="78"/>
+    <line x1="38" y1="57" x2="46" y2="62"/>
+    <line x1="122" y1="57" x2="114" y2="62"/>
+    <line x1="38" y1="99" x2="46" y2="94"/>
+    <line x1="122" y1="99" x2="114" y2="94"/>
+  </g>
+
+  <!-- Large centered lit lantern emblem -->
+  <g>
+    <path d="M74,40 A6,6 0 1,1 86,40" fill="none" stroke="#9E2419" stroke-width="2.6" stroke-linecap="round"/>
+    <rect x="64" y="40" width="32" height="8" rx="3" fill="#2D8B80" stroke="#9E2419" stroke-width="2"/>
+    <rect x="50" y="48" width="60" height="56" rx="24" fill="url(#hkico-pass-icon-lantern)" stroke="#9E2419" stroke-width="2.8"/>
+    <path d="M65,49.5 Q58,76 65,102.5" fill="none" stroke="#B83224" stroke-width="1.5" stroke-opacity="0.45"/>
+    <path d="M95,49.5 Q102,76 95,102.5" fill="none" stroke="#B83224" stroke-width="1.5" stroke-opacity="0.45"/>
+    <rect x="66" y="104" width="28" height="7" rx="2.6" fill="#2D8B80" stroke="#9E2419" stroke-width="2"/>
+    <line x1="80" y1="111" x2="80" y2="125" stroke="#B83224" stroke-width="3" stroke-linecap="round"/>
+    <circle cx="80" cy="117" r="3" fill="#F4DDAD" stroke="#9E2419" stroke-width="1.6"/>
+    <!-- Bold checkmark inside lit lantern -->
+    <path d="M65,77.5 L75.5,88 L96,65" fill="none" stroke="#8C1E14" stroke-width="5.6" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

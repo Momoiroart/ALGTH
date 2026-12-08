@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160" role="img" aria-labelledby="hkico-pass-en-title">
+  <title id="hkico-pass-en-title">HKICO Lantern Road Passed Seal</title>
+  <defs>
+    <radialGradient id="hkico-pass-en-glow" cx="50%" cy="46%" r="52%">
+      <stop offset="0%" stop-color="#F7C752" stop-opacity="0.52"/>
+      <stop offset="68%" stop-color="#F7C752" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#FDF4E0" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="hkico-pass-en-lantern" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#FDE391"/>
+      <stop offset="58%" stop-color="#F6BE4F"/>
+      <stop offset="100%" stop-color="#E58B34"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Outer warm-sand rim for dark-card legibility -->
+  <path d="M52,6 L108,6 Q114,6 118,10 L150,42 Q154,46 154,52 L154,108 Q154,114 150,118 L118,150 Q114,154 108,154 L52,154 Q46,154 42,150 L10,118 Q6,114 6,108 L6,52 Q6,46 10,42 L42,10 Q46,6 52,6 Z" fill="#F4DDAD"/>
+
+  <!-- Carved vermilion outer seal body -->
+  <path d="M54,10 L106,10 Q111,10 115,14 L146,45 Q150,49 150,54 L150,106 Q150,111 146,115 L115,146 Q111,150 106,150 L54,150 Q49,150 45,146 L14,115 Q10,111 10,106 L10,54 Q10,49 14,45 L45,14 Q49,10 54,10 Z" fill="#B83224"/>
+
+  <!-- Inner warm parchment face -->
+  <path d="M57,17 L103,17 Q107,17 110,20 L140,50 Q143,53 143,57 L143,103 Q143,107 140,110 L110,140 Q107,143 103,143 L57,143 Q53,143 50,140 L20,110 Q17,107 17,103 L17,57 Q17,53 20,50 L50,20 Q53,17 57,17 Z" fill="#FDF4E0"/>
+
+  <!-- Inner carved hairline frame -->
+  <path d="M59,22 L101,22 Q104,22 106.5,24.5 L135.5,53.5 Q138,56 138,59 L138,101 Q138,104 135.5,106.5 L106.5,135.5 Q104,138 101,138 L59,138 Q56,138 53.5,135.5 L24.5,106.5 Q22,104 22,101 L22,59 Q22,56 24.5,53.5 L53.5,24.5 Q56,22 59,22 Z" fill="none" stroke="#C93B2B" stroke-width="1.6"/>
+
+  <!-- Jade corner beads echoing Lantern Isles tiled roofs -->
+  <circle cx="34" cy="34" r="2.7" fill="#2D8B80"/>
+  <circle cx="126" cy="34" r="2.7" fill="#2D8B80"/>
+  <circle cx="34" cy="126" r="2.7" fill="#2D8B80"/>
+  <circle cx="126" cy="126" r="2.7" fill="#2D8B80"/>
+
+  <!-- Lit lantern glow aura -->
+  <circle cx="80" cy="60" r="30" fill="url(#hkico-pass-en-glow)"/>
+
+  <!-- Radiating light rays -->
+  <g stroke="#D98A2B" stroke-width="2" stroke-linecap="round">
+    <line x1="45" y1="58" x2="51" y2="58"/>
+    <line x1="109" y1="58" x2="115" y2="58"/>
+    <line x1="49" y1="44" x2="54" y2="47"/>
+    <line x1="111" y1="44" x2="106" y2="47"/>
+    <line x1="49" y1="72" x2="54" y2="69"/>
+    <line x1="111" y1="72" x2="106" y2="69"/>
+  </g>
+
+  <!-- Lit Lantern emblem -->
+  <g>
+    <path d="M76,34 A4,4 0 1,1 84,34" fill="none" stroke="#9E2419" stroke-width="2" stroke-linecap="round"/>
+    <rect x="69" y="34" width="22" height="5.5" rx="2.2" fill="#2D8B80" stroke="#9E2419" stroke-width="1.5"/>
+    <rect x="60" y="39.5" width="40" height="36" rx="16" fill="url(#hkico-pass-en-lantern)" stroke="#9E2419" stroke-width="2.2"/>
+    <path d="M70,40.5 Q65.5,57.5 70,74.5" fill="none" stroke="#B83224" stroke-width="1.1" stroke-opacity="0.45"/>
+    <path d="M90,40.5 Q94.5,57.5 90,74.5" fill="none" stroke="#B83224" stroke-width="1.1" stroke-opacity="0.45"/>
+    <rect x="70.5" y="75.5" width="19" height="4.5" rx="2" fill="#2D8B80" stroke="#9E2419" stroke-width="1.4"/>
+    <line x1="80" y1="80" x2="80" y2="87" stroke="#B83224" stroke-width="2.2" stroke-linecap="round"/>
+    <circle cx="80" cy="83.5" r="2" fill="#F4DDAD" stroke="#9E2419" stroke-width="1.2"/>
+    <path d="M70.5,58.5 L77,65 L90.5,50.5" fill="none" stroke="#8C1E14" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+
+  <!-- Divider rule with jade diamond -->
+  <line x1="34" y1="94" x2="73" y2="94" stroke="#C93B2B" stroke-width="1.3" stroke-opacity="0.65"/>
+  <line x1="87" y1="94" x2="126" y2="94" stroke="#C93B2B" stroke-width="1.3" stroke-opacity="0.65"/>
+  <polygon points="80,90.5 83.5,94 80,97.5 76.5,94" fill="#2D8B80"/>
+
+  <!-- English PASS label -->
+  <text x="80" y="124" text-anchor="middle" fill="#9E2419" font-family="system-ui,-apple-system,'Segoe UI','Helvetica Neue',Arial,sans-serif" font-size="24" font-weight="800" letter-spacing="3">PASS</text>
+</svg>
