@@ -256,6 +256,15 @@ export function mapLink(classId = '', unit = '', course = '') {
   return text ? `/learn/courses?${text}` : '/learn/courses';
 }
 
+/** Retain the selected class even when it does not offer the current course. */
+export function withQuestClass(map: CourseMap, params: URLSearchParams, classId: string) {
+  const next = withClass(params, classId);
+  const { course, activeModule } = courseSelection(map, next);
+  if (!activeModule) next.delete('unit');
+  if (!course) next.delete('course');
+  return next;
+}
+
 /** Course → module → lessons, using only the chosen class's visible map rows. Legacy unit links infer their course;
  * an explicit course always wins, so a conflicting/invalid unit cannot expose another course's lessons. */
 export function courseSelection(map: CourseMap, params: URLSearchParams) {

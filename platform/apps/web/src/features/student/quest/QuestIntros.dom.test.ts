@@ -44,7 +44,7 @@ describe.each(['en', 'th'] as const)('Quest Picker first-time intros (%s)', loca
     expect(q('.intro-cutscene')?.dataset.feature).toBe('quest.talk');
     skipCutscene();
     expect(q('.intro-coach')?.textContent).toContain(t.introTalkTry(locale === 'th' ? 'คิต' : 'Kit'));
-    act(() => q<HTMLButtonElement>('.quest-talk')!.click());
+    act(() => q<HTMLButtonElement>('.quest-banner-hit')!.click());
     expect(intros.seen('guest', 'quest.talk')).toBe(true);
     // 3. The course cards (two courses here).
     expect(q('.intro-cutscene')?.dataset.feature).toBe('quest.course-switcher');

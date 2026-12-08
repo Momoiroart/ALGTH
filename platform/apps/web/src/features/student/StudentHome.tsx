@@ -18,7 +18,7 @@ import { TrapDeck } from './TrapDeck';
 import { trapDeck } from './trapDeckModel';
 import { WorldPlaces } from './WorldPlaces';
 import { countLessons, learnsElsewhere, mapLink, nextLesson, useCourseMap, withClass } from './courseMap';
-import { courseSelection } from './courseMapModel';
+import { courseSelection, withQuestClass } from './courseMapModel';
 import { LearnsElsewhere } from './LearnsElsewhere';
 import { useStudentCopy } from './copy';
 import { useHighlights } from './highlights';
@@ -75,6 +75,7 @@ function CourseMapView() {
   // S1 Quest List Picker (Owner #8674/#8735): inside a course the picker is the page and carries its own h1; the 3D
   // module chart stays behind &view=3d, and an HKICO course keeps Pong's expedition.
   const quest = !!course && !desert && params.get('view') !== '3d';
+  const pickQuestClass = (id: string) => setParams(current => withQuestClass(map, current, id));
   const unitView = !!activeModule && !desert && !quest;
   const classPicker = map.classes.length > 1 && <aside className="course-map-side">
     <label className="course-map-class">{t.className}<select value={classId} onChange={event => pickClass(event.target.value)}><option value="">{t.allClasses}</option>{map.classes.map(item => <option key={item.id} value={item.id}>{item.name}</option>)}</select></label>
@@ -88,9 +89,9 @@ function CourseMapView() {
   </details>;
   if (course && quest) return <div className="course-map island-course-map" data-view="quest">
     <div className="course-map-main">
-      <QuestPicker key={course.id} map={map} course={course} modules={modules} lessons={source} classId={classId} locale={auth.locale} t={t}
+      <QuestPicker key={JSON.stringify([classId, course.id])} map={map} course={course} modules={modules} lessons={source} classId={classId} locale={auth.locale} t={t}
         unit={activeModule || ''} calm={prefs.lite || prefs.reducedMotion || isCalm()} still={prefs.reducedMotion || isCalm()}
-        scene={!prefs.lite && webglAvailable()} kind={playerKind(map, course.id)} onClass={pickClass}/>
+        scene={!prefs.lite && webglAvailable()} kind={playerKind(map, course.id)} scopedCourses={courses} onClass={pickQuestClass}/>
       {practice}
     </div>
   </div>;

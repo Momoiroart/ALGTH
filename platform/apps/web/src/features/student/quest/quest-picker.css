@@ -1,6 +1,13 @@
 /* S1 Quest List Picker (mock ck-student-quest-picker-20261203, #7242 pictures 2/7). Lantern Isles tokens only; the
    banner wears the harbour sea (--map-harbor-sea) so course → module → lesson reads as one voyage. */
 .quest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; width: 100%; min-width: 0; color: var(--color-ink); }
+
+/* Item 1 (Owner verdict): the Quest Picker leaves the old student sidebar (PlatformApp gives it the Harbor masthead)
+   and reads as an immersive Harbor page — a sea-and-dusk wash behind card surfaces, not a plain white dashboard. */
+.course-map[data-view="quest"] { min-height: 100%;
+  background: linear-gradient(180deg, color-mix(in oklab, var(--map-harbor-sea) 16%, var(--color-surface)),
+    color-mix(in oklab, var(--map-harbor-sea) 8%, var(--color-surface)) 55%, var(--color-surface)); }
+.course-map[data-view="quest"] .quest-list { background: color-mix(in oklab, var(--color-surface) 82%, var(--map-harbor-sea)); }
 .quest-courses { min-width: 0; }
 .quest-banner-backdrop { pointer-events: none; }
 .quest-head { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; row-gap: 4px; align-items: end; }
@@ -46,10 +53,25 @@
 /* Self-score wip-2 (1440): a 360 px island made the banner ~410 px and pushed the quests under the fold; the mock's
    banner is ~270 px with the island standing past its lower edge. */
 .quest-banner-art { justify-self: end; max-width: 100%; max-height: 250px; width: auto; margin-block: -10px -24px; height: auto; filter: drop-shadow(0 14px 12px color-mix(in oklab, var(--color-ink) 55%, transparent)); }
-.quest-talk { position: absolute; right: 14px; bottom: 14px; display: grid; justify-items: center; gap: 2px; min-width: 72px; min-height: 48px; padding: 6px;
-  border: 0; border-radius: var(--radius-control); background: color-mix(in oklab, var(--color-ink) 86%, transparent); color: var(--color-surface);
-  font: 800 var(--type-small)/1.4 var(--font-body); cursor: pointer; box-shadow: var(--e2); }
-.quest-talk img, .quest-talk svg { width: 52px; height: 52px; border-radius: calc(var(--radius-control) - 4px); object-fit: cover; background: var(--color-tag); }
+/* Item 3 (Owner verdict / QUEST-BANNERS-SPEC §4): no Talk button — the whole banner/character area is the control.
+   The copy panel (and the Explore link inside it) sits above the hit target and stays clickable. */
+.quest-banner-hit { position: absolute; inset: 0; z-index: 0; border: 0; padding: 0; background: transparent; cursor: pointer; }
+.quest-banner-hit:focus-visible { outline: var(--focus-width) solid var(--map-lamp); outline-offset: calc(-1 * var(--focus-width)); }
+/* Lite / reduced motion (and every burst state): a quiet lamp highlight, no motion — the WAAPI burst is JS-side. */
+.quest-banner[data-bursting] .quest-banner-backdrop { box-shadow: inset 0 0 0 3px color-mix(in oklab, var(--map-lamp) 55%, transparent); }
+.quest-banner[data-bursting] .quest-banner-hit { background: radial-gradient(120% 90% at 50% 62%, color-mix(in oklab, var(--map-lamp) 18%, transparent), transparent 70%); }
+/* Item 2 prep (Art-Director MANIFEST): the layer stack renders at 1800x700 with a 1600x600 safe crop. The overscan box
+   bleeds 22 px past the banner (>= the 18 px fastest-layer parallax) and the banner's overflow: hidden crops it, so a
+   parallax offset never exposes an edge. The horizon anchors at 28% height at any aspect ratio. */
+.quest-banner[data-layers] .quest-banner-overscan { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+.quest-banner[data-layers] .quest-banner-layer { position: absolute; inset: -22px; width: auto; height: auto; object-fit: cover; object-position: 50% 28%;
+  transform: translate3d(var(--px, 0), var(--py, 0), 0); will-change: transform; }
+.quest-banner[data-layers] .quest-banner-layer[data-layer="bg"] { --parallax: 4px; }
+.quest-banner[data-layers] .quest-banner-layer[data-layer="mid"] { --parallax: 8px; }
+.quest-banner[data-layers] .quest-banner-layer[data-layer="char"] { --parallax: 12px; }
+.quest-banner[data-layers] .quest-banner-layer[data-layer="fg"] { --parallax: 18px; }
+/* Lite / reduced motion: the same-camera still covers the box, no motion (MANIFEST: use the *-banner-full still). */
+.quest-banner[data-layers] .quest-banner-still { object-position: 50% 28%; }
 .quest-banner a:focus-visible, .quest-banner button:focus-visible { outline: var(--focus-width) solid var(--map-lamp); outline-offset: var(--focus-offset); }
 
 /* QA 09:59: banner beside the quest card (Start in the first screen at 1366×768 / 1440×900); the list follows. */
@@ -91,6 +113,9 @@
 .quest-locked { margin-top: 12px !important; padding: 12px 14px; border-radius: var(--radius-control); background: var(--color-tab-track); color: var(--color-ink); }
 .quest-card-art { display: grid; place-items: center; align-content: center; gap: 10px; margin: 0; padding: 16px; background: var(--island-desert-soft); }
 .quest-card-art figcaption { color: var(--island-desert-ink); font-weight: 800; font-size: var(--type-small); line-height: 1.5; text-align: center; }
+/* Item 4 (Owner image-2): the "Things you will meet" label stays visible at every width, so the three card labels
+   (goal / try / find) read the same on phones as on desktop. */
+.quest-prop-label { display: block; margin-bottom: 2px; }
 .quest-card:not(:has(.quest-card-art)) { grid-template-columns: minmax(0, 1fr); }
 .quest-card-art img { width: min(100%, 200px); height: auto; filter: drop-shadow(0 10px 8px color-mix(in oklab, var(--color-ink) 40%, transparent)); }
 .quest-empty { padding: 24px; border-radius: var(--radius-card); background: var(--color-surface); box-shadow: var(--card-shadow); }
@@ -117,7 +142,6 @@
   .quest-start { margin-top: 8px; }
   .quest-banner { grid-template-columns: minmax(0, 1fr); padding: 20px; }
   .quest-banner-art { justify-self: center; width: min(78%, 300px); }
-  .quest-talk { right: 10px; bottom: 10px; }
   .quest-card { grid-template-columns: minmax(0, 1fr); }
   /* Phone: the prop and its line sit in one short row under the Start button. */
   .quest-card-art { grid-template-columns: 72px minmax(0, 1fr); justify-items: start; padding: 10px 16px; }
@@ -179,7 +203,6 @@
    frame, still or Lite. */
 .quest-banner[data-wallpaper] .quest-banner-copy { max-width: min(48%, 440px); padding: 14px 16px; border-radius: var(--radius-card);
   background-color: color-mix(in oklab, var(--map-harbor-sea-deep) 84%, transparent); }
-.quest-banner[data-wallpaper] .quest-talk { z-index: 1; }
 @media (min-width: 1011px) {
   .quest-stage > .quest-banner[data-wallpaper] { min-height: 300px; }
   /* Fade the scene edge into the banner surface, without putting the copy over the cast. */
@@ -201,7 +224,6 @@
   .quest-banner[data-wallpaper] { min-height: 260px; padding: 180px 10px 10px; }
   .quest-banner[data-wallpaper] .quest-banner-backdrop { bottom: auto; height: 180px; }
   .quest-banner[data-wallpaper] .quest-banner-copy { max-width: none; padding: 12px 14px; }
-  .quest-banner[data-wallpaper] .quest-talk { top: 10px; bottom: auto; }
   .intro-cutscene:is([data-feature="quest.scroll"], [data-feature="quest.talk"], [data-feature="quest.course-switcher"]) .intro-shot {
     grid-template: min(52vw, 38dvh) auto / minmax(0, 1fr); align-content: center; row-gap: 12px;
   }
@@ -242,7 +264,10 @@
   .quest-card-body > .quest-card-art img { width: 40px; }
 }
 
-.quest-prop-short { display: none; }
+.quest-course-card { min-width: 48px; }
+.quest-course-card:focus-visible { outline: 3px solid var(--color-primary); outline-offset: -3px; }
+.quest-course-placeholder { display: grid; place-items: center; background: var(--color-primary-soft); }
+.quest-find-detail { overflow-wrap: anywhere; }
 
 /* A short phone has room for the action and prop together, but not for a separate prop row above the tab bar. */
 @media (max-width: 360px) and (max-height: 640px) {
@@ -252,8 +277,6 @@
   .quest-card-body:has(> .quest-start + .quest-card-art) > .quest-start svg { flex: 0 0 16px; }
   .quest-card-body > .quest-start + .quest-card-art { grid-column: 2; grid-template-columns: 24px minmax(0, 1fr); gap: 4px; padding: 2px 4px; }
   .quest-card-body > .quest-start + .quest-card-art img { width: 24px; }
-  .quest-card-body > .quest-start + .quest-card-art .quest-prop-full { display: none; }
-  .quest-card-body > .quest-start + .quest-card-art .quest-prop-short { display: inline; }
 }
 
 /* QA 320x568 TH: a 2-line Thai goal (ck-l2/ck-l6) costs ~12px more than EN, so short narrow phones
@@ -261,11 +284,44 @@
    Keep the goal line-height generous: Thai tone marks must not clip. */
 @media (max-width: 360px) and (max-height: 620px) {
   .quest-card[data-scroll] { border-block-width: 6px; }
-  .quest:has(.quest-courses) .quest-card-body { gap: 1px; padding: 6px 14px; }
+  .quest .quest-card-body { gap: 1px; padding: 6px 14px; }
+  .quest .quest-goal { padding: 2px 6px; }
   .quest-goal { margin: 0 0 2px !important; }
   .quest-goal-label { line-height: 1.25; }
-  .quest:has(.quest-courses) .quest-start { min-height: 46px; margin-top: 0; }
+  .quest .quest-start { min-height: 46px; margin-top: 0; }
   .quest-head .quest-pickers { margin: 0; }
+}
+
+/* Keep the lock reason full-width, but pull its prop away from the bottom edge on short phones. */
+@media (max-width: 360px) and (max-height: 620px) {
+  .quest-card-body > .quest-locked { margin-top: 4px !important; padding-block: 8px; }
+  .quest-card-body > .quest-locked + .quest-card-art { grid-template-columns: 32px minmax(0, 1fr); gap: 6px; padding-block: 2px; }
+  .quest-card-body > .quest-locked + .quest-card-art img { width: 32px; }
+}
+
+/* Short laptops: the list heading must sit fully above the fold at 1366x768; reclaim room between sections only. */
+@media (min-width: 1011px) and (max-height: 800px) {
+  .quest, .quest:has(.quest-courses) { row-gap: 2px; }
+  .quest-head { row-gap: 2px; }
+  .quest-modules .quest-section-title { margin-bottom: 4px; }
+  .quest-list { padding-block-start: 6px; }
+}
+
+/* Fixed phone bar shell (standard .app-navigation at <=639 px): a unit-only Quest URL keeps that bar, leaving ~494 px
+   of usable height. Compact only this shell's own header/card chrome; the Harbor masthead shell has no .app-navigation
+   and keeps the spacing already verified at 18/18. */
+@media (max-width: 639px) and (max-height: 620px) {
+  .app-body:has(> .app-navigation) > .app-content:has(.quest) { padding-block-start: 4px; }
+  .app-body:has(> .app-navigation) .quest { gap: 4px; }
+  .app-body:has(> .app-navigation) .quest-head { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; }
+  .app-body:has(> .app-navigation) .quest-back { min-height: 48px; }
+  .app-body:has(> .app-navigation) .quest-course-line { grid-column: 1 / -1; }
+  .app-body:has(> .app-navigation) .quest h1 { grid-column: 1 / -1; font-size: var(--type-h2); }
+  .app-body:has(> .app-navigation) .quest .quest-pickers { grid-column: 2; grid-row: 1; margin: 0; max-width: 150px; }
+  .app-body:has(> .app-navigation) .quest .quest-course { gap: 4px; }
+  .app-body:has(> .app-navigation) .quest .quest-course select { padding-inline: 6px; }
+  .app-body:has(> .app-navigation) .quest .quest-card h2 { margin-bottom: 0; }
+  .app-body:has(> .app-navigation) .quest .quest-card-body > .quest-locked { margin-top: 2px !important; padding-block: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) { .quest *, .quest *::before { transition: none !important; animation: none !important; } }

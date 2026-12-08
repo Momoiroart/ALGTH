@@ -8,7 +8,8 @@ import { MemoryRouter, useLocation } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { studentEn } from '../../../i18n/student.en';
 import { studentTh } from '../../../i18n/student.th';
-import type { CourseMap, MapLesson } from '../courseMapModel';
+import { courseSelection, withQuestClass, type CourseMap, type MapLesson } from '../courseMapModel';
+import { CourseCards } from './CourseCards';
 import { QuestPicker } from './QuestPicker';
 import { intros } from '../intro/introMemory';
 
@@ -38,6 +39,38 @@ function show(locale: 'en' | 'th' = 'en', unit = '') {
 }
 const q = <T extends Element = HTMLElement>(selector: string) => host.querySelector<T>(selector);
 const all = (selector: string) => [...host.querySelectorAll<HTMLElement>(selector)];
+
+it.each([0, 1, 4, 8])('renders the appropriate course links for %i courses', count => {
+  const courses = Array.from({ length: count }, (_, i) => ({ id: `c${i}`, slug: `fixture-${i}`, title: { en: `Course ${i}` } }));
+  act(() => root.render(h(MemoryRouter, null, h(CourseCards, { courses, current: 'c0', unit: 'm1',
+    lessons: [], classId: 'B', lang: 'en', t: studentEn, id: 'fixture' }))));
+  const cards = all('a.quest-course-card');
+  expect(cards).toHaveLength(count < 2 ? 0 : count);
+  if (cards.length) {
+    expect(cards[0]?.getAttribute('href')).toBe('/learn/courses?course=c0&unit=m1&class=B');
+    expect(cards.at(-1)?.getAttribute('href')).toBe(`/learn/courses?course=c${count - 1}&class=B`);
+    cards.at(-1)?.focus();
+    expect(document.activeElement).toBe(cards.at(-1));
+  }
+});
+
+it('keeps class scope on course cards and drops stale course/unit on a class switch', () => {
+  const secondCourse = { id: 'other', slug: 'other', title: { en: 'Other' } };
+  const inA = { ...lessons[0]!, id: 'a-only', courseId: 'other', moduleId: 'other-unit', state: 'completed' as const };
+  const inB = { ...inA, id: 'b-only', state: 'locked' as const };
+  const scopedMap: CourseMap = { ...map, courses: [knight, secondCourse], classes: [
+    { id: 'A', name: 'A', courseIds: ['other'] }, { id: 'B', name: 'B', courseIds: ['ck', 'other'] },
+  ], lessons: [...lessons, inA, inB], byClass: new Map([['A', [inA]], ['B', [...lessons, inB]]]) };
+  const params = new URLSearchParams('course=ck&unit=m1&class=B');
+  const scope = courseSelection(scopedMap, params);
+  act(() => root.render(h(MemoryRouter, null, h(QuestPicker, { map: scopedMap, course: knight, modules: [m1],
+    lessons: scope.source, scopedCourses: scope.courses, classId: 'B', locale: 'en', t: studentEn, unit: 'm1', calm: true }))));
+  expect(q('a.quest-course-card[data-course="other"] small')?.textContent).toBe(studentEn.questCourseLessons(0, 1));
+  expect(withQuestClass(scopedMap, params, 'B').toString()).toBe(params.toString());
+  const next = withQuestClass(scopedMap, params, 'A');
+  expect(next.toString()).toBe('class=A');
+  expect(courseSelection(scopedMap, next).courses).toEqual([secondCourse]);
+});
 
 describe.each(['en', 'th'] as const)('Quest List Picker (%s)', locale => {
   it('heads the page like the mock: back to the harbour, course and class, the title', () => {
@@ -108,7 +141,7 @@ describe('Quest List Picker choosing', () => {
     const banner = q('.quest-banner')!;
     expect(banner.querySelector('h2')?.textContent).toBe(t.knightWorldTitles.knight);
     expect(banner.querySelector('.quest-banner-line')?.textContent).toBe(t.moduleStories.knight.purpose);
-    const talk = banner.querySelector<HTMLButtonElement>('.quest-talk')!;
+    const talk = banner.querySelector<HTMLButtonElement>('.quest-banner-hit')!;
     expect(banner.dataset.beat).toBe('place');
     act(() => talk.click());
     expect(banner.dataset.beat).toBe('problem');
@@ -160,8 +193,8 @@ describe('Quest List Picker against the mock (self-score wip-1)', () => {
     const t = show();
     act(() => all('.quest-list-item')[0]!.click());
     expect(q('.quest-card-art img')?.getAttribute('src')).toContain('lantern');
-    expect(q('.quest-card-art .quest-prop-full')?.textContent).toBe(t.questFind(t.questProps.lantern));
-    expect(q('.quest-card-art .quest-prop-short')?.textContent).toBe(t.questProps.lantern);
+    expect(q('.quest-card-art .quest-prop-label')?.textContent).toBe(t.questFindLabel);
+    expect(q('.quest-card-art .quest-prop-full')?.textContent).toBe(t.questFindLines['ck-l1']);
   });
 
   // Q7 ก: a course outside Coding Knight M1-M2 keeps its picture banner (the course's own cut-out island).
@@ -172,6 +205,8 @@ describe('Quest List Picker against the mock (self-score wip-1)', () => {
     act(() => root.render(h(MemoryRouter, null, h(QuestPicker, { map: { ...map, courses: [luau], modules: [lm], lessons: one, byClass: new Map([['B', one]]) }, course: luau, modules: [lm], lessons: one, classId: 'B', locale: 'en', t: studentEn, calm: true }))));
     expect(q('.quest-banner')?.dataset.wallpaper).toBeUndefined();
     expect(q('.quest-banner-art')?.getAttribute('src')).toContain('island-train');
+    expect(q('.quest-find-detail .quest-prop-full')?.textContent).toBe(q('.quest-banner-line')?.textContent);
+    expect(q('.quest-find-detail .quest-prop-full')?.textContent?.trim()).toBeTruthy();
   });
 });
 
@@ -190,11 +225,14 @@ describe('Quest List Picker module banner (CK M1-M2)', () => {
     show('en', 'm2');
     expect(q('.quest-banner')?.dataset.wallpaper).toBe('ck-m2');
   });
-  it('Talk walks the beats and the Talk button names the course guide', () => {
+  it('the whole banner is the Talk control (no Talk button) and names the course guide', () => {
     const t = show();
-    const talk = q<HTMLButtonElement>('.quest-talk')!;
+    expect(q('.quest-talk')).toBeNull();
+    const talk = q<HTMLButtonElement>('.quest-banner-hit')!;
     expect(talk.getAttribute('aria-label')).toBe(t.harborTalk('Kit'));
-    act(() => talk.click()); act(() => talk.click()); act(() => talk.click());
+    act(() => talk.click());
+    expect(q('.quest-banner')!.dataset.bursting).toBeDefined();
+    act(() => talk.click()); act(() => talk.click());
     expect(q('.quest-banner')?.dataset.beat).toBe('result');
   });
 });
@@ -266,7 +304,9 @@ it.each([['ck-l5', 'guardian', 'quest-prop-guardian'], ['ck-l6', 'iceBlock', 'qu
   act(() => root.render(h(MemoryRouter, null,
     h(QuestPicker, { map: { ...map, lessons: one, byClass: new Map([['B', one]]) }, course: knight, modules: [m1], lessons: one, classId: 'B', locale: 'th', t: studentTh, calm: true }))));
   expect(q('.quest-card-art img')?.getAttribute('src')).toContain(file);
-  expect(q('.quest-card-art .quest-prop-full')?.textContent).toBe(studentTh.questFind(studentTh.questProps[key]));
+  expect(q('.quest-card-art .quest-prop-label')?.textContent).toBe(studentTh.questFindLabel);
+  expect(q('.quest-card-art .quest-prop-full')?.textContent).toBe(studentTh.questFindLines[slug]);
+  expect(q('.quest-card-art .quest-prop-full')?.textContent).not.toBe(studentTh.questProps[key]);
 });
 
 // QA 10:56: "What you will try" names each quest's own goal and rule, in both languages.

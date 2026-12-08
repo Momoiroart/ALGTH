@@ -194,7 +194,12 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   const teacherFrame = activeRole === 'teacher' && auth.roles.includes('teacher'), schoolFrame = adminWorkspace.enabled || teacherFrame;
   // No navigation while a teacher or admin still has the card password: every page leads to the password step.
   const showNavigation = !!auth.profile && auth.roles.includes(activeRole) && !['/login','/first-password','/onboarding'].includes(location.pathname) && !flagged && !auth.codeNeeded;
-  const harborMasthead = showNavigation && activeRole === 'student' && /^\/learn\/?$/i.test(location.pathname);
+  // Harbor-immersive student pages carry the masthead navigation and no left sidebar: the Harbor lobby (/learn) and the
+  // Quest Picker (/learn/courses?course=… — Owner verdict: the old student sidebar leaves the Quest Picker; the 3D
+  // module chart keeps its own full-screen treatment).
+  const questPickerRoute = /^\/learn\/courses/i.test(location.pathname) && new URLSearchParams(location.search).has('course')
+    && new URLSearchParams(location.search).get('view') !== '3d';
+  const harborMasthead = showNavigation && activeRole === 'student' && (/^\/learn\/?$/i.test(location.pathname) || questPickerRoute);
   const tabLabel = (item: { label: string; short?: string }) => item.short && item.short !== item.label
     ? <span><span className="learner-tab-full">{item.label}</span><span className="learner-tab-short" aria-hidden="true">{item.short}</span></span>
     : <span>{item.label}</span>;
