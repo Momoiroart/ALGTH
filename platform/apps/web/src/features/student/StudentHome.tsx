@@ -56,6 +56,21 @@ function CourseMapView() {
     heading.current?.focus({ preventScroll: true });
     heading.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
   }, [requestedUnit, data.isPending]);
+  // Owner #11777 / QA 10 Dec: an old link with only ?unit= (no course) inferred its course and drew the Quest Picker
+  // under the old learner sidebar. Name the course in the URL instead, so every Quest entry gets the Harbor masthead
+  // (PlatformApp keys it on ?course=). Replace, so Back does not return to the old URL. HKICO and &view=3d keep theirs.
+  const legacyCourse = data.data && requestedUnit && !params.has('course') && params.get('view') !== '3d'
+    ? courseSelection(data.data, params).course : undefined;
+  const legacyQuestCourse = legacyCourse && !isDesertCourse(legacyCourse.slug) ? legacyCourse.id : '';
+  useEffect(() => {
+    if (!legacyQuestCourse) return;
+    setParams(current => {
+      if (current.has('course')) return current;
+      const next = new URLSearchParams({ course: legacyQuestCourse });
+      current.forEach((value, key) => next.append(key, value));
+      return next;
+    }, { replace: true });
+  }, [legacyQuestCourse, setParams]);
   const pageHeading = <div className="section-heading"><h1>{t.myLessons}</h1></div>;
   if (data.isPending) return <>{pageHeading}<DataState loading/></>;
   if (data.isError) return <>{pageHeading}<DataState error retry={() => void data.refetch()}/></>;

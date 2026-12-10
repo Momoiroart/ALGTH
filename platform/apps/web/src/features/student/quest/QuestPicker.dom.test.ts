@@ -271,7 +271,8 @@ describe('Quest List Picker first screen on a phone', () => {
     // Self-score 42065893 (768): the list and card stack at 1010 px, so the card must lead from there, not only on phones.
     expect(asked).toContain('(max-width: 1010px)');
     const order = [...host.querySelectorAll('.quest > *')].map(node => node.classList[0]);
-    expect(order.slice(0, 2)).toEqual(['quest-head', 'quest-card']);
+    // A phone (≤720 px) adds the story strip between them (next test); the card still comes before everything else.
+    expect(order.filter(name => name !== 'quest-peek').slice(0, 2)).toEqual(['quest-head', 'quest-card']);
     expect(order).toContain('quest-modules');
     // Lead CP0 320x568: Start sat under the tab bar; stacked, it follows the goal line (DOM order, no CSS order).
     expect([...host.querySelectorAll('.quest-card-body > *')].slice(0, 4).map(node => node.tagName === 'H2' ? 'h2' : node.classList[0])).toEqual(['quest-card-line', 'h2', 'quest-goal', 'quest-start']);
@@ -289,6 +290,33 @@ describe('Quest List Picker first screen on a phone', () => {
     const { readFileSync } = await import('node:fs');
     const { join } = await import('node:path');
     expect(readFileSync(join(__dirname, 'quest-picker.css'), 'utf8')).toMatch(/@media \(max-width: 720px\) \{[^@]*\.quest-module-count \{ grid-column: 2;/);
+  });
+  // QA 10 Dec picture 11 (390, 84/100): the story and cast were under the fold. Phones lead with a still strip of the
+  // module banner (Kit + guest) that is the same Talk control; the quest card and its Start follow right after it.
+  it('phone: a story strip of the module still leads, and tapping it is Talk', () => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: /max-width/.test(query) && !/max-height/.test(query), addEventListener() {}, removeEventListener() {} }));
+    const t = show('th');
+    expect([...host.querySelectorAll('.quest > *')].map(node => node.classList[0]).slice(0, 3)).toEqual(['quest-head', 'quest-peek', 'quest-card']);
+    const peek = q<HTMLButtonElement>('.quest-peek')!;
+    expect(peek.tagName).toBe('BUTTON');
+    expect(peek.getAttribute('aria-label')).toBe(t.harborTalk('คิต'));
+    expect(peek.querySelector('img')?.getAttribute('src')).toBeTruthy();
+    expect(peek.querySelector('img')?.getAttribute('alt')).toBe('');
+    act(() => peek.click());
+    expect(q('.quest-banner')?.dataset.beat).toBe('problem');
+    expect(q('.quest-banner-line')?.textContent).toBe(t.moduleStories.knight.story);
+  });
+  it('wide: no story strip (the banner sits beside the quest card)', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    show();
+    expect(q('.quest-peek')).toBeNull();
+  });
+  it('phone strip: 140 px, hidden under 640 px tall so Start keeps the first screen', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const css = readFileSync(join(__dirname, 'quest-picker.css'), 'utf8');
+    expect(css).toMatch(/\.quest-peek \{[^}]*height: 140px;/);
+    expect(css).toMatch(/@media \(max-height: 639px\) \{ \.quest-peek \{ display: none; \} \}/);
   });
   it('never re-orders with CSS order', async () => {
     const { readFileSync } = await import('node:fs');

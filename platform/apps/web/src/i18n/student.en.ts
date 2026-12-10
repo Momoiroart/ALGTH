@@ -219,8 +219,8 @@ export const studentEn = {
     'The scroll tells you your goal, the reward and where to start.',
   ],
   introScrollTry: 'Tap a quest in this list to open its scroll.',
-  introTalk: (name: string) => [`${name} knows this land. Tap Talk to hear what waits here.`],
-  introTalkTry: (name: string) => `Tap Talk to ${name}.`,
+  introTalk: (name: string) => [`${name} knows this land. Tap ${name} in the picture to hear what waits here.`],
+  introTalkTry: (name: string) => `Tap ${name} in the picture.`,
   introCourses: [
     'Each card is one of your courses. Your class comes with you when you switch.',
   ],

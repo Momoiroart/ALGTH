@@ -208,8 +208,8 @@ export const studentTh: StudentCopy = {
     'ในม้วนบอกเป้าหมาย รางวัล และปุ่มเริ่มภารกิจ',
   ],
   introScrollTry: 'แตะภารกิจในรายการนี้เพื่อเปิดม้วน',
-  introTalk: (name: string) => [`${name}รู้จักดินแดนนี้ดี แตะ "คุย" เพื่อฟังว่าที่นี่มีอะไรรออยู่`],
-  introTalkTry: (name: string) => `แตะ "คุยกับ${name}"`,
+  introTalk: (name: string) => [`${name}รู้จักดินแดนนี้ดี แตะ${name}ในภาพเพื่อฟังว่าที่นี่มีอะไรรออยู่`],
+  introTalkTry: (name: string) => `แตะ${name}ในภาพ`,
   introCourses: [
     'การ์ดแต่ละใบคือคอร์สของเรา สลับคอร์สแล้วคลาสเดิมยังตามไปด้วย',
   ],

@@ -53,6 +53,13 @@ describe.each(['en', 'th'] as const)('Quest Picker first-time intros (%s)', loca
   });
 });
 
+// QA 10 Dec: the Talk chip left the banner (1a041846); the coach must not send the learner looking for a "Talk" button.
+it.each([['en', studentEn, 'Kit', 'Tap Kit in the picture.'], ['th', studentTh, 'คิต', 'แตะคิตในภาพ']] as const)('the Talk coach points at the picture (%s)', (_, t, name, line) => {
+  expect(t.introTalkTry(name)).toBe(line);
+  expect(t.introTalk(name).join(' ')).toContain(line.replace(/\.$/, ''));
+  expect([t.introTalkTry(name), ...t.introTalk(name)].join(' ')).not.toMatch(/Talk|"คุย|คุยกับ/);
+});
+
 it('a learner who has seen them all gets no intro', () => {
   FEATURES.forEach(f => intros.mark('guest', f));
   act(() => root.render(h(MemoryRouter, null, h(QuestPicker, { map, course: knight, modules: [m1], lessons, classId: 'B', locale: 'en', t: studentEn, calm: true }))));

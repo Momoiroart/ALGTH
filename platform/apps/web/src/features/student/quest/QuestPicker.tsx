@@ -175,6 +175,14 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
     burstTimer.current = window.setTimeout(() => { burstLock.current = false; setBursting(false); }, 1800);
   };
 
+  // QA 10 Dec, picture 11 (390, 84/100): on a phone the module banner sat under the fold, so the first screen showed no
+  // story or cast. ≤720 px: a short strip of the same still (Kit + the module's guest) leads the page above the quest
+  // card; tapping it is the same Talk as the banner (beat, burst, line). Still image only: no motion in any mode.
+  const peekArt = compactIntro && wallKey ? layerSet?.still ?? mobileStill ?? wideStill : undefined;
+  const peek = peekArt && <button type="button" key="peek" className="quest-peek" aria-label={t.harborTalk(guide.name[lang])}
+    data-wallpaper={wallKey} data-bursting={bursting || undefined} data-cue="select" onClick={pokeKit}>
+    <img src={peekArt} alt="" draggable={false}/>
+  </button>;
   const courseCards = <CourseCards key="courses" courses={scopedCourses} current={course.id} unit={unit} lessons={classId ? map.byClass.get(classId) ?? [] : map.lessons} classId={classId} lang={lang} t={t} id={coursesId}
     onPick={() => setTriedCourses(true)}/>;
   const action = !chosen ? null : locked
@@ -226,6 +234,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
           first screen). Stacked: they follow the quest card, so Start still leads. */}
       {!phone && courseCards}
     </header>
+    {peek}
     {phone && questCard}
     {phone && courseCards}
 
@@ -306,7 +315,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
       tutorial={{ target: '.quest-list-item', say: same(t.introScrollTry), done: triedScroll }} onFinish={() => setIntroStep(1)}/>}
     <FeatureIntro featureId="quest.talk" locale={lang} title={same(t.harborTalk(guide.name[lang]))} hold={!!chosen && introStep < 1 && !scrollSeen}
       cutscene={t.introTalk(guide.name[lang]).map(caption => wallKey ? { art: PROPS[GUEST_ART[wallKey]], fit: 'contain' as const, caption: same(caption) } : { art: introArt, caption: same(caption) })}
-      tutorial={{ target: '.quest-banner-hit', say: same(t.introTalkTry(guide.name[lang])), done: triedTalk }} onFinish={() => setIntroStep(2)}/>
+      tutorial={{ target: () => [...document.querySelectorAll('.quest-peek, .quest-banner-hit')].find(node => node.getClientRects().length) ?? document.querySelector('.quest-banner-hit'), say: same(t.introTalkTry(guide.name[lang])), done: triedTalk }} onFinish={() => setIntroStep(2)}/>
     {scopedCourses.length > 1 && <FeatureIntro featureId="quest.course-switcher" locale={lang} title={same(t.questCourseCards)} hold={introStep < 2 && !talkSeen}
       cutscene={t.introCourses.map(caption => ({ art: courseCardArt(course.slug) ?? introArt, caption: same(caption) }))}
       tutorial={{ target: '.quest-course-card:not([aria-current])', say: same(t.introCoursesTry), done: triedCourses }}/>}
