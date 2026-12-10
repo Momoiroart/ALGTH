@@ -19,4 +19,9 @@ describe('GameZone with a plan strip', () => {
     expect(css).toContain('.kit-gamezone-scene[data-header] { display:flex; flex-direction:column; align-items:stretch; }');
     expect(css).toContain('.kit-gamezone-scene[data-header] > .kit-gamezone-board-slot { position:relative; inset:auto; flex:1 1 0; margin:12px 24px 24px; }');
   });
+  it('keeps a phone repeat block on one row so the program bar never doubles over the board (QA 10 Dec, Dragon 390x844)', () => {
+    const css = readFileSync(new URL('./gameZone.css', import.meta.url), 'utf8');
+    expect(css).toContain('.kit-gamezone-header .kit-program-strip li[data-editable] > .ck-repeat-block { grid-row:1; grid-column:auto; }');
+    expect(css).toContain('.kit-gamezone-header .kit-program[data-controls=dock] { grid-template-columns:minmax(0, 1fr);');
+  });
 });

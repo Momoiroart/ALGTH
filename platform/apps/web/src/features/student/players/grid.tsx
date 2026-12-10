@@ -34,7 +34,7 @@ import { StageView } from '../stage-kit/StageView';
 import { StepRibbon, type RibbonStep } from '../stage-kit/StepRibbon';
 import type { StageDirection } from '../stage-kit/types';
 import { CAMP_THEME, campGroundSources, campPicture, campPlateSources } from './knight/campStage';
-import { CampIntros, CampLessonEnd, campRibbonCopy, DRAG_FEATURE } from './knight/CampIntros';
+import { CampIntros, CampLessonEnd, campKeysLine, campRibbonCopy, DRAG_FEATURE } from './knight/CampIntros';
 import { useFirstTime } from '../intro/FeatureIntro';
 import { guardianCopy } from './knight/copy-guardians';
 import { GUARDIAN_VERSION, guardianTasks } from './knight/tasks-guardians';
@@ -572,7 +572,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       <MoveDockDropContext.Provider value={sceneDrop}>
         <MoveDock keys={dockKeys} show={board.keys} onTap={play} disabled={state.won} />
       </MoveDockDropContext.Provider>
-      <p className="ck-keys">{onStage ? ribbonWords.keys : board.keys.some(key => key === 'light' || key === 'plant' || key === 'torch') || !('keysMoveOnly' in t) ? (typeof t.keysHint === 'function' ? t.keysHint() : t.keysHint) : t.keysMoveOnly}</p>
+      <p className="ck-keys">{onStage ? campKeysLine(locale, board.keys) : board.keys.some(key => key === 'light' || key === 'plant' || key === 'torch') || !('keysMoveOnly' in t) ? (typeof t.keysHint === 'function' ? t.keysHint() : t.keysHint) : t.keysMoveOnly}</p>
     </div>
   );
   const winCard = state.won && winBeat ? (

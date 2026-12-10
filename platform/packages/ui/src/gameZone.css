@@ -95,6 +95,19 @@
 /* Phones: the in-scene program bar keeps its 48 px chips but drops padding (78 -> 62 px) and the board margins shrink, so
    the Dragon Tower board keeps 160 px with a full dock (QA 1 Dec, measured). */
 @media(max-width:640px) { .kit-gamezone-header { padding:4px 8px 0; }.kit-gamezone-header .kit-program { grid-template-columns:minmax(0, 1fr) auto; width:100%; padding:4px 8px; }.kit-gamezone-header .kit-program-strip { min-height:48px; overflow-x:auto; overflow-y:hidden; }.kit-gamezone-header .kit-program-controls { flex-wrap:nowrap; }.kit-gamezone-scene[data-header] > .kit-gamezone-board-slot { margin:4px 8px 6px; } }
+/* QA 10 Dec (Dragon 390x844): a repeat block stacked its count editor on a second 48 px row, so one Repeat-2 block grew
+   the bar 62 -> 124 px and the board fell to 108 px. Phones keep every block on one 48 px row: the action icon shares its
+   cell with the drag grip (the word stays for screen readers), and the strip takes the controls column the dock owns. */
+@media(max-width:640px) {
+  .kit-gamezone-header .kit-program[data-controls=dock] { grid-template-columns:minmax(0, 1fr); padding:2px 4px; }
+  .kit-gamezone-header .kit-program-strip li[data-editable]:has(> .ck-repeat-block) { grid-template-columns:48px; grid-template-rows:48px; grid-auto-flow:column; grid-auto-columns:auto; gap:2px; padding:0 4px; }
+  .kit-gamezone-header .kit-program-strip li[data-editable]:has(> .ck-repeat-block) > :is([data-program-drag], .kit-program-step-label) { grid-row:1; grid-column:1; }
+  .kit-gamezone-header .kit-program-strip li[data-editable]:has(> .ck-repeat-block) > .kit-program-step-label { justify-self:center; }
+  .kit-gamezone-header .kit-program-strip li[data-editable]:has(> .ck-repeat-block) > .kit-program-step-label > span:not(.kit-program-action-icon) { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .kit-gamezone-header .kit-program-strip li[data-editable]:has(> .ck-repeat-block) > [data-program-drag] { position:relative; z-index:1; color:transparent; }
+  .kit-gamezone-header .kit-program-strip li[data-editable] > .ck-repeat-block { grid-row:1; grid-column:auto; }
+  .kit-gamezone-header .ck-repeat-block .kit-repeat-count { gap:4px; }
+}
 @media(max-width:640px) { .kit-gamezone-overlay { place-items:end stretch; padding:8px; background:color-mix(in oklab, var(--ink) 12%, transparent); } }
 @media(prefers-reduced-motion:reduce) { .kit-gamezone-bg [data-depth] { transform:none!important; }.kit-gamezone-overlay { animation:none; } }
 /* Owner finding 5 (1 Dec): the painted desert/frost/star plates had no ambient motion. Each plate is wrapped: GSAP moves the
