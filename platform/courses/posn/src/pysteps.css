@@ -1088,6 +1088,14 @@ html[lang=th] .py-tasknav :is(.trace-btn,.py-tasknav-count,.py-tasknav-why){line
   .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock .lf-dock-side .lf-btn:has(.lf-btn-icon){flex:none;min-width:48px;padding-inline:12px}
   .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock .lf-dock-side .lf-btn:has(.lf-btn-icon) .lf-btn-label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 }
+/* E1 Phase 0 (QA 8 Dec, hkico-e1-th-1440): a Thai status is phrase runs that never break inside (R4), and its first
+   phrase ("พอกดตรวจหรือไปข้อถัดไป") was wider than the 14ch the row left it, so it ran under "ตรวจข้อสอบทั้งชุด". From
+   1280 the desktop dock wraps (lesson-shell), so the status is never narrower than its longest phrase: when the row
+   cannot hold it, the main button takes the next row at the end and the status keeps the first. English keeps one row. */
+@media (min-width:1280px){
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock .lf-dock-status:has(.lf-phrase){min-width:auto}
+  .py-player[data-flow][data-flow][data-flow][data-test] .kit-zone-foot>.lf-dock :is(.trace-btn,.lf-btn)[data-main-action]{margin-inline-start:auto}
+}
 /* R3: the stage zone is a full-height panel too. From 1280 a lesson's stage is only as tall as its picture
    (lessonFlow.css), so in a full test Pong's card ended near 640 px at 1366x768 while the other zones reached the foot. */
 @media (min-width:1280px){

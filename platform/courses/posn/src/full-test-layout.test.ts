@@ -134,6 +134,23 @@ describe('the full test sheet (R1-R3)', () => {
     expect(narrow).toMatch(/\.lf-btn-label\{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset\(50%\)/);
     expect(block).toContain('.lf-dock .lf-dock-status{min-width:14ch}');
   });
+  // E1 Phase 0 (QA 8 Dec, hkico-e1-th-1440): the Thai lock line ran under "ตรวจข้อสอบทั้งชุด" at 1440x900.
+  it('E1: a Thai status is never narrower than its longest phrase on a desktop dock, so the main button wraps instead of overlapping', () => {
+    const desk = block.slice(block.indexOf('/* E1 Phase 0'));
+    const rules = desk.slice(desk.indexOf('@media (min-width:1280px){'), desk.indexOf('\n}') + 2);
+    expect(rules).toContain('.kit-zone-foot>.lf-dock .lf-dock-status:has(.lf-phrase){min-width:auto}');
+    expect(rules).toContain('.kit-zone-foot>.lf-dock :is(.trace-btn,.lf-btn)[data-main-action]{margin-inline-start:auto}');
+    // The desktop dock wraps (lesson-shell from 1280); the tablet one-row rule (641-1279, nowrap) is not touched.
+    const shell = readFileSync(new URL('../../../packages/ui/src/lesson-shell.css', import.meta.url), 'utf8');
+    expect(shell).toMatch(/@media \(min-width: 1280px\), \(max-width: 640px\) \{\n\s+\.kit-zone-foot > \.lf-dock \{ display: flex; flex-wrap: wrap;/);
+    expect(rules).not.toContain('nowrap');
+    // R4 stays: Thai phrases never break inside, and the approved lock line keeps its words in both languages.
+    expect(readFileSync(new URL('../../../packages/ui/src/lesson-flow.css', import.meta.url), 'utf8')).toContain('.lf-phrase { white-space: nowrap; }');
+    expect(pyCopy.th.test.lockHint).toBe('พอกดตรวจหรือไปข้อถัดไป คำตอบจะล็อกทันที');
+    expect(pyCopy.en.test.lockHint).toBe('Check or Next locks your answer.');
+    expect(pyCopy.th.test.markAll).toBe('ตรวจข้อสอบทั้งชุด');
+    expect(pyCopy.th.test.saveAll).toBe('บันทึกคำตอบทั้งชุด');
+  });
   // Round 3 (Relief 18 Nov 14:03): #1 compact part rows, N1 an odd last card spans the row, #3 the picture fills its
   // column, #4 the empty state's icon a fixed size, #5 the tablet footer one row (note left, button right).
   it('round 3: compact rows, a spanning last card, a natural-size picture, a fixed empty icon and a one-row tablet footer', () => {
