@@ -153,7 +153,11 @@ it('lit dock in the still: ring on ::before, anchor keeps 5% and the Rover image
   expect(host.querySelector('.mars-line')?.textContent).toBe('The base lights up! Mission done.');
   // QA 6eeb35c3 (Lite 390 end 85): the still carries the 3D stage's tags and status line so the end reads at a glance.
   for (const point of lit) expect(point.querySelector('.mars-still-tag[data-kind=rover]')?.textContent).toBe('Rover');
+  // Rev 6 (frame check 22e69c17): the dock keeps its tag with the Rover parked on it, as the 3D stage does.
+  for (const point of lit) expect(point.querySelector('.mars-still-tag[data-kind=dock]')?.textContent).toBe('Charging dock');
   expect(host.querySelector('.mars-board-still ~ .mars-where')?.textContent).toBe('Rover at the dock');
+  // ...and on phones the status line sits inside the stage under the still (3D: 108px box + 6px), not below the stage.
+  expect(css).toMatch(/\.mars-stage > \.mars-board-still \+ \.mars-where \{ top: calc\(100% - 102px\); \}/);
 });
 
 it('Lite still before the run: dock and Rover tags on their tiles, status "tile 1 of n"', async () => {

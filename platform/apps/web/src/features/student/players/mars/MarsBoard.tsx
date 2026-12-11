@@ -36,7 +36,8 @@ export function MarsBoard({ mission, run, locale }: {
           data-lit={(done && done[0] === p.cell[0] && done[1] === p.cell[1]) || undefined} style={{ left: `${p.x}%`, top: `${p.y}%` }}>
           {isRover && <img src={roverStill} alt="" style={{ transform: `rotate(${ROT[facing]}deg)` }}/>}
           {/* The same name tags as the 3D stage, so the 2D still reads at a glance (QA 6eeb35c3: Lite 390 end 85). */}
-          {isDock && !isRover && <span className="mars-still-tag" data-kind="dock" aria-hidden="true">{t.dock}</span>}
+          {/* The dock keeps its tag when the Rover parks on it (the end frame), like the 3D stage. */}
+          {isDock && <span className="mars-still-tag" data-kind="dock" aria-hidden="true">{t.dock}</span>}
           {isRover && <span className="mars-still-tag" data-kind="rover" aria-hidden="true">{t.rover}</span>}
         </span>;
       })}
