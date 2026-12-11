@@ -44,15 +44,24 @@ function render(sets?: BannerLayerSets) {
 }
 
 describe('Quest banner layer wiring (973a6d0d slot)', () => {
-  it('ships an empty product map, so no synthetic/test art can reach the learner route', () => {
-    expect(Object.keys(QUEST_BANNER_LAYER_SETS)).toEqual([]);
-    expect(bannerLayerSet('ck-m1')).toBeUndefined();
+  it('ships only the cleared M1 set (Art pack ck-m1-v2), never synthetic/test art; M2 keeps its banner', () => {
+    expect(Object.keys(QUEST_BANNER_LAYER_SETS)).toEqual(['ck-m1']);
+    const m1Set = bannerLayerSet('ck-m1')!;
+    for (const url of [m1Set.bg, m1Set.mid, m1Set.char, m1Set.fg, m1Set.still, m1Set.peek!, ...(m1Set.beats ?? []).flatMap(beat => [...(beat.under ?? []), ...(beat.overlays ?? []), ...(beat.still ? [beat.still] : [])])]) {
+      expect(url).toMatch(/banner-ck-m1-v2\/ck-m1-[a-z0-9-]+\.webp/);
+      expect(url).not.toMatch(/^data:/);
+    }
+    // Talk: beat 0 is the base scene; beats 1 and 2 each add one ground light under the cast (Director a7589cce: nothing
+    // traced over the cast) and carry their own Lite / reduced still.
+    expect(m1Set.beats?.map(beat => [beat.under?.length ?? 0, beat.overlays?.length ?? 0, !!beat.still])).toEqual([[0, 0, false], [1, 0, true], [1, 0, true]]);
+    expect(m1Set.alt.th.length).toBeGreaterThan(20); expect(m1Set.alt.en.length).toBeGreaterThan(20);
+    expect(bannerLayerSet('ck-m2')).toBeUndefined();
     expect(bannerLayerSet(undefined)).toBeUndefined();
     expect(bannerLayerSet('ck-m1', synthetic)?.still).toBe(synthetic['ck-m1']!.still);
   });
 
   it('keeps the current banner for an unconfigured module', () => {
-    render(undefined);
+    render({});
     expect(host.querySelector('.quest-banner-layers')).toBeNull();
     expect(host.querySelector('.quest-banner')?.getAttribute('data-layers')).toBeNull();
     // The M1 module still has its wallpaper backdrop and its click target.
@@ -76,6 +85,26 @@ describe('Quest banner layer wiring (973a6d0d slot)', () => {
     expect(host.querySelector('a.quest-start')).not.toBeNull();
     expect(banner.querySelector('.quest-banner-hit')).not.toBeNull();
     expect(banner.querySelector('a.quest-explore')).not.toBeNull();
+  });
+
+  it('the shipped M1 files are Art\'s pack byte for byte, within the contract budget', async () => {
+    const { readFileSync, readdirSync } = await import('node:fs');
+    const { createHash } = await import('node:crypto');
+    const { join } = await import('node:path');
+    // jsdom rewrites import.meta.url, so read from the test's own folder.
+    const folder = join(__dirname, 'assets', 'banner-ck-m1-v2');
+    // Art's own SHA256.txt, shipped beside the files: every image listed, nothing extra, bytes unchanged.
+    const PACK = Object.fromEntries(readFileSync(join(folder, 'SHA256.txt'), 'utf8').trim().split(/\r?\n/)
+      .map(line => line.trim().split(/\s+/)).map(([sha, name]) => [name!, sha!.toUpperCase()]));
+    expect(Object.keys(PACK).length).toBeGreaterThanOrEqual(10);
+    expect(readdirSync(folder).filter(name => name.endsWith('.webp')).sort()).toEqual(Object.keys(PACK).sort());
+    let total = 0;
+    for (const [name, sha] of Object.entries(PACK)) {
+      const bytes = readFileSync(join(folder, name)); total += bytes.length;
+      expect(createHash('sha256').update(bytes).digest('hex').toUpperCase(), name).toBe(sha);
+      expect(bytes.subarray(8, 12).toString('ascii'), name).toBe('WEBP');
+    }
+    expect(total).toBeLessThanOrEqual(900 * 1024);
   });
 
   it('falls back to the current banner for a module whose key has no set (M2)', () => {

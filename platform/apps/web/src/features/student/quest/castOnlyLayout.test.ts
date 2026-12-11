@@ -31,7 +31,8 @@ describe.each(['ck-m1', 'ck-m2'] as const)('cast-only layout %s', key => {
     for (const figure of cast) {
       const [fx, fy] = at(new THREE.Vector3(figure.at.x, 0, figure.at.y));
       const [, hy] = at(new THREE.Vector3(figure.at.x, figure.height, figure.at.y));
-      expect(fx).toBeGreaterThan(1000);
+      // Paint-safe box x 860-1720 (contract): the layer box sits right of the copy panel, so this is the cast's left limit.
+      expect(fx).toBeGreaterThanOrEqual(860);
       expect(fx).toBeLessThan(1700);
       expect(fy).toBeLessThanOrEqual(650);
       expect(hy).toBeGreaterThanOrEqual(50);
@@ -99,9 +100,30 @@ describe.each(['ck-m1', 'ck-m2'] as const)('cast-only layout %s', key => {
     expect(Math.abs(live[1]! - painted[1]!)).toBeLessThanOrEqual(1);
   });
 
+  it('M1 v3: Kit three-quarter up the track (45 deg) and the guardian turned toward him (Director f21670f1)', () => {
+    if (key !== 'ck-m1') return;
+    expect(THREE.MathUtils.radToDeg(layout.kit.yaw)).toBeCloseTo(45, 5);
+    expect(THREE.MathUtils.radToDeg(layout.guest.yaw)).toBeCloseTo(-35.8, 5);
+    expect(at(new THREE.Vector3(layout.guest2!.at.x, 0, layout.guest2!.at.y))).toEqual([881, 540]);
+    // Director a7589cce: no Talk light on Kit's face (head top to chin, +/-80 px), and the last one inside the cave
+    // mouth (Art ck-m1-v2 beat2-under glow box x 1178-1541, y 268-516).
+    const [, headY] = at(new THREE.Vector3(layout.kit.at.x, layout.kit.height, layout.kit.at.y));
+    const [kitX, feetY] = at(new THREE.Vector3(layout.kit.at.x, 0, layout.kit.at.y));
+    const chin = headY + .45 * (feetY - headY);
+    for (const light of layout.lights) {
+      const [x, y] = at(light);
+      expect(Math.abs(x - kitX) > 80 || y < headY || y > chin, `light (${x},${y}) on Kit's face`).toBe(true);
+    }
+    const [cx, cy] = at(layout.lights[2]!);
+    expect(cx).toBeGreaterThanOrEqual(1178); expect(cx).toBeLessThanOrEqual(1541);
+    expect(cy).toBeGreaterThanOrEqual(268); expect(cy).toBeLessThanOrEqual(516);
+    const xs = layout.lights.map(light => at(light)[0]);
+    expect(xs).toEqual([...xs].sort((a, b) => a - b));
+  });
+
   it('matches the pixel points handed to Art (within 3 px)', () => {
     const handed = key === 'ck-m1'
-      ? { kit: [1090, 575], guest: [1326, 519], lights: [[869, 389], [937, 364], [978, 345]] }
+      ? { kit: [976, 582], guest: [1280, 488], lights: [[1084, 510], [1239, 464], [1481, 410]] }
       : { kit: [1077, 571], guest: [1330, 555], lights: [[887, 316], [958, 252], [1007, 208]] };
     const near = (a: readonly number[], b: readonly number[]) => expect(Math.max(Math.abs(a[0]! - b[0]!), Math.abs(a[1]! - b[1]!))).toBeLessThanOrEqual(3);
     near(at(new THREE.Vector3(layout.kit.at.x, 0, layout.kit.at.y)), handed.kit);

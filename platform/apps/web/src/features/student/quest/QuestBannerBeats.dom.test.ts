@@ -141,7 +141,7 @@ describe('Quest banner with an accepted layer set (fixture)', () => {
 
   it('without a layer set the full scene is drawn as before (not cast only)', async () => {
     reduced = false;
-    await act(async () => root.render(h(MemoryRouter, null, h(QuestPicker, { map, course: knight, modules: [m1], lessons, classId: 'B', locale: 'en', t: studentEn, calm: false, scene: true }))));
+    await act(async () => root.render(h(MemoryRouter, null, h(QuestPicker, { map, course: knight, modules: [m1], lessons, classId: 'B', locale: 'en', t: studentEn, calm: false, scene: true, bannerLayerSets: {} }))));
     await act(async () => { await vi.dynamicImportSettled(); });
     expect(mounts.at(-1)?.init.castOnly).toBe(false);
     expect(q('.quest-banner-layers')).toBeNull();

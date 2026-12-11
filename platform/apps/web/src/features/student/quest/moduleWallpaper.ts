@@ -166,22 +166,23 @@ const LAYOUTS: Record<ModuleWallpaperKey, Layout> = {
   },
 };
 
-/** Cast-only layout (Art c238e8e0): over the painted layers the copy panel covers the left half on desktop, so Kit, the
- *  guest and the Talk lights stand right of centre with every foot inside the 1600x600 safe area (y <= 650 on the
- *  1800x700 canvas). Projected with this module's camera (eye/target/fov/minHorizontalFov as in LAYOUTS) onto 1800x700:
- *    M1 Kit feet (1120,631) head (1123,248), guardian feet (1435,582) head (1443,134), crab feet (1316,603),
- *       lights (1063,344) (1217,337) (1352,332).
- *    M2 Kit feet (1112,640) head (1115,274), dragon feet (1450,631) head (1454,375),
- *       lights (1022,272) (1175,142) (1297,103).
+/** Cast-only layout: over the painted layers the live cast must stand where Art paints it, with heads, feet and Talk
+ *  lights inside every layer box the banner draws (bannerCrop BANNER_BOXES, castOnlyLayout.test.ts). Projected with the
+ *  module camera (eye/target/fov/minHorizontalFov as in LAYOUTS) onto Art's 1800x700 frame; points per module below.
  *  Art paints char / shadows / beat overlays to these. The full 3D scene (no layer set) keeps LAYOUTS unchanged. */
 export const CAST_ONLY_LAYOUTS: Record<ModuleWallpaperKey, Pick<Layout, 'kit' | 'guest' | 'guest2' | 'lights'>> = {
   // Art 7fb43d83: v1 (Kit z 1.15, guardian z .4) spanned heads y 134 to feet y 646, more than a desktop strip shows.
-  // v2 sets Kit back and the guardian further back so heads to feet fit y ~165-600 (bannerCrop BANNER_BOXES).
+  // v3 (Owner re-staging, Director f21670f1, Art staging-plan.json 03:09 / m1-v3c-cave-frame 03:14): a story along the
+  // track into depth. Kit near the start lantern, three-quarter up the path (yaw 45 deg, one eye to camera); the guardian
+  // farther up beside the cave mouth, turned toward Kit; the crab low on the far path edge; Talk lights along the track.
+  // Feet Kit (976,582), guardian (1280,488), crab (881,540) on 1800x700.
+  // Director a7589cce: the Talk lights sit low on the sand track as glow pools, never at Kit's face, and the last bright
+  // point lands inside the cave mouth: (1084,510) beside Kit's feet, (1239,464) up the track, (1481,410) in the visible cave cavity (Art handoff C16CAEB1).
   'ck-m1': {
-    kit: { at: new THREE.Vector2(1.0, .3), height: 1.25, yaw: .35 },
-    guest: { at: new THREE.Vector2(2.3, -1.0), height: 1.7, yaw: -.45 },
-    guest2: { at: new THREE.Vector2(1.85, .35), height: .32, yaw: -.35 },
-    lights: [new THREE.Vector3(.15, .75, .6), new THREE.Vector3(.4, .8, -.2), new THREE.Vector3(.6, .85, -1.0)],
+    kit: { at: new THREE.Vector2(.55, .45), height: 1.25, yaw: THREE.MathUtils.degToRad(45) },
+    guest: { at: new THREE.Vector2(2.35, -2.05), height: 1.7, yaw: THREE.MathUtils.degToRad(-35.8) },
+    guest2: { at: new THREE.Vector2(.15, -.4), height: .32, yaw: THREE.MathUtils.degToRad(25.2) },
+    lights: [new THREE.Vector3(1.05, .15, -.35), new THREE.Vector3(2.0, .2, -1.55), new THREE.Vector3(3.7, .4, -2.6)],
   },
   'ck-m2': {
     kit: { at: new THREE.Vector2(1.0, -.2), height: 1.25, yaw: .35 },
