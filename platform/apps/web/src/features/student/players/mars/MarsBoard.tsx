@@ -25,15 +25,23 @@ export function MarsBoard({ mission, run, locale }: {
   const done = run?.passed && run.dropped;
   const id = missionIds.indexOf(mission.id);
   const label = run ? t.where(run) : t.startAt;
-  if (id >= 0) return <div className="mars-board mars-board-still" role="img" aria-label={label}>
+  // Same status line as the 3D stage ("Rover at the dock" / "Rover at tile n of m"), so Lite and Full read alike.
+  const where = run?.passed ? t.atDock : t.at(Math.max(1, (run?.steps.filter(s => s.did === 'forward').length ?? 0) + 1), map.tiles.length);
+  if (id >= 0) return <><div className="mars-board mars-board-still" role="img" aria-label={label}>
     {(['wide', 'phone'] as const).map(size => <div key={size} className={`mars-still-${size}`}>
       <img className="mars-still-backdrop" src={stills[`./art/still-${id}-${size}.webp`]} alt=""/>
-      {points[`${id}-${size}` as keyof typeof points]?.map(p => <span key={p.cell.join(',')} className="mars-still-point" data-walked={walked.has(p.cell.join(',')) || undefined}
-        data-lit={(done && done[0] === p.cell[0] && done[1] === p.cell[1]) || undefined} style={{ left: `${p.x}%`, top: `${p.y}%` }}>
-        {p.cell.join(',') === end.join(',') && <img src={roverStill} alt="" style={{ transform: `rotate(${ROT[facing]}deg)` }}/>}
-      </span>)}
+      {points[`${id}-${size}` as keyof typeof points]?.map(p => {
+        const key = p.cell.join(','), isDock = map.docks.some(d => d.join(',') === key), isRover = key === end.join(',');
+        return <span key={key} className="mars-still-point" data-walked={walked.has(key) || undefined}
+          data-lit={(done && done[0] === p.cell[0] && done[1] === p.cell[1]) || undefined} style={{ left: `${p.x}%`, top: `${p.y}%` }}>
+          {isRover && <img src={roverStill} alt="" style={{ transform: `rotate(${ROT[facing]}deg)` }}/>}
+          {/* The same name tags as the 3D stage, so the 2D still reads at a glance (QA 6eeb35c3: Lite 390 end 85). */}
+          {isDock && !isRover && <span className="mars-still-tag" data-kind="dock" aria-hidden="true">{t.dock}</span>}
+          {isRover && <span className="mars-still-tag" data-kind="rover" aria-hidden="true">{t.rover}</span>}
+        </span>;
+      })}
     </div>)}
-  </div>;
+  </div><p className="mars-where" aria-hidden="true">{where}</p></>;
   return <div className="mars-board">
     <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={run ? t.where(run) : t.startAt}>
       <defs><radialGradient id="mars-board-sand" cx="40%" cy="30%" r="80%"><stop offset="0" stopColor="#d2835a"/><stop offset="1" stopColor="#a9533a"/></radialGradient></defs>

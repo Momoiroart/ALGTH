@@ -151,6 +151,20 @@ it('lit dock in the still: ring on ::before, anchor keeps 5% and the Rover image
   expect(lit).toHaveLength(2);
   for (const point of lit) expect(point.querySelector('img')?.getAttribute('src')).toBe('/art/rover-still.webp');
   expect(host.querySelector('.mars-line')?.textContent).toBe('The base lights up! Mission done.');
+  // QA 6eeb35c3 (Lite 390 end 85): the still carries the 3D stage's tags and status line so the end reads at a glance.
+  for (const point of lit) expect(point.querySelector('.mars-still-tag[data-kind=rover]')?.textContent).toBe('Rover');
+  expect(host.querySelector('.mars-board-still ~ .mars-where')?.textContent).toBe('Rover at the dock');
+});
+
+it('Lite still before the run: dock and Rover tags on their tiles, status "tile 1 of n"', async () => {
+  await render({ locale: 'th' });
+  const phone = host.querySelector('.mars-still-phone')!;
+  expect(phone.querySelector('.mars-still-tag[data-kind=dock]')?.textContent).toBe('แท่นชาร์จ');
+  expect(phone.querySelector('.mars-still-tag[data-kind=rover]')?.textContent).toBe('Rover');
+  expect(host.querySelector('.mars-where')?.textContent).toBe('Rover อยู่ที่ช่อง 1 จาก 4');
+  const css = marsCss();
+  const phoneCss = css.slice(css.indexOf('@media (max-width: 720px) {\n  .mars-still-wide'));
+  expect(phoneCss).toMatch(/\.mars-board-still \.mars-still-phone \{[^}]*width: max\(100cqw/);
 });
 
 it('XP once: the last mission saves once; a reload with the saved draft opens done and never saves again', async () => {
