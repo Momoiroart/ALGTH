@@ -72,6 +72,22 @@ describe('beat helpers', () => {
     expect(beatStill({ ...art, beats: [{}, {}] }, 2)).toBe(png('still-0'));
     expect(beatOverlays({ ...art, beats: undefined }, 2)).toEqual([]);
   });
+
+  it('opt-in ground light (under) draws above mid and below the live cast; front overlays stay above it', async () => {
+    // Director 2c2e4698: trail / cave glow must never wash over Kit or the guest.
+    const sets: BannerLayerSets = { 'ck-m1': { ...SETS['ck-m1']!, beats: [{}, { under: [png('trail')], still: png('still-1') }, { under: [png('cave')], overlays: [png('rim')], still: png('still-2') }] } };
+    reduced = false;
+    await act(async () => root.render(h(MemoryRouter, null, h(QuestPicker, { map, course: knight, modules: [m1], lessons, classId: 'B', locale: 'en', t: studentEn, calm: false, scene: true, bannerLayerSets: sets }))));
+    await act(async () => { await vi.dynamicImportSettled(); });
+    const order = () => [...host.querySelectorAll<HTMLElement>('.quest-banner-layers > .quest-banner-layer')].map(node => node.dataset.layer);
+    expect(order()).toEqual(['bg', 'mid', 'char', 'fg']);
+    await act(async () => { q<HTMLButtonElement>('.quest-banner-hit')!.click(); });
+    expect(order()).toEqual(['bg', 'mid', 'beat-under', 'char', 'fg']);
+    await act(async () => { q<HTMLButtonElement>('.quest-banner-hit')!.click(); });
+    expect(order()).toEqual(['bg', 'mid', 'beat-under', 'beat-under', 'char', 'beat', 'fg']);
+    expect(host.querySelector('.quest-banner-layer[data-layer="char"]')?.classList.contains('quest-banner-live')).toBe(true);
+    expect(host.querySelectorAll('canvas')).toHaveLength(1);
+  });
 });
 
 describe('Quest banner with an accepted layer set (fixture)', () => {

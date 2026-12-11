@@ -31,6 +31,8 @@
 .quest-banner-live > * { position: absolute; inset: 0; width: 100%; height: 100%; }
 /* Talk beat overlays (full-frame, same canvas) fade in; the parallax factor matches char so they stay registered. */
 .quest-banner-layer[data-layer="beat"] { --parallax: 12px; animation: quest-beat-in 420ms ease-out both; }
+/* Ground light under the cast (trail, cave mouth) moves with mid, the plane it is painted on. */
+.quest-banner-layer[data-layer="beat-under"] { --parallax: 8px; animation: quest-beat-in 420ms ease-out both; }
 @keyframes quest-beat-in { from { opacity: 0; } to { opacity: 1; } }
 .quest-banner-layers[data-calm] .quest-banner-layers-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--layer-x) var(--layer-y); }
 /* Reduced motion (and Lite through the calm prop): the still only, no motion, no transition. */

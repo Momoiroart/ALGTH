@@ -11,12 +11,14 @@ export type BannerLayerKey = (typeof BANNER_LAYER_ORDER)[number];
 /** Talk beats (place / problem / result). Director d4bccf61 + Art 2589881a: each beat may add full-frame RGBA overlays
  *  (same 1800x700 canvas and camera as the layers, so no x/y) drawn between `char` and `fg`, and, for Lite / reduced
  *  motion, a still of that beat. A beat without art keeps the previous beat's picture. */
-export type BannerBeatArt = { overlays?: readonly string[]; still?: string };
+/** `under` (Director 2c2e4698, opt-in): world light tied to the ground (trail glow, cave mouth) drawn above `mid` and BELOW
+ *  the cast, so it can never wash over Kit or the guest; `overlays` stay above the cast for intentional front accents. */
+export type BannerBeatArt = { overlays?: readonly string[]; under?: readonly string[]; still?: string };
 export type BannerLayersArt = Record<BannerLayerKey, string> & { still: string; beats?: readonly BannerBeatArt[] };
 
 /** The overlays on screen at `beat`: every overlay of beats 1..beat (beat 0 is the base scene), so the scene builds up. */
-export function beatOverlays(art: BannerLayersArt, beat: number): string[] {
-  return (art.beats ?? []).slice(1, beat + 1).flatMap(step => step.overlays ?? []);
+export function beatOverlays(art: BannerLayersArt, beat: number, place: 'overlays' | 'under' = 'overlays'): string[] {
+  return (art.beats ?? []).slice(1, beat + 1).flatMap(step => step[place] ?? []);
 }
 /** The still for `beat`: that beat's own still, else the nearest earlier one, else the base still (beat 0). */
 export function beatStill(art: BannerLayersArt, beat: number): string {
@@ -78,12 +80,14 @@ export function QuestBannerLayers({ art, alt, locale, calm = false, beat = 0, li
     <img className="quest-banner-layers-still" src={still} alt={alt[lang]} width={1600} height={600} draggable={false}/>
   </div>;
 
-  const overlays = beatOverlays(art, beat);
+  const overlays = beatOverlays(art, beat), under = beatOverlays(art, beat, 'under');
   const layer = (name: BannerLayerKey) => <img key={name} className="quest-banner-layer" data-layer={name} src={art[name]}
     alt={name === 'char' ? alt[lang] : ''} aria-hidden={name === 'char' ? undefined : 'true'} width={1800} height={700} draggable={false}/>;
   return <div className="quest-banner-layers" data-layers="" data-beat={beat} data-live={live ? '' : undefined} ref={root}>
     {layer('bg')}
     {layer('mid')}
+    {under.map((src, i) => <img key={`under-${i}-${src}`} className="quest-banner-layer quest-banner-beat" data-layer="beat-under"
+      src={src} alt="" aria-hidden="true" width={1800} height={700} draggable={false}/>)}
     {/* The live scene (Kit + guest in 3D) takes the char slot; without it the painted char layer shows. */}
     {live ? <div className="quest-banner-layer quest-banner-live" data-layer="char">{live}</div> : layer('char')}
     {overlays.map((src, i) => <img key={`beat-${i}-${src}`} className="quest-banner-layer quest-banner-beat" data-layer="beat"
