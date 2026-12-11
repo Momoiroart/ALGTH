@@ -225,6 +225,13 @@ export const studentEn = {
     'Each card is one of your courses. Your class comes with you when you switch.',
   ],
   introCoursesTry: 'Tap another course card to sail there.',
+  // Quest 09-11 (Owner 11 Dec plan 11): the module banner's last Talk beat and its cast in words, per CK module. M1 keeps
+  // harborResult (lanterns); M2 follows its own lessons (ck-l6-l8: snow, castle gate, dragon tower). Draft wording.
+  questModuleResult: { 'ck-m2': 'Cross the snow, open the castle gate and reach the top of the dragon tower.' } as Partial<Record<'ck-m1' | 'ck-m2', string>>,
+  questBannerCast: {
+    'ck-m1': 'Kit stands at the desert camp with the stone guardian and a cave crab.',
+    'ck-m2': 'Kit stands on the snowy path with the baby dragon, below the dragon tower.',
+  } as Record<'ck-m1' | 'ck-m2', string>,
   questExplore: 'Explore the island in 3D', questProgress: (done: number, total: number, stars: number) => `${done} / ${total} lessons · ${stars} stars`,
   companionNames: { wun: 'Wun', tumtum: 'Tumtum', mok: 'Mok', tao: 'Captain Tao' },
   companionGrowth: 'Finish every lesson in this module to reveal your companions’ new look.',

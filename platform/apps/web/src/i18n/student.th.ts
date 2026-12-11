@@ -214,6 +214,11 @@ export const studentTh: StudentCopy = {
     'การ์ดแต่ละใบคือคอร์สของเรา สลับคอร์สแล้วคลาสเดิมยังตามไปด้วย',
   ],
   introCoursesTry: 'แตะการ์ดคอร์สอื่นเพื่อแล่นเรือไปที่นั่น',
+  questModuleResult: { 'ck-m2': 'ข้ามหิมะ เปิดประตูปราสาท แล้วไปให้ถึงยอดหอคอยมังกร' },
+  questBannerCast: {
+    'ck-m1': 'คิตยืนอยู่ที่แคมป์กลางทะเลทราย กับผู้พิทักษ์หินและปูจากถ้ำ',
+    'ck-m2': 'คิตยืนบนทางหิมะกับลูกมังกร ใต้หอคอยมังกร',
+  },
   questExplore: 'สำรวจเกาะ 3D', questProgress: (done: number, total: number, stars: number) => `ผ่านแล้ว ${done} / ${total} บท · ${stars} ดาว`,
   companionNames: { wun: 'วุ้น', tumtum: 'ตุ้มตุ้ม', mok: 'หมอก', tao: 'กัปตันเต่า' },
   companionGrowth: 'ทำทุกบทเรียนในโมดูลนี้ให้สำเร็จ เพื่อเผยโฉมใหม่ของเพื่อนร่วมทาง',

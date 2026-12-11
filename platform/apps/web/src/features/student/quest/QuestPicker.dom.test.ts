@@ -145,8 +145,33 @@ describe('Quest List Picker choosing', () => {
     expect(banner.dataset.beat).toBe('place');
     act(() => talk.click());
     expect(banner.dataset.beat).toBe('problem');
-    expect(banner.querySelector('a.quest-explore')?.getAttribute('href')).toBe('/learn/courses?course=ck&unit=m1&class=B&view=3d');
+    // Quest 09-11: the 3D entry opens the course's island sea, not the flat lesson list that &unit= used to draw.
+    expect(banner.querySelector('a.quest-explore')?.getAttribute('href')).toBe('/learn/courses?course=ck&class=B&view=3d');
     expect(banner.querySelector('a.quest-explore')?.textContent).toContain(t.questExplore);
+  });
+
+  // Quest 09-11 (plan 11): M2's last beat is its own outcome (snow, castle, tower), never M1's lantern line.
+  it.each(['en', 'th'] as const)('M2 (%s): Talk ends on the frost outcome, M1 keeps the lantern result', locale => {
+    const t = show(locale, 'm2');
+    const hit = q<HTMLButtonElement>('.quest-banner-hit')!;
+    act(() => hit.click()); act(() => hit.click());
+    expect(q('.quest-banner')?.dataset.beat).toBe('result');
+    const m2Line = q('.quest-banner-line')?.textContent ?? '';
+    expect(m2Line).toBe(t.questModuleResult['ck-m2']);
+    expect(m2Line).not.toMatch(/lantern|ตะเกียง/i);
+    act(() => root.unmount()); root = createRoot(host);
+    show(locale);
+    const hit1 = q<HTMLButtonElement>('.quest-banner-hit')!;
+    act(() => hit1.click()); act(() => hit1.click());
+    expect(q('.quest-banner-line')?.textContent).toBe(t.harborResult('coding-knight'));
+  });
+
+  it.each(['en', 'th'] as const)('names Kit and the module guest in words (%s): M1 guardian + crab, M2 baby dragon', locale => {
+    const t = show(locale);
+    expect(q('.quest-banner .quest-sr')?.textContent).toBe(t.questBannerCast['ck-m1']);
+    act(() => root.unmount()); root = createRoot(host);
+    show(locale, 'm2');
+    expect(q('.quest-banner .quest-sr')?.textContent).toBe(t.questBannerCast['ck-m2']);
   });
 });
 

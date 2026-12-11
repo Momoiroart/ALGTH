@@ -142,7 +142,9 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   const story = (t.moduleStories as Record<string, { title: string; purpose: string; story: string }>)[moduleNarrativeKey(current.id, slugs(current.id))];
   const counts = countLessons(quests);
   const stars = quests.filter(lesson => lesson.state === 'completed' || lesson.state === 'mastered').length;
-  const line = beat === 0 ? story?.purpose : beat === 1 ? story?.story : t.harborResult(course.slug);
+  // Beat 2 (result) is the module's own outcome where one is written (M2: snow, castle, dragon tower, not M1's lanterns).
+  const line = beat === 0 ? story?.purpose : beat === 1 ? story?.story
+    : (wallKey && t.questModuleResult[wallKey]) || t.harborResult(course.slug);
   const chosenIndex = chosen ? quests.indexOf(chosen) : -1;
   const locked = chosen?.state === 'locked';
   const finished = chosen && (chosen.state === 'completed' || chosen.state === 'mastered');
@@ -298,12 +300,16 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
       </div>}
       <div className="quest-banner-copy">
         <h2 id={bannerId}>{moduleTitle(current)}</h2>
+        {/* The still and the scene are decorative; say who is in the picture (Kit and the module's guest) in words. */}
+        {wallKey && <p className="quest-sr">{t.questBannerCast[wallKey]}</p>}
         <p className="quest-banner-line" aria-live="polite">{line}</p>
         <p className="quest-banner-progress">
           <span className="quest-bar" aria-hidden="true"><span style={{ width: `${counts.total ? counts.completed / counts.total * 100 : 0}%` }}/></span>
           <span>{t.questProgress(counts.completed, counts.total, stars)}</span>
         </p>
-        <Link className="quest-explore" to={`${withModule(current.id)}&view=3d`} data-cue="select"><MapIcon size={18} aria-hidden="true"/>{t.questExplore}</Link>
+        {/* Quest 09-11: «สำรวจเกาะ 3D» opens the course's 3D island sea (ModuleSea). With &unit= the same URL drew the flat
+            lesson list instead (unitView); arriving at an island there comes back here on that module. */}
+        <Link className="quest-explore" to={`${mapLink(classId, '', course.id)}&view=3d`} data-cue="select"><MapIcon size={18} aria-hidden="true"/>{t.questExplore}</Link>
       </div>
       {!wallKey && <img className="quest-banner-art" src={island} alt="" width={512} height={512} draggable={false}/>}
       {/* Wide: a short cue in the approved coach words until Kit is first tapped (the Talk chip stays gone, Q5 ข). */}
