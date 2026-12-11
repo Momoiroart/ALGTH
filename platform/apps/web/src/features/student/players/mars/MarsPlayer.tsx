@@ -4,18 +4,19 @@
 // plays on the stage; a pass unlocks the next mission. Progress: the draft is the passed missions and the current program
 // as JSON. When every mission has passed, one run with one check per mission is recorded, then complete_lesson (XP once).
 // First-time blocks get the shared intro (cutscene + hands-on tutorial, Owner #11777).
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Flag, Lightbulb, RotateCcw } from 'lucide-react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type KeyboardEvent } from 'react';
+import { Blocks, Flag, Lightbulb, RotateCcw, X } from 'lucide-react';
 import { cue, isCalm } from '@algorithmics/course-sdk';
 import { runRover, type RoverRun } from '@algorithmics/posn/rover';
 import { MARS_M1_VERSION, isMarsSlug, marsLessons, type MarsMission, type MarsSlug } from '@algorithmics/posn/mars';
-import { RoverWorkspace, type RoverWorkspaceHandle } from '@algorithmics/posn/mars-workspace';
+import { RoverWorkspace, useNarrowPalette, type RoverWorkspaceHandle } from '@algorithmics/posn/mars-workspace';
 import { FeatureIntro, useIntroLearner } from '../../intro/FeatureIntro';
 import { intros as introMemoryStore } from '../../intro/introMemory';
 import type { Evidence, PlayerModule, PlayerProps } from '../../players';
 import { marsCopy, missLine } from './copy';
 import { MarsBoard } from './MarsBoard';
 import roverStill from './art/rover-hero.webp';
+import cadetArt from './art/cadet.svg';
 import './mars.css';
 
 const MarsStage3D = lazy(() => import('./MarsStage3D'));
@@ -60,6 +61,19 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const stageApi = useRef<{ play(run: RoverRun): Promise<void>; reset(): void } | null>(null);
   const [dragged, setDragged] = useState(false);
   const [flagRun, setFlagRun] = useState(false);
+  // Narrow screens: the palette drawer (closed by default; RoverWorkspace closes it after a drop or a tap on the canvas,
+  // and focus stays where the learner is). The toggle, X and Escape close it and put focus back on the toggle.
+  const narrow = useNarrowPalette();
+  const [paletteOpen, setPaletteOpen] = useState(false);
+  const paletteToggle = useRef<HTMLButtonElement>(null);
+  const setPalette = (open: boolean) => { workspace.current?.setPalette(open); if (!open) paletteToggle.current?.focus(); };
+  const paletteId = `mars-blocks-${mission.id}`;
+  // Capture phase: runs before Blockly's own flyout Escape (which would move focus into the workspace), from the toggle,
+  // the X or anywhere in the drawer.
+  const paletteKey = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || !paletteOpen) return;
+    event.preventDefault(); event.stopPropagation(); setPalette(false);
+  };
 
   // A new mission: clear the run, Rover back to the start, the mission's coach line.
   useEffect(() => {
@@ -103,17 +117,22 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const learner = useIntroLearner();
   const intros = useMemo(() => mission.firstTime.filter(id => !introMemoryStore.seen(learner, id)), [mission, learner]);
   type IntroKey = keyof typeof marsCopy.en.intro;
-  const introSpec: Record<string, { key: IntroKey; target: string; done: boolean }> = {
-    'mars.drag-block': { key: 'drag', target: '.mars-code .blocklyFlyout', done: dragged },
+  // Phone with the drawer closed: the palette steps point at the "Blocks" toggle and ask to open it first;
+  // once open (and on desktop) they point at the palette with the usual drag line.
+  const drawerClosed = narrow && !paletteOpen;
+  const paletteTarget = drawerClosed ? '.mars-code .mars-palette-toggle' : '.mars-code .blocklyFlyout';
+  const introSpec: Record<string, { key: IntroKey; target: string; done: boolean; palette?: true }> = {
+    'mars.drag-block': { key: 'drag', target: paletteTarget, done: dragged, palette: true },
     'mars.green-flag': { key: 'flag', target: '.mars-run', done: flagRun },
     'mars.drop-battery': { key: 'drop', target: '.mars-stage', done: !!run?.dropped },
-    'mars.turn': { key: 'turn', target: '.mars-code .blocklyFlyout', done: !!run?.steps.some(s => s.did === 'left' || s.did === 'right') },
+    'mars.turn': { key: 'turn', target: paletteTarget, done: !!run?.steps.some(s => s.did === 'left' || s.did === 'right'), palette: true },
     'mars.fix-bug': { key: 'fix', target: '.mars-run', done: !!run },
   };
   const words = (key: IntroKey, part: 'title' | 'caption' | 'say') => ({ en: marsCopy.en.intro[key][part], th: marsCopy.th.intro[key][part] });
   const introFor = (id: string) => {
     const spec = introSpec[id]; if (!spec) return null;
-    return { title: words(spec.key, 'title'), shots: [{ art: roverStill, fit: 'contain' as const, caption: words(spec.key, 'caption') }], target: spec.target, say: words(spec.key, 'say'), done: spec.done };
+    const say = spec.palette && drawerClosed ? { en: marsCopy.en.openBlocks, th: marsCopy.th.openBlocks } : words(spec.key, 'say');
+    return { title: words(spec.key, 'title'), shots: [{ art: roverStill, fit: 'contain' as const, caption: words(spec.key, 'caption') }], target: spec.target, say, done: spec.done };
   };
   const [introAt, setIntroAt] = useState(0);
   useEffect(() => setIntroAt(0), [index]);
@@ -132,10 +151,19 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       })}
     </ol>
     <div className="mars-play">
-      <section className="mars-code" aria-label={t.program}>
-        <header><h2>{t.program}</h2><span className="mars-chip" data-over={blocks > mission.maxBlocks || undefined}>{t.blocksUsed(blocks, mission.maxBlocks)}</span></header>
-        <RoverWorkspace key={mission.id} ref={workspace} locale={locale} palette={mission.palette} starter={mission.starter}
-          program={(draft.programs[mission.id] as never) ?? null} onCount={setBlocks} onDrag={() => setDragged(true)}/>
+      <section className="mars-code" aria-label={t.program} onKeyDownCapture={paletteKey}>
+        <header>
+          <h2>{t.program}</h2>
+          {/* Narrow screens only (mars.css): opens the palette drawer over the canvas. */}
+          <button ref={paletteToggle} type="button" className="mars-palette-toggle" aria-expanded={paletteOpen} aria-controls={paletteId}
+            onClick={() => setPalette(!paletteOpen)}><Blocks size={20} aria-hidden="true"/><span>{t.blocks}</span></button>
+          <span className="mars-chip" data-over={blocks > mission.maxBlocks || undefined}>{t.blocksUsed(blocks, mission.maxBlocks)}</span>
+        </header>
+        <div className="mars-code-body" data-palette={paletteOpen ? 'open' : undefined}>
+          <RoverWorkspace key={mission.id} ref={workspace} id={paletteId} locale={locale} palette={mission.palette} starter={mission.starter}
+            program={(draft.programs[mission.id] as never) ?? null} onCount={setBlocks} onDrag={() => setDragged(true)} onPalette={setPaletteOpen}/>
+          {paletteOpen && <button type="button" className="mars-palette-close" aria-label={t.closeBlocks} onClick={() => setPalette(false)}><X size={20} aria-hidden="true"/></button>}
+        </div>
       </section>
       <section className="mars-stage" aria-label={t.stage} data-note={line || hintOpen ? true : undefined}>
         {stage3d === '3d'
@@ -144,7 +172,8 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
             </Suspense>
           : <MarsBoard mission={mission} run={run} locale={locale}/>}
         <div className="mars-mission">
-          <span className="mars-cadet" aria-hidden="true"/>
+          {/* An <img>, not a CSS background: Lite drops every background image app-wide (lantern.css html[data-lite]). */}
+          <span className="mars-cadet" aria-hidden="true"><img src={cadetArt} alt=""/></span>
           <div><p className="mars-who">{t.cadet}</p><h2>{mission.copy[locale].title}</h2><p className="mars-goal">{mission.copy[locale].goal}</p></div>
         </div>
         {line && <p className="mars-line" data-mood={line.mood} role="status">{line.text}</p>}

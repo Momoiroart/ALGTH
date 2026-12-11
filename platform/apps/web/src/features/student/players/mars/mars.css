@@ -20,7 +20,10 @@
 .mars-code h2 { margin: 0; font: 800 17px/1.3 var(--font-display); }
 .mars-chip { padding: 4px 10px; border-radius: 999px; background: var(--mars-paper); color: var(--mars-muted); font: 700 13px/1.3 var(--font-display); }
 .mars-chip[data-over] { background: var(--mars-rust-soft); color: var(--mars-rust-deep); }
+.mars-code-body { position: relative; display: grid; min-height: 0; }
 .mars-blockly { min-height: 0; height: 100%; }
+/* The palette drawer controls exist only on narrow screens (<=720px). */
+.mars-palette-toggle, .mars-palette-close { display: none; }
 .mars-blockly .blocklyText { font-family: var(--font-display), Nunito, Sarabun, sans-serif !important; font-weight: 800 !important; }
 .mars-blockly .blocklyFlyoutScrollbar { display: none; }
 
@@ -36,12 +39,17 @@
 .mars-still-backdrop { position: absolute; inset: 0; width: 100%; height: 100%; }
 .mars-still-point { position: absolute; width: 5%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; }
 .mars-still-point[data-walked] { background: rgb(159 227 247 / .36); }
+/* The battery is down: the dock lights up in the still too. A ring on its own layer, so the anchor (and the Rover sized
+   from it) keeps its size and place; border + fill only, which Lite keeps (it drops shadows and background images). */
+.mars-still-point[data-lit]::before { content: ''; position: absolute; inset: -20%; border: 3px solid #9fe3f7; border-radius: 50%; background: rgb(159 227 247 / .55); pointer-events: none; }
 .mars-still-point img { position: absolute; width: 145%; left: -22%; bottom: 5%; }
 @media (max-width: 720px) { .mars-still-wide { display: none; } .mars-still-phone { display: block; } }
 .mars-tag { position: absolute; left: 0; top: 0; padding: 4px 10px; border-radius: 999px; background: var(--mars-surface); font: 800 13px/1.3 var(--font-display); white-space: nowrap; pointer-events: none; }
 .mars-tag[data-kind=dock] { background: var(--mars-ice); color: #12394a; }
 .mars-mission { position: absolute; left: 16px; top: 16px; display: flex; gap: 12px; align-items: center; max-width: min(540px, calc(100% - 32px)); padding: 10px 16px 10px 10px; border-radius: 18px; background: color-mix(in srgb, var(--mars-surface) 94%, transparent); box-shadow: 0 6px 18px -10px rgb(60 20 10 / .5); }
-.mars-cadet { flex: none; width: 52px; height: 52px; border-radius: 50%; background: #f6e3c8 url('./art/cadet.svg') center / 100% no-repeat; }
+/* The face is an <img> so Lite (html[data-lite] drops background images) still shows Cadet Mina. */
+.mars-cadet { flex: none; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; background-color: #f6e3c8; }
+.mars-cadet img { display: block; width: 100%; height: 100%; }
 .mars-who { margin: 0; color: var(--mars-rust); font: 700 13px/1.3 var(--font-display); }
 .mars-mission h2 { margin: 0; font: 800 18px/1.35 var(--font-display); }
 .mars-goal { margin: 2px 0 0; color: var(--mars-muted); font-size: 15px; }
@@ -72,6 +80,12 @@
   .mars-hint { top: auto; left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 7px 12px; font-size: 13px; line-height: 1.35; border-radius: 12px; }
   .mars-stage:has(.mars-hint) .mars-line { visibility: hidden; }
   .mars-code { min-height: 260px; }
+  /* Title + "Blocks" toggle + count need ~394-416px with a 12-block count; the phone panel is 302-372px (FigCraft, 11 Dec):
+     the count wraps to its own line instead of running past the panel. */
+  .mars-code header { padding: 8px 12px; flex-wrap: wrap; row-gap: 6px; }
+  .mars-palette-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: auto; padding: 0 14px; border: 1.5px solid var(--mars-rust); border-radius: 999px; background: var(--mars-rust-soft); color: var(--mars-rust-deep); font: 800 14px/1.2 var(--font-display); cursor: pointer; }
+  .mars-palette-toggle[aria-expanded=true] { background: var(--mars-rust); color: #fff; }
+  .mars-palette-close { display: grid; place-items: center; position: absolute; right: 8px; top: 8px; z-index: 2; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--mars-surface); color: var(--mars-rust-deep); box-shadow: 0 2px 6px rgb(53 32 42 / .28); cursor: pointer; }
   .mars-mission { left: 8px; top: 8px; right: 8px; max-width: none; gap: 8px; padding: 8px 12px 8px 8px; }
   .mars-cadet { width: 38px; height: 38px; }
   .mars-mission h2 { font-size: 15px; } .mars-goal { display: none; }

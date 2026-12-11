@@ -5,6 +5,7 @@ export const marsCopy = {
   en: {
     program: "Rover's program", stage: 'Mars stage', missions: 'Missions', cadet: 'Cadet Mina', rover: 'Rover', dock: 'Charging dock',
     run: 'Run program', reset: 'Reset', hint: 'Hint', next: 'Next mission', passedWord: 'done',
+    blocks: 'Blocks', closeBlocks: 'Close blocks', openBlocks: 'Tap "Blocks" to open the blocks first.',
     blocksUsed: (n: number, max: number) => `${n} of ${max} blocks`,
     missionDone: 'The base lights up! Mission done.', builtIt: 'Your own route works. Lesson complete!',
     lessonDone: 'Lesson complete. XP saved.', saveFailed: 'Could not save. Check your connection and run again.',
@@ -22,6 +23,7 @@ export const marsCopy = {
   th: {
     program: 'โปรแกรมของ Rover', stage: 'ฉากดาวอังคาร', missions: 'ภารกิจ', cadet: 'นักบินฝึกหัดมีนา', rover: 'Rover', dock: 'แท่นชาร์จ',
     run: 'เริ่มโปรแกรม', reset: 'เริ่มใหม่', hint: 'คำใบ้', next: 'ภารกิจถัดไป', passedWord: 'ผ่านแล้ว',
+    blocks: 'บล็อก', closeBlocks: 'ปิดแถบบล็อก', openBlocks: 'แตะปุ่ม “บล็อก” เพื่อเปิดแถบบล็อกก่อน',
     blocksUsed: (n: number, max: number) => `ใช้ ${n} จาก ${max} บล็อก`,
     missionDone: 'ไฟฐานติดแล้ว! ภารกิจสำเร็จ', builtIt: 'เส้นทางของเธอใช้ได้ จบบทเรียนแล้ว!',
     lessonDone: 'จบบทเรียนแล้ว บันทึก XP แล้ว', saveFailed: 'บันทึกไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วกดเริ่มอีกครั้ง',

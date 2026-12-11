@@ -28,7 +28,8 @@ export function MarsBoard({ mission, run, locale }: {
   if (id >= 0) return <div className="mars-board mars-board-still" role="img" aria-label={label}>
     {(['wide', 'phone'] as const).map(size => <div key={size} className={`mars-still-${size}`}>
       <img className="mars-still-backdrop" src={stills[`./art/still-${id}-${size}.webp`]} alt=""/>
-      {points[`${id}-${size}` as keyof typeof points]?.map(p => <span key={p.cell.join(',')} className="mars-still-point" data-walked={walked.has(p.cell.join(',')) || undefined} style={{ left: `${p.x}%`, top: `${p.y}%` }}>
+      {points[`${id}-${size}` as keyof typeof points]?.map(p => <span key={p.cell.join(',')} className="mars-still-point" data-walked={walked.has(p.cell.join(',')) || undefined}
+        data-lit={(done && done[0] === p.cell[0] && done[1] === p.cell[1]) || undefined} style={{ left: `${p.x}%`, top: `${p.y}%` }}>
         {p.cell.join(',') === end.join(',') && <img src={roverStill} alt="" style={{ transform: `rotate(${ROT[facing]}deg)` }}/>}
       </span>)}
     </div>)}
