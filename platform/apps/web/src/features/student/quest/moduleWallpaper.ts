@@ -165,13 +165,35 @@ const LAYOUTS: Record<ModuleWallpaperKey, Layout> = {
   },
 };
 
+/** Cast-only layout (Art c238e8e0): over the painted layers the copy panel covers the left half on desktop, so Kit, the
+ *  guest and the Talk lights stand right of centre with every foot inside the 1600x600 safe area (y <= 650 on the
+ *  1800x700 canvas). Projected with this module's camera (eye/target/fov/minHorizontalFov as in LAYOUTS) onto 1800x700:
+ *    M1 Kit feet (1120,631) head (1123,248), guardian feet (1435,582) head (1443,134), crab feet (1316,603),
+ *       lights (1063,344) (1217,337) (1352,332).
+ *    M2 Kit feet (1112,640) head (1115,274), dragon feet (1450,631) head (1454,375),
+ *       lights (1022,272) (1175,142) (1297,103).
+ *  Art paints char / shadows / beat overlays to these. The full 3D scene (no layer set) keeps LAYOUTS unchanged. */
+export const CAST_ONLY_LAYOUTS: Record<ModuleWallpaperKey, Pick<Layout, 'kit' | 'guest' | 'guest2' | 'lights'>> = {
+  'ck-m1': {
+    kit: { at: new THREE.Vector2(1.0, 1.15), height: 1.25, yaw: .35 },
+    guest: { at: new THREE.Vector2(2.3, .4), height: 1.7, yaw: -.45 },
+    guest2: { at: new THREE.Vector2(1.75, .75), height: .32, yaw: -.35 },
+    lights: [new THREE.Vector3(.9, .9, .2), new THREE.Vector3(1.7, .9, -.7), new THREE.Vector3(2.6, .9, -1.6)],
+  },
+  'ck-m2': {
+    kit: { at: new THREE.Vector2(1.0, .95), height: 1.25, yaw: .35 },
+    guest: { at: new THREE.Vector2(2.2, .8), height: .9, yaw: -.55 },
+    lights: [new THREE.Vector3(.8, 1.3, -.8), new THREE.Vector3(1.8, 2.1, -2.4), new THREE.Vector3(3.0, 2.6, -4.2)],
+  },
+};
+
 export function mountModuleWallpaper(host: HTMLElement, key: ModuleWallpaperKey, init: { still: boolean; beat?: number;
   /** Director d4bccf61: over Art's painted layers the scene draws only the cast (Kit, guest, contact shadows, Talk lights)
    *  on a transparent canvas; the sky, ridges, ground, places, rays and motes come from the painted bg / mid / fg. */
   castOnly?: boolean },
   cb: { onState(state: BannerState): void }): ModuleWallpaper {
   const { still, castOnly = false } = init;
-  const palette = PALETTES[key], layout = LAYOUTS[key];
+  const palette = PALETTES[key], layout: Layout = castOnly ? { ...LAYOUTS[key], guest2: undefined, ...CAST_ONLY_LAYOUTS[key] } : LAYOUTS[key];
   let state: BannerState = 'loading', ended = false, paused = false, beat = Math.max(0, Math.min(MODULE_TALK_STEPS - 1, init.beat ?? 0));
   const abort = new AbortController();
   const scene = new THREE.Scene();
