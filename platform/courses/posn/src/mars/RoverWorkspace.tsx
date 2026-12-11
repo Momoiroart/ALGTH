@@ -102,7 +102,10 @@ export const RoverWorkspace = forwardRef<RoverWorkspaceHandle, RoverWorkspacePro
     }
     const saved = (program as { blocks?: { blocks?: unknown[] } } | null)?.blocks?.blocks;
     const blocks = kept.current ?? saved ?? stack(starter); kept.current = null;
-    Blockly.serialization.workspaces.load({ blocks: { languageVersion: 0, blocks } }, ws);
+    // Loading the saved or starter program is not the learner dragging a block: without this, its BLOCK_CREATE events
+    // reached the listener below and finished the first-time "drag a block" tutorial before it was shown (step 2, 11 Dec).
+    Blockly.Events.disable();
+    try { Blockly.serialization.workspaces.load({ blocks: { languageVersion: 0, blocks } }, ws); } finally { Blockly.Events.enable(); }
     const count = () => handlers.current.onCount(flagStacks(Blockly.serialization.workspaces.save(ws) as BlockProgram).blocks);
     count();
     ws.addChangeListener(event => {

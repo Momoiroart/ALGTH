@@ -26,15 +26,25 @@ const fake = vi.hoisted(() => {
     drop(block: unknown) { this.blocks.push(block); for (const run of this.listeners) run({ type: 'create', isUiEvent: false }); }
   }
   const made: Workspace[] = [];
-  return { Flyout, Workspace, made };
+  const events = { off: 0 };
+  return { Flyout, Workspace, made, events };
 });
 vi.mock('blockly/core', () => ({
   setLocale() {}, svgResize() {},
   Theme: { defineTheme: (name: string) => ({ name }) }, Themes: { Zelos: {} },
-  Events: { BLOCK_CREATE: 'create', BLOCK_DELETE: 'delete', BLOCK_MOVE: 'move', BLOCK_CHANGE: 'change' },
+  Events: { BLOCK_CREATE: 'create', BLOCK_DELETE: 'delete', BLOCK_MOVE: 'move', BLOCK_CHANGE: 'change',
+    disable() { fake.events.off++; }, enable() { fake.events.off--; } },
   inject: (_host: Element, options: Record<string, unknown>) => { const ws = new fake.Workspace(options); fake.made.push(ws); return ws; },
   serialization: { workspaces: {
-    load: (state: { blocks: { blocks: unknown[] } }, ws: InstanceType<typeof fake.Workspace>) => { ws.blocks = [...state.blocks.blocks]; },
+    // Like Blockly: loading queues a BLOCK_CREATE per block unless events are disabled, and the queue fires on a timer,
+    // so a listener added right after load() still receives them.
+    load: (state: { blocks: { blocks: unknown[] } }, ws: InstanceType<typeof fake.Workspace>) => {
+      ws.blocks = [...state.blocks.blocks];
+      if (!fake.events.off) {
+        const n = ws.blocks.length;
+        setTimeout(() => { for (let i = 0; i < n; i++) for (const run of ws.listeners) run({ type: 'create', isUiEvent: false }); }, 0);
+      }
+    },
     save: (ws: InstanceType<typeof fake.Workspace>) => ({ blocks: { languageVersion: 0, blocks: [...ws.blocks] } }),
   } },
 }));
@@ -81,6 +91,15 @@ it('phone: the drawer is closed on load, the parent hears "closed", no sideways 
   expect(live().options.move).toMatchObject({ scrollbars: { horizontal: false, vertical: true } });
   expect(host.querySelector('#mars-blocks-straight.mars-blockly')).not.toBeNull();
   expect((live().blocks[0] as Block).type).toBe('rover_flag');
+});
+
+it('loading the starter or saved program is not a drag (the first-time drag tutorial still shows)', async () => {
+  const { onDrag } = await mount();
+  await act(async () => { await new Promise(resolve => setTimeout(resolve, 10)); });
+  expect(fake.events.off).toBe(0);
+  expect(onDrag).not.toHaveBeenCalled();
+  await act(async () => live().drop({ type: 'rover_forward' }));
+  expect(onDrag).toHaveBeenCalledTimes(1);
 });
 
 it('phone: setPalette opens and closes the drawer and reports each change once', async () => {

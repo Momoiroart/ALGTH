@@ -90,7 +90,8 @@ const doneLine = { en: 'The base lights up! Mission done.', th: 'ไฟฐาน
 const openLine = { en: 'Tap "Blocks" to open the blocks first.', th: 'แตะปุ่ม “บล็อก” เพื่อเปิดแถบบล็อกก่อน' };
 const dragLine = { en: 'Drag "drive forward 1" under "when clicked".', th: 'ลาก “เดินหน้า 1 ช่อง” มาต่อใต้ “เมื่อคลิก”' };
 const flyoutShown = page => page.evaluate(() => { const f = document.querySelector('.mars-code .blocklyFlyout'); if (!f) return false; const r = f.getBoundingClientRect(); return getComputedStyle(f).display !== 'none' && r.width > 0; });
-const mainBlocks = page => page.locator('.mars-blockly svg.blocklySvg > g.blocklyWorkspace > g.blocklyBlockCanvas .blocklyDraggable').count();
+// Top-level block groups on the program canvas (a child block inside a stack is nested, so count direct children only).
+const mainBlocks = page => page.locator('.mars-blockly svg.blocklySvg > g.blocklyWorkspace > g.blocklyBlockCanvas > g.blocklyDraggable').count();
 const overlap = (a, b) => !!a && !!b && a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
 
 try {
@@ -160,19 +161,24 @@ try {
         const state = await page.evaluate(() => ({ focus: document.activeElement?.className ?? '', expanded: document.querySelector('.mars-palette-toggle')?.getAttribute('aria-expanded') }));
         check(!(await flyoutShown(page)) && state.expanded === 'false' && /mars-palette-toggle/.test(String(state.focus)), 'C3', `${where}/escape-${from}`, JSON.stringify(state));
       }
-      // Canvas tap.
+      // Canvas tap: empty canvas between the open drawer and the vertical scrollbar (the corner is the scrollbar handle).
       await toggle.click(); await settle(page);
       const canvas = await box(page, '.mars-blockly');
-      await page.mouse.click(canvas.x + canvas.width - 12, canvas.y + canvas.height - 12); await settle(page);
+      const flyBox = await box(page, '.mars-code .blocklyFlyout');
+      const tapX = ((flyBox ? flyBox.x + flyBox.width : canvas.x) + canvas.x + canvas.width) / 2 - 20;
+      await page.mouse.click(tapX, canvas.y + canvas.height / 2); await settle(page);
       const tap = await page.evaluate(() => ({ focus: document.activeElement?.className ?? '', expanded: document.querySelector('.mars-palette-toggle')?.getAttribute('aria-expanded') }));
       check(!(await flyoutShown(page)) && tap.expanded === 'false' && !/mars-palette-toggle/.test(String(tap.focus)), 'C4', `${where}/canvas-tap`, JSON.stringify(tap));
       // Drag a block from the drawer onto the canvas.
       const before = await mainBlocks(page);
       await toggle.click(); await settle(page);
+      // Drag a block out of the drawer: grab near its top-left and pull right, as a learner does (a long diagonal pull
+      // first scrolls the drawer instead).
       const src = await box(page, '.mars-code .blocklyFlyout .blocklyDraggable >> nth=1');
       if (src) {
-        await page.mouse.move(src.x + 12, src.y + src.height / 2); await page.mouse.down();
-        await page.mouse.move(canvas.x + canvas.width * 0.6, canvas.y + canvas.height * 0.7, { steps: 12 }); await page.mouse.up(); await settle(page);
+        await page.mouse.move(src.x + 14, src.y + 14); await page.mouse.down();
+        for (let k = 1; k <= 15; k++) await page.mouse.move(src.x + 14 + k * 12, src.y + 14 + k * 2);
+        await page.mouse.up(); await settle(page);
       }
       const after = await mainBlocks(page);
       check(!!src && after > before && !(await flyoutShown(page)), 'C4', `${where}/drop`, JSON.stringify({ before, after }));
