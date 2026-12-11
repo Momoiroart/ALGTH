@@ -22,6 +22,20 @@
    180 px strip above the words, and the card with Start sits above the banner). Measured on 60ff4cd9 (linegap4). */
 .quest-banner[data-layers] .quest-banner-line { min-height: 0; height: 3em; overflow: hidden; line-height: 1.5; }
 @media (max-width: 720px) { .quest-banner[data-layers] .quest-banner-line { height: 4.5em; } }
+/* Director 0d42f8cb: on short desktops the fixed two-line box pushed Start below the fold at 1280x720 TH (-5 px on
+   7432fea5; +19 at beat 0 before). The copy panel gains one row instead: Explore moves up beside the title, the panel
+   is a little wider and its vertical padding tighter. Explore stays 48 px, the line box and the art are unchanged.
+   Measured on 7432fea5 (fit1280d): Start 1280x720 TH +23 / EN +25, 1366x768 TH +69 / EN +71, 1011x768 TH +58 / EN +52,
+   one banner height through all three beats, nothing clipped. Taller desktops, tablets and phones are unchanged. */
+@media (min-width: 1011px) and (max-height: 800px) {
+  .quest-stage > .quest-banner[data-wallpaper][data-layers] { padding-block: 6px; min-height: 0; }
+  .quest-stage > .quest-banner[data-wallpaper][data-layers] .quest-banner-copy { max-width: min(66%, 760px); row-gap: 0; column-gap: 12px;
+    grid-template-columns: minmax(0, 1fr) auto; }
+  .quest-stage > .quest-banner[data-wallpaper][data-layers] .quest-banner-copy > h2 { grid-column: 1; grid-row: 1; min-width: 0; }
+  .quest-stage > .quest-banner[data-wallpaper][data-layers] .quest-explore { grid-column: 2; grid-row: 1; align-self: start; }
+  .quest-stage > .quest-banner[data-wallpaper][data-layers] .quest-banner-copy > .quest-banner-line { grid-column: 1 / -1; grid-row: 2; }
+  .quest-stage > .quest-banner[data-wallpaper][data-layers] .quest-banner-progress { grid-column: 1 / -1; grid-row: 3; }
+}
 /* Explicit size: an absolutely placed <img> with width auto takes its 1800x700 intrinsic size and ignores the insets. */
 .quest-banner-layer { position: absolute; inset: -22px; width: calc(100% + 44px); height: calc(100% + 44px); object-fit: cover; object-position: var(--layer-x) var(--layer-y);
   will-change: transform; transition: transform 140ms linear;
