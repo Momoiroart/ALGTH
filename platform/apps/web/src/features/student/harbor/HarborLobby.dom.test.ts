@@ -186,6 +186,8 @@ describe('Harbor Lobby sizes of the fleet', () => {
     const t = show();
     const sail = host.querySelector<HTMLAnchorElement>('a.harbor-sail')!;
     expect(sail.textContent).toContain(t.harborSail);
+    // AppSheet 70a315a0 (Director 7274b626): the 3D link and subtitle use explore wording, never sail.
+    expect(`${t.harborSail} ${t.harborSubtitle}`).not.toMatch(/sail|ล่อง/i);
     expect(sail.getAttribute('href')).toBe('/learn/courses?class=cls');
   });
 

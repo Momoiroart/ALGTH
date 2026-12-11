@@ -130,7 +130,7 @@ export const studentEn = {
   },
   storyMission: 'Your mission', storyStart: 'Begin the journey', storyContinue: 'Continue the journey', storyReview: 'Explore again',
   campLessonMission: 'Light the lanterns to reveal a path, then guide Kit to the flag.',
-  harborTitle: 'Student Harbor', harborSubtitle: 'Choose an island to sail to, or carry on from your last lesson.',
+  harborTitle: 'Student Harbor', harborSubtitle: 'Choose an island to explore, or carry on from your last lesson.',
   harborMap: 'Map', harborList: 'List', harborViews: 'Course view', harborIslands: 'Your course islands', harborJump: 'Map', harborJumpLabel: 'Island map',
   harborDock: 'Harbour', harborRoute: 'Chosen route', harborCompass: 'North',
   harborBack: 'All islands',
@@ -138,7 +138,7 @@ export const studentEn = {
   harborNoneOpen: 'No lesson is open here yet',
   harborNoneOpenLine: 'Your teacher will open the first lesson soon.',
   harborLocked: 'Locked for now',
-  startQuest: 'Start quest', harborModules: 'Choose a module and lesson', harborSail: 'Sail the 3D sea',
+  startQuest: 'Start quest', harborModules: 'Choose a module and lesson', harborSail: 'Explore the islands in 3D',
   harborTalk: (name: string) => `Talk to ${name}`,
   harborPlace: (slug: string): string => slug === 'coding-knight' ? 'Kit is waiting at the desert camp, lantern in hand.'
     : slug === 'mars' ? 'The Rover is waiting at the Mars base, ready for your program.'

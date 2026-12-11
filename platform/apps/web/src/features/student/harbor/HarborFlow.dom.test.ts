@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Checkpoint 01 Harbor Lobby — learner-flow lock before the Harbor map becomes a 3D scene. These cases protect the
-// routes the Lobby hands out (Start/Continue, "Choose a module and lesson", "Sail the 3D sea") and the island buttons,
+// routes the Lobby hands out (Start/Continue, "Choose a module and lesson", "Explore the islands in 3D") and the island buttons,
 // so swapping the drawn sea for a canvas cannot break where a learner goes. Synthetic data only. Cases already in
 // HarborLobby.dom.test.ts (first island, single all-done course, basic sail/skip/calm on the home course) are not repeated.
 import { act, createElement as h } from 'react';
@@ -209,7 +209,7 @@ describe('Harbor flow: Start on a chosen island', () => {
   });
 });
 
-describe('Harbor flow: "Sail the 3D sea" keeps the class', () => {
+describe('Harbor flow: "Explore the islands in 3D" keeps the class', () => {
   const twoClasses = () => flowMap([{ id: 'cls', name: 'Class A', courseIds: ['hk', 'ck', 'ma', 'lu'] }, { id: 'cls-b', name: 'Class B', courseIds: ['hk', 'ck', 'ma', 'lu'] }]);
   it('links to the selector with this class whatever island or view is chosen, and opens it', () => {
     const t = show({ map: twoClasses(), classId: 'cls-b' });

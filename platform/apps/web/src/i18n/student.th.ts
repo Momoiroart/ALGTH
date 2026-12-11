@@ -127,14 +127,14 @@ export const studentTh: StudentCopy = {
   },
   storyMission: 'ภารกิจของเรา', storyStart: 'เริ่มการเดินทาง', storyContinue: 'เดินทางต่อ', storyReview: 'กลับไปสำรวจอีกครั้ง',
   campLessonMission: 'จุดตะเกียงเพื่อเปิดทาง แล้วพาคิตไปให้ถึงธง',
-  harborTitle: 'ท่าเรือนักเรียน', harborSubtitle: 'เลือกเกาะที่จะไป หรือเรียนต่อจากบทล่าสุด',
+  harborTitle: 'ท่าเรือนักเรียน', harborSubtitle: 'เลือกเกาะที่อยากสำรวจ หรือเรียนต่อจากบทล่าสุด',
   harborMap: 'แผนที่', harborList: 'รายการ', harborViews: 'มุมมองคอร์ส', harborIslands: 'เกาะของคอร์สที่เรียน', harborJump: 'แผนที่', harborJumpLabel: 'แผนที่เกาะ',
   harborDock: 'ท่าเรือ', harborRoute: 'เส้นทางที่เลือก', harborCompass: 'ทิศเหนือ',
   harborBack: 'ดูทุกเกาะ',
   harborNoneOpen: 'ยังไม่มีบทเรียนที่เปิด',
   harborNoneOpenLine: 'ครูจะเปิดบทแรกให้เร็ว ๆ นี้',
   harborLocked: 'ยังล็อกอยู่',
-  startQuest: 'เริ่มภารกิจ', harborModules: 'เลือกโมดูลและบทเรียน', harborSail: 'ล่องทะเลแบบ 3D',
+  startQuest: 'เริ่มภารกิจ', harborModules: 'เลือกโมดูลและบทเรียน', harborSail: 'สำรวจเกาะ 3D',
   harborTalk: (name: string) => `คุยกับ${name}`,
   harborPlace: (slug: string) => slug === 'coding-knight' ? 'คิตถือตะเกียงรออยู่ที่แคมป์กลางทะเลทราย'
     : slug === 'mars' ? 'โรเวอร์รออยู่ที่ฐานบนดาวอังคาร พร้อมทำตามโปรแกรมของเรา'

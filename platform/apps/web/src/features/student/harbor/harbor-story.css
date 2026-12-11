@@ -73,7 +73,8 @@
   max-width: 100%;
   padding: 8px 12px 8px 8px;
   background: var(--color-tag);
-  color: var(--color-ink);
+  /* QA BUG-001: --color-tag stays cream in dark theme while --color-ink turns light (1.08:1); the tag pair keeps ink. */
+  color: var(--color-on-tag);
   box-shadow: none;
 }
 
