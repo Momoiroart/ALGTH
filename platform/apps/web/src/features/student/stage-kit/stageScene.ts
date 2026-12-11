@@ -135,7 +135,8 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     surface.toneMapping = THREE.ACESFilmicToneMapping;
     surface.toneMappingExposure = look.exposure;
     surface.shadowMap.enabled = true;
-    surface.shadowMap.type = THREE.PCFSoftShadowMap;
+    // three r186 removed PCFSoftShadowMap and fell back to PCF with a warning: name the type it really uses.
+    surface.shadowMap.type = THREE.PCFShadowMap;
     scene.fog = new THREE.Fog(look.fog.color, look.fog.near, look.fog.far);
     const sun = new THREE.DirectionalLight(look.sun.color, look.sun.intensity);
     sun.position.set(...look.sun.position);
@@ -166,7 +167,15 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       const where = prop.place({ cols, rows });
       const s = where.scale;
       if (prop.raw) {
-        asset.scene.traverse(node => { if (node instanceof THREE.Mesh) { node.receiveShadow = true; node.castShadow = !/ground/i.test(node.name); } });
+        asset.scene.traverse(node => {
+          if (!(node instanceof THREE.Mesh)) return;
+          const ground = /ground/i.test(node.name);
+          node.receiveShadow = true; node.castShadow = !ground;
+          // A darker sand under the board so the walkable tiles read as the lighter path (Camp stage 12 pilot).
+          if (ground && look.groundTint !== undefined && node.material instanceof THREE.MeshStandardMaterial) {
+            node.material = node.material.clone(); node.material.color.multiplyScalar(look.groundTint);
+          }
+        });
         asset.scene.position.set(where.x, where.y, where.z);
         if (s === undefined || typeof s === 'number') asset.scene.scale.setScalar(s ?? 1);
         else asset.scene.scale.set(s[0], s[1], s[2]);
@@ -200,13 +209,17 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       if (!(node instanceof THREE.Mesh) || !(node.material instanceof THREE.MeshStandardMaterial)) return;
       node.material = node.material.clone(); node.material.emissive.setHex(look.reveal); node.material.emissiveIntensity = .2;
     });
-    const plinth = new RoundedBoxGeometry(1, .34, 1, 1, .05);
+    // The plinth hangs from the tile top's underside (y -0.2); a taller one reaches the clearing so the board stands on it.
+    const plinthHeight = look.plinth?.height ?? .34;
+    const plinth = new RoundedBoxGeometry(1, plinthHeight, 1, 1, .05);
+    const plinthPaint = look.plinth?.color === undefined ? edge : new THREE.MeshStandardMaterial({ color: look.plinth.color, roughness: .92 });
     for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) {
       const cell = first.cells[y]?.[x];
       if (!cell?.tile) continue;
       const point = { x, y };
       const group = new THREE.Group();
-      const ledge = new THREE.Mesh(tileAssets.length ? plinth : ledgeGeometry, edge); ledge.position.y = tileAssets.length ? -.37 : -.31; ledge.castShadow = ledge.receiveShadow = true;
+      const ledge = new THREE.Mesh(tileAssets.length ? plinth : ledgeGeometry, tileAssets.length ? plinthPaint : edge);
+      ledge.position.y = tileAssets.length ? -.2 - plinthHeight / 2 : -.31; ledge.castShadow = ledge.receiveShadow = true;
       group.add(ledge);
       if (tileAssets.length) {
         const top = tileAssets[(x * 3 + y * 5) % tileAssets.length]!.scene.clone(true);
@@ -298,7 +311,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     stepModel?.traverse(node => { if (node instanceof THREE.Mesh) { node.receiveShadow = true; node.castShadow = false; } });
 
     // Kit.
-    const kitModel = fit(kitAsset, 1.32);
+    const kitModel = fit(kitAsset, look.kitSize ?? 1.32);
     // A pivot between the holder and the rig: a bump leans and steps Kit back without touching the rig's own offset.
     const pivot = new THREE.Group();
     kitModel.holder.remove(kitModel.object); pivot.add(kitModel.object); kitModel.holder.add(pivot);
@@ -307,14 +320,16 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     const kitSpot = (p: StagePoint) => {
       const spot = at(p);
       // On a lantern tile Kit steps a little to the front-left, beside the lantern, not in front of its glass.
-      if (lanterns.has(cellKey(p))) spot.add(new THREE.Vector3(-.22, 0, .22));
+      if (lanterns.has(cellKey(p))) { const [dx, dz] = look.kitAtLantern ?? [-.22, .22]; spot.add(new THREE.Vector3(dx, 0, dz)); }
+      // On the flag tile Kit stands in front of the pole, so the waving cloth never covers him.
+      else if (look.kitAtFlag && flagCell && p.x === flagCell.x && p.y === flagCell.y) spot.add(new THREE.Vector3(look.kitAtFlag[0], 0, look.kitAtFlag[1]));
       return spot;
     };
     actor.root.position.copy(kitSpot(first.at));
     let facing = first.facing ? DIRECTION[first.facing]! : .5;
     actor.root.rotation.y = facing;
     scene.add(actor.root);
-    const shadow = new THREE.Mesh(new THREE.CircleGeometry(.3, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x241a2c, transparent: true, opacity: .2, depthWrite: false }));
+    const shadow = new THREE.Mesh(new THREE.CircleGeometry(.3, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x241a2c, transparent: true, opacity: look.kitShadow ?? .2, depthWrite: false }));
     shadow.position.y = .012; scene.add(shadow);
 
     // Idle life: dust motes in the light (full motion only).
@@ -330,9 +345,13 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       const narrow = aspect < 1.45;
       // The #7016 angle: high and oblique, so tile sides and props read as a diorama, not a map.
       camera.position.set(.7, 5.6, narrow ? 7.4 : 7);
-      camera.lookAt(0, narrow ? -.15 : -.1, narrow ? -.1 : -.22);
       // Fit the board with room for its scenery: narrow keeps the verified mobile crop; wide adds headroom for back props.
-      const view = Math.max((cols + (narrow ? 1.15 : 2.2)) / aspect, rows * (narrow ? .82 : .84) + (narrow ? 1.7 : 2.38), narrow ? 4.4 : 5.05);
+      // A theme may tighten this (look.frame); without one every stage keeps the defaults below.
+      const fitting = look.frame?.[narrow ? 'narrow' : 'wide'] ?? (narrow
+        ? { side: 1.15, rowScale: .82, rowPad: 1.7, floor: 4.4, lookZ: -.1 }
+        : { side: 2.2, rowScale: .84, rowPad: 2.38, floor: 5.05, lookZ: -.22 });
+      camera.lookAt(0, narrow ? -.15 : -.1, fitting.lookZ);
+      const view = Math.max((cols + fitting.side) / aspect, rows * fitting.rowScale + fitting.rowPad, fitting.floor);
       Object.assign(camera, { left: -view * aspect / 2, right: view * aspect / 2, top: view / 2, bottom: -view / 2 });
       camera.updateProjectionMatrix();
     };
@@ -383,7 +402,8 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       for (const [id, fog] of fogs) {
         const [x, y] = id.split(',').map(Number) as [number, number];
         const cell = now.cells[y]?.[x];
-        fog.target = cell?.fog ? 1 : cell?.haze ? .42 : 0;
+        // On a win the leftover mist off the path thins (look.wonFog), so it does not read as a smudge on the finale.
+        fog.target = (cell?.fog ? 1 : cell?.haze ? .42 : 0) * (now.won ? look.wonFog ?? 1 : 1);
         if (snap || reset) fog.level = fog.target;
         else if (Math.abs(fog.level - fog.target) > .004) {
           const speed = fog.target < fog.level ? 1.6 : 2.4;
@@ -432,8 +452,15 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       if (snap || reset) { actor.root.position.copy(target); actor.root.rotation.y = facing; }
       const gap = target.clone().sub(actor.root.position); gap.y = 0;
       const moving = gap.lengthSq() > .0008;
+      let walkCycles = 0;
       if (moving && !snap) {
-        actor.root.position.lerp(target, 1 - Math.exp(-15 * dt));
+        if (look.walk) {
+          // Feet-locked: one steady speed (a little faster only when taps run ahead of him), clip paced to that speed.
+          const distance = Math.sqrt(gap.lengthSq());
+          const speed = Math.max(1 / look.walk.tileSeconds, distance / (look.walk.tileSeconds * 1.5));
+          actor.root.position.addScaledVector(gap.normalize(), Math.min(distance, speed * dt));
+          walkCycles = speed / (look.walk.stride * (look.kitSize ?? 1.32));
+        } else actor.root.position.lerp(target, 1 - Math.exp(-15 * dt));
         busy = true;
       }
       const turn = Math.atan2(Math.sin(facing - actor.root.rotation.y), Math.cos(facing - actor.root.rotation.y));
@@ -448,6 +475,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       const pose = moving && !snap ? 'walk' : now.pose === 'cheer' || now.won ? 'cheer' : now.pose === 'torch' ? 'torch' : 'idle';
       if (pose !== actor.clip || (now.pose !== lastPose && pose !== 'idle' && pose !== 'walk')) actor.play(pose, now.pose !== lastPose);
       lastPose = now.pose;
+      if (pose === 'walk' && walkCycles > 0) actor.walkRate(walkCycles);
       if (snap) { actor.mixer.setTime(pose === 'cheer' ? 10 : 0); }
       else actor.mixer.update(dt);
       if (pose === 'cheer' || pose === 'torch') busy = busy || !snap && elapsed - Math.max(bumpAt, 0) < 1.4;

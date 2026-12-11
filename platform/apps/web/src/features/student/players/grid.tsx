@@ -33,7 +33,7 @@ import './knight/desertStage.css';
 import { StageView } from '../stage-kit/StageView';
 import { StepRibbon, type RibbonStep } from '../stage-kit/StepRibbon';
 import type { StageDirection } from '../stage-kit/types';
-import { CAMP_THEME, campGroundSources, campPicture, campPlateSources } from './knight/campStage';
+import { campGroundSources, campPicture, campPlateSources, campTheme } from './knight/campStage';
 import { CampIntros, CampLessonEnd, campKeysLine, campRibbonCopy, DRAG_FEATURE } from './knight/CampIntros';
 import { useFirstTime } from '../intro/FeatureIntro';
 import { guardianCopy } from './knight/copy-guardians';
@@ -616,7 +616,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     <img src={plate.wide} alt="" draggable={false}/>
   </picture>;
   const scene = onStage
-    ? <div className="ck-desert-stage"><StageView key={task.id} cols={board.width} rows={board.height} theme={CAMP_THEME} picture={stagePicture} label={reading} fallback={flatBoard} still={still} ground={ground} boardKey={task.id}/></div>
+    ? <div className="ck-desert-stage"><StageView key={task.id} cols={board.width} rows={board.height} theme={campTheme(task.id)} picture={stagePicture} label={reading} fallback={flatBoard} still={still} ground={ground} boardKey={task.id}/></div>
     : flatBoard;
 
   return <section className="ck" lang={locale}>

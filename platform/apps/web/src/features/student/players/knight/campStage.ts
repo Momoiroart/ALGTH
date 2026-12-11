@@ -44,6 +44,50 @@ export const CAMP_THEME: StageTheme = {
 };
 
 /**
+ * Stage 12 pilot (Owner image-2 says the direction is right; refs #7016 Spider Cave 3 / Meadow Pond 4). Only stage 12
+ * uses it until the Owner reviews the before/after pair; stages 6/7/9/11 keep CAMP_THEME unchanged. The s12 plates
+ * (camp-{390,1440}-s12-*.webp) must be re-baked from this theme on the same SHA before QA, or no-WebGL keeps the old
+ * camera.
+ */
+export const CAMP_PILOT_TASKS = new Set(['ck-t12']);
+export const CAMP_PILOT_THEME: StageTheme = {
+  ...CAMP_THEME,
+  id: 'ck-camp-dusk-pilot',
+  look: {
+    ...CAMP_THEME.look,
+    // Less fill light, so tile sides and the darker sand separate from the cream path; the lanterns stay the brightest
+    // thing on a win.
+    exposure: 1.1,
+    rim: { ...CAMP_THEME.look.rim, intensity: .8 },
+    sky: { ...CAMP_THEME.look.sky, intensity: 1.35 },
+    groundTint: .82,
+    // Tighter wide framing (board from ~45% to ~60% of the width at 1440) and the mobile board centred lower.
+    frame: {
+      wide: { side: 1.6, rowScale: .84, rowPad: 1.75, floor: 4.8, lookZ: -.22 },
+      narrow: { side: .8, rowScale: .82, rowPad: 1.5, floor: 4.4, lookZ: -.3 },
+    },
+    // A thick block down to the clearing (props stand at y -0.7), its sides darker than the tile rim.
+    plinth: { height: .5, color: 0x6e4438 },
+    // ~1.3x the accepted Kit (ref Kit reads about twice as tall); he steps wider beside a lantern so the bigger body
+    // never covers its glass (QA #8436).
+    kitSize: 1.72,
+    kitShadow: .34,
+    kitAtLantern: [-.32, .28],
+    // In front of the flag pole on the win, so the cloth never covers him.
+    kitAtFlag: [.08, .3],
+    wonFog: .2,
+    // Owner 11 Dec: every walk shows real steps. kit_walk covers .393 of Kit's height per 1.04 s cycle, so at 1.72 one
+    // tile is ~3 steps; .5 s per tile gives ~6 steps/s with each planted foot still on the tile (no slide).
+    walk: { tileSeconds: .5, stride: .393 },
+  },
+  props: CAMP_THEME.props.map((prop, i) => i !== 2 ? prop
+    // The back palm stood right behind the start tile (it read as growing out of Kit): stand it beside the start row on
+    // the left, level with Kit, so it frames him instead of overlapping him.
+    : { ...prop, place: ({ cols, rows }: { cols: number; rows: number }) => ({ x: -cols / 2 - .6, y: -.7, z: -rows / 2 + .15, size: 1.32, turn: .6 }) }),
+};
+export const campTheme = (taskId: string) => CAMP_PILOT_TASKS.has(taskId) ? CAMP_PILOT_THEME : CAMP_THEME;
+
+/**
  * No-WebGL stills of this exact scene (same camera, light and state), rendered from the Full scene on the same SHA
  * (evidence plates-dd7ae1e2/camp-plate-*.png). Only the two checkpoint stages have plates so far.
  */

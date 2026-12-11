@@ -35,6 +35,9 @@ export function buildKitActor(model: { holder: THREE.Group; object: THREE.Object
     next.fadeIn(.1).play();
     current = clip;
   };
-  return { root: model.holder, body: model.object, mixer, rightHand, play, get clip() { return current; } };
+  const walkLength = actions.get('walk')!.getClip().duration;
+  /** Runs the walk clip at `cyclesPerSecond` steps cycles (a feet-locked walk sets it every frame from Kit's speed). */
+  const walkRate = (cyclesPerSecond: number) => { actions.get('walk')!.setEffectiveTimeScale(cyclesPerSecond * walkLength); };
+  return { root: model.holder, body: model.object, mixer, rightHand, play, walkRate, get clip() { return current; } };
 }
 export type KitActor = ReturnType<typeof buildKitActor>;

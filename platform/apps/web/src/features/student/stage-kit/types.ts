@@ -57,7 +57,36 @@ export interface StageLook {
   reveal: number;
   rock: number;
   mist: number;
+  /** Optional per-theme staging (Camp stage 12 pilot). Leaving a field out keeps the shared kit's default. */
+  frame?: StageFrame;
+  /** Plinth under authored tiles: height (default .34) and side colour (default `edge`). */
+  plinth?: { height: number; color?: number };
+  /** Multiplies the colour of raw terrain meshes named *ground* so the walkable tiles read above the sand. */
+  groundTint?: number;
+  /** Kit's fitted height (default 1.32) and contact-shadow opacity (default .2). */
+  kitSize?: number;
+  kitShadow?: number;
+  /** Kit's offset [x, z] beside a lantern, so he never covers its glass (default [-.22, .22], QA #8436). */
+  kitAtLantern?: [number, number];
+  /** Kit's offset [x, z] on the flag tile, in front of the pole so the cloth never covers him (default none). */
+  kitAtFlag?: [number, number];
+  /**
+   * Feet-locked walk (Owner 11 Dec: a walk must show real steps). Kit crosses a tile at one steady speed in
+   * `tileSeconds`, and the walk clip runs exactly fast enough that a planted foot keeps still on the tile. `stride` is
+   * the ground the clip covers in one cycle, as a share of Kit's fitted height (kit-meshy-web kit_walk: .393).
+   * Without it Kit eases to the tile and the clip keeps its own pace (the feet slide).
+   */
+  walk?: { tileSeconds: number; stride: number };
+  /** On a win, leftover fog and haze fade to this share of their level (default 1: unchanged). */
+  wonFog?: number;
 }
+
+/**
+ * Fits the orthographic view: visible height = max((cols + side) / aspect, rows * rowScale + rowPad, floor); the camera
+ * looks at z = `lookZ` (more negative moves the board lower on screen).
+ */
+export interface StageFrameFit { side: number; rowScale: number; rowPad: number; floor: number; lookZ: number }
+export interface StageFrame { wide: StageFrameFit; narrow: StageFrameFit }
 
 export interface StageLanternStyle {
   asset: string;
