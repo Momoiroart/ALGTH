@@ -6,6 +6,13 @@ import * as THREE from 'three';
 import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js';
 import { CHART_GRID } from './chartGrid';
 
+const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+/** How much a picture colour (sRGB 0..1) counts as sea in the chart pass. The GLSL below is generated from the same numbers. */
+export const SEA_MASK = { blue: [.04, .13], green: [.08, .16] } as const;
+export const seaMask = ([r, g, b]: readonly [number, number, number]) =>
+  smooth(SEA_MASK.blue[0], SEA_MASK.blue[1], b - r) * smooth(SEA_MASK.green[0], SEA_MASK.green[1], g - r);
+const SEA_MASK_GLSL = `smoothstep(${SEA_MASK.blue[0].toFixed(2)}, ${SEA_MASK.blue[1].toFixed(2)}, c.b - c.r) * smoothstep(${SEA_MASK.green[0].toFixed(2)}, ${SEA_MASK.green[1].toFixed(2)}, c.g - c.r)`;
+
 export function seaChartPass(): ShaderPass {
   return new ShaderPass({
     uniforms: { tDiffuse: { value: null }, amount: { value: 1 }, grid: { value: 1 }, resolution: { value: new THREE.Vector2(1, 1) } },
@@ -32,7 +39,9 @@ export function seaChartPass(): ShaderPass {
         vec3 paper = vec3(0.95, 0.89, 0.75) * (0.9 + 0.12 * fbm(grainAt));
         paper *= 1.0 - 0.09 * smoothstep(0.55, 0.9, fbm(vUv * 3.0 + 7.0));
         // The sea (the bluish part of the picture) becomes a teal wash; land a faded sepia watercolour on the paper.
-        float sea = smoothstep(0.04, 0.13, c.b - c.r);
+        // bca20099: the sea is teal (blue AND green above red). Blue alone took Knight's violet roof and blue-grey rock
+        // (53% of its pixels) for water; #19525a still scores 1.0, knight.glb's colours 0.0 (seaChartPass.test.ts).
+        float sea = ${SEA_MASK_GLSL};
         float tone = dot(c, vec3(0.299, 0.587, 0.114));
         vec3 wash = mix(vec3(tone), c, 0.6); wash = mix(wash, vec3(0.62, 0.47, 0.3), 0.22);
         vec3 land = paper * (0.5 + 0.62 * wash);

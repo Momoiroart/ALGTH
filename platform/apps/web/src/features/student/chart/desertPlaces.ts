@@ -7,6 +7,10 @@ export const DESERT_MODELS = ['camp', 'tent', 'oasis', 'workshop', 'yard', 'ride
 export type DesertModel = typeof DESERT_MODELS[number];
 export type DesertPlace = Exclude<DesertModel, 'rider' | 'knight'>;
 export const isDesertModel = (name: string): name is DesertModel => (DESERT_MODELS as readonly string[]).includes(name);
+/** bca20099: the colour wash a stop puts on its islands. Only the shared generic islands (beacon, meadow, dock...) take it,
+ *  so courses tell apart; an authored model (these desert-map models, incl. Knight's own knight.glb) keeps its Blender
+ *  colours. Knight's look still carries #9366ea for its flag and the generic beacon/meadow fallback. */
+export const islandTint = (name: string, tint: string | undefined) => isDesertModel(name) ? undefined : tint;
 
 /** Only the HKICO courses cross the desert; POSN, Luau and robotics keep their sea. */
 export const isDesertCourse = (slug: string | undefined) => /^hkico-/i.test(slug ?? '');

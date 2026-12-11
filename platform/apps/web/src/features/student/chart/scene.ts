@@ -6,7 +6,7 @@ import { fitHeight } from '../../auth/journey/stationLife';
 import { lifePose } from '../dock/life';
 import { clusterSpot, desertPositions, detailedIslands, pathPoint, trailDots, unitPositions, type ChartView } from './model';
 import { learningGuide } from './learningScenes';
-import { isDesertModel, type DesertModel } from './desertPlaces';
+import { isDesertModel, islandTint, type DesertModel } from './desertPlaces';
 import { loadDesertModels } from './desertModels';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { celShade, lookRenderer, pageLook, softRamp, stylizeScene } from '@algorithmics/stage3d/look';
@@ -107,7 +107,9 @@ export function mountChart(host: HTMLElement, _friend: 'wun' | 'tumtum' | 'tao',
   // A stop's own colour (islandLooks.ts): its islands under a light wash, each tinted model made once and cloned per layout.
   const tintedModels = new Map<string, THREE.Object3D>(), tintMaterials: THREE.Material[] = [];
   const islandModel = (name: ModelName | DesertModel, tint?: string) => {
-    const base = islandAssets.get(name) ?? islandAssets.values().next().value!; if (!tint) return base;
+    // bca20099 (Art KNIGHT-PALE-DIAGNOSIS): the wash tells the shared generic islands apart; an authored island (the
+    // desert places, Knight's own knight.glb) keeps its Blender colours, or Knight turned grey-lilac in both 3D views.
+    const base = islandAssets.get(name) ?? islandAssets.values().next().value!; if (!islandTint(name, tint)) return base;
     const key = `${name}:${tint}`; let made = tintedModels.get(key);
     if (!made) {
       made = base.clone(true); const wash = new THREE.Color(tint); const copies = new Map<THREE.Material, THREE.Material>();
