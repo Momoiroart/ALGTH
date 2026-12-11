@@ -143,8 +143,12 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   const counts = countLessons(quests);
   const stars = quests.filter(lesson => lesson.state === 'completed' || lesson.state === 'mastered').length;
   // Beat 2 (result) is the module's own outcome where one is written (M2: snow, castle, dragon tower, not M1's lanterns).
+  // Director 97db32fc: a Coding Knight module with no wallpaper key (no world match) must not borrow M1's lanterns; it
+  // ends on the chosen quest's own goal line, and only the camp quest (ck-l1) keeps the lantern result.
+  const questOwnResult = !wallKey && course.slug === 'coding-knight' && chosen && chosen.slug !== 'ck-l1'
+    ? t.questGoalLines[chosen.slug] : undefined;
   const line = beat === 0 ? story?.purpose : beat === 1 ? story?.story
-    : (wallKey && t.questModuleResult[wallKey]) || t.harborResult(course.slug);
+    : (wallKey && t.questModuleResult[wallKey]) || questOwnResult || t.harborResult(course.slug);
   const chosenIndex = chosen ? quests.indexOf(chosen) : -1;
   const locked = chosen?.state === 'locked';
   const finished = chosen && (chosen.state === 'completed' || chosen.state === 'mastered');
