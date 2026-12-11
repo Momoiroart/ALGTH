@@ -225,6 +225,47 @@ describe('CircuitIslandPreview frame lifecycle', () => {
   });
 });
 
+// Director 3560e6d8: the shell is statically reachable from StudentHome, so it must hold no three.js code; the scene is a
+// chunk of its own (circuitIslandMount.ts) that is fetched only when a preview mounts outside Lite.
+describe('CircuitIslandPreview lazy scene', () => {
+  it('keeps three.js out of the shell: only the scene module names WebGLRenderer, and the shell imports it dynamically', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const shell = readFileSync(join(__dirname, 'CircuitIslandPreview.tsx'), 'utf8');
+    const scene = readFileSync(join(__dirname, 'circuitIslandMount.ts'), 'utf8');
+    expect(shell).not.toMatch(/WebGLRenderer|from 'three'|import\('three'\)|GLTFLoader/);
+    expect(shell).not.toMatch(/^import [^;]*circuitIslandMount/m);
+    expect(shell).toContain("import('./circuitIslandMount')");
+    expect(scene).toContain('new T.WebGLRenderer');
+    const parent = readFileSync(join(__dirname, 'ModuleIslandScene.tsx'), 'utf8');
+    expect(parent).not.toMatch(/circuitIslandMount|WebGLRenderer/);
+  });
+
+  it('Lite shows the poster and never fetches the scene or three.js', async () => {
+    mocks.prefs.lite = true;
+    await renderPreview();
+    expect(mocks.renderers).toHaveLength(0);
+    expect(mocks.load).not.toHaveBeenCalled();
+    expect(preview().getAttribute('data-mode')).toBe('fallback');
+    expect(host.querySelector('img')).not.toBeNull();
+    expect(host.querySelector('canvas')).toBeNull();
+    expect(buttons()).toEqual([]);
+  });
+
+  // React's act() flushes effects and awaits pending microtasks, so in jsdom the scene chunk is already loaded when the
+  // render act() returns. The unmount race is therefore driven inside ONE act: render, unmount, then let imports settle.
+  it('unmounting before the scene chunk arrives starts no renderer', async () => {
+    await act(async () => {
+      root!.render(createElement(CircuitIslandPreview, { title: 'Circuit Isle', t: studentEn }));
+      root!.unmount();
+    });
+    root = undefined;
+    await act(async () => { await vi.dynamicImportSettled(); });
+    expect(mocks.renderers).toHaveLength(0);
+    expect(mocks.load).not.toHaveBeenCalled();
+  });
+});
+
 describe('CircuitIslandPreview resource lifecycle', () => {
   it('disposes an already-loaded GLTF when its sibling rejects', async () => {
     await renderPreview();
