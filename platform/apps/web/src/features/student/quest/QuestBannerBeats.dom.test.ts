@@ -136,7 +136,9 @@ describe('Quest banner with an accepted layer set (fixture)', () => {
     expect(q('.quest-banner-layers-still')?.getAttribute('alt')).toBe('ฉากทดสอบ');
     expect(q('.quest-banner-line')?.textContent).toBe(t.moduleStories.knight.purpose);
     await talk();
-    expect(q('.quest-banner-line')?.textContent).toBe(t.moduleStories.knight.story);
+    // Director 476e37c2: over the layers the beat-1 line is the short problem line, so the banner never changes height.
+    expect(q('.quest-banner-line')?.textContent).toBe(t.harborProblem('coding-knight'));
+    expect(t.harborProblem('coding-knight').length).toBeLessThan(t.moduleStories.knight.story.length / 2);
   });
 
   it('without a layer set the full scene is drawn as before (not cast only)', async () => {

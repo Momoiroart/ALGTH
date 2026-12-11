@@ -150,7 +150,10 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   // ends on the chosen quest's own goal line, and only the camp quest (ck-l1) keeps the lantern result.
   const questOwnResult = !wallKey && course.slug === 'coding-knight' && chosen && chosen.slug !== 'ck-l1'
     ? t.questGoalLines[chosen.slug] : undefined;
-  const line = beat === 0 ? story?.purpose : beat === 1 ? story?.story
+  // Director 476e37c2: over a layered banner the three beat lines must fit one fixed two-line box, so the painted scene
+  // never reframes on Talk. The module story (up to 194 characters) took 3-4 lines at beat 1; the layered banner uses the
+  // course's short problem line (the camp lanterns are dark, the path is hidden), which the trail beat then answers.
+  const line = beat === 0 ? story?.purpose : beat === 1 ? (layerSet ? t.harborProblem(course.slug) : story?.story)
     : (wallKey && t.questModuleResult[wallKey]) || questOwnResult || t.harborResult(course.slug);
   const chosenIndex = chosen ? quests.indexOf(chosen) : -1;
   const locked = chosen?.state === 'locked';

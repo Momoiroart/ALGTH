@@ -22,6 +22,15 @@ function projector(key: keyof typeof CAMERAS) {
 /** Half-widths (canvas px) of each figure's head and feet, from Art's M1 blocking alpha boxes (crops.json). */
 const HALF = { kit: 80, guest: { 'ck-m1': 155, 'ck-m2': 110 }, guest2: 60 } as const;
 
+describe('cast-only scene draws no lamps of its own (Director 476e37c2)', () => {
+  it('the painted under-cast beats own the trail and cave light; the full 3D banner keeps its lamps', async () => {
+    const { readFileSync } = await import('node:fs');
+    const source = readFileSync(new URL('./moduleWallpaper.ts', import.meta.url), 'utf8');
+    expect(source).toMatch(/const lights = \(castOnly \? \[\] : layout\.lights\)\.map\(/);
+    expect(source).toMatch(/host\.dataset\.lamps = String\(lights\.length\);/);
+  });
+});
+
 describe.each(['ck-m1', 'ck-m2'] as const)('cast-only layout %s', key => {
   const layout = CAST_ONLY_LAYOUTS[key];
   const at = projector(key);

@@ -335,12 +335,16 @@ export function mountModuleWallpaper(host: HTMLElement, key: ModuleWallpaperKey,
         const drift = new THREE.Mesh(new THREE.SphereGeometry(s, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), paint('#f6f9ff')); drift.position.set(x, 0, z); drift.scale.y = .5; layers.mid.add(drift);
       }
     }
-    const lights = layout.lights.map((at, index) => {
+    // Director 476e37c2: over Art's painted layers the trail and cave light are painted ('under' beats, below the cast),
+    // so the cast-only scene draws no bulbs, posts or point lights of its own: floating dots and a warm wash over the
+    // guardian competed with the paint. The full 3D banner keeps its lamps.
+    const lights = (castOnly ? [] : layout.lights).map((at, index) => {
       const glow = new THREE.PointLight(palette.glow, 0, 3.4, 2); glow.position.copy(at); layers.light.add(glow);
       const bulb = new THREE.Mesh(new THREE.SphereGeometry(.07, 10, 8), lampPaint()); bulb.position.copy(at); layers.light.add(bulb);
       if (layout.props === 'camp') { const post = new THREE.Mesh(new THREE.CylinderGeometry(.025, .03, at.y, 6), paint('#6b5340')); post.position.set(at.x, at.y / 2, at.z); layers.mid.add(post); }
       return { glow, bulb, index };
     });
+    host.dataset.lamps = String(lights.length);
 
     // ---- Hero: Kit and the module's guest ----
     const kitSource = models.get('kit');

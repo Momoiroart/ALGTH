@@ -16,6 +16,12 @@
   .quest-banner-layers { max-width: 56%; mask-image: linear-gradient(to right, transparent, black 16%); }
 }
 .quest-banner-layers[data-layers] { --px: 0; --py: 0; }
+/* Director 476e37c2: the layered banner keeps one height through Talk, so the painted scene never reframes. Its three
+   beat lines are short (QuestPicker: the problem line, not the long module story) and the line box always holds the
+   longest of them: two lines beside the art, three on phones (EN at 320 wraps to three; the art there is a fixed
+   180 px strip above the words, and the card with Start sits above the banner). Measured on 60ff4cd9 (linegap4). */
+.quest-banner[data-layers] .quest-banner-line { min-height: 0; height: 3em; overflow: hidden; line-height: 1.5; }
+@media (max-width: 720px) { .quest-banner[data-layers] .quest-banner-line { height: 4.5em; } }
 /* Explicit size: an absolutely placed <img> with width auto takes its 1800x700 intrinsic size and ignores the insets. */
 .quest-banner-layer { position: absolute; inset: -22px; width: calc(100% + 44px); height: calc(100% + 44px); object-fit: cover; object-position: var(--layer-x) var(--layer-y);
   will-change: transform; transition: transform 140ms linear;

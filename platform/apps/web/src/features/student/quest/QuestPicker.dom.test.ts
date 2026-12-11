@@ -376,7 +376,8 @@ describe('Quest List Picker first screen on a phone', () => {
     expect(peek.querySelector('img')?.getAttribute('alt')).toBe('');
     act(() => peek.click());
     expect(q('.quest-banner')?.dataset.beat).toBe('problem');
-    expect(q('.quest-banner-line')?.textContent).toBe(t.moduleStories.knight.story);
+    // M1 ships the layered banner (ck-m1-v2): its problem beat is the short line (Director 476e37c2).
+    expect(q('.quest-banner-line')?.textContent).toBe(t.harborProblem('coding-knight'));
   });
   it('wide: no story strip (the banner sits beside the quest card)', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
