@@ -4,6 +4,8 @@ import { createRoot } from 'react-dom/client';
 import { expect, it, vi } from 'vitest';
 import { player } from '../grid';
 import { actionCommitAt } from './actionFeel';
+import { intros } from '../../intro/introMemory';
+import { PLANT_FEATURE } from './OasisIntros';
 
 async function withOasis(locale: 'en' | 'th', mode: 'full' | 'calm' | 'lite', run: (scene: { host: HTMLElement; press: (...keys: string[]) => Promise<void>; progress: ReturnType<typeof vi.fn> }) => Promise<void>, initialCode = '') {
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
@@ -11,6 +13,8 @@ async function withOasis(locale: 'en' | 'th', mode: 'full' | 'calm' | 'lite', ru
   // DevicePrefs applies calm motion for both reduced-motion and Lite in the app.
   if (mode !== 'full') document.documentElement.dataset.motion = 'calm';
   if (mode === 'lite') document.documentElement.dataset.lite = '';
+  // Each run starts as a learner who has not seen the planting intro (remembered per device and in this session).
+  localStorage.clear(); intros.forget('guest', PLANT_FEATURE);
   const host = document.body.appendChild(document.createElement('div'));
   const root = createRoot(host);
   const progress = vi.fn();
@@ -33,6 +37,27 @@ it('shows stage 8 on the shared kit and keeps planting on its playable fallback'
   expect(host.querySelectorAll('[data-grass]')).toHaveLength(4);
   expect(host.querySelectorAll('[data-bed][data-planted]')).toHaveLength(1);
 }, JSON.stringify({ v: 2, stars: Object.fromEntries(Array.from({ length: 7 }, (_, i) => [`ck2-t${i + 1}`, 3])) })));
+
+it.each([['en', 'New: plant the oasis'], ['th', 'ใหม่: ปลูกโอเอซิส']] as const)('introduces planting once on the first stage-kit Oasis stage (%s)', (locale, title) => withOasis(locale, 'calm', async ({ press }) => {
+  const intro = () => document.querySelector('.intro-cutscene[data-feature="ck.plant"], .intro-coach[data-feature="ck.plant"]');
+  // Stage 8 opens on the kit: the cutscene shows first; skipping it to the tutorial points at Plant until Kit plants.
+  await act(async () => { vi.advanceTimersByTime(400); });
+  expect(document.querySelector('.intro-cutscene[data-feature="ck.plant"]')?.textContent).toContain(title);
+  // Calm waits for Next on each of the two shots; the last one opens the hands-on step.
+  for (let i = 0; i < 2; i++) await act(async () => document.querySelector<HTMLButtonElement>('.intro-cutscene[data-feature="ck.plant"] .intro-next')!.click());
+  expect(document.querySelector('.intro-cutscene[data-feature="ck.plant"]')).toBeNull();
+  await act(async () => { vi.advanceTimersByTime(400); });
+  expect(document.querySelector('.intro-coach[data-feature="ck.plant"]')).not.toBeNull();
+  await press('right', 'right', 'plant');
+  await act(async () => { vi.advanceTimersByTime(600); });
+  expect(intro()).toBeNull();
+  expect(Object.keys(localStorage).some(k => k.endsWith(':ck.plant'))).toBe(true);
+}, JSON.stringify({ v: 2, stars: Object.fromEntries(Array.from({ length: 7 }, (_, i) => [`ck2-t${i + 1}`, 3])) })));
+
+it('shows no planting intro on an Oasis stage that is not on the kit (stage 1)', () => withOasis('en', 'calm', async () => {
+  await act(async () => { vi.advanceTimersByTime(400); });
+  expect(document.querySelector('[data-feature="ck.plant"]')).toBeNull();
+}));
 
 it.each(['full', 'calm', 'lite'] as const)('grows one palm on its own tile and greens exactly three cells in %s', mode => withOasis('en', mode, async ({ host, press, progress }) => {
   const tiles = [...host.querySelectorAll('.kit-grid-tiles > .kit-grid-tile')];

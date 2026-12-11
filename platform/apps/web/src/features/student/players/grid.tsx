@@ -37,6 +37,7 @@ import { campGroundSources, campPicture, campPlateSources, campTheme } from './k
 import { OASIS_STAGE_TASKS, OASIS_THEME, oasisCells, oasisGrass, oasisPicture } from './knight/oasisStage';
 import { groundTileAt } from '../stage-kit/groundTiles';
 import { CampIntros, CampLessonEnd, campKeysLine, campRibbonCopy, DRAG_FEATURE } from './knight/CampIntros';
+import { OasisIntros } from './knight/OasisIntros';
 import { useFirstTime } from '../intro/FeatureIntro';
 import { guardianCopy } from './knight/copy-guardians';
 import { GUARDIAN_VERSION, guardianTasks } from './knight/tasks-guardians';
@@ -663,6 +664,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
         {campStage && <CampIntros locale={locale} stageIndex={index} lit={shown.lit.length > 0} hasLantern={board.lanterns.length > 0}
           dragged={dragged || ribbon.length >= 3} onDragSeen={dragIntro.markSeen}/>}
         {campStage && ending && <CampLessonEnd locale={locale} points={points} onDone={() => setEnding(false)}/>}
+        {oasisStage && <OasisIntros locale={locale} planted={shown.planted.length > 0}/>}
       </div>
       <aside className="ck-card" aria-labelledby="ck-task-title">
         <div className="ck-card-head">

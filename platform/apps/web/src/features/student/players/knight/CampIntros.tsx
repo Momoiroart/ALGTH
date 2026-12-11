@@ -22,9 +22,12 @@ export const campRibbonCopy: Record<Locale, { label: string; empty: string; coun
   en: { label: "Kit's program", empty: 'Drag a step here', count: n => `${n} ${n === 1 ? 'step' : 'steps'}`, keys: 'Drag or tap a step · arrows and Space work too', keysMoveOnly: 'Drag or tap a step · arrow keys work too' },
   th: { label: 'โปรแกรมของคิท', empty: 'ลากคำสั่งมาวางที่นี่', count: n => `${n} คำสั่ง`, keys: 'ลากหรือแตะคำสั่ง · ใช้ปุ่มลูกศรและ Space ได้', keysMoveOnly: 'ลากหรือแตะคำสั่ง · ใช้ปุ่มลูกศรได้' },
 };
-/** The Camp keyboard line names Space only on a stage whose board has the Light action. */
+/**
+ * The stage keyboard line names Space only on a stage whose board has a Space action: Light (Camp), Plant (Oasis) or
+ * Torch (Cave), the same keys the player maps Space to.
+ */
 export const campKeysLine = (locale: Locale, keys: readonly string[]) =>
-  keys.includes('light') ? campRibbonCopy[locale].keys : campRibbonCopy[locale].keysMoveOnly;
+  keys.some(key => key === 'light' || key === 'plant' || key === 'torch') ? campRibbonCopy[locale].keys : campRibbonCopy[locale].keysMoveOnly;
 
 const COPY = {
   opening: {
