@@ -21,6 +21,13 @@ export const BANNER_BOXES: readonly { name: string; w: number; h: number; phone:
   { name: 'phone 600', w: 580, h: 180, phone: true },
   { name: 'phone 720', w: 700, h: 180, phone: true },
 ];
+/** Phone story strip (quest-peek, 140 px tall, <=720 px wide): the 1600x600 still is the 1800x700 frame's centred safe
+ *  area (offset 100, 50), cover-fitted at 50% 85%. Up to 480 px wide the strip is full width; wider, the art keeps a
+ *  448x140 (16:5) box (quest-picker.css). */
+export const PEEK = { still: { w: 1600, h: 600 }, offset: { x: 100, y: 50 }, anchor: { x: .5, y: .85 }, h: 140, artMaxW: 448,
+  widths: [320, 390, 430, 480, 600, 720] } as const;
+/** The strip's art box at a viewport width (page padding 16 px each side). */
+export const peekBox = (viewport: number) => ({ w: Math.min(viewport - 32, PEEK.artMaxW), h: PEEK.h });
 /** Overscan on every side of the layer box (quest-banner-layers.css inset: -22px). */
 export const BANNER_OVERSCAN = 22;
 

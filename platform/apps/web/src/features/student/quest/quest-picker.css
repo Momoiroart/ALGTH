@@ -365,6 +365,19 @@
 .quest-peek { display: block; position: relative; width: 100%; height: 140px; padding: 0; overflow: hidden; border: 0;
   border-radius: var(--radius-card); background: var(--map-harbor-sea-deep); cursor: pointer; box-shadow: var(--card-shadow); }
 .quest-peek img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 85%; pointer-events: none; }
+/* Layered art (Director 225aea8a, Art 1ab368dd). 'strip': Art's 1440x280 peek file is framed for this strip, so cover at
+   50% 50% shows its full height at every phone width (only the sides crop). 'box': no peek file yet, so the 1600x600
+   still (cast in y ~110-545, CAST_ONLY_LAYOUTS v2) shows whole up to 480 px; wider, a full-width strip would show only a
+   slice (720: y 233-558, the guardian's head cut), so the still keeps a 448x140 (16:5) box on the right and a blurred
+   copy fills the left (Lite has no blur: the strip colour shows). */
+.quest-peek[data-fit="strip"] .quest-peek-art { object-position: 50% 50%; }
+.quest-peek-bleed { display: none; }
+@media (min-width: 481px) {
+  .quest-peek[data-fit="box"] .quest-peek-art { position: relative; z-index: 1; width: auto; max-width: 100%; aspect-ratio: 16 / 5; margin-inline-start: auto;
+    mask-image: linear-gradient(to right, transparent, black 16%); }
+  .quest-peek[data-fit="box"] .quest-peek-bleed { display: block; position: absolute; inset: 0; filter: blur(20px); scale: 1.12; }
+  html[data-lite] .quest-peek[data-fit="box"] .quest-peek-bleed { display: none; }
+}
 .quest-peek:focus-visible { outline: var(--focus-width) solid var(--map-lamp); outline-offset: var(--focus-offset); }
 .quest-peek[data-bursting] { box-shadow: var(--card-shadow), inset 0 0 0 3px color-mix(in oklab, var(--map-lamp) 55%, transparent); }
 @media (max-height: 639px) { .quest-peek { display: none; } }

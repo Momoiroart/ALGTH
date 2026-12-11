@@ -389,6 +389,10 @@ describe('Quest List Picker first screen on a phone', () => {
     const css = readFileSync(join(__dirname, 'quest-picker.css'), 'utf8');
     expect(css).toMatch(/\.quest-peek \{[^}]*height: 140px;/);
     expect(css).toMatch(/@media \(max-height: 639px\) \{ \.quest-peek \{ display: none; \} \}/);
+    // Director 225aea8a: with layered art, wider than 480 px the still keeps a 16:5 box (bannerCrop PEEK.artMaxW 448).
+    expect(css).toMatch(/@media \(min-width: 481px\) \{\s*\.quest-peek\[data-fit="box"\] \.quest-peek-art \{[^}]*aspect-ratio: 16 \/ 5;/);
+    // Art's own 1440x280 peek file fills the strip at 50% 50%.
+    expect(css).toMatch(/\.quest-peek\[data-fit="strip"\] \.quest-peek-art \{ object-position: 50% 50%; \}/);
   });
   it('never re-orders with CSS order', async () => {
     const { readFileSync } = await import('node:fs');

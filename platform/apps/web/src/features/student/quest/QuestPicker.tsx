@@ -187,10 +187,15 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   // QA 10 Dec, picture 11 (390, 84/100): on a phone the module banner sat under the fold, so the first screen showed no
   // story or cast. ≤720 px: a short strip of the same still (Kit + the module's guest) leads the page above the quest
   // card; tapping it is the same Talk as the banner (beat, burst, line). Still image only: no motion in any mode.
-  const peekArt = compactIntro && wallKey ? layerSet?.still ?? mobileStill ?? wideStill : undefined;
+  const peekArt = compactIntro && wallKey ? layerSet?.peek ?? layerSet?.still ?? mobileStill ?? wideStill : undefined;
+  // Director 225aea8a / Art 1ab368dd: a full-width 140 px strip of the 1600x600 still cuts the guest's head from 560 px up.
+  // Art's own `peek` file (1440x280) fits every phone width ('strip'); without it the still keeps a 16:5 box on the right
+  // with a blurred copy filling the rest ('box'; Lite: plain colour), as on the desktop banner.
+  const peekFit = layerSet ? layerSet.peek ? 'strip' : 'box' : undefined;
   const peek = peekArt && <button type="button" key="peek" className="quest-peek" aria-label={t.harborTalk(guide.name[lang])}
-    data-wallpaper={wallKey} data-bursting={bursting || undefined} data-cue="select" onClick={pokeKit}>
-    <img src={peekArt} alt="" draggable={false}/>
+    data-wallpaper={wallKey} data-fit={peekFit} data-bursting={bursting || undefined} data-cue="select" onClick={pokeKit}>
+    {peekFit === 'box' && <img className="quest-peek-bleed" src={peekArt} alt="" aria-hidden="true" draggable={false}/>}
+    <img className="quest-peek-art" src={peekArt} alt="" draggable={false}/>
   </button>;
   const courseCards = <CourseCards key="courses" courses={scopedCourses} current={course.id} unit={unit} lessons={classId ? map.byClass.get(classId) ?? [] : map.lessons} classId={classId} lang={lang} t={t} id={coursesId}
     onPick={() => setTriedCourses(true)}/>;

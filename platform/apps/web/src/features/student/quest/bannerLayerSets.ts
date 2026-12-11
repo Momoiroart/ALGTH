@@ -4,7 +4,9 @@
 // map through the QuestPicker `bannerLayerSets` prop.
 import type { BannerLayersArt } from './QuestBannerLayers';
 
-export type BannerLayerSet = BannerLayersArt & { alt: { th: string; en: string } };
+/** `peek` (Art 1ab368dd): optional 1440x280 still framed for the phone story strip (quest-peek, 140 px tall, <=720 px wide),
+ *  shown with cover at 50% 50% so every phone width shows its full height. Without it the strip uses `still` in a 16:5 box. */
+export type BannerLayerSet = BannerLayersArt & { alt: { th: string; en: string }; peek?: string };
 export type BannerLayerSets = Readonly<Record<string, BannerLayerSet>>;
 
 /** Module wallpaper key ('ck-m1', 'ck-m2', ...) -> accepted banner-v2 layer set. Accepting the art is a path-only edit. */

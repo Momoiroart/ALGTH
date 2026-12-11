@@ -4,7 +4,7 @@
 // fit every layer box the banner draws (bannerCrop BANNER_BOXES at the CSS anchor), so no crop cuts a face.
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
-import { BANNER_ANCHOR, BANNER_ANCHOR_PHONE, BANNER_BOXES, BANNER_CANVAS, BANNER_OVERSCAN, coverWindow } from './bannerCrop';
+import { BANNER_ANCHOR, BANNER_ANCHOR_PHONE, BANNER_BOXES, BANNER_CANVAS, BANNER_OVERSCAN, PEEK, coverWindow, peekBox } from './bannerCrop';
 import { CAST_ONLY_LAYOUTS } from './moduleWallpaper';
 
 const W = BANNER_CANVAS.w, H = BANNER_CANVAS.h;
@@ -61,6 +61,23 @@ describe.each(['ck-m1', 'ck-m2'] as const)('cast-only layout %s', key => {
       inside(hx, hy - 6, `${name} head top`);
       inside(hx - half / 2, hy + 40, `${name} face left`); inside(hx + half / 2, hy + 40, `${name} face right`);
       inside(fx - half / 2, fy + 8, `${name} feet left`); inside(fx + half / 2, fy + 8, `${name} feet right`);
+    }
+    layout.lights.forEach((light, i) => { const [x, y] = at(light); inside(x, y, `light ${i + 1}`); });
+  });
+
+  it.each(PEEK.widths.map(width => [width] as const))('the phone story strip (quest-peek still) at %i px shows heads, feet and lights', width => {
+    // Director 225aea8a: checked on the 1600x600 still at the strip's real box and 50% 85%, not on a crop of the frame.
+    const box = peekBox(width);
+    const win = coverWindow(box.w, box.h, PEEK.anchor, PEEK.still);
+    const inside = (x: number, y: number, what: string) => {
+      const sx = x - PEEK.offset.x, sy = y - PEEK.offset.y;
+      expect(sx, `${what} x`).toBeGreaterThanOrEqual(win.x); expect(sx, `${what} x`).toBeLessThanOrEqual(win.x + win.w);
+      expect(sy, `${what} y`).toBeGreaterThanOrEqual(win.y); expect(sy, `${what} y`).toBeLessThanOrEqual(win.y + win.h);
+    };
+    for (const figure of cast) {
+      const [fx, fy] = at(new THREE.Vector3(figure.at.x, 0, figure.at.y));
+      const [hx, hy] = at(new THREE.Vector3(figure.at.x, figure.height, figure.at.y));
+      inside(hx, hy - 6, 'head top'); inside(fx, fy + 8, 'feet');
     }
     layout.lights.forEach((light, i) => { const [x, y] = at(light); inside(x, y, `light ${i + 1}`); });
   });
