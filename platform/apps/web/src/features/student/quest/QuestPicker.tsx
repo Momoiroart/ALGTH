@@ -188,7 +188,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   const courseCards = <CourseCards key="courses" courses={scopedCourses} current={course.id} unit={unit} lessons={classId ? map.byClass.get(classId) ?? [] : map.lessons} classId={classId} lang={lang} t={t} id={coursesId}
     onPick={() => setTriedCourses(true)}/>;
   const action = !chosen ? null : locked
-    ? <p className="quest-locked" key="action">{t.notOpen}</p>
+    ? <p className="quest-locked" key="action"><Lock size={16} aria-hidden="true"/>{t.notOpen}</p>
     : <Link className="quest-start" key="action" to={lessonLink(chosen.id, classId, chosen)} lessonKind={kind} data-cue="select">
       <span>{finished ? t.actionReview : chosen.state === 'current' ? t.continueQuest : t.startQuest}</span><ArrowRight size={20} aria-hidden="true"/></Link>;
   const findLine = chosen && (t.questFindLines[chosen.slug] ?? story?.purpose);
@@ -219,8 +219,8 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
 
   // Owner 11 Dec / SCOPE-QUEST-ATLAS §2 (mock Quest-Picker-Desktop): wide, the numbered list sits on the left under the
   // banner and the quest card with Start on the right, so the heading, a real quest row and Start share the first screen
-  // at 1366x768. DOM order stays banner -> card -> list (Start before the quests in Tab order, as before); grid areas draw the
-  // list left of the card. Stacked (<=1010 px) is unchanged.
+  // at 1366x768. Impeccable 24/40 (Director 8cbc7d86): Tab follows what is drawn, so wide DOM order is banner -> list
+  // (left) -> card (right); each row names the card it opens (aria-controls). Stacked (<=1010 px) keeps card first.
   const questList = <section key="list" className="quest-list" aria-labelledby={listId}>
       <h2 id={listId} className="quest-section-title">{t.questList}</h2>
       <ol>
@@ -229,7 +229,9 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
           return <li key={quest.id}>
             <button type="button" className="quest-list-item" aria-pressed={quest.id === chosen?.id} aria-controls={cardId} data-state={quest.state} onClick={() => pickQuest(quest.id)}>
               <span className="quest-list-number" aria-hidden="true">{done ? <Check size={16} strokeWidth={3}/> : index + 1}</span>
-              <span className="quest-list-copy"><strong className="quest-list-title">{title(quest.title)}</strong><small className="quest-list-state">{stateWord(quest)}</small></span>
+              <span className="quest-list-copy"><strong className="quest-list-title">{title(quest.title)}</strong><small className="quest-list-state">
+                {/* Impeccable 24/40 (Director 8cbc7d86): a locked quest shows a lock, not only a grey word. */}
+                {quest.state === 'locked' && <Lock size={14} aria-hidden="true"/>}{stateWord(quest)}</small></span>
             </button>
           </li>;
         })}
@@ -317,8 +319,8 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
       <button type="button" ref={hit} className="quest-banner-hit" aria-label={t.harborTalk(guide.name[lang])}
         data-cue="select" onClick={pokeKit}/>
     </section>
-    {!phone && questCard}
     {!phone && questList}
+    {!phone && questCard}
     </div>
 
     {phone && questList}

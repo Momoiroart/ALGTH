@@ -98,6 +98,9 @@ describe.each(['en', 'th'] as const)('Quest List Picker (%s)', locale => {
     expect(rows.map(row => row.querySelector('.quest-list-title')?.textContent)).toEqual(['a', 'b', 'c'].map(id => locale === 'th' ? `ภารกิจ ${id}` : `Quest ${id}`));
     expect(rows.map(row => row.querySelector('.quest-list-state')?.textContent)).toEqual([t.questStateDone, t.questStateCurrent, t.questStateLocked]);
     expect(rows[1]!.getAttribute('aria-pressed')).toBe('true');
+    // Impeccable 24/40 (Director 8cbc7d86): only the locked row carries a lock icon, beside its word (not colour alone).
+    expect(rows.map(row => !!row.querySelector('.quest-list-state svg'))).toEqual([false, false, true]);
+    expect(rows[2]!.querySelector('.quest-list-state svg')?.getAttribute('aria-hidden')).toBe('true');
   });
 });
 
@@ -310,8 +313,10 @@ describe('Quest List Picker first screen on a phone', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
     const t = show();
     expect([...host.querySelectorAll('.quest > *')].map(node => node.classList[0])).toEqual(['quest-head', 'quest-modules', 'quest-stage']);
-    // DOM (and Tab) order: banner, card with Start, then the list; grid areas draw the list on the left.
-    expect([...host.querySelectorAll('.quest-stage > *')].map(node => node.classList[0])).toEqual(['quest-banner', 'quest-card', 'quest-list']);
+    // DOM (and Tab) order follows what is drawn (Impeccable 24/40): banner, the list on the left, then the card with
+    // Start on the right. Each row says which card it opens.
+    expect([...host.querySelectorAll('.quest-stage > *')].map(node => node.classList[0])).toEqual(['quest-banner', 'quest-list', 'quest-card']);
+    expect(all('.quest-list-item').every(row => row.getAttribute('aria-controls') === q('.quest-card')?.id)).toBe(true);
     expect([...host.querySelectorAll('.quest-card-body > *')].slice(0, 4).map(node => node.tagName === 'H2' ? 'h2' : node.classList[0])).toEqual(['quest-card-line', 'h2', 'quest-goal', 'quest-start']);
     expect(host.querySelectorAll('.quest-start')).toHaveLength(1);
     // A short cue in the approved coach words until Kit is tapped; no Talk chip comes back.
@@ -334,13 +339,22 @@ describe('Quest List Picker first screen on a phone', () => {
     expect(short.slice(0, short.indexOf('\n}'))).not.toMatch(/quest-start[^{]*\{[^}]*(min-height|height)/);
     expect(css).toMatch(/\.quest-start \{[^}]*min-height: 52px;/);
   });
+  // Impeccable 24/40 (WCAG 1.4.11 / 1.4.3): the empty progress track and the row state word must stay visible.
+  it('progress track has a lamp rim on the sea, and the row state word is darker than plain muted', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const css = readFileSync(join(__dirname, 'quest-picker.css'), 'utf8');
+    expect(css).toMatch(/\.quest-bar \{[^}]*box-shadow: inset 0 0 0 1\.5px color-mix\(in oklab, var\(--map-lamp\) 70%, var\(--map-harbor-sea\)\);/);
+    expect(css).toMatch(/\.quest-list-state \{[^}]*color: color-mix\(in oklab, var\(--color-muted\) 75%, var\(--color-ink\)\);/);
+  });
   it('a locked quest on wide still says why in the card and keeps the list beside it', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
     const t = show();
     act(() => all('.quest-list-item')[2]!.click());
     expect(q('.quest-locked')?.textContent).toBe(t.notOpen);
+    expect(q('.quest-locked svg')?.getAttribute('aria-hidden')).toBe('true');
     expect(q('.quest-start')).toBeNull();
-    expect([...host.querySelectorAll('.quest-stage > *')].map(node => node.classList[0])).toEqual(['quest-banner', 'quest-card', 'quest-list']);
+    expect([...host.querySelectorAll('.quest-stage > *')].map(node => node.classList[0])).toEqual(['quest-banner', 'quest-list', 'quest-card']);
   });
   it('phone: module status on its own line so the title keeps the width (QA 09:59, 320)', async () => {
     const { readFileSync } = await import('node:fs');
