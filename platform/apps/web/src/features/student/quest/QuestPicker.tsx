@@ -197,24 +197,42 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   </figure>;
   // Keyed so crossing the phone width moves the card without remounting it (focus kept), as on the harbour.
   // Stacked (Lead CP0, 320x568): Start/Continue follows the title, above the learner tab bar; the details come after it.
+  // Wide too since the list moved beside the card (Owner 11 Dec): Start follows the goal so it stays in the first screen.
   const questCard = <Fragment key="card">
       {chosen && <section className="quest-card" id={cardId} aria-labelledby={`${cardId}-title`} data-state={chosen.state} data-scroll="" data-unroll={unrolled % 2}>
         <div className="quest-card-body">
           <p className="quest-card-line">{t.questLessonLine(chosenIndex + 1, stateWord(chosen))}</p>
           <h2 id={`${cardId}-title`}>{title(chosen.title)}</h2>
           {goal && <p className="quest-goal"><span className="quest-goal-label">{t.questGoal}</span>{goal}</p>}
-          {phone && action}
+          {action}
           {narrowQuest && questProp}
           {story && <><h3>{t.questTry}</h3><p>{chosen.slug === 'ck-l1' ? t.campLessonMission : t.questTryLines[chosen.slug] ?? story.purpose}</p></>}
           {(shortQuest || !propKey) && findCopy && <p className="quest-find-detail">{findCopy}</p>}
           <h3 className="quest-reward-title">{t.questRewardTitle}</h3>
           <p className="quest-reward"><Star size={16} fill="currentColor" aria-hidden="true"/>{t.questReward}</p>
-          {!phone && action}
         </div>
         {!narrowQuest && questProp}
       </section>}
   </Fragment>;
 
+  // Owner 11 Dec / SCOPE-QUEST-ATLAS §2 (mock Quest-Picker-Desktop): wide, the numbered list sits on the left under the
+  // banner and the quest card with Start on the right, so the heading, a real quest row and Start share the first screen
+  // at 1366x768. DOM order stays banner -> card -> list (Start before the quests in Tab order, as before); grid areas draw the
+  // list left of the card. Stacked (<=1010 px) is unchanged.
+  const questList = <section key="list" className="quest-list" aria-labelledby={listId}>
+      <h2 id={listId} className="quest-section-title">{t.questList}</h2>
+      <ol>
+        {quests.map((quest, index) => {
+          const done = quest.state === 'completed' || quest.state === 'mastered';
+          return <li key={quest.id}>
+            <button type="button" className="quest-list-item" aria-pressed={quest.id === chosen?.id} aria-controls={cardId} data-state={quest.state} onClick={() => pickQuest(quest.id)}>
+              <span className="quest-list-number" aria-hidden="true">{done ? <Check size={16} strokeWidth={3}/> : index + 1}</span>
+              <span className="quest-list-copy"><strong className="quest-list-title">{title(quest.title)}</strong><small className="quest-list-state">{stateWord(quest)}</small></span>
+            </button>
+          </li>;
+        })}
+      </ol>
+    </section>;
   return <div className="quest" data-calm={calm || undefined}>
     <header className="quest-head">
       <Link className="quest-back" to={classId ? `/learn?class=${encodeURIComponent(classId)}` : '/learn'} data-cue="select">
@@ -272,7 +290,8 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
       {!layerSet && wallKey && <div className="quest-banner-backdrop" aria-hidden="true">
         {mobileStill && <img className="quest-banner-still-bleed" src={mobileStill} alt="" draggable={false}/>}
         {(wideStill || mobileStill) && <picture>
-          {mobileStill && <source media="(max-width: 720px), (min-width: 1011px)" srcSet={mobileStill}/>}
+          {/* Wide (>=1011 px) is a full-width short strip now (Owner 11 Dec), so it takes the wide still, not the 720x420 crop. */}
+          {mobileStill && <source media="(max-width: 720px)" srcSet={mobileStill}/>}
           <img className="quest-banner-still" src={wideStill ?? mobileStill} alt="" draggable={false}/>
         </picture>}
         {showScene && <div className="quest-banner-scene" ref={host}/>}
@@ -287,26 +306,16 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
         <Link className="quest-explore" to={`${withModule(current.id)}&view=3d`} data-cue="select"><MapIcon size={18} aria-hidden="true"/>{t.questExplore}</Link>
       </div>
       {!wallKey && <img className="quest-banner-art" src={island} alt="" width={512} height={512} draggable={false}/>}
+      {/* Wide: a short cue in the approved coach words until Kit is first tapped (the Talk chip stays gone, Q5 ข). */}
+      {!phone && wallKey && !triedTalk && <span className="quest-banner-cue" aria-hidden="true">{t.introTalkTry(guide.name[lang])}</span>}
       <button type="button" ref={hit} className="quest-banner-hit" aria-label={t.harborTalk(guide.name[lang])}
         data-cue="select" onClick={pokeKit}/>
     </section>
     {!phone && questCard}
+    {!phone && questList}
     </div>
 
-      <section className="quest-list" aria-labelledby={listId}>
-        <h2 id={listId} className="quest-section-title">{t.questList}</h2>
-        <ol>
-          {quests.map((quest, index) => {
-            const done = quest.state === 'completed' || quest.state === 'mastered';
-            return <li key={quest.id}>
-              <button type="button" className="quest-list-item" aria-pressed={quest.id === chosen?.id} aria-controls={cardId} data-state={quest.state} onClick={() => pickQuest(quest.id)}>
-                <span className="quest-list-number" aria-hidden="true">{done ? <Check size={16} strokeWidth={3}/> : index + 1}</span>
-                <span className="quest-list-copy"><strong className="quest-list-title">{title(quest.title)}</strong><small className="quest-list-state">{stateWord(quest)}</small></span>
-              </button>
-            </li>;
-          })}
-        </ol>
-      </section>
+    {phone && questList}
 
     {/* Owner #11777: the first time, a short cutscene and a hands-on tutorial per new feature (shared intro,
         features/student/intro), one after another: the quest scroll, then Talk, then the course cards. */}

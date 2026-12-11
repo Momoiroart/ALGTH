@@ -74,10 +74,18 @@
 .quest-banner[data-layers] .quest-banner-still { object-position: 50% 28%; }
 .quest-banner a:focus-visible, .quest-banner button:focus-visible { outline: var(--focus-width) solid var(--map-lamp); outline-offset: var(--focus-offset); }
 
-/* QA 09:59: banner beside the quest card (Start in the first screen at 1366×768 / 1440×900); the list follows. */
-.quest-stage { display: grid; grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+/* Owner 11 Dec / SCOPE-QUEST-ATLAS §2 (mock Quest-Picker-Desktop): wide, the module banner spans the top and the numbered
+   quest list sits on the left beside the quest card (details + Start) on the right, so at 1366x768 the list heading, a real
+   quest row and Start share the first screen. Grid areas place them; DOM order is banner, card, list (no CSS order). */
+.quest-stage { display: grid; grid-template-columns: minmax(0, 1fr); gap: 16px; align-items: stretch; }
 @media (min-width: 1011px) {
-  .quest-stage > .quest-banner { min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); padding: 22px 24px; }
+  .quest-stage { grid-template-columns: minmax(240px, 0.8fr) minmax(0, 2fr); grid-template-areas: "banner banner" "list card"; align-items: start; }
+  .quest-stage > .quest-banner { grid-area: banner; min-height: 0; grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); padding: 18px 24px; }
+  .quest-stage > .quest-card { grid-area: card; }
+  .quest-stage > .quest-list { grid-area: list; padding: 12px; }
+  .quest-stage > .quest-list .quest-section-title { margin: 0 0 6px; }
+  .quest-stage > .quest-list ol { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .quest-stage > .quest-list .quest-list-item { min-height: 48px; padding: 6px 10px; }
   .quest-stage > .quest-card { grid-template-columns: minmax(0, 1fr) minmax(0, 150px); }
   .quest-stage > .quest-card .quest-card-art img { width: min(100%, 130px); }
   /* QA 10:56 (2529/2548): Start keeps a button's width instead of stretching across a very wide card. */
@@ -204,7 +212,15 @@
 .quest-banner[data-wallpaper] .quest-banner-copy { max-width: min(48%, 440px); padding: 14px 16px; border-radius: var(--radius-card);
   background-color: color-mix(in oklab, var(--map-harbor-sea-deep) 84%, transparent); }
 @media (min-width: 1011px) {
-  .quest-stage > .quest-banner[data-wallpaper] { min-height: 300px; }
+  /* Full-width banner above list + card (Owner 11 Dec): a short strip (title and story line full width, progress beside
+     Explore) instead of the old 300 px side panel, so the list heading, a quest row and Start stay above the fold at 1366x768. */
+  .quest-stage > .quest-banner[data-wallpaper] { min-height: 160px; padding-block: 14px; }
+  .quest-stage > .quest-banner[data-wallpaper] .quest-banner-copy { max-width: min(50%, 640px); grid-template-columns: auto auto; column-gap: 16px; row-gap: 6px; align-items: center; }
+  .quest-stage > .quest-banner[data-wallpaper] .quest-banner-copy > :is(h2, .quest-banner-line) { grid-column: 1 / -1; }
+  .quest-stage > .quest-banner[data-wallpaper] h2 { font-size: var(--type-h2); }
+  .quest-stage > .quest-banner[data-wallpaper] .quest-banner-line { min-height: 0; }
+  .quest-stage > .quest-banner[data-wallpaper] .quest-banner-backdrop { inset-inline-start: 50%; }
+  .quest-stage > .quest-banner .quest-banner-art { max-height: 170px; margin-block: -10px; }
   /* Fade the scene edge into the banner surface, without putting the copy over the cast. */
   .quest-banner[data-wallpaper] .quest-banner-copy { max-width: min(43%, 440px); padding-inline: 0; background-color: transparent; }
   .quest-banner[data-wallpaper] .quest-banner-backdrop { inset-inline-start: 44%; mask-image: linear-gradient(to right, transparent, black 16%); }
@@ -337,3 +353,9 @@
 .quest-peek:focus-visible { outline: var(--focus-width) solid var(--map-lamp); outline-offset: var(--focus-offset); }
 .quest-peek[data-bursting] { box-shadow: var(--card-shadow), inset 0 0 0 3px color-mix(in oklab, var(--map-lamp) 55%, transparent); }
 @media (max-height: 639px) { .quest-peek { display: none; } }
+
+/* Wide: a short label on the banner in the approved coach words ("Tap Kit in the picture") until Kit is first tapped.
+   The whole banner stays the Talk control (Q5); this is a label, not a button, and the Talk chip stays gone. */
+.quest-banner-cue { position: absolute; inset-inline-end: 16px; inset-block-end: 14px; z-index: 1; padding: 6px 12px; border-radius: var(--radius-chip);
+  background: color-mix(in oklab, var(--map-harbor-sea-deep) 82%, transparent); color: var(--color-surface); font-size: var(--type-small); font-weight: 800;
+  pointer-events: none; }

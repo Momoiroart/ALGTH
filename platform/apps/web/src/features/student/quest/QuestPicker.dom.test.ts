@@ -279,12 +279,38 @@ describe('Quest List Picker first screen on a phone', () => {
   });
   // QA return 09:59 (5d49c387): at 1366×768 / 1440×900 Start sat 88–197 px below the screen. Wide: the banner and the
   // quest card share one row under the module cards, so Start is in the first screen; the numbered list follows.
-  it('wide: modules, then banner beside the quest card, then the quest list', () => {
+  // Owner 11 Dec / SCOPE-QUEST-ATLAS §2 (mock Quest-Picker-Desktop): banner on top, the numbered list left of the quest
+  // card, Start right after the goal so heading + a quest row + Start share the first screen at 1366x768.
+  it('wide: modules, then one stage with banner, quest card and quest list; Start follows the goal', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
-    show();
-    expect([...host.querySelectorAll('.quest > *')].map(node => node.classList[0])).toEqual(['quest-head', 'quest-modules', 'quest-stage', 'quest-list']);
-    expect([...host.querySelectorAll('.quest-stage > *')].map(node => node.classList[0])).toEqual(['quest-banner', 'quest-card']);
-    expect(host.querySelector('.quest-card-body > :last-child')?.classList[0]).toBe('quest-start');
+    const t = show();
+    expect([...host.querySelectorAll('.quest > *')].map(node => node.classList[0])).toEqual(['quest-head', 'quest-modules', 'quest-stage']);
+    // DOM (and Tab) order: banner, card with Start, then the list; grid areas draw the list on the left.
+    expect([...host.querySelectorAll('.quest-stage > *')].map(node => node.classList[0])).toEqual(['quest-banner', 'quest-card', 'quest-list']);
+    expect([...host.querySelectorAll('.quest-card-body > *')].slice(0, 4).map(node => node.tagName === 'H2' ? 'h2' : node.classList[0])).toEqual(['quest-card-line', 'h2', 'quest-goal', 'quest-start']);
+    expect(host.querySelectorAll('.quest-start')).toHaveLength(1);
+    // A short cue in the approved coach words until Kit is tapped; no Talk chip comes back.
+    expect(q('.quest-banner-cue')?.textContent).toBe(t.introTalkTry('Kit'));
+    expect(q('.quest-banner-cue')?.getAttribute('aria-hidden')).toBe('true');
+    expect(q('.quest-talk')).toBeNull();
+    act(() => q<HTMLButtonElement>('.quest-banner-hit')!.click());
+    expect(q('.quest-banner-cue')).toBeNull();
+  });
+  it('wide CSS: list left of the card under a full-width banner, only from 1011 px', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const css = readFileSync(join(__dirname, 'quest-picker.css'), 'utf8');
+    expect(css).toMatch(/@media \(min-width: 1011px\) \{\s*\.quest-stage \{[^}]*grid-template-areas: "banner banner" "list card";/);
+    expect(css).toMatch(/\.quest-stage > \.quest-list \{ grid-area: list;/);
+    expect(css).toMatch(/\.quest-stage \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);
+  });
+  it('a locked quest on wide still says why in the card and keeps the list beside it', () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
+    const t = show();
+    act(() => all('.quest-list-item')[2]!.click());
+    expect(q('.quest-locked')?.textContent).toBe(t.notOpen);
+    expect(q('.quest-start')).toBeNull();
+    expect([...host.querySelectorAll('.quest-stage > *')].map(node => node.classList[0])).toEqual(['quest-banner', 'quest-card', 'quest-list']);
   });
   it('phone: module status on its own line so the title keeps the width (QA 09:59, 320)', async () => {
     const { readFileSync } = await import('node:fs');
