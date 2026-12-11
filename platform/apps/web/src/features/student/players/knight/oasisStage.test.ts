@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { groundTileAt } from '../../stage-kit/groundTiles';
 import { campCells } from './campStage';
 import { OASIS_BED_NODES, OASIS_GRASS_RADIUS, OASIS_STAGE_TASKS, OASIS_THEME, oasisCells, oasisGrass, oasisPicture } from './oasisStage';
 import { readBoard, startState, tap, type Board, type State, type Tap } from './rules';
@@ -107,6 +109,49 @@ describe('oasis stage adapter (STAGE-ADAPTER-SPEC.md)', () => {
     expect(picture).toMatchObject({ at: shown.at, facing: 'right', pose: 'walk', walked: ['0,0', '1,0'], run: 3, bumpBeat: 2, won: true });
     expect(picture.litFrom).toBeUndefined();
     expect(oasisPicture({ board: b, shown, clip: 'idle', walked: [], run: 0, bumpBeat: 0, bumped: true }).pose).toBe('bump');
+  });
+
+  it('10. one board cell = one whole ground block: each shipped tile GLB is a single mesh with a 1-cell footprint and top at y 0', () => {
+    // OASIS-V2-FIX-PROPOSAL A/B: the old Tripo grass read as a 2x2 group of blocks; the ART-015 candidate is one block.
+    const glb = (name: string) => {
+      const bytes = readFileSync(new URL(`../../../../../public/ck8-kit/props/${name}.glb`, import.meta.url));
+      const json = JSON.parse(bytes.subarray(20, 20 + bytes.readUInt32LE(12)).toString('utf8')) as {
+        meshes: { primitives: { attributes: { POSITION: number } }[] }[]; accessors: { min: number[]; max: number[] }[];
+        nodes: { mesh?: number; scale?: number[]; rotation?: number[]; matrix?: number[] }[];
+      };
+      return { bytes: bytes.length, json };
+    };
+    for (const kind of Object.keys(OASIS_THEME.groundTiles ?? {}) as (keyof NonNullable<typeof OASIS_THEME.groundTiles>)[]) {
+      const { bytes, json } = glb(OASIS_THEME.groundTiles![kind].name);
+      expect(json.meshes, kind).toHaveLength(1);
+      expect(json.meshes[0]!.primitives, kind).toHaveLength(1);
+      const node = json.nodes.find(n => n.mesh === 0)!;
+      expect(node.matrix, kind).toBeUndefined();
+      expect(node.scale ?? [1, 1, 1], kind).toEqual([1, 1, 1]);
+      const { min, max } = json.accessors[json.meshes[0]!.primitives[0]!.attributes.POSITION]!;
+      // Footprint ~0.97 of a cell on both axes (a clear gap between cells, no gap inside one), walk plane y 0.
+      for (const axis of [0, 2]) expect(max[axis]! - min[axis]!, kind).toBeGreaterThan(.9);
+      for (const axis of [0, 2]) expect(max[axis]! - min[axis]!, kind).toBeLessThanOrEqual(1);
+      expect(Math.abs(max[1]!), kind).toBeLessThan(.01);
+      if (kind !== 'sand') expect(bytes, kind).toBeLessThan(100_000);
+    }
+  });
+
+  it('11. edge and corner turns point the sand side at real sand neighbours (ART-015 quarter 0 = sand north / north+east)', () => {
+    // ART-015 GLB-CHECKS: edge q0..3 = N,E,S,W; corner q0..3 = NE,ES,SW,WN. Check groundTileAt against that on ck2-t8.
+    const sides = ['N', 'E', 'S', 'W'] as const;
+    const sandSides = { 'grass-edge': (q: number) => [sides[q]], 'grass-corner': (q: number) => [sides[q], sides[(q + 1) % 4]] } as const;
+    const b = board('ck2-t8'), cells = oasisCells(b, { ...startState(b), planted: ['2,0'] });
+    const near = (x: number, y: number, side: typeof sides[number]) =>
+      side === 'N' ? cells[y - 1]?.[x] : side === 'E' ? cells[y]?.[x + 1] : side === 'S' ? cells[y + 1]?.[x] : cells[y]?.[x - 1];
+    let checked = 0;
+    cells.forEach((row, y) => row.forEach((_, x) => {
+      const { kind, quarter } = groundTileAt(cells, { x, y });
+      if (kind !== 'grass-edge' && kind !== 'grass-corner') return;
+      for (const side of sandSides[kind](quarter)) expect(near(x, y, side!)?.ground, `${x},${y} ${kind} q${quarter} ${side}`).toBe('sand');
+      checked++;
+    }));
+    expect(checked).toBeGreaterThan(0);
   });
 
   it('9. Camp is untouched: its cells never carry the Oasis ground or bed fields', () => {

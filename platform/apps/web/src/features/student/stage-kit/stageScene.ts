@@ -216,7 +216,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     // Grass ground (Oasis): the same rounded block with a green top; sand keeps the theme's tops. Placeholder colour only
     // until the authored ck-oasis-tile-* set lands.
     const grassPaint = theme.grassTop === undefined ? undefined : new THREE.MeshStandardMaterial({ color: theme.grassTop, roughness: .86 });
-    type Tile = { point: StagePoint; group: THREE.Group; rise: number; riseAt: number; sunk: boolean; top?: THREE.Mesh; sand?: THREE.Material; grass: boolean; groundModel?: THREE.Object3D; groundKind?: GroundTile };
+    type Tile = { point: StagePoint; group: THREE.Group; rise: number; riseAt: number; sunk: boolean; top?: THREE.Mesh; sand?: THREE.Material; grass: boolean; index: number; groundKind?: GroundTile; groundSig?: string };
     const tiles = new Map<string, Tile>();
     const first = picture();
     // Authored tiles (Tripo, Art-Director batch 1): the top sits at y 0.2 in the model, so it is lowered to y 0 here,
@@ -264,9 +264,28 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       }
       group.position.copy(at(point));
       const sunk = !!cell.sunk;
-      tiles.set(cellKey(point), { point, group, rise: sunk ? 0 : 1, riseAt: -1, sunk, top: blockTop, sand: sandPaint, grass: cell.ground === 'grass' });
+      tiles.set(cellKey(point), { point, group, rise: sunk ? 0 : 1, riseAt: -1, sunk, top: blockTop, sand: sandPaint, grass: cell.ground === 'grass', index: tiles.size });
       scene.add(group);
     }
+
+    // Authored ground blocks (Oasis): one InstancedMesh per kind, so the whole floor is at most 4 draw calls and every
+    // board cell is exactly one whole block (sand, grass, grass-edge, grass-corner). Each frame a cell's block shows in
+    // the mesh of its current kind and is hidden (zero scale) in the others.
+    const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
+    const groundMeshes = theme.groundTiles ? groundTiles.map((kind, i) => {
+      const asset = groundAssets[i]!;
+      let source: THREE.Mesh | undefined;
+      asset.scene.updateMatrixWorld(true);
+      asset.scene.traverse(node => { if (!source && node instanceof THREE.Mesh) source = node; });
+      if (!source) throw new Error(`Stage ground tile has no mesh: ${kind}`);
+      const blocks = new THREE.InstancedMesh(source.geometry.clone().applyMatrix4(source.matrixWorld), source.material, Math.max(1, tiles.size));
+      for (let n = 0; n < tiles.size; n++) blocks.setMatrixAt(n, hidden);
+      blocks.castShadow = blocks.receiveShadow = true;
+      blocks.frustumCulled = false;
+      scene.add(blocks); owned.push(blocks);
+      return blocks;
+    }) : [];
+    const blockMatrix = new THREE.Matrix4(), blockTurn = new THREE.Quaternion(), blockScale = new THREE.Vector3(1, 1, 1), yAxis = new THREE.Vector3(0, 1, 0);
 
     // Seed beds: every state node of the bed model is cloned once per bed cell and only the current state is shown.
     // `sprout` grows the grown node from the ground (Full) or shows it at once (still), so the step reads as growth.
@@ -448,16 +467,24 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
         tile.group.position.y = -.78 * (1 - lift);
         tile.group.visible = tile.rise > .001;
         // Ground: a cell turns green (or back to sand on a new run) the frame the picture says so.
-        if (theme.groundTiles) {
+        if (groundMeshes.length) {
           const { kind, quarter } = groundTileAt(now.cells, tile.point);
-          if (kind !== tile.groundKind) {
-            tile.groundModel?.removeFromParent();
-            tile.groundModel = groundAssets[groundTiles.indexOf(kind)]!.scene.clone(true);
-            tile.groundModel.traverse(node => { if (node instanceof THREE.Mesh) node.castShadow = node.receiveShadow = true; });
-            tile.group.add(tile.groundModel);
-            tile.groundKind = kind;
+          const shown = tile.group.visible, lift = tile.group.position.y;
+          const sig = `${kind}:${quarter}:${shown ? lift.toFixed(4) : 'off'}`;
+          if (sig !== tile.groundSig) {
+            if (tile.groundKind && tile.groundKind !== kind) {
+              const old = groundMeshes[groundTiles.indexOf(tile.groundKind)]!;
+              old.setMatrixAt(tile.index, hidden); old.instanceMatrix.needsUpdate = true;
+            }
+            const blocks = groundMeshes[groundTiles.indexOf(kind)]!;
+            if (shown) {
+              blockTurn.setFromAxisAngle(yAxis, -quarter * Math.PI / 2);
+              blockMatrix.compose(tile.group.position, blockTurn, blockScale);
+              blocks.setMatrixAt(tile.index, blockMatrix);
+            } else blocks.setMatrixAt(tile.index, hidden);
+            blocks.instanceMatrix.needsUpdate = true;
+            tile.groundKind = kind; tile.groundSig = sig;
           }
-          tile.groundModel!.rotation.y = -quarter * Math.PI / 2;
         }
         const grass = cell?.ground === 'grass';
         if (tile.top && grassPaint && tile.sand && grass !== tile.grass) { tile.grass = grass; tile.top.material = grass ? grassPaint : tile.sand; }
