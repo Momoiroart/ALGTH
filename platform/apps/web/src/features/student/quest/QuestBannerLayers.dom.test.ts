@@ -2,6 +2,7 @@
 // Quest banner layers (Art banner-v2 contract) tested with SYNTHETIC fixture images - Art's 1800x700 layers are still
 // being re-rendered and are not accepted, so nothing here points at them.
 import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { act, createElement as h } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -68,7 +69,9 @@ describe('Quest banner layers (synthetic fixtures)', () => {
   });
 
   it('keeps the layout-stability and reduced-motion contract in CSS', () => {
-    const css = readFileSync('src/features/student/quest/quest-banner-layers.css', 'utf8');
+    // Next to this test, whatever the run's working directory (Lead 647a4fa4: from platform/ the old relative path missed).
+    // jsdom gives import.meta.url an http scheme, so use __dirname as QuestPicker.dom.test.ts does.
+    const css = readFileSync(join(__dirname, 'quest-banner-layers.css'), 'utf8');
     expect(css).toMatch(/\.quest-banner-layers \{[^}]*position: absolute; inset: 0/);
     expect(css).toMatch(/\.quest-banner-layer \{[^}]*inset: -22px/);
     expect(css).toMatch(/transform: translate3d\(calc\(var\(--px, 0\) \* var\(--parallax, 0px\)\)/);

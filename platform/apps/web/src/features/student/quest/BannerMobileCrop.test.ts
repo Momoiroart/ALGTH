@@ -87,7 +87,8 @@ describe('Quest banner mobile crop fixture (synthetic; geometry from SHOT-NOTES)
   });
 
   it('aligns the Lite/reduced still with the layered crop (same object-position and box)', () => {
-    const css = readFileSync('src/features/student/quest/quest-banner-layers.css', 'utf8');
+    // Next to this test, whatever the run's working directory (Lead 647a4fa4: from platform/ the old relative path missed).
+    const css = readFileSync(new URL('./quest-banner-layers.css', import.meta.url), 'utf8');
     const layer = css.match(/\.quest-banner-layer \{[^}]*object-position: ([^;]+);/);
     const still = css.match(/\.quest-banner-layers\[data-calm\] \.quest-banner-layers-still \{[^}]*object-position: ([^;]+);/);
     const reduced = css.match(/prefers-reduced-motion[^@]*\.quest-banner-layers \.quest-banner-layers-still \{[^}]*object-position: ([^;]+);/);
