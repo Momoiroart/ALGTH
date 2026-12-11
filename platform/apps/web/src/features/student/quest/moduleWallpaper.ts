@@ -17,6 +17,7 @@ import { WALLPAPER_FRAME_MS, antialiasFor, createRenderLoop, type RenderLoop, ty
 import { disposeModels } from '../../auth/journey/models';
 import { CARD_VERTEX, CLOUD_FRAGMENT, MOUND_FRAGMENT, RAY_FRAGMENT, ridgeShape } from '../harbor/bannerWallpaper';
 import type { BannerState } from '../harbor/bannerScene';
+import { BANNER_ANCHOR, BANNER_CANVAS, anchorPart, coverWindow } from './bannerCrop';
 
 export type ModuleWallpaperKey = 'ck-m1' | 'ck-m2';
 export type ModuleWallpaper = {
@@ -174,16 +175,18 @@ const LAYOUTS: Record<ModuleWallpaperKey, Layout> = {
  *       lights (1022,272) (1175,142) (1297,103).
  *  Art paints char / shadows / beat overlays to these. The full 3D scene (no layer set) keeps LAYOUTS unchanged. */
 export const CAST_ONLY_LAYOUTS: Record<ModuleWallpaperKey, Pick<Layout, 'kit' | 'guest' | 'guest2' | 'lights'>> = {
+  // Art 7fb43d83: v1 (Kit z 1.15, guardian z .4) spanned heads y 134 to feet y 646, more than a desktop strip shows.
+  // v2 sets Kit back and the guardian further back so heads to feet fit y ~165-600 (bannerCrop BANNER_BOXES).
   'ck-m1': {
-    kit: { at: new THREE.Vector2(1.0, 1.15), height: 1.25, yaw: .35 },
-    guest: { at: new THREE.Vector2(2.3, .4), height: 1.7, yaw: -.45 },
-    guest2: { at: new THREE.Vector2(1.75, .75), height: .32, yaw: -.35 },
-    lights: [new THREE.Vector3(.9, .9, .2), new THREE.Vector3(1.7, .9, -.7), new THREE.Vector3(2.6, .9, -1.6)],
+    kit: { at: new THREE.Vector2(1.0, .3), height: 1.25, yaw: .35 },
+    guest: { at: new THREE.Vector2(2.3, -1.0), height: 1.7, yaw: -.45 },
+    guest2: { at: new THREE.Vector2(1.85, .35), height: .32, yaw: -.35 },
+    lights: [new THREE.Vector3(.15, .75, .6), new THREE.Vector3(.4, .8, -.2), new THREE.Vector3(.6, .85, -1.0)],
   },
   'ck-m2': {
-    kit: { at: new THREE.Vector2(1.0, .95), height: 1.25, yaw: .35 },
-    guest: { at: new THREE.Vector2(2.2, .8), height: .9, yaw: -.55 },
-    lights: [new THREE.Vector3(.8, 1.3, -.8), new THREE.Vector3(1.8, 2.1, -2.4), new THREE.Vector3(3.0, 2.6, -4.2)],
+    kit: { at: new THREE.Vector2(1.0, -.2), height: 1.25, yaw: .35 },
+    guest: { at: new THREE.Vector2(2.2, -.6), height: .9, yaw: -.55 },
+    lights: [new THREE.Vector3(.2, 1.1, .2), new THREE.Vector3(.5, 1.4, -1.0), new THREE.Vector3(.8, 1.7, -2.2)],
   },
 };
 
@@ -430,9 +433,17 @@ export function mountModuleWallpaper(host: HTMLElement, key: ModuleWallpaperKey,
     const restCamera = new THREE.Vector3(), restRight = new THREE.Vector3(), restUp = new THREE.Vector3();
     const resize = (width: number, height: number) => {
       if (width < 2 || height < 2) return;
-      camera.aspect = width / height;
+      // Art 7fb43d83: over painted layers the cast camera is Art's 1800x700 frame, cropped to the same window the
+      // cover-fitted layers show (bannerCrop.ts, anchor from the CSS), so the 3D feet land on the painted shadows.
+      camera.aspect = castOnly ? BANNER_CANVAS.w / BANNER_CANVAS.h : width / height;
       const wide = THREE.MathUtils.degToRad(layout.minHorizontalFov) / 2, tall = THREE.MathUtils.degToRad(layout.fov) / 2;
       camera.fov = THREE.MathUtils.radToDeg(2 * Math.max(tall, Math.atan(Math.tan(wide) / camera.aspect)));
+      if (castOnly) {
+        const style = getComputedStyle(host);
+        const crop = coverWindow(width, height, { x: anchorPart(style.getPropertyValue('--layer-x'), BANNER_ANCHOR.x), y: anchorPart(style.getPropertyValue('--layer-y'), BANNER_ANCHOR.y) });
+        camera.setViewOffset(BANNER_CANVAS.w, BANNER_CANVAS.h, crop.x, crop.y, crop.w, crop.h);
+        host.dataset.crop = `${Math.round(crop.x)},${Math.round(crop.y)},${Math.round(crop.w)},${Math.round(crop.h)}`;
+      }
       camera.position.copy(layout.eye); camera.lookAt(layout.target);
       camera.updateMatrixWorld(true); camera.updateProjectionMatrix();
       restCamera.copy(camera.position);
@@ -441,6 +452,8 @@ export function mountModuleWallpaper(host: HTMLElement, key: ModuleWallpaperKey,
     resize(430, 180);
     const leaned = { x: 0, y: 0 };
     const applyLean = () => {
+      // Cast only: the camera stays on Art's frame; the live layer moves with the char layer's CSS parallax instead.
+      if (castOnly) return;
       camera.position.copy(restCamera).addScaledVector(restRight, leaned.x * MODULE_PARALLAX.x).addScaledVector(restUp, leaned.y * MODULE_PARALLAX.y);
       camera.lookAt(layout.target); camera.updateMatrixWorld(true);
       host.dataset.lean = `${leaned.x.toFixed(2)},${leaned.y.toFixed(2)}`;

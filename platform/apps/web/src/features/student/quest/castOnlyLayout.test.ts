@@ -1,11 +1,13 @@
-// Art c238e8e0: over Art's painted layers the live cast must land where Art paints it. Project the cast-only layout with
-// the module camera onto the 1800x700 banner canvas: Kit, the guest and the Talk lights stand in the right part (x > 1000,
-// clear of the desktop copy panel) and every foot is inside the 1600x600 safe area (y <= 650).
+// Art c238e8e0 / 7fb43d83: over Art's painted layers the live cast must land where Art paints it. Project the cast-only
+// layout with the module camera onto the 1800x700 banner canvas: Kit, the guest and the Talk lights stand right of
+// centre (clear of the desktop copy panel), every foot is inside the 1600x600 safe area, and heads, feet and lights all
+// fit every layer box the banner draws (bannerCrop BANNER_BOXES at the CSS anchor), so no crop cuts a face.
 import * as THREE from 'three';
 import { describe, expect, it } from 'vitest';
+import { BANNER_ANCHOR, BANNER_ANCHOR_PHONE, BANNER_BOXES, BANNER_CANVAS, BANNER_OVERSCAN, coverWindow } from './bannerCrop';
 import { CAST_ONLY_LAYOUTS } from './moduleWallpaper';
 
-const W = 1800, H = 700;
+const W = BANNER_CANVAS.w, H = BANNER_CANVAS.h;
 const CAMERAS = {
   'ck-m1': { eye: new THREE.Vector3(.4, 1.1, 5.4), target: new THREE.Vector3(.2, .8, -1.6) },
   'ck-m2': { eye: new THREE.Vector3(.4, 1.15, 5.4), target: new THREE.Vector3(.2, .9, -1.6) },
@@ -17,6 +19,8 @@ function projector(key: keyof typeof CAMERAS) {
   camera.position.copy(CAMERAS[key].eye); camera.lookAt(CAMERAS[key].target); camera.updateMatrixWorld(true); camera.updateProjectionMatrix();
   return (p: THREE.Vector3) => { const v = p.clone().project(camera); return [Math.round((v.x + 1) / 2 * W), Math.round((1 - v.y) / 2 * H)] as const; };
 }
+/** Half-widths (canvas px) of each figure's head and feet, from Art's M1 blocking alpha boxes (crops.json). */
+const HALF = { kit: 80, guest: { 'ck-m1': 155, 'ck-m2': 110 }, guest2: 60 } as const;
 
 describe.each(['ck-m1', 'ck-m2'] as const)('cast-only layout %s', key => {
   const layout = CAST_ONLY_LAYOUTS[key];
@@ -34,22 +38,54 @@ describe.each(['ck-m1', 'ck-m2'] as const)('cast-only layout %s', key => {
     }
   });
 
-  it('Kit stands in front of (lower than) the guest, and the Talk lights run along the right part', () => {
+  it('Kit stands in front of (lower than) the guest', () => {
     const [, kitFeet] = at(new THREE.Vector3(layout.kit.at.x, 0, layout.kit.at.y));
     const [, guestFeet] = at(new THREE.Vector3(layout.guest.at.x, 0, layout.guest.at.y));
     expect(kitFeet).toBeGreaterThan(guestFeet);
     expect(layout.lights).toHaveLength(3);
-    for (const light of layout.lights) {
-      const [x, y] = at(light);
-      expect(x).toBeGreaterThan(1000); expect(x).toBeLessThan(1750);
-      expect(y).toBeGreaterThanOrEqual(50); expect(y).toBeLessThanOrEqual(650);
+  });
+
+  it.each(BANNER_BOXES.map(box => [box.name, box] as const))('heads, feet and Talk lights fit the %s layer box', (_name, box) => {
+    // The layer element is the box plus the overscan on every side; only the part inside the box is on screen.
+    const ov = BANNER_OVERSCAN;
+    const win = coverWindow(box.w + 2 * ov, box.h + 2 * ov, box.phone ? BANNER_ANCHOR_PHONE : BANNER_ANCHOR);
+    const m = ov / win.scale;
+    const inside = (x: number, y: number, what: string) => {
+      expect(x, `${what} x`).toBeGreaterThanOrEqual(win.x + m); expect(x, `${what} x`).toBeLessThanOrEqual(win.x + win.w - m);
+      expect(y, `${what} y`).toBeGreaterThanOrEqual(win.y + m); expect(y, `${what} y`).toBeLessThanOrEqual(win.y + win.h - m);
+    };
+    const figures = [['kit', layout.kit, HALF.kit], ['guest', layout.guest, HALF.guest[key]], ...(layout.guest2 ? [['guest2', layout.guest2, HALF.guest2] as const] : [])] as const;
+    for (const [name, figure, half] of figures) {
+      const [fx, fy] = at(new THREE.Vector3(figure.at.x, 0, figure.at.y));
+      const [hx, hy] = at(new THREE.Vector3(figure.at.x, figure.height, figure.at.y));
+      inside(hx, hy - 6, `${name} head top`);
+      inside(hx - half / 2, hy + 40, `${name} face left`); inside(hx + half / 2, hy + 40, `${name} face right`);
+      inside(fx - half / 2, fy + 8, `${name} feet left`); inside(fx + half / 2, fy + 8, `${name} feet right`);
     }
+    layout.lights.forEach((light, i) => { const [x, y] = at(light); inside(x, y, `light ${i + 1}`); });
+  });
+
+  it.each(BANNER_BOXES.map(box => [box.name, box] as const))('the live camera crop puts Kit\'s feet on the painted spot in the %s box', (_name, box) => {
+    // moduleWallpaper castOnly: Art's 1800x700 frame, setViewOffset to the cover window of the canvas (box + overscan).
+    const cw = box.w + 2 * BANNER_OVERSCAN, ch = box.h + 2 * BANNER_OVERSCAN;
+    const crop = coverWindow(cw, ch, box.phone ? BANNER_ANCHOR_PHONE : BANNER_ANCHOR);
+    const aspect = W / H, tall = THREE.MathUtils.degToRad(30) / 2, wide = THREE.MathUtils.degToRad(56) / 2;
+    const camera = new THREE.PerspectiveCamera(THREE.MathUtils.radToDeg(2 * Math.max(tall, Math.atan(Math.tan(wide) / aspect))), aspect, .1, 80);
+    camera.setViewOffset(W, H, crop.x, crop.y, crop.w, crop.h);
+    camera.position.copy(CAMERAS[key].eye); camera.lookAt(CAMERAS[key].target); camera.updateMatrixWorld(true); camera.updateProjectionMatrix();
+    const feet = new THREE.Vector3(layout.kit.at.x, 0, layout.kit.at.y).project(camera);
+    const live = [(feet.x + 1) / 2 * cw, (1 - feet.y) / 2 * ch];
+    // The painted layer: the same canvas point, cover-fitted into the same element with the same object-position.
+    const [px, py] = at(new THREE.Vector3(layout.kit.at.x, 0, layout.kit.at.y));
+    const painted = [(px - crop.x) * crop.scale, (py - crop.y) * crop.scale];
+    expect(Math.abs(live[0]! - painted[0]!)).toBeLessThanOrEqual(1);
+    expect(Math.abs(live[1]! - painted[1]!)).toBeLessThanOrEqual(1);
   });
 
   it('matches the pixel points handed to Art (within 3 px)', () => {
     const handed = key === 'ck-m1'
-      ? { kit: [1120, 631], guest: [1435, 582], lights: [[1063, 344], [1217, 337], [1352, 332]] }
-      : { kit: [1112, 640], guest: [1450, 631], lights: [[1022, 272], [1175, 142], [1297, 103]] };
+      ? { kit: [1090, 575], guest: [1326, 519], lights: [[869, 389], [937, 364], [978, 345]] }
+      : { kit: [1077, 571], guest: [1330, 555], lights: [[887, 316], [958, 252], [1007, 208]] };
     const near = (a: readonly number[], b: readonly number[]) => expect(Math.max(Math.abs(a[0]! - b[0]!), Math.abs(a[1]! - b[1]!))).toBeLessThanOrEqual(3);
     near(at(new THREE.Vector3(layout.kit.at.x, 0, layout.kit.at.y)), handed.kit);
     near(at(new THREE.Vector3(layout.guest.at.x, 0, layout.guest.at.y)), handed.guest);

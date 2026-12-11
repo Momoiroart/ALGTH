@@ -4,12 +4,13 @@
 // labels, and the product layer map stays empty.
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { BANNER_ANCHOR, BANNER_ANCHOR_PHONE } from './bannerCrop';
 
 const SOURCE = { w: 1800, h: 700 };
 const SAFE = { x: 100, y: 50, w: 1600, h: 600 };
 const HORIZON_Y = 196;
-/** Object-position the banner uses for every layer and the still (50% 28%). */
-const OBJECT_POSITION = { x: 0.5, y: 0.28 };
+/** Object-position the banner uses for every layer and the still on phones (bannerCrop / quest-banner-layers.css). */
+const OBJECT_POSITION = BANNER_ANCHOR_PHONE;
 /** Banner art box on phones: .quest-banner-backdrop { height: 180px } under @media (max-width: 720px). */
 const MOBILE_ART_BOX = { h: 180, widths: [320, 390] };
 /** Fastest layer / parallax cap and the layer overscan from quest-banner-layers.css. */
@@ -92,9 +93,14 @@ describe('Quest banner mobile crop fixture (synthetic; geometry from SHOT-NOTES)
     const layer = css.match(/\.quest-banner-layer \{[^}]*object-position: ([^;]+);/);
     const still = css.match(/\.quest-banner-layers\[data-calm\] \.quest-banner-layers-still \{[^}]*object-position: ([^;]+);/);
     const reduced = css.match(/prefers-reduced-motion[^@]*\.quest-banner-layers \.quest-banner-layers-still \{[^}]*object-position: ([^;]+);/);
-    expect(layer?.[1]?.trim()).toBe('50% 28%');
+    expect(layer?.[1]?.trim()).toBe('var(--layer-x) var(--layer-y)');
     expect(still?.[1]?.trim()).toBe(layer?.[1]?.trim());
     expect(reduced?.[1]?.trim()).toBe(layer?.[1]?.trim());
+    // The anchor the CSS sets is the one the live cast camera falls back to (bannerCrop), desktop and phone.
+    const pct = (n: number) => `${Math.round(n * 100)}%`;
+    expect(css).toMatch(new RegExp(`\\.quest-banner-layers \\{[^}]*--layer-x: ${pct(BANNER_ANCHOR.x)}; --layer-y: ${pct(BANNER_ANCHOR.y)};`));
+    expect(css).toMatch(new RegExp(`@media \\(max-width: 720px\\) \\{ \\.quest-banner-layers \\{ --layer-x: ${pct(BANNER_ANCHOR_PHONE.x)};`));
+    expect(BANNER_ANCHOR_PHONE.y).toBe(BANNER_ANCHOR.y);
     // Same absolute box for every layer and the still; only transforms move.
     expect(css).toMatch(/\.quest-banner-layers \{[^}]*position: absolute; inset: 0/);
     expect(css).toMatch(/\.quest-banner-layer \{[^}]*inset: -22px/);

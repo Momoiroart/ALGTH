@@ -1,9 +1,23 @@
 /* Quest banner layers (Art banner-v2): four 1800x700 layers in a 1600x600 safe frame, 100 px bleed each side, plus a
    same-camera still. The box is absolutely placed so mounting it never changes the banner's layout; only transforms
-   move. Overscan (inset -22px) exceeds the 18 px fastest parallax, so an edge can never show. */
-.quest-banner-layers { position: absolute; inset: 0; z-index: 0; overflow: hidden; }
+   move. Overscan (inset -22px) exceeds the 18 px fastest parallax, so an edge can never show.
+   Art 7fb43d83 (M1 blocking crops): ONE anchor for every layer, the stills and the live cast camera (moduleWallpaper
+   castOnly reads --layer-x / --layer-y through bannerCrop.ts), so painted and 3D feet stay registered. 65% down keeps
+   heads, feet and the Talk lights of CAST_ONLY_LAYOUTS in every box below; phones slide right to 85% so Kit and the
+   guest both fit a 320 px strip. Wider than a phone the box is at most 16:5 and hugs the right edge (the copy panel
+   owns the left), so a 1320x132 desktop strip shows the cast at ~3.2:1 instead of a thin slice through their chests. */
+.quest-banner-layers { position: absolute; inset: 0; z-index: 0; overflow: hidden; --layer-x: 50%; --layer-y: 65%; }
+/* Phones: the art sits in the banner's top 180 px (the copy panel is below it), like the plain backdrop. */
+@media (max-width: 720px) { .quest-banner-layers { --layer-x: 85%; bottom: auto; height: 180px; } }
+@media (min-width: 721px) {
+  .quest-banner-layers { inset-inline-start: auto; bottom: auto; height: 100%; width: auto; max-width: 100%; aspect-ratio: 16 / 5; }
+}
+@media (min-width: 1011px) {
+  .quest-banner-layers { max-width: 56%; mask-image: linear-gradient(to right, transparent, black 16%); }
+}
 .quest-banner-layers[data-layers] { --px: 0; --py: 0; }
-.quest-banner-layer { position: absolute; inset: -22px; width: auto; height: auto; object-fit: cover; object-position: 50% 28%;
+/* Explicit size: an absolutely placed <img> with width auto takes its 1800x700 intrinsic size and ignores the insets. */
+.quest-banner-layer { position: absolute; inset: -22px; width: calc(100% + 44px); height: calc(100% + 44px); object-fit: cover; object-position: var(--layer-x) var(--layer-y);
   will-change: transform; transition: transform 140ms linear;
   transform: translate3d(calc(var(--px, 0) * var(--parallax, 0px)), calc(var(--py, 0) * var(--parallax, 0px)), 0); }
 /* Parallax factors from the MANIFEST; the largest is 18 px, the overscan is 22 px. */
@@ -18,9 +32,9 @@
 /* Talk beat overlays (full-frame, same canvas) fade in; the parallax factor matches char so they stay registered. */
 .quest-banner-layer[data-layer="beat"] { --parallax: 12px; animation: quest-beat-in 420ms ease-out both; }
 @keyframes quest-beat-in { from { opacity: 0; } to { opacity: 1; } }
-.quest-banner-layers[data-calm] .quest-banner-layers-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
+.quest-banner-layers[data-calm] .quest-banner-layers-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--layer-x) var(--layer-y); }
 /* Reduced motion (and Lite through the calm prop): the still only, no motion, no transition. */
 @media (prefers-reduced-motion: reduce) {
   .quest-banner-layers .quest-banner-layer { display: none; animation: none; }
-  .quest-banner-layers .quest-banner-layers-still { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
+  .quest-banner-layers .quest-banner-layers-still { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: var(--layer-x) var(--layer-y); }
 }
