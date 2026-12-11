@@ -154,7 +154,8 @@ it('lit dock in the still: ring on ::before, anchor keeps 5% and the Rover image
 });
 
 it('XP once: the last mission saves once; a reload with the saved draft opens done and never saves again', async () => {
-  const onRun = vi.fn(async () => {}), onComplete = vi.fn(async () => ({}));
+  // Typed like the player's onRun/onComplete props (one evidence argument), so mock.calls[0][0] type-checks.
+  const onRun = vi.fn(async (_evidence: unknown) => {}), onComplete = vi.fn(async (_evidence: unknown) => ({}));
   let saved = '';
   const onProgress = vi.fn(({ code }: { code: string }) => { saved = code; });
   const before = { v: 2, at: 4, passed: ['straight', 'turn', 'zigzag', 'fix'], programs: {} };
@@ -169,7 +170,7 @@ it('XP once: the last mission saves once; a reload with the saved draft opens do
   expect(onComplete).toHaveBeenCalledTimes(1);
   // Reload: a new mount from the saved draft, already completed on the server.
   await act(async () => root.unmount()); root = createRoot(host);
-  const reRun = vi.fn(async () => {}), reComplete = vi.fn(async () => ({}));
+  const reRun = vi.fn(async (_evidence: unknown) => {}), reComplete = vi.fn(async (_evidence: unknown) => ({}));
   await render({ locale: 'en', initialCode: saved, initialCompleted: true, onRun: reRun, onComplete: reComplete });
   expect(host.querySelectorAll('.mars-steps li[data-state=done]')).toHaveLength(5);
   expect(host.querySelector('.mars-saved')?.textContent).toBe('Lesson complete. XP saved.');
