@@ -344,7 +344,9 @@ describe('Quest List Picker first screen on a phone', () => {
     const { readFileSync } = await import('node:fs');
     const { join } = await import('node:path');
     const css = readFileSync(join(__dirname, 'quest-picker.css'), 'utf8');
-    expect(css).toMatch(/\.quest-bar \{[^}]*box-shadow: inset 0 0 0 1\.5px color-mix\(in oklab, var\(--map-lamp\) 70%, var\(--map-harbor-sea\)\);/);
+    // A border, not a box-shadow: Lite strips every box-shadow app-wide (lantern.css), which hid the bar in Edge (dced367f).
+    expect(css).toMatch(/\.quest-bar \{[^}]*border: 1\.5px solid color-mix\(in oklab, var\(--map-lamp\) 70%, var\(--map-harbor-sea\)\);/);
+    expect(css.slice(css.indexOf('.quest-bar {'), css.indexOf('}', css.indexOf('.quest-bar {')))).not.toMatch(/box-shadow/);
     expect(css).toMatch(/\.quest-list-state \{[^}]*color: color-mix\(in oklab, var\(--color-muted\) 75%, var\(--color-ink\)\);/);
   });
   it('a locked quest on wide still says why in the card and keeps the list beside it', () => {
