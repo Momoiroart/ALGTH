@@ -12,9 +12,15 @@
 .quest-banner-layer[data-layer="char"] { --parallax: 12px; }
 .quest-banner-layer[data-layer="fg"] { --parallax: 18px; }
 .quest-banner-layers[data-layers] .quest-banner-layers-still { display: none; }
+/* Director d4bccf61: the live scene host takes the char slot; it fills the same overscanned box as the painted layers. */
+.quest-banner-live { pointer-events: none; }
+.quest-banner-live > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+/* Talk beat overlays (full-frame, same canvas) fade in; the parallax factor matches char so they stay registered. */
+.quest-banner-layer[data-layer="beat"] { --parallax: 12px; animation: quest-beat-in 420ms ease-out both; }
+@keyframes quest-beat-in { from { opacity: 0; } to { opacity: 1; } }
 .quest-banner-layers[data-calm] .quest-banner-layers-still { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
 /* Reduced motion (and Lite through the calm prop): the still only, no motion, no transition. */
 @media (prefers-reduced-motion: reduce) {
-  .quest-banner-layers .quest-banner-layer { display: none; }
+  .quest-banner-layers .quest-banner-layer { display: none; animation: none; }
   .quest-banner-layers .quest-banner-layers-still { display: block; position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; }
 }

@@ -165,9 +165,12 @@ const LAYOUTS: Record<ModuleWallpaperKey, Layout> = {
   },
 };
 
-export function mountModuleWallpaper(host: HTMLElement, key: ModuleWallpaperKey, init: { still: boolean; beat?: number },
+export function mountModuleWallpaper(host: HTMLElement, key: ModuleWallpaperKey, init: { still: boolean; beat?: number;
+  /** Director d4bccf61: over Art's painted layers the scene draws only the cast (Kit, guest, contact shadows, Talk lights)
+   *  on a transparent canvas; the sky, ridges, ground, places, rays and motes come from the painted bg / mid / fg. */
+  castOnly?: boolean },
   cb: { onState(state: BannerState): void }): ModuleWallpaper {
-  const { still } = init;
+  const { still, castOnly = false } = init;
   const palette = PALETTES[key], layout = LAYOUTS[key];
   let state: BannerState = 'loading', ended = false, paused = false, beat = Math.max(0, Math.min(MODULE_TALK_STEPS - 1, init.beat ?? 0));
   const abort = new AbortController();
@@ -197,7 +200,9 @@ export function mountModuleWallpaper(host: HTMLElement, key: ModuleWallpaperKey,
   const fallback = () => { if (ended) return; teardown(); setState('fallback'); };
   host.dataset.state = 'loading'; cb.onState('loading');
   try {
-    renderer = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor(), alpha: false, powerPreference: 'low-power', preserveDrawingBuffer: false });
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor(), alpha: castOnly, powerPreference: 'low-power', preserveDrawingBuffer: false });
+    if (castOnly) renderer.setClearColor(0x000000, 0);
+    host.dataset.cast = castOnly ? 'only' : 'scene';
   } catch {
     fallback();
     return { talk: () => {}, setPaused: () => {}, dispose: teardown };
@@ -211,11 +216,13 @@ export function mountModuleWallpaper(host: HTMLElement, key: ModuleWallpaperKey,
     surface.shadowMap.enabled = true;
     surface.shadowMap.type = THREE.PCFShadowMap;
     const haze = new THREE.Color(palette.haze);
-    scene.background = haze.clone();
+    if (!castOnly) scene.background = haze.clone();
     scene.fog = new THREE.Fog(haze, 10, 34);
 
     const layers = { far: new THREE.Group(), mid: new THREE.Group(), hero: new THREE.Group(), fore: new THREE.Group(), light: new THREE.Group() };
     Object.entries(layers).forEach(([name, group]) => { group.name = `module-layer-${name}`; scene.add(group); });
+    // Cast only: the painted layers are the world, so the 3D far / mid / fore groups stay built (one code path) but hidden.
+    if (castOnly) { layers.far.visible = false; layers.mid.visible = false; layers.fore.visible = false; }
     const view = new THREE.Vector3().subVectors(layout.target, layout.eye).setY(0).normalize();
     const yaw = Math.atan2(-view.x, -view.z);
     const across = new THREE.Vector3(-view.z, 0, view.x);
@@ -243,6 +250,7 @@ export function mountModuleWallpaper(host: HTMLElement, key: ModuleWallpaperKey,
     });
     const sky = new THREE.Mesh(new THREE.SphereGeometry(45, 32, 16), skyMaterial);
     sky.name = 'module-sky'; sky.position.copy(layout.eye); sky.renderOrder = -10; sky.frustumCulled = false;
+    sky.visible = !castOnly;
     scene.add(sky);
     [{ ahead: 30, low: .6, high: key === 'ck-m2' ? 5.2 : 2.6, seed: key === 'ck-m2' ? 17 : 29 }, { ahead: 21, low: .2, high: key === 'ck-m2' ? 3 : 1.5, seed: key === 'ck-m2' ? 61 : 43 }]
       .forEach(({ ahead, low, high, seed }, index) => {
@@ -366,6 +374,7 @@ export function mountModuleWallpaper(host: HTMLElement, key: ModuleWallpaperKey,
         uniforms: { uColour: { value: new THREE.Color(palette.ray) }, uStrength: { value: .14 } },
       }));
       ray.position.copy(rayRoot); ray.rotation.set(0, yaw, (key === 'ck-m2' ? 1.15 : -1.15) + tilt); ray.renderOrder = -7;
+      ray.visible = !castOnly;
       layers.light.add(ray);
       return ray;
     });

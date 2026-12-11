@@ -126,16 +126,19 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   const paper = useRef<ModuleWallpaper | null>(null);
   const beatNow = useRef(beat); beatNow.current = beat;
   const [sceneState, setSceneState] = useState<BannerState>('loading');
+  // Director d4bccf61: over an accepted layer set the scene draws only Kit + guest (cast only) on a transparent canvas, in
+  // the layers' char slot; without one it draws the whole module world as before.
+  const castOnly = !!layerSet;
   useEffect(() => {
     if (!live || !wallKey) return;
     let cancelled = false;
     setSceneState('loading');
     void import('./moduleWallpaper').then(({ mountModuleWallpaper }) => {
       if (cancelled || !host.current) return;
-      paper.current = mountModuleWallpaper(host.current, wallKey, { still: false, beat: beatNow.current }, { onState: next => { if (!cancelled) setSceneState(next); } });
+      paper.current = mountModuleWallpaper(host.current, wallKey, { still: false, beat: beatNow.current, castOnly }, { onState: next => { if (!cancelled) setSceneState(next); } });
     }).catch(() => { if (!cancelled) setSceneState('fallback'); });
     return () => { cancelled = true; paper.current?.dispose(); paper.current = null; };
-  }, [live, wallKey]);
+  }, [live, wallKey, castOnly]);
   useEffect(() => { paper.current?.talk(beat); }, [beat]);
 
   if (!current) return <p className="quest-empty">{t.noLessons}</p>;
@@ -294,7 +297,11 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
       data-bursting={bursting || undefined}
       data-scene={wallKey ? showScene ? sceneState : 'still' : undefined}>
       {/* Item 2: the accepted layer set replaces the backdrop; Lite (calm) and reduced motion show only its still. */}
-      {layerSet && <QuestBannerLayers art={layerSet} alt={layerSet.alt} locale={lang} calm={calm}/>}
+      {/* Director d4bccf61: with a layer set the live scene still runs (Full + WebGL): its host takes the layers' char slot,
+          so Talk keeps moving Kit and the guest, and each beat adds its overlays. One canvas at most; Lite, reduced motion,
+          no WebGL or a failed scene show the painted char / the beat's still. */}
+      {layerSet && <QuestBannerLayers art={layerSet} alt={layerSet.alt} locale={lang} calm={calm} beat={beat}
+        live={showScene ? <div className="quest-banner-scene" ref={host}/> : undefined}/>}
       {!layerSet && wallKey && <div className="quest-banner-backdrop" aria-hidden="true">
         {mobileStill && <img className="quest-banner-still-bleed" src={mobileStill} alt="" draggable={false}/>}
         {(wideStill || mobileStill) && <picture>
