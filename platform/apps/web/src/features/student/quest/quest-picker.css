@@ -321,6 +321,22 @@
   .quest-head { row-gap: 2px; }
   .quest-modules .quest-section-title { margin-bottom: 4px; }
   .quest-list { padding-block-start: 6px; }
+  /* Owner 11 Dec layout (banner on top, list beside the card), first run 4dec4b9d: Start sat 13-48 px under the fold at
+     1366x768 / 1011x768. Reclaim the banner's inner padding, the stage gap and the goal's second line; button sizes
+     (Start 52, Explore 48, module and quest rows) and Tab order stay as they are. */
+  .quest-stage { gap: 8px; }
+  .quest-stage > .quest-banner[data-wallpaper] { min-height: 132px; padding-block: 10px; }
+  .quest-stage > .quest-banner[data-wallpaper] .quest-banner-copy { max-width: min(60%, 720px); padding-block: 0; row-gap: 2px; }
+  .quest-stage > .quest-banner[data-wallpaper] .quest-banner-backdrop { inset-inline-start: 58%; }
+  .quest-stage > .quest-card .quest-card-body { padding-block-start: 6px; }
+  .quest-stage > .quest-card .quest-goal { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
+  /* 1011-1365 px EN: "Explore the island in 3D" wrapped to two lines; keep the 48 px control on one line. */
+  .quest-stage > .quest-banner[data-wallpaper] .quest-explore { white-space: nowrap; }
+  /* Long EN module and story lines wrap to two lines on narrow laptops: tighten only the text leading, not the targets.
+     Module titles are headings (Thai >=1.35); the story line is body text (Thai never under 1.5). */
+  .quest-module-title { line-height: 1.35; }
+  .quest-stage > .quest-banner[data-wallpaper] .quest-banner-line { line-height: 1.5; }
+  .quest-module { padding-block: 6px; }
 }
 
 /* Fixed phone bar shell (standard .app-navigation at <=639 px): a unit-only Quest URL keeps that bar, leaving ~494 px

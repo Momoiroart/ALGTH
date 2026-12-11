@@ -303,6 +303,11 @@ describe('Quest List Picker first screen on a phone', () => {
     expect(css).toMatch(/@media \(min-width: 1011px\) \{\s*\.quest-stage \{[^}]*grid-template-areas: "banner banner" "list card";/);
     expect(css).toMatch(/\.quest-stage > \.quest-list \{ grid-area: list;/);
     expect(css).toMatch(/\.quest-stage \{ display: grid; grid-template-columns: minmax\(0, 1fr\);/);
+    // Short laptops (4dec4b9d run: Start 13-48 px under the fold at 1366/1011x768): spacing only, Start keeps 52 px.
+    const short = css.slice(css.indexOf('@media (min-width: 1011px) and (max-height: 800px)'));
+    expect(short).toMatch(/\.quest-stage > \.quest-banner\[data-wallpaper\] \{ min-height: 132px;/);
+    expect(short.slice(0, short.indexOf('\n}'))).not.toMatch(/quest-start[^{]*\{[^}]*(min-height|height)/);
+    expect(css).toMatch(/\.quest-start \{[^}]*min-height: 52px;/);
   });
   it('a locked quest on wide still says why in the card and keeps the list beside it', () => {
     vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
