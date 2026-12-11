@@ -90,7 +90,8 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     const program = ws.save();
     const result = runRover(program, mission.map, mission.maxBlocks, { requireEvent: mission.requiresEvent, minEvents: mission.minEvents });
     const runs = attempts + 1; setAttempts(runs); setFlagRun(true);
-    setRun(result); setPlaying(true); setLine(null); cue('tap');    await stageApi.current?.play(result);
+    setRun(result); setPlaying(true); setLine(null); cue('tap');
+    await stageApi.current?.play(result);
     setPlaying(false);
     const programs = { ...draft.programs, [mission.id]: program };
     if (result.passed) {
@@ -128,7 +129,7 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     'mars.drop-battery': { key: 'drop', target: '.mars-stage', done: !!run?.dropped },
     'mars.turn': { key: 'turn', target: paletteTarget, done: !!run?.steps.some(s => s.did === 'left' || s.did === 'right'), palette: true },
     'mars.fix-bug': { key: 'fix', target: '.mars-run', done: !!run },
-    'mars.repeat': { key: 'repeat', target: '.mars-code .blocklyFlyout', done: !!run?.steps.some(s => s.did === 'lap') },
+    'mars.repeat': { key: 'repeat', target: paletteTarget, done: !!run?.steps.some(s => s.did === 'lap'), palette: true },
     'mars.plan': { key: 'plan', target: '.mars-stage', done: !!run },
     'mars.event': { key: 'event', target: '.mars-signal', done: !!run?.events },
   };
