@@ -21,6 +21,9 @@
   background-color: color-mix(in srgb, var(--island-garden) 72%, var(--island-desert-soft));
   border-color: var(--island-garden-ink);
 }
+/* Each Oasis cell frames its own ground picture: without this the absolute grass sizes to the whole board
+   (no-WebGL fallback after planting and after the win). */
+.ck [data-terrain=oasis] .kit-grid-tile { position: relative; overflow: hidden; }
 .ck [data-terrain=oasis] .kit-grid-tile > .kit-ground-art {
   position: absolute;
   inset: -2%;
