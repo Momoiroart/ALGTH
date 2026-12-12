@@ -165,14 +165,17 @@ it('Next step waits for the win to be saved: a quick tap does nothing, and the t
     await act(async () => root.render(createElement(player.Player, { slug: 'ck-l4', locale: 'en', initialCode: '', note: '', onProgress } as never)));
     for (let i = 0; i < 3; i++) await act(async () => host.querySelector<HTMLButtonElement>('.kit-move-key[data-key="right"]')!.click());
     await act(async () => host.querySelector<HTMLButtonElement>('.kit-program-play')!.click());
-    // Step time in 10 ms slices so we stop the moment the win card shows (the commit step is then still pending).
-    for (let i = 0; i < 400 && !host.querySelector('.ck-after [data-main]'); i++) await act(async () => { vi.advanceTimersByTime(10); });
     const next = () => host.querySelector<HTMLButtonElement>('.ck-after [data-main]');
     const winsSaved = () => onProgress.mock.calls.filter(call => (JSON.parse(call[0].code) as { complete: string[] }).complete.length > 0).length;
     expect(winsSaved()).toBe(0);
-    // A quick tap now must not move on (and so must not drop the pending win).
-    await act(async () => next()!.click());
+    // The result is hidden until the final step commits. A disabled button is also safe.
+    for (let i = 0; i < 400 && !winsSaved(); i++) {
+      expect(next()?.disabled ?? true).toBe(true);
+      await act(async () => { vi.advanceTimersByTime(10); });
+    }
+    expect(winsSaved()).toBe(1);
     await act(async () => { vi.advanceTimersByTime(2000); });
+    expect(winsSaved()).toBe(1);
     const saved = JSON.parse(onProgress.mock.calls.at(-1)![0].code) as { complete: string[] };
     expect(saved.complete).toHaveLength(1);
     expect(next()!.disabled).toBe(false);

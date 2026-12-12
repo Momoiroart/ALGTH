@@ -105,61 +105,80 @@ it.each(worlds.flatMap(world => modes.map(mode => ({ ...world, mode }))))('$plat
     const stage = await startStage({ canvas, theme, cols: board.width, rows: board.height, mode,
       signal: controller.signal, picture: () => picture, ready() {}, lost() {} });
     expect(stage).toBeDefined();
-    const air = scene.getObjectByName('stage-air') as InstancedMesh | undefined;
-    if (mode === 'full') {
-      expect(air!.count).toBe(28);
-      const previous = air!.instanceMatrix.array.slice();
-      const rim = scene.children.find(node => node instanceof DirectionalLight && !node.castShadow) as DirectionalLight;
-      const initial = rim.intensity;
-      idle(.05);
-      expect(air!.instanceMatrix.array).not.toEqual(previous);
-      expect(rim.intensity).not.toBe(initial);
-      canvas.dataset.tier = 'low';
-      idle(.05);
-      expect(air!.count).toBe(14);
-      canvas.dataset.tier = 'medium';
-      idle(.05);
-      expect(air!.count).toBe(28);
+    if (theme === CAVE_THEME) {
+      // Pilot R5 receives real shadows on opaque terrain instead of a transparent plate.
+      expect(alpha).toBe(false);
+      expect(clearAlpha).toBe(1);
+      expect(shadows.enabled).toBe(true);
+      const sun = scene.children.find(node => node instanceof DirectionalLight && node.castShadow) as DirectionalLight;
+      expect(sun.shadow.mapSize.x).toBe(mode === 'full' ? 1024 : 512);
+      expect(scene.getObjectByName('Mineral basin')?.receiveShadow).toBe(true);
+      expect(scene.getObjectByName('Ceramic path')).toMatchObject({ castShadow: true, receiveShadow: true });
+      expect(scene.getObjectByName('stage-shadow-ground')).toBeUndefined();
+      const motes = scene.children.find(node => node instanceof InstancedMesh && node.material instanceof MeshBasicMaterial) as InstancedMesh | undefined;
+      if (mode === 'full') {
+        const previous = motes!.instanceMatrix.array.slice();
+        idle(.05);
+        expect(motes!.instanceMatrix.array).not.toEqual(previous);
+      } else expect(motes).toBeUndefined();
+      scene.updateMatrixWorld(true);
     } else {
-      for (const name of ['stage-air', 'stage-sparkles', 'stage-bloom', 'stage-bounce', 'stage-haze']) {
-        expect(scene.getObjectByName(name)).toBeUndefined();
+      const air = scene.getObjectByName('stage-air') as InstancedMesh | undefined;
+      if (mode === 'full') {
+        expect(air!.count).toBe(28);
+        const previous = air!.instanceMatrix.array.slice();
+        const rim = scene.children.find(node => node instanceof DirectionalLight && !node.castShadow) as DirectionalLight;
+        const initial = rim.intensity;
+        idle(.05);
+        expect(air!.instanceMatrix.array).not.toEqual(previous);
+        expect(rim.intensity).not.toBe(initial);
+        canvas.dataset.tier = 'low';
+        idle(.05);
+        expect(air!.count).toBe(14);
+        canvas.dataset.tier = 'medium';
+        idle(.05);
+        expect(air!.count).toBe(28);
+      } else {
+        for (const name of ['stage-air', 'stage-sparkles', 'stage-bloom', 'stage-bounce', 'stage-haze']) {
+          expect(scene.getObjectByName(name)).toBeUndefined();
+        }
       }
+      expect(alpha).toBe(true);
+      expect(clearAlpha).toBe(0);
+      expect(scene.background).toBeNull();
+      expect(shadows.enabled).toBe(true);
+      const sun = scene.children.find(node => node instanceof DirectionalLight && node.castShadow) as DirectionalLight;
+      expect(sun.shadow.mapSize.x).toBe(mode === 'full' ? 1024 : 512);
+      expect(sun.shadow.camera.projectionMatrix.elements[0]).toBeCloseTo(1 / sun.shadow.camera.right, 5);
+      const ground = scene.getObjectByName('stage-shadow-ground') as Mesh;
+      expect(ground.material).toBeInstanceOf(ShadowMaterial);
+      expect(ground.material).toMatchObject({ transparent: true, depthWrite: false, fog: false });
+      expect((ground.material as ShadowMaterial).opacity).toBeGreaterThan(.25);
+      expect((ground.material as ShadowMaterial).opacity).toBeLessThan(.6);
+      expect(ground.position.y).toBeCloseTo(floor, 4);
+      expect(ground.receiveShadow).toBe(true);
+      expect(ground.castShadow).toBe(false);
+      const sky = scene.children.find(node => node instanceof HemisphereLight) as HemisphereLight;
+      expect(sky.groundColor.getHex()).toBe(theme.look.sky.ground);
+      expect(sky.intensity).toBe(theme.look.sky.intensity);
+      expect(sun.position.x).toBeLessThan(0);
+      expect(sun.position.z < 0).toBe(theme === OASIS_THEME || theme === CAVE_THEME);
+      expect(sun.color.getHex()).toBe(theme.look.sun.color);
+      // Background props are fitted with their actual mesh base at the receiver, not the walkable tile top.
+      expect(theme.props).toHaveLength(0); // No detached arches, fake lanterns or ornamental obstacle piles.
+      scene.updateMatrixWorld(true);
+      const scenery = scene.children.filter(node => ['snow-pine', 'frost-ridge', 'castle-battlement', 'dragon-tower'].includes(node.name));
+      if (theme === FROST_THEME || theme === CASTLE_THEME || theme === DRAGON_THEME) expect(scenery.length).toBeGreaterThan(0);
+      for (const prop of scenery) {
+        expect(new Box3().setFromObject(prop, true).min.y, prop.name).toBeCloseTo(floor, 3);
+      }
+      const ungrounded: string[] = [];
+      scene.traverseVisible(node => {
+        if (node instanceof Mesh && !node.material.isMeshBasicMaterial && node !== ground &&
+            (!node.castShadow || !node.receiveShadow)) ungrounded.push(node.name || node.type);
+      });
+      expect(ungrounded).toEqual([]);
     }
-    expect(alpha).toBe(true);
-    expect(clearAlpha).toBe(0);
-    expect(scene.background).toBeNull();
-    expect(shadows.enabled).toBe(true);
-    const sun = scene.children.find(node => node instanceof DirectionalLight && node.castShadow) as DirectionalLight;
-    expect(sun.shadow.mapSize.x).toBe(mode === 'full' ? 1024 : 512);
-    expect(sun.shadow.camera.projectionMatrix.elements[0]).toBeCloseTo(1 / sun.shadow.camera.right, 5);
-    const ground = scene.getObjectByName('stage-shadow-ground') as Mesh;
-    expect(ground.material).toBeInstanceOf(ShadowMaterial);
-    expect(ground.material).toMatchObject({ transparent: true, depthWrite: false, fog: false });
-    expect((ground.material as ShadowMaterial).opacity).toBeGreaterThan(.25);
-    expect((ground.material as ShadowMaterial).opacity).toBeLessThan(.6);
-    expect(ground.position.y).toBeCloseTo(floor, 4);
-    expect(ground.receiveShadow).toBe(true);
-    expect(ground.castShadow).toBe(false);
-    const sky = scene.children.find(node => node instanceof HemisphereLight) as HemisphereLight;
-    expect(sky.groundColor.getHex()).toBe(theme.look.sky.ground);
-    expect(sky.intensity).toBe(theme.look.sky.intensity);
-    expect(sun.position.x).toBeLessThan(0);
-    expect(sun.position.z < 0).toBe(theme === OASIS_THEME || theme === CAVE_THEME);
-    expect(sun.color.getHex()).toBe(theme.look.sun.color);
-    // Background props are fitted with their actual mesh base at the receiver, not the walkable tile top.
-    expect(theme.props).toHaveLength(0); // No detached arches, fake lanterns or ornamental obstacle piles.
-    scene.updateMatrixWorld(true);
-    const scenery = scene.children.filter(node => ['snow-pine', 'frost-ridge', 'castle-battlement', 'dragon-tower'].includes(node.name));
-    if (theme === FROST_THEME || theme === CASTLE_THEME || theme === DRAGON_THEME) expect(scenery.length).toBeGreaterThan(0);
-    for (const prop of scenery) {
-      expect(new Box3().setFromObject(prop, true).min.y, prop.name).toBeCloseTo(floor, 3);
-    }
-    const ungrounded: string[] = [];
-    scene.traverseVisible(node => {
-      if (node instanceof Mesh && !node.material.isMeshBasicMaterial && node !== ground &&
-          (!node.castShadow || !node.receiveShadow)) ungrounded.push(node.name || node.type);
-    });
-    expect(ungrounded).toEqual([]);
     const pole = scene.getObjectByName('FlagPole')!;
     const base = new Box3().setFromObject(pole, true);
     expect(base.min.y).toBeCloseTo(0, 4);
@@ -170,34 +189,30 @@ it.each(worlds.flatMap(world => modes.map(mode => ({ ...world, mode }))))('$plat
       expect(Math.abs(point.z - dz)).toBeLessThan(.485);
     }
     if (theme === CAVE_THEME) {
-      const lamp = scene.children.find(node => node instanceof PointLight) as PointLight;
-      const spill = scene.getObjectByName('cave-lantern-spill') as Mesh;
+      const lamp = scene.children.find(node => node instanceof PointLight && node.position.y === .62) as PointLight;
+      const spill = scene.children.find(node => node instanceof Mesh && node.position.y === .015 && node.material instanceof MeshBasicMaterial) as Mesh;
       const glow = spill.material as MeshBasicMaterial;
       expect(lamp.intensity).toBe(0);
       expect(glow.opacity).toBe(0);
-      const draw = (effect = false) => {
+      const draw = () => {
         stage!.wake();
         if (mode === 'full') {
-          for (let i = 0; i < 4; i++) tick(.05);
-          expect(scene.getObjectByName('stage-bloom')!.visible).toBe(effect);
-          expect(scene.getObjectByName('stage-sparkles')!.visible).toBe(effect);
-          for (let i = 4; i < 30; i++) tick(.05);
-          expect(scene.getObjectByName('stage-bloom')!.visible).toBe(false);
+          for (let i = 0; i < 30; i++) tick(.05);
         }
       };
       let state = shown;
       for (const key of ['right', 'right', 'light', 'down', 'down'] as const) state = tap(board, state, key).state;
       picture = cavePicture({ ...args, shown: state });
-      draw(true);
+      draw();
       expect(canvas.dataset.crabs).toBe('1');
       expect(lamp.color.r).toBeGreaterThan(lamp.color.b);
       expect(lamp.intensity).toBeGreaterThan(5);
       // In t8 Kit and the crab stand two rows below the lamp, one column apart.
       expect(lamp.distance).toBeGreaterThan(Math.hypot(2, 1, .62));
       expect(glow.opacity).toBeGreaterThan(.3);
-      expect(spill.position.y).toBeCloseTo(floor + .005);
+      expect(spill.position.y).toBeCloseTo(.015);
       picture = cavePicture({ ...args, shown: tap(board, state, 'torch').state, clip: 'torch' });
-      draw(true);
+      draw();
       expect(canvas.dataset.crabs).toBe('0');
       picture = cavePicture({ ...args, run: 1 });
       draw();

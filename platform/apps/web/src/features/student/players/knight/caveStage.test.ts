@@ -45,8 +45,13 @@ describe('cave stage adapter (stage 8 representative)', () => {
     expect(cavePicture({ board: b, shown: r.state, clip: 'idle', walked: [], run: 1, bumpBeat: 1, bumped: true }).pose).toBe('bump');
   });
 
-  it('keeps the 3D route on the approved stage with an empty escape cell behind the crab', () => {
-    expect([...CAVE_STAGE_TASKS]).toEqual(['ck3-t8']);
+  it('renders every cave board, marks pits separately and keeps the stage 8 retreat clear', () => {
+    expect([...CAVE_STAGE_TASKS]).toEqual(caveTasks.map(task => task.id));
+    for (const task of caveTasks) {
+      const map = readBoard(task);
+      const cells = caveCells(map, startState(map));
+      for (const pit of map.pits) expect(cells[pit.y][pit.x]).toEqual({ tile: false, pit: true });
+    }
     const b = board('ck3-t8');
     expect(b.tile({ x: 3, y: 1 })).toBe('gap');
   });

@@ -9,11 +9,11 @@ import { player } from '../grid';
 import { actionCommitAt, actionHoldFor } from './actionFeel';
 import { oasisBloom } from './growth';
 
-const propsFor = (slug: string) => ({ slug, locale: 'en' as const, initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() });
+const propsFor = (slug: string) => ({ slug, locale: 'en' as const, initialCode: '', initialCompleted: slug === 'ck-l2' || slug === 'ck-l3', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() });
 let root: Root | undefined;
 const press = async (keyName: string) => {
   const button = find((el) => el.getAttribute('data-key') === keyName);
-  await act(async () => { reactProps(button).onClick(); });
+  await act(async () => { reactProps(button).onClick({ detail: 0 }); });
 };
 const planted = () => find((el) => el.getAttribute('data-kind') === 'bed' && el.getAttribute('data-planted') === '') !== null;
 const clip = () => find((el) => el.getAttribute('class')?.includes('kit-game-pong') ?? false)?.getAttribute('data-clip');
@@ -134,6 +134,11 @@ describe('Level 4 queues a plan and only runs it on Play', () => {
 
 describe('the torch and the pit land with the body', () => {
   const text = () => page.body.textContent ?? '';
+  const runQueue = async (steps: number) => {
+    const go = find(el => el.getAttribute('class') === 'ck-gem ck-go');
+    await act(async () => { reactProps(go).onClick(); });
+    for (let i = 0; i < steps; i++) await wait(i === 0 ? 100 : 430);
+  };
   const crabGone = () => find((el) => el.getAttribute('data-kind') === 'crab' && el.getAttribute('data-scared') === '') !== null;
 
   it('keeps the crab and Pong instruction until torch contact, then clears both together', async () => {
@@ -142,14 +147,15 @@ describe('the torch and the pit land with the body', () => {
     await act(async () => { reactProps(stop).onClick(); });
     await press('left'); await press('left'); await press('left');
     await press('torch');
+    await runQueue(4);
     expect(crabGone()).toBe(false);
-    expect(faceLine()).toContain('The cave is dark.');
+    expect(text()).not.toContain('scuttles away');
     await wait(actionCommitAt('torch', false) - 1);
     expect(crabGone()).toBe(false);
-    expect(faceLine()).toContain('The cave is dark.');
+    expect(text()).not.toContain('scuttles away');
     await wait(1);
     expect(crabGone()).toBe(true);
-    expect(faceLine()).toContain('scuttles away');
+    expect(text()).toContain('scuttles away');
   });
 
   it('falls into the pit where Kit stepped, then climbs back to the start', async () => {
@@ -158,6 +164,7 @@ describe('the torch and the pit land with the body', () => {
     const stop = find((el) => el.getAttribute('aria-label')?.startsWith('4,') ?? false);
     await act(async () => { reactProps(stop).onClick(); });
     await press('right'); await press('right');
+    await runQueue(2);
     // The board's screen-reader label names where Kit is shown (the fake page drops CSS variables).
     expect(text()).toContain('dark pit');
     expect(boardLabel()).toContain('column 3');

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
 // Cave stage 8 on the shared stage kit (no WebGL in jsdom: the playable fallback board under the same StageView).
+import { playQueue } from './playQueue.test-helper';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { expect, it, vi } from 'vitest';
@@ -36,7 +37,7 @@ async function withCave(locale: 'en' | 'th', initialCode: string, run: (scene: C
   };
   try {
     await reload(initialCode);
-    const press = async (...keys: string[]) => { for (const key of keys) await act(async () => host.querySelector<HTMLButtonElement>(`.kit-move-key[data-key=${key}]`)!.click()); };
+    const press = async (...keys: string[]) => { for (const key of keys) await act(async () => host.querySelector<HTMLButtonElement>(`.ck-source [data-key=${key}]`)!.click()); };
     await run({ host, press, progress, complete, reload });
   } finally {
     await act(async () => root.unmount()); host.remove(); vi.useRealTimers(); vi.unstubAllGlobals();
@@ -46,19 +47,24 @@ async function withCave(locale: 'en' | 'th', initialCode: string, run: (scene: C
   }
 }
 
-it('puts stage 8 on the cave theme of the stage kit, keeps its keys line on Space, and plays to the flag', () => withCave('en', before8, async ({ host, press }) => {
+it('puts stage 8 on the cave theme of the stage kit, waits for Play, and plays to the flag', () => withCave('en', before8, async ({ host, press }) => {
   expect(host.querySelector('.stage-kit')?.getAttribute('data-theme-id')).toBe('ck-cave-dark');
   expect(host.querySelector('.ck-desert-stage')?.getAttribute('data-stage-theme')).toBe('cave');
-  expect(host.querySelector('.ck-keys')?.textContent).toMatch(/Space/);
+  expect(host.querySelector('.ck-go')?.hasAttribute('disabled')).toBe(true);
   // Skip the torch intro so the route below is the stage itself.
   await click('.intro-skip');
   await press('right', 'right', 'light', 'down', 'down');
   await press('right'); // the crab blocks: a bump step in the ribbon
-  expect(host.querySelector('.stage-ribbon li[data-last]')?.getAttribute('data-state')).toBe('bump');
+  await playQueue(host);
+  expect(host.querySelector('.ck-track [data-last]')?.hasAttribute('data-miss')).toBe(true);
+  await click('.ck-bin');
   await press('torch');
+  await playQueue(host);
   await act(async () => { vi.advanceTimersByTime(actionCommitAt('torch', true) + 50); });
   expect(host.querySelectorAll('[data-scared]')).toHaveLength(1);
+  await act(async () => { vi.advanceTimersByTime(1500); });
   await press('right', 'right');
+  await playQueue(host);
   await waitWin();
   expect(host.querySelector('.ck-after')).not.toBeNull();
 }));
@@ -71,7 +77,7 @@ it.each([['en', 'New: the torch'], ['th', 'ใหม่: คบเพลิง']
   expect(host.querySelector('canvas')).toBeNull();
   expect(host.querySelector('[data-kind=crab] img')?.getAttribute('src')).toBe('/ck8-kit/cave/crab-idle.webp');
   await act(async () => { window.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight' })); });
-  expect(host.querySelector('.stage-ribbon li[data-state]')).toBeNull();
+  expect(host.querySelector('.ck-track button')).toBeNull();
   await act(async () => { vi.advanceTimersByTime(8001); });
   expect(document.querySelector('.intro-cutscene[data-feature="ck.torch"]')?.textContent).toContain(title);
   for (const frame of ['idle', 'torch']) {
@@ -85,8 +91,12 @@ it.each([['en', 'New: the torch'], ['th', 'ใหม่: คบเพลิง']
   expect(document.querySelector('.intro-coach[data-feature="ck.torch"]')).not.toBeNull();
   await press('right', 'right', 'light', 'down', 'down');
   await dragTorch(host);
-  expect(host.querySelectorAll('.stage-ribbon li[data-state]')).toHaveLength(7);
-  expect(host.querySelector('.stage-ribbon li[data-last]')?.getAttribute('data-state')).toBe('done');
+  expect(host.querySelectorAll('.ck-track button')).toHaveLength(7);
+  await playQueue(host);
+  expect(host.querySelector('.ck-track [data-miss]')).not.toBeNull();
+  await click('.ck-track button:first-child');
+  await click('.ck-bin');
+  await playQueue(host);
   expect(host.querySelector('[data-scared] img')?.getAttribute('src')).toBe('/ck8-kit/cave/crab-torch.webp');
   await act(async () => { vi.advanceTimersByTime(actionCommitAt('torch', true) + 600); });
   expect(document.querySelector('[data-feature="ck.torch"]')).toBeNull();
@@ -100,7 +110,7 @@ const waitWin = async () => act(async () => { vi.advanceTimersByTime(WIN_BEAT_MS
 
 async function dragTorch(host: HTMLElement) {
   const button = host.querySelector<HTMLButtonElement>('[data-key=torch]')!;
-  const ribbon = host.querySelector('.stage-ribbon')!;
+  const ribbon = host.querySelector('.ck-track')!;
   vi.spyOn(ribbon, 'getBoundingClientRect').mockReturnValue(new DOMRect(0, 420, 390, 60));
   for (const [type, y] of [['pointerdown', 600], ['pointermove', 540], ['pointermove', 450], ['pointerup', 450]] as const) {
     await act(async () => {
@@ -111,12 +121,12 @@ async function dragTorch(host: HTMLElement) {
   await act(async () => { button.dispatchEvent(new MouseEvent('click', { bubbles: true, detail: 1 })); });
 }
 
-it('teaches at first use on the flat stage 1 and remembers Skip when stage 8 opens', () => withCave('en', '', async ({ host, reload }) => {
-  expect(host.querySelector('.stage-kit')).toBeNull();
+it('teaches at first use on stage 1 and remembers Skip when stage 8 opens', () => withCave('en', '', async ({ host, reload }) => {
+  expect(host.querySelector('.stage-kit')?.getAttribute('data-theme-id')).toBe('ck-cave-dark');
   expect(document.querySelector('.intro-cutscene[data-feature="ck.torch"]')).not.toBeNull();
   await click('.intro-next');
   await click('.intro-next');
-  expect(document.querySelector('.intro-coach-say')?.textContent).toContain('board');
+  expect(document.querySelector('.intro-coach-say')?.textContent).toContain('Press Play');
   await click('.intro-skip');
   await reload(before8);
   expect(document.querySelector('[data-feature="ck.torch"]')).toBeNull();
@@ -129,13 +139,15 @@ it('waits for torch contact in Full and cancels an interrupted contact on reset'
   const crab = () => host.querySelector('[data-kind=crab] img')?.getAttribute('src');
   const route = ['right', 'right', 'light', 'down', 'down', 'torch'];
   await press(...route);
+  await playQueue(host);
   expect(picture.mock.lastCall?.[0]).toMatchObject({ facing: 'right', clip: 'torch' });
   await act(async () => { vi.advanceTimersByTime(actionCommitAt('torch', false) - 1); });
   expect(crab()).toBe('/ck8-kit/cave/crab-idle.webp');
-  await click('.ck-actions button');
+  await click('.ck-journey .ck-btn');
   await act(async () => { vi.advanceTimersByTime(1000); });
   expect(host.querySelector('[data-scared]')).toBeNull();
   await press(...route);
+  await playQueue(host);
   await act(async () => { vi.advanceTimersByTime(actionCommitAt('torch', false)); });
   expect(crab()).toBe('/ck8-kit/cave/crab-torch.webp');
 }));
@@ -145,13 +157,17 @@ it('saves stage 8, resets, resumes at 9 and requests the lesson award once even 
   await press('right', 'right', 'light', 'down', 'down', 'right');
   expect(progress).not.toHaveBeenCalled();
   expect(document.querySelector('.intro-coach')).not.toBeNull();
+  await playQueue(host);
+  expect(host.querySelector('[data-miss]')).not.toBeNull();
+  await click('.ck-bin');
   await press('torch', 'right', 'right');
+  await playQueue(host);
   await waitWin();
   const saved = (): string => progress.mock.lastCall![0].code;
   expect(JSON.parse(saved()).stars['ck3-t8']).toBe(3);
   expect(complete).not.toHaveBeenCalled();
   await click('.ck-after button:not([data-main])');
-  expect(host.querySelector('[data-scared], [data-lit], .stage-ribbon li[data-state]')).toBeNull();
+  expect(host.querySelector('[data-scared], [data-lit], .ck-track button')).toBeNull();
   expect(document.querySelector('[data-feature="ck.torch"]')).toBeNull();
   await reload(saved());
 
@@ -163,6 +179,7 @@ it('saves stage 8, resets, resumes at 9 and requests the lesson award once even 
     last,
   ]) {
     await press(...path.split(' '));
+    await playQueue(host);
     await waitWin();
     expect(complete).not.toHaveBeenCalled();
     await click('.ck-after [data-main]');
@@ -175,6 +192,7 @@ it('saves stage 8, resets, resumes at 9 and requests the lesson award once even 
   // The actual page supplies initialCompleted from the persisted lesson status.
   await reload(saved(), true);
   await press(...last.split(' '));
+  await playQueue(host);
   await waitWin();
   expect(host.querySelector('.ck-after')).not.toBeNull();
   expect(host.querySelector('.ck-after [data-main]')).toBeNull();

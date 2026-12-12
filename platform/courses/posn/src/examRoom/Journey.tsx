@@ -13,7 +13,8 @@ export interface Journey {
 }
 
 export const subjects = { scratch: 'Scratch', blockly: 'Blockly', python: 'Python' };
-const portraits = import.meta.glob<string>(['./sage-guide.webp', './sage-celebrate.webp', './qilin-idle.webp', './qilin-cheer.webp'], {
+const portraits = import.meta.glob<string>(['./sage-guide.webp', './sage-celebrate.webp', './qilin-idle.webp', './qilin-cheer.webp',
+  './sage-guide-lg.webp', './qilin-peek.webp', './qilin-peek-advise.webp'], {
   eager: true, query: '?url', import: 'default',
 });
 
@@ -22,6 +23,13 @@ export function Companion({ role, cheer = false }: { role: 'sage' | 'qilin'; che
   const portrait = portraits['./' + pose + '.webp'];
   return <img className="hk-companion" data-companion={pose} data-fallback={!portrait || undefined}
     src={portrait || lamp} width="96" height="96" alt="" draggable={false}/>;
+}
+
+export function GuideArt({ pose }: { pose: 'sage-guide-lg' | 'qilin-peek' | 'qilin-peek-advise' }) {
+  const fallback = pose === 'sage-guide-lg' ? 'sage-guide' : pose === 'qilin-peek' ? 'qilin-idle' : 'qilin-cheer';
+  const src = portraits['./' + pose + '.webp'];
+  return <img alt="" draggable={false} data-companion={src ? pose : fallback}
+    src={src || portraits['./' + fallback + '.webp']} width="240" height="240"/>;
 }
 
 export function Coach({ children, locale, onSkip, role = 'sage', cheer }: {

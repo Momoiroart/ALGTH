@@ -128,3 +128,28 @@
 
 /* A learner never sees the developer connection strip (fix pass 4, Impeccable r8). */
 .app-frame:has(main[data-learner]) .app-footer{display:none}
+
+/* Slim lessons use one row, including in the exam room. Keep the portal, skip link and
+   focus order intact. The marker disappears on exit, loading or a failed lesson. */
+.app-frame.workspace.lesson-play:has(> .app-topbar > .topbar-page > .slim-lesson-bar) {
+  --lesson-bar-height: 56px;
+  --lesson-header-height: var(--lesson-bar-height);
+}
+.app-frame.workspace.lesson-play > .app-topbar:has(> .topbar-page > .slim-lesson-bar) {
+  display: flex;
+  flex: none;
+  min-height: var(--lesson-bar-height);
+  padding: 0;
+  border: 0;
+  background: transparent;
+}
+.app-frame.workspace.lesson-play > .app-topbar:has(> .topbar-page > .slim-lesson-bar) > :is(.brand, .topbar-right) {
+  display: none;
+}
+.app-frame.workspace.lesson-play > .app-topbar > .topbar-page:has(> .slim-lesson-bar) {
+  width: 100%;
+  align-self: stretch;
+}
+.app-frame.workspace.lesson-play:has(> .app-topbar > .topbar-page > .slim-lesson-bar) > .app-body > main.app-content {
+  padding: 0;
+}

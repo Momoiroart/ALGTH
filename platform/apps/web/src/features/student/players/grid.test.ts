@@ -50,26 +50,29 @@ describe('the Coding Knight grid player', () => {
     const stars = { 'ck-t1': 3 };
     expect(knightTasks.map((_, i) => stopState(stars, i, 0))).toEqual(['now', 'open', ...Array(10).fill('ahead')]);
   });
-  it('draws the trail, stage 1 with Pong and only its right arrow, and the five task parts in Thai', () => {
+  it('draws the Thai Camp mission, twelve stops and only the right command in the Pilot tray', () => {
     const props = { slug: 'ck-l1', locale: 'th', initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() };
     const html = renderToStaticMarkup(createElement(player.Player, props as never));
     expect(html.match(/class="kit-trail-stop"/g)).toHaveLength(12);
-    expect(html.match(/class="kit-move-key"/g)).toHaveLength(1);
+    expect(html.match(/class="ck-source"/g)).toHaveLength(1);
+    expect(html.match(/data-key="/g)).toHaveLength(1);
+    expect(html).not.toContain('kit-move-key');
     expect(html).toContain('data-key="right"');
     expect(html.match(/class="kit-grid-tile"/g)).toHaveLength(7);
     expect(html).toContain('kit-game-pong');
-    // Owner 20 Nov (rule 18): 5-part card dropped; GameZone + Pong FaceCard render instead
     expect(html).toContain('class="kit-gamezone"');
-    expect(html).toContain('class="kit-face"');
-    expect(html).toContain('ขั้นที่ 1 จาก 12');
+    expect(html).toContain('class="ck-goal"');
+    expect(html).toContain('1/12');
+    expect(html).toContain('กดค้าง');
   });
-  it('keeps one MoveDock in the dock while playing and after a win; non-stage lessons keep the win overlay while Camp sits below the stage (C3)', () => {
+  it('keeps one Pilot tray or one direct dock and the separate chapter result', () => {
     const source = readFileSync(new URL('./grid.tsx', import.meta.url), 'utf8');
     const gridPlayer = source.slice(source.indexOf('function GridPlayer('), source.indexOf('function PlanPlayer('));
     expect(gridPlayer.match(/<MoveDock /g)).toHaveLength(1);
     expect(gridPlayer).toContain('<MoveDock keys={dockKeys} show={board.keys} onTap={play} disabled={state.won} />');
-    expect(gridPlayer).toContain('overlay={onStage ? undefined : winCard}');
-    expect(gridPlayer).toContain('{onStage && winCard && <div className="ck-camp-result">{winCard}</div>}');
+    expect(gridPlayer.match(/<CommandTray /g)).toHaveLength(1);
+    expect(gridPlayer).toContain('overlay={chapter ? undefined : winCard}');
+    expect(gridPlayer).toContain('{chapter && winCard && <div className="ck-camp-result">{winCard}</div>}');
   });
   it('proves every one of the 12 stages in Level 1 is mechanically solvable via BFS (C3 GZ4)', () => {
     for (const [i, task] of knightTasks.entries()) {

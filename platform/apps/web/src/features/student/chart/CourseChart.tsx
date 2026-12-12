@@ -19,6 +19,7 @@ import type { ChartUnit } from './model';
 import { getCompanionProgress } from './companionProgress';
 import { useVoyageDrag, VoyageCameraControls } from './VoyageCameraControls';
 import { courseLook, desertLook } from './islandLooks';
+import { hallFor } from '../harbor/hkicoHall';
 import { desertCoursePlace, isDesertCourse } from './desertPlaces';
 import { fallbackPoints, herePoint, placePicture } from './DesertMap';
 import { SeaMapOverlay } from './SeaMapOverlay';
@@ -64,16 +65,18 @@ export function courseUnits(courses: CourseMap['courses'], lessons: MapLesson[])
       return progress.form === 'evolved' ? progress.companions : [];
     });
     const state = count.total && count.completed === count.total ? 'done' : count.total && count.locked === count.total ? 'locked' : 'open';
-    // 20a: the HKICO courses are three stops on one desert island, each at its own place; Pong rides there.
-    const desert = isDesertCourse(course.slug)
-      ? (({ models, flag }) => ({ cluster: models, flag, group: 'hkico', ground: 'sand' as const }))(desertLook(desertCoursePlace(course.slug), { done: state === 'done', current: course.id === current }))
-      : null;
+    // The hall has its own sea berth. Only the other HKICO stops share the sand island.
+    const destination = hallFor(course.slug)
+      ? { cluster: ['hkico-hall'] as const }
+      : isDesertCourse(course.slug)
+        ? (({ models, flag }) => ({ cluster: models, flag, group: 'hkico', ground: 'sand' as const }))(desertLook(desertCoursePlace(course.slug), { done: state === 'done', current: course.id === current }))
+        : null;
     return { id: course.id, earned, total: count.total, done: count.completed, current: course.id === current,
       scene: theme === 'posn' ? 'garden' : theme === 'luau' ? 'bridge' : 'unknown',
       // Owner findings 4 and 7 (1 Dec): one island per course at one size, the same model the flat map pictures. A 2-3 island
       // cluster shrank each island to 0.56-0.66, and Coding Knight was a 2D picture over a hidden plane. Knight now has its
       // own Blender lantern island (assets/sea-map-r1/knight.glb), lit and scaled like the rest.
-      ...(desert ?? (({ models, tint, flag }) => ({ cluster: course.slug === 'coding-knight' ? ['knight'] : models.slice(0, 1), tint, flag }))(courseLook(course.slug, course.id))),
+      ...(destination ?? (({ models, tint, flag }) => ({ cluster: course.slug === 'coding-knight' ? ['knight'] : models.slice(0, 1), tint, flag }))(courseLook(course.slug, course.id))),
       state };
   });
 }
@@ -83,6 +86,8 @@ import { islandPicture } from '../assets/assetRegistry';
 export function coursePicture(unit: Pick<ChartUnit, 'cluster' | 'ground'>, slug: string) {
   // The all-courses Knight and Knight World 1 show the lantern isle; Worlds 2 and 3 show their own island (Owner, 1 Dec).
   if (slug === 'coding-knight' && (!unit.cluster || unit.cluster[0] === 'knight')) return islandPicture('knight');
+  const hall = hallFor(slug);
+  if (hall) return hall.chart;
   if (unit.ground === 'sand' || isDesertCourse(slug)) return placePicture(desertCoursePlace(slug));
   return islandPicture(unit.cluster?.[0]);
 }

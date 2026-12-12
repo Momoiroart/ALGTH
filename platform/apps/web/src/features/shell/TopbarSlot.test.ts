@@ -12,12 +12,13 @@ describe('A4: the lesson header in the app bar', () => {
     expect(app).toMatch(/<div className="topbar-page" ref=\{setTopbarSlot\}\/>(\{harborMasthead && <HarborNavigation [^}]*\}[^}]*\}>\{navLinks\}<\/HarborNavigation>\})?<div className="topbar-right">/);
     expect(app).toMatch(/return <TopbarSlot\.Provider value=\{topbarSlot\}>[\s\S]*<\/TopbarSlot\.Provider>;/);
   });
-  it('puts only a step lesson\'s header there, from 1024 px, with the stepper\'s place in it', () => {
+  it('keeps one stepper slot for the slim players and the existing trace header', () => {
     const page = read('../student/LessonPage.tsx');
-    expect(page).toContain("{topbar && (wide || kitBar) && saved.kind === 'trace' ? createPortal(header, topbar) : header}");
-    // One steps place, used by each of the three headers (the kit top bar, v2 and the classic one).
+    expect(page).toContain("const slim = saved.kind === 'grid' || saved.kind === 'mars' || fullTest;");
+    expect(page).toContain("{topbar && (slim || saved.kind === 'trace') ? createPortal(header, topbar) : header}");
+    // One steps place, used by each of the slim, kit, v2 and classic headers.
     expect(page.match(/<div className="lesson-steps" ref=\{setSteps\}\/>/g)).toHaveLength(1);
-    expect(page.match(/steps=\{stepsSlot\}|\{stepsSlot\}/g)).toHaveLength(3);
+    expect(page.match(/steps=\{stepsSlot\}|\{stepsSlot\}/g)).toHaveLength(4);
     expect(page).toContain('topSlot={steps}/>');
   });
   it('puts the HKICO kit bar there at every width; on a phone it is the only bar and the language moves into More (Relief 14 Nov P1 #8)', () => {

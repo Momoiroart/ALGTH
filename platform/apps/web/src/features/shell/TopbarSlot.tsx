@@ -1,6 +1,6 @@
-// A4 (the 30 Oct lesson plan, "the top bar keeps only Lessons, the stepper and language"; Relief 30 Oct 18:45 #2): a place
-// in the app's top bar for a page's own header. From 1024 px a lesson page puts its header there (LessonPage), so the top
-// of the page is one row; the brand and the account step aside for it (student.css), the language stays.
+// The lesson portal stays mounted at every width. LessonPage owns the course decision:
+// its direct .slim-lesson-bar child takes over the row and provides its own language picker.
+// Removing that child restores the app controls without an effect or a second navigation.
 import { createContext, useContext, useSyncExternalStore, type ReactNode } from 'react';
 
 export const TopbarSlot = createContext<HTMLElement | null>(null);

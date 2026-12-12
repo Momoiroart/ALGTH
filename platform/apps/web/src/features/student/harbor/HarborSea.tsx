@@ -7,6 +7,7 @@ import { ArrowLeft } from 'lucide-react';
 import type { StudentCopy } from '../../../i18n/student.en';
 import { countLessons, nextLesson, type CourseMap, type MapLesson, type MapModule } from '../courseMapModel';
 import { islandPicture } from '../assets/assetRegistry';
+import { hallFor } from './hkicoHall';
 import { placePicture } from '../chart/DesertMap';
 import { isDesertCourse } from '../chart/desertPlaces';
 import boatArt from '../chart/assets/sea-map-r1/arrival-boat.webp?url';
@@ -20,9 +21,10 @@ import lobbySeaPicture from './assets/lobby-sea.webp?url';
 import './harbor-lobby.css';
 import './harbor-sea.css';
 
-/** The island picture for a course: its own rendered island (sea-map-r1) or, for HKICO, the oasis (the same island the
- * 3D sea draws, harborModel 'oasis'; review learn-harbor-01 C1: never a lesson's camp tent). */
-function islandFor(slug: string) {
+/** Match the overview camera even during WebGL loading and context loss. */
+function islandFor(slug: string, lobby: boolean) {
+  const hall = hallFor(slug);
+  if (hall) return lobby ? hall.lobby : hall.map;
   if (isDesertCourse(slug)) return placePicture('oasis') ?? islandPicture();
   if (slug === 'coding-knight') return islandPicture('knight');
   if (slug === 'luau' || slug.startsWith('luau')) return islandPicture('train');
@@ -48,7 +50,7 @@ export function harborFleet(courses: CourseMap['courses'], modules: MapModule[],
     const own = lessons.filter(lesson => lesson.courseId === course.id)
       .sort((a, b) => (modules.findIndex(m => m.id === a.moduleId) - modules.findIndex(m => m.id === b.moduleId)) || a.sortOrder - b.sortOrder);
     const counts = countLessons(own);
-    return { course, lessons: own, next: nextLesson(own), counts, picture: islandFor(course.slug),
+    return { course, lessons: own, next: nextLesson(own), counts, picture: islandFor(course.slug, lobby),
       /** Every lesson locked (HSR-style faded island). */
       locked: own.length > 0 && own.every(lesson => lesson.state === 'locked') };
   }).filter(item => item.lessons.length > 0);

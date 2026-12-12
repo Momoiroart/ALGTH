@@ -1,7 +1,8 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, CodeXml, Play, StepForward, Terminal } from 'lucide-react';
 import type { Locale } from '../types.ts';
-import { Coach, Companion, type Journey } from './Journey.tsx';
+import { practiceIssue, practiceTip, type PracticeTip } from './practiceCoach.ts';
+import { GuideArt, type Journey } from './Journey.tsx';
 import { journeyCopy } from './journeyCopy.ts';
 import { RoomDialog } from './RoomDialog.tsx';
 import { executePractice, inspectRun, type Replay, type Subject } from './practiceRun.ts';
@@ -36,6 +37,7 @@ export function Practice({ language, locale, question, onDismiss, journey }: {
   const python = language === 'python';
   const [open, setOpen] = useState(false);
   const [guide, setGuide] = useState(() => !!journey && !journey.seen('playground'));
+  const [tip, setTip] = useState<PracticeTip>();
   const [ran, setRan] = useState(false);
   const [code, setCode] = useState(() => guide ? example(language) : python ? starter : '{}');
   const dismissGuide = () => { journey?.mark('playground'); setGuide(false); };
@@ -57,7 +59,13 @@ export function Practice({ language, locale, question, onDismiss, journey }: {
   const progress = en ? 'Running…' : 'กำลังรัน…';
   const error = failed || result?.kind === 'unavailable' ? unavailable
     : !view?.end ? null : result?.kind === 'timeout' ? (en ? 'Time limit reached.' : 'หมดเวลาการรัน') : result?.error;
-  useEffect(() => () => { generation.current++; }, []);
+  // Invalidate a late result without clearing the learner's editable draft.
+  useEffect(() => {
+    setTip(undefined);
+    pending.current = false;
+    setRunning(false);
+    return () => { generation.current++; };
+  }, [question]);
 
   const invalidate = () => {
     generation.current++;
@@ -83,9 +91,13 @@ export function Practice({ language, locale, question, onDismiss, journey }: {
       const next = await executePractice(language, code, input, step);
       if (generation.current === ticket) {
         setReplay(next);
-        if (guide && !step && next.result.kind === 'ok') {
-          dismissGuide();
-          setRan(true);
+        if (!step && next.result.kind !== 'unavailable') {
+          const issue = practiceIssue(next, language);
+          setTip(previous => issue ? { issue, repeated: !!previous } : undefined);
+          if (guide && !issue) {
+            dismissGuide();
+            setRan(true);
+          }
         }
       }
     } catch {
@@ -125,11 +137,19 @@ export function Practice({ language, locale, question, onDismiss, journey }: {
     </aside>
     {open && <RoomDialog practice title={en ? 'Playground' : 'สนามทดลอง'} locale={locale} onClose={close}>
       <p className="hk-separate">{en ? 'Practice won’t change your answer or score.' : 'โค้ดฝึกไม่เปลี่ยนคำตอบหรือคะแนน'}</p>
-      {guide && <Coach locale={locale} role="qilin" cheer onSkip={dismissGuide}>
-        <strong>{journeyCopy[locale].lab}</strong>
-        <p>{language === 'scratch' ? journeyCopy[locale].runScratch : journeyCopy[locale].run}</p>
-      </Coach>}
-      <div className="hk-panel-label">{journey && !guide && <Companion role="qilin" cheer/>}<b>{languageName}</b>{python && <code>practice.py</code>}</div>
+      <div className="hk-lab" data-advice={tip?.repeated || undefined}>
+        <div className="hk-watch">
+          <GuideArt pose={tip?.repeated ? 'qilin-peek-advise' : 'qilin-peek'}/>
+          <div className="hk-tip" role="status" aria-atomic="true">
+            {tip?.repeated ? <p>{practiceTip(tip, locale)}</p> : guide ? <>
+              <strong>{journeyCopy[locale].lab}</strong>
+              <p>{language === 'scratch' ? journeyCopy[locale].runScratch : journeyCopy[locale].run}</p>
+            </> : <p>{waiting}</p>}
+          </div>
+          {guide && <button type="button" onClick={dismissGuide}>{journeyCopy[locale].skip}</button>}
+        </div>
+        <div className="hk-panel-label"><b>{languageName}</b>{python && <code>practice.py</code>}</div>
+      </div>
       <PracticeBoundary failure={unavailable}>
         {python ? <div className="hk-editor" dir="ltr" translate="no">
           <pre ref={gutter} aria-hidden="true">{code.split('\n').map((_,i) => <span key={i} data-active={current?.number === i+1 || undefined}>{i+1}</span>)}</pre>

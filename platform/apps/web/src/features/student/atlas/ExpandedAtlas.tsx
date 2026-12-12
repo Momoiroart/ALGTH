@@ -136,7 +136,7 @@ export function ExpandedAtlas({ world, stops, locale, classId, t, calm, kind, ra
             <span className="exp-tag" data-done={done(stop.lesson)} data-paused={stop.paper?.marked === false} style={{ height: pinH }}>
               <span className="atlas-number">{stop.paper?.set ?? stop.index + 1}</span>
               <strong>{stop.paper && mode !== 'wide' ? name + ' ' + stop.paper.set : name}</strong>
-              <span className="exp-state">{status(stop)}</span>
+              <span className="exp-state">{isExam && active && <span className="exp-choice" aria-hidden="true"/>}{status(stop)}</span>
             </span>
           </button>
         </li>;

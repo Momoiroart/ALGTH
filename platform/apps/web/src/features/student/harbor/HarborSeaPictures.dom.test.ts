@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // Checkpoint 01 Harbor Lobby review (learn-harbor-01: critique C1/C4, audit A1–A4). The picture sea (Lite / no WebGL)
-// must read as cleanly as the 3D one: HKICO islands are the oasis, many islands sit on a grid that keeps the dock,
+// must read as cleanly as the 3D one: HKICO papers use Jade Peak, many islands sit on a grid that keeps the dock,
 // compass and route key clear, Thai keeps its line height, a focused island scrolls clear of the phone tab bar, and
 // reduced motion stops only the decorative drift, bob and voyage.
 import { readFileSync } from 'node:fs';
@@ -11,7 +11,8 @@ import { MemoryRouter } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { studentEn } from '../../../i18n/student.en';
 import type { CourseMap, MapLesson } from '../courseMap';
-import { placePicture } from '../chart/DesertMap';
+import { coursePicture, courseUnits } from '../chart/CourseChart';
+import { harborFleet } from './HarborSea';
 import { HarborLobby } from './HarborLobby';
 
 const auth = vi.hoisted(() => ({ locale: 'en' as 'en' | 'th', student: null, profile: null }));
@@ -61,11 +62,18 @@ function lobbyMap(): CourseMap {
 }
 
 describe('Harbor picture sea (no WebGL / Lite)', () => {
-  it('draws the HKICO real-exam papers as the oasis island, never a camp tent', () => {
+  it('uses the three Jade Peak views for the exam papers and preserves the other islands', () => {
     show(lobbyMap());
     const hkico = [...host.querySelectorAll<HTMLButtonElement>('.harbor-island')].filter(button => /^hkico-/.test(button.dataset.course!));
     expect(hkico.map(button => button.dataset.course)).toEqual(['hkico-papers']);
-    for (const button of hkico) expect(button.querySelector('img.harbor-island-art')?.getAttribute('src')).toBe(placePicture('oasis'));
+    expect(hkico[0]!.querySelector('img.harbor-island-art')?.getAttribute('src')).toContain('hkico-hall-lobby.webp');
+    const { courses, modules, lessons } = lobbyMap();
+    const phone = harborFleet(courses, modules, lessons, true);
+    expect(phone.find(item => item.course.slug === 'hkico-papers')?.picture).toContain('hkico-hall-map.webp');
+    expect(phone.find(item => item.course.slug === 'hkico-python')?.picture).not.toContain('hkico-hall');
+    const unit = courseUnits(courses, lessons).find(item => item.id === 'pa')!;
+    expect(unit.cluster).toEqual(['hkico-hall']);
+    expect(coursePicture(unit, 'hkico-papers')).toContain('hkico-hall-chart.webp');
   });
 
   it.each([false, true])('keeps the three Lobby islands on their own places, the corners clear (lite %s)', lite => {

@@ -15,8 +15,8 @@ const COPY = {
     { art: CRAB_STILLS.torch, fit: 'contain' as const, caption: { en: 'Crabs do not like the light. Raise the torch next to it and it backs away.', th: 'ปูไม่ชอบแสงไฟ ยกคบเพลิงข้าง ๆ แล้วมันจะถอยออกไป' } },
   ],
   strip: {
-    en: 'Stand next to the crab. Drag Torch to the program strip, tap it or press Space.',
-    th: 'ยืนข้างปู แล้วลากคบเพลิงลงแถบคำสั่ง แตะคบเพลิงหรือกด Space ก็ได้',
+    en: 'Drag steps to reach the crab, then add Torch. Press Play.',
+    th: 'ลากลูกศรให้คิทไปข้างปู ต่อด้วยคบเพลิง แล้วกดเล่น',
   },
   board: {
     en: 'Stand next to the crab. Drag Torch onto the board, tap it or press Space.',
@@ -46,19 +46,19 @@ export function CaveIntros({ locale, board, shown, ribbon }: {
   const detoured = board.pits.some(pit => pit.x === shown.at.x && Math.abs(pit.y - shown.at.y) === 1);
   return <>
     <FeatureIntro featureId={TORCH_FEATURE} locale={locale} title={COPY.title} cutscene={COPY.shots} onFinish={torch.markSeen}
-      tutorial={{ target: ribbon ? '.stage-ribbon' : '.kit-move-key[data-key=torch]',
+      tutorial={{ target: ribbon ? '.ck-track' : '.kit-move-key[data-key=torch]',
         say: ribbon ? COPY.strip : COPY.board, done: scared, side: ribbon ? 'above' : undefined }}/>
     {torch.seen && !bridge && board.pits.length > 0 && <FeatureIntro featureId="ck.pit" locale={locale}
       title={{ en: 'Find a safe detour', th: 'หาเส้นทางปลอดภัย' }} cutscene={pitShots}
-      tutorial={{ target: '.ck .kit-move-dock', done: detoured, say: {
+      tutorial={{ target: '.ck-source', done: detoured, say: {
         en: 'Go around the dark pit. Find a safe tile just above or below it.',
         th: 'เดินอ้อมหลุมมืด ลองหาช่องปลอดภัยด้านบนหรือด้านล่างของหลุม',
       } }}/>}
     {torch.seen && bridge && <FeatureIntro featureId="ck.cave-lights" locale={locale}
       title={{ en: 'Light the way', th: 'สองแสงส่องทาง' }} cutscene={bridgeShots}
-      tutorial={{ target: '.ck .kit-move-dock', done: lit && scared, say: {
-        en: 'Use Light on a lantern and Torch beside a crab. Space always means Torch here.',
-        th: 'ยืนบนตะเกียงแล้วกดจุดไฟ ยืนข้างปูแล้วกดคบเพลิง ที่นี่ Space ใช้คบเพลิงเท่านั้น',
+      tutorial={{ target: '.ck-source', done: lit && scared, say: {
+        en: 'Queue lightning on the lantern and a torch beside the crab. Press Play.',
+        th: 'ใส่สายฟ้าเมื่อถึงตะเกียง ใส่คบเพลิงเมื่ออยู่ข้างปู แล้วกดเล่น',
       } }}/>}
   </>;
 }

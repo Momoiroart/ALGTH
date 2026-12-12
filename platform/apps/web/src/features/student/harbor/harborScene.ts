@@ -9,7 +9,7 @@ import * as THREE from 'three';
 import { antialiasFor, createRenderLoop, pageQuality, type RenderLoop, type Tier } from '@algorithmics/stage3d';
 import { livingWorld, type LivingWorld } from '@algorithmics/stage3d/world';
 import { loadModels, modelUrl, type ModelName } from '../../auth/journey/models';
-import { desertModelUrl, loadDesertModels } from '../chart/desertModels';
+import { desertModelUrl, loadDesertModels, type ChartModel } from '../chart/desertModels';
 import { HARBOR_ISLAND_RADIUS as R, HARBOR_SEA, harborLayout, routePoints, type HarborCourse, type HarborLayout, type HarborModel } from './harborLayout';
 import { harborWater, type HarborWater } from './harborWater';
 import { buildMarsIsland, islandLife, type IslandLife } from './harborIslands';
@@ -151,7 +151,7 @@ export function fadeLocked(material: THREE.Material) {
 /** The model that stands for each course island, and which loader owns it. */
 const JOURNEY: Partial<Record<HarborModel, ModelName>> = { garden: 'garden', train: 'train' };
 // HARBOR-10328 CK-01: the Lobby sea's Coding Knight island is the new lantern headland (A1 v2); the chart keeps knight.glb.
-const DESERT = { knight: 'headland', oasis: 'oasis' } as const;
+const DESERT: Partial<Record<HarborModel, ChartModel>> = { knight: 'headland', oasis: 'oasis', 'hkico-hall': 'hkico-hall' };
 
 export function mountHarbor(host: HTMLElement, init: { courses: HarborCourse[]; selected: string; still: boolean; tall?: boolean; lobby?: boolean },
   cb: { onState(state: HarborSceneState): void; onAnchors(points: HarborAnchor[]): void; onAsset?(url: string): void }): HarborScene {
@@ -571,12 +571,12 @@ export function mountHarbor(host: HTMLElement, init: { courses: HarborCourse[]; 
     gl.setSize(width, height, false);
     host.appendChild(glCanvas);
 
-    // Models: the existing journey islands (dock, beacon, garden, train, boat) and the chart's knight and oasis islands.
+    // Models: the existing journey islands (dock, beacon, garden, train, boat) and the authored course islands.
     const used = [...new Set(layout.islands.map(spot => spot.model))];
     const lowAtStart = tier === 'low';
     const journeyNames = [...new Set<ModelName>(['dock', ...(lowAtStart ? [] : ['beacon' as const]), 'boat',
       ...used.flatMap(model => JOURNEY[model] ? [JOURNEY[model]!] : [])])];
-    const desertNames = used.flatMap(model => model === 'knight' || model === 'oasis' ? [DESERT[model]] : []);
+    const desertNames = used.flatMap(model => DESERT[model] ?? []);
     journeyNames.forEach(name => cb.onAsset?.(modelUrl(name)));
     desertNames.forEach(name => cb.onAsset?.(desertModelUrl(name)));
     const journey = loadModels(gl, journeyNames); requests.push(journey);
@@ -622,7 +622,8 @@ export function mountHarbor(host: HTMLElement, init: { courses: HarborCourse[]; 
         if (model === 'mars') { const mars = buildMarsIsland(); owned.push({ dispose: () => mars.traverse(node => { if (node instanceof THREE.Mesh) { node.geometry.dispose(); (node.material as THREE.Material).dispose(); } }) }); return mars; }
         const name = JOURNEY[model];
         if (name) return (models as Record<string, { scene: THREE.Object3D }>)[name]!.scene;
-        const place = (places as Record<string, { scene: THREE.Object3D }> | null)?.[DESERT[model as 'knight' | 'oasis']];
+        const chartName = DESERT[model];
+        const place = chartName && places?.[chartName];
         if (!place) throw new Error('harbour-model-missing');
         return place.scene;
       };
@@ -645,7 +646,8 @@ export function mountHarbor(host: HTMLElement, init: { courses: HarborCourse[]; 
           node.userData.lockedFade = true;
         });
         // The Lobby's close-up life of each island (hidden until the camera flies in).
-        if (init.lobby) {
+        // The old oasis effects (a glowing pond, loose sheets and gulls) do not belong on the hall.
+        if (init.lobby && spot.model !== 'hkico-hall') {
           holder.updateMatrixWorld(true);
           const each = islandLife(spot.model, island, ISLAND);
           holder.add(each.detail); lives.set(spot.id, each);

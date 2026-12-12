@@ -88,6 +88,7 @@ export function RestrictedTestPlayer({ slug, locale, initialCode, onProgress, to
  const player = <PyStepsPlayer key={key} lesson={state.lesson} locale={locale} initialCode={initialCode} onProgress={onProgress} topSlot={topSlot} marking={state.marking}
    examRoom={test && {
      set: test.set, languagePicker, pausedNote: t.restrictedUnscored,
+     ...(topSlot?.closest?.('.slim-lesson-bar') ? { slimSlot: topSlot } : {}),
      journey: journeyFor(actor, classId),
      map: <Link to={examMap(classId, slug)}>
        <ChevronLeft size={21} aria-hidden="true"/>{locale === 'th' ? 'แผนที่' : 'Map'}

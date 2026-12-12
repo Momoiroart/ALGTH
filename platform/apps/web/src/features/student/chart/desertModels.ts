@@ -3,6 +3,7 @@
 import * as THREE from 'three';
 import { GLTFLoader, type GLTF } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { hallFor } from '../harbor/hkicoHall';
 import type { DesertModel } from './desertPlaces';
 
 /** The chart's desert models plus the Lobby's Coding Knight headland (HARBOR-10328 A1 v2; its own budget in harborHeadland.test.ts). */
@@ -12,7 +13,8 @@ export type ChartModel = DesertModel | 'headland';
 const files = import.meta.glob(['./assets/desert-map-r1/*.glb', './assets/sea-map-r1/knight.glb', './assets/harbor-10328/headland.glb'], { eager: true, query: '?url', import: 'default' }) as Record<string, string>;
 export function desertModelUrl(name: ChartModel): string {
   // HARBOR-10328 A1 v2: the Lobby's Coding Knight lantern headland (Engineer pack, Tripo job 882c589d…, Blender-reduced).
-  const url = files[`./assets/desert-map-r1/${name}.glb`] ?? files[`./assets/sea-map-r1/${name}.glb`] ?? files[`./assets/harbor-10328/${name}.glb`];
+  const url = name === 'hkico-hall' ? hallFor('hkico-papers')?.model
+    : files[`./assets/desert-map-r1/${name}.glb`] ?? files[`./assets/sea-map-r1/${name}.glb`] ?? files[`./assets/harbor-10328/${name}.glb`];
   if (!url) throw new Error('desert-model-missing');
   return url;
 }

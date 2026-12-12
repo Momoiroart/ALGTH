@@ -179,3 +179,103 @@
 @keyframes hk-press { from { transform: rotate(-14deg) scale(1.2); opacity: .3; } 70% { transform: rotate(-5deg) scale(.96); } }
 @keyframes hk-salute { 35% { transform: translateY(-4px) rotate(5deg); filter: drop-shadow(0 4px 6px var(--hk-brass)); } }
 @keyframes hk-jade { 28% { color: #a6620f; transform: translateY(-2px); } }
+
+/* The cropped portrait stays on the viewport edge even during its entrance. */
+.hk-hall .hk-desk:has([data-scene=gate]) {
+  --guide-size: min(460px, max(380px, 32vw), 78dvh);
+  --lift: clamp(60px, 12dvh, 135px);
+  align-items: end;
+  padding: 18px 0 var(--lift);
+}
+.hk-gate[data-scene=gate] {
+  width: min(648px, calc(100% - var(--guide-size) + 28px));
+  margin-inline: calc(var(--guide-size) - 54px) auto;
+  padding: 36px 40px 36px 88px;
+}
+.hk-sage {
+  position: absolute;
+  width: var(--guide-size);
+  left: 0;
+  bottom: 0;
+  z-index: 1;
+  pointer-events: none;
+}
+.hk-sage img {
+  display: block;
+  width: 100%;
+  height: auto;
+  pointer-events: none;
+  transform-origin: 50% 100%;
+  filter: drop-shadow(4px 2px 5px #30153650);
+}
+.hk-gate .hk-mission { display: block; margin-top: 16px; padding: 0; }
+.hk-speech {
+  position: relative;
+  background: var(--hk-paper);
+  border: 2px solid #c39248;
+  border-radius: 22px;
+  padding: 18px;
+  box-shadow: 0 4px 0 #ecdcb7;
+}
+.hk-speech::before, .hk-speech::after {
+  content: '';
+  position: absolute;
+  top: 47%;
+  right: 100%;
+  width: 36px;
+  height: 30px;
+  clip-path: polygon(100% 0, 100% 100%, 0 25%);
+  background: #c39248;
+}
+.hk-speech::after { right: calc(100% - 2px); transform: translateX(5px); background: var(--hk-paper); }
+.hk-speech strong { font-size: clamp(22px, 1.8vw, 28px); }
+.hk-mission .hk-speech p { margin-top: 6px; text-wrap: balance; font-size: var(--type-h3); }
+.hk-room .hk-gate[data-scene=gate] .hk-go {
+  min-width: min(220px,100%);
+  margin-top: 22px;
+  border: 1px solid var(--hk-gold);
+  box-shadow: inset 0 2px #77bbab85, 0 3px #082d35;
+}
+@media (max-width: 899px) {
+  .hk-hall .hk-desk:has([data-scene=gate]) {
+    --guide-size: min(66vw, 34dvh, 324px);
+    --lift: calc(var(--guide-size) * .88);
+  }
+  .hk-hall .hk-desk:has([data-scene=gate]) .hk-still,
+  .hk-hall .hk-desk:has([data-scene=gate]) .hk-still img { height: 100%; object-position: center; }
+  .hk-gate[data-scene=gate] {
+    width: min(570px, 100% - 28px);
+    padding: 20px 16px;
+    margin: 0 auto;
+  }
+
+  .hk-gate[data-scene=gate] .hk-speech { padding: 10px 12px; border-radius: 14px; }
+  .hk-speech strong { font-size: var(--type-body); }
+  .hk-gate .hk-speech p { font-size: var(--type-hud); margin-top: 2px; }
+  .hk-speech::before, .hk-speech::after {
+    top: 100%;
+    left: 15%;
+    width: 24px;
+    height: 22px;
+    clip-path: polygon(0 0,100% 0,0 100%);
+  }
+  .hk-speech::after { transform: translate(2px,-5px); }
+  .hk-room .hk-gate[data-scene=gate] .hk-go { min-width: 0; margin-inline: 12% 0; }
+}
+@media (max-height: 630px) and (max-width: 899px) {
+  .hk-gate[data-scene=gate] { padding-block: 14px; }
+  .hk-gate .hk-mission { margin-top: 8px; }
+  .hk-room .hk-gate[data-scene=gate] .hk-go { margin-top: 12px; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-lite],[data-reduced],[data-motion=calm]) .hk-sage img {
+    animation: hk-welcome 3.9s cubic-bezier(.2,.75,.3,1) both;
+  }
+}
+@keyframes hk-welcome {
+  0% { transform: translateX(-36%) skewX(3deg) scale(.92); }
+  13% { transform: skewX(-1deg) scaleY(.97); }
+  23%,57% { transform: skewX(.9deg) scaleY(1.012); }
+  39%,77% { transform: skewX(-1.2deg) scaleY(.98); }
+  100% { transform: none; }
+}

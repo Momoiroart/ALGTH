@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { playQueue } from './playQueue.test-helper';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { expect, it, vi } from 'vitest';
@@ -19,9 +20,16 @@ async function withScene(stage: number, run: (scene: { coords: (selector: string
     await act(async () => root.render(createElement(player.Player, { slug, locale, initialCode: JSON.stringify({ v: 2, stars }), note: '', onNoteChange: vi.fn(), onProgress: save, onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() } as never)));
     const width = stage === 6 ? 7 : 9;
     const coords = (selector: string) => [...host.querySelectorAll('.kit-grid-tiles > .kit-grid-tile')].flatMap((cell, i) => cell.matches(selector) ? [`${i % width},${Math.floor(i / width)}`] : []);
-    const press = async (...keys: string[]) => { for (const key of keys) await act(async () => host.querySelector<HTMLButtonElement>(`.kit-move-key[data-key=${key}]`)!.click()); };
-    await run({ coords, press, host, save });
-  } finally { await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals(); }
+    const press = async (...keys: string[]) => { for (const key of keys) await act(async () => host.querySelector<HTMLButtonElement>(`.ck-source [data-key=${key}]`)!.click()); };
+    vi.useFakeTimers();
+    await run({ coords, press: async (...keys) => {
+      await press(...keys);
+      await playQueue(host);
+      if (!save.mock.calls.length && !host.querySelector('[data-miss]')) {
+        await act(async () => { vi.advanceTimersByTime(1500); });
+      }
+    }, host, save });
+  } finally { await act(async () => root.unmount()); host.remove(); vi.useRealTimers(); vi.unstubAllGlobals(); }
 }
 
 it('Stage 6 reveals only the lit route and its flag, then replay restores the fog without losing stars', async () => withScene(6, async ({ coords, press, host, save }) => {
@@ -32,7 +40,10 @@ it('Stage 6 reveals only the lit route and its flag, then replay restores the fo
   expect(coords('[data-kind=flag]')).toEqual([]);
   expect(fog()).toEqual(hidden);
   expect(host.textContent).toContain('Stand on the lantern, then Light.');
-  await press('light', 'right', 'down', 'down', 'right', 'right', 'right');
+  await press('light');
+  expect(host.querySelector('[data-miss]')).not.toBeNull();
+  await act(async () => host.querySelector<HTMLButtonElement>('.ck-bin')!.click());
+  await press('right', 'down', 'down', 'right', 'right');
   expect(fog()).toEqual(hidden);
   expect(coords('[data-fresh]')).toEqual([]);
   await press('light');
@@ -45,7 +56,7 @@ it('Stage 6 reveals only the lit route and its flag, then replay restores the fo
   await press('light');
   expect(coords('[data-fresh]')).toEqual(['4,0', '5,0', '4,1', '4,2']);
   expect(save).not.toHaveBeenCalled();
-  beatTimers();
+  await act(async () => host.querySelector<HTMLButtonElement>('.ck-bin')!.click());
   await press('right', 'up', 'up', 'right', 'right');
   expect(save).toHaveBeenCalledTimes(1);
   expect(JSON.parse(save.mock.lastCall![0].code).stars['ck-t6']).toBeGreaterThan(0);
@@ -64,14 +75,15 @@ it('Stage 6 fallback keeps a lantern sign above Kit and a footprint trail that a
   expect(sign()?.style.getPropertyValue('--gx')).toBe('4');
   expect(sign()?.style.getPropertyValue('--gy')).toBe('3');
   expect(trail()).toEqual([]);
-  await press('left', 'light');
+  await press('left');
+  await act(async () => host.querySelector<HTMLButtonElement>('.ck-bin')!.click());
   expect(trail()).toEqual([]);
   await press('right', 'down', 'down', 'right', 'right', 'light');
   expect(trail()).toEqual(['0,0', '1,0', '1,1', '1,2', '2,2']);
   expect(sign()?.dataset.lit).toBe('');
   await press('light');
   expect(trail()).toEqual(['0,0', '1,0', '1,1', '1,2', '2,2']);
-  beatTimers();
+  await act(async () => host.querySelector<HTMLButtonElement>('.ck-bin')!.click());
   await press('right', 'up', 'up', 'right', 'right');
   await winBeat();
   await act(async () => host.querySelector<HTMLButtonElement>('.ck-after-actions button:last-child')!.click());
@@ -85,11 +97,15 @@ it('Stage 12 opens C’s branch without revealing the flag; B and then D open th
   await press('right', 'down', 'down', 'left', 'light');
   expect(coords('[data-fresh]')).toEqual(['0,3', '0,4', '1,4', '2,4']);
   expect(coords('[data-kind=flag]')).toEqual([]);
-  await act(async () => host.querySelector<HTMLButtonElement>('.ck-actions button')!.click());
+  await act(async () => host.querySelector<HTMLButtonElement>('.ck-journey .ck-btn')!.click());
   await press('right', 'right', 'right', 'down', 'right', 'light');
   expect(coords('[data-fresh]')).toEqual(['4,2', '5,2', '4,3', '4,4']);
   expect(coords('[data-kind=flag]')).toEqual([]);
-  await press('down', 'right', 'right', 'up', 'light');
+  // A premature Up into fog now pauses execution. Correct it in the tray.
+  await press('down', 'right', 'right', 'up');
+  expect(host.querySelector('[data-miss]')).not.toBeNull();
+  await act(async () => host.querySelector<HTMLButtonElement>('.ck-bin')!.click());
+  await press('light');
   expect(coords('[data-lit]')).toEqual(['4,1', '6,2']);
   expect(coords('[data-fresh]')).toEqual(['6,0', '6,1', '4,2', '5,2', '4,3', '4,4']);
   expect(coords('[data-kind=flag]')).toEqual(['7,0']);
@@ -108,8 +124,9 @@ it('Stage 12 finish records the run and completion once even when the finish but
     await act(async () => root.render(createElement(player.Player, { slug: 'ck-l1', locale: 'en', initialCode: JSON.stringify({ v: 2, stars }), note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun, onComplete } as never)));
     beatTimers();
     for (const key of ['right', 'right', 'right', 'down', 'right', 'light', 'down', 'right', 'right', 'light', 'up', 'up', 'right']) {
-      await act(async () => host.querySelector<HTMLButtonElement>(`.kit-move-key[data-key=${key}]`)!.click());
+      await act(async () => host.querySelector<HTMLButtonElement>(`.ck-source [data-key=${key}]`)!.click());
     }
+    await playQueue(host);
     await winBeat();
     const finish = host.querySelector<HTMLButtonElement>('.ck-camp-result .ck-after-actions [data-main]')!;
     expect(finish).not.toBeNull();
@@ -119,7 +136,7 @@ it('Stage 12 finish records the run and completion once even when the finish but
     expect(onRun).toHaveBeenCalledTimes(1);
     await act(async () => { releaseRun(); await Promise.resolve(); });
     expect(onComplete).toHaveBeenCalledTimes(1);
-  } finally { await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals(); }
+  } finally { await act(async () => root.unmount()); host.remove(); vi.useRealTimers(); vi.unstubAllGlobals(); }
 });
 
 it('keeps the Thai camp word unbroken in the story heading without altering textContent', async () => withScene(12, async ({ host }) => {

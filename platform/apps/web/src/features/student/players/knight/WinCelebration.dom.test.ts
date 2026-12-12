@@ -2,6 +2,7 @@
 // The win celebration (Worlds 1-2): a row of the stars this run earned, a badge line, a short confetti burst in the
 // stage and one celebratory cue after cue('win'). Calm (data-motion=calm, reduced motion, Lite) shows the stars and the
 // badge still, with no confetti. The win card's main button stays present and focused.
+import { playQueue } from './playQueue.test-helper';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { readFileSync } from 'node:fs';
@@ -92,12 +93,13 @@ describe('confetti paints under the win card buttons', () => {
 });
 
 const props = (slug: string) => ({ slug, locale: 'en', initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(async () => undefined), onComplete: vi.fn(async () => undefined) } as never);
-const tapKey = async (name: string) => { await act(async () => host.querySelector<HTMLButtonElement>(`.kit-move-key[data-key="${name}"]`)!.click()); };
+const tapKey = async (name: string) => { await act(async () => host.querySelector<HTMLButtonElement>(`.kit-move-key[data-key="${name}"], .ck-source [data-key="${name}"]`)!.click()); };
 
 describe('GridPlayer (ck-l1) win', () => {
   it('shows 3 stars, the badge and a burst in the win card; Next stays and keeps the focus', async () => {
     await act(async () => root!.render(createElement(player.Player, props('ck-l1'))));
     for (let i = 0; i < 6; i++) await tapKey('right');
+    await playQueue(host);
     await wait(WIN_BEAT_MS); // Kit's cheer beat first: the card shows after the scene has had the win to itself
     expect(host.querySelectorAll('.ck-after .ck-win-star').length).toBe(3);
     expect(host.querySelector('.ck-after .ck-win-badge')?.textContent).toBe(winCopy.en.badge(3));
@@ -113,6 +115,7 @@ describe('GridPlayer (ck-l1) win', () => {
     document.documentElement.dataset.motion = 'calm';
     await act(async () => root!.render(createElement(player.Player, props('ck-l1'))));
     for (let i = 0; i < 6; i++) await tapKey('right');
+    await playQueue(host);
     await wait(WIN_BEAT_MS);
     expect(host.querySelectorAll('.ck-after .ck-win-star').length).toBe(3);
     expect(host.querySelector('.ck-after .ck-win-badge')).not.toBeNull();

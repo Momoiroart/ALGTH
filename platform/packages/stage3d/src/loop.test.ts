@@ -133,6 +133,31 @@ describe('the shared render loop', () => {
     expect(lost).toEqual([]);
     loop.dispose();
   });
+  it('foreground-only worlds ignore blur and scheduler gaps but still step down on sustained slow draws', () => {
+    let focused = true;
+    vi.stubGlobal('document', { hasFocus: () => focused, hidden: false, addEventListener() {}, removeEventListener() {} });
+    const screen = display();
+    const quality = new StageQuality();
+    const lost = vi.fn();
+    const canvas = fakeCanvas();
+    const loop = createRenderLoop({ canvas, renderer: fakeRenderer(), draw() {}, quality,
+      deferProbe: true, focusedFramesOnly: true, onLost: lost });
+    loop.idle(() => {});
+    screen.run(2500);
+    focused = false;
+    screen.run(6000, 10);
+    focused = true;
+    screen.run(2500);
+    screen.run(6000, 1);
+    expect(canvas.dataset.liveFps).toBeUndefined();
+    screen.run(2400);
+    expect(Number(canvas.dataset.liveFps)).toBeGreaterThanOrEqual(28);
+    expect(lost).not.toHaveBeenCalled();
+    screen.run(5000, 15);
+    expect(lost).toHaveBeenCalledExactlyOnceWith('slow');
+    expect(quality.slowLite).toBe(true);
+    loop.dispose();
+  });
   it('a hidden tab is not measured, and coming back starts the warm-up again', () => {
     const { screen, lost, loop } = slowWatch();
     const listeners: Record<string, () => void> = {};

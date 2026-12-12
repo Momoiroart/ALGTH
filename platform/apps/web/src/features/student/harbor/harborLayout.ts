@@ -3,10 +3,12 @@
 // percentages the picture version used (HarborLobby SLOTS/DOCK) map straight onto a fixed sea plane, x right, z toward
 // the viewer (screen up is -z under the tilted camera).
 
+import { hallFor } from './hkicoHall';
+
 export type HarborCourse = { id: string; slug: string;
   /** Owner #10624 (HSR-style hierarchy): every lesson of the course is locked, so its island stands faded. */
   locked?: boolean };
-export type HarborModel = 'knight' | 'oasis' | 'garden' | 'train' | 'mars';
+export type HarborModel = 'knight' | 'hkico-hall' | 'oasis' | 'garden' | 'train' | 'mars';
 
 /** Owner #10624: the /learn harbour shows only these courses, in this order (the course selector keeps every course). */
 export const LOBBY_COURSES = ['coding-knight', 'mars', 'hkico-papers'] as const;
@@ -35,11 +37,12 @@ export const HARBOR_ISLAND_RADIUS = 2.1;
 /** Where the boat lies moored, in slot percent from the dock: out in open water, toward the islands. */
 const MOORING = [13, -8] as const;
 
-/** The island a course stands on: the knight's lantern tower, HKICO's oasis, Luau's train, the garden for the rest. */
+/** The island a course stands on: the knight's lantern tower, the Imperial Hall or other HKICO stops, Luau's train, the garden for the rest. */
 export function harborModel(slug: string): HarborModel {
   const key = slug.toLowerCase();
   if (key === 'coding-knight') return 'knight';
   if (key === 'mars') return 'mars';
+  if (hallFor(key)) return 'hkico-hall';
   if (/^hkico-/.test(key)) return 'oasis';
   if (key === 'luau' || key.startsWith('luau')) return 'train';
   return 'garden';

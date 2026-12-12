@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 // Drag a move key from the dock into the program (PlanPlayer, ck-l4..l8) or onto the board (GridPlayer, ck-l1..l3).
 // A tap queues 1, a hold queues N once, a drag to the strip queues once, a drag anywhere else queues nothing.
+import { playQueue } from './knight/playQueue.test-helper';
 import { act, createElement } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -23,7 +24,8 @@ beforeEach(() => {
     }
     if (this.classList.contains('kit-gamezone-scene')) return rect(0, 0, 400, 400) as DOMRect;
     // Lesson 1's program ribbon (stage kit) sits under the scene, above the dock.
-    if (this.classList.contains('stage-ribbon')) return rect(0, 420, 400, 480) as DOMRect;
+    if (this.matches('.ck-source button')) return rect(170,670,230,730) as DOMRect;
+    if (this.matches('.ck-track, .stage-ribbon')) return rect(0, 420, 400, 480) as DOMRect;
     return rect(0, 0, 0, 0) as DOMRect;
   };
   host = document.createElement('div'); document.body.append(host);
@@ -40,7 +42,7 @@ const mount = async (slug: string, locale = 'en') => {
   await act(async () => root!.render(createElement(player.Player, { slug, locale, initialCode: JSON.stringify({ version: 1, complete: [], queue: [] }), note: '', onNoteChange: vi.fn(), onProgress, onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() } as never)));
   return onProgress;
 };
-const key = (name = 'right') => host.querySelector<HTMLButtonElement>(`.kit-move-key[data-key=${name}]`)!;
+const key = (name = 'right') => host.querySelector<HTMLButtonElement>(`.kit-move-key[data-key=${name}], .ck-source [data-key=${name}]`)!;
 const pointer = (type: string, x: number, y: number) => new PointerEvent(type, { bubbles: true, cancelable: true, pointerId: 3, pointerType: 'mouse', isPrimary: true, button: 0, clientX: x, clientY: y });
 const fire = async (el: Element, event: Event) => { await act(async () => { el.dispatchEvent(event); }); };
 const click = (el: HTMLElement) => fire(el, new MouseEvent('click', { bubbles: true, cancelable: true, detail: 1 }));
@@ -259,38 +261,34 @@ describe('PlanPlayer ck-l6 hold and repeat with drag', () => {
   });
 });
 
-describe('GridPlayer ck-l1 drag into the program ribbon (Owner #11777 CK 1ก)', () => {
-  const taps = () => host.querySelector('.ck-meters')!.textContent ?? '';
-  const ribbon = () => [...host.querySelectorAll('.stage-ribbon-steps > li:not(.stage-ribbon-slot)')].map(li => li.getAttribute('data-state'));
-  it('a tap moves once; a drag into the ribbon moves once and adds a step; a drag elsewhere does nothing', async () => {
-    await mount('ck-l1');
-    expect(taps()).toContain('0 taps');
-    expect(host.querySelector('.stage-ribbon')?.hasAttribute('data-hint')).toBe(true);
+describe('GridPlayer ck-l1 editable queue', () => {
+  const blocks = () => [...host.querySelectorAll('.ck-track button')].map(b => b.getAttribute('data-key'));
+  it('queues once for a tap or a drop, cancels an outside drop and stops repeating on release', async () => {
+    const save = await mount('ck-l1');
     await tapKey(key());
-    expect(taps()).toContain('1 tap');
-    expect(ribbon()).toEqual(['done']);
     await dragKey(key(), 200, 900);
-    expect(taps()).toContain('1 tap');
-    const el = key();
-    await fire(el, pointer('pointerdown', 200, 700));
-    await fire(el, pointer('pointermove', 200, 450));
-    expect(host.querySelector('.ck-stage-wrap')!.getAttribute('data-drop')).toBe('over');
-    expect(host.querySelector('.stage-ribbon')!.getAttribute('data-drop')).toBe('over');
-    await fire(el, pointer('pointerup', 200, 450));
-    await click(el);
-    expect(host.querySelector('.ck-stage-wrap')!.hasAttribute('data-drop')).toBe(false);
-    expect(taps()).toContain('2 taps');
-    expect(ribbon()).toEqual(['done', 'done']);
+    expect(blocks()).toEqual(['right']);
+    await dragKey(key(), 200, 450);
+    expect(blocks()).toHaveLength(2);
+    await fire(key(), pointer('pointerdown', 200, 700));
+    await act(async () => { vi.advanceTimersByTime(299); });
+    expect(blocks()).toHaveLength(2);
+    await act(async () => { vi.advanceTimersByTime(181); });
+    expect(blocks()).toHaveLength(4);
+    await fire(key(), pointer('pointerup', 200, 700));
+    await click(key());
+    await act(async () => { vi.advanceTimersByTime(500); });
+    expect(blocks()).toHaveLength(4);
+    expect(save).not.toHaveBeenCalled();
   });
-  it('every step joins the ribbon in order; Replay clears it for the new run', async () => {
+  it('runs only on Play and clears the plan on Replay', async () => {
     await mount('ck-l1');
-    // Stage 1 is one row: six Rights reach the flag.
-    for (let i = 0; i < 6; i++) await tapKey(key('right'));
-    expect(ribbon().length).toBe(6);
-    expect(host.querySelector('.stage-ribbon-count')!.textContent).toBe('6 steps');
+    for (let i = 0; i < 6; i++) await tapKey(key());
+    expect(blocks()).toHaveLength(6);
     expect(host.querySelector('.ck-after')).toBeNull();
+    await playQueue(host);
     await act(async () => { vi.advanceTimersByTime(WIN_BEAT_MS); });
     await act(async () => host.querySelector<HTMLButtonElement>('.ck-after-actions button:last-child')!.click());
-    expect(ribbon()).toEqual([]);
+    expect(blocks()).toEqual([]);
   });
 });

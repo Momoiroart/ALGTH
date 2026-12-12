@@ -1,0 +1,134 @@
+html:has(.slim-lesson-bar) { scrollbar-gutter: auto; }
+
+/* A single row in TopbarSlot, also usable without the platform frame. */
+.slim-lesson-bar {
+  position: relative;
+  --rail-face: color-mix(in srgb, var(--ink), var(--surface) 12%);
+  --rail-edge: color-mix(in srgb, var(--map-lamp) 46%, var(--ink));
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr) minmax(0, 1.4fr) auto auto;
+  grid-template-areas: "back title steps save tools";
+  align-items: center;
+  gap: clamp(6px, 1vw, 16px);
+  width: 100%;
+  min-width: 0;
+  height: var(--lesson-bar-height, 56px);
+  box-sizing: border-box;
+  padding-inline: max(4px, env(safe-area-inset-left)) max(4px, env(safe-area-inset-right));
+  font: 700 var(--type-small)/1.5 var(--font-body);
+  color: var(--surface);
+  background: var(--ink) linear-gradient(var(--rail-face), var(--ink) 75%);
+  box-shadow: inset 0 -2px var(--rail-edge), inset 0 -3px var(--map-lamp);
+}
+.slim-lesson-bar h1 {
+  grid-area: title;
+  margin: 0;
+  font: 800 var(--type-h3)/1.55 var(--font-body);
+  color: inherit;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.slim-back { grid-area: back; }
+.slim-waypoints { grid-area: steps; display: flex; min-width: 0; align-items: center; justify-content: center; }
+.slim-waypoints .lesson-steps { flex: 0 1 auto; min-width: 0; }
+.slim-waypoints [data-lesson-current][data-lesson-total] { display: none; }
+.slim-count, .slim-dots, .slim-save, .slim-tools { display: flex; align-items: center; gap: 6px; }
+.slim-count { color: var(--map-lamp); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.slim-dots { gap: clamp(3px, .5vw, 9px); margin-inline-end: 6px; }
+.slim-dots i {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--ink-muted);
+  box-shadow: inset 0 0 0 1px var(--surface), inset 0 3px 2px var(--ink);
+}
+.slim-dots i[data-now] {
+  background: var(--map-lamp);
+  border-radius: 0;
+  transform: rotate(45deg);
+  box-shadow: 1px 1px 0 var(--rail-edge);
+}
+.slim-save { grid-area: save; }
+.slim-save[data-state=error], .slim-save[data-state=saving] { color: var(--map-lamp); }
+.slim-tools { grid-area: tools; gap: 4px; }
+.slim-lesson-bar :is(.slim-back, .slim-tools > button, .slim-language) {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: none;
+  box-sizing: border-box;
+  border: 0;
+  padding: 0;
+  width: 48px;
+  min-width: 48px;
+  height: 48px;
+  min-height: 48px;
+  border-radius: var(--radius-control);
+  color: var(--map-lamp);
+  font: 800 var(--type-body)/1.5 var(--font-body);
+  background: var(--ink) linear-gradient(var(--rail-face), var(--ink));
+  box-shadow: inset 0 1px var(--map-lamp), inset 0 0 0 1px var(--rail-edge), inset 0 -3px var(--ink);
+  cursor: pointer;
+}
+.slim-lesson-bar .slim-tools .lesson-sound-toggle { font-size: 0; gap: 0; grid-template-rows: 1fr; }
+.slim-tools .lesson-sound-toggle svg { grid-area: 1 / 1; }
+.slim-tools .lesson-sound-bars, .slim-language label > span { display: none; }
+.slim-lesson-bar .slim-tools .kit-save-again-label { display: none; }
+.slim-lesson-bar .slim-tools button:has(.kit-save-again-label) { background: var(--map-lamp); color: var(--ink); }
+.slim-tools .lesson-sound-toggle[aria-checked=true] { color: var(--surface); }
+.slim-tools .slim-language :is(label.language-switch, select) {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  padding: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.slim-lesson-bar :is(.slim-back, .slim-tools > button, .slim-language):hover {
+  background: var(--rail-face);
+  color: var(--surface);
+}
+.slim-lesson-bar :is(.slim-back:focus-visible, .slim-tools > button:focus-visible, .slim-language:focus-within) {
+  outline: 3px solid var(--map-lamp);
+  outline-offset: -3px;
+}
+.slim-lesson-bar :is(.slim-back, .slim-tools > button, .slim-language):active { box-shadow: inset 0 3px 4px var(--ink); }
+@media (max-width: 1100px) {
+  .slim-dots:has(i:nth-child(17)) { display: none; }
+}
+@media (max-width: 820px) {
+  .slim-lesson-bar {
+    grid-template-areas: "back title title tools" "back steps save tools";
+    grid-template-columns: 48px minmax(0, 1fr) auto auto;
+    grid-template-rows: 29px 23px;
+    gap: 0 4px;
+    align-content: center;
+  }
+  .slim-lesson-bar h1 { font-size: var(--type-small); }
+  .slim-tools { gap: 2px; }
+  .slim-save span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .slim-waypoints { justify-content: start; }
+  .slim-dots { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-lite]) .slim-lesson-bar :is(.slim-back, .slim-tools > button, .slim-language):active {
+    transform: translateY(2px);
+  }
+}
+
+.slim-lesson-bar h1 > span + span { display: none; }
+.slim-lesson-bar .lesson-steps .hk-list { width: 48px; height: 48px; margin-inline-start: 8px; }
+html[data-lite] .slim-lesson-bar :is(.slim-back, .slim-tools > button, .slim-language):not(:focus-within) {
+  outline: 1px solid var(--rail-edge);
+  outline-offset: -1px;
+}
+@media (max-width: 820px) {
+  .slim-lesson-bar h1 > span:first-child { display: none; }
+  .slim-lesson-bar h1 > span + span { display: inline; }
+}

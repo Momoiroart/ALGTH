@@ -94,7 +94,7 @@
   border-radius: 46%;
   border: 2px solid var(--ink);
   font-size: var(--type-h3);
-  background: radial-gradient(ellipse at 46% 38%, var(--map-key-light), var(--map-lamp) 46%, var(--island-train) 76%);
+  background: var(--map-lamp) radial-gradient(ellipse at 46% 38%, var(--map-key-light), var(--map-lamp) 46%, var(--island-train) 76%);
   box-shadow: inset 3px 0 var(--island-train), inset -3px 0 var(--island-train), var(--e2);
 }
 .hall-lantern span::before, .hall-lantern span::after {
@@ -210,4 +210,56 @@
   color: var(--surface);
   padding: 8px 12px;
   font-size: var(--type-body);
+}
+
+/* The gate and journal use the same double gold edging. */
+.expanded-atlas .hall-gate, .hall-scroll > header {
+  background: var(--ink) linear-gradient(var(--map-lobby-sea-deep), var(--ink) 85%);
+  color: var(--map-lamp);
+  box-shadow: inset 0 0 0 1px var(--map-lamp), inset 0 0 0 4px var(--ink),
+    inset 0 0 0 5px var(--atlas-leaf), 0 3px var(--island-desert-ink), 0 6px 9px var(--atlas-contact);
+}
+.expanded-atlas .hall-gate { border: none; line-height: 1.45; }
+html[data-lite] .expanded-atlas .hall-gate { outline: 1px solid var(--map-lamp); outline-offset: -2px; }
+.expanded-atlas .hall-gate:hover { color: var(--surface); }
+.hall-scroll {
+  background-image: linear-gradient(110deg, var(--map-key-light), var(--paper) 23% 78%, var(--map-key-light));
+  box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--atlas-leaf), var(--e3);
+}
+.hall-scroll > header { flex: none; padding: 12px 16px; }
+.hall-scroll > header h2, .hall-pages > h3 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.hall-scroll h2 svg, .hall-pages h3 svg { flex: none; }
+.hall-pages { scrollbar-gutter: stable; }
+.hall-path {
+  background: var(--surface) linear-gradient(var(--map-key-light), var(--surface) 64px);
+  box-shadow: inset 0 0 0 1px var(--atlas-leaf), 0 2px var(--map-sand), 0 4px 6px var(--atlas-contact);
+}
+.hall-path h3 { color: var(--island-desert-ink); }
+.hall-scroll button, .hall-enter {
+  box-shadow: inset 0 2px var(--surface), inset 0 0 0 1px var(--atlas-leaf),
+    0 2px var(--island-desert-ink), 0 4px 5px var(--atlas-contact);
+}
+.hall-scroll .hall-seal[data-seal=indigo] { background: var(--map-fill-light); }
+.hall-scroll .hall-seal img { filter: drop-shadow(0 2px 1px var(--atlas-contact)); }
+.hall-scroll :is(button, summary, select, .hall-enter, .hall-pages):focus-visible,
+.expanded-atlas .hall-gate:focus-visible {
+  outline: 3px solid var(--lantern-amethyst);
+  outline-offset: 2px;
+}
+.hall-scroll .hall-pages:focus-visible { outline-offset: -5px; }
+.hall-scroll > header button:focus-visible, .expanded-atlas .hall-gate:focus-visible {
+  outline-color: var(--surface);
+  box-shadow: 0 0 0 6px var(--ink);
+}
+.hall-scroll button:active, .hall-enter:active, .expanded-atlas .hall-gate:active {
+  box-shadow: inset 0 3px 5px var(--atlas-contact), inset 0 0 0 2px var(--atlas-leaf);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-lite]) .expanded-atlas:not([data-calm]) :is(.hall-gate, .hall-scroll button, .hall-enter):active {
+    transform: translateY(2px);
+  }
 }

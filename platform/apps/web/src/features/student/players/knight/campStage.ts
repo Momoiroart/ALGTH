@@ -24,7 +24,7 @@ export const CAMP_THEME: StageTheme = {
     rock: 0xb4876a,
     mist: 0xdec8d0,
   },
-  // Kit: Meshy 7.1 + rig. Lantern, flag, tiles, rocks, tent and palms: Tripo H3.5, Art-Director batch 1 (6 Dec 2026,
+  // Kit: Meshy 7.1 + rig. Flag, tiles, rocks, tent and palms: Tripo H3.5, Art-Director batch 1 (6 Dec 2026,
   // evidence/art-director-ck-m1-batch1/manifest.json, blender-asset-qa passed). No footprint model: the step ribbon
   // under the scene shows the walked program instead of the Blender-only ART-017 prop (#6759).
   kit: { group: 'characters', name: 'kit-meshy-web' },
@@ -32,7 +32,8 @@ export const CAMP_THEME: StageTheme = {
   flagCloth: 'FlagCloth',
   tiles: [{ group: 'props', name: 'ck-sand-tile-a', format: 'gltf' }, { group: 'props', name: 'ck-sand-tile-b', format: 'gltf' }],
   rocks: [{ group: 'props', name: 'ck-boulders-a', format: 'gltf' }, { group: 'props', name: 'ck-boulders-b', format: 'gltf' }],
-  lantern: { group: 'props', asset: 'ck-camp-lantern', format: 'gltf', glass: 'LanternGlass', ember: [1, .42, .12], light: 7 },
+  // Shared by both camp variants and the crab cave. Only the glass responds to Light.
+  lantern: { group: 'models', asset: 'ck-lantern-g2', format: 'glb', glass: 'LanternGlass', ember: [1, .42, .12], light: 7 },
   props: [
     // Tripo terrain (local X=depth 11.73 with cliff at −X, Y=height, Z=width 14). Keep scale Y=1 so measured clearing
     // heights stay below y=0; stretch local Z (= world X after −90° turn) so 1440px wide boards never expose slab edges.

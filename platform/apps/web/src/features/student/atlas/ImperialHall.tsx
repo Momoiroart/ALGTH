@@ -24,6 +24,14 @@ type Props = {
   mode: 'wide' | 'phone' | 'compact';
 };
 
+// VectorCraft master, drawn on a 32-unit grid. Reuse the same roof on the door and inside.
+function HallCrest({ size }: { size: number }) {
+  return <svg width={size} height={size} viewBox="0 0 32 32" fill="none" stroke="currentColor"
+    strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M3 9 L16 3 L29 9 Z M6 12 L26 12 M7 12 L7 21 M12 12 L12 21 M20 12 L20 21 M25 12 L25 21 M4 22 L28 22 M2 26 L30 26 M16 25 L16 29"/>
+  </svg>;
+}
+
 function Scroll({ title, lang, close, children }: {
   title: string; lang: Lang; close: () => void; children: ReactNode;
 }) {
@@ -37,7 +45,7 @@ function Scroll({ title, lang, close, children }: {
   return <dialog ref={ref} lang={lang} className="hall-scroll" aria-labelledby={id}
     onCancel={event => { event.preventDefault(); close(); }}>
     <header>
-      <h2 id={id}>{title}</h2>
+      <h2 id={id}><HallCrest size={28}/>{title}</h2>
       <button type="button" aria-label={lang === 'th' ? 'ปิดและกลับแผนที่' : 'Close and return to map'} onClick={close}>
         <X aria-hidden="true"/>
       </button>
@@ -67,7 +75,7 @@ function PathPage({ name, rows, lang, onSeal }: SealAction & { name: string; row
         <span>{unavailable ? (th ? 'โหลดไม่ได้' : 'Unavailable')
           : best ? best.score + '/' + best.total : !paper.marked ? (th ? 'ไม่คิดคะแนน' : 'Unscored')
             : (th ? 'ยังไม่มีผล' : 'No result')}</span>
-        {sealed && <button type="button" className="hall-seal" data-cue="select"
+        {sealed && <button type="button" className="hall-seal" data-seal={paper.marked ? 'vermilion' : 'indigo'} data-cue="select"
           aria-label={[sealName(paper.marked), name, setLabel(paper.set), th ? 'ดูหมุดบนแผนที่' : 'Show pin on map'].join(' · ')}
           onClick={() => onSeal(paper.slug)}>
           <img width="36" height="36" alt=""
@@ -95,7 +103,7 @@ function Journal({ entries, rank, lang, onSeal }: SealAction & {
   const earned = (marked: boolean) => rows?.filter(row => row.sealed && row.paper.marked === marked).length;
   const partial = rows?.some(row => row.unavailable);
   return <>
-    <h3>{th ? 'สมุดบันทึกเซียนของฉัน' : 'My Scholar’s Journal'}</h3>
+    <h3><BookOpen size={22} aria-hidden="true"/>{th ? 'สมุดบันทึกเซียนของฉัน' : 'My Scholar’s Journal'}</h3>
     <RankBadge placement="hub" rank={rank} locale={lang}/>
     <p>{th ? 'จบชุดหลักแต่ละชุดเพื่อจุดโคม 1 ดวง ด่านพิเศษไม่นับเพิ่ม' :
       'Light one lantern for each different official set you finish. Special sets add no lanterns.'}</p>
@@ -169,7 +177,7 @@ export function ImperialHall({ stops, returned, classId, rank, lang, mode, onLoc
     </button>)}
     <button type="button" className="hall-gate" data-cue="select" aria-haspopup="dialog" onClick={() => setOpen('hall')}
       aria-label={hall + (th ? ' · เปิดสมุดบันทึกเซียน' : ' · Open my journal')}>
-      <BookOpen size={wide ? 28 : 19} aria-hidden="true"/>
+      <HallCrest size={wide ? 36 : 20}/>
       {wide ? <span>{hall}<small>{th ? 'เปิดสมุดบันทึกเซียน' : 'Open my journal'}</small></span> : th ? 'หอสอบ' : 'Hall'}
     </button>
     {selected && <section id={cardId} className="exp-card" style={cardStyle} aria-labelledby={cardId + '-name'}>

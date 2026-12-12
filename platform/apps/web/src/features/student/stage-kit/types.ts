@@ -10,6 +10,8 @@ export type StageDirection = 'left' | 'right' | 'up' | 'down';
 export interface StageCellView {
   /** A walkable raised tile stands here (or will, once revealed). */
   tile: boolean;
+  /** Cave trap. An ordinary gap is impassable, a pit returns Kit to the start. */
+  pit?: boolean;
   /** Thick fog covers the cell: the learner cannot see what is there yet. */
   fog?: boolean;
   /** Fog thins over this cell but its prop still shows through (the goal seen from afar). */

@@ -13,7 +13,7 @@ const cases = ids.map((id, i) => ({
 }));
 cases.push(
   { id: ids[0], slug: 'ck-l2', code: '', flat: true },
-  { id: ids[1], slug: 'ck-l3', code: '', flat: true },
+  { id: ids[1], slug: 'ck-l3', code: '', flat: false },
   { id: ids[6], slug: 'ck-l8', code: JSON.stringify({ version: 1, complete: ['ck8-t1', 'ck8-t2', 'ck8-t3'], queue: [] }), flat: true },
 );
 

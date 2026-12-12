@@ -150,3 +150,56 @@
   .hk-room .hk-practice { grid-template-columns: minmax(0,1fr); padding: 12px; }
   .hk-panel-label { flex-wrap: wrap; gap: 8px; }
 }
+
+.hk-lab { --peek: 96px; }
+.hk-watch {
+  display: flex;
+  position: relative;
+  align-items: center;
+  min-height: calc(var(--peek) * .85);
+  padding: 4px 0 8px calc(var(--peek) + 8px);
+  gap: 8px;
+}
+.hk-watch img {
+  position: absolute;
+  /* The gilded rail runs through the paws at 85% of the source height. */
+  bottom: calc(var(--peek) * -.15);
+  z-index: 1;
+  filter: drop-shadow(0 2px 1px #301c1729);
+  left: 0;
+  width: var(--peek);
+  height: auto;
+  pointer-events: none;
+  transform-origin: 50% 85%;
+}
+.hk-lab[data-advice] .hk-watch img { transform-origin: 42% 85%; }
+.hk-lab .hk-panel-label {
+  position: relative;
+  background: var(--hk-desk);
+  color: var(--hk-paper);
+  border-top: 3px solid var(--hk-gold);
+  border-radius: 8px;
+  padding: 6px 14px;
+  box-shadow: inset 0 1px #fff1bf77, 0 2px 3px #582a1526;
+}
+.hk-lab .hk-panel-label code { color: var(--hk-gold); }
+.hk-tip { flex: 1; }
+.hk-lab[data-advice] .hk-tip {
+  border-inline-start: 3px solid var(--hk-brass);
+  padding: 8px 12px;
+  background: var(--hk-warm);
+  color: var(--hk-teal);
+  font-weight: 700;
+}
+@media (max-width: 540px) {
+  .hk-lab { --peek: 70px; }
+  .hk-watch { flex-wrap: wrap; }
+  .hk-tip { flex: 1 1 100%; }
+  .hk-watch button { margin-left: auto; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-lite],[data-reduced],[data-motion=calm]) .hk-watch img { animation: hk-peek 3.6s ease-in-out infinite; }
+  html:not([data-lite],[data-reduced],[data-motion=calm]) .hk-lab[data-advice] img { animation: hk-nod .65s ease-out; }
+}
+@keyframes hk-peek { 50% { transform: rotate(1.2deg); } }
+@keyframes hk-nod { 42% { transform: rotate(4deg) scaleY(.95); } }

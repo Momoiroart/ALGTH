@@ -4,7 +4,9 @@
 // for assistive tech only.
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
-import type { StageHandle, StageMode, StageTheme } from './stageScene';
+import { createPortal } from 'react-dom';
+import type { CameraView, StageHandle, StageMode, StageTheme } from './stageScene';
+import { CameraSwitch } from './CameraSwitch';
 import type { StagePicture } from './types';
 import { environmentFor } from './environments';
 import './stage-kit.css';
@@ -94,7 +96,9 @@ export function hasWebGL2() {
 }
 
 
-export function StageView({ cols, rows, theme, picture, label, fallback, still, ground, boardKey }: {
+export function StageView({ cols, rows, theme, picture, label, fallback, still, ground, boardKey, cameraSlot, locale }: {
+  cameraSlot?: HTMLElement | null;
+  locale?: 'th' | 'en';
   cols: number; rows: number; theme: StageTheme; picture: StagePicture; label: string;
   /** The lesson's flat board: shown until the 3D scene is on screen, and always what assistive tech reads. */
   fallback: ReactNode;
@@ -109,8 +113,14 @@ export function StageView({ cols, rows, theme, picture, label, fallback, still, 
   const canvas = useRef<HTMLCanvasElement>(null);
   const latest = useRef(picture); latest.current = picture;
   const handle = useRef<StageHandle | undefined>(undefined);
+  const [cameraView, setCameraView] = useState<CameraView>('story');
+  const currentView = useRef(cameraView);
   const prefs = useDevicePrefs();
-  const mode = stageModeFor(prefs);
+  // A slow but valid GPU can still draw the pilot on demand. Step down once
+  // without dropping a working 3D world or retrying a lost WebGL context.
+  const [onDemand, setOnDemand] = useState(false);
+  const mode = onDemand ? 'still' : stageModeFor(prefs);
+  const pilot = theme.id === 'ck-cave-dark' || theme.id === 'ck-camp-dusk' || theme.id === 'ck-camp-dusk-pilot';
   // Probe once per mount, not on every tap or animation update.
   const [state, setState] = useState<'loading' | 'live' | 'off'>(() => hasWebGL2() ? 'loading' : 'off');
 
@@ -123,21 +133,35 @@ export function StageView({ cols, rows, theme, picture, label, fallback, still, 
     void import('./stageScene').then(({ startStage }) => {
       if (controller.signal.aborted) return;
       return startStage({ canvas: target, cols, rows, theme, mode, picture: () => latest.current, signal: controller.signal,
-        ready: () => { if (!controller.signal.aborted) setState('live'); }, lost: fail })
+        cameraView: currentView.current,
+        ready: () => { if (!controller.signal.aborted) setState('live'); }, lost: reason => {
+          if (controller.signal.aborted) return;
+          if (pilot && mode === 'full' && (reason === 'slow' || reason === 'probe')) {
+            setOnDemand(true);
+          } else fail();
+        } })
         .then(stage => { if (!controller.signal.aborted) handle.current = stage; });
     }).catch(fail);
     return () => { controller.abort(); handle.current = undefined; };
-  }, [boardKey, cols, rows, theme, mode]);
+  }, [boardKey, cols, rows, theme, mode, pilot]);
 
   // Every new picture wakes the scene: it tweens there (full) or draws it once (still).
   useEffect(() => { handle.current?.wake(); }, [picture]);
 
   // A still replaces the flat board on screen (the board stays in the page, visually hidden, for a screen reader).
-  const layers = resolveLayers(theme.id, state === 'live', mode);
+  const layers = pilot ? undefined : resolveLayers(theme.id, state === 'live', mode);
   const axis = (value: number, count: number) => count <= 1 ? 0 : Math.max(-1, Math.min(1, value * 2 / (count - 1) - 1));
   const plate = !!still && state !== 'live';
   return <div className="stage-kit" data-stage={state} data-stage-mode={mode} data-theme-id={theme.id} data-plate={plate ? '' : undefined}
+    data-camera-view={pilot && state === 'live' ? cameraView : undefined}
     data-ground={state === 'off' && ground && !plate ? '' : undefined}>
+    {pilot && cameraSlot && state === 'live' && createPortal(
+      <CameraSwitch thai={locale === 'th'} view={cameraView} onChange={view => {
+        if (!handle.current) return;
+        currentView.current = view;
+        handle.current.setCameraView(view);
+        setCameraView(view);
+      }}/>, cameraSlot)}
     {layers && <StageLayers key={theme.id} layers={layers} picture={picture} x={axis(picture.at.x, cols)} y={axis(picture.at.y, rows)}/>}
     {/* Changing motion mode replaces the renderer. Give it a fresh context too. */}
     {state !== 'off' && <canvas key={mode} ref={canvas} className="stage-kit-canvas" aria-hidden="true"/>}

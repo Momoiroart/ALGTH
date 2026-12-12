@@ -61,6 +61,8 @@ export interface RenderLoopOptions {
   onTier?: (tier: Tier) => void;
   /** Gap between idle frames (default IDLE_FRAME_MS), paced on display frames. */
   idleFrameMs?: number;
+  /** Only judge sustained foreground drawing. Window throttling must not permanently lower the tier. */
+  focusedFramesOnly?: boolean;
 }
 
 export interface RenderLoop {
@@ -110,6 +112,14 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
   // The last measured frame's stall was left out: a second long frame in a row is a slow device, and counts.
   let stalled = false;
   const rewarm = () => { drawn = []; stalled = false; slowSince = null; measureFrom = performance.now() + SLOW_WARMUP_MS; };
+  // A paused scheduler is not evidence of GPU load. Break the sample window
+  // entirely so the next normal frame cannot inherit a stale slowSince.
+  const breakSample = () => {
+    rewarm();
+    delete canvas.dataset.liveFps;
+    delete canvas.dataset.idleFps;
+    delete canvas.dataset.fps;
+  };
   const tooSlow = (now: number) => {
     if (now < measureFrom) return false;
     const previous = drawn[drawn.length - 1];
@@ -151,7 +161,13 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
       canvas.dataset.tris = String(renderer.info.render.triangles); canvas.dataset.calls = String(renderer.info.render.calls);
       options.onFrame?.(gap / 1000, now);
       if (!ready) { ready = true; rewarm(); options.onReady?.(); }
-      if (probe && gap) {
+      const previous = drawn[drawn.length - 1];
+      const interrupted = options.focusedFramesOnly && (gap > SLOW_LONG_FRAME_MS ||
+        (previous !== undefined && performance.now() - previous > SLOW_LONG_FRAME_MS) ||
+        (typeof document !== 'undefined' && (document.hidden || !document.hasFocus())));
+      if (interrupted) {
+        breakSample();
+      } else if (probe && gap) {
         probe.push(gap); quality.probeFrames = probe.length;
         if (probe.length === 60) {
           const measured = probeTier(probe, coarse, nav.hardwareConcurrency ?? 0, nav.deviceMemory);
@@ -169,7 +185,7 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
       }
       // Still under SLOW_FPS after the warm-up: the page goes Lite (the same still picture), once, without a stutter loop.
       const continuous = busy || !!idleTick;
-      if (continuous && !probe && tooSlow(performance.now())) {
+      if (continuous && !probe && !interrupted && tooSlow(performance.now())) {
         busyLoops.delete(self);
         quality.limit('lite'); quality.slowLite = true; tier = 'lite'; canvas.dataset.tier = 'lite'; canvas.dataset.slow = 'true';
         options.onLost?.('slow');
@@ -206,8 +222,12 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
   const intersect = typeof IntersectionObserver === 'undefined' ? null : new IntersectionObserver(entries => { visible = entries.some(entry => entry.isIntersecting); if (visible) wake(); else busyLoops.delete(self); }, { threshold: 0 });
   intersect?.observe(canvas);
   // A hidden tab draws nothing and is not measured; back on screen, the warm-up starts again (r5b).
-  const onVisibility = () => { rewarm(); if (!hidden()) wake(); };
+  const onVisibility = () => { if (options.focusedFramesOnly) breakSample(); else rewarm(); if (!hidden()) wake(); };
   if (typeof document !== 'undefined') document.addEventListener('visibilitychange', onVisibility);
+  if (options.focusedFramesOnly && typeof window !== 'undefined') {
+    window.addEventListener('blur', breakSample);
+    window.addEventListener('focus', breakSample);
+  }
   const resizer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(size);
   resizer?.observe(canvas);
   // A display-scale change (Ctrl+zoom, another monitor) changes the pixel ratio without a size change.
@@ -240,6 +260,10 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
       if (raf) cancelAnimationFrame(raf); if (timer) clearTimeout(timer);
       intersect?.disconnect(); resizer?.disconnect(); resolution?.removeEventListener('change', onResolution);
       if (typeof document !== 'undefined') document.removeEventListener('visibilitychange', onVisibility);
+      if (options.focusedFramesOnly && typeof window !== 'undefined') {
+        window.removeEventListener('blur', breakSample);
+        window.removeEventListener('focus', breakSample);
+      }
       canvas.removeEventListener('webglcontextlost', onContextLost);
       // Release the WebGL context now (a pinned strip or a sheet mounts and drops renderers often).
       renderer.forceContextLoss(); renderer.dispose();

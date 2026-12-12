@@ -1,7 +1,9 @@
+import { createPortal } from 'react-dom';
 import { useId, useRef, useState, type ReactNode, type Ref } from 'react';
 import { ChevronLeft, ChevronRight, List, LockKeyhole } from 'lucide-react';
 import type { Locale } from '../types.ts';
 import type { PyStep, PyStepsLesson, PyOption } from '../pysteps/types.ts';
+import { useMedia } from '../components/useMedia.ts';
 import { Prose } from '../components/Prose.tsx';
 import { ExamFigure } from './ExamFigure.tsx';
 import { RoomDialog, useTapGuard } from './RoomDialog.tsx';
@@ -16,6 +18,7 @@ import './practice.css';
 
 export interface ExamRoomConfig {
   journey?: Journey;
+  slimSlot?: HTMLElement | null;
   set: number;
   map: ReactNode;
   languagePicker: ReactNode;
@@ -70,7 +73,17 @@ export default function ExamRoom(props: Props) {
     sending.current = true;
     try { await props.onConfirm(); } finally { sending.current = false; }
   };
-  const prompt = step.task?.goal[locale] || step.prompt[locale] || step.prompt.en;
+  const detail = step.prompt[locale] || step.prompt.en;
+  const prompt = step.task?.goal[locale] || detail;
+  const topic = step.task?.chip[locale] || step.task?.chip.en;
+  const origin = step.source?.[locale] || step.source?.en;
+  const position = en ? `Question ${question} of ${total}` : `ข้อ ${question} จาก ${total}`;
+  // The compact host dedicates only 23px to progress. Keep the 48px control on the paper.
+  const compactBar = useMedia('(max-width: 820px)');
+  const listButton = <button type="button" className="hk-list" onClick={() => setList(true)} aria-haspopup="dialog"
+    aria-label={en ? 'All questions' : 'ข้อสอบทุกข้อ'} disabled={busy}>
+    <List aria-hidden="true"/>{!config.slimSlot && <span>{en ? 'All items' : 'ทุกข้อ'}</span>}
+  </button>;
   const pictures = [...(step.media ? [step.media] : []), ...(step.additionalMedia ?? [])];
   const compact = options.every(o => !o.media && !o.code && !o.text?.[locale].includes('\n') && (o.text?.[locale].length ?? 0) <= 14);
   const names = en
@@ -78,34 +91,43 @@ export default function ExamRoom(props: Props) {
     : { unmarked: 'บันทึกแล้ว', right: 'ถูก', wrong: 'ผิด', draft: 'รอยืนยัน', empty: 'ว่าง' };
   return <div className="hk-room" lang={locale} data-testid="exam-room"
     onClickCapture={protect.capture} onKeyDownCapture={protect.key}>
-    <header className="hk-head" data-trial-live={live || undefined}>
+    {config.slimSlot ? createPortal(<>
+      <span data-lesson-current={question} data-lesson-total={total} aria-label={position}>{question}/{total}</span>
+      {!compactBar && listButton}
+    </>, config.slimSlot) : <header className="hk-head" data-trial-live={live || undefined}>
       {config.map}
       <span className="hk-emblem" aria-hidden="true"/>
       <b>HKICO</b>
       <span className="hk-road">{en ? 'The Scholar’s Road' : 'เส้นทางสอบหลวง'}</span>
       <div className="hk-lang">{config.languagePicker}</div>
-      <button type="button" onClick={() => setList(true)} aria-haspopup="dialog"
-        aria-label={en ? 'All questions' : 'ข้อสอบทุกข้อ'} disabled={busy}>
-        <List aria-hidden="true"/><span>{en ? 'All items' : 'ทุกข้อ'}</span>
-      </button>
-    </header>
+      {listButton}
+    </header>}
     <div className="hk-desk">
       <SidePanels trial={trial}/>
       <div className="hk-stack">
+        {/* RankCompanion observes this anchor through the question-to-report transition. */}
+        {config.slimSlot && <div className="hk-head hk-rank-anchor" data-trial-live={live || undefined}/>}
         <article className="hk-sheet" aria-labelledby={group}>
           <div className="hk-folio"><b>{subject[language]}</b>
             <strong>{en ? 'Set' : 'ชุดที่'} {config.set}</strong>
-            <span>{en ? `Question ${question} of ${total}` : `ข้อ ${question} จาก ${total}`}</span>
+            {!config.slimSlot && <span>{position}</span>}
+            {topic && <div className="hk-topic">{topic}</div>}
+            {config.slimSlot && compactBar && listButton}
           </div>
           {paused && <p role="note">{config.pausedNote}</p>}
+          {origin && <div className="hk-provenance">
+            <strong>{en ? 'Source' : 'ที่มา'}</strong> {origin}
+          </div>}
           <h1 ref={props.headingRef} id={group} tabIndex={-1}>
-            <span>{question}.</span><span><Prose text={prompt}/></span>
+            <span className={topic ? 'hk-sr' : undefined}>{question}. </span><span><Prose text={prompt}/></span>
           </h1>
+          {detail && detail.trim() !== prompt.trim() && detail.trim() !== topic?.trim() &&
+            <p className="hk-context"><Prose text={detail}/></p>}
           {pictures.map((media, i) => <ExamFigure key={media.src + i} media={media} locale={locale} onDismiss={protect.arm}/>)}
-          {step.task && step.task.steps.length > 0 && <details className="hk-instructions">
-            <summary>{en ? 'Instructions' : 'วิธีทำ'}</summary>
-            <ol>{step.task.steps.map((s,i) => <li key={i}><Prose text={s[locale]}/></li>)}</ol>
-          </details>}
+          {step.task && step.task.steps.length > 0 && <section className="hk-instructions">
+            <h2>{en ? 'Instructions' : 'วิธีทำ'}</h2>
+            <ol>{step.task.steps.map((s,i) => <li key={i}><Prose text={s[locale] || s.en}/></li>)}</ol>
+          </section>}
           <fieldset disabled={busy || frozen || closed}>
             <legend>{en ? 'Choose one answer' : 'เลือกคำตอบเดียว'}
               {unmarked && !paused && <span> · {en ? 'Not scored' : 'ไม่คิดคะแนน'}</span>}

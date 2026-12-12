@@ -68,7 +68,7 @@ beforeEach(() => {
   vi.useFakeTimers(); vi.clearAllMocks();
   Object.assign(mocks, { webglFails: false, pageTier: null, loopTier: 'medium', options: null });
   mocks.journey = Promise.resolve(assets(['dock', 'beacon', 'boat', 'garden', 'train']));
-  mocks.desert = Promise.resolve(assets(['headland', 'oasis']));
+  mocks.desert = Promise.resolve(assets(['headland', 'oasis', 'hkico-hall']));
   vi.stubGlobal('getComputedStyle', () => ({ getPropertyValue: (token: string) => tokens.get(token) ?? '' }));
   host = document.createElement('div'); document.body.appendChild(host);
 });
@@ -412,12 +412,13 @@ describe('mountHarbor Lobby (Owner #10624)', () => {
 
   it('draws Coding Knight, Mars and HKICO papers without downloading anything new for Mars', async () => {
     const { scene, drawn } = await lobby();
-    expect(mocks.desertLoad.mock.calls[0]![0]).toEqual(['headland', 'oasis']);
+    expect(mocks.desertLoad.mock.calls[0]![0]).toEqual(['headland', 'hkico-hall']);
     const [map] = drawn();
     expect(map.getObjectByName('harbor-island-knight')).toBeTruthy();
     expect(map.getObjectByName('mars-island')).toBeTruthy();
     expect(map.getObjectByName('mars-dish')).toBeTruthy();
-    expect(map.getObjectByName('harbor-island-oasis')).toBeTruthy();
+    expect(map.getObjectByName('harbor-island-hkico-hall')).toBeTruthy();
+    expect(map.getObjectByName('harbor-island-oasis')).toBeUndefined();
     scene.dispose();
   });
 
@@ -466,7 +467,7 @@ describe('mountHarbor Lobby (Owner #10624)', () => {
   });
 
   it.each(['c-ck', 'c-mars', 'c-pap'])('the close view of %s is much tighter than the whole sea', async id => {
-    const places = assets(['headland', 'oasis']);
+    const places = assets(['headland', 'hkico-hall']);
     for (const [name, x, z] of [['CK_PathLanternA', -0.1, 0.2], ['CK_TowerLandmark', 0.2, -0.3]] as const) {
       const marker = new THREE.Object3D(); marker.name = name; marker.position.set(x, 0.5, z); places.headland!.scene.add(marker);
     }
@@ -495,15 +496,15 @@ describe('mountHarbor Lobby (Owner #10624)', () => {
     // The island model itself (not its close-up life layer).
     const model = (name: string) => map.getObjectByName(name)!.children.find(child => !child.name.startsWith('island-detail'))!;
     const materials = (name: string) => { const list: THREE.Material[] = []; model(name).traverse(node => { if (node instanceof THREE.Mesh) list.push(...([] as THREE.Material[]).concat(node.material)); }); return list; };
-    const faded = materials('harbor-island-oasis');
+    const faded = materials('harbor-island-hkico-hall');
     expect(faded.length).toBeGreaterThan(0);
     // QA c93f413 item 1: a transparent fade made the island vanish into the sea.
     expect(faded.every(material => !material.transparent && material.opacity === 1)).toBe(true);
-    let marked = 0; model('harbor-island-oasis').traverse(node => { if (node instanceof THREE.Mesh && node.userData.lockedFade) marked++; });
+    let marked = 0; model('harbor-island-hkico-hall').traverse(node => { if (node instanceof THREE.Mesh && node.userData.lockedFade) marked++; });
     expect(marked).toBeGreaterThan(0);
     // The island vanished because a single material became an array (drawn only through geometry groups, which these
     // models lack): a mesh with one material keeps one.
-    model('harbor-island-oasis').traverse(node => {
+    model('harbor-island-hkico-hall').traverse(node => {
       if (node instanceof THREE.Mesh && node.geometry.groups.length === 0) expect(Array.isArray(node.material)).toBe(false);
     });
     // An open island keeps its own look (Owner-approved).

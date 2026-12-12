@@ -4,9 +4,9 @@
 
 /** The desert map's models (assets/desert-map-r1, Blender-built, project-owned). */
 export const DESERT_MODELS = ['camp', 'tent', 'oasis', 'workshop', 'yard', 'rider', 'knight'] as const;
-export type DesertModel = typeof DESERT_MODELS[number];
-export type DesertPlace = Exclude<DesertModel, 'rider' | 'knight'>;
-export const isDesertModel = (name: string): name is DesertModel => (DESERT_MODELS as readonly string[]).includes(name);
+export type DesertModel = typeof DESERT_MODELS[number] | 'hkico-hall';
+export type DesertPlace = Exclude<DesertModel, 'rider' | 'knight' | 'hkico-hall'>;
+export const isDesertModel = (name: string): name is DesertModel => name === 'hkico-hall' || (DESERT_MODELS as readonly string[]).includes(name);
 /** bca20099: the colour wash a stop puts on its islands. Only the shared generic islands (beacon, meadow, dock...) take it,
  *  so courses tell apart; an authored model (these desert-map models, incl. Knight's own knight.glb) keeps its Blender
  *  colours. Knight's look still carries #9366ea for its flag and the generic beacon/meadow fallback. */

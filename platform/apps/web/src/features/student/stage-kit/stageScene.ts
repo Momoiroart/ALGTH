@@ -16,6 +16,7 @@ import { dragonScene } from './dragonScene';
 import { TOWER_BASE } from './dragonMotion';
 import { livingScene } from './livingScene';
 import { environmentFor } from './environments';
+import { createWorld, worldAssets, type CameraView } from './world3d';
 import { castleScene } from './castleScene';
 import { snowPass, frozenWalls } from './frostScene';
 import { stoneGuardians } from './stoneGuardians';
@@ -23,6 +24,7 @@ import { BLOCK_HEIGHT, BLOCK_SIZE, BRACE_OFFSET, PUSH_MS, pushFrame, pushRig } f
 import { groundTileAt, groundTiles, type GroundTile } from './groundTiles';
 import type { StageAsset, StageBedKind, StageBedState, StageLanternStyle, StageLook, StagePicture, StagePoint } from './types';
 
+export type { CameraView } from './world3d';
 export type StageMode = 'full' | 'still';
 export interface StageTheme {
   id: string;
@@ -56,9 +58,13 @@ export interface StageTheme {
   /** The theme's own set dressing, loaded with the stage and placed around the board. */
   props: readonly (StageAsset & { place: (board: { cols: number; rows: number }) => { x: number; y: number; z: number; size?: number; scale?: number | readonly [number, number, number]; turn?: number }; raw?: boolean })[];
 }
-export interface StageHandle { wake(): void }
+export interface StageHandle {
+  wake(): void;
+  setCameraView(view: CameraView): void;
+}
 export interface StartStageOptions {
   canvas: HTMLCanvasElement;
+  cameraView?: CameraView;
   cols: number;
   rows: number;
   theme: StageTheme;
@@ -206,10 +212,11 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     return model;
   };
   try {
+    const landscape = worldAssets(theme.id);
     const [kitAsset, flagAsset, stepAsset, lanternAsset, tileAssets, rockAssets, propAssets, crabAsset, bedAsset, groundAssets, grownPalm] = await Promise.all([
       load(theme.kit), load(theme.flag), theme.step ? load(theme.step) : Promise.resolve(undefined),
       theme.lantern ? load({ group: theme.lantern.group, name: theme.lantern.asset, format: theme.lantern.format }) : Promise.resolve(undefined),
-      Promise.all((theme.tiles ?? []).map(load)), Promise.all((theme.rocks ?? []).map(load)), Promise.all(theme.props.map(load)),
+      Promise.all((theme.tiles ?? []).map(load)), Promise.all((theme.rocks ?? []).map(load)), Promise.all((landscape ?? theme.props).map(load)),
       theme.crab ? load(theme.crab) : undefined,
       theme.beds ? load(theme.beds) : Promise.resolve(undefined),
       Promise.all(groundTiles.map(kind => theme.groundTiles ? load(theme.groundTiles[kind]) : undefined)),
@@ -232,7 +239,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     if (signal.aborted) return;
     const look = theme.look;
 
-    const world = environmentFor(theme.id);
+    const world = landscape ? undefined : environmentFor(theme.id);
     const surface = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor(), powerPreference: 'low-power', alpha: !!world });
     renderer = surface;
     // A Color on scene.background would force an opaque clear, even on an alpha canvas.
@@ -261,6 +268,10 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     // Resting base of the authored Oasis meshes, the bridge, the tower or a standard ledge.
     const floorY = theme.groundTiles ? -.438 : theme.block ? -BLOCK_HEIGHT : theme.tower ? TOWER_BASE : -.52;
     if (frostAssets) snowPass(scene, cols, rows, frostAssets[0], frostAssets[1], fit, floorY);
+    const basin = landscape && createWorld({
+      scene, sun, cols, rows, full, kit: look.kitSize ?? 1.32, cameraView: options.cameraView ?? 'story',
+      cave: theme.id === 'ck-cave-dark', models: propAssets, fit,
+    });
     if (world) {
       const catcher = new THREE.Mesh(
         new THREE.PlaneGeometry(48, 48).rotateX(-Math.PI / 2),
@@ -271,7 +282,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       catcher.receiveShadow = true;
       catcher.renderOrder = -1; // Below translucent lantern light and fog.
       scene.add(catcher);
-    } else if (theme.props.some(prop => prop.raw)) {
+    } else if (!basin && theme.props.some(prop => prop.raw)) {
       // Matte ground apron below the raw terrain slab so wide viewports never expose an unlit void beyond the mesh edge.
       const apron = new THREE.Mesh(
         new THREE.PlaneGeometry(48, 48).rotateX(-Math.PI / 2),
@@ -281,7 +292,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       apron.receiveShadow = true;
       scene.add(apron);
     }
-    theme.props.forEach((prop, i) => {
+    if (!basin) theme.props.forEach((prop, i) => {
       const asset = propAssets[i]!;
       const where = prop.place({ cols, rows });
       const s = where.scale;
@@ -324,6 +335,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     type Tile = { point: StagePoint; group: THREE.Group; rise: number; riseAt: number; sunk: boolean; top?: THREE.Mesh; sand?: THREE.Material; grass: boolean; index: number; groundKind?: GroundTile; groundSig?: string };
     const tiles = new Map<string, Tile>();
     const first = picture();
+    basin?.markPits(first);
     // Authored tiles (Tripo, Art-Director batch 1): the top sits at y 0.2 in the model, so it is lowered to y 0 here,
     // with a dark plinth under it so the board reads as one raised path. A revealed tile gets a warm ember tint.
     tileAssets.forEach(asset => asset.scene.traverse(node => { if (node instanceof THREE.Mesh) { node.castShadow = node.receiveShadow = true; } }));
@@ -354,7 +366,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       } else if (!theme.groundTiles) {
         sandPaint = cell.sunk ? revealPaint : tops[(x + y * 2) % tops.length]!;
         const top = new THREE.Mesh(topGeometry, cell.ground === 'grass' && grassPaint ? grassPaint : sandPaint); top.position.y = cell.guardian ? -.15 : -.1;
-        top.castShadow = !!world; top.receiveShadow = true;
+        top.castShadow = !!world || !!basin; top.receiveShadow = true;
         group.add(top);
         blockTop = top;
       }
@@ -503,14 +515,14 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     if (flagCell) {
       // The rotated pole's base reaches .059 past its pivot. Keep the full foot inside the .485 tile edge.
       flag.position.copy(at(flagCell)).add(theme.tower ? new THREE.Vector3(.4, 0, -.18) : new THREE.Vector3(.06, 0, -.08));
-      if (theme.tower) flag.rotation.y = -Math.PI / 2;
+      if (theme.tower || basin) flag.rotation.y = -Math.PI / 2;
       scene.add(flag);
     }
     const cloth = theme.flagCloth ? flagModel.object.getObjectByName(theme.flagCloth) : undefined;
     const clothTurn = cloth?.rotation.y ?? 0;
     const steps = new Map<string, THREE.Object3D>();
     const stepModel = stepAsset?.scene;
-    stepModel?.traverse(node => { if (node instanceof THREE.Mesh) { node.receiveShadow = true; node.castShadow = !!world; } });
+    stepModel?.traverse(node => { if (node instanceof THREE.Mesh) { node.receiveShadow = true; node.castShadow = !!world || !!basin; } });
 
     // One mesh per bridge, kept through reset. Its upper face becomes the walking surface.
     const bridges: { point: StagePoint; block: THREE.Group }[] = [];
@@ -573,6 +585,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     let lastSize = { width: canvas.clientWidth || 1, height: canvas.clientHeight || 1 };
     const resize = (width: number, height: number) => {
       lastSize = { width, height };
+      if (basin) return basin.resize(width, height);
       const aspect = Math.max(.3, width / Math.max(1, height));
       const narrow = aspect < 1.45;
       // The #7016 angle: high and oblique, so tile sides and props read as a diorama, not a map.
@@ -820,6 +833,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
         } else pivot.position.y = pressing ? brace.apply(reach) : 0;
       }
       if (pose === 'cheer' || pose === 'torch') busy = busy || !snap && elapsed - Math.max(bumpAt, 0) < 1.4;
+      basin?.update(actor, elapsed);
       life?.update(now, elapsed, canvas.dataset.tier === 'low');
       if (motes) {
         for (let i = 0; i < motes.count; i++) {
@@ -848,7 +862,8 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     let animating = false;
     const loop = createRenderLoop({
       canvas, renderer: surface, deferProbe: true, quality, onReady: options.ready, onLost: options.lost,
-      resize, draw: () => surface.render(scene, camera),
+      focusedFramesOnly: !!basin && full,
+      resize, draw: () => surface.render(scene, basin?.camera ?? camera),
     });
     stopLoop = loop.dispose;
     resize(lastSize.width, lastSize.height);
@@ -858,6 +873,11 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     } else loop.wake();
     if (!hasFog && !lanterns.size) canvas.dataset.fog = '0';
     return {
+      setCameraView(view) {
+        if (signal.aborted || !basin) return;
+        basin.setCameraView(view);
+        loop.wake();
+      },
       wake() {
         if (signal.aborted) return;
         if (!full) { update(0, true); loop.wake(); return; }

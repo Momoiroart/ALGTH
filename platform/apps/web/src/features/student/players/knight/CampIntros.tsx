@@ -36,19 +36,19 @@ const COPY = {
   },
   drag: {
     title: { en: 'New: build a program', th: 'ใหม่: สร้างโปรแกรม' },
-    say: { en: 'Drag an arrow into the strip under the scene. Kit walks that step. (Tapping works too.)', th: 'ลากลูกศรไปวางในแถบใต้ฉาก แล้วคิทจะเดินตามนั้น (แตะก็ได้นะ)' },
+    say: { en: 'Drag or tap an arrow. Hold to add more, then press Play.', th: 'ลากหรือแตะลูกศร กดค้างเพื่อเพิ่มหลายก้าว แล้วกดเล่น' },
   },
   lantern: {
     title: { en: 'New: the lantern', th: 'ใหม่: ตะเกียง' },
     shots: [
       { art: campOneLit, caption: { en: 'A lantern lights a hidden path through the fog.', th: 'ตะเกียงส่องให้เห็นทางที่ซ่อนอยู่ในหมอก' } },
     ],
-    say: { en: 'Stand on the lantern. Drag Light to the strip, tap it or press Space.', th: 'ยืนบนตะเกียง ลากปุ่มจุดไฟลงแถบ แตะปุ่มหรือกด Space ก็ได้' },
+    say: { en: 'Queue the lightning bolt after you reach the lantern. Press Play.', th: 'วางสายฟ้าต่อจากก้าวที่ถึงตะเกียง แล้วกดเล่น' },
   },
   left: {
     title: { en: 'Turn back', th: 'กลับทิศกันเถอะ' },
     shots: [{ art: flag, fit: 'contain', caption: { en: 'The flag is behind Kit this time.', th: 'คราวนี้ธงอยู่ข้างหลังคิท' } }],
-    say: { en: 'Drag Left to the strip or tap it. Watch Kit turn.', th: 'ลากลูกศรซ้ายลงแถบหรือแตะ แล้วดูคิทหันกลับ' },
+    say: { en: 'Add Left to the queue. Press Play to see Kit turn.', th: 'ใส่ลูกศรซ้ายในคิว กดเล่นแล้วดูคิทหันกลับ' },
   },
   up: {
     title: { en: 'Climb the trail', th: 'ขึ้นทางลาด' },
@@ -73,11 +73,11 @@ export function CampIntros({ locale, stageIndex, lit, hasLantern, dragged, moved
   return <>
     <FeatureIntro featureId={OPENING_FEATURE} locale={locale} title={COPY.opening.title} cutscene={COPY.opening.shots.slice(0, 1)} hold={stageIndex !== 0} onFinish={opening.markSeen}/>
     <FeatureIntro featureId={DRAG_FEATURE} locale={locale} title={COPY.drag.title} cutscene={COPY.opening.shots.slice(1)} hold={openingPending} onFinish={() => { drag.markSeen(); onDragSeen(); }}
-      tutorial={{ target: '.stage-ribbon', say: COPY.drag.say, done: dragged, side: 'above' }}/>
+      tutorial={{ target: '.ck-track', say: COPY.drag.say, done: dragged, side: 'above' }}/>
     {direction && drag.seen && <FeatureIntro key={direction} featureId={`ck.move-${direction}`} locale={locale}
       title={COPY[direction].title} cutscene={COPY[direction].shots}
-      tutorial={{ target: `.ck .kit-move-key[data-key="${direction}"]`, say: COPY[direction].say, done: moved === direction }}/>}
+      tutorial={{ target: `.ck-source .ck-gem[data-key="${direction}"]`, say: COPY[direction].say, done: moved === direction }}/>}
     <FeatureIntro featureId={LANTERN_FEATURE} locale={locale} title={COPY.lantern.title} cutscene={COPY.lantern.shots} hold={!hasLantern || !drag.seen}
-      tutorial={{ target: '.kit-move-key[data-key=light]', say: COPY.lantern.say, done: lit }}/>
+      tutorial={{ target: '.ck-source [data-key=light]', say: COPY.lantern.say, done: lit }}/>
   </>;
 }

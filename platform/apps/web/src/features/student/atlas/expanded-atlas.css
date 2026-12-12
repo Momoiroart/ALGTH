@@ -162,3 +162,73 @@
   }
   .expanded-atlas[data-camera=wide] .exp-key .hk-rank { padding-top: 0; }
 }
+
+/* Do not reserve a desktop scrollbar on the full-viewport mobile map. */
+html:has(.expanded-atlas[data-world=hkico]) { scrollbar-gutter: auto; }
+@media (max-width: 1050px) {
+  /* Match the 72px map offset when the closed menu occupies an empty second row. */
+  .app-frame:has(.expanded-atlas[data-world=hkico]) > .harbor-masthead:has(.harbor-nav-toggle[aria-expanded=false]) {
+    row-gap: 8px;
+  }
+}
+@media (max-width: 410px) {
+  .app-frame:has(.expanded-atlas[data-world=hkico]) .harbor-nav-toggle { padding-inline: 0; }
+  .app-frame:has(.expanded-atlas[data-world=hkico]) .harbor-nav-toggle > span { display: none; }
+}
+
+/* Lacquer and paper are painted inside the original camera rectangles. */
+.expanded-atlas[data-world=hkico] {
+  --atlas-contact: color-mix(in srgb, var(--ink) 32%, transparent);
+  --atlas-leaf: color-mix(in srgb, var(--map-sand) 65%, var(--island-train-ink));
+}
+.expanded-atlas[data-world=hkico] .exp-tag {
+  background-image: linear-gradient(var(--surface), var(--paper) 65%, var(--map-key-light));
+  box-shadow: inset 0 2px var(--surface), 0 2px var(--island-desert-ink), 0 5px 6px var(--atlas-contact);
+}
+.expanded-atlas[data-world=hkico] .exp-pin[aria-pressed=true] .exp-tag {
+  background-image: linear-gradient(var(--map-lobby-sea-deep), var(--ink));
+  border-color: var(--map-lamp);
+  box-shadow: inset 0 1px var(--atlas-leaf), 0 0 0 1px var(--ink), 0 3px var(--ink), 0 6px 7px var(--atlas-contact);
+}
+.exp-choice {
+  position: absolute;
+  left: calc(50% - 4px);
+  top: -4px;
+  width: 7px;
+  height: 7px;
+  background: var(--map-lamp);
+  transform: rotate(45deg);
+  outline: 1px solid var(--ink);
+}
+.expanded-atlas[data-world=hkico] .exp-card {
+  background-image: linear-gradient(155deg, var(--surface), var(--paper) 64%, var(--map-key-light));
+  box-shadow: inset 0 0 0 1px var(--island-desert-ink), inset 0 0 0 4px var(--map-key-light),
+    inset 0 0 0 5px var(--atlas-leaf), 0 3px var(--island-desert-ink), 0 7px 14px var(--atlas-contact);
+}
+.expanded-atlas[data-world=hkico] .exp-card::before {
+  inset-inline: 31%;
+  background: var(--ink) linear-gradient(var(--map-lamp) 1px, var(--ink) 1px 5px, var(--atlas-leaf) 5px);
+}
+.expanded-atlas[data-camera=phone][data-world=hkico] .exp-card :is(.exp-status, h2, .exp-goal) {
+  margin-block: 0;
+  line-height: 1.5;
+}
+.expanded-atlas[data-camera=phone][data-world=hkico] .exp-card h2 { font-size: var(--type-h3); }
+.expanded-atlas[data-world=hkico] .exp-card .atlas-start {
+  background: var(--lantern-amethyst) linear-gradient(color-mix(in srgb, var(--lantern-amethyst) 93%, var(--surface)), var(--lantern-amethyst));
+  color: var(--surface);
+  box-shadow: inset 0 2px color-mix(in srgb, var(--surface) 44%, transparent), 0 3px var(--ink), 0 5px 6px var(--atlas-contact);
+}
+.expanded-atlas[data-world=hkico] .exp-pin:focus-visible .exp-tag,
+.expanded-atlas[data-world=hkico] .atlas-start:focus-visible {
+  outline: 3px solid var(--ink);
+  outline-offset: 2px;
+}
+.expanded-atlas[data-world=hkico] :is(.exp-pin:active .exp-tag, .atlas-start:active) {
+  box-shadow: inset 0 3px 5px var(--atlas-contact);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-lite]) .expanded-atlas[data-world=hkico]:not([data-calm]) :is(.exp-pin:active .exp-tag, .atlas-start:active) {
+    translate: 0 2px;
+  }
+}

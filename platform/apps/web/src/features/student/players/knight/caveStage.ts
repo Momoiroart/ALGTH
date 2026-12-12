@@ -4,6 +4,7 @@
 // The rules (rules.ts), stars, saves and XP are unchanged; this module only reads the shown state.
 //
 // Crab A (CP-CK2a-V2-G2-FINAL), two-clip game rig.
+import { caveTasks } from './tasks-cave';
 import type { SpriteClip } from '@algorithmics/ui';
 import type { StageCellView, StageDirection, StagePicture } from '../../stage-kit/types';
 import type { StageTheme } from '../../stage-kit/stageScene';
@@ -40,8 +41,7 @@ export const CAVE_THEME: StageTheme = {
   props: [],
 };
 
-/** Stage 8 is the 3D checkpoint (lantern + torch + flag). */
-export const CAVE_STAGE_TASKS: ReadonlySet<string> = new Set(['ck3-t8']);
+export const CAVE_STAGE_TASKS: ReadonlySet<string> = new Set(caveTasks.map(task => task.id));
 
 /** The cell a lantern path ends at stays under fog, like the Camp: the flag hazes until a path to it is open. */
 function flagHidden(board: Board, shown: State) {
@@ -56,6 +56,7 @@ export function caveCells(board: Board, shown: State): StageCellView[][] {
   return Array.from({ length: board.height }, (_, y) => Array.from({ length: board.width }, (_, x): StageCellView => {
     const p = { x, y }, kind = board.tile(p), id = `${x},${y}`;
     if (kind === 'gap') return { tile: false };
+    if (kind === 'pit') return { tile: false, pit: true };
     if (kind === 'hidden') {
       const open = board.open(p, shown.lit);
       return { tile: true, sunk: !open, fog: !open };

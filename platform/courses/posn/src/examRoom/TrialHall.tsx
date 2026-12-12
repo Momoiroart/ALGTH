@@ -3,7 +3,7 @@ import { Check, BookmarkCheck, CircleDashed, BookOpen, ScrollText, LockKeyhole, 
 import type { Locale } from '../types.ts';
 import type { ExamRoomConfig } from './ExamRoom.tsx';
 import { SidePanels } from './SidePanels.tsx';
-import { Coach, Companion, Lanterns, subjects, type Journey, type Mark, type Subject } from './Journey.tsx';
+import { Coach, Companion, GuideArt, Lanterns, subjects, type Journey, type Mark, type Subject } from './Journey.tsx';
 import { journeyCopy } from './journeyCopy.ts';
 import { useTapGuard } from './RoomDialog.tsx';
 import './room.css';
@@ -26,10 +26,10 @@ export default function TrialHall(props: Hall & ({ enter: () => void } | { repor
   const title = subjects[language] + ' · ' + t.set + ' ' + config.set;
   const guard = useTapGuard();
   return <div className="hk-room hk-hall" lang={locale} onClickCapture={guard.capture} onKeyDownCapture={guard.key}>
-    <header className="hk-hall-bar">
+    {!config.slimSlot && <header className="hk-hall-bar">
       {config.map}<b>HKICO</b>
       <span className="hk-road">{t.road}</span><div className="hk-lang">{config.languagePicker}</div>
-    </header>
+    </header>}
     <div className="hk-desk">
       <SidePanels/>
       {'enter' in props
@@ -72,6 +72,7 @@ function Arrival({ journey, locale, language, questions, title, paused, enter }:
         <path d="M0 102q60-82 117 5c-63-60-72 63 26 20 50-22 67-4 86 17q-39-26-82 1-90 39-147-5Z" fill="var(--hk-paper)"/>
       </svg>)}
     </div>
+    {gate && <div className="hk-sage"><GuideArt pose="sage-guide-lg"/></div>}
     <section key={'page-' + scene} className="hk-scroll hk-gate" data-scene={scene}>
       <h1 ref={heading} tabIndex={-1}>{gate ? title : scene === 'course' ? t.welcome : t.sample}</h1>
       {!gate && <strong>{title}</strong>}
@@ -88,7 +89,7 @@ function Arrival({ journey, locale, language, questions, title, paused, enter }:
       </>}
       {scene === 'sample-lock' && <Rehearsal locale={locale} next={advance}/>}
       {gate && <div className="hk-mission">
-        <Companion role="sage"/><div><strong>{t.gate}</strong><p>{t.goal(questions)}</p></div><Companion role="qilin"/>
+        <div className="hk-speech"><strong>{t.gate}</strong><p>{t.goal(questions)}</p></div>
       </div>}
       {gate && <button type="button" className="hk-go" onClick={start}>{t.start}</button>}
     </section>
