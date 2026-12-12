@@ -61,7 +61,7 @@
 .atlas-card {
   position: absolute; inset: auto 2cqw max(12px, 4.7cqh) auto; width: clamp(224px, 22.15cqw, 340px);
   min-height: min(389px, 51cqh); padding: clamp(14px, 1.53cqw, 22px); gap: 12px;
-  background: linear-gradient(var(--lantern-amethyst) 7px, var(--paper) 7px); color: var(--ink);
+  background: var(--paper); border-top: 7px solid var(--lantern-amethyst); color: var(--ink);
   border-radius: var(--radius-card); display: flex; flex-direction: column; justify-content: space-between;
 }
 .atlas-card .atlas-status { color: var(--island-meadow-ink); font-size: var(--type-hud); }
@@ -97,6 +97,7 @@
   width: 100%; border-radius: 0; display: grid; grid-template-columns: auto 1fr; column-gap: 12px;
   padding: 10px 12px 28px; align-items: center; background: linear-gradient(var(--ink) 0 72%, transparent);
 }
+html[data-lite] .lesson-atlas[data-layout=phone] .atlas-key { background: var(--ink); }
 .lesson-atlas[data-layout=phone] .atlas-key > a { grid-row: span 2; padding: 0 12px; color: var(--ink); background: var(--paper); border-radius: var(--radius-control); }
 .lesson-atlas[data-layout=phone] .atlas-key h1 { font-size: 20px; padding: 0; border: 0; }
 .lesson-atlas[data-layout=phone] .atlas-key > p { margin: 0; font-size: var(--type-small); }
