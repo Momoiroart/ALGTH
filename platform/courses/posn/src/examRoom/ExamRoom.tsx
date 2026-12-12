@@ -8,11 +8,14 @@ import { RoomDialog, useTapGuard } from './RoomDialog.tsx';
 import { Practice } from './Practice.tsx';
 import { SidePanels } from './SidePanels.tsx';
 import { useTrialSignal } from './TrialEffects.tsx';
+import { journeyCopy } from './journeyCopy.ts';
+import { Coach, Lanterns, type Journey } from './Journey.tsx';
 import './room.css';
 import './art.css';
 import './practice.css';
 
 export interface ExamRoomConfig {
+  journey?: Journey;
   set: number;
   map: ReactNode;
   languagePicker: ReactNode;
@@ -25,6 +28,7 @@ type Props = {
   index: number; total: number; picked: ReadonlySet<string>; onPick: (value: Set<string>) => void;
   locked?: { choice: string; correct: boolean | null }; frozen: boolean; unmarked: boolean;
   busy: boolean; problem: string; closed: boolean; paused: boolean; finished: boolean;
+  reviewSaved?: boolean;
   onConfirm: () => Promise<boolean>; onNext: () => void; onShow: (index: number) => void;
   marks: readonly ('right' | 'wrong' | 'unmarked' | 'draft' | undefined)[];
 };
@@ -35,6 +39,7 @@ export default function ExamRoom(props: Props) {
     closed, frozen, unmarked, finished, paused, problem } = props;
   const en = locale === 'en';
   const [list, setList] = useState(false);
+  const [saveGuide, showSaveGuide] = useState(() => paused && config.journey && !config.journey.seen('paused-set'));
   const group = useId();
   const protect = useTapGuard();
   const sending = useRef(false);
@@ -51,15 +56,16 @@ export default function ExamRoom(props: Props) {
     : choice ? (en ? `${choice.toUpperCase()} selected` : `เลือก ${choice.toUpperCase()} แล้ว`)
     : (en ? 'No answer selected' : 'ยังไม่ได้เลือกคำตอบ');
   const advance = frozen || closed;
+  const review = finished || closed || props.reviewSaved;
   const action = busy ? (en ? 'Please wait…' : 'กรุณารอสักครู่…')
     : !advance ? (en ? 'Confirm answer' : 'ยืนยันคำตอบ')
-    : finished || closed ? (en ? 'View summary' : 'ดูสรุป')
+    : review ? (en ? 'View summary' : 'ดูสรุป')
     : !last ? (en ? 'Next question' : 'ข้อถัดไป')
-    : paused ? (en ? 'Review answers' : 'ทบทวนคำตอบ') : (en ? 'Mark my test' : 'ตรวจข้อสอบทั้งชุด');
+    : paused ? journeyCopy[locale].save : (en ? 'Mark my test' : 'ตรวจข้อสอบทั้งชุด');
   const submit = async () => {
     if (sending.current || busy || (!advance && !choice)) return;
     protect.arm();
-    if (finished || closed) { props.onShow(total); return; }
+    if (review) { props.onShow(total); return; }
     if (advance) { props.onNext(); return; }
     sending.current = true;
     try { await props.onConfirm(); } finally { sending.current = false; }
@@ -129,6 +135,11 @@ export default function ExamRoom(props: Props) {
               option={o.id.toUpperCase()} onDismiss={protect.arm}/>)}
           </div>}
           {problem && <p role="alert">{problem}</p>}
+          <Lanterns marks={props.marks} index={index} locale={locale} active={!closed && !finished}/>
+          {saveGuide && !review && (index === 0 || last) &&
+            <Coach locale={locale} onSkip={() => { config.journey?.mark('paused-set'); showSaveGuide(false); }}>
+              {journeyCopy[locale].heldGuide}
+            </Coach>}
           <footer className="hk-actions">
             <div role="status" data-testid="question-status">
               <strong>{status}</strong>
@@ -143,7 +154,7 @@ export default function ExamRoom(props: Props) {
             </button>
           </footer>
         </article>
-        <Practice language={language} locale={locale} question={question} onDismiss={protect.arm}/>
+        <Practice journey={config.journey} language={language} locale={locale} question={question} onDismiss={protect.arm}/>
       </div>
     </div>
     {list && <RoomDialog title={en ? 'All questions' : 'ข้อสอบทุกข้อ'} locale={locale}

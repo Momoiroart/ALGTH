@@ -129,6 +129,7 @@ const BlockView = lazy(() => import('./blocks/BlockView.tsx').then(module => ({ 
 // A Scratch lesson's stage once its run is seen: where the sprite stopped and what its pen drew.
 // Scored tests (Owner 18 Nov): the lesson's own free workspace under the question's picture, to try the topic; it marks and saves nothing.
 const BlockSandbox = lazy(() => import('./blocks/engine.tsx').then(module => ({ default: module.BlockSandbox })));
+const TrialHall = lazy(() => import('./examRoom/TrialHall.tsx'));
 const ExamRoom = lazy(() => import('./examRoom/ExamRoom.tsx'));
 const SpriteStage = lazy(() => import('./blocks/SpriteStage.tsx').then(module => ({ default: module.SpriteStage })));
 const HkicoStage = lazy(() => import('./pysteps/HkicoStage.tsx').then(module => ({ default: module.HkicoStage })));
@@ -294,6 +295,8 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const [hints, setHints] = useState(props.initialHints ?? 0); const [revealed, setRevealed] = useState(!!props.initialAnswerRevealed);
   const [saving, setSaving] = useState(false); const [saveError, setSaveError] = useState(false);
   const [cheer, setCheer] = useState(0);
+  // Presentation only. A new server round gets its own gate. Resumes skip it.
+  const [enteredRound, setEnteredRound] = useState<number>();
   // A scored test: the server's round (its score once marked) and this round's locked choices (lockedRef: after an await).
   const [testState, setTestState] = useState<TestState | undefined>(marking?.state);
   const [locked, setLocked] = useState<Locks>(() => lockedOf(marking?.state)); const lockedRef = useRef(locked);
@@ -1616,6 +1619,30 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
 
 
 
+  // Save-only papers have no finished bit. Only a complete server readback offers the review shortcut.
+  const savedPaper = practiceOnly && testState?.answers.length === lesson.steps.length;
+  if (props.examRoom?.journey && scored && testState && !closed) {
+    const hall = { config: props.examRoom, journey: props.examRoom.journey, language: lesson.language,
+      locale, paused: practiceOnly, questions: lesson.steps.length, headingRef };
+    if (!done && !roundDone && view === 0 && !locked.size && !picked.size && enteredRound !== testState.round) {
+      return <Suspense fallback={<p role="status">{t.loadingTask}</p>}>
+        <TrialHall {...hall} enter={() => setEnteredRound(testState.round)}/>
+      </Suspense>;
+    }
+    if (done) {
+      return <Suspense fallback={<p role="status">{t.loadingTask}</p>}>
+        <TrialHall {...hall} report={{
+          finished: roundDone, score: testState.score, best: testState.best, total: testState.total,
+          savedAll: savedPaper,
+          marks: lesson.steps.map((each, i) => locked.has(i + 1)
+            ? (practiceOnly ? 'unmarked' : lockedMark(i)!)
+            : !roundDone && saved.answers[each.id]?.answer ? 'draft' : 'blank'),
+          review: i => show(i, false), submit: markAll, restart: newRound, busy, problem,
+        }}/>
+      </Suspense>;
+    }
+  }
+
   if (props.examRoom && scored && step?.ask.kind === 'choice' && testState) {
     return <ProseContext.Provider value={prose}>
       <Suspense fallback={<p role="status">{t.loadingTask}</p>}>
@@ -1624,7 +1651,7 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
           total={lesson.steps.length} picked={picked} onPick={pickAnswer}
           locked={lockedNow} frozen={frozen} unmarked={unmarked.has(view + 1)}
           busy={busy} problem={problem} closed={closed} paused={practiceOnly}
-          finished={roundDone} onConfirm={lockStep} onNext={nextStep}
+          finished={roundDone} reviewSaved={savedPaper} onConfirm={lockStep} onNext={nextStep}
           onShow={i => show(i, false)} marks={lesson.steps.map((each, i) => {
             if (locked.has(i + 1)) return practiceOnly ? 'unmarked' : lockedMark(i);
             return !roundDone && saved.answers[each.id]?.answer ? 'draft' : undefined;

@@ -1,0 +1,213 @@
+/* Two additional stops ride the Scratch trail. The official captions keep
+   their full width below the lanterns. The interactive art above is narrower. */
+.expanded-atlas[data-world=hkico][data-camera=compact] {
+  --hall-width: 56px;
+  --scratch-hit: 48px;
+  --scratch-label: 94px;
+  --lantern-y: 17.25%;
+  --lantern-x: 33.75%;
+}
+.expanded-atlas[data-world=hkico][data-camera=phone] {
+  --hall-width: 72px;
+  --scratch-hit: 64px;
+  --scratch-label: 112px;
+  --lantern-y: 18.4%;
+  --lantern-x: 33.72%;
+}
+.expanded-atlas:not([data-camera=wide]) [data-stop^=hkico-scratch] .exp-pin {
+  width: var(--scratch-hit);
+  margin-inline: auto;
+}
+.expanded-atlas:not([data-camera=wide]) [data-stop^=hkico-scratch] .exp-site { max-width: 100%; }
+.expanded-atlas:not([data-camera=wide]) [data-stop^=hkico-scratch] .exp-tag {
+  left: 50%;
+  transform: translateX(-50%);
+  width: var(--scratch-label);
+}
+.expanded-atlas[data-camera=compact] .exp-key[data-ranked] {
+  padding-inline: 64px calc(var(--hall-width) + 16px);
+  --crest: 28px;
+  --rank-gap: 4px;
+  --lamp: 5px;
+}
+.expanded-atlas[data-camera=phone] .exp-key[data-ranked] {
+  padding-inline: 96px calc(var(--hall-width) + 16px);
+  --crest: 32px;
+  --rank-gap: 6px;
+  --lamp: 6px;
+  --title-size: var(--type-body);
+}
+.expanded-atlas[data-camera=compact] .exp-key .hk-lamps { gap: 2px; }
+
+.hall-gate, .hall-lantern, .hall-scroll button, .hall-enter {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  min-height: 48px;
+  min-width: 48px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--map-lamp);
+  color: var(--ink);
+  font: 800 var(--type-small)/1.5 var(--font-body);
+  cursor: pointer;
+}
+.hall-gate {
+  position: absolute;
+  right: 8px;
+  top: 8px;
+  width: var(--hall-width);
+  flex-direction: column;
+}
+[data-camera=phone] .hall-gate { top: 17px; }
+[data-camera=wide] .hall-gate {
+  right: 1.94%;
+  top: 29.5%;
+  width: 22.15%;
+  min-height: 76px;
+  gap: 12px;
+  flex-direction: row;
+  background: var(--ink);
+  color: var(--map-lamp);
+  font-size: var(--type-h3);
+  border: 2px solid var(--map-lamp);
+  box-shadow: var(--e3);
+}
+.hall-lantern {
+  position: absolute;
+  left: var(--lantern-x);
+  top: var(--lantern-y);
+  transform: translate(-50%, -50%);
+  background: transparent;
+  border-radius: 50%;
+}
+.hall-lantern[data-set="7"] { left: calc(100% - var(--lantern-x)); }
+[data-camera=wide] .hall-lantern { left: 22.67%; top: 28.5%; width: 76px; height: 76px; }
+[data-camera=wide] .hall-lantern[data-set="7"] { left: 47.05%; top: 35.5%; }
+.hall-lantern span {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 38px;
+  aspect-ratio: 1;
+  border-radius: 46%;
+  border: 2px solid var(--ink);
+  font-size: var(--type-h3);
+  background: radial-gradient(ellipse at 46% 38%, var(--map-key-light), var(--map-lamp) 46%, var(--island-train) 76%);
+  box-shadow: inset 3px 0 var(--island-train), inset -3px 0 var(--island-train), var(--e2);
+}
+.hall-lantern span::before, .hall-lantern span::after {
+  content: "";
+  position: absolute;
+  inset-inline: 22%;
+  height: 5px;
+  background: var(--ink);
+  border-radius: var(--radius-chip);
+}
+.hall-lantern span::before { top: -5px; }
+.hall-lantern span::after { bottom: -5px; }
+[data-camera=wide] .hall-lantern span { width: 60px; font-size: var(--type-h2); border-width: 3px; }
+.hall-lantern small {
+  position: absolute;
+  top: 100%;
+  padding: 1px 10px;
+  white-space: nowrap;
+  border-radius: var(--radius-chip);
+  background: var(--ink);
+  color: var(--map-lamp);
+  font-size: var(--type-small);
+}
+.hall-lantern:is(:hover,:focus-visible) span { outline: 3px solid var(--surface); }
+.hall-lantern[aria-current] span { outline: 3px solid var(--lantern-amethyst); }
+.hall-gate small { display: block; font-size: var(--type-small); color: var(--surface); }
+.hall-gate:hover, .hall-scroll button:hover, .hall-enter:hover { text-decoration: underline; }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-lite]) .expanded-atlas:not([data-calm]) .hall-lantern span {
+    animation: lantern-light 3s ease-in-out infinite alternate;
+  }
+  html:not([data-lite]) .expanded-atlas:not([data-calm]) .hall-lantern[data-set="7"] span { animation-delay: -2s; }
+}
+@keyframes lantern-light {
+  from { filter: drop-shadow(0 2px 1px var(--map-flag-pole)); }
+  to { filter: drop-shadow(0 0 6px var(--map-lamp)) brightness(1.08); }
+}
+
+.hall-scroll {
+  width: min(860px, 100% - 20px);
+  max-width: none;
+  max-height: calc(100dvh - 32px);
+  padding: 0;
+  margin: auto;
+  border: 2px solid var(--map-sand);
+  border-radius: var(--radius-card);
+  color: var(--ink);
+  background: var(--paper);
+  box-shadow: var(--e3);
+  font: 600 var(--type-body)/1.6 var(--font-body);
+  overflow-wrap: anywhere;
+}
+.hall-scroll[open] { display: flex; flex-direction: column; }
+.hall-scroll::backdrop { background: color-mix(in srgb, var(--ink) 65%, transparent); }
+.hall-scroll > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 10px 12px;
+  background: var(--ink);
+  color: var(--map-lamp);
+}
+.hall-scroll h2, .hall-scroll h3 { font-size: var(--type-h3); line-height: 1.5; color: inherit; margin: 0; }
+.hall-scroll button { padding-inline: 12px; }
+.hall-pages {
+  padding: clamp(12px, 2vw, 24px);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.hall-class { display: grid; gap: 4px; margin-bottom: 12px; }
+.hall-class select {
+  min-height: 48px;
+  min-width: 0;
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--edge-input);
+  border-radius: var(--radius-control);
+}
+.hall-pages:focus-visible { outline: 3px solid var(--lantern-amethyst); outline-offset: -4px; }
+.lesson-atlas .hall-pages p { margin-block: 8px; line-height: 1.6; color: var(--ink); }
+.hall-pages .hk-guide ol { padding: 0; }
+.hall-seals, .hall-tracks { display: grid; gap: 10px; margin-block: 14px; }
+.hall-seals { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.hall-seals span {
+  padding: 10px;
+  background: var(--map-key-light);
+  color: var(--color-danger);
+  border-radius: var(--radius-control);
+  font-weight: 800;
+}
+.hall-seals span + span { background: var(--map-fill-light); color: var(--map-lobby-sea-deep); }
+.hall-seals small { display: block; font-size: var(--type-small); color: var(--ink); font-weight: 600; }
+.hall-tracks { grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); }
+.hall-path { padding: 12px; background: var(--surface); border-radius: var(--radius-control); }
+.hall-path ul { padding: 0; margin: 0; list-style: none; }
+.hall-path li {
+  display: grid;
+  align-items: center;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) 48px;
+  gap: 6px;
+  min-height: 56px;
+  border-top: 1px solid var(--edge-card);
+  font-size: var(--type-small);
+}
+.hall-scroll .hall-seal { padding: 0; background: var(--map-key-light); }
+.hall-scroll .hall-seal:hover { outline: 2px solid var(--lantern-amethyst); }
+.exp-card button.atlas-start { border: 0; cursor: pointer; font-family: inherit; }
+.hall-path strong { white-space: nowrap; color: var(--island-meadow-ink); }
+.hall-enter {
+  margin-block: 8px;
+  background: var(--lantern-amethyst);
+  color: var(--surface);
+  padding: 8px 12px;
+  font-size: var(--type-body);
+}

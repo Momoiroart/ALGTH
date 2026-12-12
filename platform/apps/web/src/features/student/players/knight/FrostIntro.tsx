@@ -1,12 +1,12 @@
 import { FeatureIntro } from '../../intro/FeatureIntro';
-import { kitFaces } from './kitSprite';
+import idle from './art/kit-idle.webp';
 import iceBlock from './art/prop-ice-block.webp';
 import flag from './art/flag.webp';
 
 const repeat = {
   title: { en: 'One arrow, many steps', th: 'ลูกศรเดียว เดินหลายก้าว' },
   shots: [
-    { art: kitFaces.ready, fit: 'contain', caption: { en: 'Kit has a long walk across the snow.', th: 'คิทต้องเดินบนหิมะอีกหลายก้าว' } },
+    { art: idle, caption: { en: 'Kit has a long walk across the snow.', th: 'คิทต้องเดินบนหิมะอีกหลายก้าว' } },
     { art: flag, fit: 'contain', caption: { en: 'Repeat gives one arrow a number. That’s how many steps Kit takes.', th: 'ใส่จำนวนครั้งบนลูกศร คิทจะเดินซ้ำตามจำนวนนั้น' } },
   ],
   say: {
@@ -34,6 +34,6 @@ export function FrostIntro({ locale, wall, repeated, queued, cleared, retry }: {
       target: !wall ? '.ck .kit-move-dock' : retry ? '.ck .kit-program' : queued ? '.ck .kit-program-play' : '.ck .kit-move-key[data-key="sword"]',
       say: wall && retry ? { en: 'Check the number before Sword. Stop next to the ice.', th: 'ดูจำนวนก้าวก่อนใช้ดาบ ต้องหยุดข้างน้ำแข็งนะ' }
         : wall && queued ? { en: 'Add steps to the flag, then press Play.', th: 'เติมก้าวไปถึงธง แล้วกดเล่น' } : lesson.say,
-      side: 'above',
+      side: wall && retry ? 'above' : undefined,
     }}/>;
 }

@@ -37,7 +37,7 @@ export const cameras: Record<'wide' | 'phone' | 'compact', Camera> = {
 
 // Size the map independently of its surrounding masthead. The compact frame is the scroll floor.
 export function project(world: Expansion, width: number, height: number) {
-  const mode = width >= 1100 && height >= 640 ? 'wide' : width >= 390 && height >= 772 ? 'phone' : 'compact';
+  const mode: keyof typeof cameras = width >= 1100 && height >= 640 ? 'wide' : width >= 390 && height >= 772 ? 'phone' : 'compact';
   const camera = cameras[mode];
   const sx = width / camera.width, sy = height / camera.height;
   const scale = Math.min(1, sx, sy);

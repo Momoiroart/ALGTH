@@ -18,8 +18,12 @@ export function stageBackdrop(theme: StageTheme, sources = plates) {
   if (!world) return undefined;
   const url = sources['./env/' + world.plate];
   const base = `radial-gradient(ellipse at 50% 52%, ${world.center} 8%, ${world.edge} 94%)`;
-  const backgroundImage = url ? `url("${url}"), ${base}` : base;
-  return <div className="ck-stage-environment" data-environment={theme.id} aria-hidden="true" style={{ backgroundImage }} />;
+  // Lite turns off background-image across the app. Keep the painting in the DOM
+  // and a world colour under it even when a plate is missing or fails to load.
+  return <div className="ck-stage-environment" data-environment={theme.id} aria-hidden="true"
+    style={{ backgroundImage: base, backgroundColor: world.center }}>
+    {url && <img key={url} src={url} alt="" draggable={false} onError={event => { event.currentTarget.hidden = true; }}/>}
+  </div>;
 }
 
 type Layers = { far: string; ground: string; fg: string; glow?: string };
@@ -88,7 +92,7 @@ export function hasWebGL2() {
     return !!probe;
   } catch { return false; }
 }
-const webgl = hasWebGL2;
+
 
 export function StageView({ cols, rows, theme, picture, label, fallback, still, ground, boardKey }: {
   cols: number; rows: number; theme: StageTheme; picture: StagePicture; label: string;
@@ -107,11 +111,12 @@ export function StageView({ cols, rows, theme, picture, label, fallback, still, 
   const handle = useRef<StageHandle | undefined>(undefined);
   const prefs = useDevicePrefs();
   const mode = stageModeFor(prefs);
-  const [state, setState] = useState<'loading' | 'live' | 'off'>(webgl() ? 'loading' : 'off');
+  // Probe once per mount, not on every tap or animation update.
+  const [state, setState] = useState<'loading' | 'live' | 'off'>(() => hasWebGL2() ? 'loading' : 'off');
 
   useEffect(() => {
     const target = canvas.current;
-    if (!target || !webgl()) { setState('off'); return; }
+    if (!target) { setState('off'); return; }
     setState('loading');
     const controller = new AbortController();
     const fail = () => { if (controller.signal.aborted) return; controller.abort(); handle.current = undefined; setState('off'); };
@@ -134,7 +139,8 @@ export function StageView({ cols, rows, theme, picture, label, fallback, still, 
   return <div className="stage-kit" data-stage={state} data-stage-mode={mode} data-theme-id={theme.id} data-plate={plate ? '' : undefined}
     data-ground={state === 'off' && ground && !plate ? '' : undefined}>
     {layers && <StageLayers key={theme.id} layers={layers} picture={picture} x={axis(picture.at.x, cols)} y={axis(picture.at.y, rows)}/>}
-    {state !== 'off' && <canvas ref={canvas} className="stage-kit-canvas" aria-hidden="true"/>}
+    {/* Changing motion mode replaces the renderer. Give it a fresh context too. */}
+    {state !== 'off' && <canvas key={mode} ref={canvas} className="stage-kit-canvas" aria-hidden="true"/>}
     {state === 'off' && ground && !plate && <div className="stage-kit-ground" aria-hidden="true">{ground}</div>}
     {state === 'live' && <span className="stage-kit-reading" role="img" aria-label={label}/>}
     {plate && <div className="stage-kit-still" role="img" aria-label={label}>{still}</div>}

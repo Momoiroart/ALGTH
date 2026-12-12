@@ -3,7 +3,9 @@
 /* Separate from .kit-gamezone-bg: that legacy layer hides when the live canvas takes over. */
 .ck-stage-environment {
   position: absolute; inset: 0; pointer-events: none;
-  background-size: cover; background-position: center; background-repeat: no-repeat;
+}
+.ck-stage-environment > img {
+  position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; user-select: none;
 }
 .ck :is([data-frost], [data-castle], [data-tower]) .ck-stage-environment { grid-area: 2 / 1; }
 .ck .kit-gamezone-scene:has(> .ck-stage-environment) .kit-grid {

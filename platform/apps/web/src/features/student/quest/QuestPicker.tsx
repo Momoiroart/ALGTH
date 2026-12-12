@@ -12,7 +12,7 @@
 //   Q6 ก  the quest card unrolls like a quest scroll; its first line is the goal as a quest (#7242 "Light all lantern to
 //         show the way"), then what to try, the reward and Start.
 //   #11777 every new feature opens with a short cutscene and a hands-on tutorial the first time (firstTime.tsx).
-import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, ChevronLeft, Lock, Map as MapIcon, Star } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router';
 import { atlasFor } from '../atlas/atlasWorlds';
@@ -36,6 +36,8 @@ import { CourseCards, courseCardArt } from './CourseCards';
 import { FeatureIntro, useFirstTime } from '../intro/FeatureIntro';
 import type { ModuleWallpaper, ModuleWallpaperKey } from './moduleWallpaper';
 import { ScholarPicker } from './ScholarBanner';
+import { MarsQuestStation } from '../players/mars/MarsQuestStation';
+import { marsQuestPreview } from '../players/mars/marsQuestPreview';
 import { QuestBannerLayers } from './QuestBannerLayers';
 import { bannerLayerSet, QUEST_BANNER_LAYER_SETS, type BannerLayerSets, type QuestWallpaperKey } from './bannerLayerSets';
 import './quest-picker.css';
@@ -127,6 +129,11 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   const wallKey = slot === 'ck-m1' || slot === 'ck-m2' ? slot : undefined;
   const layerSet = bannerLayerSet(slot, bannerLayerSets);
   const wallpaper = layerSet ? slot : wallKey;
+  const station = current && wallpaper === 'mars-m1' && layerSet?.motion
+    ? marsQuestPreview({ course, unit: current.id, quests, chosenId: chosen?.id, classId })
+    : undefined;
+  // Reset both the clue and the keyed layer timer if the lesson changes mid-signal.
+  useLayoutEffect(() => { setBeat(0); }, [station?.slug]);
   // A capability probe itself creates a WebGL context. Only ask for it on the legacy scene path.
   const live = !!wallKey && !layerSet?.motion && !still && !calm && (typeof scene === 'function' ? scene() : scene);
   const host = useRef<HTMLDivElement>(null);
@@ -169,7 +176,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   const frostLines = lang === 'th'
     ? ['คิตพบกุญแจ', 'ประตูปราสาทเปิดแล้ว']
     : ['Kit finds a key.', 'The gate opens!'];
-  const line = wallpaper === 'mars-m1' ? marsLines[beat]
+  const line = wallpaper === 'mars-m1' ? (station?.lines[lang] ?? marsLines)[beat]
     : compactIntro && wallKey === 'ck-m2' && layerSet?.motion && beat > 0 ? frostLines[beat - 1]
     : beat === 0 ? world?.place ?? story?.purpose
     : wallKey === 'ck-m1' && layerSet ? (beat === 1 ? t.questWorlds['ck-m1'].trail : t.questWorlds['ck-m1'].cave)
@@ -317,9 +324,10 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
       data-layers={layerSet ? 'true' : undefined}
       data-bursting={(!layerSet?.motion && bursting) || undefined}
       data-scene={layerSet?.motion ? 'layers' : wallKey ? showScene ? sceneState : 'still' : undefined}>
-      {layerSet && <QuestBannerLayers key={current.id} art={layerSet} alt={layerSet.alt} locale={lang} calm={calm || still} beat={beat}
+      {layerSet && <QuestBannerLayers key={station?.slug ?? current.id} art={layerSet} alt={layerSet.alt} locale={lang} calm={calm || still} beat={beat}
         trigger={{ label: t.harborTalk(guide.name[lang]), onTalk: talk }}
         live={showScene ? <div className="quest-banner-scene" ref={host}/> : undefined}/>}
+      {station && <MarsQuestStation preview={station} locale={lang}/>}
       {!layerSet && wallKey && <div className="quest-banner-backdrop" aria-hidden="true">
         {mobileStill && <img className="quest-banner-still-bleed" src={mobileStill} alt="" draggable={false}/>}
         {(wideStill || mobileStill) && <picture>
@@ -330,7 +338,8 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
         {showScene && <div className="quest-banner-scene" ref={host}/>}
       </div>}
       <div className="quest-banner-copy">
-        <h2 id={bannerId}>{wallpaper === 'mars-m1' ? (lang === 'th' ? 'ภารกิจดาวอังคาร' : 'Mars mission') : world?.heading ?? moduleTitle(current)}</h2>
+        <h2 id={bannerId}>{station && compactIntro ? station.name[lang]
+          : wallpaper === 'mars-m1' ? (lang === 'th' ? 'ภารกิจดาวอังคาร' : 'Mars mission') : world?.heading ?? moduleTitle(current)}</h2>
         {/* The still and the scene are decorative; say who is in the picture (Kit and the module's guest) in words. */}
         {wallKey && <p className="quest-sr">{t.questBannerCast[wallKey]}</p>}
         <p className="quest-banner-line" aria-live="polite">{line}</p>

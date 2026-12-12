@@ -1,14 +1,226 @@
-/* Lesson 1's end scene: the lit camp fills the screen, the card rises, XP flies up to the top bar. ~3 s. */
-.ck-lesson-end { position: fixed; inset: 0; z-index: 1100; display: grid; place-items: end center; padding: 24px 16px calc(24px + env(safe-area-inset-bottom)); background: var(--ink); --color-focus: var(--map-lamp); animation: ck-end-in 320ms var(--ease-out, ease-out) both; }
-.ck-lesson-end-art { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; animation: ck-end-push 3.2s linear both; }
-.ck-lesson-end-card { position: relative; display: grid; justify-items: center; gap: 8px; width: min(440px, 100%); padding: 18px 22px; border-radius: var(--radius-card); background: color-mix(in srgb, var(--ink) 80%, transparent); color: var(--surface); text-align: center; animation: ck-end-rise 480ms 280ms var(--ease-out, ease-out) both; }
-.ck-lesson-end-card h2 { margin: 0; font: 800 var(--type-h3)/1.4 var(--font-display); color: var(--map-lamp); }
-.ck-lesson-end-card p { margin: 0; font-size: 17px; line-height: 1.6; }
-.ck-lesson-end-xp { font: 900 22px/1.2 var(--font-display); color: var(--map-lamp); animation: ck-end-xp 1.4s 900ms var(--ease-out, ease-out) both; }
-@keyframes ck-end-in { from { opacity: 0; } }
-@keyframes ck-end-push { from { scale: 1.1; } to { scale: 1; } }
-@keyframes ck-end-rise { from { opacity: 0; translate: 0 24px; } }
-@keyframes ck-end-xp { 0% { opacity: 0; translate: 0 10px; scale: .7; } 30% { opacity: 1; translate: 0 0; scale: 1.25; } 100% { opacity: 0; translate: 0 -60vh; scale: .6; } }
-.ck-lesson-end[data-calm] *, .ck-lesson-end[data-calm] { animation: none !important; }
-@media (prefers-reduced-motion: reduce) { .ck-lesson-end, .ck-lesson-end * { animation: none !important; } }
-html[data-lite] :is(.ck-lesson-end, .ck-lesson-end *) { animation: none !important; }
+/* The beacon is the lantern room in the original 512px Knight island render.
+   Its centre is at (295,108). The flight and glow share that anchor at every size. */
+.ck-lesson-end {
+  --sky: var(--ink);
+  box-sizing: border-box;
+  --gold: var(--map-lamp);
+  --size: min(80vw, 45dvh, 400px);
+  --top: max(18px, env(safe-area-inset-top));
+  --horizon: 44%;
+  --source-x: calc(50% + var(--size) * .076);
+  --source-y: calc(var(--horizon) - var(--size) * .289);
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  overflow: auto;
+  padding: 0;
+  border: 0;
+  color: var(--surface);
+  background:
+    radial-gradient(ellipse at 50% 42%, color-mix(in srgb, var(--color-primary) 70%, transparent), transparent 64%),
+    linear-gradient(var(--sky), color-mix(in srgb, var(--map-sea) 40%, var(--sky)) 60%, var(--sky));
+  text-align: center;
+}
+.ck-lesson-end::backdrop { background: var(--ink); }
+.ck-isle {
+  position: absolute;
+  left: 50%;
+  top: var(--horizon);
+  translate: -50% -50%;
+  width: var(--size);
+  aspect-ratio: 1;
+}
+.ck-isle img { display: block; width: 100%; height: 100%; animation: ck-isle-dawn 620ms ease-out both; }
+.ck-beacon {
+  position: absolute;
+  left: 57.6%;
+  top: 21.1%;
+  translate: -50% -50%;
+  width: 54%;
+  aspect-ratio: 1;
+  background: radial-gradient(ellipse, var(--surface) 3%, var(--gold) 12%, transparent 65%);
+  animation: ck-isle-glow 720ms 180ms var(--ease-land, ease-out) both;
+}
+.ck-beacon::after {
+  content: '';
+  position: absolute;
+  inset: 30%;
+  border-radius: 50%;
+  border: 2px solid var(--gold);
+  opacity: 0;
+  animation: ck-isle-ring 900ms 470ms ease-out;
+}
+.ck-isle-caption {
+  position: absolute;
+  inset: calc(var(--horizon) + var(--size) * .49) 0 auto;
+  padding: 0 16px max(12px, env(safe-area-inset-bottom));
+}
+.ck-isle-caption h2 { margin: 0; color: var(--gold); font: 900 clamp(20px, 4vw, 30px)/1.5 var(--font-display); }
+.ck-isle-caption p { margin: 2px auto 12px; max-width: 42ch; font-size: 17px; line-height: 1.6; }
+.ck-isle-caption button:focus-visible { outline: 3px solid var(--gold); }
+.ck-isle-meter {
+  position: absolute;
+  top: var(--top);
+  left: 50%;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: min(65vw, 280px);
+  height: 40px;
+  color: var(--gold);
+  animation: ck-xp-pop 320ms 1450ms var(--ease-land, ease-out) both;
+}
+.ck-isle-meter span { flex: 1; height: 12px; background: color-mix(in srgb, var(--surface) 23%, transparent); border-radius: var(--radius-chip); overflow: hidden; }
+.ck-isle-meter i { display: block; height: 100%; background: var(--gold); transform-origin: left; transform: scaleX(var(--to)); animation: celebration-fill 560ms 1350ms ease-out both; }
+.ck-isle-meter i[data-level-up] { animation-name: celebration-level-up; }
+.ck-xp-flight { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+.ck-xp-flight i {
+  position: absolute;
+  top: var(--source-y);
+  left: var(--source-x);
+  translate: -50% -50%;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--surface);
+  box-shadow: 0 0 4px 2px var(--gold), 0 0 16px 5px var(--gold);
+  animation: ck-xp-arc 820ms calc(610ms + var(--i) * 82ms) cubic-bezier(.36,0,.3,1) both;
+}
+@keyframes ck-isle-dawn { from { filter: brightness(.42) saturate(.7); } }
+@keyframes ck-isle-glow { from { opacity: 0; scale: .25; } 70% { scale: 1.22; } to { scale: 1; } }
+@keyframes ck-isle-ring { from { opacity: .9; scale: .6; } to { opacity: 0; scale: 3; } }
+@keyframes ck-xp-arc {
+  0% { opacity: 0; scale: .3; }
+  18% { opacity: 1; scale: 1.15; }
+  43% { left: calc(50% + var(--arc) * min(24vw, 140px)); top: calc(var(--source-y) * .71); }
+  88% { top: calc(var(--top) + 14px); left: calc(50% + 16px); opacity: 1; }
+  100% { top: calc(var(--top) + 20px); left: calc(50% + 16px); opacity: 0; scale: .3; }
+}
+@keyframes ck-xp-pop { 50% { scale: 1.09; } }
+@media (max-height: 560px) {
+  .ck-lesson-end { --size: min(42vw, 50dvh); --horizon: 60%; --source-x: calc(26% + var(--size) * .076); }
+  .ck-isle { left: 26%; }
+  .ck-isle-caption { inset: 50% 0 auto 48%; translate: 0 -35%; }
+}
+.ck-lesson-end[data-calm] *, .ck-lesson-end[data-calm] *::after { animation: none; }
+:is(html[data-lite], html[data-motion=calm]) .ck-lesson-end *,
+:is(html[data-lite], html[data-motion=calm]) .ck-beacon::after { animation: none; }
+:is(html[data-lite], html[data-motion=calm]) .ck-xp-flight { display: none; }
+@media (prefers-reduced-motion: reduce) {
+  .ck-lesson-end *, .ck-lesson-end *::after { animation: none; }
+  .ck-xp-flight { display: none; }
+}
+
+/* A detail from Kit's field guide sits over the live stage. Keep the shared intro and other courses unchanged. */
+.intro-cutscene[data-feature^="ck."]:has(img[data-fit=contain]) {
+  background: linear-gradient(color-mix(in srgb, var(--ink) 48%, transparent), var(--ink));
+  backdrop-filter: blur(6px);
+}
+.intro-cutscene[data-feature^="ck.move-"] .intro-shot {
+  background: linear-gradient(transparent 35%, var(--ink)), url('../../harbor/assets/camp-wide-1.webp') center / cover;
+}
+@media (orientation: portrait) {
+  .intro-cutscene[data-feature^="ck.move-"] .intro-shot {
+    background-image: linear-gradient(transparent 35%, var(--ink)), url('../../harbor/assets/camp-mobile-1.webp');
+  }
+}
+.intro-cutscene[data-feature^="ck."] .intro-shot:has(img[data-fit=contain]) {
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+.intro-cutscene[data-feature^="ck."] .intro-shot img[data-fit=contain] {
+  place-self: center;
+  width: min(61vw, 43dvh, 340px);
+  height: auto;
+  aspect-ratio: 1;
+  max-height: 94%;
+  padding: min(5vw, 4dvh, 32px);
+  border: 3px solid var(--map-lamp);
+  border-radius: 50%;
+  background: radial-gradient(var(--surface), var(--map-lamp) 120%);
+  box-shadow: 0 0 0 7px color-mix(in srgb, var(--ink) 56%, transparent), var(--e3);
+}
+.intro-cutscene[data-feature^="ck."] .intro-shot:has(img[data-fit=contain]) figcaption {
+  grid-row: 2;
+  background: color-mix(in srgb, var(--ink) 92%, transparent);
+}
+@media (max-height: 480px) {
+  .intro-cutscene[data-feature^="ck."] .intro-shot:has(img[data-fit=contain]) {
+    grid-template-columns: 36% 1fr;
+    grid-template-rows: 1fr;
+  }
+  .intro-cutscene[data-feature^="ck."] .intro-shot:has(img[data-fit=contain]) figcaption {
+    grid-area: 1 / 2;
+    align-self: center;
+    max-height: 100%;
+    overflow: auto;
+    margin-bottom: 0;
+  }
+}
+
+/* The chapter still is visible only behind its own dialog, never the coach. */
+.ck-opening { display: none; }
+body:has(> .intro-cutscene[data-feature="ck.play-all"]) > .ck-opening:has([data-environment="ck-courtyard"]),
+body:has(> .intro-cutscene[data-feature="ck.frost-repeat"]) > .ck-opening:has([data-environment="ck-frost"]),
+body:has(> .intro-cutscene[data-feature="ck.tower-repeat"]) > .ck-opening:has([data-environment="ck-dragon-tower"]) {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 1099;
+  pointer-events: none;
+}
+body > .intro-cutscene[data-feature^="ck."]:is([data-feature="ck.play-all"], [data-feature="ck.frost-repeat"], [data-feature="ck.tower-repeat"]) {
+  background: transparent;
+  backdrop-filter: none;
+  grid-template-columns: minmax(0, 1fr);
+
+  & .intro-bar { background: var(--ink); }
+  & .intro-shot {
+    grid-template: minmax(0, 1fr) auto / minmax(0, 1fr);
+    --kit-height: min(38dvh, 68vw, 312px);
+  }
+  & .intro-shot figcaption {
+    grid-area: 2 / 1;
+    box-sizing: border-box;
+    background: color-mix(in srgb, var(--ink) 94%, transparent);
+  }
+  & .intro-shot img[data-fit=contain] {
+    min-height: 0;
+    background-color: var(--map-lamp);
+  }
+  /* The leftmost frame of Kit's idle strip (kitSprite.ts), with room for
+     the plume and a contact shadow that stays visible in Lite. */
+  & .intro-shot img:not([data-fit]) {
+    place-self: center;
+    min-width: 0;
+    min-height: 0;
+    height: min(var(--kit-height), 90%);
+    width: auto;
+    aspect-ratio: 222 / 312;
+    object-fit: cover;
+    object-position: left center;
+    animation: intro-fade 240ms ease-out both;
+  }
+  & .intro-shot:has(img:not([data-fit]))::before {
+    content: "";
+    grid-area: 1 / 1;
+    place-self: center;
+    height: min(var(--kit-height), 90%);
+    aspect-ratio: 222 / 312;
+    clip-path: ellipse(29% 3.2% at 50% 96%);
+    background: rgb(44 27 51 / 32%);
+  }
+}
+
+/* Keep the coach short so its Skip button stays out of the learner's drag path. */
+.intro-coach[data-feature^="ck."] {
+  max-width: calc(100% - 24px);
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2px 10px;
+  padding: 10px 12px;
+  line-height: 1.55;
+}
+.intro-coach[data-feature^="ck."] .intro-skip { grid-area: 1 / 2 / 3 / 3; align-self: center; padding-inline: 12px; }

@@ -27,12 +27,12 @@ export function CastleIntro({ locale, queued, picked, opened, retry }: {
         en: 'You have a key! Keep going to the door.',
         th: 'ได้กุญแจแล้ว ไปต่อถึงประตูเลย',
       } : queued ? {
-        en: 'Press Play. Watch the key count as Kit reaches the door.',
-        th: 'กดเล่น ดูจำนวนกุญแจตอนคิทถึงประตู',
+        en: 'Finish the route through the key and door, then press Play. Watch the key count.',
+        th: 'วางทางให้ผ่านกุญแจก่อนถึงประตู แล้วกดเล่น ดูจำนวนกุญแจที่เปลี่ยนไป',
       } : {
         en: 'Drag an arrow to the plan and hold, or tap. Route Kit past the key and through the door.',
         th: 'ลากลูกศรไปค้างบนแถบแผนหรือแตะ ให้คิทเดินเก็บกุญแจแล้วผ่านประตู',
       },
-      side: picked || retry ? undefined : 'above', done: opened,
+      side: retry ? 'above' : undefined, done: opened,
     }}/>;
 }

@@ -3,7 +3,9 @@ import { act, createElement as h } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { HKICO_PAPERS_VERSION, restrictedPapers, SUPPLIED_SCRATCH_VERSION } from '@algorithmics/posn/catalog';
+import * as records from './hallRecords';
+import { hallEntries, personalBest, scratchLanterns } from './hallRecords';
+import { HKICO_PAPERS_VERSION, restrictedPapers, SUPPLIED_SCRATCH_COURSE, SUPPLIED_SCRATCH_VERSION } from '@algorithmics/posn/catalog';
 import { MARS_M1_VERSION } from '@algorithmics/posn/mars';
 import * as auth from '../../auth/AuthProvider';
 import * as prefs from '../../../lib/devicePrefs';
@@ -76,6 +78,75 @@ function open(search: string, locale = 'en', lite = false, width = 1440) {
   act(() => root.render(h(MemoryRouter, { initialEntries: ['/learn/courses?' + search] },
     h(StudentHome, { courseList: true }), h(Where))));
 }
+
+it('returns earned seals to their pins, keeping the special class and never launching a paper', async () => {
+  // jsdom lacks the native dialog methods. Focus restoration by the browser is a Preview check.
+  const dialog = HTMLDialogElement.prototype;
+  dialog.showModal ??= function () { this.open = true; };
+  dialog.close ??= function () { this.open = false; };
+  const course = { id: 'extra', slug: SUPPLIED_SCRATCH_COURSE, title: {} };
+  const special = restrictedPapers.find(p => p.language === 'scratch' && p.set === 7)!;
+  const row = { ...exam[0]!, courseId: course.id, id: special.lessonId, slug: special.slug, contentVersion: special.contentVersion };
+  const data = { ...map, courses: [...map.courses, course],
+    classes: [...map.classes, { id: 'C', name: 'Class C', courseIds: [course.id] }],
+    byClass: new Map(map.byClass).set('C', [row]) };
+  vi.mocked(courseMap.useCourseMap).mockReturnValue({ data, isPending: false, isError: false } as ReturnType<typeof courseMap.useCourseMap>);
+  vi.spyOn(records, 'readRecord').mockImplementation(async ({ paper }) => ({
+    paper, sealed: !paper.marked || paper === special,
+    best: paper === special ? { score: 0, total: 14 } : undefined,
+  }));
+  open('course=' + PAPERS_COURSE + '&view=atlas', 'en', true, 320);
+  await click('.hall-gate');
+  expect(all('.hall-seal')).toHaveLength(3);
+  await click('.hall-seal[aria-label*="Indigo seal · Blockly"]');
+  expect(el('dialog')).toBeNull();
+  expect(document.activeElement).toBe(el('[data-stop="hkico-blockly-set6-final"] .exp-pin'));
+  expect(el('output')?.textContent).toContain('view=atlas&stop=hkico-blockly-set6-final');
+  await click('.hall-gate');
+  await click('.hall-seal[aria-label*="Vermilion seal · Scratch · Set 7"]');
+  expect(el('dialog, a.atlas-start, .exp-pin[aria-pressed=true]')).toBeNull();
+  expect(document.activeElement).toBe(el('.hall-lantern[data-set="7"][aria-current]'));
+  expect(el('output')?.textContent).toContain('view=atlas&stop=' + special.slug + '&scratchClass=C');
+  expect(el('.exp-card h2')?.textContent).toBe('Scratch · Set 7');
+  await click('button.atlas-start');
+  expect(el('.hall-enter')?.textContent).toBe('Class C');
+  expect(el('output')?.textContent).toContain('/learn/courses?');
+});
+
+it('resolves class-only Scratch stages without changing official scopes or filtering the return map', () => {
+  const supplied = restrictedPapers.filter(p => p.contentVersion === SUPPLIED_SCRATCH_VERSION);
+  const courseId = 'd1000000-0000-4000-8000-000000000008';
+  const special = supplied.map(p => ({ ...exam[0]!, courseId, id: p.lessonId, slug: p.slug, contentVersion: p.contentVersion }));
+  const scoped: CourseMap = {
+    ...map, courses: [...map.courses, { id: courseId, slug: SUPPLIED_SCRATCH_COURSE, title: {} }],
+    classes: map.classes.map(group => ({ ...group, courseIds: [courseId] })),
+    byClass: new Map([['A', special], ['B', [{ ...special[0], state: 'locked' }, { ...special[1], contentVersion: 'wrong' }]]]),
+  };
+  expect(scratchLanterns(scoped, 'B').every(item => !item.classes.length)).toBe(true);
+  const entries = hallEntries(paperStops(exam), scratchLanterns(scoped, ''));
+  expect(entries.filter(e => e.classId === '').map(e => e.paper)).toEqual(papers);
+  expect(entries.filter(e => e.classId === 'A').map(e => e.paper)).toEqual(supplied);
+  for (const paper of supplied) {
+    const params = new URL(hkicoAtlasLink('A', paper.slug), 'https://example.test').searchParams;
+    expect(params.get('class')).toBeNull();
+    expect(params.get('scratchClass')).toBe('A');
+    expect(params.get('course')).toBe(PAPERS_COURSE);
+    expect(params.get('stop')).toBe(paper.slug);
+  }
+  scoped.byClass.set('B', special);
+  expect(hallEntries([], scratchLanterns(scoped, ''))).toEqual([]);
+  expect(hallEntries([], scratchLanterns(scoped, 'B')).map(e => e.classId)).toEqual(['B','B']);
+});
+
+it('keeps a genuine zero and compares whole-paper bests with different marked totals', () => {
+  const zero = { paper: papers[0], best: { score: 0, total: 20 }, sealed: true };
+  const saved = { paper: papers.find(p => !p.marked)!, sealed: true };
+  expect(personalBest([saved])).toBeUndefined();
+  expect(personalBest([saved, zero])).toBe(zero);
+  const special = { paper: restrictedPapers.find(p => p.language === 'scratch' && p.set === 7)!,
+    best: { score: 13, total: 14 }, sealed: true };
+  expect(personalBest([{ ...zero, best: { score: 18, total: 20 } }, special])).toBe(special);
+});
 
 it('uses only the nine exact V2 destinations or fails closed with the old adapter', () => {
   if (process.env.ATLAS_VERIFY_V2 === '1') expect(v2).toBe(true);
@@ -203,8 +274,15 @@ describe.each(['en', 'th'])('real course entry %s', lang => {
   it('opens the painted Mars map from its own rover banner', async () => {
     open('course=' + MARS_COURSE + '&unit=' + MARS_MODULE + '&class=B', lang);
     expect(el('.quest-banner')?.dataset.wallpaper).toBe('mars-m1');
+    await click('.quest-list-item');
+    expect(el('.mars-quest-site img')?.getAttribute('src')).toContain('mars-m1l1.webp');
     await click('.quest-motion-hit');
     expect(el('[data-layer="char"] img')?.getAttribute('src')).toContain('mars-m1-click-char.webp');
+    await act(async () => all('.quest-list-item')[1]!.click());
+    expect(el('.quest-banner')?.dataset.beat).toBe('place');
+    expect(el('.quest-motion')?.dataset.phase).toBe('idle');
+    expect(el('.mars-quest-site img')?.getAttribute('src')).toContain('mars-m1l2.webp');
+    expect(el('.quest-banner-line')?.textContent).toBe(lang === 'th' ? 'แผงโซลาร์รอพลังงาน' : 'Power the solar panels');
     await click('.quest-map');
     expect(all('.exp-pin')).toHaveLength(5);
   });
@@ -230,6 +308,8 @@ for (const lang of ['en','th']) for (const lite of [true,false]) {
     it.each([1440,390,320])('maps all nine official sets at %i and never opens the legacy player', async width => {
       open('course=' + PAPERS_COURSE + '&view=atlas&class=B', lang, lite, width);
       expect(all('.exp-key .hk-rank')).toHaveLength(1);
+      expect(all('.hall-lantern').map(el => el.dataset.set)).toEqual(['6', '7']);
+      expect(el('.hall-gate')?.getAttribute('aria-label')).toContain(lang === 'th' ? 'หอสอบหลวง' : 'Imperial Hall');
       expect(all('.hk-lamps i')).toHaveLength(9);
       expect(el('.atlas-plate')?.getAttribute('src')).toContain('hkico-plate-' + width + '.webp');
       expect(all('.atlas-trails g')).toHaveLength(6);
@@ -344,10 +424,16 @@ describe.each(['th', 'en'])('Quest Picker additions %s', lang => {
   });
 
   it('gives all five Mars missions distinct objectives, actions and previews', async () => {
-    open('course=' + MARS_COURSE + '&class=B&unit=' + MARS_MODULE, lang);
+    const seeded = mars.map((row, i) => i === 4 ? { ...row, id: 'f3000000-0000-4000-8000-000000000005' } : row);
+    vi.mocked(courseMap.useCourseMap).mockReturnValue({
+      data: { ...map, lessons: seeded, byClass: new Map([['B', seeded]]) }, isPending: false, isError: false,
+    } as ReturnType<typeof courseMap.useCourseMap>);
+    open('course=' + MARS_COURSE + '&class=B&unit=' + MARS_MODULE, lang, true, 390);
     const copy = new Set<string>();
-    for (const button of all('.quest-list-item')) {
+    for (const [index, button] of all('.quest-list-item').entries()) {
       await act(async () => button.click());
+      expect(el('.mars-quest-site img')?.getAttribute('src')).toContain(seeded[index]!.slug + '.webp');
+      expect(el('.quest-motion')?.dataset.phase).toBe('still');
       for (const selector of ['.quest-goal', '.quest-card-body h3 + p', '.quest-prop-full']) {
         const line = el(selector)?.textContent ?? '';
         expect(line.length).toBeGreaterThan(10);

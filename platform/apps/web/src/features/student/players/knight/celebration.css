@@ -31,3 +31,21 @@
 @media (prefers-reduced-motion: reduce) { .ck-win-star, .ck-win-badge { animation: none; } .ck-confetti { display: none; } }
 :root[data-motion=calm] .ck-win-star, :root[data-motion=calm] .ck-win-badge, html[data-lite] .ck-win-star, html[data-lite] .ck-win-badge { animation: none; }
 :root[data-motion=calm] .ck-confetti, html[data-lite] .ck-confetti { display: none; }
+
+.ck-win-lamp { position: relative; width: 32px; align-self: center; }
+.ck-win-lamp img { display: block; width: 48px; max-width: none; margin: -4px -8px; }
+.ck-win-lamp::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 37%;
+  width: 34px;
+  height: 34px;
+  translate: -50% -50%;
+  background: radial-gradient(var(--surface), var(--map-lamp) 18%, transparent 66%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-lite], [data-motion=calm]) .ck-win:not([data-calm]) .ck-win-lamp::after {
+    animation: ck-isle-glow 420ms var(--ease-land, ease-out) both;
+  }
+}

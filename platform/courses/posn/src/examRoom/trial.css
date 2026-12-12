@@ -50,11 +50,17 @@
     background: radial-gradient(closest-side, var(--hk-gold), transparent);
     animation: hk-spirit 17s ease-in-out infinite alternate;
   }
+  /* Engraved centres in the 1920 x 1080 mid WebP, mirrored about x=960. */
+  .hk-sockets {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+  }
   .hk-seal {
     position: absolute;
-    top: 27%;
-    left: 42%;
-    width: min(58px, 54%);
+    top: calc(100% * 306 / 1080);
+    left: calc(100% * 156 / 1920);
+    width: calc(100% * 76 / 1920);
     aspect-ratio: 1;
     transform: translate(-50%, -50%);
     color: var(--hk-gold);
@@ -70,11 +76,11 @@
   .hk-trial-edge[data-edge=right] .hk-wisp { animation-delay: -17s; }
   .hk-trial-edge[data-edge=right] .hk-embers { animation-delay: -6s; left: 34%; }
   .hk-trial-edge[data-edge=right] .hk-spirit { animation-delay: -11s; left: 21%; top: 53%; }
-  .hk-trial-edge[data-edge=right] .hk-seal { left: 58%; }
-  .hk-trial-edge[data-edge=right] .hk-lotus { animation-delay: -4s; }
-  .hk-trial[data-trial-event=select] { --hk-resonance: .34; --hk-rise: -5px; }
-  .hk-trial[data-trial-event=lock] { --hk-resonance: .76; --hk-rise: -10px; }
-  .hk-trial[data-trial-event=next] { --hk-resonance: .52; --hk-rise: -16px; }
+  .hk-seal[data-edge=right] { left: calc(100% * 1764 / 1920); }
+  .hk-seal[data-edge=right] .hk-lotus { animation-delay: -4s; }
+  .hk-sockets[data-trial-event=select] { --hk-resonance: .34; --hk-rise: -5px; }
+  .hk-sockets[data-trial-event=lock] { --hk-resonance: .76; --hk-rise: -10px; }
+  .hk-sockets[data-trial-event=next] { --hk-resonance: .52; --hk-rise: -16px; }
   .hk-echo {
     border-radius: 50%;
     border: 1px solid currentColor;
@@ -95,7 +101,7 @@
     animation: hk-lift 900ms ease-out both;
   }
   html:not([data-lite],[data-reduced],[data-motion=calm]) .hk-depth[data-ready][data-rest] [data-layer],
-  .hk-depth[data-rest] .hk-trial-edge *, .hk-depth[data-rest] .hk-echo::after { animation-play-state: paused; }
+  .hk-depth[data-rest] :is(.hk-trial-edge, .hk-seal) *, .hk-depth[data-rest] .hk-echo::after { animation-play-state: paused; }
   [data-testid=test-result]:has(> .hk-trial-arrival) { position: relative; }
   html:not([data-lite],[data-reduced],[data-motion=calm]) .hk-trial-arrival {
     display: block;

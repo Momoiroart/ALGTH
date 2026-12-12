@@ -1,6 +1,8 @@
 import { Component, lazy, Suspense, useEffect, useRef, useState, type ReactNode } from 'react';
 import { ChevronLeft, CodeXml, Play, StepForward, Terminal } from 'lucide-react';
 import type { Locale } from '../types.ts';
+import { Coach, Companion, type Journey } from './Journey.tsx';
+import { journeyCopy } from './journeyCopy.ts';
 import { RoomDialog } from './RoomDialog.tsx';
 import { executePractice, inspectRun, type Replay, type Subject } from './practiceRun.ts';
 
@@ -9,6 +11,16 @@ const Sprite = lazy(() => import('../blocks/SpriteStage.tsx').then(m => ({ defau
 const notes = new Map<number, string>();
 const starter = 'word = "lotus"\nprint(word.upper())\n';
 
+// A tiny editable demonstration, independent of the current question.
+function example(language: Subject) {
+  if (language === 'python') return 'lanterns = 2 * 3\nprint(lanterns)\n';
+  const number = { block: { type: 'math_number', fields: { NUM: 6 } } };
+  const block = language === 'scratch'
+    ? { type: 'sprite_say', inputs: { MESSAGE: number } }
+    : { type: 'text_print', inputs: { TEXT: number } };
+  return JSON.stringify({ blocks: { languageVersion: 0, blocks: [{ ...block, x: 12, y: 12 }] }, variables: [] });
+}
+
 class PracticeBoundary extends Component<{ children: ReactNode; failure: string }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() { return { failed: true }; }
@@ -16,13 +28,17 @@ class PracticeBoundary extends Component<{ children: ReactNode; failure: string 
 }
 
 // No prompt, exam choice, persistence callback, lesson identifier or marking object is accepted.
-export function Practice({ language, locale, question, onDismiss }: {
+export function Practice({ language, locale, question, onDismiss, journey }: {
+  journey?: Journey;
   language: Subject; locale: Locale; question: number; onDismiss: () => void;
 }) {
   const en = locale === 'en';
   const python = language === 'python';
   const [open, setOpen] = useState(false);
-  const [code, setCode] = useState(python ? starter : '{}');
+  const [guide, setGuide] = useState(() => !!journey && !journey.seen('playground'));
+  const [ran, setRan] = useState(false);
+  const [code, setCode] = useState(() => guide ? example(language) : python ? starter : '{}');
+  const dismissGuide = () => { journey?.mark('playground'); setGuide(false); };
   const [input, setInput] = useState('');
   const [replay, setReplay] = useState<Replay>();
   const [running, setRunning] = useState(false);
@@ -48,6 +64,7 @@ export function Practice({ language, locale, question, onDismiss }: {
     pending.current = false;
     setRunning(false);
     setFailed(false);
+    setRan(false);
     setReplay(undefined);
   };
   const run = async (step: boolean) => {
@@ -60,10 +77,17 @@ export function Practice({ language, locale, question, onDismiss }: {
     pending.current = true;
     setRunning(true);
     setFailed(false);
+    setRan(false);
     setReplay(undefined);
     try {
       const next = await executePractice(language, code, input, step);
-      if (generation.current === ticket) setReplay(next);
+      if (generation.current === ticket) {
+        setReplay(next);
+        if (guide && !step && next.result.kind === 'ok') {
+          dismissGuide();
+          setRan(true);
+        }
+      }
     } catch {
       if (generation.current === ticket) setFailed(true);
     } finally {
@@ -101,7 +125,11 @@ export function Practice({ language, locale, question, onDismiss }: {
     </aside>
     {open && <RoomDialog practice title={en ? 'Playground' : 'สนามทดลอง'} locale={locale} onClose={close}>
       <p className="hk-separate">{en ? 'Practice won’t change your answer or score.' : 'โค้ดฝึกไม่เปลี่ยนคำตอบหรือคะแนน'}</p>
-      <div className="hk-panel-label"><b>{languageName}</b>{python && <code>practice.py</code>}</div>
+      {guide && <Coach locale={locale} role="qilin" cheer onSkip={dismissGuide}>
+        <strong>{journeyCopy[locale].lab}</strong>
+        <p>{language === 'scratch' ? journeyCopy[locale].runScratch : journeyCopy[locale].run}</p>
+      </Coach>}
+      <div className="hk-panel-label">{journey && !guide && <Companion role="qilin" cheer/>}<b>{languageName}</b>{python && <code>practice.py</code>}</div>
       <PracticeBoundary failure={unavailable}>
         {python ? <div className="hk-editor" dir="ltr" translate="no">
           <pre ref={gutter} aria-hidden="true">{code.split('\n').map((_,i) => <span key={i} data-active={current?.number === i+1 || undefined}>{i+1}</span>)}</pre>
@@ -144,6 +172,7 @@ export function Practice({ language, locale, question, onDismiss }: {
         <strong>{en ? 'Output' : 'ผลลัพธ์'}</strong>
         <pre translate="no">{running ? progress : error || (view ? view.output || nothing : waiting)}</pre>
       </div>
+      {ran && <p role="status">{journeyCopy[locale].ran}</p>}
       {(result?.truncated || result?.traceCut) && <p>{en ? 'Only part of the run is shown.' : 'แสดงผลการรันเพียงบางส่วน'}</p>}
       <button type="button" className="hk-return" onClick={close}>
         <ChevronLeft aria-hidden="true"/>{en ? `Return to question ${question}` : `กลับไปข้อ ${question}`}

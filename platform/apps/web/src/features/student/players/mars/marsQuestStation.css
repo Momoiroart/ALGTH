@@ -1,0 +1,61 @@
+/* The approved right-aligned camera crops by height. Anchor to the sand beyond the
+   wheels, inside the same strip as the full, still and phone cameras. */
+.mars-quest-station {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+@media (max-width: 720px) {
+  .mars-quest-station { height: var(--quest-strip, 140px); }
+}
+.mars-quest-site {
+  position: absolute;
+  bottom: 6%;
+  right: 0;
+  height: 42%;
+  aspect-ratio: 240 / 260;
+}
+.mars-quest-site::before {
+  content: "";
+  position: absolute;
+  inset: 69% 0 7%;
+  background: radial-gradient(ellipse, var(--ink), transparent 70%);
+  opacity: .68;
+}
+.mars-quest-site img {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.mars-quest-site span {
+  position: absolute;
+  width: 26%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle, var(--surface), var(--map-lamp) 14%, transparent 68%);
+  opacity: 0;
+}
+
+/* Follow the existing banner's keyboard, touch, calm and burst lifecycle. No second timer. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-lite]) .quest-motion[data-phase="hover"] ~ .mars-quest-station .mars-quest-site span:first-of-type {
+    opacity: .85;
+  }
+  html:not([data-lite]) .quest-motion[data-phase="click"] ~ .mars-quest-station .mars-quest-site span {
+    animation: mars-quest-signal 600ms ease-out;
+  }
+
+  /* A-05. LearnerLink already owns the native transition and calm preference.
+     Match only the M1 star's destination image and the selected surface marker.
+     All controls stay in place. Unsupported browsers navigate normally. */
+  html:not([data-lite]) [data-mars-launch],
+  html:not([data-lite]) .expanded-atlas[data-world="mars"]:not([data-calm]) [data-mars-arrival] {
+    view-transition-name: mars-m1-destination;
+  }
+}
+@keyframes mars-quest-signal {
+  0%, 100% { opacity: 0; }
+  24%, 44% { opacity: 1; }
+}

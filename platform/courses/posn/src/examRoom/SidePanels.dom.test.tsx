@@ -47,15 +47,16 @@ it('loads one continuous valley in depth order and starts motion only after the 
   await mount();
   expect(host.querySelector('.hk-scenery')?.getAttribute('aria-hidden')).toBe('true');
   expect(host.querySelector('.hk-still')).toBeNull();
-  expect(images().map(i => i.dataset.layer)).toEqual(['back','mid','front']);
+  expect(images().map(i => i.closest<HTMLElement>('[data-layer]')?.dataset.layer)).toEqual(['back','mid','front']);
   for (const image of images().reverse()) {
-    expect(image.src).toContain('hkico-exam-' + image.dataset.layer + '.webp');
+    expect(image.src).toContain('hkico-exam-' + image.closest<HTMLElement>('[data-layer]')?.dataset.layer + '.webp');
     expect(image.alt).toBe('');
     expect(host.querySelector('[data-ready]')).toBeNull();
     act(() => { image.dispatchEvent(new Event('load')); });
   }
   const depth = host.querySelector<HTMLElement>('.hk-depth[data-ready]')!;
   expect(depth).toBeTruthy();
+  expect(depth.querySelectorAll('[data-layer=mid] .hk-seal')).toHaveLength(2);
   expect(depth.querySelectorAll('.hk-trial-edge')).toHaveLength(2);
   for (const selector of ['.hk-wisp','.hk-embers','.hk-spirit','.hk-lotus']) {
     expect(depth.querySelectorAll(selector)).toHaveLength(2);

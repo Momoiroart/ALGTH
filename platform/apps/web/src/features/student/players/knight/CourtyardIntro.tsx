@@ -1,5 +1,5 @@
 import { FeatureIntro } from '../../intro/FeatureIntro';
-import { kitFaces } from './kitSprite';
+import idle from './art/kit-idle.webp';
 import flag from './art/flag.webp';
 import crate from './art/crate.webp';
 import pit from './art/pit.webp';
@@ -7,7 +7,7 @@ import pit from './art/pit.webp';
 const plan = {
   title: { en: 'Plan the whole trip', th: 'วางแผนให้ครบก่อนเดิน' },
   shots: [
-    { art: kitFaces.ready, fit: 'contain', caption: { en: 'Kit waits while you line up the arrows.', th: 'คิทจะรอให้เธอเรียงลูกศรก่อน' } },
+    { art: idle, caption: { en: 'Kit waits while you line up the arrows.', th: 'คิทจะรอให้เธอเรียงลูกศรก่อน' } },
     { art: flag, fit: 'contain', caption: { en: 'Press Play once. Kit follows the arrows in order.', th: 'กดเล่นครั้งเดียว คิทจะเดินตามลูกศรทีละคำสั่ง' } },
   ],
   say: { en: 'Drag arrows to the plan, or tap them. Count the steps to the flag.', th: 'นับก้าวไปถึงธง แล้วลากลูกศรลงแถบแผน หรือแตะลูกศร' },
@@ -32,6 +32,6 @@ export function CourtyardIntro({ locale, bridge, queued, done }: {
     title={lesson.title} cutscene={lesson.shots} tutorial={{
       target: queued ? '.ck .kit-program-play' : bridge ? '.ck .kit-move-key[data-key="push"]' : '.ck .kit-program',
       say: queued ? { en: 'Press Play to run the plan. Watch each step light up.', th: 'กดเล่นเมื่อวางแผนครบแล้ว ดูคำสั่งสว่างทีละขั้น' } : lesson.say,
-      done, side: 'above',
+      done, side: !queued && !bridge ? 'above' : undefined,
     }} />;
 }

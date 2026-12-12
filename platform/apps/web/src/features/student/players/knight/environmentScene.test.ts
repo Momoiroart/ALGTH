@@ -62,8 +62,12 @@ it('keeps the sculpted Camp independent of the seven plates', () => {
 it.each(worlds)('$plate requests only an imported URL and keeps a fallback below it', ({ theme, plate }) => {
   const file = 'ck-env-' + plate + '.webp';
   const image = stageBackdrop(theme, { ['./env/' + file]: '/static/hash-' + file });
-  expect(image?.props.style.backgroundImage).toContain('url("/static/hash-' + file + '"), radial-gradient(');
-  expect(stageBackdrop(theme, {})?.props.style.backgroundImage).toMatch(/^radial-gradient\([^)]*\)$/);
+  // The global Lite rule removes CSS images, including inline ones.
+  expect(image?.props.children).toMatchObject({ type: 'img', props: { src: '/static/hash-' + file, alt: '' } });
+  const fallback = stageBackdrop(theme, {})?.props;
+  expect(fallback.children).toBeFalsy();
+  expect(fallback.style.backgroundColor).toBeTruthy();
+  expect(fallback.style.backgroundImage).toMatch(/^radial-gradient\([^)]*\)$/);
 });
 
 const modes = ['full', 'still'] as const;

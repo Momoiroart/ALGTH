@@ -7,6 +7,7 @@ import { useEffect, useState } from 'react';
 import type { CSSProperties } from 'react';
 import { Star } from 'lucide-react';
 import { cue, isCalm } from '@algorithmics/course-sdk';
+import lantern from './art/lantern.webp';
 import { winCopy } from './copy';
 import './celebration.css';
 
@@ -41,7 +42,7 @@ export function celebrationCalm(): boolean {
   return typeof media === 'function' && media('(prefers-reduced-motion: reduce)').matches;
 }
 
-export function WinCelebration({ stars, locale }: { stars: number; locale: 'en' | 'th' }) {
+export function WinCelebration({ stars, locale, lamp = true }: { lamp?: boolean; stars: number; locale: 'en' | 'th' }) {
   const count = Math.max(1, Math.min(3, Math.round(stars)));
   const t = winCopy[locale];
   const [calm] = useState(celebrationCalm);
@@ -54,6 +55,7 @@ export function WinCelebration({ stars, locale }: { stars: number; locale: 'en' 
 
   return <div className="ck-win" data-calm={calm ? '' : undefined}>
     <p className="ck-win-stars" role="img" aria-label={t.starsLabel(count)}>
+      {lamp && <span className="ck-win-lamp" aria-hidden="true"><img src={lantern} alt="" /></span>}
       {Array.from({ length: count }, (_, i) => (
         <span key={i} className="ck-win-star" style={{ '--i': i } as CSSProperties}><Star aria-hidden strokeWidth={2.25} fill="currentColor" /></span>
       ))}

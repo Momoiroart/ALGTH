@@ -25,9 +25,9 @@ export function GuardianIntro({ locale, queued, done, retry }: { locale: 'th' | 
         en: 'Add the steps to the flag. Press Play and watch the stone change.',
         th: 'เติมก้าวเดินไปธง แล้วกดเล่น ดูว่าหินเปลี่ยนอย่างไร',
       } : {
-        en: 'Plan a step beside the guardian. Drag Sword into the plan next, or tap it.',
+        en: 'Plan a walk to the tile beside the guardian. Drag Sword into the plan next, or tap it.',
         th: 'วางแผนเดินไปชิดผู้พิทักษ์ แล้วลากดาบลงแถบคำสั่ง หรือแตะดาบ',
       },
-      side: 'above', done,
+      side: retry ? 'above' : undefined, done,
     }} />;
 }

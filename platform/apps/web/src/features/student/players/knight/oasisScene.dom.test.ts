@@ -57,9 +57,9 @@ it.each([['en', 'New: plant the oasis'], ['th', 'ใหม่: ปลูกโ�
   expect(Object.keys(localStorage).some(k => k.endsWith(':ck.plant'))).toBe(true);
 }, JSON.stringify({ v: 2, stars: Object.fromEntries(Array.from({ length: 7 }, (_, i) => [`ck2-t${i + 1}`, 3])) })));
 
-it('shows no planting intro on an Oasis stage that is not on the kit (stage 1)', () => withOasis('en', 'calm', async () => {
+it('teaches Plant on the very first bed on the flat board (stage 1)', () => withOasis('en', 'calm', async () => {
   await act(async () => { vi.advanceTimersByTime(400); });
-  expect(document.querySelector('[data-feature="ck.plant"]')).toBeNull();
+  expect(document.querySelector('.intro-cutscene[data-feature="ck.plant"]')).not.toBeNull();
 }));
 
 it.each(['full', 'calm', 'lite'] as const)('grows one palm on its own tile and greens exactly three cells in %s', mode => withOasis('en', mode, async ({ host, press, progress }) => {

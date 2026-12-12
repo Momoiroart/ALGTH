@@ -1,5 +1,6 @@
 import { FeatureIntro } from '../../intro/FeatureIntro';
 import { kitFaces } from './kitSprite';
+import idle from './art/kit-idle.webp';
 import flag from './art/flag.webp';
 import crab from './art/crab.webp';
 import baby from './art/prop-baby-dragon.webp';
@@ -8,7 +9,7 @@ const intros = {
   repeat: {
     title: { en: 'Climb the tower', th: 'ขึ้นหอคอย' },
     shots: [
-      { art: kitFaces.ready, fit: 'contain', caption: { en: 'Kit wants to meet the little dragon.', th: 'คิทอยากไปพบมังกรน้อย' } },
+      { art: idle, caption: { en: 'Kit wants to meet the little dragon.', th: 'คิทอยากไปพบมังกรน้อย' } },
       { art: flag, fit: 'contain', caption: { en: 'Repeat one arrow to cross the long bridge.', th: 'ใช้ลูกศรเดียวเดินซ้ำข้ามสะพานยาว' } },
     ],
     say: { en: 'Drag an arrow to the plan and hold to count, or use + and tap an arrow.', th: 'ลากลูกศรไปค้างบนแถบแผนเพื่อนับก้าว หรือกด + แล้วแตะลูกศร' },
@@ -27,7 +28,7 @@ const intros = {
       { art: baby, fit: 'contain', caption: { en: 'The little dragon is waiting for the hearth to glow.', th: 'มังกรน้อยรอให้เตาผิงสว่างอยู่' } },
       { art: flag, fit: 'contain', caption: { en: 'Use Torch beside the hearth to open the last stretch.', th: 'ใช้คบเพลิงข้างเตาผิงเพื่อเปิดทางช่วงสุดท้าย' } },
     ],
-    say: { en: 'Repeat Right 6 times, add Torch, then repeat Right 6 more times.', th: 'ขวาซ้ำ 6 ครั้ง ใส่คบเพลิง แล้วขวาซ้ำอีก 6 ครั้ง' },
+    say: { en: 'Count the steps to the tile beside the hearth. Add Torch there, then plan the last steps to the flag.', th: 'นับก้าวให้หยุดข้างเตาผิง ใส่คบเพลิง แล้ววางแผนเดินต่อให้ถึงธง' },
   },
 } as const;
 
@@ -42,6 +43,6 @@ export function DragonIntro({ locale, kind, done, queued, retry }: {
         : kind === 'repeat' ? '.ck .kit-move-dock' : '.ck .kit-move-key[data-key="torch"]',
       say: retry ? { en: 'Check the marked step and adjust your plan.', th: 'ดูขั้นที่ทำเครื่องหมาย แล้วปรับแผนใหม่' }
         : queued ? { en: 'Finish the route to the flag, then press Play.', th: 'เติมเส้นทางไปถึงธง แล้วกดเล่น' } : lesson.say,
-      side: 'above',
+      side: retry ? 'above' : undefined,
     }} />;
 }

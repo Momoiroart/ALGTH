@@ -4,7 +4,7 @@ import mid from './hkico-exam-mid.webp';
 import front from './hkico-exam-front.webp';
 import still from './hkico-exam-still.webp';
 import mobile from './hkico-exam-mobile.webp';
-import { TrialEffects, type TrialProps } from './TrialEffects.tsx';
+import { TrialEffects, TrialSeals, type TrialProps } from './TrialEffects.tsx';
 
 const layers = { back, mid, front };
 const motion = '(min-width: 900px) and (prefers-reduced-motion: no-preference)';
@@ -74,10 +74,17 @@ function Panorama({ trial }: TrialProps) {
   }, [ready]);
   if (failed) return <Still/>;
   return <div className="hk-depth" ref={root} data-ready={ready || undefined}>
-    {Object.entries(layers).map(([layer, src]) => <img key={layer} alt="" draggable={false}
-      src={src} data-layer={layer} width="1920" height="1080" decoding="async"
-      onLoad={() => setLoaded(value => value + 1)} onError={() => setFailed(true)}/>)}
-    {ready && <TrialEffects trial={trial}/>}
+    {Object.entries(layers).map(([layer, src]) => {
+      const image = <img alt="" draggable={false} src={src} width="1920" height="1080" decoding="async"
+        onLoad={() => setLoaded(value => value + 1)} onError={() => setFailed(true)}/>;
+      return <div key={layer} data-layer={layer}>
+        {layer === 'mid' ? <div className="hk-stones">
+          {image}
+          {ready && <TrialSeals trial={trial}/>}
+        </div> : image}
+      </div>;
+    })}
+    {ready && <TrialEffects/>}
   </div>;
 }
 

@@ -6,6 +6,7 @@
 // there. Stars are the game's own.
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { CSSProperties, ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { ArrowDown, ArrowLeft, ArrowRight, ArrowUp, Flame, Hand, Minus, Plus, Repeat, RotateCcw, Sprout, Sword, Zap } from 'lucide-react';
 import { FaceCard, GameZone, GridBoard, MoveDock, MoveDockDropContext, Pong, ProgramControls, ProgramStrip, programSlot, RepeatCountControl, TaskTrail } from '@algorithmics/ui';
 import type { DockDragState, GridCell, MoveKey, SpriteClip, TrailStop } from '@algorithmics/ui';
@@ -41,7 +42,7 @@ import type { StageDirection } from '../stage-kit/types';
 import { campGroundSources, campPicture, campPlateSources, campTheme } from './knight/campStage';
 import { OASIS_STAGE_TASKS, OASIS_THEME, oasisCells, oasisGrass, oasisPicture } from './knight/oasisStage';
 import { groundTileAt } from '../stage-kit/groundTiles';
-import { CampIntros, CampLessonEnd, campKeysLine, campRibbonCopy, DRAG_FEATURE } from './knight/CampIntros';
+import { CampIntros, campKeysLine, campRibbonCopy, DRAG_FEATURE } from './knight/CampIntros';
 import { OasisIntros } from './knight/OasisIntros';
 import { useFirstTime } from '../intro/FeatureIntro';
 import { CHIME_MS, CLEAR_MS } from '../stage-kit/guardianMotion';
@@ -65,6 +66,7 @@ import { FLARE_MS, TORCH_MS } from '../stage-kit/dragonMotion';
 import { DRAGON_VERSION, dragonTasks } from './knight/tasks-dragon';
 import { WorksheetPlayer } from './knight/WorksheetPlayer';
 import { useGameFeel } from './knight/useGameFeel';
+import { KnightLessonEnd } from './knight/KnightLessonEnd';
 import { WinCelebration } from './knight/WinCelebration';
 import { HOLD_TICK_MS, ghostPath, holdCount } from './knight/gameFeel';
 import { worksheetLessons } from './knight/tasks-worksheets';
@@ -288,7 +290,7 @@ function readPlanDraft(raw: string, tasks: readonly Task[], supportsRepeat: bool
 }
 const writePlanDraft = (draft: PlanDraft) => JSON.stringify(draft);
 
-function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCompleted, initialPrediction, points, onProgress, onRun, onComplete }: PlayerProps) {
+function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCompleted, initialPrediction, onProgress, onRun, onComplete }: PlayerProps) {
   const cfg = LESSONS[slug] ?? DEFAULT_LESSON;
   const tasks = cfg.tasks;
   const t = cfg.copy[locale];
@@ -321,11 +323,13 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   // The shared stage kit (Owner #11777): Lesson 1 plays in the 3D camp diorama; the program ribbon under it records
   // every step this run; the way Kit faces includes up and down; a new run snaps the scene back.
   // Lesson 2 (Oasis) plays its checkpoint stages on the same kit (STAGE-ADAPTER-SPEC.md); Camp-only extras (plates,
-  // intros, the lesson-end beat) stay on `campStage`.
+  // intros) stay on `campStage`.
   const campStage = slug === 'ck-l1';
   const oasisStage = slug === 'ck-l2' && OASIS_STAGE_TASKS.has(task.id);
   const caveStage = slug === 'ck-l3' && CAVE_STAGE_TASKS.has(task.id);
   const onStage = campStage || oasisStage || caveStage;
+  // Even on flat Oasis/Cave boards, the whole win card must clear the short mobile scene.
+  const chapter = campStage || slug === 'ck-l2' || slug === 'ck-l3';
   const [ribbon, setRibbon] = useState<readonly RibbonStep[]>([]);
   const ribbonId = useRef(0);
   const [heading, setHeading] = useState<StageDirection | undefined>();
@@ -334,10 +338,9 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const [stagePose, setStagePose] = useState<'torch' | undefined>();
   const poseTimer = useRef<ReturnType<typeof setTimeout>>(undefined);
   useEffect(() => () => clearTimeout(poseTimer.current), []);
-  /** The learner's first real drag (or keyboard step): the drag tutorial is done. */
-  const [dragged, setDragged] = useState(false);
+  // Only a successful step counts, whichever input the learner chose.
+  const [moved, setMoved] = useState<Tap>();
   const dragIntro = useFirstTime(DRAG_FEATURE);
-  const [ending, setEnding] = useState(false);
   const finishInFlight = useRef(false);
   /** How long Kit stays shown on a pit tile before he climbs back to the start (the kit-pit-fall beat). */
   const PIT_FALL = 450;
@@ -374,7 +377,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     setVisualGrowth({});
     setWalked([]);
     setTileEffect(undefined);
-    setRibbon([]); setHeading(undefined); setRun(r => r + 1); setLitFrom(undefined); setStagePose(undefined); clearTimeout(poseTimer.current);
+    setMoved(undefined); setRibbon([]); setHeading(undefined); setRun(r => r + 1); setLitFrom(undefined); setStagePose(undefined); clearTimeout(poseTimer.current);
     setIndex(i); setState(fresh); setShown(fresh); setLine({ text: t.say.start, mood: 'idle' }); setShownLine({ text: t.say.start, mood: 'idle' }); setMood(undefined); setClip('idle'); setFacing('right');
     // On a phone the Next stage button is under the board: bring the new board back into view (self-score 390/375/360).
     const stage = stageRef.current;
@@ -391,6 +394,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     if (what === 'left' || what === 'right') setFacing(what);
     if (what === 'left' || what === 'right' || what === 'up' || what === 'down') setHeading(what);
     const { state: next, outcome } = tap(board, state, what);
+    if (campStage && outcome.kind === 'moved') setMoved(what);
     if (onStage) {
       const bumped = outcome.kind === 'blocked' || outcome.kind === 'no-lantern' || outcome.kind === 'already-lit' || outcome.kind === 'no-crab';
       const name = (t.keys as Partial<Record<Tap, string>>)[what] ?? what;
@@ -511,8 +515,6 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       await onRun(evidence);
       await onComplete(evidence);
       setSaving('done'); setLine({ text: t.say.allDone, mood: 'right' }); cue('pass');
-      // Lesson end (Owner #11777 CK 6ก): the camp's lanterns burn and XP flies to the bar, about 3 s, skippable.
-      if (campStage) setEnding(true);
     } catch { setSaving('failed'); setLine({ text: t.say.saveFailed, mood: 'look' }); }
     finally { finishInFlight.current = false; }
   };
@@ -524,7 +526,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     const actionKey: Tap = board.keys.includes('plant') ? 'plant' : board.keys.includes('torch') ? 'torch' : 'light';
     const keys: Record<string, Tap> = { ArrowLeft: 'left', ArrowRight: 'right', ArrowUp: 'up', ArrowDown: 'down', ' ': actionKey };
     const onKey = (event: KeyboardEvent) => {
-      if (slug === 'ck-l3' && document.querySelector?.('.intro-cutscene[data-feature="ck.torch"]')) return;
+      if (document.querySelector?.('.intro-cutscene[data-feature^="ck."], .ck-lesson-end[open]')) return;
       const what = keys[event.key];
       const el = event.target as HTMLElement | null;
       // Space on a focused dock key is the stage action, never a second press of that key (AppSheet tickets).
@@ -614,12 +616,12 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const dropTarget = () => onStage
     ? stageRef.current?.querySelector('.stage-ribbon') ?? null
     : stageRef.current?.querySelector('.kit-gamezone-scene') ?? null;
-  const sceneDrop = { target: dropTarget, onDrop: (key: MoveKey) => { setDragged(true); play(key); }, onDragChange: setDragging };
+  const sceneDrop = { target: dropTarget, onDrop: (key: MoveKey) => play(key), onDragChange: setDragging };
   const ribbonWords = campRibbonCopy[locale];
   const dockContent = (
     <div className="ck-dock-wrap">
       {onStage && <StepRibbon steps={ribbon} label={ribbonWords.label} empty={ribbonWords.empty} count={ribbonWords.count(ribbon.length)}
-        drop={dragging ? (dragging.over ? 'over' : 'ready') : undefined} hint={index === 0 || !dragIntro.seen} />}
+        drop={dragging ? (dragging.over ? 'over' : 'ready') : undefined} hint={campStage && !initialCompleted && !dragIntro.seen} />}
       <MoveDockDropContext.Provider value={sceneDrop}>
         <MoveDock keys={dockKeys} show={board.keys} onTap={play} disabled={state.won} />
       </MoveDockDropContext.Provider>
@@ -629,7 +631,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const winCard = state.won && winBeat ? (
     <div className="ck-after" role="group" aria-labelledby="ck-after-title">
       <p id="ck-after-title" className="ck-after-title">{line.text}</p>
-      <WinCelebration stars={starsFor(state.taps, task.fewest)} locale={locale} />
+      <WinCelebration stars={starsFor(state.taps, task.fewest)} locale={locale} lamp={chapter} />
       <div className="ck-after-actions">
         {!last && <button ref={mainAfter} type="button" className="ck-btn ck-btn-big" data-main="" onClick={() => open(index + 1)}>{t.nextTask}<ArrowRight aria-hidden strokeWidth={2.25} /></button>}
         {last && allDone && saving !== 'done' && <button ref={mainAfter} type="button" className="ck-btn ck-btn-big" data-main="" disabled={saving === 'busy'} onClick={() => void finish()}>{saving === 'busy' ? t.say.saving : t.finish}</button>}
@@ -691,17 +693,16 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     </header>
     <div className="ck-main">
       <div ref={stageRef} className="ck-stage-wrap" data-feel={feelTier} data-terrain={lanternEntrance ? 'lantern' : oasisScene ? 'oasis' : undefined} data-drop={dragging ? (dragging.over ? 'over' : 'ready') : undefined}>
-        <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} dock={dockContent} motion={motion} overlay={onStage ? undefined : winCard} bloom={bloom}
+        <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} dock={dockContent} motion={motion} overlay={chapter ? undefined : winCard} bloom={bloom}
           background={cfg.theme === 'custom' ? <div className="kit-gamezone-bg ck-circuit-backdrop" aria-hidden="true"><span data-depth={8}/><span data-depth={18}/></div> : backdrop}
           position={{ x: shown.at.x / Math.max(1, board.width - 1), y: shown.at.y / Math.max(1, board.height - 1) }}>
           {scene}
         </GameZone>
-        {onStage && winCard && <div className="ck-camp-result">{winCard}</div>}
-        {campStage && <CampIntros locale={locale} stageIndex={index} lit={shown.lit.length > 0} hasLantern={board.lanterns.length > 0}
-          dragged={dragged || ribbon.length >= 3} onDragSeen={dragIntro.markSeen}/>}
-        {campStage && ending && <CampLessonEnd locale={locale} points={points} onDone={() => setEnding(false)}/>}
-        {oasisStage && <OasisIntros locale={locale} planted={shown.planted.length > 0}/>}
-        {slug === 'ck-l3' && board.keys.includes('torch') && <CaveIntros ribbon={caveStage} locale={locale} scared={shown.scared.length > 0}/>}
+        {chapter && winCard && <div className="ck-camp-result">{winCard}</div>}
+        {campStage && !initialCompleted && !stars[task.id] && <CampIntros locale={locale} stageIndex={index} lit={shown.lit.length > 0} hasLantern={board.lanterns.length > 0}
+          dragged={!!moved} moved={moved} onDragSeen={dragIntro.markSeen}/>}
+        {slug === 'ck-l2' && !initialCompleted && !stars[task.id] && <OasisIntros locale={locale} board={board} shown={shown} ribbon={oasisStage}/>}
+        {slug === 'ck-l3' && !initialCompleted && !stars[task.id] && <CaveIntros ribbon={caveStage} locale={locale} board={board} shown={shown}/>}
       </div>
       <aside className="ck-card" aria-labelledby="ck-task-title">
         <div className="ck-card-head">
@@ -757,6 +758,9 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const [replaying, setReplaying] = useState(false);
   const supportsRepeat = loopStage;
   const [draft, setDraft] = useState(() => readPlanDraft(initialCode, tasks, supportsRepeat));
+  // A win can commit the final move and the draft together. Keep the courtyard
+  // guide mounted through that render so it can remember Play or Push.
+  const [completedOnEntry] = useState(draft.complete);
   const [index, setIndex] = useState(() => Math.min(draft.complete.length, tasks.length - 1));
   const task = tasks[index];
   const board = useMemo(() => readBoard(task), [task]);
@@ -905,11 +909,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
         stopHold(); holdCommitted.current = true;
         return;
       }
-      if (tower && document.querySelector('.intro-cutscene[data-feature^="ck.tower-"]')) return;
-      if (castle && document.querySelector('.intro-cutscene[data-feature="ck.castle-keys"]')) return;
-      if (frost && document.querySelector('.intro-cutscene[data-feature^="ck.frost-"]')) return;
-      if (mountain && document.querySelector('.intro-cutscene[data-feature="ck.stone-guardian"]')) return;
-      if (courtyard && document.querySelector('.intro-cutscene:is([data-feature="ck.play-all"], [data-feature="ck.push-bridge"])')) return;
+      if (document.querySelector?.('.intro-cutscene[data-feature^="ck."], .ck-lesson-end[open]')) return;
       const what = event.key === ' ' ? shortcut : keys[event.key];
       const target = event.target as HTMLElement | null;
       // Space on a focused dock key queues the stage shortcut (or nothing), never that key again (AppSheet tickets).
@@ -923,7 +923,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [courtyard, mountain, frost, castle, tower, loopStage, enqueue, shortcut, holding, stopHold]);
+  }, [loopStage, enqueue, shortcut, holding, stopHold]);
   const remove = (at: number) => {
     if (playing || state.won) return;
     editBlocks(blocks.filter((_, i) => i !== at));
@@ -973,7 +973,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
         const code = writePlanDraft(saved);
         setDraft(saved);
         if (planStage) setReplaying(false);
-        setBlocks([]); setLine(t.say.won(starsFor(current.taps, task.fewest), current.taps, task.fewest));
+        setClip('cheer'); setBlocks([]); setLine(t.say.won(starsFor(current.taps, task.fewest), current.taps, task.fewest));
         setClever(queue.some(item => typeof item !== 'string' && item.times >= 2));
         cue('win'); feel('win');
         onProgress({ code, attempts: count });
@@ -1125,7 +1125,11 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   };
   const last = index === tasks.length - 1;
   const readyToFinish = last && !replaying && saving !== 'done' && !playing && tasks.every(item => draft.complete.includes(item.id));
-  const winCard = state.won || readyToFinish ? <div className="ck-after" role="group" aria-label={readyToFinish ? t.finish : t.nextTask}>
+  const showResult = !playing && (state.won || readyToFinish);
+  useEffect(() => {
+    if (showResult) mainAfter.current?.focus({ preventScroll: true });
+  }, [showResult]);
+  const winCard = showResult ? <div className="ck-after" role="group" aria-label={readyToFinish ? t.finish : t.nextTask}>
     {state.won && <WinCelebration stars={starsFor(state.taps, task.fewest)} locale={locale} />}
     {clever && <p className="ck-clever" role="status">{locale === 'th' ? 'ลูปกระชับเยี่ยม!' : 'Clever loop!'}</p>}
     {!last && <button type="button" className="ck-btn ck-btn-big" data-main="" ref={mainAfter} disabled={playing} onClick={() => { if (playing) return; const nextIndex = index + 1; const next = tasks[nextIndex]; setIndex(nextIndex); if (mountain || loopStage) setHeading('right'); if (planStage) { setFacing('right'); setRun(n => n + 1); } setState(startState(readBoard(next))); setBlocks([]); setFailed(-1); setActive(-1); setLine(startLine); setClip('idle'); }}>{t.nextTask}</button>}
@@ -1153,20 +1157,25 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const flatPlan = <GridBoard cells={cells} at={state.at} art={cfg.art} label={t.board} reading={reading} knight={<Pong sprite={kitSprite} clip={clip} face={facing} />}
           marks={ghost.map((cell, i) => <span key={`${cell.x},${cell.y}`} className="ck-ghost" data-ghost={i === ghost.length - 1 ? 'end' : 'step'} style={{ '--gx': cell.x + 1, '--gy': cell.y + 1 } as CSSProperties}>{i === ghost.length - 1 ? `×${holding?.count}` : ''}</span>)} />;
   return <section className="ck" lang={locale}>
-    {tower && !readyToFinish && <DragonIntro locale={locale}
-      kind={task.requiresTorchTargets ? 'hearth' : board.crabs.length ? 'crab' : 'repeat'}
-      done={board.crabs.length ? state.scared.length > 0 : queue.some(item => typeof item !== 'string' && item.times > 1 && item.tap !== 'torch')}
-      queued={queue.some(item => (typeof item === 'string' ? item : item.tap) === 'torch')} retry={failed >= 0} />}
-    {castle && <CastleIntro locale={locale} queued={queue.length > 0} picked={keysHeld > 0}
-      opened={state.openedLocks.length > 0} retry={failed >= 0} />}
-    {frost && <FrostIntro locale={locale} wall={board.guardians.length > 0}
-      repeated={queue.some(item => typeof item !== 'string' && item.times >= 2 && item.tap !== 'sword')}
-      queued={queue.some(item => (typeof item === 'string' ? item : item.tap) === 'sword')}
-      cleared={state.clearedGuardians.length > 0} retry={failed >= 0} />}
-    {mountain && <GuardianIntro locale={locale} retry={failed >= 0} queued={queue.includes('sword')} done={state.clearedGuardians.length > 0} />}
-    {courtyard && <CourtyardIntro locale={locale} bridge={board.crates.length > 0}
-      queued={queue.length >= task.fewest && (!board.crates.length || queue.includes('push'))}
-      done={board.crates.length ? state.filledGaps.length > 0 : state.taps >= 2 && state.bumps === 0} />}
+    {!initialCompleted && !(courtyard ? completedOnEntry : draft.complete).includes(task.id) && <>
+      {/* FeatureIntro lives under body. Keep its landscape outside the clipped board. */}
+      {(courtyard || frost || tower) && typeof document !== 'undefined' && document.body && createPortal(
+        <div className="ck-opening" aria-hidden="true">{stageBackdrop(planTheme)}</div>, document.body)}
+      {tower && <DragonIntro locale={locale}
+        kind={task.requiresTorchTargets ? 'hearth' : board.crabs.length ? 'crab' : 'repeat'}
+        done={board.crabs.length ? state.scared.length > 0 : queue.some(item => typeof item !== 'string' && item.times > 1 && item.tap !== 'torch')}
+        queued={queue.some(item => (typeof item === 'string' ? item : item.tap) === 'torch')} retry={failed >= 0} />}
+      {castle && <CastleIntro locale={locale} queued={queue.length > 0} picked={keysHeld > 0}
+        opened={state.openedLocks.length > 0} retry={failed >= 0} />}
+      {frost && <FrostIntro locale={locale} wall={board.guardians.length > 0}
+        repeated={queue.some(item => typeof item !== 'string' && item.times >= 2 && item.tap !== 'sword')}
+        queued={queue.some(item => (typeof item === 'string' ? item : item.tap) === 'sword')}
+        cleared={state.clearedGuardians.length > 0} retry={failed >= 0} />}
+      {mountain && <GuardianIntro locale={locale} retry={failed >= 0} queued={queue.includes('sword')} done={state.clearedGuardians.length > 0} />}
+      {courtyard && <CourtyardIntro locale={locale} bridge={board.crates.length > 0}
+        queued={queue.length >= task.fewest && (!board.crates.length || queue.includes('push'))}
+        done={board.crates.length ? state.filledGaps.length > 0 : state.won} />}
+    </>}
     <header className="ck-head" data-module={cfg.theme}><p className="ck-level">{supportsRepeat ? cfg.title[locale].split(' · ').slice(1).join(' · ') : t.level}</p><p className="ck-story">{cfg.story[locale]}</p><TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)} overflowHint={t.overflowHint} previousLabel={t.trailPrevious} nextLabel={t.trailNext} onPick={() => undefined} /><p className="ck-task-line" aria-hidden="true">{idea}</p></header>
     <div className="ck-main"><div ref={stageRef} className="ck-stage-wrap" data-feel={tower && !state.taps ? undefined : feelTier} data-frost={frost ? '' : undefined} data-castle={castle ? '' : undefined} data-tower={tower ? (state.taps ? 'active' : 'rest') : undefined}>
       <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} background={planStage ? stageBackdrop(planTheme) : undefined} header={<>
@@ -1211,8 +1220,24 @@ function CodingKnightPlayer(props: PlayerProps) {
   if (['ck-l9', 'ck-l10', 'ck-l11', 'ck-l12'].includes(props.slug)) {
     return <WorksheetPlayer key={props.slug} {...props} />;
   }
+  if (!/^ck-l[1-8]$/.test(props.slug)) return <GridPlayer key={props.slug} {...props} />;
+  return <KnightChapter key={props.slug} {...props} />;
+}
+
+function KnightChapter(props: PlayerProps) {
+  const [ending, setEnding] = useState(false);
   const isPlan = ['ck-l4', 'ck-l5', 'ck-l6', 'ck-l7', 'ck-l8'].includes(props.slug);
-  return isPlan ? <PlanPlayer key={props.slug} {...props} /> : <GridPlayer key={props.slug} {...props} />;
+  const Player = isPlan ? PlanPlayer : GridPlayer;
+  // Leave record_lesson_run and complete_lesson in the existing finish handlers. Failed saves never open the island.
+  const complete: PlayerProps['onComplete'] = async evidence => {
+    const result = await props.onComplete(evidence);
+    if (!props.initialCompleted) setEnding(true);
+    return result;
+  };
+  return <>
+    <Player {...props} onComplete={complete} />
+    {ending && <KnightLessonEnd slug={props.slug} locale={props.locale} onDone={() => setEnding(false)} />}
+  </>;
 }
 /** Each grid lesson's content version as the player sends it (record_lesson_run must match lessons.content_version). */
 export const gridLessonVersions: Readonly<Record<string, string>> = Object.fromEntries(Object.entries(LESSONS).map(([slug, config]) => [slug, config.version]));

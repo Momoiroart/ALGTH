@@ -41,23 +41,28 @@ function LotusSeal() {
   </svg>;
 }
 
-export function TrialEffects({ trial }: TrialProps) {
-  const [pulse, setPulse] = useState<{ kind: Signal; id: number }>();
-  useImperativeHandle(trial, () => kind => {
-    setPulse(prev => ({ kind, id: (prev?.id ?? 0) + 1 }));
-  }, []);
-  return <div className="hk-trial" aria-hidden="true" data-trial-event={pulse?.kind}>
+export function TrialEffects() {
+  return <div className="hk-trial" aria-hidden="true">
     {['left', 'right'].map(side => <div key={side} className="hk-trial-edge" data-edge={side}>
       <i className="hk-wisp"/>
       <i className="hk-embers"/>
       <Spirit/>
-      <div className="hk-seal">
-        <LotusSeal/>
-        {pulse && <i key={pulse.id} className="hk-echo" onAnimationEnd={side === 'left'
-          ? event => {
-            if (event.animationName === 'hk-echo') setPulse(current => current === pulse ? undefined : current);
-          } : undefined}/>}
-      </div>
+    </div>)}
+  </div>;
+}
+
+export function TrialSeals({ trial }: TrialProps) {
+  const [pulse, setPulse] = useState<{ kind: Signal; id: number }>();
+  useImperativeHandle(trial, () => kind => {
+    setPulse(prev => ({ kind, id: (prev?.id ?? 0) + 1 }));
+  }, []);
+  return <div className="hk-sockets" data-trial-event={pulse?.kind}>
+    {['left', 'right'].map(side => <div key={side} className="hk-seal" data-edge={side}>
+      <LotusSeal/>
+      {pulse && <i key={pulse.id} className="hk-echo" onAnimationEnd={side === 'left'
+        ? event => {
+          if (event.animationName === 'hk-echo') setPulse(current => current === pulse ? undefined : current);
+        } : undefined}/>}
     </div>)}
   </div>;
 }
