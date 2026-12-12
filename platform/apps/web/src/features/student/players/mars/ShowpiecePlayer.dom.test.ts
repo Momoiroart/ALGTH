@@ -95,6 +95,48 @@ it('overrides Zelos white dropdown text and the Lite filter reset only for Showp
   } finally { style.remove(); }
 });
 
+it.each(['th', 'en'] as const)('scopes the body-level Blockly popup to Showpiece in Full and Lite (%s)', async locale => {
+  const style = document.head.appendChild(document.createElement('style'));
+  const portal = document.body.appendChild(document.createElement('div'));
+  try {
+    // The shell loads lantern.css before the lazy Mars player. jsdom breaks ties
+    // between important rules by source order, so also check priority explicitly.
+    style.textContent = `
+      html[data-lite] body *:not(.auth-retry) { filter: none !important; background-image: none !important; }
+      .zelos-renderer.mars-${locale}-theme.blocklyDropDownDiv .blocklyMenuItemContent { color: #fff; }
+      .blocklyMenuItemHighlight { background-color: rgba(0,0,0,.1); }
+      .hkico-theme .blocklyMenuItemContent { color: #fff; }` + readFileSync(join(__dirname, 'showpiece.css'), 'utf8');
+    await mount({ locale });
+    portal.className = `blocklyDropDownDiv zelos-renderer mars-${locale}-theme`;
+    portal.innerHTML = '<div class="blocklyMenuItem blocklyMenuItemSelected"><div class="blocklyMenuItemContent">' +
+      '<div class="blocklyMenuItemCheckbox"></div>A</div></div>';
+    const row = portal.firstElementChild!;
+    const label = row.firstElementChild!, mark = label.firstElementChild!;
+    const rule = Array.from(style.sheet!.cssRules).find((r): r is CSSStyleRule =>
+      r instanceof CSSStyleRule && r.selectorText.startsWith('body:has(.mars-showpiece)') && mark.matches(r.selectorText));
+    expect(rule?.style.getPropertyPriority('filter')).toBe('important');
+    expect(rule?.style.getPropertyPriority('background-image')).toBe('important');
+    for (const lite of [false, true]) {
+      document.documentElement.toggleAttribute('data-lite', lite);
+      expect(getComputedStyle(label).color).toBe('rgb(0, 0, 0)');
+      expect(getComputedStyle(mark).filter).toBe('brightness(0)');
+      expect(getComputedStyle(mark).backgroundImage).toContain('sprites.svg');
+      // Both pointer movement and arrow keys highlight the active row.
+      row.classList.add('blocklyMenuItemHighlight');
+      expect(getComputedStyle(row).backgroundColor).toBe('rgba(0, 0, 0, 0)');
+      expect(getComputedStyle(row).outline).toContain('2px solid');
+      expect(getComputedStyle(label).color).toBe('rgb(0, 0, 0)');
+      row.classList.remove('blocklyMenuItemHighlight');
+    }
+    portal.className = 'blocklyDropDownDiv zelos-renderer hkico-theme';
+    expect(getComputedStyle(label).color).toBe('rgb(255, 255, 255)');
+    expect(getComputedStyle(mark).filter).toBe('none');
+    portal.className = `blocklyDropDownDiv zelos-renderer mars-${locale}-theme`;
+    await act(async () => root.render(null));
+    expect(getComputedStyle(label).color).toBe('rgb(255, 255, 255)');
+  } finally { portal.remove(); style.remove(); document.documentElement.removeAttribute('data-lite'); }
+});
+
 it('shows a skippable cutscene once and never grants a check for skipping', async () => {
   await mount({locale:'th'});
   const skip = document.querySelector<HTMLButtonElement>('.intro-cutscene .intro-skip')!;

@@ -60,6 +60,10 @@
 /* Zelos forces white text and draws its caret as a separate image. Lite resets filters. */
 .mars-showpiece .mars-blockly .blocklyDropdownField .blocklyDropdownText { fill: #000 !important; }
 .mars-showpiece .mars-blockly .blocklyDropdownField > image:last-of-type { filter: brightness(0) !important; }
+/* Blockly mounts the menu under body. Keep its checkmark in Lite and outline the active row without dimming it. */
+body:has(.mars-showpiece) .blocklyDropDownDiv:is(.mars-en-theme, .mars-th-theme) .blocklyMenuItemContent { color: #000 !important; }
+body:has(.mars-showpiece) .blocklyDropDownDiv:is(.mars-en-theme, .mars-th-theme) .blocklyMenuItemCheckbox { filter: brightness(0) !important; background-image: url('/blockly-media/sprites.svg') !important; }
+body:has(.mars-showpiece) .blocklyDropDownDiv:is(.mars-en-theme, .mars-th-theme) .blocklyMenuItemHighlight { background-color: transparent; outline: 2px solid #000; outline-offset: -2px; }
 /* Each sign keeps its icon and caption in calm mode. Only the glyph moves in Full. */
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-lite]):not([data-motion="calm"]) .show-sign[data-effect="solar"] svg:last-of-type { animation: show-unfold .45s ease-out; }
