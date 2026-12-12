@@ -148,7 +148,7 @@ describe('Quest List Picker choosing', () => {
     expect(banner.dataset.beat).toBe('place');
     act(() => talk.click());
     expect(banner.dataset.beat).toBe('problem');
-    expect(banner.querySelector('a.quest-map')?.getAttribute('href')).toBe('/learn/courses?course=ck&unit=m1&class=B&view=3d');
+    expect(banner.querySelector('a.quest-map')?.getAttribute('href')).toBe('/learn/courses?course=ck&unit=m1&class=B&view=atlas');
     expect(banner.querySelector('a.quest-map')?.textContent).toContain(t.questMap);
   });
 
@@ -383,7 +383,7 @@ describe('Quest List Picker first screen on a phone', () => {
     expect(all('.quest-course-card strong').map(el => el.textContent).slice(1))
       .toEqual([locale === 'th' ? 'HKICO เส้นทางสอบหลวง' : "HKICO Scholar's Road", 'HKICO Scratch']);
     expect(q('[data-course="hkico-python"]')?.getAttribute('href')).toBe('/learn/courses?course=exam&class=B');
-    expect(q('.quest-map')?.getAttribute('href')).toBe('/learn/courses?course=ck&unit=m2&class=B&view=3d');
+    expect(q('.quest-map')?.getAttribute('href')).toBe('/learn/courses?course=ck&unit=m2&class=B&view=atlas');
     expect(q('.quest-banner-cue, .quest-explore')).toBeNull();
   });
   it('never re-orders with CSS order', async () => {

@@ -67,3 +67,18 @@ it('leaves links that already name a course, the 3D chart, HKICO and unknown uni
   expect(open('?unit=desert&class=A')).toBe('?unit=desert&class=A');
   expect(open('?unit=nowhere')).toBe('?unit=nowhere');
 });
+
+it('returns from Atlas to the same Quest card and carries an explicit choice back to the map', async () => {
+  open('?course=knight&unit=camp');
+  const click = async (selector: string) => {
+    await act(async () => { host.querySelector<HTMLElement>(selector)!.click(); });
+  };
+  await click('.quest-map');
+  expect(host.querySelector('[data-stop="ck-l2"] button')?.getAttribute('aria-pressed')).toBe('true');
+  await click('[data-stop="ck-l1"] button');
+  await click('.atlas-key a');
+  expect(host.querySelector('.quest-card')?.getAttribute('data-state')).toBe('completed');
+  await click('.quest-map');
+  expect(host.querySelector('[data-stop="ck-l1"] button')?.getAttribute('aria-pressed')).toBe('true');
+  expect(host.querySelector('.atlas-start')?.getAttribute('href')).toBe('/learn/lesson/a?course=knight&unit=camp');
+});

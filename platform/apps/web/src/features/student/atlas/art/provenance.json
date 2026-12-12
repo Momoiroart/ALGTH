@@ -1,0 +1,93 @@
+{
+  "source": "CP-QP-ATLAS-2/Atlas-v2.figcraft",
+  "sourceSha256": "5b93973870ca91926829e2faf522598816a165ac659bcb4a5656ef47c527a7bb",
+  "approval": "Owner, 12 Dec 2026, Atlas v2 layout. Packaging only.",
+  "origin": "Project FigCraft vectors and existing Coding Knight cutouts in that document. No external map plates or new paid assets.",
+  "export": "FigCraft native WebP. Terrain survey groups only, markers from wide station/focus groups with label and selection removed. Contact at (120, 190) in 240 x 260.",
+  "assets": {
+    "ck-l1.webp": {
+      "width": 240,
+      "height": 260,
+      "mode": "RGBA",
+      "bytes": 13308,
+      "sha256": "e8d2e9f06f0d31ae9e7438f26db9ab809b99389904e1d8eb82057441dcbcb0b6"
+    },
+    "ck-l2.webp": {
+      "width": 240,
+      "height": 260,
+      "mode": "RGBA",
+      "bytes": 23210,
+      "sha256": "c1cd351e098ee52b68f7edd0a7f6d169812bd13182e257da3f92f69877903e13"
+    },
+    "ck-l3.webp": {
+      "width": 240,
+      "height": 260,
+      "mode": "RGBA",
+      "bytes": 14034,
+      "sha256": "1ceda14aa0c8d24779b515931143a339e37c79c0ceeaaf4101a20694acadf6b3"
+    },
+    "ck-l4.webp": {
+      "width": 240,
+      "height": 260,
+      "mode": "RGBA",
+      "bytes": 15756,
+      "sha256": "7f65df262dd617086e56cef9544eb61c2d52ac3353b354c0ffd9674e7853c3f3"
+    },
+    "ck-l5.webp": {
+      "width": 240,
+      "height": 260,
+      "mode": "RGBA",
+      "bytes": 24692,
+      "sha256": "3bdc19e6c9ac0c9fb624f374dd9d3b31f36c321923eab8ee0d31cb3c1459806c"
+    },
+    "ck-l6.webp": {
+      "width": 240,
+      "height": 260,
+      "mode": "RGBA",
+      "bytes": 18296,
+      "sha256": "e97889c5e80d369c67f121b93b9d51938bf195086d3c53466de3d4a825c7ee72"
+    },
+    "ck-l7.webp": {
+      "width": 240,
+      "height": 260,
+      "mode": "RGBA",
+      "bytes": 19062,
+      "sha256": "1a90a4a5f65cba36674c89cdc2d471f8a9ebd03ad4bd6f844a8946dad3b88ba2"
+    },
+    "ck-l8.webp": {
+      "width": 240,
+      "height": 260,
+      "mode": "RGBA",
+      "bytes": 22222,
+      "sha256": "e4690eeeb8dde88506070dbca04c47eaeb72397d816da5734367c957ace3abbf"
+    },
+    "m1-phone.webp": {
+      "width": 390,
+      "height": 772,
+      "mode": "RGBA",
+      "bytes": 175720,
+      "sha256": "258ee5746e35f2ef1e75d8707379c8d32f3b06a199aa782e9105ebccd28fa859"
+    },
+    "m1-wide.webp": {
+      "width": 1440,
+      "height": 828,
+      "mode": "RGBA",
+      "bytes": 406168,
+      "sha256": "9119c73cfa828617ddfcbff9eab3a9b6a6bbc54858e70059e06432826e5f8b14"
+    },
+    "m2-phone.webp": {
+      "width": 390,
+      "height": 772,
+      "mode": "RGBA",
+      "bytes": 170934,
+      "sha256": "be70894fe0a4dabaa2f6c0be62b9030aa9c9c578508ece1af88309af4425f01e"
+    },
+    "m2-wide.webp": {
+      "width": 1440,
+      "height": 828,
+      "mode": "RGBA",
+      "bytes": 420336,
+      "sha256": "98a70f32f1c55c23576a83534d3a4efdd96e5d9a9167b6b033df127afca2da6c"
+    }
+  }
+}

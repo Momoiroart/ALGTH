@@ -14,7 +14,8 @@
 //   #11777 every new feature opens with a short cutscene and a hands-on tutorial the first time (firstTime.tsx).
 import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, ChevronLeft, Lock, Map as MapIcon, Star } from 'lucide-react';
-import { useNavigate } from 'react-router';
+import { useLocation, useNavigate } from 'react-router';
+import { atlasFor } from '../atlas/atlasWorlds';
 import type { StudentCopy } from '../../../i18n/student.en';
 import { LearnerLink as Link } from '../LearnerLink';
 import { countLessons, lessonLink, mapLink, nextLesson, type CourseMap, type MapLesson, type MapModule } from '../courseMapModel';
@@ -88,7 +89,8 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   const byModule = (id: string) => lessons.filter(lesson => lesson.moduleId === id).sort((a, b) => a.sortOrder - b.sortOrder);
   const current = own.find(module => module.id === unit) ?? own.find(module => byModule(module.id).some(lesson => lesson.id === nextLesson(lessons)?.id)) ?? own[0];
   const quests = current ? byModule(current.id) : [];
-  const [picked, setPicked] = useState<string>();
+  const location = useLocation();
+  const [picked, setPicked] = useState<string | undefined>(() => location.state?.atlasLesson);
   const [beat, setBeat] = useState(0);
   const [unrolled, setUnrolled] = useState(0);
   // First-time tutorials end when the learner has really used the control.
@@ -143,8 +145,10 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
 
   if (!current) return <p className="quest-empty">{t.noLessons}</p>;
   const world = wallKey && t.questWorlds[wallKey];
-  // The existing lesson journey requires the selected unit. Keep this destination until Atlas is approved.
-  const mapView = withModule(current.id) + '&view=3d';
+  // Only the two mapped CK worlds use Atlas. Keep the old lesson journey for other units.
+  const mapView = withModule(current.id) + (atlasFor(course.slug, quests)
+    ? '&view=atlas' + (picked && chosen?.id === picked ? '&stop=' + encodeURIComponent(chosen.slug) : '')
+    : '&view=3d');
   const story = (t.moduleStories as Record<string, { title: string; purpose: string; story: string }>)[moduleNarrativeKey(current.id, slugs(current.id))];
   const counts = countLessons(quests);
   const stars = quests.filter(lesson => lesson.state === 'completed' || lesson.state === 'mastered').length;

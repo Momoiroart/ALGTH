@@ -60,15 +60,19 @@ it('opens the same picker on a module (?unit=) in place of the old unit page', (
   expect(html).not.toContain('id="unit-heading"');
 });
 
-it('the Quest map destination opens the current lesson journey for the selected unit and class', () => {
+it('the Quest map destination opens the approved Atlas for the selected unit and class', () => {
   const query = '?course=knight&unit=camp&class=A';
   // A sole class is implicit in courseSelection. With several classes the link must carry the explicit choice.
-  expect(hrefs(query)).toContain('/learn/courses?course=knight&unit=camp&view=3d');
+  expect(hrefs(query)).toContain('/learn/courses?course=knight&unit=camp&view=atlas');
   const twoClasses = { ...map, classes: [...map.classes, { id: 'B', name: 'Class B', courseIds: ['knight'] }] };
-  expect(hrefs(query, twoClasses)).toContain('/learn/courses' + query + '&view=3d');
-  const html = page(query + '&view=3d', twoClasses);
-  expect(html).toContain('class="lesson-journey"');
+  expect(hrefs(query, twoClasses)).toContain('/learn/courses' + query + '&view=atlas');
+  const html = page(query + '&view=atlas', twoClasses);
+  expect(html).toContain('class="lesson-atlas"');
   expect(html).not.toContain('class="quest"');
+});
+
+it('still honors the legacy view=3d link to a lesson journey', () => {
+  expect(page('?course=knight&unit=camp&view=3d')).toContain('class="lesson-journey"');
 });
 
 it('keeps the 3D module chart behind &view=3d, with the page heading', () => {

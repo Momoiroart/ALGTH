@@ -232,6 +232,7 @@ export const studentEn = {
     'ck-m1': 'Kit stands at the desert camp with the stone guardian and a cave crab.',
     'ck-m2': 'Kit stands on the snowy path with the baby dragon, below the dragon tower.',
   } as Record<'ck-m1' | 'ck-m2', string>,
+  atlasBack: 'Back to quests', atlasBackShort: 'Back',
   questMap: "Open lesson map", questMapShort: "Open map", questScholarRoad: "HKICO Scholar's Road",
   questFrostTrail: 'Kit finds a key on the snowy path.',
   questWorlds: {

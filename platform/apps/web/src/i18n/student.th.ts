@@ -219,6 +219,7 @@ export const studentTh: StudentCopy = {
     'ck-m1': 'คิตยืนอยู่ที่แคมป์กลางทะเลทราย กับผู้พิทักษ์หินและปูจากถ้ำ',
     'ck-m2': 'คิตยืนบนทางหิมะกับลูกมังกร ใต้หอคอยมังกร',
   },
+  atlasBack: 'กลับไปเลือกภารกิจ', atlasBackShort: 'กลับ',
   questMap: "เปิดแผนที่บทเรียน", questMapShort: "เปิดแผนที่", questScholarRoad: "HKICO เส้นทางสอบหลวง",
   questFrostTrail: 'คิตพบกุญแจบนทางหิมะ',
   questWorlds: {

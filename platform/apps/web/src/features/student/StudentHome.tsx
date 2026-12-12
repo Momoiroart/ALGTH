@@ -28,6 +28,8 @@ import { StudentLobby } from './StudentLobby';
 import { knightWorldTitle } from './assets/assetRegistry';
 import { isDesertCourse } from './chart/desertPlaces';
 import { HkicoExpedition } from './expedition/HkicoExpedition';
+import { LessonAtlas } from './atlas/LessonAtlas';
+import { atlasFor } from './atlas/atlasWorlds';
 import { QuestPicker } from './quest/QuestPicker';
 import { webglAvailable } from './harbor/useHarborScene';
 import { isCalm } from '@algorithmics/course-sdk';
@@ -103,6 +105,9 @@ function CourseMapView() {
     {/* Every supported course collects its passed lessons across all units; the catalog decides support, not a course ID. */}
     <TrapDeck lessons={source} t={t} locale={auth.locale} classId={classId} learner={auth.profile?.display_name}/>
   </details>;
+  const atlas = course && params.get('view') === 'atlas' && activeModule && atlasFor(course.slug, lessons);
+  if (course && atlas) return <LessonAtlas world={atlas} lessons={lessons} classId={classId}
+    locale={auth.locale} t={t} kind={playerKind(map, course.id)} calm={prefs.lite || prefs.reducedMotion || isCalm()}/>;
   if (course && quest) return <div className="course-map island-course-map" data-view="quest">
     <div className="course-map-main">
       <QuestPicker key={JSON.stringify([classId, course.id])} map={map} course={course} modules={modules} lessons={source} classId={classId} locale={auth.locale} t={t}
