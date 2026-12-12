@@ -2,11 +2,8 @@
    banner wears the harbour sea (--map-harbor-sea) so course → module → lesson reads as one voyage. */
 .quest { display: grid; grid-template-columns: minmax(0, 1fr); gap: 18px; width: 100%; min-width: 0; color: var(--color-ink); }
 
-/* Item 1 (Owner verdict): the Quest Picker leaves the old student sidebar (PlatformApp gives it the Harbor masthead)
-   and reads as an immersive Harbor page — a sea-and-dusk wash behind card surfaces, not a plain white dashboard. */
 .course-map[data-view="quest"] { min-height: 100%;
-  background: linear-gradient(180deg, color-mix(in oklab, var(--map-harbor-sea) 16%, var(--color-surface)),
-    color-mix(in oklab, var(--map-harbor-sea) 8%, var(--color-surface)) 55%, var(--color-surface)); }
+  background: var(--color-background); }
 .course-map[data-view="quest"] .quest-list { background: color-mix(in oklab, var(--color-surface) 82%, var(--map-harbor-sea)); }
 .quest-courses { min-width: 0; }
 .quest-banner-backdrop { pointer-events: none; }
@@ -55,9 +52,9 @@
 .quest-bar { display: block; box-sizing: border-box; width: min(240px, 40vw); height: 8px; overflow: hidden; border-radius: var(--radius-chip); background: var(--map-harbor-sea-deep);
   border: 1.5px solid color-mix(in oklab, var(--map-lamp) 70%, var(--map-harbor-sea)); }
 .quest-bar > span { display: block; height: 100%; background: var(--map-lamp); }
-.quest-explore { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: var(--radius-control);
+.quest-map { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px; border-radius: var(--radius-control);
   color: var(--quest-on-sea); font-weight: 800; text-decoration: none; box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--quest-on-sea) 45%, transparent); }
-.quest-explore:hover { background: var(--map-harbor-sea-deep); }
+.quest-map:hover { background: var(--map-harbor-sea-deep); }
 /* Self-score wip-2 (1440): a 360 px island made the banner ~410 px and pushed the quests under the fold; the mock's
    banner is ~270 px with the island standing past its lower edge. */
 .quest-banner-art { justify-self: end; max-width: 100%; max-height: 250px; width: auto; margin-block: -10px -24px; height: auto; filter: drop-shadow(0 14px 12px color-mix(in oklab, var(--color-ink) 55%, transparent)); }
@@ -236,7 +233,7 @@
   html[data-lite] .quest-banner[data-wallpaper="ck-m2"] .quest-banner-backdrop { background-color: #8b96b2; }
 }
 @media (min-width: 1366px) {
-  .quest-banner[data-wallpaper] .quest-explore { padding-inline: 10px; white-space: nowrap; }
+  .quest-banner[data-wallpaper] .quest-map { padding-inline: 10px; white-space: nowrap; }
 }
 @media (max-width: 720px) {
   .quest-banner[data-wallpaper] { min-height: 260px; padding: 180px 10px 10px; }
@@ -308,7 +305,7 @@
   .quest .quest-goal { padding: 2px 6px; }
   .quest-goal { margin: 0 0 2px !important; }
   .quest-goal-label { line-height: 1.25; }
-  .quest .quest-start { min-height: 46px; margin-top: 0; }
+  .quest .quest-start { min-height: 48px; margin-top: 0; }
   .quest-head .quest-pickers { margin: 0; }
 }
 
@@ -327,15 +324,15 @@
   .quest-list { padding-block-start: 6px; }
   /* Owner 11 Dec layout (banner on top, list beside the card), first run 4dec4b9d: Start sat 13-48 px under the fold at
      1366x768 / 1011x768. Reclaim the banner's inner padding, the stage gap and the goal's second line; button sizes
-     (Start 52, Explore 48, module and quest rows) and Tab order stay as they are. */
+     (Start 52, Map 48, module and quest rows) and Tab order stay as they are. */
   .quest-stage { gap: 8px; }
   .quest-stage > .quest-banner[data-wallpaper] { min-height: 132px; padding-block: 10px; }
   .quest-stage > .quest-banner[data-wallpaper] .quest-banner-copy { max-width: min(60%, 720px); padding-block: 0; row-gap: 2px; }
   .quest-stage > .quest-banner[data-wallpaper] .quest-banner-backdrop { inset-inline-start: 58%; }
   .quest-stage > .quest-card .quest-card-body { padding-block-start: 6px; }
   .quest-stage > .quest-card .quest-goal { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 8px; }
-  /* 1011-1365 px EN: "Explore the island in 3D" wrapped to two lines; keep the 48 px control on one line. */
-  .quest-stage > .quest-banner[data-wallpaper] .quest-explore { white-space: nowrap; }
+  /* 1011-1365 px EN: Map link wrapped to two lines; keep the 48 px control on one line. */
+  .quest-stage > .quest-banner[data-wallpaper] .quest-map { white-space: nowrap; }
   /* Long EN module and story lines wrap to two lines on narrow laptops: tighten only the text leading, not the targets.
      Module titles are headings (Thai >=1.35); the story line is body text (Thai never under 1.5). */
   .quest-module-title { line-height: 1.35; }
@@ -349,11 +346,11 @@
 @media (max-width: 639px) and (max-height: 620px) {
   .app-body:has(> .app-navigation) > .app-content:has(.quest) { padding-block-start: 4px; }
   .app-body:has(> .app-navigation) .quest { gap: 4px; }
-  .app-body:has(> .app-navigation) .quest-head { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; }
+  .app-body:has(> .app-navigation) .quest:not([data-world]) .quest-head { grid-template-columns: minmax(0, 1fr) auto; row-gap: 0; }
   .app-body:has(> .app-navigation) .quest-back { min-height: 48px; }
   .app-body:has(> .app-navigation) .quest-course-line { grid-column: 1 / -1; }
-  .app-body:has(> .app-navigation) .quest h1 { grid-column: 1 / -1; font-size: var(--type-h2); }
-  .app-body:has(> .app-navigation) .quest .quest-pickers { grid-column: 2; grid-row: 1; margin: 0; max-width: 150px; }
+  .app-body:has(> .app-navigation) .quest:not([data-world]) h1 { grid-column: 1 / -1; font-size: var(--type-h2); }
+  .app-body:has(> .app-navigation) .quest:not([data-world]) .quest-pickers { grid-column: 2; grid-row: 1; margin: 0; max-width: 150px; }
   .app-body:has(> .app-navigation) .quest .quest-course { gap: 4px; }
   .app-body:has(> .app-navigation) .quest .quest-course select { padding-inline: 6px; }
   .app-body:has(> .app-navigation) .quest .quest-card h2 { margin-bottom: 0; }
@@ -363,32 +360,131 @@
 @media (prefers-reduced-motion: reduce) { .quest *, .quest *::before { transition: none !important; animation: none !important; } }
 .quest[data-calm] * { transition: none !important; animation: none !important; }
 
-/* QA 10 Dec picture 11 (390, 84/100): the story strip that leads phones (QuestPicker `peek`): the module still (Kit +
-   guest), one tap = Talk. 140 px keeps Start in the first screen from 640 px tall (4588a697 measured Start 198-212 px
-   clear at 320x700 and 319-331 px at 390x844 before the strip). Below 640 px tall (320x568: Start only 104-118 px clear)
-   a strip short enough to fit cannot show Kit, so the page keeps today's order there. Wide screens never render it. */
-.quest-peek { display: block; position: relative; width: 100%; height: 140px; padding: 0; overflow: hidden; border: 0;
-  border-radius: var(--radius-card); background: var(--map-harbor-sea-deep); cursor: pointer; box-shadow: var(--card-shadow); }
-.quest-peek img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 85%; pointer-events: none; }
-/* Layered art (Director 225aea8a, Art 1ab368dd). 'strip': Art's 1440x280 peek file is framed for this strip, so cover at
-   50% 50% shows its full height at every phone width (only the sides crop). 'box': no peek file yet, so the 1600x600
-   still (cast in y ~110-545, CAST_ONLY_LAYOUTS v2) shows whole up to 480 px; wider, a full-width strip would show only a
-   slice (720: y 233-558, the guardian's head cut), so the still keeps a 448x140 (16:5) box on the right and a blurred
-   copy fills the left (Lite has no blur: the strip colour shows). */
-.quest-peek[data-fit="strip"] .quest-peek-art { object-position: 50% 50%; }
-.quest-peek-bleed { display: none; }
-@media (min-width: 481px) {
-  .quest-peek[data-fit="box"] .quest-peek-art { position: relative; z-index: 1; width: auto; max-width: 100%; aspect-ratio: 16 / 5; margin-inline-start: auto;
-    mask-image: linear-gradient(to right, transparent, black 16%); }
-  .quest-peek[data-fit="box"] .quest-peek-bleed { display: block; position: absolute; inset: 0; filter: blur(20px); scale: 1.12; }
-  html[data-lite] .quest-peek[data-fit="box"] .quest-peek-bleed { display: none; }
+/* Quest Picker • one course rail, a content-sized module row, then one interactive scene. */
+.quest-module-short { display: none; }
+.quest[data-world] { gap: 10px; }
+.quest[data-world] .quest-head {
+  grid-template-columns: 48px max-content auto minmax(0, 1fr); align-items: center; gap: 8px;
 }
-.quest-peek:focus-visible { outline: var(--focus-width) solid var(--map-lamp); outline-offset: var(--focus-offset); }
-.quest-peek[data-bursting] { box-shadow: var(--card-shadow), inset 0 0 0 3px color-mix(in oklab, var(--map-lamp) 55%, transparent); }
-@media (max-height: 639px) { .quest-peek { display: none; } }
+.quest[data-world] .quest-back { width: 48px; min-height: 48px; padding: 0; justify-content: center; }
+.quest[data-world] h1 { grid-column: 2; grid-row: 1; font-size: clamp(22px, 2.3vw, 36px); }
+.quest[data-world] .quest-head > .quest-pickers { grid-column: 3; grid-row: 1; margin: 0; }
+.quest[data-world] .quest-head .quest-course select { width: 142px; min-width: 0; }
+.quest[data-world] .quest-head > .quest-courses { grid-column: 4; grid-row: 1; max-width: none; justify-self: end; width: 100%; }
+.quest[data-world] .quest-head .quest-courses ul {
+  grid-auto-columns: max-content; justify-content: safe end; gap: 8px; padding: 2px; scroll-snap-type: x proximity;
+}
+.quest[data-world] .quest-head .quest-course-card {
+  grid-template: auto / 44px auto; gap: 8px; align-items: center; min-height: 52px;
+  padding: 4px 10px 4px 4px; max-width: 264px;
+}
+.quest[data-world] .quest-head .quest-course-card img { width: 44px; height: 44px; border-radius: var(--radius-control); }
+.quest[data-world] .quest-head .quest-course-copy { padding: 0; font-size: var(--type-small); }
+.quest[data-world] :is(.quest-back span, .quest-course-line, .quest-course > span, .quest-courses h2,
+  .quest-course-copy small, .quest-modules h2, .quest-goal-label) {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.quest[data-world] .quest-modules ul {
+  display: flex; gap: 8px; overflow-x: auto; justify-content: safe center; scroll-snap-type: x proximity; padding: 2px;
+}
+.quest[data-world] .quest-modules li { flex: 0 0 auto; max-width: min(482px, 49%); scroll-snap-align: start; }
+.quest[data-world] .quest-module { min-height: 54px; padding: 5px 12px; gap: 10px; height: 100%; }
+.quest[data-world] .quest-module img { width: 60px; height: 42px; object-fit: cover; border-radius: var(--radius-control); }
+.quest[data-world] .quest-module-copy { line-height: 1.3; }
+.quest[data-world] .quest-module-title { font-size: var(--type-small); }
+.quest[data-world] .quest-stage { gap: 12px; }
+.quest[data-world] .quest-stage > .quest-banner { background: var(--ink); }
+.quest[data-world] .quest-stage > .quest-banner .quest-banner-copy { pointer-events: none; }
+.quest[data-world] .quest-stage > .quest-banner .quest-map {
+  pointer-events: auto; background: var(--quest-on-sea); color: var(--ink); font-size: var(--type-body);
+}
+.quest[data-world] .quest-banner-line { color: var(--quest-on-sea); }
+.quest[data-world] .quest-map:focus-visible { outline-offset: 2px; }
+.quest[data-world] .quest-banner-hit:focus-visible { outline-offset: -4px; }
+.quest[data-world] .quest-goal { background: none; padding: 0; border: 0; font-weight: 600; }
+.quest[data-world] .quest-list { background: transparent; padding-inline: 0; }
+.quest[data-world] .quest-list-item { min-height: 48px; }
+.quest[data-world] .quest-list-copy { grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 6px; }
+.quest[data-world] .quest-card-art { background: linear-gradient(90deg, var(--color-surface), var(--island-desert-soft) 55%); }
+.quest[data-world] .quest-card-art figcaption { background: var(--color-surface); color: var(--color-ink); border-radius: var(--radius-control); padding: 6px; }
+.quest[data-world] .quest-start { min-height: 52px; }
 
-/* Wide: a short label on the banner in the approved coach words ("Tap Kit in the picture") until Kit is first tapped.
-   The whole banner stays the Talk control (Q5); this is a label, not a button, and the Talk chip stays gone. */
-.quest-banner-cue { position: absolute; inset-inline-end: 16px; inset-block-end: 14px; z-index: 1; padding: 6px 12px; border-radius: var(--radius-chip);
-  background: color-mix(in oklab, var(--map-harbor-sea-deep) 82%, transparent); color: var(--quest-on-sea); font-size: var(--type-small); font-weight: 800;
-  pointer-events: none; }
+@media (min-width: 1011px) {
+  .quest[data-world] .quest-stage > .quest-banner[data-wallpaper] {
+    min-height: 246px; grid-template-columns: minmax(0, 1fr); align-items: center;
+  }
+  .quest[data-world] .quest-stage > .quest-banner .quest-banner-copy {
+    max-width: min(48%, 640px); background: transparent; padding: 0; grid-template-columns: 1fr auto;
+    align-items: center; row-gap: 8px;
+  }
+  .quest[data-world] .quest-stage > .quest-banner h2 { font-size: var(--type-h1); }
+  .quest[data-world] .quest-stage > .quest-banner .quest-banner-line { height: 3em; line-height: 1.5; }
+  .quest[data-world] .quest-stage > .quest-card { grid-template-columns: minmax(0, 1fr) minmax(180px, 30%); }
+  .quest[data-world] .quest-stage > .quest-card > .quest-card-art img { width: min(100%, 150px); }
+  .quest[data-world="ck-m2"] .quest-stage > .quest-banner {
+    background: linear-gradient(90deg, #1b2440eb 0%, #1b2440d9 44%, #1b2440 58%, transparent 80%),
+      url('../../../../../../packages/ui/src/art/frost-bg-far.webp') center / cover;
+  }
+  .quest[data-world="ck-m2"] .quest-stage .quest-banner-backdrop {
+    inset-inline-start: 55%; mask-image: linear-gradient(90deg, transparent, black 22%);
+  }
+}
+@media (min-width: 1011px) and (max-height: 800px) {
+  .quest[data-world] .quest-stage > .quest-banner[data-wallpaper] { min-height: 186px; }
+  .quest[data-world] .quest-stage > .quest-banner .quest-banner-copy { max-width: 56%; row-gap: 2px; }
+  .quest[data-world] .quest-stage > .quest-banner h2 { font-size: var(--type-h2); }
+}
+@media (max-width: 1010px) {
+  .quest[data-world] .quest-head { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 4px; }
+  .quest[data-world] .quest-head .quest-courses ul { justify-content: start; }
+  .quest[data-world] .quest-head > .quest-courses { grid-area: 2 / 1 / 3 / -1; width: 100%; }
+  .quest[data-world] .quest-head .quest-course select { width: clamp(94px, 28vw, 148px); padding-inline: 6px; }
+  .quest[data-world] .quest-head .quest-course { display: flex; }
+  .quest[data-world] .quest-stage > .quest-banner { min-height: 0; }
+}
+@media (max-width: 720px) {
+  .quest[data-world] { gap: 6px; --quest-strip: 140px; }
+  .quest[data-world] .quest-modules li { flex: 1 0 calc(50% - 4px); }
+  .quest[data-world] .quest-module { display: flex; justify-content: center; gap: 4px; min-height: 48px; padding: 4px; }
+  .quest[data-world] .quest-module img { display: none; }
+  .quest[data-world] .quest-module-copy { font-size: var(--type-small); }
+  .quest[data-world] .quest-module-short { display: block; }
+  .quest[data-world] :is(.quest-module-title:has(+ .quest-module-short), .quest-module-count, .quest-banner-progress .quest-bar) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  .quest[data-world] .quest-stage > .quest-banner { padding: var(--quest-strip) 10px 6px; }
+  /* The same hit area and lesson link stay available when a narrow strip replaces the desktop view. */
+  .quest[data-world] .quest-stage .quest-banner-layers {
+    inset-inline-start: auto; width: min(100%, calc(var(--quest-strip) * 3.2));
+  }
+  .quest[data-world="ck-m2"] .quest-banner-still { object-position: center bottom; }
+  .quest[data-world] .quest-banner :is(.quest-banner-layers, .quest-banner-backdrop) {
+    height: var(--quest-strip); mask-image: linear-gradient(black 85%, transparent);
+  }
+  .quest[data-world] .quest-banner .quest-banner-copy {
+    grid-template-columns: minmax(0, 1fr) auto; gap: 0 6px; align-items: center; padding: 0; background: transparent;
+  }
+  .quest[data-world] .quest-stage > .quest-banner .quest-map { grid-area: 1 / 2 / 3 / 3; padding-inline: 10px; font-size: var(--type-small); }
+  .quest[data-world] .quest-banner h2 { font-size: var(--type-body); }
+  .quest[data-world] .quest-banner-progress { grid-column: 1; font-size: var(--type-small); }
+  .quest[data-world] .quest-stage .quest-banner-line { grid-area: 1 / 1 / 3 / 2; height: auto; min-height: 0; font-size: var(--type-small); }
+  .quest[data-world] .quest-banner[data-beat="place"] .quest-banner-line,
+  .quest[data-world] .quest-banner:not([data-beat="place"]) :is(h2, .quest-banner-progress) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%);
+  }
+  .quest[data-world] .quest-stage > .quest-card .quest-card-body { padding: 8px 14px; gap: 4px; }
+  .quest[data-world] .quest-stage > .quest-card:has(> .quest-card-art) :is(h2, .quest-card-line) { padding-inline-end: 62px; }
+  .quest[data-world] .quest-stage > .quest-card > .quest-card-art img {
+    position: absolute; inset: 4px 10px auto auto; width: 58px; height: 58px; object-fit: contain;
+  }
+  .quest[data-world] .quest-stage > .quest-card > .quest-card-art { grid-template-columns: 1fr; padding: 0 12px; background: none; }
+  .quest[data-world] .quest-card-body .quest-start { margin: 0; }
+  .quest[data-world] .quest-card h2 { font-size: var(--type-h3); }
+}
+@media (max-width: 720px) and (max-height: 740px) {
+  .quest[data-world] { --quest-strip: 108px; }
+}
+@media (max-width: 720px) and (max-height: 640px) {
+  .quest[data-world] { --quest-strip: 72px; }
+  .quest[data-world] .quest-stage .quest-banner-copy { min-height: 48px; }
+}

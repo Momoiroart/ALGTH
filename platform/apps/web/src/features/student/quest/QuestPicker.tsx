@@ -1,7 +1,7 @@
 // S1 Quest List Picker (Owner #8674/#8735; mock evidence/ck-student-quest-picker-20261203 desktop + mobile, #7242
 // pictures 2/7; Director 02:16 "the boat arrives, then the module list; module cover and cast tell the story; ready /
 // locked / done with the lock reason in words"). Inside one course: module cards, the chosen module's banner (story with
-// Talk place → problem → result, progress, Explore the island in 3D), the numbered quest list and the quest card that
+// Talk place → problem → result, progress, Open lesson map), the numbered quest list and the quest card that
 // starts the chosen quest in this class. Presentation only: lessons, access and progress come from the course map.
 //
 // v2 (Owner #11777 after plan #11754, Director c67dbb86):
@@ -121,7 +121,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   const layerSet = bannerLayerSet(wallKey, bannerLayerSets);
 
   // ---- The living module banner (Full, WebGL, motion on). Lite, reduced motion or a failed scene: its still picture. ----
-  const live = !!wallKey && scene && !still;
+  const live = !!wallKey && scene && !still && !calm;
   const host = useRef<HTMLDivElement>(null);
   const paper = useRef<ModuleWallpaper | null>(null);
   const beatNow = useRef(beat); beatNow.current = beat;
@@ -142,6 +142,9 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   useEffect(() => { paper.current?.talk(beat); }, [beat]);
 
   if (!current) return <p className="quest-empty">{t.noLessons}</p>;
+  const world = wallKey && t.questWorlds[wallKey];
+  // The existing lesson journey requires the selected unit. Keep this destination until Atlas is approved.
+  const mapView = withModule(current.id) + '&view=3d';
   const story = (t.moduleStories as Record<string, { title: string; purpose: string; story: string }>)[moduleNarrativeKey(current.id, slugs(current.id))];
   const counts = countLessons(quests);
   const stars = quests.filter(lesson => lesson.state === 'completed' || lesson.state === 'mastered').length;
@@ -150,10 +153,9 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   // ends on the chosen quest's own goal line, and only the camp quest (ck-l1) keeps the lantern result.
   const questOwnResult = !wallKey && course.slug === 'coding-knight' && chosen && chosen.slug !== 'ck-l1'
     ? t.questGoalLines[chosen.slug] : undefined;
-  // Director 476e37c2: over a layered banner the three beat lines must fit one fixed two-line box, so the painted scene
-  // never reframes on Talk. The module story (up to 194 characters) took 3-4 lines at beat 1; the layered banner uses the
-  // course's short problem line (the camp lanterns are dark, the path is hidden), which the trail beat then answers.
-  const line = beat === 0 ? story?.purpose : beat === 1 ? (layerSet ? t.harborProblem(course.slug) : story?.story)
+  const line = beat === 0 ? world?.place ?? story?.purpose
+    : wallKey === 'ck-m1' && layerSet ? (beat === 1 ? t.questWorlds['ck-m1'].trail : t.questWorlds['ck-m1'].cave)
+    : beat === 1 ? (wallKey === 'ck-m2' ? t.questFrostTrail : story?.story)
     : (wallKey && t.questModuleResult[wallKey]) || questOwnResult || t.harborResult(course.slug);
   const chosenIndex = chosen ? quests.indexOf(chosen) : -1;
   const locked = chosen?.state === 'locked';
@@ -181,25 +183,12 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
     burstLock.current = true;
     setBursting(true);
     const el = hit.current;
-    if (el && !calm && typeof el.animate === 'function') el.animate(
+    if (el && !calm && !still && typeof el.animate === 'function') el.animate(
       [{ transform: 'scale(1)', filter: 'brightness(1)' }, { transform: 'scale(1.02)', filter: 'brightness(1.12)' }, { transform: 'scale(1)', filter: 'brightness(1)' }],
       { duration: 1800, easing: 'ease-in-out' });
     burstTimer.current = window.setTimeout(() => { burstLock.current = false; setBursting(false); }, 1800);
   };
 
-  // QA 10 Dec, picture 11 (390, 84/100): on a phone the module banner sat under the fold, so the first screen showed no
-  // story or cast. ≤720 px: a short strip of the same still (Kit + the module's guest) leads the page above the quest
-  // card; tapping it is the same Talk as the banner (beat, burst, line). Still image only: no motion in any mode.
-  const peekArt = compactIntro && wallKey ? layerSet?.peek ?? layerSet?.still ?? mobileStill ?? wideStill : undefined;
-  // Director 225aea8a / Art 1ab368dd: a full-width 140 px strip of the 1600x600 still cuts the guest's head from 560 px up.
-  // Art's own `peek` file (1440x280) fits every phone width ('strip'); without it the still keeps a 16:5 box on the right
-  // with a blurred copy filling the rest ('box'; Lite: plain colour), as on the desktop banner.
-  const peekFit = layerSet ? layerSet.peek ? 'strip' : 'box' : undefined;
-  const peek = peekArt && <button type="button" key="peek" className="quest-peek" aria-label={t.harborTalk(guide.name[lang])}
-    data-wallpaper={wallKey} data-fit={peekFit} data-bursting={bursting || undefined} data-cue="select" onClick={pokeKit}>
-    {peekFit === 'box' && <img className="quest-peek-bleed" src={peekArt} alt="" aria-hidden="true" draggable={false}/>}
-    <img className="quest-peek-art" src={peekArt} alt="" draggable={false}/>
-  </button>;
   const courseCards = <CourseCards key="courses" courses={scopedCourses} current={course.id} unit={unit} lessons={classId ? map.byClass.get(classId) ?? [] : map.lessons} classId={classId} lang={lang} t={t} id={coursesId}
     onPick={() => setTriedCourses(true)}/>;
   const action = !chosen ? null : locked
@@ -252,10 +241,10 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
         })}
       </ol>
     </section>;
-  return <div className="quest" data-calm={calm || undefined}>
+  return <div className="quest" data-world={wallKey} data-calm={calm || undefined}>
     <header className="quest-head">
       <Link className="quest-back" to={classId ? `/learn?class=${encodeURIComponent(classId)}` : '/learn'} data-cue="select">
-        <ChevronLeft size={18} aria-hidden="true"/>{t.questBack}</Link>
+        <ChevronLeft size={18} aria-hidden="true"/><span>{t.questBack}</span></Link>
       <p className="quest-course-line">{title(course.title)}{className ? ` / ${className}` : ''}</p>
       <h1>{t.questTitle}</h1>
       {onClass && map.classes.length > 1 && <div className="quest-pickers">
@@ -267,13 +256,10 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
           </select>
         </label>
       </div>}
-      {/* Wide: the course cards sit at the right of the title, where the mock had the course picker (Start stays in the
-          first screen). Stacked: they follow the quest card, so Start still leads. */}
-      {!phone && courseCards}
+      {(!phone || world) && courseCards}
     </header>
-    {peek}
-    {phone && questCard}
-    {phone && courseCards}
+    {phone && !world && questCard}
+    {phone && !world && courseCards}
 
     <section className="quest-modules" aria-label={t.questModules}>
       <h2 className="quest-section-title">{t.questModules}</h2>
@@ -282,6 +268,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
           const items = byModule(module.id); const c = countLessons(items);
           const allLocked = items.length > 0 && items.every(lesson => lesson.state === 'locked');
           const art = moduleStoryArt(module.id, slugs(module.id));
+          const key = moduleWallpaperKey(module.id, slugs(module.id));
           return <li key={module.id}>
             <button type="button" className="quest-module" aria-pressed={module.id === current.id} data-locked={allLocked || undefined}
               aria-describedby={allLocked ? `${module.id}-why` : undefined} onClick={() => chooseModule(module.id)}>
@@ -289,6 +276,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
               <span className="quest-module-copy">
                 <small>{t.questModuleNumber(index + 1)}</small>
                 <strong className="quest-module-title">{moduleTitle(module)}</strong>
+                {key && <strong className="quest-module-short" aria-hidden="true">{t.questWorlds[key].name}</strong>}
               </span>
               <span className="quest-module-count">{allLocked ? <><Lock size={14} aria-hidden="true"/>{t.questLocked}</> : t.questLessonsDone(c.completed, c.total)}</span>
               {allLocked && <span id={`${module.id}-why`} className="quest-sr">{t.questLockedWhy}</span>}
@@ -320,7 +308,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
         {showScene && <div className="quest-banner-scene" ref={host}/>}
       </div>}
       <div className="quest-banner-copy">
-        <h2 id={bannerId}>{moduleTitle(current)}</h2>
+        <h2 id={bannerId}>{world?.heading ?? moduleTitle(current)}</h2>
         {/* The still and the scene are decorative; say who is in the picture (Kit and the module's guest) in words. */}
         {wallKey && <p className="quest-sr">{t.questBannerCast[wallKey]}</p>}
         <p className="quest-banner-line" aria-live="polite">{line}</p>
@@ -328,18 +316,14 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
           <span className="quest-bar" aria-hidden="true"><span style={{ width: `${counts.total ? counts.completed / counts.total * 100 : 0}%` }}/></span>
           <span>{t.questProgress(counts.completed, counts.total, stars)}</span>
         </p>
-        {/* Quest 09-11: «สำรวจเกาะ 3D» opens the course's 3D island sea (ModuleSea). With &unit= the same URL drew the flat
-            lesson list instead (unitView); arriving at an island there comes back here on that module. */}
-        <Link className="quest-explore" to={`${mapLink(classId, '', course.id)}&view=3d`} data-cue="select"><MapIcon size={18} aria-hidden="true"/>{t.questExplore}</Link>
+        <Link className="quest-map" to={mapView} data-cue="select"><MapIcon size={18} aria-hidden="true"/>{compactIntro ? t.questMapShort : t.questMap}</Link>
       </div>
       {!wallKey && <img className="quest-banner-art" src={island} alt="" width={512} height={512} draggable={false}/>}
-      {/* Wide: a short cue in the approved coach words until Kit is first tapped (the Talk chip stays gone, Q5 ข). */}
-      {!phone && wallKey && !triedTalk && <span className="quest-banner-cue" aria-hidden="true">{t.introTalkTry(guide.name[lang])}</span>}
       <button type="button" ref={hit} className="quest-banner-hit" aria-label={t.harborTalk(guide.name[lang])}
         data-cue="select" onClick={pokeKit}/>
     </section>
     {!phone && questList}
-    {!phone && questCard}
+    {(!phone || world) && questCard}
     </div>
 
     {phone && questList}
@@ -351,7 +335,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
       tutorial={{ target: '.quest-list-item', say: same(t.introScrollTry), done: triedScroll }} onFinish={() => setIntroStep(1)}/>}
     <FeatureIntro featureId="quest.talk" locale={lang} title={same(t.harborTalk(guide.name[lang]))} hold={!!chosen && introStep < 1 && !scrollSeen}
       cutscene={t.introTalk(guide.name[lang]).map(caption => wallKey ? { art: PROPS[GUEST_ART[wallKey]], fit: 'contain' as const, caption: same(caption) } : { art: introArt, caption: same(caption) })}
-      tutorial={{ target: () => [...document.querySelectorAll('.quest-peek, .quest-banner-hit')].find(node => node.getClientRects().length) ?? document.querySelector('.quest-banner-hit'), say: same(t.introTalkTry(guide.name[lang])), done: triedTalk }} onFinish={() => setIntroStep(2)}/>
+      tutorial={{ target: '.quest-banner-hit', say: same(t.introTalkTry(guide.name[lang])), done: triedTalk }} onFinish={() => setIntroStep(2)}/>
     {scopedCourses.length > 1 && <FeatureIntro featureId="quest.course-switcher" locale={lang} title={same(t.questCourseCards)} hold={introStep < 2 && !talkSeen}
       cutscene={t.introCourses.map(caption => ({ art: courseCardArt(course.slug) ?? introArt, caption: same(caption) }))}
       tutorial={{ target: '.quest-course-card:not([aria-current])', say: same(t.introCoursesTry), done: triedCourses }}/>}

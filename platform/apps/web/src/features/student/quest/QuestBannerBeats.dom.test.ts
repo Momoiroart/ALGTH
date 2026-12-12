@@ -110,7 +110,7 @@ describe('Quest banner with an accepted layer set (fixture)', () => {
     expect(q('.quest-banner-layers')?.dataset.beat).toBe('2');
     expect(overlays()).toEqual([png('beat1-lantern'), png('beat2-path'), png('beat2-guardian')]);
     expect(mounts[0]!.talks.at(-1)).toBe(2);
-    expect(q('.quest-banner-line')?.textContent).toBe(t.harborResult('coding-knight'));
+    expect(q('.quest-banner-line')?.textContent).toBe(t.questWorlds['ck-m1'].cave);
     // The fg layer stays on top of the beat overlays.
     const order = [...host.querySelectorAll('.quest-banner-layers > .quest-banner-layer')].map(el => el.getAttribute('data-layer'));
     expect(order).toEqual(['bg', 'mid', 'char', 'beat', 'beat', 'beat', 'fg']);
@@ -134,11 +134,11 @@ describe('Quest banner with an accepted layer set (fixture)', () => {
   it('keeps the TH/EN alt on the char layer and the still, and the words of each beat', async () => {
     const t = await show('lite', 'th');
     expect(q('.quest-banner-layers-still')?.getAttribute('alt')).toBe('ฉากทดสอบ');
-    expect(q('.quest-banner-line')?.textContent).toBe(t.moduleStories.knight.purpose);
+    expect(q('.quest-banner-line')?.textContent).toBe(t.questWorlds['ck-m1'].place);
     await talk();
     // Director 476e37c2: over the layers the beat-1 line is the short problem line, so the banner never changes height.
-    expect(q('.quest-banner-line')?.textContent).toBe(t.harborProblem('coding-knight'));
-    expect(t.harborProblem('coding-knight').length).toBeLessThan(t.moduleStories.knight.story.length / 2);
+    expect(q('.quest-banner-line')?.textContent).toBe(t.questWorlds['ck-m1'].trail);
+    expect(t.questWorlds['ck-m1'].trail.length).toBeLessThan(t.moduleStories.knight.story.length / 2);
   });
 
   it('without a layer set the full scene is drawn as before (not cast only)', async () => {

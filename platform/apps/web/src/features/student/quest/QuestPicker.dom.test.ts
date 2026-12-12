@@ -142,15 +142,14 @@ describe('Quest List Picker choosing', () => {
   it('the banner tells the module story and walks place → problem → result with Talk', () => {
     const t = show();
     const banner = q('.quest-banner')!;
-    expect(banner.querySelector('h2')?.textContent).toBe(t.knightWorldTitles.knight);
-    expect(banner.querySelector('.quest-banner-line')?.textContent).toBe(t.moduleStories.knight.purpose);
+    expect(banner.querySelector('h2')?.textContent).toBe(t.questWorlds['ck-m1'].heading);
+    expect(banner.querySelector('.quest-banner-line')?.textContent).toBe(t.questWorlds['ck-m1'].place);
     const talk = banner.querySelector<HTMLButtonElement>('.quest-banner-hit')!;
     expect(banner.dataset.beat).toBe('place');
     act(() => talk.click());
     expect(banner.dataset.beat).toBe('problem');
-    // Quest 09-11: the 3D entry opens the course's island sea, not the flat lesson list that &unit= used to draw.
-    expect(banner.querySelector('a.quest-explore')?.getAttribute('href')).toBe('/learn/courses?course=ck&class=B&view=3d');
-    expect(banner.querySelector('a.quest-explore')?.textContent).toContain(t.questExplore);
+    expect(banner.querySelector('a.quest-map')?.getAttribute('href')).toBe('/learn/courses?course=ck&unit=m1&class=B&view=3d');
+    expect(banner.querySelector('a.quest-map')?.textContent).toContain(t.questMap);
   });
 
   // Quest 09-11 (plan 11): M2's last beat is its own outcome (snow, castle, tower), never M1's lantern line.
@@ -166,7 +165,7 @@ describe('Quest List Picker choosing', () => {
     show(locale);
     const hit1 = q<HTMLButtonElement>('.quest-banner-hit')!;
     act(() => hit1.click()); act(() => hit1.click());
-    expect(q('.quest-banner-line')?.textContent).toBe(t.harborResult('coding-knight'));
+    expect(q('.quest-banner-line')?.textContent).toBe(t.questWorlds['ck-m1'].cave);
   });
 
   it.each(['en', 'th'] as const)('names Kit and the module guest in words (%s): M1 guardian + crab, M2 baby dragon', locale => {
@@ -299,9 +298,8 @@ describe('Quest List Picker first screen on a phone', () => {
     // Self-score 42065893 (768): the list and card stack at 1010 px, so the card must lead from there, not only on phones.
     expect(asked).toContain('(max-width: 1010px)');
     const order = [...host.querySelectorAll('.quest > *')].map(node => node.classList[0]);
-    // A phone (≤720 px) adds the story strip between them (next test); the card still comes before everything else.
-    expect(order.filter(name => name !== 'quest-peek').slice(0, 2)).toEqual(['quest-head', 'quest-card']);
-    expect(order).toContain('quest-modules');
+    expect(order).toEqual(['quest-head', 'quest-modules', 'quest-stage', 'quest-list']);
+    expect(all('.quest-stage > *').map(el => el.classList[0])).toEqual(['quest-banner', 'quest-card']);
     // Lead CP0 320x568: Start sat under the tab bar; stacked, it follows the goal line (DOM order, no CSS order).
     expect([...host.querySelectorAll('.quest-card-body > *')].slice(0, 4).map(node => node.tagName === 'H2' ? 'h2' : node.classList[0])).toEqual(['quest-card-line', 'h2', 'quest-goal', 'quest-start']);
   });
@@ -319,9 +317,8 @@ describe('Quest List Picker first screen on a phone', () => {
     expect(all('.quest-list-item').every(row => row.getAttribute('aria-controls') === q('.quest-card')?.id)).toBe(true);
     expect([...host.querySelectorAll('.quest-card-body > *')].slice(0, 4).map(node => node.tagName === 'H2' ? 'h2' : node.classList[0])).toEqual(['quest-card-line', 'h2', 'quest-goal', 'quest-start']);
     expect(host.querySelectorAll('.quest-start')).toHaveLength(1);
-    // A short cue in the approved coach words until Kit is tapped; no Talk chip comes back.
-    expect(q('.quest-banner-cue')?.textContent).toBe(t.introTalkTry('Kit'));
-    expect(q('.quest-banner-cue')?.getAttribute('aria-hidden')).toBe('true');
+    expect(q('.quest-map')?.textContent).toBe(t.questMap);
+    expect(q('.quest-banner-cue')).toBeNull();
     expect(q('.quest-talk')).toBeNull();
     act(() => q<HTMLButtonElement>('.quest-banner-hit')!.click());
     expect(q('.quest-banner-cue')).toBeNull();
@@ -363,37 +360,31 @@ describe('Quest List Picker first screen on a phone', () => {
     const { join } = await import('node:path');
     expect(readFileSync(join(__dirname, 'quest-picker.css'), 'utf8')).toMatch(/@media \(max-width: 720px\) \{[^@]*\.quest-module-count \{ grid-column: 2;/);
   });
-  // QA 10 Dec picture 11 (390, 84/100): the story and cast were under the fold. Phones lead with a still strip of the
-  // module banner (Kit + guest) that is the same Talk control; the quest card and its Start follow right after it.
-  it('phone: a story strip of the module still leads, and tapping it is Talk', () => {
-    vi.stubGlobal('matchMedia', (query: string) => ({ matches: /max-width/.test(query) && !/max-height/.test(query), addEventListener() {}, removeEventListener() {} }));
-    const t = show('th');
-    expect([...host.querySelectorAll('.quest > *')].map(node => node.classList[0]).slice(0, 3)).toEqual(['quest-head', 'quest-peek', 'quest-card']);
-    const peek = q<HTMLButtonElement>('.quest-peek')!;
-    expect(peek.tagName).toBe('BUTTON');
-    expect(peek.getAttribute('aria-label')).toBe(t.harborTalk('คิต'));
-    expect(peek.querySelector('img')?.getAttribute('src')).toBeTruthy();
-    expect(peek.querySelector('img')?.getAttribute('alt')).toBe('');
-    act(() => peek.click());
-    expect(q('.quest-banner')?.dataset.beat).toBe('problem');
-    // M1 ships the layered banner (ck-m1-v2): its problem beat is the short line (Director 476e37c2).
-    expect(q('.quest-banner-line')?.textContent).toBe(t.harborProblem('coding-knight'));
+  it.each(['th', 'en'] as const)('one phone banner with a working Talk button, no floating cue or island link (%s)', locale => {
+    vi.stubGlobal('matchMedia', (query: string) => ({ matches: query.includes('max-width') && !query.includes('max-height'), addEventListener() {}, removeEventListener() {} }));
+    const t = show(locale);
+    expect(all('.quest-banner')).toHaveLength(1);
+    expect(q('.quest-peek, .quest-explore, .quest-banner-cue')).toBeNull();
+    expect(q('.quest-map')?.textContent).toBe(t.questMapShort);
+    const hit = q<HTMLButtonElement>('.quest-banner-hit')!;
+    expect(hit.getAttribute('aria-label')).toBe(t.harborTalk(locale === 'th' ? 'คิต' : 'Kit'));
+    for (const line of [t.questWorlds['ck-m1'].trail, t.questWorlds['ck-m1'].cave]) {
+      act(() => hit.click());
+      expect(q('.quest-banner-line')?.textContent).toBe(line);
+      expect(q('.quest-banner-cue')).toBeNull();
+    }
   });
-  it('wide: no story strip (the banner sits beside the quest card)', () => {
-    vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener() {}, removeEventListener() {} }));
-    show();
-    expect(q('.quest-peek')).toBeNull();
-  });
-  it('phone strip: 140 px, hidden under 640 px tall so Start keeps the first screen', async () => {
-    const { readFileSync } = await import('node:fs');
-    const { join } = await import('node:path');
-    const css = readFileSync(join(__dirname, 'quest-picker.css'), 'utf8');
-    expect(css).toMatch(/\.quest-peek \{[^}]*height: 140px;/);
-    expect(css).toMatch(/@media \(max-height: 639px\) \{ \.quest-peek \{ display: none; \} \}/);
-    // Director 225aea8a: with layered art, wider than 480 px the still keeps a 16:5 box (bannerCrop PEEK.artMaxW 448).
-    expect(css).toMatch(/@media \(min-width: 481px\) \{\s*\.quest-peek\[data-fit="box"\] \.quest-peek-art \{[^}]*aspect-ratio: 16 \/ 5;/);
-    // Art's own 1440x280 peek file fills the strip at 50% 50%.
-    expect(css).toMatch(/\.quest-peek\[data-fit="strip"\] \.quest-peek-art \{ object-position: 50% 50%; \}/);
+  it.each(['th', 'en'] as const)('retitles the HKICO Python card only, retaining class and course (%s)', locale => {
+    const t = locale === 'th' ? studentTh : studentEn;
+    const courses = [knight, { id: 'exam', slug: 'hkico-python', title: { en: 'HKICO Python' } },
+      { id: 'scratch', slug: 'hkico-scratch', title: { en: 'HKICO Scratch' } }];
+    act(() => root.render(h(MemoryRouter, null, h(QuestPicker, { map: { ...map, courses }, course: knight,
+      modules: [m1, m2], lessons, unit: 'm2', classId: 'B', locale, t, calm: true }))));
+    expect(all('.quest-course-card strong').map(el => el.textContent).slice(1))
+      .toEqual([locale === 'th' ? 'HKICO เส้นทางสอบหลวง' : "HKICO Scholar's Road", 'HKICO Scratch']);
+    expect(q('[data-course="hkico-python"]')?.getAttribute('href')).toBe('/learn/courses?course=exam&class=B');
+    expect(q('.quest-map')?.getAttribute('href')).toBe('/learn/courses?course=ck&unit=m2&class=B&view=3d');
+    expect(q('.quest-banner-cue, .quest-explore')).toBeNull();
   });
   it('never re-orders with CSS order', async () => {
     const { readFileSync } = await import('node:fs');
@@ -424,5 +415,5 @@ it.each([['ck-l2', 'en'], ['ck-l3', 'en'], ['ck-l4', 'en'], ['ck-l5', 'en'], ['c
     h(QuestPicker, { map: { ...map, lessons: one, byClass: new Map([['B', one]]) }, course: knight, modules: [m1], lessons: one, classId: 'B', locale, t, calm: true }))));
   const tryLine = q('.quest-card h3 + p')?.textContent;
   expect(tryLine).toBe(t.questTryLines[slug]);
-  expect(tryLine).not.toBe(t.moduleStories.knight.purpose);
+  expect(tryLine).not.toBe(t.questWorlds['ck-m1'].place);
 });

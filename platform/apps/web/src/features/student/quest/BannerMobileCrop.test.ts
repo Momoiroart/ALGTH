@@ -87,10 +87,10 @@ describe('Quest banner mobile crop fixture (synthetic; geometry from SHOT-NOTES)
     }
   });
 
-  it('short desktops: Explore beside the title (one row less) only for the layered banner, Explore stays a 48 px control (Director 0d42f8cb)', () => {
+  it('short desktops: Map beside the title (one row less) only for the layered banner, Explore stays a 48 px control (Director 0d42f8cb)', () => {
     const css = readFileSync(new URL('./quest-banner-layers.css', import.meta.url), 'utf8');
     const block = /@media \(min-width: 1011px\) and \(max-height: 800px\) \{([\s\S]*?)\n\}/.exec(css)?.[1] ?? '';
-    expect(block).toMatch(/\.quest-stage > \.quest-banner\[data-wallpaper\]\[data-layers\] \.quest-explore \{ grid-column: 2; grid-row: 1;/);
+    expect(block).toMatch(/\.quest-stage > \.quest-banner\[data-wallpaper\]\[data-layers\] \.quest-map \{ grid-column: 2; grid-row: 1;/);
     expect(block).toMatch(/\.quest-banner-copy > \.quest-banner-line \{ grid-column: 1 \/ -1; grid-row: 2; \}/);
     // Every rule in the block is scoped to the layered banner and never shrinks a control.
     for (const rule of block.split('}').map(part => part.trim()).filter(Boolean)) expect(rule).toMatch(/^\.quest-stage > \.quest-banner\[data-wallpaper\]\[data-layers\]/);

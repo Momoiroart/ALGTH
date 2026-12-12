@@ -82,7 +82,7 @@ describe.each(['en', 'th'] as const)('result beat (%s)', locale => {
     it.each([['normal route', '?course=knight&unit=camp&class=A'], ['old ?unit= link', '?unit=camp&class=A']])('M1 via %s keeps its lantern result', (_, query) => {
       open(query, locale, mode);
       expect(host.querySelector<HTMLElement>('.quest-banner')?.dataset.wallpaper).toBe('ck-m1');
-      expect(resultLine()).toBe(t.harborResult('coding-knight'));
+      expect(resultLine()).toBe(t.questWorlds['ck-m1'].cave);
     });
   });
 

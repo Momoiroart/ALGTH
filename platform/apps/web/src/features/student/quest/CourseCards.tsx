@@ -30,7 +30,7 @@ export function CourseCards({ courses, current, unit, lessons, classId, lang, t,
         const here = course.id === current;
         const art = courseCardArt(course.slug);
         const c = countLessons(lessons.filter(lesson => lesson.courseId === course.id));
-        const name = course.title[lang] || course.title.en || course.slug;
+        const name = course.slug === 'hkico-python' ? t.questScholarRoad : course.title[lang] || course.title.en || course.slug;
         return <li key={course.id}>
           <Link className="quest-course-card" to={mapLink(classId, here ? unit : '', course.id)} replace={here} aria-current={here ? 'page' : undefined} data-course={course.slug} data-cue="select" onClick={here ? undefined : onPick}>
             {art ? <img src={art} alt="" width={240} height={100} loading="lazy" draggable={false}/> : <span className="quest-course-placeholder" aria-hidden="true"><Compass size={24}/></span>}

@@ -84,7 +84,7 @@ describe('Quest banner layer wiring (973a6d0d slot)', () => {
     expect(banner.querySelector('a.quest-start')).toBeNull();
     expect(host.querySelector('a.quest-start')).not.toBeNull();
     expect(banner.querySelector('.quest-banner-hit')).not.toBeNull();
-    expect(banner.querySelector('a.quest-explore')).not.toBeNull();
+    expect(banner.querySelector('a.quest-map')).not.toBeNull();
   });
 
   it('the shipped M1 files are Art\'s pack byte for byte, within the contract budget', async () => {

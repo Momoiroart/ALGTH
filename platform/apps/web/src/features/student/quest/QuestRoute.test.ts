@@ -43,6 +43,7 @@ function page(query: string, data = map) {
   vi.spyOn(highlights, 'useHighlights').mockReturnValue({ data: undefined } as ReturnType<typeof highlights.useHighlights>);
   return renderToStaticMarkup(createElement(MemoryRouter, { initialEntries: ['/learn/courses' + query] }, createElement(StudentHome, { courseList: true })));
 }
+const hrefs = (query: string, data = map) => [...page(query, data).matchAll(/<a\b[^>]*href="([^"]*)"/g)].map(([, href]) => href!.replaceAll('&amp;', '&'));
 const h1s = (html: string) => html.match(/<h1[\s>]/g)?.length ?? 0;
 
 it('opens the quest picker inside a course, with one h1 and no second back bar', () => {
@@ -59,6 +60,17 @@ it('opens the same picker on a module (?unit=) in place of the old unit page', (
   expect(html).not.toContain('id="unit-heading"');
 });
 
+it('the Quest map destination opens the current lesson journey for the selected unit and class', () => {
+  const query = '?course=knight&unit=camp&class=A';
+  // A sole class is implicit in courseSelection. With several classes the link must carry the explicit choice.
+  expect(hrefs(query)).toContain('/learn/courses?course=knight&unit=camp&view=3d');
+  const twoClasses = { ...map, classes: [...map.classes, { id: 'B', name: 'Class B', courseIds: ['knight'] }] };
+  expect(hrefs(query, twoClasses)).toContain('/learn/courses' + query + '&view=3d');
+  const html = page(query + '&view=3d', twoClasses);
+  expect(html).toContain('class="lesson-journey"');
+  expect(html).not.toContain('class="quest"');
+});
+
 it('keeps the 3D module chart behind &view=3d, with the page heading', () => {
   const html = page('?course=knight&class=A&view=3d');
   expect(html).not.toContain('class="quest"');
@@ -69,7 +81,6 @@ it('keeps the 3D module chart behind &view=3d, with the page heading', () => {
 it('keeps the picked class in every link and uses only that class\'s unlocks', () => {
   const twoClasses: CourseMap = { ...map, classes: [...map.classes, { id: 'B', name: 'Class B', courseIds: ['knight'] }],
     byClass: new Map([['A', lessons], ['B', [{ ...lessons[0]!, state: 'ready' }, { ...lessons[1]!, state: 'locked' }]]]) };
-  const hrefs = (query: string, data = map) => [...page(query, data).matchAll(/<a\b[^>]*href="([^"]*)"/g)].map(([, href]) => href!.replaceAll('&amp;', '&'));
   const inB = hrefs('?course=knight&class=B', twoClasses);
   expect(inB).toContain('/learn?class=B');
   expect(inB.filter(href => href.startsWith('/learn/lesson/')).every(href => href.includes('class=B'))).toBe(true);

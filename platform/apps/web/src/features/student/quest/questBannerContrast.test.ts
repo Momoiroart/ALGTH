@@ -31,17 +31,16 @@ describe('Quest banner words on the sea (BUG-001)', () => {
     expect(ratio(dark.surface, seaDeep)).toBeLessThan(1.5);
   });
 
-  it('banner words, the story line, Explore and the Talk cue use the fixed light, never the theme surface', () => {
+  it('banner words, the story line, the map link use the fixed light, never the theme surface', () => {
     expect(onSea).toBeDefined();
     expect(rule('.quest-banner')).toMatch(/color: var\(--quest-on-sea\)/);
     expect(rule('.quest-banner-line')).toMatch(/color: color-mix\(in oklab, var\(--quest-on-sea\) 88%/);
-    expect(rule('.quest-explore')).toMatch(/color: var\(--quest-on-sea\)/);
-    expect(rule('.quest-banner-cue')).toMatch(/color: var\(--quest-on-sea\)/);
-    for (const selector of ['.quest-banner', '.quest-banner-line', '.quest-explore', '.quest-banner-cue']) {
+    expect(rule('.quest-map')).toMatch(/color: var\(--quest-on-sea\)/);
+    for (const selector of ['.quest-banner', '.quest-banner-line', '.quest-map']) {
       expect(rule(selector), selector).not.toMatch(/(^|[\s;{])color: var\(--color-(surface|ink)\)/);
     }
     // No theme rule may override the banner's words.
-    expect(css).not.toMatch(/data-theme=dark\][^{]*\.quest-(banner|explore)[^{]*\{[^}]*color:/);
+    expect(css).not.toMatch(/data-theme=dark\][^{]*\.quest-(banner|map)[^{]*\{[^}]*color:/);
   });
 
   it('reads 4.5:1 or more on the sea and the deep sea, so light and dark are the same', () => {
@@ -66,4 +65,13 @@ describe('"Your quest" label (BUG-001)', () => {
     expect(ratio(desert, cardDark)).toBeGreaterThanOrEqual(4.5);
     expect(ratio(desertInk, cardDark)).toBeLessThan(2);
   });
+});
+
+it('keeps compact module tabs and the lesson map separate from the Talk target', () => {
+  expect(css).toContain('max-width: min(482px, 49%)');
+  expect(css).toMatch(/\.quest-map \{[^}]*min-height: 48px/);
+  expect(css).toMatch(/\.quest-banner-copy \{ pointer-events: none/);
+  expect(css).toMatch(/\.quest-map \{\s*pointer-events: auto/);
+  expect(css).not.toMatch(/quest-banner-cue|quest-peek|quest-explore/);
+  expect(ratio(hexOf(tokens, '--ink')!, onSea!)).toBeGreaterThanOrEqual(4.5);
 });
