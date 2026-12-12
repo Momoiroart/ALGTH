@@ -81,6 +81,13 @@
 .expanded-atlas[data-camera=wide] .exp-card { padding: 2.8cqh 1.53cqw; font-size: var(--type-body); }
 .expanded-atlas[data-camera=wide] .exp-card h2 { font-size: var(--type-h2); margin-block: 1.8cqh 3cqh; }
 .expanded-atlas[data-camera=wide] .exp-tag { font-size: var(--type-hud); }
+/* Compact has 82px before the pinned action. Keep Thai marks visible outside
+   the 21 / 24 / 21px lines and override the global paragraph leading directly. */
+.expanded-atlas[data-camera=compact] .exp-card { padding-top: 9px; }
+.expanded-atlas[data-camera=compact] .exp-card :is(.exp-status, h2, .exp-goal) {
+  margin-block: 0; line-height: 1.5; white-space: nowrap;
+}
+.expanded-atlas[data-camera=compact] .exp-card h2 { font-size: var(--type-body); }
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-lite]) .expanded-atlas:not([data-calm]) .exp-pin[aria-pressed=true] .exp-site::after {
     animation: atlas-bearing 2.4s ease-in-out infinite alternate;

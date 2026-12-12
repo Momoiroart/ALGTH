@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { project } from './expansionLayout';
 
 const css = (file: string) => readFileSync(join(__dirname, file), 'utf8');
 const tokens = css('../../../../../../packages/ui/src/tokens.css');
@@ -46,4 +47,29 @@ it.each(['compact', 'phone', 'wide'])('keeps all expansion surfaces opaque in Li
   expect(color('.exp-tag')).toBe('rgb(251, 248, 243)');
   map.querySelector('button')!.setAttribute('aria-pressed', 'true');
   expect(color('.exp-tag')).toBe('rgb(27, 36, 64)');
+});
+
+it.each(['mars', 'hkico'] as const)('keeps compact %s copy at least 6px above the action at 320×640', world => {
+  const { mode, card, cta } = project(world, 320, 640 - 72);
+  map.className = 'lesson-atlas expanded-atlas';
+  map.dataset.camera = mode;
+  map.innerHTML = '<section class="exp-card"><div><p class="exp-status"></p><h2></h2><p class="exp-goal"></p></div></section>';
+  document.body.append(map);
+  // A global p line-height takes precedence over the inherited card value.
+  const sizes = new Map(Array.from(tokens.matchAll(/--(type-[\w-]+):\s*(\d+px);/g), m => [m[1], m[2]]));
+  style.textContent = (css('../../../app.css') + lantern + atlas).replace(/var\(--(type-[\w-]+)\)/g, (ref, key) => sizes.get(key) ?? ref);
+  const box = getComputedStyle(map.querySelector('.exp-card')!);
+  let bottom = card[1] + parseFloat(box.paddingTop);
+  for (const selector of ['.exp-status', 'h2', '.exp-goal']) {
+    const s = getComputedStyle(map.querySelector(selector)!);
+    const size = parseFloat(s.fontSize || box.fontSize);
+    expect(Number(s.lineHeight)).toBeGreaterThanOrEqual(1.5);
+    expect(s.whiteSpace).toBe('nowrap');
+    expect(s.overflow).not.toMatch(/hidden|clip/);
+    expect(parseFloat(s.marginBlock)).toBe(0);
+    bottom += size * Number(s.lineHeight);
+  }
+  expect(cta[1] - bottom).toBeGreaterThanOrEqual(6);
+  expect(cta[3]).toBeGreaterThanOrEqual(48);
+  expect(cta[1] + cta[3]).toBeLessThanOrEqual(card[1] + card[3]);
 });
