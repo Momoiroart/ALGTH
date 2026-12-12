@@ -17,7 +17,7 @@ const sha = git('rev-parse', 'HEAD');
 const team = git('rev-parse', target + '^{commit}');
 assert(!git('status', '--porcelain', '--untracked-files=no'), 'tracked workspace changes');
 const paths = ['platform/apps/web/src/features/student/players/mars', 'platform/apps/web/src/features/student/intro',
-  'platform/apps/web/src/lantern.css', 'platform/courses/posn/src/mars', 'platform/courses/posn/src/blocks',
+  'platform/apps/web/src/lantern.css', 'platform/apps/web/src/features/student/harbor/assets/mars-basecamp-cover.webp', 'platform/courses/posn/src/mars', 'platform/courses/posn/src/blocks',
   'platform/packages/course-sdk', 'platform/packages/stage3d', 'platform/packages/ui/src/tokens.css',
   'platform/pnpm-lock.yaml', 'platform/apps/web/public', ':(exclude)platform/apps/web/public/ck8-kit'];
 assert(!git('diff', '--name-only', team, sha, '--', ...paths), 'team/lane input mismatch');

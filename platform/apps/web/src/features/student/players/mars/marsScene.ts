@@ -6,11 +6,12 @@ import * as THREE from 'three';
 import { instantiateMarsProp, loadMarsProp, tileLighting } from './marsProps';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { createRenderLoop, type RenderLoop } from '@algorithmics/stage3d';
+import { createRenderLoop, type LostReason, type RenderLoop } from '@algorithmics/stage3d';
 import type { Cell, Facing, RoverMap, RoverStep } from '@algorithmics/posn/rover';
 /** The Lobby's approved Tripo models (course-wallpaper/provenance.json), loaded from the same public files (shared cache). */
 const MODEL = (name: string) => `${import.meta.env.BASE_URL}course-wallpaper/${name}.glb`;
 
+export type MarsFallback = LostReason | 'model' | 'renderer' | 'calm';
 export const TILE = 1.05;
 const YAW: Record<Facing, number> = { e: Math.PI / 2, n: Math.PI, w: -Math.PI / 2, s: 0 };
 const at = ([x, y]: Cell) => new THREE.Vector3(x * TILE, 0, -y * TILE);
@@ -35,9 +36,10 @@ export interface MarsSceneView {
   dispose(): void;
 }
 
-export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean; onReady: () => void; onFrame: () => void; onLost: () => void }): MarsSceneView {
+export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean; onReady: () => void; onFrame: () => void; onLost: (reason: MarsFallback) => void }): MarsSceneView {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  // The shared loop owns device pixel ratio. Dust moves at idle but casts no shadows.
+  renderer.shadowMap.autoUpdate = false;
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   const scene = new THREE.Scene();
@@ -53,7 +55,8 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
     fragmentShader: 'uniform vec3 z,b,h,s; varying vec3 d; void main(){ float y=clamp(d.y,0.,1.); vec3 c=mix(h,b,smoothstep(.02,.22,y)); c=mix(c,z,smoothstep(.22,.75,y)); float g=pow(max(dot(normalize(d),normalize(vec3(-.7,.12,-1.))),0.),18.); c+=s*g*.55; gl_FragColor=vec4(c,1.); }' }));
   scene.add(new THREE.Mesh(track(new THREE.SphereGeometry(60, 32, 16)), skyMat));
   const sun = new THREE.DirectionalLight(0xffd8b0, 3.1); sun.position.set(-8, 7, 3); sun.castShadow = true;
-  sun.shadow.mapSize.set(2048, 2048); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: .5, far: 40 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
+  const shadowSize = canvas.clientWidth < 720 ? 1024 : 2048;
+  sun.shadow.mapSize.set(shadowSize, shadowSize); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: .5, far: 40 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
   const rim = new THREE.DirectionalLight(0xc9e7f0, .55); rim.position.set(6, 4, -8);
   scene.add(sun, rim, new THREE.HemisphereLight(0xffc8a6, 0x6b3226, .85));
 
@@ -219,6 +222,7 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
     loop.animate(dt => {
       if (!tween) return false;
       tween.t += dt; const k = Math.min(1, tween.t / tween.dur); tween.step(k);
+      renderer.shadowMap.needsUpdate = true;
       if (k >= 1) { const done = tween.done; tween = null; done(); return false; }
       return true;
     });
@@ -279,9 +283,9 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
     draw: () => renderer.render(scene, camera),
     resize: (w, h) => { renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 42 : 34; camera.updateProjectionMatrix(); frame(); },
     onFrame: () => opts.onFrame(),
-    onLost: () => opts.onLost(),
+    onLost: opts.onLost,
   });
-  function request() { loop.wake(); }
+  function request() { renderer.shadowMap.needsUpdate = true; loop.wake(); }
   // Idle life at 30 fps: dust drifts. Calm (reduced motion): no idle wakes, the scene draws only on change.
   if (!opts.calm) loop.idle(dt => { clock += dt; motes.rotation.y = clock * .01; });
 
@@ -328,7 +332,7 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
       if (laid) { const far = laid.docks[0]!; dome.position.copy(at([far[0] + 2.6, far[1] + 1.6])); }
       domeGlow.position.copy(dome.position).add(new THREE.Vector3(-.7, 1.2, 1.2));
       resize(); loop.probe(); opts.onReady();
-    } catch { if (!abort.signal.aborted) opts.onLost(); }
+    } catch { if (!abort.signal.aborted) opts.onLost('model'); }
   })();
 
   return {

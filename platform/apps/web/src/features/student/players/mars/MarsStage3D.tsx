@@ -1,10 +1,10 @@
 // The Mars stage in 3D (lazy chunk: three.js loads only here). HTML tags for the Rover and the dock follow the camera
 // after every drawn frame. Any load failure, lost context or slow device hands the stage to MarsBoard (onLost).
-import { useEffect, useLayoutEffect, useRef, type MutableRefObject } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type MutableRefObject } from 'react';
 import { isCalm } from '@algorithmics/course-sdk';
 import type { Cell, RoverRun } from '@algorithmics/posn/rover';
 import type { MarsMission } from '@algorithmics/posn/mars';
-import { mountMarsScene, type MarsSceneView } from './marsScene';
+import { mountMarsScene, type MarsFallback, type MarsSceneView } from './marsScene';
 import { marsCopy } from './copy';
 
 export interface StageProps {
@@ -15,13 +15,14 @@ export interface StageProps {
   route?: readonly Cell[];
   api: MutableRefObject<{ play(run: RoverRun): Promise<void>; reset(): void; signal?(): void } | null>;
   onLap?: (info: { lap: number; of: number } | null) => void;
-  onLost?: () => void;
+  onLost?: (reason: MarsFallback) => void;
 }
 
 export default function MarsStage3D({ mission, run, locale, lap, route, api, onLap, onLost }: StageProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const view = useRef<MarsSceneView | null>(null);
   const roverTag = useRef<HTMLSpanElement>(null), dockTag = useRef<HTMLSpanElement>(null), lapTag = useRef<HTMLSpanElement>(null);
+  const [ready, setReady] = useState(false);
   const onLapRef = useRef(onLap); onLapRef.current = onLap;
   const t = marsCopy[locale];
 
@@ -30,7 +31,7 @@ export default function MarsStage3D({ mission, run, locale, lap, route, api, onL
     const placeTags = () => {
       const v = view.current; if (!v) return;
       for (const [el, what, extra] of [[roverTag.current, 'rover', ''], [dockTag.current, 'dock', ''], [lapTag.current, 'rover', ' translate(-50%, -190%)']] as const) {
-        if (el?.hidden) continue;
+        if (el === lapTag.current && el?.hidden) continue;
         const p = v.project(what); if (!el) continue;
         el.hidden = !p; if (p) el.style.transform = `translate(${Math.round(p.x)}px, ${Math.round(p.y)}px) translate(-50%, -100%)${extra}`;
       }
@@ -41,8 +42,8 @@ export default function MarsStage3D({ mission, run, locale, lap, route, api, onL
       }
     };
     try {
-      view.current = mountMarsScene(canvas.current, { calm: isCalm(), onReady: placeTags, onFrame: placeTags, onLost: () => onLost?.() });
-    } catch { onLost?.(); return; }
+      view.current = mountMarsScene(canvas.current, { calm: isCalm(), onReady: () => { placeTags(); setReady(true); }, onFrame: placeTags, onLost: reason => onLost?.(reason) });
+    } catch { onLost?.('renderer'); return; }
     view.current.setMap(mission.map);
     view.current.setPlan(route ?? []);
     api.current = { play: async r => { await view.current?.play(r.steps, r.passed, info => onLapRef.current?.(info)); }, reset: () => view.current?.reset(), signal: () => view.current?.signal() };
@@ -52,7 +53,7 @@ export default function MarsStage3D({ mission, run, locale, lap, route, api, onL
   useEffect(() => { view.current?.setMap(mission.map); view.current?.setPlan(route ?? []); }, [mission, route]);
   useEffect(() => { if (!run) view.current?.reset(); }, [run]);
 
-  return <div className="mars-3d">
+  return <div className="mars-3d" data-ready={ready || undefined}>
     <canvas ref={canvas} aria-hidden="true"/>
     <span ref={roverTag} className="mars-tag" data-kind="rover">{t.rover}</span>
     <span ref={dockTag} className="mars-tag" data-kind="dock">{t.dock}</span>

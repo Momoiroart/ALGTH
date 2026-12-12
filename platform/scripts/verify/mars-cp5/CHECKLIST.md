@@ -1,13 +1,13 @@
 # CP-M1 • Mars CP5 capture
 
-Use the lane worktree root. The approved source for L1–L4 is a8bac157, already integrated on
-e9fa77c2 and 40e93710. Only the verification files change here. Check the exact team SHA
-and the slot grant with Lead. Keep the output root outside the repository.
+Use the lane worktree root. The CP-M1-FIX lane changes both the Mars player and verification.
+Use the candidate containing the fix, never 40e93710 or a prior dist. Check the exact team SHA
+and the slot grant with Lead. Replace TEAM_SHA with that Git revision in both commands. Keep the output root outside the repository.
 
 ## Dry check
 
 ```powershell
-node platform/scripts/verify/mars-cp5/one-shot.mjs --plan 40e93710 C:/ALGTH-Work/active/ALGTH-Visual-Coding/cp-m1-frames
+node platform/scripts/verify/mars-cp5/one-shot.mjs --plan TEAM_SHA C:/ALGTH-Work/active/ALGTH-Visual-Coding/cp-m1-frames
 ```
 
 This compares the listed Mars inputs, checks 20 starters and answers with the actual interpreter,
@@ -24,16 +24,22 @@ git -C . rev-parse HEAD; git -C . status --porcelain --untracked-files=no      #
 Proceed only with CPU < 90% and Free RAM >= 8 GiB twice, a granted Heavy Slot for THIS SHA, and no Docker/pgTAP here.
 
 ```powershell
-node platform/scripts/verify/mars-cp5/one-shot.mjs --slot 40e93710 C:/ALGTH-Work/active/ALGTH-Visual-Coding/cp-m1-frames
+node platform/scripts/verify/mars-cp5/one-shot.mjs --slot TEAM_SHA C:/ALGTH-Work/active/ALGTH-Visual-Coding/cp-m1-frames
 ```
 
-One harness build, then one headless Edge process with requests intercepted on 127.0.0.1.
+One isolated harness build, then one headless Edge process (native GPU selection) with requests intercepted on 127.0.0.1.
 The builder takes MARS_CP5_OUT as the dist path. Capture takes its parent. The runner sets both.
 A pre-existing output directory is rejected. Expect revision.json, 220 PNGs, verify-*.log (JSONL)
 and SHA256SUMS.txt under the team and lane SHA pair. Inspect failures even if frames exist.
 
 ## Review
 
+- Check the stage records for renderer (software where exposed), triangle counts, and fallback reason.
+  A 2D or empty stage fails Full even if the program passes. Keep the shared device guards.
+  Full auto-advances to the drag coach. Only Lite requires Next. Never retry a failed cell here.
+- Check all 16 Lite and 16 Full lesson cases independently. L3 checks each guided route before play
+  and the first one at 320 on mobile. Its plan must stay above the stage with both lines visible at ≥4.5:1.
+  L2–L4 use a decoded Basecamp image behind the route in Lite. Verify legibility with real frames.
 - 32 cells covering 1440×900 and 390×844, EN and TH, Full and Lite with lantern.css and calm motion.
 - L1 phone starts on the drag intro. Check the closed drawer, the translated cue, a touch drag of forward
   onto the free canvas, drawer closing, and the new workspace block. This tests creation, not snapping.

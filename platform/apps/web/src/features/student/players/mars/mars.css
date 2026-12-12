@@ -6,6 +6,7 @@
   color: var(--mars-ink);
 }
 .mars-player .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.mars-progress { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 10px; }
 .mars-steps { display: flex; gap: 8px; justify-content: flex-end; margin: 0; padding: 0; list-style: none; }
 .mars-steps button { display: block; width: 34px; height: 10px; padding: 0; border: 0; border-radius: 6px; background: var(--mars-line); cursor: pointer; }
 .mars-steps button { min-height: 24px; background-clip: content-box; padding: 7px 0; }
@@ -30,8 +31,13 @@
 /* Warm sand stage stays light in both themes; any focusable control inside uses the two-tone dark Mars ink ring. */
 .mars-stage { --color-focus: var(--mars-ink); --color-focus-offset: var(--mars-surface); position: relative; min-height: 420px; border-radius: 20px; overflow: hidden; background: #d98a62; box-shadow: 0 10px 30px -18px rgb(90 30 10 / .6); }
 .mars-3d, .mars-3d canvas, .mars-board { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
-.mars-board { display: grid; place-items: center; padding: 96px 24px 72px; background: linear-gradient(180deg, #e7a57a, #c46a46); }
-.mars-board svg { width: 100%; height: 100%; object-fit: contain; }
+.mars-board { display: grid; place-items: center; }
+.mars-board-basecamp .mars-terrain { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 18% center; }
+.mars-stage:has(.mars-board-basecamp) { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
+.mars-stage .mars-board-basecamp { position: static; grid-row: 2; min-height: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
+.mars-board-basecamp svg { position: relative; width: 100%; height: 100%; min-height: 0; min-width: 0; }
+.mars-stage:has(.mars-board-basecamp) .mars-mission { grid-row: 1; position: relative; inset: auto; margin: 12px 12px 0; justify-self: start; }
+.mars-stage:has(.mars-board-basecamp) .mars-line { grid-row: 3; position: relative; inset: auto; margin: 0 12px 12px; justify-self: start; }
 .mars-stage .mars-board.mars-board-still { padding: 0; container-type: size; }
 .mars-still-wide, .mars-still-phone { position: relative; }
 .mars-still-wide { aspect-ratio: 870 / 650; width: min(100%, calc(100cqh * 870 / 650)); }
@@ -69,10 +75,13 @@
 .mars-tag[data-kind=dock] { background: var(--mars-ice); color: #12394a; }
 /* The repeat block's lap badge floats above the Rover tag (the loop's visible cue, M1L2). */
 .mars-lap { position: absolute; left: 0; top: 0; padding: 3px 9px; border-radius: 999px; background: #ffbf00; color: #35202a; font: 800 12px/1.3 var(--font-display); white-space: nowrap; pointer-events: none; box-shadow: 0 1px 4px rgba(53, 32, 42, .25); }
-/* The plan card (M1L3): the route is read before the run, so it sits in the stage's note area, never over the 3D play area. */
-.mars-plan { position: absolute; right: 12px; top: 12px; padding: 6px 10px; border-radius: 12px; background: var(--mars-surface); color: #35202a; font: 700 12px/1.35 var(--font-display); pointer-events: none; box-shadow: 0 1px 4px rgba(53, 32, 42, .2); }
-.mars-plan-title { margin: 0; text-transform: uppercase; letter-spacing: .04em; font-size: 11px; opacity: .8; }
-.mars-plan-steps { margin: 0; }
+/* Keep the route in flow with progress. A long translation wraps before it can cover the stage. */
+.mars-plan { margin-right: auto; min-width: 0; padding: 6px 10px; border-radius: 12px; background: var(--mars-ice); color: var(--mars-ink); font: 800 13px/1.35 var(--font-display); }
+.mars-plan-title, .mars-plan-steps { color: inherit; margin: 0; }
+.mars-plan-title { font-weight: 700; }
+.mars-plan + .mars-steps { gap: 0; }
+.mars-plan + .mars-steps button { box-sizing: border-box; width: 48px; height: 48px; padding: 19px 7px; }
+.mars-plan + .mars-steps [data-build] button { padding-inline: 13px; }
 .mars-plan-dot { opacity: .9; }
 /* The events button (M1L4): a click-target that pulses the beacons. It sits in its own row under the stage so the
    message banner, plan card and 3D play area never overlap it at any width. */
@@ -107,10 +116,12 @@
 .mars-saved { margin: 0 auto 0 0; color: var(--mars-rust-deep); font: 800 15px var(--font-display); }
 
 @media (max-width: 720px) {
+  .mars-stage:has(.mars-board-basecamp) .mars-mission { margin: 8px 8px 0; justify-self: stretch; }
+  .mars-stage:has(.mars-board-basecamp) .mars-line { margin: 0 8px 8px; }
   .mars-play { grid-template-columns: 1fr; grid-template-rows: minmax(286px, 39dvh) minmax(260px, 35dvh); }
   .mars-stage { order: -1; min-height: 286px; background: #c46a46; }
   .mars-stage .mars-3d { bottom: 108px; height: auto; }
-  .mars-stage .mars-board { top: 78px; bottom: 84px; height: auto; padding: 6px 12px; }
+  .mars-stage .mars-board-still { height: auto; }
   .mars-stage[data-note] { background: #c46a46; }
   .mars-where { right: 8px; top: calc(100% + 6px); bottom: auto; max-width: calc(100% - 16px); padding: 4px 10px; border-radius: 999px; font-size: 12px; line-height: 1.3; white-space: nowrap; }
   .mars-hint { top: auto; left: 8px; bottom: 8px; max-width: calc(100% - 16px); padding: 7px 12px; font-size: 13px; line-height: 1.35; border-radius: 12px; }
@@ -133,5 +144,9 @@
   .mars-btn.ghost { width: 44px; padding: 0; flex: none; } .mars-btn.ghost span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .mars-next { flex: none; padding: 0 12px; font-size: 14px; }
   .mars-run { flex: 1 1 auto; min-width: max-content; padding: 0 14px; font-size: 15px; }
+}
+@media (max-width: 430px) {
+  .mars-plan { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; flex-basis: 100%; }
+  .mars-progress:has(.mars-plan) { justify-content: center; row-gap: 0; }
 }
 @media (prefers-reduced-motion: reduce) { .mars-run:active { transform: none; } }

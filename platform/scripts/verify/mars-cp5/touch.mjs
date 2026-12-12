@@ -1,14 +1,20 @@
 // Exercise a trusted touch sequence via Edge on a phone viewport. No mouse fallback.
 import assert from 'node:assert/strict';
 
-export async function dragForward(page, locale, shoot) {
+// Full advances automatically (2600 ms). A slow first screenshot can outlive Next.
+export async function enterDragTutorial(page, coach, shoot, motion) {
+  const next = page.locator('.intro-next');
+  await next.or(coach).first().waitFor();
+  await shoot('idle');
+  if (motion === 'lite') await next.tap();
+  await coach.waitFor();
+}
+
+export async function dragForward(page, locale, shoot, motion) {
   const coach = page.locator('.intro-coach[data-feature="mars.drag-block"]');
   const toggle = page.locator('.mars-palette-toggle');
   const blocks = page.locator('.mars-blockly svg.blocklySvg > g.blocklyWorkspace > g.blocklyBlockCanvas > g.blocklyDraggable');
-  await page.locator('.intro-next').waitFor();
-  await shoot('idle');
-  await page.locator('.intro-next').tap();
-  await coach.waitFor();
+  await enterDragTutorial(page, coach, shoot, motion);
   assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
   await blocks.first().waitFor();
   const before = await blocks.count();

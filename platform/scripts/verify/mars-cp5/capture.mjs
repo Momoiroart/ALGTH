@@ -4,6 +4,7 @@
 //   node platform/scripts/verify/mars-cp5/capture.mjs            (full capture)
 // Env: MARS_CP5_OUT=<evidence dir> (default <worktree>/evidence/cp5), MARS_CP5_SHA=<sha8> (default git short sha).
 import assert from 'node:assert/strict';
+import { inspectStage, measurePlan, requireStage, waitStage } from './stage.mjs';
 import { dragForward } from './touch.mjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -64,20 +65,28 @@ const ready = async page => {
   await page.waitForFunction(() => !!(/** @type {any} */ (window)).marsHarness?.mission, null, { timeout: 20000 });
 };
 const settle = page => page.evaluate(() => new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))));
-/** The 3D scene can fall back to the 2D board if a WebGL context is refused (busy GPU): report it without replaying a saved draft. */
-const ensure3d = async page => {
-  const present = () => page.locator('.mars-3d').waitFor({ timeout: 12000 }).then(() => true).catch(() => false);
-  if (await present()) return '3d';
-  return await page.locator('.mars-board').count() ? '2d' : 'missing';
-};
-
-const browser = await chromium.launch({ channel: 'msedge', args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] });
+// Let Edge select the GPU. Forcing SwiftShader put every Full frame on the CPU.
+// Keep the device probe and circuit breaker intact. A fallback is a failed Full test.
+const browser = await chromium.launch({ channel: 'msedge', args: ['--enable-gpu'] });
 try {
   for (const capture of plan) {
     const tag = `${capture.viewport.name}-${capture.locale}-${capture.motion}`;
     for (const lesson of lessons) {
       const page = await browser.newPage({ viewport: { width: capture.viewport.width, height: capture.viewport.height }, deviceScaleFactor: capture.viewport.name === 'mobile' ? 2 : 1, isMobile: capture.viewport.name === 'mobile', hasTouch: capture.viewport.name === 'mobile' });
       const errors = [];
+      const where = tag + '/' + lesson;
+      const stage = capture.motion === 'lite' ? '2d' : '3d';
+      const inspectPlan = async () => {
+        await page.evaluate(() => document.fonts.ready.then(() => true));
+        await settle(page);
+        const result = await page.evaluate(measurePlan);
+        record({ kind: 'plan', where, ...result });
+        check(result.fits && result.gap >= 0 && result.contrast >= 4.5, where, 'plan ' + JSON.stringify(result));
+      };
+      const readyStage = async phase => {
+        const info = await waitStage(page, capture.motion, phase);
+        record({ kind: 'stage', where, phase, ...info });
+      };
       const prior = failures.length;
       page.setDefaultTimeout(12000);
       page.on('pageerror', error => errors.push(`pageerror: ${error.message}`));
@@ -95,21 +104,26 @@ try {
         await page.goto('http://127.0.0.1/' + query(capture, lesson, 'mission=0&program=none' + (drag(capture, lesson) ? '&intro=drag' : '')));
         await page.locator('.mars-run').waitFor({ timeout: 20000 });
         await ready(page);
+        await readyStage('idle');
         if (capture.motion === 'lite') {
           assert(await page.evaluate(() => document.documentElement.hasAttribute('data-lite')), 'missing Lite mode');
-          await page.locator('.mars-board').waitFor({ timeout: 15000 });
-          check(await page.locator('.mars-3d').count() === 0, `${tag}/${lesson}/idle`, 'lite mode should render the 2D board');
-        } else {
-          const stage = await ensure3d(page);
-          check(stage === '3d', `${tag}/${lesson}/idle`, `full mode fell back to ${stage}`);
-          if (stage === '3d') await page.waitForFunction(() => !!document.querySelector('.mars-tag[data-kind=rover]')?.style.transform, null, { timeout: 20000 });
+        }
+        if (lesson === 'mars-m1l3') {
+          // The open finale has no prescribed route. Measure the first mission at both widths.
+          await inspectPlan();
+          if (capture.viewport.name === 'mobile') {
+            await page.setViewportSize({ width: 320, height: 640 });
+            await inspectPlan();
+            await page.setViewportSize({ width: capture.viewport.width, height: capture.viewport.height });
+            await settle(page);
+          }
         }
         check((await page.locator('.mars-mission h2').innerText()).length > 3, `${tag}/${lesson}/idle`, 'mission title is missing');
         if (lesson === 'mars-m1l3') check(await page.locator('.mars-plan').count() === 1, `${tag}/${lesson}/idle`, 'plan card missing');
         if (lesson === 'mars-m1l4') check(await page.locator('.mars-signal').count() === 1, `${tag}/${lesson}/idle`, 'beacon click-target missing');
         if (capture.motion === 'lite' && lesson === 'mars-m1l3') check(await page.locator('.mars-plan-dot').count() > 0, `${tag}/${lesson}/board`, 'plan dots missing on the board');
         if (capture.motion === 'lite' && lesson === 'mars-m1l4') check(await page.locator('.mars-beacon').count() > 0, `${tag}/${lesson}/board`, 'beacon dots missing on the board');
-        if (drag(capture, lesson)) await dragForward(page, capture.locale, shoot);
+        if (drag(capture, lesson)) await dragForward(page, capture.locale, shoot, capture.motion);
         else await shoot('idle');
         if (capture.motion === 'lite' && (lesson === 'mars-m1l3' || lesson === 'mars-m1l4')) await shoot('board');
 
@@ -117,6 +131,7 @@ try {
           await page.locator('.mars-run').click();
           await page.locator('.mars-line[data-mood="' + mood + '"]').waitFor({ timeout: 25000 });
         };
+        requireStage(await page.evaluate(inspectStage), capture.motion, 'before starter');
         await run('look');
         await shoot('wrong');
         const snapshot = () => page.evaluate(() => {
@@ -132,8 +147,7 @@ try {
         await page.goto('http://127.0.0.1/' + query(capture, lesson, 'mission=0&program=all'));
         await page.locator('.mars-run').waitFor({ timeout: 20000 });
         await ready(page);
-        const stage = capture.motion === 'lite' ? '2d' : await ensure3d(page);
-        check(capture.motion === 'lite' || stage === '3d', `${tag}/${lesson}/run`, `full mode run fell back to ${stage}`);
+        await readyStage('fix');
         const fixed = await snapshot();
         assert(fixed.attempts === 1 && !fixed.done && !fixed.completes && !fixed.passed.length);
         await run('right');
@@ -156,33 +170,39 @@ try {
           await page.locator('.mars-next').click();
           await page.locator('.mars-steps li:nth-child(' + (i + 1) + ') [aria-current=step]').waitFor();
           await page.locator('.mars-line[data-mood=coach]').waitFor();
+          if (lesson === 'mars-m1l3' && i < 4) await inspectPlan();
           await run('right');
-          assert.equal((await snapshot()).done, i + 1);
+          assert.equal((await snapshot()).done, i + 1, 'mission ' + (i + 1) + ' progress');
+          requireStage(await page.evaluate(inspectStage), capture.motion, 'mission ' + (i + 1));
         }
         await page.locator('.mars-saved').waitFor();
         const win = await snapshot();
         assert(win.completes === 1 && win.calls === 1 && win.runs === 1 && win.attempts === 6 && win.passed.length === 5);
-        assert.equal(await page.locator(stage === '3d' ? '.mars-3d' : '.mars-board').count(), 1);
+        await readyStage('complete');
         await shoot('complete');
         await page.locator('.mars-btn.ghost').first().click();
         await page.locator('.mars-line[data-mood=coach]').waitFor();
         await page.reload();
         await ready(page);
         await page.locator('.mars-saved').waitFor();
-        await page.locator(stage === '3d' ? '.mars-3d' : '.mars-board').waitFor();
+        await readyStage('reload');
         const restored = await snapshot();
         assert(restored.resumed && restored.done === 5 && restored.completes === 1 && !restored.calls);
         assert.deepEqual(restored.passed, win.passed);
         await shoot('reload');
         await run('right');
+        requireStage(await page.evaluate(inspectStage), capture.motion, 'replay');
         const replay = await snapshot();
         assert(replay.attempts === 7 && replay.completes === 1 && !replay.calls && !replay.runs);
         record({ kind: 'callback-proof', where: tag + '/' + lesson, miss, win, restored, replay });
         check(errors.length === 0, `${tag}/${lesson}`, errors.join(' | ') || 'ok');
         if (failures.length === prior) record({ kind: 'ok', where: `${tag}/${lesson}`, stage, errors });
       } catch (error) {
+        const info = await page.evaluate(inspectStage).catch(() => null);
+        record({ kind: 'diagnostic', where, info, errors, stack: String(error?.stack ?? error).slice(0, 2400),
+          actual: error?.actual, expected: error?.expected });
         await shoot('failure').catch(() => {});
-        check(false, `${tag}/${lesson}`, error instanceof Error ? error.message.split('\n')[0] : String(error));
+        check(false, `${tag}/${lesson}`, error instanceof Error ? error.message.slice(0, 600) : String(error));
       } finally {
         await page.close();
       }

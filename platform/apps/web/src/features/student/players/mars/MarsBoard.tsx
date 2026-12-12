@@ -4,6 +4,7 @@ import type { Cell, RoverRun } from '@algorithmics/posn/rover';
 import type { MarsMission } from '@algorithmics/posn/mars';
 import { marsCopy } from './copy';
 import roverStill from './art/rover-still.webp';
+import basecamp from '../../harbor/assets/mars-basecamp-cover.webp';
 import points from './art/still-points.json';
 
 const stills = import.meta.glob<string>('./art/still-*.webp', { eager: true, query: '?url', import: 'default' });
@@ -43,19 +44,20 @@ export function MarsBoard({ mission, run, locale }: {
       })}
     </div>)}
   </div><p className="mars-where" aria-hidden="true">{where}</p></>;
-  return <div className="mars-board">
-    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={run ? t.where(run) : t.startAt}>
-      <defs><radialGradient id="mars-board-sand" cx="40%" cy="30%" r="80%"><stop offset="0" stopColor="#d2835a"/><stop offset="1" stopColor="#a9533a"/></radialGradient></defs>
-      <rect width={W} height={H} rx="18" fill="url(#mars-board-sand)"/>
+  // Later missions have different tile coordinates. Keep the interactive route separate from
+  // the terrain and use an image element because Lite removes CSS background images.
+  return <div className="mars-board mars-board-basecamp">
+    <img className="mars-terrain" src={basecamp} alt=""/>
+    <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
       {map.tiles.map(c => { const p = px(c); const lit = walked.has(c.join(','));
-        return <g key={c.join(',')}><rect x={p.x + 4} y={p.y + 8} width={S - 8} height={S - 8} rx="8" fill="#7d4430"/>
+        return <g key={c.join(',')}><rect x={p.x + 4} y={p.y + 10} width={S - 8} height={S - 8} rx="8" fill="#7d4430"/>
           <rect x={p.x + 4} y={p.y + 4} width={S - 8} height={S - 8} rx="8" fill={lit ? '#f6e4cb' : '#e9cfb2'} stroke={lit ? '#9fe3f7' : '#c9e7f0'} strokeWidth={lit ? 4 : 2}/></g>; })}
       {map.docks.map(c => { const p = px(c); const lit = done && run!.dropped![0] === c[0] && run!.dropped![1] === c[1];
-        return <g key={'d' + c.join(',')}><circle cx={p.x + S / 2} cy={p.y + S / 2} r={S / 2 - 6} fill="#efe3cf" stroke={lit ? '#9fe3f7' : '#c9e7f0'} strokeWidth={lit ? 6 : 3}/>
+        return <g key={'d' + c.join(',')}><circle cx={p.x + S / 2} cy={p.y + S / 2} r={S / 2 - 6} fill="#efe3cf" stroke={lit ? '#9fe3f7' : '#9d4028'} strokeWidth={lit ? 10 : 4}/>
           <rect x={p.x + S / 2 - 6} y={p.y + S / 2 - 10} width="12" height="20" rx="3" fill={lit ? '#c9e7f0' : '#35202a'}/></g>; })}
       {mission.route?.map(c => { const p = px(c);
         return <circle key={'p' + c.join(',')} className="mars-plan-dot" data-plan-dot="" cx={p.x + S / 2} cy={p.y + S / 2} r={S / 5}
-          fill="none" stroke="#9fe3f7" strokeWidth="3" strokeDasharray="5 5"/>;
+          fill="none" stroke="#12516a" strokeWidth="3" strokeDasharray="5 5"/>;
       })}
       {mission.map.beacons?.map(c => { const p = px(c);
         return <g key={'b' + c.join(',')} className="mars-beacon" data-beacon={c.join(',')}>

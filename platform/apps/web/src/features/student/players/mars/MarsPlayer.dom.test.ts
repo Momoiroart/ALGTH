@@ -2,11 +2,13 @@
 import { act, createElement, StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { m1l1Missions } from '@algorithmics/posn/mars';
+import { m1l1Missions, marsLessons } from '@algorithmics/posn/mars';
 import { BoxGeometry, Group, Mesh, MeshStandardMaterial, Vector3, type Scene } from 'three';
+import { MarsBoard } from './MarsBoard';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { TILE } from './marsScene';
 
-const stage = vi.hoisted(() => ({ scene: undefined as Scene | undefined, assets: new Map<number, Group>() }));
+const stage = vi.hoisted(() => ({ scene: undefined as Scene | undefined, assets: new Map<number, Group>(), lose: undefined as undefined | ((why: string) => void) }));
 vi.mock('three', async importOriginal => ({
   ...await importOriginal<typeof import('three')>(),
   WebGLRenderer: class {
@@ -20,10 +22,13 @@ vi.mock('three/addons/loaders/GLTFLoader.js', () => ({ GLTFLoader: class {
   setMeshoptDecoder() { return this; }
   async parseAsync(bytes: ArrayBuffer) { return { scene: stage.assets.get(new Uint8Array(bytes)[0]!)! }; }
 } }));
-vi.mock('@algorithmics/stage3d', () => ({ createRenderLoop: ({ draw }: { draw: () => void }) => ({
-  wake: draw, idle() {}, probe() {}, dispose() {},
-  animate(tick: (dt: number) => boolean) { tick(1); },
-}) }));
+vi.mock('@algorithmics/stage3d', () => ({
+  createRenderLoop: ({ draw, onLost }: { draw: () => void; onLost: (why: string) => void }) => {
+    stage.lose = onLost;
+    return { wake: draw, idle() {}, probe() {}, dispose() { stage.lose = undefined; },
+      animate(tick: (dt: number) => boolean) { tick(1); } };
+  },
+}));
 import { lessonEvidence, openMission, readDraft } from './MarsPlayer';
 
 beforeEach(() => { vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true); document.documentElement.dataset.motion = 'calm'; });
@@ -166,6 +171,7 @@ it('runs a repeat program on the 3D stage: the lap badge shows each lap and clea
     expect(roverX()).toBe(0);
     expect(host.querySelector('.mars-lap')?.hasAttribute('hidden')).toBe(true); // no lap badge before the first run
     await act(async () => host.querySelector<HTMLButtonElement>('.mars-run')!.click());
+    expect(host.querySelector('.mars-3d[data-ready]')).not.toBeNull();
     expect(roverX()).toBe(5 * TILE);
     expect(host.querySelector('.mars-line[data-mood="right"]')).not.toBeNull();
     // The repeat block folded five moves into one: the badge says the last lap of five.
@@ -175,6 +181,9 @@ it('runs a repeat program on the 3D stage: the lap badge shows each lap and clea
     await act(async () => host.querySelector<HTMLButtonElement>('.mars-btn.ghost')!.click());
     expect(roverX()).toBe(0);
     expect(host.querySelector('.mars-lap')?.hasAttribute('hidden')).toBe(true); // the badge clears on reset
+    await act(async () => stage.lose!('slow'));
+    expect(host.querySelector('.mars-3d')).toBeNull();
+    expect(host.querySelector('.mars-stage[data-fallback=slow] .mars-terrain')).not.toBeNull();
   } finally { await act(async () => root.unmount()); host.remove(); base.remove(); stage.assets.clear(); stage.scene = undefined; document.documentElement.dataset.motion = 'calm'; }
 });
 
@@ -185,6 +194,8 @@ it('shows the plan card and the ghost route dots for an M1L3 planning mission (c
   try {
     await act(async () => root.render(createElement(player.Player, { slug: 'mars-m1l3', locale: 'th', initialCode: '', onProgress: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() } as never)));
     const plan = host.querySelector('.mars-plan');
+    expect(host.querySelector('.mars-progress > .mars-plan + .mars-steps')).not.toBeNull();
+    expect(host.querySelector('.mars-stage .mars-plan')).toBeNull();
     expect(plan, 'the plan card is shown before the run').not.toBeNull();
     // Mission 1's route has 6 tiles and 1 turn: the card names both.
     expect(plan!.textContent).toContain('แผนของเธอ');
@@ -224,4 +235,22 @@ it('finds the lesson by slug with an empty draft as its starter', async () => {
   expect(JSON.parse(player.find('mars-m1l2')!.starter)).toMatchObject({ v: 2, passed: [] });
   expect(player.find('mars-m1l3')?.title.th).toContain('วางแผนเส้นทาง');
   expect(player.find('mars-m1l4')?.title.th).toContain('เหตุการณ์');
+});
+
+it.each(['en', 'th'] as const)('keeps real stills and the correct route for all Lite maps (%s)', locale => {
+  const host = document.createElement('div');
+  for (const [slug, lesson] of Object.entries(marsLessons)) {
+    for (const mission of lesson.missions) {
+      host.innerHTML = renderToStaticMarkup(createElement(MarsBoard, { mission, locale, run: null }));
+      if (slug === 'mars-m1l1') {
+        expect(host.querySelectorAll('img.mars-still-backdrop')).toHaveLength(2);
+      } else {
+        expect(host.querySelector('img.mars-terrain')?.getAttribute('src')).toContain('mars-basecamp-cover.webp');
+        expect(host.querySelector('svg > rect, #mars-board-sand')).toBeNull();
+        expect(host.querySelector('svg image')).not.toBeNull();
+        expect(host.querySelectorAll('.mars-plan-dot')).toHaveLength(mission.route?.length ?? 0);
+        expect(host.querySelectorAll('.mars-beacon')).toHaveLength(mission.map.beacons?.length ?? 0);
+      }
+    }
+  }
 });

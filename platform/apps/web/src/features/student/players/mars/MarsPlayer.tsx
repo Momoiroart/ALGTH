@@ -14,6 +14,7 @@ import { FeatureIntro, useIntroLearner } from '../../intro/FeatureIntro';
 import { intros as introMemoryStore } from '../../intro/introMemory';
 import type { Evidence, PlayerModule, PlayerProps } from '../../players';
 import { marsCopy, missLine } from './copy';
+import type { MarsFallback } from './marsScene';
 import { MarsBoard } from './MarsBoard';
 import roverStill from './art/rover-hero.webp';
 import cadetArt from './art/cadet.svg';
@@ -57,7 +58,7 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const [blocks, setBlocks] = useState(0);
   const [lap, setLap] = useState<{ lap: number; of: number } | null>(null);
   const [signal, setSignal] = useState(0);
-  const [stage3d, setStage3d] = useState<'3d' | '2d'>(() => (isCalm() ? '2d' : '3d'));
+  const [fallback, setFallback] = useState<MarsFallback | null>(() => isCalm() ? 'calm' : null);
   const [hintOpen, setHintOpen] = useState(false);
   const workspace = useRef<RoverWorkspaceHandle>(null);
   const stageApi = useRef<{ play(run: RoverRun): Promise<void>; reset(): void; signal?(): void } | null>(null);
@@ -145,16 +146,22 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const intro = current ? introFor(current) : null;
 
   return <div className="mars-player" data-mission={mission.id} data-playing={playing || undefined}>
-    <ol className="mars-steps" aria-label={t.missions}>
-      {missions.map((m, i) => {
-        const state = draft.passed.includes(m.id) ? 'done' : i === index ? 'now' : openMission(draft, missions, i) ? 'open' : 'ahead';
-        return <li key={m.id} data-state={state} data-build={m.build || undefined}>
-          <button type="button" disabled={state === 'ahead' || playing} aria-current={i === index ? 'step' : undefined} onClick={() => setIndex(i)}>
-            <span className="sr-only">{m.copy[locale].title}{state === 'done' ? ` · ${t.passedWord}` : ''}</span>
-          </button>
-        </li>;
-      })}
-    </ol>
+    <div className="mars-progress">
+      {mission.route && <div className="mars-plan" data-plan="" role="note">
+        <p className="mars-plan-title">{t.planTitle}</p>
+        <p className="mars-plan-steps">{t.planSteps(mission.route.length, planTurns(mission.route))}</p>
+      </div>}
+      <ol className="mars-steps" aria-label={t.missions}>
+        {missions.map((m, i) => {
+          const state = draft.passed.includes(m.id) ? 'done' : i === index ? 'now' : openMission(draft, missions, i) ? 'open' : 'ahead';
+          return <li key={m.id} data-state={state} data-build={m.build || undefined}>
+            <button type="button" disabled={state === 'ahead' || playing} aria-current={i === index ? 'step' : undefined} onClick={() => setIndex(i)}>
+              <span className="sr-only">{m.copy[locale].title}{state === 'done' ? ` · ${t.passedWord}` : ''}</span>
+            </button>
+          </li>;
+        })}
+      </ol>
+    </div>
     <div className="mars-play">
       <section className="mars-code" aria-label={t.program} onKeyDownCapture={paletteKey}>
         <header>
@@ -170,16 +177,12 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
           {paletteOpen && <button type="button" className="mars-palette-close" aria-label={t.closeBlocks} onClick={() => setPalette(false)}><X size={20} aria-hidden="true"/></button>}
         </div>
       </section>
-      <section className="mars-stage" aria-label={t.stage} data-note={line || hintOpen ? true : undefined}>
-        {stage3d === '3d'
+      <section className="mars-stage" data-fallback={fallback ?? undefined} aria-label={t.stage} data-note={line || hintOpen ? true : undefined}>
+        {fallback === null
           ? <Suspense fallback={<MarsBoard mission={mission} run={run} locale={locale}/>}>
-              <MarsStage3D mission={mission} run={run} locale={locale} lap={lap} route={mission.route} api={stageApi} onLap={setLap} onLost={() => setStage3d('2d')}/>
+              <MarsStage3D mission={mission} run={run} locale={locale} lap={lap} route={mission.route} api={stageApi} onLap={setLap} onLost={setFallback}/>
             </Suspense>
           : <MarsBoard mission={mission} run={run} locale={locale}/>}
-        {mission.route && <div className="mars-plan" data-plan="" role="note">
-          <p className="mars-plan-title">{t.planTitle}</p>
-          <p className="mars-plan-steps">{t.planSteps(mission.route.length, planTurns(mission.route))}</p>
-        </div>}
         <div className="mars-mission">
           {/* An <img>, not a CSS background: Lite drops every background image app-wide (lantern.css html[data-lite]). */}
           <span className="mars-cadet" aria-hidden="true"><img src={cadetArt} alt=""/></span>
