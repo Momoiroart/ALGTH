@@ -1,5 +1,31 @@
 /* The stage kit fills the game area's scene; the lesson's flat board waits under it until the 3D scene is live. */
 .stage-kit { display: contents; }
+/* Separate from .kit-gamezone-bg: that legacy layer hides when the live canvas takes over. */
+.ck-stage-environment {
+  position: absolute; inset: 0; pointer-events: none;
+  background-size: cover; background-position: center; background-repeat: no-repeat;
+}
+.ck :is([data-frost], [data-castle], [data-tower]) .ck-stage-environment { grid-area: 2 / 1; }
+.ck .kit-gamezone-scene:has(> .ck-stage-environment) .kit-grid {
+  filter: drop-shadow(0 4px 3px rgb(20 24 45 / 28%));
+}
+/* The near frame and its light move together, below the later canvas. The edge
+   crystals can reach Kit on a narrow crop, so no painted layer covers the game.
+   All layers use one cover crop. 24px bleed on each edge leaves 10px after the 12px walk + 2px sway. */
+.ck-depth { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; visibility: hidden; }
+.ck-depth[data-ready] { visibility: visible; }
+.ck-depth img {
+  position: absolute; inset: -24px; width: calc(100% + 48px); height: calc(100% + 48px); max-width: none;
+  object-fit: cover; pointer-events: none; user-select: none;
+}
+.ck-depth [data-plane=far] { transition: transform 880ms ease-out; }
+.ck-depth .ck-fringe { position: absolute; inset: 0; transition: transform 520ms ease-out; animation: ck-fringe 7s ease-in-out infinite alternate; }
+.ck-depth [data-plane=glow] { mix-blend-mode: screen; animation: ck-breathe 3.8s ease-in-out infinite alternate; }
+@keyframes ck-fringe { from { translate: -2px 1px; } to { translate: 2px -2px; } }
+@keyframes ck-breathe { from { opacity: .44; } to { opacity: .94; } }
+@media (prefers-reduced-motion: reduce) { .ck-depth { display: none; } }
+html[data-lite] .ck-depth, :root[data-motion=calm] .ck-depth { display: none; }
+
 .stage-kit-canvas { position: absolute; inset: 0; z-index: 0; width: 100%; height: 100%; display: block; visibility: hidden; pointer-events: none; }
 .stage-kit[data-stage=live] .stage-kit-canvas { visibility: visible; }
 /* Live: the flat board stays in the page for assistive tech, but takes no space and draws nothing (contents boxes cannot clip). */

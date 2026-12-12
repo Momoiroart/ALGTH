@@ -7,6 +7,7 @@ import { ExamFigure } from './ExamFigure.tsx';
 import { RoomDialog, useTapGuard } from './RoomDialog.tsx';
 import { Practice } from './Practice.tsx';
 import { SidePanels } from './SidePanels.tsx';
+import { useTrialSignal } from './TrialEffects.tsx';
 import './room.css';
 import './art.css';
 import './practice.css';
@@ -40,6 +41,8 @@ export default function ExamRoom(props: Props) {
   const question = index + 1;
   const last = question === total;
   const choice = locked?.choice ?? [...picked][0];
+  const live = !closed && !finished && !paused;
+  const trial = useTrialSignal(index, picked, !!locked, live);
   const lockedText = paused || unmarked || locked?.correct === null
     ? (en ? 'Saved · Not scored' : 'บันทึกแล้ว · ไม่คิดคะแนน')
     : locked?.correct ? (en ? 'Correct · Locked' : 'ถูก · ล็อกแล้ว') : (en ? 'Incorrect · Locked' : 'ผิด · ล็อกแล้ว');
@@ -69,7 +72,7 @@ export default function ExamRoom(props: Props) {
     : { unmarked: 'บันทึกแล้ว', right: 'ถูก', wrong: 'ผิด', draft: 'รอยืนยัน', empty: 'ว่าง' };
   return <div className="hk-room" lang={locale} data-testid="exam-room"
     onClickCapture={protect.capture} onKeyDownCapture={protect.key}>
-    <header className="hk-head">
+    <header className="hk-head" data-trial-live={live || undefined}>
       {config.map}
       <span className="hk-emblem" aria-hidden="true"/>
       <b>HKICO</b>
@@ -81,7 +84,7 @@ export default function ExamRoom(props: Props) {
       </button>
     </header>
     <div className="hk-desk">
-      <SidePanels/>
+      <SidePanels trial={trial}/>
       <div className="hk-stack">
         <article className="hk-sheet" aria-labelledby={group}>
           <div className="hk-folio"><b>{subject[language]}</b>

@@ -1,7 +1,7 @@
 // CPU scene gate. Use real GLB/glTF bytes and Stage Kit transforms, no GPU or image decoding.
 import { resolveObjectURL } from 'node:buffer';
 import { readFileSync } from 'node:fs';
-import { Box3, Vector3, type Color, type Scene } from 'three';
+import { Box3, Vector3, type Scene } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { startStage } from '../../stage-kit/stageScene';
 import { readBoard, startState, tap } from './rules';
@@ -64,7 +64,8 @@ it.each([...cases, { task: castleTasks[11], mode: 'still' as const }])('$task.id
       if (mode === 'full') tick(.05);
       scene.updateMatrixWorld(true);
     };
-    expect((scene.background as Color).getHex()).toBe(CASTLE_THEME.look.clear);
+    expect(scene.background).toBeNull();
+    expect(get('stage-shadow-ground').receiveShadow).toBe(true);
     expect(get('castle-battlement').visible).toBe(true);
     const positions = task.rows.flatMap((row, y) => [...row].flatMap((letter, x) =>
       letter === 'K' || letter === 'L' ? [{ name: `castle-${letter === 'K' ? 'key' : 'door'}-${x},${y}`, x, y }] : []));

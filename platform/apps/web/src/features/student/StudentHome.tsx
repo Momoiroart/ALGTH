@@ -1,5 +1,4 @@
 import { useEffect, useRef } from 'react';
-import { HKICO_PAPERS_COURSE } from '@algorithmics/posn/catalog';
 import { Link as MapLink, useSearchParams } from 'react-router';
 import { LearnerLink as Link } from './LearnerLink';
 import { LessonPath } from './chart/IslandChart';
@@ -29,10 +28,10 @@ import { knightWorldTitle } from './assets/assetRegistry';
 import { isDesertCourse } from './chart/desertPlaces';
 import { HkicoExpedition } from './expedition/HkicoExpedition';
 import { LessonAtlas } from './atlas/LessonAtlas';
+import { deriveRank } from './scholarsRoad/cultivation/rank';
 import { ExpandedAtlas } from './atlas/ExpandedAtlas';
 import { expansionFor, marsStops, paperStops } from './atlas/expansion';
 import { atlasFor } from './atlas/atlasWorlds';
-import { ScholarBanner } from './quest/ScholarBanner';
 import { QuestPicker } from './quest/QuestPicker';
 import { webglAvailable } from './harbor/useHarborScene';
 import { isCalm } from '@algorithmics/course-sdk';
@@ -91,11 +90,11 @@ function CourseMapView() {
   const unitTitle = (id: string) => { const module = map.modules.find(item => item.id === id); return module ? knightWorldTitle(id, source.filter(lesson => lesson.moduleId === id).map(lesson => lesson.slug), t) ?? (module.title[auth.locale] || module.title.en) : ''; };
   const current = nextLesson(source);
   const friend = dockFriend(course?.slug, activeModule || current?.moduleId);
-  // P2 + P10 (Owner 13 Nov GO): an HKICO course is one page, Pong's expedition; ?unit= opens that stop in place.
-  const desert = !!course && isDesertCourse(course.slug);
-  // S1 Quest List Picker (Owner #8674/#8735): inside a course the picker is the page and carries its own h1; the 3D
-  // module chart stays behind &view=3d, and an HKICO course keeps Pong's expedition.
-  const quest = !!course && !desert && params.get('view') !== '3d';
+  // The official nine-paper course uses the same picker shell, including old unit and 3D links.
+  // Other desert courses retain their own enrollment-specific journeys.
+  const expansion = course && expansionFor(course, activeModule);
+  const desert = !!course && isDesertCourse(course.slug) && expansion !== 'hkico';
+  const quest = !!course && !desert && (expansion === 'hkico' || params.get('view') !== '3d');
   const pickQuestClass = (id: string) => setParams(current => withQuestClass(map, current, id));
   const unitView = !!activeModule && !desert && !quest;
   const classPicker = map.classes.length > 1 && <aside className="course-map-side">
@@ -108,11 +107,11 @@ function CourseMapView() {
     {/* Every supported course collects its passed lessons across all units; the catalog decides support, not a course ID. */}
     <TrapDeck lessons={source} t={t} locale={auth.locale} classId={classId} learner={auth.profile?.display_name}/>
   </details>;
-  const expansion = course && expansionFor(course, activeModule);
   if (expansion && course && params.get('view') === 'atlas') {
     // Official papers are organization-scoped across three modules. Mars follows the selected class.
     const stops = expansion === 'hkico' ? paperStops(map.lessons) : marsStops(lessons);
-    return <ExpandedAtlas world={expansion} stops={stops} classId={classId} locale={auth.locale} t={t}
+    const rank = expansion === 'hkico' && auth.session ? deriveRank(auth.session.user.id, map.lessons) : undefined;
+    return <ExpandedAtlas rank={rank} world={expansion} stops={stops} classId={classId} locale={auth.locale} t={t}
       calm={prefs.lite || prefs.reducedMotion || isCalm()} kind={playerKind(map, course.id)}/>;
   }
   const atlas = course && params.get('view') === 'atlas' && activeModule && atlasFor(course.slug, lessons);
@@ -139,11 +138,6 @@ function CourseMapView() {
         </MapLink>
         <span className="course-selected-title">{course.title[auth.locale] || course.title.en}</span>
       </nav>
-      {expansion === 'hkico' && <ScholarBanner to={mapLink(classId, '', course.id) + '&view=atlas'}
-        locale={auth.locale} t={t} calm={prefs.lite || prefs.reducedMotion || isCalm()}/>}
-      {course.slug === HKICO_PAPERS_COURSE && <MapLink className="road-entry" to={`/learn/hkico-road${classId ? `?${new URLSearchParams({ class: classId })}` : ''}`}>
-        {auth.locale === 'en' ? "Open the Scholar's Road" : 'เปิดเส้นทางสอบหลวง'}
-      </MapLink>}
       {desert && <HkicoExpedition key={course.id} modules={modules} lessons={source} classId={classId} courseId={course.id} courseSlug={course.slug} unit={activeModule || ''} kind={courseId => playerKind(map, courseId)} learner={auth.session?.user.id ?? ''} locale={auth.locale} friend={friend} t={t}/>}
       {!desert && !activeModule && <ModuleSea key={course.id} modules={modules} lessons={source} classId={classId} courseId={course.id} learner={auth.session?.user.id ?? ''} locale={auth.locale} friend={friend} t={t} kind={courseId => playerKind(map, courseId)}/>}
       {unitView && <section className="course-map-unit" aria-labelledby="unit-heading">

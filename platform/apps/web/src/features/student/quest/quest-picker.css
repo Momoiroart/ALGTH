@@ -488,3 +488,16 @@
   .quest[data-world] { --quest-strip: 72px; }
   .quest[data-world] .quest-stage .quest-banner-copy { min-height: 48px; }
 }
+
+/* Three official paper tracks share the Quest list and scroll. Keep all nine targets visible on desktop. */
+.quest .scholar-sets h3 { margin: 8px 0 4px; font-size: var(--type-body); }
+.quest .scholar-sets ol { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.quest .scholar-sets .quest-list-item {
+  grid-template-columns: minmax(0, 1fr); justify-items: center; gap: 0; padding: 4px 1px;
+  min-height: 56px; font-size: var(--type-small); line-height: 1.5;
+}
+.scholar-sets .quest-list-item:not([aria-pressed=true], :hover) {
+  border-color: var(--color-border); background: var(--color-surface);
+}
+.scholar-sets strong { display: inline-flex; align-items: center; gap: 2px; }
+.quest[data-world=hkico] .quest-card { scroll-margin-block: 16px; }

@@ -1,7 +1,7 @@
 // CPU scene gate. Use real GLB/glTF bytes and Stage Kit transforms, no GPU or image decoding.
 import { resolveObjectURL } from 'node:buffer';
 import { readFileSync } from 'node:fs';
-import { Box3, type Color, type Scene } from 'three';
+import { Box3, type Scene } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { startStage } from '../../stage-kit/stageScene';
 import { readBoard, startState, tap } from './rules';
@@ -65,7 +65,8 @@ it.each([...cases, { task: frostTasks[11], mode: 'still' as const }])('$task.id 
       if (mode === 'full') tick(.05);
       scene.updateMatrixWorld(true);
     };
-    expect((scene.background as Color).getHex()).toBe(0xb9def4);
+    expect(scene.background).toBeNull();
+    expect(get('stage-shadow-ground').receiveShadow).toBe(true);
     expect(get('frost-ridge').visible).toBe(true);
     expect(get('snow-pine').visible).toBe(true);
     expect(canvas.dataset.kitAt).toBe(`${board.start.x},${board.start.y}`);

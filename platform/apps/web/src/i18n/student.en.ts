@@ -182,6 +182,11 @@ export const studentEn = {
   questFindLabel: 'What you will find', questFind: (thing: string) => `What you will find: ${thing}`, questProps: { lantern: 'the guiding lantern', palm: 'the oasis palm', crab: 'the cave crab', crate: 'the supply crate', guardian: 'the stone guardian', iceBlock: 'the ice block', goldKey: 'the golden key', babyDragon: 'the baby dragon' }, questCourse: 'My courses',
   // QA 10:56: each quest's own goal and rule (from the lesson's tasks), not the module's purpose.
   questFindLines: {
+    'mars-m1l1': 'Straight roads give way to zigzags. In the last challenge you can choose between two docks.',
+    'mars-m1l2': 'A lap counter shows which repetition the rover is on.',
+    'mars-m1l3': 'The rover starts facing the wrong way. Trace the ghost markers before choosing your first turn.',
+    'mars-m1l4': 'One route has two beacons. Watch what happens each time the rover touches one.',
+    'mars-m1l5': 'Once the dock has power, both signs display lines from the story you chose.',
     'ck-l1': 'Stand on a lantern tile and light it. Watch the hidden path appear.',
     'ck-l2': 'Stand on a seed bed and press Plant. Watch palms grow and flowers bloom.',
     'ck-l3': 'Stand beside a crab and use the torch. Watch it scurry out of Kit’s way.',
@@ -192,6 +197,11 @@ export const studentEn = {
     'ck-l8': 'Use Repeat to climb the tower, scare fire crabs away with the torch, and reach the flag.',
   } as Record<string, string>,
   questTryLines: {
+    'mars-m1l1': 'Arrange the drive, turn and drop blocks, then press the flag to test your route.',
+    'mars-m1l2': 'Put a forward move inside Repeat and set the count to match the length of the road.',
+    'mars-m1l3': 'Arrange turns and forward moves to guide the rover to the dock.',
+    'mars-m1l4': 'Attach a battery drop to the touch event, then use the flag to start the rover.',
+    'mars-m1l5': 'Choose a story, give signs A and B different lines and deliver the battery.',
     'ck-l2': 'Walk Kit onto each dry palm bed, press Plant, then reach the flag.',
     'ck-l3': 'Find the safe way through the crab cave: stand next to a crab and press Torch, and step around dark pits.',
     'ck-l4': 'Queue all your moves first, then press Play and watch Kit follow your plan.',
@@ -202,6 +212,11 @@ export const studentEn = {
   } as Record<string, string>,
   // Owner #7242: "what you will find is suppose to be describe like a quest like Light all lantern to show the way".
   questGoal: 'Your quest', questGoalLines: {
+    'mars-m1l1': 'Deliver a battery to the charging dock',
+    'mars-m1l2': 'Reach the dock using Repeat',
+    'mars-m1l3': 'Plan a route to the charging dock',
+    'mars-m1l4': 'Make the rover react to a beacon',
+    'mars-m1l5': 'Power both signs at the Mars exhibition',
     'ck-l1': 'Light the lanterns to show the way',
     'ck-l2': 'Plant every dry bed and wake the oasis',
     'ck-l3': 'Chase the cave crabs off with your torch',

@@ -10,9 +10,9 @@ export const COURTYARD_THEME: StageTheme = {
   block: { group: 'props', name: 'ck-courtyard-block' },
   look: {
     clear: 0x465c56, fog: { color: 0x779184, near: 12, far: 26 }, exposure: 1.08,
-    sun: { color: 0xffdfac, intensity: 2.2, position: [-4, 7, 3] },
-    rim: { color: 0xffbc74, intensity: 1.1, position: [3, 4, -5] },
-    sky: { top: 0xcce4ed, ground: 0x574239, intensity: 1.35 },
+    sun: { color: 0xffdfac, intensity: 2.35, position: [-4, 7, 3] },
+    rim: { color: 0xffbc74, intensity: .74, position: [3, 4, -5] },
+    sky: { top: 0xe9eedc, ground: 0xcf9455, intensity: 1.46 },
     tileTops: [0xe2d1aa, 0xddcba2, 0xe8d9b5], edge: 0x877461,
     rock: 0x786c5c, mist: 0xbccfbf, reveal: 0xffb35a,
     kitAtFlag: [-.18, .18], walk: { tileSeconds: .27, stride: .393 },
@@ -21,11 +21,8 @@ export const COURTYARD_THEME: StageTheme = {
       narrow: { side: 1, rowScale: 1, rowPad: 2, floor: 3.5, lookZ: -.1 },
     },
   },
-  props: [
-    { group: 'props', name: 'ck-castle-arch', place: ({ cols }) => ({ x: cols / 2 - .72, y: -.63, z: -1.15, size: 2.05 }) },
-    { group: 'props', name: 'ck-boulders-b', format: 'gltf', place: ({ cols }) => ({ x: -cols / 2 + .25, y: -.63, z: -1.12, size: 1.9, turn: .6 }) },
-    { group: 'props', name: 'art-007-camp-lantern', place: ({ cols }) => ({ x: cols / 2 - 1.55, y: -.63, z: -1, size: .86 }) },
-  ],
+  // The straight lane ends at its flag. A detached arch or lantern would imply a second exit.
+  props: [],
 };
 
 // Every L4 bridge has a single adjacent source to its west. Preserve that stable

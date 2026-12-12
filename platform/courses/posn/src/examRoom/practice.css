@@ -3,15 +3,16 @@
   grid-template-columns: 248px minmax(0,1fr) 247px;
   align-items: center;
   gap: 28px;
-  padding: 20px 29px;
-  min-height: 144px;
+  padding: 8px 29px;
+  min-height: 96px;
   color: var(--hk-white);
-  background: var(--hk-panel);
+  background: var(--hk-water);
+  border-top: 1px solid var(--hk-brass);
   border-radius: 18px;
 }
 .hk-practice h2 { display: flex; align-items: center; gap: 10px; font-size: var(--type-section); }
 .hk-practice span, .hk-practice h3 { font-size: var(--type-body); color: var(--hk-dim); }
-.hk-practice > div { display: grid; gap: 8px; }
+.hk-practice > div { display: grid; gap: 4px; }
 .hk-practice .hk-preview { padding-left: 28px; border-left: 1px solid var(--hk-dim); }
 .hk-practice pre { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
 .hk-practice > div:first-child pre { color: var(--hk-mint); font-size: var(--type-h3); }

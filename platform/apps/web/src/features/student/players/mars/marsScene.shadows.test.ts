@@ -29,6 +29,25 @@ describe('Mars ground contact', () => {
         view.setMap(map);
         expect(drawn.shadows).toMatchObject({ autoUpdate: false, needsUpdate: true });
         const scene = drawn.scene!;
+        const mesas = scene.children.filter(n => n.name === 'MarsMesa');
+        expect(mesas).toHaveLength(6);
+        expect(mesas.every(n => n.castShadow && n.receiveShadow)).toBe(true);
+        const feet = scene.getObjectByName('MarsFootings') as InstancedMesh;
+        expect(feet.castShadow && feet.receiveShadow).toBe(true);
+        const cells = [...map.tiles, ...map.docks];
+        expect(feet.count).toBe(cells.length);
+        feet.geometry.computeBoundingBox();
+        const foot = new Matrix4();
+        cells.forEach(([x, y], i) => {
+          feet.getMatrixAt(i, foot);
+          const p = new Vector3().setFromMatrixPosition(foot);
+          expect(p.x).toBeCloseTo(x * TILE);
+          expect(p.z).toBeCloseTo(-y * TILE);
+          const bounds = feet.geometry.boundingBox!.clone().applyMatrix4(foot);
+          expect(bounds.min.y).toBeLessThan(-.074); // below even the deepest ripple
+          expect(bounds.max.y).toBeGreaterThan(0); // meets the underside without moving the deck
+          expect(bounds.max.y).toBeLessThan(.17);
+        });
         const rocks = scene.getObjectByName('MarsRocks') as InstancedMesh;
         expect(rocks).toBeInstanceOf(InstancedMesh);
         expect(rocks.castShadow && rocks.receiveShadow).toBe(true);
@@ -60,6 +79,8 @@ describe('Mars ground contact', () => {
           v.setFromMatrixPosition(matrix);
           expect(points.getX(i * perRock)).toBeCloseTo(v.x);
           expect(points.getZ(i * perRock)).toBeCloseTo(v.z);
+          const size = new Vector3().setFromMatrixScale(matrix).x;
+          expect(colours.getW(i * perRock)).toBeCloseTo(size < .2 ? .5 : .42);
           let low = Infinity, high = -Infinity;
           for (let j = 0; j < pos.count; j++) {
             v.fromBufferAttribute(pos, j).applyMatrix4(matrix);

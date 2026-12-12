@@ -16,16 +16,13 @@ export const GUARDIAN_THEME: StageTheme = {
     ...COURTYARD_THEME.look,
     clear: 0x512d40, fog: { color: 0x804755, near: 11, far: 26 }, exposure: 1.15,
     tileTops: [0xeac18a, 0xf3ce91, 0xe7ae72], edge: 0x884a47,
-    sun: { color: 0xffead3, intensity: 2.6, position: [-3, 6, 4] },
-    rim: { color: 0xff8a49, intensity: 2, position: [4, 4, -5] },
-    sky: { top: 0xd8d5f3, ground: 0x583144, intensity: 1.5 },
+    sun: { color: 0xffead3, intensity: 2.32, position: [-3, 6, 4] },
+    rim: { color: 0xff8a49, intensity: 1.18, position: [4, 4, -5] },
+    sky: { top: 0xffe8da, ground: 0x88534a, intensity: 1.4 },
     mist: 0xffd88a,
   },
-  props: [
-    { group: 'props', name: 'ck-castle-arch', place: ({ cols, rows }) => ({ x: cols / 2 - .82, y: -.57, z: -rows / 2 - .84, size: 2.22 }) },
-    { group: 'props', name: 'ck-boulders-a', format: 'gltf', place: ({ cols, rows }) => ({ x: .25 - cols / 2, y: -.55, z: -rows / 2 - .83, size: 1.85 }) },
-    { group: 'props', name: 'art-007-camp-lantern', place: ({ cols, rows }) => ({ x: cols / 2 - 1.8, y: -.55, z: -rows / 2 - .53, size: .95 }) },
-  ],
+  // Keep only real obstacles and the rubble they leave. Side rocks could be mistaken for a blocked turn.
+  props: [],
 };
 
 export type GuardianBeat = { at: Point; start: number };

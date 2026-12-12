@@ -21,9 +21,9 @@ export const FROST_THEME: StageTheme = {
   },
   look: {
     clear: 0xb9def4, fog: { color: 0xe1f4ff, near: 10, far: 22 }, exposure: 1.15,
-    sun: { color: 0xfff4da, intensity: 2.1, position: [-4, 7, 2] },
-    rim: { color: 0xb4e7ff, intensity: 1.2, position: [4, 4, -5] },
-    sky: { top: 0xe4f6ff, ground: 0x95bfe5, intensity: 1.35 },
+    sun: { color: 0xfff4da, intensity: 2.22, position: [-4, 7, 2] },
+    rim: { color: 0xb4e7ff, intensity: .86, position: [4, 4, -5] },
+    sky: { top: 0xe6f5ff, ground: 0xabcde4, intensity: 1.52 },
     tileTops: [0xf7fbff, 0xd4eeff, 0xe6f8ff], edge: 0x4888ac,
     reveal: 0xffdf88, mist: 0xe1f4ff, rock: 0x347b9f,
     kitAtFlag: [-.14, .18], walk: { tileSeconds: .28, stride: .393 },

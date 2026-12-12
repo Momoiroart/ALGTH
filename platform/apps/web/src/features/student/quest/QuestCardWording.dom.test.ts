@@ -68,8 +68,13 @@ describe('Quest card wording (Owner image-2 trio)', () => {
     expect(q('.quest-card-art')?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it.each([studentTh, studentEn])('has action copy for all eight Coding Knight lessons', t => {
-    expect(Object.keys(t.questFindLines)).toEqual(Array.from({ length: 8 }, (_, i) => `ck-l${i + 1}`));
+  it.each([studentTh, studentEn])('has action copy for all eight Coding Knight and five Mars lessons', t => {
+    const knight = Array.from({ length: 8 }, (_, i) => `ck-l${i + 1}`);
+    const mars = Array.from({ length: 5 }, (_, i) => `mars-m1l${i + 1}`);
+    expect(Object.keys(t.questFindLines).sort()).toEqual([...knight, ...mars]);
+    for (const slug of mars) {
+      expect(new Set([t.questGoalLines[slug], t.questTryLines[slug], t.questFindLines[slug]]).size).toBe(3);
+    }
     expect(Object.values(t.questFindLines).every(line => line.length > 25)).toBe(true);
   });
 });

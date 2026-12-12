@@ -35,11 +35,19 @@ describe('Coding Knight stage scenery', () => {
     expect(zone.querySelector('.gz-plate-far')).toBeNull();
   });
 
-  it.each([['ck-l1', 'desert'], ['ck-l5', 'desert'], ['ck-l6', 'frost'], ['ck-l8', 'star']])(
-    '%s keeps its original %s landscape', async (slug, world) => {
+  it('keeps the original desert landscape in Camp', async () => {
+    const zone = await mount('ck-l1');
+    expect(zone.getAttribute('data-world')).toBe('desert');
+    expect(zone.querySelector('.gz-plate-far image')?.getAttribute('href')).toContain('desert-bg-far');
+    expect(zone.querySelector('.ck-stage-environment')).toBeNull();
+  });
+
+  it.each([['ck-l5', 'desert', 'ck-guardians'], ['ck-l6', 'frost', 'ck-frost'], ['ck-l8', 'star', 'ck-dragon-tower']])(
+    '%s keeps its %s controls with the new environment', async (slug, world, theme) => {
       const zone = await mount(slug);
       expect(zone.getAttribute('data-world')).toBe(world);
-      expect(zone.querySelector('.gz-plate-far image')?.getAttribute('href')).toContain(`${world}-bg-far`);
+      expect(zone.querySelector('.ck-stage-environment')?.getAttribute('data-environment')).toBe(theme);
+      expect(zone.querySelector('.gz-plate-far, .ck-circuit-backdrop')).toBeNull();
     },
   );
 });

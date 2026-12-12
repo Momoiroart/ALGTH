@@ -2,6 +2,8 @@ import { useEffect, useId, useRef, useState, type CSSProperties } from 'react';
 import { useSearchParams } from 'react-router';
 import { ArrowRight, ChevronLeft, Lock } from 'lucide-react';
 import type { StudentCopy } from '../../../i18n/student.en';
+import { RankBadge } from '../scholarsRoad/cultivation/RankBadge';
+import type { Rank } from '../scholarsRoad/cultivation/rank';
 import { LearnerLink } from '../LearnerLink';
 import { mapLink } from '../courseMapModel';
 import { done } from './atlasWorlds';
@@ -18,6 +20,7 @@ type Props = {
   t: StudentCopy;
   calm: boolean;
   kind?: string;
+  rank?: Rank;
 };
 
 function rect([left, top, width, height]: Box): CSSProperties {
@@ -40,7 +43,7 @@ function useProjection(world: Expansion) {
   return { ref, ...project(world, Math.max(320,size[0]!), Math.max(568,size[1]!)) };
 }
 
-export function ExpandedAtlas({ world, stops, locale, classId, t, calm, kind }: Props) {
+export function ExpandedAtlas({ world, stops, locale, classId, t, calm, kind, rank }: Props) {
   const [params, setParams] = useSearchParams();
   const cardId = useId();
   const layout = useProjection(world);
@@ -79,8 +82,9 @@ export function ExpandedAtlas({ world, stops, locale, classId, t, calm, kind }: 
   return <section ref={layout.ref} className="lesson-atlas expanded-atlas" data-world={world} data-camera={mode}
     data-calm={calm || undefined} aria-labelledby={cardId + '-title'}>
     <img className="atlas-plate" src={atlasImage(world + '-plate-' + camera.width)} alt="" draggable={false}/>
-    <header className="exp-key" style={rect(layout.key)}>
+    <header className="exp-key" data-ranked={isExam && rank ? '' : undefined} style={rect(layout.key)}>
       <h1 id={cardId + '-title'}>{title}</h1><p>{sub}</p>
+      {isExam && rank && <RankBadge placement="header" rank={rank} locale={lang}/>}
     </header>
     <LearnerLink className="exp-back" style={rect(layout.back)} to={back} state={{ atlasLesson: lesson.id }} data-cue="select">
       <ChevronLeft size={18} aria-hidden="true"/>{mode === 'wide' ? t.atlasBack : t.atlasBackShort}

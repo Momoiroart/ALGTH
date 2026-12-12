@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { act, createElement as h } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
-import { MemoryRouter, useLocation, useNavigate } from 'react-router';
+import { MemoryRouter, Route, Routes, useLocation, useNavigate } from 'react-router';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { HKICO_PAPERS_VERSION, restrictedPapers, SUPPLIED_SCRATCH_VERSION } from '@algorithmics/posn/catalog';
 import { MARS_M1_VERSION } from '@algorithmics/posn/mars';
@@ -10,6 +10,7 @@ import * as prefs from '../../../lib/devicePrefs';
 import * as courseMap from '../courseMap';
 import * as highlights from '../highlights';
 import { intros } from '../intro/introMemory';
+import { HkicoAtlasRedirect, hkicoAtlasLink } from './HkicoAtlasRedirect';
 import { StudentHome } from '../StudentHome';
 import type { CourseMap, MapLesson } from '../courseMapModel';
 import { findRestrictedTest } from '../players/restrictedTests';
@@ -147,13 +148,21 @@ it('does not expose a lesson from another class, including by stop URL', () => {
   expect(el('.atlas-start')?.getAttribute('href')).not.toContain('runtime-exhibition');
 });
 
-it('offers the Atlas on the official course card and preserves the three paths on return', async () => {
+it('switches to the official picker, then opens its map and restores the selected paper', async () => {
   open('course=' + MARS_COURSE + '&class=B');
   await click('[data-course="hkico-papers"]');
+  expect(el('.quest-head .quest-courses')).not.toBeNull();
+  expect(all('.scholar-sets button')).toHaveLength(9);
+  expect(el('.exp')).toBeNull();
+  expect(el('.expanded-atlas')).toBeNull();
+  await click('.quest-map');
   expect(all('.exp-pin')).toHaveLength(9);
   await click('[data-stop="hkico-python-set7-final"] button');
   expect(el('output')?.textContent).toContain('stop=hkico-python-set7-final');
   expect(el('.exp-back')?.getAttribute('href')).toBe('/learn/courses?course=' + PAPERS_COURSE + '&class=B');
+  await click('.exp-back');
+  expect(el('.quest-card h2')?.textContent).toBe('Python · Set 7');
+  expect(el('.quest-map')?.getAttribute('href')).toContain('stop=hkico-python-set7-final');
 });
 
 it('restores the selected paper on history return and never appends a class to an exam URL', async () => {
@@ -172,14 +181,17 @@ it('restores the selected paper on history return and never appends a class to a
 });
 
 describe.each(['en', 'th'])('real course entry %s', lang => {
-  it.each([true, false])('keeps the official expedition and its map independent of the HKICO banner, Lite %s', async lite => {
+  it.each([true, false])('keeps the official paper picker and map independent of the HKICO scene trigger, Lite %s', async lite => {
     vi.stubGlobal('matchMedia', (media: string) => ({
       matches: lite && media.includes('max-width'), addEventListener() {}, removeEventListener() {},
     }));
     open('course=' + PAPERS_COURSE + '&class=B', lang, lite, lite ? 320 : 1440);
-    expect(el('.exp')).not.toBeNull();
+    expect(el('.exp')).toBeNull();
+    expect(all('.quest-banner')).toHaveLength(1);
+    expect(all('.scholar-sets button')).toHaveLength(9);
     expect(el('.quest-banner')?.dataset.wallpaper).toBe('hkico');
-    expect(el('a[href="/learn/hkico-road?class=B"]')).not.toBeNull();
+    expect(el('a[href^="/learn/hkico-road"]')).toBeNull();
+    expect(el('.quest-map')?.getAttribute('href')).toBe(hkicoAtlasLink('B', papers[0]!.slug));
     await click('.quest-motion-hit');
     expect(el('.quest-motion')?.dataset.phase).toBe(lite ? 'still' : 'click');
     expect(el('.quest-motion ' + (lite ? 'img' : '[data-layer="char"] img'))?.getAttribute('src'))
@@ -202,6 +214,7 @@ for (const lang of ['en','th']) for (const lite of [true,false]) {
   describe(lang + (lite ? ' Lite' : ' Full'), () => {
     it.each([1440,390,320])('handles Mars at %i, including locked and completed stops', async width => {
       open('course=' + MARS_COURSE + '&unit=' + MARS_MODULE + '&class=B&view=atlas', lang, lite, width);
+      expect(el('.hk-rank')).toBeNull();
       expect(el('.atlas-plate')?.getAttribute('src')).toContain('mars-plate-' + width + '.webp');
       expect(all('.atlas-trails g')).toHaveLength(4);
       expect(el('.expanded-atlas')!.hasAttribute('data-calm')).toBe(lite);
@@ -216,6 +229,8 @@ for (const lang of ['en','th']) for (const lite of [true,false]) {
     });
     it.each([1440,390,320])('maps all nine official sets at %i and never opens the legacy player', async width => {
       open('course=' + PAPERS_COURSE + '&view=atlas&class=B', lang, lite, width);
+      expect(all('.exp-key .hk-rank')).toHaveLength(1);
+      expect(all('.hk-lamps i')).toHaveLength(9);
       expect(el('.atlas-plate')?.getAttribute('src')).toContain('hkico-plate-' + width + '.webp');
       expect(all('.atlas-trails g')).toHaveLength(6);
       expect(all('.exp-pin')).toHaveLength(9);
@@ -240,3 +255,106 @@ for (const lang of ['en','th']) for (const lite of [true,false]) {
     });
   });
 }
+
+it.each(['', '?class=B&view=3d&course=ignored&stop=hkico-python-set7-final'])('replaces the retired route with the official Atlas %s', async search => {
+  const params = new URLSearchParams(search);
+  const expected = '/learn/courses?course=' + PAPERS_COURSE + (search ? '&class=B' : '') + '&view=atlas'
+    + (search ? '&stop=hkico-python-set7-final' : '');
+  act(() => root.render(h(MemoryRouter, { initialEntries: ['/learn', '/learn/hkico-road' + search] },
+    h(Routes, null,
+      h(Route, { path: '/learn/hkico-road', element: h(HkicoAtlasRedirect) }),
+      h(Route, { path: '*', element: h(Where) })))));
+  expect(el('output')?.textContent).toBe(expected);
+  expect(hkicoAtlasLink(params.get('class') ?? '', params.get('stop') ?? '')).toBe(expected);
+  await click('output');
+  expect(el('output')?.textContent).toBe('/learn');
+});
+
+const emblems = import.meta.glob<string>('../scholarsRoad/cultivation/hkico-rank-*.svg', {
+  eager: true, query: '?url', import: 'default',
+});
+const ranks = [
+  ['novice', 'ฝึกหัด', 'Novice'], ['disciple', 'ศิษย์สำนัก', 'Disciple'],
+  ['scholar', 'บัณฑิต', 'Scholar'], ['grand-scholar', 'ปราชญ์หลวง', 'Grand Scholar'],
+  ['algorithm-sage', 'เซียนอัลกอริทึม', 'Algorithm Sage'],
+] as const;
+
+describe.each(['th','en'])('official Atlas rank (%s)', lang => {
+  it.each([0,1,2,3,4,5,6,7,8,9])('counts %i completed official sets from the signed-in map', count => {
+    const markedFirst = [...exam.filter((_, i) => papers[i]!.marked), ...exam.filter((_, i) => !papers[i]!.marked)];
+    const rows = markedFirst.map((row,i): MapLesson => ({
+      ...row, state: i >= count ? 'ready' : i % 2 ? 'mastered' : 'completed',
+    }));
+    vi.mocked(courseMap.useCourseMap).mockReturnValue({
+      data: { ...map, lessons: [...mars, ...rows] }, isPending: false, isError: false,
+    } as ReturnType<typeof courseMap.useCourseMap>);
+    open('course=' + PAPERS_COURSE + '&view=atlas&class=B', lang, count % 2 === 0, 320);
+    const [tier, th, en] = ranks[[0,1,1,2,2,3,3,4,4,4][count]!]!;
+    const badge = el('.exp-key .hk-rank')!;
+    expect(badge.dataset.tier).toBe(tier);
+    expect(badge.getAttribute('aria-label')).toBe(lang === 'th' ? th + ', โคม ' + count + '/9' : en + ', ' + count + '/9 lanterns');
+    const emblem = emblems['../scholarsRoad/cultivation/hkico-rank-' + tier + '.svg'];
+    expect(emblem).toBeTruthy();
+    expect(badge.querySelector('img')?.getAttribute('src')).toBe(emblem);
+    expect(all('.hk-lamps i')).toHaveLength(9);
+    expect(all('.hk-lamps i[data-lit]')).toHaveLength(count);
+    expect(all('.exp-pin')).toHaveLength(9);
+    expect(el('canvas')).toBeNull();
+  });
+});
+
+describe.each(['th', 'en'])('Quest Picker additions %s', lang => {
+  it.each([1440, 390, 320])('offers only the nine official V2 papers in three labeled groups at %i', async width => {
+    vi.stubGlobal('matchMedia', (media: string) => ({
+      matches: media.includes('max-width') && width < 720, addEventListener() {}, removeEventListener() {},
+    }));
+    open('course=' + PAPERS_COURSE + '&class=B&unit=' + paperTracks[2]!.moduleId, lang, width === 320, width);
+    expect(el('.course-map[data-view=quest] .quest-head .quest-course-card[aria-current=page]')).not.toBeNull();
+    expect(el('.exp, .course-selection-bar, .quest-modules, canvas')).toBeNull();
+    expect(all('.scholar-sets h3').map(h => h.textContent)).toEqual(['Scratch', 'Blockly', 'Python']);
+    expect(all('.scholar-sets ol').map(o => o.querySelectorAll('button').length)).toEqual([3, 3, 3]);
+    expect(el('.quest-stage .quest-list') !== null).toBe(width === 1440);
+    const stops = paperStops(exam);
+    for (const [i, stop] of stops.entries()) {
+      await act(async () => all('.scholar-sets button')[i]!.click());
+      expect(all('.scholar-sets [aria-pressed=true]')).toHaveLength(1);
+      expect(el('.quest-card h2')?.textContent).toBe(stop.title[lang as 'en' | 'th']);
+      expect(el('.quest-card-body > p:last-child')?.textContent).toBe(stop.goal[lang as 'en' | 'th']);
+      expect(el('.quest-map')?.getAttribute('href')).toBe(hkicoAtlasLink('B', stop.lesson.slug));
+      expect(el('.quest-start')?.getAttribute('href') ?? undefined).toBe(openStop(stop, 'B'));
+      if (v2) {
+        await click('.quest-start');
+        expect(el('output')?.textContent).toBe('/learn/lesson/' + stop.lesson.id);
+        await click('output');
+        expect(el('.quest-card h2')?.textContent).toBe(stop.title[lang as 'en' | 'th']);
+      }
+    }
+  });
+
+  it('does not resurrect a missing, locked or wrong-version set through the picker URL', () => {
+    const rows = exam.slice(1).map((row,i) => i === 0 ? { ...row, state: 'locked' as const }
+      : i === 1 ? { ...row, contentVersion: 'wrong' } : row);
+    vi.mocked(courseMap.useCourseMap).mockReturnValue({
+      data: { ...map, lessons: [...mars,...rows] }, isPending: false, isError: false,
+    } as ReturnType<typeof courseMap.useCourseMap>);
+    open('course=' + PAPERS_COURSE + '&view=3d&stop=' + exam[1]!.slug, lang);
+    expect(all('.scholar-sets button')).toHaveLength(6);
+    expect(el('.quest-start')?.getAttribute('href')).not.toContain(exam[1]!.id);
+    expect(el('.exp')).toBeNull();
+  });
+
+  it('gives all five Mars missions distinct objectives, actions and previews', async () => {
+    open('course=' + MARS_COURSE + '&class=B&unit=' + MARS_MODULE, lang);
+    const copy = new Set<string>();
+    for (const button of all('.quest-list-item')) {
+      await act(async () => button.click());
+      for (const selector of ['.quest-goal', '.quest-card-body h3 + p', '.quest-prop-full']) {
+        const line = el(selector)?.textContent ?? '';
+        expect(line.length).toBeGreaterThan(10);
+        expect(line).not.toMatch(/สำรวจบทเรียนที่ครูเตรียมไว้ให้|explore the lessons/i);
+        copy.add(line);
+      }
+    }
+    expect(copy.size).toBe(15);
+  });
+});

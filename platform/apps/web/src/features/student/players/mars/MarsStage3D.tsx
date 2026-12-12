@@ -42,7 +42,10 @@ export default function MarsStage3D({ mission, run, locale, lap, route, api, onL
       }
     };
     try {
-      view.current = mountMarsScene(canvas.current, { calm: isCalm(), onReady: () => { placeTags(); setReady(true); }, onFrame: placeTags, onLost: reason => onLost?.(reason) });
+      const calm = isCalm() || document.documentElement.hasAttribute('data-lite') ||
+        window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+      view.current = mountMarsScene(canvas.current, { calm, effects: mission.id !== 'showpiece',
+        onReady: () => { placeTags(); setReady(true); }, onFrame: placeTags, onLost: reason => onLost?.(reason) });
     } catch { onLost?.('renderer'); return; }
     if (!view.current) return;
     view.current.setMap(mission.map);

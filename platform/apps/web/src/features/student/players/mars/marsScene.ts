@@ -3,6 +3,7 @@
 // dust. The Rover plays a run step by step. Draws on demand (stage3d render loop) and stops when the page is hidden.
 // Lite and reduced motion skip this file. Without WebGL 2 the stage returns to the 2D board.
 import * as THREE from 'three';
+import { createMarsLighting } from './marsLighting';
 import { instantiateMarsProp, loadMarsProp, tileLighting } from './marsProps';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -42,7 +43,7 @@ export interface MarsSceneView {
   dispose(): void;
 }
 
-export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean; onReady: () => void; onFrame: () => void; onLost: (reason: MarsFallback) => void }): MarsSceneView | null {
+export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean; effects?: boolean; onReady: () => void; onFrame: () => void; onLost: (reason: MarsFallback) => void }): MarsSceneView | null {
   // Three logs before throwing on unavailable contexts. Reuse the probe with its normal creation options.
   const attributes: WebGLContextAttributes = { alpha: true, antialias: true, powerPreference: 'high-performance' };
   let context: WebGLRenderingContext | WebGL2RenderingContext | null;
@@ -66,6 +67,7 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
   const camera = new THREE.PerspectiveCamera(34, 1, .1, 120);
   const disposables: { dispose(): void }[] = [];
   const track = <T extends { dispose(): void }>(thing: T) => { disposables.push(thing); return thing; };
+  const fx = !opts.calm && opts.effects !== false ? track(createMarsLighting(TILE)) : null;
 
   // Sky: rust zenith to butterscotch horizon, a pale sun glow (A Basecamp palette).
   const skyMat = track(new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, fog: false,
@@ -79,7 +81,7 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
   sun.shadow.mapSize.set(shadowSize, shadowSize);
   sun.shadow.bias = -.00015; sun.shadow.normalBias = .005;
   const rim = new THREE.DirectionalLight(0xc9e7f0, .55); rim.position.set(6, 4, -8);
-  scene.add(sun, sun.target, rim, new THREE.HemisphereLight(0xffc8a6, 0x6b3226, .85));
+  scene.add(sun, sun.target, rim, new THREE.HemisphereLight(0xffc8a6, fx ? 0xa44a2e : 0x6b3226, .85));
 
   // Ground with soft colour variation and a far rise.
   const groundGeo = track(new THREE.PlaneGeometry(70, 70, 120, 120)); groundGeo.rotateX(-Math.PI / 2);
@@ -92,13 +94,26 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
     const c = cA.clone().lerp(cB, (n + 1.3) / 2.6 * .7).lerp(cC, Math.max(0, Math.sin(x * .3 + z * .9)) * .25);
     colours.push(c.r, c.g, c.b);
   }
-  groundGeo.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3)); groundGeo.computeVertexNormals();
-  const ground = new THREE.Mesh(groundGeo, track(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }))); ground.receiveShadow = true; scene.add(ground);
   const mesaMats = [paint('#a84f35'), paint('#8a3a2b'), paint('#c0633f')].map(track);
   for (const [x, z, r, h, m] of [[-10, -13, 3.2, 2.4, 0], [-4, -15, 4.2, 3.2, 1], [3, -14, 2.6, 2.0, 2], [9, -12, 3.6, 2.8, 1], [15, -9, 2.6, 2.2, 0], [-15, -8, 2.4, 1.8, 2]] as const) {
     const mesa = new THREE.Mesh(track(new THREE.CylinderGeometry(r * .82, r, h, 7, 1)), mesaMats[m]);
+    mesa.name = 'MarsMesa'; mesa.castShadow = mesa.receiveShadow = true;
     mesa.position.set(x, h / 2 - .2, z); mesa.rotation.y = x; mesa.scale.z = .55; scene.add(mesa);
+    // The distant bases extend beyond the board shadow camera. Bake soft contact into the
+    // sand once, following each rotated ellipse without sacrificing near-field resolution.
+    mesa.updateMatrix();
+    const inverse = mesa.matrix.clone().invert(), local = new THREE.Vector3();
+    for (let i = 0; i < gp.count; i++) {
+      if (Math.abs(gp.getX(i) - x) > r * 1.5 || Math.abs(gp.getZ(i) - z) > r * 1.5) continue;
+      local.fromBufferAttribute(gp, i).applyMatrix4(inverse);
+      const radiusSq = (local.x ** 2 + local.z ** 2) / (r * r);
+      if (radiusSq >= 2) continue;
+      const shade = .64 + .36 * THREE.MathUtils.smoothstep(radiusSq, .64, 2);
+      for (let j = 0; j < 3; j++) colours[i * 3 + j] *= shade;
+    }
   }
+  groundGeo.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3)); groundGeo.computeVertexNormals();
+  const ground = new THREE.Mesh(groundGeo, track(new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 1 }))); ground.receiveShadow = true; scene.add(ground);
   // One draw per pass for all stones, including the pebbles. Keep the original seeded colours.
   const rockColours = [new THREE.Color('#7f3a26'), new THREE.Color('#a9573a')];
   const rocks = track(new THREE.InstancedMesh(track(new THREE.DodecahedronGeometry(1, 0)),
@@ -110,11 +125,7 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
     color: '#461f16', vertexColors: true, transparent: true, depthWrite: false,
   }));
   rocks.count = 0; scene.add(rocks);
-  const dustGeo = track(new THREE.BufferGeometry()); const dust: number[] = [];
-  for (let i = 0; i < 220; i++) dust.push(-6 + Math.random() * 18, .1 + Math.random() * 3.2, -8 + Math.random() * 12);
-  dustGeo.setAttribute('position', new THREE.Float32BufferAttribute(dust, 3));
-  const motes = new THREE.Points(dustGeo, track(new THREE.PointsMaterial({ color: '#ffc7a0', size: .045, transparent: true, opacity: .75, depthWrite: false })));
-  scene.add(motes);
+  if (fx) scene.add(fx.particles);
 
   // Mission pieces: tiles, docks, the cue ring, the battery, the celebration.
   const tileSide = track(paint('#9a5a3e')), tileTop = track(paint('#e9cfb2', { roughness: .75 })), tileLit = track(paint('#f3dfc4', { emissive: '#ffcf9a', emissiveIntensity: .18 }));
@@ -146,7 +157,23 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
   const beacons = new THREE.Group(); beacons.name = 'Beacons'; scene.add(beacons);
   const beaconGeo = track(new THREE.ConeGeometry(.14, .42, 12));
   const beaconMat = track(new THREE.MeshStandardMaterial({ color: '#ffbf00', emissive: '#ff9d2e', emissiveIntensity: .95, roughness: .5 }));
-  function signal() { void animate(.8, k => { beacons.scale.setScalar(1 + Math.sin(Math.PI * k) * .45); }); }
+  function signal() {
+    if (!fx || !beacons.children.length) return;
+    fx.signal(); loop.wake();
+  }
+  // The same material can be reused by many tiles or swapped in after a move.
+  if (fx) {
+    tileLit.defines = { ...tileLit.defines, MARS_PANEL: 1 };
+    fx.illuminate(ground); fx.illuminate(rocks); fx.illuminate(battery);
+    fx.bind(tileLit); fx.bind(edgeOn); fx.bind(beaconMat);
+  }
+  function updateLight(dt: number, moving = false) {
+    if (!fx) return;
+    fx.tick(dt, rover, moving, canvas.height || canvas.clientHeight);
+    beaconMat.emissiveIntensity = .72 + fx.pulse.x * .5 + fx.pulse.y * 1.6;
+    edgeOn.emissiveIntensity = 1.36 + fx.pulse.x * .46;
+    tileLit.emissiveIntensity = .14 + fx.pulse.x * .08 + fx.pulse.z * .12;
+  }
   // The planned route's ghost markers (M1L3): thin rings on the plan tiles, drawn before the run.
   const planMarkers = new THREE.Group(); planMarkers.name = 'PlanMarkers'; scene.add(planMarkers);
   function setPlan(route: readonly Cell[]) {
@@ -205,8 +232,17 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
       const marker = new THREE.Mesh(beaconGeo, beaconMat); marker.name = 'BeaconMarker';
       marker.position.copy(at(cell)).setY(.36); marker.castShadow = true; beacons.add(marker);
     }
-    // Rocks around the play area, kept off every tile and dock.
     const busy = [...next.tiles, ...next.docks];
+    // Keep the deck level with the wheels. Recess one shared batch of feet through the
+    // sand, spanning y = -.14 to .02 under the flat-bottomed tiles and circular docks.
+    const feet = boardOwn(new THREE.InstancedMesh(tileBase, tileSide, busy.length));
+    feet.name = 'MarsFootings'; feet.castShadow = feet.receiveShadow = true;
+    busy.forEach((cell, i) => {
+      const width = i < next.tiles.length ? .9 : .5;
+      feet.setMatrixAt(i, new THREE.Matrix4().makeScale(width, 1, width).setPosition(at(cell).setY(-.06)));
+    });
+    board.add(feet);
+    // Rocks around the play area, kept off every tile and dock.
     const xs = busy.map(c => c[0]), ys = busy.map(c => c[1]);
     const [minX, maxX, minY, maxY] = [Math.min(...xs) - 2, Math.max(...xs) + 3, Math.min(...ys) - 2, Math.max(...ys) + 2];
     // Enclose the scatter rectangle at any sun angle, including the dome and shadow edges.
@@ -231,11 +267,12 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
       rocks.setMatrixAt(count, rock.matrix);
       rocks.setColorAt(count, rockColours[i % 3 ? 1 : 0]);
       // Drape each fading footprint over the sand. A flat disc cuts through the larger ripples.
+      const radius = s * (i < 10 ? 1.5 : 1.65), opacity = i < 10 ? .42 : .5;
       for (let j = 0; j < stamp.count; j++) {
         const u = stamp.getX(j), v = stamp.getZ(j);
-        const cx = p.x + u * s * 1.5, cz = p.z + v * s * 1.5;
+        const cx = p.x + u * radius, cz = p.z + v * radius;
         contactPoints.push(cx, groundY(cx, cz) + .005, cz);
-        contactColours.push(1, 1, 1, .42 * Math.max(0, 1 - Math.hypot(u, v)));
+        contactColours.push(1, 1, 1, opacity * Math.max(0, 1 - Math.hypot(u, v)));
       }
       for (const index of disc.index!.array) indices.push(count * stamp.count + index);
       count++;
@@ -250,18 +287,23 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
     footprints.setAttribute('color', new THREE.Float32BufferAttribute(contactColours, 4));
     const contacts = new THREE.Mesh(footprints, contactMaterial);
     contacts.name = 'MarsRockContacts'; board.add(contacts);
+    fx?.illuminate(board);
     if (dome) { const far = next.docks[0]!; dome.position.copy(at([far[0] + 2.6, far[1] + 1.6])); domeGlow.position.copy(dome.position).add(new THREE.Vector3(-.7, 1.2, 1.2)); }
     frame(); reset(); // reset calls request(), invalidating the shadow map once after layout.
   }
 
   function place(cell: Cell, facing: Facing) { rover.position.copy(at(cell)).setY(.17); rover.rotation.y = YAW[facing]; }
   function holdBattery() { battery.visible = true; battery.scale.setScalar(.7); battery.position.copy(rover.position).add(new THREE.Vector3(0, .68, 0)); }
+  let playback = 0;
   function reset() {
     if (!map) return;
+    playback++;
+    tween?.done(); tween = null;
     for (const setLighting of tiles.values()) setLighting();
     for (const dock of docks) { dock.ring.material = dock.ringIdle; dock.slot.color.copy(dock.colorIdle); dock.slot.emissive.copy(dock.emissiveIdle); }
     beam.visible = false; dockLight.intensity = 0; domeGlow.intensity = 0;
-    place(map.start, map.facing); holdBattery(); light(map.start); request();
+    place(map.start, map.facing); holdBattery(); light(map.start);
+    fx?.reset(map); updateLight(0); request();
   }
   function light(cell: Cell) { tiles.get(cell.join(','))?.({ top: tileLit, ring: edgeOn }); }
   function celebrate(cell: Cell) {
@@ -270,18 +312,20 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
     battery.scale.setScalar(1); battery.position.copy(dock.group.position).setY(.38);
     beam.position.copy(dock.group.position).setY(1); beam.visible = true;
     dockLight.position.copy(dock.group.position).setY(.9); dockLight.intensity = 5; domeGlow.intensity = 6;
+    fx?.celebrate(dock.group.position);
   }
 
   // Playback: one tween at a time on the render loop's clock.
   type Tween = { t: number; dur: number; step: (k: number) => void; done: () => void };
   let tween: Tween | null = null;
   const ease = (k: number) => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
-  const animate = (dur: number, step: (k: number) => void) => new Promise<void>(resolve => {
+  const animate = (dur: number, step: (k: number) => void, moving = false) => new Promise<void>(resolve => {
     if (opts.calm) { step(1); request(); resolve(); return; }
-    tween = { t: 0, dur, step, done: resolve };
+    const current = tween = { t: 0, dur, step, done: resolve };
     loop.animate(dt => {
-      if (!tween) return false;
+      if (tween !== current) return false;
       tween.t += dt; const k = Math.min(1, tween.t / tween.dur); tween.step(k);
+      updateLight(k < 1 ? dt : 0, moving);
       renderer.shadowMap.needsUpdate = true;
       if (k >= 1) { const done = tween.done; tween = null; done(); return false; }
       return true;
@@ -291,17 +335,21 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
     if (!map) return;
     startedMap = map;
     reset();
+    const ticket = playback;
     for (const step of steps.slice(1)) {
-      if (disposed) return;
-      if (step.did === 'lap') { onLap?.(step.lap != null && step.laps != null ? { lap: step.lap, of: step.laps } : null); continue; }
+      if (disposed || ticket !== playback) return;
+      if (step.did === 'lap') { fx?.lap(); onLap?.(step.lap != null && step.laps != null ? { lap: step.lap, of: step.laps } : null); continue; }
       const from = rover.position.clone(), yaw0 = rover.rotation.y;
       if (step.did === 'forward') {
         const to = at(step.at).setY(.17);
-        await animate(.5, k => { rover.position.lerpVectors(from, to, ease(k)); rover.position.y = .17 + Math.sin(k * Math.PI) * .03; battery.position.copy(rover.position).add(new THREE.Vector3(0, .68, 0)); });
+        await animate(.5, k => { rover.position.lerpVectors(from, to, ease(k)); rover.position.y = .17 + Math.sin(k * Math.PI) * .03; battery.position.copy(rover.position); battery.position.y += .68; }, true);
+        if (disposed || ticket !== playback) return;
         light(step.at);
       } else if (step.did === 'left' || step.did === 'right') {
         let yaw1 = YAW[step.facing]; yaw1 = yaw0 + Math.atan2(Math.sin(yaw1 - yaw0), Math.cos(yaw1 - yaw0));
-        await animate(.35, k => { rover.rotation.y = yaw0 + (yaw1 - yaw0) * ease(k); });
+        await animate(.35, k => { rover.rotation.y = yaw0 + (yaw1 - yaw0) * ease(k); }, true);
+      } else if (step.did === 'touch') {
+        signal();
       } else if (step.did === 'bump') {
         const dir = new THREE.Vector3(Math.sin(rover.rotation.y), 0, Math.cos(rover.rotation.y)).multiplyScalar(.22);
         await animate(.45, k => { rover.position.copy(from).addScaledVector(dir, Math.sin(k * Math.PI) * (1 - k * .5)); });
@@ -337,7 +385,6 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
   }
   function resize() { frame(); request(); }
 
-  let clock = 0;
   const loop: RenderLoop = createRenderLoop({
     canvas, renderer, deferProbe: true,
     draw: () => renderer.render(scene, camera),
@@ -347,7 +394,16 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
   });
   function request() { renderer.shadowMap.needsUpdate = true; loop.wake(); }
   // Idle life at 30 fps: dust drifts. Calm (reduced motion): no idle wakes, the scene draws only on change.
-  if (!opts.calm) loop.idle(dt => { clock += dt; motes.rotation.y = clock * .01; });
+  if (fx) loop.idle(dt => updateLight(dt));
+  else if (!opts.calm) {
+    // Preserve the original star field on Showpiece, outside the interactive lighting pass.
+    const dustGeo = track(new THREE.BufferGeometry()); const dust: number[] = [];
+    for (let i = 0; i < 220; i++) dust.push(-6 + Math.random() * 18, .1 + Math.random() * 3.2, -8 + Math.random() * 12);
+    dustGeo.setAttribute('position', new THREE.Float32BufferAttribute(dust, 3));
+    const motes = new THREE.Points(dustGeo, track(new THREE.PointsMaterial({ color: '#ffc7a0', size: .045, transparent: true, opacity: .75, depthWrite: false })));
+    scene.add(motes);
+    loop.idle(dt => { motes.rotation.y += dt * .01; });
+  }
 
   // Models: the Lobby's Tripo Rover and dome, from the same public files (no copy, browser cache shared).
   const abort = new AbortController();
@@ -382,12 +438,16 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
       const [roverModel, domeModel] = await Promise.all([load(MODEL('mars-rover')), load(MODEL('mars-dome'))]);
       if (disposed) return;
       rover.add(fit(roverModel, 1.3));
+      fx?.illuminate(rover);
       // Rover A (Art QA 7 Dec, Tripo 3c277430): separate parts, height 1, front along +Z. The Lobby rover stays the stand-in.
       void load(`${import.meta.env.BASE_URL}mars-m1/mars-rover-a.gltf`).then(model => {
         if (disposed) return;
-        rover.clear().add(fit(model, 1.6)); request();
+        rover.clear().add(fit(model, 1.6));
+        if (fx) { seatCamera(model); fx.illuminate(rover); }
+        request();
       }).catch(() => { /* keep the Lobby rover */ });
       dome = fit(domeModel, 3.4); dome.rotation.y = -.5; scene.add(dome);
+      fx?.illuminate(dome);
       const laid = map as RoverMap | null;
       if (laid) { const far = laid.docks[0]!; dome.position.copy(at([far[0] + 2.6, far[1] + 1.6])); }
       domeGlow.position.copy(dome.position).add(new THREE.Vector3(-.7, 1.2, 1.2));
@@ -415,6 +475,16 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
       renderer.dispose();
     },
   };
+}
+
+// Rover A exports the head with the mast translation baked in twice. Correct only
+// that measured gap, after fitting so that wheel size and ground contact stay fixed.
+function seatCamera(model: THREE.Object3D) {
+  const head = model.getObjectByName('CameraHead'), mast = head?.parent;
+  if (!(head instanceof THREE.Mesh) || !(mast instanceof THREE.Mesh) || mast.name !== 'Mast') return;
+  head.geometry.computeBoundingBox(); mast.geometry.computeBoundingBox();
+  const gap = head.position.y + head.geometry.boundingBox!.min.y - mast.geometry.boundingBox!.max.y;
+  if (gap > .5 && Math.abs(gap - mast.position.y) < .02) head.position.sub(mast.position);
 }
 
 function fit(object: THREE.Object3D, size: number) {

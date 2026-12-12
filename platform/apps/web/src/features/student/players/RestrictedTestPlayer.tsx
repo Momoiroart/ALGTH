@@ -7,6 +7,7 @@ import { useLanguagePicker } from '../../shell/TopbarSlot';
 import { LearnerLink as Link } from '../LearnerLink';
 import { useStudentCopy } from '../copy';
 import type { PlayerProps } from '../players';
+import { hkicoAtlasLink } from '../atlas/HkicoAtlasRedirect';
 import { SET4 } from '../scholarsRoad/roadModel';
 import { LanternEntry, LanternResult } from '../scholarsRoad/LanternHall';
 import { findRestrictedTest } from './restrictedTests';
@@ -94,7 +95,7 @@ export function RestrictedTestPlayer({ slug, locale, initialCode, onProgress, to
  const player = <PyStepsPlayer key={key} lesson={state.lesson} locale={locale} initialCode={initialCode} onProgress={onProgress} topSlot={topSlot} marking={state.marking}
    examRoom={test && {
      set: test.set, languagePicker, pausedNote: t.restrictedUnscored,
-     map: <Link to={`/learn/hkico-road${classId ? `?${new URLSearchParams({ class: classId })}` : ''}`}>
+     map: <Link to={hkicoAtlasLink(classId, slug)}>
        <ChevronLeft size={21} aria-hidden="true"/>{locale === 'th' ? 'แผนที่' : 'Map'}
      </Link>,
    }}

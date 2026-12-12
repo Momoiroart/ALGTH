@@ -67,7 +67,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-it('drops only the decorative scenery in Lite and retains the draft, source and controls', async () => {
+it('uses a static panorama in Lite and retains the draft, source and controls', async () => {
   const { marking } = await mount();
   const style = document.createElement('style');
   // Vitest stubs stylesheet imports. Exercise the actual shipped selectors in jsdom.
@@ -79,12 +79,14 @@ it('drops only the decorative scenery in Lite and retains the draft, source and 
     const scene = select('.hk-scenery');
     expect(scene.getAttribute('aria-hidden')).toBe('true');
     expect(select('.hk-emblem').getAttribute('aria-hidden')).toBe('true');
-    expect(scene.childElementCount).toBe(0);
+    expect(scene.querySelector('.hk-still img')).toBeTruthy();
     expect(getComputedStyle(scene).pointerEvents).toBe('none');
     const source = select('.hk-figure img');
     await hit('[data-testid=choice-b]');
     html.setAttribute('data-lite', '');
-    expect(getComputedStyle(scene).display).toBe('none');
+    expect(getComputedStyle(scene).display).not.toBe('none');
+    expect(scene.querySelector('.hk-depth')).toBeNull();
+    expect(scene.querySelector('.hk-still img')?.getAttribute('src')).toContain('hkico-exam-still.webp');
     expect(select('.hk-figure img')).toBe(source);
     expect(select<HTMLInputElement>('[data-testid=choice-b]').checked).toBe(true);
     expect(select<HTMLButtonElement>('[data-testid=question-check]').disabled).toBe(false);

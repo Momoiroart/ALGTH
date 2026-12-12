@@ -42,7 +42,9 @@ export function stoneGuardians(scene: THREE.Scene, first: StagePicture, actor: K
       const scale = .91 / Math.max(extent.x, extent.z);
       mesh.scale.multiplyScalar(scale);
       mesh.position.copy(origin).sub(new THREE.Vector3(center.x, box.max.y, center.z).multiplyScalar(scale));
-      mesh.receiveShadow = true;
+      mesh.traverse(part => {
+        if (part instanceof THREE.Mesh) part.castShadow = part.receiveShadow = true;
+      });
       scene.add(mesh);
       return mesh;
     });

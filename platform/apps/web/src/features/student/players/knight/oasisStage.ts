@@ -35,9 +35,9 @@ export const OASIS_THEME: StageTheme = {
     clear: 0xe9cfa4,
     fog: { color: 0xead6b4, near: 12, far: 26 },
     exposure: 1.15,
-    sun: { color: 0xfff1d6, intensity: 2.8, position: [-4.2, 7, 3.6] },
-    rim: { color: 0xbfe3ff, intensity: .9, position: [3.4, 3.2, -5.6] },
-    sky: { top: 0xcfe6ff, ground: 0xc9a77a, intensity: 1.9 },
+    sun: { color: 0xfff1d6, intensity: 2.55, position: [-4.2, 7, -3.6] },
+    rim: { color: 0xffd995, intensity: .72, position: [3.4, 3.2, 4.6] },
+    sky: { top: 0xffeed9, ground: 0xe89a63, intensity: 1.62 },
     tileTops: [0xe8cc9c, 0xeed3a6, 0xe0c290],
     edge: 0x9a7350,
     reveal: 0x8fd16a,
@@ -59,10 +59,8 @@ export const OASIS_THEME: StageTheme = {
     'grass-edge': { group: 'props', name: 'ck-oasis-tile-grass-edge' },
     'grass-corner': { group: 'props', name: 'ck-oasis-tile-grass-corner' },
   },
-  props: [
-    { group: 'models', name: 'ck-palm', format: 'gltf', place: ({ cols, rows }) => ({ x: -(cols - 1) / 2 - .9, y: -.7, z: -rows / 2 - .2, size: 1.3, turn: .6 }) },
-    { group: 'models', name: 'ck-palm', format: 'gltf', place: ({ cols, rows }) => ({ x: cols / 2 + 1.1, y: -.7, z: rows / 2 - .5, size: 1.2, turn: 2.1 }) },
-  ],
+  // The palms at the painted border leave the dry and revived plants as the only interactive palms.
+  props: [],
 };
 
 const key = (p: Point) => `${p.x},${p.y}`;

@@ -3,7 +3,8 @@ import { Check, CircleSlash, Minus, X } from 'lucide-react';
 import type { PyStepsPlayer } from '@algorithmics/posn';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
 import { LearnerLink } from '../LearnerLink';
-import { ROAD_GATES, type RoadLocale } from './roadModel';
+import { hkicoAtlasLink } from '../atlas/HkicoAtlasRedirect';
+import { ROAD_GATES, SET4, type RoadLocale } from './roadModel';
 import hall from './lantern-hall.png';
 import './lanternHall.css';
 
@@ -16,7 +17,7 @@ function HallFrame({ locale, children, result = false, opening = false }: {
   const en = locale === 'en';
   return <section className="lantern-hall" data-result={result || undefined} data-opening={opening || undefined}>
     <header>
-      <LearnerLink to="/learn/hkico-road">{en ? 'Back to map' : 'กลับแผนที่'}</LearnerLink>
+      <LearnerLink to={hkicoAtlasLink('', SET4)}>{en ? 'Back to map' : 'กลับแผนที่'}</LearnerLink>
       <strong>{en ? 'Scratch Set 4' : 'Scratch ชุด 4'}</strong>
     </header>
     <div className="hall-layout">

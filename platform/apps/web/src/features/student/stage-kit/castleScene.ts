@@ -7,21 +7,16 @@ import { CASTLE_BEAT_MS, DOOR_HEIGHT, KEY_SIZE, castleFrame, placeDoor, showKey 
 type Fit = (model: GLTF, size: number) => { holder: THREE.Group };
 
 export function castleScene(scene: THREE.Scene, first: StagePicture, actor: KitActor,
-  at: (point: StagePoint) => THREE.Vector3, fit: Fit, [keyAsset, doorAsset, wallAsset]: GLTF[]) {
+  at: (point: StagePoint) => THREE.Vector3, fit: Fit, [keyAsset, doorAsset, wallAsset]: GLTF[], floorY: number) {
   const width = first.cells[0].length, depth = first.cells.length;
   const wall = fit(wallAsset, 1.65).holder;
-  for (const sign of [-1, 1]) {
+  // The old arch looked like an extra exit. Join the measured 1.61-wide stone bases behind the path.
+  const ends = width >= 7 ? 2 : 1;
+  for (let i = -ends; i <= ends; i++) {
     const rampart = wall.clone();
     rampart.name = 'castle-battlement';
-    rampart.position.set(sign * 1.86, -.53, -depth / 2 - .83);
-    rampart.rotation.y = -sign * .14;
+    rampart.position.set(i * 1.6, floorY, -depth / 2 - .83);
     scene.add(rampart);
-    if (width >= 7) {
-      const end = wall.clone();
-      end.position.set(sign * 3.37, -.53, -depth / 2 - .45);
-      end.rotation.y = -sign * .36;
-      scene.add(end);
-    }
   }
 
   const key = fit(keyAsset, KEY_SIZE).holder;

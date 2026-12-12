@@ -1,23 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
+import back from './hkico-exam-back.webp';
+import mid from './hkico-exam-mid.webp';
+import front from './hkico-exam-front.webp';
+import still from './hkico-exam-still.webp';
+import mobile from './hkico-exam-mobile.webp';
+import { TrialEffects, type TrialProps } from './TrialEffects.tsx';
 
-type Layer = 'back' | 'mid' | 'front';
-type Side = 'left' | 'right';
-type Panel = { side: Side; layers: { layer: Layer; src: string }[] };
-const sides: Side[] = ['left','right'];
-const depth: Layer[] = ['back','mid','front'];
-const files = import.meta.glob<string>(['./hkico-exam-left-*.webp','./hkico-exam-right-*.webp'],
-  { eager: true, query: '?url', import: 'default' });
+const layers = { back, mid, front };
+const motion = '(min-width: 900px) and (prefers-reduced-motion: no-preference)';
 
-// Keep the approved single-image pair until both shores are available.
-export function panelAssets(assets: Record<string, string>): Panel[] {
-  const pair = sides.map(side => ({
-    side, layers: depth.map(layer => ({ layer, src: assets[`./hkico-exam-${side}-${layer}.webp`] })).filter(item => item.src),
-  }));
-  return pair.every(p => p.layers[0]?.layer === 'back' && p.layers.at(-1)?.layer === 'front') ? pair : [];
-}
-
-const delivered = panelAssets(files);
-export const panelWidth = (width: number) => Math.max(0, width / 2 - 510);
 export function shiftAt(x: number, y: number, width: number, height: number) {
   const dx = 2 * x / Math.max(1, width) - 1;
   const dy = 2 * y / Math.max(1, height) - 1;
@@ -25,11 +16,18 @@ export function shiftAt(x: number, y: number, width: number, height: number) {
   return { x: dx / length, y: dy / length };
 }
 
-function LayerPair({ pair }: { pair: Panel[] }) {
+function Still() {
+  return <picture className="hk-still">
+    <source media="(max-width: 899px)" srcSet={mobile}/>
+    <img src={still} alt="" draggable={false} width="1920" height="1080" decoding="async"/>
+  </picture>;
+}
+
+function Panorama({ trial }: TrialProps) {
   const root = useRef<HTMLDivElement>(null);
   const [loaded, setLoaded] = useState(0);
   const [failed, setFailed] = useState(false);
-  const ready = !failed && loaded === pair.reduce((sum, p) => sum + p.layers.length, 0);
+  const ready = !failed && loaded === Object.keys(layers).length;
 
   useEffect(() => {
     const host = root.current;
@@ -42,7 +40,7 @@ function LayerPair({ pair }: { pair: Panel[] }) {
       host!.style.setProperty('--hk-pan-y', String(next.y));
     }
     function move(e: PointerEvent) {
-      if (e.pointerType === 'touch' || e.buttons) return;
+      if (e.pointerType === 'touch' || e.buttons || host!.hasAttribute('data-rest')) return;
       next = shiftAt(e.clientX, e.clientY, window.innerWidth, window.innerHeight);
       if (!frame) frame = requestAnimationFrame(paint);
     }
@@ -51,40 +49,56 @@ function LayerPair({ pair }: { pair: Panel[] }) {
       next = { x: 0, y: 0 };
       paint();
     }
+    let visible = true;
+    const rest = () => {
+      const paused = !visible || document.hidden;
+      host.toggleAttribute('data-rest', paused);
+      if (paused) reset();
+    };
+    const observer = typeof IntersectionObserver === 'function'
+      ? new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; rest(); }) : null;
+    observer?.observe(host);
+    document.addEventListener('visibilitychange', rest);
+    rest();
     window.addEventListener('pointermove', move, { passive: true });
     window.addEventListener('blur', reset);
     document.documentElement.addEventListener('pointerleave', reset);
     return () => {
+      observer?.disconnect();
+      document.removeEventListener('visibilitychange', rest);
       window.removeEventListener('pointermove', move);
       window.removeEventListener('blur', reset);
       document.documentElement.removeEventListener('pointerleave', reset);
       if (frame) cancelAnimationFrame(frame);
     };
   }, [ready]);
-  if (failed) return null;
+  if (failed) return <Still/>;
   return <div className="hk-depth" ref={root} data-ready={ready || undefined}>
-    {pair.map(p => <div key={p.side} data-shore={p.side}>
-      {p.layers.map(({ layer, src }) => <img key={layer} alt="" draggable={false} src={src}
-        data-layer={layer} width="420" height="1648" decoding="async"
-        onLoad={() => setLoaded(value => value + 1)} onError={() => setFailed(true)}/>)}
-    </div>)}
+    {Object.entries(layers).map(([layer, src]) => <img key={layer} alt="" draggable={false}
+      src={src} data-layer={layer} width="1920" height="1080" decoding="async"
+      onLoad={() => setLoaded(value => value + 1)} onError={() => setFailed(true)}/>)}
+    {ready && <TrialEffects trial={trial}/>}
   </div>;
 }
 
-export function SidePanels({ pair = delivered }: { pair?: Panel[] }) {
-  const [enabled, setEnabled] = useState(false);
+function canMove(media?: MediaQueryList) {
+  return !!media?.matches && !document.documentElement.matches('[data-lite], [data-reduced], [data-motion="calm"]');
+}
+
+export function SidePanels({ trial }: TrialProps) {
+  const [media] = useState(() => typeof window === 'undefined' ? undefined : window.matchMedia?.(motion));
+  const [enabled, setEnabled] = useState(() => canMove(media));
   useEffect(() => {
-    if (!pair.length || typeof window.matchMedia !== 'function') return;
-    const media = window.matchMedia('(min-width: 1021px) and (prefers-reduced-motion: no-preference)');
+    if (!media) return;
     const html = document.documentElement;
-    const sync = () => setEnabled(media.matches && panelWidth(window.innerWidth) > 0 && !html.hasAttribute('data-lite'));
+    const sync = () => setEnabled(canMove(media));
     const observer = new MutationObserver(sync);
-    observer.observe(html, { attributes:true, attributeFilter:['data-lite'] });
+    observer.observe(html, { attributes: true, attributeFilter: ['data-lite', 'data-motion', 'data-reduced'] });
     media.addEventListener('change', sync);
     sync();
     return () => { media.removeEventListener('change', sync); observer.disconnect(); };
-  }, [pair]);
+  }, [media]);
   return <div className="hk-scenery" aria-hidden="true">
-    {enabled && pair.length > 0 && <LayerPair pair={pair}/>}
+    {enabled ? <Panorama trial={trial}/> : <Still/>}
   </div>;
 }

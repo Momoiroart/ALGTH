@@ -16,9 +16,9 @@ export const CASTLE_THEME: StageTheme = {
   },
   look: {
     clear: 0xafcfe3, fog: { color: 0xd3e1fb, near: 11, far: 24 }, exposure: 1.14,
-    sun: { color: 0xffedca, intensity: 2.1, position: [-3.6, 7, 4] },
-    rim: { color: 0xffc679, intensity: 1.35, position: [3, 5, -4] },
-    sky: { top: 0xdde6ff, ground: 0x808cc4, intensity: 1.4 },
+    sun: { color: 0xffedca, intensity: 2.32, position: [-3.6, 7, 4] },
+    rim: { color: 0xffc679, intensity: .83, position: [3, 5, -4] },
+    sky: { top: 0xfff4df, ground: 0x777389, intensity: 1.5 },
     tileTops: [0xbcb9da, 0xe0d8ef, 0xb3c4e4], edge: 0x716a98,
     reveal: 0xffdf88, mist: 0xd8e2fc, rock: 0x554ea0,
     kitAtFlag: [-.15, .18], walk: { tileSeconds: .28, stride: .393 },
@@ -28,10 +28,8 @@ export const CASTLE_THEME: StageTheme = {
     },
   },
   grassTop: 0x90dbbf,
-  props: [
-    { group: 'props', name: 'ck-castle-arch', place: ({ rows }) => ({ x: 0, y: -.58, z: -rows / 2 - .74, size: 2.05 }) },
-    { group: 'props', name: 'art-007-camp-lantern', place: ({ rows }) => ({ x: -1.34, y: -.53, z: -rows / 2 - .56, size: .96 }) },
-  ],
+  // The connected wall frames the actual door tiles. No extra doorway in the yard.
+  props: [],
 };
 
 export type CastleBeat = { at: Point; start: number; action: CastleAction };

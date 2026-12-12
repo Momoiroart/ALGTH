@@ -15,10 +15,10 @@ const special = row('hkico-scratch-set6-final');
 const regular = row('hkico-scratch-set4-final');
 
 describe('Scholar’s Road route scope', () => {
-  it('uses the existing student role gate around the lazy page, separate from the lesson route', () => {
+  it('keeps the old URL student-only and never mounts the retired stage', () => {
     const app = readFileSync(new URL('../../../PlatformApp.tsx', import.meta.url), 'utf8');
-    expect(app).toContain("lazy(() => import('./features/student/scholarsRoad/ScholarsRoadPage'))");
-    expect(app).toContain('path="/learn/hkico-road" element={<RoleGate roles={[\'student\']}><Suspense');
+    expect(app).not.toMatch(/ScholarsRoad(Page|Stage)/);
+    expect(app).toContain('path="/learn/hkico-road" element={<RoleGate roles={[\'student\']}><HkicoAtlasRedirect/>');
     expect(app).toContain('path="/learn/lesson/:lessonId" element={<RoleGate');
   });
 

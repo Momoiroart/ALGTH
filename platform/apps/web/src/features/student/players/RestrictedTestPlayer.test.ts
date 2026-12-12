@@ -161,6 +161,8 @@ describe('restricted player boundary',()=>{
   f.load.mockResolvedValueOnce({lesson,dispose:vi.fn()});f.marking.mockResolvedValueOnce(marking);
   await render({...props(),slug:'hkico-scratch-set4-final',restrictedContext:{lessonId:'f1810000-0000-4000-8000-000000001004',classId:''}});
   expect(f.player.mock.lastCall![0].marking).toBe(marking);
+  expect(f.player.mock.lastCall![0].examRoom.map.props.to).toBe(
+    '/learn/courses?course=d1000000-0000-4000-8000-000000000031&view=atlas&stop=hkico-scratch-set4-final');
   expect(f.player.mock.lastCall![0].renderTestResult).toBeTypeOf('function');
  });
  it('a marked paper with every question unmarked is still not ready (only the paused papers may be unscored)',async()=>{

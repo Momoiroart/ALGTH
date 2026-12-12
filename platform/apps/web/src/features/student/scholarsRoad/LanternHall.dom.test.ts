@@ -29,7 +29,7 @@ it('opens Set 4, keeps Skip separate, and cancels the intro timer on leaving', (
   act(() => root.render(createElement(LanternEntry, { locale: 'th', questions: 20, onEnter })));
   expect(host.textContent).toContain('20 ข้อ');
   expect(host.textContent).toContain('เปลี่ยนคำตอบได้ก่อนกดยืนยัน');
-  expect(host.querySelector('a')?.getAttribute('href')).toBe('/learn/hkico-road');
+  expect(host.querySelector('a')?.getAttribute('href')).toBe('/learn/courses?course=d1000000-0000-4000-8000-000000000031&view=atlas&stop=hkico-scratch-set4-final');
   const [start, skip] = host.querySelectorAll('button');
   act(() => start.click());
   expect(onEnter).not.toHaveBeenCalled();

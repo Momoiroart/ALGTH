@@ -35,7 +35,7 @@ import { PLAN_VERSION, planTasks } from './knight/tasks-plan';
 import { CIRCUIT_WORLD_VERSION, circuitTasks } from './knight/tasks-ck8-world1';
 import { circuitStageCopy } from './knight/copy-ck8-world1';
 import './knight/desertStage.css';
-import { StageView } from '../stage-kit/StageView';
+import { StageView, stageBackdrop } from '../stage-kit/StageView';
 import { StepRibbon, type RibbonStep } from '../stage-kit/StepRibbon';
 import type { StageDirection } from '../stage-kit/types';
 import { campGroundSources, campPicture, campPlateSources, campTheme } from './knight/campStage';
@@ -671,6 +671,8 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     <img src={plate.wide} alt="" draggable={false}/>
   </picture>;
   const stageTheme = caveStage ? CAVE_THEME : oasisStage ? OASIS_THEME : campStage ? campTheme(task.id) : undefined;
+  // A flat-only task in the same lesson keeps its environment even without a StageView.
+  const backdrop = slug === 'ck-l2' ? stageBackdrop(OASIS_THEME) : slug === 'ck-l3' ? stageBackdrop(CAVE_THEME) : undefined;
   const scene = stageTheme
     ? <div className="ck-desert-stage" data-stage-theme={caveStage ? 'cave' : oasisStage ? 'oasis' : 'camp'}>
         <StageView key={task.id} cols={board.width} rows={board.height} theme={stageTheme}
@@ -690,7 +692,7 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     <div className="ck-main">
       <div ref={stageRef} className="ck-stage-wrap" data-feel={feelTier} data-terrain={lanternEntrance ? 'lantern' : oasisScene ? 'oasis' : undefined} data-drop={dragging ? (dragging.over ? 'over' : 'ready') : undefined}>
         <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} dock={dockContent} motion={motion} overlay={onStage ? undefined : winCard} bloom={bloom}
-          background={cfg.theme === 'custom' ? <div className="kit-gamezone-bg ck-circuit-backdrop" aria-hidden="true"><span data-depth={8}/><span data-depth={18}/></div> : undefined}
+          background={cfg.theme === 'custom' ? <div className="kit-gamezone-bg ck-circuit-backdrop" aria-hidden="true"><span data-depth={8}/><span data-depth={18}/></div> : backdrop}
           position={{ x: shown.at.x / Math.max(1, board.width - 1), y: shown.at.y / Math.max(1, board.height - 1) }}>
           {scene}
         </GameZone>
@@ -746,6 +748,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const tower = slug === 'ck-l8';
   const loopStage = frost || castle || tower;
   const planStage = courtyard || mountain || loopStage;
+  const planTheme = tower ? DRAGON_THEME : castle ? CASTLE_THEME : frost ? FROST_THEME : mountain ? GUARDIAN_THEME : COURTYARD_THEME;
   const [castleBeat, setCastleBeat] = useState<CastleBeat>();
   const [heading, setHeading] = useState<StageDirection>('right');
   const [beat, setBeat] = useState<GuardianBeat>();
@@ -1166,7 +1169,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       done={board.crates.length ? state.filledGaps.length > 0 : state.taps >= 2 && state.bumps === 0} />}
     <header className="ck-head" data-module={cfg.theme}><p className="ck-level">{supportsRepeat ? cfg.title[locale].split(' · ').slice(1).join(' · ') : t.level}</p><p className="ck-story">{cfg.story[locale]}</p><TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)} overflowHint={t.overflowHint} previousLabel={t.trailPrevious} nextLabel={t.trailNext} onPick={() => undefined} /><p className="ck-task-line" aria-hidden="true">{idea}</p></header>
     <div className="ck-main"><div ref={stageRef} className="ck-stage-wrap" data-feel={tower && !state.taps ? undefined : feelTier} data-frost={frost ? '' : undefined} data-castle={castle ? '' : undefined} data-tower={tower ? (state.taps ? 'active' : 'rest') : undefined}>
-      <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} header={<>
+      <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} background={planStage ? stageBackdrop(planTheme) : undefined} header={<>
         {castle && <span className="ck-key-count" role="status" aria-live="polite">
           <img src={keyArt} alt="" draggable={false} /><span aria-hidden="true">{keysHeld}</span>
           <span className="stage-kit-reading">{keyStatus}</span>
@@ -1188,7 +1191,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
           onHoldStart={supportsRepeat ? holdStart : undefined} onHoldEnd={supportsRepeat ? holdEnd : undefined} onHoldCancel={supportsRepeat ? stopHold : undefined}
           drop={{ target: stripTarget, onDrop: dropOnStrip, onDropAt: dropOnStrip, onDragChange: loopStage ? loopDrag : setDragging, onDragPoint: point => setInsertion(point ? slotAt(point) : undefined) }} holdCommitted={() => { const committed = holdCommitted.current; holdCommitted.current = false; return committed; }} /><ProgramControls count={queue.length} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} /></div><p className="ck-keys">{t.keysHint(shortcut ? dockKeys[shortcut]?.name : undefined)}</p></div>} motion={motion} overlay={planStage ? undefined : winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
         {planStage && (!tower || usesTowerScene(board)) ? <StageView key={task.id} boardKey={task.id} cols={board.width} rows={board.height}
-          theme={tower ? DRAGON_THEME : castle ? CASTLE_THEME : frost ? FROST_THEME : mountain ? GUARDIAN_THEME : COURTYARD_THEME}
+          theme={planTheme}
           picture={tower ? dragonPicture(board, state, heading, run, ghost, beat)
             : castle ? castlePicture(board, state, heading, run, ghost, castleBeat)
             : frost ? frostPicture(board, state, heading, run, ghost, beat)

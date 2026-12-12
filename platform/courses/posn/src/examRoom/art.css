@@ -9,72 +9,70 @@
   position: absolute;
   inset: 0;
   z-index: -1;
-  overflow: hidden;
+  overflow: clip;
   pointer-events: none;
 }
 
-/* A 956px sheet plus 32px clearance on each side. Match both panels at the
-   horizon and keep their baked-in inner fades against the edges of the desk. */
-@media (min-width: 1021px) {
-  .hk-scenery::before, .hk-scenery::after, .hk-depth [data-shore] {
-    content: '';
-    position: absolute;
+/* Keep one viewport of valley behind even the longest figures. The static
+   composite uses the same crop, and loads only when the moving stack is absent. */
+@media (min-width: 900px) {
+  .hk-depth, .hk-still {
+    position: sticky;
     top: 0;
-    width: max(0px,calc(50% - 510px));
-    height: calc(100dvh - 76px);
-    background-size: cover;
-    background-repeat: no-repeat;
-  }
-  .hk-scenery::before {
-    left: 0;
-    background-image: url('./hkico-exam-left.webp');
-    background-position: right top;
-  }
-  .hk-scenery::after {
-    right: 0;
-    background-image: url('./hkico-exam-right.webp');
-    background-position: left top;
-  }
-}
-.hk-depth { display: none; pointer-events: none; }
-@media (min-width: 1021px) and (prefers-reduced-motion: no-preference) {
-  html:not([data-lite]) .hk-depth[data-ready] { display: block; }
-  html:not([data-lite]) .hk-scenery:has(.hk-depth[data-ready])::before,
-  html:not([data-lite]) .hk-scenery:has(.hk-depth[data-ready])::after { display: none; }
-  .hk-depth [data-shore] { overflow: hidden; contain: paint; pointer-events: none; }
-  .hk-depth [data-shore=left] { left: 0; }
-  .hk-depth [data-shore=right] { right: 0; }
-  .hk-depth [data-layer] {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    object-position: right top;
+    display: block;
+    height: min(100%, 100dvh);
+    overflow: hidden;
+    contain: paint;
     pointer-events: none;
   }
-  .hk-depth [data-shore=right] [data-layer] { object-position: left top; }
-  .hk-depth [data-layer=mid] { --hk-depth-limit: 4px; }
-  .hk-depth [data-layer=front] { --hk-depth-limit: 8px; }
-  .hk-depth [data-layer]:not([data-layer=back]) {
+  /* Identical registration on all three planes. At maximum travel there
+     are still 6 CSS px of spare artwork on the leading edge. */
+  .hk-depth [data-layer], .hk-still img {
+    position: absolute;
+    inset: -24px;
+    width: calc(100% + 48px);
+    height: calc(100% + 48px);
+    max-width: none;
+    pointer-events: none;
+  }
+  .hk-depth:not([data-ready]) [data-layer]:not([data-layer=back]) { visibility: hidden; }
+}
+/* Preserve the same landmarks at the edges of a wide classroom display,
+   but crop instead of stretching the valley on portrait and ultrawide screens. */
+@media (min-width: 900px) and (max-aspect-ratio: 4/3), (min-width: 900px) and (min-aspect-ratio: 2/1) {
+  .hk-depth [data-layer], .hk-still img { object-fit: cover; }
+}
+/* Independent translate and transform keep the drift and cursor additive.
+   Total travel is bounded by 8+1 and 16+2, with no movement on the base. */
+.hk-depth [data-layer=mid] { --hk-depth-limit: 8px; --hk-drift: 1px; }
+.hk-depth [data-layer=front] { --hk-depth-limit: 16px; --hk-drift: 2px; }
+@keyframes hk-lake-drift {
+  0%, 100% { translate: 0; }
+  25% { translate: var(--hk-drift); }
+  75% { translate: calc(-1 * var(--hk-drift)); }
+}
+@media (min-width: 900px) and (prefers-reduced-motion: no-preference) {
+  html:not([data-lite],[data-reduced],[data-motion=calm]) .hk-depth[data-ready] [data-layer]:not([data-layer=back]) {
     transform: translate(calc(var(--hk-pan-x,0) * var(--hk-depth-limit)),calc(var(--hk-pan-y,0) * var(--hk-depth-limit)));
     transition: transform 180ms ease-out;
+    animation: hk-lake-drift 16s ease-in-out infinite;
   }
 }
 @media (max-width: 899px) {
-  .hk-scenery {
-    height: calc(var(--hk-strip-space) + 4px);
-    background: url('./hkico-exam-mobile.webp') center / cover no-repeat;
+  .hk-depth { display: none; }
+  .hk-still, .hk-still img {
+    display: block;
+    width: 100%;
+    height: calc(var(--hk-strip-space) + 12px);
+    object-fit: cover;
+    object-position: center 58%;
   }
 }
 @media (max-width: 359px) {
   .hk-head .hk-emblem { display: none; }
 }
 
-/* Lite suppresses background images globally. A mask keeps the monochrome
-   lantern legible on the ink header without restoring decorative bitmaps. */
-html[data-lite] .hk-room { background: var(--hk-desk); }
-html[data-lite] .hk-room .hk-scenery { display: none; }
+/* Lite keeps just the still illustration and the monochrome emblem. */
 html[data-lite] .hk-head .hk-emblem {
   background: currentColor;
   -webkit-mask: url('./hkico-exam-lantern-mono.svg') center / contain no-repeat;

@@ -6,7 +6,75 @@ import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
 import type { StageHandle, StageMode, StageTheme } from './stageScene';
 import type { StagePicture } from './types';
+import { environmentFor } from './environments';
 import './stage-kit.css';
+
+// Only URL strings are imported. An absent plate produces no request. A failed image layer
+// still leaves the gradient underneath. This sits in GameZone, outside the WebGL lifetime.
+const plates = import.meta.glob<string>('./env/ck-env-l*.webp', { eager: true, query: '?url', import: 'default' });
+
+export function stageBackdrop(theme: StageTheme, sources = plates) {
+  const world = environmentFor(theme.id);
+  if (!world) return undefined;
+  const url = sources['./env/' + world.plate];
+  const base = `radial-gradient(ellipse at 50% 52%, ${world.center} 8%, ${world.edge} 94%)`;
+  const backgroundImage = url ? `url("${url}"), ${base}` : base;
+  return <div className="ck-stage-environment" data-environment={theme.id} aria-hidden="true" style={{ backgroundImage }} />;
+}
+
+type Layers = { far: string; ground: string; fg: string; glow?: string };
+
+// Do not even mount motion layers for a static board. A partial set must never leave holes.
+export function resolveLayers(themeId: string, live: boolean, mode: StageMode, sources = plates): Layers | undefined {
+  const world = environmentFor(themeId);
+  if (!world || !live || mode !== 'full') return;
+  const stem = './env/' + world.plate.slice(0, -5);
+  const far = sources[stem + '-far.webp'];
+  const ground = sources[stem + '-ground.webp'];
+  const fg = sources[stem + '-fg.webp'];
+  if (far && ground && fg) return { far, ground, fg, glow: sources[stem + '-glow.webp'] };
+}
+
+// Keep the flat plate visible until all three required images decode. A missing glow is harmless.
+export function StageLayers({ layers, x, y, picture }: { layers: Layers; x: number; y: number; picture: StagePicture }) {
+  const glow = useRef<HTMLImageElement>(null);
+  // A second, quick breath follows the actual torch contact. Do not flash on a restored board.
+  const lit = layers.glow ? picture.cells.reduce((sum, row) =>
+    sum + row.filter(cell => cell.lantern?.lit || cell.crab?.scared || cell.hearth?.lit).length, 0) : 0;
+  const previous = useRef({ lit, run: picture.run });
+  useEffect(() => {
+    const last = previous.current;
+    previous.current = { lit, run: picture.run };
+    if (last.run !== picture.run || lit <= last.lit) return;
+    const pulse = glow.current?.animate?.([
+      { opacity: 1, offset: .14 }, { opacity: .66, offset: .44 }, { opacity: 1, offset: .62 },
+    ], { duration: 1250, easing: 'ease-in-out' });
+    return () => pulse?.cancel();
+  }, [lit, picture.run]);
+  const [loaded, setLoaded] = useState(0);
+  const [failed, setFailed] = useState(false);
+  if (failed) return null;
+  const offset = (depth: number) => ({ transform: `translate3d(${x * depth}px, ${y * depth}px, 0)` });
+  const plane = (slot: keyof Layers, bit: number) => {
+    const src = layers[slot];
+    if (!src) return null;
+    return <img ref={slot === 'glow' ? glow : undefined} src={src} alt="" draggable={false} data-plane={slot}
+      style={slot === 'far' ? offset(6) : undefined}
+      onLoad={() => setLoaded(mask => mask | bit)}
+      onError={event => {
+        if (slot === 'glow') event.currentTarget.hidden = true;
+        else setFailed(true);
+      }}/>;
+  };
+  return <div className="ck-depth" aria-hidden="true" data-ready={loaded === 7 ? '' : undefined}>
+    {plane('far', 1)}
+    {plane('ground', 2)}
+    <div className="ck-fringe" style={offset(-12)}>
+      {plane('fg', 4)}
+      {plane('glow', 0)}
+    </div>
+  </div>;
+}
 
 export function stageModeFor(prefs: { lite: boolean; reducedMotion: boolean }): StageMode {
   return prefs.lite || prefs.reducedMotion ? 'still' : 'full';
@@ -60,9 +128,12 @@ export function StageView({ cols, rows, theme, picture, label, fallback, still, 
   useEffect(() => { handle.current?.wake(); }, [picture]);
 
   // A still replaces the flat board on screen (the board stays in the page, visually hidden, for a screen reader).
+  const layers = resolveLayers(theme.id, state === 'live', mode);
+  const axis = (value: number, count: number) => count <= 1 ? 0 : Math.max(-1, Math.min(1, value * 2 / (count - 1) - 1));
   const plate = !!still && state !== 'live';
   return <div className="stage-kit" data-stage={state} data-stage-mode={mode} data-theme-id={theme.id} data-plate={plate ? '' : undefined}
     data-ground={state === 'off' && ground && !plate ? '' : undefined}>
+    {layers && <StageLayers key={theme.id} layers={layers} picture={picture} x={axis(picture.at.x, cols)} y={axis(picture.at.y, rows)}/>}
     {state !== 'off' && <canvas ref={canvas} className="stage-kit-canvas" aria-hidden="true"/>}
     {state === 'off' && ground && !plate && <div className="stage-kit-ground" aria-hidden="true">{ground}</div>}
     {state === 'live' && <span className="stage-kit-reading" role="img" aria-label={label}/>}

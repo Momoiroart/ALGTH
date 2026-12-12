@@ -19,6 +19,7 @@ import { LanguagePicker, TopbarSlot } from './features/shell/TopbarSlot';
 import { useHeadingFont } from './lib/headingFonts';
 import { Onboarding } from './features/student/Onboarding';
 import { HarborNavigation } from './features/student/HarborNavigation';
+import { HkicoAtlasRedirect } from './features/student/atlas/HkicoAtlasRedirect';
 import { DataState, StudentHome, StudentMe, StudentWorld } from './features/student/StudentHome';
 import { SchoolOverview } from './features/school/Overview';
 import { FamilyPage } from './features/family';
@@ -49,7 +50,6 @@ import { PageTourProvider, TourHelp } from './features/shell/PageTour';
 
 // The Luau runtime, editor and 3D world load only when a lesson opens.
 const LessonPage = lazy(loadLessonPage);
-const ScholarsRoadPage = lazy(() => import('./features/student/scholarsRoad/ScholarsRoadPage'));
 // Rule 38h: the public registration page is not routed in production builds until the Owner's gates are done.
 const RegisterPage = import.meta.env.DEV ? lazy(() => import('./features/registration/RegisterPage').then(m => ({ default: m.RegisterPage }))) : null;
 
@@ -232,7 +232,7 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
     <Route path={TWO_STEP_PATH} element={<RoleGate roles={['admin']}><TwoStepPage/></RoleGate>}/>
     <Route path="/learn" element={<RoleGate roles={['student']}><StudentHome/></RoleGate>}/>
     <Route path="/learn/courses" element={<RoleGate roles={['student']}><StudentHome courseList/></RoleGate>}/>
-    <Route path="/learn/hkico-road" element={<RoleGate roles={['student']}><Suspense fallback={<DataState loading/>}><ScholarsRoadPage/></Suspense></RoleGate>}/>
+    <Route path="/learn/hkico-road" element={<RoleGate roles={['student']}><HkicoAtlasRedirect/></RoleGate>}/>
     <Route path="/learn/lesson/:lessonId" element={<RoleGate roles={['student']} opening={<LessonOpening fallback={<AuthLoading/>}/>}><Suspense fallback={<LessonOpening fallback={<DataState loading/>}/>}><LessonPage/></Suspense></RoleGate>}/>
     <Route path="/learn/schedule" element={<RoleGate roles={['student']}><StudentSchedule/></RoleGate>}/>
     <Route path="/learn/world" element={<RoleGate roles={['student']}><StudentWorld/></RoleGate>}/>

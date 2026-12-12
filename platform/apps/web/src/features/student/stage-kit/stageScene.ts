@@ -13,6 +13,9 @@ import { disposeModels } from '../../auth/journey/models';
 import { ck8KitAssetUrl } from '../assets/ck8KitAssets';
 import { buildKitActor, type KitActor } from './kitActor';
 import { dragonScene } from './dragonScene';
+import { TOWER_BASE } from './dragonMotion';
+import { livingScene } from './livingScene';
+import { environmentFor } from './environments';
 import { castleScene } from './castleScene';
 import { snowPass, frozenWalls } from './frostScene';
 import { stoneGuardians } from './stoneGuardians';
@@ -174,6 +177,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
   let stopLoop = () => {};
   let kit: KitActor | undefined;
   let guardians: ReturnType<typeof stoneGuardians> | undefined;
+  let life: ReturnType<typeof livingScene>;
   let tower: ReturnType<typeof dragonScene> | undefined;
   const textures: THREE.Texture[] = [];
   const dispose = () => {
@@ -181,6 +185,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     stopLoop();
     guardians?.dispose();
     tower?.dispose();
+    life?.dispose();
     if (kit) { kit.mixer.stopAllAction(); kit.mixer.uncacheRoot(kit.body); }
     for (const { actor } of crabs) {
       actor.mixer.stopAllAction();
@@ -227,10 +232,11 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     if (signal.aborted) return;
     const look = theme.look;
 
-    const surface = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor(), powerPreference: 'low-power', alpha: false });
+    const world = environmentFor(theme.id);
+    const surface = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor(), powerPreference: 'low-power', alpha: !!world });
     renderer = surface;
-    surface.setClearColor(look.clear);
-    if (brightStage) scene.background = new THREE.Color(look.clear);
+    // A Color on scene.background would force an opaque clear, even on an alpha canvas.
+    surface.setClearColor(look.clear, world ? 0 : 1);
     surface.toneMapping = THREE.ACESFilmicToneMapping;
     surface.toneMappingExposure = look.exposure;
     surface.shadowMap.enabled = true;
@@ -243,6 +249,8 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     sun.shadow.mapSize.set(full ? 1024 : 512, full ? 1024 : 512);
     const span = Math.max(cols, rows) / 2 + 2.2;
     Object.assign(sun.shadow.camera, { left: -span, right: span, top: span, bottom: -span, near: .5, far: 24 });
+    // Keep the outer scenery in the shadow map even on wide boards.
+    if (world) sun.shadow.camera.updateProjectionMatrix();
     sun.shadow.normalBias = .03; sun.shadow.bias = -.0004;
     const rim = new THREE.DirectionalLight(look.rim.color, look.rim.intensity);
     rim.position.set(...look.rim.position);
@@ -250,15 +258,26 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
 
     const at = ({ x, y }: StagePoint) => new THREE.Vector3(x - (cols - 1) / 2, 0, y - (rows - 1) / 2);
 
-    // Set dressing: the theme's own models around the board, in the same light.
-    if (frostAssets) snowPass(scene, cols, rows, frostAssets[0], frostAssets[1], fit);
-    if (brightStage || theme.block || theme.props.some(prop => prop.raw)) {
+    // Resting base of the authored Oasis meshes, the bridge, the tower or a standard ledge.
+    const floorY = theme.groundTiles ? -.438 : theme.block ? -BLOCK_HEIGHT : theme.tower ? TOWER_BASE : -.52;
+    if (frostAssets) snowPass(scene, cols, rows, frostAssets[0], frostAssets[1], fit, floorY);
+    if (world) {
+      const catcher = new THREE.Mesh(
+        new THREE.PlaneGeometry(48, 48).rotateX(-Math.PI / 2),
+        new THREE.ShadowMaterial({ color: world.shadow, opacity: world.opacity, depthWrite: false, fog: false }),
+      );
+      catcher.name = 'stage-shadow-ground';
+      catcher.position.y = floorY;
+      catcher.receiveShadow = true;
+      catcher.renderOrder = -1; // Below translucent lantern light and fog.
+      scene.add(catcher);
+    } else if (theme.props.some(prop => prop.raw)) {
       // Matte ground apron below the raw terrain slab so wide viewports never expose an unlit void beyond the mesh edge.
       const apron = new THREE.Mesh(
         new THREE.PlaneGeometry(48, 48).rotateX(-Math.PI / 2),
         new THREE.MeshStandardMaterial({ color: look.clear, roughness: .96, metalness: 0 }),
       );
-      apron.position.y = theme.tower ? -.92 : brightStage ? -.52 : theme.block ? -BLOCK_HEIGHT : -1.18;
+      apron.position.y = -1.18;
       apron.receiveShadow = true;
       scene.add(apron);
     }
@@ -334,7 +353,8 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
         group.add(top); owned.push(top);
       } else if (!theme.groundTiles) {
         sandPaint = cell.sunk ? revealPaint : tops[(x + y * 2) % tops.length]!;
-        const top = new THREE.Mesh(topGeometry, cell.ground === 'grass' && grassPaint ? grassPaint : sandPaint); top.position.y = cell.guardian ? -.15 : -.1; top.receiveShadow = true;
+        const top = new THREE.Mesh(topGeometry, cell.ground === 'grass' && grassPaint ? grassPaint : sandPaint); top.position.y = cell.guardian ? -.15 : -.1;
+        top.castShadow = !!world; top.receiveShadow = true;
         group.add(top);
         blockTop = top;
       }
@@ -413,7 +433,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     }
 
     // Lanterns: one model per lantern tile, its glass glows and a real light (created up front: no shader recompiles).
-    type Lantern = { point: StagePoint; glass?: THREE.MeshStandardMaterial; light: THREE.PointLight; pool: THREE.Mesh; level: number; flare: number };
+    type Lantern = { point: StagePoint; glass?: THREE.MeshStandardMaterial; light: THREE.PointLight; pool: THREE.Mesh; spill?: THREE.MeshBasicMaterial; level: number; flare: number };
     const lanterns = new Map<string, Lantern>();
     const pool = poolTexture(); textures.push(pool);
     const poolGeometry = new THREE.PlaneGeometry(3.1, 3.1).rotateX(-Math.PI / 2);
@@ -439,7 +459,19 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       const poolMesh = new THREE.Mesh(poolGeometry, new THREE.MeshBasicMaterial({ map: pool, transparent: true, opacity: 0, depthWrite: false, blending: THREE.AdditiveBlending }));
       poolMesh.position.copy(at(point)).add(new THREE.Vector3(0, .015, 0));
       scene.add(light, poolMesh);
-      lanterns.set(cellKey(point), { point, glass, light, pool: poolMesh, level: 0, flare: 0 });
+      // ShadowMaterial receives no diffuse light. Carry the lantern's warmth onto the
+      // painted floor with a soft, depth-tested pool, leaving the real point light on the actors.
+      let spill: THREE.MeshBasicMaterial | undefined;
+      if (world && theme.crab) {
+        spill = new THREE.MeshBasicMaterial({ map: pool, transparent: true, opacity: 0, depthWrite: false, fog: false, toneMapped: false });
+        const glow = new THREE.Mesh(poolGeometry, spill);
+        glow.name = 'cave-lantern-spill';
+        glow.position.copy(at(point));
+        glow.position.y = floorY + .005;
+        glow.scale.setScalar(1.35);
+        scene.add(glow);
+      }
+      lanterns.set(cellKey(point), { point, glass, light, pool: poolMesh, spill, level: 0, flare: 0 });
     }
 
     // Fog of war: soft cloud puffs over every fogged cell, a lighter haze over a goal seen from afar.
@@ -469,7 +501,8 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     const flagCell = (() => { for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (first.cells[y]?.[x]?.flag) return { x, y }; return undefined; })();
     const flag = flagModel.holder;
     if (flagCell) {
-      flag.position.copy(at(flagCell)).add(theme.tower ? new THREE.Vector3(.54, 0, -.13) : new THREE.Vector3(.06, 0, -.08));
+      // The rotated pole's base reaches .059 past its pivot. Keep the full foot inside the .485 tile edge.
+      flag.position.copy(at(flagCell)).add(theme.tower ? new THREE.Vector3(.4, 0, -.18) : new THREE.Vector3(.06, 0, -.08));
       if (theme.tower) flag.rotation.y = -Math.PI / 2;
       scene.add(flag);
     }
@@ -477,7 +510,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     const clothTurn = cloth?.rotation.y ?? 0;
     const steps = new Map<string, THREE.Object3D>();
     const stepModel = stepAsset?.scene;
-    stepModel?.traverse(node => { if (node instanceof THREE.Mesh) { node.receiveShadow = true; node.castShadow = false; } });
+    stepModel?.traverse(node => { if (node instanceof THREE.Mesh) { node.receiveShadow = true; node.castShadow = !!world; } });
 
     // One mesh per bridge, kept through reset. Its upper face becomes the walking surface.
     const bridges: { point: StagePoint; block: THREE.Group }[] = [];
@@ -492,7 +525,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       if (cell.bridge.pit) {
         const well = new THREE.Mesh(ledgeGeometry, new THREE.MeshStandardMaterial({ color: look.sky.ground }));
         well.position.copy(at(point)); well.position.y = -BLOCK_HEIGHT - .2;
-        well.receiveShadow = true;
+        well.castShadow = well.receiveShadow = true;
         scene.add(well);
       }
     }));
@@ -508,7 +541,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     if (guardianAssets) guardians = stoneGuardians(scene, first, actor, at, fit, guardianAssets[0], guardianAssets[1], guardianAssets[2], rockAssets[0]);
     const ice = frostAssets && frostAssets.length > 2
       ? frozenWalls(scene, first, actor, at, fit, frostAssets.slice(2)) : undefined;
-    const castle = castleAssets && castleScene(scene, first, actor, at, fit, castleAssets);
+    const castle = castleAssets && castleScene(scene, first, actor, at, fit, castleAssets, floorY);
     if (towerAssets) {
       const [dragon, turret, torch, target] = towerAssets;
       tower = dragonScene(scene, first, actor, at, fit, { dragon, tower: turret, torch, target });
@@ -530,12 +563,13 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     const shadow = new THREE.Mesh(new THREE.CircleGeometry(.3, 24).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0x241a2c, transparent: true, opacity: look.kitShadow ?? .2, depthWrite: false }));
     shadow.position.y = .012; scene.add(shadow);
 
-    // Idle life: dust motes in the light (full motion only).
-    const motes = new THREE.InstancedMesh(new THREE.SphereGeometry(.024, 6, 4), new THREE.MeshBasicMaterial({ color: frostAssets ? 0xffffff : 0xffe2b3, transparent: true, opacity: .7, depthWrite: false }), full ? 26 : 0);
-    const dummy = new THREE.Object3D();
-    if (full) scene.add(motes);
-
+    // Keep the original camp motes. Painted stages share a single capped weather and feedback system.
     const camera = new THREE.OrthographicCamera(-4, 4, 3, -3, .1, 40);
+    if (full && world) life = livingScene(scene, theme.id, first, floorY, at, rim, camera);
+    const motes = full && !world ? new THREE.InstancedMesh(new THREE.SphereGeometry(.024, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffe2b3, transparent: true, opacity: .7, depthWrite: false }), 26) : undefined;
+    const dummy = new THREE.Object3D();
+    if (motes) scene.add(motes);
+
     let lastSize = { width: canvas.clientWidth || 1, height: canvas.clientHeight || 1 };
     const resize = (width: number, height: number) => {
       lastSize = { width, height };
@@ -565,7 +599,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
         const [x, y] = id.split(',').map(Number) as [number, number];
         const step = stepModel.clone();
         if (brightStage) { step.name = tower ? 'tower-preview' : castle ? 'castle-preview' : 'frost-preview'; step.scale.multiplyScalar(1.35); }
-        step.position.copy(at({ x, y })).add(new THREE.Vector3(0, .012, .16));
+        step.position.copy(at({ x, y })).add(new THREE.Vector3(0, world ? 0 : .012, .16));
         steps.set(id, step); scene.add(step);
       }
     };
@@ -670,7 +704,10 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
         const win = winning ? Math.sin(Math.PI * Math.min(1, (elapsed - winAt) / 1.2)) : 0;
         if (winning) busy = true;
         const flicker = full && lit ? Math.sin(elapsed * 9 + lantern.point.x) * .05 : 0;
-        const level = lantern.level * (1 + flicker) + (pulse + win) * .6;
+        // A softer, irregular second beat in the cave glass, shared by flame, spill and nearby actors.
+        const flame = full && lit && theme.crab ? Math.sin(elapsed * 4.7) * .04 + Math.sin(elapsed * 12.4) * .018 : 0;
+        const level = lantern.level * (1 + flicker + flame) + (pulse + win) * .6;
+        if (lantern.spill) lantern.spill.opacity = .36 * Math.min(1.25, level);
         lantern.light.intensity = (theme.lantern?.light ?? 6) * level;
         if (lantern.glass) lantern.glass.emissiveIntensity = .08 + 2.2 * level;
         (lantern.pool.material as THREE.MeshBasicMaterial).opacity = .55 * Math.min(1.4, level);
@@ -783,12 +820,11 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
         } else pivot.position.y = pressing ? brace.apply(reach) : 0;
       }
       if (pose === 'cheer' || pose === 'torch') busy = busy || !snap && elapsed - Math.max(bumpAt, 0) < 1.4;
-      // Motes drift in the warm light.
-      if (full) {
+      life?.update(now, elapsed, canvas.dataset.tier === 'low');
+      if (motes) {
         for (let i = 0; i < motes.count; i++) {
           const t = elapsed * (.22 + (i % 5) * .03) + i * 1.7;
           dummy.position.set(Math.sin(i * 2.31) * (cols / 2 + 1.2) + Math.sin(t) * .3, .3 + (i % 6) * .26 + Math.sin(t * .7) * .12, Math.cos(i * 1.77) * (rows / 2 + .9) + Math.cos(t * .8) * .2);
-          if (frostAssets) dummy.position.y = 2.3 - ((elapsed * .48 + i * .7) % 2.55);
           dummy.scale.setScalar(.6 + (i % 3) * .3); dummy.updateMatrix(); motes.setMatrixAt(i, dummy.matrix);
         }
         motes.instanceMatrix.needsUpdate = true;

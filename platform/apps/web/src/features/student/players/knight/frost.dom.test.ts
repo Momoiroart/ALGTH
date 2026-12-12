@@ -85,7 +85,7 @@ it.each(['en', 'th'] as const)('counts only time held over the strip, commits on
 it('keeps the queue out of the scene and preserves two independent counts on the step 4 corner', async () => {
   await mount('en', draft(4)); await click('.intro-skip');
   const style = document.createElement('style');
-  style.textContent = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../grid.css'), 'utf8');
+  style.textContent = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../grid.css'), 'utf8') + readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../stage-kit/stage-kit.css'), 'utf8');
   expect(get('.kit-gamezone-scene').matches('.ck [data-frost] .kit-gamezone-scene[data-header]')).toBe(true);
   host.append(style);
   const scene = getComputedStyle(get('.kit-gamezone-scene'));
@@ -95,7 +95,8 @@ it('keeps the queue out of the scene and preserves two independent counts on the
   expect(getComputedStyle(get('.kit-gamezone-board-slot')).gridArea).toBe('2 / 1');
   expect(get('.kit-gamezone-header').nextElementSibling).toBe(get('.kit-gamezone-board-slot'));
   expect(get('.kit-gamezone-board-slot .kit-program')).toBeNull();
-  expect(get('.kit-gamezone[data-world="frost"] .gz-plate-far image')).toBeTruthy();
+  const backdrop = get('.kit-gamezone[data-world="frost"] .ck-stage-environment[data-environment="ck-frost"]');
+  expect(getComputedStyle(backdrop).gridArea).toBe('2 / 1');
   await drop('right', 4);
   await click('.ck-repeat-count button:last-child'); await click(key('down'));
   expect(queue()).toEqual(frostTasks[3].program);

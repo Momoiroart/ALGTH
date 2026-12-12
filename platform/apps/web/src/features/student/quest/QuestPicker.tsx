@@ -35,6 +35,7 @@ import type { BannerState } from '../harbor/bannerScene';
 import { CourseCards, courseCardArt } from './CourseCards';
 import { FeatureIntro, useFirstTime } from '../intro/FeatureIntro';
 import type { ModuleWallpaper, ModuleWallpaperKey } from './moduleWallpaper';
+import { ScholarPicker } from './ScholarBanner';
 import { QuestBannerLayers } from './QuestBannerLayers';
 import { bannerLayerSet, QUEST_BANNER_LAYER_SETS, type BannerLayerSets, type QuestWallpaperKey } from './bannerLayerSets';
 import './quest-picker.css';
@@ -229,7 +230,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
           {goal && <p className="quest-goal"><span className="quest-goal-label">{t.questGoal}</span>{goal}</p>}
           {action}
           {narrowQuest && questProp}
-          {story && <><h3>{t.questTry}</h3><p>{chosen.slug === 'ck-l1' ? t.campLessonMission : t.questTryLines[chosen.slug] ?? story.purpose}</p></>}
+          {(story || (chosen.slug in t.questTryLines)) && <><h3>{t.questTry}</h3><p>{chosen.slug === 'ck-l1' ? t.campLessonMission : t.questTryLines[chosen.slug] ?? story?.purpose}</p></>}
           {(shortQuest || !propKey) && findCopy && <p className="quest-find-detail">{findCopy}</p>}
           <h3 className="quest-reward-title">{t.questRewardTitle}</h3>
           <p className="quest-reward"><Star size={16} fill="currentColor" aria-hidden="true"/>{t.questReward}</p>
@@ -258,8 +259,8 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
         })}
       </ol>
     </section>;
-  return <div className="quest" data-world={wallpaper} data-calm={calm || undefined}>
-    <header className="quest-head">
+  const official = expansionFor(course, '') === 'hkico';
+  const header = <header className="quest-head">
       <Link className="quest-back" to={classId ? `/learn?class=${encodeURIComponent(classId)}` : '/learn'} data-cue="select">
         <ChevronLeft size={18} aria-hidden="true"/><span>{t.questBack}</span></Link>
       <p className="quest-course-line">{title(course.title)}{className ? ` / ${className}` : ''}</p>
@@ -273,8 +274,15 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
           </select>
         </label>
       </div>}
-      {(!phone || world) && courseCards}
-    </header>
+      {(!phone || world || official) && courseCards}
+    </header>;
+  if (official) return <div className="quest" data-world="hkico" data-calm={calm || undefined}>
+    {header}
+    <ScholarPicker lessons={map.lessons} classId={classId} locale={lang} t={t} calm={calm || still} stacked={phone}/>
+  </div>;
+
+  return <div className="quest" data-world={wallpaper} data-calm={calm || undefined}>
+    {header}
     {phone && !world && questCard}
     {phone && !world && courseCards}
 

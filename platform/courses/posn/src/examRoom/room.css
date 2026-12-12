@@ -1,9 +1,12 @@
 /* CP-HK-REDESIGN-V2: fixed light paper with ink furniture in both shell themes. */
-.hk-room, .hk-overlay, .kit-zoom-backdrop:has(.hk-enlarged) {
+.hk-room, .hk-overlay, .kit-zoom-backdrop:has(.hk-enlarged),
+.app-content > .lesson-page:has(> .hk-room) > .lesson-celebration[data-kind=finished] {
   --hk-ink: rgb(24 39 58);
   --hk-nav: rgb(13 41 55);
   --hk-desk: rgb(19 52 67);
   --hk-panel: rgb(16 54 70);
+  --hk-water: rgb(8 39 54 / 91%);
+  --hk-shadow: rgb(6 23 37 / 32%);
   --hk-paper: rgb(255 254 250);
   --hk-white: rgb(255 255 255);
   --hk-warm: rgb(247 243 233);
@@ -12,9 +15,7 @@
   --hk-rule: rgb(217 213 201);
   --hk-edge: rgb(183 173 152);
   --hk-brass: rgb(216 165 93);
-  --hk-gold: rgb(244 201 125);
   --hk-teal: rgb(18 98 96);
-  --hk-mint: rgb(145 231 215);
   --hk-sea: rgb(229 242 236);
   --hk-tint: rgb(241 235 254);
   --hk-action: var(--lantern-amethyst);
@@ -33,6 +34,12 @@
   --color-primary: var(--hk-action);
   --color-focus: var(--hk-ink);
   --color-focus-offset: var(--hk-gold);
+}
+
+.hk-room, .hk-overlay, .kit-zoom-backdrop:has(.hk-enlarged), .hk-trial-arrival,
+.app-content > .lesson-page:has(> .hk-room) > .lesson-celebration[data-kind=finished] {
+  --hk-gold: rgb(244 201 125);
+  --hk-mint: rgb(145 231 215);
 }
 
 /* Keep the original lesson bar and save retry available outside the question view. */
@@ -88,6 +95,84 @@
 }
 :is(.hk-room,.hk-overlay) svg.lucide { flex: none; width: 21px; height: 21px; stroke-width: 2.25; }
 .hk-room { min-height: 100dvh; background: var(--hk-desk); }
+/* The existing return-visit actions belong to LessonPage. Share one automatic
+   row with the room so long lesson titles can grow without covering the paper. */
+.app-content > .lesson-page:has(> .hk-room) > .lesson-celebration[data-kind=finished] {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  margin: 0;
+  gap: 8px;
+  padding: 6px 30px;
+  border: 0;
+  border-radius: 0;
+  background: var(--hk-nav);
+  color: var(--hk-gold);
+  font-weight: 700;
+}
+.app-content > .lesson-page:has(> .hk-room) > .lesson-celebration[data-kind=finished] svg { color: inherit; }
+.app-content > .lesson-page:has(> .hk-room) > .lesson-celebration[data-kind=finished] .lesson-celebration-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-inline-start: auto;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+}
+.app-content > .lesson-page:has(> .hk-room) > .lesson-celebration[data-kind=finished] .lesson-celebration-actions a {
+  box-sizing: border-box;
+  order: 0;
+  font-size: inherit;
+  min-height: 48px;
+  min-width: 48px;
+  max-width: 100%;
+  justify-content: center;
+  text-align: center;
+  padding: 4px 10px;
+  line-height: 1.5;
+  border: 1px solid var(--hk-dim);
+  color: var(--hk-paper);
+  background: var(--hk-desk);
+}
+.app-content > .lesson-page:has(> .hk-room) > .lesson-celebration[data-kind=finished] a.lesson-next {
+  background: var(--hk-gold);
+  color: var(--hk-nav);
+  border-color: transparent;
+}
+.app-content > .lesson-page:has(> .hk-room) > .lesson-celebration[data-kind=finished] a:hover { text-decoration: underline; }
+.app-content > .lesson-page:has(> .hk-room) > .lesson-celebration[data-kind=finished] a:focus-visible,
+.hk-head :focus-visible, .hk-practice .hk-open:focus-visible {
+  outline: 3px solid var(--hk-white);
+  outline-offset: 2px;
+}
+@supports (grid-template-rows: subgrid) {
+  .app-frame.workspace .app-content > .lesson-page:has(> .hk-room):has(> .lesson-celebration[data-kind=finished]) {
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: auto auto 1fr;
+    gap: 0;
+  }
+  .app-content > .lesson-page:has(> .hk-room) > .lesson-celebration[data-kind=finished] {
+    grid-area: 2 / 1;
+    z-index: 1;
+    border-bottom: 1px solid var(--hk-brass);
+  }
+  .lesson-page > .lesson-celebration[data-kind=finished] ~ .hk-room {
+    grid-area: 1 / 1 / 4;
+    display: grid;
+    grid-template-columns: minmax(0,1fr);
+    grid-template-rows: subgrid;
+  }
+  .lesson-page > .lesson-celebration[data-kind=finished] ~ .hk-room > .hk-head {
+    grid-row: 1;
+    border-color: var(--hk-panel);
+  }
+  .lesson-page > .lesson-celebration[data-kind=finished] ~ .hk-room > .hk-desk {
+    grid-row: 3;
+    min-height: 0;
+  }
+}
 .hk-head {
   display: flex;
   align-items: center;
@@ -109,7 +194,7 @@
   position: relative;
   isolation: isolate;
   min-height: calc(100dvh - 76px);
-  padding: 27px 32px max(28px,env(safe-area-inset-bottom));
+  padding: 45px 32px max(28px,env(safe-area-inset-bottom));
 }
 .hk-stack { max-width: 956px; margin: auto; display: grid; grid-template-columns: minmax(0,1fr); gap: 21px; }
 .hk-sheet {
@@ -117,7 +202,7 @@
   border-top: 4px solid var(--hk-brass);
   border-radius: 18px;
   padding: 0 38px 22px;
-  box-shadow: 0 5px 0 var(--hk-edge),var(--e3);
+  box-shadow: 0 4px 0 var(--hk-edge), 0 12px 32px var(--hk-shadow);
 }
 .hk-folio {
   display: flex;
@@ -219,15 +304,19 @@
   .hk-figure img { width: 100%; }
 }
 @media (max-width: 899px) {
+  .app-content > .lesson-page:has(> .hk-room) > .lesson-celebration[data-kind=finished] {
+    padding-inline: 10px;
+    font-size: var(--type-hud);
+  }
   .hk-head { min-height: 58px; gap: 10px; padding: 4px 8px; }
   .hk-head b { font-size: var(--type-section); }
   .hk-head a { border-color: transparent; padding-inline: 4px; gap: 4px; background: none; }
   .hk-head .hk-road, .hk-head button span { display: none; }
   .hk-head > button { padding: 0; }
   .hk-head .hk-lang select { width: 75px; padding-inline: 4px; }
-  .hk-desk { --hk-strip-space: 65px; padding: var(--hk-strip-space) 10px max(9px,env(safe-area-inset-bottom)); min-height: calc(100dvh - 58px); }
+  .hk-desk { --hk-strip-space: 31vw; padding: var(--hk-strip-space) 10px max(9px,env(safe-area-inset-bottom)); min-height: calc(100dvh - 58px); }
   .hk-stack { gap: 8px; max-width: 630px; }
-  .hk-sheet { padding: 0 16px 14px; border-radius: 16px; box-shadow: var(--e1); }
+  .hk-sheet { padding: 0 16px 14px; border-radius: 16px; }
   .hk-folio { gap: 8px 12px; min-height: 50px; font-size: var(--type-hud); }
   .hk-folio strong::before { margin-right: 12px; }
   .hk-sheet h1 { min-height: 68px; font-size: var(--type-h3); gap: 10px; padding-block: 8px; }
@@ -243,11 +332,28 @@
   .hk-actions [role=status] { grid-area: 1 / 1 / 2 / -1; min-height: 29px; font-size: var(--type-small); display: flex; flex-wrap: wrap; gap: 8px; justify-content: space-between; align-items: center; }
   .hk-sheet .hk-actions button { padding-inline: 5px; gap: 4px; font-size: var(--type-hud); min-height: 50px; }
 }
+@media (max-width: 700px) {
+  .app-content > .lesson-page:has(> .hk-room) > .lesson-celebration[data-kind=finished]:has(.lesson-celebration-actions:empty) {
+    min-height: 117px;
+  }
+  .app-content > .lesson-page:has(> .hk-room) > .lesson-celebration[data-kind=finished]:has(a.lesson-next):not(:has(.lesson-celebration-note)) {
+    display: grid;
+    grid-template-columns: auto max-content minmax(0,1fr) minmax(0,44%);
+    align-items: center;
+  }
+  .app-content > .lesson-page:has(> .hk-room) > .lesson-celebration[data-kind=finished]:has(a.lesson-next):not(:has(.lesson-celebration-note)) .lesson-celebration-actions {
+    display: contents;
+  }
+  .app-content > .lesson-page:has(> .hk-room) > .lesson-celebration[data-kind=finished] .lesson-celebration-actions a { padding-inline: 5px; }
+  .app-content > .lesson-page:has(> .hk-room) > .lesson-celebration[data-kind=finished] a.lesson-next { grid-column: 3 / -1; }
+  .app-content > .lesson-page:has(> .hk-room) > .lesson-celebration[data-kind=finished] a.lesson-next + a { grid-column: 1 / 4; }
+  .app-content > .lesson-page:has(> .hk-room) > .lesson-celebration[data-kind=finished] a.lesson-next + a:last-child { grid-column: 1 / -1; }
+}
 @media (max-width: 359px) {
   .hk-head { gap: 8px; }
   .hk-head b { font-size: var(--type-h3); }
   .hk-head .hk-lang select { width: 70px; }
-  .hk-desk { --hk-strip-space: 40px; padding: var(--hk-strip-space) 8px max(12px,env(safe-area-inset-bottom)); }
+  .hk-desk { padding: var(--hk-strip-space) 8px max(12px,env(safe-area-inset-bottom)); }
   .hk-sheet { padding-inline: 10px; }
   .hk-folio { gap: 8px; font-size: var(--type-small); }
   .hk-folio strong::before { display: none; }

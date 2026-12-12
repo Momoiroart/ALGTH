@@ -9,21 +9,21 @@ type Fit = (model: GLTF, size: number) => { holder: THREE.Group };
 
 // A ridge behind the path, evergreens outside its edges. Clone the two
 // scenery assets locally so the camera never needs a black sky or a poster.
-export function snowPass(scene: THREE.Scene, cols: number, rows: number, ridge: GLTF, tree: GLTF, fit: Fit) {
+export function snowPass(scene: THREE.Scene, cols: number, rows: number, ridge: GLTF, tree: GLTF, fit: Fit, floorY: number) {
   const range = fit(ridge, 4.3).holder;
   const pine = fit(tree, 1.75).holder;
   for (const side of [-1, 1]) {
     const peak = range.clone();
     peak.name = 'frost-ridge';
     peak.scale.set(cols / 7, .73, .83);
-    peak.position.set(side * cols * .28, -1.03, -rows / 2 - 1.48);
+    peak.position.set(side * cols * .28, floorY, -rows / 2 - 1.85);
     peak.rotation.y = side * .32;
     scene.add(peak);
     for (const n of [0, 1]) {
       const fir = pine.clone();
       fir.name = 'snow-pine';
       fir.scale.setScalar(n ? .65 : 1);
-      fir.position.set(side * (cols / 2 + .32 + n * .4), -.55, -rows * .44 + n * 1.1);
+      fir.position.set(side * (cols / 2 + .32 + n * .4), floorY, -rows * .44 + n * 1.1);
       scene.add(fir);
     }
   }

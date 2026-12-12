@@ -94,3 +94,71 @@
   }
 }
 @keyframes atlas-bearing { from { opacity: .78; } to { opacity: 1; } }
+
+/* Reuse the exam header badge inside the fixed HKICO key. Keep the three
+   camera rectangles, Back control, pin anchors and detail card unchanged. */
+.expanded-atlas .exp-key[data-ranked] {
+  --crest: 32px;
+  --lamp: 6px;
+  --rank-gap: 5px;
+  --rank-size: var(--type-small);
+  --title-size: var(--type-small);
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0 6px;
+  padding-inline: 94px 8px;
+  white-space: nowrap;
+}
+.expanded-atlas .exp-key[data-ranked] h1 {
+  font-size: var(--title-size); line-height: 1.5; border: 0;
+}
+.exp-key[data-ranked] p { line-height: 1.5; }
+.exp-key .hk-rank[data-placement=header] {
+  --rank-ring: var(--map-sand);
+  --rank-edge: var(--rank-gold);
+  grid-column: 1 / -1;
+  grid-template-columns: var(--crest) minmax(0, 1fr) auto;
+  grid-template-areas: "crest tier tier" "crest lights count";
+  gap: 0 var(--rank-gap);
+  padding: 0;
+  color: var(--surface);
+  background: transparent;
+  font-size: var(--type-small);
+  line-height: 1.5;
+}
+.exp-key .hk-rank strong { font-size: var(--rank-size); }
+.exp-key .hk-count { color: var(--map-lamp); }
+.exp-key .hk-lamps { min-height: 0; gap: 3px; }
+.exp-key .hk-lamps i { width: var(--lamp); height: calc(var(--lamp) + 2px); border-width: 1px; }
+.exp-key .hk-lamps i::before { width: 4px; top: -4px; }
+.exp-key .hk-lamps i::after { bottom: -4px; height: 2px; }
+.exp-key .hk-lamps i[data-lit]::after { height: calc(var(--lamp) - 2px); background: var(--ink); }
+.expanded-atlas[data-camera=phone] .exp-key[data-ranked] {
+  --crest: 38px; --lamp: 9px; --rank-gap: 8px;
+  --title-size: var(--type-h3); --rank-size: var(--type-body);
+  padding-inline: 115px 10px;
+  row-gap: 2px;
+}
+.expanded-atlas[data-camera=wide] .exp-key[data-ranked] {
+  --crest: 40px; --lamp: 10px; --rank-gap: 10px;
+  --title-size: 26px; --rank-size: var(--type-body);
+  padding: 57px 20px 5px 24px;
+  row-gap: 6px;
+}
+.expanded-atlas[data-camera=wide] .exp-key .hk-rank {
+  grid-template-columns: var(--crest) minmax(0, 1fr) auto auto;
+  grid-template-areas: "crest tier lights count";
+  border-top: 1px solid var(--map-sand);
+  border-radius: 0;
+  padding-top: 6px;
+}
+/* The wide key scales with the shorter axis down to 339 × 117.6. */
+@container (width < 1440px) or (height < 828px) {
+  .expanded-atlas[data-camera=wide] .exp-key[data-ranked] {
+    --crest: 28px; --lamp: 6px; --rank-gap: 6px;
+    --title-size: 20px; --rank-size: var(--type-small);
+    padding: 57px 14px 0;
+    row-gap: 0;
+  }
+  .expanded-atlas[data-camera=wide] .exp-key .hk-rank { padding-top: 0; }
+}

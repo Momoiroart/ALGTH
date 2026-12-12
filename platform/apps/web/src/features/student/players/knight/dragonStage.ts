@@ -16,22 +16,20 @@ export const DRAGON_THEME: StageTheme = {
   },
   look: {
     clear: 0xbc6160, fog: { color: 0xffb577, near: 10, far: 25 }, exposure: 1.14,
-    sun: { color: 0xffe6c2, intensity: 2.5, position: [-4, 7, 4] },
-    rim: { color: 0xffae5b, intensity: 1.5, position: [4, 4, -5] },
-    sky: { top: 0xe1dbff, ground: 0xb8686a, intensity: 1.35 },
+    sun: { color: 0xffe6c2, intensity: 2.26, position: [-4, 7, 4] },
+    rim: { color: 0xffae5b, intensity: 1.22, position: [4, 4, -5] },
+    sky: { top: 0xffe0d1, ground: 0x955f78, intensity: 1.42 },
     tileTops: [0xe2b099, 0xf4c894, 0xffd4a8], edge: 0x6d4561,
     reveal: 0xffde79, mist: 0xffc989, rock: 0x4d466b,
-    kitAtFlag: [-.29, .2], walk: { tileSeconds: .28, stride: .393 },
+    kitAtFlag: [-.29, .24], walk: { tileSeconds: .28, stride: .393 },
     frame: {
       wide: { side: 1.6, rowScale: .88, rowPad: 3.25, floor: 4.9, lookZ: -.5 },
       narrow: { side: 1, rowScale: .84, rowPad: 3.15, floor: 4.35, lookZ: -.5 },
     },
   },
   grassTop: 0xffe499,
-  props: [
-    { group: 'props', name: 'ck-castle-wall', place: ({ rows }) => ({ x: 0, y: -.91, z: -rows / 2 - .62, size: 1.85 }) },
-    { group: 'props', name: 'ck-boulders-b', format: 'gltf', place: ({ rows, cols }) => ({ x: -cols / 2, y: -.92, z: rows / 2 + .58, size: 1.24 }) },
-  ],
+  // Keep the dragon on the tower behind the flag. No detached wall section or loose foreground rock.
+  props: [],
 };
 
 // Only the finale uses X for a hearth. Other X boards keep the team's
