@@ -5,6 +5,8 @@ import { RestrictedTestPlayer } from './RestrictedTestPlayer';
 import type { PlayerModule, PlayerProps } from '../players';
 import { useAuth } from '../../auth/AuthProvider';
 import { Avatar } from '../Avatar';
+import { isOfficial } from '../scholarsRoad/cultivation/rank';
+import { RankCompanion } from '../scholarsRoad/cultivation/RankCompanion';
 
 function TracePlayer({ slug, ...props }: PlayerProps) {
   const auth = useAuth();
@@ -12,7 +14,16 @@ function TracePlayer({ slug, ...props }: PlayerProps) {
   // Full tests use only draft persistence. No grading/reveal/run/completion callbacks
   // cross this boundary while their server-side assessment is unverified.
   const test = findRestrictedTest(slug);
-  if (test) return <RestrictedTestPlayer slug={slug} {...props}/>;
+  if (test) {
+    const paper = <RestrictedTestPlayer slug={slug} {...props}/>;
+    const learner = auth.session?.user.id;
+    const id = props.restrictedContext?.lessonId;
+    if (!learner || !id || !isOfficial(id, slug)) return paper;
+    return <>
+      <RankCompanion key={learner + ':' + id} learner={learner} lessonId={id} locale={props.locale}/>
+      {paper}
+    </>;
+  }
   const steps = pyStepLessons.find(item => item.id === slug);
   if (steps) return <PyStepsPlayer lesson={steps} {...props}/>;
   const lesson = traceLessons.find(item => item.id === slug)!;

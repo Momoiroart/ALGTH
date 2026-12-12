@@ -2,8 +2,9 @@
 // with a 1600x600 safe area, plus a same-camera Lite still. Pointer/scroll parallax moves each layer by its own
 // factor (4/8/12/18 px) from a unit offset clamped to +/-1, so no layer can ever travel past 18 px; a 22 px overscan
 // bleeds past the banner and its overflow crops it, so no edge appears. Lite (calm) and prefers-reduced-motion show
-// only the still. Not mounted anywhere yet: Quest Picker wiring awaits the Director accepting Art's banners.
-import { useEffect, useRef, type ReactNode } from 'react';
+// only the still. A registered motion set uses the separate 2D camera and never mounts a live 3D host.
+import { useEffect, useRef, useState, useSyncExternalStore, type PointerEvent as ReactPointerEvent, type ReactNode } from 'react';
+import { usePhone } from '../harbor/usePhone';
 import './quest-banner-layers.css';
 
 export const BANNER_LAYER_ORDER = ['bg', 'mid', 'char', 'fg'] as const;
@@ -14,7 +15,16 @@ export type BannerLayerKey = (typeof BANNER_LAYER_ORDER)[number];
 /** `under` (Director 2c2e4698, opt-in): world light tied to the ground (trail glow, cave mouth) drawn above `mid` and BELOW
  *  the cast, so it can never wash over Kit or the guest; `overlays` stay above the cast for intentional front accents. */
 export type BannerBeatArt = { overlays?: readonly string[]; under?: readonly string[]; still?: string };
-export type BannerLayersArt = Record<BannerLayerKey, string> & { still: string; beats?: readonly BannerBeatArt[] };
+export type BannerLayersArt = Record<BannerLayerKey, string> & {
+  still: string;
+  peek?: string;
+  beats?: readonly BannerBeatArt[];
+  motion?: {
+    idle: { ambient: string };
+    hover: { char: string; fx?: string };
+    click: { char: string; fx: string };
+  };
+};
 
 /** The overlays on screen at `beat`: every overlay of beats 1..beat (beat 0 is the base scene), so the scene builds up. */
 export function beatOverlays(art: BannerLayersArt, beat: number, place: 'overlays' | 'under' = 'overlays'): string[] {
@@ -28,19 +38,115 @@ export function beatStill(art: BannerLayersArt, beat: number): string {
 
 const clamp = (value: number) => Math.max(-1, Math.min(1, value));
 
-export function QuestBannerLayers({ art, alt, locale, calm = false, beat = 0, live }: {
+type LayerProps = {
   art: BannerLayersArt;
-  /** TH/EN description of the scene for the character layer and the still (other layers are decorative). */
   alt: { th: string; en: string };
   locale: string;
-  /** Lite: no layers, no motion - only the same-camera still. */
   calm?: boolean;
-  /** Talk beat 0/1/2: adds that beat's overlays (layers) or shows its still (Lite / reduced motion). */
   beat?: number;
-  /** Optional live 3D layer (the module scene host) drawn between `mid` and `fg`, in place of the painted `char`. At most
-   *  one canvas: the caller passes it only in Full with WebGL; the painted char returns when it is absent. */
   live?: ReactNode;
+  trigger?: { label: string; onTalk: () => void };
+};
+
+export function QuestBannerLayers(props: LayerProps) {
+  const { art, locale, alt, calm, trigger } = props;
+  if (!art.motion) return <LegacyLayers {...props}/>;
+  return <MotionBanner art={art} motion={art.motion} alt={alt[locale === 'th' ? 'th' : 'en']} calm={calm} trigger={trigger}/>;
+}
+
+export const STORY_BURST_MS = 1200;
+const isLite = () => document.documentElement.hasAttribute('data-lite');
+function watchLite(update: () => void) {
+  const observer = new MutationObserver(update);
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['data-lite'] });
+  return () => observer.disconnect();
+}
+
+function MotionBanner({ art, motion, alt, calm, trigger }: {
+  art: BannerLayersArt; motion: NonNullable<BannerLayersArt['motion']>; alt: string;
+  calm?: boolean; trigger?: LayerProps['trigger'];
 }) {
+  const lite = useSyncExternalStore(watchLite, isLite, () => true);
+  const reduced = usePhone('(prefers-reduced-motion: reduce)');
+  const phone = usePhone();
+  const frozen = calm || lite || reduced;
+  const scene = useRef<HTMLDivElement>(null);
+  const timer = useRef<number | undefined>(undefined);
+  const [hover, setHover] = useState(false);
+  const [focus, setFocus] = useState(false);
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => {
+    if (frozen) {
+      setHover(false);
+      setFocus(false);
+      setPlaying(false);
+    }
+    return () => {
+      window.clearTimeout(timer.current);
+      timer.current = undefined;
+    };
+  }, [frozen]);
+
+  const state = frozen ? 'still' : playing ? 'click' : hover || focus ? 'hover' : 'idle';
+  const activate = () => {
+    if (timer.current !== undefined) return;
+    trigger?.onTalk();
+    if (frozen || isLite()) return;
+    setPlaying(true);
+    timer.current = window.setTimeout(() => {
+      timer.current = undefined;
+      setPlaying(false);
+    }, STORY_BURST_MS);
+  };
+  const move = (event: ReactPointerEvent<HTMLButtonElement>) => {
+    if (frozen || event.pointerType === 'touch') return;
+    const rect = event.currentTarget.getBoundingClientRect();
+    if (!rect.width || !rect.height) return;
+    scene.current?.style.setProperty('--dx', String(clamp((event.clientX - rect.left) * 2 / rect.width - 1)));
+    scene.current?.style.setProperty('--dy', String(clamp((event.clientY - rect.top) * 2 / rect.height - 1)));
+  };
+  const leave = () => {
+    setHover(false);
+    scene.current?.style.removeProperty('--dx');
+    scene.current?.style.removeProperty('--dy');
+  };
+  const layer = (name: string, src: string, depth: string) =>
+    <div className="quest-plane" data-depth={depth} data-layer={name}>
+      <img src={src} alt={name === 'char' ? alt : ''} width={1800} height={700} draggable={false}/>
+    </div>;
+  const pose = state === 'click' ? motion.click.char : state === 'hover' ? motion.hover.char : art.char;
+  return <>
+    <div key={frozen ? 'still' : 'planes'} className="quest-motion" data-phase={state} ref={scene}
+      style={frozen ? undefined : { backgroundImage: `url(${JSON.stringify(art.bg)})` }}>
+      {frozen ? <img className="quest-motion-still" src={phone && art.peek ? art.peek : art.still} alt={alt} draggable={false}/> : <>
+        {layer('bg', art.bg, 'bg')}
+        <div className="quest-plane" data-depth="mid">
+          <div className="quest-ground">
+            <img data-layer="mid" src={art.mid} alt="" draggable={false}/>
+            <img data-layer="ambient" src={motion.idle.ambient} alt="" draggable={false}/>
+            {playing && <img data-layer="click-fx" src={motion.click.fx} alt="" draggable={false}/>}
+          </div>
+        </div>
+        {layer('char', pose, 'char')}
+        {state === 'hover' && motion.hover.fx && layer('hover-fx', motion.hover.fx, 'char')}
+        {layer('fg', art.fg, 'fg')}
+      </>}
+    </div>
+    {trigger && <button type="button" className="quest-banner-hit quest-motion-hit" data-cue="select"
+      aria-label={trigger.label}
+      onPointerEnter={e => { if (!frozen && e.pointerType !== 'touch') setHover(true); }}
+      onPointerMove={move} onPointerLeave={leave} onPointerCancel={leave}
+      onFocus={e => setFocus(!frozen && e.currentTarget.matches(':focus-visible'))}
+      onBlur={() => setFocus(false)}
+      onKeyDown={e => {
+        // Let the native button synthesize the click for Enter and Space, but ignore held-key repeats.
+        if (e.repeat && (e.key === 'Enter' || e.key === ' ')) e.preventDefault();
+      }}
+      onClick={activate}/>}
+  </>;
+}
+
+function LegacyLayers({ art, alt, locale, calm = false, beat = 0, live }: LayerProps) {
   const lang = locale === 'th' ? 'th' : 'en';
   const root = useRef<HTMLDivElement>(null);
 

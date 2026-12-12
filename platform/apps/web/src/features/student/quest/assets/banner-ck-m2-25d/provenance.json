@@ -1,0 +1,18 @@
+{
+  "source": "quest-25d-scale-3mod",
+  "archive": "CK-M2-25D-assets.zip",
+  "sha256": "44384f4610850f879ea734e787062590d7c9d37704fc33eb1a7be75a08200631",
+  "files": {
+    "ck-m2-bg.webp": "2c6a7210e896d194f50c69c9879f07a4efd1ee6b191a9375b39d3680e6e709bc",
+    "ck-m2-char.webp": "82d2f83b912652b46e0b297449dd9471ac5dfa0b26aade471c4b881b25e20912",
+    "ck-m2-click-char.webp": "b10c4b6f625792b81453a6768eb6f74c3d3cbd34f802b05a94e288a823ed2bd4",
+    "ck-m2-click-fx.webp": "4577eaf2949bf07fe02278ec2b5ccc2dc00718a736244f85b6f8714060594b19",
+    "ck-m2-fg.webp": "24217ffcbe0bcfec240954fababfee9e6a489231840a72ca7bc6db33bff1cddd",
+    "ck-m2-hover-char.webp": "9ab7003bd431927247b1f81ee2b4f0c15a4e94de8168a3a7ac9741f4561660a0",
+    "ck-m2-hover-fx.webp": "dd2410ba8d8aa47f9e3b8483d67c10160328bf2427ee9df0ef0a9cff9cd4e4e5",
+    "ck-m2-idle-ambient.webp": "6ccf0cddeea9302df0edc4720ece11368af355a7b558a9d3c17b424508a229b1",
+    "ck-m2-mid.webp": "192924d0007d286cd7ccd4e2cf8f9162d07935998cc4cd778eedaf9214606e87",
+    "ck-m2-peek.webp": "31f8f80e4b7210243d0484fb0e682abfced7b236f1319128b15b8906eca2966e",
+    "ck-m2-still.webp": "3507c233246889d8f94e736ba0a465b91e8ff4407382b2ce38d9a93bc6ce3d8f"
+  }
+}

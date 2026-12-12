@@ -1,24 +1,27 @@
 import { describe, expect, it } from 'vitest';
-import { CUTSCENE_BEATS, CUTSCENE_TOTAL_MS, cutsceneBeatAt, cutsceneProgress, gatePlacements, stageGates } from './roadStage';
-import { ROAD_GATES } from './roadModel';
+import { CUTSCENE_BEATS, CUTSCENE_TOTAL_MS, cutsceneBeatAt, cutsceneProgress, islandPair, stageGates } from './roadStage';
+import { GATE_ORDER, ROAD_GATES } from './roadModel';
+import { pairAt, pairPoster } from './roadArt';
 
-describe('gatePlacements (pure layout, no WebGL)', () => {
-  it('runs the road away from the camera, alternating sides, never overlapping', () => {
-    const spots = gatePlacements(5);
-    expect(spots.map(spot => spot.z)).toEqual([4.4, 2.2, 0, -2.2, -4.4]);
-    expect(spots.map(spot => Math.sign(spot.x))).toEqual([-1, 1, -1, 1, -1]);
-    expect(new Set(spots.map(spot => spot.z)).size).toBe(5);
+describe('two islands (pure layout, no WebGL)', () => {
+  it('keeps two nonintersecting pads and a level 1.6u span between landings', () => {
+    const [a, b] = islandPair();
+    expect(a.centre.x).toBeLessThan(b.centre.x);
+    expect(a.centre.z).toBeGreaterThan(b.centre.z);
+    expect(a.centre.distanceTo(b.centre)).toBeGreaterThan(2 * 1.24);
+    expect(a.landing.distanceTo(b.landing)).toBeCloseTo(1.6);
+    expect(a.landing.y).toBeCloseTo(b.landing.y);
   });
 
-  it('keeps later gates slightly smaller and turned toward the road', () => {
-    const spots = gatePlacements(5);
-    expect(spots[0]!.scale).toBeGreaterThan(spots[4]!.scale);
-    expect(spots[0]!.turn).toBeCloseTo(-spots[1]!.turn);
+  it('starts at D1–D2 and keeps both neighbours at the end', () => {
+    expect(pairAt(GATE_ORDER, 0)).toEqual(['d1-hall', 'd2-academy']);
+    expect(pairAt(GATE_ORDER, 2)).toEqual(['d3-port-gate', 'd4-cliff-hall']);
+    expect(pairAt(GATE_ORDER, 4)).toEqual(['d4-cliff-hall', 'd6-qilin']);
   });
 
-  it('is empty for no gates and ignores a negative count', () => {
-    expect(gatePlacements(0)).toEqual([]);
-    expect(gatePlacements(-3)).toEqual([]);
+  it('uses the approved pair poster until Art supplies the exact focused still', () => {
+    expect(pairPoster('d1-hall', { stills: {} })).toContain('islands.png');
+    expect(pairPoster('d6-qilin', { stills: { 'd6-qilin': 'fixture.webp' } })).toBe('fixture.webp');
   });
 });
 

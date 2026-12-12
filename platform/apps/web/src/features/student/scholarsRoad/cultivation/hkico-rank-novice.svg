@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+  <defs><linearGradient id="field-novice" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#416877"/><stop offset="1" stop-color="#1b3749"/></linearGradient></defs>
+  
+  <circle cx="32" cy="32" r="26" fill="#aa6134" stroke="#142D41" stroke-width="2"/>
+  <circle cx="32" cy="32" r="24" fill="url(#field-novice)" stroke="#efb275" stroke-width="3"/>
+  <path d="M14 18Q32 0 50 18" stroke="#FFFADE" stroke-width="1.5" opacity=".58"/>
+  <path d="M32 11v8m0 23v7" stroke="#FFE7A9" stroke-width="3"/>
+  <path d="M32 45l-5 7 5-1 5 1z" fill="#FFB549"/>
+  <path d="M25 17h14l2 5H23zm-2 22h18l-2 5H25Z" fill="#FFD885"/>
+  <path d="M25 20h14c6 2 8 6 8 10s-2 9-8 11H25c-6-2-8-6-8-11s2-8 8-10Z" fill="#F28B32" stroke="#FFE7A1" stroke-width="2"/>
+  <path d="M31 21h2c7 2 7 16 0 19h-2c-7-3-7-17 0-19Z" fill="#FFF4B9"/>
+  <path d="M26 20c-5 6-5 15 0 20m12-20c5 6 5 15 0 20M18 30h28" fill="none" stroke="#813820" stroke-width="2.3"/>
+</svg>

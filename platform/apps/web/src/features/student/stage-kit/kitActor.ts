@@ -5,7 +5,7 @@ import * as THREE from 'three';
 const clips = ['idle', 'walk', 'plant', 'torch', 'cheer'] as const;
 export type KitClip = typeof clips[number];
 
-export function buildKitActor(model: { holder: THREE.Group; object: THREE.Object3D; clips: THREE.AnimationClip[] }) {
+export function buildKitActor(model: { holder: THREE.Group; object: THREE.Object3D; clips: THREE.AnimationClip[] }, instant = false) {
   const mixer = new THREE.AnimationMixer(model.object);
   const rightHand = model.object.getObjectByName('RightHand') ?? model.object;
   // The baked-metal texture was lit against Blender's studio environment: give the armour a diffuse answer to stage light.
@@ -29,10 +29,13 @@ export function buildKitActor(model: { holder: THREE.Group; object: THREE.Object
   const play = (clip: KitClip, restart = false) => {
     if (clip === current && !restart) return;
     const next = actions.get(clip)!;
-    if (clip !== current) actions.get(current)!.fadeOut(.1);
+    // A still is drawn just once at time zero. A fade would leave the requested pose at zero weight.
+    if (instant) actions.get(current)!.stop();
+    else if (clip !== current) actions.get(current)!.fadeOut(.1);
     next.reset().setEffectiveWeight(1).setEffectiveTimeScale(clip === 'torch' ? 1.6 : 1);
     if (clip === 'walk') next.setDuration(.5);
-    next.fadeIn(.1).play();
+    if (!instant) next.fadeIn(.1);
+    next.play();
     current = clip;
   };
   const walkLength = actions.get('walk')!.getClip().duration;

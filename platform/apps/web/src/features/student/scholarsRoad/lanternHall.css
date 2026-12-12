@@ -1,0 +1,71 @@
+.lantern-hall {
+  container: hall / inline-size;
+  margin-inline: auto;
+  width: min(100%,1176px);
+  font: var(--type-body)/var(--leading-body) var(--font-body);
+  color: var(--color-ink);
+}
+.lantern-hall :is(p,h2,h3,ol) { padding: 0; margin: 0; line-height: 1.6; }
+.lantern-hall :is(button,a) {
+  box-sizing: border-box;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid transparent;
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 800;
+  min-height: 48px;
+  min-width: 48px;
+  border-radius: var(--radius-control);
+  padding: 6px 12px;
+  text-decoration: none;
+  cursor: pointer;
+}
+.lantern-hall :is(button,a):hover { border-color: currentColor; }
+.lantern-hall header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.lantern-hall header strong { font-size: var(--type-section); }
+.hall-layout { display: grid; gap: 12px; grid-template-columns: minmax(0,1fr); padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+.hall-picture { overflow: hidden; border-radius: var(--radius-control); }
+.hall-picture img { display: block; width: 100%; height: auto; aspect-ratio: 358 / 225; object-fit: cover; }
+.lantern-hall[data-opening] img { animation: hall-enter 3s var(--ease-out) both; }
+@keyframes hall-enter { to { transform: scale(1.16); } }
+@media (prefers-reduced-motion: reduce) { .lantern-hall[data-opening] img { animation: none; } }
+.lantern-hall[data-result] img { aspect-ratio: 358 / 124; }
+.hall-picture > div { display: none; }
+.hall-entry, .hall-result { display: grid; gap: 12px; align-content: start; min-width: 0; }
+.hall-entry { padding-top: 10px; }
+.hall-entry h2 { font-size: var(--type-h1); }
+.hall-entry strong { color: var(--color-saved); font-size: var(--type-section); }
+.hall-entry p { margin-block: 6px 16px; line-height: 1.8; }
+.lantern-hall .hall-start { background: var(--color-primary); color: var(--color-on-primary); min-height: 54px; }
+.hall-result { background: var(--color-surface); border-radius: var(--radius-control); padding: 12px; }
+.hall-result h2 { font-size: var(--type-h2); }
+.hall-scores { display: grid; grid-template-columns: 1fr 1fr; color: var(--color-muted); }
+.hall-scores strong { display: block; color: var(--color-ink); font-size: var(--type-h2); font-variant-numeric: tabular-nums; }
+.hall-scores [data-testid=test-score] strong { color: var(--color-saved); font-size: var(--type-h1); }
+.hall-missed { color: var(--color-danger); font-weight: 800; }
+.hall-result ol { display: grid; grid-template-columns: repeat(5,minmax(48px,1fr)); gap: 8px; list-style: none; }
+.hall-result li button { width: 100%; padding: 0; border-color: var(--color-input-border); }
+.hall-result li[data-mark=right] button { background: var(--trail-done-bg); color: var(--trail-done-ink); border-color: transparent; }
+.hall-result li[data-mark=wrong] button { background: var(--color-danger-soft); color: var(--color-danger); border-color: currentColor; }
+:root[data-theme=dark] .hall-result :is(.hall-missed,li[data-mark=wrong] button) { color: var(--color-tag); }
+:root[data-theme=dark] .hall-result li[data-mark=wrong] button { background: var(--color-danger); }
+@container hall (max-width: 303px) {
+  .hall-result { padding-inline: 4px; }
+  .hall-result ol { gap: 3px; grid-template-columns: repeat(auto-fit,minmax(48px,1fr)); }
+}
+@container hall (min-width: 800px) {
+  .lantern-hall header { justify-content: flex-start; gap: 24px; margin-bottom: 28px; }
+  .lantern-hall header strong, .hall-picture h3 { font-size: var(--type-h1); }
+  .hall-layout { grid-template-columns: minmax(0,601fr) minmax(0,510fr); gap: 3%; }
+  .lantern-hall .hall-picture img { aspect-ratio: 601 / 412; }
+  .hall-picture { align-self: start; }
+  .lantern-hall[data-result] .hall-picture { background: var(--color-surface); align-self: stretch; }
+  .hall-picture > div { display: block; padding: 32px; }
+  .hall-entry { align-self: center; gap: 18px; }
+  .hall-result { padding: 18px; gap: 18px; }
+  .hall-result li button { min-height: 60px; font-size: var(--type-h3); }
+}

@@ -1,11 +1,14 @@
-import { useEffect, useId, useState } from 'react';
+import { useCallback, useEffect, useId, useState } from 'react';
 import { ChevronLeft, Hourglass, LockKeyhole, RotateCw } from 'lucide-react';
 import { OrbitalLoader, Phrases } from '@algorithmics/ui';
 import { PyStepsPlayer, type PyStepsLesson, type TestMarking } from '@algorithmics/posn';
 import { useAuth } from '../../auth/AuthProvider';
+import { useLanguagePicker } from '../../shell/TopbarSlot';
 import { LearnerLink as Link } from '../LearnerLink';
 import { useStudentCopy } from '../copy';
 import type { PlayerProps } from '../players';
+import { SET4 } from '../scholarsRoad/roadModel';
+import { LanternEntry, LanternResult } from '../scholarsRoad/LanternHall';
 import { findRestrictedTest } from './restrictedTests';
 import { loadRestrictedLesson } from './restrictedLessonClient';
 import { loadTestMarking } from './restrictedTestMarking';
@@ -21,6 +24,7 @@ export const markingFits = (marking: TestMarking, lesson: PyStepsLesson, marked 
 
 export function RestrictedTestPlayer({ slug, locale, initialCode, onProgress, topSlot, restrictedContext, backTo, onReady }: PlayerProps) {
  const auth = useAuth(); const t = useStudentCopy(); const titleId = useId();
+ const languagePicker = useLanguagePicker();
  const test = findRestrictedTest(slug);
  const actor = auth.session?.user.id ?? '';
  const classId = restrictedContext?.classId ?? '';
@@ -59,7 +63,11 @@ export function RestrictedTestPlayer({ slug, locale, initialCode, onProgress, to
  }, [key, actor, allowed, classId, lessonId, slug, test, pending]);
  // D5: the page shows its save mark only while the test itself is on screen.
  const ready = !!state && state.key === key && !state.error && !!state.lesson && !!state.marking;
- useEffect(() => { onReady?.(ready); }, [onReady, ready]);
+ const [entered, setEntered] = useState<string>();
+ const enter = useCallback(() => setEntered(key), [key]);
+ const lantern = slug === SET4 && test?.marked === true;
+ const showEntry = lantern && ready && entered !== key && !state?.marking?.state.finished && !state?.marking?.state.answers.length;
+ useEffect(() => { onReady?.(ready && !showEntry); }, [onReady, ready, showEntry]);
  // Never render the prior identity/class's payload while an effect cleanup is pending.
  if (!state || state.key !== key) return <section className="restricted-card" data-state="loading" aria-busy="true"><OrbitalLoader label={t.restrictedLoading}/></section>;
  const back = backTo && <Link className={state.error === 'not-ready' ? 'lf-btn restricted-back' : 'lf-btn lf-btn-main restricted-back'} data-cue="select" to={backTo}><span className="lf-btn-icon" aria-hidden="true"><ChevronLeft size={20} strokeWidth={2.25}/></span><span className="lf-btn-label"><Phrases text={t.restrictedBack}/></span></Link>;
@@ -82,6 +90,14 @@ export function RestrictedTestPlayer({ slug, locale, initialCode, onProgress, to
   {back}
  </section>;
  // No completion, reveal, reward or execution callbacks cross this boundary; marking only locks and marks choices on the server.
- const player = <PyStepsPlayer key={key} lesson={state.lesson} locale={locale} initialCode={initialCode} onProgress={onProgress} topSlot={topSlot} marking={state.marking}/>;
+ if (showEntry) return <LanternEntry key={key} locale={locale} questions={state.marking.state.questions} onEnter={enter}/>;
+ const player = <PyStepsPlayer key={key} lesson={state.lesson} locale={locale} initialCode={initialCode} onProgress={onProgress} topSlot={topSlot} marking={state.marking}
+   examRoom={test && {
+     set: test.set, languagePicker, pausedNote: t.restrictedUnscored,
+     map: <Link to={`/learn/hkico-road${classId ? `?${new URLSearchParams({ class: classId })}` : ''}`}>
+       <ChevronLeft size={21} aria-hidden="true"/>{locale === 'th' ? 'แผนที่' : 'Map'}
+     </Link>,
+   }}
+   renderTestResult={lantern ? result => <LanternResult locale={locale} {...result}/> : undefined}/>;
  return test?.marked === false ? <><p className="restricted-unscored" role="note">{t.restrictedUnscored}</p>{player}</> : player;
 }

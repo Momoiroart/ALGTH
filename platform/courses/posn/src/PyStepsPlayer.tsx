@@ -19,6 +19,7 @@ import { OrderLines } from './components/OrderLines.tsx';
 import { actorBeat, actorKey, SceneBeat, sceneBeat, signLabel } from './components/SceneBeat.tsx';
 import { OutputConsole } from './components/OutputConsole.tsx';
 import { Prose, ProseContext } from './components/Prose.tsx';
+import type { ExamRoomConfig } from './examRoom/ExamRoom.tsx';
 import { LessonMap } from './components/LessonMap.tsx';
 import { Check as CheckMark, ChevronLeft, ChevronRight, CircleDashed, CircleSlash, ClipboardList, CodeXml, ImageOff, Lightbulb, Lock, Minus, Play, RotateCcw, Star, X } from 'lucide-react';
 import { TRAY_ANCHOR, VerdictTray } from './components/VerdictTray.tsx';
@@ -128,6 +129,7 @@ const BlockView = lazy(() => import('./blocks/BlockView.tsx').then(module => ({ 
 // A Scratch lesson's stage once its run is seen: where the sprite stopped and what its pen drew.
 // Scored tests (Owner 18 Nov): the lesson's own free workspace under the question's picture, to try the topic; it marks and saves nothing.
 const BlockSandbox = lazy(() => import('./blocks/engine.tsx').then(module => ({ default: module.BlockSandbox })));
+const ExamRoom = lazy(() => import('./examRoom/ExamRoom.tsx'));
 const SpriteStage = lazy(() => import('./blocks/SpriteStage.tsx').then(module => ({ default: module.SpriteStage })));
 const HkicoStage = lazy(() => import('./pysteps/HkicoStage.tsx').then(module => ({ default: module.HkicoStage })));
 /** A chunk that fails to load (offline) says so instead of blanking the lesson. */
@@ -215,6 +217,15 @@ export interface PyStepsPlayerProps {
   /** Scored full tests (OWNER APPROVAL 18 Nov 23:12): the server's marking. A choice is locked and marked once checked
    * (or on Next), and the last page marks the whole test and shows the score. Absent: the test stays unscored. */
   marking?: TestMarking;
+  /** Opt-in only at the authorized paper boundary. The existing player owns every answer and lock. */
+  examRoom?: ExamRoomConfig;
+  /** Finished-round presentation. No question, key, choice or marking API crosses the slot. */
+  renderTestResult?: (result: {
+    headingRef: React.Ref<HTMLHeadingElement>;
+    score: number | null; total: number; best: number | null;
+    marks: readonly ('right' | 'wrong' | 'blank' | 'unmarked')[];
+    review: (index: number) => void; restart: () => void; busy: boolean; problem: string;
+  }) => React.ReactNode;
 }
 
 /** HKICO R2.1: a block step's height (px): the window under the player's top on the page, less the page's room below it. */
@@ -1215,10 +1226,14 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
   const scoredLine = (text: string) => <span className="py-test-line">{locale === 'th' ? <Phrases text={text}/> : text}</span>;
   // One chip per question: the score page's marks, and (Owner 19 Nov ~12:45 "Test overview in Pong's panel") the overview
   // under Pong on a wide screen while the test is open. A chip only says what is already locked; nothing before its lock.
-  const markChips = (state: TestState, overview = false) => <ol className="py-test-marks" data-overview={overview || undefined} aria-label={overview ? t.test.overviewLabel : t.test.marksLabel}>{lesson.steps.map((each, i) => {
-    // An unmarked question (OWNER APPROVAL 06:41) says so, locked or not: it is never open, right, wrong or blank.
+  const lockedMark = (i: number) => {
     const lock = locked.get(i + 1);
-    const mark = unmarked.has(i + 1) || lock?.correct === null ? 'unmarked' : lock ? (lock.correct ? 'right' : 'wrong') : state.finished ? 'blank' : 'open';
+    if (unmarked.has(i + 1) || lock?.correct === null) return 'unmarked';
+    if (lock) return lock.correct ? 'right' : 'wrong';
+    return undefined;
+  };
+  const markChips = (state: TestState, overview = false) => <ol className="py-test-marks" data-overview={overview || undefined} aria-label={overview ? t.test.overviewLabel : t.test.marksLabel}>{lesson.steps.map((each, i) => {
+    const mark = lockedMark(i) ?? (state.finished ? 'blank' : 'open');
     const said = mark === 'right' ? t.test.right : mark === 'wrong' ? t.test.wrong : mark === 'blank' ? t.test.blank : mark === 'unmarked' ? t.test.unmarkedMark : t.test.notChecked;
     const here = overview && i === view;
     return <li key={each.id} data-mark={mark} data-here={here || undefined}><button type="button" className="trace-btn" aria-current={here ? 'step' : undefined} aria-label={fill(t.test.markSay, { n: i + 1, mark: said })} onClick={() => show(i, false)}>
@@ -1600,6 +1615,31 @@ export function PyStepsPlayer(props: PyStepsPlayerProps) {
     onSelect={pick => { const i = Number(pick); if (final) show(i, false); else pickBar(i); }}/> : null;
 
 
+
+  if (props.examRoom && scored && step?.ask.kind === 'choice' && testState) {
+    return <ProseContext.Provider value={prose}>
+      <Suspense fallback={<p role="status">{t.loadingTask}</p>}>
+        <ExamRoom config={props.examRoom} language={lesson.language} locale={locale}
+          headingRef={headingRef} step={step} options={step.ask.options} index={view}
+          total={lesson.steps.length} picked={picked} onPick={pickAnswer}
+          locked={lockedNow} frozen={frozen} unmarked={unmarked.has(view + 1)}
+          busy={busy} problem={problem} closed={closed} paused={practiceOnly}
+          finished={roundDone} onConfirm={lockStep} onNext={nextStep}
+          onShow={i => show(i, false)} marks={lesson.steps.map((each, i) => {
+            if (locked.has(i + 1)) return practiceOnly ? 'unmarked' : lockedMark(i);
+            return !roundDone && saved.answers[each.id]?.answer ? 'draft' : undefined;
+          })}/>
+      </Suspense>
+    </ProseContext.Provider>;
+  }
+
+  if (done && scored && testState?.finished && !closed && props.renderTestResult) {
+    return props.renderTestResult({
+      headingRef, score: testState.score, total: testState.total, best: testState.best,
+      marks: lesson.steps.map((_, i) => lockedMark(i) ?? 'blank'),
+      review: i => show(i, false), restart: () => void newRound(), busy, problem,
+    });
+  }
 
   return (
     <ProseContext.Provider value={prose}>

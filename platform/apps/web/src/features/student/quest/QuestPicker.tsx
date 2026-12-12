@@ -16,6 +16,7 @@ import { Fragment, useEffect, useId, useMemo, useRef, useState } from 'react';
 import { ArrowRight, Check, ChevronLeft, Lock, Map as MapIcon, Star } from 'lucide-react';
 import { useLocation, useNavigate } from 'react-router';
 import { atlasFor } from '../atlas/atlasWorlds';
+import { expansionFor } from '../atlas/expansion';
 import type { StudentCopy } from '../../../i18n/student.en';
 import { LearnerLink as Link } from '../LearnerLink';
 import { countLessons, lessonLink, mapLink, nextLesson, type CourseMap, type MapLesson, type MapModule } from '../courseMapModel';
@@ -35,7 +36,7 @@ import { CourseCards, courseCardArt } from './CourseCards';
 import { FeatureIntro, useFirstTime } from '../intro/FeatureIntro';
 import type { ModuleWallpaper, ModuleWallpaperKey } from './moduleWallpaper';
 import { QuestBannerLayers } from './QuestBannerLayers';
-import { bannerLayerSet, QUEST_BANNER_LAYER_SETS, type BannerLayerSets } from './bannerLayerSets';
+import { bannerLayerSet, QUEST_BANNER_LAYER_SETS, type BannerLayerSets, type QuestWallpaperKey } from './bannerLayerSets';
 import './quest-picker.css';
 
 const BEATS = ['place', 'problem', 'result'] as const;
@@ -55,8 +56,11 @@ function bannerIsland(slug: string) {
   if (/posn|fastx|python/.test(slug)) return islandPicture('garden');
   return islandPicture('meadow');
 }
-/** Coding Knight modules 1 and 2 (#11744: M1-M2 first) get the living module banner; every other module keeps its picture. */
-export function moduleWallpaperKey(moduleId: string, slugs: readonly string[]): ModuleWallpaperKey | undefined {
+// Resolve the product slot separately from the two legacy WebGL scenes.
+export function moduleWallpaperKey(moduleId: string, slugs: readonly string[]): QuestWallpaperKey | undefined {
+  if (moduleId === 'ck-m1' || moduleId === 'ck-m2') return moduleId;
+  if (moduleId === 'mars-m1' || (slugs.length && slugs.every(slug => /^mars-m1l[1-5]$/.test(slug)))) return 'mars-m1';
+  if (/^hkico(?:-|$)/.test(moduleId) || (slugs.length && slugs.every(slug => slug.startsWith('hkico-')))) return 'hkico';
   const world = knightWorld(moduleId, slugs);
   return world?.narrativeKey === 'knight' ? 'ck-m1' : world?.narrativeKey === 'knightFrost' ? 'ck-m2' : undefined;
 }
@@ -72,11 +76,11 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   calm: boolean;
   /** Reduced motion: the banner shows its still picture of the same scene (also Lite and no WebGL through `scene`). */
   still?: boolean;
-  /** Full with WebGL: the living module banner. */
-  scene?: boolean;
+  /** Lazy capability test for legacy 3D. Motion packs never call it. */
+  scene?: boolean | (() => boolean);
   kind?: string;
   /** Item 2 slot: the module's layered banner art (bg/mid/char/fg + still + TH/EN alt) keyed by module, defaulting to
-   *  the product map (empty until Art's banners are accepted). Tests inject synthetic fixtures here. */
+   *  the approved product map. Tests inject synthetic fixtures here. */
   bannerLayerSets?: BannerLayerSets;
   scopedCourses?: CourseMap['courses'];
   /** With more than one class, the class choice sits in the header beside the course (one row on phones). */
@@ -118,12 +122,12 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   const compactIntro = usePhone('(max-width: 720px)');
   const narrowQuest = usePhone('(max-width: 360px)');
   const shortQuest = usePhone('(max-width: 360px) and (max-height: 640px)');
-  const wallKey = current ? moduleWallpaperKey(current.id, slugs(current.id)) : undefined;
-  // Item 2: a module with an accepted layer set renders the layered banner; otherwise the current banner stays exactly.
-  const layerSet = bannerLayerSet(wallKey, bannerLayerSets);
-
-  // ---- The living module banner (Full, WebGL, motion on). Lite, reduced motion or a failed scene: its still picture. ----
-  const live = !!wallKey && scene && !still && !calm;
+  const slot = current ? moduleWallpaperKey(current.id, slugs(current.id)) : undefined;
+  const wallKey = slot === 'ck-m1' || slot === 'ck-m2' ? slot : undefined;
+  const layerSet = bannerLayerSet(slot, bannerLayerSets);
+  const wallpaper = layerSet ? slot : wallKey;
+  // A capability probe itself creates a WebGL context. Only ask for it on the legacy scene path.
+  const live = !!wallKey && !layerSet?.motion && !still && !calm && (typeof scene === 'function' ? scene() : scene);
   const host = useRef<HTMLDivElement>(null);
   const paper = useRef<ModuleWallpaper | null>(null);
   const beatNow = useRef(beat); beatNow.current = beat;
@@ -145,8 +149,8 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
 
   if (!current) return <p className="quest-empty">{t.noLessons}</p>;
   const world = wallKey && t.questWorlds[wallKey];
-  // Only the two mapped CK worlds use Atlas. Keep the old lesson journey for other units.
-  const mapView = withModule(current.id) + (atlasFor(course.slug, quests)
+  // Preserve the old lesson journey for unmapped units.
+  const mapView = withModule(current.id) + (atlasFor(course.slug, quests) || expansionFor(course, current.id)
     ? '&view=atlas' + (picked && chosen?.id === picked ? '&stop=' + encodeURIComponent(chosen.slug) : '')
     : '&view=3d');
   const story = (t.moduleStories as Record<string, { title: string; purpose: string; story: string }>)[moduleNarrativeKey(current.id, slugs(current.id))];
@@ -157,7 +161,16 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   // ends on the chosen quest's own goal line, and only the camp quest (ck-l1) keeps the lantern result.
   const questOwnResult = !wallKey && course.slug === 'coding-knight' && chosen && chosen.slug !== 'ck-l1'
     ? t.questGoalLines[chosen.slug] : undefined;
-  const line = beat === 0 ? world?.place ?? story?.purpose
+  const marsLines = lang === 'th'
+    ? ['โรเวอร์รอสัญญาณ', 'หันกล้องหาฐาน', 'ส่งสัญญาณได้แล้ว']
+    : ['The rover waits.', 'Scan for the base.', 'Signal received!'];
+  // In the two-row phone tray, keep the map link clear even on the longest frost beat.
+  const frostLines = lang === 'th'
+    ? ['คิตพบกุญแจ', 'ประตูปราสาทเปิดแล้ว']
+    : ['Kit finds a key.', 'The gate opens!'];
+  const line = wallpaper === 'mars-m1' ? marsLines[beat]
+    : compactIntro && wallKey === 'ck-m2' && layerSet?.motion && beat > 0 ? frostLines[beat - 1]
+    : beat === 0 ? world?.place ?? story?.purpose
     : wallKey === 'ck-m1' && layerSet ? (beat === 1 ? t.questWorlds['ck-m1'].trail : t.questWorlds['ck-m1'].cave)
     : beat === 1 ? (wallKey === 'ck-m2' ? t.questFrostTrail : story?.story)
     : (wallKey && t.questModuleResult[wallKey]) || questOwnResult || t.harborResult(course.slug);
@@ -172,7 +185,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
   const showScene = live && sceneState !== 'fallback';
   const introArt = (compactIntro ? mobileStill : wideStill) ?? wideStill ?? courseCardArt(course.slug) ?? island;
   const talk = () => { setBeat(value => Math.min(value + 1, 2)); setTriedTalk(true); };
-  // Item 3 (Owner verdict, QUEST-BANNERS-SPEC §4): the whole banner is the Talk control. The story line advances on
+  // Legacy banners keep the full Talk surface. The 2D engine owns a separate, narrower trigger. The legacy line advances on
   // every activation; the motion burst never stacks — a click during a burst only moves the words (SPEC: re-trigger
   // only after the current burst finishes). Full motion uses the Web Animations API; Lite/reduced keep the CSS
   // highlight ([data-bursting]) and the same story lines.
@@ -245,7 +258,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
         })}
       </ol>
     </section>;
-  return <div className="quest" data-world={wallKey} data-calm={calm || undefined}>
+  return <div className="quest" data-world={wallpaper} data-calm={calm || undefined}>
     <header className="quest-head">
       <Link className="quest-back" to={classId ? `/learn?class=${encodeURIComponent(classId)}` : '/learn'} data-cue="select">
         <ChevronLeft size={18} aria-hidden="true"/><span>{t.questBack}</span></Link>
@@ -280,7 +293,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
               <span className="quest-module-copy">
                 <small>{t.questModuleNumber(index + 1)}</small>
                 <strong className="quest-module-title">{moduleTitle(module)}</strong>
-                {key && <strong className="quest-module-short" aria-hidden="true">{t.questWorlds[key].name}</strong>}
+                {(key === 'ck-m1' || key === 'ck-m2') && <strong className="quest-module-short" aria-hidden="true">{t.questWorlds[key].name}</strong>}
               </span>
               <span className="quest-module-count">{allLocked ? <><Lock size={14} aria-hidden="true"/>{t.questLocked}</> : t.questLessonsDone(c.completed, c.total)}</span>
               {allLocked && <span id={`${module.id}-why`} className="quest-sr">{t.questLockedWhy}</span>}
@@ -292,15 +305,12 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
 
     {/* QA 09:59: wide, the banner and the quest card share one row so Start is in the first screen. */}
     <div className="quest-stage">
-    <section className="quest-banner" aria-labelledby={bannerId} data-beat={BEATS[beat]} data-wallpaper={wallKey}
+    <section className="quest-banner" aria-labelledby={bannerId} data-beat={BEATS[beat]} data-wallpaper={wallpaper} data-motion-pack={layerSet?.motion ? '' : undefined}
       data-layers={layerSet ? 'true' : undefined}
-      data-bursting={bursting || undefined}
-      data-scene={wallKey ? showScene ? sceneState : 'still' : undefined}>
-      {/* Item 2: the accepted layer set replaces the backdrop; Lite (calm) and reduced motion show only its still. */}
-      {/* Director d4bccf61: with a layer set the live scene still runs (Full + WebGL): its host takes the layers' char slot,
-          so Talk keeps moving Kit and the guest, and each beat adds its overlays. One canvas at most; Lite, reduced motion,
-          no WebGL or a failed scene show the painted char / the beat's still. */}
-      {layerSet && <QuestBannerLayers art={layerSet} alt={layerSet.alt} locale={lang} calm={calm} beat={beat}
+      data-bursting={(!layerSet?.motion && bursting) || undefined}
+      data-scene={layerSet?.motion ? 'layers' : wallKey ? showScene ? sceneState : 'still' : undefined}>
+      {layerSet && <QuestBannerLayers key={current.id} art={layerSet} alt={layerSet.alt} locale={lang} calm={calm || still} beat={beat}
+        trigger={{ label: t.harborTalk(guide.name[lang]), onTalk: talk }}
         live={showScene ? <div className="quest-banner-scene" ref={host}/> : undefined}/>}
       {!layerSet && wallKey && <div className="quest-banner-backdrop" aria-hidden="true">
         {mobileStill && <img className="quest-banner-still-bleed" src={mobileStill} alt="" draggable={false}/>}
@@ -312,7 +322,7 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
         {showScene && <div className="quest-banner-scene" ref={host}/>}
       </div>}
       <div className="quest-banner-copy">
-        <h2 id={bannerId}>{world?.heading ?? moduleTitle(current)}</h2>
+        <h2 id={bannerId}>{wallpaper === 'mars-m1' ? (lang === 'th' ? 'ภารกิจดาวอังคาร' : 'Mars mission') : world?.heading ?? moduleTitle(current)}</h2>
         {/* The still and the scene are decorative; say who is in the picture (Kit and the module's guest) in words. */}
         {wallKey && <p className="quest-sr">{t.questBannerCast[wallKey]}</p>}
         <p className="quest-banner-line" aria-live="polite">{line}</p>
@@ -322,9 +332,9 @@ export function QuestPicker({ map, course, modules, lessons, classId, locale, t,
         </p>
         <Link className="quest-map" to={mapView} data-cue="select"><MapIcon size={18} aria-hidden="true"/>{compactIntro ? t.questMapShort : t.questMap}</Link>
       </div>
-      {!wallKey && <img className="quest-banner-art" src={island} alt="" width={512} height={512} draggable={false}/>}
-      <button type="button" ref={hit} className="quest-banner-hit" aria-label={t.harborTalk(guide.name[lang])}
-        data-cue="select" onClick={pokeKit}/>
+      {!wallpaper && <img className="quest-banner-art" src={island} alt="" width={512} height={512} draggable={false}/>}
+      {!layerSet?.motion && <button type="button" ref={hit} className="quest-banner-hit" aria-label={t.harborTalk(guide.name[lang])}
+        data-cue="select" onClick={pokeKit}/>}
     </section>
     {!phone && questList}
     {(!phone || world) && questCard}

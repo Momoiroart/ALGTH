@@ -1,40 +1,18 @@
-// HKICO E3+E4: the Scholar's Road page. Three language roads on one map (Scratch, Blockly, Python), each ending at the
-// royal exam hall that sums the path's best score; route map + first-time cutscene/tutorial + themed whole-paper review
-// screen. Presentation only: opening a paper calls `onOpenPaper(slug)` and the caller keeps the existing class/course
-// IDs; this component never fetches lesson content, never grades, and never writes platform progress.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useState } from 'react';
 import {
-  PAUSED_SEAL, ROAD_COURSE_NAME, ROYAL_HALL, ROAD_PATH_TITLES, scholarRoads, sealUrl,
-  type PathBest, type PathRoad, type RoadCopy, type RoadLocale, type RoadPath, type RoadStop,
+  GATE_ORDER, PATH_NAME, ROAD_COURSE_NAME, ROYAL_HALL, scholarRoads,
+  type PathBest, type RoadLocale, type RoadPath, type RoadStop,
 } from './roadModel';
 import { roadTour, roadTourSteps } from './roadCutscene';
 import { ScholarsRoadStage } from './ScholarsRoadStage';
+import { RankBadge, RankGuide } from './cultivation/RankBadge';
+import type { Rank } from './cultivation/rank';
 import './scholarsRoad.css';
 
-const COPY: Record<string, RoadCopy> = {
-  begin: { en: 'Begin the road', th: 'เริ่มเดินทาง' },
-  continue: { en: 'Continue the road', th: 'เดินทางต่อ' },
-  review: { en: 'Review the whole paper', th: 'ตรวจข้อสอบทั้งชุด' },
-  reviewTitle: { en: 'The road is walked', th: 'เดินครบเส้นทางแล้ว' },
-  reviewBody: {
-    en: 'Every gate on the road is done. Reopen any paper, or review the whole set again.',
-    th: 'ผ่านครบทุกด่านแล้ว เปิดข้อสอบชุดใดกลับมาดูได้ หรือทบทวนทั้งชุดอีกครั้ง',
-  },
-  skip: { en: 'Skip', th: 'ข้าม' },
-  next: { en: 'Next', th: 'ต่อไป' },
-  done: { en: 'Done', th: 'ผ่านแล้ว' },
-  open: { en: 'Open paper', th: 'เปิดข้อสอบ' },
-  notScored: { en: 'Saved, not scored', th: 'บันทึกแล้ว ยังไม่คิดคะแนน' },
-  savedSeal: { en: 'Answers saved', th: 'บันทึกคำตอบแล้ว' },
-  passSeal: { en: 'Paper marked', th: 'ตรวจข้อสอบแล้ว' },
-  hall: { en: 'Best on this path', th: 'คะแนนดีที่สุดของเส้นทาง' },
-  noBest: { en: 'No score yet', th: 'ยังไม่มีคะแนน' },
-};
-
-const say = (key: string, locale: RoadLocale) => COPY[key]![locale];
 const tour = roadTour((() => { try { return globalThis.localStorage ?? null; } catch { return null; } })());
 
 export interface ScholarsRoadProps {
+  rank?: Rank;
   locale?: RoadLocale;
   learnerId?: string;
   /** Paper facts from the course map or the papers catalog (all three languages); each path is built from its own slugs. */
@@ -50,7 +28,7 @@ export interface ScholarsRoadProps {
 const emptyCompleted: readonly string[] = [];
 const emptyBest: PathBest = {};
 
-export function ScholarsRoad({ locale = 'th', learnerId = '', papers, completed = emptyCompleted, best = emptyBest, onOpenPaper, onClose, showStage = false }: ScholarsRoadProps) {
+export function ScholarsRoad({ locale = 'th', learnerId = '', rank, papers, completed = emptyCompleted, best = emptyBest, onOpenPaper, onClose, showStage = false }: ScholarsRoadProps) {
   const roads = useMemo(() => scholarRoads(papers, completed, best), [papers, completed, best]);
   const [path, setPath] = useState<RoadPath>(() => roads[0]?.path ?? 'scratch');
   const road = roads.find(each => each.path === path) ?? roads[0];
@@ -60,104 +38,95 @@ export function ScholarsRoad({ locale = 'th', learnerId = '', papers, completed 
     if (tourStep === 0 && learnerId) tour.mark(learnerId);
   }, [tourStep, learnerId]);
   const steps = roadTourSteps(locale);
-  const gates = useMemo(() => road?.stops.map(stop => stop.gate) ?? [], [road]);
-  const [preview, setPreview] = useState<number | null>(null);
-  const focus = preview ?? Math.max(0, road?.now ?? 0);
-  const open = (slug: string) => onOpenPaper?.(slug);
+  const id = useId();
+  const en = locale === 'en';
+  const [preview, setPreview] = useState<string>();
+  const active = road?.stops.find(stop => stop.slug === preview) ?? road?.stops[road.now] ?? road?.stops.at(-1);
+  const bestScore = road?.hall.best;
+  const select = (next: RoadPath) => { setPath(next); setPreview(undefined); };
 
   return (
     <div className="scholars-road" data-locale={locale} data-testid="scholars-road">
       <header className="road-head">
-        <button type="button" className="road-back" onClick={onClose} aria-label={locale === 'en' ? 'Back' : 'ย้อนกลับ'}>‹</button>
         <h1 className="road-title">{ROAD_COURSE_NAME[locale]}</h1>
-        <p className="road-progress">{road ? (locale === 'en' ? `${road.done}/${road.total} gates on ${ROAD_PATH_TITLES[road.path][locale]}` : `ผ่านแล้ว ${road.done}/${road.total} ด่านบน${ROAD_PATH_TITLES[road.path][locale]}`) : ''}</p>
+        <button type="button" className="road-back" onClick={onClose}>{en ? 'Back' : 'กลับ'}</button>
       </header>
-
+      {rank && rank.learner === learnerId && <RankBadge rank={rank} locale={locale} placement="hub"/>}
       <div className="road-paths" data-road="paths" role="tablist" aria-label={ROAD_COURSE_NAME[locale]}>
-        {roads.map(each => (
-          <button key={each.path} type="button" role="tab" aria-selected={each.path === path}
-            className={`road-path${each.path === path ? ' road-path-active' : ''}`} data-path={each.path}
-            onClick={() => { setPath(each.path); setPreview(null); }}>
-            {each.title[locale]}
-            <span className="road-path-count">{each.done}/{each.total}</span>
+        {roads.map((each, i) => (
+          <button key={each.path} type="button" role="tab" aria-selected={each === road}
+            id={id + each.path} aria-controls={id} tabIndex={each === road ? 0 : -1}
+            className="road-path" data-path={each.path} onClick={() => select(each.path)}
+            onKeyDown={event => {
+              const keys: Record<string, number> = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: roads.length - 1 };
+              const next = keys[event.key];
+              if (next === undefined) return;
+              event.preventDefault();
+              const target = roads[(next + roads.length) % roads.length].path;
+              select(target);
+              document.getElementById(id + target)?.focus();
+            }}>
+            {PATH_NAME[each.path]}
           </button>
         ))}
       </div>
 
-      {road && (
-        <>
-          {showStage && <ScholarsRoadStage key={road.path} gates={gates} focus={focus} locale={locale}
-            title={road.stops[focus]?.title[locale]} intro={tourStep >= 0}/>}
-          <ol className="road-map" data-road="map" aria-label={road.title[locale]}>
-            {road.stops.map((stop, index) => <RoadGateCard key={stop.slug} stop={stop} index={index} locale={locale}
-              onPreview={() => setPreview(index)} onOpen={() => open(stop.slug)} />)}
-          </ol>
-
-          <RoyalHall road={road} locale={locale} />
-
-          {road.complete ? (
-            <section className="road-review" data-road="review" aria-live="polite">
-              <img className="road-seal" src={sealUrl('pass', locale)} alt={say('passSeal', locale)} width={96} height={96} />
-              <h2>{say('reviewTitle', locale)}</h2>
-              <p>{say('reviewBody', locale)}</p>
-              <button type="button" className="road-main" onClick={() => road.stops[road.stops.length - 1] && open(road.stops[road.stops.length - 1].slug)}>
-                {say('review', locale)}
-              </button>
-            </section>
-          ) : (
-            road.stops[road.now] && (
-              <button type="button" className="road-main" onClick={() => open(road.stops[road.now].slug)}>
-                {road.done === 0 ? say('begin', locale) : say('continue', locale)} · {road.stops[road.now].title[locale]}
-              </button>
-            )
+      {road && active && <div className="road-layout" role="tabpanel" id={id} aria-labelledby={id + road.path}>
+        <div className="road-visual">
+          {showStage && <ScholarsRoadStage gates={GATE_ORDER} focus={GATE_ORDER.indexOf(active.gate)}
+            locale={locale} title={active.title[locale]} intro={tourStep >= 0}/>}
+          {tourStep >= 0 && steps[tourStep] && (
+            <aside className="road-tour" aria-label={ROAD_COURSE_NAME[locale]} data-testid="scholars-road-tour">
+              <p aria-live="polite">{steps[tourStep].copy}</p>
+              <div className="road-tour-actions">
+                <button type="button" className="road-tour-skip" onClick={() => setTourStep(-1)}>{en ? 'Skip' : 'ข้าม'}</button>
+                <button type="button" className="road-tour-next" onClick={() => setTourStep(tourStep + 1 < steps.length ? tourStep + 1 : -1)}>
+                  {tourStep + 1 < steps.length ? (en ? 'Next' : 'ถัดไป') : (en ? 'Choose a set' : 'เลือกชุดสอบ')}
+                </button>
+              </div>
+            </aside>
           )}
-        </>
-      )}
-
-      {tourStep >= 0 && steps[tourStep] && (
-        <aside className="road-tour" role="dialog" aria-label={ROAD_COURSE_NAME[locale]} data-testid="scholars-road-tour">
-          <p>{steps[tourStep].copy}</p>
-          <div className="road-tour-actions">
-            <button type="button" className="road-tour-skip" onClick={() => setTourStep(-1)}>{say('skip', locale)}</button>
-            <button type="button" className="road-tour-next" onClick={() => setTourStep(step => (step + 1 < steps.length ? step + 1 : -1))}>
-              {tourStep + 1 < steps.length ? say('next', locale) : say('begin', locale)}
-            </button>
+        </div>
+        <div className="road-list">
+          <div className="road-list-head">
+            <h2>{en ? 'Choose a set' : 'เลือกชุดสอบ'}</h2>
+            <span>{en ? `${road.done} of ${road.total} done` : `ทำแล้ว ${road.done} จาก ${road.total} ชุด`}</span>
           </div>
-        </aside>
-      )}
+          <ol className="road-map" data-road="map" aria-label={road.title[locale]}>
+            {road.stops.map(stop => <RoadGateCard key={stop.slug} stop={stop} locale={locale}
+              onPreview={() => setPreview(stop.slug)} onOpen={() => onOpenPaper?.(stop.slug)} />)}
+          </ol>
+          <section className="road-hall" data-road="hall" data-path={road.path} aria-label={ROYAL_HALL[locale]}>
+            <h2>{ROYAL_HALL[locale]}</h2>
+            {bestScore ? <p>{en ? 'Best on this path' : 'คะแนนดีที่สุดของเส้นทาง'} {bestScore.score}/{bestScore.total}</p>
+              : <p>{road.done ? (en ? 'Open a set to see its record.' : 'เปิดดูข้อมูลในแต่ละชุด')
+                : (en ? 'No result available' : 'ยังไม่มีข้อมูลผลสอบ')}</p>}
+            {road.complete && <p data-road="review">{en ? 'Choose a set above to review it.' : 'เลือกชุดด้านบนเพื่อทบทวน'}</p>}
+            {rank && rank.learner === learnerId && <RankGuide rank={rank} locale={locale}/>}
+          </section>
+        </div>
+      </div>}
     </div>
   );
 }
 
-function RoyalHall({ road, locale }: { road: PathRoad; locale: RoadLocale }) {
+function RoadGateCard({ stop, locale, onOpen, onPreview }: {
+  stop: RoadStop; locale: RoadLocale; onOpen: () => void; onPreview: () => void;
+}) {
+  const en = locale === 'en';
+  const title = `${PATH_NAME[stop.path]} ${en ? 'Set' : 'ชุด'} ${stop.set}`;
+  const action = stop.state === 'done' ? (en ? 'Review' : 'ทบทวน')
+    : stop.state === 'now' ? (en ? 'Start' : 'เริ่ม') : (en ? 'Open' : 'เปิด');
+  const detail = [stop.title[locale], stop.special && stop.seal[locale],
+    !stop.marked && (en ? 'Not scored' : 'ไม่คิดคะแนน'),
+    stop.state === 'done' && (en ? 'Completed' : 'ทำแล้ว')].filter(Boolean).join(' · ');
   return (
-    <section className="road-hall" data-road="hall" data-path={road.path} aria-label={ROYAL_HALL[locale]}>
-      <span className="road-hall-lantern" aria-hidden="true" />
-      <h2 className="road-hall-title">{ROYAL_HALL[locale]}</h2>
-      <p className="road-hall-best">
-        {road.hall.best ? `${say('hall', locale)}: ${road.hall.best.score}/${road.hall.best.total}` : say('noBest', locale)}
-      </p>
-      <img className="road-hall-seal" src={sealUrl(road.hall.seal, locale)} alt={road.hall.seal === 'pass' ? say('passSeal', locale) : say('savedSeal', locale)}
-        width={56} height={56} loading="lazy" />
-    </section>
-  );
-}
-
-function RoadGateCard({ stop, index, locale, onOpen, onPreview }: { stop: RoadStop; index: number; locale: RoadLocale; onOpen: () => void; onPreview: () => void }) {
-  const label = locale === 'en' ? `Gate ${index + 1}: ${stop.title.en}` : `ด่านที่ ${index + 1}: ${stop.title.th}`;
-  const seal = stop.sealKind ?? (stop.state === 'done' && stop.marked ? 'pass' : 'saved');
-  return (
-    <li className={`road-gate road-${stop.state}${stop.special ? ' road-special' : ''}${seal === 'paused' ? ' road-paused' : ''}`}
-      data-road={stop.special ? 'stop-special' : 'stop'} data-state={stop.state} data-slug={stop.slug} data-seal={seal}>
-      <button type="button" className="road-gate-open" onFocus={onPreview} onMouseEnter={onPreview} onClick={onOpen} aria-label={`${label} — ${say('open', locale)}`}>
-        <span className="road-gate-lantern" aria-hidden="true" />
-        <span className="road-gate-name">{stop.title[locale]}</span>
-        <span className="road-gate-set">{locale === 'en' ? `SET ${stop.set}` : `ชุดที่ ${stop.set}`}</span>
-        <span className="road-gate-ribbon">{stop.seal[locale]}</span>
-        <span className="road-gate-state">{stop.state === 'done' ? say('done', locale) : stop.marked ? '' : say('notScored', locale)}</span>
-        <img className={`road-gate-seal${seal === 'paused' ? ' road-seal-paused' : ''}`} src={sealUrl(seal, locale)}
-          alt={seal === 'pass' ? say('passSeal', locale) : seal === 'paused' ? PAUSED_SEAL[locale] : say('savedSeal', locale)}
-          width={40} height={40} loading="lazy" />
+    <li className="road-gate" data-road={stop.special ? 'stop-special' : 'stop'} data-state={stop.state}
+      data-slug={stop.slug} data-site={stop.gate} data-slot={stop.slot} data-seal={stop.sealKind}>
+      <button type="button" className="road-gate-open" onFocus={onPreview} onMouseEnter={onPreview}
+        onClick={onOpen} aria-label={`${title}, ${action}, ${detail}`}>
+        <span><strong>{title}</strong><small>{detail}</small></span>
+        <b>{action}</b>
       </button>
     </li>
   );

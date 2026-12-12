@@ -25,10 +25,10 @@ export const ROAD_TOURS: Record<RoadTourModule, RoadTour> = {
     module: 'course',
     copy: { en: 'The road opens', th: 'เริ่มเส้นทาง' },
     steps: [
-      step('welcome', '[data-road="map"]', 'This is the Scholar\u2019s Road. Each lantern is one exam paper.', 'นี่คือเส้นทางสอบหลวง โคมไฟแต่ละดวงคือข้อสอบหนึ่งชุด'),
-      step('paths', '[data-road="paths"]', 'Three paths: Scratch, Blockly and Python.', 'มีสามเส้นทาง: Scratch, Blockly และ Python'),
-      step('special', '[data-road="stop-special"]', 'Lanterns with a ribbon are the SET 6\u20137 special stages.', 'โคมไฟที่มีริบบิ้นคือด่านพิเศษ SET 6\u20137'),
-      step('review', '[data-road="review"]', 'When every gate is done, review the whole paper here.', 'เมื่อผ่านครบทุกด่าน จะกลับมาทบทวนข้อสอบทั้งชุดได้ที่นี่'),
+      step('welcome', '[data-road="map"]', 'Choose a paper by its set number.', 'เลือกข้อสอบตามเลขชุดที่ต้องการ'),
+      step('paths', '[data-road="paths"]', 'Choose a language above the map.', 'เลือกภาษาที่ต้องการเหนือแผนที่'),
+      step('special', '[data-road="map"]', 'Scratch SET 6 and 7 appear only in classes that offer them.', 'Scratch SET 6 และ 7 จะแสดงเฉพาะคลาสที่เปิดให้ทำ'),
+      step('review', '[data-road="hall"]', 'Open a completed paper to review it.', 'เปิดชุดที่ทำแล้วเพื่อทบทวนได้'),
     ],
   },
   // Team-authored sample only: never a real paper question, key or mark.
@@ -49,9 +49,9 @@ export const ROAD_TOURS: Record<RoadTourModule, RoadTour> = {
   },
   result: {
     module: 'result',
-    copy: { en: 'The seal on the map', th: 'ตราประทับบนแผนที่' },
+    copy: { en: 'Review your result', th: 'ทบทวนผลสอบ' },
     steps: [
-      step('stamp', '[data-road="review"]', 'The red seal stamps your gate on the map.', 'ตราชาดจะประทับด่านของเราลงบนแผนที่'),
+      step('stamp', '[data-road="review"]', 'Choose a completed set on the map to review it.', 'เลือกชุดที่ทำแล้วบนแผนที่เพื่อทบทวน'),
       step('wrong', '[data-tour="result-marks"]', 'Open a wrong question, then start a new round.', 'เปิดข้อที่ผิด แล้วเริ่มรอบใหม่ได้'),
     ],
   },
@@ -60,7 +60,7 @@ export const ROAD_TOURS: Record<RoadTourModule, RoadTour> = {
     copy: { en: 'Save now, marked later', th: 'บันทึกไว้ก่อน รอตรวจ' },
     steps: [
       step('save', '[data-tour="paused-save"]', 'This set saves your answers and waits to be marked.', 'ชุดนี้จะเก็บคำตอบไว้ และรอตรวจภายหลัง'),
-      step('seal', '[data-road="paused-seal"]', 'The indigo seal means saved, not scored.', 'ตราสีครามหมายถึงบันทึกแล้ว ยังไม่คิดคะแนน'),
+      step('seal', '[data-seal="paused"]', 'Not scored means this set has no score yet.', 'ชุดที่ระบุว่าไม่คิดคะแนนจะยังไม่มีผลคะแนน'),
     ],
   },
 };

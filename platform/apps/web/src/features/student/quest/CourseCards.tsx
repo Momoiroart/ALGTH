@@ -7,6 +7,7 @@ import type { StudentCopy } from '../../../i18n/student.en';
 import { LearnerLink as Link } from '../LearnerLink';
 import { countLessons, mapLink, type CourseMap, type MapLesson } from '../courseMapModel';
 import { courseCoverArt } from '../assets/assetRegistry';
+import { expansionFor } from '../atlas/expansion';
 import { isDesertCourse } from '../chart/desertPlaces';
 
 const lobbyStills = import.meta.glob<string>('../harbor/assets/course-*-wide.webp', { eager: true, query: '?url', import: 'default' });
@@ -30,9 +31,10 @@ export function CourseCards({ courses, current, unit, lessons, classId, lang, t,
         const here = course.id === current;
         const art = courseCardArt(course.slug);
         const c = countLessons(lessons.filter(lesson => lesson.courseId === course.id));
-        const name = course.slug === 'hkico-python' ? t.questScholarRoad : course.title[lang] || course.title.en || course.slug;
+        const papers = expansionFor(course, '') === 'hkico';
+        const name = papers || course.slug === 'hkico-python' ? t.questScholarRoad : course.title[lang] || course.title.en || course.slug;
         return <li key={course.id}>
-          <Link className="quest-course-card" to={mapLink(classId, here ? unit : '', course.id)} replace={here} aria-current={here ? 'page' : undefined} data-course={course.slug} data-cue="select" onClick={here ? undefined : onPick}>
+          <Link className="quest-course-card" to={mapLink(classId, here ? unit : '', course.id) + (papers ? '&view=atlas' : '')} replace={here} aria-current={here ? 'page' : undefined} data-course={course.slug} data-cue="select" onClick={here ? undefined : onPick}>
             {art ? <img src={art} alt="" width={240} height={100} loading="lazy" draggable={false}/> : <span className="quest-course-placeholder" aria-hidden="true"><Compass size={24}/></span>}
             <span className="quest-course-copy">
               <strong>{name}</strong>

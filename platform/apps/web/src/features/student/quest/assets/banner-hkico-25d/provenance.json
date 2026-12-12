@@ -1,0 +1,18 @@
+{
+  "source": "quest-25d-scale-3mod",
+  "archive": "HKICO-25D-assets.zip",
+  "sha256": "1d66f7ad605cc938207c24c29bd74063a4b19f2980be7675dd322cd5b4bb8d65",
+  "files": {
+    "hkico-bg.webp": "9be0139efd5b3323f9888edf4b86989169c22e8c6fd896a81e360d0c8a1374c2",
+    "hkico-char.webp": "88f4a58d395cc3bf9cf4d1098065618215a358ee80e30894c34bbe38d3609641",
+    "hkico-click-char.webp": "e0efc79aaa68a1dc52b047edbedf5833e0dca0d4a42dd53dfe416f6486d6a72c",
+    "hkico-click-fx.webp": "ae9b4e5988f4a66211a5d5fa386aff90c3ff74f54ad3b698173c0c48c2c6df80",
+    "hkico-fg.webp": "4b0b07e88babcc90704e1b02d68cd931071b333068a3a7bfb18c1e673ef84b81",
+    "hkico-hover-char.webp": "80aba36156bc42cb7c2c0c5cd0f6a5a818c59112786cc0168528db2bdf11721a",
+    "hkico-hover-fx.webp": "ff082335f7ed4eecb2876a398d539c2167db7fdec2004a5505bed70d43891690",
+    "hkico-idle-ambient.webp": "773a5e30832d3cbd030328467650a835d48376c536dd9a5186b4f15aae95abfd",
+    "hkico-mid.webp": "c5339ce095d4946d27d5d08c9900a97cedb3560cf57bebd9697ed306abc58a7c",
+    "hkico-peek.webp": "b608e57add48889d93781663cb9063de43319298ac71c247d3cad978247e8e26",
+    "hkico-still.webp": "3cfc7c337cdae378584968bdc710e7c7436cf3a8ac3cfec4403378dd1441ffe7"
+  }
+}

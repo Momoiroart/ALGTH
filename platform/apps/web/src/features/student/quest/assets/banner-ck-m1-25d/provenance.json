@@ -1,0 +1,53 @@
+{
+  "checkpoint": "CP-QUEST-25D-WIRE-CK-M1",
+  "source": "CK-M1-25D-PILOT-assets.zip",
+  "sha256": "EEBC8E03E9CF3DC855242A25D4DDAA0680A5D282591D99B146C128286C21CF5F",
+  "approvedBoard": "CD94FF275774DABF2EF44522E90D6F4DCC40AEA1620197EF707117ED389F92EF",
+  "origin": "CP-QUEST-25D-PILOT-CK-M1",
+  "process": "Imagegen reference-based 2D artwork, three separate Kit and crab poses. C# layer masks and placement, ground shadows, glow and S-curve light. FFmpeg single-thread WebP, Node RIFF sRGB ICC, GDI+ decoded presentation proofs.",
+  "sources": [
+    {
+      "file": "work/land.png",
+      "id": "call_a0ef0aa93cde40209a2aa2c0ea2e65e8",
+      "used": true,
+      "sha256": "CB3D0C40D520190A227E154FE86BD5D74689D022A4F5C87C643A472E8DC95CEE"
+    },
+    {
+      "file": "work/kit.png",
+      "id": "call_d635d6ca32da418eb1330a551b468fae",
+      "used": true,
+      "sha256": "0D54A63527A69E98D8EC998456FCDE15993840A61F470812E5806DC8102957D2"
+    },
+    {
+      "file": "work/crab.png",
+      "id": "call_e03146f348944410966e9d3ac3bba193",
+      "used": false,
+      "sha256": "C75C926D103ECA8CB46C366114CF352887FEAA418CD3CEB0C59951A8AAF2D4D2"
+    },
+    {
+      "file": "work/sea.png",
+      "id": "call_b9c237430784438795b01b560795f23c",
+      "used": true,
+      "sha256": "56F25F1C3CC57D78210049188793D7340D41575405B3C77353EB0E46938D23E9"
+    },
+    {
+      "file": "work/cleancrab.png",
+      "id": "call_1dabd720ac2841d39f4f07fb261fadc9",
+      "used": false,
+      "sha256": "EA7C3A50C37FBA9CCF252749E5A9E5D55FC1B47EFA7C0D9AD2954149254DBD8E"
+    },
+    {
+      "file": "work/crab6.png",
+      "id": "call_ce2001c6fe0e444893030546251f61c6",
+      "used": true,
+      "sha256": "34C5F2B011DE88BE6197ACFCF8FB3167A63371F84B1390ED8356D88A74400756"
+    },
+    {
+      "file": "work/plants.png",
+      "id": "call_687ed205b01a412d98c0f3d3f1837820",
+      "used": true,
+      "sha256": "0F5C0CBF8FDCC72D1BF8BA9B5C1F68B7F45026B7EC86E3D8B27971C4A4E84561"
+    }
+  ],
+  "scope": "Coding Knight M1 only. Original WebP bytes, 1800x700 planes, 1600x600 still, 1440x280 phone peek."
+}

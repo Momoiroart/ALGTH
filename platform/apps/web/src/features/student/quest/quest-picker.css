@@ -421,7 +421,7 @@
   .quest[data-world] .quest-stage > .quest-banner .quest-banner-line { height: 3em; line-height: 1.5; }
   .quest[data-world] .quest-stage > .quest-card { grid-template-columns: minmax(0, 1fr) minmax(180px, 30%); }
   .quest[data-world] .quest-stage > .quest-card > .quest-card-art img { width: min(100%, 150px); }
-  .quest[data-world="ck-m2"] .quest-stage > .quest-banner {
+  .quest[data-world="ck-m2"] .quest-stage > .quest-banner:not([data-motion-pack]) {
     background: linear-gradient(90deg, #1b2440eb 0%, #1b2440d9 44%, #1b2440 58%, transparent 80%),
       url('../../../../../../packages/ui/src/art/frost-bg-far.webp') center / cover;
   }

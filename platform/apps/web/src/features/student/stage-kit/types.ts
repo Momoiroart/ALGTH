@@ -16,6 +16,7 @@ export interface StageCellView {
   haze?: boolean;
   /** The tile is hidden below the ground until it is revealed (a lantern's path). */
   sunk?: boolean;
+  crab?: { scared: boolean };
   rock?: boolean;
   lantern?: { lit: boolean };
   flag?: boolean;
@@ -23,6 +24,13 @@ export interface StageCellView {
   ground?: StageGround;
   /** A seed bed on this tile and how far it has grown. Absent = no bed. */
   bed?: StageBed;
+  /** L4 pair. A single block starts on the preceding tile and fills this void. */
+  bridge?: { pit: boolean; filled: boolean; start?: number };
+  guardian?: { cleared: boolean; start?: number };
+  ice?: { broken: boolean; start?: number };
+  hearth?: { lit: boolean };
+  castleKey?: { taken: boolean };
+  castleDoor?: { open: boolean; stairs: boolean };
 }
 
 export type StageGround = 'sand' | 'grass';
@@ -31,12 +39,19 @@ export type StageBedKind = 'palm' | 'flower' | 'well';
 export type StageBedState = 'dry' | 'sprout' | 'grown';
 export interface StageBed { kind: StageBedKind; state: StageBedState }
 
-export type StagePose = 'idle' | 'walk' | 'plant' | 'torch' | 'cheer' | 'bump';
+export type StagePose = 'idle' | 'walk' | 'plant' | 'torch' | 'cheer' | 'bump' | 'push' | 'sword';
 
 /** One frame of the lesson as the learner should see it. The kit diffs it against the last one. */
 export interface StagePicture {
   cells: readonly (readonly StageCellView[])[];
   at: StagePoint;
+  /** Spawn may be on either end of the snow path. */
+  spawn?: StagePoint;
+  tower?: {
+    flag: StagePoint; finale: boolean;
+    beat?: { at: StagePoint; start: number };
+  };
+  castleBeat?: { action: 'take' | 'unlock'; at: StagePoint; start: number };
   /** The way Kit last tried to go (a blocked tap still turns him). */
   facing?: StageDirection;
   pose: StagePose;

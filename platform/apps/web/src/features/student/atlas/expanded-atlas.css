@@ -1,0 +1,89 @@
+/* The frame below the unchanged masthead owns all coordinates. Leave the development footer below it. */
+.student-home > .expanded-atlas { height: calc(100dvh - 72px); min-height: 568px; }
+.expanded-atlas .atlas-plate { display: block; }
+.expanded-atlas .atlas-trails { pointer-events: none; }
+.expanded-atlas .atlas-bank { stroke-width: 7.8; }
+.expanded-atlas .atlas-line { stroke-width: 4.8; }
+.expanded-atlas .atlas-dashes { stroke-width: 2.5; stroke-dasharray: 6 7; }
+.expanded-atlas[data-camera="wide"] .atlas-bank { stroke-width: 13; }
+.expanded-atlas[data-camera="wide"] .atlas-line { stroke-width: 8; }
+.expanded-atlas[data-camera="wide"] .atlas-dashes { stroke-width: 4.2; stroke-dasharray: 12 12; }
+.expanded-atlas .exp-stops { list-style: none; padding: 0; }
+.exp-key {
+  color: var(--surface); background: var(--ink); display: grid; align-content: center;
+  padding: 0 8px 0 115px; gap: 4px;
+}
+.expanded-atlas .exp-key h1 { font-size: var(--type-h2); line-height: 1.3; }
+.exp-key p { color: var(--island-desert-soft); font-size: var(--type-small); }
+.exp-back {
+  display: flex; align-items: center; justify-content: center; color: var(--ink);
+  background: var(--paper); border-radius: var(--radius-control); font-size: var(--type-hud);
+}
+.expanded-atlas[data-camera="compact"] .exp-key { padding-left: 96px; }
+.expanded-atlas[data-camera="compact"] .exp-key h1 { font-size: var(--type-h3); }
+
+.exp-pin {
+  display: block; position: relative; width: 100%; height: 100%; padding: 0; margin: 0; border: 0;
+  background: transparent; color: var(--ink); font: inherit; cursor: pointer; border-radius: var(--radius-control);
+}
+.exp-site {
+  pointer-events: none; position: absolute; left: 50%; aspect-ratio: 240 / 260;
+  /* The ground anchor is (120,190) within a 240x260 source, even at the 52px compact size. */
+  transform: translate(-50%, -73.076923%);
+}
+.exp-site > * { position: absolute; inset: 0; width: 100%; height: 100%; }
+.exp-pin[aria-pressed=true] .exp-site::after {
+  content: ""; position: absolute; inset: 27% 5% 13%; border: 2px solid var(--surface);
+  outline: 1px solid var(--ink); border-radius: 50%;
+}
+.exp-tag {
+  position: absolute; inset: auto 0 0; display: grid; grid-template-columns: 26px minmax(0,1fr);
+  align-content: center; align-items: center; column-gap: 4px; padding-inline: 4px;
+  text-align: left; font-size: var(--type-small); line-height: 1.42;
+  background: var(--paper); border: 1px solid var(--island-train-ink); border-radius: var(--radius-control);
+}
+.exp-tag strong { font-weight: 800; }
+.exp-tag .atlas-number { width: 26px; height: 26px; }
+.exp-state { color: var(--ink-muted); font-weight: 600; }
+.exp-tag[data-done=true] .atlas-number { background: var(--island-meadow-ink); }
+.exp-tag[data-paused=true] .exp-state { color: var(--lantern-amethyst); }
+.exp-pin[aria-pressed=true] .exp-tag { color: var(--surface); background: var(--ink); border-color: var(--ink); }
+.exp-pin[aria-pressed=true] .exp-state { color: var(--island-desert-soft); }
+.exp-pin[aria-pressed=true] .atlas-number { background: var(--map-lamp); color: var(--ink); }
+.exp-pin:hover .exp-tag { outline: 2px solid var(--lantern-amethyst); }
+.expanded-atlas[data-world=hkico]:not([data-camera=wide]) .exp-tag {
+  grid-template-columns: minmax(0, 1fr); text-align: center; padding-inline: 1px;
+}
+.expanded-atlas[data-world=hkico]:not([data-camera=wide]) .atlas-number { display: none; }
+.expanded-atlas[data-camera=compact] .exp-tag { column-gap: 2px; }
+.expanded-atlas[data-camera=compact][data-world=mars] .exp-tag { padding-inline: 2px; }
+
+.exp-card {
+  padding: 10px 14px 0; line-height: 1.38; border-radius: var(--radius-card);
+  background-color: var(--paper); color: var(--ink); font-size: var(--type-small);
+}
+.exp-card::before {
+  content: ""; position: absolute; inset: 0 12px auto; height: 6px;
+  background: var(--lantern-amethyst); border-radius: var(--radius-chip);
+}
+.exp-status { color: var(--island-meadow-ink); }
+.expanded-atlas .exp-card h2 { font-size: 20px; margin-block: 3px; line-height: 1.3; }
+.exp-goal { font-weight: 500; }
+.exp-card h3 { color: var(--lantern-amethyst); font-size: var(--type-body); margin: 0 0 1.6cqh; }
+.exp-card .exp-track { color: var(--island-train-ink); margin-top: 3cqh; }
+.exp-card :is(.atlas-start,.atlas-locked) { min-height: 48px; font-size: var(--type-body); }
+.exp-card .atlas-locked { font-size: var(--type-small); line-height: 1.28; padding-block: 3px; }
+.expanded-atlas[data-camera=wide] .exp-key {
+  border-radius: 0 0 var(--radius-card) 0; padding: 57px 12px 3px 2.64cqw; gap: .6cqh;
+}
+.expanded-atlas[data-camera=wide] .exp-back { color: var(--island-desert-soft); background: var(--ink); justify-content: start; gap: 6px; }
+.expanded-atlas[data-camera=wide] .exp-key h1 { font-size: clamp(var(--type-h3), min(2.3cqw, 4cqh), var(--type-display)); border-bottom: 1px solid var(--map-sand); }
+.expanded-atlas[data-camera=wide] .exp-card { padding: 2.8cqh 1.53cqw; font-size: var(--type-body); }
+.expanded-atlas[data-camera=wide] .exp-card h2 { font-size: var(--type-h2); margin-block: 1.8cqh 3cqh; }
+.expanded-atlas[data-camera=wide] .exp-tag { font-size: var(--type-hud); }
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-lite]) .expanded-atlas:not([data-calm]) .exp-pin[aria-pressed=true] .exp-site::after {
+    animation: atlas-bearing 2.4s ease-in-out infinite alternate;
+  }
+}
+@keyframes atlas-bearing { from { opacity: .78; } to { opacity: 1; } }

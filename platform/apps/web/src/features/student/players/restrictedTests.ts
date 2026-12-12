@@ -9,6 +9,7 @@ const paperTitle = (language: PaperLanguage, set: number) => set === 7 && langua
     : { en: `${languageName[language].en} · Set ${set} · full test`, th: `${languageName[language].th} · ชุดที่ ${set} · แบบทดสอบทั้งชุด` };
 export const restrictedTests = restrictedPapers.map(paper => ({
  id: paper.slug,
+ set: paper.set,
  lessonId: paper.lessonId,
  courseVersionId: paper.courseVersionId,
  language: paper.language,

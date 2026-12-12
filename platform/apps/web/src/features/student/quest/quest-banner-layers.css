@@ -67,7 +67,7 @@
   .quest-banner[data-wallpaper="ck-m1"] .quest-banner-layers {
     inset: 0; max-width: none; width: 100%; height: 100%; aspect-ratio: auto; mask: none;
     container-type: size; --layer-y: 62%;
-    background: url('./assets/banner-ck-m1-v2/ck-m1-bg.webp') 50% 13% / cover;
+    background: var(--ink);
   }
   .quest-banner[data-wallpaper="ck-m1"] .quest-banner-layers::after {
     content: ""; position: absolute; inset: 0; pointer-events: none;
@@ -88,4 +88,86 @@
     inset: -6px; width: calc(100% + 12px); height: calc(100% + 12px);
   }
   .quest-banner[data-wallpaper="ck-m1"] .quest-banner-layers-still { --layer-x: 76%; }
+}
+
+/* Motion packs use a 1600x600 camera anchored to the right. The 1800x700 layers share
+   100x50 of bleed on each edge. All artwork is inert, including the moving foreground. */
+.quest-motion {
+  position: absolute; inset: 0; overflow: hidden; container-type: size; pointer-events: none;
+  background: var(--ink) center 15% / cover; isolation: isolate;
+}
+/* The M1 sky's sun and reflection occupy x347–400. Extend only x600–1800
+   behind the copy, keeping its horizon aligned with the unscaled right-hand sky. */
+.quest-banner[data-wallpaper="ck-m1"] .quest-motion {
+  background-position: right center; background-size: 150% 116.666667%; background-repeat: no-repeat;
+}
+.quest-motion *, .quest-motion::after { pointer-events: none; }
+.quest-motion::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, var(--ink), color-mix(in srgb, var(--ink) 82%, transparent) 48%, transparent 60%);
+}
+.quest-motion .quest-plane {
+  position: absolute; top: -8.333333cqh; right: -16.666667cqh; width: 300cqh; height: 116.666667cqh;
+  transform: translate3d(calc(var(--dx, 0) * var(--depth)), calc(var(--dy, 0) * var(--depth)), 0);
+  transition: transform 220ms ease-out;
+}
+.quest-motion .quest-plane img { width: 100%; height: 100%; display: block; }
+.quest-motion [data-depth="bg"] { --depth: 1px; }
+.quest-motion [data-depth="mid"] { --depth: 2px; }
+.quest-motion [data-depth="char"] { --depth: 3px; }
+.quest-motion [data-depth="fg"] { --depth: 4px; }
+.quest-motion [data-depth="bg"] img { animation: quest-sky 12s ease-in-out infinite alternate; }
+.quest-motion [data-depth="mid"] .quest-ground { animation: quest-ground 8s ease-in-out infinite alternate; }
+.quest-motion [data-depth="char"] img { animation: quest-breathe 3.6s ease-in-out infinite alternate; }
+.quest-motion [data-depth="fg"] img { animation: quest-fronds 6s ease-in-out infinite alternate; }
+.quest-motion .quest-ground { position: absolute; inset: 0; }
+.quest-motion .quest-ground img { position: absolute; inset: 0; }
+.quest-motion [data-layer="ambient"] { animation: quest-glimmer 2.2s ease-in-out infinite alternate; }
+.quest-motion[data-phase="hover"] [data-depth="char"] img { animation: quest-lift 320ms ease-out both; }
+.quest-motion[data-phase="click"] [data-depth="char"] img { animation: quest-signal 1200ms ease-out both; }
+.quest-motion [data-layer="click-fx"] { animation: quest-trail 1200ms ease-out both; }
+.quest-motion .quest-motion-still {
+  position: absolute; top: 0; right: 0; height: 100%; width: 266.666667cqh; max-width: none;
+}
+.quest-banner[data-motion-pack] .quest-motion-hit { inset: 0 0 0 auto; width: 40%; min-height: 48px; min-width: 48px; transition: none; transform: none; }
+@keyframes quest-sky { from { transform: translateX(-2px); } to { transform: translateX(2px); } }
+@keyframes quest-ground { to { transform: translateX(1px); } }
+@keyframes quest-breathe { to { transform: translateY(-1px); } }
+@keyframes quest-fronds { from { transform: translateX(-1px); } to { transform: translateX(1px); } }
+@keyframes quest-glimmer { from { opacity: .35; } to { opacity: .95; } }
+@keyframes quest-lift { from { transform: translateY(0); } to { transform: translateY(-2px); } }
+@keyframes quest-signal { 22% { transform: translate(1px, -1px); } 63% { transform: translateX(2px); } }
+@keyframes quest-trail { 0%, 100% { opacity: 0; } 28%, 78% { opacity: 1; } }
+/* One compositable inset on the ground plane. Sweep y540 to y280 of the 700px
+   source, uncover the halo above the cave, then fade without reversing the sweep. */
+.quest-banner[data-wallpaper="ck-m1"] .quest-motion [data-layer="click-fx"] {
+  animation-name: quest-lantern-trail; will-change: clip-path, opacity;
+}
+@keyframes quest-lantern-trail {
+  0% { clip-path: inset(77.142857% 0 0); opacity: 0; }
+  14% { clip-path: inset(70% 0 0); opacity: 1; }
+  58% { clip-path: inset(40% 0 0); opacity: 1; }
+  72%, 80% { clip-path: inset(32% 0 0); opacity: 1; }
+  100% { clip-path: inset(32% 0 0); opacity: 0; }
+}
+
+/* Wide and short phone strips can expose the left cut of the camera. The feather
+   stays outside the protected story (source x725 onward), including at 72px. */
+.quest-motion .quest-motion-still, .quest-motion .quest-plane {
+  mask-image: linear-gradient(90deg, transparent, black 22%);
+}
+@media (max-width: 720px) {
+  .quest-banner[data-motion-pack] :is(.quest-motion, .quest-motion-hit) {
+    inset: 0 0 auto; height: var(--quest-strip, 140px); width: 100%;
+  }
+  .quest-motion::after { background: linear-gradient(transparent 85%, var(--ink)); }
+  .quest-motion .quest-motion-still { width: auto; object-fit: contain; object-position: right center; }
+  .quest[data-world] .quest-stage .quest-banner[data-motion-pack] .quest-banner-copy {
+    grid-template-rows: repeat(2, 24px);
+  }
+}
+/* CSS stops compositing immediately, even before the mode subscription replaces the planes. */
+html[data-lite] .quest-motion *, .quest[data-calm] .quest-motion * { animation: none !important; transition: none !important; transform: none !important; }
+@media (prefers-reduced-motion: reduce) {
+  .quest-motion * { animation: none !important; transition: none !important; transform: none !important; }
 }

@@ -6,6 +6,7 @@
 import { act, createElement as h } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { MemoryRouter } from 'react-router';
+import { STORY_BURST_MS } from './QuestBannerLayers';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import * as auth from '../../auth/AuthProvider';
 import * as devicePrefs from '../../../lib/devicePrefs';
@@ -42,6 +43,7 @@ const map: CourseMap = {
 type Mode = 'full' | 'lite' | 'no-webgl';
 let host: HTMLDivElement; let root: Root;
 beforeEach(() => {
+  vi.useFakeTimers();
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   Element.prototype.scrollIntoView ??= () => {};
   for (const feature of ['quest.scroll', 'quest.talk', 'quest.course-switcher']) intros.mark('guest', feature);
@@ -49,7 +51,7 @@ beforeEach(() => {
   vi.spyOn(highlights, 'useHighlights').mockReturnValue({ data: undefined } as ReturnType<typeof highlights.useHighlights>);
   host = document.body.appendChild(document.createElement('div')); root = createRoot(host);
 });
-afterEach(() => { act(() => root.unmount()); host.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
+afterEach(() => { act(() => root.unmount()); host.remove(); vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers(); });
 
 function open(query: string, locale: 'en' | 'th', mode: Mode) {
   vi.spyOn(auth, 'useAuth').mockReturnValue({ locale, session: { user: { id: 'synthetic-result-beat' } }, profile: null, student: null,
@@ -63,7 +65,10 @@ function open(query: string, locale: 'en' | 'th', mode: Mode) {
 /** Talk to the end of the banner story (place -> problem -> result) and read the line. */
 function resultLine() {
   const hit = host.querySelector<HTMLButtonElement>('.quest-banner-hit')!;
-  act(() => hit.click()); act(() => hit.click());
+  act(() => hit.click());
+  // The approved M1 pack ignores repeated input while the first trail is still sweeping.
+  act(() => { vi.advanceTimersByTime(STORY_BURST_MS); });
+  act(() => hit.click());
   expect(host.querySelector<HTMLElement>('.quest-banner')?.dataset.beat).toBe('result');
   return host.querySelector('.quest-banner-line')?.textContent ?? '';
 }

@@ -1,0 +1,2 @@
+# Preserve approved vector exports byte-for-byte in checkouts and patches.
+hkico-rank-*.svg -text -diff

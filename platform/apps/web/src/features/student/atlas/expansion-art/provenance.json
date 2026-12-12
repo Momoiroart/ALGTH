@@ -1,0 +1,111 @@
+{
+  "origin": "CP-ATLAS-EXPANSION-SPEC / Art-reference.figcraft",
+  "sourceSha256": "b929d6c490c53d2e6fd656d72f00741fad02cfa5ffced8f7c1235bfd11a7c965",
+  "method": "Original FigCraft vectors. Full-frame clips removed. No prior in-stage terrain or exam artwork.",
+  "anchor": [
+    120,
+    190
+  ],
+  "files": {
+    "mars-plate-1440.svg": {
+      "width": 1440,
+      "height": 828,
+      "sha256": "15a9451ddc24227362b4d52f874f85ffdb1604265a1e6686f0fdcf60adbf7bac"
+    },
+    "mars-plate-390.svg": {
+      "width": 390,
+      "height": 772,
+      "sha256": "f1a12e4367ae10f31446e0760507a2ac51f58b2c7fb09e8294524cf6f45e1446"
+    },
+    "mars-plate-320.svg": {
+      "width": 320,
+      "height": 568,
+      "sha256": "31270dd78e196c5a91e06c02b9dd4249befa8543f38940c8425193f1116d8f1d"
+    },
+    "hkico-plate-1440.svg": {
+      "width": 1440,
+      "height": 828,
+      "sha256": "c05130fd96a5e33ec4693da48fa3844baf58b2c0e1f4837b67579ef15ffc0639"
+    },
+    "hkico-plate-390.svg": {
+      "width": 390,
+      "height": 772,
+      "sha256": "7f7815bbc513530ca7f006a44936ccdb014932b625ed8ece5bf4d803e8742971"
+    },
+    "hkico-plate-320.svg": {
+      "width": 320,
+      "height": 568,
+      "sha256": "684fd662c3cfad6a93b67664fe42771bc03e5b09b0e301974c0a432339a595ca"
+    },
+    "mars-m1l1.svg": {
+      "width": 240,
+      "height": 260,
+      "sha256": "80a7551d7cbcfc446de3256f42a25239122a6d2e336b7acfc0813b600ad65ded"
+    },
+    "mars-m1l2.svg": {
+      "width": 240,
+      "height": 260,
+      "sha256": "5e3d4ab71669fdfdd91b20422cb910b1781bfb43781736df95d5ac1aa7dfb0e7"
+    },
+    "mars-m1l3.svg": {
+      "width": 240,
+      "height": 260,
+      "sha256": "2bbc937a97c3f6674d55d88b8a582068f1473d432009386b06807d963659d55c"
+    },
+    "mars-m1l4.svg": {
+      "width": 240,
+      "height": 260,
+      "sha256": "5168951bf17b1ee62191158571df767ad817cdcce7ebf8bc41961c0a0a8eff04"
+    },
+    "mars-m1l5.svg": {
+      "width": 240,
+      "height": 260,
+      "sha256": "659066c398e2fe732d74a9d3f4115a5f15ffd92d1a72e6de85016573f867c079"
+    },
+    "hkico-scratch-set4-final.svg": {
+      "width": 240,
+      "height": 260,
+      "sha256": "eb41d7965ecc902a89764964e8f3855f5ed4ef3d57e7b8391ee858cf4e66137b"
+    },
+    "hkico-scratch-set8-final.svg": {
+      "width": 240,
+      "height": 260,
+      "sha256": "66466eef2bb2dc6a55d4309a8e717062f76b75bbf2712e6868bcd0f26fdcaadd"
+    },
+    "hkico-scratch-set9-final.svg": {
+      "width": 240,
+      "height": 260,
+      "sha256": "7838631c4f046d5349534caa5e7cac99df82a05de22297b552c4c1a41917e3e3"
+    },
+    "hkico-blockly-set4-final.svg": {
+      "width": 240,
+      "height": 260,
+      "sha256": "5ae190507f64ca37b530840621701cad33898b1e2c2908f94850077f931aff8b"
+    },
+    "hkico-blockly-set5-final.svg": {
+      "width": 240,
+      "height": 260,
+      "sha256": "7081585680b5b85f1c4482650c08512d9d8f3437583c54fb4d34365244a22b32"
+    },
+    "hkico-blockly-set6-final.svg": {
+      "width": 240,
+      "height": 260,
+      "sha256": "39e12b80ac1b2b578441f0bcabf56bbd5119037bc3affcf974c5448703ae73a0"
+    },
+    "hkico-python-set4-final.svg": {
+      "width": 240,
+      "height": 260,
+      "sha256": "34d7452ce183ebcf06586d22f4ab293d89a856327fc8ccce7f27ad78ff67d100"
+    },
+    "hkico-python-set5-final.svg": {
+      "width": 240,
+      "height": 260,
+      "sha256": "e9fe13b8758532bf2122a7b7c7b56e267364ab83bb648ad9e0358cf8f88aa411"
+    },
+    "hkico-python-set7-final.svg": {
+      "width": 240,
+      "height": 260,
+      "sha256": "24966a30728c7e0258666eacb53cd69c4ba27c167214562d04b5b2fb45e8be34"
+    }
+  }
+}

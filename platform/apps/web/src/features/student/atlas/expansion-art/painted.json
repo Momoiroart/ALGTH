@@ -1,0 +1,27 @@
+{
+  "source": "atlas-art-mars-hkico",
+  "archive": "Atlas-Art-Mars-HKICO.zip",
+  "sha256": "6e36225162a9bb8ce2064b2ea85965926f17c775f4f513806e52c799fe94e2a1",
+  "files": {
+    "hkico-blockly-set4-final.webp": "66a8c925550488062eb57e5d6c84a52ed2e6d37952381b51d9d26b6659c21d30",
+    "hkico-blockly-set5-final.webp": "f299d46b30933c01d2bc65f319a4c53a9434f224ce095d79b3926461d57173a0",
+    "hkico-blockly-set6-final.webp": "cf1e9873b820a43cc80c21adba678e95e506eb4617072aa9392f337a68ef28d1",
+    "hkico-plate-1440.webp": "1775a16515705003587c8955c57b6d98bc278d056d7afad75970da4c8b9684f8",
+    "hkico-plate-320.webp": "99ec44818f60d3806350b9e08bc14ea50d11e2a97ab8f721688e952ea8aeeb4b",
+    "hkico-plate-390.webp": "c11c6d5ca08aa8dc93e9e0a1d34d9885277145488f62a53e8a29b9c5c236c1b8",
+    "hkico-python-set4-final.webp": "eeeca5d9c152337f7f7befd8358576cb37db2c3fab47fc0fe1ebc43efc180623",
+    "hkico-python-set5-final.webp": "79efcb25714bf9e3da4699a82ab28c22e294f7118a5c04722410bbacf0d1a970",
+    "hkico-python-set7-final.webp": "edf23b3dd299c0b38ec3f8596bed03b67dc35a9cadc07738b56200f45e6a97a7",
+    "hkico-scratch-set4-final.webp": "c29a32d1c0e8ba5a232a5b2b276127b149f2cc62fe75c066c92f3fe433fd8359",
+    "hkico-scratch-set8-final.webp": "3cc3b2da96c3a204c19ceadd765fa88188b4b251c663821596516d38f9cdda6e",
+    "hkico-scratch-set9-final.webp": "3c5935f89b8139250656ba3ba6ebeb40d9f860cb2098a4fbfc35056f3d6c9b5d",
+    "mars-m1l1.webp": "1865da32e8d3df815fae79d08088eb76dbb5714fc5ca94fc9069727e2623fb8e",
+    "mars-m1l2.webp": "77e1d4fad6f543aac673e7fc0a260207e07fea86a6486d49181b9f33f0613796",
+    "mars-m1l3.webp": "5acc1f536bd149eff7084bceb2bc9d3677d8fc8368139279ea168b2ff3522db0",
+    "mars-m1l4.webp": "b3c1525322f6c0368264d03e987707f5f21478822c00ba1d0be65ae09c23f002",
+    "mars-m1l5.webp": "e007b3c5c62d652a1cee8bb9e28b741eee50cd4981afada1683a93273938a6f0",
+    "mars-plate-1440.webp": "16ca26eea945f7b32fb69bb379031f45189f1e07df476b3ff96d1c711a83c25b",
+    "mars-plate-320.webp": "0068fc0d30cc830f9e0eb737725ed395384f714d0843647d2df37618c4cf9b53",
+    "mars-plate-390.webp": "62d5e66ab5aa08d7716698702bf0ac5218f83dece394ce31c407af529010c875"
+  }
+}

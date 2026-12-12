@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" fill="none" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+  <defs><linearGradient id="field-algorithm-sage" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#AB4035"/><stop offset="1" stop-color="#561E3A"/></linearGradient></defs>
+  <path fill="#FFE18A" stroke="#172F40" stroke-width="2" d="M32 1.8 41 9 54 10 55 23 62.2 32 55 41 54 54 41 55 32 62.2 23 55 10 54 9 41 1.8 32 9 23 10 10 23 9Z"/>
+  <circle cx="32" cy="32" r="27" fill="#DD8732" stroke="#142D41" stroke-width="2"/>
+  <circle cx="32" cy="32" r="25" fill="url(#field-algorithm-sage)" stroke="#FFE18A" stroke-width="3"/>
+  <path d="M14 18Q32 0 50 18" stroke="#FFFADE" stroke-width="1.5" opacity=".58"/>
+  <path d="M7 32q13 1 21 14Q16 48 7 32Zm50 0Q44 33 36 46q12 2 21-14Z" fill="#FFB63F" stroke="#632034" stroke-width="2"/>
+  <path d="M14 46q8-3 18 4 10-7 18-4-8 9-18 9t-18-9Z" fill="#F9CC65"/>
+  <path d="M32 8l6.4 12.8L52 23l-10 10 2.5 14L32 40l-12.5 7L22 33 12 23l13.6-2.2Z" fill="#FFD361" stroke="#682736" stroke-width="3"/>
+  <path d="M32 10v19L14 24l12-2Z" fill="#FFF9BE"/>
+  <path d="M32 29l11 16-11-6-11 6Z" fill="#F37C24"/>
+  <path d="M32 17l3 9 8 2-8 3-3 8-3-8-8-3 8-2Z" fill="#FFFEDE"/>
+  <path d="M32 24l3 4-3 5-3-5Z" fill="#B93D32"/>
+</svg>

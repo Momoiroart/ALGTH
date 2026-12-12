@@ -6,6 +6,7 @@ import type { CourseMap } from '../courseMapModel';
 import { DataState } from '../StudentHome';
 import { useStudentCopy } from '../copy';
 import { ScholarsRoad } from './ScholarsRoad';
+import { deriveRank } from './cultivation/rank';
 
 export function roadEntries(map: Pick<CourseMap, 'lessons' | 'byClass'>, picked: string) {
   return restrictedPapers.flatMap(paper => {
@@ -30,6 +31,7 @@ export default function ScholarsRoadPage() {
   if (!entries.length) return <DataState empty={t.noLessons}/>;
   const course = query.data.courses.find(course => course.slug === HKICO_PAPERS_COURSE);
   return <ScholarsRoad key={auth.session?.user.id} locale={auth.locale} learnerId={auth.session?.user.id}
+    rank={auth.session ? deriveRank(auth.session.user.id, query.data.lessons) : undefined}
     papers={entries.map(entry => entry.paper)} completed={entries.filter(entry => entry.done).map(entry => entry.paper.slug)}
     showStage onOpenPaper={slug => {
       const entry = entries.find(entry => entry.paper.slug === slug);

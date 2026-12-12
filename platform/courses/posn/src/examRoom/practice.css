@@ -1,0 +1,151 @@
+.hk-room .hk-practice {
+  display: grid;
+  grid-template-columns: 248px minmax(0,1fr) 247px;
+  align-items: center;
+  gap: 28px;
+  padding: 20px 29px;
+  min-height: 144px;
+  color: var(--hk-white);
+  background: var(--hk-panel);
+  border-radius: 18px;
+}
+.hk-practice h2 { display: flex; align-items: center; gap: 10px; font-size: var(--type-section); }
+.hk-practice span, .hk-practice h3 { font-size: var(--type-body); color: var(--hk-dim); }
+.hk-practice > div { display: grid; gap: 8px; }
+.hk-practice .hk-preview { padding-left: 28px; border-left: 1px solid var(--hk-dim); }
+.hk-practice pre { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.hk-practice > div:first-child pre { color: var(--hk-mint); font-size: var(--type-h3); }
+.hk-room .hk-practice button.hk-open { min-height: 58px; background: var(--hk-gold); color: var(--hk-nav); font-size: var(--type-h3); }
+.hk-overlay {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  justify-content: end;
+  background: var(--hk-scrim);
+  z-index: 900;
+  isolation: isolate;
+}
+.hk-panel {
+  width: min(550px,100%);
+  max-height: 100dvh;
+  overflow: auto;
+  overscroll-behavior: contain;
+  padding: max(24px,env(safe-area-inset-top)) 32px max(32px,env(safe-area-inset-bottom));
+  border-radius: var(--radius-stage) 0 0 var(--radius-stage);
+  background: var(--hk-paper);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.hk-panel > * { flex-shrink: 0; }
+.hk-panel > header, .hk-panel-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.hk-panel > header { position: sticky; top: -1px; background: var(--hk-paper); z-index: 2; }
+.hk-panel > header button { background: var(--hk-warm); padding: 0; }
+.hk-panel h2 { font-size: var(--type-h1); }
+.hk-panel h2 span, .hk-panel .hk-separate { color: var(--hk-teal); }
+.hk-panel .hk-separate { padding-bottom: 16px; font-weight: 700; border-bottom: 1px solid var(--hk-rule); }
+.hk-panel-label b, .hk-panel h3 { font-size: var(--type-section); }
+.hk-panel-label code, .hk-panel-label span { color: var(--hk-muted); font-size: var(--type-hud); }
+.hk-editor { display: flex; border-radius: var(--radius-control); background: var(--hk-code); height: 192px; }
+.hk-panel .hk-editor :is(pre,textarea) {
+  margin: 0;
+  padding: 16px;
+  font: var(--type-h3)/2.1 var(--font-code);
+  white-space: pre;
+  color: var(--hk-white);
+  border: 0;
+  background: none;
+  resize: none;
+  tab-size: 4;
+}
+.hk-panel .hk-editor pre { flex: none; overflow: hidden; text-align: right; color: var(--hk-dim); border-right: 1px solid var(--hk-muted); }
+.hk-editor pre span { display: block; }
+.hk-editor pre [data-active] { color: var(--hk-gold); font-weight: 700; text-decoration: underline; }
+.hk-panel .hk-editor textarea { flex: 1; width: 100%; height: 100%; overflow: auto; }
+.hk-input textarea {
+  display: block;
+  width: 100%;
+  min-height: 64px;
+  padding: 10px;
+  border: 1px solid var(--hk-muted);
+  border-radius: var(--radius-control);
+  color: var(--hk-ink);
+  background: var(--hk-white);
+  font: inherit;
+}
+.hk-panel .hk-blocks .block-editor-space { height: clamp(300px,43dvh,480px); }
+.hk-panel .hk-blocks .block-editor .blocklyToolboxCategory { min-height: 48px; min-width: 48px; margin-block: 8px; }
+.hk-panel .hk-blocks .blocklyZoom { display: none; }
+.hk-block-actions { display: flex; align-items: center; justify-content: end; gap: 8px; margin-top: 8px; }
+.hk-block-actions button { padding: 6px; }
+.hk-run { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.hk-panel .hk-run button, .hk-panel .hk-return { border-color: var(--hk-teal); color: var(--hk-teal); min-height: 52px; }
+.hk-panel .hk-run button:first-child:enabled, .hk-index button[aria-current=step] { background: var(--hk-teal); color: var(--hk-white); }
+.hk-panel .hk-return { margin-top: auto; width: 100%; }
+.hk-trace { display: grid; gap: 12px; }
+.hk-trace > div:not(.hk-panel-label) { display: flex; gap: 12px; align-items: baseline; }
+.hk-trace > div:not(.hk-panel-label) b {
+  flex: none;
+  border-radius: var(--radius-chip);
+  background: var(--hk-sea);
+  color: var(--hk-teal);
+  min-width: 28px;
+  text-align: center;
+}
+.hk-trace :is(code,pre), .hk-output pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+.hk-trace pre { color: var(--hk-teal); }
+.hk-output {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 12px;
+  min-height: 72px;
+  padding: 14px;
+  background: var(--hk-sea);
+  border-radius: var(--radius-control);
+}
+.hk-output strong { color: var(--hk-teal); }
+.hk-output pre { font-weight: 700; }
+.hk-index { display: grid; grid-template-columns: repeat(auto-fit,minmax(88px,1fr)); gap: 8px; }
+.hk-panel .hk-index button { padding: 4px; flex-direction: column; gap: 0; }
+.hk-index span { font-size: var(--type-small); }
+.hk-trace [aria-current=step] { background: var(--hk-sea); color: var(--hk-ink); }
+@media (max-width: 899px) {
+  .hk-room .hk-practice {
+    grid-template-columns: minmax(0,1fr) minmax(0,53%);
+    gap: 8px;
+    padding: 6px 12px;
+    min-height: 84px;
+  }
+  .hk-practice > div:first-child { gap: 0; }
+  .hk-practice h2 { gap: 5px; font-size: var(--type-small); }
+  .hk-practice span { font-size: var(--type-small); grid-row: 3; }
+  .hk-practice > div:first-child pre { font-size: var(--type-body); }
+  .hk-practice .hk-preview, .hk-room .hk-practice button.hk-open svg { display: none; }
+  .hk-room .hk-practice button.hk-open { padding-inline: 6px; font-size: var(--type-body); min-height: 52px; }
+  .hk-overlay { align-items: end; }
+  .hk-panel {
+    width: 100%;
+    min-height: min(668px,95dvh);
+    max-height: calc(100dvh - max(12px,env(safe-area-inset-top)));
+    padding: 20px 20px max(20px,env(safe-area-inset-bottom));
+    border-radius: var(--radius-stage) var(--radius-stage) 0 0;
+    gap: 12px;
+  }
+  .hk-panel h2 { font-size: var(--type-section); }
+  .hk-editor { height: 132px; }
+  .hk-panel .hk-editor :is(pre,textarea) { padding: 10px; font-size: var(--type-body); }
+  .hk-output { min-height: 66px; }
+  .hk-panel .hk-run button { padding-inline: 5px; gap: 5px; }
+}
+@media (max-width: 359px) {
+  .hk-panel { padding-inline: 12px; }
+  .hk-room .hk-practice { grid-template-columns: minmax(0,1fr); padding: 12px; }
+  .hk-panel-label { flex-wrap: wrap; gap: 8px; }
+}

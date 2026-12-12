@@ -5,20 +5,53 @@
 import * as THREE from 'three';
 import { antialiasFor, createRenderLoop, type RenderLoop } from '@algorithmics/stage3d';
 import { createModelDecoder, disposeModels } from '../../auth/journey/models';
+import { pairAt, type RoadArt } from './roadArt';
 import { ROAD_GATES, type RoadGate } from './roadModel';
 
 export const ROAD_STAGE_MODEL_TIMEOUT_MS = 20_000;
-export interface GatePlacement { x: number; y: number; z: number; scale: number; turn: number }
-/** The lantern road runs away from the camera: gate 0 nearest, each later gate further and slightly to the side. */
-export function gatePlacements(count: number): GatePlacement[] {
-  return Array.from({ length: Math.max(0, count) }, (_, index) => ({
-    x: index % 2 === 0 ? -0.55 : 0.55,
-    y: 0,
-    z: 4.4 - index * 2.2,
-    scale: 1 - index * 0.04,
-    turn: index % 2 === 0 ? 0.22 : -0.22,
+// CP-HK1. Local +X runs from the near landing to the far landing, Y=0 at water.
+const radius = 1.24;
+const deck = 0.24;
+const span = 1.6;
+const half = span / 2;
+const yaw = Math.PI * 0.238;
+export function islandPair() {
+  const axis = new THREE.Vector3(Math.cos(yaw), 0, -Math.sin(yaw));
+  return [-1, 1].map(side => ({
+    centre: axis.clone().multiplyScalar(side * (half + radius - 0.1)),
+    landing: axis.clone().multiplyScalar(side * half),
   }));
 }
+
+function stoneBridge() {
+  const arch = new THREE.Shape();
+  arch.moveTo(-half, deck);
+  arch.quadraticCurveTo(0, 0.84, half, deck);
+  arch.lineTo(half, 0);
+  arch.lineTo(0.62, 0);
+  arch.bezierCurveTo(0.54, 0.54, -0.54, 0.54, -0.62, 0);
+  arch.lineTo(-half, 0);
+  arch.closePath();
+  const geometry = new THREE.ExtrudeGeometry(arch, { depth: 0.44, bevelSize: 0.015, bevelThickness: 0.015 });
+  geometry.translate(0, 0, -0.22);
+  return new THREE.Mesh(geometry, new THREE.MeshStandardMaterial({ color: 0xe8c997 }));
+}
+
+function island(centre: THREE.Vector3) {
+  const base = new THREE.Group();
+  base.position.copy(centre);
+  const disc = (top: number, bottom: number, height: number, y: number, color: number) => {
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(top, bottom, height, 14),
+      new THREE.MeshStandardMaterial({ color, flatShading: true }));
+    mesh.position.y = y;
+    base.add(mesh);
+  };
+  disc(radius + 0.08, radius + 0.08, 0.012, 0.01, 0x376e78);
+  disc(radius, radius - 0.12, 0.19, 0.095, 0x90755d);
+  disc(radius, radius, 0.05, deck - 0.025, 0xb5c878);
+  return base;
+}
+
 /** Unique gate models of the path, in stop order (a paper list may repeat a gate only by mistake). */
 export function stageGates(stops: readonly { gate: RoadGate }[]): RoadGate[] {
   const seen = new Set<RoadGate>();
@@ -42,10 +75,8 @@ export const cutsceneProgress = (ms: number) => Math.min(1, Math.max(0, ms / CUT
 export interface RoadStageOptions {
   gates: readonly RoadGate[];
   reducedMotion?: boolean;
-  /** Capture mode only (harness stills): keep the drawing buffer so canvas.toDataURL returns the frame. */
   preserveDrawingBuffer?: boolean;
-  /** Capture mode only: show just the focused gate (neighbours would stand in front or behind the still). */
-  isolateFocus?: boolean;
+  art?: RoadArt;
   onReady?: () => void;
   onLost?: (reason: string) => void;
 }
@@ -67,85 +98,110 @@ export function mountRoadStage(host: HTMLElement, options: RoadStageOptions): Ro
   host.append(canvas);
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor(), alpha: false, powerPreference: 'low-power', preserveDrawingBuffer: options.preserveDrawingBuffer ?? false });
   renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.setClearColor('#2b2440');
   const scene = new THREE.Scene();
-  scene.fog = new THREE.Fog('#2b2440', 10, 26);
-  const camera = new THREE.PerspectiveCamera(38, 1, 0.1, 80);
-  camera.position.set(0, 2.6, 9.4);
-  const look = new THREE.Vector3(0, 1.1, 0);
+  const camera = new THREE.OrthographicCamera(-4, 4, 4, -4, 0.1, 60);
+  const look = new THREE.Vector3(0, 0.7, 0);
+  camera.position.set(0, 9.7, 10);
   camera.lookAt(look);
-  scene.add(new THREE.HemisphereLight('#ffe9c4', '#3a2c4e', 1.15));
-  const key = new THREE.DirectionalLight('#ffd9a0', 2.1);
+  scene.add(new THREE.HemisphereLight(0xfff5e0, 0x73849e, 1.55));
+  const key = new THREE.DirectionalLight(0xffe3af, 2.1);
   key.position.set(-5, 8, 6);
   scene.add(key);
-  const road = new THREE.Mesh(new THREE.PlaneGeometry(3.2, 30), new THREE.MeshStandardMaterial({ color: '#332a45', roughness: 1 }));
-  road.rotation.x = -Math.PI / 2;
-  road.position.set(0, -0.02, -4);
-  scene.add(road);
-  const loaded: THREE.Object3D[] = [];
+  const water = new THREE.PlaneGeometry(50, 50, 1, 40);
+  water.rotateX(-Math.PI / 2);
+  const colours = [];
+  for (let i = 0; i < water.attributes.position.count; i++) {
+    const t = THREE.MathUtils.smoothstep(water.attributes.position.getZ(i), -5, 5);
+    colours.push(...new THREE.Color(0xb9e3ce).lerp(new THREE.Color(0x205471), t).toArray());
+  }
+  water.setAttribute('color', new THREE.Float32BufferAttribute(colours, 3));
+  scene.add(new THREE.Mesh(water, new THREE.MeshBasicMaterial({ vertexColors: true })));
+  const islands = islandPair();
+  const pair = new THREE.Group();
+  const pads = islands.map(point => island(point.centre));
+  pair.add(...pads);
+  scene.add(pair);
+  const models = new Map<RoadGate, THREE.Object3D>();
   const decoder = createModelDecoder();
   const abort = new AbortController();
   let disposed = false, ready = false, paused = false, focus = 0;
   let loop: RenderLoop | undefined;
-  const placements = gatePlacements(options.gates.length);
-  const resize = (width: number, height: number) => { camera.aspect = width / Math.max(1, height); camera.updateProjectionMatrix(); };
-  const draw = () => renderer.render(scene, camera);
-  /** A gate's own size decides how far the camera stands, so a tall hall and a wide qilin both frame whole. */
-  const radii: number[] = [];
-  /** Keep depth in the live map without making neighboring roofs compete with the focused gate. */
-  const gateModels: THREE.Object3D[] = [];
-  const gateMaterials: [THREE.Material, number, boolean, boolean][][] = [];
-  const placeCamera = () => {
-    gateModels.forEach((model, index) => {
-      model.visible = !options.isolateFocus || index === focus;
-      for (const [material, opacity, transparent, depthWrite] of gateMaterials[index] ?? []) {
-        const faded = !options.isolateFocus && index !== focus;
-        material.opacity = opacity * (faded ? (index > focus ? 0.22 : 0.12) : 1);
-        material.transparent = faded || transparent;
-        material.depthWrite = !faded && depthWrite;
-      }
+  let aspect = 1;
+  function fitPair() {
+    // Project only the two visible pads, the bridge and their mounted models into camera space.
+    pair.updateMatrixWorld(true);
+    camera.updateMatrixWorld();
+    const bounds = new THREE.Box3();
+    pair.traverseVisible(node => {
+      if (!(node instanceof THREE.Mesh)) return;
+      const geometry = node.geometry;
+      if (!geometry.boundingBox) geometry.computeBoundingBox();
+      const transform = new THREE.Matrix4().multiplyMatrices(camera.matrixWorldInverse, node.matrixWorld);
+      bounds.union(geometry.boundingBox.clone().applyMatrix4(transform));
     });
-    const index = Math.min(focus, Math.max(0, placements.length - 1));
-    const spot = placements[index] ?? placements[0];
-    if (!spot) return;
-    const distance = Math.max(4.6, (radii[index] ?? 1.4) * 2.6);
-    camera.position.set(spot.x * 0.4, 2.6 + distance * 0.12, spot.z + distance);
-    look.set(spot.x, 1.1, spot.z);
-    camera.lookAt(look);
+    if (bounds.isEmpty()) return;
+    const halfWidth = Math.max(Math.abs(bounds.min.x), Math.abs(bounds.max.x));
+    const halfHeight = 1.06 * Math.max(Math.abs(bounds.min.y), Math.abs(bounds.max.y), halfWidth / aspect);
+    camera.left = -halfHeight * aspect;
+    camera.right = halfHeight * aspect;
+    camera.bottom = -halfHeight;
+    camera.top = halfHeight;
+    camera.updateProjectionMatrix();
+  }
+  const resize = (width: number, height: number) => {
+    aspect = Math.max(1, width) / Math.max(1, height);
+    fitPair();
   };
+  const draw = () => renderer.render(scene, camera);
+  function placePair() {
+    const gates = pairAt(options.gates, focus);
+    pads.forEach((pad, i) => { pad.visible = !!gates[i]; });
+    for (const [gate, model] of models) {
+      const i = gates.indexOf(gate);
+      model.visible = i !== -1;
+      if (i !== -1) {
+        model.position.copy(islands[i].centre);
+        model.position.y = deck;
+        model.rotation.y = i ? -0.3 : 0.44;
+      }
+    }
+    fitPair();
+  }
+  async function fetchModel(url: string) {
+    const response = await fetch(url, { signal: abort.signal, credentials: 'omit' });
+    if (!response.ok) throw Error('road-stage-model');
+    const { scene: model } = await decoder.parse(await response.arrayBuffer());
+    if (disposed) { disposeModels([model]); throw Error('road-stage-disposed'); }
+    return model;
+  }
   const load = async () => {
     const timeout = setTimeout(() => abort.abort(), ROAD_STAGE_MODEL_TIMEOUT_MS);
     try {
-      await Promise.all(options.gates.map(async (gate, index) => {
-        const response = await fetch(ROAD_GATES[gate].model, { signal: abort.signal, credentials: 'omit' });
-        if (!response.ok) throw new Error('road-stage-model');
-        const parsed = await decoder.parse(await response.arrayBuffer());
-        if (disposed) { disposeModels([parsed.scene]); return; }
-        const model = parsed.scene;
-        model.name = `road-gate-${gate}`;
+      const asset = options.art?.bridge;
+      const bridge = asset ? await fetchModel(asset.url) : stoneBridge();
+      if (disposed) { disposeModels([bridge]); return; }
+      bridge.rotation.y = yaw;
+      if (asset) bridge.scale.setScalar(span / asset.span);
+      bridge.visible = options.gates.length >= 2;
+      pair.add(bridge);
+      await Promise.all([...new Set(options.gates)].map(async gate => {
+        const model = await fetchModel(ROAD_GATES[gate].model);
+        if (disposed) { disposeModels([model]); return; }
         const box = new THREE.Box3().setFromObject(model);
         const size = box.getSize(new THREE.Vector3());
-        const scale = size.y > 0 ? Math.min(2.4 / size.y, 3.2 / Math.max(size.x, size.z, 0.001)) : 1;
-        model.scale.setScalar(scale);
-        radii[index] = size.length() * 0.5 * scale;
-        const spot = placements[index] ?? placements[0]!;
-        model.position.set(spot.x, spot.y, spot.z);
-        model.rotation.y = spot.turn;
-        scene.add(model);
-        loaded.push(model);
-        gateModels[index] = model;
-        const materials = new Set<THREE.Material>();
-        model.traverse(node => {
-          const mesh = node as THREE.Mesh;
-          if (mesh.isMesh) for (const material of [mesh.material].flat()) materials.add(material);
-        });
-        gateMaterials[index] = [...materials].map(m => [m, m.opacity, m.transparent, m.depthWrite]);
+        const centre = box.getCenter(new THREE.Vector3());
+        model.position.sub(new THREE.Vector3(centre.x, box.min.y, centre.z));
+        const mount = new THREE.Group();
+        mount.add(model);
+        mount.scale.setScalar(Math.min(1.85 / size.y, 1.92 / Math.max(size.x, size.z)));
+        pair.add(mount);
+        models.set(gate, mount);
       }));
       if (disposed) return;
+      placePair();
       ready = true;
-      placeCamera();
-      options.onReady?.();
       loop?.wake();
+      options.onReady?.();
     } catch {
       if (!disposed) options.onLost?.('road-stage-load');
     } finally {
@@ -158,16 +214,7 @@ export function mountRoadStage(host: HTMLElement, options: RoadStageOptions): Ro
       onLost: reason => { options.onLost?.(reason); },
       deferProbe: true,
     });
-    if (options.reducedMotion) loop.idle(null);
-    else {
-      let sway = 0;
-      loop.idle(dt => {
-        if (paused || !ready) return;
-        sway += dt * 0.0004;
-        camera.position.x = placements[Math.min(focus, placements.length - 1)]?.x * 0.4 + Math.sin(sway) * 0.08;
-        camera.lookAt(look);
-      });
-    }
+    loop.idle(null);
     resize(host.clientWidth || 1, host.clientHeight || 1);
     void load().then(() => loop?.probe());
   } catch {
@@ -175,25 +222,30 @@ export function mountRoadStage(host: HTMLElement, options: RoadStageOptions): Ro
   }
   return {
     get ready() { return ready; },
-    focusGate(index) { focus = Math.max(0, Math.min(index, Math.max(0, placements.length - 1))); if (ready) { placeCamera(); loop?.wake(); } },
+    focusGate(index) {
+      focus = Math.max(0, Math.min(index, options.gates.length - 1));
+      if (ready) { placePair(); loop?.wake(); }
+    },
     setPaused(value) { paused = value; },
     playCutscene(done) {
-      if (!loop || disposed) { done?.(); return () => {}; }
+      if (!loop || disposed || options.reducedMotion) { done?.(); return () => {}; }
       let playing = true;
       const started = performance.now();
       loop.animate(() => {
         if (disposed || !playing) return false;
+        if (paused) return true;
         const ms = performance.now() - started;
         const t = cutsceneProgress(ms);
-        camera.position.set(0, 2.6 + Math.sin(t * Math.PI) * 0.5, 9.4 - t * 3.2);
-        camera.lookAt(look);
-        if (ms >= CUTSCENE_TOTAL_MS) { playing = false; placeCamera(); done?.(); return false; }
+        camera.zoom = 1 - 0.06 * Math.sin(t * Math.PI);
+        camera.updateProjectionMatrix();
+        if (ms >= CUTSCENE_TOTAL_MS) { playing = false; done?.(); return false; }
         return true;
       });
       return () => {
         if (!playing || disposed) return;
         playing = false;
-        placeCamera();
+        camera.zoom = 1;
+        camera.updateProjectionMatrix();
         loop?.wake();
       };
     },
@@ -202,7 +254,7 @@ export function mountRoadStage(host: HTMLElement, options: RoadStageOptions): Ro
       disposed = true;
       abort.abort();
       loop?.dispose();
-      disposeModels(loaded);
+      disposeModels([scene]);
       renderer.dispose();
       canvas.remove();
     },

@@ -1,165 +1,113 @@
-/* HKICO E3 Scholar's Road: the lantern-road route map, cutscene card and themed review screen.
-   Presentation only: reduced motion and Lite degrade to the same layout without animation. */
 .scholars-road {
-  --road-ink: #1b2440;
-  --road-gold: #e8b45a;
-  --road-paper: #fff8ec;
-  --road-lantern: #d8433a;
+  container: road / inline-size;
+  color: var(--color-ink);
+  font: var(--type-body)/var(--leading-body) var(--font-body);
+  --road-accent: var(--color-primary);
+  --road-soft: var(--color-primary-soft);
+}
+:root[data-theme=dark] .scholars-road {
+  --road-accent: var(--trail-now-ink);
+  --road-soft: var(--trail-now-bg);
+}
+.scholars-road :is(h1,h2,p,ol) { margin: 0; padding: 0; line-height: 1.5; }
+.scholars-road :is(.road-head,.road-list-head,.road-tour-actions) {
   display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-height: 100%;
-  padding: 16px clamp(12px, 3vw, 28px) 20px;
-  background-color: #2b2440;
-  background-image: linear-gradient(180deg, #2b2440 0%, #3a2c4e 62%, #4a3350 100%);
-  color: var(--road-paper);
-}
-.road-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px 14px; }
-.road-title { margin: 0; font-size: clamp(1.15rem, 2.4vw, 1.5rem); font-weight: 700; }
-.road-progress { margin: 0; opacity: .8; font-size: .9rem; }
-.road-back { border: 0; background: transparent; color: inherit; font-size: 1.4rem; line-height: 1; cursor: pointer; padding: 2px 8px; }
-
-.road-paths { display: flex; flex-wrap: wrap; gap: 8px; }
-/* The app tab-track token is cream; keep this track dark so cream inactive tabs and the gold selection both read. */
-.scholars-road .road-paths[role=tablist] { background-color: #41344e; }
-.road-path {
-  border: 1px solid rgba(232, 180, 90, .45);
-  border-radius: 999px;
-  padding: 7px 14px;
-  background-color: var(--road-paper);
-  color: var(--road-ink);
-  font: inherit;
-  cursor: pointer;
-}
-.road-path-active { background-color: var(--road-gold); border-color: var(--road-gold); font-weight: 700; }
-.road-path-count { margin-left: 8px; font-size: .78rem; opacity: .85; }
-
-.road-map {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: stretch;
-  gap: 12px;
-  margin: 0;
-  padding: 18px 6px 12px;
-  list-style: none;
-  background:
-    radial-gradient(120% 60% at 50% 0%, rgba(232, 180, 90, .12), transparent 70%),
-    repeating-linear-gradient(90deg, rgba(232, 180, 90, .18) 0 10px, transparent 10px 34px) 0 74% / 100% 2px no-repeat;
-  border-radius: 14px;
-}
-.road-gate { flex: 1 1 150px; min-width: 132px; }
-.road-gate-open {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  width: 100%;
-  padding: 14px 10px 12px;
-  border: 1px solid rgba(232, 180, 90, .5);
-  border-radius: 12px;
-  background-color: #41344e;
-  color: inherit;
-  font: inherit;
-  text-align: center;
-  cursor: pointer;
-}
-.road-gate-open:hover, .road-gate-open:focus-visible { outline: 2px solid var(--road-gold); outline-offset: 2px; }
-.road-gate-lantern { width: 18px; height: 26px; border-radius: 9px 9px 6px 6px; background: var(--road-lantern); box-shadow: 0 0 12px rgba(232, 180, 90, .65); }
-.road-gate.road-done .road-gate-lantern { background: var(--road-gold); }
-.road-gate.road-ahead .road-gate-lantern { filter: grayscale(.7); opacity: .55; }
-.road-gate-name { font-weight: 700; }
-.road-gate-set { font-size: .8rem; opacity: .85; }
-.road-gate-ribbon { font-size: .72rem; color: var(--road-gold); border: 1px solid rgba(232, 180, 90, .55); border-radius: 999px; padding: 1px 8px; }
-.road-gate-state { min-height: 1em; font-size: .74rem; opacity: .8; }
-.road-gate-seal { margin-top: 2px; }
-.road-gate.road-now .road-gate-open { background-color: #554059; border-color: var(--road-gold); box-shadow: 0 0 0 1px rgba(232, 180, 90, .4); }
-.road-special .road-gate-ribbon { background: rgba(232, 180, 90, .25); }
-
-.road-main {
-  align-self: flex-start;
-  padding: 12px 22px;
-  border: 0;
-  border-radius: 12px;
-  background-color: var(--road-gold);
-  background-image: linear-gradient(180deg, #f2c56b, #df9d3f);
-  color: var(--road-ink);
-  font: inherit;
-  font-weight: 700;
-  cursor: pointer;
-}
-.road-main:hover, .road-main:focus-visible { outline: 2px solid #fff3d6; outline-offset: 2px; }
-
-.road-review {
-  display: flex;
-  flex-direction: column;
+  justify-content: space-between;
   align-items: center;
   gap: 8px;
-  padding: 22px 18px;
-  border: 1px solid rgba(232, 180, 90, .5);
-  border-radius: 14px;
-  background-color: #41344e;
-  text-align: center;
 }
-.road-review h2 { margin: 0; font-size: 1.2rem; }
-.road-review p { margin: 0; max-width: 46ch; opacity: .9; }
-.road-review .road-main { margin-top: 8px; }
-
-.road-tour {
-  position: fixed;
-  inset: auto 12px 12px;
-  max-width: 360px;
-  margin-left: auto;
-  padding: 14px 16px;
-  border: 1px solid var(--road-gold);
-  border-radius: 12px;
-  background: var(--road-paper);
-  color: var(--road-ink);
-  box-shadow: 0 10px 28px rgba(0, 0, 0, .35);
-  z-index: 60;
+.scholars-road .road-title { font-size: var(--type-h1); }
+.scholars-road button {
+  min-height: 48px;
+  min-width: 48px;
+  color: var(--color-ink);
+  background: var(--color-surface);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font: inherit;
+  padding: 6px 16px;
+  cursor: pointer;
 }
-.road-tour p { margin: 0 0 10px; }
-.road-tour-actions { display: flex; justify-content: flex-end; gap: 10px; }
-.road-tour-skip, .road-tour-next { border: 1px solid var(--road-gold); border-radius: 10px; padding: 7px 14px; font: inherit; cursor: pointer; }
-.road-tour-skip { background: transparent; color: inherit; }
-.road-tour-next { background: var(--road-gold); color: var(--road-ink); font-weight: 700; }
-
-@media (prefers-reduced-motion: reduce) {
-  .road-gate-lantern { box-shadow: none; }
+.scholars-road button:hover { border-color: var(--road-accent); }
+.scholars-road .road-back { min-width: 72px; font-weight: 800; }
+.scholars-road .road-paths[role=tablist] {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  max-width: 482px;
+  gap: 8px;
+  margin: 12px 0;
+  background: transparent;
 }
-
-/* E4: royal exam hall summary, paused-save indigo seal, path tabs already above. */
-.road-hall {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 10px 14px;
-  padding: 12px 16px;
-  border: 1px solid rgba(232, 180, 90, .4);
-  border-radius: 12px;
-  background-color: #41344e;
-  background-image: linear-gradient(180deg, rgba(232, 180, 90, .14), rgba(232, 180, 90, .04));
+.scholars-road .road-path { min-height: 50px; padding-inline: 2px; }
+.scholars-road .road-paths .road-path[role=tab][aria-selected=true],
+.scholars-road .road-gate[data-state=now] button {
+  background: var(--road-soft);
+  color: var(--road-accent);
+  border-color: var(--road-accent);
+  font-weight: 800;
+  text-decoration: none;
 }
-.road-hall-lantern { width: 14px; height: 22px; border-radius: 8px 8px 5px 5px; background: var(--road-gold); box-shadow: 0 0 10px rgba(232, 180, 90, .7); }
-.road-hall-title { margin: 0; font-size: 1rem; }
-.road-hall-best { margin: 0; opacity: .9; }
-.road-hall-seal { margin-left: auto; }
-/* Paused-save papers (Blockly 6, Python 7): the saved D8 seal tinted indigo until a dedicated seal is approved. */
-.road-seal-paused, .road-hall-seal { filter: none; }
-.road-seal-paused { filter: hue-rotate(198deg) saturate(1.15) brightness(.92); }
-.road-paused .road-gate-lantern { background: #4a4e8f; box-shadow: 0 0 12px rgba(74, 78, 143, .75); }
-.road-paused .road-gate-ribbon { color: #b9bdf0; border-color: rgba(140, 146, 214, .7); }
-
-/* E4: route-map / cutscene surface. Full 3D fills the box; the still fallback shares it. */
+.road-layout { display: grid; grid-template-columns: minmax(0,1fr); gap: 16px; }
+.road-visual { min-width: 0; position: relative; align-self: start; }
 .scholars-road-stage {
   position: relative;
-  width: 100%;
-  min-height: 220px;
-  aspect-ratio: 16 / 9;
-  max-height: 46vh;
   overflow: hidden;
-  border-radius: 14px;
-  background: #2b2440;
+  border-radius: var(--radius-control);
+  aspect-ratio: 358 / 324;
+  background: var(--color-surface);
 }
-.scholars-road-stage-canvas, .scholars-road-stage-still { position: absolute; inset: 0; }
-.scholars-road-stage-still { min-height: 100%; }
+.scholars-road-stage :is(.scholars-road-stage-canvas,.stage25d) { position: absolute; inset: 0; }
+.scholars-road-stage .stage25d-layer { opacity: 1; transform: none; }
+.scholars-road-stage-canvas { visibility: hidden; }
+.scholars-road-stage[data-ready] .scholars-road-stage-canvas { visibility: visible; }
+.scholars-road .road-tour {
+  position: absolute;
+  inset: auto 10px 10px;
+  z-index: 1;
+  padding: 12px;
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  box-shadow: var(--e2);
+}
+.road-tour-actions { margin-top: 8px; }
+.scholars-road .road-tour-next { background: var(--color-primary); color: var(--color-on-primary); }
+.scholars-road .road-list-head { min-height: 40px; margin-bottom: 8px; flex-wrap: wrap; }
+.scholars-road .road-list-head h2 { font-size: var(--type-h2); }
+.road-list-head span, .road-hall p, .road-gate small { color: var(--color-muted); font-size: var(--type-small); }
+.scholars-road .road-map { display: grid; gap: 8px; list-style: none; }
+.scholars-road .road-gate-open {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: start;
+  width: 100%;
+  min-height: 76px;
+  padding: 8px 14px;
+  scroll-margin-block: 12px calc(var(--nav-h, 74px) + env(safe-area-inset-bottom) + 12px);
+}
+.road-gate-open strong { font-size: var(--type-h3); }
+.road-gate-open small { display: block; font-weight: 500; }
+.road-gate-open b { color: var(--road-accent); flex-shrink: 0; }
+.road-gate[data-state=now] small { color: inherit; }
+.road-hall { background: var(--color-surface); padding: 14px 16px; margin-top: 20px; border-radius: var(--radius-control); }
+.scholars-road .road-hall h2 { font-size: var(--type-h3); }
+@container road (min-width: 820px) {
+  .scholars-road .road-back { min-width: 110px; }
+  .scholars-road .road-paths[role=tablist] { margin: 16px 0 20px; gap: 10px; }
+  .road-layout { grid-template-columns: minmax(0,566fr) minmax(0,574fr); gap: 3%; }
+  .scholars-road-stage { aspect-ratio: 566 / 620; }
+  .scholars-road .road-list-head { min-height: 56px; }
+  .scholars-road .road-gate-open { min-height: 80px; }
+  .road-gate-open strong { font-size: var(--type-section); }
+  .road-list-head span, .road-hall p, .road-gate small { font-size: var(--type-body); }
+}
+@container road (max-width: 819px) {
+  .road-layout { padding-bottom: calc(var(--nav-h, 74px) + env(safe-area-inset-bottom) + 12px); }
+  .scholars-road .road-title { font-size: clamp(20px,6.7cqi,26px); }
+  .road-visual { width: 100%; max-width: 480px; justify-self: center; }
+}
+@container road (max-width: 299px) {
+  .scholars-road .road-path { font-size: var(--type-small); }
+  .scholars-road .road-tour { position: relative; inset: auto; }
+}

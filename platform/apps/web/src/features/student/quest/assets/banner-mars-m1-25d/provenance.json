@@ -1,0 +1,18 @@
+{
+  "source": "quest-25d-scale-3mod",
+  "archive": "Mars-M1-25D-assets.zip",
+  "sha256": "813941d457a2172b31376f1efbfd00c5b1e325990c1e9623f65c63d1e5a8b51f",
+  "files": {
+    "mars-m1-bg.webp": "651f41724d498cc4fe6d5d5b007835179216866315a7ecf208338daae1914923",
+    "mars-m1-char.webp": "6ce7ed703d7344be50cea3771c5ce57be26be37f39712fefa1415a58d5e4dadb",
+    "mars-m1-click-char.webp": "35e929200e00d27eba89c939bd060f810818f6a2a63bd65b559aadff8886b47f",
+    "mars-m1-click-fx.webp": "4f28ca936d4d7777275ffeb652a6fcae5ff06b044a5334d8b98470966512d3ca",
+    "mars-m1-fg.webp": "1f2a6f3b92e8239ef6517071173b28764c2525eb3b4a0e44175f02586836ba73",
+    "mars-m1-hover-char.webp": "18629b3d6672d0bac065404e7021cb62e41a2ca925482d4db0980ed8be173b9f",
+    "mars-m1-hover-fx.webp": "5ce4f913573b161c913c4f2222b8120eaed70efb2abfe387658eb3b13e775900",
+    "mars-m1-idle-ambient.webp": "4911208b92f5894c70706591a7b528cf02ab5422d8cba820cf290e10c08352a7",
+    "mars-m1-mid.webp": "4c6e6c4638cdc08f2212673c60836457734d2f0596b8d709b279d98ba511a01a",
+    "mars-m1-peek.webp": "d18bb2b6c314aa0ef4009be4b1109a53e288266088fb63db4c032bbbdd8d8ec9",
+    "mars-m1-still.webp": "ee28f58e85174ed9a397e4122afe6f550e726caae7b01f95557726b0670a6bb3"
+  }
+}

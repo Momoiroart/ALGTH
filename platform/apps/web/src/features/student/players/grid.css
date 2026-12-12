@@ -9,6 +9,74 @@
 
 .ck-stage-wrap { display: flex; flex-direction: column; width: 100%; min-width: 0; }
 
+/* The 3D plan canvas owns the space below the plan. Remove the flat grid's
+   margins only when the live scene has actually loaded. */
+.ck .kit-gamezone-scene[data-header] > .kit-gamezone-board-slot:has(.stage-kit:is([data-theme-id="ck-courtyard"], [data-theme-id="ck-guardians"])[data-stage=live]) {
+  margin: 0;
+}
+.ck .kit-gamezone-scene:has(.stage-kit:is([data-theme-id="ck-courtyard"], [data-theme-id="ck-guardians"])[data-stage=live]) .kit-gamezone-header {
+  background: var(--map-stone-dark);
+  padding-bottom: 6px;
+}
+
+/* Frost Peaks #4358: the queue has its own row above the camera, including
+   while loading, in Lite and when WebGL is off. The hold count reserves its
+   width before pointerdown, so the drop target never shifts under a finger. */
+.ck :is([data-frost], [data-castle], [data-tower]) .kit-gamezone-scene[data-header] {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr);
+  place-items: stretch;
+  min-height: 260px;
+  background: var(--map-sky);
+}
+.ck :is([data-frost], [data-castle], [data-tower]) .kit-gamezone-header {
+  grid-area: 1 / 1;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  background: var(--map-sky);
+  border-bottom: 1px solid var(--map-sea);
+}
+.ck :is([data-frost], [data-castle], [data-tower]) .kit-gamezone-header .kit-program { min-width: 0; flex: 1; }
+.ck :is([data-frost], [data-castle], [data-tower]) .kit-gamezone-header .kit-program-strip { flex-wrap: nowrap; overflow-x: auto; }
+.ck :is([data-frost], [data-castle], [data-tower]) .kit-gamezone-scene[data-header] > .kit-gamezone-board-slot,
+.ck :is([data-frost], [data-castle], [data-tower]) .kit-gamezone-bg { grid-area: 2 / 1; margin: 0; }
+.ck :is([data-frost], [data-castle], [data-tower]) .kit-gamezone-board-slot { overflow: hidden; }
+.ck :is([data-frost], [data-castle], [data-tower]) .kit-gamezone-bg .gz-plate-mid { display: none; }
+.ck :is([data-frost], [data-castle], [data-tower]) .kit-gamezone-board-slot .kit-grid-tile[data-kind=sand] {
+  background: var(--map-sky);
+  box-shadow: 0 4px 0 var(--map-sea), inset 0 0 0 2px var(--map-lobby-sea-foam);
+}
+.ck :is([data-frost], [data-castle], [data-tower]) .ck-frost-count {
+  display: grid; place-items: center; flex: 0 0 48px; min-height: 44px;
+  border-radius: var(--radius-control); font-weight: 800; font-variant-numeric: tabular-nums;
+  background: var(--color-surface); color: var(--color-primary);
+}
+.ck :is([data-frost], [data-castle], [data-tower]) .ck-frost-count[data-counting] {
+  color: var(--color-on-primary); background: var(--color-primary);
+}
+
+.ck [data-tower=rest] .kit-gamezone-scene { translate: none; rotate: none; animation: none; }
+.ck [data-tower] .kit-gamezone-header { background: var(--island-desert-soft); }
+.ck [data-tower] .kit-gamezone-board-slot .kit-grid-tile[data-kind=sand] {
+  background: var(--island-desert-soft);
+  box-shadow: 0 4px 0 var(--island-desert-ink), inset 0 0 0 2px var(--map-sand-pad);
+}
+.ck [data-tower] .kit-grid-tile[data-lit] > img { filter: drop-shadow(0 0 6px var(--map-lamp)); }
+.ck [data-castle] .ck-key-count {
+  display: flex; align-items: center; justify-content: center; gap: 2px;
+  color: var(--ink); background: var(--island-desert-soft);
+  border-radius: var(--radius-control); min-height: 44px; flex: 0 0 54px;
+  font-weight: 800; font-variant-numeric: tabular-nums;
+}
+.ck [data-castle] .ck-key-count img { display: block; width: 30px; height: 30px; object-fit: contain; }
+.ck [data-castle] .kit-gamezone-header { background: var(--color-primary-soft); }
+.ck [data-castle] .kit-gamezone-board-slot .kit-grid-tile[data-kind=sand] {
+  background: var(--color-primary-soft);
+  box-shadow: 0 4px 0 var(--map-stone-dark), inset 0 0 0 2px var(--color-surface);
+}
+
 /* The fixed view tilts the board, not the controls. Solid paints keep the same landmarks in Lite. */
 .ck [data-terrain] .kit-gamezone-board-slot .kit-grid { background: none; box-shadow: none; transform: perspective(780px) rotateX(23deg); }
 .ck [data-terrain] .kit-gamezone-board-slot .kit-grid-tile:not([data-kind=gap]) {

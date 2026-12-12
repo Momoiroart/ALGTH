@@ -15,8 +15,8 @@ export const guardianCopy: Record<Locale, PlanCopy> = {
     keysHint: action => `${action ? `Space = ${action}` : '←↑↓→'}, then press Play.`,
     pongName: 'Pong', kitName: 'Kit', pongTicks: 'Program steps',
     // rules.ts clears a guardian only from the square beside Kit, so the hints say where to stand.
-    hint: stage => stage <= 3 ? 'Stand by the guardian, tap Sword.' : stage <= 6 ? 'Sword by each guardian.' : 'Move, Sword, move, Push, Play.',
-    program: 'Plan', play: 'Play', clear: 'Clear', removeStep: n => `Remove step ${n}`,
+    hint: stage => stage <= 3 ? 'Stand by the guardian, then Sword.' : stage <= 6 ? 'Sword by each guardian.' : stage <= 9 ? 'Move, Sword, move, Push, Play.' : 'Clear all three guardians.',
+    program: 'Drag commands here', play: 'Play', clear: 'Clear', removeStep: n => `Remove step ${n}`,
     dropped: (name, times, count) => `${times > 1 ? `${name} ×${times}` : name} added. ${count} in plan.`,
     say: {
       start: 'Stand by a guardian, Sword, then Play!', edge: 'The edge! Fix the plan.',
@@ -41,11 +41,11 @@ export const guardianCopy: Record<Locale, PlanCopy> = {
     reset: 'เริ่มใหม่', nextTask: 'ขั้นต่อไป', finish: 'จบบท', replay: 'อีกรอบ',
     keysHint: action => `${action ? `Space = ${action}` : '←↑↓→'} แล้วกดเล่น`,
     pongName: 'ป๋อง', kitName: 'อัศวิน\u2060คิด', pongTicks: 'ขั้นโปรแกรม',
-    hint: stage => stage <= 3 ? 'ยืนข้างผู้พิทักษ์ กดดาบ' : stage <= 6 ? 'กดดาบข้างผู้พิทักษ์ทุกตัว' : 'เดิน ดาบ เดิน ผลัก กดเล่น',
-    program: 'แผน', play: 'เล่น', clear: 'ล้าง', removeStep: n => `ลบขั้นที่ ${n}`,
+    hint: stage => stage <= 3 ? 'ยืนข้างผู้พิทักษ์ ลากดาบ' : stage <= 6 ? 'กดดาบข้างผู้พิทักษ์ทุกตัว' : stage <= 9 ? 'เดิน ดาบ เดิน ผลัก กดเล่น' : 'จัดการให้ครบสามตัว',
+    program: 'ลากคำสั่งมาที่นี่', play: 'เล่น', clear: 'ล้าง', removeStep: n => `ลบขั้นที่ ${n}`,
     dropped: (name, times, count) => `เพิ่มคำสั่ง${name}${times > 1 ? ` ${times} ครั้ง` : ''}แล้ว แผนมี ${count} คำสั่ง`,
     say: {
-      start: 'ยืนข้างผู้พิทักษ์ กดดาบ แล้วกดเล่น!', edge: 'สุดขอบแล้ว แก้แผนนะ',
+      start: 'ยืนข้างผู้พิทักษ์ ลากดาบ แล้วกดเล่น!', edge: 'สุดขอบแล้ว แก้แผนนะ',
       rock: 'ชนหิน! แก้แผน', gap: 'ช่องว่าง! ใช้ลัง',
       blockedCrate: 'ลังขวาง! ผลักก่อนนะ', noCrate: 'ยืนข้างลังนะ',
       pushed: 'ลังเลื่อน!', bridge: 'ถมช่องแล้ว!',

@@ -51,6 +51,21 @@ const mount = async (props: Partial<PyStepsPlayerProps> = {}) => {
   await act(async () => { root!.render(createElement(PyStepsPlayer, { lesson, locale: 'en', ...props })); await settle(); });
 };
 const byTest = (testId: string) => find(el => el.getAttribute('data-testid') === testId);
+
+it('presents the finished server snapshot only, without choices, and reviews a locked mistake', async () => {
+  const marking = fakeMarking({ finished: true, score: 0, best: 1, unmarked: [3],
+    answers: [{ step: 1, choice: 'a', correct: false }] });
+  const renderTestResult = vi.fn<NonNullable<PyStepsPlayerProps['renderTestResult']>>(() => createElement('div', { 'data-testid': 'hall' }));
+  await mount({ marking, renderTestResult });
+  const result = renderTestResult.mock.lastCall![0];
+  expect(result).toMatchObject({ score: 0, best: 1, total: total - 1, marks: ['wrong', 'blank', 'unmarked'] });
+  expect(result).not.toHaveProperty('answers');
+  await act(async () => { result.review(0); await settle(); });
+  expect(byTest('hall')).toBeNull();
+  expect(marking.restart).not.toHaveBeenCalled();
+  expect(marking.check).not.toHaveBeenCalled();
+  expect(marking.finish).not.toHaveBeenCalled();
+});
 const click = async (testId: string) => {
   const button = byTest(testId);
   expect(button, testId).not.toBeNull();

@@ -29,7 +29,10 @@ import { knightWorldTitle } from './assets/assetRegistry';
 import { isDesertCourse } from './chart/desertPlaces';
 import { HkicoExpedition } from './expedition/HkicoExpedition';
 import { LessonAtlas } from './atlas/LessonAtlas';
+import { ExpandedAtlas } from './atlas/ExpandedAtlas';
+import { expansionFor, marsStops, paperStops } from './atlas/expansion';
 import { atlasFor } from './atlas/atlasWorlds';
+import { ScholarBanner } from './quest/ScholarBanner';
 import { QuestPicker } from './quest/QuestPicker';
 import { webglAvailable } from './harbor/useHarborScene';
 import { isCalm } from '@algorithmics/course-sdk';
@@ -105,6 +108,13 @@ function CourseMapView() {
     {/* Every supported course collects its passed lessons across all units; the catalog decides support, not a course ID. */}
     <TrapDeck lessons={source} t={t} locale={auth.locale} classId={classId} learner={auth.profile?.display_name}/>
   </details>;
+  const expansion = course && expansionFor(course, activeModule);
+  if (expansion && course && params.get('view') === 'atlas') {
+    // Official papers are organization-scoped across three modules. Mars follows the selected class.
+    const stops = expansion === 'hkico' ? paperStops(map.lessons) : marsStops(lessons);
+    return <ExpandedAtlas world={expansion} stops={stops} classId={classId} locale={auth.locale} t={t}
+      calm={prefs.lite || prefs.reducedMotion || isCalm()} kind={playerKind(map, course.id)}/>;
+  }
   const atlas = course && params.get('view') === 'atlas' && activeModule && atlasFor(course.slug, lessons);
   if (course && atlas) return <LessonAtlas world={atlas} lessons={lessons} classId={classId}
     locale={auth.locale} t={t} kind={playerKind(map, course.id)} calm={prefs.lite || prefs.reducedMotion || isCalm()}/>;
@@ -112,7 +122,7 @@ function CourseMapView() {
     <div className="course-map-main">
       <QuestPicker key={JSON.stringify([classId, course.id])} map={map} course={course} modules={modules} lessons={source} classId={classId} locale={auth.locale} t={t}
         unit={activeModule || ''} calm={prefs.lite || prefs.reducedMotion || isCalm()} still={prefs.reducedMotion || isCalm()}
-        scene={!prefs.lite && webglAvailable()} kind={playerKind(map, course.id)} scopedCourses={courses} onClass={pickQuestClass}/>
+        scene={prefs.lite ? false : webglAvailable} kind={playerKind(map, course.id)} scopedCourses={courses} onClass={pickQuestClass}/>
       {practice}
     </div>
   </div>;
@@ -129,6 +139,8 @@ function CourseMapView() {
         </MapLink>
         <span className="course-selected-title">{course.title[auth.locale] || course.title.en}</span>
       </nav>
+      {expansion === 'hkico' && <ScholarBanner to={mapLink(classId, '', course.id) + '&view=atlas'}
+        locale={auth.locale} t={t} calm={prefs.lite || prefs.reducedMotion || isCalm()}/>}
       {course.slug === HKICO_PAPERS_COURSE && <MapLink className="road-entry" to={`/learn/hkico-road${classId ? `?${new URLSearchParams({ class: classId })}` : ''}`}>
         {auth.locale === 'en' ? "Open the Scholar's Road" : 'เปิดเส้นทางสอบหลวง'}
       </MapLink>}

@@ -244,21 +244,26 @@ describe('Quest List Picker module banner (CK M1-M2)', () => {
     show();
     const banner = q('.quest-banner')!;
     expect(banner.dataset.wallpaper).toBe('ck-m1');
-    expect(banner.dataset.scene).toBe('still');
+    expect(banner.dataset.scene).toBe('layers');
+    expect(q('.quest-motion')?.dataset.phase).toBe('still');
+    expect(q('.quest-motion-still')?.getAttribute('src')).toContain('ck-m1-still.webp');
     expect(q('.quest-banner-scene')).toBeNull();
     expect(q('.quest-banner-art')).toBeNull();
     expect(all('.quest-banner')).toHaveLength(1);
     act(() => root.unmount()); root = createRoot(host);
     show('en', 'm2');
     expect(q('.quest-banner')?.dataset.wallpaper).toBe('ck-m2');
+    expect(q('.quest-motion-still')?.getAttribute('src')).toContain('ck-m2-still.webp');
   });
-  it('the whole banner is the Talk control (no Talk button) and names the course guide', () => {
+  it('the accessible scene trigger advances the text without animating the still in Lite', () => {
     const t = show();
     expect(q('.quest-talk')).toBeNull();
     const talk = q<HTMLButtonElement>('.quest-banner-hit')!;
     expect(talk.getAttribute('aria-label')).toBe(t.harborTalk('Kit'));
     act(() => talk.click());
-    expect(q('.quest-banner')!.dataset.bursting).toBeDefined();
+    expect(q('.quest-banner')!.dataset.bursting).toBeUndefined();
+    expect(q('.quest-motion')?.dataset.phase).toBe('still');
+    expect(q('.quest-banner')?.dataset.beat).toBe('problem');
     act(() => talk.click()); act(() => talk.click());
     expect(q('.quest-banner')?.dataset.beat).toBe('result');
   });
@@ -291,6 +296,18 @@ describe('Quest scroll (Owner #11777 Q6 ก)', () => {
 // PLAN_NOW check 1 / QUEST-PLAN: on a phone the main Start is in the first screen, so the quest card follows the header
 // (DOM order = drawn order, no CSS order); wider screens keep the mock order (modules, banner, list + card).
 describe('Quest List Picker first screen on a phone', () => {
+  it.each(['en', 'th'] as const)('keeps frost captions short beside the map in %s', lang => {
+    vi.stubGlobal('matchMedia', (media: string) => ({
+      matches: media.includes('max-width'), addEventListener() {}, removeEventListener() {},
+    }));
+    const t = show(lang, 'm2');
+    for (const caption of lang === 'th' ? ['คิตพบกุญแจ', 'ประตูปราสาทเปิดแล้ว'] : ['Kit finds a key.', 'The gate opens!']) {
+      act(() => q<HTMLButtonElement>('.quest-motion-hit')!.click());
+      expect(q('.quest-banner-line')?.textContent).toBe(caption);
+      expect(q('.quest-map')?.textContent).toContain(t.questMapShort);
+      expect(q('.quest-motion-still')?.getAttribute('src')).toContain('ck-m2-peek.webp');
+    }
+  });
   it('stacked (≤1010 px, tablets too): the quest card comes right after the header', () => {
     const asked: string[] = [];
     vi.stubGlobal('matchMedia', (query: string) => { asked.push(query); return { matches: /max-width/.test(query), addEventListener() {}, removeEventListener() {} }; });

@@ -1,0 +1,4 @@
+# Art-approved SVG exports have an intentional byte-for-byte delivery contract.
+# Keep their mixed line endings intact on Windows checkout and in binary patches.
+hkico-exam-lantern.svg -text -diff
+hkico-exam-lantern-mono.svg -text -diff

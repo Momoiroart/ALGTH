@@ -62,8 +62,7 @@ describe('ScholarsRoadStage', () => {
     await act(async () => { await Promise.resolve(); });
     expect(host.querySelector('[data-testid=scholars-road-stage]')!.getAttribute('data-mode')).toBe('still');
     expect(host.querySelector('[data-testid=stage25d]')).not.toBeNull();
-    // The painted gate still is wired as the first layer; the file itself is produced by render-stills.mjs.
-    expect(host.querySelector('.stage25d-layer')!.getAttribute('src')).toContain('course-wallpaper/hkico-road-still-d1-hall.webp');
+    expect(host.querySelector('.stage25d-layer')!.getAttribute('src')).toContain('islands.png');
     // Still mode reports no 3D handle (the harness used to read "booting" forever here).
     expect(mounted).toBeNull();
     expect(stage.mounted).toBe(0);

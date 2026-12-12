@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useDevicePrefs } from '../../../lib/devicePrefs';
 import type { RoadGate, RoadLocale } from './roadModel';
-import { stillUrl } from './roadModel';
+import { pairPoster, roadArt } from './roadArt';
 import type { RoadStage } from './roadStage';
 import { Stage25D } from './Stage25D';
 import './scholarsRoad.css';
@@ -49,19 +49,22 @@ export function ScholarsRoadStage({ gates, locale = 'th', title, onReady, onStag
         gates,
         reducedMotion: prefs.reducedMotion,
         preserveDrawingBuffer: capture,
-        isolateFocus: capture,
+        art: roadArt,
         onReady: () => queueMicrotask(() => { if (!cancelled) { setRuntime(stage); onReady?.(); } }),
         onLost: () => { if (!cancelled) setFailed(true); },
       });
       onStage?.(stage);
       dispose = () => { stage.dispose(); onStage?.(null); };
     }).catch(() => { if (!cancelled) setFailed(true); });
-    return () => { cancelled = true; dispose?.(); };
+    return () => { cancelled = true; dispose?.(); setRuntime(null); };
   }, [gates, still, prefs.reducedMotion, onReady, onStage, capture]);
+  const poster = gates[focus] ?? gates[0];
   return (
-    <div className="scholars-road-stage" data-mode={still ? 'still' : '3d'} data-testid="scholars-road-stage">
-      {still ? <Stage25D locale={locale} title={title} className="scholars-road-stage-still"
-        layers={gates[focus] ? [{ src: stillUrl(gates[focus]), depth: 0 }] : []} /> : <div ref={host} className="scholars-road-stage-canvas" />}
+    <div className="scholars-road-stage" data-mode={still ? 'still' : '3d'} data-testid="scholars-road-stage"
+      role="img" aria-label={title} data-ready={!!runtime && !still || undefined}>
+      {(still || !runtime) && <Stage25D locale={locale} className="scholars-road-stage-still"
+        layers={poster ? [{ src: pairPoster(poster), depth: 0 }] : []} />}
+      {!still && <div ref={host} className="scholars-road-stage-canvas" />}
     </div>
   );
 }

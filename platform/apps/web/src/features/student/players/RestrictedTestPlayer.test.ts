@@ -28,7 +28,10 @@ afterAll(removeDom);
 describe('restricted player boundary',()=>{
  it('passes only display and draft props, then disposes on unmount',async()=>{
   const dispose=vi.fn();f.load.mockResolvedValue({lesson,dispose});const input=props();await render(input);
-  const shown=f.player.mock.lastCall![0] as {marking:unknown};expect(shown).toEqual({lesson,locale:'en',initialCode:'saved picks',onProgress:input.onProgress,topSlot:null,marking:shown.marking});expect(shown.marking).toEqual(expect.objectContaining({state:expect.objectContaining({questions:2})}));
+  const shown=f.player.mock.lastCall![0] as {marking:unknown};
+  expect(shown).toEqual({lesson,locale:'en',initialCode:'saved picks',onProgress:input.onProgress,topSlot:null,marking:shown.marking,
+    examRoom:{set:6,languagePicker:null,pausedNote:'Unscored synthetic',map:expect.anything()}});
+  expect(shown.marking).toEqual(expect.objectContaining({state:expect.objectContaining({questions:2})}));
   await act(async()=>{root!.unmount();});root=undefined;expect(dispose).toHaveBeenCalledTimes(1);
  });
  it('clears old payload on class change, aborts pending load and disposes late result',async()=>{
@@ -139,6 +142,26 @@ describe('restricted player boundary',()=>{
   const passed=(f.player.mock.lastCall![0] as {marking:{finish:()=>Promise<unknown>}}).marking;
   await passed.finish();
   expect(marking.finish).not.toHaveBeenCalled();expect(marking.reload).toHaveBeenCalledTimes(1);
+ });
+ it('gates only fresh Scratch Set 4 behind the hall and passes marking through unchanged',async()=>{
+  const marking=markingFor(2);
+  f.load.mockResolvedValueOnce({lesson,dispose:vi.fn()});f.marking.mockResolvedValueOnce(marking);
+  await render({...props(),slug:'hkico-scratch-set4-final',restrictedContext:{lessonId:'f1810000-0000-4000-8000-000000001004',classId:''}});
+  expect(f.player).not.toHaveBeenCalled();
+  const skip=find(el=>el.tagName==='BUTTON'&&el.textContent==='Skip intro');
+  expect(skip).not.toBeNull();
+  await act(async()=>{reactProps(skip).onClick();await settle();});
+  expect(f.player.mock.lastCall![0].marking).toBe(marking);
+  expect(f.player.mock.lastCall![0].renderTestResult).toBeTypeOf('function');
+  expect(marking.check).not.toHaveBeenCalled();
+  expect(marking.finish).not.toHaveBeenCalled();
+ });
+ it('opens a finished Scratch Set 4 directly in the player',async()=>{
+  const marking=markingFor(2);marking.state.finished=true;
+  f.load.mockResolvedValueOnce({lesson,dispose:vi.fn()});f.marking.mockResolvedValueOnce(marking);
+  await render({...props(),slug:'hkico-scratch-set4-final',restrictedContext:{lessonId:'f1810000-0000-4000-8000-000000001004',classId:''}});
+  expect(f.player.mock.lastCall![0].marking).toBe(marking);
+  expect(f.player.mock.lastCall![0].renderTestResult).toBeTypeOf('function');
  });
  it('a marked paper with every question unmarked is still not ready (only the paused papers may be unscored)',async()=>{
   f.load.mockResolvedValueOnce({lesson,dispose:vi.fn()});f.marking.mockResolvedValueOnce(markingFor(2,0));

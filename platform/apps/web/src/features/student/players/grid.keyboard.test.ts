@@ -17,6 +17,7 @@ it.each([
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   try {
     await act(async () => root.render(createElement(player.Player, { slug, locale: 'en', initialCode: JSON.stringify({ version: 1, complete, queue: [] }), note: '', onNoteChange: vi.fn(), onProgress, onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() } as never)));
+    if (slug === 'ck-l4' || slug === 'ck-l5') await act(async () => document.querySelector<HTMLButtonElement>('.intro-skip')?.click());
     const key = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });
     await act(async () => host.dispatchEvent(key));
     expect(key.defaultPrevented).toBe(Boolean(action));
@@ -41,6 +42,7 @@ it.each([
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   try {
     await act(async () => root.render(createElement(player.Player, { slug, locale: 'en', initialCode: JSON.stringify({ version: 1, complete: [], queue: [] }), note: '', onNoteChange: vi.fn(), onProgress, onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() } as never)));
+    await act(async () => document.querySelector<HTMLButtonElement>('.intro-skip')?.click());
     const arrow = host.querySelector<HTMLButtonElement>('.kit-move-dock .kit-move-key[data-key="right"], .kit-move-dock .kit-move-key[data-key="left"], .kit-move-dock .kit-move-key[data-key="up"], .kit-move-dock .kit-move-key[data-key="down"]');
     expect(arrow).not.toBeNull();
     arrow!.focus();

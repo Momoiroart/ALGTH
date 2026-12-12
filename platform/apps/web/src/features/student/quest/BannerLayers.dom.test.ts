@@ -44,18 +44,22 @@ function render(sets?: BannerLayerSets) {
 }
 
 describe('Quest banner layer wiring (973a6d0d slot)', () => {
-  it('ships only the cleared M1 set (Art pack ck-m1-v2), never synthetic/test art; M2 keeps its banner', () => {
-    expect(Object.keys(QUEST_BANNER_LAYER_SETS)).toEqual(['ck-m1']);
-    const m1Set = bannerLayerSet('ck-m1')!;
-    for (const url of [m1Set.bg, m1Set.mid, m1Set.char, m1Set.fg, m1Set.still, m1Set.peek!, ...(m1Set.beats ?? []).flatMap(beat => [...(beat.under ?? []), ...(beat.overlays ?? []), ...(beat.still ? [beat.still] : [])])]) {
-      expect(url).toMatch(/banner-ck-m1-v2\/ck-m1-[a-z0-9-]+\.webp/);
-      expect(url).not.toMatch(/^data:/);
+  it.each(['ck-m1', 'ck-m2', 'mars-m1', 'hkico'])('resolves all eleven approved %s layers by URL', key => {
+    expect(Object.keys(QUEST_BANNER_LAYER_SETS)).toEqual(['ck-m1', 'ck-m2', 'mars-m1', 'hkico']);
+    const pack = bannerLayerSet(key)!;
+    const { motion } = pack;
+    expect(motion).toBeDefined();
+    const slots = {
+      bg: pack.bg, mid: pack.mid, char: pack.char, fg: pack.fg, still: pack.still, peek: pack.peek,
+      'idle-ambient': motion!.idle.ambient, 'hover-char': motion!.hover.char, 'hover-fx': motion!.hover.fx,
+      'click-char': motion!.click.char, 'click-fx': motion!.click.fx,
+    };
+    for (const [slot, url] of Object.entries(slots)) {
+      expect(url).toContain(`banner-${key}-25d/${key}-${slot}.webp`);
     }
-    // Talk: beat 0 is the base scene; beats 1 and 2 each add one ground light under the cast (Director a7589cce: nothing
-    // traced over the cast) and carry their own Lite / reduced still.
-    expect(m1Set.beats?.map(beat => [beat.under?.length ?? 0, beat.overlays?.length ?? 0, !!beat.still])).toEqual([[0, 0, false], [1, 0, true], [1, 0, true]]);
-    expect(m1Set.alt.th.length).toBeGreaterThan(20); expect(m1Set.alt.en.length).toBeGreaterThan(20);
-    expect(bannerLayerSet('ck-m2')).toBeUndefined();
+    expect(pack.beats).toBeUndefined();
+    expect(pack.alt.th.length).toBeGreaterThan(20); expect(pack.alt.en.length).toBeGreaterThan(20);
+    expect(bannerLayerSet('ck-m3')).toBeUndefined();
     expect(bannerLayerSet(undefined)).toBeUndefined();
     expect(bannerLayerSet('ck-m1', synthetic)?.still).toBe(synthetic['ck-m1']!.still);
   });
@@ -92,11 +96,11 @@ describe('Quest banner layer wiring (973a6d0d slot)', () => {
     const { createHash } = await import('node:crypto');
     const { join } = await import('node:path');
     // jsdom rewrites import.meta.url, so read from the test's own folder.
-    const folder = join(__dirname, 'assets', 'banner-ck-m1-v2');
+    const folder = join(__dirname, 'assets', 'banner-ck-m1-25d');
     // Art's own SHA256.txt, shipped beside the files: every image listed, nothing extra, bytes unchanged.
     const PACK = Object.fromEntries(readFileSync(join(folder, 'SHA256.txt'), 'utf8').trim().split(/\r?\n/)
       .map(line => line.trim().split(/\s+/)).map(([sha, name]) => [name!, sha!.toUpperCase()]));
-    expect(Object.keys(PACK).length).toBeGreaterThanOrEqual(10);
+    expect(Object.keys(PACK)).toHaveLength(11);
     expect(readdirSync(folder).filter(name => name.endsWith('.webp')).sort()).toEqual(Object.keys(PACK).sort());
     let total = 0;
     for (const [name, sha] of Object.entries(PACK)) {
@@ -104,7 +108,26 @@ describe('Quest banner layer wiring (973a6d0d slot)', () => {
       expect(createHash('sha256').update(bytes).digest('hex').toUpperCase(), name).toBe(sha);
       expect(bytes.subarray(8, 12).toString('ascii'), name).toBe('WEBP');
     }
+    expect(total).toBe(819498);
     expect(total).toBeLessThanOrEqual(900 * 1024);
+  });
+
+  it('crops the duplicate sun out of the extension and uncovers the sand before the cave', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { join } = await import('node:path');
+    const css = readFileSync(join(__dirname, 'quest-banner-layers.css'), 'utf8');
+    const sky = css.match(/\[data-wallpaper="ck-m1"\] \.quest-motion \{([^}]+)\}/)?.[1] ?? '';
+    expect(sky).toContain('background-position: right center');
+    expect(sky).toContain('background-repeat: no-repeat');
+    const scale = Number(sky.match(/background-size: ([\d.]+)%/)?.[1]) / 100;
+    expect(1800 - 1800 / scale).toBeGreaterThan(400); // right edge of the solar disc in the M1 source
+    expect(css).toMatch(/\[data-layer="click-fx"\] \{\s*animation-name: quest-lantern-trail;/);
+    const trail = css.split('@keyframes quest-lantern-trail {')[1]?.split('\n}')[0] ?? '';
+    const edge = [...trail.matchAll(/clip-path: inset\(([\d.]+)%/g)].map(m => Math.round(Number(m[1]) * 7));
+    expect(edge[0]).toBe(540);
+    expect(edge).toContain(280);
+    expect(edge).toEqual([...edge].sort((a, b) => b - a));
+    expect(trail).toMatch(/100% \{[^}]*opacity: 0;/);
   });
 
   it('falls back to the current banner for a module whose key has no set (M2)', () => {

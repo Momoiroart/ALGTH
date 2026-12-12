@@ -1,0 +1,124 @@
+/* Quiet chrome only. Keep the paper and the nine lanterns in different rows on phones. */
+.hk-rank, .hk-guide {
+  --rank-ink: rgb(24 39 58);
+  --rank-dim: rgb(83 98 117);
+  --rank-gold: rgb(255 190 86);
+  --rank-edge: rgb(151 78 22);
+  --rank-ring: rgb(83 98 117);
+  --rank-wash: rgb(251 242 218);
+}
+.hk-rank {
+  display: grid;
+  grid-template-columns: 46px minmax(0,1fr) auto auto;
+  grid-template-areas: "crest tier lights count" "crest hint lights count";
+  align-items: center;
+  column-gap: 16px;
+  min-width: 0;
+  padding: 14px 18px;
+  color: var(--rank-ink);
+  background: var(--rank-wash);
+  border-radius: var(--radius-control);
+  font: var(--type-body)/1.6 var(--font-body);
+  overflow-wrap: anywhere;
+}
+.hk-rank img { grid-area: crest; display: block; width: 100%; height: auto; }
+.hk-rank strong { grid-area: tier; color: inherit; font-size: var(--type-h3); }
+.hk-count { grid-area: count; white-space: nowrap; font-weight: 700; font-variant-numeric: tabular-nums; }
+.hk-progress-hint { grid-area: hint; color: var(--rank-dim); }
+.hk-lamps { grid-area: lights; display: flex; align-items: center; gap: 9px; min-height: 24px; }
+.hk-lamps i {
+  position: relative;
+  width: 12px;
+  height: 14px;
+  box-sizing: border-box;
+  border-radius: 45%;
+  color: var(--rank-ring);
+  border: 1.5px solid;
+}
+.hk-lamps i::before, .hk-lamps i::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  background: currentColor;
+}
+.hk-lamps i::before { top: -5px; width: 5px; height: 2px; }
+.hk-lamps i::after { bottom: -5px; width: 2px; height: 3px; }
+.hk-lamps i[data-lit] { color: var(--rank-edge); background-color: var(--rank-gold); }
+.hk-lamps i[data-lit]::after { height: 10px; bottom: 1px; }
+.hk-rank[data-placement=hub] { margin-block: 12px; }
+.hk-rank[data-placement=summary] {
+  --rank-wash: rgb(229 242 236);
+  margin-block: 12px;
+  width: min(100%,956px);
+  margin-inline: auto;
+}
+.hk-head .hk-rank {
+  --rank-ink: var(--hk-paper);
+  --rank-dim: var(--hk-dim);
+  --rank-ring: var(--hk-dim);
+  --rank-edge: var(--hk-gold);
+  grid-template-columns: 40px minmax(0,1fr) auto auto;
+  grid-template-areas: "crest tier lights count";
+  padding: 0;
+  margin-inline-start: auto;
+  background: none;
+}
+.hk-head .hk-lamps i[data-lit]::after { background: var(--hk-nav); }
+.hk-head .hk-rank strong { font-size: var(--type-body); }
+.hk-head:has(.hk-rank) .hk-lang { order: 1; margin-inline-start: 0; }
+.hk-head:has(.hk-rank) > button { order: 2; }
+@media (min-width: 900px) and (max-width: 1199px) {
+  .hk-head:has(.hk-rank) .hk-road { display: none; }
+  .hk-head:has(.hk-rank) { padding-inline: 12px; gap: 8px; }
+  .hk-head .hk-rank { column-gap: 8px; }
+  .hk-head .hk-lamps { gap: 6px; }
+}
+@media (max-width: 899px) {
+  .hk-head:has(.hk-rank) { flex-wrap: wrap; }
+  .hk-head:has(.hk-rank) .hk-lang { order: 0; margin-inline-start: auto; }
+  .hk-head:has(.hk-rank) > button { order: 0; }
+  .hk-head .hk-rank, .hk-rank {
+    grid-template-columns: 34px minmax(0,1fr) auto;
+    grid-template-areas: "crest tier count" "crest lights lights" ". hint hint";
+    gap: 2px 10px;
+    padding: 10px 12px;
+    font-size: var(--type-small);
+  }
+  .hk-head .hk-rank {
+    grid-template-areas: "crest tier count" "crest lights lights";
+    flex-basis: 100%;
+    padding: 0 4px 5px;
+  }
+  .hk-rank strong { font-size: var(--type-body); }
+  .hk-lamps { gap: 7px; }
+}
+@container road (max-width: 620px) {
+  .hk-rank[data-placement=hub] {
+    grid-template-columns: 34px minmax(0,1fr) auto;
+    grid-template-areas: "crest tier count" "crest lights lights" ". hint hint";
+    gap: 2px 10px;
+    padding: 10px 12px;
+    font-size: var(--type-small);
+  }
+}
+@media (forced-colors: active) {
+  .hk-lamps i[data-lit] { background: Highlight; forced-color-adjust: none; color: CanvasText; }
+}
+.hk-guide { margin-top: 12px; }
+.hk-guide summary, .hk-guide li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  min-height: 48px;
+  border-radius: var(--radius-control);
+  overflow-wrap: anywhere;
+}
+.hk-guide summary { background: var(--rank-wash); color: var(--rank-ink); font-weight: 700; cursor: pointer; }
+.hk-guide summary::after { content: '+'; }
+.hk-guide[open] summary::after { content: '−'; }
+.hk-guide li[aria-current] { background: var(--rank-wash); color: var(--rank-ink); font-weight: 800; }
+.hk-guide li span:last-child { white-space: nowrap; }
+.scholars-road .hk-guide p { margin-block: 8px; }

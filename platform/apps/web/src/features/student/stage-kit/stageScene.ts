@@ -12,6 +12,11 @@ import { StageQuality, antialiasFor, createRenderLoop, type LostReason } from '@
 import { disposeModels } from '../../auth/journey/models';
 import { ck8KitAssetUrl } from '../assets/ck8KitAssets';
 import { buildKitActor, type KitActor } from './kitActor';
+import { dragonScene } from './dragonScene';
+import { castleScene } from './castleScene';
+import { snowPass, frozenWalls } from './frostScene';
+import { stoneGuardians } from './stoneGuardians';
+import { BLOCK_HEIGHT, BLOCK_SIZE, BRACE_OFFSET, PUSH_MS, pushFrame, pushRig } from './courtyardMotion';
 import { groundTileAt, groundTiles, type GroundTile } from './groundTiles';
 import type { StageAsset, StageBedKind, StageBedState, StageLanternStyle, StageLook, StagePicture, StagePoint } from './types';
 
@@ -23,6 +28,7 @@ export interface StageTheme {
   flag: StageAsset;
   /** The flag's cloth node (it waves), if the model has one. */
   flagCloth?: string;
+  crab?: StageAsset & { size: number; idle: string; retreat: string };
   step?: StageAsset;
   /** Tile models (top + base, 0.98 x 0.2 x 0.98, top at y 0.2): cycled across the board. Without them, rounded blocks. */
   tiles?: readonly StageAsset[];
@@ -39,6 +45,11 @@ export interface StageTheme {
   /** Authored ground variants with their walkable tops already at y=0. */
   groundTiles?: Readonly<Record<GroundTile, StageAsset>>;
   grownPalm?: StageAsset;
+  block?: StageAsset;
+  tower?: { dragon: StageAsset; tower: StageAsset; torch: StageAsset; hearth: StageAsset };
+  castle?: { key: StageAsset; door: StageAsset; wall: StageAsset };
+  guardians?: { actor: StageAsset; token: StageAsset; pads: StageAsset };
+  frost?: { ridge: StageAsset; tree: StageAsset; wall: readonly [StageAsset, StageAsset, StageAsset, StageAsset] };
   /** The theme's own set dressing, loaded with the stage and placed around the board. */
   props: readonly (StageAsset & { place: (board: { cols: number; rows: number }) => { x: number; y: number; z: number; size?: number; scale?: number | readonly [number, number, number]; turn?: number }; raw?: boolean })[];
 }
@@ -102,6 +113,55 @@ function fit(asset: { scene: THREE.Object3D; animations: GLTF['animations'] }, s
   return { holder: new THREE.Group().add(object), object, clips: asset.animations };
 }
 
+/** The 9.375 s Kit clip looks around. Its last two seconds bring the raised hand back towards the crab
+ * at torch contact (833 ms at 1.6x). In still mode start on the forward pose. Leave other themes alone. */
+export function crabTorchClip(clip: THREE.AnimationClip, mode: StageMode) {
+  if (clip.name !== 'kit_torch' || clip.duration < 9) return clip;
+  return THREE.AnimationUtils.subclip(clip, clip.name, mode === 'still' ? 204 : 177, 226, 24);
+}
+
+// Crab A is prefit to .74. Normalize once in its rest axes, then rotate the holder, never the travel vector.
+export function createStageCrab(asset: GLTF, style: NonNullable<StageTheme['crab']>, origin: THREE.Vector3) {
+  const model = fit(asset, style.size);
+  const { holder } = model;
+  holder.rotation.y = THREE.MathUtils.degToRad(-32);
+  holder.position.copy(origin);
+  const mixer = new THREE.AnimationMixer(model.object);
+  const action = (name: string) => {
+    const clip = model.clips.find(candidate => candidate.name === name);
+    if (!clip) throw new Error(`Missing crab animation: ${name}`);
+    return mixer.clipAction(clip);
+  };
+  const idle = action(style.idle), retreat = action(style.retreat);
+  retreat.setLoop(THREE.LoopOnce, 1);
+  retreat.clampWhenFinished = true;
+  idle.play();
+  mixer.update(0);
+  // Startle is baked into the retreat. The last low guard holds until the slide clears the tile.
+  let scared = false, away = 0;
+  function update(next: boolean, dt: number, snap: boolean) {
+    if (next !== scared || snap) {
+      scared = next;
+      if (scared && !snap) {
+        idle.fadeOut(.1);
+        retreat.reset().fadeIn(.1).play();
+      } else {
+        retreat.stop();
+        idle.reset().play();
+      }
+    }
+    away = !scared ? 0 : snap ? 1 : away + dt / .9;
+    // At 60 Hz the 54th tick can land a few ulps short of the end.
+    if (away >= 1 - 1e-9) away = 1;
+    holder.position.z = origin.z - .9 * away;
+    holder.scale.setScalar(1 - .5 * away);
+    holder.visible = away < 1;
+    mixer.update(snap ? 0 : dt);
+    return scared && holder.visible;
+  }
+  return { holder, mixer, idle, retreat, update };
+}
+
 export async function startStage(options: StartStageOptions): Promise<StageHandle | undefined> {
   const { canvas, cols, rows, theme, picture, mode, signal } = options;
   const full = mode === 'full';
@@ -109,14 +169,23 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
   const scene = new THREE.Scene();
   const loaded: GLTF[] = [];
   const owned: THREE.Object3D[] = [];
+  const crabs: { point: StagePoint; actor: ReturnType<typeof createStageCrab> }[] = [];
   let renderer: THREE.WebGLRenderer | undefined;
   let stopLoop = () => {};
   let kit: KitActor | undefined;
+  let guardians: ReturnType<typeof stoneGuardians> | undefined;
+  let tower: ReturnType<typeof dragonScene> | undefined;
   const textures: THREE.Texture[] = [];
   const dispose = () => {
     signal.removeEventListener('abort', dispose);
     stopLoop();
+    guardians?.dispose();
+    tower?.dispose();
     if (kit) { kit.mixer.stopAllAction(); kit.mixer.uncacheRoot(kit.body); }
+    for (const { actor } of crabs) {
+      actor.mixer.stopAllAction();
+      actor.mixer.uncacheRoot(actor.mixer.getRoot());
+    }
     disposeModels([scene, ...owned, ...loaded.map(asset => asset.scene)]);
     textures.forEach(texture => texture.dispose());
     renderer?.dispose();
@@ -132,20 +201,36 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     return model;
   };
   try {
-    const [kitAsset, flagAsset, stepAsset, lanternAsset, tileAssets, rockAssets, propAssets, bedAsset, groundAssets, grownPalm] = await Promise.all([
+    const [kitAsset, flagAsset, stepAsset, lanternAsset, tileAssets, rockAssets, propAssets, crabAsset, bedAsset, groundAssets, grownPalm] = await Promise.all([
       load(theme.kit), load(theme.flag), theme.step ? load(theme.step) : Promise.resolve(undefined),
       theme.lantern ? load({ group: theme.lantern.group, name: theme.lantern.asset, format: theme.lantern.format }) : Promise.resolve(undefined),
       Promise.all((theme.tiles ?? []).map(load)), Promise.all((theme.rocks ?? []).map(load)), Promise.all(theme.props.map(load)),
+      theme.crab ? load(theme.crab) : undefined,
       theme.beds ? load(theme.beds) : Promise.resolve(undefined),
       Promise.all(groundTiles.map(kind => theme.groundTiles ? load(theme.groundTiles[kind]) : undefined)),
       theme.grownPalm ? load(theme.grownPalm) : Promise.resolve(undefined),
     ]);
+    const castleAssets = theme.castle && await Promise.all([load(theme.castle.key), load(theme.castle.door), load(theme.castle.wall)]);
+    const hearth = theme.tower && picture().tower?.finale;
+    const towerAssets = theme.tower && await Promise.all([
+      load(theme.tower.dragon), load(theme.tower.tower),
+      hearth ? load(theme.tower.torch) : undefined,
+      hearth ? load(theme.tower.hearth) : undefined,
+    ]);
+    const brightStage = !!(theme.castle || theme.frost || theme.tower);
+    const frostAssets = theme.frost && await Promise.all([
+      load(theme.frost.ridge), load(theme.frost.tree),
+      ...(picture().cells.some(row => row.some(cell => cell.ice)) ? theme.frost.wall.map(load) : []),
+    ]);
+    const guardianAssets = theme.guardians && await Promise.all([load(theme.guardians.actor), load(theme.guardians.token), load(theme.guardians.pads)]);
+    const blockAsset = theme.block && picture().cells.some(row => row.some(cell => cell.bridge)) ? await load(theme.block) : undefined;
     if (signal.aborted) return;
     const look = theme.look;
 
     const surface = new THREE.WebGLRenderer({ canvas, antialias: antialiasFor(), powerPreference: 'low-power', alpha: false });
     renderer = surface;
     surface.setClearColor(look.clear);
+    if (brightStage) scene.background = new THREE.Color(look.clear);
     surface.toneMapping = THREE.ACESFilmicToneMapping;
     surface.toneMappingExposure = look.exposure;
     surface.shadowMap.enabled = true;
@@ -166,13 +251,14 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     const at = ({ x, y }: StagePoint) => new THREE.Vector3(x - (cols - 1) / 2, 0, y - (rows - 1) / 2);
 
     // Set dressing: the theme's own models around the board, in the same light.
-    if (theme.props.some(prop => prop.raw)) {
+    if (frostAssets) snowPass(scene, cols, rows, frostAssets[0], frostAssets[1], fit);
+    if (brightStage || theme.block || theme.props.some(prop => prop.raw)) {
       // Matte ground apron below the raw terrain slab so wide viewports never expose an unlit void beyond the mesh edge.
       const apron = new THREE.Mesh(
         new THREE.PlaneGeometry(48, 48).rotateX(-Math.PI / 2),
         new THREE.MeshStandardMaterial({ color: look.clear, roughness: .96, metalness: 0 }),
       );
-      apron.position.y = -1.18;
+      apron.position.y = theme.tower ? -.92 : brightStage ? -.52 : theme.block ? -BLOCK_HEIGHT : -1.18;
       apron.receiveShadow = true;
       scene.add(apron);
     }
@@ -238,6 +324,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       const ledge = new THREE.Mesh(tileAssets.length ? plinth : ledgeGeometry, tileAssets.length ? plinthPaint : edge);
       ledge.position.y = tileAssets.length ? -.2 - plinthHeight / 2 : -.31; ledge.castShadow = ledge.receiveShadow = true;
       // Authored ground blocks (Oasis) carry their own skirt down to the ground: no extra ledge under them.
+      if (theme.block) ledge.scale.y = (BLOCK_HEIGHT - .31) / .21;
       if (!theme.groundTiles) group.add(ledge);
       let blockTop: THREE.Mesh | undefined, sandPaint: THREE.Material | undefined;
       if (tileAssets.length) {
@@ -247,7 +334,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
         group.add(top); owned.push(top);
       } else if (!theme.groundTiles) {
         sandPaint = cell.sunk ? revealPaint : tops[(x + y * 2) % tops.length]!;
-        const top = new THREE.Mesh(topGeometry, cell.ground === 'grass' && grassPaint ? grassPaint : sandPaint); top.position.y = -.1; top.receiveShadow = true;
+        const top = new THREE.Mesh(topGeometry, cell.ground === 'grass' && grassPaint ? grassPaint : sandPaint); top.position.y = cell.guardian ? -.15 : -.1; top.receiveShadow = true;
         group.add(top);
         blockTop = top;
       }
@@ -316,6 +403,15 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       }
     }
 
+    if (crabAsset && theme.crab) {
+      for (const { point } of tiles.values()) {
+        if (!first.cells[point.y]?.[point.x]?.crab) continue;
+        const actor = createStageCrab(crabAsset, theme.crab, at(point));
+        scene.add(actor.holder);
+        crabs.push({ point, actor });
+      }
+    }
+
     // Lanterns: one model per lantern tile, its glass glows and a real light (created up front: no shader recompiles).
     type Lantern = { point: StagePoint; glass?: THREE.MeshStandardMaterial; light: THREE.PointLight; pool: THREE.Mesh; level: number; flare: number };
     const lanterns = new Map<string, Lantern>();
@@ -372,22 +468,55 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     const flagModel = fit(flagAsset, .95);
     const flagCell = (() => { for (let y = 0; y < rows; y++) for (let x = 0; x < cols; x++) if (first.cells[y]?.[x]?.flag) return { x, y }; return undefined; })();
     const flag = flagModel.holder;
-    if (flagCell) { flag.position.copy(at(flagCell)).add(new THREE.Vector3(.06, 0, -.08)); scene.add(flag); }
+    if (flagCell) {
+      flag.position.copy(at(flagCell)).add(theme.tower ? new THREE.Vector3(.54, 0, -.13) : new THREE.Vector3(.06, 0, -.08));
+      if (theme.tower) flag.rotation.y = -Math.PI / 2;
+      scene.add(flag);
+    }
     const cloth = theme.flagCloth ? flagModel.object.getObjectByName(theme.flagCloth) : undefined;
     const clothTurn = cloth?.rotation.y ?? 0;
     const steps = new Map<string, THREE.Object3D>();
     const stepModel = stepAsset?.scene;
     stepModel?.traverse(node => { if (node instanceof THREE.Mesh) { node.receiveShadow = true; node.castShadow = false; } });
 
+    // One mesh per bridge, kept through reset. Its upper face becomes the walking surface.
+    const bridges: { point: StagePoint; block: THREE.Group }[] = [];
+    if (blockAsset) first.cells.forEach((row, y) => row.forEach((cell, x) => {
+      if (!cell.bridge) return;
+      const block = fit(blockAsset, BLOCK_SIZE).holder;
+      block.scale.y = BLOCK_HEIGHT / new THREE.Box3().setFromObject(block).max.y;
+      const point = { x, y };
+      block.name = `bridge-${cellKey(point)}`;
+      bridges.push({ point, block });
+      scene.add(block);
+      if (cell.bridge.pit) {
+        const well = new THREE.Mesh(ledgeGeometry, new THREE.MeshStandardMaterial({ color: look.sky.ground }));
+        well.position.copy(at(point)); well.position.y = -BLOCK_HEIGHT - .2;
+        well.receiveShadow = true;
+        scene.add(well);
+      }
+    }));
+
     // Kit.
     const kitModel = fit(kitAsset, look.kitSize ?? 1.32);
+    if (theme.crab) kitModel.clips = kitModel.clips.map(clip => crabTorchClip(clip, mode));
     // A pivot between the holder and the rig: a bump leans and steps Kit back without touching the rig's own offset.
     const pivot = new THREE.Group();
     kitModel.holder.remove(kitModel.object); pivot.add(kitModel.object); kitModel.holder.add(pivot);
-    const actor = buildKitActor(kitModel);
+    const actor = buildKitActor(kitModel, !!theme.crab && !full);
     kit = actor;
+    if (guardianAssets) guardians = stoneGuardians(scene, first, actor, at, fit, guardianAssets[0], guardianAssets[1], guardianAssets[2], rockAssets[0]);
+    const ice = frostAssets && frostAssets.length > 2
+      ? frozenWalls(scene, first, actor, at, fit, frostAssets.slice(2)) : undefined;
+    const castle = castleAssets && castleScene(scene, first, actor, at, fit, castleAssets);
+    if (towerAssets) {
+      const [dragon, turret, torch, target] = towerAssets;
+      tower = dragonScene(scene, first, actor, at, fit, { dragon, tower: turret, torch, target });
+    }
+    const brace = blockAsset || guardians || ice || castle || tower ? pushRig(actor.body) : undefined;
     const kitSpot = (p: StagePoint) => {
       const spot = at(p);
+      if (bridges.some(({ point }) => point.x === p.x + 2 && point.y === p.y)) spot.x += BRACE_OFFSET;
       // On a lantern tile Kit steps a little to the front-left, beside the lantern, not in front of its glass.
       if (lanterns.has(cellKey(p))) { const [dx, dz] = look.kitAtLantern ?? [-.22, .22]; spot.add(new THREE.Vector3(dx, 0, dz)); }
       // On the flag tile Kit stands in front of the pole, so the waving cloth never covers him.
@@ -402,7 +531,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     shadow.position.y = .012; scene.add(shadow);
 
     // Idle life: dust motes in the light (full motion only).
-    const motes = new THREE.InstancedMesh(new THREE.SphereGeometry(.024, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffe2b3, transparent: true, opacity: .7, depthWrite: false }), full ? 26 : 0);
+    const motes = new THREE.InstancedMesh(new THREE.SphereGeometry(.024, 6, 4), new THREE.MeshBasicMaterial({ color: frostAssets ? 0xffffff : 0xffe2b3, transparent: true, opacity: .7, depthWrite: false }), full ? 26 : 0);
     const dummy = new THREE.Object3D();
     if (full) scene.add(motes);
 
@@ -435,6 +564,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
         if (steps.has(id)) continue;
         const [x, y] = id.split(',').map(Number) as [number, number];
         const step = stepModel.clone();
+        if (brightStage) { step.name = tower ? 'tower-preview' : castle ? 'castle-preview' : 'frost-preview'; step.scale.multiplyScalar(1.35); }
         step.position.copy(at({ x, y })).add(new THREE.Vector3(0, .012, .16));
         steps.set(id, step); scene.add(step);
       }
@@ -545,6 +675,15 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
         if (lantern.glass) lantern.glass.emissiveIntensity = .08 + 2.2 * level;
         (lantern.pool.material as THREE.MeshBasicMaterial).opacity = .55 * Math.min(1.4, level);
       }
+      if (crabs.length) {
+        let visible = 0;
+        for (const { actor, point } of crabs) {
+          const scared = !!now.cells[point.y]?.[point.x]?.crab?.scared;
+          if (actor.update(scared, dt, snap || reset)) busy = true;
+          if (actor.holder.visible) visible++;
+        }
+        canvas.dataset.crabs = String(visible);
+      }
       // The flag waves; through haze it still shows where the goal is.
       if (cloth && full) cloth.rotation.y = clothTurn + Math.sin(elapsed * 3.1) * .2 + Math.sin(elapsed * 7.3) * .05;
       syncSteps(now.walked);
@@ -552,7 +691,18 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       if (now.bumpBeat !== bumpBeat) { bumpBeat = now.bumpBeat; bumpAt = elapsed; }
       const target = kitSpot(now.at);
       if (now.facing) facing = DIRECTION[now.facing]!;
-      if (snap || reset) { actor.root.position.copy(target); actor.root.rotation.y = facing; }
+      if (reset && brightStage && now.spawn) {
+        actor.root.position.copy(kitSpot(now.spawn));
+        actor.root.rotation.y = facing;
+        bumpAt = now.bumpBeat ? elapsed : -10;
+      }
+      if (reset && theme.block) {
+        // The scene can finish loading mid-program. Every authored courtyard starts on the left.
+        actor.root.position.copy(kitSpot({ x: 0, y: 0 }));
+        actor.root.rotation.y = DIRECTION.right;
+        bumpAt = now.bumpBeat ? elapsed : -10;
+      }
+      if (snap || (reset && !theme.block && !brightStage)) { actor.root.position.copy(target); actor.root.rotation.y = facing; }
       const gap = target.clone().sub(actor.root.position); gap.y = 0;
       const moving = gap.lengthSq() > .0008;
       let walkCycles = 0;
@@ -572,27 +722,86 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       const bumpAge = elapsed - bumpAt;
       const bump = !snap && bumpAge < .42 ? Math.sin(bumpAge / .42 * Math.PI) * (1 - bumpAge / .42) : 0;
       if (bump) busy = true;
+      let pressing = false;
+      let reach = 0;
+      for (const { point, block } of bridges) {
+        const bridge = now.cells[point.y][point.x].bridge!;
+        const age = snap || bridge.start === undefined ? PUSH_MS : performance.now() - bridge.start;
+        const frame = pushFrame(bridge.filled ? age : 0);
+        block.position.copy(at(point));
+        block.position.x += frame.travel - 1;
+        block.position.y = -BLOCK_HEIGHT * frame.depth;
+        if (bridge.filled && age < PUSH_MS) {
+          busy = true;
+          pressing = true;
+          reach = frame.reach;
+          actor.root.position.copy(target);
+          actor.root.rotation.y = facing;
+        }
+      }
+      const response = guardians?.update(now, elapsed, snap, facing, camera);
+      const frostAction = ice?.update(now, snap);
+      const action = response?.active ?? frostAction?.active;
+      const keyAction = castle?.update(now, snap);
+      const winAge = now.won ? elapsed - winAt : 0;
+      const response8 = tower?.update(now, elapsed, snap, camera, winAge);
+      if (tower && now.won && winAge < 2.4 && !snap) busy = true;
+      if (action || keyAction || response8?.frame) {
+        busy = true;
+        actor.root.position.copy(target);
+        actor.root.rotation.y = facing;
+      }
       pivot.position.z = -.14 * bump;
       pivot.rotation.x = -.2 * bump;
       shadow.position.set(actor.root.position.x, .012, actor.root.position.z);
       const pose = moving && !snap ? 'walk' : now.pose === 'cheer' || now.won ? 'cheer' : now.pose === 'torch' || (!snap && now.pose === 'plant') ? now.pose : 'idle';
-      if (pose !== actor.clip || (now.pose !== lastPose && pose !== 'idle' && pose !== 'walk')) actor.play(pose, now.pose !== lastPose);
+      // The team actor fades between poses. A still has just one frame,
+      // so finish the transition immediately on the tower's still path.
+      if (tower && snap && pose !== actor.clip) {
+        actor.mixer.stopAllAction();
+        actor.play(pose);
+        const clip = kitModel.clips.find(item => item.name === 'kit_' + pose);
+        if (clip) actor.mixer.existingAction(clip)?.stopFading().setEffectiveWeight(1);
+      } else if (pose !== actor.clip || (now.pose !== lastPose && pose !== 'idle' && pose !== 'walk')) actor.play(pose, now.pose !== lastPose);
       lastPose = now.pose;
       if (pose === 'walk' && walkCycles > 0) actor.walkRate(walkCycles);
+      brace?.restore();
       if (snap) { actor.mixer.setTime(pose === 'cheer' ? 10 : 0); }
       else actor.mixer.update(dt);
+      if (brace) {
+        if (action) {
+          pivot.position.y = brace.apply(action.stance);
+          (guardians ?? ice)?.pose(action);
+        } else if (keyAction && now.castleBeat) {
+          pivot.position.y = brace.apply(keyAction.stance);
+          castle?.pose(now.castleBeat.at, keyAction);
+        } else if (response8?.frame) {
+          pivot.position.y = brace.apply(response8.frame.stance);
+          tower!.pose(response8.frame);
+        } else if (tower && pose === 'cheer') {
+          pivot.position.y = tower.cheer(snap ? 750 : winAge * 1000);
+        } else pivot.position.y = pressing ? brace.apply(reach) : 0;
+      }
       if (pose === 'cheer' || pose === 'torch') busy = busy || !snap && elapsed - Math.max(bumpAt, 0) < 1.4;
       // Motes drift in the warm light.
       if (full) {
         for (let i = 0; i < motes.count; i++) {
           const t = elapsed * (.22 + (i % 5) * .03) + i * 1.7;
           dummy.position.set(Math.sin(i * 2.31) * (cols / 2 + 1.2) + Math.sin(t) * .3, .3 + (i % 6) * .26 + Math.sin(t * .7) * .12, Math.cos(i * 1.77) * (rows / 2 + .9) + Math.cos(t * .8) * .2);
+          if (frostAssets) dummy.position.y = 2.3 - ((elapsed * .48 + i * .7) % 2.55);
           dummy.scale.setScalar(.6 + (i % 3) * .3); dummy.updateMatrix(); motes.setMatrixAt(i, dummy.matrix);
         }
         motes.instanceMatrix.needsUpdate = true;
       }
       canvas.dataset.kitAt = cellKey(now.at);
-      canvas.dataset.kitPose = pose;
+      canvas.dataset.kitPose = keyAction?.action ?? (response8?.frame ? 'torch' : action ? 'sword' : pressing ? 'push' : pose);
+      if (response8) {
+        canvas.dataset.beacons = String(response8.lit);
+        canvas.dataset.dragonPose = response8.clip;
+      }
+      if (frostAction) canvas.dataset.ice = frostAction.state;
+      if (response) canvas.dataset.cleared = String(response.cleared);
+      if (bridges.length) canvas.dataset.bridges = String(bridges.filter(({ block }) => block.position.y <= -BLOCK_HEIGHT).length);
       canvas.dataset.fog = String([...fogs.values()].filter(fog => fog.level > .5).length);
       canvas.dataset.lit = String([...lanterns.values()].filter(lantern => lantern.level > .5).length);
       canvas.dataset.risen = String([...tiles.values()].filter(tile => tile.rise > .99).length);
