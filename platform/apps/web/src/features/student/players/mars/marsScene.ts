@@ -1,7 +1,7 @@
 // Mars M1 stage scene (CP2 pilot, design note CP0 §1): the A Basecamp look (#10986) in the lesson. Path tiles, the
 // charging dock(s), the Lobby's Tripo Rover and dome (course-wallpaper/*.glb, read only, shared cache), mesas, rocks and
 // dust. The Rover plays a run step by step. Draws on demand (stage3d render loop) and stops when the page is hidden.
-// Lite / reduced motion / no WebGL never load this file: MarsStage shows the 2D board instead.
+// Lite and reduced motion skip this file. Without WebGL 2 the stage returns to the 2D board.
 import * as THREE from 'three';
 import { instantiateMarsProp, loadMarsProp, tileLighting } from './marsProps';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -36,8 +36,21 @@ export interface MarsSceneView {
   dispose(): void;
 }
 
-export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean; onReady: () => void; onFrame: () => void; onLost: (reason: MarsFallback) => void }): MarsSceneView {
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
+export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean; onReady: () => void; onFrame: () => void; onLost: (reason: MarsFallback) => void }): MarsSceneView | null {
+  // Three logs before throwing on unavailable contexts. Reuse the probe with its normal creation options.
+  const attributes: WebGLContextAttributes = { alpha: true, antialias: true, powerPreference: 'high-performance' };
+  let context: WebGLRenderingContext | WebGL2RenderingContext | null;
+  try {
+    context = canvas.getContext('webgl2', attributes) || canvas.getContext('webgl', attributes);
+  } catch {
+    context = null;
+  }
+  // A WebGL 1 context cannot run this version of Three.
+  if (!context || !('texStorage2D' in context)) {
+    opts.onLost('renderer');
+    return null;
+  }
+  const renderer = new THREE.WebGLRenderer({ canvas, context, antialias: true, powerPreference: 'high-performance' });
   // The shared loop owns device pixel ratio. Dust moves at idle but casts no shadows.
   renderer.shadowMap.autoUpdate = false;
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;

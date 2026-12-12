@@ -13,7 +13,7 @@ export const marsCopy = {
     where: (run: RoverRun) => `The Rover stopped at tile x ${run.end[0]}, y ${run.end[1]}${run.passed ? ', on the dock. Mission done.' : '.'}`,
     at: (n: number, of: number) => `Rover at tile ${n} of ${of}`, atDock: 'Rover at the dock',
     lap: (k: number, of: number) => `lap ${k} of ${of}`,
-    planTitle: 'Your plan', planSteps: (tiles: number, turns: number) => `${tiles} tiles · ${turns} turns`,
+    planTitle: 'Your plan', planSteps: (tiles: number, turns: number) => `${tiles} tiles · ${turns} ${turns === 1 ? 'turn' : 'turns'}`,
     signal: 'Test the beacon',    intro: {
       drag: { title: 'Drag a block', caption: 'Cadet Mina: blocks are the Rover\'s orders. Drag one into the program.', say: 'Drag "drive forward 1" under "when clicked".' },
       flag: { title: 'The green flag', caption: 'Press Run and the program starts at the green flag, top to bottom.', say: 'Press Run program to send the Rover.' },

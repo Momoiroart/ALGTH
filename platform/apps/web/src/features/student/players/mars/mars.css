@@ -7,13 +7,13 @@
 }
 .mars-player .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .mars-progress { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 6px 10px; }
-.mars-steps { display: flex; gap: 8px; justify-content: flex-end; margin: 0; padding: 0; list-style: none; }
-.mars-steps button { display: block; width: 34px; height: 10px; padding: 0; border: 0; border-radius: 6px; background: var(--mars-line); cursor: pointer; }
-.mars-steps button { min-height: 24px; background-clip: content-box; padding: 7px 0; }
+/* Five 48px targets fit in 240px. Paint just the original 34×10 marks and 22×10 finale. */
+.mars-steps { display: flex; gap: 0; justify-content: flex-end; margin: 0; padding: 0; list-style: none; }
+.mars-steps button { display: block; box-sizing: border-box; width: 48px; height: 48px; padding: 19px 7px; border: 0; border-radius: 6px; background: var(--mars-line); background-clip: content-box; cursor: pointer; }
 .mars-steps [data-state=done] button { background-color: var(--mars-rust); }
 .mars-steps [data-state=now] button { background-color: var(--mars-rust); box-shadow: inset 0 0 0 3px var(--mars-rust-soft), inset 0 0 0 7px var(--mars-surface); }
 .mars-steps [data-state=ahead] button { cursor: default; }
-.mars-steps [data-build] button { width: 22px; border-radius: 50%; }
+.mars-steps [data-build] button { padding-inline: 13px; border-radius: 50%; }
 
 .mars-play { display: grid; grid-template-columns: minmax(380px, 36%) 1fr; gap: 16px; min-height: 0; }
 .mars-code { display: grid; grid-template-rows: auto minmax(0, 1fr); min-height: 420px; background: var(--mars-surface); border: 1px solid var(--mars-line); border-radius: 20px; overflow: hidden; }
@@ -84,9 +84,6 @@
 .mars-plan { margin-right: auto; min-width: 0; padding: 6px 10px; border-radius: 12px; background: var(--mars-ice); color: var(--mars-ink); font: 800 13px/1.35 var(--font-display); }
 .mars-plan-title, .mars-plan-steps { color: inherit; margin: 0; }
 .mars-plan-title { font-weight: 700; }
-.mars-plan + .mars-steps { gap: 0; }
-.mars-plan + .mars-steps button { box-sizing: border-box; width: 48px; height: 48px; padding: 19px 7px; }
-.mars-plan + .mars-steps [data-build] button { padding-inline: 13px; }
 .mars-plan-dot { opacity: .9; }
 /* The events button (M1L4): a click-target that pulses the beacons. It sits in its own row under the stage so the
    message banner, plan card and 3D play area never overlap it at any width. */
@@ -134,10 +131,10 @@
   .mars-code { min-height: 260px; }
   /* Title + "Blocks" toggle + count need ~394-416px with a 12-block count; the phone panel is 302-372px (FigCraft, 11 Dec):
      the count wraps to its own line instead of running past the panel. */
-  .mars-code header { padding: 8px 12px; flex-wrap: wrap; row-gap: 6px; }
-  .mars-palette-toggle { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; margin-left: auto; padding: 0 14px; border: 1.5px solid var(--mars-rust); border-radius: 999px; background: var(--mars-rust-soft); color: var(--mars-rust-deep); font: 800 14px/1.2 var(--font-display); cursor: pointer; }
+  .mars-code header { padding: 6px 12px; flex-wrap: wrap; row-gap: 6px; }
+  .mars-palette-toggle { display: inline-flex; align-items: center; gap: 6px; min-width: 48px; min-height: 48px; margin-left: auto; padding: 0 14px; border: 1.5px solid var(--mars-rust); border-radius: 999px; background: var(--mars-rust-soft); color: var(--mars-rust-deep); font: 800 14px/1.2 var(--font-display); cursor: pointer; }
   .mars-palette-toggle[aria-expanded=true] { background: var(--mars-rust); color: #fff; }
-  .mars-palette-close { display: grid; place-items: center; position: absolute; right: 8px; top: 8px; z-index: 2; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--mars-surface); color: var(--mars-rust-deep); box-shadow: 0 2px 6px rgb(53 32 42 / .28); cursor: pointer; }
+  .mars-palette-close { display: grid; place-items: center; position: absolute; right: 8px; top: 8px; z-index: 2; width: 48px; height: 48px; border: 0; border-radius: 50%; background: var(--mars-surface); color: var(--mars-rust-deep); box-shadow: 0 2px 6px rgb(53 32 42 / .28); cursor: pointer; }
   .mars-mission { left: 8px; top: 8px; right: 8px; max-width: none; gap: 8px; padding: 8px 12px 8px 8px; }
   .mars-cadet { width: 38px; height: 38px; }
   .mars-mission h2 { font-size: 15px; } .mars-goal { display: none; }
@@ -146,8 +143,8 @@
   .mars-line::before { left: 12px; width: 10px; height: 10px; margin-top: -5px; }
   .mars-dock { gap: 6px; }
   .mars-btn { min-height: 48px; padding: 0 12px; gap: 6px; font-size: 15px; white-space: nowrap; }
-  .mars-btn.ghost { width: 44px; padding: 0; flex: none; } .mars-btn.ghost span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-  .mars-next { flex: none; padding: 0 12px; font-size: 14px; }
+  .mars-btn.ghost { width: 48px; min-width: 48px; min-height: 48px; padding: 0; flex: none; } .mars-btn.ghost span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .mars-next { flex: none; padding: 0 8px; font-size: 14px; }
   .mars-run { flex: 1 1 auto; min-width: max-content; padding: 0 14px; font-size: 15px; }
 }
 @media (max-width: 430px) {

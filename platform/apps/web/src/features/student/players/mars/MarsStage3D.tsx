@@ -44,6 +44,7 @@ export default function MarsStage3D({ mission, run, locale, lap, route, api, onL
     try {
       view.current = mountMarsScene(canvas.current, { calm: isCalm(), onReady: () => { placeTags(); setReady(true); }, onFrame: placeTags, onLost: reason => onLost?.(reason) });
     } catch { onLost?.('renderer'); return; }
+    if (!view.current) return;
     view.current.setMap(mission.map);
     view.current.setPlan(route ?? []);
     api.current = { play: async r => { await view.current?.play(r.steps, r.passed, info => onLapRef.current?.(info)); }, reset: () => view.current?.reset(), signal: () => view.current?.signal() };

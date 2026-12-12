@@ -32,7 +32,12 @@ vi.mock('@algorithmics/stage3d', () => ({
 import { lessonEvidence, openMission, readDraft } from './MarsPlayer';
 
 beforeEach(() => { vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true); document.documentElement.dataset.motion = 'calm'; });
-afterEach(() => { vi.unstubAllGlobals(); delete document.documentElement.dataset.motion; });
+afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); delete document.documentElement.dataset.motion; });
+
+function enableMockWebGL2() {
+  const gl = { texStorage2D: vi.fn() } as unknown as WebGL2RenderingContext;
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(kind => kind === 'webgl2' ? gl : null);
+}
 
 it('reads a saved draft and opens missions in order', () => {
   const draft = readDraft(JSON.stringify({ v: 2, passed: ['straight', 'nope'], at: 1, programs: {} }), m1l1Missions);
@@ -68,7 +73,29 @@ it('renders the game page: program, stage (2D when calm), mission card and Run',
   } finally { await act(async () => root.unmount()); host.remove(); }
 });
 
+it.each(['mars-m1l1', 'mars-m1l3'])('mounts the usable %s board without renderer errors on initial load and remount', async slug => {
+  delete document.documentElement.dataset.motion;
+  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+  const errors = vi.spyOn(console, 'error');
+  const { player } = await import('./MarsPlayer');
+  const host = document.body.appendChild(document.createElement('div'));
+  const root = createRoot(host);
+  try {
+    for (const key of ['first', 'reload']) {
+      await act(async () => root.render(createElement(player.Player, {
+        key, slug, locale: 'en', initialCode: '', onProgress: vi.fn(), onRun: vi.fn(), onComplete: vi.fn(),
+      } as never)));
+      await act(async () => { await import('./MarsStage3D'); });
+      expect(host.querySelector('.mars-stage[data-fallback=renderer] .mars-board img')).not.toBeNull();
+      expect(host.querySelector('.mars-3d')).toBeNull();
+      expect(host.querySelector('.mars-run:enabled')).not.toBeNull();
+    }
+    expect(errors).not.toHaveBeenCalled();
+  } finally { await act(async () => root.unmount()); host.remove(); }
+});
+
 it('plays and resets the real 3D scene after the still fallback, even with asynchronously loaded models', async () => {
+  enableMockWebGL2();
   delete document.documentElement.dataset.motion;
   const mesh = (name: string) => {
     const part = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial()); part.name = name; return part;
@@ -136,6 +163,7 @@ it('plays and resets the real 3D scene after the still fallback, even with async
 });
 
 it('runs a repeat program on the 3D stage: the lap badge shows each lap and clears on reset', async () => {
+  enableMockWebGL2();
   delete document.documentElement.dataset.motion;
   const mesh = (name: string) => {
     const part = new Mesh(new BoxGeometry(1, 1, 1), new MeshStandardMaterial()); part.name = name; return part;

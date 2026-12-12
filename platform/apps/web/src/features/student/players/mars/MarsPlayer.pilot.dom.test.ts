@@ -38,6 +38,7 @@ vi.mock('./art/cadet.svg', () => ({ default: '/art/cadet.svg' }));
 vi.mock('./art/rover-hero.webp', () => ({ default: '/art/rover-hero.webp' }));
 vi.mock('./art/rover-still.webp', () => ({ default: '/art/rover-still.webp' }));
 import { player } from './MarsPlayer';
+import { marsCopy } from './copy';
 import { join } from 'node:path';
 
 // The player's own stylesheet, read from disk (same way as the other *.dom.test.ts files in apps/web).
@@ -207,4 +208,46 @@ it('mission count is the lesson file\'s: 4 graded "of 4" missions plus Build you
   await render({ locale: 'en' });
   expect(host.querySelectorAll('.mars-steps li')).toHaveLength(5);
   expect(host.querySelector('.mars-mission h2')?.textContent).toBe('Mission 1 of 4 · Straight road');
+});
+
+it('uses the singular only for one turn', () => {
+  expect(marsCopy.en.planSteps(6, 1)).toBe('6 tiles · 1 turn');
+  expect(marsCopy.en.planSteps(6, 0)).toBe('6 tiles · 0 turns');
+  expect(marsCopy.en.planSteps(6, 2)).toBe('6 tiles · 2 turns');
+  expect(marsCopy.th.planSteps(6, 1)).toBe('6 ช่อง · 1 จุดเลี้ยว');
+});
+
+// jsdom does not evaluate viewport queries. Inline the matching rules and check
+// the actual DOM's declared sizes, leaving device geometry to independent QA.
+it.each([320, 390])('keeps all five steps and phone controls at least 48px at %i', async width => {
+  const style = document.createElement('style');
+  style.textContent = marsCss();
+  document.head.append(style);
+  try {
+    style.textContent = Array.from(style.sheet!.cssRules, rule => {
+      if (!(rule instanceof CSSMediaRule)) return rule.cssText;
+      const max = /max-width:\s*(\d+)px/.exec(rule.conditionText);
+      return max && width <= Number(max[1]) ? Array.from(rule.cssRules, item => item.cssText).join('\n') : '';
+    }).join('\n');
+    const px = (s: string) => parseFloat(s) || 0;
+    const target = (el: Element) => {
+      const css = getComputedStyle(el);
+      const w = Math.max(px(css.width), px(css.minWidth));
+      expect(w).toBeGreaterThanOrEqual(48);
+      expect(Math.max(px(css.height), px(css.minHeight))).toBeGreaterThanOrEqual(48);
+      return w;
+    };
+    for (const slug of ['mars-m1l1', 'mars-m1l2', 'mars-m1l3', 'mars-m1l4']) {
+      await render({ slug, key: slug });
+      const steps = [...host.querySelectorAll('.mars-steps button')];
+      expect(steps).toHaveLength(5);
+      const gap = px(getComputedStyle(host.querySelector('.mars-steps')!).gap);
+      expect(steps.map(target).reduce((sum, n) => sum + n, 4 * gap)).toBeLessThanOrEqual(width - 16);
+      expect(host.querySelectorAll('.mars-btn.ghost')).toHaveLength(2);
+      host.querySelectorAll('.mars-btn.ghost').forEach(target);
+      target(toggle());
+      await act(async () => toggle().click());
+      target(host.querySelector('.mars-palette-close')!);
+    }
+  } finally { style.remove(); }
 });
