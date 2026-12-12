@@ -22,10 +22,13 @@
   border-color: var(--island-garden-ink);
 }
 /* Each Oasis cell frames its own ground picture: without this the absolute grass sizes to the whole board
-   (no-WebGL fallback after planting and after the win). */
-.ck [data-terrain=oasis] .kit-grid-tile { position: relative; overflow: hidden; }
+   (no-WebGL fallback after planting and after the win). Isolate the tile so
+   its negative ground layer stays above the tile paint but behind static props. */
+.ck [data-terrain=oasis] .kit-grid-tile { position: relative; overflow: hidden; isolation: isolate; }
 .ck [data-terrain=oasis] .kit-grid-tile > .kit-ground-art {
   position: absolute;
+  z-index: -1;
+  animation: none; /* Growth belongs to the plant, never to the ground under it. */
   inset: -2%;
   width: 104%;
   height: 104%;

@@ -521,13 +521,14 @@ function GridPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const taskText = 'taskComplete' in t && shown.planted.length > 0
     ? shown.planted.length === board.beds.length ? t.taskComplete : t.taskNext(board.beds.length - shown.planted.length)
     : task.idea[locale];
-  // Authored ground art for the fallback board (same rule as the 3D tiles): sand, grass, edge, corner.
+  // Share the tile kind with 3D. The fallback sprite already includes perspective:
+  // its soil rim must stay at the bottom even when the mesh turns.
   const oasisGround = oasisScene ? oasisCells(board, shown, visualGrowth) : undefined;
   const groundArt = (x: number, y: number) => {
     if (!oasisGround) return undefined;
-    const { kind, quarter } = groundTileAt(oasisGround, { x, y });
+    const { kind } = groundTileAt(oasisGround, { x, y });
     if (kind === 'sand') return undefined;
-    return { src: `/ck8-kit/oasis/ck-oasis-tile-${kind}.webp`, quarter };
+    return { src: `/ck8-kit/oasis/ck-oasis-tile-${kind}.webp`, quarter: 0 };
   };
   const cells: GridCell[][] = Array.from({ length: board.height }, (_, y) => Array.from({ length: board.width }, (_, x) => {
     // A hidden path tile is nothing until its lantern is lit, then sand that glows once as it appears.

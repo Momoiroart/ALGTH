@@ -1,4 +1,7 @@
 // @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { act, createElement } from 'react';
 import { createRoot } from 'react-dom/client';
 import { expect, it, vi } from 'vitest';
@@ -143,3 +146,47 @@ it.each([['en', /restart/i], ['th', /เริ่มใหม่/]] as const)('e
   expect(host.querySelector('.kit-face-line')?.textContent).toMatch(hint);
   expect(progress).not.toHaveBeenCalled();
 }));
+
+const fallbackCases = [
+  { stage: 8, rocks: [4, 8, 14], first: 3, count: 18,
+    path: ['right', 'right', 'plant', 'right', 'down', 'right', 'plant', 'down', 'right'] },
+  { stage: 12, rocks: [16], first: 4, count: 21,
+    path: ['down', 'right', 'right', 'plant', 'up', 'right', 'plant', 'down', 'right', 'plant', 'down', 'plant', 'up', 'up', 'right', 'right'] },
+];
+
+it.each(fallbackCases)('keeps Oasis $stage ground upright and below props from first planting to bloom', ({ stage, rocks, first, count, path }) =>
+  withOasis('en', 'calm', async ({ host, press }) => {
+    const style = document.createElement('style');
+    const dir = dirname(fileURLToPath(import.meta.url));
+    style.textContent = ['../../../../../../../packages/ui/src/grid.css', '../grid.css']
+      .map(file => readFileSync(join(dir, file), 'utf8')).join('\n');
+    host.append(style);
+    expect(host.querySelector('.stage-kit')?.getAttribute('data-stage')).toBe('off');
+    const ground = () => [...host.querySelectorAll<HTMLImageElement>('[data-terrain=oasis] .kit-ground-art')];
+    const upright = () => {
+      for (const img of ground()) {
+        const art = getComputedStyle(img), cell = getComputedStyle(img.parentElement!);
+        expect(img.style.transform).toBe('');
+        expect(['none', '']).toContain(art.transform);
+        expect(art.zIndex).toBe('-1');
+        expect(cell.isolation).toBe('isolate');
+        expect(cell.position).toBe('relative');
+        expect(cell.overflow).toBe('hidden');
+      }
+    };
+    await press(...path.slice(0, first));
+    expect(ground()).toHaveLength(stage === 8 ? 4 : 5);
+    upright();
+    await press(...path.slice(first));
+    expect(ground()).toHaveLength(count);
+    upright();
+    const tiles = [...host.querySelectorAll<HTMLElement>('.kit-grid-tile')];
+    expect(tiles.flatMap((tile, i) => tile.dataset.kind === 'rock' ? [i] : [])).toEqual(rocks);
+    for (const tile of tiles.filter(el => el.matches('[data-kind=rock], [data-kind=flag], [data-bed]'))) {
+      const prop = tile.querySelector('img:not(.kit-ground-art)');
+      expect(prop).toBeTruthy();
+      const z = getComputedStyle(prop!).zIndex;
+      expect(z === 'auto' ? 0 : Number(z)).toBeGreaterThan(-1);
+    }
+    expect(getComputedStyle(host.querySelector('.kit-grid-knight')!).zIndex).toBe('1');
+  }, JSON.stringify({ v: 2, stars: Object.fromEntries(Array.from({ length: stage - 1 }, (_, i) => [`ck2-t${i + 1}`, 3])) })));
