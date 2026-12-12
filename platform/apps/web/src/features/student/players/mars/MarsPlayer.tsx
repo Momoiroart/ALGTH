@@ -145,7 +145,7 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   const current = intros[introAt];
   const intro = current ? introFor(current) : null;
 
-  return <div className="mars-player" data-mission={mission.id} data-playing={playing || undefined}>
+  return <div className="mars-player" data-lesson={slug} data-mission={mission.id} data-playing={playing || undefined}>
     <div className="mars-progress">
       {mission.route && <div className="mars-plan" data-plan="" role="note">
         <p className="mars-plan-title">{t.planTitle}</p>

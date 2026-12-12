@@ -36,6 +36,11 @@
 .mars-stage:has(.mars-board-basecamp) { display: grid; grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr); }
 .mars-stage .mars-board-basecamp { position: static; grid-row: 2; min-height: 0; grid-template: minmax(0, 1fr) / minmax(0, 1fr); }
 .mars-board-basecamp svg { position: relative; width: 100%; height: 100%; min-height: 0; min-width: 0; }
+@media (width > 720px) {
+  /* Fit the Lite route to the space between the mission and feedback. Its SVG
+     aspect ratio must not grow the desktop grid and push Next below the fold. */
+  .mars-player[data-lesson="mars-m1l3"] .mars-board-basecamp { contain: size; }
+}
 .mars-stage:has(.mars-board-basecamp) .mars-mission { grid-row: 1; position: relative; inset: auto; margin: 12px 12px 0; justify-self: start; }
 .mars-stage:has(.mars-board-basecamp) .mars-line { grid-row: 3; position: relative; inset: auto; margin: 0 12px 12px; justify-self: start; }
 .mars-stage .mars-board.mars-board-still { padding: 0; container-type: size; }

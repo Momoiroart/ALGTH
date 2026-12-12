@@ -194,6 +194,7 @@ it('shows the plan card and the ghost route dots for an M1L3 planning mission (c
   try {
     await act(async () => root.render(createElement(player.Player, { slug: 'mars-m1l3', locale: 'th', initialCode: '', onProgress: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() } as never)));
     const plan = host.querySelector('.mars-plan');
+    expect(host.querySelector('.mars-player[data-lesson="mars-m1l3"] .mars-board-basecamp')).not.toBeNull();
     expect(host.querySelector('.mars-progress > .mars-plan + .mars-steps')).not.toBeNull();
     expect(host.querySelector('.mars-stage .mars-plan')).toBeNull();
     expect(plan, 'the plan card is shown before the run').not.toBeNull();

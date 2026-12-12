@@ -76,12 +76,17 @@ try {
       const errors = [];
       const where = tag + '/' + lesson;
       const stage = capture.motion === 'lite' ? '2d' : '3d';
-      const inspectPlan = async () => {
+      const desktopLitePlan = lesson === 'mars-m1l3' && capture.viewport.name === 'desktop' && capture.motion === 'lite';
+      const inspectPlan = async (mission = 1, phase = 'entry') => {
         await page.evaluate(() => document.fonts.ready.then(() => true));
         await settle(page);
         const result = await page.evaluate(measurePlan);
-        record({ kind: 'plan', where, ...result });
+        record({ kind: 'plan', where, mission, phase, ...result });
         check(result.fits && result.gap >= 0 && result.contrast >= 4.5, where, 'plan ' + JSON.stringify(result));
+        if (desktopLitePlan) {
+          check(result.desktopFit && (phase !== 'before-next' || result.next !== null), where,
+            'desktop Lite plan or controls outside viewport: mission ' + mission + ' ' + phase);
+        }
       };
       const readyStage = async phase => {
         const info = await waitStage(page, capture.motion, phase);
@@ -167,10 +172,12 @@ try {
         await shoot('reset');
         assert.equal(await page.locator('.mars-lap:visible,.mars-signal[data-sent]').count(), 0, 'reset retained signal or lap');
         for (let i = 1; i < 5; i++) {
+          // Catch controls below the fold before Playwright can scroll them into view.
+          if (desktopLitePlan) await inspectPlan(i, 'before-next');
           await page.locator('.mars-next').click();
           await page.locator('.mars-steps li:nth-child(' + (i + 1) + ') [aria-current=step]').waitFor();
           await page.locator('.mars-line[data-mood=coach]').waitFor();
-          if (lesson === 'mars-m1l3' && i < 4) await inspectPlan();
+          if (lesson === 'mars-m1l3' && i < 4) await inspectPlan(i + 1, 'after-next');
           await run('right');
           assert.equal((await snapshot()).done, i + 1, 'mission ' + (i + 1) + ' progress');
           requireStage(await page.evaluate(inspectStage), capture.motion, 'mission ' + (i + 1));
