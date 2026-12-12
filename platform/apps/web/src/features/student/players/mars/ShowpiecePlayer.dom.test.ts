@@ -1,0 +1,155 @@
+// @vitest-environment jsdom
+// Real player, intro, grading and Blockly interpreter. Stub only SVG editing and 3D rendering.
+import { act, createElement, forwardRef, useImperativeHandle } from 'react';
+import { createRoot, type Root } from 'react-dom/client';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import type { PlayerProps } from '../../players';
+import type { StageProps } from './MarsStage3D';
+import { defineExhibits, starterProject, type ProjectDraft } from '@algorithmics/posn/mars-showpiece';
+import { player } from './MarsPlayer';
+import { intros } from '../../intro/introMemory';
+
+const editor = vi.hoisted(() => ({ edit: (_: ProjectDraft['program']) => {}, play: vi.fn() }));
+vi.mock('@algorithmics/posn/mars-workspace', () => ({
+  useNarrowPalette: () => true,
+  RoverWorkspace: forwardRef(function Fake(props: {
+    program: ProjectDraft['program']; onEdit: typeof editor.edit; onPalette: (open: boolean) => void;
+  }, ref) {
+    editor.edit = props.onEdit;
+    useImperativeHandle(ref, () => ({ save: () => props.program, setPalette: props.onPalette }));
+    return createElement('div', { className: 'mars-blockly' });
+  }),
+}));
+vi.mock('./MarsStage3D', () => ({ default: (props: StageProps) => {
+  useImperativeHandle(props.api, () => ({ play: editor.play, reset: vi.fn() }));
+  return createElement('button', { className: 'lose', onClick: () => props.onLost?.('context') }, 'Lose');
+} }));
+vi.mock('../../auth/AuthProvider', () => ({ useOptionalAuth: () => null }));
+
+let host: HTMLDivElement, root: Root;
+const button = (q: string) => host.querySelector<HTMLButtonElement>(q)!;
+const click = async (q: string) => act(async () => { button(q).click(); });
+const choose = async (story: string) => act(async () => {
+  const el = host.querySelector('select')!;
+  el.value = story;
+  el.dispatchEvent(new Event('change', { bubbles: true }));
+});
+const progress = vi.fn(), record = vi.fn(), complete = vi.fn(), hint = vi.fn();
+const mount = async (overrides: Partial<PlayerProps> = {}) => {
+  defineExhibits(overrides.locale ?? 'en');
+  const props: PlayerProps = {
+    slug: 'mars-m1l5', locale: 'en', initialCode: player.find('mars-m1l5')!.starter,
+    note: '', onNoteChange: vi.fn(), onPredict: vi.fn(), onHint: hint, onRun: record, onComplete: complete, onProgress: progress,
+    ...overrides,
+  };
+  await act(async () => root.render(createElement(player.Player, props)));
+};
+function fix(a: string, b: string) {
+  const p = JSON.parse(JSON.stringify(starterProject()));
+  const [flag, first, second] = p.blocks.blocks;
+  flag.next.block.fields.TIMES = 2;
+  first.next.block.fields.MESSAGE = a;
+  second.next.block.fields.MESSAGE = b;
+  return act(async () => { editor.edit(p); });
+}
+async function tryBoth() {
+  await click('.mars-run');
+  await click('[data-spot="A"]');
+  await click('[data-spot="B"]');
+}
+beforeEach(() => {
+  vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT',true);
+  vi.stubGlobal('matchMedia', () => ({ matches:false, addEventListener:vi.fn(), removeEventListener:vi.fn() }));
+  vi.clearAllMocks();
+  complete.mockResolvedValue({cleanRetry:false});
+  document.documentElement.dataset.motion = 'calm';
+  host = document.body.appendChild(document.createElement('div'));
+  root = createRoot(host);
+});
+afterEach(async () => {
+  await act(async () => root.unmount()); host.remove();
+  delete document.documentElement.dataset.motion;
+  intros.forget('guest','mars.showpiece');
+  vi.unstubAllGlobals();
+});
+it('shows a skippable cutscene once and never grants a check for skipping', async () => {
+  await mount({locale:'th'});
+  const skip = document.querySelector<HTMLButtonElement>('.intro-cutscene .intro-skip')!;
+  expect(skip.textContent).toBe('ข้าม');
+  await act(async () => skip.click());
+  expect(intros.seen('guest','mars.showpiece')).toBe(true);
+  expect(host.querySelectorAll('[data-met=true]')).toHaveLength(0);
+  await act(async () => root.unmount()); root = createRoot(host);
+  await mount();
+  expect(document.querySelector('.intro-cutscene')).toBeNull();
+});
+it.each(['en','th'] as const)('entry, miss, edit, events, finish once, reset and restored replay (%s)', async locale => {
+  await mount({locale});
+  await act(async () => document.querySelector<HTMLButtonElement>('.intro-next')!.click());
+  expect(document.querySelector('.intro-coach-say')?.textContent).toContain(locale === 'th' ? 'เลือก' : 'Choose');
+  expect(button('.mars-run').disabled).toBe(true);
+  expect(host.querySelector('.mars-board-basecamp img.mars-terrain')).toBeTruthy();
+  await choose('power'); await click('.mars-run');
+  expect(document.querySelector('.intro-coach-say')?.textContent).toContain('2');
+  expect(button('[data-spot="A"]').disabled).toBe(true);
+  expect(button('.show-finish').disabled).toBe(true);
+  expect(record).not.toHaveBeenCalled();
+  await click('.mars-btn[aria-pressed]'); expect(hint).toHaveBeenCalledOnce();
+  await fix('solar','solar'); await tryBoth();
+  expect(document.querySelector('.intro-coach')).toBeNull();
+  expect(button('.show-finish').disabled).toBe(true);
+  await fix('light','solar');
+  expect(button('[data-spot="A"]').disabled).toBe(true);
+  await click('.mars-run');
+  expect(host.querySelector('[data-effect]')).toBeNull();
+  await click('[data-spot="B"]');
+  expect(host.querySelector('.show-sign')?.getAttribute('data-effect')).toBe('solar');
+  expect(button('.show-finish').disabled).toBe(true);
+  await click('[data-spot="A"]');
+  expect(host.querySelector('.show-sign')?.getAttribute('data-effect')).toBe('light');
+  expect(host.querySelectorAll('[data-met=true]')).toHaveLength(4);
+  await act(async () => { button('.show-finish').click(); button('.show-finish').click(); });
+  expect(complete).toHaveBeenCalledOnce(); expect(record).toHaveBeenCalledOnce();
+  const evidence = complete.mock.calls[0][0];
+  expect(evidence).toMatchObject({ passed:true, lessonId:'mars-m1l5', attempts:3, hintsUsed:1 });
+  expect(evidence.checks.map((c: {id:string})=>c.id)).toEqual(['project-plan','start-scene','repeat-effect','item-events']);
+  expect(host.querySelector('[data-celebrate]')).toBeTruthy();
+  await click('.mars-btn.ghost');
+  expect(host.querySelector('[data-effect]')).toBeNull();
+  await tryBoth(); await click('.show-finish');
+  await act(async () => root.unmount()); root = createRoot(host);
+  await mount({ locale, initialCode:evidence.code, initialCompleted:true, initialAttempts:3 });
+  expect(host.querySelector('select')!.value).toBe('power');
+  await tryBoth(); await click('.show-finish');
+  expect(complete).toHaveBeenCalledOnce(); expect(record).toHaveBeenCalledOnce();
+});
+it('changing the story or program invalidates both signs and the previous run', async () => {
+  await mount(); await choose('rocks'); await fix('case','scan'); await tryBoth();
+  expect(button('.show-finish').disabled).toBe(false);
+  await choose('power');
+  expect(button('.show-finish').disabled).toBe(true);
+  await tryBoth();
+  expect(button('.show-finish').disabled).toBe(true);
+  await fix('light','solar'); await tryBoth(); await fix('case','scan');
+  expect(button('.show-finish').disabled).toBe(true);
+  expect(complete).not.toHaveBeenCalled();
+});
+it('retains the recorded run when completion needs retry', async () => {
+  complete.mockRejectedValueOnce(new Error('offline'));
+  await mount(); await choose('rocks'); await fix('scan','case'); await tryBoth();
+  await click('.show-finish');
+  expect(host.textContent).toContain('Could not save');
+  expect(host.querySelector('[data-celebrate]')).toBeNull();
+  await click('.show-finish');
+  expect(record).toHaveBeenCalledOnce(); expect(complete).toHaveBeenCalledTimes(2);
+  expect(complete.mock.calls[0][0]).toEqual(complete.mock.calls[1][0]);
+});
+it('uses the stage API in Full and keeps the draft on context loss', async () => {
+  delete document.documentElement.dataset.motion;
+  await mount(); await choose('power'); await fix('light','solar');
+  await click('.mars-run');
+  expect(editor.play).toHaveBeenCalledOnce();
+  await click('.lose');
+  expect(host.querySelector('[data-fallback=context] .mars-terrain')).not.toBeNull();
+  await tryBoth(); await click('.show-finish'); expect(complete).toHaveBeenCalledOnce();
+});

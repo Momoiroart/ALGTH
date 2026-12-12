@@ -19,6 +19,8 @@ import { MarsBoard } from './MarsBoard';
 import roverStill from './art/rover-hero.webp';
 import cadetArt from './art/cadet.svg';
 import './mars.css';
+import { ShowpiecePlayer } from './ShowpiecePlayer';
+import { starterProject } from '@algorithmics/posn/mars-showpiece';
 
 const MarsStage3D = lazy(() => import('./MarsStage3D'));
 
@@ -210,7 +212,12 @@ function MarsPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   </div>;
 }
 
+function MarsLesson(props: PlayerProps) {
+  return props.slug === 'mars-m1l5' ? <ShowpiecePlayer {...props}/> : <MarsPlayer {...props}/>;
+}
+
 export const player: PlayerModule = {
-  find: slug => isMarsSlug(slug) ? { title: marsLessons[slug].title, starter: JSON.stringify(emptyDraft()) } : undefined,
-  Player: MarsPlayer,
+  find: slug => isMarsSlug(slug) ? { title: marsLessons[slug].title,
+    starter: JSON.stringify(slug === 'mars-m1l5' ? { v: 2, story: null, program: starterProject() } : emptyDraft()) } : undefined,
+  Player: MarsLesson,
 };

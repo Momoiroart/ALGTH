@@ -16,12 +16,15 @@ export interface RoverWorkspaceHandle {
 }
 export interface RoverWorkspaceProps {
   locale: 'en' | 'th';
-  palette: readonly RoverBlock[];
+  palette: readonly (RoverBlock | 'rover_exhibit' | 'rover_say')[];
+  /** Project-only definitions and draft edits. Ordinary missions keep the original palette and save on Run. */
+  configureProject?: (locale: 'en' | 'th') => void;
+  onEdit?: (program: BlockProgram) => void;
   /** A saved program (Blockly's JSON save) or the mission's starter blocks under the flag. */
   program: BlockProgram | null;
   starter: readonly RoverStarter[];
   /** Blocks in the flag stack, after every change. */
-  onCount: (blocks: number) => void;
+  onCount?: (blocks: number) => void;
   /** The learner dragged a block from the palette (the first-time tutorial's "done"). */
   onDrag?: () => void;
   /** Narrow screens: the palette drawer opened or closed (a drop, a tap on the canvas or the parent's setPalette). */
@@ -47,10 +50,10 @@ export function useNarrowPalette() {
 
 const stack = (types: readonly RoverStarter[]) => starterBlocks(types).blocks.blocks;
 
-export const RoverWorkspace = forwardRef<RoverWorkspaceHandle, RoverWorkspaceProps>(function RoverWorkspace({ locale, palette, program, starter, onCount, onDrag, onPalette, id }, ref) {
+export const RoverWorkspace = forwardRef<RoverWorkspaceHandle, RoverWorkspaceProps>(function RoverWorkspace({ locale, palette, program, starter, onCount, onDrag, onPalette, id, configureProject, onEdit }, ref) {
   const host = useRef<HTMLDivElement>(null);
   const workspace = useRef<Blockly.WorkspaceSvg | null>(null);
-  const handlers = useRef({ onCount, onDrag, onPalette }); handlers.current = { onCount, onDrag, onPalette };
+  const handlers = useRef({ onCount, onDrag, onPalette, onEdit }); handlers.current = { onCount, onDrag, onPalette, onEdit };
   const toolbox = useRef<Blockly.utils.toolbox.FlyoutItemInfoArray>([]);
   const narrow = useNarrowPalette();
   // Crossing 720px rebuilds the workspace in the other layout; the learner's unsaved blocks carry over.
@@ -68,6 +71,7 @@ export const RoverWorkspace = forwardRef<RoverWorkspaceHandle, RoverWorkspacePro
     if (!host.current) return;
     Blockly.setLocale((locale === 'th' ? BlocklyTh : BlocklyEn) as unknown as Record<string, string>);
     defineRoverBlocks(locale);
+    configureProject?.(locale);
     const theme = Blockly.Theme.defineTheme(`mars-${locale}`, {
       name: `mars-${locale}`, base: Blockly.Themes.Zelos,
       fontStyle: { family: 'Nunito, Sarabun, sans-serif', weight: '800', size: 13 },
@@ -81,7 +85,7 @@ export const RoverWorkspace = forwardRef<RoverWorkspaceHandle, RoverWorkspacePro
       // Narrow: the drawer overlays the canvas, so the program has the panel's full width and needs no sideways bar
       // (the bar sat on the last block's label at 390px in CP2 9bbe7edd).
       move: { scrollbars: narrow ? { horizontal: false, vertical: true } : true, drag: true, wheel: false },
-      zoom: { controls: false, startScale: narrow ? .78 : .92 },
+      zoom: { controls: false, startScale: configureProject ? 1 : narrow ? .78 : .92 },
       toolbox: { kind: 'flyoutToolbox', contents: toolbox.current },
     });
     workspace.current = ws;
@@ -102,15 +106,23 @@ export const RoverWorkspace = forwardRef<RoverWorkspaceHandle, RoverWorkspacePro
     // reached the listener below and finished the first-time "drag a block" tutorial before it was shown (step 2, 11 Dec).
     Blockly.Events.disable();
     try { Blockly.serialization.workspaces.load({ blocks: { languageVersion: 0, blocks } }, ws); } finally { Blockly.Events.enable(); }
-    const count = () => handlers.current.onCount(flagStacks(Blockly.serialization.workspaces.save(ws) as BlockProgram).blocks);
-    count();
+    const report = (edited: boolean) => {
+      const { onCount, onEdit } = handlers.current;
+      if (!onCount && !(edited && onEdit)) return;
+      const savedProgram = Blockly.serialization.workspaces.save(ws) as BlockProgram;
+      onCount?.(flagStacks(savedProgram).blocks);
+      if (edited) onEdit?.(savedProgram);
+    };
+    report(false);
     ws.addChangeListener(event => {
       if (event.type === Blockly.Events.BLOCK_CREATE && !event.isUiEvent) {
         handlers.current.onDrag?.();
         // A block taken from the drawer: close it so the drop lands on the program, not under the drawer.
         if (fly?.isVisible()) fly.hide();
       }
-      if (event.type === Blockly.Events.BLOCK_CREATE || event.type === Blockly.Events.BLOCK_DELETE || event.type === Blockly.Events.BLOCK_MOVE || event.type === Blockly.Events.BLOCK_CHANGE) count();
+      if (event.type === Blockly.Events.BLOCK_CREATE || event.type === Blockly.Events.BLOCK_DELETE || event.type === Blockly.Events.BLOCK_MOVE || event.type === Blockly.Events.BLOCK_CHANGE) {
+        report(true);
+      }
     });
     // Escape is handled by the parent (MarsPlayer), which also puts focus back on its toggle.
     const observer = typeof ResizeObserver === 'function' ? new ResizeObserver(() => Blockly.svgResize(ws)) : null;
@@ -122,7 +134,7 @@ export const RoverWorkspace = forwardRef<RoverWorkspaceHandle, RoverWorkspacePro
       observer?.disconnect(); ws.dispose(); workspace.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps -- one workspace per mission (palette/starter), language and layout
-  }, [locale, palette, starter, narrow]);
+  }, [locale, palette, starter, narrow, configureProject]);
 
   return <div ref={host} id={id} className="mars-blockly"/>;
 });

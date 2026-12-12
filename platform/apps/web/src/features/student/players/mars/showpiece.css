@@ -1,0 +1,101 @@
+/* The route gets the space left after instructions, never the height of the SVG viewBox. */
+.mars-player.mars-showpiece {
+  --show-ink: #12394a;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: clamp(624px, calc(100dvh - 150px), 820px);
+  color: var(--mars-ink);
+}
+.mars-showpiece .show-top { display: flex; align-items: center; gap: 16px; }
+.mars-showpiece .show-top h2 { font: 800 23px/1.25 var(--font-display); margin: 0; }
+.mars-showpiece .show-story {
+  color: var(--mars-ink); background-color: var(--mars-surface);
+  font: 800 16px/1.3 var(--font-display); min-height: 48px; padding: 0 14px; border: 2px solid var(--mars-rust); border-radius: 14px;
+}
+.mars-showpiece .show-top ul {
+  flex: 1; min-width: 0; margin: 0; padding: 0; list-style: none;
+  display: grid; grid-template-columns: repeat(4,1fr); gap: 4px 10px;
+}
+.mars-showpiece .show-top li {
+  display: flex; align-items: center; gap: 6px; font: 800 16px/1.35 var(--font-display);
+}
+.mars-showpiece .show-top li svg { flex: none; }
+.mars-showpiece [data-met="true"] { color: var(--show-ink); }
+.mars-showpiece [data-met="true"] svg { color: white; background: var(--show-ink); border-radius: 50%; }
+.mars-showpiece .show-body {
+  display: grid; grid-template-columns: minmax(0, 44%) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr); gap: 16px;
+  min-height: 0;
+}
+.mars-showpiece .show-exhibit {
+  grid-area: 1 / 2; min-height: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto minmax(56px,auto); gap: 8px;
+}
+.mars-showpiece .show-exhibit .mars-stage {
+  min-height: 0; display: grid; grid-template: auto minmax(0, 1fr) / minmax(0,1fr);
+}
+.mars-showpiece .mars-board-basecamp { contain: size; }
+.mars-showpiece .mars-stage .mars-3d { top: 64px; height: auto; bottom: 0; }
+.mars-showpiece .show-sign {
+  grid-row: 1; position: relative; display: flex; justify-content: center; gap: 10px;
+  align-items: center; margin: 10px 12px 0; min-height: 54px; padding: 0 12px; border-radius: 14px;
+  font: 800 21px/1.3 var(--font-display); color: white; background: var(--show-ink);
+}
+.mars-showpiece .show-sign img { width: 34px; height: 34px; }
+.mars-showpiece .show-targets { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 8px; }
+.mars-showpiece .show-targets button, .mars-showpiece .show-finish {
+  min-height: 48px; padding: 6px 10px; display: flex; align-items: center; justify-content: center;
+  gap: 6px; font: 800 16px/1.25 var(--font-display); border: 2px solid var(--show-ink);
+  border-radius: 14px; color: var(--show-ink); background: var(--mars-ice); cursor: pointer;
+}
+.mars-showpiece .show-targets button[data-effect], .mars-showpiece .show-finish { color: white; background: var(--show-ink); }
+.mars-showpiece .show-targets button[data-effect="light"],
+.mars-showpiece .show-targets button[data-effect="solar"] { color: var(--mars-ink); background: var(--map-lamp, #ffd98a); }
+.mars-showpiece[data-celebrate] .show-sign { background: var(--mars-rust); color: white; }
+.mars-showpiece .show-instruction { margin: 0; padding-inline: 4px; font: 700 17px/1.4 var(--font-display); }
+.mars-showpiece button:focus-visible, .mars-showpiece select:focus-visible {
+  outline: 3px solid var(--mars-ink); outline-offset: 3px; box-shadow: 0 0 0 3px white;
+}
+.mars-showpiece .mars-btn:disabled, .mars-showpiece .show-targets button:disabled {
+  opacity: 1; color: var(--mars-ink); background: var(--mars-line); border-color: var(--mars-muted); box-shadow: none; cursor: default;
+}
+.mars-showpiece .mars-blockly .blocklyText { fill: #000; }
+/* Each sign keeps its icon and caption in calm mode. Only the glyph moves in Full. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-lite]):not([data-motion="calm"]) .show-sign[data-effect="solar"] svg:last-of-type { animation: show-unfold .45s ease-out; }
+  html:not([data-lite]):not([data-motion="calm"]) .show-sign[data-effect="light"] svg:last-of-type { animation: show-charge .6s ease-out; }
+  html:not([data-lite]):not([data-motion="calm"]) .show-sign[data-effect="case"] svg:last-of-type { animation: show-open .45s ease-out; }
+  html:not([data-lite]):not([data-motion="calm"]) .show-sign[data-effect="scan"] svg:last-of-type { animation: show-scan .6s ease-in-out; }
+}
+@keyframes show-unfold { from { transform: scaleX(.2); } }
+@keyframes show-charge { 50% { color: var(--map-lamp, #ffd98a); transform: scale(1.25); } }
+@keyframes show-open { from { transform: translateY(6px) rotate(-16deg); } }
+@keyframes show-scan { 25% { transform: translateY(-5px); } 75% { transform: translateY(5px); } }
+.mars-showpiece .mars-btn { min-width: 124px; }
+.mars-showpiece .mars-btn.mars-run { min-width: 174px; }
+.mars-showpiece .mars-palette-toggle, .mars-showpiece .mars-palette-close { min-width: 48px; min-height: 48px; }
+@media (width <= 1060px) {
+  .mars-showpiece .show-top ul { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 720px) {
+  .mars-player.mars-showpiece { height: auto; min-height: 0; grid-template-rows: auto auto auto; gap: 10px; }
+  .mars-showpiece .show-top { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .mars-showpiece .show-story { width: 100%; min-width: 0; padding: 0 6px; }
+  .mars-showpiece .show-top h2 { font-size: 16px; }
+  .mars-showpiece .show-top ul { grid-column: 1 / -1; }
+  .mars-showpiece .show-top li { font-size: 15px; min-height: 22px; }
+  .mars-showpiece .show-body {
+    grid-template-columns: minmax(0,1fr); grid-template-rows: auto clamp(240px, 33dvh, 300px); gap: 10px;
+  }
+  .mars-showpiece .show-exhibit { grid-area: 1 / 1; grid-template-rows: clamp(196px,26dvh,248px) auto minmax(44px,auto); }
+  .mars-showpiece .show-sign { margin: 6px 8px 0; min-height: 40px; font-size: 16px; }
+  .mars-showpiece .mars-stage .mars-3d { top: 46px; bottom: 0; }
+  .mars-showpiece .mars-stage .mars-where { display: none; }
+  .mars-showpiece .show-instruction { font-size: 15px; }
+  .mars-showpiece .show-targets button { padding-inline: 4px; font-size: 15px; }
+  .mars-showpiece .mars-code { min-height: 0; }
+  .mars-showpiece .mars-code header { padding-block: 5px; }
+  .mars-showpiece .mars-dock { display: grid; grid-template-columns: 1fr 1fr 1fr 1.2fr; gap: 8px; }
+  .mars-showpiece .mars-dock .mars-btn { width: auto; min-width: 48px; min-height: 48px; padding-inline: 4px; font-size: 15px; gap: 4px; }
+}
+@media (max-width: 355px) {
+  .mars-showpiece .mars-dock .mars-run svg { display: none; }
+  .mars-showpiece .mars-dock .mars-btn { font-size: 14px; }
+}

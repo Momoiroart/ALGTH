@@ -73,6 +73,19 @@ beforeEach(() => {
 afterEach(async () => { await act(async () => root.unmount()); host.remove(); document.body.innerHTML = ''; vi.unstubAllGlobals(); });
 
 const live = () => fake.made.at(-1)!;
+it('the project registers its own palette, reports edits once and keeps loading silent', async () => {
+  const configureProject = vi.fn(), onEdit = vi.fn();
+  await act(async () => root.render(createElement(RoverWorkspace, {
+    locale: 'en', palette: ['rover_flag', 'rover_exhibit', 'rover_say'], starter: ['rover_flag'],
+    configureProject, onEdit, program: null,
+  })));
+  expect(configureProject).toHaveBeenCalledWith('en');
+  expect(onEdit).not.toHaveBeenCalled();
+  live().drop({ type: 'rover_exhibit' });
+  expect(onEdit).toHaveBeenCalledOnce();
+  expect(onEdit.mock.calls[0][0].blocks.blocks).toHaveLength(2);
+  expect(live().options.zoom).toMatchObject({ startScale: 1 });
+});
 const rotate = async (toPhone: boolean) => { phone = toPhone; await act(async () => listeners.forEach(run => run())); };
 async function mount() {
   const ref = createRef<RoverWorkspaceHandle>(); const onPalette = vi.fn(); const onCount = vi.fn(); const onDrag = vi.fn();

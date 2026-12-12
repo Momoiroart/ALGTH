@@ -5,9 +5,10 @@ import type { Cell, RoverBlock, RoverMap, RoverStarter } from '../blocks/rover.t
 import { m1l2Missions, type MarsM1L2Slug } from './m1l2.ts';
 import { m1l3Missions, type MarsM1L3Slug } from './m1l3.ts';
 import { m1l4Missions, type MarsM1L4Slug } from './m1l4.ts';
+import { exhibition, exhibitionChecks } from './m1l5.ts';
 
 export const MARS_M1_VERSION = 'mars-m1-2026-12-v2';
-export type MarsSlug = 'mars-m1l1' | MarsM1L2Slug | MarsM1L3Slug | MarsM1L4Slug;
+export type MarsSlug = 'mars-m1l1' | MarsM1L2Slug | MarsM1L3Slug | MarsM1L4Slug | 'mars-m1l5';
 export interface MarsMission {
   id: string;
   map: RoverMap;
@@ -94,7 +95,13 @@ export const marsLessons = {
     title: { en: 'Events: Wake the Base', th: 'เหตุการณ์: ปลุกฐานให้ทำงาน' },
     short: { en: 'Events', th: 'เหตุการณ์' },
   },
+  'mars-m1l5': {
+    slug: 'mars-m1l5' as const, missions: [exhibition],
+    title: { en: 'Project: Mars exhibition', th: 'โปรเจกต์ป้ายแนะนำตัวบนฐาน Mars' },
+    short: { en: 'Showpiece', th: 'นิทรรศการ' },
+  },
 };
 export const isMarsSlug = (slug: string): slug is MarsSlug => Object.hasOwn(marsLessons, slug);
-/** The lesson's check ids: one per mission (lessons.check_ids in the migration). */
-export const marsCheckIds = (slug: MarsSlug) => marsLessons[slug].missions.map(mission => mission.id);
+/** The final project has one workspace and four checks. Earlier lessons use one check per mission. */
+export const marsCheckIds = (slug: MarsSlug) => slug === 'mars-m1l5'
+  ? exhibitionChecks.map(check => check.id) : marsLessons[slug].missions.map(mission => mission.id);

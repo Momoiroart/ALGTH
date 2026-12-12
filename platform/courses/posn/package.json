@@ -11,6 +11,7 @@
     "./pong": "./src/pysteps/games/logbookFirst.ts",
     "./rover": "./src/blocks/rover.ts",
     "./mars": "./src/mars/m1l1.ts",
+    "./mars-showpiece": "./src/mars/showpiece.ts",
     "./mars-workspace": "./src/mars/RoverWorkspace.tsx"
   },
   "dependencies": {
