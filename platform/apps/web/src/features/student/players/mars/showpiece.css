@@ -57,6 +57,9 @@
   opacity: 1; color: var(--mars-ink); background: var(--mars-line); border-color: var(--mars-muted); box-shadow: none; cursor: default;
 }
 .mars-showpiece .mars-blockly .blocklyText { fill: #000; }
+/* Zelos forces white text and draws its caret as a separate image. Lite resets filters. */
+.mars-showpiece .mars-blockly .blocklyDropdownField .blocklyDropdownText { fill: #000 !important; }
+.mars-showpiece .mars-blockly .blocklyDropdownField > image:last-of-type { filter: brightness(0) !important; }
 /* Each sign keeps its icon and caption in calm mode. Only the glyph moves in Full. */
 @media (prefers-reduced-motion: no-preference) {
   html:not([data-lite]):not([data-motion="calm"]) .show-sign[data-effect="solar"] svg:last-of-type { animation: show-unfold .45s ease-out; }

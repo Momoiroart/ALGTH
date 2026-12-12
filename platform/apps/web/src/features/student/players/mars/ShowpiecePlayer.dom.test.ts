@@ -3,6 +3,8 @@
 import { act, createElement, forwardRef, useImperativeHandle } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import type { PlayerProps } from '../../players';
 import type { StageProps } from './MarsStage3D';
 import { defineExhibits, starterProject, type ProjectDraft } from '@algorithmics/posn/mars-showpiece';
@@ -72,6 +74,27 @@ afterEach(async () => {
   intros.forget('guest','mars.showpiece');
   vi.unstubAllGlobals();
 });
+it('overrides Zelos white dropdown text and the Lite filter reset only for Showpiece', () => {
+  const style = document.createElement('style');
+  style.textContent = readFileSync(join(__dirname, 'showpiece.css'), 'utf8');
+  document.head.append(style);
+  try {
+    host.innerHTML = '<div class="mars-showpiece"><div class="mars-blockly"><svg><g class="blocklyDropdownField">' +
+      '<text class="blocklyDropdownText">A</text><image/><image/></g></svg></div></div>';
+    const rules = Array.from(style.sheet!.cssRules).filter((r): r is CSSStyleRule => r instanceof CSSStyleRule);
+    const override = (el: Element, property: string) => rules.find(r =>
+      el.matches(r.selectorText) && r.style.getPropertyPriority(property) === 'important')?.style.getPropertyValue(property);
+    const text = host.querySelector('text')!;
+    const [icon, arrow] = host.querySelectorAll('image');
+    expect(override(text, 'fill')).toBe('rgb(0, 0, 0)');
+    expect(override(arrow, 'filter')).toBe('brightness(0)');
+    expect(override(icon, 'filter')).toBeUndefined();
+    host.firstElementChild!.classList.remove('mars-showpiece');
+    expect(override(text, 'fill')).toBeUndefined();
+    expect(override(arrow, 'filter')).toBeUndefined();
+  } finally { style.remove(); }
+});
+
 it('shows a skippable cutscene once and never grants a check for skipping', async () => {
   await mount({locale:'th'});
   const skip = document.querySelector<HTMLButtonElement>('.intro-cutscene .intro-skip')!;

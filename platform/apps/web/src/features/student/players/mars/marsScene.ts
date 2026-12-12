@@ -17,6 +17,12 @@ const YAW: Record<Facing, number> = { e: Math.PI / 2, n: Math.PI, w: -Math.PI / 
 const at = ([x, y]: Cell) => new THREE.Vector3(x * TILE, 0, -y * TILE);
 const paint = (colour: string, extra: Partial<THREE.MeshStandardMaterialParameters> = {}) => new THREE.MeshStandardMaterial({ color: colour, roughness: .9, ...extra });
 
+const ripple = (x: number, z: number) => Math.sin(x * .55) * Math.cos(z * .45) + Math.sin(x * 1.7 + z * 1.3) * .35;
+function groundY(x: number, z: number, n = ripple(x, z)) {
+  const far = Math.max(0, -z - 6);
+  return n * .04 + far * far * .004 - .02;
+}
+
 export interface MarsSceneView {
   /** Lays out a mission: its tiles and docks, the Rover on the start tile. */
   setMap(map: RoverMap): void;
@@ -54,7 +60,7 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
   // The shared loop owns device pixel ratio. Dust moves at idle but casts no shadows.
   renderer.shadowMap.autoUpdate = false;
   renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
-  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFShadowMap;
   const scene = new THREE.Scene();
   scene.fog = new THREE.Fog(0xe39a6e, 13, 34);
   const camera = new THREE.PerspectiveCamera(34, 1, .1, 120);
@@ -67,11 +73,13 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
     vertexShader: 'varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
     fragmentShader: 'uniform vec3 z,b,h,s; varying vec3 d; void main(){ float y=clamp(d.y,0.,1.); vec3 c=mix(h,b,smoothstep(.02,.22,y)); c=mix(c,z,smoothstep(.22,.75,y)); float g=pow(max(dot(normalize(d),normalize(vec3(-.7,.12,-1.))),0.),18.); c+=s*g*.55; gl_FragColor=vec4(c,1.); }' }));
   scene.add(new THREE.Mesh(track(new THREE.SphereGeometry(60, 32, 16)), skyMat));
-  const sun = new THREE.DirectionalLight(0xffd8b0, 3.1); sun.position.set(-8, 7, 3); sun.castShadow = true;
+  const sun = new THREE.DirectionalLight(0xffd8b0, 3.1); sun.castShadow = true;
+  const sunlight = new THREE.Vector3(-8, 7, 3).normalize();
   const shadowSize = canvas.clientWidth < 720 ? 1024 : 2048;
-  sun.shadow.mapSize.set(shadowSize, shadowSize); Object.assign(sun.shadow.camera, { left: -9, right: 9, top: 9, bottom: -9, near: .5, far: 40 }); sun.shadow.bias = -.0004; sun.shadow.normalBias = .02;
+  sun.shadow.mapSize.set(shadowSize, shadowSize);
+  sun.shadow.bias = -.00015; sun.shadow.normalBias = .005;
   const rim = new THREE.DirectionalLight(0xc9e7f0, .55); rim.position.set(6, 4, -8);
-  scene.add(sun, rim, new THREE.HemisphereLight(0xffc8a6, 0x6b3226, .85));
+  scene.add(sun, sun.target, rim, new THREE.HemisphereLight(0xffc8a6, 0x6b3226, .85));
 
   // Ground with soft colour variation and a far rise.
   const groundGeo = track(new THREE.PlaneGeometry(70, 70, 120, 120)); groundGeo.rotateX(-Math.PI / 2);
@@ -79,8 +87,8 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
   const cA = new THREE.Color('#b8603f'), cB = new THREE.Color('#c9744c'), cC = new THREE.Color('#9d4a30');
   for (let i = 0; i < gp.count; i++) {
     const x = gp.getX(i), z = gp.getZ(i);
-    const n = Math.sin(x * .55) * Math.cos(z * .45) + Math.sin(x * 1.7 + z * 1.3) * .35, far = Math.max(0, -z - 6);
-    gp.setY(i, n * .04 + far * far * .004 - .02);
+    const n = ripple(x, z);
+    gp.setY(i, groundY(x, z, n));
     const c = cA.clone().lerp(cB, (n + 1.3) / 2.6 * .7).lerp(cC, Math.max(0, Math.sin(x * .3 + z * .9)) * .25);
     colours.push(c.r, c.g, c.b);
   }
@@ -91,9 +99,17 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
     const mesa = new THREE.Mesh(track(new THREE.CylinderGeometry(r * .82, r, h, 7, 1)), mesaMats[m]);
     mesa.position.set(x, h / 2 - .2, z); mesa.rotation.y = x; mesa.scale.z = .55; scene.add(mesa);
   }
-  const rockMat = track(paint('#a9573a', { flatShading: true })), rockDark = track(paint('#7f3a26', { flatShading: true }));
-  const rockGeo = track(new THREE.DodecahedronGeometry(1, 0));
-  const rocks = new THREE.Group(); scene.add(rocks);
+  // One draw per pass for all stones, including the pebbles. Keep the original seeded colours.
+  const rockColours = [new THREE.Color('#7f3a26'), new THREE.Color('#a9573a')];
+  const rocks = track(new THREE.InstancedMesh(track(new THREE.DodecahedronGeometry(1, 0)),
+    track(paint('#ffffff', { flatShading: true })), 60));
+  rocks.name = 'MarsRocks'; rocks.castShadow = rocks.receiveShadow = true;
+  // Soft contact under the footprint survives strong fill light and sub-pixel shadows on phones.
+  const disc = track(new THREE.RingGeometry(0, 1, 12, 3).rotateX(-Math.PI / 2));
+  const contactMaterial = track(new THREE.MeshBasicMaterial({
+    color: '#461f16', vertexColors: true, transparent: true, depthWrite: false,
+  }));
+  rocks.count = 0; scene.add(rocks);
   const dustGeo = track(new THREE.BufferGeometry()); const dust: number[] = [];
   for (let i = 0; i < 220; i++) dust.push(-6 + Math.random() * 18, .1 + Math.random() * 3.2, -8 + Math.random() * 12);
   dustGeo.setAttribute('position', new THREE.Float32BufferAttribute(dust, 3));
@@ -190,21 +206,52 @@ export function mountMarsScene(canvas: HTMLCanvasElement, opts: { calm: boolean;
       marker.position.copy(at(cell)).setY(.36); marker.castShadow = true; beacons.add(marker);
     }
     // Rocks around the play area, kept off every tile and dock.
-    rocks.clear();
     const busy = [...next.tiles, ...next.docks];
     const xs = busy.map(c => c[0]), ys = busy.map(c => c[1]);
     const [minX, maxX, minY, maxY] = [Math.min(...xs) - 2, Math.max(...xs) + 3, Math.min(...ys) - 2, Math.max(...ys) + 2];
+    // Enclose the scatter rectangle at any sun angle, including the dome and shadow edges.
+    const half = Math.hypot(maxX - minX, maxY - minY) * TILE / 2 + 2;
+    sun.target.position.copy(at([(minX + maxX) / 2, (minY + maxY) / 2]));
+    sun.position.copy(sun.target.position).addScaledVector(sunlight, half + 5);
+    Object.assign(sun.shadow.camera, { left: -half, right: half, top: half, bottom: -half, near: .5, far: half * 2 + 8 });
+    sun.shadow.camera.updateProjectionMatrix();
+    const rock = new THREE.Object3D();
+    const stamp = disc.getAttribute('position');
+    const contactPoints: number[] = [], contactColours: number[] = [], indices: number[] = [];
+    let count = 0;
     let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < rocks.instanceMatrix.count; i++) {
       const x = minX + rand() * (maxX - minX), y = minY + rand() * (maxY - minY);
       if (busy.some(([cx, cy]) => Math.abs(cx - x) < .9 && Math.abs(cy - y) < .9)) continue;
       const s = i < 10 ? .25 + rand() * .45 : .04 + rand() * .08;
-      const rock = new THREE.Mesh(rockGeo, i % 3 ? rockMat : rockDark);
-      rock.position.copy(at([x, y])).setY(s * .3); rock.scale.set(s, s * .62, s * .9); rock.rotation.set(i, i * 1.7, i * .4);
-      rock.castShadow = i < 10; rock.receiveShadow = true; rocks.add(rock);
+      const p = at([x, y]), sand = groundY(p.x, p.z);
+      rock.position.copy(p).setY(sand + s * .15);
+      rock.scale.set(s, s * .62, s * .9); rock.rotation.set(i, i * 1.7, i * .4);
+      rock.updateMatrix();
+      rocks.setMatrixAt(count, rock.matrix);
+      rocks.setColorAt(count, rockColours[i % 3 ? 1 : 0]);
+      // Drape each fading footprint over the sand. A flat disc cuts through the larger ripples.
+      for (let j = 0; j < stamp.count; j++) {
+        const u = stamp.getX(j), v = stamp.getZ(j);
+        const cx = p.x + u * s * 1.5, cz = p.z + v * s * 1.5;
+        contactPoints.push(cx, groundY(cx, cz) + .005, cz);
+        contactColours.push(1, 1, 1, .42 * Math.max(0, 1 - Math.hypot(u, v)));
+      }
+      for (const index of disc.index!.array) indices.push(count * stamp.count + index);
+      count++;
     }
+    rocks.count = count;
+    rocks.instanceMatrix.needsUpdate = true;
+    if (rocks.instanceColor) rocks.instanceColor.needsUpdate = true;
+    rocks.computeBoundingSphere();
+    const footprints = boardOwn(new THREE.BufferGeometry());
+    footprints.setIndex(indices);
+    footprints.setAttribute('position', new THREE.Float32BufferAttribute(contactPoints, 3));
+    footprints.setAttribute('color', new THREE.Float32BufferAttribute(contactColours, 4));
+    const contacts = new THREE.Mesh(footprints, contactMaterial);
+    contacts.name = 'MarsRockContacts'; board.add(contacts);
     if (dome) { const far = next.docks[0]!; dome.position.copy(at([far[0] + 2.6, far[1] + 1.6])); domeGlow.position.copy(dome.position).add(new THREE.Vector3(-.7, 1.2, 1.2)); }
-    frame(); reset();
+    frame(); reset(); // reset calls request(), invalidating the shadow map once after layout.
   }
 
   function place(cell: Cell, facing: Facing) { rover.position.copy(at(cell)).setY(.17); rover.rotation.y = YAW[facing]; }
