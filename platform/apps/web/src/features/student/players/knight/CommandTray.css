@@ -30,6 +30,8 @@
 .ck-goal h2, .ck-goal p { font-size: 16px; line-height: 1.38; font-weight: 800; margin: 0; text-wrap: pretty; }
 .ck-goal p { font-size: 14px; color: #56436a; font-weight: 600; }
 .ck-goal p[data-fault] { color: #973611; }
+.ck-goal .ck-idea { color: var(--ink); padding: 0; }
+.ck-gardens { color: #12604f; font-weight: 800; }
 .ck-view-tools { display: flex; flex: none; gap: 8px; }
 .ck-camera-slot:empty { display: none; }
 .ck-mission details, .ck-camera { pointer-events: auto; }
@@ -80,6 +82,8 @@
   box-shadow: inset 0 2px 1px #ffffff80, inset 0 -3px #00000021, 0 3px var(--heel), 0 4px 5px #0004;
 }
 .ck-tray .ck-gem svg { width: 30px; height: 30px; pointer-events: none; filter: drop-shadow(0 2px 0 #12053345); }
+.ck-tray [data-key=plant] { background: #197459; color: #fff6c2; --heel: #063e34; border-color: #0e4936; }
+.ck-tray [data-key=push] { background: #ffcc78; color: #633315; --heel: #9e5016; border-color: #773910; }
 .ck-tray [data-key=light], .ck-tray [data-key=torch] {
   background: #fac661; border-color: #854714; color: #713400; --heel: #a75218;
 }

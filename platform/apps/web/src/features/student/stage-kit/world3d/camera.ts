@@ -5,7 +5,7 @@ export type CameraView = 'story' | 'birdseye';
 /** Fit the playable volume at every angle, including during a reversed move.
  * The engine supplies the canvas below the lesson bar. Only the dock overlays it. */
 export function stageLens(scene: THREE.Scene, cols: number, rows: number, kit: number, cave: boolean,
-  full: boolean, cameraView: CameraView = 'story') {
+  full: boolean, cameraView: CameraView = 'story', field?: 'oasis' | 'court') {
   const camera = new THREE.PerspectiveCamera(34, 1, .12, 155);
   const fog = new THREE.Fog(cave ? 0x487caa : 0xf0a06c, 14, 32);
   scene.fog = fog;
@@ -28,7 +28,9 @@ export function stageLens(scene: THREE.Scene, cols: number, rows: number, kit: n
     // Keep the sky above the ridges in Story. In the overhead view centre
     // the map in the available space, without re-counting the lesson bar.
     const mix = THREE.MathUtils.lerp;
-    const story = Math.min(height * (portrait ? .595 : .642), bottom - height * .15);
+    const story = field
+      ? Math.min(height * (portrait ? .695 : .688), bottom - height * (portrait ? .085 : .11))
+      : Math.min(height * (portrait ? .595 : .642), bottom - height * .15);
     const centre = mix(story, top + (bottom - top) * .54, blend);
     const halfWidth = Math.min(.46, .5 - pad / width);
     const above = Math.max(.1, (centre - top) / height);
@@ -78,10 +80,11 @@ export function stageLens(scene: THREE.Scene, cols: number, rows: number, kit: n
 
   // The host drives this from its existing loop. Use wall time because the
   // actor's time step is clamped and can stretch a transition on slow frames.
-  function tickCamera() {
+  function tickCamera(maxBlendStep = 1) {
     if (blend === target) return;
     const t = THREE.MathUtils.smoothstep(performance.now() - startedAt, 0, 360);
-    blend = t === 1 ? target : THREE.MathUtils.lerp(start, target, t);
+    const next = t === 1 ? target : THREE.MathUtils.lerp(start, target, t);
+    blend = THREE.MathUtils.clamp(next, blend - maxBlendStep, blend + maxBlendStep);
     frame();
   }
   return { camera, resize, setCameraView, tickCamera };

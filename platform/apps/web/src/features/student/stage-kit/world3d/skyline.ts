@@ -2,10 +2,10 @@ import * as THREE from 'three';
 
 /** Draw the sky behind the terrain. Distant outcrops reuse one G7 mesh
  * with varied scale and rotation, without extending the shadow frustum. */
-export function skyline(scene: THREE.Scene, cave: boolean, rear: number, rock: THREE.Group) {
+export function skyline(scene: THREE.Scene, cave: boolean, rear: number, rock: THREE.Group, daylight = false) {
   const sky = new THREE.Mesh(new THREE.SphereGeometry(85, 40, 24), new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { cave: { value: cave } },
+    uniforms: { cave: { value: cave }, daylight: { value: daylight } },
     vertexShader: `
       varying vec3 ray;
       varying float sunElevation;
@@ -18,6 +18,7 @@ export function skyline(scene: THREE.Scene, cave: boolean, rear: number, rock: T
       }`,
     fragmentShader: `
       uniform bool cave;
+      uniform bool daylight;
       varying vec3 ray;
       varying float sunElevation;
       void main() {
@@ -25,6 +26,7 @@ export function skyline(scene: THREE.Scene, cave: boolean, rear: number, rock: T
         float h = smoothstep(-.035, .16, d.y);
         vec3 horizon = cave ? vec3(.43,.79,.92) : vec3(1.,.73,.44);
         vec3 zenith = cave ? vec3(.11,.18,.40) : vec3(.69,.28,.34);
+        if (daylight) { horizon = vec3(1.,.91,.73); zenith = vec3(.29,.71,.91); }
         vec3 colour = mix(horizon,zenith,h);
         vec3 delta = d - normalize(vec3(.217,cave ? .055 : sunElevation,-1.));
         float halo = dot(delta,delta);

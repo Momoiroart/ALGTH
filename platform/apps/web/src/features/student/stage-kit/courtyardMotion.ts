@@ -3,7 +3,7 @@ import type * as THREE from 'three';
 // Authored ck4 routes all push east. Local +Z is Kit's forward axis.
 // Tile edge, push face and planted stance share one unit system.
 export const BLOCK_SIZE = .96;
-export const BRACE_OFFSET = .046;
+export const BRACE_OFFSET = .013;
 export const BLOCK_HEIGHT = .55;
 // Lowest skinned vertex of Kit 0eefd6ef at each of the 17 sampled stances.
 // Avoid a CPU skinning pass every frame. Recheck this curve if the rig changes.

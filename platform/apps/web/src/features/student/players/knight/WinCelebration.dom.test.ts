@@ -127,7 +127,7 @@ describe('GridPlayer (ck-l1) win', () => {
 describe('PlanPlayer (ck-l4) win and feel', () => {
   const run = async (program: string[]) => {
     for (const key of program) await tapKey(key);
-    await act(async () => host.querySelector<HTMLButtonElement>('.kit-program-play')!.click());
+    await act(async () => host.querySelector<HTMLButtonElement>('.ck-go, .kit-program-play')!.click());
   };
   it.each([
     [['right', 'right', 'right'], 3],

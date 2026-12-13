@@ -43,7 +43,7 @@ it.each([
   try {
     await act(async () => root.render(createElement(player.Player, { slug, locale: 'en', initialCode: JSON.stringify({ version: 1, complete: [], queue: [] }), note: '', onNoteChange: vi.fn(), onProgress, onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() } as never)));
     await act(async () => document.querySelector<HTMLButtonElement>('.intro-skip')?.click());
-    const arrow = host.querySelector<HTMLButtonElement>('.kit-move-dock .kit-move-key[data-key="right"], .kit-move-dock .kit-move-key[data-key="left"], .kit-move-dock .kit-move-key[data-key="up"], .kit-move-dock .kit-move-key[data-key="down"]');
+    const arrow = host.querySelector<HTMLButtonElement>('.ck-source [data-key="right"], .kit-move-dock .kit-move-key[data-key="right"], .kit-move-dock .kit-move-key[data-key="left"], .kit-move-dock .kit-move-key[data-key="up"], .kit-move-dock .kit-move-key[data-key="down"]');
     expect(arrow).not.toBeNull();
     arrow!.focus();
     const down = new KeyboardEvent('keydown', { key: ' ', bubbles: true, cancelable: true });

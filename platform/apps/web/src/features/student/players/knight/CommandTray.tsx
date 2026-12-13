@@ -8,7 +8,7 @@ export type Command = { id: number; tap: Tap };
 type Props = {
   locale: 'th' | 'en';
   keys: readonly Tap[];
-  icons: Record<Tap, { name: string; icon: ReactNode }>;
+  icons: Partial<Record<Tap, { name: string; icon: ReactNode }>>;
   commands: readonly Command[];
   active: number;
   failed: number;
@@ -25,7 +25,7 @@ type Gesture = {
 const rotation: Partial<Record<Tap, number>> = { right: 0, down: 90, left: 180, up: 270 };
 function glyph(tap: Tap, icons: Props['icons']) {
   const angle = rotation[tap];
-  return angle === undefined ? icons[tap].icon :
+  return angle === undefined ? icons[tap]?.icon :
     <svg viewBox="0 0 32 32" aria-hidden="true">
       <path transform={`rotate(${angle} 16 16)`} fill="currentColor"
         d="M4 12 L15 12 L15 6 C15 4 16 3.667 18 5 L29 15 C29.667 15.667 29.667 16.333 29 17 L18 27 C16 28.333 15 28 15 26 L15 20 L4 20 C2.667 20 2 19.333 2 18 L2 14 C2 12.667 2.667 12 4 12 Z"/>
@@ -175,9 +175,10 @@ export function CommandTray({ locale, keys, icons, commands, active, failed, won
   const run = playing ? (th ? 'หยุดและกลับจุดเริ่ม' : 'Stop and rewind') : (th ? 'เล่นจากจุดเริ่ม' : 'Play from start');
   return <div className="ck-tray" role="group" aria-label={th ? 'วางแผนให้คิท' : 'Plan for Kit'}
     onKeyDown={e => { if (e.key === 'Escape') { cancel(); select(undefined); } }}>
-    <div className="ck-source" data-many={keys.length > 5 || undefined}>
+    <div className="ck-source" data-many={keys.length > 5 || undefined}
+      onKeyUp={e => { if (e.key === ' ' && keys.includes('push')) e.preventDefault(); }}>
       {keys.map(tap => <button key={tap} className="ck-gem" type="button" data-key={tap} disabled={locked}
-        title={icons[tap].name} aria-label={icons[tap].name} {...pointer} onPointerDown={e => begin(e, tap)}
+        title={(icons[tap]?.name ?? tap)} aria-label={(icons[tap]?.name ?? tap)} {...pointer} onPointerDown={e => begin(e, tap)}
         onClick={e => { if (e.detail === 0) { select(undefined); onAdd(tap); } }}>{glyph(tap, icons)}</button>)}
     </div>
     <div className="ck-track" ref={rail}
@@ -187,7 +188,7 @@ export function CommandTray({ locale, keys, icons, commands, active, failed, won
         <button key={id} type="button" className="ck-gem" data-key={tap} disabled={locked}
           data-active={active === i || undefined} data-miss={failed === i || undefined}
           data-last={i === count - 1 || undefined} data-target={target === i || undefined}
-          aria-pressed={selected === i} aria-label={block(i) + ' ' + icons[tap].name}
+          aria-pressed={selected === i} aria-label={block(i) + ' ' + (icons[tap]?.name ?? tap)}
           {...pointer} onPointerDown={e => begin(e, tap, i)}
           onClick={e => { if (e.detail === 0) pick(i); }}
           onKeyDown={e => {

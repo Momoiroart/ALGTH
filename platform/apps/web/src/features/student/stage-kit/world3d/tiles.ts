@@ -3,7 +3,7 @@ import type { StagePicture } from '../types';
 
 /** Ceramic cap, light-catching bevel, reveal groove and a stone footing
  * with one batch per finish. The stage still owns visibility, rise, reset and actors. */
-function ceramic(cave: boolean) {
+export function ceramic(cave: boolean, finish?: 'oasis' | 'court' | 'grass') {
   const positions: number[] = [], colours: number[] = [];
   const corners = [[-1,-.82],[-.82,-1],[.82,-1],[1,-.82],[1,.82],[.82,1],[-.82,1],[-1,.82]];
   const cuts: [number,number,number][] = [
@@ -17,6 +17,10 @@ function ceramic(cave: boolean) {
   for (let j = 1; j < cuts.length; j++) {
     const [y0, r0] = cuts[j - 1], [y1, r1, warm] = cuts[j];
     const tint = new THREE.Color(cave ? cool[j] : warm);
+    if (finish === 'court') {
+      tint.setHex(j === 12 ? 0xefeae0 : j === 11 ? 0xf5f0e5 : j === 10 ? 0x6e7880 : j >= 8 ? 0xe9e6dc : 0x687480);
+    }
+    if (finish === 'grass' && j >= 7) tint.setHex(j >= 11 ? 0x93d66c : j === 10 ? 0x325332 : 0x55984f);
     for (let i = 0; i < corners.length; i++) {
       const [x, z] = corners[i], [u, v] = corners[(i + 1) % corners.length];
       positions.push(x*r0,y0,z*r0, x*r1,y1,z*r1, u*r0,y0,v*r0);

@@ -6,10 +6,11 @@ import type { SpriteClip } from '@algorithmics/ui';
 import type { StageBedKind, StageBedState, StageCellView, StageDirection, StageGround, StagePicture } from '../../stage-kit/types';
 import type { StageTheme } from '../../stage-kit/stageScene';
 import { campPose } from './campStage';
+import { oasisTasks } from './tasks-oasis';
 import type { Board, Point, State } from './rules';
 
-/** Oasis stages on the 3D kit. Start with the QA checkpoints (ck2-t12 is the only one with a well); add more after QA. */
-export const OASIS_STAGE_TASKS: ReadonlySet<string> = new Set(['ck2-t8', 'ck2-t12']);
+/** Every authored Oasis layout uses the same view, including the three wells. */
+export const OASIS_STAGE_TASKS: ReadonlySet<string> = new Set(oasisTasks.map(task => task.id));
 
 /**
  * How far grass spreads from a planted bed, in orthogonal steps, while the stage is in play. Director decision
@@ -44,12 +45,10 @@ export const OASIS_THEME: StageTheme = {
     rock: 0xb08a68,
     mist: 0xf3e6cf,
   },
-  // Kit: Meshy 7.1 + rig; flag and boulders: Tripo H3.5 (Art-Director batch 1). Grass tops are a placeholder colour
-  // until the authored ck-oasis-tile-* set lands (ASSET-AUDIT-TILE-SPEC.md).
+  // The 3D field owns the shore, path and grass. Keep the original fallback art contracts.
   kit: { group: 'characters', name: 'kit-meshy-web' },
   flag: { group: 'props', name: 'ck-goal-flag', format: 'gltf' },
   flagCloth: 'FlagCloth',
-  rocks: [{ group: 'props', name: 'ck-boulders-a', format: 'gltf' }, { group: 'props', name: 'ck-boulders-b', format: 'gltf' }],
   beds: { group: 'props', name: 'oasis-state-props', size: .78, nodes: OASIS_BED_NODES },
   // The repaired v2 export has five roots; the Tripo-derived grown palm remains in the original bundle.
   grownPalm: { group: 'props', name: 'oasis-grown-palm-source' },
@@ -59,7 +58,7 @@ export const OASIS_THEME: StageTheme = {
     'grass-edge': { group: 'props', name: 'ck-oasis-tile-grass-edge' },
     'grass-corner': { group: 'props', name: 'ck-oasis-tile-grass-corner' },
   },
-  // The palms at the painted border leave the dry and revived plants as the only interactive palms.
+  // Large shore palms are scenery. Only the small palms in raised beds are interactive.
   props: [],
 };
 

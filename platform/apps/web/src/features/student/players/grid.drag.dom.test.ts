@@ -60,7 +60,7 @@ const live = () => host.querySelector('.kit-program-live')!.textContent;
 /** Longer than the player's clear-then-say gap. */
 const ANNOUNCE_GAP = 200;
 
-describe.each(['ck-l4', 'ck-l6'])('PlanPlayer %s drag and drop', (slug) => {
+describe.each(['ck-l6'])('PlanPlayer %s drag and drop', (slug) => {
   it('a tap queues 1', async () => {
     const onProgress = await mount(slug);
     await tapKey(key());
@@ -100,6 +100,31 @@ describe.each(['ck-l4', 'ck-l6'])('PlanPlayer %s drag and drop', (slug) => {
     await dragKey(key(), 200, 300);
     expect(onProgress).not.toHaveBeenCalled(); expect(steps()).toBe(0);
     expect(document.querySelector('.kit-move-drag')).toBeNull();
+  });
+});
+
+describe('Court icon plan', () => {
+  it('shows an insertion marker, saves one block per drop and allows delete then repeat', async () => {
+    const save = await mount('ck-l4');
+    const el = key();
+    await fire(el, pointer('pointerdown', 200, 700));
+    await fire(el, pointer('pointermove', 200, 450));
+    expect(host.querySelector('.ck-track')!.hasAttribute('data-drop')).toBe(true);
+    await fire(el, pointer('pointerup', 200, 450));
+    await click(el);
+    expect(save).toHaveBeenCalledTimes(1);
+    expect(queueOf(save)).toEqual(['right']);
+    expect(host.querySelector('.ck-track')!.hasAttribute('data-drop')).toBe(false);
+    const live = () => host.querySelector('.ck-tally[aria-live]')!.textContent;
+    expect(live()).toContain('1');
+    await click(host.querySelector('.ck-bin')!);
+    expect(live()).toContain('0');
+    await dragKey(key(), 200, 450);
+    expect(live()).toContain('1');
+    await tapKey(key('push'));
+    await dragKey(key(), 200, 300);
+    expect(queueOf(save)).toEqual(['right','push']);
+    expect(host.querySelector('.ck-ghost')).toBeNull();
   });
 });
 

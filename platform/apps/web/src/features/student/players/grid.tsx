@@ -291,6 +291,40 @@ function readPlanDraft(raw: string, tasks: readonly Task[], supportsRepeat: bool
 }
 const writePlanDraft = (draft: PlanDraft) => JSON.stringify(draft);
 
+function Mission({ goal, guidance, failed, title, level, stage, story, hints, reset, onReset, menu, camera, children, meter, playing }: {
+  goal: ReactNode; guidance: ReactNode; failed: boolean; title: string; level: string; stage: ReactNode;
+  story: ReactNode; hints: string; reset: string; onReset: () => void; menu: React.RefObject<HTMLDetailsElement | null>;
+  camera: (slot: HTMLDivElement | null) => void; children: ReactNode; meter?: string; playing?: boolean;
+}) {
+  return <div className="ck-mission">
+    <div className="ck-goal">
+      <img src={failed ? pongOops : playing ? pongLook : pongIdle} alt="" width="40" height="40"/>
+      <div><h2 className="ck-idea">{goal}</h2>
+        <p role="status" data-fault={failed || undefined}>{meter && <span className="ck-gardens">{meter} · </span>}<span className="ck-guidance">{guidance !== goal && guidance}</span></p>
+      </div>
+    </div>
+    <div className="ck-view-tools">
+      <details ref={menu} onKeyDown={e => {
+        if (e.key === 'Escape') { e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }
+      }}>
+        <summary aria-label={title} title={title}>{stage}</summary>
+        <div className="ck-journey">
+          <strong>{level}</strong>
+          <p className="ck-story">{story}</p>
+          {children}
+          <p>{hints}</p>
+          <button type="button" className="ck-btn" onClick={onReset}><RotateCcw aria-hidden/>{reset}</button>
+        </div>
+      </details>
+      <div ref={camera} className="ck-camera-slot"/>
+    </div>
+  </div>;
+}
+
+function editHint(locale: 'th' | 'en') {
+  return locale === 'th' ? 'แตะก้อนที่จะแก้ แล้วแตะตำแหน่งใหม่หรือถังขยะ ลากย้ายได้ด้วย' : 'Tap a block, then its new place or the bin. You can also drag it.';
+}
+
 function GridPlayer({ slug, locale, topSlot, initialCode, initialAttempts = 0, initialCompleted, initialPrediction, onProgress, onRun, onComplete }: PlayerProps) {
   const cfg = LESSONS[slug] ?? DEFAULT_LESSON;
   const tasks = cfg.tasks;
@@ -328,7 +362,7 @@ function GridPlayer({ slug, locale, topSlot, initialCode, initialAttempts = 0, i
   const campStage = slug === 'ck-l1';
   const oasisStage = slug === 'ck-l2' && OASIS_STAGE_TASKS.has(task.id);
   const caveStage = slug === 'ck-l3' && CAVE_STAGE_TASKS.has(task.id);
-  const pilot = campStage || caveStage;
+  const pilot = campStage || caveStage || oasisStage;
   const [program, setProgram] = useState<Command[]>([]);
   const [cursor, setCursor] = useState(-1);
   const [miss, setMiss] = useState(-1);
@@ -419,7 +453,7 @@ function GridPlayer({ slug, locale, topSlot, initialCode, initialAttempts = 0, i
     if (what === 'left' || what === 'right') setFacing(what);
     if (what === 'left' || what === 'right' || what === 'up' || what === 'down') setHeading(what);
     const { state: next, outcome } = tap(board, state, what);
-    if (pilot && (next.bumps > state.bumps || outcome.kind === 'already-lit')) {
+    if (pilot && (next.bumps > state.bumps || outcome.kind === 'already-lit' || outcome.kind === 'already-planted' || outcome.kind === 'well-early')) {
       setMiss(cursor);
       setCursor(-1);
     }
@@ -543,6 +577,7 @@ function GridPlayer({ slug, locale, topSlot, initialCode, initialAttempts = 0, i
     const previous = program[cursor - 1]?.tap;
     const delay = cursor === 0 ? 100 : isCalm() ? 270
       : previous === 'torch' ? actionCommitAt('torch', false) + 950 // 900 ms retreat + one capped frame to clear the tile.
+      : previous === 'plant' ? actionCommitAt('plant', false) + 450
       : previous === 'light' ? 970 : 430;
     const timer = setTimeout(() => {
       const step = program[cursor];
@@ -741,7 +776,7 @@ function GridPlayer({ slug, locale, topSlot, initialCode, initialAttempts = 0, i
   const thai = locale === 'th';
   const stageLabel = t.taskOf(index + 1, tasks.length);
   const goal = keepThaiWords(taskText, locale);
-  const guidance = miss >= 0 ? shownLine.text : finished
+  const guidance = miss >= 0 || (oasisStage && (cursor >= 0 || (finished && shownLine.mood !== 'idle'))) ? shownLine.text : finished
     ? (thai ? 'ยังไม่ถึงธง เติมคำสั่งแล้วเล่นจากต้นทางอีกครั้ง' : 'Add more steps, then play again from the start.')
     : cursor >= 0 ? (shownLine.mood === 'right' ? shownLine.text : t.taskOf(Math.max(cursor, 1), program.length))
     : !program.length ? (thai ? 'ลากหรือแตะ · กดค้างเพื่อเพิ่มหลายก้าว' : 'Drag or tap · Hold to add more')
@@ -766,34 +801,18 @@ function GridPlayer({ slug, locale, topSlot, initialCode, initialAttempts = 0, i
           position={{ x: shown.at.x / Math.max(1, board.width - 1), y: shown.at.y / Math.max(1, board.height - 1) }}>
           {scene}
         </GameZone>
-        {pilot && !state.won && <div className="ck-mission">
-          <div className="ck-goal">
-            <img src={miss >= 0 ? pongOops : pongIdle} alt="" width="40" height="40"/>
-            <div><h2>{goal}</h2>
-              <p role="status" data-fault={miss >= 0 || undefined}>{guidance !== goal && guidance}</p>
-            </div>
-          </div>
-          <div className="ck-view-tools">
-            <details ref={trailMenu} onKeyDown={e => {
-              if (e.key === 'Escape') { e.currentTarget.open = false; e.currentTarget.querySelector('summary')?.focus(); }
-            }}>
-              <summary aria-label={t.trail} title={t.trail}>{topSlot ? <MapIcon aria-hidden/> : `${index + 1}/${tasks.length}`}</summary>
-              <div className="ck-journey">
-                <strong>{t.level}</strong>
-                <p className="ck-story">{keepThaiWords(cfg.story[locale], locale)}</p>
-                {trail}
-                <p>{t.fewest(task.fewest)} · {campStage ? knightCopy[locale].hint(index + 1, shown.lit.length > 0) : t.hint(index + 1)}</p>
-                <p>{thai ? 'แตะก้อนที่จะแก้ แล้วแตะตำแหน่งใหม่หรือถังขยะ ลากย้ายได้ด้วย' : 'Tap a block, then its new place or the bin. You can also drag it.'}</p>
-                <button type="button" className="ck-btn" onClick={() => open(index)}><RotateCcw aria-hidden/>{t.reset}</button>
-              </div>
-            </details>
-            <div ref={setCameraSlot} className="ck-camera-slot"/>
-          </div>
-        </div>}
+        {pilot && !state.won && <Mission goal={goal} guidance={guidance} failed={miss >= 0} title={t.trail}
+          meter={'beds' in t ? t.beds(shown.planted.length, board.beds.length) : undefined}
+          level={t.level} stage={topSlot ? <MapIcon aria-hidden/> : (index + 1) + '/' + tasks.length}
+          story={keepThaiWords(cfg.story[locale], locale)} reset={t.reset} onReset={() => open(index)}
+          hints={editHint(locale)} menu={trailMenu} camera={setCameraSlot}>
+          {trail}
+          <p>{t.fewest(task.fewest)} · {campStage ? knightCopy[locale].hint(index + 1, shown.lit.length > 0) : t.hint(index + 1)}</p>
+        </Mission>}
         {chapter && winCard && <div className="ck-camp-result">{winCard}</div>}
         {campStage && !initialCompleted && !stars[task.id] && <CampIntros locale={locale} stageIndex={index} lit={shown.lit.length > 0} hasLantern={board.lanterns.length > 0}
           dragged={program.length > 0 || !!moved} moved={moved} onDragSeen={dragIntro.markSeen}/>}
-        {slug === 'ck-l2' && !initialCompleted && !stars[task.id] && <OasisIntros locale={locale} board={board} shown={shown} ribbon={oasisStage}/>}
+        {slug === 'ck-l2' && !initialCompleted && !stars[task.id] && <OasisIntros locale={locale} board={board} shown={shown} queued={program.some(item => item.tap === 'plant')}/>}
         {slug === 'ck-l3' && !initialCompleted && !stars[task.id] && <CaveIntros ribbon={caveStage} locale={locale} board={board} shown={shown}/>}
       </div>
       {!pilot && <aside className="ck-card" aria-labelledby="ck-task-title">
@@ -830,11 +849,13 @@ function GridPlayer({ slug, locale, topSlot, initialCode, initialAttempts = 0, i
   </section>;
 }
 
-function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCompleted, onProgress, onRun, onComplete }: PlayerProps) {
+function PlanPlayer({ slug, locale, topSlot, initialCode, initialAttempts = 0, initialCompleted, onProgress, onRun, onComplete }: PlayerProps) {
   const cfg = LESSONS[slug] ?? LESSONS['ck-l4']!;
   const t = cfg.copy[locale] as PlanCopy;
   const tasks = cfg.tasks;
   const courtyard = slug === 'ck-l4';
+  const trailMenu = useRef<HTMLDetailsElement>(null);
+  const [cameraSlot, setCameraSlot] = useState<HTMLDivElement | null>(null);
   const mountain = slug === 'ck-l5';
   const frost = slug === 'ck-l6';
   const castle = slug === 'ck-l7';
@@ -933,6 +954,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
   /** Queue one action at the drop slot, or at the end for tap/keyboard. Returns the new total, or zero if refused. */
   const enqueue = (tap: MoveKey, at = blocks.length, times = repeatCount): number => {
     if (playing || state.won || !PLAN_TAPS.includes(tap as PlanTap) || !board.keys.includes(tap as PlanTap)) return 0;
+    if (trailMenu.current?.open) trailMenu.current.open = false;
     const action = tap as PlanTap;
     const item = supportsRepeat && times > 1 ? { tap: action, times } : action;
     if (loopStage) setRepeatCount(1);
@@ -1005,7 +1027,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       const what = event.key === ' ' ? shortcut : keys[event.key];
       const target = event.target as HTMLElement | null;
       // Space on a focused dock key queues the stage shortcut (or nothing), never that key again (AppSheet tickets).
-      if (event.key === ' ' && target?.closest('.kit-move-dock')) {
+      if (event.key === ' ' && target?.closest('.kit-move-dock, .ck-source')) {
         event.preventDefault();
         if (what && !event.altKey && !event.ctrlKey && !event.metaKey) enqueue(what);
         return;
@@ -1031,11 +1053,18 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     setBlocks([]); setFailed(-1); setActive(-1); setLine(startLine); persist(draft.complete, [], attempts);
   };
   const resetStage = () => {
+    if (trailMenu.current?.open) trailMenu.current.open = false;
     if (loopStage) { stopHold(); setRepeatCount(1); }
     if (castle) { setCastleBeat(undefined); setHeading('right'); }
     if (mountain || frost || tower) { setBeat(undefined); setHeading('right'); }
     if (planStage) { setRun(n => n + 1); setPush(undefined); setFacing('right'); setReplaying(true); }
     clearTimeout(playTimer.current); setPlaying(false); setBlocks([]); setFailed(-1); setActive(-1); setState(startState(board)); setClip('idle'); setLine(startLine); persist(draft.complete, [], attempts);
+  };
+  const stopPlan = () => {
+    clearTimeout(playTimer.current);
+    setPlaying(false); setFailed(-1); setActive(-1); setPush(undefined);
+    setRun(n => n + 1); setState(startState(board)); setClip('idle'); setFacing('right'); setLine(startLine);
+    persist(draft.complete, queue, attempts);
   };
   const play = () => {
     if (!queue.length || playing || (planStage && state.won)) return;
@@ -1222,6 +1251,7 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     if (showResult) mainAfter.current?.focus({ preventScroll: true });
   }, [showResult]);
   const winCard = showResult ? <div className="ck-after" role="group" aria-label={readyToFinish ? t.finish : t.nextTask}>
+    {courtyard && state.won && <p className="ck-after-title">{line}</p>}
     {state.won && <WinCelebration stars={starsFor(state.taps, task.fewest)} locale={locale} />}
     {clever && <p className="ck-clever" role="status">{locale === 'th' ? 'ลูปกระชับเยี่ยม!' : 'Clever loop!'}</p>}
     {!last && <button type="button" className="ck-btn ck-btn-big" data-main="" ref={mainAfter} disabled={playing} onClick={() => { if (playing) return; const nextIndex = index + 1; const next = tasks[nextIndex]; setIndex(nextIndex); if (mountain || loopStage) setHeading('right'); if (planStage) { setFacing('right'); setRun(n => n + 1); } setState(startState(readBoard(next))); setBlocks([]); setFailed(-1); setActive(-1); setLine(startLine); setClip('idle'); }}>{t.nextTask}</button>}
@@ -1248,7 +1278,15 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
     : '');
   const flatPlan = <GridBoard cells={cells} at={state.at} art={cfg.art} label={t.board} reading={reading} knight={<Pong sprite={kitSprite} clip={clip} face={facing} />}
           marks={ghost.map((cell, i) => <span key={`${cell.x},${cell.y}`} className="ck-ghost" data-ghost={i === ghost.length - 1 ? 'end' : 'step'} style={{ '--gx': cell.x + 1, '--gy': cell.y + 1 } as CSSProperties}>{i === ghost.length - 1 ? `×${holding?.count}` : ''}</span>)} />;
-  return <section className="ck" lang={locale}>
+  const tray = courtyard ? <CommandTray key={task.id + ':' + run} locale={locale} keys={board.keys}
+    icons={dockKeys} commands={blocks.map(({ id, item }) => ({ id, tap: typeof item === 'string' ? item : item.tap }))}
+    active={playing ? Math.max(0, active) : -1} failed={failed} won={state.won || showResult}
+    onAdd={(key, slot) => enqueue(key, slot)}
+    onEdit={next => editBlocks(next.map(({ id, tap }) => ({ id, item: tap as PlanTap })))}
+    onPlay={play} onStop={stopPlan} /> : null;
+  return <section className="ck" lang={locale} data-pilot={courtyard || undefined}>
+    {courtyard && topSlot && createPortal(<span data-lesson-current={index + 1} data-lesson-total={tasks.length}
+      aria-label={t.taskOf(index + 1, tasks.length)}>{index + 1}/{tasks.length}</span>, topSlot)}
     {!initialCompleted && !(courtyard ? completedOnEntry : draft.complete).includes(task.id) && <>
       {/* FeatureIntro lives under body. Keep its landscape outside the clipped board. */}
       {(courtyard || frost || tower) && typeof document !== 'undefined' && document.body && createPortal(
@@ -1268,9 +1306,9 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
         queued={queue.length >= task.fewest && (!board.crates.length || queue.includes('push'))}
         done={board.crates.length ? state.filledGaps.length > 0 : state.won} />}
     </>}
-    <header className="ck-head" data-module={cfg.theme}><p className="ck-level">{supportsRepeat ? cfg.title[locale].split(' · ').slice(1).join(' · ') : t.level}</p><p className="ck-story">{cfg.story[locale]}</p><TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)} overflowHint={t.overflowHint} previousLabel={t.trailPrevious} nextLabel={t.trailNext} onPick={() => undefined} /><p className="ck-task-line" aria-hidden="true">{idea}</p></header>
+    {!courtyard && <header className="ck-head" data-module={cfg.theme}><p className="ck-level">{supportsRepeat ? cfg.title[locale].split(' · ').slice(1).join(' · ') : t.level}</p><p className="ck-story">{cfg.story[locale]}</p><TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)} overflowHint={t.overflowHint} previousLabel={t.trailPrevious} nextLabel={t.trailNext} onPick={() => undefined} /><p className="ck-task-line" aria-hidden="true">{idea}</p></header>}
     <div className="ck-main"><div ref={stageRef} className="ck-stage-wrap" data-feel={tower && !state.taps ? undefined : feelTier} data-frost={frost ? '' : undefined} data-castle={castle ? '' : undefined} data-tower={tower ? (state.taps ? 'active' : 'rest') : undefined}>
-      <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} background={planStage ? stageBackdrop(planTheme) : undefined} header={<>
+      <GameZone label={t.board} theme={cfg.theme} obstacle={cfg.obstacle} background={planStage ? stageBackdrop(planTheme) : undefined} header={courtyard ? undefined : <>
         {castle && <span className="ck-key-count" role="status" aria-live="polite">
           <img src={keyArt} alt="" draggable={false} /><span aria-hidden="true">{keysHeld}</span>
           <span className="stage-kit-reading">{keyStatus}</span>
@@ -1288,23 +1326,31 @@ function PlanPlayer({ slug, locale, initialCode, initialAttempts = 0, initialCom
       })} active={active} failed={failed} playing={playing} locked={state.won} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} onRemove={remove} controls={false}
         reorder={{ move: moveBlock, earlier: position => locale === 'th' ? `เลื่อนคำสั่ง ${position} ไปก่อนหน้า` : `Move block ${position} earlier`, later: position => locale === 'th' ? `เลื่อนคำสั่ง ${position} ไปถัดไป` : `Move block ${position} later` }}
         insertion={insertion} drop={dragging ? (dragging.over ? 'over' : 'ready') : undefined} announce={dropSaid} /></>}
-        dock={<div className="ck-dock-wrap">{supportsRepeat && <div className="ck-repeat-count"><span aria-hidden="true">{icon(Repeat)}</span><RepeatCountControl decreaseIcon={fewerIcon} increaseIcon={moreIcon} value={loopStage && holding ? holding.count : repeatCount} disabled={playing || state.won} onChange={setRepeatCount} label={locale === 'th' ? 'จำนวนครั้งของคำสั่งถัดไป' : 'Repeat count for the next action'} decreaseLabel={locale === 'th' ? 'ลดจำนวนครั้งของคำสั่งถัดไป' : 'Fewer repeats for the next action'} increaseLabel={locale === 'th' ? 'เพิ่มจำนวนครั้งของคำสั่งถัดไป' : 'More repeats for the next action'}/></div>}<div className="ck-dock-row"><MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing || state.won}
+        dock={tray ?? <div className="ck-dock-wrap">{supportsRepeat && <div className="ck-repeat-count"><span aria-hidden="true">{icon(Repeat)}</span><RepeatCountControl decreaseIcon={fewerIcon} increaseIcon={moreIcon} value={loopStage && holding ? holding.count : repeatCount} disabled={playing || state.won} onChange={setRepeatCount} label={locale === 'th' ? 'จำนวนครั้งของคำสั่งถัดไป' : 'Repeat count for the next action'} decreaseLabel={locale === 'th' ? 'ลดจำนวนครั้งของคำสั่งถัดไป' : 'Fewer repeats for the next action'} increaseLabel={locale === 'th' ? 'เพิ่มจำนวนครั้งของคำสั่งถัดไป' : 'More repeats for the next action'}/></div>}<div className="ck-dock-row"><MoveDock keys={dockKeys} show={board.keys as MoveKey[]} onTap={enqueue} disabled={playing || state.won}
           onHoldStart={supportsRepeat ? holdStart : undefined} onHoldEnd={supportsRepeat ? holdEnd : undefined} onHoldCancel={supportsRepeat ? stopHold : undefined}
           drop={{ target: stripTarget, onDrop: dropOnStrip, onDropAt: dropOnStrip, onDragChange: loopStage ? loopDrag : setDragging, onDragPoint: point => setInsertion(point ? slotAt(point) : undefined) }} holdCommitted={() => { const committed = holdCommitted.current; holdCommitted.current = false; return committed; }} /><ProgramControls count={queue.length} playing={playing} playLabel={t.play} clearLabel={t.clear} onPlay={play} onClear={clear} /></div><p className="ck-keys">{t.keysHint(shortcut ? dockKeys[shortcut]?.name : undefined)}</p></div>} motion={motion} overlay={planStage ? undefined : winCard} position={{ x: state.at.x / Math.max(1, board.width - 1), y: state.at.y / Math.max(1, board.height - 1) }}>
         {planStage && (!tower || usesTowerScene(board)) ? <StageView key={task.id} boardKey={task.id} cols={board.width} rows={board.height}
-          theme={planTheme}
+          theme={planTheme} cameraSlot={courtyard ? cameraSlot : null} locale={locale}
           picture={tower ? dragonPicture(board, state, heading, run, ghost, beat)
             : castle ? castlePicture(board, state, heading, run, ghost, castleBeat)
             : frost ? frostPicture(board, state, heading, run, ghost, beat)
             : mountain ? guardianPicture(board, state, heading, run, push, beat) : courtyardPicture(board, state, facing, run, push)}
           label={reading} fallback={flatPlan} /> : flatPlan}
       </GameZone>
+      {courtyard && !showResult && <Mission goal={idea} playing={playing}
+        guidance={line === startLine && !queue.length ? (locale === 'th' ? 'ลากหรือแตะ · กดค้างเพื่อเพิ่มหลายก้าว' : 'Drag or tap · Hold to add more') : line}
+        failed={failed >= 0} title={t.trail} level={t.level} stage={topSlot ? <MapIcon aria-hidden/> : (index + 1) + '/' + tasks.length}
+        story={cfg.story[locale]} reset={t.reset} onReset={resetStage} hints={editHint(locale)} menu={trailMenu} camera={setCameraSlot}>
+        <TaskTrail stops={stops} label={t.trail} stateName={s => t.stopState(s.state, s.stars)}
+          overflowHint={t.overflowHint} previousLabel={t.trailPrevious} nextLabel={t.trailNext} onPick={() => undefined} />
+        <p>{t.queued(queue.length)} · {t.fewest(task.fewest)} · {t.hint(index + 1)}</p>
+      </Mission>}
       {planStage && winCard && <div className="ck-camp-result">{winCard}</div>}
-    </div><aside className="ck-card"><div className="ck-card-head"><figure className="ck-kit"><img className="ck-kit-face" src={kitFaces[kitMood({ won: state.won, taps: state.taps, bump: failed >= 0, cheered: clip === 'cheer' })]} alt="" width={64} height={64}/><figcaption className="ck-kit-name">{t.kitName}</figcaption></figure><p className="ck-chip">{t.taskOf(index + 1, tasks.length)}</p></div>
+    </div>{!courtyard && <aside className="ck-card"><div className="ck-card-head"><figure className="ck-kit"><img className="ck-kit-face" src={kitFaces[kitMood({ won: state.won, taps: state.taps, bump: failed >= 0, cheered: clip === 'cheer' })]} alt="" width={64} height={64}/><figcaption className="ck-kit-name">{t.kitName}</figcaption></figure><p className="ck-chip">{t.taskOf(index + 1, tasks.length)}</p></div>
       <h2 className="ck-idea">{idea}</h2><ul className="ck-meters"><li>{t.queued(queue.length)}</li><li>{t.fewest(task.fewest)}</li></ul>
       <FaceCard face={<img src={failed >= 0 ? pongOops : state.won ? pongHappy : playing ? pongLook : pongIdle} alt="" style={{ width:'100%',height:'100%',objectFit:'cover' }}/>} name={t.pongName} line={line} lineKey={`${index}-${state.taps}-${active}-${failed}`} mood={failed >= 0 ? 'wrong' : state.won ? 'right' : 'idle'} hint={supportsRepeat ? idea : t.hint(index + 1)} ticks={[]} ticksLabel={t.pongTicks}/>
       {!state.won && <div className="ck-actions"><button type="button" className="ck-btn" onClick={resetStage}>{t.reset}</button></div>}
-    </aside></div>
+    </aside>}</div>
   </section>;
 }
 

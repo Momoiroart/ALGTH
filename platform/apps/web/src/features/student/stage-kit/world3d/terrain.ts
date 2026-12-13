@@ -6,7 +6,7 @@ export const SOIL = -.21;
 
 type Foot = { x: number; z: number; rx: number; rz: number };
 
-export function terrain(scene: THREE.Scene, cols: number, rows: number, cave: boolean) {
+export function terrain(scene: THREE.Scene, cols: number, rows: number, cave: boolean, field?: 'oasis' | 'court') {
   const feet: Foot[] = [];
   const surface = new THREE.PlaneGeometry(2, 2, 96, 88).rotateX(-Math.PI / 2);
   const positions = surface.getAttribute('position');
@@ -15,9 +15,27 @@ export function terrain(scene: THREE.Scene, cols: number, rows: number, cave: bo
   const sand = new THREE.Color(cave ? 0x465d83 : 0xcd8552);
   const rim = new THREE.Color(cave ? 0x283859 : 0xb96046);
   const wall = new THREE.Color(cave ? 0x304363 : 0xc6653e);
+  if (field === 'oasis') { sand.setHex(0xf2ba77); rim.setHex(0xd88754); }
+  if (field === 'court') { sand.setHex(0x674e36); rim.setHex(0xc4ad8d); wall.setHex(0xb29879); }
   // Concentrate samples near the path and spread the outskirts to the fog horizon.
   function spread(u: number) { return 10 * u + 82 * u ** 7; }
   function height(x: number, z: number) {
+    if (field === 'court') {
+      if (z >= -10) return SOIL;
+      const drop = -1.38 * THREE.MathUtils.smoothstep(-z, 10, 18);
+      const far = THREE.MathUtils.smoothstep(-z, 23, 29) *
+        (1.6 + Math.cos(.46 * x + .22 * z) * .77 + Math.sin(z * .56) * .46);
+      return SOIL + drop + far;
+    }
+    if (field === 'oasis') {
+      const front = rows / 2 + .65;
+      if (z > -7.6 && z < front && Math.abs(x) < Math.max(6.8, cols / 2 + 2.4)) return SOIL;
+      if (z >= front && Math.abs(x) < 12) {
+        const fade = THREE.MathUtils.smoothstep(z, front, front + 3.2);
+        const ripple = .075 * Math.sin(x * .88 + z * 1.15) + .045 * Math.cos(z * 2.05 - x * .55);
+        return SOIL + fade * (.05 + ripple);
+      }
+    }
     const reach = Math.max(Math.abs(x) - cols / 2, Math.abs(z) - rows / 2);
     const back = -z - rows / 2;
     const shoulder = THREE.MathUtils.smoothstep(reach, .25, 4.2);
@@ -38,7 +56,7 @@ export function terrain(scene: THREE.Scene, cols: number, rows: number, cave: bo
   const ground = new THREE.Mesh(surface, new THREE.MeshStandardMaterial({
     vertexColors: true, roughness: cave ? .88 : .94, flatShading: true,
   }));
-  ground.name = cave ? 'Mineral basin' : 'Wind-carved red sand';
+  ground.name = field === 'court' ? 'Practice court' : field === 'oasis' ? 'Palm shore' : cave ? 'Mineral basin' : 'Wind-carved red sand';
   ground.receiveShadow = true;
   scene.add(ground);
 

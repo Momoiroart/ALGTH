@@ -18,8 +18,8 @@ const press = async (keyName: string) => {
 const planted = () => find((el) => el.getAttribute('data-kind') === 'bed' && el.getAttribute('data-planted') === '') !== null;
 const clip = () => find((el) => el.getAttribute('class')?.includes('kit-game-pong') ?? false)?.getAttribute('data-clip');
 const boardLabel = () => find((el) => el.getAttribute('class') === 'kit-grid')?.getAttribute('aria-label') ?? '';
-const meterText = () => find((el) => el.getAttribute('class') === 'ck-meters')?.textContent ?? '';
-const faceLine = () => find((el) => el.getAttribute('class') === 'kit-face-line')?.textContent ?? '';
+const meterText = () => find((el) => el.getAttribute('class') === 'ck-gardens')?.textContent ?? '';
+const faceLine = () => find((el) => el.getAttribute('class') === 'ck-guidance')?.textContent ?? '';
 const taskHeading = () => find((el) => el.getAttribute('class') === 'ck-idea')?.textContent ?? '';
 const effect = () => find((el) => el.getAttribute('class') === 'kit-grid-effect');
 
@@ -42,9 +42,16 @@ const mount = async (slug = 'ck-l2') => {
 const wait = async (ms: number) => { await act(async () => { vi.advanceTimersByTime(ms); }); };
 afterAll(removeDom);
 
+async function startPlant(calm = false) {
+  await press('right'); await press('right'); await press('plant');
+  const go = find(el => el.getAttribute('class') === 'ck-gem ck-go');
+  await act(async () => { reactProps(go).onClick(); });
+  await wait(100); await wait(calm ? 270 : 430); await wait(calm ? 270 : 430);
+}
+
 describe('the plant beat lands with the knee', () => {
   it('keeps meters and Pong feedback at the pre-plant state until knee contact', async () => {
-    await mount(); await press('right'); await press('right'); await press('plant');
+    await mount(); await startPlant();
     expect(meterText()).toContain('Gardens 0/1');
     expect(faceLine()).toContain('Plant every bed!');
     await wait(actionCommitAt('plant', false) - 1);
@@ -58,8 +65,7 @@ describe('the plant beat lands with the knee', () => {
   });
   it('keeps the bed bare until the kneeling frame, then plants, and holds the whole strip', async () => {
     await mount();
-    await press('right'); await press('right');
-    await press('plant');
+    await startPlant();
     expect(planted()).toBe(false);
     await wait(actionCommitAt('plant', false) - 1);
     expect(planted()).toBe(false);
@@ -76,7 +82,7 @@ describe('the plant beat lands with the knee', () => {
 
   it('shows the sprout beat before the final palm picture', async () => {
     await mount();
-    await press('right'); await press('right'); await press('plant');
+    await startPlant();
     await wait(actionCommitAt('plant', false));
     expect(find((el) => el.getAttribute('data-growth') === 'sprout')).not.toBeNull();
     await wait(419);
@@ -95,19 +101,19 @@ describe('the plant beat lands with the knee', () => {
   });
   it('completes the plant state immediately on a calm page', async () => {
     Object.assign(page.documentElement as unknown as { dataset: Record<string, string> }, { dataset: { motion: 'calm' } });
-    await mount(); await press('right'); await press('right'); await press('plant');
+    await mount(); await startPlant(true);
     expect(planted()).toBe(true);
     expect(meterText()).toContain('Gardens 1/1');
     expect(taskHeading()).toContain('purple flag');
     expect(faceLine()).toContain('A palm! All planted!');
   });
 
-  it('a tap during the strip replaces it: the old timer never snaps the new clip short', async () => {
+  it('stopping a plant clears its late timer before the next plan', async () => {
     await mount();
-    await press('right'); await press('right');
-    await press('plant');
+    await startPlant();
     await wait(actionCommitAt('plant', false) + 100);
-    await press('right');
+    const stop = find(el => el.getAttribute('class') === 'ck-gem ck-go');
+    await act(async () => { reactProps(stop).onClick(); });
     await wait(actionHoldFor('plant', false));
     expect(clip()).toBe('idle');
   });
@@ -122,13 +128,13 @@ describe('Level 4 queues a plan and only runs it on Play', () => {
     expect(boardLabel()).toContain('column 1');
     await press('right'); await press('right'); await press('right');
     expect(boardLabel()).toContain('column 1');
-    const run = find((el) => el.getAttribute('aria-label') === 'Play');
+    const run = find((el) => el.getAttribute('class') === 'ck-gem ck-go');
     await act(async () => { reactProps(run).onClick(); });
     await wait(3 * 360);
     expect(page.body.textContent).toContain('Gate reached!');
     expect(l4.onRun).not.toHaveBeenCalled();
     expect(l4.onComplete).not.toHaveBeenCalled();
-    expect(page.body.textContent).toContain('Step 1 of 12');
+    expect(boardLabel()).toContain('column 4');
   });
 });
 

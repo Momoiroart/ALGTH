@@ -17,6 +17,8 @@ import { TOWER_BASE } from './dragonMotion';
 import { livingScene } from './livingScene';
 import { environmentFor } from './environments';
 import { createWorld, worldAssets, type CameraView } from './world3d';
+import { approved, DATE_HEIGHT, fieldAssets, fieldFor, needOldBeds } from './world3d/fieldAssets';
+import { createField } from './world3d/fields';
 import { castleScene } from './castleScene';
 import { snowPass, frozenWalls } from './frostScene';
 import { stoneGuardians } from './stoneGuardians';
@@ -212,15 +214,17 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     return model;
   };
   try {
-    const landscape = worldAssets(theme.id);
+    const site = fieldFor(theme.id);
+    const landscape = site ? fieldAssets(site) : worldAssets(theme.id);
+    const useBedFallback = !site || needOldBeds();
     const [kitAsset, flagAsset, stepAsset, lanternAsset, tileAssets, rockAssets, propAssets, crabAsset, bedAsset, groundAssets, grownPalm] = await Promise.all([
       load(theme.kit), load(theme.flag), theme.step ? load(theme.step) : Promise.resolve(undefined),
       theme.lantern ? load({ group: theme.lantern.group, name: theme.lantern.asset, format: theme.lantern.format }) : Promise.resolve(undefined),
       Promise.all((theme.tiles ?? []).map(load)), Promise.all((theme.rocks ?? []).map(load)), Promise.all((landscape ?? theme.props).map(load)),
       theme.crab ? load(theme.crab) : undefined,
-      theme.beds ? load(theme.beds) : Promise.resolve(undefined),
-      Promise.all(groundTiles.map(kind => theme.groundTiles ? load(theme.groundTiles[kind]) : undefined)),
-      theme.grownPalm ? load(theme.grownPalm) : Promise.resolve(undefined),
+      theme.beds && useBedFallback ? load(theme.beds) : Promise.resolve(undefined),
+      Promise.all(groundTiles.map(kind => !site && theme.groundTiles ? load(theme.groundTiles[kind]) : undefined)),
+      theme.grownPalm && useBedFallback ? load(theme.grownPalm) : Promise.resolve(undefined),
     ]);
     const castleAssets = theme.castle && await Promise.all([load(theme.castle.key), load(theme.castle.door), load(theme.castle.wall)]);
     const hearth = theme.tower && picture().tower?.finale;
@@ -268,10 +272,13 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     // Resting base of the authored Oasis meshes, the bridge, the tower or a standard ledge.
     const floorY = theme.groundTiles ? -.438 : theme.block ? -BLOCK_HEIGHT : theme.tower ? TOWER_BASE : -.52;
     if (frostAssets) snowPass(scene, cols, rows, frostAssets[0], frostAssets[1], fit, floorY);
-    const basin = landscape && createWorld({
+    const settings = {
       scene, sun, cols, rows, full, kit: look.kitSize ?? 1.32, cameraView: options.cameraView ?? 'story',
       cave: theme.id === 'ck-cave-dark', models: propAssets, fit,
-    });
+    };
+    const field = site && createField(site, settings);
+    const original = !site && landscape ? createWorld(settings) : undefined;
+    const basin = field ?? original;
     if (world) {
       const catcher = new THREE.Mesh(
         new THREE.PlaneGeometry(48, 48).rotateX(-Math.PI / 2),
@@ -356,21 +363,21 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       ledge.position.y = tileAssets.length ? -.2 - plinthHeight / 2 : -.31; ledge.castShadow = ledge.receiveShadow = true;
       // Authored ground blocks (Oasis) carry their own skirt down to the ground: no extra ledge under them.
       if (theme.block) ledge.scale.y = (BLOCK_HEIGHT - .31) / .21;
-      if (!theme.groundTiles) group.add(ledge);
+      if (!field && !theme.groundTiles) group.add(ledge);
       let blockTop: THREE.Mesh | undefined, sandPaint: THREE.Material | undefined;
       if (tileAssets.length) {
         const top = tileAssets[(x * 3 + y * 5) % tileAssets.length]!.scene.clone(true);
         top.position.y = -.2; top.rotation.y = ((x + y) % 4) * Math.PI / 2;
         if (cell.sunk) revealTint(top);
         group.add(top); owned.push(top);
-      } else if (!theme.groundTiles) {
+      } else if (!field && !theme.groundTiles) {
         sandPaint = cell.sunk ? revealPaint : tops[(x + y * 2) % tops.length]!;
         const top = new THREE.Mesh(topGeometry, cell.ground === 'grass' && grassPaint ? grassPaint : sandPaint); top.position.y = cell.guardian ? -.15 : -.1;
         top.castShadow = !!world || !!basin; top.receiveShadow = true;
         group.add(top);
         blockTop = top;
       }
-      if (cell.rock) {
+      if (cell.rock && !field) {
         if (rockAssets.length) {
           const rock = fit(rockAssets[(x + y) % rockAssets.length]!, .86).holder.clone(true);
           rock.rotation.y = ((x * 7 + y * 3) % 6) * 1.05;
@@ -391,7 +398,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     // board cell is exactly one whole block (sand, grass, grass-edge, grass-corner). Each frame a cell's block shows in
     // the mesh of its current kind and is hidden (zero scale) in the others.
     const hidden = new THREE.Matrix4().makeScale(0, 0, 0);
-    const groundMeshes = theme.groundTiles ? groundTiles.map((kind, i) => {
+    const groundMeshes = theme.groundTiles && !field ? groundTiles.map((kind, i) => {
       const asset = groundAssets[i]!;
       let source: THREE.Mesh | undefined;
       asset.scene.updateMatrixWorld(true);
@@ -408,12 +415,12 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
 
     // Seed beds: every state node of the bed model is cloned once per bed cell and only the current state is shown.
     // `sprout` grows the grown node from the ground (Full) or shows it at once (still), so the step reads as growth.
-    type Bed = { point: StagePoint; dry: THREE.Object3D; grown: THREE.Object3D; state: StageBedState; grow: number };
+    type Bed = { point: StagePoint; dry: THREE.Object3D; grown: THREE.Object3D; sprout?: THREE.Object3D; state: StageBedState; grow: number };
     const beds = new Map<string, Bed>();
-    if (bedAsset && theme.beds) {
+    if (theme.beds) {
       const bedTheme = theme.beds;
       const nodeOf = (name: string) => {
-        const node = bedAsset.scene.getObjectByName(name);
+        const node = bedAsset?.scene.getObjectByName(name);
         if (!node) throw new Error(`Stage bed node missing: ${name}`);
         return node;
       };
@@ -422,16 +429,25 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
         if (!cell?.bed) continue;
         const point = { x, y };
         const names = bedTheme.nodes[cell.bed.kind];
-        const place = (node: THREE.Object3D) => {
-          const holder = fit({ ...bedAsset, scene: node }, bedTheme.size).holder;
-          holder.position.copy(at(point));
-          scene.add(holder); owned.push(holder);
-          return holder;
+        const fallback = (name: string) => {
+          const node = grownPalm?.scene.getObjectByName(name) ?? nodeOf(name);
+          const date = site === 'oasis' && cell.bed?.kind === 'palm' && name === names.grown;
+          const legacy = fit({ scene: node, animations: [] }, date ? .74 : bedTheme.size).holder;
+          if (!date) return legacy;
+          // Only the old combined plant needs resizing. Keep growth on the outer group.
+          legacy.scale.y = DATE_HEIGHT / new THREE.Box3().setFromObject(legacy).max.y;
+          return new THREE.Group().add(legacy);
         };
-        const dry = place(nodeOf(names.dry));
-        const grownNode = cell.bed.kind === 'palm' ? grownPalm?.scene.getObjectByName(names.grown) : undefined;
-        const grown = place(grownNode ?? nodeOf(names.grown));
-        beds.set(cellKey(point), { point, dry, grown, state: cell.bed.state, grow: cell.bed.state === 'dry' ? 0 : 1 });
+        const parts = field?.planting(cell.bed.kind) ?? { dry: fallback(names.dry), grown: fallback(names.grown) };
+        for (const holder of [parts.dry, parts.grown]) {
+          holder.position.copy(at(point));
+          if (site !== 'oasis') {
+            holder.position.x += cell.bed.kind === 'flower' ? -.15 : .15;
+            holder.position.z -= .15;
+          }
+          scene.add(holder); owned.push(holder);
+        }
+        beds.set(cellKey(point), { point, ...parts, state: cell.bed.state, grow: cell.bed.state === 'dry' ? 0 : 1 });
       }
     }
 
@@ -528,13 +544,20 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     const bridges: { point: StagePoint; block: THREE.Group }[] = [];
     if (blockAsset) first.cells.forEach((row, y) => row.forEach((cell, x) => {
       if (!cell.bridge) return;
-      const block = fit(blockAsset, BLOCK_SIZE).holder;
-      block.scale.y = BLOCK_HEIGHT / new THREE.Box3().setFromObject(block).max.y;
+      let block: THREE.Group;
+      if (site === 'court' && approved.has('crate')) {
+        const mesh = clone(blockAsset.scene);
+        mesh.traverse(node => { if (node instanceof THREE.Mesh) node.castShadow = node.receiveShadow = true; });
+        block = new THREE.Group().add(mesh);
+      } else {
+        block = fit(blockAsset, BLOCK_SIZE).holder;
+        block.scale.y = BLOCK_HEIGHT / new THREE.Box3().setFromObject(block).max.y;
+      }
       const point = { x, y };
       block.name = `bridge-${cellKey(point)}`;
       bridges.push({ point, block });
       scene.add(block);
-      if (cell.bridge.pit) {
+      if (!field && cell.bridge.pit) {
         const well = new THREE.Mesh(ledgeGeometry, new THREE.MeshStandardMaterial({ color: look.sky.ground }));
         well.position.copy(at(point)); well.position.y = -BLOCK_HEIGHT - .2;
         well.castShadow = well.receiveShadow = true;
@@ -561,6 +584,11 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     const brace = blockAsset || guardians || ice || castle || tower ? pushRig(actor.body) : undefined;
     const kitSpot = (p: StagePoint) => {
       const spot = at(p);
+      const planting = first.cells[p.y]?.[p.x]?.bed;
+      if (field && planting) {
+        spot.x += planting.kind === 'flower' ? .36 : -.38;
+        spot.z += .34;
+      }
       if (bridges.some(({ point }) => point.x === p.x + 2 && point.y === p.y)) spot.x += BRACE_OFFSET;
       // On a lantern tile Kit steps a little to the front-left, beside the lantern, not in front of its glass.
       if (lanterns.has(cellKey(p))) { const [dx, dz] = look.kitAtLantern ?? [-.22, .22]; spot.add(new THREE.Vector3(dx, 0, dz)); }
@@ -674,9 +702,16 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
         if (snap || reset) bed.grow = goal;
         else if (bed.grow !== goal) { bed.grow = Math.min(goal, bed.grow + dt / .42); busy = true; }
         const g = goal === 1 && !snap ? easeBack(bed.grow) : bed.grow;
-        bed.dry.visible = g < .5;
+        bed.dry.visible = bed.sprout ? !goal : g < .5;
         bed.grown.visible = g >= .5 || goal === 1;
-        bed.grown.scale.setScalar(Math.max(.001, goal === 1 ? g : 0));
+        if (bed.sprout) {
+          const kind = now.cells[bed.point.y][bed.point.x].bed!.kind;
+          if (kind === 'well') bed.sprout.scale.y = .5 + .5 * g;
+          else {
+            const start = .32 / (kind === 'palm' ? DATE_HEIGHT : .52);
+            bed.sprout.scale.setScalar(start + (1 - start) * g);
+          }
+        } else bed.grown.scale.setScalar(Math.max(.001, goal === 1 ? g : 0));
       }
       // Fog: clears over revealed cells (puffs swell and fade), comes back on a new run.
       for (const [id, fog] of fogs) {
@@ -833,7 +868,8 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
         } else pivot.position.y = pressing ? brace.apply(reach) : 0;
       }
       if (pose === 'cheer' || pose === 'torch') busy = busy || !snap && elapsed - Math.max(bumpAt, 0) < 1.4;
-      basin?.update(actor, elapsed);
+      original?.update(actor, elapsed);
+      field?.update(now, elapsed, canvas);
       life?.update(now, elapsed, canvas.dataset.tier === 'low');
       if (motes) {
         for (let i = 0; i < motes.count; i++) {

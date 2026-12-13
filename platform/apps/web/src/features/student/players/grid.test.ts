@@ -87,7 +87,8 @@ describe('the Coding Knight grid player', () => {
       const props = { slug: 'ck-l2', locale, initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() };
       const html = renderToStaticMarkup(createElement(player.Player, props as never));
       expect(html.match(/class="kit-trail-stop"/g)).toHaveLength(12);
-      expect(html.match(/class="kit-move-key"/g)).toHaveLength(2);
+      expect(html.match(/class="ck-source"/g)).toHaveLength(1);
+      expect(html.match(/data-key="/g)).toHaveLength(2);
       expect(html).toContain('data-key="right"');
       expect(html).toContain('data-key="plant"');
       expect(html).toMatch(/data-kind="bed"[^>]*data-bed="palm"/);
@@ -133,9 +134,9 @@ describe('the Coding Knight grid player', () => {
   it('renders Level 4 with a program strip and crate push control', () => {
     const props = { slug: 'ck-l4', locale: 'en', initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() };
     const html = renderToStaticMarkup(createElement(player.Player, props as never));
-    expect(html).toContain('class="kit-program"');
+    expect(html).toContain('class="ck-track"');
     expect(html.match(/class="kit-trail-stop"/g)).toHaveLength(12);
-    expect(html).toContain('aria-label="Play"');
+    expect(html).toContain('aria-label="Play from start"');
     expect(html).toContain('data-key="push"');
     expect(html).toContain('Plan then go');
     expect(html).toContain('Queue three steps to the gate');
@@ -154,7 +155,7 @@ describe('the Coding Knight grid player', () => {
         const props = { slug, locale, initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(), onComplete: vi.fn() };
         const html = renderToStaticMarkup(createElement(player.Player, props as never));
         expect(html).toContain(slug === 'ck-l4' ? (locale === 'en' ? 'Lesson 4 · Plan then go' : 'บทที่ 4 · วางแผนแล้วลุย') : (locale === 'en' ? 'Lesson 5 · Stone guardians' : 'บทที่ 5 · ผู้พิทักษ์หิน'));
-        expect(html).toContain('class="kit-program"');
+        expect(html).toContain(slug === 'ck-l4' ? 'class="ck-track"' : 'class="kit-program"');
         expect(html).toContain('class="kit-gamezone"');
         expect(html).toContain('data-world="desert"');
         expect(html).toContain('data-obstacle="cave"');

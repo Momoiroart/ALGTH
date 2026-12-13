@@ -2,17 +2,17 @@ import type { Board, State } from './rules';
 import type { StagePicture, StageDirection } from '../../stage-kit/types';
 import type { StageTheme } from '../../stage-kit/stageScene';
 import { CAMP_THEME } from './campStage';
+import { crateAsset } from '../../stage-kit/world3d/fieldAssets';
 
 export const COURTYARD_THEME: StageTheme = {
   id: 'ck-courtyard',
   kit: CAMP_THEME.kit, flag: CAMP_THEME.flag, flagCloth: CAMP_THEME.flagCloth,
-  // Internal fit sample from the indexed W4 local kit. Art replaces the GLB before release.
-  block: { group: 'props', name: 'ck-courtyard-block' },
+  block: crateAsset,
   look: {
-    clear: 0x465c56, fog: { color: 0x779184, near: 12, far: 26 }, exposure: 1.08,
-    sun: { color: 0xffdfac, intensity: 2.35, position: [-4, 7, 3] },
-    rim: { color: 0xffbc74, intensity: .74, position: [3, 4, -5] },
-    sky: { top: 0xe9eedc, ground: 0xcf9455, intensity: 1.46 },
+    clear: 0x465c56, fog: { color: 0xffe8cc, near: 12, far: 26 }, exposure: 1.14,
+    sun: { color: 0xffe4bb, intensity: 2.45, position: [-6, 10, 5] },
+    rim: { color: 0xc0d8ff, intensity: 1.05, position: [3, 5, -6] },
+    sky: { top: 0xfffbf3, ground: 0xbcbbc9, intensity: 1.25 },
     tileTops: [0xe2d1aa, 0xddcba2, 0xe8d9b5], edge: 0x877461,
     rock: 0x786c5c, mist: 0xbccfbf, reveal: 0xffb35a,
     kitAtFlag: [-.18, .18], walk: { tileSeconds: .27, stride: .393 },

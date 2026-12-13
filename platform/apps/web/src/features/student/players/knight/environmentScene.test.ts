@@ -23,6 +23,7 @@ import { castleTasks } from './tasks-castle';
 import { dragonTasks } from './tasks-dragon';
 
 let scene: Scene;
+let lens: import('three').Camera;
 let alpha: boolean, clearAlpha: number, shadows: { enabled?: boolean };
 let idle: (dt: number) => void;
 let tick: (dt: number) => boolean;
@@ -33,7 +34,7 @@ vi.mock('three', async original => ({
     constructor(options: { alpha: boolean }) { alpha = options.alpha; shadows = this.shadowMap; }
     setClearColor(_color: number, opacity: number) { clearAlpha = opacity; }
     dispose() {}
-    render(value: Scene) { scene = value; }
+    render(value: Scene, camera: typeof lens) { scene = value; lens = camera; }
   },
 }));
 vi.mock('@algorithmics/stage3d', () => ({
@@ -105,14 +106,14 @@ it.each(worlds.flatMap(world => modes.map(mode => ({ ...world, mode }))))('$plat
     const stage = await startStage({ canvas, theme, cols: board.width, rows: board.height, mode,
       signal: controller.signal, picture: () => picture, ready() {}, lost() {} });
     expect(stage).toBeDefined();
-    if (theme === CAVE_THEME) {
-      // Pilot R5 receives real shadows on opaque terrain instead of a transparent plate.
+    if ([CAVE_THEME, OASIS_THEME, COURTYARD_THEME].includes(theme)) {
+      // The 3D terrain receives real shadows in both camera modes.
       expect(alpha).toBe(false);
       expect(clearAlpha).toBe(1);
       expect(shadows.enabled).toBe(true);
       const sun = scene.children.find(node => node instanceof DirectionalLight && node.castShadow) as DirectionalLight;
       expect(sun.shadow.mapSize.x).toBe(mode === 'full' ? 1024 : 512);
-      expect(scene.getObjectByName('Mineral basin')?.receiveShadow).toBe(true);
+      expect(scene.getObjectByName(theme === OASIS_THEME ? 'Palm shore' : theme === COURTYARD_THEME ? 'Practice court' : 'Mineral basin')?.receiveShadow).toBe(true);
       expect(scene.getObjectByName('Ceramic path')).toMatchObject({ castShadow: true, receiveShadow: true });
       expect(scene.getObjectByName('stage-shadow-ground')).toBeUndefined();
       const motes = scene.children.find(node => node instanceof InstancedMesh && node.material instanceof MeshBasicMaterial) as InstancedMesh | undefined;
@@ -121,6 +122,31 @@ it.each(worlds.flatMap(world => modes.map(mode => ({ ...world, mode }))))('$plat
         idle(.05);
         expect(motes!.instanceMatrix.array).not.toEqual(previous);
       } else expect(motes).toBeUndefined();
+      if (theme === OASIS_THEME || theme === COURTYARD_THEME) {
+        const pitch = () => Math.asin(lens.position.y / lens.position.length()) * 180 / Math.PI;
+        const clock = vi.spyOn(performance, 'now').mockReturnValue(1000);
+        expect(pitch()).toBeCloseTo(17.3);
+        stage!.setCameraView('birdseye');
+        if (mode === 'full') {
+          clock.mockReturnValue(1180);
+          idle(.05);
+          expect(pitch()).toBeCloseTo((17.3 + 60) / 2);
+          clock.mockReturnValue(1360);
+          idle(.05);
+        }
+        expect(pitch()).toBeCloseTo(60);
+        stage!.setCameraView('story');
+        if (mode === 'full') {
+          // A 406 ms pause on desktop used to skip directly to Story.
+          clock.mockReturnValue(1766);
+          idle(.05);
+          expect(pitch()).toBeCloseTo((17.3 + 60) / 2);
+          clock.mockReturnValue(1800);
+          idle(.034);
+        }
+        expect(pitch()).toBeCloseTo(17.3);
+        clock.mockRestore();
+      }
       scene.updateMatrixWorld(true);
     } else {
       const air = scene.getObjectByName('stage-air') as InstancedMesh | undefined;
@@ -178,6 +204,27 @@ it.each(worlds.flatMap(world => modes.map(mode => ({ ...world, mode }))))('$plat
             (!node.castShadow || !node.receiveShadow)) ungrounded.push(node.name || node.type);
       });
       expect(ungrounded).toEqual([]);
+    }
+    if (theme === OASIS_THEME) {
+      const ground = scene.getObjectByName('Oasis grass') as InstancedMesh;
+      const path = scene.getObjectByName('Ceramic path') as InstancedMesh;
+      const total = path.count;
+      expect(ground.count).toBe(0);
+      let planted = shown;
+      for (const key of ['right', 'right', 'plant'] as const) planted = tap(board, planted, key).state;
+      picture = oasisPicture({ ...args, shown: planted });
+      stage!.wake();
+      if (mode === 'full') for (let i = 0; i < 10; i++) tick(.05);
+      expect(ground.count).toBe(4);
+      expect(path.count + ground.count).toBe(total);
+      expect(canvas.dataset.planted).toBe('1');
+      stage!.setCameraView('birdseye');
+      expect(ground.count).toBe(4);
+      picture = oasisPicture({ ...args, run: 1 });
+      stage!.wake();
+      if (mode === 'full') tick(.05);
+      expect(ground.count).toBe(0);
+      expect(path.count).toBe(total);
     }
     const pole = scene.getObjectByName('FlagPole')!;
     const base = new Box3().setFromObject(pole, true);

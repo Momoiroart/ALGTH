@@ -30,7 +30,7 @@ export function CourtyardIntro({ locale, bridge, queued, done }: {
   const lesson = bridge ? push : plan;
   return <FeatureIntro key={feature} featureId={feature} locale={locale}
     title={lesson.title} cutscene={lesson.shots} tutorial={{
-      target: queued ? '.ck .kit-program-play' : bridge ? '.ck .kit-move-key[data-key="push"]' : '.ck .kit-program',
+      target: queued ? '.ck .ck-go' : bridge ? '.ck .ck-source [data-key="push"]' : '.ck .ck-track',
       say: queued ? { en: 'Press Play to run the plan. Watch each step light up.', th: 'กดเล่นเมื่อวางแผนครบแล้ว ดูคำสั่งสว่างทีละขั้น' } : lesson.say,
       done, side: !queued && !bridge ? 'above' : undefined,
     }} />;

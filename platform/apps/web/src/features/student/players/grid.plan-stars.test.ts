@@ -6,28 +6,28 @@ import { player } from './grid';
 
 afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); document.body.innerHTML = ''; });
 
-it('faces Pong: idle at rest, oops on blocked run, then happy on win', async () => {
+it('shows idle, oops and running feedback, followed by the win card', async () => {
   vi.useFakeTimers();
   vi.stubGlobal('IS_REACT_ACT_ENVIRONMENT', true);
   const host = document.createElement('div');
   document.body.append(host);
   const root = createRoot(host);
-  const src = () => host.querySelector('.kit-face-pic img')?.getAttribute('src') ?? '';
+  const src = () => host.querySelector('.ck-goal img')?.getAttribute('src') ?? '';
   try {
     await act(async () => root.render(createElement(player.Player, { slug: 'ck-l4', locale: 'en', initialCode: '', note: '', onProgress: vi.fn() } as never)));
     expect(src()).toContain('pong-face-idle');
     // A left command is queued first; it blocks at the board edge when played.
-    await act(async () => host.querySelector<HTMLButtonElement>('.kit-move-key[data-key="left"]')!.click());
-    await act(async () => host.querySelector<HTMLButtonElement>('.kit-program-play')!.click());
+    await act(async () => host.querySelector<HTMLButtonElement>('.ck-source [data-key="left"]')!.click());
+    await act(async () => host.querySelector<HTMLButtonElement>('.ck-go')!.click());
     expect(src()).toContain('pong-face-oops');
     // Rebuild the queue with the winning program and run it: look → happy.
-    await act(async () => host.querySelector<HTMLButtonElement>('.kit-program-strip li > button:last-child')!.click());
-    for (let i = 0; i < 3; i++) await act(async () => host.querySelector<HTMLButtonElement>('.kit-move-key[data-key="right"]')!.click());
-    const play = async () => { await act(async () => host.querySelector<HTMLButtonElement>('.kit-program-play')!.click()); };
+    await act(async () => host.querySelector<HTMLButtonElement>('.ck-bin')!.click());
+    for (let i = 0; i < 3; i++) await act(async () => host.querySelector<HTMLButtonElement>('.ck-source [data-key="right"]')!.click());
+    const play = async () => { await act(async () => host.querySelector<HTMLButtonElement>('.ck-go')!.click()); };
     await play();
     expect(src()).toContain('pong-face-look');
     await act(async () => { vi.advanceTimersByTime(1200); });
-    expect(src()).toContain('pong-face-happy');
+    expect(host.querySelector('.ck-after .ck-win')).not.toBeNull();
   } finally { await act(async () => root.unmount()); }
 });
 
@@ -43,10 +43,10 @@ it.each([
   document.body.append(host);
   const root = createRoot(host);
   await act(async () => root.render(createElement(player.Player, { slug: 'ck-l4', locale: 'en', initialCode: '', note: '', onNoteChange: vi.fn(), onProgress: vi.fn(), onPredict: vi.fn(), onHint: vi.fn(), onRun: vi.fn(async () => undefined), onComplete: vi.fn(async () => undefined) } as never)));
-  for (const key of program) await act(async () => host.querySelector<HTMLButtonElement>(`.kit-move-key[data-key="${key}"]`)!.click());
-  await act(async () => host.querySelector<HTMLButtonElement>('.kit-program-play')!.click());
+  for (const key of program) await act(async () => host.querySelector<HTMLButtonElement>(`.ck-source [data-key="${key}"]`)!.click());
+  await act(async () => host.querySelector<HTMLButtonElement>('.ck-go')!.click());
   await act(async () => { vi.advanceTimersByTime(program.length * 400 + 1000); });
-  expect(host.querySelector('.kit-face-say')?.textContent).toBe(line);
+  expect(host.querySelector('.ck-after-title')?.textContent).toBe(line);
   await act(async () => root.unmount());
 });
 
@@ -163,8 +163,8 @@ it('Next step waits for the win to be saved: a quick tap does nothing, and the t
   const onProgress = vi.fn();
   try {
     await act(async () => root.render(createElement(player.Player, { slug: 'ck-l4', locale: 'en', initialCode: '', note: '', onProgress } as never)));
-    for (let i = 0; i < 3; i++) await act(async () => host.querySelector<HTMLButtonElement>('.kit-move-key[data-key="right"]')!.click());
-    await act(async () => host.querySelector<HTMLButtonElement>('.kit-program-play')!.click());
+    for (let i = 0; i < 3; i++) await act(async () => host.querySelector<HTMLButtonElement>('.ck-source [data-key="right"]')!.click());
+    await act(async () => host.querySelector<HTMLButtonElement>('.ck-go')!.click());
     const next = () => host.querySelector<HTMLButtonElement>('.ck-after [data-main]');
     const winsSaved = () => onProgress.mock.calls.filter(call => (JSON.parse(call[0].code) as { complete: string[] }).complete.length > 0).length;
     expect(winsSaved()).toBe(0);
@@ -182,7 +182,7 @@ it('Next step waits for the win to be saved: a quick tap does nothing, and the t
     await act(async () => next()!.click());
     await act(async () => { vi.advanceTimersByTime(2000); });
     expect(host.querySelector('.ck-after')).toBeNull();
-    expect(host.querySelector<HTMLButtonElement>('.kit-move-key[data-key="right"]')!.disabled).toBe(false);
+    expect(host.querySelector<HTMLButtonElement>('.ck-source [data-key="right"]')!.disabled).toBe(false);
   } finally { await act(async () => root.unmount()); }
 });
 
@@ -199,9 +199,9 @@ it('Finish pressed right after the last task is won records the run and complete
     const initialCode = JSON.stringify({ version: 1, complete: Array.from({ length: 11 }, (_, i) => `ck4-t${i + 1}`), queue: [] });
     await act(async () => root.render(createElement(player.Player, { slug: 'ck-l4', locale: 'en', initialCode, onProgress: vi.fn(), onRun, onComplete } as never)));
     // Task 12 'P.M#..M#F': right, push, right x4, push, right x3.
-    const key = async (k: string) => act(async () => host.querySelector<HTMLButtonElement>(`.kit-move-key[data-key="${k}"]`)!.click());
+    const key = async (k: string) => act(async () => host.querySelector<HTMLButtonElement>(`.ck-source [data-key="${k}"]`)!.click());
     for (const k of ['right', 'push', 'right', 'right', 'right', 'right', 'push', 'right', 'right', 'right']) await key(k);
-    await act(async () => host.querySelector<HTMLButtonElement>('.kit-program-play')!.click());
+    await act(async () => host.querySelector<HTMLButtonElement>('.ck-go')!.click());
     const finish = () => host.querySelector<HTMLButtonElement>('.ck-after button[data-main]');
     for (let i = 0; i < 800 && !(finish() && !finish()!.disabled); i++) await act(async () => { vi.advanceTimersByTime(10); });
     expect(finish()).not.toBeNull();
