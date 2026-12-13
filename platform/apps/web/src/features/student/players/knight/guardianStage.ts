@@ -1,3 +1,4 @@
+import { actorAsset } from '../../stage-kit/world3d/m2/assets';
 import type { Board, Point, State } from './rules';
 import type { StageDirection, StagePicture } from '../../stage-kit/types';
 import type { StageTheme } from '../../stage-kit/stageScene';
@@ -6,12 +7,13 @@ import { COURTYARD_THEME, courtyardPicture } from './courtyardStage';
 export const GUARDIAN_THEME: StageTheme = {
   ...COURTYARD_THEME,
   id: 'ck-guardians',
+  block: actorAsset('crate'),
   guardians: {
-    actor: { group: 'characters', name: 'ck-stone-guardian' },
+    actor: actorAsset('guardian'),
     token: { group: 'props', name: 'ck-sword' },
-    pads: { group: 'props', name: 'ck-guardian-steps' },
+    pads: actorAsset('pads'),
   },
-  rocks: [{ group: 'props', name: 'ck-boulders-b', format: 'gltf' }],
+  rocks: [actorAsset('sand')],
   look: {
     ...COURTYARD_THEME.look,
     clear: 0x512d40, fog: { color: 0x804755, near: 11, far: 26 }, exposure: 1.15,

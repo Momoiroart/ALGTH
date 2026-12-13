@@ -27,15 +27,26 @@ export function placeIce(models: THREE.Group[], position: THREE.Vector3, ms: num
   broken.visible = frame.stage === 'broken';
   if (broken.visible) {
     broken.position.copy(position);
-    broken.position.y += .12 * frame.burst;
-    const width = 1.03 + .26 * frame.spread + .17 * frame.burst;
-    broken.scale.set(width, .68 + .46 * frame.shrink, width);
-    broken.rotation.y = frame.spread * .35;
-    // Each fragment follows its own arc. Always return to the authored transform.
-    broken.children[0].children.forEach((part, index) => {
-      const rest = part.userData.restY ??= part.position.y;
-      part.position.y = rest + [.26, 1.16, .56, 1.54][index % 4] * frame.burst;
-    });
+    const activeBurst = frame.burst > 0.01;
+    const width = activeBurst ? 1 + 0.16 * frame.burst : 1;
+    broken.scale.set(width, activeBurst ? 1 + 0.35 * frame.burst : 1, width);
+    broken.rotation.y = frame.spread * 0.35;
+    const burstGroup = broken.getObjectByName('ice-burst-group');
+    if (burstGroup) {
+      burstGroup.visible = activeBurst;
+      burstGroup.scale.setScalar(activeBurst ? 1 : 0.001);
+      burstGroup.children.forEach((part, index) => {
+        const { restX = 0, restY = 0.12, restZ = 0 } = part.userData as {
+          restX?: number;
+          restY?: number;
+          restZ?: number;
+        };
+        part.position.x = restX * (1 + frame.spread * 1.4);
+        part.position.z = restZ * (1 + frame.spread * 1.4);
+        part.position.y = restY + (activeBurst ? [0.38, 1.24, 0.68, 1.58][index % 4] * frame.burst : 0);
+        part.rotation.set(frame.spread * (index + 1), frame.spread * 1.7, 0);
+      });
+    }
   }
   return frame.stage;
 }

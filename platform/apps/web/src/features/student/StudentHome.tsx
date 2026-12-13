@@ -18,7 +18,7 @@ import { TrapDeck } from './TrapDeck';
 import { trapDeck } from './trapDeckModel';
 import { WorldPlaces } from './WorldPlaces';
 import { countLessons, learnsElsewhere, mapLink, nextLesson, useCourseMap, withClass } from './courseMap';
-import { courseSelection, withQuestClass } from './courseMapModel';
+import { courseSelection, questEntryCourse, withQuestClass } from './courseMapModel';
 import { LearnsElsewhere } from './LearnsElsewhere';
 import { useStudentCopy } from './copy';
 import { useHighlights } from './highlights';
@@ -61,28 +61,37 @@ function CourseMapView() {
     heading.current?.focus({ preventScroll: true });
     heading.current?.scrollIntoView({ block: 'start', behavior: 'instant' });
   }, [requestedUnit, data.isPending]);
-  // Owner #11777 / QA 10 Dec: an old link with only ?unit= (no course) inferred its course and drew the Quest Picker
-  // under the old learner sidebar. Name the course in the URL instead, so every Quest entry gets the Harbor masthead
-  // (PlatformApp keys it on ?course=). Replace, so Back does not return to the old URL. HKICO and &view=3d keep theirs.
-  const legacyCourse = data.data && requestedUnit && !params.has('course') && params.get('view') !== '3d'
-    ? courseSelection(data.data, params).course : undefined;
-  const legacyQuestCourse = legacyCourse && !isDesertCourse(legacyCourse.slug) ? legacyCourse.id : '';
+  // Owner #11777 / 13 Dec: /learn/courses without ?course= (and not ?view=3d) opens Quest Picker directly on the
+  // learner's primary/recent course (matching Harbor's main card) or the course inferred from a legacy ?unit= link,
+  // preserving ?class= and canonicalizing the URL with replace so Back never loops.
+  const entryCourse = data.data && !learnsElsewhere(data.data) ? questEntryCourse(data.data, params) : undefined;
+  const entryQuestCourse = entryCourse && (!isDesertCourse(entryCourse.slug)
+    || expansionFor(entryCourse, '') === 'hkico'
+    || (entryCourse.slug === SUPPLIED_SCRATCH_COURSE && paperStops(data.data!.lessons).length > 0))
+    ? entryCourse.id : '';
   useEffect(() => {
-    if (!legacyQuestCourse) return;
+    if (!entryQuestCourse) return;
     setParams(current => {
-      if (current.has('course')) return current;
-      const next = new URLSearchParams({ course: legacyQuestCourse });
+      if (current.has('course') || current.get('view') === '3d') return current;
+      const next = new URLSearchParams({ course: entryQuestCourse });
       current.forEach((value, key) => next.append(key, value));
       return next;
     }, { replace: true });
-  }, [legacyQuestCourse, setParams]);
+  }, [entryQuestCourse, setParams]);
   const pageHeading = <div className="section-heading"><h1>{t.myLessons}</h1></div>;
   if (data.isPending) return <>{pageHeading}<DataState loading/></>;
   if (data.isError) return <>{pageHeading}<DataState error retry={() => void data.refetch()}/></>;
   const map = data.data;
   // Every class learns on learn.algonova.id: say where the lessons are, not an empty map of zero counts.
   if (learnsElsewhere(map)) return <>{pageHeading}<LearnsElsewhere t={t}/></>;
-  const { classId, courses, course, modules, activeModule, source } = courseSelection(map, params);
+  const resolvedParams = entryQuestCourse && !params.has('course') && params.get('view') !== '3d'
+    ? (() => {
+      const next = new URLSearchParams({ course: entryQuestCourse });
+      params.forEach((value, key) => next.append(key, value));
+      return next;
+    })()
+    : params;
+  const { classId, courses, course, modules, activeModule, source } = courseSelection(map, resolvedParams);
   const pickClass = (id: string) => setParams(current => withClass(current, id), { replace: true });
   const hasPractice = course?.slug === 'posn';
   const hasReview = trapDeck(source).total > 0;

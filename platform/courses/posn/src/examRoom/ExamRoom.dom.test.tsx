@@ -160,7 +160,7 @@ it.each(['th','en'] as const)('keeps the paper and practice completely separate 
   expect(python).not.toHaveBeenCalled();
   const before = onProgress.mock.calls.length;
   await hit('.hk-open');
-  expect(document.activeElement).toBe(select('.hk-panel header button'));
+  expect(document.activeElement).toBe(select('.hk-panel header button.hk-close'));
   expect(host.inert).toBe(true);
   await hit('.hk-run button:last-child');
   expect(python).toHaveBeenCalledWith('word = "lotus"\nprint(word.upper())\n', '', { trace: true });
@@ -275,7 +275,7 @@ it('invalidates a delayed Python reply on edit, without persisting practice text
   });
   await act(async () => finish(run));
   expect(select('.hk-output').textContent).not.toContain('LOTUS');
-  await hit('.hk-panel header button');
+  await hit('.hk-panel header button.hk-close');
   await hit('.hk-open');
   expect(select<HTMLTextAreaElement>('.hk-editor textarea').value).toBe('print("new")');
   expect(marking.check).not.toHaveBeenCalled();
@@ -305,4 +305,68 @@ it('never requests a grade when every question is paused', async () => {
   expect(marking.finish).not.toHaveBeenCalled();
   expect(marking.reload).toHaveBeenCalledTimes(1);
   expect(document.querySelector('[data-testid=test-score]')).toBeNull();
+});
+it('toggles fullscreen overlay, exits back to drawer on Escape preserving code and replay, and supports line-by-line controls', async () => {
+  vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+  try {
+    const { marking, onProgress } = await mount({}, 'th');
+    const savedProgress = onProgress.mock.calls.length;
+    await hit('.hk-open');
+    expect(select('.hk-panel').getAttribute('data-fullscreen')).toBeNull();
+
+    // Edit code and step to line 1
+    const edit = select<HTMLTextAreaElement>('.hk-editor textarea');
+    act(() => {
+      Object.getOwnPropertyDescriptor(HTMLTextAreaElement.prototype, 'value')!.set!.call(edit, 'word = "lotus"\nprint(word.upper())\n');
+      edit.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await hit('.hk-run button:last-child');
+    expect(select('.hk-stepper-status').textContent).toContain('ขั้นที่ 1 / 2');
+    expect(select('.hk-var-chip[data-changed]').textContent).toContain('word = lotus');
+    expect(select('.hk-output').textContent).not.toContain('LOTUS');
+
+    // Expand to fullscreen -> code, vars, and step position persist
+    await hit('.hk-panel header button[data-action=fullscreen]');
+    expect(select('.hk-panel').getAttribute('data-fullscreen')).toBe('true');
+    expect(select('.hk-overlay').getAttribute('data-fullscreen')).toBe('true');
+    expect(select<HTMLTextAreaElement>('.hk-editor textarea').value).toContain('lotus');
+    expect(select('.hk-stepper-status').textContent).toContain('ขั้นที่ 1 / 2');
+
+    // Auto-play advances to step 2 and reveals output
+    await hit('.hk-stepper-btns button[data-step=play]');
+    act(() => { vi.advanceTimersByTime(1000); });
+    expect(select('.hk-stepper-status').textContent).toContain('ขั้นที่ 2 / 2');
+    expect(select('.hk-output').textContent).toContain('LOTUS');
+    expect(document.querySelectorAll('.hk-trace-row')).toHaveLength(2);
+    expect(select('.hk-trace-row[aria-current=step]').textContent).toContain('LOTUS');
+
+    // Click trace row 1 to jump back; output hides step 2 again
+    await hit('.hk-trace-list li:first-child .hk-trace-row');
+    expect(select('.hk-stepper-status').textContent).toContain('ขั้นที่ 1 / 2');
+    expect(select('.hk-output').textContent).not.toContain('LOTUS');
+
+    // Prev/Next/Reset buttons work cleanly
+    await hit('.hk-stepper-btns button[data-step=next]');
+    expect(select('.hk-stepper-status').textContent).toContain('ขั้นที่ 2 / 2');
+    await hit('.hk-stepper-btns button[data-step=prev]');
+    expect(select('.hk-stepper-status').textContent).toContain('ขั้นที่ 1 / 2');
+    await hit('.hk-stepper-btns button[data-step=next]');
+    await hit('.hk-stepper-btns button[data-step=reset]');
+    expect(select('.hk-stepper-status').textContent).toContain('ขั้นที่ 1 / 2');
+
+    // Escape in fullscreen shrinks back to side drawer (NOT closed to exam page), preserving state
+    esc();
+    expect(document.querySelector('.hk-panel')).toBeTruthy();
+    expect(select('.hk-panel').getAttribute('data-fullscreen')).toBeNull();
+    expect(select<HTMLTextAreaElement>('.hk-editor textarea').value).toContain('lotus');
+    expect(select('.hk-stepper-status').textContent).toContain('ขั้นที่ 1 / 2');
+
+    // Second Escape in drawer closes playground back to exam page
+    esc();
+    expect(document.querySelector('.hk-panel')).toBeNull();
+    expect(marking.check).not.toHaveBeenCalled();
+    expect(onProgress.mock.calls.length).toBe(savedProgress);
+  } finally {
+    vi.useRealTimers();
+  }
 });

@@ -7,9 +7,6 @@ import { intros } from '../../intro/introMemory';
 import { player } from '../grid';
 import { frostTasks, FROST_VERSION } from './tasks-frost';
 import { frostCopy } from './copy-frost';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { HOLD_TICK_MS } from './gameFeel';
 import { CHIME_MS } from '../../stage-kit/guardianMotion';
 
@@ -84,19 +81,12 @@ it.each(['en', 'th'] as const)('counts only time held over the strip, commits on
 
 it('keeps the queue out of the scene and preserves two independent counts on the step 4 corner', async () => {
   await mount('en', draft(4)); await click('.intro-skip');
-  const style = document.createElement('style');
-  style.textContent = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../grid.css'), 'utf8') + readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../../stage-kit/stage-kit.css'), 'utf8');
-  expect(get('.kit-gamezone-scene').matches('.ck [data-frost] .kit-gamezone-scene[data-header]')).toBe(true);
-  host.append(style);
-  const scene = getComputedStyle(get('.kit-gamezone-scene'));
-  expect(scene.display).toBe('grid');
-  expect(scene.gridTemplateRows).toBe('auto minmax(0, 1fr)');
-  expect(getComputedStyle(get('.kit-gamezone-header')).gridArea).toBe('1 / 1');
-  expect(getComputedStyle(get('.kit-gamezone-board-slot')).gridArea).toBe('2 / 1');
-  expect(get('.kit-gamezone-header').nextElementSibling).toBe(get('.kit-gamezone-board-slot'));
+  expect(get('.kit-gamezone-scene').hasAttribute('data-header')).toBe(false);
+  expect(get('.kit-gamezone-dock .ck-tray .kit-program')).toBeTruthy();
+  expect(get('.kit-gamezone-header')).toBeNull();
   expect(get('.kit-gamezone-board-slot .kit-program')).toBeNull();
   const backdrop = get('.kit-gamezone[data-world="frost"] .ck-stage-environment[data-environment="ck-frost"]');
-  expect(getComputedStyle(backdrop).gridArea).toBe('2 / 1');
+  expect(backdrop).toBeTruthy();
   await drop('right', 4);
   await click('.ck-repeat-count button:last-child'); await click(key('down'));
   expect(queue()).toEqual(frostTasks[3].program);
@@ -131,7 +121,7 @@ it.each(['en', 'th'] as const)('ice %s: fails, retries, cancels before contact, 
   const plan = async () => { await drop('right', 2); await click(key('sword')); await drop('right', 4); };
   await plan(); await play(); await wait(720 + CHIME_MS - 1);
   expect(get('[data-kind="guardian"]')).toBeTruthy();
-  await click('.ck-actions button'); await wait(1000);
+  await click('.ck-journey button.ck-btn'); await wait(1000);
   expect(cues).not.toContain('clack');
   await plan(); expect(queue()).toEqual(frostTasks[6].program);
   await play(); await wait(720 + CHIME_MS);

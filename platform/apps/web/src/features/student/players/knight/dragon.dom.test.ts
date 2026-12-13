@@ -6,9 +6,6 @@ import { CUE_EVENT } from '@algorithmics/course-sdk';
 import { intros } from '../../intro/introMemory';
 import { player } from '../grid';
 import { dragonTasks, DRAGON_VERSION } from './tasks-dragon';
-import { readFileSync } from 'node:fs';
-import { dirname, join } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import { HOLD_TICK_MS } from './gameFeel';
 import { FLARE_MS, TORCH_MS } from '../../stage-kit/dragonMotion';
 
@@ -79,12 +76,9 @@ const plan = async (index: number) => {
 it.each(['th', 'en'] as const)('teaches repeat then fire-crab contact, queue and torch timing (%s)', async locale => {
   await mount(locale, draft(1));
   await intro('ck.tower-repeat');
-  const style = document.createElement('style');
-  style.textContent = readFileSync(join(dirname(fileURLToPath(import.meta.url)), '../grid.css'), 'utf8');
-  host.append(style);
-  expect(getComputedStyle(get('.kit-gamezone-scene')).gridTemplateRows).toBe('auto minmax(0, 1fr)');
-  expect(getComputedStyle(get('.kit-gamezone-header')).gridArea).toBe('1 / 1');
-  expect(getComputedStyle(get('.kit-gamezone-board-slot')).gridArea).toBe('2 / 1');
+  expect(get('.kit-gamezone-scene').hasAttribute('data-header')).toBe(false);
+  expect(get('.kit-gamezone-dock .ck-tray .kit-program')).toBeTruthy();
+  expect(get('.kit-gamezone-header')).toBeNull();
   expect(get('.kit-gamezone-board-slot .kit-program')).toBeNull();
   expect(get('.ck-idea').textContent).toContain('6');
   await drop('right', 6);
@@ -115,7 +109,7 @@ it.each(['th', 'en'] as const)('teaches repeat then fire-crab contact, queue and
 it.each([FLARE_MS - 5, FLARE_MS + 100])('cancels Torch at %i ms without a stale sound, state or win', async delay => {
   await mount('en', draft(4)); await click('.intro-skip');
   await plan(3); await play(); await wait(1080 + delay);
-  await click('.ck-actions button');
+  await click('.ck-journey button.ck-btn');
   expect(get('.ck-stage-wrap').dataset.feel).toBeUndefined();
   expect(get('.ck-stage-wrap').dataset.tower).toBe('rest');
   const count = cues.length;
@@ -148,12 +142,8 @@ it('plays every tower step from an empty draft and awards once across restart, r
   };
   await mount('th', draft(1));
   for (const [index, task] of dragonTasks.entries()) {
-    const flat = [4, 5, 6, 7, 10, 11].includes(index + 1);
-    expect(!!get('[data-theme-id="ck-dragon-tower"]'), task.id).toBe(!flat);
-    if (flat) {
-      expect(get('.stage-kit')).toBeNull();
-      expect(get('.kit-grid [data-kind=crab] img')).toBeTruthy();
-    }
+    expect(get('[data-theme-id="ck-dragon-tower"]'), task.id).toBeTruthy();
+    expect(get('.stage-kit')).toBeTruthy();
     if (index === 0 || index === 3) await click('.intro-skip');
     if (index === 11) {
       expect(get('.intro-cutscene').dataset.feature).toBe('ck.tower-hearth');

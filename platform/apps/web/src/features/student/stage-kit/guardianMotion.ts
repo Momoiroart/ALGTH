@@ -12,11 +12,21 @@ const ease = (value: number) => {
   return x * x * (3 - 2 * x);
 };
 
-// Lowest vertices of the fitted W5 rig sampled every 20 ms through recovery.
-// Re-sample when changing the silhouette, rig or tilt instead of skinning every frame.
-const floor = [0, .00006, .00047, .00121, .0023, .00352, .00457, .00513, .00516, .0046,
-  .00351, .00201, .00062, 0, .00101, .00678, .01666, .02849, .04021, .05007, .05534,
-  .05798, .06328, .07265, .08744, .09934, .13074, .13986, .10852, .09311, .05245, 0];
+// Lowest vertices of the fitted G7 ck-stone-guardian rig sampled every 20 ms through recovery
+// and across a full idle cycle so min.y remains grounded without per-frame CPU skinning.
+const floor = [0, -0.00029, 0.0047, 0.01744, 0.0317, 0.04447, 0.05307, 0.05544, 0.05395, 0.051,
+  0.04733, 0.04372, 0.04095, 0, -0.00306, -0.01211, -0.02314, -0.00945, 0.02389, 0.04352, 0.0542,
+  0.06102, 0.06692, 0.07666, 0.0879, 0.09209, 0.13457, 0.15508, 0.15811, 0.1265, 0.06951, 0.27805];
+const idleFloor = [0, -0.00007, -0.00066, -0.0019, -0.00363, -0.0057, -0.00787, -0.00996, -0.01181,
+  -0.01315, -0.01386, -0.01379, -0.01296, -0.01145, -0.00955, -0.00743, -0.00527, -0.00327, -0.00161, -0.00047, 0];
+
+function sampleCurve(curve: readonly number[], t: number) {
+  const idx = Math.max(0, Math.min(curve.length - 1, t * (curve.length - 1)));
+  const i0 = Math.floor(idx);
+  const i1 = Math.min(curve.length - 1, i0 + 1);
+  const blend = idx - i0;
+  return curve[i0] * (1 - blend) + curve[i1] * blend;
+}
 
 export function guardianFrame(ms: number) {
   const sample = Math.max(0, Math.min(floor.length - 1, ms / 20));
@@ -89,7 +99,8 @@ export function guardianActor(root: THREE.Group, mixer: THREE.AnimationMixer, cl
     root.scale.set(width || 1, scale * scale || 1, width || 1);
     root.rotation.order = 'YXZ';
     root.rotation.x = -(frame?.lean ?? 0);
-    // Compensate the small dip in the baked W5 clips without skinning on CPU.
-    root.position.y = frame ? frame.ground : Math.sin(phase * Math.PI) ** 2 * .0025;
+    // Compensate vertical root dip in the G7 clips without CPU skinning.
+    root.position.y = frame ? frame.ground : sampleCurve(idleFloor, phase);
+    root.updateMatrixWorld(true);
   };
 }

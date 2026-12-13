@@ -17,6 +17,7 @@ import { TOWER_BASE } from './dragonMotion';
 import { livingScene } from './livingScene';
 import { environmentFor } from './environments';
 import { createWorld, worldAssets, type CameraView } from './world3d';
+import { m2For, m2Assets, createM2 } from './world3d/m2';
 import { approved, DATE_HEIGHT, fieldAssets, fieldFor, needOldBeds } from './world3d/fieldAssets';
 import { createField } from './world3d/fields';
 import { castleScene } from './castleScene';
@@ -215,13 +216,14 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
   };
   try {
     const site = fieldFor(theme.id);
-    const landscape = site ? fieldAssets(site) : worldAssets(theme.id);
+    const chapter = m2For(theme.id);
+    const landscape = chapter ? m2Assets(chapter) : site ? fieldAssets(site) : worldAssets(theme.id);
     const useBedFallback = !site || needOldBeds();
     const [kitAsset, flagAsset, stepAsset, lanternAsset, tileAssets, rockAssets, propAssets, crabAsset, bedAsset, groundAssets, grownPalm] = await Promise.all([
       load(theme.kit), load(theme.flag), theme.step ? load(theme.step) : Promise.resolve(undefined),
       theme.lantern ? load({ group: theme.lantern.group, name: theme.lantern.asset, format: theme.lantern.format }) : Promise.resolve(undefined),
       Promise.all((theme.tiles ?? []).map(load)), Promise.all((theme.rocks ?? []).map(load)), Promise.all((landscape ?? theme.props).map(load)),
-      theme.crab ? load(theme.crab) : undefined,
+      theme.crab && (!theme.tower || picture().cells.some(row => row.some(c => c.crab))) ? load(theme.crab) : undefined,
       theme.beds && useBedFallback ? load(theme.beds) : Promise.resolve(undefined),
       Promise.all(groundTiles.map(kind => !site && theme.groundTiles ? load(theme.groundTiles[kind]) : undefined)),
       theme.grownPalm && useBedFallback ? load(theme.grownPalm) : Promise.resolve(undefined),
@@ -230,7 +232,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     const hearth = theme.tower && picture().tower?.finale;
     const towerAssets = theme.tower && await Promise.all([
       load(theme.tower.dragon), load(theme.tower.tower),
-      hearth ? load(theme.tower.torch) : undefined,
+      hearth || crabAsset ? load(theme.tower.torch) : undefined,
       hearth ? load(theme.tower.hearth) : undefined,
     ]);
     const brightStage = !!(theme.castle || theme.frost || theme.tower);
@@ -270,15 +272,16 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
     const at = ({ x, y }: StagePoint) => new THREE.Vector3(x - (cols - 1) / 2, 0, y - (rows - 1) / 2);
 
     // Resting base of the authored Oasis meshes, the bridge, the tower or a standard ledge.
-    const floorY = theme.groundTiles ? -.438 : theme.block ? -BLOCK_HEIGHT : theme.tower ? TOWER_BASE : -.52;
+    const floorY = chapter ? -.21 : theme.groundTiles ? -.438 : theme.block ? -BLOCK_HEIGHT : theme.tower ? TOWER_BASE : -.52;
     if (frostAssets) snowPass(scene, cols, rows, frostAssets[0], frostAssets[1], fit, floorY);
     const settings = {
       scene, sun, cols, rows, full, kit: look.kitSize ?? 1.32, cameraView: options.cameraView ?? 'story',
       cave: theme.id === 'ck-cave-dark', models: propAssets, fit,
     };
     const field = site && createField(site, settings);
-    const original = !site && landscape ? createWorld(settings) : undefined;
-    const basin = field ?? original;
+    const m2 = chapter && createM2(chapter, settings);
+    const original = !chapter && !site && landscape ? createWorld(settings) : undefined;
+    const basin = m2 ?? field ?? original;
     if (world) {
       const catcher = new THREE.Mesh(
         new THREE.PlaneGeometry(48, 48).rotateX(-Math.PI / 2),
@@ -455,6 +458,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       for (const { point } of tiles.values()) {
         if (!first.cells[point.y]?.[point.x]?.crab) continue;
         const actor = createStageCrab(crabAsset, theme.crab, at(point));
+        if (chapter) actor.holder.rotation.y = THREE.MathUtils.degToRad(-14);
         scene.add(actor.holder);
         crabs.push({ point, actor });
       }
@@ -532,6 +536,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       // The rotated pole's base reaches .059 past its pivot. Keep the full foot inside the .485 tile edge.
       flag.position.copy(at(flagCell)).add(theme.tower ? new THREE.Vector3(.4, 0, -.18) : new THREE.Vector3(.06, 0, -.08));
       if (theme.tower || basin) flag.rotation.y = -Math.PI / 2;
+      m2?.placeFlag(flag, flagCell);
       scene.add(flag);
     }
     const cloth = theme.flagCloth ? flagModel.object.getObjectByName(theme.flagCloth) : undefined;
@@ -605,7 +610,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
 
     // Keep the original camp motes. Painted stages share a single capped weather and feedback system.
     const camera = new THREE.OrthographicCamera(-4, 4, 3, -3, .1, 40);
-    if (full && world) life = livingScene(scene, theme.id, first, floorY, at, rim, camera);
+    if (full && (world || m2)) life = livingScene(scene, theme.id, first, floorY, at, rim, basin?.camera ?? camera);
     const motes = full && !world ? new THREE.InstancedMesh(new THREE.SphereGeometry(.024, 6, 4), new THREE.MeshBasicMaterial({ color: 0xffe2b3, transparent: true, opacity: .7, depthWrite: false }), 26) : undefined;
     const dummy = new THREE.Object3D();
     if (motes) scene.add(motes);
@@ -824,7 +829,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
           actor.root.rotation.y = facing;
         }
       }
-      const response = guardians?.update(now, elapsed, snap, facing, camera);
+      const response = guardians?.update(now, elapsed, snap, facing, basin?.camera ?? camera);
       const frostAction = ice?.update(now, snap);
       const action = response?.active ?? frostAction?.active;
       const keyAction = castle?.update(now, snap);
@@ -870,6 +875,7 @@ export async function startStage(options: StartStageOptions): Promise<StageHandl
       if (pose === 'cheer' || pose === 'torch') busy = busy || !snap && elapsed - Math.max(bumpAt, 0) < 1.4;
       original?.update(actor, elapsed);
       field?.update(now, elapsed, canvas);
+      m2?.update(now, elapsed, canvas);
       life?.update(now, elapsed, canvas.dataset.tier === 'low');
       if (motes) {
         for (let i = 0; i < motes.count; i++) {

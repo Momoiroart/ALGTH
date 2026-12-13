@@ -197,28 +197,28 @@ function Shell({ language, setLanguage }: { language: Language; setLanguage: (va
   // No navigation while a teacher or admin still has the card password: every page leads to the password step.
   const showNavigation = !!auth.profile && auth.roles.includes(activeRole) && !['/login','/first-password','/onboarding'].includes(location.pathname) && !flagged && !auth.codeNeeded;
   const lessonPlay = lessonRoute && activeRole === 'student' && showNavigation;
-  // Harbor-immersive student pages carry the masthead navigation and no left sidebar: the Harbor lobby (/learn) and the
-  // Quest Picker (/learn/courses?course=… — Owner verdict: the old student sidebar leaves the Quest Picker; the 3D
-  // module chart keeps its own full-screen treatment).
-  const questPickerRoute = /^\/learn\/courses/i.test(location.pathname) && new URLSearchParams(location.search).has('course')
+  // Harbor-immersive student pages carry the masthead navigation and no left sidebar: the Harbor lobby (/learn) and
+  // /learn/courses whenever view !== '3d' (Quest Picker & Atlas; keeps masthead active immediately with zero sidebar flash).
+  const questPickerRoute = /^\/learn\/courses/i.test(location.pathname)
     && new URLSearchParams(location.search).get('view') !== '3d';
   const harborMasthead = showNavigation && activeRole === 'student' && (/^\/learn\/?$/i.test(location.pathname) || questPickerRoute);
+  const harborCurrentLabel = questPickerRoute ? (prefs.look ? t.nav.map : t.nav.learn) : t.nav.harbor;
   const tabLabel = (item: { label: string; short?: string }) => item.short && item.short !== item.label
     ? <span><span className="learner-tab-full">{item.label}</span><span className="learner-tab-short" aria-hidden="true">{item.short}</span></span>
     : <span>{item.label}</span>;
   const navTransition = activeRole === 'student' && !calm(prefs);
   const navLinks = nav.map(({ icon: Icon, active, ...item }) => {
     if (harborMasthead && item.end) {
-      return <Link key={item.to} to={item.to} viewTransition={navTransition} aria-current="page" {...held}>
+      return <NavLink key={item.to} to={item.to} viewTransition={navTransition} end {...held}>
         <Anchor size={22} aria-hidden="true"/><span>{t.nav.harbor}</span>
-      </Link>;
+      </NavLink>;
     }
     return active === undefined
       ? <NavLink key={item.to} to={item.to} viewTransition={navTransition} end={item.end} {...held}><Icon size={22} aria-hidden="true"/>{tabLabel(item)}</NavLink>
       : <Link key={item.to} to={item.to} viewTransition={navTransition} className={active ? 'active' : undefined} aria-current={active ? 'page' : undefined} {...held}><Icon size={22} aria-hidden="true"/><span>{item.label}</span></Link>;
   });
   const languagePicker = <label className="language-switch"><span>{t.language}</span><select aria-label={t.language} value={language} onChange={event => setLanguage(event.target.value as Language)}><option value="th" lang="th">ไทย</option><option value="en" lang="en">English</option></select></label>;
-  return <TopbarSlot.Provider value={topbarSlot}><LanguagePicker.Provider value={languagePicker}><AdminWorkspaceContext.Provider value={adminWorkspace}><PageTourProvider enabled={showNavigation} learner={activeRole === 'student'} userId={auth.session?.user.id}><div data-heading-font={headingUser ? headingFont.applied : undefined} data-learner-sound={activeRole === 'student' && !scenePage && !accountPage && auth.roles.includes('student') ? '' : undefined} className={`app-frame${workspace ? ' workspace' : ''}${lessonPlay ? ' lesson-play' : ''}${scenePage ? ' scene-page' : ''}${schoolFrame ? ' admin-v2-frame' : ''}${adminWorkspace.enabled && showNavigation ? ' admin-v2-admin' : ''}`}><ThemeSync/><ScrollToTop/><a className="skip-link" href="#main-content">{t.skip}</a><header className={harborMasthead ? 'app-topbar harbor-masthead' : 'app-topbar'}><NavLink to={brand.to} state={brand.state} className="brand" {...held}><span className="brand-symbol" aria-hidden="true"><Blocks size={24}/></span><span><b>Algorithmics</b><small>{t.country}</small></span></NavLink><div className="topbar-page" ref={setTopbarSlot}/>{harborMasthead && <HarborNavigation label={t.nav.main} currentLabel={t.nav.harbor}>{navLinks}</HarborNavigation>}<div className="topbar-right"><TourHelp/>{languagePicker}<AccountControls/></div></header><div className="app-body">{showNavigation && !harborMasthead && <nav ref={adminNav} className={`app-navigation${schoolFrame ? ' admin-v2-navigation' : ''}`} aria-label={t.nav.main} onKeyDown={event => { if (adminWorkspace.enabled && adminMenuOpen && event.key === 'Escape') { event.preventDefault(); setAdminMenuOpen(false); adminMenuButton.current?.focus(); } }}>{adminWorkspace.enabled ? <>
+  return <TopbarSlot.Provider value={topbarSlot}><LanguagePicker.Provider value={languagePicker}><AdminWorkspaceContext.Provider value={adminWorkspace}><PageTourProvider enabled={showNavigation} learner={activeRole === 'student'} userId={auth.session?.user.id}><div data-heading-font={headingUser ? headingFont.applied : undefined} data-learner-sound={activeRole === 'student' && !scenePage && !accountPage && auth.roles.includes('student') ? '' : undefined} className={`app-frame${workspace ? ' workspace' : ''}${lessonPlay ? ' lesson-play' : ''}${scenePage ? ' scene-page' : ''}${schoolFrame ? ' admin-v2-frame' : ''}${adminWorkspace.enabled && showNavigation ? ' admin-v2-admin' : ''}`}><ThemeSync/><ScrollToTop/><a className="skip-link" href="#main-content">{t.skip}</a><header className={harborMasthead ? 'app-topbar harbor-masthead' : 'app-topbar'}><NavLink to={brand.to} state={brand.state} className="brand" {...held}><span className="brand-symbol" aria-hidden="true"><Blocks size={24}/></span><span><b>Algorithmics</b><small>{t.country}</small></span></NavLink><div className="topbar-page" ref={setTopbarSlot}/>{harborMasthead && <HarborNavigation label={t.nav.main} currentLabel={harborCurrentLabel}>{navLinks}</HarborNavigation>}<div className="topbar-right"><TourHelp/>{languagePicker}<AccountControls/></div></header><div className="app-body">{showNavigation && !harborMasthead && <nav ref={adminNav} className={`app-navigation${schoolFrame ? ' admin-v2-navigation' : ''}`} aria-label={t.nav.main} onKeyDown={event => { if (adminWorkspace.enabled && adminMenuOpen && event.key === 'Escape') { event.preventDefault(); setAdminMenuOpen(false); adminMenuButton.current?.focus(); } }}>{adminWorkspace.enabled ? <>
       <p className="admin-v2-school-title">{schoolCopy.title}</p>
       <div className="admin-v2-primary-links">{navLinks.slice(0, adminPhone ? 3 : 8)}</div>
       {adminPhone

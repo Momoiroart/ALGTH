@@ -267,6 +267,26 @@ export function withQuestClass(map: CourseMap, params: URLSearchParams, classId:
 
 /** Course → module → lessons, using only the chosen class's visible map rows. Legacy unit links infer their course;
  * an explicit course always wins, so a conflicting/invalid unit cannot expose another course's lessons. */
+const PREFERRED_QUEST_COURSES = ['coding-knight', 'mars', 'hkico-papers'] as const;
+
+/** Default course when /learn/courses opens without ?course= (and not ?view=3d): matches Harbor's primary card. */
+export function defaultQuestCourse(courses: CourseMap['courses'], lessons: MapLesson[]) {
+  const lobby = PREFERRED_QUEST_COURSES.flatMap(slug => courses.filter(course => course.slug === slug));
+  const pool = lobby.length ? lobby : courses;
+  const nextId = nextLesson(lessons)?.courseId;
+  return pool.find(course => course.id === nextId) ?? pool[0];
+}
+
+/** Resolves the course to open when /learn/courses has no explicit ?course= (and is not ?view=3d). */
+export function questEntryCourse(map: CourseMap, params: URLSearchParams) {
+  if (params.has('course') || params.get('view') === '3d') return undefined;
+  const picked = courseSelection(map, params);
+  if (picked.course) return picked.course;
+  const scoped = (picked.classId ? map.byClass.get(picked.classId) ?? [] : map.lessons)
+    .filter(lesson => picked.courses.some(course => course.id === lesson.courseId));
+  return defaultQuestCourse(picked.courses, scoped);
+}
+
 export function courseSelection(map: CourseMap, params: URLSearchParams) {
   const pickedClass = params.get('class') ?? '';
   const classId = map.classes.length > 1 && map.classes.some(item => item.id === pickedClass) ? pickedClass : '';

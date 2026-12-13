@@ -1,7 +1,7 @@
 // Load real game geometry and construct both Stage Kit modes on CPU. Stub only GPU, image decode and clock.
 import { resolveObjectURL } from 'node:buffer';
 import { readFileSync } from 'node:fs';
-import { Box3, DirectionalLight, HemisphereLight, InstancedMesh, Mesh, MeshBasicMaterial, PointLight, ShadowMaterial, type Scene } from 'three';
+import { Box3, DirectionalLight, HemisphereLight, InstancedMesh, Mesh, MeshBasicMaterial, PointLight, MeshStandardMaterial, type Scene } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { startStage } from '../../stage-kit/stageScene';
 import { stageBackdrop } from '../../stage-kit/StageView';
@@ -72,7 +72,7 @@ it.each(worlds)('$plate requests only an imported URL and keeps a fallback below
 });
 
 const modes = ['full', 'still'] as const;
-it.each(worlds.flatMap(world => modes.map(mode => ({ ...world, mode }))))('$plate $mode projects shadows over the environment', async ({ theme, task, floor, mode }) => {
+it.each(worlds.flatMap(world => modes.map(mode => ({ ...world, mode }))))('$plate $mode projects shadows over the environment', async ({ theme, task, mode }) => {
   vi.stubGlobal('document', { createElement: () => ({ getContext: () => ({
     createRadialGradient: () => ({ addColorStop() {} }), fillRect() {}, beginPath() {}, arc() {}, fill() {},
   }) }) });
@@ -169,21 +169,19 @@ it.each(worlds.flatMap(world => modes.map(mode => ({ ...world, mode }))))('$plat
           expect(scene.getObjectByName(name)).toBeUndefined();
         }
       }
-      expect(alpha).toBe(true);
-      expect(clearAlpha).toBe(0);
-      expect(scene.background).toBeNull();
+      expect(alpha).toBe(false);
+      expect(clearAlpha).toBe(1);
       expect(shadows.enabled).toBe(true);
       const sun = scene.children.find(node => node instanceof DirectionalLight && node.castShadow) as DirectionalLight;
       expect(sun.shadow.mapSize.x).toBe(mode === 'full' ? 1024 : 512);
       expect(sun.shadow.camera.projectionMatrix.elements[0]).toBeCloseTo(1 / sun.shadow.camera.right, 5);
       const ground = scene.getObjectByName('stage-shadow-ground') as Mesh;
-      expect(ground.material).toBeInstanceOf(ShadowMaterial);
-      expect(ground.material).toMatchObject({ transparent: true, depthWrite: false, fog: false });
-      expect((ground.material as ShadowMaterial).opacity).toBeGreaterThan(.25);
-      expect((ground.material as ShadowMaterial).opacity).toBeLessThan(.6);
-      expect(ground.position.y).toBeCloseTo(floor, 4);
+      expect(ground.material).toBeInstanceOf(MeshStandardMaterial);
+      expect(ground.material).toMatchObject({ transparent:false, depthWrite:true, vertexColors:true });
       expect(ground.receiveShadow).toBe(true);
       expect(ground.castShadow).toBe(false);
+      expect(scene.getObjectByName('Ceramic path')).toMatchObject({castShadow:true,receiveShadow:true});
+      expect(Math.asin(lens.position.y/lens.position.length())*180/Math.PI).toBeCloseTo(17.3);
       const sky = scene.children.find(node => node instanceof HemisphereLight) as HemisphereLight;
       expect(sky.groundColor.getHex()).toBe(theme.look.sky.ground);
       expect(sky.intensity).toBe(theme.look.sky.intensity);
@@ -196,11 +194,12 @@ it.each(worlds.flatMap(world => modes.map(mode => ({ ...world, mode }))))('$plat
       const scenery = scene.children.filter(node => ['snow-pine', 'frost-ridge', 'castle-battlement', 'dragon-tower'].includes(node.name));
       if (theme === FROST_THEME || theme === CASTLE_THEME || theme === DRAGON_THEME) expect(scenery.length).toBeGreaterThan(0);
       for (const prop of scenery) {
-        expect(new Box3().setFromObject(prop, true).min.y, prop.name).toBeCloseTo(floor, 3);
+        const buried = prop.name === 'castle-battlement' ? .38 : prop.name === 'snow-pine' ? .055 : prop.name === 'frost-ridge' ? .14 : 0;
+        expect(new Box3().setFromObject(prop, true).min.y, prop.name).toBeCloseTo(-.21 - buried, 3);
       }
       const ungrounded: string[] = [];
       scene.traverseVisible(node => {
-        if (node instanceof Mesh && !node.material.isMeshBasicMaterial && node !== ground &&
+        if (node instanceof Mesh && !node.material.isMeshBasicMaterial && !node.material.isShaderMaterial && node !== ground &&
             (!node.castShadow || !node.receiveShadow)) ungrounded.push(node.name || node.type);
       });
       expect(ungrounded).toEqual([]);

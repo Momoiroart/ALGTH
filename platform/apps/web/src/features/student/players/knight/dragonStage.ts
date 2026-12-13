@@ -1,3 +1,4 @@
+import { actorAsset, dimensions } from '../../stage-kit/world3d/m2/assets';
 import type { StageTheme } from '../../stage-kit/stageScene';
 import type { StageDirection, StagePicture } from '../../stage-kit/types';
 import { CAMP_THEME } from './campStage';
@@ -8,11 +9,12 @@ export const DRAGON_THEME: StageTheme = {
   id: 'ck-dragon-tower',
   kit: CAMP_THEME.kit, flag: CAMP_THEME.flag, flagCloth: CAMP_THEME.flagCloth,
   step: { group: 'props', name: 'ck-route-step' },
+  crab: { ...actorAsset('crab'), size: dimensions.crab, idle: 'Crab_Idle', retreat: 'Crab_TorchRetreat' },
   tower: {
-    dragon: { group: 'characters', name: 'ck-lantern-dragon' },
-    tower: { group: 'props', name: 'ck-dragon-tower' },
+    dragon: actorAsset('dragon'),
+    tower: actorAsset('tower'),
     torch: { group: 'props', name: 'ck-fire-torch' },
-    hearth: { group: 'props', name: 'art-007-camp-lantern' },
+    hearth: actorAsset('hearth'),
   },
   look: {
     clear: 0xbc6160, fog: { color: 0xffb577, near: 10, far: 25 }, exposure: 1.14,
@@ -32,10 +34,9 @@ export const DRAGON_THEME: StageTheme = {
   props: [],
 };
 
-// Only the finale uses X for a hearth. Other X boards keep the team's
-// playable GridBoard until a fire-crab model has been approved.
+// A single X is either a retreating crab or the finale hearth.
 export function usesTowerScene(board: Board) {
-  return board.crabs.length === 0 || board.requiresTorchTargets === true;
+  return board.width > 0 && board.height > 0;
 }
 
 export function dragonPicture(board: Board, state: State, heading: StageDirection, run: number,
@@ -51,6 +52,7 @@ export function dragonPicture(board: Board, state: State, heading: StageDirectio
     cells: Array.from({ length: board.height }, (_, y) => Array.from({ length: board.width }, (_, x) => {
       const point = { x, y }, kind = board.tile(point);
       if (kind === 'gap') return { tile: false };
+      if (kind === 'crab' && !finale) return { tile: true, crab: { scared: state.scared.includes(pointKey(point)) } };
       if (kind === 'crab' && finale) {
         const lit = state.scared.includes(pointKey(point));
         return { tile: true, hearth: { lit }, ground: lit ? 'grass' as const : undefined };

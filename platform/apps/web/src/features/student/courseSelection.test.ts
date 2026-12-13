@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest';
-import { courseSelection, mapLink, withClass, type CourseMap, type MapLesson } from './courseMapModel';
+import { courseSelection, defaultQuestCourse, mapLink, questEntryCourse, withClass, type CourseMap, type MapLesson } from './courseMapModel';
 
 const a: MapLesson = { id: 'a', slug: 'a', title: { en: 'A lesson' }, courseId: 'A', moduleId: 'a1', sortOrder: 1, state: 'ready' };
 const b: MapLesson = { ...a, id: 'b', courseId: 'B', moduleId: 'b1', state: 'locked' };
@@ -37,4 +37,35 @@ it('switching course clears the unit and class changes cannot retain an unavaila
   const scoped = courseSelection(map, changed);
   expect(scoped.classId).toBe('class-b'); expect(scoped.course).toBeUndefined(); expect(scoped.modules).toEqual([]);
   expect(mapLink(scoped.classId)).toBe('/learn/courses?class=class-b');
+});
+
+it('questEntryCourse picks the Harbor default course for /learn/courses, respects ?class=, and skips explicit ?course= or ?view=3d', () => {
+  const ck: MapLesson = { id: 'ck1', slug: 'ck-l1', title: { en: 'CK 1' }, courseId: 'ck', moduleId: 'ck-m1', sortOrder: 1, state: 'completed' };
+  const mars: MapLesson = { id: 'm1', slug: 'mars-m1l1', title: { en: 'Mars 1' }, courseId: 'mars', moduleId: 'mars-m1', sortOrder: 1, state: 'current' };
+  const hk: MapLesson = { id: 'h1', slug: 'hkico-py-set4', title: { en: 'HK 1' }, courseId: 'hk', moduleId: 'hk-m1', sortOrder: 1, state: 'ready' };
+  const multi: CourseMap = {
+    classes: [
+      { id: 'cls-1', name: 'Class 1', courseIds: ['ck', 'mars', 'hk'] },
+      { id: 'cls-2', name: 'Class 2', courseIds: ['hk'] },
+    ],
+    elsewhere: [],
+    courses: [
+      { id: 'ck', slug: 'coding-knight', title: { en: 'Coding Knight' } },
+      { id: 'mars', slug: 'mars', title: { en: 'Mars Academy' } },
+      { id: 'hk', slug: 'hkico-papers', title: { en: 'HKICO Papers' } },
+    ],
+    modules: [
+      { id: 'ck-m1', courseId: 'ck', title: { en: 'CK M1' }, sortOrder: 1 },
+      { id: 'mars-m1', courseId: 'mars', title: { en: 'Mars M1' }, sortOrder: 1 },
+      { id: 'hk-m1', courseId: 'hk', title: { en: 'HK M1' }, sortOrder: 1 },
+    ],
+    lessons: [ck, mars, hk],
+    byClass: new Map([['cls-1', [ck, mars, hk]], ['cls-2', [hk]]]),
+  };
+  expect(defaultQuestCourse(multi.courses, [ck, mars, hk])?.id).toBe('mars');
+  expect(questEntryCourse(multi, new URLSearchParams())?.id).toBe('mars');
+  expect(questEntryCourse(multi, new URLSearchParams('class=cls-2'))?.id).toBe('hk');
+  expect(questEntryCourse(multi, new URLSearchParams('course=ck'))).toBeUndefined();
+  expect(questEntryCourse(multi, new URLSearchParams('view=3d'))).toBeUndefined();
+  expect(questEntryCourse(multi, new URLSearchParams('unit=ck-m1'))?.id).toBe('ck');
 });

@@ -1,7 +1,7 @@
 // CPU scene gate. Use real GLB/glTF bytes and Stage Kit transforms, no GPU or image decoding.
 import { resolveObjectURL } from 'node:buffer';
 import { readFileSync } from 'node:fs';
-import { Box3, type Camera, type InstancedMesh, type MeshStandardMaterial, type PointLight, type Scene, Vector3 } from 'three';
+import { Box3, type Camera, type InstancedMesh, type MeshStandardMaterial, Plane, type PointLight, Ray, type Scene, Vector3 } from 'three';
 import { afterEach, expect, it, vi } from 'vitest';
 import { BLOCK_HEIGHT, BLOCK_SIZE } from '../../stage-kit/courtyardMotion';
 import { startStage } from '../../stage-kit/stageScene';
@@ -133,7 +133,7 @@ it('builds L4-v2 courtyard layout, keeps Z ±0.90 walk lane clear, and grounds e
     scene.updateMatrixWorld(true);
     for (const name of [
       'Courtyard paving', 'Courtyard moss', 'Courtyard border', 'court-fg-curb',
-      'court-wall-0', 'court-wall-1', 'court-wall-2', 'court-wall-3', 'court-wall-4', 'court-wall-5', 'court-wall-6',
+      'court-wall-0', 'court-wall-1', 'court-wall-2', 'court-wall-3', 'court-wall-4', 'court-wall-5', 'court-wall-6', 'court-wall-7',
       'court-parapet-left', 'court-parapet-right',
       'court-tower-0', 'court-tower-1', 'court-banner-0', 'court-banner-1',
       'court-arch-0', 'court-arch-1', 'court-arch-2',
@@ -176,8 +176,7 @@ it('builds L4-v2 courtyard layout, keeps Z ±0.90 walk lane clear, and grounds e
 
     const reserveClear = [
       'court-fg-curb',
-      'court-wall-0', 'court-wall-1', 'court-wall-2', 'court-wall-3', 'court-wall-4', 'court-wall-5', 'court-wall-6',
-      'court-parapet-left', 'court-parapet-right',
+      'court-wall-0', 'court-wall-1', 'court-wall-2', 'court-wall-3', 'court-wall-4', 'court-wall-5', 'court-wall-6', 'court-wall-7',
       'court-tower-0', 'court-tower-1', 'court-banner-0', 'court-banner-1',
       'court-arch-0', 'court-arch-1', 'court-arch-2',
       'court-keep', 'court-supply-cart', 'court-barrel-0', 'court-barrel-1', 'court-barrel-2',
@@ -190,6 +189,21 @@ it('builds L4-v2 courtyard layout, keeps Z ±0.90 walk lane clear, and grounds e
       const box = new Box3().setFromObject(scene.getObjectByName(name)!, true);
       expect(box.max.z <= COURT_LAYOUT.reserveZ[0] || box.min.z >= COURT_LAYOUT.reserveZ[1], `${name} overlaps Z ±0.90`).toBe(true);
     }
+    const leftWing = new Box3().setFromObject(scene.getObjectByName('court-parapet-left')!, true);
+    const rightWing = new Box3().setFromObject(scene.getObjectByName('court-parapet-right')!, true);
+    expect(leftWing.min.z).toBeLessThanOrEqual(-7.2);
+    expect(leftWing.max.z).toBeGreaterThanOrEqual(4.0);
+    expect(rightWing.min.z).toBeLessThanOrEqual(-7.2);
+    expect(rightWing.max.z).toBeGreaterThanOrEqual(4.0);
+    // Wing walls sit >5.5m outside the widest 11-tile walk lane (X in [-5.5, +5.5]).
+    expect(leftWing.max.x).toBeLessThanOrEqual(-11.0);
+    expect(rightWing.min.x).toBeGreaterThanOrEqual(11.0);
+    const curbBox = new Box3().setFromObject(scene.getObjectByName('court-fg-curb')!, true);
+    expect(curbBox.min.x).toBeLessThanOrEqual(-12.0);
+    expect(curbBox.max.x).toBeGreaterThanOrEqual(12.0);
+    const rearMesh = paving.children[1] as InstancedMesh;
+    expect(foreMesh.count).toBe(27 * 14);
+    expect(rearMesh.count).toBe(5 * 25);
 
     for (const name of [
       'court-parapet-left', 'court-parapet-right', 'court-arch-0', 'court-arch-1', 'court-arch-2',
@@ -203,7 +217,7 @@ it('builds L4-v2 courtyard layout, keeps Z ±0.90 walk lane clear, and grounds e
       expect(box.min.y, `${name} min.y`).toBeCloseTo(-0.21, 2);
     }
     for (const name of [
-      'court-wall-0', 'court-wall-1', 'court-wall-2', 'court-wall-3', 'court-wall-4', 'court-wall-5', 'court-wall-6',
+      'court-wall-0', 'court-wall-1', 'court-wall-2', 'court-wall-3', 'court-wall-4', 'court-wall-5', 'court-wall-6', 'court-wall-7',
       'court-tower-0', 'court-tower-1',
     ]) {
       const box = new Box3().setFromObject(scene.getObjectByName(name)!, true);
@@ -212,6 +226,55 @@ it('builds L4-v2 courtyard layout, keeps Z ±0.90 walk lane clear, and grounds e
     const keepBox = new Box3().setFromObject(scene.getObjectByName('court-keep')!, true);
     expect(keepBox.min.y).toBeCloseTo(COURT_LAYOUT.keepGroundY, 2);
   } finally { controller.abort(); }
+});
+
+it('seals L4 courtyard walls and paving across wide 1920x900 and 2560x1080 (21:9) screens on S9', async () => {
+  stubBrowserGlobals();
+  const board = readBoard(planTasks[8]); // S9: 11 cols (longest L4 stage, matches Owner screenshot)
+  const picture = courtyardPicture(board, startState(board), 'right', 0);
+  const groundPlane = new Plane(new Vector3(0, 1, 0), 0.21);
+  for (const [w, h] of [[1920, 844], [2560, 1024], [1440, 844], [390, 788]] as const) {
+    for (const cameraView of ['story', 'birdseye'] as const) {
+      const canvas = { clientWidth: w, clientHeight: h, dataset: {} } as HTMLCanvasElement;
+      const controller = new AbortController();
+      try {
+        await startStage({
+          canvas, theme: COURTYARD_THEME, cols: board.width, rows: board.height,
+          mode: 'still', cameraView, signal: controller.signal, picture: () => picture, ready() {}, lost() {},
+        });
+        scene.updateMatrixWorld(true);
+        activeCamera.updateMatrixWorld(true);
+        const wallBoxes = [
+          ...COURT_LAYOUT.wallsX.map((_, i) => new Box3().setFromObject(scene.getObjectByName(`court-wall-${i}`)!, true)),
+          new Box3().setFromObject(scene.getObjectByName('court-parapet-left')!, true),
+          new Box3().setFromObject(scene.getObjectByName('court-parapet-right')!, true),
+        ];
+        const pavingBox = new Box3().setFromObject(scene.getObjectByName('Courtyard paving')!, true);
+        expect(pavingBox.min.x).toBeLessThanOrEqual(-16.0);
+        expect(pavingBox.max.x).toBeGreaterThanOrEqual(19.5);
+        expect(pavingBox.max.z).toBeGreaterThanOrEqual(15.0);
+
+        const hit = new Vector3();
+        const tmp = new Vector3();
+        let courtyardLeaks = 0;
+        for (let ix = -12; ix <= 12; ix++) {
+          for (let iy = -12; iy <= 12; iy++) {
+            const p = new Vector3(ix / 12, iy / 12, 0.5).unproject(activeCamera);
+            const ray = new Ray(activeCamera.position, p.sub(activeCamera.position).normalize());
+            if (!ray.intersectPlane(groundPlane, hit)) continue;
+            if (hit.z < COURT_LAYOUT.wallZ) continue;
+            const gDist = activeCamera.position.distanceTo(hit);
+            const occluded = wallBoxes.some(wb => ray.intersectBox(wb, tmp) && activeCamera.position.distanceTo(tmp) < gDist);
+            if (occluded) continue;
+            const insideWings = hit.x >= COURT_LAYOUT.parapetsX[0] - 0.35 && hit.x <= COURT_LAYOUT.parapetsX[1] + 0.35;
+            const onPaving = hit.x >= pavingBox.min.x && hit.x <= pavingBox.max.x && hit.z >= pavingBox.min.z && hit.z <= pavingBox.max.z;
+            if (!insideWings || !onPaving) courtyardLeaks++;
+          }
+        }
+        expect(courtyardLeaks, `${w}x${h} ${cameraView} courtyard leaks`).toBe(0);
+      } finally { controller.abort(); }
+    }
+  }
 });
 
 it('keeps Stage 1 right brazier clear of the goal flag in 17.3 deg Story view and nearby props', async () => {

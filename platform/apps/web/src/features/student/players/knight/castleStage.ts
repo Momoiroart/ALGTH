@@ -1,3 +1,4 @@
+import { actorAsset } from '../../stage-kit/world3d/m2/assets';
 import type { StageDirection, StagePicture } from '../../stage-kit/types';
 import type { StageTheme } from '../../stage-kit/stageScene';
 import type { CastleAction } from '../../stage-kit/castleMotion';
@@ -10,9 +11,9 @@ export const CASTLE_THEME: StageTheme = {
   kit: CAMP_THEME.kit, flag: CAMP_THEME.flag, flagCloth: CAMP_THEME.flagCloth,
   step: { group: 'props', name: 'ck-route-step' },
   castle: {
-    key: { group: 'props', name: 'ck-castle-key' },
-    door: { group: 'props', name: 'ck-castle-door' },
-    wall: { group: 'props', name: 'ck-castle-wall' },
+    key: actorAsset('key'),
+    door: actorAsset('door'),
+    wall: actorAsset('wall'),
   },
   look: {
     clear: 0xafcfe3, fog: { color: 0xd3e1fb, near: 11, far: 24 }, exposure: 1.14,

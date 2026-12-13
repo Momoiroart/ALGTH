@@ -105,12 +105,12 @@ it.each(['en', 'th'] as const)('first encounter %s: fail, edit, drag, contact, w
 it('reset cancels both the pending contact and the next instruction', async () => {
   await mount('en', draft(1, [...guardianTasks[0].solution]));
   await click('.intro-skip');
-  await play(); await wait(360 + CHIME_MS - 20); await click('.ck-actions button');
+  await play(); await wait(360 + CHIME_MS - 20); await click('.ck-journey button.ck-btn');
   await wait(2000);
   expect(cues).not.toContain('stamp');
   await add(guardianTasks[0].solution); await play(); await wait(360 + CHIME_MS + 20);
   expect(rubble()).toBe(1);
-  await click('.ck-actions button'); await wait(2000);
+  await click('.ck-journey button.ck-btn'); await wait(2000);
   expect(rubble()).toBe(0);
   expect(get('.ck-after')).toBeNull();
   expect(get('.intro-cutscene')).toBeNull();

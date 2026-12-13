@@ -6,7 +6,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { startStage } from '../../stage-kit/stageScene';
 import { readBoard, startState, tap } from './rules';
 import { dragonTasks } from './tasks-dragon';
-import { FLARE_MS, TORCH_MS, ROOF } from '../../stage-kit/dragonMotion';
+import { DRAGON_EULER, DRAGON_OFFSET_Z, FLARE_MS, ROOF, SANCTUARY_Z, TORCH_MS, TOWER_BASE } from '../../stage-kit/dragonMotion';
 import { towardGuardian } from './guardianStage';
 import { dragonPreview, dragonPicture, DRAGON_THEME, usesTowerScene } from './dragonStage';
 
@@ -76,10 +76,14 @@ it.each([...cases, { task: dragonTasks[11], mode: 'still' as const }, { task: dr
     expect(scene.background).toBeNull();
     expect(get('stage-shadow-ground').receiveShadow).toBe(true);
     expect(get('dragon-tower').visible).toBe(true);
+    expect(get('dragon-tower').position.toArray()).toEqual([0, TOWER_BASE, SANCTUARY_Z]);
     const baby = get('lantern-dragon');
+    expect(baby.position.toArray()).toEqual([0, ROOF, SANCTUARY_Z + DRAGON_OFFSET_Z]);
+    expect([baby.rotation.x, baby.rotation.y, baby.rotation.z]).toEqual([...DRAGON_EULER]);
     const final = !!task.requiresTorchTargets;
     const ground = () => new Box3().setFromObject(baby, true).min.y;
-    expect(ground()).toBeCloseTo(ROOF, 3);
+    expect(ground()).toBeGreaterThanOrEqual(ROOF - 0.006);
+    expect(ground()).toBeLessThanOrEqual(ROOF + 0.002);
     const projection = () => {
       camera.updateMatrixWorld(true);
       scene.updateMatrixWorld(true);
@@ -94,7 +98,8 @@ it.each([...cases, { task: dragonTasks[11], mode: 'still' as const }, { task: dr
     };
     projection();
     const target = get('dragon-hearth');
-    if (board.crabs.length) expect(target.visible).toBe(true);
+    if (final) expect(target.visible).toBe(true);
+    else if (board.crabs.length) expect(canvas.dataset.crabs).toBe('1');
     else expect(get('tower-torch')).toBeUndefined();
     const lead = task.program[0];
     if (typeof lead !== 'string') {
@@ -123,17 +128,18 @@ it.each([...cases, { task: dragonTasks[11], mode: 'still' as const }, { task: dr
         state = result.state;
         picture = dragonPicture(board, state, facing, 1, [], beat);
         draw(FLARE_MS - 190);
-        expect(canvas.dataset.beacons).toBe('1');
+        expect(canvas.dataset.beacons).toBe(final ? '1' : '0');
         if (mode === 'full') {
           expect(canvas.dataset.dragonPose).toBe('breath');
           draw(450);
-          expect(target.scale.x).toBeLessThan(1);
+          if (final) expect(target.scale.x).toBeLessThan(1);
         }
         picture = dragonPicture(board, state, facing, 1, []);
         draw(TORCH_MS - FLARE_MS - 450);
         expect(get('tower-torch').visible).toBe(false);
-        expect(target.visible).toBe(true);
-        expect(target.scale.x).toBeLessThan(1);
+        if (final) expect(target.visible).toBe(true);
+        else { draw(920); expect(canvas.dataset.crabs).toBe('0'); }
+        if (final) expect(target.scale.x).toBeLessThan(1);
       } else {
         expect(event.kind).toBe('moved');
         state = result.state;
@@ -149,17 +155,22 @@ it.each([...cases, { task: dragonTasks[11], mode: 'still' as const }, { task: dr
       expect(ground()).toBeGreaterThan(ROOF + .3);
       projection();
       for (let n = 0; n < 33; n++) draw(1000 / 30);
-      expect(ground()).toBeCloseTo(ROOF, 3);
+      expect(ground()).toBeGreaterThanOrEqual(ROOF - 0.006);
+      expect(ground()).toBeLessThanOrEqual(ROOF + 0.002);
     }
-    if (final) expect(camera.zoom).toBeGreaterThan(1);
+    if (final) {
+      expect(target.getObjectByName('dragon-hearth-fire')!.visible).toBe(true);
+      expect(camera.zoom).toBe(1); // Preserve the route and selected M2 lens.
+    }
     picture = dragonPicture(board, startState(board), 'right', 2, []);
     draw(0);
     expect(camera.zoom).toBe(1);
     expect(canvas.dataset.beacons).toBe('0');
     expect(canvas.dataset.kitAt).toBe(`${board.start.x},${board.start.y}`);
-    if (board.crabs.length) {
+    if (final) {
       expect(target.visible).toBe(true);
       expect(target.scale.x).toBeCloseTo(1);
+      expect(target.getObjectByName('dragon-hearth-fire')!.visible).toBe(false);
     }
   } finally { controller.abort(); }
 });

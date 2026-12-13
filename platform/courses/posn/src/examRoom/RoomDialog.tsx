@@ -24,14 +24,25 @@ export function useTapGuard() {
 const focusable = 'button:enabled,select:enabled,a[href],textarea:enabled,input:enabled,summary,[tabindex="0"],[contenteditable="true"]';
 const overlay = (el: Element) => el.closest('.blocklyWidgetDiv,.blocklyDropDownDiv,.blocklyTooltipDiv');
 
-export function RoomDialog({ title, locale, children, onClose, practice = false }: {
-  title: string; locale: Locale; children: ReactNode; onClose: () => void; practice?: boolean;
+export function RoomDialog({ title, locale, children, onClose, practice = false, fullscreen = false, onEscape, headerAction, subtitle }: {
+  title: string;
+  locale: Locale;
+  children: ReactNode;
+  onClose: () => void;
+  practice?: boolean;
+  fullscreen?: boolean;
+  onEscape?: () => void;
+  headerAction?: ReactNode;
+  subtitle?: ReactNode;
 }) {
   const id = useId();
   const root = useRef<HTMLDivElement>(null);
   const dismiss = useRef<HTMLButtonElement>(null);
   const close = useRef(onClose);
   close.current = onClose;
+  const escape = useRef(onEscape);
+  escape.current = onEscape;
+
   useLayoutEffect(() => {
     const panel = root.current!;
     const opener = document.activeElement;
@@ -43,7 +54,11 @@ export function RoomDialog({ title, locale, children, onClose, practice = false 
     dismiss.current?.focus();
     const key = (event: globalThis.KeyboardEvent) => {
       if (event.defaultPrevented || (event.target instanceof Element && overlay(event.target))) return;
-      if (event.key === 'Escape') { event.preventDefault(); close.current(); }
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        if (escape.current) escape.current();
+        else close.current();
+      }
       if (event.key !== 'Tab') return;
       const fields = Array.from(panel.querySelectorAll<HTMLElement>(focusable))
         .filter(el => !el.closest('[inert]') && !el.closest('details:not([open]) > :not(summary)'));
@@ -64,14 +79,25 @@ export function RoomDialog({ title, locale, children, onClose, practice = false 
       if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
     };
   }, []);
+
   return createPortal(<div className="hk-overlay" lang={locale} ref={root}
+    data-fullscreen={fullscreen ? 'true' : undefined}
     onClick={event => { if (event.currentTarget === event.target) onClose(); }}>
-    <section className="hk-panel" role="dialog" aria-modal="true" aria-labelledby={id}>
+    <section className="hk-panel" role="dialog" aria-modal="true" aria-labelledby={id}
+      data-practice={practice ? 'true' : undefined}
+      data-fullscreen={fullscreen ? 'true' : undefined}>
       <header>
-        <h2 id={id}>{practice && <span aria-hidden="true">&lt;/&gt; </span>}{title}</h2>
-        <button type="button" ref={dismiss} onClick={onClose} aria-label={locale === 'en' ? 'Close' : 'ปิด'}>
-          <X aria-hidden="true"/>
-        </button>
+        <div className="hk-panel-title">
+          <h2 id={id}>{practice && <span aria-hidden="true">&lt;/&gt; </span>}{title}</h2>
+          {subtitle}
+        </div>
+        <div className="hk-panel-head-actions">
+          {headerAction}
+          <button type="button" className="hk-close" ref={dismiss} onClick={onClose}
+            aria-label={locale === 'en' ? 'Close' : 'ปิด'}>
+            <X aria-hidden="true"/>
+          </button>
+        </div>
       </header>
       {children}
     </section>

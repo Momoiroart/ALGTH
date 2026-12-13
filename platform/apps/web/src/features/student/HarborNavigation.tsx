@@ -41,6 +41,8 @@ export function HarborNavigation({ label, currentLabel, children }: {
     return () => document.removeEventListener('pointerdown', dismiss);
   }, [open]);
 
+  useEffect(() => { setOpen(false); }, [currentLabel]);
+
   function closeOnEscape(event: KeyboardEvent) {
     if (event.key !== 'Escape' || !open) return;
     event.preventDefault();
@@ -60,7 +62,8 @@ export function HarborNavigation({ label, currentLabel, children }: {
     <nav ref={links} id={id} className="harbor-nav-links" aria-label={label}
       data-open={open || undefined} onKeyDown={closeOnEscape}
       onClick={event => {
-        if (!open || event.defaultPrevented || !(event.target instanceof Element) || !event.target.closest('a')) return;
+        const link = event.target instanceof Element ? event.target.closest('a') : null;
+        if (!open || !link || link.getAttribute('aria-disabled') === 'true') return;
         setOpen(false);
         toggle.current?.focus({ preventScroll: true });
       }}>

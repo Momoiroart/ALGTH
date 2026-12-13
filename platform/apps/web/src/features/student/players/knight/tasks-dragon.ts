@@ -37,8 +37,8 @@ function stage(
 export const dragonTasks: readonly DragonTask[] = [
   // 1-3: Ascending the Dragon Tower stairs
   stage(1, ['P.....F'], [{ times: 6, tap: 'right' }],
-    'The tower entrance: repeat 5 steps right to the fiery staircase.',
-    'ทางเข้าหอคอย: วนซ้ำ 5 ก้าวไปทางขวาขึ้นบันไดเปลวเพลิงนะ'),
+    'The tower entrance: repeat 6 steps right to the fiery staircase.',
+    'ทางเข้าหอคอย: วนซ้ำ 6 ก้าวไปทางขวาขึ้นบันไดเปลวเพลิงนะ'),
   stage(2, [
     'P.....',
     '#.....',
@@ -56,11 +56,11 @@ export const dragonTasks: readonly DragonTask[] = [
 
   // 4-6: Torches and embers along the volcanic ledges
   stage(4, ['P...X...F'], [{ times: 3, tap: 'right' }, 'torch', { times: 5, tap: 'right' }],
-    'A fire guardian on the bridge: repeat 3, wave torch, repeat 4 across.',
-    'ผู้พิทักษ์เพลิงบนสะพาน: วนซ้ำ 3 โบกคบเพลิง แล้ววนซ้ำ 4 ข้ามไปนะ'),
+    'Right 3, Torch beside the fire crab, then right 5.',
+    'ขวา 3 ก้าว ใช้คบเพลิงข้างปูไฟ แล้วขวาอีก 5 ก้าว'),
   stage(5, ['F...X...P'], [{ times: 3, tap: 'left' }, 'torch', { times: 5, tap: 'left' }],
-    'Walking back along the volcanic rim: loop 3 left, torch, loop 4 to the ramp.',
-    'เดินกลับตามขอบภูเขาไฟ: วนซ้ำ 3 ซ้าย คบเพลิง วนซ้ำ 4 ไปที่ทางลาด'),
+    'Left 3, Torch, then left 5 to the flag.',
+    'ซ้าย 3 ก้าว ใช้คบเพลิง แล้วซ้ายอีก 5 ก้าวถึงธง'),
   stage(6, ['P..X..F'], [{ times: 2, tap: 'right' }, 'torch', { times: 4, tap: 'right' }],
     'The narrow volcanic catwalk: precision loops past the fiery guards.',
     'ทางแคบภูเขาไฟ: วนซ้ำก้าวอย่างแม่นยำผ่านยามเพลิงนะ'),
@@ -74,8 +74,8 @@ export const dragonTasks: readonly DragonTask[] = [
     '#........',
     '#.......F'
   ], [{ times: 8, tap: 'right' }, { times: 2, tap: 'down' }],
-    'The Dragon Summit approach: repeat 7 along the outer ring.',
-    'เข้าสู่ยอดหอคอยมังกร: วนซ้ำ 7 ตามวงแหวนรอบนอก'),
+    'The Dragon Summit approach: repeat 8 right, then 2 down.',
+    'เข้าสู่ยอดหอคอยมังกร: วนซ้ำ 8 ขวา แล้วลง 2 ก้าว'),
   stage(9, [
     '.......F#',
     '.........',
@@ -97,9 +97,9 @@ export const dragonTasks: readonly DragonTask[] = [
     '#...X.',
     '#...#F'
   ], [{ times: 3, tap: 'right' }, 'down', 'torch', 'right', 'right', 'down'],
-    'Dragon wings unfold: light the final beacon together!',
-    'ปีกมังกรกางออก: จุดประภาคารสุดท้ายไปด้วยกัน!'),
+    'Go right 3, down 1, use Torch beside the crab, then right 2 and down 1.',
+    'ขวา 3 ลง 1 ใช้คบเพลิงข้างปู แล้วไปขวา 2 ลง 1'),
   stage(12, ['P......X....F'], [{ times: 6, tap: 'right' }, 'torch', { times: 6, tap: 'right' }],
-    'THE GRAND FINALE! Master the longest loop, light the Dragon Hearth, and save the entire realm!',
-    'ด่านสุดท้ายอันยิ่งใหญ่! พิชิตลูปที่ยาวที่สุด จุดเตาผิงมังกร แล้วกอบกู้ดินแดนทั้งหมดได้สำเร็จ!')
+    'Right 6, light the Dragon Hearth with Torch, then right 6 to the flag.',
+    'ขวา 6 ก้าว ใช้คบเพลิงจุดเตามังกร แล้วขวาอีก 6 ก้าวถึงธง')
 ];

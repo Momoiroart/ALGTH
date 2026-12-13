@@ -93,11 +93,36 @@ it('keeps the picked class in every link and uses only that class\'s unlocks', (
   }
 });
 
-it('keeps Pong\'s expedition for an HKICO course and the course selector without a course', () => {
+it('opens Quest Picker on the default course for bare /learn/courses and keeps CourseDestinations on ?view=3d', () => {
   expect(page('?course=hk&class=A')).not.toContain('class="quest"');
-  const list = page('');
-  expect(list).not.toContain('class="quest"');
-  expect(h1s(list)).toBe(1);
+  const bare = page('');
+  expect(bare).toContain('class="quest"');
+  expect(bare).toContain('class="quest-start"');
+  expect(bare).not.toContain('class="course-destinations');
+  expect(h1s(bare)).toBe(1);
+  const explicit3d = page('?view=3d');
+  expect(explicit3d).not.toContain('class="quest"');
+  expect(explicit3d).toContain('class="course-destinations');
+  expect(h1s(explicit3d)).toBe(1);
+});
+
+it('preserves ?class= when opening bare /learn/courses directly into Quest Picker', () => {
+  const mars: MapLesson = lesson('m', 'mars-m1l1', 'mars', 'mars-m1', 1, 'ready');
+  const twoClasses: CourseMap = {
+    ...map,
+    classes: [
+      { id: 'A', name: 'Class A', courseIds: ['knight'] },
+      { id: 'B', name: 'Class B', courseIds: ['mars'] },
+    ],
+    courses: [...map.courses, { id: 'mars', slug: 'mars', title: { en: 'Mars Academy' } }],
+    modules: [...map.modules, { id: 'mars-m1', courseId: 'mars', title: { en: 'Basecamp' }, sortOrder: 1 }],
+    lessons: [...lessons, mars],
+    byClass: new Map([['A', lessons.filter(l => l.courseId === 'knight')], ['B', [mars]]]),
+  };
+  const html = page('?class=B', twoClasses);
+  expect(html).toContain('class="quest"');
+  expect(html).toContain('Mars Academy / Class B');
+  expect(html).toContain('<option value="B" selected="">Class B</option>');
 });
 
 it('with two classes, the class choice sits in the quest header beside the course, not in a block above it', () => {

@@ -1,31 +1,69 @@
 import * as THREE from 'three';
 import type { GLTF } from 'three/addons/loaders/GLTFLoader.js';
+import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import type { KitActor } from './kitActor';
 import type { StagePicture, StagePoint } from './types';
-import { dragonGreeting, fitFlame, DRAGON_SIZE, FLARE_MS, ROOF, TORCH_MS, TORCH_SIZE, TOWER_BASE, TOWER_SIZE,
-  goalFrame, holdTorch, torchFrame, towerAnimation, victoryPose } from './dragonMotion';
+import {
+  DRAGON_EULER, DRAGON_OFFSET_Z, FLARE_MS, ROOF, SANCTUARY_Z, TORCH_MS, TORCH_SIZE, TOWER_BASE,
+  dragonGreeting, fitFlame, goalFrame, holdTorch, torchFrame, towerAnimation, victoryPose,
+} from './dragonMotion';
 
 type Fit = (model: GLTF, size: number) => { holder: THREE.Group; object: THREE.Object3D; clips: THREE.AnimationClip[] };
+
+function enableShadows(root: THREE.Object3D) {
+  root.traverse(node => {
+    if (node instanceof THREE.Mesh) node.castShadow = node.receiveShadow = true;
+  });
+}
+
+function buildHearthFlame() {
+  const fire = new THREE.Group();
+  fire.name = 'dragon-hearth-fire';
+  const core = new THREE.Mesh(
+    new THREE.CylinderGeometry(0.012, 0.14, 0.42, 7),
+    new THREE.MeshBasicMaterial({ color: 0xffe06b })
+  );
+  core.position.y = 0.21;
+  fire.add(core);
+  for (const side of [-1, 1]) {
+    const tongue = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.008, 0.09, 0.26, 7),
+      new THREE.MeshBasicMaterial({ color: 0xff7b24 })
+    );
+    tongue.position.set(side * 0.09, 0.13, 0);
+    tongue.rotation.z = -side * 0.26;
+    fire.add(tongue);
+  }
+  fire.visible = false;
+  return fire;
+}
 
 export function dragonScene(scene: THREE.Scene, first: StagePicture, actor: KitActor, at: (p: StagePoint) => THREE.Vector3,
   fit: Fit, assets: { dragon: GLTF; tower: GLTF; torch?: GLTF; target?: GLTF }) {
   const cheer = victoryPose(actor.body);
-  const tower = fit(assets.tower, TOWER_SIZE).holder;
+
+  // #19 ck-dragon-sanctuary.glb (4.80 x 4.85 x 4.00, flat balcony Y=3.2400) placed at scale=1.
+  const sanctuaryObj = clone(assets.tower.scene);
+  enableShadows(sanctuaryObj);
+  const tower = new THREE.Group().add(sanctuaryObj);
   tower.name = 'dragon-tower';
-  const baby = fit(assets.dragon, DRAGON_SIZE);
-  baby.holder.name = 'lantern-dragon';
-  const mixer = new THREE.AnimationMixer(baby.object);
-  const fly = towerAnimation(mixer, baby.clips);
-  const greet = dragonGreeting(baby.holder);
+  tower.position.set(0, TOWER_BASE, SANCTUARY_Z);
+
+  // #25 ck-lantern-dragon.glb (1.64 x 1.28 x 1.10) placed at relative (0, 3.24, +0.26), scale=1,
+  // with exact parent Euler XYZ radians (0.022, 0, -0.001) so all 4 paws seat flush on deck.
+  const dragonObj = clone(assets.dragon.scene);
+  enableShadows(dragonObj);
+  const dragonHolder = new THREE.Group().add(dragonObj);
+  dragonHolder.name = 'lantern-dragon';
+  dragonHolder.position.set(0, ROOF, SANCTUARY_Z + DRAGON_OFFSET_Z);
+  dragonHolder.rotation.order = 'XYZ';
+  dragonHolder.rotation.set(DRAGON_EULER[0], DRAGON_EULER[1], DRAGON_EULER[2]);
+
+  const mixer = new THREE.AnimationMixer(dragonObj);
+  const fly = towerAnimation(mixer, assets.dragon.animations);
+  const greet = dragonGreeting(dragonHolder);
   const goal = at(first.tower!.flag);
-  // Keep the tower behind the back row, on the inside of the flag even
-  // when the route runs right-to-left. The dragon stands on the parapet.
-  const side = goal.x < 0 ? -1 : 1;
-  const z = at({ x: 0, y: 0 }).z - 1.24;
-  tower.position.set(goal.x - side * 1.36, TOWER_BASE, z);
-  baby.holder.position.set(tower.position.x, ROOF, z);
-  baby.holder.rotation.y = side * .44;
-  scene.add(tower, baby.holder);
+  scene.add(tower, dragonHolder);
 
   const torch = assets.torch && fit(assets.torch, TORCH_SIZE).holder;
   const glow = new THREE.PointLight(0xffa536, 0, 2.7, 1.7);
@@ -40,23 +78,29 @@ export function dragonScene(scene: THREE.Scene, first: StagePicture, actor: KitA
     });
     scene.add(torch, glow);
   }
+
+  // #23 ck-dragon-hearth.glb (0.75 x 0.83 x 0.65, unlit charcoal bowl) + runtime fire FX.
   const targets = first.cells.flatMap((row, y) => row.flatMap((cell, x) => {
     if (!cell.hearth || !assets.target) return [];
-    const model = fit(assets.target, .83);
-    const body = model.holder;
+    const hearthObj = clone(assets.target.scene);
+    enableShadows(hearthObj);
+    const body = new THREE.Group().add(hearthObj);
     const origin = at({ x, y });
     body.name = 'dragon-hearth';
     body.position.copy(origin);
-    const panels: THREE.MeshStandardMaterial[] = [];
-    body.traverse(node => {
-      if (!(node instanceof THREE.Mesh) || !(node.material instanceof THREE.MeshStandardMaterial)) return;
-      if (node.name === 'Glowing_panels') {
-        node.material.emissive.setHex(0xffb132);
-        panels.push(node.material);
-      }
-    });
-    scene.add(body);
-    return [{ body, panels, origin, x, y }];
+    const fire = buildHearthFlame();
+    fire.position.set(0, 0.78, 0);
+    body.add(fire);
+    const lamp = new THREE.PointLight(0xffb132, 0, 4.4, 1.5);
+    lamp.position.set(origin.x, 0.96, origin.z);
+    const disc = new THREE.Mesh(
+      new THREE.CircleGeometry(1.15, 20),
+      new THREE.MeshBasicMaterial({ color: 0xffb457, transparent: true, opacity: 0, depthWrite: false })
+    );
+    disc.rotation.x = -Math.PI / 2;
+    disc.position.set(origin.x, 0.015, origin.z);
+    scene.add(body, lamp, disc);
+    return [{ body, fire, lamp, disc, origin, x, y }];
   }));
 
   return {
@@ -67,25 +111,27 @@ export function dragonScene(scene: THREE.Scene, first: StagePicture, actor: KitA
       if (torch) torch.visible = false;
       glow.intensity = 0;
       let lit = 0;
-      for (const { x, y, body, panels, origin } of targets) {
+      for (const { x, y, body, fire, lamp, disc, origin } of targets) {
         const hearth = now.cells[y][x].hearth!;
-        const active = beat?.at.x === x && beat.at.y === y ? frame : undefined;
+        const active = beat?.at.x === x && beat?.at.y === y ? frame : undefined;
         if (hearth.lit) lit++;
         const shifted = active ? active.retreat : hearth.lit ? 1 : 0;
         body.position.copy(origin);
-        body.position.z -= .36 * shifted;
-        body.position.x += .24 * shifted;
+        // Keep the lit beacon centred. It folds down into the walkway.
         body.scale.setScalar(1 - .37 * shifted);
-        for (const panel of panels) panel.emissiveIntensity = hearth.lit ? 1.9 : 0;
+        body.scale.y = 1 - .88 * shifted;
+        const ignited = hearth.lit || (!!active && age >= FLARE_MS);
+        fire.visible = ignited;
+        if (ignited) fire.scale.setScalar(snap ? 1 : 1 + 0.08 * Math.sin(elapsed * 9));
+        lamp.intensity = ignited ? 3.8 : 0;
+        (disc.material as THREE.MeshBasicMaterial).opacity = ignited ? 0.28 : 0;
       }
       const reacting = frame && age >= FLARE_MS;
-      const clip = now.won ? 'wing' : reacting ? 'breath' : 'idle';
-      fly(clip, snap ? (now.won ? .26 : 0) : now.won ? winAge : reacting ? (age - FLARE_MS) / 1000 : elapsed);
+      const clip = now.won || (lit > 0 && !reacting) ? 'wing' : reacting ? 'breath' : 'idle';
+      // Reduced-motion / snap holds clean rest pose (t=0) without foot drift or bounce.
+      fly(clip, snap ? 0 : now.won ? winAge : reacting ? (age - FLARE_MS) / 1000 : elapsed);
+      greet(now.won && !snap ? winAge : 0);
 
-      greet(now.won ? snap ? 1.15 : winAge : 0);
-
-      // Only the finale moves in, after Kit arrives. Keep the #7016 camera
-      // angle, fit the dragon AND flag and always restore the full route.
       if (first.tower!.finale) {
         const view = camera.top - camera.bottom;
         const aspect = (camera.right - camera.left) / view;

@@ -160,6 +160,7 @@
     clip-path: inset(50%);
     white-space: nowrap;
   }
+  .harbor-masthead .harbor-nav-toggle { gap: 6px; padding-inline: 8px; white-space: nowrap; }
   .harbor-masthead > .topbar-right { gap: 4px; }
   .harbor-masthead .account-controls { gap: 4px; }
 }
@@ -170,6 +171,10 @@
 }
 
 @media (max-width: 365px) {
+  .app-topbar.harbor-masthead {
+    column-gap: 4px;
+    padding-inline: max(6px, env(safe-area-inset-left)) max(6px, env(safe-area-inset-right));
+  }
   .harbor-masthead .harbor-nav-toggle { padding-inline: 0; }
   .harbor-masthead .harbor-nav-toggle > span { display: none; }
   .app-topbar.harbor-masthead:has(.account-menu-toggle) {

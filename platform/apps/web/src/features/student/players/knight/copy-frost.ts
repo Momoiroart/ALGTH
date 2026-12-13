@@ -3,7 +3,7 @@ import { guardianCopy } from './copy-guardians';
 
 export const frostCopy: Record<'th' | 'en', PlanCopy> = {
   en: {
-    ...guardianCopy.en, board: 'Snowy peaks', trail: 'Snow trail', program: 'Drag here and hold to repeat',
+    ...guardianCopy.en, title: 'Coding Knight · Lesson 6 · Snowy peaks', level: 'Lesson 6 · Snowy peaks', board: 'Snowy peaks', trail: 'Snow trail', program: 'Drag here and hold to repeat',
     hint: stage => stage < 7 ? 'Hold an arrow to count steps.' : 'Stop next to the ice, then add Sword.',
     say: {
       ...guardianCopy.en.say, gap: 'Check the path.', start: 'Hold an arrow to repeat.',
@@ -14,7 +14,7 @@ export const frostCopy: Record<'th' | 'en', PlanCopy> = {
     },
   },
   th: {
-    ...guardianCopy.th, board: 'ยอดเขาหิมะ', trail: 'เส้นทางหิมะ', program: 'ลากมาค้างที่นี่เพื่อทำซ้ำ',
+    ...guardianCopy.th, title: 'อัศวินนักโค้ด · บทที่ 6 · ยอดเขาหิมะ', level: 'บทที่ 6 · ยอดเขาหิมะ', board: 'ยอดเขาหิมะ', trail: 'เส้นทางหิมะ', program: 'ลากมาค้างที่นี่เพื่อทำซ้ำ',
     hint: stage => stage < 7 ? 'กดลูกศรค้างเพื่อนับก้าว' : 'หยุดข้างน้ำแข็ง แล้วใส่คำสั่งดาบ',
     say: {
       ...guardianCopy.th.say, gap: 'ลองดูเส้นทางอีกครั้ง', start: 'กดลูกศรค้างเพื่อทำซ้ำ',

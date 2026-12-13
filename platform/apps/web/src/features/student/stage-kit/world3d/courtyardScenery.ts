@@ -9,7 +9,7 @@ export const COURT_LAYOUT = {
   reserveZ: [-0.9, 0.9] as const,
   keepGroundY: -1.59,
   wallZ: -7.5,
-  wallsX: [-10, -6, -2, 2, 6, 10, 14] as const,
+  wallsX: [-14, -10, -6, -2, 2, 6, 10, 14] as const,
   towersXZ: [[-3.5, -7.5], [6.6, -7.5]] as const,
   bannersX: [-1.87, 5.21] as const,
   bannerZ: -7.10,
@@ -38,9 +38,9 @@ export const COURT_LAYOUT = {
     { x: 4.4, z: 2.52, yaw: 0 }, { x: 7.3, z: 2.52, yaw: 0 },
   ] as const,
   fgCurbZ: 3.12,
-  fgPiersX: [-8.8, -5.8, -3.0, 3.0, 5.8, 8.8] as const,
-  parapetsX: [-10.8, 11.8] as const,
-  parapetZ: -5.18,
+  fgPiersX: [-11.4, -8.8, -5.8, -3.0, 3.0, 5.8, 8.8, 11.4] as const,
+  parapetsX: [-11.8, 11.8] as const,
+  parapetZs: [-5.35, -1.35, 2.65] as const,
 } as const;
 
 type GroundContact = { contact(x: number, z: number, rx: number, rz: number): void };
@@ -335,6 +335,8 @@ export function buildCourtyard({ scene, ground, optional, full }: CourtyardOptio
     [-3.95, -6.42, 1.25, .72, .35], [7.05, -6.42, 1.25, .72, -.35],
     [-7.3, 2.84, 1.35, .44, 0], [-4.4, 2.84, 1.35, .44, 0],
     [4.4, 2.84, 1.35, .44, 0], [7.3, 2.84, 1.35, .44, 0],
+    [-11.25, -4.8, .55, 1.35, .08], [11.25, -4.8, .55, 1.35, -.08],
+    [11.25, -1.35, .55, 1.25, .10],
   ] as const) {
     mossDecal(mx, mz, mw, md, myaw);
   }
@@ -364,10 +366,10 @@ export function buildCourtyard({ scene, ground, optional, full }: CourtyardOptio
   const rearTones = [0xc6a97d, 0xbc9e72, 0xcfb287, 0xb4966b, 0xc1a377] as const;
 
   const foreGeo = new RoundedBoxGeometry(1.36, .076, 1.19, 1, .022);
-  const forePavers = new THREE.InstancedMesh(foreGeo, paverMat, 23 * 13);
+  const forePavers = new THREE.InstancedMesh(foreGeo, paverMat, 27 * 14);
   forePavers.receiveShadow = true;
   let idx = 0;
-  for (let i = -10; i <= 12; i++) for (let j = -1; j <= 11; j++) {
+  for (let i = -12; i <= 14; i++) for (let j = -1; j <= 12; j++) {
     const h = hash2(i + 37, j + 59);
     const jy = (h - .5) * .004;
     forePavers.setMatrixAt(idx, matrix.makeTranslation(i * 1.42 + (j % 2) * .66, SOIL - .036 + jy, j * 1.25 + .12));
@@ -393,10 +395,10 @@ export function buildCourtyard({ scene, ground, optional, full }: CourtyardOptio
   });
 
   const rearGeo = new RoundedBoxGeometry(1.39, .08, 1.11, 1, .025);
-  const rearPavers = new THREE.InstancedMesh(rearGeo, paverMat, 5 * 19);
+  const rearPavers = new THREE.InstancedMesh(rearGeo, paverMat, 5 * 25);
   rearPavers.receiveShadow = true;
   idx = 0;
-  for (let i = 0; i < 5; i++) for (let j = -8; j <= 10; j++) {
+  for (let i = 0; i < 5; i++) for (let j = -11; j <= 13; j++) {
     const h = hash2(j + 91, i + 17);
     const jy = (h - .5) * .003;
     rearPavers.setMatrixAt(idx, matrix.makeTranslation(j * 1.45 + (i % 2) * .68, SOIL - .025 + jy, -2.35 - i * 1.17));
@@ -421,7 +423,7 @@ export function buildCourtyard({ scene, ground, optional, full }: CourtyardOptio
   const curbBlockMat = stoneMat(0xd9b985, .026, 1, 1);
   const curbPierMat = stoneMat(0xcf9b52, .026, 1, 1);
   const curbCapMat = stoneMat(0xe6cc98, .022, 1, 1);
-  box(fgCurb, curbPlinthMat, 0, .050, COURT_LAYOUT.fgCurbZ, 24, .10, .42, .016).castShadow = false;
+  box(fgCurb, curbPlinthMat, 0, .050, COURT_LAYOUT.fgCurbZ, 24.2, .10, .42, .016).castShadow = false;
   for (let i = -7; i <= 7; i++) {
     box(fgCurb, curbBlockMat, i * 1.56, .132, COURT_LAYOUT.fgCurbZ, 1.50, .065, .46, .018).castShadow = false;
   }
@@ -459,17 +461,21 @@ export function buildCourtyard({ scene, ground, optional, full }: CourtyardOptio
     scene.add(wall);
   });
 
-  // Flanking side walls using G7 sandstone wall (08) without obstructing Z ±0.90.
+  // Continuous 3-bay flanking side walls using G7 sandstone wall (08) sealing wide/21:9 views
+  // from the rear rampart (Z=-7.35) past the south terrace curb (Z=+4.65), well outside the S1-S12 walk lane.
   COURT_LAYOUT.parapetsX.forEach(x => {
-    const side = group(scene, x, SOIL, COURT_LAYOUT.parapetZ, x < 0 ? 'court-parapet-left' : 'court-parapet-right');
-    const wing = optional('wall') ?? (() => {
-      const m = new THREE.Group();
-      box(m, 0xd4a45a, 0, .99, 0, 4, 1.98, .62, .028);
-      box(m, 0xa87840, 0, .2, .03, 4, .4, .65);
-      return m;
-    })();
-    wing.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2;
-    side.add(wing);
+    const side = group(scene, x, SOIL, 0, x < 0 ? 'court-parapet-left' : 'court-parapet-right');
+    for (const z of COURT_LAYOUT.parapetZs) {
+      const wing = optional('wall') ?? (() => {
+        const m = new THREE.Group();
+        box(m, 0xd4a45a, 0, .99, 0, 4, 1.98, .62, .028);
+        box(m, 0xa87840, 0, .2, .03, 4, .4, .65);
+        return m;
+      })();
+      wing.position.z = z;
+      wing.rotation.y = x < 0 ? Math.PI / 2 : -Math.PI / 2;
+      side.add(wing);
+    }
   });
 
   // Flanking guard towers (M1 Core 09 socket + fallback, 2.16 x 4.50 x 2.16, buried .04).

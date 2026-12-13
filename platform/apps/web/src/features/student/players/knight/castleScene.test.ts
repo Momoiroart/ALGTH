@@ -6,7 +6,7 @@ import { afterEach, expect, it, vi } from 'vitest';
 import { startStage } from '../../stage-kit/stageScene';
 import { readBoard, startState, tap } from './rules';
 import { castleTasks } from './tasks-castle';
-import { CASTLE_BEAT_MS, KEY_AT, OPEN_AT } from '../../stage-kit/castleMotion';
+import { CASTLE_BEAT_MS, GATE_OPEN_RAD, KEY_AT, OPEN_AT } from '../../stage-kit/castleMotion';
 import { castlePreview, castlePicture, CASTLE_THEME } from './castleStage';
 
 let scene: Scene;
@@ -68,11 +68,22 @@ it.each([...cases, { task: castleTasks[11], mode: 'still' as const }])('$task.id
     expect(get('stage-shadow-ground').receiveShadow).toBe(true);
     expect(get('castle-battlement').visible).toBe(true);
     const positions = task.rows.flatMap((row, y) => [...row].flatMap((letter, x) =>
-      letter === 'K' || letter === 'L' ? [{ name: `castle-${letter === 'K' ? 'key' : 'door'}-${x},${y}`, x, y }] : []));
+      letter === 'K' || letter === 'L' ? [{ kind: letter, name: `castle-${letter === 'K' ? 'key' : 'door'}-${x},${y}`, x, y }] : []));
     const initial = () => {
-      for (const { name } of positions) {
-        expect(get(name).visible).toBe(true);
-        expect(new Box3().setFromObject(get(name), true).min.y).toBeCloseTo(0, 4);
+      for (const { kind, name, x, y } of positions) {
+        const node = get(name);
+        expect(node.visible).toBe(true);
+        if (kind === 'K') {
+          const plinth = get(`castle-plinth-${x},${y}`);
+          expect(plinth.visible).toBe(true);
+          expect(new Box3().setFromObject(plinth, true).min.y).toBeCloseTo(0, 4);
+          expect(new Box3().setFromObject(node, true).min.y).toBeGreaterThan(0.15);
+        } else {
+          expect(new Box3().setFromObject(node, true).min.y).toBeCloseTo(0, 4);
+          expect(node.getObjectByName('Lock')!.visible).toBe(true);
+          expect(node.getObjectByName('Hinge_L')!.rotation.y).toBeCloseTo(0, 4);
+          expect(node.getObjectByName('Hinge_R')!.rotation.y).toBeCloseTo(0, 4);
+        }
       }
       expect(get('castle-in-hand').visible).toBe(false);
       expect(canvas.dataset.kitAt).toBe(`${board.start.x},${board.start.y}`);
@@ -109,9 +120,10 @@ it.each([...cases, { task: castleTasks[11], mode: 'still' as const }])('$task.id
           const held = new Box3().setFromObject(get('castle-in-hand'), true);
           expect(held.distanceToPoint(wrist)).toBeLessThan(.04);
           if (opened) {
-            const turn = item.rotation.y;
             draw(220);
-            expect(Math.abs(item.rotation.y - turn)).toBeGreaterThan(.5);
+            expect(item.getObjectByName('Lock')!.visible).toBe(false);
+            expect(item.getObjectByName('Hinge_L')!.rotation.y).toBeGreaterThan(0.5);
+            expect(item.getObjectByName('Hinge_R')!.rotation.y).toBeLessThan(-0.5);
             expect(new Box3().setFromObject(item, true).min.y).toBeCloseTo(0, 4);
           } else {
             draw(220);
@@ -119,16 +131,34 @@ it.each([...cases, { task: castleTasks[11], mode: 'still' as const }])('$task.id
           }
           draw(CASTLE_BEAT_MS - contact - 220);
         }
-        expect(item.visible).toBe(false);
+        if (took) {
+          expect(item.visible).toBe(false);
+          expect(get(`castle-plinth-${next.at.x},${next.at.y}`).visible).toBe(true);
+        } else {
+          expect(item.visible).toBe(true);
+          expect(item.getObjectByName('Lock')!.visible).toBe(false);
+          expect(item.getObjectByName('Hinge_L')!.rotation.y).toBeCloseTo(GATE_OPEN_RAD, 3);
+          expect(item.getObjectByName('Hinge_R')!.rotation.y).toBeCloseTo(-GATE_OPEN_RAD, 3);
+        }
         expect(get('castle-in-hand').visible).toBe(false);
       }
       state = next;
       picture = castlePicture(board, state, move, 1, []);
       draw(360);
       expect(get('castle-preview')).toBeUndefined();
-      for (const { name, x, y } of positions) {
-        const used = [...state.collectedKeys, ...state.openedLocks].includes(`${x},${y}`);
-        expect(get(name).visible, name).toBe(!used);
+      for (const { kind, name, x, y } of positions) {
+        const key = `${x},${y}`;
+        if (kind === 'K') {
+          expect(get(name).visible, name).toBe(!state.collectedKeys.includes(key));
+          expect(get(`castle-plinth-${key}`).visible).toBe(true);
+        } else {
+          const isOpen = state.openedLocks.includes(key);
+          const gate = get(name);
+          expect(gate.visible, name).toBe(true);
+          expect(gate.getObjectByName('Lock')!.visible, name).toBe(!isOpen);
+          expect(gate.getObjectByName('Hinge_L')!.rotation.y).toBeCloseTo(isOpen ? GATE_OPEN_RAD : 0, 3);
+          expect(gate.getObjectByName('Hinge_R')!.rotation.y).toBeCloseTo(isOpen ? -GATE_OPEN_RAD : 0, 3);
+        }
       }
     }
     expect(state.won).toBe(true);

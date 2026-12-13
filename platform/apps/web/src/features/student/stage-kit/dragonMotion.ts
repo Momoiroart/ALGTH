@@ -1,12 +1,18 @@
 import type * as THREE from 'three';
 
 export const FLARE_MS = 420;
+export const RELAY_MS = 1100;
 export const TORCH_MS = 1300;
 export const TORCH_SIZE = .84;
-export const DRAGON_SIZE = 1.42;
-export const TOWER_SIZE = 1.52;
-export const TOWER_BASE = -.56;
-export const ROOF = TOWER_BASE + TOWER_SIZE * (1.513 / 1.653);
+export const DRAGON_SIZE = 1.28;
+export const TOWER_SIZE = 4.85;
+export const TOWER_BASE = -.21;
+// #19 ck-dragon-sanctuary.glb has an exact flat stone balcony deck at local Y=3.2400m.
+export const SANCTUARY_DECK = 3.24;
+export const SANCTUARY_Z = -5.6;
+export const DRAGON_OFFSET_Z = 0.26;
+export const DRAGON_EULER: readonly [number, number, number] = [0.022, 0, -0.001];
+export const ROOF = TOWER_BASE + SANCTUARY_DECK;
 const ease = (n: number) => {
   const x = Math.min(1, Math.max(n, 0));
   return x * x * (3 - 2 * x);
@@ -47,15 +53,10 @@ export function holdTorch(actor: THREE.Group, hand: THREE.Object3D, prop: THREE.
   prop.position.copy(point(hand)).sub(actor.position.clone().set(0, .25 * frame.shine, 0).applyQuaternion(prop.quaternion));
 }
 
-// Sample the original clips with deterministic time. The baby dragon perches
-// on its feet, so omit only the swaying root rotation, preserving wings, tail
-// and head. Clip timing and the source GLB stay unchanged.
+// Sample the 3 QA-verified G7 dragon clips (idle, wing, breath) deterministically.
+// Preserves all authored bone tracks so 4-paw contact stays locked with zero foot drift.
 export function towerAnimation(mixer: THREE.AnimationMixer, clips: THREE.AnimationClip[]) {
-  const tracks = new Map(clips.map(source => {
-    const clip = source.clone();
-    clip.tracks = clip.tracks.filter(track => track.name !== 'body.quaternion');
-    return [clip.name, mixer.clipAction(clip)];
-  }));
+  const tracks = new Map(clips.map(source => [source.name, mixer.clipAction(source)]));
   const keys = ['idle', 'wing', 'breath'];
   for (const key of keys) if (!tracks.has(key)) throw new Error('Missing tower animation: ' + key);
   let last: THREE.AnimationAction | undefined;
@@ -63,7 +64,7 @@ export function towerAnimation(mixer: THREE.AnimationMixer, clips: THREE.Animati
     const next = tracks.get(name)!;
     if (next !== last) { last?.stop(); last = next.reset().play(); }
     const duration = next.getClip().duration;
-    next.time = seconds % duration;
+    next.time = seconds > 0 ? seconds % duration : 0;
     mixer.update(0);
   };
 }
@@ -120,20 +121,24 @@ export function fitFlame(root: THREE.Group) {
   });
 }
 
-// The authored wing clip has a subtle flutter. Amplify the two shoulder
-// rotations for one welcoming hop, leaving the tips, head and tail animated.
+// Amplify Wing_L / Wing_R shoulders for one welcoming celebratory hop on win while
+// holding exact 4-paw sanctuary contact at rest (seconds === 0).
 export function dragonGreeting(root: THREE.Group) {
-  const wings = ['wing_L', 'wing_R'].map((name, index) => {
-    const joint = root.getObjectByName(name)!;
-    return { joint, sign: index ? 1 : -1, rest: joint.quaternion.clone() };
-  });
+  const wings = (['Wing_L', 'Wing_R'] as const).map((name, index) => {
+    const joint = root.getObjectByName(name) ?? root.getObjectByName(name.toLowerCase());
+    return joint ? { joint, sign: index ? 1 : -1, rest: joint.quaternion.clone() } : undefined;
+  }).filter((item): item is { joint: THREE.Object3D; sign: number; rest: THREE.Quaternion } => !!item);
+
   return (seconds: number) => {
     const t = Math.min(1, Math.max(0, (seconds - .35) / 1.4));
-    const flap = Math.sin(t * Math.PI * 2) * .92;
+    const flap = Math.sin(t * Math.PI * 2) * .72;
     root.position.y = ROOF + Math.sin(t * Math.PI) * .37;
-    for (const { joint, sign, rest } of wings) {
-      const axis = root.position.clone().set(0, 0, 1).applyQuaternion(joint.parent!.getWorldQuaternion(root.quaternion.clone()).invert());
-      joint.quaternion.copy(rest).premultiply(root.quaternion.clone().setFromAxisAngle(axis, sign * flap));
+    if (t > 0 && t < 1) {
+      for (const { joint, sign, rest } of wings) {
+        const axis = root.position.clone().set(0, 0, 1).applyQuaternion(joint.parent!.getWorldQuaternion(root.quaternion.clone()).invert());
+        joint.quaternion.copy(rest).premultiply(root.quaternion.clone().setFromAxisAngle(axis, sign * flap));
+      }
     }
+    root.updateMatrixWorld(true);
   };
 }

@@ -1,3 +1,4 @@
+import { actorAsset } from '../../stage-kit/world3d/m2/assets';
 import type { StageTheme } from '../../stage-kit/stageScene';
 import type { StageDirection, StagePicture } from '../../stage-kit/types';
 import { CAMP_THEME } from './campStage';
@@ -10,12 +11,12 @@ export const FROST_THEME: StageTheme = {
   kit: CAMP_THEME.kit, flag: CAMP_THEME.flag, flagCloth: CAMP_THEME.flagCloth,
   step: { group: 'props', name: 'ck-route-step' },
   frost: {
-    ridge: { group: 'props', name: 'ck-frost-ridge' },
-    tree: { group: 'props', name: 'ck-frost-snow-pine' },
+    ridge: actorAsset('ridge'),
+    tree: actorAsset('pine'),
     wall: [
-      { group: 'props', name: 'ck-frost-ice-intact' },
-      { group: 'props', name: 'ck-frost-ice-cracked' },
-      { group: 'props', name: 'ck-frost-ice-broken' },
+      actorAsset('ice'),
+      actorAsset('cracked'),
+      actorAsset('shards'),
       { group: 'props', name: 'ck-sword' },
     ],
   },

@@ -8,6 +8,7 @@ import { watchSlowRecovery } from '@algorithmics/stage3d';
 import { createPortal } from 'react-dom';
 import type { CameraView, StageHandle, StageMode, StageTheme } from './stageScene';
 import { CameraSwitch } from './CameraSwitch';
+import { m2For } from './world3d/m2/assets';
 import { fieldFor } from './world3d/fieldAssets';
 import type { StagePicture } from './types';
 import { environmentFor } from './environments';
@@ -121,7 +122,7 @@ export function StageView({ cols, rows, theme, picture, label, fallback, still, 
   // Keep the cause separate: a failed device probe or lost context is not a stall.
   const [onDemand, setOnDemand] = useState<'slow' | 'probe' | null>(null);
   const mode = onDemand ? 'still' : stageModeFor(prefs);
-  const pilot = !!fieldFor(theme.id) || theme.id === 'ck-cave-dark' || theme.id === 'ck-camp-dusk' || theme.id === 'ck-camp-dusk-pilot';
+  const pilot = !!m2For(theme.id) || !!fieldFor(theme.id) || theme.id === 'ck-cave-dark' || theme.id === 'ck-camp-dusk' || theme.id === 'ck-camp-dusk-pilot';
   // Probe once per mount, not on every tap or animation update.
   const [state, setState] = useState<'loading' | 'live' | 'off'>(() => hasWebGL2() ? 'loading' : 'off');
 
